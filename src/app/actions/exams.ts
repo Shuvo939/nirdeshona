@@ -1,0 +1,340 @@
+"use server";
+
+import { and, desc, eq, inArray, notInArray, sql } from "drizzle-orm";
+import { revalidatePath } from "next/cache";
+import { z } from "zod";
+
+import { logActivity } from "@/lib/audit";
+import { actionUser, fieldErrors, type ActionState } from "@/lib/auth/action";
+import { db } from "@/lib/db";
+import {
+  answerKeys,
+  attemptAnswers,
+  chapters,
+  examAttempts,
+  examQuestions,
+  exams,
+  gradingReviews,
+  questionOptions,
+  questions,
+  rubrics,
+} from "@/lib/db/schema";
+import { recomputeAttempt } from "@/lib/exam/service";
+import { QuestionInput, STIMULUS_TYPES, type QuestionPayload } from "@/lib/exam/question-input";
+import { slugify } from "@/lib/slug";
+
+type Tx = Parameters<Parameters<typeof db.transaction>[0]>[0];
+type Rubric = NonNullable<ReturnType<typeof QuestionInput.parse>["rubric"]>;
+type Key = NonNullable<ReturnType<typeof QuestionInput.parse>["key"]>;
+
+/* ------------------------------------------------------------------ question bank (teacher+) */
+
+async function writeKey(tx: Tx, questionId: string, key: Key | undefined) {
+  if (!key) {
+    await tx.delete(answerKeys).where(eq(answerKeys.questionId, questionId));
+    return;
+  }
+  const values = {
+    accepted: key.accepted,
+    patterns: key.patterns,
+    numericValue: key.numericValue ?? null,
+    tolerance: key.tolerance,
+    caseSensitive: key.caseSensitive,
+    partialCredit: key.partialCredit,
+  };
+  await tx.insert(answerKeys).values({ questionId, ...values }).onConflictDoUpdate({ target: answerKeys.questionId, set: values });
+}
+
+/** A new rubric version only when something changed (old grades keep pointing at their version). */
+async function writeRubric(tx: Tx, questionId: string, rubric: Rubric | undefined, userId: string) {
+  if (!rubric || (!rubric.modelAnswer && rubric.keyPoints.length === 0 && rubric.criteria.length === 0)) return;
+  const [latest] = await tx.select().from(rubrics).where(eq(rubrics.questionId, questionId)).orderBy(desc(rubrics.version)).limit(1);
+  const next = {
+    modelAnswer: rubric.modelAnswer,
+    keyPoints: rubric.keyPoints,
+    criteria: rubric.criteria,
+    acceptedAlternatives: rubric.acceptedAlternatives || null,
+    deductions: rubric.deductions || null,
+  };
+  if (
+    latest &&
+    latest.modelAnswer === next.modelAnswer &&
+    JSON.stringify(latest.keyPoints) === JSON.stringify(next.keyPoints) &&
+    JSON.stringify(latest.criteria) === JSON.stringify(next.criteria) &&
+    (latest.acceptedAlternatives ?? null) === next.acceptedAlternatives &&
+    (latest.deductions ?? null) === next.deductions
+  )
+    return;
+  await tx.insert(rubrics).values({ questionId, version: (latest?.version ?? 0) + 1, ...next, createdBy: userId });
+}
+
+async function isReferenced(tx: Tx | typeof db, questionId: string) {
+  const [a] = await tx.select({ n: sql<number>`count(*)::int` }).from(attemptAnswers).where(eq(attemptAnswers.questionId, questionId));
+  return (a?.n ?? 0) > 0;
+}
+
+export async function saveQuestion(payload: QuestionPayload): Promise<ActionState> {
+  const user = await actionUser("teacher");
+  const parsed = QuestionInput.safeParse(payload);
+  if (!parsed.success) return { fieldErrors: fieldErrors(parsed.error.issues) };
+  const q = parsed.data;
+  const stimulus = STIMULUS_TYPES.includes(q.type);
+
+  const id = await db.transaction(async (tx) => {
+    const base = {
+      type: q.type,
+      evaluation: stimulus ? ("ai" as const) : q.evaluation,
+      language: q.language,
+      levelId: q.levelId ?? null,
+      subjectId: q.subjectId ?? null,
+      chapterId: q.chapterId ?? null,
+      topic: q.topic || null,
+      stem: q.stem,
+      marks: stimulus ? q.parts.reduce((s, p) => s + p.marks, 0) : q.marks,
+      negativeMarks: q.negativeMarks,
+      difficulty: q.difficulty,
+      board: q.board || null,
+      examYear: q.examYear ?? null,
+      explanation: q.explanation || null,
+      status: q.status,
+      updatedAt: new Date(),
+    };
+    let qid = q.id;
+    if (qid) {
+      const [old] = await tx.select({ type: questions.type }).from(questions).where(eq(questions.id, qid));
+      if (!old) throw new Error("Question not found");
+      if (old.type !== q.type && (await isReferenced(tx, qid))) throw new Error("This question has been answered in exams; its type can't change. Duplicate it instead.");
+      await tx.update(questions).set(base).where(eq(questions.id, qid));
+    } else {
+      [{ id: qid }] = await tx.insert(questions).values({ ...base, createdBy: user.id }).returning({ id: questions.id });
+    }
+
+    // Options: update by id, add new, remove the rest.
+    const keepIds: string[] = [];
+    for (const [i, o] of q.options.entries()) {
+      const v = { text: o.text, isCorrect: o.isCorrect, matchKey: o.matchKey || null, sort: i };
+      if (o.id) {
+        const r = await tx.update(questionOptions).set(v).where(and(eq(questionOptions.id, o.id), eq(questionOptions.questionId, qid!))).returning({ id: questionOptions.id });
+        if (r.length) keepIds.push(o.id);
+        else keepIds.push((await tx.insert(questionOptions).values({ questionId: qid!, ...v }).returning({ id: questionOptions.id }))[0].id);
+      } else keepIds.push((await tx.insert(questionOptions).values({ questionId: qid!, ...v }).returning({ id: questionOptions.id }))[0].id);
+    }
+    await tx.delete(questionOptions).where(and(eq(questionOptions.questionId, qid!), keepIds.length ? notInArray(questionOptions.id, keepIds) : undefined));
+
+    if (!stimulus) {
+      await writeKey(tx, qid!, q.key);
+      await writeRubric(tx, qid!, q.rubric, user.id);
+    }
+
+    // Parts (সৃজনশীল / comprehension).
+    const keepParts: string[] = [];
+    for (const [i, p] of q.parts.entries()) {
+      const v = {
+        parentId: qid!,
+        partLabel: p.partLabel,
+        sort: i,
+        type: p.type,
+        evaluation: p.evaluation,
+        language: q.language,
+        stem: p.stem,
+        marks: p.marks,
+        levelId: base.levelId,
+        subjectId: base.subjectId,
+        chapterId: base.chapterId,
+        difficulty: q.difficulty,
+        status: q.status,
+        updatedAt: new Date(),
+      };
+      let pid = p.id;
+      if (pid) {
+        const r = await tx.update(questions).set(v).where(and(eq(questions.id, pid), eq(questions.parentId, qid!))).returning({ id: questions.id });
+        if (!r.length) pid = undefined;
+      }
+      if (!pid) [{ id: pid }] = await tx.insert(questions).values({ ...v, createdBy: user.id }).returning({ id: questions.id });
+      keepParts.push(pid!);
+      await writeKey(tx, pid!, p.key);
+      await writeRubric(tx, pid!, p.rubric, user.id);
+    }
+    const removed = await tx
+      .select({ id: questions.id })
+      .from(questions)
+      .where(and(eq(questions.parentId, qid!), keepParts.length ? notInArray(questions.id, keepParts) : undefined));
+    for (const r of removed) {
+      // Parts already answered are detached and retired instead of deleted (results keep working).
+      if (await isReferenced(tx, r.id)) await tx.update(questions).set({ parentId: null, status: "retired" }).where(eq(questions.id, r.id));
+      else await tx.delete(questions).where(eq(questions.id, r.id));
+    }
+    return qid!;
+  });
+
+  await logActivity(user.id, q.id ? "question.update" : "question.create", { type: "question", id }, { type: q.type });
+  revalidatePath("/[lang]/admin/questions", "page");
+  return { ok: true, id };
+}
+
+export async function deleteQuestion(id: string): Promise<ActionState> {
+  const user = await actionUser("teacher");
+  const parts = await db.select({ id: questions.id }).from(questions).where(eq(questions.parentId, id));
+  const ids = [id, ...parts.map((p) => p.id)];
+  const [used] = await db.select({ n: sql<number>`count(*)::int` }).from(attemptAnswers).where(inArray(attemptAnswers.questionId, ids));
+  const [inExam] = await db.select({ n: sql<number>`count(*)::int` }).from(examQuestions).where(eq(examQuestions.questionId, id));
+  if ((used?.n ?? 0) > 0 || (inExam?.n ?? 0) > 0) {
+    await db.update(questions).set({ status: "retired", updatedAt: new Date() }).where(inArray(questions.id, ids));
+    await logActivity(user.id, "question.retire", { type: "question", id });
+    return { ok: true, error: "Used in exams — retired instead of deleted." };
+  }
+  await db.delete(questions).where(eq(questions.id, id));
+  await logActivity(user.id, "question.delete", { type: "question", id });
+  return { ok: true };
+}
+
+export async function addChapter(subjectId: string, nameBn: string, nameEn?: string): Promise<ActionState> {
+  const user = await actionUser("teacher");
+  const name = nameBn.trim();
+  if (!z.uuid().safeParse(subjectId).success || name.length < 1 || name.length > 120) return { error: "invalid" };
+  const [{ n }] = await db.select({ n: sql<number>`count(*)::int` }).from(chapters).where(eq(chapters.subjectId, subjectId));
+  const [row] = await db.insert(chapters).values({ subjectId, nameBn: name, nameEn: nameEn?.trim() || null, sort: n }).returning({ id: chapters.id });
+  await logActivity(user.id, "chapter.create", { type: "chapter", id: row.id }, { name });
+  return { ok: true, id: row.id };
+}
+
+/* ------------------------------------------------------------------ exams (teacher+) */
+
+const dateOrNull = z
+  .string()
+  .optional()
+  .transform((v) => (v ? new Date(v) : null))
+  .refine((d) => d === null || !Number.isNaN(d.getTime()), "Invalid date");
+
+const ExamInput = z
+  .object({
+    id: z.string().optional().transform((v) => v || undefined).pipe(z.uuid().optional()),
+    title: z.string().trim().min(3).max(200),
+    slug: z.string().trim().max(80).optional(),
+    description: z.string().trim().max(2000).optional(),
+    locale: z.enum(["bn", "en"]),
+    mode: z.enum(["live", "practice"]),
+    status: z.enum(["draft", "scheduled", "open", "closed", "archived"]),
+    levelId: z.string().optional().transform((v) => v || null),
+    subjectId: z.string().optional().transform((v) => v || null),
+    durationMinutes: z.coerce.number().int().min(1).max(600),
+    startsAt: dateOrNull,
+    endsAt: dateOrNull,
+    resultPublishAt: dateOrNull,
+    passMarks: z.string().optional().transform((v) => (v ? Number(v) : null)),
+    maxAttempts: z.string().optional().transform((v) => (v ? Math.max(1, Number(v)) : null)),
+    shuffleQuestions: z.preprocess((v) => v === "on", z.boolean()),
+    shuffleOptions: z.preprocess((v) => v === "on", z.boolean()),
+  })
+  .superRefine((e, ctx) => {
+    if (e.mode === "live") {
+      if (!e.startsAt || !e.endsAt) ctx.addIssue({ code: "custom", path: ["startsAt"], message: "Live exams need a start and end time" });
+      else if (e.endsAt <= e.startsAt) ctx.addIssue({ code: "custom", path: ["endsAt"], message: "End must be after start" });
+    }
+  });
+
+/** Datetime-local inputs are Dhaka time; convert "2026-12-05T20:00" → Date. */
+function fromDhaka(form: FormData, key: string) {
+  const v = String(form.get(key) ?? "");
+  if (v) form.set(key, `${v}:00+06:00`);
+}
+
+export async function saveExam(_p: ActionState, form: FormData): Promise<ActionState> {
+  const user = await actionUser("teacher");
+  for (const k of ["startsAt", "endsAt", "resultPublishAt"]) fromDhaka(form, k);
+  const parsed = ExamInput.safeParse(Object.fromEntries(form));
+  if (!parsed.success) return { fieldErrors: fieldErrors(parsed.error.issues) };
+  const { id: given, slug: rawSlug, ...e } = parsed.data;
+  const slug = slugify(rawSlug || e.title);
+  const [clash] = await db.select({ id: exams.id }).from(exams).where(eq(exams.slug, slug));
+  if (clash && clash.id !== given) return { fieldErrors: { slug: "Another exam uses this slug" } };
+
+  if (e.status === "open" || e.status === "scheduled") {
+    const [{ n }] = given
+      ? await db.select({ n: sql<number>`count(*)::int` }).from(examQuestions).where(eq(examQuestions.examId, given))
+      : [{ n: 0 }];
+    if (n === 0) return { error: "Add questions before opening the exam (save it as draft first)." };
+  }
+  const values = { ...e, slug, description: e.description || null, updatedAt: new Date() };
+  let id = given;
+  if (id) await db.update(exams).set(values).where(eq(exams.id, id));
+  else [{ id }] = await db.insert(exams).values({ ...values, createdBy: user.id }).returning({ id: exams.id });
+  await logActivity(user.id, given ? "exam.update" : "exam.create", { type: "exam", id: id! }, { title: e.title, status: e.status });
+  revalidatePath("/[lang]/exams", "page");
+  return { ok: true, id: id! };
+}
+
+/** Replace the exam's question list (ordered), with optional per-question marks. */
+export async function setExamQuestions(examId: string, items: { questionId: string; marksOverride?: number | null }[]): Promise<ActionState> {
+  const user = await actionUser("teacher");
+  const parsed = z.array(z.object({ questionId: z.uuid(), marksOverride: z.number().min(0).max(100).nullable().optional() })).max(300).safeParse(items);
+  if (!parsed.success || !z.uuid().safeParse(examId).success) return { error: "invalid" };
+  const [{ n }] = await db.select({ n: sql<number>`count(*)::int` }).from(examAttempts).where(eq(examAttempts.examId, examId));
+  if (n > 0) return { error: "Students have already taken this exam; its questions are locked. Duplicate the exam to change them." };
+  const unique = [...new Map(parsed.data.map((i) => [i.questionId, i])).values()];
+  const found = unique.length ? await db.select({ id: questions.id, parentId: questions.parentId }).from(questions).where(inArray(questions.id, unique.map((u) => u.questionId))) : [];
+  if (found.length !== unique.length || found.some((f) => f.parentId)) return { error: "Only top-level questions can be added." };
+  await db.transaction(async (tx) => {
+    await tx.delete(examQuestions).where(eq(examQuestions.examId, examId));
+    if (unique.length) await tx.insert(examQuestions).values(unique.map((u, sort) => ({ examId, questionId: u.questionId, sort, marksOverride: u.marksOverride ?? null })));
+  });
+  await logActivity(user.id, "exam.questions", { type: "exam", id: examId }, { count: unique.length });
+  return { ok: true };
+}
+
+export async function duplicateExam(examId: string): Promise<ActionState> {
+  const user = await actionUser("teacher");
+  const [e] = await db.select().from(exams).where(eq(exams.id, examId));
+  if (!e) return { error: "not found" };
+  const items = await db.select().from(examQuestions).where(eq(examQuestions.examId, examId));
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  const { id: _id, createdAt: _c, updatedAt: _u, ...rest } = e;
+  const [copy] = await db
+    .insert(exams)
+    .values({ ...rest, title: `${e.title} (copy)`, slug: `${e.slug}-copy-${Date.now().toString(36)}`, status: "draft", createdBy: user.id })
+    .returning({ id: exams.id });
+  if (items.length) await db.insert(examQuestions).values(items.map((i) => ({ ...i, examId: copy.id })));
+  await logActivity(user.id, "exam.duplicate", { type: "exam", id: copy.id }, { from: examId });
+  return { ok: true, id: copy.id };
+}
+
+export async function deleteExam(examId: string): Promise<ActionState> {
+  const user = await actionUser("teacher");
+  const [{ n }] = await db.select({ n: sql<number>`count(*)::int` }).from(examAttempts).where(eq(examAttempts.examId, examId));
+  if (n > 0) {
+    await db.update(exams).set({ status: "archived", updatedAt: new Date() }).where(eq(exams.id, examId));
+    await logActivity(user.id, "exam.archive", { type: "exam", id: examId });
+    return { ok: true, error: "Has attempts — archived instead of deleted." };
+  }
+  await db.delete(exams).where(eq(exams.id, examId));
+  await logActivity(user.id, "exam.delete", { type: "exam", id: examId });
+  return { ok: true };
+}
+
+/* ------------------------------------------------------------------ teacher review */
+
+export async function reviewAnswer(answerId: string, score: number, note?: string, feedback?: string): Promise<ActionState> {
+  const user = await actionUser("teacher");
+  const [a] = await db.select().from(attemptAnswers).where(eq(attemptAnswers.id, answerId));
+  if (!a) return { error: "not found" };
+  if (!Number.isFinite(score) || score < 0 || score > a.maxScore) return { error: `Score must be between 0 and ${a.maxScore}` };
+  const rounded = Math.round(score * 2) / 2;
+  await db.transaction(async (tx) => {
+    await tx.insert(gradingReviews).values({ answerId, reviewerId: user.id, oldScore: a.score, newScore: rounded, note: note?.trim() || null });
+    await tx
+      .update(attemptAnswers)
+      .set({ score: rounded, status: "graded", gradedBy: "teacher", ...(feedback?.trim() ? { feedback: feedback.trim().slice(0, 1000) } : {}) })
+      .where(eq(attemptAnswers.id, answerId));
+  });
+  await recomputeAttempt(a.attemptId);
+  await logActivity(user.id, "grade.review", { type: "answer", id: answerId }, { from: a.score, to: rounded });
+  return { ok: true };
+}
+
+/** Question picker search for the exam builder (active, top-level questions). */
+export async function searchQuestionBank(q: string, subjectId?: string) {
+  await actionUser("teacher");
+  const { listQuestionsAdmin } = await import("@/lib/admin/queries");
+  const { rows } = await listQuestionsAdmin({ q: q.trim() || undefined, subjectId: subjectId || undefined, status: "active", page: 1 });
+  return rows.map((r) => ({ id: r.id, type: r.type, stem: r.stem.replace(/[#*_>`]/g, "").slice(0, 200), marks: r.totalMarks, subject: r.subject }));
+}

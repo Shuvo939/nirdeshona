@@ -18,7 +18,9 @@ export type ViewQuestion = {
   partLabel: string | null;
   parentId: string | null;
   parentStem: string | null;
-  options: { id: string; text: string; isCorrect?: boolean }[];
+  options: { id: string; text: string; isCorrect?: boolean; matchKey?: string | null }[];
+  /** Matching questions: the right-hand answers, shuffled (the pairing itself is never sent). */
+  choices?: string[];
   response: AnswerResponse | null;
   // Only after submission:
   score?: number | null;
@@ -53,7 +55,11 @@ export async function getAttemptView(attemptId: string, userId: string) {
       const options = order
         .map((oid) => opts.find((o) => o.id === oid))
         .filter((o): o is (typeof opts)[number] => !!o)
-        .map((o) => ({ id: o.id, text: o.text, ...(finished ? { isCorrect: o.isCorrect } : {}) }));
+        .map((o) => ({ id: o.id, text: o.text, ...(finished ? { isCorrect: o.isCorrect, matchKey: o.matchKey } : {}) }));
+      const choices =
+        q.type === "matching"
+          ? [...new Set(opts.filter((o) => o.questionId === q.id && o.matchKey).map((o) => o.matchKey!))].sort((a, b) => hash(a + attempt.id) - hash(b + attempt.id))
+          : undefined;
       const v: ViewQuestion = {
         id: q.id,
         type: q.type,
@@ -63,6 +69,7 @@ export async function getAttemptView(attemptId: string, userId: string) {
         parentId: q.parentId,
         parentStem: parents.find((p) => p.id === q.parentId)?.stem ?? null,
         options,
+        choices,
         response: a?.response ?? null,
       };
       if (finished) Object.assign(v, { score: a?.score ?? null, status: a?.status, feedback: a?.feedback, explanation: q.explanation });
@@ -71,7 +78,12 @@ export async function getAttemptView(attemptId: string, userId: string) {
     .filter((x): x is ViewQuestion => !!x);
 
   const running = attempt.status === "in_progress" && attempt.expiresAt.getTime() > Date.now();
-  return { attempt, exam, questions: view, running, serverNow: new Date().toISOString() };
+  const resultsHidden = !running && !!exam.resultPublishAt && exam.resultPublishAt.getTime() > Date.now();
+  // Hidden results: send no scores, keys or feedback at all.
+  const safe: ViewQuestion[] = resultsHidden
+    ? view.map((q) => ({ ...q, options: q.options.map(({ id, text }) => ({ id, text })), score: null, feedback: null, explanation: null }))
+    : view;
+  return { attempt, exam, questions: safe, running, resultsHidden, serverNow: new Date().toISOString() };
 }
 
 export async function listMyAttempts(userId: string) {
@@ -91,4 +103,11 @@ export async function findOpenAttempt(examId: string, userId: string) {
     .where(and(eq(examAttempts.examId, examId), eq(examAttempts.userId, userId), eq(examAttempts.status, "in_progress")))
     .limit(1);
   return a && a.expiresAt.getTime() > Date.now() ? a : null;
+}
+
+/** Small stable hash so each attempt sees the matching choices in its own fixed order. */
+function hash(s: string): number {
+  let h = 0;
+  for (let i = 0; i < s.length; i++) h = (Math.imul(31, h) + s.charCodeAt(i)) | 0;
+  return h;
 }

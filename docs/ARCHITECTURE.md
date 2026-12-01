@@ -52,6 +52,10 @@ src/lib/ai/                  provider layer with fallback
 src/lib/email/               provider layer (Resend, Brevo), template, idempotent log
 src/lib/storage/             r2.ts (only R2 caller), url.ts (public URLs)
 src/lib/content/queries.ts   read queries for public pages
+src/app/[lang]/admin/        staff panel (articles, categories, documents, quotes, questions, exams, review, users, activity)
+src/app/actions/             server actions (account, content, exams, users)
+src/app/api/upload, media    uploads into R2 and the media fallback route
+src/lib/captcha.ts           signed one-time arithmetic captcha (sign-up, password reset)
 drizzle/                     SQL migrations (generated, committed)
 scripts/seed.ts              base structure (+ demo content with `-- demo`)
 ```

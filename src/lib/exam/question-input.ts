@@ -1,0 +1,147 @@
+import { z } from "zod";
+
+/*
+ * Shape of the question editor's payload (shared by the client form and the server action).
+ * Stimulus types (creative, comprehension) carry `parts`; other types carry their own key/options/rubric.
+ */
+
+export const QUESTION_TYPES = [
+  "mcq_single",
+  "mcq_multi",
+  "true_false",
+  "fill_blank",
+  "short_answer",
+  "numeric",
+  "grammar",
+  "written",
+  "comprehension",
+  "creative",
+  "matching",
+] as const;
+export type QuestionType = (typeof QUESTION_TYPES)[number];
+
+export const STIMULUS_TYPES: QuestionType[] = ["creative", "comprehension"];
+export const OPTION_TYPES: QuestionType[] = ["mcq_single", "mcq_multi", "true_false", "matching"];
+
+export const TYPE_LABELS: Record<QuestionType, string> = {
+  mcq_single: "MCQ (one answer)",
+  mcq_multi: "MCQ (several answers)",
+  true_false: "True / False",
+  fill_blank: "Fill in the blank",
+  short_answer: "Short answer",
+  numeric: "Numeric",
+  grammar: "Grammar (narration, voice…)",
+  written: "Written / essay",
+  comprehension: "Comprehension (passage + parts)",
+  creative: "সৃজনশীল (stimulus + ক/খ/গ/ঘ)",
+  matching: "Matching",
+};
+
+/** Sensible default evaluation per type. */
+export function defaultEvaluation(type: QuestionType): "rule" | "ai" | "hybrid" {
+  if (["mcq_single", "mcq_multi", "true_false", "fill_blank", "numeric", "matching"].includes(type)) return "rule";
+  if (type === "short_answer" || type === "grammar") return "hybrid";
+  return "ai";
+}
+
+const lines = z
+  .array(z.string().trim().max(1000))
+  .max(50)
+  .transform((a) => a.filter(Boolean));
+
+export const RubricInput = z.object({
+  modelAnswer: z.string().trim().max(10_000).default(""),
+  keyPoints: lines.default([]),
+  criteria: z
+    .array(z.object({ name: z.string().trim().min(1).max(80), maxScore: z.coerce.number().min(0.5).max(100), description: z.string().trim().max(300).optional() }))
+    .max(10)
+    .default([]),
+  acceptedAlternatives: z.string().trim().max(5000).optional(),
+  deductions: z.string().trim().max(2000).optional(),
+});
+
+export const OptionInput = z.object({
+  id: z.uuid().optional(),
+  text: z.string().trim().min(1, "Option text is empty").max(2000),
+  isCorrect: z.boolean().default(false),
+  matchKey: z.string().trim().max(500).optional(),
+});
+
+export const KeyInput = z.object({
+  accepted: lines.default([]),
+  patterns: lines.default([]),
+  numericValue: z.coerce.number().optional().nullable(),
+  tolerance: z.coerce.number().min(0).default(0),
+  caseSensitive: z.boolean().default(false),
+  partialCredit: z.boolean().default(true),
+});
+
+export const PartInput = z.object({
+  id: z.uuid().optional(),
+  partLabel: z.string().trim().min(1).max(8),
+  type: z.enum(["written", "short_answer", "grammar", "fill_blank", "numeric"]).default("written"),
+  stem: z.string().trim().min(1, "Part question is empty").max(5000),
+  marks: z.coerce.number().min(0.5).max(100),
+  evaluation: z.enum(["rule", "ai", "hybrid", "manual"]).default("ai"),
+  rubric: RubricInput.optional(),
+  key: KeyInput.optional(),
+});
+
+export const QuestionInput = z
+  .object({
+    id: z.uuid().optional(),
+    type: z.enum(QUESTION_TYPES),
+    evaluation: z.enum(["rule", "ai", "hybrid", "manual"]),
+    language: z.enum(["bn", "en"]),
+    levelId: z.uuid().nullable().optional(),
+    subjectId: z.uuid().nullable().optional(),
+    chapterId: z.uuid().nullable().optional(),
+    topic: z.string().trim().max(120).optional(),
+    stem: z.string().trim().min(1, "Question text is required").max(20_000),
+    marks: z.coerce.number().min(0).max(100),
+    negativeMarks: z.coerce.number().min(0).max(100).default(0),
+    difficulty: z.enum(["easy", "medium", "hard"]),
+    board: z.string().trim().max(60).optional(),
+    examYear: z.coerce.number().int().min(1972).max(2100).optional().nullable(),
+    explanation: z.string().trim().max(5000).optional(),
+    status: z.enum(["draft", "review", "active", "retired"]),
+    options: z.array(OptionInput).max(12).default([]),
+    key: KeyInput.optional(),
+    rubric: RubricInput.optional(),
+    parts: z.array(PartInput).max(10).default([]),
+  })
+  .superRefine((q, ctx) => {
+    if (q.type === "mcq_single" || q.type === "true_false") {
+      if (q.options.length < 2) ctx.addIssue({ code: "custom", path: ["options"], message: "Add at least two options" });
+      if (q.options.filter((o) => o.isCorrect).length !== 1) ctx.addIssue({ code: "custom", path: ["options"], message: "Mark exactly one correct option" });
+    }
+    if (q.type === "mcq_multi") {
+      if (q.options.length < 2) ctx.addIssue({ code: "custom", path: ["options"], message: "Add at least two options" });
+      if (!q.options.some((o) => o.isCorrect)) ctx.addIssue({ code: "custom", path: ["options"], message: "Mark at least one correct option" });
+    }
+    if (q.type === "matching" && q.options.filter((o) => o.matchKey).length < 2) {
+      ctx.addIssue({ code: "custom", path: ["options"], message: "Give at least two pairs" });
+    }
+    if (q.type === "numeric" && (q.key?.numericValue === undefined || q.key?.numericValue === null)) {
+      ctx.addIssue({ code: "custom", path: ["key"], message: "Give the correct number" });
+    }
+    if ((q.type === "fill_blank" || ((q.type === "short_answer" || q.type === "grammar") && q.evaluation === "rule")) && !q.key?.accepted.length && !q.key?.patterns.length) {
+      ctx.addIssue({ code: "custom", path: ["key"], message: "Give at least one accepted answer" });
+    }
+    if (STIMULUS_TYPES.includes(q.type) && q.parts.length === 0) {
+      ctx.addIssue({ code: "custom", path: ["parts"], message: "Add at least one part" });
+    }
+    if (["written"].includes(q.type) && q.evaluation === "ai" && !q.rubric?.modelAnswer && !q.rubric?.keyPoints.length) {
+      ctx.addIssue({ code: "custom", path: ["rubric"], message: "AI grading needs a model answer or key points" });
+    }
+  });
+
+export type QuestionPayload = z.input<typeof QuestionInput>;
+
+/** Standard সৃজনশীল parts (SSC/HSC pattern). */
+export const CREATIVE_TEMPLATE = [
+  { partLabel: "ক", marks: 1, criteria: [{ name: "জ্ঞান", maxScore: 1 }] },
+  { partLabel: "খ", marks: 2, criteria: [{ name: "জ্ঞান", maxScore: 1 }, { name: "অনুধাবন", maxScore: 1 }] },
+  { partLabel: "গ", marks: 3, criteria: [{ name: "জ্ঞান", maxScore: 1 }, { name: "অনুধাবন", maxScore: 1 }, { name: "প্রয়োগ", maxScore: 1 }] },
+  { partLabel: "ঘ", marks: 4, criteria: [{ name: "জ্ঞান", maxScore: 1 }, { name: "অনুধাবন", maxScore: 1 }, { name: "প্রয়োগ", maxScore: 1 }, { name: "উচ্চতর দক্ষতা", maxScore: 1 }] },
+];

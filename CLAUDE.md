@@ -36,6 +36,15 @@ email via **Resend → Brevo** fallback · AI grading via **Gemini → DeepSeek 
 - Design: calm teal/gold on cream, rounded-3xl white cards, `PageHero` on every page, Hind Siliguri. No hard-coded brand hex
   outside globals.css and the email template. Mobile header: menu · logo · language + account.
 
+## Admin
+- Pages in `src/app/[lang]/admin/*` (English UI), mutations in `src/app/actions/*.ts` guarded by `actionUser(minRole)`,
+  reads in `src/lib/admin/queries.ts`. Areas: teacher → questions/exams/review; editor → + articles/categories/documents/quotes;
+  admin → + users/activity. Every staff mutation calls `logActivity()`.
+- Shared widgets in `src/components/admin/` (ActionForm, UploadField, MarkdownEditor, ConfirmButton — never `window.confirm`).
+- Files: browser → `POST /api/upload` (type, size and magic-byte checks, `media` row) → R2 binding; served from
+  `R2_PUBLIC_URL` or `/api/media/<key>`.
+- Questions/exams that students have answered are retired or locked, never deleted; rubric changes create a new version.
+
 ## Commands
 `npm run dev` · `npm test` · `npm run typecheck` · `npm run build` · `npm run db:generate|db:migrate|db:seed [-- demo]` ·
 `npm run cf:preview` (local workerd) · `npm run cf:deploy`

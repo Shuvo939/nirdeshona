@@ -14,7 +14,7 @@ export async function Header({ locale }: { locale: Locale }) {
   const t = getDict(locale);
   const user = await getSessionUser();
   const links = mainNav.map((n) => ({ href: href(locale, n.href), label: locale === "bn" ? n.bn : n.en }));
-  const isStaff = !!user && roleAtLeast(user.role, "editor");
+  const isStaff = !!user && roleAtLeast(user.role, "teacher");
 
   return (
     <header className="sticky top-0 z-40 border-b border-border bg-card/95 backdrop-blur">
@@ -41,8 +41,10 @@ export async function Header({ locale }: { locale: Locale }) {
           {user ? (
             <UserMenu
               name={user.name}
+              image={user.image}
               links={[
                 { href: href(locale, "/dashboard"), label: t.nav.dashboard },
+                { href: href(locale, "/account"), label: t.nav.profile },
                 ...(isStaff ? [{ href: href(locale, "/admin"), label: t.nav.admin }] : []),
               ]}
               logoutLabel={t.nav.logout}

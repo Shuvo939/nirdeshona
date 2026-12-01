@@ -15,7 +15,7 @@ export const metadata: Metadata = { robots: { index: false }, title: "Admin" };
 export default async function AdminPage({ params }: PageProps<"/[lang]/admin">) {
   const { lang } = await params;
   if (!isLocale(lang)) notFound();
-  await requireRole(lang, "editor");
+  await requireRole(lang, "teacher");
 
   const n = async (q: Promise<{ value: number }[]>) => (await q)[0]?.value ?? 0;
   const [u, a, q, e, at, review, failed] = await Promise.all([

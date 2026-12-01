@@ -134,3 +134,16 @@ describe("AI grading output", () => {
     expect(out.score).toBe(2);
   });
 });
+
+import { readingMinutes, slugify } from "../slug";
+
+describe("slugify", () => {
+  it("keeps Bangla letters and joins words with dashes", () => {
+    expect(slugify("এসএসসি প্রস্তুতি: শেষ ৩ মাস!")).toBe("এসএসসি-প্রস্তুতি-শেষ-৩-মাস");
+    expect(slugify("  How to file a GD?  ")).toBe("how-to-file-a-gd");
+  });
+  it("estimates reading time", () => {
+    expect(readingMinutes("word ".repeat(450))).toBe(3);
+    expect(readingMinutes("")).toBe(1);
+  });
+});

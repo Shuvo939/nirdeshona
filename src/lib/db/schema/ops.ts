@@ -33,3 +33,9 @@ export const auditLog = pgTable(
   },
   (t) => [index().on(t.createdAt), index().on(t.actorId)],
 );
+
+/** One-time tokens already used (captcha). Rows past expires_at are purged by cron. */
+export const usedTokens = pgTable("used_tokens", {
+  nonce: text().primaryKey(),
+  expiresAt: timestamp({ withTimezone: true }).notNull(),
+});
