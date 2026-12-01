@@ -2,7 +2,10 @@ import "server-only";
 
 import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
+import { APIError, createAuthMiddleware } from "better-auth/api";
 import { nextCookies } from "better-auth/next-js";
+
+import { verifyCaptcha } from "@/lib/captcha";
 
 import { db } from "@/lib/db";
 import * as schema from "@/lib/db/schema";
@@ -15,6 +18,8 @@ import { env } from "@/lib/env";
  * users.role and are checked by lib/auth/session.ts — never trust a role sent by the browser.
  * The instance is created on first use so Workers' per-request env is available.
  */
+
+const CAPTCHA_PATHS = new Set(["/sign-up/email", "/request-password-reset"]);
 
 function createAuth() {
   const siteUrl = env("NEXT_PUBLIC_SITE_URL") ?? "http://localhost:3000";
@@ -94,6 +99,15 @@ function createAuth() {
     },
 
     socialProviders: googleId && googleSecret ? { google: { clientId: googleId, clientSecret: googleSecret } } : {},
+
+    // Captcha on the endpoints bots like most. The browser sends x-captcha-token / x-captcha-answer.
+    hooks: {
+      before: createAuthMiddleware(async (ctx) => {
+        if (!CAPTCHA_PATHS.has(ctx.path)) return;
+        const ok = await verifyCaptcha(ctx.headers?.get("x-captcha-token"), ctx.headers?.get("x-captcha-answer"));
+        if (!ok) throw new APIError("BAD_REQUEST", { message: "CAPTCHA_FAILED", code: "CAPTCHA_FAILED" });
+      }),
+    },
 
     databaseHooks: {
       session: {

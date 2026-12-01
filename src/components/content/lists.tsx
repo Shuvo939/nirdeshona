@@ -4,7 +4,6 @@ import { ArticleCard } from "@/components/content/article-card";
 import { listArticles, listDocuments, listQuotes } from "@/lib/content/queries";
 import { pick, type Locale } from "@/lib/i18n/config";
 import { getDict } from "@/lib/i18n/dict";
-import { publicUrl } from "@/lib/storage/url";
 
 export async function ArticleList({ locale, sectionId, categoryId }: { locale: Locale; sectionId: string; categoryId?: string }) {
   const t = getDict(locale);
@@ -29,7 +28,7 @@ export async function DocumentList({ locale, categoryId }: { locale: Locale; cat
   return (
     <ul className="flex flex-col gap-3">
       {docs.map((d) => {
-        const file = publicUrl(d.fileKey);
+        const file = d.fileKey ? `/api/documents/${d.id}/download` : null;
         return (
           <li key={d.id} className="flex flex-col gap-3 rounded-2xl border border-border bg-card p-4 shadow-sm sm:flex-row sm:items-center sm:justify-between">
             <div>
@@ -38,7 +37,7 @@ export async function DocumentList({ locale, categoryId }: { locale: Locale; cat
             </div>
             <div className="flex shrink-0 gap-2">
               {file && (
-                <a href={file} download={d.fileName ?? undefined} className="inline-flex items-center gap-1.5 rounded-full bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground">
+                <a href={file} rel="nofollow" className="inline-flex items-center gap-1.5 rounded-full bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground">
                   <Download className="size-4" /> {t.documents.download}
                 </a>
               )}

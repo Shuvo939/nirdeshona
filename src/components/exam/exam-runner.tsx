@@ -14,6 +14,7 @@ type Q = {
   partLabel: string | null;
   parentId: string | null;
   options: { id: string; text: string }[];
+  choices?: string[];
   response: AnswerResponse | null;
 };
 
@@ -258,6 +259,31 @@ function hasAnswer(r: AnswerResponse | null | undefined): boolean {
 }
 
 function AnswerInput({ q, value, onChange, t }: { q: Q; value: AnswerResponse | null | undefined; onChange: (r: AnswerResponse) => void; t: Dict["exams"] }) {
+  if (q.type === "matching") {
+    const pairs = value && "pairs" in value ? value.pairs : {};
+    return (
+      <div className="flex flex-col gap-2">
+        {q.options.map((o) => (
+          <label key={o.id} className="flex flex-col gap-1.5 rounded-2xl border border-border px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
+            <span>{o.text}</span>
+            <select
+              value={pairs[o.id] ?? ""}
+              onChange={(e) => onChange({ pairs: { ...pairs, [o.id]: e.target.value } })}
+              className="rounded-xl border border-border bg-background px-3 py-2 sm:w-56"
+            >
+              <option value="">—</option>
+              {(q.choices ?? []).map((c) => (
+                <option key={c} value={c}>
+                  {c}
+                </option>
+              ))}
+            </select>
+          </label>
+        ))}
+      </div>
+    );
+  }
+
   if (OPTION_TYPES.has(q.type)) {
     const chosen = value && "optionIds" in value ? value.optionIds : [];
     const multi = q.type === "mcq_multi";

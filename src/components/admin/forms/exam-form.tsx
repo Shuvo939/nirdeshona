@@ -1,0 +1,74 @@
+"use client";
+
+import { useState } from "react";
+
+import { saveExam } from "@/app/actions/exams";
+import { ActionForm } from "@/components/admin/action-form";
+import { Card, input, Label } from "@/components/admin/ui";
+
+type Level = { id: string; nameEn: string; subjects: { id: string; nameEn: string }[] };
+type Exam = {
+  id: string; title: string; slug: string; description: string | null; locale: string; mode: string; status: string;
+  levelId: string | null; subjectId: string | null; durationMinutes: number; startsAt: Date | null; endsAt: Date | null; resultPublishAt: Date | null;
+  passMarks: number | null; maxAttempts: number | null; shuffleQuestions: boolean; shuffleOptions: boolean;
+};
+
+/** Date → "YYYY-MM-DDTHH:mm" in Dhaka time for datetime-local inputs. */
+function dhaka(d: Date | null) {
+  if (!d) return "";
+  return new Date(new Date(d).getTime() + 6 * 3600_000).toISOString().slice(0, 16);
+}
+
+export function ExamForm({ levels, exam, base }: { levels: Level[]; exam?: Exam; base: string }) {
+  const [mode, setMode] = useState(exam?.mode ?? "practice");
+  const [levelId, setLevelId] = useState(exam?.levelId ?? "");
+  const level = levels.find((l) => l.id === levelId);
+  return (
+    <ActionForm action={saveExam} redirectTo={`${base}/{id}`} submitLabel={exam ? "Save exam" : "Create exam"} className="flex flex-col gap-4">
+      {(s) => (
+        <Card className="grid gap-3 md:grid-cols-3">
+          <input type="hidden" name="id" value={exam?.id ?? ""} />
+          <Label text="Title" error={s?.fieldErrors?.title} className="md:col-span-2"><input name="title" required defaultValue={exam?.title} className={input} /></Label>
+          <Label text="Slug" error={s?.fieldErrors?.slug}><input name="slug" defaultValue={exam?.slug} className={input} /></Label>
+          <Label text="Description" className="md:col-span-3"><textarea name="description" rows={2} defaultValue={exam?.description ?? ""} className={input} /></Label>
+          <Label text="Mode">
+            <select name="mode" value={mode} onChange={(e) => setMode(e.target.value)} className={input}>
+              <option value="practice">Practice (any time)</option>
+              <option value="live">Live (fixed window)</option>
+            </select>
+          </Label>
+          <Label text="Status">
+            <select name="status" defaultValue={exam?.status ?? "draft"} className={input}>
+              <option value="draft">draft</option><option value="scheduled">scheduled</option><option value="open">open</option><option value="closed">closed</option><option value="archived">archived</option>
+            </select>
+          </Label>
+          <Label text="Language"><select name="locale" defaultValue={exam?.locale ?? "bn"} className={input}><option value="bn">bn</option><option value="en">en</option></select></Label>
+          <Label text="Level">
+            <select name="levelId" value={levelId} onChange={(e) => setLevelId(e.target.value)} className={input}>
+              <option value="">—</option>{levels.map((l) => <option key={l.id} value={l.id}>{l.nameEn}</option>)}
+            </select>
+          </Label>
+          <Label text="Subject">
+            <select name="subjectId" defaultValue={exam?.subjectId ?? ""} key={levelId} className={input}>
+              <option value="">—</option>{level?.subjects.map((x) => <option key={x.id} value={x.id}>{x.nameEn}</option>)}
+            </select>
+          </Label>
+          <Label text="Duration (minutes)" error={s?.fieldErrors?.durationMinutes}><input name="durationMinutes" type="number" min={1} max={600} defaultValue={exam?.durationMinutes ?? 30} className={input} /></Label>
+          {mode === "live" && (
+            <>
+              <Label text="Starts (Dhaka time)" error={s?.fieldErrors?.startsAt}><input name="startsAt" type="datetime-local" defaultValue={dhaka(exam?.startsAt ?? null)} className={input} /></Label>
+              <Label text="Ends (Dhaka time)" error={s?.fieldErrors?.endsAt}><input name="endsAt" type="datetime-local" defaultValue={dhaka(exam?.endsAt ?? null)} className={input} /></Label>
+              <Label text="Publish results at" hint="Empty = right after grading"><input name="resultPublishAt" type="datetime-local" defaultValue={dhaka(exam?.resultPublishAt ?? null)} className={input} /></Label>
+            </>
+          )}
+          <Label text="Pass marks"><input name="passMarks" type="number" min={0} step={0.5} defaultValue={exam?.passMarks ?? ""} className={input} /></Label>
+          <Label text="Max attempts" hint="Empty = unlimited"><input name="maxAttempts" type="number" min={1} defaultValue={exam?.maxAttempts ?? (mode === "live" ? 1 : "")} className={input} /></Label>
+          <div className="flex flex-col justify-end gap-2 text-sm">
+            <label className="flex items-center gap-2"><input type="checkbox" name="shuffleQuestions" defaultChecked={exam?.shuffleQuestions ?? true} /> Shuffle questions</label>
+            <label className="flex items-center gap-2"><input type="checkbox" name="shuffleOptions" defaultChecked={exam?.shuffleOptions ?? true} /> Shuffle options</label>
+          </div>
+        </Card>
+      )}
+    </ActionForm>
+  );
+}

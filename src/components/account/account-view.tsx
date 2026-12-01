@@ -1,0 +1,221 @@
+"use client";
+
+import { Camera, Pencil, Trash2 } from "lucide-react";
+import { useRouter } from "next/navigation";
+import { useRef, useState, useTransition } from "react";
+
+import { saveProfile, setAvatar } from "@/app/actions/account";
+import type { ActionState } from "@/lib/auth/action";
+import { fieldClass, PasswordInput } from "@/components/auth/auth-form";
+import { authClient } from "@/lib/auth/client";
+import type { Dict } from "@/lib/i18n/dict";
+import { uploadFile } from "@/lib/upload-client";
+
+type Profile = { bio: string; institution: string; levelSlug: string; district: string; phone: string };
+
+export function AccountView(p: {
+  t: Dict["account"];
+  authT: Dict["auth"];
+  locale: string;
+  user: { name: string; email: string };
+  avatar: string | null;
+  profile: Profile;
+  levels: { value: string; label: string }[];
+  hasPassword: boolean;
+}) {
+  const { t } = p;
+  const [editing, setEditing] = useState(false);
+  const router = useRouter();
+  const [state, setState] = useState<ActionState>(null);
+  const [saving, startSave] = useTransition();
+  const [avatar, setAvatarUrl] = useState(p.avatar);
+  const [avatarBusy, startAvatar] = useTransition();
+  const [avatarError, setAvatarError] = useState<string | null>(null);
+  const fileRef = useRef<HTMLInputElement>(null);
+  const levelLabel = p.levels.find((l) => l.value === p.profile.levelSlug)?.label;
+
+  function onPick(e: React.ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
+    e.target.value = "";
+    if (!file) return;
+    setAvatarError(null);
+    startAvatar(async () => {
+      try {
+        const up = await uploadFile(file, "avatars", { maxSide: 512 });
+        const r = await setAvatar(up.id);
+        if (r?.error) throw new Error(r.error);
+        setAvatarUrl(up.url);
+      } catch (err) {
+        setAvatarError(err instanceof Error ? err.message : "error");
+      }
+    });
+  }
+
+  const rows: [string, string][] = [
+    [t.bio, p.profile.bio],
+    [t.institution, p.profile.institution],
+    [t.level, levelLabel ?? ""],
+    [t.district, p.profile.district],
+    [t.phone, p.profile.phone],
+  ];
+
+  return (
+    <div className="flex flex-col gap-6">
+      <section className="rounded-3xl border border-border bg-card p-6 shadow-sm">
+        <div className="flex flex-wrap items-center gap-5">
+          <div className="relative">
+            {avatar ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img src={avatar} alt="" className="size-24 rounded-full object-cover ring-4 ring-accent-soft" />
+            ) : (
+              <span className="grid size-24 place-items-center rounded-full bg-accent-soft text-3xl font-bold text-brand-deep">{p.user.name.charAt(0).toUpperCase()}</span>
+            )}
+            <button
+              type="button"
+              onClick={() => fileRef.current?.click()}
+              disabled={avatarBusy}
+              aria-label={t.avatar}
+              className="absolute -bottom-1 -right-1 grid size-9 place-items-center rounded-full bg-primary text-primary-foreground shadow disabled:opacity-60"
+            >
+              <Camera className="size-4" />
+            </button>
+            <input ref={fileRef} type="file" accept="image/jpeg,image/png,image/webp" hidden onChange={onPick} />
+          </div>
+          <div className="min-w-0 flex-1 basis-40">
+            <p className="text-xl font-bold">{p.user.name}</p>
+            <p className="truncate text-sm text-muted-foreground">{p.user.email}</p>
+            {avatar && (
+              <button
+                type="button"
+                className="mt-2 inline-flex items-center gap-1 text-sm text-danger"
+                onClick={() =>
+                  startAvatar(async () => {
+                    await setAvatar(null);
+                    setAvatarUrl(null);
+                  })
+                }
+              >
+                <Trash2 className="size-4" /> {t.removeAvatar}
+              </button>
+            )}
+            {avatarBusy && <p className="mt-1 text-sm text-muted-foreground">…</p>}
+            {avatarError && <p className="mt-1 text-sm text-danger">{avatarError}</p>}
+          </div>
+          {!editing && (
+            <button type="button" onClick={() => setEditing(true)} className="inline-flex w-full items-center justify-center gap-1.5 rounded-full border border-border px-4 py-2 text-sm font-semibold hover:border-primary sm:w-auto">
+              <Pencil className="size-4" /> {t.edit}
+            </button>
+          )}
+        </div>
+
+        {editing ? (
+          <form
+            action={(fd) =>
+              startSave(async () => {
+                const r = await saveProfile(null, fd);
+                setState(r);
+                if (r?.ok) {
+                  setEditing(false);
+                  router.refresh();
+                }
+              })
+            }
+            className="mt-6 grid gap-4 sm:grid-cols-2"
+          >
+            <Field label={t.name} name="name" defaultValue={p.user.name} error={state?.fieldErrors?.name} required />
+            <Field label={t.institution} name="institution" defaultValue={p.profile.institution} />
+            <label className="flex flex-col gap-1.5 text-sm font-medium">
+              {t.level}
+              <select name="levelSlug" defaultValue={p.profile.levelSlug} className={fieldClass}>
+                <option value="">{t.none}</option>
+                {p.levels.map((l) => (
+                  <option key={l.value} value={l.value}>
+                    {l.label}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <Field label={t.district} name="district" defaultValue={p.profile.district} />
+            <Field label={t.phone} name="phone" defaultValue={p.profile.phone} error={state?.fieldErrors?.phone} />
+            <label className="flex flex-col gap-1.5 text-sm font-medium sm:col-span-2">
+              {t.bio}
+              <textarea name="bio" defaultValue={p.profile.bio} rows={3} maxLength={500} className={fieldClass} />
+            </label>
+            <div className="flex gap-2 sm:col-span-2">
+              <button type="submit" disabled={saving} className="rounded-full bg-primary px-6 py-2.5 font-semibold text-primary-foreground disabled:opacity-60">
+                {saving ? "…" : t.save}
+              </button>
+              <button type="button" onClick={() => setEditing(false)} className="rounded-full border border-border px-5 py-2.5">
+                {t.cancel}
+              </button>
+            </div>
+          </form>
+        ) : (
+          <dl className="mt-6 grid gap-x-6 gap-y-3 sm:grid-cols-2">
+            {rows.map(([k, v]) => (
+              <div key={k}>
+                <dt className="text-sm text-muted-foreground">{k}</dt>
+                <dd className="whitespace-pre-wrap">{v || t.none}</dd>
+              </div>
+            ))}
+          </dl>
+        )}
+        {state?.ok && !editing && <p className="mt-4 text-sm text-success">{t.saved}</p>}
+      </section>
+
+      {p.hasPassword && <ChangePassword t={t} authT={p.authT} />}
+    </div>
+  );
+}
+
+function Field({ label, name, defaultValue, error, required }: { label: string; name: string; defaultValue: string; error?: string; required?: boolean }) {
+  return (
+    <label className="flex flex-col gap-1.5 text-sm font-medium">
+      {label}
+      <input name={name} defaultValue={defaultValue} required={required} className={fieldClass} />
+      {error && <span className="text-xs text-danger">{error}</span>}
+    </label>
+  );
+}
+
+function ChangePassword({ t, authT }: { t: Dict["account"]; authT: Dict["auth"] }) {
+  const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
+  const [busy, setBusy] = useState(false);
+  return (
+    <section className="rounded-3xl border border-border bg-card p-6 shadow-sm">
+      <h2 className="mb-4 text-lg font-bold text-brand-deep">{t.password}</h2>
+      <form
+        method="post"
+        className="grid gap-4 sm:grid-cols-2"
+        onSubmit={async (e) => {
+          e.preventDefault();
+          const form = e.currentTarget;
+          const f = new FormData(form);
+          if (f.get("newPassword") !== f.get("confirm")) return setMsg({ ok: false, text: authT.mismatch });
+          setBusy(true);
+          const { error } = await authClient.changePassword({
+            currentPassword: String(f.get("currentPassword")),
+            newPassword: String(f.get("newPassword")),
+            revokeOtherSessions: true,
+          });
+          setBusy(false);
+          if (error) setMsg({ ok: false, text: error.status === 400 || error.status === 401 ? authT.invalid : authT.error });
+          else {
+            form.reset();
+            setMsg({ ok: true, text: t.changed });
+          }
+        }}
+      >
+        <div className="sm:col-span-2">
+          <PasswordInput name="currentPassword" label={t.currentPassword} autoComplete="current-password" />
+        </div>
+        <PasswordInput name="newPassword" label={authT.newPassword} autoComplete="new-password" />
+        <PasswordInput name="confirm" label={authT.confirmPassword} autoComplete="new-password" />
+        {msg && <p className={`text-sm sm:col-span-2 ${msg.ok ? "text-success" : "text-danger"}`}>{msg.text}</p>}
+        <button type="submit" disabled={busy} className="w-fit rounded-full bg-primary px-6 py-2.5 font-semibold text-primary-foreground disabled:opacity-60">
+          {busy ? "…" : authT.savePassword}
+        </button>
+      </form>
+    </section>
+  );
+}

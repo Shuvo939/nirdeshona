@@ -50,7 +50,21 @@ export function ExamResult({ locale, view, stems, parents }: { locale: Locale; v
                 </div>
                 {stems[q.id]}
 
-                {q.options.length > 0 && (
+                {q.type === "matching" && (
+                  <ul className="mt-3 flex flex-col gap-2 text-sm">
+                    {q.options.map((o) => {
+                      const picked = q.response && "pairs" in q.response ? q.response.pairs[o.id] : undefined;
+                      const ok = !!picked && picked === o.matchKey;
+                      return (
+                        <li key={o.id} className={`rounded-2xl border px-4 py-2.5 ${ok ? "border-success bg-green-50" : "border-danger bg-red-50"}`}>
+                          {o.text} → <b>{picked || "—"}</b>
+                          {!ok && <span className="ml-2 text-success">✓ {o.matchKey}</span>}
+                        </li>
+                      );
+                    })}
+                  </ul>
+                )}
+                {q.type !== "matching" && q.options.length > 0 && (
                   <ul className="mt-3 flex flex-col gap-2">
                     {q.options.map((o) => {
                       const picked = chosen.includes(o.id);

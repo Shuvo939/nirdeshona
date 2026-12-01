@@ -1,0 +1,45 @@
+"use client";
+
+import { Activity, BookOpenText, ClipboardList, FileText, FolderTree, Gauge, ListChecks, Quote, UserCog, type LucideIcon } from "lucide-react";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+
+type Item = { href: string; label: string; icon: LucideIcon; show: boolean };
+
+export function AdminNav({ base, canContent, canAdmin }: { base: string; canContent: boolean; canAdmin: boolean }) {
+  const pathname = usePathname();
+  const items: Item[] = [
+    { href: "", label: "Overview", icon: Gauge, show: true },
+    { href: "/articles", label: "Articles", icon: BookOpenText, show: canContent },
+    { href: "/categories", label: "Categories", icon: FolderTree, show: canContent },
+    { href: "/documents", label: "Documents", icon: FileText, show: canContent },
+    { href: "/quotes", label: "Quotes", icon: Quote, show: canContent },
+    { href: "/questions", label: "Question bank", icon: ListChecks, show: true },
+    { href: "/exams", label: "Exams", icon: ClipboardList, show: true },
+    { href: "/review", label: "Teacher review", icon: ClipboardList, show: true },
+    { href: "/users", label: "Users", icon: UserCog, show: canAdmin },
+    { href: "/activity", label: "Activity", icon: Activity, show: canAdmin },
+  ];
+  return (
+    <nav aria-label="admin" className="shrink-0 lg:w-56">
+      <ul className="flex gap-1 overflow-x-auto rounded-3xl border border-border bg-card p-2 shadow-sm lg:sticky lg:top-20 lg:flex-col">
+        {items
+          .filter((i) => i.show)
+          .map((i) => {
+            const full = base + i.href;
+            const active = i.href === "" ? pathname === base : pathname.startsWith(full);
+            return (
+              <li key={i.href} className="shrink-0">
+                <Link
+                  href={full}
+                  className={`flex items-center gap-2 whitespace-nowrap rounded-2xl px-3 py-2 text-sm font-medium ${active ? "bg-secondary text-primary" : "text-foreground/80 hover:bg-muted"}`}
+                >
+                  <i.icon className="size-4" /> {i.label}
+                </Link>
+              </li>
+            );
+          })}
+      </ul>
+    </nav>
+  );
+}

@@ -5,7 +5,7 @@ import { useEffect, useRef, useState } from "react";
 
 import { authClient } from "@/lib/auth/client";
 
-export function UserMenu({ name, links, logoutLabel, homeHref }: { name: string; links: { href: string; label: string }[]; logoutLabel: string; homeHref: string }) {
+export function UserMenu({ name, image, links, logoutLabel, homeHref }: { name: string; image?: string | null; links: { href: string; label: string }[]; logoutLabel: string; homeHref: string }) {
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
 
@@ -28,9 +28,14 @@ export function UserMenu({ name, links, logoutLabel, homeHref }: { name: string;
         onClick={() => setOpen((v) => !v)}
         aria-expanded={open}
         aria-label={name}
-        className="grid size-9 place-items-center rounded-full bg-accent-soft font-bold text-brand-deep ring-1 ring-accent/40"
+        className="grid size-9 place-items-center overflow-hidden rounded-full bg-accent-soft font-bold text-brand-deep ring-1 ring-accent/40"
       >
-        {name.trim().charAt(0).toUpperCase() || "?"}
+        {image ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img src={image} alt="" className="size-9 rounded-full object-cover" />
+        ) : (
+          name.trim().charAt(0).toUpperCase() || "?"
+        )}
       </button>
       {open && (
         <div className="absolute right-0 mt-2 w-48 overflow-hidden rounded-2xl border border-border bg-card py-1 shadow-lg">

@@ -12,12 +12,21 @@ Tutors → Web services → Shop only after traffic; News much later and as its 
 - Exam engine end-to-end: start/resume, server timer, shuffle, autosave + offline, submit, rule grading,
   AI rubric grading through the queue, result page, dashboard. Unit tests for grading.
 
-## Phase 2 — Admin & content tools
-- Admin: article editor (Markdown + R2 image upload), categories, documents upload, quotes, publish workflow,
-  expert-review step for legal/health, audit log view.
-- Question bank editor (all types, options, answer keys, rubrics with versions), CSV/Excel import.
-- Exam builder (pick questions, live window, publish results) and teacher review queue (override AI scores).
-- Google sign-in button, password reset page, profile page with avatar (R2), captcha on auth forms.
+## Phase 2 — Admin & content tools ✅
+- Admin panel (`/{lang}/admin`, English UI) with role-based sections: teacher → exams; editor → + content; admin → + users, activity.
+- Articles: Markdown editor with toolbar, preview and R2 image upload; cover image; SEO fields; bn/en translation link;
+  draft → review → published; legal/health publishing records the expert reviewer (editors' "publish" goes to review).
+- Categories (with parents), documents (PDF/Word upload or official link, counted downloads), quotes.
+- Question bank: every type incl. সৃজনশীল parts (ক/খ/গ/ঘ template), matching, answer keys, regex patterns,
+  versioned rubrics; chapters can be added inline; questions used in exams are retired, never deleted.
+- Exam builder: setup (live window in Dhaka time, result publish time, attempts, shuffle), question picker with
+  order and marks, lock after first attempt, duplicate, results table with tab-switch flags.
+- Teacher review queue (+ AI spot-check list) with score override, feedback and audit trail.
+- Users (role rules, block/unblock with session revoke) and the activity log.
+- Auth: own captcha on sign-up and password reset, forgot/reset pages, Google button (when keys exist), profile page
+  with avatar upload and password change.
+- Runner: matching questions; results can be held until `result_publish_at`.
+- Still open from this phase: CSV/Excel question import, bulk actions, media library page.
 
 ## Phase 3 — Quality & scale
 - Grading benchmark: 500–1,000 teacher-marked answers; compare providers/models per subject; tune prompts.

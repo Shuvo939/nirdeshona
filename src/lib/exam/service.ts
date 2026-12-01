@@ -21,6 +21,7 @@ import {
 import { bindings } from "@/lib/env";
 import { buildPrompt, parseOutcome, PROMPT_VERSION } from "@/lib/grading/ai-grader";
 import { gradeByRules } from "@/lib/grading/rules";
+import { purgeUsedTokens } from "@/lib/captcha";
 
 /*
  * Examination engine: start → autosave → submit → grade.
@@ -370,5 +371,6 @@ export async function runMaintenance() {
     await db.update(gradingJobs).set({ status: "queued", updatedAt: new Date() }).where(inArray(gradingJobs.answerId, stuck.map((s) => s.answerId)));
     await enqueueGrading(stuck.map((s) => s.answerId));
   }
+  await purgeUsedTokens().catch(() => {});
   return { autoSubmitted: expired.length, requeued: stuck.length };
 }

@@ -17,7 +17,6 @@
     "EMAIL_FROM": "Nirdeshona <noreply@nirdeshona.com>",
     "R2_BUCKET_NAME": "nirdeshona-media",
     "R2_PRIVATE_BUCKET_NAME": "nirdeshona-private",
-    "R2_PUBLIC_URL": "https://cdn.nirdeshona.com",
     "AI_PROVIDERS": "gemini,deepseek,groq"
   },
   "assets": { "directory": ".open-next/assets", "binding": "ASSETS" },

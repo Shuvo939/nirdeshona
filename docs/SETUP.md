@@ -4,12 +4,12 @@ Already done by Claude:
 - Neon project **Nirdeshona** (Singapore): new database **`nirdeshona`** created, migration `0000_init` applied,
   base structure seeded (6 sections + categories, 7 levels × 6 subjects). The old Payload tables in `neondb` were left untouched.
 
+- R2 buckets **nirdeshona-media**, **nirdeshona-private**, **nirdeshona-next-cache** created in the Nirdeshona
+  Cloudflare account (haque.du939). Uploads go through the Worker's bindings, so no bucket CORS is needed.
+
 ## 1. Cloudflare resources (dashboard or `npx wrangler …`, logged in with the Nirdeshona account)
 
 ```bash
-npx wrangler r2 bucket create nirdeshona-media
-npx wrangler r2 bucket create nirdeshona-private
-npx wrangler r2 bucket create nirdeshona-next-cache
 npx wrangler queues create nirdeshona-grading
 npx wrangler queues create nirdeshona-email
 npx wrangler queues create nirdeshona-dlq
@@ -17,22 +17,22 @@ npx wrangler queues create nirdeshona-dlq
 
 - **Hyperdrive**: Workers & Pages → Hyperdrive → Create → paste the Neon connection string for database `nirdeshona`
   (Neon console → Connect → **direct**, not `-pooler`). Put the id in `wrangler.jsonc` → `hyperdrive[0].id`.
-- **R2 public domain**: bucket `nirdeshona-media` → Settings → Custom domain `cdn.nirdeshona.com`.
-- **R2 API token** (Object Read & Write on the two media buckets) → for presigned uploads.
+- **R2 public domain (optional, later)**: bucket `nirdeshona-media` → Settings → Custom domain `cdn.nirdeshona.com`,
+  then add the plain variable `R2_PUBLIC_URL=https://cdn.nirdeshona.com`. Until then files are served by the Worker at `/api/media/…`.
+- **R2 API token** — only needed later for signed links to private files.
 
 ## 2. Secrets (never in git)
 
 ```bash
 npx wrangler secret put AUTH_SECRET          # openssl rand -hex 32
 npx wrangler secret put INTERNAL_SECRET      # openssl rand -hex 24
-npx wrangler secret put R2_ACCOUNT_ID
-npx wrangler secret put R2_ACCESS_KEY_ID
-npx wrangler secret put R2_SECRET_ACCESS_KEY
 npx wrangler secret put RESEND_API_KEY       # verify nirdeshona.com in Resend first
 npx wrangler secret put BREVO_API_KEY        # optional fallback
 npx wrangler secret put GEMINI_API_KEY       # aistudio.google.com
 npx wrangler secret put DEEPSEEK_API_KEY     # optional
 npx wrangler secret put GROQ_API_KEY         # optional
+npx wrangler secret put GOOGLE_CLIENT_ID     # optional: Google sign-in
+npx wrangler secret put GOOGLE_CLIENT_SECRET # redirect URI: https://nirdeshona.com/api/auth/callback/google
 ```
 
 ## 3. Deploy

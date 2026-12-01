@@ -1,0 +1,58 @@
+import "server-only";
+
+import type { QuestionInitial } from "@/lib/exam/question-defaults";
+import type { getQuestionFull } from "@/lib/admin/queries";
+
+type Full = NonNullable<Awaited<ReturnType<typeof getQuestionFull>>>;
+type Row = Omit<Full, "parts" | "usedIn">;
+
+const keyOf = (k: Row["key"]) => ({
+  accepted: (k?.accepted ?? []).join("\n"),
+  patterns: (k?.patterns ?? []).join("\n"),
+  numericValue: k?.numericValue === null || k?.numericValue === undefined ? "" : String(k.numericValue),
+  tolerance: String(k?.tolerance ?? 0),
+  caseSensitive: k?.caseSensitive ?? false,
+  partialCredit: k?.partialCredit ?? true,
+});
+const rubricOf = (r: Row["rubric"]) => ({
+  modelAnswer: r?.modelAnswer ?? "",
+  keyPoints: (r?.keyPoints ?? []).join("\n"),
+  criteria: (r?.criteria ?? []).map((c) => ({ name: c.name, maxScore: c.maxScore })),
+  acceptedAlternatives: r?.acceptedAlternatives ?? "",
+  deductions: r?.deductions ?? "",
+});
+
+/** Database rows → the question editor's state. */
+export function toInitial(q: Full): QuestionInitial {
+  return {
+    id: q.id,
+    type: q.type,
+    evaluation: q.evaluation,
+    language: q.language === "en" ? "en" : "bn",
+    levelId: q.levelId,
+    subjectId: q.subjectId,
+    chapterId: q.chapterId,
+    topic: q.topic ?? "",
+    stem: q.stem,
+    marks: q.marks,
+    negativeMarks: q.negativeMarks,
+    difficulty: q.difficulty,
+    board: q.board ?? "",
+    examYear: q.examYear ? String(q.examYear) : "",
+    explanation: q.explanation ?? "",
+    status: q.status,
+    options: q.options.map((o) => ({ id: o.id, text: o.text, isCorrect: o.isCorrect, matchKey: o.matchKey ?? "" })),
+    key: keyOf(q.key),
+    rubric: rubricOf(q.rubric),
+    parts: q.parts.map((p) => ({
+      id: p.id,
+      partLabel: p.partLabel ?? "",
+      type: (["written", "short_answer", "grammar", "fill_blank", "numeric"].includes(p.type) ? p.type : "written") as "written",
+      stem: p.stem,
+      marks: p.marks,
+      evaluation: p.evaluation,
+      rubric: rubricOf(p.rubric),
+      key: keyOf(p.key),
+    })),
+  };
+}
