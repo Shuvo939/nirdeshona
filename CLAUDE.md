@@ -1,0 +1,41 @@
+# nirdeshona.com — instructions for Claude
+
+Nirdeshona (নির্দেশনা) is Shuvo's main platform: "simple, reliable, practical guidance for the
+things that matter in life". Knowledge sections + documents library + an examination engine with
+AI grading. Read `docs/ARCHITECTURE.md` before structural changes and `docs/ROADMAP.md` for what's next.
+
+## Working agreement
+- Reply to Shuvo in **Bengali**. Code, comments, commits and docs in English. UI copy in natural Bengali (and English for /en).
+- Never commit to `main`. One feature branch per task → push → PR. **Shuvo merges.**
+- Development: work freely. Production: ask first before deleting data, destructive migrations, DNS, billing or secrets.
+- Never print, request in chat, or commit secrets. Shuvo sets them with `wrangler secret put` or the dashboard.
+- Verify before reporting: `npm run typecheck && npm test && npm run build`, screenshots at **360, 390, 1280px**.
+  Say plainly what was and wasn't verified.
+
+## Stack (decided — don't swap without asking)
+Next.js 16 App Router + React 19 + strict TS · Tailwind v4 (tokens in `src/app/globals.css`) · lucide-react ·
+**Cloudflare Workers via OpenNext** · **Neon Postgres** through **Hyperdrive** · **Drizzle ORM** (postgres.js driver) ·
+**Better Auth** (drizzle adapter) · **Cloudflare R2** for every file · **Cloudflare Queues** for grading + email ·
+email via **Resend → Brevo** fallback · AI grading via **Gemini → DeepSeek → Groq** · zod v4 · vitest.
+
+## Rules
+- Next.js 16: middleware is `src/proxy.ts`; route props use `PageProps<"/[lang]/...">` / `RouteContext<...>`
+  (run `npx next typegen`). Check `node_modules/next/dist/docs/` when unsure. Page files export only allowed fields.
+- Every page lives under `src/app/[lang]/` (`bn` default, `en`). Strings in `src/lib/i18n/dict.ts`;
+  bilingual DB rows use `nameBn/nameEn` + `pick(row, "name", locale)`.
+- Database: schema in `src/lib/db/schema/*`. Change schema → `npm run db:generate` → commit the SQL in `drizzle/`.
+  Import `db` from `@/lib/db` (per-request client on Workers). Pages never build SQL — put reads in `src/lib/content/queries.ts`
+  or a `lib/<domain>` module.
+- Provider code stays behind its layer: `lib/storage/r2.ts`, `lib/email/*`, `lib/ai/index.ts`. Business code never calls a vendor API directly.
+- Exams: the server clock decides (`expires_at`); correct answers never reach the browser before submission;
+  objective answers are graded by rules (`lib/grading/rules.ts`), only meaning-based answers go to AI. Every AI grade
+  stores provider, model, prompt version and rubric id. Don't send personal data to AI providers.
+- Auth: authorization comes from `users.role` read on the server (`getSessionUser`, `requireRole`). Roles: student < teacher < editor < admin < super_admin.
+- Browser POST routes check `sameOrigin(req)`; `/api/internal/*` checks `INTERNAL_SECRET`.
+- Legal and health sections need expert review before publishing (`sections.requires_expert_review`) and show a disclaimer.
+- Design: calm teal/gold on cream, rounded-3xl white cards, `PageHero` on every page, Hind Siliguri. No hard-coded brand hex
+  outside globals.css and the email template. Mobile header: menu · logo · language + account.
+
+## Commands
+`npm run dev` · `npm test` · `npm run typecheck` · `npm run build` · `npm run db:generate|db:migrate|db:seed [-- demo]` ·
+`npm run cf:preview` (local workerd) · `npm run cf:deploy`

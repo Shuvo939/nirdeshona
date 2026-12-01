@@ -1,0 +1,349 @@
+import {
+  boolean,
+  index,
+  integer,
+  jsonb,
+  numeric,
+  pgEnum,
+  pgTable,
+  smallint,
+  text,
+  timestamp,
+  uniqueIndex,
+  uuid,
+  type AnyPgColumn,
+} from "drizzle-orm/pg-core";
+
+import { users } from "./auth";
+
+/*
+ * Examination engine.
+ *
+ * levels → subjects → chapters  (curriculum tree: class-6…10, ssc, hsc, admission, job)
+ * questions (+ options, answer keys, versioned rubrics)
+ * exams (live | practice) → exam_questions
+ * exam_attempts → attempt_answers
+ * grading_jobs → grading_results (+ teacher grading_reviews)
+ *
+ * Question type and evaluation method are separate: a narration question can be
+ * graded by rules, by AI, or both (hybrid = rules first, AI when rules can't decide).
+ */
+
+export const questionType = pgEnum("question_type", [
+  "mcq_single",
+  "mcq_multi",
+  "true_false",
+  "fill_blank",
+  "short_answer",
+  "numeric",
+  "grammar", // narration, voice, transformation, correction
+  "written", // short question, paragraph, essay
+  "comprehension",
+  "creative", // বাংলা সৃজনশীল stimulus; parts ক/খ/গ/ঘ are child questions
+  "matching",
+]);
+export const evaluationMethod = pgEnum("evaluation_method", ["rule", "ai", "hybrid", "manual"]);
+export const difficulty = pgEnum("difficulty", ["easy", "medium", "hard"]);
+export const contentStatus = pgEnum("question_status", ["draft", "review", "active", "retired"]);
+export const examMode = pgEnum("exam_mode", ["live", "practice"]);
+export const examStatus = pgEnum("exam_status", ["draft", "scheduled", "open", "closed", "archived"]);
+export const attemptStatus = pgEnum("attempt_status", ["in_progress", "submitted", "grading", "graded", "expired"]);
+export const answerStatus = pgEnum("answer_status", ["pending", "graded", "needs_review", "unanswered"]);
+export const gradedBy = pgEnum("graded_by", ["rule", "ai", "teacher"]);
+export const jobStatus = pgEnum("job_status", ["queued", "processing", "done", "failed"]);
+
+/* ---------------------------------------------------------------- curriculum */
+
+export const levels = pgTable("levels", {
+  id: uuid().primaryKey().defaultRandom(),
+  slug: text().notNull().unique(),
+  nameBn: text().notNull(),
+  nameEn: text().notNull(),
+  sort: smallint().notNull().default(0),
+});
+
+export const subjects = pgTable(
+  "subjects",
+  {
+    id: uuid().primaryKey().defaultRandom(),
+    levelId: uuid()
+      .notNull()
+      .references(() => levels.id, { onDelete: "cascade" }),
+    slug: text().notNull(),
+    nameBn: text().notNull(),
+    nameEn: text().notNull(),
+    sort: smallint().notNull().default(0),
+  },
+  (t) => [uniqueIndex().on(t.levelId, t.slug)],
+);
+
+export const chapters = pgTable(
+  "chapters",
+  {
+    id: uuid().primaryKey().defaultRandom(),
+    subjectId: uuid()
+      .notNull()
+      .references(() => subjects.id, { onDelete: "cascade" }),
+    nameBn: text().notNull(),
+    nameEn: text(),
+    sort: smallint().notNull().default(0),
+  },
+  (t) => [index().on(t.subjectId)],
+);
+
+/* ---------------------------------------------------------------- question bank */
+
+export const questions = pgTable(
+  "questions",
+  {
+    id: uuid().primaryKey().defaultRandom(),
+    // Creative (সৃজনশীল) and comprehension: the stimulus is the parent, parts are children.
+    parentId: uuid().references((): AnyPgColumn => questions.id, { onDelete: "cascade" }),
+    partLabel: text(), // "ক", "খ", "a", "b" ...
+    sort: smallint().notNull().default(0),
+    levelId: uuid().references(() => levels.id, { onDelete: "set null" }),
+    subjectId: uuid().references(() => subjects.id, { onDelete: "set null" }),
+    chapterId: uuid().references(() => chapters.id, { onDelete: "set null" }),
+    topic: text(),
+    type: questionType().notNull(),
+    evaluation: evaluationMethod().notNull().default("rule"),
+    language: text().notNull().default("bn"),
+    stem: text().notNull(), // Markdown; may reference R2 images
+    marks: numeric({ precision: 6, scale: 2, mode: "number" }).notNull().default(1),
+    negativeMarks: numeric({ precision: 6, scale: 2, mode: "number" }).notNull().default(0),
+    difficulty: difficulty().notNull().default("medium"),
+    board: text(), // "dhaka", "rajshahi", "du-ka", "bcs" ...
+    examYear: smallint(),
+    explanation: text(), // shown after the result
+    status: contentStatus().notNull().default("draft"),
+    createdBy: text().references(() => users.id, { onDelete: "set null" }),
+    createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index().on(t.subjectId, t.chapterId, t.status), index().on(t.parentId), index().on(t.type)],
+);
+
+export const questionOptions = pgTable(
+  "question_options",
+  {
+    id: uuid().primaryKey().defaultRandom(),
+    questionId: uuid()
+      .notNull()
+      .references(() => questions.id, { onDelete: "cascade" }),
+    label: text(), // "ক", "A" (display only; order can be shuffled)
+    text: text().notNull(),
+    isCorrect: boolean().notNull().default(false),
+    // For matching questions: the right-hand item this option pairs with.
+    matchKey: text(),
+    sort: smallint().notNull().default(0),
+  },
+  (t) => [index().on(t.questionId)],
+);
+
+/**
+ * Deterministic answer key for rule-based grading.
+ * accepted: every accepted written form (normalised before comparing).
+ * patterns: optional regular expressions for grammar answers with many valid forms.
+ */
+export const answerKeys = pgTable("answer_keys", {
+  questionId: uuid()
+    .primaryKey()
+    .references(() => questions.id, { onDelete: "cascade" }),
+  accepted: jsonb().$type<string[]>().notNull().default([]),
+  patterns: jsonb().$type<string[]>().notNull().default([]),
+  numericValue: numeric({ precision: 20, scale: 6, mode: "number" }),
+  tolerance: numeric({ precision: 20, scale: 6, mode: "number" }).notNull().default(0),
+  caseSensitive: boolean().notNull().default(false),
+  ignorePunctuation: boolean().notNull().default(true),
+  partialCredit: boolean().notNull().default(true), // mcq_multi / multi-blank
+});
+
+export type RubricCriterion = { name: string; maxScore: number; description?: string };
+
+/** Versioned rubric for AI grading. The newest version is used for new gradings. */
+export const rubrics = pgTable(
+  "rubrics",
+  {
+    id: uuid().primaryKey().defaultRandom(),
+    questionId: uuid()
+      .notNull()
+      .references(() => questions.id, { onDelete: "cascade" }),
+    version: integer().notNull().default(1),
+    modelAnswer: text().notNull(),
+    keyPoints: jsonb().$type<string[]>().notNull().default([]),
+    criteria: jsonb().$type<RubricCriterion[]>().notNull().default([]),
+    acceptedAlternatives: text(),
+    deductions: text(), // what loses marks
+    createdBy: text().references(() => users.id, { onDelete: "set null" }),
+    createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [uniqueIndex().on(t.questionId, t.version)],
+);
+
+/* ---------------------------------------------------------------- exams */
+
+export const exams = pgTable(
+  "exams",
+  {
+    id: uuid().primaryKey().defaultRandom(),
+    slug: text().notNull().unique(),
+    title: text().notNull(),
+    description: text(),
+    locale: text().notNull().default("bn"),
+    mode: examMode().notNull().default("practice"),
+    status: examStatus().notNull().default("draft"),
+    levelId: uuid().references(() => levels.id, { onDelete: "set null" }),
+    subjectId: uuid().references(() => subjects.id, { onDelete: "set null" }),
+    durationMinutes: integer().notNull().default(30),
+    // Live exams: the window in which an attempt may start.
+    startsAt: timestamp({ withTimezone: true }),
+    endsAt: timestamp({ withTimezone: true }),
+    resultPublishAt: timestamp({ withTimezone: true }),
+    passMarks: numeric({ precision: 6, scale: 2, mode: "number" }),
+    shuffleQuestions: boolean().notNull().default(true),
+    shuffleOptions: boolean().notNull().default(true),
+    maxAttempts: integer(), // null = unlimited (practice)
+    createdBy: text().references(() => users.id, { onDelete: "set null" }),
+    createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index().on(t.status, t.mode, t.startsAt)],
+);
+
+export const examQuestions = pgTable(
+  "exam_questions",
+  {
+    examId: uuid()
+      .notNull()
+      .references(() => exams.id, { onDelete: "cascade" }),
+    questionId: uuid()
+      .notNull()
+      .references(() => questions.id, { onDelete: "restrict" }),
+    sort: smallint().notNull().default(0),
+    marksOverride: numeric({ precision: 6, scale: 2, mode: "number" }),
+  },
+  (t) => [uniqueIndex().on(t.examId, t.questionId)],
+);
+
+/* ---------------------------------------------------------------- attempts */
+
+export const examAttempts = pgTable(
+  "exam_attempts",
+  {
+    id: uuid().primaryKey().defaultRandom(),
+    examId: uuid()
+      .notNull()
+      .references(() => exams.id, { onDelete: "cascade" }),
+    userId: text()
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    attemptNo: integer().notNull().default(1),
+    status: attemptStatus().notNull().default("in_progress"),
+    // Server-side clock: the browser timer is display only.
+    startedAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
+    expiresAt: timestamp({ withTimezone: true }).notNull(),
+    submittedAt: timestamp({ withTimezone: true }),
+    gradedAt: timestamp({ withTimezone: true }),
+    // Per-student question and option order: { questions: [id], options: { [qid]: [optionId] } }
+    layout: jsonb().$type<{ questions: string[]; options: Record<string, string[]> }>().notNull(),
+    objectiveScore: numeric({ precision: 8, scale: 2, mode: "number" }).notNull().default(0),
+    subjectiveScore: numeric({ precision: 8, scale: 2, mode: "number" }).notNull().default(0),
+    totalScore: numeric({ precision: 8, scale: 2, mode: "number" }).notNull().default(0),
+    maxScore: numeric({ precision: 8, scale: 2, mode: "number" }).notNull().default(0),
+    // Suspicious activity (tab switches, paste) for live exams.
+    events: jsonb().$type<{ at: string; type: string }[]>().notNull().default([]),
+  },
+  (t) => [uniqueIndex().on(t.examId, t.userId, t.attemptNo), index().on(t.userId, t.startedAt), index().on(t.status, t.expiresAt)],
+);
+
+export type AnswerResponse =
+  | { optionIds: string[] } // mcq_single / mcq_multi / true_false
+  | { text: string } // fill_blank / short_answer / grammar / written / comprehension / creative
+  | { blanks: string[] } // multi-blank fill
+  | { value: string } // numeric (kept as string to avoid float surprises)
+  | { pairs: Record<string, string> }; // matching
+
+export const attemptAnswers = pgTable(
+  "attempt_answers",
+  {
+    id: uuid().primaryKey().defaultRandom(),
+    attemptId: uuid()
+      .notNull()
+      .references(() => examAttempts.id, { onDelete: "cascade" }),
+    questionId: uuid()
+      .notNull()
+      .references(() => questions.id, { onDelete: "restrict" }),
+    response: jsonb().$type<AnswerResponse>(),
+    savedAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
+    score: numeric({ precision: 6, scale: 2, mode: "number" }),
+    maxScore: numeric({ precision: 6, scale: 2, mode: "number" }).notNull(),
+    status: answerStatus().notNull().default("pending"),
+    gradedBy: gradedBy(),
+    feedback: text(),
+  },
+  (t) => [uniqueIndex().on(t.attemptId, t.questionId), index().on(t.status)],
+);
+
+/* ---------------------------------------------------------------- grading */
+
+/** Queue bookkeeping in Postgres: Cloudflare Queues delivers, this table is the source of truth. */
+export const gradingJobs = pgTable(
+  "grading_jobs",
+  {
+    id: uuid().primaryKey().defaultRandom(),
+    answerId: uuid()
+      .notNull()
+      .unique()
+      .references(() => attemptAnswers.id, { onDelete: "cascade" }),
+    status: jobStatus().notNull().default("queued"),
+    tries: integer().notNull().default(0),
+    lockedAt: timestamp({ withTimezone: true }),
+    lastError: text(),
+    createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index().on(t.status, t.updatedAt)],
+);
+
+export const gradingResults = pgTable(
+  "grading_results",
+  {
+    id: uuid().primaryKey().defaultRandom(),
+    answerId: uuid()
+      .notNull()
+      .references(() => attemptAnswers.id, { onDelete: "cascade" }),
+    provider: text().notNull(), // "rule", "gemini", "deepseek", "groq"
+    model: text(),
+    promptVersion: text(),
+    rubricId: uuid().references(() => rubrics.id, { onDelete: "set null" }),
+    score: numeric({ precision: 6, scale: 2, mode: "number" }).notNull(),
+    maxScore: numeric({ precision: 6, scale: 2, mode: "number" }).notNull(),
+    criteria: jsonb().$type<{ name: string; score: number; maxScore: number; reason?: string }[]>(),
+    feedback: text(),
+    confidence: numeric({ precision: 4, scale: 3, mode: "number" }),
+    inputTokens: integer(),
+    outputTokens: integer(),
+    latencyMs: integer(),
+    raw: jsonb(),
+    createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index().on(t.answerId), index().on(t.provider, t.createdAt)],
+);
+
+export const gradingReviews = pgTable(
+  "grading_reviews",
+  {
+    id: uuid().primaryKey().defaultRandom(),
+    answerId: uuid()
+      .notNull()
+      .references(() => attemptAnswers.id, { onDelete: "cascade" }),
+    reviewerId: text()
+      .notNull()
+      .references(() => users.id),
+    oldScore: numeric({ precision: 6, scale: 2, mode: "number" }),
+    newScore: numeric({ precision: 6, scale: 2, mode: "number" }).notNull(),
+    note: text(),
+    createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index().on(t.answerId)],
+);
