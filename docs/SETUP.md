@@ -1,4 +1,25 @@
-# Setup — what Shuvo does once (Claude can't do these: they need your accounts or secrets)
+# Setup
+
+## Fastest path (works from a phone): GitHub Actions
+
+`.github/workflows/deploy.yml` runs on every merge to `main` (and by hand from the Actions tab). It creates the
+queues and the Hyperdrive connection if missing, builds, deploys, sets Worker secrets (AUTH_SECRET and
+INTERNAL_SECRET are generated once) and attaches nirdeshona.com + www. Add these repository secrets
+(GitHub → Settings → Secrets and variables → Actions → New repository secret):
+
+| Secret | Where to get it |
+|---|---|
+| `CLOUDFLARE_API_TOKEN` | Cloudflare → My Profile → API Tokens → Create Token → template **Edit Cloudflare Workers**, then add **Account · Hyperdrive · Edit**, **Account · Queues · Edit**, **Zone · DNS · Edit**; Zone resources: nirdeshona.com |
+| `NEON_DATABASE_URL` | Neon → project Nirdeshona → Connect → database **nirdeshona** → copy the connection string |
+| `RESEND_API_KEY` | Resend → Domains → add `nirdeshona.com` (verify DNS) → API Keys → Create |
+| `GEMINI_API_KEY` | aistudio.google.com → Get API key |
+
+Optional: `BREVO_API_KEY`, `DEEPSEEK_API_KEY`, `GROQ_API_KEY`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`.
+Then Actions → Deploy to Cloudflare → Run workflow.
+
+## Manual path (from a computer)
+
+What Claude can't do: anything that needs your accounts or secrets.
 
 Already done by Claude:
 - Neon project **Nirdeshona** (Singapore): new database **`nirdeshona`** created, migration `0000_init` applied,
