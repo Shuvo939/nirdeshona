@@ -1,0 +1,118 @@
+import "server-only";
+
+import { betterAuth } from "better-auth";
+import { drizzleAdapter } from "better-auth/adapters/drizzle";
+import { nextCookies } from "better-auth/next-js";
+
+import { db } from "@/lib/db";
+import * as schema from "@/lib/db/schema";
+import { queueEmail } from "@/lib/email";
+import { env } from "@/lib/env";
+
+/*
+ * Better Auth: email + password (with email verification and reset) and Google.
+ * Better Auth owns users/sessions/accounts/verifications. Application roles live on
+ * users.role and are checked by lib/auth/session.ts — never trust a role sent by the browser.
+ * The instance is created on first use so Workers' per-request env is available.
+ */
+
+function createAuth() {
+  const siteUrl = env("NEXT_PUBLIC_SITE_URL") ?? "http://localhost:3000";
+  const googleId = env("GOOGLE_CLIENT_ID");
+  const googleSecret = env("GOOGLE_CLIENT_SECRET");
+
+  return betterAuth({
+    appName: "Nirdeshona",
+    secret: env("AUTH_SECRET"),
+    baseURL: siteUrl,
+    trustedOrigins: [siteUrl, "https://nirdeshona.com", "https://www.nirdeshona.com", "https://*.workers.dev", "http://localhost:*"],
+    telemetry: { enabled: false },
+    database: drizzleAdapter(db, {
+      provider: "pg",
+      usePlural: true,
+      schema: { users: schema.users, sessions: schema.sessions, accounts: schema.accounts, verifications: schema.verifications },
+    }),
+    advanced: { cookiePrefix: "nd", database: { generateId: () => crypto.randomUUID() } },
+    // Built-in limiter (kept in memory per isolate); sign-in and sign-up are the main targets.
+    rateLimit: {
+      enabled: true,
+      window: 60,
+      max: 60,
+      customRules: { "/sign-in/email": { window: 60, max: 5 }, "/sign-up/email": { window: 300, max: 3 }, "/request-password-reset": { window: 300, max: 3 } },
+    },
+
+    user: {
+      additionalFields: {
+        role: { type: "string", input: false, defaultValue: "student" },
+        locale: { type: "string", input: true, defaultValue: "bn", required: false },
+      },
+    },
+    session: {
+      expiresIn: 60 * 60 * 24 * 30,
+      updateAge: 60 * 60 * 24,
+      cookieCache: { enabled: true, maxAge: 5 * 60 },
+    },
+    account: { accountLinking: { enabled: true, trustedProviders: ["google"] } },
+
+    emailAndPassword: {
+      enabled: true,
+      requireEmailVerification: true,
+      minPasswordLength: 8,
+      maxPasswordLength: 128,
+      autoSignIn: false,
+      revokeSessionsOnPasswordReset: true,
+      async sendResetPassword({ user, url }) {
+        await queueEmail({
+          to: user.email,
+          template: "reset",
+          priority: "critical",
+          subject: "পাসওয়ার্ড রিসেট · Reset your password",
+          heading: "পাসওয়ার্ড রিসেট করুন",
+          body: "নিচের বাটনে ক্লিক করে নতুন পাসওয়ার্ড দিন। লিংকটি ১ ঘণ্টা কাজ করবে।\n\nClick the button below to choose a new password. The link works for 1 hour.",
+          cta: { label: "নতুন পাসওয়ার্ড দিন", url },
+          footnote: "আপনি অনুরোধ না করে থাকলে এই ইমেইল উপেক্ষা করুন।",
+        });
+      },
+    },
+    emailVerification: {
+      sendOnSignUp: true,
+      sendOnSignIn: true,
+      autoSignInAfterVerification: true,
+      expiresIn: 60 * 60 * 24,
+      async sendVerificationEmail({ user, url }) {
+        await queueEmail({
+          to: user.email,
+          template: "verify",
+          priority: "critical",
+          subject: "ইমেইল নিশ্চিত করুন · Confirm your email",
+          heading: `স্বাগতম${user.name ? `, ${user.name.split(" ")[0]}` : ""}!`,
+          body: "নির্দেশনায় আপনার অ্যাকাউন্ট চালু করতে ইমেইল ঠিকানাটি নিশ্চিত করুন। লিংকটি ২৪ ঘণ্টা কাজ করবে।\n\nConfirm your email address to activate your Nirdeshona account.",
+          cta: { label: "ইমেইল নিশ্চিত করুন", url },
+          footnote: "আপনি অ্যাকাউন্ট না খুলে থাকলে এই ইমেইল উপেক্ষা করুন।",
+        });
+      },
+    },
+
+    socialProviders: googleId && googleSecret ? { google: { clientId: googleId, clientSecret: googleSecret } } : {},
+
+    databaseHooks: {
+      session: {
+        create: {
+          async after(session) {
+            const { eq } = await import("drizzle-orm");
+            await db.update(schema.users).set({ lastSignInAt: new Date() }).where(eq(schema.users.id, session.userId)).catch(() => {});
+          },
+        },
+      },
+    },
+
+    plugins: [nextCookies()], // must stay last
+  });
+}
+
+type Auth = ReturnType<typeof createAuth>;
+let instance: Auth | undefined;
+
+export function getAuth(): Auth {
+  return (instance ??= createAuth());
+}

@@ -1,0 +1,56 @@
+{
+  // nirdeshona.com on Cloudflare Workers (Next.js via OpenNext).
+  // Build: npm run cf:build   Local run in workerd: npm run cf:preview   Deploy: npm run cf:deploy
+  // Before the first deploy, create the resources named below (see docs/SETUP.md).
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "nirdeshona",
+  "main": ".open-next/worker-entry.js",
+  "compatibility_date": "2026-11-28",
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  // Keep plain-text variables set in the dashboard on every deploy.
+  "keep_vars": true,
+  // Public, non-secret settings. Secrets (AUTH_SECRET, INTERNAL_SECRET, R2 keys,
+  // RESEND_API_KEY, BREVO_API_KEY, GEMINI_API_KEY, DEEPSEEK_API_KEY, GROQ_API_KEY)
+  // are set with `wrangler secret put` or in the dashboard — never here.
+  "vars": {
+    "NEXT_PUBLIC_SITE_URL": "https://nirdeshona.com",
+    "EMAIL_FROM": "Nirdeshona <noreply@nirdeshona.com>",
+    "R2_BUCKET_NAME": "nirdeshona-media",
+    "R2_PRIVATE_BUCKET_NAME": "nirdeshona-private",
+    "R2_PUBLIC_URL": "https://cdn.nirdeshona.com",
+    "AI_PROVIDERS": "gemini,deepseek,groq"
+  },
+  "assets": { "directory": ".open-next/assets", "binding": "ASSETS" },
+  // Run near the database (Neon, Singapore) — pages make several queries each.
+  "placement": { "mode": "smart" },
+  "observability": { "enabled": true },
+  "upload_source_maps": true,
+  "services": [{ "binding": "WORKER_SELF_REFERENCE", "service": "nirdeshona" }],
+  "r2_buckets": [
+    { "binding": "NEXT_INC_CACHE_R2_BUCKET", "bucket_name": "nirdeshona-next-cache" },
+    { "binding": "MEDIA_BUCKET", "bucket_name": "nirdeshona-media" },
+    { "binding": "PRIVATE_BUCKET", "bucket_name": "nirdeshona-private" }
+  ],
+  // Pooled Postgres connection to Neon. Create in the dashboard:
+  // Workers & Pages → Hyperdrive → Neon *direct* (non-pooler) connection string, then paste the id here.
+  "hyperdrive": [
+    {
+      "binding": "HYPERDRIVE",
+      "id": "REPLACE_WITH_HYPERDRIVE_ID",
+      "localConnectionString": "postgres://postgres:localpw@127.0.0.1:5433/app"
+    }
+  ],
+  // Background work: AI grading and email. Consumed by this same Worker (cf-worker-entry.mjs).
+  "queues": {
+    "producers": [
+      { "binding": "GRADING_QUEUE", "queue": "nirdeshona-grading" },
+      { "binding": "EMAIL_QUEUE", "queue": "nirdeshona-email" }
+    ],
+    "consumers": [
+      { "queue": "nirdeshona-grading", "max_batch_size": 5, "max_batch_timeout": 5, "max_retries": 5, "max_concurrency": 2, "dead_letter_queue": "nirdeshona-dlq" },
+      { "queue": "nirdeshona-email", "max_batch_size": 10, "max_batch_timeout": 5, "max_retries": 5, "dead_letter_queue": "nirdeshona-dlq" }
+    ]
+  },
+  // Every 10 minutes: re-queue grading jobs that got stuck (03:00 Dhaka also cleans expired sessions).
+  "triggers": { "crons": ["*/10 * * * *"] }
+}

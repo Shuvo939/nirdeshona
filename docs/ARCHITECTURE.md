@@ -1,0 +1,95 @@
+# Nirdeshona — architecture
+
+Source documents: *Web Project Structure* (site map, sections vs. subdomains) and
+*Project Plan Discussion* (exam platform, AI grading, final stack). This file is the agreed result.
+
+## 1. What lives where
+
+| Layer | What | Where |
+|---|---|---|
+| 1 · Knowledge | শিক্ষা, সুস্থতা, দৃষ্টিভঙ্গি, আইন, বাণী | `nirdeshona.com/{bn,en}/education · health · perspective · legal · quotes` |
+| 2 · Resources | Forms, templates, papers | `nirdeshona.com/{bn,en}/documents` |
+| Exams | Question bank, live + practice exams, AI grading | `nirdeshona.com/{bn,en}/exams` |
+| 3 · Services | Web dev agency, tutor marketplace, shop | separate apps: `web.` (live), `tutor.`, `shop.` (later) |
+| Later | News | separate brand/platform, not a section |
+
+Home shows four pillars — শিক্ষা · সুস্থতা · দৃষ্টিভঙ্গি · অধিকার ও প্রয়োজন (legal + documents) — then services.
+
+URLs: `/{lang}/{section}/{category}/{article-slug}`. Categories are rows, not code (e.g. `/bn/education/ssc`).
+
+## 2. Infrastructure
+
+```
+Browser ──► Cloudflare Worker "nirdeshona" (Next.js 16 via OpenNext)
+              │  proxy.ts → /bn | /en
+              │  Better Auth (sessions in Postgres, 5-min signed cookie cache)
+              ├─► Hyperdrive ──► Neon Postgres (project "Nirdeshona", db "nirdeshona", Singapore)
+              ├─► R2: nirdeshona-media (public, cdn.nirdeshona.com) · nirdeshona-private · nirdeshona-next-cache
+              ├─► Queue nirdeshona-grading ─┐
+              └─► Queue nirdeshona-email ───┤ consumed by the same Worker (cf-worker-entry.mjs)
+                                            └─► POST /api/internal/{grade,email}  (INTERNAL_SECRET)
+              cron */10 min ──► /api/internal/cron: auto-submit expired attempts, re-queue stuck grading
+External: Resend → Brevo (email) · Gemini → DeepSeek → Groq (AI grading)
+```
+
+Why this shape: one ecosystem (Cloudflare) for hosting, files, queues and cron; Postgres for relational exam data;
+queue consumers call ordinary Next.js route handlers, so all business logic is one codebase and testable with `next dev`.
+
+## 3. Code map
+
+```
+src/proxy.ts                 locale redirect (/ → /bn)
+src/app/[lang]/              all pages (home, section, category, article, exams, attempt, login, signup, dashboard, admin)
+src/app/api/auth/[...all]    Better Auth
+src/app/api/exams|attempts   start · autosave · submit · activity log (same-origin checked)
+src/app/api/internal/*       queue consumers + cron (INTERNAL_SECRET)
+src/config/site.ts           pillars, nav, services
+src/lib/db/                  drizzle client (per request on Workers) + schema/{auth,content,exam,ops}.ts
+src/lib/auth/                server.ts (Better Auth), session.ts (roles), client.ts
+src/lib/exam/                service.ts (start/save/submit/grade/maintenance), view.ts (what pages may show)
+src/lib/grading/             rules.ts (deterministic), ai-grader.ts (prompt + validation), normalize.ts (Bangla-aware)
+src/lib/ai/                  provider layer with fallback
+src/lib/email/               provider layer (Resend, Brevo), template, idempotent log
+src/lib/storage/             r2.ts (only R2 caller), url.ts (public URLs)
+src/lib/content/queries.ts   read queries for public pages
+drizzle/                     SQL migrations (generated, committed)
+scripts/seed.ts              base structure (+ demo content with `-- demo`)
+```
+
+## 4. Database (30 tables)
+
+- **Auth**: users (role, locale), sessions, accounts, verifications · profiles (our own fields).
+- **Content**: sections, categories (tree), articles (locale, translationOf, status, expert review), tags,
+  article_tags, comments, documents, quotes, media.
+- **Curriculum**: levels (class-6…8, ssc, hsc, admission, job) → subjects → chapters.
+- **Question bank**: questions (type × evaluation method, parent/child for সৃজনশীল ক/খ/গ/ঘ, board, year),
+  question_options, answer_keys (accepted forms, regex patterns, numeric tolerance), rubrics (versioned).
+- **Exams**: exams (live | practice, window, duration, shuffle), exam_questions, exam_attempts (server deadline,
+  per-student layout, scores, activity events), attempt_answers.
+- **Grading**: grading_jobs (Postgres is the source of truth; the queue only delivers), grading_results
+  (provider, model, prompt version, rubric, tokens, confidence), grading_reviews (teacher overrides).
+- **Ops**: email_log (idempotency), audit_log.
+
+## 5. Exam flow
+
+1. **Start** — exam must be open (practice) or inside its window (live). Unfinished attempts resume.
+   Stimulus questions expand into their parts; question/option order is shuffled per student and stored.
+   `expires_at = min(now + duration, exam end)`.
+2. **Answer** — debounced autosave (0.9 s) + localStorage mirror; offline answers sync on reconnect.
+   Server rejects saves after `expires_at + 30 s`.
+3. **Submit** — one atomic `in_progress → submitted` switch (double submits harmless). Rules grade MCQ,
+   true/false, blanks, numeric, matching and known grammar forms instantly (free). Everything else becomes a
+   grading job → queue. With no AI provider configured, such answers go to teacher review instead.
+4. **AI grading** — rubric prompt (meaning, not wording), JSON output validated with zod, every number clamped,
+   inconsistent totals or confidence < 0.6 → `needs_review`. 5 failed tries → teacher review.
+5. **Result** — totals recomputed from answer rows; correct options, explanations and feedback appear only now.
+6. **Cron** — auto-submits abandoned attempts, re-queues stuck jobs.
+
+## 6. Cost notes
+
+Free tiers should cover the start: Workers (100k req/day), R2 (10 GB), Neon free, Resend 3k/mo + Brevo 300/day.
+Queues and Hyperdrive limits depend on the Cloudflare plan — check the dashboard before launch; Workers Paid ($5/mo)
+is the likely first paid item once traffic grows.
+AI is the only real variable cost — ~10,000 written answers ≈ US$3–15 depending on the model (planning estimate,
+check current pricing). Rule-based grading keeps most answers free. Gemini's free tier may use content for training:
+send no personal data (we send only question, rubric and answer text).

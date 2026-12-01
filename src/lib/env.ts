@@ -1,0 +1,39 @@
+import "server-only";
+
+import { getCloudflareContext } from "@opennextjs/cloudflare";
+
+/** Plain-text vars and secrets (OpenNext copies them into process.env on Workers). */
+export function env(name: string): string | undefined {
+  const v = process.env[name];
+  return v && v.length > 0 ? v : undefined;
+}
+
+export function requireEnv(name: string): string {
+  const v = env(name);
+  if (!v) throw new Error(`Missing environment variable ${name}`);
+  return v;
+}
+
+type Queue = { send(body: unknown, opts?: { delaySeconds?: number }): Promise<void>; sendBatch(msgs: { body: unknown }[]): Promise<void> };
+type R2Bucket = {
+  put(key: string, value: ArrayBuffer | ReadableStream | string, opts?: { httpMetadata?: { contentType?: string } }): Promise<unknown>;
+  get(key: string): Promise<{ body: ReadableStream; httpMetadata?: { contentType?: string }; size: number } | null>;
+  head(key: string): Promise<{ size: number; httpMetadata?: { contentType?: string } } | null>;
+  delete(key: string | string[]): Promise<void>;
+};
+
+export type Bindings = {
+  GRADING_QUEUE?: Queue;
+  EMAIL_QUEUE?: Queue;
+  MEDIA_BUCKET?: R2Bucket;
+  PRIVATE_BUCKET?: R2Bucket;
+};
+
+/** Cloudflare bindings when available (Workers, `next dev` with wrangler); empty object otherwise. */
+export function bindings(): Bindings {
+  try {
+    return getCloudflareContext().env as unknown as Bindings;
+  } catch {
+    return {};
+  }
+}

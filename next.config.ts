@@ -1,0 +1,39 @@
+import type { NextConfig } from "next";
+import { initOpenNextCloudflareForDev } from "@opennextjs/cloudflare";
+
+// Baseline security headers for every response.
+const securityHeaders = [
+  { key: "X-Content-Type-Options", value: "nosniff" },
+  { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+  { key: "X-Frame-Options", value: "DENY" },
+  { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=(), payment=(), usb=()" },
+  { key: "Strict-Transport-Security", value: "max-age=63072000; includeSubDomains" },
+  { key: "Cross-Origin-Opener-Policy", value: "same-origin-allow-popups" },
+  {
+    key: "Content-Security-Policy",
+    value: "frame-ancestors 'none'; base-uri 'self'; object-src 'none'; form-action 'self'; upgrade-insecure-requests",
+  },
+];
+
+const nextConfig: NextConfig = {
+  poweredByHeader: false,
+  // Tailwind v4 through Turbopack (no PostCSS config needed).
+  turbopack: {
+    rules: {
+      "*.css": { loaders: ["@tailwindcss/turbopack"], as: "*.css" },
+    },
+  },
+  images: {
+    remotePatterns: [{ protocol: "https", hostname: "cdn.nirdeshona.com" }],
+  },
+  async headers() {
+    return [{ source: "/:path*", headers: securityHeaders }];
+  },
+};
+
+export default nextConfig;
+
+// Lets `next dev` read Cloudflare bindings (R2, Queues, Hyperdrive) from wrangler.jsonc.
+if (process.env.NODE_ENV === "development") {
+  initOpenNextCloudflareForDev().catch(() => {});
+}
