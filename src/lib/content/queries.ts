@@ -4,7 +4,7 @@ import { and, asc, desc, eq, inArray, isNull, sql } from "drizzle-orm";
 import { cache } from "react";
 
 import { db } from "@/lib/db";
-import { articles, categories, documents, examQuestions, exams, levels, quotes, sections, subjects, users } from "@/lib/db/schema";
+import { articles, bookmarks, categories, documents, examQuestions, exams, levels, quotes, sections, subjects, users } from "@/lib/db/schema";
 import type { Locale } from "@/lib/i18n/config";
 
 /*
@@ -241,3 +241,18 @@ export const quoteOfTheDay = cache((locale: Locale) =>
     return q ?? null;
   }),
 );
+
+/** The reader's saved articles, newest save first. */
+export function savedArticles(userId: string, limit = 12) {
+  return safe([] as ArticleCard[], async () => {
+    return (await db
+      .select(articleCard)
+      .from(bookmarks)
+      .innerJoin(articles, eq(articles.id, bookmarks.articleId))
+      .innerJoin(sections, eq(sections.id, articles.sectionId))
+      .leftJoin(categories, eq(categories.id, articles.categoryId))
+      .where(and(eq(bookmarks.userId, userId), eq(articles.status, "published")))
+      .orderBy(desc(bookmarks.createdAt))
+      .limit(limit)) as ArticleCard[];
+  });
+}

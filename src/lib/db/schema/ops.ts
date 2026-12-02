@@ -57,3 +57,21 @@ export const contactMessages = pgTable(
   },
   (t) => [index().on(t.status, t.createdAt), index().on(t.ipHash, t.createdAt), index().on(t.email, t.createdAt)],
 );
+
+/** In-app notifications (bell in the header). */
+export const notifications = pgTable(
+  "notifications",
+  {
+    id: uuid().primaryKey().defaultRandom(),
+    userId: text()
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    kind: text().notNull(), // comment_reply | result_ready | message | system
+    title: text().notNull(),
+    body: text(),
+    href: text(), // locale-less path, e.g. /exams/attempt/<id>
+    readAt: timestamp({ withTimezone: true }),
+    createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index().on(t.userId, t.createdAt), index().on(t.userId, t.readAt)],
+);
