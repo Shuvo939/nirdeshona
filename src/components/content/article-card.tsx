@@ -32,7 +32,7 @@ export function ArticleCard({ a, locale }: { a: Card; locale: Locale }) {
         </div>
       )}
       <div className="flex flex-1 flex-col gap-2 p-5">
-        <h3 className="text-lg font-semibold leading-snug transition group-hover:text-primary">{a.title}</h3>
+        <h3 className="text-lg leading-snug transition group-hover:text-primary">{a.title}</h3>
         {a.excerpt && <p className="line-clamp-2 text-[0.95rem] leading-relaxed text-muted-foreground">{a.excerpt}</p>}
         <p className="mt-auto flex items-center gap-2 pt-3 text-xs text-muted-foreground">
           {a.publishedAt && <span>{formatDate(a.publishedAt, locale)}</span>}

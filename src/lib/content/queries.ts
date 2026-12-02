@@ -256,3 +256,30 @@ export function savedArticles(userId: string, limit = 12) {
       .limit(limit)) as ArticleCard[];
   });
 }
+
+/** Items per category in a section (articles, documents or quotes, by section kind). */
+export function categoryCounts(sectionId: string, kind: "knowledge" | "resource" | "quotes", locale: Locale) {
+  return safe(new Map<string, number>(), async () => {
+    const rows =
+      kind === "resource"
+        ? await db
+            .select({ id: documents.categoryId, n: sql<number>`count(*)::int` })
+            .from(documents)
+            .innerJoin(categories, eq(categories.id, documents.categoryId))
+            .where(and(eq(categories.sectionId, sectionId), eq(documents.status, "published")))
+            .groupBy(documents.categoryId)
+        : kind === "quotes"
+          ? await db
+              .select({ id: quotes.categoryId, n: sql<number>`count(*)::int` })
+              .from(quotes)
+              .innerJoin(categories, eq(categories.id, quotes.categoryId))
+              .where(and(eq(categories.sectionId, sectionId), eq(quotes.status, "published"), eq(quotes.locale, locale)))
+              .groupBy(quotes.categoryId)
+          : await db
+              .select({ id: articles.categoryId, n: sql<number>`count(*)::int` })
+              .from(articles)
+              .where(and(eq(articles.sectionId, sectionId), eq(articles.status, "published"), eq(articles.locale, locale)))
+              .groupBy(articles.categoryId);
+    return new Map(rows.filter((r) => r.id).map((r) => [r.id as string, r.n]));
+  });
+}

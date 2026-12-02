@@ -1,9 +1,9 @@
-import { ChevronDown, ClipboardCheck } from "lucide-react";
+import { ChevronDown, ClipboardCheck, LogIn } from "lucide-react";
 import Link from "next/link";
 
 import { NotificationBell } from "@/components/community/notification-bell";
 import { SearchButton, SearchDialog } from "@/components/search/search-dialog";
-import { ThemeToggle } from "@/components/theme/theme";
+import { ThemeMenu } from "@/components/theme/theme";
 import { Icon } from "@/components/ui/icon";
 import { mainNav } from "@/config/site";
 import { getSessionUser, roleAtLeast } from "@/lib/auth/session";
@@ -11,7 +11,7 @@ import { unreadCount } from "@/lib/community/notify";
 import { getNavTree, type NavSection } from "@/lib/content/queries";
 import type { Locale } from "@/lib/i18n/config";
 import { getDict } from "@/lib/i18n/dict";
-import { href } from "@/lib/utils";
+import { cn, href } from "@/lib/utils";
 
 import { BrandMark } from "./brand";
 import { LangSwitch } from "./lang-switch";
@@ -58,7 +58,7 @@ export async function Header({ locale }: { locale: Locale }) {
       </a>
       <NavProgress />
       <header className="sticky top-0 z-40 border-b border-border/80 bg-background/85 backdrop-blur-md supports-[backdrop-filter]:bg-background/75">
-        <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-2 px-3 sm:px-4 lg:gap-6">
+        <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-1 px-2.5 sm:gap-2 sm:px-4 lg:gap-6">
           <div className="flex items-center gap-1 lg:hidden">
             <MobileMenu
               locale={locale}
@@ -74,6 +74,10 @@ export async function Header({ locale }: { locale: Locale }) {
                 login: t.nav.login,
                 signup: t.nav.signup,
                 theme: t.ui.theme,
+                light: t.ui.light,
+                dark: t.ui.dark,
+                system: t.ui.system,
+                language: t.ui.language,
                 search: t.ui.searchPlaceholder,
                 dashboard: t.nav.dashboard,
                 allTopics: t.ui.allTopics,
@@ -84,7 +88,7 @@ export async function Header({ locale }: { locale: Locale }) {
 
           <Link href={href(locale, "/")} className="flex shrink-0 items-center gap-2" aria-label={t.brand}>
             <BrandMark className="size-8 sm:size-9" />
-            <span className="font-display text-[1.2rem] leading-none text-brand-deep sm:text-[1.35rem]">{t.brand}</span>
+            <span className={cn("font-display text-[1.2rem] leading-none text-brand-deep sm:text-[1.35rem]", user && "max-[379px]:hidden")}>{t.brand}</span>
           </Link>
 
           <nav className="relative hidden flex-1 items-center justify-center gap-0.5 lg:flex" aria-label="main">
@@ -108,10 +112,10 @@ export async function Header({ locale }: { locale: Locale }) {
             </Link>
           </nav>
 
-          <div className="flex shrink-0 items-center sm:gap-1">
+          <div className="flex shrink-0 items-center gap-0.5 sm:gap-1">
             <SearchButton label={t.ui.search} />
-            <ThemeToggle labels={{ dark: t.ui.dark, light: t.ui.light }} className="hidden sm:grid" />
-            <LangSwitch locale={locale} />
+            <ThemeMenu labels={{ theme: t.ui.theme, light: t.ui.light, dark: t.ui.dark, system: t.ui.system }} />
+            <LangSwitch locale={locale} label={t.ui.language} />
             {user && <NotificationBell locale={locale} unread={unread} labels={{ title: t.community.notifications, empty: t.community.noNotifications, markAll: t.community.markAllRead }} />}
             {user ? (
               <UserMenu
@@ -128,9 +132,11 @@ export async function Header({ locale }: { locale: Locale }) {
             ) : (
               <Link
                 href={href(locale, "/login")}
-                className="ml-0.5 whitespace-nowrap rounded-full bg-primary px-3 py-2 text-sm font-semibold text-primary-foreground shadow-soft transition hover:bg-brand-deep sm:px-4 dark:hover:bg-primary/85"
+                aria-label={t.nav.login}
+                className="ml-1 inline-flex size-9 items-center justify-center gap-1.5 whitespace-nowrap rounded-xl bg-primary text-sm font-semibold text-primary-foreground shadow-soft transition hover:bg-brand-deep sm:size-auto sm:rounded-full sm:px-4 sm:py-2 dark:hover:bg-primary/85"
               >
-                {t.nav.login}
+                <LogIn className="size-4 sm:hidden" />
+                <span className="hidden sm:inline">{t.nav.login}</span>
               </Link>
             )}
           </div>

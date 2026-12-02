@@ -1,67 +1,151 @@
 "use client";
 
-import { Moon, Sun } from "lucide-react";
-import { useSyncExternalStore } from "react";
+import { Check, Monitor, Moon, Sun } from "lucide-react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 
 import { cn } from "@/lib/utils";
 
 const KEY = "nd-theme";
 const EVENT = "nd-theme-change";
+export type ThemeChoice = "light" | "dark" | "system";
 
 /**
  * Inline script for <head>: sets `dark` on <html> before first paint, so a dark-mode
  * reader never sees a white flash. Stored choice wins; otherwise the OS preference.
  */
-export const themeInitScript = `(function(){try{var t=localStorage.getItem("${KEY}");var d=t?t==="dark":window.matchMedia("(prefers-color-scheme: dark)").matches;document.documentElement.classList.toggle("dark",d)}catch(e){}})();`;
+export const themeInitScript = `(function(){try{var t=localStorage.getItem("${KEY}");var d=t==="dark"||(t!=="light"&&window.matchMedia("(prefers-color-scheme: dark)").matches);document.documentElement.classList.toggle("dark",d)}catch(e){}})();`;
 
-function subscribe(cb: () => void) {
-  window.addEventListener(EVENT, cb);
-  return () => window.removeEventListener(EVENT, cb);
+function read(): ThemeChoice {
+  try {
+    const v = localStorage.getItem(KEY);
+    return v === "light" || v === "dark" ? v : "system";
+  } catch {
+    return "system";
+  }
 }
-const isDark = () => document.documentElement.classList.contains("dark");
+function apply(choice: ThemeChoice) {
+  const dark = choice === "dark" || (choice === "system" && window.matchMedia("(prefers-color-scheme: dark)").matches);
+  document.documentElement.classList.toggle("dark", dark);
+}
+function subscribe(cb: () => void) {
+  const mq = window.matchMedia("(prefers-color-scheme: dark)");
+  const onOs = () => {
+    if (read() === "system") apply("system");
+    cb();
+  };
+  window.addEventListener(EVENT, cb);
+  window.addEventListener("storage", cb);
+  mq.addEventListener("change", onOs);
+  return () => {
+    window.removeEventListener(EVENT, cb);
+    window.removeEventListener("storage", cb);
+    mq.removeEventListener("change", onOs);
+  };
+}
 
 export function useTheme() {
-  const dark = useSyncExternalStore(subscribe, isDark, () => false);
-  const toggle = () => {
-    const next = !isDark();
-    document.documentElement.classList.toggle("dark", next);
+  const choice = useSyncExternalStore(subscribe, read, () => "system" as ThemeChoice);
+  const set = (c: ThemeChoice) => {
     try {
-      localStorage.setItem(KEY, next ? "dark" : "light");
+      if (c === "system") localStorage.removeItem(KEY);
+      else localStorage.setItem(KEY, c);
     } catch {
       /* private mode */
     }
+    apply(c);
     window.dispatchEvent(new Event(EVENT));
   };
-  return { dark, toggle };
+  return { choice, set };
 }
 
-export function ThemeToggle({ className, labels }: { className?: string; labels: { dark: string; light: string } }) {
-  const { dark, toggle } = useTheme();
+export type ThemeLabels = { theme: string; light: string; dark: string; system: string };
+
+const OPTIONS = [
+  { id: "light", icon: Sun },
+  { id: "dark", icon: Moon },
+  { id: "system", icon: Monitor },
+] as const;
+
+/** Header button (sun in light, moon in dark) with a Light / Dark / System menu. */
+export function ThemeMenu({ labels, className }: { labels: ThemeLabels; className?: string }) {
+  const { choice, set } = useTheme();
+  const [open, setOpen] = useState(false);
+  const ref = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!open) return;
+    const onDown = (e: PointerEvent) => !ref.current?.contains(e.target as Node) && setOpen(false);
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
+    document.addEventListener("pointerdown", onDown);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("pointerdown", onDown);
+      document.removeEventListener("keydown", onKey);
+    };
+  }, [open]);
+
   return (
-    <button
-      type="button"
-      onClick={toggle}
-      aria-label={dark ? labels.light : labels.dark}
-      title={dark ? labels.light : labels.dark}
-      className={cn("grid size-10 place-items-center rounded-full text-foreground/75 transition hover:bg-muted hover:text-primary", className)}
-    >
-      {dark ? <Sun className="size-[1.15rem]" /> : <Moon className="size-[1.15rem]" />}
-    </button>
+    <div ref={ref} className={cn("relative", className)}>
+      <button
+        type="button"
+        onClick={() => setOpen((v) => !v)}
+        aria-label={labels.theme}
+        aria-expanded={open}
+        aria-haspopup="menu"
+        className="grid size-9 place-items-center rounded-xl text-foreground/75 transition hover:bg-muted hover:text-primary sm:size-10"
+      >
+        <Sun className="size-[1.1rem] dark:hidden" />
+        <Moon className="hidden size-[1.1rem] dark:block" />
+      </button>
+      {open && (
+        <div role="menu" className="animate-menu-in absolute right-0 top-full z-50 mt-2 w-44 overflow-hidden rounded-2xl border border-border bg-card p-1.5 shadow-float">
+          {OPTIONS.map((o) => (
+            <button
+              key={o.id}
+              type="button"
+              role="menuitemradio"
+              aria-checked={choice === o.id}
+              onClick={() => {
+                set(o.id);
+                setOpen(false);
+              }}
+              className={cn("flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-left text-sm transition hover:bg-muted", choice === o.id && "font-semibold text-primary")}
+            >
+              <o.icon className="size-4" />
+              <span className="flex-1">{labels[o.id]}</span>
+              {choice === o.id && <Check className="size-4" />}
+            </button>
+          ))}
+        </div>
+      )}
+    </div>
   );
 }
 
-/** Labelled switch for the phone drawer. */
-export function ThemeSwitch({ label }: { label: string }) {
-  const { dark, toggle } = useTheme();
+/** Three-way segmented control for the phone drawer. */
+export function ThemeSegmented({ labels }: { labels: ThemeLabels }) {
+  const { choice, set } = useTheme();
   return (
-    <button type="button" role="switch" aria-checked={dark} onClick={toggle} className="flex w-full items-center justify-between rounded-2xl px-4 py-3 text-base font-medium hover:bg-muted">
-      <span className="flex items-center gap-3">
-        {dark ? <Moon className="size-5 text-primary" /> : <Sun className="size-5 text-accent" />}
-        {label}
-      </span>
-      <span className={cn("relative h-6 w-11 rounded-full transition", dark ? "bg-primary" : "bg-border")}>
-        <span className={cn("absolute top-0.5 size-5 rounded-full bg-white shadow transition-all", dark ? "left-[1.375rem]" : "left-0.5")} />
-      </span>
-    </button>
+    <div className="px-1">
+      <p className="mb-2 px-3 text-xs font-semibold text-muted-foreground">{labels.theme}</p>
+      <div role="radiogroup" aria-label={labels.theme} className="grid grid-cols-3 gap-1 rounded-2xl border border-border bg-muted/60 p-1">
+        {OPTIONS.map((o) => (
+          <button
+            key={o.id}
+            type="button"
+            role="radio"
+            aria-checked={choice === o.id}
+            onClick={() => set(o.id)}
+            className={cn(
+              "flex items-center justify-center gap-1.5 rounded-xl py-2 text-sm transition",
+              choice === o.id ? "bg-card font-semibold text-primary shadow-soft" : "text-muted-foreground hover:text-foreground",
+            )}
+          >
+            <o.icon className="size-4" />
+            {labels[o.id]}
+          </button>
+        ))}
+      </div>
+    </div>
   );
 }

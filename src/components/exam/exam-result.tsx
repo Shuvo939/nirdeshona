@@ -19,7 +19,7 @@ export function ExamResult({ locale, view, stems, parents }: { locale: Locale; v
     <div className="mx-auto max-w-3xl px-4 py-8">
       <div className="hero-pattern rounded-3xl p-6 text-white">
         <p className="text-sm text-white/70">{t.result}</p>
-        <h1 className="text-2xl font-bold">{exam.title}</h1>
+        <h1 className="text-2xl">{exam.title}</h1>
         <p className="mt-4 text-4xl font-bold tabular-nums">
           {formatNumber(attempt.totalScore, locale)} <span className="text-xl text-white/70">/ {formatNumber(attempt.maxScore, locale)}</span>
         </p>

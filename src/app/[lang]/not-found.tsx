@@ -12,7 +12,7 @@ export default function NotFound() {
           <Compass className="size-8" />
         </span>
         <p className="mt-6 font-display text-6xl text-primary">৪০৪</p>
-        <h1 className="mt-3 text-2xl font-bold">পাতাটি খুঁজে পাওয়া যায়নি</h1>
+        <h1 className="mt-3 text-2xl">পাতাটি খুঁজে পাওয়া যায়নি</h1>
         <p className="mt-1 text-muted-foreground">Page not found</p>
         <div className="mt-8 flex flex-wrap justify-center gap-3">
           <Link href="/" className="rounded-full bg-primary px-6 py-3 font-semibold text-primary-foreground">

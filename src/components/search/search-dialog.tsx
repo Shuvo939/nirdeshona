@@ -119,10 +119,11 @@ export function SearchDialog({ locale, labels }: { locale: string; labels: Searc
   };
 
   const dialog = (
-    <div className="fixed inset-0 z-[70] flex items-start justify-center p-3 pt-[8vh] sm:p-6 sm:pt-[12vh]" role="dialog" aria-modal="true" aria-label={labels.search}>
-      <button type="button" aria-label={labels.close} className="absolute inset-0 bg-black/45 backdrop-blur-[2px]" onClick={close} />
-      <div className="animate-menu-in relative flex max-h-[80vh] w-full max-w-xl flex-col overflow-hidden rounded-3xl border border-border bg-card shadow-float">
-        <div className="flex items-center gap-3 border-b border-border px-4">
+    <div className="fixed inset-0 z-[70] flex h-dvh items-start justify-center sm:p-6 sm:pt-[12vh]" role="dialog" aria-modal="true" aria-label={labels.search}>
+      <button type="button" aria-label={labels.close} className="absolute inset-0 hidden bg-black/45 backdrop-blur-[2px] sm:block" onClick={close} />
+      {/* Phones: the whole screen. Larger screens: a centred panel. */}
+      <div className="animate-menu-in relative flex h-full w-full flex-col overflow-hidden bg-card sm:h-auto sm:max-h-[80vh] sm:max-w-xl sm:rounded-3xl sm:border sm:border-border sm:shadow-float">
+        <div className="flex shrink-0 items-center gap-3 border-b border-border px-4 pt-[env(safe-area-inset-top)]">
           <Search className="size-5 shrink-0 text-primary" />
           <input
             ref={input}
@@ -131,16 +132,19 @@ export function SearchDialog({ locale, labels }: { locale: string; labels: Searc
             onKeyDown={onInputKey}
             placeholder={labels.placeholder}
             aria-label={labels.search}
-            className="h-14 min-w-0 flex-1 bg-transparent text-base outline-none focus-visible:outline-none placeholder:text-muted-foreground"
+            className="h-14 min-w-0 flex-1 appearance-none border-0 bg-transparent text-base shadow-none outline-none ring-0 placeholder:text-muted-foreground focus:outline-none focus:ring-0 focus-visible:outline-none"
             enterKeyHint="search"
           />
           {loading && <Loader2 className="size-4 animate-spin text-muted-foreground" />}
-          <button type="button" onClick={close} aria-label={labels.close} className="grid size-9 place-items-center rounded-full text-muted-foreground hover:bg-muted">
+          <button type="button" onClick={close} aria-label={labels.close} className="hidden size-9 place-items-center rounded-full text-muted-foreground hover:bg-muted sm:grid">
             <X className="size-4" />
+          </button>
+          <button type="button" onClick={close} className="-mr-1 shrink-0 rounded-lg px-2 py-1.5 text-sm font-semibold text-primary hover:bg-muted sm:hidden">
+            {labels.close}
           </button>
         </div>
 
-        <div className="overflow-y-auto p-2">
+        <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-2">
           {term.length < 2 ? (
             <p className="px-3 py-8 text-center text-sm text-muted-foreground">{labels.hint}</p>
           ) : hits === null || (loading && shown.length === 0) ? (
@@ -174,7 +178,7 @@ export function SearchDialog({ locale, labels }: { locale: string; labels: Searc
         </div>
 
         {term.length >= 2 && (
-          <Link href={allHref} onClick={close} className="flex items-center justify-center gap-2 border-t border-border px-4 py-3 text-sm font-semibold text-primary hover:bg-muted">
+          <Link href={allHref} onClick={close} className="flex shrink-0 items-center justify-center gap-2 border-t border-border px-4 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] text-sm font-semibold text-primary hover:bg-muted">
             {labels.all} <ArrowRight className="size-4" />
           </Link>
         )}
@@ -193,7 +197,7 @@ export function SearchButton({ label, className }: { label: string; className?: 
       onClick={openSearch}
       aria-label={label}
       title={`${label} (Ctrl K)`}
-      className={cn("grid size-10 place-items-center rounded-full text-foreground/75 transition hover:bg-muted hover:text-primary", className)}
+      className={cn("grid size-9 place-items-center rounded-xl sm:size-10 text-foreground/75 transition hover:bg-muted hover:text-primary", className)}
     >
       <Search className="size-[1.15rem]" />
     </button>

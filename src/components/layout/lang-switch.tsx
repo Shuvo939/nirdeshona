@@ -1,21 +1,118 @@
 "use client";
 
-import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { Check, Globe, Languages } from "lucide-react";
+import { usePathname, useSearchParams } from "next/navigation";
+import { Suspense, useEffect, useRef, useState } from "react";
 
-export function LangSwitch({ locale }: { locale: string }) {
-  const pathname = usePathname();
-  const other = locale === "bn" ? "en" : "bn";
-  const target = pathname.replace(/^\/(bn|en)(?=\/|$)/, `/${other}`);
+import { cn } from "@/lib/utils";
+
+const LOCALES = [
+  { id: "bn", short: "বাং", name: "বাংলা" },
+  { id: "en", short: "EN", name: "English" },
+] as const;
+
+// Plain <a>: switching language reloads the document so <html lang> and the layout re-render.
+function useHrefFor() {
+  const pathname = usePathname() ?? "/";
+  const params = useSearchParams();
+  return (target: string) => {
+    const q = params?.toString();
+    return pathname.replace(/^\/(bn|en)(?=\/|$)/, `/${target}`) + (q ? `?${q}` : "");
+  };
+}
+
+function MenuInner({ locale, label, className }: { locale: string; label: string; className?: string }) {
+  const hrefFor = useHrefFor();
+  const [open, setOpen] = useState(false);
+  const ref = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!open) return;
+    const onDown = (e: PointerEvent) => !ref.current?.contains(e.target as Node) && setOpen(false);
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
+    document.addEventListener("pointerdown", onDown);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("pointerdown", onDown);
+      document.removeEventListener("keydown", onKey);
+    };
+  }, [open]);
+
   return (
-    <Link
-      href={target}
-      hrefLang={other}
-      className="grid h-10 min-w-10 place-items-center rounded-full px-2 text-sm font-semibold text-foreground/75 transition hover:bg-muted hover:text-primary"
-      aria-label={other === "en" ? "Switch to English" : "বাংলায় দেখুন"}
-      title={other === "en" ? "English" : "বাংলা"}
-    >
-      {other === "en" ? "EN" : "বাং"}
-    </Link>
+    <div ref={ref} className={cn("relative", className)}>
+      <button
+        type="button"
+        onClick={() => setOpen((v) => !v)}
+        aria-label={label}
+        aria-expanded={open}
+        aria-haspopup="menu"
+        className="grid size-9 place-items-center rounded-xl text-foreground/75 transition hover:bg-muted hover:text-primary sm:size-10"
+      >
+        <Globe className="size-[1.1rem]" />
+      </button>
+      {open && (
+        <div role="menu" className="animate-menu-in absolute right-0 top-full z-50 mt-2 w-44 overflow-hidden rounded-2xl border border-border bg-card p-1.5 shadow-float">
+          {LOCALES.map((l) => (
+            <a
+              key={l.id}
+              role="menuitemradio"
+              aria-checked={l.id === locale}
+              href={hrefFor(l.id)}
+              hrefLang={l.id}
+              lang={l.id}
+              className={cn("flex items-center gap-2.5 rounded-xl px-3 py-2 text-sm transition hover:bg-muted", l.id === locale && "font-semibold text-primary")}
+            >
+              <span className="w-7 text-xs font-semibold text-muted-foreground">{l.short}</span>
+              <span className="flex-1">{l.name}</span>
+              {l.id === locale && <Check className="size-4" />}
+            </a>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
+/** Globe button with a language menu (header). */
+export function LangSwitch(props: { locale: string; label: string; className?: string }) {
+  return (
+    <Suspense fallback={<span className={cn("inline-block size-9 sm:size-10", props.className)} />}>
+      <MenuInner {...props} />
+    </Suspense>
+  );
+}
+
+function RowInner({ locale, label }: { locale: string; label: string }) {
+  const hrefFor = useHrefFor();
+  return (
+    <div className="px-1">
+      <p className="mb-2 px-3 text-xs font-semibold text-muted-foreground">{label}</p>
+      <div role="group" aria-label={label} className="grid grid-cols-2 gap-1 rounded-2xl border border-border bg-muted/60 p-1">
+        {LOCALES.map((l) => (
+          <a
+            key={l.id}
+            href={hrefFor(l.id)}
+            hrefLang={l.id}
+            lang={l.id}
+            aria-current={l.id === locale ? "true" : undefined}
+            className={cn(
+              "flex items-center justify-center gap-1.5 rounded-xl py-2 text-sm transition",
+              l.id === locale ? "bg-card font-semibold text-primary shadow-soft" : "text-muted-foreground hover:text-foreground",
+            )}
+          >
+            <Languages className="size-4" /> {l.name}
+          </a>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+/** Two-way segmented control for the phone drawer and footer. */
+export function LangSegmented(props: { locale: string; label: string }) {
+  return (
+    <Suspense fallback={null}>
+      <RowInner {...props} />
+    </Suspense>
   );
 }
