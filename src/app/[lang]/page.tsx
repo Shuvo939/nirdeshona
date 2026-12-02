@@ -1,9 +1,10 @@
-import { ArrowRight, ArrowUpRight, Bot, ClipboardCheck, Download, FileText, FolderOpen, Library, ListChecks, Quote as QuoteIcon, ShieldCheck, Timer, Trophy, UserCheck } from "lucide-react";
+import { ArrowRight, ArrowUpRight, Bot, CheckCircle2, ClipboardCheck, Download, FileText, FolderOpen, Library, ListChecks, Quote as QuoteIcon, ShieldCheck, Timer, Trophy, UserCheck } from "lucide-react";
 import Link from "next/link";
 import type { ReactNode } from "react";
 
 import { ArticleCard } from "@/components/content/article-card";
 import { ExamCard } from "@/components/exam/exam-card";
+import { HeroArt } from "@/components/illustrations/art";
 import { CountUp } from "@/components/home/count-up";
 import { SearchBar } from "@/components/search/search-dialog";
 import { Icon } from "@/components/ui/icon";
@@ -68,17 +69,31 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
       {/* ------------------------------------------------------------ hero */}
       <section className="relative isolate overflow-hidden">
         <Blueprint />
-        <div className="relative mx-auto max-w-6xl px-4 pb-12 pt-10 text-center sm:pb-16 sm:pt-16">
-          <span className="inline-flex items-center gap-2 rounded-full border border-primary/15 bg-card/80 px-3.5 py-1.5 text-sm font-medium text-primary shadow-soft">
-            <span className="size-1.5 rounded-full bg-accent" /> {t.home.eyebrow}
-          </span>
-          <h1 className="mx-auto mt-5 max-w-3xl font-display text-[2.15rem] leading-[1.25] text-brand-deep sm:text-5xl sm:leading-[1.2]">{t.home.heroTitle}</h1>
-          <p className="mx-auto mt-4 max-w-2xl text-base leading-relaxed text-muted-foreground sm:text-lg">{t.home.heroText}</p>
-          <div className="mx-auto mt-7 max-w-xl">
-            <SearchBar placeholder={t.ui.searchPlaceholder} large />
+        <div className="relative mx-auto max-w-6xl px-4 pb-12 pt-8 sm:pb-16 sm:pt-14">
+          <div className="grid items-center gap-8 lg:grid-cols-[1.1fr_0.9fr] lg:gap-10">
+            <div className="text-center lg:text-left">
+              <span className="inline-flex items-center gap-2 rounded-full border border-primary/15 bg-card/80 px-3.5 py-1.5 text-sm font-medium text-primary shadow-soft">
+                <span className="size-1.5 rounded-full bg-accent" /> {t.home.eyebrow}
+              </span>
+              <h1 className="mx-auto mt-5 max-w-3xl text-[2.15rem] leading-[1.25] text-brand-deep sm:text-5xl sm:leading-[1.2] lg:mx-0">{t.home.heroTitle}</h1>
+              <p className="mx-auto mt-4 max-w-2xl text-base leading-relaxed text-muted-foreground sm:text-lg lg:mx-0">{t.home.heroText}</p>
+              <div className="mx-auto mt-7 max-w-xl lg:mx-0">
+                <SearchBar placeholder={t.ui.searchPlaceholder} large />
+              </div>
+              <div className="mt-5 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-sm text-muted-foreground lg:justify-start">
+                {t.home.trust.map((x) => (
+                  <span key={x} className="inline-flex items-center gap-1.5">
+                    <CheckCircle2 className="size-4 text-primary" /> {x}
+                  </span>
+                ))}
+              </div>
+            </div>
+            <div className="mx-auto w-full max-w-[18rem] sm:max-w-md lg:max-w-none">
+              <HeroArt />
+            </div>
           </div>
 
-          <nav aria-label={t.home.quick} className="mx-auto mt-8 grid max-w-4xl grid-cols-4 gap-2 sm:gap-3 lg:grid-cols-8">
+          <nav aria-label={t.home.quick} className="mx-auto mt-10 grid max-w-4xl grid-cols-4 gap-2 sm:gap-3 lg:grid-cols-8">
             {quick.map((q) => (
               <Link
                 key={q.href}
@@ -88,7 +103,7 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
                 <span className="grid size-10 place-items-center rounded-xl bg-secondary text-primary transition group-hover:bg-primary group-hover:text-primary-foreground sm:size-11">
                   <Icon name={q.icon} section={q.section} className="size-5" />
                 </span>
-                <span className="line-clamp-2 w-full px-0.5 text-[0.78rem] leading-tight font-medium sm:text-sm">{q.label}</span>
+                <span className="line-clamp-2 w-full px-0.5 text-center text-[0.78rem] leading-tight font-medium sm:text-sm">{q.label}</span>
               </Link>
             ))}
             <Link
@@ -98,7 +113,7 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
               <span className="grid size-10 place-items-center rounded-xl bg-white/15 sm:size-11">
                 <ClipboardCheck className="size-5" />
               </span>
-              <span className="line-clamp-2 w-full px-0.5 text-[0.78rem] leading-tight font-semibold sm:text-sm">{t.nav.exams}</span>
+              <span className="line-clamp-2 w-full px-0.5 text-center text-[0.78rem] leading-tight font-semibold sm:text-sm">{t.nav.exams}</span>
             </Link>
             <Link
               href={href(locale, "/dashboard")}
@@ -107,7 +122,7 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
               <span className="grid size-10 place-items-center rounded-xl bg-accent-soft text-accent transition group-hover:bg-accent group-hover:text-on-accent sm:size-11">
                 <Trophy className="size-5" />
               </span>
-              <span className="line-clamp-2 w-full px-0.5 text-[0.78rem] leading-tight font-medium sm:text-sm">{t.nav.results}</span>
+              <span className="line-clamp-2 w-full px-0.5 text-center text-[0.78rem] leading-tight font-medium sm:text-sm">{t.nav.results}</span>
             </Link>
           </nav>
         </div>

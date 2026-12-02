@@ -173,7 +173,7 @@ export function ExamRunner(p: Props) {
   return (
     <div className="mx-auto max-w-3xl px-4 pb-28 pt-6">
       <div className="sticky top-16 z-30 -mx-4 mb-6 flex items-center justify-between gap-3 border-b border-border bg-background/95 px-4 py-3 backdrop-blur">
-        <h1 className="truncate text-lg font-bold">{p.title}</h1>
+        <h1 className="truncate text-lg">{p.title}</h1>
         <div className="flex shrink-0 items-center gap-3 text-sm">
           {!online ? (
             <span className="inline-flex items-center gap-1 text-warning">

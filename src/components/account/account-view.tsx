@@ -183,7 +183,7 @@ function ChangePassword({ t, authT }: { t: Dict["account"]; authT: Dict["auth"] 
   const [busy, setBusy] = useState(false);
   return (
     <section className="rounded-3xl border border-border bg-card p-6 shadow-sm">
-      <h2 className="mb-4 text-lg font-bold text-brand-deep">{t.password}</h2>
+      <h2 className="mb-4 text-lg text-brand-deep">{t.password}</h2>
       <form
         method="post"
         className="grid gap-4 sm:grid-cols-2"

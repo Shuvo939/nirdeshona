@@ -7,12 +7,13 @@ import { useEffect, useState, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
 
 import { openSearch, SearchBar } from "@/components/search/search-dialog";
-import { ThemeSwitch } from "@/components/theme/theme";
+import { ThemeSegmented } from "@/components/theme/theme";
 import { Icon } from "@/components/ui/icon";
 import { UserAvatar } from "@/components/ui/user-avatar";
 import { cn } from "@/lib/utils";
 
 import { BrandMark } from "./brand";
+import { LangSegmented } from "./lang-switch";
 
 export type DrawerSection = { href: string; label: string; icon: string | null; children: { href: string; label: string }[] };
 type Labels = {
@@ -22,6 +23,10 @@ type Labels = {
   login: string;
   signup: string;
   theme: string;
+  light: string;
+  dark: string;
+  system: string;
+  language: string;
   search: string;
   dashboard: string;
   allTopics: string;
@@ -181,8 +186,9 @@ export function MobileMenu({
             {labels.exams}
           </Link>
 
-          <div className="mt-2 border-t border-border pt-2">
-            <ThemeSwitch label={labels.theme} />
+          <div className="mt-3 flex flex-col gap-4 border-t border-border pt-4">
+            <ThemeSegmented labels={{ theme: labels.theme, light: labels.light, dark: labels.dark, system: labels.system }} />
+            <LangSegmented locale={locale} label={labels.language} />
           </div>
         </nav>
 

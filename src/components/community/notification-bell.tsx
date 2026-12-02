@@ -53,7 +53,7 @@ export function NotificationBell({ locale, unread, labels }: { locale: Locale; u
         onClick={toggle}
         aria-label={labels.title}
         aria-expanded={open}
-        className="relative grid size-10 place-items-center rounded-full text-foreground/75 transition hover:bg-muted hover:text-primary"
+        className="relative grid size-9 place-items-center rounded-xl sm:size-10 text-foreground/75 transition hover:bg-muted hover:text-primary"
       >
         <Bell className="size-[1.15rem]" />
         {count > 0 && (

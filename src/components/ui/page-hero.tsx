@@ -26,7 +26,9 @@ export function PageHero({
   children,
   className,
   narrow,
+  aside,
 }: {
+  aside?: ReactNode;
   title: string;
   text?: string | null;
   crumbs?: Crumb[];
@@ -59,10 +61,15 @@ export function PageHero({
             </ol>
           </nav>
         )}
-        {eyebrow && <div className="mb-3">{eyebrow}</div>}
-        <h1 className="max-w-4xl font-display text-[1.9rem] leading-[1.3] text-brand-deep sm:text-[2.6rem]">{title}</h1>
-        {text && <p className="mt-3 max-w-2xl text-base leading-relaxed text-muted-foreground sm:text-lg">{text}</p>}
-        {children}
+        <div className={cn(aside && "grid items-center gap-6 md:grid-cols-[1fr_auto] md:gap-10")}>
+          <div className="min-w-0">
+            {eyebrow && <div className="mb-3">{eyebrow}</div>}
+            <h1 className="max-w-4xl text-[1.9rem] leading-[1.3] text-brand-deep sm:text-[2.6rem]">{title}</h1>
+            {text && <p className="mt-3 max-w-2xl text-base leading-relaxed text-muted-foreground sm:text-lg">{text}</p>}
+            {children}
+          </div>
+          {aside && <div className="hidden w-52 md:block lg:w-60">{aside}</div>}
+        </div>
       </div>
     </section>
   );
@@ -71,4 +78,17 @@ export function PageHero({
 /** Small pill shown above a hero title. */
 export function Eyebrow({ children }: { children: ReactNode }) {
   return <span className="inline-flex items-center gap-1.5 rounded-full border border-primary/15 bg-card/80 px-3 py-1 text-sm font-medium text-primary shadow-soft">{children}</span>;
+}
+
+/** Small stat chips under a hero title. */
+export function HeroStats({ items }: { items: { icon: ReactNode; label: string }[] }) {
+  return (
+    <div className="mt-5 flex flex-wrap gap-2">
+      {items.map((i) => (
+        <span key={i.label} className="inline-flex items-center gap-1.5 rounded-full border border-border bg-card/90 px-3 py-1.5 text-sm text-foreground/80 shadow-soft">
+          <span className="text-primary">{i.icon}</span> {i.label}
+        </span>
+      ))}
+    </div>
+  );
 }

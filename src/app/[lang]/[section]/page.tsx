@@ -1,12 +1,16 @@
 import type { Metadata } from "next";
+import { ArrowRight, ArrowUpRight, ClipboardCheck, FileText, Layers } from "lucide-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
-import { ArticleList, DocumentList, QuoteList } from "@/components/content/lists";
-import { PageHero } from "@/components/ui/page-hero";
+import { ArticleCard } from "@/components/content/article-card";
+import { DocumentList, QuoteList } from "@/components/content/lists";
+import { EmptyArt, IconArt } from "@/components/illustrations/art";
+import { Icon } from "@/components/ui/icon";
+import { Eyebrow, HeroStats, PageHero } from "@/components/ui/page-hero";
 import { isSectionSlug } from "@/config/site";
-import { getCategories, getSection } from "@/lib/content/queries";
-import { isLocale, pick, type Locale } from "@/lib/i18n/config";
+import { categoryCounts, getCategories, getSection, listArticles } from "@/lib/content/queries";
+import { formatNumber, isLocale, pick, type Locale } from "@/lib/i18n/config";
 import { getDict } from "@/lib/i18n/dict";
 import { href } from "@/lib/utils";
 
@@ -27,22 +31,62 @@ export default async function SectionPage({ params }: PageProps<"/[lang]/[sectio
   const { lang, section: slug } = await params;
   const { locale, section } = await load(lang, slug);
   const t = getDict(locale);
-  const categories = await getCategories(section.id);
+  const [categories, counts, articles] = await Promise.all([
+    getCategories(section.id),
+    categoryCounts(section.id, section.kind, locale),
+    section.kind === "knowledge" ? listArticles({ locale, sectionId: section.id, limit: 13 }) : Promise.resolve([]),
+  ]);
   const name = pick(section, "name", locale);
+  const total = [...counts.values()].reduce((a, b) => a + b, 0);
+  const unit = section.kind === "resource" ? t.section.docUnit : section.kind === "quotes" ? t.section.quoteUnit : t.section.articleUnit;
+  const [featured, ...rest] = articles;
 
   return (
     <>
-      <PageHero title={name} text={pick(section, "tagline", locale)} crumbs={[{ label: t.nav.home, href: href(locale, "/") }, { label: name }]} />
-      <div className="mx-auto max-w-6xl px-4 py-10">
+      <PageHero
+        title={name}
+        text={pick(section, "tagline", locale)}
+        crumbs={[{ label: t.nav.home, href: href(locale, "/") }, { label: name }]}
+        eyebrow={
+          <Eyebrow>
+            <Icon name={section.icon} section={slug} className="size-3.5" /> {t.brand}
+          </Eyebrow>
+        }
+        aside={<IconArt icon={section.icon} section={slug} />}
+      >
+        <HeroStats
+          items={[
+            { icon: <Layers className="size-4" />, label: `${formatNumber(categories.length, locale)} ${t.section.topicUnit}` },
+            { icon: <FileText className="size-4" />, label: `${formatNumber(total, locale)} ${unit}` },
+          ]}
+        />
+      </PageHero>
+
+      <div className="mx-auto flex max-w-6xl flex-col gap-12 px-4">
         {categories.length > 0 && (
-          <section className="mb-10">
-            <h2 className="mb-4 text-xl font-bold text-brand-deep">{t.section.categories}</h2>
-            <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
-              {categories.map((c) => (
-                <Link key={c.id} href={href(locale, `/${slug}/${c.slug}`)} className="rounded-2xl border border-border bg-card px-4 py-3 text-center font-semibold shadow-sm hover:border-primary hover:text-primary">
-                  {pick(c, "name", locale)}
-                </Link>
-              ))}
+          <section>
+            <h2 className="mb-4 text-2xl text-brand-deep">{t.section.categories}</h2>
+            <div className="grid grid-cols-1 gap-3 min-[420px]:grid-cols-2 lg:grid-cols-3">
+              {categories.map((c) => {
+                const n = counts.get(c.id) ?? 0;
+                const desc = pick(c, "description", locale);
+                return (
+                  <Link
+                    key={c.id}
+                    href={href(locale, `/${slug}/${c.slug}`)}
+                    className="group flex items-center gap-4 rounded-3xl border border-border bg-card p-4 shadow-soft transition hover:-translate-y-0.5 hover:border-primary/30 hover:shadow-float"
+                  >
+                    <span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-secondary text-primary transition group-hover:bg-primary group-hover:text-primary-foreground">
+                      <Icon name={section.icon} section={slug} className="size-5" />
+                    </span>
+                    <span className="min-w-0 flex-1">
+                      <span className="block font-semibold leading-snug group-hover:text-primary">{pick(c, "name", locale)}</span>
+                      <span className="mt-0.5 block truncate text-sm text-muted-foreground">{desc || `${formatNumber(n, locale)} ${unit}`}</span>
+                    </span>
+                    <ArrowUpRight className="size-4 shrink-0 text-muted-foreground transition group-hover:text-primary" />
+                  </Link>
+                );
+              })}
             </div>
           </section>
         )}
@@ -51,8 +95,53 @@ export default async function SectionPage({ params }: PageProps<"/[lang]/[sectio
           <DocumentList locale={locale} />
         ) : section.kind === "quotes" ? (
           <QuoteList locale={locale} />
+        ) : articles.length === 0 ? (
+          <EmptyArt title={t.section.emptyTitle} text={t.section.empty} />
         ) : (
-          <ArticleList locale={locale} sectionId={section.id} />
+          <section>
+            <h2 className="mb-4 text-2xl text-brand-deep">{t.section.articles}</h2>
+            {featured && (
+              <Link
+                href={href(locale, `/${featured.sectionSlug}/${featured.categorySlug ?? "general"}/${featured.slug}`)}
+                className="group mb-5 grid overflow-hidden rounded-3xl border border-border bg-card shadow-soft transition hover:border-primary/30 hover:shadow-float md:grid-cols-[1.1fr_1fr]"
+              >
+                <div className="relative grid min-h-44 place-items-center overflow-hidden bg-secondary/70 p-8">
+                  <div className="blueprint__grid opacity-70" aria-hidden />
+                  <IconArt icon={section.icon} section={slug} className="max-w-[10rem]" />
+                </div>
+                <div className="flex flex-col justify-center gap-3 p-6 sm:p-8">
+                  <span className="w-fit rounded-full bg-accent-soft px-3 py-1 text-xs font-semibold text-warning">{t.section.featured}</span>
+                  <h3 className="text-2xl leading-snug text-brand-deep group-hover:text-primary">{featured.title}</h3>
+                  {featured.excerpt && <p className="text-muted-foreground">{featured.excerpt}</p>}
+                  <span className="mt-1 inline-flex items-center gap-1.5 text-sm font-semibold text-primary">
+                    {t.section.readMore} <ArrowRight className="size-4 transition group-hover:translate-x-0.5" />
+                  </span>
+                </div>
+              </Link>
+            )}
+            {rest.length > 0 && (
+              <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+                {rest.map((a) => (
+                  <ArticleCard key={a.id} a={a} locale={locale} />
+                ))}
+              </div>
+            )}
+          </section>
+        )}
+
+        {slug === "education" && (
+          <Link href={href(locale, "/exams")} className="hero-pattern group flex flex-col items-start gap-4 rounded-3xl p-6 text-white sm:flex-row sm:items-center sm:p-8">
+            <span className="grid size-14 shrink-0 place-items-center rounded-2xl bg-white/15">
+              <ClipboardCheck className="size-7" />
+            </span>
+            <span className="flex-1">
+              <span className="block font-display text-2xl">{t.section.examsCta}</span>
+              <span className="mt-1 block text-white/80">{t.section.examsCtaText}</span>
+            </span>
+            <span className="inline-flex items-center gap-2 rounded-full bg-accent px-5 py-2.5 font-semibold text-on-accent">
+              {t.home.startExam} <ArrowRight className="size-4" />
+            </span>
+          </Link>
         )}
       </div>
     </>

@@ -47,7 +47,7 @@ export function PolicyPage({ doc, locale }: { doc: PolicyDoc; locale: Locale }) 
           </div>
           {doc.sections.map((s, i) => (
             <section key={s.title} id={`s${i + 1}`} className="scroll-mt-24 rounded-3xl border border-border bg-card p-5 shadow-soft sm:p-7">
-              <h2 className="flex items-center gap-3 text-xl font-bold text-brand-deep">
+              <h2 className="flex items-center gap-3 text-xl text-brand-deep">
                 <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-primary text-sm text-primary-foreground">{formatNumber(i + 1, locale)}</span>
                 {s.title}
               </h2>

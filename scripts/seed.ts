@@ -2,6 +2,8 @@
  * Seed data.
  *   npm run db:seed          → base structure only (sections, categories, levels, subjects). Safe for production.
  *   npm run db:seed -- demo  → also a sample article, quote, documents and a practice exam (for development/testing).
+ *   npm run db:seed -- content → the editorial starter content in scripts/content (articles, quotes, documents,
+ *                                practice exams). Safe for production; runs on every deploy.
  * Idempotent: rows that already exist (same slug) are left alone.
  */
 import { config } from "dotenv";
@@ -11,12 +13,15 @@ import postgres from "postgres";
 
 import * as s from "../src/lib/db/schema";
 
+import { seedContent } from "./content/seed-content";
+
 config({ path: ".env.local" });
 const url = process.env.DATABASE_URL;
 if (!url) throw new Error("DATABASE_URL missing");
 const client = postgres(url, { max: 1, prepare: false });
 const db = drizzle(client, { schema: s, casing: "snake_case" });
 const demo = process.argv.includes("demo");
+const content = process.argv.includes("content");
 
 const SECTIONS = [
   { slug: "education", kind: "knowledge", nameBn: "শিক্ষা", nameEn: "Education", taglineBn: "SSC, HSC, ভর্তি, ক্যারিয়ার, চাকরি ও বিদেশে উচ্চশিক্ষার নির্দেশনা", taglineEn: "Guidance for SSC, HSC, admission, careers, jobs and study abroad", icon: "GraduationCap", sort: 1, review: false,
@@ -37,7 +42,7 @@ const LEVELS = [
   ["class-6", "ষষ্ঠ শ্রেণি", "Class 6"], ["class-7", "সপ্তম শ্রেণি", "Class 7"], ["class-8", "অষ্টম শ্রেণি", "Class 8"],
   ["ssc", "এসএসসি (৯ম–১০ম)", "SSC (Class 9–10)"], ["hsc", "এইচএসসি", "HSC"], ["admission", "বিশ্ববিদ্যালয় ভর্তি", "University admission"], ["job", "চাকরির পরীক্ষা", "Job exams"],
 ] as const;
-const SUBJECTS = [["bangla", "বাংলা", "Bangla"], ["english", "ইংরেজি", "English"], ["math", "গণিত", "Mathematics"], ["science", "বিজ্ঞান", "Science"], ["bgs", "বাংলাদেশ ও বিশ্বপরিচয়", "Bangladesh & Global Studies"], ["gk", "সাধারণ জ্ঞান", "General knowledge"]] as const;
+const SUBJECTS = [["bangla", "বাংলা", "Bangla"], ["english", "ইংরেজি", "English"], ["math", "গণিত", "Mathematics"], ["science", "বিজ্ঞান", "Science"], ["bgs", "বাংলাদেশ ও বিশ্বপরিচয়", "Bangladesh & Global Studies"], ["gk", "সাধারণ জ্ঞান", "General knowledge"], ["ict", "তথ্য ও যোগাযোগ প্রযুক্তি", "ICT"]] as const;
 
 async function base() {
   for (const sec of SECTIONS) {
@@ -208,6 +213,7 @@ async function demoExam() {
 async function main() {
   await base();
   if (demo) await demoContent();
+  if (content) await seedContent(db);
 }
 
 main()

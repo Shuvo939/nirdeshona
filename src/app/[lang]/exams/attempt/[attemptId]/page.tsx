@@ -46,7 +46,7 @@ export default async function AttemptPage({ params }: PageProps<"/[lang]/exams/a
   if (view.resultsHidden) {
     return (
       <div className="mx-auto max-w-xl px-4 py-16 text-center">
-        <h1 className="text-2xl font-bold text-brand-deep">{view.exam.title}</h1>
+        <h1 className="text-2xl text-brand-deep">{view.exam.title}</h1>
         <p className="mt-4 rounded-3xl border border-border bg-card p-6">
           {t.exams.resultsOn} {formatDate(view.exam.resultPublishAt!, lang, true)}
         </p>

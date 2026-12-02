@@ -45,7 +45,7 @@ export default async function AboutPage({ params }: PageProps<"/[lang]/about">) 
                 <span className="grid size-11 place-items-center rounded-2xl bg-secondary text-primary">
                   <I className="size-5" />
                 </span>
-                <h3 className="mt-4 text-lg font-bold">{v.t}</h3>
+                <h3 className="mt-4 text-lg">{v.t}</h3>
                 <p className="mt-1.5 text-[0.95rem] leading-relaxed text-muted-foreground">{v.d}</p>
               </div>
             );

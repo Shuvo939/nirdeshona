@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
+import { ClipboardCheck } from "lucide-react";
 import { notFound } from "next/navigation";
 
 import { ExamCard } from "@/components/exam/exam-card";
+import { IconArt } from "@/components/illustrations/art";
 import { PageHero } from "@/components/ui/page-hero";
 import { listOpenExams } from "@/lib/content/queries";
 import { isLocale } from "@/lib/i18n/config";
@@ -22,7 +24,16 @@ export default async function ExamsPage({ params }: PageProps<"/[lang]/exams">) 
 
   return (
     <>
-      <PageHero title={t.exams.title} text={t.exams.subtitle} crumbs={[{ label: t.nav.home, href: href(lang, "/") }, { label: t.exams.title }]} />
+      <PageHero
+        title={t.exams.title}
+        text={t.exams.subtitle}
+        crumbs={[{ label: t.nav.home, href: href(lang, "/") }, { label: t.exams.title }]}
+        aside={
+          <IconArt>
+            <ClipboardCheck className="size-[38%]" />
+          </IconArt>
+        }
+      />
       <div className="mx-auto max-w-6xl px-4 py-10">
         {items.length === 0 ? (
           <p className="rounded-3xl border border-dashed border-border bg-card p-8 text-center text-muted-foreground">{t.exams.empty}</p>

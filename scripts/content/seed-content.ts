@@ -1,0 +1,173 @@
+/*
+ * Idempotent editorial content: rows are matched by slug (articles, documents, exams) or text (quotes)
+ * and existing rows are never changed, so editors' later edits are safe.
+ */
+import { and, asc, eq, sql } from "drizzle-orm";
+import type { PostgresJsDatabase } from "drizzle-orm/postgres-js";
+
+import * as s from "../../src/lib/db/schema";
+
+import { EDUCATION } from "./articles-education";
+import { ENGLISH } from "./articles-en";
+import { HEALTH } from "./articles-health";
+import { LEGAL } from "./articles-legal";
+import { PERSPECTIVE } from "./articles-perspective";
+import { EXAMS, type SeedQuestion } from "./exams";
+import { DOCUMENTS, QUOTES } from "./quotes-docs";
+
+type DB = PostgresJsDatabase<typeof s>;
+
+const REVIEW_SECTIONS = new Set(["health", "legal"]);
+
+function readingMinutes(md: string) {
+  return Math.max(1, Math.round(md.split(/\s+/).filter(Boolean).length / 180));
+}
+
+async function catId(db: DB, section: string, category: string) {
+  const [row] = await db
+    .select({ sectionId: s.sections.id, categoryId: s.categories.id })
+    .from(s.categories)
+    .innerJoin(s.sections, eq(s.sections.id, s.categories.sectionId))
+    .where(and(eq(s.sections.slug, section), eq(s.categories.slug, category)));
+  return row ?? null;
+}
+
+async function articles(db: DB, authorId: string | null) {
+  const all = [...EDUCATION, ...HEALTH, ...PERSPECTIVE, ...LEGAL, ...ENGLISH];
+  let added = 0;
+  for (const [i, a] of all.entries()) {
+    const ids = await catId(db, a.section, a.category);
+    if (!ids) {
+      console.warn(`  skip article ${a.slug}: no category ${a.section}/${a.category}`);
+      continue;
+    }
+    const review = REVIEW_SECTIONS.has(a.section);
+    const res = await db
+      .insert(s.articles)
+      .values({
+        ...ids,
+        locale: a.locale ?? "bn",
+        slug: a.slug,
+        title: a.title,
+        excerpt: a.excerpt,
+        body: a.body,
+        authorId,
+        status: review ? "review" : "published",
+        // Spread publish dates over the past weeks so lists have a natural order.
+        publishedAt: review ? null : new Date(Date.now() - (all.length - i) * 26 * 3600_000),
+        readingMinutes: readingMinutes(a.body),
+        seoDescription: a.excerpt,
+      })
+      .onConflictDoNothing()
+      .returning({ id: s.articles.id });
+    added += res.length;
+  }
+  // Link English versions to their Bangla originals (same slug).
+  await db.execute(sql`
+    update articles en set translation_of = bn.id
+    from articles bn
+    where en.locale = 'en' and bn.locale = 'bn' and en.slug = bn.slug and en.translation_of is null`);
+  console.log(`✓ articles: ${added} new (health/legal wait in review)`);
+}
+
+async function quotes(db: DB) {
+  let added = 0;
+  for (const q of QUOTES) {
+    const ids = await catId(db, "quotes", q.category);
+    const [exists] = await db.select({ id: s.quotes.id }).from(s.quotes).where(eq(s.quotes.text, q.text)).limit(1);
+    if (exists) continue;
+    await db.insert(s.quotes).values({ categoryId: ids?.categoryId ?? null, locale: q.locale, text: q.text, author: q.author, source: q.source ?? null, status: "published" });
+    added++;
+  }
+  console.log(`✓ quotes: ${added} new`);
+}
+
+async function documents(db: DB) {
+  let added = 0;
+  for (const d of DOCUMENTS) {
+    const ids = await catId(db, "documents", d.category);
+    const res = await db
+      .insert(s.documents)
+      .values({ categoryId: ids?.categoryId ?? null, slug: d.slug, titleBn: d.titleBn, titleEn: d.titleEn, descriptionBn: d.descriptionBn, descriptionEn: d.descriptionEn, sourceUrl: d.sourceUrl, status: "published" })
+      .onConflictDoNothing()
+      .returning({ id: s.documents.id });
+    added += res.length;
+  }
+  console.log(`✓ documents: ${added} new`);
+}
+
+async function addQuestion(db: DB, q: SeedQuestion, base: { levelId: string; subjectId: string; language: "bn" | "en"; negative: number }) {
+  const common = { levelId: base.levelId, subjectId: base.subjectId, language: base.language, status: "active" as const, difficulty: "medium" as const };
+  if (q.t === "sa") {
+    const [row] = await db.insert(s.questions).values({ ...common, type: "written", evaluation: "ai", stem: q.q, marks: q.marks }).returning({ id: s.questions.id });
+    const each = Math.round((q.marks / q.points.length) * 100) / 100;
+    await db.insert(s.rubrics).values({
+      questionId: row.id,
+      modelAnswer: q.model,
+      keyPoints: q.points,
+      criteria: q.points.map((p, i) => ({ name: p, maxScore: i === q.points.length - 1 ? Math.round((q.marks - each * (q.points.length - 1)) * 100) / 100 : each })),
+    });
+    return row.id;
+  }
+  const type = q.t === "mcq" ? "mcq_single" : q.t === "tf" ? "true_false" : q.t === "fb" ? "fill_blank" : "numeric";
+  const [row] = await db
+    .insert(s.questions)
+    .values({ ...common, type, evaluation: "rule", stem: q.q, marks: 1, negativeMarks: q.t === "mcq" || q.t === "tf" ? base.negative : 0, explanation: q.e ?? null })
+    .returning({ id: s.questions.id });
+  if (q.t === "mcq") await db.insert(s.questionOptions).values(q.o.map((text, i) => ({ questionId: row.id, text, isCorrect: i === q.a, sort: i })));
+  if (q.t === "tf")
+    await db.insert(s.questionOptions).values([
+      { questionId: row.id, text: "true", isCorrect: q.a, sort: 0 },
+      { questionId: row.id, text: "false", isCorrect: !q.a, sort: 1 },
+    ]);
+  if (q.t === "fb") await db.insert(s.answerKeys).values({ questionId: row.id, accepted: q.a });
+  if (q.t === "num") await db.insert(s.answerKeys).values({ questionId: row.id, numericValue: q.a, tolerance: 0 });
+  return row.id;
+}
+
+async function exams(db: DB, createdBy: string | null) {
+  let added = 0;
+  for (const e of EXAMS) {
+    const [exists] = await db.select({ id: s.exams.id }).from(s.exams).where(eq(s.exams.slug, e.slug));
+    if (exists) continue;
+    const [lvl] = await db.select().from(s.levels).where(eq(s.levels.slug, e.level));
+    const [sub] = lvl ? await db.select().from(s.subjects).where(and(eq(s.subjects.levelId, lvl.id), eq(s.subjects.slug, e.subject))) : [];
+    if (!lvl || !sub) {
+      console.warn(`  skip exam ${e.slug}: no ${e.level}/${e.subject}`);
+      continue;
+    }
+    await db.transaction(async (tx) => {
+      const ids: string[] = [];
+      for (const q of e.questions) ids.push(await addQuestion(tx as unknown as DB, q, { levelId: lvl.id, subjectId: sub.id, language: e.locale, negative: e.negative ?? 0 }));
+      const [exam] = await tx
+        .insert(s.exams)
+        .values({
+          slug: e.slug,
+          title: e.title,
+          description: e.description,
+          locale: e.locale,
+          mode: "practice",
+          status: "open",
+          levelId: lvl.id,
+          subjectId: sub.id,
+          durationMinutes: e.minutes,
+          shuffleQuestions: true,
+          shuffleOptions: true,
+          createdBy,
+        })
+        .returning({ id: s.exams.id });
+      await tx.insert(s.examQuestions).values(ids.map((questionId, sort) => ({ examId: exam.id, questionId, sort })));
+    });
+    added++;
+  }
+  console.log(`✓ exams: ${added} new (${EXAMS.length} in the library)`);
+}
+
+export async function seedContent(db: DB) {
+  // Content is credited to the first super admin (if one exists yet).
+  const [owner] = await db.select({ id: s.users.id }).from(s.users).where(eq(s.users.role, "super_admin")).orderBy(asc(s.users.createdAt)).limit(1);
+  await articles(db, owner?.id ?? null);
+  await quotes(db);
+  await documents(db);
+  await exams(db, owner?.id ?? null);
+}

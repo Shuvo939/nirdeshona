@@ -304,7 +304,7 @@ export function Comments({
 }) {
   return (
     <section id="comments" className="scroll-mt-24 rounded-3xl border border-border bg-card p-5 shadow-soft sm:p-7">
-      <h2 className="flex items-center gap-2 text-xl font-bold text-brand-deep">
+      <h2 className="flex items-center gap-2 text-xl text-brand-deep">
         <MessageSquare className="size-5 text-primary" /> {labels.comments}
         {total > 0 && <span className="rounded-full bg-secondary px-2.5 py-0.5 text-sm text-primary">{formatNumber(total, locale)}</span>}
       </h2>
