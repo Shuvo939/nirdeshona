@@ -1,109 +1,322 @@
-import { CheckCircle2, CircleDashed, Hourglass, XCircle } from "lucide-react";
+import { Award, BarChart3, CheckCircle2, CircleDashed, Clock, Crown, Gauge, Hourglass, Medal, MinusCircle, Target, TrendingUp, Trophy, XCircle } from "lucide-react";
 import type { ReactNode } from "react";
 
+import { UserAvatar } from "@/components/ui/user-avatar";
+import { humanDuration } from "@/lib/exam/format";
+import type { LeaderRow } from "@/lib/exam/stats";
 import type { getAttemptView } from "@/lib/exam/view";
 import { formatNumber, type Locale } from "@/lib/i18n/config";
 import { getDict } from "@/lib/i18n/dict";
+import { cn } from "@/lib/utils";
+
+import { ResultActions } from "./result-actions";
+import { ResultReview, type Outcome, type ReviewItem } from "./result-review";
 
 type View = NonNullable<Awaited<ReturnType<typeof getAttemptView>>>;
 
-export function ExamResult({ locale, view, stems, parents }: { locale: Locale; view: View; stems: Record<string, ReactNode>; parents: Record<string, ReactNode> }) {
+export type ResultExtras = {
+  rank: { rank: number; of: number; percentile: number } | null;
+  leaders: LeaderRow[];
+  avgPct: number | null;
+  retakeHref: string | null;
+  loginHref: string;
+  userId: string;
+};
+
+function outcomeOf(q: View["questions"][number]): Outcome {
+  if (q.status === "pending" || q.status === "needs_review") return "pending";
+  if (q.status === "unanswered") return "skipped";
+  const s = q.score ?? 0;
+  if (s >= q.marks && q.marks > 0) return "correct";
+  if (s > 0) return "partial";
+  return "wrong";
+}
+
+/** Score ring as SVG (no chart library). */
+function Ring({ pct, children }: { pct: number; children: ReactNode }) {
+  const r = 52;
+  const c = 2 * Math.PI * r;
+  return (
+    <div className="relative size-36 shrink-0 sm:size-40">
+      <svg viewBox="0 0 120 120" className="size-full -rotate-90" aria-hidden>
+        <circle cx="60" cy="60" r={r} fill="none" stroke="rgb(255 255 255 / 0.15)" strokeWidth="11" />
+        <circle cx="60" cy="60" r={r} fill="none" stroke="var(--accent)" strokeWidth="11" strokeLinecap="round" strokeDasharray={`${(Math.max(0, Math.min(100, pct)) / 100) * c} ${c}`} />
+      </svg>
+      <div className="absolute inset-0 grid place-items-center text-center">{children}</div>
+    </div>
+  );
+}
+
+export function ExamResult({ locale, view, stems, parents, extras }: { locale: Locale; view: View; stems: Record<string, ReactNode>; parents: Record<string, ReactNode>; extras: ResultExtras }) {
   const t = getDict(locale).exams;
   const { attempt, exam } = view;
   const grading = attempt.status === "grading" || attempt.status === "submitted";
-  const pct = attempt.maxScore > 0 ? Math.round((attempt.totalScore / attempt.maxScore) * 100) : 0;
+  const pct = attempt.maxScore > 0 ? Math.round((Math.max(0, attempt.totalScore) / attempt.maxScore) * 100) : 0;
   const qs = view.questions;
-  const firstOfParent = qs.map((q, i) => !!q.parentId && q.parentId !== qs[i - 1]?.parentId);
+  const outcomes = qs.map(outcomeOf);
+  const correct = outcomes.filter((o) => o === "correct").length;
+  const partial = outcomes.filter((o) => o === "partial").length;
+  const wrong = outcomes.filter((o) => o === "wrong").length;
+  const skipped = outcomes.filter((o) => o === "skipped").length;
+  const attempted = correct + partial + wrong;
+  const accuracy = attempted > 0 ? Math.round(((correct + partial * 0.5) / attempted) * 100) : 0;
+  const negativeLost = qs.reduce((s, q) => s + ((q.score ?? 0) < 0 ? -(q.score ?? 0) : 0), 0);
+  const timeTaken = attempt.submittedAt ? attempt.submittedAt.getTime() - attempt.startedAt.getTime() : 0;
+  const timed = qs.filter((q) => q.timeSpentMs > 0);
+  const avgTime = timed.length ? timed.reduce((s, q) => s + q.timeSpentMs, 0) / timed.length : 0;
+  const maxTime = Math.max(1, ...qs.map((q) => q.timeSpentMs));
+  const fastest = timed.length ? timed.reduce((a, b) => (a.timeSpentMs <= b.timeSpentMs ? a : b)) : null;
+  const slowest = timed.length ? timed.reduce((a, b) => (a.timeSpentMs >= b.timeSpentMs ? a : b)) : null;
+  const passed = exam.passMarks != null ? attempt.totalScore >= exam.passMarks : null;
+  const grade = pct >= 80 ? 0 : pct >= 65 ? 1 : pct >= 50 ? 2 : 3;
+  const no = (i: number) => (qs[i].partLabel ? `${formatNumber(i + 1, locale)}(${qs[i].partLabel})` : formatNumber(i + 1, locale));
+
+  // Results by question type.
+  const types = new Map<string, { n: number; got: number; max: number }>();
+  qs.forEach((q) => {
+    const k = types.get(q.type) ?? { n: 0, got: 0, max: 0 };
+    k.n++;
+    k.got += Math.max(0, q.score ?? 0);
+    k.max += q.marks;
+    types.set(q.type, k);
+  });
+
+  const items: ReviewItem[] = qs.map((q, i) => {
+    const chosen = q.response && "optionIds" in q.response ? q.response.optionIds : [];
+    const text = q.response && "text" in q.response ? q.response.text : q.response && "value" in q.response ? q.response.value : null;
+    const isText = !q.options.length && q.type !== "matching";
+    return {
+      id: q.id,
+      no: no(i),
+      outcome: outcomes[i],
+      score: q.status === "pending" ? null : (q.score ?? 0),
+      marks: q.marks,
+      timeMs: q.timeSpentMs,
+      flagged: q.flagged,
+      saved: !!q.saved,
+      parentId: q.parentId,
+      showParent: !!q.parentId && q.parentId !== qs[i - 1]?.parentId,
+      stem: stems[q.id],
+      parent: q.parentId ? (parents[q.parentId] ?? null) : null,
+      options:
+        q.type === "matching"
+          ? []
+          : q.options.map((o) => ({ id: o.id, text: q.type === "true_false" ? (o.text === "true" ? t.true : o.text === "false" ? t.false : o.text) : o.text, isCorrect: o.isCorrect, picked: chosen.includes(o.id) })),
+      textAnswer: isText ? (text ?? "") : null,
+      correctText: isText && outcomes[i] !== "correct" ? (q.correctText ?? null) : null,
+      feedback: q.feedback ?? null,
+      explanation: q.explanation ?? null,
+      needsReview: q.status === "needs_review",
+      matching:
+        q.type === "matching"
+          ? q.options.map((o) => ({ left: o.text, picked: q.response && "pairs" in q.response ? (q.response.pairs[o.id] ?? null) : null, right: o.matchKey ?? null }))
+          : null,
+    };
+  });
+
+  const stat = (icon: ReactNode, value: string, label: string, tone: string) => (
+    <div className="flex items-center gap-3 rounded-2xl border border-border bg-card p-4 shadow-soft">
+      <span className={cn("grid size-10 shrink-0 place-items-center rounded-xl", tone)}>{icon}</span>
+      <span className="min-w-0">
+        <span className="block font-display text-xl leading-none">{value}</span>
+        <span className="mt-1 block truncate text-xs text-muted-foreground">{label}</span>
+      </span>
+    </div>
+  );
 
   return (
-    <div className="mx-auto max-w-3xl px-4 py-8">
-      <div className="hero-pattern rounded-3xl p-6 text-white">
-        <p className="text-sm text-white/70">{t.result}</p>
-        <h1 className="text-2xl">{exam.title}</h1>
-        <p className="mt-4 text-4xl font-bold tabular-nums">
-          {formatNumber(attempt.totalScore, locale)} <span className="text-xl text-white/70">/ {formatNumber(attempt.maxScore, locale)}</span>
-        </p>
-        <p className="text-white/80">{formatNumber(pct, locale)}%</p>
-        {grading && <p className="mt-4 flex items-center gap-2 rounded-2xl bg-white/10 p-3 text-sm"><Hourglass className="size-4" /> {t.grading}</p>}
+    <div className="mx-auto flex max-w-5xl flex-col gap-8 px-4 py-8">
+      {/* -------- score hero */}
+      <section className="hero-pattern overflow-hidden rounded-3xl p-6 text-white sm:p-8">
+        <div className="flex flex-col items-center gap-6 sm:flex-row sm:items-center">
+          <Ring pct={pct}>
+            <div>
+              <p className="font-display text-4xl leading-none">{formatNumber(pct, locale)}%</p>
+              <p className="mt-1 text-xs text-white/70">
+                {formatNumber(attempt.totalScore, locale)}/{formatNumber(attempt.maxScore, locale)}
+              </p>
+            </div>
+          </Ring>
+          <div className="min-w-0 flex-1 text-center sm:text-left">
+            <p className="text-sm text-white/70">{t.result}</p>
+            <h1 className="mt-1 text-2xl leading-snug sm:text-3xl">{exam.title}</h1>
+            <p className="mt-2 inline-flex items-center gap-2 font-display text-xl text-accent">
+              <Award className="size-5" /> {t.gradeLabels[grade]}
+            </p>
+            <div className="mt-4 flex flex-wrap justify-center gap-2 text-sm sm:justify-start">
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1.5 ring-1 ring-white/20">
+                <Clock className="size-4" /> {t.timeTaken}: {humanDuration(timeTaken, locale)}
+              </span>
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1.5 ring-1 ring-white/20">
+                <Target className="size-4" /> {t.accuracy}: {formatNumber(accuracy, locale)}%
+              </span>
+              {extras.rank && (
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-accent px-3 py-1.5 font-semibold text-on-accent">
+                  <Trophy className="size-4" /> {t.rank}: {formatNumber(extras.rank.rank, locale)}/{formatNumber(extras.rank.of, locale)}
+                </span>
+              )}
+              {passed !== null && (
+                <span className={cn("inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 font-semibold", passed ? "bg-success text-white" : "bg-danger text-white")}>
+                  {passed ? t.passed : t.failed} · {t.passMark} {formatNumber(exam.passMarks!, locale)}
+                </span>
+              )}
+            </div>
+            <div className="mt-5 flex justify-center sm:justify-start">
+              <ResultActions
+                shareText={`${exam.title} — ${formatNumber(attempt.totalScore, locale)}/${formatNumber(attempt.maxScore, locale)} (${formatNumber(pct, locale)}%)`}
+                retakeHref={extras.retakeHref}
+                labels={{ share: t.shareResult, print: t.print, retake: t.retake, copied: t.copied }}
+              />
+            </div>
+          </div>
+        </div>
+        {grading && (
+          <p className="mt-6 flex items-center gap-2 rounded-2xl bg-white/10 p-3 text-sm">
+            <Hourglass className="size-4 shrink-0" /> {t.grading}
+          </p>
+        )}
+      </section>
+
+      {/* -------- counts */}
+      <section className="grid grid-cols-2 gap-3 md:grid-cols-4">
+        {stat(<CheckCircle2 className="size-5" />, formatNumber(correct, locale), t.correctCount, "bg-success-soft text-success")}
+        {stat(<XCircle className="size-5" />, formatNumber(wrong + partial, locale), t.wrongCount, "bg-danger-soft text-danger")}
+        {stat(<CircleDashed className="size-5" />, formatNumber(skipped, locale), t.skippedCount, "bg-muted text-muted-foreground")}
+        {negativeLost > 0
+          ? stat(<MinusCircle className="size-5" />, `−${formatNumber(Math.round(negativeLost * 100) / 100, locale)}`, t.negativeLost, "bg-warning-soft text-warning")
+          : stat(<Gauge className="size-5" />, humanDuration(avgTime, locale), t.avgPerQuestion, "bg-secondary text-primary")}
+      </section>
+
+      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
+        {/* -------- time analysis */}
+        <section className="rounded-3xl border border-border bg-card p-5 shadow-soft sm:p-6">
+          <h2 className="flex items-center gap-2 text-xl text-brand-deep">
+            <BarChart3 className="size-5 text-primary" /> {t.timeAnalysis}
+          </h2>
+          <div className="mt-4 grid grid-cols-3 gap-2 text-center text-sm">
+            <div className="rounded-2xl bg-muted p-3">
+              <p className="font-semibold">{humanDuration(avgTime, locale)}</p>
+              <p className="text-xs text-muted-foreground">{t.avgPerQuestion}</p>
+            </div>
+            <div className="rounded-2xl bg-success-soft p-3">
+              <p className="font-semibold">{fastest ? humanDuration(fastest.timeSpentMs, locale) : "—"}</p>
+              <p className="text-xs text-muted-foreground">
+                {t.fastest}
+                {fastest && ` (#${no(qs.indexOf(fastest))})`}
+              </p>
+            </div>
+            <div className="rounded-2xl bg-warning-soft p-3">
+              <p className="font-semibold">{slowest ? humanDuration(slowest.timeSpentMs, locale) : "—"}</p>
+              <p className="text-xs text-muted-foreground">
+                {t.slowest}
+                {slowest && ` (#${no(qs.indexOf(slowest))})`}
+              </p>
+            </div>
+          </div>
+          <p className="mt-5 text-xs font-semibold text-muted-foreground">{t.perQuestionTime}</p>
+          <div className="mt-2 flex h-36 items-end gap-[3px]" role="img" aria-label={t.perQuestionTime}>
+            {qs.map((q, i) => {
+              const h = Math.max(4, Math.round((q.timeSpentMs / maxTime) * 100));
+              const o = outcomes[i];
+              return (
+                <div key={q.id} className="group relative flex h-full flex-1 items-end" title={`#${no(i)} · ${humanDuration(q.timeSpentMs, locale)}`}>
+                  <div
+                    className={cn(
+                      "w-full rounded-t-md transition-opacity group-hover:opacity-80",
+                      o === "correct" ? "bg-success" : o === "wrong" ? "bg-danger" : o === "partial" ? "bg-warning" : o === "skipped" ? "bg-border" : "bg-accent",
+                    )}
+                    style={{ height: `${h}%` }}
+                  />
+                </div>
+              );
+            })}
+          </div>
+          <div className="mt-2 flex flex-wrap gap-3 text-xs text-muted-foreground">
+            <span className="inline-flex items-center gap-1">
+              <span className="size-2.5 rounded bg-success" /> {t.correctCount}
+            </span>
+            <span className="inline-flex items-center gap-1">
+              <span className="size-2.5 rounded bg-danger" /> {t.wrongCount}
+            </span>
+            <span className="inline-flex items-center gap-1">
+              <span className="size-2.5 rounded bg-border" /> {t.skippedCount}
+            </span>
+          </div>
+
+          {types.size > 1 && (
+            <>
+              <h3 className="mt-6 text-lg text-brand-deep">{t.byType}</h3>
+              <ul className="mt-3 flex flex-col gap-3">
+                {[...types.entries()].map(([type, v]) => {
+                  const p = v.max > 0 ? Math.round((v.got / v.max) * 100) : 0;
+                  return (
+                    <li key={type}>
+                      <div className="mb-1 flex justify-between text-sm">
+                        <span>
+                          {t.types[type as keyof typeof t.types] ?? type} <span className="text-muted-foreground">({formatNumber(v.n, locale)})</span>
+                        </span>
+                        <span className="font-semibold tabular-nums">{formatNumber(p, locale)}%</span>
+                      </div>
+                      <div className="h-2 overflow-hidden rounded-full bg-muted">
+                        <div className={cn("h-full rounded-full", p >= 80 ? "bg-success" : p >= 50 ? "bg-primary" : "bg-warning")} style={{ width: `${p}%` }} />
+                      </div>
+                    </li>
+                  );
+                })}
+              </ul>
+            </>
+          )}
+        </section>
+
+        {/* -------- rank + leaderboard */}
+        <aside className="flex flex-col gap-4">
+          {extras.rank && (
+            <div className="rounded-3xl border border-border bg-card p-5 shadow-soft">
+              <p className="flex items-center gap-2 text-sm font-semibold text-muted-foreground">
+                <TrendingUp className="size-4 text-primary" /> {t.percentile}
+              </p>
+              <p className="mt-2 font-display text-4xl text-brand-deep">{formatNumber(extras.rank.percentile, locale)}</p>
+              <p className="text-sm text-muted-foreground">
+                {formatNumber(Math.max(0, extras.rank.of - extras.rank.rank), locale)} {t.betterThan}
+              </p>
+              {extras.avgPct !== null && (
+                <div className="mt-4">
+                  <div className="relative h-2 rounded-full bg-muted">
+                    <div className="absolute inset-y-0 left-0 rounded-full bg-primary" style={{ width: `${pct}%` }} />
+                    <div className="absolute -top-1 h-4 w-0.5 bg-accent" style={{ left: `${extras.avgPct}%` }} title={t.avgScore} />
+                  </div>
+                  <p className="mt-2 text-xs text-muted-foreground">
+                    {t.avgScore}: {formatNumber(extras.avgPct, locale)}%
+                  </p>
+                </div>
+              )}
+            </div>
+          )}
+          <div className="rounded-3xl border border-border bg-card p-5 shadow-soft">
+            <p className="mb-3 flex items-center gap-2 font-semibold">
+              <Crown className="size-4 text-accent" /> {t.leaderboard}
+            </p>
+            {extras.leaders.length === 0 ? (
+              <p className="text-sm text-muted-foreground">{t.leaderEmpty}</p>
+            ) : (
+              <ol className="flex flex-col gap-1.5">
+                {extras.leaders.map((l) => (
+                  <li key={l.userId} className={cn("flex items-center gap-2.5 rounded-xl px-2 py-1.5 text-sm", l.userId === extras.userId && "bg-secondary")}>
+                    <span className="w-6 text-center font-semibold">
+                      {l.rank <= 3 ? <Medal className={cn("mx-auto size-4", l.rank === 1 ? "text-accent" : l.rank === 2 ? "text-muted-foreground" : "text-warning")} /> : formatNumber(l.rank, locale)}
+                    </span>
+                    <UserAvatar name={l.name} image={l.image} className="size-7 text-xs" />
+                    <span className="min-w-0 flex-1 truncate">{l.userId === extras.userId ? t.you : l.name}</span>
+                    <span className="font-semibold tabular-nums">{formatNumber(l.score, locale)}</span>
+                  </li>
+                ))}
+              </ol>
+            )}
+          </div>
+        </aside>
       </div>
 
-      <ol className="mt-6 flex flex-col gap-5">
-        {view.questions.map((q, i) => {
-          const showParent = firstOfParent[i];
-          const chosen = q.response && "optionIds" in q.response ? q.response.optionIds : [];
-          const text = q.response && "text" in q.response ? q.response.text : q.response && "value" in q.response ? q.response.value : null;
-          const icon =
-            q.status === "pending" ? <Hourglass className="size-5 text-muted-foreground" /> :
-            q.status === "needs_review" ? <CircleDashed className="size-5 text-warning" /> :
-            q.status === "unanswered" ? <CircleDashed className="size-5 text-muted-foreground" /> :
-            (q.score ?? 0) >= q.marks ? <CheckCircle2 className="size-5 text-success" /> :
-            (q.score ?? 0) > 0 ? <CheckCircle2 className="size-5 text-warning" /> : <XCircle className="size-5 text-danger" />;
-          return (
-            <li key={q.id} className="flex flex-col gap-3">
-              {showParent && <div className="rounded-3xl border border-accent/40 bg-accent-soft p-5">{parents[q.parentId!]}</div>}
-              <div className="rounded-3xl border border-border bg-card p-5 shadow-sm">
-                <div className="mb-2 flex items-center justify-between gap-3 text-sm">
-                  <span className="font-semibold text-primary">{q.partLabel ? `${q.partLabel})` : `${formatNumber(i + 1, locale)}.`}</span>
-                  <span className="inline-flex items-center gap-1.5 font-semibold tabular-nums">
-                    {icon} {q.status === "pending" ? "…" : formatNumber(q.score ?? 0, locale)} / {formatNumber(q.marks, locale)}
-                  </span>
-                </div>
-                {stems[q.id]}
-
-                {q.type === "matching" && (
-                  <ul className="mt-3 flex flex-col gap-2 text-sm">
-                    {q.options.map((o) => {
-                      const picked = q.response && "pairs" in q.response ? q.response.pairs[o.id] : undefined;
-                      const ok = !!picked && picked === o.matchKey;
-                      return (
-                        <li key={o.id} className={`rounded-2xl border px-4 py-2.5 ${ok ? "border-success bg-success-soft" : "border-danger bg-danger-soft"}`}>
-                          {o.text} → <b>{picked || "—"}</b>
-                          {!ok && <span className="ml-2 text-success">✓ {o.matchKey}</span>}
-                        </li>
-                      );
-                    })}
-                  </ul>
-                )}
-                {q.type !== "matching" && q.options.length > 0 && (
-                  <ul className="mt-3 flex flex-col gap-2">
-                    {q.options.map((o) => {
-                      const picked = chosen.includes(o.id);
-                      return (
-                        <li
-                          key={o.id}
-                          className={`rounded-2xl border px-4 py-2.5 text-sm ${o.isCorrect ? "border-success bg-success-soft" : picked ? "border-danger bg-danger-soft" : "border-border"}`}
-                        >
-                          {q.type === "true_false" ? (o.text === "true" ? t.true : o.text === "false" ? t.false : o.text) : o.text}
-                          {o.isCorrect && <span className="ml-2 font-semibold text-success">✓ {t.correct}</span>}
-                          {picked && !o.isCorrect && <span className="ml-2 font-semibold text-danger">✗ {t.wrong}</span>}
-                        </li>
-                      );
-                    })}
-                  </ul>
-                )}
-
-                {text !== null && (
-                  <p className="mt-3 whitespace-pre-wrap rounded-2xl bg-muted p-4 text-sm">{text || t.unanswered}</p>
-                )}
-                {text === null && q.options.length === 0 && q.status === "unanswered" && <p className="mt-3 rounded-2xl bg-muted p-4 text-sm text-muted-foreground">{t.unanswered}</p>}
-                {q.status === "needs_review" && <p className="mt-2 text-sm text-warning">{t.pendingReview}</p>}
-                {q.feedback && (
-                  <p className="mt-3 rounded-2xl border border-border p-4 text-sm">
-                    <span className="font-semibold">{t.feedback}: </span>
-                    {q.feedback}
-                  </p>
-                )}
-                {q.explanation && (
-                  <p className="mt-3 rounded-2xl bg-secondary p-4 text-sm">
-                    <span className="font-semibold">{t.explanation}: </span>
-                    {q.explanation}
-                  </p>
-                )}
-              </div>
-            </li>
-          );
-        })}
-      </ol>
+      <ResultReview items={items} locale={locale} t={t} loginHref={extras.loginHref} />
     </div>
   );
 }

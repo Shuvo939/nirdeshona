@@ -1,74 +1,214 @@
 import type { Metadata } from "next";
+import { AlertTriangle, CalendarClock, CheckCircle2, ChevronRight, ClipboardCheck, Clock, Crown, Gauge, ListChecks, Medal, Radio, ShieldCheck, Trophy, Users } from "lucide-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
 import { StartExamButton } from "@/components/exam/start-button";
-import { PageHero } from "@/components/ui/page-hero";
+import { IconArt } from "@/components/illustrations/art";
+import { Eyebrow, HeroStats, PageHero } from "@/components/ui/page-hero";
+import { UserAvatar } from "@/components/ui/user-avatar";
 import { getSessionUser } from "@/lib/auth/session";
 import { getExamBySlug } from "@/lib/content/queries";
+import { humanDuration } from "@/lib/exam/format";
 import { isExamOpen } from "@/lib/exam/service";
+import { examOverview, examStats, leaderboard, myAttemptsAt } from "@/lib/exam/stats";
 import { findOpenAttempt } from "@/lib/exam/view";
-import { formatDate, formatNumber, isLocale } from "@/lib/i18n/config";
+import { formatDate, formatNumber, isLocale, type Locale } from "@/lib/i18n/config";
 import { getDict } from "@/lib/i18n/dict";
-import { href } from "@/lib/utils";
+import { cn, href } from "@/lib/utils";
 
 export async function generateMetadata({ params }: PageProps<"/[lang]/exams/[slug]">): Promise<Metadata> {
-  const { slug } = await params;
+  const { slug, lang } = await params;
   const exam = await getExamBySlug(decodeURIComponent(slug));
-  return exam ? { title: exam.title, description: exam.description ?? undefined } : {};
+  if (!exam || exam.custom) return { robots: { index: false } };
+  return { title: exam.title, description: exam.description ?? undefined, alternates: { canonical: `/${lang}/exams/${exam.slug}` } };
 }
 
 export default async function ExamPage({ params }: PageProps<"/[lang]/exams/[slug]">) {
   const { lang, slug } = await params;
   if (!isLocale(lang)) notFound();
+  const locale: Locale = lang;
   const exam = await getExamBySlug(decodeURIComponent(slug));
   if (!exam || exam.status === "draft" || exam.status === "archived") notFound();
-  const t = getDict(lang);
   const user = await getSessionUser();
+  // A student's own quiz is visible only to them.
+  if (exam.custom && exam.createdBy !== user?.id) notFound();
+
+  const t = getDict(locale);
   const open = isExamOpen(exam);
-  const resume = user ? await findOpenAttempt(exam.id, user.id) : null;
-  const self = href(lang, `/exams/${exam.slug}`);
+  const resultsLater = isFuture(exam.resultPublishAt);
+  const [resume, overview, stats, leaders, mine] = await Promise.all([
+    user ? findOpenAttempt(exam.id, user.id) : null,
+    examOverview(exam.id),
+    examStats(exam.id),
+    resultsLater ? Promise.resolve([]) : leaderboard(exam.id, 10),
+    user ? myAttemptsAt(exam.id, user.id) : Promise.resolve([]),
+  ]);
+  const self = href(locale, `/exams/${exam.slug}`);
+  const attemptsLeft = exam.maxAttempts ? exam.maxAttempts - mine.length : null;
 
   return (
     <>
-      <PageHero title={exam.title} text={exam.description} crumbs={[{ label: t.nav.home, href: href(lang, "/") }, { label: t.exams.title, href: href(lang, "/exams") }]} />
-      <div className="mx-auto max-w-3xl px-4 py-10">
-        <div className="rounded-3xl border border-border bg-card p-6 shadow-sm">
-          <dl className="grid grid-cols-2 gap-4 text-sm">
-            <div>
-              <dt className="text-muted-foreground">{exam.mode === "live" ? t.exams.live : t.exams.practice}</dt>
-              <dd className="text-lg font-semibold">
-                {formatNumber(exam.durationMinutes, lang)} {t.exams.minutes}
-              </dd>
-            </div>
+      <PageHero
+        title={exam.title}
+        text={exam.description}
+        crumbs={[{ label: t.nav.home, href: href(locale, "/") }, { label: t.exams.title, href: href(locale, "/exams") }, { label: exam.title }]}
+        eyebrow={
+          <Eyebrow>
+            {exam.mode === "live" ? <Radio className="size-3.5 text-danger" /> : <ClipboardCheck className="size-3.5" />} {exam.mode === "live" ? t.exams.live : t.exams.practice}
+          </Eyebrow>
+        }
+        aside={
+          <IconArt>
+            <ClipboardCheck className="size-[38%]" />
+          </IconArt>
+        }
+      >
+        <HeroStats
+          items={[
+            { icon: <ListChecks className="size-4" />, label: `${formatNumber(overview.questions, locale)} ${t.exams.questions}` },
+            { icon: <Clock className="size-4" />, label: `${formatNumber(exam.durationMinutes, locale)} ${t.exams.minutes}` },
+            { icon: <Trophy className="size-4" />, label: `${formatNumber(overview.totalMarks, locale)} ${t.exams.marks}` },
+            ...(stats.students > 0 ? [{ icon: <Users className="size-4" />, label: `${formatNumber(stats.students, locale)} ${t.exams.students}` }] : []),
+          ]}
+        />
+      </PageHero>
+
+      <div className="mx-auto grid max-w-6xl gap-6 px-4 lg:grid-cols-[minmax(0,1fr)_21rem]">
+        <div className="flex min-w-0 flex-col gap-6">
+          {/* Start / continue */}
+          <section className="rounded-3xl border border-border bg-card p-5 shadow-soft sm:p-6">
             {exam.mode === "live" && exam.startsAt && exam.endsAt && (
-              <div>
-                <dt className="text-muted-foreground">
-                  {t.exams.startsAt} – {t.exams.endsAt}
-                </dt>
-                <dd className="font-semibold">
-                  {formatDate(exam.startsAt, lang, true)} – {formatDate(exam.endsAt, lang, true)}
-                </dd>
-              </div>
+              <p className="mb-4 flex items-start gap-2 rounded-2xl bg-danger-soft p-3 text-sm">
+                <CalendarClock className="mt-0.5 size-4 shrink-0 text-danger" />
+                <span>
+                  {t.exams.startsAt}: <b>{formatDate(exam.startsAt, locale, true)}</b> · {t.exams.endsAt}: <b>{formatDate(exam.endsAt, locale, true)}</b>
+                </span>
+              </p>
             )}
-          </dl>
-          <div className="mt-6">
-            {!user ? (
-              <Link href={href(lang, `/login?next=${encodeURIComponent(self)}`)} className="inline-flex rounded-full bg-primary px-6 py-3 font-semibold text-primary-foreground">
-                {t.exams.loginToStart}
-              </Link>
-            ) : resume ? (
-              <Link href={href(lang, `/exams/attempt/${resume.id}`)} className="inline-flex rounded-full bg-primary px-6 py-3 font-semibold text-primary-foreground">
-                {t.exams.continue}
-              </Link>
-            ) : open ? (
-              <StartExamButton examId={exam.id} locale={lang} label={t.exams.start} errorLabel={t.auth.error} />
-            ) : (
-              <p className="rounded-2xl bg-muted p-4 text-muted-foreground">{t.exams.notOpen}</p>
+            <p className={cn("mb-4 flex items-center gap-2 text-sm", overview.negative > 0 ? "text-danger" : "text-muted-foreground")}>
+              {overview.negative > 0 ? <AlertTriangle className="size-4" /> : <ShieldCheck className="size-4 text-success" />}
+              {overview.negative > 0 ? `${t.exams.negativeNote} (−${formatNumber(overview.negative, locale)})` : t.exams.noNegative}
+            </p>
+            <div className="flex flex-wrap items-center gap-3">
+              {!user ? (
+                <Link href={href(locale, `/login?next=${encodeURIComponent(self)}`)} className="inline-flex rounded-full bg-primary px-6 py-3 font-semibold text-primary-foreground">
+                  {t.exams.loginToStart}
+                </Link>
+              ) : resume ? (
+                <Link href={href(locale, `/exams/attempt/${resume.id}`)} className="inline-flex rounded-full bg-primary px-6 py-3 font-semibold text-primary-foreground">
+                  {t.exams.continue}
+                </Link>
+              ) : open && (attemptsLeft === null || attemptsLeft > 0) ? (
+                <StartExamButton examId={exam.id} locale={locale} label={mine.length > 0 ? t.exams.retake : t.exams.start} errorLabel={t.auth.error} />
+              ) : (
+                <p className="rounded-2xl bg-muted p-4 text-muted-foreground">{t.exams.notOpen}</p>
+              )}
+              {attemptsLeft !== null && attemptsLeft > 0 && <span className="text-sm text-muted-foreground">{formatNumber(attemptsLeft, locale)} ×</span>}
+            </div>
+          </section>
+
+          {/* Instructions */}
+          <section className="rounded-3xl border border-border bg-card p-5 shadow-soft sm:p-6">
+            <h2 className="text-xl text-brand-deep">{t.exams.instructions}</h2>
+            <ul className="mt-3 flex flex-col gap-2.5">
+              {t.exams.rules.map((r) => (
+                <li key={r} className="flex gap-2.5 text-[0.95rem]">
+                  <CheckCircle2 className="mt-1 size-4 shrink-0 text-primary" /> {r}
+                </li>
+              ))}
+            </ul>
+            {overview.types.length > 0 && (
+              <>
+                <h3 className="mt-6 text-lg text-brand-deep">{t.exams.typesTitle}</h3>
+                <div className="mt-3 flex flex-wrap gap-2">
+                  {overview.types.map((ty) => (
+                    <span key={ty.type} className="rounded-full border border-border bg-surface px-3 py-1.5 text-sm">
+                      {t.exams.types[ty.type as keyof typeof t.exams.types] ?? ty.type} · {formatNumber(ty.n, locale)}
+                    </span>
+                  ))}
+                </div>
+              </>
             )}
-          </div>
+          </section>
+
+          {/* My attempts */}
+          {mine.length > 0 && (
+            <section className="rounded-3xl border border-border bg-card p-5 shadow-soft sm:p-6">
+              <h2 className="text-xl text-brand-deep">{t.exams.yourAttempts}</h2>
+              <ul className="mt-3 flex flex-col divide-y divide-border">
+                {mine.map((a) => {
+                  const pct = a.max > 0 ? Math.round((a.total / a.max) * 100) : 0;
+                  const done = a.status === "graded" && !resultsLater;
+                  return (
+                    <li key={a.id}>
+                      <Link href={href(locale, `/exams/attempt/${a.id}`)} className="flex items-center gap-3 py-3 hover:text-primary">
+                        <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-muted text-sm font-semibold">#{formatNumber(a.no, locale)}</span>
+                        <span className="min-w-0 flex-1">
+                          <span className="block text-sm">{formatDate(a.startedAt, locale, true)}</span>
+                          {a.submittedAt && <span className="text-xs text-muted-foreground">{humanDuration(a.submittedAt.getTime() - a.startedAt.getTime(), locale)}</span>}
+                        </span>
+                        <span className="font-semibold tabular-nums">
+                          {a.status === "in_progress" ? t.exams.continue : done ? `${formatNumber(a.total, locale)}/${formatNumber(a.max, locale)} · ${formatNumber(pct, locale)}%` : t.dashboard.grading}
+                        </span>
+                        <ChevronRight className="size-4 text-muted-foreground" />
+                      </Link>
+                    </li>
+                  );
+                })}
+              </ul>
+            </section>
+          )}
         </div>
+
+        <aside className="flex flex-col gap-4">
+          {stats.attempts > 0 && !resultsLater && (
+            <div className="grid grid-cols-2 gap-2 rounded-3xl border border-border bg-card p-4 shadow-soft">
+              {[
+                { icon: <Gauge className="size-4" />, v: stats.avgPct !== null ? `${formatNumber(stats.avgPct, locale)}%` : "—", l: t.exams.avgScore },
+                { icon: <Trophy className="size-4" />, v: stats.bestPct !== null ? `${formatNumber(stats.bestPct, locale)}%` : "—", l: t.exams.bestScore },
+                { icon: <Users className="size-4" />, v: formatNumber(stats.students, locale), l: t.exams.students },
+                { icon: <Clock className="size-4" />, v: stats.avgTimeMs ? humanDuration(stats.avgTimeMs, locale) : "—", l: t.exams.avgTime },
+              ].map((x) => (
+                <div key={x.l} className="rounded-2xl bg-surface p-3">
+                  <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
+                    <span className="text-primary">{x.icon}</span> {x.l}
+                  </p>
+                  <p className="mt-1 font-display text-lg">{x.v}</p>
+                </div>
+              ))}
+            </div>
+          )}
+          {!resultsLater && (
+            <div className="rounded-3xl border border-border bg-card p-5 shadow-soft">
+              <p className="mb-3 flex items-center gap-2 font-semibold">
+                <Crown className="size-4 text-accent" /> {t.exams.leaderboard}
+              </p>
+              {leaders.length === 0 ? (
+                <p className="text-sm text-muted-foreground">{t.exams.leaderEmpty}</p>
+              ) : (
+                <ol className="flex flex-col gap-1.5">
+                  {leaders.map((l) => (
+                    <li key={l.userId} className={cn("flex items-center gap-2.5 rounded-xl px-2 py-1.5 text-sm", l.userId === user?.id && "bg-secondary")}>
+                      <span className="w-6 text-center font-semibold">
+                        {l.rank <= 3 ? <Medal className={cn("mx-auto size-4", l.rank === 1 ? "text-accent" : l.rank === 2 ? "text-muted-foreground" : "text-warning")} /> : formatNumber(l.rank, locale)}
+                      </span>
+                      <UserAvatar name={l.name} image={l.image} className="size-7 text-xs" />
+                      <span className="min-w-0 flex-1 truncate">{l.userId === user?.id ? t.exams.you : l.name}</span>
+                      <span className="text-xs text-muted-foreground">{humanDuration(l.timeMs, locale)}</span>
+                      <span className="font-semibold tabular-nums">{formatNumber(l.score, locale)}</span>
+                    </li>
+                  ))}
+                </ol>
+              )}
+            </div>
+          )}
+        </aside>
       </div>
     </>
   );
+}
+
+function isFuture(d: Date | null) {
+  return !!d && d.getTime() > Date.now();
 }

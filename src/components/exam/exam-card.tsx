@@ -1,4 +1,4 @@
-import { ArrowUpRight, CalendarClock, Clock, ListChecks, Radio } from "lucide-react";
+import { ArrowUpRight, CalendarClock, Clock, ListChecks, MinusCircle, Radio, Users } from "lucide-react";
 import Link from "next/link";
 
 import type { listOpenExams } from "@/lib/content/queries";
@@ -39,6 +39,16 @@ export function ExamCard({ item, locale, headingLevel = "h3" }: { item: ExamList
         <span className="inline-flex items-center gap-1.5">
           <ListChecks className="size-4" /> {formatNumber(questionCount, locale)} {t.exams.questions}
         </span>
+        {item.attempts > 0 && (
+          <span className="inline-flex items-center gap-1.5">
+            <Users className="size-4" /> {formatNumber(item.attempts, locale)}
+          </span>
+        )}
+        {item.negative && (
+          <span className="inline-flex items-center gap-1 text-danger" title={t.exams.negativeMarking}>
+            <MinusCircle className="size-4" /> {t.exams.negativeMarking}
+          </span>
+        )}
         {exam.mode === "live" && exam.startsAt && (
           <span className="inline-flex items-center gap-1.5">
             <CalendarClock className="size-4" /> {formatDate(exam.startsAt, locale, true)}

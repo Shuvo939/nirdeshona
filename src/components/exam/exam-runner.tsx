@@ -1,11 +1,29 @@
 "use client";
 
-import { CheckCircle2, Clock, WifiOff } from "lucide-react";
-import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
+import {
+  AlertTriangle,
+  CheckCircle2,
+  ChevronLeft,
+  ChevronRight,
+  Clock,
+  Eraser,
+  Flag,
+  LayoutGrid,
+  Loader2,
+  Maximize,
+  Minimize,
+  Rows3,
+  Square,
+  WifiOff,
+  X,
+} from "lucide-react";
+import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 
 import type { AnswerResponse } from "@/lib/db/schema";
+import { formatDuration } from "@/lib/exam/format";
 import { formatNumber, type Locale } from "@/lib/i18n/config";
 import type { Dict } from "@/lib/i18n/dict";
+import { cn } from "@/lib/utils";
 
 type Q = {
   id: string;
@@ -16,6 +34,8 @@ type Q = {
   options: { id: string; text: string }[];
   choices?: string[];
   response: AnswerResponse | null;
+  timeSpentMs: number;
+  flagged: boolean;
 };
 
 type Props = {
@@ -24,6 +44,7 @@ type Props = {
   attemptId: string;
   title: string;
   live: boolean;
+  negative: boolean;
   expiresAt: string;
   serverNow: string;
   questions: Q[];
@@ -31,76 +52,118 @@ type Props = {
   parents: Record<string, ReactNode>;
 };
 
+type Pending = { response?: AnswerResponse | null; timeSpentMs?: number; flagged?: boolean };
+
 const OPTION_TYPES = new Set(["mcq_single", "mcq_multi", "true_false"]);
 const LONG_TYPES = new Set(["written", "comprehension", "creative"]);
+const LETTERS = ["A", "B", "C", "D", "E", "F", "G", "H"];
+const BN_LETTERS = ["ক", "খ", "গ", "ঘ", "ঙ", "চ", "ছ", "জ"];
+const VIEW_KEY = "nd-exam-view";
 
-function storageKey(attemptId: string) {
-  return `nd_attempt_${attemptId}`;
-}
+const storageKey = (attemptId: string) => `nd_attempt_${attemptId}`;
 
 /*
- * Exam runner: the server's clock decides; this timer only shows it.
- * Answers autosave (debounced) and are mirrored to localStorage so a dropped
- * connection loses nothing; they sync again when the browser is back online.
+ * Exam runner. The server's clock decides; this timer only shows it.
+ * - Answers, time per question and "review later" flags autosave in small batches and are mirrored
+ *   to localStorage, so a dropped connection loses nothing.
+ * - Time is counted only while the tab is visible and only for the question on screen.
+ * - Question palette, one-at-a-time or all-at-once view, keyboard shortcuts, full screen.
  */
 export function ExamRunner(p: Props) {
   const { t, locale } = p;
-  const skew = useRef(0); // server clock − browser clock, measured on mount
+  const bn = locale === "bn";
   const deadline = new Date(p.expiresAt).getTime();
+  const skew = useRef(0);
   const [now, setNow] = useState(() => new Date(p.serverNow).getTime());
+
   const [answers, setAnswers] = useState<Record<string, AnswerResponse | null>>(() => Object.fromEntries(p.questions.map((q) => [q.id, q.response])));
-  const [dirty, setDirty] = useState<Set<string>>(new Set());
+  const [flags, setFlags] = useState<Record<string, boolean>>(() => Object.fromEntries(p.questions.map((q) => [q.id, q.flagged])));
+  const times = useRef<Record<string, number>>(Object.fromEntries(p.questions.map((q) => [q.id, q.timeSpentMs])));
+  const pending = useRef<Record<string, Pending>>({});
+  const [pendingCount, setPendingCount] = useState(0);
   const [saving, setSaving] = useState(false);
   const online = useSyncExternalStore(subscribeOnline, () => navigator.onLine, () => true);
+
+  const [current, setCurrent] = useState(0);
+  const [mode, setMode] = useState<"one" | "all">("one");
+  const [paletteOpen, setPaletteOpen] = useState(false);
   const [confirming, setConfirming] = useState(false);
   const [submitting, setSubmitting] = useState(false);
-  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const [toast, setToast] = useState<string | null>(null);
+  const [full, setFull] = useState(false);
   const submittedRef = useRef(false);
+  const warned = useRef<{ five: boolean; one: boolean }>({ five: false, one: false });
+  const activeQ = useRef<string | null>(p.questions[0]?.id ?? null);
+  const lastTick = useRef<number>(0);
+  const cardRefs = useRef<Record<string, HTMLElement | null>>({});
 
-  // Restore unsynced local answers.
-  useEffect(() => {
+  const q = p.questions[current];
+  const total = p.questions.length;
+
+  /* ---------------------------------------------------------------- persistence */
+
+  const persistLocal = useCallback(() => {
     try {
-      const saved = JSON.parse(localStorage.getItem(storageKey(p.attemptId)) ?? "null") as Record<string, AnswerResponse> | null;
-      if (saved) {
-        // Restoring from storage after hydration is intentional (the server can't see it).
-        // eslint-disable-next-line react-hooks/set-state-in-effect
-        setAnswers((a) => ({ ...a, ...saved }));
-        setDirty(new Set(Object.keys(saved)));
-      }
+      localStorage.setItem(storageKey(p.attemptId), JSON.stringify(pending.current));
     } catch {
       /* storage unavailable */
     }
   }, [p.attemptId]);
 
+  const queue = useCallback(
+    (id: string, patch: Pending) => {
+      pending.current[id] = { ...pending.current[id], ...patch };
+      setPendingCount(Object.keys(pending.current).length);
+      persistLocal();
+    },
+    [persistLocal],
+  );
+
   const flush = useCallback(async () => {
-    if (dirty.size === 0 || !navigator.onLine) return true;
+    const entries = Object.entries(pending.current);
+    if (entries.length === 0 || !navigator.onLine) return true;
     setSaving(true);
-    const ids = [...dirty];
-    let ok = true;
-    for (const id of ids) {
-      const response = answers[id];
-      if (!response) continue;
-      const res = await fetch(`/api/attempts/${p.attemptId}/answer`, {
-        method: "POST",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify({ questionId: id, response }),
-      }).catch(() => null);
-      if (res?.ok) {
-        setDirty((d) => {
-          const n = new Set(d);
-          n.delete(id);
-          return n;
-        });
-      } else ok = false;
-    }
+    const items = entries.map(([questionId, v]) => ({ questionId, ...v }));
+    const res = await fetch(`/api/attempts/${p.attemptId}/answer`, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ items }),
+    }).catch(() => null);
     setSaving(false);
-    if (ok) {
-      try {
-        localStorage.removeItem(storageKey(p.attemptId));
-      } catch {}
+    if (!res?.ok) return false;
+    // Drop only what was sent; newer edits made during the request stay queued.
+    for (const [id, v] of entries) if (pending.current[id] === v) delete pending.current[id];
+    setPendingCount(Object.keys(pending.current).length);
+    persistLocal();
+    return true;
+  }, [p.attemptId, persistLocal]);
+
+  // Restore unsynced local work (after hydration — the server can't see it).
+  useEffect(() => {
+    try {
+      const saved = JSON.parse(localStorage.getItem(storageKey(p.attemptId)) ?? "null") as Record<string, Pending> | null;
+      if (saved && typeof saved === "object") {
+        pending.current = saved;
+        const restoredAnswers: Record<string, AnswerResponse | null> = {};
+        const restoredFlags: Record<string, boolean> = {};
+        for (const [id, v] of Object.entries(saved)) {
+          if (v.response !== undefined) restoredAnswers[id] = v.response;
+          if (typeof v.flagged === "boolean") restoredFlags[id] = v.flagged;
+          if (typeof v.timeSpentMs === "number") times.current[id] = Math.max(times.current[id] ?? 0, v.timeSpentMs);
+        }
+        // eslint-disable-next-line react-hooks/set-state-in-effect
+        setAnswers((a) => ({ ...a, ...restoredAnswers }));
+        setFlags((f) => ({ ...f, ...restoredFlags }));
+        setPendingCount(Object.keys(saved).length);
+      }
+      const v = localStorage.getItem(VIEW_KEY);
+      if (v === "all" || v === "one") setMode(v);
+    } catch {
+      /* storage unavailable */
     }
-    return ok;
-  }, [answers, dirty, p.attemptId]);
+  }, [p.attemptId]);
+
+  /* ---------------------------------------------------------------- submit */
 
   const submit = useCallback(async () => {
     if (submittedRef.current) return;
@@ -110,31 +173,72 @@ export function ExamRunner(p: Props) {
     await fetch(`/api/attempts/${p.attemptId}/submit`, { method: "POST" }).catch(() => null);
     try {
       localStorage.removeItem(storageKey(p.attemptId));
-    } catch {}
+    } catch {
+      /* ignore */
+    }
+    if (document.fullscreenElement) await document.exitFullscreen().catch(() => {});
     window.location.reload();
   }, [flush, p.attemptId]);
 
-  // Clock + auto-submit at zero.
+  /* ---------------------------------------------------------------- clock, time per question */
+
   useEffect(() => {
     skew.current = new Date(p.serverNow).getTime() - Date.now();
-    const id = setInterval(() => setNow(Date.now() + skew.current), 1000);
+    lastTick.current = Date.now();
+    const id = setInterval(() => {
+      const nowMs = Date.now();
+      // Count time for the question on screen while the tab is visible.
+      if (!document.hidden && activeQ.current) {
+        const qid = activeQ.current;
+        times.current[qid] = (times.current[qid] ?? 0) + (nowMs - lastTick.current);
+      }
+      lastTick.current = nowMs;
+      setNow(nowMs + skew.current);
+    }, 1000);
     return () => clearInterval(id);
   }, [p.serverNow]);
-  useEffect(() => {
-    if (now >= deadline) void submit();
-  }, [now, deadline, submit]);
 
-  // Debounced autosave.
+  // Every 15 s, queue the time counters that changed.
   useEffect(() => {
-    if (dirty.size === 0) return;
-    if (timer.current) clearTimeout(timer.current);
-    timer.current = setTimeout(() => void flush(), 900);
-    return () => {
-      if (timer.current) clearTimeout(timer.current);
-    };
-  }, [dirty, answers, flush]);
+    const id = setInterval(() => {
+      for (const qq of p.questions) {
+        const ms = Math.round(times.current[qq.id] ?? 0);
+        if (ms > (qq.timeSpentMs ?? 0) && ms !== pending.current[qq.id]?.timeSpentMs) queue(qq.id, { timeSpentMs: ms });
+      }
+      void flush();
+    }, 15_000);
+    return () => clearInterval(id);
+  }, [p.questions, queue, flush]);
 
-  // Online/offline + live-exam activity log.
+  useEffect(() => {
+    const left = deadline - now;
+    if (left <= 0) {
+      void submit();
+      return;
+    }
+    if (left <= 60_000 && !warned.current.one) {
+      warned.current.one = true;
+      setToast(t.oneMinLeft);
+    } else if (left <= 5 * 60_000 && left > 60_000 && !warned.current.five && deadline - new Date(p.serverNow).getTime() > 6 * 60_000) {
+      warned.current.five = true;
+      setToast(t.fiveMinLeft);
+    }
+  }, [now, deadline, submit, t, p.serverNow]);
+
+  useEffect(() => {
+    if (!toast) return;
+    const id = setTimeout(() => setToast(null), 4500);
+    return () => clearTimeout(id);
+  }, [toast]);
+
+  // Debounced autosave of answers and flags.
+  useEffect(() => {
+    if (pendingCount === 0) return;
+    const id = setTimeout(() => void flush(), 800);
+    return () => clearTimeout(id);
+  }, [pendingCount, answers, flags, flush]);
+
+  // Online again → sync. Live exams log tab switches.
   useEffect(() => {
     const log = (type: string) =>
       p.live &&
@@ -143,7 +247,10 @@ export function ExamRunner(p: Props) {
       log("online");
       void flush();
     };
-    const vis = () => log(document.hidden ? "tab_hidden" : "tab_visible");
+    const vis = () => {
+      lastTick.current = Date.now();
+      log(document.hidden ? "tab_hidden" : "tab_visible");
+    };
     window.addEventListener("online", on);
     document.addEventListener("visibilitychange", vis);
     return () => {
@@ -152,90 +259,400 @@ export function ExamRunner(p: Props) {
     };
   }, [flush, p.attemptId, p.live]);
 
-  function setAnswer(id: string, response: AnswerResponse) {
-    setAnswers((a) => {
-      const next = { ...a, [id]: response };
-      try {
-        const pending = Object.fromEntries([...dirty, id].map((k) => [k, next[k]]));
-        localStorage.setItem(storageKey(p.attemptId), JSON.stringify(pending));
-      } catch {}
-      return next;
-    });
-    setDirty((d) => new Set(d).add(id));
-  }
+  // Ask before leaving with unsaved work.
+  useEffect(() => {
+    const warn = (e: BeforeUnloadEvent) => {
+      if (Object.keys(pending.current).length > 0 && !submittedRef.current) e.preventDefault();
+    };
+    window.addEventListener("beforeunload", warn);
+    return () => window.removeEventListener("beforeunload", warn);
+  }, []);
+
+  useEffect(() => {
+    const onFs = () => setFull(!!document.fullscreenElement);
+    document.addEventListener("fullscreenchange", onFs);
+    return () => document.removeEventListener("fullscreenchange", onFs);
+  }, []);
+
+  /* ---------------------------------------------------------------- navigation */
+
+  const go = useCallback(
+    (i: number) => {
+      const n = Math.max(0, Math.min(total - 1, i));
+      setCurrent(n);
+      activeQ.current = p.questions[n]?.id ?? null;
+      setPaletteOpen(false);
+      if (mode === "all") cardRefs.current[p.questions[n].id]?.scrollIntoView({ behavior: "smooth", block: "start" });
+      else window.scrollTo({ top: 0, behavior: "smooth" });
+    },
+    [mode, p.questions, total],
+  );
+
+  // In all-at-once view, the question nearest the top of the screen is the one being timed.
+  useEffect(() => {
+    if (mode !== "all") return;
+    const io = new IntersectionObserver(
+      (entries) => {
+        const top = entries.filter((e) => e.isIntersecting).sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top)[0];
+        if (!top) return;
+        const id = (top.target as HTMLElement).dataset.qid!;
+        activeQ.current = id;
+        setCurrent(p.questions.findIndex((x) => x.id === id));
+      },
+      { rootMargin: "-120px 0px -55% 0px" },
+    );
+    Object.values(cardRefs.current).forEach((el) => el && io.observe(el));
+    return () => io.disconnect();
+  }, [mode, p.questions]);
+
+  const setAnswer = useCallback(
+    (id: string, response: AnswerResponse | null) => {
+      setAnswers((a) => ({ ...a, [id]: response }));
+      queue(id, { response, timeSpentMs: Math.round(times.current[id] ?? 0) });
+    },
+    [queue],
+  );
+  const toggleFlag = useCallback(
+    (id: string) => {
+      const next = !flags[id];
+      setFlags((f) => ({ ...f, [id]: next }));
+      queue(id, { flagged: next });
+    },
+    [flags, queue],
+  );
+
+  // Keyboard: 1–8 / A–H choose, ← → move, F flag (ignored while typing).
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      const el = e.target as HTMLElement;
+      if (el.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName) || e.metaKey || e.ctrlKey || e.altKey) return;
+      if (confirming) return;
+      if (e.key === "ArrowRight") return go(current + 1);
+      if (e.key === "ArrowLeft") return go(current - 1);
+      if (e.key.toLowerCase() === "f") return toggleFlag(q.id);
+      if (!OPTION_TYPES.has(q.type)) return;
+      const idx = /^[1-8]$/.test(e.key) ? Number(e.key) - 1 : LETTERS.indexOf(e.key.toUpperCase());
+      const opt = q.options[idx];
+      if (!opt) return;
+      const chosen = answers[q.id] && "optionIds" in answers[q.id]! ? (answers[q.id] as { optionIds: string[] }).optionIds : [];
+      const multi = q.type === "mcq_multi";
+      setAnswer(q.id, { optionIds: multi ? (chosen.includes(opt.id) ? chosen.filter((x) => x !== opt.id) : [...chosen, opt.id]) : [opt.id] });
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [current, q, answers, go, toggleFlag, setAnswer, confirming]);
+
+  /* ---------------------------------------------------------------- derived */
 
   const left = Math.max(0, Math.floor((deadline - now) / 1000));
-  const mm = formatNumber(String(Math.floor(left / 60)).padStart(2, "0"), locale);
-  const ss = formatNumber(String(left % 60).padStart(2, "0"), locale);
-  const answered = p.questions.filter((q) => hasAnswer(answers[q.id])).length;
-  const firstOfParent = p.questions.map((q, i) => !!q.parentId && q.parentId !== p.questions[i - 1]?.parentId);
+  const clock = formatNumber(formatDuration(left * 1000), locale);
+  const answeredIds = useMemo(() => new Set(p.questions.filter((x) => hasAnswer(answers[x.id])).map((x) => x.id)), [p.questions, answers]);
+  const flaggedIds = p.questions.filter((x) => flags[x.id]).map((x) => x.id);
+  const unanswered = p.questions.map((x, i) => (answeredIds.has(x.id) ? -1 : i)).filter((i) => i >= 0);
+  const progress = Math.round((answeredIds.size / Math.max(total, 1)) * 100);
+  const danger = left < 60;
+  const warn = !danger && left < 5 * 60;
+  const firstOfParent = p.questions.map((x, i) => !!x.parentId && x.parentId !== p.questions[i - 1]?.parentId);
+  const label = (x: Q, i: number) => (x.partLabel ? `${formatNumber(i + 1, locale)} (${x.partLabel})` : formatNumber(i + 1, locale));
+
+  const toggleFull = async () => {
+    try {
+      if (document.fullscreenElement) await document.exitFullscreen();
+      else await document.documentElement.requestFullscreen();
+    } catch {
+      /* not allowed */
+    }
+  };
+  const switchMode = (m: "one" | "all") => {
+    setMode(m);
+    try {
+      localStorage.setItem(VIEW_KEY, m);
+    } catch {
+      /* ignore */
+    }
+    if (m === "all") setTimeout(() => cardRefs.current[p.questions[current].id]?.scrollIntoView({ block: "start" }), 50);
+  };
+
+  const card = (x: Q, i: number) => (
+    <section
+      key={x.id}
+      data-qid={x.id}
+      ref={(el) => {
+        cardRefs.current[x.id] = el;
+      }}
+      className="flex scroll-mt-36 flex-col gap-3"
+      aria-label={`${t.question} ${label(x, i)}`}
+    >
+      {(mode === "one" ? !!x.parentId : firstOfParent[i]) && x.parentId && (
+        <div className="rounded-3xl border border-accent/40 bg-accent-soft p-5">{p.parents[x.parentId]}</div>
+      )}
+      <div className={cn("rounded-3xl border bg-card p-5 shadow-soft sm:p-6", flags[x.id] ? "border-warning/60" : "border-border")}>
+        <div className="mb-3 flex flex-wrap items-center justify-between gap-2 text-sm">
+          <span className="inline-flex items-center gap-2">
+            <span className="grid h-8 min-w-8 place-items-center rounded-xl bg-primary px-2 font-semibold text-primary-foreground">{label(x, i)}</span>
+            <span className="text-muted-foreground">
+              {formatNumber(x.marks, locale)} {t.marks}
+            </span>
+          </span>
+          <button
+            type="button"
+            onClick={() => toggleFlag(x.id)}
+            aria-pressed={!!flags[x.id]}
+            className={cn(
+              "inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-semibold transition",
+              flags[x.id] ? "border-warning bg-warning-soft text-warning" : "border-border text-muted-foreground hover:border-warning/50 hover:text-warning",
+            )}
+          >
+            <Flag className="size-3.5" /> {flags[x.id] ? t.flagged : t.flag}
+          </button>
+        </div>
+        <div className="text-[1.05rem]">{p.stems[x.id]}</div>
+        <div className="mt-5">
+          <AnswerInput q={x} value={answers[x.id]} onChange={(r) => setAnswer(x.id, r)} t={t} bn={bn} />
+        </div>
+        {hasAnswer(answers[x.id]) && (
+          <button type="button" onClick={() => setAnswer(x.id, null)} className="mt-3 inline-flex items-center gap-1.5 text-xs font-medium text-muted-foreground hover:text-danger">
+            <Eraser className="size-3.5" /> {t.clear}
+          </button>
+        )}
+      </div>
+    </section>
+  );
+
+  const palette = (
+    <div className="flex flex-col gap-4">
+      <div className="grid grid-cols-6 gap-1.5 sm:grid-cols-8 lg:grid-cols-5">
+        {p.questions.map((x, i) => {
+          const done = answeredIds.has(x.id);
+          const flagged = !!flags[x.id];
+          return (
+            <button
+              key={x.id}
+              type="button"
+              onClick={() => go(i)}
+              aria-label={`${t.question} ${label(x, i)}`}
+              aria-current={i === current ? "step" : undefined}
+              className={cn(
+                "relative grid h-10 place-items-center rounded-xl border text-sm font-semibold tabular-nums transition",
+                done ? "border-primary bg-primary text-primary-foreground" : "border-border bg-card hover:border-primary/50",
+                i === current && "ring-2 ring-accent ring-offset-2 ring-offset-card",
+              )}
+            >
+              {x.partLabel ?? formatNumber(i + 1, locale)}
+              {flagged && <span className="absolute -right-1 -top-1 size-3 rounded-full border-2 border-card bg-warning" />}
+            </button>
+          );
+        })}
+      </div>
+      <ul className="grid grid-cols-2 gap-2 text-xs text-muted-foreground">
+        <li className="flex items-center gap-1.5">
+          <span className="size-3 rounded bg-primary" /> {t.answeredLabel} ({formatNumber(answeredIds.size, locale)})
+        </li>
+        <li className="flex items-center gap-1.5">
+          <span className="size-3 rounded border border-border bg-card" /> {t.notAnswered} ({formatNumber(total - answeredIds.size, locale)})
+        </li>
+        <li className="flex items-center gap-1.5">
+          <span className="size-3 rounded-full bg-warning" /> {t.flagged} ({formatNumber(flaggedIds.length, locale)})
+        </li>
+        <li className="flex items-center gap-1.5">
+          <span className="size-3 rounded ring-2 ring-accent" /> {t.current}
+        </li>
+      </ul>
+      <p className="hidden text-xs leading-relaxed text-muted-foreground lg:block">{t.shortcuts}</p>
+    </div>
+  );
 
   return (
-    <div className="mx-auto max-w-3xl px-4 pb-28 pt-6">
-      <div className="sticky top-16 z-30 -mx-4 mb-6 flex items-center justify-between gap-3 border-b border-border bg-background/95 px-4 py-3 backdrop-blur">
-        <h1 className="truncate text-lg">{p.title}</h1>
-        <div className="flex shrink-0 items-center gap-3 text-sm">
-          {!online ? (
-            <span className="inline-flex items-center gap-1 text-warning">
-              <WifiOff className="size-4" />
-              <span className="hidden sm:inline">{t.offline}</span>
-            </span>
-          ) : (
-            <span className="hidden items-center gap-1 text-muted-foreground sm:inline-flex">
-              {saving || dirty.size > 0 ? t.saving : <><CheckCircle2 className="size-4 text-success" /> {t.saved}</>}
-            </span>
-          )}
-          <span className={`inline-flex items-center gap-1 rounded-full px-3 py-1 font-bold tabular-nums ${left < 60 ? "bg-danger-soft text-danger" : "bg-secondary text-primary"}`} aria-label={t.timeLeft}>
-            <Clock className="size-4" /> {mm}:{ss}
+    <div className="min-h-dvh bg-surface pb-28">
+      {/* -------- top bar */}
+      <div className="sticky top-16 z-30 border-b border-border bg-background/95 backdrop-blur">
+        <div className="mx-auto flex max-w-6xl items-center gap-3 px-4 py-2.5">
+          <div className="min-w-0 flex-1">
+            <p className="truncate font-display text-base text-brand-deep sm:text-lg">{p.title}</p>
+            <div className="mt-1 flex items-center gap-2">
+              <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-muted" role="progressbar" aria-valuenow={progress} aria-valuemin={0} aria-valuemax={100}>
+                <div className="h-full rounded-full bg-primary transition-all" style={{ width: `${progress}%` }} />
+              </div>
+              <span className="shrink-0 text-xs tabular-nums text-muted-foreground">
+                {formatNumber(answeredIds.size, locale)}/{formatNumber(total, locale)}
+              </span>
+            </div>
+          </div>
+          <span className="hidden items-center gap-1 text-xs text-muted-foreground md:inline-flex">
+            {!online ? (
+              <>
+                <WifiOff className="size-4 text-warning" /> {t.offline}
+              </>
+            ) : saving || pendingCount > 0 ? (
+              <>
+                <Loader2 className="size-3.5 animate-spin" /> {t.saving}
+              </>
+            ) : (
+              <>
+                <CheckCircle2 className="size-4 text-success" /> {t.saved}
+              </>
+            )}
           </span>
+          {!online && <WifiOff className="size-5 text-warning md:hidden" aria-label={t.offline} />}
+          <span
+            className={cn(
+              "inline-flex shrink-0 items-center gap-1.5 rounded-xl px-3 py-1.5 font-bold tabular-nums transition",
+              danger ? "animate-pulse bg-danger text-white" : warn ? "bg-warning-soft text-warning" : "bg-secondary text-primary",
+            )}
+            aria-label={t.timeLeft}
+            role="timer"
+          >
+            <Clock className="size-4" /> {clock}
+          </span>
+          <button type="button" onClick={toggleFull} className="hidden size-9 place-items-center rounded-xl text-muted-foreground hover:bg-muted sm:grid" aria-label={full ? t.exitFullscreen : t.fullscreen} title={full ? t.exitFullscreen : t.fullscreen}>
+            {full ? <Minimize className="size-4" /> : <Maximize className="size-4" />}
+          </button>
         </div>
       </div>
 
-      <ol className="flex flex-col gap-5">
-        {p.questions.map((q, i) => {
-          const showParent = firstOfParent[i];
-          return (
-            <li key={q.id} className="flex flex-col gap-3">
-              {showParent && <div className="rounded-3xl border border-accent/40 bg-accent-soft p-5">{p.parents[q.parentId!]}</div>}
-              <div className="rounded-3xl border border-border bg-card p-5 shadow-sm">
-                <div className="mb-2 flex items-start justify-between gap-3 text-sm text-muted-foreground">
-                  <span className="font-semibold text-primary">{q.partLabel ? `${q.partLabel})` : `${formatNumber(i + 1, locale)}.`}</span>
-                  <span>
-                    {formatNumber(q.marks, locale)} {t.marks}
-                  </span>
-                </div>
-                {p.stems[q.id]}
-                <div className="mt-4">
-                  <AnswerInput q={q} value={answers[q.id]} onChange={(r) => setAnswer(q.id, r)} t={t} />
+      <div className="mx-auto grid max-w-6xl gap-6 px-4 pt-6 lg:grid-cols-[minmax(0,1fr)_17rem]">
+        <div className="min-w-0">
+          <div className="mb-4 flex items-center justify-between gap-2">
+            <div className="inline-flex rounded-xl border border-border bg-card p-0.5 text-xs font-medium" role="group">
+              <button type="button" onClick={() => switchMode("one")} aria-pressed={mode === "one"} className={cn("inline-flex items-center gap-1.5 rounded-[10px] px-3 py-1.5", mode === "one" ? "bg-primary text-primary-foreground" : "text-muted-foreground")}>
+                <Square className="size-3.5" /> {t.oneByOne}
+              </button>
+              <button type="button" onClick={() => switchMode("all")} aria-pressed={mode === "all"} className={cn("inline-flex items-center gap-1.5 rounded-[10px] px-3 py-1.5", mode === "all" ? "bg-primary text-primary-foreground" : "text-muted-foreground")}>
+                <Rows3 className="size-3.5" /> {t.allAtOnce}
+              </button>
+            </div>
+            {p.negative && (
+              <span className="inline-flex items-center gap-1 rounded-full bg-danger-soft px-2.5 py-1 text-xs font-medium text-danger">
+                <AlertTriangle className="size-3.5" /> {t.negativeMarking}
+              </span>
+            )}
+          </div>
+
+          {mode === "one" ? (
+            <>
+              {card(q, current)}
+              <div className="mt-5 flex items-center justify-between gap-3">
+                <button type="button" onClick={() => go(current - 1)} disabled={current === 0} className="inline-flex items-center gap-1.5 rounded-full border border-border bg-card px-4 py-2.5 text-sm font-semibold disabled:opacity-40">
+                  <ChevronLeft className="size-4" /> {t.prev}
+                </button>
+                <span className="text-sm tabular-nums text-muted-foreground">
+                  {formatNumber(current + 1, locale)} / {formatNumber(total, locale)}
+                </span>
+                {current < total - 1 ? (
+                  <button type="button" onClick={() => go(current + 1)} className="inline-flex items-center gap-1.5 rounded-full bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground">
+                    {t.next} <ChevronRight className="size-4" />
+                  </button>
+                ) : (
+                  <button type="button" onClick={() => setConfirming(true)} className="inline-flex items-center gap-1.5 rounded-full bg-accent px-5 py-2.5 text-sm font-semibold text-on-accent">
+                    {t.submit}
+                  </button>
+                )}
+              </div>
+            </>
+          ) : (
+            <div className="flex flex-col gap-5">{p.questions.map((x, i) => card(x, i))}</div>
+          )}
+        </div>
+
+        <aside className="hidden lg:block">
+          <div className="sticky top-36 rounded-3xl border border-border bg-card p-4 shadow-soft">
+            <p className="mb-3 font-semibold">{t.palette}</p>
+            {palette}
+            <button type="button" onClick={() => setConfirming(true)} className="mt-4 w-full rounded-full bg-primary py-2.5 font-semibold text-primary-foreground">
+              {t.submit}
+            </button>
+          </div>
+        </aside>
+      </div>
+
+      {/* -------- bottom bar (phones/tablets) */}
+      <div className="fixed inset-x-0 bottom-0 z-30 border-t border-border bg-card/95 pb-[env(safe-area-inset-bottom)] backdrop-blur lg:hidden">
+        <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-3">
+          <button type="button" onClick={() => setPaletteOpen(true)} className="inline-flex items-center gap-2 rounded-full border border-border px-4 py-2.5 text-sm font-semibold">
+            <LayoutGrid className="size-4" /> {t.palette}
+            {flaggedIds.length > 0 && <span className="rounded-full bg-warning-soft px-1.5 text-xs text-warning">{formatNumber(flaggedIds.length, locale)}</span>}
+          </button>
+          <button type="button" onClick={() => setConfirming(true)} className="rounded-full bg-primary px-6 py-2.5 font-semibold text-primary-foreground">
+            {t.submit}
+          </button>
+        </div>
+      </div>
+
+      {paletteOpen && (
+        <div className="fixed inset-0 z-[60] lg:hidden" role="dialog" aria-modal="true" aria-label={t.palette}>
+          <button type="button" className="absolute inset-0 bg-black/45" aria-label={t.keepGoing} onClick={() => setPaletteOpen(false)} />
+          <div className="animate-menu-in absolute inset-x-0 bottom-0 max-h-[75dvh] overflow-y-auto rounded-t-3xl bg-card p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] shadow-float">
+            <div className="mb-4 flex items-center justify-between">
+              <p className="font-semibold">{t.palette}</p>
+              <button type="button" onClick={() => setPaletteOpen(false)} className="grid size-9 place-items-center rounded-full hover:bg-muted" aria-label={t.keepGoing}>
+                <X className="size-4" />
+              </button>
+            </div>
+            {palette}
+          </div>
+        </div>
+      )}
+
+      {confirming && (
+        <div className="fixed inset-0 z-[70] grid place-items-center p-4" role="dialog" aria-modal="true" aria-label={t.submitSummary}>
+          <button type="button" className="absolute inset-0 bg-black/50" aria-label={t.keepGoing} onClick={() => setConfirming(false)} />
+          <div className="animate-menu-in relative w-full max-w-md rounded-3xl bg-card p-6 shadow-float">
+            <h2 className="text-2xl text-brand-deep">{t.submitSummary}</h2>
+            <div className="mt-4 grid grid-cols-3 gap-2 text-center">
+              <div className="rounded-2xl bg-secondary p-3">
+                <p className="font-display text-2xl text-primary">{formatNumber(answeredIds.size, locale)}</p>
+                <p className="text-xs text-muted-foreground">{t.answeredLabel}</p>
+              </div>
+              <div className="rounded-2xl bg-muted p-3">
+                <p className="font-display text-2xl">{formatNumber(unanswered.length, locale)}</p>
+                <p className="text-xs text-muted-foreground">{t.notAnswered}</p>
+              </div>
+              <div className="rounded-2xl bg-warning-soft p-3">
+                <p className="font-display text-2xl text-warning">{formatNumber(flaggedIds.length, locale)}</p>
+                <p className="text-xs text-muted-foreground">{t.flagged}</p>
+              </div>
+            </div>
+            {unanswered.length > 0 && (
+              <div className="mt-4">
+                <p className="text-sm text-muted-foreground">
+                  {formatNumber(unanswered.length, locale)} {t.unansweredWarn}:
+                </p>
+                <div className="mt-2 flex flex-wrap gap-1.5">
+                  {unanswered.slice(0, 30).map((i) => (
+                    <button
+                      key={i}
+                      type="button"
+                      onClick={() => {
+                        setConfirming(false);
+                        go(i);
+                      }}
+                      className="grid h-8 min-w-8 place-items-center rounded-lg border border-border px-2 text-sm font-semibold hover:border-primary"
+                    >
+                      {formatNumber(i + 1, locale)}
+                    </button>
+                  ))}
                 </div>
               </div>
-            </li>
-          );
-        })}
-      </ol>
-
-      <div className="fixed inset-x-0 bottom-0 z-30 border-t border-border bg-card/95 backdrop-blur">
-        <div className="mx-auto flex max-w-3xl items-center justify-between gap-3 px-4 py-3">
-          <span className="text-sm text-muted-foreground">
-            {formatNumber(answered, locale)}/{formatNumber(p.questions.length, locale)}
-          </span>
-          {confirming ? (
-            <div className="flex items-center gap-2">
-              <span className="hidden text-sm sm:inline">{t.confirmSubmit}</span>
-              <button type="button" onClick={() => setConfirming(false)} className="rounded-full border border-border px-4 py-2 text-sm">
-                ✕
+            )}
+            <p className="mt-4 text-sm text-muted-foreground">{t.confirmSubmit}</p>
+            <div className="mt-5 flex gap-2">
+              <button type="button" onClick={() => setConfirming(false)} className="flex-1 rounded-full border border-border py-2.5 font-semibold">
+                {t.keepGoing}
               </button>
-              <button type="button" onClick={submit} disabled={submitting} className="rounded-full bg-primary px-5 py-2 text-sm font-semibold text-primary-foreground disabled:opacity-60">
+              <button type="button" onClick={submit} disabled={submitting} className="inline-flex flex-1 items-center justify-center gap-2 rounded-full bg-primary py-2.5 font-semibold text-primary-foreground disabled:opacity-60">
+                {submitting && <Loader2 className="size-4 animate-spin" />}
                 {submitting ? t.submitting : t.submit}
               </button>
             </div>
-          ) : (
-            <button type="button" onClick={() => setConfirming(true)} className="rounded-full bg-primary px-6 py-2.5 font-semibold text-primary-foreground">
-              {t.submit}
-            </button>
-          )}
+          </div>
         </div>
-      </div>
+      )}
+
+      {toast && (
+        <div role="status" className="animate-menu-in fixed inset-x-4 top-20 z-[65] mx-auto max-w-sm rounded-2xl bg-foreground px-4 py-3 text-center text-sm font-semibold text-background shadow-float">
+          {toast}
+        </div>
+      )}
     </div>
   );
 }
@@ -258,7 +675,7 @@ function hasAnswer(r: AnswerResponse | null | undefined): boolean {
   return Object.keys(r.pairs).length > 0;
 }
 
-function AnswerInput({ q, value, onChange, t }: { q: Q; value: AnswerResponse | null | undefined; onChange: (r: AnswerResponse) => void; t: Dict["exams"] }) {
+function AnswerInput({ q, value, onChange, t, bn }: { q: Q; value: AnswerResponse | null | undefined; onChange: (r: AnswerResponse) => void; t: Dict["exams"]; bn: boolean }) {
   if (q.type === "matching") {
     const pairs = value && "pairs" in value ? value.pairs : {};
     return (
@@ -288,19 +705,36 @@ function AnswerInput({ q, value, onChange, t }: { q: Q; value: AnswerResponse | 
     const chosen = value && "optionIds" in value ? value.optionIds : [];
     const multi = q.type === "mcq_multi";
     return (
-      <div className="flex flex-col gap-2" role={multi ? "group" : "radiogroup"}>
-        {q.options.map((o) => {
+      <div className="flex flex-col gap-2.5" role={multi ? "group" : "radiogroup"}>
+        {q.options.map((o, i) => {
           const on = chosen.includes(o.id);
+          const text = q.type === "true_false" ? (o.text === "true" ? t.true : o.text === "false" ? t.false : o.text) : o.text;
           return (
-            <label key={o.id} className={`flex cursor-pointer items-start gap-3 rounded-2xl border px-4 py-3 transition ${on ? "border-primary bg-secondary" : "border-border hover:bg-muted"}`}>
+            <label
+              key={o.id}
+              className={cn(
+                "group flex cursor-pointer items-center gap-3 rounded-2xl border-2 px-3 py-3 transition active:scale-[0.99]",
+                on ? "border-primary bg-secondary" : "border-border hover:border-primary/40 hover:bg-muted/50",
+              )}
+            >
               <input
                 type={multi ? "checkbox" : "radio"}
                 name={q.id}
                 checked={on}
                 onChange={() => onChange({ optionIds: multi ? (on ? chosen.filter((x) => x !== o.id) : [...chosen, o.id]) : [o.id] })}
-                className="mt-1.5 accent-[var(--primary)]"
+                className="sr-only"
               />
-              <span>{q.type === "true_false" ? (o.text === "true" ? t.true : o.text === "false" ? t.false : o.text) : o.text}</span>
+              <span
+                className={cn(
+                  "grid size-8 shrink-0 place-items-center rounded-xl border text-sm font-bold transition",
+                  on ? "border-primary bg-primary text-primary-foreground" : "border-border text-muted-foreground group-hover:border-primary/50",
+                )}
+                aria-hidden
+              >
+                {bn ? BN_LETTERS[i] : LETTERS[i]}
+              </span>
+              <span className="flex-1">{text}</span>
+              {on && <CheckCircle2 className="size-5 shrink-0 text-primary" />}
             </label>
           );
         })}
@@ -310,7 +744,16 @@ function AnswerInput({ q, value, onChange, t }: { q: Q; value: AnswerResponse | 
 
   const text = value && "text" in value ? value.text : value && "value" in value ? value.value : "";
   if (q.type === "numeric") {
-    return <input inputMode="decimal" value={text} onChange={(e) => onChange({ value: e.target.value })} className="w-48 rounded-2xl border border-border bg-background px-4 py-2.5" aria-label={t.yourAnswer} />;
+    return (
+      <input
+        inputMode="decimal"
+        value={text}
+        onChange={(e) => onChange({ value: e.target.value })}
+        className="w-full max-w-xs rounded-2xl border-2 border-border bg-background px-4 py-3 text-lg tabular-nums focus:border-primary"
+        aria-label={t.yourAnswer}
+        placeholder="০"
+      />
+    );
   }
   const long = LONG_TYPES.has(q.type);
   return (
@@ -319,7 +762,7 @@ function AnswerInput({ q, value, onChange, t }: { q: Q; value: AnswerResponse | 
       onChange={(e) => onChange({ text: e.target.value })}
       rows={long ? 8 : 2}
       placeholder={t.yourAnswer}
-      className="w-full rounded-2xl border border-border bg-background px-4 py-3 leading-relaxed"
+      className="w-full rounded-2xl border-2 border-border bg-background px-4 py-3 leading-relaxed focus:border-primary"
     />
   );
 }

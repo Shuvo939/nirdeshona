@@ -137,13 +137,34 @@ export async function startAttempt(examId: string, userId: string) {
 /* ------------------------------------------------------------------ autosave */
 
 export async function saveAnswer(attemptId: string, userId: string, questionId: string, response: AnswerResponse) {
+  await saveProgress(attemptId, userId, questionId, { response });
+}
+
+/**
+ * Autosave for one question: the answer (optional), the student's cumulative time on it and the
+ * "review later" flag. Time only ever grows and is capped by the exam length.
+ */
+export async function saveProgress(
+  attemptId: string,
+  userId: string,
+  questionId: string,
+  p: { response?: AnswerResponse | null; timeSpentMs?: number; flagged?: boolean },
+) {
   const [attempt] = await db.select().from(examAttempts).where(eq(examAttempts.id, attemptId));
   if (!attempt) throw new ExamError("not_found");
   if (attempt.userId !== userId) throw new ExamError("not_yours");
   if (attempt.status !== "in_progress" || attempt.expiresAt.getTime() + GRACE_MS < Date.now()) throw new ExamError("closed");
+  const cap = attempt.expiresAt.getTime() - attempt.startedAt.getTime();
+  const values: Record<string, unknown> = {};
+  if (p.response !== undefined) Object.assign(values, { response: p.response, savedAt: new Date() });
+  if (typeof p.flagged === "boolean") values.flagged = p.flagged;
+  if (typeof p.timeSpentMs === "number" && p.timeSpentMs > 0) {
+    values.timeSpentMs = sql`greatest(${attemptAnswers.timeSpentMs}, ${Math.min(Math.round(p.timeSpentMs), cap)})`;
+  }
+  if (Object.keys(values).length === 0) return;
   const updated = await db
     .update(attemptAnswers)
-    .set({ response, savedAt: new Date() })
+    .set(values)
     .where(and(eq(attemptAnswers.attemptId, attemptId), eq(attemptAnswers.questionId, questionId)))
     .returning({ id: attemptAnswers.id });
   if (updated.length === 0) throw new ExamError("invalid", "question is not part of this attempt");

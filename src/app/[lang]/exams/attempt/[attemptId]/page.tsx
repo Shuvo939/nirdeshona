@@ -5,6 +5,8 @@ import { Markdown } from "@/components/content/markdown";
 import { ExamResult } from "@/components/exam/exam-result";
 import { ExamRunner } from "@/components/exam/exam-runner";
 import { requireUser } from "@/lib/auth/session";
+import { isExamOpen } from "@/lib/exam/service";
+import { examStats, leaderboard, rankOf } from "@/lib/exam/stats";
 import { getAttemptView } from "@/lib/exam/view";
 import { formatDate, isLocale } from "@/lib/i18n/config";
 import { getDict } from "@/lib/i18n/dict";
@@ -33,9 +35,10 @@ export default async function AttemptPage({ params }: PageProps<"/[lang]/exams/a
         attemptId={view.attempt.id}
         title={view.exam.title}
         live={view.exam.mode === "live"}
+        negative={view.negative}
         expiresAt={view.attempt.expiresAt.toISOString()}
         serverNow={view.serverNow}
-        questions={view.questions.map(({ id, type, marks, partLabel, parentId, options, choices, response }) => ({ id, type, marks, partLabel, parentId, options, choices, response }))}
+        questions={view.questions.map(({ id, type, marks, partLabel, parentId, options, choices, response, timeSpentMs, flagged }) => ({ id, type, marks, partLabel, parentId, options, choices, response, timeSpentMs, flagged }))}
         stems={stems}
         parents={parents}
       />
@@ -54,5 +57,30 @@ export default async function AttemptPage({ params }: PageProps<"/[lang]/exams/a
     );
   }
 
-  return <ExamResult locale={lang} view={view} stems={stems} parents={parents} />;
+  // Rank and leaderboard for public exams once the attempt is fully graded.
+  const timeMs = view.attempt.submittedAt ? view.attempt.submittedAt.getTime() - view.attempt.startedAt.getTime() : 0;
+  const ranked = !view.exam.custom && view.attempt.status === "graded";
+  const [rank, leaders, stats] = await Promise.all([
+    ranked ? rankOf(view.exam.id, user.id, view.attempt.totalScore, timeMs).catch(() => null) : null,
+    !view.exam.custom ? leaderboard(view.exam.id, 5).catch(() => []) : [],
+    !view.exam.custom ? examStats(view.exam.id).catch(() => null) : null,
+  ]);
+  const canRetake = isExamOpen(view.exam) && !view.exam.custom && (!view.exam.maxAttempts || view.attempt.attemptNo < view.exam.maxAttempts);
+
+  return (
+    <ExamResult
+      locale={lang}
+      view={view}
+      stems={stems}
+      parents={parents}
+      extras={{
+        rank,
+        leaders,
+        avgPct: stats?.avgPct ?? null,
+        retakeHref: canRetake ? `/${lang}/exams/${view.exam.slug}` : view.exam.custom ? `/${lang}/exams/practice` : null,
+        loginHref: `/${lang}/login`,
+        userId: user.id,
+      }}
+    />
+  );
 }

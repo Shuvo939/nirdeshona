@@ -6,6 +6,7 @@ import {
   numeric,
   pgEnum,
   pgTable,
+  primaryKey,
   smallint,
   text,
   timestamp,
@@ -203,6 +204,8 @@ export const exams = pgTable(
     shuffleQuestions: boolean().notNull().default(true),
     shuffleOptions: boolean().notNull().default(true),
     maxAttempts: integer(), // null = unlimited (practice)
+    // A student's own quiz built from the question bank: never listed publicly.
+    custom: boolean().notNull().default(false),
     createdBy: text().references(() => users.id, { onDelete: "set null" }),
     createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
     updatedAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
@@ -280,8 +283,26 @@ export const attemptAnswers = pgTable(
     status: answerStatus().notNull().default("pending"),
     gradedBy: gradedBy(),
     feedback: text(),
+    // Time the student spent on this question (summed by the runner) and the "review later" flag.
+    timeSpentMs: integer().notNull().default(0),
+    flagged: boolean().notNull().default(false),
   },
   (t) => [uniqueIndex().on(t.attemptId, t.questionId), index().on(t.status)],
+);
+
+/** Questions a student saved to revise later (only from finished practice attempts). */
+export const questionBookmarks = pgTable(
+  "question_bookmarks",
+  {
+    userId: text()
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    questionId: uuid()
+      .notNull()
+      .references(() => questions.id, { onDelete: "cascade" }),
+    createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [primaryKey({ columns: [t.userId, t.questionId] })],
 );
 
 /* ---------------------------------------------------------------- grading */

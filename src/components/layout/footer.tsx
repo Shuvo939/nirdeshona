@@ -34,7 +34,7 @@ export async function Footer({ locale }: { locale: Locale }) {
   const link = "text-[0.95rem] text-muted-foreground transition hover:text-primary";
 
   return (
-    <footer className="mt-20 border-t border-border bg-surface">
+    <footer className="mt-20 border-t border-border bg-surface print:hidden">
       <div className="mx-auto grid max-w-7xl gap-10 px-4 py-12 sm:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1fr]">
         <div>
           <Link href={href(locale, "/")} className="inline-flex items-center gap-2.5">

@@ -36,7 +36,19 @@ Tutors → Web services → Shop only after traffic; News much later and as its 
 - Comments (two levels, edit within 15 min, own delete, staff hide, rate limit 5/2 min) + admin moderation with bulk.
 - Reactions (👍❤️💡😮😢, one per reader), bookmarks, dashboard with stats and saved articles.
 - Notifications (bell): comment replies, written answers graded (held until results are published).
-- Next: public profiles, media library + recycle bin, admin insights.
+- Starter content library (scripts/content) seeded on every deploy; CI runs migrations before the build.
+
+## Phase 2.6 — Exam Pro ✅
+- Runner: one-at-a-time or all-at-once, question palette (answered / flagged / current), "review later" flags,
+  keyboard shortcuts, full screen, clear answer, 5-min and 1-min warnings, submit summary with unanswered list.
+- Time per question (visible tab only, question on screen) saved in batches with answers and flags.
+- Result: score ring, grade, pass/fail, time taken, accuracy, rank and percentile, negative marks lost,
+  per-question time chart, results by question type, leaderboard, review filters, save question, share, print/PDF, retake.
+- Exam page: stats, instructions, question-type mix, negative-marking notice, your attempts, leaderboard.
+- Exams list: level/subject filters, search, attempts and negative-marking badges.
+- Build-your-own quiz from the question bank (rule-graded types, never questions of a live exam, 30/day).
+- Saved questions page; dashboard practice summary (streak, practice time, accuracy, 28-day activity, trend, subject accuracy).
+- Next: course system; public profiles, media library + recycle bin, admin insights.
 
 ## Phase 3 — Quality & scale
 - Grading benchmark: 500–1,000 teacher-marked answers; compare providers/models per subject; tune prompts.
