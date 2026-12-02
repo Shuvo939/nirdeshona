@@ -147,7 +147,40 @@ export const comments = pgTable(
     createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
     updatedAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
   },
-  (t) => [index().on(t.articleId, t.createdAt)],
+  (t) => [index().on(t.articleId, t.createdAt), index().on(t.status, t.createdAt), index().on(t.userId)],
+);
+
+export const reactionKind = pgEnum("reaction_kind", ["like", "love", "helpful", "wow", "sad"]);
+
+/** One reaction per reader per article (changing it replaces the old one). */
+export const articleReactions = pgTable(
+  "article_reactions",
+  {
+    articleId: uuid()
+      .notNull()
+      .references(() => articles.id, { onDelete: "cascade" }),
+    userId: text()
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    kind: reactionKind().notNull(),
+    createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [primaryKey({ columns: [t.articleId, t.userId] }), index().on(t.articleId, t.kind)],
+);
+
+/** Saved articles ("bookmarks") shown on the dashboard. */
+export const bookmarks = pgTable(
+  "bookmarks",
+  {
+    userId: text()
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    articleId: uuid()
+      .notNull()
+      .references(() => articles.id, { onDelete: "cascade" }),
+    createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [primaryKey({ columns: [t.userId, t.articleId] })],
 );
 
 /** /documents — forms, templates and papers people download. */

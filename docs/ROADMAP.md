@@ -26,12 +26,22 @@ Tutors → Web services → Shop only after traffic; News much later and as its 
 - Auth: own captcha on sign-up and password reset, forgot/reset pages, Google button (when keys exist), profile page
   with avatar upload and password change.
 - Runner: matching questions; results can be held until `result_publish_at`.
-- Still open from this phase: CSV/Excel question import, bulk actions, media library page.
+- CSV question import (`/admin/questions/import`: check → preview → import valid rows, Bangla letters/digits, template)
+  and bulk actions on the question bank (activate/draft/retire/delete-or-retire).
+- Still open from this phase: media library page.
+
+## Phase 2.5 — UI overhaul & community ✅
+- Design system with dark mode, mega menu, phone drawer, live search (Ctrl/⌘K, `/search`, Bangla nukta variants).
+- New home, article (TOC, reading progress, share, related, "ভুল জানান"), about/privacy/terms/FAQ, contact + admin inbox.
+- Comments (two levels, edit within 15 min, own delete, staff hide, rate limit 5/2 min) + admin moderation with bulk.
+- Reactions (👍❤️💡😮😢, one per reader), bookmarks, dashboard with stats and saved articles.
+- Notifications (bell): comment replies, written answers graded (held until results are published).
+- Next: public profiles, media library + recycle bin, admin insights.
 
 ## Phase 3 — Quality & scale
 - Grading benchmark: 500–1,000 teacher-marked answers; compare providers/models per subject; tune prompts.
 - Live exam hardening: load test 100 → 2,000 concurrent, Durable Objects if real-time coordination is needed.
-- Search (Postgres full-text with Bangla normalisation), comments and reactions, sitemaps per section.
+- Search on pg_trgm / full-text when content grows; sitemaps per section.
 - Monitoring: Sentry, Cloudflare analytics, AI cost dashboard from grading_results tokens.
 
 ## Phase 4 — Learning platform

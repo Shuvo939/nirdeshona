@@ -88,7 +88,7 @@ export async function getAttemptView(attemptId: string, userId: string) {
 
 export async function listMyAttempts(userId: string) {
   return db
-    .select({ attempt: examAttempts, title: exams.title, slug: exams.slug })
+    .select({ attempt: examAttempts, title: exams.title, slug: exams.slug, resultPublishAt: exams.resultPublishAt })
     .from(examAttempts)
     .innerJoin(exams, eq(exams.id, examAttempts.examId))
     .where(eq(examAttempts.userId, userId))

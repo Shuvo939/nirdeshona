@@ -9,6 +9,7 @@ import { createPortal } from "react-dom";
 import { openSearch, SearchBar } from "@/components/search/search-dialog";
 import { ThemeSwitch } from "@/components/theme/theme";
 import { Icon } from "@/components/ui/icon";
+import { UserAvatar } from "@/components/ui/user-avatar";
 import { cn } from "@/lib/utils";
 
 import { BrandMark } from "./brand";
@@ -188,14 +189,7 @@ export function MobileMenu({
         <div className="shrink-0 border-t border-border p-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
           {user ? (
             <Link href={`/${locale}/dashboard`} onClick={close} tabIndex={tab} className="flex items-center gap-3 rounded-2xl bg-muted px-3 py-2.5">
-              <span className="grid size-10 place-items-center overflow-hidden rounded-full bg-accent-soft font-bold text-brand-deep">
-                {user.image ? (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img src={user.image} alt="" className="size-10 object-cover" />
-                ) : (
-                  user.name.trim().charAt(0).toUpperCase()
-                )}
-              </span>
+              <UserAvatar name={user.name} image={user.image} />
               <span className="min-w-0 flex-1">
                 <span className="block truncate font-semibold">{user.name}</span>
                 <span className="flex items-center gap-1 text-sm text-primary">

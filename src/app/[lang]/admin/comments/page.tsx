@@ -1,0 +1,59 @@
+import Link from "next/link";
+import { notFound } from "next/navigation";
+
+import { CommentModeration } from "@/components/admin/comment-moderation";
+import { AdminHeader, btnGhost, Empty, input, Pager } from "@/components/admin/ui";
+import { pageOf, qs, sp } from "@/lib/admin/params";
+import { listCommentsAdmin } from "@/lib/admin/queries";
+import { requireRole } from "@/lib/auth/session";
+import { isLocale } from "@/lib/i18n/config";
+import { cn } from "@/lib/utils";
+
+const TABS = ["visible", "hidden", "deleted", "all"];
+
+export default async function CommentsAdmin({ params, searchParams }: PageProps<"/[lang]/admin/comments">) {
+  const { lang } = await params;
+  if (!isLocale(lang)) notFound();
+  await requireRole(lang, "editor");
+  const s = await searchParams;
+  const status = sp(s, "status") ?? "visible";
+  const q = sp(s, "q");
+  const page = pageOf(s);
+  const { rows, hasNext } = await listCommentsAdmin(status, q, page);
+  const base = `/${lang}/admin/comments`;
+
+  return (
+    <>
+      <AdminHeader title="Comments" text="Hide abusive or off-topic comments. Authors' own deletions show as deleted." />
+      <div className="mb-4 flex flex-wrap items-center gap-2">
+        {TABS.map((t) => (
+          <Link key={t} href={qs(base, { status: t, q })} className={cn("rounded-full px-4 py-1.5 text-sm font-medium capitalize", status === t ? "bg-primary text-primary-foreground" : "border border-border bg-card hover:border-primary")}>
+            {t}
+          </Link>
+        ))}
+        <form method="get" className="ml-auto flex gap-2">
+          <input type="hidden" name="status" value={status} />
+          <input name="q" defaultValue={q} placeholder="Search text" className={cn(input, "w-48")} />
+          <button className={btnGhost}>Search</button>
+        </form>
+      </div>
+      {rows.length === 0 ? (
+        <Empty>No comments here.</Empty>
+      ) : (
+        <CommentModeration
+          rows={rows.map((r) => ({
+            id: r.c.id,
+            body: r.c.body,
+            status: r.c.status,
+            createdAt: r.c.createdAt.toISOString(),
+            author: r.author,
+            email: r.email,
+            title: r.title,
+            url: `/${lang}/${r.section}/${r.category ?? "general"}/${r.slug}#c-${r.c.id}`,
+          }))}
+        />
+      )}
+      <Pager page={page} hasNext={hasNext} hrefFor={(p) => qs(base, { status, q, page: p })} />
+    </>
+  );
+}

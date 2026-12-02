@@ -38,7 +38,7 @@ email via **Resend → Brevo** fallback · AI grading via **Gemini → DeepSeek 
 
 ## Admin
 - Pages in `src/app/[lang]/admin/*` (English UI), mutations in `src/app/actions/*.ts` guarded by `actionUser(minRole)`,
-  reads in `src/lib/admin/queries.ts`. Areas: teacher → questions/exams/review; editor → + articles/categories/documents/quotes;
+  reads in `src/lib/admin/queries.ts`. Areas: teacher → questions (incl. CSV import, bulk)/exams/review; editor → + articles/categories/documents/quotes/inbox/comments;
   admin → + users/activity. Every staff mutation calls `logActivity()`.
 - Shared widgets in `src/components/admin/` (ActionForm, UploadField, MarkdownEditor, ConfirmButton — never `window.confirm`).
 - Files: browser → `POST /api/upload` (type, size and magic-byte checks, `media` row) → R2 binding; served from

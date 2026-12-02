@@ -1,11 +1,13 @@
 import { ChevronDown, ClipboardCheck } from "lucide-react";
 import Link from "next/link";
 
+import { NotificationBell } from "@/components/community/notification-bell";
 import { SearchButton, SearchDialog } from "@/components/search/search-dialog";
 import { ThemeToggle } from "@/components/theme/theme";
 import { Icon } from "@/components/ui/icon";
 import { mainNav } from "@/config/site";
 import { getSessionUser, roleAtLeast } from "@/lib/auth/session";
+import { unreadCount } from "@/lib/community/notify";
 import { getNavTree, type NavSection } from "@/lib/content/queries";
 import type { Locale } from "@/lib/i18n/config";
 import { getDict } from "@/lib/i18n/dict";
@@ -22,6 +24,7 @@ export async function Header({ locale }: { locale: Locale }) {
   const bn = locale === "bn";
   const [user, tree] = await Promise.all([getSessionUser(), getNavTree()]);
   const isStaff = !!user && roleAtLeast(user.role, "teacher");
+  const unread = user ? await unreadCount(user.id) : 0;
 
   // Sections come from the database; the static list keeps the menu usable if it is empty.
   const sections: NavSection[] = tree.length
@@ -109,6 +112,7 @@ export async function Header({ locale }: { locale: Locale }) {
             <SearchButton label={t.ui.search} />
             <ThemeToggle labels={{ dark: t.ui.dark, light: t.ui.light }} className="hidden sm:grid" />
             <LangSwitch locale={locale} />
+            {user && <NotificationBell locale={locale} unread={unread} labels={{ title: t.community.notifications, empty: t.community.noNotifications, markAll: t.community.markAllRead }} />}
             {user ? (
               <UserMenu
                 name={user.name}

@@ -19,6 +19,8 @@ import {
   questions,
   rubrics,
 } from "@/lib/db/schema";
+import { curriculum } from "@/lib/admin/queries";
+import { rowsToQuestions, type Lookup } from "@/lib/exam/csv";
 import { recomputeAttempt } from "@/lib/exam/service";
 import { QuestionInput, STIMULUS_TYPES, type QuestionPayload } from "@/lib/exam/question-input";
 import { slugify } from "@/lib/slug";
@@ -73,14 +75,13 @@ async function isReferenced(tx: Tx | typeof db, questionId: string) {
   return (a?.n ?? 0) > 0;
 }
 
-export async function saveQuestion(payload: QuestionPayload): Promise<ActionState> {
-  const user = await actionUser("teacher");
-  const parsed = QuestionInput.safeParse(payload);
-  if (!parsed.success) return { fieldErrors: fieldErrors(parsed.error.issues) };
-  const q = parsed.data;
+type ParsedQuestion = ReturnType<typeof QuestionInput.parse>;
+
+/** Insert or update a validated question with its options, key, rubric and parts. */
+async function persistQuestion(q: ParsedQuestion, userId: string): Promise<string> {
   const stimulus = STIMULUS_TYPES.includes(q.type);
 
-  const id = await db.transaction(async (tx) => {
+  return db.transaction(async (tx) => {
     const base = {
       type: q.type,
       evaluation: stimulus ? ("ai" as const) : q.evaluation,
@@ -106,7 +107,7 @@ export async function saveQuestion(payload: QuestionPayload): Promise<ActionStat
       if (old.type !== q.type && (await isReferenced(tx, qid))) throw new Error("This question has been answered in exams; its type can't change. Duplicate it instead.");
       await tx.update(questions).set(base).where(eq(questions.id, qid));
     } else {
-      [{ id: qid }] = await tx.insert(questions).values({ ...base, createdBy: user.id }).returning({ id: questions.id });
+      [{ id: qid }] = await tx.insert(questions).values({ ...base, createdBy: userId }).returning({ id: questions.id });
     }
 
     // Options: update by id, add new, remove the rest.
@@ -123,7 +124,7 @@ export async function saveQuestion(payload: QuestionPayload): Promise<ActionStat
 
     if (!stimulus) {
       await writeKey(tx, qid!, q.key);
-      await writeRubric(tx, qid!, q.rubric, user.id);
+      await writeRubric(tx, qid!, q.rubric, userId);
     }
 
     // Parts (সৃজনশীল / comprehension).
@@ -150,10 +151,10 @@ export async function saveQuestion(payload: QuestionPayload): Promise<ActionStat
         const r = await tx.update(questions).set(v).where(and(eq(questions.id, pid), eq(questions.parentId, qid!))).returning({ id: questions.id });
         if (!r.length) pid = undefined;
       }
-      if (!pid) [{ id: pid }] = await tx.insert(questions).values({ ...v, createdBy: user.id }).returning({ id: questions.id });
+      if (!pid) [{ id: pid }] = await tx.insert(questions).values({ ...v, createdBy: userId }).returning({ id: questions.id });
       keepParts.push(pid!);
       await writeKey(tx, pid!, p.key);
-      await writeRubric(tx, pid!, p.rubric, user.id);
+      await writeRubric(tx, pid!, p.rubric, userId);
     }
     const removed = await tx
       .select({ id: questions.id })
@@ -166,6 +167,14 @@ export async function saveQuestion(payload: QuestionPayload): Promise<ActionStat
     }
     return qid!;
   });
+}
+
+export async function saveQuestion(payload: QuestionPayload): Promise<ActionState> {
+  const user = await actionUser("teacher");
+  const parsed = QuestionInput.safeParse(payload);
+  if (!parsed.success) return { fieldErrors: fieldErrors(parsed.error.issues) };
+  const q = parsed.data;
+  const id = await persistQuestion(q, user.id);
 
   await logActivity(user.id, q.id ? "question.update" : "question.create", { type: "question", id }, { type: q.type });
   revalidatePath("/[lang]/admin/questions", "page");
@@ -337,4 +346,65 @@ export async function searchQuestionBank(q: string, subjectId?: string) {
   const { listQuestionsAdmin } = await import("@/lib/admin/queries");
   const { rows } = await listQuestionsAdmin({ q: q.trim() || undefined, subjectId: subjectId || undefined, status: "active", page: 1 });
   return rows.map((r) => ({ id: r.id, type: r.type, stem: r.stem.replace(/[#*_>`]/g, "").slice(0, 200), marks: r.totalMarks, subject: r.subject }));
+}
+
+/* ------------------------------------------------------------------ CSV import + bulk actions */
+
+const ImportDefaults = z.object({
+  levelId: z.uuid().nullable().optional(),
+  subjectId: z.uuid().nullable().optional(),
+  language: z.enum(["bn", "en"]),
+  status: z.enum(["draft", "review", "active"]),
+});
+
+async function csvLookup(): Promise<Lookup> {
+  const lv = await curriculum();
+  return { levels: lv.map((l) => ({ id: l.id, slug: l.slug, nameBn: l.nameBn, nameEn: l.nameEn, subjects: l.subjects.map((s) => ({ id: s.id, slug: s.slug, nameBn: s.nameBn, nameEn: s.nameEn })) })) };
+}
+
+export type ImportPreview = { error?: string; rows: { line: number; ok: boolean; error?: string; stem?: string; summary?: string }[]; created?: number };
+
+/** Validates the CSV; with commit=true also saves the valid rows (invalid rows are skipped and reported). */
+export async function importQuestions(csv: string, defaults: z.input<typeof ImportDefaults>, commit: boolean): Promise<ImportPreview> {
+  const user = await actionUser("teacher");
+  if (csv.length > 2_000_000) return { error: "File is too large (max 2 MB).", rows: [] };
+  const d = ImportDefaults.safeParse(defaults);
+  if (!d.success) return { error: "Invalid defaults", rows: [] };
+  const { results, error } = rowsToQuestions(csv, await csvLookup(), d.data);
+  const rows = results.map((r) => (r.ok ? { line: r.line, ok: true, stem: String(r.payload.stem).slice(0, 140), summary: r.summary } : { line: r.line, ok: false, error: r.error }));
+  if (error || !commit) return { error, rows };
+
+  const valid = results.filter((r) => r.ok);
+  if (!valid.length) return { error: "No valid rows to import.", rows };
+  let created = 0;
+  for (const r of valid) {
+    if (!r.ok) continue;
+    await persistQuestion(QuestionInput.parse(r.payload), user.id);
+    created++;
+  }
+  await logActivity(user.id, "question.import", undefined, { created, skipped: results.length - created });
+  revalidatePath("/[lang]/admin/questions", "page");
+  return { rows, created };
+}
+
+/** Bulk status change / delete. Questions already used in exams are retired, never deleted. */
+export async function bulkQuestions(ids: string[], op: "active" | "draft" | "review" | "retired" | "delete"): Promise<ActionState> {
+  const user = await actionUser("teacher");
+  const valid = ids.filter((i) => z.uuid().safeParse(i).success).slice(0, 200);
+  if (!valid.length) return { error: "Nothing selected" };
+  if (op === "delete") {
+    let retired = 0;
+    for (const id of valid) {
+      const r = await deleteQuestion(id);
+      if (r?.error) retired++;
+    }
+    return { ok: true, error: retired ? `${retired} used in exams — retired instead of deleted.` : undefined };
+  }
+  if (!["active", "draft", "review", "retired"].includes(op)) return { error: "invalid" };
+  // Parts follow their parent's status.
+  await db.update(questions).set({ status: op, updatedAt: new Date() }).where(inArray(questions.id, valid));
+  await db.update(questions).set({ status: op, updatedAt: new Date() }).where(inArray(questions.parentId, valid));
+  await logActivity(user.id, "question.bulk_status", { type: "question", id: valid[0] }, { count: valid.length, status: op });
+  revalidatePath("/[lang]/admin/questions", "page");
+  return { ok: true };
 }

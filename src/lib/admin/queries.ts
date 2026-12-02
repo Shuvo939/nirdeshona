@@ -10,6 +10,7 @@ import {
   auditLog,
   categories,
   chapters,
+  comments,
   contactMessages,
   documents,
   examAttempts,
@@ -316,4 +317,23 @@ export async function listMessages(status: string | undefined, page: number) {
 export async function countNewMessages() {
   const [{ n }] = await db.select({ n: count() }).from(contactMessages).where(eq(contactMessages.status, "new"));
   return n;
+}
+
+export async function listCommentsAdmin(status: string | undefined, q: string | undefined, page: number) {
+  const st = status === "hidden" || status === "deleted" ? status : status === "all" ? undefined : "visible";
+  const where: SQL[] = [];
+  if (st) where.push(eq(comments.status, st));
+  if (q) where.push(ilike(comments.body, like(q)));
+  const rows = await db
+    .select({ c: comments, author: users.name, email: users.email, title: articles.title, slug: articles.slug, section: sections.slug, category: categories.slug })
+    .from(comments)
+    .innerJoin(users, eq(users.id, comments.userId))
+    .innerJoin(articles, eq(articles.id, comments.articleId))
+    .innerJoin(sections, eq(sections.id, articles.sectionId))
+    .leftJoin(categories, eq(categories.id, articles.categoryId))
+    .where(where.length ? and(...where) : undefined)
+    .orderBy(desc(comments.createdAt))
+    .limit(PAGE + 1)
+    .offset((page - 1) * PAGE);
+  return paged(rows);
 }

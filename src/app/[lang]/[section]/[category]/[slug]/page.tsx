@@ -5,12 +5,17 @@ import { CalendarDays, ChevronDown, Clock, Eye, Flag, Info } from "lucide-react"
 import Link from "next/link";
 
 import { ArticleCard } from "@/components/content/article-card";
+import { Comments } from "@/components/community/comments";
+import { ReactionBar } from "@/components/community/reaction-bar";
 import { ReadingProgress, ShareButtons, Toc } from "@/components/content/article-tools";
 import { Markdown } from "@/components/content/markdown";
 import { Icon } from "@/components/ui/icon";
 import { Eyebrow, PageHero } from "@/components/ui/page-hero";
 import { isSectionSlug } from "@/config/site";
 import { countView, getArticle, getCategory, getSection, relatedArticles } from "@/lib/content/queries";
+import { getSessionUser, roleAtLeast } from "@/lib/auth/session";
+import { countComments, listComments } from "@/lib/community/comments";
+import { reactionSummary } from "@/lib/community/reactions";
 import { extractToc } from "@/lib/content/toc";
 import { formatDate, formatNumber, isLocale, pick, type Locale } from "@/lib/i18n/config";
 import { getDict } from "@/lib/i18n/dict";
@@ -44,15 +49,21 @@ export default async function ArticlePage({ params }: PageProps<"/[lang]/[sectio
 
   const t = getDict(locale);
   const section = await getSection(sectionSlug);
-  const [category, related] = await Promise.all([
+  const viewer = await getSessionUser();
+  const [category, related, reactions, commentItems, commentTotal] = await Promise.all([
     section && categorySlug ? getCategory(section.id, categorySlug) : null,
     relatedArticles(locale, article),
+    reactionSummary(article.id, viewer?.id ?? null),
+    listComments(article.id).catch(() => []),
+    countComments(article.id).catch(() => 0),
   ]);
+  const articlePath = href(locale, `/${sectionSlug}/${categorySlug ?? "general"}/${article.slug}`);
+  const loginHref = `${href(locale, "/login")}?next=${encodeURIComponent(articlePath)}`;
   const sectionName = section ? pick(section, "name", locale) : sectionSlug;
   const disclaimer = sectionSlug === "legal" ? t.article.disclaimerLegal : sectionSlug === "health" ? t.article.disclaimerHealth : null;
   const cover = publicUrl(article.coverKey);
   const toc = extractToc(article.body);
-  const reportHref = `${href(locale, "/contact")}?topic=report&page=${encodeURIComponent(href(locale, `/${sectionSlug}/${categorySlug ?? "general"}/${article.slug}`))}`;
+  const reportHref = `${href(locale, "/contact")}?topic=report&page=${encodeURIComponent(articlePath)}`;
   after(() => countView(article.id));
 
   const crumbs = [
@@ -129,15 +140,37 @@ export default async function ArticlePage({ params }: PageProps<"/[lang]/[sectio
             <Markdown className="prose-nd">{article.body}</Markdown>
           </div>
 
-          <div className="mt-6 flex flex-col gap-4 rounded-3xl border border-border bg-card p-5 shadow-soft sm:flex-row sm:items-center sm:justify-between">
-            <ShareButtons title={article.title} labels={{ share: t.ui.share, copy: t.ui.copyLink, copied: t.ui.copied }} />
-            <Link href={reportHref} className="inline-flex items-center gap-2 text-sm font-medium text-muted-foreground hover:text-danger">
-              <Flag className="size-4" /> {t.ui.report}
-            </Link>
+          <div className="mt-6 flex flex-col gap-5 rounded-3xl border border-border bg-card p-5 shadow-soft">
+            <ReactionBar
+              articleId={article.id}
+              initial={reactions}
+              locale={locale}
+              loginHref={loginHref}
+              labels={{ title: t.community.reactTitle, reactions: t.community.reactions, save: t.community.save, saved: t.community.saved }}
+            />
+            <div className="flex flex-col gap-4 border-t border-border pt-5 sm:flex-row sm:items-center sm:justify-between">
+              <ShareButtons title={article.title} labels={{ share: t.ui.share, copy: t.ui.copyLink, copied: t.ui.copied }} />
+              <Link href={reportHref} className="inline-flex items-center gap-2 text-sm font-medium text-muted-foreground hover:text-danger">
+                <Flag className="size-4" /> {t.ui.report}
+              </Link>
+            </div>
           </div>
           <p className="mt-4 text-sm text-muted-foreground">
             {t.article.updated}: {formatDate(article.updatedAt, locale)}
           </p>
+
+          <div className="mt-8">
+            <Comments
+              articleId={article.id}
+              items={commentItems}
+              total={commentTotal}
+              viewer={viewer ? { id: viewer.id, name: viewer.name, image: viewer.image, staff: roleAtLeast(viewer.role, "editor") } : null}
+              locale={locale}
+              loginHref={`${loginHref}%23comments`}
+              labels={t.community}
+              now={renderedAt()}
+            />
+          </div>
         </div>
 
         <aside className="hidden lg:block">
@@ -159,4 +192,9 @@ export default async function ArticlePage({ params }: PageProps<"/[lang]/[sectio
       )}
     </article>
   );
+}
+
+/** Request time for relative dates (kept out of the component body for render purity). */
+function renderedAt() {
+  return Date.now();
 }

@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
-import { AdminHeader, Badge, btnGhost, btnPrimary, Empty, input, Pager, Table } from "@/components/admin/ui";
+import { QuestionList } from "@/components/admin/question-list";
+import { AdminHeader, btnGhost, btnPrimary, Empty, input, Pager } from "@/components/admin/ui";
 import { pageOf, qs, sp } from "@/lib/admin/params";
 import { curriculum, listQuestionsAdmin } from "@/lib/admin/queries";
 import { requireRole } from "@/lib/auth/session";
@@ -20,7 +21,7 @@ export default async function QuestionsAdmin({ params, searchParams }: PageProps
   const base = `/${lang}/admin/questions`;
   return (
     <>
-      <AdminHeader title="Question bank" text="Every question, reusable across exams." action={<Link className={btnPrimary} href={`${base}/new`}>+ New question</Link>} />
+      <AdminHeader title="Question bank" text="Every question, reusable across exams." action={<span className="flex gap-2"><Link className={btnGhost} href={`${base}/import`}>Import CSV</Link><Link className={btnPrimary} href={`${base}/new`}>+ New question</Link></span>} />
       <form method="get" className="mb-4 grid gap-2 sm:grid-cols-6">
         <input name="q" defaultValue={f.q} placeholder="Search question text" className={cn(input, "sm:col-span-2")} />
         <select name="level" defaultValue={f.levelId ?? ""} className={input}>
@@ -43,21 +44,23 @@ export default async function QuestionsAdmin({ params, searchParams }: PageProps
           <button className={btnGhost}>Filter</button>
         </div>
       </form>
-      {rows.length === 0 ? <Empty>No questions yet.</Empty> : (
-        <Table head={["Question", "Type", "Level · Subject", "Marks", "Status"]}>
-          {rows.map((r) => (
-            <tr key={r.id} className="hover:bg-muted/40">
-              <td className="max-w-md px-4 py-3">
-                <Link href={`${base}/${r.id}`} className="line-clamp-2 font-medium hover:text-primary">{r.stem.replace(/[#*_>`]/g, "").slice(0, 160)}</Link>
-                {r.parts > 0 && <p className="text-xs text-muted-foreground">{r.parts} parts</p>}
-              </td>
-              <td className="px-4 py-3 text-xs">{TYPE_LABELS[r.type]}<br /><span className="text-muted-foreground">{r.evaluation}</span></td>
-              <td className="px-4 py-3 text-xs">{r.level ?? "—"}<br />{r.subject ?? ""}</td>
-              <td className="px-4 py-3 tabular-nums">{r.totalMarks}</td>
-              <td className="px-4 py-3"><Badge value={r.status} /></td>
-            </tr>
-          ))}
-        </Table>
+      {rows.length === 0 ? (
+        <Empty>No questions yet.</Empty>
+      ) : (
+        <QuestionList
+          base={base}
+          rows={rows.map((r) => ({
+            id: r.id,
+            stem: r.stem.replace(/[#*_>`]/g, "").slice(0, 160),
+            parts: r.parts,
+            typeLabel: TYPE_LABELS[r.type],
+            evaluation: r.evaluation,
+            level: r.level,
+            subject: r.subject,
+            totalMarks: r.totalMarks,
+            status: r.status,
+          }))}
+        />
       )}
       <Pager page={f.page} hasNext={hasNext} hrefFor={(p) => qs(base, { q: f.q, level: f.levelId, subject: f.subjectId, type: f.type, status: f.status, page: p })} />
     </>

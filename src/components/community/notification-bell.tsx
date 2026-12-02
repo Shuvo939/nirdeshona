@@ -1,0 +1,120 @@
+"use client";
+
+import { Bell, CheckCheck, ClipboardCheck, Info, Mail, MessageSquare } from "lucide-react";
+import Link from "next/link";
+import { useEffect, useRef, useState } from "react";
+
+import { readAllNotifications } from "@/app/actions/community";
+import { timeAgo, type Locale } from "@/lib/i18n/config";
+import { cn } from "@/lib/utils";
+
+type Item = { id: string; kind: string; title: string; body: string | null; href: string | null; read: boolean; createdAt: string };
+const icons: Record<string, typeof Bell> = { comment_reply: MessageSquare, result_ready: ClipboardCheck, message: Mail };
+
+export function NotificationBell({ locale, unread, labels }: { locale: Locale; unread: number; labels: { title: string; empty: string; markAll: string } }) {
+  const [open, setOpen] = useState(false);
+  const [items, setItems] = useState<Item[] | null>(null);
+  const [count, setCount] = useState(unread);
+  const [now, setNow] = useState(0);
+  const box = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!open) return;
+    const onDown = (e: MouseEvent) => !box.current?.contains(e.target as Node) && setOpen(false);
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
+    document.addEventListener("mousedown", onDown);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("mousedown", onDown);
+      document.removeEventListener("keydown", onKey);
+    };
+  }, [open]);
+
+  const toggle = async () => {
+    const next = !open;
+    setOpen(next);
+    if (!next) return;
+    setNow(Date.now());
+    const res = await fetch("/api/notifications").catch(() => null);
+    if (res?.ok) setItems(((await res.json()) as { items: Item[] }).items);
+    else setItems([]);
+  };
+
+  const markAll = async () => {
+    setCount(0);
+    setItems((v) => v?.map((i) => ({ ...i, read: true })) ?? v);
+    await readAllNotifications();
+  };
+
+  return (
+    <div ref={box} className="relative">
+      <button
+        type="button"
+        onClick={toggle}
+        aria-label={labels.title}
+        aria-expanded={open}
+        className="relative grid size-10 place-items-center rounded-full text-foreground/75 transition hover:bg-muted hover:text-primary"
+      >
+        <Bell className="size-[1.15rem]" />
+        {count > 0 && (
+          <span className="absolute right-1 top-1 grid min-w-4 place-items-center rounded-full bg-danger px-1 text-[0.62rem] font-bold leading-4 text-white">
+            {count > 9 ? "9+" : count}
+          </span>
+        )}
+      </button>
+      {open && (
+        <div className="animate-menu-in fixed inset-x-3 top-16 z-50 overflow-hidden rounded-3xl border border-border bg-card shadow-float sm:absolute sm:inset-x-auto sm:right-0 sm:top-12 sm:w-96">
+          <div className="flex items-center justify-between border-b border-border px-4 py-3">
+            <p className="font-semibold">{labels.title}</p>
+            {count > 0 && (
+              <button type="button" onClick={markAll} className="inline-flex items-center gap-1 text-sm font-medium text-primary hover:underline">
+                <CheckCheck className="size-4" /> {labels.markAll}
+              </button>
+            )}
+          </div>
+          <div className="max-h-[60vh] overflow-y-auto">
+            {items === null ? (
+              <div className="flex flex-col gap-3 p-4">
+                {[0, 1, 2].map((i) => (
+                  <div key={i} className="h-12 animate-pulse rounded-2xl bg-muted" />
+                ))}
+              </div>
+            ) : items.length === 0 ? (
+              <p className="px-4 py-10 text-center text-sm text-muted-foreground">{labels.empty}</p>
+            ) : (
+              <ul className="divide-y divide-border">
+                {items.map((n) => {
+                  const I = icons[n.kind] ?? Info;
+                  const inner = (
+                    <>
+                      <span className={cn("mt-0.5 grid size-9 shrink-0 place-items-center rounded-xl", n.read ? "bg-muted text-muted-foreground" : "bg-secondary text-primary")}>
+                        <I className="size-4" />
+                      </span>
+                      <span className="min-w-0 flex-1">
+                        <span className={cn("block text-sm leading-snug", !n.read && "font-semibold")}>{n.title}</span>
+                        {n.body && <span className="mt-0.5 line-clamp-2 block text-xs text-muted-foreground">{n.body}</span>}
+                        <span className="mt-1 block text-xs text-muted-foreground">{timeAgo(n.createdAt, locale, now)}</span>
+                      </span>
+                      {!n.read && <span className="mt-2 size-2 shrink-0 rounded-full bg-primary" />}
+                    </>
+                  );
+                  return (
+                    <li key={n.id}>
+                      {n.href ? (
+                        <Link href={`/${locale}${n.href}`} onClick={() => setOpen(false)} className="flex gap-3 px-4 py-3 hover:bg-muted">
+                          {inner}
+                        </Link>
+                      ) : (
+                        <div className="flex gap-3 px-4 py-3">{inner}</div>
+                      )}
+                    </li>
+                  );
+                })}
+              </ul>
+            )}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}

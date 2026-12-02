@@ -4,6 +4,7 @@ import { and, asc, desc, eq, inArray, lt, or, sql } from "drizzle-orm";
 import { after } from "next/server";
 
 import { completeJson, configuredProviders } from "@/lib/ai";
+import { notify } from "@/lib/community/notify";
 import { db } from "@/lib/db";
 import {
   answerKeys,
@@ -242,6 +243,7 @@ export async function enqueueGrading(answerIds: string[]) {
 
 /** Totals and status from the current answer rows. */
 export async function recomputeAttempt(attemptId: string) {
+  const [before] = await db.select({ status: examAttempts.status, userId: examAttempts.userId, examId: examAttempts.examId }).from(examAttempts).where(eq(examAttempts.id, attemptId));
   const [agg] = await db
     .select({
       objective: sql<number>`coalesce(sum(${attemptAnswers.score}) filter (where ${attemptAnswers.gradedBy} = 'rule'), 0)::float`,
@@ -261,6 +263,20 @@ export async function recomputeAttempt(attemptId: string) {
       gradedAt: agg.pending > 0 ? null : new Date(),
     })
     .where(and(eq(examAttempts.id, attemptId), inArray(examAttempts.status, ["submitted", "grading", "graded"])));
+
+  // Written answers finished grading in the background: tell the student.
+  if (before?.status === "grading" && agg.pending === 0) {
+    const [exam] = await db.select({ title: exams.title, locale: exams.locale, publishAt: exams.resultPublishAt }).from(exams).where(eq(exams.id, before.examId));
+    const en = exam?.locale === "en";
+    // Live exams with a later publish time stay quiet until results are public.
+    if (exam?.publishAt && exam.publishAt.getTime() > Date.now()) return;
+    await notify(before.userId, {
+      kind: "result_ready",
+      title: en ? "Your answers have been graded" : "আপনার উত্তরের মূল্যায়ন সম্পন্ন হয়েছে",
+      body: exam?.title ?? null,
+      href: `/exams/attempt/${attemptId}`,
+    });
+  }
 }
 
 /** One AI grading job. Safe to call twice: the job row is locked first. */
