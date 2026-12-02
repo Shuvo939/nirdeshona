@@ -15,7 +15,6 @@ import {
   Rows3,
   Square,
   WifiOff,
-  X,
 } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 
@@ -23,6 +22,7 @@ import type { AnswerResponse } from "@/lib/db/schema";
 import { formatDuration } from "@/lib/exam/format";
 import { formatNumber, type Locale } from "@/lib/i18n/config";
 import type { Dict } from "@/lib/i18n/dict";
+import { Overlay } from "@/components/ui/sheet";
 import { cn } from "@/lib/utils";
 
 type Q = {
@@ -87,7 +87,9 @@ export function ExamRunner(p: Props) {
   const [current, setCurrent] = useState(0);
   const [mode, setMode] = useState<"one" | "all">("one");
   const [paletteOpen, setPaletteOpen] = useState(false);
+  const closePalette = useCallback(() => setPaletteOpen(false), []);
   const [confirming, setConfirming] = useState(false);
+  const closeConfirm = useCallback(() => setConfirming(false), []);
   const [submitting, setSubmitting] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
   const [full, setFull] = useState(false);
@@ -578,25 +580,11 @@ export function ExamRunner(p: Props) {
         </div>
       </div>
 
-      {paletteOpen && (
-        <div className="fixed inset-0 z-[60] lg:hidden" role="dialog" aria-modal="true" aria-label={t.palette}>
-          <button type="button" className="absolute inset-0 bg-black/45" aria-label={t.keepGoing} onClick={() => setPaletteOpen(false)} />
-          <div className="animate-menu-in absolute inset-x-0 bottom-0 max-h-[75dvh] overflow-y-auto rounded-t-3xl bg-card p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] shadow-float">
-            <div className="mb-4 flex items-center justify-between">
-              <p className="font-semibold">{t.palette}</p>
-              <button type="button" onClick={() => setPaletteOpen(false)} className="grid size-9 place-items-center rounded-full hover:bg-muted" aria-label={t.keepGoing}>
-                <X className="size-4" />
-              </button>
-            </div>
-            {palette}
-          </div>
-        </div>
-      )}
+      <Overlay open={paletteOpen} onClose={closePalette} side="bottom" title={t.palette} closeLabel={t.keepGoing} hideFrom="lg" bodyClassName="p-5">
+        {palette}
+      </Overlay>
 
-      {confirming && (
-        <div className="fixed inset-0 z-[70] grid place-items-center p-4" role="dialog" aria-modal="true" aria-label={t.submitSummary}>
-          <button type="button" className="absolute inset-0 bg-black/50" aria-label={t.keepGoing} onClick={() => setConfirming(false)} />
-          <div className="animate-menu-in relative w-full max-w-md rounded-3xl bg-card p-6 shadow-float">
+      <Overlay open={confirming} onClose={closeConfirm} side="center" closeLabel={t.keepGoing} z={70} bodyClassName="p-6">
             <h2 className="text-2xl text-brand-deep">{t.submitSummary}</h2>
             <div className="mt-4 grid grid-cols-3 gap-2 text-center">
               <div className="rounded-2xl bg-secondary p-3">
@@ -644,9 +632,7 @@ export function ExamRunner(p: Props) {
                 {submitting ? t.submitting : t.submit}
               </button>
             </div>
-          </div>
-        </div>
-      )}
+      </Overlay>
 
       {toast && (
         <div role="status" className="animate-menu-in fixed inset-x-4 top-20 z-[65] mx-auto max-w-sm rounded-2xl bg-foreground px-4 py-3 text-center text-sm font-semibold text-background shadow-float">

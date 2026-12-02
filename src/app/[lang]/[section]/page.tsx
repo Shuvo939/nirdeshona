@@ -9,7 +9,7 @@ import { EmptyArt, IconArt } from "@/components/illustrations/art";
 import { Icon } from "@/components/ui/icon";
 import { Eyebrow, HeroStats, PageHero } from "@/components/ui/page-hero";
 import { isSectionSlug } from "@/config/site";
-import { categoryCounts, getCategories, getSection, listArticles } from "@/lib/content/queries";
+import { categoryCounts, getCategories, getSection, inReviewCount, listArticles } from "@/lib/content/queries";
 import { formatNumber, isLocale, pick, type Locale } from "@/lib/i18n/config";
 import { getDict } from "@/lib/i18n/dict";
 import { href } from "@/lib/utils";
@@ -31,10 +31,11 @@ export default async function SectionPage({ params }: PageProps<"/[lang]/[sectio
   const { lang, section: slug } = await params;
   const { locale, section } = await load(lang, slug);
   const t = getDict(locale);
-  const [categories, counts, articles] = await Promise.all([
+  const [categories, counts, articles, pending] = await Promise.all([
     getCategories(section.id),
     categoryCounts(section.id, section.kind, locale),
     section.kind === "knowledge" ? listArticles({ locale, sectionId: section.id, limit: 13 }) : Promise.resolve([]),
+    section.kind === "knowledge" ? inReviewCount(section.id, locale) : Promise.resolve(0),
   ]);
   const name = pick(section, "name", locale);
   const total = [...counts.values()].reduce((a, b) => a + b, 0);
@@ -96,7 +97,7 @@ export default async function SectionPage({ params }: PageProps<"/[lang]/[sectio
         ) : section.kind === "quotes" ? (
           <QuoteList locale={locale} />
         ) : articles.length === 0 ? (
-          <EmptyArt title={t.section.emptyTitle} text={t.section.empty} />
+          <EmptyArt title={t.section.emptyTitle} text={pending ? t.section.reviewPending.replace("{n}", formatNumber(pending, locale)) : t.section.empty} />
         ) : (
           <section>
             <h2 className="mb-4 text-2xl text-brand-deep">{t.section.articles}</h2>

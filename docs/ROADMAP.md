@@ -70,7 +70,7 @@ Decisions recorded with Shuvo:
   notification events, Hire a Teacher, writing page, report-with-correction, quiz competition, badges, help/tour,
   CV/letter maker, image tools, delete-account flow.
 
-### Step 1 — Foundations & mobile pixel-perfect
+### Step 1 — Foundations & mobile pixel-perfect ✅
 - One shared Sheet/Drawer component (portal to body) for every drawer; fixes the course contents drawer
   (it was trapped inside the `backdrop-blur` bar, the same bug the mobile menu had).
 - Audit every page at 360/390/412 px, light + dark: header, spacing, 44 px touch targets, sticky overlaps,

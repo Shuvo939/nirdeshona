@@ -24,12 +24,7 @@ export function ArticleCard({ a, locale }: { a: Card; locale: Locale }) {
         // eslint-disable-next-line @next/next/no-img-element
         <img src={cover} alt="" loading="lazy" className="aspect-[16/9] w-full object-cover" />
       ) : (
-        <div className="relative grid aspect-[16/7] place-items-center overflow-hidden bg-secondary/70">
-          <div className="blueprint__grid opacity-70" aria-hidden />
-          <span className="relative grid size-12 place-items-center rounded-2xl bg-card text-primary shadow-soft">
-            <Icon section={a.sectionSlug} className="size-6" />
-          </span>
-        </div>
+        <ArticleCoverArt section={a.sectionSlug} seed={a.slug} />
       )}
       <div className="flex flex-1 flex-col gap-2 p-5">
         <h3 className="text-lg leading-snug transition group-hover:text-primary">{a.title}</h3>
@@ -44,5 +39,33 @@ export function ArticleCard({ a, locale }: { a: Card; locale: Locale }) {
         </p>
       </div>
     </Link>
+  );
+}
+
+const TINTS = [
+  "from-secondary via-secondary to-accent-soft",
+  "from-accent-soft via-secondary to-secondary",
+  "from-secondary to-muted",
+  "from-muted via-secondary to-accent-soft",
+] as const;
+
+/** Calm generated cover for articles without an image: tinted paper, guide star and the section icon. */
+export function ArticleCoverArt({ section, seed, className }: { section: string; seed: string; className?: string }) {
+  let n = 0;
+  for (let i = 0; i < seed.length; i++) n = (n * 31 + seed.charCodeAt(i)) | 0;
+  n = Math.abs(n);
+  return (
+    <div className={`relative aspect-[16/9] overflow-hidden bg-gradient-to-br ${TINTS[n % TINTS.length]} ${className ?? ""}`} aria-hidden>
+      <div className="blueprint__grid opacity-60" />
+      <span className="absolute -bottom-6 -right-4 text-primary/[0.09] transition duration-500 group-hover:scale-105" style={{ rotate: `${(n % 24) - 12}deg` }}>
+        <Icon section={section} className="size-40" />
+      </span>
+      <svg viewBox="0 0 32 32" className="absolute size-16 text-accent/40" style={{ left: `${12 + (n % 45)}%`, top: `${14 + (n % 30)}%` }}>
+        <path d="M16 3.5l3.2 9.3 9.3 3.2-9.3 3.2L16 28.5l-3.2-9.3L3.5 16l9.3-3.2z" fill="currentColor" />
+      </svg>
+      <span className="absolute left-4 top-4 grid size-11 place-items-center rounded-2xl bg-card text-primary shadow-soft">
+        <Icon section={section} className="size-5" />
+      </span>
+    </div>
   );
 }

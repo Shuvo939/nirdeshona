@@ -315,3 +315,14 @@ export function categoryCounts(sectionId: string, kind: "knowledge" | "resource"
 export const getExamById = cache((id: string) =>
   safe(null as typeof exams.$inferSelect | null, async () => (await db.select().from(exams).where(eq(exams.id, id)))[0] ?? null),
 );
+
+/** Articles waiting for (expert) review in a section — shown when the section is still empty. */
+export const inReviewCount = cache((sectionId: string, locale: Locale) =>
+  safe(0, async () => {
+    const [r] = await db
+      .select({ n: sql<number>`count(*)::int` })
+      .from(articles)
+      .where(and(eq(articles.sectionId, sectionId), eq(articles.locale, locale), eq(articles.status, "review")));
+    return r?.n ?? 0;
+  }),
+);

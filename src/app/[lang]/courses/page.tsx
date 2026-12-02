@@ -51,7 +51,7 @@ export default async function CoursesPage({ params, searchParams }: PageProps<"/
             { icon: <Search className="size-4" />, label: `${formatNumber(lessons, locale)} ${t.courses.lessons}` },
           ]}
         />
-        <form action={href(locale, "/courses")} method="get" className="mt-5 flex max-w-xl items-center gap-2 rounded-full border border-border bg-card p-1.5 pl-4 shadow-soft focus-within:border-primary">
+        <form action={href(locale, "/courses")} method="get" className="mt-5 flex max-w-xl items-center gap-2 search-field p-1.5 pl-4">
           {difficulty && <input type="hidden" name="level" value={difficulty} />}
           <Search className="size-4 shrink-0 text-primary" />
           <input name="q" defaultValue={q} placeholder={t.courses.search} aria-label={t.courses.search} className="h-10 min-w-0 flex-1 bg-transparent outline-none" />
