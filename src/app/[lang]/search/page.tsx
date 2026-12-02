@@ -37,7 +37,7 @@ export default async function SearchPage({ params, searchParams }: PageProps<"/[
   return (
     <>
       <PageHero title={t.ui.search} crumbs={[{ label: t.nav.home, href: href(lang, "/") }, { label: t.ui.search }]} narrow>
-        <form action={href(lang, "/search")} method="get" className="mt-6 flex items-center gap-2 rounded-full border border-border bg-card p-1.5 pl-5 shadow-soft focus-within:border-primary">
+        <form action={href(lang, "/search")} method="get" className="mt-6 flex items-center gap-2 search-field p-1.5 pl-5">
           <Search className="size-5 shrink-0 text-primary" />
           <input name="q" defaultValue={q} placeholder={t.ui.searchPlaceholder} aria-label={t.ui.search} className="h-11 min-w-0 flex-1 bg-transparent outline-none" enterKeyHint="search" />
           <button type="submit" className="rounded-full bg-primary px-5 py-2.5 font-semibold text-primary-foreground">

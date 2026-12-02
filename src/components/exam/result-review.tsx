@@ -220,7 +220,7 @@ function SaveQuestion({ id, initial, t, loginHref }: { id: string; initial: bool
       }
       aria-pressed={saved}
       className={cn(
-        "inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-semibold transition",
+        "inline-flex min-h-9 items-center gap-1.5 rounded-full border px-3.5 text-xs font-semibold transition",
         saved ? "border-accent bg-accent-soft text-warning" : "border-border text-muted-foreground hover:border-primary/40 hover:text-primary",
       )}
     >

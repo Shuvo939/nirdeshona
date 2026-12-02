@@ -1,5 +1,7 @@
 "use client";
 
+import { useParams } from "next/navigation";
+
 import { Eye, EyeOff } from "lucide-react";
 import Link from "next/link";
 import { useRef, useState } from "react";
@@ -20,12 +22,15 @@ export const fieldClass = "w-full rounded-2xl border border-border bg-background
 
 export function PasswordInput({ name, autoComplete, label }: { name: string; autoComplete: string; label: string }) {
   const [show, setShow] = useState(false);
+  const bn = useParams<{ lang?: string }>().lang !== "en";
+  const showLabel = bn ? "পাসওয়ার্ড দেখুন" : "Show password";
+  const hideLabel = bn ? "পাসওয়ার্ড লুকান" : "Hide password";
   return (
     <label className="flex flex-col gap-1.5 text-sm font-medium">
       {label}
       <span className="relative">
         <input name={name} type={show ? "text" : "password"} required minLength={8} maxLength={128} autoComplete={autoComplete} className={`${fieldClass} pr-12`} />
-        <button type="button" onClick={() => setShow((s) => !s)} className="absolute inset-y-0 right-3 grid place-items-center text-muted-foreground" aria-label="show password">
+        <button type="button" onClick={() => setShow((s) => !s)} className="absolute inset-y-0 right-1 my-auto grid size-10 place-items-center rounded-full text-muted-foreground hover:bg-muted hover:text-foreground" aria-label={show ? hideLabel : showLabel} aria-pressed={show}>
           {show ? <EyeOff className="size-5" /> : <Eye className="size-5" />}
         </button>
       </span>

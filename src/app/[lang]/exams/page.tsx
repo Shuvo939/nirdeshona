@@ -74,7 +74,7 @@ export default async function ExamsPage({ params, searchParams }: PageProps<"/[l
         }
       >
         <HeroStats items={[{ icon: <ClipboardCheck className="size-4" />, label: `${formatNumber(totalExams, locale)} ${t.exams.title}` }]} />
-        <form action={href(locale, "/exams")} method="get" className="mt-5 flex max-w-xl items-center gap-2 rounded-full border border-border bg-card p-1.5 pl-4 shadow-soft focus-within:border-primary">
+        <form action={href(locale, "/exams")} method="get" className="mt-5 flex max-w-xl items-center gap-2 search-field p-1.5 pl-4">
           {level && <input type="hidden" name="level" value={level} />}
           {subject && <input type="hidden" name="subject" value={subject} />}
           <Search className="size-4 shrink-0 text-primary" />
@@ -142,11 +142,11 @@ export default async function ExamsPage({ params, searchParams }: PageProps<"/[l
           </nav>
           {subjectChips.length > 1 && (
             <nav aria-label={t.exams.filterSubject} className="no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4 pb-1">
-              <Link href={qs({ subject: undefined })} className={cn(chip(!subject), "py-1.5 text-xs")}>
+              <Link href={qs({ subject: undefined })} className={cn(chip(!subject), "min-h-9 py-1.5 text-xs")}>
                 {t.exams.filterSubject}: {t.exams.all}
               </Link>
               {subjectChips.map((s) => (
-                <Link key={s.id} href={qs({ subject: s.id })} className={cn(chip(subject === s.id), "py-1.5 text-xs")}>
+                <Link key={s.id} href={qs({ subject: s.id })} className={cn(chip(subject === s.id), "min-h-9 py-1.5 text-xs")}>
                   {s.name}
                 </Link>
               ))}

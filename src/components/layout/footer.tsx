@@ -31,12 +31,12 @@ export async function Footer({ locale }: { locale: Locale }) {
   ];
 
   const heading = "mb-4 text-sm font-semibold text-brand-deep";
-  const link = "text-[0.95rem] text-muted-foreground transition hover:text-primary";
+  const link = "inline-flex min-h-8 items-center text-[0.95rem] text-muted-foreground transition hover:text-primary";
 
   return (
-    <footer className="mt-20 border-t border-border bg-surface print:hidden">
-      <div className="mx-auto grid max-w-7xl gap-10 px-4 py-12 sm:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1fr]">
-        <div>
+    <footer className="mt-12 border-t sm:mt-20 border-border bg-surface print:hidden">
+      <div className="mx-auto grid max-w-7xl grid-cols-2 gap-x-6 gap-y-9 px-4 py-10 sm:py-12 lg:grid-cols-[1.4fr_1fr_1fr_1fr] lg:gap-10">
+        <div className="col-span-2 lg:col-span-1">
           <Link href={href(locale, "/")} className="inline-flex items-center gap-2.5">
             <BrandMark className="size-10" />
             <span className="font-display text-2xl text-brand-deep">{t.brand}</span>
@@ -66,7 +66,7 @@ export async function Footer({ locale }: { locale: Locale }) {
 
         <nav aria-label={t.ui.explore}>
           <p className={heading}>{t.ui.explore}</p>
-          <ul className="flex flex-col gap-2.5">
+          <ul className="flex flex-col gap-1">
             {explore.map((n) => (
               <li key={n.href}>
                 <Link href={href(locale, n.href)} className={link}>
@@ -79,7 +79,7 @@ export async function Footer({ locale }: { locale: Locale }) {
 
         <nav aria-label={t.ui.help}>
           <p className={heading}>{t.ui.help}</p>
-          <ul className="flex flex-col gap-2.5">
+          <ul className="flex flex-col gap-1">
             {help.map((n) => (
               <li key={n.href}>
                 <Link href={href(locale, n.href)} className={link}>
@@ -90,9 +90,9 @@ export async function Footer({ locale }: { locale: Locale }) {
           </ul>
         </nav>
 
-        <div>
+        <div className="col-span-2 lg:col-span-1">
           <p className={heading}>{t.footer.services}</p>
-          <ul className="flex flex-col gap-2.5">
+          <ul className="flex flex-col gap-1">
             {services.map((s) => (
               <li key={s.key}>
                 <a href={s.href} className={`${link} inline-flex items-center gap-1.5`}>
