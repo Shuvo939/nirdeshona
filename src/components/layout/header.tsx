@@ -1,62 +1,169 @@
+import { ChevronDown, ClipboardCheck } from "lucide-react";
 import Link from "next/link";
 
+import { SearchButton, SearchDialog } from "@/components/search/search-dialog";
+import { ThemeToggle } from "@/components/theme/theme";
+import { Icon } from "@/components/ui/icon";
 import { mainNav } from "@/config/site";
 import { getSessionUser, roleAtLeast } from "@/lib/auth/session";
+import { getNavTree, type NavSection } from "@/lib/content/queries";
 import type { Locale } from "@/lib/i18n/config";
 import { getDict } from "@/lib/i18n/dict";
 import { href } from "@/lib/utils";
 
+import { BrandMark } from "./brand";
 import { LangSwitch } from "./lang-switch";
-import { MobileMenu } from "./mobile-menu";
+import { MobileMenu, type DrawerSection } from "./mobile-menu";
+import { NavProgress } from "./nav-progress";
 import { UserMenu } from "./user-menu";
 
 export async function Header({ locale }: { locale: Locale }) {
   const t = getDict(locale);
-  const user = await getSessionUser();
-  const links = mainNav.map((n) => ({ href: href(locale, n.href), label: locale === "bn" ? n.bn : n.en }));
+  const bn = locale === "bn";
+  const [user, tree] = await Promise.all([getSessionUser(), getNavTree()]);
   const isStaff = !!user && roleAtLeast(user.role, "teacher");
 
+  // Sections come from the database; the static list keeps the menu usable if it is empty.
+  const sections: NavSection[] = tree.length
+    ? tree
+    : mainNav
+        .filter((n) => n.href !== "/exams")
+        .map((n) => ({ slug: n.href.slice(1), nameBn: n.bn, nameEn: n.en, taglineBn: null, taglineEn: null, icon: null, categories: [] }));
+
+  const drawer: DrawerSection[] = sections.map((s) => ({
+    href: href(locale, `/${s.slug}`),
+    label: bn ? s.nameBn : s.nameEn,
+    icon: s.icon,
+    children: s.categories.map((c) => ({ href: href(locale, `/${s.slug}/${c.slug}`), label: bn ? c.nameBn : c.nameEn })),
+  }));
+
+  const searchLabels = {
+    search: t.ui.search,
+    placeholder: t.ui.searchPlaceholder,
+    hint: t.ui.searchHint,
+    empty: t.ui.searchEmpty,
+    all: t.ui.searchAll,
+    searching: t.ui.searching,
+    close: t.ui.close,
+    kinds: t.ui.kinds,
+  };
+
   return (
-    <header className="sticky top-0 z-40 border-b border-border bg-card/95 backdrop-blur">
-      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-3 px-4">
-        <div className="flex items-center gap-2 lg:hidden">
-          <MobileMenu links={links} label={t.nav.menu} locale={locale} />
-        </div>
-
-        <Link href={href(locale, "/")} className="flex items-center gap-2" aria-label={t.brand}>
-          <span className="grid size-9 place-items-center rounded-xl bg-primary text-lg font-bold text-primary-foreground">ন</span>
-          <span className="text-xl font-bold text-brand-deep">{t.brand}</span>
-        </Link>
-
-        <nav className="hidden items-center gap-1 lg:flex" aria-label="main">
-          {links.map((l) => (
-            <Link key={l.href} href={l.href} className="rounded-full px-3 py-1.5 text-[0.95rem] font-medium text-foreground/80 hover:bg-secondary hover:text-primary">
-              {l.label}
-            </Link>
-          ))}
-        </nav>
-
-        <div className="flex items-center gap-2">
-          <LangSwitch locale={locale} />
-          {user ? (
-            <UserMenu
-              name={user.name}
-              image={user.image}
-              links={[
-                { href: href(locale, "/dashboard"), label: t.nav.dashboard },
-                { href: href(locale, "/account"), label: t.nav.profile },
-                ...(isStaff ? [{ href: href(locale, "/admin"), label: t.nav.admin }] : []),
-              ]}
-              logoutLabel={t.nav.logout}
-              homeHref={href(locale, "/")}
+    <>
+      <a href="#main" className="sr-only z-[80] rounded-full bg-primary px-4 py-2 text-primary-foreground focus:not-sr-only focus:fixed focus:left-3 focus:top-3">
+        {t.ui.skip}
+      </a>
+      <NavProgress />
+      <header className="sticky top-0 z-40 border-b border-border/80 bg-background/85 backdrop-blur-md supports-[backdrop-filter]:bg-background/75">
+        <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-2 px-3 sm:px-4 lg:gap-6">
+          <div className="flex items-center gap-1 lg:hidden">
+            <MobileMenu
+              locale={locale}
+              sections={drawer}
+              examsHref={href(locale, "/exams")}
+              user={user ? { name: user.name, image: user.image } : null}
+              loginHref={href(locale, "/login")}
+              signupHref={href(locale, "/signup")}
+              labels={{
+                menu: t.nav.menu,
+                close: t.ui.close,
+                exams: t.nav.exams,
+                login: t.nav.login,
+                signup: t.nav.signup,
+                theme: t.ui.theme,
+                search: t.ui.searchPlaceholder,
+                dashboard: t.nav.dashboard,
+                allTopics: t.ui.allTopics,
+                brand: t.brand,
+              }}
             />
-          ) : (
-            <Link href={href(locale, "/login")} className="rounded-full bg-primary px-4 py-1.5 text-sm font-semibold text-primary-foreground hover:bg-brand-deep">
-              {t.nav.login}
+          </div>
+
+          <Link href={href(locale, "/")} className="flex shrink-0 items-center gap-2" aria-label={t.brand}>
+            <BrandMark className="size-8 sm:size-9" />
+            <span className="font-display text-[1.2rem] leading-none text-brand-deep sm:text-[1.35rem]">{t.brand}</span>
+          </Link>
+
+          <nav className="relative hidden flex-1 items-center justify-center gap-0.5 lg:flex" aria-label="main">
+            {sections.map((s) => (
+              <div key={s.slug} className="group">
+                <Link
+                  href={href(locale, `/${s.slug}`)}
+                  className="flex items-center gap-1 rounded-full px-3 py-2 text-[0.95rem] font-medium text-foreground/80 transition hover:bg-muted hover:text-primary"
+                >
+                  {bn ? s.nameBn : s.nameEn}
+                  {s.categories.length > 0 && <ChevronDown className="size-3.5 opacity-60 transition group-hover:rotate-180" />}
+                </Link>
+                {s.categories.length > 0 && <MegaPanel s={s} locale={locale} allLabel={t.ui.allTopics} />}
+              </div>
+            ))}
+            <Link
+              href={href(locale, "/exams")}
+              className="ml-1 flex items-center gap-1.5 rounded-full bg-secondary px-3.5 py-2 text-[0.95rem] font-semibold text-primary transition hover:bg-primary hover:text-primary-foreground"
+            >
+              <ClipboardCheck className="size-4" /> {t.nav.exams}
             </Link>
-          )}
+          </nav>
+
+          <div className="flex shrink-0 items-center sm:gap-1">
+            <SearchButton label={t.ui.search} />
+            <ThemeToggle labels={{ dark: t.ui.dark, light: t.ui.light }} className="hidden sm:grid" />
+            <LangSwitch locale={locale} />
+            {user ? (
+              <UserMenu
+                name={user.name}
+                image={user.image}
+                links={[
+                  { href: href(locale, "/dashboard"), label: t.nav.dashboard },
+                  { href: href(locale, "/account"), label: t.nav.profile },
+                  ...(isStaff ? [{ href: href(locale, "/admin"), label: t.nav.admin }] : []),
+                ]}
+                logoutLabel={t.nav.logout}
+                homeHref={href(locale, "/")}
+              />
+            ) : (
+              <Link
+                href={href(locale, "/login")}
+                className="ml-0.5 whitespace-nowrap rounded-full bg-primary px-3 py-2 text-sm font-semibold text-primary-foreground shadow-soft transition hover:bg-brand-deep sm:px-4 dark:hover:bg-primary/85"
+              >
+                {t.nav.login}
+              </Link>
+            )}
+          </div>
         </div>
+      </header>
+      <SearchDialog locale={locale} labels={searchLabels} />
+    </>
+  );
+}
+
+function MegaPanel({ s, locale, allLabel }: { s: NavSection; locale: Locale; allLabel: string }) {
+  const bn = locale === "bn";
+  const cats = s.categories.slice(0, 10);
+  const tagline = bn ? s.taglineBn : s.taglineEn;
+  return (
+    <div className="invisible absolute left-1/2 top-full z-50 -translate-x-1/2 pt-2 opacity-0 transition duration-150 group-focus-within:visible group-focus-within:opacity-100 group-hover:visible group-hover:opacity-100">
+      <div className="flex w-[36rem] overflow-hidden rounded-3xl border border-border bg-card shadow-float">
+        <Link href={href(locale, `/${s.slug}`)} className="flex w-52 shrink-0 flex-col justify-between bg-secondary/70 p-5 hover:bg-secondary">
+          <span>
+            <span className="grid size-11 place-items-center rounded-2xl bg-card text-primary shadow-soft">
+              <Icon name={s.icon} section={s.slug} className="size-5" />
+            </span>
+            <span className="mt-3 block font-display text-xl text-brand-deep">{bn ? s.nameBn : s.nameEn}</span>
+            {tagline && <span className="mt-1 block text-sm leading-relaxed text-muted-foreground">{tagline}</span>}
+          </span>
+          <span className="mt-4 text-sm font-semibold text-primary">{allLabel} →</span>
+        </Link>
+        <ul className="grid flex-1 grid-cols-2 content-start gap-1 p-3">
+          {cats.map((c) => (
+            <li key={c.slug}>
+              <Link href={href(locale, `/${s.slug}/${c.slug}`)} className="block rounded-xl px-3 py-2 text-[0.93rem] text-foreground/85 hover:bg-muted hover:text-primary">
+                {bn ? c.nameBn : c.nameEn}
+              </Link>
+            </li>
+          ))}
+        </ul>
       </div>
-    </header>
+    </div>
   );
 }

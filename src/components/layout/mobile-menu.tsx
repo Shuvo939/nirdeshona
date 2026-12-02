@@ -1,10 +1,31 @@
 "use client";
 
-import { Menu, X } from "lucide-react";
+import { ChevronDown, ClipboardCheck, LayoutDashboard, Menu, X } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
+
+import { openSearch, SearchBar } from "@/components/search/search-dialog";
+import { ThemeSwitch } from "@/components/theme/theme";
+import { Icon } from "@/components/ui/icon";
+import { cn } from "@/lib/utils";
+
+import { BrandMark } from "./brand";
+
+export type DrawerSection = { href: string; label: string; icon: string | null; children: { href: string; label: string }[] };
+type Labels = {
+  menu: string;
+  close: string;
+  exams: string;
+  login: string;
+  signup: string;
+  theme: string;
+  search: string;
+  dashboard: string;
+  allTopics: string;
+  brand: string;
+};
 
 const noop = () => () => {};
 
@@ -13,8 +34,25 @@ const noop = () => () => {};
  * backdrop-blur, and a backdrop-filter makes `position: fixed` children size to the
  * header instead of the screen — which hid the menu items.
  */
-export function MobileMenu({ links, label, locale }: { links: { href: string; label: string }[]; label: string; locale: string }) {
+export function MobileMenu({
+  locale,
+  sections,
+  examsHref,
+  user,
+  loginHref,
+  signupHref,
+  labels,
+}: {
+  locale: string;
+  sections: DrawerSection[];
+  examsHref: string;
+  user: { name: string; image?: string | null } | null;
+  loginHref: string;
+  signupHref: string;
+  labels: Labels;
+}) {
   const [open, setOpen] = useState(false);
+  const [expanded, setExpanded] = useState<string | null>(null);
   const pathname = usePathname();
   const mounted = useSyncExternalStore(noop, () => true, () => false);
 
@@ -30,50 +68,159 @@ export function MobileMenu({ links, label, locale }: { links: { href: string; la
     };
   }, [open]);
 
+  const show = () => {
+    // Open the section the reader is in.
+    setExpanded(sections.find((s) => pathname === s.href || pathname.startsWith(`${s.href}/`))?.href ?? null);
+    setOpen(true);
+  };
+  const close = () => setOpen(false);
+  const tab = open ? 0 : -1;
+  const isActive = (h: string) => pathname === h || pathname.startsWith(`${h}/`);
+
   const drawer = (
-    <div className={`fixed inset-0 z-[60] lg:hidden ${open ? "" : "pointer-events-none"}`} role="dialog" aria-modal="true" aria-label={label} aria-hidden={!open}>
+    <div className={cn("fixed inset-0 z-[60] lg:hidden", !open && "pointer-events-none")} role="dialog" aria-modal="true" aria-label={labels.menu} aria-hidden={!open}>
       <button
         type="button"
-        aria-label="close"
-        tabIndex={open ? 0 : -1}
-        className={`absolute inset-0 bg-black/40 transition-opacity duration-200 ${open ? "opacity-100" : "opacity-0"}`}
-        onClick={() => setOpen(false)}
+        aria-label={labels.close}
+        tabIndex={tab}
+        className={cn("absolute inset-0 bg-black/45 transition-opacity duration-200", open ? "opacity-100" : "opacity-0")}
+        onClick={close}
       />
       <div
-        className={`absolute inset-y-0 left-0 flex h-dvh w-[84%] max-w-xs flex-col bg-card shadow-2xl transition-transform duration-200 ease-out ${open ? "translate-x-0" : "-translate-x-full"}`}
+        className={cn(
+          "absolute inset-y-0 left-0 flex h-dvh w-[86%] max-w-sm flex-col bg-card shadow-2xl transition-transform duration-250 ease-out",
+          open ? "translate-x-0" : "-translate-x-full",
+        )}
       >
         <div className="flex h-16 shrink-0 items-center justify-between border-b border-border px-4">
-          <span className="flex items-center gap-2">
-            <span className="grid size-8 place-items-center rounded-xl bg-primary text-base font-bold text-primary-foreground">ন</span>
-            <span className="text-lg font-bold text-brand-deep">{locale === "bn" ? "নির্দেশনা" : "Nirdeshona"}</span>
-          </span>
-          <button type="button" onClick={() => setOpen(false)} aria-label="close" tabIndex={open ? 0 : -1} className="grid size-10 place-items-center rounded-full hover:bg-secondary">
+          <Link href={`/${locale}`} onClick={close} tabIndex={tab} className="flex items-center gap-2.5">
+            <BrandMark className="size-8" />
+            <span className="font-display text-xl text-brand-deep">{labels.brand}</span>
+          </Link>
+          <button type="button" onClick={close} aria-label={labels.close} tabIndex={tab} className="grid size-10 place-items-center rounded-full hover:bg-muted">
             <X className="size-5" />
           </button>
         </div>
-        <nav className="flex flex-1 flex-col gap-1 overflow-y-auto p-3">
-          {links.map((l) => {
-            const active = pathname === l.href || pathname.startsWith(`${l.href}/`);
+
+        <div className="px-4 pt-4">
+          <SearchBar
+            placeholder={labels.search}
+            onOpen={() => {
+              close();
+              // Let the drawer release the scroll lock before the dialog takes it.
+              setTimeout(openSearch, 60);
+            }}
+          />
+        </div>
+
+        <nav className="flex flex-1 flex-col gap-1 overflow-y-auto overscroll-contain p-3">
+          {sections.map((s) => {
+            const exp = expanded === s.href;
             return (
-              <Link
-                key={l.href}
-                href={l.href}
-                onClick={() => setOpen(false)}
-                tabIndex={open ? 0 : -1}
-                className={`rounded-xl px-4 py-3 text-base font-medium ${active ? "bg-secondary text-primary" : "text-foreground hover:bg-muted"}`}
-              >
-                {l.label}
-              </Link>
+              <div key={s.href} className={cn("rounded-2xl", exp && "bg-muted/60")}>
+                <div className="flex items-center">
+                  <Link
+                    href={s.href}
+                    onClick={close}
+                    tabIndex={tab}
+                    className={cn("flex flex-1 items-center gap-3 rounded-2xl px-3 py-3 text-base font-medium", isActive(s.href) ? "text-primary" : "text-foreground")}
+                  >
+                    <span className={cn("grid size-9 place-items-center rounded-xl", isActive(s.href) ? "bg-primary text-primary-foreground" : "bg-secondary text-primary")}>
+                      <Icon name={s.icon} section={s.href.split("/").pop()} className="size-[1.1rem]" />
+                    </span>
+                    {s.label}
+                  </Link>
+                  {s.children.length > 0 && (
+                    <button
+                      type="button"
+                      tabIndex={tab}
+                      aria-expanded={exp}
+                      aria-label={s.label}
+                      onClick={() => setExpanded(exp ? null : s.href)}
+                      className="mr-1 grid size-10 place-items-center rounded-full text-muted-foreground hover:bg-card"
+                    >
+                      <ChevronDown className={cn("size-5 transition", exp && "rotate-180")} />
+                    </button>
+                  )}
+                </div>
+                {exp && (
+                  <ul className="animate-menu-in flex flex-col gap-0.5 pb-2 pl-[3.6rem] pr-3">
+                    {s.children.map((c) => (
+                      <li key={c.href}>
+                        <Link
+                          href={c.href}
+                          onClick={close}
+                          tabIndex={tab}
+                          className={cn("block rounded-xl px-3 py-2 text-[0.95rem]", isActive(c.href) ? "bg-card font-semibold text-primary" : "text-foreground/80 hover:bg-card")}
+                        >
+                          {c.label}
+                        </Link>
+                      </li>
+                    ))}
+                    <li>
+                      <Link href={s.href} onClick={close} tabIndex={tab} className="block px-3 py-2 text-sm font-semibold text-primary">
+                        {labels.allTopics} →
+                      </Link>
+                    </li>
+                  </ul>
+                )}
+              </div>
             );
           })}
+
+          <Link
+            href={examsHref}
+            onClick={close}
+            tabIndex={tab}
+            className="mt-1 flex items-center gap-3 rounded-2xl bg-secondary px-3 py-3 text-base font-semibold text-primary"
+          >
+            <span className="grid size-9 place-items-center rounded-xl bg-primary text-primary-foreground">
+              <ClipboardCheck className="size-[1.1rem]" />
+            </span>
+            {labels.exams}
+          </Link>
+
+          <div className="mt-2 border-t border-border pt-2">
+            <ThemeSwitch label={labels.theme} />
+          </div>
         </nav>
+
+        <div className="shrink-0 border-t border-border p-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
+          {user ? (
+            <Link href={`/${locale}/dashboard`} onClick={close} tabIndex={tab} className="flex items-center gap-3 rounded-2xl bg-muted px-3 py-2.5">
+              <span className="grid size-10 place-items-center overflow-hidden rounded-full bg-accent-soft font-bold text-brand-deep">
+                {user.image ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img src={user.image} alt="" className="size-10 object-cover" />
+                ) : (
+                  user.name.trim().charAt(0).toUpperCase()
+                )}
+              </span>
+              <span className="min-w-0 flex-1">
+                <span className="block truncate font-semibold">{user.name}</span>
+                <span className="flex items-center gap-1 text-sm text-primary">
+                  <LayoutDashboard className="size-3.5" /> {labels.dashboard}
+                </span>
+              </span>
+            </Link>
+          ) : (
+            <div className="grid grid-cols-2 gap-2">
+              <Link href={loginHref} onClick={close} tabIndex={tab} className="rounded-full border border-border py-2.5 text-center font-semibold hover:border-primary hover:text-primary">
+                {labels.login}
+              </Link>
+              <Link href={signupHref} onClick={close} tabIndex={tab} className="rounded-full bg-primary py-2.5 text-center font-semibold text-primary-foreground">
+                {labels.signup}
+              </Link>
+            </div>
+          )}
+        </div>
       </div>
     </div>
   );
 
   return (
     <>
-      <button type="button" onClick={() => setOpen(true)} aria-label={label} aria-expanded={open} className="grid size-10 place-items-center rounded-full hover:bg-secondary">
+      <button type="button" onClick={show} aria-label={labels.menu} aria-expanded={open} className="grid size-10 place-items-center rounded-full hover:bg-muted">
         <Menu className="size-6" />
       </button>
       {mounted && createPortal(drawer, document.body)}

@@ -41,7 +41,7 @@ export function CategoryForm({ sections, category, base, canDelete }: { sections
 function alertError(msg: string) {
   const el = document.createElement("div");
   el.textContent = msg;
-  el.className = "fixed bottom-4 left-1/2 z-50 -translate-x-1/2 rounded-2xl bg-red-50 px-4 py-3 text-sm text-danger shadow-lg";
+  el.className = "fixed bottom-4 left-1/2 z-50 -translate-x-1/2 rounded-2xl bg-danger-soft px-4 py-3 text-sm text-danger shadow-lg";
   document.body.appendChild(el);
   setTimeout(() => el.remove(), 5000);
 }

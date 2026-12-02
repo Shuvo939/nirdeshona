@@ -11,8 +11,9 @@ export function LangSwitch({ locale }: { locale: string }) {
     <Link
       href={target}
       hrefLang={other}
-      className="rounded-full border border-border px-2.5 py-1 text-sm font-semibold text-foreground/80 hover:border-primary hover:text-primary"
+      className="grid h-10 min-w-10 place-items-center rounded-full px-2 text-sm font-semibold text-foreground/75 transition hover:bg-muted hover:text-primary"
       aria-label={other === "en" ? "Switch to English" : "বাংলায় দেখুন"}
+      title={other === "en" ? "English" : "বাংলা"}
     >
       {other === "en" ? "EN" : "বাং"}
     </Link>

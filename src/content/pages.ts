@@ -1,0 +1,320 @@
+/*
+ * Copy for the static pages (about, privacy, terms, FAQ) in both languages.
+ * Kept in code so it is reviewed in PRs; move to the database if editors need to change it often.
+ */
+
+export type PolicySection = { title: string; body: string[] };
+export type PolicyDoc = { title: string; intro: string; summary: string[]; updated: string; sections: PolicySection[] };
+
+const UPDATED = "2026-12-02";
+
+export const privacy: Record<"bn" | "en", PolicyDoc> = {
+  bn: {
+    title: "গোপনীয়তা নীতি",
+    intro: "নির্দেশনা আপনার তথ্য কীভাবে সংগ্রহ, ব্যবহার ও সুরক্ষা করে — সহজ ভাষায়।",
+    updated: UPDATED,
+    summary: [
+      "শুধু সেবা চালাতে যতটুকু দরকার, ততটুকু তথ্যই নিই।",
+      "আপনার তথ্য বিক্রি করি না, বিজ্ঞাপনদাতাকে দিই না।",
+      "লিখিত উত্তর AI দিয়ে মূল্যায়নের সময় নাম, ইমেইল বা অন্য ব্যক্তিগত তথ্য পাঠানো হয় না।",
+      "যেকোনো সময় নিজের তথ্য দেখতে, বদলাতে বা অ্যাকাউন্ট মুছতে অনুরোধ করতে পারেন।",
+    ],
+    sections: [
+      {
+        title: "যে তথ্য আমরা সংগ্রহ করি",
+        body: [
+          "অ্যাকাউন্ট: নাম, ইমেইল, পাসওয়ার্ড (এনক্রিপ্ট করা অবস্থায়) এবং আপনি নিজে দিলে প্রোফাইল ছবি, প্রতিষ্ঠান, শ্রেণি, জেলা ও ফোন নম্বর।",
+          "পরীক্ষা: আপনার দেওয়া উত্তর, সময়, প্রাপ্ত নম্বর, মন্তব্য এবং পরীক্ষার ন্যায্যতা রক্ষায় প্রয়োজনীয় ঘটনা (যেমন ট্যাব বদলানো)।",
+          "যোগাযোগ: যোগাযোগ ফর্মে লেখা বার্তা, নাম ও ইমেইল। অপব্যবহার ঠেকাতে IP ঠিকানার একটি এনক্রিপ্টেড হ্যাশ রাখা হয়, আসল IP নয়।",
+          "কারিগরি: লগইন ধরে রাখতে প্রয়োজনীয় কুকি এবং সাধারণ সার্ভার লগ।",
+        ],
+      },
+      {
+        title: "তথ্য যেভাবে ব্যবহার করি",
+        body: [
+          "অ্যাকাউন্ট চালু রাখা, পরীক্ষা নেওয়া ও ফলাফল দেখানো।",
+          "ইমেইল যাচাই, পাসওয়ার্ড রিসেট ও ফলাফল সংক্রান্ত জরুরি ইমেইল পাঠানো।",
+          "সেবার মান বাড়ানো, ভুল সংশোধন এবং প্রতারণা ও অপব্যবহার প্রতিরোধ।",
+        ],
+      },
+      {
+        title: "AI দিয়ে মূল্যায়ন",
+        body: [
+          "সৃজনশীল বা লিখিত উত্তর মূল্যায়নে আমরা Google Gemini, DeepSeek বা Groq-এর মতো AI সেবা ব্যবহার করি।",
+          "AI-কে শুধু প্রশ্ন, মূল্যায়নের রুব্রিক আর উত্তরের লেখাটুকু পাঠানো হয় — আপনার নাম, ইমেইল বা পরিচয় নয়।",
+          "AI যেখানে নিশ্চিত নয়, সেখানে শিক্ষক উত্তর যাচাই করে নম্বর চূড়ান্ত করেন। প্রতিটি AI মূল্যায়নের রেকর্ড রাখা হয়।",
+        ],
+      },
+      {
+        title: "যাদের সাথে তথ্য শেয়ার হয়",
+        body: [
+          "সেবা চালাতে বিশ্বস্ত অবকাঠামো ব্যবহার করি: Cloudflare (হোস্টিং ও ফাইল সংরক্ষণ), Neon (ডেটাবেস), Resend ও Brevo (ইমেইল)।",
+          "আইনগত বাধ্যবাধকতা ছাড়া আর কারও সাথে আপনার ব্যক্তিগত তথ্য শেয়ার করি না।",
+        ],
+      },
+      {
+        title: "কুকি",
+        body: ["লগইন ধরে রাখা ও নিরাপত্তার জন্য প্রয়োজনীয় কুকি ব্যবহার হয়। ডার্ক মোডের মতো পছন্দ আপনার ব্রাউজারেই সংরক্ষিত থাকে। আমরা বিজ্ঞাপন বা ট্র্যাকিং কুকি ব্যবহার করি না।"],
+      },
+      {
+        title: "সংরক্ষণ ও নিরাপত্তা",
+        body: [
+          "সব সংযোগ HTTPS-এ এনক্রিপ্ট করা। পাসওয়ার্ড কখনো সাধারণ লেখায় রাখা হয় না।",
+          "অ্যাকাউন্ট মুছে ফেললে ব্যক্তিগত তথ্য মুছে ফেলা হয়; পরিসংখ্যানের জন্য নাম-পরিচয়হীন তথ্য থাকতে পারে।",
+        ],
+      },
+      {
+        title: "আপনার অধিকার",
+        body: ["অ্যাকাউন্ট পাতা থেকে নিজের তথ্য দেখা ও বদলানো যায়। তথ্যের কপি বা অ্যাকাউন্ট মুছতে যোগাযোগ পাতা থেকে অনুরোধ করুন।"],
+      },
+      {
+        title: "শিশু-কিশোর ব্যবহারকারী",
+        body: ["স্কুলশিক্ষার্থীরাও নির্দেশনা ব্যবহার করে। ১৮ বছরের কম বয়সীদের অভিভাবকের জানা-শোনায় অ্যাকাউন্ট খোলার পরামর্শ দিই। প্রয়োজনের বেশি তথ্য চাওয়া হয় না।"],
+      },
+      {
+        title: "নীতির পরিবর্তন",
+        body: ["নীতিতে বড় পরিবর্তন হলে সাইটে জানানো হবে। শেষ হালনাগাদের তারিখ এই পাতার উপরে দেওয়া আছে।"],
+      },
+    ],
+  },
+  en: {
+    title: "Privacy policy",
+    intro: "How Nirdeshona collects, uses and protects your information — in plain words.",
+    updated: UPDATED,
+    summary: [
+      "We collect only what the service needs.",
+      "We never sell your data or share it with advertisers.",
+      "When AI grades a written answer, your name, email or other personal data is not sent.",
+      "You can view, change or ask us to delete your data at any time.",
+    ],
+    sections: [
+      {
+        title: "What we collect",
+        body: [
+          "Account: name, email, password (stored encrypted) and, if you add them, profile photo, institution, class, district and phone.",
+          "Exams: your answers, timing, scores, feedback and events needed to keep exams fair (such as switching tabs).",
+          "Contact: the message, name and email you send. A salted hash of your IP address — not the address itself — is kept to stop abuse.",
+          "Technical: cookies needed to keep you signed in, and standard server logs.",
+        ],
+      },
+      { title: "How we use it", body: ["To run your account, exams and results.", "To send verification, password reset and result emails.", "To improve the service, fix mistakes and prevent fraud and abuse."] },
+      {
+        title: "AI grading",
+        body: [
+          "Written answers are graded with AI services such as Google Gemini, DeepSeek or Groq.",
+          "Only the question, the grading rubric and the answer text are sent — never your name, email or identity.",
+          "When the AI is unsure, a teacher reviews the answer and finalises the marks. Every AI grade is recorded.",
+        ],
+      },
+      {
+        title: "Who we share it with",
+        body: ["Trusted infrastructure: Cloudflare (hosting, file storage), Neon (database), Resend and Brevo (email).", "We do not share personal data with anyone else unless the law requires it."],
+      },
+      { title: "Cookies", body: ["We use cookies needed for sign-in and security. Preferences such as dark mode stay in your browser. No advertising or tracking cookies."] },
+      { title: "Storage and security", body: ["All traffic is encrypted over HTTPS. Passwords are never stored in plain text.", "Deleting your account removes your personal data; anonymous statistics may remain."] },
+      { title: "Your rights", body: ["View and edit your data on the account page. To get a copy or delete your account, write to us from the contact page."] },
+      { title: "Young users", body: ["Many school students use Nirdeshona. We recommend that users under 18 sign up with a parent's knowledge. We never ask for more than we need."] },
+      { title: "Changes", body: ["We'll announce significant changes on the site. The date of the last update is shown at the top of this page."] },
+    ],
+  },
+};
+
+export const terms: Record<"bn" | "en", PolicyDoc> = {
+  bn: {
+    title: "ব্যবহারের শর্তাবলি",
+    intro: "নির্দেশনা ব্যবহার করলে আপনি নিচের শর্তগুলো মেনে নিচ্ছেন।",
+    updated: UPDATED,
+    summary: [
+      "লেখাগুলো সাধারণ তথ্যের জন্য — আইনি বা চিকিৎসা পরামর্শের বিকল্প নয়।",
+      "পরীক্ষায় সততা বজায় রাখুন; অসদুপায়ে ফলাফল বাতিল হতে পারে।",
+      "অনুমতি ছাড়া লেখা বা প্রশ্ন হুবহু কপি করে অন্যত্র প্রকাশ করবেন না।",
+    ],
+    sections: [
+      { title: "সেবার ধরন", body: ["নির্দেশনা শিক্ষা, স্বাস্থ্য, আইন, দৃষ্টিভঙ্গি ও দরকারি ডকুমেন্ট বিষয়ে লেখা এবং অনলাইন পরীক্ষার সুবিধা দেয়। সেবা সময়ের সাথে বদলাতে বা উন্নত হতে পারে।"] },
+      {
+        title: "তথ্যের সীমাবদ্ধতা",
+        body: [
+          "আমরা তথ্য যাচাই করে প্রকাশের চেষ্টা করি; আইন ও স্বাস্থ্যের লেখা বিশেষজ্ঞ দিয়ে পর্যালোচনা করা হয়।",
+          "তবুও লেখাগুলো সাধারণ নির্দেশনা — ব্যক্তিগত পরিস্থিতিতে একজন আইনজীবী, চিকিৎসক বা সংশ্লিষ্ট বিশেষজ্ঞের পরামর্শ নিন।",
+          "সরকারি নিয়ম বা ফি বদলে যেতে পারে; চূড়ান্ত সিদ্ধান্তের আগে সংশ্লিষ্ট সরকারি উৎস দেখে নিন।",
+        ],
+      },
+      {
+        title: "অ্যাকাউন্ট",
+        body: ["সঠিক তথ্য দিয়ে অ্যাকাউন্ট খুলুন এবং পাসওয়ার্ড গোপন রাখুন। আপনার অ্যাকাউন্টে যা ঘটে তার দায়িত্ব আপনার।", "অন্যের অ্যাকাউন্ট ব্যবহার বা একাধিক ভুয়া অ্যাকাউন্ট খোলা নিষেধ।"],
+      },
+      {
+        title: "পরীক্ষা ও মূল্যায়ন",
+        body: [
+          "সময় সার্ভারের ঘড়িতে গণনা হয়; সময় শেষ হলে উত্তর স্বয়ংক্রিয়ভাবে জমা হয়।",
+          "লিখিত উত্তর AI ও শিক্ষক মিলে মূল্যায়ন করেন। মূল্যায়ন নিয়ে আপত্তি থাকলে যোগাযোগ পাতা থেকে জানান।",
+          "অসদুপায় (অন্যের সাহায্য, স্ক্রিপ্ট, একাধিক অ্যাকাউন্ট) ধরা পড়লে ফলাফল বাতিল ও অ্যাকাউন্ট স্থগিত হতে পারে।",
+        ],
+      },
+      { title: "মেধাস্বত্ব", body: ["লেখা, প্রশ্ন, ডিজাইন ও লোগো নির্দেশনার। ব্যক্তিগত পড়াশোনায় ব্যবহার করতে পারেন; উৎস উল্লেখ করে ছোট অংশ উদ্ধৃত করা যায়। বাণিজ্যিক ব্যবহারে লিখিত অনুমতি লাগবে।"] },
+      { title: "গ্রহণযোগ্য ব্যবহার", body: ["সাইটের নিরাপত্তা ভাঙার চেষ্টা, স্বয়ংক্রিয়ভাবে তথ্য সংগ্রহ (scraping), স্প্যাম বা আপত্তিকর কনটেন্ট পোস্ট করা নিষেধ।"] },
+      { title: "দায়মুক্তি", body: ["সেবা যেমন আছে তেমনভাবে দেওয়া হয়। কারিগরি সমস্যা বা তথ্যের ভুলের কারণে ক্ষতির জন্য আইন যতটুকু অনুমতি দেয় তার বেশি দায় নির্দেশনার নয়।"] },
+      { title: "পরিবর্তন ও যোগাযোগ", body: ["শর্ত বদলালে এই পাতায় হালনাগাদ হবে। প্রশ্ন থাকলে যোগাযোগ পাতা থেকে লিখুন। এই শর্তাবলি বাংলাদেশের আইন অনুযায়ী পরিচালিত।"] },
+    ],
+  },
+  en: {
+    title: "Terms of use",
+    intro: "By using Nirdeshona you agree to the terms below.",
+    updated: UPDATED,
+    summary: ["Articles are general information — not a substitute for legal or medical advice.", "Be honest in exams; cheating can void your results.", "Don't republish our articles or questions without permission."],
+    sections: [
+      { title: "The service", body: ["Nirdeshona provides articles on education, health, law, perspective and useful documents, plus online exams. The service may change and improve over time."] },
+      {
+        title: "Limits of the information",
+        body: [
+          "We check facts before publishing; legal and health articles are reviewed by experts.",
+          "Still, articles are general guidance — for your own situation, consult a lawyer, doctor or other qualified expert.",
+          "Government rules and fees change; check the official source before making a final decision.",
+        ],
+      },
+      { title: "Accounts", body: ["Use accurate details and keep your password secret. You are responsible for activity on your account.", "Using someone else's account or creating fake accounts is not allowed."] },
+      {
+        title: "Exams and grading",
+        body: [
+          "Time is kept by the server; answers are submitted automatically when time runs out.",
+          "Written answers are graded by AI together with teachers. If you disagree with a grade, tell us via the contact page.",
+          "Cheating (outside help, scripts, multiple accounts) can void results and suspend the account.",
+        ],
+      },
+      { title: "Intellectual property", body: ["Articles, questions, design and logo belong to Nirdeshona. Personal study use is fine, and short quotes with attribution are welcome. Commercial use needs written permission."] },
+      { title: "Acceptable use", body: ["Don't try to break the site's security, scrape content automatically, spam or post offensive content."] },
+      { title: "Disclaimer", body: ["The service is provided as is. To the extent the law allows, Nirdeshona is not liable for losses caused by technical problems or errors in the information."] },
+      { title: "Changes and contact", body: ["Changes will be published on this page. Questions? Write to us from the contact page. These terms are governed by the laws of Bangladesh."] },
+    ],
+  },
+};
+
+export const faq: Record<"bn" | "en", { title: string; intro: string; groups: { title: string; items: { q: string; a: string }[] }[] }> = {
+  bn: {
+    title: "সাধারণ জিজ্ঞাসা",
+    intro: "নির্দেশনা ব্যবহার নিয়ে সবচেয়ে বেশি যেসব প্রশ্ন আসে।",
+    groups: [
+      {
+        title: "সাধারণ",
+        items: [
+          { q: "নির্দেশনা কী?", a: "নির্দেশনা একটি বাংলা প্ল্যাটফর্ম — শিক্ষা, স্বাস্থ্য, আইন, আধুনিক জীবন ও দরকারি ডকুমেন্ট নিয়ে নির্ভরযোগ্য লেখা, আর নিজেকে যাচাইয়ের অনলাইন পরীক্ষা।" },
+          { q: "এটা কি বিনামূল্যে?", a: "হ্যাঁ। লেখা পড়া, ডকুমেন্ট ডাউনলোড আর প্র্যাকটিস পরীক্ষা বিনামূল্যে।" },
+          { q: "ইংরেজিতে পড়া যাবে?", a: "হেডারের EN বোতাম চাপলে ইংরেজি সংস্করণে যাবেন। সব লেখা এখনো দুই ভাষায় নেই, ধীরে ধীরে যোগ হচ্ছে।" },
+        ],
+      },
+      {
+        title: "অ্যাকাউন্ট",
+        items: [
+          { q: "অ্যাকাউন্ট খুলতে কী লাগে?", a: "নাম, ইমেইল আর একটি পাসওয়ার্ড। ইমেইলে পাঠানো লিংকে ক্লিক করে অ্যাকাউন্ট চালু করুন। Google দিয়েও লগইন করা যায়।" },
+          { q: "নিশ্চিতকরণ ইমেইল পাইনি।", a: "স্প্যাম/প্রমোশন ফোল্ডার দেখুন। কয়েক মিনিট পরও না এলে যোগাযোগ পাতা থেকে জানান।" },
+          { q: "পাসওয়ার্ড ভুলে গেছি।", a: "লগইন পাতার “পাসওয়ার্ড ভুলে গেছেন?” থেকে রিসেট লিংক নিন।" },
+        ],
+      },
+      {
+        title: "পরীক্ষা",
+        items: [
+          { q: "লাইভ আর প্র্যাকটিস পরীক্ষার পার্থক্য কী?", a: "লাইভ পরীক্ষা নির্দিষ্ট সময়ে একবার দেওয়া যায়, ফলাফল নির্দিষ্ট সময়ে প্রকাশ হয়। প্র্যাকটিস যেকোনো সময়, একাধিকবার দেওয়া যায়।" },
+          { q: "ইন্টারনেট চলে গেলে কী হবে?", a: "উত্তর আপনার ডিভাইসে সংরক্ষিত থাকে এবং সংযোগ ফিরলে জমা হয়। তবে সময় সার্ভারের ঘড়িতে চলতে থাকে।" },
+          { q: "লিখিত উত্তর কে মূল্যায়ন করে?", a: "রুব্রিক ধরে AI প্রথমে মূল্যায়ন করে মন্তব্য দেয়। AI নিশ্চিত না হলে শিক্ষক যাচাই করে নম্বর চূড়ান্ত করেন।" },
+          { q: "নম্বর নিয়ে আপত্তি আছে।", a: "যোগাযোগ পাতায় “পরীক্ষা সংক্রান্ত” বিষয় বেছে পরীক্ষার নাম ও প্রশ্ন উল্লেখ করে লিখুন।" },
+        ],
+      },
+      {
+        title: "লেখা ও তথ্য",
+        items: [
+          { q: "তথ্যগুলো কতটা নির্ভরযোগ্য?", a: "প্রকাশের আগে যাচাই করা হয়; আইন ও স্বাস্থ্যের লেখা বিশেষজ্ঞ পর্যালোচনা করেন। তবুও ব্যক্তিগত বিষয়ে বিশেষজ্ঞের পরামর্শ নিন।" },
+          { q: "লেখায় ভুল পেয়েছি।", a: "প্রতিটি লেখার নিচে “ভুল জানান” লিংক আছে — সেখান থেকে জানালে আমরা যাচাই করে ঠিক করব।" },
+          { q: "আমি কি লিখতে পারি?", a: "লেখক বা শিক্ষক হিসেবে যুক্ত হতে চাইলে যোগাযোগ পাতায় “সহযোগিতা” বিষয়ে লিখুন।" },
+        ],
+      },
+    ],
+  },
+  en: {
+    title: "Frequently asked questions",
+    intro: "The questions we hear most about using Nirdeshona.",
+    groups: [
+      {
+        title: "General",
+        items: [
+          { q: "What is Nirdeshona?", a: "A platform with reliable articles on education, health, law, modern life and useful documents, plus online exams to check yourself." },
+          { q: "Is it free?", a: "Yes. Reading, downloading documents and practice exams are free." },
+          { q: "Can I read in English?", a: "Use the EN button in the header. Not every article is in both languages yet; more are added over time." },
+        ],
+      },
+      {
+        title: "Account",
+        items: [
+          { q: "What do I need to sign up?", a: "A name, email and password. Click the link we email you to activate the account. You can also sign in with Google." },
+          { q: "I didn't get the confirmation email.", a: "Check spam/promotions. If it still hasn't arrived after a few minutes, tell us via the contact page." },
+          { q: "I forgot my password.", a: "Use “Forgot password?” on the login page to get a reset link." },
+        ],
+      },
+      {
+        title: "Exams",
+        items: [
+          { q: "Live vs practice exams?", a: "Live exams run once in a set window and publish results at a set time. Practice exams can be taken any time, as often as you like." },
+          { q: "What if my internet drops?", a: "Your answers are kept on your device and saved when you're back online. The clock keeps running on the server." },
+          { q: "Who grades written answers?", a: "AI grades against a rubric first and gives feedback. When it's unsure, a teacher reviews and finalises the marks." },
+          { q: "I disagree with my marks.", a: "Choose “About exams” on the contact page and mention the exam and question." },
+        ],
+      },
+      {
+        title: "Articles",
+        items: [
+          { q: "How reliable is the information?", a: "We check facts before publishing; legal and health articles are reviewed by experts. For your own case, still consult an expert." },
+          { q: "I found a mistake.", a: "Every article has a “Report a mistake” link at the end — we'll check and fix it." },
+          { q: "Can I write for Nirdeshona?", a: "Write to us from the contact page with the topic “Partnership”." },
+        ],
+      },
+    ],
+  },
+};
+
+export const about = {
+  bn: {
+    title: "নির্দেশনা সম্পর্কে",
+    intro: "জীবনের প্রয়োজনীয় বিষয়ে সহজ, নির্ভরযোগ্য ও ব্যবহারযোগ্য নির্দেশনা — বাংলায়।",
+    mission: "আমাদের লক্ষ্য",
+    missionText:
+      "সঠিক তথ্য আর সঠিক দিকনির্দেশনা পেলে মানুষ ভালো সিদ্ধান্ত নিতে পারে। কিন্তু বাংলায় নির্ভরযোগ্য, গোছানো তথ্য খুঁজে পাওয়া কঠিন। নির্দেশনা সেই শূন্যতা পূরণ করতে চায় — শিক্ষার্থী থেকে চাকরিপ্রার্থী, অভিভাবক থেকে সাধারণ নাগরিক, সবার জন্য।",
+    values: [
+      { t: "নির্ভরযোগ্যতা", d: "প্রতিটি লেখা যাচাই করা হয়; আইন ও স্বাস্থ্যের লেখা বিশেষজ্ঞ পর্যালোচনা করেন।" },
+      { t: "সহজবোধ্যতা", d: "জটিল বিষয় সহজ ভাষায়, ধাপে ধাপে — যাতে পড়ে সঙ্গে সঙ্গে কাজে লাগানো যায়।" },
+      { t: "ন্যায্য মূল্যায়ন", d: "পরীক্ষায় নিয়মভিত্তিক ও AI মূল্যায়নের সাথে শিক্ষকের যাচাই — স্বচ্ছ আর ব্যাখ্যাসহ।" },
+      { t: "গোপনীয়তা", d: "শুধু প্রয়োজনীয় তথ্য নিই; AI-কে কখনো ব্যক্তিগত তথ্য পাঠাই না।" },
+    ],
+    what: "যা পাবেন",
+    whatItems: [
+      "SSC, HSC, ভর্তি, ক্যারিয়ার ও বিদেশে উচ্চশিক্ষার গাইড",
+      "পুষ্টি, ফিটনেস, স্বাস্থ্য ও যত্নের নির্দেশনা",
+      "আইনি অধিকার ও সরকারি প্রক্রিয়ার সহজ ব্যাখ্যা",
+      "দরকারি ফর্ম ও ডকুমেন্ট এক জায়গায়",
+      "লাইভ ও প্র্যাকটিস পরীক্ষা, AI মূল্যায়নসহ",
+    ],
+    founder: "প্রতিষ্ঠাতা",
+    founderText: "জাহিদুল হক শুভ — ঢাকা বিশ্ববিদ্যালয়ের সমাজবিজ্ঞান বিভাগের শিক্ষার্থী, নির্দেশনার প্রতিষ্ঠাতা ও পরিচালক (২০২২ থেকে)।",
+  },
+  en: {
+    title: "About Nirdeshona",
+    intro: "Simple, reliable and practical guidance for the things that matter in life.",
+    mission: "Our mission",
+    missionText:
+      "With the right information and direction, people make better decisions. Yet reliable, well-organised information in Bangla is hard to find. Nirdeshona fills that gap — for students and job seekers, parents and every citizen.",
+    values: [
+      { t: "Reliability", d: "Every article is checked; legal and health articles are reviewed by experts." },
+      { t: "Clarity", d: "Complex topics in plain language, step by step — ready to use right away." },
+      { t: "Fair grading", d: "Rule-based and AI grading with teacher review — transparent and explained." },
+      { t: "Privacy", d: "We collect only what we need and never send personal data to AI." },
+    ],
+    what: "What you'll find",
+    whatItems: [
+      "Guides for SSC, HSC, admission, careers and studying abroad",
+      "Nutrition, fitness, health and self-care",
+      "Plain explanations of legal rights and government procedures",
+      "Useful forms and documents in one place",
+      "Live and practice exams with AI grading",
+    ],
+    founder: "Founder",
+    founderText: "Jahidul Haque Shuvo — Sociology, University of Dhaka; founder and director of Nirdeshona since 2022.",
+  },
+};

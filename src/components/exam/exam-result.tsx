@@ -56,7 +56,7 @@ export function ExamResult({ locale, view, stems, parents }: { locale: Locale; v
                       const picked = q.response && "pairs" in q.response ? q.response.pairs[o.id] : undefined;
                       const ok = !!picked && picked === o.matchKey;
                       return (
-                        <li key={o.id} className={`rounded-2xl border px-4 py-2.5 ${ok ? "border-success bg-green-50" : "border-danger bg-red-50"}`}>
+                        <li key={o.id} className={`rounded-2xl border px-4 py-2.5 ${ok ? "border-success bg-success-soft" : "border-danger bg-danger-soft"}`}>
                           {o.text} → <b>{picked || "—"}</b>
                           {!ok && <span className="ml-2 text-success">✓ {o.matchKey}</span>}
                         </li>
@@ -71,7 +71,7 @@ export function ExamResult({ locale, view, stems, parents }: { locale: Locale; v
                       return (
                         <li
                           key={o.id}
-                          className={`rounded-2xl border px-4 py-2.5 text-sm ${o.isCorrect ? "border-success bg-green-50" : picked ? "border-danger bg-red-50" : "border-border"}`}
+                          className={`rounded-2xl border px-4 py-2.5 text-sm ${o.isCorrect ? "border-success bg-success-soft" : picked ? "border-danger bg-danger-soft" : "border-border"}`}
                         >
                           {q.type === "true_false" ? (o.text === "true" ? t.true : o.text === "false" ? t.false : o.text) : o.text}
                           {o.isCorrect && <span className="ml-2 font-semibold text-success">✓ {t.correct}</span>}

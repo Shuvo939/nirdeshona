@@ -3,33 +3,75 @@
 @import "@fontsource/hind-siliguri/500.css";
 @import "@fontsource/hind-siliguri/600.css";
 @import "@fontsource/hind-siliguri/700.css";
+@import "@fontsource/tiro-bangla/400.css";
+
+/* Dark mode follows the `dark` class on <html> (set before paint by the theme script). */
+@custom-variant dark (&:where(.dark, .dark *));
 
 /*
  * Design tokens. Never hard-code brand colours in components — use these
  * (emails in lib/email/template.ts keep a copy; keep them in sync).
- * Calm palette: deep teal + warm gold on a cream page with white cards.
+ * Calm, premium look: white/neutral surfaces, deep teal brand, warm gold accent.
  */
 :root {
-  --background: #faf7f0;
-  --foreground: #1c2a2b;
+  --background: #ffffff;
+  --surface: #f6f8f7;
+  --foreground: #0f1d1e;
   --card: #ffffff;
-  --muted: #f2eee4;
-  --muted-foreground: #5d6b6c;
-  --border: #e6e0d2;
+  --muted: #f1f4f3;
+  --muted-foreground: #5a6a6a;
+  --border: #e3e8e7;
   --primary: #0f5e59;
   --primary-foreground: #ffffff;
   --brand-deep: #0a3f3c;
   --accent: #c8922f;
-  --accent-soft: #f6ead2;
-  --secondary: #e4efed;
+  --accent-soft: #fbf1dc;
+  --on-accent: #0a3f3c;
+  --secondary: #e7f1ef;
   --ring: #2f8f87;
   --success: #15803d;
+  --success-soft: #ecf8ef;
   --danger: #b42318;
+  --danger-soft: #fdeeec;
   --warning: #a15c07;
+  --warning-soft: #fdf4e3;
+  --grid-line: 15 94 89;
+  --shadow: 0 1px 2px rgb(16 24 40 / 0.04), 0 1px 3px rgb(16 24 40 / 0.06);
+  --shadow-lg: 0 18px 50px rgb(10 40 38 / 0.12);
+  color-scheme: light;
+}
+
+.dark {
+  --background: #0a1112;
+  --surface: #0d1617;
+  --foreground: #e6eeed;
+  --card: #111b1c;
+  --muted: #162224;
+  --muted-foreground: #92a3a2;
+  --border: #213033;
+  --primary: #3fb3a8;
+  --primary-foreground: #04201e;
+  --brand-deep: #a8e3db;
+  --accent: #e0ac4c;
+  --accent-soft: #2b2313;
+  --on-accent: #1a1405;
+  --secondary: #12302d;
+  --ring: #3fb3a8;
+  --success: #4ade80;
+  --success-soft: #0f2a1a;
+  --danger: #f87171;
+  --danger-soft: #2d1515;
+  --warning: #fbbf24;
+  --warning-soft: #2a2110;
+  --grid-line: 63 179 168;
+  --shadow: 0 1px 2px rgb(0 0 0 / 0.3);
+  --shadow-lg: 0 18px 50px rgb(0 0 0 / 0.45);
+  color-scheme: dark;
 }
 
 @theme inline {
   --color-background: var(--background);
+  --color-surface: var(--surface);
   --color-foreground: var(--foreground);
   --color-card: var(--card);
   --color-muted: var(--muted);
@@ -40,16 +82,29 @@
   --color-brand-deep: var(--brand-deep);
   --color-accent: var(--accent);
   --color-accent-soft: var(--accent-soft);
+  --color-on-accent: var(--on-accent);
   --color-secondary: var(--secondary);
   --color-ring: var(--ring);
   --color-success: var(--success);
+  --color-success-soft: var(--success-soft);
   --color-danger: var(--danger);
+  --color-danger-soft: var(--danger-soft);
   --color-warning: var(--warning);
-  --font-sans: "Hind Siliguri", ui-sans-serif, system-ui, sans-serif;
+  --color-warning-soft: var(--warning-soft);
+  --font-sans: "Hind Siliguri", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-display: "Tiro Bangla", "Hind Siliguri", ui-serif, Georgia, serif;
+  --shadow-soft: var(--shadow);
+  --shadow-float: var(--shadow-lg);
 }
 
 html {
   -webkit-text-size-adjust: 100%;
+  scroll-behavior: smooth;
+}
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
 }
 
 body {
@@ -57,6 +112,7 @@ body {
   color: var(--foreground);
   font-family: var(--font-sans);
   line-height: 1.65;
+  -webkit-font-smoothing: antialiased;
 }
 
 :focus-visible {
@@ -64,29 +120,108 @@ body {
   outline-offset: 2px;
 }
 
-/* Hero background: soft gradient + faint eight-point star pattern. */
+/* Letter spacing breaks Bangla conjuncts: neutralise tracking utilities on Bangla pages. */
+:lang(bn) [class*="tracking-"] {
+  letter-spacing: 0 !important;
+}
+:lang(bn) li.list-decimal,
+:lang(bn) .prose-nd ol {
+  list-style-type: bengali;
+}
+
+/* ---------- Page header backdrop: drafting grid + teal wash, fading downward ---------- */
+.blueprint {
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: var(--surface);
+}
+.blueprint__wash {
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 80%;
+  background:
+    radial-gradient(900px 320px at 85% -10%, rgb(200 146 47 / 0.14), transparent 65%),
+    linear-gradient(to bottom, rgb(var(--grid-line) / 0.1) 0%, rgb(var(--grid-line) / 0.04) 45%, transparent 100%);
+}
+.blueprint__grid {
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(to right, rgb(var(--grid-line) / 0.09) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(var(--grid-line) / 0.09) 1px, transparent 1px),
+    linear-gradient(to right, rgb(var(--grid-line) / 0.04) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(var(--grid-line) / 0.04) 1px, transparent 1px);
+  background-size: 120px 120px, 120px 120px, 24px 24px, 24px 24px;
+  background-position: -1px -1px;
+  -webkit-mask-image: linear-gradient(to bottom, #000 0%, rgb(0 0 0 / 0.55) 45%, transparent 92%);
+  mask-image: linear-gradient(to bottom, #000 0%, rgb(0 0 0 / 0.55) 45%, transparent 92%);
+}
+.blueprint__fade {
+  position: absolute;
+  inset: auto 0 0 0;
+  height: 96px;
+  background: linear-gradient(to bottom, transparent, var(--background));
+}
+
+/* Dark teal block (result score card, CTA band). */
 .hero-pattern {
-  background-color: var(--brand-deep);
+  background-color: #0a3f3c;
   background-image:
     radial-gradient(1200px 400px at 85% -10%, rgb(200 146 47 / 0.22), transparent 60%),
     radial-gradient(800px 360px at 0% 120%, rgb(47 143 135 / 0.45), transparent 60%),
     url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='56' viewBox='0 0 56 56'%3E%3Cpath d='M28 18l3 7 7 3-7 3-3 7-3-7-7-3 7-3z' fill='%23ffffff' fill-opacity='0.05'/%3E%3C/svg%3E");
 }
 
+@keyframes menu-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.animate-menu-in {
+  animation: menu-in 160ms ease-out;
+}
+@media (prefers-reduced-motion: reduce) {
+  .animate-menu-in {
+    animation: none;
+  }
+}
+
 /* Long-form article text. */
 .prose-nd {
   font-size: 1.075rem;
-  line-height: 1.85;
+  line-height: 1.9;
+  color: var(--foreground);
 }
-.prose-nd h2 { font-size: 1.45rem; font-weight: 700; margin: 2rem 0 0.75rem; color: var(--brand-deep); }
-.prose-nd h3 { font-size: 1.2rem; font-weight: 600; margin: 1.5rem 0 0.5rem; }
-.prose-nd p { margin: 0 0 1rem; }
-.prose-nd ul { list-style: disc; padding-left: 1.4rem; margin: 0 0 1rem; }
-.prose-nd ol { list-style: decimal; padding-left: 1.4rem; margin: 0 0 1rem; }
-.prose-nd li { margin: 0.25rem 0; }
-.prose-nd a { color: var(--primary); text-decoration: underline; text-underline-offset: 3px; }
-.prose-nd blockquote { border-left: 4px solid var(--accent); background: var(--accent-soft); padding: 0.75rem 1rem; border-radius: 0 12px 12px 0; margin: 0 0 1rem; }
-.prose-nd table { width: 100%; border-collapse: collapse; margin: 0 0 1rem; font-size: 0.95rem; display: block; overflow-x: auto; }
-.prose-nd th, .prose-nd td { border: 1px solid var(--border); padding: 0.5rem 0.75rem; text-align: left; }
-.prose-nd th { background: var(--muted); }
+.prose-nd > * + * { margin-top: 1em; }
+.prose-nd h2 { font-family: var(--font-display); font-size: 1.55rem; line-height: 1.35; font-weight: 400; margin-top: 2.2rem; color: var(--brand-deep); scroll-margin-top: 6rem; }
+.prose-nd h3 { font-size: 1.2rem; font-weight: 700; margin-top: 1.6rem; scroll-margin-top: 6rem; }
+.prose-nd p { margin: 0; }
+.prose-nd ul { list-style: disc; padding-left: 1.4rem; }
+.prose-nd ol { list-style: decimal; padding-left: 1.4rem; }
+.prose-nd li { margin: 0.3rem 0; }
+.prose-nd li::marker { color: var(--primary); }
+.prose-nd a { color: var(--primary); font-weight: 500; text-decoration: underline; text-decoration-color: color-mix(in srgb, var(--primary) 35%, transparent); text-underline-offset: 4px; }
+.prose-nd a:hover { text-decoration-color: var(--primary); }
+.prose-nd strong { font-weight: 700; color: var(--foreground); }
+.prose-nd blockquote { border-left: 4px solid var(--accent); background: var(--accent-soft); padding: 0.85rem 1.1rem; border-radius: 0 14px 14px 0; }
+.prose-nd table { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 0.95rem; display: block; overflow-x: auto; border: 1px solid var(--border); border-radius: 14px; }
+.prose-nd th, .prose-nd td { border-bottom: 1px solid var(--border); padding: 0.6rem 0.85rem; text-align: left; }
+.prose-nd th { background: var(--muted); font-weight: 600; }
+.prose-nd tr:last-child td { border-bottom: 0; }
 .prose-nd code { background: var(--muted); padding: 0.1rem 0.35rem; border-radius: 6px; font-size: 0.9em; }
+.prose-nd pre { background: #0b1415; color: #e6eeed; padding: 1rem 1.2rem; border-radius: 16px; overflow-x: auto; }
+.prose-nd pre code { background: transparent; padding: 0; }
+.prose-nd hr { border: 0; border-top: 1px solid var(--border); margin: 2rem 0; }
+.prose-nd img { border-radius: 16px; }
+.prose-nd > :first-child { margin-top: 0; }
+
+/* Hide scrollbars on horizontal chip rows. */
+.no-scrollbar { scrollbar-width: none; }
+.no-scrollbar::-webkit-scrollbar { display: none; }
