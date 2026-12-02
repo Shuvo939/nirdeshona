@@ -1,12 +1,17 @@
 import type { Metadata } from "next";
 import { after } from "next/server";
 import { notFound, permanentRedirect } from "next/navigation";
-import { Info } from "lucide-react";
+import { CalendarDays, ChevronDown, Clock, Eye, Flag, Info } from "lucide-react";
+import Link from "next/link";
 
+import { ArticleCard } from "@/components/content/article-card";
+import { ReadingProgress, ShareButtons, Toc } from "@/components/content/article-tools";
 import { Markdown } from "@/components/content/markdown";
-import { PageHero } from "@/components/ui/page-hero";
+import { Icon } from "@/components/ui/icon";
+import { Eyebrow, PageHero } from "@/components/ui/page-hero";
 import { isSectionSlug } from "@/config/site";
-import { countView, getArticle, getSection } from "@/lib/content/queries";
+import { countView, getArticle, getCategory, getSection, relatedArticles } from "@/lib/content/queries";
+import { extractToc } from "@/lib/content/toc";
 import { formatDate, formatNumber, isLocale, pick, type Locale } from "@/lib/i18n/config";
 import { getDict } from "@/lib/i18n/dict";
 import { publicUrl } from "@/lib/storage/url";
@@ -39,37 +44,119 @@ export default async function ArticlePage({ params }: PageProps<"/[lang]/[sectio
 
   const t = getDict(locale);
   const section = await getSection(sectionSlug);
+  const [category, related] = await Promise.all([
+    section && categorySlug ? getCategory(section.id, categorySlug) : null,
+    relatedArticles(locale, article),
+  ]);
   const sectionName = section ? pick(section, "name", locale) : sectionSlug;
   const disclaimer = sectionSlug === "legal" ? t.article.disclaimerLegal : sectionSlug === "health" ? t.article.disclaimerHealth : null;
   const cover = publicUrl(article.coverKey);
+  const toc = extractToc(article.body);
+  const reportHref = `${href(locale, "/contact")}?topic=report&page=${encodeURIComponent(href(locale, `/${sectionSlug}/${categorySlug ?? "general"}/${article.slug}`))}`;
   after(() => countView(article.id));
+
+  const crumbs = [
+    { label: t.nav.home, href: href(locale, "/") },
+    { label: sectionName, href: href(locale, `/${sectionSlug}`) },
+    ...(category ? [{ label: pick(category, "name", locale), href: href(locale, `/${sectionSlug}/${category.slug}`) }] : []),
+  ];
 
   return (
     <article>
-      <PageHero title={article.title} text={article.excerpt} crumbs={[{ label: t.nav.home, href: href(locale, "/") }, { label: sectionName, href: href(locale, `/${sectionSlug}`) }]}>
-        <p className="mt-4 text-sm text-white/70">
-          {authorName && <span>{authorName} · </span>}
-          {article.publishedAt && <span>{formatDate(article.publishedAt, locale)} · </span>}
-          {formatNumber(article.readingMinutes, locale)} {t.section.minutes}
-        </p>
-      </PageHero>
-      <div className="mx-auto max-w-3xl px-4 py-10">
-        {cover && (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img src={cover} alt="" className="mb-8 w-full rounded-3xl object-cover" />
-        )}
-        {disclaimer && (
-          <p className="mb-6 flex gap-2 rounded-2xl border border-accent/40 bg-accent-soft p-4 text-sm text-brand-deep">
-            <Info className="mt-0.5 size-4 shrink-0" /> {disclaimer}
-          </p>
-        )}
-        <div className="rounded-3xl border border-border bg-card p-5 shadow-sm sm:p-8">
-          <Markdown className="prose-nd">{article.body}</Markdown>
+      <ReadingProgress targetId="article-body" />
+      <PageHero
+        title={article.title}
+        text={article.excerpt}
+        crumbs={crumbs}
+        eyebrow={
+          <Eyebrow>
+            <Icon section={sectionSlug} className="size-3.5" /> {category ? pick(category, "name", locale) : sectionName}
+          </Eyebrow>
+        }
+      >
+        <div className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm text-muted-foreground">
+          {authorName && (
+            <span className="flex items-center gap-2 font-medium text-foreground/85">
+              <span className="grid size-8 place-items-center rounded-full bg-accent-soft font-bold text-brand-deep">{authorName.trim().charAt(0)}</span>
+              {authorName}
+            </span>
+          )}
+          {article.publishedAt && (
+            <span className="flex items-center gap-1.5">
+              <CalendarDays className="size-4" /> {formatDate(article.publishedAt, locale)}
+            </span>
+          )}
+          <span className="flex items-center gap-1.5">
+            <Clock className="size-4" /> {formatNumber(article.readingMinutes, locale)} {t.section.minutes}
+          </span>
+          {article.views > 0 && (
+            <span className="flex items-center gap-1.5">
+              <Eye className="size-4" /> {formatNumber(article.views, locale)}
+            </span>
+          )}
         </div>
-        <p className="mt-6 text-sm text-muted-foreground">
-          {t.article.updated}: {formatDate(article.updatedAt, locale)}
-        </p>
+      </PageHero>
+
+      <div className="mx-auto grid max-w-6xl gap-8 px-4 pb-6 lg:grid-cols-[minmax(0,1fr)_17rem]">
+        <div className="min-w-0">
+          {cover && (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={cover} alt="" className="mb-8 aspect-[16/9] w-full rounded-3xl border border-border object-cover" />
+          )}
+          {disclaimer && (
+            <p className="mb-6 flex gap-3 rounded-2xl border border-accent/40 bg-accent-soft p-4 text-sm leading-relaxed text-foreground/85">
+              <Info className="mt-0.5 size-4 shrink-0 text-accent" /> {disclaimer}
+            </p>
+          )}
+          {toc.length > 2 && (
+            <details className="group mb-6 rounded-3xl border border-border bg-card shadow-soft lg:hidden">
+              <summary className="flex cursor-pointer list-none items-center justify-between px-5 py-4 font-semibold text-brand-deep">
+                {t.ui.toc}
+                <ChevronDown className="size-4 transition group-open:rotate-180" />
+              </summary>
+              <ol className="flex flex-col gap-1 border-t border-border px-5 py-3">
+                {toc.map((i) => (
+                  <li key={i.id} className={i.level === 3 ? "pl-4" : ""}>
+                    <a href={`#${i.id}`} className="block py-1 text-[0.95rem] text-muted-foreground hover:text-primary">
+                      {i.text}
+                    </a>
+                  </li>
+                ))}
+              </ol>
+            </details>
+          )}
+          <div id="article-body" className="rounded-3xl border border-border bg-card p-5 shadow-soft sm:p-9">
+            <Markdown className="prose-nd">{article.body}</Markdown>
+          </div>
+
+          <div className="mt-6 flex flex-col gap-4 rounded-3xl border border-border bg-card p-5 shadow-soft sm:flex-row sm:items-center sm:justify-between">
+            <ShareButtons title={article.title} labels={{ share: t.ui.share, copy: t.ui.copyLink, copied: t.ui.copied }} />
+            <Link href={reportHref} className="inline-flex items-center gap-2 text-sm font-medium text-muted-foreground hover:text-danger">
+              <Flag className="size-4" /> {t.ui.report}
+            </Link>
+          </div>
+          <p className="mt-4 text-sm text-muted-foreground">
+            {t.article.updated}: {formatDate(article.updatedAt, locale)}
+          </p>
+        </div>
+
+        <aside className="hidden lg:block">
+          <div className="sticky top-24 flex flex-col gap-4">
+            {toc.length > 0 && <Toc items={toc} title={t.ui.toc} />}
+          </div>
+        </aside>
       </div>
+
+      {related.length > 0 && (
+        <section className="mx-auto mt-10 max-w-6xl px-4">
+          <h2 className="mb-5 font-display text-2xl text-brand-deep">{t.ui.related}</h2>
+          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            {related.map((a) => (
+              <ArticleCard key={a.id} a={a} locale={locale} />
+            ))}
+          </div>
+        </section>
+      )}
     </article>
   );
 }

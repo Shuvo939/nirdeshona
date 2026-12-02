@@ -160,3 +160,84 @@ function examListQuery(locale: Locale) {
 export const getExamBySlug = cache((slug: string) =>
   safe(null as typeof exams.$inferSelect | null, async () => (await db.select().from(exams).where(eq(exams.slug, slug)))[0] ?? null),
 );
+
+/* ---------------------------------------------------------------- navigation & home */
+
+export type NavSection = {
+  slug: string;
+  nameBn: string;
+  nameEn: string;
+  taglineBn: string | null;
+  taglineEn: string | null;
+  icon: string | null;
+  categories: { slug: string; nameBn: string; nameEn: string }[];
+};
+
+/** Sections with their top-level categories, for the mega menu, drawer and footer. */
+export const getNavTree = cache(() =>
+  safe([] as NavSection[], async () => {
+    const [secs, cats] = await Promise.all([
+      db.select().from(sections).where(eq(sections.isActive, true)).orderBy(asc(sections.sort)),
+      db
+        .select({ sectionId: categories.sectionId, slug: categories.slug, nameBn: categories.nameBn, nameEn: categories.nameEn })
+        .from(categories)
+        .where(and(eq(categories.isActive, true), isNull(categories.parentId)))
+        .orderBy(asc(categories.sort), asc(categories.nameBn)),
+    ]);
+    return secs.map((s) => ({
+      slug: s.slug,
+      nameBn: s.nameBn,
+      nameEn: s.nameEn,
+      taglineBn: s.taglineBn,
+      taglineEn: s.taglineEn,
+      icon: s.icon,
+      categories: cats.filter((c) => c.sectionId === s.id).map(({ slug, nameBn, nameEn }) => ({ slug, nameBn, nameEn })),
+    }));
+  }),
+);
+
+/** Counts for the home page stats strip. */
+export const getSiteStats = cache((locale: Locale) =>
+  safe({ articles: 0, exams: 0, documents: 0, questions: 0 }, async () => {
+    const [row] = await db.execute<{ articles: number; exams: number; documents: number; questions: number }>(sql`
+      select
+        (select count(*)::int from ${articles} where ${articles.status} = 'published' and ${articles.locale} = ${locale}) as articles,
+        (select count(*)::int from ${exams} where ${exams.status} in ('open', 'scheduled', 'closed')) as exams,
+        (select count(*)::int from ${documents} where ${documents.status} = 'published') as documents,
+        (select count(*)::int from questions where status = 'active') as questions
+    `);
+    return row ?? { articles: 0, exams: 0, documents: 0, questions: 0 };
+  }),
+);
+
+/** Same-category (then same-section) articles for "read next". */
+export function relatedArticles(locale: Locale, article: { id: string; sectionId: string; categoryId: string | null }, limit = 3) {
+  return safe([] as ArticleCard[], async () => {
+    const rows = (await db
+      .select(articleCard)
+      .from(articles)
+      .innerJoin(sections, eq(sections.id, articles.sectionId))
+      .leftJoin(categories, eq(categories.id, articles.categoryId))
+      .where(and(eq(articles.locale, locale), eq(articles.status, "published"), eq(articles.sectionId, article.sectionId), sql`${articles.id} <> ${article.id}`))
+      .orderBy(article.categoryId ? sql`(${articles.categoryId} = ${article.categoryId}) desc nulls last` : desc(articles.publishedAt), desc(articles.publishedAt))
+      .limit(limit)) as ArticleCard[];
+    return rows;
+  });
+}
+
+/** A quote that changes once a day (deterministic, no extra state). */
+export const quoteOfTheDay = cache((locale: Locale) =>
+  safe(null as { text: string; author: string; source: string | null } | null, async () => {
+    const day = Math.floor(Date.now() / 86_400_000);
+    const [{ n }] = await db.execute<{ n: number }>(sql`select count(*)::int as n from ${quotes} where ${quotes.status} = 'published' and ${quotes.locale} = ${locale}`);
+    if (!n) return null;
+    const [q] = await db
+      .select({ text: quotes.text, author: quotes.author, source: quotes.source })
+      .from(quotes)
+      .where(and(eq(quotes.status, "published"), eq(quotes.locale, locale)))
+      .orderBy(asc(quotes.createdAt))
+      .offset(day % n)
+      .limit(1);
+    return q ?? null;
+  }),
+);

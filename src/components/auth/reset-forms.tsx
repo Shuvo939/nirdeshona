@@ -37,7 +37,7 @@ export function ForgotPasswordForm({ locale, t }: { locale: string; t: Dict["aut
         <input name="email" type="email" required autoComplete="email" className={fieldClass} />
       </label>
       <Captcha ref={captcha} label={t.captcha} reloadLabel={t.reload} />
-      {error && <p className="rounded-2xl bg-red-50 p-3 text-sm text-danger">{error}</p>}
+      {error && <p className="rounded-2xl bg-danger-soft p-3 text-sm text-danger">{error}</p>}
       <button type="submit" disabled={busy} className="rounded-full bg-primary px-6 py-3 font-semibold text-primary-foreground disabled:opacity-60">
         {busy ? "…" : t.sendLink}
       </button>
@@ -53,7 +53,7 @@ export function ResetPasswordForm({ locale, t, token, tokenError }: { locale: st
   if (!token || tokenError) {
     return (
       <div className="flex flex-col gap-4">
-        <p className="rounded-2xl bg-red-50 p-4 text-sm text-danger">{t.badToken}</p>
+        <p className="rounded-2xl bg-danger-soft p-4 text-sm text-danger">{t.badToken}</p>
         <Link href={`/${locale}/forgot-password`} className="font-semibold text-primary">
           {t.forgotTitle} →
         </Link>
@@ -91,7 +91,7 @@ export function ResetPasswordForm({ locale, t, token, tokenError }: { locale: st
     <form method="post" onSubmit={onSubmit} className="flex flex-col gap-4">
       <PasswordInput name="password" label={t.newPassword} autoComplete="new-password" />
       <PasswordInput name="confirm" label={t.confirmPassword} autoComplete="new-password" />
-      {error && <p className="rounded-2xl bg-red-50 p-3 text-sm text-danger">{error}</p>}
+      {error && <p className="rounded-2xl bg-danger-soft p-3 text-sm text-danger">{error}</p>}
       <button type="submit" disabled={busy} className="rounded-full bg-primary px-6 py-3 font-semibold text-primary-foreground disabled:opacity-60">
         {busy ? "…" : t.savePassword}
       </button>

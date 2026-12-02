@@ -185,7 +185,7 @@ export function ExamRunner(p: Props) {
               {saving || dirty.size > 0 ? t.saving : <><CheckCircle2 className="size-4 text-success" /> {t.saved}</>}
             </span>
           )}
-          <span className={`inline-flex items-center gap-1 rounded-full px-3 py-1 font-bold tabular-nums ${left < 60 ? "bg-red-50 text-danger" : "bg-secondary text-primary"}`} aria-label={t.timeLeft}>
+          <span className={`inline-flex items-center gap-1 rounded-full px-3 py-1 font-bold tabular-nums ${left < 60 ? "bg-danger-soft text-danger" : "bg-secondary text-primary"}`} aria-label={t.timeLeft}>
             <Clock className="size-4" /> {mm}:{ss}
           </span>
         </div>

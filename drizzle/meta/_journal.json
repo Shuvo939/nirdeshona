@@ -15,6 +15,13 @@
       "when": 1796161149232,
       "tag": "0001_used_tokens",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1796168812663,
+      "tag": "0002_contact_messages",
+      "breakpoints": true
     }
   ]
 }

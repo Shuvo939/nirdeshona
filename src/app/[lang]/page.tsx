@@ -1,63 +1,225 @@
-import { ArrowRight, ClipboardCheck } from "lucide-react";
+import { ArrowRight, ArrowUpRight, Bot, ClipboardCheck, Download, FileText, FolderOpen, Library, ListChecks, Quote as QuoteIcon, ShieldCheck, Timer, Trophy, UserCheck } from "lucide-react";
 import Link from "next/link";
+import type { ReactNode } from "react";
 
 import { ArticleCard } from "@/components/content/article-card";
+import { ExamCard } from "@/components/exam/exam-card";
+import { CountUp } from "@/components/home/count-up";
+import { SearchBar } from "@/components/search/search-dialog";
 import { Icon } from "@/components/ui/icon";
+import { Blueprint } from "@/components/ui/page-hero";
 import { pillars, services } from "@/config/site";
-import { listArticles } from "@/lib/content/queries";
-import { isLocale, type Locale } from "@/lib/i18n/config";
+import { getNavTree, getSiteStats, listArticles, listDocuments, listOpenExams, quoteOfTheDay } from "@/lib/content/queries";
+import { isLocale, pick, type Locale } from "@/lib/i18n/config";
 import { getDict } from "@/lib/i18n/dict";
-import { href } from "@/lib/utils";
+import { cn, href } from "@/lib/utils";
+
+function SectionHead({ title, text, action }: { title: string; text?: string; action?: { href: string; label: string } }) {
+  return (
+    <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
+      <div>
+        <h2 className="font-display text-[1.65rem] leading-tight text-brand-deep sm:text-3xl">{title}</h2>
+        {text && <p className="mt-1.5 text-muted-foreground">{text}</p>}
+      </div>
+      {action && (
+        <Link href={action.href} className="inline-flex items-center gap-1.5 rounded-full border border-border bg-card px-4 py-2 text-sm font-semibold text-primary shadow-soft transition hover:border-primary/40">
+          {action.label} <ArrowRight className="size-4" />
+        </Link>
+      )}
+    </div>
+  );
+}
+
+function Stat({ icon, value, label, locale }: { icon: ReactNode; value: number; label: string; locale: Locale }) {
+  return (
+    <div className="flex items-center gap-3 p-4 sm:p-5">
+      <span className="grid size-11 shrink-0 place-items-center rounded-2xl bg-secondary text-primary">{icon}</span>
+      <span>
+        <span className="block font-display text-2xl leading-none text-brand-deep sm:text-[1.7rem]">
+          <CountUp value={value} locale={locale} />
+        </span>
+        <span className="mt-1 block text-sm text-muted-foreground">{label}</span>
+      </span>
+    </div>
+  );
+}
 
 export default async function Home({ params }: PageProps<"/[lang]">) {
   const { lang } = await params;
   const locale: Locale = isLocale(lang) ? lang : "bn";
+  const bn = locale === "bn";
   const t = getDict(locale);
-  const latest = await listArticles({ locale, limit: 6 });
+  const [latest, tree, stats, exams, docs, quote] = await Promise.all([
+    listArticles({ locale, limit: 6 }),
+    getNavTree(),
+    getSiteStats(locale),
+    listOpenExams(locale),
+    listDocuments(),
+    quoteOfTheDay(locale),
+  ]);
+  const catsOf = (slug: string) => tree.find((s) => s.slug === slug)?.categories ?? [];
+
+  const quick = [
+    ...(tree.length ? tree.map((s) => ({ href: `/${s.slug}`, label: bn ? s.nameBn : s.nameEn, icon: s.icon, section: s.slug })) : pillars.map((p) => ({ href: p.href, label: bn ? p.titleBn : p.titleEn, icon: p.icon, section: p.key }))),
+  ].slice(0, 6);
 
   return (
     <>
-      <section className="hero-pattern text-white">
-        <div className="mx-auto max-w-6xl px-4 pb-16 pt-12 sm:pb-24 sm:pt-20">
-          <p className="mb-4 inline-flex rounded-full bg-white/10 px-3 py-1 text-sm text-white/85 ring-1 ring-white/20">{t.tagline}</p>
-          <h1 className="max-w-3xl text-4xl font-bold leading-tight sm:text-5xl">{t.home.heroTitle}</h1>
-          <p className="mt-4 max-w-2xl text-lg text-white/80">{t.home.heroText}</p>
-          <div className="mt-8 flex flex-wrap gap-3">
-            <Link href={href(locale, "/exams")} className="inline-flex items-center gap-2 rounded-full bg-accent px-6 py-3 font-semibold text-brand-deep shadow-lg hover:brightness-105">
-              <ClipboardCheck className="size-5" /> {t.home.startExam}
+      {/* ------------------------------------------------------------ hero */}
+      <section className="relative isolate overflow-hidden">
+        <Blueprint />
+        <div className="relative mx-auto max-w-6xl px-4 pb-12 pt-10 text-center sm:pb-16 sm:pt-16">
+          <span className="inline-flex items-center gap-2 rounded-full border border-primary/15 bg-card/80 px-3.5 py-1.5 text-sm font-medium text-primary shadow-soft">
+            <span className="size-1.5 rounded-full bg-accent" /> {t.home.eyebrow}
+          </span>
+          <h1 className="mx-auto mt-5 max-w-3xl font-display text-[2.15rem] leading-[1.25] text-brand-deep sm:text-5xl sm:leading-[1.2]">{t.home.heroTitle}</h1>
+          <p className="mx-auto mt-4 max-w-2xl text-base leading-relaxed text-muted-foreground sm:text-lg">{t.home.heroText}</p>
+          <div className="mx-auto mt-7 max-w-xl">
+            <SearchBar placeholder={t.ui.searchPlaceholder} large />
+          </div>
+
+          <nav aria-label={t.home.quick} className="mx-auto mt-8 grid max-w-4xl grid-cols-4 gap-2 sm:gap-3 lg:grid-cols-8">
+            {quick.map((q) => (
+              <Link
+                key={q.href}
+                href={href(locale, q.href)}
+                className="group flex flex-col items-center gap-2 rounded-2xl border border-border bg-card/90 px-1 py-3 shadow-soft transition hover:-translate-y-0.5 hover:border-primary/30 sm:py-4"
+              >
+                <span className="grid size-10 place-items-center rounded-xl bg-secondary text-primary transition group-hover:bg-primary group-hover:text-primary-foreground sm:size-11">
+                  <Icon name={q.icon} section={q.section} className="size-5" />
+                </span>
+                <span className="line-clamp-2 w-full px-0.5 text-[0.78rem] leading-tight font-medium sm:text-sm">{q.label}</span>
+              </Link>
+            ))}
+            <Link
+              href={href(locale, "/exams")}
+              className="group flex flex-col items-center gap-2 rounded-2xl border border-primary/25 bg-primary px-1 py-3 text-primary-foreground shadow-soft transition hover:-translate-y-0.5 sm:py-4"
+            >
+              <span className="grid size-10 place-items-center rounded-xl bg-white/15 sm:size-11">
+                <ClipboardCheck className="size-5" />
+              </span>
+              <span className="line-clamp-2 w-full px-0.5 text-[0.78rem] leading-tight font-semibold sm:text-sm">{t.nav.exams}</span>
             </Link>
-            <Link href="#pillars" className="inline-flex items-center gap-2 rounded-full bg-white/10 px-6 py-3 font-semibold ring-1 ring-white/30 hover:bg-white/20">
-              {t.home.explore} <ArrowRight className="size-4" />
+            <Link
+              href={href(locale, "/dashboard")}
+              className="group flex flex-col items-center gap-2 rounded-2xl border border-border bg-card/90 px-1 py-3 shadow-soft transition hover:-translate-y-0.5 hover:border-primary/30 sm:py-4"
+            >
+              <span className="grid size-10 place-items-center rounded-xl bg-accent-soft text-accent transition group-hover:bg-accent group-hover:text-on-accent sm:size-11">
+                <Trophy className="size-5" />
+              </span>
+              <span className="line-clamp-2 w-full px-0.5 text-[0.78rem] leading-tight font-medium sm:text-sm">{t.nav.results}</span>
             </Link>
+          </nav>
+        </div>
+      </section>
+
+      {/* ------------------------------------------------------------ stats */}
+      <section className="mx-auto max-w-6xl px-4">
+        <div className="grid grid-cols-2 gap-px overflow-hidden rounded-3xl border border-border bg-border shadow-soft lg:grid-cols-4 [&>*]:bg-card">
+          <Stat icon={<FileText className="size-5" />} value={stats.articles} label={t.home.statArticles} locale={locale} />
+          <Stat icon={<ClipboardCheck className="size-5" />} value={stats.exams} label={t.home.statExams} locale={locale} />
+          <Stat icon={<ListChecks className="size-5" />} value={stats.questions} label={t.home.statQuestions} locale={locale} />
+          <Stat icon={<FolderOpen className="size-5" />} value={stats.documents} label={t.home.statDocuments} locale={locale} />
+        </div>
+      </section>
+
+      {/* ------------------------------------------------------------ pillars */}
+      <section id="pillars" className="mx-auto mt-20 max-w-6xl scroll-mt-24 px-4">
+        <SectionHead title={t.home.pillars} text={t.home.pillarsText} />
+        <div className="grid gap-4 sm:grid-cols-2">
+          {pillars.map((p) => {
+            const cats = catsOf(p.href.slice(1)).slice(0, 6);
+            return (
+              <div key={p.key} className="group relative flex flex-col overflow-hidden rounded-3xl border border-border bg-card p-6 shadow-soft transition hover:border-primary/30 hover:shadow-float">
+                <Link href={href(locale, p.href)} className="flex items-center gap-4">
+                  <span className="grid size-13 place-items-center rounded-2xl bg-primary text-primary-foreground shadow-soft">
+                    <Icon name={p.icon} className="size-6" />
+                  </span>
+                  <span>
+                    <span className="block font-display text-2xl text-brand-deep transition group-hover:text-primary">{bn ? p.titleBn : p.titleEn}</span>
+                    <span className="mt-0.5 block text-sm text-muted-foreground">{bn ? p.trailBn : p.trailEn}</span>
+                  </span>
+                </Link>
+                {cats.length > 0 && (
+                  <div className="mt-5 flex flex-wrap gap-2">
+                    {cats.map((c) => (
+                      <Link
+                        key={c.slug}
+                        href={href(locale, `${p.href}/${c.slug}`)}
+                        className="rounded-full border border-border bg-surface px-3 py-1.5 text-sm text-foreground/80 transition hover:border-primary/40 hover:text-primary"
+                      >
+                        {bn ? c.nameBn : c.nameEn}
+                      </Link>
+                    ))}
+                  </div>
+                )}
+                <div className="mt-auto flex flex-wrap items-center gap-4 pt-5">
+                  <Link href={href(locale, p.href)} className="inline-flex items-center gap-1.5 text-sm font-semibold text-primary">
+                    {t.ui.viewAll} <ArrowRight className="size-4 transition group-hover:translate-x-0.5" />
+                  </Link>
+                  {"extra" in p && (
+                    <Link href={href(locale, p.extra.href)} className="inline-flex items-center gap-1.5 text-sm font-semibold text-primary">
+                      {bn ? p.extra.titleBn : p.extra.titleEn} <ArrowRight className="size-4" />
+                    </Link>
+                  )}
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      </section>
+
+      {/* ------------------------------------------------------------ exams + how grading works */}
+      <section className="mx-auto mt-20 max-w-6xl px-4">
+        <SectionHead title={t.home.openExams} text={t.home.openExamsText} action={{ href: href(locale, "/exams"), label: t.home.allExams }} />
+        {exams.length > 0 ? (
+          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            {exams.slice(0, 3).map((item) => (
+              <ExamCard key={item.exam.id} item={item} locale={locale} />
+            ))}
+          </div>
+        ) : (
+          <p className="rounded-3xl border border-dashed border-border bg-card p-8 text-center text-muted-foreground">{t.exams.empty}</p>
+        )}
+
+        <div className="mt-8 overflow-hidden rounded-3xl border border-border bg-card shadow-soft">
+          <div className="grid lg:grid-cols-[18rem_1fr]">
+            <div className="relative overflow-hidden bg-secondary/60 p-6 sm:p-7">
+              <div className="blueprint__grid opacity-60" aria-hidden />
+              <span className="relative grid size-12 place-items-center rounded-2xl bg-card text-primary shadow-soft">
+                <Bot className="size-6" />
+              </span>
+              <h3 className="relative mt-4 font-display text-2xl text-brand-deep">{t.home.howTitle}</h3>
+              <p className="relative mt-2 text-[0.95rem] leading-relaxed text-muted-foreground">{t.home.howText}</p>
+            </div>
+            <ol className="grid gap-px bg-border sm:grid-cols-2">
+              {t.home.how.map((step, i) => {
+                const icons = [Timer, ListChecks, Bot, UserCheck];
+                const I = icons[i] ?? ShieldCheck;
+                return (
+                  <li key={step.t} className="flex gap-4 bg-card p-5 sm:p-6">
+                    <span className="relative grid size-10 shrink-0 place-items-center rounded-xl bg-accent-soft text-accent">
+                      <I className="size-5" />
+                      <span className="absolute -right-1.5 -top-1.5 grid size-5 place-items-center rounded-full bg-primary text-[0.7rem] font-bold text-primary-foreground">
+                        {bn ? "১২৩৪"[i] : i + 1}
+                      </span>
+                    </span>
+                    <span>
+                      <span className="block font-semibold">{step.t}</span>
+                      <span className="mt-1 block text-sm leading-relaxed text-muted-foreground">{step.d}</span>
+                    </span>
+                  </li>
+                );
+              })}
+            </ol>
           </div>
         </div>
       </section>
 
-      <section id="pillars" className="mx-auto -mt-10 max-w-6xl scroll-mt-24 px-4">
-        <h2 className="sr-only">{t.home.pillars}</h2>
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {pillars.map((p) => (
-            <div key={p.key} className="flex flex-col rounded-3xl border border-border bg-card p-5 shadow-sm">
-              <Link href={href(locale, p.href)} className="group flex items-center gap-3">
-                <span className="grid size-11 place-items-center rounded-2xl bg-secondary text-primary">
-                  <Icon name={p.icon} className="size-6" />
-                </span>
-                <span className="text-xl font-bold group-hover:text-primary">{locale === "bn" ? p.titleBn : p.titleEn}</span>
-              </Link>
-              <p className="mt-3 text-sm text-muted-foreground">{locale === "bn" ? p.trailBn : p.trailEn}</p>
-              {"extra" in p && (
-                <Link href={href(locale, p.extra.href)} className="mt-3 text-sm font-semibold text-primary hover:underline">
-                  {locale === "bn" ? p.extra.titleBn : p.extra.titleEn} →
-                </Link>
-              )}
-            </div>
-          ))}
-        </div>
-      </section>
-
+      {/* ------------------------------------------------------------ latest articles */}
       {latest.length > 0 && (
-        <section className="mx-auto mt-14 max-w-6xl px-4">
-          <h2 className="mb-5 text-2xl font-bold text-brand-deep">{t.home.latest}</h2>
+        <section className="mx-auto mt-20 max-w-6xl px-4">
+          <SectionHead title={t.home.latest} text={t.home.latestText} />
           <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
             {latest.map((a) => (
               <ArticleCard key={a.id} a={a} locale={locale} />
@@ -66,15 +228,96 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
         </section>
       )}
 
-      <section className="mx-auto mt-14 max-w-6xl px-4">
-        <h2 className="mb-5 text-2xl font-bold text-brand-deep">{t.home.services}</h2>
+      {/* ------------------------------------------------------------ documents + quote */}
+      <section className="mx-auto mt-20 grid max-w-6xl grid-cols-[minmax(0,1fr)] gap-5 px-4 lg:grid-cols-[1.5fr_1fr]">
+        <div className="rounded-3xl border border-border bg-card p-6 shadow-soft">
+          <div className="mb-4 flex items-start justify-between gap-3">
+            <div>
+              <h2 className="font-display text-2xl text-brand-deep">{t.home.docsTitle}</h2>
+              <p className="mt-1 text-sm text-muted-foreground">{t.home.docsText}</p>
+            </div>
+            <span className="grid size-11 shrink-0 place-items-center rounded-2xl bg-secondary text-primary">
+              <Library className="size-5" />
+            </span>
+          </div>
+          {docs.length > 0 ? (
+            <ul className="flex flex-col divide-y divide-border">
+              {docs.slice(0, 4).map((d) => (
+                <li key={d.id}>
+                  <a href={d.fileKey ? `/api/documents/${d.id}/download` : (d.sourceUrl ?? href(locale, "/documents"))} rel="nofollow" className="group flex items-center gap-3 py-3">
+                    <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-muted text-primary">
+                      <FileText className="size-4" />
+                    </span>
+                    <span className="min-w-0 flex-1 truncate font-medium group-hover:text-primary">{pick(d, "title", locale)}</span>
+                    {d.fileKey ? <Download className="size-4 text-muted-foreground group-hover:text-primary" /> : <ArrowUpRight className="size-4 text-muted-foreground" />}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="rounded-2xl bg-muted p-5 text-sm text-muted-foreground">{t.documents.empty}</p>
+          )}
+          <Link href={href(locale, "/documents")} className="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-primary">
+            {t.ui.viewAll} <ArrowRight className="size-4" />
+          </Link>
+        </div>
+
+        <figure className="hero-pattern relative flex flex-col justify-between overflow-hidden rounded-3xl p-7 text-white shadow-soft">
+          <div>
+            <p className="flex items-center gap-2 text-sm font-medium text-white/75">
+              <QuoteIcon className="size-4 text-accent" /> {t.home.quoteTitle}
+            </p>
+            <blockquote className="mt-4 font-display text-xl leading-relaxed sm:text-2xl">
+              {quote ? quote.text : bn ? "জ্ঞানই শক্তি, আর সঠিক নির্দেশনা সেই শক্তিকে পথ দেখায়।" : "Knowledge is power; good guidance shows it the way."}
+            </blockquote>
+          </div>
+          <figcaption className="mt-6 text-sm text-white/75">— {quote ? [quote.author, quote.source].filter(Boolean).join(", ") : t.brand}</figcaption>
+          <Link href={href(locale, "/quotes")} className="mt-5 inline-flex w-fit items-center gap-1.5 rounded-full bg-white/10 px-4 py-2 text-sm font-semibold ring-1 ring-white/25 hover:bg-white/20">
+            {t.ui.more} <ArrowRight className="size-4" />
+          </Link>
+        </figure>
+      </section>
+
+      {/* ------------------------------------------------------------ services */}
+      <section className="mx-auto mt-20 max-w-6xl px-4">
+        <SectionHead title={t.home.services} text={t.home.servicesText} />
         <div className="grid gap-4 sm:grid-cols-3">
           {services.map((s) => (
-            <a key={s.key} href={s.href} className="flex items-center justify-between rounded-3xl border border-border bg-card p-5 shadow-sm hover:border-primary">
-              <span className="font-semibold">{locale === "bn" ? s.titleBn : s.titleEn}</span>
-              {s.live ? <ArrowRight className="size-4 text-primary" /> : <span className="rounded-full bg-accent-soft px-2.5 py-0.5 text-xs text-warning">{t.home.soon}</span>}
+            <a
+              key={s.key}
+              href={s.href}
+              className={cn(
+                "group flex items-center justify-between gap-3 rounded-3xl border border-border bg-card p-5 shadow-soft transition",
+                s.live ? "hover:border-primary/40 hover:shadow-float" : "opacity-90",
+              )}
+            >
+              <span>
+                <span className="block font-semibold">{bn ? s.titleBn : s.titleEn}</span>
+                <span className="mt-0.5 block text-sm text-muted-foreground">{s.href.replace("https://", "")}</span>
+              </span>
+              {s.live ? (
+                <ArrowUpRight className="size-5 text-primary transition group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+              ) : (
+                <span className="shrink-0 rounded-full bg-accent-soft px-2.5 py-0.5 text-xs font-medium text-warning">{t.home.soon}</span>
+              )}
             </a>
           ))}
+        </div>
+      </section>
+
+      {/* ------------------------------------------------------------ CTA */}
+      <section className="mx-auto mt-20 max-w-6xl px-4">
+        <div className="hero-pattern relative overflow-hidden rounded-3xl px-6 py-10 text-center text-white sm:px-10 sm:py-14">
+          <h2 className="font-display text-[1.75rem] leading-snug sm:text-4xl">{t.home.ctaTitle}</h2>
+          <p className="mx-auto mt-3 max-w-xl text-white/80">{t.home.ctaText}</p>
+          <div className="mt-7 flex flex-wrap justify-center gap-3">
+            <Link href={href(locale, "/signup")} className="inline-flex items-center gap-2 rounded-full bg-accent px-6 py-3 font-semibold text-on-accent shadow-lg transition hover:brightness-105">
+              {t.home.ctaButton} <ArrowRight className="size-4" />
+            </Link>
+            <Link href={href(locale, "/exams")} className="inline-flex items-center gap-2 rounded-full bg-white/10 px-6 py-3 font-semibold ring-1 ring-white/30 transition hover:bg-white/20">
+              <ClipboardCheck className="size-5" /> {t.home.startExam}
+            </Link>
+          </div>
         </div>
       </section>
     </>

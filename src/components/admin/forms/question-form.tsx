@@ -204,8 +204,8 @@ export function QuestionForm({ levels, initial, base, usedIn }: { levels: Level[
           </Card>
         )}
 
-        {error && <p className="rounded-xl bg-red-50 p-3 text-sm text-danger">{error}</p>}
-        {errors && Object.keys(errors).length > 0 && <p className="rounded-xl bg-red-50 p-3 text-sm text-danger">{Object.entries(errors).map(([k, v]) => `${k}: ${v}`).join(" · ")}</p>}
+        {error && <p className="rounded-xl bg-danger-soft p-3 text-sm text-danger">{error}</p>}
+        {errors && Object.keys(errors).length > 0 && <p className="rounded-xl bg-danger-soft p-3 text-sm text-danger">{Object.entries(errors).map(([k, v]) => `${k}: ${v}`).join(" · ")}</p>}
         <div className="flex flex-wrap gap-2">
           <button type="submit" className={btnPrimary} disabled={pending}>{pending ? "Saving…" : q.id ? "Save question" : "Create question"}</button>
           {q.id && (

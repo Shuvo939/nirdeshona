@@ -14,6 +14,8 @@ export const site = {
   nameBn: "নির্দেশনা",
   url: process.env.NEXT_PUBLIC_SITE_URL ?? "https://nirdeshona.com",
   email: "contact@nirdeshona.com",
+  /** Fill in when the official pages exist; empty entries are not shown. */
+  social: { facebook: "", youtube: "", github: "" },
 };
 
 export type SectionSlug = "education" | "health" | "perspective" | "legal" | "documents" | "quotes";

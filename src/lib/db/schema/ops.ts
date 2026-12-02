@@ -39,3 +39,21 @@ export const usedTokens = pgTable("used_tokens", {
   nonce: text().primaryKey(),
   expiresAt: timestamp({ withTimezone: true }).notNull(),
 });
+
+/** Contact form and "report a mistake" messages; read in /admin/inbox. Server-only table. */
+export const contactMessages = pgTable(
+  "contact_messages",
+  {
+    id: uuid().primaryKey().defaultRandom(),
+    topic: text().notNull().default("general"), // general | report | partnership | exam | other
+    name: text().notNull(),
+    email: text().notNull(),
+    message: text().notNull(),
+    pageUrl: text(), // for "report a mistake": which page
+    userId: text().references(() => users.id, { onDelete: "set null" }),
+    ipHash: text(), // salted hash, only for rate limiting
+    status: text().notNull().default("new"), // new | read | archived
+    createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index().on(t.status, t.createdAt), index().on(t.ipHash, t.createdAt), index().on(t.email, t.createdAt)],
+);

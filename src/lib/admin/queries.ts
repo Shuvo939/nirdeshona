@@ -10,6 +10,7 @@ import {
   auditLog,
   categories,
   chapters,
+  contactMessages,
   documents,
   examAttempts,
   examQuestions,
@@ -298,4 +299,21 @@ export async function listActivity(page: number, action?: string) {
     .limit(PAGE + 1)
     .offset((page - 1) * PAGE);
   return paged(rows);
+}
+
+export async function listMessages(status: string | undefined, page: number) {
+  const st = status === "read" || status === "archived" ? status : status === "all" ? undefined : "new";
+  const rows = await db
+    .select()
+    .from(contactMessages)
+    .where(st ? eq(contactMessages.status, st) : undefined)
+    .orderBy(desc(contactMessages.createdAt))
+    .limit(PAGE + 1)
+    .offset((page - 1) * PAGE);
+  return paged(rows);
+}
+
+export async function countNewMessages() {
+  const [{ n }] = await db.select({ n: count() }).from(contactMessages).where(eq(contactMessages.status, "new"));
+  return n;
 }

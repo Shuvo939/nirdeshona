@@ -45,9 +45,9 @@ export function ActionForm({
       }
     >
       {children(state)}
-      {state?.error && <p className="rounded-xl bg-red-50 p-3 text-sm text-danger">{state.error}</p>}
+      {state?.error && <p className="rounded-xl bg-danger-soft p-3 text-sm text-danger">{state.error}</p>}
       {state?.fieldErrors && Object.keys(state.fieldErrors).length > 0 && (
-        <p className="rounded-xl bg-red-50 p-3 text-sm text-danger">Please fix: {Object.entries(state.fieldErrors).map(([k, v]) => `${k} — ${v}`).join("; ")}</p>
+        <p className="rounded-xl bg-danger-soft p-3 text-sm text-danger">Please fix: {Object.entries(state.fieldErrors).map(([k, v]) => `${k} — ${v}`).join("; ")}</p>
       )}
       {state?.ok && !redirectTo && <p className="text-sm text-success">Saved ✓</p>}
       <div className="flex flex-wrap items-center gap-2">

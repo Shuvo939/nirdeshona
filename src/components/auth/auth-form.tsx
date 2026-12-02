@@ -121,7 +121,7 @@ export function AuthForm({ mode, locale, t, next, google }: { mode: Mode; locale
           </Link>
         )}
         {mode === "signup" && <Captcha ref={captcha} label={t.captcha} reloadLabel={t.reload} />}
-        {error && <p className="rounded-2xl bg-red-50 p-3 text-sm text-danger">{error}</p>}
+        {error && <p className="rounded-2xl bg-danger-soft p-3 text-sm text-danger">{error}</p>}
         <button type="submit" disabled={busy} className="rounded-full bg-primary px-6 py-3 font-semibold text-primary-foreground disabled:opacity-60">
           {busy ? "…" : mode === "login" ? t.login : t.signup}
         </button>
