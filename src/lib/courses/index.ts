@@ -1,0 +1,296 @@
+import "server-only";
+
+import { and, asc, count, desc, eq, inArray, sql } from "drizzle-orm";
+import { cache } from "react";
+
+import { db } from "@/lib/db";
+import {
+  certificates,
+  courseLessons,
+  courseModules,
+  courseReviews,
+  courses,
+  enrollments,
+  examAttempts,
+  lessonNotes,
+  lessonProgress,
+  levels,
+  subjects,
+  users,
+} from "@/lib/db/schema";
+
+/*
+ * Course system: catalog, curriculum, enrolment, progress, quiz gates, notes, reviews and certificates.
+ * Quiz lessons are finished only when the student has a graded attempt on the linked exam at or
+ * above the course's pass percentage — checked on the server, never trusted from the browser.
+ */
+
+export type CourseCard = {
+  id: string;
+  slug: string;
+  title: string;
+  subtitle: string | null;
+  coverKey: string | null;
+  difficulty: "beginner" | "intermediate" | "advanced";
+  instructor: string | null;
+  lessons: number;
+  minutes: number;
+  students: number;
+  rating: number | null;
+  reviews: number;
+  levelBn: string | null;
+  levelEn: string | null;
+  subjectBn: string | null;
+  subjectEn: string | null;
+  featured: boolean;
+};
+
+const cardSelect = {
+  id: courses.id,
+  slug: courses.slug,
+  title: courses.title,
+  subtitle: courses.subtitle,
+  coverKey: courses.coverKey,
+  difficulty: courses.difficulty,
+  instructor: sql<string | null>`coalesce(${courses.instructorName}, ${users.name})`,
+  lessons: sql<number>`(select count(*)::int from course_lessons l where l.course_id = ${courses.id})`,
+  minutes: sql<number>`(select coalesce(sum(l.minutes), 0)::int from course_lessons l where l.course_id = ${courses.id})`,
+  students: sql<number>`(select count(*)::int from enrollments e where e.course_id = ${courses.id})`,
+  rating: sql<number | null>`(select round(avg(r.rating)::numeric, 1)::float from course_reviews r where r.course_id = ${courses.id} and not r.hidden)`,
+  reviews: sql<number>`(select count(*)::int from course_reviews r where r.course_id = ${courses.id} and not r.hidden)`,
+  levelBn: levels.nameBn,
+  levelEn: levels.nameEn,
+  subjectBn: subjects.nameBn,
+  subjectEn: subjects.nameEn,
+  featured: courses.featured,
+};
+
+export type CourseFilter = { difficulty?: string; levelId?: string; q?: string };
+
+export async function listCourses(locale: string, f: CourseFilter = {}, limit = 60): Promise<CourseCard[]> {
+  try {
+    const q = f.q?.replace(/[%_\\]/g, "").trim();
+    return (await db
+      .select(cardSelect)
+      .from(courses)
+      .leftJoin(users, eq(users.id, courses.instructorId))
+      .leftJoin(levels, eq(levels.id, courses.levelId))
+      .leftJoin(subjects, eq(subjects.id, courses.subjectId))
+      .where(
+        and(
+          eq(courses.status, "published"),
+          eq(courses.locale, locale),
+          f.difficulty === "beginner" || f.difficulty === "intermediate" || f.difficulty === "advanced" ? eq(courses.difficulty, f.difficulty) : undefined,
+          f.levelId ? eq(courses.levelId, f.levelId) : undefined,
+          q ? sql`(${courses.title} ilike ${"%" + q + "%"} or ${courses.subtitle} ilike ${"%" + q + "%"})` : undefined,
+        ),
+      )
+      .orderBy(desc(courses.featured), desc(courses.publishedAt))
+      .limit(limit)) as CourseCard[];
+  } catch (err) {
+    console.error("[courses]", err instanceof Error ? err.message : err);
+    return [];
+  }
+}
+
+export const getCourse = cache(async (slug: string) => {
+  const [row] = await db
+    .select({ course: courses, instructor: users.name, instructorImage: users.image, levelBn: levels.nameBn, levelEn: levels.nameEn, subjectBn: subjects.nameBn, subjectEn: subjects.nameEn })
+    .from(courses)
+    .leftJoin(users, eq(users.id, courses.instructorId))
+    .leftJoin(levels, eq(levels.id, courses.levelId))
+    .leftJoin(subjects, eq(subjects.id, courses.subjectId))
+    .where(eq(courses.slug, slug));
+  return row ?? null;
+});
+
+export type Curriculum = { id: string; title: string; lessons: (typeof courseLessons.$inferSelect)[] }[];
+
+export const getCurriculum = cache(async (courseId: string): Promise<Curriculum> => {
+  const [mods, lessons] = await Promise.all([
+    db.select().from(courseModules).where(eq(courseModules.courseId, courseId)).orderBy(asc(courseModules.sort)),
+    db.select().from(courseLessons).where(eq(courseLessons.courseId, courseId)).orderBy(asc(courseLessons.sort)),
+  ]);
+  return mods.map((m) => ({ id: m.id, title: m.title, lessons: lessons.filter((l) => l.moduleId === m.id) }));
+});
+
+export async function courseNumbers(courseId: string) {
+  const [r] = await db.execute<{ students: number; rating: number | null; reviews: number; completed: number }>(sql`
+    select (select count(*)::int from enrollments where course_id = ${courseId}) as students,
+           (select round(avg(rating)::numeric, 1)::float from course_reviews where course_id = ${courseId} and not hidden) as rating,
+           (select count(*)::int from course_reviews where course_id = ${courseId} and not hidden) as reviews,
+           (select count(*)::int from enrollments where course_id = ${courseId} and completed_at is not null) as completed`);
+  return { students: r?.students ?? 0, rating: r?.rating ?? null, reviews: r?.reviews ?? 0, completed: r?.completed ?? 0 };
+}
+
+export async function getEnrollment(userId: string, courseId: string) {
+  const [e] = await db.select().from(enrollments).where(and(eq(enrollments.userId, userId), eq(enrollments.courseId, courseId)));
+  return e ?? null;
+}
+
+export async function completedLessonIds(userId: string, courseId: string): Promise<Set<string>> {
+  const rows = await db.select({ id: lessonProgress.lessonId }).from(lessonProgress).where(and(eq(lessonProgress.userId, userId), eq(lessonProgress.courseId, courseId)));
+  return new Set(rows.map((r) => r.id));
+}
+
+export async function enroll(userId: string, courseId: string) {
+  const [c] = await db.select({ status: courses.status }).from(courses).where(eq(courses.id, courseId));
+  if (!c || c.status !== "published") return false;
+  await db.insert(enrollments).values({ userId, courseId }).onConflictDoNothing();
+  return true;
+}
+
+export async function touchLesson(userId: string, courseId: string, lessonId: string) {
+  await db.update(enrollments).set({ lastLessonId: lessonId, lastSeenAt: new Date() }).where(and(eq(enrollments.userId, userId), eq(enrollments.courseId, courseId)));
+}
+
+/** Best percentage the student has scored on an exam (graded attempts only). */
+export async function bestQuizPct(userId: string, examId: string): Promise<number | null> {
+  const [r] = await db
+    .select({ pct: sql<number | null>`max(case when ${examAttempts.maxScore} > 0 then ${examAttempts.totalScore} / ${examAttempts.maxScore} * 100 end)::float` })
+    .from(examAttempts)
+    .where(and(eq(examAttempts.userId, userId), eq(examAttempts.examId, examId), eq(examAttempts.status, "graded")));
+  return r?.pct ?? null;
+}
+
+export type CompleteResult = { ok: true; courseDone: boolean; serial: string | null } | { ok: false; error: "not_enrolled" | "not_found" | "quiz_not_passed" };
+
+export async function completeLesson(userId: string, lessonId: string): Promise<CompleteResult> {
+  const [row] = await db
+    .select({ lesson: courseLessons, passPercent: courses.passPercent, certificate: courses.certificate, title: courses.title })
+    .from(courseLessons)
+    .innerJoin(courses, eq(courses.id, courseLessons.courseId))
+    .where(eq(courseLessons.id, lessonId));
+  if (!row) return { ok: false, error: "not_found" };
+  const { lesson } = row;
+  if (!(await getEnrollment(userId, lesson.courseId))) return { ok: false, error: "not_enrolled" };
+  if (lesson.kind === "quiz" && lesson.examId) {
+    const best = await bestQuizPct(userId, lesson.examId);
+    if (best === null || best < row.passPercent) return { ok: false, error: "quiz_not_passed" };
+  }
+  await db.insert(lessonProgress).values({ userId, lessonId, courseId: lesson.courseId }).onConflictDoNothing();
+
+  // Course finished? → mark the enrolment and issue the certificate once.
+  const [{ total }] = await db.select({ total: count() }).from(courseLessons).where(eq(courseLessons.courseId, lesson.courseId));
+  const [{ done }] = await db.select({ done: count() }).from(lessonProgress).where(and(eq(lessonProgress.userId, userId), eq(lessonProgress.courseId, lesson.courseId)));
+  if (total > 0 && done >= total) {
+    await db.update(enrollments).set({ completedAt: sql`coalesce(${enrollments.completedAt}, now())` }).where(and(eq(enrollments.userId, userId), eq(enrollments.courseId, lesson.courseId)));
+    const serial = row.certificate ? await issueCertificate(userId, lesson.courseId, row.title) : null;
+    return { ok: true, courseDone: true, serial };
+  }
+  return { ok: true, courseDone: false, serial: null };
+}
+
+export async function uncompleteLesson(userId: string, lessonId: string) {
+  await db.delete(lessonProgress).where(and(eq(lessonProgress.userId, userId), eq(lessonProgress.lessonId, lessonId)));
+}
+
+function makeSerial() {
+  const alphabet = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+  const bytes = crypto.getRandomValues(new Uint8Array(8));
+  const code = Array.from(bytes, (b) => alphabet[b % alphabet.length]).join("");
+  return `ND-${new Date().getFullYear()}-${code}`;
+}
+
+async function issueCertificate(userId: string, courseId: string, courseTitle: string): Promise<string> {
+  const [existing] = await db.select({ serial: certificates.serial }).from(certificates).where(and(eq(certificates.userId, userId), eq(certificates.courseId, courseId)));
+  if (existing) return existing.serial;
+  const [u] = await db.select({ name: users.name }).from(users).where(eq(users.id, userId));
+  const [{ minutes }] = await db.select({ minutes: sql<number>`coalesce(sum(${courseLessons.minutes}), 0)::int` }).from(courseLessons).where(eq(courseLessons.courseId, courseId));
+  for (let i = 0; i < 3; i++) {
+    const serial = makeSerial();
+    const res = await db.insert(certificates).values({ serial, userId, courseId, nameOnCertificate: u?.name ?? "—", courseTitle, minutes }).onConflictDoNothing().returning({ serial: certificates.serial });
+    if (res.length) return res[0].serial;
+    const [again] = await db.select({ serial: certificates.serial }).from(certificates).where(and(eq(certificates.userId, userId), eq(certificates.courseId, courseId)));
+    if (again) return again.serial;
+  }
+  throw new Error("could not issue certificate");
+}
+
+export async function getCertificate(serial: string) {
+  const [row] = await db
+    .select({ cert: certificates, slug: courses.slug, locale: courses.locale, instructor: sql<string | null>`coalesce(${courses.instructorName}, ${users.name})` })
+    .from(certificates)
+    .innerJoin(courses, eq(courses.id, certificates.courseId))
+    .leftJoin(users, eq(users.id, courses.instructorId))
+    .where(eq(certificates.serial, serial));
+  return row ?? null;
+}
+
+export async function getNote(userId: string, lessonId: string) {
+  const [n] = await db.select({ body: lessonNotes.body }).from(lessonNotes).where(and(eq(lessonNotes.userId, userId), eq(lessonNotes.lessonId, lessonId)));
+  return n?.body ?? "";
+}
+
+export async function saveNote(userId: string, lessonId: string, body: string) {
+  if (!body.trim()) {
+    await db.delete(lessonNotes).where(and(eq(lessonNotes.userId, userId), eq(lessonNotes.lessonId, lessonId)));
+    return;
+  }
+  await db
+    .insert(lessonNotes)
+    .values({ userId, lessonId, body })
+    .onConflictDoUpdate({ target: [lessonNotes.userId, lessonNotes.lessonId], set: { body, updatedAt: new Date() } });
+}
+
+export async function listReviews(courseId: string, limit = 20) {
+  return db
+    .select({ userId: courseReviews.userId, rating: courseReviews.rating, body: courseReviews.body, createdAt: courseReviews.createdAt, name: users.name, image: users.image })
+    .from(courseReviews)
+    .innerJoin(users, eq(users.id, courseReviews.userId))
+    .where(and(eq(courseReviews.courseId, courseId), eq(courseReviews.hidden, false)))
+    .orderBy(desc(courseReviews.updatedAt))
+    .limit(limit);
+}
+
+export async function ratingBreakdown(courseId: string): Promise<number[]> {
+  const rows = await db
+    .select({ rating: courseReviews.rating, n: count() })
+    .from(courseReviews)
+    .where(and(eq(courseReviews.courseId, courseId), eq(courseReviews.hidden, false)))
+    .groupBy(courseReviews.rating);
+  return [5, 4, 3, 2, 1].map((r) => rows.find((x) => x.rating === r)?.n ?? 0);
+}
+
+export async function upsertReview(userId: string, courseId: string, rating: number, body: string | null) {
+  if (!(await getEnrollment(userId, courseId))) return false;
+  await db
+    .insert(courseReviews)
+    .values({ userId, courseId, rating, body })
+    .onConflictDoUpdate({ target: [courseReviews.userId, courseReviews.courseId], set: { rating, body, updatedAt: new Date() } });
+  return true;
+}
+
+/** The student's courses with progress, most recently opened first. */
+export async function myCourses(userId: string) {
+  const rows = await db
+    .select({
+      id: courses.id,
+      slug: courses.slug,
+      title: courses.title,
+      coverKey: courses.coverKey,
+      lastLessonId: enrollments.lastLessonId,
+      completedAt: enrollments.completedAt,
+      lastSeenAt: enrollments.lastSeenAt,
+      enrolledAt: enrollments.enrolledAt,
+      total: sql<number>`(select count(*)::int from course_lessons l where l.course_id = ${courses.id})`,
+      done: sql<number>`(select count(*)::int from lesson_progress p where p.course_id = ${courses.id} and p.user_id = ${userId})`,
+      serial: sql<string | null>`(select c.serial from certificates c where c.course_id = ${courses.id} and c.user_id = ${userId})`,
+    })
+    .from(enrollments)
+    .innerJoin(courses, eq(courses.id, enrollments.courseId))
+    .where(eq(enrollments.userId, userId))
+    .orderBy(sql`coalesce(${enrollments.lastSeenAt}, ${enrollments.enrolledAt}) desc`);
+  return rows;
+}
+
+/** Lesson ids → whether the student has passed the linked quiz (for the player's sidebar). */
+export async function quizScores(userId: string, examIds: string[]) {
+  if (!examIds.length) return new Map<string, number>();
+  const rows = await db
+    .select({ examId: examAttempts.examId, pct: sql<number>`max(case when ${examAttempts.maxScore} > 0 then ${examAttempts.totalScore} / ${examAttempts.maxScore} * 100 end)::float` })
+    .from(examAttempts)
+    .where(and(eq(examAttempts.userId, userId), inArray(examAttempts.examId, examIds), eq(examAttempts.status, "graded")))
+    .groupBy(examAttempts.examId);
+  return new Map(rows.map((r) => [r.examId, r.pct]));
+}

@@ -1,6 +1,6 @@
 "use client";
 
-import { ChevronDown, ClipboardCheck, LayoutDashboard, Menu, X } from "lucide-react";
+import { ChevronDown, ClipboardCheck, GraduationCap, LayoutDashboard, Menu, X } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState, useSyncExternalStore } from "react";
@@ -20,6 +20,7 @@ type Labels = {
   menu: string;
   close: string;
   exams: string;
+  courses: string;
   login: string;
   signup: string;
   theme: string;
@@ -44,6 +45,7 @@ export function MobileMenu({
   locale,
   sections,
   examsHref,
+  coursesHref,
   user,
   loginHref,
   signupHref,
@@ -52,6 +54,7 @@ export function MobileMenu({
   locale: string;
   sections: DrawerSection[];
   examsHref: string;
+  coursesHref: string;
   user: { name: string; image?: string | null } | null;
   loginHref: string;
   signupHref: string;
@@ -184,6 +187,17 @@ export function MobileMenu({
               <ClipboardCheck className="size-[1.1rem]" />
             </span>
             {labels.exams}
+          </Link>
+          <Link
+            href={coursesHref}
+            onClick={close}
+            tabIndex={tab}
+            className={cn("flex items-center gap-3 rounded-2xl px-3 py-3 text-base font-medium", isActive(coursesHref) ? "text-primary" : "text-foreground")}
+          >
+            <span className="grid size-9 place-items-center rounded-xl bg-secondary text-primary">
+              <GraduationCap className="size-[1.1rem]" />
+            </span>
+            {labels.courses}
           </Link>
 
           <div className="mt-3 flex flex-col gap-4 border-t border-border pt-4">

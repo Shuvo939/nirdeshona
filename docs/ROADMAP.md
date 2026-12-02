@@ -50,6 +50,15 @@ Tutors → Web services → Shop only after traffic; News much later and as its 
 - Saved questions page; dashboard practice summary (streak, practice time, accuracy, 28-day activity, trend, subject accuracy).
 - Next: course system; public profiles, media library + recycle bin, admin insights.
 
+## Phase 2.7 — Courses ✅
+- Course → modules → lessons (reading, video via YouTube/Vimeo/URL, PDF on R2, quiz = an exam with a pass mark).
+- Catalog with difficulty filter and search, landing page (outcomes, curriculum, reviews with breakdown), free preview lessons.
+- Enrolment, lesson player with progress, prev/next, private autosaved notes, resume where you left off.
+- Verifiable certificates with serial numbers, printable; dashboard "My courses".
+- Admin course builder (teacher+): details, modules/lessons with reorder, lesson editor, review moderation; activity logged.
+- Five starter courses (four Bangla, one English) linked to the exam library.
+- Next: paid courses (bKash/SSLCommerz), video uploads/Stream, course discussions, instructor analytics.
+
 ## Phase 3 — Quality & scale
 - Grading benchmark: 500–1,000 teacher-marked answers; compare providers/models per subject; tune prompts.
 - Live exam hardening: load test 100 → 2,000 concurrent, Durable Objects if real-time coordination is needed.
@@ -57,7 +66,7 @@ Tutors → Web services → Shop only after traffic; News much later and as its 
 - Monitoring: Sentry, Cloudflare analytics, AI cost dashboard from grading_results tokens.
 
 ## Phase 4 — Learning platform
-- Courses and lessons (video on R2/Stream), enrolment, progress; messaging; payments (bKash/SSLCommerz); mobile app.
+- Video on R2/Stream, paid courses; messaging; payments (bKash/SSLCommerz); mobile app.
 
 ## Later — separate apps
 `tutor.nirdeshona.com` (two-sided marketplace) · `shop.nirdeshona.com` · news (separate brand).

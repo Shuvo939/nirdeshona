@@ -19,7 +19,7 @@ export async function Footer({ locale }: { locale: Locale }) {
   const explore = tree.length
     ? tree.map((s) => ({ href: `/${s.slug}`, label: bn ? s.nameBn : s.nameEn }))
     : mainNav.filter((n) => n.href !== "/exams").map((n) => ({ href: n.href, label: bn ? n.bn : n.en }));
-  explore.push({ href: "/exams", label: t.nav.exams });
+  explore.push({ href: "/exams", label: t.nav.exams }, { href: "/courses", label: t.nav.courses });
 
   const help = [
     { href: "/about", label: t.footer.about },

@@ -2,3 +2,4 @@ export * from "./auth";
 export * from "./content";
 export * from "./exam";
 export * from "./ops";
+export * from "./course";

@@ -3,6 +3,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 
 import { ArticleCard } from "@/components/content/article-card";
+import { CourseCard } from "@/components/course/course-card";
 import { ExamCard } from "@/components/exam/exam-card";
 import { HeroArt } from "@/components/illustrations/art";
 import { CountUp } from "@/components/home/count-up";
@@ -11,6 +12,7 @@ import { Icon } from "@/components/ui/icon";
 import { Blueprint } from "@/components/ui/page-hero";
 import { pillars, services } from "@/config/site";
 import { getNavTree, getSiteStats, listArticles, listDocuments, listOpenExams, quoteOfTheDay } from "@/lib/content/queries";
+import { listCourses } from "@/lib/courses";
 import { isLocale, pick, type Locale } from "@/lib/i18n/config";
 import { getDict } from "@/lib/i18n/dict";
 import { cn, href } from "@/lib/utils";
@@ -50,13 +52,14 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
   const locale: Locale = isLocale(lang) ? lang : "bn";
   const bn = locale === "bn";
   const t = getDict(locale);
-  const [latest, tree, stats, exams, docs, quote] = await Promise.all([
+  const [latest, tree, stats, exams, docs, quote, courses] = await Promise.all([
     listArticles({ locale, limit: 6 }),
     getNavTree(),
     getSiteStats(locale),
     listOpenExams(locale),
     listDocuments(),
     quoteOfTheDay(locale),
+    listCourses(locale).catch(() => []),
   ]);
   const catsOf = (slug: string) => tree.find((s) => s.slug === slug)?.categories ?? [];
 
@@ -230,6 +233,21 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
           </div>
         </div>
       </section>
+
+      {/* ------------------------------------------------------------ courses */}
+      {courses.length > 0 && (
+        <section className="mx-auto mt-20 max-w-6xl px-4">
+          <SectionHead title={t.courses.title} text={t.courses.subtitle} action={{ href: href(locale, "/courses"), label: t.courses.browse }} />
+          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            {[...courses]
+              .sort((a, b) => Number(b.featured) - Number(a.featured))
+              .slice(0, 3)
+              .map((c) => (
+                <CourseCard key={c.id} c={c} locale={locale} />
+              ))}
+          </div>
+        </section>
+      )}
 
       {/* ------------------------------------------------------------ latest articles */}
       {latest.length > 0 && (

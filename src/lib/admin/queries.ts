@@ -12,6 +12,11 @@ import {
   chapters,
   comments,
   contactMessages,
+  courseLessons,
+  courseModules,
+  courseReviews,
+  courses,
+  enrollments,
   documents,
   examAttempts,
   examQuestions,
@@ -337,4 +342,79 @@ export async function listCommentsAdmin(status: string | undefined, q: string | 
     .limit(PAGE + 1)
     .offset((page - 1) * PAGE);
   return paged(rows);
+}
+
+
+/* ------------------------------------------------------------------ courses (teacher+) */
+
+export async function listCoursesAdmin(q: string | undefined, page: number) {
+  const rows = await db
+    .select({
+      course: courses,
+      lessons: sql<number>`(select count(*)::int from course_lessons l where l.course_id = ${courses.id})`,
+      students: sql<number>`(select count(*)::int from enrollments e where e.course_id = ${courses.id})`,
+      finished: sql<number>`(select count(*)::int from enrollments e where e.course_id = ${courses.id} and e.completed_at is not null)`,
+    })
+    .from(courses)
+    .where(q ? or(ilike(courses.title, `%${q}%`), ilike(courses.slug, `%${q}%`)) : undefined)
+    .orderBy(desc(courses.updatedAt))
+    .limit(PAGE + 1)
+    .offset((page - 1) * PAGE);
+  return { rows: rows.slice(0, PAGE), hasNext: rows.length > PAGE };
+}
+
+export async function getCourseAdmin(id: string) {
+  const [course] = await db.select().from(courses).where(eq(courses.id, id));
+  if (!course) return null;
+  const [mods, lessons, [stats], reviews] = await Promise.all([
+    db.select().from(courseModules).where(eq(courseModules.courseId, id)).orderBy(asc(courseModules.sort), asc(courseModules.title)),
+    db
+      .select({
+        id: courseLessons.id,
+        moduleId: courseLessons.moduleId,
+        title: courseLessons.title,
+        kind: courseLessons.kind,
+        minutes: courseLessons.minutes,
+        preview: courseLessons.preview,
+        sort: courseLessons.sort,
+        examId: courseLessons.examId,
+        done: sql<number>`(select count(*)::int from lesson_progress p where p.lesson_id = ${courseLessons.id})`,
+      })
+      .from(courseLessons)
+      .where(eq(courseLessons.courseId, id))
+      .orderBy(asc(courseLessons.sort)),
+    db
+      .select({ students: count(), finished: sql<number>`count(${enrollments.completedAt})::int` })
+      .from(enrollments)
+      .where(eq(enrollments.courseId, id)),
+    db
+      .select({ review: courseReviews, name: users.name })
+      .from(courseReviews)
+      .innerJoin(users, eq(users.id, courseReviews.userId))
+      .where(eq(courseReviews.courseId, id))
+      .orderBy(desc(courseReviews.updatedAt))
+      .limit(50),
+  ]);
+  return {
+    course,
+    modules: mods.map((m) => ({ ...m, lessons: lessons.filter((l) => l.moduleId === m.id) })),
+    students: stats?.students ?? 0,
+    finished: stats?.finished ?? 0,
+    reviews,
+  };
+}
+
+export async function getLessonAdmin(id: string) {
+  const [row] = await db.select().from(courseLessons).where(eq(courseLessons.id, id));
+  return row ?? null;
+}
+
+/** Exams a quiz lesson can point to (published, not students' custom quizzes). */
+export async function quizExamOptions() {
+  return db
+    .select({ id: exams.id, title: exams.title, status: exams.status })
+    .from(exams)
+    .where(eq(exams.custom, false))
+    .orderBy(asc(exams.title))
+    .limit(500);
 }

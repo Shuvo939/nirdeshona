@@ -12,6 +12,7 @@ import { ENGLISH } from "./articles-en";
 import { HEALTH } from "./articles-health";
 import { LEGAL } from "./articles-legal";
 import { PERSPECTIVE } from "./articles-perspective";
+import { COURSES } from "./courses";
 import { EXAMS, type SeedQuestion } from "./exams";
 import { DOCUMENTS, QUOTES } from "./quotes-docs";
 
@@ -163,6 +164,68 @@ async function exams(db: DB, createdBy: string | null) {
   console.log(`✓ exams: ${added} new (${EXAMS.length} in the library)`);
 }
 
+async function courses(db: DB, ownerId: string | null) {
+  let added = 0;
+  for (const c of COURSES) {
+    const [exists] = await db.select({ id: s.courses.id }).from(s.courses).where(eq(s.courses.slug, c.slug));
+    if (exists) continue;
+    const [lvl] = c.level ? await db.select().from(s.levels).where(eq(s.levels.slug, c.level)) : [];
+    const [sub] = lvl && c.subject ? await db.select().from(s.subjects).where(and(eq(s.subjects.levelId, lvl.id), eq(s.subjects.slug, c.subject))) : [];
+    // Quiz lessons need their exam; a missing one is skipped with a warning.
+    const examIds = new Map<string, string>();
+    for (const l of c.modules.flatMap((m) => m.lessons)) {
+      if (l.kind !== "quiz") continue;
+      const [e] = await db.select({ id: s.exams.id }).from(s.exams).where(eq(s.exams.slug, l.exam));
+      if (e) examIds.set(l.exam, e.id);
+      else console.warn(`  course ${c.slug}: no exam ${l.exam}, quiz lesson skipped`);
+    }
+    await db.transaction(async (tx) => {
+      const [course] = await tx
+        .insert(s.courses)
+        .values({
+          slug: c.slug,
+          locale: c.locale,
+          title: c.title,
+          subtitle: c.subtitle,
+          description: c.description,
+          levelId: lvl?.id ?? null,
+          subjectId: sub?.id ?? null,
+          difficulty: c.difficulty,
+          status: "published",
+          instructorId: ownerId,
+          instructorName: c.locale === "bn" ? "নির্দেশনা টিম" : "Nirdeshona team",
+          outcomes: c.outcomes,
+          requirements: c.requirements,
+          featured: c.featured ?? false,
+          passPercent: c.passPercent ?? 60,
+          publishedAt: new Date(Date.now() - (COURSES.length - added) * 48 * 3600_000),
+          createdBy: ownerId,
+        })
+        .returning({ id: s.courses.id });
+      let sort = 0;
+      for (const [mi, m] of c.modules.entries()) {
+        const [mod] = await tx.insert(s.courseModules).values({ courseId: course.id, title: m.title, sort: mi }).returning({ id: s.courseModules.id });
+        for (const l of m.lessons) {
+          if (l.kind === "quiz" && !examIds.has(l.exam)) continue;
+          await tx.insert(s.courseLessons).values({
+            courseId: course.id,
+            moduleId: mod.id,
+            title: l.title,
+            kind: l.kind,
+            body: l.body ?? "",
+            examId: l.kind === "quiz" ? examIds.get(l.exam)! : null,
+            minutes: l.minutes,
+            preview: l.preview ?? false,
+            sort: sort++,
+          });
+        }
+      }
+    });
+    added++;
+  }
+  console.log(`✓ courses: ${added} new (${COURSES.length} in the library)`);
+}
+
 export async function seedContent(db: DB) {
   // Content is credited to the first super admin (if one exists yet).
   const [owner] = await db.select({ id: s.users.id }).from(s.users).where(eq(s.users.role, "super_admin")).orderBy(asc(s.users.createdAt)).limit(1);
@@ -170,4 +233,5 @@ export async function seedContent(db: DB) {
   await quotes(db);
   await documents(db);
   await exams(db, owner?.id ?? null);
+  await courses(db, owner?.id ?? null);
 }
