@@ -1,4 +1,4 @@
-import { ChevronDown, ClipboardCheck, LogIn } from "lucide-react";
+import { ChevronDown, ClipboardCheck, GraduationCap, LogIn } from "lucide-react";
 import Link from "next/link";
 
 import { NotificationBell } from "@/components/community/notification-bell";
@@ -64,6 +64,7 @@ export async function Header({ locale }: { locale: Locale }) {
               locale={locale}
               sections={drawer}
               examsHref={href(locale, "/exams")}
+              coursesHref={href(locale, "/courses")}
               user={user ? { name: user.name, image: user.image } : null}
               loginHref={href(locale, "/login")}
               signupHref={href(locale, "/signup")}
@@ -71,6 +72,7 @@ export async function Header({ locale }: { locale: Locale }) {
                 menu: t.nav.menu,
                 close: t.ui.close,
                 exams: t.nav.exams,
+                courses: t.nav.courses,
                 login: t.nav.login,
                 signup: t.nav.signup,
                 theme: t.ui.theme,
@@ -104,6 +106,12 @@ export async function Header({ locale }: { locale: Locale }) {
                 {s.categories.length > 0 && <MegaPanel s={s} locale={locale} allLabel={t.ui.allTopics} />}
               </div>
             ))}
+            <Link
+              href={href(locale, "/courses")}
+              className="flex items-center gap-1.5 rounded-full px-3 py-2 text-[0.95rem] font-medium text-foreground/80 transition hover:bg-muted hover:text-primary"
+            >
+              <GraduationCap className="size-4" /> {t.nav.courses}
+            </Link>
             <Link
               href={href(locale, "/exams")}
               className="ml-1 flex items-center gap-1.5 rounded-full bg-secondary px-3.5 py-2 text-[0.95rem] font-semibold text-primary transition hover:bg-primary hover:text-primary-foreground"

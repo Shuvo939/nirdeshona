@@ -11,6 +11,8 @@ import { publicUrl } from "@/lib/storage/url";
  * Type, size and magic bytes are checked before storing; every file gets a `media` row.
  */
 const STAFF_FOLDERS = new Set(["articles", "documents", "questions", "quotes", "misc"]);
+// Teachers build courses, so they may upload course covers and lesson files.
+const TEACHER_FOLDERS = new Set(["courses"]);
 
 export async function POST(req: Request) {
   if (!sameOrigin(req)) return json({ error: "forbidden" }, 403);
@@ -24,7 +26,8 @@ export async function POST(req: Request) {
   if (!(file instanceof File)) return json({ error: "no_file" }, 400);
 
   const isAvatar = folder === "avatars";
-  if (!isAvatar && !(STAFF_FOLDERS.has(folder) && roleAtLeast(user.role, "editor"))) return json({ error: "forbidden" }, 403);
+  if (!isAvatar && !(STAFF_FOLDERS.has(folder) && roleAtLeast(user.role, "editor")) && !(TEACHER_FOLDERS.has(folder) && roleAtLeast(user.role, "teacher")))
+    return json({ error: "forbidden" }, 403);
 
   const problem = validateFile(file.type, file.size, isAvatar);
   if (problem) return json({ error: problem }, 400);

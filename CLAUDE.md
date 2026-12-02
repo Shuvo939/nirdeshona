@@ -38,12 +38,14 @@ email via **Resend → Brevo** fallback · AI grading via **Gemini → DeepSeek 
 
 ## Admin
 - Pages in `src/app/[lang]/admin/*` (English UI), mutations in `src/app/actions/*.ts` guarded by `actionUser(minRole)`,
-  reads in `src/lib/admin/queries.ts`. Areas: teacher → questions (incl. CSV import, bulk)/exams/review; editor → + articles/categories/documents/quotes/inbox/comments;
+  reads in `src/lib/admin/queries.ts`. Areas: teacher → questions (incl. CSV import, bulk)/exams/review/courses; editor → + articles/categories/documents/quotes/inbox/comments;
   admin → + users/activity. Every staff mutation calls `logActivity()`.
 - Shared widgets in `src/components/admin/` (ActionForm, UploadField, MarkdownEditor, ConfirmButton — never `window.confirm`).
 - Files: browser → `POST /api/upload` (type, size and magic-byte checks, `media` row) → R2 binding; served from
   `R2_PUBLIC_URL` or `/api/media/<key>`.
 - Questions/exams that students have answered are retired or locked, never deleted; rubric changes create a new version.
+- Courses (`lib/courses`): course → modules → lessons (text/video/pdf/quiz). A quiz lesson is an exam; it counts as done at the course's pass mark.
+  Finishing every lesson issues a certificate (`/certificates/<serial>`). A course with students is archived, never deleted.
 
 ## Commands
 `npm run dev` · `npm test` · `npm run typecheck` · `npm run build` · `npm run db:generate|db:migrate|db:seed [-- demo]` ·

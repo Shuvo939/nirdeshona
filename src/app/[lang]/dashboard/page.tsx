@@ -1,13 +1,15 @@
 import type { Metadata } from "next";
-import { Bookmark, ChevronRight, ClipboardCheck, Flame, Hourglass, Medal, Percent, Shuffle, Target, Timer, UserRound } from "lucide-react";
+import { Award, Bookmark, ChevronRight, GraduationCap, ClipboardCheck, Flame, Hourglass, Medal, Percent, Shuffle, Target, Timer, UserRound } from "lucide-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
 
 import { ArticleCard } from "@/components/content/article-card";
+import { CourseCover } from "@/components/course/course-cover";
 import { PageHero } from "@/components/ui/page-hero";
 import { requireUser } from "@/lib/auth/session";
 import { savedArticles } from "@/lib/content/queries";
+import { myCourses } from "@/lib/courses";
 import { humanDuration } from "@/lib/exam/format";
 import { myPractice } from "@/lib/exam/stats";
 import { listMyAttempts } from "@/lib/exam/view";
@@ -37,7 +39,12 @@ export default async function Dashboard({ params }: PageProps<"/[lang]/dashboard
   const locale: Locale = lang;
   const user = await requireUser(locale, `/${locale}/dashboard`);
   const t = getDict(locale);
-  const [attempts, saved, practice] = await Promise.all([listMyAttempts(user.id), savedArticles(user.id), myPractice(user.id).catch(() => null)]);
+  const [attempts, saved, practice, courses] = await Promise.all([
+    listMyAttempts(user.id),
+    savedArticles(user.id),
+    myPractice(user.id).catch(() => null),
+    myCourses(user.id).catch(() => []),
+  ]);
   const now = requestTime();
 
   const visible = (publishAt: Date | null) => !publishAt || publishAt.getTime() <= now;
@@ -138,6 +145,63 @@ export default async function Dashboard({ params }: PageProps<"/[lang]/dashboard
             </div>
           </section>
         )}
+
+        <section>
+          <div className="mb-4 flex items-center justify-between gap-3">
+            <h2 className="font-display text-2xl text-brand-deep">{t.courses.myCourses}</h2>
+            <Link href={href(locale, "/courses")} className="text-sm font-semibold text-primary">
+              {t.courses.browse} →
+            </Link>
+          </div>
+          {courses.length === 0 ? (
+            <p className="flex flex-col items-center gap-3 rounded-3xl border border-dashed border-border bg-card p-8 text-center text-muted-foreground">
+              <GraduationCap className="size-8 text-primary" />
+              {t.courses.noCourses}
+              <Link href={href(locale, "/courses")} className="font-semibold text-primary">
+                {t.courses.browse}
+              </Link>
+            </p>
+          ) : (
+            <ul className="grid gap-4 sm:grid-cols-2">
+              {courses.map((c) => {
+                const p = c.total ? Math.round((c.done / c.total) * 100) : 0;
+                const go = c.lastLessonId ? `/courses/${c.slug}/learn/${c.lastLessonId}` : `/courses/${c.slug}`;
+                return (
+                  <li key={c.id} className="flex gap-4 rounded-3xl border border-border bg-card p-3 shadow-soft">
+                    <Link href={href(locale, go)} className="w-28 shrink-0 overflow-hidden rounded-2xl sm:w-32">
+                      <CourseCover title={c.title} coverKey={c.coverKey} seed={c.slug} className="aspect-[4/3] size-full" />
+                    </Link>
+                    <div className="flex min-w-0 flex-1 flex-col justify-between gap-2 py-1 pr-1">
+                      <Link href={href(locale, go)} className="line-clamp-2 font-semibold leading-snug hover:text-primary">
+                        {c.title}
+                      </Link>
+                      <div>
+                        <div className="flex items-center justify-between text-xs text-muted-foreground">
+                          <span>
+                            {formatNumber(c.done, locale)}/{formatNumber(c.total, locale)} {t.courses.lessons}
+                          </span>
+                          <span className="tabular-nums">{formatNumber(p, locale)}%</span>
+                        </div>
+                        <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-muted">
+                          <div className={cn("h-full rounded-full", c.completedAt ? "bg-success" : "bg-primary")} style={{ width: `${p}%` }} />
+                        </div>
+                      </div>
+                      {c.serial ? (
+                        <Link href={href(locale, `/certificates/${c.serial}`)} className="inline-flex items-center gap-1.5 text-sm font-semibold text-success">
+                          <Award className="size-4" /> {t.courses.viewCertificate}
+                        </Link>
+                      ) : (
+                        <Link href={href(locale, go)} className="text-sm font-semibold text-primary">
+                          {c.done ? t.courses.continue : t.courses.start} →
+                        </Link>
+                      )}
+                    </div>
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+        </section>
 
         <section>
           <h2 className="mb-4 font-display text-2xl text-brand-deep">{t.dashboard.attempts}</h2>

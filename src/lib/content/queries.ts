@@ -311,3 +311,7 @@ export function categoryCounts(sectionId: string, kind: "knowledge" | "resource"
     return new Map(rows.filter((r) => r.id).map((r) => [r.id as string, r.n]));
   });
 }
+
+export const getExamById = cache((id: string) =>
+  safe(null as typeof exams.$inferSelect | null, async () => (await db.select().from(exams).where(eq(exams.id, id)))[0] ?? null),
+);

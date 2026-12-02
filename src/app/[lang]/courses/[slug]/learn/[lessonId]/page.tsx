@@ -1,0 +1,259 @@
+import type { Metadata } from "next";
+import { ArrowLeft, ChevronLeft, ChevronRight, ClipboardCheck, Clock, ExternalLink, FileDown, Lock } from "lucide-react";
+import Link from "next/link";
+import { notFound, redirect } from "next/navigation";
+import { after } from "next/server";
+
+import { Markdown } from "@/components/content/markdown";
+import { KIND_ICON } from "@/components/course/course-card";
+import { EnrollButton } from "@/components/course/course-client";
+import { CurriculumDrawer, MarkComplete, NotesPanel } from "@/components/course/lesson-client";
+import { getSessionUser, roleAtLeast } from "@/lib/auth/session";
+import { getExamById } from "@/lib/content/queries";
+import { bestQuizPct, completedLessonIds, getCourse, getCurriculum, getEnrollment, getNote, touchLesson, type Curriculum } from "@/lib/courses";
+import { videoEmbed } from "@/lib/courses/video";
+import { formatNumber, isLocale, type Locale } from "@/lib/i18n/config";
+import { getDict } from "@/lib/i18n/dict";
+import { publicUrl } from "@/lib/storage/url";
+import { cn, href } from "@/lib/utils";
+
+export const metadata: Metadata = { robots: { index: false } };
+
+function Sidebar({ curriculum, current, done, learn, locale }: { curriculum: Curriculum; current: string; done: Set<string>; learn: (id: string) => string; locale: Locale }) {
+  const t = getDict(locale).courses;
+  let n = 0;
+  return (
+    <nav className="flex flex-col">
+      {curriculum.map((m, mi) => (
+        <div key={m.id} className="border-b border-border last:border-0">
+          <p className="bg-muted/50 px-4 py-2.5 text-xs font-semibold text-muted-foreground">
+            {formatNumber(mi + 1, locale)}. {m.title}
+          </p>
+          <ul>
+            {m.lessons.map((l) => {
+              n++;
+              const I = KIND_ICON[l.kind];
+              const isCur = l.id === current;
+              return (
+                <li key={l.id}>
+                  <Link
+                    href={learn(l.id)}
+                    aria-current={isCur ? "page" : undefined}
+                    className={cn("flex items-start gap-3 border-l-[3px] px-4 py-2.5 text-sm transition", isCur ? "border-primary bg-secondary" : "border-transparent hover:bg-muted/60")}
+                  >
+                    <span
+                      className={cn(
+                        "mt-0.5 grid size-5 shrink-0 place-items-center rounded-full border text-[0.6rem] font-bold",
+                        done.has(l.id) ? "border-success bg-success text-white" : "border-border text-muted-foreground",
+                      )}
+                    >
+                      {done.has(l.id) ? "✓" : formatNumber(n, locale)}
+                    </span>
+                    <span className="min-w-0 flex-1">
+                      <span className={cn("block leading-snug", isCur && "font-semibold text-primary")}>{l.title}</span>
+                      <span className="mt-0.5 flex items-center gap-1 text-xs text-muted-foreground">
+                        <I className="size-3" /> {t.kinds[l.kind]} · {formatNumber(l.minutes, locale)} {t.minutes}
+                      </span>
+                    </span>
+                  </Link>
+                </li>
+              );
+            })}
+          </ul>
+        </div>
+      ))}
+    </nav>
+  );
+}
+
+export default async function LessonPage({ params }: PageProps<"/[lang]/courses/[slug]/learn/[lessonId]">) {
+  const { lang, slug, lessonId } = await params;
+  if (!isLocale(lang) || !/^[0-9a-f-]{36}$/.test(lessonId)) notFound();
+  const locale: Locale = lang;
+  const row = await getCourse(decodeURIComponent(slug)).catch(() => null);
+  if (!row) notFound();
+  const { course } = row;
+  const user = await getSessionUser();
+  const staff = !!user && roleAtLeast(user.role, "teacher");
+  if (course.status !== "published" && !staff) notFound();
+
+  const curriculum = await getCurriculum(course.id);
+  const lessons = curriculum.flatMap((m) => m.lessons.map((l) => ({ ...l, moduleTitle: m.title })));
+  const idx = lessons.findIndex((l) => l.id === lessonId);
+  if (idx < 0) notFound();
+  const lesson = lessons[idx];
+  const enrollment = user ? await getEnrollment(user.id, course.id) : null;
+  const canView = !!enrollment || lesson.preview || staff;
+  const self = href(locale, `/courses/${course.slug}/learn/${lesson.id}`);
+  if (!user && !lesson.preview) redirect(href(locale, `/login?next=${encodeURIComponent(self)}`));
+
+  const t = getDict(locale);
+  const [done, note, exam, best] = await Promise.all([
+    user && enrollment ? completedLessonIds(user.id, course.id) : Promise.resolve(new Set<string>()),
+    user && enrollment ? getNote(user.id, lesson.id) : Promise.resolve(""),
+    lesson.kind === "quiz" && lesson.examId ? getExamById(lesson.examId) : Promise.resolve(null),
+    user && lesson.kind === "quiz" && lesson.examId ? bestQuizPct(user.id, lesson.examId) : Promise.resolve(null),
+  ]);
+  if (user && enrollment) after(() => touchLesson(user.id, course.id, lesson.id).catch(() => {}));
+
+  const learn = (id: string) => href(locale, `/courses/${course.slug}/learn/${id}`);
+  const prev = lessons[idx - 1];
+  const next = lessons[idx + 1];
+  const pct = lessons.length ? Math.round((done.size / lessons.length) * 100) : 0;
+  const video = lesson.kind === "video" ? videoEmbed(lesson.videoUrl?.startsWith("http") || lesson.videoUrl?.startsWith("/") ? lesson.videoUrl : publicUrl(lesson.videoUrl)) : null;
+  const pdf = lesson.kind === "pdf" ? publicUrl(lesson.fileKey) : null;
+  const I = KIND_ICON[lesson.kind];
+  const sidebar = <Sidebar curriculum={curriculum} current={lesson.id} done={done} learn={learn} locale={locale} />;
+
+  return (
+    <div className="bg-surface">
+      {/* Course bar */}
+      <div className="sticky top-16 z-30 border-b border-border bg-background/95 backdrop-blur">
+        <div className="mx-auto flex max-w-7xl items-center gap-3 px-4 py-2.5">
+          <Link href={href(locale, `/courses/${course.slug}`)} className="grid size-9 shrink-0 place-items-center rounded-xl hover:bg-muted" aria-label={course.title}>
+            <ArrowLeft className="size-4" />
+          </Link>
+          <div className="min-w-0 flex-1">
+            <p className="truncate font-display text-base text-brand-deep">{course.title}</p>
+            {enrollment && (
+              <div className="mt-1 flex items-center gap-2">
+                <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-muted">
+                  <div className="h-full rounded-full bg-primary" style={{ width: `${pct}%` }} />
+                </div>
+                <span className="text-xs tabular-nums text-muted-foreground">{formatNumber(pct, locale)}%</span>
+              </div>
+            )}
+          </div>
+          <CurriculumDrawer label={t.courses.contents} close={t.ui.close}>
+            {sidebar}
+          </CurriculumDrawer>
+        </div>
+      </div>
+
+      <div className="mx-auto grid max-w-7xl gap-6 px-4 py-6 lg:grid-cols-[19rem_minmax(0,1fr)]">
+        <aside className="hidden lg:block">
+          <div className="sticky top-36 max-h-[calc(100dvh-10rem)] overflow-y-auto rounded-3xl border border-border bg-card shadow-soft">
+            <p className="border-b border-border px-4 py-3 font-semibold">{t.courses.contents}</p>
+            {sidebar}
+          </div>
+        </aside>
+
+        <main className="flex min-w-0 flex-col gap-5">
+          <header>
+            <p className="text-sm text-muted-foreground">
+              {lesson.moduleTitle} · {t.courses.lessonOf} {formatNumber(idx + 1, locale)}/{formatNumber(lessons.length, locale)}
+            </p>
+            <h1 className="mt-1 text-[1.75rem] leading-snug text-brand-deep sm:text-3xl">{lesson.title}</h1>
+            <p className="mt-2 flex items-center gap-3 text-sm text-muted-foreground">
+              <span className="inline-flex items-center gap-1">
+                <I className="size-4 text-primary" /> {t.courses.kinds[lesson.kind]}
+              </span>
+              <span className="inline-flex items-center gap-1">
+                <Clock className="size-4" /> {formatNumber(lesson.minutes, locale)} {t.courses.minutes}
+              </span>
+            </p>
+          </header>
+
+          {!canView ? (
+            <div className="flex flex-col items-center gap-4 rounded-3xl border border-border bg-card p-8 text-center shadow-soft">
+              <span className="grid size-14 place-items-center rounded-2xl bg-secondary text-primary">
+                <Lock className="size-6" />
+              </span>
+              <p className="max-w-sm text-muted-foreground">{t.courses.enrollToView}</p>
+              <div className="w-full max-w-xs">
+                <EnrollButton courseId={course.id} label={t.courses.enroll} busyLabel={t.courses.enrolling} firstLessonHref={self} loginHref={href(locale, `/login?next=${encodeURIComponent(self)}`)} />
+              </div>
+            </div>
+          ) : (
+            <>
+              {video &&
+                (video.kind === "iframe" ? (
+                  <div className="aspect-video overflow-hidden rounded-3xl border border-border bg-black shadow-soft">
+                    <iframe src={video.src} title={lesson.title} className="size-full" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowFullScreen loading="lazy" referrerPolicy="strict-origin-when-cross-origin" />
+                  </div>
+                ) : (
+                  <video src={video.src} controls preload="metadata" className="aspect-video w-full rounded-3xl border border-border bg-black shadow-soft" />
+                ))}
+
+              {pdf && (
+                <div className="overflow-hidden rounded-3xl border border-border bg-card shadow-soft">
+                  <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border p-4">
+                    <p className="flex items-center gap-2 font-semibold">
+                      <FileDown className="size-5 text-primary" /> PDF
+                    </p>
+                    <a href={pdf} target="_blank" rel="noopener" className="inline-flex items-center gap-1.5 rounded-full bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground">
+                      <ExternalLink className="size-4" /> {t.courses.openPdf}
+                    </a>
+                  </div>
+                  <iframe src={pdf} title={lesson.title} className="hidden h-[70vh] w-full md:block" />
+                </div>
+              )}
+
+              {lesson.kind === "quiz" && (
+                <div className="hero-pattern flex flex-col gap-4 rounded-3xl p-6 text-white sm:flex-row sm:items-center">
+                  <span className="grid size-14 shrink-0 place-items-center rounded-2xl bg-white/15">
+                    <ClipboardCheck className="size-7" />
+                  </span>
+                  <div className="min-w-0 flex-1">
+                    <p className="font-display text-xl">{exam?.title ?? lesson.title}</p>
+                    <p className="mt-1 text-sm text-white/80">{t.courses.quizPass.replace("{pct}", formatNumber(course.passPercent, locale))}</p>
+                    {best !== null && (
+                      <p className="mt-1 text-sm">
+                        {t.courses.yourBest}: <b className={best >= course.passPercent ? "text-accent" : "text-white"}>{formatNumber(Math.round(best), locale)}%</b>
+                      </p>
+                    )}
+                  </div>
+                  {exam && (
+                    <Link href={href(locale, `/exams/${exam.slug}`)} className="inline-flex shrink-0 items-center justify-center gap-2 rounded-full bg-accent px-5 py-2.5 font-semibold text-on-accent">
+                      {t.courses.takeQuiz}
+                    </Link>
+                  )}
+                </div>
+              )}
+
+              {lesson.body && (
+                <article className="rounded-3xl border border-border bg-card p-5 shadow-soft sm:p-8">
+                  <Markdown className="prose-nd">{lesson.body}</Markdown>
+                </article>
+              )}
+
+              {enrollment && (
+                <MarkComplete
+                  lessonId={lesson.id}
+                  done={done.has(lesson.id)}
+                  nextHref={next ? learn(next.id) : null}
+                  certBase={href(locale, "/certificates")}
+                  labels={{
+                    mark: t.courses.markDone,
+                    done: t.courses.done,
+                    undo: t.courses.undo,
+                    notPassed: t.courses.quizNotPassed,
+                    congrats: t.courses.congrats,
+                    viewCertificate: t.courses.viewCertificate,
+                  }}
+                />
+              )}
+
+              <div className="flex items-center justify-between gap-3">
+                {prev ? (
+                  <Link href={learn(prev.id)} className="inline-flex items-center gap-1.5 rounded-full border border-border bg-card px-4 py-2.5 text-sm font-semibold">
+                    <ChevronLeft className="size-4" /> {t.courses.prev}
+                  </Link>
+                ) : (
+                  <span />
+                )}
+                {next && (
+                  <Link href={learn(next.id)} className="inline-flex items-center gap-1.5 rounded-full border border-border bg-card px-4 py-2.5 text-sm font-semibold">
+                    {t.courses.next} <ChevronRight className="size-4" />
+                  </Link>
+                )}
+              </div>
+
+              {enrollment && <NotesPanel lessonId={lesson.id} initial={note} labels={{ title: t.courses.notes, placeholder: t.courses.notesPh, save: t.courses.saveNote, saved: t.courses.notesSaved }} />}
+            </>
+          )}
+        </main>
+      </div>
+    </div>
+  );
+}
