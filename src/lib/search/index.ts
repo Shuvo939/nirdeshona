@@ -40,7 +40,7 @@ export async function search(rawQuery: string, locale: Locale, limitPerKind = 6)
       db
         .select({ id: exams.id, title: exams.title, description: exams.description, slug: exams.slug })
         .from(exams)
-        .where(and(inArray(exams.status, ["open", "scheduled"]), eq(exams.locale, locale), anyLike([exams.title, exams.description], v)))
+        .where(and(inArray(exams.status, ["open", "scheduled"]), eq(exams.locale, locale), eq(exams.custom, false), anyLike([exams.title, exams.description], v)))
         .limit(limitPerKind),
       db
         .select({ id: documents.id, titleBn: documents.titleBn, titleEn: documents.titleEn, dBn: documents.descriptionBn, dEn: documents.descriptionEn, category: categories.slug })

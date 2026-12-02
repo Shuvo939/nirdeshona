@@ -1,0 +1,231 @@
+"use client";
+
+import { Bookmark, BookmarkCheck, CheckCircle2, CircleDashed, Clock, Flag, Hourglass, MinusCircle, XCircle } from "lucide-react";
+import { useRouter } from "next/navigation";
+import { useState, useTransition, type ReactNode } from "react";
+
+import { toggleQuestionBookmark } from "@/app/actions/practice";
+import { humanDuration } from "@/lib/exam/format";
+import { formatNumber, type Locale } from "@/lib/i18n/config";
+import type { Dict } from "@/lib/i18n/dict";
+import { cn } from "@/lib/utils";
+
+export type Outcome = "correct" | "partial" | "wrong" | "skipped" | "pending";
+
+export type ReviewItem = {
+  id: string;
+  no: string;
+  outcome: Outcome;
+  score: number | null;
+  marks: number;
+  timeMs: number;
+  flagged: boolean;
+  saved: boolean;
+  parentId: string | null;
+  showParent: boolean;
+  stem: ReactNode;
+  parent: ReactNode | null;
+  options: { id: string; text: string; isCorrect?: boolean; picked: boolean }[];
+  textAnswer: string | null;
+  correctText: string | null;
+  feedback: string | null;
+  explanation: string | null;
+  needsReview: boolean;
+  matching: { left: string; picked: string | null; right: string | null }[] | null;
+};
+
+const LETTERS = ["A", "B", "C", "D", "E", "F", "G", "H"];
+const BN_LETTERS = ["ক", "খ", "গ", "ঘ", "ঙ", "চ", "ছ", "জ"];
+
+export function ResultReview({ items, locale, t, loginHref }: { items: ReviewItem[]; locale: Locale; t: Dict["exams"]; loginHref: string }) {
+  const [filter, setFilter] = useState<"all" | "correct" | "wrong" | "skipped" | "flagged">("all");
+  const bn = locale === "bn";
+  const counts = {
+    all: items.length,
+    correct: items.filter((i) => i.outcome === "correct").length,
+    wrong: items.filter((i) => i.outcome === "wrong" || i.outcome === "partial").length,
+    skipped: items.filter((i) => i.outcome === "skipped").length,
+    flagged: items.filter((i) => i.flagged).length,
+  };
+  const shown = items.filter((i) =>
+    filter === "all" ? true : filter === "correct" ? i.outcome === "correct" : filter === "wrong" ? i.outcome === "wrong" || i.outcome === "partial" : filter === "skipped" ? i.outcome === "skipped" : i.flagged,
+  );
+  const tabs: { id: typeof filter; label: string }[] = [
+    { id: "all", label: t.filterAll },
+    { id: "correct", label: t.filterCorrect },
+    { id: "wrong", label: t.filterWrong },
+    { id: "skipped", label: t.filterSkipped },
+    { id: "flagged", label: t.filterFlagged },
+  ];
+
+  return (
+    <section>
+      <h2 className="mb-4 text-2xl text-brand-deep">{t.review}</h2>
+      <div className="no-scrollbar -mx-4 mb-5 flex gap-2 overflow-x-auto px-4 print:hidden">
+        {tabs.map((tab) => (
+          <button
+            key={tab.id}
+            type="button"
+            onClick={() => setFilter(tab.id)}
+            aria-pressed={filter === tab.id}
+            className={cn(
+              "inline-flex shrink-0 items-center gap-1.5 rounded-full border px-4 py-2 text-sm font-medium transition",
+              filter === tab.id ? "border-primary bg-primary text-primary-foreground" : "border-border bg-card hover:border-primary/40",
+            )}
+          >
+            {tab.label}
+            <span className={cn("rounded-full px-1.5 text-xs", filter === tab.id ? "bg-white/20" : "bg-muted")}>{formatNumber(counts[tab.id], locale)}</span>
+          </button>
+        ))}
+      </div>
+
+      <ol className="flex flex-col gap-4">
+        {shown.map((q) => (
+          <li key={q.id} className="flex flex-col gap-3">
+            {q.showParent && q.parent && <div className="rounded-3xl border border-accent/40 bg-accent-soft p-5">{q.parent}</div>}
+            <article
+              className={cn(
+                "rounded-3xl border bg-card p-5 shadow-soft sm:p-6",
+                q.outcome === "correct" ? "border-success/40" : q.outcome === "wrong" ? "border-danger/40" : q.outcome === "partial" ? "border-warning/40" : "border-border",
+              )}
+            >
+              <header className="mb-3 flex flex-wrap items-center gap-2 text-sm">
+                <span className="grid h-8 min-w-8 place-items-center rounded-xl bg-muted px-2 font-semibold">{q.no}</span>
+                <OutcomeBadge outcome={q.outcome} t={t} />
+                <span className="inline-flex items-center gap-1 text-muted-foreground">
+                  <Clock className="size-3.5" /> {humanDuration(q.timeMs, locale)}
+                </span>
+                {q.flagged && (
+                  <span className="inline-flex items-center gap-1 text-warning">
+                    <Flag className="size-3.5" />
+                  </span>
+                )}
+                <span className="ml-auto font-semibold tabular-nums">
+                  {q.score === null ? "…" : formatNumber(q.score, locale)} / {formatNumber(q.marks, locale)}
+                </span>
+              </header>
+              <div className="text-[1.02rem]">{q.stem}</div>
+
+              {q.matching && (
+                <ul className="mt-4 flex flex-col gap-2 text-sm">
+                  {q.matching.map((m, i) => {
+                    const ok = !!m.picked && m.picked === m.right;
+                    return (
+                      <li key={i} className={cn("rounded-2xl border px-4 py-2.5", ok ? "border-success bg-success-soft" : "border-danger bg-danger-soft")}>
+                        {m.left} → <b>{m.picked || "—"}</b>
+                        {!ok && <span className="ml-2 text-success">✓ {m.right}</span>}
+                      </li>
+                    );
+                  })}
+                </ul>
+              )}
+
+              {!q.matching && q.options.length > 0 && (
+                <ul className="mt-4 flex flex-col gap-2">
+                  {q.options.map((o, i) => (
+                    <li
+                      key={o.id}
+                      className={cn(
+                        "flex items-center gap-3 rounded-2xl border-2 px-3 py-2.5 text-sm",
+                        o.isCorrect ? "border-success bg-success-soft" : o.picked ? "border-danger bg-danger-soft" : "border-border",
+                      )}
+                    >
+                      <span
+                        className={cn(
+                          "grid size-7 shrink-0 place-items-center rounded-lg text-xs font-bold",
+                          o.isCorrect ? "bg-success text-white" : o.picked ? "bg-danger text-white" : "bg-muted text-muted-foreground",
+                        )}
+                      >
+                        {bn ? BN_LETTERS[i] : LETTERS[i]}
+                      </span>
+                      <span className="flex-1">{o.text}</span>
+                      {o.isCorrect && <CheckCircle2 className="size-4 shrink-0 text-success" aria-label={t.correct} />}
+                      {o.picked && !o.isCorrect && <XCircle className="size-4 shrink-0 text-danger" aria-label={t.wrong} />}
+                    </li>
+                  ))}
+                </ul>
+              )}
+
+              {q.textAnswer !== null && (
+                <div className="mt-4 grid gap-2 sm:grid-cols-2">
+                  <div className={cn("rounded-2xl p-4 text-sm", q.outcome === "correct" ? "bg-success-soft" : q.outcome === "skipped" ? "bg-muted" : "bg-danger-soft")}>
+                    <p className="mb-1 text-xs font-semibold text-muted-foreground">{t.yourAnswerWas}</p>
+                    <p className="whitespace-pre-wrap">{q.textAnswer || t.unanswered}</p>
+                  </div>
+                  {q.correctText && (
+                    <div className="rounded-2xl bg-success-soft p-4 text-sm">
+                      <p className="mb-1 text-xs font-semibold text-muted-foreground">{t.correctAnswer}</p>
+                      <p className="whitespace-pre-wrap">{q.correctText}</p>
+                    </div>
+                  )}
+                </div>
+              )}
+              {q.textAnswer === null && q.options.length === 0 && !q.matching && q.outcome === "skipped" && (
+                <p className="mt-4 rounded-2xl bg-muted p-4 text-sm text-muted-foreground">{t.unanswered}</p>
+              )}
+              {q.needsReview && <p className="mt-3 text-sm text-warning">{t.pendingReview}</p>}
+              {q.feedback && (
+                <p className="mt-3 rounded-2xl border border-border p-4 text-sm">
+                  <span className="font-semibold">{t.feedback}: </span>
+                  {q.feedback}
+                </p>
+              )}
+              {q.explanation && (
+                <p className="mt-3 rounded-2xl bg-secondary p-4 text-sm leading-relaxed">
+                  <span className="font-semibold text-primary">{t.explanation}: </span>
+                  {q.explanation}
+                </p>
+              )}
+              <div className="mt-4 flex justify-end print:hidden">
+                <SaveQuestion id={q.id} initial={q.saved} t={t} loginHref={loginHref} />
+              </div>
+            </article>
+          </li>
+        ))}
+      </ol>
+    </section>
+  );
+}
+
+function OutcomeBadge({ outcome, t }: { outcome: Outcome; t: Dict["exams"] }) {
+  const map = {
+    correct: { icon: CheckCircle2, cls: "bg-success-soft text-success", label: t.correct },
+    partial: { icon: MinusCircle, cls: "bg-warning-soft text-warning", label: t.correct + " ½" },
+    wrong: { icon: XCircle, cls: "bg-danger-soft text-danger", label: t.wrong },
+    skipped: { icon: CircleDashed, cls: "bg-muted text-muted-foreground", label: t.filterSkipped },
+    pending: { icon: Hourglass, cls: "bg-accent-soft text-warning", label: "…" },
+  }[outcome];
+  return (
+    <span className={cn("inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-semibold", map.cls)}>
+      <map.icon className="size-3.5" /> {map.label}
+    </span>
+  );
+}
+
+function SaveQuestion({ id, initial, t, loginHref }: { id: string; initial: boolean; t: Dict["exams"]; loginHref: string }) {
+  const [saved, setSaved] = useState(initial);
+  const [pending, start] = useTransition();
+  const router = useRouter();
+  return (
+    <button
+      type="button"
+      disabled={pending}
+      onClick={() =>
+        start(async () => {
+          setSaved((v) => !v);
+          const r = await toggleQuestionBookmark(id);
+          if (r.error === "unauthorized") return router.push(loginHref);
+          if (typeof r.saved === "boolean") setSaved(r.saved);
+        })
+      }
+      aria-pressed={saved}
+      className={cn(
+        "inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-semibold transition",
+        saved ? "border-accent bg-accent-soft text-warning" : "border-border text-muted-foreground hover:border-primary/40 hover:text-primary",
+      )}
+    >
+      {saved ? <BookmarkCheck className="size-3.5" /> : <Bookmark className="size-3.5" />}
+      {saved ? t.savedQuestion : t.saveQuestion}
+    </button>
+  );
+}

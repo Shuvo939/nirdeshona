@@ -135,11 +135,13 @@ export function listQuotes(locale: Locale, categoryId?: string) {
 
 /* ---------------------------------------------------------------- exams */
 
-export function listOpenExams(locale: Locale) {
-  return safe([] as Awaited<ReturnType<typeof examListQuery>>, () => examListQuery(locale));
+export type ExamFilter = { levelId?: string; subjectId?: string; mode?: "live" | "practice"; q?: string };
+
+export function listOpenExams(locale: Locale, f: ExamFilter = {}) {
+  return safe([] as Awaited<ReturnType<typeof examListQuery>>, () => examListQuery(locale, f));
 }
 
-function examListQuery(locale: Locale) {
+function examListQuery(locale: Locale, f: ExamFilter = {}) {
   return db
     .select({
       exam: exams,
@@ -148,13 +150,39 @@ function examListQuery(locale: Locale) {
       subjectBn: subjects.nameBn,
       subjectEn: subjects.nameEn,
       questionCount: sql<number>`(select count(*)::int from ${examQuestions} where ${examQuestions.examId} = ${exams.id})`,
+      attempts: sql<number>`(select count(*)::int from exam_attempts a where a.exam_id = ${exams.id} and a.status = 'graded')`,
+      negative: sql<boolean>`exists (select 1 from ${examQuestions} eq join questions q on q.id = eq.question_id where eq.exam_id = ${exams.id} and q.negative_marks > 0)`,
     })
     .from(exams)
     .leftJoin(levels, eq(levels.id, exams.levelId))
     .leftJoin(subjects, eq(subjects.id, exams.subjectId))
-    .where(and(inArray(exams.status, ["open", "scheduled"]), eq(exams.locale, locale)))
+    .where(
+      and(
+        inArray(exams.status, ["open", "scheduled"]),
+        eq(exams.locale, locale),
+        eq(exams.custom, false),
+        f.levelId ? eq(exams.levelId, f.levelId) : undefined,
+        f.subjectId ? eq(exams.subjectId, f.subjectId) : undefined,
+        f.mode ? eq(exams.mode, f.mode) : undefined,
+        f.q ? sql`(${exams.title} ilike ${"%" + f.q.replace(/[%_\\]/g, "") + "%"} or ${exams.description} ilike ${"%" + f.q.replace(/[%_\\]/g, "") + "%"})` : undefined,
+      ),
+    )
     .orderBy(desc(exams.mode), asc(exams.startsAt), desc(exams.createdAt))
-    .limit(60);
+    .limit(120);
+}
+
+/** Levels and subjects that have open public exams (for the filter chips). */
+export function examFacets(locale: Locale) {
+  return safe([] as { levelId: string; levelBn: string; levelEn: string; subjectId: string; subjectBn: string; subjectEn: string; n: number }[], () =>
+    db
+      .select({ levelId: levels.id, levelBn: levels.nameBn, levelEn: levels.nameEn, subjectId: subjects.id, subjectBn: subjects.nameBn, subjectEn: subjects.nameEn, n: sql<number>`count(*)::int` })
+      .from(exams)
+      .innerJoin(levels, eq(levels.id, exams.levelId))
+      .innerJoin(subjects, eq(subjects.id, exams.subjectId))
+      .where(and(inArray(exams.status, ["open", "scheduled"]), eq(exams.locale, locale), eq(exams.custom, false)))
+      .groupBy(levels.id, levels.nameBn, levels.nameEn, levels.sort, subjects.id, subjects.nameBn, subjects.nameEn)
+      .orderBy(asc(levels.sort)),
+  );
 }
 
 export const getExamBySlug = cache((slug: string) =>
@@ -202,7 +230,7 @@ export const getSiteStats = cache((locale: Locale) =>
     const [row] = await db.execute<{ articles: number; exams: number; documents: number; questions: number }>(sql`
       select
         (select count(*)::int from ${articles} where ${articles.status} = 'published' and ${articles.locale} = ${locale}) as articles,
-        (select count(*)::int from ${exams} where ${exams.status} in ('open', 'scheduled', 'closed')) as exams,
+        (select count(*)::int from ${exams} where ${exams.status} in ('open', 'scheduled', 'closed') and not ${exams.custom}) as exams,
         (select count(*)::int from ${documents} where ${documents.status} = 'published') as documents,
         (select count(*)::int from questions where status = 'active') as questions
     `);

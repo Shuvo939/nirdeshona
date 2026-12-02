@@ -1,0 +1,183 @@
+import "server-only";
+
+import { and, eq, sql } from "drizzle-orm";
+
+import { db } from "@/lib/db";
+import { attemptAnswers, examAttempts, exams, subjects } from "@/lib/db/schema";
+
+export { formatDuration } from "./format";
+
+/*
+ * Exam analytics: per-exam stats, leaderboards (best attempt per student), rank of an attempt,
+ * and a student's own practice summary (streak, time, accuracy by subject).
+ * Only finished attempts count; live exams with unpublished results are left out by callers.
+ */
+
+const FINISHED = sql`${examAttempts.status} = 'graded'`;
+
+export type ExamStats = { attempts: number; students: number; avgPct: number | null; bestPct: number | null; avgTimeMs: number | null };
+
+export async function examStats(examId: string): Promise<ExamStats> {
+  const [r] = await db.execute<{ attempts: number; students: number; avg_pct: number | null; best_pct: number | null; avg_time: number | null }>(sql`
+    select count(*)::int as attempts,
+           count(distinct user_id)::int as students,
+           round(avg(case when max_score > 0 then total_score / max_score * 100 end))::int as avg_pct,
+           round(max(case when max_score > 0 then total_score / max_score * 100 end))::int as best_pct,
+           round(avg(extract(epoch from (submitted_at - started_at)) * 1000))::bigint as avg_time
+    from exam_attempts where exam_id = ${examId} and ${FINISHED}`);
+  return {
+    attempts: r?.attempts ?? 0,
+    students: r?.students ?? 0,
+    avgPct: r?.avg_pct ?? null,
+    bestPct: r?.best_pct ?? null,
+    avgTimeMs: r?.avg_time != null ? Number(r.avg_time) : null,
+  };
+}
+
+export type LeaderRow = { rank: number; userId: string; name: string; image: string | null; score: number; maxScore: number; timeMs: number; attemptId: string };
+
+/** Best attempt per student: higher score first, then less time. Names are shortened for privacy. */
+export async function leaderboard(examId: string, limit = 10): Promise<LeaderRow[]> {
+  const rows = await db.execute<{ user_id: string; name: string; image: string | null; total_score: number; max_score: number; time_ms: number; id: string; rank: number }>(sql`
+    with best as (
+      select distinct on (a.user_id) a.id, a.user_id, a.total_score, a.max_score,
+             (extract(epoch from (a.submitted_at - a.started_at)) * 1000)::bigint as time_ms
+      from exam_attempts a
+      where a.exam_id = ${examId} and a.status = 'graded' and a.submitted_at is not null
+      order by a.user_id, a.total_score desc, (a.submitted_at - a.started_at) asc
+    )
+    select b.*, u.name, u.image, rank() over (order by b.total_score desc, b.time_ms asc)::int as rank
+    from best b join users u on u.id = b.user_id
+    order by rank limit ${limit}`);
+  return rows.map((r) => ({ rank: r.rank, userId: r.user_id, name: shortName(r.name), image: r.image, score: Number(r.total_score), maxScore: Number(r.max_score), timeMs: Number(r.time_ms), attemptId: r.id }));
+}
+
+/** Where this attempt stands against every other student's best attempt. */
+export async function rankOf(examId: string, userId: string, score: number, timeMs: number): Promise<{ rank: number; of: number; percentile: number }> {
+  const [r] = await db.execute<{ better: number; others: number }>(sql`
+    with best as (
+      select distinct on (user_id) user_id, total_score,
+             (extract(epoch from (submitted_at - started_at)) * 1000)::bigint as time_ms
+      from exam_attempts
+      where exam_id = ${examId} and status = 'graded' and submitted_at is not null and user_id <> ${userId}
+      order by user_id, total_score desc, (submitted_at - started_at) asc
+    )
+    select count(*) filter (where total_score > ${score} or (total_score = ${score} and time_ms < ${timeMs}))::int as better,
+           count(*)::int as others
+    from best`);
+  const of = (r?.others ?? 0) + 1;
+  const rank = (r?.better ?? 0) + 1;
+  return { rank, of, percentile: of > 1 ? Math.round(((of - rank) / (of - 1)) * 100) : 100 };
+}
+
+export function shortName(name: string) {
+  const parts = name.trim().split(/\s+/);
+  return parts.length > 1 ? `${parts[0]} ${parts[parts.length - 1].charAt(0)}.` : parts[0] || "—";
+}
+
+export type MyPractice = {
+  attempts: number;
+  totalTimeMs: number;
+  answered: number;
+  correct: number;
+  streak: number;
+  activeDays: string[]; // last 28 days, yyyy-mm-dd (Dhaka) with at least one finished attempt
+  bySubject: { subjectBn: string; subjectEn: string; answered: number; correct: number }[];
+  recent: { pct: number; at: string }[];
+};
+
+/** A student's practice summary for the dashboard. */
+export async function myPractice(userId: string): Promise<MyPractice> {
+  const [totals] = await db.execute<{ attempts: number; time_ms: number }>(sql`
+    select count(*)::int as attempts, coalesce(sum(extract(epoch from (submitted_at - started_at)) * 1000), 0)::bigint as time_ms
+    from exam_attempts where user_id = ${userId} and status in ('graded', 'grading') and submitted_at is not null`);
+
+  const [ans] = await db.execute<{ answered: number; correct: number }>(sql`
+    select count(*) filter (where aa.status in ('graded', 'needs_review'))::int as answered,
+           count(*) filter (where aa.status = 'graded' and aa.score >= aa.max_score and aa.max_score > 0)::int as correct
+    from attempt_answers aa join exam_attempts a on a.id = aa.attempt_id
+    where a.user_id = ${userId} and a.status = 'graded'`);
+
+  const days = await db.execute<{ d: string }>(sql`
+    select distinct to_char(submitted_at at time zone 'Asia/Dhaka', 'YYYY-MM-DD') as d
+    from exam_attempts where user_id = ${userId} and submitted_at is not null
+      and submitted_at > now() - interval '60 days'
+    order by d desc`);
+
+  const bySubject = await db
+    .select({
+      subjectBn: subjects.nameBn,
+      subjectEn: subjects.nameEn,
+      answered: sql<number>`count(*) filter (where ${attemptAnswers.status} in ('graded', 'needs_review'))::int`,
+      correct: sql<number>`count(*) filter (where ${attemptAnswers.status} = 'graded' and ${attemptAnswers.score} >= ${attemptAnswers.maxScore} and ${attemptAnswers.maxScore} > 0)::int`,
+    })
+    .from(attemptAnswers)
+    .innerJoin(examAttempts, eq(examAttempts.id, attemptAnswers.attemptId))
+    .innerJoin(exams, eq(exams.id, examAttempts.examId))
+    .innerJoin(subjects, eq(subjects.id, exams.subjectId))
+    .where(and(eq(examAttempts.userId, userId), eq(examAttempts.status, "graded")))
+    .groupBy(subjects.nameBn, subjects.nameEn);
+
+  const recent = await db.execute<{ pct: number; at: string }>(sql`
+    select round(case when max_score > 0 then total_score / max_score * 100 else 0 end)::int as pct, submitted_at::text as at
+    from exam_attempts where user_id = ${userId} and status = 'graded' and submitted_at is not null
+    order by submitted_at desc limit 12`);
+
+  // Streak: consecutive days (Dhaka) ending today or yesterday.
+  const set = new Set(days.map((d) => d.d));
+  const dhaka = (offset: number) => new Date(Date.now() + 6 * 3600_000 - offset * 86_400_000).toISOString().slice(0, 10);
+  let streak = 0;
+  let start = set.has(dhaka(0)) ? 0 : set.has(dhaka(1)) ? 1 : -1;
+  if (start >= 0) while (set.has(dhaka(start++))) streak++;
+
+  return {
+    attempts: totals?.attempts ?? 0,
+    totalTimeMs: Number(totals?.time_ms ?? 0),
+    answered: ans?.answered ?? 0,
+    correct: ans?.correct ?? 0,
+    streak,
+    activeDays: Array.from({ length: 28 }, (_, i) => dhaka(27 - i)).filter((d) => set.has(d)),
+    bySubject: bySubject.filter((b) => b.answered > 0).sort((a, b) => b.answered - a.answered),
+    recent: [...recent].reverse().map((r) => ({ pct: r.pct, at: r.at })),
+  };
+}
+
+/** Question-type mix, total marks and negative marking of an exam (for its landing page). */
+export async function examOverview(examId: string) {
+  const rows = await db.execute<{ type: string; n: number; marks: number; negative: number }>(sql`
+    select q.type, count(*)::int as n, sum(coalesce(eq.marks_override, q.marks))::float as marks, max(q.negative_marks)::float as negative
+    from exam_questions eq join questions q on q.id = eq.question_id
+    where eq.exam_id = ${examId}
+    group by q.type order by n desc`);
+  return {
+    types: rows.map((r) => ({ type: r.type, n: r.n })),
+    questions: rows.reduce((s, r) => s + r.n, 0),
+    totalMarks: rows.reduce((s, r) => s + Number(r.marks), 0),
+    negative: Math.max(0, ...rows.map((r) => Number(r.negative))),
+  };
+}
+
+/** The student's attempts at one exam, newest first. */
+export async function myAttemptsAt(examId: string, userId: string) {
+  return db
+    .select({ id: examAttempts.id, status: examAttempts.status, total: examAttempts.totalScore, max: examAttempts.maxScore, startedAt: examAttempts.startedAt, submittedAt: examAttempts.submittedAt, no: examAttempts.attemptNo })
+    .from(examAttempts)
+    .where(and(eq(examAttempts.examId, examId), eq(examAttempts.userId, userId)))
+    .orderBy(sql`${examAttempts.startedAt} desc`)
+    .limit(10);
+}
+
+/** Saved questions with their answers and explanations (the student has already seen them in a result). */
+export async function savedQuestions(userId: string) {
+  const rows = await db.execute<{ id: string; type: string; stem: string; explanation: string | null; created_at: string; options: { text: string; correct: boolean }[] | null; accepted: string[] | null; numeric: number | null; model: string | null }>(sql`
+    select q.id, q.type, q.stem, q.explanation, b.created_at::text,
+      (select json_agg(json_build_object('text', o.text, 'correct', o.is_correct) order by o.sort) from question_options o where o.question_id = q.id) as options,
+      k.accepted, k.numeric_value as numeric,
+      (select r.model_answer from rubrics r where r.question_id = q.id order by r.version desc limit 1) as model
+    from question_bookmarks b
+    join questions q on q.id = b.question_id
+    left join answer_keys k on k.question_id = q.id
+    where b.user_id = ${userId}
+    order by b.created_at desc limit 200`);
+  return [...rows];
+}

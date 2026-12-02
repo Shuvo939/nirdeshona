@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Bookmark, ChevronRight, ClipboardCheck, Hourglass, Medal, Percent, UserRound } from "lucide-react";
+import { Bookmark, ChevronRight, ClipboardCheck, Flame, Hourglass, Medal, Percent, Shuffle, Target, Timer, UserRound } from "lucide-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
@@ -8,6 +8,8 @@ import { ArticleCard } from "@/components/content/article-card";
 import { PageHero } from "@/components/ui/page-hero";
 import { requireUser } from "@/lib/auth/session";
 import { savedArticles } from "@/lib/content/queries";
+import { humanDuration } from "@/lib/exam/format";
+import { myPractice } from "@/lib/exam/stats";
 import { listMyAttempts } from "@/lib/exam/view";
 import { formatDate, formatNumber, isLocale, type Locale } from "@/lib/i18n/config";
 import { getDict } from "@/lib/i18n/dict";
@@ -35,7 +37,7 @@ export default async function Dashboard({ params }: PageProps<"/[lang]/dashboard
   const locale: Locale = lang;
   const user = await requireUser(locale, `/${locale}/dashboard`);
   const t = getDict(locale);
-  const [attempts, saved] = await Promise.all([listMyAttempts(user.id), savedArticles(user.id)]);
+  const [attempts, saved, practice] = await Promise.all([listMyAttempts(user.id), savedArticles(user.id), myPractice(user.id).catch(() => null)]);
   const now = requestTime();
 
   const visible = (publishAt: Date | null) => !publishAt || publishAt.getTime() <= now;
@@ -63,6 +65,79 @@ export default async function Dashboard({ params }: PageProps<"/[lang]/dashboard
           <Stat icon={<Medal className="size-5" />} label={t.dashboard.best} value={best === null ? "—" : `${formatNumber(best, locale)}%`} />
           <Stat icon={<Bookmark className="size-5" />} label={t.dashboard.savedCount} value={formatNumber(saved.length, locale)} />
         </div>
+
+        {practice && practice.attempts > 0 && (
+          <section className="grid gap-4 lg:grid-cols-[1.2fr_1fr]">
+            <div className="rounded-3xl border border-border bg-card p-5 shadow-soft sm:p-6">
+              <h2 className="text-xl text-brand-deep">{t.exams.myProgress}</h2>
+              <div className="mt-4 grid grid-cols-3 gap-2 text-center">
+                <div className="rounded-2xl bg-accent-soft p-3">
+                  <Flame className="mx-auto size-5 text-accent" />
+                  <p className="mt-1 font-display text-2xl">{formatNumber(practice.streak, locale)}</p>
+                  <p className="text-xs text-muted-foreground">{t.exams.streak}</p>
+                </div>
+                <div className="rounded-2xl bg-secondary p-3">
+                  <Timer className="mx-auto size-5 text-primary" />
+                  <p className="mt-1 font-display text-lg leading-8">{humanDuration(practice.totalTimeMs, locale)}</p>
+                  <p className="text-xs text-muted-foreground">{t.exams.studyTime}</p>
+                </div>
+                <div className="rounded-2xl bg-success-soft p-3">
+                  <Target className="mx-auto size-5 text-success" />
+                  <p className="mt-1 font-display text-2xl">{formatNumber(practice.answered ? Math.round((practice.correct / practice.answered) * 100) : 0, locale)}%</p>
+                  <p className="text-xs text-muted-foreground">{t.exams.accuracy}</p>
+                </div>
+              </div>
+              <p className="mt-5 text-xs font-semibold text-muted-foreground">{t.exams.last28}</p>
+              <div className="mt-2 grid grid-cols-14 gap-1">
+                {days28().map((d) => (
+                  <span key={d} title={d} className={cn("aspect-square rounded-[5px]", practice.activeDays.includes(d) ? "bg-primary" : "bg-muted")} />
+                ))}
+              </div>
+              {practice.recent.length > 1 && (
+                <>
+                  <p className="mt-5 text-xs font-semibold text-muted-foreground">{t.exams.trend}</p>
+                  <svg viewBox={`0 0 ${(practice.recent.length - 1) * 20} 50`} className="mt-2 h-16 w-full overflow-visible" preserveAspectRatio="none" aria-hidden>
+                    <polyline
+                      fill="none"
+                      stroke="var(--primary)"
+                      strokeWidth="2.5"
+                      strokeLinejoin="round"
+                      vectorEffect="non-scaling-stroke"
+                      points={practice.recent.map((r, i) => `${i * 20},${50 - r.pct / 2}`).join(" ")}
+                    />
+                  </svg>
+                </>
+              )}
+            </div>
+            <div className="rounded-3xl border border-border bg-card p-5 shadow-soft sm:p-6">
+              <h2 className="text-xl text-brand-deep">{t.exams.subjectAccuracy}</h2>
+              <ul className="mt-4 flex flex-col gap-3">
+                {practice.bySubject.slice(0, 6).map((b) => {
+                  const p = b.answered ? Math.round((b.correct / b.answered) * 100) : 0;
+                  return (
+                    <li key={b.subjectEn}>
+                      <div className="mb-1 flex justify-between text-sm">
+                        <span>{locale === "bn" ? b.subjectBn : b.subjectEn}</span>
+                        <span className="font-semibold tabular-nums">{formatNumber(p, locale)}%</span>
+                      </div>
+                      <div className="h-2 overflow-hidden rounded-full bg-muted">
+                        <div className={cn("h-full rounded-full", p >= 80 ? "bg-success" : p >= 50 ? "bg-primary" : "bg-warning")} style={{ width: `${p}%` }} />
+                      </div>
+                    </li>
+                  );
+                })}
+              </ul>
+              <div className="mt-5 flex flex-wrap gap-2">
+                <Link href={href(locale, "/exams/practice")} className="inline-flex items-center gap-1.5 rounded-full bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground">
+                  <Shuffle className="size-4" /> {t.exams.buildQuiz}
+                </Link>
+                <Link href={href(locale, "/exams/saved")} className="inline-flex items-center gap-1.5 rounded-full border border-border px-4 py-2 text-sm font-semibold hover:border-primary">
+                  <Bookmark className="size-4" /> {t.exams.savedQuestions}
+                </Link>
+              </div>
+            </div>
+          </section>
+        )}
 
         <section>
           <h2 className="mb-4 font-display text-2xl text-brand-deep">{t.dashboard.attempts}</h2>
@@ -135,4 +210,10 @@ export default async function Dashboard({ params }: PageProps<"/[lang]/dashboard
 
 function requestTime() {
   return Date.now();
+}
+
+/** The last 28 days as yyyy-mm-dd in Dhaka time, oldest first. */
+function days28() {
+  const base = Date.now() + 6 * 3600_000;
+  return Array.from({ length: 28 }, (_, i) => new Date(base - (27 - i) * 86_400_000).toISOString().slice(0, 10));
 }

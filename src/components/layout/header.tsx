@@ -57,7 +57,7 @@ export async function Header({ locale }: { locale: Locale }) {
         {t.ui.skip}
       </a>
       <NavProgress />
-      <header className="sticky top-0 z-40 border-b border-border/80 bg-background/85 backdrop-blur-md supports-[backdrop-filter]:bg-background/75">
+      <header className="sticky top-0 z-40 border-b print:hidden border-border/80 bg-background/85 backdrop-blur-md supports-[backdrop-filter]:bg-background/75">
         <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-1 px-2.5 sm:gap-2 sm:px-4 lg:gap-6">
           <div className="flex items-center gap-1 lg:hidden">
             <MobileMenu

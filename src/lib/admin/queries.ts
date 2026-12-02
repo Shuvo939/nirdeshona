@@ -195,6 +195,7 @@ export async function listExamsAdmin(page: number) {
     .from(exams)
     .leftJoin(levels, eq(levels.id, exams.levelId))
     .leftJoin(subjects, eq(subjects.id, exams.subjectId))
+    .where(eq(exams.custom, false))
     .orderBy(desc(exams.updatedAt))
     .limit(PAGE + 1)
     .offset((page - 1) * PAGE);

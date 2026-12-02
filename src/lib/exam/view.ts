@@ -3,7 +3,7 @@ import "server-only";
 import { and, desc, eq, inArray } from "drizzle-orm";
 
 import { db } from "@/lib/db";
-import { attemptAnswers, examAttempts, exams, questionOptions, questions, type AnswerResponse } from "@/lib/db/schema";
+import { answerKeys, attemptAnswers, examAttempts, exams, questionBookmarks, questionOptions, questions, rubrics, type AnswerResponse } from "@/lib/db/schema";
 
 /*
  * What the exam page may show. While an attempt is running, correct answers and
@@ -22,11 +22,16 @@ export type ViewQuestion = {
   /** Matching questions: the right-hand answers, shuffled (the pairing itself is never sent). */
   choices?: string[];
   response: AnswerResponse | null;
+  timeSpentMs: number;
+  flagged: boolean;
+  topic: string | null;
   // Only after submission:
   score?: number | null;
   status?: string;
   feedback?: string | null;
   explanation?: string | null;
+  correctText?: string | null;
+  saved?: boolean;
 };
 
 export async function getAttemptView(attemptId: string, userId: string) {
@@ -45,6 +50,13 @@ export async function getAttemptView(attemptId: string, userId: string) {
   const parents = parentIds.length ? await db.select({ id: questions.id, stem: questions.stem }).from(questions).where(inArray(questions.id, parentIds)) : [];
   const opts = ids.length ? await db.select().from(questionOptions).where(inArray(questionOptions.questionId, ids)) : [];
   const answers = await db.select().from(attemptAnswers).where(eq(attemptAnswers.attemptId, attemptId));
+  // After submission: the accepted answer / model answer and the student's saved questions.
+  const keys = finished && ids.length ? await db.select().from(answerKeys).where(inArray(answerKeys.questionId, ids)) : [];
+  const models =
+    finished && ids.length
+      ? await db.select({ questionId: rubrics.questionId, modelAnswer: rubrics.modelAnswer, version: rubrics.version }).from(rubrics).where(inArray(rubrics.questionId, ids)).orderBy(desc(rubrics.version))
+      : [];
+  const saved = finished && ids.length ? await db.select({ q: questionBookmarks.questionId }).from(questionBookmarks).where(and(eq(questionBookmarks.userId, userId), inArray(questionBookmarks.questionId, ids))) : [];
 
   const view: ViewQuestion[] = ids
     .map((id) => {
@@ -71,8 +83,15 @@ export async function getAttemptView(attemptId: string, userId: string) {
         options,
         choices,
         response: a?.response ?? null,
+        timeSpentMs: a?.timeSpentMs ?? 0,
+        flagged: a?.flagged ?? false,
+        topic: q.topic,
       };
-      if (finished) Object.assign(v, { score: a?.score ?? null, status: a?.status, feedback: a?.feedback, explanation: q.explanation });
+      if (finished) {
+        const k = keys.find((x) => x.questionId === id);
+        const correctText = k ? (k.numericValue != null ? String(k.numericValue) : (k.accepted?.[0] ?? null)) : (models.find((m) => m.questionId === id)?.modelAnswer || null);
+        Object.assign(v, { score: a?.score ?? null, status: a?.status, feedback: a?.feedback, explanation: q.explanation, correctText, saved: saved.some((x) => x.q === id) });
+      }
       return v;
     })
     .filter((x): x is ViewQuestion => !!x);
@@ -81,9 +100,10 @@ export async function getAttemptView(attemptId: string, userId: string) {
   const resultsHidden = !running && !!exam.resultPublishAt && exam.resultPublishAt.getTime() > Date.now();
   // Hidden results: send no scores, keys or feedback at all.
   const safe: ViewQuestion[] = resultsHidden
-    ? view.map((q) => ({ ...q, options: q.options.map(({ id, text }) => ({ id, text })), score: null, feedback: null, explanation: null }))
+    ? view.map((q) => ({ ...q, options: q.options.map(({ id, text }) => ({ id, text })), score: null, feedback: null, explanation: null, correctText: null }))
     : view;
-  return { attempt, exam, questions: safe, running, resultsHidden, serverNow: new Date().toISOString() };
+  const negative = qs.some((q) => Number(q.negativeMarks) > 0);
+  return { attempt, exam, questions: safe, running, resultsHidden, negative, serverNow: new Date().toISOString() };
 }
 
 export async function listMyAttempts(userId: string) {
