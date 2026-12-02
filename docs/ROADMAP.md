@@ -59,103 +59,121 @@ Tutors → Web services → Shop only after traffic; News much later and as its 
 - Five starter courses (four Bangla, one English) linked to the exam library.
 - Next: paid courses (bKash/SSLCommerz), video uploads/Stream, course discussions, instructor analytics.
 
-## Master plan (December 2026) — one step at a time, each step one or more PRs
+## Master plan v2 (2 December 2026) — one step at a time; big steps split into several PRs
 
-Decisions recorded with Shuvo:
-- Blog: Shuvo and staff publish directly; members apply for writer access, then submit posts that an editor
-  approves and files under the right category/topic.
-- Support forum (Quora-style): everyone can ask and answer; the asker marks the best answer, which is pinned;
-  answers in the forum and blog comments earn reputation so teachers rise in level; some features are premium.
-- Ideas folded in from Shuvo's older notes (Google Keep export): onboarding guide, category tree, post "⋯" menu,
-  notification events, Hire a Teacher, writing page, report-with-correction, quiz competition, badges, help/tour,
-  CV/letter maker, image tools, delete-account flow.
+Sources: chat decisions with Shuvo + his older plans (Google Keep, ~75 notes; summarised in each step).
+Decisions recorded: blog — Shuvo/staff publish directly, members apply for writer access and editors approve each post;
+support forum — Quora-style, everyone asks and answers, the asker marks the best answer (pinned), answers earn reputation
+so teachers level up, some features premium; quiz competitions run inside nirdeshona.com (no separate iframe site);
+competition levels are configurable (JSC no longer exists); certificates stay verifiable by link/QR and are listed in the profile.
 
-### Step 1 — Foundations & mobile pixel-perfect ✅
-- One shared Sheet/Drawer component (portal to body) for every drawer; fixes the course contents drawer
-  (it was trapped inside the `backdrop-blur` bar, the same bug the mobile menu had).
-- Audit every page at 360/390/412 px, light + dark: header, spacing, 44 px touch targets, sticky overlaps,
-  safe-area, no horizontal scroll. Exactly one H1 per page. Search field inset style.
-- Uploads: images converted to WebP in the browser before upload.
+### Step 1 — Foundations & mobile pixel-perfect ✅ (PR #11)
 
 ### Step 2 — Auth Pro & onboarding
-- Google login (GIS popup so consent shows nirdeshona.com), remember me, email-code (passwordless) sign-in,
-  password strength, verification, reset, staff 2-step code, sessions/devices list with sign-out, change email/password mails.
-- Delete account: pick a reason or write one → password → confirm; data export.
-- Onboarding after sign-up: (1) account type General / Student (class + group) / Teacher, (2) pick interest
-  categories (drives feeds and notifications), (3) dashboard with profile-completeness, "continue reading", suggested
-  sections, (4) return to the page where sign-up started. Welcome notification with a starter guide.
+- Google login (GIS popup), remember me, email-code sign-in, password strength, verification, reset, staff 2-step code,
+  devices/sessions, change email/password mails, delete account (reason → password → confirm), data export.
+- Onboarding: account type General / Student (class + group: SSC, HSC sci/arts/com, admission) / Teacher → pick interest
+  categories → dashboard (profile completeness, continue reading, choose your section) → back to the page sign-up started from.
+  Welcome notification with a starter guide.
 
-### Step 3 — Profiles, reputation, badges, notifications
-- Public profiles (avatar crop, bio, links, activity, posts/answers/courses), follow people and categories.
-- Reputation points and levels (accepted answers, upvotes, helpful comments, published posts); level badges.
-- Admin can award badges to specific users; verified-teacher badge after verification.
-- Notification centre + preferences (in-app, email, push) for: subscribed-category posts, replies, comments on your
-  post, reactions, follows, verification done, writer/tutor application status, admin notices, post published,
-  reviews, points earned, exam pass/fail, course enrolled/completed, welcome.
-- Author info card between a post and its comments.
+### Step 3 — Profiles, points, levels, badges, notifications
+- Public profile; usage statistics (courses enrolled/completed/running, reactions, comments, downloads, saved items, member since);
+  certificates and competition results listed on the profile; "My points & badges" page.
+- Points rules (comments, reactions received, posts, approved posts, best answers, courses completed) → levels; ranking.
+- Admin awards badges to chosen users; verified-teacher badge.
+- Notification centre + preferences for every event in the old list (category posts, replies, comments on your post, reactions,
+  follows, verification, applications, admin notices, post published, reviews, points, exam pass/fail, enrolment, course summary, welcome);
+  messages get their own icon later (step 10).
+- Author box between post and comments; multiple authors as a slider.
 
-### Step 4 — Comments & reactions (pixel match with web.nirdeshona.com)
-- Long-press reaction picker (6), reaction summary, Like · Comment · Share bar, round composer, sign-in card,
-  2-level replies with "See N replies", @mentions, Author badge, ⋯ menu (copy link, edit, delete, hide, report),
-  deep links with highlight, optimistic updates, notifications, moderation.
-- Post ⋯ menu: share, copy text, copy link, report (pick an issue; "suggest the correct answer"; post ID),
-  unfollow this category, unfollow this author.
-- Same component on articles, blog, documents, course lessons (Q&A).
+### Step 4 — Comments, reactions & post menu (pixel match with web.nirdeshona.com)
+- Long-press reaction picker, summary, Like · Comment · Share bar, round composer, sign-in card, 2-level replies with "See N replies",
+  @mentions, Author badge, ⋯ menu (copy link, edit, delete, hide, report), deep links, optimistic updates, notifications, moderation.
+- Post ⋯ menu: share, copy text, copy link, report (issue type, suggest the correct answer, post ID), unfollow category / author.
+- Lessons call the thread "প্রশ্নোত্তর (Ask)"; a "share your thoughts" box after the thread; reactions on comments give points.
 
-### Step 5 — Blog / writing
-- `/blog` feed (personalised by interests), category tree (পড়াশোনা, সাধারণ, ধর্মীয় আলোচনা, সাহিত্য, বিজ্ঞান ও প্রযুক্তি,
-  খেলাধুলা, রিভিউ, নির্দেশনা নিউজ …) with Topics; post layout with sidebar for blog/career/skill.
-- Dedicated writing page (editor, cover, drafts, autosave, schedule, series, SEO preview).
-- Writer applications → approval → submissions → editor review queue → publish into a chosen category.
-- Bookmarks, reading progress, related posts, follow author, RSS, share images. Health/legal posts need expert review.
+### Step 5 — Blog, writing & editorial sections
+- `/blog` feed by interests; category tree (পড়াশোনা, সাধারণ, ধর্মীয় আলোচনা, সাহিত্য, বিজ্ঞান ও প্রযুক্তি, খেলাধুলা, রিভিউ, নির্দেশনা নিউজ…) with Topics.
+- Writing page (editor, cover, drafts, autosave, schedule, series, SEO), writer applications → review queue → publish.
+- Career, Skills and Inspiration as sidebar-layout sections with starter posts; republishing Facebook writings with permission.
+- Bookmarks, reading progress, font size, related posts, follow, RSS, share images; health/legal need expert review.
 
-### Step 6 — Support forum (Quora-style)
-- Ask (title, details, category/tags, images), duplicate suggestions while typing, answer, vote, comment on answers.
-- Asker marks the best answer → pinned with a badge; follow questions; unanswered/trending/newest feeds.
-- Reputation and levels from step 3; verified-teacher answers highlighted; moderation (close, merge, report, edit history).
-- Premium gate built in (features decided with Shuvo, e.g. bounty, ask a verified teacher privately, attachments,
-  higher daily limits); premium is granted by admin until payments (step 13) exist.
+### Step 6 — Q&A forum, discussion groups & FAQ
+- Questions with category/tags/images, ask anonymously, duplicate suggestions, answers, votes, comments on answers;
+  asker marks solved / best answer (pinned, thread closes); post author can rate answers; follow; feeds (new, unanswered, trending, solved).
+- Discussion groups: SSC / HSC / Admission × General, Arts, Science, Commerce + General Chat, each with a description and pinned rules
+  (calm wording, in-app report; no legal threats or personal numbers in the UI).
+- FAQ (সচরাচর জিজ্ঞাসা): staff answers + member questions; Ni Review as a Q&A category.
+- Moderation (close, merge, edit history, reports); premium gates (admin grants premium until step 15).
 
-### Step 7 — Courses Pro (three PRs)
-- 7a Player and in-course quizzes: mobile bottom-sheet curriculum, video resume/speed/autoplay next, lesson resources,
-  lesson Q&A; quizzes run inside the course (one-by-one, instant feedback option, timer, retake limit), authored in the
-  course builder or picked from the bank; written assignments.
-- 7b Catalog and landing: preview video, instructor profile, FAQ, related, wishlist, sorting and filters, streaks and reminders.
-- 7c Certificates and instructor tools: fixed-ratio A4 landscape design on every device, direct PDF and PNG download,
-  QR verification, LinkedIn add, name confirmation; instructor analytics, students, announcements, drag-and-drop curriculum.
+### Step 7 — Study hub & interactive lessons
+- Study page: Class 9–10, 11–12 by group, Admission, basic Bangla grammar, basic English, basic technology — tabs, subject boxes,
+  subject categories (e.g. ssc-bangla-1st … hsc-ict) with anchor navigation, "no posts yet" states; matching exam categories.
+- Lectures with private notes (searchable by post and time), sticky video under the title, font size control.
+- Interactive exercises (fill-in, match, flashcards, drag-and-drop) and glossary linking; topic test at the end of a topic.
 
-### Step 8 — Exams & competitions
-- Live/scheduled exams for every subject with live leaderboard; result PDF; report a question with a suggested answer.
-- Quiz competition module: entry details (name, phone — visible to admins only), levels (configurable, e.g.
-  class 6–8 / 9–10 / 11–12), top 10 per level shown on the site and profiles with merit certificates,
-  everyone else gets a result PDF on their profile. Public winner lists are moderated.
+### Step 8 — Courses Pro (three PRs)
+- 8a Player: bottom-sheet curriculum with search, video resume/speed/autoplay/sticky, resources, lesson Q&A, notes,
+  in-course quizzes (no leaving the course), assignments.
+- 8b Catalog: categories (Basic, Class 9–12, Admission, Skills), landing (preview video, instructor, FAQ, related), wishlist, filters,
+  one review per learner, streaks and reminders.
+- 8c Course statistics page (lessons done %, quizzes passed, quiz summary, your comments with links, reactions, downloads, saved lessons,
+  time to complete), certificate Pro (fixed A4 design, PDF/PNG download, QR, LinkedIn), summary PDF, instructor analytics.
 
-### Step 9 — Hire a Teacher & messaging
-- Teacher registration and verification; directory with filters (subject, class, area, online/offline, fee, rating).
-- Tuition posts (students describe needs, teachers respond); teacher reviews.
-- Messaging between students and teachers (message icon, not the bell), block and report.
-- The full two-sided tutor marketplace stays a later separate app.
+### Step 9 — Quiz engine Pro (four to five PRs)
+- 9a Modes & rules: Normal (pick categories and questions per category; pagination one-by-one/10/20/30/50/custom/all),
+  BCS (negative marking, skip on/off, answer locks after first tap, cut marks, daily quiz result after 24 h), Random
+  (free attempts per day, reset at midnight with countdown), Exam (all-time / start-to-end window / personal window, slots with capacity).
+  Timer per question or total, otherwise a stopwatch (default 30 s per question); difficulty; resume on/off with lockdown
+  (leaving asks to submit, then auto-submits); instant vs scheduled answers/results; role-based attempt and history limits;
+  guests vs signed-in; "save history" button with limits; black-and-white theme.
+- 9b Question bank: ids for questions and options, images, math (KaTeX), explanation, categories/tags, "asked in (previous years)",
+  creator card (photo, name, institution), short/long answers.
+- 9c Results: answer sheet with per-question stats (right/wrong/skipped), participants, passed, cut mark, your position range,
+  subject table, filters (all/bookmarked/wrong/skipped/right), bookmark + note, copy question with answer, report, PDF + email,
+  share card, leaderboard (photo, name, score, time, start time, negative marks, profile, message), last 20 participants.
+- 9d Distribution: pre-set exams (BCS/Bank/BJS… accordion, search, popular sets, load more, Start vs Modify & Start),
+  previous-year sets, academic sets, embeddable quiz blocks in posts/pages (three answer-view modes), single-question pages with share
+  link and related questions, Quiz AI (describe a set in words; unknown requests logged for admins).
+- 9e Competitions & institutions: entry details (name, phone — admins only), configurable levels, top 10 per level on site and profiles
+  with merit certificates, result PDFs for everyone else, admin search by name/phone/result ID; institution (agency) quizzes with their
+  own admin panel, approval, entry limits and time windows; live quizzes.
 
-### Step 10 — Knowledge sections, documents & tools
-- Articles Pro (font size, print/PDF, "reviewed by" badge, series); quotes as share cards.
-- Documents as a Drive-like library (folders, preview, versions, requests).
-- Tools: CV / application / letter maker, image resizer and size reducer (in the browser).
-- Mental wellbeing section, expert-reviewed, with helplines; no method content.
-- Search Pro: filters, suggestions, recent searches.
+### Step 10 — Ni Tutor & messaging
+- Join Ni Tutor: registration, verification (unverified → verified), teacher page (photo, group, subjects, level, ranking, intro,
+  contact, join date, approved-post points, "request tuition"), teacher control page, teacher code (online/offline).
+- Hire a Teacher directory with category anchors and filters (subject, class, area, version, online/offline, fee, gender, rating).
+- Tuition posts (class, location, subject, version, salary, days, time, duration, gender, requirements, contact, tuition code);
+  replies with contact visible only to the poster and that replier; poster cannot reply; close; filters and sorts; ratings.
+- Messaging (own icon), block, report.
 
-### Step 11 — Help & guidance
-- Help centre (search, suggested articles), guided product tour, suggest a feature, status of reports.
+### Step 11 — Free tools
+- Calculators (general, scientific, matrix), BMI/BMR with food-calorie guide (reviewed), stopwatch/timer, public-university CGPA,
+  admission eligibility checker, CV / application / letter maker with templates, image resizer & compressor, My Notes,
+  domain checker, form builder (Google-Forms-like). All run in the browser where possible.
 
-### Step 12 — Admin Pro
-- Insights dashboard, media library, recycle bin (soft delete + restore), one moderation hub (reports, writer and
-  teacher applications, forum flags), badges, notices, homepage blocks/menus/announcement bar, SEO settings.
+### Step 12 — Awareness, wellbeing & community services
+- Red Alert Bangladesh (heatstroke, jaundice, antibiotic use, cyclone/temperature from official sources, kidney, cancer) — expert-reviewed.
+- Mental wellbeing section (expert-reviewed, helplines, no "cure" claims), first aid basics.
+- Blood Hub (donor registry with consent; contact shown only on request), donation requests (payments in step 15).
 
-### Step 13 — Premium & payments
-- Plans and premium gates, bKash / SSLCommerz, paid courses, coupons, invoices, refunds (needs a merchant account).
+### Step 13 — Home, help & site pages
+- Home: "শেখো নিজের ইচ্ছে মতো", choose-your-section grid (image, name, description, toggle, show more/less), guide/story video slot,
+  popular courses, tools, blog, Q&A, testimonials, FAQ, contact, work with us; special-day header doodle + quote of the day.
+- Help centre (how-to articles, search, suggested articles, guided tour, suggest a feature); About (what, aim, how, who);
+  Work with us (apply for a post, designer, tutor); reviews & opinions; surveys; notices; quotes with copy/share/views.
 
-### Step 14 — Quality, speed & launch
-- Core Web Vitals, accessibility, structured data (Course, Article, QAPage, FAQ), PWA install + offline lessons,
-  cookie-free analytics, Sentry, backups, security headers, e2e tests in CI, grading benchmark, live-exam load test.
+### Step 14 — Admin Pro
+- Insights, media library, recycle bin, moderation hub (reports, writer/teacher/tutor applications, forum flags, competition entries),
+  central role & limit control, points/badge rules, notices, homepage blocks, SEO, ad slots (later), bulk post lists (select all, filter, search by link).
 
-### Later
-- Mobile app; `shop.nirdeshona.com`; news as its own platform.
+### Step 15 — Premium & payments
+- Plans and premium gates (quiz limits, forum, pro discussions, ad-free), bKash / SSLCommerz, paid courses, coupons, donations, invoices.
+
+### Step 16 — Quality, speed & launch
+- Core Web Vitals, accessibility, structured data, PWA + offline lessons, analytics, Sentry, backups, security headers, e2e in CI,
+  grading benchmark, live-exam load test.
+
+### Later — separate products
+Ni Shop · Ni Times/News · Ni Journal / Paper / Research · Ni Design · Coders Hub · Entrepreneur · freelancer marketplace ·
+mobile app. Facebook boost/ads services belong to web.nirdeshona.com.
