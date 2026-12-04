@@ -111,7 +111,7 @@ export async function Footer({ locale }: { locale: Locale }) {
           </p>
           <p>
             {t.ui.developedBy}{" "}
-            <a href="https://web.nirdeshona.com" className="font-semibold text-foreground/80 hover:text-primary">
+            <a href="https://web.nirdeshona.com" className="inline-flex min-h-10 items-center font-semibold text-foreground/80 hover:text-primary">
               Nirdeshona Web Development
             </a>
           </p>

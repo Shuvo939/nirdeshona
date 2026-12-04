@@ -92,6 +92,33 @@ export function listArticles(opts: { locale: Locale; sectionId?: string; categor
   );
 }
 
+/**
+ * Published articles in the *other* language that have no published translation in this one,
+ * so a reader on /bn also finds English-only articles (and the other way round).
+ */
+export function listOtherLanguage(opts: { locale: Locale; sectionId?: string; categoryId?: string; limit?: number }) {
+  const other: Locale = opts.locale === "bn" ? "en" : "bn";
+  return safe([] as ArticleCard[], async () =>
+    (await db
+      .select(articleCard)
+      .from(articles)
+      .innerJoin(sections, eq(sections.id, articles.sectionId))
+      .leftJoin(categories, eq(categories.id, articles.categoryId))
+      .where(
+        and(
+          eq(articles.locale, other),
+          eq(articles.status, "published"),
+          opts.sectionId ? eq(articles.sectionId, opts.sectionId) : undefined,
+          opts.categoryId ? eq(articles.categoryId, opts.categoryId) : undefined,
+          sql`not exists (select 1 from articles t where t.locale = ${opts.locale} and t.status = 'published'
+                and (t.translation_of = ${articles.id} or t.id = ${articles.translationOf}))`,
+        ),
+      )
+      .orderBy(desc(articles.publishedAt))
+      .limit(opts.limit ?? 6)) as ArticleCard[],
+  );
+}
+
 export const getArticle = cache((locale: Locale, slug: string) =>
   safe(null, async () => {
     const [row] = await db

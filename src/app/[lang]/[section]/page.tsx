@@ -8,8 +8,8 @@ import { DocumentList, QuoteList } from "@/components/content/lists";
 import { EmptyArt, IconArt } from "@/components/illustrations/art";
 import { Icon } from "@/components/ui/icon";
 import { Eyebrow, HeroStats, PageHero } from "@/components/ui/page-hero";
-import { isSectionSlug } from "@/config/site";
-import { categoryCounts, getCategories, getSection, inReviewCount, listArticles } from "@/lib/content/queries";
+import { isSectionSlug, mainNav } from "@/config/site";
+import { categoryCounts, getCategories, getSection, inReviewCount, listArticles, listOtherLanguage } from "@/lib/content/queries";
 import { formatNumber, isLocale, pick, type Locale } from "@/lib/i18n/config";
 import { getDict } from "@/lib/i18n/dict";
 import { href } from "@/lib/utils";
@@ -38,11 +38,12 @@ export default async function SectionPage({ params }: PageProps<"/[lang]/[sectio
   const { lang, section: slug } = await params;
   const { locale, section } = await load(lang, slug);
   const t = getDict(locale);
-  const [categories, counts, articles, pending] = await Promise.all([
+  const [categories, counts, articles, pending, others] = await Promise.all([
     getCategories(section.id),
     categoryCounts(section.id, section.kind, locale),
     section.kind === "knowledge" ? listArticles({ locale, sectionId: section.id, limit: 13 }) : Promise.resolve([]),
     section.kind === "knowledge" ? inReviewCount(section.id, locale) : Promise.resolve(0),
+    section.kind === "knowledge" ? listOtherLanguage({ locale, sectionId: section.id }) : Promise.resolve([]),
   ]);
   const name = pick(section, "name", locale);
   const total = [...counts.values()].reduce((a, b) => a + b, 0);
@@ -104,7 +105,21 @@ export default async function SectionPage({ params }: PageProps<"/[lang]/[sectio
         ) : section.kind === "quotes" ? (
           <QuoteList locale={locale} />
         ) : articles.length === 0 ? (
-          <EmptyArt title={t.section.emptyTitle} text={pending ? t.section.reviewPending.replace("{n}", formatNumber(pending, locale)) : t.section.empty} />
+          <div className="flex flex-col gap-5">
+            <EmptyArt title={t.section.emptyTitle} text={pending ? t.section.reviewPending.replace("{n}", formatNumber(pending, locale)) : t.section.empty} />
+            {others.length === 0 && (
+              <nav aria-label={t.section.exploreOthers} className="flex flex-wrap items-center justify-center gap-2">
+                <span className="w-full text-center text-sm text-muted-foreground">{t.section.exploreOthers}</span>
+                {mainNav
+                  .filter((n) => n.href !== `/${slug}`)
+                  .map((n) => (
+                    <Link key={n.href} href={href(locale, n.href)} className="inline-flex min-h-10 items-center rounded-full border border-border bg-card px-4 text-sm font-semibold hover:border-primary hover:text-primary">
+                      {n[locale]}
+                    </Link>
+                  ))}
+              </nav>
+            )}
+          </div>
         ) : (
           <section>
             <h2 className="mb-4 text-2xl text-brand-deep">{t.section.articles}</h2>
@@ -134,6 +149,18 @@ export default async function SectionPage({ params }: PageProps<"/[lang]/[sectio
                 ))}
               </div>
             )}
+          </section>
+        )}
+
+        {others.length > 0 && (
+          <section>
+            <h2 className="text-2xl text-brand-deep">{t.section.otherLanguage}</h2>
+            <p className="mb-4 mt-1 text-sm text-muted-foreground">{t.section.otherLanguageText}</p>
+            <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+              {others.map((a) => (
+                <ArticleCard key={a.id} a={a} locale={locale} contentLocale={locale === "bn" ? "en" : "bn"} />
+              ))}
+            </div>
           </section>
         )}
 

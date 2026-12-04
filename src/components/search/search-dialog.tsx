@@ -25,6 +25,7 @@ import { cn } from "@/lib/utils";
 
 type Hit = {
   kind: "article" | "exam" | "document" | "category";
+  lang: "bn" | "en";
   id: string;
   title: string;
   snippet: string | null;
@@ -153,7 +154,7 @@ export function SearchDialog({
     } else if (e.key === "Enter" && term.length >= 2) {
       e.preventDefault();
       const hit = shown[active];
-      router.push(hit ? `/${locale}${hit.path}` : allHref);
+      router.push(hit ? `/${hit.lang}${hit.path}` : allHref);
       close();
     }
   };
@@ -225,7 +226,7 @@ export function SearchDialog({
               {shown.map((h, i) => (
                 <li key={`${h.kind}-${h.id}`}>
                   <Link
-                    href={`/${locale}${h.path}`}
+                    href={`/${h.lang}${h.path}`}
                     onClick={close}
                     onMouseEnter={() => setActive(i)}
                     className={cn(
@@ -244,6 +245,9 @@ export function SearchDialog({
                         <span className="shrink-0 rounded-full bg-muted px-2 py-0.5 text-[0.7rem] text-muted-foreground">
                           {labels.kinds[h.kind]}
                         </span>
+                        {h.lang !== locale && (
+                          <span className="shrink-0 rounded-full border border-border px-2 py-0.5 text-[0.7rem] text-muted-foreground">{h.lang === "en" ? "English" : "বাংলা"}</span>
+                        )}
                       </span>
                       {h.snippet && (
                         <span className="mt-0.5 line-clamp-2 block text-sm text-muted-foreground">
