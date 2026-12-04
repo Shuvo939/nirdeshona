@@ -55,6 +55,7 @@ database, the live pages, the deploy logs and all earlier requests.
   - No personal data goes to AI providers.
 - **Plans:** feature-based entitlements (plans → features → user entitlements, trials, add-ons, credit packs), never a single `is_premium` flag.
 - **Email:** Resend for critical transactional mail; Brevo for bulk mail (larger free quota). Fallback between them.
+- **Reactions:** Facebook-style round coloured SVG icons, exactly as on web.nirdeshona.com. Never plain emoji (Shuvo: emoji look unprofessional).
 - **Look:** a livelier, more colourful light mode (reference: the Bangla Motion Studio screens); dark mode kept and polished. Post page and comments follow web.nirdeshona.com and should look even better.
 - **Comments across languages:** one thread per post for both language versions; comments in the other language show translated with "See original".
 - **Views:** one per visitor per item per day, no cookies, bots excluded (done in Step 2).
@@ -127,7 +128,11 @@ as the mood for a richer, more vivid look.
 2. **Post page structure** like web.nirdeshona.com:
    - title block, meta, table of contents, body;
    - a reaction summary row ("❤️ 2 … 4 comments");
-   - an action bar: Like (press-and-hold or long-press opens the picker 👍❤️💡😆😮😢) · Comment · Share;
+   - an action bar: Like (press-and-hold or long-press opens the reaction picker) · Comment · Share;
+   - **Reaction icons are the Facebook-style round, coloured SVG icons used on web.nirdeshona.com**
+     (blue thumbs-up, red heart, green bulb, laughing, wow, sad), each with a light hover / pop animation.
+     They are used everywhere: posts, comments, the summary row and the who-reacted sheet.
+     Plain system emoji (the current 👍❤️💡😮😢 buttons) are removed everywhere.
    - author box, "Keep reading".
    - The current reaction card and share card are replaced. Save, the post ⋯ menu (copy link or text, report with a suggested correction and the post ID, save) and "Keep reading" stay.
 3. **Comments:**
