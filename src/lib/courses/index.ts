@@ -4,6 +4,7 @@ import { and, asc, count, desc, eq, inArray, sql } from "drizzle-orm";
 import { cache } from "react";
 
 import { db } from "@/lib/db";
+import { exerciseRefs } from "@/lib/exercises/embed";
 import {
   certificates,
   courseLessons,
@@ -12,6 +13,8 @@ import {
   courses,
   enrollments,
   examAttempts,
+  exerciseAttempts,
+  exercises,
   lessonNotes,
   lessonProgress,
   levels,
@@ -155,7 +158,43 @@ export async function bestQuizPct(userId: string, examId: string): Promise<numbe
   return r?.pct ?? null;
 }
 
-export type CompleteResult = { ok: true; courseDone: boolean; serial: string | null } | { ok: false; error: "not_enrolled" | "not_found" | "quiz_not_passed" };
+/** The learner's state on a quiz lesson's exam: a running attempt to continue, and the latest finished one. */
+export async function quizState(userId: string, examId: string) {
+  const rows = await db
+    .select({ id: examAttempts.id, status: examAttempts.status, total: examAttempts.totalScore, max: examAttempts.maxScore, expiresAt: examAttempts.expiresAt })
+    .from(examAttempts)
+    .where(and(eq(examAttempts.userId, userId), eq(examAttempts.examId, examId)))
+    .orderBy(desc(examAttempts.startedAt))
+    .limit(20);
+  const running = rows.find((r) => r.status === "in_progress" && r.expiresAt.getTime() > Date.now()) ?? null;
+  const latest = rows.find((r) => r.status !== "in_progress") ?? null;
+  return {
+    runningId: running?.id ?? null,
+    latest: latest ? { id: latest.id, status: latest.status, pct: latest.max > 0 ? Math.round((Math.max(0, latest.total) / latest.max) * 100) : 0 } : null,
+    attempts: rows.length,
+  };
+}
+
+/** Exercises embedded in a lesson that the learner hasn't passed yet (for lessons that require them). */
+export async function unpassedExercises(userId: string, body: string): Promise<string[]> {
+  const refs = exerciseRefs(body);
+  if (refs.length === 0) return [];
+  const rows = await db
+    .select({ id: exercises.id, slug: exercises.slug, title: exercises.title })
+    .from(exercises)
+    .where(and(eq(exercises.status, "published"), inArray(exercises.slug, refs)));
+  if (rows.length === 0) return [];
+  const passed = await db
+    .selectDistinct({ id: exerciseAttempts.exerciseId })
+    .from(exerciseAttempts)
+    .where(and(eq(exerciseAttempts.userId, userId), eq(exerciseAttempts.passed, true), inArray(exerciseAttempts.exerciseId, rows.map((r) => r.id))));
+  const ok = new Set(passed.map((p) => p.id));
+  return rows.filter((r) => !ok.has(r.id)).map((r) => r.title);
+}
+
+export type CompleteResult =
+  | { ok: true; courseDone: boolean; serial: string | null }
+  | { ok: false; error: "not_enrolled" | "not_found" | "quiz_not_passed" | "exercises_not_passed"; missing?: string[] };
 
 export async function completeLesson(userId: string, lessonId: string): Promise<CompleteResult> {
   const [row] = await db
@@ -169,6 +208,10 @@ export async function completeLesson(userId: string, lessonId: string): Promise<
   if (lesson.kind === "quiz" && lesson.examId) {
     const best = await bestQuizPct(userId, lesson.examId);
     if (best === null || best < row.passPercent) return { ok: false, error: "quiz_not_passed" };
+  }
+  if (lesson.requireExercises) {
+    const missing = await unpassedExercises(userId, lesson.body);
+    if (missing.length) return { ok: false, error: "exercises_not_passed", missing };
   }
   await db.insert(lessonProgress).values({ userId, lessonId, courseId: lesson.courseId }).onConflictDoNothing();
 

@@ -104,7 +104,7 @@ Done when: anything published or commented is visible to a guest within seconds;
    - The quiz lesson runs *inside* the course (the exam runner embedded in the lesson, with the result and a retry, and the pass mark counted for progress); exercise blocks can be required to pass.
    - Curriculum as a bottom sheet on mobile, with search.
    - Video resume, speed and sticky mode.
-   - Lesson resources (files) and a lesson Q&A ("প্রশ্নোত্তর") tab.
+   - Lesson resources (files). The lesson Q&A ("প্রশ্নোত্তর") tab moves to Step 6, where it reuses the new comment component.
    - Font size control and next / previous.
 2. **Certificates Pro:**
    - A fixed A4 design that looks the same on every device.

@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { ArrowLeft, ChevronLeft, ChevronRight, ClipboardCheck, Clock, ExternalLink, FileDown, Lock } from "lucide-react";
+import { ArrowLeft, ChevronLeft, ChevronRight, ClipboardCheck, Clock, ExternalLink, FileDown, Lock, Paperclip } from "lucide-react";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { after } from "next/server";
@@ -8,9 +8,11 @@ import { RichMarkdown } from "@/components/content/rich-markdown";
 import { KIND_ICON } from "@/components/course/course-card";
 import { EnrollButton } from "@/components/course/course-client";
 import { CurriculumDrawer, MarkComplete, NotesPanel } from "@/components/course/lesson-client";
+import { CurriculumSearch, LessonVideo, TextSizeControl } from "@/components/course/player-client";
+import { StartExamButton } from "@/components/exam/start-button";
 import { getSessionUser, roleAtLeast } from "@/lib/auth/session";
 import { getExamById } from "@/lib/content/queries";
-import { bestQuizPct, completedLessonIds, getCourse, getCurriculum, getEnrollment, getNote, touchLesson, type Curriculum } from "@/lib/courses";
+import { quizState, completedLessonIds, getCourse, getCurriculum, getEnrollment, getNote, touchLesson, type Curriculum } from "@/lib/courses";
 import { videoEmbed } from "@/lib/courses/video";
 import { formatNumber, isLocale, type Locale } from "@/lib/i18n/config";
 import { getDict } from "@/lib/i18n/dict";
@@ -25,7 +27,7 @@ function Sidebar({ curriculum, current, done, learn, locale }: { curriculum: Cur
   return (
     <nav className="flex flex-col">
       {curriculum.map((m, mi) => (
-        <div key={m.id} className="border-b border-border last:border-0">
+        <div key={m.id} data-module className="border-b border-border last:border-0">
           <p className="bg-muted/50 px-4 py-2.5 text-xs font-semibold text-muted-foreground">
             {formatNumber(mi + 1, locale)}. {m.title}
           </p>
@@ -35,7 +37,7 @@ function Sidebar({ curriculum, current, done, learn, locale }: { curriculum: Cur
               const I = KIND_ICON[l.kind];
               const isCur = l.id === current;
               return (
-                <li key={l.id}>
+                <li key={l.id} data-lesson={l.title}>
                   <Link
                     href={learn(l.id)}
                     aria-current={isCur ? "page" : undefined}
@@ -88,11 +90,11 @@ export default async function LessonPage({ params }: PageProps<"/[lang]/courses/
   if (!user && !lesson.preview) redirect(href(locale, `/login?next=${encodeURIComponent(self)}`));
 
   const t = getDict(locale);
-  const [done, note, exam, best] = await Promise.all([
+  const [done, note, exam, quiz] = await Promise.all([
     user && enrollment ? completedLessonIds(user.id, course.id) : Promise.resolve(new Set<string>()),
     user && enrollment ? getNote(user.id, lesson.id) : Promise.resolve(""),
     lesson.kind === "quiz" && lesson.examId ? getExamById(lesson.examId) : Promise.resolve(null),
-    user && lesson.kind === "quiz" && lesson.examId ? bestQuizPct(user.id, lesson.examId) : Promise.resolve(null),
+    user && lesson.kind === "quiz" && lesson.examId ? quizState(user.id, lesson.examId) : Promise.resolve(null),
   ]);
   if (user && enrollment) after(() => touchLesson(user.id, course.id, lesson.id).catch(() => {}));
 
@@ -103,7 +105,12 @@ export default async function LessonPage({ params }: PageProps<"/[lang]/courses/
   const video = lesson.kind === "video" ? videoEmbed(lesson.videoUrl?.startsWith("http") || lesson.videoUrl?.startsWith("/") ? lesson.videoUrl : publicUrl(lesson.videoUrl)) : null;
   const pdf = lesson.kind === "pdf" ? publicUrl(lesson.fileKey) : null;
   const I = KIND_ICON[lesson.kind];
-  const sidebar = <Sidebar curriculum={curriculum} current={lesson.id} done={done} learn={learn} locale={locale} />;
+  const sidebar = (
+    <CurriculumSearch placeholder={t.courses.searchLessons} empty={t.courses.noLessonMatch}>
+      <Sidebar curriculum={curriculum} current={lesson.id} done={done} learn={learn} locale={locale} />
+    </CurriculumSearch>
+  );
+  const quizBase = `${self}/quiz`;
 
   return (
     <div className="bg-surface">
@@ -166,14 +173,15 @@ export default async function LessonPage({ params }: PageProps<"/[lang]/courses/
             </div>
           ) : (
             <>
-              {video &&
-                (video.kind === "iframe" ? (
-                  <div className="aspect-video overflow-hidden rounded-3xl border border-border bg-black shadow-soft">
-                    <iframe src={video.src} title={lesson.title} className="size-full" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowFullScreen loading="lazy" referrerPolicy="strict-origin-when-cross-origin" />
-                  </div>
-                ) : (
-                  <video src={video.src} controls preload="metadata" className="aspect-video w-full rounded-3xl border border-border bg-black shadow-soft" />
-                ))}
+              {video && (
+                <LessonVideo
+                  kind={video.kind}
+                  src={video.src}
+                  title={lesson.title}
+                  lessonId={lesson.id}
+                  labels={{ pin: t.courses.pinVideo, unpin: t.courses.unpinVideo, resumed: t.courses.resumed, speed: t.courses.speed }}
+                />
+              )}
 
               {pdf && (
                 <div className="overflow-hidden rounded-3xl border border-border bg-card shadow-soft">
@@ -197,24 +205,67 @@ export default async function LessonPage({ params }: PageProps<"/[lang]/courses/
                   <div className="min-w-0 flex-1">
                     <p className="font-display text-xl">{exam?.title ?? lesson.title}</p>
                     <p className="mt-1 text-sm text-white/80">{t.courses.quizPass.replace("{pct}", formatNumber(course.passPercent, locale))}</p>
-                    {best !== null && (
-                      <p className="mt-1 text-sm">
-                        {t.courses.yourBest}: <b className={best >= course.passPercent ? "text-accent" : "text-white"}>{formatNumber(Math.round(best), locale)}%</b>
+                    <p className="mt-1 text-xs text-white/70">{t.courses.quizInCourse}</p>
+                    {quiz?.latest && (
+                      <p className="mt-2 text-sm">
+                        {t.courses.lastScore}:{" "}
+                        <b className={quiz.latest.pct >= course.passPercent ? "text-accent" : "text-white"}>{formatNumber(quiz.latest.pct, locale)}%</b>
+                        {" · "}
+                        <Link href={`${quizBase}/${quiz.latest.id}`} className="font-semibold underline underline-offset-2">
+                          {t.courses.seeResult}
+                        </Link>
                       </p>
                     )}
                   </div>
-                  {exam && (
-                    <Link href={href(locale, `/exams/${exam.slug}`)} className="inline-flex shrink-0 items-center justify-center gap-2 rounded-full bg-accent px-5 py-2.5 font-semibold text-on-accent">
-                      {t.courses.takeQuiz}
-                    </Link>
+                  {exam && enrollment && (
+                    quiz?.runningId ? (
+                      <Link href={`${quizBase}/${quiz.runningId}`} className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-full bg-accent px-5 font-semibold text-on-accent">
+                        {t.courses.continueQuiz}
+                      </Link>
+                    ) : (
+                      <StartExamButton
+                        examId={exam.id}
+                        locale={locale}
+                        label={quiz?.latest ? t.courses.retakeQuiz : t.courses.takeQuiz}
+                        errorLabel={t.auth.error}
+                        attemptBase={quizBase}
+                        className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-full bg-accent px-5 font-semibold text-on-accent disabled:opacity-60"
+                      />
+                    )
                   )}
                 </div>
               )}
 
               {lesson.body && (
                 <article className="rounded-3xl border border-border bg-card p-5 shadow-soft sm:p-8">
-                  <RichMarkdown className="prose-nd" locale={locale}>{lesson.body}</RichMarkdown>
+                  <div className="mb-3 flex justify-end">
+                    <TextSizeControl target="lesson-body" labels={{ title: t.courses.textSize, smaller: t.courses.smaller, larger: t.courses.larger }} />
+                  </div>
+                  <div id="lesson-body">
+                    <RichMarkdown className="prose-nd" locale={locale}>{lesson.body}</RichMarkdown>
+                  </div>
                 </article>
+              )}
+
+              {lesson.resources.length > 0 && (
+                <section className="rounded-3xl border border-border bg-card p-5 shadow-soft">
+                  <h2 className="mb-3 flex items-center gap-2 text-lg text-brand-deep">
+                    <Paperclip className="size-5 text-primary" /> {t.courses.resources}
+                  </h2>
+                  <ul className="flex flex-col gap-2">
+                    {lesson.resources.map((r, i) => {
+                      const url = r.key ? publicUrl(r.key) : r.url;
+                      return url ? (
+                        <li key={i}>
+                          <a href={url} target="_blank" rel="noopener" className="flex min-h-12 items-center gap-3 rounded-2xl border border-border px-4 py-2.5 hover:border-primary">
+                            {r.key ? <FileDown className="size-4 shrink-0 text-primary" /> : <ExternalLink className="size-4 shrink-0 text-primary" />}
+                            <span className="min-w-0 flex-1 truncate font-medium">{r.title}</span>
+                          </a>
+                        </li>
+                      ) : null;
+                    })}
+                  </ul>
+                </section>
               )}
 
               {enrollment && (
@@ -228,6 +279,7 @@ export default async function LessonPage({ params }: PageProps<"/[lang]/courses/
                     done: t.courses.done,
                     undo: t.courses.undo,
                     notPassed: t.courses.quizNotPassed,
+                    exercisesNotPassed: t.courses.exercisesNotPassed,
                     congrats: t.courses.congrats,
                     viewCertificate: t.courses.viewCertificate,
                   }}
