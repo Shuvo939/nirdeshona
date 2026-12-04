@@ -27,7 +27,7 @@ export async function enrollCourse(courseId: string): Promise<{ ok?: boolean; er
   return { ok: true };
 }
 
-export async function markLesson(lessonId: string, done: boolean): Promise<{ ok?: boolean; error?: string; courseDone?: boolean; serial?: string | null }> {
+export async function markLesson(lessonId: string, done: boolean): Promise<{ ok?: boolean; error?: string; missing?: string[]; courseDone?: boolean; serial?: string | null }> {
   const user = await me();
   if (!user) return { error: "unauthorized" };
   if (!Id.safeParse(lessonId).success) return { error: "invalid" };
@@ -36,7 +36,7 @@ export async function markLesson(lessonId: string, done: boolean): Promise<{ ok?
     return { ok: true };
   }
   const r = await completeLesson(user.id, lessonId);
-  if (!r.ok) return { error: r.error };
+  if (!r.ok) return { error: r.error, missing: r.missing };
   return { ok: true, courseDone: r.courseDone, serial: r.serial };
 }
 

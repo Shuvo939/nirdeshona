@@ -1,0 +1,2 @@
+ALTER TABLE "course_lessons" ADD COLUMN "resources" jsonb DEFAULT '[]'::jsonb NOT NULL;--> statement-breakpoint
+ALTER TABLE "course_lessons" ADD COLUMN "require_exercises" boolean DEFAULT false NOT NULL;

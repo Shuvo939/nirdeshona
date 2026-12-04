@@ -20,7 +20,7 @@ export function MarkComplete({
   done: boolean;
   nextHref: string | null;
   certBase: string;
-  labels: { mark: string; done: string; undo: string; notPassed: string; congrats: string; viewCertificate: string };
+  labels: { mark: string; done: string; undo: string; notPassed: string; exercisesNotPassed: string; congrats: string; viewCertificate: string };
 }) {
   const [isDone, setDone] = useState(done);
   const [error, setError] = useState<string | null>(null);
@@ -33,7 +33,9 @@ export function MarkComplete({
       setError(null);
       const r = await markLesson(lessonId, !isDone);
       if (r.error) {
-        setError(r.error === "quiz_not_passed" ? labels.notPassed : r.error);
+        setError(
+          r.error === "quiz_not_passed" ? labels.notPassed : r.error === "exercises_not_passed" ? labels.exercisesNotPassed.replace("{list}", (r.missing ?? []).join(", ")) : r.error,
+        );
         return;
       }
       setDone(!isDone);

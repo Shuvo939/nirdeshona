@@ -57,6 +57,13 @@
       "when": 1796408985161,
       "tag": "0007_exercises",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1796418331735,
+      "tag": "0008_lesson_resources",
+      "breakpoints": true
     }
   ]
 }

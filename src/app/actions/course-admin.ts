@@ -254,6 +254,21 @@ const LessonInput = z
     examId: uuidOrNull,
     minutes: z.coerce.number().int().min(1).max(600),
     preview: checkbox,
+    requireExercises: checkbox,
+    resources: z
+      .string()
+      .optional()
+      .transform((v, ctx) => {
+        try {
+          return z
+            .array(z.object({ title: z.string().trim().min(1).max(200), key: z.string().max(300).optional(), url: z.url().max(500).optional() }).refine((r) => !!(r.key || r.url)))
+            .max(20)
+            .parse(v ? JSON.parse(v) : []);
+        } catch {
+          ctx.addIssue({ code: "custom", message: "Check the resources: each needs a title and a file or link" });
+          return z.NEVER;
+        }
+      }),
   })
   .superRefine((d, ctx) => {
     if (d.kind === "video" && !d.videoUrl) ctx.addIssue({ code: "custom", path: ["videoUrl"], message: "Give a YouTube/Vimeo link or a video URL" });
@@ -292,6 +307,8 @@ export async function saveLesson(_p: ActionState, form: FormData): Promise<Actio
       examId: d.kind === "quiz" ? d.examId : null,
       minutes: d.minutes,
       preview: d.preview,
+      requireExercises: d.requireExercises,
+      resources: d.resources,
       ...(d.moduleId !== old.moduleId ? { sort: 9999 } : {}),
     })
     .where(eq(courseLessons.id, d.id));

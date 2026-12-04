@@ -73,6 +73,10 @@ export const courseLessons = pgTable(
     examId: uuid().references(() => exams.id, { onDelete: "set null" }), // quiz lessons
     minutes: smallint().notNull().default(5),
     preview: boolean().notNull().default(false), // free preview without enrolling
+    /** Downloadable files or links shown under the lesson. */
+    resources: jsonb().$type<{ title: string; key?: string; url?: string }[]>().notNull().default([]),
+    /** Completing the lesson needs a pass in every exercise embedded in its text. */
+    requireExercises: boolean().notNull().default(false),
     sort: smallint().notNull().default(0),
   },
   (t) => [index().on(t.moduleId, t.sort), index().on(t.courseId)],

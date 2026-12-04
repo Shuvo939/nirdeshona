@@ -6,9 +6,10 @@ import { saveLesson } from "@/app/actions/course-admin";
 import { ActionForm } from "@/components/admin/action-form";
 import { MarkdownEditor } from "@/components/admin/markdown-editor";
 import { Card, input, Label } from "@/components/admin/ui";
+import { ResourcesEditor } from "@/components/admin/resources-editor";
 import { UploadField } from "@/components/admin/upload-field";
 
-type Lesson = { id: string; moduleId: string; title: string; kind: string; body: string; videoUrl: string | null; fileKey: string | null; examId: string | null; minutes: number; preview: boolean };
+type Lesson = { id: string; moduleId: string; title: string; kind: string; body: string; videoUrl: string | null; fileKey: string | null; examId: string | null; minutes: number; preview: boolean; resources: { title: string; key?: string; url?: string }[]; requireExercises: boolean };
 
 const KINDS: { value: string; label: string; hint: string }[] = [
   { value: "text", label: "Reading", hint: "A written lesson (Markdown)." },
@@ -88,6 +89,14 @@ export function LessonForm({ lesson, modules, exams, back }: { lesson: Lesson; m
               <label className="flex items-center gap-2 text-sm">
                 <input type="checkbox" name="preview" defaultChecked={lesson.preview} /> Free preview (visible without enrolling)
               </label>
+              <label className="flex items-start gap-2 text-sm">
+                <input type="checkbox" name="requireExercises" defaultChecked={lesson.requireExercises} className="mt-1" />
+                <span>Require passing the exercises in this lesson to complete it (signed-in learners; uses each exercise&rsquo;s pass mark)</span>
+              </label>
+            </Card>
+            <Card className="flex flex-col gap-3">
+              <p className="text-sm font-semibold">Resources (files &amp; links)</p>
+              <ResourcesEditor name="resources" initial={lesson.resources} />
             </Card>
           </div>
         </>
