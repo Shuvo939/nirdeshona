@@ -27,7 +27,7 @@ type Labels = {
 
 const field = "w-full rounded-2xl border border-border bg-background px-4 py-3 outline-none transition focus:border-primary focus:ring-2 focus:ring-ring/20";
 
-export function ContactForm({ labels, defaults }: { labels: Labels; defaults: { topic?: string; page?: string; name?: string; email?: string } }) {
+export function ContactForm({ labels, defaults }: { labels: Labels; defaults: { topic?: string; page?: string; message?: string; name?: string; email?: string } }) {
   const [state, setState] = useState<"idle" | "sending" | "sent">("idle");
   const [error, setError] = useState<string | null>(null);
   const [errors, setErrors] = useState<Record<string, string>>({});
@@ -117,7 +117,7 @@ export function ContactForm({ labels, defaults }: { labels: Labels; defaults: { 
 
       <label className="block">
         <span className="mb-2 block text-sm font-semibold">{labels.message}</span>
-        <textarea name="message" required rows={6} maxLength={4000} placeholder={labels.messagePh} className={cn(field, "resize-y")} aria-invalid={!!errors.message} />
+        <textarea name="message" required rows={6} defaultValue={defaults.message} maxLength={4000} placeholder={labels.messagePh} className={cn(field, "resize-y")} aria-invalid={!!errors.message} />
         {err("message")}
       </label>
 

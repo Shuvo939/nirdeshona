@@ -339,7 +339,11 @@ export function Comments({
   }, [articleId, status, user]);
 
   const reload = useCallback(() => {
-    loadCommunity(articleId, true).then((d) => d && setData({ items: d.comments, total: d.total }));
+    loadCommunity(articleId, true).then((d) => {
+      if (!d) return;
+      setData({ items: d.comments, total: d.total });
+      window.dispatchEvent(new CustomEvent("nd:comment-count", { detail: d.total }));
+    });
   }, [articleId]);
 
   const { items, total } = data;

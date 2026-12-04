@@ -24,6 +24,8 @@ export default async function ContactPage({ params, searchParams }: PageProps<"/
   const topic = typeof sp.topic === "string" ? sp.topic : undefined;
   const page = typeof sp.page === "string" && sp.page.startsWith("/") ? sp.page.slice(0, 300) : undefined;
   const report = topic === "report";
+  // "Report / suggest a correction" from a post's ⋯ menu pre-fills the post ID and a short template.
+  const message = typeof sp.message === "string" ? sp.message.slice(0, 1000) : undefined;
   const user = await getSessionUser();
 
   const info = [
@@ -42,7 +44,7 @@ export default async function ContactPage({ params, searchParams }: PageProps<"/
       <div className="mx-auto grid max-w-6xl grid-cols-[minmax(0,1fr)] gap-6 px-4 lg:grid-cols-[minmax(0,1fr)_20rem]">
         <div className="rounded-3xl border border-border bg-card p-5 shadow-soft sm:p-8">
           <ContactForm
-            defaults={{ topic, page, name: user?.name, email: user?.email }}
+            defaults={{ topic, page, message, name: user?.name, email: user?.email }}
             labels={{
               ...t.contact,
               captcha: t.auth.captcha,
