@@ -22,7 +22,7 @@
   "assets": { "directory": ".open-next/assets", "binding": "ASSETS" },
   // Run near the database (Neon, Singapore) — pages make several queries each.
   "placement": { "mode": "smart" },
-  "observability": { "enabled": true },
+  "observability": { "enabled": true, "logs": { "enabled": true, "invocation_logs": true, "head_sampling_rate": 1 } },
   "upload_source_maps": true,
   "services": [{ "binding": "WORKER_SELF_REFERENCE", "service": "nirdeshona" }],
   "r2_buckets": [

@@ -87,7 +87,7 @@ Principles for every step
 
 ### Step 1 — Foundations & mobile pixel-perfect ✅ (PR #11)
 
-### Step 2 — Stability, speed & honest numbers (urgent)
+### Step 2 — Stability, speed & honest numbers ✅ (first pass; courses/exams pages stay dynamic until Steps 11–12)
 - Cloudflare warned that a Worker hit the free-plan CPU limit (10 ms per request) 100+ times a day, so some requests fail.
   Measure per route; cache public pages (OpenNext incremental cache + tag revalidation), avoid per-request Markdown/heavy work,
   block bad bots, add error monitoring. Decision for Shuvo: Workers Paid ($5/month) is strongly recommended for a Next.js SSR site

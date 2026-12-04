@@ -47,6 +47,9 @@ function Stat({ icon, value, label, locale }: { icon: ReactNode; value: number; 
   );
 }
 
+// Cached for everyone; rebuilt in the background at most every 5 minutes (or at once on edits).
+export const revalidate = 300;
+
 export default async function Home({ params }: PageProps<"/[lang]">) {
   const { lang } = await params;
   const locale: Locale = isLocale(lang) ? lang : "bn";

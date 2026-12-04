@@ -1,0 +1,74 @@
+"use client";
+
+import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
+
+import { ACCOUNT_HINT_COOKIE } from "@/lib/auth/cookies";
+
+export type Me = {
+  id: string;
+  name: string;
+  image: string | null;
+  role: string;
+  teacher: boolean;
+  staff: boolean;
+  unread: number;
+};
+
+type State = { status: "loading" | "ready"; user: Me | null };
+type Ctx = State & { refresh: () => Promise<void> };
+
+const AccountContext = createContext<Ctx>({ status: "ready", user: null, refresh: async () => {} });
+
+function hinted(): boolean {
+  return document.cookie.split("; ").some((c) => c.startsWith(`${ACCOUNT_HINT_COOKIE}=`));
+}
+
+async function fetchMe(): Promise<Me | null> {
+  try {
+    const res = await fetch("/api/me", { cache: "no-store", credentials: "same-origin" });
+    if (!res.ok) return null;
+    return ((await res.json()) as { user: Me | null }).user;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Who is signed in, loaded in the browser after the (cached) page arrives.
+ * Without the hint cookie the visitor is anonymous and no request is made.
+ */
+export function AccountProvider({ children }: { children: React.ReactNode }) {
+  // "loading" on the server and on first paint; resolved right after hydration.
+  const [state, setState] = useState<State>({ status: "loading", user: null });
+
+  const refresh = useCallback(async () => {
+    const user = await fetchMe();
+    setState({ status: "ready", user });
+  }, []);
+
+  useEffect(() => {
+    let alive = true;
+    if (!hinted()) {
+      queueMicrotask(() => alive && setState({ status: "ready", user: null }));
+    } else {
+      fetchMe().then((user) => alive && setState({ status: "ready", user }));
+    }
+    return () => {
+      alive = false;
+    };
+  }, []);
+
+  // Mirrors the head script so CSS can hide the login button / brand name before hydration.
+  useEffect(() => {
+    if (state.status !== "ready") return;
+    if (state.user) document.documentElement.dataset.account = "in";
+    else delete document.documentElement.dataset.account;
+  }, [state]);
+
+  const value = useMemo(() => ({ ...state, refresh }), [state, refresh]);
+  return <AccountContext.Provider value={value}>{children}</AccountContext.Provider>;
+}
+
+export function useAccount(): Ctx {
+  return useContext(AccountContext);
+}

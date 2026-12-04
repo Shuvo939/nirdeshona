@@ -5,7 +5,8 @@ import { SECTION_SLUGS, site } from "@/config/site";
 import { db } from "@/lib/db";
 import { articles, categories, sections } from "@/lib/db/schema";
 
-export const dynamic = "force-dynamic";
+// Built once an hour (and at deploy), not on every crawler hit: it can list thousands of URLs.
+export const revalidate = 3600;
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const base = site.url;
@@ -25,8 +26,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     for (const r of rows) {
       pages.push({ url: `${base}/${r.locale}/${r.section}/${r.category ?? "general"}/${encodeURIComponent(r.slug)}`, lastModified: r.updatedAt });
     }
-  } catch {
-    /* database unreachable: static pages only */
+  } catch (err) {
+    // A cached sitemap without articles would hide them from search engines for an hour.
+    if (process.env.NODE_ENV === "production") throw err;
   }
   return pages;
 }

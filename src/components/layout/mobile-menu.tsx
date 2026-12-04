@@ -9,6 +9,7 @@ import { createPortal } from "react-dom";
 import { openSearch, SearchBar } from "@/components/search/search-dialog";
 import { ThemeSegmented } from "@/components/theme/theme";
 import { Icon } from "@/components/ui/icon";
+import { useAccount } from "@/components/account/account-provider";
 import { UserAvatar } from "@/components/ui/user-avatar";
 import { cn } from "@/lib/utils";
 
@@ -46,7 +47,6 @@ export function MobileMenu({
   sections,
   examsHref,
   coursesHref,
-  user,
   loginHref,
   signupHref,
   labels,
@@ -55,11 +55,11 @@ export function MobileMenu({
   sections: DrawerSection[];
   examsHref: string;
   coursesHref: string;
-  user: { name: string; image?: string | null } | null;
   loginHref: string;
   signupHref: string;
   labels: Labels;
 }) {
+  const { user } = useAccount();
   const [open, setOpen] = useState(false);
   const [expanded, setExpanded] = useState<string | null>(null);
   const pathname = usePathname();

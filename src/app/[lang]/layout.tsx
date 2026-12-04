@@ -3,12 +3,18 @@ import { notFound } from "next/navigation";
 
 import "../globals.css";
 
+import { AccountProvider } from "@/components/account/account-provider";
 import { Footer } from "@/components/layout/footer";
 import { Header } from "@/components/layout/header";
-import { themeInitScript } from "@/components/theme/theme";
+import { themeInitScript } from "@/components/theme/init-script";
 import { site } from "@/config/site";
+import { accountInitScript } from "@/lib/auth/cookies";
 import { isLocale, LOCALES } from "@/lib/i18n/config";
 import { getDict } from "@/lib/i18n/dict";
+
+// Upper bound for every cached page below (pages can ask for less). Pages that read the
+// session (dashboard, exams, admin …) stay dynamic.
+export const revalidate = 3600;
 
 export function generateStaticParams() {
   return LOCALES.map((lang) => ({ lang }));
@@ -41,14 +47,16 @@ export default async function LocaleLayout({ children, params }: LayoutProps<"/[
   return (
     <html lang={lang} className="h-full antialiased" suppressHydrationWarning>
       <head>
-        <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
+        <script dangerouslySetInnerHTML={{ __html: themeInitScript + accountInitScript }} />
       </head>
       <body className="flex min-h-full flex-col">
-        <Header locale={lang} />
-        <main id="main" className="flex-1">
-          {children}
-        </main>
-        <Footer locale={lang} />
+        <AccountProvider>
+          <Header locale={lang} />
+          <main id="main" className="flex-1">
+            {children}
+          </main>
+          <Footer locale={lang} />
+        </AccountProvider>
       </body>
     </html>
   );

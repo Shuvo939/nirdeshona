@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import { after } from "next/server";
 import { notFound, permanentRedirect } from "next/navigation";
 import { CalendarDays, ChevronDown, Clock, Eye, Flag, Info } from "lucide-react";
 import Link from "next/link";
@@ -12,8 +11,8 @@ import { Markdown } from "@/components/content/markdown";
 import { Icon } from "@/components/ui/icon";
 import { Eyebrow, PageHero } from "@/components/ui/page-hero";
 import { isSectionSlug } from "@/config/site";
-import { countView, getArticle, getCategory, getSection, relatedArticles } from "@/lib/content/queries";
-import { getSessionUser, roleAtLeast } from "@/lib/auth/session";
+import { ViewBeacon } from "@/components/content/view-beacon";
+import { getArticle, getCategory, getSection, relatedArticles } from "@/lib/content/queries";
 import { countComments, listComments } from "@/lib/community/comments";
 import { reactionSummary } from "@/lib/community/reactions";
 import { extractToc } from "@/lib/content/toc";
@@ -21,6 +20,14 @@ import { formatDate, formatNumber, isLocale, pick, type Locale } from "@/lib/i18
 import { getDict } from "@/lib/i18n/dict";
 import { publicUrl } from "@/lib/storage/url";
 import { href } from "@/lib/utils";
+
+// Cached for everyone and rebuilt in the background at most every 10 minutes (or at once
+// when an editor saves). Everything about the viewer loads in the browser.
+export const revalidate = 600;
+
+export function generateStaticParams() {
+  return [];
+}
 
 async function load(lang: string, section: string, slug: string) {
   if (!isLocale(lang) || !isSectionSlug(section)) notFound();
@@ -49,11 +56,10 @@ export default async function ArticlePage({ params }: PageProps<"/[lang]/[sectio
 
   const t = getDict(locale);
   const section = await getSection(sectionSlug);
-  const viewer = await getSessionUser();
   const [category, related, reactions, commentItems, commentTotal] = await Promise.all([
     section && categorySlug ? getCategory(section.id, categorySlug) : null,
     relatedArticles(locale, article),
-    reactionSummary(article.id, viewer?.id ?? null),
+    reactionSummary(article.id, null),
     listComments(article.id).catch(() => []),
     countComments(article.id).catch(() => 0),
   ]);
@@ -64,7 +70,6 @@ export default async function ArticlePage({ params }: PageProps<"/[lang]/[sectio
   const cover = publicUrl(article.coverKey);
   const toc = extractToc(article.body);
   const reportHref = `${href(locale, "/contact")}?topic=report&page=${encodeURIComponent(articlePath)}`;
-  after(() => countView(article.id));
 
   const crumbs = [
     { label: t.nav.home, href: href(locale, "/") },
@@ -74,6 +79,7 @@ export default async function ArticlePage({ params }: PageProps<"/[lang]/[sectio
 
   return (
     <article>
+      <ViewBeacon type="article" id={article.id} />
       <ReadingProgress targetId="article-body" />
       <PageHero
         title={article.title}
@@ -164,11 +170,9 @@ export default async function ArticlePage({ params }: PageProps<"/[lang]/[sectio
               articleId={article.id}
               items={commentItems}
               total={commentTotal}
-              viewer={viewer ? { id: viewer.id, name: viewer.name, image: viewer.image, staff: roleAtLeast(viewer.role, "editor") } : null}
               locale={locale}
               loginHref={`${loginHref}%23comments`}
               labels={t.community}
-              now={renderedAt()}
             />
           </div>
         </div>
@@ -192,9 +196,4 @@ export default async function ArticlePage({ params }: PageProps<"/[lang]/[sectio
       )}
     </article>
   );
-}
-
-/** Request time for relative dates (kept out of the component body for render purity). */
-function renderedAt() {
-  return Date.now();
 }

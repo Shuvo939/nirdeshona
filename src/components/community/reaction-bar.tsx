@@ -2,11 +2,15 @@
 
 import { Bookmark, BookmarkCheck } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { useState, useTransition } from "react";
+import { useEffect, useState, useTransition } from "react";
+
+import { useAccount } from "@/components/account/account-provider";
 
 import { bookmark, react } from "@/app/actions/community";
 import { formatNumber, type Locale } from "@/lib/i18n/config";
 import { cn } from "@/lib/utils";
+
+import { loadCommunity } from "./community-data";
 
 const EMOJI = { like: "👍", love: "❤️", helpful: "💡", wow: "😮", sad: "😢" } as const;
 type Kind = keyof typeof EMOJI;
@@ -28,8 +32,20 @@ export function ReactionBar({
   const [s, setS] = useState(initial);
   const [, start] = useTransition();
   const router = useRouter();
+  const { status, user } = useAccount();
+
+  // The cached page carries public counts; a signed-in reader also needs their own reaction and bookmark.
+  useEffect(() => {
+    if (status !== "ready" || !user) return;
+    let alive = true;
+    loadCommunity(articleId).then((d) => alive && d && setS(d.reactions));
+    return () => {
+      alive = false;
+    };
+  }, [articleId, status, user]);
 
   const onReact = (kind: Kind) => {
+    if (status === "ready" && !user) return router.push(loginHref);
     // Optimistic: update counts now, reconcile with the server's answer.
     const prev = s;
     const counts = { ...s.counts };
@@ -46,6 +62,7 @@ export function ReactionBar({
   };
 
   const onSave = () => {
+    if (status === "ready" && !user) return router.push(loginHref);
     setS((v) => ({ ...v, saved: !v.saved }));
     start(async () => {
       const res = await bookmark(articleId);

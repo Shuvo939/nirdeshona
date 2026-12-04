@@ -1,4 +1,4 @@
-import { index, jsonb, pgTable, text, timestamp, uuid } from "drizzle-orm/pg-core";
+import { date, index, jsonb, pgTable, primaryKey, text, timestamp, uuid } from "drizzle-orm/pg-core";
 
 import { users } from "./auth";
 
@@ -74,4 +74,21 @@ export const notifications = pgTable(
     createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
   },
   (t) => [index().on(t.userId, t.createdAt), index().on(t.userId, t.readAt)],
+);
+
+/**
+ * Unique views: one row per visitor per item per day (Asia/Dhaka). `visitor` is a hash of
+ * IP + browser + day with a server secret, so it can't be traced back or linked across days.
+ * The item's counter only goes up when a new row is inserted. Rows older than 2 days are purged by cron.
+ */
+export const viewHits = pgTable(
+  "view_hits",
+  {
+    itemType: text().notNull(), // article (documents, courses, posts later)
+    itemId: uuid().notNull(),
+    visitor: text().notNull(),
+    day: date().notNull(),
+    createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [primaryKey({ columns: [t.itemType, t.itemId, t.visitor, t.day] }), index().on(t.day)],
 );

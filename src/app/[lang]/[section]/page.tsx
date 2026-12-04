@@ -14,6 +14,13 @@ import { formatNumber, isLocale, pick, type Locale } from "@/lib/i18n/config";
 import { getDict } from "@/lib/i18n/dict";
 import { href } from "@/lib/utils";
 
+// Cached (ISR): rendered on first visit, rebuilt in the background every 10 minutes or on edits.
+export const revalidate = 600;
+
+export function generateStaticParams() {
+  return [];
+}
+
 async function load(lang: string, slug: string) {
   if (!isLocale(lang) || !isSectionSlug(slug)) notFound();
   const section = await getSection(slug);

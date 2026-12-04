@@ -1,0 +1,33 @@
+import { cookies } from "next/headers";
+
+import { ACCOUNT_HINT_COOKIE, hasSessionCookie } from "@/lib/auth/cookies";
+import { getSessionUser, roleAtLeast } from "@/lib/auth/session";
+import { unreadCount } from "@/lib/community/notify";
+import { json } from "@/lib/http";
+
+/**
+ * The signed-in account for the header, menus and comment boxes.
+ * Pages are cached for everyone, so anything about the viewer comes from here.
+ */
+export async function GET() {
+  const jar = await cookies();
+  const user = hasSessionCookie((n) => jar.get(n)?.value) ? await getSessionUser() : null;
+  const body = user
+    ? {
+        user: {
+          id: user.id,
+          name: user.name,
+          image: user.image,
+          role: user.role,
+          teacher: roleAtLeast(user.role, "teacher"),
+          staff: roleAtLeast(user.role, "editor"),
+          unread: await unreadCount(user.id),
+        },
+      }
+    : { user: null };
+  const res = json(body);
+  res.headers.set("cache-control", "private, no-store");
+  // Keep the browser's hint in step with reality (e.g. an expired session).
+  if (!user && jar.get(ACCOUNT_HINT_COOKIE)) res.cookies.delete(ACCOUNT_HINT_COOKIE);
+  return res;
+}

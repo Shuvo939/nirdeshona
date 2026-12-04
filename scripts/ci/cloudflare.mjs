@@ -3,8 +3,9 @@
  * Cloudflare setup for the deploy workflow (.github/workflows/deploy.yml).
  * Idempotent: every run checks what exists and only creates what is missing.
  *
- *   node scripts/ci/cloudflare.mjs prepare   queues + Hyperdrive; writes the Hyperdrive id into wrangler.jsonc
- *                                            (CI workspace only) and CLOUDFLARE_ACCOUNT_ID into $GITHUB_ENV
+ *   node scripts/ci/cloudflare.mjs prepare   queues + Hyperdrive + D1 tag cache; writes the ids into wrangler.jsonc
+ *                                            (CI workspace only) and CLOUDFLARE_ACCOUNT_ID / NEXT_TAG_CACHE
+ *                                            into $GITHUB_ENV
  *   node scripts/ci/cloudflare.mjs secrets   Worker secrets (generates AUTH_SECRET / INTERNAL_SECRET once)
  *   node scripts/ci/cloudflare.mjs domains   attaches nirdeshona.com + www.nirdeshona.com to the Worker
  *
@@ -18,6 +19,7 @@ const API = process.env.CF_API_BASE ?? "https://api.cloudflare.com/client/v4"; /
 const WORKER = "nirdeshona";
 const QUEUES = ["nirdeshona-grading", "nirdeshona-email", "nirdeshona-dlq"];
 const HYPERDRIVE = "nirdeshona-db";
+const TAG_DB = "nirdeshona-tag-cache"; // D1, for instant page revalidation (OpenNext tag cache)
 const ZONE = "nirdeshona.com";
 const HOSTS = ["nirdeshona.com", "www.nirdeshona.com"];
 // Secrets copied from the workflow environment when present (empty ones are skipped).
@@ -101,9 +103,35 @@ async function prepare(acc) {
 
   const file = "wrangler.jsonc";
   const text = readFileSync(file, "utf8");
-  const next = text.replace(/"id":\s*"[^"]*"(\s*,\s*"localConnectionString")/, `"id": "${hd.id}"$1`);
+  let next = text.replace(/"id":\s*"[^"]*"(\s*,\s*"localConnectionString")/, `"id": "${hd.id}"$1`);
   if (next === text && !text.includes(hd.id)) fail("Could not find the hyperdrive id field in wrangler.jsonc");
+
+  // D1 tag cache. Optional: without it, cached pages refresh on their time limit instead of at once.
+  const tagDb = await tagCacheDb(acc);
+  if (tagDb) {
+    const block = `"d1_databases": [{ "binding": "NEXT_TAG_CACHE_D1", "database_name": "${TAG_DB}", "database_id": "${tagDb}" }],\n  `;
+    if (!next.includes("NEXT_TAG_CACHE_D1")) next = next.replace(/"hyperdrive":\s*\[/, (m) => block + m);
+    if (!next.includes(tagDb)) fail("Could not add the D1 binding to wrangler.jsonc");
+    if (process.env.GITHUB_ENV) appendFileSync(process.env.GITHUB_ENV, "NEXT_TAG_CACHE=d1\n");
+  }
   writeFileSync(file, next);
+}
+
+async function tagCacheDb(acc) {
+  try {
+    const list = (await cf(`/accounts/${acc}/d1/database?name=${TAG_DB}`)) ?? [];
+    const found = list.find((d) => d.name === TAG_DB);
+    if (found) {
+      console.log(`d1 ${TAG_DB}: exists (${found.uuid})`);
+      return found.uuid;
+    }
+    const made = await cf(`/accounts/${acc}/d1/database`, { method: "POST", body: JSON.stringify({ name: TAG_DB }) });
+    console.log(`d1 ${TAG_DB}: created (${made.uuid})`);
+    return made.uuid;
+  } catch (err) {
+    console.log(`::warning::D1 tag cache unavailable (${err.message}). Pages will refresh on their time limit. Give the API token "D1: Edit" to enable instant refresh.`);
+    return null;
+  }
 }
 
 async function secrets(acc) {

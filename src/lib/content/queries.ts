@@ -18,6 +18,9 @@ async function safe<T>(fallback: T, fn: () => Promise<T>): Promise<T> {
     return await fn();
   } catch (err) {
     console.error("[content]", err instanceof Error ? err.message : err);
+    // Pages are cached (ISR): an empty fallback would be stored and served for minutes.
+    // Failing instead keeps the last good copy (background refresh) or retries next request.
+    if (process.env.NODE_ENV === "production") throw err;
     return fallback;
   }
 }
@@ -101,15 +104,6 @@ export const getArticle = cache((locale: Locale, slug: string) =>
     return row ?? null;
   }),
 );
-
-/** Cookie-free view counter (best effort). */
-export async function countView(articleId: string) {
-  await db
-    .update(articles)
-    .set({ views: sql`${articles.views} + 1` })
-    .where(eq(articles.id, articleId))
-    .catch(() => {});
-}
 
 export function listDocuments(categoryId?: string) {
   return safe([] as (typeof documents.$inferSelect)[], () =>

@@ -23,6 +23,7 @@ import { bindings } from "@/lib/env";
 import { buildPrompt, parseOutcome, PROMPT_VERSION } from "@/lib/grading/ai-grader";
 import { gradeByRules } from "@/lib/grading/rules";
 import { purgeUsedTokens } from "@/lib/captcha";
+import { purgeViewHits } from "@/lib/views";
 
 /*
  * Examination engine: start → autosave → submit → grade.
@@ -409,5 +410,6 @@ export async function runMaintenance() {
     await enqueueGrading(stuck.map((s) => s.answerId));
   }
   await purgeUsedTokens().catch(() => {});
+  await purgeViewHits().catch(() => {});
   return { autoSubmitted: expired.length, requeued: stuck.length };
 }
