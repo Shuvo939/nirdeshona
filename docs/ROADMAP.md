@@ -55,6 +55,9 @@ database, the live pages, the deploy logs and all earlier requests.
   - No personal data goes to AI providers.
 - **Plans:** feature-based entitlements (plans → features → user entitlements, trials, add-ons, credit packs), never a single `is_premium` flag.
 - **Email:** Resend for critical transactional mail; Brevo for bulk mail (larger free quota). Fallback between them.
+- **Reactions:** Facebook-style round coloured SVG icons, exactly as on web.nirdeshona.com. Never plain emoji (Shuvo: emoji look unprofessional).
+- **Look:** a livelier, more colourful light mode (reference: the Bangla Motion Studio screens); dark mode kept and polished. Post page and comments follow web.nirdeshona.com and should look even better.
+- **Comments across languages:** one thread per post for both language versions; comments in the other language show translated with "See original".
 - **Views:** one per visitor per item per day, no cookies, bots excluded (done in Step 2).
 - **Competitions** run inside nirdeshona.com, with verifiable certificates.
 - **Safety:** health and legal content needs expert review; every staff action is logged; minors are protected (no private contact between unverified adults and students; report and block everywhere).
@@ -115,19 +118,40 @@ Done when: anything published or commented is visible to a guest within seconds;
 
 Done when: a learner can finish a course with quizzes without leaving it, and download a certificate as PDF and PNG on a phone.
 
-### Step 6 — Comments, reactions & post menu (pixel match with web.nirdeshona.com) — 2 PRs
-- Reaction picker 👍❤️🤗😮😢🤲 with a summary, plus Like · Comment · Share.
-- Two-level replies, @mentions, author and staff badges, ⋯ menus with edit, delete, report and copy link, deep links to a comment, "show more replies".
-- Reactions on comments (they earn points in Step 9).
-- A Bangla bad-word filter and a slow-mode rate limit; moderation hub in admin.
-- Post ⋯ menu:
-  - share, and copy text or link;
-  - report with the issue, a suggested correction and the post ID;
-  - save, and unfollow.
-- In lessons the same component is labelled "প্রশ্নোত্তর (Ask)".
-- An author box between a post and its comments (several authors as a slider), and a "share your suggestion" box after comments.
+### Step 6 — Post page, comments & a brighter design (match web.nirdeshona.com, then go further) — 3 PRs
+Reference: the web.nirdeshona.com post and comment screens Shuvo shared (5 Dec), and the Bangla Motion Studio screens
+as the mood for a richer, more vivid look.
+1. **Design refresh (whole site):**
+   - A livelier light mode: soft gradient heroes, glassy cards, accent glows and richer section colours, still calm and readable (contrast ≥ 4.5:1).
+   - Dark mode polished further: deep navy, glowing accents.
+   - New tokens in `globals.css` only. Applied to the header, cards, buttons, the post page, courses and exams.
+2. **Post page structure** like web.nirdeshona.com:
+   - title block, meta, table of contents, body;
+   - a reaction summary row ("❤️ 2 … 4 comments");
+   - an action bar: Like (press-and-hold or long-press opens the reaction picker) · Comment · Share;
+   - **Reaction icons are the Facebook-style round, coloured SVG icons used on web.nirdeshona.com**
+     (blue thumbs-up, red heart, green bulb, laughing, wow, sad), each with a light hover / pop animation.
+     They are used everywhere: posts, comments, the summary row and the who-reacted sheet.
+     Plain system emoji (the current 👍❤️💡😮😢 buttons) are removed everywhere.
+   - author box, "Keep reading".
+   - The current reaction card and share card are replaced. Save, the post ⋯ menu (copy link or text, report with a suggested correction and the post ID, save) and "Keep reading" stay.
+3. **Comments:**
+   - Pill composer with a send icon and the avatar beside it; comments as clean rows (name, Author / Team badge, time, ⋯ menu).
+   - Reactions on each comment, with a stacked-icon summary and a bottom sheet listing who reacted (All / per reaction).
+   - Two-level replies with "See N replies", @mentions, edit, delete, report, copy link, deep links to a comment.
+   - Live updates after posting.
+   - Bangla bad-word filter, slow mode, moderation hub in admin.
+   - Reactions on comments feed points later (Step 9).
+   - **One thread per post across languages:**
+     - the Bangla and English versions of an article share their comments and reactions;
+     - each comment shows "Translated · See original" when it is in the other language, as on Facebook;
+     - translation runs on demand, is stored once per comment, and is free for readers.
+   - In lessons the same component is labelled "প্রশ্নোত্তর (Ask)".
 
-Done when: the comment area matches the web.nirdeshona.com reference screenshots at 360 px, and a new comment survives a reload for every viewer.
+Done when:
+- At 360 px, the post page and comment area match or beat the web.nirdeshona.com screenshots in light and dark.
+- A new comment survives a reload for every viewer.
+- A Bangla comment shows on the English version with "See original".
 
 ### Step 7 — Auth Pro & onboarding — 2 PRs
 - Sign-in:
@@ -321,6 +345,8 @@ institution / school dashboards · live classes · mobile app.
 | Course sidebar on mobile | done in Step 1; bottom-sheet curriculum with search in 5 |
 | Udemy-like courses, quiz inside the course, modern downloadable certificates | 5 |
 | Comment system like web.nirdeshona.com, reactions, post ⋯ menu, report with correction | 6 |
+| Brighter, more attractive light mode (Bangla Motion Studio style); post page structure | 6 |
+| Shared comments across bn / en with translation and "See original" | 6 |
 | Google login, remember me, richer auth, onboarding | 7 |
 | Separate blog, writer applications, Facebook writings | 8 |
 | Profiles, usage statistics, points, levels, badges, notifications, Resend + Brevo | 9 |
