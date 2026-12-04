@@ -4,6 +4,7 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { after } from "next/server";
 
+import { CommentThread } from "@/components/community/comment-thread";
 import { RichMarkdown } from "@/components/content/rich-markdown";
 import { KIND_ICON } from "@/components/course/course-card";
 import { EnrollButton } from "@/components/course/course-client";
@@ -304,6 +305,20 @@ export default async function LessonPage({ params }: PageProps<"/[lang]/courses/
               </div>
 
               {enrollment && <NotesPanel lessonId={lesson.id} initial={note} labels={{ title: t.courses.notes, placeholder: t.courses.notesPh, save: t.courses.saveNote, saved: t.courses.notesSaved }} />}
+
+              <div id="qa" className="rounded-3xl border border-border bg-card p-4 shadow-soft sm:p-6">
+                <CommentThread
+                  target={{ kind: "lesson", id: lesson.id }}
+                  locale={locale}
+                  loginHref={href(locale, `/login?next=${encodeURIComponent(`${self}#comments`)}`)}
+                  signupHref={href(locale, "/signup")}
+                  postAuthorId={course.instructorId}
+                  labels={t.community}
+                  title={t.community.qaTitle}
+                  placeholder={t.community.qaPlaceholder}
+                  empty={t.community.qaEmpty}
+                />
+              </div>
             </>
           )}
         </main>

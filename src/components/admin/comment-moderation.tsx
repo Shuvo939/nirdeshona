@@ -1,6 +1,6 @@
 "use client";
 
-import { ExternalLink } from "lucide-react";
+import { ExternalLink, Flag } from "lucide-react";
 
 import { moderateComments } from "@/app/actions/community";
 import { formatDate } from "@/lib/i18n/config";
@@ -9,7 +9,19 @@ import { cn } from "@/lib/utils";
 import { BulkList } from "./bulk-select";
 import { Badge } from "./ui";
 
-export type ModRow = { id: string; body: string; status: string; createdAt: string; author: string; email: string; title: string; url: string };
+export type ModRow = {
+  id: string;
+  body: string;
+  status: string;
+  createdAt: string;
+  author: string;
+  email: string;
+  title: string;
+  where: string;
+  reports: number;
+  reasons: string[];
+  url: string;
+};
 
 export function CommentModeration({ rows }: { rows: ModRow[] }) {
   return (
@@ -18,6 +30,7 @@ export function CommentModeration({ rows }: { rows: ModRow[] }) {
       actions={[
         { label: "Hide", run: (ids) => moderateComments(ids, "hidden"), danger: true },
         { label: "Show", run: (ids) => moderateComments(ids, "visible") },
+        { label: "Dismiss reports", run: (ids) => moderateComments(ids, "dismiss") },
       ]}
     >
       {({ selected, toggle }) => (
@@ -30,11 +43,16 @@ export function CommentModeration({ rows }: { rows: ModRow[] }) {
                   <span className="font-semibold">{r.author}</span>
                   <span className="text-muted-foreground">{r.email}</span>
                   {r.status !== "visible" && <Badge value={r.status} />}
+                  {r.reports > 0 && (
+                    <span className="inline-flex items-center gap-1 rounded-full bg-danger-soft px-2 py-0.5 text-xs font-semibold text-danger">
+                      <Flag className="size-3" /> {r.reports} · {r.reasons.join(", ").replaceAll("_", " ")}
+                    </span>
+                  )}
                   <span className="ml-auto text-xs text-muted-foreground">{formatDate(r.createdAt, "en", true)}</span>
                 </div>
                 <p className={cn("mt-1.5 whitespace-pre-wrap break-words text-sm", r.status !== "visible" && "text-muted-foreground line-through")}>{r.body}</p>
                 <a href={r.url} target="_blank" rel="noopener" className="mt-2 inline-flex items-center gap-1 text-xs text-primary hover:underline">
-                  <ExternalLink className="size-3" /> {r.title}
+                  <ExternalLink className="size-3" /> {r.where}: {r.title}
                 </a>
               </div>
             </li>

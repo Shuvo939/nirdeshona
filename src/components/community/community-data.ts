@@ -1,13 +1,12 @@
 "use client";
 
-import type { CommentView } from "@/lib/community/comments";
 import type { ReactionSummary } from "@/lib/community/reactions";
 
-export type CommunityData = { comments: CommentView[]; total: number; reactions: ReactionSummary };
+export type CommunityData = { total: number; reactions: ReactionSummary };
 
 /*
- * One request per article for the live, viewer-specific parts (reaction bar + comments),
- * shared by both components. `fresh` drops the memo after the viewer changed something.
+ * One request per article for the live, viewer-specific parts (reactions, saved, comment count),
+ * shared by the reaction bar and the toolbar. `fresh` drops the memo after the viewer changed something.
  */
 const memo = new Map<string, Promise<CommunityData | null>>();
 

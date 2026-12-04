@@ -1,119 +1,239 @@
 import "server-only";
 
-import { and, asc, count, eq, gt, inArray, ne } from "drizzle-orm";
+import { and, asc, count, desc, eq, gt, inArray, ne, sql } from "drizzle-orm";
 import { z } from "zod";
 
 import { db } from "@/lib/db";
-import { articles, categories, comments, sections, users } from "@/lib/db/schema";
+import {
+  articles,
+  categories,
+  commentReactions,
+  commentReports,
+  commentTranslations,
+  comments,
+  courseLessons,
+  courses,
+  enrollments,
+  sections,
+  users,
+} from "@/lib/db/schema";
+import type { Locale } from "@/lib/i18n/config";
 
 import { notify } from "./notify";
+import { hasBadWords } from "./moderation";
+import { REACTIONS, topReactions, type Reaction } from "./reaction-kinds";
+import { articleFamily } from "./reactions";
+import { dropTranslations } from "./translate";
 
 export const CommentBody = z.string().trim().min(2, "মন্তব্য অন্তত ২ অক্ষরের হতে হবে").max(2000, "মন্তব্য ২০০০ অক্ষরের মধ্যে রাখুন");
 
-export type CommentView = {
+export type Target = { kind: "article" | "lesson"; id: string };
+
+export type CommentItem = {
   id: string;
   parentId: string | null;
   body: string;
   status: "visible" | "hidden" | "deleted";
+  locale: string;
   createdAt: string;
-  edited: boolean;
+  editedAt: string | null;
   author: { id: string; name: string; image: string | null; role: string };
-  replies: CommentView[];
+  mention: { id: string; name: string } | null;
+  reactions: { total: number; top: Reaction[]; mine: Reaction | null };
+  /** Stored translation into the reader's language, when the comment is in the other one. */
+  translation: string | null;
 };
 
-const RATE_WINDOW = 2 * 60_000;
-const RATE_MAX = 5;
-export const EDIT_WINDOW_MS = 15 * 60_000;
+const RATE_WINDOW = 10 * 60_000;
+const RATE_MAX = 8;
+/** Slow mode: one comment per reader every 20 seconds. */
+export const SLOW_MS = 20_000;
+
+/** Which rows belong to a thread (an article thread spans its Bangla and English versions). */
+async function threadWhere(target: Target) {
+  if (target.kind === "lesson") return { write: { lessonId: target.id }, where: eq(comments.lessonId, target.id) };
+  const fam = await articleFamily(target.id);
+  return { write: { articleId: fam.threadId }, where: inArray(comments.articleId, fam.ids) };
+}
 
 /**
- * Visible comments for an article as a two-level tree (replies to replies attach to the
- * top-level comment). A removed comment that still has replies stays as a placeholder.
+ * A thread as a flat list in posting order (replies point at their top comment). A removed top
+ * comment stays as an empty placeholder while it still has visible replies; removed replies go.
  */
-export async function listComments(articleId: string): Promise<CommentView[]> {
+export async function listThread(target: Target, viewerId: string | null, locale: Locale, only?: string): Promise<CommentItem[]> {
+  const { where } = await threadWhere(target);
   const rows = await db
     .select({ c: comments, name: users.name, image: users.image, role: users.role })
     .from(comments)
     .innerJoin(users, eq(users.id, comments.userId))
-    .where(eq(comments.articleId, articleId))
+    .where(only ? and(where, eq(comments.id, only)) : where)
     .orderBy(asc(comments.createdAt))
-    .limit(500);
+    .limit(1000);
 
-  const byId = new Map<string, CommentView>();
-  for (const r of rows) {
-    byId.set(r.c.id, {
-      id: r.c.id,
-      parentId: r.c.parentId,
-      body: r.c.status === "visible" ? r.c.body : "",
-      status: r.c.status,
-      createdAt: r.c.createdAt.toISOString(),
-      edited: r.c.updatedAt.getTime() - r.c.createdAt.getTime() > 1000,
-      author: { id: r.c.userId, name: r.name, image: r.image, role: r.role },
-      replies: [],
-    });
-  }
-  const top: CommentView[] = [];
-  for (const c of byId.values()) {
-    const parent = c.parentId ? byId.get(c.parentId) : undefined;
-    if (parent) parent.replies.push(c);
-    else top.push(c);
-  }
-  // Drop removed comments unless they hold visible replies; never show removed replies.
-  return top
-    .map((c) => ({ ...c, replies: c.replies.filter((r) => r.status === "visible") }))
-    .filter((c) => c.status === "visible" || c.replies.length > 0);
+  const liveReplies = new Set(rows.filter((r) => r.c.parentId && r.c.status === "visible").map((r) => r.c.parentId));
+  const kept = only ? rows : rows.filter((r) => (r.c.status === "visible" ? true : !r.c.parentId && liveReplies.has(r.c.id)));
+  const ids = kept.map((r) => r.c.id);
+  if (!ids.length) return [];
+
+  const mentionIds = [...new Set(kept.map((r) => r.c.mentionUserId).filter((v): v is string => !!v))];
+  const [counts, mine, translations, mentions] = await Promise.all([
+    db
+      .select({ id: commentReactions.commentId, kind: commentReactions.kind, n: count() })
+      .from(commentReactions)
+      .where(inArray(commentReactions.commentId, ids))
+      .groupBy(commentReactions.commentId, commentReactions.kind),
+    viewerId
+      ? db.select({ id: commentReactions.commentId, kind: commentReactions.kind }).from(commentReactions).where(and(inArray(commentReactions.commentId, ids), eq(commentReactions.userId, viewerId)))
+      : Promise.resolve([]),
+    db
+      .select({ id: commentTranslations.commentId, body: commentTranslations.body })
+      .from(commentTranslations)
+      .where(and(inArray(commentTranslations.commentId, ids), eq(commentTranslations.locale, locale))),
+    mentionIds.length ? db.select({ id: users.id, name: users.name }).from(users).where(inArray(users.id, mentionIds)) : Promise.resolve([]),
+  ]);
+  const mentionName = new Map(mentions.map((m) => [m.id, m.name]));
+  const byComment = new Map<string, Partial<Record<Reaction, number>>>();
+  for (const r of counts) byComment.set(r.id, { ...byComment.get(r.id), [r.kind]: r.n });
+  const mineBy = new Map(mine.map((m) => [m.id, m.kind as Reaction]));
+  const tr = new Map(translations.map((t) => [t.id, t.body]));
+
+  return kept.map(({ c, name, image, role }) => {
+    const mName = c.mentionUserId ? mentionName.get(c.mentionUserId) : undefined;
+    const visible = c.status === "visible";
+    const rc = byComment.get(c.id) ?? {};
+    return {
+      id: c.id,
+      parentId: c.parentId,
+      body: visible ? c.body : "",
+      status: c.status,
+      locale: c.locale,
+      createdAt: c.createdAt.toISOString(),
+      editedAt: c.editedAt?.toISOString() ?? null,
+      author: { id: c.userId, name, image, role },
+      mention: c.mentionUserId && mName ? { id: c.mentionUserId, name: mName } : null,
+      reactions: { total: REACTIONS.reduce((n, k) => n + (rc[k] ?? 0), 0), top: topReactions(rc), mine: mineBy.get(c.id) ?? null },
+      translation: visible && c.locale !== locale ? (tr.get(c.id) ?? null) : null,
+    };
+  });
 }
 
-export async function countComments(articleId: string): Promise<number> {
-  const [{ n }] = await db.select({ n: count() }).from(comments).where(and(eq(comments.articleId, articleId), eq(comments.status, "visible")));
+export async function countThread(target: Target): Promise<number> {
+  const { where } = await threadWhere(target);
+  const [{ n }] = await db.select({ n: count() }).from(comments).where(and(where, eq(comments.status, "visible")));
   return n;
 }
 
-type AddResult = { ok: true; id: string } | { ok: false; error: "rate_limited" | "duplicate" | "not_found" | "invalid_parent" };
+/** Where a comment lives, for notifications and moderation links (path without the language). */
+export async function commentPath(c: { id: string; articleId: string | null; lessonId: string | null }, locale: Locale): Promise<{ path: string; title: string } | null> {
+  if (c.articleId) {
+    // Link to the reader's language version when there is one.
+    const fam = await articleFamily(c.articleId);
+    const rows = await db
+      .select({ slug: articles.slug, title: articles.title, locale: articles.locale, section: sections.slug, category: categories.slug, status: articles.status })
+      .from(articles)
+      .innerJoin(sections, eq(sections.id, articles.sectionId))
+      .leftJoin(categories, eq(categories.id, articles.categoryId))
+      .where(inArray(articles.id, fam.ids));
+    const pub = rows.filter((r) => r.status === "published");
+    const a = pub.find((r) => r.locale === locale) ?? pub[0];
+    return a ? { path: `/${a.section}/${a.category ?? "general"}/${a.slug}#comment-${c.id}`, title: a.title } : null;
+  }
+  if (c.lessonId) {
+    const [l] = await db
+      .select({ title: courseLessons.title, slug: courses.slug })
+      .from(courseLessons)
+      .innerJoin(courses, eq(courses.id, courseLessons.courseId))
+      .where(eq(courseLessons.id, c.lessonId));
+    return l ? { path: `/courses/${l.slug}/learn/${c.lessonId}#comment-${c.id}`, title: l.title } : null;
+  }
+  return null;
+}
 
-export async function addComment(user: { id: string; name: string }, articleId: string, body: string, parentId: string | null, locale: string): Promise<AddResult> {
-  const [article] = await db
-    .select({ id: articles.id, slug: articles.slug, title: articles.title, section: sections.slug, category: categories.slug })
-    .from(articles)
-    .innerJoin(sections, eq(sections.id, articles.sectionId))
-    .leftJoin(categories, eq(categories.id, articles.categoryId))
-    .where(and(eq(articles.id, articleId), eq(articles.status, "published")));
-  if (!article) return { ok: false, error: "not_found" };
+/**
+ * Whether this reader may see and join a thread: any published article; a lesson's Q&A only for
+ * a free-preview lesson, enrolled learners and staff (like the lesson itself).
+ */
+export async function canUseThread(target: Target, user: { id: string; staff: boolean } | null): Promise<boolean> {
+  if (target.kind === "article") {
+    const [a] = await db.select({ id: articles.id }).from(articles).where(and(eq(articles.id, target.id), eq(articles.status, "published")));
+    return !!a;
+  }
+  const [l] = await db
+    .select({ preview: courseLessons.preview, courseId: courses.id })
+    .from(courseLessons)
+    .innerJoin(courses, eq(courses.id, courseLessons.courseId))
+    .where(and(eq(courseLessons.id, target.id), eq(courses.status, "published")));
+  if (!l) return false;
+  if (l.preview || user?.staff) return true;
+  if (!user) return false;
+  const [e] = await db.select({ u: enrollments.userId }).from(enrollments).where(and(eq(enrollments.userId, user.id), eq(enrollments.courseId, l.courseId)));
+  return !!e;
+}
 
-  const since = new Date(Date.now() - RATE_WINDOW);
-  const recent = await db.select({ body: comments.body }).from(comments).where(and(eq(comments.userId, user.id), gt(comments.createdAt, since)));
-  if (recent.length >= RATE_MAX) return { ok: false, error: "rate_limited" };
-  if (recent.some((r) => r.body === body)) return { ok: false, error: "duplicate" };
+export type AddError = "rate_limited" | "slow" | "duplicate" | "not_found" | "invalid_parent" | "bad_words";
 
-  // Replies are flattened to two levels: a reply to a reply hangs off the top comment.
-  let threadId: string | null = null;
-  let notifyUser: string | null = null;
-  if (parentId) {
-    const [parent] = await db.select({ id: comments.id, parentId: comments.parentId, userId: comments.userId, articleId: comments.articleId, status: comments.status }).from(comments).where(eq(comments.id, parentId));
-    if (!parent || parent.articleId !== articleId || parent.status !== "visible") return { ok: false, error: "invalid_parent" };
-    threadId = parent.parentId ?? parent.id;
-    notifyUser = parent.userId;
+export async function addComment(
+  user: { id: string; name: string; staff: boolean },
+  target: Target,
+  body: string,
+  parentId: string | null,
+  locale: Locale,
+): Promise<{ ok: true; id: string } | { ok: false; error: AddError }> {
+  if (hasBadWords(body)) return { ok: false, error: "bad_words" };
+  if (!(await canUseThread(target, user))) return { ok: false, error: "not_found" };
+  const { write, where } = await threadWhere(target);
+
+  if (!user.staff) {
+    const recent = await db
+      .select({ body: comments.body, at: comments.createdAt })
+      .from(comments)
+      .where(and(eq(comments.userId, user.id), gt(comments.createdAt, new Date(Date.now() - RATE_WINDOW))))
+      .orderBy(desc(comments.createdAt));
+    if (recent.some((r) => r.body === body)) return { ok: false, error: "duplicate" };
+    if (recent[0] && Date.now() - recent[0].at.getTime() < SLOW_MS) return { ok: false, error: "slow" };
+    if (recent.length >= RATE_MAX) return { ok: false, error: "rate_limited" };
   }
 
-  const [row] = await db.insert(comments).values({ articleId, userId: user.id, parentId: threadId, body }).returning({ id: comments.id });
+  // Two levels: a reply to a reply hangs off the top comment and mentions the person answered.
+  let topId: string | null = null;
+  let answered: string | null = null;
+  if (parentId) {
+    const [parent] = await db
+      .select({ id: comments.id, parentId: comments.parentId, userId: comments.userId, status: comments.status })
+      .from(comments)
+      .where(and(where, eq(comments.id, parentId)));
+    if (!parent || parent.status !== "visible") return { ok: false, error: "invalid_parent" };
+    topId = parent.parentId ?? parent.id;
+    answered = parent.userId;
+  }
+  const mentionUserId = answered && answered !== user.id ? answered : null;
 
-  const path = `/${article.section}/${article.category ?? "general"}/${article.slug}#c-${row.id}`;
-  if (notifyUser && notifyUser !== user.id) {
-    await notify(notifyUser, {
+  const [row] = await db
+    .insert(comments)
+    .values({ ...write, userId: user.id, parentId: topId, mentionUserId, body, locale })
+    .returning({ id: comments.id, articleId: comments.articleId, lessonId: comments.lessonId });
+
+  if (mentionUserId) {
+    const where = await commentPath(row, locale);
+    await notify(mentionUserId, {
       kind: "comment_reply",
-      title: locale === "en" ? `${user.name} replied to your comment` : `${user.name} আপনার মন্তব্যের উত্তর দিয়েছেন`,
-      body: `${article.title}: ${body.slice(0, 140)}`,
-      href: path,
+      title: locale === "en" ? `${user.name} replied to you` : `${user.name} আপনার মন্তব্যের উত্তর দিয়েছেন`,
+      body: `${where?.title ?? ""}: ${body.slice(0, 140)}`,
+      href: where?.path ?? null,
     });
   }
   return { ok: true, id: row.id };
 }
 
-/** Own comment, within the edit window. */
-export async function editComment(userId: string, id: string, body: string): Promise<boolean> {
-  const [c] = await db.select({ userId: comments.userId, createdAt: comments.createdAt, status: comments.status }).from(comments).where(eq(comments.id, id));
-  if (!c || c.userId !== userId || c.status !== "visible" || Date.now() - c.createdAt.getTime() > EDIT_WINDOW_MS) return false;
-  await db.update(comments).set({ body, updatedAt: new Date() }).where(eq(comments.id, id));
-  return true;
+/** Authors edit their own visible comments at any time; it shows "(edited)". */
+export async function editComment(userId: string, id: string, body: string): Promise<{ ok: true; editedAt: string } | { ok: false; error: "forbidden" | "bad_words" }> {
+  if (hasBadWords(body)) return { ok: false, error: "bad_words" };
+  const [c] = await db.select({ userId: comments.userId, status: comments.status }).from(comments).where(eq(comments.id, id));
+  if (!c || c.userId !== userId || c.status !== "visible") return { ok: false, error: "forbidden" };
+  const now = new Date();
+  await db.update(comments).set({ body, editedAt: now, updatedAt: now }).where(eq(comments.id, id));
+  await dropTranslations(id);
+  return { ok: true, editedAt: now.toISOString() };
 }
 
 /** Authors delete their own; staff hide others' (both reversible by staff). */
@@ -132,4 +252,58 @@ export async function removeComment(actor: { id: string; staff: boolean }, id: s
 export async function setCommentStatus(ids: string[], status: "visible" | "hidden") {
   if (!ids.length) return;
   await db.update(comments).set({ status }).where(and(inArray(comments.id, ids), ne(comments.status, status)));
+  // Hiding or restoring settles any open reports on those comments.
+  await db.update(commentReports).set({ resolved: true }).where(inArray(commentReports.commentId, ids));
+}
+
+/** Sets exactly this reaction (or none) on a visible comment; returns the new summary. */
+export async function setCommentReaction(userId: string, id: string, kind: Reaction | null) {
+  const [c] = await db.select({ status: comments.status }).from(comments).where(eq(comments.id, id));
+  if (!c || c.status !== "visible") return null;
+  if (kind) {
+    await db
+      .insert(commentReactions)
+      .values({ commentId: id, userId, kind })
+      .onConflictDoUpdate({ target: [commentReactions.commentId, commentReactions.userId], set: { kind, createdAt: new Date() } });
+  } else {
+    await db.delete(commentReactions).where(and(eq(commentReactions.commentId, id), eq(commentReactions.userId, userId)));
+  }
+  const rows = await db.select({ kind: commentReactions.kind, n: count() }).from(commentReactions).where(eq(commentReactions.commentId, id)).groupBy(commentReactions.kind);
+  const counts = Object.fromEntries(rows.map((r) => [r.kind, r.n])) as Partial<Record<Reaction, number>>;
+  return { total: rows.reduce((n, r) => n + r.n, 0), top: topReactions(counts), mine: kind };
+}
+
+export async function commentReactors(id: string, limit = 200) {
+  const rows = await db
+    .select({ id: users.id, name: users.name, image: users.image, role: users.role, kind: commentReactions.kind })
+    .from(commentReactions)
+    .innerJoin(users, eq(users.id, commentReactions.userId))
+    .where(and(eq(commentReactions.commentId, id), eq(users.banned, false)))
+    .orderBy(desc(commentReactions.createdAt))
+    .limit(limit);
+  return rows.map((r) => ({ ...r, kind: r.kind as Reaction }));
+}
+
+export const REPORT_REASONS = ["spam", "abuse", "misinformation", "personal_info", "other"] as const;
+
+export async function reportComment(userId: string, id: string, reason: (typeof REPORT_REASONS)[number], note: string | null): Promise<boolean> {
+  const [c] = await db.select({ userId: comments.userId, status: comments.status }).from(comments).where(eq(comments.id, id));
+  if (!c || c.status !== "visible" || c.userId === userId) return false;
+  await db
+    .insert(commentReports)
+    .values({ commentId: id, userId, reason, note: note?.slice(0, 500) || null })
+    .onConflictDoUpdate({ target: [commentReports.commentId, commentReports.userId], set: { reason, note: note?.slice(0, 500) || null, resolved: false, createdAt: new Date() } });
+  return true;
+}
+
+export async function openReportCount(): Promise<number> {
+  const [{ n }] = await db
+    .select({ n: sql<number>`count(distinct ${commentReports.commentId})::int` })
+    .from(commentReports)
+    .where(eq(commentReports.resolved, false));
+  return n;
+}
+
+export async function dismissReports(ids: string[]) {
+  if (ids.length) await db.update(commentReports).set({ resolved: true }).where(inArray(commentReports.commentId, ids));
 }
