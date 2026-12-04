@@ -4,8 +4,7 @@
  * Idempotent: every run checks what exists and only creates what is missing.
  *
  *   node scripts/ci/cloudflare.mjs prepare   queues + Hyperdrive + D1 tag cache; writes the ids into wrangler.jsonc
- *                                            (CI workspace only) and CLOUDFLARE_ACCOUNT_ID / NEXT_TAG_CACHE
- *                                            into $GITHUB_ENV
+ *                                            (CI workspace only) and CLOUDFLARE_ACCOUNT_ID into $GITHUB_ENV
  *   node scripts/ci/cloudflare.mjs secrets   Worker secrets (generates AUTH_SECRET / INTERNAL_SECRET once)
  *   node scripts/ci/cloudflare.mjs domains   attaches nirdeshona.com + www.nirdeshona.com to the Worker
  *
@@ -106,14 +105,10 @@ async function prepare(acc) {
   let next = text.replace(/"id":\s*"[^"]*"(\s*,\s*"localConnectionString")/, `"id": "${hd.id}"$1`);
   if (next === text && !text.includes(hd.id)) fail("Could not find the hyperdrive id field in wrangler.jsonc");
 
-  // D1 tag cache. Optional: without it, cached pages refresh on their time limit instead of at once.
+  // D1 tag cache (instant page refresh after edits and comments).
   const tagDb = await tagCacheDb(acc);
-  if (tagDb) {
-    const block = `"d1_databases": [{ "binding": "NEXT_TAG_CACHE_D1", "database_name": "${TAG_DB}", "database_id": "${tagDb}" }],\n  `;
-    if (!next.includes("NEXT_TAG_CACHE_D1")) next = next.replace(/"hyperdrive":\s*\[/, (m) => block + m);
-    if (!next.includes(tagDb)) fail("Could not add the D1 binding to wrangler.jsonc");
-    if (process.env.GITHUB_ENV) appendFileSync(process.env.GITHUB_ENV, "NEXT_TAG_CACHE=d1\n");
-  }
+  next = next.replace("REPLACE_WITH_TAG_CACHE_ID", tagDb);
+  if (!next.includes(tagDb)) fail("Could not write the D1 tag cache id into wrangler.jsonc");
   writeFileSync(file, next);
 }
 
@@ -129,8 +124,7 @@ async function tagCacheDb(acc) {
     console.log(`d1 ${TAG_DB}: created (${made.uuid})`);
     return made.uuid;
   } catch (err) {
-    console.log(`::warning::D1 tag cache unavailable (${err.message}). Pages will refresh on their time limit. Give the API token "D1: Edit" to enable instant refresh.`);
-    return null;
+    fail(`D1 tag cache unavailable (${err.message}). Give the Cloudflare API token "D1: Edit".`);
   }
 }
 

@@ -309,13 +309,32 @@ export function Comments({
   const [data, setData] = useState({ items: initialItems, total: initialTotal });
   const viewer: Viewer = user ? { id: user.id, name: user.name, image: user.image, staff: user.staff } : null;
 
-  // Signed-in readers get the live thread (the cached page may be a few minutes old).
+  // The page around this is cached, so the thread is always loaded live: at once for signed-in
+  // readers, and when the section comes near the screen for everyone else.
+  const box = useRef<HTMLElement>(null);
   useEffect(() => {
-    if (status !== "ready" || !user) return;
+    if (status !== "ready") return;
     let alive = true;
-    loadCommunity(articleId).then((d) => alive && d && setData({ items: d.comments, total: d.total }));
+    const load = () => loadCommunity(articleId).then((d) => alive && d && setData({ items: d.comments, total: d.total }));
+    if (user || !("IntersectionObserver" in window) || !box.current) {
+      load();
+      return () => {
+        alive = false;
+      };
+    }
+    const io = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((e) => e.isIntersecting)) {
+          io.disconnect();
+          load();
+        }
+      },
+      { rootMargin: "600px 0px" },
+    );
+    io.observe(box.current);
     return () => {
       alive = false;
+      io.disconnect();
     };
   }, [articleId, status, user]);
 
@@ -326,7 +345,7 @@ export function Comments({
   const { items, total } = data;
   return (
     <ReloadContext.Provider value={reload}>
-    <section id="comments" className="scroll-mt-24 rounded-3xl border border-border bg-card p-5 shadow-soft sm:p-7">
+    <section ref={box} id="comments" className="scroll-mt-24 rounded-3xl border border-border bg-card p-5 shadow-soft sm:p-7">
       <h2 className="flex items-center gap-2 text-xl text-brand-deep">
         <MessageSquare className="size-5 text-primary" /> {labels.comments}
         {total > 0 && <span className="rounded-full bg-secondary px-2.5 py-0.5 text-sm text-primary">{formatNumber(total, locale)}</span>}

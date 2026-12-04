@@ -43,6 +43,7 @@ export type CourseCard = {
   subjectBn: string | null;
   subjectEn: string | null;
   featured: boolean;
+  locale?: string;
 };
 
 const cardSelect = {
@@ -63,6 +64,7 @@ const cardSelect = {
   subjectBn: subjects.nameBn,
   subjectEn: subjects.nameEn,
   featured: courses.featured,
+  locale: courses.locale,
 };
 
 export type CourseFilter = { difficulty?: string; levelId?: string; q?: string };
@@ -79,13 +81,13 @@ export async function listCourses(locale: string, f: CourseFilter = {}, limit = 
       .where(
         and(
           eq(courses.status, "published"),
-          eq(courses.locale, locale),
           f.difficulty === "beginner" || f.difficulty === "intermediate" || f.difficulty === "advanced" ? eq(courses.difficulty, f.difficulty) : undefined,
           f.levelId ? eq(courses.levelId, f.levelId) : undefined,
           q ? sql`(${courses.title} ilike ${"%" + q + "%"} or ${courses.subtitle} ilike ${"%" + q + "%"})` : undefined,
         ),
       )
-      .orderBy(desc(courses.featured), desc(courses.publishedAt))
+      // Every published course is listed; the reader's language comes first.
+      .orderBy(desc(sql`${courses.locale} = ${locale}`), desc(courses.featured), desc(courses.publishedAt))
       .limit(limit)) as CourseCard[];
   } catch (err) {
     console.error("[courses]", err instanceof Error ? err.message : err);

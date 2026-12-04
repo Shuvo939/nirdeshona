@@ -40,6 +40,7 @@ export function CourseCard({ c, locale }: { c: Card; locale: Locale }) {
         <div className="flex flex-wrap items-center gap-2 text-xs">
           <span className="rounded-full bg-secondary px-2.5 py-0.5 font-semibold text-primary">{t.difficulty[c.difficulty]}</span>
           {c.featured && <span className="rounded-full bg-accent-soft px-2.5 py-0.5 font-semibold text-warning">{t.featured}</span>}
+          {c.locale && c.locale !== locale && <span className="rounded-full border border-border px-2.5 py-0.5 font-semibold text-muted-foreground">{c.locale === "en" ? "English" : "বাংলা"}</span>}
           <span className="ml-auto rounded-full bg-success-soft px-2.5 py-0.5 font-semibold text-success">{t.free}</span>
         </div>
         <h3 className="text-lg leading-snug text-brand-deep transition group-hover:text-primary">{c.title}</h3>

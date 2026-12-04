@@ -32,6 +32,9 @@
   ],
   // Pooled Postgres connection to Neon. Create in the dashboard:
   // Workers & Pages → Hyperdrive → Neon *direct* (non-pooler) connection string, then paste the id here.
+  // OpenNext tag cache: makes revalidatePath take effect at once. CI writes the real id (scripts/ci/cloudflare.mjs);
+  // locally wrangler uses a local D1 with this placeholder.
+  "d1_databases": [{ "binding": "NEXT_TAG_CACHE_D1", "database_name": "nirdeshona-tag-cache", "database_id": "REPLACE_WITH_TAG_CACHE_ID" }],
   "hyperdrive": [
     {
       "binding": "HYPERDRIVE",
