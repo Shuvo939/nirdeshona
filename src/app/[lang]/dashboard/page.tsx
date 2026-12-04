@@ -9,7 +9,7 @@ import { CourseCover } from "@/components/course/course-cover";
 import { PageHero } from "@/components/ui/page-hero";
 import { requireUser } from "@/lib/auth/session";
 import { savedArticles } from "@/lib/content/queries";
-import { myCourses } from "@/lib/courses";
+import { myCourses, myWishlist } from "@/lib/courses";
 import { humanDuration } from "@/lib/exam/format";
 import { myPractice } from "@/lib/exam/stats";
 import { listMyAttempts } from "@/lib/exam/view";
@@ -39,11 +39,12 @@ export default async function Dashboard({ params }: PageProps<"/[lang]/dashboard
   const locale: Locale = lang;
   const user = await requireUser(locale, `/${locale}/dashboard`);
   const t = getDict(locale);
-  const [attempts, saved, practice, courses] = await Promise.all([
+  const [attempts, saved, practice, courses, wishlist] = await Promise.all([
     listMyAttempts(user.id),
     savedArticles(user.id),
     myPractice(user.id).catch(() => null),
     myCourses(user.id).catch(() => []),
+    myWishlist(user.id).catch(() => []),
   ]);
   const now = requestTime();
 
@@ -202,6 +203,22 @@ export default async function Dashboard({ params }: PageProps<"/[lang]/dashboard
             </ul>
           )}
         </section>
+
+        {wishlist.length > 0 && (
+          <section>
+            <h2 className="mb-4 font-display text-2xl text-brand-deep">{t.courses.wishlist}</h2>
+            <ul className="grid gap-3 sm:grid-cols-2">
+              {wishlist.map((w) => (
+                <li key={w.id}>
+                  <Link href={href(locale, `/courses/${w.slug}`)} className="flex min-h-16 flex-col justify-center rounded-3xl border border-border bg-card px-5 py-3 shadow-soft hover:border-primary/40">
+                    <span className="font-semibold leading-snug">{w.title}</span>
+                    {w.subtitle && <span className="line-clamp-1 text-sm text-muted-foreground">{w.subtitle}</span>}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
 
         <section>
           <h2 className="mb-4 font-display text-2xl text-brand-deep">{t.dashboard.attempts}</h2>

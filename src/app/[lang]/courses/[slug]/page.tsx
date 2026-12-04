@@ -1,16 +1,16 @@
 import type { Metadata } from "next";
-import { Award, BookOpen, CheckCircle2, ChevronDown, ClipboardCheck, Clock, Infinity as InfinityIcon, Layers, Lock, Star, Users } from "lucide-react";
+import { Award, BookOpen, ChartNoAxesColumn, CheckCircle2, ChevronDown, ClipboardCheck, Clock, Infinity as InfinityIcon, Layers, Lock, Star, Users } from "lucide-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
 import { Markdown } from "@/components/content/markdown";
 import { CourseCover } from "@/components/course/course-cover";
 import { KIND_ICON, minutesLabel, Stars } from "@/components/course/course-card";
-import { EnrollButton, ReviewForm } from "@/components/course/course-client";
+import { EnrollButton, ReviewForm, WishlistButton } from "@/components/course/course-client";
 import { Eyebrow, PageHero } from "@/components/ui/page-hero";
 import { UserAvatar } from "@/components/ui/user-avatar";
 import { getSessionUser, roleAtLeast } from "@/lib/auth/session";
-import { completedLessonIds, courseNumbers, getCourse, getCurriculum, getEnrollment, listReviews, ratingBreakdown } from "@/lib/courses";
+import { completedLessonIds, courseNumbers, getCourse, getCurriculum, getEnrollment, isWishlisted, listReviews, ratingBreakdown } from "@/lib/courses";
 import { formatDate, formatNumber, isLocale, type Locale } from "@/lib/i18n/config";
 import { getDict } from "@/lib/i18n/dict";
 import { cn, href } from "@/lib/utils";
@@ -39,12 +39,13 @@ export default async function CoursePage({ params }: PageProps<"/[lang]/courses/
   if (course.status !== "published" && !staff) notFound();
 
   const t = getDict(locale);
-  const [curriculum, numbers, reviews, breakdown, enrollment] = await Promise.all([
+  const [curriculum, numbers, reviews, breakdown, enrollment, saved] = await Promise.all([
     getCurriculum(course.id),
     courseNumbers(course.id),
     listReviews(course.id),
     ratingBreakdown(course.id),
     user ? getEnrollment(user.id, course.id) : null,
+    user ? isWishlisted(user.id, course.id) : false,
   ]);
   const done = user && enrollment ? await completedLessonIds(user.id, course.id) : new Set<string>();
   const lessons = curriculum.flatMap((m) => m.lessons);
@@ -78,6 +79,9 @@ export default async function CoursePage({ params }: PageProps<"/[lang]/courses/
               {done.size === 0 ? t.courses.start : enrollment.completedAt ? t.courses.review : t.courses.continue}
             </Link>
           )}
+          <Link href={href(locale, `/courses/${course.slug}/progress`)} className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-full border border-border bg-card px-5 text-sm font-semibold hover:border-primary">
+            <ChartNoAxesColumn className="size-4" /> {t.courses.myProgress}
+          </Link>
         </>
       ) : user ? (
         first && <EnrollButton courseId={course.id} label={t.courses.enroll} busyLabel={t.courses.enrolling} firstLessonHref={learn(first.id)} loginHref={href(locale, `/login?next=${encodeURIComponent(self)}`)} />
@@ -85,6 +89,15 @@ export default async function CoursePage({ params }: PageProps<"/[lang]/courses/
         <Link href={href(locale, `/login?next=${encodeURIComponent(self)}`)} className="inline-flex w-full items-center justify-center rounded-full bg-primary px-6 py-3 font-semibold text-primary-foreground">
           {t.courses.loginToEnroll}
         </Link>
+      )}
+      {!enrollment && (
+        <WishlistButton
+          courseId={course.id}
+          initial={saved}
+          signedIn={!!user}
+          loginHref={href(locale, `/login?next=${encodeURIComponent(self)}`)}
+          labels={{ add: t.courses.wishlistAdd, saved: t.courses.wishlistSaved }}
+        />
       )}
       <div>
         <p className="mb-2 text-sm font-semibold">{t.courses.includes}</p>

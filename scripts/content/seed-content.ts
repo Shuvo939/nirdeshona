@@ -196,6 +196,7 @@ async function courses(db: DB, ownerId: string | null) {
           levelId: lvl?.id ?? null,
           subjectId: sub?.id ?? null,
           difficulty: c.difficulty,
+          category: c.category ?? "basic",
           status: "published",
           instructorId: ownerId,
           instructorName: c.locale === "bn" ? "নির্দেশনা টিম" : "Nirdeshona team",

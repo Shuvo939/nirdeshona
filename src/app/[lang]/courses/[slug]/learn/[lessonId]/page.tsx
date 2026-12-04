@@ -127,7 +127,9 @@ export default async function LessonPage({ params }: PageProps<"/[lang]/courses/
                 <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-muted">
                   <div className="h-full rounded-full bg-primary" style={{ width: `${pct}%` }} />
                 </div>
-                <span className="text-xs tabular-nums text-muted-foreground">{formatNumber(pct, locale)}%</span>
+                <Link href={href(locale, `/courses/${course.slug}/progress`)} title={t.courses.myProgress} className="text-xs font-semibold tabular-nums text-primary hover:underline">
+                  {formatNumber(pct, locale)}%
+                </Link>
               </div>
             )}
           </div>
