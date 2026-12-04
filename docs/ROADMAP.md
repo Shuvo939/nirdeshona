@@ -73,6 +73,10 @@ Decisions recorded
 - Email: Resend for critical transactional mail, Brevo for bulk/announcements/newsletters, with careful fallback.
 - AI providers: Gemini primary, DeepSeek secondary, Groq and Workers AI optional (embeddings, light tasks); objective grading stays rule-based.
 - Competitions run inside nirdeshona.com; levels configurable; certificates verifiable by link/QR and listed on profiles.
+- Hosting: stay on the Workers free plan for now (4 Dec 2026); step 2 optimises CPU; upgrade only if errors continue.
+- Exam grading is rule-first: every answer that can be checked without an LLM is checked by code; AI only for meaning-based
+  answers. AI evaluation of written answers in platform exams stays free with a monthly per-user cap; AI evaluation of
+  self-practice or uploaded answers is premium. If the AI budget runs out, answers go to the teacher review queue — results are never blocked.
 
 Principles for every step
 - Bangla-first, mobile pixel-perfect (360/390/412, light + dark), low-bandwidth friendly, accessible.
@@ -136,6 +140,17 @@ Principles for every step
   Exam (windows, slots, capacity). Timer or stopwatch, difficulty, resume/lockdown + auto-submit, instant vs scheduled results,
   role-based limits, guests, save-history limits, black-and-white theme.
 - Question bank: ids, images, KaTeX, explanations, categories/tags, previous-year sources, creator card, written answers.
+- Rule-first grading (its own PR, early in the step):
+  stronger normalisation (Bangla/English digits, য়/ড়/ঢ় forms, zero-width marks, punctuation, case, spacing, spelling-variant lists);
+  accepted-answer lists, patterns, word-order-insensitive and required-word answers; optional small-typo tolerance;
+  numeric answers with units, fractions, ranges and Bangla digits; new objective types (ordering, dropdown cloze, matrix,
+  labelling, true/false with correction, one-word);
+  keyword rubrics for short written answers (concept groups with synonyms and marks) that decide clear cases and send
+  only unclear ones onward;
+  an answer memory — once a teacher or AI grades a normalised answer, the same answer to the same question is graded
+  instantly, and teachers can promote it to the accepted list;
+  AI only for creative, essay, comprehension and still-unclear answers, with per-user caps and a global budget;
+  objective scores shown immediately, written parts marked "under review" until graded.
 - Results: per-question stats, position, cut mark, subject table, filters, bookmark + note, copy, report, PDF + email, share card, leaderboard.
 - Distribution: BCS/Bank/BJS pre-sets (Start / Modify & Start), previous-year and academic sets, embeddable quiz blocks
   (three answer-view modes), single-question pages, Quiz builder by plain words (rules first; AI version is premium in step 15).
