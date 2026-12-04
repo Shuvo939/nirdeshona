@@ -37,8 +37,8 @@ External: Resend → Brevo (email) · Gemini → DeepSeek → Groq (AI grading)
   everything else under `[lang]` at most 1 h; sitemap 1 h. They are rendered once, stored in R2
   (`nirdeshona-next-cache`), copied to the edge cache (regional cache) and served by `enableCacheInterception`
   without running React. `open-next.config.ts` has the details.
-- **Instant refresh:** `revalidatePath` works when the D1 tag cache exists (CI creates `nirdeshona-tag-cache`
-  and sets `NEXT_TAG_CACHE=d1`). Without it (token lacks D1: Edit), pages refresh on their time limit.
+- **Instant refresh:** `revalidatePath` takes effect at once through the D1 tag cache `nirdeshona-tag-cache`
+  (binding `NEXT_TAG_CACHE_D1`; CI writes its id). The tag cache is always on — `open-next.config.ts` is evaluated again in the Worker, so it must not depend on build-time variables.
 - **Nothing about the viewer is in cached HTML.** The header, menus, comment box and reaction state come from
   `GET /api/me` and `GET /api/articles/<id>/community` through `AccountProvider` / `useAccount()`.
   `proxy.ts` mirrors "a session cookie exists" into the readable `nd.in` hint cookie; without it the browser

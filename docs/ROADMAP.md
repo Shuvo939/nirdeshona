@@ -1,225 +1,350 @@
-# Roadmap
+# Roadmap (v4, 5 December 2026)
 
-Order from the planning documents: build the content ecosystem and the exam engine first;
-Tutors → Web services → Shop only after traffic; News much later and as its own platform.
+How we work: Shuvo names a step ("ধাপ ৪"), Claude builds it as one or more PRs, Shuvo merges.
+A step is **done** only when everything under "Done when" is true on the live site at 360 / 390 / 1280 px,
+in light and dark, in Bangla and English. Big steps are split into the PRs listed under them.
 
-## Phase 1 — Foundation ✅ (this PR)
-- Next.js 16 on Cloudflare Workers (OpenNext), bilingual /bn /en, design system, header/footer, SEO basics.
-- Neon + Drizzle schema for auth, content, curriculum, question bank, exams, grading, ops; migrations + seed.
-- Better Auth (email/password + verification + reset; Google ready server-side), roles.
-- Service layers: R2, email (Resend → Brevo), AI (Gemini → DeepSeek → Groq), Queues + cron consumer.
-- Public pages: home, sections, categories, articles (Markdown), documents, quotes.
-- Exam engine end-to-end: start/resume, server timer, shuffle, autosave + offline, submit, rule grading,
-  AI rubric grading through the queue, result page, dashboard. Unit tests for grading.
+Why v4: v3 listed features but mixed finished, half-finished and broken work. Shuvo found published content that
+readers could not see and comments that vanished after a refresh. v4 starts with an honest audit, makes everything
+that already exists solid (Phase A), and only then builds new areas. Nothing from earlier plans was dropped:
+see "Where every earlier request lives" at the end.
 
-## Phase 2 — Admin & content tools ✅
-- Admin panel (`/{lang}/admin`, English UI) with role-based sections: teacher → exams; editor → + content; admin → + users, activity.
-- Articles: Markdown editor with toolbar, preview and R2 image upload; cover image; SEO fields; bn/en translation link;
-  draft → review → published; legal/health publishing records the expert reviewer (editors' "publish" goes to review).
-- Categories (with parents), documents (PDF/Word upload or official link, counted downloads), quotes.
-- Question bank: every type incl. সৃজনশীল parts (ক/খ/গ/ঘ template), matching, answer keys, regex patterns,
-  versioned rubrics; chapters can be added inline; questions used in exams are retired, never deleted.
-- Exam builder: setup (live window in Dhaka time, result publish time, attempts, shuffle), question picker with
-  order and marks, lock after first attempt, duplicate, results table with tab-switch flags.
-- Teacher review queue (+ AI spot-check list) with score override, feedback and audit trail.
-- Users (role rules, block/unblock with session revoke) and the activity log.
-- Auth: own captcha on sign-up and password reset, forgot/reset pages, Google button (when keys exist), profile page
-  with avatar upload and password change.
-- Runner: matching questions; results can be held until `result_publish_at`.
-- CSV question import (`/admin/questions/import`: check → preview → import valid rows, Bangla letters/digits, template)
-  and bulk actions on the question bank (activate/draft/retire/delete-or-retire).
-- Still open from this phase: media library page.
+---
 
-## Phase 2.5 — UI overhaul & community ✅
-- Design system with dark mode, mega menu, phone drawer, live search (Ctrl/⌘K, `/search`, Bangla nukta variants).
-- New home, article (TOC, reading progress, share, related, "ভুল জানান"), about/privacy/terms/FAQ, contact + admin inbox.
-- Comments (two levels, edit within 15 min, own delete, staff hide, rate limit 5/2 min) + admin moderation with bulk.
-- Reactions (👍❤️💡😮😢, one per reader), bookmarks, dashboard with stats and saved articles.
-- Notifications (bell): comment replies, written answers graded (held until results are published).
-- Starter content library (scripts/content) seeded on every deploy; CI runs migrations before the build.
+## 1. Audit — where the project really stands (5 Dec 2026)
 
-## Phase 2.6 — Exam Pro ✅
-- Runner: one-at-a-time or all-at-once, question palette (answered / flagged / current), "review later" flags,
-  keyboard shortcuts, full screen, clear answer, 5-min and 1-min warnings, submit summary with unanswered list.
-- Time per question (visible tab only, question on screen) saved in batches with answers and flags.
-- Result: score ring, grade, pass/fail, time taken, accuracy, rank and percentile, negative marks lost,
-  per-question time chart, results by question type, leaderboard, review filters, save question, share, print/PDF, retake.
-- Exam page: stats, instructions, question-type mix, negative-marking notice, your attempts, leaderboard.
-- Exams list: level/subject filters, search, attempts and negative-marking badges.
-- Build-your-own quiz from the question bank (rule-graded types, never questions of a live exam, 30/day).
-- Saved questions page; dashboard practice summary (streak, practice time, accuracy, 28-day activity, trend, subject accuracy).
-- Next: course system; public profiles, media library + recycle bin, admin insights.
+Checked: every public, member and admin page at 360 px in a production-like build (local workerd), the live
+database, the live pages, the deploy logs and all earlier requests.
 
-## Phase 2.7 — Courses ✅
-- Course → modules → lessons (reading, video via YouTube/Vimeo/URL, PDF on R2, quiz = an exam with a pass mark).
-- Catalog with difficulty filter and search, landing page (outcomes, curriculum, reviews with breakdown), free preview lessons.
-- Enrolment, lesson player with progress, prev/next, private autosaved notes, resume where you left off.
-- Verifiable certificates with serial numbers, printable; dashboard "My courses".
-- Admin course builder (teacher+): details, modules/lessons with reorder, lesson editor, review moderation; activity logged.
-- Five starter courses (four Bangla, one English) linked to the exam library.
-- Next: paid courses (bKash/SSLCommerz), video uploads/Stream, course discussions, instructor analytics.
+| Area | State | What is wrong or missing |
+|---|---|---|
+| Caching / freshness | **Fixed in PR #16** | The D1 tag cache was switched off inside the Worker: its on/off check read a build-time variable that does not exist when the site runs. So `revalidatePath` did nothing: new comments, newly published posts and edits only appeared once each page's timer ran out (5 min to 1 h), and long-lived edge copies could hide them for longer. |
+| Comments | Works (two levels, edit, delete, moderation) | After the cache fix the thread also loads live for every reader. Still missing: the web.nirdeshona.com design (reaction picker, ⋯ menus, mentions, author badge, deep links). |
+| Health & Legal sections | Look empty | All 11 starter articles are in **review**. Nothing is broken: the expert-review rule hides them. But the owner has no clear place to approve them, and the public page only says "waiting for review". |
+| English content on Bangla pages | Hidden | Courses, articles and exams are listed only in their own language, so the English course did not appear on `/bn/courses` (fixed in PR #16: all courses shown, with a language badge). Articles still need the same decision. |
+| Courses | Partly done | Catalog, landing page, player, notes, progress and certificates work. Still missing: a quiz lesson sends the learner out to the exam section (asked for it to stay inside the course); certificates can only be printed (asked for PDF/PNG download and a fixed design on every device); no course Q&A, resources or search in the curriculum. |
+| Exams | Strong | Exam Pro runner and results work. Exam pages are not cached (they read the session), so they are the heaviest pages on CPU. The BCS / Random / Exam modes and competitions from the old notes are not built yet. |
+| Interactive exercises | First pass done | 15 types. Missing: image hotspot, timeline, interactive video, import from the question bank, lesson gating, points. |
+| Auth | Basic | Email + password, verification, reset and captcha work. The Google button only appears once keys exist (they are not set). No "remember me", no sessions list, no account deletion, no onboarding. |
+| Blog / writing | Not started | Asked for repeatedly (staff publish directly; members apply; editors approve). |
+| Forum / Q&A / groups | Not started | |
+| Profiles, points, badges | Not started | Only a private account page and a dashboard. |
+| Notifications & email | Partly done | In-app bell (replies, results). Email sending works for auth mail; there are no preferences, digests or Brevo bulk sending. |
+| Study hub, tools, Ni Tutor, help centre, AI tutor, payments | Not started | |
+| Admin | Good base | Missing: a media library, an "everything waiting for you" dashboard (reviews, reports, writer applications), "view on site" with the reason something is hidden, and a recycle bin. |
+| Mobile polish | Good | Some small tap targets (home page: 8 under 24 px). No overflow found. |
+| Performance | Improved | Public pages are cached. Exam and course pages still render for every visit. |
 
-## Master plan v3 (4 December 2026) — one step at a time; big steps split into several PRs
+---
 
-Sources: chat decisions, Shuvo's older plans (Google Keep, ~75 notes) and his "Instructions" document (unique views,
-AI assistant, Free vs Premium AI, Brevo + Resend, multiple AI providers, Cloudflare CPU-limit warning).
+## 2. Decisions on record
 
-Decisions recorded
-- Blog: Shuvo/staff publish directly; members apply for writer access; editors approve each post.
-- Forum: Quora-style; asker marks the best answer (pinned); answers earn reputation; some features premium.
-- AI: everything that works without an LLM is free for all users (search, rules, prewritten explanations, results, progress);
-  LLM features are premium. One assistant, two engines; entitlement checked on the server for every request.
-- Entitlements are feature-based (plans → features → user entitlements, trials, add-ons, AI credit packs), never a single is_premium flag.
-- Email: Resend for critical transactional mail, Brevo for bulk/announcements/newsletters, with careful fallback.
-- AI providers: Gemini primary, DeepSeek secondary, Groq and Workers AI optional (embeddings, light tasks); objective grading stays rule-based.
-- Competitions run inside nirdeshona.com; levels configurable; certificates verifiable by link/QR and listed on profiles.
-- Hosting: stay on the Workers free plan for now (4 Dec 2026); step 2 optimises CPU; upgrade only if errors continue.
-- Exam grading is rule-first: every answer that can be checked without an LLM is checked by code; AI only for meaning-based
-  answers. AI evaluation of written answers in platform exams stays free with a monthly per-user cap; AI evaluation of
-  self-practice or uploaded answers is premium. If the AI budget runs out, answers go to the teacher review queue — results are never blocked.
+- **Stack:** Next.js 16 on Cloudflare Workers (OpenNext), Neon via Hyperdrive, Drizzle, Better Auth, R2, Queues. Stay on the Workers **free plan** for now and upgrade only if errors continue.
+- **Languages:** Bangla first (`/bn`), English (`/en`). Fonts: Hind Siliguri for body text, Tiro Bangla for headings.
+- **Blog:** Shuvo and staff publish directly. Members apply for writer access and, once approved, submit posts; an editor reviews each post and files it under the right category.
+- **Forum:** Quora-style. Everyone can ask and answer; the asker marks the best answer, which is pinned. Answers here and in blog comments earn reputation, and teachers level up. Some features are premium.
+- **Exercises:** H5P-style practice inside posts, lessons and the study hub, loading in place. No AI for checking.
+- **Exam grading is rule-first.** Everything checkable by code is checked by code; AI only for meaning-based answers.
+  - AI checking of written answers in platform exams is free, with a monthly cap per user.
+  - AI checking of self-practice or uploaded answers is premium.
+  - When the AI budget runs out, answers go to the teacher review queue; results are never blocked.
+- **AI:**
+  - Everything that works without an LLM is free for everyone; LLM features are premium.
+  - One assistant with two engines (free rules/search, premium LLM); access is checked on the server for every request.
+  - Providers: Gemini first, DeepSeek second, Groq / Workers AI optional.
+  - No personal data goes to AI providers.
+- **Plans:** feature-based entitlements (plans → features → user entitlements, trials, add-ons, credit packs), never a single `is_premium` flag.
+- **Email:** Resend for critical transactional mail; Brevo for bulk mail (larger free quota). Fallback between them.
+- **Views:** one per visitor per item per day, no cookies, bots excluded (done in Step 2).
+- **Competitions** run inside nirdeshona.com, with verifiable certificates.
+- **Safety:** health and legal content needs expert review; every staff action is logged; minors are protected (no private contact between unverified adults and students; report and block everywhere).
+- **Separate:** web.nirdeshona.com is a separate product (agency, Facebook boosts). Ni Shop, News and others come later as separate products.
 
-Principles for every step
-- Bangla-first, mobile pixel-perfect (360/390/412, light + dark), low-bandwidth friendly, accessible.
-- Privacy: no personal data to AI providers; phone numbers private by default; minors protected (no private contact between
-  unverified adults and students, report/block everywhere, guardian-friendly settings).
-- Health/legal/wellbeing content needs expert review. Every staff action logged. Every feature has admin controls and limits.
-- Cheap by design: cache public pages, do work once (Queues), call an LLM only when nothing else can answer.
+## 3. Principles for every step
+- Mobile pixel-perfect first (360 / 390 / 412 px, light and dark), Bangla-first copy, accessible, works on slow connections.
+- Nothing half-visible: if content is hidden (draft, review, other language), admin says why and how to fix it.
+- Cheap by design: cached public pages; anything about the viewer loads from small APIs; checking in the browser where safe; Queues for slow work; an LLM only as the last resort.
+- Every feature has admin controls, limits and an activity log entry, plus tests for its rules.
+- Every PR states what was and wasn't verified, with screenshots.
 
-### Step 1 — Foundations & mobile pixel-perfect ✅ (PR #11)
+---
 
-### Step 2 — Stability, speed & honest numbers ✅ (first pass; courses/exams pages stay dynamic until Steps 11–12)
-- Cloudflare warned that a Worker hit the free-plan CPU limit (10 ms per request) 100+ times a day, so some requests fail.
-  Measure per route; cache public pages (OpenNext incremental cache + tag revalidation), avoid per-request Markdown/heavy work,
-  block bad bots, add error monitoring. Decision for Shuvo: Workers Paid ($5/month) is strongly recommended for a Next.js SSR site
-  and is required for the AI features; optimisation is done either way.
-- Unique views: count one view per visitor per item per 24 h (cookie-free salted hash of IP + user agent + day, bots excluded),
-  separate total views and unique readers, and apply the same to courses, documents and quotes.
+## 4. Done
 
-### Step 3 — Interactive learning blocks (H5P-style, no AI) ✅ (first pass)
-Shipped: 15 types (choice, true/false, blanks with typed/dropdown, drag words, mark words, matching, ordering, grouping,
-short answer, numeric, summary, flashcards, memory, write-then-compare, question set), practice (browser) and assessed
-(server) checking, four feedback modes, retry/solution/shuffle/attempt limits, admin authoring with live preview,
-JSON export/import, editor picker, attempt stats. Still to do: image hotspot, timeline, interactive video,
-importing from the question bank, lesson gating on a block, spaced repetition and points (Steps 5 and 11).
-One engine for practice inside articles, blog posts, study lectures and course lessons. Blocks load in place
-(lazy, when scrolled into view) — the reader never leaves the page.
-- Block types: single/multiple choice, true/false, question set with score, fill in the blanks (typed or dropdown),
-  drag words into blanks, drag-and-drop matching, ordering/sequence, sort into groups, mark the words, image hotspot/labelling,
-  flashcards and dialog cards, memory game, summary (choose the true statements), timeline, short answer with accepted answers,
-  numeric with units, "write then compare" (model answer + keyword checklist, self-marked), interactive video (questions at YouTube timestamps).
-- Feedback modes per block (from the old notes): select an option to see the answer / click to see the answer / show answer directly /
-  check at the end; retry, show solution, explanations, shuffle, attempt limits.
-- Practice blocks check answers in the browser for instant feedback; assessed blocks (lesson completion, scored sets) check on the
-  server, so answers never reach the browser first.
-- Authoring: insert from the editor toolbar (pick questions from the bank or write new), preview, reuse the same block in many places,
-  JSON import/export (H5P package import later). Short codes in Markdown, e.g. `::exercise[id]`.
-- Results: signed-in attempts saved (progress, weak topics, spaced-repetition review, points); guests keep results in the browser;
-  a lesson can require passing its block; authors see attempts and the hardest questions per block.
-- Shares the rule-first checker with exams (normalisation, accepted answers, units, typo tolerance), built here first.
-- Mobile-first touch drag, keyboard access, Bangla UI, tiny bundle per block type (keeps Worker CPU low because checking runs in the browser).
+- **Phases 1–2.7** (Nov–Dec 2026): foundation, admin and content tools, UI overhaul, community v1, Exam Pro and the course system. Details are in git history and `docs/ARCHITECTURE.md`.
+- **Step 1** — Foundations & mobile pixel-perfect ✅ (PR #11)
+- **Step 2** — Stability, speed & unique views ✅ (PR #14: cached pages, account loaded in the browser, view beacon, bot filter, error logs)
+- **Step 3** — Interactive exercises, first pass ✅ (PR #15: 15 block types, practice and assessed checking, admin editor)
 
-### Step 4 — Auth Pro & onboarding
-- Google login, remember me, email-code sign-in, password strength, verification, reset, staff 2-step code, devices/sessions,
-  security emails, delete account (reason → password → confirm), data export, guardian email (optional) for students.
-- Onboarding: General / Student (class + group) / Teacher → interests → dashboard (profile completeness, continue, choose sections) → back.
+---
 
-### Step 5 — Profiles, points, badges, notifications & email infrastructure
-- Public profile, usage statistics, certificates and results, "My points & badges", points → levels → rankings, admin-awarded badges.
-- Notification centre + preferences (in-app, email, web push) for every event in the old list; daily/weekly digest.
-- EmailService: sendTransactional / sendBulk / sendWithFallback via Queues; Resend for verification, reset, security, enrolment,
-  payment, exam submission; Brevo for result notices, announcements, newsletters; idempotency keys, delivery/bounce tracking
-  (webhooks), per-provider daily quotas, priority queue, unsubscribe preferences, separate sending subdomains, SPF/DKIM/DMARC.
+## 5. Phase A — Make what exists solid (next, in this order)
 
-### Step 6 — Plans, entitlements & usage limits (foundation)
-- Tables: plans, plan_features, subscriptions, user_entitlements, usage counters/limits; trials, scholarships, add-ons, credit packs.
-- Server-side checks and quotas; admin grants plans manually until payments (step 20). Role-based limits (quizzes, history) use the same system.
+### Step 4 — Repair & visibility (PR #16 + one more PR)
+PR #16 (done):
+- The tag cache is always on, so edits, publishing and comments refresh cached pages at once.
+- Comments load live for every reader.
+- The course catalog shows every published course, with a language badge.
 
-### Step 7 — Comments, reactions & post menu (pixel match with web.nirdeshona.com)
-- Reaction picker, summary, Like · Comment · Share, 2-level replies, mentions, Author badge, ⋯ menus, deep links, moderation,
-  Bangla profanity filter; post ⋯ menu (share, copy text/link, report with issue + suggested correction + post ID, unfollow);
-  lessons use "প্রশ্নোত্তর (Ask)"; reactions on comments give points.
+Next PR:
+- **Admin "Waiting for you" panel:** articles in review (with the expert-review approve button and reviewer name), pending comment reports, inbox, written answers to grade, and later writer applications.
+- **Visible-status help:** each admin list shows *where* an item appears ("Published · shown on /en only", "In review · hidden until an expert approves") with a "View on site" link.
+- **Cross-language visibility for articles:** section and category pages show the reader's language first, then "Also in English / বাংলায়ও আছে" items with a badge. The search and home lists do the same.
+- Public health and legal pages: a friendly empty state explaining expert review, and links to sections that have content.
+- Tap targets of at least 40 px everywhere (home 8, admin tables); one H1 per page; check dark mode on every page.
+- A smoke test in CI (Playwright against `cf:preview`): publish an article, post a comment, reload as a guest, and the change must be visible.
 
-### Step 8 — Blog, writing & editorial sections
-- `/blog` by interests; category tree + Topics; writing page (editor, drafts, autosave, schedule, series, SEO); writer applications → review;
-  Career / Skills / Inspiration sections; Facebook writings with permission; multiple authors; reading progress, font size, related, RSS.
+Done when: anything published or commented is visible to a guest within seconds; no published item is hidden without the admin saying why.
 
-### Step 9 — Q&A forum, discussion groups & FAQ
-- Questions (anonymous option), duplicate suggestions, answers, votes, solved/best answer pinned, author ratings, follow, feeds;
-  SSC/HSC/Admission × General/Arts/Science/Commerce groups + General Chat with calm pinned rules; FAQ; Ni Review; moderation; premium gates.
+### Step 5 — Courses complete (Udemy-like) — 3 PRs
+1. **Player:**
+   - The quiz lesson runs *inside* the course (the exam runner embedded in the lesson, with the result and a retry, and the pass mark counted for progress); exercise blocks can be required to pass.
+   - Curriculum as a bottom sheet on mobile, with search.
+   - Video resume, speed and sticky mode.
+   - Lesson resources (files) and a lesson Q&A ("প্রশ্নোত্তর") tab.
+   - Font size control and next / previous.
+2. **Certificates Pro:**
+   - A fixed A4 design that looks the same on every device.
+   - Direct download as PDF and PNG.
+   - QR code to the verify page, "Add to LinkedIn", and a list on the profile.
+   - Course summary PDF.
+3. **Catalog & statistics:**
+   - Categories (Basic, Class 9–12, Admission, Skills), wishlist, one review per learner, reminders.
+   - A course statistics page for the learner (lessons and quizzes done, time, downloads, comments).
+   - Instructor analytics (drop-off per lesson, quiz pass rates).
 
-### Step 10 — Study hub & interactive learning
-- Study page (class/group tabs, subject boxes, subject categories with anchors, empty states), lectures with notes, sticky video, font size.
-- Uses the step 3 blocks everywhere; glossary links; topic tests built from blocks.
-- Free, no-AI learning tools: spaced-repetition flashcards from wrong answers and bookmarks, daily goal and streak,
-  question of the day, study planner/calendar with exam routines.
+Done when: a learner can finish a course with quizzes without leaving it, and download a certificate as PDF and PNG on a phone.
 
-### Step 11 — Courses Pro (three PRs)
-- Player (bottom-sheet curriculum with search, video resume/speed/sticky, resources, Q&A, notes, in-course quizzes, assignments).
-- Catalog (Basic, Class 9–12, Admission, Skills), landing, wishlist, one review per learner, reminders.
-- Course statistics page, certificate Pro (fixed A4, PDF/PNG, QR, LinkedIn), summary PDF, instructor analytics.
+### Step 6 — Comments, reactions & post menu (pixel match with web.nirdeshona.com) — 2 PRs
+- Reaction picker 👍❤️🤗😮😢🤲 with a summary, plus Like · Comment · Share.
+- Two-level replies, @mentions, author and staff badges, ⋯ menus with edit, delete, report and copy link, deep links to a comment, "show more replies".
+- Reactions on comments (they earn points in Step 9).
+- A Bangla bad-word filter and a slow-mode rate limit; moderation hub in admin.
+- Post ⋯ menu:
+  - share, and copy text or link;
+  - report with the issue, a suggested correction and the post ID;
+  - save, and unfollow.
+- In lessons the same component is labelled "প্রশ্নোত্তর (Ask)".
+- An author box between a post and its comments (several authors as a slider), and a "share your suggestion" box after comments.
 
-### Step 12 — Quiz engine Pro (four to five PRs)
-- Modes: Normal, BCS (negative marks, skip, answer lock, cut marks, delayed daily result), Random (free attempts/day, midnight reset),
-  Exam (windows, slots, capacity). Timer or stopwatch, difficulty, resume/lockdown + auto-submit, instant vs scheduled results,
-  role-based limits, guests, save-history limits, black-and-white theme.
-- Question bank: ids, images, KaTeX, explanations, categories/tags, previous-year sources, creator card, written answers.
-- Rule-first grading (its own PR, early in the step; extends the step 3 checker):
-  stronger normalisation (Bangla/English digits, য়/ড়/ঢ় forms, zero-width marks, punctuation, case, spacing, spelling-variant lists);
-  accepted-answer lists, patterns, word-order-insensitive and required-word answers; optional small-typo tolerance;
-  numeric answers with units, fractions, ranges and Bangla digits; new objective types (ordering, dropdown cloze, matrix,
-  labelling, true/false with correction, one-word);
-  keyword rubrics for short written answers (concept groups with synonyms and marks) that decide clear cases and send
-  only unclear ones onward;
-  an answer memory — once a teacher or AI grades a normalised answer, the same answer to the same question is graded
-  instantly, and teachers can promote it to the accepted list;
-  AI only for creative, essay, comprehension and still-unclear answers, with per-user caps and a global budget;
-  objective scores shown immediately, written parts marked "under review" until graded.
-- Results: per-question stats, position, cut mark, subject table, filters, bookmark + note, copy, report, PDF + email, share card, leaderboard.
-- Distribution: BCS/Bank/BJS pre-sets (Start / Modify & Start), previous-year and academic sets, embeddable quiz blocks (on the step 3 engine)
-  (three answer-view modes), single-question pages, Quiz builder by plain words (rules first; AI version is premium in step 16).
-- Competitions (name + phone private, configurable levels, top 10 + merit certificates, result PDFs, admin search), institution quizzes, live quizzes.
+Done when: the comment area matches the web.nirdeshona.com reference screenshots at 360 px, and a new comment survives a reload for every viewer.
 
-### Step 13 — Ni Tutor, Hire a Teacher & messaging
-- Tutor registration and verification, teacher page/ranking/control page, teacher and tuition codes, directory with filters,
-  tuition posts with private contact rules, ratings; messaging with block/report and minor-safety rules.
+### Step 7 — Auth Pro & onboarding — 2 PRs
+- Sign-in:
+  - Google login (needs Shuvo's keys), remember me, sign-in with an email code, a password-strength meter.
+  - Re-sending the verification email.
+  - A 2-step code for staff accounts.
+- Account security:
+  - A sessions / devices list with "log out everywhere", and security emails.
+  - Delete account (reason → password → confirm), data export.
+  - An optional guardian email for students.
+- Onboarding:
+  - General / Student (class + group) / Teacher → interests.
+  - Then a personalised dashboard: profile completeness, "continue where you left off", chosen sections.
 
-### Step 14 — Free tools
-- Calculators (general, scientific, matrix), BMI/BMR + calorie guide (reviewed), stopwatch, CGPA, admission eligibility,
-  CV / application / letter maker, image resizer & compressor, My Notes, domain checker, form builder, Bangla/English typing practice.
+Done when: a new visitor can sign up with Google or email, finish onboarding on a phone, and manage their sessions.
 
-### Step 15 — Help centre & Free Assistant (no LLM)
-- Knowledge base admin (FAQs, guides, policies, versions, search analytics, "was this helpful?").
-- One assistant chat (Bangla + English): site guide, FAQ/content search with good Bangla full-text search and synonyms,
-  course/exam/notice lookup, the user's own results and progress through authenticated tools, prewritten explanations,
-  rule-based study plan and weak-topic analysis, support tickets when it cannot help. Guided tour, suggest a feature.
+### Step 8 — Blog & writing — 2 PRs
+- `/blog` home by interests, a category tree with topics, and a writing page:
+  - editor with drafts, autosave, schedule, series, SEO fields, cover image and exercise picker.
+- Writer applications → approval → each post reviewed by an editor → filed under the right category.
+  - Staff publish directly.
+- Several authors per post, reading progress, font size, related posts, RSS.
+- Career / Skills / Inspiration sections.
+- Republishing Facebook writings with the author's permission (credit and source link).
 
-### Step 16 — AI platform & Premium AI learning suite
-- AI router: task-based routing, provider adapters (Gemini primary, DeepSeek secondary, Groq / Workers AI optional), timeouts,
-  retries only when safe, circuit breakers, idempotency, schema-validated outputs, usage/cost logs, per-user and global budgets with alerts,
-  admin provider settings (no secrets shown). Evaluate Mastra for agents/RAG on Workers before adopting it.
-- RAG over approved public content (pgvector on Neon or Cloudflare Vectorize; Workers AI embeddings); private data only via permission-checked tools.
-- Premium: AI tutor (Bangla/English), PDF assistant, notes & summaries, practice-question generator, written-answer evaluation,
-  performance coach and AI study plan; quotas per feature counted in tokens; credit packs.
-- Safety: prompt-injection defences, no answer keys or other users' data, conversation memory kept short, automated tests.
+Done when: a member can apply, write and submit; an editor approves; the post appears in the right place for guests at once.
 
-### Step 17 — Awareness, wellbeing & community services
-- Red Alert Bangladesh (heat, jaundice, antibiotics, cyclone/temperature from official sources), mental wellbeing with helplines,
-  first aid, Blood Hub with donor consent, donation requests.
+---
 
-### Step 18 — Home & site pages
-- New home (learn your way, section grid, story/guide video, popular courses, tools, blog, Q&A, testimonials, FAQ, contact, work with us),
-  special-day header + quote, About, Work with us, reviews & opinions, surveys, notices, admission/job circular tracker.
+## 6. Phase B — Community & accounts
 
-### Step 19 — Admin Pro
-- Insights, media library, recycle bin, moderation hub, roles & limits, points/badges rules, plans & entitlements, AI usage and budgets,
-  email delivery dashboard, notices, homepage blocks, SEO, bulk lists.
+### Step 9 — Profiles, points, badges, notifications & email
+- Public profile: bio, role, certificates, results, usage statistics, "member since …".
+- Points from comments, reactions received, lessons, courses and exercises; levels; rankings; badges awarded by admins; a "My points & badges" page.
+- Notification centre and preferences (in-app, email, web push); daily and weekly digest.
+- Email service:
+  - Transactional mail through Resend, bulk mail through Brevo, sent via Queues with fallback between them.
+  - Idempotency, bounce and delivery tracking, per-provider quotas, unsubscribe.
+  - SPF / DKIM / DMARC (Shuvo sets DNS).
 
-### Step 20 — Payments & premium launch
-- bKash / SSLCommerz, subscriptions, AI credit packs, paid courses, coupons, donations, invoices, refunds (needs a merchant account).
+### Step 10 — Plans, entitlements & usage limits (foundation)
+- Plans, plan features, subscriptions, user entitlements and usage counters.
+- Trials, scholarships, add-ons, credit packs.
+- Server-side checks for every feature; admins grant plans by hand until payments exist (Step 22).
 
-### Step 21 — Quality, speed & launch
-- Core Web Vitals, accessibility, structured data, PWA + offline lessons, analytics, backups, security headers, e2e in CI, load tests.
+### Step 11 — Q&A forum, discussion groups & FAQ — 2 PRs
+- Questions:
+  - optional anonymous asking, duplicate suggestions;
+  - answers with votes and comments;
+  - the asker marks the best answer (pinned, question "solved");
+  - author ratings, follow, feeds.
+- Groups:
+  - SSC, HSC and Admission × General / Arts / Science / Commerce, plus General Chat;
+  - calm pinned rules; report and block.
+- FAQ ("সচরাচর জিজ্ঞাসা"): anyone can ask; staff curate.
+- Ni Review category. Reputation from Step 9; teachers level up; premium limits from Step 10.
+
+---
+
+## 7. Phase C — Learning depth
+
+### Step 12 — Study hub
+- Study page:
+  - class / group tabs (Class 10, 11 and 12 by group, basic Bangla, basic English);
+  - subject boxes with anchors;
+  - "no post yet" empty states.
+- Lectures (posts) with notes, sticky video and font size.
+- English topics where each keyword links to its own post, with exercises and a topic test.
+- Free learning tools:
+  - spaced-repetition review built from wrong answers and bookmarks;
+  - daily goal and streak, question of the day;
+  - study planner with exam routines.
+
+### Step 13 — Interactive exercises, part 2
+- New types: image hotspot / labelling, timeline, dialog cards, interactive video (questions at YouTube timestamps).
+- Create exercises from question-bank questions; H5P package import.
+- Lesson gating on a block; per-reader progress and weak topics; points from Step 9.
+
+### Step 14 — Quiz engine Pro — 4–5 PRs
+- **Modes:**
+  - Normal: categories, page size, difficulty.
+  - BCS: negative marks, skip, answer lock, cut marks, daily result after 24 h.
+  - Random: free attempts per day with a reset at midnight.
+  - Exam: windows, slots, capacity.
+- **Exam settings:**
+  - timer or stopwatch, resume / lockdown with auto-submit, instant or scheduled results;
+  - limits by role, guests allowed, save-history limits;
+  - black-and-white theme.
+- **Rule-first grading (one PR, early in the step):**
+  - Stronger normalisation, spelling variants and word-order-insensitive answers; required-word answers; fractions and ranges.
+  - New objective types: matrix, labelling, true/false with correction, one-word.
+  - Keyword rubrics for short written answers.
+  - An "answer memory": once a normalised answer has been graded, it is graded instantly next time.
+  - AI only for creative, essay and still-unclear answers.
+- **Results:**
+  - per-question stats, position, cut mark, subject table, filters;
+  - bookmark with a note;
+  - PDF + email, share card, leaderboard.
+- **Distribution:**
+  - BCS / Bank / BJS presets (Start or Modify & Start), previous-year and academic sets;
+  - embeddable quiz blocks with three answer-view modes;
+  - a page for each single question;
+  - a quiz builder from plain words (rules only; the AI version is premium in Step 18).
+- **Competitions:**
+  - name and phone kept private, configurable levels, top 10 plus merit certificates, result PDFs;
+  - institution quizzes and live quizzes.
+- Exam pages become cacheable: the viewer's parts load from small APIs, as article pages do since Step 2.
+
+---
+
+## 8. Phase D — Services
+
+### Step 15 — Ni Tutor, Hire a Teacher & messaging
+- Tutors: registration and verification, teacher pages, ranking and control page, teacher codes.
+- Tuition posts:
+  - fields: class, location, subject, version, salary, days, time, gender, requirements;
+  - a phone number is visible only to the poster and that commenter;
+  - filters and sorting.
+- Ratings; messaging with block / report and minor-safety rules.
+
+### Step 16 — Free tools
+- Calculators: general, scientific, matrix, CGPA.
+- BMI / BMR with calorie guidance (expert-reviewed), stopwatch, admission eligibility checker.
+- CV, application and letter maker; image resizer and compressor; My Notes; form builder; Bangla / English typing practice; domain checker.
+
+### Step 17 — Help centre & Free Assistant (no LLM)
+- Knowledge base with versions, search analytics and "was this helpful?".
+- One chat assistant (Bangla + English):
+  - site guide, and FAQ / content search with Bangla synonyms;
+  - the user's own results and progress, through permission-checked tools;
+  - prewritten explanations, a rule-based study plan;
+  - a support ticket when it cannot help.
+- Guided tour; "suggest a feature".
+
+---
+
+## 9. Phase E — Premium
+
+### Step 18 — AI platform & Premium AI
+- **AI router:**
+  - task-based routing across provider adapters;
+  - timeouts, circuit breakers, validated output;
+  - usage and cost logs, budgets per user and overall, with alerts.
+- **Knowledge:** RAG over approved public content (pgvector or Vectorize); private data only through permission-checked tools.
+- **Premium features:**
+  - AI tutor, PDF assistant, notes and summaries, question generator;
+  - written-answer checking, performance coach, AI study plan;
+  - quotas and credit packs.
+- **Safety:** prompt-injection defences, no answer keys or other users' data, automated tests.
+
+### Step 19 — Payments & premium launch
+- bKash / SSLCommerz, subscriptions, credit packs, paid courses, coupons, donations, invoices, refunds.
+- Needs a merchant account.
+
+---
+
+## 10. Phase F — Polish & launch
+
+### Step 20 — Awareness & wellbeing
+- Red Alert Bangladesh: heat, jaundice, antibiotics, cyclone, from official sources.
+- Mental wellbeing with helplines, first aid, Blood Hub with donor consent, donation requests.
+- All expert-reviewed.
+
+### Step 21 — Home & site pages
+- New home:
+  - "শেখো নিজের ইচ্ছে মতো" section grid, story / guide video;
+  - popular courses, tools, blog, Q&A, testimonials, FAQ, contact.
+- "Work with us", special-day header with a quote, About, reviews and opinions, surveys, notices, admission and job circular tracker.
+
+### Step 22 — Admin Pro
+- Insights, media library, recycle bin, moderation hub.
+- Settings for roles and limits, points and badge rules, plans, AI budgets.
+- Email delivery dashboard, homepage blocks, SEO tools, bulk actions.
+
+### Step 23 — Quality, speed & launch
+- Core Web Vitals, accessibility audit, structured data, PWA with offline lessons.
+- Analytics, backups, security review, end-to-end tests in CI, load test.
+- Decide on Workers Paid based on real CPU numbers.
 
 ### Later — separate products
-Ni Shop · Ni Times/News · Ni Journal / Paper / Research · Ni Design · Coders Hub · Entrepreneur · freelancer marketplace ·
-institution/school dashboards · live classes · mobile app. Facebook boost/ads services belong to web.nirdeshona.com.
+Ni Shop · Ni Times / News · Ni Journal / Paper / Research · Ni Design · Coders Hub · Entrepreneur · freelancer marketplace ·
+institution / school dashboards · live classes · mobile app.
+
+---
+
+## 11. Where every earlier request lives
+
+| Request (from chat, Keep notes, the Instructions document) | Step |
+|---|---|
+| Published items not visible, comments gone after reload | 4 (fixed in PR #16 + visibility PR) |
+| Course sidebar on mobile | done in Step 1; bottom-sheet curriculum with search in 5 |
+| Udemy-like courses, quiz inside the course, modern downloadable certificates | 5 |
+| Comment system like web.nirdeshona.com, reactions, post ⋯ menu, report with correction | 6 |
+| Google login, remember me, richer auth, onboarding | 7 |
+| Separate blog, writer applications, Facebook writings | 8 |
+| Profiles, usage statistics, points, levels, badges, notifications, Resend + Brevo | 9 |
+| Premium features / entitlements | 10, 18, 19 |
+| Quora-style forum, best answer pinned, teachers level up, discussion groups, FAQ | 11 |
+| Study page, class / subject boxes, English keyword topics, spaced repetition | 12 |
+| H5P-style exercises in posts and lessons | 3 ✅ + 13 |
+| Old quiz notes (BCS / Random / Exam modes, presets, previous years, competitions, embeds) | 14 |
+| Exams graded without AI wherever possible | 14 (rule-first grading) |
+| Ni Tutor, Hire a Teacher, tuition posts | 15 |
+| Free tools, letters, CV maker | 16 |
+| AI support assistant (free) | 17 |
+| AI tutor, multiple AI providers, cost control | 18 |
+| bKash / payments | 19 |
+| Red Alert BD, Blood Hub, wellbeing | 20 |
+| Old home page ideas, special days, work with us | 21 |
+| Media library, recycle bin, insights | 22 |
+| Unique views, CPU limit | 2 ✅ |
+| Lots of ready content, many exams | ongoing: every step ships starter content |
+
+## 12. What Shuvo needs to provide
+- Google OAuth Client ID + Secret (Step 7).
+- Resend and Brevo keys, plus SPF / DKIM / DMARC DNS records (Step 9).
+- An expert reviewer for health and legal content, or approval himself (Step 4).
+- The list of premium features and prices (Step 10).
+- A bKash / SSLCommerz merchant account (Step 19).
+- Rotate the Cloudflare API token that was shared earlier.
