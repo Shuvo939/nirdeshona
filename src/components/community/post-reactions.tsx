@@ -1,0 +1,276 @@
+"use client";
+
+import { MessageCircle, Share2, ThumbsUp } from "lucide-react";
+import { useRouter } from "next/navigation";
+import { useEffect, useRef, useState } from "react";
+
+import { useAccount } from "@/components/account/account-provider";
+
+import { react } from "@/app/actions/community";
+import { REACTIONS, REACTION_TEXT, topReactions, type Reaction } from "@/lib/community/reaction-kinds";
+import { formatNumber, type Locale } from "@/lib/i18n/config";
+import { cn } from "@/lib/utils";
+
+import { loadCommunity } from "./community-data";
+import { ReactionIcon, ReactionStack } from "./reaction-icon";
+import { ReactorsSheet, type ReactorLabels } from "./reactors-sheet";
+import { toast } from "./toast";
+
+type Counts = Record<Reaction, number>;
+
+export type PostReactionLabels = ReactorLabels & {
+  commentAction: string;
+  shareAction: string;
+  linkCopied: string;
+  youAndOthers: string;
+  you: string;
+  commentCount: string;
+  firstReaction: string;
+  chooseReaction: string;
+  whoReacted: string;
+};
+
+/**
+ * Facebook-style reactions under a post: a summary row (top reaction icons, "You and N others",
+ * comment count) and a Like · Comment · Share bar. Hover (mouse) or long-press (touch) on Like
+ * opens the picker; a tap likes or removes the reaction.
+ */
+export function PostReactions({
+  articleId,
+  initial,
+  commentTotal,
+  locale,
+  loginHref,
+  labels,
+}: {
+  articleId: string;
+  initial: { counts: Counts; mine: Reaction | null };
+  commentTotal: number;
+  locale: Locale;
+  loginHref: string;
+  labels: PostReactionLabels;
+}) {
+  const router = useRouter();
+  const { status, user } = useAccount();
+  const [counts, setCounts] = useState<Counts>(initial.counts);
+  const [mine, setMine] = useState<Reaction | null>(initial.mine);
+  const [comments, setComments] = useState(commentTotal);
+  const [picker, setPicker] = useState(false);
+  const [sheet, setSheet] = useState(false);
+  const wrap = useRef<HTMLDivElement>(null);
+  const hover = useRef<number | null>(null);
+  const press = useRef<number | null>(null);
+  const longPressed = useRef(false);
+  // Latest choice wins: only the newest wanted state is sent, so fast taps never double count.
+  const wanted = useRef<Reaction | null | undefined>(undefined);
+  const busy = useRef(false);
+
+  // The cached page carries public counts; the live numbers and the viewer's own reaction load here.
+  useEffect(() => {
+    if (status !== "ready") return;
+    let alive = true;
+    loadCommunity(articleId).then((d) => {
+      if (!alive || !d) return;
+      setCounts(d.reactions.counts);
+      setMine(d.reactions.mine);
+      setComments(d.total);
+    });
+    return () => {
+      alive = false;
+    };
+  }, [articleId, status, user]);
+
+  // A comment posted below updates the count here.
+  useEffect(() => {
+    const on = (e: Event) => setComments((e as CustomEvent<number>).detail);
+    window.addEventListener("nd:comment-count", on);
+    return () => window.removeEventListener("nd:comment-count", on);
+  }, []);
+
+  useEffect(() => {
+    if (!picker) return;
+    const onDown = (e: PointerEvent) => !wrap.current?.contains(e.target as Node) && setPicker(false);
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setPicker(false);
+    document.addEventListener("pointerdown", onDown);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("pointerdown", onDown);
+      document.removeEventListener("keydown", onKey);
+    };
+  }, [picker]);
+
+  async function flush() {
+    busy.current = true;
+    const target = wanted.current ?? null;
+    const res = await react(articleId, target).catch(() => ({ error: "network" }) as const);
+    busy.current = false;
+    if (wanted.current !== target) return void flush();
+    wanted.current = undefined;
+    if ("summary" in res && res.summary) {
+      setCounts(res.summary.counts);
+      setMine(res.summary.mine);
+      loadCommunity(articleId, true);
+    } else if (res.error === "unauthorized") router.push(loginHref);
+    else toast(labels.loadError);
+  }
+
+  function choose(next: Reaction | null) {
+    setPicker(false);
+    if (status === "ready" && !user) return router.push(loginHref);
+    setCounts((c) => {
+      const u = { ...c };
+      if (mine) u[mine] = Math.max(0, u[mine] - 1);
+      if (next) u[next] += 1;
+      return u;
+    });
+    setMine(next);
+    wanted.current = next;
+    if (!busy.current) void flush();
+  }
+
+  const openSoon = (e: React.PointerEvent) => {
+    if (e.pointerType !== "mouse") return;
+    if (hover.current) window.clearTimeout(hover.current);
+    hover.current = window.setTimeout(() => setPicker(true), 350);
+  };
+  const closeSoon = (e: React.PointerEvent) => {
+    if (e.pointerType !== "mouse") return;
+    if (hover.current) window.clearTimeout(hover.current);
+    hover.current = window.setTimeout(() => setPicker(false), 300);
+  };
+
+  async function share() {
+    const url = window.location.href.split("#")[0];
+    try {
+      if (navigator.share) await navigator.share({ url, title: document.title });
+      else {
+        await navigator.clipboard.writeText(url);
+        toast(labels.linkCopied);
+      }
+    } catch {
+      /* the reader closed the share sheet */
+    }
+  }
+
+  function goComment() {
+    const box = document.getElementById("comments");
+    box?.scrollIntoView({ behavior: "smooth", block: "start" });
+    window.setTimeout(() => box?.querySelector<HTMLTextAreaElement>("textarea")?.focus({ preventScroll: true }), 450);
+  }
+
+  const total = REACTIONS.reduce((n, r) => n + counts[r], 0);
+  const top = topReactions(counts);
+  const n = (v: number) => formatNumber(v, locale);
+
+  return (
+    <section id="reactions" aria-label={labels.reactionsTitle} className="scroll-mt-24">
+      <div className="flex min-h-11 items-center justify-between gap-3 px-1 text-sm text-muted-foreground">
+        {total > 0 ? (
+          <button
+            type="button"
+            onClick={() => setSheet(true)}
+            aria-label={labels.whoReacted}
+            className="flex min-w-0 items-center gap-2 rounded-full py-1 pr-1 hover:underline"
+          >
+            <ReactionStack kinds={top} size={20} />
+            <span className="truncate">{mine ? (total > 1 ? labels.youAndOthers.replace("{n}", n(total - 1)) : labels.you) : n(total)}</span>
+          </button>
+        ) : (
+          <span>{labels.firstReaction}</span>
+        )}
+        {comments > 0 && (
+          <button type="button" onClick={goComment} className="shrink-0 hover:underline">
+            {labels.commentCount.replace("{n}", n(comments))}
+          </button>
+        )}
+      </div>
+
+      <div className="grid grid-cols-3 gap-1 border-t border-border pt-1">
+        <div ref={wrap} className="relative" onPointerEnter={openSoon} onPointerLeave={closeSoon}>
+          {picker && (
+            <div
+              role="menu"
+              aria-label={labels.chooseReaction}
+              className="animate-menu-in absolute bottom-full left-0 z-30 mb-2 flex gap-0.5 rounded-full border border-border bg-card p-1.5 shadow-float"
+            >
+              {REACTIONS.map((r) => (
+                <button
+                  key={r}
+                  type="button"
+                  role="menuitem"
+                  title={labels.reactions[r]}
+                  aria-label={labels.reactions[r]}
+                  onClick={() => choose(mine === r ? null : r)}
+                  className={cn(
+                    "grid size-10 place-items-center rounded-full transition duration-150 hover:-translate-y-1 hover:scale-125 focus-visible:-translate-y-1 focus-visible:scale-125 sm:size-11",
+                    mine === r && "bg-muted",
+                  )}
+                >
+                  <ReactionIcon type={r} size={34} />
+                </button>
+              ))}
+            </div>
+          )}
+          <button
+            type="button"
+            aria-pressed={!!mine}
+            aria-haspopup="menu"
+            onClick={() => {
+              if (longPressed.current) {
+                longPressed.current = false;
+                return;
+              }
+              choose(mine ? null : "like");
+            }}
+            onKeyDown={(e) => {
+              if (e.key === "ArrowUp") {
+                e.preventDefault();
+                setPicker(true);
+              }
+            }}
+            onTouchStart={() => {
+              longPressed.current = false;
+              press.current = window.setTimeout(() => {
+                longPressed.current = true;
+                setPicker(true);
+              }, 400);
+            }}
+            onTouchEnd={() => press.current && window.clearTimeout(press.current)}
+            onTouchMove={() => press.current && window.clearTimeout(press.current)}
+            onContextMenu={(e) => e.preventDefault()}
+            className={cn(
+              "flex h-11 w-full select-none items-center justify-center gap-2 rounded-xl text-sm font-semibold transition hover:bg-muted [-webkit-touch-callout:none]",
+              mine ? REACTION_TEXT[mine] : "text-muted-foreground",
+            )}
+          >
+            {mine ? <ReactionIcon type={mine} size={20} /> : <ThumbsUp className="size-[18px]" />}
+            {mine ? labels.reactions[mine] : labels.reactions.like}
+          </button>
+        </div>
+        <button
+          type="button"
+          onClick={goComment}
+          className="flex h-11 items-center justify-center gap-2 rounded-xl text-sm font-semibold text-muted-foreground transition hover:bg-muted"
+        >
+          <MessageCircle className="size-[18px]" /> {labels.commentAction}
+        </button>
+        <button
+          type="button"
+          onClick={share}
+          className="flex h-11 items-center justify-center gap-2 rounded-xl text-sm font-semibold text-muted-foreground transition hover:bg-muted"
+        >
+          <Share2 className="size-[18px]" /> {labels.shareAction}
+        </button>
+      </div>
+
+      <ReactorsSheet
+        open={sheet}
+        onClose={() => setSheet(false)}
+        url={`/api/reactions?target=article&id=${articleId}`}
+        counts={counts}
+        locale={locale}
+        labels={labels}
+      />
+    </section>
+  );
+}

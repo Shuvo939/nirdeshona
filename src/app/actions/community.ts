@@ -8,7 +8,8 @@ import { ActionError, actionUser, type ActionState } from "@/lib/auth/action";
 import { roleAtLeast, type SessionUser } from "@/lib/auth/session";
 import { addComment, CommentBody, editComment, removeComment, setCommentStatus } from "@/lib/community/comments";
 import { markAllRead } from "@/lib/community/notify";
-import { REACTIONS, reactionSummary, toggleBookmark, toggleReaction, type ReactionSummary } from "@/lib/community/reactions";
+import { isReaction } from "@/lib/community/reaction-kinds";
+import { reactionSummary, setReaction, toggleBookmark, type ReactionSummary } from "@/lib/community/reactions";
 
 const Id = z.uuid();
 
@@ -74,11 +75,12 @@ export async function moderateComments(ids: string[], status: "visible" | "hidde
   return { ok: true };
 }
 
-export async function react(articleId: string, kind: string): Promise<{ error?: string; summary?: ReactionSummary }> {
+/** Sets the viewer's reaction on an article (null removes it) and returns the fresh summary. */
+export async function react(articleId: string, kind: string | null): Promise<{ error?: string; summary?: ReactionSummary }> {
   const user = await signedIn();
   if (!user) return { error: "unauthorized" };
-  if (!Id.safeParse(articleId).success || !(REACTIONS as readonly string[]).includes(kind)) return { error: "invalid" };
-  await toggleReaction(articleId, user.id, kind as (typeof REACTIONS)[number]);
+  if (!Id.safeParse(articleId).success || (kind !== null && !isReaction(kind))) return { error: "invalid" };
+  await setReaction(articleId, user.id, kind);
   return { summary: await reactionSummary(articleId, user.id) };
 }
 

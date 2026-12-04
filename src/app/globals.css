@@ -38,6 +38,24 @@
   --grid-line: 15 94 89;
   --shadow: 0 1px 2px rgb(16 24 40 / 0.04), 0 1px 3px rgb(16 24 40 / 0.06);
   --shadow-lg: 0 18px 50px rgb(10 40 38 / 0.12);
+  /* Reaction icons (artwork, same in both themes) and their label colours. */
+  --rx-like-1: #3fa2ff;
+  --rx-like-2: #0a66e8;
+  --rx-love-1: #ff6b81;
+  --rx-love-2: #e5193f;
+  --rx-helpful-1: #3ddc97;
+  --rx-helpful-2: #0e9f6e;
+  --rx-face-1: #ffda6a;
+  --rx-face-2: #f5b02e;
+  --rx-ink: #3a2411;
+  --rx-mouth: #6b3410;
+  --rx-brow: #8a4b0f;
+  --rx-tongue: #f55065;
+  --rx-tear: #3ba3f5;
+  --rx-like-text: #0b5cd5;
+  --rx-love-text: #d01c3f;
+  --rx-helpful-text: #0b7d57;
+  --rx-face-text: #a35f00;
   color-scheme: light;
 }
 
@@ -66,6 +84,10 @@
   --grid-line: 63 179 168;
   --shadow: 0 1px 2px rgb(0 0 0 / 0.3);
   --shadow-lg: 0 18px 50px rgb(0 0 0 / 0.45);
+  --rx-like-text: #6cb4ff;
+  --rx-love-text: #ff7a91;
+  --rx-helpful-text: #4ade9b;
+  --rx-face-text: #fbbf24;
   color-scheme: dark;
 }
 
@@ -91,6 +113,10 @@
   --color-danger-soft: var(--danger-soft);
   --color-warning: var(--warning);
   --color-warning-soft: var(--warning-soft);
+  --color-rx-like: var(--rx-like-text);
+  --color-rx-love: var(--rx-love-text);
+  --color-rx-helpful: var(--rx-helpful-text);
+  --color-rx-face: var(--rx-face-text);
   --font-sans: "Hind Siliguri", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-display: "Tiro Bangla", "Hind Siliguri", ui-serif, Georgia, serif;
   --shadow-soft: var(--shadow);
@@ -331,4 +357,18 @@ html[data-account="in"] .acct-out {
     radial-gradient(ellipse at 15% 0%, rgb(15 94 89 / 0.07), transparent 55%),
     radial-gradient(ellipse at 90% 100%, rgb(200 146 47 / 0.1), transparent 55%),
     linear-gradient(180deg, var(--cert-paper), var(--cert-paper-2));
+}
+
+/* Glassy surfaces: a little translucent over the page's soft gradients, with a fine edge. */
+@utility glass {
+  background: color-mix(in oklab, var(--card) 78%, transparent);
+  -webkit-backdrop-filter: blur(14px) saturate(1.2);
+  backdrop-filter: blur(14px) saturate(1.2);
+}
+@utility glass-card {
+  background: color-mix(in oklab, var(--card) 86%, transparent);
+  -webkit-backdrop-filter: blur(16px) saturate(1.2);
+  backdrop-filter: blur(16px) saturate(1.2);
+  border: 1px solid color-mix(in oklab, var(--border) 80%, transparent);
+  box-shadow: var(--shadow);
 }

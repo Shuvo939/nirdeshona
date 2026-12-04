@@ -1,14 +1,15 @@
 import type { Metadata } from "next";
 import { notFound, permanentRedirect } from "next/navigation";
-import { CalendarDays, ChevronDown, Clock, Eye, Flag, Info } from "lucide-react";
-import Link from "next/link";
+import { CalendarDays, ChevronDown, Clock, Eye, Info } from "lucide-react";
 
 import { ArticleCard } from "@/components/content/article-card";
 import { Comments } from "@/components/community/comments";
-import { ReactionBar } from "@/components/community/reaction-bar";
-import { ReadingProgress, ShareButtons, Toc } from "@/components/content/article-tools";
+import { PostReactions } from "@/components/community/post-reactions";
+import { PostToolbar } from "@/components/community/post-toolbar";
+import { ReadingProgress, Toc } from "@/components/content/article-tools";
 import { RichMarkdown } from "@/components/content/rich-markdown";
 import { Icon } from "@/components/ui/icon";
+import { UserAvatar } from "@/components/ui/user-avatar";
 import { Eyebrow, PageHero } from "@/components/ui/page-hero";
 import { isSectionSlug } from "@/config/site";
 import { ViewBeacon } from "@/components/content/view-beacon";
@@ -52,7 +53,7 @@ export async function generateMetadata({ params }: PageProps<"/[lang]/[section]/
 
 export default async function ArticlePage({ params }: PageProps<"/[lang]/[section]/[category]/[slug]">) {
   const { lang, section: s, category: c, slug } = await params;
-  const { locale, article, authorName, sectionSlug, categorySlug } = await load(lang, s, slug);
+  const { locale, article, authorName, authorImage, sectionSlug, categorySlug } = await load(lang, s, slug);
   // One canonical URL per article.
   if (s !== sectionSlug || c !== (categorySlug ?? "general")) permanentRedirect(href(locale, `/${sectionSlug}/${categorySlug ?? "general"}/${article.slug}`));
 
@@ -71,7 +72,10 @@ export default async function ArticlePage({ params }: PageProps<"/[lang]/[sectio
   const disclaimer = sectionSlug === "legal" ? t.article.disclaimerLegal : sectionSlug === "health" ? t.article.disclaimerHealth : null;
   const cover = publicUrl(article.coverKey);
   const toc = extractToc(article.body);
-  const reportHref = `${href(locale, "/contact")}?topic=report&page=${encodeURIComponent(articlePath)}`;
+  const reportHref = `${href(locale, "/contact")}?topic=report&page=${encodeURIComponent(articlePath)}&message=${encodeURIComponent(
+    t.community.reportPrefill.replace("{id}", article.id).replace("{title}", article.title),
+  )}`;
+  const reactionLabels = { ...t.community, copyLink: t.ui.copyLink };
 
   const crumbs = [
     { label: t.nav.home, href: href(locale, "/") },
@@ -93,10 +97,11 @@ export default async function ArticlePage({ params }: PageProps<"/[lang]/[sectio
           </Eyebrow>
         }
       >
-        <div className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm text-muted-foreground">
+        <div className="mt-6 flex flex-wrap items-center justify-between gap-4">
+        <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-sm text-muted-foreground">
           {authorName && (
             <span className="flex items-center gap-2 font-medium text-foreground/85">
-              <span className="grid size-8 place-items-center rounded-full bg-accent-soft font-bold text-brand-deep">{authorName.trim().charAt(0)}</span>
+              <UserAvatar name={authorName} image={authorImage} className="size-8 text-sm" />
               {authorName}
             </span>
           )}
@@ -113,6 +118,8 @@ export default async function ArticlePage({ params }: PageProps<"/[lang]/[sectio
               <Eye className="size-4" /> {formatNumber(article.views, locale)}
             </span>
           )}
+        </div>
+          <PostToolbar articleId={article.id} loginHref={loginHref} reportHref={reportHref} bodyId="article-body" labels={reactionLabels} />
         </div>
       </PageHero>
 
@@ -148,19 +155,23 @@ export default async function ArticlePage({ params }: PageProps<"/[lang]/[sectio
             <RichMarkdown className="prose-nd" locale={locale}>{article.body}</RichMarkdown>
           </div>
 
-          <div className="mt-6 flex flex-col gap-5 rounded-3xl border border-border bg-card p-5 shadow-soft">
-            <ReactionBar
+          <div className="glass-card mt-6 rounded-3xl px-3 pb-2 pt-1 sm:px-5">
+            <PostReactions
               articleId={article.id}
-              initial={reactions}
+              initial={{ counts: reactions.counts, mine: null }}
+              commentTotal={commentTotal}
               locale={locale}
               loginHref={loginHref}
-              labels={{ title: t.community.reactTitle, reactions: t.community.reactions, save: t.community.save, saved: t.community.saved }}
+              labels={reactionLabels}
             />
-            <div className="flex flex-col gap-4 border-t border-border pt-5 sm:flex-row sm:items-center sm:justify-between">
-              <ShareButtons title={article.title} labels={{ share: t.ui.share, copy: t.ui.copyLink, copied: t.ui.copied }} />
-              <Link href={reportHref} className="inline-flex items-center gap-2 text-sm font-medium text-muted-foreground hover:text-danger">
-                <Flag className="size-4" /> {t.ui.report}
-              </Link>
+          </div>
+
+          <div className="glass-card mt-4 flex items-start gap-4 rounded-3xl p-5">
+            <UserAvatar name={authorName ?? t.community.teamAuthor} image={authorImage} className="size-14 text-lg ring-4 ring-accent-soft" />
+            <div className="min-w-0">
+              <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">{t.community.writtenBy}</p>
+              <p className="mt-0.5 text-lg font-semibold text-brand-deep">{authorName ?? t.community.teamAuthor}</p>
+              <p className="mt-1 text-sm leading-relaxed text-muted-foreground">{t.community.authorNote}</p>
             </div>
           </div>
           <p className="mt-4 text-sm text-muted-foreground">
@@ -188,7 +199,7 @@ export default async function ArticlePage({ params }: PageProps<"/[lang]/[sectio
 
       {related.length > 0 && (
         <section className="mx-auto mt-10 max-w-6xl px-4">
-          <h2 className="mb-5 font-display text-2xl text-brand-deep">{t.ui.related}</h2>
+          <h2 className="mb-5 font-display text-2xl text-brand-deep">{t.community.keepReading}</h2>
           <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
             {related.map((a) => (
               <ArticleCard key={a.id} a={a} locale={locale} />

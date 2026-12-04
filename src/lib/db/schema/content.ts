@@ -150,7 +150,7 @@ export const comments = pgTable(
   (t) => [index().on(t.articleId, t.createdAt), index().on(t.status, t.createdAt), index().on(t.userId)],
 );
 
-export const reactionKind = pgEnum("reaction_kind", ["like", "love", "helpful", "wow", "sad"]);
+export const reactionKind = pgEnum("reaction_kind", ["like", "love", "helpful", "haha", "wow", "sad"]);
 
 /** One reaction per reader per article (changing it replaces the old one). */
 export const articleReactions = pgTable(

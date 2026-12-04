@@ -135,7 +135,7 @@ export async function publishedArticlePaths(limit = 500) {
 export const getArticle = cache((locale: Locale, slug: string) =>
   safe(null, async () => {
     const [row] = await db
-      .select({ article: articles, authorName: users.name, sectionSlug: sections.slug, categorySlug: categories.slug })
+      .select({ article: articles, authorName: users.name, authorImage: users.image, sectionSlug: sections.slug, categorySlug: categories.slug })
       .from(articles)
       .innerJoin(sections, eq(sections.id, articles.sectionId))
       .leftJoin(categories, eq(categories.id, articles.categoryId))

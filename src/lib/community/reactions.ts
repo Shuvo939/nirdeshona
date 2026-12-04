@@ -1,44 +1,95 @@
 import "server-only";
 
-import { and, count, eq } from "drizzle-orm";
+import { and, desc, eq, inArray, or, sql } from "drizzle-orm";
 
 import { db } from "@/lib/db";
-import { articleReactions, bookmarks } from "@/lib/db/schema";
+import { articleReactions, articles, bookmarks, users } from "@/lib/db/schema";
 
-export const REACTIONS = ["like", "love", "helpful", "wow", "sad"] as const;
-export type Reaction = (typeof REACTIONS)[number];
+import { REACTIONS, type Reaction } from "./reaction-kinds";
 
-export type ReactionSummary = { counts: Record<Reaction, number>; mine: Reaction | null; saved: boolean };
+export { REACTIONS, type Reaction };
+
+export type ReactionSummary = { counts: Record<Reaction, number>; total: number; mine: Reaction | null; saved: boolean };
+
+export type Reactor = { id: string; name: string; image: string | null; role: string; kind: Reaction };
+
+const empty = () => Object.fromEntries(REACTIONS.map((r) => [r, 0])) as Record<Reaction, number>;
+
+/*
+ * The Bangla and English versions of an article are one post: they share reactions and
+ * comments. New rows are written to the thread id (the original, which the translation
+ * points to with `translationOf`); reads cover every id in the family, so rows written
+ * before two versions were linked still count.
+ */
+export async function articleFamily(articleId: string): Promise<{ threadId: string; ids: string[] }> {
+  const [self] = await db.select({ id: articles.id, of: articles.translationOf }).from(articles).where(eq(articles.id, articleId));
+  if (!self) return { threadId: articleId, ids: [articleId] };
+  const threadId = self.of ?? self.id;
+  const rows = await db
+    .select({ id: articles.id })
+    .from(articles)
+    .where(or(eq(articles.id, threadId), eq(articles.translationOf, threadId)));
+  return { threadId, ids: [...new Set([threadId, articleId, ...rows.map((r) => r.id)])] };
+}
+
+/** Each reader's newest reaction across the family (a reader counts once). */
+function latestPerUser(ids: string[]) {
+  return db
+    .selectDistinctOn([articleReactions.userId], { userId: articleReactions.userId, kind: articleReactions.kind })
+    .from(articleReactions)
+    .where(inArray(articleReactions.articleId, ids))
+    .orderBy(articleReactions.userId, desc(articleReactions.createdAt))
+    .as("latest");
+}
 
 export async function reactionSummary(articleId: string, userId: string | null): Promise<ReactionSummary> {
-  const counts = Object.fromEntries(REACTIONS.map((r) => [r, 0])) as Record<Reaction, number>;
+  const counts = empty();
   try {
+    const { ids } = await articleFamily(articleId);
+    const latest = latestPerUser(ids);
     const [rows, mine, saved] = await Promise.all([
-      db.select({ kind: articleReactions.kind, n: count() }).from(articleReactions).where(eq(articleReactions.articleId, articleId)).groupBy(articleReactions.kind),
-      userId
-        ? db.select({ kind: articleReactions.kind }).from(articleReactions).where(and(eq(articleReactions.articleId, articleId), eq(articleReactions.userId, userId)))
-        : Promise.resolve([]),
+      db.select({ kind: latest.kind, n: sql<number>`count(*)::int` }).from(latest).groupBy(latest.kind),
+      userId ? db.select({ kind: latest.kind }).from(latest).where(eq(latest.userId, userId)) : Promise.resolve([]),
       userId ? db.select({ a: bookmarks.articleId }).from(bookmarks).where(and(eq(bookmarks.articleId, articleId), eq(bookmarks.userId, userId))) : Promise.resolve([]),
     ]);
-    for (const r of rows) counts[r.kind] = r.n;
-    return { counts, mine: mine[0]?.kind ?? null, saved: saved.length > 0 };
+    for (const r of rows) counts[r.kind as Reaction] = r.n;
+    const total = REACTIONS.reduce((n, r) => n + counts[r], 0);
+    return { counts, total, mine: (mine[0]?.kind as Reaction | undefined) ?? null, saved: saved.length > 0 };
   } catch {
-    return { counts, mine: null, saved: false };
+    return { counts, total: 0, mine: null, saved: false };
   }
 }
 
-/** Same reaction again removes it; a different one replaces it. */
-export async function toggleReaction(articleId: string, userId: string, kind: Reaction): Promise<Reaction | null> {
-  const [cur] = await db.select({ kind: articleReactions.kind }).from(articleReactions).where(and(eq(articleReactions.articleId, articleId), eq(articleReactions.userId, userId)));
-  if (cur?.kind === kind) {
-    await db.delete(articleReactions).where(and(eq(articleReactions.articleId, articleId), eq(articleReactions.userId, userId)));
-    return null;
-  }
-  await db
-    .insert(articleReactions)
-    .values({ articleId, userId, kind })
-    .onConflictDoUpdate({ target: [articleReactions.articleId, articleReactions.userId], set: { kind, createdAt: new Date() } });
-  return kind;
+/**
+ * Sets exactly this reaction (or none) — never toggles, so a double tap or a retried request
+ * can't flip it back. Older rows of the same reader on other versions are removed.
+ */
+export async function setReaction(articleId: string, userId: string, kind: Reaction | null): Promise<void> {
+  const { threadId, ids } = await articleFamily(articleId);
+  await db.delete(articleReactions).where(and(inArray(articleReactions.articleId, ids), eq(articleReactions.userId, userId)));
+  if (kind) await db.insert(articleReactions).values({ articleId: threadId, userId, kind });
+}
+
+/** Who reacted, newest first (for the "who reacted" sheet). */
+export async function articleReactors(articleId: string, limit = 200): Promise<Reactor[]> {
+  const { ids } = await articleFamily(articleId);
+  const rows = await db
+    .selectDistinctOn([articleReactions.userId], {
+      id: users.id,
+      name: users.name,
+      image: users.image,
+      role: users.role,
+      kind: articleReactions.kind,
+      at: articleReactions.createdAt,
+    })
+    .from(articleReactions)
+    .innerJoin(users, eq(users.id, articleReactions.userId))
+    .where(and(inArray(articleReactions.articleId, ids), eq(users.banned, false)))
+    .orderBy(articleReactions.userId, desc(articleReactions.createdAt))
+    .limit(limit);
+  return rows
+    .sort((a, b) => b.at.getTime() - a.at.getTime())
+    .map((r) => ({ id: r.id, name: r.name, image: r.image, role: r.role, kind: r.kind as Reaction }));
 }
 
 export async function toggleBookmark(articleId: string, userId: string): Promise<boolean> {

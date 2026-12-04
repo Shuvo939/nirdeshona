@@ -1,13 +1,10 @@
 "use client";
 
-import { Check, Link2, List, Share2 } from "lucide-react";
-import { useEffect, useState, useSyncExternalStore } from "react";
+import { List } from "lucide-react";
+import { useEffect, useState } from "react";
 
-import { FacebookIcon, WhatsappIcon } from "@/components/ui/brand-icons";
 import type { TocItem } from "@/lib/content/toc";
 import { cn } from "@/lib/utils";
-
-const noop = () => () => {};
 
 /** Thin bar under the header showing how far the reader is through the article. */
 export function ReadingProgress({ targetId }: { targetId: string }) {
@@ -80,42 +77,5 @@ export function Toc({ items, title, className }: { items: TocItem[]; title: stri
         ))}
       </ol>
     </nav>
-  );
-}
-
-export function ShareButtons({ title, labels }: { title: string; labels: { share: string; copy: string; copied: string } }) {
-  const [copied, setCopied] = useState(false);
-  const canShare = useSyncExternalStore(noop, () => typeof navigator.share === "function", () => false);
-  const url = () => window.location.href.split("#")[0];
-
-  const copy = async () => {
-    try {
-      await navigator.clipboard.writeText(url());
-      setCopied(true);
-      setTimeout(() => setCopied(false), 1800);
-    } catch {
-      /* clipboard blocked */
-    }
-  };
-  const btn = "grid size-10 place-items-center rounded-full border border-border bg-card text-foreground/75 transition hover:border-primary/50 hover:text-primary";
-
-  return (
-    <div className="flex flex-wrap items-center gap-2">
-      <span className="mr-1 text-sm font-semibold text-muted-foreground">{labels.share}</span>
-      {canShare && (
-        <button type="button" className={btn} aria-label={labels.share} onClick={() => navigator.share({ title, url: url() }).catch(() => {})}>
-          <Share2 className="size-4" />
-        </button>
-      )}
-      <button type="button" className={btn} aria-label="Facebook" onClick={() => window.open(`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(url())}`, "_blank", "noopener,width=640,height=560")}>
-        <FacebookIcon className="size-4" />
-      </button>
-      <button type="button" className={btn} aria-label="WhatsApp" onClick={() => window.open(`https://wa.me/?text=${encodeURIComponent(`${title} ${url()}`)}`, "_blank", "noopener")}>
-        <WhatsappIcon className="size-4" />
-      </button>
-      <button type="button" className={cn(btn, copied && "border-success text-success")} aria-label={copied ? labels.copied : labels.copy} title={labels.copy} onClick={copy}>
-        {copied ? <Check className="size-4" /> : <Link2 className="size-4" />}
-      </button>
-    </div>
   );
 }
