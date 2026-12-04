@@ -1,6 +1,6 @@
 import "server-only";
 
-import { env } from "@/lib/env";
+import { bindings, env } from "@/lib/env";
 
 /*
  * AI provider layer. Grading code calls completeJson() only; which provider answers is
@@ -121,4 +121,24 @@ export async function completeJson(req: AiRequest, only?: string[]): Promise<AiR
     }
   }
   throw last instanceof Error ? last : new AiError(String(last), true);
+}
+
+/* ---------------------------------------------------------------- translation backup */
+
+const M2M = "@cf/meta/m2m100-1.2b";
+
+/** Cloudflare Workers AI is bound (production Worker); free daily allowance, then it stops. */
+export const workersAiAvailable = () => !!bindings().AI;
+
+/**
+ * Plain machine translation through Workers AI (Meta m2m100). Used when no chat model is
+ * configured or they are out of quota. Throws when the binding is missing or the call fails.
+ */
+export async function workersTranslate(text: string, from: "bn" | "en", to: "bn" | "en"): Promise<{ provider: string; model: string; text: string }> {
+  const ai = bindings().AI;
+  if (!ai) throw new AiError("Workers AI binding missing", false);
+  const out = (await ai.run(M2M, { text, source_lang: from, target_lang: to })) as { translated_text?: string };
+  const t = out?.translated_text?.trim();
+  if (!t) throw new AiError("Workers AI returned no translation", true);
+  return { provider: "workers-ai", model: M2M, text: t };
 }

@@ -42,7 +42,7 @@ export default async function ExamsPage({ params, searchParams }: PageProps<"/[l
       mode: mode === "live" || mode === "practice" ? mode : undefined,
       q,
     }),
-    examFacets(locale),
+    examFacets(),
     user ? myPractice(user.id).catch(() => null) : null,
   ]);
 

@@ -22,7 +22,10 @@ type R2Bucket = {
   delete(key: string | string[]): Promise<void>;
 };
 
+type WorkersAi = { run(model: string, input: Record<string, unknown>): Promise<unknown> };
+
 export type Bindings = {
+  AI?: WorkersAi;
   GRADING_QUEUE?: Queue;
   EMAIL_QUEUE?: Queue;
   MEDIA_BUCKET?: R2Bucket;

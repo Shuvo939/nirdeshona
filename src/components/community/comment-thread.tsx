@@ -65,6 +65,7 @@ export type ThreadLabels = ReactorLabels & {
   seeOriginal: string;
   seeTranslation: string;
   translating: string;
+  translateFailed: string;
   viewMore: string;
   joinPrompt: string;
   signIn: string;
@@ -83,6 +84,7 @@ type Ctx = {
   translating: Set<string>;
   original: Set<string>;
   toggleOriginal: (id: string) => void;
+  requestTranslation: (id: string) => void;
   onReply: (c: CommentItem) => void;
   onReact: (c: CommentItem, r: Reaction | null) => void;
   onEdit: (c: CommentItem, text: string) => Promise<boolean>;
@@ -455,6 +457,10 @@ function Row({ c, ctx, isReply }: { c: CommentItem; ctx: Ctx; isReply: boolean }
                 </>
               ) : ctx.translating.has(c.id) ? (
                 <span>{L.translating}</span>
+              ) : ctx.canTranslate ? (
+                <button type="button" onClick={() => ctx.requestTranslation(c.id)} className="font-semibold hover:text-foreground hover:underline">
+                  {L.seeTranslation}
+                </button>
               ) : null}
             </p>
           )}
@@ -533,7 +539,6 @@ export function CommentThread({
   const [reactors, setReactors] = useState<CommentItem | null>(null);
   const [original, setOriginal] = useState<Set<string>>(new Set());
   const [translating, setTranslating] = useState<Set<string>>(new Set());
-  const asked = useRef<Set<string>>(new Set());
   const viewer = user;
   const L = labels;
 
@@ -575,29 +580,30 @@ export function CommentThread({
     return () => io.disconnect();
   }, [status, user?.id, load]);
 
-  // Ask for translations of comments in the other language that don't have one yet (stored once).
-  useEffect(() => {
-    if (!items || !canTranslate) return;
-    const need = items.filter((c) => c.status === "visible" && c.locale !== locale && !c.translation && !c.id.startsWith("temp-") && !asked.current.has(c.id)).map((c) => c.id);
-    if (!need.length) return;
-    need.forEach((id) => asked.current.add(id));
-    let alive = true;
-    (async () => {
-      setTranslating((s) => new Set([...s, ...need]));
-      for (let i = 0; i < need.length; i += 20) {
-        const ids = need.slice(i, i + 20);
-        const res = await fetch("/api/comments/translate", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ ids, to: locale }) })
-          .then((r) => r.json() as Promise<{ translations: Record<string, string> }>)
-          .catch(() => ({ translations: {} as Record<string, string> }));
-        if (!alive) return;
-        setItems((prev) => prev && prev.map((c) => (res.translations[c.id] ? { ...c, translation: res.translations[c.id] } : c)));
-      }
-      setTranslating((s) => new Set([...s].filter((id) => !need.includes(id))));
-    })();
-    return () => {
-      alive = false;
-    };
-  }, [items, canTranslate, locale]);
+  // "See translation": translate this one comment on demand (stored once, free for later readers).
+  const requestTranslation = useCallback(
+    async (id: string) => {
+      setTranslating((s) => new Set(s).add(id));
+      const res = await fetch("/api/comments/translate", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ ids: [id], to: locale }) })
+        .then((r) => r.json() as Promise<{ translations: Record<string, string> }>)
+        .catch(() => ({ translations: {} as Record<string, string> }));
+      setTranslating((s) => {
+        const n = new Set(s);
+        n.delete(id);
+        return n;
+      });
+      const text = res.translations?.[id];
+      if (text) {
+        setItems((prev) => prev && prev.map((c) => (c.id === id ? { ...c, translation: text } : c)));
+        setOriginal((s) => {
+          const n = new Set(s);
+          n.delete(id);
+          return n;
+        });
+      } else toast(L.translateFailed);
+    },
+    [locale, L.translateFailed],
+  );
 
   // Deep links: #comment-<id> opens its thread, scrolls to it and highlights it for a moment.
   useEffect(() => {
@@ -705,6 +711,7 @@ export function CommentThread({
     canTranslate,
     translating,
     original,
+    requestTranslation: (id) => void requestTranslation(id),
     toggleOriginal: (id) =>
       setOriginal((s) => {
         const n = new Set(s);
