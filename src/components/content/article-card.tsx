@@ -12,12 +12,14 @@ export function articleHref(locale: Locale, a: Pick<Card, "sectionSlug" | "categ
   return href(locale, `/${a.sectionSlug}/${a.categorySlug ?? "general"}/${a.slug}`);
 }
 
-export function ArticleCard({ a, locale }: { a: Card; locale: Locale }) {
+/** `contentLocale`: the article's own language when it differs from the page's (shown with a badge). */
+export function ArticleCard({ a, locale, contentLocale }: { a: Card; locale: Locale; contentLocale?: Locale }) {
   const t = getDict(locale);
   const cover = publicUrl(a.coverKey);
+  const foreign = contentLocale && contentLocale !== locale;
   return (
     <Link
-      href={articleHref(locale, a)}
+      href={articleHref(contentLocale ?? locale, a)}
       className="group flex flex-col overflow-hidden rounded-3xl border border-border bg-card shadow-soft transition duration-200 hover:-translate-y-0.5 hover:border-primary/30 hover:shadow-float"
     >
       {cover ? (
@@ -27,6 +29,7 @@ export function ArticleCard({ a, locale }: { a: Card; locale: Locale }) {
         <ArticleCoverArt section={a.sectionSlug} seed={a.slug} />
       )}
       <div className="flex flex-1 flex-col gap-2 p-5">
+        {foreign && <span className="w-fit rounded-full border border-border px-2.5 py-0.5 text-xs font-semibold text-muted-foreground">{contentLocale === "en" ? "English" : "বাংলা"}</span>}
         <h3 className="text-lg leading-snug transition group-hover:text-primary">{a.title}</h3>
         {a.excerpt && <p className="line-clamp-2 text-[0.95rem] leading-relaxed text-muted-foreground">{a.excerpt}</p>}
         <p className="mt-auto flex items-center gap-2 pt-3 text-xs text-muted-foreground">

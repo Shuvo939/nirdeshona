@@ -9,7 +9,7 @@ import { EmptyArt, IconArt } from "@/components/illustrations/art";
 import { Icon } from "@/components/ui/icon";
 import { Eyebrow, HeroStats, PageHero } from "@/components/ui/page-hero";
 import { isSectionSlug } from "@/config/site";
-import { categoryCounts, getCategories, getCategory, getSection, listArticles } from "@/lib/content/queries";
+import { categoryCounts, getCategories, getCategory, getSection, listArticles, listOtherLanguage } from "@/lib/content/queries";
 import { formatNumber, isLocale, pick, type Locale } from "@/lib/i18n/config";
 import { getDict } from "@/lib/i18n/dict";
 import { cn, href } from "@/lib/utils";
@@ -46,10 +46,11 @@ export default async function CategoryPage({ params }: PageProps<"/[lang]/[secti
   const t = getDict(locale);
   const sectionName = pick(section, "name", locale);
   const name = pick(category, "name", locale);
-  const [siblings, counts, articles] = await Promise.all([
+  const [siblings, counts, articles, others] = await Promise.all([
     getCategories(section.id),
     categoryCounts(section.id, section.kind, locale),
     section.kind === "knowledge" ? listArticles({ locale, sectionId: section.id, categoryId: category.id, limit: 30 }) : Promise.resolve([]),
+    section.kind === "knowledge" ? listOtherLanguage({ locale, sectionId: section.id, categoryId: category.id, limit: 12 }) : Promise.resolve([]),
   ]);
   const unit = section.kind === "resource" ? t.section.docUnit : section.kind === "quotes" ? t.section.quoteUnit : t.section.articleUnit;
 
@@ -95,14 +96,29 @@ export default async function CategoryPage({ params }: PageProps<"/[lang]/[secti
           <DocumentList locale={locale} categoryId={category.id} />
         ) : section.kind === "quotes" ? (
           <QuoteList locale={locale} categoryId={category.id} />
-        ) : articles.length === 0 ? (
+        ) : articles.length === 0 && others.length === 0 ? (
           <EmptyArt title={t.section.emptyTitle} text={t.section.empty} />
         ) : (
-          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-            {articles.map((a) => (
-              <ArticleCard key={a.id} a={a} locale={locale} />
-            ))}
-          </div>
+          <>
+            {articles.length > 0 && (
+              <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+                {articles.map((a) => (
+                  <ArticleCard key={a.id} a={a} locale={locale} />
+                ))}
+              </div>
+            )}
+            {others.length > 0 && (
+              <section className={articles.length > 0 ? "mt-12" : undefined}>
+                <h2 className="text-2xl text-brand-deep">{t.section.otherLanguage}</h2>
+                <p className="mb-4 mt-1 text-sm text-muted-foreground">{t.section.otherLanguageText}</p>
+                <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+                  {others.map((a) => (
+                    <ArticleCard key={a.id} a={a} locale={locale} contentLocale={locale === "bn" ? "en" : "bn"} />
+                  ))}
+                </div>
+              </section>
+            )}
+          </>
         )}
       </div>
     </>

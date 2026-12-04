@@ -83,13 +83,13 @@ database, the live pages, the deploy logs and all earlier requests.
 
 ## 5. Phase A — Make what exists solid (next, in this order)
 
-### Step 4 — Repair & visibility (PR #16 + one more PR)
+### Step 4 — Repair & visibility ✅ (PR #16 + PR #18)
 PR #16 (done):
 - The tag cache is always on, so edits, publishing and comments refresh cached pages at once.
 - Comments load live for every reader.
 - The course catalog shows every published course, with a language badge.
 
-Next PR:
+PR #18 (done; a moderation queue for comment reports arrives with the comment rebuild in Step 6):
 - **Admin "Waiting for you" panel:** articles in review (with the expert-review approve button and reviewer name), pending comment reports, inbox, written answers to grade, and later writer applications.
 - **Visible-status help:** each admin list shows *where* an item appears ("Published · shown on /en only", "In review · hidden until an expert approves") with a "View on site" link.
 - **Cross-language visibility for articles:** section and category pages show the reader's language first, then "Also in English / বাংলায়ও আছে" items with a badge. The search and home lists do the same.

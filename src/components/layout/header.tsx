@@ -54,8 +54,8 @@ export async function Header({ locale }: { locale: Locale }) {
       </a>
       <NavProgress />
       <header className="sticky top-0 z-40 border-b print:hidden border-border/80 bg-background/85 backdrop-blur-md supports-[backdrop-filter]:bg-background/75">
-        <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-1 px-2.5 sm:gap-2 sm:px-4 lg:gap-6">
-          <div className="flex items-center gap-1 lg:hidden">
+        <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-1 px-2.5 sm:gap-2 sm:px-4 xl:gap-4">
+          <div className="flex items-center gap-1 xl:hidden">
             <MobileMenu
               locale={locale}
               sections={drawer}
@@ -88,12 +88,12 @@ export async function Header({ locale }: { locale: Locale }) {
             <span className="brand-name font-display text-[1.2rem] leading-none text-brand-deep sm:text-[1.35rem]">{t.brand}</span>
           </Link>
 
-          <nav className="relative hidden flex-1 items-center justify-center gap-0.5 lg:flex" aria-label="main">
+          <nav className="relative hidden flex-1 items-center justify-center gap-0.5 xl:flex" aria-label="main">
             {sections.map((s) => (
               <div key={s.slug} className="group">
                 <Link
                   href={href(locale, `/${s.slug}`)}
-                  className="flex items-center gap-1 rounded-full px-3 py-2 text-[0.95rem] font-medium text-foreground/80 transition hover:bg-muted hover:text-primary"
+                  className="flex items-center gap-1 whitespace-nowrap rounded-full px-2.5 py-2 text-[0.93rem] font-medium text-foreground/80 transition hover:bg-muted hover:text-primary"
                 >
                   {bn ? s.nameBn : s.nameEn}
                   {s.categories.length > 0 && <ChevronDown className="size-3.5 opacity-60 transition group-hover:rotate-180" />}
@@ -103,7 +103,7 @@ export async function Header({ locale }: { locale: Locale }) {
             ))}
             <Link
               href={href(locale, "/courses")}
-              className="flex items-center gap-1.5 rounded-full px-3 py-2 text-[0.95rem] font-medium text-foreground/80 transition hover:bg-muted hover:text-primary"
+              className="flex items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 py-2 text-[0.93rem] font-medium text-foreground/80 transition hover:bg-muted hover:text-primary"
             >
               <GraduationCap className="size-4" /> {t.nav.courses}
             </Link>

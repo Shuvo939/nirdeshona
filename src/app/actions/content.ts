@@ -117,6 +117,26 @@ export async function saveArticle(_p: ActionState, form: FormData): Promise<Acti
   return { ok: true, id: id! };
 }
 
+/**
+ * Expert-review approval (admin+): publishes an article that is waiting in "review" and records
+ * who checked it. Editors can't do this for health/legal content.
+ */
+export async function approveArticle(id: string): Promise<ActionState> {
+  const user = await actionUser("admin");
+  if (!z.uuid().safeParse(id).success) return { error: "Not found" };
+  const [row] = await db.select({ status: articles.status, title: articles.title, publishedAt: articles.publishedAt }).from(articles).where(eq(articles.id, id));
+  if (!row) return { error: "Not found" };
+  if (row.status !== "review") return { error: "This article is not waiting for review" };
+  const now = new Date();
+  await db
+    .update(articles)
+    .set({ status: "published", reviewedBy: user.id, reviewedAt: now, publishedAt: row.publishedAt ?? now, updatedAt: now })
+    .where(eq(articles.id, id));
+  await logActivity(user.id, "article.approve", { type: "article", id }, { title: row.title });
+  refresh();
+  return { ok: true };
+}
+
 export async function deleteArticle(id: string): Promise<ActionState> {
   const user = await actionUser("editor");
   const [row] = await db.delete(articles).where(eq(articles.id, id)).returning({ title: articles.title });

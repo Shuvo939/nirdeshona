@@ -87,7 +87,7 @@ export function MobileMenu({
   const isActive = (h: string) => pathname === h || pathname.startsWith(`${h}/`);
 
   const drawer = (
-    <div className={cn("fixed inset-0 z-[60] lg:hidden", !open && "pointer-events-none")} role="dialog" aria-modal="true" aria-label={labels.menu} aria-hidden={!open}>
+    <div className={cn("fixed inset-0 z-[60] xl:hidden", !open && "pointer-events-none")} role="dialog" aria-modal="true" aria-label={labels.menu} aria-hidden={!open}>
       <button
         type="button"
         aria-label={labels.close}

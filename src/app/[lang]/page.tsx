@@ -175,11 +175,11 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
                   </div>
                 )}
                 <div className="mt-auto flex flex-wrap items-center gap-4 pt-5">
-                  <Link href={href(locale, p.href)} className="inline-flex items-center gap-1.5 text-sm font-semibold text-primary">
+                  <Link href={href(locale, p.href)} className="inline-flex min-h-10 items-center gap-1.5 text-sm font-semibold text-primary">
                     {t.ui.viewAll} <ArrowRight className="size-4 transition group-hover:translate-x-0.5" />
                   </Link>
                   {"extra" in p && (
-                    <Link href={href(locale, p.extra.href)} className="inline-flex items-center gap-1.5 text-sm font-semibold text-primary">
+                    <Link href={href(locale, p.extra.href)} className="inline-flex min-h-10 items-center gap-1.5 text-sm font-semibold text-primary">
                       {bn ? p.extra.titleBn : p.extra.titleEn} <ArrowRight className="size-4" />
                     </Link>
                   )}
@@ -293,7 +293,7 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
           ) : (
             <p className="rounded-2xl bg-muted p-5 text-sm text-muted-foreground">{t.documents.empty}</p>
           )}
-          <Link href={href(locale, "/documents")} className="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-primary">
+          <Link href={href(locale, "/documents")} className="mt-4 inline-flex min-h-10 items-center gap-1.5 text-sm font-semibold text-primary">
             {t.ui.viewAll} <ArrowRight className="size-4" />
           </Link>
         </div>

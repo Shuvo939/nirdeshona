@@ -70,6 +70,7 @@ export async function listArticlesAdmin(f: { sectionId?: string; status?: string
       categorySlug: categories.slug,
       categoryName: categories.nameEn,
       author: users.name,
+      expertReview: sections.requiresExpertReview,
     })
     .from(articles)
     .innerJoin(sections, eq(sections.id, articles.sectionId))
@@ -466,4 +467,24 @@ export async function searchExercises(q: string) {
     .where(and(ne(exercises.status, "archived"), q ? or(ilike(exercises.title, like(q)), ilike(exercises.slug, like(q))) : undefined))
     .orderBy(desc(exercises.updatedAt))
     .limit(20);
+}
+
+/** Articles waiting for a decision (expert review or editor), oldest first. */
+export async function articlesAwaitingReview(limit = 10) {
+  return db
+    .select({
+      id: articles.id,
+      title: articles.title,
+      locale: articles.locale,
+      updatedAt: articles.updatedAt,
+      sectionName: sections.nameEn,
+      expertReview: sections.requiresExpertReview,
+      author: users.name,
+    })
+    .from(articles)
+    .innerJoin(sections, eq(sections.id, articles.sectionId))
+    .leftJoin(users, eq(users.id, articles.authorId))
+    .where(eq(articles.status, "review"))
+    .orderBy(asc(articles.updatedAt))
+    .limit(limit);
 }

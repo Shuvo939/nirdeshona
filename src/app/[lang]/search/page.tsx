@@ -58,10 +58,13 @@ export default async function SearchPage({ params, searchParams }: PageProps<"/[
               <ul className="flex flex-col gap-3">
                 {hits.map((h) => (
                   <li key={`${h.kind}-${h.id}`}>
-                    <Link href={href(lang, h.path)} className="group flex gap-4 rounded-3xl border border-border bg-card p-5 shadow-soft transition hover:border-primary/30">
+                    <Link href={href(h.lang, h.path)} className="group flex gap-4 rounded-3xl border border-border bg-card p-5 shadow-soft transition hover:border-primary/30">
                       <span className="grid size-11 shrink-0 place-items-center rounded-2xl bg-secondary text-primary">{icons[h.kind]}</span>
                       <span className="min-w-0">
-                        <span className="text-xs font-medium text-muted-foreground">{t.ui.kinds[h.kind]}</span>
+                        <span className="text-xs font-medium text-muted-foreground">
+                          {t.ui.kinds[h.kind]}
+                          {h.lang !== lang && <span className="ml-2 rounded-full border border-border px-2 py-0.5">{h.lang === "en" ? "English" : "বাংলা"}</span>}
+                        </span>
                         <span className="block text-lg font-semibold leading-snug group-hover:text-primary">{h.title}</span>
                         {h.snippet && <span className="mt-1 line-clamp-2 block text-[0.95rem] text-muted-foreground">{h.snippet}</span>}
                       </span>
