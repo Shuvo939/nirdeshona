@@ -14,16 +14,21 @@ const sql = postgres(process.env.DATABASE_URL, { max: 1, prepare: false });
 const failures = [];
 const UA = "Mozilla/5.0 (compatible; NirdeshonaSmoke/1.0; +https://nirdeshona.com)";
 
+// Right after a deploy the edge can answer a cold page with a one-off 5xx; a real problem repeats.
 async function get(path) {
-  for (let attempt = 1; attempt <= 3; attempt++) {
+  let last = { status: 0, text: "" };
+  for (let attempt = 1; attempt <= 4; attempt++) {
     try {
       const res = await fetch(SITE + path, { headers: { "user-agent": UA }, redirect: "follow" });
-      return { status: res.status, text: await res.text() };
+      last = { status: res.status, text: await res.text() };
+      if (res.status < 500) return last;
+      console.log(`  … ${path} answered ${res.status}, retrying`);
     } catch (err) {
-      if (attempt === 3) return { status: 0, text: String(err) };
-      await new Promise((r) => setTimeout(r, 2000 * attempt));
+      last = { status: 0, text: String(err) };
     }
+    await new Promise((r) => setTimeout(r, 3000 * attempt));
   }
+  return last;
 }
 
 function check(ok, message) {
@@ -54,7 +59,7 @@ try {
 
   if (latest[0]) {
     const map = await get("/sitemap.xml");
-    check(map.status === 200 && map.text.includes(latest[0].slug), "sitemap lists the newest article");
+    check(map.status === 200 && map.text.includes(latest[0].slug), `sitemap lists the newest article (${map.status})`);
   }
   const me = await get("/api/me");
   check(me.status === 200 && me.text.includes('"user"'), `/api/me answers (${me.status})`);

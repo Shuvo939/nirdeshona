@@ -12,7 +12,7 @@ import { Icon } from "@/components/ui/icon";
 import { Eyebrow, PageHero } from "@/components/ui/page-hero";
 import { isSectionSlug } from "@/config/site";
 import { ViewBeacon } from "@/components/content/view-beacon";
-import { getArticle, getCategory, getSection, relatedArticles } from "@/lib/content/queries";
+import { getArticle, publishedArticlePaths, getCategory, getSection, relatedArticles } from "@/lib/content/queries";
 import { countComments, listComments } from "@/lib/community/comments";
 import { reactionSummary } from "@/lib/community/reactions";
 import { extractToc } from "@/lib/content/toc";
@@ -25,8 +25,10 @@ import { href } from "@/lib/utils";
 // when an editor saves). Everything about the viewer loads in the browser.
 export const revalidate = 600;
 
-export function generateStaticParams() {
-  return [];
+// Published articles are rendered at build time (Node, no CPU limit), so right after a deploy no reader
+// waits for — or gets a 503 from — a cold render on the Worker. New ones render on first visit.
+export async function generateStaticParams({ params }: { params: { lang: string } }) {
+  return (await publishedArticlePaths()).filter((p) => p.lang === params.lang).map(({ section, category, slug }) => ({ section, category, slug }));
 }
 
 async function load(lang: string, section: string, slug: string) {
