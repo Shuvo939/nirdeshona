@@ -1,6 +1,6 @@
 import "server-only";
 
-import { and, asc, count, desc, eq, ilike, inArray, or, sql, type SQL } from "drizzle-orm";
+import { and, asc, count, desc, eq, ilike, inArray, ne, or, sql, type SQL } from "drizzle-orm";
 
 import { db } from "@/lib/db";
 import {
@@ -18,6 +18,8 @@ import {
   courses,
   enrollments,
   documents,
+  exerciseAttempts,
+  exercises,
   examAttempts,
   examQuestions,
   exams,
@@ -417,4 +419,51 @@ export async function quizExamOptions() {
     .where(eq(exams.custom, false))
     .orderBy(asc(exams.title))
     .limit(500);
+}
+
+/* ------------------------------------------------------------------ exercises */
+
+export async function listExercisesAdmin(f: { q?: string; kind?: string; status?: string; page: number }) {
+  const where: SQL[] = [];
+  if (f.q) where.push(or(ilike(exercises.title, like(f.q)), ilike(exercises.slug, like(f.q)))!);
+  if (f.kind) where.push(eq(exercises.kind, f.kind as never));
+  if (f.status) where.push(eq(exercises.status, f.status as never));
+  const attempts = db
+    .select({ exerciseId: exerciseAttempts.exerciseId, n: count().as("n") })
+    .from(exerciseAttempts)
+    .groupBy(exerciseAttempts.exerciseId)
+    .as("a");
+  const rows = await db
+    .select({
+      id: exercises.id,
+      slug: exercises.slug,
+      title: exercises.title,
+      kind: exercises.kind,
+      status: exercises.status,
+      settings: exercises.settings,
+      updatedAt: exercises.updatedAt,
+      attempts: sql<number>`coalesce(${attempts.n}, 0)::int`,
+    })
+    .from(exercises)
+    .leftJoin(attempts, eq(attempts.exerciseId, exercises.id))
+    .where(where.length ? and(...where) : undefined)
+    .orderBy(desc(exercises.updatedAt))
+    .limit(PAGE + 1)
+    .offset((f.page - 1) * PAGE);
+  return paged(rows);
+}
+
+export async function getExerciseAdmin(id: string) {
+  const [row] = await db.select().from(exercises).where(eq(exercises.id, id));
+  return row ?? null;
+}
+
+/** For the Markdown editor's "insert exercise" picker. */
+export async function searchExercises(q: string) {
+  return db
+    .select({ slug: exercises.slug, title: exercises.title, kind: exercises.kind, status: exercises.status })
+    .from(exercises)
+    .where(and(ne(exercises.status, "archived"), q ? or(ilike(exercises.title, like(q)), ilike(exercises.slug, like(q))) : undefined))
+    .orderBy(desc(exercises.updatedAt))
+    .limit(20);
 }

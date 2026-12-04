@@ -49,6 +49,15 @@ External: Resend → Brevo (email) · Gemini → DeepSeek → Groq (AI grading)
 - A page that reads the session (dashboard, exams, courses, admin, login) stays dynamic.
 - `proxy.ts` answers scanner paths (`wp-admin`, `.php`, `.env` …) with a bare 404 before any rendering.
 
+### Interactive exercises (`lib/exercises`, `components/exercises`)
+- Authors write short plain text per type (`syntax.ts`); `parse.ts` turns it into `data` (stored with the source).
+  `::exercise[slug]` on its own line in an article or lesson embeds it (`RichMarkdown` loads all embeds in one query).
+- Practice blocks get `data` and check in the browser (`check.ts`), costing no Worker CPU. Assessed blocks get only an
+  answer-free `view` (`view.ts`); `POST /api/exercises/<id>/attempt` checks on the server with the same `check.ts`.
+- The frame is in the cached HTML; the interactive part loads when scrolled near (one lazy chunk per block type).
+- Signed-in attempts go to `exercise_attempts` (score, per-item marks for "most often wrong"); guests keep their best
+  score and try count in localStorage. An exercise with attempts is archived, never deleted.
+
 ### Views and logs
 - **Unique views:** the page fires `POST /api/view` from the browser (`ViewBeacon`). The server ignores bots
   (`lib/bots.ts`), hashes IP + user agent + Dhaka day with `AUTH_SECRET` and inserts into `view_hits`;

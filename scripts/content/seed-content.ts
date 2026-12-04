@@ -7,13 +7,18 @@ import type { PostgresJsDatabase } from "drizzle-orm/postgres-js";
 
 import * as s from "../../src/lib/db/schema";
 
+import { parseExercise } from "../../src/lib/exercises/parse";
+import { readSettings } from "../../src/lib/exercises/settings";
+
 import { EDUCATION } from "./articles-education";
 import { ENGLISH } from "./articles-en";
 import { HEALTH } from "./articles-health";
 import { LEGAL } from "./articles-legal";
 import { PERSPECTIVE } from "./articles-perspective";
+import { PRACTICE } from "./articles-practice";
 import { COURSES } from "./courses";
 import { EXAMS, type SeedQuestion } from "./exams";
+import { EXERCISES } from "./exercises";
 import { DOCUMENTS, QUOTES } from "./quotes-docs";
 
 type DB = PostgresJsDatabase<typeof s>;
@@ -34,7 +39,7 @@ async function catId(db: DB, section: string, category: string) {
 }
 
 async function articles(db: DB, authorId: string | null) {
-  const all = [...EDUCATION, ...HEALTH, ...PERSPECTIVE, ...LEGAL, ...ENGLISH];
+  const all = [...EDUCATION, ...HEALTH, ...PERSPECTIVE, ...LEGAL, ...ENGLISH, ...PRACTICE];
   let added = 0;
   for (const [i, a] of all.entries()) {
     const ids = await catId(db, a.section, a.category);
@@ -226,9 +231,37 @@ async function courses(db: DB, ownerId: string | null) {
   console.log(`✓ courses: ${added} new (${COURSES.length} in the library)`);
 }
 
+async function exercises(db: DB, ownerId: string | null) {
+  let added = 0;
+  for (const e of EXERCISES) {
+    const p = parseExercise(e.kind, e.source);
+    if (!p.ok) throw new Error(`exercise ${e.slug}: ${p.error}`);
+    const res = await db
+      .insert(s.exercises)
+      .values({
+        slug: e.slug,
+        title: e.title,
+        kind: e.kind,
+        source: e.source,
+        data: p.data,
+        settings: readSettings(e.settings ?? {}),
+        explanation: e.explanation ?? null,
+        tags: e.tags ?? [],
+        status: "published",
+        createdBy: ownerId,
+        updatedBy: ownerId,
+      })
+      .onConflictDoNothing()
+      .returning({ id: s.exercises.id });
+    added += res.length;
+  }
+  console.log(`✓ exercises: ${added} new (${EXERCISES.length} in the library)`);
+}
+
 export async function seedContent(db: DB) {
   // Content is credited to the first super admin (if one exists yet).
   const [owner] = await db.select({ id: s.users.id }).from(s.users).where(eq(s.users.role, "super_admin")).orderBy(asc(s.users.createdAt)).limit(1);
+  await exercises(db, owner?.id ?? null);
   await articles(db, owner?.id ?? null);
   await quotes(db);
   await documents(db);

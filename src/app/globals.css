@@ -294,3 +294,16 @@ html[data-account="in"] .acct-out {
     display: none;
   }
 }
+
+/* Interactive exercises embedded in articles and lessons (components/exercises). */
+.prose-nd > .nd-ex {
+  margin: 2.2rem 0;
+}
+.prose-nd .nd-ex ul,
+.prose-nd .nd-ex ol {
+  list-style: none;
+  padding-left: 0;
+}
+.prose-nd .nd-ex li {
+  margin: 0;
+}

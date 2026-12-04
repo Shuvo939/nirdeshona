@@ -5,8 +5,11 @@ import { useRef, useState } from "react";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 
+import { EMBED_LINE } from "@/lib/exercises/embed";
 import { publicUrl } from "@/lib/storage/url";
 import { uploadFile } from "@/lib/upload-client";
+
+import { ExercisePicker } from "./exercise-picker";
 
 /** Markdown textarea with a small toolbar, image upload (R2) and a live preview. */
 export function MarkdownEditor({ name, defaultValue = "", folder = "articles", rows = 18 }: { name: string; defaultValue?: string; folder?: string; rows?: number }) {
@@ -82,6 +85,7 @@ export function MarkdownEditor({ name, defaultValue = "", folder = "articles", r
         <button type="button" title="Image" aria-label="Insert image" disabled={preview || busy} onClick={() => file.current?.click()} className="grid size-8 place-items-center rounded-lg hover:bg-card disabled:opacity-40">
           <ImagePlus className="size-4" />
         </button>
+        <ExercisePicker disabled={preview} onPick={(slug) => wrap(`\n\n::exercise[${slug}]\n\n`)} />
         <input ref={file} type="file" hidden accept="image/jpeg,image/png,image/webp" onChange={onImage} />
         <span className="flex-1" />
         {busy && <span className="text-xs text-muted-foreground">Uploading…</span>}
@@ -105,6 +109,16 @@ export function MarkdownEditor({ name, defaultValue = "", folder = "articles", r
             components={{
               // eslint-disable-next-line @next/next/no-img-element
               img: ({ src, alt }) => <img src={typeof src === "string" ? (publicUrl(src) ?? "") : ""} alt={alt ?? ""} className="rounded-2xl" />,
+              p: ({ children }) => {
+                const m = typeof children === "string" ? children.trim().match(EMBED_LINE) : null;
+                return m ? (
+                  <span className="my-4 flex items-center gap-2 rounded-2xl border-2 border-dashed border-primary/40 bg-secondary/40 px-4 py-3 text-sm font-semibold text-primary">
+                    🧩 Exercise “{m[1]}” — shown interactive on the page
+                  </span>
+                ) : (
+                  <p>{children}</p>
+                );
+              },
             }}
           >
             {value}
