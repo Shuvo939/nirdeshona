@@ -119,6 +119,19 @@ export function listOtherLanguage(opts: { locale: Locale; sectionId?: string; ca
   );
 }
 
+/** Every published article's URL parts, for prerendering at build time (so no reader gets a cold render). */
+export async function publishedArticlePaths(limit = 500) {
+  const rows = await db
+    .select({ lang: articles.locale, section: sections.slug, category: categories.slug, slug: articles.slug })
+    .from(articles)
+    .innerJoin(sections, eq(sections.id, articles.sectionId))
+    .leftJoin(categories, eq(categories.id, articles.categoryId))
+    .where(eq(articles.status, "published"))
+    .orderBy(desc(articles.publishedAt))
+    .limit(limit);
+  return rows.map((r) => ({ lang: r.lang, section: r.section, category: r.category ?? "general", slug: r.slug }));
+}
+
 export const getArticle = cache((locale: Locale, slug: string) =>
   safe(null, async () => {
     const [row] = await db
