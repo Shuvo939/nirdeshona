@@ -15,6 +15,7 @@ import {
   examAttempts,
   exerciseAttempts,
   exercises,
+  courseWishlist,
   lessonNotes,
   lessonProgress,
   levels,
@@ -47,6 +48,7 @@ export type CourseCard = {
   subjectEn: string | null;
   featured: boolean;
   locale?: string;
+  category?: string;
 };
 
 const cardSelect = {
@@ -68,9 +70,12 @@ const cardSelect = {
   subjectEn: subjects.nameEn,
   featured: courses.featured,
   locale: courses.locale,
+  category: courses.category,
 };
 
-export type CourseFilter = { difficulty?: string; levelId?: string; q?: string };
+export const COURSE_CATEGORIES = ["basic", "school", "admission", "jobs", "skills"] as const;
+export type CourseCategory = (typeof COURSE_CATEGORIES)[number];
+export type CourseFilter = { difficulty?: string; levelId?: string; q?: string; category?: string };
 
 export async function listCourses(locale: string, f: CourseFilter = {}, limit = 60): Promise<CourseCard[]> {
   try {
@@ -86,6 +91,7 @@ export async function listCourses(locale: string, f: CourseFilter = {}, limit = 
           eq(courses.status, "published"),
           f.difficulty === "beginner" || f.difficulty === "intermediate" || f.difficulty === "advanced" ? eq(courses.difficulty, f.difficulty) : undefined,
           f.levelId ? eq(courses.levelId, f.levelId) : undefined,
+          f.category && (COURSE_CATEGORIES as readonly string[]).includes(f.category) ? eq(courses.category, f.category as CourseCategory) : undefined,
           q ? sql`(${courses.title} ilike ${"%" + q + "%"} or ${courses.subtitle} ilike ${"%" + q + "%"})` : undefined,
         ),
       )
@@ -338,4 +344,86 @@ export async function quizScores(userId: string, examIds: string[]) {
     .where(and(eq(examAttempts.userId, userId), inArray(examAttempts.examId, examIds), eq(examAttempts.status, "graded")))
     .groupBy(examAttempts.examId);
   return new Map(rows.map((r) => [r.examId, r.pct]));
+}
+
+/* ------------------------------------------------------------------ wishlist */
+
+export async function isWishlisted(userId: string, courseId: string) {
+  const [r] = await db.select({ c: courseWishlist.courseId }).from(courseWishlist).where(and(eq(courseWishlist.userId, userId), eq(courseWishlist.courseId, courseId)));
+  return !!r;
+}
+
+export async function setWishlist(userId: string, courseId: string, on: boolean) {
+  if (on) await db.insert(courseWishlist).values({ userId, courseId }).onConflictDoNothing();
+  else await db.delete(courseWishlist).where(and(eq(courseWishlist.userId, userId), eq(courseWishlist.courseId, courseId)));
+}
+
+export async function myWishlist(userId: string) {
+  return db
+    .select({ id: courses.id, slug: courses.slug, title: courses.title, subtitle: courses.subtitle, coverKey: courses.coverKey, locale: courses.locale })
+    .from(courseWishlist)
+    .innerJoin(courses, eq(courses.id, courseWishlist.courseId))
+    .where(and(eq(courseWishlist.userId, userId), eq(courses.status, "published")))
+    .orderBy(desc(courseWishlist.createdAt))
+    .limit(12);
+}
+
+/* ------------------------------------------------------------------ statistics */
+
+/** One learner's numbers in one course (the "my progress" page and its summary PDF). */
+export async function learnerStats(userId: string, courseId: string, curriculum: Curriculum) {
+  const lessons = curriculum.flatMap((m) => m.lessons);
+  const quizExamIds = lessons.filter((l) => l.kind === "quiz" && l.examId).map((l) => l.examId!);
+  const [done, scores, [notes], [attempts]] = await Promise.all([
+    completedLessonIds(userId, courseId),
+    quizScores(userId, quizExamIds),
+    db
+      .select({ n: count() })
+      .from(lessonNotes)
+      .where(and(eq(lessonNotes.userId, userId), inArray(lessonNotes.lessonId, lessons.length ? lessons.map((l) => l.id) : ["00000000-0000-0000-0000-000000000000"]))),
+    quizExamIds.length
+      ? db.select({ n: count() }).from(examAttempts).where(and(eq(examAttempts.userId, userId), inArray(examAttempts.examId, quizExamIds)))
+      : Promise.resolve([{ n: 0 }]),
+  ]);
+  const minutesDone = lessons.filter((l) => done.has(l.id)).reduce((s, l) => s + l.minutes, 0);
+  const minutesTotal = lessons.reduce((s, l) => s + l.minutes, 0);
+  return { done, scores, notes: notes?.n ?? 0, quizAttempts: attempts?.n ?? 0, minutesDone, minutesTotal, total: lessons.length };
+}
+
+/** Instructor analytics: how far learners get, lesson by lesson, and how quizzes go. */
+export async function courseAnalytics(courseId: string, passPercent: number) {
+  const curriculum = await getCurriculum(courseId);
+  const lessons = curriculum.flatMap((m) => m.lessons);
+  const [[totals], perLesson] = await Promise.all([
+    db.execute<{ enrolled: number; finished: number; started: number; active7: number }>(sql`
+      select count(*)::int as enrolled,
+             count(*) filter (where completed_at is not null)::int as finished,
+             count(*) filter (where exists (select 1 from lesson_progress p where p.course_id = e.course_id and p.user_id = e.user_id))::int as started,
+             count(*) filter (where last_seen_at > now() - interval '7 days')::int as active7
+      from enrollments e where e.course_id = ${courseId}`),
+    db.select({ lessonId: lessonProgress.lessonId, n: count() }).from(lessonProgress).where(eq(lessonProgress.courseId, courseId)).groupBy(lessonProgress.lessonId),
+  ]);
+  const doneBy = new Map(perLesson.map((r) => [r.lessonId, r.n]));
+  const quizIds = lessons.filter((l) => l.kind === "quiz" && l.examId).map((l) => l.examId!);
+  const quiz = quizIds.length
+    ? await db
+        .select({
+          examId: examAttempts.examId,
+          attempts: count(),
+          avg: sql<number | null>`round(avg(case when ${examAttempts.maxScore} > 0 then ${examAttempts.totalScore} / ${examAttempts.maxScore} * 100 end))::int`,
+          passed: sql<number>`count(*) filter (where ${examAttempts.maxScore} > 0 and ${examAttempts.totalScore} / ${examAttempts.maxScore} * 100 >= ${passPercent})::int`,
+        })
+        .from(examAttempts)
+        .innerJoin(enrollments, and(eq(enrollments.userId, examAttempts.userId), eq(enrollments.courseId, courseId)))
+        .where(and(inArray(examAttempts.examId, quizIds), eq(examAttempts.status, "graded")))
+        .groupBy(examAttempts.examId)
+    : [];
+  const quizBy = new Map(quiz.map((q) => [q.examId, q]));
+  return {
+    enrolled: totals?.enrolled ?? 0,
+    started: totals?.started ?? 0,
+    finished: totals?.finished ?? 0,
+    active7: totals?.active7 ?? 0,
+    lessons: lessons.map((l) => ({ id: l.id, title: l.title, kind: l.kind, done: doneBy.get(l.id) ?? 0, quiz: l.examId ? (quizBy.get(l.examId) ?? null) : null })),
+  };
 }

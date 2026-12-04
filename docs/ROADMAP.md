@@ -99,7 +99,7 @@ PR #18 (done; a moderation queue for comment reports arrives with the comment re
 
 Done when: anything published or commented is visible to a guest within seconds; no published item is hidden without the admin saying why.
 
-### Step 5 — Courses complete (Udemy-like) — 3 PRs
+### Step 5 — Courses complete (Udemy-like) ✅ (PR #20, #21, #22)
 1. **Player:**
    - The quiz lesson runs *inside* the course (the exam runner embedded in the lesson, with the result and a retry, and the pass mark counted for progress); exercise blocks can be required to pass.
    - Curriculum as a bottom sheet on mobile, with search.
@@ -112,7 +112,7 @@ Done when: anything published or commented is visible to a guest within seconds;
    - QR code to the verify page, "Add to LinkedIn", and a list on the profile.
    - Course summary PDF (moved to part 3, with the learner's course statistics page).
 3. **Catalog & statistics:**
-   - Categories (Basic, Class 9–12, Admission, Skills), wishlist, one review per learner, reminders.
+   - Categories (Basic, Class 9–12, Admission, Jobs, Skills), wishlist, one review per learner. Study reminders move to Step 9 (email and notification preferences).
    - A course statistics page for the learner (lessons and quizzes done, time, downloads, comments).
    - Instructor analytics (drop-off per lesson, quiz pass rates).
 

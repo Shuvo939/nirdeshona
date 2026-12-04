@@ -1,10 +1,10 @@
 "use client";
 
-import { Check, Loader2, Star } from "lucide-react";
+import { Check, Heart, Loader2, Star } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 
-import { enrollCourse, reviewCourse } from "@/app/actions/courses";
+import { enrollCourse, reviewCourse, toggleWishlist } from "@/app/actions/courses";
 import { cn } from "@/lib/utils";
 
 export function EnrollButton({ courseId, label, busyLabel, firstLessonHref, loginHref, className }: { courseId: string; label: string; busyLabel: string; firstLessonHref: string; loginHref: string; className?: string }) {
@@ -75,5 +75,34 @@ export function ReviewForm({ courseId, initial, labels }: { courseId: string; in
         )}
       </div>
     </div>
+  );
+}
+
+/** "Save for later" heart on a course page (signed-in learners; guests are sent to log in). */
+export function WishlistButton({ courseId, initial, loginHref, signedIn, labels }: { courseId: string; initial: boolean; loginHref: string; signedIn: boolean; labels: { add: string; saved: string } }) {
+  const [on, setOn] = useState(initial);
+  const [pending, start] = useTransition();
+  const router = useRouter();
+  return (
+    <button
+      type="button"
+      aria-pressed={on}
+      disabled={pending}
+      onClick={() => {
+        if (!signedIn) return router.push(loginHref);
+        const next = !on;
+        setOn(next);
+        start(async () => {
+          const r = await toggleWishlist(courseId, next);
+          if (r.error) setOn(!next);
+        });
+      }}
+      className={cn(
+        "inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-full border px-5 text-sm font-semibold transition",
+        on ? "border-danger/30 bg-danger-soft text-danger" : "border-border bg-card hover:border-primary",
+      )}
+    >
+      <Heart className={cn("size-4", on && "fill-current")} /> {on ? labels.saved : labels.add}
+    </button>
   );
 }

@@ -11,6 +11,7 @@ export type SeedCourse = {
   subtitle: string;
   description: string;
   difficulty: "beginner" | "intermediate" | "advanced";
+  category?: "basic" | "school" | "admission" | "jobs" | "skills";
   level?: string;
   subject?: string;
   featured?: boolean;
@@ -24,6 +25,7 @@ export type SeedCourse = {
 
 const SSC_MATH: SeedCourse = {
   slug: "ssc-math-foundation",
+  category: "school",
   locale: "bn",
   title: "এসএসসি গণিত: ভিত্তি মজবুত করুন",
   subtitle: "বীজগণিত, জ্যামিতি আর শতকরা — ছোট ছোট লেসন, প্রতিটি অধ্যায় শেষে কুইজ।",
@@ -262,6 +264,7 @@ n বাহুবিশিষ্ট বহুভুজের অন্তঃস�
 
 const JOB_PREP: SeedCourse = {
   slug: "job-exam-preparation",
+  category: "jobs",
   locale: "bn",
   title: "চাকরির পরীক্ষার প্রস্তুতি: শুরু থেকে",
   subtitle: "পরিকল্পনা, সাধারণ জ্ঞান, বাংলা, ইংরেজি আর মানসিক দক্ষতা — প্রতিটি অংশে অনুশীলন কুইজ।",
@@ -427,6 +430,7 @@ OMR পূরণে ভুল খুব দামি। প্রতি ২০�
 
 const DIGITAL_SAFETY: SeedCourse = {
   slug: "digital-safety-basics",
+  category: "basic",
   locale: "bn",
   title: "ডিজিটাল নিরাপত্তা: নিজেকে ও পরিবারকে সুরক্ষিত রাখুন",
   subtitle: "পাসওয়ার্ড, টু-ফ্যাক্টর, প্রতারণা চেনা, সোশ্যাল মিডিয়া আর AI — প্রতিদিনের জন্য সহজ নিয়ম।",
@@ -620,6 +624,7 @@ AI দিয়ে এখন কারও চেহারা বা কণ্ঠ
 
 const STUDY_SKILLS: SeedCourse = {
   slug: "study-smart",
+  category: "skills",
   locale: "bn",
   title: "স্মার্ট পড়াশোনা: কম সময়ে বেশি মনে রাখা",
   subtitle: "গবেষণা-সমর্থিত কৌশল — মনে করার চর্চা, বিরতি দিয়ে রিভিশন, মনোযোগ আর পরীক্ষার দিনের প্রস্তুতি।",
@@ -746,6 +751,7 @@ const STUDY_SKILLS: SeedCourse = {
 
 const ENGLISH_GRAMMAR: SeedCourse = {
   slug: "english-grammar-essentials",
+  category: "basic",
   locale: "en",
   title: "English Grammar Essentials",
   subtitle: "Tenses, agreement, articles and prepositions — the rules that cost the most marks, with a quiz at the end.",

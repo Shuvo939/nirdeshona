@@ -10,6 +10,8 @@ import { exams, levels, subjects } from "./exam";
 
 export const courseStatus = pgEnum("course_status", ["draft", "published", "archived"]);
 export const courseLevel = pgEnum("course_level", ["beginner", "intermediate", "advanced"]);
+/** Catalog shelves: Basic (Bangla, English, technology), Class 9–12, Admission, Jobs, Skills. */
+export const courseCategory = pgEnum("course_category", ["basic", "school", "admission", "jobs", "skills"]);
 export const lessonKind = pgEnum("lesson_kind", ["text", "video", "pdf", "quiz"]);
 
 export const courses = pgTable(
@@ -25,6 +27,7 @@ export const courses = pgTable(
     levelId: uuid().references(() => levels.id, { onDelete: "set null" }),
     subjectId: uuid().references(() => subjects.id, { onDelete: "set null" }),
     difficulty: courseLevel().notNull().default("beginner"),
+    category: courseCategory().notNull().default("basic"),
     status: courseStatus().notNull().default("draft"),
     instructorId: text().references(() => users.id, { onDelete: "set null" }),
     instructorName: text(), // shown when the instructor has no account here
@@ -168,4 +171,19 @@ export const certificates = pgTable(
     issuedAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
   },
   (t) => [uniqueIndex().on(t.serial), uniqueIndex().on(t.userId, t.courseId)],
+);
+
+/** Courses a learner saved for later (wishlist). */
+export const courseWishlist = pgTable(
+  "course_wishlist",
+  {
+    userId: text()
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    courseId: uuid()
+      .notNull()
+      .references(() => courses.id, { onDelete: "cascade" }),
+    createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [primaryKey({ columns: [t.userId, t.courseId] })],
 );

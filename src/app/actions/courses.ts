@@ -5,7 +5,7 @@ import { z } from "zod";
 
 import { ActionError, actionUser } from "@/lib/auth/action";
 import type { SessionUser } from "@/lib/auth/session";
-import { completeLesson, enroll, saveNote, touchLesson, uncompleteLesson, upsertReview } from "@/lib/courses";
+import { completeLesson, enroll, saveNote, setWishlist, touchLesson, uncompleteLesson, upsertReview } from "@/lib/courses";
 
 const Id = z.uuid();
 
@@ -63,5 +63,13 @@ export async function reviewCourse(courseId: string, rating: number, body?: stri
   if (!Id.safeParse(courseId).success || !p.success) return { error: "invalid" };
   if (!(await upsertReview(user.id, courseId, p.data.rating, p.data.body || null))) return { error: "not_enrolled" };
   revalidatePath("/[lang]/courses/[slug]", "page");
+  return { ok: true };
+}
+
+export async function toggleWishlist(courseId: string, on: boolean): Promise<{ ok?: boolean; error?: string }> {
+  const user = await me();
+  if (!user) return { error: "unauthorized" };
+  if (!Id.safeParse(courseId).success) return { error: "invalid" };
+  await setWishlist(user.id, courseId, on);
   return { ok: true };
 }

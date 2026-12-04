@@ -8,6 +8,7 @@ import { CurriculumEditor } from "@/components/admin/forms/course-curriculum";
 import { AdminHeader, Badge, btnGhost, Card } from "@/components/admin/ui";
 import { curriculum, getCourseAdmin } from "@/lib/admin/queries";
 import { requireRole } from "@/lib/auth/session";
+import { courseAnalytics } from "@/lib/courses";
 import { formatDate, isLocale } from "@/lib/i18n/config";
 
 export default async function EditCourse({ params }: PageProps<"/[lang]/admin/courses/[id]">) {
@@ -17,6 +18,8 @@ export default async function EditCourse({ params }: PageProps<"/[lang]/admin/co
   const [data, levels] = await Promise.all([/^[0-9a-f-]{36}$/.test(id) ? getCourseAdmin(id) : null, curriculum()]);
   if (!data) notFound();
   const { course, modules, students, finished, reviews } = data;
+  const stats = await courseAnalytics(course.id, course.passPercent);
+  const rate = (x: number) => (stats.enrolled ? Math.round((x / stats.enrolled) * 100) : 0);
   const base = `/${lang}/admin/courses`;
   return (
     <div className="flex flex-col gap-6">
@@ -32,6 +35,49 @@ export default async function EditCourse({ params }: PageProps<"/[lang]/admin/co
           </span>
         }
       />
+      <Card className="flex flex-col gap-4">
+        <h2 className="text-lg font-bold text-brand-deep">Learners</h2>
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+          {[
+            ["Enrolled", stats.enrolled, null],
+            ["Started", stats.started, rate(stats.started)],
+            ["Finished", stats.finished, rate(stats.finished)],
+            ["Active in 7 days", stats.active7, rate(stats.active7)],
+          ].map(([k, v, r]) => (
+            <div key={k as string} className="rounded-2xl bg-muted/50 p-3">
+              <p className="text-xs text-muted-foreground">{k}</p>
+              <p className="text-2xl font-bold tabular-nums text-brand-deep">
+                {v}
+                {r !== null && <span className="ml-1 text-sm font-semibold text-muted-foreground">{r}%</span>}
+              </p>
+            </div>
+          ))}
+        </div>
+        {stats.enrolled > 0 && (
+          <div>
+            <p className="mb-2 text-sm font-semibold">Where learners stop (share of enrolled who completed each lesson)</p>
+            <ol className="flex flex-col gap-1.5 text-sm">
+              {stats.lessons.map((l, i) => (
+                <li key={l.id} className="grid grid-cols-[2rem_minmax(0,1fr)_7rem_3rem] items-center gap-2">
+                  <span className="text-right text-xs text-muted-foreground tabular-nums">{i + 1}</span>
+                  <span className="truncate">
+                    {l.title}
+                    {l.quiz && (
+                      <span className="ml-2 text-xs text-muted-foreground">
+                        · quiz: {l.quiz.attempts} tries, avg {l.quiz.avg ?? "—"}%, {l.quiz.attempts ? Math.round((l.quiz.passed / l.quiz.attempts) * 100) : 0}% pass
+                      </span>
+                    )}
+                  </span>
+                  <span className="h-2 overflow-hidden rounded-full bg-muted">
+                    <span className="block h-full rounded-full bg-primary" style={{ width: `${rate(l.done)}%` }} />
+                  </span>
+                  <span className="text-right text-xs tabular-nums">{rate(l.done)}%</span>
+                </li>
+              ))}
+            </ol>
+          </div>
+        )}
+      </Card>
       <CurriculumEditor courseId={course.id} modules={modules} lessonBase={`${base}/${course.id}/lessons`} />
       <CourseForm course={course} levels={levels} base={base} />
       <Card className="flex flex-col gap-3">

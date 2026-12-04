@@ -20,6 +20,7 @@ type Course = {
   levelId: string | null;
   subjectId: string | null;
   difficulty: string;
+  category: string;
   status: string;
   instructorName: string | null;
   outcomes: string[];
@@ -95,6 +96,21 @@ export function CourseForm({ course, levels, base }: { course?: Course; levels: 
                 <select name="status" defaultValue={course?.status ?? "draft"} className={input}>
                   {["draft", "published", "archived"].map((x) => (
                     <option key={x}>{x}</option>
+                  ))}
+                </select>
+              </Label>
+              <Label text="Shelf (catalog category)">
+                <select name="category" defaultValue={course?.category ?? "basic"} className={input}>
+                  {[
+                    ["basic", "Basic (Bangla, English, technology)"],
+                    ["school", "Class 9–12"],
+                    ["admission", "Admission"],
+                    ["jobs", "Job preparation"],
+                    ["skills", "Skills"],
+                  ].map(([v, l]) => (
+                    <option key={v} value={v}>
+                      {l}
+                    </option>
                   ))}
                 </select>
               </Label>
