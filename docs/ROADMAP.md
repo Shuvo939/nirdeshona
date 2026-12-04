@@ -110,7 +110,7 @@ Done when: anything published or commented is visible to a guest within seconds;
    - A fixed A4 design that looks the same on every device.
    - Direct download as PDF and PNG.
    - QR code to the verify page, "Add to LinkedIn", and a list on the profile.
-   - Course summary PDF.
+   - Course summary PDF (moved to part 3, with the learner's course statistics page).
 3. **Catalog & statistics:**
    - Categories (Basic, Class 9–12, Admission, Skills), wishlist, one review per learner, reminders.
    - A course statistics page for the learner (lessons and quizzes done, time, downloads, comments).
