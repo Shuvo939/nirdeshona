@@ -1,0 +1,962 @@
+"use client";
+
+import { BadgeCheck, ChevronDown, Flag, Languages, Link2, Loader2, MessageCircle, MoreHorizontal, Pencil, SendHorizontal, ThumbsUp, Trash2 } from "lucide-react";
+import Link from "next/link";
+import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from "react";
+
+import { deleteComment, postComment, reactToComment, reportCommentAction, updateComment } from "@/app/actions/community";
+import { useAccount, type Me } from "@/components/account/account-provider";
+import { Overlay } from "@/components/ui/sheet";
+import { UserAvatar } from "@/components/ui/user-avatar";
+import type { CommentItem } from "@/lib/community/comments";
+import { REACTIONS, REACTION_TEXT, type Reaction } from "@/lib/community/reaction-kinds";
+import { formatDate, formatNumber, timeAgo, type Locale } from "@/lib/i18n/config";
+import { useNow } from "@/lib/use-now";
+import { cn } from "@/lib/utils";
+
+import { ReactionIcon, ReactionStack } from "./reaction-icon";
+import { ReactorsSheet, type ReactorLabels } from "./reactors-sheet";
+import { toast } from "./toast";
+
+type Target = { kind: "article" | "lesson"; id: string };
+type Sort = "relevant" | "newest" | "oldest";
+type ReportReason = "spam" | "abuse" | "misinformation" | "personal_info" | "other";
+
+export type ThreadLabels = ReactorLabels & {
+  comments: string;
+  noComments: string;
+  placeholder: string;
+  replyPlaceholder: string;
+  reply: string;
+  cancel: string;
+  edit: string;
+  delete: string;
+  hide: string;
+  save2: string;
+  edited: string;
+  removed: string;
+  you: string;
+  rules: string;
+  sortRelevant: string;
+  sortNewest: string;
+  sortOldest: string;
+  sortBy: string;
+  seeReplies: string;
+  replyTo: string;
+  authorBadge: string;
+  posting: string;
+  send: string;
+  commentOptions: string;
+  copyCommentLink: string;
+  linkCopied: string;
+  reportComment: string;
+  reportTitle: string;
+  reasons: Record<ReportReason, string>;
+  reportNote: string;
+  reportSend: string;
+  reported: string;
+  deleteTitle: string;
+  deleteText: string;
+  hideTitle: string;
+  hideText: string;
+  deletedToast: string;
+  hiddenToast: string;
+  translatedFrom: Record<"bn" | "en", string>;
+  seeOriginal: string;
+  seeTranslation: string;
+  translating: string;
+  viewMore: string;
+  joinPrompt: string;
+  signIn: string;
+  createAccount: string;
+  chooseReaction: string;
+};
+
+type Ctx = {
+  locale: Locale;
+  labels: ThreadLabels;
+  viewer: Me | null;
+  postAuthorId: string | null;
+  now: number;
+  highlight: string | null;
+  canTranslate: boolean;
+  translating: Set<string>;
+  original: Set<string>;
+  toggleOriginal: (id: string) => void;
+  onReply: (c: CommentItem) => void;
+  onReact: (c: CommentItem, r: Reaction | null) => void;
+  onEdit: (c: CommentItem, text: string) => Promise<boolean>;
+  onDelete: (c: CommentItem) => void;
+  onReport: (c: CommentItem) => void;
+  onReactors: (c: CommentItem) => void;
+};
+
+const isTouch = () => typeof window !== "undefined" && window.matchMedia("(hover: none) and (pointer: coarse)").matches;
+
+/* ------------------------------------------------------------------ composer */
+
+function Composer({
+  viewer,
+  placeholder,
+  sendLabel,
+  cancelLabel,
+  initial = "",
+  compact,
+  autoFocus,
+  onSubmit,
+  onCancel,
+}: {
+  viewer: Me;
+  placeholder: string;
+  sendLabel: string;
+  cancelLabel: string;
+  initial?: string;
+  compact?: boolean;
+  autoFocus?: boolean;
+  onSubmit: (text: string) => Promise<boolean>;
+  onCancel?: () => void;
+}) {
+  const [text, setText] = useState(initial);
+  const [busy, setBusy] = useState(false);
+  const ref = useRef<HTMLTextAreaElement>(null);
+
+  // Grow with the text up to ~8 lines, then scroll.
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    el.style.height = "auto";
+    el.style.height = `${Math.min(el.scrollHeight, 240)}px`;
+  }, [text]);
+
+  useEffect(() => {
+    if (!autoFocus || !ref.current) return;
+    const el = ref.current;
+    el.focus({ preventScroll: true });
+    el.setSelectionRange(el.value.length, el.value.length);
+    el.scrollIntoView({ block: "nearest", behavior: "smooth" });
+  }, [autoFocus]);
+
+  async function send() {
+    const v = text.trim();
+    if (v.length < 2 || busy) return;
+    setBusy(true);
+    const ok = await onSubmit(v);
+    setBusy(false);
+    if (ok) setText("");
+  }
+
+  return (
+    <div className="flex items-start gap-2.5">
+      <UserAvatar name={viewer.name} image={viewer.image} className={compact ? "size-8 text-sm" : "size-10"} />
+      <div className="min-w-0 flex-1">
+        <div className="flex items-end gap-1 rounded-3xl border border-border bg-muted/60 py-1 pl-4 pr-1 transition focus-within:border-primary/50 focus-within:bg-card focus-within:ring-4 focus-within:ring-primary/10">
+          <textarea
+            ref={ref}
+            rows={1}
+            value={text}
+            maxLength={2000}
+            placeholder={placeholder}
+            aria-label={placeholder}
+            onChange={(e) => setText(e.target.value)}
+            onKeyDown={(e) => {
+              // Enter sends on a keyboard computer; on phones Enter is a new line.
+              if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing && !isTouch()) {
+                e.preventDefault();
+                void send();
+              }
+              if (e.key === "Escape" && onCancel) onCancel();
+            }}
+            className="max-h-60 min-h-10 flex-1 resize-none bg-transparent py-2 text-[15px] leading-6 outline-none placeholder:text-muted-foreground"
+          />
+          <button
+            type="button"
+            onClick={send}
+            disabled={busy || text.trim().length < 2}
+            aria-label={sendLabel}
+            className="grid size-10 shrink-0 place-items-center rounded-full bg-primary text-primary-foreground transition enabled:hover:brightness-110 disabled:bg-transparent disabled:text-muted-foreground"
+          >
+            {busy ? <Loader2 className="size-[18px] animate-spin" /> : <SendHorizontal className="size-[18px]" />}
+          </button>
+        </div>
+        {onCancel && (
+          <button type="button" onClick={onCancel} className="ml-4 mt-1 text-xs font-semibold text-muted-foreground hover:text-foreground">
+            {cancelLabel}
+          </button>
+        )}
+      </div>
+    </div>
+  );
+}
+
+/* ------------------------------------------------------------------ body text */
+
+/** Links URLs; everything else stays plain text (no HTML from comments ever reaches the page). */
+function RichText({ text }: { text: string }) {
+  const parts = text.split(/(https?:\/\/[^\s<]+[^\s<.,;:!?)"'\]])/g);
+  return (
+    <>
+      {parts.map((p, i) =>
+        i % 2 ? (
+          <a key={i} href={p} target="_blank" rel="nofollow ugc noopener" className="break-all font-medium text-primary underline underline-offset-2">
+            {p.replace(/^https?:\/\//, "")}
+          </a>
+        ) : (
+          <Fragment key={i}>{p}</Fragment>
+        ),
+      )}
+    </>
+  );
+}
+
+/* ------------------------------------------------------------------ react button */
+
+function ReactButton({ c, ctx }: { c: CommentItem; ctx: Ctx }) {
+  const [open, setOpen] = useState(false);
+  const hover = useRef<number | null>(null);
+  const press = useRef<number | null>(null);
+  const long = useRef(false);
+  const wrap = useRef<HTMLSpanElement>(null);
+  const mine = c.reactions.mine;
+  const L = ctx.labels;
+
+  useEffect(() => {
+    if (!open) return;
+    const onDown = (e: PointerEvent) => !wrap.current?.contains(e.target as Node) && setOpen(false);
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
+    document.addEventListener("pointerdown", onDown);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("pointerdown", onDown);
+      document.removeEventListener("keydown", onKey);
+    };
+  }, [open]);
+
+  const openSoon = (e: React.PointerEvent) => {
+    if (e.pointerType !== "mouse") return;
+    if (hover.current) window.clearTimeout(hover.current);
+    hover.current = window.setTimeout(() => setOpen(true), 450);
+  };
+  const closeSoon = (e: React.PointerEvent) => {
+    if (e.pointerType !== "mouse") return;
+    if (hover.current) window.clearTimeout(hover.current);
+    hover.current = window.setTimeout(() => setOpen(false), 300);
+  };
+
+  return (
+    <span ref={wrap} className="relative" onPointerEnter={openSoon} onPointerLeave={closeSoon}>
+      {open && (
+        <span role="menu" aria-label={L.chooseReaction} className="animate-menu-in absolute bottom-full left-[-6px] z-30 mb-1.5 flex gap-0.5 rounded-full border border-border bg-card p-1 shadow-float">
+          {REACTIONS.map((r) => (
+            <button
+              key={r}
+              type="button"
+              role="menuitem"
+              title={L.reactions[r]}
+              aria-label={L.reactions[r]}
+              onClick={() => {
+                setOpen(false);
+                ctx.onReact(c, mine === r ? null : r);
+              }}
+              className={cn("grid size-10 place-items-center rounded-full transition duration-150 hover:-translate-y-1 hover:scale-125", mine === r && "bg-muted")}
+            >
+              <ReactionIcon type={r} size={30} />
+            </button>
+          ))}
+        </span>
+      )}
+      <button
+        type="button"
+        aria-pressed={!!mine}
+        aria-haspopup="menu"
+        onClick={() => {
+          if (long.current) {
+            long.current = false;
+            return;
+          }
+          ctx.onReact(c, mine ? null : "like");
+        }}
+        onKeyDown={(e) => {
+          if (e.key === "ArrowUp") {
+            e.preventDefault();
+            setOpen(true);
+          }
+        }}
+        onTouchStart={() => {
+          long.current = false;
+          press.current = window.setTimeout(() => {
+            long.current = true;
+            setOpen(true);
+          }, 400);
+        }}
+        onTouchEnd={() => press.current && window.clearTimeout(press.current)}
+        onTouchMove={() => press.current && window.clearTimeout(press.current)}
+        onContextMenu={(e) => e.preventDefault()}
+        className={cn(
+          "inline-flex h-8 select-none items-center gap-1.5 rounded-full px-2.5 text-[13px] font-semibold transition hover:bg-muted [-webkit-touch-callout:none]",
+          mine ? REACTION_TEXT[mine] : "text-muted-foreground",
+        )}
+      >
+        {mine ? <ReactionIcon type={mine} size={16} /> : <ThumbsUp className="size-4" />}
+        {mine ? L.reactions[mine] : L.reactions.like}
+      </button>
+    </span>
+  );
+}
+
+/* ------------------------------------------------------------------ one comment */
+
+function Row({ c, ctx, isReply }: { c: CommentItem; ctx: Ctx; isReply: boolean }) {
+  const L = ctx.labels;
+  const [menu, setMenu] = useState(false);
+  const [editing, setEditing] = useState(false);
+  const menuRef = useRef<HTMLSpanElement>(null);
+  const pending = c.id.startsWith("temp-");
+  const mine = ctx.viewer?.id === c.author.id;
+  const staff = !!ctx.viewer?.staff;
+  const removed = c.status !== "visible";
+
+  useEffect(() => {
+    if (!menu) return;
+    const onDown = (e: PointerEvent) => !menuRef.current?.contains(e.target as Node) && setMenu(false);
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setMenu(false);
+    document.addEventListener("pointerdown", onDown);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("pointerdown", onDown);
+      document.removeEventListener("keydown", onKey);
+    };
+  }, [menu]);
+
+  if (editing && ctx.viewer) {
+    return (
+      <Composer
+        viewer={ctx.viewer}
+        compact={isReply}
+        autoFocus
+        initial={c.body}
+        placeholder={L.edit}
+        sendLabel={L.save2}
+        cancelLabel={L.cancel}
+        onCancel={() => setEditing(false)}
+        onSubmit={async (t) => {
+          const ok = await ctx.onEdit(c, t);
+          if (ok) setEditing(false);
+          return ok;
+        }}
+      />
+    );
+  }
+
+  const foreign = !removed && c.locale !== ctx.locale;
+  const showOriginal = ctx.original.has(c.id) || !c.translation;
+  const text = foreign && !showOriginal ? c.translation! : c.body;
+  const when = new Date(c.createdAt);
+  const item = "flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-left text-sm transition hover:bg-muted";
+
+  return (
+    <div
+      id={`comment-${c.id}`}
+      className={cn(
+        "flex scroll-mt-28 gap-2.5 rounded-2xl transition-colors duration-700",
+        pending && "opacity-60",
+        ctx.highlight === c.id && "-mx-2 bg-accent-soft px-2 py-1.5 ring-1 ring-accent/40",
+      )}
+    >
+      <UserAvatar name={c.author.name} image={c.author.image} className={isReply ? "size-8 text-sm" : "size-10"} />
+      <div className="min-w-0 flex-1">
+        <div className="rounded-2xl bg-muted/70 px-3.5 py-2.5">
+          <div className="flex items-start gap-2">
+            <div className="flex min-w-0 flex-1 flex-wrap items-center gap-x-1.5 gap-y-0.5">
+              <span className="truncate text-sm font-semibold leading-5">{removed ? "—" : c.author.name}</span>
+              {!removed && c.author.id === ctx.postAuthorId && (
+                <span className="rounded-md bg-accent-soft px-1.5 py-px text-[11px] font-semibold text-warning">{L.authorBadge}</span>
+              )}
+              {!removed && c.author.role !== "student" && c.author.id !== ctx.postAuthorId && (
+                <span className="inline-flex items-center gap-0.5 rounded-md bg-secondary px-1.5 py-px text-[11px] font-semibold text-primary">
+                  <BadgeCheck className="size-3" /> {L.staff}
+                </span>
+              )}
+            </div>
+            <a
+              href={`#comment-${c.id}`}
+              className="shrink-0 text-xs leading-5 text-muted-foreground hover:underline"
+              title={when.toLocaleString(ctx.locale === "bn" ? "bn-BD" : "en-GB")}
+              suppressHydrationWarning
+            >
+              {pending ? L.posting : ctx.now ? timeAgo(when, ctx.locale, ctx.now) : formatDate(when, ctx.locale)}
+              {c.editedAt && !pending && <span className="ml-1">· {L.edited}</span>}
+            </a>
+            {!pending && !removed && (
+              <span ref={menuRef} className="relative -my-1 -mr-1.5 shrink-0">
+                <button
+                  type="button"
+                  aria-label={L.commentOptions}
+                  aria-haspopup="menu"
+                  aria-expanded={menu}
+                  onClick={() => setMenu((v) => !v)}
+                  className="grid size-7 place-items-center rounded-full text-muted-foreground transition hover:bg-card hover:text-foreground"
+                >
+                  <MoreHorizontal className="size-4" />
+                </button>
+                {menu && (
+                  <span role="menu" className="animate-menu-in absolute right-0 top-full z-30 mt-1 block w-52 rounded-2xl border border-border bg-card p-1.5 shadow-float">
+                    <button
+                      type="button"
+                      role="menuitem"
+                      className={item}
+                      onClick={() => {
+                        setMenu(false);
+                        void navigator.clipboard?.writeText(`${window.location.href.split("#")[0]}#comment-${c.id}`).then(() => toast(L.linkCopied));
+                      }}
+                    >
+                      <Link2 className="size-4 text-muted-foreground" /> {L.copyCommentLink}
+                    </button>
+                    {mine && (
+                      <button type="button" role="menuitem" className={item} onClick={() => (setMenu(false), setEditing(true))}>
+                        <Pencil className="size-4 text-muted-foreground" /> {L.edit}
+                      </button>
+                    )}
+                    {(mine || staff) && (
+                      <button type="button" role="menuitem" className={cn(item, "text-danger hover:bg-danger-soft")} onClick={() => (setMenu(false), ctx.onDelete(c))}>
+                        <Trash2 className="size-4" /> {mine ? L.delete : L.hide}
+                      </button>
+                    )}
+                    {!mine && (
+                      <button type="button" role="menuitem" className={item} onClick={() => (setMenu(false), ctx.onReport(c))}>
+                        <Flag className="size-4 text-muted-foreground" /> {L.reportComment}
+                      </button>
+                    )}
+                  </span>
+                )}
+              </span>
+            )}
+          </div>
+          {removed ? (
+            <p className="mt-0.5 text-sm italic text-muted-foreground">{L.removed}</p>
+          ) : (
+            <p className="mt-0.5 whitespace-pre-wrap break-words text-[15px] leading-relaxed" lang={foreign && !showOriginal ? ctx.locale : c.locale}>
+              {c.mention && (
+                <>
+                  <span className="font-semibold text-primary">@{c.mention.name}</span>{" "}
+                </>
+              )}
+              <RichText text={text} />
+            </p>
+          )}
+          {foreign && (
+            <p className="mt-1.5 flex flex-wrap items-center gap-x-1.5 text-xs text-muted-foreground">
+              <Languages className="size-3.5" />
+              {c.translation ? (
+                <>
+                  {!showOriginal && <span>{L.translatedFrom[c.locale === "en" ? "en" : "bn"]} ·</span>}
+                  <button type="button" onClick={() => ctx.toggleOriginal(c.id)} className="font-semibold hover:text-foreground hover:underline">
+                    {showOriginal ? L.seeTranslation : L.seeOriginal}
+                  </button>
+                </>
+              ) : ctx.translating.has(c.id) ? (
+                <span>{L.translating}</span>
+              ) : null}
+            </p>
+          )}
+        </div>
+
+        {!pending && !removed && (
+          <div className="-ml-1 mt-0.5 flex items-center gap-0.5">
+            <ReactButton c={c} ctx={ctx} />
+            <button
+              type="button"
+              onClick={() => ctx.onReply(c)}
+              className="inline-flex h-8 items-center rounded-full px-2.5 text-[13px] font-semibold text-muted-foreground transition hover:bg-muted hover:text-foreground"
+            >
+              {L.reply}
+            </button>
+            <span className="flex-1" />
+            {c.reactions.total > 0 && (
+              <button
+                type="button"
+                onClick={() => ctx.onReactors(c)}
+                aria-label={`${L.reactionsTitle}: ${formatNumber(c.reactions.total, ctx.locale)}`}
+                className="-mt-4 inline-flex items-center gap-1 rounded-full border border-border bg-card py-0.5 pl-0.5 pr-2 text-xs text-muted-foreground shadow-soft hover:text-foreground"
+              >
+                <ReactionStack kinds={c.reactions.top} size={16} />
+                {c.reactions.total > 1 && <span>{formatNumber(c.reactions.total, ctx.locale)}</span>}
+              </button>
+            )}
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
+/* ------------------------------------------------------------------ thread */
+
+/**
+ * Facebook-style comments for an article or a lesson's Q&A: pill composer, two-level replies
+ * with @mentions, reactions with a who-reacted sheet, edit/delete/report, deep links
+ * (#comment-<id>), and comments in the other language shown translated with "See original".
+ */
+export function CommentThread({
+  target,
+  locale,
+  loginHref,
+  signupHref,
+  postAuthorId,
+  labels,
+  title,
+  placeholder,
+  empty,
+}: {
+  target: Target;
+  locale: Locale;
+  loginHref: string;
+  signupHref: string;
+  postAuthorId: string | null;
+  labels: ThreadLabels;
+  title?: string;
+  placeholder?: string;
+  empty?: string;
+}) {
+  const { status, user } = useAccount();
+  const now = useNow();
+  const box = useRef<HTMLElement>(null);
+  const [items, setItems] = useState<CommentItem[] | null>(null);
+  const [failed, setFailed] = useState(false);
+  const [canTranslate, setCanTranslate] = useState(false);
+  const [sort, setSort] = useState<Sort>("relevant");
+  const [expanded, setExpanded] = useState<Record<string, boolean>>({});
+  const [visibleRoots, setVisibleRoots] = useState(10);
+  const [replyTo, setReplyTo] = useState<{ rootId: string; targetId: string; name: string | null; key: number } | null>(null);
+  const [highlight, setHighlight] = useState<string | null>(null);
+  const [confirm, setConfirm] = useState<CommentItem | null>(null);
+  const [reporting, setReporting] = useState<CommentItem | null>(null);
+  const [reactors, setReactors] = useState<CommentItem | null>(null);
+  const [original, setOriginal] = useState<Set<string>>(new Set());
+  const [translating, setTranslating] = useState<Set<string>>(new Set());
+  const asked = useRef<Set<string>>(new Set());
+  const viewer = user;
+  const L = labels;
+
+  const load = useCallback(async () => {
+    try {
+      const r = await fetch(`/api/comments?target=${target.kind}&id=${target.id}&lang=${locale}`, { cache: "no-store" });
+      if (!r.ok) throw new Error(String(r.status));
+      const d = (await r.json()) as { items: CommentItem[]; canTranslate: boolean };
+      setItems(d.items);
+      setCanTranslate(d.canTranslate);
+      setFailed(false);
+    } catch {
+      setFailed(true);
+    }
+  }, [target.kind, target.id, locale]);
+
+  // Load when the thread comes near the screen (or straight away for a #comment- link), and
+  // again when the account changes so the viewer's own reactions show.
+  useEffect(() => {
+    if (status !== "ready") return;
+    const el = box.current;
+    if (!el) return;
+    if (/^#comment-/.test(window.location.hash)) {
+      // A deep link needs the thread now; this fetch only sets state after it resolves.
+      // eslint-disable-next-line react-hooks/set-state-in-effect
+      void load();
+      return;
+    }
+    const io = new IntersectionObserver(
+      (e) => {
+        if (e.some((x) => x.isIntersecting)) {
+          io.disconnect();
+          void load();
+        }
+      },
+      { rootMargin: "800px 0px" },
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, [status, user?.id, load]);
+
+  // Ask for translations of comments in the other language that don't have one yet (stored once).
+  useEffect(() => {
+    if (!items || !canTranslate) return;
+    const need = items.filter((c) => c.status === "visible" && c.locale !== locale && !c.translation && !c.id.startsWith("temp-") && !asked.current.has(c.id)).map((c) => c.id);
+    if (!need.length) return;
+    need.forEach((id) => asked.current.add(id));
+    let alive = true;
+    (async () => {
+      setTranslating((s) => new Set([...s, ...need]));
+      for (let i = 0; i < need.length; i += 20) {
+        const ids = need.slice(i, i + 20);
+        const res = await fetch("/api/comments/translate", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ ids, to: locale }) })
+          .then((r) => r.json() as Promise<{ translations: Record<string, string> }>)
+          .catch(() => ({ translations: {} as Record<string, string> }));
+        if (!alive) return;
+        setItems((prev) => prev && prev.map((c) => (res.translations[c.id] ? { ...c, translation: res.translations[c.id] } : c)));
+      }
+      setTranslating((s) => new Set([...s].filter((id) => !need.includes(id))));
+    })();
+    return () => {
+      alive = false;
+    };
+  }, [items, canTranslate, locale]);
+
+  // Deep links: #comment-<id> opens its thread, scrolls to it and highlights it for a moment.
+  useEffect(() => {
+    if (!items) return;
+    const go = () => {
+      const m = window.location.hash.match(/^#(?:comment|c)-([0-9a-f-]{36})$/);
+      const t = m && items.find((c) => c.id === m[1]);
+      if (!t) return;
+      if (t.parentId) setExpanded((e) => ({ ...e, [t.parentId!]: true }));
+      setVisibleRoots(1000);
+      setHighlight(t.id);
+      window.setTimeout(() => document.getElementById(`comment-${t.id}`)?.scrollIntoView({ behavior: "smooth", block: "center" }), 80);
+      window.setTimeout(() => setHighlight(null), 2600);
+    };
+    go();
+    window.addEventListener("hashchange", go);
+    return () => window.removeEventListener("hashchange", go);
+    // Only on first load and on later hash changes.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [items === null]);
+
+  const { roots, replies } = useMemo(() => {
+    const replies: Record<string, CommentItem[]> = {};
+    const roots: CommentItem[] = [];
+    for (const c of items ?? []) {
+      if (c.parentId) (replies[c.parentId] ??= []).push(c);
+      else roots.push(c);
+    }
+    const score = (c: CommentItem) => c.reactions.total * 2 + (replies[c.id]?.length ?? 0) * 3 + (c.author.id === postAuthorId ? 1 : 0);
+    roots.sort((a, b) => {
+      const ta = a.id.startsWith("temp-") ? 1 : 0;
+      const tb = b.id.startsWith("temp-") ? 1 : 0;
+      if (ta !== tb) return tb - ta;
+      if (sort === "oldest") return +new Date(a.createdAt) - +new Date(b.createdAt);
+      if (sort === "newest") return +new Date(b.createdAt) - +new Date(a.createdAt);
+      return score(b) - score(a) || +new Date(b.createdAt) - +new Date(a.createdAt);
+    });
+    return { roots, replies };
+  }, [items, sort, postAuthorId]);
+
+  const total = (items ?? []).filter((c) => c.status === "visible" && !c.id.startsWith("temp-")).length;
+
+  useEffect(() => {
+    if (items && target.kind === "article") window.dispatchEvent(new CustomEvent("nd:comment-count", { detail: total }));
+  }, [items, total, target.kind]);
+
+  function needLogin() {
+    window.location.href = loginHref;
+  }
+
+  async function submit(text: string, parentId: string | null, rootId: string | null, mentionName: string | null) {
+    if (!viewer) return needLogin(), false;
+    const tempId = `temp-${crypto.randomUUID()}`;
+    const optimistic: CommentItem = {
+      id: tempId,
+      parentId: rootId,
+      body: text,
+      status: "visible",
+      locale,
+      createdAt: new Date().toISOString(),
+      editedAt: null,
+      author: { id: viewer.id, name: viewer.name, image: viewer.image, role: viewer.role },
+      mention: mentionName ? { id: "", name: mentionName } : null,
+      reactions: { total: 0, top: [], mine: null },
+      translation: null,
+    };
+    setItems((prev) => [...(prev ?? []), optimistic]);
+    if (rootId) setExpanded((e) => ({ ...e, [rootId]: true }));
+    const res = await postComment(target, text, parentId, locale).catch(() => ({ error: L.loadError }));
+    if (!("ok" in res) || !res.ok) {
+      setItems((prev) => (prev ?? []).filter((c) => c.id !== tempId));
+      const err = "error" in res ? res.error : L.loadError;
+      if (err === "unauthorized") needLogin();
+      else toast(err);
+      return false;
+    }
+    setItems((prev) => (prev ?? []).map((c) => (c.id === tempId ? res.comment : c)));
+    return true;
+  }
+
+  // Latest choice wins per comment; the server sets exactly that state.
+  const wanted = useRef<Record<string, Reaction | null>>({});
+  const busy = useRef<Set<string>>(new Set());
+  async function flush(id: string) {
+    busy.current.add(id);
+    const want = wanted.current[id];
+    const res = await reactToComment(id, want).catch(() => ({ error: L.loadError }));
+    busy.current.delete(id);
+    if (wanted.current[id] !== want) return void flush(id);
+    if ("ok" in res && res.ok) {
+      setItems((prev) => prev && prev.map((c) => (c.id === id ? { ...c, reactions: { total: res.total, top: res.top, mine: res.mine } } : c)));
+    } else if ("error" in res) {
+      if (res.error === "unauthorized") needLogin();
+      else toast(L.loadError);
+    }
+  }
+
+  const ctx: Ctx = {
+    locale,
+    labels,
+    viewer,
+    postAuthorId,
+    now,
+    highlight,
+    canTranslate,
+    translating,
+    original,
+    toggleOriginal: (id) =>
+      setOriginal((s) => {
+        const n = new Set(s);
+        if (n.has(id)) n.delete(id);
+        else n.add(id);
+        return n;
+      }),
+    onReply: (c) => {
+      if (!viewer) return needLogin();
+      const rootId = c.parentId ?? c.id;
+      setExpanded((e) => ({ ...e, [rootId]: true }));
+      setReplyTo({ rootId, targetId: c.id, name: c.author.id !== viewer.id ? c.author.name : null, key: Date.now() });
+    },
+    onReact: (c, next) => {
+      if (!viewer) return needLogin();
+      setItems((prev) =>
+        prev &&
+        prev.map((x) => {
+          if (x.id !== c.id) return x;
+          const had = x.reactions.mine;
+          const count = Math.max(0, x.reactions.total + (next && !had ? 1 : !next && had ? -1 : 0));
+          let top = x.reactions.top.filter((r) => r !== had || count > 1);
+          if (next && !top.includes(next)) top = [next, ...top].slice(0, 3);
+          return { ...x, reactions: { total: count, top: count ? top : [], mine: next } };
+        }),
+      );
+      wanted.current[c.id] = next;
+      if (!busy.current.has(c.id)) void flush(c.id);
+    },
+    onEdit: async (c, text) => {
+      const res = await updateComment(c.id, text, locale).catch(() => ({ error: L.loadError }));
+      if (!("ok" in res) || !res.ok) {
+        toast("error" in res ? res.error : L.loadError);
+        return false;
+      }
+      setItems((prev) => prev && prev.map((x) => (x.id === c.id ? { ...x, body: text, editedAt: res.editedAt, locale, translation: null } : x)));
+      return true;
+    },
+    onDelete: (c) => setConfirm(c),
+    onReport: (c) => (viewer ? setReporting(c) : needLogin()),
+    onReactors: (c) => setReactors(c),
+  };
+
+  function remove(c: CommentItem) {
+    const snapshot = items;
+    const mine = viewer?.id === c.author.id;
+    setItems((prev) => (prev ?? []).filter((x) => x.id !== c.id && x.parentId !== c.id));
+    deleteComment(c.id)
+      .catch(() => ({ error: L.loadError }))
+      .then((res) => {
+        if (res && "error" in res && res.error) {
+          setItems(snapshot);
+          toast(res.error === "forbidden" ? L.loadError : res.error);
+        } else toast(mine ? L.deletedToast : L.hiddenToast);
+      });
+  }
+
+  const n = (v: number) => formatNumber(v, locale);
+
+  return (
+    <section ref={box} id="comments" className="scroll-mt-24" aria-labelledby="comments-title">
+      <div className="mb-4 flex items-center justify-between gap-3">
+        <h2 id="comments-title" className="flex items-center gap-2 font-display text-xl text-brand-deep">
+          <MessageCircle className="size-5 text-primary" /> {title ?? L.comments}
+          {total > 0 && <span className="rounded-full bg-secondary px-2.5 py-0.5 font-sans text-sm font-semibold text-primary">{n(total)}</span>}
+        </h2>
+        {roots.length > 1 && (
+          <label className="relative flex items-center">
+            <span className="sr-only">{L.sortBy}</span>
+            <select
+              value={sort}
+              onChange={(e) => setSort(e.target.value as Sort)}
+              className="h-9 cursor-pointer appearance-none rounded-full bg-transparent pl-3 pr-8 text-sm font-semibold outline-none hover:bg-muted"
+            >
+              <option value="relevant">{L.sortRelevant}</option>
+              <option value="newest">{L.sortNewest}</option>
+              <option value="oldest">{L.sortOldest}</option>
+            </select>
+            <ChevronDown className="pointer-events-none absolute right-2.5 size-4" />
+          </label>
+        )}
+      </div>
+
+      {status === "ready" && viewer ? (
+        <>
+          <Composer viewer={viewer} placeholder={placeholder ?? L.placeholder} sendLabel={L.send} cancelLabel={L.cancel} onSubmit={(t) => submit(t, null, null, null)} />
+          <p className="ml-[3.25rem] mt-1.5 text-xs text-muted-foreground">{L.rules}</p>
+        </>
+      ) : status === "ready" ? (
+        <div className="flex flex-col items-start gap-3 rounded-2xl border border-border bg-muted/50 p-4 sm:flex-row sm:items-center sm:justify-between">
+          <p className="text-sm text-muted-foreground">{L.joinPrompt}</p>
+          <div className="flex gap-2">
+            <Link href={loginHref} className="rounded-full bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground hover:brightness-110">
+              {L.signIn}
+            </Link>
+            <Link href={signupHref} className="rounded-full border border-border bg-card px-4 py-2 text-sm font-semibold hover:border-primary/40">
+              {L.createAccount}
+            </Link>
+          </div>
+        </div>
+      ) : (
+        <div className="h-12 animate-pulse rounded-full bg-muted" />
+      )}
+
+      {failed ? (
+        <p className="mt-8 text-center text-sm text-muted-foreground">
+          {L.loadError}{" "}
+          <button type="button" onClick={() => void load()} className="font-semibold text-primary underline">
+            ↻
+          </button>
+        </p>
+      ) : !items ? (
+        <ul className="mt-6 flex flex-col gap-5" aria-hidden>
+          {[0, 1].map((i) => (
+            <li key={i} className="flex gap-2.5">
+              <span className="size-10 animate-pulse rounded-full bg-muted" />
+              <span className="h-16 flex-1 animate-pulse rounded-2xl bg-muted" />
+            </li>
+          ))}
+        </ul>
+      ) : roots.length === 0 ? (
+        <p className="mt-8 text-center text-sm text-muted-foreground">{empty ?? L.noComments}</p>
+      ) : (
+        <ul className="mt-6 flex flex-col gap-5">
+          {roots.slice(0, visibleRoots).map((root) => {
+            const thread = replies[root.id] ?? [];
+            const open = expanded[root.id] || thread.length <= 1;
+            return (
+              <li key={root.id}>
+                <Row c={root} ctx={ctx} isReply={false} />
+                {(thread.length > 0 || replyTo?.rootId === root.id) && (
+                  <div className="ml-5 mt-2 flex flex-col gap-3 border-l-2 border-border pl-3 sm:ml-5 sm:pl-5">
+                    {!open && (
+                      <button
+                        type="button"
+                        onClick={() => setExpanded((e) => ({ ...e, [root.id]: true }))}
+                        className="w-fit text-left text-[13px] font-semibold text-muted-foreground hover:text-foreground hover:underline"
+                      >
+                        {L.seeReplies.replace("{n}", n(thread.length))}
+                      </button>
+                    )}
+                    {open && thread.map((r) => <Row key={r.id} c={r} ctx={ctx} isReply />)}
+                    {viewer && replyTo?.rootId === root.id && (
+                      <Composer
+                        key={replyTo.key}
+                        viewer={viewer}
+                        compact
+                        autoFocus
+                        placeholder={replyTo.name ? L.replyTo.replace("{name}", replyTo.name) : L.replyPlaceholder}
+                        sendLabel={L.send}
+                        cancelLabel={L.cancel}
+                        onCancel={() => setReplyTo(null)}
+                        onSubmit={async (t) => {
+                          const ok = await submit(t, replyTo.targetId, root.id, replyTo.name);
+                          if (ok) setReplyTo(null);
+                          return ok;
+                        }}
+                      />
+                    )}
+                  </div>
+                )}
+              </li>
+            );
+          })}
+        </ul>
+      )}
+
+      {roots.length > visibleRoots && (
+        <button
+          type="button"
+          onClick={() => setVisibleRoots((v) => v + 10)}
+          className="mt-6 w-full rounded-2xl border border-border py-3 text-sm font-semibold hover:bg-muted"
+        >
+          {L.viewMore} ({n(roots.length - visibleRoots)})
+        </button>
+      )}
+
+      <Overlay open={!!confirm} onClose={() => setConfirm(null)} side="center" closeLabel={L.close} z={90}>
+        {confirm && (
+          <div className="p-6">
+            <h3 className="text-lg font-semibold">{viewer?.id === confirm.author.id ? L.deleteTitle : L.hideTitle}</h3>
+            <p className="mt-2 text-sm text-muted-foreground">{viewer?.id === confirm.author.id ? L.deleteText : L.hideText}</p>
+            <div className="mt-6 flex justify-end gap-2">
+              <button type="button" onClick={() => setConfirm(null)} className="rounded-full border border-border px-4 py-2 text-sm font-semibold hover:bg-muted">
+                {L.cancel}
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  remove(confirm);
+                  setConfirm(null);
+                }}
+                className="rounded-full bg-danger px-4 py-2 text-sm font-semibold text-white hover:brightness-110"
+              >
+                {viewer?.id === confirm.author.id ? L.delete : L.hide}
+              </button>
+            </div>
+          </div>
+        )}
+      </Overlay>
+
+      <ReportDialog comment={reporting} onClose={() => setReporting(null)} labels={L} />
+
+      <ReactorsSheet
+        open={!!reactors}
+        onClose={() => setReactors(null)}
+        url={`/api/reactions?target=comment&id=${reactors?.id ?? ""}`}
+        counts={{}}
+        locale={locale}
+        labels={L}
+      />
+    </section>
+  );
+}
+
+function ReportDialog({ comment, onClose, labels: L }: { comment: CommentItem | null; onClose: () => void; labels: ThreadLabels }) {
+  const [reason, setReason] = useState<ReportReason>("spam");
+  const [note, setNote] = useState("");
+  const [busy, setBusy] = useState(false);
+  return (
+    <Overlay open={!!comment} onClose={onClose} side="center" title={L.reportTitle} closeLabel={L.close} z={90}>
+      <form
+        className="flex flex-col gap-2 p-4"
+        onSubmit={async (e) => {
+          e.preventDefault();
+          if (!comment) return;
+          setBusy(true);
+          const res = await reportCommentAction(comment.id, reason, note).catch(() => ({ error: "x" }));
+          setBusy(false);
+          toast(res && "ok" in res && res.ok ? L.reported : L.loadError);
+          setNote("");
+          onClose();
+        }}
+      >
+        {(Object.keys(L.reasons) as ReportReason[]).map((r) => (
+          <label key={r} className={cn("flex min-h-11 cursor-pointer items-center gap-3 rounded-xl border px-3 text-sm", reason === r ? "border-primary bg-secondary" : "border-border")}>
+            <input type="radio" name="reason" checked={reason === r} onChange={() => setReason(r)} className="accent-[var(--primary)]" />
+            {L.reasons[r]}
+          </label>
+        ))}
+        <textarea
+          value={note}
+          onChange={(e) => setNote(e.target.value)}
+          maxLength={500}
+          rows={3}
+          placeholder={L.reportNote}
+          className="mt-1 rounded-xl border border-border bg-card px-3 py-2 text-sm outline-none focus:border-primary"
+        />
+        <button type="submit" disabled={busy} className="mt-1 h-11 rounded-full bg-primary text-sm font-semibold text-primary-foreground disabled:opacity-60">
+          {L.reportSend}
+        </button>
+      </form>
+    </Overlay>
+  );
+}

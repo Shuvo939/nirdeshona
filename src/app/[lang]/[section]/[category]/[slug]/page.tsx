@@ -3,7 +3,7 @@ import { notFound, permanentRedirect } from "next/navigation";
 import { CalendarDays, ChevronDown, Clock, Eye, Info } from "lucide-react";
 
 import { ArticleCard } from "@/components/content/article-card";
-import { Comments } from "@/components/community/comments";
+import { CommentThread } from "@/components/community/comment-thread";
 import { PostReactions } from "@/components/community/post-reactions";
 import { PostToolbar } from "@/components/community/post-toolbar";
 import { ReadingProgress, Toc } from "@/components/content/article-tools";
@@ -14,7 +14,7 @@ import { Eyebrow, PageHero } from "@/components/ui/page-hero";
 import { isSectionSlug } from "@/config/site";
 import { ViewBeacon } from "@/components/content/view-beacon";
 import { getArticle, publishedArticlePaths, getCategory, getSection, relatedArticles } from "@/lib/content/queries";
-import { countComments, listComments } from "@/lib/community/comments";
+import { countThread } from "@/lib/community/comments";
 import { reactionSummary } from "@/lib/community/reactions";
 import { extractToc } from "@/lib/content/toc";
 import { formatDate, formatNumber, isLocale, pick, type Locale } from "@/lib/i18n/config";
@@ -59,12 +59,11 @@ export default async function ArticlePage({ params }: PageProps<"/[lang]/[sectio
 
   const t = getDict(locale);
   const section = await getSection(sectionSlug);
-  const [category, related, reactions, commentItems, commentTotal] = await Promise.all([
+  const [category, related, reactions, commentTotal] = await Promise.all([
     section && categorySlug ? getCategory(section.id, categorySlug) : null,
     relatedArticles(locale, article),
     reactionSummary(article.id, null),
-    listComments(article.id).catch(() => []),
-    countComments(article.id).catch(() => 0),
+    countThread({ kind: "article", id: article.id }).catch(() => 0),
   ]);
   const articlePath = href(locale, `/${sectionSlug}/${categorySlug ?? "general"}/${article.slug}`);
   const loginHref = `${href(locale, "/login")}?next=${encodeURIComponent(articlePath)}`;
@@ -178,13 +177,13 @@ export default async function ArticlePage({ params }: PageProps<"/[lang]/[sectio
             {t.article.updated}: {formatDate(article.updatedAt, locale)}
           </p>
 
-          <div className="mt-8">
-            <Comments
-              articleId={article.id}
-              items={commentItems}
-              total={commentTotal}
+          <div className="glass-card mt-8 rounded-3xl p-4 sm:p-6">
+            <CommentThread
+              target={{ kind: "article", id: article.id }}
               locale={locale}
               loginHref={`${loginHref}%23comments`}
+              signupHref={href(locale, "/signup")}
+              postAuthorId={article.authorId}
               labels={t.community}
             />
           </div>

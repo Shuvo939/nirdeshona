@@ -9,7 +9,7 @@ import { requireRole } from "@/lib/auth/session";
 import { isLocale } from "@/lib/i18n/config";
 import { cn } from "@/lib/utils";
 
-const TABS = ["visible", "hidden", "deleted", "all"];
+const TABS = ["reported", "visible", "hidden", "deleted", "all"];
 
 export default async function CommentsAdmin({ params, searchParams }: PageProps<"/[lang]/admin/comments">) {
   const { lang } = await params;
@@ -24,7 +24,7 @@ export default async function CommentsAdmin({ params, searchParams }: PageProps<
 
   return (
     <>
-      <AdminHeader title="Comments" text="Hide abusive or off-topic comments. Authors' own deletions show as deleted." />
+      <AdminHeader title="Comments" text="Moderation hub for article comments and lesson Q&A. Reported comments come first; hiding or restoring settles their reports. Authors' own deletions show as deleted." />
       <div className="mb-4 flex flex-wrap items-center gap-2">
         {TABS.map((t) => (
           <Link key={t} href={qs(base, { status: t, q })} className={cn("rounded-full px-4 py-1.5 text-sm font-medium capitalize", status === t ? "bg-primary text-primary-foreground" : "border border-border bg-card hover:border-primary")}>
@@ -48,8 +48,13 @@ export default async function CommentsAdmin({ params, searchParams }: PageProps<
             createdAt: r.c.createdAt.toISOString(),
             author: r.author,
             email: r.email,
-            title: r.title,
-            url: `/${lang}/${r.section}/${r.category ?? "general"}/${r.slug}#c-${r.c.id}`,
+            title: r.title ?? "—",
+            where: r.c.lessonId ? "Lesson Q&A" : "Article",
+            reports: r.reports,
+            reasons: r.reasons ?? [],
+            url: r.c.lessonId
+              ? `/${lang}/courses/${r.courseSlug}/learn/${r.c.lessonId}#comment-${r.c.id}`
+              : `/${lang}/${r.section}/${r.category ?? "general"}/${r.slug}#comment-${r.c.id}`,
           }))}
         />
       )}

@@ -10,6 +10,7 @@ import {
   auditLog,
   categories,
   chapters,
+  commentReports,
   comments,
   contactMessages,
   courseLessons,
@@ -328,25 +329,50 @@ export async function countNewMessages() {
   return n;
 }
 
+/** Comments for the moderation hub; "reported" lists comments with open reports, most reported first. */
 export async function listCommentsAdmin(status: string | undefined, q: string | undefined, page: number) {
-  const st = status === "hidden" || status === "deleted" ? status : status === "all" ? undefined : "visible";
+  const reported = status === "reported";
+  const st = status === "hidden" || status === "deleted" ? status : status === "all" || reported ? undefined : "visible";
   const where: SQL[] = [];
   if (st) where.push(eq(comments.status, st));
   if (q) where.push(ilike(comments.body, like(q)));
-  const rows = await db
-    .select({ c: comments, author: users.name, email: users.email, title: articles.title, slug: articles.slug, section: sections.slug, category: categories.slug })
+  const reports = db
+    .select({
+      commentId: commentReports.commentId,
+      n: sql<number>`count(*)::int`.as("n"),
+      reasons: sql<string[]>`array_agg(distinct ${commentReports.reason})`.as("reasons"),
+    })
+    .from(commentReports)
+    .where(eq(commentReports.resolved, false))
+    .groupBy(commentReports.commentId)
+    .as("reports");
+  const base = db
+    .select({
+      c: comments,
+      author: users.name,
+      email: users.email,
+      title: sql<string | null>`coalesce(${articles.title}, ${courseLessons.title})`,
+      slug: articles.slug,
+      section: sections.slug,
+      category: categories.slug,
+      courseSlug: courses.slug,
+      reports: sql<number>`coalesce(${reports.n}, 0)`,
+      reasons: reports.reasons,
+    })
     .from(comments)
     .innerJoin(users, eq(users.id, comments.userId))
-    .innerJoin(articles, eq(articles.id, comments.articleId))
-    .innerJoin(sections, eq(sections.id, articles.sectionId))
+    .leftJoin(articles, eq(articles.id, comments.articleId))
+    .leftJoin(sections, eq(sections.id, articles.sectionId))
     .leftJoin(categories, eq(categories.id, articles.categoryId))
+    .leftJoin(courseLessons, eq(courseLessons.id, comments.lessonId))
+    .leftJoin(courses, eq(courses.id, courseLessons.courseId));
+  const rows = await (reported ? base.innerJoin(reports, eq(reports.commentId, comments.id)) : base.leftJoin(reports, eq(reports.commentId, comments.id)))
     .where(where.length ? and(...where) : undefined)
-    .orderBy(desc(comments.createdAt))
+    .orderBy(...(reported ? [desc(reports.n), desc(comments.createdAt)] : [desc(comments.createdAt)]))
     .limit(PAGE + 1)
     .offset((page - 1) * PAGE);
   return paged(rows);
 }
-
 
 /* ------------------------------------------------------------------ courses (teacher+) */
 

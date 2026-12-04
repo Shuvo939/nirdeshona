@@ -1,5 +1,6 @@
 import {
   boolean,
+  check,
   index,
   integer,
   pgEnum,
@@ -13,7 +14,10 @@ import {
   type AnyPgColumn,
 } from "drizzle-orm/pg-core";
 
+import { sql } from "drizzle-orm";
+
 import { users } from "./auth";
+import { courseLessons } from "./course";
 
 /*
  * Knowledge layer: sections (/education, /health, /perspective, /legal, /documents, /quotes),
@@ -131,23 +135,37 @@ export const articleTags = pgTable(
   (t) => [primaryKey({ columns: [t.articleId, t.tagId] })],
 );
 
+/*
+ * Comments on an article (the Bangla and English versions share one thread: rows are written
+ * to the original article) or on a course lesson (its Q&A). Exactly one target is set.
+ */
 export const comments = pgTable(
   "comments",
   {
     id: uuid().primaryKey().defaultRandom(),
-    articleId: uuid()
-      .notNull()
-      .references(() => articles.id, { onDelete: "cascade" }),
+    articleId: uuid().references(() => articles.id, { onDelete: "cascade" }),
+    lessonId: uuid().references(() => courseLessons.id, { onDelete: "cascade" }),
     userId: text()
       .notNull()
       .references(() => users.id, { onDelete: "cascade" }),
     parentId: uuid().references((): AnyPgColumn => comments.id, { onDelete: "cascade" }),
+    // Who a reply answers (shown as "@Name"); the reply itself hangs off the top comment.
+    mentionUserId: text().references(() => users.id, { onDelete: "set null" }),
+    // Language it was written in; readers of the other language see a stored translation.
+    locale: text().notNull().default("bn"),
     body: text().notNull(),
     status: commentStatus().notNull().default("visible"),
+    editedAt: timestamp({ withTimezone: true }),
     createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
     updatedAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
   },
-  (t) => [index().on(t.articleId, t.createdAt), index().on(t.status, t.createdAt), index().on(t.userId)],
+  (t) => [
+    index().on(t.articleId, t.createdAt),
+    index().on(t.lessonId, t.createdAt),
+    index().on(t.status, t.createdAt),
+    index().on(t.userId, t.createdAt),
+    check("comments_one_target", sql`num_nonnulls(${t.articleId}, ${t.lessonId}) = 1`),
+  ],
 );
 
 export const reactionKind = pgEnum("reaction_kind", ["like", "love", "helpful", "haha", "wow", "sad"]);
@@ -166,6 +184,56 @@ export const articleReactions = pgTable(
     createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
   },
   (t) => [primaryKey({ columns: [t.articleId, t.userId] }), index().on(t.articleId, t.kind)],
+);
+
+/** One reaction per reader per comment. */
+export const commentReactions = pgTable(
+  "comment_reactions",
+  {
+    commentId: uuid()
+      .notNull()
+      .references(() => comments.id, { onDelete: "cascade" }),
+    userId: text()
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    kind: reactionKind().notNull(),
+    createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [primaryKey({ columns: [t.commentId, t.userId] }), index().on(t.commentId, t.kind)],
+);
+
+/** Machine translation of a comment, made once on first view and reused for every reader. */
+export const commentTranslations = pgTable(
+  "comment_translations",
+  {
+    commentId: uuid()
+      .notNull()
+      .references(() => comments.id, { onDelete: "cascade" }),
+    locale: text().notNull(),
+    body: text().notNull(),
+    provider: text().notNull(),
+    model: text().notNull(),
+    createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [primaryKey({ columns: [t.commentId, t.locale] })],
+);
+
+/** A reader flagged a comment for the moderators (one report per reader per comment). */
+export const commentReports = pgTable(
+  "comment_reports",
+  {
+    commentId: uuid()
+      .notNull()
+      .references(() => comments.id, { onDelete: "cascade" }),
+    userId: text()
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    reason: text().notNull(),
+    note: text(),
+    resolved: boolean().notNull().default(false),
+    createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [primaryKey({ columns: [t.commentId, t.userId] }), index().on(t.resolved, t.createdAt)],
 );
 
 /** Saved articles ("bookmarks") shown on the dashboard. */
