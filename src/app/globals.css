@@ -14,13 +14,13 @@
  * Calm, premium look: white/neutral surfaces, deep teal brand, warm gold accent.
  */
 :root {
-  --background: #ffffff;
-  --surface: #f6f8f7;
+  --background: #fbfaf5;
+  --surface: #f3f6f1;
   --foreground: #0f1d1e;
   --card: #ffffff;
-  --muted: #f1f4f3;
+  --muted: #eff3f0;
   --muted-foreground: #5a6a6a;
-  --border: #e3e8e7;
+  --border: #e2e8e2;
   --primary: #0f5e59;
   --primary-foreground: #ffffff;
   --brand-deep: #0a3f3c;
@@ -36,8 +36,15 @@
   --warning: #a15c07;
   --warning-soft: #fdf4e3;
   --grid-line: 15 94 89;
-  --shadow: 0 1px 2px rgb(16 24 40 / 0.04), 0 1px 3px rgb(16 24 40 / 0.06);
-  --shadow-lg: 0 18px 50px rgb(10 40 38 / 0.12);
+  --shadow: 0 1px 2px rgb(10 63 60 / 0.04), 0 10px 28px -14px rgb(10 63 60 / 0.16);
+  --shadow-lg: 0 24px 60px -18px rgb(10 63 60 / 0.28);
+  /* Page atmosphere: soft teal and gold glows behind everything (light mode). */
+  --glow-a: rgb(47 143 135 / 0.13);
+  --glow-b: rgb(200 146 47 / 0.12);
+  --glow-c: rgb(120 196 170 / 0.12);
+  --hero-a: rgb(47 143 135 / 0.2);
+  --hero-b: rgb(232 178 74 / 0.22);
+  --hero-c: rgb(255 255 255 / 0.7);
   /* Reaction icons (artwork, same in both themes) and their label colours. */
   --rx-like-1: #3fa2ff;
   --rx-like-2: #0a66e8;
@@ -60,13 +67,13 @@
 }
 
 .dark {
-  --background: #0a1112;
-  --surface: #0d1617;
+  --background: #081011;
+  --surface: #0c1718;
   --foreground: #e6eeed;
-  --card: #111b1c;
+  --card: #0f1c1d;
   --muted: #162224;
   --muted-foreground: #92a3a2;
-  --border: #213033;
+  --border: #1f3234;
   --primary: #3fb3a8;
   --primary-foreground: #04201e;
   --brand-deep: #a8e3db;
@@ -82,8 +89,14 @@
   --warning: #fbbf24;
   --warning-soft: #2a2110;
   --grid-line: 63 179 168;
-  --shadow: 0 1px 2px rgb(0 0 0 / 0.3);
-  --shadow-lg: 0 18px 50px rgb(0 0 0 / 0.45);
+  --shadow: 0 1px 2px rgb(0 0 0 / 0.35), 0 12px 30px -16px rgb(0 0 0 / 0.6);
+  --shadow-lg: 0 24px 60px -16px rgb(0 0 0 / 0.65), 0 0 0 1px rgb(63 179 168 / 0.06);
+  --glow-a: rgb(63 179 168 / 0.14);
+  --glow-b: rgb(224 172 76 / 0.08);
+  --glow-c: rgb(40 120 160 / 0.1);
+  --hero-a: rgb(63 179 168 / 0.22);
+  --hero-b: rgb(224 172 76 / 0.14);
+  --hero-c: rgb(255 255 255 / 0.02);
   --rx-like-text: #6cb4ff;
   --rx-love-text: #ff7a91;
   --rx-helpful-text: #4ade9b;
@@ -134,7 +147,12 @@ html {
 }
 
 body {
-  background: var(--background);
+  background:
+    radial-gradient(1100px 620px at -10% -8%, var(--glow-a), transparent 60%),
+    radial-gradient(900px 560px at 110% 4%, var(--glow-b), transparent 60%),
+    radial-gradient(1000px 700px at 50% 115%, var(--glow-c), transparent 65%),
+    var(--background);
+  background-attachment: fixed;
   color: var(--foreground);
   font-family: var(--font-sans);
   line-height: 1.65;
@@ -180,34 +198,72 @@ body {
   position: absolute;
   inset: 0;
   overflow: hidden;
-  background: var(--surface);
+  /* Melt into the page instead of ending at a line. */
+  -webkit-mask-image: linear-gradient(to bottom, #000 55%, transparent 100%);
+  mask-image: linear-gradient(to bottom, #000 55%, transparent 100%);
 }
 .blueprint__wash {
   position: absolute;
-  inset: 0 0 auto 0;
-  height: 80%;
+  inset: 0;
   background:
-    radial-gradient(900px 320px at 85% -10%, rgb(200 146 47 / 0.14), transparent 65%),
-    linear-gradient(to bottom, rgb(var(--grid-line) / 0.1) 0%, rgb(var(--grid-line) / 0.04) 45%, transparent 100%);
+    radial-gradient(620px 300px at 8% 0%, var(--hero-a), transparent 70%),
+    radial-gradient(720px 340px at 92% -6%, var(--hero-b), transparent 68%),
+    radial-gradient(900px 260px at 50% 100%, var(--hero-c), transparent 70%);
+}
+/* Two slow, soft light blobs; still when the reader prefers less motion. */
+.blueprint__wash::before,
+.blueprint__wash::after {
+  content: "";
+  position: absolute;
+  border-radius: 9999px;
+  filter: blur(48px);
+  opacity: 0.55;
+  animation: drift 18s ease-in-out infinite alternate;
+}
+.blueprint__wash::before {
+  width: 320px;
+  height: 320px;
+  left: 58%;
+  top: -140px;
+  background: var(--hero-b);
+}
+.blueprint__wash::after {
+  width: 260px;
+  height: 260px;
+  left: -60px;
+  top: 40%;
+  background: var(--hero-a);
+  animation-delay: -9s;
+}
+@keyframes drift {
+  from { transform: translate3d(0, 0, 0) scale(1); }
+  to { transform: translate3d(40px, 24px, 0) scale(1.12); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .blueprint__wash::before,
+  .blueprint__wash::after { animation: none; }
 }
 .blueprint__grid {
   position: absolute;
   inset: 0;
   background-image:
-    linear-gradient(to right, rgb(var(--grid-line) / 0.09) 1px, transparent 1px),
-    linear-gradient(to bottom, rgb(var(--grid-line) / 0.09) 1px, transparent 1px),
-    linear-gradient(to right, rgb(var(--grid-line) / 0.04) 1px, transparent 1px),
-    linear-gradient(to bottom, rgb(var(--grid-line) / 0.04) 1px, transparent 1px);
-  background-size: 120px 120px, 120px 120px, 24px 24px, 24px 24px;
+    linear-gradient(to right, rgb(var(--grid-line) / 0.07) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(var(--grid-line) / 0.07) 1px, transparent 1px);
+  background-size: 48px 48px;
   background-position: -1px -1px;
-  -webkit-mask-image: linear-gradient(to bottom, #000 0%, rgb(0 0 0 / 0.55) 45%, transparent 92%);
-  mask-image: linear-gradient(to bottom, #000 0%, rgb(0 0 0 / 0.55) 45%, transparent 92%);
+  -webkit-mask-image: radial-gradient(ellipse 80% 90% at 50% 0%, #000 20%, transparent 75%);
+  mask-image: radial-gradient(ellipse 80% 90% at 50% 0%, #000 20%, transparent 75%);
 }
 .blueprint__fade {
-  position: absolute;
-  inset: auto 0 0 0;
-  height: 96px;
-  background: linear-gradient(to bottom, transparent, var(--background));
+  display: none;
+}
+
+/*
+ * Cards let the page's glows through a touch (no backdrop blur: it costs scrolling speed on
+ * phones and would trap fixed-position children).
+ */
+.bg-card.shadow-soft {
+  background-color: color-mix(in oklab, var(--card) 94%, transparent);
 }
 
 /* Dark teal block (result score card, CTA band). */

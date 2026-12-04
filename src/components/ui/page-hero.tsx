@@ -77,7 +77,7 @@ export function PageHero({
 
 /** Small pill shown above a hero title. */
 export function Eyebrow({ children }: { children: ReactNode }) {
-  return <span className="inline-flex items-center gap-1.5 rounded-full border border-primary/15 bg-card/80 px-3 py-1 text-sm font-medium text-primary shadow-soft">{children}</span>;
+  return <span className="glass inline-flex items-center gap-1.5 rounded-full border border-primary/15 px-3 py-1 text-sm font-medium text-primary shadow-soft">{children}</span>;
 }
 
 /** Small stat chips under a hero title. */
