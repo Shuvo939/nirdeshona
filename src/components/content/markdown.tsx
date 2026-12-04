@@ -2,7 +2,11 @@ import { Children, isValidElement, type ReactNode } from "react";
 import ReactMarkdown, { type Components } from "react-markdown";
 import remarkGfm from "remark-gfm";
 
+import { ExerciseEmbed } from "@/components/exercises/embed";
+import type { ExerciseLabels } from "@/components/exercises/types";
 import { slugger } from "@/lib/content/toc";
+import { EMBED_LINE } from "@/lib/exercises/embed";
+import type { ExercisePayload, Kind } from "@/lib/exercises/model";
 import { publicUrl } from "@/lib/storage/url";
 
 function textOf(node: ReactNode): string {
@@ -11,8 +15,18 @@ function textOf(node: ReactNode): string {
     .join("");
 }
 
-/** Safe Markdown (raw HTML is not rendered). Headings get stable ids for the table of contents. */
-export function Markdown({ children, className }: { children: string; className?: string }) {
+export type EmbedContext = {
+  exercises: Record<string, ExercisePayload>;
+  labels: ExerciseLabels;
+  kindLabels: Record<Kind, string>;
+  locale: "bn" | "en";
+};
+
+/**
+ * Safe Markdown (raw HTML is not rendered). Headings get stable ids for the table of contents.
+ * A line `::exercise[slug]` becomes an interactive exercise when `embeds` has it (see RichMarkdown).
+ */
+export function Markdown({ children, className, embeds }: { children: string; className?: string; embeds?: EmbedContext }) {
   const slug = slugger();
   const heading =
     (Tag: "h1" | "h2" | "h3" | "h4" | "h5" | "h6") =>
@@ -27,6 +41,14 @@ export function Markdown({ children, className }: { children: string; className?
     };
 
   const components: Components = {
+    p: ({ children: c }) => {
+      const m = textOf(c).trim().match(EMBED_LINE);
+      if (!m) return <p>{c}</p>;
+      const payload = embeds?.exercises[m[1]];
+      // An unknown or unpublished exercise is simply left out for readers.
+      if (!payload || !embeds) return null;
+      return <ExerciseEmbed payload={payload} kindLabel={embeds.kindLabels[payload.kind]} labels={embeds.labels} locale={embeds.locale} />;
+    },
     h1: heading("h1"),
     h2: heading("h2"),
     h3: heading("h3"),

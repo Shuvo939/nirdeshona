@@ -1,0 +1,283 @@
+import {
+  SET_CHILD_KINDS,
+  type AnyData,
+  type BlanksData,
+  type ChildData,
+  type ChildKind,
+  type ChoiceData,
+  type DataOf,
+  type DragWordsData,
+  type Kind,
+  type Segment,
+} from "./model";
+
+/*
+ * Authors write each exercise as short plain text (H5P-like), parsed here into data.
+ * The same parser runs in the admin preview and on save, so what you see is what is stored.
+ * See SYNTAX for the formats (shown in the editor).
+ */
+
+export type Parsed<K extends Kind = Kind> = { ok: true; data: DataOf[K] } | { ok: false; error: string };
+
+const MAX = { lines: 200, text: 20_000 };
+
+const lines = (src: string) =>
+  src
+    .replace(/\r\n?/g, "\n")
+    .split("\n")
+    .map((l) => l.trimEnd());
+const nonEmpty = (src: string) => lines(src).map((l) => l.trim()).filter(Boolean);
+const fail = (error: string) => ({ ok: false as const, error });
+
+/** Lines before the first marker line are the question/prompt. */
+function split(src: string, isMarker: (l: string) => boolean) {
+  const all = nonEmpty(src);
+  const at = all.findIndex(isMarker);
+  const head = (at < 0 ? all : all.slice(0, at)).join("\n");
+  const rest = at < 0 ? [] : all.slice(at);
+  return { head, rest };
+}
+
+const TRUE = new Set(["true", "সত্য", "ঠিক", "সঠিক", "yes", "হ্যাঁ", "t"]);
+const FALSE = new Set(["false", "মিথ্যা", "ভুল", "no", "না", "f"]);
+
+/* Blanks: *answer/alternative|distractor|distractor*  (H5P style) */
+const BLANK = /\*([^*\n]+)\*/g;
+
+function blankText(src: string): { segments: Segment[]; raw: string[] } {
+  const text = lines(src).join("\n").trim();
+  const segments: Segment[] = [];
+  const raw: string[] = [];
+  let last = 0;
+  for (const m of text.matchAll(BLANK)) {
+    if (m.index! > last) segments.push(text.slice(last, m.index));
+    const id = `b${raw.length + 1}`;
+    segments.push({ blank: id });
+    raw.push(m[1].trim());
+    last = m.index! + m[0].length;
+  }
+  if (last < text.length) segments.push(text.slice(last));
+  return { segments, raw };
+}
+
+function parseChoice(src: string): Parsed<"choice"> {
+  const { head, rest } = split(src, (l) => /^[*\-+]\s/.test(l));
+  if (!head) return fail("Write the question on the first line.");
+  const options: ChoiceData["options"] = rest
+    .filter((l) => /^[*\-+]\s/.test(l))
+    .map((l, i) => {
+      const correct = l.startsWith("*") || l.startsWith("+");
+      const [text, tip] = l.slice(2).split("::").map((s) => s.trim());
+      return { id: `o${i + 1}`, text, correct, ...(tip ? { tip } : {}) };
+    });
+  if (options.length < 2) return fail("Add at least two options: `* right` and `- wrong`, one per line.");
+  const right = options.filter((o) => o.correct).length;
+  if (right === 0) return fail("Mark at least one option as right with `*`.");
+  return { ok: true, data: { question: head, options, multiple: right > 1 } };
+}
+
+function parseTrueFalse(src: string): Parsed<"true_false"> {
+  const all = nonEmpty(src);
+  const last = all.at(-1) ?? "";
+  const m = last.match(/^=\s*(.+)$/);
+  if (!m) return fail("End with a line `= true` or `= false` (সত্য / মিথ্যা).");
+  const v = m[1].trim().toLowerCase();
+  if (!TRUE.has(v) && !FALSE.has(v)) return fail("The last line must be `= true` or `= false`.");
+  const statement = all.slice(0, -1).join("\n");
+  if (!statement) return fail("Write the statement first.");
+  return { ok: true, data: { statement, answer: TRUE.has(v) } };
+}
+
+function parseBlanks(src: string): Parsed<"blanks"> {
+  const { segments, raw } = blankText(src);
+  if (raw.length === 0) return fail("Put each answer between asterisks: `The capital is *Dhaka*.`");
+  const blanks: BlanksData["blanks"] = raw.map((r, i) => {
+    const [answers, ...distractors] = r.split("|").map((s) => s.trim());
+    return { id: `b${i + 1}`, accepted: answers.split("/").map((s) => s.trim()).filter(Boolean), distractors: distractors.filter(Boolean) };
+  });
+  if (blanks.some((b) => b.accepted.length === 0)) return fail("A blank is empty.");
+  return { ok: true, data: { segments, blanks } };
+}
+
+function parseDragWords(src: string): Parsed<"drag_words"> {
+  const all = lines(src);
+  const extraLine = all.findIndex((l) => /^\+\s/.test(l.trim()));
+  const extras = extraLine >= 0 ? all[extraLine].trim().slice(2).split(",").map((s) => s.trim()).filter(Boolean) : [];
+  const body = all.filter((_, i) => i !== extraLine).join("\n");
+  const { segments, raw } = blankText(body);
+  if (raw.length === 0) return fail("Put each draggable word between asterisks: `Water boils at *100* °C.`");
+  const blanks: DragWordsData["blanks"] = raw.map((r, i) => ({ id: `b${i + 1}`, answer: r.split("/")[0].trim() }));
+  return { ok: true, data: { segments, blanks, extras } };
+}
+
+function parseMarkWords(src: string): Parsed<"mark_words"> {
+  const all = lines(src);
+  const sep = all.findIndex((l) => l.trim() === "---");
+  const prompt = sep >= 0 ? all.slice(0, sep).join("\n").trim() : "";
+  const text = (sep >= 0 ? all.slice(sep + 1) : all).join("\n").trim();
+  const tokens: DataOf["mark_words"]["tokens"] = [];
+  let n = 0;
+  const push = (t: string, correct: boolean) => tokens.push({ id: `w${++n}`, text: t, correct });
+  let last = 0;
+  const plain = (s: string) => s.split(/(\s+)/).forEach((p) => p && push(p, false));
+  for (const m of text.matchAll(BLANK)) {
+    plain(text.slice(last, m.index));
+    push(m[1].trim(), true);
+    last = m.index! + m[0].length;
+  }
+  plain(text.slice(last));
+  if (!tokens.some((t) => t.correct)) return fail("Mark the right words with asterisks: `*noun*`.");
+  return { ok: true, data: { prompt, tokens } };
+}
+
+function parseMatching(src: string): Parsed<"matching"> {
+  const { head, rest } = split(src, (l) => l.includes(" = ") || l.startsWith("= "));
+  const pairs: DataOf["matching"]["pairs"] = [];
+  const extras: string[] = [];
+  for (const l of rest) {
+    if (l.startsWith("= ")) extras.push(l.slice(2).trim());
+    else {
+      const [left, right] = l.split(" = ").map((s) => s.trim());
+      if (left && right) pairs.push({ id: `p${pairs.length + 1}`, left, right });
+    }
+  }
+  if (pairs.length < 2) return fail("Write at least two pairs, one per line: `Dhaka = Bangladesh`.");
+  return { ok: true, data: { prompt: head, pairs, extras } };
+}
+
+function parseOrdering(src: string): Parsed<"ordering"> {
+  const { head, rest } = split(src, (l) => /^\d+[.)]\s/.test(l));
+  const items = rest.map((l) => l.replace(/^\d+[.)]\s+/, "").trim()).filter(Boolean);
+  if (items.length < 3) return fail("List at least three items in the right order: `1. first`, `2. second` …");
+  if (new Set(items).size !== items.length) return fail("Items must be different from each other.");
+  return { ok: true, data: { prompt: head, items } };
+}
+
+function parseGrouping(src: string): Parsed<"grouping"> {
+  const { head, rest } = split(src, (l) => l.startsWith("# "));
+  const groups: DataOf["grouping"]["groups"] = [];
+  for (const l of rest) {
+    if (l.startsWith("# ")) groups.push({ name: l.slice(2).trim(), items: [] });
+    else groups.at(-1)?.items.push(l.replace(/^[-*]\s+/, "").trim());
+  }
+  if (groups.length < 2) return fail("Add at least two groups: a `# Group name` line followed by its items.");
+  if (groups.some((g) => g.items.length === 0)) return fail("Every group needs at least one item.");
+  const all = groups.flatMap((g) => g.items);
+  if (new Set(all).size !== all.length) return fail("An item appears twice.");
+  return { ok: true, data: { prompt: head, groups } };
+}
+
+function parseShort(src: string): Parsed<"short_answer"> {
+  const { head, rest } = split(src, (l) => l.startsWith("= "));
+  const accepted = rest.filter((l) => l.startsWith("= ")).map((l) => l.slice(2).trim()).filter(Boolean);
+  if (!head) return fail("Write the question first.");
+  if (accepted.length === 0) return fail("Add accepted answers, one per line: `= Dhaka`.");
+  return { ok: true, data: { question: head, accepted } };
+}
+
+function parseNumeric(src: string): Parsed<"numeric"> {
+  const { head, rest } = split(src, (l) => /^(=|~|unit:|একক:)/i.test(l));
+  let value: number | null = null;
+  let tolerance = 0;
+  let units: string[] = [];
+  for (const l of rest) {
+    if (l.startsWith("=")) value = Number(toAscii(l.slice(1).trim()));
+    else if (l.startsWith("~")) tolerance = Math.abs(Number(toAscii(l.slice(1).trim())) || 0);
+    else units = l.replace(/^(unit:|একক:)/i, "").split(",").map((s) => s.trim()).filter(Boolean);
+  }
+  if (!head) return fail("Write the question first.");
+  if (value === null || !Number.isFinite(value)) return fail("Add the answer: `= 9.8` (optional `~ 0.1` tolerance, `unit: m/s²`).");
+  return { ok: true, data: { question: head, value, tolerance, units } };
+}
+
+function parseSummary(src: string): Parsed<"summary"> {
+  const blocks = lines(src).join("\n").split(/\n\s*\n/).map((b) => nonEmpty(b));
+  const first = blocks[0] ?? [];
+  const prompt = first.length === 1 && !first[0].startsWith("*") ? (blocks.shift()?.[0] ?? "") : "";
+  const steps = blocks
+    .filter((b) => b.length)
+    .map((b) => {
+      const right = b.find((l) => l.startsWith("* ")) ?? b[0];
+      return { correct: right.replace(/^\*\s+/, ""), wrong: b.filter((l) => l !== right).map((l) => l.replace(/^-\s+/, "")) };
+    });
+  if (steps.length === 0) return fail("Write groups of statements separated by an empty line; mark the true one with `* `.");
+  if (steps.some((s) => s.wrong.length === 0)) return fail("Every group needs at least one false statement.");
+  return { ok: true, data: { prompt, steps } };
+}
+
+function parsePairs(src: string): { a: string; b: string }[] {
+  return nonEmpty(src)
+    .map((l) => l.split("|").map((s) => s.trim()))
+    .filter((p) => p.length >= 2 && p[0] && p[1])
+    .map(([a, b]) => ({ a, b }));
+}
+
+function parseFlashcards(src: string): Parsed<"flashcards"> {
+  const cards = parsePairs(src).map(({ a, b }) => ({ front: a, back: b }));
+  if (cards.length === 0) return fail("One card per line: `front | back`.");
+  return { ok: true, data: { cards } };
+}
+
+function parseMemory(src: string): Parsed<"memory"> {
+  const pairs = parsePairs(src);
+  if (pairs.length < 2) return fail("At least two pairs, one per line: `H₂O | water`.");
+  if (pairs.length > 12) return fail("At most 12 pairs.");
+  return { ok: true, data: { pairs } };
+}
+
+function parseWriteCompare(src: string): Parsed<"write_compare"> {
+  const all = lines(src);
+  const sep = all.findIndex((l) => l.trim() === "---");
+  if (sep < 0) return fail("Write the task, then a line `---`, then the model answer.");
+  const prompt = all.slice(0, sep).join("\n").trim();
+  const after = all.slice(sep + 1);
+  const kw = after.findIndex((l) => /^(keywords|মূল শব্দ)\s*:/i.test(l.trim()));
+  const model = (kw >= 0 ? after.slice(0, kw) : after).join("\n").trim();
+  const keywords = kw >= 0 ? after[kw].replace(/^[^:]*:/, "").split(",").map((s) => s.trim()).filter(Boolean) : [];
+  if (!prompt || !model) return fail("Both the task and the model answer are needed.");
+  return { ok: true, data: { prompt, model, keywords } };
+}
+
+function parseSet(src: string): Parsed<"set"> {
+  const parts = lines(src).join("\n").split(/^===\s*/m).slice(1);
+  if (parts.length === 0) return fail("Start each question with a line `=== choice` (or true_false, blanks, short_answer, numeric …).");
+  const items: ChildData[] = [];
+  for (const [i, part] of parts.entries()) {
+    const nl = part.indexOf("\n");
+    const kind = (nl < 0 ? part : part.slice(0, nl)).trim() as ChildKind;
+    if (!(SET_CHILD_KINDS as readonly string[]).includes(kind)) return fail(`Question ${i + 1}: unknown type "${kind}".`);
+    const r = parseExercise(kind, nl < 0 ? "" : part.slice(nl + 1));
+    if (!r.ok) return fail(`Question ${i + 1}: ${r.error}`);
+    items.push({ kind, data: r.data } as ChildData);
+  }
+  if (items.length > 50) return fail("At most 50 questions in a set.");
+  return { ok: true, data: { items } };
+}
+
+function toAscii(s: string) {
+  return s.replace(/[০-৯]/g, (d) => String("০১২৩৪৫৬৭৮৯".indexOf(d))).replace(/,/g, "");
+}
+
+export function parseExercise<K extends Kind>(kind: K, source: string): Parsed<K> {
+  if (source.length > MAX.text || lines(source).length > MAX.lines * 3) return fail("Too long.") as Parsed<K>;
+  const p: Record<Kind, () => Parsed> = {
+    choice: () => parseChoice(source),
+    true_false: () => parseTrueFalse(source),
+    blanks: () => parseBlanks(source),
+    drag_words: () => parseDragWords(source),
+    mark_words: () => parseMarkWords(source),
+    matching: () => parseMatching(source),
+    ordering: () => parseOrdering(source),
+    grouping: () => parseGrouping(source),
+    short_answer: () => parseShort(source),
+    numeric: () => parseNumeric(source),
+    summary: () => parseSummary(source),
+    flashcards: () => parseFlashcards(source),
+    memory: () => parseMemory(source),
+    write_compare: () => parseWriteCompare(source),
+    set: () => parseSet(source),
+  };
+  return p[kind]() as Parsed<K>;
+}
+
+export type { AnyData };

@@ -4,7 +4,7 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { after } from "next/server";
 
-import { Markdown } from "@/components/content/markdown";
+import { RichMarkdown } from "@/components/content/rich-markdown";
 import { KIND_ICON } from "@/components/course/course-card";
 import { EnrollButton } from "@/components/course/course-client";
 import { CurriculumDrawer, MarkComplete, NotesPanel } from "@/components/course/lesson-client";
@@ -213,7 +213,7 @@ export default async function LessonPage({ params }: PageProps<"/[lang]/courses/
 
               {lesson.body && (
                 <article className="rounded-3xl border border-border bg-card p-5 shadow-soft sm:p-8">
-                  <Markdown className="prose-nd">{lesson.body}</Markdown>
+                  <RichMarkdown className="prose-nd" locale={locale}>{lesson.body}</RichMarkdown>
                 </article>
               )}
 

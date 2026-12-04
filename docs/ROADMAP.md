@@ -95,7 +95,12 @@ Principles for every step
 - Unique views: count one view per visitor per item per 24 h (cookie-free salted hash of IP + user agent + day, bots excluded),
   separate total views and unique readers, and apply the same to courses, documents and quotes.
 
-### Step 3 — Interactive learning blocks (H5P-style, no AI)
+### Step 3 — Interactive learning blocks (H5P-style, no AI) ✅ (first pass)
+Shipped: 15 types (choice, true/false, blanks with typed/dropdown, drag words, mark words, matching, ordering, grouping,
+short answer, numeric, summary, flashcards, memory, write-then-compare, question set), practice (browser) and assessed
+(server) checking, four feedback modes, retry/solution/shuffle/attempt limits, admin authoring with live preview,
+JSON export/import, editor picker, attempt stats. Still to do: image hotspot, timeline, interactive video,
+importing from the question bank, lesson gating on a block, spaced repetition and points (Steps 5 and 11).
 One engine for practice inside articles, blog posts, study lectures and course lessons. Blocks load in place
 (lazy, when scrolled into view) — the reader never leaves the page.
 - Block types: single/multiple choice, true/false, question set with score, fill in the blanks (typed or dropdown),

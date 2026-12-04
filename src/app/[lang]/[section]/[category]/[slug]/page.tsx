@@ -7,7 +7,7 @@ import { ArticleCard } from "@/components/content/article-card";
 import { Comments } from "@/components/community/comments";
 import { ReactionBar } from "@/components/community/reaction-bar";
 import { ReadingProgress, ShareButtons, Toc } from "@/components/content/article-tools";
-import { Markdown } from "@/components/content/markdown";
+import { RichMarkdown } from "@/components/content/rich-markdown";
 import { Icon } from "@/components/ui/icon";
 import { Eyebrow, PageHero } from "@/components/ui/page-hero";
 import { isSectionSlug } from "@/config/site";
@@ -143,7 +143,7 @@ export default async function ArticlePage({ params }: PageProps<"/[lang]/[sectio
             </details>
           )}
           <div id="article-body" className="rounded-3xl border border-border bg-card p-5 shadow-soft sm:p-9">
-            <Markdown className="prose-nd">{article.body}</Markdown>
+            <RichMarkdown className="prose-nd" locale={locale}>{article.body}</RichMarkdown>
           </div>
 
           <div className="mt-6 flex flex-col gap-5 rounded-3xl border border-border bg-card p-5 shadow-soft">
