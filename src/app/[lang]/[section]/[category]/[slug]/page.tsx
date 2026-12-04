@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { notFound, permanentRedirect } from "next/navigation";
 import { CalendarDays, ChevronDown, Clock, Eye, Info } from "lucide-react";
 
-import { ArticleCard } from "@/components/content/article-card";
+import { ArticleCard, LangBadge } from "@/components/content/article-card";
 import { CommentThread } from "@/components/community/comment-thread";
 import { PostReactions } from "@/components/community/post-reactions";
 import { PostToolbar } from "@/components/community/post-toolbar";
@@ -41,19 +41,22 @@ async function load(lang: string, section: string, slug: string) {
 
 export async function generateMetadata({ params }: PageProps<"/[lang]/[section]/[category]/[slug]">): Promise<Metadata> {
   const { lang, section, slug } = await params;
-  const { article, locale, sectionSlug, categorySlug } = await load(lang, section, slug);
+  const { article, sectionSlug, categorySlug } = await load(lang, section, slug);
   const cover = publicUrl(article.coverKey);
   return {
     title: article.seoTitle ?? article.title,
     description: article.seoDescription ?? article.excerpt ?? undefined,
-    alternates: { canonical: `/${locale}/${sectionSlug}/${categorySlug ?? "general"}/${article.slug}` },
+    // An article shown under the other language's pages points search engines at its own URL.
+    alternates: { canonical: `/${article.locale}/${sectionSlug}/${categorySlug ?? "general"}/${article.slug}` },
     openGraph: { type: "article", publishedTime: article.publishedAt?.toISOString(), images: cover ? [cover] : undefined },
   };
 }
 
 export default async function ArticlePage({ params }: PageProps<"/[lang]/[section]/[category]/[slug]">) {
   const { lang, section: s, category: c, slug } = await params;
-  const { locale, article, authorName, authorImage, sectionSlug, categorySlug } = await load(lang, s, slug);
+  const { locale, article, authorName, authorImage, sectionSlug, categorySlug, translated } = await load(lang, s, slug);
+  // The other-language version was opened but this language has its own: go there.
+  if (translated) permanentRedirect(href(locale, `/${translated.sectionSlug}/${translated.categorySlug ?? "general"}/${translated.slug}`));
   // One canonical URL per article.
   if (s !== sectionSlug || c !== (categorySlug ?? "general")) permanentRedirect(href(locale, `/${sectionSlug}/${categorySlug ?? "general"}/${article.slug}`));
 
@@ -87,13 +90,17 @@ export default async function ArticlePage({ params }: PageProps<"/[lang]/[sectio
       <ViewBeacon type="article" id={article.id} />
       <ReadingProgress targetId="article-body" />
       <PageHero
+        lang={article.locale}
         title={article.title}
         text={article.excerpt}
         crumbs={crumbs}
         eyebrow={
-          <Eyebrow>
-            <Icon section={sectionSlug} className="size-3.5" /> {category ? pick(category, "name", locale) : sectionName}
-          </Eyebrow>
+          <span className="flex flex-wrap items-center gap-2">
+            <Eyebrow>
+              <Icon section={sectionSlug} className="size-3.5" /> {category ? pick(category, "name", locale) : sectionName}
+            </Eyebrow>
+            {article.locale !== locale && <LangBadge locale={article.locale} className="py-1 text-sm" />}
+          </span>
         }
       >
         <div className="mt-6 flex flex-wrap items-center justify-between gap-4">
@@ -150,7 +157,7 @@ export default async function ArticlePage({ params }: PageProps<"/[lang]/[sectio
               </ol>
             </details>
           )}
-          <div id="article-body" className="rounded-3xl border border-border bg-card p-5 shadow-soft sm:p-9">
+          <div id="article-body" lang={article.locale} className="rounded-3xl border border-border bg-card p-5 shadow-soft sm:p-9">
             <RichMarkdown className="prose-nd" locale={locale}>{article.body}</RichMarkdown>
           </div>
 

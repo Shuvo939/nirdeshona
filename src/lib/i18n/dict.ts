@@ -41,7 +41,7 @@ const bn = {
     ctaText: "অ্যাকাউন্ট খুলে পরীক্ষা দিন, ফলাফল আর অগ্রগতি এক জায়গায় দেখুন।",
     ctaButton: "বিনামূল্যে অ্যাকাউন্ট খুলুন",
   },
-  section: { empty: "এই অংশে এখনো কোনো লেখা প্রকাশিত হয়নি। শিগগিরই আসছে।", emptyTitle: "শিগগিরই আসছে", reviewPending: "{n}টি লেখা বিশেষজ্ঞের যাচাইয়ের অপেক্ষায় আছে। স্বাস্থ্য ও আইনের লেখা যাচাই ছাড়া প্রকাশ করা হয় না — যাচাই শেষ হলেই এখানে দেখতে পাবেন।", categories: "বিষয়সমূহ", articles: "লেখাসমূহ", readMore: "পড়ুন", minutes: "মিনিটে পড়া", items: "টি", articleUnit: "লেখা", docUnit: "ডকুমেন্ট", quoteUnit: "বাণী", topicUnit: "বিষয়", featured: "বাছাই করা লেখা", allIn: "সব", examsCta: "এই বিষয়ে নিজেকে যাচাই করুন", examsCtaText: "প্র্যাকটিস পরীক্ষা দিন — সঙ্গে সঙ্গে ফলাফল আর ব্যাখ্যা।", copy: "কপি", copied: "কপি হয়েছে", otherLanguage: "ইংরেজিতেও পড়ুন", otherLanguageText: "এই লেখাগুলো এখনো শুধু ইংরেজিতে আছে।", exploreOthers: "অন্য অংশগুলো দেখুন" },
+  section: { empty: "এই অংশে এখনো কোনো লেখা প্রকাশিত হয়নি। শিগগিরই আসছে।", emptyTitle: "শিগগিরই আসছে", reviewPending: "{n}টি লেখা বিশেষজ্ঞের যাচাইয়ের অপেক্ষায় আছে। স্বাস্থ্য ও আইনের লেখা যাচাই ছাড়া প্রকাশ করা হয় না — যাচাই শেষ হলেই এখানে দেখতে পাবেন।", categories: "বিষয়সমূহ", articles: "লেখাসমূহ", readMore: "পড়ুন", minutes: "মিনিটে পড়া", items: "টি", articleUnit: "লেখা", docUnit: "ডকুমেন্ট", quoteUnit: "বাণী", topicUnit: "বিষয়", featured: "বাছাই করা লেখা", allIn: "সব", examsCta: "এই বিষয়ে নিজেকে যাচাই করুন", examsCtaText: "প্র্যাকটিস পরীক্ষা দিন — সঙ্গে সঙ্গে ফলাফল আর ব্যাখ্যা।", copy: "কপি", copied: "কপি হয়েছে", exploreOthers: "অন্য অংশগুলো দেখুন" },
   article: { updated: "হালনাগাদ", disclaimerLegal: "এই লেখা সাধারণ তথ্যের জন্য, আইনি পরামর্শ নয়। নির্দিষ্ট বিষয়ে একজন আইনজীবীর পরামর্শ নিন।", disclaimerHealth: "এই লেখা সাধারণ তথ্যের জন্য, চিকিৎসা পরামর্শ নয়। প্রয়োজনে চিকিৎসকের পরামর্শ নিন।" },
   documents: { download: "ডাউনলোড", source: "সরকারি উৎস", empty: "এখনো কোনো ডকুমেন্ট যোগ হয়নি।" },
   exams: {
@@ -383,6 +383,7 @@ const bn = {
     seeOriginal: "মূল লেখা দেখুন",
     seeTranslation: "অনুবাদ দেখুন",
     translating: "অনুবাদ হচ্ছে…",
+    translateFailed: "এই মুহূর্তে অনুবাদ করা যাচ্ছে না। পরে আবার চেষ্টা করুন।",
     viewMore: "আরও মন্তব্য দেখুন",
     joinPrompt: "আলোচনায় যোগ দিতে লগইন করুন।",
     signIn: "লগইন",
@@ -613,7 +614,7 @@ const en: Dict = {
     ctaText: "Create an account to take exams and track your results and progress.",
     ctaButton: "Create a free account",
   },
-  section: { empty: "Nothing has been published here yet. Coming soon.", emptyTitle: "Coming soon", reviewPending: "{n} articles are waiting for expert review. Health and legal articles are never published unchecked — they will appear here once reviewed.", categories: "Topics", articles: "Articles", readMore: "Read", minutes: "min read", items: "", articleUnit: "articles", docUnit: "documents", quoteUnit: "quotes", topicUnit: "topics", featured: "Featured", allIn: "All", examsCta: "Test yourself on this", examsCtaText: "Take a practice exam — instant results with explanations.", copy: "Copy", copied: "Copied", otherLanguage: "Also in Bangla", otherLanguageText: "These articles are only in Bangla for now.", exploreOthers: "Explore other sections" },
+  section: { empty: "Nothing has been published here yet. Coming soon.", emptyTitle: "Coming soon", reviewPending: "{n} articles are waiting for expert review. Health and legal articles are never published unchecked — they will appear here once reviewed.", categories: "Topics", articles: "Articles", readMore: "Read", minutes: "min read", items: "", articleUnit: "articles", docUnit: "documents", quoteUnit: "quotes", topicUnit: "topics", featured: "Featured", allIn: "All", examsCta: "Test yourself on this", examsCtaText: "Take a practice exam — instant results with explanations.", copy: "Copy", copied: "Copied", exploreOthers: "Explore other sections" },
   article: { updated: "Updated", disclaimerLegal: "General information, not legal advice. Consult a lawyer about your specific case.", disclaimerHealth: "General information, not medical advice. See a doctor when you need to." },
   documents: { download: "Download", source: "Official source", empty: "No documents yet." },
   exams: {
@@ -953,6 +954,7 @@ const en: Dict = {
     seeOriginal: "See original",
     seeTranslation: "See translation",
     translating: "Translating…",
+    translateFailed: "Translation isn't available right now. Please try again later.",
     viewMore: "View more comments",
     joinPrompt: "Sign in to join the conversation.",
     signIn: "Sign in",

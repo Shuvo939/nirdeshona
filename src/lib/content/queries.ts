@@ -1,6 +1,6 @@
 import "server-only";
 
-import { and, asc, desc, eq, inArray, isNull, sql } from "drizzle-orm";
+import { and, asc, desc, eq, inArray, isNull, or, sql } from "drizzle-orm";
 import { cache } from "react";
 
 import { db } from "@/lib/db";
@@ -59,8 +59,11 @@ const articleCard = {
   publishedAt: articles.publishedAt,
   sectionSlug: sections.slug,
   categorySlug: categories.slug,
+  locale: articles.locale,
 };
 export type ArticleCard = {
+  /** The article's own language; cards in the other language carry a badge. */
+  locale: string;
   id: string;
   slug: string;
   title: string;
@@ -72,6 +75,17 @@ export type ArticleCard = {
   categorySlug: string | null;
 };
 
+/**
+ * Every published article is listed in both languages. Where a pair exists (Bangla + English
+ * translation), only the version in the reader's language is shown, so nothing appears twice.
+ */
+function shownIn(locale: Locale) {
+  return sql`(${articles.locale} = ${locale} or not exists (
+    select 1 from articles t where t.locale = ${locale} and t.status = 'published'
+      and (t.translation_of = ${articles.id} or t.id = ${articles.translationOf})))`;
+}
+const ownFirst = (locale: Locale) => desc(sql`${articles.locale} = ${locale}`);
+
 export function listArticles(opts: { locale: Locale; sectionId?: string; categoryId?: string; limit?: number }) {
   return safe([] as ArticleCard[], async () =>
     (await db
@@ -81,41 +95,14 @@ export function listArticles(opts: { locale: Locale; sectionId?: string; categor
       .leftJoin(categories, eq(categories.id, articles.categoryId))
       .where(
         and(
-          eq(articles.locale, opts.locale),
+          shownIn(opts.locale),
           eq(articles.status, "published"),
           opts.sectionId ? eq(articles.sectionId, opts.sectionId) : undefined,
           opts.categoryId ? eq(articles.categoryId, opts.categoryId) : undefined,
         ),
       )
-      .orderBy(desc(articles.publishedAt))
+      .orderBy(ownFirst(opts.locale), desc(articles.publishedAt))
       .limit(opts.limit ?? 24)) as ArticleCard[],
-  );
-}
-
-/**
- * Published articles in the *other* language that have no published translation in this one,
- * so a reader on /bn also finds English-only articles (and the other way round).
- */
-export function listOtherLanguage(opts: { locale: Locale; sectionId?: string; categoryId?: string; limit?: number }) {
-  const other: Locale = opts.locale === "bn" ? "en" : "bn";
-  return safe([] as ArticleCard[], async () =>
-    (await db
-      .select(articleCard)
-      .from(articles)
-      .innerJoin(sections, eq(sections.id, articles.sectionId))
-      .leftJoin(categories, eq(categories.id, articles.categoryId))
-      .where(
-        and(
-          eq(articles.locale, other),
-          eq(articles.status, "published"),
-          opts.sectionId ? eq(articles.sectionId, opts.sectionId) : undefined,
-          opts.categoryId ? eq(articles.categoryId, opts.categoryId) : undefined,
-          sql`not exists (select 1 from articles t where t.locale = ${opts.locale} and t.status = 'published'
-                and (t.translation_of = ${articles.id} or t.id = ${articles.translationOf}))`,
-        ),
-      )
-      .orderBy(desc(articles.publishedAt))
-      .limit(opts.limit ?? 6)) as ArticleCard[],
   );
 }
 
@@ -132,16 +119,37 @@ export async function publishedArticlePaths(limit = 500) {
   return rows.map((r) => ({ lang: r.lang, section: r.section, category: r.category ?? "general", slug: r.slug }));
 }
 
+/**
+ * An article for a reader on /<locale>. If the slug belongs to the other language and that
+ * article has no translation here, it is shown under this language's pages (content keeps its
+ * own language); `translatedSlug` is set when a translation exists so the page can redirect.
+ */
 export const getArticle = cache((locale: Locale, slug: string) =>
   safe(null, async () => {
-    const [row] = await db
+    const rows = await db
       .select({ article: articles, authorName: users.name, authorImage: users.image, sectionSlug: sections.slug, categorySlug: categories.slug })
       .from(articles)
       .innerJoin(sections, eq(sections.id, articles.sectionId))
       .leftJoin(categories, eq(categories.id, articles.categoryId))
       .leftJoin(users, eq(users.id, articles.authorId))
-      .where(and(eq(articles.locale, locale), eq(articles.slug, slug), eq(articles.status, "published")));
-    return row ?? null;
+      .where(and(eq(articles.slug, slug), eq(articles.status, "published")))
+      .orderBy(desc(sql`${articles.locale} = ${locale}`));
+    const row = rows[0];
+    if (!row) return null;
+    if (row.article.locale === locale) return { ...row, translated: null };
+    const [t] = await db
+      .select({ slug: articles.slug, section: sections.slug, category: categories.slug })
+      .from(articles)
+      .innerJoin(sections, eq(sections.id, articles.sectionId))
+      .leftJoin(categories, eq(categories.id, articles.categoryId))
+      .where(
+        and(
+          eq(articles.locale, locale),
+          eq(articles.status, "published"),
+          or(eq(articles.translationOf, row.article.id), row.article.translationOf ? eq(articles.id, row.article.translationOf) : undefined),
+        ),
+      );
+    return { ...row, translated: t ? { slug: t.slug, sectionSlug: t.section, categorySlug: t.category } : null };
   }),
 );
 
@@ -193,7 +201,6 @@ function examListQuery(locale: Locale, f: ExamFilter = {}) {
     .where(
       and(
         inArray(exams.status, ["open", "scheduled"]),
-        eq(exams.locale, locale),
         eq(exams.custom, false),
         f.levelId ? eq(exams.levelId, f.levelId) : undefined,
         f.subjectId ? eq(exams.subjectId, f.subjectId) : undefined,
@@ -201,19 +208,20 @@ function examListQuery(locale: Locale, f: ExamFilter = {}) {
         f.q ? sql`(${exams.title} ilike ${"%" + f.q.replace(/[%_\\]/g, "") + "%"} or ${exams.description} ilike ${"%" + f.q.replace(/[%_\\]/g, "") + "%"})` : undefined,
       ),
     )
-    .orderBy(desc(exams.mode), asc(exams.startsAt), desc(exams.createdAt))
+    // Every public exam in both languages; the reader's own language first.
+    .orderBy(desc(sql`${exams.locale} = ${locale}`), desc(exams.mode), asc(exams.startsAt), desc(exams.createdAt))
     .limit(120);
 }
 
 /** Levels and subjects that have open public exams (for the filter chips). */
-export function examFacets(locale: Locale) {
+export function examFacets() {
   return safe([] as { levelId: string; levelBn: string; levelEn: string; subjectId: string; subjectBn: string; subjectEn: string; n: number }[], () =>
     db
       .select({ levelId: levels.id, levelBn: levels.nameBn, levelEn: levels.nameEn, subjectId: subjects.id, subjectBn: subjects.nameBn, subjectEn: subjects.nameEn, n: sql<number>`count(*)::int` })
       .from(exams)
       .innerJoin(levels, eq(levels.id, exams.levelId))
       .innerJoin(subjects, eq(subjects.id, exams.subjectId))
-      .where(and(inArray(exams.status, ["open", "scheduled"]), eq(exams.locale, locale), eq(exams.custom, false)))
+      .where(and(inArray(exams.status, ["open", "scheduled"]), eq(exams.custom, false)))
       .groupBy(levels.id, levels.nameBn, levels.nameEn, levels.sort, subjects.id, subjects.nameBn, subjects.nameEn)
       .orderBy(asc(levels.sort)),
   );
@@ -263,7 +271,7 @@ export const getSiteStats = cache((locale: Locale) =>
   safe({ articles: 0, exams: 0, documents: 0, questions: 0 }, async () => {
     const [row] = await db.execute<{ articles: number; exams: number; documents: number; questions: number }>(sql`
       select
-        (select count(*)::int from ${articles} where ${articles.status} = 'published' and ${articles.locale} = ${locale}) as articles,
+        (select count(*)::int from ${articles} where ${articles.status} = 'published' and ${shownIn(locale)}) as articles,
         (select count(*)::int from ${exams} where ${exams.status} in ('open', 'scheduled', 'closed') and not ${exams.custom}) as exams,
         (select count(*)::int from ${documents} where ${documents.status} = 'published') as documents,
         (select count(*)::int from questions where status = 'active') as questions
@@ -273,15 +281,25 @@ export const getSiteStats = cache((locale: Locale) =>
 );
 
 /** Same-category (then same-section) articles for "read next". */
-export function relatedArticles(locale: Locale, article: { id: string; sectionId: string; categoryId: string | null }, limit = 3) {
+export function relatedArticles(locale: Locale, article: { id: string; sectionId: string; categoryId: string | null; translationOf: string | null }, limit = 3) {
   return safe([] as ArticleCard[], async () => {
     const rows = (await db
       .select(articleCard)
       .from(articles)
       .innerJoin(sections, eq(sections.id, articles.sectionId))
       .leftJoin(categories, eq(categories.id, articles.categoryId))
-      .where(and(eq(articles.locale, locale), eq(articles.status, "published"), eq(articles.sectionId, article.sectionId), sql`${articles.id} <> ${article.id}`))
-      .orderBy(article.categoryId ? sql`(${articles.categoryId} = ${article.categoryId}) desc nulls last` : desc(articles.publishedAt), desc(articles.publishedAt))
+      .where(
+        and(
+          shownIn(locale),
+          eq(articles.status, "published"),
+          eq(articles.sectionId, article.sectionId),
+          sql`${articles.id} <> ${article.id}`,
+          // never the other-language version of this same article
+          sql`${articles.id} is distinct from ${article.translationOf}`,
+          sql`${articles.translationOf} is distinct from ${article.id}`,
+        ),
+      )
+      .orderBy(ownFirst(locale), article.categoryId ? sql`(${articles.categoryId} = ${article.categoryId}) desc nulls last` : desc(articles.publishedAt), desc(articles.publishedAt))
       .limit(limit)) as ArticleCard[];
     return rows;
   });
@@ -340,7 +358,7 @@ export function categoryCounts(sectionId: string, kind: "knowledge" | "resource"
           : await db
               .select({ id: articles.categoryId, n: sql<number>`count(*)::int` })
               .from(articles)
-              .where(and(eq(articles.sectionId, sectionId), eq(articles.status, "published"), eq(articles.locale, locale)))
+              .where(and(eq(articles.sectionId, sectionId), eq(articles.status, "published"), shownIn(locale)))
               .groupBy(articles.categoryId);
     return new Map(rows.filter((r) => r.id).map((r) => [r.id as string, r.n]));
   });
@@ -351,12 +369,12 @@ export const getExamById = cache((id: string) =>
 );
 
 /** Articles waiting for (expert) review in a section — shown when the section is still empty. */
-export const inReviewCount = cache((sectionId: string, locale: Locale) =>
+export const inReviewCount = cache((sectionId: string) =>
   safe(0, async () => {
     const [r] = await db
       .select({ n: sql<number>`count(*)::int` })
       .from(articles)
-      .where(and(eq(articles.sectionId, sectionId), eq(articles.locale, locale), eq(articles.status, "review")));
+      .where(and(eq(articles.sectionId, sectionId), eq(articles.status, "review")));
     return r?.n ?? 0;
   }),
 );

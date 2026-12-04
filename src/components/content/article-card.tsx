@@ -12,14 +12,14 @@ export function articleHref(locale: Locale, a: Pick<Card, "sectionSlug" | "categ
   return href(locale, `/${a.sectionSlug}/${a.categorySlug ?? "general"}/${a.slug}`);
 }
 
-/** `contentLocale`: the article's own language when it differs from the page's (shown with a badge). */
-export function ArticleCard({ a, locale, contentLocale }: { a: Card; locale: Locale; contentLocale?: Locale }) {
+/** Articles in the other language open inside the reader's language and carry a language badge. */
+export function ArticleCard({ a, locale }: { a: Card; locale: Locale }) {
   const t = getDict(locale);
   const cover = publicUrl(a.coverKey);
-  const foreign = contentLocale && contentLocale !== locale;
+  const foreign = a.locale !== locale;
   return (
     <Link
-      href={articleHref(contentLocale ?? locale, a)}
+      href={articleHref(locale, a)}
       className="group flex flex-col overflow-hidden rounded-3xl border border-border bg-card shadow-soft transition duration-200 hover:-translate-y-0.5 hover:border-primary/30 hover:shadow-float"
     >
       {cover ? (
@@ -29,9 +29,9 @@ export function ArticleCard({ a, locale, contentLocale }: { a: Card; locale: Loc
         <ArticleCoverArt section={a.sectionSlug} seed={a.slug} />
       )}
       <div className="flex flex-1 flex-col gap-2 p-5">
-        {foreign && <span className="w-fit rounded-full border border-border px-2.5 py-0.5 text-xs font-semibold text-muted-foreground">{contentLocale === "en" ? "English" : "বাংলা"}</span>}
-        <h3 className="text-lg leading-snug transition group-hover:text-primary">{a.title}</h3>
-        {a.excerpt && <p className="line-clamp-2 text-[0.95rem] leading-relaxed text-muted-foreground">{a.excerpt}</p>}
+        {foreign && <LangBadge locale={a.locale} />}
+        <h3 lang={a.locale} className="text-lg leading-snug transition group-hover:text-primary">{a.title}</h3>
+        {a.excerpt && <p lang={a.locale} className="line-clamp-2 text-[0.95rem] leading-relaxed text-muted-foreground">{a.excerpt}</p>}
         <p className="mt-auto flex items-center gap-2 pt-3 text-xs text-muted-foreground">
           {a.publishedAt && <span>{formatDate(a.publishedAt, locale)}</span>}
           {a.publishedAt && <span aria-hidden>·</span>}
@@ -70,5 +70,14 @@ export function ArticleCoverArt({ section, seed, className }: { section: string;
         <Icon section={section} className="size-5" />
       </span>
     </div>
+  );
+}
+
+/** "English" / "বাংলা" chip for content shown in the reader's other language. */
+export function LangBadge({ locale, className }: { locale: string; className?: string }) {
+  return (
+    <span className={`w-fit rounded-full border border-border bg-card px-2.5 py-0.5 text-xs font-semibold text-muted-foreground ${className ?? ""}`}>
+      {locale === "en" ? "English" : "বাংলা"}
+    </span>
   );
 }

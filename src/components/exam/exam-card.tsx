@@ -1,6 +1,7 @@
 import { ArrowUpRight, CalendarClock, Clock, ListChecks, MinusCircle, Radio, Users } from "lucide-react";
 import Link from "next/link";
 
+import { LangBadge } from "@/components/content/article-card";
 import type { listOpenExams } from "@/lib/content/queries";
 import { formatDate, formatNumber, type Locale } from "@/lib/i18n/config";
 import { getDict } from "@/lib/i18n/dict";
@@ -27,11 +28,12 @@ export function ExamCard({ item, locale, headingLevel = "h3" }: { item: ExamList
         ) : (
           <span className="rounded-full bg-secondary px-2.5 py-0.5 text-xs font-semibold text-primary">{t.exams.practice}</span>
         )}
+        {exam.locale !== locale && <LangBadge locale={exam.locale} className="shrink-0 py-px" />}
         {meta && <span className="truncate text-xs text-muted-foreground">{meta}</span>}
         <ArrowUpRight className="ml-auto size-4 shrink-0 text-primary opacity-0 transition group-hover:opacity-100" />
       </div>
-      <H className="text-lg font-semibold leading-snug transition group-hover:text-primary">{exam.title}</H>
-      {exam.description && <p className="line-clamp-2 text-[0.95rem] text-muted-foreground">{exam.description}</p>}
+      <H lang={exam.locale} className="text-lg font-semibold leading-snug transition group-hover:text-primary">{exam.title}</H>
+      {exam.description && <p lang={exam.locale} className="line-clamp-2 text-[0.95rem] text-muted-foreground">{exam.description}</p>}
       <p className="mt-auto flex flex-wrap items-center gap-x-4 gap-y-1 border-t border-border pt-3 text-sm text-muted-foreground">
         <span className="inline-flex items-center gap-1.5">
           <Clock className="size-4" /> {formatNumber(exam.durationMinutes, locale)} {t.exams.minutes}

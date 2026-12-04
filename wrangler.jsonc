@@ -20,6 +20,8 @@
     "AI_PROVIDERS": "gemini,deepseek,groq"
   },
   "assets": { "directory": ".open-next/assets", "binding": "ASSETS" },
+  // Workers AI: free daily allowance; used as the backup translator for comments (m2m100).
+  "ai": { "binding": "AI" },
   // Run near the database (Neon, Singapore) — pages make several queries each.
   "placement": { "mode": "smart" },
   "observability": { "enabled": true, "logs": { "enabled": true, "invocation_logs": true, "head_sampling_rate": 1 } },
