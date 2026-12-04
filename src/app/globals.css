@@ -307,3 +307,28 @@ html[data-account="in"] .acct-out {
 .prose-nd .nd-ex li {
   margin: 0;
 }
+
+/* Certificates: a fixed A4-landscape sheet (1123×794 CSS px) that looks identical on every device
+   and in both themes, so the downloaded PDF/PNG matches the screen (components/course/certificate). */
+.cert-sheet {
+  --cert-paper: #fffdf7;
+  --cert-paper-2: #f6efe0;
+  --cert-ink: #1d2b2a;
+  --cert-muted: #5d6b69;
+  --cert-teal: #0f5e59;
+  --cert-deep: #0a3f3c;
+  --cert-gold: #c8922f;
+  --cert-gold-soft: #ead6ad;
+  --cert-gold-light: #e9c37a;
+  /* Light-theme tokens inside the sheet, also in dark mode (the brand mark uses them). */
+  --primary: #0f5e59;
+  --primary-foreground: #ffffff;
+  --accent: #c8922f;
+  --brand-deep: #0a3f3c;
+  --on-accent: #0a3f3c;
+  color: var(--cert-ink);
+  background:
+    radial-gradient(ellipse at 15% 0%, rgb(15 94 89 / 0.07), transparent 55%),
+    radial-gradient(ellipse at 90% 100%, rgb(200 146 47 / 0.1), transparent 55%),
+    linear-gradient(180deg, var(--cert-paper), var(--cert-paper-2));
+}
