@@ -5,15 +5,10 @@ import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 
 import { cn } from "@/lib/utils";
 
-const KEY = "nd-theme";
+import { THEME_KEY as KEY } from "./init-script";
+
 const EVENT = "nd-theme-change";
 export type ThemeChoice = "light" | "dark" | "system";
-
-/**
- * Inline script for <head>: sets `dark` on <html> before first paint, so a dark-mode
- * reader never sees a white flash. Stored choice wins; otherwise the OS preference.
- */
-export const themeInitScript = `(function(){try{var t=localStorage.getItem("${KEY}");var d=t==="dark"||(t!=="light"&&window.matchMedia("(prefers-color-scheme: dark)").matches);document.documentElement.classList.toggle("dark",d)}catch(e){}})();`;
 
 function read(): ThemeChoice {
   try {

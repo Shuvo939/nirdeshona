@@ -1,30 +1,26 @@
-import { ChevronDown, ClipboardCheck, GraduationCap, LogIn } from "lucide-react";
+import { ChevronDown, ClipboardCheck, GraduationCap } from "lucide-react";
 import Link from "next/link";
 
-import { NotificationBell } from "@/components/community/notification-bell";
 import { SearchButton, SearchDialog } from "@/components/search/search-dialog";
 import { ThemeMenu } from "@/components/theme/theme";
 import { Icon } from "@/components/ui/icon";
 import { mainNav } from "@/config/site";
-import { getSessionUser, roleAtLeast } from "@/lib/auth/session";
-import { unreadCount } from "@/lib/community/notify";
 import { getNavTree, type NavSection } from "@/lib/content/queries";
 import type { Locale } from "@/lib/i18n/config";
 import { getDict } from "@/lib/i18n/dict";
-import { cn, href } from "@/lib/utils";
+import { href } from "@/lib/utils";
 
 import { BrandMark } from "./brand";
+import { HeaderAccount } from "./header-account";
 import { LangSwitch } from "./lang-switch";
 import { MobileMenu, type DrawerSection } from "./mobile-menu";
 import { NavProgress } from "./nav-progress";
-import { UserMenu } from "./user-menu";
 
 export async function Header({ locale }: { locale: Locale }) {
   const t = getDict(locale);
   const bn = locale === "bn";
-  const [user, tree] = await Promise.all([getSessionUser(), getNavTree()]);
-  const isStaff = !!user && roleAtLeast(user.role, "teacher");
-  const unread = user ? await unreadCount(user.id) : 0;
+  // No session here: the header is part of every cached page. The account loads in the browser.
+  const tree = await getNavTree();
 
   // Sections come from the database; the static list keeps the menu usable if it is empty.
   const sections: NavSection[] = tree.length
@@ -65,7 +61,6 @@ export async function Header({ locale }: { locale: Locale }) {
               sections={drawer}
               examsHref={href(locale, "/exams")}
               coursesHref={href(locale, "/courses")}
-              user={user ? { name: user.name, image: user.image } : null}
               loginHref={href(locale, "/login")}
               signupHref={href(locale, "/signup")}
               labels={{
@@ -90,7 +85,7 @@ export async function Header({ locale }: { locale: Locale }) {
 
           <Link href={href(locale, "/")} className="flex shrink-0 items-center gap-2" aria-label={t.brand}>
             <BrandMark className="size-8 sm:size-9" />
-            <span className={cn("font-display text-[1.2rem] leading-none text-brand-deep sm:text-[1.35rem]", user && "max-[379px]:hidden")}>{t.brand}</span>
+            <span className="brand-name font-display text-[1.2rem] leading-none text-brand-deep sm:text-[1.35rem]">{t.brand}</span>
           </Link>
 
           <nav className="relative hidden flex-1 items-center justify-center gap-0.5 lg:flex" aria-label="main">
@@ -124,29 +119,17 @@ export async function Header({ locale }: { locale: Locale }) {
             <SearchButton label={t.ui.search} />
             <ThemeMenu labels={{ theme: t.ui.theme, light: t.ui.light, dark: t.ui.dark, system: t.ui.system }} />
             <LangSwitch locale={locale} label={t.ui.language} />
-            {user && <NotificationBell locale={locale} unread={unread} labels={{ title: t.community.notifications, empty: t.community.noNotifications, markAll: t.community.markAllRead }} />}
-            {user ? (
-              <UserMenu
-                name={user.name}
-                image={user.image}
-                links={[
-                  { href: href(locale, "/dashboard"), label: t.nav.dashboard },
-                  { href: href(locale, "/account"), label: t.nav.profile },
-                  ...(isStaff ? [{ href: href(locale, "/admin"), label: t.nav.admin }] : []),
-                ]}
-                logoutLabel={t.nav.logout}
-                homeHref={href(locale, "/")}
-              />
-            ) : (
-              <Link
-                href={href(locale, "/login")}
-                aria-label={t.nav.login}
-                className="ml-1 inline-flex size-9 items-center justify-center gap-1.5 whitespace-nowrap rounded-xl bg-primary text-sm font-semibold text-primary-foreground shadow-soft transition hover:bg-brand-deep sm:size-auto sm:rounded-full sm:px-4 sm:py-2 dark:hover:bg-primary/85"
-              >
-                <LogIn className="size-4 sm:hidden" />
-                <span className="hidden sm:inline">{t.nav.login}</span>
-              </Link>
-            )}
+            <HeaderAccount
+              locale={locale}
+              labels={{
+                login: t.nav.login,
+                dashboard: t.nav.dashboard,
+                profile: t.nav.profile,
+                admin: t.nav.admin,
+                logout: t.nav.logout,
+                notifications: { title: t.community.notifications, empty: t.community.noNotifications, markAll: t.community.markAllRead },
+              }}
+            />
           </div>
         </div>
       </header>

@@ -32,6 +32,30 @@ Browser ──► Cloudflare Worker "nirdeshona" (Next.js 16 via OpenNext)
 External: Resend → Brevo (email) · Gemini → DeepSeek → Groq (AI grading)
 ```
 
+### Caching (Workers free plan: 10 ms CPU per request)
+- **Public pages are ISR** (`export const revalidate`): home 5 min; sections, categories, articles 10 min;
+  everything else under `[lang]` at most 1 h; sitemap 1 h. They are rendered once, stored in R2
+  (`nirdeshona-next-cache`), copied to the edge cache (regional cache) and served by `enableCacheInterception`
+  without running React. `open-next.config.ts` has the details.
+- **Instant refresh:** `revalidatePath` works when the D1 tag cache exists (CI creates `nirdeshona-tag-cache`
+  and sets `NEXT_TAG_CACHE=d1`). Without it (token lacks D1: Edit), pages refresh on their time limit.
+- **Nothing about the viewer is in cached HTML.** The header, menus, comment box and reaction state come from
+  `GET /api/me` and `GET /api/articles/<id>/community` through `AccountProvider` / `useAccount()`.
+  `proxy.ts` mirrors "a session cookie exists" into the readable `nd.in` hint cookie; without it the browser
+  makes no account request at all, and CSS (`html[data-account]`) avoids a login-button flash.
+- Relative times ("২ ঘণ্টা আগে") are computed in the browser (`useNow`), never at render time.
+- Content queries (`safe()`) throw in production instead of returning an empty fallback, so a database blip
+  keeps the last good cached page rather than caching an empty one.
+- A page that reads the session (dashboard, exams, courses, admin, login) stays dynamic.
+- `proxy.ts` answers scanner paths (`wp-admin`, `.php`, `.env` …) with a bare 404 before any rendering.
+
+### Views and logs
+- **Unique views:** the page fires `POST /api/view` from the browser (`ViewBeacon`). The server ignores bots
+  (`lib/bots.ts`), hashes IP + user agent + Dhaka day with `AUTH_SECRET` and inserts into `view_hits`;
+  the article's `views` goes up only for a new row (one SQL statement). Cron purges rows older than 2 days.
+- **Errors:** `src/instrumentation.ts` logs one JSON line per server error (`event: "request_error"`, route,
+  digest — no headers or bodies). Workers Logs (wrangler `observability.logs`) keeps them searchable.
+
 Why this shape: one ecosystem (Cloudflare) for hosting, files, queues and cron; Postgres for relational exam data;
 queue consumers call ordinary Next.js route handlers, so all business logic is one codebase and testable with `next dev`.
 

@@ -1,13 +1,22 @@
 import { NextResponse, type NextRequest } from "next/server";
 
+import { ACCOUNT_HINT_COOKIE, hasSessionCookie } from "@/lib/auth/cookies";
 import { DEFAULT_LOCALE, LOCALE_COOKIE, isLocale } from "@/lib/i18n/config";
+import { isScannerPath } from "@/lib/bots";
 
 /*
- * Every page lives under /bn (default) or /en.
- * A path without a prefix is redirected to the visitor's last language, or Bangla.
+ * Runs before every page (cached or not), so it must stay cheap: no database, no session lookup.
+ *
+ * - Vulnerability scanners (wp-admin, .php, .env …) get a bare 404 instead of a rendered page.
+ * - Every page lives under /bn (default) or /en; other paths redirect to the last language used.
+ * - The account hint cookie follows the session cookie (see lib/auth/cookies.ts).
  */
 export function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
+  if (isScannerPath(pathname)) {
+    return new NextResponse("Not found", { status: 404, headers: { "content-type": "text/plain", "cache-control": "public, max-age=86400" } });
+  }
+
   const first = pathname.split("/")[1];
 
   if (isLocale(first)) {
@@ -15,6 +24,10 @@ export function proxy(request: NextRequest) {
     if (request.cookies.get(LOCALE_COOKIE)?.value !== first) {
       response.cookies.set(LOCALE_COOKIE, first, { path: "/", sameSite: "lax", maxAge: 60 * 60 * 24 * 365 });
     }
+    const signedIn = hasSessionCookie((n) => request.cookies.get(n)?.value);
+    const hinted = !!request.cookies.get(ACCOUNT_HINT_COOKIE)?.value;
+    if (signedIn && !hinted) response.cookies.set(ACCOUNT_HINT_COOKIE, "1", { path: "/", sameSite: "lax", maxAge: 60 * 60 * 24 * 30 });
+    if (!signedIn && hinted) response.cookies.delete(ACCOUNT_HINT_COOKIE);
     return response;
   }
 

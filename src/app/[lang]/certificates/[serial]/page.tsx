@@ -18,6 +18,13 @@ async function load(serial: string) {
   return SERIAL.test(s) ? getCertificate(s).catch(() => null) : null;
 }
 
+// A certificate never changes once issued (a revoked one disappears within the hour).
+export const revalidate = 3600;
+
+export function generateStaticParams() {
+  return [];
+}
+
 export async function generateMetadata({ params }: PageProps<"/[lang]/certificates/[serial]">): Promise<Metadata> {
   const { lang, serial } = await params;
   const row = await load(serial);

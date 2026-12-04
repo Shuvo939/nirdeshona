@@ -2,13 +2,16 @@
 
 import { Loader2, MessageSquare, MoreHorizontal, Pencil, Reply, Send, Trash2 } from "lucide-react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { useEffect, useRef, useState, useTransition } from "react";
+import { createContext, useCallback, useContext, useEffect, useRef, useState, useTransition } from "react";
 
 import { deleteComment, postComment, updateComment } from "@/app/actions/community";
 import type { CommentView } from "@/lib/community/comments";
-import { formatNumber, timeAgo, type Locale } from "@/lib/i18n/config";
+import { formatDate, formatNumber, timeAgo, type Locale } from "@/lib/i18n/config";
+import { useNow } from "@/lib/use-now";
+import { useAccount } from "@/components/account/account-provider";
 import { UserAvatar } from "@/components/ui/user-avatar";
+
+import { loadCommunity } from "./community-data";
 
 export type CommentLabels = {
   comments: string;
@@ -35,6 +38,9 @@ export type CommentLabels = {
 type Viewer = { id: string; name: string; image: string | null; staff: boolean } | null;
 
 const EDIT_WINDOW_MS = 15 * 60_000;
+
+/** Reloads the thread from /api after a change (the page around it is cached). */
+const ReloadContext = createContext<() => void>(() => {});
 
 function Avatar({ name, image, small }: { name: string; image: string | null; small?: boolean }) {
   return <UserAvatar name={name} image={image} className={small ? "size-8 text-sm" : "size-10"} />;
@@ -66,7 +72,7 @@ function Composer({
   const [body, setBody] = useState(initial);
   const [error, setError] = useState<string | null>(null);
   const [pending, start] = useTransition();
-  const router = useRouter();
+  const reload = useContext(ReloadContext);
   const ref = useRef<HTMLTextAreaElement>(null);
 
   useEffect(() => {
@@ -80,12 +86,12 @@ function Composer({
       const res = commentId ? await updateComment(commentId, body) : await postComment(articleId, body, parentId, locale);
       if (res?.error) {
         setError(res.error === "unauthorized" ? null : res.error);
-        if (res.error === "unauthorized") router.refresh();
+        if (res.error === "unauthorized") reload();
         return;
       }
       setBody("");
       onDone?.();
-      router.refresh();
+      reload();
       if (res?.id) setTimeout(() => document.getElementById(`c-${res.id}`)?.scrollIntoView({ behavior: "smooth", block: "center" }), 400);
     });
   };
@@ -149,10 +155,10 @@ function Item({
   const [menu, setMenu] = useState(false);
   const [confirm, setConfirm] = useState(false);
   const [pending, start] = useTransition();
-  const router = useRouter();
+  const reload = useContext(ReloadContext);
   const isReply = !!c.parentId;
   const mine = viewer?.id === c.author.id;
-  const canEdit = mine && now - new Date(c.createdAt).getTime() < EDIT_WINDOW_MS;
+  const canEdit = mine && now > 0 && now - new Date(c.createdAt).getTime() < EDIT_WINDOW_MS;
   const canRemove = mine || viewer?.staff;
   const staffAuthor = ["teacher", "editor", "admin", "super_admin"].includes(c.author.role);
 
@@ -167,7 +173,7 @@ function Item({
     start(async () => {
       await deleteComment(c.id);
       setConfirm(false);
-      router.refresh();
+      reload();
     });
 
   return (
@@ -205,7 +211,7 @@ function Item({
             <div className="relative mt-1 flex items-center gap-3 px-2 text-xs text-muted-foreground">
               <a href={`#c-${c.id}`} className="hover:underline">
                 <time dateTime={c.createdAt} suppressHydrationWarning>
-                  {timeAgo(c.createdAt, locale, now)}
+                  {now ? timeAgo(c.createdAt, locale, now) : formatDate(c.createdAt, locale)}
                 </time>
               </a>
               {c.edited && <span>· {labels.edited}</span>}
@@ -285,24 +291,41 @@ function Item({
 
 export function Comments({
   articleId,
-  items,
-  total,
-  viewer,
+  items: initialItems,
+  total: initialTotal,
   locale,
   loginHref,
   labels,
-  now,
 }: {
   articleId: string;
   items: CommentView[];
   total: number;
-  viewer: Viewer;
   locale: Locale;
   loginHref: string;
   labels: CommentLabels;
-  now: number;
 }) {
+  const { status, user } = useAccount();
+  const now = useNow();
+  const [data, setData] = useState({ items: initialItems, total: initialTotal });
+  const viewer: Viewer = user ? { id: user.id, name: user.name, image: user.image, staff: user.staff } : null;
+
+  // Signed-in readers get the live thread (the cached page may be a few minutes old).
+  useEffect(() => {
+    if (status !== "ready" || !user) return;
+    let alive = true;
+    loadCommunity(articleId).then((d) => alive && d && setData({ items: d.comments, total: d.total }));
+    return () => {
+      alive = false;
+    };
+  }, [articleId, status, user]);
+
+  const reload = useCallback(() => {
+    loadCommunity(articleId, true).then((d) => d && setData({ items: d.comments, total: d.total }));
+  }, [articleId]);
+
+  const { items, total } = data;
   return (
+    <ReloadContext.Provider value={reload}>
     <section id="comments" className="scroll-mt-24 rounded-3xl border border-border bg-card p-5 shadow-soft sm:p-7">
       <h2 className="flex items-center gap-2 text-xl text-brand-deep">
         <MessageSquare className="size-5 text-primary" /> {labels.comments}
@@ -315,6 +338,8 @@ export function Comments({
             <Avatar name={viewer.name} image={viewer.image} />
             <Composer articleId={articleId} parentId={null} locale={locale} placeholder={labels.placeholder} submitLabel={labels.post} />
           </div>
+        ) : status === "loading" ? (
+          <div className="h-[7.5rem] animate-pulse rounded-2xl bg-muted/60" aria-hidden />
         ) : (
           <Link href={loginHref} className="flex items-center justify-center gap-2 rounded-2xl border border-dashed border-border bg-muted/50 px-4 py-4 font-semibold text-primary hover:border-primary/50">
             {labels.loginToComment}
@@ -333,5 +358,6 @@ export function Comments({
         </ul>
       )}
     </section>
+    </ReloadContext.Provider>
   );
 }

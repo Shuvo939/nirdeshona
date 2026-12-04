@@ -43,8 +43,11 @@ jobs:
         env:
           DATABASE_URL: ${{ secrets.NEON_DATABASE_URL }}
 
+      # Static pages are prerendered at build time, so the build reads the database.
       - name: Build
         run: npm run cf:build
+        env:
+          DATABASE_URL: ${{ secrets.NEON_DATABASE_URL }}
 
       - name: Deploy Worker
         run: npx opennextjs-cloudflare deploy

@@ -277,3 +277,20 @@ body {
     inset 0 2px 5px rgb(0 0 0 / 0.07),
     inset 0 0 0 1.5px color-mix(in oklab, var(--primary) 70%, transparent);
 }
+
+/* Account state before hydration (see accountInitScript): pages are cached for everyone,
+   so the header guesses from a hint cookie and corrects itself once /api/me answers. */
+.acct-skel {
+  display: none;
+}
+html[data-account="in"] .acct-skel {
+  display: inline-flex;
+}
+html[data-account="in"] .acct-out {
+  display: none;
+}
+@media (max-width: 379px) {
+  html[data-account="in"] .brand-name {
+    display: none;
+  }
+}
