@@ -112,12 +112,16 @@ export function GoogleButton({ label, callbackURL }: { label: string; callbackUR
   );
 }
 
+/** First-run questions, then on to where the reader was going. */
+const welcomeUrl = (locale: string, target: string) => `/${locale}/welcome?next=${encodeURIComponent(target)}`;
+
 /** After signing in: staff sessions confirm an e-mailed code first, everyone else goes on. */
 async function afterSignIn(locale: string, target: string) {
   const me = await fetch("/api/me", { cache: "no-store" })
-    .then((r) => r.json() as Promise<{ user: { needsCode?: boolean } | null }>)
+    .then((r) => r.json() as Promise<{ user: { needsCode?: boolean; onboard?: boolean } | null }>)
     .catch(() => ({ user: null }));
-  window.location.assign(me.user?.needsCode ? `/${locale}/verify-login?next=${encodeURIComponent(target)}` : target);
+  const dest = me.user?.onboard ? welcomeUrl(locale, target) : target;
+  window.location.assign(me.user?.needsCode ? `/${locale}/verify-login?next=${encodeURIComponent(dest)}` : dest);
 }
 
 const digits = (n: number, locale: string) => n.toLocaleString(locale === "bn" ? "bn-BD" : "en-US");
@@ -241,7 +245,7 @@ export function AuthForm({ mode, locale, t, next, google }: { mode: Mode; locale
 
     if (mode === "signup") {
       const name = String(form.get("name") ?? "").trim();
-      const { error } = await authClient.signUp.email({ name, email, password, callbackURL: target }, { headers: captcha.current?.headers() });
+      const { error } = await authClient.signUp.email({ name, email, password, callbackURL: welcomeUrl(locale, target) }, { headers: captcha.current?.headers() });
       setBusy(false);
       if (error) {
         captcha.current?.reset();
@@ -273,7 +277,7 @@ export function AuthForm({ mode, locale, t, next, google }: { mode: Mode; locale
     <div className="flex flex-col gap-5">
       {google && (
         <>
-          <GoogleButton label={t.google} callbackURL={target} />
+          <GoogleButton label={t.google} callbackURL={welcomeUrl(locale, target)} />
           <div className="flex items-center gap-3 text-xs text-muted-foreground">
             <span className="h-px flex-1 bg-border" /> {t.or} <span className="h-px flex-1 bg-border" />
           </div>

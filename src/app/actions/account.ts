@@ -2,11 +2,16 @@
 
 import { and, eq } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
+import { cookies, headers } from "next/headers";
 import { z } from "zod";
 
+import { DELETE_REASONS, deleteAccount, revokeDevice, revokeOtherDevices } from "@/lib/account/security";
 import { actionUser, fieldErrors, type ActionState } from "@/lib/auth/action";
+import { ACCOUNT_HINT_COOKIE } from "@/lib/auth/cookies";
+import { getAuth } from "@/lib/auth/server";
+import { roleAtLeast } from "@/lib/auth/session";
 import { db } from "@/lib/db";
-import { media, profiles, users } from "@/lib/db/schema";
+import { accounts, media, profiles, sessions, users } from "@/lib/db/schema";
 import { deleteObject } from "@/lib/storage/r2";
 import { publicUrl } from "@/lib/storage/url";
 
@@ -64,5 +69,108 @@ export async function setAvatar(mediaId: string | null): Promise<ActionState> {
     await db.delete(media).where(eq(media.key, old.avatarKey));
   }
   revalidatePath("/[lang]", "layout");
+  return { ok: true };
+}
+
+/* ---------------------------------------------------------------- security */
+
+export async function signOutDevice(sessionId: string): Promise<ActionState> {
+  const user = await actionUser();
+  if (sessionId === user.sessionId) return { error: "current" };
+  await revokeDevice(user.id, sessionId);
+  revalidatePath("/[lang]/account", "page");
+  return { ok: true };
+}
+
+export async function signOutEverywhereElse(): Promise<ActionState & { count?: number }> {
+  const user = await actionUser();
+  const count = await revokeOtherDevices(user.id, user.sessionId);
+  revalidatePath("/[lang]/account", "page");
+  return { ok: true, count };
+}
+
+const Guardian = z.object({ guardianEmail: z.union([z.literal(""), z.email("সঠিক ইমেইল দিন")]) });
+
+export async function saveGuardian(_prev: ActionState, form: FormData): Promise<ActionState> {
+  const user = await actionUser();
+  const parsed = Guardian.safeParse({ guardianEmail: String(form.get("guardianEmail") ?? "").trim().toLowerCase() });
+  if (!parsed.success) return { fieldErrors: fieldErrors(parsed.error.issues) };
+  const guardianEmail = parsed.data.guardianEmail || null;
+  if (guardianEmail === user.email.toLowerCase()) return { fieldErrors: { guardianEmail: "নিজের ইমেইল নয়, অভিভাবকের ইমেইল দিন" } };
+  await db
+    .insert(profiles)
+    .values({ userId: user.id, guardianEmail })
+    .onConflictDoUpdate({ target: profiles.userId, set: { guardianEmail, updatedAt: new Date() } });
+  revalidatePath("/[lang]/account", "page");
+  return { ok: true };
+}
+
+/**
+ * Delete my account: a reason, then the password (or, for Google-only accounts, the e-mail
+ * typed again on a session from the last 24 hours). Staff accounts are removed by an admin.
+ */
+export async function deleteMyAccount(input: { reason: string; note: string; password: string; confirmEmail: string }): Promise<ActionState> {
+  const user = await actionUser();
+  if (roleAtLeast(user.actualRole, "teacher")) return { error: "staff" };
+  const reason = z.enum(DELETE_REASONS).safeParse(input.reason);
+  if (!reason.success) return { error: "invalid" };
+  const accs = await db.select({ providerId: accounts.providerId }).from(accounts).where(eq(accounts.userId, user.id));
+  if (accs.some((a) => a.providerId === "credential")) {
+    const ok = await getAuth()
+      .api.verifyPassword({ body: { password: input.password }, headers: await headers() })
+      .then(() => true)
+      .catch(() => false);
+    if (!ok) return { error: "password" };
+  } else {
+    const [s] = await db.select({ createdAt: sessions.createdAt }).from(sessions).where(eq(sessions.id, user.sessionId));
+    if (input.confirmEmail.trim().toLowerCase() !== user.email.toLowerCase()) return { error: "email" };
+    if (!s || Date.now() - s.createdAt.getTime() > 24 * 3600_000) return { error: "fresh" };
+  }
+  const [p] = await db.select({ avatarKey: profiles.avatarKey }).from(profiles).where(eq(profiles.userId, user.id));
+  await deleteAccount(user.id, reason.data, input.note.trim() || null);
+  if (p?.avatarKey) await deleteObject("public", p.avatarKey).catch(() => {});
+  (await cookies()).delete(ACCOUNT_HINT_COOKIE);
+  return { ok: true };
+}
+
+/* ---------------------------------------------------------------- onboarding */
+
+const INTEREST = /^[a-z0-9-]{2,40}$/;
+const Onboarding = z.object({
+  accountType: z.enum(["general", "student", "teacher"]),
+  levelSlug: z.string().regex(INTEREST).nullable(),
+  groupSlug: z.enum(["science", "commerce", "humanities"]).nullable(),
+  interests: z.array(z.string().regex(INTEREST)).max(20),
+});
+
+export async function saveOnboarding(input: z.input<typeof Onboarding>): Promise<ActionState> {
+  const user = await actionUser();
+  const parsed = Onboarding.safeParse(input);
+  if (!parsed.success) return { error: "invalid" };
+  const d = parsed.data;
+  const student = d.accountType === "student";
+  const values = {
+    accountType: d.accountType,
+    levelSlug: student ? d.levelSlug : null,
+    groupSlug: student ? d.groupSlug : null,
+    interests: [...new Set(d.interests)],
+    onboardedAt: new Date(),
+    updatedAt: new Date(),
+  };
+  await db
+    .insert(profiles)
+    .values({ userId: user.id, ...values })
+    .onConflictDoUpdate({ target: profiles.userId, set: values });
+  revalidatePath("/[lang]/dashboard", "page");
+  return { ok: true };
+}
+
+/** "Not now": don't ask again on every sign-in (the dashboard keeps a small reminder). */
+export async function skipOnboarding(): Promise<ActionState> {
+  const user = await actionUser();
+  await db
+    .insert(profiles)
+    .values({ userId: user.id, onboardedAt: new Date() })
+    .onConflictDoUpdate({ target: profiles.userId, set: { onboardedAt: new Date() } });
   return { ok: true };
 }

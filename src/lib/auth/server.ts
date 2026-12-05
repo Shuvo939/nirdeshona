@@ -124,11 +124,18 @@ function createAuth() {
             const { eq } = await import("drizzle-orm");
             // Signing in with an e-mailed code already proves the inbox: no second staff code.
             const viaCode = ctx?.path === "/sign-in/email-otp";
+            const [prev] = await db
+              .select({ email: schema.users.email, name: schema.users.name, locale: schema.users.locale, last: schema.users.lastSignInAt })
+              .from(schema.users)
+              .where(eq(schema.users.id, session.userId))
+              .catch(() => []);
             await db
               .update(schema.users)
               .set({ lastSignInAt: new Date() })
               .where(eq(schema.users.id, session.userId))
               .catch(() => {});
+            // Security notice for every sign-in after the first one.
+            if (prev?.last) await newSignInEmail(prev, session.userAgent).catch(() => {});
             if (viaCode) await db.update(schema.sessions).set({ twoFactorVerifiedAt: new Date() }).where(eq(schema.sessions.id, session.id)).catch(() => {});
           },
         },
@@ -156,6 +163,21 @@ function createAuth() {
       }),
       nextCookies(), // must stay last
     ],
+  });
+}
+
+async function newSignInEmail(user: { email: string; name: string; locale: string }, ua: string | null | undefined) {
+  const { describeAgent } = await import("@/lib/account/security");
+  const d = describeAgent(ua);
+  const siteUrl = env("NEXT_PUBLIC_SITE_URL") ?? "https://nirdeshona.com";
+  const when = new Date().toLocaleString("bn-BD", { timeZone: "Asia/Dhaka", dateStyle: "medium", timeStyle: "short" });
+  await queueEmail({
+    to: user.email,
+    template: "security",
+    subject: "নতুন লগইন · New sign-in to your account",
+    heading: "আপনার অ্যাকাউন্টে নতুন লগইন",
+    body: `${d.browser} · ${d.device} থেকে ${when} (বাংলাদেশ সময়) লগইন হয়েছে।\n\nএটা আপনি হলে কিছু করার দরকার নেই। আপনি না হলে এখনই পাসওয়ার্ড বদলান এবং "সব ডিভাইস থেকে লগআউট" করুন।\n\nA new sign-in from ${d.browser} on ${d.device}. If this wasn't you, change your password and sign out everywhere.`,
+    cta: { label: "ডিভাইসগুলো দেখুন", url: `${siteUrl}/${user.locale === "en" ? "en" : "bn"}/account#security` },
   });
 }
 

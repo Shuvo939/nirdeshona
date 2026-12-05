@@ -2,7 +2,11 @@ import { cookies } from "next/headers";
 
 import { ACCOUNT_HINT_COOKIE, hasSessionCookie } from "@/lib/auth/cookies";
 import { getSessionUser, roleAtLeast } from "@/lib/auth/session";
+import { eq } from "drizzle-orm";
+
 import { unreadCount } from "@/lib/community/notify";
+import { db } from "@/lib/db";
+import { profiles } from "@/lib/db/schema";
 import { json } from "@/lib/http";
 
 /**
@@ -24,6 +28,8 @@ export async function GET() {
           needsCode: user.needsCode,
           staff: roleAtLeast(user.role, "editor"),
           unread: await unreadCount(user.id),
+          // First-run questions not answered or skipped yet.
+          onboard: !(await db.select({ at: profiles.onboardedAt }).from(profiles).where(eq(profiles.userId, user.id)))[0]?.at,
         },
       }
     : { user: null };
