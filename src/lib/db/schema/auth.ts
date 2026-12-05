@@ -1,4 +1,4 @@
-import { boolean, index, integer, pgEnum, pgTable, text, timestamp } from "drizzle-orm/pg-core";
+import { boolean, index, integer, pgEnum, pgTable, text, timestamp, uuid } from "drizzle-orm/pg-core";
 
 /*
  * Better Auth tables (users, sessions, accounts, verifications).
@@ -97,5 +97,20 @@ export const profiles = pgTable("profiles", {
   levelSlug: text(), // e.g. "class-9", "hsc", "admission"
   district: text(),
   avatarKey: text(), // R2 object key
+  // Onboarding: who they are and what they came for (shapes the dashboard).
+  accountType: text(), // "general" | "student" | "teacher"
+  groupSlug: text(), // "science" | "commerce" | "humanities" (students, class 9+)
+  interests: text().array(), // section slugs plus "exams" / "courses"
+  // Optional parent or guardian address (students); only ever used for summaries the student turns on.
+  guardianEmail: text(),
+  onboardedAt: timestamp({ withTimezone: true }),
   updatedAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
+});
+
+/** Why people left (no personal data kept): read by admins to improve the site. */
+export const accountDeletions = pgTable("account_deletions", {
+  id: uuid().primaryKey().defaultRandom(),
+  reason: text().notNull(),
+  note: text(),
+  createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
 });

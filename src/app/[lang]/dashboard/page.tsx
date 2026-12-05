@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
-import { Award, Bookmark, ChevronRight, GraduationCap, ClipboardCheck, Flame, Hourglass, Medal, Percent, Shuffle, Target, Timer, UserRound } from "lucide-react";
+import { Award, Bookmark, ChevronRight, GraduationCap, ClipboardCheck, Flame, Hourglass, Medal, Percent, PlayCircle, Shuffle, Sparkles, Target, Timer, UserRound } from "lucide-react";
+import { eq } from "drizzle-orm";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
@@ -8,12 +9,14 @@ import { ArticleCard } from "@/components/content/article-card";
 import { CourseCover } from "@/components/course/course-cover";
 import { PageHero } from "@/components/ui/page-hero";
 import { requireUser } from "@/lib/auth/session";
-import { savedArticles } from "@/lib/content/queries";
+import { getSections, listArticles, savedArticles } from "@/lib/content/queries";
+import { db } from "@/lib/db";
+import { profiles } from "@/lib/db/schema";
 import { myCourses, myWishlist } from "@/lib/courses";
 import { humanDuration } from "@/lib/exam/format";
 import { myPractice } from "@/lib/exam/stats";
 import { listMyAttempts } from "@/lib/exam/view";
-import { formatDate, formatNumber, isLocale, type Locale } from "@/lib/i18n/config";
+import { formatDate, formatNumber, isLocale, pick, type Locale } from "@/lib/i18n/config";
 import { getDict } from "@/lib/i18n/dict";
 import { cn, href } from "@/lib/utils";
 
@@ -39,14 +42,37 @@ export default async function Dashboard({ params }: PageProps<"/[lang]/dashboard
   const locale: Locale = lang;
   const user = await requireUser(locale, `/${locale}/dashboard`);
   const t = getDict(locale);
-  const [attempts, saved, practice, courses, wishlist] = await Promise.all([
+  const [attempts, saved, practice, courses, wishlist, [profile], sections] = await Promise.all([
     listMyAttempts(user.id),
     savedArticles(user.id),
     myPractice(user.id).catch(() => null),
     myCourses(user.id).catch(() => []),
     myWishlist(user.id).catch(() => []),
+    db.select().from(profiles).where(eq(profiles.userId, user.id)),
+    getSections(),
   ]);
   const now = requestTime();
+
+  // Personalisation from onboarding: chosen sections, class, and what's half done.
+  const interests = profile?.interests ?? [];
+  const chosen = sections.filter((x) => x.kind === "knowledge" && interests.includes(x.slug)).slice(0, 3);
+  const forYou = (await Promise.all(chosen.map((x) => listArticles({ locale, sectionId: x.id, limit: 3 }).catch(() => []))))
+    .flat()
+    .sort((a, b) => +new Date(b.publishedAt ?? 0) - +new Date(a.publishedAt ?? 0))
+    .slice(0, 3);
+  const checks = [
+    ["photo", !!(profile?.avatarKey || user.image)],
+    ["bio", !!profile?.bio],
+    ["institution", !!profile?.institution],
+    // Class only matters for students.
+    ["level", !!profile?.levelSlug || (!!profile?.accountType && profile.accountType !== "student")],
+    ["district", !!profile?.district],
+    ["interests", interests.length > 0],
+  ] as const;
+  const filled = checks.filter(([, ok]) => ok).length;
+  const completeness = Math.round((filled / checks.length) * 100);
+  const openExam = attempts.find((a) => a.attempt.status === "in_progress" && a.attempt.expiresAt.getTime() > now);
+  const openCourse = courses.find((c) => !c.completedAt && c.total > 0);
 
   const visible = (publishAt: Date | null) => !publishAt || publishAt.getTime() <= now;
   const finished = attempts.filter((a) => a.attempt.status === "graded" && visible(a.resultPublishAt));
@@ -67,6 +93,113 @@ export default async function Dashboard({ params }: PageProps<"/[lang]/dashboard
       </PageHero>
 
       <div className="mx-auto flex max-w-5xl flex-col gap-10 px-4">
+        {!profile?.accountType && (
+          <Link
+            href={`/${locale}/welcome?edit&next=${encodeURIComponent(`/${locale}/dashboard`)}`}
+            className="flex items-center gap-4 rounded-3xl border border-primary/30 bg-secondary p-4 shadow-soft transition hover:border-primary sm:p-5"
+          >
+            <span className="grid size-11 shrink-0 place-items-center rounded-2xl bg-primary text-primary-foreground">
+              <Sparkles className="size-5" />
+            </span>
+            <span className="min-w-0 flex-1 text-sm font-medium text-brand-deep">{t.onboarding.banner}</span>
+            <span className="shrink-0 rounded-full bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground">{t.onboarding.bannerCta}</span>
+          </Link>
+        )}
+
+        <div className="grid gap-4 lg:grid-cols-2">
+          <section className="rounded-3xl border border-border bg-card p-5 shadow-soft sm:p-6">
+            <div className="flex items-center justify-between gap-3">
+              <h2 className="text-lg font-semibold text-brand-deep">{t.dashboard.complete}</h2>
+              <span className="font-display text-2xl text-primary">{formatNumber(completeness, locale)}%</span>
+            </div>
+            <div className="mt-3 h-2 overflow-hidden rounded-full bg-muted">
+              <span className="block h-full rounded-full bg-primary transition-all" style={{ width: `${completeness}%` }} />
+            </div>
+            {completeness < 100 ? (
+              <>
+                <p className="mt-3 text-sm text-muted-foreground">{t.dashboard.completeHint}</p>
+                <div className="mt-3 flex flex-wrap gap-2">
+                  {checks
+                    .filter(([, ok]) => !ok)
+                    .map(([k]) => (
+                      <Link
+                        key={k}
+                        href={k === "interests" ? `/${locale}/welcome?edit&next=${encodeURIComponent(`/${locale}/dashboard`)}` : href(locale, "/account")}
+                        className="rounded-full border border-dashed border-primary/40 px-3 py-1 text-sm font-medium text-primary hover:bg-secondary"
+                      >
+                        + {t.dashboard.fields[k]}
+                      </Link>
+                    ))}
+                </div>
+              </>
+            ) : (
+              <p className="mt-3 text-sm text-success">{t.dashboard.completeDone}</p>
+            )}
+          </section>
+
+          <section className="rounded-3xl border border-border bg-card p-5 shadow-soft sm:p-6">
+            <h2 className="text-lg font-semibold text-brand-deep">{t.dashboard.continueTitle}</h2>
+            <div className="mt-3 flex flex-col gap-2">
+              {openExam && (
+                <Link href={href(locale, `/exams/attempt/${openExam.attempt.id}`)} className="group flex items-center gap-3 rounded-2xl bg-danger-soft/60 p-3 transition hover:bg-danger-soft">
+                  <Hourglass className="size-5 shrink-0 text-danger" />
+                  <span className="min-w-0 flex-1">
+                    <span className="block text-xs font-semibold text-danger">{t.dashboard.continueExam}</span>
+                    <span className="block truncate font-semibold">{openExam.title}</span>
+                  </span>
+                  <ChevronRight className="size-5 shrink-0 text-muted-foreground transition group-hover:translate-x-0.5" />
+                </Link>
+              )}
+              {openCourse && (
+                <Link
+                  href={href(locale, openCourse.lastLessonId ? `/courses/${openCourse.slug}/learn/${openCourse.lastLessonId}` : `/courses/${openCourse.slug}`)}
+                  className="group flex items-center gap-3 rounded-2xl bg-secondary p-3 transition hover:brightness-95"
+                >
+                  <PlayCircle className="size-5 shrink-0 text-primary" />
+                  <span className="min-w-0 flex-1">
+                    <span className="block text-xs font-semibold text-primary">
+                      {t.dashboard.continueCourse} · {formatNumber(Math.round((openCourse.done / openCourse.total) * 100), locale)}%
+                    </span>
+                    <span className="block truncate font-semibold">{openCourse.title}</span>
+                  </span>
+                  <ChevronRight className="size-5 shrink-0 text-muted-foreground transition group-hover:translate-x-0.5" />
+                </Link>
+              )}
+              {!openExam && !openCourse && <p className="text-sm text-muted-foreground">{t.dashboard.nothingToContinue}</p>}
+            </div>
+          </section>
+        </div>
+
+        {(chosen.length > 0 || profile?.levelSlug) && (
+          <section>
+            <h2 className="mb-4 font-display text-2xl text-brand-deep">{t.dashboard.forYou}</h2>
+            <div className="mb-4 flex flex-wrap gap-2">
+              {profile?.levelSlug && (
+                <Link href={`${href(locale, "/exams")}?level=${profile.levelSlug}`} className="inline-flex items-center gap-1.5 rounded-full bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground">
+                  <ClipboardCheck className="size-4" /> {t.dashboard.forYouExams}
+                </Link>
+              )}
+              {chosen.map((x) => (
+                <Link key={x.slug} href={href(locale, `/${x.slug}`)} className="rounded-full border border-border bg-card px-4 py-2 text-sm font-semibold hover:border-primary/40">
+                  {pick(x, "name", locale)}
+                </Link>
+              ))}
+              {interests.includes("courses") && (
+                <Link href={href(locale, "/courses")} className="rounded-full border border-border bg-card px-4 py-2 text-sm font-semibold hover:border-primary/40">
+                  {t.onboarding.courses}
+                </Link>
+              )}
+            </div>
+            {forYou.length > 0 && (
+              <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                {forYou.map((a) => (
+                  <ArticleCard key={a.id} a={a} locale={locale} />
+                ))}
+              </div>
+            )}
+          </section>
+        )}
+
         <div className="grid grid-cols-2 gap-px overflow-hidden rounded-3xl border border-border bg-border shadow-soft lg:grid-cols-4">
           <Stat icon={<ClipboardCheck className="size-5" />} label={t.dashboard.taken} value={formatNumber(attempts.length, locale)} />
           <Stat icon={<Percent className="size-5" />} label={t.dashboard.average} value={avg === null ? "—" : `${formatNumber(avg, locale)}%`} />

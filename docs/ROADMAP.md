@@ -118,7 +118,7 @@ Done when: anything published or commented is visible to a guest within seconds;
 
 Done when: a learner can finish a course with quizzes without leaving it, and download a certificate as PDF and PNG on a phone.
 
-### Step 6 — Post page, comments & a brighter design (match web.nirdeshona.com, then go further) — 3 PRs
+### Step 6 — Post page, comments & a brighter design (match web.nirdeshona.com, then go further) ✅ (PR #23, #24, #25, #26)
 Reference: the web.nirdeshona.com post and comment screens Shuvo shared (5 Dec), and the Bangla Motion Studio screens
 as the mood for a richer, more vivid look.
 1. **Design refresh (whole site):**
@@ -153,7 +153,7 @@ Done when:
 - A new comment survives a reload for every viewer.
 - A Bangla comment shows on the English version with "See original".
 
-### Step 7 — Auth Pro & onboarding — 2 PRs
+### Step 7 — Auth Pro & onboarding ✅ (PR #27, #28) — Google login still waits for Shuvo's OAuth keys
 - Sign-in:
   - Google login (needs Shuvo's keys), remember me, sign-in with an email code, a password-strength meter.
   - Re-sending the verification email.

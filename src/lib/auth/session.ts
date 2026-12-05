@@ -1,6 +1,6 @@
 import "server-only";
 
-import { eq } from "drizzle-orm";
+import { and, eq, gt } from "drizzle-orm";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { cache } from "react";
@@ -42,7 +42,9 @@ export const getSessionUser = cache(async (): Promise<SessionUser | null> => {
   const [row] = await db
     .select({ id: users.id, name: users.name, email: users.email, role: users.role, image: users.image, banned: users.banned, verifiedAt: sessions.twoFactorVerifiedAt })
     .from(users)
-    .leftJoin(sessions, eq(sessions.id, session.session.id))
+    // The session row must still exist: "sign out other devices" takes effect at once, even
+    // while Better Auth's short-lived cookie cache still vouches for the old session.
+    .innerJoin(sessions, and(eq(sessions.id, session.session.id), eq(sessions.userId, users.id), gt(sessions.expiresAt, new Date())))
     .where(eq(users.id, session.user.id));
   if (!row || row.banned) return null;
   const needsCode = roleAtLeast(row.role, "teacher") && !row.verifiedAt && staffCodeRequired();
