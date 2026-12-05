@@ -22,6 +22,8 @@ type Labels = {
   captcha: string;
   captchaWrong: string;
   reload: string;
+  securityCheck: string;
+  captchaRetry: string;
   error: string;
 };
 
@@ -128,7 +130,7 @@ export function ContactForm({ labels, defaults }: { labels: Labels; defaults: { 
         </label>
       </div>
 
-      <Captcha ref={captcha} label={labels.captcha} reloadLabel={labels.reload} />
+      <Captcha ref={captcha} label={labels.captcha} title={labels.securityCheck} reloadLabel={labels.reload} retryLabel={labels.captchaRetry} />
 
       {error && <p className="rounded-2xl bg-danger-soft px-4 py-3 text-sm text-danger">{error}</p>}
 

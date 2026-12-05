@@ -6,6 +6,7 @@ import { useState, useTransition } from "react";
 
 import { enrollCourse, reviewCourse, toggleWishlist } from "@/app/actions/courses";
 import { cn } from "@/lib/utils";
+import { openLogin } from "@/components/auth/login-dialog";
 
 export function EnrollButton({ courseId, label, busyLabel, firstLessonHref, loginHref, className }: { courseId: string; label: string; busyLabel: string; firstLessonHref: string; loginHref: string; className?: string }) {
   const [pending, start] = useTransition();
@@ -19,7 +20,7 @@ export function EnrollButton({ courseId, label, busyLabel, firstLessonHref, logi
         onClick={() =>
           start(async () => {
             const r = await enrollCourse(courseId);
-            if (r.error === "unauthorized") return router.push(loginHref);
+            if (r.error === "unauthorized") return openLogin(loginHref);
             if (r.ok) router.push(firstLessonHref);
             else setError(true);
           })
@@ -82,14 +83,13 @@ export function ReviewForm({ courseId, initial, labels }: { courseId: string; in
 export function WishlistButton({ courseId, initial, loginHref, signedIn, labels }: { courseId: string; initial: boolean; loginHref: string; signedIn: boolean; labels: { add: string; saved: string } }) {
   const [on, setOn] = useState(initial);
   const [pending, start] = useTransition();
-  const router = useRouter();
   return (
     <button
       type="button"
       aria-pressed={on}
       disabled={pending}
       onClick={() => {
-        if (!signedIn) return router.push(loginHref);
+        if (!signedIn) return openLogin(loginHref);
         const next = !on;
         setOn(next);
         start(async () => {

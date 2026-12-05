@@ -52,15 +52,15 @@ export function StaffCodeForm({ locale, email, next, t }: { locale: string; emai
         setError(res.error === "expired" ? t.codeExpired : res.error === "locked" ? t.codeLocked : t.codeWrong);
       }}
     >
-      <div className="flex items-start gap-3 rounded-2xl bg-secondary p-4 text-sm text-brand-deep">
-        <ShieldCheck className="mt-0.5 size-5 shrink-0 text-primary" />
+      <div className="flex items-start gap-3 rounded-xl border border-border bg-muted p-4 text-sm">
+        <ShieldCheck className="mt-0.5 size-5 shrink-0" />
         <p>
           {t.staffText} {t.codeSent.replace("{email}", email)}
         </p>
       </div>
       <CodeInput label={t.codeLabel} value={code} onChange={setCode} />
-      {error && <p className="rounded-2xl bg-danger-soft p-3 text-sm text-danger">{error}</p>}
-      <button type="submit" disabled={busy || code.length !== 6} className="rounded-full bg-primary px-6 py-3 font-semibold text-primary-foreground disabled:opacity-60">
+      {error && <p className="rounded-xl border border-danger/25 bg-danger-soft px-3 py-2.5 text-sm text-danger">{error}</p>}
+      <button type="submit" disabled={busy || code.length !== 6} className="flex h-11 items-center justify-center rounded-full bg-primary px-6 text-sm font-semibold text-primary-foreground disabled:opacity-60">
         {busy ? "…" : t.verifyCode}
       </button>
       <div className="flex flex-wrap items-center justify-between gap-2 text-sm">
@@ -70,7 +70,7 @@ export function StaffCodeForm({ locale, email, next, t }: { locale: string; emai
         {left > 0 ? (
           <span className="text-muted-foreground">{t.resendIn.replace("{s}", left.toLocaleString(locale === "bn" ? "bn-BD" : "en-US"))}</span>
         ) : (
-          <button type="button" onClick={send} className="font-semibold text-primary">
+          <button type="button" onClick={send} className="font-semibold hover:underline">
             {t.resendCode}
           </button>
         )}

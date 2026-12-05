@@ -1,7 +1,6 @@
 "use client";
 
 import { Bookmark, BookmarkCheck, CheckCircle2, CircleDashed, Clock, Flag, Hourglass, MinusCircle, XCircle } from "lucide-react";
-import { useRouter } from "next/navigation";
 import { useState, useTransition, type ReactNode } from "react";
 
 import { toggleQuestionBookmark } from "@/app/actions/practice";
@@ -9,6 +8,7 @@ import { humanDuration } from "@/lib/exam/format";
 import { formatNumber, type Locale } from "@/lib/i18n/config";
 import type { Dict } from "@/lib/i18n/dict";
 import { cn } from "@/lib/utils";
+import { openLogin } from "@/components/auth/login-dialog";
 
 export type Outcome = "correct" | "partial" | "wrong" | "skipped" | "pending";
 
@@ -205,7 +205,6 @@ function OutcomeBadge({ outcome, t }: { outcome: Outcome; t: Dict["exams"] }) {
 function SaveQuestion({ id, initial, t, loginHref }: { id: string; initial: boolean; t: Dict["exams"]; loginHref: string }) {
   const [saved, setSaved] = useState(initial);
   const [pending, start] = useTransition();
-  const router = useRouter();
   return (
     <button
       type="button"
@@ -214,7 +213,7 @@ function SaveQuestion({ id, initial, t, loginHref }: { id: string; initial: bool
         start(async () => {
           setSaved((v) => !v);
           const r = await toggleQuestionBookmark(id);
-          if (r.error === "unauthorized") return router.push(loginHref);
+          if (r.error === "unauthorized") return openLogin(loginHref);
           if (typeof r.saved === "boolean") setSaved(r.saved);
         })
       }

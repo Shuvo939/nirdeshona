@@ -2,7 +2,7 @@
 
 import { useParams } from "next/navigation";
 
-import { Eye, EyeOff, KeyRound, Mail } from "lucide-react";
+import { Eye, EyeOff, KeyRound, Loader2, Mail } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 
@@ -12,6 +12,7 @@ import { cn } from "@/lib/utils";
 import type { Dict } from "@/lib/i18n/dict";
 
 import { Captcha, type CaptchaHandle } from "./captcha";
+import { GoogleSignIn } from "./google-sign-in";
 
 type Mode = "login" | "signup";
 
@@ -20,9 +21,16 @@ export function safeNext(next: string | undefined, fallback: string) {
   return next && next.startsWith("/") && !next.startsWith("//") ? next : fallback;
 }
 
-export const fieldClass = "w-full rounded-2xl border border-border bg-background px-4 py-3 focus:border-primary";
+export const fieldClass =
+  "h-12 w-full rounded-xl border border-border bg-card px-3.5 text-[15px] outline-none transition placeholder:text-muted-foreground focus:border-foreground focus:ring-2 focus:ring-foreground/10 disabled:opacity-60";
 
-type StrengthLabels = { label: string; weak: string; fair: string; good: string; strong: string };
+type StrengthLabels = {
+  label: string;
+  weak: string;
+  fair: string;
+  good: string;
+  strong: string;
+};
 
 /** Four-step bar under a new password. */
 export function StrengthMeter({ value, labels, hint }: { value: string; labels: StrengthLabels; hint: string }) {
@@ -54,11 +62,14 @@ export function PasswordInput({
   autoComplete,
   label,
   meter,
+  extra,
 }: {
   name: string;
   autoComplete: string;
   label: string;
   meter?: { labels: StrengthLabels; hint: string };
+  /** Shown at the right of the label row (e.g. "Forgot password?"). */
+  extra?: React.ReactNode;
 }) {
   const [show, setShow] = useState(false);
   const [value, setValue] = useState("");
@@ -66,10 +77,14 @@ export function PasswordInput({
   const showLabel = bn ? "পাসওয়ার্ড দেখুন" : "Show password";
   const hideLabel = bn ? "পাসওয়ার্ড লুকান" : "Hide password";
   return (
-    <label className="flex flex-col gap-1.5 text-sm font-medium">
-      {label}
+    <div className="flex flex-col gap-1.5 text-sm font-medium">
+      <span className="flex items-center justify-between gap-3">
+        <label htmlFor={`pw-${name}`}>{label}</label>
+        {extra}
+      </span>
       <span className="relative">
         <input
+          id={`pw-${name}`}
           name={name}
           type={show ? "text" : "password"}
           required
@@ -79,36 +94,18 @@ export function PasswordInput({
           onChange={meter ? (e) => setValue(e.target.value) : undefined}
           className={`${fieldClass} pr-12`}
         />
-        <button type="button" onClick={() => setShow((s) => !s)} className="absolute inset-y-0 right-1 my-auto grid size-10 place-items-center rounded-full text-muted-foreground hover:bg-muted hover:text-foreground" aria-label={show ? hideLabel : showLabel} aria-pressed={show}>
+        <button
+          type="button"
+          onClick={() => setShow((s) => !s)}
+          className="absolute inset-y-0 right-1 my-auto grid size-10 place-items-center rounded-lg text-muted-foreground hover:bg-muted hover:text-foreground"
+          aria-label={show ? hideLabel : showLabel}
+          aria-pressed={show}
+        >
           {show ? <EyeOff className="size-5" /> : <Eye className="size-5" />}
         </button>
       </span>
       {meter && <StrengthMeter value={value} labels={meter.labels} hint={meter.hint} />}
-    </label>
-  );
-}
-
-export function GoogleButton({ label, callbackURL }: { label: string; callbackURL: string }) {
-  const [busy, setBusy] = useState(false);
-  return (
-    <button
-      type="button"
-      disabled={busy}
-      onClick={async () => {
-        setBusy(true);
-        await authClient.signIn.social({ provider: "google", callbackURL });
-        setBusy(false);
-      }}
-      className="flex items-center justify-center gap-3 rounded-full border border-border bg-card px-6 py-3 font-semibold hover:bg-muted disabled:opacity-60"
-    >
-      <svg viewBox="0 0 48 48" className="size-5" aria-hidden>
-        <path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z" />
-        <path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z" />
-        <path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z" />
-        <path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z" />
-      </svg>
-      {label}
-    </button>
+    </div>
   );
 }
 
@@ -118,10 +115,21 @@ const welcomeUrl = (locale: string, target: string) => `/${locale}/welcome?next=
 /** After signing in: staff sessions confirm an e-mailed code first, everyone else goes on. */
 async function afterSignIn(locale: string, target: string) {
   const me = await fetch("/api/me", { cache: "no-store" })
-    .then((r) => r.json() as Promise<{ user: { needsCode?: boolean; onboard?: boolean } | null }>)
+    .then(
+      (r) =>
+        r.json() as Promise<{
+          user: { needsCode?: boolean; onboard?: boolean } | null;
+        }>,
+    )
     .catch(() => ({ user: null }));
   const dest = me.user?.onboard ? welcomeUrl(locale, target) : target;
-  window.location.assign(me.user?.needsCode ? `/${locale}/verify-login?next=${encodeURIComponent(dest)}` : dest);
+  const url = me.user?.needsCode ? `/${locale}/verify-login?next=${encodeURIComponent(dest)}` : dest;
+  // Signing in from the popup returns to the same page: reload it (a hash-only change wouldn't).
+  const u = new URL(url, window.location.href);
+  if (u.pathname + u.search === window.location.pathname + window.location.search) {
+    window.history.replaceState(null, "", u.hash || window.location.pathname + window.location.search);
+    window.location.reload();
+  } else window.location.assign(url);
 }
 
 const digits = (n: number, locale: string) => n.toLocaleString(locale === "bn" ? "bn-BD" : "en-US");
@@ -149,29 +157,59 @@ export function CodeInput({ label, value, onChange }: { label: string; value: st
         required
         autoFocus
         value={value}
-        onChange={(e) => onChange(e.target.value.replace(/[০-৯]/g, (d) => String("০১২৩৪৫৬৭৮৯".indexOf(d))).replace(/\D/g, "").slice(0, 6))}
+        onChange={(e) =>
+          onChange(
+            e.target.value
+              .replace(/[০-৯]/g, (d) => String("০১২৩৪৫৬৭৮৯".indexOf(d)))
+              .replace(/\D/g, "")
+              .slice(0, 6),
+          )
+        }
         className={`${fieldClass} text-center font-mono text-2xl tracking-[0.5em]`}
       />
     </label>
   );
 }
 
+type T = Dict["auth"];
+
+const errorBox = "rounded-xl border border-danger/25 bg-danger-soft px-3 py-2.5 text-sm leading-5 text-danger";
+const submitClass =
+  "flex h-11 w-full items-center justify-center gap-2 rounded-full bg-primary px-6 text-sm font-semibold text-primary-foreground transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-60";
+
+function Submit({ busy, label, disabled }: { busy: boolean; label: string; disabled?: boolean }) {
+  return (
+    <button type="submit" disabled={busy || disabled} className={submitClass}>
+      {busy && <Loader2 className="size-4 animate-spin" />}
+      {busy ? "…" : label}
+    </button>
+  );
+}
+
+const isCaptchaError = (e: { code?: string; message?: string }) => e.code === "CAPTCHA_FAILED" || e.message === "CAPTCHA_FAILED";
+
+function CaptchaField({ t, refObj }: { t: T; refObj: React.RefObject<CaptchaHandle | null> }) {
+  return <Captcha ref={refObj} label={t.captcha} title={t.securityCheck} reloadLabel={t.reload} retryLabel={t.captchaRetry} />;
+}
+
 /** Sign in with a 6-digit code sent by e-mail (existing accounts). */
-function CodeSignIn({ locale, t, target }: { locale: string; t: Dict["auth"]; target: string }) {
+function CodeSignIn({ locale, t, onSignedIn }: { locale: string; t: T; onSignedIn: () => void }) {
   const [email, setEmail] = useState("");
   const [sent, setSent] = useState(false);
   const [code, setCode] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [left, setLeft] = useCountdown();
+  const captcha = useRef<CaptchaHandle>(null);
 
   async function send(e?: React.FormEvent) {
     e?.preventDefault();
     setBusy(true);
     setError(null);
-    const { error } = await authClient.emailOtp.sendVerificationOtp({ email: email.trim(), type: "sign-in" });
+    const { error } = await authClient.emailOtp.sendVerificationOtp({ email: email.trim(), type: "sign-in" }, { headers: captcha.current?.headers() });
     setBusy(false);
-    if (error) return setError(error.status === 429 ? t.tooMany : t.error);
+    captcha.current?.reset();
+    if (error) return setError(isCaptchaError(error) ? t.captchaWrong : error.status === 429 ? t.tooMany : t.error);
     setSent(true);
     setLeft(60);
   }
@@ -180,8 +218,11 @@ function CodeSignIn({ locale, t, target }: { locale: string; t: Dict["auth"]; ta
     e.preventDefault();
     setBusy(true);
     setError(null);
-    const { error } = await authClient.signIn.emailOtp({ email: email.trim(), otp: code });
-    if (!error) return afterSignIn(locale, target);
+    const { error } = await authClient.signIn.emailOtp({
+      email: email.trim(),
+      otp: code,
+    });
+    if (!error) return onSignedIn();
     setBusy(false);
     setError(error.status === 429 ? t.tooMany : /expired/i.test(error.message ?? "") ? t.codeExpired : /attempt/i.test(error.message ?? "") ? t.codeLocked : t.codeWrong);
   }
@@ -193,23 +234,28 @@ function CodeSignIn({ locale, t, target }: { locale: string; t: Dict["auth"]; ta
           {t.email}
           <input name="email" type="email" required autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} className={fieldClass} />
         </label>
-        {error && <p className="rounded-2xl bg-danger-soft p-3 text-sm text-danger">{error}</p>}
-        <button type="submit" disabled={busy} className="rounded-full bg-primary px-6 py-3 font-semibold text-primary-foreground disabled:opacity-60">
-          {busy ? "…" : t.sendCode}
-        </button>
+        <CaptchaField t={t} refObj={captcha} />
+        {error && (
+          <p role="alert" className={errorBox}>
+            {error}
+          </p>
+        )}
+        <Submit busy={busy} label={t.sendCode} />
       </form>
     );
   }
   return (
     <form method="post" onSubmit={verify} className="flex flex-col gap-4">
-      <p className="rounded-2xl bg-secondary p-3 text-sm text-brand-deep">
+      <p className="rounded-xl border border-border bg-muted p-3 text-sm">
         {t.codeSent.replace("{email}", email.trim())} <span className="text-muted-foreground">{t.codeNote}</span>
       </p>
       <CodeInput label={t.codeLabel} value={code} onChange={setCode} />
-      {error && <p className="rounded-2xl bg-danger-soft p-3 text-sm text-danger">{error}</p>}
-      <button type="submit" disabled={busy || code.length !== 6} className="rounded-full bg-primary px-6 py-3 font-semibold text-primary-foreground disabled:opacity-60">
-        {busy ? "…" : t.verifyCode}
-      </button>
+      {error && (
+        <p role="alert" className={errorBox}>
+          {error}
+        </p>
+      )}
+      <Submit busy={busy} label={t.verifyCode} disabled={code.length !== 6} />
       <div className="flex flex-wrap justify-between gap-2 text-sm">
         <button type="button" onClick={() => (setSent(false), setCode(""))} className="font-medium text-muted-foreground hover:text-foreground">
           {t.otherEmail}
@@ -217,7 +263,7 @@ function CodeSignIn({ locale, t, target }: { locale: string; t: Dict["auth"]; ta
         {left > 0 ? (
           <span className="text-muted-foreground">{t.resendIn.replace("{s}", digits(left, locale))}</span>
         ) : (
-          <button type="button" onClick={() => send()} className="font-semibold text-primary">
+          <button type="button" onClick={() => send()} className="font-semibold hover:underline">
             {t.resendCode}
           </button>
         )}
@@ -226,7 +272,28 @@ function CodeSignIn({ locale, t, target }: { locale: string; t: Dict["auth"]; ta
   );
 }
 
-export function AuthForm({ mode, locale, t, next, google }: { mode: Mode; locale: string; t: Dict["auth"]; next?: string; google: boolean }) {
+/**
+ * Log-in and sign-up forms, shared by the /login and /signup pages and the login popup:
+ * Google, then e-mail (password or e-mailed code for log-in), a "solve the sum" check, remember me.
+ * `onNavigate` runs when a link inside is followed (the popup closes).
+ */
+export function AuthForm({
+  mode,
+  locale,
+  t,
+  next,
+  google,
+  googleClientId = null,
+  onNavigate,
+}: {
+  mode: Mode;
+  locale: string;
+  t: T;
+  next?: string;
+  google: boolean;
+  googleClientId?: string | null;
+  onNavigate?: () => void;
+}) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [done, setDone] = useState<string | null>(null);
@@ -234,57 +301,64 @@ export function AuthForm({ mode, locale, t, next, google }: { mode: Mode; locale
   const [method, setMethod] = useState<"password" | "code">("password");
   const captcha = useRef<CaptchaHandle>(null);
   const target = safeNext(next, `/${locale}/dashboard`);
+  const signedIn = () => void afterSignIn(locale, target);
+  const q = next ? `?next=${encodeURIComponent(next)}` : "";
 
   async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const form = new FormData(e.currentTarget);
     const email = String(form.get("email") ?? "").trim();
     const password = String(form.get("password") ?? "");
-    setBusy(true);
     setError(null);
 
     if (mode === "signup") {
+      if (password !== String(form.get("confirm") ?? "")) return setError(t.mismatch);
+      setBusy(true);
       const name = String(form.get("name") ?? "").trim();
       const { error } = await authClient.signUp.email({ name, email, password, callbackURL: welcomeUrl(locale, target) }, { headers: captcha.current?.headers() });
       setBusy(false);
-      if (error) {
-        captcha.current?.reset();
-        setError(error.code === "CAPTCHA_FAILED" || error.message === "CAPTCHA_FAILED" ? t.captchaWrong : error.status === 429 ? t.tooMany : (error.message ?? t.error));
-      } else setDone(t.checkEmail);
+      captcha.current?.reset();
+      if (error) setError(isCaptchaError(error) ? t.captchaWrong : error.status === 429 ? t.tooMany : (error.message ?? t.error));
+      else setDone(t.checkEmail);
       return;
     }
 
+    setBusy(true);
     const rememberMe = form.get("remember") === "on";
-    const { error } = await authClient.signIn.email({ email, password, rememberMe, callbackURL: target });
-    if (!error) return afterSignIn(locale, target);
+    const { error } = await authClient.signIn.email({ email, password, rememberMe, callbackURL: target }, { headers: captcha.current?.headers() });
+    if (!error) return signedIn();
     setBusy(false);
+    captcha.current?.reset(); // each challenge works once
     if (error.status === 403) {
       setUnverified(email);
       setDone(t.notVerified);
-    } else setError(error.status === 401 ? t.invalid : error.status === 429 ? t.tooMany : (error.message ?? t.error));
+    } else setError(isCaptchaError(error) ? t.captchaWrong : error.status === 401 ? t.invalid : error.status === 429 ? t.tooMany : (error.message ?? t.error));
   }
 
   if (done) {
     return (
       <div className="flex flex-col gap-3">
-        <p className="rounded-2xl bg-secondary p-5 text-brand-deep">{done}</p>
+        <p className="rounded-2xl border border-border bg-muted p-5 leading-relaxed">{done}</p>
         {unverified && <ResendVerification email={unverified} locale={locale} target={target} t={t} />}
       </div>
     );
   }
 
+  const [termsA, termsB] = t.termsNote.split("{terms}");
+  const [privA, privB] = (termsB ?? "").split("{privacy}");
+
   return (
     <div className="flex flex-col gap-5">
       {google && (
         <>
-          <GoogleButton label={t.google} callbackURL={welcomeUrl(locale, target)} />
+          <GoogleSignIn clientId={googleClientId} locale={locale} mode={mode === "signup" ? "signup" : "signin"} callbackURL={welcomeUrl(locale, target)} onSignedIn={signedIn} labels={t} />
           <div className="flex items-center gap-3 text-xs text-muted-foreground">
-            <span className="h-px flex-1 bg-border" /> {t.or} <span className="h-px flex-1 bg-border" />
+            <span className="h-px flex-1 bg-border" /> {t.orEmail} <span className="h-px flex-1 bg-border" />
           </div>
         </>
       )}
       {mode === "login" && (
-        <div role="tablist" className="grid grid-cols-2 gap-1 rounded-full bg-muted p-1 text-sm font-semibold">
+        <div role="tablist" className="grid grid-cols-2 gap-1 rounded-full border border-border bg-muted p-1 text-sm font-semibold">
           {(
             [
               ["password", t.withPassword, KeyRound],
@@ -297,7 +371,7 @@ export function AuthForm({ mode, locale, t, next, google }: { mode: Mode; locale
               role="tab"
               aria-selected={method === m}
               onClick={() => setMethod(m)}
-              className={cn("flex h-10 items-center justify-center gap-2 rounded-full transition", method === m ? "bg-card text-primary shadow-soft" : "text-muted-foreground hover:text-foreground")}
+              className={cn("flex h-9 items-center justify-center gap-2 rounded-full transition", method === m ? "bg-card text-foreground shadow-soft" : "text-muted-foreground hover:text-foreground")}
             >
               <Ico className="size-4" /> {label}
             </button>
@@ -305,7 +379,7 @@ export function AuthForm({ mode, locale, t, next, google }: { mode: Mode; locale
         </div>
       )}
       {mode === "login" && method === "code" ? (
-        <CodeSignIn locale={locale} t={t} target={target} />
+        <CodeSignIn locale={locale} t={t} onSignedIn={signedIn} />
       ) : (
         /* method="post": if JavaScript hasn't loaded yet, the password must never end up in the URL. */
         <form method="post" onSubmit={onSubmit} className="flex flex-col gap-4">
@@ -324,28 +398,46 @@ export function AuthForm({ mode, locale, t, next, google }: { mode: Mode; locale
             label={t.password}
             autoComplete={mode === "login" ? "current-password" : "new-password"}
             meter={mode === "signup" ? { labels: t.strength, hint: t.strengthHint } : undefined}
+            extra={
+              mode === "login" ? (
+                <Link href={`/${locale}/forgot-password`} onClick={onNavigate} className="text-xs font-medium text-muted-foreground hover:text-foreground hover:underline">
+                  {t.forgot}
+                </Link>
+              ) : undefined
+            }
           />
+          {mode === "signup" && <PasswordInput name="confirm" label={t.confirmPassword} autoComplete="new-password" />}
+          <CaptchaField t={t} refObj={captcha} />
           {mode === "login" && (
-            <div className="-mt-1 flex items-start justify-between gap-3">
-              <label className="flex cursor-pointer items-start gap-2 text-sm" title={t.rememberHint}>
-                <input type="checkbox" name="remember" defaultChecked className="mt-0.5 size-4 accent-[var(--primary)]" />
-                <span>{t.rememberMe}</span>
-              </label>
-              <Link href={`/${locale}/forgot-password`} className="shrink-0 text-sm font-medium text-primary">
-                {t.forgot}
-              </Link>
-            </div>
+            <label className="flex cursor-pointer select-none items-center gap-2.5 text-sm" title={t.rememberHint}>
+              <input type="checkbox" name="remember" defaultChecked className="size-4 accent-[var(--primary)]" />
+              {t.rememberMe}
+            </label>
           )}
-          {mode === "signup" && <Captcha ref={captcha} label={t.captcha} reloadLabel={t.reload} />}
-          {error && <p className="rounded-2xl bg-danger-soft p-3 text-sm text-danger">{error}</p>}
-          <button type="submit" disabled={busy} className="rounded-full bg-primary px-6 py-3 font-semibold text-primary-foreground disabled:opacity-60">
-            {busy ? "…" : mode === "login" ? t.login : t.signup}
-          </button>
+          {error && (
+            <p role="alert" className={errorBox}>
+              {error}
+            </p>
+          )}
+          <Submit busy={busy} label={mode === "login" ? t.login : t.signup} />
+          {mode === "signup" && (
+            <p className="text-center text-xs leading-relaxed text-muted-foreground">
+              {termsA}
+              <Link href={`/${locale}/terms`} onClick={onNavigate} className="font-medium text-foreground underline-offset-2 hover:underline">
+                {t.terms}
+              </Link>
+              {privA}
+              <Link href={`/${locale}/privacy`} onClick={onNavigate} className="font-medium text-foreground underline-offset-2 hover:underline">
+                {t.privacy}
+              </Link>
+              {privB}
+            </p>
+          )}
         </form>
       )}
       <p className="text-center text-sm text-muted-foreground">
         {mode === "login" ? t.noAccount : t.haveAccount}{" "}
-        <Link href={`/${locale}/${mode === "login" ? "signup" : "login"}${next ? `?next=${encodeURIComponent(next)}` : ""}`} className="font-semibold text-primary">
+        <Link href={`/${locale}/${mode === "login" ? "signup" : "login"}${q}`} onClick={onNavigate} data-no-login-dialog className="font-semibold text-foreground hover:underline">
           {mode === "login" ? t.signup : t.login}
         </Link>
       </p>
@@ -353,7 +445,7 @@ export function AuthForm({ mode, locale, t, next, google }: { mode: Mode; locale
   );
 }
 
-function ResendVerification({ email, locale, target, t }: { email: string; locale: string; target: string; t: Dict["auth"] }) {
+function ResendVerification({ email, locale, target, t }: { email: string; locale: string; target: string; t: T }) {
   const [state, setState] = useState<"idle" | "busy" | "sent" | "error">("idle");
   const [left, setLeft] = useCountdown();
   return (
@@ -363,11 +455,14 @@ function ResendVerification({ email, locale, target, t }: { email: string; local
         disabled={state === "busy" || left > 0}
         onClick={async () => {
           setState("busy");
-          const { error } = await authClient.sendVerificationEmail({ email, callbackURL: target });
+          const { error } = await authClient.sendVerificationEmail({
+            email,
+            callbackURL: target,
+          });
           setState(error ? "error" : "sent");
           if (!error) setLeft(60);
         }}
-        className="rounded-full border border-border bg-card px-6 py-3 text-sm font-semibold hover:border-primary/40 disabled:opacity-60"
+        className="h-11 rounded-full border border-border bg-card px-6 text-sm font-semibold hover:bg-muted disabled:opacity-60"
       >
         {left > 0 ? t.resendIn.replace("{s}", digits(left, locale)) : t.resendVerification}
       </button>

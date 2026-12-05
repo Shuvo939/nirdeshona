@@ -17,6 +17,7 @@ import { cn } from "@/lib/utils";
 import { ReactionIcon, ReactionStack } from "./reaction-icon";
 import { ReactorsSheet, type ReactorLabels } from "./reactors-sheet";
 import { toast } from "./toast";
+import { openLogin } from "@/components/auth/login-dialog";
 
 type Target = { kind: "article" | "lesson"; id: string };
 type Sort = "relevant" | "newest" | "oldest";
@@ -651,7 +652,7 @@ export function CommentThread({
   }, [items, total, target.kind]);
 
   function needLogin() {
-    window.location.href = loginHref;
+    openLogin(loginHref);
   }
 
   async function submit(text: string, parentId: string | null, rootId: string | null, mentionName: string | null) {

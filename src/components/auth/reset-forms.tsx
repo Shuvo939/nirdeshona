@@ -1,5 +1,6 @@
 "use client";
 
+import { ArrowLeft } from "lucide-react";
 import Link from "next/link";
 import { useRef, useState } from "react";
 
@@ -28,19 +29,25 @@ export function ForgotPasswordForm({ locale, t }: { locale: string; t: Dict["aut
     } else setSent(true); // same message whether or not the account exists
   }
 
-  if (sent) return <p className="rounded-2xl bg-secondary p-5 text-brand-deep">{t.linkSent}</p>;
+  if (sent) return <p className="rounded-2xl border border-border bg-muted p-5 leading-relaxed">{t.linkSent}</p>;
   return (
     <form method="post" onSubmit={onSubmit} className="flex flex-col gap-4">
-      <p className="text-sm text-muted-foreground">{t.forgotText}</p>
       <label className="flex flex-col gap-1.5 text-sm font-medium">
         {t.email}
         <input name="email" type="email" required autoComplete="email" className={fieldClass} />
       </label>
-      <Captcha ref={captcha} label={t.captcha} reloadLabel={t.reload} />
-      {error && <p className="rounded-2xl bg-danger-soft p-3 text-sm text-danger">{error}</p>}
-      <button type="submit" disabled={busy} className="rounded-full bg-primary px-6 py-3 font-semibold text-primary-foreground disabled:opacity-60">
+      <Captcha ref={captcha} label={t.captcha} title={t.securityCheck} reloadLabel={t.reload} retryLabel={t.captchaRetry} />
+      {error && <p className="rounded-xl border border-danger/25 bg-danger-soft px-3 py-2.5 text-sm text-danger">{error}</p>}
+      <button
+        type="submit"
+        disabled={busy}
+        className="flex h-11 w-full items-center justify-center rounded-full bg-primary px-6 text-sm font-semibold text-primary-foreground transition hover:opacity-90 disabled:opacity-60"
+      >
         {busy ? "…" : t.sendLink}
       </button>
+      <Link href={`/${locale}/login`} className="inline-flex items-center justify-center gap-1.5 text-sm font-medium text-muted-foreground hover:text-foreground">
+        <ArrowLeft className="size-4" /> {t.backToLogin}
+      </Link>
     </form>
   );
 }
@@ -53,8 +60,8 @@ export function ResetPasswordForm({ locale, t, token, tokenError }: { locale: st
   if (!token || tokenError) {
     return (
       <div className="flex flex-col gap-4">
-        <p className="rounded-2xl bg-danger-soft p-4 text-sm text-danger">{t.badToken}</p>
-        <Link href={`/${locale}/forgot-password`} className="font-semibold text-primary">
+        <p className="rounded-xl border border-danger/25 bg-danger-soft p-4 text-sm text-danger">{t.badToken}</p>
+        <Link href={`/${locale}/forgot-password`} className="text-center text-sm font-semibold hover:underline">
           {t.forgotTitle} →
         </Link>
       </div>
@@ -80,8 +87,8 @@ export function ResetPasswordForm({ locale, t, token, tokenError }: { locale: st
   if (done) {
     return (
       <div className="flex flex-col gap-4">
-        <p className="rounded-2xl bg-secondary p-5 text-brand-deep">{t.resetDone}</p>
-        <Link href={`/${locale}/login`} className="rounded-full bg-primary px-6 py-3 text-center font-semibold text-primary-foreground">
+        <p className="rounded-2xl border border-border bg-muted p-5 leading-relaxed">{t.resetDone}</p>
+        <Link href={`/${locale}/login`} className="flex h-11 items-center justify-center rounded-full bg-primary px-6 text-sm font-semibold text-primary-foreground">
           {t.login}
         </Link>
       </div>
@@ -91,8 +98,12 @@ export function ResetPasswordForm({ locale, t, token, tokenError }: { locale: st
     <form method="post" onSubmit={onSubmit} className="flex flex-col gap-4">
       <PasswordInput name="password" label={t.newPassword} autoComplete="new-password" meter={{ labels: t.strength, hint: t.strengthHint }} />
       <PasswordInput name="confirm" label={t.confirmPassword} autoComplete="new-password" />
-      {error && <p className="rounded-2xl bg-danger-soft p-3 text-sm text-danger">{error}</p>}
-      <button type="submit" disabled={busy} className="rounded-full bg-primary px-6 py-3 font-semibold text-primary-foreground disabled:opacity-60">
+      {error && <p className="rounded-xl border border-danger/25 bg-danger-soft px-3 py-2.5 text-sm text-danger">{error}</p>}
+      <button
+        type="submit"
+        disabled={busy}
+        className="flex h-11 w-full items-center justify-center rounded-full bg-primary px-6 text-sm font-semibold text-primary-foreground transition hover:opacity-90 disabled:opacity-60"
+      >
         {busy ? "…" : t.savePassword}
       </button>
     </form>

@@ -15,7 +15,7 @@ export default async function Page({ params, searchParams }: PageProps<"/[lang]/
   const { token, error } = await searchParams;
   const t = getDict(lang);
   return (
-    <AuthCard title={t.auth.resetTitle}>
+    <AuthCard title={t.auth.resetTitle} text={t.auth.resetSub} home={`/${lang}`}>
       <ResetPasswordForm locale={lang} t={t.auth} token={typeof token === "string" ? token : undefined} tokenError={!!error} />
     </AuthCard>
   );
