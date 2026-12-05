@@ -13,7 +13,7 @@ export const site = {
   name: "Nirdeshona",
   nameBn: "নির্দেশনা",
   url: process.env.NEXT_PUBLIC_SITE_URL ?? "https://nirdeshona.com",
-  email: "contact@nirdeshona.com",
+  email: "nirdeshonadesk@gmail.com",
   /** Fill in when the official pages exist; empty entries are not shown. */
   social: { facebook: "", youtube: "", github: "" },
 };

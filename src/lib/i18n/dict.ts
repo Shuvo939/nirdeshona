@@ -550,7 +550,7 @@ const bn = {
     help: "সহায়তা",
     company: "নির্দেশনা",
     followUs: "যুক্ত থাকুন",
-    footerAbout: "শিক্ষা, স্বাস্থ্য, আইন আর আধুনিক জীবনের প্রয়োজনীয় বিষয়ে নির্ভরযোগ্য বাংলা নির্দেশনা — সাথে নিজেকে যাচাইয়ের পরীক্ষা।",
+    footerAbout: "পড়াশোনা, ভর্তি আর ক্যারিয়ারের পথে আপনার বিশ্বস্ত সঙ্গী — যাচাই করা নির্দেশনা, হাতে-কলমে কোর্স আর নিজেকে যাচাইয়ের পরীক্ষা, সব এক জায়গায়।",
     developedBy: "Developed by",
   },
   contact: {
@@ -1394,7 +1394,7 @@ const en: Dict = {
     help: "Help",
     company: "Nirdeshona",
     followUs: "Stay connected",
-    footerAbout: "Reliable guidance on education, health, law and modern life — plus exams to check yourself.",
+    footerAbout: "Your trusted companion for study, admission and career — verified guidance, hands-on courses and exams to test yourself, all in one place.",
     developedBy: "Developed by",
   },
   contact: {
