@@ -1,14 +1,17 @@
 "use client";
 
-import { ArrowUpRight, LayoutDashboard, LifeBuoy, LogOut, ShieldCheck, UserRound } from "lucide-react";
+import { ArrowUpRight, Award, Bell, Bookmark, BookmarkCheck, ChartNoAxesColumn, ChevronRight, Flag, GraduationCap, LayoutDashboard, LayoutGrid, LifeBuoy, LogOut, ShieldCheck, Shuffle, UserRound } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 
 import type { Me } from "@/components/account/account-provider";
+import { ThemePills, type ThemeLabels } from "@/components/theme/theme";
 import { Overlay } from "@/components/ui/sheet";
 import { UserAvatar } from "@/components/ui/user-avatar";
 import { authClient } from "@/lib/auth/client";
 import { cn } from "@/lib/utils";
+
+import { LangPills } from "./lang-switch";
 
 export type UserMenuLabels = {
   myAccount: string;
@@ -26,15 +29,33 @@ export type UserMenuLabels = {
   cancel: string;
   close: string;
   roles: Record<string, string>;
+  more: {
+    courses: string;
+    results: string;
+    saved: string;
+    certificates: string;
+    profile: string;
+    security: string;
+    savedQ: string;
+    practice: string;
+    notifications: string;
+    admin: string;
+    help: string;
+    report: string;
+    preferences: string;
+  };
+  theme: ThemeLabels;
+  language: string;
 };
 
-/** Avatar button → account card (web.nirdeshona.com style) with a confirm-before-logout dialog. */
+/** Avatar button → account card (web.nirdeshona.com style): shortcuts, settings, preferences, confirm-before-logout. */
 export function UserMenu({ user, locale, labels }: { user: Me; locale: string; labels: UserMenuLabels }) {
   const [open, setOpen] = useState(false);
   const [confirm, setConfirm] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
   const base = `/${locale}`;
   const role = user.actualRole ?? user.role;
+  const M = labels.more;
 
   useEffect(() => {
     if (!open) return;
@@ -48,12 +69,24 @@ export function UserMenu({ user, locale, labels }: { user: Me; locale: string; l
     };
   }, [open]);
 
-  const items = [
-    { href: `${base}/dashboard`, icon: LayoutDashboard, label: labels.dashboard, desc: labels.dashboardDesc },
-    { href: `${base}/account`, icon: UserRound, label: labels.profile, desc: labels.profileDesc },
-    ...(user.teacher ? [{ href: `${base}/admin`, icon: ShieldCheck, label: labels.admin, desc: labels.adminDesc }] : []),
-    { href: `${base}/contact`, icon: LifeBuoy, label: labels.support, desc: labels.supportDesc },
+  const tiles = [
+    { href: `${base}/dashboard`, icon: LayoutDashboard, label: labels.dashboard },
+    { href: `${base}/dashboard#courses`, icon: GraduationCap, label: M.courses },
+    { href: `${base}/dashboard#results`, icon: ChartNoAxesColumn, label: M.results },
+    { href: `${base}/dashboard#saved`, icon: Bookmark, label: M.saved },
   ];
+  const rows = [
+    { href: `${base}/account`, icon: UserRound, label: M.profile },
+    { href: `${base}/account#security`, icon: ShieldCheck, label: M.security },
+    { href: `${base}/dashboard#certificates`, icon: Award, label: M.certificates },
+    { href: `${base}/exams/saved`, icon: BookmarkCheck, label: M.savedQ },
+    { href: `${base}/exams/practice`, icon: Shuffle, label: M.practice },
+    { href: `${base}/dashboard#activity`, icon: Bell, label: M.notifications },
+    ...(user.teacher ? [{ href: `${base}/admin`, icon: LayoutGrid, label: M.admin }] : []),
+    { href: `${base}/contact`, icon: LifeBuoy, label: M.help },
+    { href: `${base}/contact?topic=report`, icon: Flag, label: M.report },
+  ];
+  const close = () => setOpen(false);
 
   return (
     <div className="relative" ref={ref}>
@@ -69,47 +102,67 @@ export function UserMenu({ user, locale, labels }: { user: Me; locale: string; l
       </button>
 
       {open && (
-        <div role="menu" className="animate-menu-in absolute right-0 top-full z-50 mt-2 w-[min(20rem,calc(100vw-1.5rem))] rounded-3xl border border-border bg-card p-2 shadow-float">
-          <div className="rounded-2xl bg-muted/70 p-3.5">
-            <div className="flex items-center gap-3">
-              <UserAvatar name={user.name} image={user.image} className="size-12 rounded-2xl text-lg" />
-              <div className="min-w-0">
-                <p className="truncate font-semibold">{user.name}</p>
-                {user.email && <p className="truncate text-sm text-muted-foreground">{user.email}</p>}
+        <div
+          role="menu"
+          className="animate-menu-in absolute right-0 top-full z-50 mt-2 flex max-h-[calc(100dvh-5.5rem)] w-[min(21rem,calc(100vw-1.5rem))] flex-col overflow-hidden rounded-3xl border border-border bg-card shadow-float"
+        >
+          <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-2">
+            <div className="relative overflow-hidden rounded-2xl bg-muted/70 p-3.5">
+              <div aria-hidden className="orbit -right-10 -top-12 size-32" />
+              <div className="relative flex items-center gap-3">
+                <UserAvatar name={user.name} image={user.image} className="size-12 rounded-2xl text-lg" />
+                <div className="min-w-0">
+                  <p className="truncate font-semibold">{user.name}</p>
+                  {user.email && <p className="truncate text-sm text-muted-foreground">{user.email}</p>}
+                </div>
+              </div>
+              <div className="relative mt-3 flex items-center justify-between gap-2">
+                <span className="rounded-full border border-border bg-card px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-[0.12em] text-muted-foreground">
+                  {labels.roles[role] ?? role}
+                </span>
+                <Link href={`${base}/account`} onClick={close} className="inline-flex items-center gap-1 text-sm font-medium text-muted-foreground hover:text-foreground">
+                  {labels.myAccount} <ArrowUpRight className="size-3.5" />
+                </Link>
               </div>
             </div>
-            <div className="mt-3 flex items-center justify-between gap-2">
-              <span className="rounded-full border border-border bg-card px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-[0.12em] text-muted-foreground">
-                {labels.roles[role] ?? role}
-              </span>
-              <Link href={`${base}/account`} onClick={() => setOpen(false)} className="inline-flex items-center gap-1 text-sm font-medium text-muted-foreground hover:text-foreground">
-                {labels.myAccount} <ArrowUpRight className="size-3.5" />
-              </Link>
+
+            <div className="mt-2 grid grid-cols-4 gap-1">
+              {tiles.map((it) => (
+                <Link
+                  key={it.href}
+                  href={it.href}
+                  role="menuitem"
+                  onClick={close}
+                  className="group flex flex-col items-center gap-1.5 rounded-2xl px-1 py-2.5 text-center text-[11px] font-semibold leading-tight transition hover:bg-muted"
+                >
+                  <span className="grid size-10 place-items-center rounded-xl bg-muted transition group-hover:bg-primary group-hover:text-primary-foreground">
+                    <it.icon className="size-[18px]" />
+                  </span>
+                  {it.label}
+                </Link>
+              ))}
+            </div>
+
+            <div className="mt-1.5 flex flex-col border-t border-border pt-1.5">
+              {rows.map((it) => (
+                <Link key={it.href} href={it.href} role="menuitem" onClick={close} className="group flex items-center gap-3 rounded-xl px-2.5 py-2 text-sm transition hover:bg-muted">
+                  <it.icon className="size-[18px] text-muted-foreground transition group-hover:text-foreground" />
+                  <span className="flex-1 font-medium">{it.label}</span>
+                  <ChevronRight className="size-4 text-muted-foreground/40" />
+                </Link>
+              ))}
+            </div>
+
+            <div className="mt-1.5 border-t border-border px-1 pb-1 pt-3">
+              <p className="mb-2 px-1.5 text-[11px] font-bold uppercase tracking-[0.14em] text-muted-foreground">{M.preferences}</p>
+              <div className="flex flex-wrap items-center gap-2">
+                <LangPills locale={locale} label={labels.language} />
+                <ThemePills labels={labels.theme} />
+              </div>
             </div>
           </div>
 
-          <div className="mt-1.5 flex flex-col">
-            {items.map((it) => (
-              <Link
-                key={it.href}
-                href={it.href}
-                role="menuitem"
-                onClick={() => setOpen(false)}
-                className="group flex items-center gap-3 rounded-2xl px-2.5 py-2.5 transition hover:bg-muted"
-              >
-                <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-muted text-muted-foreground transition group-hover:bg-primary group-hover:text-primary-foreground">
-                  <it.icon className="size-[18px]" />
-                </span>
-                <span className="min-w-0 flex-1">
-                  <span className="block text-sm font-semibold">{it.label}</span>
-                  <span className="block truncate text-xs text-muted-foreground">{it.desc}</span>
-                </span>
-                <ArrowUpRight className="size-4 text-muted-foreground/50 transition group-hover:text-foreground" />
-              </Link>
-            ))}
-          </div>
-
-          <div className="mt-1 border-t border-border pt-1.5">
+          <div className="shrink-0 border-t border-border p-2">
             <button
               type="button"
               role="menuitem"

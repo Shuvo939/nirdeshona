@@ -1,4 +1,4 @@
-import { date, index, jsonb, pgTable, primaryKey, text, timestamp, uuid } from "drizzle-orm/pg-core";
+import { date, index, jsonb, pgEnum, pgTable, primaryKey, text, timestamp, uniqueIndex, uuid } from "drizzle-orm/pg-core";
 
 import { users } from "./auth";
 
@@ -91,4 +91,32 @@ export const viewHits = pgTable(
     createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
   },
   (t) => [primaryKey({ columns: [t.itemType, t.itemId, t.visitor, t.day] }), index().on(t.day)],
+);
+
+export const reportTarget = pgEnum("report_target", ["article", "comment", "lesson", "course", "exam", "question", "document", "user"]);
+export const reportStatus = pgEnum("report_status", ["open", "reviewing", "resolved", "dismissed"]);
+
+/**
+ * Reports from readers about anything on the site (post, comment, lesson, exam question …).
+ * One row per reporter per target; reporting again updates it and reopens it. Moderators work
+ * through them on /admin/reports: reviewing → resolved (with what was done) or dismissed.
+ */
+export const reports = pgTable(
+  "reports",
+  {
+    id: uuid().primaryKey().defaultRandom(),
+    targetType: reportTarget().notNull(),
+    targetId: text().notNull(),
+    reporterId: text().references(() => users.id, { onDelete: "set null" }),
+    reason: text().notNull(),
+    note: text(),
+    // Where the reader was when reporting (locale-less path), so a moderator can open it.
+    path: text(),
+    status: reportStatus().notNull().default("open"),
+    resolution: text(),
+    handledBy: text().references(() => users.id, { onDelete: "set null" }),
+    handledAt: timestamp({ withTimezone: true }),
+    createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [uniqueIndex().on(t.targetType, t.targetId, t.reporterId), index().on(t.status, t.createdAt), index().on(t.targetType, t.targetId)],
 );

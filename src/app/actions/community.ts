@@ -13,8 +13,6 @@ import {
   editComment,
   listThread,
   removeComment,
-  reportComment,
-  REPORT_REASONS,
   setCommentReaction,
   setCommentStatus,
   type CommentItem,
@@ -104,14 +102,6 @@ export async function reactToComment(id: string, kind: string | null): Promise<{
   if (!Id.safeParse(id).success || (kind !== null && !isReaction(kind))) return { error: "invalid" };
   const res = await setCommentReaction(user.id, id, kind);
   return res ? { ok: true, ...res } : { error: "not_found" };
-}
-
-export async function reportCommentAction(id: string, reason: string, note: string): Promise<ActionState> {
-  const user = await signedIn();
-  if (!user) return { error: "unauthorized" };
-  const r = z.enum(REPORT_REASONS).safeParse(reason);
-  if (!Id.safeParse(id).success || !r.success) return { error: "invalid" };
-  return (await reportComment(user.id, id, r.data, note.trim() || null)) ? { ok: true } : { error: "forbidden" };
 }
 
 export async function react(articleId: string, kind: string | null): Promise<{ error?: string; summary?: ReactionSummary }> {

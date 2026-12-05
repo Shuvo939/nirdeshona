@@ -10,7 +10,7 @@ import {
   auditLog,
   categories,
   chapters,
-  commentReports,
+  reports,
   comments,
   contactMessages,
   courseLessons,
@@ -336,16 +336,16 @@ export async function listCommentsAdmin(status: string | undefined, q: string | 
   const where: SQL[] = [];
   if (st) where.push(eq(comments.status, st));
   if (q) where.push(ilike(comments.body, like(q)));
-  const reports = db
+  const open = db
     .select({
-      commentId: commentReports.commentId,
+      commentId: sql<string>`${reports.targetId}::uuid`.as("comment_id"),
       n: sql<number>`count(*)::int`.as("n"),
-      reasons: sql<string[]>`array_agg(distinct ${commentReports.reason})`.as("reasons"),
+      reasons: sql<string[]>`array_agg(distinct ${reports.reason})`.as("reasons"),
     })
-    .from(commentReports)
-    .where(eq(commentReports.resolved, false))
-    .groupBy(commentReports.commentId)
-    .as("reports");
+    .from(reports)
+    .where(and(eq(reports.targetType, "comment"), inArray(reports.status, ["open", "reviewing"])))
+    .groupBy(reports.targetId)
+    .as("open_reports");
   const base = db
     .select({
       c: comments,
@@ -356,8 +356,8 @@ export async function listCommentsAdmin(status: string | undefined, q: string | 
       section: sections.slug,
       category: categories.slug,
       courseSlug: courses.slug,
-      reports: sql<number>`coalesce(${reports.n}, 0)`,
-      reasons: reports.reasons,
+      reports: sql<number>`coalesce(${open.n}, 0)`,
+      reasons: open.reasons,
     })
     .from(comments)
     .innerJoin(users, eq(users.id, comments.userId))
@@ -366,9 +366,9 @@ export async function listCommentsAdmin(status: string | undefined, q: string | 
     .leftJoin(categories, eq(categories.id, articles.categoryId))
     .leftJoin(courseLessons, eq(courseLessons.id, comments.lessonId))
     .leftJoin(courses, eq(courses.id, courseLessons.courseId));
-  const rows = await (reported ? base.innerJoin(reports, eq(reports.commentId, comments.id)) : base.leftJoin(reports, eq(reports.commentId, comments.id)))
+  const rows = await (reported ? base.innerJoin(open, eq(open.commentId, comments.id)) : base.leftJoin(open, eq(open.commentId, comments.id)))
     .where(where.length ? and(...where) : undefined)
-    .orderBy(...(reported ? [desc(reports.n), desc(comments.createdAt)] : [desc(comments.createdAt)]))
+    .orderBy(...(reported ? [desc(open.n), desc(comments.createdAt)] : [desc(comments.createdAt)]))
     .limit(PAGE + 1)
     .offset((page - 1) * PAGE);
   return paged(rows);
@@ -513,4 +513,99 @@ export async function articlesAwaitingReview(limit = 10) {
     .where(eq(articles.status, "review"))
     .orderBy(asc(articles.updatedAt))
     .limit(limit);
+}
+
+/* ------------------------------------------------------------------ overview (dashboard) */
+
+/** Day buckets (Asia/Dhaka) for the last `days` days, oldest first. */
+function dayKeys(days: number) {
+  const base = Date.now() + 6 * 3600_000;
+  return Array.from({ length: days }, (_, i) => new Date(base - (days - 1 - i) * 86_400_000).toISOString().slice(0, 10));
+}
+
+async function perDay(table: "users" | "exam_attempts" | "comments", column: string, days: number) {
+  const rows = await db.execute<{ d: string; n: number }>(
+    sql`select to_char(${sql.raw(`"${column}"`)} at time zone 'Asia/Dhaka', 'YYYY-MM-DD') as d, count(*)::int as n
+        from ${sql.raw(`"${table}"`)}
+        where ${sql.raw(`"${column}"`)} > now() - (${days} || ' days')::interval
+        group by 1`,
+  );
+  const map = new Map((rows as unknown as { d: string; n: number }[]).map((r) => [r.d, Number(r.n)]));
+  return dayKeys(days).map((d) => ({ d, n: map.get(d) ?? 0 }));
+}
+
+/** Numbers, trends and recent lists for the admin home. */
+export async function adminOverview() {
+  const n = async (q: Promise<{ value: number }[]>) => (await q)[0]?.value ?? 0;
+  const week = sql`now() - interval '7 days'`;
+  const [
+    usersTotal,
+    usersWeek,
+    published,
+    drafts,
+    attemptsWeek,
+    commentsWeek,
+    enrolled,
+    coursesLive,
+    signups,
+    attemptsDaily,
+    commentsDaily,
+    recentUsers,
+    recentComments,
+    topArticles,
+    recentActivity,
+    roles,
+  ] = await Promise.all([
+    n(db.select({ value: count() }).from(users)),
+    n(db.select({ value: count() }).from(users).where(sql`${users.createdAt} > ${week}`)),
+    n(db.select({ value: count() }).from(articles).where(eq(articles.status, "published"))),
+    n(db.select({ value: count() }).from(articles).where(ne(articles.status, "published"))),
+    n(db.select({ value: count() }).from(examAttempts).where(sql`${examAttempts.startedAt} > ${week}`)),
+    n(db.select({ value: count() }).from(comments).where(sql`${comments.createdAt} > ${week}`)),
+    n(db.select({ value: count() }).from(enrollments)),
+    n(db.select({ value: count() }).from(courses).where(eq(courses.status, "published"))),
+    perDay("users", "created_at", 14),
+    perDay("exam_attempts", "started_at", 14),
+    perDay("comments", "created_at", 14),
+    db.select({ id: users.id, name: users.name, email: users.email, role: users.role, createdAt: users.createdAt }).from(users).orderBy(desc(users.createdAt)).limit(6),
+    db
+      .select({ id: comments.id, body: comments.body, status: comments.status, createdAt: comments.createdAt, author: users.name, title: sql<string | null>`coalesce(${articles.title}, ${courseLessons.title})` })
+      .from(comments)
+      .innerJoin(users, eq(users.id, comments.userId))
+      .leftJoin(articles, eq(articles.id, comments.articleId))
+      .leftJoin(courseLessons, eq(courseLessons.id, comments.lessonId))
+      .orderBy(desc(comments.createdAt))
+      .limit(6),
+    db
+      .select({ id: articles.id, title: articles.title, views: articles.views, locale: articles.locale })
+      .from(articles)
+      .where(eq(articles.status, "published"))
+      .orderBy(desc(articles.views))
+      .limit(6),
+    db
+      .select({ id: auditLog.id, action: auditLog.action, targetType: auditLog.targetType, createdAt: auditLog.createdAt, actor: users.name })
+      .from(auditLog)
+      .leftJoin(users, eq(users.id, auditLog.actorId))
+      .orderBy(desc(auditLog.createdAt))
+      .limit(8),
+    db.select({ role: users.role, n: count() }).from(users).groupBy(users.role),
+  ]);
+  return {
+    usersTotal,
+    usersWeek,
+    published,
+    drafts,
+    attemptsWeek,
+    commentsWeek,
+    enrolled,
+    coursesLive,
+    signups,
+    attemptsDaily,
+    commentsDaily,
+    recentUsers,
+    recentComments,
+    topArticles,
+    recentActivity,
+    roles,
+  };
 }

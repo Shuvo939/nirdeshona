@@ -5,6 +5,7 @@ import "../globals.css";
 
 import { AccountProvider } from "@/components/account/account-provider";
 import { LoginDialog } from "@/components/auth/login-dialog";
+import { ReportDialog } from "@/components/report/report-dialog";
 import { Footer } from "@/components/layout/footer";
 import { Header } from "@/components/layout/header";
 import { themeInitScript } from "@/components/theme/init-script";
@@ -58,6 +59,7 @@ export default async function LocaleLayout({ children, params }: LayoutProps<"/[
           </main>
           <Footer locale={lang} />
           <LoginDialog locale={lang} t={getDict(lang).auth} />
+          <ReportDialog labels={getDict(lang).report} />
         </AccountProvider>
       </body>
     </html>

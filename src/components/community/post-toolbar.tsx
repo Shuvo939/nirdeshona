@@ -1,6 +1,6 @@
 "use client";
 
-import { Bookmark, BookmarkCheck, Copy, Flag, Hash, Link2, MoreHorizontal } from "lucide-react";
+import { Bookmark, BookmarkCheck, Copy, Flag, Link2, MoreVertical, PencilLine, Printer, Share2 } from "lucide-react";
 import { useEffect, useRef, useState, useTransition } from "react";
 import { createPortal } from "react-dom";
 
@@ -12,6 +12,7 @@ import { cn } from "@/lib/utils";
 import { loadCommunity } from "./community-data";
 import { toast } from "./toast";
 import { openLogin } from "@/components/auth/login-dialog";
+import { openReport } from "@/components/report/report-dialog";
 
 export type PostToolbarLabels = {
   save: string;
@@ -22,20 +23,23 @@ export type PostToolbarLabels = {
   linkCopied: string;
   textCopied: string;
   reportPost: string;
-  postId: string;
+  suggestEdit: string;
+  printPost: string;
+  shareAction: string;
 };
 
-/** Save + the post ⋯ menu (copy link, copy text, report or suggest a correction, post ID). */
+/** Save + the post ⋮ menu (share, copy link, copy text, print, suggest a correction, report). */
 export function PostToolbar({
   articleId,
   loginHref,
-  reportHref,
+  suggestHref,
   bodyId,
   labels,
 }: {
   articleId: string;
   loginHref: string;
-  reportHref: string;
+  /** Contact form, prefilled for a correction. */
+  suggestHref: string;
   /** Element whose text "Copy text" copies. */
   bodyId: string;
   labels: PostToolbarLabels;
@@ -110,18 +114,26 @@ export function PostToolbar({
 
   const item = "flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-sm transition hover:bg-muted";
 
+  const share = async () => {
+    setOpen(false);
+    const url = window.location.href.split("#")[0];
+    if (navigator.share) {
+      await navigator.share({ title: document.title, url }).catch(() => {});
+    } else await copy(url, labels.linkCopied);
+  };
+
   return (
-    <div className="flex items-center gap-2">
+    <div className="flex shrink-0 items-center gap-0.5">
       <button
         type="button"
         onClick={onSave}
         aria-pressed={saved}
         className={cn(
-          "inline-flex h-10 items-center gap-1.5 rounded-full border px-4 text-sm font-semibold transition",
-          saved ? "border-accent bg-accent-soft text-warning" : "glass border-border hover:border-primary/40",
+          "inline-flex h-9 items-center gap-1.5 rounded-full px-3 text-sm font-semibold transition hover:bg-muted",
+          saved ? "text-foreground" : "text-muted-foreground hover:text-foreground",
         )}
       >
-        {saved ? <BookmarkCheck className="size-4" /> : <Bookmark className="size-4" />}
+        {saved ? <BookmarkCheck className="size-[18px] fill-current" /> : <Bookmark className="size-[18px]" />}
         {saved ? labels.saved : labels.save}
       </button>
       <div ref={wrap} className="relative">
@@ -132,44 +144,56 @@ export function PostToolbar({
           aria-expanded={open}
           ref={button}
           onClick={toggle}
-          className="glass grid size-10 place-items-center rounded-full border border-border text-muted-foreground transition hover:border-primary/40 hover:text-foreground"
+          className="grid size-9 place-items-center rounded-full text-muted-foreground transition hover:bg-muted hover:text-foreground"
         >
-          <MoreHorizontal className="size-5" />
+          <MoreVertical className="size-5" />
         </button>
-        {open && pos && createPortal(
-          <div
-            ref={menu}
-            role="menu"
-            aria-label={labels.postOptions}
-            style={{ top: pos.top, left: pos.left }}
-            className="animate-menu-in fixed z-[70] w-[min(16rem,calc(100vw-1rem))] rounded-2xl border border-border bg-card p-1.5 shadow-float"
-          >
-            <button type="button" role="menuitem" className={item} onClick={() => copy(window.location.href.split("#")[0], labels.linkCopied)}>
-              <Link2 className="size-4 text-muted-foreground" /> {labels.copyLink}
-            </button>
-            <button
-              type="button"
-              role="menuitem"
-              className={item}
-              onClick={() => copy(`${document.title}\n\n${document.getElementById(bodyId)?.innerText.trim() ?? ""}\n\n${window.location.href.split("#")[0]}`, labels.textCopied)}
+        {open &&
+          pos &&
+          createPortal(
+            <div
+              ref={menu}
+              role="menu"
+              aria-label={labels.postOptions}
+              style={{ top: pos.top, left: pos.left }}
+              className="animate-menu-in fixed z-[70] w-[min(16rem,calc(100vw-1rem))] rounded-2xl border border-border bg-card p-1.5 shadow-float"
             >
-              <Copy className="size-4 text-muted-foreground" /> {labels.copyText}
-            </button>
-            <a role="menuitem" href={reportHref} className={cn(item, "hover:text-danger")}>
-              <Flag className="size-4 text-muted-foreground" /> {labels.reportPost}
-            </a>
-            <button
-              type="button"
-              role="menuitem"
-              className={cn(item, "border-t border-border text-xs text-muted-foreground")}
-              onClick={() => copy(articleId, labels.textCopied)}
-              title={articleId}
-            >
-              <Hash className="size-4" /> {labels.postId}: <span className="truncate font-mono">{articleId.slice(0, 8)}</span>
-            </button>
-          </div>,
-          document.body,
-        )}
+              <button type="button" role="menuitem" className={item} onClick={share}>
+                <Share2 className="size-4 text-muted-foreground" /> {labels.shareAction}
+              </button>
+              <button type="button" role="menuitem" className={item} onClick={() => copy(window.location.href.split("#")[0], labels.linkCopied)}>
+                <Link2 className="size-4 text-muted-foreground" /> {labels.copyLink}
+              </button>
+              <button
+                type="button"
+                role="menuitem"
+                className={item}
+                onClick={() => copy(`${document.title}\n\n${document.getElementById(bodyId)?.innerText.trim() ?? ""}\n\n${window.location.href.split("#")[0]}`, labels.textCopied)}
+              >
+                <Copy className="size-4 text-muted-foreground" /> {labels.copyText}
+              </button>
+              <button type="button" role="menuitem" className={item} onClick={() => (setOpen(false), window.print())}>
+                <Printer className="size-4 text-muted-foreground" /> {labels.printPost}
+              </button>
+              <div className="my-1 h-px bg-border" />
+              <a role="menuitem" href={suggestHref} className={item}>
+                <PencilLine className="size-4 text-muted-foreground" /> {labels.suggestEdit}
+              </a>
+              <button
+                type="button"
+                role="menuitem"
+                className={cn(item, "text-danger hover:bg-danger-soft")}
+                onClick={() => {
+                  setOpen(false);
+                  if (status === "ready" && !user) return openLogin(loginHref);
+                  openReport({ type: "article", id: articleId });
+                }}
+              >
+                <Flag className="size-4" /> {labels.reportPost}
+              </button>
+            </div>,
+            document.body,
+          )}
       </div>
     </div>
   );

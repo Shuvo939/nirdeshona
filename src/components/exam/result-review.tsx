@@ -9,6 +9,7 @@ import { formatNumber, type Locale } from "@/lib/i18n/config";
 import type { Dict } from "@/lib/i18n/dict";
 import { cn } from "@/lib/utils";
 import { openLogin } from "@/components/auth/login-dialog";
+import { openReport } from "@/components/report/report-dialog";
 
 export type Outcome = "correct" | "partial" | "wrong" | "skipped" | "pending";
 
@@ -176,7 +177,14 @@ export function ResultReview({ items, locale, t, loginHref }: { items: ReviewIte
                   {q.explanation}
                 </p>
               )}
-              <div className="mt-4 flex justify-end print:hidden">
+              <div className="mt-4 flex justify-end gap-2 print:hidden">
+                <button
+                  type="button"
+                  onClick={() => openReport({ type: "question", id: q.id })}
+                  className="inline-flex min-h-9 items-center gap-1.5 rounded-full border border-border px-3.5 text-xs font-semibold text-muted-foreground transition hover:border-danger/40 hover:text-danger"
+                >
+                  <Flag className="size-3.5" /> {t.reportQuestion}
+                </button>
                 <SaveQuestion id={q.id} initial={q.saved} t={t} loginHref={loginHref} />
               </div>
             </article>

@@ -1,7 +1,7 @@
-import { ArrowUp, ArrowUpRight, Globe2, Mail, MapPin } from "lucide-react";
+import { ArrowUpRight, ChevronUp, Globe2, Mail, MapPin } from "lucide-react";
 import Link from "next/link";
 
-import { ThemePills } from "@/components/theme/theme";
+import { ThemeMenu } from "@/components/theme/theme";
 import { FacebookIcon, GithubIcon } from "@/components/ui/brand-icons";
 import { mainNav, services, site } from "@/config/site";
 import { getNavTree } from "@/lib/content/queries";
@@ -11,7 +11,7 @@ import { getDict } from "@/lib/i18n/dict";
 import { href } from "@/lib/utils";
 
 import { BrandLogo } from "./brand";
-import { LangPills } from "./lang-switch";
+import { LangSwitch } from "./lang-switch";
 
 /**
  * Site footer (web.nirdeshona.com style): always dark — the `dark` class switches the tokens for
@@ -45,6 +45,7 @@ export async function Footer({ locale }: { locale: Locale }) {
 
   const heading =
     "mb-4 text-[11px] font-bold uppercase tracking-[0.2em] text-muted-foreground";
+  const iconBtn = "grid size-12 place-items-center rounded-2xl border border-border bg-card text-foreground/85 transition hover:bg-muted hover:text-foreground";
   const link =
     "inline-flex min-h-9 items-center text-[0.95rem] text-foreground/70 transition hover:text-foreground";
 
@@ -212,35 +213,17 @@ export async function Footer({ locale }: { locale: Locale }) {
               </a>
             </p>
           </div>
-          <div className="flex flex-wrap items-center gap-3">
-            <LangPills locale={locale} label={t.ui.language} />
-            <ThemePills
-              labels={{
-                theme: t.ui.theme,
-                light: t.ui.light,
-                dark: t.ui.dark,
-                system: t.ui.system,
-              }}
-            />
-            <Link
-              href={href(locale, "/privacy")}
-              className="px-2 text-sm text-muted-foreground hover:text-foreground"
-            >
-              {t.footer.privacy}
+          <div className="flex items-center gap-2">
+            <LangSwitch locale={locale} label={t.ui.language} up buttonClassName={iconBtn} />
+            <ThemeMenu labels={{ theme: t.ui.theme, light: t.ui.light, dark: t.ui.dark, system: t.ui.system }} up buttonClassName={iconBtn} />
+            <Link href={href(locale, "/privacy")} className="px-2.5 py-2 text-[0.95rem] text-muted-foreground transition hover:text-foreground">
+              {t.footer.privacyShort}
             </Link>
-            <Link
-              href={href(locale, "/terms")}
-              className="px-2 text-sm text-muted-foreground hover:text-foreground"
-            >
-              {t.footer.terms}
+            <Link href={href(locale, "/terms")} className="px-2.5 py-2 text-[0.95rem] text-muted-foreground transition hover:text-foreground">
+              {t.footer.termsShort}
             </Link>
-            <a
-              href="#main"
-              aria-label={S.backToTop}
-              title={S.backToTop}
-              className="grid size-10 place-items-center rounded-xl border border-border text-foreground/70 transition hover:text-foreground"
-            >
-              <ArrowUp className="size-4" />
+            <a href="#main" aria-label={S.backToTop} title={S.backToTop} className="grid h-11 w-12 place-items-center rounded-xl border border-border text-foreground/70 transition hover:bg-muted hover:text-foreground">
+              <ChevronUp className="size-5" />
             </a>
           </div>
         </div>
