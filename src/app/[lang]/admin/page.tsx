@@ -6,7 +6,9 @@ import { notFound } from "next/navigation";
 
 import { ApproveButton } from "@/components/admin/approve-button";
 import { PageHero } from "@/components/ui/page-hero";
-import { configuredProviders } from "@/lib/ai";
+import { configuredProviders, workersAiAvailable } from "@/lib/ai";
+import { googleEnabled } from "@/lib/auth/google";
+import { emailConfigured } from "@/lib/email";
 import { articlesAwaitingReview, countNewMessages } from "@/lib/admin/queries";
 import { requireRole, roleAtLeast } from "@/lib/auth/session";
 import { db } from "@/lib/db";
@@ -122,7 +124,23 @@ export default async function AdminPage({ params }: PageProps<"/[lang]/admin">) 
               </div>
             ))}
           </div>
-          <p className="mt-4 rounded-2xl bg-muted p-4 text-sm">AI grading providers: {ai.length ? ai.join(" → ") : "none configured (written answers will wait for a teacher)"}</p>
+          {/* Which keys the live Worker can see (yes/no only — values are never shown). */}
+          <div className="mt-4 grid gap-2 rounded-2xl bg-muted p-4 text-sm sm:grid-cols-2">
+            {(
+              [
+                ["Email (Resend) — sign-up, reset, codes", emailConfigured()],
+                ["Google sign-in", googleEnabled()],
+                ["Staff 2-step codes", emailConfigured()],
+                ["Workers AI (translation backup)", workersAiAvailable()],
+              ] as const
+            ).map(([label, on]) => (
+              <p key={label} className="flex items-center gap-2">
+                <span className={on ? "text-success" : "text-danger"}>{on ? "✓" : "✗"}</span> {label}
+                {!on && <span className="text-muted-foreground">— key not found</span>}
+              </p>
+            ))}
+            <p className="sm:col-span-2">AI grading providers: {ai.length ? ai.join(" → ") : "none configured (written answers will wait for a teacher)"}</p>
+          </div>
         </section>
       </div>
     </>
