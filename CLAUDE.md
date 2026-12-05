@@ -16,7 +16,7 @@ AI grading. Read `docs/ARCHITECTURE.md` before structural changes and `docs/ROAD
 Next.js 16 App Router + React 19 + strict TS · Tailwind v4 (tokens in `src/app/globals.css`) · lucide-react ·
 **Cloudflare Workers via OpenNext** · **Neon Postgres** through **Hyperdrive** · **Drizzle ORM** (postgres.js driver) ·
 **Better Auth** (drizzle adapter) · **Cloudflare R2** for every file · **Cloudflare Queues** for grading + email ·
-email via **Resend → Brevo** fallback · AI grading via **Gemini → DeepSeek → Groq** · zod v4 · vitest.
+email via **Resend** (one provider; a second, e.g. AWS SES, can be added later) · AI grading via **Gemini → DeepSeek → Groq** · zod v4 · vitest.
 
 ## Rules
 - Next.js 16: middleware is `src/proxy.ts`; route props use `PageProps<"/[lang]/...">` / `RouteContext<...>`

@@ -2,9 +2,20 @@ import "server-only";
 
 import { getCloudflareContext } from "@opennextjs/cloudflare";
 
-/** Plain-text vars and secrets (OpenNext copies them into process.env on Workers). */
+/**
+ * Plain-text vars and secrets. OpenNext copies them into process.env on Workers; the Worker's
+ * own env is read as well, so a secret added in the dashboard is never missed.
+ */
 export function env(name: string): string | undefined {
-  const v = process.env[name];
+  let v = process.env[name];
+  if (!v) {
+    try {
+      const raw = (getCloudflareContext().env as unknown as Record<string, unknown>)[name];
+      if (typeof raw === "string") v = raw;
+    } catch {
+      /* not on Workers (build, tests, next dev) */
+    }
+  }
   return v && v.length > 0 ? v : undefined;
 }
 

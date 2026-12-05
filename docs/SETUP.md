@@ -14,7 +14,7 @@ INTERNAL_SECRET are generated once) and attaches nirdeshona.com + www. Add these
 | `RESEND_API_KEY` | Resend → Domains → add `nirdeshona.com` (verify DNS) → API Keys → Create |
 | `GEMINI_API_KEY` | aistudio.google.com → Get API key |
 
-Optional: `BREVO_API_KEY`, `DEEPSEEK_API_KEY`, `GROQ_API_KEY`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`.
+Optional: `DEEPSEEK_API_KEY`, `GROQ_API_KEY`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`.
 Then Actions → Deploy to Cloudflare → Run workflow.
 
 ## Manual path (from a computer)
@@ -48,7 +48,6 @@ npx wrangler queues create nirdeshona-dlq
 npx wrangler secret put AUTH_SECRET          # openssl rand -hex 32
 npx wrangler secret put INTERNAL_SECRET      # openssl rand -hex 24
 npx wrangler secret put RESEND_API_KEY       # verify nirdeshona.com in Resend first
-npx wrangler secret put BREVO_API_KEY        # optional fallback
 npx wrangler secret put GEMINI_API_KEY       # aistudio.google.com
 npx wrangler secret put DEEPSEEK_API_KEY     # optional
 npx wrangler secret put GROQ_API_KEY         # optional

@@ -29,7 +29,7 @@ database, the live pages, the deploy logs and all earlier requests.
 | Blog / writing | Not started | Asked for repeatedly (staff publish directly; members apply; editors approve). |
 | Forum / Q&A / groups | Not started | |
 | Profiles, points, badges | Not started | Only a private account page and a dashboard. |
-| Notifications & email | Partly done | In-app bell (replies, results). Email sending works for auth mail; there are no preferences, digests or Brevo bulk sending. |
+| Notifications & email | Partly done | In-app bell (replies, results). Email sending works for auth mail; there are no preferences, digests or bulk sending yet. |
 | Study hub, tools, Ni Tutor, help centre, AI tutor, payments | Not started | |
 | Admin | Good base | Missing: a media library, an "everything waiting for you" dashboard (reviews, reports, writer applications), "view on site" with the reason something is hidden, and a recycle bin. |
 | Mobile polish | Good | Some small tap targets (home page: 8 under 24 px). No overflow found. |
@@ -54,7 +54,7 @@ database, the live pages, the deploy logs and all earlier requests.
   - Providers: Gemini first, DeepSeek second, Groq / Workers AI optional.
   - No personal data goes to AI providers.
 - **Plans:** feature-based entitlements (plans → features → user entitlements, trials, add-ons, credit packs), never a single `is_premium` flag.
-- **Email:** Resend for critical transactional mail; Brevo for bulk mail (larger free quota). Fallback between them.
+- **Email:** Resend only (Shuvo, Dec 2026). A second provider such as AWS SES can be added later behind `lib/email`.
 - **Reactions:** Facebook-style round coloured SVG icons, exactly as on web.nirdeshona.com. Never plain emoji (Shuvo: emoji look unprofessional).
 - **Look:** a livelier, more colourful light mode (reference: the Bangla Motion Studio screens); dark mode kept and polished. Post page and comments follow web.nirdeshona.com and should look even better.
 - **Comments across languages:** one thread per post for both language versions; comments in the other language show translated with "See original".
@@ -188,7 +188,7 @@ Done when: a member can apply, write and submit; an editor approves; the post ap
 - Points from comments, reactions received, lessons, courses and exercises; levels; rankings; badges awarded by admins; a "My points & badges" page.
 - Notification centre and preferences (in-app, email, web push); daily and weekly digest.
 - Email service:
-  - Transactional mail through Resend, bulk mail through Brevo, sent via Queues with fallback between them.
+  - All mail through Resend via Queues; watch the free quota and add AWS SES later if needed.
   - Idempotency, bounce and delivery tracking, per-provider quotas, unsubscribe.
   - SPF / DKIM / DMARC (Shuvo sets DNS).
 
@@ -349,7 +349,7 @@ institution / school dashboards · live classes · mobile app.
 | Shared comments across bn / en with translation and "See original" | 6 |
 | Google login, remember me, richer auth, onboarding | 7 |
 | Separate blog, writer applications, Facebook writings | 8 |
-| Profiles, usage statistics, points, levels, badges, notifications, Resend + Brevo | 9 |
+| Profiles, usage statistics, points, levels, badges, notifications, Resend email | 9 |
 | Premium features / entitlements | 10, 18, 19 |
 | Quora-style forum, best answer pinned, teachers level up, discussion groups, FAQ | 11 |
 | Study page, class / subject boxes, English keyword topics, spaced repetition | 12 |
@@ -369,7 +369,7 @@ institution / school dashboards · live classes · mobile app.
 
 ## 12. What Shuvo needs to provide
 - Google OAuth Client ID + Secret (Step 7).
-- Resend and Brevo keys, plus SPF / DKIM / DMARC DNS records (Step 9).
+- Resend key and DNS records — done Dec 2026.
 - An expert reviewer for health and legal content, or approval himself (Step 4).
 - The list of premium features and prices (Step 10).
 - A bKash / SSLCommerz merchant account (Step 19).

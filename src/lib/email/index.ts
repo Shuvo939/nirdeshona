@@ -6,7 +6,6 @@ import { db } from "@/lib/db";
 import { emailLog } from "@/lib/db/schema";
 import { bindings, env } from "@/lib/env";
 
-import { brevoProvider } from "./brevo";
 import { renderEmail } from "./template";
 import { resendProvider } from "./resend";
 import type { EmailMessage, EmailProvider } from "./types";
@@ -15,14 +14,15 @@ export type { EmailMessage } from "./types";
 
 /*
  * Email service. Business code calls sendEmail() / queueEmail() only — never a provider directly.
- * Providers are tried in order (EMAIL_PROVIDERS, default "resend,brevo"); the first that is
+ * Providers are tried in order (EMAIL_PROVIDERS, default "resend"); the first that is
  * configured and succeeds wins. email_log.idempotency_key stops a failover from sending twice.
  */
 
-const ALL: Record<string, EmailProvider> = { resend: resendProvider, brevo: brevoProvider };
+// One provider for now; another (e.g. AWS SES) is added here as one more file.
+const ALL: Record<string, EmailProvider> = { resend: resendProvider };
 
 function providers(): EmailProvider[] {
-  const order = (env("EMAIL_PROVIDERS") ?? "resend,brevo").split(",").map((s) => s.trim());
+  const order = (env("EMAIL_PROVIDERS") ?? "resend").split(",").map((s) => s.trim());
   return order.map((n) => ALL[n]).filter((p): p is EmailProvider => !!p && p.configured());
 }
 

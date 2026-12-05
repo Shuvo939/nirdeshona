@@ -10,7 +10,7 @@
   // Keep plain-text variables set in the dashboard on every deploy.
   "keep_vars": true,
   // Public, non-secret settings. Secrets (AUTH_SECRET, INTERNAL_SECRET, R2 keys,
-  // RESEND_API_KEY, BREVO_API_KEY, GEMINI_API_KEY, DEEPSEEK_API_KEY, GROQ_API_KEY)
+  // RESEND_API_KEY, GEMINI_API_KEY, DEEPSEEK_API_KEY, GROQ_API_KEY)
   // are set with `wrangler secret put` or in the dashboard — never here.
   "vars": {
     "NEXT_PUBLIC_SITE_URL": "https://nirdeshona.com",
