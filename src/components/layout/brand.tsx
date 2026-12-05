@@ -1,13 +1,21 @@
+/* eslint-disable @next/next/no-img-element -- tiny static PNGs; next/image adds nothing on Workers */
 import { cn } from "@/lib/utils";
 
-/** Logo mark: a compass-like guide star on a teal tile (no external asset). */
+/** The নির্দেশনা wordmark (red + black; the black turns white in dark mode). Height drives size. */
+export function BrandLogo({ className, alt = "নির্দেশনা" }: { className?: string; alt?: string }) {
+  return (
+    <span className={cn("relative inline-flex shrink-0", className)}>
+      <img src="/brand/logo.png" alt={alt} width={296} height={160} className="h-full w-auto dark:hidden" />
+      <img src="/brand/logo-white.png" alt="" aria-hidden width={296} height={160} className="hidden h-full w-auto dark:block" />
+    </span>
+  );
+}
+
+/** Square mark (the hand icon, same as the favicon) for tight spots. */
 export function BrandMark({ className }: { className?: string }) {
   return (
-    <span className={cn("relative grid place-items-center overflow-hidden rounded-xl bg-primary text-primary-foreground shadow-soft", className)} aria-hidden>
-      <svg viewBox="0 0 32 32" className="size-[62%]" fill="none">
-        <path d="M16 3.5l3.2 9.3 9.3 3.2-9.3 3.2L16 28.5l-3.2-9.3L3.5 16l9.3-3.2z" fill="currentColor" opacity=".95" />
-        <circle cx="16" cy="16" r="2.6" className="fill-accent" />
-      </svg>
+    <span className={cn("relative grid place-items-center overflow-hidden rounded-xl bg-white ring-1 ring-border", className)} aria-hidden>
+      <img src="/icon.png" alt="" width={64} height={64} className="size-[78%]" />
     </span>
   );
 }

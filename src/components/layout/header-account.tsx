@@ -7,14 +7,11 @@ import { useAccount } from "@/components/account/account-provider";
 import { NotificationBell } from "@/components/community/notification-bell";
 import type { Locale } from "@/lib/i18n/config";
 
-import { UserMenu } from "./user-menu";
+import { UserMenu, type UserMenuLabels } from "./user-menu";
 
 type Labels = {
   login: string;
-  dashboard: string;
-  profile: string;
-  admin: string;
-  logout: string;
+  menu: UserMenuLabels;
   notifications: { title: string; empty: string; markAll: string };
 };
 
@@ -31,31 +28,21 @@ export function HeaderAccount({ locale, labels }: { locale: Locale; labels: Labe
     return (
       <>
         <NotificationBell key={user.id} locale={locale} unread={user.unread} labels={labels.notifications} />
-        <UserMenu
-          name={user.name}
-          image={user.image}
-          links={[
-            { href: `${base}/dashboard`, label: labels.dashboard },
-            { href: `${base}/account`, label: labels.profile },
-            ...(user.teacher ? [{ href: `${base}/admin`, label: labels.admin }] : []),
-          ]}
-          logoutLabel={labels.logout}
-          homeHref={base}
-        />
+        <UserMenu user={user} locale={locale} labels={labels.menu} />
       </>
     );
   }
 
   return (
     <>
-      {status === "loading" && <span aria-hidden className="acct-skel ml-0.5 size-9 animate-pulse rounded-full bg-muted" />}
+      {status === "loading" && <span aria-hidden className="acct-skel ml-0.5 size-10 animate-pulse rounded-xl bg-muted" />}
       <Link
         href={`${base}/login`}
         aria-label={labels.login}
-        className={`${status === "loading" ? "acct-out " : ""}ml-1 inline-flex size-9 items-center justify-center gap-1.5 whitespace-nowrap rounded-xl bg-primary text-sm font-semibold text-primary-foreground shadow-soft transition hover:bg-brand-deep sm:size-auto sm:rounded-full sm:px-4 sm:py-2 dark:hover:bg-primary/85`}
+        className={`${status === "loading" ? "acct-out " : ""}ml-1 inline-flex h-10 items-center justify-center gap-1.5 whitespace-nowrap rounded-xl border border-border bg-card px-3 text-sm font-semibold transition hover:border-foreground/30 sm:px-4`}
       >
-        <LogIn className="size-4 sm:hidden" />
-        <span className="hidden sm:inline">{labels.login}</span>
+        <LogIn className="size-4" />
+        <span>{labels.login}</span>
       </Link>
     </>
   );

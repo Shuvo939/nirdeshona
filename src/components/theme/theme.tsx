@@ -144,3 +144,29 @@ export function ThemeSegmented({ labels }: { labels: ThemeLabels }) {
     </div>
   );
 }
+
+/** Icon-only Light / Dark / System pill (mobile menu and footer, like web.nirdeshona.com). */
+export function ThemePills({ labels, className }: { labels: ThemeLabels; className?: string }) {
+  const { choice, set } = useTheme();
+  return (
+    <div role="radiogroup" aria-label={labels.theme} className={cn("inline-flex items-center gap-1 rounded-2xl border border-border bg-card p-1", className)}>
+      {OPTIONS.map((o) => (
+        <button
+          key={o.id}
+          type="button"
+          role="radio"
+          aria-checked={choice === o.id}
+          aria-label={labels[o.id]}
+          title={labels[o.id]}
+          onClick={() => set(o.id)}
+          className={cn(
+            "grid size-10 place-items-center rounded-xl transition",
+            choice === o.id ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:bg-muted hover:text-foreground",
+          )}
+        >
+          <o.icon className="size-[1.1rem]" />
+        </button>
+      ))}
+    </div>
+  );
+}

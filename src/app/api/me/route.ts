@@ -21,8 +21,10 @@ export async function GET() {
         user: {
           id: user.id,
           name: user.name,
+          email: user.email,
           image: user.image,
           role: user.role,
+          actualRole: user.actualRole,
           // A staff account waiting for its sign-in code still sees the Admin link (it leads to the code page).
           teacher: roleAtLeast(user.actualRole, "teacher"),
           needsCode: user.needsCode,

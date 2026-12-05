@@ -12,6 +12,8 @@ export type Me = {
   teacher: boolean;
   staff: boolean;
   needsCode?: boolean;
+  email?: string;
+  actualRole?: string;
   unread: number;
 };
 
