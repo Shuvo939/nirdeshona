@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowUpRight, Award, Bell, Bookmark, BookmarkCheck, ChartNoAxesColumn, ChevronRight, Flag, GraduationCap, LayoutDashboard, LayoutGrid, LifeBuoy, LogOut, ShieldCheck, Shuffle, UserRound } from "lucide-react";
+import { ArrowUpRight, Award, Bell, Bookmark, BookmarkCheck, ChartNoAxesColumn, ChevronRight, Flag, GraduationCap, LayoutDashboard, LayoutGrid, LifeBuoy, LogOut, IdCard, NotebookPen, ShieldCheck, Shuffle, UserRound } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 
@@ -9,6 +9,7 @@ import type { ThemeLabels } from "@/components/theme/theme";
 import { Overlay } from "@/components/ui/sheet";
 import { UserAvatar } from "@/components/ui/user-avatar";
 import { authClient } from "@/lib/auth/client";
+import { profileHref } from "@/lib/profile/link";
 import { cn } from "@/lib/utils";
 
 
@@ -29,6 +30,8 @@ export type UserMenuLabels = {
   close: string;
   roles: Record<string, string>;
   more: {
+    publicProfile: string;
+    notes: string;
     courses: string;
     results: string;
     saved: string;
@@ -75,7 +78,9 @@ export function UserMenu({ user, locale, labels }: { user: Me; locale: string; l
     { href: `${base}/dashboard/saved`, icon: Bookmark, label: M.saved },
   ];
   const rows = [
+    { href: profileHref(locale, user), icon: IdCard, label: M.publicProfile },
     { href: `${base}/account`, icon: UserRound, label: M.profile },
+    { href: `${base}/dashboard/notes`, icon: NotebookPen, label: M.notes },
     { href: `${base}/account#security`, icon: ShieldCheck, label: M.security },
     { href: `${base}/dashboard/certificates`, icon: Award, label: M.certificates },
     { href: `${base}/exams/saved`, icon: BookmarkCheck, label: M.savedQ },

@@ -106,6 +106,20 @@ export function listArticles(opts: { locale: Locale; sectionId?: string; categor
   );
 }
 
+/** Published articles by one author (their public profile), newest first. */
+export function authorArticles(userId: string, locale: Locale, limit = 12) {
+  return safe([] as ArticleCard[], async () =>
+    (await db
+      .select(articleCard)
+      .from(articles)
+      .innerJoin(sections, eq(sections.id, articles.sectionId))
+      .leftJoin(categories, eq(categories.id, articles.categoryId))
+      .where(and(shownIn(locale), eq(articles.status, "published"), eq(articles.authorId, userId)))
+      .orderBy(desc(articles.publishedAt))
+      .limit(limit)) as ArticleCard[],
+  );
+}
+
 /** Every published article's URL parts, for prerendering at build time (so no reader gets a cold render). */
 export async function publishedArticlePaths(limit = 500) {
   const rows = await db
@@ -127,7 +141,7 @@ export async function publishedArticlePaths(limit = 500) {
 export const getArticle = cache((locale: Locale, slug: string) =>
   safe(null, async () => {
     const rows = await db
-      .select({ article: articles, authorName: users.name, authorImage: users.image, sectionSlug: sections.slug, categorySlug: categories.slug })
+      .select({ article: articles, authorName: users.name, authorImage: users.image, authorUsername: users.username, sectionSlug: sections.slug, categorySlug: categories.slug })
       .from(articles)
       .innerJoin(sections, eq(sections.id, articles.sectionId))
       .leftJoin(categories, eq(categories.id, articles.categoryId))

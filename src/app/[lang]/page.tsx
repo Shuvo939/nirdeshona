@@ -75,8 +75,8 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
       {/* ------------------------------------------------------------ hero */}
       <section className="relative isolate overflow-hidden">
         <Blueprint />
-        <div className="relative mx-auto max-w-6xl px-4 pb-8 pt-5 sm:pb-16 sm:pt-14">
-          <div className="grid items-center gap-8 lg:grid-cols-[1.1fr_0.9fr] lg:gap-10">
+        <div className="relative mx-auto max-w-6xl px-4 pb-8 pt-9 sm:pb-16 sm:pt-14">
+          <div className="grid items-center gap-1 sm:gap-8 lg:grid-cols-[1.1fr_0.9fr] lg:gap-10">
             <div className="text-center lg:text-left">
               <h1 className="mx-auto whitespace-nowrap text-[clamp(1.65rem,8.2vw,3.6rem)] leading-[1.2] sm:mt-5 lg:mx-0">{t.home.heroTitle}</h1>
               <p className="mx-auto mt-3 max-w-2xl text-[0.95rem] leading-relaxed text-muted-foreground sm:mt-4 sm:text-lg lg:mx-0">{t.home.heroText}</p>
@@ -91,12 +91,12 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
                 ))}
               </div>
             </div>
-            <div className="mx-auto w-full max-w-[17rem] sm:max-w-md lg:max-w-none">
+            <div className="mx-auto -mt-1 w-full max-w-[17rem] sm:mt-0 sm:max-w-md lg:max-w-none">
               <HeroArt />
             </div>
           </div>
 
-          <nav aria-label={t.home.quick} className="mx-auto mt-6 grid max-w-4xl grid-cols-4 gap-2 sm:mt-10 sm:gap-3 lg:grid-cols-8">
+          <nav aria-label={t.home.quick} className="mx-auto mt-5 grid max-w-4xl grid-cols-4 gap-2 sm:mt-10 sm:gap-3 lg:grid-cols-8">
             {quick.map((q) => (
               <Link
                 key={q.href}

@@ -8,12 +8,13 @@ import { CommentThread } from "@/components/community/comment-thread";
 import { RichMarkdown } from "@/components/content/rich-markdown";
 import { KIND_ICON } from "@/components/course/course-card";
 import { EnrollButton } from "@/components/course/course-client";
-import { CurriculumDrawer, MarkComplete, NotesPanel } from "@/components/course/lesson-client";
+import { CurriculumDrawer, MarkComplete } from "@/components/course/lesson-client";
+import { LessonNotes } from "@/components/course/notes";
 import { CurriculumSearch, LessonVideo, TextSizeControl } from "@/components/course/player-client";
 import { StartExamButton } from "@/components/exam/start-button";
 import { getSessionUser, roleAtLeast } from "@/lib/auth/session";
 import { getExamById } from "@/lib/content/queries";
-import { quizState, completedLessonIds, getCourse, getCurriculum, getEnrollment, getNote, touchLesson, type Curriculum } from "@/lib/courses";
+import { quizState, completedLessonIds, getCourse, getCurriculum, getEnrollment, lessonNotesFor, touchLesson, type Curriculum } from "@/lib/courses";
 import { videoEmbed } from "@/lib/courses/video";
 import { formatNumber, isLocale, type Locale } from "@/lib/i18n/config";
 import { getDict } from "@/lib/i18n/dict";
@@ -93,7 +94,7 @@ export default async function LessonPage({ params }: PageProps<"/[lang]/courses/
   const t = getDict(locale);
   const [done, note, exam, quiz] = await Promise.all([
     user && enrollment ? completedLessonIds(user.id, course.id) : Promise.resolve(new Set<string>()),
-    user && enrollment ? getNote(user.id, lesson.id) : Promise.resolve(""),
+    user && enrollment ? lessonNotesFor(user.id, lesson.id) : Promise.resolve([]),
     lesson.kind === "quiz" && lesson.examId ? getExamById(lesson.examId) : Promise.resolve(null),
     user && lesson.kind === "quiz" && lesson.examId ? quizState(user.id, lesson.examId) : Promise.resolve(null),
   ]);
@@ -304,7 +305,15 @@ export default async function LessonPage({ params }: PageProps<"/[lang]/courses/
                 )}
               </div>
 
-              {enrollment && <NotesPanel lessonId={lesson.id} initial={note} labels={{ title: t.courses.notes, placeholder: t.courses.notesPh, save: t.courses.saveNote, saved: t.courses.notesSaved }} />}
+              {enrollment && (
+                <LessonNotes
+                  lessonId={lesson.id}
+                  initial={note.map((n) => ({ ...n, createdAt: n.createdAt.toISOString(), updatedAt: n.updatedAt.toISOString() }))}
+                  labels={t.notes}
+                  locale={locale}
+                  allHref={href(locale, `/dashboard/notes?course=${course.id}`)}
+                />
+              )}
 
               <div id="qa" className="rounded-3xl border border-border bg-card p-4 shadow-soft sm:p-6">
                 <CommentThread

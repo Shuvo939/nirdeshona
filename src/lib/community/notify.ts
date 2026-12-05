@@ -1,6 +1,6 @@
 import "server-only";
 
-import { and, count, desc, eq, isNull } from "drizzle-orm";
+import { and, count, desc, eq, isNotNull, isNull } from "drizzle-orm";
 
 import { db } from "@/lib/db";
 import { notifications } from "@/lib/db/schema";
@@ -31,4 +31,17 @@ export function listNotifications(userId: string, limit = 30) {
 
 export async function markAllRead(userId: string) {
   await db.update(notifications).set({ readAt: new Date() }).where(and(eq(notifications.userId, userId), isNull(notifications.readAt)));
+}
+
+export async function markRead(userId: string, id: string) {
+  await db.update(notifications).set({ readAt: new Date() }).where(and(eq(notifications.userId, userId), eq(notifications.id, id), isNull(notifications.readAt)));
+}
+
+export async function removeNotification(userId: string, id: string) {
+  await db.delete(notifications).where(and(eq(notifications.userId, userId), eq(notifications.id, id)));
+}
+
+/** Delete everything already read. */
+export async function clearRead(userId: string) {
+  await db.delete(notifications).where(and(eq(notifications.userId, userId), isNotNull(notifications.readAt)));
 }

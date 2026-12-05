@@ -10,7 +10,7 @@ import { actionUser, type ActionState } from "@/lib/auth/action";
 import { getAuth } from "@/lib/auth/server";
 import { ROLES, roleAtLeast, type Role } from "@/lib/auth/session";
 import { db } from "@/lib/db";
-import { accountDeletions, sessions, users } from "@/lib/db/schema";
+import { accountDeletions, accounts, sessions, users } from "@/lib/db/schema";
 
 /*
  * Role rules: nobody changes their own account here; admins manage student/teacher/editor;
@@ -164,4 +164,51 @@ export async function bulkUsers(ids: string[], action: "block" | "unblock" | "ve
   await logActivity(me.id, `user.bulk_${action}`, { type: "user", id: allowed[0] }, { count: allowed.length });
   refresh();
   return { ok: true };
+}
+
+const NewUser = z.object({
+  name: z.string().trim().min(2, "Name is too short").max(80),
+  email: z.email("Enter a valid e-mail").transform((e) => e.trim().toLowerCase()),
+  role: z.enum(ROLES),
+  locale: z.enum(["bn", "en"]),
+  verified: z.boolean(),
+  password: z.union([z.literal(""), z.string().min(8, "At least 8 characters").max(128)]),
+  sendLink: z.boolean(),
+});
+
+/**
+ * Add an account by hand (an admin enrolling a teacher, a school's students…). Either set a
+ * temporary password, or e-mail a "set your password" link — or both. Only a super admin
+ * may create admin accounts.
+ */
+export async function createUser(input: z.input<typeof NewUser>): Promise<ActionState & { id?: string }> {
+  const me = await actionUser("admin");
+  const parsed = NewUser.safeParse(input);
+  if (!parsed.success) {
+    const fe: Record<string, string> = {};
+    for (const i of parsed.error.issues) fe[String(i.path[0])] ??= i.message;
+    return { fieldErrors: fe };
+  }
+  const d = parsed.data;
+  if (roleAtLeast(d.role, "admin") && me.role !== "super_admin") return { error: "Only a super admin can create admin accounts." };
+  const [exists] = await db.select({ id: users.id }).from(users).where(eq(users.email, d.email));
+  if (exists) return { fieldErrors: { email: "An account with this e-mail already exists" } };
+
+  const id = crypto.randomUUID();
+  await db.insert(users).values({ id, name: d.name, email: d.email, role: d.role, locale: d.locale, emailVerified: d.verified });
+  if (d.password) {
+    const ctx = await getAuth().$context;
+    const hash = await ctx.password.hash(d.password);
+    await db.insert(accounts).values({ id: crypto.randomUUID(), userId: id, accountId: id, providerId: "credential", password: hash });
+  }
+  let mailed = false;
+  if (d.sendLink) {
+    mailed = await getAuth()
+      .api.requestPasswordReset({ body: { email: d.email, redirectTo: `/${d.locale}/reset-password` }, headers: await headers() })
+      .then(() => true)
+      .catch(() => false);
+  }
+  await logActivity(me.id, "user.create", { type: "user", id }, { role: d.role, password: !!d.password, mailed });
+  refresh(id);
+  return { ok: true, id, error: d.sendLink && !mailed ? "Account created, but the e-mail couldn't be sent. Is Resend configured?" : undefined };
 }

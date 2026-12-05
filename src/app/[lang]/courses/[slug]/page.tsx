@@ -1,18 +1,20 @@
 import type { Metadata } from "next";
-import { Award, BookOpen, ChartNoAxesColumn, CheckCircle2, ChevronDown, ClipboardCheck, Clock, Infinity as InfinityIcon, Layers, Lock, Star, Users } from "lucide-react";
+import { Award, BookOpen, ChartNoAxesColumn, CheckCircle2, ChevronDown, ClipboardCheck, Clock, Infinity as InfinityIcon, Layers, Lock, Users } from "lucide-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
 import { Markdown } from "@/components/content/markdown";
 import { CourseCover } from "@/components/course/course-cover";
 import { KIND_ICON, minutesLabel, Stars } from "@/components/course/course-card";
-import { EnrollButton, ReviewForm, WishlistButton } from "@/components/course/course-client";
+import { EnrollButton, WishlistButton } from "@/components/course/course-client";
+import { CourseReviews } from "@/components/course/reviews";
 import { Eyebrow, PageHero } from "@/components/ui/page-hero";
 import { UserAvatar } from "@/components/ui/user-avatar";
 import { getSessionUser, roleAtLeast } from "@/lib/auth/session";
-import { completedLessonIds, courseNumbers, getCourse, getCurriculum, getEnrollment, isWishlisted, listReviews, ratingBreakdown } from "@/lib/courses";
-import { formatDate, formatNumber, isLocale, type Locale } from "@/lib/i18n/config";
+import { completedLessonIds, courseNumbers, getCourse, getCurriculum, getEnrollment, isWishlisted, listReviews } from "@/lib/courses";
+import { formatNumber, isLocale, type Locale } from "@/lib/i18n/config";
 import { getDict } from "@/lib/i18n/dict";
+import { profileHref } from "@/lib/profile/link";
 import { cn, href } from "@/lib/utils";
 
 async function load(slug: string) {
@@ -39,11 +41,10 @@ export default async function CoursePage({ params }: PageProps<"/[lang]/courses/
   if (course.status !== "published" && !staff) notFound();
 
   const t = getDict(locale);
-  const [curriculum, numbers, reviews, breakdown, enrollment, saved] = await Promise.all([
+  const [curriculum, numbers, reviews, enrollment, saved] = await Promise.all([
     getCurriculum(course.id),
     courseNumbers(course.id),
-    listReviews(course.id),
-    ratingBreakdown(course.id),
+    listReviews(course.id, { viewerId: user?.id, staff }),
     user ? getEnrollment(user.id, course.id) : null,
     user ? isWishlisted(user.id, course.id) : false,
   ]);
@@ -56,9 +57,7 @@ export default async function CoursePage({ params }: PageProps<"/[lang]/courses/
   const resume = enrollment?.lastLessonId && lessons.some((l) => l.id === enrollment.lastLessonId) ? enrollment.lastLessonId : (lessons.find((l) => !done.has(l.id))?.id ?? first?.id);
   const learn = (id: string) => href(locale, `/courses/${course.slug}/learn/${id}`);
   const self = href(locale, `/courses/${course.slug}`);
-  const mine = user ? reviews.find((r) => r.userId === user.id) : undefined;
   const instructor = course.instructorName ?? row.instructor;
-  const totalReviews = breakdown.reduce((a, b) => a + b, 0);
 
   const cta = (
     <div className="flex flex-col gap-4 rounded-3xl border border-border bg-card p-5 shadow-float">
@@ -153,11 +152,16 @@ export default async function CoursePage({ params }: PageProps<"/[lang]/courses/
           <span className="inline-flex items-center gap-1.5 text-muted-foreground">
             <Clock className="size-4" /> {minutesLabel(minutes, locale)}
           </span>
-          {instructor && (
-            <span className="inline-flex items-center gap-2 font-medium">
-              <UserAvatar name={instructor} image={row.instructorImage} className="size-7 text-xs" /> {instructor}
-            </span>
-          )}
+          {instructor &&
+            (course.instructorId ? (
+              <Link href={profileHref(locale, { id: course.instructorId, username: row.instructorUsername })} className="inline-flex items-center gap-2 font-medium hover:underline">
+                <UserAvatar name={instructor} image={row.instructorImage} className="size-7 text-xs" /> {instructor}
+              </Link>
+            ) : (
+              <span className="inline-flex items-center gap-2 font-medium">
+                <UserAvatar name={instructor} image={row.instructorImage} className="size-7 text-xs" /> {instructor}
+              </span>
+            ))}
         </div>
       </PageHero>
 
@@ -254,60 +258,20 @@ export default async function CoursePage({ params }: PageProps<"/[lang]/courses/
             </section>
           )}
 
-          {/* Reviews */}
-          <section className="flex flex-col gap-4">
-            <h2 className="text-2xl text-brand-deep">{t.courses.reviews}</h2>
-            {totalReviews > 0 && (
-              <div className="grid gap-4 rounded-3xl border border-border bg-card p-5 shadow-soft sm:grid-cols-[auto_1fr] sm:items-center">
-                <div className="text-center">
-                  <p className="font-display text-5xl text-warning">{formatNumber(numbers.rating ?? 0, locale)}</p>
-                  <Stars value={numbers.rating ?? 0} className="justify-center" />
-                  <p className="mt-1 text-xs text-muted-foreground">
-                    {formatNumber(totalReviews, locale)} {t.courses.reviews}
-                  </p>
-                </div>
-                <ul className="flex flex-col gap-1.5">
-                  {breakdown.map((n, i) => (
-                    <li key={i} className="flex items-center gap-2 text-sm">
-                      <span className="w-4 text-right tabular-nums">{formatNumber(5 - i, locale)}</span>
-                      <Star className="size-3.5 fill-accent text-accent" />
-                      <span className="h-2 flex-1 overflow-hidden rounded-full bg-muted">
-                        <span className="block h-full rounded-full bg-accent" style={{ width: `${totalReviews ? (n / totalReviews) * 100 : 0}%` }} />
-                      </span>
-                      <span className="w-6 text-xs tabular-nums text-muted-foreground">{formatNumber(n, locale)}</span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            )}
-            {enrollment && (
-              <ReviewForm
-                courseId={course.id}
-                initial={mine ? { rating: mine.rating, body: mine.body ?? "" } : null}
-                labels={{ rate: t.courses.rate, placeholder: t.courses.reviewPh, submit: t.courses.submitReview, saved: t.courses.reviewSaved }}
-              />
-            )}
-            {reviews.length === 0 ? (
-              <p className="text-sm text-muted-foreground">{t.courses.noReviews}</p>
-            ) : (
-              <ul className="flex flex-col gap-3">
-                {reviews.map((r) => (
-                  <li key={r.userId} className="rounded-3xl border border-border bg-card p-5 shadow-soft">
-                    <div className="flex items-center gap-3">
-                      <UserAvatar name={r.name} image={r.image} className="size-9 text-sm" />
-                      <div className="min-w-0 flex-1">
-                        <p className="truncate font-semibold">{r.name.split(" ")[0]}</p>
-                        <p className="flex items-center gap-2 text-xs text-muted-foreground">
-                          <Stars value={r.rating} /> {formatDate(r.createdAt, locale)}
-                        </p>
-                      </div>
-                    </div>
-                    {r.body && <p className="mt-3 text-[0.95rem] leading-relaxed">{r.body}</p>}
-                  </li>
-                ))}
-              </ul>
-            )}
-          </section>
+          <CourseReviews
+            courseId={course.id}
+            reviews={reviews.map((r) => ({
+              ...r,
+              createdAt: r.createdAt.toISOString(),
+              updatedAt: r.updatedAt.toISOString(),
+              replyAt: r.replyAt?.toISOString() ?? null,
+            }))}
+            viewerId={user?.id ?? null}
+            canReview={!!enrollment}
+            staff={staff}
+            locale={locale}
+            labels={{ ...t.reviews, title: t.courses.reviews }}
+          />
         </div>
 
         <aside className={cn("order-1 lg:order-2")}>

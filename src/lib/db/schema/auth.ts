@@ -10,6 +10,8 @@ export const userRole = pgEnum("user_role", ["student", "teacher", "editor", "ad
 export const users = pgTable("users", {
   id: text().primaryKey(),
   name: text().notNull(),
+  // Public profile slug (/u/<username>); lowercase a–z, 0–9, "_" and "."; null = the id is used.
+  username: text().unique(),
   email: text().notNull().unique(),
   emailVerified: boolean().notNull().default(false),
   image: text(),
