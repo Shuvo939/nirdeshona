@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { ArrowLeft, Award, BookOpen, Bookmark, ClipboardList, Flag, Laptop, MessageSquare, Percent, ShieldBan } from "lucide-react";
+import { ArrowLeft, Award, ExternalLink, BookOpen, Bookmark, ClipboardList, Flag, Laptop, MessageSquare, Percent, ShieldBan } from "lucide-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
@@ -10,6 +10,7 @@ import { UserAvatar } from "@/components/ui/user-avatar";
 import { getUserDetail } from "@/lib/admin/users";
 import { requireRole, roleAtLeast } from "@/lib/auth/session";
 import { formatDate, formatNumber, isLocale } from "@/lib/i18n/config";
+import { profileHref } from "@/lib/profile/link";
 import { publicUrl } from "@/lib/storage/url";
 
 export const metadata: Metadata = { robots: { index: false }, title: "User" };
@@ -71,7 +72,13 @@ export default async function UserDetail({ params }: PageProps<"/[lang]/admin/us
           <UserAvatar name={u.name} image={avatar} className="size-16 shrink-0 rounded-2xl text-2xl sm:size-20" />
           <div className="min-w-0 flex-1">
             <h1 className="truncate text-2xl font-bold">{u.name}</h1>
-            <p className="truncate text-sm text-muted-foreground">{u.email}</p>
+            <p className="truncate text-sm text-muted-foreground">
+              {u.username && <span className="font-medium text-foreground/80">@{u.username} · </span>}
+              {u.email}
+            </p>
+            <Link href={profileHref(lang, u)} className="mt-1 inline-flex items-center gap-1 text-sm font-semibold underline underline-offset-4">
+              Public profile <ExternalLink className="size-3.5" />
+            </Link>
             <div className="mt-2 flex flex-wrap gap-1.5">
               <Badge value="role">{u.role.replace("_", " ")}</Badge>
               {u.banned && <Badge value="closed">blocked{u.banExpires ? ` until ${en(u.banExpires)}` : ""}</Badge>}

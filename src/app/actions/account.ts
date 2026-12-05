@@ -13,6 +13,8 @@ import { roleAtLeast } from "@/lib/auth/session";
 import { db } from "@/lib/db";
 import { accounts, media, profiles, sessions, users } from "@/lib/db/schema";
 import { deleteObject } from "@/lib/storage/r2";
+import { checkUsername } from "@/lib/profile";
+import { normalizeUsername } from "@/lib/profile/link";
 import { publicUrl } from "@/lib/storage/url";
 
 const Profile = z.object({
@@ -27,7 +29,16 @@ const Profile = z.object({
     .max(20)
     .regex(/^[+0-9০-৯ -]*$/, "সঠিক ফোন নম্বর দিন")
     .optional(),
+  username: z.string().trim().max(64).optional(),
 });
+
+const USERNAME_ERRORS: Record<string, string> = {
+  short: "ইউজারনেম অন্তত ৩ অক্ষরের হতে হবে",
+  long: "ইউজারনেম ৩০ অক্ষরের বেশি নয়",
+  chars: "শুধু ইংরেজি ছোট হাতের অক্ষর, সংখ্যা, ডট ও আন্ডারস্কোর",
+  reserved: "এই ইউজারনেম ব্যবহার করা যাবে না",
+  taken: "এই ইউজারনেম আগেই কেউ নিয়েছেন",
+};
 
 const blank = (s?: string) => (s && s.length ? s : null);
 
@@ -36,13 +47,32 @@ export async function saveProfile(_prev: ActionState, form: FormData): Promise<A
   const parsed = Profile.safeParse(Object.fromEntries(form));
   if (!parsed.success) return { fieldErrors: fieldErrors(parsed.error.issues) };
   const d = parsed.data;
-  await db.update(users).set({ name: d.name, updatedAt: new Date() }).where(eq(users.id, user.id));
+  // Username: optional; empty clears it (the public profile then uses the id).
+  let username: string | null | undefined;
+  if (d.username !== undefined) {
+    const name = normalizeUsername(d.username);
+    if (name) {
+      const check = await checkUsername(name, user.id);
+      if (!check.ok) return { fieldErrors: { username: USERNAME_ERRORS[check.reason] ?? "invalid" } };
+    }
+    username = name || null;
+  }
+  try {
+    await db
+      .update(users)
+      .set({ name: d.name, ...(username !== undefined ? { username } : {}), updatedAt: new Date() })
+      .where(eq(users.id, user.id));
+  } catch {
+    // Unique index race: someone took it between the check and the save.
+    return { fieldErrors: { username: USERNAME_ERRORS.taken } };
+  }
   const values = { bio: blank(d.bio), institution: blank(d.institution), levelSlug: blank(d.levelSlug), district: blank(d.district), phone: blank(d.phone), updatedAt: new Date() };
   await db
     .insert(profiles)
     .values({ userId: user.id, ...values })
     .onConflictDoUpdate({ target: profiles.userId, set: values });
   revalidatePath("/[lang]/account", "page");
+  revalidatePath("/[lang]/u/[slug]", "page");
   return { ok: true };
 }
 

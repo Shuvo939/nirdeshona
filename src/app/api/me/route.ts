@@ -6,7 +6,7 @@ import { eq } from "drizzle-orm";
 
 import { unreadCount } from "@/lib/community/notify";
 import { db } from "@/lib/db";
-import { profiles } from "@/lib/db/schema";
+import { profiles, users } from "@/lib/db/schema";
 import { json } from "@/lib/http";
 
 /**
@@ -21,6 +21,7 @@ export async function GET() {
         user: {
           id: user.id,
           name: user.name,
+          username: (await db.select({ u: users.username }).from(users).where(eq(users.id, user.id)))[0]?.u ?? null,
           email: user.email,
           image: user.image,
           role: user.role,

@@ -1,33 +1,71 @@
 "use client";
 
-import { Bell, CheckCheck, ClipboardCheck, Info, Mail, MessageSquare } from "lucide-react";
+import { Bell, CheckCheck, ClipboardCheck, Info, Mail, MessageSquare, Trash2 } from "lucide-react";
 import Link from "next/link";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 
-import { readAllNotifications } from "@/app/actions/community";
-import { formatDate, type Locale } from "@/lib/i18n/config";
+import { readAllNotifications, updateNotification } from "@/app/actions/community";
+import { formatDate, formatNumber, type Locale } from "@/lib/i18n/config";
 import { cn } from "@/lib/utils";
 
 export type NoteItem = { id: string; kind: string; title: string; body: string | null; href: string | null; read: boolean; createdAt: string };
 const icons: Record<string, typeof Bell> = { comment_reply: MessageSquare, result_ready: ClipboardCheck, message: Mail };
+type Labels = {
+  all: string;
+  unread: string;
+  markAll: string;
+  empty: string;
+  markRead: string;
+  remove: string;
+  clearRead: string;
+  today: string;
+  yesterday: string;
+  earlier: string;
+  kinds: Record<string, string>;
+};
 
-/** Every notification, with an unread filter and "mark all read". */
-export function NotificationList({ items: initial, locale, labels }: { items: NoteItem[]; locale: Locale; labels: { all: string; unread: string; markAll: string; empty: string } }) {
+const dayKey = (iso: string) => new Date(new Date(iso).getTime() + 6 * 3_600_000).toISOString().slice(0, 10);
+
+/** Every notification: unread / type filters, grouped by day, open marks read, per-item remove, clear read. */
+export function NotificationList({ items: initial, locale, labels, today }: { items: NoteItem[]; locale: Locale; labels: Labels; today: string }) {
   const [items, setItems] = useState(initial);
   const [only, setOnly] = useState(false);
+  const [kind, setKind] = useState<string | null>(null);
   const unread = items.filter((i) => !i.read).length;
-  const list = only ? items.filter((i) => !i.read) : items;
-  const chip = (on: boolean) => cn("rounded-full px-3.5 py-1.5 text-sm font-medium", on ? "bg-foreground text-background" : "border border-border bg-card hover:border-foreground/30");
+  const kinds = useMemo(() => [...new Set(items.map((i) => i.kind))], [items]);
+  const list = items.filter((i) => (!only || !i.read) && (!kind || i.kind === kind));
+  const yesterday = new Date(new Date(today).getTime() - 86_400_000).toISOString().slice(0, 10);
+  const groups: [string, NoteItem[]][] = [];
+  for (const n of list) {
+    const k = dayKey(n.createdAt);
+    const label = k === today ? labels.today : k === yesterday ? labels.yesterday : labels.earlier;
+    const g = groups.find((x) => x[0] === label);
+    if (g) g[1].push(n);
+    else groups.push([label, [n]]);
+  }
+  const chip = (on: boolean) => cn("inline-flex h-9 shrink-0 items-center gap-1 rounded-full px-3.5 text-sm font-medium", on ? "bg-foreground text-background" : "border border-border bg-card hover:border-foreground/30");
+  const read = (id: string) => {
+    setItems((xs) => xs.map((x) => (x.id === id ? { ...x, read: true } : x)));
+    void updateNotification("read", id);
+  };
 
   return (
     <div className="flex flex-col gap-3">
-      <div className="flex flex-wrap items-center gap-2">
-        <button type="button" className={chip(!only)} onClick={() => setOnly(false)}>
-          {labels.all}
+      <div className="flex gap-2 overflow-x-auto pb-1 [scrollbar-width:none]">
+        <button type="button" className={chip(!only && !kind)} onClick={() => (setOnly(false), setKind(null))}>
+          {labels.all} <span className="opacity-60">{formatNumber(items.length, locale)}</span>
         </button>
-        <button type="button" className={chip(only)} onClick={() => setOnly(true)}>
-          {labels.unread} {unread > 0 && <span className="ml-1 rounded-full bg-danger px-1.5 text-[11px] font-bold text-white">{unread}</span>}
+        <button type="button" className={chip(only)} onClick={() => setOnly((v) => !v)}>
+          {labels.unread} {unread > 0 && <span className="rounded-full bg-danger px-1.5 text-[11px] font-bold text-white">{formatNumber(unread, locale)}</span>}
         </button>
+        {kinds.length > 1 &&
+          kinds.map((k) => (
+            <button key={k} type="button" className={chip(kind === k)} onClick={() => setKind(kind === k ? null : k)}>
+              {labels.kinds[k] ?? k}
+            </button>
+          ))}
+      </div>
+      <div className="flex flex-wrap justify-end gap-1">
         {unread > 0 && (
           <button
             type="button"
@@ -35,44 +73,87 @@ export function NotificationList({ items: initial, locale, labels }: { items: No
               setItems((xs) => xs.map((x) => ({ ...x, read: true })));
               await readAllNotifications();
             }}
-            className="ml-auto inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-sm font-semibold hover:bg-muted"
+            className="inline-flex h-9 items-center gap-1.5 rounded-full px-3 text-sm font-semibold hover:bg-muted"
           >
             <CheckCheck className="size-4" /> {labels.markAll}
           </button>
         )}
+        {items.some((i) => i.read) && (
+          <button
+            type="button"
+            onClick={async () => {
+              setItems((xs) => xs.filter((x) => !x.read));
+              await updateNotification("clear_read");
+            }}
+            className="inline-flex h-9 items-center gap-1.5 rounded-full px-3 text-sm font-semibold text-muted-foreground hover:bg-muted hover:text-foreground"
+          >
+            <Trash2 className="size-4" /> {labels.clearRead}
+          </button>
+        )}
       </div>
+
       {list.length === 0 ? (
-        <p className="rounded-3xl border border-dashed border-border p-8 text-center text-sm text-muted-foreground">{labels.empty}</p>
+        <div className="flex flex-col items-center rounded-3xl border border-dashed border-border px-6 py-10 text-center">
+          <span className="grid size-12 place-items-center rounded-full bg-muted">
+            <Bell className="size-5" />
+          </span>
+          <p className="mt-3 text-sm text-muted-foreground">{labels.empty}</p>
+        </div>
       ) : (
-        <ul className="divide-y divide-border overflow-hidden rounded-3xl border border-border bg-card shadow-soft">
-          {list.map((n) => {
-            const I = icons[n.kind] ?? Info;
-            const inner = (
-              <>
-                <span className={cn("grid size-10 shrink-0 place-items-center rounded-xl", n.read ? "bg-muted text-muted-foreground" : "bg-foreground text-background")}>
-                  <I className="size-[18px]" />
-                </span>
-                <span className="min-w-0 flex-1">
-                  <span className={cn("block text-[15px] leading-snug", !n.read && "font-semibold")}>{n.title}</span>
-                  {n.body && <span className="mt-0.5 line-clamp-2 block text-sm text-muted-foreground">{n.body}</span>}
-                  <span className="mt-1 block text-xs text-muted-foreground">{formatDate(new Date(n.createdAt), locale, true)}</span>
-                </span>
-                {!n.read && <span className="mt-2 size-2.5 shrink-0 rounded-full bg-accent" />}
-              </>
-            );
-            return (
-              <li key={n.id}>
-                {n.href ? (
-                  <Link href={`/${locale}${n.href}`} className="flex gap-3 px-4 py-3.5 transition hover:bg-muted">
-                    {inner}
-                  </Link>
-                ) : (
-                  <div className="flex gap-3 px-4 py-3.5">{inner}</div>
-                )}
-              </li>
-            );
-          })}
-        </ul>
+        groups.map(([label, rows]) => (
+          <section key={label}>
+            <h2 className="mb-2 px-1 text-xs font-semibold uppercase tracking-wide text-muted-foreground">{label}</h2>
+            <ul className="divide-y divide-border overflow-hidden rounded-3xl border border-border bg-card shadow-soft">
+              {rows.map((n) => {
+                const I = icons[n.kind] ?? Info;
+                const inner = (
+                  <>
+                    <span className={cn("grid size-10 shrink-0 place-items-center rounded-xl", n.read ? "bg-muted text-muted-foreground" : "bg-foreground text-background")}>
+                      <I className="size-[18px]" />
+                    </span>
+                    <span className="min-w-0 flex-1">
+                      <span className={cn("block text-[15px] leading-snug", !n.read && "font-semibold")}>{n.title}</span>
+                      {n.body && <span className="mt-0.5 line-clamp-2 block text-sm text-muted-foreground">{n.body}</span>}
+                      <span className="mt-1 block text-xs text-muted-foreground">
+                        {labels.kinds[n.kind] ?? n.kind} · {formatDate(new Date(n.createdAt), locale, true)}
+                      </span>
+                    </span>
+                  </>
+                );
+                return (
+                  <li key={n.id} className={cn("flex items-start gap-1 pr-2", !n.read && "bg-muted/40")}>
+                    {n.href ? (
+                      <Link href={`/${locale}${n.href}`} onClick={() => !n.read && read(n.id)} className="flex min-w-0 flex-1 gap-3 py-3.5 pl-4 transition hover:opacity-80">
+                        {inner}
+                      </Link>
+                    ) : (
+                      <div className="flex min-w-0 flex-1 gap-3 py-3.5 pl-4">{inner}</div>
+                    )}
+                    <span className="flex shrink-0 flex-col items-center gap-0.5 pt-3">
+                      {!n.read && (
+                        <button type="button" onClick={() => read(n.id)} title={labels.markRead} aria-label={labels.markRead} className="grid size-8 place-items-center rounded-full hover:bg-muted">
+                          <span className="size-2.5 rounded-full bg-accent" />
+                        </button>
+                      )}
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setItems((xs) => xs.filter((x) => x.id !== n.id));
+                          void updateNotification("remove", n.id);
+                        }}
+                        title={labels.remove}
+                        aria-label={labels.remove}
+                        className="grid size-8 place-items-center rounded-full text-muted-foreground hover:bg-muted hover:text-foreground"
+                      >
+                        <Trash2 className="size-4" />
+                      </button>
+                    </span>
+                  </li>
+                );
+              })}
+            </ul>
+          </section>
+        ))
       )}
     </div>
   );

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound, permanentRedirect } from "next/navigation";
-import { CalendarDays, ChevronDown, Clock, Eye, Info } from "lucide-react";
+import { ChevronDown, Clock, Eye, Info } from "lucide-react";
+import Link from "next/link";
 
 import { ArticleCard, LangBadge } from "@/components/content/article-card";
 import { CommentThread } from "@/components/community/comment-thread";
@@ -19,6 +20,7 @@ import { reactionSummary } from "@/lib/community/reactions";
 import { extractToc } from "@/lib/content/toc";
 import { formatDate, formatNumber, isLocale, pick, type Locale } from "@/lib/i18n/config";
 import { getDict } from "@/lib/i18n/dict";
+import { profileHref } from "@/lib/profile/link";
 import { publicUrl } from "@/lib/storage/url";
 import { href } from "@/lib/utils";
 
@@ -54,7 +56,7 @@ export async function generateMetadata({ params }: PageProps<"/[lang]/[section]/
 
 export default async function ArticlePage({ params }: PageProps<"/[lang]/[section]/[category]/[slug]">) {
   const { lang, section: s, category: c, slug } = await params;
-  const { locale, article, authorName, authorImage, sectionSlug, categorySlug, translated } = await load(lang, s, slug);
+  const { locale, article, authorName, authorImage, authorUsername, sectionSlug, categorySlug, translated } = await load(lang, s, slug);
   // The other-language version was opened but this language has its own: go there.
   if (translated) permanentRedirect(href(locale, `/${translated.sectionSlug}/${translated.categorySlug ?? "general"}/${translated.slug}`));
   // One canonical URL per article.
@@ -76,6 +78,7 @@ export default async function ArticlePage({ params }: PageProps<"/[lang]/[sectio
   const toc = extractToc(article.body);
   const suggestHref = `${href(locale, "/contact")}?topic=report&page=${encodeURIComponent(articlePath)}&message=${encodeURIComponent(t.community.reportPrefill.replace("{title}", article.title))}`;
   const reactionLabels = { ...t.community, copyLink: t.ui.copyLink };
+  const authorHref = article.authorId ? profileHref(locale, { id: article.authorId, username: authorUsername }) : null;
 
   const crumbs = [
     { label: t.nav.home, href: href(locale, "/") },
@@ -88,6 +91,7 @@ export default async function ArticlePage({ params }: PageProps<"/[lang]/[sectio
       <ViewBeacon type="article" id={article.id} />
       <ReadingProgress targetId="article-body" />
       <PageHero
+        compact
         lang={article.locale}
         title={article.title}
         text={article.excerpt}
@@ -102,21 +106,30 @@ export default async function ArticlePage({ params }: PageProps<"/[lang]/[sectio
         }
       >
         <div className="mt-6 flex flex-col gap-3">
-          <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-muted-foreground">
-            {authorName && (
-              <span className="flex items-center gap-2 font-medium text-foreground/85">
+          {/* Author · date, one line. */}
+          <div className="flex min-w-0 items-center gap-2 text-sm text-muted-foreground">
+            {authorName && authorHref ? (
+              <Link href={authorHref} className="flex min-w-0 items-center gap-2 font-medium text-foreground/85 hover:text-foreground">
                 <UserAvatar name={authorName} image={authorImage} className="size-8 text-sm" />
-                {authorName}
+                <span className="truncate hover:underline">{authorName}</span>
+              </Link>
+            ) : (
+              <span className="flex items-center gap-2 font-medium text-foreground/85">
+                <UserAvatar name={t.community.teamAuthor} image={null} className="size-8 text-sm" />
+                {t.community.teamAuthor}
               </span>
             )}
             {article.publishedAt && (
-              <span className="flex items-center gap-1.5">
-                <CalendarDays className="size-4" /> {formatDate(article.publishedAt, locale)}
-              </span>
+              <>
+                <span aria-hidden>·</span>
+                <time dateTime={article.publishedAt.toISOString()} className="shrink-0">
+                  {formatDate(article.publishedAt, locale)}
+                </time>
+              </>
             )}
           </div>
           {/* One line: reading time and views on the left, save and ⋮ on the right. */}
-          <div className="flex items-center justify-between gap-2 border-y border-border py-1.5">
+          <div className="-mx-4 flex items-center justify-between gap-2 border-y border-border px-4 py-1.5 sm:mx-0 sm:px-0">
             <div className="flex min-w-0 items-center gap-4 text-sm text-muted-foreground">
               <span className="flex shrink-0 items-center gap-1.5">
                 <Clock className="size-4" /> {formatNumber(article.readingMinutes, locale)} {t.section.minutes}
@@ -144,8 +157,8 @@ export default async function ArticlePage({ params }: PageProps<"/[lang]/[sectio
             </p>
           )}
           {toc.length > 2 && (
-            <details className="group mb-6 border-y border-border sm:rounded-3xl sm:border sm:bg-card sm:shadow-soft lg:hidden">
-              <summary className="flex cursor-pointer list-none items-center justify-between py-3.5 font-semibold sm:px-5 sm:py-4">
+            <details className="group -mx-4 mb-6 border-b border-border px-4 sm:mx-0 sm:rounded-3xl sm:border sm:bg-card sm:px-0 sm:shadow-soft lg:hidden">
+              <summary className="flex cursor-pointer list-none items-center justify-between pb-3.5 pt-1 font-semibold sm:px-5 sm:py-4">
                 {t.ui.toc}
                 <ChevronDown className="size-4 transition group-open:rotate-180" />
               </summary>
@@ -164,7 +177,7 @@ export default async function ArticlePage({ params }: PageProps<"/[lang]/[sectio
             <RichMarkdown className="prose-nd" locale={locale}>{article.body}</RichMarkdown>
           </div>
 
-          <div className="mt-8 border-y border-border sm:glass-card sm:mt-6 sm:rounded-3xl sm:border sm:px-5 sm:pb-2 sm:pt-1">
+          <div className="-mx-4 mt-8 border-y border-border px-4 sm:glass-card sm:mx-0 sm:mt-6 sm:rounded-3xl sm:border sm:px-5 sm:pb-2 sm:pt-1">
             <PostReactions
               articleId={article.id}
               initial={{ counts: reactions.counts, mine: null }}
@@ -176,18 +189,29 @@ export default async function ArticlePage({ params }: PageProps<"/[lang]/[sectio
           </div>
 
           <div className="mt-6 flex items-start gap-4 sm:glass-card sm:mt-4 sm:rounded-3xl sm:p-5">
-            <UserAvatar name={authorName ?? t.community.teamAuthor} image={authorImage} className="size-14 text-lg ring-4 ring-muted" />
+            {authorHref ? (
+              <Link href={authorHref} className="shrink-0" aria-label={authorName ?? undefined}>
+                <UserAvatar name={authorName ?? t.community.teamAuthor} image={authorImage} className="size-14 text-lg ring-4 ring-muted" />
+              </Link>
+            ) : (
+              <UserAvatar name={t.community.teamAuthor} image={null} className="size-14 text-lg ring-4 ring-muted" />
+            )}
             <div className="min-w-0">
               <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">{t.community.writtenBy}</p>
-              <p className="mt-0.5 text-lg font-semibold">{authorName ?? t.community.teamAuthor}</p>
-              <p className="mt-1 text-sm leading-relaxed text-muted-foreground">{t.community.authorNote}</p>
+              {authorHref ? (
+                <Link href={authorHref} className="mt-0.5 block text-lg font-semibold hover:underline">
+                  {authorName}
+                </Link>
+              ) : (
+                <p className="mt-0.5 text-lg font-semibold">{t.community.teamAuthor}</p>
+              )}
+              <p className="mt-1 text-sm text-muted-foreground">
+                {t.article.updated}: <time dateTime={article.updatedAt.toISOString()}>{formatDate(article.updatedAt, locale)}</time>
+              </p>
             </div>
           </div>
-          <p className="mt-4 text-sm text-muted-foreground">
-            {t.article.updated}: {formatDate(article.updatedAt, locale)}
-          </p>
 
-          <div className="mt-8 border-t border-border pt-6 sm:glass-card sm:rounded-3xl sm:border sm:p-6">
+          <div className="-mx-4 mt-8 border-t border-border px-4 pt-6 sm:glass-card sm:mx-0 sm:rounded-3xl sm:border sm:p-6">
             <CommentThread
               target={{ kind: "article", id: article.id }}
               locale={locale}

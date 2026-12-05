@@ -120,7 +120,7 @@ export async function Header({ locale }: { locale: Locale }) {
               className="flex shrink-0 items-center"
               aria-label={t.brand}
             >
-              <BrandLogo className="h-10" alt={t.brand} />
+              <BrandLogo className="h-12 -translate-y-1" alt={t.brand} />
             </Link>
           </div>
 

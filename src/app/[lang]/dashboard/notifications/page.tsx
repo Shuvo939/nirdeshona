@@ -27,10 +27,27 @@ export default async function NotificationsPage({ params }: PageProps<"/[lang]/d
       <div className="mx-auto max-w-3xl px-4 pb-6">
         <NotificationList
           locale={lang}
-          labels={{ all: t.dashboard.pages.all, unread: t.dashboard.pages.unread, markAll: t.community.markAllRead, empty: t.dashboard.noNotifications }}
+          today={new Date(requestTime() + 6 * 3_600_000).toISOString().slice(0, 10)}
+          labels={{
+            all: t.dashboard.pages.all,
+            unread: t.dashboard.pages.unread,
+            markAll: t.community.markAllRead,
+            empty: t.dashboard.noNotifications,
+            markRead: t.dashboard.pages.markRead,
+            remove: t.dashboard.pages.remove,
+            clearRead: t.dashboard.pages.clearRead,
+            today: t.dashboard.pages.today,
+            yesterday: t.dashboard.pages.yesterday,
+            earlier: t.dashboard.pages.earlier,
+            kinds: t.dashboard.pages.kinds,
+          }}
           items={rows.map((n) => ({ id: n.id, kind: n.kind, title: n.title, body: n.body, href: n.href, read: !!n.readAt, createdAt: n.createdAt.toISOString() }))}
         />
       </div>
     </>
   );
+}
+
+function requestTime() {
+  return Date.now();
 }

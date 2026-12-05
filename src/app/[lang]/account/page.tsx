@@ -9,7 +9,9 @@ import { listDevices } from "@/lib/account/security";
 import { requireUser, roleAtLeast } from "@/lib/auth/session";
 import { getSections } from "@/lib/content/queries";
 import { db } from "@/lib/db";
-import { accounts, levels, profiles } from "@/lib/db/schema";
+import { accounts, levels, profiles, users } from "@/lib/db/schema";
+import { profileHref } from "@/lib/profile/link";
+import { env } from "@/lib/env";
 import { isLocale, pick } from "@/lib/i18n/config";
 import { getDict } from "@/lib/i18n/dict";
 import { publicUrl } from "@/lib/storage/url";
@@ -21,12 +23,13 @@ export default async function AccountPage({ params }: PageProps<"/[lang]/account
   if (!isLocale(lang)) notFound();
   const user = await requireUser(lang, `/${lang}/account`);
   const t = getDict(lang);
-  const [[profile], lvls, accs, devices, sections] = await Promise.all([
+  const [[profile], lvls, accs, devices, sections, [me]] = await Promise.all([
     db.select().from(profiles).where(eq(profiles.userId, user.id)),
     db.select({ slug: levels.slug, nameBn: levels.nameBn, nameEn: levels.nameEn }).from(levels).orderBy(asc(levels.sort)),
     db.select({ providerId: accounts.providerId }).from(accounts).where(eq(accounts.userId, user.id)),
     listDevices(user.id, user.sessionId),
     getSections(),
+    db.select({ username: users.username }).from(users).where(eq(users.id, user.id)),
   ]);
   const interestName = (slug: string) =>
     slug === "exams" ? t.onboarding.exams : slug === "courses" ? t.onboarding.courses : (sections.find((x) => x.slug === slug) ? pick(sections.find((x) => x.slug === slug)!, "name", lang) : slug);
@@ -38,9 +41,12 @@ export default async function AccountPage({ params }: PageProps<"/[lang]/account
       <div className="mx-auto max-w-3xl px-4 py-10">
         <AccountView
           t={t.account}
+          pt={t.profile}
           authT={t.auth}
           locale={lang}
-          user={{ name: user.name, email: user.email }}
+          user={{ id: user.id, name: user.name, email: user.email, username: me?.username ?? null }}
+          publicHref={profileHref(lang, { id: user.id, username: me?.username })}
+          origin={env("NEXT_PUBLIC_SITE_URL") ?? "https://nirdeshona.com"}
           avatar={publicUrl(profile?.avatarKey) ?? user.image}
           profile={{
             bio: profile?.bio ?? "",

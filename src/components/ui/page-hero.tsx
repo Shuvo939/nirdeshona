@@ -29,6 +29,7 @@ export function PageHero({
   children,
   className,
   narrow,
+  compact,
   aside,
   lang,
 }: {
@@ -42,13 +43,16 @@ export function PageHero({
   children?: ReactNode;
   className?: string;
   narrow?: boolean;
+  /** Less space under the hero (the content right below continues it, e.g. an article). */
+  compact?: boolean;
 }) {
   return (
     <section className={cn("relative isolate overflow-hidden", className)}>
       <Blueprint />
       <div
         className={cn(
-          "relative mx-auto px-4 pb-10 pt-7 sm:pb-14 sm:pt-11",
+          "relative mx-auto px-4 pt-7 sm:pt-11",
+          compact ? "pb-3 sm:pb-8" : "pb-10 sm:pb-14",
           narrow ? "max-w-3xl" : "max-w-6xl",
         )}
       >

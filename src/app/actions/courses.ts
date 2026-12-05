@@ -5,7 +5,27 @@ import { z } from "zod";
 
 import { ActionError, actionUser } from "@/lib/auth/action";
 import type { SessionUser } from "@/lib/auth/session";
-import { completeLesson, enroll, saveNote, setWishlist, touchLesson, uncompleteLesson, upsertReview } from "@/lib/courses";
+import { logActivity } from "@/lib/audit";
+import { roleAtLeast } from "@/lib/auth/session";
+import {
+  addNote,
+  completeLesson,
+  deleteNote,
+  deleteReview,
+  enroll,
+  getEnrollment,
+  lessonCourseId,
+  NOTE_COLORS,
+  setReviewHidden,
+  setReviewReply,
+  setWishlist,
+  toggleReviewVote,
+  touchLesson,
+  uncompleteLesson,
+  updateNote,
+  upsertReview,
+  type LessonNote,
+} from "@/lib/courses";
 
 const Id = z.uuid();
 
@@ -46,11 +66,52 @@ export async function visitLesson(courseId: string, lessonId: string) {
   await touchLesson(user.id, courseId, lessonId);
 }
 
-export async function saveLessonNote(lessonId: string, body: string): Promise<{ ok?: boolean; error?: string }> {
+const Color = z.enum(NOTE_COLORS).nullable();
+const NoteBody = z.string().trim().min(1).max(10_000);
+
+/** New note on a lesson the student is enrolled in (staff may note any lesson). */
+export async function addLessonNote(lessonId: string, body: string, color: string | null = null): Promise<{ note?: LessonNote; error?: string }> {
   const user = await me();
   if (!user) return { error: "unauthorized" };
-  if (!Id.safeParse(lessonId).success || body.length > 10_000) return { error: "invalid" };
-  await saveNote(user.id, lessonId, body);
+  const b = NoteBody.safeParse(body);
+  const c = Color.safeParse(color);
+  if (!Id.safeParse(lessonId).success || !b.success || !c.success) return { error: "invalid" };
+  const courseId = await lessonCourseId(lessonId);
+  if (!courseId) return { error: "not_found" };
+  if (!roleAtLeast(user.role, "teacher") && !(await getEnrollment(user.id, courseId))) return { error: "not_enrolled" };
+  const note = await addNote(user.id, lessonId, b.data, c.data);
+  revalidatePath("/[lang]/dashboard/notes", "page");
+  return { note };
+}
+
+export async function editLessonNote(id: string, patch: { body?: string; color?: string | null; pinned?: boolean }): Promise<{ note?: LessonNote; error?: string }> {
+  const user = await me();
+  if (!user) return { error: "unauthorized" };
+  if (!Id.safeParse(id).success) return { error: "invalid" };
+  const next: { body?: string; color?: (typeof NOTE_COLORS)[number] | null; pinned?: boolean } = {};
+  if (patch.body !== undefined) {
+    const b = NoteBody.safeParse(patch.body);
+    if (!b.success) return { error: "invalid" };
+    next.body = b.data;
+  }
+  if (patch.color !== undefined) {
+    const c = Color.safeParse(patch.color);
+    if (!c.success) return { error: "invalid" };
+    next.color = c.data;
+  }
+  if (patch.pinned !== undefined) next.pinned = !!patch.pinned;
+  const note = await updateNote(user.id, id, next);
+  if (!note) return { error: "not_found" };
+  revalidatePath("/[lang]/dashboard/notes", "page");
+  return { note };
+}
+
+export async function removeLessonNote(id: string): Promise<{ ok?: boolean; error?: string }> {
+  const user = await me();
+  if (!user) return { error: "unauthorized" };
+  if (!Id.safeParse(id).success) return { error: "invalid" };
+  await deleteNote(user.id, id);
+  revalidatePath("/[lang]/dashboard/notes", "page");
   return { ok: true };
 }
 
@@ -71,5 +132,42 @@ export async function toggleWishlist(courseId: string, on: boolean): Promise<{ o
   if (!user) return { error: "unauthorized" };
   if (!Id.safeParse(courseId).success) return { error: "invalid" };
   await setWishlist(user.id, courseId, on);
+  return { ok: true };
+}
+
+export async function removeMyReview(courseId: string): Promise<{ ok?: boolean; error?: string }> {
+  const user = await me();
+  if (!user) return { error: "unauthorized" };
+  if (!Id.safeParse(courseId).success) return { error: "invalid" };
+  await deleteReview(user.id, courseId);
+  revalidatePath("/[lang]/courses/[slug]", "page");
+  return { ok: true };
+}
+
+export async function voteReview(courseId: string, reviewerId: string): Promise<{ voted?: boolean; error?: string }> {
+  const user = await me();
+  if (!user) return { error: "unauthorized" };
+  if (!Id.safeParse(courseId).success || !z.string().min(1).max(80).safeParse(reviewerId).success) return { error: "invalid" };
+  if (reviewerId === user.id) return { error: "own" };
+  return { voted: await toggleReviewVote(user.id, reviewerId, courseId) };
+}
+
+/** Course team: answer a review (empty text removes the answer). */
+export async function replyToReview(courseId: string, reviewerId: string, text: string): Promise<{ ok?: boolean; error?: string }> {
+  const user = await actionUser("teacher");
+  const t = z.string().trim().max(1500).safeParse(text);
+  if (!Id.safeParse(courseId).success || !t.success) return { error: "invalid" };
+  await setReviewReply(courseId, reviewerId, user.id, t.data || null);
+  await logActivity(user.id, t.data ? "review.reply" : "review.reply_remove", { type: "course", id: courseId }, { reviewerId });
+  revalidatePath("/[lang]/courses/[slug]", "page");
+  return { ok: true };
+}
+
+export async function hideReview(courseId: string, reviewerId: string, hidden: boolean): Promise<{ ok?: boolean; error?: string }> {
+  const user = await actionUser("teacher");
+  if (!Id.safeParse(courseId).success) return { error: "invalid" };
+  await setReviewHidden(courseId, reviewerId, hidden);
+  await logActivity(user.id, hidden ? "review.hide" : "review.show", { type: "course", id: courseId }, { reviewerId });
+  revalidatePath("/[lang]/courses/[slug]", "page");
   return { ok: true };
 }

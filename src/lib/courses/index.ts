@@ -10,6 +10,7 @@ import {
   courseLessons,
   courseModules,
   courseReviews,
+  courseReviewVotes,
   courses,
   enrollments,
   examAttempts,
@@ -106,7 +107,7 @@ export async function listCourses(locale: string, f: CourseFilter = {}, limit = 
 
 export const getCourse = cache(async (slug: string) => {
   const [row] = await db
-    .select({ course: courses, instructor: users.name, instructorImage: users.image, levelBn: levels.nameBn, levelEn: levels.nameEn, subjectBn: subjects.nameBn, subjectEn: subjects.nameEn })
+    .select({ course: courses, instructor: users.name, instructorImage: users.image, instructorUsername: users.username, levelBn: levels.nameBn, levelEn: levels.nameEn, subjectBn: subjects.nameBn, subjectEn: subjects.nameEn })
     .from(courses)
     .leftJoin(users, eq(users.id, courses.instructorId))
     .leftJoin(levels, eq(levels.id, courses.levelId))
@@ -268,30 +269,160 @@ export async function getCertificate(serial: string) {
   return row ?? null;
 }
 
-export async function getNote(userId: string, lessonId: string) {
-  const [n] = await db.select({ body: lessonNotes.body }).from(lessonNotes).where(and(eq(lessonNotes.userId, userId), eq(lessonNotes.lessonId, lessonId)));
-  return n?.body ?? "";
+/* ---------------------------------------------------------------- lesson notes */
+
+export const NOTE_COLORS = ["yellow", "green", "blue", "red"] as const;
+export type NoteColor = (typeof NOTE_COLORS)[number];
+export type LessonNote = { id: string; body: string; color: NoteColor | null; pinned: boolean; createdAt: Date; updatedAt: Date };
+
+const noteCols = { id: lessonNotes.id, body: lessonNotes.body, color: lessonNotes.color, pinned: lessonNotes.pinned, createdAt: lessonNotes.createdAt, updatedAt: lessonNotes.updatedAt };
+
+/** A student's notes on one lesson: pinned first, then newest. */
+export async function lessonNotesFor(userId: string, lessonId: string): Promise<LessonNote[]> {
+  return (await db
+    .select(noteCols)
+    .from(lessonNotes)
+    .where(and(eq(lessonNotes.userId, userId), eq(lessonNotes.lessonId, lessonId)))
+    .orderBy(desc(lessonNotes.pinned), desc(lessonNotes.createdAt))) as LessonNote[];
 }
 
-export async function saveNote(userId: string, lessonId: string, body: string) {
-  if (!body.trim()) {
-    await db.delete(lessonNotes).where(and(eq(lessonNotes.userId, userId), eq(lessonNotes.lessonId, lessonId)));
-    return;
-  }
+export async function addNote(userId: string, lessonId: string, body: string, color: NoteColor | null): Promise<LessonNote> {
+  const [row] = await db.insert(lessonNotes).values({ userId, lessonId, body, color }).returning(noteCols);
+  return row as LessonNote;
+}
+
+export async function updateNote(userId: string, id: string, patch: { body?: string; color?: NoteColor | null; pinned?: boolean }) {
+  const [row] = await db
+    .update(lessonNotes)
+    .set({ ...patch, ...(patch.body !== undefined ? { updatedAt: new Date() } : {}) })
+    .where(and(eq(lessonNotes.id, id), eq(lessonNotes.userId, userId)))
+    .returning(noteCols);
+  return (row as LessonNote | undefined) ?? null;
+}
+
+export async function deleteNote(userId: string, id: string) {
+  await db.delete(lessonNotes).where(and(eq(lessonNotes.id, id), eq(lessonNotes.userId, userId)));
+}
+
+export type NoteWithPlace = LessonNote & { lessonId: string; lessonTitle: string; lessonSort: number; moduleTitle: string; moduleSort: number; courseId: string; courseTitle: string; courseSlug: string };
+
+/** Every note a student wrote (optionally in one course), in course order. */
+export async function myNotes(userId: string, courseId?: string): Promise<NoteWithPlace[]> {
+  return (await db
+    .select({
+      ...noteCols,
+      lessonId: courseLessons.id,
+      lessonTitle: courseLessons.title,
+      lessonSort: courseLessons.sort,
+      moduleTitle: courseModules.title,
+      moduleSort: courseModules.sort,
+      courseId: courses.id,
+      courseTitle: courses.title,
+      courseSlug: courses.slug,
+    })
+    .from(lessonNotes)
+    .innerJoin(courseLessons, eq(courseLessons.id, lessonNotes.lessonId))
+    .innerJoin(courseModules, eq(courseModules.id, courseLessons.moduleId))
+    .innerJoin(courses, eq(courses.id, courseModules.courseId))
+    .where(and(eq(lessonNotes.userId, userId), courseId ? eq(courses.id, courseId) : undefined))
+    .orderBy(asc(courses.title), asc(courseModules.sort), asc(courseLessons.sort), desc(lessonNotes.pinned), asc(lessonNotes.createdAt))
+    .limit(2000)) as NoteWithPlace[];
+}
+
+/* ---------------------------------------------------------------- reviews */
+
+export type ReviewItem = {
+  userId: string;
+  name: string;
+  image: string | null;
+  username: string | null;
+  rating: number;
+  body: string | null;
+  hidden: boolean;
+  createdAt: Date;
+  updatedAt: Date;
+  helpful: number;
+  voted: boolean;
+  completed: boolean;
+  reply: string | null;
+  replyAt: Date | null;
+  replyByName: string | null;
+};
+
+/** Reviews with helpful counts, the viewer's votes and whether the reviewer finished the course. Staff also see hidden ones. */
+export async function listReviews(courseId: string, opts: { viewerId?: string; staff?: boolean; limit?: number } = {}): Promise<ReviewItem[]> {
+  const rows = await db.execute<{
+    user_id: string;
+    name: string;
+    image: string | null;
+    username: string | null;
+    rating: number;
+    body: string | null;
+    hidden: boolean;
+    created_at: Date;
+    updated_at: Date;
+    helpful: number;
+    voted: boolean;
+    completed: boolean;
+    reply: string | null;
+    replied_at: Date | null;
+    reply_by: string | null;
+  }>(sql`
+    select r.user_id, u.name, u.image, u.username, r.rating, r.body, r.hidden, r.created_at, r.updated_at,
+      (select count(*)::int from course_review_votes v where v.reviewer_id = r.user_id and v.course_id = r.course_id) as helpful,
+      exists (select 1 from course_review_votes v where v.reviewer_id = r.user_id and v.course_id = r.course_id and v.voter_id = ${opts.viewerId ?? ""}) as voted,
+      exists (select 1 from enrollments e where e.user_id = r.user_id and e.course_id = r.course_id and e.completed_at is not null) as completed,
+      r.reply, r.replied_at, rb.name as reply_by
+    from course_reviews r
+    join users u on u.id = r.user_id
+    left join users rb on rb.id = r.reply_by
+    where r.course_id = ${courseId} ${opts.staff ? sql`` : sql`and (r.hidden = false or r.user_id = ${opts.viewerId ?? ""})`}
+    order by r.updated_at desc
+    limit ${opts.limit ?? 200}`);
+  return [...rows].map((r) => ({
+    userId: r.user_id,
+    name: r.name,
+    image: r.image,
+    username: r.username,
+    rating: Number(r.rating),
+    body: r.body,
+    hidden: r.hidden,
+    createdAt: new Date(r.created_at),
+    updatedAt: new Date(r.updated_at),
+    helpful: Number(r.helpful),
+    voted: !!r.voted,
+    completed: !!r.completed,
+    reply: r.reply,
+    replyAt: r.replied_at ? new Date(r.replied_at) : null,
+    replyByName: r.reply_by,
+  }));
+}
+
+export async function deleteReview(userId: string, courseId: string) {
+  await db.delete(courseReviews).where(and(eq(courseReviews.userId, userId), eq(courseReviews.courseId, courseId)));
+}
+
+/** Toggle "helpful" on someone else's review; returns the new state. */
+export async function toggleReviewVote(voterId: string, reviewerId: string, courseId: string): Promise<boolean> {
+  if (voterId === reviewerId) return false;
+  const del = await db
+    .delete(courseReviewVotes)
+    .where(and(eq(courseReviewVotes.voterId, voterId), eq(courseReviewVotes.reviewerId, reviewerId), eq(courseReviewVotes.courseId, courseId)))
+    .returning({ v: courseReviewVotes.voterId });
+  if (del.length) return false;
+  await db.insert(courseReviewVotes).values({ voterId, reviewerId, courseId }).onConflictDoNothing();
+  return true;
+}
+
+export async function setReviewReply(courseId: string, reviewerId: string, staffId: string, reply: string | null) {
   await db
-    .insert(lessonNotes)
-    .values({ userId, lessonId, body })
-    .onConflictDoUpdate({ target: [lessonNotes.userId, lessonNotes.lessonId], set: { body, updatedAt: new Date() } });
+    .update(courseReviews)
+    .set({ reply, replyBy: reply ? staffId : null, repliedAt: reply ? new Date() : null })
+    .where(and(eq(courseReviews.courseId, courseId), eq(courseReviews.userId, reviewerId)));
 }
 
-export async function listReviews(courseId: string, limit = 20) {
-  return db
-    .select({ userId: courseReviews.userId, rating: courseReviews.rating, body: courseReviews.body, createdAt: courseReviews.createdAt, name: users.name, image: users.image })
-    .from(courseReviews)
-    .innerJoin(users, eq(users.id, courseReviews.userId))
-    .where(and(eq(courseReviews.courseId, courseId), eq(courseReviews.hidden, false)))
-    .orderBy(desc(courseReviews.updatedAt))
-    .limit(limit);
+export async function setReviewHidden(courseId: string, reviewerId: string, hidden: boolean) {
+  await db.update(courseReviews).set({ hidden }).where(and(eq(courseReviews.courseId, courseId), eq(courseReviews.userId, reviewerId)));
 }
 
 export async function ratingBreakdown(courseId: string): Promise<number[]> {
@@ -426,4 +557,14 @@ export async function courseAnalytics(courseId: string, passPercent: number) {
     active7: totals?.active7 ?? 0,
     lessons: lessons.map((l) => ({ id: l.id, title: l.title, kind: l.kind, done: doneBy.get(l.id) ?? 0, quiz: l.examId ? (quizBy.get(l.examId) ?? null) : null })),
   };
+}
+
+/** The course a lesson belongs to (for permission checks). */
+export async function lessonCourseId(lessonId: string): Promise<string | null> {
+  const [row] = await db
+    .select({ id: courseModules.courseId })
+    .from(courseLessons)
+    .innerJoin(courseModules, eq(courseModules.id, courseLessons.moduleId))
+    .where(eq(courseLessons.id, lessonId));
+  return row?.id ?? null;
 }

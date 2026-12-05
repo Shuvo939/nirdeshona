@@ -1,6 +1,7 @@
 "use client";
 
-import { Camera, Pencil, Trash2 } from "lucide-react";
+import { Camera, Copy, ExternalLink, Pencil, Trash2 } from "lucide-react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useRef, useState, useTransition } from "react";
 
@@ -11,13 +12,18 @@ import { authClient } from "@/lib/auth/client";
 import type { Dict } from "@/lib/i18n/dict";
 import { uploadFile } from "@/lib/upload-client";
 
+import { UsernameField } from "./username-field";
+
 type Profile = { bio: string; institution: string; levelSlug: string; district: string; phone: string };
 
 export function AccountView(p: {
   t: Dict["account"];
+  pt: Dict["profile"];
   authT: Dict["auth"];
   locale: string;
-  user: { name: string; email: string };
+  user: { id: string; name: string; email: string; username: string | null };
+  publicHref: string;
+  origin: string;
   avatar: string | null;
   profile: Profile;
   levels: { value: string; label: string }[];
@@ -33,6 +39,9 @@ export function AccountView(p: {
   const [avatarError, setAvatarError] = useState<string | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
   const levelLabel = p.levels.find((l) => l.value === p.profile.levelSlug)?.label;
+  const [copied, setCopied] = useState(false);
+  const checks = [!!avatar, !!p.user.username, !!p.profile.bio, !!p.profile.institution, !!p.profile.district];
+  const complete = Math.round((checks.filter(Boolean).length / checks.length) * 100);
 
   function onPick(e: React.ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0];
@@ -52,6 +61,7 @@ export function AccountView(p: {
   }
 
   const rows: [string, string][] = [
+    [p.pt.username, p.user.username ? `@${p.user.username}` : ""],
     [t.bio, p.profile.bio],
     [t.institution, p.profile.institution],
     [t.level, levelLabel ?? ""],
@@ -83,6 +93,7 @@ export function AccountView(p: {
           </div>
           <div className="min-w-0 flex-1 basis-40">
             <p className="text-xl font-bold">{p.user.name}</p>
+            {p.user.username && <p className="text-sm font-medium text-foreground/80">@{p.user.username}</p>}
             <p className="truncate text-sm text-muted-foreground">{p.user.email}</p>
             {avatar && (
               <button
@@ -108,6 +119,37 @@ export function AccountView(p: {
           )}
         </div>
 
+        {/* Public profile: link, copy, and how complete it is. */}
+        <div className="mt-5 flex flex-col gap-3 rounded-2xl bg-muted/60 p-4">
+          <div className="flex flex-wrap items-center gap-2">
+            <Link href={p.publicHref} className="inline-flex min-h-9 items-center gap-1.5 rounded-full bg-foreground px-4 text-sm font-semibold text-background">
+              <ExternalLink className="size-4" /> {p.pt.viewPublic}
+            </Link>
+            <button
+              type="button"
+              onClick={() => {
+                void navigator.clipboard?.writeText(p.origin + p.publicHref).then(() => {
+                  setCopied(true);
+                  setTimeout(() => setCopied(false), 1800);
+                });
+              }}
+              className="inline-flex min-h-9 items-center gap-1.5 rounded-full border border-border bg-card px-4 text-sm font-semibold"
+            >
+              <Copy className="size-4" /> {copied ? p.pt.copied : p.pt.copyLink}
+            </button>
+          </div>
+          <div>
+            <div className="mb-1 flex justify-between text-xs font-medium">
+              <span>{p.pt.completeness}</span>
+              <span className="tabular-nums">{complete}%</span>
+            </div>
+            <div className="h-2 overflow-hidden rounded-full bg-background">
+              <div className="h-full rounded-full bg-success transition-all" style={{ width: `${complete}%` }} />
+            </div>
+            {complete < 100 && <p className="mt-1.5 text-xs text-muted-foreground">{p.pt.completeTip}</p>}
+          </div>
+        </div>
+
         {editing ? (
           <form
             action={(fd) =>
@@ -123,6 +165,7 @@ export function AccountView(p: {
             className="mt-6 grid gap-4 sm:grid-cols-2"
           >
             <Field label={t.name} name="name" defaultValue={p.user.name} error={state?.fieldErrors?.name} required />
+            <UsernameField t={p.pt} initial={p.user.username ?? ""} userId={p.user.id} origin={p.origin.replace(/^https?:\/\//, "") + "/" + p.locale} error={state?.fieldErrors?.username} />
             <Field label={t.institution} name="institution" defaultValue={p.profile.institution} />
             <label className="flex flex-col gap-1.5 text-sm font-medium">
               {t.level}

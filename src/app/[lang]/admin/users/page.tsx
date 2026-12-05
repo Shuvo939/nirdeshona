@@ -3,6 +3,7 @@ import { Download, Search } from "lucide-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
+import { AddUser } from "@/components/admin/add-user";
 import { UserList } from "@/components/admin/user-list";
 import { AdminHeader, btnGhost, btnPrimary, Empty, input, Pager } from "@/components/admin/ui";
 import { pageOf, qs, sp } from "@/lib/admin/params";
@@ -54,9 +55,12 @@ export default async function UsersAdmin({ params, searchParams }: PageProps<"/[
         title="Users"
         text="Find anyone, see everything about an account, change roles, block, verify, sign out or remove. Roles: student < teacher < editor < admin < super admin."
         action={
-          <a href={`/api/admin/users/export${qs("", { q, role, status, sort })}`} className={btnGhost}>
-            <Download className="size-4" /> Export CSV
-          </a>
+          <div className="flex flex-wrap gap-2">
+            <AddUser base={base} superAdmin={me.role === "super_admin"} />
+            <a href={`/api/admin/users/export${qs("", { q, role, status, sort })}`} className={btnGhost}>
+              <Download className="size-4" /> Export CSV
+            </a>
+          </div>
         }
       />
 

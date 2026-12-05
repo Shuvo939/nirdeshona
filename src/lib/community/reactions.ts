@@ -11,7 +11,7 @@ export { REACTIONS, type Reaction };
 
 export type ReactionSummary = { counts: Record<Reaction, number>; total: number; mine: Reaction | null; saved: boolean };
 
-export type Reactor = { id: string; name: string; image: string | null; role: string; kind: Reaction };
+export type Reactor = { id: string; name: string; image: string | null; role: string; username: string | null; kind: Reaction };
 
 const empty = () => Object.fromEntries(REACTIONS.map((r) => [r, 0])) as Record<Reaction, number>;
 
@@ -79,6 +79,7 @@ export async function articleReactors(articleId: string, limit = 200): Promise<R
       name: users.name,
       image: users.image,
       role: users.role,
+      username: users.username,
       kind: articleReactions.kind,
       at: articleReactions.createdAt,
     })
@@ -89,7 +90,7 @@ export async function articleReactors(articleId: string, limit = 200): Promise<R
     .limit(limit);
   return rows
     .sort((a, b) => b.at.getTime() - a.at.getTime())
-    .map((r) => ({ id: r.id, name: r.name, image: r.image, role: r.role, kind: r.kind as Reaction }));
+    .map((r) => ({ id: r.id, name: r.name, image: r.image, role: r.role, username: r.username, kind: r.kind as Reaction }));
 }
 
 export async function toggleBookmark(articleId: string, userId: string): Promise<boolean> {

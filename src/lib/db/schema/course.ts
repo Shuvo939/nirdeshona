@@ -119,10 +119,11 @@ export const lessonProgress = pgTable(
   (t) => [primaryKey({ columns: [t.userId, t.lessonId] }), index().on(t.userId, t.courseId)],
 );
 
-/** Private notes a student writes on a lesson. */
+/** Private notes a student writes on a lesson (several per lesson, pinnable, colour-tagged). */
 export const lessonNotes = pgTable(
   "lesson_notes",
   {
+    id: uuid().primaryKey().defaultRandom(),
     userId: text()
       .notNull()
       .references(() => users.id, { onDelete: "cascade" }),
@@ -130,9 +131,12 @@ export const lessonNotes = pgTable(
       .notNull()
       .references(() => courseLessons.id, { onDelete: "cascade" }),
     body: text().notNull(),
+    color: text(), // "yellow" | "green" | "blue" | "red" | null
+    pinned: boolean().notNull().default(false),
+    createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
     updatedAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
   },
-  (t) => [primaryKey({ columns: [t.userId, t.lessonId] })],
+  (t) => [index().on(t.userId, t.lessonId)],
 );
 
 export const courseReviews = pgTable(
@@ -147,10 +151,32 @@ export const courseReviews = pgTable(
     rating: smallint().notNull(),
     body: text(),
     hidden: boolean().notNull().default(false),
+    // One public answer from the course team.
+    reply: text(),
+    replyBy: text().references(() => users.id, { onDelete: "set null" }),
+    repliedAt: timestamp({ withTimezone: true }),
     createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
     updatedAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
   },
   (t) => [primaryKey({ columns: [t.userId, t.courseId] }), index().on(t.courseId)],
+);
+
+/** "Helpful" votes on a review (the review is identified by its author + course). */
+export const courseReviewVotes = pgTable(
+  "course_review_votes",
+  {
+    voterId: text()
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    reviewerId: text()
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    courseId: uuid()
+      .notNull()
+      .references(() => courses.id, { onDelete: "cascade" }),
+    createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [primaryKey({ columns: [t.voterId, t.reviewerId, t.courseId] }), index().on(t.reviewerId, t.courseId)],
 );
 
 /** Issued when every lesson is complete; `serial` is the public verification code. */

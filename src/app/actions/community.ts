@@ -17,7 +17,7 @@ import {
   setCommentStatus,
   type CommentItem,
 } from "@/lib/community/comments";
-import { markAllRead } from "@/lib/community/notify";
+import { clearRead, markAllRead, markRead, removeNotification } from "@/lib/community/notify";
 import { isReaction, type Reaction } from "@/lib/community/reaction-kinds";
 import type { Locale } from "@/lib/i18n/config";
 import { reactionSummary, setReaction, toggleBookmark, type ReactionSummary } from "@/lib/community/reactions";
@@ -123,5 +123,18 @@ export async function readAllNotifications(): Promise<ActionState> {
   const user = await signedIn();
   if (!user) return { error: "unauthorized" };
   await markAllRead(user.id);
+  return { ok: true };
+}
+
+/** One notification: "read" (when opened) or "remove"; or clear every read one. */
+export async function updateNotification(op: "read" | "remove" | "clear_read", id?: string): Promise<ActionState> {
+  const user = await signedIn();
+  if (!user) return { error: "unauthorized" };
+  if (op === "clear_read") await clearRead(user.id);
+  else {
+    if (!id || !Id.safeParse(id).success) return { error: "invalid" };
+    if (op === "read") await markRead(user.id, id);
+    else await removeNotification(user.id, id);
+  }
   return { ok: true };
 }

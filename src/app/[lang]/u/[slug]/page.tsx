@@ -1,0 +1,294 @@
+import type { Metadata } from "next";
+import { Award, BadgeCheck, Building2, CalendarDays, ClipboardCheck, Eye, Flame, GraduationCap, Heart, MapPin, MessageSquare, PenLine, ShieldCheck, Sparkles } from "lucide-react";
+import Link from "next/link";
+import { notFound, permanentRedirect } from "next/navigation";
+import type { ReactNode } from "react";
+
+import { ArticleCard } from "@/components/content/article-card";
+import { ProfileActions } from "@/components/profile/profile-actions";
+import { PageHero } from "@/components/ui/page-hero";
+import { UserAvatar } from "@/components/ui/user-avatar";
+import { getSessionUser, roleAtLeast } from "@/lib/auth/session";
+import { authorArticles } from "@/lib/content/queries";
+import { formatDate, formatNumber, isLocale, type Locale } from "@/lib/i18n/config";
+import { getDict } from "@/lib/i18n/dict";
+import { currentStreak, getPublicProfile, profileActivity, profileCertificates, profileComments, profileStats, profileTopics } from "@/lib/profile";
+import { profileHref } from "@/lib/profile/link";
+import { cn, href } from "@/lib/utils";
+
+export async function generateMetadata({ params }: PageProps<"/[lang]/u/[slug]">): Promise<Metadata> {
+  const { lang, slug } = await params;
+  const p = await getPublicProfile(slug).catch(() => null);
+  if (!p || p.banned || !isLocale(lang)) return { robots: { index: false } };
+  return {
+    title: p.username ? `${p.name} (@${p.username})` : p.name,
+    description: p.bio ?? undefined,
+    alternates: { canonical: profileHref(lang, p) },
+    // Members who haven't picked a username stay out of search results.
+    robots: p.username ? undefined : { index: false },
+    openGraph: { type: "profile", images: p.image ? [p.image] : undefined },
+  };
+}
+
+function requestTime() {
+  return Date.now();
+}
+
+export default async function PublicProfilePage({ params }: PageProps<"/[lang]/u/[slug]">) {
+  const { lang, slug } = await params;
+  if (!isLocale(lang)) notFound();
+  const locale: Locale = lang;
+  const p = await getPublicProfile(slug).catch(() => null);
+  if (!p) notFound();
+  // One canonical address: once a username exists, /u/<id> redirects to /u/<username>.
+  if (p.username && decodeURIComponent(slug) !== p.username) permanentRedirect(profileHref(locale, p));
+
+  const t = getDict(locale);
+  const P = t.profile;
+  const viewer = await getSessionUser();
+  const self = viewer?.id === p.id;
+  const n = (v: number) => formatNumber(v, locale);
+
+  if (p.banned && !(viewer && roleAtLeast(viewer.role, "editor"))) {
+    return (
+      <>
+        <PageHero title={p.name} crumbs={[{ label: t.nav.home, href: href(locale, "/") }, { label: P.members }]} />
+        <p className="mx-auto max-w-3xl px-4 pb-16 text-muted-foreground">{P.blocked}</p>
+      </>
+    );
+  }
+
+  const [stats, articles, comments, certs, topics, activity] = await Promise.all([
+    profileStats(p.id),
+    authorArticles(p.id, locale, 6),
+    profileComments(p.id, 5),
+    profileCertificates(p.id, 6),
+    profileTopics(p.id),
+    profileActivity(p.id, 84),
+  ]);
+  const now = requestTime();
+  const streak = currentStreak(activity, new Date(now));
+  const activeDays = Object.keys(activity).length;
+  const staff = roleAtLeast(p.role, "teacher");
+
+  const badges: { label: string; icon: ReactNode; tone: string }[] = [];
+  if (roleAtLeast(p.role, "admin")) badges.push({ label: P.badges.team, icon: <BadgeCheck className="size-4" />, tone: "border-foreground/15 bg-foreground text-background" });
+  else if (p.role === "editor") badges.push({ label: P.badges.editor, icon: <BadgeCheck className="size-4" />, tone: "border-foreground/15 bg-foreground text-background" });
+  else if (p.role === "teacher") badges.push({ label: P.badges.teacher, icon: <GraduationCap className="size-4" />, tone: "border-foreground/15 bg-foreground text-background" });
+  if (p.emailVerified) badges.push({ label: P.badges.verified, icon: <ShieldCheck className="size-4" />, tone: "border-success/30 bg-success/10 text-success" });
+  if (stats.articles > 0) badges.push({ label: P.badges.writer, icon: <PenLine className="size-4" />, tone: "border-border bg-card" });
+  if (stats.certificates > 0) badges.push({ label: P.badges.finisher, icon: <Award className="size-4" />, tone: "border-warning/30 bg-accent-soft text-warning" });
+  if (stats.exams >= 5) badges.push({ label: P.badges.examiner, icon: <ClipboardCheck className="size-4" />, tone: "border-border bg-card" });
+  if (stats.comments >= 10) badges.push({ label: P.badges.voice, icon: <MessageSquare className="size-4" />, tone: "border-border bg-card" });
+
+  const facts = [
+    p.institution && { icon: <Building2 className="size-4" />, label: P.institution, value: p.institution },
+    (locale === "bn" ? p.levelBn : p.levelEn) && { icon: <GraduationCap className="size-4" />, label: P.level, value: (locale === "bn" ? p.levelBn : p.levelEn)! },
+    p.district && { icon: <MapPin className="size-4" />, label: P.district, value: p.district },
+  ].filter(Boolean) as { icon: ReactNode; label: string; value: string }[];
+
+  const statCards: { icon: ReactNode; value: number; label: string }[] = [
+    { icon: <PenLine className="size-4" />, value: stats.articles, label: P.stats.articles },
+    { icon: <MessageSquare className="size-4" />, value: stats.comments, label: P.stats.comments },
+    { icon: <Heart className="size-4" />, value: stats.reactions, label: P.stats.reactions },
+    { icon: <ClipboardCheck className="size-4" />, value: stats.exams, label: P.stats.exams },
+    { icon: <GraduationCap className="size-4" />, value: stats.courses, label: P.stats.courses },
+    { icon: <Award className="size-4" />, value: stats.certificates, label: P.stats.certificates },
+    { icon: <Eye className="size-4" />, value: stats.views, label: P.stats.views },
+    { icon: <Flame className="size-4" />, value: streak, label: P.stats.streak },
+  ];
+
+  return (
+    <>
+      <PageHero
+        title={p.name}
+        crumbs={[{ label: t.nav.home, href: href(locale, "/") }, { label: P.members }, { label: p.name }]}
+        eyebrow={
+          <div className="flex items-end justify-between gap-3">
+            <UserAvatar name={p.name} image={p.image} className="size-24 text-3xl ring-4 ring-background shadow-float sm:size-28" />
+            <ProfileActions userId={p.id} name={p.name} labels={{ share: P.share, report: P.report, copied: P.copied }} canReport={!self && !staff} signedIn={!!viewer} />
+          </div>
+        }
+      >
+        <p className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-muted-foreground">
+          {p.username && <span className="font-semibold text-foreground/85">@{p.username}</span>}
+          {p.username && <span aria-hidden>·</span>}
+          <span className="inline-flex items-center gap-1.5">
+            <CalendarDays className="size-4" /> {P.joined} {formatDate(p.createdAt, locale)}
+          </span>
+        </p>
+        {badges.length > 0 && (
+          <ul className="mt-4 flex flex-wrap gap-2">
+            {badges.map((b) => (
+              <li key={b.label} className={cn("inline-flex h-8 items-center gap-1.5 rounded-full border px-3 text-sm font-semibold", b.tone)}>
+                {b.icon} {b.label}
+              </li>
+            ))}
+          </ul>
+        )}
+        <p className={cn("mt-4 max-w-2xl whitespace-pre-line text-[1.02rem] leading-relaxed", !p.bio && "text-muted-foreground")}>{p.bio || P.noBio}</p>
+        {facts.length > 0 && (
+          <ul className="mt-4 flex flex-wrap gap-x-5 gap-y-2 text-sm text-muted-foreground">
+            {facts.map((f) => (
+              <li key={f.label} className="inline-flex items-center gap-1.5" title={f.label}>
+                {f.icon} <span className="text-foreground/85">{f.value}</span>
+              </li>
+            ))}
+          </ul>
+        )}
+        {self && (
+          <p className="mt-5 flex flex-wrap items-center gap-x-3 gap-y-2 rounded-2xl border border-dashed border-border bg-card/70 px-4 py-3 text-sm">
+            <Sparkles className="size-4 shrink-0" /> <span className="flex-1">{P.you}</span>
+            <Link href={href(locale, "/account")} className="font-semibold underline underline-offset-4">
+              {P.edit}
+            </Link>
+          </p>
+        )}
+      </PageHero>
+
+      <div className="mx-auto flex max-w-6xl flex-col gap-8 px-4 pb-16">
+        <ul className="grid grid-cols-2 gap-px overflow-hidden rounded-3xl border border-border bg-border shadow-soft sm:grid-cols-4">
+          {statCards.map((s) => (
+            <li key={s.label} className="flex flex-col gap-1 bg-card p-4 sm:p-5">
+              <span className="text-2xl font-bold tabular-nums sm:text-3xl">{n(s.value)}</span>
+              <span className="flex items-center gap-1.5 text-sm text-muted-foreground">
+                {s.icon} {s.label}
+              </span>
+            </li>
+          ))}
+        </ul>
+
+        <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
+          <section className="rounded-3xl border border-border bg-card p-5 shadow-soft sm:p-6">
+            <div className="flex flex-wrap items-end justify-between gap-2">
+              <div>
+                <h2 className="text-xl">{P.activity}</h2>
+                <p className="text-sm text-muted-foreground">{P.activityText}</p>
+              </div>
+              <p className="text-sm text-muted-foreground">
+                <b className="text-foreground">{n(activeDays)}</b> {P.activeDays}
+              </p>
+            </div>
+            <Heatmap activity={activity} now={now} labels={{ less: P.less, more: P.more }} locale={locale} />
+          </section>
+
+          <section className="rounded-3xl border border-border bg-card p-5 shadow-soft sm:p-6">
+            <h2 className="text-xl">{P.writesAbout}</h2>
+            {topics.length ? (
+              <ul className="mt-4 flex flex-wrap gap-2">
+                {topics.map((s) => (
+                  <li key={s.slug}>
+                    <Link href={href(locale, `/${s.slug}`)} className="inline-flex h-9 items-center gap-2 rounded-full border border-border px-3.5 text-sm font-medium hover:border-foreground/30">
+                      {locale === "bn" ? s.nameBn : s.nameEn} <span className="text-muted-foreground">{n(s.n)}</span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className="mt-3 text-sm text-muted-foreground">{P.noArticles}</p>
+            )}
+          </section>
+        </div>
+
+        <section>
+          <h2 className="mb-4 text-2xl">{P.latestArticles}</h2>
+          {articles.length ? (
+            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              {articles.map((a) => (
+                <ArticleCard key={a.id} a={a} locale={locale} />
+              ))}
+            </div>
+          ) : (
+            <Empty>{P.noArticles}</Empty>
+          )}
+        </section>
+
+        <div className="grid gap-6 lg:grid-cols-2">
+          <section>
+            <h2 className="mb-4 text-2xl">{P.recentComments}</h2>
+            {comments.length ? (
+              <ul className="flex flex-col divide-y divide-border rounded-3xl border border-border bg-card shadow-soft">
+                {comments.map((c) => (
+                  <li key={c.id}>
+                    <Link href={href(locale, `/${c.section}/${c.category ?? "general"}/${c.slug}#comment-${c.id}`)} className="block px-5 py-4 transition hover:bg-muted/50">
+                      <p className="line-clamp-3 text-[0.95rem] leading-relaxed">{c.body}</p>
+                      <p className="mt-1.5 truncate text-xs text-muted-foreground">
+                        {formatDate(c.created_at, locale)} · {P.on} <span className="font-medium text-foreground/80">{c.title}</span>
+                      </p>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <Empty>{P.noComments}</Empty>
+            )}
+          </section>
+
+          <section>
+            <h2 className="mb-4 text-2xl">{P.certificates}</h2>
+            {certs.length ? (
+              <ul className="flex flex-col gap-3">
+                {certs.map((c) => (
+                  <li key={c.serial}>
+                    <Link href={href(locale, `/certificates/${c.serial}`)} className="flex items-center gap-3 rounded-2xl border border-border bg-card p-4 shadow-soft transition hover:border-foreground/30">
+                      <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-accent-soft text-warning">
+                        <Award className="size-5" />
+                      </span>
+                      <span className="min-w-0 flex-1">
+                        <span className="block truncate font-semibold">{c.courseTitle}</span>
+                        <span className="text-xs text-muted-foreground">
+                          {formatDate(c.issuedAt, locale)} · #{c.serial}
+                        </span>
+                      </span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <Empty>{P.noCerts}</Empty>
+            )}
+          </section>
+        </div>
+      </div>
+    </>
+  );
+}
+
+function Empty({ children }: { children: ReactNode }) {
+  return <p className="rounded-3xl border border-dashed border-border px-5 py-8 text-center text-sm text-muted-foreground">{children}</p>;
+}
+
+/** 12 weeks × 7 days, newest on the right; darker = more activity that day. */
+function Heatmap({ activity, now, labels, locale }: { activity: Record<string, number>; now: number; labels: { less: string; more: string }; locale: Locale }) {
+  const today = new Date(now + 6 * 3_600_000); // Dhaka
+  const dow = today.getUTCDay(); // 0 = Sunday
+  const weeks = 12;
+  const start = new Date(today.getTime() - ((weeks - 1) * 7 + dow) * 86_400_000);
+  const cells = Array.from({ length: weeks * 7 }, (_, i) => {
+    const d = new Date(start.getTime() + i * 86_400_000);
+    const key = d.toISOString().slice(0, 10);
+    return { key, n: activity[key] ?? 0, future: d > today };
+  });
+  const level = (v: number) => (v === 0 ? 0 : v < 2 ? 1 : v < 4 ? 2 : v < 7 ? 3 : 4);
+  const tone = ["bg-muted", "bg-foreground/20", "bg-foreground/40", "bg-foreground/65", "bg-foreground"];
+  return (
+    <div className="mt-5">
+      <div className="grid grid-flow-col grid-rows-7 gap-1 sm:gap-1.5" style={{ gridTemplateColumns: `repeat(${weeks}, minmax(0, 1fr))` }}>
+        {cells.map((c) => (
+          <span
+            key={c.key}
+            title={`${formatDate(c.key, locale)}: ${formatNumber(c.n, locale)}`}
+            className={cn("aspect-square rounded-[4px]", c.future ? "bg-transparent" : tone[level(c.n)])}
+          />
+        ))}
+      </div>
+      <div className="mt-3 flex items-center justify-end gap-1.5 text-xs text-muted-foreground">
+        {labels.less}
+        {tone.map((x) => (
+          <span key={x} className={cn("size-3 rounded-[3px]", x)} />
+        ))}
+        {labels.more}
+      </div>
+    </div>
+  );
+}

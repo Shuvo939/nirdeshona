@@ -37,8 +37,8 @@ export type CommentItem = {
   locale: string;
   createdAt: string;
   editedAt: string | null;
-  author: { id: string; name: string; image: string | null; role: string };
-  mention: { id: string; name: string } | null;
+  author: { id: string; name: string; image: string | null; role: string; username: string | null };
+  mention: { id: string; name: string; username: string | null } | null;
   reactions: { total: number; top: Reaction[]; mine: Reaction | null };
   /** Stored translation into the reader's language, when the comment is in the other one. */
   translation: string | null;
@@ -63,7 +63,7 @@ async function threadWhere(target: Target) {
 export async function listThread(target: Target, viewerId: string | null, locale: Locale, only?: string): Promise<CommentItem[]> {
   const { where } = await threadWhere(target);
   const rows = await db
-    .select({ c: comments, name: users.name, image: users.image, role: users.role })
+    .select({ c: comments, name: users.name, image: users.image, role: users.role, username: users.username })
     .from(comments)
     .innerJoin(users, eq(users.id, comments.userId))
     .where(only ? and(where, eq(comments.id, only)) : where)
@@ -89,15 +89,15 @@ export async function listThread(target: Target, viewerId: string | null, locale
       .select({ id: commentTranslations.commentId, body: commentTranslations.body })
       .from(commentTranslations)
       .where(and(inArray(commentTranslations.commentId, ids), eq(commentTranslations.locale, locale))),
-    mentionIds.length ? db.select({ id: users.id, name: users.name }).from(users).where(inArray(users.id, mentionIds)) : Promise.resolve([]),
+    mentionIds.length ? db.select({ id: users.id, name: users.name, username: users.username }).from(users).where(inArray(users.id, mentionIds)) : Promise.resolve([]),
   ]);
-  const mentionName = new Map(mentions.map((m) => [m.id, m.name]));
+  const mentionName = new Map(mentions.map((m) => [m.id, m]));
   const byComment = new Map<string, Partial<Record<Reaction, number>>>();
   for (const r of counts) byComment.set(r.id, { ...byComment.get(r.id), [r.kind]: r.n });
   const mineBy = new Map(mine.map((m) => [m.id, m.kind as Reaction]));
   const tr = new Map(translations.map((t) => [t.id, t.body]));
 
-  return kept.map(({ c, name, image, role }) => {
+  return kept.map(({ c, name, image, role, username }) => {
     const mName = c.mentionUserId ? mentionName.get(c.mentionUserId) : undefined;
     const visible = c.status === "visible";
     const rc = byComment.get(c.id) ?? {};
@@ -109,8 +109,8 @@ export async function listThread(target: Target, viewerId: string | null, locale
       locale: c.locale,
       createdAt: c.createdAt.toISOString(),
       editedAt: c.editedAt?.toISOString() ?? null,
-      author: { id: c.userId, name, image, role },
-      mention: c.mentionUserId && mName ? { id: c.mentionUserId, name: mName } : null,
+      author: { id: c.userId, name, image, role, username },
+      mention: c.mentionUserId && mName ? { id: c.mentionUserId, name: mName.name, username: mName.username } : null,
       reactions: { total: REACTIONS.reduce((n, k) => n + (rc[k] ?? 0), 0), top: topReactions(rc), mine: mineBy.get(c.id) ?? null },
       translation: visible && c.locale !== locale ? (tr.get(c.id) ?? null) : null,
     };
@@ -278,7 +278,7 @@ export async function setCommentReaction(userId: string, id: string, kind: React
 
 export async function commentReactors(id: string, limit = 200) {
   const rows = await db
-    .select({ id: users.id, name: users.name, image: users.image, role: users.role, kind: commentReactions.kind })
+    .select({ id: users.id, name: users.name, image: users.image, role: users.role, username: users.username, kind: commentReactions.kind })
     .from(commentReactions)
     .innerJoin(users, eq(users.id, commentReactions.userId))
     .where(and(eq(commentReactions.commentId, id), eq(users.banned, false)))

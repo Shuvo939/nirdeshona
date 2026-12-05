@@ -52,11 +52,15 @@ export function UserList({ rows, base, meId }: { rows: UserRow[]; base: string; 
         <ul className="flex flex-col divide-y divide-border overflow-hidden rounded-3xl border border-border bg-card shadow-sm">
           {rows.map((u) => (
             <li key={u.id} className={cn("flex items-center gap-3 px-3 py-3 sm:px-4", selected.has(u.id) && "bg-muted/60")}>
-              {u.id !== meId ? (
-                <input type="checkbox" aria-label={`select ${u.name}`} className="size-4 shrink-0 accent-[var(--primary)]" checked={selected.has(u.id)} onChange={() => toggle(u.id)} />
-              ) : (
-                <span className="w-4 shrink-0" />
-              )}
+              {/* Your own row can't be bulk-edited; a disabled box keeps the rows aligned instead of a blank gap. */}
+              <input
+                type="checkbox"
+                aria-label={`select ${u.name}`}
+                className="size-4 shrink-0 accent-[var(--primary)] disabled:opacity-30"
+                checked={u.id !== meId && selected.has(u.id)}
+                disabled={u.id === meId}
+                onChange={() => toggle(u.id)}
+              />
               <Link href={`${base}/${u.id}`} className="group flex min-w-0 flex-1 items-center gap-3">
                 <UserAvatar name={u.name} image={u.image} className="size-10 shrink-0" />
                 <span className="min-w-0 flex-1">

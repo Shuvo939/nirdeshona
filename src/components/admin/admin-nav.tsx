@@ -1,6 +1,6 @@
 "use client";
 
-import { Activity, BookOpenText, Flag, Inbox, MessageSquare, ClipboardList, FileText, FolderTree, Gauge, GraduationCap, ListChecks, Puzzle, Quote, UserCog, type LucideIcon } from "lucide-react";
+import { Activity, BookOpenText, Flag, Inbox, MessageSquare, ClipboardList, FileText, FolderTree, Gauge, GraduationCap, Images, ListChecks, Puzzle, Quote, UserCog, type LucideIcon } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
@@ -13,6 +13,7 @@ export function AdminNav({ base, canContent, canAdmin }: { base: string; canCont
     { href: "/articles", label: "Articles", icon: BookOpenText, show: canContent },
     { href: "/categories", label: "Categories", icon: FolderTree, show: canContent },
     { href: "/documents", label: "Documents", icon: FileText, show: canContent },
+    { href: "/media", label: "Media", icon: Images, show: canContent },
     { href: "/quotes", label: "Quotes", icon: Quote, show: canContent },
     { href: "/inbox", label: "Inbox", icon: Inbox, show: canContent },
     { href: "/comments", label: "Comments", icon: MessageSquare, show: canContent },

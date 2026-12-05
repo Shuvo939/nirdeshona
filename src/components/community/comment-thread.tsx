@@ -12,6 +12,7 @@ import type { CommentItem } from "@/lib/community/comments";
 import { REACTIONS, REACTION_TEXT, type Reaction } from "@/lib/community/reaction-kinds";
 import { formatDate, formatNumber, timeAgo, type Locale } from "@/lib/i18n/config";
 import { useNow } from "@/lib/use-now";
+import { profileHref } from "@/lib/profile/link";
 import { cn } from "@/lib/utils";
 
 import { ReactionIcon, ReactionStack } from "./reaction-icon";
@@ -27,6 +28,7 @@ type ReportReason = "spam" | "abuse" | "misinformation" | "personal_info" | "oth
 export type ThreadLabels = ReactorLabels & {
   comments: string;
   noComments: string;
+  noCommentsText: string;
   placeholder: string;
   replyPlaceholder: string;
   reply: string;
@@ -373,12 +375,24 @@ function Row({ c, ctx, isReply }: { c: CommentItem; ctx: Ctx; isReply: boolean }
         ctx.highlight === c.id && "-mx-2 bg-accent-soft px-2 py-1.5 ring-1 ring-accent/40",
       )}
     >
-      <UserAvatar name={c.author.name} image={c.author.image} className={isReply ? "size-8 text-sm" : "size-10"} />
+      {removed ? (
+        <UserAvatar name={c.author.name} image={c.author.image} className={isReply ? "size-8 text-sm" : "size-10"} />
+      ) : (
+        <Link href={profileHref(ctx.locale, c.author)} className="shrink-0 self-start" aria-label={c.author.name}>
+          <UserAvatar name={c.author.name} image={c.author.image} className={isReply ? "size-8 text-sm" : "size-10"} />
+        </Link>
+      )}
       <div className="min-w-0 flex-1">
         <div className="rounded-2xl bg-muted/70 px-3.5 py-2.5">
           <div className="flex items-start gap-2">
             <div className="flex min-w-0 flex-1 flex-wrap items-center gap-x-1.5 gap-y-0.5">
-              <span className="truncate text-sm font-semibold leading-5">{removed ? "—" : c.author.name}</span>
+              {removed ? (
+                <span className="truncate text-sm font-semibold leading-5">—</span>
+              ) : (
+                <Link href={profileHref(ctx.locale, c.author)} className="truncate text-sm font-semibold leading-5 hover:underline">
+                  {c.author.name}
+                </Link>
+              )}
               {!removed && c.author.id === ctx.postAuthorId && (
                 <span className="rounded-md bg-accent-soft px-1.5 py-px text-[11px] font-semibold text-warning">{L.authorBadge}</span>
               )}
@@ -448,7 +462,13 @@ function Row({ c, ctx, isReply }: { c: CommentItem; ctx: Ctx; isReply: boolean }
             <p className="mt-0.5 whitespace-pre-wrap break-words text-[15px] leading-relaxed" lang={foreign && !showOriginal ? ctx.locale : c.locale}>
               {c.mention && (
                 <>
-                  <span className="font-semibold text-primary">@{c.mention.name}</span>{" "}
+                  {c.mention.id ? (
+                    <Link href={profileHref(ctx.locale, c.mention)} className="font-semibold text-primary hover:underline">
+                      @{c.mention.name}
+                    </Link>
+                  ) : (
+                    <span className="font-semibold text-primary">@{c.mention.name}</span>
+                  )}{" "}
                 </>
               )}
               <RichText text={text} />
@@ -672,8 +692,8 @@ export function CommentThread({
       locale,
       createdAt: new Date().toISOString(),
       editedAt: null,
-      author: { id: viewer.id, name: viewer.name, image: viewer.image, role: viewer.role },
-      mention: mentionName ? { id: "", name: mentionName } : null,
+      author: { id: viewer.id, name: viewer.name, image: viewer.image, role: viewer.role, username: viewer.username ?? null },
+      mention: mentionName ? { id: "", name: mentionName, username: null } : null,
       reactions: { total: 0, top: [], mine: null },
       translation: null,
     };
@@ -847,7 +867,14 @@ export function CommentThread({
           ))}
         </ul>
       ) : roots.length === 0 ? (
-        <p className="mt-8 text-center text-sm text-muted-foreground">{empty ?? L.noComments}</p>
+        <div className="mt-6 flex flex-col items-center rounded-2xl border border-dashed border-border px-5 py-8 text-center">
+          <span className="relative grid size-14 place-items-center rounded-full bg-muted text-muted-foreground">
+            <MessageCircle className="size-6" />
+            <span className="absolute -right-1 -top-1 size-3 rounded-full border-2 border-background bg-accent" />
+          </span>
+          <p className="mt-3 font-semibold">{empty ?? L.noComments}</p>
+          {!empty && <p className="mt-1 max-w-sm text-sm leading-relaxed text-muted-foreground">{L.noCommentsText}</p>}
+        </div>
       ) : (
         <ul className="mt-6 flex flex-col gap-5">
           {roots.slice(0, visibleRoots).map((root) => {

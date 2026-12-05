@@ -126,6 +126,9 @@
   --font-sans: "Hind Siliguri", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
   /* Bold sans headings, like web.nirdeshona.com. */
   --font-display: "Hind Siliguri", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  /* Tighter corners than Tailwind defaults (3xl 1.5rem, 2xl 1rem). */
+  --radius-3xl: 1.125rem;
+  --radius-2xl: 0.875rem;
   --shadow-soft: var(--shadow);
   --shadow-float: var(--shadow-lg);
 }

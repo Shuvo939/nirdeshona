@@ -7,6 +7,7 @@ import { ACCOUNT_HINT_COOKIE } from "@/lib/auth/cookies";
 export type Me = {
   id: string;
   name: string;
+  username?: string | null;
   image: string | null;
   role: string;
   teacher: boolean;

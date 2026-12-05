@@ -1,11 +1,11 @@
 "use client";
 
-import { Award, CheckCircle2, Circle, ListTree, Loader2, NotebookPen } from "lucide-react";
+import { Award, CheckCircle2, Circle, ListTree, Loader2 } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useCallback, useEffect, useState, useTransition, type ReactNode } from "react";
+import { useCallback, useState, useTransition, type ReactNode } from "react";
 
-import { markLesson, saveLessonNote } from "@/app/actions/courses";
+import { markLesson } from "@/app/actions/courses";
 import { Overlay } from "@/components/ui/sheet";
 import { cn } from "@/lib/utils";
 
@@ -72,41 +72,6 @@ export function MarkComplete({
         </div>
       )}
     </div>
-  );
-}
-
-export function NotesPanel({ lessonId, initial, labels }: { lessonId: string; initial: string; labels: { title: string; placeholder: string; save: string; saved: string } }) {
-  const [body, setBody] = useState(initial);
-  const [saved, setSaved] = useState(true);
-  const [pending, start] = useTransition();
-
-  // Autosave a moment after typing stops.
-  useEffect(() => {
-    if (saved) return;
-    const id = setTimeout(() => start(async () => void ((await saveLessonNote(lessonId, body)).ok && setSaved(true))), 1200);
-    return () => clearTimeout(id);
-  }, [body, saved, lessonId]);
-
-  return (
-    <section className="rounded-3xl border border-border bg-card p-5 shadow-soft">
-      <div className="mb-2 flex items-center justify-between">
-        <p className="flex items-center gap-2 font-semibold">
-          <NotebookPen className="size-4 text-primary" /> {labels.title}
-        </p>
-        <span className="text-xs text-muted-foreground">{pending ? "…" : saved && body ? labels.saved : ""}</span>
-      </div>
-      <textarea
-        value={body}
-        onChange={(e) => {
-          setBody(e.target.value);
-          setSaved(false);
-        }}
-        rows={5}
-        maxLength={10_000}
-        placeholder={labels.placeholder}
-        className="w-full rounded-2xl border border-border bg-background px-4 py-3 text-sm leading-relaxed focus:border-primary"
-      />
-    </section>
   );
 }
 

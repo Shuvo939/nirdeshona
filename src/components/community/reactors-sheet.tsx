@@ -1,10 +1,12 @@
 "use client";
 
 import { BadgeCheck } from "lucide-react";
+import Link from "next/link";
 import { useEffect, useState, useSyncExternalStore } from "react";
 
 import { Overlay } from "@/components/ui/sheet";
 import { UserAvatar } from "@/components/ui/user-avatar";
+import { profileHref } from "@/lib/profile/link";
 import { formatNumber, type Locale } from "@/lib/i18n/config";
 import { REACTIONS, topReactions, type Reaction } from "@/lib/community/reaction-kinds";
 import { cn } from "@/lib/utils";
@@ -110,7 +112,8 @@ export function ReactorsSheet({
           <li className="px-3 py-10 text-center text-sm text-muted-foreground">{labels.noReactions}</li>
         ) : (
           shown.map((p) => (
-            <li key={p.id} className="flex items-center gap-3 rounded-2xl px-3 py-2">
+            <li key={p.id}>
+              <Link href={profileHref(locale, p)} className="flex items-center gap-3 rounded-2xl px-3 py-2 transition hover:bg-muted">
               <span className="relative shrink-0">
                 <UserAvatar name={p.name} image={p.image} />
                 <span className="absolute -bottom-1 -right-1 flex rounded-full ring-2 ring-card" title={labels.reactions[p.kind]}>
@@ -121,6 +124,7 @@ export function ReactorsSheet({
                 <span className="truncate">{p.name}</span>
                 {p.role !== "student" && <BadgeCheck className="size-4 shrink-0 text-primary" aria-label={labels.staff} />}
               </span>
+              </Link>
             </li>
           ))
         )}
