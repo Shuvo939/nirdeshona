@@ -48,7 +48,7 @@ export const privacy: Record<"bn" | "en", PolicyDoc> = {
       {
         title: "যাদের সাথে তথ্য শেয়ার হয়",
         body: [
-          "সেবা চালাতে বিশ্বস্ত অবকাঠামো ব্যবহার করি: Cloudflare (হোস্টিং ও ফাইল সংরক্ষণ), Neon (ডেটাবেস), Resend ও Brevo (ইমেইল)।",
+          "সেবা চালাতে বিশ্বস্ত অবকাঠামো ব্যবহার করি: Cloudflare (হোস্টিং ও ফাইল সংরক্ষণ), Neon (ডেটাবেস), Resend (ইমেইল)।",
           "আইনগত বাধ্যবাধকতা ছাড়া আর কারও সাথে আপনার ব্যক্তিগত তথ্য শেয়ার করি না।",
         ],
       },
@@ -108,7 +108,7 @@ export const privacy: Record<"bn" | "en", PolicyDoc> = {
       },
       {
         title: "Who we share it with",
-        body: ["Trusted infrastructure: Cloudflare (hosting, file storage), Neon (database), Resend and Brevo (email).", "We do not share personal data with anyone else unless the law requires it."],
+        body: ["Trusted infrastructure: Cloudflare (hosting, file storage), Neon (database), Resend (email).", "We do not share personal data with anyone else unless the law requires it."],
       },
       { title: "Cookies", body: ["We use cookies needed for sign-in and security. Preferences such as dark mode stay in your browser. No advertising or tracking cookies."] },
       { title: "Storage and security", body: ["All traffic is encrypted over HTTPS. Passwords are never stored in plain text.", "Deleting your account removes your personal data; anonymous statistics may remain."] },

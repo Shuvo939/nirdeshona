@@ -24,7 +24,6 @@ const HOSTS = ["nirdeshona.com", "www.nirdeshona.com"];
 // Secrets copied from the workflow environment when present (empty ones are skipped).
 const PASS_THROUGH = [
   "RESEND_API_KEY",
-  "BREVO_API_KEY",
   "GEMINI_API_KEY",
   "DEEPSEEK_API_KEY",
   "GROQ_API_KEY",

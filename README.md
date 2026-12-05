@@ -5,7 +5,7 @@
 Knowledge sections (education, health, perspective, legal, quotes), a documents library and an
 examination platform with automatic marking (rules for objective answers, rubric-based AI for written ones).
 
-**Stack:** Next.js 16 · Cloudflare Workers (OpenNext) · Neon Postgres + Drizzle · Better Auth · Cloudflare R2 · Cloudflare Queues · Resend/Brevo · Gemini/DeepSeek/Groq
+**Stack:** Next.js 16 · Cloudflare Workers (OpenNext) · Neon Postgres + Drizzle · Better Auth · Cloudflare R2 · Cloudflare Queues · Resend · Gemini/DeepSeek/Groq
 
 - [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) — how it fits together
 - [docs/SETUP.md](docs/SETUP.md) — one-time setup and deployment

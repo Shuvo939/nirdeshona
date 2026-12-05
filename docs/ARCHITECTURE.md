@@ -29,7 +29,7 @@ Browser ──► Cloudflare Worker "nirdeshona" (Next.js 16 via OpenNext)
               └─► Queue nirdeshona-email ───┤ consumed by the same Worker (cf-worker-entry.mjs)
                                             └─► POST /api/internal/{grade,email}  (INTERNAL_SECRET)
               cron */10 min ──► /api/internal/cron: auto-submit expired attempts, re-queue stuck grading
-External: Resend → Brevo (email) · Gemini → DeepSeek → Groq (AI grading)
+External: Resend (email) · Gemini → DeepSeek → Groq (AI grading)
 ```
 
 ### Caching (Workers free plan: 10 ms CPU per request)
@@ -82,7 +82,7 @@ src/lib/auth/                server.ts (Better Auth), session.ts (roles), client
 src/lib/exam/                service.ts (start/save/submit/grade/maintenance), view.ts (what pages may show)
 src/lib/grading/             rules.ts (deterministic), ai-grader.ts (prompt + validation), normalize.ts (Bangla-aware)
 src/lib/ai/                  provider layer with fallback
-src/lib/email/               provider layer (Resend, Brevo), template, idempotent log
+src/lib/email/               provider layer (Resend; more providers plug in here), template, idempotent log
 src/lib/storage/             r2.ts (only R2 caller), url.ts (public URLs)
 src/lib/content/queries.ts   read queries for public pages
 src/app/[lang]/admin/        staff panel (articles, categories, documents, quotes, questions, exams, review, users, activity)
@@ -124,7 +124,7 @@ scripts/seed.ts              base structure (+ demo content with `-- demo`)
 
 ## 6. Cost notes
 
-Free tiers should cover the start: Workers (100k req/day), R2 (10 GB), Neon free, Resend 3k/mo + Brevo 300/day.
+Free tiers should cover the start: Workers (100k req/day), R2 (10 GB), Neon free, Resend 3k/mo.
 Queues and Hyperdrive limits depend on the Cloudflare plan — check the dashboard before launch; Workers Paid ($5/mo)
 is the likely first paid item once traffic grows.
 AI is the only real variable cost — ~10,000 written answers ≈ US$3–15 depending on the model (planning estimate,
