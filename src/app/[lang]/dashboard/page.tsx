@@ -100,28 +100,7 @@ export default async function Dashboard({ params }: PageProps<"/[lang]/dashboard
         </Link>
       </PageHero>
 
-      <nav aria-label={D.title} className="sticky top-16 z-20 -mt-4 mb-6 border-y border-border bg-background/85 backdrop-blur xl:top-[4.5rem]">
-        <ul className="mx-auto flex max-w-5xl gap-1 overflow-x-auto px-4 py-2 [scrollbar-width:none]">
-          {(
-            [
-              ["overview", D.nav.overview],
-              ["courses", D.nav.courses],
-              ["results", D.nav.results],
-              ["certificates", D.nav.certificates],
-              ["saved", D.nav.saved],
-              ["activity", D.nav.activity],
-            ] as const
-          ).map(([id, label]) => (
-            <li key={id} className="shrink-0">
-              <a href={`#${id}`} className="inline-flex h-9 items-center rounded-full px-3.5 text-sm font-medium text-muted-foreground transition hover:bg-muted hover:text-foreground">
-                {label}
-              </a>
-            </li>
-          ))}
-        </ul>
-      </nav>
-
-      <div id="overview" className="mx-auto flex max-w-5xl scroll-mt-32 flex-col gap-10 px-4">
+      <div className="mx-auto flex max-w-5xl flex-col gap-10 px-4">
         <section>
           <h2 className="mb-3 text-lg font-semibold">{D.quick}</h2>
           <div className="grid grid-cols-3 gap-2 sm:grid-cols-6">
@@ -339,8 +318,8 @@ export default async function Dashboard({ params }: PageProps<"/[lang]/dashboard
         <section id="courses" className="scroll-mt-32">
           <div className="mb-4 flex items-center justify-between gap-3">
             <h2 className="font-display text-2xl text-brand-deep">{t.courses.myCourses}</h2>
-            <Link href={href(locale, "/courses")} className="text-sm font-semibold text-primary">
-              {t.courses.browse} →
+            <Link href={href(locale, "/dashboard/courses")} className="text-sm font-semibold hover:underline">
+              {D.pages.seeAll} →
             </Link>
           </div>
           {courses.length === 0 ? (
@@ -353,7 +332,7 @@ export default async function Dashboard({ params }: PageProps<"/[lang]/dashboard
             </p>
           ) : (
             <ul className="grid gap-4 sm:grid-cols-2">
-              {courses.map((c) => {
+              {courses.slice(0, 4).map((c) => {
                 const p = c.total ? Math.round((c.done / c.total) * 100) : 0;
                 const go = c.lastLessonId ? `/courses/${c.slug}/learn/${c.lastLessonId}` : `/courses/${c.slug}`;
                 return (
@@ -409,8 +388,15 @@ export default async function Dashboard({ params }: PageProps<"/[lang]/dashboard
           </section>
         )}
 
-        <section id="results" className="scroll-mt-32">
-          <h2 className="mb-4 font-display text-2xl text-brand-deep">{t.dashboard.attempts}</h2>
+        <section>
+          <div className="mb-4 flex items-center justify-between gap-3">
+            <h2 className="font-display text-2xl text-brand-deep">{t.dashboard.attempts}</h2>
+            {attempts.length > 5 && (
+              <Link href={href(locale, "/dashboard/results")} className="text-sm font-semibold hover:underline">
+                {D.pages.seeAll} →
+              </Link>
+            )}
+          </div>
           {attempts.length === 0 ? (
             <p className="rounded-3xl border border-dashed border-border bg-card p-8 text-center text-muted-foreground">
               {t.dashboard.none}{" "}
@@ -420,7 +406,7 @@ export default async function Dashboard({ params }: PageProps<"/[lang]/dashboard
             </p>
           ) : (
             <ul className="flex flex-col gap-3">
-              {attempts.map(({ attempt, title, resultPublishAt }) => {
+              {attempts.slice(0, 5).map(({ attempt, title, resultPublishAt }) => {
                 const show = attempt.status === "graded" && visible(resultPublishAt);
                 const p = pct(attempt.totalScore, attempt.maxScore);
                 const status =
@@ -461,15 +447,22 @@ export default async function Dashboard({ params }: PageProps<"/[lang]/dashboard
           )}
         </section>
 
-        <section id="certificates" className="scroll-mt-32">
-          <h2 className="mb-4 font-display text-2xl text-brand-deep">{D.certificates}</h2>
+        <section>
+          <div className="mb-4 flex items-center justify-between gap-3">
+            <h2 className="font-display text-2xl text-brand-deep">{D.certificates}</h2>
+            {certs.length > 2 && (
+              <Link href={href(locale, "/dashboard/certificates")} className="text-sm font-semibold hover:underline">
+                {D.pages.seeAll} →
+              </Link>
+            )}
+          </div>
           {certs.length === 0 ? (
             <p className="flex items-center gap-3 rounded-3xl border border-dashed border-border bg-card p-6 text-muted-foreground">
               <Award className="size-6 shrink-0" /> {D.noCerts}
             </p>
           ) : (
             <ul className="grid gap-3 sm:grid-cols-2">
-              {certs.map((c) => (
+              {certs.slice(0, 2).map((c) => (
                 <li key={c.id}>
                   <Link href={href(locale, `/certificates/${c.serial}`)} className="hero-pattern group flex items-center gap-4 rounded-3xl p-5 text-white shadow-soft">
                     <span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-white/10">
@@ -490,23 +483,33 @@ export default async function Dashboard({ params }: PageProps<"/[lang]/dashboard
           )}
         </section>
 
-        <section id="saved" className="scroll-mt-32">
-          <h2 className="mb-4 font-display text-2xl text-brand-deep">{t.dashboard.saved}</h2>
+        <section>
+          <div className="mb-4 flex items-center justify-between gap-3">
+            <h2 className="font-display text-2xl text-brand-deep">{t.dashboard.saved}</h2>
+            {saved.length > 3 && (
+              <Link href={href(locale, "/dashboard/saved")} className="text-sm font-semibold hover:underline">
+                {D.pages.seeAll} →
+              </Link>
+            )}
+          </div>
           {saved.length === 0 ? (
             <p className="rounded-3xl border border-dashed border-border bg-card p-8 text-center text-muted-foreground">{t.dashboard.noSaved}</p>
           ) : (
             <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-              {saved.map((a) => (
+              {saved.slice(0, 3).map((a) => (
                 <ArticleCard key={a.id} a={a} locale={locale} />
               ))}
             </div>
           )}
         </section>
 
-        <section id="activity" className="grid scroll-mt-32 gap-4 lg:grid-cols-2">
+        <section className="grid gap-4 lg:grid-cols-2">
           <div className="rounded-3xl border border-border bg-card p-5 shadow-soft">
             <h2 className="flex items-center gap-2 text-lg font-semibold">
-              <Bell className="size-5" /> {D.notifications}
+              <Bell className="size-5" /> <span className="flex-1">{D.notifications}</span>
+              <Link href={href(locale, "/dashboard/notifications")} className="text-sm font-semibold text-muted-foreground hover:text-foreground">
+                {D.pages.seeAll} →
+              </Link>
             </h2>
             {notes.length === 0 ? (
               <p className="mt-3 text-sm text-muted-foreground">{D.noNotifications}</p>
@@ -529,7 +532,10 @@ export default async function Dashboard({ params }: PageProps<"/[lang]/dashboard
           </div>
           <div className="rounded-3xl border border-border bg-card p-5 shadow-soft">
             <h2 className="flex items-center gap-2 text-lg font-semibold">
-              <MessageSquare className="size-5" /> {D.myComments}
+              <MessageSquare className="size-5" /> <span className="flex-1">{D.myComments}</span>
+              <Link href={href(locale, "/dashboard/comments")} className="text-sm font-semibold text-muted-foreground hover:text-foreground">
+                {D.pages.seeAll} →
+              </Link>
             </h2>
             {myComments.length === 0 ? (
               <p className="mt-3 text-sm text-muted-foreground">{D.noComments}</p>

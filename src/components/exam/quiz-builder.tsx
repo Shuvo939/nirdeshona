@@ -1,6 +1,6 @@
 "use client";
 
-import { Loader2, Shuffle } from "lucide-react";
+import { Bookmark, Check, Clock, Layers, Loader2, RotateCcw, Shuffle, Sparkles, Target, Timer, XCircle, Zap } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
 
@@ -8,102 +8,348 @@ import { formatNumber, type Locale } from "@/lib/i18n/config";
 import type { Dict } from "@/lib/i18n/dict";
 import { cn } from "@/lib/utils";
 
-type Opt = { levelId: string; levelName: string; subjectId: string; subjectName: string; n: number };
+export type QuizRow = {
+  levelId: string;
+  levelName: string;
+  subjectId: string;
+  subjectName: string;
+  chapterId: string | null;
+  chapterName: string | null;
+  type: string;
+  difficulty: string;
+  n: number;
+  unseen: number;
+  mistakes: number;
+  saved: number;
+};
 
-const SIZES = [10, 20, 30, 50];
-const PACES = [30, 45, 60, 90];
+type Source = "all" | "unseen" | "mistakes" | "saved";
+const SIZES = [5, 10, 20, 30, 50];
+const PACES = [30, 45, 60, 90, 120, 0];
+const TYPES = ["mcq_single", "mcq_multi", "true_false", "fill_blank", "numeric"] as const;
+const DIFFS = ["easy", "medium", "hard"] as const;
 
-export function QuizBuilder({ options, locale, t }: { options: Opt[]; locale: Locale; t: Dict["exams"] }) {
-  const router = useRouter();
-  const levels = useMemo(
-    () =>
-      [...new Map(options.map((o) => [o.levelId, { id: o.levelId, name: o.levelName }])).values()].map((l) => ({
-        ...l,
-        n: options.filter((o) => o.levelId === l.id).reduce((s, o) => s + o.n, 0),
-      })),
-    [options],
+function Section({ title, hint, children }: { title: string; hint?: string; children: React.ReactNode }) {
+  return (
+    <fieldset className="border-t border-border pt-5 first:border-0 first:pt-0">
+      <legend className="mb-2.5 text-sm font-semibold">{title}</legend>
+      {hint && <p className="-mt-1.5 mb-2.5 text-xs text-muted-foreground">{hint}</p>}
+      {children}
+    </fieldset>
   );
+}
+
+const toggle = <T,>(list: T[], v: T) => (list.includes(v) ? list.filter((x) => x !== v) : [...list, v]);
+
+/**
+ * Build-your-own quiz with many options: where questions come from (whole bank, unseen, past
+ * mistakes, saved), class, subjects, chapters, question types, difficulty, size, time per question
+ * (or none) and option shuffling — with live counts for every choice and quick presets.
+ */
+export function QuizBuilder({ rows, locale, t, q }: { rows: QuizRow[]; locale: Locale; t: Dict["exams"]; q: Dict["quiz"] }) {
+  const router = useRouter();
+  const n = (v: number) => formatNumber(v, locale);
+
+  const levels = useMemo(() => {
+    const m = new Map<string, { id: string; name: string; n: number }>();
+    for (const r of rows) {
+      const cur = m.get(r.levelId) ?? { id: r.levelId, name: r.levelName, n: 0 };
+      cur.n += r.n;
+      m.set(r.levelId, cur);
+    }
+    return [...m.values()];
+  }, [rows]);
+
+  const [source, setSource] = useState<Source>("all");
   const [level, setLevel] = useState<string>(levels[0]?.id ?? "");
-  const subjects = options.filter((o) => o.levelId === level);
-  const [subject, setSubject] = useState<string>("");
-  const available = subject ? (subjects.find((s) => s.subjectId === subject)?.n ?? 0) : subjects.reduce((s, o) => s + o.n, 0);
+  const [subjects, setSubjects] = useState<string[]>([]);
+  const [chapters, setChapters] = useState<string[]>([]);
+  const [types, setTypes] = useState<string[]>([]);
+  const [diffs, setDiffs] = useState<string[]>([]);
   const [count, setCount] = useState(10);
   const [pace, setPace] = useState(45);
+  const [shuffle, setShuffle] = useState(true);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const start = async () => {
+  const pick = (r: QuizRow) => (source === "all" ? r.n : r[source]);
+  const inLevel = rows.filter((r) => r.levelId === level);
+  const subjectList = (() => {
+    const m = new Map<string, { id: string; name: string; n: number }>();
+    for (const r of inLevel) {
+      const cur = m.get(r.subjectId) ?? { id: r.subjectId, name: r.subjectName, n: 0 };
+      cur.n += pick(r);
+      m.set(r.subjectId, cur);
+    }
+    return [...m.values()];
+  })();
+  const chapterList = (() => {
+    if (subjects.length !== 1) return [];
+    const m = new Map<string, { id: string; name: string; n: number }>();
+    for (const r of inLevel) {
+      if (r.subjectId !== subjects[0] || !r.chapterId) continue;
+      const cur = m.get(r.chapterId) ?? { id: r.chapterId, name: r.chapterName ?? "—", n: 0 };
+      cur.n += pick(r);
+      m.set(r.chapterId, cur);
+    }
+    return [...m.values()];
+  })();
+
+  const matching = inLevel.filter(
+    (r) =>
+      (!subjects.length || subjects.includes(r.subjectId)) &&
+      (!chapters.length || (r.chapterId && chapters.includes(r.chapterId))) &&
+      (!types.length || types.includes(r.type)) &&
+      (!diffs.length || diffs.includes(r.difficulty)),
+  );
+  const available = matching.reduce((s, r) => s + pick(r), 0);
+  const countFor = (filter: (r: QuizRow) => boolean) => inLevel.filter(filter).reduce((s, r) => s + pick(r), 0);
+  const sourceCount = (s: Source) => inLevel.reduce((sum, r) => sum + (s === "all" ? r.n : r[s]), 0);
+  const total = Math.min(count, available);
+  const minutes = pace ? Math.max(1, Math.ceil((total * pace) / 60)) : 0;
+
+  const reset = () => {
+    setSource("all");
+    setSubjects([]);
+    setChapters([]);
+    setTypes([]);
+    setDiffs([]);
+    setCount(10);
+    setPace(45);
+    setShuffle(true);
+  };
+
+  const start = async (override?: Partial<{ source: Source; count: number; pace: number }>) => {
     setBusy(true);
     setError(null);
     const res = await fetch("/api/exams/custom", {
       method: "POST",
       headers: { "content-type": "application/json" },
-      body: JSON.stringify({ levelId: level || null, subjectId: subject || null, count, secondsPerQuestion: pace, locale }),
+      body: JSON.stringify({
+        levelId: level || null,
+        subjectIds: override ? [] : subjects,
+        chapterIds: override ? [] : chapters,
+        types: override ? [] : types,
+        difficulties: override ? [] : diffs,
+        source: override?.source ?? source,
+        count: override?.count ?? count,
+        secondsPerQuestion: override?.pace ?? pace,
+        shuffleOptions: shuffle,
+        locale,
+      }),
     }).catch(() => null);
     const data = res ? await res.json().catch(() => ({})) : {};
     if (res?.ok && data.attemptId) return router.push(`/${locale}/exams/attempt/${data.attemptId}`);
     setBusy(false);
-    setError(data.error === "invalid" ? t.notEnough : data.error === "max_attempts" ? t.quizLimit : data.error === "unauthorized" ? t.loginToStart : t.notOpen);
+    setError(data.error === "invalid" ? q.tooFew : data.error === "max_attempts" ? t.quizLimit : data.error === "unauthorized" ? t.loginToStart : t.notOpen);
   };
 
-  const pill = (on: boolean) => cn("rounded-2xl border-2 px-4 py-2.5 text-sm font-semibold transition", on ? "border-primary bg-secondary text-primary" : "border-border bg-card hover:border-primary/40");
+  const chip = (on: boolean, disabled?: boolean) =>
+    cn(
+      "inline-flex items-center gap-1.5 rounded-full border px-3.5 py-2 text-sm font-medium transition",
+      on ? "border-foreground bg-foreground text-background" : "border-border bg-card hover:border-foreground/30",
+      disabled && !on && "opacity-40",
+    );
+  const muted = (on: boolean) => cn("text-xs", on ? "text-background/70" : "text-muted-foreground");
+
+  const presets: { icon: typeof Zap; label: string; run: () => void; n: number }[] = [
+    { icon: Zap, label: q.presetQuick, run: () => start({ source: "all", count: 5, pace: 45 }), n: sourceCount("all") },
+    { icon: Sparkles, label: q.presetNew, run: () => start({ source: "unseen", count: 20, pace: 45 }), n: sourceCount("unseen") },
+    { icon: RotateCcw, label: q.presetMistakes, run: () => start({ source: "mistakes", count: 20, pace: 60 }), n: sourceCount("mistakes") },
+    { icon: Target, label: q.presetExam, run: () => start({ source: "all", count: 50, pace: 60 }), n: sourceCount("all") },
+  ];
 
   return (
-    <div className="flex flex-col gap-6 rounded-3xl border border-border bg-card p-5 shadow-soft sm:p-7">
-      <fieldset>
-        <legend className="mb-2 text-sm font-semibold">{t.quizLevel}</legend>
-        <div className="flex flex-wrap gap-2">
-          {levels.map((l) => (
-            <button key={l.id} type="button" onClick={() => (setLevel(l.id), setSubject(""))} className={pill(level === l.id)}>
-              {l.name} <span className="font-normal opacity-60">({formatNumber(l.n, locale)})</span>
+    <div className="flex flex-col gap-5">
+      <section>
+        <h2 className="mb-2.5 text-sm font-semibold text-muted-foreground">{q.presets}</h2>
+        <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+          {presets.map((p) => (
+            <button
+              key={p.label}
+              type="button"
+              disabled={busy || p.n < 3}
+              onClick={p.run}
+              className="flex flex-col items-start gap-2 rounded-2xl border border-border bg-card p-3.5 text-left text-sm font-semibold transition hover:border-foreground/30 hover:bg-muted disabled:opacity-40"
+            >
+              <span className="grid size-9 place-items-center rounded-xl bg-muted">
+                <p.icon className="size-4" />
+              </span>
+              <span className="leading-snug">{p.label}</span>
+              <span className="text-xs font-normal text-muted-foreground">
+                {n(p.n)} {t.available}
+              </span>
             </button>
           ))}
         </div>
-      </fieldset>
-      {subjects.length > 0 && (
-        <fieldset>
-          <legend className="mb-2 text-sm font-semibold">{t.quizSubject}</legend>
+      </section>
+
+      <div className="flex flex-col gap-5 rounded-3xl border border-border bg-card p-4 shadow-soft sm:p-6">
+        <Section title={q.source}>
+          <div className="grid grid-cols-2 gap-2">
+            {(
+              [
+                ["all", Layers],
+                ["unseen", Sparkles],
+                ["mistakes", XCircle],
+                ["saved", Bookmark],
+              ] as const
+            ).map(([s, Ico]) => {
+              const c = sourceCount(s);
+              return (
+                <button
+                  key={s}
+                  type="button"
+                  onClick={() => (setSource(s), setChapters([]))}
+                  className={cn(
+                    "flex items-center gap-2.5 rounded-2xl border px-3 py-2.5 text-left text-sm transition",
+                    source === s ? "border-foreground bg-foreground text-background" : "border-border hover:border-foreground/30",
+                    !c && source !== s && "opacity-50",
+                  )}
+                >
+                  <Ico className="size-4 shrink-0" />
+                  <span className="min-w-0 flex-1 font-medium leading-tight">{q.sources[s]}</span>
+                  <span className={muted(source === s)}>{n(c)}</span>
+                </button>
+              );
+            })}
+          </div>
+        </Section>
+
+        <Section title={t.quizLevel}>
           <div className="flex flex-wrap gap-2">
-            <button type="button" onClick={() => setSubject("")} className={pill(subject === "")}>
-              {t.all}
-            </button>
-            {subjects.map((s) => (
-              <button key={s.subjectId} type="button" onClick={() => setSubject(s.subjectId)} className={pill(subject === s.subjectId)}>
-                {s.subjectName} <span className="font-normal opacity-60">({formatNumber(s.n, locale)})</span>
+            {levels.map((l) => (
+              <button key={l.id} type="button" onClick={() => (setLevel(l.id), setSubjects([]), setChapters([]))} className={chip(level === l.id)}>
+                {l.name} <span className={muted(level === l.id)}>{n(l.n)}</span>
               </button>
             ))}
           </div>
-        </fieldset>
-      )}
-      <div className="grid gap-6 sm:grid-cols-2">
-        <fieldset>
-          <legend className="mb-2 text-sm font-semibold">{t.quizCount}</legend>
-          <div className="flex flex-wrap gap-2">
-            {SIZES.map((n) => (
-              <button key={n} type="button" onClick={() => setCount(n)} disabled={n > available && n !== SIZES[0]} className={cn(pill(count === n), "disabled:opacity-40")}>
-                {formatNumber(n, locale)}
+        </Section>
+
+        {subjectList.length > 0 && (
+          <Section title={t.quizSubject}>
+            <div className="flex flex-wrap gap-2">
+              <button type="button" onClick={() => (setSubjects([]), setChapters([]))} className={chip(subjects.length === 0)}>
+                {q.any}
               </button>
-            ))}
-          </div>
-        </fieldset>
-        <fieldset>
-          <legend className="mb-2 text-sm font-semibold">{t.quizPace}</legend>
-          <div className="flex flex-wrap gap-2">
-            {PACES.map((s) => (
-              <button key={s} type="button" onClick={() => setPace(s)} className={pill(pace === s)}>
-                {formatNumber(s, locale)} {t.seconds}
+              {subjectList.map((s) => (
+                <button key={s.id} type="button" onClick={() => (setSubjects(toggle(subjects, s.id)), setChapters([]))} className={chip(subjects.includes(s.id), !s.n)}>
+                  {subjects.includes(s.id) && <Check className="size-3.5" />}
+                  {s.name} <span className={muted(subjects.includes(s.id))}>{n(s.n)}</span>
+                </button>
+              ))}
+            </div>
+          </Section>
+        )}
+
+        <Section title={q.chapters} hint={subjects.length !== 1 ? q.chaptersHint : undefined}>
+          {chapterList.length > 0 && (
+            <div className="flex max-h-56 flex-wrap gap-2 overflow-y-auto">
+              <button type="button" onClick={() => setChapters([])} className={chip(chapters.length === 0)}>
+                {q.any}
               </button>
-            ))}
-          </div>
-        </fieldset>
+              {chapterList.map((c) => (
+                <button key={c.id} type="button" onClick={() => setChapters(toggle(chapters, c.id))} className={chip(chapters.includes(c.id), !c.n)}>
+                  {chapters.includes(c.id) && <Check className="size-3.5" />}
+                  {c.name} <span className={muted(chapters.includes(c.id))}>{n(c.n)}</span>
+                </button>
+              ))}
+            </div>
+          )}
+        </Section>
+
+        <div className="grid gap-5 border-t border-border pt-5 sm:grid-cols-2">
+          <fieldset>
+            <legend className="mb-2.5 text-sm font-semibold">{q.types}</legend>
+            <div className="flex flex-wrap gap-2">
+              {TYPES.map((ty) => {
+                const c = countFor((r) => r.type === ty);
+                return (
+                  <button key={ty} type="button" onClick={() => setTypes(toggle(types, ty))} className={chip(types.includes(ty), !c)}>
+                    {q.typeNames[ty]} <span className={muted(types.includes(ty))}>{n(c)}</span>
+                  </button>
+                );
+              })}
+            </div>
+          </fieldset>
+          <fieldset>
+            <legend className="mb-2.5 text-sm font-semibold">{q.difficulty}</legend>
+            <div className="flex flex-wrap gap-2">
+              {DIFFS.map((d) => {
+                const c = countFor((r) => r.difficulty === d);
+                return (
+                  <button key={d} type="button" onClick={() => setDiffs(toggle(diffs, d))} className={chip(diffs.includes(d), !c)}>
+                    {q.levels[d]} <span className={muted(diffs.includes(d))}>{n(c)}</span>
+                  </button>
+                );
+              })}
+            </div>
+          </fieldset>
+        </div>
+
+        <div className="grid gap-5 border-t border-border pt-5 sm:grid-cols-2">
+          <fieldset>
+            <legend className="mb-2.5 text-sm font-semibold">{t.quizCount}</legend>
+            <div className="flex flex-wrap gap-2">
+              {SIZES.map((s) => (
+                <button key={s} type="button" onClick={() => setCount(s)} className={cn(chip(count === s, s > available && s !== SIZES[0]), "min-w-12 justify-center")}>
+                  {n(s)}
+                </button>
+              ))}
+            </div>
+          </fieldset>
+          <fieldset>
+            <legend className="mb-2.5 text-sm font-semibold">{t.quizPace}</legend>
+            <div className="flex flex-wrap gap-2">
+              {PACES.map((s) => (
+                <button key={s} type="button" onClick={() => setPace(s)} className={chip(pace === s)}>
+                  {s ? (
+                    <>
+                      <Timer className="size-3.5" /> {n(s)} {t.seconds}
+                    </>
+                  ) : (
+                    <>
+                      <Clock className="size-3.5" /> {q.noTimer}
+                    </>
+                  )}
+                </button>
+              ))}
+            </div>
+          </fieldset>
+        </div>
+
+        <label className="flex cursor-pointer items-center justify-between gap-3 border-t border-border pt-5 text-sm font-medium">
+          <span className="flex items-center gap-2">
+            <Shuffle className="size-4" /> {q.shuffle}
+          </span>
+          <input type="checkbox" checked={shuffle} onChange={(e) => setShuffle(e.target.checked)} className="size-5 accent-[var(--primary)]" />
+        </label>
       </div>
-      <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border pt-5">
-        <p className="text-sm text-muted-foreground">
-          {formatNumber(available, locale)} {t.available} · {formatNumber(Math.ceil((Math.min(count, available) * pace) / 60), locale)} {t.minutes}
-        </p>
-        <button type="button" onClick={start} disabled={busy || available < 5} className="inline-flex items-center gap-2 rounded-full bg-primary px-6 py-3 font-semibold text-primary-foreground disabled:opacity-50">
-          {busy ? <Loader2 className="size-4 animate-spin" /> : <Shuffle className="size-4" />} {busy ? t.starting : t.startQuiz}
-        </button>
+
+      <div className="sticky bottom-3 z-10 flex flex-col gap-3 rounded-3xl border border-border bg-card/95 p-4 shadow-float backdrop-blur sm:flex-row sm:items-center sm:justify-between">
+        <div className="min-w-0">
+          <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">{q.summaryTitle}</p>
+          <p className="font-semibold">
+            {q.summaryQuestions.replace("{n}", n(total))} · {pace ? q.summaryTime.replace("{m}", n(minutes)) : q.summaryUntimed}
+          </p>
+          <p className="text-xs text-muted-foreground">
+            {n(available)} {t.available}
+            {available < 3 && <span className="text-danger"> — {q.tooFew}</span>}
+          </p>
+        </div>
+        <div className="flex gap-2">
+          <button type="button" onClick={reset} className="inline-flex h-12 items-center gap-1.5 rounded-full border border-border px-4 text-sm font-semibold hover:bg-muted">
+            <RotateCcw className="size-4" /> <span className="hidden sm:inline">{q.reset}</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => start()}
+            disabled={busy || available < 3}
+            className="inline-flex h-12 flex-1 items-center justify-center gap-2 rounded-full bg-primary px-6 font-semibold text-primary-foreground disabled:opacity-50 sm:flex-none"
+          >
+            {busy ? <Loader2 className="size-4 animate-spin" /> : <Shuffle className="size-4" />} {busy ? t.starting : t.startQuiz}
+          </button>
+        </div>
       </div>
       {error && <p className="rounded-2xl bg-danger-soft px-4 py-3 text-sm text-danger">{error}</p>}
     </div>

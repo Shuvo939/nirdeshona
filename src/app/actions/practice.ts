@@ -42,3 +42,34 @@ export async function toggleQuestionBookmark(questionId: string): Promise<{ save
   await db.insert(questionBookmarks).values({ userId: user.id, questionId }).onConflictDoNothing();
   return { saved: true };
 }
+
+/** Remove a question from the saved list (no other checks needed: it's the student's own row). */
+export async function unsaveQuestion(questionId: string): Promise<{ ok?: true; error?: string }> {
+  let user;
+  try {
+    user = await actionUser("student");
+  } catch (e) {
+    if (e instanceof ActionError) return { error: "unauthorized" };
+    throw e;
+  }
+  if (!z.uuid().safeParse(questionId).success) return { error: "invalid" };
+  await db.delete(questionBookmarks).where(and(eq(questionBookmarks.userId, user.id), eq(questionBookmarks.questionId, questionId)));
+  return { ok: true };
+}
+
+/** The student's own revision note on a saved question. */
+export async function saveQuestionNote(questionId: string, note: string): Promise<{ ok?: true; error?: string }> {
+  let user;
+  try {
+    user = await actionUser("student");
+  } catch (e) {
+    if (e instanceof ActionError) return { error: "unauthorized" };
+    throw e;
+  }
+  if (!z.uuid().safeParse(questionId).success) return { error: "invalid" };
+  await db
+    .update(questionBookmarks)
+    .set({ note: note.trim().slice(0, 1000) || null })
+    .where(and(eq(questionBookmarks.userId, user.id), eq(questionBookmarks.questionId, questionId)));
+  return { ok: true };
+}

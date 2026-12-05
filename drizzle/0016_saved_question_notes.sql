@@ -1,0 +1,1 @@
+ALTER TABLE "question_bookmarks" ADD COLUMN "note" text;

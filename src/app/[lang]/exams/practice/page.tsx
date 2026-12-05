@@ -16,10 +16,10 @@ export const metadata: Metadata = { robots: { index: false } };
 export default async function PracticeBuilder({ params }: PageProps<"/[lang]/exams/practice">) {
   const { lang } = await params;
   if (!isLocale(lang)) notFound();
-  await requireUser(lang, `/${lang}/exams/practice`);
+  const user = await requireUser(lang, `/${lang}/exams/practice`);
   const t = getDict(lang);
   const bn = lang === "bn";
-  const opts = await customQuizOptions(lang).catch(() => []);
+  const opts = await customQuizOptions(lang, user.id).catch(() => []);
   return (
     <>
       <PageHero
@@ -32,11 +32,17 @@ export default async function PracticeBuilder({ params }: PageProps<"/[lang]/exa
           </IconArt>
         }
       />
-      <div className="mx-auto max-w-3xl px-4">
+      <div className="mx-auto max-w-3xl px-4 pb-6">
         <QuizBuilder
           locale={lang}
           t={t.exams}
-          options={opts.map((o) => ({ levelId: o.levelId, levelName: bn ? o.levelBn : o.levelEn, subjectId: o.subjectId, subjectName: bn ? o.subjectBn : o.subjectEn, n: o.n }))}
+          q={t.quiz}
+          rows={opts.map((o) => ({
+            ...o,
+            levelName: bn ? o.levelBn : (o.levelEn ?? o.levelBn),
+            subjectName: bn ? o.subjectBn : (o.subjectEn ?? o.subjectBn),
+            chapterName: bn ? o.chapterBn : (o.chapterEn ?? o.chapterBn),
+          }))}
         />
       </div>
     </>

@@ -1,14 +1,19 @@
 import { z } from "zod";
 
 import { getSessionUser } from "@/lib/auth/session";
-import { CUSTOM_SIZES, createCustomQuiz } from "@/lib/exam/custom";
+import { CUSTOM_DIFFICULTIES, CUSTOM_PACES, CUSTOM_SIZES, CUSTOM_SOURCES, CUSTOM_TYPES, createCustomQuiz } from "@/lib/exam/custom";
 import { errorResponse, json, sameOrigin } from "@/lib/http";
 
 const Body = z.object({
   levelId: z.uuid().nullable().optional(),
-  subjectId: z.uuid().nullable().optional(),
+  subjectIds: z.array(z.uuid()).max(40).optional(),
+  chapterIds: z.array(z.uuid()).max(100).optional(),
+  types: z.array(z.enum(CUSTOM_TYPES)).max(CUSTOM_TYPES.length).optional(),
+  difficulties: z.array(z.enum(CUSTOM_DIFFICULTIES)).max(3).optional(),
+  source: z.enum(CUSTOM_SOURCES).optional(),
   count: z.number().int().refine((n) => (CUSTOM_SIZES as readonly number[]).includes(n)),
-  secondsPerQuestion: z.number().int().min(20).max(180),
+  secondsPerQuestion: z.number().int().refine((n) => (CUSTOM_PACES as readonly number[]).includes(n)),
+  shuffleOptions: z.boolean().optional(),
   locale: z.enum(["bn", "en"]),
 });
 

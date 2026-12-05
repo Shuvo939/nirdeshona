@@ -6,7 +6,7 @@ import { ThemeMenu } from "@/components/theme/theme";
 import { Icon } from "@/components/ui/icon";
 import { mainNav } from "@/config/site";
 import { getNavTree, type NavSection } from "@/lib/content/queries";
-import type { Locale } from "@/lib/i18n/config";
+import { formatNumber, type Locale } from "@/lib/i18n/config";
 import { getDict } from "@/lib/i18n/dict";
 import { href } from "@/lib/utils";
 
@@ -111,6 +111,7 @@ export async function Header({ locale }: { locale: Locale }) {
                   admin: t.nav.admin,
                   brand: t.brand,
                   shell: t.shell,
+                  legal: { privacy: t.footer.privacyShort, terms: t.footer.termsShort, copyright: `© ${formatNumber(new Date().getFullYear(), locale)} ${t.brand}. ${t.footer.rights}` },
                 }}
               />
             </div>
@@ -119,7 +120,7 @@ export async function Header({ locale }: { locale: Locale }) {
               className="flex shrink-0 items-center"
               aria-label={t.brand}
             >
-              <BrandLogo className="h-8 -translate-y-[5px] sm:h-9 sm:-translate-y-1.5" alt={t.brand} />
+              <BrandLogo className="h-10" alt={t.brand} />
             </Link>
           </div>
 
@@ -196,6 +197,7 @@ export async function Header({ locale }: { locale: Locale }) {
                   title: t.community.notifications,
                   empty: t.community.noNotifications,
                   markAll: t.community.markAllRead,
+                  viewAll: t.community.viewAll,
                 },
               }}
             />

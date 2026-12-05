@@ -11,7 +11,7 @@ import { cn } from "@/lib/utils";
 type Item = { id: string; kind: string; title: string; body: string | null; href: string | null; read: boolean; createdAt: string };
 const icons: Record<string, typeof Bell> = { comment_reply: MessageSquare, result_ready: ClipboardCheck, message: Mail };
 
-export function NotificationBell({ locale, unread, labels }: { locale: Locale; unread: number; labels: { title: string; empty: string; markAll: string } }) {
+export function NotificationBell({ locale, unread, labels }: { locale: Locale; unread: number; labels: { title: string; empty: string; markAll: string; viewAll?: string } }) {
   const [open, setOpen] = useState(false);
   const [items, setItems] = useState<Item[] | null>(null);
   const [count, setCount] = useState(unread);
@@ -113,6 +113,11 @@ export function NotificationBell({ locale, unread, labels }: { locale: Locale; u
               </ul>
             )}
           </div>
+          {labels.viewAll && (
+            <Link href={`/${locale}/dashboard/notifications`} onClick={() => setOpen(false)} className="block border-t border-border px-4 py-3 text-center text-sm font-semibold hover:bg-muted">
+              {labels.viewAll} →
+            </Link>
+          )}
         </div>
       )}
     </div>

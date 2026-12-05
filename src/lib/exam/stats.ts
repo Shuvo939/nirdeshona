@@ -168,16 +168,44 @@ export async function myAttemptsAt(examId: string, userId: string) {
 }
 
 /** Saved questions with their answers and explanations (the student has already seen them in a result). */
-export async function savedQuestions(userId: string) {
-  const rows = await db.execute<{ id: string; type: string; stem: string; explanation: string | null; created_at: string; options: { text: string; correct: boolean }[] | null; accepted: string[] | null; numeric: number | null; model: string | null }>(sql`
-    select q.id, q.type, q.stem, q.explanation, b.created_at::text,
+export type SavedQuestion = {
+  id: string;
+  type: string;
+  stem: string;
+  explanation: string | null;
+  created_at: string;
+  options: { text: string; correct: boolean }[] | null;
+  accepted: string[] | null;
+  numeric: number | null;
+  model: string | null;
+  note: string | null;
+  difficulty: string;
+  subject_id: string | null;
+  subject_bn: string | null;
+  subject_en: string | null;
+  level_bn: string | null;
+  level_en: string | null;
+  chapter_bn: string | null;
+  chapter_en: string | null;
+  wrong: boolean;
+};
+
+/** Saved questions with their answer, labels, the student's note and whether they got it wrong before. */
+export async function savedQuestions(userId: string): Promise<SavedQuestion[]> {
+  const rows = await db.execute<SavedQuestion>(sql`
+    select q.id, q.type::text as type, q.stem, q.explanation, b.created_at::text, b.note, q.difficulty::text as difficulty,
+      s.id as subject_id, s.name_bn as subject_bn, s.name_en as subject_en, l.name_bn as level_bn, l.name_en as level_en, c.name_bn as chapter_bn, c.name_en as chapter_en,
       (select json_agg(json_build_object('text', o.text, 'correct', o.is_correct) order by o.sort) from question_options o where o.question_id = q.id) as options,
       k.accepted, k.numeric_value as numeric,
-      (select r.model_answer from rubrics r where r.question_id = q.id order by r.version desc limit 1) as model
+      (select r.model_answer from rubrics r where r.question_id = q.id order by r.version desc limit 1) as model,
+      coalesce((select bool_or(aa.status = 'graded' and coalesce(aa.score, 0) < aa.max_score) from attempt_answers aa join exam_attempts ea on ea.id = aa.attempt_id where ea.user_id = ${userId} and aa.question_id = q.id), false) as wrong
     from question_bookmarks b
     join questions q on q.id = b.question_id
+    left join subjects s on s.id = q.subject_id
+    left join levels l on l.id = q.level_id
+    left join chapters c on c.id = q.chapter_id
     left join answer_keys k on k.question_id = q.id
     where b.user_id = ${userId}
-    order by b.created_at desc limit 200`);
+    order by b.created_at desc limit 500`);
   return [...rows];
 }
