@@ -88,6 +88,9 @@ type Ctx = {
   toggleOriginal: (id: string) => void;
   requestTranslation: (id: string) => void;
   onReply: (c: CommentItem) => void;
+  /** The comment whose Reply button is now "Cancel" (its reply box is open). */
+  replyingTo: string | null;
+  onCancelReply: () => void;
   onReact: (c: CommentItem, r: Reaction | null) => void;
   onEdit: (c: CommentItem, text: string) => Promise<boolean>;
   onDelete: (c: CommentItem) => void;
@@ -109,6 +112,7 @@ function Composer({
   autoFocus,
   onSubmit,
   onCancel,
+  hideCancel,
 }: {
   viewer: Me;
   placeholder: string;
@@ -119,6 +123,8 @@ function Composer({
   autoFocus?: boolean;
   onSubmit: (text: string) => Promise<boolean>;
   onCancel?: () => void;
+  /** Esc still cancels, but no Cancel link under the box (the Reply button turned into Cancel). */
+  hideCancel?: boolean;
 }) {
   const [text, setText] = useState(initial);
   const [busy, setBusy] = useState(false);
@@ -182,7 +188,7 @@ function Composer({
             {busy ? <Loader2 className="size-[18px] animate-spin" /> : <SendHorizontal className="size-[18px]" />}
           </button>
         </div>
-        {onCancel && (
+        {onCancel && !hideCancel && (
           <button type="button" onClick={onCancel} className="ml-4 mt-1 text-xs font-semibold text-muted-foreground hover:text-foreground">
             {cancelLabel}
           </button>
@@ -352,7 +358,8 @@ function Row({ c, ctx, isReply }: { c: CommentItem; ctx: Ctx; isReply: boolean }
   }
 
   const foreign = !removed && c.locale !== ctx.locale;
-  const showOriginal = ctx.original.has(c.id) || !c.translation;
+  // Comments stay in their own language until the reader asks for a translation.
+  const showOriginal = !ctx.original.has(c.id) || !c.translation;
   const text = foreign && !showOriginal ? c.translation! : c.body;
   const when = new Date(c.createdAt);
   const item = "flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-left text-sm transition hover:bg-muted";
@@ -450,7 +457,7 @@ function Row({ c, ctx, isReply }: { c: CommentItem; ctx: Ctx; isReply: boolean }
           {foreign && (
             <p className="mt-1.5 flex flex-wrap items-center gap-x-1.5 text-xs text-muted-foreground">
               <Languages className="size-3.5" />
-              {c.translation ? (
+              {c.translation && !showOriginal ? (
                 <>
                   {!showOriginal && <span>{L.translatedFrom[c.locale === "en" ? "en" : "bn"]} ·</span>}
                   <button type="button" onClick={() => ctx.toggleOriginal(c.id)} className="font-semibold hover:text-foreground hover:underline">
@@ -459,8 +466,8 @@ function Row({ c, ctx, isReply }: { c: CommentItem; ctx: Ctx; isReply: boolean }
                 </>
               ) : ctx.translating.has(c.id) ? (
                 <span>{L.translating}</span>
-              ) : ctx.canTranslate ? (
-                <button type="button" onClick={() => ctx.requestTranslation(c.id)} className="font-semibold hover:text-foreground hover:underline">
+              ) : c.translation || ctx.canTranslate ? (
+                <button type="button" onClick={() => (c.translation ? ctx.toggleOriginal(c.id) : ctx.requestTranslation(c.id))} className="font-semibold hover:text-foreground hover:underline">
                   {L.seeTranslation}
                 </button>
               ) : null}
@@ -473,10 +480,13 @@ function Row({ c, ctx, isReply }: { c: CommentItem; ctx: Ctx; isReply: boolean }
             <ReactButton c={c} ctx={ctx} />
             <button
               type="button"
-              onClick={() => ctx.onReply(c)}
-              className="inline-flex h-8 items-center rounded-full px-2.5 text-[13px] font-semibold text-muted-foreground transition hover:bg-muted hover:text-foreground"
+              onClick={() => (ctx.replyingTo === c.id ? ctx.onCancelReply() : ctx.onReply(c))}
+              className={cn(
+                "inline-flex h-8 items-center rounded-full px-2.5 text-[13px] font-semibold transition hover:bg-muted",
+                ctx.replyingTo === c.id ? "text-foreground" : "text-muted-foreground hover:text-foreground",
+              )}
             >
-              {L.reply}
+              {ctx.replyingTo === c.id ? L.cancel : L.reply}
             </button>
             <span className="flex-1" />
             {c.reactions.total > 0 && (
@@ -484,10 +494,10 @@ function Row({ c, ctx, isReply }: { c: CommentItem; ctx: Ctx; isReply: boolean }
                 type="button"
                 onClick={() => ctx.onReactors(c)}
                 aria-label={`${L.reactionsTitle}: ${formatNumber(c.reactions.total, ctx.locale)}`}
-                className="-mt-4 inline-flex items-center gap-1 rounded-full border border-border bg-card py-0.5 pl-0.5 pr-2 text-xs text-muted-foreground shadow-soft hover:text-foreground"
+                className="inline-flex h-8 items-center gap-1.5 rounded-full px-1.5 text-[13px] font-medium text-muted-foreground transition hover:bg-muted hover:text-foreground"
               >
-                <ReactionStack kinds={c.reactions.top} size={16} />
-                {c.reactions.total > 1 && <span>{formatNumber(c.reactions.total, ctx.locale)}</span>}
+                {c.reactions.total > 1 && <span className="tabular-nums">{formatNumber(c.reactions.total, ctx.locale)}</span>}
+                <ReactionStack kinds={c.reactions.top} size={20} />
               </button>
             )}
           </div>
@@ -596,11 +606,7 @@ export function CommentThread({
       const text = res.translations?.[id];
       if (text) {
         setItems((prev) => prev && prev.map((c) => (c.id === id ? { ...c, translation: text } : c)));
-        setOriginal((s) => {
-          const n = new Set(s);
-          n.delete(id);
-          return n;
-        });
+        setOriginal((s) => new Set(s).add(id));
       } else toast(L.translateFailed);
     },
     [locale, L.translateFailed],
@@ -720,6 +726,8 @@ export function CommentThread({
         else n.add(id);
         return n;
       }),
+    replyingTo: replyTo?.targetId ?? null,
+    onCancelReply: () => setReplyTo(null),
     onReply: (c) => {
       if (!viewer) return needLogin();
       const rootId = c.parentId ?? c.id;
@@ -774,11 +782,17 @@ export function CommentThread({
 
   return (
     <section ref={box} id="comments" className="scroll-mt-24" aria-labelledby="comments-title">
-      <div className="mb-4 flex items-center justify-between gap-3">
-        <h2 id="comments-title" className="flex items-center gap-2 font-display text-xl text-brand-deep">
-          <MessageCircle className="size-5 text-primary" /> {title ?? L.comments}
-          {total > 0 && <span className="rounded-full bg-secondary px-2.5 py-0.5 font-sans text-sm font-semibold text-primary">{n(total)}</span>}
-        </h2>
+      <div className={cn("flex items-center justify-between gap-3", (title || roots.length > 1) && "mb-3")}>
+        {title ? (
+          <h2 id="comments-title" className="flex items-center gap-2 font-display text-xl">
+            <MessageCircle className="size-5" /> {title}
+            {total > 0 && <span className="rounded-full bg-muted px-2.5 py-0.5 font-sans text-sm font-semibold">{n(total)}</span>}
+          </h2>
+        ) : (
+          <h2 id="comments-title" className="sr-only">
+            {L.comments}
+          </h2>
+        )}
         {roots.length > 1 && (
           <label className="relative flex items-center">
             <span className="sr-only">{L.sortBy}</span>
@@ -799,7 +813,6 @@ export function CommentThread({
       {status === "ready" && viewer ? (
         <>
           <Composer viewer={viewer} placeholder={placeholder ?? L.placeholder} sendLabel={L.send} cancelLabel={L.cancel} onSubmit={(t) => submit(t, null, null, null)} />
-          <p className="ml-[3.25rem] mt-1.5 text-xs text-muted-foreground">{L.rules}</p>
         </>
       ) : status === "ready" ? (
         <div className="flex flex-col items-start gap-3 rounded-2xl border border-border bg-muted/50 p-4 sm:flex-row sm:items-center sm:justify-between">
@@ -839,7 +852,7 @@ export function CommentThread({
         <ul className="mt-6 flex flex-col gap-5">
           {roots.slice(0, visibleRoots).map((root) => {
             const thread = replies[root.id] ?? [];
-            const open = expanded[root.id] || thread.length <= 1;
+            const open = !!expanded[root.id];
             return (
               <li key={root.id}>
                 <Row c={root} ctx={ctx} isReply={false} />
@@ -864,6 +877,7 @@ export function CommentThread({
                         placeholder={replyTo.name ? L.replyTo.replace("{name}", replyTo.name) : L.replyPlaceholder}
                         sendLabel={L.send}
                         cancelLabel={L.cancel}
+                        hideCancel
                         onCancel={() => setReplyTo(null)}
                         onSubmit={async (t) => {
                           const ok = await submit(t, replyTo.targetId, root.id, replyTo.name);

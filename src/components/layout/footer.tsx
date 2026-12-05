@@ -1,4 +1,4 @@
-import { ArrowUpRight, ChevronUp, Globe2, Mail, MapPin } from "lucide-react";
+import { ArrowUpRight, Globe2, Mail, MapPin } from "lucide-react";
 import Link from "next/link";
 
 import { ThemeMenu } from "@/components/theme/theme";
@@ -10,6 +10,7 @@ import { formatNumber } from "@/lib/i18n/config";
 import { getDict } from "@/lib/i18n/dict";
 import { href } from "@/lib/utils";
 
+import { BackToTop } from "./back-to-top";
 import { BrandLogo } from "./brand";
 import { LangSwitch } from "./lang-switch";
 
@@ -204,7 +205,7 @@ export async function Footer({ locale }: { locale: Locale }) {
               © {formatNumber(year, locale)} {t.brand}. {t.footer.rights}.
             </p>
             <p className="mt-1 text-muted-foreground">
-              {S.builtIn} {t.ui.developedBy}{" "}
+              {t.ui.developedBy}{" "}
               <a
                 href="https://web.nirdeshona.com"
                 className="font-semibold text-foreground/80 hover:text-foreground"
@@ -213,7 +214,7 @@ export async function Footer({ locale }: { locale: Locale }) {
               </a>
             </p>
           </div>
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2 lg:min-w-[28rem]">
             <LangSwitch locale={locale} label={t.ui.language} up buttonClassName={iconBtn} />
             <ThemeMenu labels={{ theme: t.ui.theme, light: t.ui.light, dark: t.ui.dark, system: t.ui.system }} up buttonClassName={iconBtn} />
             <Link href={href(locale, "/privacy")} className="px-2.5 py-2 text-[0.95rem] text-muted-foreground transition hover:text-foreground">
@@ -222,9 +223,7 @@ export async function Footer({ locale }: { locale: Locale }) {
             <Link href={href(locale, "/terms")} className="px-2.5 py-2 text-[0.95rem] text-muted-foreground transition hover:text-foreground">
               {t.footer.termsShort}
             </Link>
-            <a href="#main" aria-label={S.backToTop} title={S.backToTop} className="grid h-11 w-12 place-items-center rounded-xl border border-border text-foreground/70 transition hover:bg-muted hover:text-foreground">
-              <ChevronUp className="size-5" />
-            </a>
+            <BackToTop label={S.backToTop} className="ml-auto grid h-11 w-12 shrink-0 place-items-center rounded-xl border border-border text-foreground/70 transition hover:bg-muted hover:text-foreground" />
           </div>
         </div>
       </div>

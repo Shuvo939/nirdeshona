@@ -35,6 +35,8 @@ export type SearchLabels = {
   open: string;
   anywhere: string;
   or: string;
+  clearAll: string;
+  remove: string;
 };
 export type QuickLink = { href: string; label: string; desc: string | null; icon: "section" | "exam" | "course" };
 
@@ -51,6 +53,13 @@ function readRecent(): string[] {
     return (JSON.parse(localStorage.getItem(RECENT_KEY) ?? "[]") as string[]).slice(0, 5);
   } catch {
     return [];
+  }
+}
+function writeRecent(list: string[]) {
+  try {
+    localStorage.setItem(RECENT_KEY, JSON.stringify(list));
+  } catch {
+    /* private mode */
   }
 }
 function saveRecent(q: string) {
@@ -214,10 +223,16 @@ export function SearchDialog({ locale, labels, quick = [] }: { locale: string; l
 
   const dialog = (
     <div className="fixed inset-0 z-[70] h-dvh w-screen" onKeyDown={onKey}>
-      <button type="button" aria-label={labels.close} onClick={close} className="animate-fade-in absolute inset-0 h-full w-full cursor-default bg-black/45 backdrop-blur-md" />
-      <div className="pointer-events-none relative flex h-full w-full justify-center px-3 pb-6 pt-[6vh] sm:px-4 sm:pt-[10vh]">
-        <div role="dialog" aria-modal="true" aria-label={labels.search} className="animate-menu-in pointer-events-auto flex h-fit max-h-full w-full max-w-2xl flex-col overflow-hidden rounded-3xl border border-border bg-card shadow-float">
-          <div className="flex items-center gap-3 border-b border-border px-4 sm:px-5">
+      <button type="button" aria-label={labels.close} onClick={close} className="animate-fade-in absolute inset-0 hidden h-full w-full cursor-default bg-black/45 backdrop-blur-md sm:block" />
+      {/* Phones: the whole screen. Larger screens: a floating panel. */}
+      <div className="pointer-events-none relative flex h-full w-full justify-center sm:px-4 sm:pb-6 sm:pt-[10vh]">
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label={labels.search}
+          className="animate-menu-in pointer-events-auto flex h-full w-full flex-col overflow-hidden bg-card pt-[env(safe-area-inset-top)] sm:h-fit sm:max-h-full sm:max-w-2xl sm:rounded-3xl sm:border sm:border-border sm:pt-0 sm:shadow-float"
+        >
+          <div className="flex shrink-0 items-center gap-3 border-b border-border px-4 sm:px-5">
             {busy ? <Loader2 className="size-5 shrink-0 animate-spin text-muted-foreground" /> : <Search className="size-5 shrink-0 text-muted-foreground" />}
             <input
               ref={input}
@@ -245,14 +260,41 @@ export function SearchDialog({ locale, labels, quick = [] }: { locale: string; l
           <div ref={list} className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-2">
             {!searching && recent.length > 0 && (
               <div className="px-2 pb-2 pt-1">
-                <p className="px-2 py-1.5 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">{labels.recent}</p>
-                <div className="flex flex-wrap gap-1.5 px-2">
-                  {recent.map((r) => (
-                    <button key={r} type="button" onClick={() => setQ(r)} className="inline-flex items-center gap-1.5 rounded-full border border-border px-3 py-1 text-xs text-muted-foreground transition hover:bg-muted hover:text-foreground">
-                      <Clock className="size-3" /> {r}
-                    </button>
-                  ))}
+                <div className="flex items-center justify-between px-2 py-1.5">
+                  <p className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">{labels.recent}</p>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      writeRecent([]);
+                      setRecent([]);
+                    }}
+                    className="rounded-md px-1.5 py-0.5 text-xs font-medium text-muted-foreground hover:bg-muted hover:text-foreground"
+                  >
+                    {labels.clearAll}
+                  </button>
                 </div>
+                <ul className="flex flex-col">
+                  {recent.map((r) => (
+                    <li key={r} className="group flex items-center rounded-xl transition hover:bg-muted">
+                      <button type="button" onClick={() => setQ(r)} className="flex min-w-0 flex-1 items-center gap-3 px-2.5 py-2 text-left text-sm">
+                        <Clock className="size-4 shrink-0 text-muted-foreground" />
+                        <span className="truncate">{r}</span>
+                      </button>
+                      <button
+                        type="button"
+                        aria-label={`${labels.remove}: ${r}`}
+                        onClick={() => {
+                          const next = recent.filter((x) => x !== r);
+                          writeRecent(next);
+                          setRecent(next);
+                        }}
+                        className="mr-1 grid size-8 shrink-0 place-items-center rounded-lg text-muted-foreground hover:bg-card hover:text-foreground"
+                      >
+                        <X className="size-4" />
+                      </button>
+                    </li>
+                  ))}
+                </ul>
               </div>
             )}
 

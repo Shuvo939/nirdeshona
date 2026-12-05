@@ -112,20 +112,44 @@ function createAuth() {
     hooks: {
       before: createAuthMiddleware(async (ctx) => {
         if (!CAPTCHA_PATHS.has(ctx.path)) return;
+        // Calls made by our own server code (e.g. an admin sending a reset link) have no browser request.
+        if (!ctx.request) return;
         const ok = await verifyCaptcha(ctx.headers?.get("x-captcha-token"), ctx.headers?.get("x-captcha-answer"));
         if (!ok) throw new APIError("BAD_REQUEST", { message: "CAPTCHA_FAILED", code: "CAPTCHA_FAILED" });
+        // Tell a blocked account why it can't sign in (instead of "wrong password").
+        const email = typeof (ctx.body as { email?: unknown } | undefined)?.email === "string" ? (ctx.body as { email: string }).email.trim().toLowerCase() : null;
+        if (email && ctx.path !== "/sign-up/email" && ctx.path !== "/request-password-reset") {
+          const { eq } = await import("drizzle-orm");
+          const [u] = await db.select({ banned: schema.users.banned, until: schema.users.banExpires }).from(schema.users).where(eq(schema.users.email, email)).catch(() => []);
+          if (u?.banned && (!u.until || u.until.getTime() > Date.now())) throw new APIError("FORBIDDEN", { message: "ACCOUNT_BLOCKED", code: "ACCOUNT_BLOCKED" });
+        }
       }),
     },
 
     databaseHooks: {
       session: {
         create: {
+          // A blocked account can't start a session (a temporary block lifts itself when it ends).
+          async before(session) {
+            const { eq } = await import("drizzle-orm");
+            const [u] = await db
+              .select({ banned: schema.users.banned, until: schema.users.banExpires })
+              .from(schema.users)
+              .where(eq(schema.users.id, session.userId))
+              .catch(() => []);
+            if (!u?.banned) return;
+            if (u.until && u.until.getTime() <= Date.now()) {
+              await db.update(schema.users).set({ banned: false, banReason: null, bannedAt: null, banExpires: null }).where(eq(schema.users.id, session.userId));
+              return;
+            }
+            return false;
+          },
           async after(session, ctx) {
             const { eq } = await import("drizzle-orm");
             // Signing in with an e-mailed code already proves the inbox: no second staff code.
             const viaCode = ctx?.path === "/sign-in/email-otp";
             const [prev] = await db
-              .select({ email: schema.users.email, name: schema.users.name, locale: schema.users.locale, last: schema.users.lastSignInAt })
+              .select({ email: schema.users.email, name: schema.users.name, locale: schema.users.locale, last: schema.users.lastSignInAt, role: schema.users.role })
               .from(schema.users)
               .where(eq(schema.users.id, session.userId))
               .catch(() => []);
@@ -134,8 +158,9 @@ function createAuth() {
               .set({ lastSignInAt: new Date() })
               .where(eq(schema.users.id, session.userId))
               .catch(() => {});
-            // Security notice for every sign-in after the first one.
-            if (prev?.last) await newSignInEmail(prev, session.userAgent).catch(() => {});
+            // Security notice for staff only, and only the first time a device is seen.
+            const fresh = await rememberDevice(session.userId, session.userAgent).catch(() => false);
+            if (fresh && prev?.last && prev.role !== "student") await newSignInEmail(prev, session.userAgent).catch(() => {});
             if (viaCode) await db.update(schema.sessions).set({ twoFactorVerifiedAt: new Date() }).where(eq(schema.sessions.id, session.id)).catch(() => {});
           },
         },
@@ -164,6 +189,22 @@ function createAuth() {
       nextCookies(), // must stay last
     ],
   });
+}
+
+/** Records the browser + OS of a sign-in; true when this account hasn't used it before. */
+async function rememberDevice(userId: string, ua: string | null | undefined): Promise<boolean> {
+  const { describeAgent } = await import("@/lib/account/security");
+  const { sql } = await import("drizzle-orm");
+  const d = describeAgent(ua);
+  const label = `${d.browser} · ${d.device}`;
+  const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(label.toLowerCase()));
+  const deviceKey = [...new Uint8Array(digest)].slice(0, 16).map((b) => b.toString(16).padStart(2, "0")).join("");
+  const rows = await db
+    .insert(schema.knownDevices)
+    .values({ userId, deviceKey, label })
+    .onConflictDoUpdate({ target: [schema.knownDevices.userId, schema.knownDevices.deviceKey], set: { lastSeen: new Date() } })
+    .returning({ isNew: sql<boolean>`(xmax = 0)` });
+  return !!rows[0]?.isNew;
 }
 
 async function newSignInEmail(user: { email: string; name: string; locale: string }, ua: string | null | undefined) {

@@ -163,7 +163,7 @@ export function PostReactions({
 
   return (
     <section id="reactions" aria-label={labels.reactionsTitle} className="scroll-mt-24">
-      <div className="flex min-h-11 items-center justify-between gap-3 px-1 text-sm text-muted-foreground">
+      <div className="flex min-h-11 items-center justify-between gap-3 text-sm text-muted-foreground">
         {total > 0 ? (
           <button
             type="button"

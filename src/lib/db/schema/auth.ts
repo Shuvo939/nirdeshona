@@ -1,4 +1,4 @@
-import { boolean, index, integer, pgEnum, pgTable, text, timestamp, uuid } from "drizzle-orm/pg-core";
+import { boolean, index, integer, pgEnum, pgTable, primaryKey, text, timestamp, uuid } from "drizzle-orm/pg-core";
 
 /*
  * Better Auth tables (users, sessions, accounts, verifications).
@@ -16,6 +16,12 @@ export const users = pgTable("users", {
   role: userRole().notNull().default("student"),
   locale: text().notNull().default("bn"),
   banned: boolean().notNull().default(false),
+  banReason: text(),
+  bannedAt: timestamp({ withTimezone: true }),
+  // A temporary block ends by itself at this time (null = until lifted).
+  banExpires: timestamp({ withTimezone: true }),
+  // Private note staff keep about the account (never shown to the user).
+  staffNote: text(),
   lastSignInAt: timestamp({ withTimezone: true }),
   createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
   updatedAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
@@ -114,3 +120,21 @@ export const accountDeletions = pgTable("account_deletions", {
   note: text(),
   createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
 });
+
+/**
+ * Devices (browser + OS) an account has signed in from. Staff get a security e-mail only the first
+ * time a sign-in comes from a device that isn't listed here.
+ */
+export const knownDevices = pgTable(
+  "known_devices",
+  {
+    userId: text()
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    deviceKey: text().notNull(),
+    label: text(),
+    firstSeen: timestamp({ withTimezone: true }).notNull().defaultNow(),
+    lastSeen: timestamp({ withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [primaryKey({ columns: [t.userId, t.deviceKey] })],
+);

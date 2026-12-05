@@ -116,8 +116,8 @@ export default async function ArticlePage({ params }: PageProps<"/[lang]/[sectio
             )}
           </div>
           {/* One line: reading time and views on the left, save and ⋮ on the right. */}
-          <div className="-mx-1 flex items-center justify-between gap-2 border-y border-border py-1.5">
-            <div className="flex min-w-0 items-center gap-4 px-1 text-sm text-muted-foreground">
+          <div className="flex items-center justify-between gap-2 border-y border-border py-1.5">
+            <div className="flex min-w-0 items-center gap-4 text-sm text-muted-foreground">
               <span className="flex shrink-0 items-center gap-1.5">
                 <Clock className="size-4" /> {formatNumber(article.readingMinutes, locale)} {t.section.minutes}
               </span>

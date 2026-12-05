@@ -5,13 +5,12 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 
 import type { Me } from "@/components/account/account-provider";
-import { ThemePills, type ThemeLabels } from "@/components/theme/theme";
+import type { ThemeLabels } from "@/components/theme/theme";
 import { Overlay } from "@/components/ui/sheet";
 import { UserAvatar } from "@/components/ui/user-avatar";
 import { authClient } from "@/lib/auth/client";
 import { cn } from "@/lib/utils";
 
-import { LangPills } from "./lang-switch";
 
 export type UserMenuLabels = {
   myAccount: string;
@@ -153,13 +152,6 @@ export function UserMenu({ user, locale, labels }: { user: Me; locale: string; l
               ))}
             </div>
 
-            <div className="mt-1.5 border-t border-border px-1 pb-1 pt-3">
-              <p className="mb-2 px-1.5 text-[11px] font-bold uppercase tracking-[0.14em] text-muted-foreground">{M.preferences}</p>
-              <div className="flex flex-wrap items-center gap-2">
-                <LangPills locale={locale} label={labels.language} />
-                <ThemePills labels={labels.theme} />
-              </div>
-            </div>
           </div>
 
           <div className="shrink-0 border-t border-border p-2">

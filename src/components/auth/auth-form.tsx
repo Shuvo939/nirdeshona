@@ -209,7 +209,7 @@ function CodeSignIn({ locale, t, onSignedIn }: { locale: string; t: T; onSignedI
     const { error } = await authClient.emailOtp.sendVerificationOtp({ email: email.trim(), type: "sign-in" }, { headers: captcha.current?.headers() });
     setBusy(false);
     captcha.current?.reset();
-    if (error) return setError(isCaptchaError(error) ? t.captchaWrong : error.status === 429 ? t.tooMany : t.error);
+    if (error) return setError(isCaptchaError(error) ? t.captchaWrong : error.code === "ACCOUNT_BLOCKED" || error.message === "ACCOUNT_BLOCKED" ? t.blocked : error.status === 429 ? t.tooMany : t.error);
     setSent(true);
     setLeft(60);
   }
@@ -329,6 +329,7 @@ export function AuthForm({
     if (!error) return signedIn();
     setBusy(false);
     captcha.current?.reset(); // each challenge works once
+    if (error.code === "ACCOUNT_BLOCKED" || error.message === "ACCOUNT_BLOCKED") return setError(t.blocked);
     if (error.status === 403) {
       setUnverified(email);
       setDone(t.notVerified);

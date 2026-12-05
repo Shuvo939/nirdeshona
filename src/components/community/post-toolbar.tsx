@@ -123,7 +123,7 @@ export function PostToolbar({
   };
 
   return (
-    <div className="flex shrink-0 items-center gap-0.5">
+    <div className="-mr-2 flex shrink-0 items-center gap-0.5">
       <button
         type="button"
         onClick={onSave}

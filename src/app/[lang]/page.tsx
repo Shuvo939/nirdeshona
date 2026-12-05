@@ -75,31 +75,31 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
       {/* ------------------------------------------------------------ hero */}
       <section className="relative isolate overflow-hidden">
         <Blueprint />
-        <div className="relative mx-auto max-w-6xl px-4 pb-12 pt-8 sm:pb-16 sm:pt-14">
+        <div className="relative mx-auto max-w-6xl px-4 pb-8 pt-5 sm:pb-16 sm:pt-14">
           <div className="grid items-center gap-8 lg:grid-cols-[1.1fr_0.9fr] lg:gap-10">
             <div className="text-center lg:text-left">
-              <span className="inline-flex items-center gap-2 rounded-full border border-primary/15 bg-card/80 px-3.5 py-1.5 text-sm font-medium text-primary shadow-soft">
+              <span className="inline-flex items-center gap-2 rounded-full border border-border bg-card/80 px-3 py-1 text-xs font-medium shadow-soft sm:px-3.5 sm:py-1.5 sm:text-sm">
                 <span className="size-1.5 rounded-full bg-accent" /> {t.home.eyebrow}
               </span>
-              <h1 className="mx-auto mt-5 max-w-3xl text-[2.15rem] leading-[1.25] text-brand-deep sm:text-5xl sm:leading-[1.2] lg:mx-0">{t.home.heroTitle}</h1>
-              <p className="mx-auto mt-4 max-w-2xl text-base leading-relaxed text-muted-foreground sm:text-lg lg:mx-0">{t.home.heroText}</p>
-              <div className="mx-auto mt-7 max-w-xl lg:mx-0">
+              <h1 className="mx-auto mt-4 whitespace-nowrap text-[clamp(1.65rem,8.2vw,3.6rem)] leading-[1.2] sm:mt-5 lg:mx-0">{t.home.heroTitle}</h1>
+              <p className="mx-auto mt-3 max-w-2xl text-[0.95rem] leading-relaxed text-muted-foreground sm:mt-4 sm:text-lg lg:mx-0">{t.home.heroText}</p>
+              <div className="mx-auto mt-5 max-w-xl sm:mt-7 lg:mx-0">
                 <SearchBar placeholder={t.ui.searchPlaceholder} large />
               </div>
-              <div className="mt-5 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-sm text-muted-foreground lg:justify-start">
+              <div className="mt-4 flex flex-wrap items-center justify-center gap-x-4 gap-y-1.5 text-[13px] text-muted-foreground sm:mt-5 sm:gap-x-5 sm:text-sm lg:justify-start">
                 {t.home.trust.map((x) => (
                   <span key={x} className="inline-flex items-center gap-1.5">
-                    <CheckCircle2 className="size-4 text-primary" /> {x}
+                    <CheckCircle2 className="size-4" /> {x}
                   </span>
                 ))}
               </div>
             </div>
-            <div className="mx-auto w-full max-w-[18rem] sm:max-w-md lg:max-w-none">
+            <div className="mx-auto hidden w-full max-w-md md:block lg:max-w-none">
               <HeroArt />
             </div>
           </div>
 
-          <nav aria-label={t.home.quick} className="mx-auto mt-10 grid max-w-4xl grid-cols-4 gap-2 sm:gap-3 lg:grid-cols-8">
+          <nav aria-label={t.home.quick} className="mx-auto mt-6 grid max-w-4xl grid-cols-4 gap-2 sm:mt-10 sm:gap-3 lg:grid-cols-8">
             {quick.map((q) => (
               <Link
                 key={q.href}
@@ -145,7 +145,7 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
       </section>
 
       {/* ------------------------------------------------------------ pillars */}
-      <section id="pillars" className="mx-auto mt-20 max-w-6xl scroll-mt-24 px-4">
+      <section id="pillars" className="mx-auto mt-12 max-w-6xl scroll-mt-24 px-4 sm:mt-20">
         <SectionHead title={t.home.pillars} text={t.home.pillarsText} />
         <div className="grid gap-4 sm:grid-cols-2">
           {pillars.map((p) => {
@@ -191,7 +191,7 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
       </section>
 
       {/* ------------------------------------------------------------ exams + how grading works */}
-      <section className="mx-auto mt-20 max-w-6xl px-4">
+      <section className="mx-auto mt-12 max-w-6xl px-4 sm:mt-20">
         <SectionHead title={t.home.openExams} text={t.home.openExamsText} action={{ href: href(locale, "/exams"), label: t.home.allExams }} />
         {exams.length > 0 ? (
           <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
@@ -239,7 +239,7 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
 
       {/* ------------------------------------------------------------ courses */}
       {courses.length > 0 && (
-        <section className="mx-auto mt-20 max-w-6xl px-4">
+        <section className="mx-auto mt-12 max-w-6xl px-4 sm:mt-20">
           <SectionHead title={t.courses.title} text={t.courses.subtitle} action={{ href: href(locale, "/courses"), label: t.courses.browse }} />
           <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
             {[...courses]
@@ -254,7 +254,7 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
 
       {/* ------------------------------------------------------------ latest articles */}
       {latest.length > 0 && (
-        <section className="mx-auto mt-20 max-w-6xl px-4">
+        <section className="mx-auto mt-12 max-w-6xl px-4 sm:mt-20">
           <SectionHead title={t.home.latest} text={t.home.latestText} />
           <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
             {latest.map((a) => (
@@ -315,7 +315,7 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
       </section>
 
       {/* ------------------------------------------------------------ services */}
-      <section className="mx-auto mt-20 max-w-6xl px-4">
+      <section className="mx-auto mt-12 max-w-6xl px-4 sm:mt-20">
         <SectionHead title={t.home.services} text={t.home.servicesText} />
         <div className="grid gap-4 sm:grid-cols-3">
           {services.map((s) => (
@@ -342,7 +342,7 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
       </section>
 
       {/* ------------------------------------------------------------ CTA */}
-      <section className="mx-auto mt-20 max-w-6xl px-4">
+      <section className="mx-auto mt-12 max-w-6xl px-4 sm:mt-20">
         <div className="hero-pattern relative overflow-hidden rounded-3xl px-6 py-10 text-center text-white sm:px-10 sm:py-14">
           <h2 className="font-display text-[1.75rem] leading-snug sm:text-4xl">{t.home.ctaTitle}</h2>
           <p className="mx-auto mt-3 max-w-xl text-white/80">{t.home.ctaText}</p>
