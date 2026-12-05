@@ -20,7 +20,7 @@ import { env } from "@/lib/env";
  * The instance is created on first use so Workers' per-request env is available.
  */
 
-const CAPTCHA_PATHS = new Set(["/sign-up/email", "/request-password-reset"]);
+const CAPTCHA_PATHS = new Set(["/sign-up/email", "/sign-in/email", "/email-otp/send-verification-otp", "/request-password-reset"]);
 
 function createAuth() {
   const siteUrl = env("NEXT_PUBLIC_SITE_URL") ?? "http://localhost:3000";

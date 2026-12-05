@@ -42,14 +42,14 @@ function svgFor(text: string): string {
       const x = 14 + i * 17;
       const y = 30 + randInt(-3, 3);
       const r = randInt(-12, 12);
-      return `<text x="${x}" y="${y}" transform="rotate(${r} ${x} ${y})" font-size="24" font-family="monospace" font-weight="700" fill="#0a3f3c">${ch}</text>`;
+      return `<text x="${x}" y="${y}" transform="rotate(${r} ${x} ${y})" font-size="24" font-family="monospace" font-weight="700" fill="currentColor">${ch}</text>`;
     })
     .join("");
   const lines = Array.from({ length: 4 }, () => {
-    const c = ["#c8922f", "#2f8f87", "#9ca3af"][randInt(0, 2)];
-    return `<line x1="${randInt(0, 40)}" y1="${randInt(5, 40)}" x2="${randInt(80, 140)}" y2="${randInt(5, 40)}" stroke="${c}" stroke-width="1.5" opacity="0.6"/>`;
+    const c = ["currentColor", "#e11d2a", "#a3a3a3"][randInt(0, 2)];
+    return `<line x1="${randInt(0, 40)}" y1="${randInt(5, 40)}" x2="${randInt(80, 140)}" y2="${randInt(5, 40)}" stroke="${c}" stroke-width="1.5" opacity="0.35"/>`;
   }).join("");
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="${24 + chars.length * 17}" height="44" viewBox="0 0 ${24 + chars.length * 17} 44"><rect width="100%" height="100%" rx="10" fill="#f6ead2"/>${lines}${glyphs}</svg>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${24 + chars.length * 17}" height="44" viewBox="0 0 ${24 + chars.length * 17} 44">${lines}${glyphs}</svg>`;
 }
 
 export async function createCaptcha(): Promise<{ token: string; svg: string }> {

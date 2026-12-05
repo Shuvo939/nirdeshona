@@ -19,7 +19,7 @@ export default async function Page({ params, searchParams }: PageProps<"/[lang]/
   if (!user.needsCode) redirect(next);
   const t = getDict(lang);
   return (
-    <AuthCard title={t.auth.staffTitle}>
+    <AuthCard title={t.auth.staffTitle} home={`/${lang}`}>
       <StaffCodeForm locale={lang} email={user.email} next={next} t={t.auth} />
     </AuthCard>
   );

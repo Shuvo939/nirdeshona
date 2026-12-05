@@ -50,6 +50,8 @@ export default async function ContactPage({ params, searchParams }: PageProps<"/
               captcha: t.auth.captcha,
               captchaWrong: t.auth.captchaWrong,
               reload: t.auth.reload,
+              securityCheck: t.auth.securityCheck,
+              captchaRetry: t.auth.captchaRetry,
               error: t.auth.error,
             }}
           />

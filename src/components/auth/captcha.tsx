@@ -1,50 +1,119 @@
 "use client";
 
-import { RefreshCw } from "lucide-react";
-import { forwardRef, useCallback, useEffect, useImperativeHandle, useState } from "react";
+import { RotateCw } from "lucide-react";
+import { forwardRef, useCallback, useEffect, useId, useImperativeHandle, useRef, useState } from "react";
 
-export type CaptchaHandle = { headers(): Record<string, string>; reset(): void };
+import { cn } from "@/lib/utils";
 
-/** One bordered box: the sum | the answer | reload. Fetches a fresh challenge on mount and after each use. */
-export const Captcha = forwardRef<CaptchaHandle, { label: string; reloadLabel: string }>(function Captcha({ label, reloadLabel }, ref) {
-  const [token, setToken] = useState("");
-  const [svg, setSvg] = useState("");
+export type CaptchaHandle = {
+  headers(): Record<string, string>;
+  reset(): void;
+};
+type Challenge = { token: string; svg: string };
+
+// Each try gives up after 6 s; three tries before showing a retry button.
+async function fetchChallenge(): Promise<Challenge | null> {
+  for (let i = 0; i < 3; i++) {
+    const ctrl = new AbortController();
+    const timer = window.setTimeout(() => ctrl.abort(), 6000);
+    try {
+      const res = await fetch("/api/captcha", {
+        cache: "no-store",
+        signal: ctrl.signal,
+      });
+      if (res.ok) return (await res.json()) as Challenge;
+    } catch {
+      /* timed out or offline: try again */
+    } finally {
+      window.clearTimeout(timer);
+    }
+  }
+  return null;
+}
+
+/**
+ * "Solve the sum" check: one bordered box with the sum | the answer | reload. A spare challenge is
+ * prefetched so reloads (and the refresh after every attempt — each works once) are instant.
+ */
+export const Captcha = forwardRef<CaptchaHandle, { label: string; title: string; reloadLabel: string; retryLabel: string }>(function Captcha({ label, title, reloadLabel, retryLabel }, ref) {
+  const id = useId();
+  const [challenge, setChallenge] = useState<Challenge | null>(null);
+  const [failed, setFailed] = useState(false);
   const [answer, setAnswer] = useState("");
   const [spin, setSpin] = useState(false);
+  const spare = useRef<Promise<Challenge | null> | null>(null);
 
-  const load = useCallback(async () => {
+  const next = useCallback(async (useSpare: boolean) => {
     setSpin(true);
-    const res = await fetch("/api/captcha", { cache: "no-store" }).catch(() => null);
-    const data = res ? await res.json().catch(() => null) : null;
-    if (data?.token) {
-      setToken(data.token);
-      setSvg(data.svg);
-    }
+    setFailed(false);
+    const c = (useSpare && spare.current ? await spare.current : null) ?? (await fetchChallenge());
+    if (c) setChallenge(c);
+    else setFailed(true);
     setAnswer("");
-    setTimeout(() => setSpin(false), 400);
+    spare.current = fetchChallenge();
+    window.setTimeout(() => setSpin(false), 500);
   }, []);
 
   useEffect(() => {
-    void load();
-  }, [load]);
+    void next(false);
+  }, [next]);
 
-  useImperativeHandle(ref, () => ({ headers: () => ({ "x-captcha-token": token, "x-captcha-answer": answer }), reset: () => void load() }), [token, answer, load]);
+  useImperativeHandle(
+    ref,
+    () => ({
+      headers: () => ({
+        "x-captcha-token": challenge?.token ?? "",
+        "x-captcha-answer": answer,
+      }),
+      reset: () => void next(true),
+    }),
+    [challenge, answer, next],
+  );
 
   return (
-    <div className="flex items-center gap-2 rounded-2xl border border-border bg-background p-2">
-      <span className="h-11 min-w-28 shrink-0 overflow-hidden rounded-xl" aria-hidden dangerouslySetInnerHTML={{ __html: svg }} />
-      <input
-        value={answer}
-        onChange={(e) => setAnswer(e.target.value)}
-        inputMode="numeric"
-        required
-        aria-label={label}
-        placeholder={label}
-        className="min-w-0 flex-1 rounded-xl px-3 py-2 outline-none"
-      />
-      <button type="button" onClick={load} aria-label={reloadLabel} className="grid size-10 shrink-0 place-items-center rounded-full text-muted-foreground hover:bg-muted">
-        <RefreshCw className={`size-5 transition-transform duration-500 ${spin ? "rotate-180" : ""}`} />
-      </button>
+    <div>
+      <label htmlFor={id} className="mb-1.5 block text-xs font-medium text-muted-foreground">
+        {title}
+      </label>
+      {failed ? (
+        <button
+          type="button"
+          onClick={() => void next(false)}
+          className="flex h-12 w-full items-center justify-center gap-2 rounded-xl border border-dashed border-border text-sm font-medium hover:bg-muted"
+        >
+          <RotateCw className="size-4" /> {retryLabel}
+        </button>
+      ) : (
+        <div className="flex h-12 items-stretch overflow-hidden rounded-xl border border-border bg-card transition focus-within:border-foreground focus-within:ring-2 focus-within:ring-foreground/10">
+          <div className="flex min-w-[7.5rem] shrink-0 items-center justify-center border-r border-border bg-muted px-2 text-foreground">
+            {challenge ? (
+              <span className="flex h-11 items-center [&>svg]:h-11 [&>svg]:w-auto" aria-hidden dangerouslySetInnerHTML={{ __html: challenge.svg }} />
+            ) : (
+              <span className="h-6 w-20 animate-pulse rounded bg-border" />
+            )}
+          </div>
+          <input
+            id={id}
+            value={answer}
+            onChange={(e) => setAnswer(e.target.value)}
+            inputMode="numeric"
+            autoComplete="off"
+            required
+            aria-label={label}
+            placeholder={label}
+            className="min-w-0 flex-1 bg-transparent px-3 text-[15px] outline-none placeholder:text-muted-foreground"
+          />
+          <button
+            type="button"
+            onClick={() => void next(true)}
+            aria-label={reloadLabel}
+            title={reloadLabel}
+            className="grid w-12 shrink-0 place-items-center border-l border-border text-muted-foreground transition hover:bg-muted hover:text-foreground"
+          >
+            <RotateCw className={cn("size-4 transition-transform duration-500", spin && "rotate-180")} />
+          </button>
+        </div>
+      )}
     </div>
   );
 });

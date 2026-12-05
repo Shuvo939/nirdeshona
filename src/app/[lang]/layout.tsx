@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import "../globals.css";
 
 import { AccountProvider } from "@/components/account/account-provider";
+import { LoginDialog } from "@/components/auth/login-dialog";
 import { Footer } from "@/components/layout/footer";
 import { Header } from "@/components/layout/header";
 import { themeInitScript } from "@/components/theme/init-script";
@@ -35,7 +36,7 @@ export async function generateMetadata({ params }: LayoutProps<"/[lang]">): Prom
 export const viewport: Viewport = {
   themeColor: [
     { media: "(prefers-color-scheme: light)", color: "#ffffff" },
-    { media: "(prefers-color-scheme: dark)", color: "#0a1112" },
+    { media: "(prefers-color-scheme: dark)", color: "#0a0a0a" },
   ],
   width: "device-width",
   initialScale: 1,
@@ -56,6 +57,7 @@ export default async function LocaleLayout({ children, params }: LayoutProps<"/[
             {children}
           </main>
           <Footer locale={lang} />
+          <LoginDialog locale={lang} t={getDict(lang).auth} />
         </AccountProvider>
       </body>
     </html>

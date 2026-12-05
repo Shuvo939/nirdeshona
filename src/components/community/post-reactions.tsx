@@ -1,7 +1,6 @@
 "use client";
 
 import { MessageCircle, Share2, ThumbsUp } from "lucide-react";
-import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 
 import { useAccount } from "@/components/account/account-provider";
@@ -15,6 +14,7 @@ import { loadCommunity } from "./community-data";
 import { ReactionIcon, ReactionStack } from "./reaction-icon";
 import { ReactorsSheet, type ReactorLabels } from "./reactors-sheet";
 import { toast } from "./toast";
+import { openLogin } from "@/components/auth/login-dialog";
 
 type Counts = Record<Reaction, number>;
 
@@ -50,7 +50,6 @@ export function PostReactions({
   loginHref: string;
   labels: PostReactionLabels;
 }) {
-  const router = useRouter();
   const { status, user } = useAccount();
   const [counts, setCounts] = useState<Counts>(initial.counts);
   const [mine, setMine] = useState<Reaction | null>(initial.mine);
@@ -110,13 +109,13 @@ export function PostReactions({
       setCounts(res.summary.counts);
       setMine(res.summary.mine);
       loadCommunity(articleId, true);
-    } else if (res.error === "unauthorized") router.push(loginHref);
+    } else if (res.error === "unauthorized") openLogin(loginHref);
     else toast(labels.loadError);
   }
 
   function choose(next: Reaction | null) {
     setPicker(false);
-    if (status === "ready" && !user) return router.push(loginHref);
+    if (status === "ready" && !user) return openLogin(loginHref);
     setCounts((c) => {
       const u = { ...c };
       if (mine) u[mine] = Math.max(0, u[mine] - 1);

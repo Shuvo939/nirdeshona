@@ -3,7 +3,7 @@ import { notFound, redirect } from "next/navigation";
 
 import { AuthCard } from "@/components/auth/auth-card";
 import { AuthForm } from "@/components/auth/auth-form";
-import { googleEnabled } from "@/lib/auth/google";
+import { googleClientId, googleEnabled } from "@/lib/auth/google";
 import { getSessionUser } from "@/lib/auth/session";
 import { isLocale } from "@/lib/i18n/config";
 import { getDict } from "@/lib/i18n/dict";
@@ -17,8 +17,8 @@ export default async function Page({ params, searchParams }: PageProps<"/[lang]/
   if (await getSessionUser()) redirect(`/${lang}/dashboard`);
   const t = getDict(lang);
   return (
-    <AuthCard title={t.auth.signupTitle}>
-      <AuthForm mode="signup" locale={lang} t={t.auth} next={typeof next === "string" ? next : undefined} google={googleEnabled()} />
+    <AuthCard title={t.auth.signupTitle} text={t.auth.signupSub} home={`/${lang}`}>
+      <AuthForm mode="signup" locale={lang} t={t.auth} next={typeof next === "string" ? next : undefined} google={googleEnabled()} googleClientId={googleClientId()} />
     </AuthCard>
   );
 }

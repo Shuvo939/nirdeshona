@@ -13,7 +13,7 @@ export default async function Page({ params }: PageProps<"/[lang]/forgot-passwor
   if (!isLocale(lang)) notFound();
   const t = getDict(lang);
   return (
-    <AuthCard title={t.auth.forgotTitle}>
+    <AuthCard title={t.auth.forgotTitle} text={t.auth.forgotSub} home={`/${lang}`}>
       <ForgotPasswordForm locale={lang} t={t.auth} />
     </AuthCard>
   );

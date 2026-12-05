@@ -1,7 +1,6 @@
 "use client";
 
 import { Bookmark, BookmarkCheck, Copy, Flag, Hash, Link2, MoreHorizontal } from "lucide-react";
-import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, useTransition } from "react";
 import { createPortal } from "react-dom";
 
@@ -12,6 +11,7 @@ import { cn } from "@/lib/utils";
 
 import { loadCommunity } from "./community-data";
 import { toast } from "./toast";
+import { openLogin } from "@/components/auth/login-dialog";
 
 export type PostToolbarLabels = {
   save: string;
@@ -40,7 +40,6 @@ export function PostToolbar({
   bodyId: string;
   labels: PostToolbarLabels;
 }) {
-  const router = useRouter();
   const { status, user } = useAccount();
   const [saved, setSaved] = useState(false);
   const [open, setOpen] = useState(false);
@@ -87,11 +86,11 @@ export function PostToolbar({
   };
 
   const onSave = () => {
-    if (status === "ready" && !user) return router.push(loginHref);
+    if (status === "ready" && !user) return openLogin(loginHref);
     setSaved((v) => !v);
     start(async () => {
       const res = await bookmark(articleId);
-      if (res.error === "unauthorized") return router.push(loginHref);
+      if (res.error === "unauthorized") return openLogin(loginHref);
       if (typeof res.saved === "boolean") {
         setSaved(res.saved);
         loadCommunity(articleId, true);

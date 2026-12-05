@@ -235,7 +235,7 @@ export function MobileMenu({
                   <Sparkles className="size-5 shrink-0 text-neutral-400" />
                 </div>
                 <div className="relative mt-4 grid grid-cols-2 gap-2">
-                  <Link href={loginHref} onClick={close} data-login-dialog className="rounded-xl border border-white/15 px-3 py-2.5 text-center text-sm font-medium transition hover:bg-white/10">
+                  <Link href={loginHref} onClick={close} className="rounded-xl border border-white/15 px-3 py-2.5 text-center text-sm font-medium transition hover:bg-white/10">
                     {labels.login}
                   </Link>
                   <Link href={signupHref} onClick={close} className="rounded-xl bg-white px-3 py-2.5 text-center text-sm font-semibold text-black transition hover:bg-neutral-100">
