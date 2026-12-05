@@ -150,6 +150,10 @@ body {
 
 /* Base layer, so utilities such as outline-none can override it. */
 @layer base {
+  /* Grid items may shrink below their content (long titles, truncated text) instead of widening the page on phones. */
+  .grid > * {
+    min-width: 0;
+  }
   :focus-visible {
     outline: 2px solid var(--ring);
     outline-offset: 2px;

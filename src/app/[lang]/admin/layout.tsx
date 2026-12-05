@@ -10,7 +10,7 @@ export default async function AdminLayout({ children, params }: LayoutProps<"/[l
   if (!isLocale(lang)) notFound();
   const user = await requireRole(lang, "teacher");
   return (
-    <div className="admin-ui mx-auto flex max-w-7xl flex-col gap-6 px-4 py-6 lg:flex-row">
+    <div className="admin-ui mx-auto flex max-w-7xl flex-col gap-5 overflow-x-clip px-4 pb-10 pt-3 sm:pt-6 lg:flex-row lg:gap-6">
       <AdminNav
         base={`/${lang}/admin`}
         canContent={roleAtLeast(user.role, "editor")}

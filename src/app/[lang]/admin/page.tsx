@@ -5,7 +5,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 
 import { ApproveButton } from "@/components/admin/approve-button";
-import { PageHero } from "@/components/ui/page-hero";
+import { AdminHeader } from "@/components/admin/ui";
 import { configuredProviders, workersAiAvailable } from "@/lib/ai";
 import { googleEnabled } from "@/lib/auth/google";
 import { emailConfigured } from "@/lib/email";
@@ -64,9 +64,9 @@ export default async function AdminPage({ params }: PageProps<"/[lang]/admin">) 
 
   return (
     <>
-      <PageHero title="Admin" text="Nirdeshona control room" />
-      <div className="mx-auto flex max-w-5xl flex-col gap-8 px-4 py-10">
-        <section className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+      <AdminHeader title="Overview" text="Nirdeshona control room — what needs you first, then the numbers." />
+      <div className="flex flex-col gap-6 sm:gap-8">
+        <section className="grid grid-cols-2 gap-2.5 sm:gap-3 lg:grid-cols-4">
           {(
             [
               [Users, "Members", ov.usersTotal, `+${formatNumber(ov.usersWeek, "en")} this week`],
@@ -75,12 +75,14 @@ export default async function AdminPage({ params }: PageProps<"/[lang]/admin">) 
               [MessageSquare, "Comments (7 days)", ov.commentsWeek, `${formatNumber(openReports, "en")} open reports`],
             ] as const
           ).map(([Ico, label, value, sub]) => (
-            <div key={label} className="rounded-3xl border border-border bg-card p-4 shadow-sm sm:p-5">
-              <span className="grid size-10 place-items-center rounded-2xl bg-muted">
-                <Ico className="size-5" />
-              </span>
-              <p className="mt-3 text-3xl font-bold tabular-nums">{formatNumber(value, "en")}</p>
-              <p className="text-sm font-medium">{label}</p>
+            <div key={label} className="min-w-0 rounded-2xl border border-border bg-card p-3.5 shadow-sm sm:rounded-3xl sm:p-5">
+              <div className="flex items-center justify-between gap-2">
+                <p className="text-2xl font-bold tabular-nums sm:text-3xl">{formatNumber(value, "en")}</p>
+                <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-muted sm:size-10">
+                  <Ico className="size-[18px]" />
+                </span>
+              </div>
+              <p className="mt-1 text-[13px] font-medium leading-tight sm:text-sm">{label}</p>
               <p className="mt-0.5 text-xs text-muted-foreground">{sub}</p>
             </div>
           ))}
@@ -88,7 +90,7 @@ export default async function AdminPage({ params }: PageProps<"/[lang]/admin">) 
 
         <section>
           <h2 className="mb-3 text-xl">Quick actions</h2>
-          <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-6">
+          <div className="grid grid-cols-3 gap-2 lg:grid-cols-6">
             {(
               [
                 editor && [FilePlus2, "New post", `${base}/articles/new`],
@@ -99,7 +101,7 @@ export default async function AdminPage({ params }: PageProps<"/[lang]/admin">) 
                 admin ? [UserCog, "Manage users", `${base}/users`] : [ListChecks, "Teacher review", `${base}/review`],
               ].filter(Boolean) as [typeof Plus, string, string][]
             ).map(([Ico, label, to]) => (
-              <Link key={label} href={to} className="group flex flex-col items-start gap-2 rounded-2xl border border-border bg-card p-3.5 text-sm font-semibold transition hover:border-foreground/30 hover:bg-muted">
+              <Link key={label} href={to} className="group flex min-w-0 flex-col items-center gap-2 rounded-2xl border border-border bg-card px-1.5 py-3 text-center text-xs font-semibold leading-tight transition hover:border-foreground/30 hover:bg-muted sm:text-sm">
                 <span className="grid size-9 place-items-center rounded-xl bg-muted transition group-hover:bg-primary group-hover:text-primary-foreground">
                   <Ico className="size-4" />
                 </span>
@@ -112,12 +114,12 @@ export default async function AdminPage({ params }: PageProps<"/[lang]/admin">) 
         <section>
           <h2 className="mb-3 text-xl text-brand-deep">Waiting for you</h2>
           {allClear && <p className="mb-3 rounded-2xl bg-success-soft p-4 text-sm font-semibold text-success">All clear — nothing is waiting.</p>}
-          <div className="grid gap-3 sm:grid-cols-2">
+          <div className="grid gap-2.5 sm:grid-cols-2 [&>*]:min-w-0">
             {tasks.map((t) => (
               <Link
                 key={t.label}
                 href={t.href}
-                className={cn("group flex items-center gap-4 rounded-3xl border bg-card p-4 shadow-sm transition hover:border-primary/40", t.value > 0 ? "border-warning/40" : "border-border")}
+                className={cn("group flex items-center gap-3 rounded-2xl border bg-card p-3.5 shadow-sm transition hover:border-primary/40 sm:gap-4 sm:rounded-3xl sm:p-4", t.value > 0 ? "border-warning/40" : "border-border")}
               >
                 <span className={cn("grid size-11 shrink-0 place-items-center rounded-2xl", t.value > 0 ? "bg-warning-soft text-warning" : "bg-muted text-muted-foreground")}>
                   <t.icon className="size-5" />
@@ -161,13 +163,13 @@ export default async function AdminPage({ params }: PageProps<"/[lang]/admin">) 
           </section>
         )}
 
-        <section className="grid gap-4 lg:grid-cols-3">
+        <section className="grid gap-3 sm:gap-4 lg:grid-cols-3 [&>*]:min-w-0">
           <Trend title="Sign-ups" days={ov.signups} />
           <Trend title="Exam attempts" days={ov.attemptsDaily} />
           <Trend title="Comments" days={ov.commentsDaily} />
         </section>
 
-        <section className="grid gap-4 lg:grid-cols-2">
+        <section className="grid gap-3 sm:gap-4 lg:grid-cols-2 [&>*]:min-w-0">
           <Panel title="Most read posts" icon={Eye} more={editor ? `${base}/articles` : undefined}>
             {ov.topArticles.map((r) => (
               <li key={r.id} className="flex items-center gap-3 py-2.5">
@@ -195,7 +197,7 @@ export default async function AdminPage({ params }: PageProps<"/[lang]/admin">) 
               {ov.recentUsers.map((r) => (
                 <li key={r.id} className="flex items-center gap-3 py-2.5">
                   <span className="min-w-0 flex-1">
-                    <Link href={`${base}/users?q=${encodeURIComponent(r.email)}`} className="block truncate text-sm font-medium hover:underline">
+                    <Link href={`${base}/users/${r.id}`} className="block truncate text-sm font-medium hover:underline">
                       {r.name}
                     </Link>
                     <span className="block truncate text-xs text-muted-foreground">{r.email}</span>
@@ -273,13 +275,13 @@ function Trend({ title, days }: { title: string; days: { d: string; n: number }[
   const max = Math.max(1, ...days.map((x) => x.n));
   const total = days.reduce((x, y) => x + y.n, 0);
   return (
-    <div className="rounded-3xl border border-border bg-card p-5 shadow-sm">
+    <div className="min-w-0 rounded-3xl border border-border bg-card p-4 shadow-sm sm:p-5">
       <div className="flex items-baseline justify-between">
         <h3 className="font-semibold">{title}</h3>
         <span className="text-xs text-muted-foreground">last 14 days</span>
       </div>
       <p className="mt-1 text-2xl font-bold tabular-nums">{formatNumber(total, "en")}</p>
-      <div className="mt-3 flex h-20 items-end gap-1" aria-hidden>
+      <div className="mt-3 flex h-16 items-end gap-1 sm:h-20" aria-hidden>
         {days.map((x) => (
           <span key={x.d} title={`${x.d}: ${x.n}`} className="flex-1 rounded-t-md bg-foreground/80" style={{ height: `${Math.max(4, (x.n / max) * 100)}%`, opacity: x.n ? 1 : 0.15 }} />
         ))}
@@ -290,7 +292,7 @@ function Trend({ title, days }: { title: string; days: { d: string; n: number }[
 
 function Panel({ title, icon: Ico, more, children }: { title: string; icon: typeof Eye; more?: string; children: React.ReactNode }) {
   return (
-    <div className="rounded-3xl border border-border bg-card p-5 shadow-sm">
+    <div className="min-w-0 rounded-3xl border border-border bg-card p-4 shadow-sm sm:p-5">
       <div className="flex items-center gap-2">
         <Ico className="size-4 text-muted-foreground" />
         <h3 className="flex-1 font-semibold">{title}</h3>

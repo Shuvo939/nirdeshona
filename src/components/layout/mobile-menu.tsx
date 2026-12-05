@@ -8,13 +8,11 @@ import { createPortal } from "react-dom";
 
 import { useAccount } from "@/components/account/account-provider";
 import { openSearch, SearchBar } from "@/components/search/search-dialog";
-import { ThemePills } from "@/components/theme/theme";
 import { Icon } from "@/components/ui/icon";
 import { UserAvatar } from "@/components/ui/user-avatar";
 import { cn } from "@/lib/utils";
 
 import { BrandLogo } from "./brand";
-import { LangPills } from "./lang-switch";
 
 export type DrawerSection = { href: string; label: string; desc: string | null; icon: string | null; children: { href: string; label: string }[] };
 type Labels = {
@@ -246,13 +244,7 @@ export function MobileMenu({
             )}
           </section>
 
-          <div className="mt-7 flex flex-wrap items-center justify-between gap-3">
-            <LangPills locale={locale} label={labels.language} />
-            <ThemePills labels={{ theme: labels.theme, light: labels.light, dark: labels.dark, system: labels.system }} />
-          </div>
-          <p className="mt-6 text-center text-[11px] text-muted-foreground">
-            {labels.brand} · {L.tagline}
-          </p>
+          <div className="h-6" />
         </div>
       </div>
     </div>

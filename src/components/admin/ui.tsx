@@ -12,8 +12,8 @@ export const btnDanger = cn(btn, "border border-danger/30 bg-danger-soft text-da
 export function AdminHeader({ title, text, action }: { title: string; text?: string; action?: ReactNode }) {
   return (
     <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
-      <div>
-        <h1 className="text-2xl font-bold text-brand-deep">{title}</h1>
+      <div className="min-w-0">
+        <h1 className="text-2xl font-bold sm:text-[1.7rem]">{title}</h1>
         {text && <p className="text-sm text-muted-foreground">{text}</p>}
       </div>
       {action}

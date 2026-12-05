@@ -106,6 +106,13 @@
       "when": 1796474720749,
       "tag": "0014_reports",
       "breakpoints": true
+    },
+    {
+      "idx": 15,
+      "version": "7",
+      "when": 1796479108724,
+      "tag": "0015_devices_and_bans",
+      "breakpoints": true
     }
   ]
 }

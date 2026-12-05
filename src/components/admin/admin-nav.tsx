@@ -26,8 +26,8 @@ export function AdminNav({ base, canContent, canAdmin }: { base: string; canCont
     { href: "/activity", label: "Activity", icon: Activity, show: canAdmin },
   ];
   return (
-    <nav aria-label="admin" className="shrink-0 lg:w-56">
-      <ul className="flex gap-1 overflow-x-auto rounded-3xl border border-border bg-card p-2 shadow-sm lg:sticky lg:top-20 lg:flex-col">
+    <nav aria-label="admin" className="-mx-4 min-w-0 shrink-0 border-b border-border lg:mx-0 lg:w-56 lg:border-0">
+      <ul className="flex gap-1 overflow-x-auto px-4 pb-2 [scrollbar-width:none] lg:sticky lg:top-24 lg:flex-col lg:rounded-3xl lg:border lg:border-border lg:bg-card lg:p-2 lg:shadow-sm">
         {items
           .filter((i) => i.show)
           .map((i) => {
@@ -37,7 +37,7 @@ export function AdminNav({ base, canContent, canAdmin }: { base: string; canCont
               <li key={i.href} className="shrink-0">
                 <Link
                   href={full}
-                  className={`flex items-center gap-2 whitespace-nowrap rounded-2xl px-3 py-2 text-sm font-medium ${active ? "bg-secondary text-primary" : "text-foreground/80 hover:bg-muted"}`}
+                  className={`flex items-center gap-2 whitespace-nowrap rounded-full px-3.5 py-2 text-sm font-medium lg:rounded-2xl ${active ? "bg-primary text-primary-foreground lg:bg-muted lg:text-foreground" : "text-foreground/75 hover:bg-muted"}`}
                 >
                   <i.icon className="size-4" /> {i.label}
                 </Link>

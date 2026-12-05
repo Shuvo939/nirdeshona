@@ -49,7 +49,7 @@ export async function sendEmail(msg: EmailMessage): Promise<{ ok: boolean; provi
     return { ok: false, error: "no provider configured" };
   }
 
-  const { html, text } = renderEmail(msg);
+  const { html, text } = renderEmail(msg, env("NEXT_PUBLIC_SITE_URL") ?? undefined);
   let lastError = "";
   for (const p of list) {
     try {

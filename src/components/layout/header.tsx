@@ -67,6 +67,8 @@ export async function Header({ locale }: { locale: Locale }) {
     open: t.ui.searchOpen,
     anywhere: t.ui.searchAnywhere,
     or: t.ui.searchOr,
+    clearAll: t.ui.searchClearAll,
+    remove: t.ui.searchRemove,
   };
   const quickLinks = [
     ...drawer.slice(0, 4).map((d) => ({ href: d.href, label: d.label, desc: d.desc, icon: "section" as const })),
