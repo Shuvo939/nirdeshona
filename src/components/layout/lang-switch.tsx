@@ -116,3 +116,36 @@ export function LangSegmented(props: { locale: string; label: string }) {
     </Suspense>
   );
 }
+
+function PillsInner({ locale, label, className }: { locale: string; label: string; className?: string }) {
+  const hrefFor = useHrefFor();
+  return (
+    <div role="group" aria-label={label} className={cn("inline-flex items-center gap-1 rounded-2xl border border-border bg-card p-1", className)}>
+      <Languages className="mx-2 size-4 text-muted-foreground" aria-hidden />
+      {LOCALES.map((l) => (
+        <a
+          key={l.id}
+          href={hrefFor(l.id)}
+          hrefLang={l.id}
+          lang={l.id}
+          aria-current={l.id === locale ? "true" : undefined}
+          className={cn(
+            "rounded-xl px-3.5 py-2 text-sm font-semibold transition",
+            l.id === locale ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:bg-muted hover:text-foreground",
+          )}
+        >
+          {l.name}
+        </a>
+      ))}
+    </div>
+  );
+}
+
+/** "বাংলা | English" pill (mobile menu and footer, like web.nirdeshona.com). */
+export function LangPills(props: { locale: string; label: string; className?: string }) {
+  return (
+    <Suspense fallback={null}>
+      <PillsInner {...props} />
+    </Suspense>
+  );
+}

@@ -1,28 +1,19 @@
-import { Compass } from "lucide-react";
-import Link from "next/link";
+import { getDict } from "@/lib/i18n/dict";
 
-import { Blueprint } from "@/components/ui/page-hero";
+import { NotFoundView } from "@/components/layout/not-found-view";
 
+/** 404 (web.nirdeshona.com style). The language comes from the URL in the browser. */
 export default function NotFound() {
-  return (
-    <section className="relative isolate overflow-hidden">
-      <Blueprint />
-      <div className="relative mx-auto flex max-w-xl flex-col items-center px-4 py-24 text-center">
-        <span className="grid size-16 place-items-center rounded-3xl bg-card text-primary shadow-soft">
-          <Compass className="size-8" />
-        </span>
-        <p className="mt-6 font-display text-6xl text-primary">৪০৪</p>
-        <h1 className="mt-3 text-2xl">পাতাটি খুঁজে পাওয়া যায়নি</h1>
-        <p className="mt-1 text-muted-foreground">Page not found</p>
-        <div className="mt-8 flex flex-wrap justify-center gap-3">
-          <Link href="/" className="rounded-full bg-primary px-6 py-3 font-semibold text-primary-foreground">
-            হোমে ফিরুন · Home
-          </Link>
-          <Link href="/bn/search" className="rounded-full border border-border bg-card px-6 py-3 font-semibold hover:border-primary">
-            খুঁজুন · Search
-          </Link>
-        </div>
-      </div>
-    </section>
-  );
+  const pick = (l: "bn" | "en") => {
+    const t = getDict(l);
+    return {
+      ...t.shell,
+      exams: t.nav.exams,
+      courses: t.nav.courses,
+      brand: t.brand,
+      examsDesc: t.shell.examsDesc,
+      coursesDesc: t.shell.coursesDesc,
+    };
+  };
+  return <NotFoundView labels={{ bn: pick("bn"), en: pick("en") }} />;
 }

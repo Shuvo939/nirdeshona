@@ -1,6 +1,7 @@
-import { ArrowUpRight, Mail } from "lucide-react";
+import { ArrowUp, ArrowUpRight, Globe2, Mail, MapPin } from "lucide-react";
 import Link from "next/link";
 
+import { ThemePills } from "@/components/theme/theme";
 import { FacebookIcon, GithubIcon } from "@/components/ui/brand-icons";
 import { mainNav, services, site } from "@/config/site";
 import { getNavTree } from "@/lib/content/queries";
@@ -9,17 +10,29 @@ import { formatNumber } from "@/lib/i18n/config";
 import { getDict } from "@/lib/i18n/dict";
 import { href } from "@/lib/utils";
 
-import { BrandMark } from "./brand";
+import { BrandLogo } from "./brand";
+import { LangPills } from "./lang-switch";
 
+/**
+ * Site footer (web.nirdeshona.com style): always dark — the `dark` class switches the tokens for
+ * this subtree only — with a call-to-action card, brand + contact, three link columns and a
+ * bottom bar with language, theme and back-to-top.
+ */
 export async function Footer({ locale }: { locale: Locale }) {
   const t = getDict(locale);
+  const S = t.shell;
   const bn = locale === "bn";
   const year = new Date().getFullYear();
   const tree = await getNavTree();
   const explore = tree.length
     ? tree.map((s) => ({ href: `/${s.slug}`, label: bn ? s.nameBn : s.nameEn }))
-    : mainNav.filter((n) => n.href !== "/exams").map((n) => ({ href: n.href, label: bn ? n.bn : n.en }));
-  explore.push({ href: "/exams", label: t.nav.exams }, { href: "/courses", label: t.nav.courses });
+    : mainNav
+        .filter((n) => n.href !== "/exams")
+        .map((n) => ({ href: n.href, label: bn ? n.bn : n.en }));
+  explore.push(
+    { href: "/exams", label: t.nav.exams },
+    { href: "/courses", label: t.nav.courses },
+  );
 
   const help = [
     { href: "/about", label: t.footer.about },
@@ -30,91 +43,206 @@ export async function Footer({ locale }: { locale: Locale }) {
     { href: "/terms", label: t.footer.terms },
   ];
 
-  const heading = "mb-4 text-sm font-semibold text-brand-deep";
-  const link = "inline-flex min-h-8 items-center text-[0.95rem] text-muted-foreground transition hover:text-primary";
+  const heading =
+    "mb-4 text-[11px] font-bold uppercase tracking-[0.2em] text-muted-foreground";
+  const link =
+    "inline-flex min-h-9 items-center text-[0.95rem] text-foreground/70 transition hover:text-foreground";
 
   return (
-    <footer className="mt-12 border-t sm:mt-20 border-border bg-surface print:hidden">
-      <div className="mx-auto grid max-w-7xl grid-cols-2 gap-x-6 gap-y-9 px-4 py-10 sm:py-12 lg:grid-cols-[1.4fr_1fr_1fr_1fr] lg:gap-10">
-        <div className="col-span-2 lg:col-span-1">
-          <Link href={href(locale, "/")} className="inline-flex items-center gap-2.5">
-            <BrandMark className="size-10" />
-            <span className="font-display text-2xl text-brand-deep">{t.brand}</span>
+    <footer className="dark mt-16 bg-background text-foreground sm:mt-24 print:hidden">
+      <div className="mx-auto max-w-7xl px-4 pt-12 sm:pt-16">
+        <div className="relative overflow-hidden rounded-[2rem] border border-border bg-gradient-to-br from-card to-background p-7 sm:p-10">
+          <div aria-hidden className="grid-fade opacity-60" />
+          <div aria-hidden className="orbit -right-24 -top-24 size-72" />
+          <div
+            aria-hidden
+            className="orbit orbit--dashed -right-10 -top-10 size-44"
+          />
+          <div className="relative max-w-2xl">
+            <span className="inline-flex items-center gap-2 rounded-full border border-border bg-background/60 px-3.5 py-1.5 text-sm text-foreground/80">
+              <span className="size-2 rounded-full bg-success" /> {S.footerPill}
+            </span>
+            <h2 className="mt-5 text-3xl leading-tight sm:text-4xl">
+              {S.footerTitle}
+            </h2>
+            <p className="mt-3 text-[1.02rem] leading-relaxed text-muted-foreground">
+              {S.footerText}
+            </p>
+            <Link
+              href={href(locale, "/signup")}
+              className="acct-out mt-7 inline-flex w-full items-center justify-center gap-2 rounded-2xl bg-primary px-6 py-3.5 font-semibold text-primary-foreground transition hover:opacity-90 sm:w-auto"
+            >
+              {S.footerCta} <ArrowUpRight className="size-4" />
+            </Link>
+            <Link
+              href={href(locale, "/dashboard")}
+              className="acct-in mt-7 w-full items-center justify-center gap-2 rounded-2xl bg-primary px-6 py-3.5 font-semibold text-primary-foreground transition hover:opacity-90 sm:w-auto"
+            >
+              {S.footerCtaIn} <ArrowUpRight className="size-4" />
+            </Link>
+          </div>
+        </div>
+      </div>
+
+      <div className="mx-auto grid max-w-7xl gap-x-6 gap-y-10 px-4 py-12 sm:py-14 lg:grid-cols-[1.4fr_1fr_1fr_1fr] lg:gap-10">
+        <div>
+          <Link
+            href={href(locale, "/")}
+            className="inline-flex"
+            aria-label={t.brand}
+          >
+            <BrandLogo className="h-10" alt={t.brand} />
           </Link>
-          <p className="mt-4 max-w-sm text-[0.95rem] leading-relaxed text-muted-foreground">{t.ui.footerAbout}</p>
-          <div className="mt-5 flex items-center gap-2">
+          <p className="mt-5 max-w-sm text-[0.95rem] leading-relaxed text-muted-foreground">
+            {t.ui.footerAbout}
+          </p>
+          <ul className="mt-6 flex flex-col gap-3 text-[0.95rem] text-foreground/70">
+            <li>
+              <a
+                href={`mailto:${site.email}`}
+                className="inline-flex items-center gap-3 hover:text-foreground"
+              >
+                <Mail className="size-4 text-muted-foreground" /> {site.email}
+              </a>
+            </li>
+            <li className="inline-flex items-center gap-3">
+              <MapPin className="size-4 text-muted-foreground" /> {S.country}
+            </li>
+            <li>
+              <a
+                href={site.url}
+                className="inline-flex items-center gap-3 hover:text-foreground"
+              >
+                <Globe2 className="size-4 text-muted-foreground" />{" "}
+                {site.url.replace(/^https?:\/\//, "")}
+              </a>
+            </li>
+          </ul>
+          <div className="mt-6 flex items-center gap-2">
             {[
-              { href: site.social.facebook, label: "Facebook", icon: <FacebookIcon className="size-4" /> },
-              { href: site.social.github, label: "GitHub", icon: <GithubIcon className="size-4" /> },
-              { href: `mailto:${site.email}`, label: "Email", icon: <Mail className="size-4" /> },
+              {
+                href: site.social.facebook,
+                label: "Facebook",
+                icon: <FacebookIcon className="size-4" />,
+              },
+              {
+                href: site.social.github,
+                label: "GitHub",
+                icon: <GithubIcon className="size-4" />,
+              },
             ]
               .filter((s) => s.href)
               .map((s) => (
-              <a
-                key={s.label}
-                href={s.href}
-                aria-label={s.label}
-                target={s.href.startsWith("http") ? "_blank" : undefined}
-                rel="noopener noreferrer"
-                className="grid size-10 place-items-center rounded-full border border-border bg-card text-foreground/70 transition hover:border-primary/40 hover:text-primary"
-              >
-                {s.icon}
-              </a>
-            ))}
+                <a
+                  key={s.label}
+                  href={s.href}
+                  aria-label={s.label}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="grid size-10 place-items-center rounded-xl border border-border text-foreground/70 transition hover:text-foreground"
+                >
+                  {s.icon}
+                </a>
+              ))}
           </div>
         </div>
 
-        <nav aria-label={t.ui.explore}>
-          <p className={heading}>{t.ui.explore}</p>
-          <ul className="flex flex-col gap-1">
-            {explore.map((n) => (
-              <li key={n.href}>
-                <Link href={href(locale, n.href)} className={link}>
-                  {n.label}
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </nav>
+        <div className="grid grid-cols-2 gap-x-6 gap-y-10 lg:contents">
+          <nav aria-label={S.explore}>
+            <p className={heading}>{S.explore}</p>
+            <ul className="flex flex-col">
+              {explore.map((n) => (
+                <li key={n.href}>
+                  <Link href={href(locale, n.href)} className={link}>
+                    {n.label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </nav>
 
-        <nav aria-label={t.ui.help}>
-          <p className={heading}>{t.ui.help}</p>
-          <ul className="flex flex-col gap-1">
-            {help.map((n) => (
-              <li key={n.href}>
-                <Link href={href(locale, n.href)} className={link}>
-                  {n.label}
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </nav>
+          <nav aria-label={S.help}>
+            <p className={heading}>{S.help}</p>
+            <ul className="flex flex-col">
+              {help.map((n) => (
+                <li key={n.href}>
+                  <Link href={href(locale, n.href)} className={link}>
+                    {n.label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </nav>
 
-        <div className="col-span-2 lg:col-span-1">
-          <p className={heading}>{t.footer.services}</p>
-          <ul className="flex flex-col gap-1">
-            {services.map((s) => (
-              <li key={s.key}>
-                <a href={s.href} className={`${link} inline-flex items-center gap-1.5`}>
-                  {bn ? s.titleBn : s.titleEn}
-                  {s.live ? <ArrowUpRight className="size-3.5" /> : <span className="rounded-full bg-accent-soft px-2 py-0.5 text-xs text-warning">{t.home.soon}</span>}
-                </a>
-              </li>
-            ))}
-          </ul>
+          <div className="col-span-2 lg:col-span-1">
+            <p className={heading}>{t.footer.services}</p>
+            <ul className="flex flex-col">
+              {services.map((s) => (
+                <li key={s.key}>
+                  <a href={s.href} className={`${link} gap-2`}>
+                    {bn ? s.titleBn : s.titleEn}
+                    {s.live ? (
+                      <ArrowUpRight className="size-3.5" />
+                    ) : (
+                      <span className="rounded-full border border-border px-2 py-0.5 text-[11px] text-muted-foreground">
+                        {t.home.soon}
+                      </span>
+                    )}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
         </div>
       </div>
+
       <div className="border-t border-border">
-        <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-2 px-4 py-5 text-center text-sm text-muted-foreground sm:flex-row sm:text-left">
-          <p>
-            © {formatNumber(year, locale)} {t.brand} · {t.footer.rights}
-          </p>
-          <p>
-            {t.ui.developedBy}{" "}
-            <a href="https://web.nirdeshona.com" className="inline-flex min-h-10 items-center font-semibold text-foreground/80 hover:text-primary">
-              Nirdeshona Web Development
+        <div className="mx-auto flex max-w-7xl flex-col gap-6 px-4 py-8 lg:flex-row lg:items-center lg:justify-between">
+          <div className="text-sm">
+            <p className="text-foreground/75">
+              © {formatNumber(year, locale)} {t.brand}. {t.footer.rights}.
+            </p>
+            <p className="mt-1 text-muted-foreground">
+              {S.builtIn} {t.ui.developedBy}{" "}
+              <a
+                href="https://web.nirdeshona.com"
+                className="font-semibold text-foreground/80 hover:text-foreground"
+              >
+                Nirdeshona Web Development
+              </a>
+            </p>
+          </div>
+          <div className="flex flex-wrap items-center gap-3">
+            <LangPills locale={locale} label={t.ui.language} />
+            <ThemePills
+              labels={{
+                theme: t.ui.theme,
+                light: t.ui.light,
+                dark: t.ui.dark,
+                system: t.ui.system,
+              }}
+            />
+            <Link
+              href={href(locale, "/privacy")}
+              className="px-2 text-sm text-muted-foreground hover:text-foreground"
+            >
+              {t.footer.privacy}
+            </Link>
+            <Link
+              href={href(locale, "/terms")}
+              className="px-2 text-sm text-muted-foreground hover:text-foreground"
+            >
+              {t.footer.terms}
+            </Link>
+            <a
+              href="#main"
+              aria-label={S.backToTop}
+              title={S.backToTop}
+              className="grid size-10 place-items-center rounded-xl border border-border text-foreground/70 transition hover:text-foreground"
+            >
+              <ArrowUp className="size-4" />
             </a>
-          </p>
+          </div>
         </div>
       </div>
     </footer>

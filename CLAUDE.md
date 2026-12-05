@@ -33,7 +33,7 @@ email via **Resend** (one provider; a second, e.g. AWS SES, can be added later) 
 - Auth: authorization comes from `users.role` read on the server (`getSessionUser`, `requireRole`). Roles: student < teacher < editor < admin < super_admin.
 - Browser POST routes check `sameOrigin(req)`; `/api/internal/*` checks `INTERNAL_SECRET`.
 - Legal and health sections need expert review before publishing (`sections.requires_expert_review`) and show a disclaimer.
-- Design: calm teal/gold on cream, rounded-3xl white cards, `PageHero` on every page, Hind Siliguri. No hard-coded brand hex
+- Design: dark & white (neutral, like web.nirdeshona.com; logo red `--accent` only as a rare accent), grid/orbit/dot backdrops (`components/ui/backdrop.tsx`), rounded-3xl cards, `PageHero` on every page, Hind Siliguri. No hard-coded brand hex
   outside globals.css and the email template. Mobile header: menu · logo · language + account.
 
 ## Admin

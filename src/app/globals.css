@@ -3,7 +3,6 @@
 @import "@fontsource/hind-siliguri/500.css";
 @import "@fontsource/hind-siliguri/600.css";
 @import "@fontsource/hind-siliguri/700.css";
-@import "@fontsource/tiro-bangla/400.css";
 
 /* Dark mode follows the `dark` class on <html> (set before paint by the theme script). */
 @custom-variant dark (&:where(.dark, .dark *));
@@ -11,40 +10,37 @@
 /*
  * Design tokens. Never hard-code brand colours in components — use these
  * (emails in lib/email/template.ts keep a copy; keep them in sync).
- * Calm, premium look: white/neutral surfaces, deep teal brand, warm gold accent.
+ * Dark & white (like web.nirdeshona.com): neutral surfaces, near-black brand, the logo's red as a rare accent.
  */
 :root {
-  --background: #fbfaf5;
-  --surface: #f3f6f1;
-  --foreground: #0f1d1e;
+  --background: #ffffff;
+  --surface: #fafafa;
+  --foreground: #0a0a0a;
   --card: #ffffff;
-  --muted: #eff3f0;
-  --muted-foreground: #5a6a6a;
-  --border: #e2e8e2;
-  --primary: #0f5e59;
+  --muted: #f5f5f5;
+  --muted-foreground: #666666;
+  --border: #e5e5e5;
+  --primary: #0a0a0a;
   --primary-foreground: #ffffff;
-  --brand-deep: #0a3f3c;
-  --accent: #c8922f;
-  --accent-soft: #fbf1dc;
-  --on-accent: #0a3f3c;
-  --secondary: #e7f1ef;
-  --ring: #2f8f87;
+  --brand-deep: #0a0a0a;
+  /* The logo's red, used sparingly (badges, focus of attention). */
+  --accent: #e11d2a;
+  --accent-soft: #fef2f2;
+  --on-accent: #ffffff;
+  --secondary: #f5f5f5;
+  --ring: #a3a3a3;
   --success: #15803d;
-  --success-soft: #ecf8ef;
-  --danger: #b42318;
-  --danger-soft: #fdeeec;
+  --success-soft: #f0fdf4;
+  --danger: #c81e1e;
+  --danger-soft: #fef2f2;
   --warning: #a15c07;
-  --warning-soft: #fdf4e3;
-  --grid-line: 15 94 89;
-  --shadow: 0 1px 2px rgb(10 63 60 / 0.04), 0 10px 28px -14px rgb(10 63 60 / 0.16);
-  --shadow-lg: 0 24px 60px -18px rgb(10 63 60 / 0.28);
-  /* Page atmosphere: soft teal and gold glows behind everything (light mode). */
-  --glow-a: rgb(47 143 135 / 0.13);
-  --glow-b: rgb(200 146 47 / 0.12);
-  --glow-c: rgb(120 196 170 / 0.12);
-  --hero-a: rgb(47 143 135 / 0.2);
-  --hero-b: rgb(232 178 74 / 0.22);
-  --hero-c: rgb(255 255 255 / 0.7);
+  --warning-soft: #fffbeb;
+  --grid-line: 10 10 10;
+  --shadow: 0 1px 2px rgb(0 0 0 / 0.04), 0 8px 24px -14px rgb(0 0 0 / 0.14);
+  --shadow-lg: 0 24px 60px -18px rgb(0 0 0 / 0.25);
+  --hero-a: rgb(0 0 0 / 0.035);
+  --hero-b: rgb(225 29 42 / 0.045);
+  --hero-c: rgb(255 255 255 / 0.8);
   /* Reaction icons (artwork, same in both themes) and their label colours. */
   --rx-like-1: #3fa2ff;
   --rx-like-2: #0a66e8;
@@ -67,36 +63,33 @@
 }
 
 .dark {
-  --background: #081011;
-  --surface: #0c1718;
-  --foreground: #e6eeed;
-  --card: #0f1c1d;
-  --muted: #162224;
-  --muted-foreground: #92a3a2;
-  --border: #1f3234;
-  --primary: #3fb3a8;
-  --primary-foreground: #04201e;
-  --brand-deep: #a8e3db;
-  --accent: #e0ac4c;
-  --accent-soft: #2b2313;
-  --on-accent: #1a1405;
-  --secondary: #12302d;
-  --ring: #3fb3a8;
+  --background: #0a0a0a;
+  --surface: #111111;
+  --foreground: #f5f5f5;
+  --card: #161616;
+  --muted: #1f1f1f;
+  --muted-foreground: #a3a3a3;
+  --border: #2a2a2a;
+  --primary: #fafafa;
+  --primary-foreground: #0a0a0a;
+  --brand-deep: #fafafa;
+  --accent: #f87171;
+  --accent-soft: #2a1617;
+  --on-accent: #0a0a0a;
+  --secondary: #1f1f1f;
+  --ring: #737373;
   --success: #4ade80;
-  --success-soft: #0f2a1a;
+  --success-soft: #0f2418;
   --danger: #f87171;
-  --danger-soft: #2d1515;
+  --danger-soft: #2a1617;
   --warning: #fbbf24;
   --warning-soft: #2a2110;
-  --grid-line: 63 179 168;
-  --shadow: 0 1px 2px rgb(0 0 0 / 0.35), 0 12px 30px -16px rgb(0 0 0 / 0.6);
-  --shadow-lg: 0 24px 60px -16px rgb(0 0 0 / 0.65), 0 0 0 1px rgb(63 179 168 / 0.06);
-  --glow-a: rgb(63 179 168 / 0.14);
-  --glow-b: rgb(224 172 76 / 0.08);
-  --glow-c: rgb(40 120 160 / 0.1);
-  --hero-a: rgb(63 179 168 / 0.22);
-  --hero-b: rgb(224 172 76 / 0.14);
-  --hero-c: rgb(255 255 255 / 0.02);
+  --grid-line: 255 255 255;
+  --shadow: 0 1px 2px rgb(0 0 0 / 0.4), 0 12px 30px -16px rgb(0 0 0 / 0.7);
+  --shadow-lg: 0 24px 60px -16px rgb(0 0 0 / 0.75), 0 0 0 1px rgb(255 255 255 / 0.04);
+  --hero-a: rgb(255 255 255 / 0.04);
+  --hero-b: rgb(248 113 113 / 0.05);
+  --hero-c: rgb(255 255 255 / 0.01);
   --rx-like-text: #6cb4ff;
   --rx-love-text: #ff7a91;
   --rx-helpful-text: #4ade9b;
@@ -131,7 +124,8 @@
   --color-rx-helpful: var(--rx-helpful-text);
   --color-rx-face: var(--rx-face-text);
   --font-sans: "Hind Siliguri", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
-  --font-display: "Tiro Bangla", "Hind Siliguri", ui-serif, Georgia, serif;
+  /* Bold sans headings, like web.nirdeshona.com. */
+  --font-display: "Hind Siliguri", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
   --shadow-soft: var(--shadow);
   --shadow-float: var(--shadow-lg);
 }
@@ -147,12 +141,7 @@ html {
 }
 
 body {
-  background:
-    radial-gradient(1100px 620px at -10% -8%, var(--glow-a), transparent 60%),
-    radial-gradient(900px 560px at 110% 4%, var(--glow-b), transparent 60%),
-    radial-gradient(1000px 700px at 50% 115%, var(--glow-c), transparent 65%),
-    var(--background);
-  background-attachment: fixed;
+  background: var(--background);
   color: var(--foreground);
   font-family: var(--font-sans);
   line-height: 1.65;
@@ -172,15 +161,21 @@ body {
   }
   h1,
   h2,
-  h3 {
+  h3,
+  .font-display {
     font-family: var(--font-display);
-    font-weight: 400;
-  }
-  /* Staff area keeps compact sans-serif headings. */
-  .admin-ui :is(h1, h2, h3) {
-    font-family: var(--font-sans);
     font-weight: 700;
+    letter-spacing: -0.018em;
   }
+
+}
+
+/* English pages read in the system UI face (Roboto, SF, Segoe); Bangla stays on Hind Siliguri. */
+html[lang="en"] body {
+  font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Hind Siliguri", sans-serif;
+}
+html[lang="en"] :is(h1, h2, h3, .font-display) {
+  font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Hind Siliguri", sans-serif;
 }
 
 /* Letter spacing breaks Bangla conjuncts: neutralise tracking utilities on Bangla pages. */
@@ -192,86 +187,88 @@ body {
   list-style-type: bengali;
 }
 
-/* ---------- Page header backdrop: drafting grid + teal wash, fading downward ---------- */
+/* ---------- Page header backdrop: drafting grid (fine every 24px, strong every 120px) ---------- */
+/* Starts at the top edge and fades out downward, the same on every device (web.nirdeshona.com). */
 .blueprint {
   pointer-events: none;
   position: absolute;
   inset: 0;
   overflow: hidden;
-  /* Melt into the page instead of ending at a line. */
-  -webkit-mask-image: linear-gradient(to bottom, #000 55%, transparent 100%);
-  mask-image: linear-gradient(to bottom, #000 55%, transparent 100%);
+  background: var(--surface);
 }
 .blueprint__wash {
   position: absolute;
-  inset: 0;
+  inset: 0 0 auto 0;
+  height: 80%;
   background:
-    radial-gradient(620px 300px at 8% 0%, var(--hero-a), transparent 70%),
-    radial-gradient(720px 340px at 92% -6%, var(--hero-b), transparent 68%),
-    radial-gradient(900px 260px at 50% 100%, var(--hero-c), transparent 70%);
-}
-/* Two slow, soft light blobs; still when the reader prefers less motion. */
-.blueprint__wash::before,
-.blueprint__wash::after {
-  content: "";
-  position: absolute;
-  border-radius: 9999px;
-  filter: blur(48px);
-  opacity: 0.55;
-  animation: drift 18s ease-in-out infinite alternate;
-}
-.blueprint__wash::before {
-  width: 320px;
-  height: 320px;
-  left: 58%;
-  top: -140px;
-  background: var(--hero-b);
-}
-.blueprint__wash::after {
-  width: 260px;
-  height: 260px;
-  left: -60px;
-  top: 40%;
-  background: var(--hero-a);
-  animation-delay: -9s;
-}
-@keyframes drift {
-  from { transform: translate3d(0, 0, 0) scale(1); }
-  to { transform: translate3d(40px, 24px, 0) scale(1.12); }
-}
-@media (prefers-reduced-motion: reduce) {
-  .blueprint__wash::before,
-  .blueprint__wash::after { animation: none; }
+    radial-gradient(700px 260px at 85% 0%, var(--hero-b), transparent 70%),
+    linear-gradient(to bottom, var(--hero-a), transparent);
 }
 .blueprint__grid {
   position: absolute;
   inset: 0;
   background-image:
     linear-gradient(to right, rgb(var(--grid-line) / 0.07) 1px, transparent 1px),
-    linear-gradient(to bottom, rgb(var(--grid-line) / 0.07) 1px, transparent 1px);
-  background-size: 48px 48px;
+    linear-gradient(to bottom, rgb(var(--grid-line) / 0.07) 1px, transparent 1px),
+    linear-gradient(to right, rgb(var(--grid-line) / 0.035) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(var(--grid-line) / 0.035) 1px, transparent 1px);
+  background-size: 120px 120px, 120px 120px, 24px 24px, 24px 24px;
   background-position: -1px -1px;
-  -webkit-mask-image: radial-gradient(ellipse 80% 90% at 50% 0%, #000 20%, transparent 75%);
-  mask-image: radial-gradient(ellipse 80% 90% at 50% 0%, #000 20%, transparent 75%);
+  -webkit-mask-image: linear-gradient(to bottom, #000 0%, rgb(0 0 0 / 0.55) 45%, transparent 90%);
+  mask-image: linear-gradient(to bottom, #000 0%, rgb(0 0 0 / 0.55) 45%, transparent 90%);
 }
+/* Soft hand-off into the page below. */
 .blueprint__fade {
-  display: none;
+  position: absolute;
+  inset: auto 0 0 0;
+  height: 96px;
+  background: linear-gradient(to bottom, transparent, var(--background));
 }
 
-/*
- * Cards let the page's glows through a touch (no backdrop blur: it costs scrolling speed on
- * phones and would trap fixed-position children).
- */
-.bg-card.shadow-soft {
-  background-color: color-mix(in oklab, var(--card) 94%, transparent);
+@layer components {
+  /* ---------- Decorative orbits and dots (components/ui/backdrop.tsx) ---------- */
+  .orbit {
+    position: absolute;
+    border-radius: 9999px;
+    border: 1px solid color-mix(in oklab, var(--border) 75%, transparent);
+  }
+  .orbit--dashed {
+    border-style: dashed;
+  }
+  .deco-dot {
+    position: absolute;
+    border-radius: 9999px;
+    background: color-mix(in oklab, var(--foreground) 16%, transparent);
+  }
+  @keyframes float-y {
+    from { transform: translateY(0); }
+    to { transform: translateY(-10px); }
+  }
+  .animate-float {
+    animation: float-y 6s ease-in-out infinite alternate;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .animate-float { animation: none; }
+  }
+  /* Fine grid that fades towards the edges (404, auth, CTA cards). */
+  .grid-fade {
+    position: absolute;
+    inset: 0;
+    background-image:
+      linear-gradient(to right, rgb(var(--grid-line) / 0.06) 1px, transparent 1px),
+      linear-gradient(to bottom, rgb(var(--grid-line) / 0.06) 1px, transparent 1px);
+    background-size: 64px 64px;
+    -webkit-mask-image: radial-gradient(circle at center, #000 0%, transparent 72%);
+    mask-image: radial-gradient(circle at center, #000 0%, transparent 72%);
+  }
 }
 
-/* Dark teal block (result score card, CTA band). */
+/* Black block (result score card, CTA band, footer card). */
 .hero-pattern {
-  background-color: #0a3f3c;
+  background-color: #0a0a0a;
   background-image:
-    radial-gradient(1200px 400px at 85% -10%, rgb(200 146 47 / 0.22), transparent 60%),
-    radial-gradient(800px 360px at 0% 120%, rgb(47 143 135 / 0.45), transparent 60%),
+    radial-gradient(1200px 400px at 85% -10%, rgb(255 255 255 / 0.08), transparent 60%),
+    radial-gradient(800px 360px at 0% 120%, rgb(225 29 42 / 0.14), transparent 60%),
     url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='56' viewBox='0 0 56 56'%3E%3Cpath d='M28 18l3 7 7 3-7 3-3 7-3-7-7-3 7-3z' fill='%23ffffff' fill-opacity='0.05'/%3E%3C/svg%3E");
 }
 
@@ -313,7 +310,7 @@ body {
   color: var(--foreground);
 }
 .prose-nd > * + * { margin-top: 1em; }
-.prose-nd h2 { font-family: var(--font-display); font-size: 1.55rem; line-height: 1.35; font-weight: 400; margin-top: 2.2rem; color: var(--brand-deep); scroll-margin-top: 6rem; }
+.prose-nd h2 { font-family: var(--font-display); font-size: 1.5rem; line-height: 1.35; font-weight: 700; margin-top: 2.2rem; color: var(--brand-deep); scroll-margin-top: 6rem; }
 .prose-nd h3 { font-size: 1.2rem; font-weight: 700; margin-top: 1.6rem; scroll-margin-top: 6rem; }
 .prose-nd p { margin: 0; }
 .prose-nd ul { list-style: disc; padding-left: 1.4rem; }
@@ -329,7 +326,7 @@ body {
 .prose-nd th { background: var(--muted); font-weight: 600; }
 .prose-nd tr:last-child td { border-bottom: 0; }
 .prose-nd code { background: var(--muted); padding: 0.1rem 0.35rem; border-radius: 6px; font-size: 0.9em; }
-.prose-nd pre { background: #0b1415; color: #e6eeed; padding: 1rem 1.2rem; border-radius: 16px; overflow-x: auto; }
+.prose-nd pre { background: #0a0a0a; color: #f5f5f5; padding: 1rem 1.2rem; border-radius: 16px; overflow-x: auto; }
 .prose-nd pre code { background: transparent; padding: 0; }
 .prose-nd hr { border: 0; border-top: 1px solid var(--border); margin: 2rem 0; }
 .prose-nd img { border-radius: 16px; }
@@ -370,6 +367,12 @@ html[data-account="in"] .acct-skel {
 }
 html[data-account="in"] .acct-out {
   display: none;
+}
+.acct-in {
+  display: none;
+}
+html[data-account="in"] .acct-in {
+  display: inline-flex;
 }
 @media (max-width: 379px) {
   html[data-account="in"] .brand-name {

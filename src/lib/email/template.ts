@@ -1,8 +1,8 @@
 import type { EmailMessage } from "./types";
 
 // Brand colours (kept in sync with globals.css — emails can't read CSS variables).
-const PRIMARY = "#0f5e59";
-const CREAM = "#faf7f0";
+const PRIMARY = "#0a0a0a";
+const CREAM = "#f5f5f5";
 
 const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
 
@@ -21,7 +21,7 @@ export function renderEmail(m: EmailMessage): { html: string; text: string } {
 
   const html = `<!doctype html><html><body style="margin:0;background:${CREAM};font-family:'Hind Siliguri',Segoe UI,Arial,sans-serif;color:#1f2937">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td align="center" style="padding:32px 16px">
-<table role="presentation" width="100%" style="max-width:560px;background:#fff;border-radius:20px;padding:32px;border:1px solid #ece7dc">
+<table role="presentation" width="100%" style="max-width:560px;background:#fff;border-radius:20px;padding:32px;border:1px solid #e5e5e5">
 <tr><td>
 <p style="margin:0 0 20px;font-size:20px;font-weight:700;color:${PRIMARY}">নির্দেশনা · Nirdeshona</p>
 <h1 style="margin:0 0 16px;font-size:22px">${esc(m.heading)}</h1>
