@@ -21,18 +21,23 @@ export function DashboardNav({ base, labels }: { base: string; labels: Dashboard
     { href: `${base}/notifications`, label: labels.notifications, icon: Bell },
     { href: `${base}/comments`, label: labels.comments, icon: MessageSquare },
   ];
-  const active = useRef<HTMLAnchorElement>(null);
-  useEffect(() => active.current?.scrollIntoView({ block: "nearest", inline: "center" }), [pathname]);
+  const list = useRef<HTMLUListElement>(null);
+  // Bring the current tab into view. (No ref on <Link>: swapping a ref between Links on
+  // navigation crashed the client router — "i is not a function" — and showed the error page.)
+  useEffect(() => {
+    const ul = list.current;
+    const on = ul?.querySelector<HTMLElement>('[aria-current="page"]');
+    if (ul && on) ul.scrollTo({ left: on.offsetLeft - (ul.clientWidth - on.offsetWidth) / 2, behavior: "smooth" });
+  }, [pathname]);
 
   return (
     <nav aria-label={labels.overview} className="sticky top-16 z-20 border-b border-border bg-background/90 backdrop-blur xl:top-[4.5rem] print:hidden">
-      <ul className="mx-auto flex max-w-5xl gap-1 overflow-x-auto px-3 py-2 [scrollbar-width:none]">
+      <ul ref={list} className="mx-auto flex max-w-5xl gap-1 overflow-x-auto px-3 py-2 [scrollbar-width:none]">
         {items.map((i) => {
           const on = i.href === base ? pathname === base : pathname.startsWith(i.href);
           return (
             <li key={i.href} className="shrink-0">
               <Link
-                ref={on ? active : undefined}
                 href={i.href}
                 aria-current={on ? "page" : undefined}
                 className={cn(
