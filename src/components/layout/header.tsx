@@ -57,7 +57,22 @@ export async function Header({ locale }: { locale: Locale }) {
     searching: t.ui.searching,
     close: t.ui.close,
     kinds: t.ui.kinds,
+    quick: t.ui.searchQuick,
+    recent: t.ui.searchRecent,
+    cancel: t.ui.searchCancel,
+    clear: t.ui.searchClear,
+    noFor: t.ui.searchNoFor,
+    tryOther: t.ui.searchTry,
+    navigate: t.ui.searchNav,
+    open: t.ui.searchOpen,
+    anywhere: t.ui.searchAnywhere,
+    or: t.ui.searchOr,
   };
+  const quickLinks = [
+    ...drawer.slice(0, 4).map((d) => ({ href: d.href, label: d.label, desc: d.desc, icon: "section" as const })),
+    { href: href(locale, "/exams"), label: t.nav.exams, desc: t.shell.examsDesc, icon: "exam" as const },
+    { href: href(locale, "/courses"), label: t.nav.courses, desc: t.shell.coursesDesc, icon: "course" as const },
+  ];
 
   return (
     <>
@@ -102,7 +117,7 @@ export async function Header({ locale }: { locale: Locale }) {
               className="flex shrink-0 items-center"
               aria-label={t.brand}
             >
-              <BrandLogo className="h-8 sm:h-9" alt={t.brand} />
+              <BrandLogo className="h-8 -translate-y-[5px] sm:h-9 sm:-translate-y-1.5" alt={t.brand} />
             </Link>
           </div>
 
@@ -171,6 +186,9 @@ export async function Header({ locale }: { locale: Locale }) {
                   cancel: t.shell.cancel,
                   close: t.ui.close,
                   roles: t.shell.roles,
+                  more: t.userMenu,
+                  theme: { theme: t.ui.theme, light: t.ui.light, dark: t.ui.dark, system: t.ui.system },
+                  language: t.ui.language,
                 },
                 notifications: {
                   title: t.community.notifications,
@@ -182,7 +200,7 @@ export async function Header({ locale }: { locale: Locale }) {
           </div>
         </div>
       </header>
-      <SearchDialog locale={locale} labels={searchLabels} />
+      <SearchDialog locale={locale} labels={searchLabels} quick={quickLinks} />
     </>
   );
 }

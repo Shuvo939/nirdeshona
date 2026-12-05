@@ -62,7 +62,18 @@ const OPTIONS = [
 ] as const;
 
 /** Header button (sun in light, moon in dark) with a Light / Dark / System menu. */
-export function ThemeMenu({ labels, className }: { labels: ThemeLabels; className?: string }) {
+export function ThemeMenu({
+  labels,
+  className,
+  up,
+  buttonClassName,
+}: {
+  labels: ThemeLabels;
+  className?: string;
+  /** Open upwards and show the chosen option's icon (footer). */
+  up?: boolean;
+  buttonClassName?: string;
+}) {
   const { choice, set } = useTheme();
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
@@ -87,13 +98,22 @@ export function ThemeMenu({ labels, className }: { labels: ThemeLabels; classNam
         aria-label={labels.theme}
         aria-expanded={open}
         aria-haspopup="menu"
-        className="grid size-9 place-items-center rounded-xl text-foreground/75 transition hover:bg-muted hover:text-primary sm:size-10"
+        className={buttonClassName ?? "grid size-9 place-items-center rounded-xl text-foreground/75 transition hover:bg-muted hover:text-primary sm:size-10"}
       >
-        <Sun className="size-[1.1rem] dark:hidden" />
-        <Moon className="hidden size-[1.1rem] dark:block" />
+        {up ? (
+          (() => {
+            const Ico = OPTIONS.find((o) => o.id === choice)?.icon ?? Sun;
+            return <Ico className="size-[1.1rem]" />;
+          })()
+        ) : (
+          <>
+            <Sun className="size-[1.1rem] dark:hidden" />
+            <Moon className="hidden size-[1.1rem] dark:block" />
+          </>
+        )}
       </button>
       {open && (
-        <div role="menu" className="animate-menu-in absolute right-0 top-full z-50 mt-2 w-44 overflow-hidden rounded-2xl border border-border bg-card p-1.5 shadow-float">
+        <div role="menu" className={cn("animate-menu-in absolute z-50 w-48 overflow-hidden rounded-2xl border border-border bg-card p-1.5 shadow-float", up ? "bottom-full left-0 mb-2" : "right-0 top-full mt-2")}>
           {OPTIONS.map((o) => (
             <button
               key={o.id}

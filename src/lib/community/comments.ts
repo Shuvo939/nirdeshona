@@ -8,7 +8,7 @@ import {
   articles,
   categories,
   commentReactions,
-  commentReports,
+  reports,
   commentTranslations,
   comments,
   courseLessons,
@@ -253,7 +253,10 @@ export async function setCommentStatus(ids: string[], status: "visible" | "hidde
   if (!ids.length) return;
   await db.update(comments).set({ status }).where(and(inArray(comments.id, ids), ne(comments.status, status)));
   // Hiding or restoring settles any open reports on those comments.
-  await db.update(commentReports).set({ resolved: true }).where(inArray(commentReports.commentId, ids));
+  await db
+    .update(reports)
+    .set({ status: "resolved", resolution: status === "hidden" ? "comment hidden" : "comment kept", handledAt: new Date() })
+    .where(and(eq(reports.targetType, "comment"), inArray(reports.targetId, ids), inArray(reports.status, ["open", "reviewing"])));
 }
 
 /** Sets exactly this reaction (or none) on a visible comment; returns the new summary. */
@@ -284,26 +287,27 @@ export async function commentReactors(id: string, limit = 200) {
   return rows.map((r) => ({ ...r, kind: r.kind as Reaction }));
 }
 
-export const REPORT_REASONS = ["spam", "abuse", "misinformation", "personal_info", "other"] as const;
-
-export async function reportComment(userId: string, id: string, reason: (typeof REPORT_REASONS)[number], note: string | null): Promise<boolean> {
-  const [c] = await db.select({ userId: comments.userId, status: comments.status }).from(comments).where(eq(comments.id, id));
-  if (!c || c.status !== "visible" || c.userId === userId) return false;
-  await db
-    .insert(commentReports)
-    .values({ commentId: id, userId, reason, note: note?.slice(0, 500) || null })
-    .onConflictDoUpdate({ target: [commentReports.commentId, commentReports.userId], set: { reason, note: note?.slice(0, 500) || null, resolved: false, createdAt: new Date() } });
-  return true;
-}
-
-export async function openReportCount(): Promise<number> {
-  const [{ n }] = await db
-    .select({ n: sql<number>`count(distinct ${commentReports.commentId})::int` })
-    .from(commentReports)
-    .where(eq(commentReports.resolved, false));
-  return n;
-}
-
+/** Settle open reports on these comments without changing the comments. */
 export async function dismissReports(ids: string[]) {
-  if (ids.length) await db.update(commentReports).set({ resolved: true }).where(inArray(commentReports.commentId, ids));
+  if (!ids.length) return;
+  await db
+    .update(reports)
+    .set({ status: "dismissed", handledAt: new Date() })
+    .where(and(eq(reports.targetType, "comment"), inArray(reports.targetId, ids), inArray(reports.status, ["open", "reviewing"])));
+}
+
+/** The reader's own latest comments with a link to each (dashboard). */
+export async function myRecentComments(userId: string, locale: Locale, limit = 5) {
+  const rows = await db
+    .select({ id: comments.id, body: comments.body, createdAt: comments.createdAt, articleId: comments.articleId, lessonId: comments.lessonId })
+    .from(comments)
+    .where(and(eq(comments.userId, userId), eq(comments.status, "visible")))
+    .orderBy(desc(comments.createdAt))
+    .limit(limit);
+  return Promise.all(rows.map(async (r) => ({ ...r, where: await commentPath(r, locale).catch(() => null) })));
+}
+
+export async function countMyComments(userId: string): Promise<number> {
+  const [r] = await db.select({ n: sql<number>`count(*)::int` }).from(comments).where(and(eq(comments.userId, userId), eq(comments.status, "visible")));
+  return r?.n ?? 0;
 }

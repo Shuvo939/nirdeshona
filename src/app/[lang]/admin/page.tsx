@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { count, eq } from "drizzle-orm";
-import { ArrowRight, ClipboardCheck, FileClock, Inbox, TriangleAlert } from "lucide-react";
+import { Activity, ArrowRight, BookOpenText, ClipboardCheck, ClipboardList, Eye, FileClock, FilePlus2, Flag, GraduationCap, Inbox, ListChecks, MessageSquare, Plus, Upload, UserCog, UserPlus, Users, TriangleAlert } from "lucide-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
@@ -9,7 +9,8 @@ import { PageHero } from "@/components/ui/page-hero";
 import { configuredProviders, workersAiAvailable } from "@/lib/ai";
 import { googleEnabled } from "@/lib/auth/google";
 import { emailConfigured } from "@/lib/email";
-import { articlesAwaitingReview, countNewMessages } from "@/lib/admin/queries";
+import { adminOverview, articlesAwaitingReview, countNewMessages } from "@/lib/admin/queries";
+import { openReportTotal } from "@/lib/reports";
 import { requireRole, roleAtLeast } from "@/lib/auth/session";
 import { db } from "@/lib/db";
 import { articles, attemptAnswers, examAttempts, exams, gradingJobs, questions, users } from "@/lib/db/schema";
@@ -28,7 +29,7 @@ export default async function AdminPage({ params }: PageProps<"/[lang]/admin">) 
   const base = `/${lang}/admin`;
 
   const n = async (q: Promise<{ value: number }[]>) => (await q)[0]?.value ?? 0;
-  const [u, a, q, e, at, toGrade, failed, inbox, waiting, inReview] = await Promise.all([
+  const [u, a, q, e, at, toGrade, failed, inbox, waiting, inReview, openReports, ov] = await Promise.all([
     n(db.select({ value: count() }).from(users)),
     n(db.select({ value: count() }).from(articles)),
     n(db.select({ value: count() }).from(questions)),
@@ -39,11 +40,14 @@ export default async function AdminPage({ params }: PageProps<"/[lang]/admin">) 
     editor ? countNewMessages() : Promise.resolve(0),
     editor ? articlesAwaitingReview(10) : Promise.resolve([]),
     editor ? n(db.select({ value: count() }).from(articles).where(eq(articles.status, "review"))) : Promise.resolve(0),
+    editor ? openReportTotal() : Promise.resolve(0),
+    adminOverview(),
   ]);
 
   const tasks = [
     editor && { icon: FileClock, label: "Articles waiting for review", value: inReview, href: `${base}/articles?status=review`, hint: "Hidden from readers until approved" },
     { icon: ClipboardCheck, label: "Written answers to grade", value: toGrade, href: `${base}/review`, hint: "Students are waiting for marks" },
+    editor && { icon: Flag, label: "Open reports", value: openReports, href: `${base}/reports`, hint: "Posts, comments and questions readers flagged" },
     editor && { icon: Inbox, label: "New messages", value: inbox, href: `${base}/inbox`, hint: "Contact form and error reports" },
     admin && { icon: TriangleAlert, label: "Failed AI grading jobs", value: failed, href: `${base}/review`, hint: "Retry or grade by hand" },
   ].filter(Boolean) as { icon: typeof Inbox; label: string; value: number; href: string; hint: string }[];
@@ -62,6 +66,49 @@ export default async function AdminPage({ params }: PageProps<"/[lang]/admin">) 
     <>
       <PageHero title="Admin" text="Nirdeshona control room" />
       <div className="mx-auto flex max-w-5xl flex-col gap-8 px-4 py-10">
+        <section className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+          {(
+            [
+              [Users, "Members", ov.usersTotal, `+${formatNumber(ov.usersWeek, "en")} this week`],
+              [BookOpenText, "Published posts", ov.published, `${formatNumber(ov.drafts, "en")} drafts / in review`],
+              [ClipboardList, "Exam attempts (7 days)", ov.attemptsWeek, `${formatNumber(at, "en")} all time`],
+              [MessageSquare, "Comments (7 days)", ov.commentsWeek, `${formatNumber(openReports, "en")} open reports`],
+            ] as const
+          ).map(([Ico, label, value, sub]) => (
+            <div key={label} className="rounded-3xl border border-border bg-card p-4 shadow-sm sm:p-5">
+              <span className="grid size-10 place-items-center rounded-2xl bg-muted">
+                <Ico className="size-5" />
+              </span>
+              <p className="mt-3 text-3xl font-bold tabular-nums">{formatNumber(value, "en")}</p>
+              <p className="text-sm font-medium">{label}</p>
+              <p className="mt-0.5 text-xs text-muted-foreground">{sub}</p>
+            </div>
+          ))}
+        </section>
+
+        <section>
+          <h2 className="mb-3 text-xl">Quick actions</h2>
+          <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-6">
+            {(
+              [
+                editor && [FilePlus2, "New post", `${base}/articles/new`],
+                [Plus, "New question", `${base}/questions/new`],
+                [Upload, "Import questions", `${base}/questions/import`],
+                [ClipboardCheck, "New exam", `${base}/exams/new`],
+                [GraduationCap, "New course", `${base}/courses/new`],
+                admin ? [UserCog, "Manage users", `${base}/users`] : [ListChecks, "Teacher review", `${base}/review`],
+              ].filter(Boolean) as [typeof Plus, string, string][]
+            ).map(([Ico, label, to]) => (
+              <Link key={label} href={to} className="group flex flex-col items-start gap-2 rounded-2xl border border-border bg-card p-3.5 text-sm font-semibold transition hover:border-foreground/30 hover:bg-muted">
+                <span className="grid size-9 place-items-center rounded-xl bg-muted transition group-hover:bg-primary group-hover:text-primary-foreground">
+                  <Ico className="size-4" />
+                </span>
+                {label}
+              </Link>
+            ))}
+          </div>
+        </section>
+
         <section>
           <h2 className="mb-3 text-xl text-brand-deep">Waiting for you</h2>
           {allClear && <p className="mb-3 rounded-2xl bg-success-soft p-4 text-sm font-semibold text-success">All clear — nothing is waiting.</p>}
@@ -95,7 +142,7 @@ export default async function AdminPage({ params }: PageProps<"/[lang]/admin">) 
             <ul className="flex flex-col divide-y divide-border">
               {waiting.map((w) => (
                 <li key={w.id} className="flex flex-wrap items-center gap-3 py-3">
-                  <span className="min-w-0 flex-1">
+                  <span className="min-w-0 flex-1 basis-full sm:basis-auto">
                     <Link href={`${base}/articles/${w.id}`} className="font-semibold hover:text-primary">
                       {w.title}
                     </Link>
@@ -111,6 +158,81 @@ export default async function AdminPage({ params }: PageProps<"/[lang]/admin">) 
                 </li>
               ))}
             </ul>
+          </section>
+        )}
+
+        <section className="grid gap-4 lg:grid-cols-3">
+          <Trend title="Sign-ups" days={ov.signups} />
+          <Trend title="Exam attempts" days={ov.attemptsDaily} />
+          <Trend title="Comments" days={ov.commentsDaily} />
+        </section>
+
+        <section className="grid gap-4 lg:grid-cols-2">
+          <Panel title="Most read posts" icon={Eye} more={editor ? `${base}/articles` : undefined}>
+            {ov.topArticles.map((r) => (
+              <li key={r.id} className="flex items-center gap-3 py-2.5">
+                <Link href={`${base}/articles/${r.id}`} className="min-w-0 flex-1 truncate text-sm font-medium hover:underline">
+                  {r.title}
+                </Link>
+                <span className="text-xs uppercase text-muted-foreground">{r.locale}</span>
+                <span className="w-16 text-right text-sm font-semibold tabular-nums">{formatNumber(r.views, "en")}</span>
+              </li>
+            ))}
+          </Panel>
+          <Panel title="Latest comments" icon={MessageSquare} more={editor ? `${base}/comments?status=all` : undefined}>
+            {ov.recentComments.map((c) => (
+              <li key={c.id} className="py-2.5">
+                <p className="line-clamp-1 text-sm">{c.body}</p>
+                <p className="text-xs text-muted-foreground">
+                  {c.author} · {c.title ?? "—"} · {formatDate(c.createdAt, "en", true)}
+                  {c.status !== "visible" ? ` · ${c.status}` : ""}
+                </p>
+              </li>
+            ))}
+          </Panel>
+          {admin && (
+            <Panel title="New members" icon={UserPlus} more={`${base}/users`}>
+              {ov.recentUsers.map((r) => (
+                <li key={r.id} className="flex items-center gap-3 py-2.5">
+                  <span className="min-w-0 flex-1">
+                    <Link href={`${base}/users?q=${encodeURIComponent(r.email)}`} className="block truncate text-sm font-medium hover:underline">
+                      {r.name}
+                    </Link>
+                    <span className="block truncate text-xs text-muted-foreground">{r.email}</span>
+                  </span>
+                  <span className="rounded-full bg-muted px-2 py-0.5 text-[11px] font-semibold uppercase">{r.role}</span>
+                  <span className="text-xs text-muted-foreground">{formatDate(r.createdAt, "en")}</span>
+                </li>
+              ))}
+            </Panel>
+          )}
+          {admin && (
+            <Panel title="Staff activity" icon={Activity} more={`${base}/activity`}>
+              {ov.recentActivity.map((r) => (
+                <li key={r.id} className="flex items-center gap-3 py-2.5 text-sm">
+                  <span className="min-w-0 flex-1 truncate">
+                    <span className="font-medium">{r.actor ?? "System"}</span> <span className="font-mono text-xs text-muted-foreground">{r.action}</span>
+                  </span>
+                  <span className="shrink-0 text-xs text-muted-foreground">{formatDate(r.createdAt, "en", true)}</span>
+                </li>
+              ))}
+            </Panel>
+          )}
+        </section>
+
+        {admin && (
+          <section className="rounded-3xl border border-border bg-card p-5 shadow-sm">
+            <h2 className="text-lg">Members by role</h2>
+            <div className="mt-3 flex flex-wrap gap-2">
+              {ov.roles.map((r) => (
+                <Link key={r.role} href={`${base}/users?role=${r.role}`} className="rounded-2xl border border-border px-4 py-2 text-sm hover:bg-muted">
+                  <span className="font-semibold capitalize">{r.role.replace("_", " ")}</span> <span className="tabular-nums text-muted-foreground">{formatNumber(r.n, "en")}</span>
+                </Link>
+              ))}
+              <span className="rounded-2xl border border-dashed border-border px-4 py-2 text-sm text-muted-foreground">
+                {formatNumber(ov.enrolled, "en")} course enrolments · {formatNumber(ov.coursesLive, "en")} live courses
+              </span>
+            </div>
           </section>
         )}
 
@@ -144,5 +266,41 @@ export default async function AdminPage({ params }: PageProps<"/[lang]/admin">) 
         </section>
       </div>
     </>
+  );
+}
+
+function Trend({ title, days }: { title: string; days: { d: string; n: number }[] }) {
+  const max = Math.max(1, ...days.map((x) => x.n));
+  const total = days.reduce((x, y) => x + y.n, 0);
+  return (
+    <div className="rounded-3xl border border-border bg-card p-5 shadow-sm">
+      <div className="flex items-baseline justify-between">
+        <h3 className="font-semibold">{title}</h3>
+        <span className="text-xs text-muted-foreground">last 14 days</span>
+      </div>
+      <p className="mt-1 text-2xl font-bold tabular-nums">{formatNumber(total, "en")}</p>
+      <div className="mt-3 flex h-20 items-end gap-1" aria-hidden>
+        {days.map((x) => (
+          <span key={x.d} title={`${x.d}: ${x.n}`} className="flex-1 rounded-t-md bg-foreground/80" style={{ height: `${Math.max(4, (x.n / max) * 100)}%`, opacity: x.n ? 1 : 0.15 }} />
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function Panel({ title, icon: Ico, more, children }: { title: string; icon: typeof Eye; more?: string; children: React.ReactNode }) {
+  return (
+    <div className="rounded-3xl border border-border bg-card p-5 shadow-sm">
+      <div className="flex items-center gap-2">
+        <Ico className="size-4 text-muted-foreground" />
+        <h3 className="flex-1 font-semibold">{title}</h3>
+        {more && (
+          <Link href={more} className="inline-flex items-center gap-1 text-sm font-medium text-muted-foreground hover:text-foreground">
+            All <ArrowRight className="size-3.5" />
+          </Link>
+        )}
+      </div>
+      <ul className="mt-2 divide-y divide-border">{children}</ul>
+    </div>
   );
 }

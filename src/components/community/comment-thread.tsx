@@ -4,7 +4,7 @@ import { BadgeCheck, ChevronDown, Flag, Languages, Link2, Loader2, MessageCircle
 import Link from "next/link";
 import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from "react";
 
-import { deleteComment, postComment, reactToComment, reportCommentAction, updateComment } from "@/app/actions/community";
+import { deleteComment, postComment, reactToComment, updateComment } from "@/app/actions/community";
 import { useAccount, type Me } from "@/components/account/account-provider";
 import { Overlay } from "@/components/ui/sheet";
 import { UserAvatar } from "@/components/ui/user-avatar";
@@ -18,6 +18,7 @@ import { ReactionIcon, ReactionStack } from "./reaction-icon";
 import { ReactorsSheet, type ReactorLabels } from "./reactors-sheet";
 import { toast } from "./toast";
 import { openLogin } from "@/components/auth/login-dialog";
+import { openReport } from "@/components/report/report-dialog";
 
 type Target = { kind: "article" | "lesson"; id: string };
 type Sort = "relevant" | "newest" | "oldest";
@@ -536,7 +537,6 @@ export function CommentThread({
   const [replyTo, setReplyTo] = useState<{ rootId: string; targetId: string; name: string | null; key: number } | null>(null);
   const [highlight, setHighlight] = useState<string | null>(null);
   const [confirm, setConfirm] = useState<CommentItem | null>(null);
-  const [reporting, setReporting] = useState<CommentItem | null>(null);
   const [reactors, setReactors] = useState<CommentItem | null>(null);
   const [original, setOriginal] = useState<Set<string>>(new Set());
   const [translating, setTranslating] = useState<Set<string>>(new Set());
@@ -752,7 +752,7 @@ export function CommentThread({
       return true;
     },
     onDelete: (c) => setConfirm(c),
-    onReport: (c) => (viewer ? setReporting(c) : needLogin()),
+    onReport: (c) => (viewer ? openReport({ type: "comment", id: c.id }) : needLogin()),
     onReactors: (c) => setReactors(c),
   };
 
@@ -914,7 +914,6 @@ export function CommentThread({
         )}
       </Overlay>
 
-      <ReportDialog comment={reporting} onClose={() => setReporting(null)} labels={L} />
 
       <ReactorsSheet
         open={!!reactors}
@@ -928,43 +927,3 @@ export function CommentThread({
   );
 }
 
-function ReportDialog({ comment, onClose, labels: L }: { comment: CommentItem | null; onClose: () => void; labels: ThreadLabels }) {
-  const [reason, setReason] = useState<ReportReason>("spam");
-  const [note, setNote] = useState("");
-  const [busy, setBusy] = useState(false);
-  return (
-    <Overlay open={!!comment} onClose={onClose} side="center" title={L.reportTitle} closeLabel={L.close} z={90}>
-      <form
-        className="flex flex-col gap-2 p-4"
-        onSubmit={async (e) => {
-          e.preventDefault();
-          if (!comment) return;
-          setBusy(true);
-          const res = await reportCommentAction(comment.id, reason, note).catch(() => ({ error: "x" }));
-          setBusy(false);
-          toast(res && "ok" in res && res.ok ? L.reported : L.loadError);
-          setNote("");
-          onClose();
-        }}
-      >
-        {(Object.keys(L.reasons) as ReportReason[]).map((r) => (
-          <label key={r} className={cn("flex min-h-11 cursor-pointer items-center gap-3 rounded-xl border px-3 text-sm", reason === r ? "border-primary bg-secondary" : "border-border")}>
-            <input type="radio" name="reason" checked={reason === r} onChange={() => setReason(r)} className="accent-[var(--primary)]" />
-            {L.reasons[r]}
-          </label>
-        ))}
-        <textarea
-          value={note}
-          onChange={(e) => setNote(e.target.value)}
-          maxLength={500}
-          rows={3}
-          placeholder={L.reportNote}
-          className="mt-1 rounded-xl border border-border bg-card px-3 py-2 text-sm outline-none focus:border-primary"
-        />
-        <button type="submit" disabled={busy} className="mt-1 h-11 rounded-full bg-primary text-sm font-semibold text-primary-foreground disabled:opacity-60">
-          {L.reportSend}
-        </button>
-      </form>
-    </Overlay>
-  );
-}

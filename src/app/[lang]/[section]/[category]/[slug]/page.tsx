@@ -74,9 +74,7 @@ export default async function ArticlePage({ params }: PageProps<"/[lang]/[sectio
   const disclaimer = sectionSlug === "legal" ? t.article.disclaimerLegal : sectionSlug === "health" ? t.article.disclaimerHealth : null;
   const cover = publicUrl(article.coverKey);
   const toc = extractToc(article.body);
-  const reportHref = `${href(locale, "/contact")}?topic=report&page=${encodeURIComponent(articlePath)}&message=${encodeURIComponent(
-    t.community.reportPrefill.replace("{id}", article.id).replace("{title}", article.title),
-  )}`;
+  const suggestHref = `${href(locale, "/contact")}?topic=report&page=${encodeURIComponent(articlePath)}&message=${encodeURIComponent(t.community.reportPrefill.replace("{title}", article.title))}`;
   const reactionLabels = { ...t.community, copyLink: t.ui.copyLink };
 
   const crumbs = [
@@ -103,29 +101,34 @@ export default async function ArticlePage({ params }: PageProps<"/[lang]/[sectio
           </span>
         }
       >
-        <div className="mt-6 flex flex-wrap items-center justify-between gap-4">
-        <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-sm text-muted-foreground">
-          {authorName && (
-            <span className="flex items-center gap-2 font-medium text-foreground/85">
-              <UserAvatar name={authorName} image={authorImage} className="size-8 text-sm" />
-              {authorName}
-            </span>
-          )}
-          {article.publishedAt && (
-            <span className="flex items-center gap-1.5">
-              <CalendarDays className="size-4" /> {formatDate(article.publishedAt, locale)}
-            </span>
-          )}
-          <span className="flex items-center gap-1.5">
-            <Clock className="size-4" /> {formatNumber(article.readingMinutes, locale)} {t.section.minutes}
-          </span>
-          {article.views > 0 && (
-            <span className="flex items-center gap-1.5">
-              <Eye className="size-4" /> {formatNumber(article.views, locale)}
-            </span>
-          )}
-        </div>
-          <PostToolbar articleId={article.id} loginHref={loginHref} reportHref={reportHref} bodyId="article-body" labels={reactionLabels} />
+        <div className="mt-6 flex flex-col gap-3">
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-muted-foreground">
+            {authorName && (
+              <span className="flex items-center gap-2 font-medium text-foreground/85">
+                <UserAvatar name={authorName} image={authorImage} className="size-8 text-sm" />
+                {authorName}
+              </span>
+            )}
+            {article.publishedAt && (
+              <span className="flex items-center gap-1.5">
+                <CalendarDays className="size-4" /> {formatDate(article.publishedAt, locale)}
+              </span>
+            )}
+          </div>
+          {/* One line: reading time and views on the left, save and ⋮ on the right. */}
+          <div className="-mx-1 flex items-center justify-between gap-2 border-y border-border py-1.5">
+            <div className="flex min-w-0 items-center gap-4 px-1 text-sm text-muted-foreground">
+              <span className="flex shrink-0 items-center gap-1.5">
+                <Clock className="size-4" /> {formatNumber(article.readingMinutes, locale)} {t.section.minutes}
+              </span>
+              {article.views > 0 && (
+                <span className="flex shrink-0 items-center gap-1.5">
+                  <Eye className="size-4" /> {formatNumber(article.views, locale)}
+                </span>
+              )}
+            </div>
+            <PostToolbar articleId={article.id} loginHref={loginHref} suggestHref={suggestHref} bodyId="article-body" labels={reactionLabels} />
+          </div>
         </div>
       </PageHero>
 
@@ -133,7 +136,7 @@ export default async function ArticlePage({ params }: PageProps<"/[lang]/[sectio
         <div className="min-w-0">
           {cover && (
             // eslint-disable-next-line @next/next/no-img-element
-            <img src={cover} alt="" className="mb-8 aspect-[16/9] w-full rounded-3xl border border-border object-cover" />
+            <img src={cover} alt="" className="mb-6 aspect-[16/9] w-full rounded-2xl object-cover sm:mb-8 sm:rounded-3xl sm:border sm:border-border" />
           )}
           {disclaimer && (
             <p className="mb-6 flex gap-3 rounded-2xl border border-accent/40 bg-accent-soft p-4 text-sm leading-relaxed text-foreground/85">
@@ -141,12 +144,12 @@ export default async function ArticlePage({ params }: PageProps<"/[lang]/[sectio
             </p>
           )}
           {toc.length > 2 && (
-            <details className="group mb-6 rounded-3xl border border-border bg-card shadow-soft lg:hidden">
-              <summary className="flex cursor-pointer list-none items-center justify-between px-5 py-4 font-semibold text-brand-deep">
+            <details className="group mb-6 border-y border-border sm:rounded-3xl sm:border sm:bg-card sm:shadow-soft lg:hidden">
+              <summary className="flex cursor-pointer list-none items-center justify-between py-3.5 font-semibold sm:px-5 sm:py-4">
                 {t.ui.toc}
                 <ChevronDown className="size-4 transition group-open:rotate-180" />
               </summary>
-              <ol className="flex flex-col gap-1 border-t border-border px-5 py-3">
+              <ol className="flex flex-col gap-1 border-t border-border py-3 sm:px-5">
                 {toc.map((i) => (
                   <li key={i.id} className={i.level === 3 ? "pl-4" : ""}>
                     <a href={`#${i.id}`} className="block py-1 text-[0.95rem] text-muted-foreground hover:text-primary">
@@ -157,11 +160,11 @@ export default async function ArticlePage({ params }: PageProps<"/[lang]/[sectio
               </ol>
             </details>
           )}
-          <div id="article-body" lang={article.locale} className="rounded-3xl border border-border bg-card p-5 shadow-soft sm:p-9">
+          <div id="article-body" lang={article.locale} className="sm:rounded-3xl sm:border sm:border-border sm:bg-card sm:p-9 sm:shadow-soft">
             <RichMarkdown className="prose-nd" locale={locale}>{article.body}</RichMarkdown>
           </div>
 
-          <div className="glass-card mt-6 rounded-3xl px-3 pb-2 pt-1 sm:px-5">
+          <div className="mt-8 border-y border-border sm:glass-card sm:mt-6 sm:rounded-3xl sm:border sm:px-5 sm:pb-2 sm:pt-1">
             <PostReactions
               articleId={article.id}
               initial={{ counts: reactions.counts, mine: null }}
@@ -172,11 +175,11 @@ export default async function ArticlePage({ params }: PageProps<"/[lang]/[sectio
             />
           </div>
 
-          <div className="glass-card mt-4 flex items-start gap-4 rounded-3xl p-5">
-            <UserAvatar name={authorName ?? t.community.teamAuthor} image={authorImage} className="size-14 text-lg ring-4 ring-accent-soft" />
+          <div className="mt-6 flex items-start gap-4 sm:glass-card sm:mt-4 sm:rounded-3xl sm:p-5">
+            <UserAvatar name={authorName ?? t.community.teamAuthor} image={authorImage} className="size-14 text-lg ring-4 ring-muted" />
             <div className="min-w-0">
               <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">{t.community.writtenBy}</p>
-              <p className="mt-0.5 text-lg font-semibold text-brand-deep">{authorName ?? t.community.teamAuthor}</p>
+              <p className="mt-0.5 text-lg font-semibold">{authorName ?? t.community.teamAuthor}</p>
               <p className="mt-1 text-sm leading-relaxed text-muted-foreground">{t.community.authorNote}</p>
             </div>
           </div>
@@ -184,7 +187,7 @@ export default async function ArticlePage({ params }: PageProps<"/[lang]/[sectio
             {t.article.updated}: {formatDate(article.updatedAt, locale)}
           </p>
 
-          <div className="glass-card mt-8 rounded-3xl p-4 sm:p-6">
+          <div className="mt-8 border-t border-border pt-6 sm:glass-card sm:rounded-3xl sm:border sm:p-6">
             <CommentThread
               target={{ kind: "article", id: article.id }}
               locale={locale}

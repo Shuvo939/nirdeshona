@@ -11,6 +11,8 @@ const LOCALES = [
   { id: "en", short: "EN", name: "English" },
 ] as const;
 
+type MenuProps = { locale: string; label: string; className?: string; /** Open upwards (footer). */ up?: boolean; buttonClassName?: string };
+
 // Plain <a>: switching language reloads the document so <html lang> and the layout re-render.
 function useHrefFor() {
   const pathname = usePathname() ?? "/";
@@ -21,7 +23,7 @@ function useHrefFor() {
   };
 }
 
-function MenuInner({ locale, label, className }: { locale: string; label: string; className?: string }) {
+function MenuInner({ locale, label, className, up, buttonClassName }: MenuProps) {
   const hrefFor = useHrefFor();
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
@@ -46,12 +48,12 @@ function MenuInner({ locale, label, className }: { locale: string; label: string
         aria-label={label}
         aria-expanded={open}
         aria-haspopup="menu"
-        className="grid size-9 place-items-center rounded-xl text-foreground/75 transition hover:bg-muted hover:text-primary sm:size-10"
+        className={buttonClassName ?? "grid size-9 place-items-center rounded-xl text-foreground/75 transition hover:bg-muted hover:text-primary sm:size-10"}
       >
         <Globe className="size-[1.1rem]" />
       </button>
       {open && (
-        <div role="menu" className="animate-menu-in absolute right-0 top-full z-50 mt-2 w-44 overflow-hidden rounded-2xl border border-border bg-card p-1.5 shadow-float">
+        <div role="menu" className={cn("animate-menu-in absolute z-50 w-48 overflow-hidden rounded-2xl border border-border bg-card p-1.5 shadow-float", up ? "bottom-full left-0 mb-2" : "right-0 top-full mt-2")}>
           {LOCALES.map((l) => (
             <a
               key={l.id}
@@ -74,7 +76,7 @@ function MenuInner({ locale, label, className }: { locale: string; label: string
 }
 
 /** Globe button with a language menu (header). */
-export function LangSwitch(props: { locale: string; label: string; className?: string }) {
+export function LangSwitch(props: MenuProps) {
   return (
     <Suspense fallback={<span className={cn("inline-block size-9 sm:size-10", props.className)} />}>
       <MenuInner {...props} />

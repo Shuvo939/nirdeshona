@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Award, Bookmark, ChevronRight, GraduationCap, ClipboardCheck, Flame, Hourglass, Medal, Percent, PlayCircle, Shuffle, Sparkles, Target, Timer, UserRound } from "lucide-react";
+import { Award, Bell, Bookmark, ChevronRight, GraduationCap, ClipboardCheck, Flame, Hourglass, LifeBuoy, Medal, MessageSquare, Percent, PlayCircle, ShieldCheck, Shuffle, Sparkles, Target, Timer, UserRound } from "lucide-react";
 import { eq } from "drizzle-orm";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -9,6 +9,8 @@ import { ArticleCard } from "@/components/content/article-card";
 import { CourseCover } from "@/components/course/course-cover";
 import { PageHero } from "@/components/ui/page-hero";
 import { requireUser } from "@/lib/auth/session";
+import { countMyComments, myRecentComments } from "@/lib/community/comments";
+import { listNotifications } from "@/lib/community/notify";
 import { getSections, listArticles, savedArticles } from "@/lib/content/queries";
 import { db } from "@/lib/db";
 import { profiles } from "@/lib/db/schema";
@@ -42,7 +44,7 @@ export default async function Dashboard({ params }: PageProps<"/[lang]/dashboard
   const locale: Locale = lang;
   const user = await requireUser(locale, `/${locale}/dashboard`);
   const t = getDict(locale);
-  const [attempts, saved, practice, courses, wishlist, [profile], sections] = await Promise.all([
+  const [attempts, saved, practice, courses, wishlist, [profile], sections, notes, myComments, commentCount] = await Promise.all([
     listMyAttempts(user.id),
     savedArticles(user.id),
     myPractice(user.id).catch(() => null),
@@ -50,8 +52,14 @@ export default async function Dashboard({ params }: PageProps<"/[lang]/dashboard
     myWishlist(user.id).catch(() => []),
     db.select().from(profiles).where(eq(profiles.userId, user.id)),
     getSections(),
+    listNotifications(user.id, 6).catch(() => []),
+    myRecentComments(user.id, locale, 5).catch(() => []),
+    countMyComments(user.id).catch(() => 0),
   ]);
   const now = requestTime();
+  const D = t.dashboard;
+  const certs = courses.filter((c) => c.serial);
+  const inProgress = courses.filter((c) => !c.completedAt).length;
 
   // Personalisation from onboarding: chosen sections, class, and what's half done.
   const interests = profile?.interests ?? [];
@@ -92,7 +100,51 @@ export default async function Dashboard({ params }: PageProps<"/[lang]/dashboard
         </Link>
       </PageHero>
 
-      <div className="mx-auto flex max-w-5xl flex-col gap-10 px-4">
+      <nav aria-label={D.title} className="sticky top-16 z-20 -mt-4 mb-6 border-y border-border bg-background/85 backdrop-blur xl:top-[4.5rem]">
+        <ul className="mx-auto flex max-w-5xl gap-1 overflow-x-auto px-4 py-2 [scrollbar-width:none]">
+          {(
+            [
+              ["overview", D.nav.overview],
+              ["courses", D.nav.courses],
+              ["results", D.nav.results],
+              ["certificates", D.nav.certificates],
+              ["saved", D.nav.saved],
+              ["activity", D.nav.activity],
+            ] as const
+          ).map(([id, label]) => (
+            <li key={id} className="shrink-0">
+              <a href={`#${id}`} className="inline-flex h-9 items-center rounded-full px-3.5 text-sm font-medium text-muted-foreground transition hover:bg-muted hover:text-foreground">
+                {label}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </nav>
+
+      <div id="overview" className="mx-auto flex max-w-5xl scroll-mt-32 flex-col gap-10 px-4">
+        <section>
+          <h2 className="mb-3 text-lg font-semibold">{D.quick}</h2>
+          <div className="grid grid-cols-3 gap-2 sm:grid-cols-6">
+            {(
+              [
+                [ClipboardCheck, D.actions.exam, "/exams"],
+                [Shuffle, D.actions.practice, "/exams/practice"],
+                [GraduationCap, D.actions.courses, "/courses"],
+                [Bookmark, D.actions.savedQ, "/exams/saved"],
+                [ShieldCheck, D.actions.security, "/account#security"],
+                [LifeBuoy, D.actions.help, "/contact"],
+              ] as const
+            ).map(([Ico, label, to]) => (
+              <Link key={to} href={href(locale, to)} className="group flex flex-col items-center gap-2 rounded-2xl border border-border bg-card px-2 py-3.5 text-center text-xs font-semibold transition hover:border-foreground/30 hover:bg-muted sm:text-sm">
+                <span className="grid size-10 place-items-center rounded-xl bg-muted transition group-hover:bg-primary group-hover:text-primary-foreground">
+                  <Ico className="size-[18px]" />
+                </span>
+                <span className="leading-tight">{label}</span>
+              </Link>
+            ))}
+          </div>
+        </section>
+
         {!profile?.accountType && (
           <Link
             href={`/${locale}/welcome?edit&next=${encodeURIComponent(`/${locale}/dashboard`)}`}
@@ -205,6 +257,10 @@ export default async function Dashboard({ params }: PageProps<"/[lang]/dashboard
           <Stat icon={<Percent className="size-5" />} label={t.dashboard.average} value={avg === null ? "—" : `${formatNumber(avg, locale)}%`} />
           <Stat icon={<Medal className="size-5" />} label={t.dashboard.best} value={best === null ? "—" : `${formatNumber(best, locale)}%`} />
           <Stat icon={<Bookmark className="size-5" />} label={t.dashboard.savedCount} value={formatNumber(saved.length, locale)} />
+          <Stat icon={<PlayCircle className="size-5" />} label={D.statCourses} value={formatNumber(inProgress, locale)} />
+          <Stat icon={<Award className="size-5" />} label={D.statCerts} value={formatNumber(certs.length, locale)} />
+          <Stat icon={<MessageSquare className="size-5" />} label={D.statComments} value={formatNumber(commentCount, locale)} />
+          <Stat icon={<Flame className="size-5" />} label={t.exams.streak} value={formatNumber(practice?.streak ?? 0, locale)} />
         </div>
 
         {practice && practice.attempts > 0 && (
@@ -280,7 +336,7 @@ export default async function Dashboard({ params }: PageProps<"/[lang]/dashboard
           </section>
         )}
 
-        <section>
+        <section id="courses" className="scroll-mt-32">
           <div className="mb-4 flex items-center justify-between gap-3">
             <h2 className="font-display text-2xl text-brand-deep">{t.courses.myCourses}</h2>
             <Link href={href(locale, "/courses")} className="text-sm font-semibold text-primary">
@@ -353,7 +409,7 @@ export default async function Dashboard({ params }: PageProps<"/[lang]/dashboard
           </section>
         )}
 
-        <section>
+        <section id="results" className="scroll-mt-32">
           <h2 className="mb-4 font-display text-2xl text-brand-deep">{t.dashboard.attempts}</h2>
           {attempts.length === 0 ? (
             <p className="rounded-3xl border border-dashed border-border bg-card p-8 text-center text-muted-foreground">
@@ -405,7 +461,36 @@ export default async function Dashboard({ params }: PageProps<"/[lang]/dashboard
           )}
         </section>
 
-        <section>
+        <section id="certificates" className="scroll-mt-32">
+          <h2 className="mb-4 font-display text-2xl text-brand-deep">{D.certificates}</h2>
+          {certs.length === 0 ? (
+            <p className="flex items-center gap-3 rounded-3xl border border-dashed border-border bg-card p-6 text-muted-foreground">
+              <Award className="size-6 shrink-0" /> {D.noCerts}
+            </p>
+          ) : (
+            <ul className="grid gap-3 sm:grid-cols-2">
+              {certs.map((c) => (
+                <li key={c.id}>
+                  <Link href={href(locale, `/certificates/${c.serial}`)} className="hero-pattern group flex items-center gap-4 rounded-3xl p-5 text-white shadow-soft">
+                    <span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-white/10">
+                      <Award className="size-6" />
+                    </span>
+                    <span className="min-w-0 flex-1">
+                      <span className="block truncate font-semibold">{c.title}</span>
+                      <span className="block text-xs text-white/65">
+                        {D.issued}
+                        {c.completedAt ? ` · ${formatDate(c.completedAt, locale)}` : ""} · #{c.serial}
+                      </span>
+                    </span>
+                    <ChevronRight className="size-5 shrink-0 text-white/60 transition group-hover:translate-x-0.5" />
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
+
+        <section id="saved" className="scroll-mt-32">
           <h2 className="mb-4 font-display text-2xl text-brand-deep">{t.dashboard.saved}</h2>
           {saved.length === 0 ? (
             <p className="rounded-3xl border border-dashed border-border bg-card p-8 text-center text-muted-foreground">{t.dashboard.noSaved}</p>
@@ -416,6 +501,53 @@ export default async function Dashboard({ params }: PageProps<"/[lang]/dashboard
               ))}
             </div>
           )}
+        </section>
+
+        <section id="activity" className="grid scroll-mt-32 gap-4 lg:grid-cols-2">
+          <div className="rounded-3xl border border-border bg-card p-5 shadow-soft">
+            <h2 className="flex items-center gap-2 text-lg font-semibold">
+              <Bell className="size-5" /> {D.notifications}
+            </h2>
+            {notes.length === 0 ? (
+              <p className="mt-3 text-sm text-muted-foreground">{D.noNotifications}</p>
+            ) : (
+              <ul className="mt-2 divide-y divide-border">
+                {notes.map((n) => (
+                  <li key={n.id}>
+                    <Link href={n.href ? href(locale, n.href) : "#"} className="flex items-start gap-3 py-3">
+                      <span className={cn("mt-1.5 size-2 shrink-0 rounded-full", n.readAt ? "bg-border" : "bg-accent")} />
+                      <span className="min-w-0 flex-1">
+                        <span className="block text-sm font-medium">{n.title}</span>
+                        {n.body && <span className="line-clamp-1 block text-xs text-muted-foreground">{n.body}</span>}
+                        <span className="block text-xs text-muted-foreground">{formatDate(n.createdAt, locale, true)}</span>
+                      </span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+          <div className="rounded-3xl border border-border bg-card p-5 shadow-soft">
+            <h2 className="flex items-center gap-2 text-lg font-semibold">
+              <MessageSquare className="size-5" /> {D.myComments}
+            </h2>
+            {myComments.length === 0 ? (
+              <p className="mt-3 text-sm text-muted-foreground">{D.noComments}</p>
+            ) : (
+              <ul className="mt-2 divide-y divide-border">
+                {myComments.map((c) => (
+                  <li key={c.id}>
+                    <Link href={c.where ? href(locale, c.where.path) : "#"} className="block py-3">
+                      <span className="line-clamp-2 text-sm">{c.body}</span>
+                      <span className="mt-0.5 block truncate text-xs text-muted-foreground">
+                        {c.where?.title ?? "—"} · {formatDate(c.createdAt, locale, true)}
+                      </span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
         </section>
       </div>
     </>
