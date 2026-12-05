@@ -11,6 +11,7 @@ export type Me = {
   role: string;
   teacher: boolean;
   staff: boolean;
+  needsCode?: boolean;
   unread: number;
 };
 

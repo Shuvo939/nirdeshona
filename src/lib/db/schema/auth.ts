@@ -1,4 +1,4 @@
-import { boolean, index, pgEnum, pgTable, text, timestamp } from "drizzle-orm/pg-core";
+import { boolean, index, integer, pgEnum, pgTable, text, timestamp } from "drizzle-orm/pg-core";
 
 /*
  * Better Auth tables (users, sessions, accounts, verifications).
@@ -32,11 +32,24 @@ export const sessions = pgTable(
     expiresAt: timestamp({ withTimezone: true }).notNull(),
     ipAddress: text(),
     userAgent: text(),
+    // Staff sessions need an emailed code before staff powers apply (lib/auth/staff-code.ts).
+    twoFactorVerifiedAt: timestamp({ withTimezone: true }),
     createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
     updatedAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
   },
   (t) => [index().on(t.userId)],
 );
+
+/** The current 6-digit sign-in code for a staff session (hashed; one per session). */
+export const loginCodes = pgTable("login_codes", {
+  sessionId: text()
+    .primaryKey()
+    .references(() => sessions.id, { onDelete: "cascade" }),
+  codeHash: text().notNull(),
+  attempts: integer().notNull().default(0),
+  expiresAt: timestamp({ withTimezone: true }).notNull(),
+  sentAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
+});
 
 export const accounts = pgTable(
   "accounts",

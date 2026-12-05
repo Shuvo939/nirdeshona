@@ -26,6 +26,9 @@ function providers(): EmailProvider[] {
   return order.map((n) => ALL[n]).filter((p): p is EmailProvider => !!p && p.configured());
 }
 
+/** At least one e-mail provider has its key (codes and links can actually be delivered). */
+export const emailConfigured = () => providers().length > 0;
+
 /** Send now (used by the email queue consumer and for critical mail when no queue exists). */
 export async function sendEmail(msg: EmailMessage): Promise<{ ok: boolean; provider?: string; error?: string }> {
   const key = msg.idempotencyKey ?? crypto.randomUUID();
