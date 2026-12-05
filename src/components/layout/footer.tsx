@@ -202,7 +202,7 @@ export async function Footer({ locale }: { locale: Locale }) {
         <div className="mx-auto flex max-w-7xl flex-col gap-6 px-4 py-8 lg:flex-row lg:items-center lg:justify-between">
           <div className="text-sm">
             <p className="text-foreground/75">
-              © {formatNumber(year, locale)} {t.brand}. {t.footer.rights}.
+              © {formatNumber(year, locale)} {t.brand}. {t.footer.rights}
             </p>
             <p className="mt-1 text-muted-foreground">
               {t.ui.developedBy}{" "}

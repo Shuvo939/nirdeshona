@@ -70,17 +70,17 @@ export function UserMenu({ user, locale, labels }: { user: Me; locale: string; l
 
   const tiles = [
     { href: `${base}/dashboard`, icon: LayoutDashboard, label: labels.dashboard },
-    { href: `${base}/dashboard#courses`, icon: GraduationCap, label: M.courses },
-    { href: `${base}/dashboard#results`, icon: ChartNoAxesColumn, label: M.results },
-    { href: `${base}/dashboard#saved`, icon: Bookmark, label: M.saved },
+    { href: `${base}/dashboard/courses`, icon: GraduationCap, label: M.courses },
+    { href: `${base}/dashboard/results`, icon: ChartNoAxesColumn, label: M.results },
+    { href: `${base}/dashboard/saved`, icon: Bookmark, label: M.saved },
   ];
   const rows = [
     { href: `${base}/account`, icon: UserRound, label: M.profile },
     { href: `${base}/account#security`, icon: ShieldCheck, label: M.security },
-    { href: `${base}/dashboard#certificates`, icon: Award, label: M.certificates },
+    { href: `${base}/dashboard/certificates`, icon: Award, label: M.certificates },
     { href: `${base}/exams/saved`, icon: BookmarkCheck, label: M.savedQ },
     { href: `${base}/exams/practice`, icon: Shuffle, label: M.practice },
-    { href: `${base}/dashboard#activity`, icon: Bell, label: M.notifications },
+    { href: `${base}/dashboard/notifications`, icon: Bell, label: M.notifications },
     ...(user.teacher ? [{ href: `${base}/admin`, icon: LayoutGrid, label: M.admin }] : []),
     { href: `${base}/contact`, icon: LifeBuoy, label: M.help },
     { href: `${base}/contact?topic=report`, icon: Flag, label: M.report },

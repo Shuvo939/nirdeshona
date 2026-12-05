@@ -12,7 +12,7 @@ import { UserMenu, type UserMenuLabels } from "./user-menu";
 type Labels = {
   login: string;
   menu: UserMenuLabels;
-  notifications: { title: string; empty: string; markAll: string };
+  notifications: { title: string; empty: string; markAll: string; viewAll?: string };
 };
 
 /**

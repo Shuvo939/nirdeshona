@@ -16,6 +16,8 @@ import { BrandLogo } from "./brand";
 
 export type DrawerSection = { href: string; label: string; desc: string | null; icon: string | null; children: { href: string; label: string }[] };
 type Labels = {
+  /** Bottom line: privacy, terms and the copyright, on one line. */
+  legal: { privacy: string; terms: string; copyright: string };
   menu: string;
   close: string;
   exams: string;
@@ -99,7 +101,7 @@ export function MobileMenu({
       <header className="shrink-0 border-b border-border">
         <div className="flex h-16 items-center justify-between px-4">
           <Link href={base} onClick={close} className="flex items-center gap-3" aria-label={labels.brand}>
-            <BrandLogo className="h-8 -translate-y-[5px]" />
+            <BrandLogo className="h-10" />
             <span className="border-l border-border pl-3 text-[10px] font-semibold uppercase tracking-[0.18em] text-muted-foreground">{L.tagline}</span>
           </Link>
           <button type="button" onClick={close} aria-label={labels.close} className="grid size-10 place-items-center rounded-xl border border-border text-muted-foreground transition hover:bg-muted hover:text-foreground active:scale-95">
@@ -244,7 +246,18 @@ export function MobileMenu({
             )}
           </section>
 
-          <div className="h-6" />
+          <div className="mt-8 flex flex-wrap items-center justify-center gap-x-3 gap-y-1 border-t border-border pt-5 text-xs text-muted-foreground">
+            <Link href={`${base}/privacy`} onClick={close} className="hover:text-foreground">
+              {labels.legal.privacy}
+            </Link>
+            <span aria-hidden>·</span>
+            <Link href={`${base}/terms`} onClick={close} className="hover:text-foreground">
+              {labels.legal.terms}
+            </Link>
+            <span aria-hidden>·</span>
+            <span>{labels.legal.copyright}</span>
+          </div>
+          <div className="h-4" />
         </div>
       </div>
     </div>

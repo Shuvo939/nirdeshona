@@ -78,10 +78,7 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
         <div className="relative mx-auto max-w-6xl px-4 pb-8 pt-5 sm:pb-16 sm:pt-14">
           <div className="grid items-center gap-8 lg:grid-cols-[1.1fr_0.9fr] lg:gap-10">
             <div className="text-center lg:text-left">
-              <span className="inline-flex items-center gap-2 rounded-full border border-border bg-card/80 px-3 py-1 text-xs font-medium shadow-soft sm:px-3.5 sm:py-1.5 sm:text-sm">
-                <span className="size-1.5 rounded-full bg-accent" /> {t.home.eyebrow}
-              </span>
-              <h1 className="mx-auto mt-4 whitespace-nowrap text-[clamp(1.65rem,8.2vw,3.6rem)] leading-[1.2] sm:mt-5 lg:mx-0">{t.home.heroTitle}</h1>
+              <h1 className="mx-auto whitespace-nowrap text-[clamp(1.65rem,8.2vw,3.6rem)] leading-[1.2] sm:mt-5 lg:mx-0">{t.home.heroTitle}</h1>
               <p className="mx-auto mt-3 max-w-2xl text-[0.95rem] leading-relaxed text-muted-foreground sm:mt-4 sm:text-lg lg:mx-0">{t.home.heroText}</p>
               <div className="mx-auto mt-5 max-w-xl sm:mt-7 lg:mx-0">
                 <SearchBar placeholder={t.ui.searchPlaceholder} large />
@@ -94,7 +91,7 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
                 ))}
               </div>
             </div>
-            <div className="mx-auto hidden w-full max-w-md md:block lg:max-w-none">
+            <div className="mx-auto w-full max-w-[17rem] sm:max-w-md lg:max-w-none">
               <HeroArt />
             </div>
           </div>

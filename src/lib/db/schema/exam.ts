@@ -300,6 +300,8 @@ export const questionBookmarks = pgTable(
     questionId: uuid()
       .notNull()
       .references(() => questions.id, { onDelete: "cascade" }),
+    // The student's own revision note on this question.
+    note: text(),
     createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
   },
   (t) => [primaryKey({ columns: [t.userId, t.questionId] })],
