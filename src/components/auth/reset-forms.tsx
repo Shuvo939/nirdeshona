@@ -89,7 +89,7 @@ export function ResetPasswordForm({ locale, t, token, tokenError }: { locale: st
   }
   return (
     <form method="post" onSubmit={onSubmit} className="flex flex-col gap-4">
-      <PasswordInput name="password" label={t.newPassword} autoComplete="new-password" />
+      <PasswordInput name="password" label={t.newPassword} autoComplete="new-password" meter={{ labels: t.strength, hint: t.strengthHint }} />
       <PasswordInput name="confirm" label={t.confirmPassword} autoComplete="new-password" />
       {error && <p className="rounded-2xl bg-danger-soft p-3 text-sm text-danger">{error}</p>}
       <button type="submit" disabled={busy} className="rounded-full bg-primary px-6 py-3 font-semibold text-primary-foreground disabled:opacity-60">

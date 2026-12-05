@@ -4,6 +4,7 @@ import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { APIError, createAuthMiddleware } from "better-auth/api";
 import { nextCookies } from "better-auth/next-js";
+import { emailOTP } from "better-auth/plugins";
 
 import { verifyCaptcha } from "@/lib/captcha";
 
@@ -43,7 +44,14 @@ function createAuth() {
       enabled: true,
       window: 60,
       max: 60,
-      customRules: { "/sign-in/email": { window: 60, max: 5 }, "/sign-up/email": { window: 300, max: 3 }, "/request-password-reset": { window: 300, max: 3 } },
+      customRules: {
+        "/sign-in/email": { window: 60, max: 5 },
+        "/sign-up/email": { window: 300, max: 3 },
+        "/request-password-reset": { window: 300, max: 3 },
+        "/send-verification-email": { window: 300, max: 3 },
+        "/email-otp/send-verification-otp": { window: 300, max: 3 },
+        "/sign-in/email-otp": { window: 300, max: 6 },
+      },
     },
 
     user: {
@@ -112,15 +120,42 @@ function createAuth() {
     databaseHooks: {
       session: {
         create: {
-          async after(session) {
+          async after(session, ctx) {
             const { eq } = await import("drizzle-orm");
-            await db.update(schema.users).set({ lastSignInAt: new Date() }).where(eq(schema.users.id, session.userId)).catch(() => {});
+            // Signing in with an e-mailed code already proves the inbox: no second staff code.
+            const viaCode = ctx?.path === "/sign-in/email-otp";
+            await db
+              .update(schema.users)
+              .set({ lastSignInAt: new Date() })
+              .where(eq(schema.users.id, session.userId))
+              .catch(() => {});
+            if (viaCode) await db.update(schema.sessions).set({ twoFactorVerifiedAt: new Date() }).where(eq(schema.sessions.id, session.id)).catch(() => {});
           },
         },
       },
     },
 
-    plugins: [nextCookies()], // must stay last
+    plugins: [
+      // Sign in with a 6-digit code sent by e-mail (existing accounts only; sign-up stays on the form with captcha).
+      emailOTP({
+        otpLength: 6,
+        expiresIn: 10 * 60,
+        allowedAttempts: 5,
+        disableSignUp: true,
+        async sendVerificationOTP({ email, otp }) {
+          await queueEmail({
+            to: email,
+            template: "otp",
+            priority: "critical",
+            subject: `নির্দেশনা লগইন কোড: ${otp} · Sign-in code`,
+            heading: "আপনার লগইন কোড · Your sign-in code",
+            body: `লগইন করতে এই কোডটি দিন: ${otp}\n\nকোডটি ১০ মিনিট কাজ করবে, কাউকে জানাবেন না।\n\nEnter ${otp} to sign in. It works for 10 minutes — never share it.`,
+            footnote: "আপনি অনুরোধ না করে থাকলে এই ইমেইল উপেক্ষা করুন।",
+          });
+        },
+      }),
+      nextCookies(), // must stay last
+    ],
   });
 }
 
