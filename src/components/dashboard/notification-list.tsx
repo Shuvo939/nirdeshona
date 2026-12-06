@@ -1,7 +1,7 @@
 "use client";
 
 import { Bell, CheckCheck, ClipboardCheck, Info, Mail, MessageSquare, Trash2 } from "lucide-react";
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import { useMemo, useState } from "react";
 
 import { readAllNotifications, updateNotification } from "@/app/actions/community";

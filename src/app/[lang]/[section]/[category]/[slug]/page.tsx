@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { notFound, permanentRedirect } from "next/navigation";
 import { ChevronDown, Clock, Eye, Info } from "lucide-react";
-import Link from "next/link";
+import Link from "@/components/ui/link";
 
 import { ArticleCard, LangBadge } from "@/components/content/article-card";
 import { CommentThread } from "@/components/community/comment-thread";

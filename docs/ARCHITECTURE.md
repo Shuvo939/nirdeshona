@@ -177,11 +177,14 @@ Checked in every PR, so the site stays fast and cheap as it grows (target: lakhs
    (`revalidatePath`), not on a short timer — every timed regeneration wakes the database. Anything about the viewer
    loads from a small API after paint. AI-training crawlers are refused in robots.txt.
 2. **No database work for logged-out readers** beyond what the page truly needs: counts are edge-cached, views are buffered.
-3. **Writes are batched**: the exam runner mirrors answers to localStorage and syncs every 2.5 s (and when the tab is hidden)
+3. **Links prefetch on intent, not on sight**: every `<Link>` comes from `@/components/ui/link`, which prefetches on
+   hover, touch or focus instead of whenever a link scrolls into view. A page view costs ~2 Worker requests (page + `/api/me`)
+   instead of 13–27. Pass `prefetch={true}` only for a link that is almost always followed.
+4. **Writes are batched**: the exam runner mirrors answers to localStorage and syncs every 2.5 s (and when the tab is hidden)
    in one request to the attempt's Durable Object; Postgres gets each attempt once, at submission, through a queue.
-4. **Slow work goes to Queues** (AI grading, e-mail); a request never waits for an AI provider.
-5. **Every flood stops at the edge** (Workers rate limits) before it reaches Postgres.
-6. **Fail soft**: an offline student keeps answering (local copy, sync on reconnect); a failed optional fetch hides its widget, not the page.
-7. **Budgets**: CPU p99 under 200 ms per request, error rate under 1% (watch /admin/usage), images compressed to WebP on upload,
+5. **Slow work goes to Queues** (AI grading, e-mail); a request never waits for an AI provider.
+6. **Every flood stops at the edge** (Workers rate limits) before it reaches Postgres.
+7. **Fail soft**: an offline student keeps answering (local copy, sync on reconnect); a failed optional fetch hides its widget, not the page.
+8. **Budgets**: CPU p99 under 200 ms per request, error rate under 1% (watch /admin/usage), images compressed to WebP on upload,
    no new web fonts or heavy client libraries without a reason.
-8. **Scale switches, not rewrites**: for a big live exam raise Neon max CU (0.25–1 → up to 2 on Free, more on Launch) for that day.
+9. **Scale switches, not rewrites**: for a big live exam pick the "Live exam" preset under /admin/usage → Controls (Neon 0.5–4 CU) for that day.

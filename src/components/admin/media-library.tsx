@@ -1,7 +1,7 @@
 "use client";
 
 import { Check, Copy, ExternalLink, FileText, FileType2, Image as ImageIcon, Loader2, Lock, Pencil, Trash2, Upload, X } from "lucide-react";
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import { useRouter } from "next/navigation";
 import { useRef, useState, useTransition } from "react";
 

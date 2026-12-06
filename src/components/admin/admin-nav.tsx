@@ -1,7 +1,7 @@
 "use client";
 
 import { Activity, BookOpenText, ChartNoAxesColumn, Flag, Inbox, MessageSquare, ClipboardList, FileText, FolderTree, Gauge, GraduationCap, Images, ListChecks, Puzzle, Quote, UserCog, type LucideIcon } from "lucide-react";
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import { usePathname } from "next/navigation";
 
 type Item = { href: string; label: string; icon: LucideIcon; show: boolean };

@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { Award, BookOpen, CheckCircle2, Circle, ClipboardCheck, Clock, NotebookPen, Repeat } from "lucide-react";
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import { notFound, redirect } from "next/navigation";
 
 import { KIND_ICON, minutesLabel } from "@/components/course/course-card";

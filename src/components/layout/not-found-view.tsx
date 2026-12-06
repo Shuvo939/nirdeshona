@@ -11,7 +11,7 @@ import {
   Mail,
   Search,
 } from "lucide-react";
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import { usePathname, useRouter } from "next/navigation";
 
 import { openSearch } from "@/components/search/search-dialog";

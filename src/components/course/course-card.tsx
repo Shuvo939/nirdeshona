@@ -1,5 +1,5 @@
 import { BookOpen, ClipboardCheck, Clock, FileDown, FileText, PlayCircle, Star, Users } from "lucide-react";
-import Link from "next/link";
+import Link from "@/components/ui/link";
 
 import type { CourseCard as Card } from "@/lib/courses";
 import { formatNumber, type Locale } from "@/lib/i18n/config";

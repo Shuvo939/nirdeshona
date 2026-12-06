@@ -1,7 +1,7 @@
 "use client";
 
 import { BadgeCheck, ChevronDown, Flag, Languages, Link2, Loader2, MessageCircle, MoreHorizontal, Pencil, SendHorizontal, ThumbsUp, Trash2 } from "lucide-react";
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import { deleteComment, postComment, reactToComment, updateComment } from "@/app/actions/community";

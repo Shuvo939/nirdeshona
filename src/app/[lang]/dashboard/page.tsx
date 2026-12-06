@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { Award, Bell, Bookmark, ChevronRight, GraduationCap, ClipboardCheck, Flame, Hourglass, LifeBuoy, Medal, MessageSquare, Percent, PlayCircle, ShieldCheck, Shuffle, Sparkles, Target, Timer, UserRound } from "lucide-react";
 import { eq } from "drizzle-orm";
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
 

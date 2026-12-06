@@ -1,5 +1,5 @@
 import { ExternalLink, Mail } from "lucide-react";
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import { notFound } from "next/navigation";
 
 import { InboxActions } from "@/components/admin/inbox-actions";

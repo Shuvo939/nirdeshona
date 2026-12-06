@@ -1,7 +1,7 @@
 "use client";
 
 import { ArrowUpRight, Award, Bell, Bookmark, BookmarkCheck, ChartNoAxesColumn, ChevronRight, Flag, GraduationCap, LayoutDashboard, LayoutGrid, LifeBuoy, LogOut, IdCard, NotebookPen, ShieldCheck, Shuffle, UserRound } from "lucide-react";
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import { useEffect, useRef, useState } from "react";
 
 import type { Me } from "@/components/account/account-provider";

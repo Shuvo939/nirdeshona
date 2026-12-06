@@ -1,7 +1,7 @@
 "use client";
 
 import { ArrowUpRight, ChevronDown, ChevronRight, ClipboardCheck, Flag, GraduationCap, Info, LayoutDashboard, Mail, Menu, ShieldCheck, Sparkles, UserRound, X } from "lucide-react";
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";

@@ -1,7 +1,7 @@
 "use client";
 
 import { Download, Laptop, LogOut, Pencil, ShieldCheck, Smartphone, Trash2, UserRound } from "lucide-react";
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import { useActionState, useState, useTransition } from "react";
 
 import { deleteMyAccount, saveGuardian, signOutDevice, signOutEverywhereElse } from "@/app/actions/account";

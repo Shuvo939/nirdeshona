@@ -1,5 +1,5 @@
 import { ChevronDown, ClipboardCheck, GraduationCap } from "lucide-react";
-import Link from "next/link";
+import Link from "@/components/ui/link";
 
 import { SearchButton, SearchDialog } from "@/components/search/search-dialog";
 import { ThemeMenu } from "@/components/theme/theme";

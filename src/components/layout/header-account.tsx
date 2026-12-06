@@ -1,7 +1,7 @@
 "use client";
 
 import { LogIn } from "lucide-react";
-import Link from "next/link";
+import Link from "@/components/ui/link";
 
 import { useAccount } from "@/components/account/account-provider";
 import { NotificationBell } from "@/components/community/notification-bell";
