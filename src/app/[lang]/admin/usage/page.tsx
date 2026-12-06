@@ -52,7 +52,12 @@ export default async function UsagePage({ params }: PageProps<"/[lang]/admin/usa
         <Card icon={<Database className="size-5" />} title="Neon (database)" plan="Free plan" link="https://console.neon.tech" source={neon}>
           {(n) => (
             <>
-              <Meter label="Compute (CU-hours)" used={n.cuHours} limit={LIMITS.neonCuHours} format={(v) => v.toFixed(1)} projected={project(n.cuHours)} note={`Resets ${since(n.resetAt)}`} />
+              <Meter label="Compute (CU-hours)" used={n.cuHours} limit={LIMITS.neonCuHours} format={(v) => v.toFixed(1)} projected={project(n.cuHours)} note={`Resets ${since(n.resetAt)}.`} />
+              <p className="rounded-xl bg-muted px-3 py-2 text-xs">
+                {n.cuHours >= LIMITS.neonCuHours
+                  ? "The free allowance is used up: the database is paused until the reset (no data is lost). Upgrade to Launch to resume now."
+                  : `To stay free: at most ${((LIMITS.neonCuHours - n.cuHours) / Math.max(1, daysInMonth - day + 1)).toFixed(1)} CU-hours a day for the rest of the month. The projection above is a straight line from the 1st, so it overstates usage after a settings change.`}
+              </p>
               <Meter label="Storage" used={n.storageBytes} limit={LIMITS.neonStorageBytes} format={bytes} />
               <Meter label="Data transfer" used={n.transferBytes} limit={LIMITS.neonTransferBytes} format={bytes} projected={project(n.transferBytes)} />
               <p className="text-xs text-muted-foreground">Active {n.activeHours.toFixed(1)} h this month · compute sleeps after 5 idle minutes.</p>
@@ -74,6 +79,7 @@ export default async function UsagePage({ params }: PageProps<"/[lang]/admin/usa
           {(c) => {
             const max = Math.max(1, ...c.days.map((d) => d.requests));
             const p99 = Math.max(0, ...c.days.map((d) => d.cpuP99));
+            const today = c.days[c.days.length - 1];
             return (
               <>
                 <Meter label="Requests" used={c.requests} limit={LIMITS.workersRequests} format={(v) => nf.format(Math.round(v))} projected={project(c.requests)} />
@@ -82,8 +88,13 @@ export default async function UsagePage({ params }: PageProps<"/[lang]/admin/usa
                   <Stat k="Subrequests" v={nf.format(c.subrequests)} />
                   <Stat k="Worst CPU p99" v={`${p99.toFixed(0)} ms`} warn={p99 > 200} />
                 </dl>
+                {today && (
+                  <p className="text-xs text-muted-foreground">
+                    Today ({today.date}): {nf.format(today.requests)} requests · {nf.format(today.errors)} errors ({today.requests ? ((today.errors / today.requests) * 100).toFixed(2) : "0"}%) · CPU p50 {today.cpuP50.toFixed(1)} ms, p99 {today.cpuP99.toFixed(0)} ms. Month totals include days before Workers Paid.
+                  </p>
+                )}
                 <div>
-                  <p className="mb-1 text-xs text-muted-foreground">Requests per day</p>
+                  <p className="mb-1 text-xs text-muted-foreground">Requests per day (tap a bar for errors and CPU)</p>
                   <div className="flex h-20 items-end gap-0.5">
                     {c.days.map((d) => (
                       <span key={d.date} title={`${d.date}: ${nf.format(d.requests)} requests, ${nf.format(d.errors)} errors, CPU p50 ${d.cpuP50.toFixed(1)} ms`} className="flex-1 rounded-t bg-foreground/70" style={{ height: `${Math.max(4, (d.requests / max) * 100)}%` }} />
