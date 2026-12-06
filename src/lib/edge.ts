@@ -13,7 +13,7 @@ import { hasSessionCookie } from "@/lib/auth/cookies";
  */
 
 type Limiter = { limit(opts: { key: string }): Promise<{ success: boolean }> };
-type EdgeEnv = { RL_STRICT?: Limiter; RL_NORMAL?: Limiter };
+type EdgeEnv = { RL_STRICT?: Limiter; RL_NORMAL?: Limiter; RL_BULK?: Limiter };
 
 function cfEnv(): EdgeEnv {
   try {
@@ -30,12 +30,15 @@ export function ipOf(req: Request | Headers): string {
 }
 
 /**
- * true = over the limit (answer 429). "strict" is 20 per minute (sign-in, codes, reports),
- * "normal" 60 per minute (uploads, comments, search, username checks). Counted per
- * Cloudflare location and approximate — a guard against floods, not exact accounting.
+ * true = over the limit (answer 429). "strict" is 20 per minute (per account or per address+email:
+ * sign-in, codes, reports), "normal" 60 per minute (uploads, comments, username checks), "bulk"
+ * 300 per minute per IP — for keys many real people share (Bangladeshi mobile carriers put many
+ * phones behind one IP; a school lab is one IP). Counted per Cloudflare location and approximate:
+ * a guard against floods, not exact accounting.
  */
-export async function rateLimited(kind: "strict" | "normal", key: string): Promise<boolean> {
-  const limiter = kind === "strict" ? cfEnv().RL_STRICT : cfEnv().RL_NORMAL;
+export async function rateLimited(kind: "strict" | "normal" | "bulk", key: string): Promise<boolean> {
+  const e = cfEnv();
+  const limiter = kind === "strict" ? e.RL_STRICT : kind === "normal" ? e.RL_NORMAL : e.RL_BULK;
   if (!limiter) return false;
   try {
     const { success } = await limiter.limit({ key });

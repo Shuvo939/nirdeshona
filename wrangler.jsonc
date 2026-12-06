@@ -65,7 +65,9 @@
   // Workers rate limits (per Cloudflare location, approximate): see src/lib/edge.ts.
   "ratelimits": [
     { "name": "RL_STRICT", "namespace_id": "1001", "simple": { "limit": 20, "period": 60 } },
-    { "name": "RL_NORMAL", "namespace_id": "1002", "simple": { "limit": 60, "period": 60 } }
+    { "name": "RL_NORMAL", "namespace_id": "1002", "simple": { "limit": 60, "period": 60 } },
+    // Per IP for paths many real people share an address for (mobile carriers' shared IPs, a school lab).
+    { "name": "RL_BULK", "namespace_id": "1003", "simple": { "limit": 300, "period": 60 } }
   ],
   // Background work: submitted exam attempts, AI grading and email. Consumed by this same Worker (cf-worker-entry.mjs).
   // nirdeshona-submit: up to 50 submitted attempts are written to Postgres together; 3 batches at a time at most,

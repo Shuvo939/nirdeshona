@@ -8,6 +8,7 @@ import { AdminHeader } from "@/components/admin/ui";
 import { CLOUDFLARE, cloudflareCost, type CostLine, NEON, neonCost, neonProjection, type PlanId, RESEND, scaleTotals, total } from "@/lib/admin/pricing";
 import { appUsage, type CloudflareUsage, cloudflareUsage, type NeonUsage, neonUsage, resendPlan, type Source } from "@/lib/admin/usage";
 import { requireRole } from "@/lib/auth/session";
+import { EMAIL_RESERVE } from "@/lib/email";
 import { isLocale } from "@/lib/i18n/config";
 import { cn } from "@/lib/utils";
 
@@ -252,7 +253,20 @@ export default async function UsagePage({ params }: PageProps<"/[lang]/admin/usa
           {(a) => (
             <>
               <Meter label="Sent this month" used={a.email.month} limit={RESEND[resend.id].month} format={(v) => nf.format(Math.round(v))} projected={(a.email.month / Math.max(day, 1)) * daysInMonth} />
-              {Number.isFinite(RESEND[resend.id].day) && <Meter label="Sent today (Dhaka)" used={a.email.today} limit={RESEND[resend.id].day} format={(v) => nf.format(v)} />}
+              {Number.isFinite(RESEND[resend.id].day) && (
+                <Meter
+                  label="Sent in the last 24 hours"
+                  used={a.email.last24h}
+                  limit={RESEND[resend.id].day}
+                  format={(v) => nf.format(v)}
+                  note={`The last ${EMAIL_RESERVE.day} are kept for sign-in mail (verification, codes, password reset); other mail waits until the next day.`}
+                />
+              )}
+              {a.email.skippedMonth > 0 && (
+                <p className="rounded-xl bg-warning-soft px-3 py-2 text-sm text-warning">
+                  {nf.format(a.email.skippedMonth)} non-urgent e-mail(s) held back this month to keep the plan&apos;s allowance for sign-in mail.
+                </p>
+              )}
               {a.email.failedMonth > 0 && <p className="rounded-xl bg-danger-soft px-3 py-2 text-sm text-danger">{nf.format(a.email.failedMonth)} failed this month — open the Resend dashboard to see why.</p>}
               <ul className="flex flex-wrap gap-1.5 text-xs">
                 {a.email.byTemplate.map((t) => (
@@ -382,6 +396,12 @@ function buildAlerts(cf: Source<CloudflareUsage>, neon: Source<NeonUsage>, app: 
   if (app.ok) {
     if (app.data.email.failedMonth > 0) out.push({ tone: "warn", text: `${app.data.email.failedMonth} e-mail(s) failed this month.` });
     if (app.data.email.month > RESEND[resend].month * 0.8) out.push({ tone: "danger", text: `Resend: ${app.data.email.month} of ${RESEND[resend].month} e-mails used this month.` });
+    const day = RESEND[resend].day;
+    if (Number.isFinite(day) && app.data.email.last24h >= day * 0.7)
+      out.push({
+        tone: app.data.email.last24h >= day - EMAIL_RESERVE.day ? "danger" : "warn",
+        text: `Resend: ${app.data.email.last24h} of ${day} daily e-mails used. Past ${day - EMAIL_RESERVE.day} only sign-in mail is sent; at ${day} new sign-ups can't get their code — move to Resend Pro ($20/month) and set RESEND_PLAN=pro.`,
+      });
   }
   return out;
 }

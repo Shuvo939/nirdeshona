@@ -5,6 +5,8 @@ import { sql } from "drizzle-orm";
 import { db } from "@/lib/db";
 import { env } from "@/lib/env";
 
+import { emailPlan } from "@/lib/email";
+
 import { neonPlan, type NeonMetrics, type PlanId } from "./pricing";
 
 /*
@@ -285,14 +287,13 @@ export async function neonUsage(): Promise<Source<NeonUsage>> {
 
 /** Resend has no plan API: the plan is a setting (RESEND_PLAN = free | pro | scale, default free). */
 export function resendPlan(): { id: "free" | "pro" | "scale"; detected: false } {
-  const v = (env("RESEND_PLAN") ?? "free").toLowerCase();
-  return { id: v === "pro" || v === "scale" ? v : "free", detected: false };
+  return { id: emailPlan(), detected: false };
 }
 
 /* ------------------------------------------------------------------ our own database */
 
 export type AppUsage = {
-  email: { today: number; month: number; failedMonth: number; byTemplate: { template: string; n: number }[] };
+  email: { today: number; month: number; failedMonth: number; skippedMonth: number; last24h: number; byTemplate: { template: string; n: number }[] };
   ai: { provider: string; calls: number; inputTokens: number; outputTokens: number }[];
   translations: { provider: string; n: number }[];
   dbBytes: number;
@@ -307,10 +308,12 @@ export async function appUsage(): Promise<Source<AppUsage>> {
   try {
     const q = async <T>(s: ReturnType<typeof sql>) => [...(await db.execute(s))] as T[];
     const [email, templates, ai, tr, size, med, us, tables] = await Promise.all([
-      q<{ today: number; month: number; failed: number }>(sql`
+      q<{ today: number; month: number; failed: number; skipped: number; day24: number }>(sql`
         select count(*) filter (where (created_at at time zone 'Asia/Dhaka')::date = ${today}::date and status = 'sent')::int as today,
                count(*) filter (where status = 'sent')::int as month,
-               count(*) filter (where status = 'failed')::int as failed
+               count(*) filter (where status = 'failed')::int as failed,
+               count(*) filter (where status = 'skipped')::int as skipped,
+               count(*) filter (where status = 'sent' and sent_at > now() - interval '24 hours')::int as day24
         from email_log where created_at >= ${m}::timestamptz`),
       q<{ template: string; n: number }>(sql`select template, count(*)::int as n from email_log where created_at >= ${m}::timestamptz group by 1 order by 2 desc limit 8`),
       q<{ provider: string; calls: number; input: number; output: number }>(sql`
@@ -332,7 +335,7 @@ export async function appUsage(): Promise<Source<AppUsage>> {
     return {
       ok: true,
       data: {
-        email: { today: email[0]?.today ?? 0, month: email[0]?.month ?? 0, failedMonth: email[0]?.failed ?? 0, byTemplate: templates },
+        email: { today: email[0]?.today ?? 0, month: email[0]?.month ?? 0, failedMonth: email[0]?.failed ?? 0, skippedMonth: email[0]?.skipped ?? 0, last24h: email[0]?.day24 ?? 0, byTemplate: templates },
         ai: ai.map((a) => ({ provider: a.provider, calls: a.calls, inputTokens: Number(a.input), outputTokens: Number(a.output) })),
         translations: tr,
         dbBytes: Number(size[0]?.bytes ?? 0),

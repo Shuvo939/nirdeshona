@@ -11,7 +11,7 @@ export const emailLog = pgTable(
     to: text().notNull(),
     template: text().notNull(),
     provider: text(),
-    status: text().notNull().default("queued"), // queued | sent | failed
+    status: text().notNull().default("queued"), // queued | sent | failed | skipped (plan budget, see lib/email)
     error: text(),
     createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
     sentAt: timestamp({ withTimezone: true }),
