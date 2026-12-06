@@ -28,7 +28,7 @@ Browser ──► Cloudflare Worker "nirdeshona" (Next.js 16 via OpenNext)
               ├─► Queue nirdeshona-grading ─┐
               └─► Queue nirdeshona-email ───┤ consumed by the same Worker (cf-worker-entry.mjs)
                                             └─► POST /api/internal/{grade,email}  (INTERNAL_SECRET)
-              cron */10 min ──► /api/internal/cron: auto-submit expired attempts, re-queue stuck grading
+              cron hourly  ──► /api/internal/cron: auto-submit expired attempts, re-queue stuck grading
 External: Resend (email) · Gemini → DeepSeek → Groq (AI grading)
 ```
 

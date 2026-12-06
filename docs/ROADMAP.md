@@ -32,7 +32,8 @@ dropped: see "Where every earlier request lives" at the end.
 
 ## 2. Decisions on record
 
-- **Stack:** Next.js 16 on Cloudflare Workers (OpenNext), Neon via Hyperdrive, Drizzle, Better Auth, R2, Queues. Stay on the Workers **free plan** for now; upgrade only if errors continue.
+- **Stack:** Next.js 16 on Cloudflare Workers (OpenNext), Neon via Hyperdrive, Drizzle, Better Auth, R2, Queues.
+- **Hosting costs (6 Dec 2026):** Workers **Paid** ($5/month) since free-plan CPU limits caused Error 1102 on profile, dashboard and comment pages. Neon compute is 0.25–1 CU (it was 1–2 CU, which used the free 100 CU-hours in 6 days); the maintenance cron runs hourly, not every 10 minutes, so the database can scale to zero at night. Hyperdrive query caching stays off (sessions and roles must never be stale). If a month still needs more than the free 100 CU-hours, use Neon Launch (pay per use, no minimum).
 - **Languages:** Bangla first (`/bn`), English (`/en`). Every post, exam and course shows in both versions, with a language badge when it is in the other language.
 - **Look:** dark & white like web.nirdeshona.com; the logo red only as a rare accent; Hind Siliguri. 95% of visitors are on phones, so every change is checked at 360 px first.
 - **Blog:** Shuvo and staff publish directly. Members apply for writer access and, once approved, submit posts; an editor reviews each post and files it under the right category.
@@ -174,7 +175,7 @@ Done when: a learner sees points move after a lesson, a badge appears on their p
 
 ### Step 23 — Quality, speed & launch
 - Core Web Vitals, accessibility audit, structured data (profiles, courses, articles), PWA with offline lessons and notes.
-- Analytics, backups, security review, end-to-end tests in CI, load test. Decide on Workers Paid from real CPU numbers.
+- Analytics, backups, security review, end-to-end tests in CI, load test. Workers Paid is in use (Dec 2026); watch Neon CU-hours and cut database round-trips per page view.
 
 ### Later — separate products
 Ni Shop · Ni Times / News · Ni Journal / Research · Ni Design · Coders Hub · Entrepreneur · freelancer marketplace ·

@@ -56,5 +56,5 @@
     ]
   },
   // Every 10 minutes: re-queue grading jobs that got stuck (03:00 Dhaka also cleans expired sessions).
-  "triggers": { "crons": ["*/10 * * * *"] }
+  "triggers": { "crons": ["7 * * * *"] }
 }
