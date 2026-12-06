@@ -149,7 +149,7 @@ export function RefreshPagesButton() {
       className="inline-flex h-10 items-center gap-2 rounded-full border border-border px-4 text-sm font-semibold disabled:opacity-60"
     >
       {pending ? <Loader2 className="size-4 animate-spin" /> : <RefreshCcw className="size-4" />}
-      {state === "done" ? "Public pages will refresh on next visit" : state === "error" ? "Couldn't refresh — try again" : "Refresh public pages"}
+      {state === "done" ? "Public pages refresh within 3 minutes" : state === "error" ? "Couldn't refresh — try again" : "Refresh public pages"}
     </button>
   );
 }

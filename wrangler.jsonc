@@ -46,6 +46,9 @@
       "localConnectionString": "postgres://postgres:localpw@127.0.0.1:5433/app"
     }
   ],
+  // Deploy id: part of the edge HTML cache key (cf-worker-entry.mjs → edgeFetch).
+  "version_metadata": { "binding": "CF_VERSION_METADATA" },
+
   // Durable Objects (cf-worker-entry.mjs):
   //   ViewBuffer  — view counter buffer; views are written to Postgres hourly.
   //   ExamAttempt — one per running exam attempt: answers, flags and the server deadline (alarm auto-submits).
@@ -79,6 +82,8 @@
       { "queue": "nirdeshona-email", "max_batch_size": 10, "max_batch_timeout": 5, "max_retries": 5, "dead_letter_queue": "nirdeshona-dlq" }
     ]
   },
-  // Hourly: auto-submit expired attempts, re-queue stuck grading, write buffered view counts.
-  "triggers": { "crons": ["7 * * * *"] }
+  // Every 3 hours: safety net only (live exams auto-submit by Durable Object alarm, grading retries
+  // through its queue); writes buffered view counts. Each run wakes the Neon compute for ~5 minutes,
+  // so it runs 8 times a day instead of 24.
+  "triggers": { "crons": ["7 */3 * * *"] }
 }

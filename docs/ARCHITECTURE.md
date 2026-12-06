@@ -148,8 +148,13 @@ send no personal data (we send only question, rubric and answer text).
 
 Goal: readers should not wake the Neon database unless they need fresh, personal data.
 
+- **Edge HTML cache** (`cf-worker-entry.mjs` → `edgeFetch`): full-page GETs of ISR pages (response has `s-maxage`,
+  no `private`/`no-store`) are kept in the data centre's cache for 3 minutes, keyed by URL + deploy id
+  (`CF_VERSION_METADATA`). A hit costs ~5 ms and no SSR, R2 or database work; the cookies `src/proxy.ts` would set are
+  added to the hit. Account pages, admin, sign-in flows, exam attempts and lessons are never stored, nor are RSC
+  (client navigation) requests. Staff edits reach visitors within 3 minutes.
 - **View counts** go to the `ViewBuffer` Durable Object (`cf-worker-entry.mjs`, binding `VIEW_BUFFER`). It applies
-  "one view per visitor per item per day" in its own SQLite storage. The hourly cron (`runMaintenance` → `flushViews`)
+  "one view per visitor per item per day" in its own SQLite storage. The cron (every 3 hours) (`runMaintenance` → `flushViews`)
   writes the totals to `articles.views` in one statement and gives them back if the write fails. Outside Workers,
   `recordView` writes to Postgres directly as before.
 - **Guest cache** (`lib/edge.ts` → `guestCached`): logged-out requests to `/api/comments` (90 s) and
@@ -160,6 +165,8 @@ Goal: readers should not wake the Neon database unless they need fresh, personal
   Cloudflare location and approximate; the database rate limits stay as the exact second line.
 - **Live exams** run on the `ExamAttempt` Durable Object and the `nirdeshona-submit` queue (see §5). Idle objects
   hibernate, so cost is per save request (about US$0.15 per million) plus a few milliseconds each.
+- **Quiet database**: the cron runs every 3 hours (each run wakes Neon for ~5 minutes); `/api/me` reads unread count
+  and onboarding in one query.
 - Hyperdrive query caching stays **off**: sessions, roles and bans must never be served stale.
 
 ## Performance & reliability rules (every step)

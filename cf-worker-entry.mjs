@@ -235,6 +235,84 @@ export class ExamAttempt extends DurableObject {
   }
 }
 
+/* ------------------------------------------------------------------ edge HTML cache */
+
+// Public pages (ISR) are kept in this data centre's cache for a few minutes, so a busy page is
+// rendered once per data centre instead of once per visitor: no SSR CPU, no R2 read, no database.
+// Only full-page GETs whose response is ISR-cacheable (s-maxage, no Set-Cookie) are stored. The
+// deploy version is part of the key, so a deploy never serves HTML that points at old JS files.
+// Staff edits show up within EDGE_TTL (pages are also revalidated by Next as before).
+const EDGE_TTL = 180;
+const NO_EDGE = /^\/(?:api|_next|__)|^\/(?:bn|en)\/(?:admin|dashboard|account|login|signup|forgot-password|reset-password|verify-login|welcome|search)(?:\/|$)|\/(?:attempt|learn|quiz|certificates)(?:\/|$)/;
+const SESSION_COOKIES = ["nd.session_token", "__Secure-nd.session_token"]; // lib/auth/cookies.ts
+const HINT = "nd.in";
+const LOCALE = "nd_locale"; // lib/i18n/config.ts
+
+function readCookies(req) {
+  const out = {};
+  for (const part of (req.headers.get("cookie") || "").split(/;\s*/)) {
+    const i = part.indexOf("=");
+    if (i > 0) out[part.slice(0, i)] = part.slice(i + 1);
+  }
+  return out;
+}
+
+/** The cookies src/proxy.ts would have set (it doesn't run on a cache hit). */
+function proxyCookies(req, url) {
+  const c = readCookies(req);
+  const lang = url.pathname.split("/")[1];
+  const out = [];
+  if ((lang === "bn" || lang === "en") && c[LOCALE] !== lang) out.push(`${LOCALE}=${lang}; Path=/; Max-Age=31536000; SameSite=Lax`);
+  const signedIn = SESSION_COOKIES.some((n) => c[n]);
+  if (signedIn && !c[HINT]) out.push(`${HINT}=1; Path=/; Max-Age=2592000; SameSite=Lax`);
+  if (!signedIn && c[HINT]) out.push(`${HINT}=; Path=/; Max-Age=0; SameSite=Lax`);
+  return out;
+}
+
+async function edgeFetch(request, env, ctx) {
+  const url = new URL(request.url);
+  const h = request.headers;
+  const eligible =
+    request.method === "GET" &&
+    typeof caches !== "undefined" &&
+    (h.get("accept") || "").includes("text/html") &&
+    !h.get("rsc") &&
+    !h.get("next-router-prefetch") &&
+    !h.get("next-action") &&
+    !url.searchParams.has("_rsc") &&
+    !NO_EDGE.test(url.pathname) &&
+    /^\/(?:bn|en)(?:\/|$)/.test(url.pathname);
+  if (!eligible) return handler.fetch(request, env, ctx);
+
+  const version = env.CF_VERSION_METADATA?.id ?? "local";
+  const keyUrl = new URL(url);
+  keyUrl.searchParams.set("__edge", version);
+  const key = new Request(keyUrl.toString(), { method: "GET" });
+  const cache = caches.default;
+
+  const hit = await cache.match(key).catch(() => undefined);
+  if (hit) {
+    const res = new Response(hit.body, hit);
+    res.headers.set("x-edge-cache", "HIT");
+    res.headers.set("cache-control", "public, max-age=0, must-revalidate");
+    for (const c of proxyCookies(request, url)) res.headers.append("set-cookie", c);
+    return res;
+  }
+
+  const res = await handler.fetch(request, env, ctx);
+  const cc = res.headers.get("cache-control") || "";
+  const storable = res.status === 200 && /s-maxage=\d+/.test(cc) && !/private|no-store|no-cache/.test(cc) && (res.headers.get("content-type") || "").includes("text/html");
+  if (!storable) return res;
+  // The copy we keep must not carry cookies meant for this visitor.
+  const copy = new Response(res.clone().body, res);
+  copy.headers.delete("set-cookie");
+  copy.headers.set("cache-control", `public, s-maxage=${EDGE_TTL}`);
+  ctx.waitUntil(cache.put(key, copy).catch(() => {}));
+  const out = new Response(res.body, res);
+  out.headers.set("x-edge-cache", "MISS");
+  return out;
+}
+
 function internal(env, ctx, path, body) {
   const url = new URL(path, env.NEXT_PUBLIC_SITE_URL || "https://nirdeshona.com");
   const req = new Request(url, {
@@ -246,7 +324,7 @@ function internal(env, ctx, path, body) {
 }
 
 export default {
-  fetch: handler.fetch,
+  fetch: edgeFetch,
 
   async queue(batch, env, ctx) {
     // Submitted exam attempts: the whole batch goes to Postgres in one call; only failures retry.
