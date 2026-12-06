@@ -23,16 +23,19 @@
   --primary: #0a0a0a;
   --primary-foreground: #ffffff;
   --brand-deep: #0a0a0a;
-  /* The logo's red, used sparingly (badges, focus of attention). */
-  --accent: #e11d2a;
-  --accent-soft: #fef2f2;
+  /* A calm brick red from the logo's family, used sparingly (badges, focus of attention).
+     Softer than the logo's own #e11d2a so buttons and charts don't glare. */
+  --accent: #b8453f;
+  --accent-soft: #fbf1f0;
   --on-accent: #ffffff;
   --secondary: #f5f5f5;
   --ring: #a3a3a3;
   --success: #15803d;
   --success-soft: #f0fdf4;
-  --danger: #c81e1e;
-  --danger-soft: #fef2f2;
+  --danger: #b0413b;
+  --danger-soft: #fbf1f0;
+  /* Verified-member tick (Facebook-style blue). */
+  --verified: #1877f2;
   --warning: #a15c07;
   --warning-soft: #fffbeb;
   --grid-line: 10 10 10;
@@ -73,15 +76,16 @@
   --primary: #fafafa;
   --primary-foreground: #0a0a0a;
   --brand-deep: #fafafa;
-  --accent: #f87171;
-  --accent-soft: #2a1617;
+  --accent: #e8918b;
+  --accent-soft: #2a1a19;
   --on-accent: #0a0a0a;
   --secondary: #1f1f1f;
   --ring: #737373;
   --success: #4ade80;
   --success-soft: #0f2418;
-  --danger: #f87171;
-  --danger-soft: #2a1617;
+  --danger: #e8918b;
+  --danger-soft: #2a1a19;
+  --verified: #4599ff;
   --warning: #fbbf24;
   --warning-soft: #2a2110;
   --grid-line: 255 255 255;
@@ -117,6 +121,7 @@
   --color-success-soft: var(--success-soft);
   --color-danger: var(--danger);
   --color-danger-soft: var(--danger-soft);
+  --color-verified: var(--verified);
   --color-warning: var(--warning);
   --color-warning-soft: var(--warning-soft);
   --color-rx-like: var(--rx-like-text);

@@ -10,7 +10,8 @@ import { cn } from "@/lib/utils";
 
 import { btnGhost, btnPrimary, input } from "./ui";
 
-const ROLES = ["student", "teacher", "editor", "admin", "super_admin"];
+// Super admin is granted in the database only, never from the site.
+const ROLES = ["student", "teacher", "editor", "admin"];
 const DURATIONS: [string, number | null][] = [
   ["1 day", 1],
   ["7 days", 7],
@@ -57,6 +58,7 @@ export function UserManage(p: Props) {
     });
 
   if (p.self) return <p className="rounded-2xl bg-muted p-4 text-sm text-muted-foreground">This is your own account — manage it from your account page.</p>;
+  if (p.role === "super_admin") return <p className="rounded-2xl bg-muted p-4 text-sm text-muted-foreground">Super admin accounts are managed in the database only — they can&apos;t be changed, blocked or deleted from the site.</p>;
   if (!p.canEdit) return <p className="rounded-2xl bg-muted p-4 text-sm text-muted-foreground">Only a super admin can change admin accounts.</p>;
 
   const action = "flex items-center gap-3 rounded-2xl border border-border bg-card px-3.5 py-3 text-left text-sm font-semibold transition hover:bg-muted disabled:opacity-50";

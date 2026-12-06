@@ -45,7 +45,8 @@ export default async function UserDetail({ params }: PageProps<"/[lang]/admin/us
   if (!d) notFound();
   const { user: u, profile: p } = d;
   const base = `/${lang}/admin/users`;
-  const canEdit = me.role === "super_admin" || !roleAtLeast(u.role, "admin");
+  // Super admins are managed in the database only.
+  const canEdit = u.role !== "super_admin" && (me.role === "super_admin" || !roleAtLeast(u.role, "admin"));
   const avatar = p?.avatarKey ? publicUrl(p.avatarKey) : u.image;
   const en = (x: Date | null | undefined, time = false) => (x ? formatDate(x, "en", time) : "—");
 

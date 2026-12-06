@@ -32,7 +32,10 @@ export function PageHero({
   compact,
   aside,
   lang,
+  titleAfter,
 }: {
+  /** Shown inline right after the title text, e.g. a verified tick. */
+  titleAfter?: ReactNode;
   aside?: ReactNode;
   /** Language of the title and intro when it differs from the page's (content in the other language). */
   lang?: string;
@@ -94,6 +97,7 @@ export function PageHero({
               className="max-w-4xl text-[1.9rem] leading-[1.3] text-brand-deep sm:text-[2.6rem]"
             >
               {title}
+              {titleAfter}
             </h1>
             {text && (
               <p
