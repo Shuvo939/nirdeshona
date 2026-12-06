@@ -156,7 +156,8 @@ export async function neonUsage(): Promise<Source<NeonUsage>> {
         activeHours: Number(pr.active_time ?? pr.active_time_seconds ?? 0) / 3600,
         transferBytes: Number(pr.data_transfer_bytes ?? 0),
         storageBytes: b.branches.reduce((s, x) => s + Number(x.logical_size ?? 0), 0),
-        resetAt: (pr.quota_reset_at as string) ?? null,
+        // Free-plan quotas reset on the 1st (UTC); the API omits the field on some plans.
+        resetAt: (pr.quota_reset_at as string) ?? new Date(Date.UTC(new Date().getUTCFullYear(), new Date().getUTCMonth() + 1, 1)).toISOString(),
         computes: e.endpoints.map((x) => ({
           id: String(x.id),
           branch: b.branches.find((br) => br.id === x.branch_id)?.name ?? String(x.branch_id),
