@@ -182,6 +182,8 @@ export type NeonUsage = {
   storageBytes: number;
   /** Paid plans: billed metrics for this period, per day, and the last 24 hours' compute pace. */
   billed: (NeonMetrics & { days: { date: string; cuHours: number }[]; cuHoursLast24h: number; hoursCovered: number }) | null;
+  /** Why the billed metrics couldn't be read (the bill is then estimated from the project counters). */
+  billedError: string | null;
   defaults: { minCu: number; maxCu: number };
   computes: { id: string; branch: string; state: string; minCu: number; maxCu: number; suspendSeconds: number; lastActive: string | null }[];
 };
@@ -241,10 +243,12 @@ export async function neonUsage(): Promise<Source<NeonUsage>> {
       end: (pr.consumption_period_end as string) ?? (pr.quota_reset_at as string) ?? new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() + 1, 1)).toISOString(),
     };
     // Billed metrics exist on paid plans only; the free plan answers 403.
+    let billedError: string | null = null;
     const billed =
       plan !== "free" && pr.org_id
         ? await neonBilled(key!, String(pr.org_id), project!, period.start).catch((err) => {
-            console.warn("[usage] neon consumption:", err);
+            billedError = err instanceof Error ? err.message : String(err);
+            console.warn("[usage] neon consumption:", billedError);
             return null;
           })
         : null;
@@ -259,6 +263,7 @@ export async function neonUsage(): Promise<Source<NeonUsage>> {
         transferBytes: billed ? billed.transferBytes : Number(pr.data_transfer_bytes ?? 0),
         storageBytes: b.branches.reduce((s, x) => s + Number(x.logical_size ?? 0), 0),
         billed,
+        billedError,
         defaults: { minCu: Number(settings.autoscaling_limit_min_cu ?? 0.25), maxCu: Number(settings.autoscaling_limit_max_cu ?? 0) },
         computes: e.endpoints.map((x) => ({
           id: String(x.id),

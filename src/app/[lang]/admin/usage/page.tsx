@@ -150,7 +150,7 @@ export default async function UsagePage({ params }: PageProps<"/[lang]/admin/usa
                 <>
                   <dl className="grid grid-cols-3 gap-2 text-center text-sm">
                     <Stat k="Compute" v={`${n.cuHours.toFixed(2)} CU-h`} />
-                    <Stat k="Billed so far" v={neonBill ? usd(neonBill.soFar) : "—"} />
+                    <Stat k={neonBill?.estimated ? "Estimated so far" : "Billed so far"} v={neonBill ? usd(neonBill.soFar) : "—"} />
                     <Stat k="Projected" v={neonBill ? usd(neonBill.projected) : "—"} />
                   </dl>
                   <p className="text-xs text-muted-foreground">Projected at the last 24 hours&apos; pace until {when(n.period.end, false)}; a quiet or busy day moves it.</p>
@@ -158,7 +158,11 @@ export default async function UsagePage({ params }: PageProps<"/[lang]/admin/usa
                     <Bars title="Compute per day (CU-hours)" items={n.billed.days.map((d) => ({ key: d.date, label: d.date.slice(5), value: d.cuHours, tip: `${d.date}: ${d.cuHours.toFixed(2)} CU-h ≈ ${usd(d.cuHours * NEON.launch.cuHour)}` }))} />
                   )}
                   {neonBill && <CostTable lines={neonBill.lines} />}
-                  {!n.billed && <p className="rounded-xl bg-muted px-3 py-2 text-xs">Billed metrics aren&apos;t readable with this key yet (Neon updates them hourly). Showing the project counters.</p>}
+                  {!n.billed && (
+                    <p className="rounded-xl bg-muted px-3 py-2 text-xs">
+                      Estimated from the project counters — Neon&apos;s billing API didn&apos;t answer{n.billedError ? `: ${n.billedError.slice(0, 160)}` : "."} An organization API key (Neon → Organization settings → API keys) as NEON_API_KEY gives exact figures.
+                    </p>
+                  )}
                   <Meter label="Data transfer" used={n.transferBytes} limit={((n.plan.id === "scale" ? NEON.scale.transferIncludedBytes : NEON.launch.transferIncludedBytes) / 1e9) * 1024 ** 3} format={bytes} />
                   <p className="text-sm">
                     Stored now: <b>{bytes(n.storageBytes)}</b> <span className="text-muted-foreground">· $0.35 per GB-month</span>
@@ -317,11 +321,21 @@ export default async function UsagePage({ params }: PageProps<"/[lang]/admin/usa
 /* ------------------------------------------------------------------ bill helpers */
 
 function neonBillOf(n: NeonUsage, now: Date) {
-  if (!n.billed || (n.plan.id !== "launch" && n.plan.id !== "scale")) return { soFar: 0, projected: 0, lines: [] as CostLine[] };
-  const lines = neonCost(n.plan.id, n.billed);
+  if (n.plan.id !== "launch" && n.plan.id !== "scale") return { soFar: 0, projected: 0, lines: [] as CostLine[], estimated: false };
   const elapsed = Math.max(1, (now.getTime() - new Date(n.period.start).getTime()) / 3_600_000);
   const remaining = Math.max(0, (new Date(n.period.end).getTime() - now.getTime()) / 3_600_000);
-  return { soFar: total(lines), projected: neonProjection(n.plan.id, n.billed, n.storageBytes, elapsed, remaining), lines };
+  // Without the billing API, estimate from the project counters: compute so far, storage held for the elapsed hours.
+  const m = n.billed ?? {
+    cuSeconds: n.cuHours * 3600,
+    rootByteMonths: (n.storageBytes * elapsed) / 730,
+    childByteMonths: 0,
+    restoreByteMonths: 0,
+    transferBytes: n.transferBytes,
+    cuHoursLast24h: n.cuHours,
+    hoursCovered: Math.min(elapsed, 24 * 30),
+  };
+  const lines = neonCost(n.plan.id, m);
+  return { soFar: total(lines), projected: neonProjection(n.plan.id, m, n.storageBytes, elapsed, remaining), lines, estimated: !n.billed };
 }
 
 function cloudflareBillOf(c: CloudflareUsage, factor: number) {

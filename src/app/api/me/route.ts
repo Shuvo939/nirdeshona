@@ -2,12 +2,23 @@ import { cookies } from "next/headers";
 
 import { ACCOUNT_HINT_COOKIE, hasSessionCookie } from "@/lib/auth/cookies";
 import { getSessionUser, roleAtLeast } from "@/lib/auth/session";
-import { eq } from "drizzle-orm";
+import { sql } from "drizzle-orm";
 
-import { unreadCount } from "@/lib/community/notify";
 import { db } from "@/lib/db";
-import { profiles } from "@/lib/db/schema";
 import { json } from "@/lib/http";
+
+/** Unread notifications and the first-run flag in one round trip (this runs on every page load of a signed-in visitor). */
+async function extras(userId: string) {
+  try {
+    const [row] = await db.execute<{ unread: number; onboarded: boolean }>(sql`
+      select (select count(*)::int from notifications where user_id = ${userId} and read_at is null) as unread,
+             exists (select 1 from profiles where user_id = ${userId} and onboarded_at is not null) as onboarded`);
+    // First-run questions not answered or skipped yet → onboard.
+    return { unread: row?.unread ?? 0, onboard: !row?.onboarded };
+  } catch {
+    return { unread: 0, onboard: false };
+  }
+}
 
 /**
  * The signed-in account for the header, menus and comment boxes.
@@ -30,9 +41,7 @@ export async function GET() {
           teacher: roleAtLeast(user.actualRole, "teacher"),
           needsCode: user.needsCode,
           staff: roleAtLeast(user.role, "editor"),
-          unread: await unreadCount(user.id),
-          // First-run questions not answered or skipped yet.
-          onboard: !(await db.select({ at: profiles.onboardedAt }).from(profiles).where(eq(profiles.userId, user.id)))[0]?.at,
+          ...(await extras(user.id)),
         },
       }
     : { user: null };
