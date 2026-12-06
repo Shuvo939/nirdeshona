@@ -37,6 +37,7 @@ type WorkersAi = { run(model: string, input: Record<string, unknown>): Promise<u
 
 export type Bindings = {
   AI?: WorkersAi;
+  SUBMIT_QUEUE?: Queue;
   GRADING_QUEUE?: Queue;
   EMAIL_QUEUE?: Queue;
   MEDIA_BUCKET?: R2Bucket;

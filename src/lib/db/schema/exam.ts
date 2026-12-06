@@ -247,8 +247,9 @@ export const examAttempts = pgTable(
     expiresAt: timestamp({ withTimezone: true }).notNull(),
     submittedAt: timestamp({ withTimezone: true }),
     gradedAt: timestamp({ withTimezone: true }),
-    // Per-student question and option order: { questions: [id], options: { [qid]: [optionId] } }
-    layout: jsonb().$type<{ questions: string[]; options: Record<string, string[]> }>().notNull(),
+    // Per-student question and option order: { questions: [id], options: { [qid]: [optionId] }, marks: { [qid]: marks } }
+    // (marks: set since the Durable Object exam path, where answer rows are written only at submission)
+    layout: jsonb().$type<{ questions: string[]; options: Record<string, string[]>; marks?: Record<string, number> }>().notNull(),
     objectiveScore: numeric({ precision: 8, scale: 2, mode: "number" }).notNull().default(0),
     subjectiveScore: numeric({ precision: 8, scale: 2, mode: "number" }).notNull().default(0),
     totalScore: numeric({ precision: 8, scale: 2, mode: "number" }).notNull().default(0),

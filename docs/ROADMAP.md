@@ -73,6 +73,17 @@ dropped: see "Where every earlier request lives" at the end.
 
 ## 5. Next — in this order
 
+### Step 7.5 — Scale foundation — 3 PRs
+The same structure must carry 100 readers a day and 1 lakh a day, and 20,000 students in one live exam, at low cost.
+- **PR 1 — Live exams on Durable Objects** (this PR): one `ExamAttempt` object per running attempt holds answers, time,
+  flags and tab events; autosave never touches Postgres; the object's alarm auto-submits at the server deadline; submissions
+  go through the `nirdeshona-submit` queue and are written to Postgres in batches (one upsert per attempt); the question paper
+  is cached per isolate and never contains correct answers.
+- **PR 2 — Counters and analytics**: reactions, notification counts and the live-exam leaderboard (an exam-level object:
+  started/submitted counts, top scores) on Durable Objects; logs and analytics on Workers Analytics Engine.
+- **PR 3 — Staging and load test**: a staging Worker + Neon branch, then a 20,000-taker end-to-end test (sign-in, paper,
+  saves, submit, queue, database, results), watching DO requests, duration and alarms, queue backlog and Neon CU.
+
 ### Step 8 — Blog & writing — 2 PRs
 - `/blog` home by interests, a category tree with topics, and a writing page:
   - editor with drafts, autosave, schedule, series, SEO fields, cover image (picked from the media library) and exercise picker.

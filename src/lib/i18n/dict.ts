@@ -76,6 +76,10 @@ const bn = {
     unanswered: "উত্তর দেওয়া হয়নি",
     pendingReview: "শিক্ষকের যাচাই বাকি",
     resultsOn: "উত্তর জমা হয়েছে। ফলাফল প্রকাশিত হবে",
+    finalizing: "আপনার উত্তর জমা হয়েছে",
+    finalizingNote: "ফলাফল তৈরি হচ্ছে — কয়েক সেকেন্ডের মধ্যেই এই পাতায় দেখা যাবে।",
+    finalizingSlow: "একটু বেশি সময় লাগছে। আপনার উত্তর নিরাপদে আছে; একটু পরে আবার দেখুন।",
+    refresh: "আবার দেখুন",
     explanation: "ব্যাখ্যা",
     // Exam Pro
     allExams: "সব পরীক্ষা",
@@ -1041,6 +1045,10 @@ const en: Dict = {
     unanswered: "Not answered",
     pendingReview: "Awaiting teacher review",
     resultsOn: "Your answers are in. Results will be published on",
+    finalizing: "Your answers are in",
+    finalizingNote: "Your result is being prepared — it will appear on this page in a few seconds.",
+    finalizingSlow: "This is taking a little longer. Your answers are safe; check again shortly.",
+    refresh: "Check again",
     explanation: "Explanation",
     // Exam Pro
     allExams: "All exams",

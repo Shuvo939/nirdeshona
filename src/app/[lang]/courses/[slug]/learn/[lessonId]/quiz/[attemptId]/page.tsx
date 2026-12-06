@@ -4,6 +4,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 
 import { Markdown } from "@/components/content/markdown";
+import { ExamFinalizing } from "@/components/exam/finalizing";
 import { ExamResult } from "@/components/exam/exam-result";
 import { ExamRunner } from "@/components/exam/exam-runner";
 import { requireUser } from "@/lib/auth/session";
@@ -52,6 +53,15 @@ export default async function CourseQuizPage({ params }: PageProps<"/[lang]/cour
       </div>
     </div>
   );
+
+  if (view.finalizing) {
+    return (
+      <>
+        {strip}
+        <ExamFinalizing title={view.exam.title} t={t.exams} />
+      </>
+    );
+  }
 
   if (view.running) {
     return (

@@ -109,18 +109,30 @@ scripts/seed.ts              base structure (+ demo content with `-- demo`)
 
 ## 5. Exam flow
 
+On Workers a running attempt lives in its own **`ExamAttempt` Durable Object** (`cf-worker-entry.mjs`, binding
+`EXAM_ATTEMPT`, helpers in `lib/exam/live.ts`); Postgres sees the attempt only at start and at submission. Outside
+Workers (`next dev`, `next start`, tests) the same functions fall back to the database path.
+
 1. **Start** — exam must be open (practice) or inside its window (live). Unfinished attempts resume.
-   Stimulus questions expand into their parts; question/option order is shuffled per student and stored.
-   `expires_at = min(now + duration, exam end)`.
-2. **Answer** — debounced autosave (0.9 s) + localStorage mirror; offline answers sync on reconnect.
-   Server rejects saves after `expires_at + 30 s`.
-3. **Submit** — one atomic `in_progress → submitted` switch (double submits harmless). Rules grade MCQ,
-   true/false, blanks, numeric, matching and known grammar forms instantly (free). Everything else becomes a
-   grading job → queue. With no AI provider configured, such answers go to teacher review instead.
+   The question paper comes from a 60-second per-isolate cache (`lib/exam/paper.ts`, no correct answers in it).
+   Stimulus questions expand into their parts; question/option order and marks are shuffled/stored per student in
+   `layout`. `expires_at = min(now + duration, exam end)`. On Workers no answer rows are written yet; the object is
+   created with the deadline as its alarm.
+2. **Answer** — the runner mirrors answers to localStorage and syncs every 2.5 s in one request. The session is read from
+   the signed cookie cache (`getSessionUserId`, no query) and the save goes to the object, which checks owner, deadline
+   (+30 s) and that the question belongs to the attempt. Tab events are kept there too. An attempt with no object
+   (started before this existed) is copied in from Postgres on first use (`hydrate`).
+3. **Submit** — the object closes (no more saves) and sends the attempt to the `nirdeshona-submit` queue; the page shows
+   "preparing your result" and refreshes itself. If the browser is gone, the **alarm** closes the attempt at the deadline
+   and sends it. The consumer (`/api/internal/finalize`, up to 50 attempts per batch, 3 batches at a time) drains each
+   object, grades objective answers in memory (`lib/exam/grade-attempt.ts`) and writes the attempt in one transaction:
+   claim `in_progress →` graded/grading, one `insert … on conflict` for all answers, grading jobs. Then the object deletes
+   its storage. Repeats are harmless; the object re-sends every 10 min until it is written.
+   Everything rules can't decide becomes a grading job → queue; with no AI provider configured it goes to teacher review.
 4. **AI grading** — rubric prompt (meaning, not wording), JSON output validated with zod, every number clamped,
    inconsistent totals or confidence < 0.6 → `needs_review`. 5 failed tries → teacher review.
-5. **Result** — totals recomputed from answer rows; correct options, explanations and feedback appear only now.
-6. **Cron** — auto-submits abandoned attempts, re-queues stuck jobs.
+5. **Result** — correct options, explanations and feedback appear only now (independent reads run in parallel).
+6. **Cron** — writes any attempt still in progress after its deadline (drains its object first), re-queues stuck jobs.
 
 ## 6. Cost notes
 
@@ -146,6 +158,8 @@ Goal: readers should not wake the Neon database unless they need fresh, personal
 - **Rate limits** (`ratelimits` in `wrangler.jsonc`, `rateLimited()`): `RL_STRICT` 20/min (sign-in, codes, password
   reset, reports, contact form), `RL_NORMAL` 60/min (comments, uploads, search, username checks). They are counted per
   Cloudflare location and approximate; the database rate limits stay as the exact second line.
+- **Live exams** run on the `ExamAttempt` Durable Object and the `nirdeshona-submit` queue (see §5). Idle objects
+  hibernate, so cost is per save request (about US$0.15 per million) plus a few milliseconds each.
 - Hyperdrive query caching stays **off**: sessions, roles and bans must never be served stale.
 
 ## Performance & reliability rules (every step)
@@ -157,7 +171,7 @@ Checked in every PR, so the site stays fast and cheap as it grows (target: lakhs
    loads from a small API after paint. AI-training crawlers are refused in robots.txt.
 2. **No database work for logged-out readers** beyond what the page truly needs: counts are edge-cached, views are buffered.
 3. **Writes are batched**: the exam runner mirrors answers to localStorage and syncs every 2.5 s (and when the tab is hidden)
-   in one request; the server checks the attempt once and pipelines the updates.
+   in one request to the attempt's Durable Object; Postgres gets each attempt once, at submission, through a queue.
 4. **Slow work goes to Queues** (AI grading, e-mail); a request never waits for an AI provider.
 5. **Every flood stops at the edge** (Workers rate limits) before it reaches Postgres.
 6. **Fail soft**: an offline student keeps answering (local copy, sync on reconnect); a failed optional fetch hides its widget, not the page.

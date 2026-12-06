@@ -5,6 +5,10 @@ import { and, desc, eq, inArray } from "drizzle-orm";
 import { db } from "@/lib/db";
 import { answerKeys, attemptAnswers, examAttempts, exams, questionBookmarks, questionOptions, questions, rubrics, type AnswerResponse } from "@/lib/db/schema";
 
+import { isFail, liveEnabled, withLive, type LiveAnswer } from "./live";
+import { forgetPaper, getPaper } from "./paper";
+import { finalizeAttempts, GRACE_MS } from "./service";
+
 /*
  * What the exam page may show. While an attempt is running, correct answers and
  * explanations are never sent to the browser.
@@ -34,29 +38,125 @@ export type ViewQuestion = {
   saved?: boolean;
 };
 
-export async function getAttemptView(attemptId: string, userId: string) {
+async function attemptRow(attemptId: string, userId: string) {
   const [row] = await db
     .select({ attempt: examAttempts, exam: exams })
     .from(examAttempts)
     .innerJoin(exams, eq(exams.id, examAttempts.examId))
     .where(and(eq(examAttempts.id, attemptId), eq(examAttempts.userId, userId)));
+  return row ?? null;
+}
+
+export async function getAttemptView(attemptId: string, userId: string) {
+  let row = await attemptRow(attemptId, userId);
   if (!row) return null;
+
+  if (row.attempt.status === "in_progress") {
+    const now = Date.now();
+    if (liveEnabled()) {
+      // Answers live in the attempt's Durable Object until the submit queue writes them.
+      const snap = await withLive(attemptId, (s) => s.snapshot(userId));
+      if (snap && isFail(snap) && snap.error === "not_yours") return null;
+      const open = !!snap && !isFail(snap) && snap.status === "open" && row.attempt.expiresAt.getTime() > now;
+      if (!open) return { ...emptyView(row), finalizing: true };
+      return runningView(row, (snap as { answers: LiveAnswer[] }).answers);
+    }
+    if (row.attempt.expiresAt.getTime() > now) {
+      const answers = await db
+        .select({ questionId: attemptAnswers.questionId, response: attemptAnswers.response, timeSpentMs: attemptAnswers.timeSpentMs, flagged: attemptAnswers.flagged })
+        .from(attemptAnswers)
+        .where(eq(attemptAnswers.attemptId, attemptId));
+      return runningView(row, answers);
+    }
+    // Time ran out and nobody submitted (no Workers queue here): finish it now.
+    if (row.attempt.expiresAt.getTime() + GRACE_MS < now) {
+      await finalizeAttempts([attemptId]);
+      row = (await attemptRow(attemptId, userId))!;
+    }
+  }
+  return finishedView(row, userId);
+}
+
+type Row = NonNullable<Awaited<ReturnType<typeof attemptRow>>>;
+
+function emptyView({ attempt, exam }: Row) {
+  return {
+    attempt,
+    exam,
+    questions: [] as ViewQuestion[],
+    running: false,
+    resultsHidden: false,
+    negative: false,
+    finalizing: false,
+    serverNow: new Date().toISOString(),
+  };
+}
+
+/** A running attempt: the question paper from the per-exam cache, the student's answers, no keys. */
+async function runningView(row: Row, answers: LiveAnswer[]) {
+  const { attempt } = row;
+  const ids = attempt.layout.questions;
+  let paper = await getPaper(attempt.examId);
+  if (paper && ids.some((id) => !paper!.questions.has(id))) {
+    forgetPaper(attempt.examId); // cached before a late edit: read again once
+    paper = await getPaper(attempt.examId);
+  }
+  if (!paper) return { ...emptyView(row), finalizing: true };
+  const byId = new Map(answers.map((a) => [a.questionId, a]));
+  const questions: ViewQuestion[] = ids.flatMap((id) => {
+    const q = paper!.questions.get(id);
+    if (!q) return [];
+    const a = byId.get(id);
+    const all = paper!.options.get(id) ?? [];
+    const options = (attempt.layout.options[id] ?? [])
+      .map((oid) => all.find((o) => o.id === oid))
+      .filter((o): o is (typeof all)[number] => !!o)
+      .map((o) => ({ id: o.id, text: o.text }));
+    const choices =
+      q.type === "matching" ? [...new Set(all.filter((o) => o.matchKey).map((o) => o.matchKey!))].sort((x, y) => hash(x + attempt.id) - hash(y + attempt.id)) : undefined;
+    return [
+      {
+        id: q.id,
+        type: q.type,
+        stem: q.stem,
+        marks: attempt.layout.marks?.[id] ?? q.marks,
+        partLabel: q.partLabel,
+        parentId: q.parentId,
+        parentStem: q.parentId ? (paper!.questions.get(q.parentId)?.stem ?? null) : null,
+        options,
+        choices,
+        response: a?.response ?? null,
+        timeSpentMs: a?.timeSpentMs ?? 0,
+        flagged: a?.flagged ?? false,
+        topic: q.topic,
+      },
+    ];
+  });
+  const negative = ids.some((id) => (paper!.questions.get(id)?.negativeMarks ?? 0) > 0);
+  return { ...emptyView(row), questions, running: true, negative };
+}
+
+async function finishedView(row: Row, userId: string) {
   const { attempt, exam } = row;
+  const attemptId = attempt.id;
   const finished = attempt.status !== "in_progress";
 
   const ids = attempt.layout.questions;
-  const qs = ids.length ? await db.select().from(questions).where(inArray(questions.id, ids)) : [];
+  // Independent reads run together (one round trip's wait instead of six).
+  const none = Promise.resolve([] as never[]);
+  const [qs, opts, answers, keys, models, saved] = await Promise.all([
+    ids.length ? db.select().from(questions).where(inArray(questions.id, ids)) : none,
+    ids.length ? db.select().from(questionOptions).where(inArray(questionOptions.questionId, ids)) : none,
+    db.select().from(attemptAnswers).where(eq(attemptAnswers.attemptId, attemptId)),
+    // After submission: the accepted answer / model answer and the student's saved questions.
+    finished && ids.length ? db.select().from(answerKeys).where(inArray(answerKeys.questionId, ids)) : none,
+    finished && ids.length
+      ? db.select({ questionId: rubrics.questionId, modelAnswer: rubrics.modelAnswer, version: rubrics.version }).from(rubrics).where(inArray(rubrics.questionId, ids)).orderBy(desc(rubrics.version))
+      : none,
+    finished && ids.length ? db.select({ q: questionBookmarks.questionId }).from(questionBookmarks).where(and(eq(questionBookmarks.userId, userId), inArray(questionBookmarks.questionId, ids))) : none,
+  ]);
   const parentIds = [...new Set(qs.map((q) => q.parentId).filter((x): x is string => !!x))];
   const parents = parentIds.length ? await db.select({ id: questions.id, stem: questions.stem }).from(questions).where(inArray(questions.id, parentIds)) : [];
-  const opts = ids.length ? await db.select().from(questionOptions).where(inArray(questionOptions.questionId, ids)) : [];
-  const answers = await db.select().from(attemptAnswers).where(eq(attemptAnswers.attemptId, attemptId));
-  // After submission: the accepted answer / model answer and the student's saved questions.
-  const keys = finished && ids.length ? await db.select().from(answerKeys).where(inArray(answerKeys.questionId, ids)) : [];
-  const models =
-    finished && ids.length
-      ? await db.select({ questionId: rubrics.questionId, modelAnswer: rubrics.modelAnswer, version: rubrics.version }).from(rubrics).where(inArray(rubrics.questionId, ids)).orderBy(desc(rubrics.version))
-      : [];
-  const saved = finished && ids.length ? await db.select({ q: questionBookmarks.questionId }).from(questionBookmarks).where(and(eq(questionBookmarks.userId, userId), inArray(questionBookmarks.questionId, ids))) : [];
 
   const view: ViewQuestion[] = ids
     .map((id) => {
@@ -103,7 +203,7 @@ export async function getAttemptView(attemptId: string, userId: string) {
     ? view.map((q) => ({ ...q, options: q.options.map(({ id, text }) => ({ id, text })), score: null, feedback: null, explanation: null, correctText: null }))
     : view;
   const negative = qs.some((q) => Number(q.negativeMarks) > 0);
-  return { attempt, exam, questions: safe, running, resultsHidden, negative, serverNow: new Date().toISOString() };
+  return { attempt, exam, questions: safe, running, resultsHidden, negative, finalizing: false, serverNow: new Date().toISOString() };
 }
 
 export async function listMyAttempts(userId: string) {

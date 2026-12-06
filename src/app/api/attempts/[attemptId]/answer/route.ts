@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-import { getSessionUser } from "@/lib/auth/session";
+import { getSessionUserId } from "@/lib/auth/session";
 import { saveProgressBatch } from "@/lib/exam/service";
 import { errorResponse, json, sameOrigin } from "@/lib/http";
 
@@ -22,16 +22,18 @@ const Item = z.object({
 const Body = z.union([Item, z.object({ items: z.array(Item).min(1).max(200) })]);
 
 // Autosave answers, time per question and "review later" flags (debounced by the client).
+// On Workers this never touches Postgres: the session comes from the signed cookie cache and the
+// answers go to the attempt's Durable Object (lib/exam/live.ts).
 export async function POST(req: Request, ctx: RouteContext<"/api/attempts/[attemptId]/answer">) {
   if (!sameOrigin(req)) return json({ error: "forbidden" }, 403);
-  const user = await getSessionUser();
-  if (!user) return json({ error: "unauthorized" }, 401);
+  const userId = await getSessionUserId();
+  if (!userId) return json({ error: "unauthorized" }, 401);
   const parsed = Body.safeParse(await req.json().catch(() => null));
   if (!parsed.success) return json({ error: "invalid" }, 400);
   const { attemptId } = await ctx.params;
   const items = "items" in parsed.data ? parsed.data.items : [parsed.data];
   try {
-    await saveProgressBatch(attemptId, user.id, items);
+    await saveProgressBatch(attemptId, userId, items);
     return json({ ok: true, savedAt: new Date().toISOString() });
   } catch (err) {
     return errorResponse(err);

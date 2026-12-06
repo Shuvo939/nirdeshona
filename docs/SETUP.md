@@ -33,6 +33,7 @@ Already done by Claude:
 ```bash
 npx wrangler queues create nirdeshona-grading
 npx wrangler queues create nirdeshona-email
+npx wrangler queues create nirdeshona-submit
 npx wrangler queues create nirdeshona-dlq
 ```
 
