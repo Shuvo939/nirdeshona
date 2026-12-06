@@ -16,7 +16,7 @@ import { getDict } from "@/lib/i18n/dict";
 
 // Upper bound for every cached page below (pages can ask for less). Pages that read the
 // session (dashboard, exams, admin …) stay dynamic.
-export const revalidate = 3600;
+export const revalidate = 86400;
 
 export function generateStaticParams() {
   return LOCALES.map((lang) => ({ lang }));

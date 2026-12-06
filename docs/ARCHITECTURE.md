@@ -152,7 +152,9 @@ Goal: readers should not wake the Neon database unless they need fresh, personal
 
 Checked in every PR, so the site stays fast and cheap as it grows (target: lakhs of readers a day, thousands in one live exam):
 
-1. **Public pages are cached** (ISR + OpenNext tag cache). Anything about the viewer loads from a small API after paint.
+1. **Public pages are cached** (ISR + OpenNext tag cache) for a day and refreshed on demand when staff publish or edit
+   (`revalidatePath`), not on a short timer — every timed regeneration wakes the database. Anything about the viewer
+   loads from a small API after paint. AI-training crawlers are refused in robots.txt.
 2. **No database work for logged-out readers** beyond what the page truly needs: counts are edge-cached, views are buffered.
 3. **Writes are batched**: the exam runner mirrors answers to localStorage and syncs every 2.5 s (and when the tab is hidden)
    in one request; the server checks the attempt once and pipelines the updates.

@@ -15,7 +15,7 @@ import { getDict } from "@/lib/i18n/dict";
 import { href } from "@/lib/utils";
 
 // Cached (ISR): rendered on first visit, rebuilt in the background every 10 minutes or on edits.
-export const revalidate = 600;
+export const revalidate = 86400;
 
 export function generateStaticParams() {
   return [];

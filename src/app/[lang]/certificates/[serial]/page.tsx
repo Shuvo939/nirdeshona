@@ -22,7 +22,7 @@ async function load(serial: string) {
 }
 
 // A certificate never changes once issued (a revoked one disappears within the hour).
-export const revalidate = 3600;
+export const revalidate = 86400;
 
 export function generateStaticParams() {
   return [];
