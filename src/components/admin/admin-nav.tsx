@@ -25,7 +25,7 @@ export function AdminNav({ base, canContent, canAdmin, canOwner = false }: { bas
     { href: "/review", label: "Teacher review", icon: ClipboardList, show: true },
     { href: "/users", label: "Users", icon: UserCog, show: canAdmin },
     { href: "/activity", label: "Activity", icon: Activity, show: canAdmin },
-    { href: "/usage", label: "Usage & limits", icon: ChartNoAxesColumn, show: canOwner },
+    { href: "/usage", label: "Usage & billing", icon: ChartNoAxesColumn, show: canOwner },
   ];
   return (
     <nav aria-label="admin" className="-mx-4 min-w-0 shrink-0 border-b border-border lg:mx-0 lg:w-56 lg:border-0">

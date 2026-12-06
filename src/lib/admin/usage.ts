@@ -5,6 +5,8 @@ import { sql } from "drizzle-orm";
 import { db } from "@/lib/db";
 import { env } from "@/lib/env";
 
+import { neonPlan, type NeonMetrics, type PlanId } from "./pricing";
+
 /*
  * One page for every service bill: Cloudflare (Workers, R2), Neon, Resend, AI providers.
  * Each source is fetched independently; a missing key or a failing API only greys out its own card.
@@ -13,21 +15,12 @@ import { env } from "@/lib/env";
  *   CLOUDFLARE_ACCOUNT_ID (set by CI)
  *   NEON_API_KEY         Neon personal or org API key
  *   NEON_PROJECT_ID      (wrangler vars)
+ * Plans are detected, not configured: Neon from the project owner's subscription, Cloudflare from the
+ * account's subscriptions (when the token may read billing). Resend has no API for it (RESEND_PLAN).
+ * Prices and allowances live in ./pricing.ts.
  */
 
 export type Source<T> = { ok: true; data: T } | { ok: false; missing?: string[]; error?: string };
-
-/** Free / included allowances shown next to the numbers (Dec 2026 plans). */
-export const LIMITS = {
-  workersRequests: 10_000_000, // Workers Paid, per month
-  workersCpuMs: 30_000_000, // Workers Paid, CPU-ms per month
-  r2StorageBytes: 10 * 1024 ** 3, // R2 free 10 GB-month
-  neonCuHours: 100, // Neon Free, per project per month
-  neonStorageBytes: 1024 ** 3, // Neon Free, 1 GB per project
-  neonTransferBytes: 5 * 1024 ** 3, // Neon Free, 5 GB public transfer
-  resendMonth: 3000, // Resend Free
-  resendDay: 100,
-};
 
 async function getJson(url: string, init: RequestInit, ms = 8000): Promise<unknown> {
   const ctrl = new AbortController();
@@ -49,16 +42,47 @@ function monthStart(now = new Date()): Date {
 /* ------------------------------------------------------------------ Cloudflare */
 
 export type CloudflareUsage = {
+  plan: { id: PlanId; detected: boolean; note?: string };
   days: { date: string; requests: number; errors: number; subrequests: number; cpuP50: number; cpuP99: number }[];
   requests: number;
   errors: number;
   subrequests: number;
+  /** Whole account (every Worker): what the bill counts. null = that metric couldn't be read. */
+  account: { requests: number | null; cpuMs: number | null; doRequests: number | null; doActiveSeconds: number | null; doStoredBytes: number | null; queueOps: number | null };
   r2: { bucket: string; bytes: number; objects: number }[];
   r2Ops: { classA: number; classB: number };
 };
 
 // R2 "class A" are writes and lists; everything else counted here is class B (reads).
 const R2_CLASS_A = new Set(["ListBuckets", "PutBucket", "ListObjects", "PutObject", "CopyObject", "CompleteMultipartUpload", "CreateMultipartUpload", "UploadPart", "UploadPartCopy", "PutBucketEncryption", "ListMultipartUploads", "PutBucketCors", "PutBucketLifecycleConfiguration", "ListParts"]);
+
+async function cfGraphql(token: string, query: string, variables: Record<string, unknown>) {
+  const body = (await getJson("https://api.cloudflare.com/client/v4/graphql", {
+    method: "POST",
+    headers: { authorization: `Bearer ${token}`, "content-type": "application/json" },
+    body: JSON.stringify({ query, variables }),
+  })) as { data?: { viewer?: { accounts?: Record<string, unknown[]>[] } }; errors?: { message: string }[] };
+  if (body.errors?.length) throw new Error(body.errors.map((e) => e.message).join("; "));
+  return body.data?.viewer?.accounts?.[0] ?? {};
+}
+
+/**
+ * Workers plan from the account's subscriptions (needs "Billing: Read" on the token). Without that
+ * permission the plan comes from CF_WORKERS_PLAN ("paid" by default) and is marked as not detected.
+ */
+async function cloudflarePlan(token: string, account: string): Promise<CloudflareUsage["plan"]> {
+  try {
+    const body = (await getJson(`https://api.cloudflare.com/client/v4/accounts/${account}/subscriptions`, { headers: { authorization: `Bearer ${token}` } })) as {
+      result?: { rate_plan?: { id?: string; public_name?: string }; product?: { name?: string } }[];
+    };
+    const subs = body.result ?? [];
+    const workers = subs.find((x) => /worker/i.test(`${x.rate_plan?.id} ${x.rate_plan?.public_name} ${x.product?.name}`));
+    return { id: workers ? "paid" : "free", detected: true };
+  } catch {
+    const v = (env("CF_WORKERS_PLAN") ?? "paid").toLowerCase();
+    return { id: v === "free" ? "free" : "paid", detected: false, note: "Add “Account › Billing: Read” to CF_ANALYTICS_TOKEN to detect the plan automatically." };
+  }
+}
 
 export async function cloudflareUsage(): Promise<Source<CloudflareUsage>> {
   const token = env("CF_ANALYTICS_TOKEN");
@@ -67,7 +91,8 @@ export async function cloudflareUsage(): Promise<Source<CloudflareUsage>> {
   if (missing.length) return { ok: false, missing };
   const start = monthStart();
   const end = new Date();
-  const query = `query($a: string!, $s: Time!, $e: Time!, $sd: Date!, $ed: Date!) {
+  const vars = { a: account, s: start.toISOString(), e: end.toISOString(), sd: start.toISOString().slice(0, 10), ed: end.toISOString().slice(0, 10) };
+  const main = `query($a: string!, $s: Time!, $e: Time!, $sd: Date!, $ed: Date!) {
     viewer { accounts(filter: { accountTag: $a }) {
       workers: workersInvocationsAdaptive(limit: 100, filter: { scriptName: "nirdeshona", datetime_geq: $s, datetime_leq: $e }) {
         sum { requests errors subrequests }
@@ -84,20 +109,31 @@ export async function cloudflareUsage(): Promise<Source<CloudflareUsage>> {
       }
     } }
   }`;
+  // Billing extras, each on its own so one unknown field never hides the rest.
+  const one = async (q: string, pick: (acc: Record<string, unknown[]>) => number) => {
+    try {
+      // GraphQL rejects declared-but-unused variables: declare only the ones this query uses.
+      const types = { s: "Time", e: "Time", sd: "Date", ed: "Date" } as const;
+      const used = (Object.keys(types) as (keyof typeof types)[]).filter((k) => new RegExp(`\\$${k}\\b`).test(q));
+      const decl = ["$a: string!", ...used.map((k) => `$${k}: ${types[k]}!`)].join(", ");
+      const v = Object.fromEntries([["a", vars.a], ...used.map((k) => [k, vars[k]])]);
+      return pick(await cfGraphql(token!, `query(${decl}) { viewer { accounts(filter: { accountTag: $a }) { ${q} } } }`, v));
+    } catch {
+      return null;
+    }
+  };
+  const sumOf = (rows: unknown[] | undefined, f: (r: Record<string, Record<string, number>>) => number) => (rows ?? []).reduce<number>((t, r) => t + (f(r as Record<string, Record<string, number>>) || 0), 0);
   try {
-    const body = (await getJson("https://api.cloudflare.com/client/v4/graphql", {
-      method: "POST",
-      headers: { authorization: `Bearer ${token}`, "content-type": "application/json" },
-      body: JSON.stringify({
-        query,
-        variables: { a: account, s: start.toISOString(), e: end.toISOString(), sd: start.toISOString().slice(0, 10), ed: end.toISOString().slice(0, 10) },
-      }),
-    })) as {
-      data?: { viewer?: { accounts?: Record<string, unknown[]>[] } };
-      errors?: { message: string }[];
-    };
-    if (body.errors?.length) return { ok: false, error: body.errors.map((e) => e.message).join("; ") };
-    const acc = body.data?.viewer?.accounts?.[0] ?? {};
+    const [acc, plan, accRequests, cpuUs, doRequests, doActiveUs, doStored, queueOps] = await Promise.all([
+      cfGraphql(token!, main, vars),
+      cloudflarePlan(token!, account!),
+      one(`x: workersInvocationsAdaptive(limit: 10000, filter: { datetime_geq: $s, datetime_leq: $e }) { sum { requests } }`, (a) => sumOf(a.x, (r) => r.sum.requests)),
+      one(`x: workersInvocationsAdaptive(limit: 10000, filter: { datetime_geq: $s, datetime_leq: $e }) { sum { cpuTimeUs } }`, (a) => sumOf(a.x, (r) => r.sum.cpuTimeUs)),
+      one(`x: durableObjectsInvocationsAdaptiveGroups(limit: 10000, filter: { datetime_geq: $s, datetime_leq: $e }) { sum { requests } }`, (a) => sumOf(a.x, (r) => r.sum.requests)),
+      one(`x: durableObjectsPeriodicGroups(limit: 10000, filter: { datetime_geq: $s, datetime_leq: $e }) { sum { activeTime } }`, (a) => sumOf(a.x, (r) => r.sum.activeTime)),
+      one(`x: durableObjectsStorageGroups(limit: 1, filter: { date_geq: $sd, date_leq: $ed }, orderBy: [date_DESC]) { max { storedBytes } }`, (a) => sumOf(a.x, (r) => r.max.storedBytes)),
+      one(`x: queueMessageOperationsAdaptiveGroups(limit: 10000, filter: { datetime_geq: $s, datetime_leq: $e }) { sum { billableOperations } }`, (a) => sumOf(a.x, (r) => r.sum.billableOperations)),
+    ]);
     type W = { sum: { requests: number; errors: number; subrequests: number }; quantiles: { cpuTimeP50: number; cpuTimeP99: number }; dimensions: { date: string } };
     const days = ((acc.workers ?? []) as W[])
       .map((w) => ({ date: w.dimensions.date, requests: w.sum.requests, errors: w.sum.errors, subrequests: w.sum.subrequests, cpuP50: w.quantiles.cpuTimeP50 / 1000, cpuP99: w.quantiles.cpuTimeP99 / 1000 }))
@@ -105,13 +141,23 @@ export async function cloudflareUsage(): Promise<Source<CloudflareUsage>> {
     type S = { max: { payloadSize: number; metadataSize: number; objectCount: number }; dimensions: { bucketName: string } };
     type O = { sum: { requests: number }; dimensions: { actionType: string } };
     const ops = (acc.ops ?? []) as O[];
+    const requests = days.reduce((s, d) => s + d.requests, 0);
     return {
       ok: true,
       data: {
+        plan,
         days,
-        requests: days.reduce((s, d) => s + d.requests, 0),
+        requests,
         errors: days.reduce((s, d) => s + d.errors, 0),
         subrequests: days.reduce((s, d) => s + d.subrequests, 0),
+        account: {
+          requests: accRequests,
+          cpuMs: cpuUs == null ? null : cpuUs / 1000,
+          doRequests,
+          doActiveSeconds: doActiveUs == null ? null : doActiveUs / 1e6,
+          doStoredBytes: doStored,
+          queueOps,
+        },
         r2: ((acc.storage ?? []) as S[]).map((s) => ({ bucket: s.dimensions.bucketName, bytes: s.max.payloadSize + s.max.metadataSize, objects: s.max.objectCount })),
         r2Ops: {
           classA: ops.filter((o) => R2_CLASS_A.has(o.dimensions.actionType)).reduce((s, o) => s + o.sum.requests, 0),
@@ -127,13 +173,51 @@ export async function cloudflareUsage(): Promise<Source<CloudflareUsage>> {
 /* ------------------------------------------------------------------ Neon */
 
 export type NeonUsage = {
+  plan: { id: PlanId; raw: string };
+  /** Current billing / quota period (a plan change starts a new one). */
+  period: { start: string; end: string };
   cuHours: number;
   activeHours: number;
   transferBytes: number;
   storageBytes: number;
-  resetAt: string | null;
-  computes: { id: string; branch: string; state: string; minCu: number; maxCu: number; lastActive: string | null }[];
+  /** Paid plans: billed metrics for this period, per day, and the last 24 hours' compute pace. */
+  billed: (NeonMetrics & { days: { date: string; cuHours: number }[]; cuHoursLast24h: number; hoursCovered: number }) | null;
+  defaults: { minCu: number; maxCu: number };
+  computes: { id: string; branch: string; state: string; minCu: number; maxCu: number; suspendSeconds: number; lastActive: string | null }[];
 };
+
+const METRICS = ["compute_unit_seconds", "root_branch_bytes_month", "child_branch_bytes_month", "instant_restore_bytes_month", "public_network_transfer_bytes"];
+type Consumption = { projects?: { periods?: { period_start: string; consumption: { timeframe_start: string; metrics: { metric_name: string; value: number }[] }[] }[] }[] };
+
+async function neonBilled(key: string, org: string, project: string, periodStart: string): Promise<NeonUsage["billed"]> {
+  const init = { headers: { authorization: `Bearer ${key}`, accept: "application/json" } };
+  const q = (from: Date, to: Date, granularity: "daily" | "hourly") =>
+    getJson(
+      `https://console.neon.tech/api/v2/consumption_history/v2/projects?${new URLSearchParams({ org_id: org, project_ids: project, granularity, metrics: METRICS.join(","), from: from.toISOString().replace(/\.\d+Z$/, "Z"), to: to.toISOString().replace(/\.\d+Z$/, "Z") })}`,
+      init,
+    ) as Promise<Consumption>;
+  const now = new Date();
+  const dayStart = new Date(Date.UTC(new Date(periodStart).getUTCFullYear(), new Date(periodStart).getUTCMonth(), new Date(periodStart).getUTCDate()));
+  const tomorrow = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() + 1));
+  const hourEnd = new Date(Math.ceil(now.getTime() / 3_600_000) * 3_600_000);
+  const [daily, hourly] = await Promise.all([q(dayStart, tomorrow, "daily"), q(new Date(hourEnd.getTime() - 24 * 3_600_000), hourEnd, "hourly")]);
+  // Only the current period counts (an earlier free period on the same days is not billed).
+  const frames = (c: Consumption) => (c.projects?.[0]?.periods ?? []).filter((p) => p.period_start === periodStart).flatMap((p) => p.consumption);
+  const val = (f: { metrics: { metric_name: string; value: number }[] }, name: string) => f.metrics.find((m) => m.metric_name === name)?.value ?? 0;
+  const d = frames(daily);
+  const sum = (name: string) => d.reduce((s, f) => s + val(f, name), 0);
+  const h = frames(hourly);
+  return {
+    cuSeconds: sum("compute_unit_seconds"),
+    rootByteMonths: sum("root_branch_bytes_month"),
+    childByteMonths: sum("child_branch_bytes_month"),
+    restoreByteMonths: sum("instant_restore_bytes_month"),
+    transferBytes: sum("public_network_transfer_bytes"),
+    days: d.map((f) => ({ date: f.timeframe_start.slice(0, 10), cuHours: val(f, "compute_unit_seconds") / 3600 })),
+    cuHoursLast24h: h.reduce((s, f) => s + val(f, "compute_unit_seconds"), 0) / 3600,
+    hoursCovered: Math.min(24, Math.max(1, (now.getTime() - new Date(periodStart).getTime()) / 3_600_000)),
+  };
+}
 
 export async function neonUsage(): Promise<Source<NeonUsage>> {
   const key = env("NEON_API_KEY");
@@ -144,26 +228,45 @@ export async function neonUsage(): Promise<Source<NeonUsage>> {
   const init = { headers: { authorization: `Bearer ${key}`, accept: "application/json" } };
   try {
     const [p, e, b] = (await Promise.all([getJson(base, init), getJson(`${base}/endpoints`, init), getJson(`${base}/branches`, init)])) as [
-      { project: Record<string, unknown> },
+      { project: Record<string, unknown> & { owner?: { subscription_type?: string }; default_endpoint_settings?: Record<string, number> } },
       { endpoints: Record<string, unknown>[] },
       { branches: { name: string; logical_size?: number; id: string }[] },
     ];
     const pr = p.project;
+    const raw = pr.owner?.subscription_type ?? "";
+    const plan = neonPlan(raw);
+    const now = new Date();
+    const period = {
+      start: (pr.consumption_period_start as string) ?? monthStart().toISOString(),
+      end: (pr.consumption_period_end as string) ?? (pr.quota_reset_at as string) ?? new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() + 1, 1)).toISOString(),
+    };
+    // Billed metrics exist on paid plans only; the free plan answers 403.
+    const billed =
+      plan !== "free" && pr.org_id
+        ? await neonBilled(key!, String(pr.org_id), project!, period.start).catch((err) => {
+            console.warn("[usage] neon consumption:", err);
+            return null;
+          })
+        : null;
+    const settings = pr.default_endpoint_settings ?? {};
     return {
       ok: true,
       data: {
-        cuHours: Number(pr.compute_time_seconds ?? 0) / 3600,
+        plan: { id: plan, raw },
+        period,
+        cuHours: billed ? billed.cuSeconds / 3600 : Number(pr.compute_time_seconds ?? 0) / 3600,
         activeHours: Number(pr.active_time ?? pr.active_time_seconds ?? 0) / 3600,
-        transferBytes: Number(pr.data_transfer_bytes ?? 0),
+        transferBytes: billed ? billed.transferBytes : Number(pr.data_transfer_bytes ?? 0),
         storageBytes: b.branches.reduce((s, x) => s + Number(x.logical_size ?? 0), 0),
-        // Free-plan quotas reset on the 1st (UTC); the API omits the field on some plans.
-        resetAt: (pr.quota_reset_at as string) ?? new Date(Date.UTC(new Date().getUTCFullYear(), new Date().getUTCMonth() + 1, 1)).toISOString(),
+        billed,
+        defaults: { minCu: Number(settings.autoscaling_limit_min_cu ?? 0.25), maxCu: Number(settings.autoscaling_limit_max_cu ?? 0) },
         computes: e.endpoints.map((x) => ({
           id: String(x.id),
           branch: b.branches.find((br) => br.id === x.branch_id)?.name ?? String(x.branch_id),
           state: String(x.current_state),
           minCu: Number(x.autoscaling_limit_min_cu),
           maxCu: Number(x.autoscaling_limit_max_cu),
+          suspendSeconds: Number(x.suspend_timeout_seconds ?? 0),
           lastActive: (x.last_active as string) ?? null,
         })),
       },
@@ -171,6 +274,14 @@ export async function neonUsage(): Promise<Source<NeonUsage>> {
   } catch (err) {
     return { ok: false, error: err instanceof Error ? err.message : String(err) };
   }
+}
+
+/* ------------------------------------------------------------------ Resend */
+
+/** Resend has no plan API: the plan is a setting (RESEND_PLAN = free | pro | scale, default free). */
+export function resendPlan(): { id: "free" | "pro" | "scale"; detected: false } {
+  const v = (env("RESEND_PLAN") ?? "free").toLowerCase();
+  return { id: v === "pro" || v === "scale" ? v : "free", detected: false };
 }
 
 /* ------------------------------------------------------------------ our own database */
