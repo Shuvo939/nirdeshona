@@ -72,7 +72,14 @@ async function writeRubric(tx: Tx, questionId: string, rubric: Rubric | undefine
 
 async function isReferenced(tx: Tx | typeof db, questionId: string) {
   const [a] = await tx.select({ n: sql<number>`count(*)::int` }).from(attemptAnswers).where(eq(attemptAnswers.questionId, questionId));
-  return (a?.n ?? 0) > 0;
+  if ((a?.n ?? 0) > 0) return true;
+  // Running attempts keep their answers in a Durable Object until submission (lib/exam/live.ts):
+  // a question (or its stimulus) in an exam that has any attempt counts as used too.
+  const [b] = await tx.execute<{ n: number }>(sql`
+    select count(*)::int as n from exam_questions eq
+    where eq.question_id in (select ${questionId}::uuid union select parent_id from questions where id = ${questionId}::uuid and parent_id is not null)
+      and exists (select 1 from exam_attempts ea where ea.exam_id = eq.exam_id)`);
+  return (b?.n ?? 0) > 0;
 }
 
 type ParsedQuestion = ReturnType<typeof QuestionInput.parse>;

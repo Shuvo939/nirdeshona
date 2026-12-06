@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
 import { Markdown } from "@/components/content/markdown";
+import { ExamFinalizing } from "@/components/exam/finalizing";
 import { ExamResult } from "@/components/exam/exam-result";
 import { ExamRunner } from "@/components/exam/exam-runner";
 import { requireUser } from "@/lib/auth/session";
@@ -26,6 +27,8 @@ export default async function AttemptPage({ params }: PageProps<"/[lang]/exams/a
   const parents = Object.fromEntries(
     view.questions.filter((q) => q.parentStem).map((q) => [q.parentId!, <Markdown key={q.parentId!} className="prose-nd">{q.parentStem!}</Markdown>]),
   );
+
+  if (view.finalizing) return <ExamFinalizing title={view.exam.title} t={t.exams} />;
 
   if (view.running) {
     return (

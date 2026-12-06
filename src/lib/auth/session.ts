@@ -34,6 +34,18 @@ export type SessionUser = {
   username: string | null;
 };
 
+/**
+ * Signed-in user id only, from Better Auth's signed cookie cache (no database read; at most five
+ * minutes stale). For hot paths that check ownership themselves and grant no role — exam autosave
+ * and tab events, where 20,000 students saving every few seconds must not each cost a query.
+ */
+export async function getSessionUserId(): Promise<string | null> {
+  const session = await getAuth()
+    .api.getSession({ headers: await headers() })
+    .catch(() => null);
+  return session?.user?.id ?? null;
+}
+
 /** Current user (once per request). The role is read from the database, not the cookie cache. */
 export const getSessionUser = cache(async (): Promise<SessionUser | null> => {
   const session = await getAuth()

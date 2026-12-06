@@ -46,21 +46,35 @@
       "localConnectionString": "postgres://postgres:localpw@127.0.0.1:5433/app"
     }
   ],
-  // View counter buffer (cf-worker-entry.mjs → ViewBuffer): views are written to Postgres hourly.
-  "durable_objects": { "bindings": [{ "name": "VIEW_BUFFER", "class_name": "ViewBuffer" }] },
-  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["ViewBuffer"] }],
+  // Durable Objects (cf-worker-entry.mjs):
+  //   ViewBuffer  — view counter buffer; views are written to Postgres hourly.
+  //   ExamAttempt — one per running exam attempt: answers, flags and the server deadline (alarm auto-submits).
+  "durable_objects": {
+    "bindings": [
+      { "name": "VIEW_BUFFER", "class_name": "ViewBuffer" },
+      { "name": "EXAM_ATTEMPT", "class_name": "ExamAttempt" }
+    ]
+  },
+  "migrations": [
+    { "tag": "v1", "new_sqlite_classes": ["ViewBuffer"] },
+    { "tag": "v2", "new_sqlite_classes": ["ExamAttempt"] }
+  ],
   // Workers rate limits (per Cloudflare location, approximate): see src/lib/edge.ts.
   "ratelimits": [
     { "name": "RL_STRICT", "namespace_id": "1001", "simple": { "limit": 20, "period": 60 } },
     { "name": "RL_NORMAL", "namespace_id": "1002", "simple": { "limit": 60, "period": 60 } }
   ],
-  // Background work: AI grading and email. Consumed by this same Worker (cf-worker-entry.mjs).
+  // Background work: submitted exam attempts, AI grading and email. Consumed by this same Worker (cf-worker-entry.mjs).
+  // nirdeshona-submit: up to 50 submitted attempts are written to Postgres together; 3 batches at a time at most,
+  // so a 20,000-student exam ending at once becomes a steady stream instead of a database spike.
   "queues": {
     "producers": [
+      { "binding": "SUBMIT_QUEUE", "queue": "nirdeshona-submit" },
       { "binding": "GRADING_QUEUE", "queue": "nirdeshona-grading" },
       { "binding": "EMAIL_QUEUE", "queue": "nirdeshona-email" }
     ],
     "consumers": [
+      { "queue": "nirdeshona-submit", "max_batch_size": 50, "max_batch_timeout": 2, "max_retries": 10, "max_concurrency": 3, "dead_letter_queue": "nirdeshona-dlq" },
       { "queue": "nirdeshona-grading", "max_batch_size": 5, "max_batch_timeout": 5, "max_retries": 5, "max_concurrency": 2, "dead_letter_queue": "nirdeshona-dlq" },
       { "queue": "nirdeshona-email", "max_batch_size": 10, "max_batch_timeout": 5, "max_retries": 5, "dead_letter_queue": "nirdeshona-dlq" }
     ]

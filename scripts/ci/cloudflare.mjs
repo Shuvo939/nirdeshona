@@ -16,7 +16,7 @@ import { appendFileSync, readFileSync, writeFileSync } from "node:fs";
 
 const API = process.env.CF_API_BASE ?? "https://api.cloudflare.com/client/v4"; // override only for tests
 const WORKER = "nirdeshona";
-const QUEUES = ["nirdeshona-grading", "nirdeshona-email", "nirdeshona-dlq"];
+const QUEUES = ["nirdeshona-grading", "nirdeshona-email", "nirdeshona-submit", "nirdeshona-dlq"];
 const HYPERDRIVE = "nirdeshona-db";
 const TAG_DB = "nirdeshona-tag-cache"; // D1, for instant page revalidation (OpenNext tag cache)
 const ZONE = "nirdeshona.com";

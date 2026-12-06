@@ -1,6 +1,6 @@
 import "server-only";
 
-import { and, asc, desc, eq, inArray, lt, or, sql } from "drizzle-orm";
+import { and, desc, eq, inArray, lt, or, sql } from "drizzle-orm";
 import { after } from "next/server";
 
 import { completeJson, configuredProviders } from "@/lib/ai";
@@ -10,7 +10,6 @@ import {
   answerKeys,
   attemptAnswers,
   examAttempts,
-  examQuestions,
   exams,
   gradingJobs,
   gradingResults,
@@ -21,7 +20,9 @@ import {
 } from "@/lib/db/schema";
 import { bindings } from "@/lib/env";
 import { buildPrompt, parseOutcome, PROMPT_VERSION } from "@/lib/grading/ai-grader";
-import { gradeByRules } from "@/lib/grading/rules";
+import { gradeAttempt } from "./grade-attempt";
+import { isFail, liveEnabled, liveStore, withLive } from "./live";
+import { getPaper } from "./paper";
 import { purgeUsedTokens } from "@/lib/captcha";
 import { flushViews, purgeViewHits } from "@/lib/views";
 
@@ -41,7 +42,7 @@ export class ExamError extends Error {
   }
 }
 
-const GRACE_MS = 30_000; // network slack after the deadline
+export const GRACE_MS = 30_000; // network slack after the deadline (cf-worker-entry.mjs uses the same value)
 const MAX_TRIES = 5;
 
 function shuffle<T>(arr: T[]): T[] {
@@ -61,109 +62,88 @@ export function isExamOpen(exam: typeof exams.$inferSelect, now = new Date()): b
 
 /* ------------------------------------------------------------------ start */
 
+/**
+ * Start (or resume) an attempt. The question paper comes from a short in-memory cache (paper.ts),
+ * so a burst of students starting the same live exam costs Postgres about one query each plus the
+ * insert. On Workers the answers live in the attempt's Durable Object until submission, so no answer
+ * rows are written here; elsewhere they are created up front as before.
+ */
 export async function startAttempt(examId: string, userId: string) {
-  const [exam] = await db.select().from(exams).where(eq(exams.id, examId));
-  if (!exam) throw new ExamError("not_found");
+  const paper = await getPaper(examId);
+  if (!paper) throw new ExamError("not_found");
+  const { exam } = paper;
   if (!isExamOpen(exam)) throw new ExamError("not_open");
 
-  // Resume an unfinished attempt instead of starting another.
-  const [open] = await db
-    .select()
-    .from(examAttempts)
-    .where(and(eq(examAttempts.examId, examId), eq(examAttempts.userId, userId), eq(examAttempts.status, "in_progress")))
-    .limit(1);
+  // Earlier attempts: resume an unfinished one instead of starting another, and count them.
+  const mine = await db.select().from(examAttempts).where(and(eq(examAttempts.examId, examId), eq(examAttempts.userId, userId)));
+  const open = mine.find((a) => a.status === "in_progress");
   if (open) {
     if (open.expiresAt.getTime() + GRACE_MS > Date.now()) return open;
-    await submitAttempt(open.id, userId);
+    await finalizeAttempts([open.id]);
   }
-
-  const [{ count }] = await db
-    .select({ count: sql<number>`count(*)::int` })
-    .from(examAttempts)
-    .where(and(eq(examAttempts.examId, examId), eq(examAttempts.userId, userId)));
-  if (exam.maxAttempts && count >= exam.maxAttempts) throw new ExamError("max_attempts");
-
-  const top = await db
-    .select({ id: questions.id, marks: questions.marks, override: examQuestions.marksOverride, type: questions.type })
-    .from(examQuestions)
-    .innerJoin(questions, eq(questions.id, examQuestions.questionId))
-    .where(eq(examQuestions.examId, examId))
-    .orderBy(asc(examQuestions.sort));
-  if (top.length === 0) throw new ExamError("invalid", "exam has no questions");
+  if (exam.maxAttempts && mine.length >= exam.maxAttempts) throw new ExamError("max_attempts");
+  if (paper.top.length === 0) throw new ExamError("invalid", "exam has no questions");
 
   // Stimulus questions (creative/comprehension) are replaced by their parts, kept in order.
-  const children = await db
-    .select({ id: questions.id, parentId: questions.parentId, marks: questions.marks })
-    .from(questions)
-    .where(inArray(questions.parentId, top.map((q) => q.id)))
-    .orderBy(asc(questions.sort));
-
-  const blocks = (exam.shuffleQuestions ? shuffle(top) : top).map((q) => {
-    const parts = children.filter((c) => c.parentId === q.id);
+  const blocks = (exam.shuffleQuestions ? shuffle(paper.top) : paper.top).map((q) => {
+    const parts = paper.children.filter((c) => c.parentId === q.id);
     return parts.length > 0 ? parts.map((p) => ({ id: p.id, marks: p.marks })) : [{ id: q.id, marks: q.override ?? q.marks }];
   });
   const answerable = blocks.flat();
 
-  const opts = await db
-    .select({ id: questionOptions.id, questionId: questionOptions.questionId })
-    .from(questionOptions)
-    .where(inArray(questionOptions.questionId, answerable.map((a) => a.id)))
-    .orderBy(asc(questionOptions.sort));
   const options: Record<string, string[]> = {};
-  for (const o of opts) (options[o.questionId] ??= []).push(o.id);
-  if (exam.shuffleOptions) for (const k of Object.keys(options)) options[k] = shuffle(options[k]);
+  for (const a of answerable) {
+    const ids = (paper.options.get(a.id) ?? []).map((o) => o.id);
+    if (ids.length) options[a.id] = exam.shuffleOptions ? shuffle(ids) : ids;
+  }
+  const marks = Object.fromEntries(answerable.map((a) => [a.id, a.marks]));
 
   const now = Date.now();
   let expires = now + exam.durationMinutes * 60_000;
   if (exam.mode === "live" && exam.endsAt) expires = Math.min(expires, exam.endsAt.getTime());
   const maxScore = answerable.reduce((s, a) => s + Number(a.marks), 0);
+  const values = {
+    examId,
+    userId,
+    attemptNo: Math.max(0, ...mine.map((a) => a.attemptNo)) + 1,
+    startedAt: new Date(now),
+    expiresAt: new Date(expires),
+    layout: { questions: answerable.map((a) => a.id), options, marks },
+    maxScore,
+  };
 
-  return db.transaction(async (tx) => {
-    const [attempt] = await tx
-      .insert(examAttempts)
-      .values({
-        examId,
-        userId,
-        attemptNo: count + 1,
-        expiresAt: new Date(expires),
-        layout: { questions: answerable.map((a) => a.id), options },
-        maxScore,
-      })
-      .returning();
-    await tx.insert(attemptAnswers).values(answerable.map((a) => ({ attemptId: attempt.id, questionId: a.id, maxScore: Number(a.marks) })));
-    return attempt;
-  });
+  const store = liveEnabled();
+  const attempt = store
+    ? (await db.insert(examAttempts).values(values).returning())[0]
+    : await db.transaction(async (tx) => {
+        const [row] = await tx.insert(examAttempts).values(values).returning();
+        await tx.insert(attemptAnswers).values(answerable.map((a) => ({ attemptId: row.id, questionId: a.id, maxScore: Number(a.marks) })));
+        return row;
+      });
+  if (store) {
+    // If this fails, the first autosave creates the object from Postgres (live.ts → hydrate).
+    await liveStore(attempt.id)
+      ?.init({ attemptId: attempt.id, userId, startedAt: now, expiresAt: expires, questions: values.layout.questions })
+      .catch((err) => console.warn(`[exam] init ${attempt.id}: ${err}`));
+  }
+  return attempt;
 }
 
 /* ------------------------------------------------------------------ autosave */
 
-export async function saveAnswer(attemptId: string, userId: string, questionId: string, response: AnswerResponse) {
-  await saveProgress(attemptId, userId, questionId, { response });
-}
+type ProgressItem = { questionId: string; response?: AnswerResponse | null; timeSpentMs?: number; flagged?: boolean };
 
 /**
- * Autosave for one question: the answer (optional), the student's cumulative time on it and the
- * "review later" flag. Time only ever grows and is capped by the exam length.
+ * The runner's batched autosave: answers, cumulative time per question and "review later" flags.
+ * On Workers it goes to the attempt's Durable Object (no database work at all); elsewhere the
+ * attempt is checked once and the rows are updated in one pipelined round trip.
  */
-export async function saveProgress(
-  attemptId: string,
-  userId: string,
-  questionId: string,
-  p: { response?: AnswerResponse | null; timeSpentMs?: number; flagged?: boolean },
-) {
-  await saveProgressBatch(attemptId, userId, [{ questionId, ...p }]);
-}
-
-/**
- * The runner's batched autosave: the attempt is checked once, then every changed answer is
- * updated in one round trip (postgres.js pipelines the statements on one connection).
- * During a live exam this is most of the database traffic, so it stays lean.
- */
-export async function saveProgressBatch(
-  attemptId: string,
-  userId: string,
-  items: { questionId: string; response?: AnswerResponse | null; timeSpentMs?: number; flagged?: boolean }[],
-) {
+export async function saveProgressBatch(attemptId: string, userId: string, items: ProgressItem[]) {
+  const live = await withLive(attemptId, (s) => s.save(userId, items));
+  if (live) {
+    if (isFail(live)) throw new ExamError(live.error === "uninitialized" ? "closed" : live.error);
+    return;
+  }
   const [attempt] = await db
     .select({ userId: examAttempts.userId, status: examAttempts.status, expiresAt: examAttempts.expiresAt, startedAt: examAttempts.startedAt })
     .from(examAttempts)
@@ -193,7 +173,10 @@ export async function saveProgressBatch(
   if (results.some((r) => r.length === 0)) throw new ExamError("invalid", "question is not part of this attempt");
 }
 
+/** Suspicious-activity log for live exams (tab switches, paste). Best effort. */
 export async function logAttemptEvent(attemptId: string, userId: string, type: string) {
+  const live = await withLive(attemptId, (s) => s.event(userId, type));
+  if (live) return;
   await db
     .update(examAttempts)
     .set({ events: sql`${examAttempts.events} || ${JSON.stringify([{ at: new Date().toISOString(), type: type.slice(0, 40) }])}::jsonb` })
@@ -202,72 +185,185 @@ export async function logAttemptEvent(attemptId: string, userId: string, type: s
 
 /* ------------------------------------------------------------------ submit + grade */
 
-export async function submitAttempt(attemptId: string, userId: string | null) {
-  // Only one caller wins the in_progress → submitted switch, so double submits are harmless.
-  const [attempt] = await db
-    .update(examAttempts)
-    .set({ status: "submitted", submittedAt: new Date() })
-    .where(
-      and(
-        eq(examAttempts.id, attemptId),
-        eq(examAttempts.status, "in_progress"),
-        userId ? eq(examAttempts.userId, userId) : undefined,
-      ),
-    )
-    .returning();
-  if (!attempt) {
-    const [existing] = await db.select().from(examAttempts).where(eq(examAttempts.id, attemptId));
-    if (!existing) throw new ExamError("not_found");
-    if (userId && existing.userId !== userId) throw new ExamError("not_yours");
-    return existing;
-  }
+/**
+ * The student submits. On Workers the attempt's Durable Object closes (no more saves) and puts the
+ * attempt on the submit queue, which writes it to Postgres within seconds — a whole exam ending at
+ * once becomes a steady stream of batched writes. The page shows "preparing your result" meanwhile.
+ * Elsewhere the attempt is written and graded right away.
+ */
+export async function submitAttempt(attemptId: string, userId: string): Promise<{ status: string }> {
+  const live = await withLive(attemptId, (s) => s.submit(userId));
+  if (live && !isFail(live)) return { status: "submitted" };
+  if (live && live.error === "not_yours") throw new ExamError("not_yours");
 
-  const rows = await db
-    .select({ answer: attemptAnswers, question: questions, key: answerKeys })
-    .from(attemptAnswers)
-    .innerJoin(questions, eq(questions.id, attemptAnswers.questionId))
-    .leftJoin(answerKeys, eq(answerKeys.questionId, questions.id))
-    .where(eq(attemptAnswers.attemptId, attemptId));
-  const opts2 = await db
-    .select({ id: questionOptions.id, questionId: questionOptions.questionId, isCorrect: questionOptions.isCorrect, matchKey: questionOptions.matchKey })
-    .from(questionOptions)
-    .where(inArray(questionOptions.questionId, rows.map((r) => r.question.id)));
+  const [row] = await db.select({ userId: examAttempts.userId, status: examAttempts.status }).from(examAttempts).where(eq(examAttempts.id, attemptId));
+  if (!row) throw new ExamError("not_found");
+  if (row.userId !== userId) throw new ExamError("not_yours");
+  if (row.status !== "in_progress") return { status: row.status };
+  await finalizeAttempts([attemptId]);
+  const [after] = await db.select({ status: examAttempts.status }).from(examAttempts).where(eq(examAttempts.id, attemptId));
+  return { status: after?.status ?? "submitted" };
+}
 
-  const toAi: string[] = [];
+type GradingData = {
+  questions: Map<string, { type: string; evaluation: string; negativeMarks: number; marks: number }>;
+  options: Map<string, { id: string; isCorrect: boolean; matchKey: string | null }[]>;
+  keys: Map<string, typeof answerKeys.$inferSelect>;
+};
+
+/** Questions, options and keys needed to grade, loaded once per exam per batch. */
+async function gradingData(questionIds: string[]): Promise<GradingData> {
+  if (questionIds.length === 0) return { questions: new Map(), options: new Map(), keys: new Map() };
+  const [qs, opts, keys] = await Promise.all([
+    db
+      .select({ id: questions.id, type: questions.type, evaluation: questions.evaluation, negativeMarks: questions.negativeMarks, marks: questions.marks })
+      .from(questions)
+      .where(inArray(questions.id, questionIds)),
+    db
+      .select({ id: questionOptions.id, questionId: questionOptions.questionId, isCorrect: questionOptions.isCorrect, matchKey: questionOptions.matchKey })
+      .from(questionOptions)
+      .where(inArray(questionOptions.questionId, questionIds)),
+    db.select().from(answerKeys).where(inArray(answerKeys.questionId, questionIds)),
+  ]);
+  const options = new Map<string, { id: string; isCorrect: boolean; matchKey: string | null }[]>();
+  for (const o of opts) options.set(o.questionId, [...(options.get(o.questionId) ?? []), { id: o.id, isCorrect: o.isCorrect, matchKey: o.matchKey }]);
+  return {
+    questions: new Map(qs.map((q) => [q.id, { type: q.type, evaluation: q.evaluation, negativeMarks: Number(q.negativeMarks), marks: Number(q.marks) }])),
+    options,
+    keys: new Map(keys.map((k) => [k.questionId, k])),
+  };
+}
+
+/**
+ * Write submitted attempts to Postgres and grade them: used by the submit queue (a batch at a time),
+ * the cron (expired attempts) and the non-Workers submit. Each attempt costs one read, one
+ * transaction of three statements and, for written answers, one queue message — never one statement
+ * per answer. Safe to repeat: an attempt that is no longer in progress is skipped.
+ */
+export async function finalizeAttempts(attemptIds: string[]): Promise<{ done: string[]; failed: string[] }> {
+  const ids = [...new Set(attemptIds)];
+  if (ids.length === 0) return { done: [], failed: [] };
+  const attempts = await db.select().from(examAttempts).where(inArray(examAttempts.id, ids));
+  const byExam = new Map<string, Promise<GradingData>>();
   const aiReady = configuredProviders().length > 0;
-  await db.transaction(async (tx) => {
-    for (const { answer, question, key } of rows) {
-      const empty = !answer.response;
-      const result = gradeByRules(
-        {
-          type: question.type,
-          marks: answer.maxScore,
-          negativeMarks: question.negativeMarks,
-          options: opts2.filter((o) => o.questionId === question.id),
-          key: key ?? null,
-        },
-        answer.response,
-      );
+  const done: string[] = [];
+  const failed: string[] = [];
 
-      if (empty) {
-        await tx.update(attemptAnswers).set({ status: "unanswered", score: 0, gradedBy: "rule" }).where(eq(attemptAnswers.id, answer.id));
-      } else if (result.decided && question.evaluation !== "ai") {
-        await tx.update(attemptAnswers).set({ status: "graded", score: result.score, gradedBy: "rule" }).where(eq(attemptAnswers.id, answer.id));
-      } else if (question.evaluation === "manual" || question.evaluation === "rule" || !aiReady) {
-        // Rules couldn't decide and AI isn't allowed (or not configured) → a teacher marks it.
-        await tx.update(attemptAnswers).set({ status: "needs_review", score: 0 }).where(eq(attemptAnswers.id, answer.id));
-      } else {
-        await tx.update(attemptAnswers).set({ status: "pending" }).where(eq(attemptAnswers.id, answer.id));
-        await tx.insert(gradingJobs).values({ answerId: answer.id }).onConflictDoNothing();
-        toAi.push(answer.id);
-      }
+  const one = async (attempt: typeof examAttempts.$inferSelect) => {
+    const store = liveStore(attempt.id);
+    if (attempt.status !== "in_progress") {
+      await store?.done().catch(() => {});
+      return;
     }
-  });
+    const drained = store ? await store.drain() : null;
+    const saved = drained
+      ? null
+      : await db
+          .select({ questionId: attemptAnswers.questionId, response: attemptAnswers.response, timeSpentMs: attemptAnswers.timeSpentMs, flagged: attemptAnswers.flagged, maxScore: attemptAnswers.maxScore })
+          .from(attemptAnswers)
+          .where(eq(attemptAnswers.attemptId, attempt.id));
+    const answers = new Map((drained?.answers ?? saved ?? []).map((a) => [a.questionId, a]));
+    const savedMax = new Map((saved ?? []).map((a) => [a.questionId, Number(a.maxScore)]));
 
-  await recomputeAttempt(attemptId);
-  await enqueueGrading(toAi);
-  const [fresh] = await db.select().from(examAttempts).where(eq(examAttempts.id, attemptId));
-  return fresh;
+    const examKey = attempt.examId;
+    if (!byExam.has(examKey)) byExam.set(examKey, gradingData(attempt.layout.questions));
+    let data = await byExam.get(examKey)!;
+    // Shuffled subsets (custom quizzes) can differ per attempt: load what's missing.
+    if (attempt.layout.questions.some((q) => !data.questions.has(q))) data = await gradingData(attempt.layout.questions);
+
+    const items = attempt.layout.questions
+      .filter((qid) => data.questions.has(qid))
+      .map((qid) => {
+        const q = data.questions.get(qid)!;
+        const key = data.keys.get(qid);
+        return {
+          questionId: qid,
+          response: answers.get(qid)?.response ?? null,
+          maxScore: attempt.layout.marks?.[qid] ?? savedMax.get(qid) ?? q.marks,
+          question: q,
+          options: data.options.get(qid) ?? [],
+          key: key
+            ? {
+                accepted: key.accepted ?? [],
+                patterns: key.patterns ?? [],
+                numericValue: key.numericValue == null ? null : Number(key.numericValue),
+                tolerance: Number(key.tolerance ?? 0),
+                caseSensitive: key.caseSensitive,
+                ignorePunctuation: key.ignorePunctuation,
+                partialCredit: key.partialCredit,
+              }
+            : null,
+        };
+      });
+    const graded = gradeAttempt(items, aiReady);
+    const records = graded.rows.map((r, i) => {
+      const a = answers.get(r.questionId);
+      return {
+        question_id: r.questionId,
+        response: a?.response ?? null,
+        time_spent_ms: a?.timeSpentMs ?? 0,
+        flagged: a?.flagged ?? false,
+        max_score: items[i].maxScore,
+        score: r.score,
+        status: r.status,
+        graded_by: r.gradedBy,
+      };
+    });
+    const closedAt = Math.min(Date.now(), attempt.expiresAt.getTime());
+    const events = drained?.events ?? [];
+
+    const pendingIds = await db.transaction(async (tx) => {
+      const [claimed] = await tx
+        .update(examAttempts)
+        .set({
+          status: graded.pending.length > 0 ? "grading" : "graded",
+          submittedAt: new Date(closedAt),
+          gradedAt: graded.pending.length > 0 ? null : new Date(),
+          objectiveScore: graded.objective,
+          subjectiveScore: 0,
+          totalScore: graded.total,
+          ...(events.length ? { events: sql`${examAttempts.events} || ${JSON.stringify(events)}::jsonb` } : {}),
+        })
+        .where(and(eq(examAttempts.id, attempt.id), eq(examAttempts.status, "in_progress")))
+        .returning({ id: examAttempts.id });
+      if (!claimed) return null; // someone else finished it
+      const written = records.length
+        ? await tx.execute<{ id: string; question_id: string; status: string }>(sql`
+            insert into attempt_answers (attempt_id, question_id, response, saved_at, time_spent_ms, flagged, max_score, score, status, graded_by)
+            select ${attempt.id}::uuid, x.question_id, x.response, now(), x.time_spent_ms, x.flagged, x.max_score, x.score, x.status::answer_status, x.graded_by::graded_by
+            from jsonb_to_recordset(${JSON.stringify(records)}::jsonb)
+              as x(question_id uuid, response jsonb, time_spent_ms int, flagged boolean, max_score numeric, score numeric, status text, graded_by text)
+            on conflict (attempt_id, question_id) do update set
+              response = excluded.response, time_spent_ms = greatest(attempt_answers.time_spent_ms, excluded.time_spent_ms),
+              flagged = excluded.flagged, score = excluded.score, status = excluded.status, graded_by = excluded.graded_by
+            returning id, question_id, status`)
+        : [];
+      const pending = [...written].filter((w) => w.status === "pending").map((w) => w.id);
+      if (pending.length) await tx.insert(gradingJobs).values(pending.map((answerId) => ({ answerId }))).onConflictDoNothing();
+      return pending;
+    });
+    if (pendingIds) await enqueueGrading(pendingIds);
+    await store?.done().catch(() => {});
+  };
+
+  // A few at a time: steady pressure on the database instead of a spike.
+  const queue = [...attempts];
+  const missing = ids.filter((id) => !attempts.some((a) => a.id === id));
+  done.push(...missing);
+  await Promise.all(
+    Array.from({ length: Math.min(4, queue.length) }, async () => {
+      for (let a = queue.shift(); a; a = queue.shift()) {
+        try {
+          await one(a);
+          done.push(a.id);
+        } catch (err) {
+          console.error(`[exam] finalize ${a.id}:`, err);
+          failed.push(a.id);
+        }
+      }
+    }),
+  );
+  return { done, failed };
 }
 
 export async function enqueueGrading(answerIds: string[]) {
@@ -415,7 +511,7 @@ export async function runMaintenance() {
     .from(examAttempts)
     .where(and(eq(examAttempts.status, "in_progress"), lt(examAttempts.expiresAt, new Date(Date.now() - GRACE_MS))))
     .limit(200);
-  for (const a of expired) await submitAttempt(a.id, null);
+  const finalized = expired.length ? await finalizeAttempts(expired.map((a) => a.id)) : { done: [], failed: [] };
 
   const stuck = await db
     .select({ answerId: gradingJobs.answerId })
@@ -437,5 +533,5 @@ export async function runMaintenance() {
     console.error("[views] flush failed", err);
     return -1;
   });
-  return { autoSubmitted: expired.length, requeued: stuck.length, views };
+  return { autoSubmitted: finalized.done.length, requeued: stuck.length, views };
 }
