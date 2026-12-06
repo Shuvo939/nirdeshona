@@ -85,8 +85,12 @@ Read-only keys. Add them as GitHub Actions secrets; the deploy copies them into 
 
 | Secret | Where to create it | Permissions |
 |---|---|---|
-| `CF_ANALYTICS_TOKEN` | Cloudflare → My Profile → API Tokens → Create Token → Custom token | Account → **Account Analytics → Read** (only this) |
+| `CF_ANALYTICS_TOKEN` | Cloudflare → My Profile → API Tokens → Create Token → Custom token | Account → **Account Analytics → Read**, plus optional **Billing → Read** so the Workers plan is detected (without it the page assumes Workers Paid; override with the plain var `CF_WORKERS_PLAN=free`) |
 | `NEON_API_KEY` | Neon console → Account settings → API keys → Create | Personal API key (Neon keys are not scoped; keep it secret) |
 
 `CLOUDFLARE_ACCOUNT_ID` is filled in by the deploy and `NEON_PROJECT_ID` is in `wrangler.jsonc`. Without the keys the page
 still shows e-mail, AI, database and user numbers from the site's own data; the Cloudflare and Neon cards say "Not connected".
+
+Plans: Neon's plan and billing period come from the API (a plan change starts a new period, so usage restarts at 0 that day).
+Resend has no plan API — after upgrading Resend set the plain var `RESEND_PLAN` to `pro` or `scale`. Prices used for the
+estimate are in `src/lib/admin/pricing.ts`.
