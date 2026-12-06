@@ -340,3 +340,34 @@ export async function appUsage(): Promise<Source<AppUsage>> {
     return { ok: false, error: err instanceof Error ? err.message : String(err) };
   }
 }
+
+/* ------------------------------------------------------------------ owner controls (Neon) */
+
+/** Compute sizes offered on /admin/usage. */
+export const CU_STEPS = [0.25, 0.5, 1, 2, 3, 4, 6, 8] as const;
+/** Scale-to-zero delays offered (seconds; 0 = Neon's default of 5 minutes). */
+export const SUSPEND_STEPS = [0, 900, 3600] as const;
+
+/**
+ * Change a compute's autoscaling range and sleep delay. Only computes of this site's Neon project
+ * can be changed. Neon validates the range itself; its message is passed back.
+ */
+export async function updateNeonCompute(endpointId: string, s: { minCu: number; maxCu: number; suspendSeconds: number }): Promise<{ ok: true } | { error: string }> {
+  const key = env("NEON_API_KEY");
+  const project = env("NEON_PROJECT_ID");
+  if (!key || !project) return { error: "NEON_API_KEY / NEON_PROJECT_ID not set" };
+  const base = `https://console.neon.tech/api/v2/projects/${project}`;
+  const headers = { authorization: `Bearer ${key}`, accept: "application/json", "content-type": "application/json" };
+  try {
+    const list = (await getJson(`${base}/endpoints`, { headers })) as { endpoints: { id: string }[] };
+    if (!list.endpoints.some((e) => e.id === endpointId)) return { error: "That compute isn't part of this project." };
+    await getJson(`${base}/endpoints/${endpointId}`, {
+      method: "PATCH",
+      headers,
+      body: JSON.stringify({ endpoint: { autoscaling_limit_min_cu: s.minCu, autoscaling_limit_max_cu: s.maxCu, suspend_timeout_seconds: s.suspendSeconds } }),
+    });
+    return { ok: true };
+  } catch (err) {
+    return { error: err instanceof Error ? err.message : String(err) };
+  }
+}

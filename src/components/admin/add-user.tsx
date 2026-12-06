@@ -9,7 +9,7 @@ import { cn } from "@/lib/utils";
 
 import { btnGhost, btnPrimary, input, Label } from "./ui";
 
-const ROLE_LABEL: Record<string, string> = { student: "Student", teacher: "Teacher", editor: "Editor", admin: "Admin", super_admin: "Super admin" };
+const ROLE_LABEL: Record<string, string> = { student: "Student", teacher: "Teacher", editor: "Editor", admin: "Admin" }; // super admin: database only
 
 /** "Add user" button + dialog on /admin/users. */
 export function AddUser({ base, superAdmin }: { base: string; superAdmin: boolean }) {

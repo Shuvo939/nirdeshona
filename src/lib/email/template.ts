@@ -5,7 +5,7 @@ const INK = "#0a0a0a";
 const MUTED = "#666666";
 const LINE = "#e5e5e5";
 const PAGE = "#f4f4f5";
-const RED = "#e11d2a";
+const RED = "#b8453f"; // keep in sync with --accent in globals.css
 
 const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
 const FONT = "'Hind Siliguri','Segoe UI',Roboto,Helvetica,Arial,sans-serif";

@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
-import { AlertTriangle, Bot, CheckCircle2, Cloud, Database, HardDrive, Info, Layers, Mail, Receipt, RefreshCw, Users } from "lucide-react";
+import { AlertTriangle, Bot, CheckCircle2, Cloud, Database, HardDrive, Info, Layers, Mail, Receipt, RefreshCw, SlidersHorizontal, Users } from "lucide-react";
 import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
 
+import { ComputeControls, RefreshPagesButton } from "@/components/admin/compute-controls";
 import { AdminHeader } from "@/components/admin/ui";
 import { CLOUDFLARE, cloudflareCost, type CostLine, NEON, neonCost, neonProjection, type PlanId, RESEND, scaleTotals, total } from "@/lib/admin/pricing";
 import { appUsage, type CloudflareUsage, cloudflareUsage, type NeonUsage, neonUsage, resendPlan, type Source } from "@/lib/admin/usage";
@@ -107,6 +108,27 @@ export default async function UsagePage({ params }: PageProps<"/[lang]/admin/usa
             </li>
           ))}
         </ul>
+      </section>
+
+      {/* ---------------------------------------------------------------- owner controls */}
+      <section className="mb-4 rounded-3xl border border-border bg-card p-4 sm:p-5">
+        <header className="mb-3 flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 className="flex items-center gap-2 text-base font-semibold">
+              <SlidersHorizontal className="size-4" /> Controls
+            </h2>
+            <p className="text-xs text-muted-foreground">Change service settings from here instead of the vendor&apos;s website. Every change is saved in the activity log.</p>
+          </div>
+          <RefreshPagesButton />
+        </header>
+        {neon.ok ? (
+          <ComputeControls
+            computes={neon.data.computes.map(({ id, branch, minCu, maxCu, suspendSeconds }) => ({ id, branch, minCu, maxCu, suspendSeconds }))}
+            cuHourPrice={neon.data.plan.id === "scale" ? NEON.scale.cuHour : NEON.launch.cuHour}
+          />
+        ) : (
+          <p className="text-sm text-muted-foreground">Connect Neon (NEON_API_KEY) to change the database size here.</p>
+        )}
       </section>
 
       <div className="grid gap-4 lg:grid-cols-2">
@@ -328,7 +350,7 @@ function buildAlerts(cf: Source<CloudflareUsage>, neon: Source<NeonUsage>, app: 
     if (n.plan.id !== "free" && prod && prod.maxCu > 2)
       out.push({
         tone: "warn",
-        text: `Neon production can scale to ${prod.maxCu} CU: a traffic spike may cost up to ${usd(prod.maxCu * NEON.launch.cuHour)} an hour. 0.25–2 CU is plenty day to day; raise it only for a big live exam.`,
+        text: `Neon production can scale to ${prod.maxCu} CU: a traffic spike may cost up to ${usd(prod.maxCu * NEON.launch.cuHour)} an hour. 0.25–1 CU is plenty day to day; pick “Live exam” under Controls on a big exam day.`,
       });
     if (n.plan.id !== "free" && prod && prod.suspendSeconds < 0) out.push({ tone: "warn", text: "Neon production never sleeps: you pay for at least 0.25 CU around the clock (≈ $19/month)." });
     if (n.plan.id !== "free" && n.billed) out.push({ tone: "ok", text: `Neon ${PLAN_LABEL[n.plan.id]} detected — no compute cap, billed per use from ${when(n.period.start)}.` });
@@ -430,7 +452,7 @@ function Bars({ title, items }: { title: string; items: { key: string; label: st
       <div className="flex h-24 items-end gap-1">
         {items.map((i) => (
           <span key={i.key} title={i.tip} className="flex h-full max-w-12 flex-1 flex-col justify-end">
-            <span className={cn("block rounded-t-md", i.tone === "danger" ? "bg-danger" : "bg-foreground/75")} style={{ height: `${Math.max(3, (i.value / max) * 100)}%` }} />
+            <span className={cn("block rounded-t-md", i.tone === "danger" ? "bg-danger/70" : "bg-foreground/75")} style={{ height: `${Math.max(3, (i.value / max) * 100)}%` }} />
           </span>
         ))}
       </div>

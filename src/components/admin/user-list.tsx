@@ -41,7 +41,7 @@ export function UserList({ rows, base, meId }: { rows: UserRow[]; base: string; 
   const run = (action: "block" | "unblock" | "verify") => (ids: string[]) => bulkUsers(ids, action).then(() => router.refresh());
   return (
     <BulkList
-      ids={rows.filter((r) => r.id !== meId).map((r) => r.id)}
+      ids={rows.filter((r) => r.id !== meId && r.role !== "super_admin").map((r) => r.id)}
       actions={[
         { label: "Verify email", run: run("verify") },
         { label: "Unblock", run: run("unblock") },
@@ -52,13 +52,13 @@ export function UserList({ rows, base, meId }: { rows: UserRow[]; base: string; 
         <ul className="flex flex-col divide-y divide-border overflow-hidden rounded-3xl border border-border bg-card shadow-sm">
           {rows.map((u) => (
             <li key={u.id} className={cn("flex items-center gap-3 px-3 py-3 sm:px-4", selected.has(u.id) && "bg-muted/60")}>
-              {/* Your own row can't be bulk-edited; a disabled box keeps the rows aligned instead of a blank gap. */}
+              {/* Your own row and super admins (database only) can't be bulk-edited; a disabled box keeps the rows aligned instead of a blank gap. */}
               <input
                 type="checkbox"
                 aria-label={`select ${u.name}`}
                 className="size-4 shrink-0 accent-[var(--primary)] disabled:opacity-30"
-                checked={u.id !== meId && selected.has(u.id)}
-                disabled={u.id === meId}
+                checked={u.id !== meId && u.role !== "super_admin" && selected.has(u.id)}
+                disabled={u.id === meId || u.role === "super_admin"}
                 onChange={() => toggle(u.id)}
               />
               <Link href={`${base}/${u.id}`} className="group flex min-w-0 flex-1 items-center gap-3">

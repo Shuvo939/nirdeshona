@@ -46,7 +46,7 @@ function svgFor(text: string): string {
     })
     .join("");
   const lines = Array.from({ length: 4 }, () => {
-    const c = ["currentColor", "#e11d2a", "#a3a3a3"][randInt(0, 2)];
+    const c = ["currentColor", "#b8453f", "#a3a3a3"][randInt(0, 2)];
     return `<line x1="${randInt(0, 40)}" y1="${randInt(5, 40)}" x2="${randInt(80, 140)}" y2="${randInt(5, 40)}" stroke="${c}" stroke-width="1.5" opacity="0.35"/>`;
   }).join("");
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${24 + chars.length * 17}" height="44" viewBox="0 0 ${24 + chars.length * 17} 44">${lines}${glyphs}</svg>`;

@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Award, BadgeCheck, Building2, CalendarDays, ClipboardCheck, Eye, Flame, GraduationCap, Heart, MapPin, MessageSquare, PenLine, ShieldCheck, Sparkles } from "lucide-react";
+import { Award, BadgeCheck, Building2, CalendarDays, ClipboardCheck, Eye, Flame, GraduationCap, Heart, MapPin, MessageSquare, PenLine, Sparkles } from "lucide-react";
 import Link from "next/link";
 import { notFound, permanentRedirect } from "next/navigation";
 import type { ReactNode } from "react";
@@ -7,6 +7,7 @@ import type { ReactNode } from "react";
 import { ArticleCard } from "@/components/content/article-card";
 import { ProfileActions } from "@/components/profile/profile-actions";
 import { PageHero } from "@/components/ui/page-hero";
+import { VerifiedBadge } from "@/components/ui/verified-badge";
 import { UserAvatar } from "@/components/ui/user-avatar";
 import { getSessionUser, roleAtLeast } from "@/lib/auth/session";
 import { authorArticles } from "@/lib/content/queries";
@@ -75,7 +76,6 @@ export default async function PublicProfilePage({ params }: PageProps<"/[lang]/u
   if (roleAtLeast(p.role, "admin")) badges.push({ label: P.badges.team, icon: <BadgeCheck className="size-4" />, tone: "border-foreground/15 bg-foreground text-background" });
   else if (p.role === "editor") badges.push({ label: P.badges.editor, icon: <BadgeCheck className="size-4" />, tone: "border-foreground/15 bg-foreground text-background" });
   else if (p.role === "teacher") badges.push({ label: P.badges.teacher, icon: <GraduationCap className="size-4" />, tone: "border-foreground/15 bg-foreground text-background" });
-  if (p.emailVerified) badges.push({ label: P.badges.verified, icon: <ShieldCheck className="size-4" />, tone: "border-success/30 bg-success/10 text-success" });
   if (stats.articles > 0) badges.push({ label: P.badges.writer, icon: <PenLine className="size-4" />, tone: "border-border bg-card" });
   if (stats.certificates > 0) badges.push({ label: P.badges.finisher, icon: <Award className="size-4" />, tone: "border-warning/30 bg-accent-soft text-warning" });
   if (stats.exams >= 5) badges.push({ label: P.badges.examiner, icon: <ClipboardCheck className="size-4" />, tone: "border-border bg-card" });
@@ -102,6 +102,7 @@ export default async function PublicProfilePage({ params }: PageProps<"/[lang]/u
     <>
       <PageHero
         title={p.name}
+        titleAfter={p.emailVerified ? <VerifiedBadge label={P.badges.verified} className="ml-2 size-[0.8em] -translate-y-[0.08em]" /> : null}
         crumbs={[{ label: t.nav.home, href: href(locale, "/") }, { label: P.members }, { label: p.name }]}
         eyebrow={
           <div className="flex items-end justify-between gap-3">

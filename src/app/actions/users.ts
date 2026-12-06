@@ -14,14 +14,19 @@ import { accountDeletions, accounts, sessions, users } from "@/lib/db/schema";
 
 /*
  * Role rules: nobody changes their own account here; admins manage student/teacher/editor;
- * only a super_admin can change admin and super_admin accounts.
+ * only a super_admin can change admin accounts. Super admin accounts are never created, changed,
+ * blocked or deleted from the site: that role is granted and removed in the database only.
  */
+const SUPER_ONLY_DB = "Super admin accounts are managed in the database only.";
+/** Roles the site may hand out. */
+const ASSIGNABLE = ROLES.filter((r) => r !== "super_admin") as Exclude<Role, "super_admin">[];
 async function guard(targetId: string, nextRole?: Role) {
   const me = await actionUser("admin");
   if (!z.string().min(1).max(80).safeParse(targetId).success) return { error: "invalid" } as const;
   if (targetId === me.id) return { error: "You can't change your own account here." } as const;
   const [target] = await db.select({ role: users.role, email: users.email, locale: users.locale }).from(users).where(eq(users.id, targetId));
   if (!target) return { error: "User not found" } as const;
+  if (target.role === "super_admin" || nextRole === "super_admin") return { error: SUPER_ONLY_DB } as const;
   const touchesAdmin = roleAtLeast(target.role, "admin") || (nextRole && roleAtLeast(nextRole, "admin"));
   if (touchesAdmin && me.role !== "super_admin") return { error: "Only a super admin can change admin accounts." } as const;
   return { me, target } as const;
@@ -33,7 +38,8 @@ const refresh = (id?: string) => {
 };
 
 export async function setRole(userId: string, role: string): Promise<ActionState> {
-  if (!(ROLES as readonly string[]).includes(role)) return { error: "invalid role" };
+  if (role === "super_admin") return { error: SUPER_ONLY_DB };
+  if (!(ASSIGNABLE as string[]).includes(role)) return { error: "invalid role" };
   const g = await guard(userId, role as Role);
   if ("error" in g) return { error: g.error };
   if (g.target.role === role) return { ok: true };
@@ -153,7 +159,7 @@ export async function bulkUsers(ids: string[], action: "block" | "unblock" | "ve
   const list = ids.filter((i) => z.string().min(1).max(80).safeParse(i).success && i !== me.id).slice(0, 200);
   if (!list.length) return { error: "Nothing selected" };
   const targets = await db.select({ id: users.id, role: users.role }).from(users).where(inArray(users.id, list));
-  const allowed = targets.filter((t) => me.role === "super_admin" || !roleAtLeast(t.role, "admin")).map((t) => t.id);
+  const allowed = targets.filter((t) => t.role !== "super_admin" && (me.role === "super_admin" || !roleAtLeast(t.role, "admin"))).map((t) => t.id);
   if (!allowed.length) return { error: "Only a super admin can change admin accounts." };
   if (action === "verify") await db.update(users).set({ emailVerified: true }).where(inArray(users.id, allowed));
   else if (action === "unblock") await db.update(users).set({ banned: false, banReason: null, bannedAt: null, banExpires: null }).where(inArray(users.id, allowed));
@@ -169,7 +175,7 @@ export async function bulkUsers(ids: string[], action: "block" | "unblock" | "ve
 const NewUser = z.object({
   name: z.string().trim().min(2, "Name is too short").max(80),
   email: z.email("Enter a valid e-mail").transform((e) => e.trim().toLowerCase()),
-  role: z.enum(ROLES),
+  role: z.enum(ASSIGNABLE),
   locale: z.enum(["bn", "en"]),
   verified: z.boolean(),
   password: z.union([z.literal(""), z.string().min(8, "At least 8 characters").max(128)]),
