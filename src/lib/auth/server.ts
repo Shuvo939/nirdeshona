@@ -38,19 +38,28 @@ function createAuth() {
       usePlural: true,
       schema: { users: schema.users, sessions: schema.sessions, accounts: schema.accounts, verifications: schema.verifications },
     }),
-    advanced: { cookiePrefix: "nd", database: { generateId: () => crypto.randomUUID() } },
-    // Built-in limiter (kept in memory per isolate); sign-in and sign-up are the main targets.
+    advanced: {
+      cookiePrefix: "nd",
+      database: { generateId: () => crypto.randomUUID() },
+      // The visitor's address as Cloudflare saw it (clients can't forge it). Without this the
+      // limiter below finds no IP on Workers and puts every visitor in ONE shared bucket.
+      ipAddress: { ipAddressHeaders: ["cf-connecting-ip", "x-forwarded-for"] },
+    },
+    // Built-in limiter, per IP (memory, per isolate). Many real people share one IP here — mobile
+    // carriers' shared addresses, a school lab before a live exam — so the per-IP numbers are set
+    // for a class-sized group. Guessing one account's password is stopped per e-mail at the edge
+    // (api/auth route: 20 a minute per e-mail, 300 a minute per IP).
     rateLimit: {
       enabled: true,
       window: 60,
-      max: 60,
+      max: 300,
       customRules: {
-        "/sign-in/email": { window: 60, max: 5 },
-        "/sign-up/email": { window: 300, max: 3 },
-        "/request-password-reset": { window: 300, max: 3 },
-        "/send-verification-email": { window: 300, max: 3 },
-        "/email-otp/send-verification-otp": { window: 300, max: 3 },
-        "/sign-in/email-otp": { window: 300, max: 6 },
+        "/sign-in/email": { window: 60, max: 60 },
+        "/sign-up/email": { window: 300, max: 30 },
+        "/request-password-reset": { window: 300, max: 15 },
+        "/send-verification-email": { window: 300, max: 15 },
+        "/email-otp/send-verification-otp": { window: 300, max: 15 },
+        "/sign-in/email-otp": { window: 300, max: 60 },
       },
     },
 

@@ -92,5 +92,6 @@ Read-only keys. Add them as GitHub Actions secrets; the deploy copies them into 
 still shows e-mail, AI, database and user numbers from the site's own data; the Cloudflare and Neon cards say "Not connected".
 
 Plans: Neon's plan and billing period come from the API (a plan change starts a new period, so usage restarts at 0 that day).
-Resend has no plan API — after upgrading Resend set the plain var `RESEND_PLAN` to `pro` or `scale`. Prices used for the
+Resend has no plan API — after upgrading Resend set the plain var `RESEND_PLAN` to `pro` or `scale` (it also lifts the
+daily e-mail budget in `lib/email/budget.ts`). Prices used for the
 estimate are in `src/lib/admin/pricing.ts`.

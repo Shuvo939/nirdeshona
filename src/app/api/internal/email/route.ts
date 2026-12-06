@@ -22,5 +22,6 @@ export async function POST(req: Request) {
   const parsed = Body.safeParse(await req.json().catch(() => null));
   if (!parsed.success) return json({ error: "bad_request" }, 200);
   const result = await sendEmail(parsed.data);
-  return json(result, result.ok ? 200 : 503);
+  // Skipped by the plan budget: done (a retry would only be skipped again).
+  return json(result, result.ok || result.skipped ? 200 : 503);
 }

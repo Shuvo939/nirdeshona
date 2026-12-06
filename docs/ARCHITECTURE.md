@@ -160,9 +160,15 @@ Goal: readers should not wake the Neon database unless they need fresh, personal
 - **Guest cache** (`lib/edge.ts` → `guestCached`): logged-out requests to `/api/comments` (90 s) and
   `/api/articles/<id>/community` (60 s) are answered from Cloudflare's cache. Signed-in readers always get a live
   answer. A new comment drops the cached copies in that location (`forgetGuestCache`).
-- **Rate limits** (`ratelimits` in `wrangler.jsonc`, `rateLimited()`): `RL_STRICT` 20/min (sign-in, codes, password
-  reset, reports, contact form), `RL_NORMAL` 60/min (comments, uploads, search, username checks). They are counted per
-  Cloudflare location and approximate; the database rate limits stay as the exact second line.
+- **Rate limits** (`ratelimits` in `wrangler.jsonc`, `rateLimited()`): `RL_STRICT` 20/min per account or per e-mail
+  (sign-in, codes, password reset, reports, contact form), `RL_NORMAL` 60/min per account (comments, uploads, username
+  checks), `RL_BULK` 300/min per IP (auth overall, search). Per-IP limits are sized for a class: mobile carriers in
+  Bangladesh put many phones behind one IP and a school lab is one IP. Better Auth's own limiter reads the IP from
+  `cf-connecting-ip` (without it every visitor shared one bucket). Counted per Cloudflare location and approximate; the
+  database rate limits stay as the exact second line.
+- **E-mail budget** (`lib/email/budget.ts`): on Resend's free plan (100/day, 3,000/month) the last 20 a day and 300 a
+  month are kept for sign-in mail (verification, codes, reset); other mail is logged as `skipped`. `RESEND_PLAN=pro`
+  after upgrading removes the daily cap.
 - **Live exams** run on the `ExamAttempt` Durable Object and the `nirdeshona-submit` queue (see §5). Idle objects
   hibernate, so cost is per save request (about US$0.15 per million) plus a few milliseconds each.
 - **Quiet database**: the cron runs every 3 hours (each run wakes Neon for ~5 minutes); `/api/me` reads unread count

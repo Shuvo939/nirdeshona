@@ -1,16 +1,18 @@
 import "server-only";
 
-import { eq } from "drizzle-orm";
+import { and, count, eq, gte } from "drizzle-orm";
 
 import { db } from "@/lib/db";
 import { emailLog } from "@/lib/db/schema";
 import { bindings, env } from "@/lib/env";
 
+import { budgetBlock } from "./budget";
 import { renderEmail } from "./template";
 import { resendProvider } from "./resend";
 import type { EmailMessage, EmailProvider } from "./types";
 
 export type { EmailMessage } from "./types";
+export { budgetBlock, EMAIL_RESERVE } from "./budget";
 
 /*
  * Email service. Business code calls sendEmail() / queueEmail() only — never a provider directly.
@@ -29,8 +31,26 @@ function providers(): EmailProvider[] {
 /** At least one e-mail provider has its key (codes and links can actually be delivered). */
 export const emailConfigured = () => providers().length > 0;
 
+/** RESEND_PLAN = free | pro | scale (Resend has no plan API). */
+export function emailPlan(): "free" | "pro" | "scale" {
+  const v = (env("RESEND_PLAN") ?? "free").toLowerCase();
+  return v === "pro" || v === "scale" ? v : "free";
+}
+
+/** Mails sent in the last 24 hours and since the 1st of the month (UTC). */
+export async function emailsSent() {
+  const now = Date.now();
+  const day = new Date(now - 24 * 3_600_000);
+  const month = new Date(Date.UTC(new Date(now).getUTCFullYear(), new Date(now).getUTCMonth(), 1));
+  const [[d], [m]] = await Promise.all([
+    db.select({ n: count() }).from(emailLog).where(and(eq(emailLog.status, "sent"), gte(emailLog.sentAt, day))),
+    db.select({ n: count() }).from(emailLog).where(and(eq(emailLog.status, "sent"), gte(emailLog.sentAt, month))),
+  ]);
+  return { day: d?.n ?? 0, month: m?.n ?? 0 };
+}
+
 /** Send now (used by the email queue consumer and for critical mail when no queue exists). */
-export async function sendEmail(msg: EmailMessage): Promise<{ ok: boolean; provider?: string; error?: string }> {
+export async function sendEmail(msg: EmailMessage): Promise<{ ok: boolean; provider?: string; error?: string; skipped?: boolean }> {
   const key = msg.idempotencyKey ?? crypto.randomUUID();
   const inserted = await db
     .insert(emailLog)
@@ -47,6 +67,13 @@ export async function sendEmail(msg: EmailMessage): Promise<{ ok: boolean; provi
     console.warn(`[email] no provider configured; would send "${msg.subject}" to ${msg.to}`);
     await db.update(emailLog).set({ status: "failed", error: "no provider configured" }).where(eq(emailLog.idempotencyKey, key));
     return { ok: false, error: "no provider configured" };
+  }
+
+  const blocked = budgetBlock(msg.priority, await emailsSent().catch(() => ({ day: 0, month: 0 })), emailPlan());
+  if (blocked) {
+    console.warn(`[email] skipped ${msg.template ?? "generic"}: ${blocked}`);
+    await db.update(emailLog).set({ status: "skipped", error: blocked }).where(eq(emailLog.idempotencyKey, key));
+    return { ok: false, skipped: true, error: blocked };
   }
 
   const { html, text } = renderEmail(msg, env("NEXT_PUBLIC_SITE_URL") ?? undefined);
