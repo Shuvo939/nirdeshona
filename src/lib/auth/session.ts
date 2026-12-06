@@ -31,6 +31,7 @@ export type SessionUser = {
   needsCode: boolean;
   sessionId: string;
   image: string | null;
+  username: string | null;
 };
 
 /** Current user (once per request). The role is read from the database, not the cookie cache. */
@@ -40,7 +41,7 @@ export const getSessionUser = cache(async (): Promise<SessionUser | null> => {
     .catch(() => null);
   if (!session?.user) return null;
   const [row] = await db
-    .select({ id: users.id, name: users.name, email: users.email, role: users.role, image: users.image, banned: users.banned, verifiedAt: sessions.twoFactorVerifiedAt })
+    .select({ id: users.id, name: users.name, email: users.email, role: users.role, image: users.image, username: users.username, banned: users.banned, verifiedAt: sessions.twoFactorVerifiedAt })
     .from(users)
     // The session row must still exist: "sign out other devices" takes effect at once, even
     // while Better Auth's short-lived cookie cache still vouches for the old session.
@@ -57,6 +58,7 @@ export const getSessionUser = cache(async (): Promise<SessionUser | null> => {
     needsCode,
     sessionId: session.session.id,
     image: row.image,
+    username: row.username,
   };
 });
 
