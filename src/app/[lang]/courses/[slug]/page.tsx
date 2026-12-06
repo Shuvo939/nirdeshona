@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { Award, BookOpen, ChartNoAxesColumn, CheckCircle2, ChevronDown, ClipboardCheck, Clock, Infinity as InfinityIcon, Layers, Lock, Users } from "lucide-react";
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import { notFound } from "next/navigation";
 
 import { Markdown } from "@/components/content/markdown";

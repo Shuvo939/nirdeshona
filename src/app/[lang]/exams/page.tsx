@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { Bookmark, ClipboardCheck, Flame, Search, Shuffle, Sparkles, Target } from "lucide-react";
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import { notFound } from "next/navigation";
 
 import { ExamCard } from "@/components/exam/exam-card";

@@ -1,7 +1,7 @@
 "use client";
 
 import { Award, Bell, Bookmark, ChartNoAxesColumn, GraduationCap, LayoutDashboard, MessageSquare, NotebookPen } from "lucide-react";
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef } from "react";
 

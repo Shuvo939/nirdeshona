@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { Bookmark, Shuffle } from "lucide-react";
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import { notFound } from "next/navigation";
 
 import { AttemptList, EmptyBox } from "@/components/dashboard/parts";

@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { BadgeCheck, CheckCircle2, Lightbulb, Lock, Scale, Target, UserRound } from "lucide-react";
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import { notFound } from "next/navigation";
 
 import { Eyebrow, PageHero } from "@/components/ui/page-hero";

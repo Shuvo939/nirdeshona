@@ -1,5 +1,5 @@
 import { ArrowUpRight, CalendarClock, Clock, ListChecks, MinusCircle, Radio, Users } from "lucide-react";
-import Link from "next/link";
+import Link from "@/components/ui/link";
 
 import { LangBadge } from "@/components/content/article-card";
 import type { listOpenExams } from "@/lib/content/queries";

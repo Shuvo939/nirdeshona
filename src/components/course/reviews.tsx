@@ -1,7 +1,7 @@
 "use client";
 
 import { BadgeCheck, Check, EyeOff, Flag, Loader2, MessageSquareReply, Pencil, Search, Star, ThumbsUp, Trash2 } from "lucide-react";
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import { useRouter } from "next/navigation";
 import { useMemo, useState, useTransition } from "react";
 

@@ -3,7 +3,7 @@
 import { useParams } from "next/navigation";
 
 import { Eye, EyeOff, KeyRound, Loader2, Mail } from "lucide-react";
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import { useEffect, useRef, useState } from "react";
 
 import { authClient } from "@/lib/auth/client";

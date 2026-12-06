@@ -1,0 +1,46 @@
+"use client";
+
+import NextLink from "next/link";
+import { useRouter } from "next/navigation";
+import { type ComponentProps, useCallback, useRef } from "react";
+
+/*
+ * Every <Link> on the site goes through this wrapper. Next.js normally prefetches each link that
+ * scrolls into view — 11–25 extra Worker requests per page view here (one per visible link), which
+ * at 1 lakh daily users is tens of millions of billed requests a month for pages nobody opens.
+ * Instead we prefetch on intent: when the pointer hovers a link, a finger touches it, or it gets
+ * keyboard focus. That still happens 100–300 ms before the click, so navigation stays instant.
+ * Pass prefetch={true} to keep viewport prefetching for a link that is almost always followed.
+ */
+type Props = ComponentProps<typeof NextLink>;
+
+export default function Link({ prefetch, href, onMouseEnter, onTouchStart, onFocus, ...rest }: Props) {
+  const router = useRouter();
+  const done = useRef(false);
+  const warm = useCallback(() => {
+    if (done.current || typeof href !== "string" || !href.startsWith("/")) return;
+    done.current = true;
+    router.prefetch(href);
+  }, [href, router]);
+
+  if (prefetch === true) return <NextLink href={href} prefetch onMouseEnter={onMouseEnter} onTouchStart={onTouchStart} onFocus={onFocus} {...rest} />;
+  return (
+    <NextLink
+      href={href}
+      prefetch={false}
+      onMouseEnter={(e) => {
+        warm();
+        onMouseEnter?.(e);
+      }}
+      onTouchStart={(e) => {
+        warm();
+        onTouchStart?.(e);
+      }}
+      onFocus={(e) => {
+        warm();
+        onFocus?.(e);
+      }}
+      {...rest}
+    />
+  );
+}

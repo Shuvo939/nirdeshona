@@ -1,7 +1,7 @@
 "use client";
 
 import { Check, Printer, RotateCcw, Share2 } from "lucide-react";
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import { useState } from "react";
 
 export function ResultActions({ shareText, retakeHref, labels }: { shareText: string; retakeHref: string | null; labels: { share: string; print: string; retake: string; copied: string } }) {

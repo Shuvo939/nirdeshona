@@ -1,7 +1,7 @@
 "use client";
 
 import { ArrowRight, ClipboardCheck, Clock, Compass, CornerDownLeft, FileText, FolderOpen, GraduationCap, Hash, Loader2, Search, X } from "lucide-react";
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
