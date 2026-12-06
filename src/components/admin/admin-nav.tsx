@@ -1,12 +1,12 @@
 "use client";
 
-import { Activity, BookOpenText, Flag, Inbox, MessageSquare, ClipboardList, FileText, FolderTree, Gauge, GraduationCap, Images, ListChecks, Puzzle, Quote, UserCog, type LucideIcon } from "lucide-react";
+import { Activity, BookOpenText, ChartNoAxesColumn, Flag, Inbox, MessageSquare, ClipboardList, FileText, FolderTree, Gauge, GraduationCap, Images, ListChecks, Puzzle, Quote, UserCog, type LucideIcon } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
 type Item = { href: string; label: string; icon: LucideIcon; show: boolean };
 
-export function AdminNav({ base, canContent, canAdmin }: { base: string; canContent: boolean; canAdmin: boolean }) {
+export function AdminNav({ base, canContent, canAdmin, canOwner = false }: { base: string; canContent: boolean; canAdmin: boolean; canOwner?: boolean }) {
   const pathname = usePathname();
   const items: Item[] = [
     { href: "", label: "Overview", icon: Gauge, show: true },
@@ -25,6 +25,7 @@ export function AdminNav({ base, canContent, canAdmin }: { base: string; canCont
     { href: "/review", label: "Teacher review", icon: ClipboardList, show: true },
     { href: "/users", label: "Users", icon: UserCog, show: canAdmin },
     { href: "/activity", label: "Activity", icon: Activity, show: canAdmin },
+    { href: "/usage", label: "Usage & limits", icon: ChartNoAxesColumn, show: canOwner },
   ];
   return (
     <nav aria-label="admin" className="-mx-4 min-w-0 shrink-0 border-b border-border lg:mx-0 lg:w-56 lg:border-0">

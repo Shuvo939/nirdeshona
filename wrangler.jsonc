@@ -17,7 +17,9 @@
     "EMAIL_FROM": "Nirdeshona <noreply@nirdeshona.com>",
     "R2_BUCKET_NAME": "nirdeshona-media",
     "R2_PRIVATE_BUCKET_NAME": "nirdeshona-private",
-    "AI_PROVIDERS": "gemini,deepseek,groq"
+    "AI_PROVIDERS": "gemini,deepseek,groq",
+    // Neon project shown on /admin/usage (an id, not a secret).
+    "NEON_PROJECT_ID": "withered-queen-85506880"
   },
   "assets": { "directory": ".open-next/assets", "binding": "ASSETS" },
   // Workers AI: free daily allowance; used as the backup translator for comments (m2m100).

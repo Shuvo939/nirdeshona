@@ -233,12 +233,21 @@ export function ExamRunner(p: Props) {
     return () => clearTimeout(id);
   }, [toast]);
 
-  // Debounced autosave of answers and flags.
+  // Debounced autosave of answers and flags. Every edit is already mirrored to localStorage, so
+  // syncing every 2.5 s (or when the tab is hidden) loses nothing and keeps a live exam with
+  // thousands of students from flooding the server with one request per click.
   useEffect(() => {
     if (pendingCount === 0) return;
-    const id = setTimeout(() => void flush(), 800);
+    const id = setTimeout(() => void flush(), 2500);
     return () => clearTimeout(id);
   }, [pendingCount, answers, flags, flush]);
+  useEffect(() => {
+    const hide = () => {
+      if (document.visibilityState === "hidden") void flush();
+    };
+    document.addEventListener("visibilitychange", hide);
+    return () => document.removeEventListener("visibilitychange", hide);
+  }, [flush]);
 
   // Online again → sync. Live exams log tab switches.
   useEffect(() => {

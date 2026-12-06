@@ -1,7 +1,7 @@
 import { z } from "zod";
 
 import { getSessionUser } from "@/lib/auth/session";
-import { saveProgress } from "@/lib/exam/service";
+import { saveProgressBatch } from "@/lib/exam/service";
 import { errorResponse, json, sameOrigin } from "@/lib/http";
 
 const Response = z.union([
@@ -31,7 +31,7 @@ export async function POST(req: Request, ctx: RouteContext<"/api/attempts/[attem
   const { attemptId } = await ctx.params;
   const items = "items" in parsed.data ? parsed.data.items : [parsed.data];
   try {
-    for (const it of items) await saveProgress(attemptId, user.id, it.questionId, it);
+    await saveProgressBatch(attemptId, user.id, items);
     return json({ ok: true, savedAt: new Date().toISOString() });
   } catch (err) {
     return errorResponse(err);
