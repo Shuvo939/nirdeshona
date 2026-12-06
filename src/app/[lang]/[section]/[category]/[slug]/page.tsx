@@ -26,7 +26,7 @@ import { href } from "@/lib/utils";
 
 // Cached for everyone and rebuilt in the background at most every 10 minutes (or at once
 // when an editor saves). Everything about the viewer loads in the browser.
-export const revalidate = 600;
+export const revalidate = 86400;
 
 // Published articles are rendered at build time (Node, no CPU limit), so right after a deploy no reader
 // waits for — or gets a 503 from — a cold render on the Worker. New ones render on first visit.
