@@ -1,6 +1,7 @@
 import { getSessionUser, roleAtLeast } from "@/lib/auth/session";
 import { db } from "@/lib/db";
 import { media } from "@/lib/db/schema";
+import { rateLimited, tooMany } from "@/lib/edge";
 import { json, sameOrigin } from "@/lib/http";
 import { makeKey, putObject, sniffMatches, validateFile, type BucketKind } from "@/lib/storage/r2";
 import { publicUrl } from "@/lib/storage/url";
@@ -18,6 +19,7 @@ export async function POST(req: Request) {
   if (!sameOrigin(req)) return json({ error: "forbidden" }, 403);
   const user = await getSessionUser();
   if (!user) return json({ error: "unauthorized" }, 401);
+  if (await rateLimited("normal", `upload:${user.id}`)) return tooMany();
 
   const form = await req.formData().catch(() => null);
   const file = form?.get("file");

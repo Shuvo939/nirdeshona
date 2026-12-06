@@ -1,10 +1,12 @@
 import { getSessionUser } from "@/lib/auth/session";
 import { verifyCaptcha } from "@/lib/captcha";
 import { ContactInput, hashIp, submitContact } from "@/lib/contact";
+import { ipOf, rateLimited, tooMany } from "@/lib/edge";
 import { json, sameOrigin } from "@/lib/http";
 
 export async function POST(req: Request) {
   if (!sameOrigin(req)) return json({ error: "forbidden" }, 403);
+  if (await rateLimited("strict", `contact:${ipOf(req)}`)) return tooMany();
   const body = await req.json().catch(() => null);
   const parsed = ContactInput.safeParse(body);
   if (!parsed.success) {

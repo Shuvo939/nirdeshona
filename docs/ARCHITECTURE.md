@@ -130,3 +130,20 @@ is the likely first paid item once traffic grows.
 AI is the only real variable cost — ~10,000 written answers ≈ US$3–15 depending on the model (planning estimate,
 check current pricing). Rule-based grading keeps most answers free. Gemini's free tier may use content for training:
 send no personal data (we send only question, rubric and answer text).
+
+
+## Edge layer (Workers Paid, Dec 2026)
+
+Goal: readers should not wake the Neon database unless they need fresh, personal data.
+
+- **View counts** go to the `ViewBuffer` Durable Object (`cf-worker-entry.mjs`, binding `VIEW_BUFFER`). It applies
+  "one view per visitor per item per day" in its own SQLite storage. The hourly cron (`runMaintenance` → `flushViews`)
+  writes the totals to `articles.views` in one statement and gives them back if the write fails. Outside Workers,
+  `recordView` writes to Postgres directly as before.
+- **Guest cache** (`lib/edge.ts` → `guestCached`): logged-out requests to `/api/comments` (90 s) and
+  `/api/articles/<id>/community` (60 s) are answered from Cloudflare's cache. Signed-in readers always get a live
+  answer. A new comment drops the cached copies in that location (`forgetGuestCache`).
+- **Rate limits** (`ratelimits` in `wrangler.jsonc`, `rateLimited()`): `RL_STRICT` 20/min (sign-in, codes, password
+  reset, reports, contact form), `RL_NORMAL` 60/min (comments, uploads, search, username checks). They are counted per
+  Cloudflare location and approximate; the database rate limits stay as the exact second line.
+- Hyperdrive query caching stays **off**: sessions, roles and bans must never be served stale.

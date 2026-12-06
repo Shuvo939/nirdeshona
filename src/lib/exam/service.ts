@@ -23,7 +23,7 @@ import { bindings } from "@/lib/env";
 import { buildPrompt, parseOutcome, PROMPT_VERSION } from "@/lib/grading/ai-grader";
 import { gradeByRules } from "@/lib/grading/rules";
 import { purgeUsedTokens } from "@/lib/captcha";
-import { purgeViewHits } from "@/lib/views";
+import { flushViews, purgeViewHits } from "@/lib/views";
 
 /*
  * Examination engine: start → autosave → submit → grade.
@@ -411,5 +411,9 @@ export async function runMaintenance() {
   }
   await purgeUsedTokens().catch(() => {});
   await purgeViewHits().catch(() => {});
-  return { autoSubmitted: expired.length, requeued: stuck.length };
+  const views = await flushViews().catch((err) => {
+    console.error("[views] flush failed", err);
+    return -1;
+  });
+  return { autoSubmitted: expired.length, requeued: stuck.length, views };
 }

@@ -44,6 +44,14 @@
       "localConnectionString": "postgres://postgres:localpw@127.0.0.1:5433/app"
     }
   ],
+  // View counter buffer (cf-worker-entry.mjs → ViewBuffer): views are written to Postgres hourly.
+  "durable_objects": { "bindings": [{ "name": "VIEW_BUFFER", "class_name": "ViewBuffer" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["ViewBuffer"] }],
+  // Workers rate limits (per Cloudflare location, approximate): see src/lib/edge.ts.
+  "ratelimits": [
+    { "name": "RL_STRICT", "namespace_id": "1001", "simple": { "limit": 20, "period": 60 } },
+    { "name": "RL_NORMAL", "namespace_id": "1002", "simple": { "limit": 60, "period": 60 } }
+  ],
   // Background work: AI grading and email. Consumed by this same Worker (cf-worker-entry.mjs).
   "queues": {
     "producers": [
@@ -55,6 +63,6 @@
       { "queue": "nirdeshona-email", "max_batch_size": 10, "max_batch_timeout": 5, "max_retries": 5, "dead_letter_queue": "nirdeshona-dlq" }
     ]
   },
-  // Every 10 minutes: re-queue grading jobs that got stuck (03:00 Dhaka also cleans expired sessions).
+  // Hourly: auto-submit expired attempts, re-queue stuck grading, write buffered view counts.
   "triggers": { "crons": ["7 * * * *"] }
 }

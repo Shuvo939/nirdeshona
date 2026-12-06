@@ -3,12 +3,18 @@ import { z } from "zod";
 import { getSessionUser, roleAtLeast } from "@/lib/auth/session";
 import { canUseThread, listThread } from "@/lib/community/comments";
 import { translationAvailable } from "@/lib/community/translate";
+import { guestCached } from "@/lib/edge";
 import { json } from "@/lib/http";
 
 const Query = z.object({ target: z.enum(["article", "lesson"]), id: z.uuid(), lang: z.enum(["bn", "en"]) });
 
 /** A comment thread with the viewer's own reactions and stored translations into `lang`. */
 export async function GET(req: Request) {
+  // Logged-out readers share one copy per thread for 90 s (new comments clear it, see postComment).
+  return guestCached(req, 90, () => thread(req));
+}
+
+async function thread(req: Request) {
   const u = new URL(req.url);
   const q = Query.safeParse({ target: u.searchParams.get("target"), id: u.searchParams.get("id"), lang: u.searchParams.get("lang") });
   if (!q.success) return json({ error: "invalid" }, 400);
