@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { count, eq } from "drizzle-orm";
 import { Activity, ArrowRight, BookOpenText, ClipboardCheck, ClipboardList, Eye, FileClock, FilePlus2, Flag, GraduationCap, Inbox, ListChecks, MessageSquare, Plus, Upload, UserCog, UserPlus, Users, TriangleAlert } from "lucide-react";
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import { notFound } from "next/navigation";
 
 import { ApproveButton } from "@/components/admin/approve-button";

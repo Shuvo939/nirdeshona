@@ -1,7 +1,7 @@
 "use client";
 
 import { Check, Copy, Download, ExternalLink, Lock, NotebookPen, Pencil, Pin, PinOff, Plus, Printer, Search, Trash2, X } from "lucide-react";
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import { useMemo, useState, useTransition } from "react";
 
 import { addLessonNote, editLessonNote, removeLessonNote } from "@/app/actions/courses";

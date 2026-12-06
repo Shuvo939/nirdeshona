@@ -1,5 +1,5 @@
 import { ArrowRight, ArrowUpRight, Bot, CheckCircle2, ClipboardCheck, Download, FileText, FolderOpen, Library, ListChecks, Quote as QuoteIcon, ShieldCheck, Timer, Trophy, UserCheck } from "lucide-react";
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import type { ReactNode } from "react";
 
 import { ArticleCard } from "@/components/content/article-card";

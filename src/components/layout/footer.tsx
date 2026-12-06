@@ -1,5 +1,5 @@
 import { ArrowUpRight, Globe2, Mail, MapPin } from "lucide-react";
-import Link from "next/link";
+import Link from "@/components/ui/link";
 
 import { ThemeMenu } from "@/components/theme/theme";
 import { FacebookIcon, GithubIcon } from "@/components/ui/brand-icons";

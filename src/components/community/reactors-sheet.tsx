@@ -1,7 +1,7 @@
 "use client";
 
 import { BadgeCheck } from "lucide-react";
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import { useEffect, useState, useSyncExternalStore } from "react";
 
 import { Overlay } from "@/components/ui/sheet";

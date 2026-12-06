@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { AlertTriangle, CalendarClock, CheckCircle2, ChevronRight, ClipboardCheck, Clock, Crown, Gauge, ListChecks, Medal, Radio, ShieldCheck, Trophy, Users } from "lucide-react";
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import { notFound } from "next/navigation";
 
 import { StartExamButton } from "@/components/exam/start-button";

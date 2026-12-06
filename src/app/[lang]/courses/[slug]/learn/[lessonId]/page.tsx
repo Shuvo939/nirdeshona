@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { ArrowLeft, ChevronLeft, ChevronRight, ClipboardCheck, Clock, ExternalLink, FileDown, Lock, Paperclip } from "lucide-react";
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import { notFound, redirect } from "next/navigation";
 import { after } from "next/server";
 

@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { Award, BadgeCheck, Building2, CalendarDays, ClipboardCheck, Eye, Flame, GraduationCap, Heart, MapPin, MessageSquare, PenLine, Sparkles } from "lucide-react";
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import { notFound, permanentRedirect } from "next/navigation";
 import type { ReactNode } from "react";
 

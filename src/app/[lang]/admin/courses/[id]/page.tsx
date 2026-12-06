@@ -1,5 +1,5 @@
 import { ExternalLink, Star } from "lucide-react";
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import { notFound } from "next/navigation";
 
 import { CourseReviewToggle } from "@/components/admin/forms/course-review-toggle";

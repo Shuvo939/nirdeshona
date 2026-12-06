@@ -1,5 +1,5 @@
 import { ArrowUpRight } from "lucide-react";
-import Link from "next/link";
+import Link from "@/components/ui/link";
 
 import { Icon } from "@/components/ui/icon";
 import type { ArticleCard as Card } from "@/lib/content/queries";
