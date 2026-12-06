@@ -19,6 +19,8 @@ import {
 } from "@/lib/community/comments";
 import { clearRead, markAllRead, markRead, removeNotification } from "@/lib/community/notify";
 import { isReaction, type Reaction } from "@/lib/community/reaction-kinds";
+import { forgetGuestCache, rateLimited } from "@/lib/edge";
+import { env } from "@/lib/env";
 import type { Locale } from "@/lib/i18n/config";
 import { reactionSummary, setReaction, toggleBookmark, type ReactionSummary } from "@/lib/community/reactions";
 
@@ -47,6 +49,14 @@ const errors: Record<string, { bn: string; en: string }> = {
 const msg = (code: string, locale: string) => errors[code]?.[locale === "en" ? "en" : "bn"] ?? code;
 const loc = (l: string): Locale => (l === "en" ? "en" : "bn");
 
+/** New comment: drop the cached guest copies of this thread (and the article's counts). */
+async function forgetThreadCache(target: { kind: string; id: string }) {
+  const origin = env("NEXT_PUBLIC_SITE_URL") ?? "https://nirdeshona.com";
+  const urls = ["bn", "en"].map((l) => `${origin}/api/comments?target=${target.kind}&id=${target.id}&lang=${l}`);
+  if (target.kind === "article") urls.push(`${origin}/api/articles/${target.id}/community`);
+  await forgetGuestCache(urls);
+}
+
 type CommentResult = { ok: true; comment: CommentItem } | { ok?: false; error: string };
 
 export async function postComment(target: { kind: string; id: string }, body: string, parentId: string | null, locale: string): Promise<CommentResult> {
@@ -56,8 +66,10 @@ export async function postComment(target: { kind: string; id: string }, body: st
   if (!t.success || (parentId && !Id.safeParse(parentId).success)) return { error: "invalid" };
   const parsed = CommentBody.safeParse(body);
   if (!parsed.success) return { error: parsed.error.issues[0].message };
+  if (await rateLimited("normal", `comment:${user.id}`)) return { error: msg("rate_limited", locale) };
   const res = await addComment({ id: user.id, name: user.name, staff: roleAtLeast(user.role, "teacher") }, t.data, parsed.data, parentId, loc(locale));
   if (!res.ok) return { error: msg(res.error, locale) };
+  await forgetThreadCache(t.data);
   const [comment] = await listThread(t.data, user.id, loc(locale), res.id);
   return { ok: true, comment };
 }
