@@ -32,6 +32,10 @@ const PASS_THROUGH = [
   "R2_ACCOUNT_ID",
   "R2_ACCESS_KEY_ID",
   "R2_SECRET_ACCESS_KEY",
+  // Read-only keys for the admin "Usage & limits" page.
+  "CF_ANALYTICS_TOKEN",
+  "NEON_API_KEY",
+  "CLOUDFLARE_ACCOUNT_ID",
 ];
 const GENERATED = ["AUTH_SECRET", "INTERNAL_SECRET"];
 

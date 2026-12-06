@@ -77,3 +77,15 @@ npm run db:migrate && npm run db:seed -- demo
 npm run dev                     # http://localhost:3000 → /bn
 ```
 Without a queue binding, grading runs in-process after the response; without an email key, mails are logged as failed.
+
+## 6. Usage page keys (/admin/usage, super admin only)
+
+Read-only keys. Add them as GitHub Actions secrets; the deploy copies them into the Worker.
+
+| Secret | Where to create it | Permissions |
+|---|---|---|
+| `CF_ANALYTICS_TOKEN` | Cloudflare → My Profile → API Tokens → Create Token → Custom token | Account → **Account Analytics → Read** (only this) |
+| `NEON_API_KEY` | Neon console → Account settings → API keys → Create | Personal API key (Neon keys are not scoped; keep it secret) |
+
+`CLOUDFLARE_ACCOUNT_ID` is filled in by the deploy and `NEON_PROJECT_ID` is in `wrangler.jsonc`. Without the keys the page
+still shows e-mail, AI, database and user numbers from the site's own data; the Cloudflare and Neon cards say "Not connected".

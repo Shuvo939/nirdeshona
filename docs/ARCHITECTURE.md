@@ -147,3 +147,18 @@ Goal: readers should not wake the Neon database unless they need fresh, personal
   reset, reports, contact form), `RL_NORMAL` 60/min (comments, uploads, search, username checks). They are counted per
   Cloudflare location and approximate; the database rate limits stay as the exact second line.
 - Hyperdrive query caching stays **off**: sessions, roles and bans must never be served stale.
+
+## Performance & reliability rules (every step)
+
+Checked in every PR, so the site stays fast and cheap as it grows (target: lakhs of readers a day, thousands in one live exam):
+
+1. **Public pages are cached** (ISR + OpenNext tag cache). Anything about the viewer loads from a small API after paint.
+2. **No database work for logged-out readers** beyond what the page truly needs: counts are edge-cached, views are buffered.
+3. **Writes are batched**: the exam runner mirrors answers to localStorage and syncs every 2.5 s (and when the tab is hidden)
+   in one request; the server checks the attempt once and pipelines the updates.
+4. **Slow work goes to Queues** (AI grading, e-mail); a request never waits for an AI provider.
+5. **Every flood stops at the edge** (Workers rate limits) before it reaches Postgres.
+6. **Fail soft**: an offline student keeps answering (local copy, sync on reconnect); a failed optional fetch hides its widget, not the page.
+7. **Budgets**: CPU p99 under 200 ms per request, error rate under 1% (watch /admin/usage), images compressed to WebP on upload,
+   no new web fonts or heavy client libraries without a reason.
+8. **Scale switches, not rewrites**: for a big live exam raise Neon max CU (0.25–1 → up to 2 on Free, more on Launch) for that day.

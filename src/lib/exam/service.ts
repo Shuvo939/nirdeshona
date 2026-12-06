@@ -151,24 +151,46 @@ export async function saveProgress(
   questionId: string,
   p: { response?: AnswerResponse | null; timeSpentMs?: number; flagged?: boolean },
 ) {
-  const [attempt] = await db.select().from(examAttempts).where(eq(examAttempts.id, attemptId));
+  await saveProgressBatch(attemptId, userId, [{ questionId, ...p }]);
+}
+
+/**
+ * The runner's batched autosave: the attempt is checked once, then every changed answer is
+ * updated in one round trip (postgres.js pipelines the statements on one connection).
+ * During a live exam this is most of the database traffic, so it stays lean.
+ */
+export async function saveProgressBatch(
+  attemptId: string,
+  userId: string,
+  items: { questionId: string; response?: AnswerResponse | null; timeSpentMs?: number; flagged?: boolean }[],
+) {
+  const [attempt] = await db
+    .select({ userId: examAttempts.userId, status: examAttempts.status, expiresAt: examAttempts.expiresAt, startedAt: examAttempts.startedAt })
+    .from(examAttempts)
+    .where(eq(examAttempts.id, attemptId));
   if (!attempt) throw new ExamError("not_found");
   if (attempt.userId !== userId) throw new ExamError("not_yours");
   if (attempt.status !== "in_progress" || attempt.expiresAt.getTime() + GRACE_MS < Date.now()) throw new ExamError("closed");
   const cap = attempt.expiresAt.getTime() - attempt.startedAt.getTime();
-  const values: Record<string, unknown> = {};
-  if (p.response !== undefined) Object.assign(values, { response: p.response, savedAt: new Date() });
-  if (typeof p.flagged === "boolean") values.flagged = p.flagged;
-  if (typeof p.timeSpentMs === "number" && p.timeSpentMs > 0) {
-    values.timeSpentMs = sql`greatest(${attemptAnswers.timeSpentMs}, ${Math.min(Math.round(p.timeSpentMs), cap)})`;
-  }
-  if (Object.keys(values).length === 0) return;
-  const updated = await db
-    .update(attemptAnswers)
-    .set(values)
-    .where(and(eq(attemptAnswers.attemptId, attemptId), eq(attemptAnswers.questionId, questionId)))
-    .returning({ id: attemptAnswers.id });
-  if (updated.length === 0) throw new ExamError("invalid", "question is not part of this attempt");
+  const now = new Date();
+  const updates = items.flatMap((p) => {
+    const values: Record<string, unknown> = {};
+    if (p.response !== undefined) Object.assign(values, { response: p.response, savedAt: now });
+    if (typeof p.flagged === "boolean") values.flagged = p.flagged;
+    if (typeof p.timeSpentMs === "number" && p.timeSpentMs > 0) {
+      values.timeSpentMs = sql`greatest(${attemptAnswers.timeSpentMs}, ${Math.min(Math.round(p.timeSpentMs), cap)})`;
+    }
+    if (Object.keys(values).length === 0) return [];
+    return [
+      db
+        .update(attemptAnswers)
+        .set(values)
+        .where(and(eq(attemptAnswers.attemptId, attemptId), eq(attemptAnswers.questionId, p.questionId)))
+        .returning({ id: attemptAnswers.id }),
+    ];
+  });
+  const results = await Promise.all(updates);
+  if (results.some((r) => r.length === 0)) throw new ExamError("invalid", "question is not part of this attempt");
 }
 
 export async function logAttemptEvent(attemptId: string, userId: string, type: string) {

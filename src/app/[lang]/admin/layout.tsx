@@ -15,6 +15,7 @@ export default async function AdminLayout({ children, params }: LayoutProps<"/[l
         base={`/${lang}/admin`}
         canContent={roleAtLeast(user.role, "editor")}
         canAdmin={roleAtLeast(user.role, "admin")}
+        canOwner={user.role === "super_admin"}
       />
       <div className="min-w-0 flex-1">{children}</div>
     </div>
