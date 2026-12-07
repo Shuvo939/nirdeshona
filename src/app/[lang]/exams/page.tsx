@@ -1,14 +1,13 @@
 import type { Metadata } from "next";
-import { Bookmark, ClipboardCheck, Flame, Search, Shuffle, Sparkles, Target } from "lucide-react";
+import { ClipboardCheck, Search, Shuffle, Sparkles } from "lucide-react";
 import Link from "@/components/ui/link";
 import { notFound } from "next/navigation";
 
 import { ExamCard } from "@/components/exam/exam-card";
+import { PracticeCard } from "@/components/exam/practice-card";
 import { EmptyArt, IconArt } from "@/components/illustrations/art";
 import { HeroStats, PageHero } from "@/components/ui/page-hero";
-import { getSessionUser } from "@/lib/auth/session";
 import { examFacets, listOpenExams } from "@/lib/content/queries";
-import { myPractice } from "@/lib/exam/stats";
 import { formatNumber, isLocale, type Locale } from "@/lib/i18n/config";
 import { getDict } from "@/lib/i18n/dict";
 import { cn, href } from "@/lib/utils";
@@ -34,8 +33,9 @@ export default async function ExamsPage({ params, searchParams }: PageProps<"/[l
   const t = getDict(locale);
   const bn = locale === "bn";
 
-  const user = await getSessionUser();
-  const [items, facets, practice] = await Promise.all([
+  // Nothing here depends on the viewer (their practice card loads in the browser), so the edge
+  // can keep this page for everyone — see SHARED_EDGE in cf-worker-entry.mjs.
+  const [items, facets] = await Promise.all([
     listOpenExams(locale, {
       levelId: level && UUID.test(level) ? level : undefined,
       subjectId: subject && UUID.test(subject) ? subject : undefined,
@@ -43,7 +43,6 @@ export default async function ExamsPage({ params, searchParams }: PageProps<"/[l
       q,
     }),
     examFacets(),
-    user ? myPractice(user.id).catch(() => null) : null,
   ]);
 
   const levels = [...new Map(facets.map((f) => [f.levelId, { id: f.levelId, name: bn ? f.levelBn : f.levelEn, n: 0 }])).values()];
@@ -97,35 +96,10 @@ export default async function ExamsPage({ params, searchParams }: PageProps<"/[l
               <span className="mt-1 block text-sm text-white/80">{t.exams.buildQuizText}</span>
             </span>
           </Link>
-          {practice && practice.attempts > 0 ? (
-            <Link href={href(locale, "/dashboard")} className="grid grid-cols-3 gap-2 rounded-3xl border border-border bg-card p-4 text-center shadow-soft hover:border-primary/30">
-              <span>
-                <Flame className="mx-auto size-5 text-accent" />
-                <span className="mt-1 block font-display text-2xl">{formatNumber(practice.streak, locale)}</span>
-                <span className="text-xs text-muted-foreground">{t.exams.streak}</span>
-              </span>
-              <span>
-                <Target className="mx-auto size-5 text-primary" />
-                <span className="mt-1 block font-display text-2xl">{formatNumber(practice.answered ? Math.round((practice.correct / practice.answered) * 100) : 0, locale)}%</span>
-                <span className="text-xs text-muted-foreground">{t.exams.accuracy}</span>
-              </span>
-              <span>
-                <ClipboardCheck className="mx-auto size-5 text-primary" />
-                <span className="mt-1 block font-display text-2xl">{formatNumber(practice.attempts, locale)}</span>
-                <span className="text-xs text-muted-foreground">{t.dashboard.taken}</span>
-              </span>
-            </Link>
-          ) : (
-            <Link href={href(locale, user ? "/exams/saved" : "/login")} className="flex items-center gap-4 rounded-3xl border border-border bg-card p-5 shadow-soft hover:border-primary/30">
-              <span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-accent-soft text-accent">
-                <Bookmark className="size-6" />
-              </span>
-              <span>
-                <span className="block font-semibold">{t.exams.savedQuestions}</span>
-                <span className="mt-0.5 block text-sm text-muted-foreground">{t.exams.savedQuestionsText}</span>
-              </span>
-            </Link>
-          )}
+          <PracticeCard
+            locale={locale}
+            labels={{ streak: t.exams.streak, accuracy: t.exams.accuracy, taken: t.dashboard.taken, savedQuestions: t.exams.savedQuestions, savedQuestionsText: t.exams.savedQuestionsText }}
+          />
         </div>
 
         {/* Filters */}

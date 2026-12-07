@@ -7,6 +7,7 @@ import { db } from "@/lib/db";
 import { comments, commentTranslations } from "@/lib/db/schema";
 import type { Locale } from "@/lib/i18n/config";
 
+import { alreadyIn } from "./language";
 import { redactPersonal } from "./moderation";
 
 const PROMPT_VERSION = "comment-translate-v1";
@@ -28,15 +29,25 @@ export async function translateComments(ids: string[], to: Locale): Promise<Reco
     .where(and(inArray(commentTranslations.commentId, unique), eq(commentTranslations.locale, to)));
   const out: Record<string, string> = Object.fromEntries(stored.map((r) => [r.id, r.body]));
 
-  const missing = await db
+  let missing = await db
     .select({ id: comments.id, body: comments.body, locale: comments.locale })
     .from(comments)
     .where(and(inArray(comments.id, unique.filter((id) => !(id in out))), eq(comments.status, "visible"), ne(comments.locale, to)));
-  if (!missing.length || !translationAvailable()) return out;
+  if (!missing.length) return out;
 
   const rows: (typeof commentTranslations.$inferInsert)[] = [];
   const save = (id: string, text: string, provider: string, model: string) =>
     rows.push({ commentId: id, locale: to, body: text.trim().slice(0, 4000), provider, model: `${model} · ${PROMPT_VERSION}` });
+
+  // Nothing to translate: keep the text as it is (no AI call, now or later).
+  const same = missing.filter((m) => alreadyIn(m.body, to));
+  for (const m of same) save(m.id, m.body, "none", "same-language");
+  missing = missing.filter((m) => !same.includes(m));
+  if (!missing.length || !translationAvailable()) {
+    if (rows.length) await db.insert(commentTranslations).values(rows).onConflictDoNothing();
+    for (const r of rows) out[r.commentId] = r.body;
+    return out;
+  }
 
   // 1) A chat model (Gemini → DeepSeek → Groq): best Bangla, all comments in one call.
   if (configuredProviders().length) {
