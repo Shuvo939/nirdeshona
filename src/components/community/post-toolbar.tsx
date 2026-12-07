@@ -1,12 +1,15 @@
 "use client";
 
-import { Bookmark, BookmarkCheck, Copy, Flag, Link2, MoreVertical, PencilLine, Printer, Share2 } from "lucide-react";
+import { Bookmark, BookmarkCheck, Copy, FileDown, Flag, Link2, MoreVertical, PencilLine, Share2 } from "lucide-react";
 import { useEffect, useRef, useState, useTransition } from "react";
 import { createPortal } from "react-dom";
 
 import { useAccount } from "@/components/account/account-provider";
 
 import { bookmark } from "@/app/actions/community";
+import { ArticlePdf, type ArticlePdfData } from "@/components/pdf/article-pdf";
+import { PdfDocument } from "@/components/pdf/pdf";
+import type { Dict } from "@/lib/i18n/dict";
 import { cn } from "@/lib/utils";
 
 import { loadCommunity } from "./community-data";
@@ -35,6 +38,7 @@ export function PostToolbar({
   suggestHref,
   bodyId,
   labels,
+  pdf,
 }: {
   articleId: string;
   loginHref: string;
@@ -43,7 +47,10 @@ export function PostToolbar({
   /** Element whose text "Copy text" copies. */
   bodyId: string;
   labels: PostToolbarLabels;
+  /** Article PDF preset data (components/pdf/article-pdf). */
+  pdf?: { data: ArticlePdfData; labels: Dict["pdf"] };
 }) {
+  const [pdfOpen, setPdfOpen] = useState(false);
   const { status, user } = useAccount();
   const [saved, setSaved] = useState(false);
   const [open, setOpen] = useState(false);
@@ -172,8 +179,8 @@ export function PostToolbar({
               >
                 <Copy className="size-4 text-muted-foreground" /> {labels.copyText}
               </button>
-              <button type="button" role="menuitem" className={item} onClick={() => (setOpen(false), window.print())}>
-                <Printer className="size-4 text-muted-foreground" /> {labels.printPost}
+              <button type="button" role="menuitem" className={item} onClick={() => (setOpen(false), pdf ? setPdfOpen(true) : window.print())}>
+                <FileDown className="size-4 text-muted-foreground" /> {labels.printPost}
               </button>
               <div className="my-1 h-px bg-border" />
               <a role="menuitem" href={suggestHref} className={item}>
@@ -195,6 +202,11 @@ export function PostToolbar({
             document.body,
           )}
       </div>
+      {pdf && pdfOpen && (
+        <PdfDocument filename={`${pdf.data.title} - ${pdf.data.kicker}`} onDone={() => setPdfOpen(false)}>
+          <ArticlePdf data={pdf.data} bodyId={bodyId} L={pdf.labels} />
+        </PdfDocument>
+      )}
     </div>
   );
 }

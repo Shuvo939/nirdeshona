@@ -19,10 +19,16 @@ import { ExamError, startAttempt } from "./service";
 
 export const CUSTOM_TYPES = ["mcq_single", "mcq_multi", "true_false", "fill_blank", "numeric"] as const;
 export const CUSTOM_SIZES = [5, 10, 20, 30, 50] as const;
+/** Any question count in this range may be typed in the builder ("custom"). */
+export const CUSTOM_COUNT_MIN = 3;
+export const CUSTOM_COUNT_MAX = 100;
+/** A typed per-question pace (seconds) or a typed total time (minutes). */
+export const CUSTOM_PACE_MIN = 10;
+export const CUSTOM_PACE_MAX = 600;
+export const CUSTOM_TOTAL_MAX = 240;
 export const CUSTOM_SOURCES = ["all", "unseen", "mistakes", "saved"] as const;
 export const CUSTOM_DIFFICULTIES = ["easy", "medium", "hard"] as const;
-/** Seconds per question; 0 = no timer (a generous limit is still set, the server clock decides). */
-export const CUSTOM_PACES = [0, 30, 45, 60, 90, 120] as const;
+/* Seconds per question; 0 = no timer (a generous limit is still set, the server clock decides). */
 const DAILY_LIMIT = 30;
 
 export type CustomSource = (typeof CUSTOM_SOURCES)[number];
@@ -35,6 +41,8 @@ export type CustomQuizInput = {
   source?: CustomSource;
   count: number;
   secondsPerQuestion: number;
+  /** Total time in minutes; overrides the per-question pace when set. */
+  totalMinutes?: number | null;
   shuffleOptions?: boolean;
   locale: "bn" | "en";
 };
@@ -142,7 +150,7 @@ export async function createCustomQuiz(userId: string, input: CustomQuizInput) {
   const sourceLabel = { all: "", unseen: bn ? "নতুন প্রশ্ন · " : "New questions · ", mistakes: bn ? "ভুলগুলো · " : "My mistakes · ", saved: bn ? "সংরক্ষিত · " : "Saved · " }[source];
   const label = subjectRows[0] ? (bn ? subjectRows[0].bn : (subjectRows[0].en ?? subjectRows[0].bn)) : bn ? "মিশ্র" : "Mixed";
   const pace = input.secondsPerQuestion;
-  const minutes = pace > 0 ? Math.max(1, Math.ceil((picked.length * pace) / 60)) : Math.min(240, Math.max(30, picked.length * 3));
+  const minutes = input.totalMinutes ? Math.min(CUSTOM_TOTAL_MAX, Math.max(1, input.totalMinutes)) : pace > 0 ? Math.max(1, Math.ceil((picked.length * pace) / 60)) : Math.min(240, Math.max(30, picked.length * 3));
 
   const [exam] = await db
     .insert(exams)

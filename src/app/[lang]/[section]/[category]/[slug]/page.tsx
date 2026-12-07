@@ -12,7 +12,7 @@ import { RichMarkdown } from "@/components/content/rich-markdown";
 import { Icon } from "@/components/ui/icon";
 import { UserAvatar } from "@/components/ui/user-avatar";
 import { Eyebrow, PageHero } from "@/components/ui/page-hero";
-import { isSectionSlug } from "@/config/site";
+import { isSectionSlug, site } from "@/config/site";
 import { ViewBeacon } from "@/components/content/view-beacon";
 import { getArticle, publishedArticlePaths, getCategory, getSection, relatedArticles } from "@/lib/content/queries";
 import { countThread } from "@/lib/community/comments";
@@ -140,7 +140,25 @@ export default async function ArticlePage({ params }: PageProps<"/[lang]/[sectio
                 </span>
               )}
             </div>
-            <PostToolbar articleId={article.id} loginHref={loginHref} suggestHref={suggestHref} bodyId="article-body" labels={reactionLabels} />
+            <PostToolbar
+              articleId={article.id}
+              loginHref={loginHref}
+              suggestHref={suggestHref}
+              bodyId="article-body"
+              labels={reactionLabels}
+              pdf={{
+                labels: t.pdf,
+                data: {
+                  locale,
+                  title: article.title,
+                  kicker: category ? pick(category, "name", locale) : sectionName,
+                  author: authorName ?? t.community.teamAuthor,
+                  published: article.publishedAt ? formatDate(article.publishedAt, locale) : null,
+                  readTime: `${formatNumber(article.readingMinutes, locale)} ${t.section.minutes}`,
+                  url: `${site.url}/${locale}/${sectionSlug}/${categorySlug ?? "general"}/${article.slug}`,
+                },
+              }}
+            />
           </div>
         </div>
       </PageHero>

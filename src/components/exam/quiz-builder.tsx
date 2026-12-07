@@ -26,6 +26,11 @@ export type QuizRow = {
 type Source = "all" | "unseen" | "mistakes" | "saved";
 const SIZES = [5, 10, 20, 30, 50];
 const PACES = [30, 45, 60, 90, 120, 0];
+// Mirrors CUSTOM_COUNT_MIN/MAX and CUSTOM_TOTAL_MAX in lib/exam/custom.ts (server-only module).
+const COUNT_MIN = 3;
+const COUNT_MAX = 100;
+const TOTAL_MAX = 240;
+const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, Math.round(v)));
 const TYPES = ["mcq_single", "mcq_multi", "true_false", "fill_blank", "numeric"] as const;
 const DIFFS = ["easy", "medium", "hard"] as const;
 
@@ -68,6 +73,9 @@ export function QuizBuilder({ rows, locale, t, q }: { rows: QuizRow[]; locale: L
   const [diffs, setDiffs] = useState<string[]>([]);
   const [count, setCount] = useState(10);
   const [pace, setPace] = useState(45);
+  // Typed values: a custom count, and a custom total time in minutes (replaces the pace).
+  const [customCount, setCustomCount] = useState<string | null>(null);
+  const [customMinutes, setCustomMinutes] = useState<string | null>(null);
   const [shuffle, setShuffle] = useState(true);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -105,8 +113,12 @@ export function QuizBuilder({ rows, locale, t, q }: { rows: QuizRow[]; locale: L
   const available = matching.reduce((s, r) => s + pick(r), 0);
   const countFor = (filter: (r: QuizRow) => boolean) => inLevel.filter(filter).reduce((s, r) => s + pick(r), 0);
   const sourceCount = (s: Source) => inLevel.reduce((sum, r) => sum + (s === "all" ? r.n : r[s]), 0);
-  const total = Math.min(count, available);
-  const minutes = pace ? Math.max(1, Math.ceil((total * pace) / 60)) : 0;
+  const typedCount = customCount !== null && customCount.trim() !== "" ? clamp(Number(customCount) || COUNT_MIN, COUNT_MIN, COUNT_MAX) : null;
+  const typedMinutes = customMinutes !== null && customMinutes.trim() !== "" ? clamp(Number(customMinutes) || 1, 1, TOTAL_MAX) : null;
+  const wanted = typedCount ?? count;
+  const total = Math.min(wanted, available);
+  const minutes = typedMinutes ?? (pace ? Math.max(1, Math.ceil((total * pace) / 60)) : 0);
+  const timed = typedMinutes !== null || pace > 0;
 
   const reset = () => {
     setSource("all");
@@ -116,6 +128,8 @@ export function QuizBuilder({ rows, locale, t, q }: { rows: QuizRow[]; locale: L
     setDiffs([]);
     setCount(10);
     setPace(45);
+    setCustomCount(null);
+    setCustomMinutes(null);
     setShuffle(true);
   };
 
@@ -132,8 +146,9 @@ export function QuizBuilder({ rows, locale, t, q }: { rows: QuizRow[]; locale: L
         types: override ? [] : types,
         difficulties: override ? [] : diffs,
         source: override?.source ?? source,
-        count: override?.count ?? count,
+        count: override?.count ?? wanted,
         secondsPerQuestion: override?.pace ?? pace,
+        totalMinutes: override ? null : typedMinutes,
         shuffleOptions: shuffle,
         locale,
       }),
@@ -292,17 +307,53 @@ export function QuizBuilder({ rows, locale, t, q }: { rows: QuizRow[]; locale: L
             <legend className="mb-2.5 text-sm font-semibold">{t.quizCount}</legend>
             <div className="flex flex-wrap gap-2">
               {SIZES.map((s) => (
-                <button key={s} type="button" onClick={() => setCount(s)} className={cn(chip(count === s, s > available && s !== SIZES[0]), "min-w-12 justify-center")}>
+                <button
+                  key={s}
+                  type="button"
+                  onClick={() => {
+                    setCount(s);
+                    setCustomCount(null);
+                  }}
+                  className={cn(chip(customCount === null && count === s, s > available && s !== SIZES[0]), "min-w-12 justify-center")}
+                >
                   {n(s)}
                 </button>
               ))}
+              <button type="button" onClick={() => setCustomCount(customCount ?? String(count))} className={chip(customCount !== null)}>
+                {q.custom}
+              </button>
             </div>
+            {customCount !== null && (
+              <label className="mt-3 flex items-center gap-2 text-sm">
+                <input
+                  type="number"
+                  inputMode="numeric"
+                  min={COUNT_MIN}
+                  max={COUNT_MAX}
+                  autoFocus
+                  value={customCount}
+                  onChange={(e) => setCustomCount(e.target.value)}
+                  onBlur={() => setCustomCount(String(typedCount ?? count))}
+                  className="h-10 w-24 rounded-xl border border-border bg-card px-3 text-center font-semibold outline-none focus:border-foreground/40"
+                  aria-label={q.customCount.replace("{min}", n(COUNT_MIN)).replace("{max}", n(COUNT_MAX))}
+                />
+                <span className="text-xs text-muted-foreground">{q.customCount.replace("{min}", n(COUNT_MIN)).replace("{max}", n(COUNT_MAX))}</span>
+              </label>
+            )}
           </fieldset>
           <fieldset>
             <legend className="mb-2.5 text-sm font-semibold">{t.quizPace}</legend>
             <div className="flex flex-wrap gap-2">
               {PACES.map((s) => (
-                <button key={s} type="button" onClick={() => setPace(s)} className={chip(pace === s)}>
+                <button
+                  key={s}
+                  type="button"
+                  onClick={() => {
+                    setPace(s);
+                    setCustomMinutes(null);
+                  }}
+                  className={chip(customMinutes === null && pace === s)}
+                >
                   {s ? (
                     <>
                       <Timer className="size-3.5" /> {n(s)} {t.seconds}
@@ -314,7 +365,30 @@ export function QuizBuilder({ rows, locale, t, q }: { rows: QuizRow[]; locale: L
                   )}
                 </button>
               ))}
+              <button type="button" onClick={() => setCustomMinutes(customMinutes ?? String(minutes || 10))} className={chip(customMinutes !== null)}>
+                {q.custom}
+              </button>
             </div>
+            {customMinutes !== null && (
+              <div className="mt-3">
+                <label className="flex items-center gap-2 text-sm">
+                  <span className="font-medium">{q.customTime}</span>
+                  <input
+                    type="number"
+                    inputMode="numeric"
+                    min={1}
+                    max={TOTAL_MAX}
+                    autoFocus
+                    value={customMinutes}
+                    onChange={(e) => setCustomMinutes(e.target.value)}
+                    onBlur={() => setCustomMinutes(String(typedMinutes ?? 10))}
+                    className="h-10 w-24 rounded-xl border border-border bg-card px-3 text-center font-semibold outline-none focus:border-foreground/40"
+                  />
+                  <span>{q.minutes}</span>
+                </label>
+                <p className="mt-1.5 text-xs text-muted-foreground">{q.customTimeHint.replace("{max}", n(TOTAL_MAX))}</p>
+              </div>
+            )}
           </fieldset>
         </div>
 
@@ -330,7 +404,7 @@ export function QuizBuilder({ rows, locale, t, q }: { rows: QuizRow[]; locale: L
         <div className="min-w-0">
           <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">{q.summaryTitle}</p>
           <p className="font-semibold">
-            {q.summaryQuestions.replace("{n}", n(total))} · {pace ? q.summaryTime.replace("{m}", n(minutes)) : q.summaryUntimed}
+            {q.summaryQuestions.replace("{n}", n(total))} · {timed ? q.summaryTime.replace("{m}", n(minutes)) : q.summaryUntimed}
           </p>
           <p className="text-xs text-muted-foreground">
             {n(available)} {t.available}

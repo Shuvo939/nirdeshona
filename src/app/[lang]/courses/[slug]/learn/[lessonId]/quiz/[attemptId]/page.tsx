@@ -12,6 +12,7 @@ import { completeLesson, getCourse, getCurriculum, getEnrollment } from "@/lib/c
 import { isExamOpen } from "@/lib/exam/service";
 import { getAttemptView } from "@/lib/exam/view";
 import { formatNumber, isLocale } from "@/lib/i18n/config";
+import { site } from "@/config/site";
 import { getDict } from "@/lib/i18n/dict";
 import { href } from "@/lib/utils";
 
@@ -123,7 +124,7 @@ export default async function CourseQuizPage({ params }: PageProps<"/[lang]/cour
         view={view}
         stems={stems}
         parents={parents}
-        extras={{ rank: null, leaders: [], avgPct: null, retakeHref: canRetake ? lessonHref : null, loginHref: `/${lang}/login`, userId: user.id }}
+        extras={{ rank: null, leaders: [], avgPct: null, retakeHref: canRetake ? lessonHref : null, loginHref: `/${lang}/login`, userId: user.id, candidate: { name: user.name, username: user.username }, url: `${site.url}/${lang}/courses/${slug}` }}
       />
     </>
   );

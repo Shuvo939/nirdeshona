@@ -12,6 +12,7 @@ import { isExamOpen } from "@/lib/exam/service";
 import { examStats, leaderboard, rankOf } from "@/lib/exam/stats";
 import { getAttemptView } from "@/lib/exam/view";
 import { formatDate, isLocale } from "@/lib/i18n/config";
+import { site } from "@/config/site";
 import { getDict } from "@/lib/i18n/dict";
 
 export const metadata: Metadata = { robots: { index: false } };
@@ -106,6 +107,8 @@ export default async function AttemptPage({ params }: PageProps<"/[lang]/exams/a
         retakeHref: canRetake ? `/${lang}/exams/${view.exam.slug}` : view.exam.custom ? `/${lang}/exams/practice` : null,
         loginHref: `/${lang}/login`,
         userId: view.attempt.userId ?? "",
+        candidate: !guestAttempt && user ? { name: user.name, username: user.username } : null,
+        url: `${site.url}${self}`,
       }}
     />
     </>
