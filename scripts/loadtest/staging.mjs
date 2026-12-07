@@ -191,7 +191,8 @@ async function cfUp() {
   delete c.triggers;
   c.vars = { ...c.vars, NEXT_PUBLIC_SITE_URL: url, STAGING: "1" };
   c.services = [{ binding: "WORKER_SELF_REFERENCE", service: WORKER }];
-  c.hyperdrive = [{ binding: "HYPERDRIVE", id: hd.id }];
+  // localConnectionString is only for the build's local platform proxy; deployed staging uses the id.
+  c.hyperdrive = [{ ...c.hyperdrive[0], binding: "HYPERDRIVE", id: hd.id }];
   c.d1_databases = [{ binding: "NEXT_TAG_CACHE_D1", database_name: TAG_DB, database_id: tag.uuid }];
   c.analytics_engine_datasets = [{ binding: "ANALYTICS", dataset: "nirdeshona_staging_events" }];
   c.queues = {
