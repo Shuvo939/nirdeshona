@@ -95,3 +95,24 @@ Plans: Neon's plan and billing period come from the API (a plan change starts a 
 Resend has no plan API — after upgrading Resend set the plain var `RESEND_PLAN` to `pro` or `scale` (it also lifts the
 daily e-mail budget in `lib/email/budget.ts`). Prices used for the
 estimate are in `src/lib/admin/pricing.ts`.
+
+## Load test (staging)
+
+GitHub → Actions → **Load test (staging)** → Run workflow. Inputs: students (default 20,000), exam length,
+largest database size for the test branch, and whether to keep the staging copy.
+
+What it does, start to finish (about 40–60 minutes for 20 minutes of exam):
+1. A schema-only Neon branch `loadtest` (no real users' data; expires by itself after 8 hours), migrations and
+   starter content.
+2. A separate Worker `nirdeshona-staging` on workers.dev with its own Hyperdrive, queues, D1 tag cache and
+   analytics dataset, built from the same code. Its secrets are generated for the run only.
+3. N load-test students with sessions (200 of them sign in for real, captcha included) and one live exam.
+4. `nirdeshona-loadgen` (Durable Objects, 100 students each) plays every student: exam page and `/api/me`,
+   start, runner page, one autosave per answer, submit (15% walk away and the deadline submits for them), result page.
+5. The report (Actions run summary + `loadtest-report` artifact): latency and failures per request type,
+   Worker requests/errors/CPU, Durable Object requests, queue backlog, Neon CU-hours, and database checks
+   (every attempt stored and graded, every saved answer present).
+6. Everything is deleted again unless "keep" was ticked.
+
+Uses the existing secrets CLOUDFLARE_API_TOKEN, NEON_API_KEY and NEON_DATABASE_URL (production is read once, for the
+migration journal). Start with a small run (e.g. 1,000 students) before 20,000.

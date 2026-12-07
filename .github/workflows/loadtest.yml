@@ -1,0 +1,125 @@
+name: Load test (staging)
+
+# Step 7.5 PR 3. Started by hand only: GitHub → Actions → "Load test (staging)" → Run workflow.
+# Builds a throw-away copy of the site (its own Neon branch with schema only, its own Worker on
+# workers.dev, queues and Hyperdrive), plays N students through one live exam from Cloudflare,
+# checks every attempt reached the database and was graded, writes a report, then deletes
+# everything again. Production is never touched (its database is only read once, for the
+# migration journal).
+#
+# Cost of a 20,000-student run (estimate): Neon ~1–3 CU-hours (≈ $0.10–0.30); Cloudflare roughly
+# 0.6 M requests, 0.5 M Durable Object requests and a few million CPU-ms — inside the Workers Paid
+# plan's monthly allowance, but it uses part of it.
+on:
+  workflow_dispatch:
+    inputs:
+      students:
+        description: Students taking the exam
+        default: "20000"
+      duration_minutes:
+        description: Exam length (minutes)
+        default: "20"
+      max_cu:
+        description: Largest database size for the test branch (CU)
+        default: "2"
+      keep:
+        description: Keep the staging copy afterwards (delete it later by running again with a small number, or in the dashboards)
+        type: boolean
+        default: false
+
+concurrency:
+  group: loadtest
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  loadtest:
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      NEON_API_KEY: ${{ secrets.NEON_API_KEY }}
+      NEON_DATABASE_URL: ${{ secrets.NEON_DATABASE_URL }}
+      STUDENTS: ${{ inputs.students }}
+      DURATION_MIN: ${{ inputs.duration_minutes }}
+      STAGING_MAX_CU: ${{ inputs.max_cu }}
+      QUESTIONS: "20"
+      SPREAD_SEC: "180"
+      SIGNIN_USERS: "200"
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+
+      # Fresh secrets for this run only (staging's own; masked in the log).
+      - name: Run secrets
+        run: |
+          for name in STAGING_AUTH_SECRET STAGING_INTERNAL_SECRET LOADTEST_KEY SIGNIN_PASSWORD; do
+            v=$(openssl rand -hex 32); echo "::add-mask::$v"; echo "$name=$v" >> "$GITHUB_ENV"
+          done
+
+      - name: Neon branch (schema only)
+        run: node scripts/loadtest/staging.mjs neon-up
+
+      - name: Migrations and starter content on the branch
+        run: npm run db:migrate && npm run db:seed -- content
+        env:
+          DATABASE_URL: ${{ env.STAGING_DATABASE_URL }}
+
+      - name: Cloudflare staging resources
+        run: node scripts/loadtest/staging.mjs cf-up
+
+      - name: Build and deploy staging
+        run: |
+          npx opennextjs-cloudflare build --config wrangler.staging.jsonc && cp cf-worker-entry.mjs .open-next/worker-entry.js
+          npx opennextjs-cloudflare deploy --config wrangler.staging.jsonc
+          node scripts/loadtest/staging.mjs secrets
+        env:
+          DATABASE_URL: ${{ env.STAGING_DATABASE_URL }}
+          NEXT_PUBLIC_SITE_URL: ${{ env.STAGING_URL }}
+
+      - name: Load-test data (students, sessions, live exam)
+        run: node scripts/loadtest/seed.mjs
+        env:
+          START_IN_SEC: "300"
+
+      - name: Deploy the load generator
+        run: |
+          node scripts/loadtest/staging.mjs loadgen-config
+          cd scripts/loadtest/loadgen
+          npx wrangler deploy --config wrangler.jsonc
+          printf '%s' "$LOADTEST_KEY" | npx wrangler secret put LOADTEST_KEY --config wrangler.jsonc
+          printf '%s' "$STAGING_AUTH_SECRET" | npx wrangler secret put AUTH_SECRET --config wrangler.jsonc
+          printf '%s' "$SIGNIN_PASSWORD" | npx wrangler secret put SIGNIN_PASSWORD --config wrangler.jsonc
+
+      - name: Warm up staging
+        run: |
+          for i in $(seq 1 30); do
+            code=$(curl -s -o /dev/null -w '%{http_code}' "$STAGING_URL/bn") && [ "$code" = "200" ] && exit 0
+            sleep 5
+          done
+          echo "::error::staging did not answer"; exit 1
+
+      - name: Run the load test
+        run: node scripts/loadtest/run.mjs
+        env:
+          NEON_PROJECT_ID: withered-queen-85506880
+
+      - name: Keep the report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: loadtest-report
+          path: scripts/loadtest/report.json
+          if-no-files-found: ignore
+
+      - name: Delete the staging copy
+        if: always() && !inputs.keep
+        run: node scripts/loadtest/staging.mjs down

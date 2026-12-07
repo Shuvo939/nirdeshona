@@ -81,7 +81,7 @@ The same structure must carry 100 readers a day and 1 lakh a day, and 20,000 stu
   is cached per isolate and never contains correct answers.
 - **PR 2 — Counters and analytics** ✅: reactions, notification counts and the live-exam leaderboard (an exam-level object:
   started/submitted counts, top scores) on Durable Objects; logs and analytics on Workers Analytics Engine.
-- **PR 3 — Staging and load test**: a staging Worker + Neon branch, then a 20,000-taker end-to-end test (sign-in, paper,
+- **PR 3 — Staging and load test** (tooling ✅; first 20,000-student run pending): a staging Worker + Neon branch, then a 20,000-taker end-to-end test (sign-in, paper,
   saves, submit, queue, database, results), watching DO requests, duration and alarms, queue backlog and Neon CU.
 
 ### Step 8 — Blog & writing — 2 PRs
