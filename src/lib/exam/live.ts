@@ -6,6 +6,8 @@ import { eq } from "drizzle-orm";
 import { db } from "@/lib/db";
 import { attemptAnswers, examAttempts, type AnswerResponse } from "@/lib/db/schema";
 
+import { ownerOf } from "./owner";
+
 /*
  * Live exam state on Cloudflare Durable Objects (cf-worker-entry.mjs → ExamAttempt).
  *
@@ -59,7 +61,7 @@ export function liveStore(attemptId: string): AttemptStub | null {
  */
 export async function hydrate(stub: AttemptStub, attemptId: string): Promise<boolean> {
   const [a] = await db
-    .select({ userId: examAttempts.userId, status: examAttempts.status, startedAt: examAttempts.startedAt, expiresAt: examAttempts.expiresAt, layout: examAttempts.layout })
+    .select({ userId: examAttempts.userId, guestId: examAttempts.guestId, status: examAttempts.status, startedAt: examAttempts.startedAt, expiresAt: examAttempts.expiresAt, layout: examAttempts.layout })
     .from(examAttempts)
     .where(eq(examAttempts.id, attemptId));
   if (!a || a.status !== "in_progress") return false;
@@ -68,7 +70,7 @@ export async function hydrate(stub: AttemptStub, attemptId: string): Promise<boo
     .from(attemptAnswers)
     .where(eq(attemptAnswers.attemptId, attemptId));
   await stub.init(
-    { attemptId, userId: a.userId, startedAt: a.startedAt.getTime(), expiresAt: a.expiresAt.getTime(), questions: a.layout.questions },
+    { attemptId, userId: ownerOf(a), startedAt: a.startedAt.getTime(), expiresAt: a.expiresAt.getTime(), questions: a.layout.questions },
     rows.filter((r) => r.response != null || r.timeSpentMs > 0 || r.flagged),
   );
   return true;

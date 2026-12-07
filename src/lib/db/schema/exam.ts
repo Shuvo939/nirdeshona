@@ -206,6 +206,8 @@ export const exams = pgTable(
     maxAttempts: integer(), // null = unlimited (practice)
     // A student's own quiz built from the question bank: never listed publicly.
     custom: boolean().notNull().default(false),
+    // Practice exams only: can be taken without signing in (results are kept only if the student signs in and saves).
+    guestAccess: boolean().notNull().default(false),
     createdBy: text().references(() => users.id, { onDelete: "set null" }),
     createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
     updatedAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
@@ -237,9 +239,10 @@ export const examAttempts = pgTable(
     examId: uuid()
       .notNull()
       .references(() => exams.id, { onDelete: "cascade" }),
-    userId: text()
-      .notNull()
-      .references(() => users.id, { onDelete: "cascade" }),
+    // null for a guest attempt (exams with guestAccess) until a signed-in student saves it.
+    userId: text().references(() => users.id, { onDelete: "cascade" }),
+    // Random id from the guest's httpOnly cookie (nd_guest); cleared when the attempt is saved to an account.
+    guestId: text(),
     attemptNo: integer().notNull().default(1),
     status: attemptStatus().notNull().default("in_progress"),
     // Server-side clock: the browser timer is display only.
@@ -257,7 +260,7 @@ export const examAttempts = pgTable(
     // Suspicious activity (tab switches, paste) for live exams.
     events: jsonb().$type<{ at: string; type: string }[]>().notNull().default([]),
   },
-  (t) => [uniqueIndex().on(t.examId, t.userId, t.attemptNo), index().on(t.userId, t.startedAt), index().on(t.status, t.expiresAt)],
+  (t) => [uniqueIndex().on(t.examId, t.userId, t.attemptNo), index().on(t.userId, t.startedAt), index().on(t.status, t.expiresAt), index().on(t.guestId)],
 );
 
 export type AnswerResponse =

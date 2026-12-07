@@ -16,13 +16,20 @@ const noop = () => () => {};
 let locks = 0;
 
 function useOverlayBehaviour(open: boolean, onClose: () => void, panel: React.RefObject<HTMLDivElement | null>) {
+  // The latest onClose, read at key time. Parents pass a new function on every render; if it were
+  // an effect dependency, each keystroke in a field inside the overlay would re-run this effect and
+  // move focus back to the panel — closing the phone's keyboard after every letter.
+  const closeRef = useRef(onClose);
+  useEffect(() => {
+    closeRef.current = onClose;
+  });
   useEffect(() => {
     if (!open) return;
     const prevFocus = document.activeElement as HTMLElement | null;
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
         e.stopPropagation();
-        onClose();
+        closeRef.current();
       }
       if (e.key === "Tab" && panel.current) {
         const f = panel.current.querySelectorAll<HTMLElement>('a[href],button:not([disabled]),input,select,textarea,[tabindex]:not([tabindex="-1"])');
@@ -54,7 +61,7 @@ function useOverlayBehaviour(open: boolean, onClose: () => void, panel: React.Re
       }
       prevFocus?.focus?.({ preventScroll: true });
     };
-  }, [open, onClose, panel]);
+  }, [open, panel]);
 }
 
 type Side = "left" | "right" | "bottom" | "center";

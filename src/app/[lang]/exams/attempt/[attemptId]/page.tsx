@@ -1,11 +1,13 @@
 import type { Metadata } from "next";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 
 import { Markdown } from "@/components/content/markdown";
 import { ExamFinalizing } from "@/components/exam/finalizing";
 import { ExamResult } from "@/components/exam/exam-result";
 import { ExamRunner } from "@/components/exam/exam-runner";
-import { requireUser } from "@/lib/auth/session";
+import { GuestSave } from "@/components/exam/guest-save";
+import { getSessionUser } from "@/lib/auth/session";
+import { currentGuest } from "@/lib/exam/guest";
 import { isExamOpen } from "@/lib/exam/service";
 import { examStats, leaderboard, rankOf } from "@/lib/exam/stats";
 import { getAttemptView } from "@/lib/exam/view";
@@ -17,9 +19,19 @@ export const metadata: Metadata = { robots: { index: false } };
 export default async function AttemptPage({ params }: PageProps<"/[lang]/exams/attempt/[attemptId]">) {
   const { lang, attemptId } = await params;
   if (!isLocale(lang) || !/^[0-9a-f-]{36}$/.test(attemptId)) notFound();
-  const user = await requireUser(lang, `/${lang}/exams/attempt/${attemptId}`);
-  const view = await getAttemptView(attemptId, user.id);
-  if (!view) notFound();
+  const self = `/${lang}/exams/attempt/${attemptId}`;
+  // The signed-in student's attempt, or — for exams open to guests — this browser's guest attempt.
+  const user = await getSessionUser();
+  let view = user ? await getAttemptView(attemptId, user.id) : null;
+  if (!view) {
+    const guest = await currentGuest();
+    view = guest ? await getAttemptView(attemptId, guest) : null;
+  }
+  if (!view) {
+    if (!user) redirect(`/${lang}/login?next=${encodeURIComponent(self)}`);
+    notFound();
+  }
+  const guestAttempt = !view.attempt.userId;
   const t = getDict(lang);
 
   // Stems are rendered on the server (no Markdown library shipped to the browser).
@@ -36,6 +48,7 @@ export default async function AttemptPage({ params }: PageProps<"/[lang]/exams/a
         locale={lang}
         t={t.exams}
         attemptId={view.attempt.id}
+        guest={guestAttempt}
         title={view.exam.title}
         live={view.exam.mode === "live"}
         negative={view.negative}
@@ -62,16 +75,26 @@ export default async function AttemptPage({ params }: PageProps<"/[lang]/exams/a
 
   // Rank and leaderboard for public exams once the attempt is fully graded.
   const timeMs = view.attempt.submittedAt ? view.attempt.submittedAt.getTime() - view.attempt.startedAt.getTime() : 0;
-  const ranked = !view.exam.custom && view.attempt.status === "graded";
+  const ranked = !view.exam.custom && view.attempt.status === "graded" && !!view.attempt.userId;
   const [rank, leaders, stats] = await Promise.all([
-    ranked ? rankOf(view.exam.id, user.id, view.attempt.totalScore, timeMs).catch(() => null) : null,
+    ranked ? rankOf(view.exam.id, view.attempt.userId!, view.attempt.totalScore, timeMs).catch(() => null) : null,
     !view.exam.custom ? leaderboard(view.exam.id, 5).catch(() => []) : [],
     !view.exam.custom ? examStats(view.exam.id).catch(() => null) : null,
   ]);
   const canRetake = isExamOpen(view.exam) && !view.exam.custom && (!view.exam.maxAttempts || view.attempt.attemptNo < view.exam.maxAttempts);
 
   return (
-    <ExamResult
+    <>
+      {guestAttempt && (
+        <GuestSave
+          attemptId={view.attempt.id}
+          signedIn={!!user}
+          loginHref={`/${lang}/login?next=${encodeURIComponent(self)}`}
+          pendingWritten={view.attempt.status === "grading"}
+          t={t.exams}
+        />
+      )}
+      <ExamResult
       locale={lang}
       view={view}
       stems={stems}
@@ -82,8 +105,9 @@ export default async function AttemptPage({ params }: PageProps<"/[lang]/exams/a
         avgPct: stats?.avgPct ?? null,
         retakeHref: canRetake ? `/${lang}/exams/${view.exam.slug}` : view.exam.custom ? `/${lang}/exams/practice` : null,
         loginHref: `/${lang}/login`,
-        userId: user.id,
+        userId: view.attempt.userId ?? "",
       }}
     />
+    </>
   );
 }

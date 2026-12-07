@@ -1,11 +1,11 @@
-import { getSessionUserId } from "@/lib/auth/session";
+import { attemptActor } from "@/lib/exam/guest";
 import { submitAttempt } from "@/lib/exam/service";
 import { errorResponse, json, sameOrigin } from "@/lib/http";
 
 export async function POST(req: Request, ctx: RouteContext<"/api/attempts/[attemptId]/submit">) {
   if (!sameOrigin(req)) return json({ error: "forbidden" }, 403);
   // Cookie-cache session: when a live exam ends, thousands submit in the same minute.
-  const userId = await getSessionUserId();
+  const userId = await attemptActor(req);
   if (!userId) return json({ error: "unauthorized" }, 401);
   const { attemptId } = await ctx.params;
   try {

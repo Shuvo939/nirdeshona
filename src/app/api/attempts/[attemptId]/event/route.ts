@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-import { getSessionUserId } from "@/lib/auth/session";
+import { attemptActor } from "@/lib/exam/guest";
 import { logAttemptEvent } from "@/lib/exam/service";
 import { json, sameOrigin } from "@/lib/http";
 
@@ -9,7 +9,7 @@ const Body = z.object({ type: z.enum(["tab_hidden", "tab_visible", "paste", "off
 // Suspicious-activity log for live exams (tab switches, paste). Best effort.
 export async function POST(req: Request, ctx: RouteContext<"/api/attempts/[attemptId]/event">) {
   if (!sameOrigin(req)) return json({ error: "forbidden" }, 403);
-  const userId = await getSessionUserId();
+  const userId = await attemptActor(req);
   if (!userId) return json({ error: "unauthorized" }, 401);
   const parsed = Body.safeParse(await req.json().catch(() => null));
   if (!parsed.success) return json({ error: "invalid" }, 400);

@@ -10,7 +10,7 @@ type Level = { id: string; nameEn: string; subjects: { id: string; nameEn: strin
 type Exam = {
   id: string; title: string; slug: string; description: string | null; locale: string; mode: string; status: string;
   levelId: string | null; subjectId: string | null; durationMinutes: number; startsAt: Date | null; endsAt: Date | null; resultPublishAt: Date | null;
-  passMarks: number | null; maxAttempts: number | null; shuffleQuestions: boolean; shuffleOptions: boolean;
+  passMarks: number | null; maxAttempts: number | null; shuffleQuestions: boolean; shuffleOptions: boolean; guestAccess?: boolean;
 };
 
 /** Date → "YYYY-MM-DDTHH:mm" in Dhaka time for datetime-local inputs. */
@@ -67,6 +67,23 @@ export function ExamForm({ levels, exam, base }: { levels: Level[]; exam?: Exam;
             <label className="flex items-center gap-2"><input type="checkbox" name="shuffleQuestions" defaultChecked={exam?.shuffleQuestions ?? true} /> Shuffle questions</label>
             <label className="flex items-center gap-2"><input type="checkbox" name="shuffleOptions" defaultChecked={exam?.shuffleOptions ?? true} /> Shuffle options</label>
           </div>
+          <fieldset className="col-span-full rounded-2xl border border-border p-3 text-sm">
+            <legend className="px-1 font-semibold">Who can take it</legend>
+            {mode === "live" ? (
+              <p className="text-muted-foreground">Live exams always need an account (ranking and one result per student).</p>
+            ) : (
+              <div className="flex flex-col gap-2">
+                <label className="flex items-start gap-2">
+                  <input type="radio" name="guestAccess" value="" defaultChecked={!exam?.guestAccess} className="mt-1" />
+                  <span><b>Login required</b> — only signed-in students can start.</span>
+                </label>
+                <label className="flex items-start gap-2">
+                  <input type="radio" name="guestAccess" value="on" defaultChecked={!!exam?.guestAccess} className="mt-1" />
+                  <span><b>Anyone, login optional</b> — guests can take it and see their result; it is saved only if they log in and press “Save” (unsaved guest results are deleted after 7 days; written answers are graded after saving).</span>
+                </label>
+              </div>
+            )}
+          </fieldset>
         </Card>
       )}
     </ActionForm>

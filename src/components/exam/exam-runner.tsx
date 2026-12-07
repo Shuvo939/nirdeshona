@@ -42,6 +42,8 @@ type Props = {
   locale: Locale;
   t: Dict["exams"];
   attemptId: string;
+  /** A guest attempt (no account): API calls identify by the guest cookie. */
+  guest?: boolean;
   title: string;
   live: boolean;
   negative: boolean;
@@ -61,6 +63,7 @@ const BN_LETTERS = ["ক", "খ", "গ", "ঘ", "ঙ", "চ", "ছ", "জ"];
 const VIEW_KEY = "nd-exam-view";
 
 const storageKey = (attemptId: string) => `nd_attempt_${attemptId}`;
+const guestHeader = (guest?: boolean): Record<string, string> => (guest ? { "x-exam-guest": "1" } : {});
 
 /*
  * Exam runner. The server's clock decides; this timer only shows it.
@@ -128,7 +131,7 @@ export function ExamRunner(p: Props) {
     const items = entries.map(([questionId, v]) => ({ questionId, ...v }));
     const res = await fetch(`/api/attempts/${p.attemptId}/answer`, {
       method: "POST",
-      headers: { "content-type": "application/json" },
+      headers: { "content-type": "application/json", ...guestHeader(p.guest) },
       body: JSON.stringify({ items }),
     }).catch(() => null);
     setSaving(false);
@@ -138,7 +141,7 @@ export function ExamRunner(p: Props) {
     setPendingCount(Object.keys(pending.current).length);
     persistLocal();
     return true;
-  }, [p.attemptId, persistLocal]);
+  }, [p.attemptId, p.guest, persistLocal]);
 
   // Restore unsynced local work (after hydration — the server can't see it).
   useEffect(() => {
@@ -172,7 +175,7 @@ export function ExamRunner(p: Props) {
     submittedRef.current = true;
     setSubmitting(true);
     await flush();
-    await fetch(`/api/attempts/${p.attemptId}/submit`, { method: "POST" }).catch(() => null);
+    await fetch(`/api/attempts/${p.attemptId}/submit`, { method: "POST", headers: guestHeader(p.guest) }).catch(() => null);
     try {
       localStorage.removeItem(storageKey(p.attemptId));
     } catch {
@@ -180,7 +183,7 @@ export function ExamRunner(p: Props) {
     }
     if (document.fullscreenElement) await document.exitFullscreen().catch(() => {});
     window.location.reload();
-  }, [flush, p.attemptId]);
+  }, [flush, p.attemptId, p.guest]);
 
   /* ---------------------------------------------------------------- clock, time per question */
 
@@ -253,7 +256,7 @@ export function ExamRunner(p: Props) {
   useEffect(() => {
     const log = (type: string) =>
       p.live &&
-      fetch(`/api/attempts/${p.attemptId}/event`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ type }) }).catch(() => {});
+      fetch(`/api/attempts/${p.attemptId}/event`, { method: "POST", headers: { "content-type": "application/json", ...guestHeader(p.guest) }, body: JSON.stringify({ type }) }).catch(() => {});
     const on = () => {
       log("online");
       void flush();
@@ -268,7 +271,7 @@ export function ExamRunner(p: Props) {
       window.removeEventListener("online", on);
       document.removeEventListener("visibilitychange", vis);
     };
-  }, [flush, p.attemptId, p.live]);
+  }, [flush, p.attemptId, p.guest, p.live]);
 
   // Ask before leaving with unsaved work.
   useEffect(() => {
