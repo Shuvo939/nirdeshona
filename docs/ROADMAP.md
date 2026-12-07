@@ -1,8 +1,11 @@
-# Roadmap (v5, 6 December 2026)
+# Roadmap (v6, 8 December 2026)
 
 How we work: Shuvo names a step ("ধাপ ৯"), Claude builds it as one or more PRs, Shuvo merges.
 A step is **done** only when everything under "Done when" is true on the live site at 360 / 390 / 1280 px,
 in light and dark, in Bangla and English. Big steps are split into the PRs listed under them.
+
+Why v6: the architecture decision of 8 Dec 2026 is final (section 2a) and every remaining step is grouped into six
+waves that end in the public launch (section 4a). Step numbers are unchanged.
 
 Why v5: v4 (5 Dec) finished Phase A (Steps 1–7) and a long run of design and polish PRs (#29–#37) added things v4
 had planned for later: public profiles, a media library, user management and reports. v5 starts from what is
@@ -52,6 +55,25 @@ dropped: see "Where every earlier request lives" at the end.
 - **Safety:** health and legal content needs expert review; every staff action is logged; minors are protected (no private contact between unverified adults and students; report and block everywhere).
 - **Separate:** web.nirdeshona.com is a separate product. Ni Shop, News and others come later as separate products.
 
+## 2a. Architecture decision (8 Dec 2026, final)
+
+Full write-up: the "নির্দেশনা — আর্কিটেকচার সিদ্ধান্তের নথি" doc (Claude artifact MBqNqxVNXm9JaBVekUpc5z).
+
+- **Neon is the single source of truth** for all core data, practice and in-post/in-lesson quizzes included.
+  D1 stays only as the Next.js tag cache. No core data moves to D1, sessions never move to KV, no early sharding.
+- **Practice runs on the live-exam engine** (ExamAttempt Durable Object, 2.5 s saves, queue submit), which passed the
+  1,000-student load test. Guests: per-exam `guestAccess`, attempts kept 7 days unless saved to an account.
+- **Sessions:** Better Auth as today (Neon + 5-minute signed cookie cache). A Durable Object session cache only after
+  measurement shows session queries dominate Neon cost, and only after a proof of concept passes logout / ban /
+  role-downgrade / DO-unavailable / failed-invalidation checks.
+- **Archive, never silently delete:** practice attempt details move to R2 after 90 days, live attempt details after
+  12 months; Neon keeps scores, rank and metadata. Write → read back → checksum match → only then delete the detail
+  rows. Archives live as long as the account; deleted within 30 days of account deletion.
+- **Backups:** Neon instant restore + weekly `pg_dump` to R2; a monthly restore drill into a branch with row counts.
+- **Budget:** alert at $75/month, review at $100; no hard cap (it would slow exam days). AI, email, domain and payment
+  gateway costs are outside this budget.
+- **Changes:** additive migrations ship with their PR; deleting data or destructive migrations need Shuvo's separate approval.
+
 ## 3. Principles for every step
 - Mobile pixel-perfect first (360 / 390 / 412 px, light and dark), Bangla-first copy, accessible, works on slow connections.
 - Nothing half-visible: if content is hidden (draft, review, other language), admin says why and how to fix it.
@@ -71,6 +93,19 @@ dropped: see "Where every earlier request lives" at the end.
 
 ---
 
+## 4a. Launch plan — six waves (v6)
+
+Every remaining step ships before the public launch. A wave is done when its steps' "Done when" are true on the live site.
+
+| Wave | Steps | ~PRs | Needs from Shuvo | Done when |
+|---|---|---|---|---|
+| 0. Foundation | 5,000-student load test · attempt archive to R2 · backup drill + budget alerts | 3 | — | load test < 1% failures, start p95 < 1 s; restore drill passes; archive round-trips with matching checksums |
+| 1. Writing & community | 8 Blog · 9 Points, badges, email · 10 Plans & entitlements · 11 Forum, groups, FAQ | 7 | SPF / DKIM / DMARC DNS records | a member's post goes from submit to published; points and badges on profiles; best answer pinned |
+| 2. Learning & exams | 12 Study hub · 13 Exercises part 2 · 14 Quiz engine Pro | 8 | — | BCS mode marks and cut marks correct; competition certificates verifiable |
+| 3. Services | 15 Tutors & messaging · 16 Free tools · 17 Help centre & free assistant | 6 | — | tutor verification and tuition posts live; minor-safety rules pass their tests |
+| 4. Premium | 18 AI platform · 19 Payments | 5 | premium feature + price list; bKash / SSLCommerz merchant account | test payment → refund works end to end; AI stops at its budget |
+| 5. Launch | 20 Awareness · 21 Home & site pages · 22 Admin Pro · 23 Quality, speed & security | 7 | expert reviewer for health / legal content (or Shuvo's approval) | combined 20,000 live + practice + visitors test passes; security review done → public launch |
+
 ## 5. Next — in this order
 
 ### Step 7.5 — Scale foundation — 3 PRs
@@ -81,7 +116,7 @@ The same structure must carry 100 readers a day and 1 lakh a day, and 20,000 stu
   is cached per isolate and never contains correct answers.
 - **PR 2 — Counters and analytics** ✅: reactions, notification counts and the live-exam leaderboard (an exam-level object:
   started/submitted counts, top scores) on Durable Objects; logs and analytics on Workers Analytics Engine.
-- **PR 3 — Staging and load test** (tooling ✅; first 20,000-student run pending): a staging Worker + Neon branch, then a 20,000-taker end-to-end test (sign-in, paper,
+- **PR 3 — Staging and load test** (tooling ✅; 1,000 ✅ 7 Dec; 5,000 running 8 Dec; 20,000 combined in Step 23): a staging Worker + Neon branch, then a 20,000-taker end-to-end test (sign-in, paper,
   saves, submit, queue, database, results), watching DO requests, duration and alarms, queue backlog and Neon CU.
 
 ### Step 8 — Blog & writing — 2 PRs
