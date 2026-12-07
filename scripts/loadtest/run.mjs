@@ -39,6 +39,14 @@ async function dbSample() {
   return { connections: c.n, attempts: Object.fromEntries(rows.map((r) => [r.status, r.n])) };
 }
 
+// 0. A new workers.dev address can take a minute or two to answer.
+for (let i = 0; ; i++) {
+  const ok = await loadgen("/report?runId=warmup&crowds=0").then(() => true, () => false);
+  if (ok) break;
+  if (i > 40) throw new Error("the load generator did not answer");
+  await sleep(5000);
+}
+
 // 1. Start.
 const { crowds } = await loadgen("/run", { method: "POST", body: JSON.stringify({ base: process.env.STAGING_URL, plan, crowdSize: 100 }) });
 log(`load generator started: ${plan.students} students in ${crowds} crowds; exam opens ${plan.startsAt}`);
