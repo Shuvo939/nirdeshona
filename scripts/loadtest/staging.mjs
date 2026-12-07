@@ -240,6 +240,13 @@ function loadgenConfig() {
 
 async function cfDown() {
   const acc = await accountId();
+  // Queues refuse to go while a Worker consumes them: detach the consumers first.
+  const queues = (await cf(`/accounts/${acc}/queues?per_page=100`)) ?? [];
+  const ours = queues.filter((q) => QUEUES.includes(q.queue_name));
+  for (const q of ours) {
+    const consumers = (await cf(`/accounts/${acc}/queues/${q.queue_id}/consumers`).catch(() => [])) ?? [];
+    for (const c of consumers) await cf(`/accounts/${acc}/queues/${q.queue_id}/consumers/${c.consumer_id}`, { method: "DELETE" }).catch((e) => console.log(e.message));
+  }
   for (const name of [LOADGEN, WORKER]) {
     try {
       await cf(`/accounts/${acc}/workers/scripts/${name}?force=true`, { method: "DELETE" });
@@ -250,8 +257,9 @@ async function cfDown() {
   }
   const configs = (await cf(`/accounts/${acc}/hyperdrive/configs`)) ?? [];
   for (const c of configs.filter((c) => c.name === HYPERDRIVE)) await cf(`/accounts/${acc}/hyperdrive/configs/${c.id}`, { method: "DELETE" }).catch((e) => console.log(e.message));
-  const queues = (await cf(`/accounts/${acc}/queues?per_page=100`)) ?? [];
-  for (const q of queues.filter((q) => QUEUES.includes(q.queue_name))) await cf(`/accounts/${acc}/queues/${q.queue_id}`, { method: "DELETE" }).catch((e) => console.log(e.message));
+  // The dead-letter queue last.
+  for (const q of [...ours].sort((a, b) => Number(a.queue_name.endsWith("-dlq")) - Number(b.queue_name.endsWith("-dlq"))))
+    await cf(`/accounts/${acc}/queues/${q.queue_id}`, { method: "DELETE" }).catch((e) => console.log(e.message));
   const dbs = (await cf(`/accounts/${acc}/d1/database?name=${TAG_DB}`)) ?? [];
   for (const d of dbs.filter((d) => d.name === TAG_DB)) await cf(`/accounts/${acc}/d1/database/${d.uuid}`, { method: "DELETE" }).catch((e) => console.log(e.message));
   console.log("cloudflare: staging resources removed");

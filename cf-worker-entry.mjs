@@ -632,7 +632,9 @@ export default {
 
   async queue(batch, env, ctx) {
     // Submitted exam attempts: the whole batch goes to Postgres in one call; only failures retry.
-    if (batch.queue === "nirdeshona-submit") {
+    // Matched by suffix so a copy with its own queue names (the staging load test) works the same.
+    const kind = batch.queue.replace(/^.*-/, "");
+    if (kind === "submit") {
       const ids = [...new Set(batch.messages.map((m) => m.body?.attemptId).filter(Boolean))];
       let failed = ids;
       try {
@@ -650,7 +652,7 @@ export default {
     }
     // Each message is handled on its own so one failure only retries that message.
     const path =
-      batch.queue === "nirdeshona-grading" ? "/api/internal/grade" : batch.queue === "nirdeshona-email" ? "/api/internal/email" : null;
+      kind === "grading" ? "/api/internal/grade" : kind === "email" ? "/api/internal/email" : null;
     if (!path) {
       batch.ackAll();
       return;

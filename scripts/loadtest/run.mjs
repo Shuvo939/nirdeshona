@@ -105,12 +105,12 @@ const one = async (label, q) => {
   }
 };
 const w = await one("worker", `x: workersInvocationsAdaptive(limit: 1000, filter: { scriptName: "nirdeshona-staging", datetime_geq: $s, datetime_leq: $e }) { sum { requests errors subrequests } quantiles { cpuTimeP50 cpuTimeP99 } }`);
-const dO = await one("durable objects", `x: durableObjectsInvocationsAdaptiveGroups(limit: 1000, filter: { scriptName: "nirdeshona-staging", datetime_geq: $s, datetime_leq: $e }) { sum { requests } }`);
-const qb = await one("queues", `x: queueBacklogAdaptiveGroups(limit: 1000, filter: { datetime_geq: $s, datetime_leq: $e }) { max { messages } dimensions { queueId } }`);
+const dO = await one("durable objects", `x: durableObjectsInvocationsAdaptiveGroups(limit: 1000, filter: { datetime_geq: $s, datetime_leq: $e }) { sum { requests } }`);
+const qb = await one("queues", `x: queueBacklogAdaptiveGroups(limit: 1000, filter: { datetime_geq: $s, datetime_leq: $e }) { avg { messages } dimensions { queueId } }`);
 const sum = (rows, f) => (rows ?? []).reduce((t, r) => t + (f(r) || 0), 0);
 const worker = w ? { requests: sum(w.x, (r) => r.sum.requests), errors: sum(w.x, (r) => r.sum.errors), cpuP50: Math.max(0, ...w.x.map((r) => r.quantiles.cpuTimeP50 / 1000)), cpuP99: Math.max(0, ...w.x.map((r) => r.quantiles.cpuTimeP99 / 1000)) } : null;
 const doRequests = dO ? sum(dO.x, (r) => r.sum.requests) : null;
-const backlog = qb ? Math.max(0, ...qb.x.map((r) => r.max.messages)) : null;
+const backlog = qb ? Math.round(Math.max(0, ...qb.x.map((r) => r.avg.messages))) : null;
 
 let neonCuHours = null;
 try {
@@ -159,8 +159,8 @@ const md = [
   "### Platform",
   "",
   `- Staging Worker: ${worker ? `${worker.requests.toLocaleString("en")} requests, ${worker.errors} errors, CPU p50 ${worker.cpuP50.toFixed(1)} ms, p99 ${worker.cpuP99.toFixed(0)} ms (worst minute)` : "analytics unavailable"}`,
-  `- Durable Object requests: ${doRequests ?? "—"}`,
-  `- Largest queue backlog (any queue in the account): ${backlog ?? "—"}`,
+  `- Durable Object requests during the run (whole account): ${doRequests ?? "—"}`,
+  `- Largest average queue backlog in a minute (any queue in the account): ${backlog ?? "—"}`,
   `- Neon load-test branch: ${neonCuHours == null ? "—" : `${neonCuHours.toFixed(2)} CU-hours (≈ $${(neonCuHours * 0.106).toFixed(2)})`}, peak ${peak} database connections`,
   "",
   "<details><summary>Failure samples</summary>",
