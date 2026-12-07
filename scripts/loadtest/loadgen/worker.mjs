@@ -33,7 +33,8 @@ const loadgen = {
         await Promise.all(
           Array.from({ length: Math.min(50, crowds - c) }, (_, k) => {
             const i = c + k;
-            const stub = env.CROWD.get(env.CROWD.idFromName(`${plan.runId}:${i}`));
+            // Students are in Bangladesh: run the crowds in Asia-Pacific, not next to the CI runner.
+            const stub = env.CROWD.get(env.CROWD.idFromName(`${plan.runId}:${i}`), { locationHint: "apac" });
             return stub.start({ base, plan, from: i * crowdSize, to: Math.min(plan.students, (i + 1) * crowdSize) });
           }),
         );
