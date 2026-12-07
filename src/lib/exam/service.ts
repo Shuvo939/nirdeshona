@@ -131,7 +131,9 @@ export async function startAttempt(examId: string, userId: Owner) {
         await tx.insert(attemptAnswers).values(answerable.map((a) => ({ attemptId: row.id, questionId: a.id, maxScore: Number(a.marks) })));
         return row;
       });
-  if (!exam.custom) await examStarted(examId);
+  // The live counter is one object per exam that every student's start reaches: count it after the
+  // response so nobody waits for it (load test: it added about a second to "start").
+  if (!exam.custom) after(() => examStarted(examId).then(() => undefined));
   if (store) {
     // If this fails, the first autosave creates the object from Postgres (live.ts → hydrate).
     await liveStore(attempt.id)
