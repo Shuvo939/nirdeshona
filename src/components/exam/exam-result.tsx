@@ -2,7 +2,8 @@ import { Award, BarChart3, CheckCircle2, CircleDashed, Clock, Crown, Gauge, Hour
 import type { ReactNode } from "react";
 
 import { UserAvatar } from "@/components/ui/user-avatar";
-import { humanDuration } from "@/lib/exam/format";
+import { ResultPdf } from "@/components/pdf/result-pdf";
+import { humanDuration, shortDuration } from "@/lib/exam/format";
 import type { LeaderRow } from "@/lib/exam/stats";
 import type { getAttemptView } from "@/lib/exam/view";
 import { formatNumber, type Locale } from "@/lib/i18n/config";
@@ -21,6 +22,9 @@ export type ResultExtras = {
   retakeHref: string | null;
   loginHref: string;
   userId: string;
+  /** For the PDF: who took it (null = guest) and the page address. */
+  candidate: { name: string; username: string | null } | null;
+  url: string;
 };
 
 function outcomeOf(q: View["questions"][number]): Outcome {
@@ -49,6 +53,7 @@ function Ring({ pct, children }: { pct: number; children: ReactNode }) {
 
 export function ExamResult({ locale, view, stems, parents, extras }: { locale: Locale; view: View; stems: Record<string, ReactNode>; parents: Record<string, ReactNode>; extras: ResultExtras }) {
   const t = getDict(locale).exams;
+  const L = getDict(locale).pdf;
   const { attempt, exam } = view;
   const grading = attempt.status === "grading" || attempt.status === "submitted";
   const pct = attempt.maxScore > 0 ? Math.round((Math.max(0, attempt.totalScore) / attempt.maxScore) * 100) : 0;
@@ -145,7 +150,7 @@ export function ExamResult({ locale, view, stems, parents, extras }: { locale: L
             </p>
             <div className="mt-4 flex flex-wrap justify-center gap-2 text-sm sm:justify-start">
               <span className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1.5 ring-1 ring-white/20">
-                <Clock className="size-4" /> {t.timeTaken}: {humanDuration(timeTaken, locale)}
+                <Clock className="size-4" /> {t.timeTaken}: {shortDuration(timeTaken, locale)}
               </span>
               <span className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1.5 ring-1 ring-white/20">
                 <Target className="size-4" /> {t.accuracy}: {formatNumber(accuracy, locale)}%
@@ -165,7 +170,25 @@ export function ExamResult({ locale, view, stems, parents, extras }: { locale: L
               <ResultActions
                 shareText={`${exam.title} — ${formatNumber(attempt.totalScore, locale)}/${formatNumber(attempt.maxScore, locale)} (${formatNumber(pct, locale)}%)`}
                 retakeHref={extras.retakeHref}
-                labels={{ share: t.shareResult, print: t.print, retake: t.retake, copied: t.copied }}
+                labels={{ share: t.shareResult, pdf: L.button, retake: t.retake, copied: t.copied }}
+                pdfName={`${L.result} - ${exam.title}${extras.candidate ? ` - ${extras.candidate.name}` : ""}`}
+                pdf={
+                  <ResultPdf
+                    locale={locale}
+                    L={L}
+                    url={extras.url}
+                    candidate={extras.candidate}
+                    exam={exam}
+                    attempt={attempt}
+                    pct={pct}
+                    gradeLabel={t.gradeLabels[grade]}
+                    accuracy={accuracy}
+                    timeMs={timeTaken}
+                    rank={extras.rank}
+                    counts={{ correct, wrong, skipped, partial, pending: outcomes.filter((o) => o === "pending").length }}
+                    questions={qs.map((q, i) => ({ ...q, outcome: outcomes[i] }))}
+                  />
+                }
               />
             </div>
           </div>

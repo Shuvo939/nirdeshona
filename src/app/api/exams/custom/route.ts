@@ -1,7 +1,17 @@
 import { z } from "zod";
 
 import { getSessionUser } from "@/lib/auth/session";
-import { CUSTOM_DIFFICULTIES, CUSTOM_PACES, CUSTOM_SIZES, CUSTOM_SOURCES, CUSTOM_TYPES, createCustomQuiz } from "@/lib/exam/custom";
+import {
+  CUSTOM_COUNT_MAX,
+  CUSTOM_COUNT_MIN,
+  CUSTOM_DIFFICULTIES,
+  CUSTOM_PACE_MAX,
+  CUSTOM_PACE_MIN,
+  CUSTOM_SOURCES,
+  CUSTOM_TOTAL_MAX,
+  CUSTOM_TYPES,
+  createCustomQuiz,
+} from "@/lib/exam/custom";
 import { errorResponse, json, sameOrigin } from "@/lib/http";
 
 const Body = z.object({
@@ -11,8 +21,10 @@ const Body = z.object({
   types: z.array(z.enum(CUSTOM_TYPES)).max(CUSTOM_TYPES.length).optional(),
   difficulties: z.array(z.enum(CUSTOM_DIFFICULTIES)).max(3).optional(),
   source: z.enum(CUSTOM_SOURCES).optional(),
-  count: z.number().int().refine((n) => (CUSTOM_SIZES as readonly number[]).includes(n)),
-  secondsPerQuestion: z.number().int().refine((n) => (CUSTOM_PACES as readonly number[]).includes(n)),
+  count: z.number().int().min(CUSTOM_COUNT_MIN).max(CUSTOM_COUNT_MAX),
+  // 0 = no timer; otherwise any pace in range.
+  secondsPerQuestion: z.number().int().refine((n) => n === 0 || (n >= CUSTOM_PACE_MIN && n <= CUSTOM_PACE_MAX)),
+  totalMinutes: z.number().int().min(1).max(CUSTOM_TOTAL_MAX).nullable().optional(),
   shuffleOptions: z.boolean().optional(),
   locale: z.enum(["bn", "en"]),
 });

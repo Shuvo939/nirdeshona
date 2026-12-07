@@ -128,14 +128,41 @@
   --color-rx-love: var(--rx-love-text);
   --color-rx-helpful: var(--rx-helpful-text);
   --color-rx-face: var(--rx-face-text);
-  --font-sans: "Hind Siliguri", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-sans: "ND Digits", "Hind Siliguri", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
   /* Bold sans headings, like web.nirdeshona.com. */
-  --font-display: "Hind Siliguri", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-display: "ND Digits", "Hind Siliguri", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
   /* Tighter corners than Tailwind defaults (3xl 1.5rem, 2xl 1rem). */
   --radius-3xl: 1.125rem;
   --radius-2xl: 0.875rem;
   --shadow-soft: var(--shadow);
   --shadow-float: var(--shadow-lg);
+}
+
+/*
+ * Bangla digits only (০–৯, U+09E6–09EF), from Noto Sans Bengali (OFL, public/fonts/): ~1.7 KB per weight,
+ * downloaded only when a page shows Bangla digits. Some phones' built-in Bangla fonts draw ১ broken or
+ * clipped; text keeps the device font, digits look the same everywhere.
+ */
+@font-face {
+  font-family: "ND Digits";
+  src: url("/fonts/bn-digits-400.woff2") format("woff2");
+  font-weight: 100 500;
+  font-display: swap;
+  unicode-range: U+09E6-09EF;
+}
+@font-face {
+  font-family: "ND Digits";
+  src: url("/fonts/bn-digits-600.woff2") format("woff2");
+  font-weight: 600;
+  font-display: swap;
+  unicode-range: U+09E6-09EF;
+}
+@font-face {
+  font-family: "ND Digits";
+  src: url("/fonts/bn-digits-700.woff2") format("woff2");
+  font-weight: 700 900;
+  font-display: swap;
+  unicode-range: U+09E6-09EF;
 }
 
 html {
@@ -184,10 +211,10 @@ body {
 
 /* English pages read in the system UI face (Roboto, SF, Segoe); Bangla stays on Hind Siliguri. */
 html[lang="en"] body {
-  font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Hind Siliguri", sans-serif;
+  font-family: "ND Digits", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Hind Siliguri", sans-serif;
 }
 html[lang="en"] :is(h1, h2, h3, .font-display) {
-  font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Hind Siliguri", sans-serif;
+  font-family: "ND Digits", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Hind Siliguri", sans-serif;
 }
 
 /* Letter spacing breaks Bangla conjuncts: neutralise tracking utilities on Bangla pages. */
@@ -439,4 +466,159 @@ html[data-account="in"] .acct-in {
   backdrop-filter: blur(16px) saturate(1.2);
   border: 1px solid color-mix(in oklab, var(--border) 80%, transparent);
   box-shadow: var(--shadow);
+}
+
+/* ------------------------------------------------------------------ PDF presets (components/pdf) */
+#nd-print-root {
+  display: none;
+}
+@media print {
+  @page {
+    size: A4;
+    margin: 14mm 14mm 16mm;
+  }
+  html.nd-printing,
+  html.nd-printing body {
+    background: #fff !important;
+  }
+  html.nd-printing body > *:not(#nd-print-root) {
+    display: none !important;
+  }
+  html.nd-printing #nd-print-root {
+    display: block;
+  }
+}
+.pdf-doc {
+  /* Light tokens even in dark mode: the PDF is always black on white. */
+  --background: #fff;
+  --foreground: #111;
+  --card: #fff;
+  --muted: #f4f4f4;
+  --muted-foreground: #555;
+  --border: #ddd;
+  --brand-deep: #111;
+  --primary: #111;
+  --primary-foreground: #fff;
+  --secondary: #f4f4f4;
+  color: #111;
+  background: #fff;
+  font-size: 10.5pt;
+  line-height: 1.6;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+.pdf-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 2px solid #111;
+  padding-bottom: 8px;
+  margin-bottom: 14px;
+}
+.pdf-logo {
+  height: 34px;
+  width: auto;
+}
+.pdf-kind {
+  font-weight: 700;
+  font-size: 11pt;
+  color: #444;
+}
+.pdf-foot {
+  margin-top: 18px;
+  padding-top: 8px;
+  border-top: 1px solid #ccc;
+  font-size: 8.5pt;
+  color: #555;
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+.pdf-doc h1 {
+  font-size: 18pt;
+  line-height: 1.3;
+  margin: 0 0 6px;
+  color: #111;
+}
+.pdf-meta {
+  color: #555;
+  font-size: 9.5pt;
+  margin-bottom: 12px;
+}
+.pdf-box {
+  border: 1px solid #ccc;
+  border-radius: 8px;
+  padding: 10px 12px;
+  margin-bottom: 12px;
+  break-inside: avoid;
+}
+.pdf-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+.pdf-stat b {
+  display: block;
+  font-size: 14pt;
+  line-height: 1.2;
+}
+.pdf-stat span {
+  color: #555;
+  font-size: 8.5pt;
+}
+.pdf-kv {
+  display: grid;
+  grid-template-columns: 7.5em 1fr;
+  gap: 2px 10px;
+  font-size: 10pt;
+}
+.pdf-kv dt {
+  color: #555;
+}
+.pdf-kv dd {
+  margin: 0;
+  font-weight: 600;
+}
+.pdf-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 9pt;
+}
+.pdf-table th,
+.pdf-table td {
+  border-bottom: 1px solid #ddd;
+  padding: 5px 4px;
+  text-align: left;
+  vertical-align: top;
+}
+.pdf-table th {
+  background: #f3f3f3;
+  font-weight: 700;
+}
+.pdf-table tr {
+  break-inside: avoid;
+}
+.pdf-ok {
+  color: #1a7f37;
+  font-weight: 700;
+}
+.pdf-bad {
+  color: #b0413b;
+  font-weight: 700;
+}
+.pdf-body img {
+  max-width: 100%;
+  break-inside: avoid;
+}
+.pdf-body :is(button, iframe, video, audio, form, [data-no-pdf]) {
+  display: none !important;
+}
+.pdf-body :is(h2, h3) {
+  break-after: avoid;
+  color: #111;
+}
+.pdf-body pre,
+.pdf-body table,
+.pdf-body blockquote {
+  break-inside: avoid;
 }

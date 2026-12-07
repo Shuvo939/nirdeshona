@@ -1,10 +1,25 @@
 "use client";
 
-import { Check, Printer, RotateCcw, Share2 } from "lucide-react";
-import Link from "@/components/ui/link";
-import { useState } from "react";
+import { Check, RotateCcw, Share2 } from "lucide-react";
+import { useState, type ReactNode } from "react";
 
-export function ResultActions({ shareText, retakeHref, labels }: { shareText: string; retakeHref: string | null; labels: { share: string; print: string; retake: string; copied: string } }) {
+import { PdfButton } from "@/components/pdf/pdf";
+import Link from "@/components/ui/link";
+
+export function ResultActions({
+  shareText,
+  retakeHref,
+  labels,
+  pdf,
+  pdfName,
+}: {
+  shareText: string;
+  retakeHref: string | null;
+  labels: { share: string; pdf: string; retake: string; copied: string };
+  /** The result PDF preset (components/pdf/result-pdf). */
+  pdf: ReactNode;
+  pdfName: string;
+}) {
   const [copied, setCopied] = useState(false);
   const share = async () => {
     const url = window.location.href.split("#")[0];
@@ -30,9 +45,9 @@ export function ResultActions({ shareText, retakeHref, labels }: { shareText: st
       <button type="button" onClick={share} className={`${btn} bg-white/10 ring-1 ring-white/30 hover:bg-white/20`}>
         {copied ? <Check className="size-4" /> : <Share2 className="size-4" />} {copied ? labels.copied : labels.share}
       </button>
-      <button type="button" onClick={() => window.print()} className={`${btn} bg-white/10 ring-1 ring-white/30 hover:bg-white/20`}>
-        <Printer className="size-4" /> {labels.print}
-      </button>
+      <PdfButton filename={pdfName} label={labels.pdf} className={`${btn} bg-white/10 ring-1 ring-white/30 hover:bg-white/20`}>
+        {pdf}
+      </PdfButton>
     </div>
   );
 }

@@ -18,3 +18,18 @@ export function humanDuration(ms: number, locale: string): string {
   if (s === 0) return bn ? `${d(m)} মিনিট` : `${m} min`;
   return bn ? `${d(m)} মিনিট ${d(s)} সেকেন্ড` : `${m} min ${s} s`;
 }
+
+/** Compact duration for tight spaces: "১ মি ২১ সে" / "1 min 21 sec". */
+export function shortDuration(ms: number, locale: string): string {
+  const total = Math.max(0, Math.round(ms / 1000));
+  const h = Math.floor(total / 3600);
+  const m = Math.floor((total % 3600) / 60);
+  const s = total % 60;
+  const bn = locale === "bn";
+  const d = (n: number) => (bn ? String(n).replace(/\d/g, (x) => "০১২৩৪৫৬৭৮৯"[Number(x)]) : String(n));
+  const parts: string[] = [];
+  if (h) parts.push(bn ? `${d(h)} ঘ` : `${h} hr`);
+  if (m) parts.push(bn ? `${d(m)} মি` : `${m} min`);
+  if (s || parts.length === 0) parts.push(bn ? `${d(s)} সে` : `${s} sec`);
+  return parts.join(" ");
+}
