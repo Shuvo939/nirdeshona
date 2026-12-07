@@ -41,14 +41,21 @@ async function dbSample() {
 
 // 0. A new workers.dev address can take a minute or two to answer.
 for (let i = 0; ; i++) {
-  const ok = await loadgen("/report?runId=warmup&crowds=0").then(() => true, () => false);
+  // Touches one Durable Object, so a namespace that isn't ready yet shows here, not mid-start.
+  const ok = await loadgen("/report?runId=warmup&crowds=1").then(
+    (r) => !r.crowdErrors?.length,
+    () => false,
+  );
   if (ok) break;
   if (i > 40) throw new Error("the load generator did not answer");
   await sleep(5000);
 }
 
 // 1. Start.
-const { crowds } = await loadgen("/run", { method: "POST", body: JSON.stringify({ base: process.env.STAGING_URL, plan, crowdSize: 100 }) });
+const crowds = Math.ceil(plan.students / 100);
+for (let first = 0; first < crowds; first += 20) {
+  await loadgen("/run", { method: "POST", body: JSON.stringify({ base: process.env.STAGING_URL, plan, crowdSize: 100, first, last: first + 20 }) });
+}
 log(`load generator started: ${plan.students} students in ${crowds} crowds; exam opens ${plan.startsAt}`);
 
 // 2. Watch.
@@ -112,6 +119,28 @@ const worker = w ? { requests: sum(w.x, (r) => r.sum.requests), errors: sum(w.x,
 const doRequests = dO ? sum(dO.x, (r) => r.sum.requests) : null;
 const backlog = qb ? Math.round(Math.max(0, ...qb.x.map((r) => r.avg.messages))) : null;
 
+// Time spent inside the staging Worker per request type (Analytics Engine), to tell server time
+// from network time in the students' numbers.
+let server = null;
+try {
+  await sleep(30_000); // analytics arrive within a minute
+  const q = `SELECT blob1 AS path, SUM(_sample_interval) AS n,
+      quantileExactWeighted(0.5)(double2, _sample_interval) AS p50, quantileExactWeighted(0.95)(double2, _sample_interval) AS p95
+    FROM nirdeshona_staging_events
+    WHERE timestamp > NOW() - INTERVAL '${Math.ceil((Date.now() - startedAt.getTime()) / 60_000) + 2}' MINUTE
+    GROUP BY path ORDER BY n DESC LIMIT 12`;
+  const res = await fetch(`https://api.cloudflare.com/client/v4/accounts/${process.env.CLOUDFLARE_ACCOUNT_ID}/analytics_engine/sql`, {
+    method: "POST",
+    headers: { authorization: `Bearer ${process.env.CLOUDFLARE_API_TOKEN}` },
+    body: q,
+  });
+  const text = await res.text();
+  if (!res.ok) throw new Error(`${res.status} ${text.slice(0, 160)}`);
+  server = JSON.parse(text).data.map((r) => ({ path: r.path, n: Number(r.n), p50: Math.round(Number(r.p50)), p95: Math.round(Number(r.p95)) }));
+} catch (err) {
+  log(`server timings: ${err.message}`);
+}
+
 let neonCuHours = null;
 try {
   const pid = process.env.NEON_PROJECT_ID;
@@ -159,8 +188,15 @@ const md = [
   "|---|---:|---:|---:|---:|---:|---:|",
   ...Object.entries(ops).map(([k, o]) => `| ${k} | ${o.n} | ${o.failed} | ${o.p50} ms | ${o.p95} ms | ${o.p99} ms | ${o.maxMs} ms |`),
   "",
+  "### Time inside the staging Worker (wall time, from Analytics Engine)",
+  "",
+  ...(server?.length
+    ? ["| Path | Count | p50 | p95 |", "|---|---:|---:|---:|", ...server.map((r) => `| \`${r.path}\` | ${r.n} | ${r.p50} ms | ${r.p95} ms |`)]
+    : ["Not available."]),
+  "",
   "### Platform",
   "",
+  `- Load generator: crowds served by Cloudflare at ${Object.entries(report.colos ?? {}).map(([c, n]) => `${c} (${n})`).join(", ") || "—"}`,
   `- Staging Worker: ${worker ? `${worker.requests.toLocaleString("en")} requests, ${worker.errors} errors, CPU p50 ${worker.cpuP50.toFixed(1)} ms, p99 ${worker.cpuP99.toFixed(0)} ms (worst minute)` : "analytics unavailable"}`,
   `- Durable Object requests during the run (whole account): ${doRequests ?? "—"}`,
   `- Largest average queue backlog in a minute (any queue in the account): ${backlog ?? "—"}`,
@@ -174,7 +210,7 @@ const md = [
   "",
   "</details>",
 ];
-writeFileSync("scripts/loadtest/report.json", JSON.stringify({ plan: { ...plan, questions: plan.questions.length }, report, samples, attempts, answers, worker, doRequests, backlog, neonCuHours, checks, pass }, null, 2));
+writeFileSync("scripts/loadtest/report.json", JSON.stringify({ plan: { ...plan, questions: plan.questions.length }, report, samples, attempts, answers, worker, server, doRequests, backlog, neonCuHours, checks, pass }, null, 2));
 if (process.env.GITHUB_STEP_SUMMARY) appendFileSync(process.env.GITHUB_STEP_SUMMARY, md.join("\n") + "\n");
 console.log(md.join("\n"));
 if (!pass) process.exitCode = 1;

@@ -19,6 +19,30 @@ const hmac = async (secret, text) => {
 const hex = (buf) => [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, "0")).join("");
 const rand = (a, b) => a + Math.random() * (b - a);
 
+/*
+ * A crowd's object. Students are in Bangladesh, so crowds are created in Asia-Pacific
+ * (locationHint); the hint only matters when an object is created.
+ */
+const crowd = (env, runId, i, hint = true) => env.CROWD.get(env.CROWD.idFromName(`${runId}:${i}`), hint ? { locationHint: "apac" } : undefined);
+
+/**
+ * Start one crowd. Objects in a namespace deployed seconds ago can answer "internal error" for a
+ * moment: retry with a pause, and as a last resort without the location hint. start() is
+ * idempotent, so a retry after a lost answer does no harm.
+ */
+async function startCrowd(env, runId, i, cfg) {
+  let last;
+  for (let attempt = 0; attempt < 6; attempt++) {
+    try {
+      return await crowd(env, runId, i, attempt < 4).start(cfg);
+    } catch (err) {
+      last = err;
+      await new Promise((r) => setTimeout(r, 2000 * (attempt + 1)));
+    }
+  }
+  throw last;
+}
+
 /** Same derivation as scripts/loadtest/seed.mjs. */
 const tokenFor = async (key, i) => hex(await hmac(key, `session:${i}`)).slice(0, 32);
 
@@ -34,15 +58,15 @@ const loadgen = {
     if (req.headers.get("x-loadtest-key") !== env.LOADTEST_KEY) return new Response("forbidden", { status: 403 });
     const url = new URL(req.url);
     if (req.method === "POST" && url.pathname === "/run") {
-      const { base, plan, crowdSize = 100 } = await req.json();
+      // Called in slices (first..last crowd) so one request never runs long.
+      const { base, plan, crowdSize = 100, first = 0, last } = await req.json();
       const crowds = Math.ceil(plan.students / crowdSize);
-      for (let c = 0; c < crowds; c += 50) {
+      const end = Math.min(crowds, last ?? crowds);
+      for (let c = first; c < end; c += 10) {
         await Promise.all(
-          Array.from({ length: Math.min(50, crowds - c) }, (_, k) => {
+          Array.from({ length: Math.min(10, end - c) }, (_, k) => {
             const i = c + k;
-            // Students are in Bangladesh: run the crowds in Asia-Pacific, not next to the CI runner.
-            const stub = env.CROWD.get(env.CROWD.idFromName(`${plan.runId}:${i}`), { locationHint: "apac" });
-            return stub.start({ base, plan, from: i * crowdSize, to: Math.min(plan.students, (i + 1) * crowdSize) });
+            return startCrowd(env, plan.runId, i, { base, plan, from: i * crowdSize, to: Math.min(plan.students, (i + 1) * crowdSize) });
           }),
         );
       }
@@ -56,7 +80,7 @@ const loadgen = {
         parts.push(
           ...(await Promise.all(
             Array.from({ length: Math.min(50, crowds - c) }, (_, k) =>
-              env.CROWD.get(env.CROWD.idFromName(`${runId}:${c + k}`))
+              crowd(env, runId, c + k)
                 .report()
                 .catch((e) => ({ error: String(e) })),
             ),
@@ -73,6 +97,7 @@ export default loadgen;
 function merge(parts) {
   const ops = {};
   const phases = {};
+  const colos = {};
   let students = 0;
   let finished = 0;
   const errors = [];
@@ -82,6 +107,7 @@ function merge(parts) {
       continue;
     }
     students += p.students;
+    if (p.colo) colos[p.colo] = (colos[p.colo] ?? 0) + 1;
     finished += p.finished;
     for (const [k, v] of Object.entries(p.phases)) phases[k] = (phases[k] ?? 0) + v;
     for (const [name, m] of Object.entries(p.ops)) {
@@ -108,11 +134,12 @@ function merge(parts) {
   for (const [name, o] of Object.entries(ops)) {
     out[name] = { n: o.n, failed: o.failed, avgMs: o.n ? Math.round(o.totalMs / o.n) : 0, p50: pct(o, 0.5), p95: pct(o, 0.95), p99: pct(o, 0.99), maxMs: o.maxMs, status: o.status, samples: o.samples };
   }
-  return { students, finished, phases, ops: out, crowdErrors: errors.slice(0, 5) };
+  return { students, finished, phases, colos, ops: out, crowdErrors: errors.slice(0, 5) };
 }
 
 export class Crowd extends DurableObject {
   async start(cfg) {
+    if (await this.ctx.storage.get("cfg")) return true; // already started (a retried call)
     const { plan, from, to } = cfg;
     const startAt = Date.parse(plan.startsAt);
     const students = [];
@@ -130,7 +157,12 @@ export class Crowd extends DurableObject {
     this.cfg = cfg;
     this.students = students;
     this.ops = {};
-    await this.ctx.storage.put({ cfg, students, ops: {} });
+    // Where this crowd runs and which Cloudflare location serves staging to it (for the report).
+    const trace = await fetch(`${cfg.base}/cdn-cgi/trace`)
+      .then((r) => r.text())
+      .catch(() => "");
+    this.colo = /colo=(\w+)/.exec(trace)?.[1] ?? "?";
+    await this.ctx.storage.put({ cfg, students, ops: {}, colo: this.colo });
     await this.ctx.storage.setAlarm(Date.now() + 100);
     return true;
   }
@@ -141,6 +173,7 @@ export class Crowd extends DurableObject {
       this.cfg = got.get("cfg");
       this.students = got.get("students") ?? [];
       this.ops = got.get("ops") ?? {};
+      this.colo = (await this.ctx.storage.get("colo")) ?? "?";
     }
   }
 
@@ -148,7 +181,7 @@ export class Crowd extends DurableObject {
     await this.load();
     const phases = {};
     for (const s of this.students) phases[s.phase] = (phases[s.phase] ?? 0) + 1;
-    return { students: this.students.length, finished: this.students.filter((s) => s.phase === "done").length, phases, ops: this.ops };
+    return { students: this.students.length, finished: this.students.filter((s) => s.phase === "done").length, phases, ops: this.ops, colo: this.colo };
   }
 
   async alarm() {
