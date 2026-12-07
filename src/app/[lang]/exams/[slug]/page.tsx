@@ -3,6 +3,7 @@ import { AlertTriangle, CalendarClock, CheckCircle2, ChevronRight, ClipboardChec
 import Link from "@/components/ui/link";
 import { notFound } from "next/navigation";
 
+import { LivePulse } from "@/components/exam/live-pulse";
 import { StartExamButton } from "@/components/exam/start-button";
 import { IconArt } from "@/components/illustrations/art";
 import { Eyebrow, HeroStats, PageHero } from "@/components/ui/page-hero";
@@ -76,6 +77,13 @@ export default async function ExamPage({ params }: PageProps<"/[lang]/exams/[slu
 
       <div className="mx-auto grid max-w-6xl gap-6 px-4 lg:grid-cols-[minmax(0,1fr)_21rem]">
         <div className="flex min-w-0 flex-col gap-6">
+          {liveRunning(exam) && (
+            <LivePulse
+              examId={exam.id}
+              locale={locale}
+              labels={{ liveNow: t.exams.liveNow, liveActive: t.exams.liveActive, liveSubmitted: t.exams.liveSubmitted, liveTop: t.exams.liveTop, liveUpdated: t.exams.liveUpdated }}
+            />
+          )}
           {/* Start / continue */}
           <section className="rounded-3xl border border-border bg-card p-5 shadow-soft sm:p-6">
             {exam.mode === "live" && exam.startsAt && exam.endsAt && (
@@ -218,6 +226,14 @@ export default async function ExamPage({ params }: PageProps<"/[lang]/exams/[slu
       </div>
     </>
   );
+}
+
+/** A live exam from its start until the last attempt can end (+15 min for late submissions). */
+function liveRunning(e: { mode: string; startsAt: Date | null; endsAt: Date | null; durationMinutes: number }) {
+  if (e.mode !== "live" || !e.startsAt) return false;
+  const now = Date.now();
+  const end = (e.endsAt ?? e.startsAt).getTime() + (e.durationMinutes + 15) * 60_000;
+  return now >= e.startsAt.getTime() && now <= end;
 }
 
 function isFuture(d: Date | null) {

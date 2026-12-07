@@ -404,3 +404,73 @@ export async function updateNeonCompute(endpointId: string, s: { minCu: number; 
     return { error: err instanceof Error ? err.message : String(err) };
   }
 }
+
+/* ------------------------------------------------------------------ request analytics (Analytics Engine) */
+
+export type Traffic = {
+  kinds: { kind: string; n: number; hits: number; avgMs: number; p95Ms: number; errors: number }[];
+  pages: { path: string; n: number; hitRate: number; avgMs: number }[];
+  slowApi: { path: string; n: number; p95Ms: number; errors: number }[];
+  countries: { country: string; n: number }[];
+  hours: { at: string; n: number; errors: number }[];
+  signedIn: number;
+  total: number;
+};
+
+/** Last 24 hours from the nirdeshona_events dataset (cf-worker-entry.mjs → record). */
+export async function trafficInsights(): Promise<Source<Traffic>> {
+  const token = env("CF_ANALYTICS_TOKEN");
+  const account = env("CLOUDFLARE_ACCOUNT_ID");
+  const missing = [!token && "CF_ANALYTICS_TOKEN", !account && "CLOUDFLARE_ACCOUNT_ID"].filter(Boolean) as string[];
+  if (missing.length) return { ok: false, missing };
+  const run = async <T>(q: string) => {
+    const ctrl = new AbortController();
+    const t = setTimeout(() => ctrl.abort(), 8000);
+    try {
+      const res = await fetch(`https://api.cloudflare.com/client/v4/accounts/${account}/analytics_engine/sql`, {
+        method: "POST",
+        headers: { authorization: `Bearer ${token}` },
+        body: q,
+        signal: ctrl.signal,
+        cache: "no-store",
+      });
+      const text = await res.text();
+      if (!res.ok) throw new Error(`HTTP ${res.status}: ${text.slice(0, 160)}`);
+      return (JSON.parse(text) as { data: T[] }).data;
+    } finally {
+      clearTimeout(t);
+    }
+  };
+  const W = "FROM nirdeshona_events WHERE timestamp > NOW() - INTERVAL '1' DAY";
+  const num = (v: unknown) => Number(v) || 0;
+  try {
+    type R = Record<string, string | number>;
+    const [kinds, pages, slow, countries, hours, who] = await Promise.all([
+      run<R>(`SELECT blob2 AS kind, SUM(_sample_interval) AS n, sumIf(_sample_interval, blob3 = 'HIT') AS hits,
+        SUM(_sample_interval * double2) / SUM(_sample_interval) AS avg_ms, quantileExactWeighted(0.95)(double2, _sample_interval) AS p95,
+        sumIf(_sample_interval, double1 >= 500) AS errors ${W} GROUP BY kind ORDER BY n DESC`),
+      run<R>(`SELECT blob1 AS path, SUM(_sample_interval) AS n, sumIf(_sample_interval, blob3 = 'HIT') AS hits,
+        SUM(_sample_interval * double2) / SUM(_sample_interval) AS avg_ms ${W} AND blob2 = 'page' GROUP BY path ORDER BY n DESC LIMIT 10`),
+      run<R>(`SELECT blob1 AS path, SUM(_sample_interval) AS n, quantileExactWeighted(0.95)(double2, _sample_interval) AS p95,
+        sumIf(_sample_interval, double1 >= 500) AS errors ${W} AND blob2 = 'api' GROUP BY path HAVING n >= 5 ORDER BY p95 DESC LIMIT 8`),
+      run<R>(`SELECT blob4 AS country, SUM(_sample_interval) AS n ${W} GROUP BY country ORDER BY n DESC LIMIT 6`),
+      run<R>(`SELECT toStartOfHour(timestamp) AS h, SUM(_sample_interval) AS n, sumIf(_sample_interval, double1 >= 500) AS errors ${W} GROUP BY h ORDER BY h`),
+      run<R>(`SELECT blob6 AS who, SUM(_sample_interval) AS n ${W} AND blob2 = 'page' GROUP BY who`),
+    ]);
+    const pageTotal = who.reduce((s, r) => s + num(r.n), 0);
+    return {
+      ok: true,
+      data: {
+        kinds: kinds.map((r) => ({ kind: String(r.kind), n: num(r.n), hits: num(r.hits), avgMs: num(r.avg_ms), p95Ms: num(r.p95), errors: num(r.errors) })),
+        pages: pages.map((r) => ({ path: String(r.path), n: num(r.n), hitRate: num(r.n) ? num(r.hits) / num(r.n) : 0, avgMs: num(r.avg_ms) })),
+        slowApi: slow.map((r) => ({ path: String(r.path), n: num(r.n), p95Ms: num(r.p95), errors: num(r.errors) })),
+        countries: countries.map((r) => ({ country: String(r.country), n: num(r.n) })),
+        hours: hours.map((r) => ({ at: String(r.h), n: num(r.n), errors: num(r.errors) })),
+        signedIn: pageTotal ? num(who.find((r) => r.who === "in")?.n) / pageTotal : 0,
+        total: kinds.reduce((s, r) => s + num(r.n), 0),
+      },
+    };
+  } catch (err) {
+    return { ok: false, error: err instanceof Error ? err.message : String(err) };
+  }
+}

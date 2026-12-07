@@ -3,6 +3,7 @@ import "server-only";
 import { and, asc, count, desc, eq, gt, inArray, ne, sql } from "drizzle-orm";
 import { z } from "zod";
 
+import { postComments } from "@/lib/counters/post-stats";
 import { db } from "@/lib/db";
 import {
   articles,
@@ -117,6 +118,21 @@ export async function listThread(target: Target, viewerId: string | null, locale
   });
 }
 
+/** Keep the posts' counter objects in step after comments change (lib/counters/post-stats.ts). */
+export async function syncCommentCounts(articleIds: (string | null)[]) {
+  const seen = new Set<string>();
+  for (const id of articleIds) {
+    if (!id || seen.has(id)) continue;
+    try {
+      const fam = await articleFamily(id);
+      fam.ids.forEach((x) => seen.add(x));
+      await postComments(fam.ids, await countThread({ kind: "article", id }));
+    } catch (err) {
+      console.warn("[comments] count sync", err instanceof Error ? err.message : err);
+    }
+  }
+}
+
 export async function countThread(target: Target): Promise<number> {
   const { where } = await threadWhere(target);
   const [{ n }] = await db.select({ n: count() }).from(comments).where(and(where, eq(comments.status, "visible")));
@@ -222,6 +238,7 @@ export async function addComment(
       href: where?.path ?? null,
     });
   }
+  await syncCommentCounts([row.articleId]);
   return { ok: true, id: row.id };
 }
 
@@ -238,20 +255,27 @@ export async function editComment(userId: string, id: string, body: string): Pro
 
 /** Authors delete their own; staff hide others' (both reversible by staff). */
 export async function removeComment(actor: { id: string; staff: boolean }, id: string): Promise<"deleted" | "hidden" | null> {
-  const [c] = await db.select({ userId: comments.userId, status: comments.status }).from(comments).where(eq(comments.id, id));
+  const [c] = await db.select({ userId: comments.userId, status: comments.status, articleId: comments.articleId }).from(comments).where(eq(comments.id, id));
   if (!c || c.status !== "visible") return null;
   if (c.userId === actor.id) {
     await db.update(comments).set({ status: "deleted" }).where(eq(comments.id, id));
+    await syncCommentCounts([c.articleId]);
     return "deleted";
   }
   if (!actor.staff) return null;
   await db.update(comments).set({ status: "hidden" }).where(eq(comments.id, id));
+  await syncCommentCounts([c.articleId]);
   return "hidden";
 }
 
 export async function setCommentStatus(ids: string[], status: "visible" | "hidden") {
   if (!ids.length) return;
-  await db.update(comments).set({ status }).where(and(inArray(comments.id, ids), ne(comments.status, status)));
+  const changed = await db
+    .update(comments)
+    .set({ status })
+    .where(and(inArray(comments.id, ids), ne(comments.status, status)))
+    .returning({ articleId: comments.articleId });
+  await syncCommentCounts(changed.map((c) => c.articleId));
   // Hiding or restoring settles any open reports on those comments.
   await db
     .update(reports)

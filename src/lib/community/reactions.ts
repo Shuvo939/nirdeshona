@@ -5,6 +5,8 @@ import { and, desc, eq, inArray, or, sql } from "drizzle-orm";
 import { db } from "@/lib/db";
 import { articleReactions, articles, bookmarks, users } from "@/lib/db/schema";
 
+import { postReacted, postSaved } from "@/lib/counters/post-stats";
+
 import { REACTIONS, type Reaction } from "./reaction-kinds";
 
 export { REACTIONS, type Reaction };
@@ -68,6 +70,25 @@ export async function setReaction(articleId: string, userId: string, kind: React
   const { threadId, ids } = await articleFamily(articleId);
   await db.delete(articleReactions).where(and(inArray(articleReactions.articleId, ids), eq(articleReactions.userId, userId)));
   if (kind) await db.insert(articleReactions).values({ articleId: threadId, userId, kind });
+  await postReacted(ids, userId, kind);
+}
+
+/** Everything a post's counter object needs (see lib/counters/post-stats.ts). */
+export async function postSeed(articleId: string): Promise<{ reactions: { user: string; kind: string }[]; saves: { article: string; user: string }[] }> {
+  const { ids } = await articleFamily(articleId);
+  const latest = latestPerUser(ids);
+  const [reactions, saves] = await Promise.all([
+    db.select({ user: latest.userId, kind: latest.kind }).from(latest),
+    db.select({ article: bookmarks.articleId, user: bookmarks.userId }).from(bookmarks).where(inArray(bookmarks.articleId, ids)),
+  ]);
+  return { reactions, saves };
+}
+
+/** A summary from the counter object's numbers (same shape as reactionSummary). */
+export function summaryFrom(r: { counts: Record<string, number>; mine: string | null; saved: boolean }): ReactionSummary {
+  const counts = empty();
+  for (const k of REACTIONS) counts[k] = r.counts[k] ?? 0;
+  return { counts, total: REACTIONS.reduce((n, k) => n + counts[k], 0), mine: (r.mine as Reaction | null) ?? null, saved: r.saved };
 }
 
 /** Who reacted, newest first (for the "who reacted" sheet). */
@@ -95,7 +116,9 @@ export async function articleReactors(articleId: string, limit = 200): Promise<R
 
 export async function toggleBookmark(articleId: string, userId: string): Promise<boolean> {
   const del = await db.delete(bookmarks).where(and(eq(bookmarks.articleId, articleId), eq(bookmarks.userId, userId))).returning({ a: bookmarks.articleId });
-  if (del.length) return false;
-  await db.insert(bookmarks).values({ articleId, userId }).onConflictDoNothing();
-  return true;
+  const saved = del.length === 0;
+  if (saved) await db.insert(bookmarks).values({ articleId, userId }).onConflictDoNothing();
+  const { ids } = await articleFamily(articleId);
+  await postSaved(ids, articleId, userId, saved);
+  return saved;
 }
