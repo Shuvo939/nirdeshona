@@ -14,6 +14,7 @@ import {
   uuid,
   type AnyPgColumn,
 } from "drizzle-orm/pg-core";
+import { sql } from "drizzle-orm";
 
 import { users } from "./auth";
 
@@ -259,8 +260,19 @@ export const examAttempts = pgTable(
     maxScore: numeric({ precision: 8, scale: 2, mode: "number" }).notNull().default(0),
     // Suspicious activity (tab switches, paste) for live exams.
     events: jsonb().$type<{ at: string; type: string }[]>().notNull().default([]),
+    // Answer rows moved to R2 (lib/exam/archive.ts): practice after 90 days, live after 12 months.
+    // Scores, layout and this pointer stay here; the archive file's SHA-256 is checked on every read.
+    archivedAt: timestamp({ withTimezone: true }),
+    archiveKey: text(),
+    archiveSha256: text(),
   },
-  (t) => [uniqueIndex().on(t.examId, t.userId, t.attemptNo), index().on(t.userId, t.startedAt), index().on(t.status, t.expiresAt), index().on(t.guestId)],
+  (t) => [
+    uniqueIndex().on(t.examId, t.userId, t.attemptNo),
+    index().on(t.userId, t.startedAt),
+    index().on(t.status, t.expiresAt),
+    index().on(t.guestId),
+    index("exam_attempts_archive_due_idx").on(t.submittedAt).where(sql`archived_at is null and status = 'graded' and user_id is not null`),
+  ],
 );
 
 export type AnswerResponse =

@@ -1,0 +1,59 @@
+name: Database backup
+
+# Weekly pg_dump of production to the R2 bucket nirdeshona-backups (kept 90 days), and in the first week of
+# every month a restore drill: the dump is restored into an empty database on a throw-away Neon branch and every
+# table's row count is checked against the snapshot. Production is only read. Decision of 8 Dec 2026.
+on:
+  schedule:
+    - cron: "17 21 * * 6" # Saturday 21:17 UTC = Sunday 03:17 Dhaka
+  workflow_dispatch:
+    inputs:
+      drill:
+        description: Also run the restore drill
+        type: boolean
+        default: true
+
+concurrency:
+  group: backup
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      NEON_API_KEY: ${{ secrets.NEON_API_KEY }}
+      NEON_DATABASE_URL: ${{ secrets.NEON_DATABASE_URL }}
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+
+      # pg_dump must be at least as new as the server: the newest client from the PostgreSQL apt repository.
+      - name: PostgreSQL client
+        run: |
+          sudo install -d /usr/share/postgresql-common/pgdg
+          sudo curl -fsSL -o /usr/share/postgresql-common/pgdg/apt.postgresql.org.asc https://www.postgresql.org/media/keys/ACCC4CF8.asc
+          echo "deb [signed-by=/usr/share/postgresql-common/pgdg/apt.postgresql.org.asc] https://apt.postgresql.org/pub/repos/apt $(lsb_release -cs)-pgdg main" | sudo tee /etc/apt/sources.list.d/pgdg.list
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq postgresql-client-18 || sudo apt-get install -y -qq postgresql-client-17
+          v=$(ls /usr/lib/postgresql | sort -n | tail -1)
+          echo "/usr/lib/postgresql/$v/bin" >> "$GITHUB_PATH"
+
+      - name: Dump production to R2
+        run: node scripts/backup/backup.mjs dump
+
+      - name: Restore drill
+        if: github.event_name == 'schedule' || inputs.drill
+        run: |
+          if [ "${{ github.event_name }}" = "schedule" ] && [ "$(date -u +%d)" -gt 7 ]; then echo "Not the first week of the month: no drill."; exit 0; fi
+          node scripts/backup/backup.mjs drill

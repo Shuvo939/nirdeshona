@@ -78,6 +78,17 @@ export async function getObject(kind: BucketKind, key: string) {
   return bucket(kind).get(key);
 }
 
+/** A small text file (JSON archives) with metadata such as its checksum. */
+export async function putText(kind: BucketKind, key: string, text: string, mime: string, meta: Record<string, string> = {}): Promise<void> {
+  await bucket(kind).put(key, text, { httpMetadata: { contentType: mime }, customMetadata: meta });
+}
+
+/** The file's text, or null when it doesn't exist. */
+export async function getText(kind: BucketKind, key: string): Promise<string | null> {
+  const obj = await bucket(kind).get(key);
+  return obj ? obj.text() : null;
+}
+
 export async function deleteObject(kind: BucketKind, key: string): Promise<void> {
   await bucket(kind).delete(key);
 }

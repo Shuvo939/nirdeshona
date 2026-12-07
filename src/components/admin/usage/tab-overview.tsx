@@ -4,6 +4,7 @@ import type { ReactNode } from "react";
 import Link from "@/components/ui/link";
 import { aiUsage } from "@/lib/admin/ai-usage";
 import { cloudflareBillOf, neonBillOf } from "@/lib/admin/bill";
+import { BUDGET, budgetAlert } from "@/lib/admin/budget";
 import { NEON, RESEND } from "@/lib/admin/pricing";
 import { appUsage, type CloudflareUsage, cloudflareUsage, type NeonUsage, neonUsage, resendPlan, type Source } from "@/lib/admin/usage";
 import { getAutopilot } from "@/lib/autopilot/run";
@@ -27,7 +28,8 @@ export async function OverviewTab({ base }: { base: string }) {
   const resendCost = RESEND[resend.id].price;
   const soFar = (neonBill?.soFar ?? 0) + (cfBill?.soFar ?? 0) + resendCost;
   const projected = (neonBill?.projected ?? 0) + (cfBill?.projected ?? 0) + resendCost;
-  const alerts = buildAlerts(cf, neon, app, resend.id);
+  const overBudget = neon.ok || cf.ok ? budgetAlert(projected) : null;
+  const alerts = [...(overBudget ? [overBudget] : []), ...buildAlerts(cf, neon, app, resend.id)];
   const prod = neon.ok ? (neon.data.computes.find((c) => c.branch === "production" || c.branch === "main") ?? neon.data.computes[0]) : null;
   const today = cf.ok ? cf.data.days[cf.data.days.length - 1] : undefined;
   const aiCalls = ai.ok ? ai.data.providers.reduce((s, p) => s + p.calls, 0) : 0;
@@ -46,6 +48,9 @@ export async function OverviewTab({ base }: { base: string }) {
             <p className="mt-2 text-4xl font-bold tabular-nums sm:text-5xl">{usd(soFar)}</p>
             <p className="mt-1 text-sm opacity-75">
               so far · on track for <b className="text-background opacity-100">{usd(projected)}</b> by the end of the period
+            </p>
+            <p className="mt-1 text-xs opacity-60">
+              Budget: warning at {usd(BUDGET.alertUsd)}, review at {usd(BUDGET.reviewUsd)} (AI, domain and payments not included)
             </p>
           </div>
           <ul className="grid grid-cols-2 gap-2 sm:grid-cols-4 lg:grid-cols-2 xl:grid-cols-4">
