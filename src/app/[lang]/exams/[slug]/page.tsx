@@ -10,7 +10,7 @@ import { UserAvatar } from "@/components/ui/user-avatar";
 import { getSessionUser } from "@/lib/auth/session";
 import { getExamBySlug } from "@/lib/content/queries";
 import { humanDuration } from "@/lib/exam/format";
-import { isExamOpen } from "@/lib/exam/service";
+import { isExamOpen, guestAllowed } from "@/lib/exam/service";
 import { examOverview, examStats, leaderboard, myAttemptsAt } from "@/lib/exam/stats";
 import { findOpenAttempt } from "@/lib/exam/view";
 import { formatDate, formatNumber, isLocale, type Locale } from "@/lib/i18n/config";
@@ -91,7 +91,18 @@ export default async function ExamPage({ params }: PageProps<"/[lang]/exams/[slu
               {overview.negative > 0 ? `${t.exams.negativeNote} (−${formatNumber(overview.negative, locale)})` : t.exams.noNegative}
             </p>
             <div className="flex flex-wrap items-center gap-3">
-              {!user ? (
+              {!user && open && guestAllowed(exam) ? (
+                // Open to guests: start right away, or log in first so the result is kept.
+                <div className="flex w-full flex-col gap-2">
+                  <div className="flex flex-wrap items-center gap-3">
+                    <StartExamButton examId={exam.id} locale={locale} label={t.exams.startAsGuest} errorLabel={t.auth.error} />
+                    <Link href={href(locale, `/login?next=${encodeURIComponent(self)}`)} className="inline-flex rounded-full border border-border px-5 py-3 font-semibold">
+                      {t.exams.loginToSave}
+                    </Link>
+                  </div>
+                  <p className="text-sm text-muted-foreground">{t.exams.guestNote}</p>
+                </div>
+              ) : !user ? (
                 <Link href={href(locale, `/login?next=${encodeURIComponent(self)}`)} className="inline-flex rounded-full bg-primary px-6 py-3 font-semibold text-primary-foreground">
                   {t.exams.loginToStart}
                 </Link>

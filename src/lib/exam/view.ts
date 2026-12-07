@@ -6,6 +6,7 @@ import { db } from "@/lib/db";
 import { answerKeys, attemptAnswers, examAttempts, exams, questionBookmarks, questionOptions, questions, rubrics, type AnswerResponse } from "@/lib/db/schema";
 
 import { isFail, liveEnabled, withLive, type LiveAnswer } from "./live";
+import { isGuest, ownerWhere } from "./owner";
 import { forgetPaper, getPaper } from "./paper";
 import { finalizeAttempts, GRACE_MS } from "./service";
 
@@ -43,7 +44,7 @@ async function attemptRow(attemptId: string, userId: string) {
     .select({ attempt: examAttempts, exam: exams })
     .from(examAttempts)
     .innerJoin(exams, eq(exams.id, examAttempts.examId))
-    .where(and(eq(examAttempts.id, attemptId), eq(examAttempts.userId, userId)));
+    .where(and(eq(examAttempts.id, attemptId), ownerWhere(userId)));
   return row ?? null;
 }
 
@@ -153,7 +154,7 @@ async function finishedView(row: Row, userId: string) {
     finished && ids.length
       ? db.select({ questionId: rubrics.questionId, modelAnswer: rubrics.modelAnswer, version: rubrics.version }).from(rubrics).where(inArray(rubrics.questionId, ids)).orderBy(desc(rubrics.version))
       : none,
-    finished && ids.length ? db.select({ q: questionBookmarks.questionId }).from(questionBookmarks).where(and(eq(questionBookmarks.userId, userId), inArray(questionBookmarks.questionId, ids))) : none,
+    finished && ids.length && !isGuest(userId) ? db.select({ q: questionBookmarks.questionId }).from(questionBookmarks).where(and(eq(questionBookmarks.userId, userId), inArray(questionBookmarks.questionId, ids))) : none,
   ]);
   const parentIds = [...new Set(qs.map((q) => q.parentId).filter((x): x is string => !!x))];
   const parents = parentIds.length ? await db.select({ id: questions.id, stem: questions.stem }).from(questions).where(inArray(questions.id, parentIds)) : [];

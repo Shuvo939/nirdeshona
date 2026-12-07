@@ -241,6 +241,7 @@ const ExamInput = z
     maxAttempts: z.string().optional().transform((v) => (v ? Math.max(1, Number(v)) : null)),
     shuffleQuestions: z.preprocess((v) => v === "on", z.boolean()),
     shuffleOptions: z.preprocess((v) => v === "on", z.boolean()),
+    guestAccess: z.preprocess((v) => v === "on", z.boolean()),
   })
   .superRefine((e, ctx) => {
     if (e.mode === "live") {
@@ -271,7 +272,8 @@ export async function saveExam(_p: ActionState, form: FormData): Promise<ActionS
       : [{ n: 0 }];
     if (n === 0) return { error: "Add questions before opening the exam (save it as draft first)." };
   }
-  const values = { ...e, slug, description: e.description || null, updatedAt: new Date() };
+  // Guests may take practice exams only.
+  const values = { ...e, guestAccess: e.mode === "practice" && e.guestAccess, slug, description: e.description || null, updatedAt: new Date() };
   let id = given;
   if (id) await db.update(exams).set(values).where(eq(exams.id, id));
   else [{ id }] = await db.insert(exams).values({ ...values, createdBy: user.id }).returning({ id: exams.id });

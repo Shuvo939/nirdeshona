@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-import { getSessionUserId } from "@/lib/auth/session";
+import { attemptActor } from "@/lib/exam/guest";
 import { saveProgressBatch } from "@/lib/exam/service";
 import { errorResponse, json, sameOrigin } from "@/lib/http";
 
@@ -26,7 +26,7 @@ const Body = z.union([Item, z.object({ items: z.array(Item).min(1).max(200) })])
 // answers go to the attempt's Durable Object (lib/exam/live.ts).
 export async function POST(req: Request, ctx: RouteContext<"/api/attempts/[attemptId]/answer">) {
   if (!sameOrigin(req)) return json({ error: "forbidden" }, 403);
-  const userId = await getSessionUserId();
+  const userId = await attemptActor(req);
   if (!userId) return json({ error: "unauthorized" }, 401);
   const parsed = Body.safeParse(await req.json().catch(() => null));
   if (!parsed.success) return json({ error: "invalid" }, 400);

@@ -1,6 +1,6 @@
 import "server-only";
 
-import { and, desc, eq, inArray, lt, or, sql } from "drizzle-orm";
+import { and, desc, eq, inArray, isNull, lt, or, sql } from "drizzle-orm";
 import { after } from "next/server";
 
 import { completeJson, configuredProviders } from "@/lib/ai";
@@ -22,6 +22,7 @@ import { bindings } from "@/lib/env";
 import { buildPrompt, parseOutcome, PROMPT_VERSION } from "@/lib/grading/ai-grader";
 import { gradeAttempt } from "./grade-attempt";
 import { isFail, liveEnabled, liveStore, withLive } from "./live";
+import { ownerColumns, ownerOf, ownerWhere, isGuest, type Owner } from "./owner";
 import { getPaper } from "./paper";
 import { purgeUsedTokens } from "@/lib/captcha";
 import { flushViews, purgeViewHits } from "@/lib/views";
@@ -35,7 +36,7 @@ import { flushViews, purgeViewHits } from "@/lib/views";
 
 export class ExamError extends Error {
   constructor(
-    readonly code: "not_found" | "not_open" | "max_attempts" | "not_yours" | "closed" | "invalid",
+    readonly code: "not_found" | "not_open" | "max_attempts" | "not_yours" | "closed" | "invalid" | "login_required",
     message?: string,
   ) {
     super(message ?? code);
@@ -60,6 +61,11 @@ export function isExamOpen(exam: typeof exams.$inferSelect, now = new Date()): b
   return !!exam.startsAt && !!exam.endsAt && now >= exam.startsAt && now < exam.endsAt;
 }
 
+/** Exams that may be taken without signing in: practice exams the admin opened to guests. */
+export function guestAllowed(exam: Pick<typeof exams.$inferSelect, "guestAccess" | "mode" | "custom">): boolean {
+  return exam.guestAccess && exam.mode === "practice" && !exam.custom;
+}
+
 /* ------------------------------------------------------------------ start */
 
 /**
@@ -68,14 +74,16 @@ export function isExamOpen(exam: typeof exams.$inferSelect, now = new Date()): b
  * insert. On Workers the answers live in the attempt's Durable Object until submission, so no answer
  * rows are written here; elsewhere they are created up front as before.
  */
-export async function startAttempt(examId: string, userId: string) {
+export async function startAttempt(examId: string, userId: Owner) {
   const paper = await getPaper(examId);
   if (!paper) throw new ExamError("not_found");
   const { exam } = paper;
   if (!isExamOpen(exam)) throw new ExamError("not_open");
+  // Guests only where the exam allows it (practice exams; live exams rank signed-in students).
+  if (isGuest(userId) && !guestAllowed(exam)) throw new ExamError("login_required");
 
   // Earlier attempts: resume an unfinished one instead of starting another, and count them.
-  const mine = await db.select().from(examAttempts).where(and(eq(examAttempts.examId, examId), eq(examAttempts.userId, userId)));
+  const mine = await db.select().from(examAttempts).where(and(eq(examAttempts.examId, examId), ownerWhere(userId)));
   const open = mine.find((a) => a.status === "in_progress");
   if (open) {
     if (open.expiresAt.getTime() + GRACE_MS > Date.now()) return open;
@@ -104,7 +112,7 @@ export async function startAttempt(examId: string, userId: string) {
   const maxScore = answerable.reduce((s, a) => s + Number(a.marks), 0);
   const values = {
     examId,
-    userId,
+    ...ownerColumns(userId),
     attemptNo: Math.max(0, ...mine.map((a) => a.attemptNo)) + 1,
     startedAt: new Date(now),
     expiresAt: new Date(expires),
@@ -145,11 +153,11 @@ export async function saveProgressBatch(attemptId: string, userId: string, items
     return;
   }
   const [attempt] = await db
-    .select({ userId: examAttempts.userId, status: examAttempts.status, expiresAt: examAttempts.expiresAt, startedAt: examAttempts.startedAt })
+    .select({ userId: examAttempts.userId, guestId: examAttempts.guestId, status: examAttempts.status, expiresAt: examAttempts.expiresAt, startedAt: examAttempts.startedAt })
     .from(examAttempts)
     .where(eq(examAttempts.id, attemptId));
   if (!attempt) throw new ExamError("not_found");
-  if (attempt.userId !== userId) throw new ExamError("not_yours");
+  if (ownerOf(attempt) !== userId) throw new ExamError("not_yours");
   if (attempt.status !== "in_progress" || attempt.expiresAt.getTime() + GRACE_MS < Date.now()) throw new ExamError("closed");
   const cap = attempt.expiresAt.getTime() - attempt.startedAt.getTime();
   const now = new Date();
@@ -180,7 +188,7 @@ export async function logAttemptEvent(attemptId: string, userId: string, type: s
   await db
     .update(examAttempts)
     .set({ events: sql`${examAttempts.events} || ${JSON.stringify([{ at: new Date().toISOString(), type: type.slice(0, 40) }])}::jsonb` })
-    .where(and(eq(examAttempts.id, attemptId), eq(examAttempts.userId, userId), eq(examAttempts.status, "in_progress")));
+    .where(and(eq(examAttempts.id, attemptId), ownerWhere(userId), eq(examAttempts.status, "in_progress")));
 }
 
 /* ------------------------------------------------------------------ submit + grade */
@@ -196,9 +204,9 @@ export async function submitAttempt(attemptId: string, userId: string): Promise<
   if (live && !isFail(live)) return { status: "submitted" };
   if (live && live.error === "not_yours") throw new ExamError("not_yours");
 
-  const [row] = await db.select({ userId: examAttempts.userId, status: examAttempts.status }).from(examAttempts).where(eq(examAttempts.id, attemptId));
+  const [row] = await db.select({ userId: examAttempts.userId, guestId: examAttempts.guestId, status: examAttempts.status }).from(examAttempts).where(eq(examAttempts.id, attemptId));
   if (!row) throw new ExamError("not_found");
-  if (row.userId !== userId) throw new ExamError("not_yours");
+  if (ownerOf(row) !== userId) throw new ExamError("not_yours");
   if (row.status !== "in_progress") return { status: row.status };
   await finalizeAttempts([attemptId]);
   const [after] = await db.select({ status: examAttempts.status }).from(examAttempts).where(eq(examAttempts.id, attemptId));
@@ -295,7 +303,10 @@ export async function finalizeAttempts(attemptIds: string[]): Promise<{ done: st
             : null,
         };
       });
-    const graded = gradeAttempt(items, aiReady);
+    // Guest attempts: answers the rules can't mark wait ("pending", no AI call, no teacher queue)
+    // until the student signs in and saves the attempt (claimGuestAttempt).
+    const guest = !attempt.userId;
+    const graded = gradeAttempt(items, aiReady || guest);
     const records = graded.rows.map((r, i) => {
       const a = answers.get(r.questionId);
       return {
@@ -339,6 +350,7 @@ export async function finalizeAttempts(attemptIds: string[]): Promise<{ done: st
             returning id, question_id, status`)
         : [];
       const pending = [...written].filter((w) => w.status === "pending").map((w) => w.id);
+      if (guest) return [];
       if (pending.length) await tx.insert(gradingJobs).values(pending.map((answerId) => ({ answerId }))).onConflictDoNothing();
       return pending;
     });
@@ -364,6 +376,46 @@ export async function finalizeAttempts(attemptIds: string[]): Promise<{ done: st
     }),
   );
   return { done, failed };
+}
+
+/* ------------------------------------------------------------------ guests */
+
+/**
+ * A signed-in student keeps a result they got as a guest: the attempt moves to their account
+ * (counted against the exam's attempt limit) and answers waiting for AI grading are queued now.
+ */
+export async function claimGuestAttempt(attemptId: string, guest: Owner, userId: string): Promise<{ ok: true } | { error: "not_found" | "max_attempts" }> {
+  const [a] = await db
+    .select({ id: examAttempts.id, examId: examAttempts.examId, status: examAttempts.status, maxAttempts: exams.maxAttempts })
+    .from(examAttempts)
+    .innerJoin(exams, eq(exams.id, examAttempts.examId))
+    .where(and(eq(examAttempts.id, attemptId), ownerWhere(guest), isNull(examAttempts.userId)));
+  if (!a) return { error: "not_found" };
+  const mine = await db.select({ n: examAttempts.attemptNo }).from(examAttempts).where(and(eq(examAttempts.examId, a.examId), eq(examAttempts.userId, userId)));
+  if (a.maxAttempts && mine.length >= a.maxAttempts) return { error: "max_attempts" };
+  const pending = await db.transaction(async (tx) => {
+    const [moved] = await tx
+      .update(examAttempts)
+      .set({ userId, guestId: null, attemptNo: Math.max(0, ...mine.map((m) => m.n)) + 1 })
+      .where(and(eq(examAttempts.id, attemptId), isNull(examAttempts.userId)))
+      .returning({ id: examAttempts.id });
+    if (!moved) return null;
+    const rows = await tx.select({ id: attemptAnswers.id }).from(attemptAnswers).where(and(eq(attemptAnswers.attemptId, attemptId), eq(attemptAnswers.status, "pending")));
+    if (rows.length) await tx.insert(gradingJobs).values(rows.map((r) => ({ answerId: r.id }))).onConflictDoNothing();
+    return rows.map((r) => r.id);
+  });
+  if (pending === null) return { error: "not_found" };
+  if (pending.length) await enqueueGrading(pending);
+  return { ok: true };
+}
+
+/** Guest attempts nobody saved are removed after a week (their answers go with them). */
+export async function purgeGuestAttempts(days: number) {
+  const gone = await db
+    .delete(examAttempts)
+    .where(and(isNull(examAttempts.userId), lt(examAttempts.startedAt, new Date(Date.now() - days * 86_400_000))))
+    .returning({ id: examAttempts.id });
+  return gone.length;
 }
 
 export async function enqueueGrading(answerIds: string[]) {
@@ -405,7 +457,7 @@ export async function recomputeAttempt(attemptId: string) {
     .where(and(eq(examAttempts.id, attemptId), inArray(examAttempts.status, ["submitted", "grading", "graded"])));
 
   // Written answers finished grading in the background: tell the student.
-  if (before?.status === "grading" && agg.pending === 0) {
+  if (before?.status === "grading" && agg.pending === 0 && before.userId) {
     const [exam] = await db.select({ title: exams.title, locale: exams.locale, publishAt: exams.resultPublishAt }).from(exams).where(eq(exams.id, before.examId));
     const en = exam?.locale === "en";
     // Live exams with a later publish time stay quiet until results are public.
@@ -528,10 +580,11 @@ export async function runMaintenance() {
     await enqueueGrading(stuck.map((s) => s.answerId));
   }
   await purgeUsedTokens().catch(() => {});
+  const guestsPurged = await purgeGuestAttempts(7).catch(() => 0);
   await purgeViewHits().catch(() => {});
   const views = await flushViews().catch((err) => {
     console.error("[views] flush failed", err);
     return -1;
   });
-  return { autoSubmitted: finalized.done.length, requeued: stuck.length, views };
+  return { guestsPurged, autoSubmitted: finalized.done.length, requeued: stuck.length, views };
 }

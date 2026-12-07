@@ -34,7 +34,7 @@ export const json = (data: unknown, status = 200) => NextResponse.json(data, { s
 
 export function errorResponse(err: unknown) {
   if (err instanceof ExamError) {
-    const status = err.code === "not_found" ? 404 : err.code === "not_yours" ? 403 : err.code === "invalid" ? 400 : 409;
+    const status = err.code === "not_found" ? 404 : err.code === "not_yours" ? 403 : err.code === "login_required" ? 401 : err.code === "invalid" ? 400 : 409;
     return json({ error: err.code }, status);
   }
   console.error(err);
