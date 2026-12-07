@@ -48,3 +48,9 @@ next-env.d.ts
 .wrangler
 .dev.vars*
 cloudflare-env.d.ts
+
+# Load test (generated in CI)
+wrangler.staging.jsonc
+scripts/loadtest/loadgen/wrangler.jsonc
+scripts/loadtest/plan.json
+scripts/loadtest/report.json
