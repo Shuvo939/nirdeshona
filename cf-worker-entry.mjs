@@ -244,6 +244,14 @@ export class ExamAttempt extends DurableObject {
 // Staff edits show up within EDGE_TTL (pages are also revalidated by Next as before).
 const EDGE_TTL = 180;
 const NO_EDGE = /^\/(?:api|_next|__)|^\/(?:bn|en)\/(?:admin|dashboard|account|login|signup|forgot-password|reset-password|verify-login|welcome|search)(?:\/|$)|\/(?:attempt|learn|quiz|certificates)(?:\/|$)/;
+// Dynamic pages (they read searchParams, so Next sends no-store) whose HTML is still the same for
+// every visitor: the exams and courses lists. Anything about the viewer loads in the browser.
+const SHARED_EDGE = /^\/(?:bn|en)\/(?:exams|courses)\/?$/;
+// Public profiles differ only for signed-in viewers (report button, own profile, staff view of a
+// banned account), so they are cached and served for anonymous visitors only.
+const ANON_EDGE = /^\/(?:bn|en)\/u\/[^/]+\/?$/;
+// The only cookies such a page may set: src/proxy.ts's, which proxyCookies() recreates on a hit.
+const PROXY_COOKIE = /^(?:nd_locale|nd\.in)=/;
 const SESSION_COOKIES = ["nd.session_token", "__Secure-nd.session_token"]; // lib/auth/cookies.ts
 const HINT = "nd.in";
 const LOCALE = "nd_locale"; // lib/i18n/config.ts
@@ -283,6 +291,12 @@ async function edgeFetch(request, env, ctx) {
     !NO_EDGE.test(url.pathname) &&
     /^\/(?:bn|en)(?:\/|$)/.test(url.pathname);
   if (!eligible) return handler.fetch(request, env, ctx);
+  const shared = SHARED_EDGE.test(url.pathname);
+  const anonOnly = ANON_EDGE.test(url.pathname);
+  if (anonOnly) {
+    const c = readCookies(request);
+    if (SESSION_COOKIES.some((n) => c[n])) return handler.fetch(request, env, ctx);
+  }
 
   const version = env.CF_VERSION_METADATA?.id ?? "local";
   const keyUrl = new URL(url);
@@ -301,7 +315,10 @@ async function edgeFetch(request, env, ctx) {
 
   const res = await handler.fetch(request, env, ctx);
   const cc = res.headers.get("cache-control") || "";
-  const storable = res.status === 200 && /s-maxage=\d+/.test(cc) && !/private|no-store|no-cache/.test(cc) && (res.headers.get("content-type") || "").includes("text/html");
+  const html = res.status === 200 && (res.headers.get("content-type") || "").includes("text/html");
+  const isr = /s-maxage=\d+/.test(cc) && !/private|no-store|no-cache/.test(cc);
+  const onlyProxyCookies = () => (res.headers.getSetCookie?.() ?? []).every((c) => PROXY_COOKIE.test(c));
+  const storable = html && (isr || ((shared || anonOnly) && onlyProxyCookies()));
   if (!storable) return res;
   // The copy we keep must not carry cookies meant for this visitor.
   const copy = new Response(res.clone().body, res);
