@@ -4,6 +4,7 @@ import { and, count, desc, eq, isNotNull, isNull } from "drizzle-orm";
 
 import { db } from "@/lib/db";
 import { notifications } from "@/lib/db/schema";
+import { addUnread, setUnread } from "@/lib/counters/user-state";
 
 export type NotificationKind = "comment_reply" | "result_ready" | "message" | "system";
 
@@ -11,6 +12,7 @@ export type NotificationKind = "comment_reply" | "result_ready" | "message" | "s
 export async function notify(userId: string, n: { kind: NotificationKind; title: string; body?: string | null; href?: string | null }) {
   try {
     await db.insert(notifications).values({ userId, kind: n.kind, title: n.title.slice(0, 200), body: n.body?.slice(0, 300) ?? null, href: n.href ?? null });
+    await addUnread(userId, 1);
   } catch (err) {
     console.warn("[notify]", err instanceof Error ? err.message : err);
   }
@@ -31,14 +33,21 @@ export function listNotifications(userId: string, limit = 30) {
 
 export async function markAllRead(userId: string) {
   await db.update(notifications).set({ readAt: new Date() }).where(and(eq(notifications.userId, userId), isNull(notifications.readAt)));
+  await setUnread(userId, 0);
 }
 
 export async function markRead(userId: string, id: string) {
-  await db.update(notifications).set({ readAt: new Date() }).where(and(eq(notifications.userId, userId), eq(notifications.id, id), isNull(notifications.readAt)));
+  const done = await db
+    .update(notifications)
+    .set({ readAt: new Date() })
+    .where(and(eq(notifications.userId, userId), eq(notifications.id, id), isNull(notifications.readAt)))
+    .returning({ id: notifications.id });
+  await addUnread(userId, -done.length);
 }
 
 export async function removeNotification(userId: string, id: string) {
-  await db.delete(notifications).where(and(eq(notifications.userId, userId), eq(notifications.id, id)));
+  const gone = await db.delete(notifications).where(and(eq(notifications.userId, userId), eq(notifications.id, id))).returning({ readAt: notifications.readAt });
+  await addUnread(userId, -gone.filter((g) => !g.readAt).length);
 }
 
 /** Delete everything already read. */

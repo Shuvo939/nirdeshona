@@ -52,17 +52,23 @@
   // Durable Objects (cf-worker-entry.mjs):
   //   ViewBuffer  — view counter buffer; views are written to Postgres hourly.
   //   ExamAttempt — one per running exam attempt: answers, flags and the server deadline (alarm auto-submits).
+  // Request analytics (cf-worker-entry.mjs → record); queried on /admin/usage with CF_ANALYTICS_TOKEN.
+  "analytics_engine_datasets": [{ "binding": "ANALYTICS", "dataset": "nirdeshona_events" }],
   "durable_objects": {
     "bindings": [
       { "name": "VIEW_BUFFER", "class_name": "ViewBuffer" },
       { "name": "EXAM_ATTEMPT", "class_name": "ExamAttempt" },
-      { "name": "OPS_STORE", "class_name": "OpsStore" }
+      { "name": "OPS_STORE", "class_name": "OpsStore" },
+      { "name": "USER_STATE", "class_name": "UserState" },
+      { "name": "POST_STATS", "class_name": "PostStats" },
+      { "name": "EXAM_BOARD", "class_name": "ExamBoard" }
     ]
   },
   "migrations": [
     { "tag": "v1", "new_sqlite_classes": ["ViewBuffer"] },
     { "tag": "v2", "new_sqlite_classes": ["ExamAttempt"] },
-    { "tag": "v3", "new_sqlite_classes": ["OpsStore"] }
+    { "tag": "v3", "new_sqlite_classes": ["OpsStore"] },
+    { "tag": "v4", "new_sqlite_classes": ["UserState", "PostStats", "ExamBoard"] }
   ],
   // Workers rate limits (per Cloudflare location, approximate): see src/lib/edge.ts.
   "ratelimits": [

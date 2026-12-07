@@ -2,6 +2,7 @@ import "server-only";
 
 import { and, eq, sql } from "drizzle-orm";
 
+import { boardAvailable, boardRank, type BoardRow, boardTop, claimBoardSeed, recordResults, seedBoard } from "@/lib/counters/exam-board";
 import { db } from "@/lib/db";
 import { attemptAnswers, examAttempts, exams, subjects } from "@/lib/db/schema";
 
@@ -34,10 +35,64 @@ export async function examStats(examId: string): Promise<ExamStats> {
   };
 }
 
+/*
+ * Leaderboards and ranks are answered by the exam's Durable Object (lib/counters/exam-board.ts)
+ * once it is seeded, so 20,000 students opening their results don't each scan every attempt.
+ * Postgres answers until then, and the first caller fills the object.
+ */
+const BEST = (examId: string) => sql`
+  select distinct on (a.user_id) a.id, a.user_id, a.total_score, a.max_score,
+         (extract(epoch from (a.submitted_at - a.started_at)) * 1000)::bigint as time_ms
+  from exam_attempts a
+  where a.exam_id = ${examId} and a.status = 'graded' and a.submitted_at is not null and a.user_id is not null
+  order by a.user_id, a.total_score desc, (a.submitted_at - a.started_at) asc`;
+
+async function ensureBoard(examId: string) {
+  if (!boardAvailable(examId) || !(await claimBoardSeed(examId))) return;
+  const rows = await db.execute<{ id: string; user_id: string; total_score: number; max_score: number; time_ms: number; name: string; image: string | null }>(sql`
+    with best as (${BEST(examId)})
+    select b.*, u.name, u.image from best b join users u on u.id = b.user_id`);
+  await seedBoard(
+    examId,
+    [...rows].map((r) => ({ user: r.user_id, attempt: r.id, name: shortName(r.name), image: r.image, score: Number(r.total_score), max: Number(r.max_score), time_ms: Number(r.time_ms) })),
+  );
+}
+
+/** Newly graded attempts → their exams' objects (finalize and re-grading call this). */
+export async function pushResults(attemptIds: string[]) {
+  if (!attemptIds.length || !boardAvailable("any")) return;
+  const rows = await db.execute<{ id: string; exam_id: string; user_id: string; total_score: number; max_score: number; time_ms: number; name: string; image: string | null; custom: boolean }>(sql`
+    select a.id, a.exam_id, a.user_id, a.total_score, a.max_score, e.custom, u.name, u.image,
+           (extract(epoch from (a.submitted_at - a.started_at)) * 1000)::bigint as time_ms
+    from exam_attempts a join exams e on e.id = a.exam_id join users u on u.id = a.user_id
+    where a.id in ${attemptIds} and a.status = 'graded' and a.submitted_at is not null`);
+  const byExam = new Map<string, BoardRow[]>();
+  for (const r of rows) {
+    if (r.custom) continue;
+    const list = byExam.get(r.exam_id) ?? [];
+    list.push({ user: r.user_id, attempt: r.id, name: shortName(r.name), image: r.image, score: Number(r.total_score), max: Number(r.max_score), time_ms: Number(r.time_ms) });
+    byExam.set(r.exam_id, list);
+  }
+  await Promise.all([...byExam].map(([examId, list]) => recordResults(examId, list)));
+}
+
+/** Competition ranking (1, 2, 2, 4) over rows already in board order. */
+function ranked(rows: BoardRow[]): LeaderRow[] {
+  let rank = 0;
+  return rows.map((r, i) => {
+    const prev = rows[i - 1];
+    if (!prev || prev.score !== r.score || prev.time_ms !== r.time_ms) rank = i + 1;
+    return { rank, userId: r.user, name: r.name, image: r.image, score: r.score, maxScore: r.max, timeMs: r.time_ms, attemptId: r.attempt };
+  });
+}
+
 export type LeaderRow = { rank: number; userId: string; name: string; image: string | null; score: number; maxScore: number; timeMs: number; attemptId: string };
 
 /** Best attempt per student: higher score first, then less time. Names are shortened for privacy. */
 export async function leaderboard(examId: string, limit = 10): Promise<LeaderRow[]> {
+  const top = await boardTop(examId, limit);
+  if (top) return ranked(top);
+  await ensureBoard(examId).catch((err) => console.warn("[exam] board seed", err));
   const rows = await db.execute<{ user_id: string; name: string; image: string | null; total_score: number; max_score: number; time_ms: number; id: string; rank: number }>(sql`
     with best as (
       select distinct on (a.user_id) a.id, a.user_id, a.total_score, a.max_score,
@@ -54,6 +109,9 @@ export async function leaderboard(examId: string, limit = 10): Promise<LeaderRow
 
 /** Where this attempt stands against every other student's best attempt. */
 export async function rankOf(examId: string, userId: string, score: number, timeMs: number): Promise<{ rank: number; of: number; percentile: number }> {
+  const fromBoard = await boardRank(examId, userId, score, timeMs);
+  if (fromBoard) return rankFrom(fromBoard);
+  await ensureBoard(examId).catch((err) => console.warn("[exam] board seed", err));
   const [r] = await db.execute<{ better: number; others: number }>(sql`
     with best as (
       select distinct on (user_id) user_id, total_score,
@@ -65,8 +123,12 @@ export async function rankOf(examId: string, userId: string, score: number, time
     select count(*) filter (where total_score > ${score} or (total_score = ${score} and time_ms < ${timeMs}))::int as better,
            count(*)::int as others
     from best`);
-  const of = (r?.others ?? 0) + 1;
-  const rank = (r?.better ?? 0) + 1;
+  return rankFrom({ better: r?.better ?? 0, others: r?.others ?? 0 });
+}
+
+function rankFrom(r: { better: number; others: number }) {
+  const of = r.others + 1;
+  const rank = r.better + 1;
   return { rank, of, percentile: of > 1 ? Math.round(((of - rank) / (of - 1)) * 100) : 100 };
 }
 

@@ -2,7 +2,8 @@ import { z } from "zod";
 
 import { getSessionUser } from "@/lib/auth/session";
 import { countThread } from "@/lib/community/comments";
-import { reactionSummary } from "@/lib/community/reactions";
+import { postSeed, reactionSummary, type ReactionSummary, summaryFrom } from "@/lib/community/reactions";
+import { readPostStats, seedPostStats } from "@/lib/counters/post-stats";
 import { guestCached } from "@/lib/edge";
 import { json } from "@/lib/http";
 
@@ -19,7 +20,16 @@ export async function GET(req: Request, ctx: RouteContext<"/api/articles/[id]/co
 async function counts(id: string) {
   if (!z.uuid().safeParse(id).success) return json({ error: "not_found" }, 404);
   const viewer = await getSessionUser();
-  const [total, reactions] = await Promise.all([countThread({ kind: "article", id }).catch(() => 0), reactionSummary(id, viewer?.id ?? null)]);
+  // Usually answered by the post's Durable Object without touching the database.
+  const cached = await readPostStats(id, viewer?.id ?? null);
+  if (cached) return reply(cached.comments, summaryFrom(cached));
+  const [total, reactions, seed] = await Promise.all([countThread({ kind: "article", id }).catch(() => null), reactionSummary(id, viewer?.id ?? null), postSeed(id).catch(() => null)]);
+  // Seed only from a complete, successful read.
+  if (seed && total !== null) await seedPostStats(id, seed.reactions, seed.saves, total);
+  return reply(total ?? 0, reactions);
+}
+
+function reply(total: number, reactions: ReactionSummary) {
   const res = json({ total, reactions });
   res.headers.set("cache-control", "private, no-store");
   return res;

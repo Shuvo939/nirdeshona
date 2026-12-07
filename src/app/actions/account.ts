@@ -10,6 +10,7 @@ import { actionUser, fieldErrors, type ActionState } from "@/lib/auth/action";
 import { ACCOUNT_HINT_COOKIE } from "@/lib/auth/cookies";
 import { getAuth } from "@/lib/auth/server";
 import { roleAtLeast } from "@/lib/auth/session";
+import { setOnboarded } from "@/lib/counters/user-state";
 import { db } from "@/lib/db";
 import { accounts, media, profiles, sessions, users } from "@/lib/db/schema";
 import { deleteObject } from "@/lib/storage/r2";
@@ -191,6 +192,7 @@ export async function saveOnboarding(input: z.input<typeof Onboarding>): Promise
     .insert(profiles)
     .values({ userId: user.id, ...values })
     .onConflictDoUpdate({ target: profiles.userId, set: values });
+  await setOnboarded(user.id);
   revalidatePath("/[lang]/dashboard", "page");
   return { ok: true };
 }
@@ -202,5 +204,6 @@ export async function skipOnboarding(): Promise<ActionState> {
     .insert(profiles)
     .values({ userId: user.id, onboardedAt: new Date() })
     .onConflictDoUpdate({ target: profiles.userId, set: { onboardedAt: new Date() } });
+  await setOnboarded(user.id);
   return { ok: true };
 }

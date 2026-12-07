@@ -89,6 +89,201 @@ export class OpsStore extends DurableObject {
   }
 }
 
+/*
+ * Read-mostly counters kept next to the data they describe, so busy pages don't wake Postgres.
+ * Postgres stays the source of truth: each object is filled ("seeded") from it once, then kept up
+ * to date by the code that writes to Postgres, and forgets itself after a while (SEED_TTL) so a
+ * missed update can't stay wrong for long. See src/lib/counters/*.ts.
+ */
+const SEED_TTL_MS = 6 * 3_600_000;
+
+class Seeded extends DurableObject {
+  constructor(ctx, env) {
+    super(ctx, env);
+    this.sql = ctx.storage.sql;
+    this.sql.exec("create table if not exists meta (key text primary key, value text)");
+  }
+  meta(key) {
+    return this.sql.exec("select value from meta where key = ?", key).toArray()[0]?.value ?? null;
+  }
+  setMeta(key, value) {
+    this.sql.exec("insert into meta (key, value) values (?, ?) on conflict (key) do update set value = excluded.value", key, value == null ? null : String(value));
+  }
+  isSeeded(ttl = SEED_TTL_MS) {
+    const at = Number(this.meta("seededAt") || 0);
+    return at > 0 && Date.now() - at < ttl;
+  }
+  markSeeded() {
+    this.setMeta("seededAt", Date.now());
+  }
+  /** Forget everything: the next reader seeds again from Postgres. */
+  reset() {
+    this.setMeta("seededAt", 0);
+    return true;
+  }
+}
+
+/** One per user: unread notifications and whether first-run onboarding is done (for /api/me). */
+export class UserState extends Seeded {
+  get() {
+    if (!this.isSeeded()) return { seeded: false };
+    return { seeded: true, unread: Number(this.meta("unread") || 0), onboarded: this.meta("onboarded") === "1" };
+  }
+  seed(unread, onboarded) {
+    this.setMeta("unread", Math.max(0, Number(unread) || 0));
+    this.setMeta("onboarded", onboarded ? "1" : "0");
+    this.markSeeded();
+    return true;
+  }
+  addUnread(delta) {
+    if (!this.isSeeded()) return false;
+    this.setMeta("unread", Math.max(0, Number(this.meta("unread") || 0) + Number(delta || 0)));
+    return true;
+  }
+  setUnread(n) {
+    if (!this.isSeeded()) return false;
+    this.setMeta("unread", Math.max(0, Number(n) || 0));
+    return true;
+  }
+  setOnboarded() {
+    if (this.isSeeded()) this.setMeta("onboarded", "1");
+    return true;
+  }
+}
+
+/** One per post (its thread id, shared by the Bangla and English versions): reactions, saves, comment count. */
+export class PostStats extends Seeded {
+  constructor(ctx, env) {
+    super(ctx, env);
+    this.sql.exec("create table if not exists reactions (user text primary key, kind text not null)");
+    this.sql.exec("create table if not exists saves (article text not null, user text not null, primary key (article, user))");
+  }
+  summary(userId, articleId) {
+    if (!this.isSeeded()) return { seeded: false };
+    const counts = {};
+    for (const r of this.sql.exec("select kind, count(*) as n from reactions group by kind").toArray()) counts[r.kind] = Number(r.n);
+    const mine = userId ? (this.sql.exec("select kind from reactions where user = ?", userId).toArray()[0]?.kind ?? null) : null;
+    const saved = userId && articleId ? this.sql.exec("select 1 from saves where article = ? and user = ?", articleId, userId).toArray().length > 0 : false;
+    return { seeded: true, counts, mine, saved, comments: Number(this.meta("comments") || 0) };
+  }
+  seed(reactions, saves, comments) {
+    this.sql.exec("delete from reactions");
+    this.sql.exec("delete from saves");
+    for (const r of reactions) this.sql.exec("insert or replace into reactions (user, kind) values (?, ?)", r.user, r.kind);
+    for (const s of saves) this.sql.exec("insert or ignore into saves (article, user) values (?, ?)", s.article, s.user);
+    this.setMeta("comments", Math.max(0, Number(comments) || 0));
+    this.markSeeded();
+    return true;
+  }
+  react(userId, kind) {
+    if (!this.isSeeded()) return false;
+    if (kind) this.sql.exec("insert into reactions (user, kind) values (?, ?) on conflict (user) do update set kind = excluded.kind", userId, kind);
+    else this.sql.exec("delete from reactions where user = ?", userId);
+    return true;
+  }
+  save(articleId, userId, saved) {
+    if (!this.isSeeded()) return false;
+    if (saved) this.sql.exec("insert or ignore into saves (article, user) values (?, ?)", articleId, userId);
+    else this.sql.exec("delete from saves where article = ? and user = ?", articleId, userId);
+    return true;
+  }
+  setComments(n) {
+    if (!this.isSeeded()) return false;
+    this.setMeta("comments", Math.max(0, Number(n) || 0));
+    return true;
+  }
+}
+
+/**
+ * One per exam: each student's best graded attempt (for the leaderboard and "your rank"), and
+ * live counters (attempts started and submitted). Seeded from Postgres; finalize and re-grading
+ * push every new result here.
+ */
+export class ExamBoard extends Seeded {
+  constructor(ctx, env) {
+    super(ctx, env);
+    this.sql.exec(
+      "create table if not exists best (user text primary key, attempt text not null, name text not null, image text, score real not null, max real not null, time_ms integer not null)",
+    );
+    this.sql.exec("create index if not exists best_order on best (score desc, time_ms asc)");
+  }
+  status() {
+    return { seeded: this.isSeeded(12 * 3_600_000), seeding: Date.now() - Number(this.meta("seedClaim") || 0) < 30_000 };
+  }
+  /** The first caller seeds; others use Postgres meanwhile (stops a crowd from all seeding at once). */
+  claimSeed() {
+    const s = this.status();
+    if (s.seeded || s.seeding) return false;
+    this.setMeta("seedClaim", Date.now());
+    return true;
+  }
+  seed(rows) {
+    this.sql.exec("delete from best");
+    for (const r of rows) this.put(r);
+    this.setMeta("seedClaim", 0);
+    this.markSeeded();
+    return true;
+  }
+  put(r) {
+    this.sql.exec(
+      "insert into best (user, attempt, name, image, score, max, time_ms) values (?, ?, ?, ?, ?, ?, ?) on conflict (user) do update set attempt = excluded.attempt, name = excluded.name, image = excluded.image, score = excluded.score, max = excluded.max, time_ms = excluded.time_ms",
+      r.user,
+      r.attempt,
+      r.name,
+      r.image ?? null,
+      Number(r.score),
+      Number(r.max),
+      Math.max(0, Math.round(Number(r.time_ms) || 0)),
+    );
+  }
+  /** New or changed results. A lower score for the attempt that was someone's best means re-seeding. */
+  record(rows) {
+    if (!this.isSeeded(12 * 3_600_000)) return false;
+    for (const r of rows) {
+      const cur = this.sql.exec("select attempt, score, time_ms from best where user = ?", r.user).toArray()[0];
+      const better = !cur || r.score > cur.score || (r.score === cur.score && r.time_ms < cur.time_ms);
+      if (cur && cur.attempt === r.attempt && !better && (r.score !== cur.score || r.time_ms !== cur.time_ms)) {
+        this.reset();
+        return false;
+      }
+      if (better || (cur && cur.attempt === r.attempt)) this.put(r);
+    }
+    return true;
+  }
+  top(limit) {
+    if (!this.isSeeded(12 * 3_600_000)) return null;
+    return this.sql
+      .exec("select user, attempt, name, image, score, max, time_ms from best order by score desc, time_ms asc limit ?", Math.min(100, limit || 10))
+      .toArray();
+  }
+  rank(userId, score, timeMs) {
+    if (!this.isSeeded(12 * 3_600_000)) return null;
+    const r = this.sql
+      .exec(
+        "select count(*) filter (where score > ? or (score = ? and time_ms < ?)) as better, count(*) as others from best where user <> ?",
+        score,
+        score,
+        timeMs,
+        userId,
+      )
+      .toArray()[0];
+    return { better: Number(r?.better ?? 0), others: Number(r?.others ?? 0) };
+  }
+  started() {
+    this.setMeta("started", Number(this.meta("started") || 0) + 1);
+    return true;
+  }
+  submitted(n) {
+    this.setMeta("submitted", Number(this.meta("submitted") || 0) + (Number(n) || 1));
+    return true;
+  }
+  live() {
+    const started = Number(this.meta("started") || 0);
+    const submitted = Number(this.meta("submitted") || 0);
+    return { started, submitted, active: Math.max(0, started - submitted), ranked: this.isSeeded(12 * 3_600_000) ? Number(this.sql.exec("select count(*) as n from best").toArray()[0]?.n ?? 0) : null };
+  }
+}
+
 const EXAM_GRACE_MS = 30_000; // same as GRACE_MS in src/lib/exam/service.ts
 const RESEND_MS = 10 * 60_000;
 const MAX_SENDS = 12;
@@ -315,7 +510,7 @@ function proxyCookies(req, url) {
   return out;
 }
 
-async function edgeFetch(request, env, ctx) {
+async function edgeServe(request, env, ctx) {
   const url = new URL(request.url);
   const h = request.headers;
   const eligible =
@@ -366,6 +561,58 @@ async function edgeFetch(request, env, ctx) {
   const out = new Response(res.body, res);
   out.headers.set("x-edge-cache", "MISS");
   return out;
+}
+
+/*
+ * Request analytics (Workers Analytics Engine, dataset nirdeshona_events): one data point per page
+ * or API request — path with ids replaced, kind, edge-cache result, status, wall time, country,
+ * language and signed-in or not. No IP, user id or query string. Read on /admin/usage → Cloudflare.
+ * Writing is fire-and-forget and never slows or breaks a request.
+ */
+const UUID = /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/gi;
+function eventKind(request, url) {
+  const p = url.pathname;
+  if (p.startsWith("/api/internal") || p.startsWith("/_next") || p.startsWith("/cdn-cgi")) return null;
+  // High-frequency background calls (live-exam autosaves, view pings, the header's /api/me):
+  // their volume is already visible as Durable Object and Worker requests.
+  if (/^\/api\/(?:attempts\/[^/]+\/(?:answer|event)|view|me)\/?$/.test(p)) return null;
+  if (p.startsWith("/api/")) return "api";
+  if (/\.[a-z0-9]{2,5}$/i.test(p)) return null;
+  if (request.headers.get("rsc") || url.searchParams.has("_rsc")) return "nav";
+  if (/^\/(?:bn|en)(?:\/|$)/.test(p)) return "page";
+  return null;
+}
+function record(env, request, res, ms) {
+  try {
+    if (!env.ANALYTICS) return;
+    const url = new URL(request.url);
+    const kind = eventKind(request, url);
+    if (!kind) return;
+    const path = url.pathname.replace(UUID, ":id").replace(/\/\d+(?=\/|$)/g, "/:n").slice(0, 120);
+    const c = readCookies(request);
+    env.ANALYTICS.writeDataPoint({
+      indexes: [kind],
+      blobs: [
+        path,
+        kind,
+        res.headers.get("x-edge-cache") || "NONE",
+        request.cf?.country || "XX",
+        path.startsWith("/en") ? "en" : path.startsWith("/bn") ? "bn" : "-",
+        SESSION_COOKIES.some((n) => c[n]) ? "in" : "out",
+        request.method,
+      ],
+      doubles: [res.status, ms],
+    });
+  } catch {
+    /* analytics must never break a request */
+  }
+}
+
+async function edgeFetch(request, env, ctx) {
+  const started = Date.now();
+  const res = await edgeServe(request, env, ctx);
+  record(env, request, res, Date.now() - started);
+  return res;
 }
 
 const AUTOPILOT_CRON = "*/10 * * * *"; // wrangler.jsonc triggers

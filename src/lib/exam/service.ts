@@ -27,6 +27,8 @@ import { getPaper } from "./paper";
 import { purgeUsedTokens } from "@/lib/captcha";
 import { flushViews, purgeViewHits } from "@/lib/views";
 import { refreshExamSchedule } from "@/lib/autopilot/schedule";
+import { examStarted, examSubmitted } from "@/lib/counters/exam-board";
+import { pushResults } from "./stats";
 
 /*
  * Examination engine: start → autosave → submit → grade.
@@ -129,6 +131,7 @@ export async function startAttempt(examId: string, userId: Owner) {
         await tx.insert(attemptAnswers).values(answerable.map((a) => ({ attemptId: row.id, questionId: a.id, maxScore: Number(a.marks) })));
         return row;
       });
+  if (!exam.custom) await examStarted(examId);
   if (store) {
     // If this fails, the first autosave creates the object from Postgres (live.ts → hydrate).
     await liveStore(attempt.id)
@@ -257,6 +260,7 @@ export async function finalizeAttempts(attemptIds: string[]): Promise<{ done: st
   const aiReady = configuredProviders().length > 0;
   const done: string[] = [];
   const failed: string[] = [];
+  const closed: { id: string; examId: string }[] = [];
 
   const one = async (attempt: typeof examAttempts.$inferSelect) => {
     const store = liveStore(attempt.id);
@@ -356,6 +360,7 @@ export async function finalizeAttempts(attemptIds: string[]): Promise<{ done: st
       return pending;
     });
     if (pendingIds) await enqueueGrading(pendingIds);
+    if (pendingIds !== null) closed.push({ id: attempt.id, examId: attempt.examId });
     await store?.done().catch(() => {});
   };
 
@@ -376,6 +381,11 @@ export async function finalizeAttempts(attemptIds: string[]): Promise<{ done: st
       }
     }),
   );
+  // Live counters and the leaderboard objects (best-effort; Postgres already has everything).
+  const perExam = new Map<string, number>();
+  for (const c of closed) perExam.set(c.examId, (perExam.get(c.examId) ?? 0) + 1);
+  await Promise.all([...perExam].map(([examId, n]) => examSubmitted(examId, n)));
+  await pushResults(closed.map((c) => c.id)).catch((err) => console.warn("[exam] board", err));
   return { done, failed };
 }
 
@@ -456,6 +466,7 @@ export async function recomputeAttempt(attemptId: string) {
       gradedAt: agg.pending > 0 ? null : new Date(),
     })
     .where(and(eq(examAttempts.id, attemptId), inArray(examAttempts.status, ["submitted", "grading", "graded"])));
+  if (agg.pending === 0) await pushResults([attemptId]).catch((err) => console.warn("[exam] board", err));
 
   // Written answers finished grading in the background: tell the student.
   if (before?.status === "grading" && agg.pending === 0 && before.userId) {

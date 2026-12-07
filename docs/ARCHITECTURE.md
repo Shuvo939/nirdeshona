@@ -206,3 +206,22 @@ hand on /admin/usage pauses it for two hours. Settings, state and the decision l
 
 Every AI call attempt is logged in `ai_calls` (provider, model, latency, tokens, errors; no prompt text) for
 /admin/usage → AI; callers that must not wake the database pass `log: false`.
+
+## Counters on Durable Objects (`src/lib/counters`)
+
+Postgres is the source of truth; three DO classes keep read-mostly copies so busy reads skip it:
+- `UserState` (per user): unread notifications + onboarding flag for `/api/me` (every page view of a signed-in visitor).
+- `PostStats` (per article id): reaction counts, each reader's reaction, saves, comment count for `/api/articles/<id>/community`.
+  The Bangla and English versions share reactions, so writes update every version's object.
+- `ExamBoard` (per exam): each student's best graded attempt (leaderboard, "your rank") and live started/submitted counters
+  (`/api/exams/<id>/live`, the "Happening now" card on a running live exam).
+Each is seeded from Postgres on first read, updated by the code that writes to Postgres (notify, reactions, comments,
+finalize/re-grade), and forgets itself after 6–12 hours so a missed update can't stay wrong. Without the bindings
+(`next start`, tests) everything reads Postgres as before.
+
+## Request analytics (Workers Analytics Engine)
+
+`cf-worker-entry.mjs → record()` writes one data point per page, navigation or API request to `nirdeshona_events`
+(path with ids replaced, kind, edge-cache result, status, wall time, country, language, signed in or not — no IP, user
+or query string; live-exam autosaves, view pings and `/api/me` are skipped). /admin/usage → Cloudflare reads it through
+the SQL API with `CF_ANALYTICS_TOKEN`.
