@@ -130,10 +130,13 @@ await sql.end();
 // 6. Verdict and report.
 const ops = report.ops;
 const total = Object.values(ops).reduce((t, o) => t + o.n, 0);
-const failed = Object.values(ops).reduce((t, o) => t + o.failed, 0);
+// Sign-in's own per-IP limit (60 a minute) is expected to answer 429 here: every simulated student
+// shares the load generator's few addresses. Real students come from many.
+const ipLimited = ops["sign-in"]?.status?.["429"] ?? 0;
+const failed = Object.values(ops).reduce((t, o) => t + o.failed, 0) - ipLimited;
 const started = (ops.start?.n ?? 0) - (ops.start?.failed ?? 0);
 const checks = [
-  ["Requests that failed", `${failed} of ${total} (${total ? ((failed / total) * 100).toFixed(2) : 0}%)`, total > 0 && failed / total < 0.01],
+  ["Requests that failed", `${failed} of ${total} (${total ? ((failed / total) * 100).toFixed(2) : 0}%)${ipLimited ? ` · plus ${ipLimited} sign-ins stopped by the per-IP limit` : ""}`, total > 0 && failed / total < 0.01],
   ["Autosave p95", `${ops.autosave?.p95 ?? "—"} ms`, (ops.autosave?.p95 ?? Infinity) <= 1000],
   ["Start p95", `${ops.start?.p95 ?? "—"} ms`, (ops.start?.p95 ?? Infinity) <= 3000],
   ["Every started attempt is in the database", `${attempts.n} of ${started}`, attempts.n >= started],

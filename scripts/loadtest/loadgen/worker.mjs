@@ -24,6 +24,13 @@ const tokenFor = async (key, i) => hex(await hmac(key, `session:${i}`)).slice(0,
 
 const loadgen = {
   async fetch(req, env) {
+    try {
+      return await this.route(req, env);
+    } catch (err) {
+      return Response.json({ error: String(err?.stack || err).slice(0, 600) }, { status: 500 });
+    }
+  },
+  async route(req, env) {
     if (req.headers.get("x-loadtest-key") !== env.LOADTEST_KEY) return new Response("forbidden", { status: 403 });
     const url = new URL(req.url);
     if (req.method === "POST" && url.pathname === "/run") {
