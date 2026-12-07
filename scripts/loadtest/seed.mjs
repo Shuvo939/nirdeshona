@@ -79,7 +79,9 @@ try {
     status: "open",
     duration_minutes: DURATION,
     starts_at: startsAt,
-    ends_at: new Date(startsAt.getTime() + (SPREAD + 120) * 1000),
+    // A live exam's attempts end at ends_at at the latest (lib/exam/service.ts), so the window covers
+    // the last start plus the full duration.
+    ends_at: new Date(startsAt.getTime() + (SPREAD + 120 + DURATION * 60) * 1000),
     shuffle_questions: true,
     shuffle_options: true,
     max_attempts: 1,

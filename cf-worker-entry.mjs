@@ -570,12 +570,13 @@ async function edgeServe(request, env, ctx) {
  * Writing is fire-and-forget and never slows or breaks a request.
  */
 const UUID = /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/gi;
-function eventKind(request, url) {
+function eventKind(request, url, env) {
   const p = url.pathname;
   if (p.startsWith("/api/internal") || p.startsWith("/_next") || p.startsWith("/cdn-cgi")) return null;
   // High-frequency background calls (live-exam autosaves, view pings, the header's /api/me):
   // their volume is already visible as Durable Object and Worker requests.
-  if (/^\/api\/(?:attempts\/[^/]+\/(?:answer|event)|view|me)\/?$/.test(p)) return null;
+  // (Kept on the staging copy, where the load test compares them with what students saw.)
+  if (env.STAGING !== "1" && /^\/api\/(?:attempts\/[^/]+\/(?:answer|event)|view|me)\/?$/.test(p)) return null;
   if (p.startsWith("/api/")) return "api";
   if (/\.[a-z0-9]{2,5}$/i.test(p)) return null;
   if (request.headers.get("rsc") || url.searchParams.has("_rsc")) return "nav";
@@ -586,7 +587,7 @@ function record(env, request, res, ms) {
   try {
     if (!env.ANALYTICS) return;
     const url = new URL(request.url);
-    const kind = eventKind(request, url);
+    const kind = eventKind(request, url, env);
     if (!kind) return;
     const path = url.pathname.replace(UUID, ":id").replace(/\/\d+(?=\/|$)/g, "/:n").slice(0, 120);
     const c = readCookies(request);
@@ -632,7 +633,9 @@ export default {
 
   async queue(batch, env, ctx) {
     // Submitted exam attempts: the whole batch goes to Postgres in one call; only failures retry.
-    if (batch.queue === "nirdeshona-submit") {
+    // Matched by suffix so a copy with its own queue names (the staging load test) works the same.
+    const kind = batch.queue.replace(/^.*-/, "");
+    if (kind === "submit") {
       const ids = [...new Set(batch.messages.map((m) => m.body?.attemptId).filter(Boolean))];
       let failed = ids;
       try {
@@ -650,7 +653,7 @@ export default {
     }
     // Each message is handled on its own so one failure only retries that message.
     const path =
-      batch.queue === "nirdeshona-grading" ? "/api/internal/grade" : batch.queue === "nirdeshona-email" ? "/api/internal/email" : null;
+      kind === "grading" ? "/api/internal/grade" : kind === "email" ? "/api/internal/email" : null;
     if (!path) {
       batch.ackAll();
       return;

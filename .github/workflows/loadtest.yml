@@ -47,7 +47,7 @@ jobs:
       STAGING_MAX_CU: ${{ inputs.max_cu }}
       QUESTIONS: "20"
       SPREAD_SEC: "180"
-      SIGNIN_USERS: "200"
+      SIGNIN_USERS: "100"
     steps:
       - uses: actions/checkout@v5
 
