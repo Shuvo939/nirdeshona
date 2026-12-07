@@ -3,6 +3,7 @@ import "server-only";
 import { and, desc, eq, inArray } from "drizzle-orm";
 
 import { db } from "@/lib/db";
+import { archivedAnswers } from "./archive";
 import { answerKeys, attemptAnswers, examAttempts, exams, questionBookmarks, questionOptions, questions, rubrics, type AnswerResponse } from "@/lib/db/schema";
 
 import { isFail, liveEnabled, withLive, type LiveAnswer } from "./live";
@@ -148,7 +149,8 @@ async function finishedView(row: Row, userId: string) {
   const [qs, opts, answers, keys, models, saved] = await Promise.all([
     ids.length ? db.select().from(questions).where(inArray(questions.id, ids)) : none,
     ids.length ? db.select().from(questionOptions).where(inArray(questionOptions.questionId, ids)) : none,
-    db.select().from(attemptAnswers).where(eq(attemptAnswers.attemptId, attemptId)),
+    // Archived attempts (lib/exam/archive.ts) read their answers from the verified R2 file.
+    attempt.archivedAt ? archivedAnswers(attempt) : db.select().from(attemptAnswers).where(eq(attemptAnswers.attemptId, attemptId)),
     // After submission: the accepted answer / model answer and the student's saved questions.
     finished && ids.length ? db.select().from(answerKeys).where(inArray(answerKeys.questionId, ids)) : none,
     finished && ids.length

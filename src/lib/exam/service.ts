@@ -20,6 +20,7 @@ import {
 } from "@/lib/db/schema";
 import { bindings } from "@/lib/env";
 import { buildPrompt, parseOutcome, PROMPT_VERSION } from "@/lib/grading/ai-grader";
+import { runArchive } from "./archive";
 import { gradeAttempt } from "./grade-attempt";
 import { isFail, liveEnabled, liveStore, withLive } from "./live";
 import { ownerColumns, ownerOf, ownerWhere, isGuest, type Owner } from "./owner";
@@ -603,5 +604,10 @@ export async function runMaintenance() {
     console.error("[views] flush failed", err);
     return -1;
   });
-  return { guestsPurged, autoSubmitted: finalized.done.length, requeued: stuck.length, views };
+  // Old attempt details to R2 (only once an admin has turned it on; see lib/exam/archive.ts).
+  const archive = await runArchive().catch((err) => {
+    console.error("[archive] run failed", err);
+    return null;
+  });
+  return { guestsPurged, autoSubmitted: finalized.done.length, requeued: stuck.length, views, archive };
 }

@@ -6,10 +6,12 @@ import { z } from "zod";
 import { CU_STEPS, SUSPEND_STEPS, updateNeonCompute } from "@/lib/admin/usage";
 import { applyPending, getAutopilot, holdAutopilot, runAutopilot, saveAutopilotSettings } from "@/lib/autopilot/run";
 import { logActivity } from "@/lib/audit";
+import { restoreAttempt, runArchive, setArchiveEnabled } from "@/lib/exam/archive";
 import { actionUser, type ActionState } from "@/lib/auth/action";
 
 /*
- * Owner controls on /admin/usage (super admin only). Each call is logged. Nothing here deletes data.
+ * Owner controls on /admin/usage (super admin only). Each call is logged. Only the attempt archive removes rows,
+ * and only after their R2 copy is written and verified.
  */
 
 const Compute = z
@@ -88,6 +90,37 @@ export async function acceptAutopilot(): Promise<ActionState> {
   const res = await applyPending();
   if ("error" in res) return { error: res.error };
   await logActivity(me.id, "autopilot.apply", { type: "autopilot", id: "database" }, res.size);
+  revalidatePath("/[lang]/admin/usage", "page");
+  return { ok: true };
+}
+
+/* ------------------------------------------------------------------ attempt archive (lib/exam/archive.ts) */
+
+/** Turn the automatic archive of old attempt details on or off. */
+export async function setAttemptArchive(enabled: boolean): Promise<ActionState> {
+  const me = await actionUser("super_admin");
+  await setArchiveEnabled(enabled === true);
+  await logActivity(me.id, enabled ? "archive.enable" : "archive.disable", { type: "archive", id: "attempts" });
+  revalidatePath("/[lang]/admin/usage", "page");
+  return { ok: true };
+}
+
+/** One archive pass now (the 3-hourly cron does the same while it's on). */
+export async function runAttemptArchiveNow(): Promise<ActionState> {
+  const me = await actionUser("super_admin");
+  const run = await runArchive({ force: true });
+  await logActivity(me.id, "archive.run", { type: "archive", id: "attempts" }, run);
+  revalidatePath("/[lang]/admin/usage", "page");
+  return "off" in run ? { ok: true } : run.failed ? { error: `${run.archived} archived, ${run.failed} failed: ${run.errors[0] ?? ""}` } : { ok: true };
+}
+
+/** Bring an archived attempt's answers back into the database (complaint, review, re-mark). */
+export async function restoreArchivedAttempt(attemptId: string): Promise<ActionState> {
+  const me = await actionUser("super_admin");
+  if (!z.uuid().safeParse(attemptId).success) return { error: "That isn't an attempt id." };
+  const res = await restoreAttempt(attemptId).catch((e) => ({ ok: false as const, error: String(e instanceof Error ? e.message : e) }));
+  if (!res.ok) return { error: res.error === "not_found" ? "No attempt with that id." : res.error === "not_archived" ? "That attempt isn't archived." : res.error };
+  await logActivity(me.id, "archive.restore", { type: "exam_attempt", id: attemptId }, { answers: res.answers });
   revalidatePath("/[lang]/admin/usage", "page");
   return { ok: true };
 }

@@ -27,8 +27,8 @@ export function requireEnv(name: string): string {
 
 type Queue = { send(body: unknown, opts?: { delaySeconds?: number }): Promise<void>; sendBatch(msgs: { body: unknown }[]): Promise<void> };
 type R2Bucket = {
-  put(key: string, value: ArrayBuffer | ReadableStream | string, opts?: { httpMetadata?: { contentType?: string } }): Promise<unknown>;
-  get(key: string): Promise<{ body: ReadableStream; httpMetadata?: { contentType?: string }; size: number } | null>;
+  put(key: string, value: ArrayBuffer | ReadableStream | string, opts?: { httpMetadata?: { contentType?: string }; customMetadata?: Record<string, string> }): Promise<unknown>;
+  get(key: string): Promise<{ body: ReadableStream; httpMetadata?: { contentType?: string }; size: number; text(): Promise<string> } | null>;
   head(key: string): Promise<{ size: number; httpMetadata?: { contentType?: string } } | null>;
   delete(key: string | string[]): Promise<void>;
 };

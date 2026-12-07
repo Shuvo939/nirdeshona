@@ -1,15 +1,22 @@
-import { Database, HardDrive, SlidersHorizontal, Users } from "lucide-react";
+import { Archive, Database, HardDrive, SlidersHorizontal, Users } from "lucide-react";
 
+import { ArchiveControls } from "@/components/admin/archive-controls";
 import { ComputeControls, RefreshPagesButton } from "@/components/admin/compute-controls";
 import { neonBillOf } from "@/lib/admin/bill";
 import { NEON } from "@/lib/admin/pricing";
 import { appUsage, neonUsage } from "@/lib/admin/usage";
+import { archiveCounts, getArchiveSettings, lastArchiveRun } from "@/lib/exam/archive";
+import { LIVE_DAYS, PRACTICE_DAYS } from "@/lib/exam/archive-core";
 
 import { Bars, bytes, Card, CostTable, Meter, nf, PLAN_LABEL, Stat, State, usd, when } from "./parts";
 
 /** Database: Neon plan, usage and bill, manual size controls, what's inside Postgres. */
 export async function DatabaseTab() {
-  const [neon, app] = await Promise.all([neonUsage(), appUsage()]);
+  const [neon, app, archive] = await Promise.all([
+    neonUsage(),
+    appUsage(),
+    Promise.all([getArchiveSettings(), archiveCounts(), lastArchiveRun()]).catch(() => null),
+  ]);
   const now = new Date();
   const day = now.getUTCDate();
   const daysInMonth = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() + 1, 0)).getUTCDate();
@@ -109,6 +116,36 @@ export async function DatabaseTab() {
             </>
           )}
         </Card>
+
+        <section className="rounded-3xl border border-border bg-card p-4 sm:p-5 lg:col-span-2">
+          <header className="mb-3">
+            <h2 className="flex items-center gap-2 text-base font-semibold">
+              <Archive className="size-4" /> Attempt archive
+            </h2>
+            <p className="text-xs text-muted-foreground">
+              Answer details of practice attempts older than {PRACTICE_DAYS} days and live attempts older than {Math.round(LIVE_DAYS / 30)} months move to the private R2
+              bucket. Scores stay here. Each file is read back and its checksum matched before any row is removed; results still open normally.
+            </p>
+          </header>
+          {archive ? (
+            <>
+              <dl className="mb-3 grid grid-cols-3 gap-2 text-center text-sm">
+                <Stat k="Status" v={archive[0].enabled ? "On" : "Off"} />
+                <Stat k="Waiting" v={nf.format(archive[1].due)} />
+                <Stat k="Archived" v={nf.format(archive[1].archived)} />
+              </dl>
+              {archive[2] && (
+                <p className="mb-3 text-xs text-muted-foreground">
+                  Last pass {when(archive[2].at)}: {archive[2].archived} archived, {archive[2].skipped} skipped, {archive[2].failed} failed
+                  {archive[2].errors[0] ? ` — ${archive[2].errors[0]}` : ""}.
+                </p>
+              )}
+              <ArchiveControls enabled={archive[0].enabled} />
+            </>
+          ) : (
+            <p className="text-sm text-muted-foreground">Couldn&apos;t read the archive state.</p>
+          )}
+        </section>
 
         <Card icon={<Users className="size-5" />} title="People" plan="This month" detected source={app}>
           {(a) => (

@@ -134,6 +134,18 @@ Workers (`next dev`, `next start`, tests) the same functions fall back to the da
 5. **Result** — correct options, explanations and feedback appear only now (independent reads run in parallel).
 6. **Cron** — writes any attempt still in progress after its deadline (drains its object first), re-queues stuck jobs.
 
+### Archive and backups (decision of 8 Dec 2026)
+- **Attempt archive** (`lib/exam/archive.ts`): answer rows of graded practice attempts older than 90 days and live attempts
+  older than 12 months move to the private R2 bucket as `attempts/<year>/<month>/<attempt id>.json` (answers + their grading
+  results and reviews). Order: write → read back → SHA-256 matches → only then delete the rows. `exam_attempts` keeps
+  scores, layout and `archive_key` / `archive_sha256`; the result page reads archived answers from the verified file.
+  Runs in the 3-hourly maintenance cron once a super admin turns it on (Usage → Database), which also has "run once" and
+  restore-by-id. Question-usage stats only count answers still in Postgres.
+- **Backups** (`.github/workflows/backup.yml`, `scripts/backup/backup.mjs`): weekly `pg_dump` of production taken in one
+  repeatable-read snapshot together with every table's exact row count, stored in R2 `nirdeshona-backups/db/` for 90 days;
+  in the first week of each month the dump is restored into an empty database on a throw-away Neon branch and every row
+  count must match.
+
 ## 6. Cost notes
 
 Free tiers should cover the start: Workers (100k req/day), R2 (10 GB), Neon free, Resend 3k/mo.
