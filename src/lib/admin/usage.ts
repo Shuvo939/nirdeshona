@@ -24,7 +24,7 @@ import { neonPlan, type NeonMetrics, type PlanId } from "./pricing";
 
 export type Source<T> = { ok: true; data: T } | { ok: false; missing?: string[]; error?: string };
 
-async function getJson(url: string, init: RequestInit, ms = 8000): Promise<unknown> {
+export async function getJson(url: string, init: RequestInit, ms = 8000): Promise<unknown> {
   const ctrl = new AbortController();
   const t = setTimeout(() => ctrl.abort(), ms);
   try {
@@ -172,6 +172,30 @@ export async function cloudflareUsage(): Promise<Source<CloudflareUsage>> {
   }
 }
 
+/**
+ * Traffic in the last `minutes` (default 15), per minute: this site's Worker requests and Durable
+ * Object requests (live-exam saves). For the database autopilot. Analytics lag a minute or two.
+ */
+export async function cloudflareRecent(minutes = 15): Promise<{ rpm: number | null; doRpm: number | null }> {
+  const token = env("CF_ANALYTICS_TOKEN");
+  const account = env("CLOUDFLARE_ACCOUNT_ID");
+  if (!token || !account) return { rpm: null, doRpm: null };
+  const end = new Date();
+  const start = new Date(end.getTime() - minutes * 60_000);
+  const q = `query($a: string!, $s: Time!, $e: Time!) { viewer { accounts(filter: { accountTag: $a }) {
+    w: workersInvocationsAdaptive(limit: 100, filter: { scriptName: "nirdeshona", datetime_geq: $s, datetime_leq: $e }) { sum { requests } }
+    d: durableObjectsInvocationsAdaptiveGroups(limit: 100, filter: { datetime_geq: $s, datetime_leq: $e }) { sum { requests } }
+  } } }`;
+  try {
+    const acc = (await cfGraphql(token, q, { a: account, s: start.toISOString(), e: end.toISOString() })) as Record<string, { sum: { requests: number } }[]>;
+    const sum = (rows?: { sum: { requests: number } }[]) => (rows ?? []).reduce((t, r) => t + (r.sum?.requests ?? 0), 0);
+    return { rpm: sum(acc.w) / minutes, doRpm: acc.d ? sum(acc.d) / minutes : null };
+  } catch (err) {
+    console.warn("[usage] cloudflare recent:", err instanceof Error ? err.message : err);
+    return { rpm: null, doRpm: null };
+  }
+}
+
 /* ------------------------------------------------------------------ Neon */
 
 export type NeonUsage = {
@@ -183,7 +207,7 @@ export type NeonUsage = {
   transferBytes: number;
   storageBytes: number;
   /** Paid plans: billed metrics for this period, per day, and the last 24 hours' compute pace. */
-  billed: (NeonMetrics & { days: { date: string; cuHours: number }[]; cuHoursLast24h: number; hoursCovered: number }) | null;
+  billed: (NeonMetrics & { days: { date: string; cuHours: number }[]; hours: { at: string; cuHours: number }[]; cuHoursLast24h: number; hoursCovered: number }) | null;
   /** Why the billed metrics couldn't be read (the bill is then estimated from the project counters). */
   billedError: string | null;
   defaults: { minCu: number; maxCu: number };
@@ -218,12 +242,13 @@ async function neonBilled(key: string, org: string, project: string, periodStart
     restoreByteMonths: sum("instant_restore_bytes_month"),
     transferBytes: sum("public_network_transfer_bytes"),
     days: d.map((f) => ({ date: f.timeframe_start.slice(0, 10), cuHours: val(f, "compute_unit_seconds") / 3600 })),
+    hours: h.map((f) => ({ at: f.timeframe_start, cuHours: val(f, "compute_unit_seconds") / 3600 })).sort((a, b) => a.at.localeCompare(b.at)),
     cuHoursLast24h: h.reduce((s, f) => s + val(f, "compute_unit_seconds"), 0) / 3600,
     hoursCovered: Math.min(24, Math.max(1, (now.getTime() - new Date(periodStart).getTime()) / 3_600_000)),
   };
 }
 
-export async function neonUsage(): Promise<Source<NeonUsage>> {
+export async function neonUsage(opts: { billed?: boolean } = {}): Promise<Source<NeonUsage>> {
   const key = env("NEON_API_KEY");
   const project = env("NEON_PROJECT_ID");
   const missing = [!key && "NEON_API_KEY", !project && "NEON_PROJECT_ID"].filter(Boolean) as string[];
@@ -247,7 +272,7 @@ export async function neonUsage(): Promise<Source<NeonUsage>> {
     // Billed metrics exist on paid plans only; the free plan answers 403.
     let billedError: string | null = null;
     const billed =
-      plan !== "free" && pr.org_id
+      plan !== "free" && pr.org_id && opts.billed !== false
         ? await neonBilled(key!, String(pr.org_id), project!, period.start).catch((err) => {
             billedError = err instanceof Error ? err.message : String(err);
             console.warn("[usage] neon consumption:", billedError);

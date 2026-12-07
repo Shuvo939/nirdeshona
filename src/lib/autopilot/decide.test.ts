@@ -1,0 +1,90 @@
+import { describe, expect, it } from "vitest";
+
+import { cleanSettings, decide, DEFAULT_SETTINGS, type Signals } from "./decide";
+
+const set = { ...DEFAULT_SETTINGS, mode: "auto" as const };
+// 14:00 Dhaka
+const AT = "2026-12-07T08:00:00.000Z";
+const base = (over: Partial<Signals> = {}): Signals => ({
+  at: AT,
+  compute: { id: "ep-x", branch: "production", state: "active", minCu: 0.25, maxCu: 1, suspendSeconds: 0 },
+  cuHourly: [0.2, 0.2, 0.2],
+  rpm: 50,
+  doRpm: 0,
+  exams: [],
+  spentUsd: 3,
+  projectedUsd: 10,
+  lastChangeAt: null,
+  holdUntil: null,
+  ...over,
+});
+const inMin = (m: number) => new Date(new Date(AT).getTime() + m * 60_000).toISOString();
+
+describe("decide", () => {
+  it("keeps a normal day as it is", () => {
+    const d = decide(base(), set);
+    expect(d.change).toBe(false);
+    expect([d.minCu, d.maxCu]).toEqual([0.25, 1]);
+  });
+
+  it("warms up before a big live exam", () => {
+    const d = decide(base({ exams: [{ id: "e", startsAt: inMin(30), endsAt: inMin(60), durationMinutes: 30, expected: 800 }] }), set);
+    expect(d.change).toBe(true);
+    expect(d.direction).toBe("up");
+    expect([d.minCu, d.maxCu]).toEqual([0.5, 2]);
+  });
+
+  it("ignores an exam that is hours away", () => {
+    expect(decide(base({ exams: [{ id: "e", startsAt: inMin(180), endsAt: null, durationMinutes: 30, expected: 800 }] }), set).change).toBe(false);
+  });
+
+  it("scales up on high measured load but never above the ceiling", () => {
+    const d = decide(base({ compute: { id: "ep-x", branch: "p", state: "active", minCu: 0.25, maxCu: 2, suspendSeconds: 0 }, cuHourly: [1.8, 1.9, 1.9] }), set);
+    expect(d.maxCu).toBe(2);
+    expect(d.change).toBe(false);
+  });
+
+  it("scales down one step only when it has been quiet", () => {
+    const big = { id: "ep-x", branch: "p", state: "active", minCu: 0.5, maxCu: 2, suspendSeconds: 0 };
+    const quiet = decide(base({ compute: big, cuHourly: [0.3, 0.2, 0.2] }), set);
+    expect(quiet.direction).toBe("down");
+    expect(quiet.maxCu).toBe(1);
+    const busy = decide(base({ compute: big, cuHourly: [1.2, 1.2, 1.2] }), set);
+    expect(busy.maxCu).toBe(2);
+  });
+
+  it("waits an hour after a change before going down", () => {
+    const d = decide(base({ compute: { id: "ep-x", branch: "p", state: "idle", minCu: 0.25, maxCu: 2, suspendSeconds: 0 }, cuHourly: [0, 0, 0], lastChangeAt: inMin(-20) }), set);
+    expect(d.maxCu).toBe(2);
+  });
+
+  it("holds at the everyday size when over budget, unless an exam runs", () => {
+    const hot = base({ cuHourly: [0.9, 0.9, 0.9], projectedUsd: 40 });
+    expect(decide(hot, set).maxCu).toBe(1);
+    const exam = decide({ ...hot, exams: [{ id: "e", startsAt: inMin(-10), endsAt: inMin(20), durationMinutes: 30, expected: 50 }] }, set);
+    expect(exam.maxCu).toBe(2);
+  });
+
+  it("respects a manual hold", () => {
+    const d = decide(base({ cuHourly: [0.95, 0.95, 0.95], holdUntil: inMin(30) }), set);
+    expect(d.change).toBe(false);
+  });
+
+  it("offers the AI only safe alternatives", () => {
+    const d = decide(base({ exams: [{ id: "e", startsAt: inMin(10), endsAt: inMin(40), durationMinutes: 30, expected: 800 }] }), { ...set, ceilingCu: 4 });
+    for (const o of d.options) expect(o.maxCu).toBeLessThanOrEqual(4);
+    expect(d.options[0]).toEqual({ minCu: d.minCu, maxCu: d.maxCu });
+    expect(d.options).toContainEqual({ minCu: 0.25, maxCu: 1 });
+  });
+});
+
+describe("cleanSettings", () => {
+  it("snaps and orders values", () => {
+    const s = cleanSettings({ floorCu: 0.3, ceilingCu: 0.1, baseMaxCu: 9, mode: "x" as never, budgetUsd: -1 });
+    expect(s.floorCu).toBe(0.5);
+    expect(s.ceilingCu).toBe(0.5);
+    expect(s.baseMaxCu).toBe(0.5);
+    expect(s.mode).toBe("suggest");
+    expect(s.budgetUsd).toBeNull();
+  });
+});

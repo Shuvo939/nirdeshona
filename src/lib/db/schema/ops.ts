@@ -1,4 +1,4 @@
-import { date, index, jsonb, pgEnum, pgTable, primaryKey, text, timestamp, uniqueIndex, uuid } from "drizzle-orm/pg-core";
+import { boolean, date, index, integer, jsonb, pgEnum, pgTable, primaryKey, text, timestamp, uniqueIndex, uuid } from "drizzle-orm/pg-core";
 
 import { users } from "./auth";
 
@@ -119,4 +119,31 @@ export const reports = pgTable(
     createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
   },
   (t) => [uniqueIndex().on(t.targetType, t.targetId, t.reporterId), index().on(t.status, t.createdAt), index().on(t.targetType, t.targetId)],
+);
+
+/**
+ * Every AI provider call (each attempt, including failed ones that fell through to the next
+ * provider). No prompt or answer text is stored — only who answered, how fast and how much.
+ * Read on /admin/usage → AI. Rows older than 90 days are purged by the cron.
+ */
+export const aiCalls = pgTable(
+  "ai_calls",
+  {
+    id: uuid().primaryKey().defaultRandom(),
+    feature: text().notNull(), // grading | translation | autopilot | other
+    provider: text().notNull(),
+    model: text().notNull(),
+    ok: boolean().notNull(),
+    status: integer(), // HTTP status of a failed call
+    error: text(),
+    latencyMs: integer().notNull().default(0),
+    inputTokens: integer(),
+    outputTokens: integer(),
+    // A later provider answered after this one failed (or this one answered after another failed).
+    fallback: boolean().notNull().default(false),
+    // Quota or rate limit: the provider rests until then.
+    restUntil: timestamp({ withTimezone: true }),
+    createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index().on(t.createdAt), index().on(t.provider, t.createdAt)],
 );

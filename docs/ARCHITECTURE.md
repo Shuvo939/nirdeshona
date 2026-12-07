@@ -194,3 +194,15 @@ Checked in every PR, so the site stays fast and cheap as it grows (target: lakhs
 8. **Budgets**: CPU p99 under 200 ms per request, error rate under 1% (watch /admin/usage), images compressed to WebP on upload,
    no new web fonts or heavy client libraries without a reason.
 9. **Scale switches, not rewrites**: for a big live exam pick the "Live exam" preset under /admin/usage → Controls (Neon 0.5–4 CU) for that day.
+
+## Database autopilot (`src/lib/autopilot`)
+
+Every 10 minutes a cron (`*/10 * * * *`) calls `/api/internal/autopilot`. It reads the Neon API (compute, hourly
+CU, bill), Cloudflare analytics (requests and Durable Object requests per minute) and the live-exam schedule cached
+in the `OpsStore` Durable Object — never Postgres, so it doesn't keep the database awake. `decide.ts` (pure, tested)
+proposes a size inside the owner's limits; with AI review on, a model may only pick between the rule's answer and
+safer options and explains the choice (aggregate numbers only). Modes: off / suggest / automatic. A size set by
+hand on /admin/usage pauses it for two hours. Settings, state and the decision log live in `OpsStore`.
+
+Every AI call attempt is logged in `ai_calls` (provider, model, latency, tokens, errors; no prompt text) for
+/admin/usage → AI; callers that must not wake the database pass `log: false`.

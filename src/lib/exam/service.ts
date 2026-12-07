@@ -26,6 +26,7 @@ import { ownerColumns, ownerOf, ownerWhere, isGuest, type Owner } from "./owner"
 import { getPaper } from "./paper";
 import { purgeUsedTokens } from "@/lib/captcha";
 import { flushViews, purgeViewHits } from "@/lib/views";
+import { refreshExamSchedule } from "@/lib/autopilot/schedule";
 
 /*
  * Examination engine: start → autosave → submit → grade.
@@ -510,7 +511,7 @@ export async function processGradingJob(answerId: string): Promise<"done" | "ski
         : null,
       answer: text,
     };
-    const ai = await completeJson({ ...buildPrompt(input), maxOutputTokens: 800 });
+    const ai = await completeJson({ ...buildPrompt(input), maxOutputTokens: 800, feature: "grading" });
     const outcome = parseOutcome(ai.text, input);
 
     await db.transaction(async (tx) => {
@@ -582,6 +583,9 @@ export async function runMaintenance() {
   await purgeUsedTokens().catch(() => {});
   const guestsPurged = await purgeGuestAttempts(7).catch(() => 0);
   await purgeViewHits().catch(() => {});
+  // Keep the autopilot's copy of the live-exam schedule fresh (the database is awake now anyway).
+  await refreshExamSchedule().catch((err) => console.warn("[autopilot] schedule", err));
+  await db.execute(sql`delete from ai_calls where created_at < now() - interval '90 days'`).catch(() => {});
   const views = await flushViews().catch((err) => {
     console.error("[views] flush failed", err);
     return -1;

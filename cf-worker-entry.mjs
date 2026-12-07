@@ -51,6 +51,44 @@ export class ViewBuffer extends DurableObject {
   }
 }
 
+/**
+ * Small durable store for operations state that must not wake the database: the database
+ * autopilot's settings, its decision log and the cached live-exam schedule (one instance, "main").
+ * See src/lib/ops/store.ts.
+ */
+export class OpsStore extends DurableObject {
+  constructor(ctx, env) {
+    super(ctx, env);
+    this.sql = ctx.storage.sql;
+    this.sql.exec("create table if not exists kv (key text primary key, value text not null)");
+    this.sql.exec("create table if not exists log (id integer primary key autoincrement, at text not null, kind text not null, value text not null)");
+  }
+
+  get(key) {
+    const row = this.sql.exec("select value from kv where key = ?", key).toArray()[0];
+    return row ? JSON.parse(row.value) : null;
+  }
+
+  put(key, value) {
+    this.sql.exec("insert into kv (key, value) values (?, ?) on conflict (key) do update set value = excluded.value", key, JSON.stringify(value));
+    return true;
+  }
+
+  /** Append to the log; keeps the newest 1000 entries. */
+  append(kind, value) {
+    this.sql.exec("insert into log (at, kind, value) values (?, ?, ?)", new Date().toISOString(), kind, JSON.stringify(value));
+    this.sql.exec("delete from log where id <= (select max(id) - 1000 from log)");
+    return true;
+  }
+
+  recent(kind, limit) {
+    return this.sql
+      .exec("select id, at, value from log where kind = ? order by id desc limit ?", kind, Math.min(200, limit || 50))
+      .toArray()
+      .map((r) => ({ id: r.id, at: r.at, ...JSON.parse(r.value) }));
+  }
+}
+
 const EXAM_GRACE_MS = 30_000; // same as GRACE_MS in src/lib/exam/service.ts
 const RESEND_MS = 10 * 60_000;
 const MAX_SENDS = 12;
@@ -330,6 +368,8 @@ async function edgeFetch(request, env, ctx) {
   return out;
 }
 
+const AUTOPILOT_CRON = "*/10 * * * *"; // wrangler.jsonc triggers
+
 function internal(env, ctx, path, body) {
   const url = new URL(path, env.NEXT_PUBLIC_SITE_URL || "https://nirdeshona.com");
   const req = new Request(url, {
@@ -385,8 +425,10 @@ export default {
   },
 
   async scheduled(event, env, ctx) {
+    // Every 10 minutes: the database autopilot (reads vendor APIs only, never wakes the database).
+    const path = event.cron === AUTOPILOT_CRON ? "/api/internal/autopilot" : "/api/internal/cron";
     ctx.waitUntil(
-      internal(env, ctx, "/api/internal/cron", { cron: event.cron }).then(async (res) => {
+      internal(env, ctx, path, { cron: event.cron }).then(async (res) => {
         console.log(`cron ${event.cron}: ${res.status} ${(await res.text()).slice(0, 200)}`);
       }),
     );

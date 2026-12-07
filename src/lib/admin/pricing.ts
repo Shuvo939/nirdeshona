@@ -159,3 +159,20 @@ export function scaleTotals(t: CloudflareTotals, factor: number): CloudflareTota
     r2ClassB: t.r2ClassB * factor,
   };
 }
+
+/*
+ * AI list prices per million tokens (paid tiers, Dec 2026). The free tiers in use cost nothing until
+ * their limits; these show what the same traffic would cost on a paid key.
+ */
+export const AI_PRICES: Record<string, { input: number; output: number; free: string }> = {
+  gemini: { input: 0.1, output: 0.4, free: "Free tier: daily request limit per model" },
+  deepseek: { input: 0.28, output: 0.42, free: "Pay as you go (prepaid balance)" },
+  groq: { input: 0.15, output: 0.6, free: "Free tier: per-minute and daily limits" },
+  "workers-ai": { input: 0, output: 0, free: "10,000 neurons a day free" },
+};
+
+export function aiCost(provider: string, inputTokens: number, outputTokens: number): number {
+  const p = AI_PRICES[provider];
+  if (!p) return 0;
+  return (inputTokens / 1e6) * p.input + (outputTokens / 1e6) * p.output;
+}
