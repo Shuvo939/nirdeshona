@@ -55,12 +55,14 @@
   "durable_objects": {
     "bindings": [
       { "name": "VIEW_BUFFER", "class_name": "ViewBuffer" },
-      { "name": "EXAM_ATTEMPT", "class_name": "ExamAttempt" }
+      { "name": "EXAM_ATTEMPT", "class_name": "ExamAttempt" },
+      { "name": "OPS_STORE", "class_name": "OpsStore" }
     ]
   },
   "migrations": [
     { "tag": "v1", "new_sqlite_classes": ["ViewBuffer"] },
-    { "tag": "v2", "new_sqlite_classes": ["ExamAttempt"] }
+    { "tag": "v2", "new_sqlite_classes": ["ExamAttempt"] },
+    { "tag": "v3", "new_sqlite_classes": ["OpsStore"] }
   ],
   // Workers rate limits (per Cloudflare location, approximate): see src/lib/edge.ts.
   "ratelimits": [
@@ -87,5 +89,7 @@
   // Every 3 hours: safety net only (live exams auto-submit by Durable Object alarm, grading retries
   // through its queue); writes buffered view counts. Each run wakes the Neon compute for ~5 minutes,
   // so it runs 8 times a day instead of 24.
-  "triggers": { "crons": ["7 */3 * * *"] }
+  // Every 10 minutes: the database autopilot. It reads only the Neon and Cloudflare APIs and its own
+  // Durable Object, so it never wakes the database (src/lib/autopilot/run.ts).
+  "triggers": { "crons": ["7 */3 * * *", "*/10 * * * *"] }
 }

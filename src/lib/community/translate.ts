@@ -60,6 +60,7 @@ export async function translateComments(ids: string[], to: Locale): Promise<Reco
         ].join(" "),
         user: JSON.stringify({ items: missing.map((m) => ({ id: m.id, text: redactPersonal(m.body) })) }),
         maxOutputTokens: 4096,
+        feature: "translation",
         temperature: 0,
       });
       const items = ((JSON.parse(res.text) as { items?: { id?: unknown; text?: unknown }[] }).items ?? []);

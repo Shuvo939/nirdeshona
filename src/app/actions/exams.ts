@@ -21,6 +21,7 @@ import {
 } from "@/lib/db/schema";
 import { curriculum } from "@/lib/admin/queries";
 import { rowsToQuestions, type Lookup } from "@/lib/exam/csv";
+import { refreshExamSchedule } from "@/lib/autopilot/schedule";
 import { recomputeAttempt } from "@/lib/exam/service";
 import { QuestionInput, STIMULUS_TYPES, type QuestionPayload } from "@/lib/exam/question-input";
 import { slugify } from "@/lib/slug";
@@ -278,6 +279,8 @@ export async function saveExam(_p: ActionState, form: FormData): Promise<ActionS
   if (id) await db.update(exams).set(values).where(eq(exams.id, id));
   else [{ id }] = await db.insert(exams).values({ ...values, createdBy: user.id }).returning({ id: exams.id });
   await logActivity(user.id, given ? "exam.update" : "exam.create", { type: "exam", id: id! }, { title: e.title, status: e.status });
+  // The database autopilot plans around live exams: give it the new schedule.
+  await refreshExamSchedule().catch(() => {});
   revalidatePath("/[lang]/exams", "page");
   return { ok: true, id: id! };
 }
