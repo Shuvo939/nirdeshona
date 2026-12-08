@@ -142,6 +142,40 @@ export const articles = pgTable(
   ],
 );
 
+/** queued → running → done (a draft version was created) | failed (error kept; the editor can retry). */
+export const translationJobStatus = pgEnum("translation_job_status", ["queued", "running", "done", "failed"]);
+
+/**
+ * An editor's request for an AI draft of a post in another language. The draft is saved as a new
+ * `articles` row with translation_status 'ai_draft' and status 'draft' — never published by itself.
+ * Provider, model and prompt version are kept for every draft.
+ */
+export const translationJobs = pgTable(
+  "translation_jobs",
+  {
+    id: uuid().primaryKey().defaultRandom(),
+    postId: uuid()
+      .notNull()
+      .references(() => posts.id, { onDelete: "cascade" }),
+    sourceArticleId: uuid()
+      .notNull()
+      .references(() => articles.id, { onDelete: "cascade" }),
+    targetLocale: text().notNull(),
+    status: translationJobStatus().notNull().default("queued"),
+    // The draft it produced.
+    articleId: uuid().references(() => articles.id, { onDelete: "set null" }),
+    provider: text(),
+    model: text(),
+    promptVersion: text(),
+    error: text(),
+    requestedBy: text().references(() => users.id, { onDelete: "set null" }),
+    createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
+    startedAt: timestamp({ withTimezone: true }),
+    finishedAt: timestamp({ withTimezone: true }),
+  },
+  (t) => [index().on(t.postId, t.targetLocale, t.createdAt)],
+);
+
 export const tags = pgTable("tags", {
   id: uuid().primaryKey().defaultRandom(),
   slug: text().notNull().unique(),

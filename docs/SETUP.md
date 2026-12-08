@@ -34,6 +34,7 @@ Already done by Claude:
 npx wrangler queues create nirdeshona-grading
 npx wrangler queues create nirdeshona-email
 npx wrangler queues create nirdeshona-submit
+npx wrangler queues create nirdeshona-translate
 npx wrangler queues create nirdeshona-dlq
 ```
 

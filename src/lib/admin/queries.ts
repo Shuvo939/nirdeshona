@@ -89,6 +89,22 @@ export async function getArticleAdmin(id: string) {
   return row ?? null;
 }
 
+/**
+ * Every language version of an article's post, drafts included (the admin language tabs), and the
+ * original's text when `a` is a translation (shown beside it for checking).
+ */
+export async function articleVersionsAdmin(a: { id: string; postId: string | null; translationOf: string | null }) {
+  const root = a.translationOf ?? a.id;
+  const versions = await db
+    .select({ id: articles.id, locale: articles.locale, title: articles.title, status: articles.status, translationStatus: articles.translationStatus, translationOf: articles.translationOf })
+    .from(articles)
+    .where(or(a.postId ? eq(articles.postId, a.postId) : undefined, eq(articles.id, root), eq(articles.translationOf, root)));
+  const original = a.translationOf
+    ? ((await db.select({ id: articles.id, locale: articles.locale, title: articles.title, excerpt: articles.excerpt, body: articles.body }).from(articles).where(eq(articles.id, a.translationOf)))[0] ?? null)
+    : null;
+  return { versions, original };
+}
+
 export async function listDocumentsAdmin(q: string | undefined, page: number) {
   const rows = await db
     .select({ doc: documents, categoryName: categories.nameEn })

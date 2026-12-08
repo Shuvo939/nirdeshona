@@ -10,6 +10,7 @@ import { roleAtLeast } from "@/lib/auth/session";
 import { db } from "@/lib/db";
 import { articles, categories, documents, media, quotes, sections } from "@/lib/db/schema";
 import { afterVersionDeleted, markTranslationsStale, resolveVersion, type VersionError } from "@/lib/content/posts";
+import { requestTranslation, type RequestError } from "@/lib/content/translate";
 import { readingMinutes, slugify } from "@/lib/slug";
 import { deleteObject } from "@/lib/storage/r2";
 
@@ -90,6 +91,11 @@ export async function saveArticle(_p: ActionState, form: FormData): Promise<Acti
   const version = await resolveVersion({ id, locale: d.locale, translationOf: d.translationOf, existing: existing ?? null, reviewed: form.get("translationReviewed") === "on" });
   if ("error" in version) return { fieldErrors: { translationOf: VERSION_ERRORS[version.error] } };
 
+  // A machine draft is never published until a person has checked it.
+  if (version.translationStatus === "ai_draft" && (d.status === "published" || d.status === "review")) {
+    return { fieldErrors: { translationReviewed: "This is an AI draft. Read it against the original and tick the box before publishing." } };
+  }
+
   let status = d.status;
   let reviewedBy = existing?.reviewedBy ?? null;
   let reviewedAt = existing?.reviewedAt ?? null;
@@ -141,9 +147,10 @@ export async function saveArticle(_p: ActionState, form: FormData): Promise<Acti
 export async function approveArticle(id: string): Promise<ActionState> {
   const user = await actionUser("admin");
   if (!z.uuid().safeParse(id).success) return { error: "Not found" };
-  const [row] = await db.select({ status: articles.status, title: articles.title, publishedAt: articles.publishedAt }).from(articles).where(eq(articles.id, id));
+  const [row] = await db.select({ status: articles.status, title: articles.title, publishedAt: articles.publishedAt, translationStatus: articles.translationStatus }).from(articles).where(eq(articles.id, id));
   if (!row) return { error: "Not found" };
   if (row.status !== "review") return { error: "This article is not waiting for review" };
+  if (row.translationStatus === "ai_draft") return { error: "This is an unchecked AI draft; open it and mark the translation as checked first" };
   const now = new Date();
   await db
     .update(articles)
@@ -161,6 +168,25 @@ export async function deleteArticle(id: string): Promise<ActionState> {
   if (row) await logActivity(user.id, "article.delete", { type: "article", id }, { title: row.title });
   refresh();
   return { ok: true };
+}
+
+const TRANSLATE_ERRORS: Record<RequestError, string> = {
+  not_found: "Article not found",
+  same_language: "The original is already in that language",
+  exists: "This post already has a version in that language",
+  busy: "A draft in that language is already being made",
+  not_configured: "No AI provider is configured (GEMINI_API_KEY, DEEPSEEK_API_KEY or GROQ_API_KEY)",
+};
+
+/** Ask for an AI draft of an article in the other language (saved as an unpublished draft). */
+export async function requestArticleTranslation(id: string, locale: string): Promise<ActionState> {
+  const user = await actionUser("editor");
+  if (!z.uuid().safeParse(id).success || (locale !== "bn" && locale !== "en")) return { error: "Not found" };
+  const res = await requestTranslation(id, locale, user.id);
+  if ("error" in res) return { error: TRANSLATE_ERRORS[res.error] };
+  await logActivity(user.id, "article.translate", { type: "article", id }, { locale, jobId: res.jobId });
+  revalidatePath("/[lang]/admin/articles", "layout");
+  return { ok: true, id: res.jobId };
 }
 
 /* ------------------------------------------------------------------ categories */
