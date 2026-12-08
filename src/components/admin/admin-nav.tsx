@@ -3,6 +3,7 @@
 import { Activity, BookOpenText, NotebookPen, PenLine, ChartNoAxesColumn, Flag, Inbox, MessageSquare, ClipboardList, FileText, FolderTree, Gauge, GraduationCap, Images, ListChecks, Puzzle, Quote, UserCog, type LucideIcon } from "lucide-react";
 import Link from "@/components/ui/link";
 import { usePathname } from "next/navigation";
+import { TINTS } from "@/lib/content/tint";
 
 type Item = { href: string; label: string; icon: LucideIcon; show: boolean };
 
@@ -34,7 +35,7 @@ export function AdminNav({ base, canContent, canAdmin, canOwner = false }: { bas
       <ul className="flex gap-1 overflow-x-auto px-4 pb-2 [scrollbar-width:none] lg:sticky lg:top-24 lg:flex-col lg:rounded-3xl lg:border lg:border-border lg:bg-card lg:p-2 lg:shadow-sm">
         {items
           .filter((i) => i.show)
-          .map((i) => {
+          .map((i, n) => {
             const full = base + i.href;
             const active = i.href === "" ? pathname === base : pathname.startsWith(full);
             return (
@@ -43,7 +44,10 @@ export function AdminNav({ base, canContent, canAdmin, canOwner = false }: { bas
                   href={full}
                   className={`flex items-center gap-2 whitespace-nowrap rounded-full px-3.5 py-2 text-sm font-medium lg:rounded-2xl ${active ? "bg-primary text-primary-foreground lg:bg-muted lg:text-foreground" : "text-foreground/75 hover:bg-muted"}`}
                 >
-                  <i.icon className="size-4" /> {i.label}
+                  <span className={`grid size-6 shrink-0 place-items-center rounded-md ${TINTS[n % TINTS.length]}`}>
+                    <i.icon className="size-3.5" />
+                  </span>{" "}
+                  {i.label}
                 </Link>
               </li>
             );

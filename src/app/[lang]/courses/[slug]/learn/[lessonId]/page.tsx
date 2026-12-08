@@ -167,7 +167,7 @@ export default async function LessonPage({ params }: PageProps<"/[lang]/courses/
 
           {!canView ? (
             <div className="flex flex-col items-center gap-4 rounded-3xl border border-border bg-card p-8 text-center shadow-soft">
-              <span className="grid size-14 place-items-center rounded-2xl bg-secondary text-primary">
+              <span className="grid size-14 place-items-center rounded-2xl tint-green">
                 <Lock className="size-6" />
               </span>
               <p className="max-w-sm text-muted-foreground">{t.courses.enrollToView}</p>
