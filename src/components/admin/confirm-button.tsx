@@ -5,7 +5,19 @@ import { useState, useTransition, type ReactNode } from "react";
 import { btnDanger, btnGhost } from "./ui";
 
 /** Two-step button instead of window.confirm: click → "Sure?" → confirm. */
-export function ConfirmButton({ onConfirm, children, confirmLabel = "Yes, do it", className }: { onConfirm: () => Promise<unknown>; children: ReactNode; confirmLabel?: string; className?: string }) {
+export function ConfirmButton({
+  onConfirm,
+  children,
+  confirmLabel = "Yes, do it",
+  cancelLabel = "Cancel",
+  className,
+}: {
+  onConfirm: () => Promise<unknown>;
+  children: ReactNode;
+  confirmLabel?: string;
+  cancelLabel?: string;
+  className?: string;
+}) {
   const [asking, setAsking] = useState(false);
   const [pending, start] = useTransition();
   if (!asking) {
@@ -21,7 +33,7 @@ export function ConfirmButton({ onConfirm, children, confirmLabel = "Yes, do it"
         {pending ? "…" : confirmLabel}
       </button>
       <button type="button" className={btnGhost} onClick={() => setAsking(false)}>
-        Cancel
+        {cancelLabel}
       </button>
     </span>
   );

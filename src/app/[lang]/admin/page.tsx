@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { count, eq } from "drizzle-orm";
-import { Activity, ArrowRight, BookOpenText, ClipboardCheck, ClipboardList, Eye, FileClock, FilePlus2, Flag, GraduationCap, Inbox, ListChecks, MessageSquare, Plus, Upload, UserCog, UserPlus, Users, TriangleAlert } from "lucide-react";
+import { Activity, ArrowRight, BookOpenText, ClipboardCheck, ClipboardList, Eye, FileClock, FilePlus2, Flag, GraduationCap, Inbox, ListChecks, MessageSquare, NotebookPen, PenLine, Plus, Upload, UserCog, UserPlus, Users, TriangleAlert } from "lucide-react";
 import Link from "@/components/ui/link";
 import { notFound } from "next/navigation";
 
@@ -10,6 +10,7 @@ import { configuredProviders, workersAiAvailable } from "@/lib/ai";
 import { googleEnabled } from "@/lib/auth/google";
 import { emailConfigured } from "@/lib/email";
 import { adminOverview, articlesAwaitingReview, countNewMessages } from "@/lib/admin/queries";
+import { blogPostsAdmin, pendingApplicationCount } from "@/lib/blog/queries";
 import { openReportTotal } from "@/lib/reports";
 import { requireRole, roleAtLeast } from "@/lib/auth/session";
 import { db } from "@/lib/db";
@@ -29,7 +30,7 @@ export default async function AdminPage({ params }: PageProps<"/[lang]/admin">) 
   const base = `/${lang}/admin`;
 
   const n = async (q: Promise<{ value: number }[]>) => (await q)[0]?.value ?? 0;
-  const [u, a, q, e, at, toGrade, failed, inbox, waiting, inReview, openReports, ov] = await Promise.all([
+  const [u, a, q, e, at, toGrade, failed, inbox, waiting, inReview, openReports, ov, applications, blogWaiting] = await Promise.all([
     n(db.select({ value: count() }).from(users)),
     n(db.select({ value: count() }).from(articles)),
     n(db.select({ value: count() }).from(questions)),
@@ -42,10 +43,14 @@ export default async function AdminPage({ params }: PageProps<"/[lang]/admin">) 
     editor ? n(db.select({ value: count() }).from(articles).where(eq(articles.status, "review"))) : Promise.resolve(0),
     editor ? openReportTotal() : Promise.resolve(0),
     adminOverview(),
+    editor ? pendingApplicationCount() : Promise.resolve(0),
+    editor ? blogPostsAdmin("review").then((r) => r.length) : Promise.resolve(0),
   ]);
 
   const tasks = [
-    editor && { icon: FileClock, label: "Articles waiting for review", value: inReview, href: `${base}/articles?status=review`, hint: "Hidden from readers until approved" },
+    editor && { icon: FileClock, label: "Articles waiting for review", value: inReview - blogWaiting, href: `${base}/articles?status=review`, hint: "Hidden from readers until approved" },
+    editor && { icon: NotebookPen, label: "Blog posts to review", value: blogWaiting, href: `${base}/blog`, hint: "Writers are waiting for a decision" },
+    editor && { icon: PenLine, label: "Writer applications", value: applications, href: `${base}/writers`, hint: "Members asking to write for the blog" },
     { icon: ClipboardCheck, label: "Written answers to grade", value: toGrade, href: `${base}/review`, hint: "Students are waiting for marks" },
     editor && { icon: Flag, label: "Open reports", value: openReports, href: `${base}/reports`, hint: "Posts, comments and questions readers flagged" },
     editor && { icon: Inbox, label: "New messages", value: inbox, href: `${base}/inbox`, hint: "Contact form and error reports" },

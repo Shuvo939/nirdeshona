@@ -12,8 +12,29 @@ import { uploadFile } from "@/lib/upload-client";
 import { ExercisePicker } from "./exercise-picker";
 
 /** Markdown textarea with a small toolbar, image upload (R2) and a live preview. */
-export function MarkdownEditor({ name, defaultValue = "", folder = "articles", rows = 18 }: { name: string; defaultValue?: string; folder?: string; rows?: number }) {
-  const [value, setValue] = useState(defaultValue);
+export function MarkdownEditor({
+  name,
+  defaultValue = "",
+  folder = "articles",
+  rows = 18,
+  exercises = true,
+  onChange,
+  placeholder,
+}: {
+  name: string;
+  defaultValue?: string;
+  folder?: string;
+  rows?: number;
+  /** Show the exercise picker (it searches staff-only exercises). */
+  exercises?: boolean;
+  onChange?: (value: string) => void;
+  placeholder?: string;
+}) {
+  const [value, setValueState] = useState(defaultValue);
+  const setValue = (v: string) => {
+    setValueState(v);
+    onChange?.(v);
+  };
   const [preview, setPreview] = useState(false);
   const [busy, setBusy] = useState(false);
   const area = useRef<HTMLTextAreaElement>(null);
@@ -85,7 +106,7 @@ export function MarkdownEditor({ name, defaultValue = "", folder = "articles", r
         <button type="button" title="Image" aria-label="Insert image" disabled={preview || busy} onClick={() => file.current?.click()} className="grid size-8 place-items-center rounded-lg hover:bg-card disabled:opacity-40">
           <ImagePlus className="size-4" />
         </button>
-        <ExercisePicker disabled={preview} onPick={(slug) => wrap(`\n\n::exercise[${slug}]\n\n`)} />
+        {exercises && <ExercisePicker disabled={preview} onPick={(slug) => wrap(`\n\n::exercise[${slug}]\n\n`)} />}
         <input ref={file} type="file" hidden accept="image/jpeg,image/png,image/webp" onChange={onImage} />
         <span className="flex-1" />
         {busy && <span className="text-xs text-muted-foreground">Uploading…</span>}
@@ -100,6 +121,7 @@ export function MarkdownEditor({ name, defaultValue = "", folder = "articles", r
         value={value}
         onChange={(e) => setValue(e.target.value)}
         rows={rows}
+        placeholder={placeholder}
         className={`w-full resize-y bg-background p-4 font-mono text-sm leading-relaxed outline-none ${preview ? "hidden" : ""}`}
       />
       {preview && (

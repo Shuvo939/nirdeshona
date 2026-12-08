@@ -25,6 +25,8 @@ export const users = pgTable("users", {
   // Private note staff keep about the account (never shown to the user).
   staffNote: text(),
   lastSignInAt: timestamp({ withTimezone: true }),
+  // Approved to write for the blog (writer application accepted). Editors and above may always write.
+  writerSince: timestamp({ withTimezone: true }),
   createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
   updatedAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
 });

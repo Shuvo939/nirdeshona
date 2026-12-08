@@ -1,4 +1,6 @@
 import { getSessionUser, roleAtLeast } from "@/lib/auth/session";
+import { getWriter } from "@/lib/blog/queries";
+import { BLOG_UPLOAD_FOLDER, canWrite } from "@/lib/blog/rules";
 import { db } from "@/lib/db";
 import { media } from "@/lib/db/schema";
 import { rateLimited, tooMany } from "@/lib/edge";
@@ -28,8 +30,12 @@ export async function POST(req: Request) {
   if (!(file instanceof File)) return json({ error: "no_file" }, 400);
 
   const isAvatar = folder === "avatars";
-  if (!isAvatar && !(STAFF_FOLDERS.has(folder) && roleAtLeast(user.role, "editor")) && !(TEACHER_FOLDERS.has(folder) && roleAtLeast(user.role, "teacher")))
+  // Approved blog writers may upload cover and inline images for their posts.
+  const blogWriter = folder === BLOG_UPLOAD_FOLDER && canWrite({ role: user.role, writerSince: (await getWriter(user.id))?.writerSince ?? null });
+  if (!isAvatar && !blogWriter && !(STAFF_FOLDERS.has(folder) && roleAtLeast(user.role, "editor")) && !(TEACHER_FOLDERS.has(folder) && roleAtLeast(user.role, "teacher")))
     return json({ error: "forbidden" }, 403);
+  // Writers upload images only (no PDFs or documents).
+  if (blogWriter && !roleAtLeast(user.role, "editor") && !file.type.startsWith("image/")) return json({ error: "bad_type" }, 400);
 
   const problem = validateFile(file.type, file.size, isAvatar);
   if (problem) return json({ error: problem }, 400);

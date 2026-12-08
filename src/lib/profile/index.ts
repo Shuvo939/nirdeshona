@@ -3,6 +3,7 @@ import "server-only";
 import { and, count, desc, eq, ne, or, sql } from "drizzle-orm";
 import { cache } from "react";
 
+import { writtenBy } from "@/lib/blog/sql";
 import { db } from "@/lib/db";
 import { articleReactions, articles, certificates, commentReactions, comments, courses, enrollments, examAttempts, levels, profiles, sections, users } from "@/lib/db/schema";
 
@@ -72,7 +73,7 @@ export async function profileStats(userId: string): Promise<ProfileStats> {
     db
       .select({ n: count(), views: sql<number>`coalesce(sum(${articles.views}), 0)::int` })
       .from(articles)
-      .where(and(eq(articles.authorId, userId), eq(articles.status, "published"))),
+      .where(and(writtenBy(userId), eq(articles.status, "published"))),
     db.select({ n: count() }).from(comments).where(and(eq(comments.userId, userId), eq(comments.status, "visible"))),
     db
       .select({ n: count() })

@@ -36,6 +36,8 @@ const SECTIONS = [
     cats: [["government", "সরকারি", "Government"], ["career", "ক্যারিয়ার", "Career"], ["education", "শিক্ষা", "Education"]] },
   { slug: "quotes", kind: "quotes", nameBn: "বাণী", nameEn: "Quotes", taglineBn: "উক্তি, কবিতার পঙক্তি ও অনুপ্রেরণামূলক কথা", taglineEn: "Quotes, lines of poetry and words that inspire", icon: "Quote", sort: 6, review: false,
     cats: [["inspiration", "অনুপ্রেরণা", "Inspiration"], ["literature", "সাহিত্য", "Literature"], ["philosophy", "দর্শন", "Philosophy"]] },
+  { slug: "blog", kind: "knowledge", nameBn: "ব্লগ", nameEn: "Blog", taglineBn: "পাঠক আর লেখকদের লেখা — ক্যারিয়ার, দক্ষতা, অনুপ্রেরণা আর জীবনের অভিজ্ঞতা", taglineEn: "Writing by our readers and writers — careers, skills, inspiration and life", icon: "PenLine", sort: 7, review: false,
+    cats: [["career", "ক্যারিয়ার", "Career"], ["skills", "দক্ষতা", "Skills"], ["inspiration", "অনুপ্রেরণা", "Inspiration"], ["life", "জীবন ও ভাবনা", "Life & thoughts"], ["technology", "প্রযুক্তি", "Technology"], ["stories", "গল্প ও অভিজ্ঞতা", "Stories"]] },
 ] as const;
 
 const LEVELS = [

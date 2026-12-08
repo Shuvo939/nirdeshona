@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { notFound, permanentRedirect } from "next/navigation";
-import { ChevronDown, Clock, Eye, Info } from "lucide-react";
+import { ChevronDown, Clock, Eye, Info, Link2 } from "lucide-react";
 import Link from "@/components/ui/link";
 
 import { ArticleCard, LangBadge } from "@/components/content/article-card";
@@ -15,6 +15,8 @@ import { Eyebrow, PageHero } from "@/components/ui/page-hero";
 import { isSectionSlug, site } from "@/config/site";
 import { ViewBeacon } from "@/components/content/view-beacon";
 import { getArticle, publishedArticlePaths, getCategory, getSection, relatedArticles } from "@/lib/content/queries";
+import { coAuthors, type PostAuthor } from "@/lib/blog/queries";
+import { sourceLabel } from "@/lib/blog/rules";
 import { countThread } from "@/lib/community/comments";
 import { reactionSummary } from "@/lib/community/reactions";
 import { extractToc } from "@/lib/content/toc";
@@ -64,12 +66,15 @@ export default async function ArticlePage({ params }: PageProps<"/[lang]/[sectio
 
   const t = getDict(locale);
   const section = await getSection(sectionSlug);
-  const [category, related, reactions, commentTotal] = await Promise.all([
+  const [category, related, reactions, commentTotal, coAuthorMap] = await Promise.all([
     section && categorySlug ? getCategory(section.id, categorySlug) : null,
     relatedArticles(locale, article),
     reactionSummary(article.id, null),
     countThread({ kind: "article", id: article.id }).catch(() => 0),
+    coAuthors([article.id]).catch(() => new Map<string, PostAuthor[]>()),
   ]);
+  const others = coAuthorMap.get(article.id) ?? [];
+  const source = sourceLabel(article.sourceName, article.sourceUrl);
   const articlePath = href(locale, `/${sectionSlug}/${categorySlug ?? "general"}/${article.slug}`);
   const loginHref = `${href(locale, "/login")}?next=${encodeURIComponent(articlePath)}`;
   const sectionName = section ? pick(section, "name", locale) : sectionSlug;
@@ -119,6 +124,14 @@ export default async function ArticlePage({ params }: PageProps<"/[lang]/[sectio
                 {t.community.teamAuthor}
               </span>
             )}
+            {others.map((o) => (
+              <span key={o.id} className="flex min-w-0 items-center gap-2">
+                <span aria-hidden>&amp;</span>
+                <Link href={profileHref(locale, o)} className="truncate font-medium text-foreground/85 hover:text-foreground hover:underline">
+                  {o.name}
+                </Link>
+              </span>
+            ))}
             {article.publishedAt && (
               <>
                 <span aria-hidden>·</span>
@@ -193,6 +206,21 @@ export default async function ArticlePage({ params }: PageProps<"/[lang]/[sectio
           )}
           <div id="article-body" lang={article.locale} className="sm:rounded-3xl sm:border sm:border-border sm:bg-card sm:p-9 sm:shadow-soft">
             <RichMarkdown className="prose-nd" locale={locale}>{article.body}</RichMarkdown>
+            {source && (
+              <p className="mt-8 flex gap-3 border-t border-border pt-5 text-sm text-muted-foreground">
+                <Link2 className="mt-0.5 size-4 shrink-0" aria-hidden />
+                <span>
+                  {t.blog.post.republished}. {t.blog.post.originally}:{" "}
+                  {article.sourceUrl ? (
+                    <a href={article.sourceUrl} target="_blank" rel="noreferrer nofollow" className="font-semibold text-foreground/85 underline-offset-2 hover:underline">
+                      {source} ↗
+                    </a>
+                  ) : (
+                    <span className="font-semibold text-foreground/85">{source}</span>
+                  )}
+                </span>
+              </p>
+            )}
           </div>
 
           <div className="-mx-4 mt-8 border-y border-border px-4 sm:glass-card sm:mx-0 sm:mt-6 sm:rounded-3xl sm:border sm:px-5 sm:pb-2 sm:pt-1">
@@ -222,6 +250,19 @@ export default async function ArticlePage({ params }: PageProps<"/[lang]/[sectio
                 </Link>
               ) : (
                 <p className="mt-0.5 text-lg font-semibold">{t.community.teamAuthor}</p>
+              )}
+              {others.length > 0 && (
+                <p className="mt-1 text-sm">
+                  <span className="text-muted-foreground">{t.blog.post.coAuthors}: </span>
+                  {others.map((o, i) => (
+                    <span key={o.id}>
+                      {i > 0 && ", "}
+                      <Link href={profileHref(locale, o)} className="font-medium hover:underline">
+                        {o.name}
+                      </Link>
+                    </span>
+                  ))}
+                </p>
               )}
               <p className="mt-1 text-sm text-muted-foreground">
                 {t.article.updated}: <time dateTime={article.updatedAt.toISOString()}>{formatDate(article.updatedAt, locale)}</time>
