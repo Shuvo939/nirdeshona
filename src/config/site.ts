@@ -18,9 +18,9 @@ export const site = {
   social: { facebook: "", youtube: "", github: "" },
 };
 
-export type SectionSlug = "education" | "health" | "perspective" | "legal" | "documents" | "quotes";
+export type SectionSlug = "education" | "health" | "perspective" | "legal" | "documents" | "quotes" | "blog";
 
-export const SECTION_SLUGS: SectionSlug[] = ["education", "health", "perspective", "legal", "documents", "quotes"];
+export const SECTION_SLUGS: SectionSlug[] = ["education", "health", "perspective", "legal", "documents", "quotes", "blog"];
 
 export function isSectionSlug(s: string): s is SectionSlug {
   return (SECTION_SLUGS as string[]).includes(s);
@@ -82,5 +82,6 @@ export const mainNav = [
   { href: "/legal", bn: "আইন", en: "Legal" },
   { href: "/documents", bn: "ডকুমেন্টস", en: "Documents" },
   { href: "/quotes", bn: "বাণী", en: "Quotes" },
+  { href: "/blog", bn: "ব্লগ", en: "Blog" },
   { href: "/exams", bn: "পরীক্ষা", en: "Exams" },
 ] as const;

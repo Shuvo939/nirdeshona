@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { ArrowRight, ArrowUpRight, ClipboardCheck, FileText, Layers } from "lucide-react";
+import { ArrowRight, ArrowUpRight, ClipboardCheck, FileText, Layers, PenLine, Rss } from "lucide-react";
 import Link from "@/components/ui/link";
 import { notFound } from "next/navigation";
 
@@ -31,7 +31,14 @@ async function load(lang: string, slug: string) {
 export async function generateMetadata({ params }: PageProps<"/[lang]/[section]">): Promise<Metadata> {
   const { lang, section: slug } = await params;
   const { locale, section } = await load(lang, slug);
-  return { title: pick(section, "name", locale), description: pick(section, "tagline", locale), alternates: { canonical: `/${locale}/${slug}` } };
+  return {
+    title: pick(section, "name", locale),
+    description: pick(section, "tagline", locale),
+    alternates: {
+      canonical: `/${locale}/${slug}`,
+      ...(slug === "blog" ? { types: { "application/rss+xml": [{ url: `/${locale}/rss.xml`, title: `${pick(section, "name", locale)} · RSS` }] } } : {}),
+    },
+  };
 }
 
 export default async function SectionPage({ params }: PageProps<"/[lang]/[section]">) {
@@ -149,6 +156,26 @@ export default async function SectionPage({ params }: PageProps<"/[lang]/[sectio
               </div>
             )}
           </section>
+        )}
+
+        {slug === "blog" && (
+          <div className="hero-pattern flex flex-col items-start gap-4 rounded-3xl p-6 text-white sm:flex-row sm:items-center sm:p-8">
+            <span className="grid size-14 shrink-0 place-items-center rounded-2xl bg-white/15">
+              <PenLine className="size-7" />
+            </span>
+            <span className="flex-1">
+              <span className="block font-display text-2xl">{t.blog.cta}</span>
+              <span className="mt-1 block text-white/80">{t.blog.ctaText}</span>
+            </span>
+            <span className="flex flex-wrap items-center gap-2">
+              <Link href={href(locale, "/write")} className="inline-flex items-center gap-2 rounded-full bg-accent px-5 py-2.5 font-semibold text-on-accent">
+                {t.blog.ctaButton} <ArrowRight className="size-4" />
+              </Link>
+              <a href={href(locale, "/rss.xml")} className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-4 py-2.5 text-sm font-semibold">
+                <Rss className="size-4" /> {t.blog.rss}
+              </a>
+            </span>
+          </div>
         )}
 
         {slug === "education" && (

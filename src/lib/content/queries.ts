@@ -3,6 +3,7 @@ import "server-only";
 import { and, asc, desc, eq, inArray, isNull, or, sql } from "drizzle-orm";
 import { cache } from "react";
 
+import { writtenBy } from "@/lib/blog/sql";
 import { db } from "@/lib/db";
 import { articles, bookmarks, categories, documents, examQuestions, exams, levels, quotes, sections, subjects, users } from "@/lib/db/schema";
 import type { Locale } from "@/lib/i18n/config";
@@ -106,7 +107,7 @@ export function listArticles(opts: { locale: Locale; sectionId?: string; categor
   );
 }
 
-/** Published articles by one author (their public profile), newest first. */
+/** Published articles by one author, co-written ones included (their public profile), newest first. */
 export function authorArticles(userId: string, locale: Locale, limit = 12) {
   return safe([] as ArticleCard[], async () =>
     (await db
@@ -114,7 +115,7 @@ export function authorArticles(userId: string, locale: Locale, limit = 12) {
       .from(articles)
       .innerJoin(sections, eq(sections.id, articles.sectionId))
       .leftJoin(categories, eq(categories.id, articles.categoryId))
-      .where(and(shownIn(locale), eq(articles.status, "published"), eq(articles.authorId, userId)))
+      .where(and(shownIn(locale), eq(articles.status, "published"), writtenBy(userId)))
       .orderBy(desc(articles.publishedAt))
       .limit(limit)) as ArticleCard[],
   );

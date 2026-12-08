@@ -12,12 +12,9 @@ import type { Locale } from "@/lib/i18n/config";
 import { getAuth } from "./server";
 import { staffCodeRequired } from "./staff-code";
 
-export const ROLES = ["student", "teacher", "editor", "admin", "super_admin"] as const;
-export type Role = (typeof ROLES)[number];
+import { roleAtLeast, type Role } from "./roles";
 
-export function roleAtLeast(role: Role, min: Role): boolean {
-  return ROLES.indexOf(role) >= ROLES.indexOf(min);
-}
+export { ROLES, roleAtLeast, type Role } from "./roles";
 
 export type SessionUser = {
   id: string;

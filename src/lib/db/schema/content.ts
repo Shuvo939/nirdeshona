@@ -105,11 +105,18 @@ export const articles = pgTable(
     seoDescription: text(),
     reviewedBy: text().references(() => users.id, { onDelete: "set null" }),
     reviewedAt: timestamp({ withTimezone: true }),
+    // Blog workflow: when the writer sent it for review, and the editor's note when it was sent back.
+    submittedAt: timestamp({ withTimezone: true }),
+    reviewNote: text(),
+    // Republished writing (e.g. a Facebook post, with the author's permission): credit and link.
+    sourceName: text(),
+    sourceUrl: text(),
     createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
     updatedAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
   },
   (t) => [
     uniqueIndex().on(t.locale, t.slug),
+    index().on(t.authorId, t.status),
     index().on(t.sectionId, t.status, t.publishedAt),
     index().on(t.categoryId, t.status),
   ],
