@@ -1,12 +1,14 @@
 "use client";
 
-import { Bookmark, Check, Clock, Layers, Loader2, RotateCcw, Shuffle, Sparkles, Target, Timer, XCircle, Zap } from "lucide-react";
+import { Bookmark, Check, Clock, Dumbbell, Layers, Loader2, RotateCcw, Shuffle, Sparkles, Target, Timer, XCircle, Zap } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
 
 import { formatNumber, type Locale } from "@/lib/i18n/config";
 import type { Dict } from "@/lib/i18n/dict";
 import { cn } from "@/lib/utils";
+
+import { PracticeRunner, type PracticeQ } from "./practice-runner";
 
 export type QuizRow = {
   levelId: string;
@@ -24,6 +26,7 @@ export type QuizRow = {
 };
 
 type Source = "all" | "unseen" | "mistakes" | "saved";
+type Mode = "quiz" | "free";
 const SIZES = [5, 10, 20, 30, 50];
 const PACES = [30, 45, 60, 90, 120, 0];
 // Mirrors CUSTOM_COUNT_MIN/MAX and CUSTOM_TOTAL_MAX in lib/exam/custom.ts (server-only module).
@@ -50,6 +53,8 @@ const toggle = <T,>(list: T[], v: T) => (list.includes(v) ? list.filter((x) => x
  * Build-your-own quiz with many options: where questions come from (whole bank, unseen, past
  * mistakes, saved), class, subjects, chapters, question types, difficulty, size, time per question
  * (or none) and option shuffling — with live counts for every choice and quick presets.
+ * Two modes: a timed quiz (an exam attempt, kept in history) or free practice (answers checked one
+ * at a time on the server, nothing stored).
  */
 export function QuizBuilder({ rows, locale, t, q }: { rows: QuizRow[]; locale: Locale; t: Dict["exams"]; q: Dict["quiz"] }) {
   const router = useRouter();
@@ -77,6 +82,8 @@ export function QuizBuilder({ rows, locale, t, q }: { rows: QuizRow[]; locale: L
   const [customCount, setCustomCount] = useState<string | null>(null);
   const [customMinutes, setCustomMinutes] = useState<string | null>(null);
   const [shuffle, setShuffle] = useState(true);
+  const [mode, setMode] = useState<Mode>("quiz");
+  const [practice, setPractice] = useState<{ n: number; questions: PracticeQ[] } | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -133,7 +140,40 @@ export function QuizBuilder({ rows, locale, t, q }: { rows: QuizRow[]; locale: L
     setShuffle(true);
   };
 
-  const start = async (override?: Partial<{ source: Source; count: number; pace: number }>) => {
+  const errorText = (e: unknown) => (e === "invalid" ? q.tooFew : e === "max_attempts" ? t.quizLimit : e === "unauthorized" ? t.loginToStart : t.notOpen);
+
+  type Override = Partial<{ source: Source; count: number; pace: number }>;
+  const drawPractice = async (override?: Override) => {
+    setBusy(true);
+    setError(null);
+    const res = await fetch("/api/exams/practice/draw", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({
+        levelId: level || null,
+        subjectIds: override ? [] : subjects,
+        chapterIds: override ? [] : chapters,
+        types: override ? [] : types,
+        difficulties: override ? [] : diffs,
+        source: override?.source ?? source,
+        count: override?.count ?? wanted,
+        shuffleOptions: shuffle,
+        locale,
+      }),
+    }).catch(() => null);
+    const data = res ? await res.json().catch(() => ({})) : {};
+    setBusy(false);
+    if (res?.ok && Array.isArray(data.questions)) {
+      setPractice((p) => ({ n: (p?.n ?? 0) + 1, questions: data.questions }));
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      return;
+    }
+    setPractice(null); // a failed "new set" goes back to the builder, where the error shows
+    setError(errorText(data.error));
+  };
+
+  const start = async (override?: Override) => {
+    if (mode === "free") return drawPractice(override);
     setBusy(true);
     setError(null);
     const res = await fetch("/api/exams/custom", {
@@ -156,7 +196,7 @@ export function QuizBuilder({ rows, locale, t, q }: { rows: QuizRow[]; locale: L
     const data = res ? await res.json().catch(() => ({})) : {};
     if (res?.ok && data.attemptId) return router.push(`/${locale}/exams/attempt/${data.attemptId}`);
     setBusy(false);
-    setError(data.error === "invalid" ? q.tooFew : data.error === "max_attempts" ? t.quizLimit : data.error === "unauthorized" ? t.loginToStart : t.notOpen);
+    setError(errorText(data.error));
   };
 
   const chip = (on: boolean, disabled?: boolean) =>
@@ -174,8 +214,45 @@ export function QuizBuilder({ rows, locale, t, q }: { rows: QuizRow[]; locale: L
     { icon: Target, label: q.presetExam, run: () => start({ source: "all", count: 50, pace: 60 }), n: sourceCount("all") },
   ];
 
+  if (practice) {
+    return <PracticeRunner key={practice.n} questions={practice.questions} locale={locale} t={t} q={q} onExit={() => setPractice(null)} onNewSet={() => drawPractice()} />;
+  }
+
   return (
     <div className="flex flex-col gap-5">
+      <section>
+        <h2 className="mb-2.5 text-sm font-semibold text-muted-foreground">{q.mode}</h2>
+        <div role="radiogroup" aria-label={q.mode} className="grid gap-2 sm:grid-cols-2">
+          {(
+            [
+              ["quiz", Timer, q.modeQuiz, q.modeQuizHint],
+              ["free", Dumbbell, q.modeFree, q.modeFreeHint],
+            ] as const
+          ).map(([m, Ico, label, hint]) => (
+            <button
+              key={m}
+              type="button"
+              role="radio"
+              aria-checked={mode === m}
+              data-mode={m}
+              onClick={() => setMode(m)}
+              className={cn(
+                "flex items-start gap-3 rounded-2xl border p-3.5 text-left transition",
+                mode === m ? "border-foreground bg-foreground text-background" : "border-border bg-card hover:border-foreground/30",
+              )}
+            >
+              <span className={cn("grid size-9 shrink-0 place-items-center rounded-xl", mode === m ? "bg-background/15" : "bg-muted")}>
+                <Ico className="size-4" />
+              </span>
+              <span className="min-w-0">
+                <span className="block text-sm font-semibold">{label}</span>
+                <span className={cn("mt-0.5 block text-xs leading-relaxed", mode === m ? "text-background/75" : "text-muted-foreground")}>{hint}</span>
+              </span>
+            </button>
+          ))}
+        </div>
+      </section>
+
       <section>
         <h2 className="mb-2.5 text-sm font-semibold text-muted-foreground">{q.presets}</h2>
         <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
@@ -341,7 +418,7 @@ export function QuizBuilder({ rows, locale, t, q }: { rows: QuizRow[]; locale: L
               </label>
             )}
           </fieldset>
-          <fieldset>
+          <fieldset hidden={mode === "free"}>
             <legend className="mb-2.5 text-sm font-semibold">{t.quizPace}</legend>
             <div className="flex flex-wrap gap-2">
               {PACES.map((s) => (
@@ -404,7 +481,7 @@ export function QuizBuilder({ rows, locale, t, q }: { rows: QuizRow[]; locale: L
         <div className="min-w-0">
           <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">{q.summaryTitle}</p>
           <p className="font-semibold">
-            {q.summaryQuestions.replace("{n}", n(total))} · {timed ? q.summaryTime.replace("{m}", n(minutes)) : q.summaryUntimed}
+            {q.summaryQuestions.replace("{n}", n(total))} · {mode === "free" ? q.summaryFree : timed ? q.summaryTime.replace("{m}", n(minutes)) : q.summaryUntimed}
           </p>
           <p className="text-xs text-muted-foreground">
             {n(available)} {t.available}
@@ -421,7 +498,8 @@ export function QuizBuilder({ rows, locale, t, q }: { rows: QuizRow[]; locale: L
             disabled={busy || available < 3}
             className="inline-flex h-12 flex-1 items-center justify-center gap-2 rounded-full bg-primary px-6 font-semibold text-primary-foreground disabled:opacity-50 sm:flex-none"
           >
-            {busy ? <Loader2 className="size-4 animate-spin" /> : <Shuffle className="size-4" />} {busy ? t.starting : t.startQuiz}
+            {busy ? <Loader2 className="size-4 animate-spin" /> : mode === "free" ? <Dumbbell className="size-4" /> : <Shuffle className="size-4" />}{" "}
+            {busy ? t.starting : mode === "free" ? q.startPractice : t.startQuiz}
           </button>
         </div>
       </div>

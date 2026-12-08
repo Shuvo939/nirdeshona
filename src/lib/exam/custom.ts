@@ -67,7 +67,7 @@ export type QuizOptionRow = {
   saved: number;
 };
 
-const liveIds = sql`(select eq.question_id from exam_questions eq join exams e on e.id = eq.exam_id where e.mode = 'live' and e.status in ('draft','scheduled','open'))`;
+export const liveIds = sql`(select eq.question_id from exam_questions eq join exams e on e.id = eq.exam_id where e.mode = 'live' and e.status in ('draft','scheduled','open'))`;
 const types = sql.join(
   CUSTOM_TYPES.map((t) => sql`${t}`),
   sql`, `,
@@ -106,14 +106,8 @@ export async function customQuizOptions(locale: "bn" | "en", userId: string): Pr
   return [...rows].map((r) => ({ ...r, n: Number(r.n), unseen: Number(r.unseen), mistakes: Number(r.mistakes), saved: Number(r.saved) }));
 }
 
-export async function createCustomQuiz(userId: string, input: CustomQuizInput) {
-  const since = new Date(Date.now() - 86_400_000);
-  const [{ n: today }] = await db
-    .select({ n: count() })
-    .from(exams)
-    .where(and(eq(exams.custom, true), eq(exams.createdBy, userId), gt(exams.createdAt, since)));
-  if (today >= DAILY_LIMIT) throw new ExamError("max_attempts", "daily custom quiz limit");
-
+/** Picks random usable question ids for the builder's filters (shared by quizzes and practice). */
+export async function pickQuestions(userId: string, input: Omit<CustomQuizInput, "secondsPerQuestion" | "totalMinutes" | "shuffleOptions">): Promise<{ id: string }[]> {
   const list = (xs: string[]) =>
     sql.join(
       xs.map((x) => sql`${x}`),
@@ -143,9 +137,22 @@ export async function createCustomQuiz(userId: string, input: CustomQuizInput) {
       where ${sql.join(where, sql` and `)}
       order by random() limit ${input.count}`)),
   ];
+  return picked;
+}
+
+export async function createCustomQuiz(userId: string, input: CustomQuizInput) {
+  const since = new Date(Date.now() - 86_400_000);
+  const [{ n: today }] = await db
+    .select({ n: count() })
+    .from(exams)
+    .where(and(eq(exams.custom, true), eq(exams.createdBy, userId), gt(exams.createdAt, since)));
+  if (today >= DAILY_LIMIT) throw new ExamError("max_attempts", "daily custom quiz limit");
+
+  const picked = await pickQuestions(userId, input);
   if (picked.length < Math.min(3, input.count)) throw new ExamError("invalid", "not enough questions");
 
   const bn = input.locale === "bn";
+  const source = input.source ?? "all";
   const subjectRows = input.subjectIds?.length === 1 ? await db.select({ bn: subjects.nameBn, en: subjects.nameEn }).from(subjects).where(eq(subjects.id, input.subjectIds[0])) : [];
   const sourceLabel = { all: "", unseen: bn ? "নতুন প্রশ্ন · " : "New questions · ", mistakes: bn ? "ভুলগুলো · " : "My mistakes · ", saved: bn ? "সংরক্ষিত · " : "Saved · " }[source];
   const label = subjectRows[0] ? (bn ? subjectRows[0].bn : (subjectRows[0].en ?? subjectRows[0].bn)) : bn ? "মিশ্র" : "Mixed";
