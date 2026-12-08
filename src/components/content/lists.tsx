@@ -1,11 +1,10 @@
-import { Download, ExternalLink, FileText, Quote } from "lucide-react";
+import { Download, ExternalLink, FileText } from "lucide-react";
 
 import { EmptyArt } from "@/components/illustrations/art";
-import { listDocuments, listQuotes } from "@/lib/content/queries";
+import { listDocuments } from "@/lib/content/queries";
 import { pick, type Locale } from "@/lib/i18n/config";
 import { getDict } from "@/lib/i18n/dict";
 
-import { CopyButton } from "./copy-button";
 
 export async function DocumentList({ locale, categoryId }: { locale: Locale; categoryId?: string }) {
   const t = getDict(locale);
@@ -51,31 +50,5 @@ export async function DocumentList({ locale, categoryId }: { locale: Locale; cat
         );
       })}
     </ul>
-  );
-}
-
-export async function QuoteList({ locale, categoryId }: { locale: Locale; categoryId?: string }) {
-  const t = getDict(locale);
-  const items = await listQuotes(locale, categoryId);
-  if (items.length === 0) return <EmptyArt title={t.section.emptyTitle} text={t.section.empty} />;
-  return (
-    <div className="columns-1 gap-5 sm:columns-2 lg:columns-3">
-      {items.map((q, i) => (
-        <figure
-          key={q.id}
-          className={`relative mb-5 break-inside-avoid overflow-hidden rounded-3xl border p-6 shadow-soft ${i % 5 === 0 ? "hero-pattern border-transparent text-white" : "border-border bg-card"}`}
-        >
-          <Quote className={`size-8 ${i % 5 === 0 ? "text-accent" : "text-primary/25"}`} aria-hidden />
-          <blockquote className="mt-3 font-display text-xl leading-relaxed">{q.text}</blockquote>
-          <figcaption className="mt-4 flex items-end justify-between gap-3">
-            <span className={`text-sm font-semibold ${i % 5 === 0 ? "text-white" : "text-primary"}`}>
-              — {q.author}
-              {q.source && <span className={`block font-normal ${i % 5 === 0 ? "text-white/70" : "text-muted-foreground"}`}>{q.source}</span>}
-            </span>
-            <CopyButton text={`“${q.text}” — ${q.author}`} labels={{ copy: t.section.copy, copied: t.section.copied }} className={i % 5 === 0 ? "text-white/80 hover:bg-white/10 hover:text-white" : undefined} />
-          </figcaption>
-        </figure>
-      ))}
-    </div>
   );
 }

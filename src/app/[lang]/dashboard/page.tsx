@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Award, Bell, Bookmark, ChevronRight, GraduationCap, ClipboardCheck, Flame, Hourglass, LifeBuoy, Medal, MessageSquare, Percent, PlayCircle, ShieldCheck, Shuffle, Sparkles, Target, Timer, UserRound } from "lucide-react";
+import { Award, Bell, Bookmark, ChevronRight, GraduationCap, ClipboardCheck, Flame, Hourglass, LifeBuoy, Medal, MessageSquare, Percent, PlayCircle, Quote, ShieldCheck, Shuffle, Sparkles, Target, Timer, UserRound } from "lucide-react";
 import { eq } from "drizzle-orm";
 import Link from "@/components/ui/link";
 import { notFound } from "next/navigation";
@@ -13,6 +13,8 @@ import { requireUser } from "@/lib/auth/session";
 import { countMyComments, myRecentComments } from "@/lib/community/comments";
 import { listNotifications } from "@/lib/community/notify";
 import { getSections, listArticles, savedArticles } from "@/lib/content/queries";
+import { savedQuotes } from "@/lib/quotes/queries";
+import { quoteHref } from "@/components/quotes/quote-item";
 import { db } from "@/lib/db";
 import { profiles } from "@/lib/db/schema";
 import { myCourses, myWishlist } from "@/lib/courses";
@@ -57,6 +59,7 @@ export default async function Dashboard({ params }: PageProps<"/[lang]/dashboard
     myRecentComments(user.id, locale, 5).catch(() => []),
     countMyComments(user.id).catch(() => 0),
   ]);
+  const savedQ = await savedQuotes(user.id, 6).catch(() => []);
   const now = requestTime();
   const D = t.dashboard;
   const certs = courses.filter((c) => c.serial);
@@ -503,6 +506,28 @@ export default async function Dashboard({ params }: PageProps<"/[lang]/dashboard
             </div>
           )}
         </section>
+
+        {savedQ.length > 0 && (
+          <section>
+            <div className="mb-4 flex items-center justify-between gap-3">
+              <h2 className="font-display text-2xl text-brand-deep">{t.quotes.savedTitle}</h2>
+              <Link href={href(locale, "/quotes")} className="text-sm font-semibold hover:underline">
+                {t.quotes.browse} →
+              </Link>
+            </div>
+            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+              {savedQ.map((q) => (
+                <Link key={q.id} href={quoteHref(q.locale, q)} className="flex gap-3 rounded-2xl border border-border bg-card p-4 shadow-soft transition hover:shadow-hover">
+                  <Quote className="size-5 shrink-0 text-accent/70" aria-hidden />
+                  <span className="min-w-0">
+                    <span lang={q.locale} className="line-clamp-3 font-medium leading-relaxed">{q.text}</span>
+                    <span className="mt-1.5 block truncate text-sm text-muted-foreground">— {q.author}</span>
+                  </span>
+                </Link>
+              ))}
+            </div>
+          </section>
+        )}
 
         <section className="grid gap-4 lg:grid-cols-2">
           <div className="rounded-3xl border border-border bg-card p-5 shadow-soft">

@@ -5,7 +5,8 @@ import { notFound } from "next/navigation";
 
 import { BlogHome } from "@/components/blog/blog-home";
 import { ArticleCard } from "@/components/content/article-card";
-import { DocumentList, QuoteList } from "@/components/content/lists";
+import { DocumentList } from "@/components/content/lists";
+import { QuotesHome } from "@/components/quotes/quotes-home";
 import { EmptyArt, IconArt } from "@/components/illustrations/art";
 import { Icon } from "@/components/ui/icon";
 import { tintOf } from "@/lib/content/tint";
@@ -86,6 +87,8 @@ export default async function SectionPage({ params }: PageProps<"/[lang]/[sectio
 
       {slug === "blog" ? (
         <BlogHome locale={locale} sectionId={section.id} categories={categories} counts={counts} />
+      ) : section.kind === "quotes" ? (
+        <QuotesHome locale={locale} categories={categories} counts={counts} />
       ) : (
       <div className="mx-auto flex max-w-6xl flex-col gap-12 px-4">
         {categories.length > 0 && (
@@ -118,8 +121,6 @@ export default async function SectionPage({ params }: PageProps<"/[lang]/[sectio
 
         {section.kind === "resource" ? (
           <DocumentList locale={locale} />
-        ) : section.kind === "quotes" ? (
-          <QuoteList locale={locale} />
         ) : articles.length === 0 ? (
           <div className="flex flex-col gap-5">
             <EmptyArt title={t.section.emptyTitle} text={pending ? t.section.reviewPending.replace("{n}", formatNumber(pending, locale)) : t.section.empty} />

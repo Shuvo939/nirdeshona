@@ -1,0 +1,26 @@
+import type { getDict } from "@/lib/i18n/dict";
+
+/** One quote as the browser gets it (dates as ISO strings). Mirrors lib/quotes QuoteItem. */
+export type QuoteView = {
+  id: string;
+  text: string;
+  author: string;
+  source: string | null;
+  locale: string;
+  createdAt: string;
+  categorySlug: string | null;
+  categoryNameBn: string | null;
+  categoryNameEn: string | null;
+  likes: number;
+};
+
+export type QuoteLabels = ReturnType<typeof getDict>["quotes"];
+
+export const quoteHref = (locale: string, q: Pick<QuoteView, "id" | "categorySlug">) => `/${locale}/quotes/${q.categorySlug ?? "general"}/${q.id}`;
+
+export const quotesHref = (locale: string, f: { cat?: string | null; author?: string | null } = {}) => {
+  const base = `/${locale}/quotes${f.cat ? `/${f.cat}` : ""}`;
+  return f.author ? `${base}?author=${encodeURIComponent(f.author)}` : base;
+};
+
+export const categoryName = (q: QuoteView, locale: string) => (locale === "en" ? q.categoryNameEn || q.categoryNameBn : q.categoryNameBn || q.categoryNameEn);
