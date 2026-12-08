@@ -1,16 +1,17 @@
-import { mergeAttributes, Node, type AnyExtension } from "@tiptap/core";
+import { Mark, mergeAttributes, Node, type AnyExtension } from "@tiptap/core";
 import { Image } from "@tiptap/extension-image";
 import { TaskItem, TaskList } from "@tiptap/extension-list";
 import { TableKit } from "@tiptap/extension-table";
 import { StarterKit } from "@tiptap/starter-kit";
 
+import { colorClass, HIGHLIGHTS, TEXT_COLORS } from "@/lib/content/colors";
 import { publicUrl } from "@/lib/storage/url";
 
 /*
  * Editor schema shared by the rich editor and its tests. Everything here round-trips to the
  * Markdown the site already stores and renders (GFM + `::exercise[slug]`), so the database,
- * the public renderer and older content stay exactly as they are. Marks that Markdown can't hold
- * (underline, colours) are left out on purpose.
+ * the public renderer and older content stay exactly as they are. Colours are stored as
+ * `[text](color:name)` / `[text](mark:name)` (see lib/content/colors.ts); underline is left out.
  */
 
 /** `::exercise[slug]` on its own line: an interactive exercise, shown as a chip while editing. */
@@ -43,6 +44,46 @@ export const ExerciseEmbed = Node.create({
   renderMarkdown: (node) => `::exercise[${node.attrs?.slug ?? ""}]`,
 });
 
+/** Text colour or highlight from the fixed palette, stored as `[text](color:x)` / `[text](mark:x)`. */
+function paletteMark(name: "ndColor" | "ndHighlight", scheme: "color" | "mark", palette: readonly string[]) {
+  const fallback = palette[0];
+  const valid = (v: unknown) => (typeof v === "string" && palette.includes(v) ? v : fallback);
+  // The text may hold one nested `[..](..)`: a link, or the other palette mark (colour + highlight).
+  const re = new RegExp(String.raw`^\[((?:\\.|\[[^[\]\n]*\]\([^()\s]*\)|[^[\]\n])+)\]\(${scheme}:([a-z]+)\)`);
+  return Mark.create({
+    name,
+    // Colour sits outside bold/italic in Markdown (`[**x**](color:red)`), never inside a link.
+    priority: 900,
+    // One per piece of text: CommonMark (the public page) cannot nest these link-shaped marks.
+    excludes: "ndColor ndHighlight link",
+    addAttributes() {
+      return { color: { default: fallback } };
+    },
+    parseHTML() {
+      return [{ tag: `span[data-${scheme}]`, getAttrs: (el) => ({ color: valid((el as HTMLElement).getAttribute(`data-${scheme}`)) }) }];
+    },
+    renderHTML({ mark }) {
+      const c = valid(mark.attrs.color);
+      return ["span", { [`data-${scheme}`]: c, class: colorClass(scheme, c) }, 0];
+    },
+    markdownTokenName: name,
+    markdownTokenizer: {
+      name,
+      level: "inline",
+      start: (src: string) => src.search(new RegExp(String.raw`\[(?=[^\n]*\]\(${scheme}:)`)),
+      tokenize(src, _tokens, lexer) {
+        const m = re.exec(src);
+        if (!m || !palette.includes(m[2])) return undefined;
+        return { type: name, raw: m[0], color: m[2], tokens: lexer.inlineTokens(m[1]) };
+      },
+    },
+    parseMarkdown: (token, h) => h.applyMark(name, h.parseInline(token.tokens ?? []), { color: valid(token.color) }),
+    renderMarkdown: (node, h) => `[${h.renderChildren(node)}](${scheme}:${valid(node.attrs?.color)})`,
+  });
+}
+export const TextColorMark = paletteMark("ndColor", "color", TEXT_COLORS);
+export const HighlightMark = paletteMark("ndHighlight", "mark", HIGHLIGHTS);
+
 /** Images keep their R2 key in Markdown; the editor shows them through the public URL. */
 export const R2Image = Image.extend({
   renderHTML({ node, HTMLAttributes }) {
@@ -53,7 +94,7 @@ export const R2Image = Image.extend({
 export function editorExtensions(): AnyExtension[] {
   return [
     StarterKit.configure({
-      heading: { levels: [2, 3, 4] },
+      heading: { levels: [2, 3, 4, 5, 6] },
       underline: false,
       link: { openOnClick: false, autolink: true, defaultProtocol: "https", HTMLAttributes: { rel: "noreferrer nofollow" } },
     }),
@@ -62,5 +103,7 @@ export function editorExtensions(): AnyExtension[] {
     TableKit.configure({ table: { resizable: false } }),
     R2Image,
     ExerciseEmbed,
+    TextColorMark,
+    HighlightMark,
   ];
 }

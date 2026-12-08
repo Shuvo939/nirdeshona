@@ -6,6 +6,7 @@ import { EditorContent, useEditor, useEditorState, type Editor } from "@tiptap/r
 import { BubbleMenu } from "@tiptap/react/menus";
 import {
   Bold,
+  ChevronDown,
   Code,
   CodeSquare,
   Columns3,
@@ -13,7 +14,11 @@ import {
   Heading2,
   Heading3,
   Heading4,
+  Heading5,
+  Heading6,
   ImagePlus,
+  IndentDecrease,
+  IndentIncrease,
   Italic,
   Link2,
   List,
@@ -22,9 +27,12 @@ import {
   Maximize2,
   Minimize2,
   Minus,
+  Palette,
   Pilcrow,
+  Plus,
   Quote,
   Redo2,
+  RemoveFormatting,
   Rows3,
   Strikethrough,
   Table2,
@@ -33,9 +41,11 @@ import {
   Unlink,
   type LucideIcon,
 } from "lucide-react";
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { createPortal } from "react-dom";
 
 import { ExercisePicker } from "@/components/admin/exercise-picker";
+import { colorClass, HIGHLIGHTS, TEXT_COLORS } from "@/lib/content/colors";
 import { uploadFile } from "@/lib/upload-client";
 import { cn } from "@/lib/utils";
 
@@ -54,31 +64,49 @@ export type RichEditorProps = {
 
 const L = {
   en: {
-    paragraph: "Text", h2: "Heading", h3: "Subheading", h4: "Small heading", bold: "Bold", italic: "Italic", strike: "Strikethrough", code: "Inline code",
+    paragraph: "Text", h2: "Heading 2", h3: "Heading 3", h4: "Heading 4", h5: "Heading 5", h6: "Heading 6", bold: "Bold", italic: "Italic", strike: "Strikethrough", code: "Inline code",
     link: "Link", unlink: "Remove link", bullet: "Bulleted list", ordered: "Numbered list", task: "Checklist", quote: "Quote", codeBlock: "Code block",
     rule: "Divider", table: "Table", image: "Image", exercise: "Exercise", undo: "Undo", redo: "Redo", source: "Markdown", visual: "Visual",
     full: "Full screen", exitFull: "Exit full screen", words: "words", chars: "characters", uploading: "Uploading…", apply: "Apply", urlPh: "Paste or type a link",
     rowAbove: "Row above", rowBelow: "Row below", colLeft: "Column left", colRight: "Column right", delRow: "Delete row", delCol: "Delete column", delTable: "Delete table",
     slashEmpty: "No matching block", slashHint: "Type / for blocks",
+    style: "Text style", color: "Colour", textColor: "Text colour", highlight: "Highlight", none: "None", clear: "Clear formatting", lists: "Lists", insert: "Insert",
+    indent: "Indent", outdent: "Outdent",
+    gray: "Grey", red: "Red", orange: "Orange", green: "Green", blue: "Blue", purple: "Purple", yellow: "Yellow", pink: "Pink",
   },
   bn: {
-    paragraph: "সাধারণ লেখা", h2: "শিরোনাম", h3: "উপশিরোনাম", h4: "ছোট শিরোনাম", bold: "গাঢ়", italic: "বাঁকা", strike: "কেটে দেওয়া", code: "কোড",
+    paragraph: "সাধারণ লেখা", h2: "শিরোনাম ২", h3: "শিরোনাম ৩", h4: "শিরোনাম ৪", h5: "শিরোনাম ৫", h6: "শিরোনাম ৬", bold: "গাঢ়", italic: "বাঁকা", strike: "কেটে দেওয়া", code: "কোড",
     link: "লিংক", unlink: "লিংক সরান", bullet: "বুলেট তালিকা", ordered: "নম্বর তালিকা", task: "চেকলিস্ট", quote: "উক্তি", codeBlock: "কোড ব্লক",
     rule: "বিভাজক রেখা", table: "টেবিল", image: "ছবি", exercise: "অনুশীলনী", undo: "আগের অবস্থা", redo: "আবার করুন", source: "Markdown", visual: "এডিটর",
     full: "পূর্ণ পর্দা", exitFull: "পূর্ণ পর্দা বন্ধ", words: "শব্দ", chars: "অক্ষর", uploading: "আপলোড হচ্ছে…", apply: "বসান", urlPh: "লিংক পেস্ট করুন বা লিখুন",
     rowAbove: "উপরে সারি", rowBelow: "নিচে সারি", colLeft: "বাঁয়ে কলাম", colRight: "ডানে কলাম", delRow: "সারি মুছুন", delCol: "কলাম মুছুন", delTable: "টেবিল মুছুন",
     slashEmpty: "মেলে এমন কিছু নেই", slashHint: "ব্লক যোগ করতে / লিখুন",
+    style: "লেখার ধরন", color: "রং", textColor: "লেখার রং", highlight: "হাইলাইট", none: "কোনোটি না", clear: "ফরম্যাট মুছুন", lists: "তালিকা", insert: "যোগ করুন",
+    indent: "ভেতরে সরান", outdent: "বাইরে সরান",
+    gray: "ধূসর", red: "লাল", orange: "কমলা", green: "সবুজ", blue: "নীল", purple: "বেগুনি", yellow: "হলুদ", pink: "গোলাপি",
   },
 };
 type Labels = (typeof L)["en"];
 
 type Block = { id: string; icon: LucideIcon; label: keyof Labels; keys: string; run: (e: Editor) => void };
 
+const HEADINGS = [
+  { level: 2, icon: Heading2 },
+  { level: 3, icon: Heading3 },
+  { level: 4, icon: Heading4 },
+  { level: 5, icon: Heading5 },
+  { level: 6, icon: Heading6 },
+] as const;
+
 const BLOCKS: Block[] = [
   { id: "p", icon: Pilcrow, label: "paragraph", keys: "text paragraph lekha", run: (e) => e.chain().focus().setParagraph().run() },
-  { id: "h2", icon: Heading2, label: "h2", keys: "h2 heading title shironam", run: (e) => e.chain().focus().setHeading({ level: 2 }).run() },
-  { id: "h3", icon: Heading3, label: "h3", keys: "h3 subheading", run: (e) => e.chain().focus().setHeading({ level: 3 }).run() },
-  { id: "h4", icon: Heading4, label: "h4", keys: "h4 small heading", run: (e) => e.chain().focus().setHeading({ level: 4 }).run() },
+  ...HEADINGS.map(({ level, icon }): Block => ({
+    id: `h${level}`,
+    icon,
+    label: `h${level}`,
+    keys: `h${level} heading title shironam`,
+    run: (e) => e.chain().focus().setHeading({ level }).run(),
+  })),
   { id: "ul", icon: List, label: "bullet", keys: "bullet list ul", run: (e) => e.chain().focus().toggleBulletList().run() },
   { id: "ol", icon: ListOrdered, label: "ordered", keys: "numbered ordered list ol", run: (e) => e.chain().focus().toggleOrderedList().run() },
   { id: "task", icon: ListChecks, label: "task", keys: "todo task checklist check", run: (e) => e.chain().focus().toggleTaskList().run() },
@@ -88,6 +116,8 @@ const BLOCKS: Block[] = [
   { id: "table", icon: Table2, label: "table", keys: "table grid", run: (e) => e.chain().focus().insertTable({ rows: 3, cols: 3, withHeaderRow: true }).run() },
 ];
 
+const keep = (e: React.MouseEvent) => e.preventDefault(); // keep the editor's selection while clicking toolbar items
+
 function Btn({ icon: Icon, label, onClick, active, disabled }: { icon: LucideIcon; label: string; onClick: () => void; active?: boolean; disabled?: boolean }) {
   return (
     <button
@@ -96,7 +126,7 @@ function Btn({ icon: Icon, label, onClick, active, disabled }: { icon: LucideIco
       aria-label={label}
       aria-pressed={active}
       disabled={disabled}
-      onMouseDown={(e) => e.preventDefault()}
+      onMouseDown={keep}
       onClick={onClick}
       className={cn("grid size-8 shrink-0 place-items-center rounded-lg transition hover:bg-card disabled:opacity-35", active && "bg-card text-primary shadow-soft")}
     >
@@ -105,6 +135,135 @@ function Btn({ icon: Icon, label, onClick, active, disabled }: { icon: LucideIco
   );
 }
 const Sep = () => <span className="mx-0.5 h-5 w-px shrink-0 bg-border" aria-hidden />;
+
+/**
+ * Toolbar button with a small menu. The menu is portalled to <body> with fixed coordinates, so the
+ * scrolling toolbar, the sticky header and the bubble menu's transform can't clip or shift it.
+ */
+function Drop({ icon: Icon, label, active, disabled, width = 224, children }: {
+  icon: LucideIcon;
+  label: string;
+  active?: boolean;
+  disabled?: boolean;
+  width?: number;
+  children: (close: () => void) => ReactNode;
+}) {
+  const [at, setAt] = useState<{ top: number; left: number } | null>(null);
+  const btn = useRef<HTMLButtonElement>(null);
+  const panel = useRef<HTMLDivElement>(null);
+  const close = useCallback(() => setAt(null), []);
+  const open = !!at;
+  const place = useCallback((r: DOMRect) => ({ top: r.bottom + 6, left: Math.max(8, Math.min(r.left, window.innerWidth - width - 8)) }), [width]);
+
+  useEffect(() => {
+    if (!open) return;
+    const inside = (t: EventTarget | null) => t instanceof Node && (panel.current?.contains(t) || btn.current?.contains(t));
+    const onDown = (e: MouseEvent) => !inside(e.target) && close();
+    // Follow the button when the page or toolbar scrolls; close once it's out of view.
+    const onScroll = (e: Event) => {
+      if (e.target instanceof Node && panel.current?.contains(e.target)) return;
+      const r = btn.current?.getBoundingClientRect();
+      if (!r || r.bottom < 0 || r.top > window.innerHeight) return close();
+      setAt(place(r));
+    };
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && close();
+    document.addEventListener("mousedown", onDown);
+    document.addEventListener("keydown", onKey);
+    window.addEventListener("scroll", onScroll, true);
+    window.addEventListener("resize", close);
+    return () => {
+      document.removeEventListener("mousedown", onDown);
+      document.removeEventListener("keydown", onKey);
+      window.removeEventListener("scroll", onScroll, true);
+      window.removeEventListener("resize", close);
+    };
+  }, [open, close, place]);
+
+  function toggle() {
+    if (at) return close();
+    const r = btn.current?.getBoundingClientRect();
+    if (r) setAt(place(r));
+  }
+
+  return (
+    <>
+      <button
+        ref={btn}
+        type="button"
+        title={label}
+        aria-label={label}
+        aria-haspopup="menu"
+        aria-expanded={!!at}
+        disabled={disabled}
+        onMouseDown={keep}
+        onClick={toggle}
+        className={cn(
+          "inline-flex h-8 shrink-0 items-center gap-0.5 rounded-lg px-1.5 transition hover:bg-card disabled:opacity-35",
+          (active || at) && "bg-card text-primary shadow-soft",
+        )}
+      >
+        <Icon className="size-4" />
+        <ChevronDown className="size-3 opacity-60" />
+      </button>
+      {at &&
+        createPortal(
+          <div ref={panel} role="menu" onMouseDown={keep} style={{ top: at.top, left: at.left, width }} className="fixed z-[70] rounded-xl border border-border bg-card p-1.5 text-foreground shadow-float">
+            {children(close)}
+          </div>,
+          document.body,
+        )}
+    </>
+  );
+}
+
+function Item({ icon: Icon, label, active, onClick }: { icon: LucideIcon; label: string; active?: boolean; onClick: () => void }) {
+  return (
+    <button
+      type="button"
+      role="menuitem"
+      onMouseDown={keep}
+      onClick={onClick}
+      className={cn("flex w-full items-center gap-2.5 rounded-lg px-2.5 py-1.5 text-left text-sm hover:bg-muted", active && "bg-muted font-semibold text-primary")}
+    >
+      <Icon className="size-4 shrink-0" /> {label}
+    </button>
+  );
+}
+
+/** Text colour and highlight swatches; one menu so the palette stays small and consistent. */
+function ColorMenu({ editor, t, color, highlight, close }: { editor: Editor; t: Labels; color?: string; highlight?: string; close: () => void }) {
+  const run = (f: () => void) => {
+    f();
+    close();
+  };
+  const swatch = "grid size-8 place-items-center rounded-lg border text-sm font-bold transition hover:scale-105";
+  return (
+    <div className="space-y-2 p-1">
+      <p className="text-xs font-semibold text-muted-foreground">{t.textColor}</p>
+      <div className="flex flex-wrap gap-1.5">
+        <button type="button" title={t.none} aria-label={t.none} onMouseDown={keep} onClick={() => run(() => editor.chain().focus().unsetMark("ndColor").run())} className={cn(swatch, !color ? "border-primary" : "border-border")}>
+          A
+        </button>
+        {TEXT_COLORS.map((c) => (
+          <button key={c} type="button" title={t[c]} aria-label={t[c]} onMouseDown={keep} onClick={() => run(() => editor.chain().focus().setMark("ndColor", { color: c }).run())} className={cn(swatch, colorClass("color", c), color === c ? "border-primary" : "border-border")}>
+            A
+          </button>
+        ))}
+      </div>
+      <p className="pt-1 text-xs font-semibold text-muted-foreground">{t.highlight}</p>
+      <div className="flex flex-wrap gap-1.5">
+        <button type="button" title={t.none} aria-label={t.none} onMouseDown={keep} onClick={() => run(() => editor.chain().focus().unsetMark("ndHighlight").run())} className={cn(swatch, "text-muted-foreground", !highlight ? "border-primary" : "border-border")}>
+          ⌀
+        </button>
+        {HIGHLIGHTS.map((c) => (
+          <button key={c} type="button" title={t[c]} aria-label={t[c]} onMouseDown={keep} onClick={() => run(() => editor.chain().focus().setMark("ndHighlight", { color: c }).run())} className={cn(swatch, highlight === c ? "border-primary" : "border-border")}>
+            <span className={cn("rounded px-1", colorClass("mark", c))}>A</span>
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+}
 
 /**
  * What-you-see editor for the site's Markdown (articles, blog, lessons, questions). The text is
@@ -125,6 +284,7 @@ export default function RichEditor({ name, defaultValue = "", folder = "articles
   const hidden = useRef<HTMLInputElement>(null);
   const file = useRef<HTMLInputElement>(null);
   const box = useRef<HTMLDivElement>(null);
+  const bar = useRef<HTMLDivElement>(null);
   const onChangeRef = useRef(onChange);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -256,6 +416,19 @@ export default function RichEditor({ name, defaultValue = "", folder = "articles
     return () => form.removeEventListener("formdata", onData);
   }, [name, source]);
 
+  // A mouse wheel scrolls the toolbar sideways when it doesn't fit (desktop has no touch swipe).
+  useEffect(() => {
+    const el = bar.current;
+    if (!el) return;
+    const onWheel = (e: WheelEvent) => {
+      if (el.scrollWidth <= el.clientWidth || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
+      e.preventDefault();
+      el.scrollLeft += e.deltaY;
+    };
+    el.addEventListener("wheel", onWheel, { passive: false });
+    return () => el.removeEventListener("wheel", onWheel);
+  }, []);
+
   useEffect(() => {
     if (!full) return;
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && setFull(false);
@@ -272,9 +445,10 @@ export default function RichEditor({ name, defaultValue = "", folder = "articles
     selector: ({ editor: e }) =>
       e
         ? {
-            h2: e.isActive("heading", { level: 2 }),
-            h3: e.isActive("heading", { level: 3 }),
-            h4: e.isActive("heading", { level: 4 }),
+            level: e.isActive("heading") ? (e.getAttributes("heading").level as number) : 0,
+            color: e.isActive("ndColor") ? (e.getAttributes("ndColor").color as string) : undefined,
+            highlight: e.isActive("ndHighlight") ? (e.getAttributes("ndHighlight").color as string) : undefined,
+            listItem: e.isActive("listItem") || e.isActive("taskItem"),
             bold: e.isActive("bold"),
             italic: e.isActive("italic"),
             strike: e.isActive("strike"),
@@ -342,38 +516,70 @@ export default function RichEditor({ name, defaultValue = "", folder = "articles
         if (ed) void upload(ed, files);
       }} />
 
-      {/* Toolbar: stays in view while writing a long piece. */}
-      <div className={cn("sticky z-10 flex items-center gap-0.5 overflow-x-auto rounded-t-2xl border-b border-border bg-muted/80 p-1.5 backdrop-blur no-scrollbar", full ? "top-0 rounded-none" : "top-16 lg:top-[4.5rem]")}>
-        <Btn icon={Undo2} label={t.undo} onClick={() => ed?.chain().focus().undo().run()} disabled={source || !st?.canUndo} />
-        <Btn icon={Redo2} label={t.redo} onClick={() => ed?.chain().focus().redo().run()} disabled={source || !st?.canRedo} />
-        <Sep />
-        <Btn icon={Heading2} label={t.h2} active={st?.h2} disabled={source} onClick={() => ed?.chain().focus().toggleHeading({ level: 2 }).run()} />
-        <Btn icon={Heading3} label={t.h3} active={st?.h3} disabled={source} onClick={() => ed?.chain().focus().toggleHeading({ level: 3 }).run()} />
-        <Btn icon={Heading4} label={t.h4} active={st?.h4} disabled={source} onClick={() => ed?.chain().focus().toggleHeading({ level: 4 }).run()} />
-        <Sep />
-        <Btn icon={Bold} label={`${t.bold} (Ctrl+B)`} active={st?.bold} disabled={source} onClick={() => ed?.chain().focus().toggleBold().run()} />
-        <Btn icon={Italic} label={`${t.italic} (Ctrl+I)`} active={st?.italic} disabled={source} onClick={() => ed?.chain().focus().toggleItalic().run()} />
-        <Btn icon={Strikethrough} label={t.strike} active={st?.strike} disabled={source} onClick={() => ed?.chain().focus().toggleStrike().run()} />
-        <Btn icon={Code} label={t.code} active={st?.code} disabled={source} onClick={() => ed?.chain().focus().toggleCode().run()} />
-        <Btn icon={Link2} label={t.link} active={st?.link} disabled={source} onClick={openLink} />
-        <Sep />
-        <Btn icon={List} label={t.bullet} active={st?.ul} disabled={source} onClick={() => ed?.chain().focus().toggleBulletList().run()} />
-        <Btn icon={ListOrdered} label={t.ordered} active={st?.ol} disabled={source} onClick={() => ed?.chain().focus().toggleOrderedList().run()} />
-        <Btn icon={ListChecks} label={t.task} active={st?.task} disabled={source} onClick={() => ed?.chain().focus().toggleTaskList().run()} />
-        <Btn icon={Quote} label={t.quote} active={st?.quote} disabled={source} onClick={() => ed?.chain().focus().toggleBlockquote().run()} />
-        <Btn icon={CodeSquare} label={t.codeBlock} active={st?.codeBlock} disabled={source} onClick={() => ed?.chain().focus().toggleCodeBlock().run()} />
-        <Btn icon={Minus} label={t.rule} disabled={source} onClick={() => ed?.chain().focus().setHorizontalRule().run()} />
-        <Sep />
-        <Btn icon={Table2} label={t.table} active={st?.table} disabled={source} onClick={() => ed?.chain().focus().insertTable({ rows: 3, cols: 3, withHeaderRow: true }).run()} />
-        <Btn icon={ImagePlus} label={t.image} disabled={source || busy > 0} onClick={() => file.current?.click()} />
-        {exercises && !source && ed && <ExercisePicker onPick={(slug) => ed.chain().focus().insertContent({ type: "exerciseEmbed", attrs: { slug } }).run()} />}
-        <span className="min-w-2 flex-1" />
-        {busy > 0 && <span className="shrink-0 px-1 text-xs text-muted-foreground">{t.uploading}</span>}
-        {msg && <span className="shrink-0 px-1 text-xs text-danger">{msg}</span>}
-        <button type="button" onClick={toggleSource} title={source ? t.visual : t.source} className="inline-flex shrink-0 items-center gap-1 rounded-lg px-2 py-1.5 text-xs font-semibold hover:bg-card">
-          <FileCode2 className="size-3.5" /> {source ? t.visual : t.source}
-        </button>
-        <Btn icon={full ? Minimize2 : Maximize2} label={full ? t.exitFull : t.full} onClick={() => setFull((f) => !f)} />
+      {/* Toolbar: stays in view while writing. The middle scrolls sideways (wheel works too); the right end stays put. */}
+      <div className={cn("sticky z-10 flex items-center rounded-t-2xl border-b border-border bg-muted/80 backdrop-blur", full ? "top-0 rounded-none" : "top-16 lg:top-[4.5rem]")}>
+        <div ref={bar} className="nd-scroll-x flex min-w-0 flex-1 items-center gap-0.5 overflow-x-auto p-1.5">
+          <Btn icon={Undo2} label={t.undo} onClick={() => ed?.chain().focus().undo().run()} disabled={source || !st?.canUndo} />
+          <Btn icon={Redo2} label={t.redo} onClick={() => ed?.chain().focus().redo().run()} disabled={source || !st?.canRedo} />
+          <Sep />
+          <Drop icon={HEADINGS.find((h) => h.level === st?.level)?.icon ?? Pilcrow} label={t.style} active={!!st?.level} disabled={source || !ed}>
+            {(close) => (
+              <>
+                <Item icon={Pilcrow} label={t.paragraph} active={!st?.level} onClick={() => { ed?.chain().focus().setParagraph().run(); close(); }} />
+                {HEADINGS.map(({ level, icon }) => (
+                  <Item key={level} icon={icon} label={t[`h${level}`]} active={st?.level === level} onClick={() => { ed?.chain().focus().setHeading({ level }).run(); close(); }} />
+                ))}
+              </>
+            )}
+          </Drop>
+          <Sep />
+          <Btn icon={Bold} label={`${t.bold} (Ctrl+B)`} active={st?.bold} disabled={source} onClick={() => ed?.chain().focus().toggleBold().run()} />
+          <Btn icon={Italic} label={`${t.italic} (Ctrl+I)`} active={st?.italic} disabled={source} onClick={() => ed?.chain().focus().toggleItalic().run()} />
+          <Btn icon={Strikethrough} label={t.strike} active={st?.strike} disabled={source} onClick={() => ed?.chain().focus().toggleStrike().run()} />
+          <Btn icon={Code} label={t.code} active={st?.code} disabled={source} onClick={() => ed?.chain().focus().toggleCode().run()} />
+          <Btn icon={Link2} label={t.link} active={st?.link} disabled={source} onClick={openLink} />
+          <Drop icon={Palette} label={t.color} active={!!(st?.color || st?.highlight)} disabled={source || !ed} width={300}>
+            {(close) => ed && <ColorMenu editor={ed} t={t} color={st?.color} highlight={st?.highlight} close={close} />}
+          </Drop>
+          <Btn icon={RemoveFormatting} label={t.clear} disabled={source} onClick={() => ed?.chain().focus().unsetAllMarks().clearNodes().run()} />
+          <Sep />
+          <Drop icon={st?.ol ? ListOrdered : st?.task ? ListChecks : List} label={t.lists} active={st?.ul || st?.ol || st?.task} disabled={source || !ed}>
+            {(close) => (
+              <>
+                <Item icon={List} label={t.bullet} active={st?.ul} onClick={() => { ed?.chain().focus().toggleBulletList().run(); close(); }} />
+                <Item icon={ListOrdered} label={t.ordered} active={st?.ol} onClick={() => { ed?.chain().focus().toggleOrderedList().run(); close(); }} />
+                <Item icon={ListChecks} label={t.task} active={st?.task} onClick={() => { ed?.chain().focus().toggleTaskList().run(); close(); }} />
+                {st?.listItem && (
+                  <>
+                    <div className="my-1 h-px bg-border" />
+                    <Item icon={IndentIncrease} label={t.indent} onClick={() => { ed?.chain().focus().sinkListItem(st.task ? "taskItem" : "listItem").run(); close(); }} />
+                    <Item icon={IndentDecrease} label={t.outdent} onClick={() => { ed?.chain().focus().liftListItem(st.task ? "taskItem" : "listItem").run(); close(); }} />
+                  </>
+                )}
+              </>
+            )}
+          </Drop>
+          <Btn icon={Quote} label={t.quote} active={st?.quote} disabled={source} onClick={() => ed?.chain().focus().toggleBlockquote().run()} />
+          <Drop icon={Plus} label={t.insert} disabled={source || !ed}>
+            {(close) => (
+              <>
+                <Item icon={ImagePlus} label={t.image} onClick={() => { file.current?.click(); close(); }} />
+                <Item icon={Table2} label={t.table} onClick={() => { ed?.chain().focus().insertTable({ rows: 3, cols: 3, withHeaderRow: true }).run(); close(); }} />
+                <Item icon={CodeSquare} label={t.codeBlock} active={st?.codeBlock} onClick={() => { ed?.chain().focus().toggleCodeBlock().run(); close(); }} />
+                <Item icon={Minus} label={t.rule} onClick={() => { ed?.chain().focus().setHorizontalRule().run(); close(); }} />
+              </>
+            )}
+          </Drop>
+          {exercises && !source && ed && <ExercisePicker onPick={(slug) => ed.chain().focus().insertContent({ type: "exerciseEmbed", attrs: { slug } }).run()} />}
+          {busy > 0 && <span className="shrink-0 px-1 text-xs text-muted-foreground">{t.uploading}</span>}
+          {msg && <span className="shrink-0 px-1 text-xs text-danger">{msg}</span>}
+        </div>
+        <div className="flex shrink-0 items-center gap-0.5 border-l border-border p-1.5">
+          <button type="button" onClick={toggleSource} title={source ? t.visual : t.source} aria-label={source ? t.visual : t.source} className="inline-flex h-8 shrink-0 items-center gap-1 rounded-lg px-2 text-xs font-semibold hover:bg-card">
+            <FileCode2 className="size-4 sm:size-3.5" /> <span className="hidden sm:inline">{source ? t.visual : t.source}</span>
+          </button>
+          <Btn icon={full ? Minimize2 : Maximize2} label={full ? t.exitFull : t.full} onClick={() => setFull((f) => !f)} />
+        </div>
       </div>
 
       {linkOpen && !source && (
@@ -442,8 +648,12 @@ export default function RichEditor({ name, defaultValue = "", folder = "articles
             <Btn icon={Code} label={t.code} active={st?.code} onClick={() => ed.chain().focus().toggleCode().run()} />
             <Btn icon={Link2} label={t.link} active={st?.link} onClick={openLink} />
             <Sep />
-            <Btn icon={Heading2} label={t.h2} active={st?.h2} onClick={() => ed.chain().focus().toggleHeading({ level: 2 }).run()} />
-            <Btn icon={Heading3} label={t.h3} active={st?.h3} onClick={() => ed.chain().focus().toggleHeading({ level: 3 }).run()} />
+            <Drop icon={Palette} label={t.color} active={!!(st?.color || st?.highlight)} width={300}>
+              {(close) => <ColorMenu editor={ed} t={t} color={st?.color} highlight={st?.highlight} close={close} />}
+            </Drop>
+            <Sep />
+            <Btn icon={Heading2} label={t.h2} active={st?.level === 2} onClick={() => ed.chain().focus().toggleHeading({ level: 2 }).run()} />
+            <Btn icon={Heading3} label={t.h3} active={st?.level === 3} onClick={() => ed.chain().focus().toggleHeading({ level: 3 }).run()} />
             <Btn icon={Quote} label={t.quote} active={st?.quote} onClick={() => ed.chain().focus().toggleBlockquote().run()} />
           </div>
         </BubbleMenu>

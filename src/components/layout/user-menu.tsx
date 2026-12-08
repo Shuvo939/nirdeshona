@@ -104,7 +104,7 @@ export function UserMenu({ user, locale, labels }: { user: Me; locale: string; l
         aria-label={user.name}
         className="ml-0.5 grid size-10 place-items-center rounded-xl border border-border bg-card p-0.5 transition hover:border-foreground/30"
       >
-        <UserAvatar name={user.name} image={user.image} className="size-full rounded-[10px]" />
+        <UserAvatar name={user.name} image={user.image} className="size-full rounded-[7px]" />
       </button>
 
       {open && (

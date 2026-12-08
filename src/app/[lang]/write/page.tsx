@@ -41,7 +41,7 @@ export default async function WritePage({ params }: PageProps<"/[lang]/write">) 
     return (
       <>
         <PageHero title={B.hubTitle} text={B.hubText} crumbs={crumbs} />
-        <div className="mx-auto flex max-w-3xl flex-col gap-6 px-4 pb-12">
+        <div className="mx-auto flex max-w-3xl flex-col gap-6 px-4 pb-6">
           <ol className="grid gap-3 sm:grid-cols-2">
             {B.steps.map((s, i) => (
               <li key={s.t} className="flex gap-3 rounded-3xl border border-border bg-card p-4 shadow-soft">
@@ -92,7 +92,7 @@ export default async function WritePage({ params }: PageProps<"/[lang]/write">) 
           <Plus className="size-4" /> {B.list.new}
         </Link>
       </PageHero>
-      <div className="mx-auto max-w-4xl px-4 pb-12">
+      <div className="mx-auto max-w-4xl px-4 pb-6">
         {posts.length === 0 ? (
           <div className="flex flex-col items-center gap-4 rounded-3xl border border-dashed border-border p-10 text-center">
             <FilePen className="size-10 text-muted-foreground" aria-hidden />

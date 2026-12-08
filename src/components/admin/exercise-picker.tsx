@@ -14,6 +14,13 @@ export function ExercisePicker({ onPick, disabled }: { onPick: (slug: string) =>
   const [q, setQ] = useState("");
   const [items, setItems] = useState<Item[] | null>(null);
   const box = useRef<HTMLDivElement>(null);
+  // Fixed, so a scrolling toolbar can't clip it.
+  const [at, setAt] = useState({ top: 0, left: 0 });
+  const toggle = () => {
+    const r = box.current?.getBoundingClientRect();
+    if (r) setAt({ top: r.bottom + 6, left: Math.max(8, Math.min(r.left, window.innerWidth - 328)) });
+    setOpen((o) => !o);
+  };
 
   useEffect(() => {
     if (!open) return;
@@ -33,11 +40,11 @@ export function ExercisePicker({ onPick, disabled }: { onPick: (slug: string) =>
 
   return (
     <div ref={box} className="relative">
-      <button type="button" title="Exercise" aria-label="Insert exercise" disabled={disabled} onClick={() => setOpen((o) => !o)} className="grid size-8 place-items-center rounded-lg hover:bg-card disabled:opacity-40">
+      <button type="button" title="Exercise" aria-label="Insert exercise" disabled={disabled} onMouseDown={(e) => e.preventDefault()} onClick={toggle} className="grid size-8 shrink-0 place-items-center rounded-lg hover:bg-card disabled:opacity-40">
         <Puzzle className="size-4" />
       </button>
       {open && (
-        <div className="absolute left-0 top-9 z-30 w-80 max-w-[85vw] overflow-hidden rounded-2xl border border-border bg-card shadow-float">
+        <div style={at} className="fixed z-[70] w-80 max-w-[85vw] overflow-hidden rounded-2xl border border-border bg-card shadow-float">
           <div className="flex items-center gap-2 border-b border-border px-3 py-2">
             <Search className="size-4 text-muted-foreground" />
             <input autoFocus value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search exercises" className="min-w-0 flex-1 bg-transparent text-sm outline-none" />

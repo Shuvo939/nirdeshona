@@ -54,7 +54,7 @@ export default async function PublicProfilePage({ params }: PageProps<"/[lang]/u
     return (
       <>
         <PageHero title={p.name} crumbs={[{ label: t.nav.home, href: href(locale, "/") }, { label: P.members }]} />
-        <p className="mx-auto max-w-3xl px-4 pb-16 text-muted-foreground">{P.blocked}</p>
+        <p className="mx-auto max-w-3xl px-4 pb-6 text-muted-foreground">{P.blocked}</p>
       </>
     );
   }
@@ -147,7 +147,7 @@ export default async function PublicProfilePage({ params }: PageProps<"/[lang]/u
         )}
       </PageHero>
 
-      <div className="mx-auto flex max-w-6xl flex-col gap-8 px-4 pb-16">
+      <div className="mx-auto flex max-w-6xl flex-col gap-8 px-4 pb-6">
         <ul className="grid grid-cols-2 gap-px overflow-hidden rounded-3xl border border-border bg-border shadow-soft sm:grid-cols-4">
           {statCards.map((s) => (
             <li key={s.label} className="flex flex-col gap-1 bg-card p-4 sm:p-5">

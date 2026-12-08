@@ -39,8 +39,10 @@
   --warning: #a15c07;
   --warning-soft: #fffbeb;
   --grid-line: 10 10 10;
-  --shadow: 0 1px 2px rgb(0 0 0 / 0.04), 0 8px 24px -14px rgb(0 0 0 / 0.14);
-  --shadow-lg: 0 24px 60px -18px rgb(0 0 0 / 0.25);
+  /* Quiet, standard elevation (Apple-like): cards barely lift; menus and dialogs a little more. */
+  --elev-1: 0 1px 2px rgb(0 0 0 / 0.05);
+  --elev-2: 0 1px 2px rgb(0 0 0 / 0.04), 0 2px 8px rgb(0 0 0 / 0.04);
+  --elev-3: 0 4px 12px rgb(0 0 0 / 0.06), 0 16px 32px -12px rgb(0 0 0 / 0.12);
   --hero-a: rgb(0 0 0 / 0.035);
   --hero-b: rgb(225 29 42 / 0.045);
   --hero-c: rgb(255 255 255 / 0.8);
@@ -89,8 +91,9 @@
   --warning: #fbbf24;
   --warning-soft: #2a2110;
   --grid-line: 255 255 255;
-  --shadow: 0 1px 2px rgb(0 0 0 / 0.4), 0 12px 30px -16px rgb(0 0 0 / 0.7);
-  --shadow-lg: 0 24px 60px -16px rgb(0 0 0 / 0.75), 0 0 0 1px rgb(255 255 255 / 0.04);
+  --elev-1: 0 1px 2px rgb(0 0 0 / 0.3);
+  --elev-2: 0 1px 2px rgb(0 0 0 / 0.3), 0 2px 8px rgb(0 0 0 / 0.25);
+  --elev-3: 0 4px 12px rgb(0 0 0 / 0.35), 0 16px 32px -12px rgb(0 0 0 / 0.5), 0 0 0 1px rgb(255 255 255 / 0.04);
   --hero-a: rgb(255 255 255 / 0.04);
   --hero-b: rgb(248 113 113 / 0.05);
   --hero-c: rgb(255 255 255 / 0.01);
@@ -131,11 +134,21 @@
   --font-sans: "ND Digits", "Hind Siliguri", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
   /* Bold sans headings, like web.nirdeshona.com. */
   --font-display: "ND Digits", "Hind Siliguri", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
-  /* Tighter corners than Tailwind defaults (3xl 1.5rem, 2xl 1rem). */
-  --radius-3xl: 1.125rem;
-  --radius-2xl: 0.875rem;
-  --shadow-soft: var(--shadow);
-  --shadow-float: var(--shadow-lg);
+  /* Corners 30% tighter than before at every size (Dec 2026). */
+  --radius-xs: 0.0875rem;
+  --radius-sm: 0.175rem;
+  --radius-md: 0.2625rem;
+  --radius-lg: 0.35rem;
+  --radius-xl: 0.525rem;
+  --radius-2xl: 0.6125rem;
+  --radius-3xl: 0.7875rem;
+  --radius-4xl: 1.4rem;
+  /* Every shadow utility maps to the same quiet scale. */
+  --shadow-soft: var(--elev-2);
+  --shadow-float: var(--elev-3);
+  --shadow-sm: var(--elev-1);
+  --shadow-md: var(--elev-2);
+  --shadow-lg: var(--elev-3);
 }
 
 /*
@@ -363,18 +376,20 @@ html[lang="en"] :is(h1, h2, h3, .font-display) {
 .prose-nd a { color: var(--primary); font-weight: 500; text-decoration: underline; text-decoration-color: color-mix(in srgb, var(--primary) 35%, transparent); text-underline-offset: 4px; }
 .prose-nd a:hover { text-decoration-color: var(--primary); }
 .prose-nd strong { font-weight: 700; color: var(--foreground); }
-.prose-nd blockquote { border-left: 4px solid var(--accent); background: var(--accent-soft); padding: 0.85rem 1.1rem; border-radius: 0 14px 14px 0; }
-.prose-nd table { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 0.95rem; display: block; overflow-x: auto; border: 1px solid var(--border); border-radius: 14px; }
+.prose-nd blockquote { border-left: 4px solid var(--accent); background: var(--accent-soft); padding: 0.85rem 1.1rem; border-radius: 0 10px 10px 0; }
+.prose-nd table { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 0.95rem; display: block; overflow-x: auto; border: 1px solid var(--border); border-radius: 10px; }
 .prose-nd th, .prose-nd td { border-bottom: 1px solid var(--border); padding: 0.6rem 0.85rem; text-align: left; }
 .prose-nd th { background: var(--muted); font-weight: 600; }
 .prose-nd tr:last-child td { border-bottom: 0; }
-.prose-nd code { background: var(--muted); padding: 0.1rem 0.35rem; border-radius: 6px; font-size: 0.9em; }
-.prose-nd pre { background: #0a0a0a; color: #f5f5f5; padding: 1rem 1.2rem; border-radius: 16px; overflow-x: auto; }
+.prose-nd code { background: var(--muted); padding: 0.1rem 0.35rem; border-radius: 4px; font-size: 0.9em; }
+.prose-nd pre { background: #0a0a0a; color: #f5f5f5; padding: 1rem 1.2rem; border-radius: 11px; overflow-x: auto; }
 .prose-nd pre code { background: transparent; padding: 0; }
 .prose-nd hr { border: 0; border-top: 1px solid var(--border); margin: 2rem 0; }
-.prose-nd img { border-radius: 16px; }
+.prose-nd img { border-radius: 11px; }
 .prose-nd > :first-child { margin-top: 0; }
 .prose-nd h4 { font-size: 1.05rem; font-weight: 700; margin-top: 1.4rem; }
+.prose-nd h5 { font-size: 0.98rem; font-weight: 700; margin-top: 1.2rem; }
+.prose-nd h6 { font-size: 0.9rem; font-weight: 700; margin-top: 1.2rem; color: var(--muted-foreground); }
 /* GFM task lists (pages) and the editor's task items. */
 .prose-nd ul.contains-task-list, .prose-nd ul[data-type="taskList"] { list-style: none; padding-left: 0.2rem; }
 .prose-nd li.task-list-item input, .prose-nd ul[data-type="taskList"] li > label input { margin-right: 0.5rem; accent-color: var(--primary); }
@@ -385,9 +400,9 @@ html[lang="en"] :is(h1, h2, h3, .font-display) {
 /* Rich editor (components/editor): the content uses .prose-nd, so it looks like the published page. */
 .nd-editor, .nd-editor:focus, .nd-editor:focus-visible { outline: none; box-shadow: none; }
 .nd-editor p.is-editor-empty:first-child::before { content: attr(data-placeholder); float: left; height: 0; pointer-events: none; color: var(--muted-foreground); }
-.nd-editor .nd-embed { display: flex; align-items: center; gap: 0.5rem; border: 2px dashed color-mix(in srgb, var(--primary) 40%, transparent); background: var(--muted); border-radius: 16px; padding: 0.75rem 1rem; font-size: 0.9rem; font-weight: 600; color: var(--primary); cursor: grab; }
-.nd-editor .ProseMirror-selectednode { outline: 2px solid var(--primary); outline-offset: 2px; border-radius: 16px; }
-.prose-nd.nd-editor .tableWrapper { overflow-x: auto; border: 1px solid var(--border); border-radius: 14px; }
+.nd-editor .nd-embed { display: flex; align-items: center; gap: 0.5rem; border: 2px dashed color-mix(in srgb, var(--primary) 40%, transparent); background: var(--muted); border-radius: 11px; padding: 0.75rem 1rem; font-size: 0.9rem; font-weight: 600; color: var(--primary); cursor: grab; }
+.nd-editor .ProseMirror-selectednode { outline: 2px solid var(--primary); outline-offset: 2px; border-radius: 11px; }
+.prose-nd.nd-editor .tableWrapper { overflow-x: auto; border: 1px solid var(--border); border-radius: 10px; }
 .prose-nd.nd-editor table { display: table; width: 100%; table-layout: fixed; border: 0; border-radius: 0; }
 .prose-nd.nd-editor td, .prose-nd.nd-editor th { position: relative; vertical-align: top; border-right: 1px solid var(--border); }
 .prose-nd.nd-editor td:last-child, .prose-nd.nd-editor th:last-child { border-right: 0; }
@@ -397,6 +412,22 @@ html[lang="en"] :is(h1, h2, h3, .font-display) {
 
 /* Hide scrollbars on horizontal chip rows. */
 .no-scrollbar { scrollbar-width: none; }
+/* Thin sideways scrollbar (editor toolbar): visible so a mouse user knows there is more. */
+.nd-scroll-x { scrollbar-width: thin; scrollbar-color: var(--border) transparent; }
+.nd-scroll-x::-webkit-scrollbar { height: 4px; }
+.nd-scroll-x::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+
+/* Editor palette (lib/content/colors.ts): text colours and highlights, readable in both themes. */
+.nd-c-gray { color: #6b7280; } .nd-c-red { color: #dc2626; } .nd-c-orange { color: #c2410c; }
+.nd-c-green { color: #15803d; } .nd-c-blue { color: #1d4ed8; } .nd-c-purple { color: #7e22ce; }
+.dark .nd-c-gray { color: #9ca3af; } .dark .nd-c-red { color: #f87171; } .dark .nd-c-orange { color: #fb923c; }
+.dark .nd-c-green { color: #4ade80; } .dark .nd-c-blue { color: #60a5fa; } .dark .nd-c-purple { color: #c084fc; }
+[class*="nd-hl-"] { border-radius: 3px; padding: 0 0.15em; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+.nd-hl-yellow { background: #fef08a; } .nd-hl-green { background: #bbf7d0; } .nd-hl-blue { background: #bfdbfe; }
+.nd-hl-pink { background: #fbcfe8; } .nd-hl-purple { background: #e9d5ff; }
+.dark .nd-hl-yellow { background: rgb(250 204 21 / 0.3); } .dark .nd-hl-green { background: rgb(74 222 128 / 0.25); }
+.dark .nd-hl-blue { background: rgb(96 165 250 / 0.28); } .dark .nd-hl-pink { background: rgb(244 114 182 / 0.28); }
+.dark .nd-hl-purple { background: rgb(192 132 252 / 0.28); }
 .no-scrollbar::-webkit-scrollbar { display: none; }
 
 /* Search fields: a soft inset well instead of a raised card (owner's request). */
@@ -485,7 +516,7 @@ html[data-account="in"] .acct-in {
   -webkit-backdrop-filter: blur(16px) saturate(1.2);
   backdrop-filter: blur(16px) saturate(1.2);
   border: 1px solid color-mix(in oklab, var(--border) 80%, transparent);
-  box-shadow: var(--shadow);
+  box-shadow: var(--elev-2);
 }
 
 /* ------------------------------------------------------------------ PDF presets (components/pdf) */
@@ -567,7 +598,7 @@ html[data-account="in"] .acct-in {
 }
 .pdf-box {
   border: 1px solid #ccc;
-  border-radius: 8px;
+  border-radius: 6px;
   padding: 10px 12px;
   margin-bottom: 12px;
   break-inside: avoid;

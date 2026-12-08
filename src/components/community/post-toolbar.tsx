@@ -1,6 +1,6 @@
 "use client";
 
-import { Bookmark, BookmarkCheck, Copy, FileDown, Flag, Link2, MoreVertical, PencilLine, Share2 } from "lucide-react";
+import { Bookmark, BookmarkCheck, Copy, FileDown, Flag, History, Link2, MoreVertical, PencilLine, Share2 } from "lucide-react";
 import { useEffect, useRef, useState, useTransition } from "react";
 import { createPortal } from "react-dom";
 
@@ -39,7 +39,10 @@ export function PostToolbar({
   bodyId,
   labels,
   pdf,
+  updated,
 }: {
+  /** "Updated: <date>", shown at the top of the ⋮ menu when the post was edited after publishing. */
+  updated?: { label: string; date: string; iso: string } | null;
   articleId: string;
   loginHref: string;
   /** Contact form, prefilled for a correction. */
@@ -165,6 +168,17 @@ export function PostToolbar({
               style={{ top: pos.top, left: pos.left }}
               className="animate-menu-in fixed z-[70] w-[min(16rem,calc(100vw-1rem))] rounded-2xl border border-border bg-card p-1.5 shadow-float"
             >
+              {updated && (
+                <>
+                  <p className="flex items-center gap-2.5 px-3 py-2 text-xs text-muted-foreground" data-updated>
+                    <History className="size-4" />
+                    <span>
+                      {updated.label}: <time dateTime={updated.iso}>{updated.date}</time>
+                    </span>
+                  </p>
+                  <div className="my-1 h-px bg-border" />
+                </>
+              )}
               <button type="button" role="menuitem" className={item} onClick={share}>
                 <Share2 className="size-4 text-muted-foreground" /> {labels.shareAction}
               </button>

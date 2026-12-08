@@ -29,7 +29,7 @@ export default async function SavedArticlesPage({ params }: PageProps<"/[lang]/d
   return (
     <>
       <PageHero title={t.dashboard.saved} text={t.dashboard.pages.savedText} crumbs={[{ label: t.nav.dashboard, href: href(lang, "/dashboard") }, { label: t.dashboard.nav.saved }]} />
-      <div className="mx-auto flex max-w-5xl flex-col gap-4 px-4 pb-10">
+      <div className="mx-auto flex max-w-5xl flex-col gap-4 px-4 pb-6">
         <Link href={href(lang, "/exams/saved")} className="inline-flex w-fit items-center gap-1.5 rounded-full border border-border px-4 py-2 text-sm font-semibold hover:bg-muted">
           <Bookmark className="size-4" /> {t.exams.savedQuestions} →
         </Link>

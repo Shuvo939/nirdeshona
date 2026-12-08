@@ -172,6 +172,12 @@ export default async function ArticlePage({ params }: PageProps<"/[lang]/[sectio
               suggestHref={suggestHref}
               bodyId="article-body"
               labels={reactionLabels}
+              // Edited a day or more after publishing: the date sits in the ⋮ menu (the header already shows author and date).
+              updated={
+                article.publishedAt && article.updatedAt.getTime() - article.publishedAt.getTime() > 86_400_000
+                  ? { label: t.article.updated, date: formatDate(article.updatedAt, locale), iso: article.updatedAt.toISOString() }
+                  : null
+              }
               pdf={{
                 labels: t.pdf,
                 data: {
@@ -251,42 +257,6 @@ export default async function ArticlePage({ params }: PageProps<"/[lang]/[sectio
               loginHref={loginHref}
               labels={reactionLabels}
             />
-          </div>
-
-          <div className="mt-6 flex items-start gap-4 sm:glass-card sm:mt-4 sm:rounded-3xl sm:p-5">
-            {authorHref ? (
-              <Link href={authorHref} className="shrink-0" aria-label={authorName ?? undefined}>
-                <UserAvatar name={authorName ?? t.community.teamAuthor} image={authorImage} className="size-14 text-lg ring-4 ring-muted" />
-              </Link>
-            ) : (
-              <UserAvatar name={t.community.teamAuthor} image={null} className="size-14 text-lg ring-4 ring-muted" />
-            )}
-            <div className="min-w-0">
-              <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">{t.community.writtenBy}</p>
-              {authorHref ? (
-                <Link href={authorHref} className="mt-0.5 block text-lg font-semibold hover:underline">
-                  {authorName}
-                </Link>
-              ) : (
-                <p className="mt-0.5 text-lg font-semibold">{t.community.teamAuthor}</p>
-              )}
-              {others.length > 0 && (
-                <p className="mt-1 text-sm">
-                  <span className="text-muted-foreground">{t.blog.post.coAuthors}: </span>
-                  {others.map((o, i) => (
-                    <span key={o.id}>
-                      {i > 0 && ", "}
-                      <Link href={profileHref(locale, o)} className="font-medium hover:underline">
-                        {o.name}
-                      </Link>
-                    </span>
-                  ))}
-                </p>
-              )}
-              <p className="mt-1 text-sm text-muted-foreground">
-                {t.article.updated}: <time dateTime={article.updatedAt.toISOString()}>{formatDate(article.updatedAt, locale)}</time>
-              </p>
-            </div>
           </div>
 
           <div className="-mx-4 mt-8 border-t border-border px-4 pt-6 sm:glass-card sm:mx-0 sm:rounded-3xl sm:border sm:p-6">

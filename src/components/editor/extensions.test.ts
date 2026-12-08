@@ -39,6 +39,15 @@ describe("rich editor ↔ Markdown", () => {
     expect(out).toContain("---");
   });
 
+  it("keeps text colours and highlights from the palette", () => {
+    const out = roundTrip("আগে [লাল **গাঢ়**](color:red) মাঝে [হলুদ](mark:yellow) পরে [ভুল](color:neon)।\n\n###### ছোট");
+    expect(out).toContain("[লাল **গাঢ়**](color:red)");
+    expect(out).toContain("[হলুদ](mark:yellow)");
+    expect(out).toContain("###### ছোট");
+    const p = md.parse("[x](color:blue)").content?.[0]?.content?.[0];
+    expect(p?.marks?.[0]?.type).toBe("ndColor");
+  });
+
   it("is stable: a second round trip changes nothing", () => {
     const once = roundTrip("## H\n\nText **b**\n\n- a\n- b\n\n::exercise[q]\n\n| x | y |\n| --- | --- |\n| 1 | 2 |");
     expect(roundTrip(once)).toBe(once);

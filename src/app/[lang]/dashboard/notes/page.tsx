@@ -22,7 +22,7 @@ export default async function NotesPage({ params, searchParams }: PageProps<"/[l
   return (
     <>
       <PageHero title={t.notes.title} text={t.notes.pageText} crumbs={[{ label: t.nav.dashboard, href: href(lang, "/dashboard") }, { label: t.dashboard.nav.notes }]} />
-      <div className="mx-auto max-w-5xl px-4 pb-10">
+      <div className="mx-auto max-w-5xl px-4 pb-6">
         <NotesBrowser
           key={course ?? "all"}
           initialCourse={course}
