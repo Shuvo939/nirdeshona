@@ -23,7 +23,7 @@ const NEON = "https://console.neon.tech/api/v2";
 const BRANCH = "loadtest";
 const WORKER = "nirdeshona-staging";
 const LOADGEN = "nirdeshona-loadgen";
-const QUEUES = ["nirdeshona-staging-grading", "nirdeshona-staging-email", "nirdeshona-staging-submit", "nirdeshona-staging-dlq"];
+const QUEUES = ["nirdeshona-staging-grading", "nirdeshona-staging-email", "nirdeshona-staging-submit", "nirdeshona-staging-translate", "nirdeshona-staging-dlq"];
 const HYPERDRIVE = "nirdeshona-staging-db";
 const TAG_DB = "nirdeshona-staging-tag-cache";
 

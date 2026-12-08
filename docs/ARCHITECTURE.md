@@ -26,8 +26,9 @@ Browser ──► Cloudflare Worker "nirdeshona" (Next.js 16 via OpenNext)
               ├─► Hyperdrive ──► Neon Postgres (project "Nirdeshona", db "nirdeshona", Singapore)
               ├─► R2: nirdeshona-media (public, cdn.nirdeshona.com) · nirdeshona-private · nirdeshona-next-cache
               ├─► Queue nirdeshona-grading ─┐
-              └─► Queue nirdeshona-email ───┤ consumed by the same Worker (cf-worker-entry.mjs)
-                                            └─► POST /api/internal/{grade,email}  (INTERNAL_SECRET)
+              ├─► Queue nirdeshona-email ───┤ consumed by the same Worker (cf-worker-entry.mjs)
+              └─► Queue nirdeshona-translate┤
+                                            └─► POST /api/internal/{grade,email,translate}  (INTERNAL_SECRET)
               cron hourly  ──► /api/internal/cron: auto-submit expired attempts, re-queue stuck grading
 External: Resend (email) · Gemini → DeepSeek → Groq (AI grading)
 ```
@@ -106,6 +107,13 @@ scripts/seed.ts              base structure (+ demo content with `-- demo`)
   version in their language, else the original with a notice; hreflang/sitemap alternates list only published
   versions. `translation_of` is still written (dual-write) and read as a fallback for rows not yet backfilled
   (`scripts/backfill-posts.ts`: dry run by default, `--apply` to write, never links by guessing).
+- **Admin language tabs & AI drafts** (`components/admin/version-tabs.tsx`, `lib/content/translate.ts`): the article
+  editor shows one tab per language version. A missing language offers "write it yourself" (a new version
+  pre-linked to the original) or "AI draft": a `translation_jobs` row is queued on `nirdeshona-translate`; the
+  consumer translates title/excerpt/SEO and the body in pieces (`lib/content/translate-md.ts` swaps code, embeds,
+  images and link targets for placeholders and rejects output that lost any) and saves a new version with
+  `translation_status = ai_draft`, `status = draft`. The job keeps provider, model and prompt version. An AI draft
+  can't be published or approved until an editor ticks "I checked this translation" (→ `human`).
 - **Curriculum**: levels (class-6…8, ssc, hsc, admission, job) → subjects → chapters.
 - **Question bank**: questions (type × evaluation method, parent/child for সৃজনশীল ক/খ/গ/ঘ, board, year),
   question_options, answer_keys (accepted forms, regex patterns, numeric tolerance), rubrics (versioned).

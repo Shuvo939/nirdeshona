@@ -33,16 +33,20 @@ export function ActionForm({
   return (
     <form
       className={className ?? "flex flex-col gap-4"}
-      action={(fd) =>
+      // onSubmit, not the form `action` prop: React resets a form after an action, which on a
+      // validation error threw away the editor's changes (and left selects showing other values).
+      onSubmit={(e) => {
+        e.preventDefault();
+        const fd = new FormData(e.currentTarget, (e.nativeEvent as SubmitEvent).submitter);
         start(async () => {
-          const r: ActionState = await action(state, fd).catch((e: unknown) => ({ error: e instanceof Error ? e.message : "error" }));
+          const r: ActionState = await action(state, fd).catch((err: unknown) => ({ error: err instanceof Error ? err.message : "error" }));
           setState(r);
           if (r?.ok) {
             if (redirectTo) router.push(redirectTo.replace("{id}", r.id ?? ""));
             else router.refresh();
           }
-        })
-      }
+        });
+      }}
     >
       {children(state)}
       {state?.error && <p className="rounded-xl bg-danger-soft p-3 text-sm text-danger">{state.error}</p>}

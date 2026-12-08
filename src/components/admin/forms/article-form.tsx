@@ -36,8 +36,11 @@ const TRANSLATION_LABEL: Record<string, string> = {
   needs_review: "The original changed — review needed",
 };
 
-export function ArticleForm({ sections, article, base, viewHref, isAdmin }: { sections: Section[]; article?: Article; base: string; viewHref?: string; isAdmin: boolean }) {
-  const [sectionId, setSectionId] = useState(article?.sectionId ?? sections[0]?.id ?? "");
+type Preset = Pick<Article, "sectionId" | "categoryId" | "coverKey" | "locale" | "translationOf">;
+
+export function ArticleForm({ sections, article, base, viewHref, isAdmin, preset }: { sections: Section[]; article?: Article; base: string; viewHref?: string; isAdmin: boolean; preset?: Preset }) {
+  const init = article ?? preset;
+  const [sectionId, setSectionId] = useState(init?.sectionId ?? sections[0]?.id ?? "");
   const section = sections.find((s) => s.id === sectionId);
   const needsReview = !!section?.requiresExpertReview;
 
@@ -90,7 +93,7 @@ export function ArticleForm({ sections, article, base, viewHref, isAdmin }: { se
                 </p>
               )}
               <Label text="Language">
-                <select name="locale" defaultValue={article?.locale ?? "bn"} className={input}>
+                <select name="locale" defaultValue={init?.locale ?? "bn"} className={input}>
                   <option value="bn">বাংলা (bn)</option>
                   <option value="en">English (en)</option>
                 </select>
@@ -101,13 +104,13 @@ export function ArticleForm({ sections, article, base, viewHref, isAdmin }: { se
                 </select>
               </Label>
               <Label text="Category" error={state?.fieldErrors?.categoryId}>
-                <select name="categoryId" defaultValue={article?.categoryId ?? ""} key={sectionId} className={input}>
+                <select name="categoryId" defaultValue={init?.categoryId ?? ""} key={sectionId} className={input}>
                   <option value="">— none —</option>
                   {section?.categories.map((c) => <option key={c.id} value={c.id}>{c.nameEn} · {c.nameBn}</option>)}
                 </select>
               </Label>
               <Label text="Translation of (article id)" hint="Optional: the id of the original in the other language. Links the two as versions of one post." error={state?.fieldErrors?.translationOf}>
-                <input name="translationOf" defaultValue={article?.translationOf ?? ""} className={input} />
+                <input name="translationOf" defaultValue={init?.translationOf ?? ""} className={input} />
               </Label>
               {article && article.translationStatus !== "original" && (
                 <div className="flex flex-col gap-2 rounded-xl border border-border bg-muted/50 p-3 text-sm">
@@ -121,12 +124,13 @@ export function ArticleForm({ sections, article, base, viewHref, isAdmin }: { se
                       <span>I checked this translation against the current original</span>
                     </label>
                   )}
+                  {state?.fieldErrors?.translationReviewed && <p className="text-xs font-medium text-danger">{state.fieldErrors.translationReviewed}</p>}
                 </div>
               )}
             </Card>
             <Card className="flex flex-col gap-2">
               <p className="text-sm font-medium">Cover image</p>
-              <UploadField name="coverKey" folder="articles" defaultKey={article?.coverKey} />
+              <UploadField name="coverKey" folder="articles" defaultKey={init?.coverKey} />
             </Card>
             <Card className="flex flex-col gap-3">
               <Label text="SEO title"><input name="seoTitle" defaultValue={article?.seoTitle ?? ""} className={input} /></Label>
