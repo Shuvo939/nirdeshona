@@ -374,6 +374,26 @@ html[lang="en"] :is(h1, h2, h3, .font-display) {
 .prose-nd hr { border: 0; border-top: 1px solid var(--border); margin: 2rem 0; }
 .prose-nd img { border-radius: 16px; }
 .prose-nd > :first-child { margin-top: 0; }
+.prose-nd h4 { font-size: 1.05rem; font-weight: 700; margin-top: 1.4rem; }
+/* GFM task lists (pages) and the editor's task items. */
+.prose-nd ul.contains-task-list, .prose-nd ul[data-type="taskList"] { list-style: none; padding-left: 0.2rem; }
+.prose-nd li.task-list-item input, .prose-nd ul[data-type="taskList"] li > label input { margin-right: 0.5rem; accent-color: var(--primary); }
+.prose-nd ul[data-type="taskList"] li { display: flex; gap: 0.5rem; align-items: flex-start; }
+.prose-nd ul[data-type="taskList"] li > label { margin-top: 0.15rem; user-select: none; }
+.prose-nd ul[data-type="taskList"] li > div { flex: 1; }
+
+/* Rich editor (components/editor): the content uses .prose-nd, so it looks like the published page. */
+.nd-editor, .nd-editor:focus, .nd-editor:focus-visible { outline: none; box-shadow: none; }
+.nd-editor p.is-editor-empty:first-child::before { content: attr(data-placeholder); float: left; height: 0; pointer-events: none; color: var(--muted-foreground); }
+.nd-editor .nd-embed { display: flex; align-items: center; gap: 0.5rem; border: 2px dashed color-mix(in srgb, var(--primary) 40%, transparent); background: var(--muted); border-radius: 16px; padding: 0.75rem 1rem; font-size: 0.9rem; font-weight: 600; color: var(--primary); cursor: grab; }
+.nd-editor .ProseMirror-selectednode { outline: 2px solid var(--primary); outline-offset: 2px; border-radius: 16px; }
+.prose-nd.nd-editor .tableWrapper { overflow-x: auto; border: 1px solid var(--border); border-radius: 14px; }
+.prose-nd.nd-editor table { display: table; width: 100%; table-layout: fixed; border: 0; border-radius: 0; }
+.prose-nd.nd-editor td, .prose-nd.nd-editor th { position: relative; vertical-align: top; border-right: 1px solid var(--border); }
+.prose-nd.nd-editor td:last-child, .prose-nd.nd-editor th:last-child { border-right: 0; }
+.nd-editor .selectedCell::after { content: ""; position: absolute; inset: 0; background: color-mix(in srgb, var(--primary) 12%, transparent); pointer-events: none; }
+.nd-editor img { max-width: 100%; height: auto; }
+.nd-editor img.ProseMirror-selectednode { outline: 3px solid var(--primary); }
 
 /* Hide scrollbars on horizontal chip rows. */
 .no-scrollbar { scrollbar-width: none; }
