@@ -84,7 +84,7 @@ export const Captcha = forwardRef<CaptchaHandle, { label: string; title: string;
           <RotateCw className="size-4" /> {retryLabel}
         </button>
       ) : (
-        <div className="flex h-12 items-stretch rounded-[12px] border border-border bg-card transition focus-within:border-foreground focus-within:ring-2 focus-within:ring-foreground/10">
+        <div className="flex h-12 items-stretch rounded-[12px] border border-border bg-card transition focus-within:border-transparent focus-within:ring-2 focus-within:ring-foreground/25">
           <div className="flex min-w-[6.5rem] shrink-0 items-center justify-center overflow-hidden rounded-l-[11px] border-r border-border bg-muted px-1.5 text-foreground sm:min-w-[7.5rem] sm:px-2">
             {challenge ? (
               <span className="flex h-10 items-center [&>svg]:h-10 [&>svg]:w-auto" aria-hidden dangerouslySetInnerHTML={{ __html: challenge.svg }} />

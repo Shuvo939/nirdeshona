@@ -23,7 +23,7 @@ export function safeNext(next: string | undefined, fallback: string) {
 }
 
 export const fieldClass =
-  "h-12 w-full rounded-xl border border-border bg-card px-3.5 text-[15px] outline-none transition placeholder:text-muted-foreground focus:border-foreground focus:ring-2 focus:ring-foreground/10 disabled:opacity-60";
+  "h-12 w-full rounded-xl border border-border bg-card px-3.5 text-[15px] outline-none transition placeholder:text-muted-foreground focus:border-transparent focus:ring-2 focus:ring-foreground/25 disabled:opacity-60";
 
 export function FloatInput({ label, className, id, ...props }: InputHTMLAttributes<HTMLInputElement> & { label: string }) {
   const auto = useId();
@@ -405,21 +405,19 @@ export function AuthForm({
             label={t.password}
             autoComplete={mode === "login" ? "current-password" : "new-password"}
             meter={mode === "signup" ? { labels: t.strength, hint: t.strengthHint } : undefined}
-            extra={
-              mode === "login" ? (
-                <Link href={`/${locale}/forgot-password`} onClick={onNavigate} className="text-xs font-medium text-muted-foreground hover:text-foreground hover:underline">
-                  {t.forgot}
-                </Link>
-              ) : undefined
-            }
           />
           {mode === "signup" && <PasswordInput name="confirm" label={t.confirmPassword} autoComplete="new-password" />}
           <CaptchaField t={t} refObj={captcha} />
           {mode === "login" && (
-            <label className="flex cursor-pointer select-none items-center gap-2.5 text-sm" title={t.rememberHint}>
-              <input type="checkbox" name="remember" defaultChecked className="size-4 accent-[var(--primary)]" />
-              {t.rememberMe}
-            </label>
+            <div className="flex items-center justify-between gap-3">
+              <label className="flex cursor-pointer select-none items-center gap-2.5 text-sm" title={t.rememberHint}>
+                <input type="checkbox" name="remember" defaultChecked className="size-4 accent-[var(--primary)]" />
+                {t.rememberMe}
+              </label>
+              <Link href={`/${locale}/forgot-password`} onClick={onNavigate} className="text-sm font-medium text-muted-foreground hover:text-foreground hover:underline">
+                {t.forgot}
+              </Link>
+            </div>
           )}
           {error && (
             <p role="alert" className={errorBox}>
@@ -428,7 +426,7 @@ export function AuthForm({
           )}
           <Submit busy={busy} label={mode === "login" ? t.login : t.signup} />
           {mode === "signup" && (
-            <p className="text-center text-[11px] leading-relaxed text-muted-foreground sm:text-xs">
+            <p className="text-center text-[11.5px] leading-relaxed text-muted-foreground sm:text-xs">
               {termsA}
               <Link href={`/${locale}/terms`} onClick={onNavigate} className="font-medium text-foreground underline-offset-2 hover:underline">
                 {t.terms}
