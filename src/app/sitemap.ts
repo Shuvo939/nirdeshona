@@ -17,14 +17,25 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   ]);
   try {
     const rows = await db
-      .select({ locale: articles.locale, slug: articles.slug, updatedAt: articles.updatedAt, section: sections.slug, category: categories.slug })
+      .select({ id: articles.id, postId: articles.postId, translationOf: articles.translationOf, locale: articles.locale, slug: articles.slug, updatedAt: articles.updatedAt, section: sections.slug, category: categories.slug })
       .from(articles)
       .innerJoin(sections, eq(sections.id, articles.sectionId))
       .leftJoin(categories, eq(categories.id, articles.categoryId))
       .where(and(eq(articles.status, "published")))
       .limit(45000);
+    const url = (r: (typeof rows)[number]) => `${base}/${r.locale}/${r.section}/${r.category ?? "general"}/${encodeURIComponent(r.slug)}`;
+    // Versions of one post (post link, or translation_of for rows not yet backfilled) list each other.
+    const groups = new Map<string, Record<string, string>>();
     for (const r of rows) {
-      pages.push({ url: `${base}/${r.locale}/${r.section}/${r.category ?? "general"}/${encodeURIComponent(r.slug)}`, lastModified: r.updatedAt });
+      const key = r.postId ?? r.translationOf ?? r.id;
+      const g = groups.get(key) ?? {};
+      g[r.locale] ??= url(r);
+      groups.set(key, g);
+    }
+    for (const r of rows) {
+      const g = groups.get(r.postId ?? r.translationOf ?? r.id)!;
+      const multi = Object.keys(g).length > 1;
+      pages.push({ url: url(r), lastModified: r.updatedAt, ...(multi ? { alternates: { languages: g } } : {}) });
     }
   } catch (err) {
     // A cached sitemap without articles would hide them from search engines for an hour.

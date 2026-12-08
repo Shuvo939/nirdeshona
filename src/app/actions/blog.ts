@@ -10,6 +10,7 @@ import { roleAtLeast } from "@/lib/auth/session";
 import { blogSection, getBlogPost, getWriter, latestApplication } from "@/lib/blog/queries";
 import { canApply, canEditPost, canWrite, cleanSourceUrl, freeSlug, statusOnSubmit } from "@/lib/blog/rules";
 import { notify } from "@/lib/community/notify";
+import { afterVersionDeleted, localeTaken, markTranslationsStale, newOriginal } from "@/lib/content/posts";
 import { db } from "@/lib/db";
 import { articles, media, users, writerApplications } from "@/lib/db/schema";
 import { rateLimited } from "@/lib/edge";
@@ -127,6 +128,9 @@ export async function saveBlogPost(_p: ActionState, form: FormData): Promise<Act
     if (!m || !m.mime.startsWith("image/") || (m.uploadedBy !== user.id && !roleAtLeast(user.role, "editor"))) return { fieldErrors: { coverKey: "bad_cover" } };
   }
 
+  // A post that has a version in the other language can't switch to that language.
+  if (existing && existing.article.locale !== d.locale && (await localeTaken(existing.article.postId, d.locale, existing.article.id))) return { error: "language_taken" };
+
   const was = existing?.article.status ?? "draft";
   const status = d.intent === "submit" ? statusOnSubmit(writer) : was;
   const now = new Date();
@@ -165,8 +169,14 @@ export async function saveBlogPost(_p: ActionState, form: FormData): Promise<Act
   };
 
   let id = d.id;
-  if (existing) await db.update(articles).set(values).where(eq(articles.id, existing.article.id));
-  else [{ id }] = await db.insert(articles).values({ ...values, authorId: user.id }).returning({ id: articles.id });
+  if (existing) {
+    await db.update(articles).set(values).where(eq(articles.id, existing.article.id));
+    const a = existing.article;
+    if (a.title !== d.title || a.body !== d.body) await markTranslationsStale({ ...a, title: d.title, body: d.body });
+  } else {
+    id = crypto.randomUUID();
+    await db.insert(articles).values({ ...values, ...(await newOriginal(id, d.locale)), id, authorId: user.id });
+  }
 
   if (d.intent === "submit") await logActivity(user.id, status === "published" ? "blog.publish" : "blog.submit", { type: "article", id: id! }, { title: d.title });
   if (status === "published" || was === "published") refresh();
@@ -192,6 +202,7 @@ export async function deleteBlogDraft(id: string): Promise<ActionState> {
   if (!post || post.article.authorId !== user.id) return { error: "not_found" };
   if (post.article.publishedAt || !["draft", "review"].includes(post.article.status)) return { error: "locked" };
   await db.delete(articles).where(eq(articles.id, id));
+  await afterVersionDeleted(post.article.postId);
   return { ok: true };
 }
 

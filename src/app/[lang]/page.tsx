@@ -1,5 +1,6 @@
 import { ArrowRight, ArrowUpRight, Bot, CheckCircle2, ClipboardCheck, Download, FileText, FolderOpen, Library, ListChecks, Quote as QuoteIcon, ShieldCheck, Timer, Trophy, UserCheck } from "lucide-react";
 import Link from "@/components/ui/link";
+import type { Metadata } from "next";
 import type { ReactNode } from "react";
 
 import { ArticleCard } from "@/components/content/article-card";
@@ -16,6 +17,11 @@ import { listCourses } from "@/lib/courses";
 import { isLocale, pick, type Locale } from "@/lib/i18n/config";
 import { getDict } from "@/lib/i18n/dict";
 import { cn, href } from "@/lib/utils";
+
+export async function generateMetadata({ params }: PageProps<"/[lang]">): Promise<Metadata> {
+  const { lang } = await params;
+  return { alternates: { canonical: `/${lang}`, languages: { bn: "/bn", en: "/en", "x-default": "/bn" } } };
+}
 
 function SectionHead({ title, text, action }: { title: string; text?: string; action?: { href: string; label: string } }) {
   return (

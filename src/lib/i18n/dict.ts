@@ -42,7 +42,7 @@ const bn = {
     ctaButton: "বিনামূল্যে অ্যাকাউন্ট খুলুন",
   },
   section: { empty: "এই অংশে এখনো কোনো লেখা প্রকাশিত হয়নি। শিগগিরই আসছে।", emptyTitle: "শিগগিরই আসছে", reviewPending: "{n}টি লেখা বিশেষজ্ঞের যাচাইয়ের অপেক্ষায় আছে। স্বাস্থ্য ও আইনের লেখা যাচাই ছাড়া প্রকাশ করা হয় না — যাচাই শেষ হলেই এখানে দেখতে পাবেন।", categories: "বিষয়সমূহ", articles: "লেখাসমূহ", readMore: "পড়ুন", minutes: "মিনিটে পড়া", items: "টি", articleUnit: "লেখা", docUnit: "ডকুমেন্ট", quoteUnit: "বাণী", topicUnit: "বিষয়", featured: "বাছাই করা লেখা", allIn: "সব", examsCta: "এই বিষয়ে নিজেকে যাচাই করুন", examsCtaText: "প্র্যাকটিস পরীক্ষা দিন — সঙ্গে সঙ্গে ফলাফল আর ব্যাখ্যা।", copy: "কপি", copied: "কপি হয়েছে", exploreOthers: "অন্য অংশগুলো দেখুন" },
-  article: { updated: "হালনাগাদ", disclaimerLegal: "এই লেখা সাধারণ তথ্যের জন্য, আইনি পরামর্শ নয়। নির্দিষ্ট বিষয়ে একজন আইনজীবীর পরামর্শ নিন।", disclaimerHealth: "এই লেখা সাধারণ তথ্যের জন্য, চিকিৎসা পরামর্শ নয়। প্রয়োজনে চিকিৎসকের পরামর্শ নিন।" },
+  article: { updated: "হালনাগাদ", disclaimerLegal: "এই লেখা সাধারণ তথ্যের জন্য, আইনি পরামর্শ নয়। নির্দিষ্ট বিষয়ে একজন আইনজীবীর পরামর্শ নিন।", disclaimerHealth: "এই লেখা সাধারণ তথ্যের জন্য, চিকিৎসা পরামর্শ নয়। প্রয়োজনে চিকিৎসকের পরামর্শ নিন।", onlyIn: "এই লেখাটি শুধু {lang} আছে। এখনো অনুবাদ হয়নি, তাই মূল লেখাটি দেখানো হচ্ছে।", langNames: { bn: "বাংলায়", en: "ইংরেজিতে" } },
   documents: { download: "ডাউনলোড", source: "সরকারি উৎস", empty: "এখনো কোনো ডকুমেন্ট যোগ হয়নি।" },
   exams: {
     title: "পরীক্ষা",
@@ -1138,6 +1138,7 @@ const bn = {
       bad_url: "লিংকটি সঠিক নয় (https:// দিয়ে শুরু হওয়া পুরো লিংক দিন)।",
       bad_category: "ক্যাটাগরিটি সঠিক নয়।",
       bad_cover: "কভার হিসেবে নিজের আপলোড করা ছবি বেছে নিন।",
+      language_taken: "এই লেখার ওই ভাষার সংস্করণ আগে থেকেই আছে।",
       required: "এটি পূরণ করা জরুরি।",
       generic: "কিছু একটা ভুল হয়েছে, আবার চেষ্টা করুন।",
     },
@@ -1188,7 +1189,7 @@ const en: Dict = {
     ctaButton: "Create a free account",
   },
   section: { empty: "Nothing has been published here yet. Coming soon.", emptyTitle: "Coming soon", reviewPending: "{n} articles are waiting for expert review. Health and legal articles are never published unchecked — they will appear here once reviewed.", categories: "Topics", articles: "Articles", readMore: "Read", minutes: "min read", items: "", articleUnit: "articles", docUnit: "documents", quoteUnit: "quotes", topicUnit: "topics", featured: "Featured", allIn: "All", examsCta: "Test yourself on this", examsCtaText: "Take a practice exam — instant results with explanations.", copy: "Copy", copied: "Copied", exploreOthers: "Explore other sections" },
-  article: { updated: "Updated", disclaimerLegal: "General information, not legal advice. Consult a lawyer about your specific case.", disclaimerHealth: "General information, not medical advice. See a doctor when you need to." },
+  article: { updated: "Updated", disclaimerLegal: "General information, not legal advice. Consult a lawyer about your specific case.", disclaimerHealth: "General information, not medical advice. See a doctor when you need to.", onlyIn: "This post is only available {lang}. It hasn't been translated yet, so you're reading the original.", langNames: { bn: "in Bangla", en: "in English" } },
   documents: { download: "Download", source: "Official source", empty: "No documents yet." },
   exams: {
     title: "Exams",
@@ -2281,6 +2282,7 @@ const en: Dict = {
       bad_url: "That link isn't valid (give a full link starting with https://).",
       bad_category: "That category isn't valid.",
       bad_cover: "Pick one of your own uploaded images as the cover.",
+      language_taken: "This post already has a version in that language.",
       required: "This is required.",
       generic: "Something went wrong — please try again.",
     },

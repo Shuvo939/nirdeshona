@@ -82,8 +82,9 @@ export type ArticleCard = {
  */
 function shownIn(locale: Locale) {
   return sql`(${articles.locale} = ${locale} or not exists (
-    select 1 from articles t where t.locale = ${locale} and t.status = 'published'
-      and (t.translation_of = ${articles.id} or t.id = ${articles.translationOf})))`;
+    select 1 from articles t where t.locale = ${locale} and t.status = 'published' and t.id <> ${articles.id}
+      and ((${articles.postId} is not null and t.post_id = ${articles.postId})
+        or t.translation_of = ${articles.id} or t.id = ${articles.translationOf})))`;
 }
 const ownFirst = (locale: Locale) => desc(sql`${articles.locale} = ${locale}`);
 
@@ -134,10 +135,33 @@ export async function publishedArticlePaths(limit = 500) {
   return rows.map((r) => ({ lang: r.lang, section: r.section, category: r.category ?? "general", slug: r.slug }));
 }
 
+export type VersionLink = { id: string; locale: string; slug: string; sectionSlug: string; categorySlug: string | null; original: boolean };
+
 /**
- * An article for a reader on /<locale>. If the slug belongs to the other language and that
- * article has no translation here, it is shown under this language's pages (content keeps its
- * own language); `translatedSlug` is set when a translation exists so the page can redirect.
+ * Published language versions of the post an article belongs to (itself included). Uses the post
+ * link, and `translation_of` for rows the backfill hasn't reached yet.
+ */
+async function publishedVersions(a: { id: string; postId: string | null; translationOf: string | null }): Promise<VersionLink[]> {
+  const root = a.translationOf ?? a.id;
+  const rows = await db
+    .select({ id: articles.id, locale: articles.locale, slug: articles.slug, sectionSlug: sections.slug, categorySlug: categories.slug, status: articles.translationStatus, translationOf: articles.translationOf })
+    .from(articles)
+    .innerJoin(sections, eq(sections.id, articles.sectionId))
+    .leftJoin(categories, eq(categories.id, articles.categoryId))
+    .where(and(eq(articles.status, "published"), or(a.postId ? eq(articles.postId, a.postId) : undefined, eq(articles.id, root), eq(articles.translationOf, root))));
+  // One per language (the unique index guarantees it for linked rows; legacy rows: first wins).
+  const seen = new Set<string>();
+  return rows
+    .sort((x, y) => Number(y.id === a.id) - Number(x.id === a.id))
+    .filter((r) => !seen.has(r.locale) && seen.add(r.locale))
+    .map((r) => ({ id: r.id, locale: r.locale, slug: r.slug, sectionSlug: r.sectionSlug, categorySlug: r.categorySlug, original: r.status === "original" && !r.translationOf }));
+}
+
+/**
+ * An article for a reader on /<locale>. If the slug belongs to the other language: when the post
+ * has a version in this language, `translated` is set so the page redirects there; otherwise the
+ * original is shown under this language's pages with a notice (content keeps its own language).
+ * `versions` lists the post's published versions, for hreflang and the language switch.
  */
 export const getArticle = cache((locale: Locale, slug: string) =>
   safe(null, async () => {
@@ -151,20 +175,10 @@ export const getArticle = cache((locale: Locale, slug: string) =>
       .orderBy(desc(sql`${articles.locale} = ${locale}`));
     const row = rows[0];
     if (!row) return null;
-    if (row.article.locale === locale) return { ...row, translated: null };
-    const [t] = await db
-      .select({ slug: articles.slug, section: sections.slug, category: categories.slug })
-      .from(articles)
-      .innerJoin(sections, eq(sections.id, articles.sectionId))
-      .leftJoin(categories, eq(categories.id, articles.categoryId))
-      .where(
-        and(
-          eq(articles.locale, locale),
-          eq(articles.status, "published"),
-          or(eq(articles.translationOf, row.article.id), row.article.translationOf ? eq(articles.id, row.article.translationOf) : undefined),
-        ),
-      );
-    return { ...row, translated: t ? { slug: t.slug, sectionSlug: t.section, categorySlug: t.category } : null };
+    const versions = await publishedVersions(row.article);
+    const originalLocale = versions.find((v) => v.original)?.locale ?? null;
+    const translated = row.article.locale === locale ? null : (versions.find((v) => v.locale === locale) ?? null);
+    return { ...row, translated, versions, originalLocale };
   }),
 );
 
@@ -296,7 +310,7 @@ export const getSiteStats = cache((locale: Locale) =>
 );
 
 /** Same-category (then same-section) articles for "read next". */
-export function relatedArticles(locale: Locale, article: { id: string; sectionId: string; categoryId: string | null; translationOf: string | null }, limit = 3) {
+export function relatedArticles(locale: Locale, article: { id: string; sectionId: string; categoryId: string | null; translationOf: string | null; postId: string | null }, limit = 3) {
   return safe([] as ArticleCard[], async () => {
     const rows = (await db
       .select(articleCard)
@@ -312,6 +326,7 @@ export function relatedArticles(locale: Locale, article: { id: string; sectionId
           // never the other-language version of this same article
           sql`${articles.id} is distinct from ${article.translationOf}`,
           sql`${articles.translationOf} is distinct from ${article.id}`,
+          article.postId ? sql`${articles.postId} is distinct from ${article.postId}` : undefined,
         ),
       )
       .orderBy(ownFirst(locale), article.categoryId ? sql`(${articles.categoryId} = ${article.categoryId}) desc nulls last` : desc(articles.publishedAt), desc(articles.publishedAt))

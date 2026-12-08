@@ -80,6 +80,20 @@ export const media = pgTable(
   (t) => [index().on(t.uploadedBy)],
 );
 
+/*
+ * A post is the language-independent identity of a piece of writing; each `articles` row is one
+ * language version of it (unique per post and locale). By convention a post's id is the id of its
+ * original version, so threads and counters keyed on that id keep working.
+ */
+export const posts = pgTable("posts", {
+  id: uuid().primaryKey().defaultRandom(),
+  originalLocale: text().notNull().default("bn"),
+  createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
+});
+
+/** original: written in this language · human: translated/reviewed by a person · ai_draft: machine draft, never auto-published · needs_review: the original changed since. */
+export const translationStatus = pgEnum("translation_status", ["original", "human", "ai_draft", "needs_review"]);
+
 export const articles = pgTable(
   "articles",
   {
@@ -91,6 +105,11 @@ export const articles = pgTable(
     locale: text().notNull().default("bn"),
     // Links the Bangla and English versions of the same article.
     translationOf: uuid().references((): AnyPgColumn => articles.id, { onDelete: "set null" }),
+    // The post this is a version of (null until scripts/backfill-posts.ts has run on old rows).
+    postId: uuid().references(() => posts.id, { onDelete: "set null" }),
+    translationStatus: translationStatus().notNull().default("original"),
+    // contentHash() of the original's title + body when this translation was last brought up to date.
+    basedOnHash: text(),
     slug: text().notNull(),
     title: text().notNull(),
     excerpt: text(),
@@ -116,6 +135,7 @@ export const articles = pgTable(
   },
   (t) => [
     uniqueIndex().on(t.locale, t.slug),
+    uniqueIndex().on(t.postId, t.locale),
     index().on(t.authorId, t.status),
     index().on(t.sectionId, t.status, t.publishedAt),
     index().on(t.categoryId, t.status),
