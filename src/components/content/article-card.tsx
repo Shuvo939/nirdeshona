@@ -46,6 +46,52 @@ export function ArticleCard({ a, locale }: { a: Card; locale: Locale }) {
   );
 }
 
+/** Horizontal card: small cover on the left, title and meta on the right (sliders, saved lists). */
+export function ArticleRow({ a, locale, className }: { a: Card; locale: Locale; className?: string }) {
+  const t = getDict(locale);
+  const cover = publicUrl(a.coverKey);
+  const foreign = a.locale !== locale;
+  return (
+    <Link
+      href={articleHref(locale, a)}
+      className={`group flex min-w-0 gap-3 rounded-2xl border border-border bg-card p-2.5 shadow-soft transition hover:shadow-hover ${className ?? ""}`}
+    >
+      <span className="relative w-[5.5rem] shrink-0 overflow-hidden rounded-xl sm:w-28">
+        {cover ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img src={cover} alt="" loading="lazy" className="aspect-square size-full object-cover" />
+        ) : (
+          <span className={`grid aspect-square size-full place-items-center ${tintOf(a.sectionSlug)}`}>
+            <Icon section={a.sectionSlug} className="size-7" />
+          </span>
+        )}
+      </span>
+      <span className="flex min-w-0 flex-1 flex-col py-0.5 pr-1">
+        {foreign && (
+          <span className="mb-1">
+            <LangBadge locale={a.locale} />
+          </span>
+        )}
+        <span lang={a.locale} className="line-clamp-2 font-semibold leading-snug transition group-hover:text-primary">
+          {a.title}
+        </span>
+        {a.excerpt && (
+          <span lang={a.locale} className="mt-1 line-clamp-1 text-[13px] text-muted-foreground">
+            {a.excerpt}
+          </span>
+        )}
+        <span className="mt-auto flex items-center gap-1.5 overflow-hidden whitespace-nowrap pt-1.5 text-xs text-muted-foreground">
+          {a.publishedAt && <span>{formatDate(a.publishedAt, locale)}</span>}
+          {a.publishedAt && <span aria-hidden>·</span>}
+          <span>
+            {formatNumber(a.readingMinutes, locale)} {t.section.minutes}
+          </span>
+        </span>
+      </span>
+    </Link>
+  );
+}
+
 const TINTS = [
   "from-secondary via-secondary to-accent-soft",
   "from-accent-soft via-secondary to-secondary",

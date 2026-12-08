@@ -5,7 +5,8 @@ import Link from "@/components/ui/link";
 import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
 
-import { ArticleCard } from "@/components/content/article-card";
+import { ArticleRow } from "@/components/content/article-card";
+import { railItem } from "@/components/ui/rail-item";
 import { CourseCover } from "@/components/course/course-cover";
 import { PageHero } from "@/components/ui/page-hero";
 import { requireUser } from "@/lib/auth/session";
@@ -222,9 +223,9 @@ export default async function Dashboard({ params }: PageProps<"/[lang]/dashboard
               )}
             </div>
             {forYou.length > 0 && (
-              <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              <div className="no-scrollbar -mx-4 flex snap-x snap-mandatory scroll-px-4 gap-3 overflow-x-auto px-4 pb-2 sm:mx-0 sm:px-0">
                 {forYou.map((a) => (
-                  <ArticleCard key={a.id} a={a} locale={locale} />
+                  <ArticleRow key={a.id} a={a} locale={locale} className={railItem} />
                 ))}
               </div>
             )}
@@ -486,7 +487,7 @@ export default async function Dashboard({ params }: PageProps<"/[lang]/dashboard
         <section>
           <div className="mb-4 flex items-center justify-between gap-3">
             <h2 className="font-display text-2xl text-brand-deep">{t.dashboard.saved}</h2>
-            {saved.length > 3 && (
+            {saved.length > 6 && (
               <Link href={href(locale, "/dashboard/saved")} className="text-sm font-semibold hover:underline">
                 {D.pages.seeAll} →
               </Link>
@@ -495,9 +496,9 @@ export default async function Dashboard({ params }: PageProps<"/[lang]/dashboard
           {saved.length === 0 ? (
             <p className="rounded-3xl border border-dashed border-border bg-card p-8 text-center text-muted-foreground">{t.dashboard.noSaved}</p>
           ) : (
-            <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-              {saved.slice(0, 3).map((a) => (
-                <ArticleCard key={a.id} a={a} locale={locale} />
+            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+              {saved.slice(0, 6).map((a) => (
+                <ArticleRow key={a.id} a={a} locale={locale} />
               ))}
             </div>
           )}
