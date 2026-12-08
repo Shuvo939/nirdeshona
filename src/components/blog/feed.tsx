@@ -110,7 +110,7 @@ export function BlogFeed({
     <div className="flex min-w-0 flex-col gap-4">
       {top}
       <div className="flex flex-col gap-3">
-        <div role="tablist" className="inline-flex w-fit gap-1 rounded-full bg-muted p-1">
+        <div role="tablist" className="inline-flex w-fit gap-1 rounded-full bg-foreground/[0.05] p-1">
           {tab("latest", Sparkles, labels.latest)}
           {tab("popular", Flame, labels.popular)}
         </div>

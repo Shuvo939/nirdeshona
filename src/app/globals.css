@@ -702,3 +702,24 @@ html[data-account="in"] .acct-in {
   .nd-rail::-webkit-scrollbar { display: none; }
   .nd-rail > * { flex: 0 0 84%; min-width: 0; scroll-snap-align: start; }
 }
+
+/* Feed canvas (blog feed and blog posts), modelled on social feeds: a soft grey page with
+   borderless white cards lifted by a hairline shadow. Scoped: other pages keep the plain look. */
+:root {
+  --canvas: #f0f2f5;
+  --elev-card: 0 1px 2px rgb(0 0 0 / 0.1);
+  --elev-card-hover: 0 1px 2px rgb(0 0 0 / 0.1), 0 4px 12px rgb(0 0 0 / 0.06);
+}
+.dark {
+  --canvas: #0a0a0a;
+  --elev-card: 0 1px 2px rgb(0 0 0 / 0.5), 0 0 0 1px rgb(255 255 255 / 0.05);
+  --elev-card-hover: 0 1px 2px rgb(0 0 0 / 0.5), 0 0 0 1px rgb(255 255 255 / 0.08), 0 4px 12px rgb(0 0 0 / 0.35);
+}
+body:has(.feed-canvas) { background: var(--canvas); }
+.feed-canvas .shadow-soft,
+.feed-canvas .glass-card { border-color: transparent; box-shadow: var(--elev-card); }
+.feed-canvas .hover\:shadow-hover:hover { box-shadow: var(--elev-card-hover); }
+/* Blog posts on phones are not carded: keep the plain white page there. */
+@media (max-width: 639.98px) {
+  body:has(.feed-canvas--sm) { background: var(--background); }
+}

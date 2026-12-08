@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 
 import { cn } from "@/lib/utils";
 
@@ -32,6 +33,7 @@ export function ReadingSize({ labels, className }: { labels: ReadingSizeLabels; 
     if (r) setAt({ top: r.bottom + 6, left: Math.max(8, Math.min(r.right - 272, window.innerWidth - 280)) });
   };
   const wrap = useRef<HTMLDivElement>(null);
+  const panel = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const v = stored();
@@ -47,7 +49,10 @@ export function ReadingSize({ labels, className }: { labels: ReadingSizeLabels; 
 
   useEffect(() => {
     if (!open) return;
-    const onDown = (e: PointerEvent) => !wrap.current?.contains(e.target as Node) && setOpen(false);
+    const onDown = (e: PointerEvent) => {
+      const t = e.target as Node;
+      if (!wrap.current?.contains(t) && !panel.current?.contains(t)) setOpen(false);
+    };
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
     const onScroll = () => setAt(null);
     document.addEventListener("pointerdown", onDown);
@@ -86,8 +91,10 @@ export function ReadingSize({ labels, className }: { labels: ReadingSizeLabels; 
         <span className="text-[13px] leading-none">A</span>
         <span className="text-[18px] leading-none">A</span>
       </button>
-      {at && (
-        <div role="dialog" aria-label={labels.title} style={at ?? undefined} className="fixed z-[60] w-[17rem] rounded-2xl border border-border bg-card p-3 shadow-float">
+      {/* Portalled to <body>: the page header is its own stacking context, so the panel would slide under the contents sidebar. */}
+      {at &&
+        createPortal(
+        <div ref={panel} role="dialog" aria-label={labels.title} style={at ?? undefined} className="fixed z-[60] w-[17rem] rounded-2xl border border-border bg-card p-3 shadow-float">
           <p className="mb-2.5 flex items-center justify-between text-sm font-semibold">
             {labels.title}
             <span className="text-xs font-medium text-muted-foreground">{labels.sizes[i < 0 ? 1 : i]}</span>
@@ -111,8 +118,9 @@ export function ReadingSize({ labels, className }: { labels: ReadingSizeLabels; 
           <p className="mt-3 rounded-xl border border-border px-3 py-2 leading-relaxed text-muted-foreground" style={{ fontSize: `${(1.075 * scale).toFixed(3)}rem` }}>
             {labels.sample}
           </p>
-        </div>
-      )}
+        </div>,
+          document.body,
+        )}
     </div>
   );
 }

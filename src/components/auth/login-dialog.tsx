@@ -94,8 +94,8 @@ export function LoginDialog({ locale, t }: { locale: string; t: Dict["auth"] }) 
 
   return (
     <Overlay open={next !== null} onClose={close} side={isWide ? "center" : "bottom"} closeLabel={t.close} z={80} className="sm:max-w-[26rem]">
-      <div className="px-5 pb-6 pt-4 sm:p-7">
-        <div className="mb-5 flex items-center gap-2.5">
+      <div className="px-5 py-4 sm:p-7">
+        <div className="mb-4 flex items-center gap-2.5">
           <span className="grid size-9 shrink-0 place-items-center rounded-xl tint-blue">
             <LogIn className="size-[18px]" />
           </span>

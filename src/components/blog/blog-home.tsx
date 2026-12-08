@@ -31,7 +31,7 @@ export async function BlogHome({ locale, sectionId, categories, counts }: { loca
   const cardLabels = { read: F.read, reactions: F.reactions, comments: F.comments, views: F.views, minutes: t.section.minutes, team: F.team };
 
   const side = "rounded-2xl border border-border bg-card p-4 shadow-soft";
-  const navItem = "flex items-center gap-3 rounded-xl px-2.5 py-2 text-[15px] font-medium transition hover:bg-muted";
+  const navItem = "flex items-center gap-3 rounded-xl px-2.5 py-2 text-[15px] font-medium transition hover:bg-foreground/[0.05]";
   const chip = (i: number) => `grid size-8 shrink-0 place-items-center rounded-lg ${TINTS[i % TINTS.length]}`;
 
   const composer = (
@@ -62,11 +62,11 @@ export async function BlogHome({ locale, sectionId, categories, counts }: { loca
   );
 
   return (
-    <div className="mx-auto grid max-w-7xl items-start gap-6 px-4 lg:grid-cols-[14.5rem_minmax(0,1fr)] xl:grid-cols-[14.5rem_minmax(0,1fr)_19rem]">
+    <div className="feed-canvas mx-auto grid max-w-7xl items-start gap-6 px-4 pt-4 sm:pt-6 lg:grid-cols-[14.5rem_minmax(0,1fr)] xl:grid-cols-[14.5rem_minmax(0,1fr)_19rem]">
       {/* left: menu + topics */}
       <aside className="sticky top-24 hidden max-h-[calc(100dvh-7rem)] flex-col gap-4 overflow-y-auto pb-2 lg:flex">
         <nav className="flex flex-col gap-0.5">
-          <span className={`${navItem} bg-muted font-semibold`}>
+          <span className={`${navItem} bg-foreground/[0.06] font-semibold`}>
             <span className={chip(0)}>
               <Home className="size-4" />
             </span>

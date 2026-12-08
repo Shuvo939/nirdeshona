@@ -63,31 +63,7 @@ export function PageHero({
           innerClassName,
         )}
       >
-        {crumbs && crumbs.length > 0 && (
-          <nav aria-label="breadcrumb" className="mb-5">
-            <ol className="flex flex-wrap items-center gap-1 text-sm text-muted-foreground">
-              {crumbs.map((c, i) => (
-                <li key={i} className="flex items-center gap-1">
-                  {i > 0 && (
-                    <ChevronRight className="size-3.5 opacity-60" aria-hidden />
-                  )}
-                  {c.href ? (
-                    <Link
-                      href={c.href}
-                      className="rounded-md hover:text-primary"
-                    >
-                      {c.label}
-                    </Link>
-                  ) : (
-                    <span className="text-foreground/80" aria-current="page">
-                      {c.label}
-                    </span>
-                  )}
-                </li>
-              ))}
-            </ol>
-          </nav>
-        )}
+        {crumbs && crumbs.length > 0 && <Crumbs items={crumbs} className="mb-5" />}
         <div
           className={cn(
             aside &&
@@ -146,5 +122,29 @@ export function HeroStats({
         </span>
       ))}
     </div>
+  );
+}
+
+/** Breadcrumb trail, as in the page header. */
+export function Crumbs({ items, className }: { items: Crumb[]; className?: string }) {
+  return (
+    <nav aria-label="breadcrumb" className={className}>
+      <ol className="flex flex-wrap items-center gap-1 text-sm text-muted-foreground">
+        {items.map((c, i) => (
+          <li key={i} className="flex items-center gap-1">
+            {i > 0 && <ChevronRight className="size-3.5 opacity-60" aria-hidden />}
+            {c.href ? (
+              <Link href={c.href} className="rounded-md hover:text-primary">
+                {c.label}
+              </Link>
+            ) : (
+              <span className="text-foreground/80" aria-current="page">
+                {c.label}
+              </span>
+            )}
+          </li>
+        ))}
+      </ol>
+    </nav>
   );
 }
