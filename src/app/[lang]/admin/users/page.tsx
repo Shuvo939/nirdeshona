@@ -69,7 +69,7 @@ export default async function UsersAdmin({ params, searchParams }: PageProps<"/[
           <Link
             key={key}
             href={qs(base, { ...keep, status: key })}
-            className={cn("min-w-0 rounded-2xl border p-3 transition", status === key ? "border-foreground bg-foreground text-background" : "border-border bg-card hover:border-foreground/30")}
+            className={cn("min-w-0 rounded-2xl border p-3 transition", status === key ? "border-foreground bg-foreground text-background" : "border-border bg-card")}
           >
             <span className="block text-2xl font-bold tabular-nums">{formatNumber(value, "en")}</span>
             <span className="block truncate text-sm font-medium">{label}</span>
@@ -106,7 +106,7 @@ export default async function UsersAdmin({ params, searchParams }: PageProps<"/[
           <Link
             key={x}
             href={qs(base, { ...keep, status: x })}
-            className={cn("shrink-0 rounded-full px-3 py-1.5 text-sm font-medium", status === x ? "bg-foreground text-background" : "border border-border bg-card hover:border-foreground/30")}
+            className={cn("shrink-0 rounded-full px-3 py-1.5 text-sm font-medium", status === x ? "bg-foreground text-background" : "border border-border bg-card")}
           >
             {STATUS_LABEL[x]}
           </Link>

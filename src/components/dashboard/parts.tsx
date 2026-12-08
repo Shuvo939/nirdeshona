@@ -79,7 +79,7 @@ export function AttemptList({ items, locale, labels }: { items: AttemptItem[]; l
           <li key={a.id}>
             <Link
               href={href(locale, `/exams/attempt/${a.id}`)}
-              className="group flex items-center gap-3 rounded-2xl border border-border bg-card p-3.5 shadow-soft transition hover:border-foreground/30 sm:p-4"
+              className="group flex items-center gap-3 rounded-2xl border border-border bg-card p-3.5 shadow-soft transition sm:p-4"
             >
               <span className="min-w-0 flex-1">
                 <span className="block truncate font-semibold">{a.title}</span>

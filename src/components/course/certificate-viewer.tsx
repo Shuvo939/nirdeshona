@@ -75,10 +75,10 @@ export function CertificateViewer({
         <button type="button" onClick={() => download("pdf")} disabled={!!busy} className={`${btn} bg-primary text-primary-foreground shadow-soft hover:bg-brand-deep`}>
           {busy === "pdf" ? <Loader2 className="size-4 animate-spin" /> : <Download className="size-4" />} {busy === "pdf" ? labels.working : labels.pdf}
         </button>
-        <button type="button" onClick={() => download("png")} disabled={!!busy} className={`${btn} border border-border bg-card hover:border-primary`}>
+        <button type="button" onClick={() => download("png")} disabled={!!busy} className={`${btn} border border-border bg-card `}>
           {busy === "png" ? <Loader2 className="size-4 animate-spin" /> : <FileImage className="size-4" />} {busy === "png" ? labels.working : labels.png}
         </button>
-        <button type="button" onClick={() => window.print()} className={`${btn} border border-border bg-card hover:border-primary`}>
+        <button type="button" onClick={() => window.print()} className={`${btn} border border-border bg-card `}>
           <Printer className="size-4" /> {labels.print}
         </button>
       </div>

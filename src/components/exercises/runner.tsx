@@ -213,19 +213,19 @@ export default function ExerciseRunner({ payload, labels, locale, preview }: { p
               type="button"
               disabled={response == null || busy || outOfTries}
               onClick={() => finish(response)}
-              className="inline-flex h-11 items-center gap-2 rounded-full bg-primary px-5 font-semibold text-primary-foreground shadow-soft transition hover:bg-brand-deep disabled:opacity-50"
+              className="inline-flex h-11 items-center gap-2 rounded-full bg-primary px-5 font-semibold text-primary-foreground shadow-soft hover:shadow-hover transition hover:bg-brand-deep disabled:opacity-50"
             >
               {busy ? <Loader2 className="size-4 animate-spin" /> : <CheckCircle2 className="size-4" />}
               {busy ? labels.checking : kind === "write_compare" ? labels.compare : labels.check}
             </button>
           )}
           {result && s.retry && !outOfTries && (
-            <button type="button" onClick={retry} className="inline-flex h-11 items-center gap-2 rounded-full border border-border bg-card px-5 font-semibold hover:border-primary">
+            <button type="button" onClick={retry} className="inline-flex h-11 items-center gap-2 rounded-full border border-border bg-card px-5 font-semibold">
               <RotateCcw className="size-4" /> {labels.retry}
             </button>
           )}
           {result && scored && canSolve && (
-            <button type="button" onClick={() => setShowSol((v) => !v)} className="inline-flex h-11 items-center gap-2 rounded-full border border-border bg-card px-5 font-semibold hover:border-primary">
+            <button type="button" onClick={() => setShowSol((v) => !v)} className="inline-flex h-11 items-center gap-2 rounded-full border border-border bg-card px-5 font-semibold">
               {showSol ? <EyeOff className="size-4" /> : <Eye className="size-4" />} {showSol ? labels.hideSolution : labels.showSolution}
             </button>
           )}

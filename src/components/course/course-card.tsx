@@ -33,7 +33,7 @@ export function CourseCard({ c, locale }: { c: Card; locale: Locale }) {
   return (
     <Link
       href={href(locale, `/courses/${c.slug}`)}
-      className="group flex flex-col overflow-hidden rounded-3xl border border-border bg-card shadow-soft transition duration-200 hover:-translate-y-0.5 hover:border-primary/30 hover:shadow-float"
+      className="group flex flex-col overflow-hidden rounded-3xl border border-border bg-card shadow-soft transition duration-200 hover:-translate-y-0.5 hover:shadow-hover"
     >
       <CourseCover title={c.title} coverKey={c.coverKey} seed={c.slug} className="aspect-[16/9]" />
       <div className="flex flex-1 flex-col gap-2 p-5">

@@ -45,7 +45,7 @@ export default async function ReportsAdmin({ params, searchParams }: PageProps<"
           <Link
             key={x}
             href={qs(base, { status: x, type })}
-            className={cn("rounded-2xl border p-3 transition", status === x ? "border-primary bg-primary text-primary-foreground" : "border-border bg-card hover:border-foreground/30")}
+            className={cn("rounded-2xl border p-3 transition", status === x ? "border-primary bg-primary text-primary-foreground" : "border-border bg-card")}
           >
             <span className="block text-xs font-semibold uppercase tracking-wide opacity-80">{x}</span>
             <span className="text-2xl font-bold tabular-nums">{counts[x]}</span>
@@ -53,11 +53,11 @@ export default async function ReportsAdmin({ params, searchParams }: PageProps<"
         ))}
       </div>
       <div className="mb-4 flex flex-wrap gap-1.5">
-        <Link href={qs(base, { status })} className={cn("rounded-full px-3.5 py-1.5 text-sm font-medium", !type ? "bg-foreground text-background" : "border border-border bg-card hover:border-foreground/30")}>
+        <Link href={qs(base, { status })} className={cn("rounded-full px-3.5 py-1.5 text-sm font-medium", !type ? "bg-foreground text-background" : "border border-border bg-card")}>
           All types
         </Link>
         {REPORT_TYPES.map((x) => (
-          <Link key={x} href={qs(base, { status, type: x })} className={cn("rounded-full px-3.5 py-1.5 text-sm font-medium", type === x ? "bg-foreground text-background" : "border border-border bg-card hover:border-foreground/30")}>
+          <Link key={x} href={qs(base, { status, type: x })} className={cn("rounded-full px-3.5 py-1.5 text-sm font-medium", type === x ? "bg-foreground text-background" : "border border-border bg-card")}>
             {TYPE_LABEL[x]}
           </Link>
         ))}

@@ -35,7 +35,7 @@ export function PracticeCard({ locale, labels }: { locale: Locale; labels: Label
   if (user && summary && summary.attempts > 0) {
     const pct = summary.answered ? Math.round((summary.correct / summary.answered) * 100) : 0;
     return (
-      <Link href={href(locale, "/dashboard")} className="grid grid-cols-3 gap-2 rounded-3xl border border-border bg-card p-4 text-center shadow-soft hover:border-primary/30">
+      <Link href={href(locale, "/dashboard")} className="grid grid-cols-3 gap-2 rounded-3xl border border-border bg-card p-4 text-center shadow-soft">
         <span>
           <Flame className="mx-auto size-5 text-accent" />
           <span className="mt-1 block font-display text-2xl">{n(summary.streak)}</span>
@@ -55,7 +55,7 @@ export function PracticeCard({ locale, labels }: { locale: Locale; labels: Label
     );
   }
   return (
-    <Link href={href(locale, user ? "/exams/saved" : "/login")} className="flex items-center gap-4 rounded-3xl border border-border bg-card p-5 shadow-soft hover:border-primary/30">
+    <Link href={href(locale, user ? "/exams/saved" : "/login")} className="flex items-center gap-4 rounded-3xl border border-border bg-card p-5 shadow-soft">
       <span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-accent-soft text-accent">
         <Bookmark className="size-6" />
       </span>

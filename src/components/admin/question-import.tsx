@@ -77,7 +77,7 @@ export function QuestionImport({ levels, backHref }: { levels: Level[]; backHref
         <label
           className={cn(
             "mt-4 flex cursor-pointer flex-col items-center gap-2 rounded-2xl border-2 border-dashed px-4 py-8 text-center transition",
-            csv ? "border-primary/50 bg-secondary/40" : "border-border hover:border-primary/40",
+            csv ? "border-primary/50 bg-secondary/40" : "border-border",
           )}
           onDragOver={(e) => e.preventDefault()}
           onDrop={(e) => {

@@ -54,12 +54,12 @@ export function OnboardingForm({
   const card = (active: boolean) =>
     cn(
       "flex w-full items-center gap-4 rounded-3xl border bg-card p-4 text-left shadow-soft transition sm:p-5",
-      active ? "border-primary ring-4 ring-primary/10" : "border-border hover:border-primary/40",
+      active ? "border-primary ring-4 ring-primary/10" : "border-border",
     );
   const chip = (active: boolean) =>
     cn(
       "inline-flex min-h-11 items-center gap-1.5 rounded-full border px-4 text-sm font-semibold transition",
-      active ? "border-primary bg-primary text-primary-foreground" : "border-border bg-card hover:border-primary/40",
+      active ? "border-primary bg-primary text-primary-foreground" : "border-border bg-card",
     );
 
   return (

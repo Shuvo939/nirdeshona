@@ -5,7 +5,7 @@ export type Tone = "idle" | "selected" | "right" | "wrong" | "missed";
 /** Shared look for options, chips and inputs in every block. */
 export function toneClass(t: Tone): string {
   return {
-    idle: "border-border bg-card hover:border-primary/50",
+    idle: "border-border bg-card",
     selected: "border-primary bg-secondary ring-2 ring-primary/15",
     right: "border-success bg-success-soft",
     wrong: "border-danger bg-danger-soft",

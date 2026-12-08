@@ -202,7 +202,7 @@ export function QuizBuilder({ rows, locale, t, q }: { rows: QuizRow[]; locale: L
   const chip = (on: boolean, disabled?: boolean) =>
     cn(
       "inline-flex items-center gap-1.5 rounded-full border px-3.5 py-2 text-sm font-medium transition",
-      on ? "border-foreground bg-foreground text-background" : "border-border bg-card hover:border-foreground/30",
+      on ? "border-foreground bg-foreground text-background" : "border-border bg-card",
       disabled && !on && "opacity-40",
     );
   const muted = (on: boolean) => cn("text-xs", on ? "text-background/70" : "text-muted-foreground");
@@ -238,7 +238,7 @@ export function QuizBuilder({ rows, locale, t, q }: { rows: QuizRow[]; locale: L
               onClick={() => setMode(m)}
               className={cn(
                 "flex items-start gap-3 rounded-2xl border p-3.5 text-left transition",
-                mode === m ? "border-foreground bg-foreground text-background" : "border-border bg-card hover:border-foreground/30",
+                mode === m ? "border-foreground bg-foreground text-background" : "border-border bg-card",
               )}
             >
               <span className={cn("grid size-9 shrink-0 place-items-center rounded-xl", mode === m ? "bg-background/15" : "bg-muted")}>
@@ -262,7 +262,7 @@ export function QuizBuilder({ rows, locale, t, q }: { rows: QuizRow[]; locale: L
               type="button"
               disabled={busy || p.n < 3}
               onClick={p.run}
-              className="flex flex-col items-start gap-2 rounded-2xl border border-border bg-card p-3.5 text-left text-sm font-semibold transition hover:border-foreground/30 hover:bg-muted disabled:opacity-40"
+              className="flex flex-col items-start gap-2 rounded-2xl border border-border bg-card p-3.5 text-left text-sm font-semibold transition hover:bg-muted disabled:opacity-40"
             >
               <span className="grid size-9 place-items-center rounded-xl bg-muted">
                 <p.icon className="size-4" />
@@ -295,7 +295,7 @@ export function QuizBuilder({ rows, locale, t, q }: { rows: QuizRow[]; locale: L
                   onClick={() => (setSource(s), setChapters([]))}
                   className={cn(
                     "flex items-center gap-2.5 rounded-2xl border px-3 py-2.5 text-left text-sm transition",
-                    source === s ? "border-foreground bg-foreground text-background" : "border-border hover:border-foreground/30",
+                    source === s ? "border-foreground bg-foreground text-background" : "border-border",
                     !c && source !== s && "opacity-50",
                   )}
                 >

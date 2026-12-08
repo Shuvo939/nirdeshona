@@ -283,7 +283,7 @@ export function PostEditor({
           <button type="button" onClick={() => void save("submit")} disabled={saving} className="inline-flex items-center justify-center gap-2 rounded-full bg-primary px-5 py-2.5 font-semibold text-primary-foreground disabled:opacity-60">
             <Send className="size-4" /> {canPublish ? E.publish : E.submit}
           </button>
-          <button type="button" onClick={() => void save("draft")} disabled={saving} className="rounded-full border border-border bg-card px-5 py-2.5 font-semibold hover:border-primary disabled:opacity-60">
+          <button type="button" onClick={() => void save("draft")} disabled={saving} className="rounded-full border border-border bg-card px-5 py-2.5 font-semibold disabled:opacity-60">
             {E.saveDraft}
           </button>
           {state?.error && <p className="rounded-xl bg-danger-soft p-3 text-sm text-danger">{err(state.error)}</p>}

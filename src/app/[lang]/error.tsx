@@ -22,7 +22,7 @@ export default function ErrorPage({ error, reset }: { error: Error & { digest?: 
         <button type="button" onClick={reset} className="inline-flex items-center gap-2 rounded-full bg-primary px-6 py-3 font-semibold text-primary-foreground">
           <RefreshCw className="size-4" /> {t.ui.retry}
         </button>
-        <a href={`/${lang === "en" ? "en" : "bn"}`} className="rounded-full border border-border bg-card px-6 py-3 font-semibold hover:border-primary">
+        <a href={`/${lang === "en" ? "en" : "bn"}`} className="rounded-full border border-border bg-card px-6 py-3 font-semibold">
           {t.backHome}
         </a>
       </div>

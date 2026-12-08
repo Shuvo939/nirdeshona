@@ -64,13 +64,13 @@ export default async function MyCoursesPage({ params, searchParams }: PageProps<
             <Link
               key={key}
               href={href(lang, `/dashboard/courses${key === "all" ? "" : `?tab=${key}`}`)}
-              className={cn("inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full px-3.5 text-sm font-medium", tab === key ? "bg-foreground text-background" : "border border-border bg-card hover:border-foreground/30")}
+              className={cn("inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full px-3.5 text-sm font-medium", tab === key ? "bg-foreground text-background" : "border border-border bg-card")}
             >
               {label} <span className="opacity-60">{formatNumber(count, lang)}</span>
             </Link>
           ))}
           {notes.length > 0 && (
-            <Link href={href(lang, "/dashboard/notes")} className="ml-auto inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full border border-border bg-card px-3.5 text-sm font-medium hover:border-foreground/30">
+            <Link href={href(lang, "/dashboard/notes")} className="ml-auto inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full border border-border bg-card px-3.5 text-sm font-medium">
               <NotebookPen className="size-4" /> {P.notes} <span className="opacity-60">{formatNumber(notes.length, lang)}</span>
             </Link>
           )}
@@ -100,7 +100,7 @@ export default async function MyCoursesPage({ params, searchParams }: PageProps<
                   <li key={w.id}>
                     <Link
                       href={href(lang, `/courses/${w.slug}`)}
-                      className="flex min-h-16 items-center gap-3 rounded-2xl border border-border bg-card px-4 py-3 shadow-soft hover:border-foreground/30"
+                      className="flex min-h-16 items-center gap-3 rounded-2xl border border-border bg-card px-4 py-3 shadow-soft"
                     >
                       <Heart className="size-4 shrink-0 fill-danger text-danger" />
                       <span className="min-w-0">

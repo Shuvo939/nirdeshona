@@ -36,7 +36,7 @@ export function FlashcardsBlock({ view, onComplete, labels, locale }: BlockProps
             setI(0);
             setKnown(0);
           }}
-          className="inline-flex items-center gap-1.5 rounded-full border border-border px-4 py-2 text-sm font-semibold hover:border-primary"
+          className="inline-flex items-center gap-1.5 rounded-full border border-border px-4 py-2 text-sm font-semibold"
         >
           <RotateCcw className="size-4" /> {labels.restart}
         </button>

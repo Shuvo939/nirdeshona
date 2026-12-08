@@ -103,7 +103,7 @@ export function NotFoundView({ labels }: { labels: { bn: L; en: L } }) {
         <div className="mt-9 flex w-full max-w-xl flex-col gap-3">
           <Link
             href={base}
-            className="inline-flex h-14 items-center justify-center gap-2.5 rounded-2xl bg-primary px-6 font-semibold text-primary-foreground shadow-float transition hover:opacity-90"
+            className="inline-flex h-14 items-center justify-center gap-2.5 rounded-2xl bg-primary px-6 font-semibold text-primary-foreground shadow-soft transition hover:opacity-90"
           >
             <Home className="size-5" /> {t.nfHome}{" "}
             <ArrowRight className="size-5" />
@@ -120,7 +120,7 @@ export function NotFoundView({ labels }: { labels: { bn: L; en: L } }) {
           <button
             type="button"
             onClick={openSearch}
-            className="group flex items-center gap-4 rounded-3xl border border-border bg-card p-4 text-left transition hover:border-foreground/25"
+            className="group flex items-center gap-4 rounded-3xl border border-border bg-card p-4 text-left transition"
           >
             <span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-muted">
               <Search className="size-5" />

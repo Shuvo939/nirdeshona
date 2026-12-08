@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 
 import { Markdown } from "./markdown";
 
-const html = (md: string) => renderToStaticMarkup(createElement(Markdown, { children: md }));
+const html = (md: string) => renderToStaticMarkup(createElement(Markdown, null, md));
 
 describe("public Markdown colours", () => {
   it("renders palette colours as spans, never as links", () => {

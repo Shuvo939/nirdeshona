@@ -27,7 +27,7 @@ export default async function CommentsAdmin({ params, searchParams }: PageProps<
       <AdminHeader title="Comments" text="Moderation hub for article comments and lesson Q&A. Reported comments come first; hiding or restoring settles their reports. Authors' own deletions show as deleted." />
       <div className="mb-4 flex flex-wrap items-center gap-2">
         {TABS.map((t) => (
-          <Link key={t} href={qs(base, { status: t, q })} className={cn("rounded-full px-4 py-1.5 text-sm font-medium capitalize", status === t ? "bg-primary text-primary-foreground" : "border border-border bg-card hover:border-primary")}>
+          <Link key={t} href={qs(base, { status: t, q })} className={cn("rounded-full px-4 py-1.5 text-sm font-medium capitalize", status === t ? "bg-primary text-primary-foreground" : "border border-border bg-card")}>
             {t}
           </Link>
         ))}

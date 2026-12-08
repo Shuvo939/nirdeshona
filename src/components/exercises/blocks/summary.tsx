@@ -74,7 +74,7 @@ export function SummaryBlock({ view, data, onComplete, labels, locale, locked }:
                   onClick={() => pick(text)}
                   className={cn(
                     "flex min-h-12 items-center gap-2 rounded-2xl border-2 px-3 py-2.5 text-left leading-relaxed transition",
-                    isRight ? "border-success bg-success-soft" : isWrong ? "border-danger bg-danger-soft text-muted-foreground line-through" : "border-border bg-card hover:border-primary/50",
+                    isRight ? "border-success bg-success-soft" : isWrong ? "border-danger bg-danger-soft text-muted-foreground line-through" : "border-border bg-card",
                   )}
                 >
                   {isRight ? <Check className="size-4 shrink-0 text-success" /> : isWrong ? <X className="size-4 shrink-0 text-danger" /> : null}

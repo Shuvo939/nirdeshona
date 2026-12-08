@@ -6,6 +6,7 @@ import { useEffect, useRef, useState } from "react";
 
 import Link from "@/components/ui/link";
 import { Icon } from "@/components/ui/icon";
+import { tintOf } from "@/lib/content/tint";
 import { cn } from "@/lib/utils";
 
 export type NavItem = { slug: string; href: string; label: string; desc: string | null; icon: string | null; children: { href: string; label: string }[] };
@@ -81,7 +82,7 @@ export function DesktopNav({ topics, resources, blogHref, coursesHref, examsHref
               {topics.map((s) => (
                 <div key={s.slug} className="min-w-0">
                   <Link href={s.href} className="group/s flex items-start gap-3 rounded-2xl p-2 -m-2 hover:bg-muted">
-                    <span className="grid size-10 shrink-0 place-items-center rounded-2xl bg-secondary text-primary">
+                    <span className={`grid size-10 shrink-0 place-items-center rounded-2xl ${tintOf(s.slug)}`}>
                       <Icon name={s.icon} section={s.slug} className="size-5" />
                     </span>
                     <span className="min-w-0">
@@ -130,8 +131,8 @@ export function DesktopNav({ topics, resources, blogHref, coursesHref, examsHref
             <Panel id="nav-resources">
               <div className="mx-auto grid max-w-4xl gap-4 px-6 py-6 sm:grid-cols-[repeat(auto-fit,minmax(16rem,1fr))]">
                 {resources.map((s) => (
-                  <Link key={s.slug} href={s.href} className="group/r flex items-start gap-3 rounded-2xl border border-border bg-card p-4 transition hover:border-primary/40 hover:shadow-soft">
-                    <span className="grid size-10 shrink-0 place-items-center rounded-2xl bg-secondary text-primary">
+                  <Link key={s.slug} href={s.href} className="group/r flex items-start gap-3 rounded-2xl border border-border bg-card p-4 transition hover:shadow-soft">
+                    <span className={`grid size-10 shrink-0 place-items-center rounded-2xl ${tintOf(s.slug)}`}>
                       <Icon name={s.icon} section={s.slug} className="size-5" />
                     </span>
                     <span className="min-w-0 flex-1">

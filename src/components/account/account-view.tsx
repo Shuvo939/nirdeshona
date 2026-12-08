@@ -113,7 +113,7 @@ export function AccountView(p: {
             {avatarError && <p className="mt-1 text-sm text-danger">{avatarError}</p>}
           </div>
           {!editing && (
-            <button type="button" onClick={() => setEditing(true)} className="inline-flex w-full items-center justify-center gap-1.5 rounded-full border border-border px-4 py-2 text-sm font-semibold hover:border-primary sm:w-auto">
+            <button type="button" onClick={() => setEditing(true)} className="inline-flex w-full items-center justify-center gap-1.5 rounded-full border border-border px-4 py-2 text-sm font-semibold sm:w-auto">
               <Pencil className="size-4" /> {t.edit}
             </button>
           )}

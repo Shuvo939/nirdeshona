@@ -13,7 +13,7 @@ export function CopyLinkButton({ url, label, done }: { url: string; label: strin
         setOk(true);
         setTimeout(() => setOk(false), 1800);
       }}
-      className="inline-flex min-h-10 items-center gap-1.5 rounded-full border border-border bg-card px-4 text-sm font-semibold hover:border-primary"
+      className="inline-flex min-h-10 items-center gap-1.5 rounded-full border border-border bg-card px-4 text-sm font-semibold"
     >
       {ok ? <Check className="size-4 text-success" /> : <Link2 className="size-4" />} {ok ? done : label}
     </button>

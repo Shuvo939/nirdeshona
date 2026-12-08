@@ -127,7 +127,7 @@ export default async function WritePage({ params }: PageProps<"/[lang]/write">) 
                   </div>
                   <div className="flex shrink-0 gap-2">
                     {live && (
-                      <Link href={live} className="rounded-full border border-border px-4 py-2 text-sm font-semibold hover:border-primary">
+                      <Link href={live} className="rounded-full border border-border px-4 py-2 text-sm font-semibold">
                         {B.list.view}
                       </Link>
                     )}

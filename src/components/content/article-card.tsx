@@ -2,6 +2,7 @@ import { ArrowUpRight } from "lucide-react";
 import Link from "@/components/ui/link";
 
 import { Icon } from "@/components/ui/icon";
+import { tintOf } from "@/lib/content/tint";
 import type { ArticleCard as Card } from "@/lib/content/queries";
 import { formatDate, formatNumber, type Locale } from "@/lib/i18n/config";
 import { getDict } from "@/lib/i18n/dict";
@@ -20,7 +21,7 @@ export function ArticleCard({ a, locale }: { a: Card; locale: Locale }) {
   return (
     <Link
       href={articleHref(locale, a)}
-      className="group flex flex-col overflow-hidden rounded-3xl border border-border bg-card shadow-soft transition duration-200 hover:-translate-y-0.5 hover:border-primary/30 hover:shadow-float"
+      className="group flex flex-col overflow-hidden rounded-3xl border border-border bg-card shadow-soft transition duration-200 hover:-translate-y-0.5 hover:shadow-hover"
     >
       {cover ? (
         // eslint-disable-next-line @next/next/no-img-element
@@ -66,8 +67,10 @@ export function ArticleCoverArt({ section, seed, className }: { section: string;
       <svg viewBox="0 0 32 32" className="absolute size-16 text-accent/40" style={{ left: `${12 + (n % 45)}%`, top: `${14 + (n % 30)}%` }}>
         <path d="M16 3.5l3.2 9.3 9.3 3.2-9.3 3.2L16 28.5l-3.2-9.3L3.5 16l9.3-3.2z" fill="currentColor" />
       </svg>
-      <span className="absolute left-4 top-4 grid size-11 place-items-center rounded-2xl bg-card text-primary shadow-soft">
+      <span className={`absolute left-4 top-4 grid size-11 place-items-center rounded-2xl bg-card shadow-soft`}>
+        <span className={`grid size-full place-items-center rounded-2xl ${tintOf(section)}`}>
         <Icon section={section} className="size-5" />
+        </span>
       </span>
     </div>
   );

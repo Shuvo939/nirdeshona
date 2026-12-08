@@ -94,7 +94,7 @@ export function SavedQuestions({ items: initial, locale, t, q }: { items: SavedI
   };
 
   const chip = (on: boolean) =>
-    cn("shrink-0 rounded-full border px-3.5 py-1.5 text-sm font-medium transition", on ? "border-foreground bg-foreground text-background" : "border-border bg-card hover:border-foreground/30");
+    cn("shrink-0 rounded-full border px-3.5 py-1.5 text-sm font-medium transition", on ? "border-foreground bg-foreground text-background" : "border-border bg-card");
   const stats: [string, number][] = [
     [q.total, items.length],
     [q.mistakesCount, items.filter((i) => i.wrong).length],
@@ -254,7 +254,7 @@ function Card({
                   onClick={() => setPicked(j)}
                   className={cn(
                     "flex w-full items-center gap-3 rounded-2xl border-2 px-3 py-2.5 text-left text-sm transition disabled:cursor-default",
-                    correct ? "border-success bg-success-soft" : wrongPick ? "border-danger bg-danger-soft" : "border-border enabled:hover:border-foreground/30",
+                    correct ? "border-success bg-success-soft" : wrongPick ? "border-danger bg-danger-soft" : "border-border",
                   )}
                 >
                   <span

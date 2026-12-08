@@ -106,7 +106,7 @@ export default async function PublicProfilePage({ params }: PageProps<"/[lang]/u
         crumbs={[{ label: t.nav.home, href: href(locale, "/") }, { label: P.members }, { label: p.name }]}
         eyebrow={
           <div className="flex items-end justify-between gap-3">
-            <UserAvatar name={p.name} image={p.image} className="size-24 text-3xl ring-4 ring-background shadow-float sm:size-28" />
+            <UserAvatar name={p.name} image={p.image} className="size-24 text-3xl ring-4 ring-background shadow-soft sm:size-28" />
             <ProfileActions userId={p.id} name={p.name} labels={{ share: P.share, report: P.report, copied: P.copied }} canReport={!self && !staff} signedIn={!!viewer} />
           </div>
         }
@@ -179,7 +179,7 @@ export default async function PublicProfilePage({ params }: PageProps<"/[lang]/u
               <ul className="mt-4 flex flex-wrap gap-2">
                 {topics.map((s) => (
                   <li key={s.slug}>
-                    <Link href={href(locale, `/${s.slug}`)} className="inline-flex h-9 items-center gap-2 rounded-full border border-border px-3.5 text-sm font-medium hover:border-foreground/30">
+                    <Link href={href(locale, `/${s.slug}`)} className="inline-flex h-9 items-center gap-2 rounded-full border border-border px-3.5 text-sm font-medium">
                       {locale === "bn" ? s.nameBn : s.nameEn} <span className="text-muted-foreground">{n(s.n)}</span>
                     </Link>
                   </li>
@@ -231,7 +231,7 @@ export default async function PublicProfilePage({ params }: PageProps<"/[lang]/u
               <ul className="flex flex-col gap-3">
                 {certs.map((c) => (
                   <li key={c.serial}>
-                    <Link href={href(locale, `/certificates/${c.serial}`)} className="flex items-center gap-3 rounded-2xl border border-border bg-card p-4 shadow-soft transition hover:border-foreground/30">
+                    <Link href={href(locale, `/certificates/${c.serial}`)} className="flex items-center gap-3 rounded-2xl border border-border bg-card p-4 shadow-soft hover:shadow-hover transition">
                       <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-accent-soft text-warning">
                         <Award className="size-5" />
                       </span>

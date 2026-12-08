@@ -18,7 +18,7 @@ export function ExamCard({ item, locale, headingLevel = "h3" }: { item: ExamList
   return (
     <Link
       href={href(locale, `/exams/${exam.slug}`)}
-      className="group flex flex-col gap-3 rounded-3xl border border-border bg-card p-5 shadow-soft transition duration-200 hover:-translate-y-0.5 hover:border-primary/30 hover:shadow-float"
+      className="group flex flex-col gap-3 rounded-3xl border border-border bg-card p-5 shadow-soft transition duration-200 hover:-translate-y-0.5 hover:shadow-hover"
     >
       <div className="flex items-center gap-2">
         {exam.mode === "live" ? (

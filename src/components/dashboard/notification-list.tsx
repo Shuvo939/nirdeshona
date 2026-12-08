@@ -43,7 +43,7 @@ export function NotificationList({ items: initial, locale, labels, today }: { it
     if (g) g[1].push(n);
     else groups.push([label, [n]]);
   }
-  const chip = (on: boolean) => cn("inline-flex h-9 shrink-0 items-center gap-1 rounded-full px-3.5 text-sm font-medium", on ? "bg-foreground text-background" : "border border-border bg-card hover:border-foreground/30");
+  const chip = (on: boolean) => cn("inline-flex h-9 shrink-0 items-center gap-1 rounded-full px-3.5 text-sm font-medium", on ? "bg-foreground text-background" : "border border-border bg-card");
   const read = (id: string) => {
     setItems((xs) => xs.map((x) => (x.id === id ? { ...x, read: true } : x)));
     void updateNotification("read", id);

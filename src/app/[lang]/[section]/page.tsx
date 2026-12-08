@@ -7,6 +7,7 @@ import { ArticleCard } from "@/components/content/article-card";
 import { DocumentList, QuoteList } from "@/components/content/lists";
 import { EmptyArt, IconArt } from "@/components/illustrations/art";
 import { Icon } from "@/components/ui/icon";
+import { tintOf } from "@/lib/content/tint";
 import { Eyebrow, HeroStats, PageHero } from "@/components/ui/page-hero";
 import { isSectionSlug, mainNav } from "@/config/site";
 import { categoryCounts, getCategories, getSection, inReviewCount, listArticles } from "@/lib/content/queries";
@@ -89,9 +90,9 @@ export default async function SectionPage({ params }: PageProps<"/[lang]/[sectio
                   <Link
                     key={c.id}
                     href={href(locale, `/${slug}/${c.slug}`)}
-                    className="group flex items-center gap-4 rounded-3xl border border-border bg-card p-4 shadow-soft transition hover:-translate-y-0.5 hover:border-primary/30 hover:shadow-float"
+                    className="group flex items-center gap-4 rounded-3xl border border-border bg-card p-4 shadow-soft transition hover:-translate-y-0.5 hover:shadow-hover"
                   >
-                    <span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-secondary text-primary transition group-hover:bg-primary group-hover:text-primary-foreground">
+                    <span className={`grid size-12 shrink-0 place-items-center rounded-2xl transition group-hover:scale-105 ${tintOf(slug)}`}>
                       <Icon name={section.icon} section={slug} className="size-5" />
                     </span>
                     <span className="min-w-0 flex-1">
@@ -119,7 +120,7 @@ export default async function SectionPage({ params }: PageProps<"/[lang]/[sectio
                 {mainNav
                   .filter((n) => n.href !== `/${slug}`)
                   .map((n) => (
-                    <Link key={n.href} href={href(locale, n.href)} className="inline-flex min-h-10 items-center rounded-full border border-border bg-card px-4 text-sm font-semibold hover:border-primary hover:text-primary">
+                    <Link key={n.href} href={href(locale, n.href)} className="inline-flex min-h-10 items-center rounded-full border border-border bg-card px-4 text-sm font-semibold hover:text-primary">
                       {n[locale]}
                     </Link>
                   ))}
@@ -132,7 +133,7 @@ export default async function SectionPage({ params }: PageProps<"/[lang]/[sectio
             {featured && (
               <Link
                 href={href(locale, `/${featured.sectionSlug}/${featured.categorySlug ?? "general"}/${featured.slug}`)}
-                className="group mb-5 grid overflow-hidden rounded-3xl border border-border bg-card shadow-soft transition hover:border-primary/30 hover:shadow-float md:grid-cols-[1.1fr_1fr]"
+                className="group mb-5 grid overflow-hidden rounded-3xl border border-border bg-card shadow-soft transition hover:shadow-hover md:grid-cols-[1.1fr_1fr]"
               >
                 <div className="relative grid min-h-44 place-items-center overflow-hidden bg-secondary/70 p-8">
                   <div className="blueprint__grid opacity-70" aria-hidden />

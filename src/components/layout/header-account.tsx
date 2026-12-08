@@ -39,7 +39,7 @@ export function HeaderAccount({ locale, labels }: { locale: Locale; labels: Labe
       <Link
         href={`${base}/login`}
         aria-label={labels.login}
-        className={`${status === "loading" ? "acct-out " : ""}ml-1 inline-flex h-10 items-center justify-center gap-1.5 whitespace-nowrap rounded-xl border border-border bg-card px-3 text-sm font-semibold transition hover:border-foreground/30 sm:px-4`}
+        className={`${status === "loading" ? "acct-out " : ""}ml-1 inline-flex h-10 items-center justify-center gap-1.5 whitespace-nowrap rounded-xl border border-border bg-card px-3 text-sm font-semibold transition  sm:px-4`}
       >
         <LogIn className="size-4" />
         <span>{labels.login}</span>

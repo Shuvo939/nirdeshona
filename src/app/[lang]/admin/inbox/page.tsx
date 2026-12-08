@@ -43,7 +43,7 @@ export default async function InboxAdmin({ params, searchParams }: PageProps<"/[
           <Link
             key={t.v}
             href={qs(base, { status: t.v })}
-            className={cn("rounded-full px-4 py-1.5 text-sm font-medium", status === t.v ? "bg-primary text-primary-foreground" : "border border-border bg-card hover:border-primary")}
+            className={cn("rounded-full px-4 py-1.5 text-sm font-medium", status === t.v ? "bg-primary text-primary-foreground" : "border border-border bg-card")}
           >
             {t.label}
           </Link>

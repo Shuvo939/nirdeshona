@@ -72,7 +72,7 @@ export default async function MyResultsPage({ params, searchParams }: PageProps<
             <Link
               key={x}
               href={x === "all" ? href(lang, "/dashboard/results") : `${href(lang, "/dashboard/results")}?show=${x}`}
-              className={cn("shrink-0 rounded-full px-3.5 py-1.5 text-sm font-medium", show === x ? "bg-foreground text-background" : "border border-border bg-card hover:border-foreground/30")}
+              className={cn("shrink-0 rounded-full px-3.5 py-1.5 text-sm font-medium", show === x ? "bg-foreground text-background" : "border border-border bg-card")}
             >
               {labels[x]}
             </Link>

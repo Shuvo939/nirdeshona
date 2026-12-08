@@ -75,10 +75,10 @@ export function TextSizeControl({ target, labels }: { target: string; labels: { 
   };
   return (
     <span className="inline-flex items-center gap-1" role="group" aria-label={labels.title}>
-      <button type="button" onClick={() => change(-0.08)} aria-label={labels.smaller} title={labels.smaller} className="grid size-10 place-items-center rounded-xl border border-border bg-card hover:border-primary disabled:opacity-40" disabled={size <= 0.85}>
+      <button type="button" onClick={() => change(-0.08)} aria-label={labels.smaller} title={labels.smaller} className="grid size-10 place-items-center rounded-xl border border-border bg-card disabled:opacity-40" disabled={size <= 0.85}>
         <AArrowDown className="size-4" />
       </button>
-      <button type="button" onClick={() => change(0.08)} aria-label={labels.larger} title={labels.larger} className="grid size-10 place-items-center rounded-xl border border-border bg-card hover:border-primary disabled:opacity-40" disabled={size >= 1.4}>
+      <button type="button" onClick={() => change(0.08)} aria-label={labels.larger} title={labels.larger} className="grid size-10 place-items-center rounded-xl border border-border bg-card disabled:opacity-40" disabled={size >= 1.4}>
         <AArrowUp className="size-4" />
       </button>
     </span>
@@ -193,7 +193,7 @@ export function LessonVideo({
             ))}
           </span>
         )}
-        <button type="button" onClick={() => setPinned((p) => !p)} aria-pressed={pinned} className="inline-flex min-h-9 items-center gap-1.5 rounded-full border border-border bg-card px-3 text-xs font-semibold hover:border-primary">
+        <button type="button" onClick={() => setPinned((p) => !p)} aria-pressed={pinned} className="inline-flex min-h-9 items-center gap-1.5 rounded-full border border-border bg-card px-3 text-xs font-semibold">
           {pinned ? <PinOff className="size-3.5" /> : <Pin className="size-3.5" />} {pinned ? labels.unpin : labels.pin}
         </button>
       </div>
