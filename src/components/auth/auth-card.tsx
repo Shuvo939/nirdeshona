@@ -9,13 +9,13 @@ export function AuthCard({ title, text, home, children }: { title: string; text?
   return (
     <section className="relative isolate overflow-hidden">
       <Orbits />
-      <div className="relative mx-auto w-full max-w-[26rem] px-4 py-10 sm:py-16">
-        <div className="mb-6 text-center">
+      <div className="relative mx-auto w-full max-w-[26rem] px-4 py-6 sm:py-12">
+        <div className="mb-4 text-center sm:mb-5">
           <Link href={home} className="inline-flex" aria-label="Nirdeshona">
-            <BrandLogo className="h-11 w-auto" />
+            <BrandLogo className="h-9 w-auto sm:h-10" />
           </Link>
-          <h1 className="mt-4 text-2xl sm:text-[1.7rem]">{title}</h1>
-          {text && <p className="mx-auto mt-2 max-w-xs text-sm leading-6 text-muted-foreground">{text}</p>}
+          <h1 className="mt-2 text-[1.45rem] leading-tight sm:text-[1.65rem]">{title}</h1>
+          {text && <p className="mx-auto mt-1 max-w-xs text-sm leading-6 text-muted-foreground">{text}</p>}
         </div>
         <div className="rounded-3xl border border-border bg-card/95 p-5 shadow-soft backdrop-blur sm:p-7">{children}</div>
       </div>
