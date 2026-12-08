@@ -32,7 +32,7 @@ export function DashboardNav({ base, labels }: { base: string; labels: Dashboard
   }, [pathname]);
 
   return (
-    <nav aria-label={labels.overview} className="sticky top-16 z-20 border-b border-border bg-background/90 backdrop-blur xl:top-[4.5rem] print:hidden">
+    <nav aria-label={labels.overview} className="sticky top-16 z-20 border-b border-border bg-background/90 backdrop-blur lg:top-[4.5rem] print:hidden">
       <ul ref={list} className="mx-auto flex max-w-5xl gap-1 overflow-x-auto px-3 py-2 [scrollbar-width:none]">
         {items.map((i) => {
           const on = i.href === base ? pathname === base : pathname.startsWith(i.href);

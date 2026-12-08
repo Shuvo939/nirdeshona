@@ -3,7 +3,7 @@ import type { Locale } from "./config";
 const bn = {
   brand: "নির্দেশনা",
   tagline: "জীবনের প্রয়োজনীয় বিষয়ে সহজ, নির্ভরযোগ্য ও ব্যবহারযোগ্য নির্দেশনা",
-  nav: { home: "হোম", exams: "পরীক্ষা", login: "লগইন", signup: "নিবন্ধন", dashboard: "ড্যাশবোর্ড", profile: "প্রোফাইল", logout: "লগআউট", admin: "অ্যাডমিন", menu: "মেনু", results: "আমার ফলাফল", courses: "কোর্স" },
+  nav: { home: "হোম", exams: "পরীক্ষা", login: "লগইন", signup: "নিবন্ধন", dashboard: "ড্যাশবোর্ড", profile: "প্রোফাইল", logout: "লগআউট", admin: "অ্যাডমিন", menu: "মেনু", results: "আমার ফলাফল", courses: "কোর্স", topics: "বিষয়সমূহ", resources: "রিসোর্স", blog: "ব্লগ", topicsLead: "যে বিষয়ে জানতে চান, বেছে নিন", resourcesLead: "দরকারি ফরম, টেমপ্লেট আর অনুপ্রেরণার বাণী — এক জায়গায়" },
   home: {
     heroTitle: "শেখো নিজের ইচ্ছে মতো!",
     heroText: "স্কুল, কলেজ, বিশ্ববিদ্যালয় ভর্তি আর ক্যারিয়ারের যাবতীয় দিকনির্দেশনা নিয়ে আমরা আছি আপনার পাশে। এখন নির্দেশনার সঙ্গে পড়াশোনা হবে খুব সহজেই — যখন তখন, যেকোনো জায়গায়।",
@@ -1179,7 +1179,7 @@ type Dict = typeof bn;
 const en: Dict = {
   brand: "Nirdeshona",
   tagline: "Simple, reliable and practical guidance for the things that matter in life",
-  nav: { home: "Home", exams: "Exams", login: "Log in", signup: "Sign up", dashboard: "Dashboard", profile: "Profile", logout: "Log out", admin: "Admin", menu: "Menu", results: "My results", courses: "Courses" },
+  nav: { home: "Home", exams: "Exams", login: "Log in", signup: "Sign up", dashboard: "Dashboard", profile: "Profile", logout: "Log out", admin: "Admin", menu: "Menu", results: "My results", courses: "Courses", topics: "Topics", resources: "Resources", blog: "Blog", topicsLead: "Pick what you want to learn about", resourcesLead: "Useful forms, templates and words of inspiration — in one place" },
   home: {
     heroTitle: "Learn your own way!",
     heroText: "School, college, university admission and career guidance — we are right beside you. With Nirdeshona, studying is now easy: any time, anywhere.",

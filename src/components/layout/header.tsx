@@ -1,9 +1,7 @@
-import { ChevronDown, ClipboardCheck, GraduationCap } from "lucide-react";
 import Link from "@/components/ui/link";
 
 import { SearchButton, SearchDialog } from "@/components/search/search-dialog";
 import { ThemeMenu } from "@/components/theme/theme";
-import { Icon } from "@/components/ui/icon";
 import { mainNav } from "@/config/site";
 import { getNavTree, type NavSection } from "@/lib/content/queries";
 import { formatNumber, type Locale } from "@/lib/i18n/config";
@@ -11,10 +9,14 @@ import { getDict } from "@/lib/i18n/dict";
 import { href } from "@/lib/utils";
 
 import { BrandLogo } from "./brand";
+import { DesktopNav, type NavItem } from "./desktop-nav";
 import { HeaderAccount } from "./header-account";
 import { LangSwitch } from "./lang-switch";
 import { MobileMenu, type DrawerSection } from "./mobile-menu";
 import { NavProgress } from "./nav-progress";
+
+/** Sections grouped under "Resources" in the desktop menu; the rest (but the blog) are "Topics". */
+const RESOURCE_SLUGS = new Set(["documents", "quotes", "library"]);
 
 export async function Header({ locale }: { locale: Locale }) {
   const t = getDict(locale);
@@ -37,7 +39,8 @@ export async function Header({ locale }: { locale: Locale }) {
           categories: [],
         }));
 
-  const drawer: DrawerSection[] = sections.map((s) => ({
+  const drawer: (DrawerSection & NavItem)[] = sections.map((s) => ({
+    slug: s.slug,
     href: href(locale, `/${s.slug}`),
     label: bn ? s.nameBn : s.nameEn,
     desc: bn ? s.taglineBn : s.taglineEn,
@@ -86,9 +89,9 @@ export async function Header({ locale }: { locale: Locale }) {
       </a>
       <NavProgress />
       <header className="sticky top-0 z-40 border-b border-border bg-background/90 backdrop-blur-md print:hidden supports-[backdrop-filter]:bg-background/80">
-        <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-1.5 px-3 sm:gap-2 sm:px-4 xl:h-[4.5rem] xl:gap-4">
+        <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-1.5 px-3 sm:gap-2 sm:px-4 lg:h-[4.5rem] lg:gap-4">
           <div className="flex min-w-0 items-center gap-2.5">
-            <div className="xl:hidden">
+            <div className="lg:hidden">
               <MobileMenu
                 locale={locale}
                 sections={drawer}
@@ -124,39 +127,14 @@ export async function Header({ locale }: { locale: Locale }) {
             </Link>
           </div>
 
-          <nav
-            className="relative hidden flex-1 items-center justify-center gap-0.5 xl:flex"
-            aria-label="main"
-          >
-            {sections.map((s) => (
-              <div key={s.slug} className="group">
-                <Link
-                  href={href(locale, `/${s.slug}`)}
-                  className="flex items-center gap-1 whitespace-nowrap rounded-full px-2.5 py-2 text-[0.93rem] font-medium text-foreground/75 transition hover:bg-muted hover:text-foreground"
-                >
-                  {bn ? s.nameBn : s.nameEn}
-                  {s.categories.length > 0 && (
-                    <ChevronDown className="size-3.5 opacity-60 transition group-hover:rotate-180" />
-                  )}
-                </Link>
-                {s.categories.length > 0 && (
-                  <MegaPanel s={s} locale={locale} allLabel={t.ui.allTopics} />
-                )}
-              </div>
-            ))}
-            <Link
-              href={href(locale, "/courses")}
-              className="flex items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 py-2 text-[0.93rem] font-medium text-foreground/75 transition hover:bg-muted hover:text-foreground"
-            >
-              <GraduationCap className="size-4" /> {t.nav.courses}
-            </Link>
-            <Link
-              href={href(locale, "/exams")}
-              className="ml-1 flex items-center gap-1.5 rounded-full bg-primary px-3.5 py-2 text-[0.95rem] font-semibold text-primary-foreground transition hover:opacity-90"
-            >
-              <ClipboardCheck className="size-4" /> {t.nav.exams}
-            </Link>
-          </nav>
+          <DesktopNav
+            topics={drawer.filter((d) => !RESOURCE_SLUGS.has(d.slug) && d.slug !== "blog")}
+            resources={drawer.filter((d) => RESOURCE_SLUGS.has(d.slug))}
+            blogHref={drawer.some((d) => d.slug === "blog") ? href(locale, "/blog") : null}
+            coursesHref={href(locale, "/courses")}
+            examsHref={href(locale, "/exams")}
+            labels={{ topics: t.nav.topics, topicsLead: t.nav.topicsLead, resources: t.nav.resources, resourcesLead: t.nav.resourcesLead, blog: t.nav.blog, courses: t.nav.courses, exams: t.nav.exams, allTopics: t.ui.allTopics }}
+          />
 
           <div className="flex shrink-0 items-center gap-0.5 sm:gap-1">
             <SearchButton label={t.ui.search} />
@@ -206,58 +184,5 @@ export async function Header({ locale }: { locale: Locale }) {
       </header>
       <SearchDialog locale={locale} labels={searchLabels} quick={quickLinks} />
     </>
-  );
-}
-
-function MegaPanel({
-  s,
-  locale,
-  allLabel,
-}: {
-  s: NavSection;
-  locale: Locale;
-  allLabel: string;
-}) {
-  const bn = locale === "bn";
-  const cats = s.categories.slice(0, 10);
-  const tagline = bn ? s.taglineBn : s.taglineEn;
-  return (
-    <div className="invisible absolute left-1/2 top-full z-50 -translate-x-1/2 pt-2 opacity-0 transition duration-150 group-focus-within:visible group-focus-within:opacity-100 group-hover:visible group-hover:opacity-100">
-      <div className="flex w-[36rem] overflow-hidden rounded-3xl border border-border bg-card shadow-float">
-        <Link
-          href={href(locale, `/${s.slug}`)}
-          className="flex w-52 shrink-0 flex-col justify-between bg-secondary/70 p-5 hover:bg-secondary"
-        >
-          <span>
-            <span className="grid size-11 place-items-center rounded-2xl bg-card text-primary shadow-soft">
-              <Icon name={s.icon} section={s.slug} className="size-5" />
-            </span>
-            <span className="mt-3 block font-display text-xl text-brand-deep">
-              {bn ? s.nameBn : s.nameEn}
-            </span>
-            {tagline && (
-              <span className="mt-1 block text-sm leading-relaxed text-muted-foreground">
-                {tagline}
-              </span>
-            )}
-          </span>
-          <span className="mt-4 text-sm font-semibold text-primary">
-            {allLabel} →
-          </span>
-        </Link>
-        <ul className="grid flex-1 grid-cols-2 content-start gap-1 p-3">
-          {cats.map((c) => (
-            <li key={c.slug}>
-              <Link
-                href={href(locale, `/${s.slug}/${c.slug}`)}
-                className="block rounded-xl px-3 py-2 text-[0.93rem] text-foreground/85 hover:bg-muted hover:text-primary"
-              >
-                {bn ? c.nameBn : c.nameEn}
-              </Link>
-            </li>
-          ))}
-        </ul>
-      </div>
-    </div>
   );
 }
