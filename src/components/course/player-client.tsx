@@ -1,6 +1,6 @@
 "use client";
 
-import { AArrowDown, AArrowUp, Pin, PinOff, Search } from "lucide-react";
+import { Pin, PinOff, Search } from "lucide-react";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 
 import { cn } from "@/lib/utils";
@@ -54,34 +54,6 @@ export function CurriculumSearch({ placeholder, empty, children }: { placeholder
       {children}
       {none && <p className="px-4 py-6 text-center text-sm text-muted-foreground">{empty}</p>}
     </div>
-  );
-}
-
-/** A− / A+ for the lesson text, remembered on this device. */
-export function TextSizeControl({ target, labels }: { target: string; labels: { title: string; smaller: string; larger: string } }) {
-  const [size, setSize] = useState(1);
-  useEffect(() => {
-    const v = Number(store.get("nd.lesson-size") ?? 1);
-    if (v && v !== 1) queueMicrotask(() => setSize(v));
-  }, []);
-  useEffect(() => {
-    const el = document.getElementById(target);
-    if (el) el.style.fontSize = `${size}em`;
-  }, [size, target]);
-  const change = (d: number) => {
-    const v = Math.round(Math.min(1.4, Math.max(0.85, size + d)) * 100) / 100;
-    setSize(v);
-    store.set("nd.lesson-size", String(v));
-  };
-  return (
-    <span className="inline-flex items-center gap-1" role="group" aria-label={labels.title}>
-      <button type="button" onClick={() => change(-0.08)} aria-label={labels.smaller} title={labels.smaller} className="grid size-10 place-items-center rounded-xl border border-border bg-card disabled:opacity-40" disabled={size <= 0.85}>
-        <AArrowDown className="size-4" />
-      </button>
-      <button type="button" onClick={() => change(0.08)} aria-label={labels.larger} title={labels.larger} className="grid size-10 place-items-center rounded-xl border border-border bg-card disabled:opacity-40" disabled={size >= 1.4}>
-        <AArrowUp className="size-4" />
-      </button>
-    </span>
   );
 }
 

@@ -5,7 +5,6 @@ import { forwardRef, useCallback, useEffect, useId, useImperativeHandle, useRef,
 
 import { cn } from "@/lib/utils";
 
-import { floatLabelClass } from "./float-field";
 
 export type CaptchaHandle = {
   headers(): Record<string, string>;
@@ -100,12 +99,10 @@ export const Captcha = forwardRef<CaptchaHandle, { label: string; title: string;
             inputMode="numeric"
             autoComplete="off"
             required
-            placeholder=" "
-            className="peer h-full w-full bg-transparent px-3 text-[15px] outline-none placeholder:text-transparent"
+            aria-label={label}
+            placeholder={label}
+            className="h-full w-full bg-transparent px-3 text-[15px] outline-none placeholder:text-muted-foreground"
           />
-          <label htmlFor={id} className={cn(floatLabelClass, "max-w-[calc(100%-1rem)] truncate whitespace-nowrap")}>
-            {label}
-          </label>
           </span>
           <button
             type="button"

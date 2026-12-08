@@ -94,23 +94,20 @@ export function LoginDialog({ locale, t }: { locale: string; t: Dict["auth"] }) 
 
   return (
     <Overlay open={next !== null} onClose={close} side={isWide ? "center" : "bottom"} closeLabel={t.close} z={80} className="sm:max-w-[26rem]">
-      <div className="relative px-5 pb-6 pt-4 sm:p-7">
-        <button
-          type="button"
-          onClick={close}
-          aria-label={t.close}
-          className="absolute right-3 top-3 grid size-9 place-items-center rounded-full text-muted-foreground transition hover:bg-muted hover:text-foreground"
-        >
-          <X className="size-5" />
-        </button>
-        <div className="mb-5 flex items-center gap-3 pr-8">
-          <span className="grid size-11 shrink-0 place-items-center rounded-2xl bg-primary text-primary-foreground">
-            <LogIn className="size-5" />
+      <div className="px-5 pb-6 pt-4 sm:p-7">
+        <div className="mb-5 flex items-center gap-2.5">
+          <span className="grid size-9 shrink-0 place-items-center rounded-xl tint-blue">
+            <LogIn className="size-[18px]" />
           </span>
-          <div className="min-w-0">
-            <h2 className="text-lg font-bold leading-tight">{t.continueTitle}</h2>
-            <p className="mt-0.5 text-sm text-muted-foreground">{t.continueText}</p>
-          </div>
+          <h2 className="min-w-0 flex-1 text-lg font-bold leading-tight">{t.continueTitle}</h2>
+          <button
+            type="button"
+            onClick={close}
+            aria-label={t.close}
+            className="-mr-1.5 grid size-9 shrink-0 place-items-center rounded-full text-muted-foreground transition hover:bg-muted hover:text-foreground"
+          >
+            <X className="size-5" />
+          </button>
         </div>
         {next !== null &&
           (config ? (

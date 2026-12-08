@@ -10,6 +10,7 @@ import { CommentThread } from "@/components/community/comment-thread";
 import { PostReactions } from "@/components/community/post-reactions";
 import { PostToolbar } from "@/components/community/post-toolbar";
 import { ReadingProgress, Toc } from "@/components/content/article-tools";
+import { ReadingSize } from "@/components/content/reading-size";
 import { RichMarkdown } from "@/components/content/rich-markdown";
 import { Icon } from "@/components/ui/icon";
 import { UserAvatar } from "@/components/ui/user-avatar";
@@ -168,6 +169,8 @@ export default async function ArticlePage({ params }: PageProps<"/[lang]/[sectio
                 </span>
               )}
             </div>
+            <div className="flex shrink-0 items-center">
+            <ReadingSize labels={t.ui.readSize} />
             <PostToolbar
               articleId={article.id}
               loginHref={loginHref}
@@ -193,6 +196,7 @@ export default async function ArticlePage({ params }: PageProps<"/[lang]/[sectio
                 },
               }}
             />
+            </div>
           </div>
         </div>
       </PageHero>
