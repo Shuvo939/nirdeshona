@@ -33,7 +33,10 @@ export function PageHero({
   aside,
   lang,
   titleAfter,
+  innerClassName,
 }: {
+  /** Overrides the inner width/padding, e.g. to line up with a three-column page below. */
+  innerClassName?: string;
   /** Shown inline right after the title text, e.g. a verified tick. */
   titleAfter?: ReactNode;
   aside?: ReactNode;
@@ -57,6 +60,7 @@ export function PageHero({
           "relative mx-auto px-4 pt-7 sm:pt-11",
           compact ? "pb-3 sm:pb-8" : "pb-10 sm:pb-14",
           narrow ? "max-w-3xl" : "max-w-6xl",
+          innerClassName,
         )}
       >
         {crumbs && crumbs.length > 0 && (

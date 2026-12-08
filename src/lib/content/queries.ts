@@ -80,7 +80,7 @@ export type ArticleCard = {
  * Every published article is listed in both languages. Where a pair exists (Bangla + English
  * translation), only the version in the reader's language is shown, so nothing appears twice.
  */
-function shownIn(locale: Locale) {
+export function shownIn(locale: Locale) {
   return sql`(${articles.locale} = ${locale} or not exists (
     select 1 from articles t where t.locale = ${locale} and t.status = 'published' and t.id <> ${articles.id}
       and ((${articles.postId} is not null and t.post_id = ${articles.postId})
