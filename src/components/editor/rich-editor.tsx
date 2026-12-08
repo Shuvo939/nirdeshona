@@ -343,7 +343,7 @@ export default function RichEditor({ name, defaultValue = "", folder = "articles
       }} />
 
       {/* Toolbar: stays in view while writing a long piece. */}
-      <div className={cn("sticky z-10 flex items-center gap-0.5 overflow-x-auto rounded-t-2xl border-b border-border bg-muted/80 p-1.5 backdrop-blur no-scrollbar", full ? "top-0 rounded-none" : "top-16 sm:top-[4.5rem]")}>
+      <div className={cn("sticky z-10 flex items-center gap-0.5 overflow-x-auto rounded-t-2xl border-b border-border bg-muted/80 p-1.5 backdrop-blur no-scrollbar", full ? "top-0 rounded-none" : "top-16 lg:top-[4.5rem]")}>
         <Btn icon={Undo2} label={t.undo} onClick={() => ed?.chain().focus().undo().run()} disabled={source || !st?.canUndo} />
         <Btn icon={Redo2} label={t.redo} onClick={() => ed?.chain().focus().redo().run()} disabled={source || !st?.canRedo} />
         <Sep />
