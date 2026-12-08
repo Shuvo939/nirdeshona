@@ -98,7 +98,7 @@ export function MobileMenu({
   const isActive = (h: string) => pathname === h || pathname.startsWith(`${h}/`);
 
   const panel = (
-    <div role="dialog" aria-modal="true" aria-label={labels.menu} className="animate-fade-in fixed inset-0 z-[70] flex h-dvh w-screen flex-col bg-background text-foreground xl:hidden">
+    <div role="dialog" aria-modal="true" aria-label={labels.menu} className="animate-fade-in fixed inset-0 z-[70] flex h-dvh w-screen flex-col bg-background text-foreground lg:hidden">
       <header className="shrink-0 border-b border-border">
         <div className="flex h-16 items-center justify-between px-4">
           <Link href={base} onClick={close} className="flex items-center gap-3" aria-label={labels.brand}>
