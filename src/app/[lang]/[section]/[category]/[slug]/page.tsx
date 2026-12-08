@@ -4,6 +4,7 @@ import { ChevronDown, Clock, Eye, Info, Languages, Link2 } from "lucide-react";
 import Link from "@/components/ui/link";
 
 import { ArticleRow, LangBadge } from "@/components/content/article-card";
+import { postHref } from "@/components/blog/feed-card";
 import { Rail } from "@/components/ui/rail";
 import { railItem } from "@/components/ui/rail-item";
 import { CommentThread } from "@/components/community/comment-thread";
@@ -17,8 +18,10 @@ import { UserAvatar } from "@/components/ui/user-avatar";
 import { Eyebrow, PageHero } from "@/components/ui/page-hero";
 import { isSectionSlug, site } from "@/config/site";
 import { ViewBeacon } from "@/components/content/view-beacon";
-import { getArticle, publishedArticlePaths, getCategory, getSection, relatedArticles } from "@/lib/content/queries";
+import { getArticle, publishedArticlePaths, getCategories, getCategory, getSection, relatedArticles } from "@/lib/content/queries";
+import { moreByAuthor, popularPosts } from "@/lib/blog/feed";
 import { coAuthors, type PostAuthor } from "@/lib/blog/queries";
+import { BLOG_SECTION } from "@/lib/blog/rules";
 import { sourceLabel } from "@/lib/blog/rules";
 import { countThread } from "@/lib/community/comments";
 import { reactionSummary } from "@/lib/community/reactions";
@@ -90,6 +93,15 @@ export default async function ArticlePage({ params }: PageProps<"/[lang]/[sectio
     coAuthors([article.id]).catch(() => new Map<string, PostAuthor[]>()),
   ]);
   const others = coAuthorMap.get(article.id) ?? [];
+  // Blog posts get social-style side columns on wide screens.
+  const isBlog = sectionSlug === BLOG_SECTION && !!section;
+  const [byAuthor, popular, blogTopics] = isBlog
+    ? await Promise.all([
+        article.authorId ? moreByAuthor(locale, article.authorId, article.id, 4).catch(() => []) : Promise.resolve([]),
+        popularPosts(locale, section.id, 5, article.id).catch(() => []),
+        getCategories(section.id),
+      ])
+    : [[], [], []];
   const source = sourceLabel(article.sourceName, article.sourceUrl);
   const articlePath = href(locale, `/${sectionSlug}/${categorySlug ?? "general"}/${article.slug}`);
   const loginHref = `${href(locale, "/login")}?next=${encodeURIComponent(articlePath)}`;
@@ -113,6 +125,8 @@ export default async function ArticlePage({ params }: PageProps<"/[lang]/[sectio
       <ReadingProgress targetId="article-body" />
       <PageHero
         compact
+        // Blog posts: the title and toolbar line up with the middle column of the three-column body.
+        innerClassName={isBlog ? "max-w-7xl lg:pr-[20rem] xl:pl-[18rem]" : undefined}
         lang={article.locale}
         title={article.title}
         text={article.excerpt}
@@ -201,7 +215,53 @@ export default async function ArticlePage({ params }: PageProps<"/[lang]/[sectio
         </div>
       </PageHero>
 
-      <div className="mx-auto grid max-w-6xl gap-8 px-4 pb-6 lg:grid-cols-[minmax(0,1fr)_17rem]">
+      <div className={isBlog ? "mx-auto grid max-w-7xl gap-8 px-4 pb-6 lg:grid-cols-[minmax(0,1fr)_17rem] xl:grid-cols-[15rem_minmax(0,1fr)_17rem]" : "mx-auto grid max-w-6xl gap-8 px-4 pb-6 lg:grid-cols-[minmax(0,1fr)_17rem]"}>
+        {isBlog && (
+          <aside className="hidden xl:block">
+            <div className="sticky top-24 flex max-h-[calc(100dvh-7rem)] flex-col gap-4 overflow-y-auto pb-2">
+              <section className="rounded-2xl border border-border bg-card p-4 text-center shadow-soft">
+                <p className="mb-3 text-left text-xs font-semibold uppercase tracking-wide text-muted-foreground">{t.blog.feed.aboutAuthor}</p>
+                <UserAvatar name={authorName ?? t.blog.feed.team} image={authorImage} className="mx-auto size-16 text-xl" />
+                <p className="mt-2 font-semibold">{authorName ?? t.blog.feed.team}</p>
+                {authorHref && (
+                  <Link href={authorHref} className="mt-3 inline-flex items-center justify-center rounded-full border border-border px-4 py-1.5 text-sm font-semibold transition hover:bg-muted">
+                    {t.blog.feed.viewProfile}
+                  </Link>
+                )}
+              </section>
+              {byAuthor.length > 0 && (
+                <section className="rounded-2xl border border-border bg-card p-3 shadow-soft">
+                  <h2 className="mb-1 px-1 text-sm font-semibold">{t.blog.feed.moreByAuthor}</h2>
+                  <ul className="flex flex-col">
+                    {byAuthor.map((p) => (
+                      <li key={p.id}>
+                        <Link href={postHref(locale, p)} className="block rounded-xl px-2 py-2 text-sm font-medium leading-snug transition hover:bg-muted">
+                          <span className="line-clamp-2">{p.title}</span>
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
+                </section>
+              )}
+              {blogTopics.length > 0 && (
+                <section className="rounded-2xl border border-border bg-card p-3 shadow-soft">
+                  <h2 className="mb-2 px-1 text-sm font-semibold">{t.blog.feed.topics}</h2>
+                  <div className="flex flex-wrap gap-1.5">
+                    {blogTopics.map((c) => (
+                      <Link
+                        key={c.id}
+                        href={href(locale, `/${sectionSlug}/${c.slug}`)}
+                        className={`rounded-full border px-3 py-1 text-xs font-medium transition ${c.slug === categorySlug ? "border-transparent bg-primary text-primary-foreground" : "border-border hover:bg-muted"}`}
+                      >
+                        {pick(c, "name", locale)}
+                      </Link>
+                    ))}
+                  </div>
+                </section>
+              )}
+            </div>
+          </aside>
+        )}
         <div className="min-w-0">
           {cover && (
             // eslint-disable-next-line @next/next/no-img-element
@@ -278,8 +338,23 @@ export default async function ArticlePage({ params }: PageProps<"/[lang]/[sectio
         </div>
 
         <aside className="hidden lg:block">
-          <div className="sticky top-24 flex flex-col gap-4">
+          <div className="sticky top-24 flex max-h-[calc(100dvh-7rem)] flex-col gap-4 overflow-y-auto pb-2">
             {toc.length > 0 && <Toc items={toc} title={t.ui.toc} />}
+            {popular.length > 0 && (
+              <section className="rounded-2xl border border-border bg-card p-3 shadow-soft">
+                <h2 className="mb-1 px-1 text-sm font-semibold">{t.blog.feed.popularPosts}</h2>
+                <ol className="flex flex-col">
+                  {popular.map((p, i) => (
+                    <li key={p.id}>
+                      <Link href={postHref(locale, p)} className="flex gap-2.5 rounded-xl px-2 py-2 transition hover:bg-muted">
+                        <span className="font-display text-lg leading-tight text-muted-foreground/60">{formatNumber(i + 1, locale)}</span>
+                        <span className="line-clamp-2 text-sm font-medium leading-snug">{p.title}</span>
+                      </Link>
+                    </li>
+                  ))}
+                </ol>
+              </section>
+            )}
           </div>
         </aside>
       </div>

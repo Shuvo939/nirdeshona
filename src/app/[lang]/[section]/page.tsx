@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
-import { ArrowRight, ArrowUpRight, ClipboardCheck, FileText, Layers, PenLine, Rss } from "lucide-react";
+import { ArrowRight, ArrowUpRight, ClipboardCheck, FileText, Layers } from "lucide-react";
 import Link from "@/components/ui/link";
 import { notFound } from "next/navigation";
 
+import { BlogHome } from "@/components/blog/blog-home";
 import { ArticleCard } from "@/components/content/article-card";
 import { DocumentList, QuoteList } from "@/components/content/lists";
 import { EmptyArt, IconArt } from "@/components/illustrations/art";
@@ -49,7 +50,7 @@ export default async function SectionPage({ params }: PageProps<"/[lang]/[sectio
   const [categories, counts, articles, pending] = await Promise.all([
     getCategories(section.id),
     categoryCounts(section.id, section.kind, locale),
-    section.kind === "knowledge" ? listArticles({ locale, sectionId: section.id, limit: 13 }) : Promise.resolve([]),
+    section.kind === "knowledge" && slug !== "blog" ? listArticles({ locale, sectionId: section.id, limit: 13 }) : Promise.resolve([]),
     section.kind === "knowledge" ? inReviewCount(section.id) : Promise.resolve(0),
   ]);
   const name = pick(section, "name", locale);
@@ -60,6 +61,7 @@ export default async function SectionPage({ params }: PageProps<"/[lang]/[sectio
   return (
     <>
       <PageHero
+        innerClassName={slug === "blog" ? "max-w-7xl" : undefined}
         title={name}
         text={pick(section, "tagline", locale)}
         crumbs={[{ label: t.nav.home, href: href(locale, "/") }, { label: name }]}
@@ -78,6 +80,9 @@ export default async function SectionPage({ params }: PageProps<"/[lang]/[sectio
         />
       </PageHero>
 
+      {slug === "blog" ? (
+        <BlogHome locale={locale} sectionId={section.id} categories={categories} counts={counts} />
+      ) : (
       <div className="mx-auto flex max-w-6xl flex-col gap-12 px-4">
         {categories.length > 0 && (
           <section>
@@ -159,26 +164,6 @@ export default async function SectionPage({ params }: PageProps<"/[lang]/[sectio
           </section>
         )}
 
-        {slug === "blog" && (
-          <div className="hero-pattern flex flex-col items-start gap-4 rounded-3xl p-6 text-white sm:flex-row sm:items-center sm:p-8">
-            <span className="grid size-14 shrink-0 place-items-center rounded-2xl bg-white/15">
-              <PenLine className="size-7" />
-            </span>
-            <span className="flex-1">
-              <span className="block font-display text-2xl">{t.blog.cta}</span>
-              <span className="mt-1 block text-white/80">{t.blog.ctaText}</span>
-            </span>
-            <span className="flex flex-wrap items-center gap-2">
-              <Link href={href(locale, "/write")} className="inline-flex items-center gap-2 rounded-full bg-accent px-5 py-2.5 font-semibold text-on-accent">
-                {t.blog.ctaButton} <ArrowRight className="size-4" />
-              </Link>
-              <a href={href(locale, "/rss.xml")} className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-4 py-2.5 text-sm font-semibold">
-                <Rss className="size-4" /> {t.blog.rss}
-              </a>
-            </span>
-          </div>
-        )}
-
         {slug === "education" && (
           <Link href={href(locale, "/exams")} className="hero-pattern group flex flex-col items-start gap-4 rounded-3xl p-6 text-white sm:flex-row sm:items-center sm:p-8">
             <span className="grid size-14 shrink-0 place-items-center rounded-2xl bg-white/15">
@@ -194,6 +179,7 @@ export default async function SectionPage({ params }: PageProps<"/[lang]/[sectio
           </Link>
         )}
       </div>
+      )}
     </>
   );
 }

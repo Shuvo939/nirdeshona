@@ -1055,6 +1055,12 @@ const bn = {
     error: "নোটটি সংরক্ষণ করা যায়নি, আবার চেষ্টা করুন।",
   },
   blog: {
+    feed: {
+      latest: "সর্বশেষ", popular: "জনপ্রিয়", all: "সব", loadMore: "আরও লেখা", loading: "লোড হচ্ছে…", empty: "এই বিষয়ে এখনো কোনো লেখা নেই।", error: "লোড করা যায়নি — আবার চেষ্টা করুন।",
+      read: "পড়ুন", reactions: "প্রতিক্রিয়া", comments: "মন্তব্য", views: "পাঠ", composer: "কী নিয়ে লিখতে চান? আপনার লেখা শুরু করুন…",
+      topics: "বিষয়", popularPosts: "জনপ্রিয় লেখা", writers: "সক্রিয় লেখক", posts: "টি লেখা", saved: "সংরক্ষিত", feedHome: "ব্লগ ফিড",
+      aboutAuthor: "লেখক সম্পর্কে", moreByAuthor: "এই লেখকের আরও লেখা", viewProfile: "প্রোফাইল দেখুন", team: "নির্দেশনা টিম",
+    },
     write: "লিখুন",
     myWriting: "আমার লেখা",
     hubTitle: "নির্দেশনায় লিখুন",
@@ -2232,6 +2238,12 @@ const en: Dict = {
     error: "Couldn't save the note — please try again.",
   },
   blog: {
+    feed: {
+      latest: "Latest", popular: "Popular", all: "All", loadMore: "More posts", loading: "Loading…", empty: "No posts on this topic yet.", error: "Couldn't load — try again.",
+      read: "Read", reactions: "reactions", comments: "comments", views: "reads", composer: "What would you like to write about? Start your post…",
+      topics: "Topics", popularPosts: "Popular posts", writers: "Active writers", posts: "posts", saved: "Saved", feedHome: "Blog feed",
+      aboutAuthor: "About the author", moreByAuthor: "More from this writer", viewProfile: "View profile", team: "Nirdeshona Team",
+    },
     write: "Write",
     myWriting: "My writing",
     hubTitle: "Write for Nirdeshona",
