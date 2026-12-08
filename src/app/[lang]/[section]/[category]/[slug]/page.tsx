@@ -3,7 +3,9 @@ import { notFound, permanentRedirect } from "next/navigation";
 import { ChevronDown, Clock, Eye, Info, Languages, Link2 } from "lucide-react";
 import Link from "@/components/ui/link";
 
-import { ArticleCard, LangBadge } from "@/components/content/article-card";
+import { ArticleRow, LangBadge } from "@/components/content/article-card";
+import { Rail } from "@/components/ui/rail";
+import { railItem } from "@/components/ui/rail-item";
 import { CommentThread } from "@/components/community/comment-thread";
 import { PostReactions } from "@/components/community/post-reactions";
 import { PostToolbar } from "@/components/community/post-toolbar";
@@ -81,7 +83,7 @@ export default async function ArticlePage({ params }: PageProps<"/[lang]/[sectio
   const section = await getSection(sectionSlug);
   const [category, related, reactions, commentTotal, coAuthorMap] = await Promise.all([
     section && categorySlug ? getCategory(section.id, categorySlug) : null,
-    relatedArticles(locale, article),
+    relatedArticles(locale, article, 10),
     reactionSummary(article.id, null),
     countThread({ kind: "article", id: article.id }).catch(() => 0),
     coAuthors([article.id]).catch(() => new Map<string, PostAuthor[]>()),
@@ -279,14 +281,16 @@ export default async function ArticlePage({ params }: PageProps<"/[lang]/[sectio
       </div>
 
       {related.length > 0 && (
-        <section className="mx-auto mt-10 max-w-6xl px-4">
-          <h2 className="mb-5 font-display text-2xl text-brand-deep">{t.community.keepReading}</h2>
-          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-            {related.map((a) => (
-              <ArticleCard key={a.id} a={a} locale={locale} />
-            ))}
-          </div>
-        </section>
+        <Rail
+          className="mx-auto mt-10 max-w-6xl px-4"
+          title={t.community.keepReading}
+          labels={{ prev: t.ui.slidePrev, next: t.ui.slideNext }}
+          all={{ href: href(locale, categorySlug ? `/${sectionSlug}/${categorySlug}` : `/${sectionSlug}`), label: t.ui.viewAll }}
+        >
+          {related.map((a) => (
+            <ArticleRow key={a.id} a={a} locale={locale} className={railItem} />
+          ))}
+        </Rail>
       )}
     </article>
   );
