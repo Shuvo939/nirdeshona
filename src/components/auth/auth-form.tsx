@@ -51,21 +51,18 @@ export function StrengthMeter({ value, labels, hint }: { value: string; labels: 
   const score = passwordScore(value);
   const names = [labels.weak, labels.fair, labels.good, labels.strong];
   const tone = ["bg-danger", "bg-warning", "bg-primary", "bg-success"][score];
+  // Nothing until the person starts typing a password.
+  if (!value) return null;
   return (
     <div className="-mt-1 flex flex-col gap-1.5" aria-live="polite">
       <div className="flex gap-1.5" aria-hidden>
         {[0, 1, 2, 3].map((i) => (
-          <span key={i} className={cn("h-1.5 flex-1 rounded-full transition-colors", value && i <= score ? tone : "bg-muted")} />
+          <span key={i} className={cn("h-1.5 flex-1 rounded-full transition-colors", i <= score ? tone : "bg-muted")} />
         ))}
       </div>
       <p className="text-xs text-muted-foreground">
-        {value ? (
-          <>
-            {labels.label}: <span className="font-semibold text-foreground">{names[score]}</span>
-          </>
-        ) : (
-          hint
-        )}
+        {labels.label}: <span className="font-semibold text-foreground">{names[score]}</span>
+        {score < 3 && <span className="mt-0.5 block">{hint}</span>}
       </p>
     </div>
   );

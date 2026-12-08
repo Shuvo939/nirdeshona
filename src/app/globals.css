@@ -367,14 +367,15 @@ html[lang="en"] :is(h1, h2, h3, .font-display) {
 }
 
 /* Long-form article text. */
+/* --read-scale comes from the reader's "Aa" text-size control (components/content/reading-size.tsx). */
 .prose-nd {
-  font-size: 1.075rem;
+  font-size: calc(1.075rem * var(--read-scale, 1));
   line-height: 1.9;
   color: var(--foreground);
 }
 .prose-nd > * + * { margin-top: 1em; }
-.prose-nd h2 { font-family: var(--font-display); font-size: 1.5rem; line-height: 1.35; font-weight: 700; margin-top: 2.2rem; color: var(--brand-deep); scroll-margin-top: 6rem; }
-.prose-nd h3 { font-size: 1.2rem; font-weight: 700; margin-top: 1.6rem; scroll-margin-top: 6rem; }
+.prose-nd h2 { font-family: var(--font-display); font-size: calc(1.5rem * var(--read-scale, 1)); line-height: 1.35; font-weight: 700; margin-top: 2.2rem; color: var(--brand-deep); scroll-margin-top: 6rem; }
+.prose-nd h3 { font-size: calc(1.2rem * var(--read-scale, 1)); font-weight: 700; margin-top: 1.6rem; scroll-margin-top: 6rem; }
 .prose-nd p { margin: 0; }
 .prose-nd ul { list-style: disc; padding-left: 1.4rem; }
 .prose-nd ol { list-style: decimal; padding-left: 1.4rem; }
@@ -384,7 +385,7 @@ html[lang="en"] :is(h1, h2, h3, .font-display) {
 .prose-nd a:hover { text-decoration-color: var(--primary); }
 .prose-nd strong { font-weight: 700; color: var(--foreground); }
 .prose-nd blockquote { border-left: 4px solid var(--accent); background: var(--accent-soft); padding: 0.85rem 1.1rem; border-radius: 0 10px 10px 0; }
-.prose-nd table { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 0.95rem; display: block; overflow-x: auto; border: 1px solid var(--border); border-radius: 10px; }
+.prose-nd table { width: 100%; border-collapse: separate; border-spacing: 0; font-size: calc(0.95rem * var(--read-scale, 1)); display: block; overflow-x: auto; border: 1px solid var(--border); border-radius: 10px; }
 .prose-nd th, .prose-nd td { border-bottom: 1px solid var(--border); padding: 0.6rem 0.85rem; text-align: left; }
 .prose-nd th { background: var(--muted); font-weight: 600; }
 .prose-nd tr:last-child td { border-bottom: 0; }
@@ -394,9 +395,9 @@ html[lang="en"] :is(h1, h2, h3, .font-display) {
 .prose-nd hr { border: 0; border-top: 1px solid var(--border); margin: 2rem 0; }
 .prose-nd img { border-radius: 11px; }
 .prose-nd > :first-child { margin-top: 0; }
-.prose-nd h4 { font-size: 1.05rem; font-weight: 700; margin-top: 1.4rem; }
-.prose-nd h5 { font-size: 0.98rem; font-weight: 700; margin-top: 1.2rem; }
-.prose-nd h6 { font-size: 0.9rem; font-weight: 700; margin-top: 1.2rem; color: var(--muted-foreground); }
+.prose-nd h4 { font-size: calc(1.05rem * var(--read-scale, 1)); font-weight: 700; margin-top: 1.4rem; }
+.prose-nd h5 { font-size: calc(0.98rem * var(--read-scale, 1)); font-weight: 700; margin-top: 1.2rem; }
+.prose-nd h6 { font-size: calc(0.9rem * var(--read-scale, 1)); font-weight: 700; margin-top: 1.2rem; color: var(--muted-foreground); }
 /* GFM task lists (pages) and the editor's task items. */
 .prose-nd ul.contains-task-list, .prose-nd ul[data-type="taskList"] { list-style: none; padding-left: 0.2rem; }
 .prose-nd li.task-list-item input, .prose-nd ul[data-type="taskList"] li > label input { margin-right: 0.5rem; accent-color: var(--primary); }
