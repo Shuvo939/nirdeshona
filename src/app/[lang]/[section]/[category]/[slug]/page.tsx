@@ -15,7 +15,7 @@ import { ReadingSize } from "@/components/content/reading-size";
 import { RichMarkdown } from "@/components/content/rich-markdown";
 import { Icon } from "@/components/ui/icon";
 import { UserAvatar } from "@/components/ui/user-avatar";
-import { Eyebrow, PageHero } from "@/components/ui/page-hero";
+import { Crumbs, Eyebrow, PageHero } from "@/components/ui/page-hero";
 import { isSectionSlug, site } from "@/config/site";
 import { ViewBeacon } from "@/components/content/view-beacon";
 import { getArticle, publishedArticlePaths, getCategories, getCategory, getSection, relatedArticles } from "@/lib/content/queries";
@@ -119,27 +119,33 @@ export default async function ArticlePage({ params }: PageProps<"/[lang]/[sectio
     ...(category ? [{ label: pick(category, "name", locale), href: href(locale, `/${sectionSlug}/${category.slug}`) }] : []),
   ];
 
-  return (
-    <article>
-      <ViewBeacon type="article" id={article.id} />
-      <ReadingProgress targetId="article-body" />
-      <PageHero
-        compact
-        // Blog posts: the title and toolbar line up with the middle column of the three-column body.
-        innerClassName={isBlog ? "max-w-7xl lg:pr-[20rem] xl:pl-[18rem]" : undefined}
-        lang={article.locale}
-        title={article.title}
-        text={article.excerpt}
-        crumbs={crumbs}
-        eyebrow={
+  const eyebrow = (
           <span className="flex flex-wrap items-center gap-2">
             <Eyebrow>
               <Icon section={sectionSlug} className="size-3.5" /> {category ? pick(category, "name", locale) : sectionName}
             </Eyebrow>
             {article.locale !== locale && <LangBadge locale={article.locale} className="py-1 text-sm" />}
           </span>
-        }
-      >
+  );
+  const tocBox =
+    toc.length > 2 ? (
+            <details className={isBlog ? "group -mx-4 mt-5 border-b border-border px-4 sm:mx-0 sm:rounded-2xl sm:border sm:px-0 lg:hidden" : "group -mx-4 mb-6 border-b border-border px-4 sm:mx-0 sm:rounded-3xl sm:border sm:bg-card sm:px-0 sm:shadow-soft lg:hidden"}>
+              <summary className="flex cursor-pointer list-none items-center justify-between pb-3.5 pt-1 font-semibold sm:px-5 sm:py-4">
+                {t.ui.toc}
+                <ChevronDown className="size-4 transition group-open:rotate-180" />
+              </summary>
+              <ol className="flex flex-col gap-1 border-t border-border py-3 sm:px-5">
+                {toc.map((i) => (
+                  <li key={i.id} className={i.level === 3 ? "pl-4" : ""}>
+                    <a href={`#${i.id}`} className="block py-1 text-[0.95rem] text-muted-foreground hover:text-primary">
+                      {i.text}
+                    </a>
+                  </li>
+                ))}
+              </ol>
+            </details>
+    ) : null;
+  const meta = (
         <div className="mt-6 flex flex-col gap-3">
           {/* Author · date, one line. */}
           <div className="flex min-w-0 items-center gap-2 text-sm text-muted-foreground">
@@ -213,9 +219,26 @@ export default async function ArticlePage({ params }: PageProps<"/[lang]/[sectio
             </div>
           </div>
         </div>
-      </PageHero>
+  );
 
-      <div className={isBlog ? "mx-auto grid max-w-7xl gap-8 px-4 pb-6 lg:grid-cols-[minmax(0,1fr)_17rem] xl:grid-cols-[15rem_minmax(0,1fr)_17rem]" : "mx-auto grid max-w-6xl gap-8 px-4 pb-6 lg:grid-cols-[minmax(0,1fr)_17rem]"}>
+  return (
+    <article>
+      <ViewBeacon type="article" id={article.id} />
+      <ReadingProgress targetId="article-body" />
+      {!isBlog && (
+      <PageHero
+        compact
+        lang={article.locale}
+        title={article.title}
+        text={article.excerpt}
+        crumbs={crumbs}
+        eyebrow={eyebrow}
+      >
+        {meta}
+      </PageHero>
+      )}
+
+      <div className={isBlog ? "feed-canvas feed-canvas--sm mx-auto grid max-w-7xl gap-6 px-4 pb-6 pt-4 sm:pt-6 lg:grid-cols-[minmax(0,1fr)_17rem] xl:grid-cols-[15rem_minmax(0,1fr)_17rem]" : "mx-auto grid max-w-6xl gap-8 px-4 pb-6 lg:grid-cols-[minmax(0,1fr)_17rem]"}>
         {isBlog && (
           <aside className="hidden xl:block">
             <div className="sticky top-24 flex max-h-[calc(100dvh-7rem)] flex-col gap-4 overflow-y-auto pb-2">
@@ -263,7 +286,7 @@ export default async function ArticlePage({ params }: PageProps<"/[lang]/[sectio
           </aside>
         )}
         <div className="min-w-0">
-          {cover && (
+          {!isBlog && cover && (
             // eslint-disable-next-line @next/next/no-img-element
             <img src={cover} alt="" className="mb-6 aspect-[16/9] w-full rounded-2xl object-cover sm:mb-8 sm:rounded-3xl sm:border sm:border-border" />
           )}
@@ -278,24 +301,30 @@ export default async function ArticlePage({ params }: PageProps<"/[lang]/[sectio
               <Info className="mt-0.5 size-4 shrink-0 text-accent" /> {disclaimer}
             </p>
           )}
-          {toc.length > 2 && (
-            <details className="group -mx-4 mb-6 border-b border-border px-4 sm:mx-0 sm:rounded-3xl sm:border sm:bg-card sm:px-0 sm:shadow-soft lg:hidden">
-              <summary className="flex cursor-pointer list-none items-center justify-between pb-3.5 pt-1 font-semibold sm:px-5 sm:py-4">
-                {t.ui.toc}
-                <ChevronDown className="size-4 transition group-open:rotate-180" />
-              </summary>
-              <ol className="flex flex-col gap-1 border-t border-border py-3 sm:px-5">
-                {toc.map((i) => (
-                  <li key={i.id} className={i.level === 3 ? "pl-4" : ""}>
-                    <a href={`#${i.id}`} className="block py-1 text-[0.95rem] text-muted-foreground hover:text-primary">
-                      {i.text}
-                    </a>
-                  </li>
-                ))}
-              </ol>
-            </details>
+          {!isBlog && tocBox}
+          {/* Blog posts: the header sits in the middle column, in the same card as the text. */}
+          <div className={isBlog ? "sm:rounded-3xl sm:border sm:border-border sm:bg-card sm:p-9 sm:shadow-soft" : undefined}>
+          {isBlog && (
+            <header className="mb-6 sm:mb-8">
+              <Crumbs items={crumbs} className="mb-4" />
+              <div className="mb-3">{eyebrow}</div>
+              <h1 lang={article.locale} className="text-[1.75rem] leading-[1.3] text-brand-deep sm:text-[2.2rem]">
+                {article.title}
+              </h1>
+              {article.excerpt && (
+                <p lang={article.locale} className="mt-3 text-base leading-relaxed text-muted-foreground sm:text-lg">
+                  {article.excerpt}
+                </p>
+              )}
+              {meta}
+              {tocBox}
+              {cover && (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img src={cover} alt="" className="mt-6 aspect-[16/9] w-full rounded-2xl object-cover" />
+              )}
+            </header>
           )}
-          <div id="article-body" lang={article.locale} className="sm:rounded-3xl sm:border sm:border-border sm:bg-card sm:p-9 sm:shadow-soft">
+          <div id="article-body" lang={article.locale} className={isBlog ? undefined : "sm:rounded-3xl sm:border sm:border-border sm:bg-card sm:p-9 sm:shadow-soft"}>
             <RichMarkdown className="prose-nd" locale={locale}>{article.body}</RichMarkdown>
             {source && (
               <p className="mt-8 flex gap-3 border-t border-border pt-5 text-sm text-muted-foreground">
@@ -313,6 +342,7 @@ export default async function ArticlePage({ params }: PageProps<"/[lang]/[sectio
               </p>
             )}
           </div>
+          </div>
 
           <div className="-mx-4 mt-8 border-y border-border px-4 sm:glass-card sm:mx-0 sm:mt-6 sm:rounded-3xl sm:border sm:px-5 sm:pb-2 sm:pt-1">
             <PostReactions
@@ -325,7 +355,7 @@ export default async function ArticlePage({ params }: PageProps<"/[lang]/[sectio
             />
           </div>
 
-          <div className="-mx-4 mt-8 border-t border-border px-4 pt-6 sm:glass-card sm:mx-0 sm:rounded-3xl sm:border sm:p-6">
+          <div className="-mx-4 px-4 pt-4 sm:glass-card sm:mx-0 sm:mt-6 sm:rounded-3xl sm:border sm:p-6">
             <CommentThread
               target={{ kind: "article", id: article.id }}
               locale={locale}

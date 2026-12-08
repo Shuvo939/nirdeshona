@@ -60,8 +60,11 @@ export default async function SectionPage({ params }: PageProps<"/[lang]/[sectio
 
   return (
     <>
+      {slug === "blog" ? (
+        // The blog is a feed: no page header, the three columns start right under the site header.
+        <h1 className="sr-only">{name}</h1>
+      ) : (
       <PageHero
-        innerClassName={slug === "blog" ? "max-w-7xl" : undefined}
         title={name}
         text={pick(section, "tagline", locale)}
         crumbs={[{ label: t.nav.home, href: href(locale, "/") }, { label: name }]}
@@ -79,6 +82,7 @@ export default async function SectionPage({ params }: PageProps<"/[lang]/[sectio
           ]}
         />
       </PageHero>
+      )}
 
       {slug === "blog" ? (
         <BlogHome locale={locale} sectionId={section.id} categories={categories} counts={counts} />

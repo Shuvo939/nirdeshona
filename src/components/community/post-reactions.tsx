@@ -184,7 +184,7 @@ export function PostReactions({
         )}
       </div>
 
-      <div className="grid grid-cols-3 gap-1 border-t border-border pt-1">
+      <div className="-mx-4 grid grid-cols-3 gap-1 border-t border-border px-4 pt-1 sm:mx-0 sm:px-0">
         <div ref={wrap} className="relative" onPointerEnter={openSoon} onPointerLeave={closeSoon}>
           {picker && (
             <div
