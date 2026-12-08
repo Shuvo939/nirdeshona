@@ -17,6 +17,7 @@ import { db } from "@/lib/db";
 import { articles, attemptAnswers, examAttempts, exams, gradingJobs, questions, users } from "@/lib/db/schema";
 import { formatDate, formatNumber, isLocale } from "@/lib/i18n/config";
 import { cn } from "@/lib/utils";
+import { TINTS } from "@/lib/content/tint";
 
 export const metadata: Metadata = { robots: { index: false }, title: "Admin" };
 
@@ -79,11 +80,11 @@ export default async function AdminPage({ params }: PageProps<"/[lang]/admin">) 
               [ClipboardList, "Exam attempts (7 days)", ov.attemptsWeek, `${formatNumber(at, "en")} all time`],
               [MessageSquare, "Comments (7 days)", ov.commentsWeek, `${formatNumber(openReports, "en")} open reports`],
             ] as const
-          ).map(([Ico, label, value, sub]) => (
+          ).map(([Ico, label, value, sub], i) => (
             <div key={label} className="min-w-0 rounded-2xl border border-border bg-card p-3.5 shadow-sm sm:rounded-3xl sm:p-5">
               <div className="flex items-center justify-between gap-2">
                 <p className="text-2xl font-bold tabular-nums sm:text-3xl">{formatNumber(value, "en")}</p>
-                <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-muted sm:size-10">
+                <span className={cn("grid size-9 shrink-0 place-items-center rounded-xl sm:size-10", TINTS[i % TINTS.length])}>
                   <Ico className="size-[18px]" />
                 </span>
               </div>
@@ -105,9 +106,9 @@ export default async function AdminPage({ params }: PageProps<"/[lang]/admin">) 
                 [GraduationCap, "New course", `${base}/courses/new`],
                 admin ? [UserCog, "Manage users", `${base}/users`] : [ListChecks, "Teacher review", `${base}/review`],
               ].filter(Boolean) as [typeof Plus, string, string][]
-            ).map(([Ico, label, to]) => (
+            ).map(([Ico, label, to], i) => (
               <Link key={label} href={to} className="group flex min-w-0 flex-col items-center gap-2 rounded-2xl border border-border bg-card px-1.5 py-3 text-center text-xs font-semibold leading-tight transition hover:bg-muted sm:text-sm">
-                <span className="grid size-9 place-items-center rounded-xl bg-muted transition group-hover:bg-primary group-hover:text-primary-foreground">
+                <span className={cn("grid size-9 place-items-center rounded-xl transition group-hover:scale-105", TINTS[(i + 2) % TINTS.length])}>
                   <Ico className="size-4" />
                 </span>
                 {label}
@@ -120,13 +121,13 @@ export default async function AdminPage({ params }: PageProps<"/[lang]/admin">) 
           <h2 className="mb-3 text-xl text-brand-deep">Waiting for you</h2>
           {allClear && <p className="mb-3 rounded-2xl bg-success-soft p-4 text-sm font-semibold text-success">All clear — nothing is waiting.</p>}
           <div className="grid gap-2.5 sm:grid-cols-2 [&>*]:min-w-0">
-            {tasks.map((t) => (
+            {tasks.map((t, i) => (
               <Link
                 key={t.label}
                 href={t.href}
                 className={cn("group flex items-center gap-3 rounded-2xl border bg-card p-3.5 shadow-sm transition sm:gap-4 sm:rounded-3xl sm:p-4", t.value > 0 ? "border-warning/40" : "border-border")}
               >
-                <span className={cn("grid size-11 shrink-0 place-items-center rounded-2xl", t.value > 0 ? "bg-warning-soft text-warning" : "bg-muted text-muted-foreground")}>
+                <span className={cn("grid size-11 shrink-0 place-items-center rounded-2xl", t.value > 0 ? "bg-warning-soft text-warning" : TINTS[i % TINTS.length])}>
                   <t.icon className="size-5" />
                 </span>
                 <span className="min-w-0 flex-1">

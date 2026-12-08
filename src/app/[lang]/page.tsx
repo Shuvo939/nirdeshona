@@ -198,7 +198,7 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
       <section className="mx-auto mt-12 max-w-6xl px-4 sm:mt-20">
         <SectionHead title={t.home.openExams} text={t.home.openExamsText} action={{ href: href(locale, "/exams"), label: t.home.allExams }} />
         {exams.length > 0 ? (
-          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="nd-rail grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
             {exams.slice(0, 3).map((item) => (
               <ExamCard key={item.exam.id} item={item} locale={locale} />
             ))}
@@ -245,7 +245,7 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
       {courses.length > 0 && (
         <section className="mx-auto mt-12 max-w-6xl px-4 sm:mt-20">
           <SectionHead title={t.courses.title} text={t.courses.subtitle} action={{ href: href(locale, "/courses"), label: t.courses.browse }} />
-          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="nd-rail grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
             {[...courses]
               .sort((a, b) => Number(b.featured) - Number(a.featured))
               .slice(0, 3)
@@ -260,7 +260,7 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
       {latest.length > 0 && (
         <section className="mx-auto mt-12 max-w-6xl px-4 sm:mt-20">
           <SectionHead title={t.home.latest} text={t.home.latestText} />
-          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="nd-rail grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
             {latest.map((a) => (
               <ArticleCard key={a.id} a={a} locale={locale} />
             ))}
@@ -347,15 +347,16 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
 
       {/* ------------------------------------------------------------ CTA */}
       <section className="mx-auto mt-12 max-w-6xl px-4 sm:mt-20">
-        <div className="hero-pattern relative overflow-hidden rounded-3xl px-6 py-10 text-center text-white sm:px-10 sm:py-14">
-          <h2 className="font-display text-[1.75rem] leading-snug sm:text-4xl">{t.home.ctaTitle}</h2>
-          <p className="mx-auto mt-3 max-w-xl text-white/80">{t.home.ctaText}</p>
-          <div className="mt-7 flex flex-wrap justify-center gap-3">
-            <Link href={href(locale, "/signup")} className="inline-flex items-center gap-2 rounded-full bg-accent px-6 py-3 font-semibold text-on-accent shadow-soft hover:shadow-hover transition hover:brightness-105">
-              {t.home.ctaButton} <ArrowRight className="size-4" />
+        <div className="hero-pattern relative overflow-hidden rounded-3xl px-4 py-9 text-center text-white sm:px-10 sm:py-14">
+          <h2 className="font-display text-[1.6rem] leading-snug sm:text-4xl">{t.home.ctaTitle}</h2>
+          <p className="mx-auto mt-3 max-w-xl text-sm text-white/80 sm:text-base">{t.home.ctaText}</p>
+          <div className="mt-6 grid grid-cols-2 gap-2 sm:mt-7 sm:flex sm:justify-center sm:gap-3">
+            <Link href={href(locale, "/signup")} className="inline-flex min-w-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-full bg-accent px-3 py-2.5 text-sm font-semibold text-on-accent shadow-soft transition hover:shadow-hover hover:brightness-105 sm:gap-2 sm:px-6 sm:py-3 sm:text-base">
+              <span className="sm:hidden">{t.home.ctaButtonShort}</span>
+              <span className="hidden sm:inline">{t.home.ctaButton}</span> <ArrowRight className="size-4 shrink-0" />
             </Link>
-            <Link href={href(locale, "/exams")} className="inline-flex items-center gap-2 rounded-full bg-white/10 px-6 py-3 font-semibold ring-1 ring-white/30 transition hover:bg-white/20">
-              <ClipboardCheck className="size-5" /> {t.home.startExam}
+            <Link href={href(locale, "/exams")} className="inline-flex min-w-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-full bg-white/10 px-3 py-2.5 text-sm font-semibold ring-1 ring-white/30 transition hover:bg-white/20 sm:gap-2 sm:px-6 sm:py-3 sm:text-base">
+              <ClipboardCheck className="size-4 shrink-0 sm:size-5" /> {t.home.startExam}
             </Link>
           </div>
         </div>

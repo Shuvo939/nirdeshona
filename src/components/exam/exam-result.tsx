@@ -207,7 +207,7 @@ export function ExamResult({ locale, view, stems, parents, extras }: { locale: L
         {stat(<CircleDashed className="size-5" />, formatNumber(skipped, locale), t.skippedCount, "bg-muted text-muted-foreground")}
         {negativeLost > 0
           ? stat(<MinusCircle className="size-5" />, `−${formatNumber(Math.round(negativeLost * 100) / 100, locale)}`, t.negativeLost, "bg-warning-soft text-warning")
-          : stat(<Gauge className="size-5" />, humanDuration(avgTime, locale), t.avgPerQuestion, "bg-secondary text-primary")}
+          : stat(<Gauge className="size-5" />, humanDuration(avgTime, locale), t.avgPerQuestion, "tint-blue")}
       </section>
 
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">

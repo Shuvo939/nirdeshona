@@ -8,6 +8,7 @@ import { about } from "@/content/pages";
 import { isLocale } from "@/lib/i18n/config";
 import { getDict } from "@/lib/i18n/dict";
 import { href } from "@/lib/utils";
+import { TINTS } from "@/lib/content/tint";
 
 export async function generateMetadata({ params }: PageProps<"/[lang]/about">): Promise<Metadata> {
   const { lang } = await params;
@@ -42,7 +43,7 @@ export default async function AboutPage({ params }: PageProps<"/[lang]/about">) 
             const I = valueIcons[i] ?? BadgeCheck;
             return (
               <div key={v.t} className="rounded-3xl border border-border bg-card p-5 shadow-soft">
-                <span className="grid size-11 place-items-center rounded-2xl bg-secondary text-primary">
+                <span className={`grid size-11 place-items-center rounded-2xl ${TINTS[i % TINTS.length]}`}>
                   <I className="size-5" />
                 </span>
                 <h3 className="mt-4 text-lg">{v.t}</h3>

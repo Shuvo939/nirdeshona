@@ -9,6 +9,7 @@ import { getSessionUser } from "@/lib/auth/session";
 import { isLocale } from "@/lib/i18n/config";
 import { getDict } from "@/lib/i18n/dict";
 import { href } from "@/lib/utils";
+import { TINTS } from "@/lib/content/tint";
 
 export async function generateMetadata({ params }: PageProps<"/[lang]/contact">): Promise<Metadata> {
   const { lang } = await params;
@@ -57,9 +58,9 @@ export default async function ContactPage({ params, searchParams }: PageProps<"/
           />
         </div>
         <aside className="flex flex-col gap-4">
-          {info.map((i) => (
+          {info.map((i, n) => (
             <div key={i.title} className="flex items-start gap-4 rounded-3xl border border-border bg-card p-5 shadow-soft">
-              <span className="grid size-11 shrink-0 place-items-center rounded-2xl bg-secondary text-primary">{i.icon}</span>
+              <span className={`grid size-11 shrink-0 place-items-center rounded-2xl ${TINTS[(n + 1) % TINTS.length]}`}>{i.icon}</span>
               <span className="min-w-0">
                 <span className="block text-sm text-muted-foreground">{i.title}</span>
                 {i.href ? (

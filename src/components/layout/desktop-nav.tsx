@@ -165,7 +165,7 @@ export function DesktopNav({ topics, resources, blogHref, coursesHref, examsHref
 /** Full-width panel hanging from the header (the sticky header is its containing block). */
 function Panel({ id, children }: { id: string; children: React.ReactNode }) {
   return (
-    <div id={id} className="animate-menu-in absolute inset-x-0 top-full z-50 border-b border-border bg-card shadow-float">
+    <div id={id} className="animate-menu-in absolute inset-x-0 top-full z-50 border-b border-border bg-card shadow-drop">
       {children}
     </div>
   );

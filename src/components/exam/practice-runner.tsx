@@ -160,7 +160,7 @@ export function PracticeRunner({
     return (
       <div ref={top} className="flex scroll-mt-24 flex-col gap-5">
         <div className="rounded-3xl border border-border bg-card p-6 text-center shadow-soft sm:p-8">
-          <span className="mx-auto grid size-14 place-items-center rounded-2xl bg-secondary text-primary">
+          <span className="mx-auto grid size-14 place-items-center rounded-2xl tint-violet">
             <Sparkles className="size-6" />
           </span>
           <h2 className="mt-4 font-display text-2xl text-brand-deep">{L.doneTitle}</h2>
