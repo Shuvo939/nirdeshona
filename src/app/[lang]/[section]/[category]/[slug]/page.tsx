@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { notFound, permanentRedirect } from "next/navigation";
-import { ChevronDown, Clock, Eye, Info, Link2 } from "lucide-react";
+import { ChevronDown, Clock, Eye, Info, Languages, Link2 } from "lucide-react";
 import Link from "@/components/ui/link";
 
 import { ArticleCard, LangBadge } from "@/components/content/article-card";
@@ -20,6 +20,7 @@ import { sourceLabel } from "@/lib/blog/rules";
 import { countThread } from "@/lib/community/comments";
 import { reactionSummary } from "@/lib/community/reactions";
 import { extractToc } from "@/lib/content/toc";
+import { hreflangs } from "@/lib/content/versions";
 import { formatDate, formatNumber, isLocale, pick, type Locale } from "@/lib/i18n/config";
 import { getDict } from "@/lib/i18n/dict";
 import { profileHref } from "@/lib/profile/link";
@@ -43,16 +44,28 @@ async function load(lang: string, section: string, slug: string) {
   return { locale: lang as Locale, ...row };
 }
 
+const versionPath = (v: { locale: string; sectionSlug: string; categorySlug: string | null; slug: string }) => `/${v.locale}/${v.sectionSlug}/${v.categorySlug ?? "general"}/${v.slug}`;
+const OG_LOCALE: Record<string, string> = { bn: "bn_BD", en: "en_US" };
+
 export async function generateMetadata({ params }: PageProps<"/[lang]/[section]/[category]/[slug]">): Promise<Metadata> {
   const { lang, section, slug } = await params;
-  const { article, sectionSlug, categorySlug } = await load(lang, section, slug);
+  const { article, sectionSlug, categorySlug, versions, originalLocale } = await load(lang, section, slug);
   const cover = publicUrl(article.coverKey);
+  const own = article.locale === lang;
+  // Each version's canonical is its own URL. A version shown under the other language's pages (no
+  // translation yet) points at its own URL and carries no hreflang, so nothing is duplicated.
+  const languages = own ? hreflangs(versions.map((v) => ({ locale: v.locale, url: versionPath(v) })), originalLocale) : null;
   return {
     title: article.seoTitle ?? article.title,
     description: article.seoDescription ?? article.excerpt ?? undefined,
-    // An article shown under the other language's pages points search engines at its own URL.
-    alternates: { canonical: `/${article.locale}/${sectionSlug}/${categorySlug ?? "general"}/${article.slug}` },
-    openGraph: { type: "article", publishedTime: article.publishedAt?.toISOString(), images: cover ? [cover] : undefined },
+    alternates: { canonical: versionPath({ ...article, sectionSlug, categorySlug }), ...(languages ? { languages } : {}) },
+    openGraph: {
+      type: "article",
+      locale: OG_LOCALE[article.locale],
+      alternateLocale: own ? versions.filter((v) => v.locale !== article.locale).map((v) => OG_LOCALE[v.locale]) : undefined,
+      publishedTime: article.publishedAt?.toISOString(),
+      images: cover ? [cover] : undefined,
+    },
   };
 }
 
@@ -181,6 +194,12 @@ export default async function ArticlePage({ params }: PageProps<"/[lang]/[sectio
           {cover && (
             // eslint-disable-next-line @next/next/no-img-element
             <img src={cover} alt="" className="mb-6 aspect-[16/9] w-full rounded-2xl object-cover sm:mb-8 sm:rounded-3xl sm:border sm:border-border" />
+          )}
+          {article.locale !== locale && (
+            <p className="mb-6 flex gap-3 rounded-2xl border border-border bg-muted/60 p-4 text-sm leading-relaxed text-foreground/85">
+              <Languages className="mt-0.5 size-4 shrink-0 text-muted-foreground" aria-hidden />
+              {t.article.onlyIn.replace("{lang}", t.article.langNames[article.locale === "en" ? "en" : "bn"])}
+            </p>
           )}
           {disclaimer && (
             <p className="mb-6 flex gap-3 rounded-2xl border border-accent/40 bg-accent-soft p-4 text-sm leading-relaxed text-foreground/85">

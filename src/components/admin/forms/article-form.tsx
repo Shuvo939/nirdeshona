@@ -18,6 +18,7 @@ type Article = {
   categoryId: string | null;
   locale: string;
   translationOf: string | null;
+  translationStatus: string;
   title: string;
   slug: string;
   excerpt: string | null;
@@ -27,6 +28,12 @@ type Article = {
   seoDescription: string | null;
   status: string;
   reviewedAt: Date | null;
+};
+
+const TRANSLATION_LABEL: Record<string, string> = {
+  human: "Up to date",
+  ai_draft: "AI draft — review before publishing",
+  needs_review: "The original changed — review needed",
 };
 
 export function ArticleForm({ sections, article, base, viewHref, isAdmin }: { sections: Section[]; article?: Article; base: string; viewHref?: string; isAdmin: boolean }) {
@@ -99,9 +106,23 @@ export function ArticleForm({ sections, article, base, viewHref, isAdmin }: { se
                   {section?.categories.map((c) => <option key={c.id} value={c.id}>{c.nameEn} · {c.nameBn}</option>)}
                 </select>
               </Label>
-              <Label text="Translation of (article id)" hint="Optional: links the bn and en versions.">
+              <Label text="Translation of (article id)" hint="Optional: the id of the original in the other language. Links the two as versions of one post." error={state?.fieldErrors?.translationOf}>
                 <input name="translationOf" defaultValue={article?.translationOf ?? ""} className={input} />
               </Label>
+              {article && article.translationStatus !== "original" && (
+                <div className="flex flex-col gap-2 rounded-xl border border-border bg-muted/50 p-3 text-sm">
+                  <p>
+                    Translation status:{" "}
+                    <span className={cn("font-semibold", article.translationStatus === "needs_review" && "text-accent")}>{TRANSLATION_LABEL[article.translationStatus] ?? article.translationStatus}</span>
+                  </p>
+                  {article.translationStatus !== "human" && (
+                    <label className="flex items-start gap-2">
+                      <input type="checkbox" name="translationReviewed" className="mt-1" />
+                      <span>I checked this translation against the current original</span>
+                    </label>
+                  )}
+                </div>
+              )}
             </Card>
             <Card className="flex flex-col gap-2">
               <p className="text-sm font-medium">Cover image</p>

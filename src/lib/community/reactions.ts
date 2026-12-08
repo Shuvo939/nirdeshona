@@ -24,13 +24,14 @@ const empty = () => Object.fromEntries(REACTIONS.map((r) => [r, 0])) as Record<R
  * before two versions were linked still count.
  */
 export async function articleFamily(articleId: string): Promise<{ threadId: string; ids: string[] }> {
-  const [self] = await db.select({ id: articles.id, of: articles.translationOf }).from(articles).where(eq(articles.id, articleId));
+  const [self] = await db.select({ id: articles.id, of: articles.translationOf, postId: articles.postId }).from(articles).where(eq(articles.id, articleId));
   if (!self) return { threadId: articleId, ids: [articleId] };
+  // The thread stays on an existing article row (comments reference articles), so it is the original.
   const threadId = self.of ?? self.id;
   const rows = await db
     .select({ id: articles.id })
     .from(articles)
-    .where(or(eq(articles.id, threadId), eq(articles.translationOf, threadId)));
+    .where(or(eq(articles.id, threadId), eq(articles.translationOf, threadId), self.postId ? eq(articles.postId, self.postId) : undefined));
   return { threadId, ids: [...new Set([threadId, articleId, ...rows.map((r) => r.id)])] };
 }
 

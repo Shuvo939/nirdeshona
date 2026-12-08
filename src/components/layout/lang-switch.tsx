@@ -23,6 +23,21 @@ function useHrefFor() {
   };
 }
 
+/**
+ * A post's page lists its other-language version as <link rel="alternate" hreflang> (only when that
+ * version is published). Follow it, so the switch lands on the translation's own URL and slug;
+ * elsewhere the plain prefix swap is right. Read at click time: it isn't in the server render.
+ */
+function followAlternate(e: React.MouseEvent<HTMLAnchorElement>, target: string) {
+  if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
+  const link = document.querySelector<HTMLLinkElement>(`link[rel="alternate"][hreflang="${target}"]`);
+  if (!link?.href) return;
+  const url = new URL(link.href, location.href);
+  if (url.pathname === location.pathname) return;
+  e.preventDefault();
+  location.assign(url.pathname + url.search);
+}
+
 function MenuInner({ locale, label, className, up, buttonClassName }: MenuProps) {
   const hrefFor = useHrefFor();
   const [open, setOpen] = useState(false);
@@ -60,6 +75,7 @@ function MenuInner({ locale, label, className, up, buttonClassName }: MenuProps)
               role="menuitemradio"
               aria-checked={l.id === locale}
               href={hrefFor(l.id)}
+              onClick={(e) => followAlternate(e, l.id)}
               hrefLang={l.id}
               lang={l.id}
               className={cn("flex items-center gap-2.5 rounded-xl px-3 py-2 text-sm transition hover:bg-muted", l.id === locale && "font-semibold text-primary")}
@@ -94,6 +110,7 @@ function RowInner({ locale, label }: { locale: string; label: string }) {
           <a
             key={l.id}
             href={hrefFor(l.id)}
+            onClick={(e) => followAlternate(e, l.id)}
             hrefLang={l.id}
             lang={l.id}
             aria-current={l.id === locale ? "true" : undefined}
@@ -128,6 +145,7 @@ function PillsInner({ locale, label, className }: { locale: string; label: strin
         <a
           key={l.id}
           href={hrefFor(l.id)}
+          onClick={(e) => followAlternate(e, l.id)}
           hrefLang={l.id}
           lang={l.id}
           aria-current={l.id === locale ? "true" : undefined}

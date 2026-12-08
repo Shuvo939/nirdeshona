@@ -29,7 +29,7 @@ export async function generateMetadata({ params }: LayoutProps<"/[lang]">): Prom
     metadataBase: new URL(site.url),
     title: { default: `${t.brand} — ${t.tagline}`, template: `%s · ${t.brand}` },
     description: t.home.heroText,
-    alternates: { languages: { bn: "/bn", en: "/en" } },
+    // No site-wide hreflang: pages that have a true counterpart declare it themselves (home, posts).
     openGraph: { siteName: t.brand, locale: lang === "en" ? "en_US" : "bn_BD", type: "website" },
   };
 }

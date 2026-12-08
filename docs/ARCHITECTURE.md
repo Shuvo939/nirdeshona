@@ -98,6 +98,14 @@ scripts/seed.ts              base structure (+ demo content with `-- demo`)
 - **Auth**: users (role, locale), sessions, accounts, verifications · profiles (our own fields).
 - **Content**: sections, categories (tree), articles (locale, translationOf, status, expert review), tags,
   article_tags, comments, documents, quotes, media.
+- **Posts & language versions** (`lib/content/versions.ts`, `lib/content/posts.ts`): a `posts` row is one piece of
+  writing; each `articles` row is its version in one language (`post_id`, unique per post + locale). A post's id is
+  its original version's article id. Each version has its own slug, title, SEO and status, plus
+  `translation_status` (original / human / ai_draft / needs_review) and `based_on_hash` (hash of the original's
+  title + body it was made from): editing an original marks older translations `needs_review`. Readers get the
+  version in their language, else the original with a notice; hreflang/sitemap alternates list only published
+  versions. `translation_of` is still written (dual-write) and read as a fallback for rows not yet backfilled
+  (`scripts/backfill-posts.ts`: dry run by default, `--apply` to write, never links by guessing).
 - **Curriculum**: levels (class-6…8, ssc, hsc, admission, job) → subjects → chapters.
 - **Question bank**: questions (type × evaluation method, parent/child for সৃজনশীল ক/খ/গ/ঘ, board, year),
   question_options, answer_keys (accepted forms, regex patterns, numeric tolerance), rubrics (versioned).

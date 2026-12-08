@@ -9,6 +9,7 @@ import { actionUser, fieldErrors, type ActionState } from "@/lib/auth/action";
 import { roleAtLeast } from "@/lib/auth/session";
 import { db } from "@/lib/db";
 import { articles, categories, documents, media, quotes, sections } from "@/lib/db/schema";
+import { afterVersionDeleted, markTranslationsStale, resolveVersion, type VersionError } from "@/lib/content/posts";
 import { readingMinutes, slugify } from "@/lib/slug";
 import { deleteObject } from "@/lib/storage/r2";
 
@@ -52,6 +53,15 @@ const ArticleInput = z.object({
   status: z.enum(["draft", "review", "published", "archived"]),
 });
 
+const VERSION_ERRORS: Record<VersionError, string> = {
+  original_missing: "No article with this id",
+  self_link: "An article can't be a translation of itself",
+  link_to_translation: "That article is itself a translation; link to its original",
+  same_language: "The original is in the same language",
+  language_taken: "This post already has a version in this language",
+  has_translations: "Other versions are linked to this article; unlink them first",
+};
+
 export async function saveArticle(_p: ActionState, form: FormData): Promise<ActionState> {
   const user = await actionUser("editor");
   const parsed = ArticleInput.safeParse(Object.fromEntries(form));
@@ -75,6 +85,11 @@ export async function saveArticle(_p: ActionState, form: FormData): Promise<Acti
   const existing = d.id ? (await db.select().from(articles).where(eq(articles.id, d.id)))[0] : undefined;
   if (d.id && !existing) return { error: "Article not found" };
 
+  // Which post this is a version of (explicit link only), and whether the translation is up to date.
+  const id = d.id ?? crypto.randomUUID();
+  const version = await resolveVersion({ id, locale: d.locale, translationOf: d.translationOf, existing: existing ?? null, reviewed: form.get("translationReviewed") === "on" });
+  if ("error" in version) return { fieldErrors: { translationOf: VERSION_ERRORS[version.error] } };
+
   let status = d.status;
   let reviewedBy = existing?.reviewedBy ?? null;
   let reviewedAt = existing?.reviewedAt ?? null;
@@ -93,6 +108,7 @@ export async function saveArticle(_p: ActionState, form: FormData): Promise<Acti
     categoryId: d.categoryId,
     locale: d.locale,
     translationOf: d.translationOf,
+    ...version,
     slug,
     title: d.title,
     excerpt: d.excerpt,
@@ -108,13 +124,14 @@ export async function saveArticle(_p: ActionState, form: FormData): Promise<Acti
     updatedAt: new Date(),
   };
 
-  let id = d.id;
-  if (id) await db.update(articles).set(values).where(eq(articles.id, id));
-  else [{ id }] = await db.insert(articles).values({ ...values, authorId: user.id }).returning({ id: articles.id });
+  if (existing) await db.update(articles).set(values).where(eq(articles.id, id));
+  else await db.insert(articles).values({ ...values, id, authorId: user.id });
+  // The original's text changed: its translations need a look.
+  if (existing && (existing.title !== d.title || existing.body !== d.body)) await markTranslationsStale({ id, ...version, title: d.title, body: d.body });
 
-  await logActivity(user.id, d.id ? "article.update" : "article.create", { type: "article", id: id! }, { title: d.title, status });
+  await logActivity(user.id, d.id ? "article.update" : "article.create", { type: "article", id }, { title: d.title, status });
   refresh();
-  return { ok: true, id: id! };
+  return { ok: true, id };
 }
 
 /**
@@ -139,7 +156,8 @@ export async function approveArticle(id: string): Promise<ActionState> {
 
 export async function deleteArticle(id: string): Promise<ActionState> {
   const user = await actionUser("editor");
-  const [row] = await db.delete(articles).where(eq(articles.id, id)).returning({ title: articles.title });
+  const [row] = await db.delete(articles).where(eq(articles.id, id)).returning({ title: articles.title, postId: articles.postId });
+  if (row) await afterVersionDeleted(row.postId);
   if (row) await logActivity(user.id, "article.delete", { type: "article", id }, { title: row.title });
   refresh();
   return { ok: true };
