@@ -141,7 +141,7 @@ export async function OverviewTab({ base }: { base: string }) {
 
 function Tile({ href, icon, title, children }: { href: string; icon: ReactNode; title: string; children: ReactNode }) {
   return (
-    <Link href={href} scroll={false} className="group flex flex-col gap-1 rounded-3xl border border-border bg-card p-4 transition hover:border-foreground/30">
+    <Link href={href} scroll={false} className="group flex flex-col gap-1 rounded-3xl border border-border bg-card p-4 transition">
       <p className="flex items-center justify-between text-xs font-semibold uppercase tracking-wide text-muted-foreground">
         <span className="flex items-center gap-1.5">
           {icon} {title}

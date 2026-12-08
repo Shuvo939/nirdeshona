@@ -250,7 +250,7 @@ export function PracticeRunner({
                     className={cn(
                       "flex items-center gap-3 rounded-2xl border-2 px-3 py-3 transition",
                       !res && "cursor-pointer active:scale-[0.99]",
-                      c ? (isRight ? "border-success bg-success/10" : on ? "border-danger bg-danger-soft" : "border-border opacity-70") : on ? "border-primary bg-secondary" : "border-border hover:border-primary/40 hover:bg-muted/50",
+                      c ? (isRight ? "border-success bg-success/10" : on ? "border-danger bg-danger-soft" : "border-border opacity-70") : on ? "border-primary bg-secondary" : "border-border hover:bg-muted/50",
                     )}
                   >
                     <input

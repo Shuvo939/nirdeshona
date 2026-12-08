@@ -52,7 +52,7 @@ export function CoverField({ name, defaultKey, labels, onChange }: { name: strin
   }
 
   const preview = key ? publicUrl(key) : null;
-  const btn = "inline-flex min-h-10 items-center gap-1.5 rounded-full border border-border bg-card px-4 text-sm font-semibold hover:border-primary disabled:opacity-60";
+  const btn = "inline-flex min-h-10 items-center gap-1.5 rounded-full border border-border bg-card px-4 text-sm font-semibold disabled:opacity-60";
   return (
     <div className="flex flex-col gap-3">
       <input type="hidden" name={name} value={key} />
@@ -98,7 +98,7 @@ export function CoverField({ name, defaultKey, labels, onChange }: { name: strin
                       set(it.key);
                       setOpen(false);
                     }}
-                    className={cn("relative block w-full overflow-hidden rounded-xl border-2", it.key === key ? "border-primary" : "border-transparent hover:border-border")}
+                    className={cn("relative block w-full overflow-hidden rounded-xl border-2", it.key === key ? "border-primary" : "border-transparent")}
                   >
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img src={it.url ?? ""} alt={it.alt ?? ""} loading="lazy" className="aspect-[4/3] w-full object-cover" />

@@ -126,7 +126,7 @@ export function DragWordsBlock({ view, response, onChange, result, showSolution,
               aria-pressed={picked === i}
               className={cn(
                 "cursor-grab rounded-xl border-2 bg-card px-3 py-1.5 text-[0.95rem] font-medium shadow-sm transition active:scale-95",
-                picked === i ? "border-primary bg-secondary ring-2 ring-primary/20" : "border-border hover:border-primary/50",
+                picked === i ? "border-primary bg-secondary ring-2 ring-primary/20" : "border-border",
               )}
             >
               {w}

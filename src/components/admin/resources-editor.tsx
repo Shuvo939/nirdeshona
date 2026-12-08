@@ -25,7 +25,7 @@ export function ResourcesEditor({ name, initial }: { name: string; initial: Res[
         <div key={r.uid} className="flex flex-col gap-2 rounded-2xl border border-border p-3">
           <div className="flex gap-2">
             <input value={r.title} onChange={(e) => set(r.uid, { title: e.target.value })} placeholder="Title, e.g. Worksheet (PDF)" className={input} />
-            <button type="button" aria-label="Remove" onClick={() => setRows((rs) => rs.filter((x) => x.uid !== r.uid))} className="grid size-10 shrink-0 place-items-center rounded-xl border border-border hover:border-danger hover:text-danger">
+            <button type="button" aria-label="Remove" onClick={() => setRows((rs) => rs.filter((x) => x.uid !== r.uid))} className="grid size-10 shrink-0 place-items-center rounded-xl border border-border hover:text-danger">
               <Trash2 className="size-4" />
             </button>
           </div>
@@ -43,7 +43,7 @@ export function ResourcesEditor({ name, initial }: { name: string; initial: Res[
           )}
         </div>
       ))}
-      <button type="button" onClick={() => setRows((rs) => [...rs, { title: "", mode: "file", uid: Date.now() }])} className="inline-flex w-fit items-center gap-1.5 rounded-full border border-dashed border-border px-4 py-2 text-sm font-semibold hover:border-primary">
+      <button type="button" onClick={() => setRows((rs) => [...rs, { title: "", mode: "file", uid: Date.now() }])} className="inline-flex w-fit items-center gap-1.5 rounded-full border border-dashed border-border px-4 py-2 text-sm font-semibold">
         <Plus className="size-4" /> Add a file or link
       </button>
     </div>

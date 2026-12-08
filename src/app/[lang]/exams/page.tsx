@@ -58,7 +58,7 @@ export default async function ExamsPage({ params, searchParams }: PageProps<"/[l
     return href(locale, `/exams${s ? `?${s}` : ""}`);
   };
   const chip = (active: boolean) =>
-    cn("shrink-0 rounded-full border px-4 py-2 text-sm font-medium transition", active ? "border-primary bg-primary text-primary-foreground" : "border-border bg-card hover:border-primary/40 hover:text-primary");
+    cn("shrink-0 rounded-full border px-4 py-2 text-sm font-medium transition", active ? "border-primary bg-primary text-primary-foreground" : "border-border bg-card hover:text-primary");
 
   return (
     <>

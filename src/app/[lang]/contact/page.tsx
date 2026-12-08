@@ -73,7 +73,7 @@ export default async function ContactPage({ params, searchParams }: PageProps<"/
             </div>
           ))}
           {!report && (
-            <a href={`${href(lang, "/contact")}?topic=report`} className="flex items-start gap-4 rounded-3xl border border-accent/40 bg-accent-soft p-5 transition hover:border-accent">
+            <a href={`${href(lang, "/contact")}?topic=report`} className="flex items-start gap-4 rounded-3xl border border-accent/40 bg-accent-soft p-5 transition">
               <span className="grid size-11 shrink-0 place-items-center rounded-2xl bg-card text-accent">
                 <Flag className="size-5" />
               </span>

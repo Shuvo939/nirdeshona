@@ -67,7 +67,7 @@ export function ContactForm({ labels, defaults }: { labels: Labels; defaults: { 
           <CheckCircle2 className="size-8" />
         </span>
         <p className="max-w-sm text-lg font-medium">{labels.sent}</p>
-        <button type="button" onClick={() => setState("idle")} className="rounded-full border border-border px-5 py-2 text-sm font-semibold hover:border-primary hover:text-primary">
+        <button type="button" onClick={() => setState("idle")} className="rounded-full border border-border px-5 py-2 text-sm font-semibold hover:text-primary">
           {labels.another}
         </button>
       </div>
@@ -86,7 +86,7 @@ export function ContactForm({ labels, defaults }: { labels: Labels; defaults: { 
               key={k}
               className={cn(
                 "cursor-pointer rounded-full border px-3.5 py-1.5 text-sm transition has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring",
-                topic === k ? "border-primary bg-primary text-primary-foreground" : "border-border bg-background hover:border-primary/40",
+                topic === k ? "border-primary bg-primary text-primary-foreground" : "border-border bg-background",
               )}
             >
               <input type="radio" name="topic" value={k} checked={topic === k} onChange={() => setTopic(k)} className="sr-only" />
@@ -137,7 +137,7 @@ export function ContactForm({ labels, defaults }: { labels: Labels; defaults: { 
       <button
         type="submit"
         disabled={state === "sending"}
-        className="inline-flex items-center justify-center gap-2 rounded-full bg-primary px-6 py-3 font-semibold text-primary-foreground shadow-soft transition hover:bg-brand-deep disabled:opacity-60 sm:w-fit dark:hover:bg-primary/85"
+        className="inline-flex items-center justify-center gap-2 rounded-full bg-primary px-6 py-3 font-semibold text-primary-foreground shadow-soft hover:shadow-hover transition hover:bg-brand-deep disabled:opacity-60 sm:w-fit dark:hover:bg-primary/85"
       >
         {state === "sending" ? <Loader2 className="size-4 animate-spin" /> : <Send className="size-4" />}
         {state === "sending" ? labels.sending : labels.send}

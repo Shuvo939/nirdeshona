@@ -130,6 +130,6 @@ export default async function MediaAdmin({ params, searchParams }: PageProps<"/[
 function chip(on: boolean) {
   return cn(
     "inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full border px-3.5 text-sm font-medium transition",
-    on ? "border-foreground bg-foreground text-background" : "border-border bg-card hover:border-foreground/30",
+    on ? "border-foreground bg-foreground text-background" : "border-border bg-card",
   );
 }

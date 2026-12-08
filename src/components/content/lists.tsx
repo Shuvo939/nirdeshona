@@ -23,9 +23,9 @@ export async function DocumentList({ locale, categoryId }: { locale: Locale; cat
           host = null;
         }
         return (
-          <li key={d.id} className="flex flex-col gap-4 rounded-3xl border border-border bg-card p-5 shadow-soft transition hover:border-primary/30">
+          <li key={d.id} className="flex flex-col gap-4 rounded-3xl border border-border bg-card p-5 shadow-soft transition">
             <div className="flex gap-4">
-              <span className="relative grid size-12 shrink-0 place-items-center rounded-2xl bg-secondary text-primary">
+              <span className="relative grid size-12 shrink-0 place-items-center rounded-2xl tint-teal">
                 <FileText className="size-6" />
                 {file && <span className="absolute -bottom-1 -right-1 rounded-md bg-primary px-1 text-[0.6rem] font-bold text-primary-foreground">PDF</span>}
               </span>
@@ -42,7 +42,7 @@ export async function DocumentList({ locale, categoryId }: { locale: Locale; cat
                 </a>
               )}
               {d.sourceUrl && (
-                <a href={d.sourceUrl} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 rounded-full border border-border px-4 py-2 text-sm font-semibold hover:border-primary hover:text-primary">
+                <a href={d.sourceUrl} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 rounded-full border border-border px-4 py-2 text-sm font-semibold hover:text-primary">
                   <ExternalLink className="size-4" /> {t.documents.source}
                 </a>
               )}

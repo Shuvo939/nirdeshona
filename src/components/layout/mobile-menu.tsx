@@ -159,7 +159,7 @@ export function MobileMenu({
                           onClick={close}
                           className={cn(
                             "rounded-full border px-3 py-1.5 text-sm transition",
-                            isActive(c.href) ? "border-primary bg-primary text-primary-foreground" : "border-border bg-card hover:border-foreground/30",
+                            isActive(c.href) ? "border-primary bg-primary text-primary-foreground" : "border-border bg-card",
                           )}
                         >
                           {c.label}
@@ -278,7 +278,7 @@ export function MobileMenu({
         }}
         aria-label={labels.menu}
         aria-expanded={open}
-        className="grid size-10 place-items-center rounded-xl border border-border bg-card text-foreground/80 shadow-sm transition hover:border-foreground/30 hover:bg-muted active:scale-95"
+        className="grid size-10 place-items-center rounded-xl border border-border bg-card text-foreground/80 shadow-sm transition hover:bg-muted active:scale-95"
       >
         <Menu className="size-[19px]" />
       </button>

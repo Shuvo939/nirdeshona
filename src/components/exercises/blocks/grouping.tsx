@@ -44,7 +44,7 @@ export function GroupingBlock({ view, response, onChange, result, showSolution, 
                       onClick={() => onChange({ placement: { ...placement, [item]: gi } })}
                       className={cn(
                         "inline-flex items-center gap-1 rounded-full border-2 px-3 py-1.5 text-sm font-medium transition",
-                        on ? "border-primary bg-primary text-primary-foreground" : answer ? "border-dashed border-success text-success" : "border-border bg-background hover:border-primary/50",
+                        on ? "border-primary bg-primary text-primary-foreground" : answer ? "border-dashed border-success text-success" : "border-border bg-background",
                       )}
                     >
                       {answer && <Check className="size-3.5" />}

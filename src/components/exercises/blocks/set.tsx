@@ -180,7 +180,7 @@ export function SetBlock(p: BlockProps<"set">) {
           type="button"
           disabled={i === 0}
           onClick={() => setI(i - 1)}
-          className="inline-flex h-10 items-center gap-1.5 rounded-full border border-border px-4 text-sm font-semibold hover:border-primary disabled:opacity-40"
+          className="inline-flex h-10 items-center gap-1.5 rounded-full border border-border px-4 text-sm font-semibold disabled:opacity-40"
         >
           <ArrowLeft className="size-4" />{" "}
           <span className="max-[379px]:sr-only">{labels.prev}</span>

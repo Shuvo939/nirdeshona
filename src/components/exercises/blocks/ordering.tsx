@@ -63,10 +63,10 @@ export function OrderingBlock({ view, response, onChange, result, showSolution, 
               )}
               {!locked && (
                 <span className="flex shrink-0 gap-1">
-                  <button type="button" aria-label={labels.moveUp} disabled={i === 0} onClick={() => move(i, i - 1)} className="grid size-9 place-items-center rounded-xl border border-border hover:border-primary disabled:opacity-30">
+                  <button type="button" aria-label={labels.moveUp} disabled={i === 0} onClick={() => move(i, i - 1)} className="grid size-9 place-items-center rounded-xl border border-border disabled:opacity-30">
                     <ArrowUp className="size-4" />
                   </button>
-                  <button type="button" aria-label={labels.moveDown} disabled={i === order.length - 1} onClick={() => move(i, i + 1)} className="grid size-9 place-items-center rounded-xl border border-border hover:border-primary disabled:opacity-30">
+                  <button type="button" aria-label={labels.moveDown} disabled={i === order.length - 1} onClick={() => move(i, i + 1)} className="grid size-9 place-items-center rounded-xl border border-border disabled:opacity-30">
                     <ArrowDown className="size-4" />
                   </button>
                 </span>

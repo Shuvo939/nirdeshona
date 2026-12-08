@@ -49,7 +49,7 @@ export function SecurityPanel({
           <h2 className="flex items-center gap-2 text-lg font-semibold text-brand-deep">
             <UserRound className="size-5 text-primary" /> {t.interestsTitle}
           </h2>
-          <Link href={about.editHref} className="inline-flex items-center gap-1.5 rounded-full border border-border px-3 py-1.5 text-sm font-semibold hover:border-primary/40">
+          <Link href={about.editHref} className="inline-flex items-center gap-1.5 rounded-full border border-border px-3 py-1.5 text-sm font-semibold">
             <Pencil className="size-3.5" /> {t.interestsEdit}
           </Link>
         </div>
@@ -97,7 +97,7 @@ export function SecurityPanel({
                         if (r?.ok) setDevices((list) => list.filter((x) => x.id !== d.id));
                       })
                     }
-                    className="shrink-0 rounded-full border border-border px-3 py-1.5 text-sm font-semibold hover:border-danger/40 hover:text-danger"
+                    className="shrink-0 rounded-full border border-border px-3 py-1.5 text-sm font-semibold hover:text-danger"
                   >
                     {t.signOut}
                   </button>
@@ -135,7 +135,7 @@ export function SecurityPanel({
           <Download className="size-5 text-primary" /> {t.dataTitle}
         </h2>
         <p className="mt-1 text-sm text-muted-foreground">{t.dataText}</p>
-        <a href="/api/account/export" download className="mt-4 inline-flex items-center gap-2 rounded-full border border-border px-4 py-2.5 text-sm font-semibold hover:border-primary/40">
+        <a href="/api/account/export" download className="mt-4 inline-flex items-center gap-2 rounded-full border border-border px-4 py-2.5 text-sm font-semibold">
           <Download className="size-4" /> {t.download}
         </a>
       </section>

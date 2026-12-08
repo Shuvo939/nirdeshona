@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { ArrowRight, ClipboardCheck, FileText, FolderOpen, Search } from "lucide-react";
 import Link from "@/components/ui/link";
+import { tintOf } from "@/lib/content/tint";
 import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
 
@@ -58,8 +59,8 @@ export default async function SearchPage({ params, searchParams }: PageProps<"/[
               <ul className="flex flex-col gap-3">
                 {hits.map((h) => (
                   <li key={`${h.kind}-${h.id}`}>
-                    <Link href={href(h.lang, h.path)} className="group flex gap-4 rounded-3xl border border-border bg-card p-5 shadow-soft transition hover:border-primary/30">
-                      <span className="grid size-11 shrink-0 place-items-center rounded-2xl bg-secondary text-primary">{icons[h.kind]}</span>
+                    <Link href={href(h.lang, h.path)} className="group flex gap-4 rounded-3xl border border-border bg-card p-5 shadow-soft hover:shadow-hover transition">
+                      <span className={`grid size-11 shrink-0 place-items-center rounded-2xl ${tintOf(h.kind)}`}>{icons[h.kind]}</span>
                       <span className="min-w-0">
                         <span className="text-xs font-medium text-muted-foreground">
                           {t.ui.kinds[h.kind]}
@@ -78,7 +79,7 @@ export default async function SearchPage({ params, searchParams }: PageProps<"/[
           <div className="flex flex-wrap gap-2">
             {tree.flatMap((s) =>
               s.categories.slice(0, 4).map((c) => (
-                <Link key={`${s.slug}/${c.slug}`} href={href(lang, `/${s.slug}/${c.slug}`)} className="rounded-full border border-border bg-card px-4 py-2 text-sm shadow-soft hover:border-primary/40 hover:text-primary">
+                <Link key={`${s.slug}/${c.slug}`} href={href(lang, `/${s.slug}/${c.slug}`)} className="rounded-full border border-border bg-card px-4 py-2 text-sm shadow-soft hover:text-primary">
                   {bn ? c.nameBn : c.nameEn}
                 </Link>
               )),

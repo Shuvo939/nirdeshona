@@ -414,7 +414,7 @@ export function ExamRunner(p: Props) {
             aria-pressed={!!flags[x.id]}
             className={cn(
               "inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-semibold transition",
-              flags[x.id] ? "border-warning bg-warning-soft text-warning" : "border-border text-muted-foreground hover:border-warning/50 hover:text-warning",
+              flags[x.id] ? "border-warning bg-warning-soft text-warning" : "border-border text-muted-foreground hover:text-warning",
             )}
           >
             <Flag className="size-3.5" /> {flags[x.id] ? t.flagged : t.flag}
@@ -448,7 +448,7 @@ export function ExamRunner(p: Props) {
               aria-current={i === current ? "step" : undefined}
               className={cn(
                 "relative grid h-10 place-items-center rounded-xl border text-sm font-semibold tabular-nums transition",
-                done ? "border-primary bg-primary text-primary-foreground" : "border-border bg-card hover:border-primary/50",
+                done ? "border-primary bg-primary text-primary-foreground" : "border-border bg-card",
                 i === current && "ring-2 ring-accent ring-offset-2 ring-offset-card",
               )}
             >
@@ -626,7 +626,7 @@ export function ExamRunner(p: Props) {
                         setConfirming(false);
                         go(i);
                       }}
-                      className="grid h-8 min-w-8 place-items-center rounded-lg border border-border px-2 text-sm font-semibold hover:border-primary"
+                      className="grid h-8 min-w-8 place-items-center rounded-lg border border-border px-2 text-sm font-semibold"
                     >
                       {formatNumber(i + 1, locale)}
                     </button>
@@ -712,7 +712,7 @@ function AnswerInput({ q, value, onChange, t, bn }: { q: Q; value: AnswerRespons
               key={o.id}
               className={cn(
                 "group flex cursor-pointer items-center gap-3 rounded-2xl border-2 px-3 py-3 transition active:scale-[0.99]",
-                on ? "border-primary bg-secondary" : "border-border hover:border-primary/40 hover:bg-muted/50",
+                on ? "border-primary bg-secondary" : "border-border hover:bg-muted/50",
               )}
             >
               <input
@@ -725,7 +725,7 @@ function AnswerInput({ q, value, onChange, t, bn }: { q: Q; value: AnswerRespons
               <span
                 className={cn(
                   "grid size-8 shrink-0 place-items-center rounded-xl border text-sm font-bold transition",
-                  on ? "border-primary bg-primary text-primary-foreground" : "border-border text-muted-foreground group-hover:border-primary/50",
+                  on ? "border-primary bg-primary text-primary-foreground" : "border-border text-muted-foreground",
                 )}
                 aria-hidden
               >

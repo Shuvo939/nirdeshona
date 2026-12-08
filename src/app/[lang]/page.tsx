@@ -14,6 +14,7 @@ import { Blueprint } from "@/components/ui/page-hero";
 import { pillars, services } from "@/config/site";
 import { getNavTree, getSiteStats, listArticles, listDocuments, listOpenExams, quoteOfTheDay } from "@/lib/content/queries";
 import { listCourses } from "@/lib/courses";
+import { tintOf } from "@/lib/content/tint";
 import { isLocale, pick, type Locale } from "@/lib/i18n/config";
 import { getDict } from "@/lib/i18n/dict";
 import { cn, href } from "@/lib/utils";
@@ -31,7 +32,7 @@ function SectionHead({ title, text, action }: { title: string; text?: string; ac
         {text && <p className="mt-1.5 text-muted-foreground">{text}</p>}
       </div>
       {action && (
-        <Link href={action.href} className="inline-flex items-center gap-1.5 rounded-full border border-border bg-card px-4 py-2 text-sm font-semibold text-primary shadow-soft transition hover:border-primary/40">
+        <Link href={action.href} className="inline-flex items-center gap-1.5 rounded-full border border-border bg-card px-4 py-2 text-sm font-semibold text-primary shadow-soft hover:shadow-hover transition">
           {action.label} <ArrowRight className="size-4" />
         </Link>
       )}
@@ -39,10 +40,10 @@ function SectionHead({ title, text, action }: { title: string; text?: string; ac
   );
 }
 
-function Stat({ icon, value, label, locale }: { icon: ReactNode; value: number; label: string; locale: Locale }) {
+function Stat({ icon, value, label, locale, tint }: { icon: ReactNode; value: number; label: string; locale: Locale; tint: string }) {
   return (
     <div className="flex items-center gap-3 p-4 sm:p-5">
-      <span className="grid size-11 shrink-0 place-items-center rounded-2xl bg-secondary text-primary">{icon}</span>
+      <span className={cn("grid size-11 shrink-0 place-items-center rounded-2xl", tint)}>{icon}</span>
       <span>
         <span className="block font-display text-2xl leading-none text-brand-deep sm:text-[1.7rem]">
           <CountUp value={value} locale={locale} />
@@ -107,9 +108,9 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
               <Link
                 key={q.href}
                 href={href(locale, q.href)}
-                className="group flex flex-col items-center gap-2 rounded-2xl border border-border bg-card/90 px-1 py-3 shadow-soft transition hover:-translate-y-0.5 hover:border-primary/30 sm:py-4"
+                className="group flex flex-col items-center gap-2 rounded-2xl border border-border bg-card/90 px-1 py-3 shadow-soft hover:shadow-hover transition hover:-translate-y-0.5 sm:py-4"
               >
-                <span className="grid size-10 place-items-center rounded-xl bg-secondary text-primary transition group-hover:bg-primary group-hover:text-primary-foreground sm:size-11">
+                <span className={cn("grid size-10 place-items-center rounded-xl transition group-hover:scale-105 sm:size-11", tintOf(q.section))}>
                   <Icon name={q.icon} section={q.section} className="size-5" />
                 </span>
                 <span className="line-clamp-2 w-full px-0.5 text-center text-[0.78rem] leading-tight font-medium sm:text-sm">{q.label}</span>
@@ -117,7 +118,7 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
             ))}
             <Link
               href={href(locale, "/exams")}
-              className="group flex flex-col items-center gap-2 rounded-2xl border border-primary/25 bg-primary px-1 py-3 text-primary-foreground shadow-soft transition hover:-translate-y-0.5 sm:py-4"
+              className="group flex flex-col items-center gap-2 rounded-2xl border border-primary/25 bg-primary px-1 py-3 text-primary-foreground shadow-soft hover:shadow-hover transition hover:-translate-y-0.5 sm:py-4"
             >
               <span className="grid size-10 place-items-center rounded-xl bg-white/15 sm:size-11">
                 <ClipboardCheck className="size-5" />
@@ -126,7 +127,7 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
             </Link>
             <Link
               href={href(locale, "/dashboard")}
-              className="group flex flex-col items-center gap-2 rounded-2xl border border-border bg-card/90 px-1 py-3 shadow-soft transition hover:-translate-y-0.5 hover:border-primary/30 sm:py-4"
+              className="group flex flex-col items-center gap-2 rounded-2xl border border-border bg-card/90 px-1 py-3 shadow-soft hover:shadow-hover transition hover:-translate-y-0.5 sm:py-4"
             >
               <span className="grid size-10 place-items-center rounded-xl bg-accent-soft text-accent transition group-hover:bg-accent group-hover:text-on-accent sm:size-11">
                 <Trophy className="size-5" />
@@ -140,10 +141,10 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
       {/* ------------------------------------------------------------ stats */}
       <section className="mx-auto max-w-6xl px-4">
         <div className="grid grid-cols-2 gap-px overflow-hidden rounded-3xl border border-border bg-border shadow-soft lg:grid-cols-4 [&>*]:bg-card">
-          <Stat icon={<FileText className="size-5" />} value={stats.articles} label={t.home.statArticles} locale={locale} />
-          <Stat icon={<ClipboardCheck className="size-5" />} value={stats.exams} label={t.home.statExams} locale={locale} />
-          <Stat icon={<ListChecks className="size-5" />} value={stats.questions} label={t.home.statQuestions} locale={locale} />
-          <Stat icon={<FolderOpen className="size-5" />} value={stats.documents} label={t.home.statDocuments} locale={locale} />
+          <Stat icon={<FileText className="size-5" />} tint="tint-blue" value={stats.articles} label={t.home.statArticles} locale={locale} />
+          <Stat icon={<ClipboardCheck className="size-5" />} tint="tint-violet" value={stats.exams} label={t.home.statExams} locale={locale} />
+          <Stat icon={<ListChecks className="size-5" />} tint="tint-green" value={stats.questions} label={t.home.statQuestions} locale={locale} />
+          <Stat icon={<FolderOpen className="size-5" />} tint="tint-teal" value={stats.documents} label={t.home.statDocuments} locale={locale} />
         </div>
       </section>
 
@@ -154,9 +155,9 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
           {pillars.map((p) => {
             const cats = catsOf(p.href.slice(1)).slice(0, 6);
             return (
-              <div key={p.key} className="group relative flex flex-col overflow-hidden rounded-3xl border border-border bg-card p-6 shadow-soft transition hover:border-primary/30 hover:shadow-float">
+              <div key={p.key} className="group relative flex flex-col overflow-hidden rounded-3xl border border-border bg-card p-6 shadow-soft transition hover:shadow-hover">
                 <Link href={href(locale, p.href)} className="flex items-center gap-4">
-                  <span className="grid size-13 place-items-center rounded-2xl bg-primary text-primary-foreground shadow-soft">
+                  <span className={cn("grid size-13 place-items-center rounded-2xl", tintOf(p.key))}>
                     <Icon name={p.icon} className="size-6" />
                   </span>
                   <span>
@@ -170,7 +171,7 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
                       <Link
                         key={c.slug}
                         href={href(locale, `${p.href}/${c.slug}`)}
-                        className="rounded-full border border-border bg-surface px-3 py-1.5 text-sm text-foreground/80 transition hover:border-primary/40 hover:text-primary"
+                        className="rounded-full border border-border bg-surface px-3 py-1.5 text-sm text-foreground/80 transition hover:text-primary"
                       >
                         {bn ? c.nameBn : c.nameEn}
                       </Link>
@@ -327,7 +328,7 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
               href={s.href}
               className={cn(
                 "group flex items-center justify-between gap-3 rounded-3xl border border-border bg-card p-5 shadow-soft transition",
-                s.live ? "hover:border-primary/40 hover:shadow-float" : "opacity-90",
+                s.live ? "hover:shadow-hover" : "opacity-90",
               )}
             >
               <span>
@@ -350,7 +351,7 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
           <h2 className="font-display text-[1.75rem] leading-snug sm:text-4xl">{t.home.ctaTitle}</h2>
           <p className="mx-auto mt-3 max-w-xl text-white/80">{t.home.ctaText}</p>
           <div className="mt-7 flex flex-wrap justify-center gap-3">
-            <Link href={href(locale, "/signup")} className="inline-flex items-center gap-2 rounded-full bg-accent px-6 py-3 font-semibold text-on-accent shadow-lg transition hover:brightness-105">
+            <Link href={href(locale, "/signup")} className="inline-flex items-center gap-2 rounded-full bg-accent px-6 py-3 font-semibold text-on-accent shadow-soft hover:shadow-hover transition hover:brightness-105">
               {t.home.ctaButton} <ArrowRight className="size-4" />
             </Link>
             <Link href={href(locale, "/exams")} className="inline-flex items-center gap-2 rounded-full bg-white/10 px-6 py-3 font-semibold ring-1 ring-white/30 transition hover:bg-white/20">

@@ -24,10 +24,10 @@ import { cn, href } from "@/lib/utils";
 
 export const metadata: Metadata = { robots: { index: false } };
 
-function Stat({ icon, label, value }: { icon: ReactNode; label: string; value: string }) {
+function Stat({ icon, label, value, tint }: { icon: ReactNode; label: string; value: string; tint: string }) {
   return (
     <div className="flex items-center gap-3 bg-card p-4 sm:p-5">
-      <span className="grid size-11 shrink-0 place-items-center rounded-2xl bg-secondary text-primary">{icon}</span>
+      <span className={`grid size-11 shrink-0 place-items-center rounded-2xl ${tint}`}>{icon}</span>
       <span className="min-w-0">
         <span className="block font-display text-2xl leading-none text-brand-deep">{value}</span>
         <span className="mt-1 block truncate text-sm text-muted-foreground">{label}</span>
@@ -95,7 +95,7 @@ export default async function Dashboard({ params }: PageProps<"/[lang]/dashboard
         text={t.dashboard.title}
         crumbs={[{ label: t.nav.home, href: href(locale, "/") }, { label: t.nav.dashboard }]}
       >
-        <Link href={href(locale, "/account")} className="mt-5 inline-flex items-center gap-2 rounded-full border border-border bg-card px-4 py-2 text-sm font-semibold shadow-soft hover:border-primary/40">
+        <Link href={href(locale, "/account")} className="mt-5 inline-flex items-center gap-2 rounded-full border border-border bg-card px-4 py-2 text-sm font-semibold shadow-soft">
           <UserRound className="size-4 text-primary" /> {t.dashboard.editProfile}
         </Link>
       </PageHero>
@@ -114,7 +114,7 @@ export default async function Dashboard({ params }: PageProps<"/[lang]/dashboard
                 [LifeBuoy, D.actions.help, "/contact"],
               ] as const
             ).map(([Ico, label, to]) => (
-              <Link key={to} href={href(locale, to)} className="group flex flex-col items-center gap-2 rounded-2xl border border-border bg-card px-2 py-3.5 text-center text-xs font-semibold transition hover:border-foreground/30 hover:bg-muted sm:text-sm">
+              <Link key={to} href={href(locale, to)} className="group flex flex-col items-center gap-2 rounded-2xl border border-border bg-card px-2 py-3.5 text-center text-xs font-semibold transition hover:bg-muted sm:text-sm">
                 <span className="grid size-10 place-items-center rounded-xl bg-muted transition group-hover:bg-primary group-hover:text-primary-foreground">
                   <Ico className="size-[18px]" />
                 </span>
@@ -127,7 +127,7 @@ export default async function Dashboard({ params }: PageProps<"/[lang]/dashboard
         {!profile?.accountType && (
           <Link
             href={`/${locale}/welcome?edit&next=${encodeURIComponent(`/${locale}/dashboard`)}`}
-            className="flex items-center gap-4 rounded-3xl border border-primary/30 bg-secondary p-4 shadow-soft transition hover:border-primary sm:p-5"
+            className="flex items-center gap-4 rounded-3xl border border-primary/30 bg-secondary p-4 shadow-soft transition sm:p-5"
           >
             <span className="grid size-11 shrink-0 place-items-center rounded-2xl bg-primary text-primary-foreground">
               <Sparkles className="size-5" />
@@ -211,12 +211,12 @@ export default async function Dashboard({ params }: PageProps<"/[lang]/dashboard
                 </Link>
               )}
               {chosen.map((x) => (
-                <Link key={x.slug} href={href(locale, `/${x.slug}`)} className="rounded-full border border-border bg-card px-4 py-2 text-sm font-semibold hover:border-primary/40">
+                <Link key={x.slug} href={href(locale, `/${x.slug}`)} className="rounded-full border border-border bg-card px-4 py-2 text-sm font-semibold">
                   {pick(x, "name", locale)}
                 </Link>
               ))}
               {interests.includes("courses") && (
-                <Link href={href(locale, "/courses")} className="rounded-full border border-border bg-card px-4 py-2 text-sm font-semibold hover:border-primary/40">
+                <Link href={href(locale, "/courses")} className="rounded-full border border-border bg-card px-4 py-2 text-sm font-semibold">
                   {t.onboarding.courses}
                 </Link>
               )}
@@ -232,14 +232,14 @@ export default async function Dashboard({ params }: PageProps<"/[lang]/dashboard
         )}
 
         <div className="grid grid-cols-2 gap-px overflow-hidden rounded-3xl border border-border bg-border shadow-soft lg:grid-cols-4">
-          <Stat icon={<ClipboardCheck className="size-5" />} label={t.dashboard.taken} value={formatNumber(attempts.length, locale)} />
-          <Stat icon={<Percent className="size-5" />} label={t.dashboard.average} value={avg === null ? "—" : `${formatNumber(avg, locale)}%`} />
-          <Stat icon={<Medal className="size-5" />} label={t.dashboard.best} value={best === null ? "—" : `${formatNumber(best, locale)}%`} />
-          <Stat icon={<Bookmark className="size-5" />} label={t.dashboard.savedCount} value={formatNumber(saved.length, locale)} />
-          <Stat icon={<PlayCircle className="size-5" />} label={D.statCourses} value={formatNumber(inProgress, locale)} />
-          <Stat icon={<Award className="size-5" />} label={D.statCerts} value={formatNumber(certs.length, locale)} />
-          <Stat icon={<MessageSquare className="size-5" />} label={D.statComments} value={formatNumber(commentCount, locale)} />
-          <Stat icon={<Flame className="size-5" />} label={t.exams.streak} value={formatNumber(practice?.streak ?? 0, locale)} />
+          <Stat tint="tint-violet" icon={<ClipboardCheck className="size-5" />} label={t.dashboard.taken} value={formatNumber(attempts.length, locale)} />
+          <Stat tint="tint-blue" icon={<Percent className="size-5" />} label={t.dashboard.average} value={avg === null ? "—" : `${formatNumber(avg, locale)}%`} />
+          <Stat tint="tint-amber" icon={<Medal className="size-5" />} label={t.dashboard.best} value={best === null ? "—" : `${formatNumber(best, locale)}%`} />
+          <Stat tint="tint-teal" icon={<Bookmark className="size-5" />} label={t.dashboard.savedCount} value={formatNumber(saved.length, locale)} />
+          <Stat tint="tint-green" icon={<PlayCircle className="size-5" />} label={D.statCourses} value={formatNumber(inProgress, locale)} />
+          <Stat tint="tint-amber" icon={<Award className="size-5" />} label={D.statCerts} value={formatNumber(certs.length, locale)} />
+          <Stat tint="tint-blue" icon={<MessageSquare className="size-5" />} label={D.statComments} value={formatNumber(commentCount, locale)} />
+          <Stat tint="tint-rose" icon={<Flame className="size-5" />} label={t.exams.streak} value={formatNumber(practice?.streak ?? 0, locale)} />
         </div>
 
         {practice && practice.attempts > 0 && (
@@ -307,7 +307,7 @@ export default async function Dashboard({ params }: PageProps<"/[lang]/dashboard
                 <Link href={href(locale, "/exams/practice")} className="inline-flex items-center gap-1.5 rounded-full bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground">
                   <Shuffle className="size-4" /> {t.exams.buildQuiz}
                 </Link>
-                <Link href={href(locale, "/exams/saved")} className="inline-flex items-center gap-1.5 rounded-full border border-border px-4 py-2 text-sm font-semibold hover:border-primary">
+                <Link href={href(locale, "/exams/saved")} className="inline-flex items-center gap-1.5 rounded-full border border-border px-4 py-2 text-sm font-semibold">
                   <Bookmark className="size-4" /> {t.exams.savedQuestions}
                 </Link>
               </div>
@@ -378,7 +378,7 @@ export default async function Dashboard({ params }: PageProps<"/[lang]/dashboard
             <ul className="grid gap-3 sm:grid-cols-2">
               {wishlist.map((w) => (
                 <li key={w.id}>
-                  <Link href={href(locale, `/courses/${w.slug}`)} className="flex min-h-16 flex-col justify-center rounded-3xl border border-border bg-card px-5 py-3 shadow-soft hover:border-primary/40">
+                  <Link href={href(locale, `/courses/${w.slug}`)} className="flex min-h-16 flex-col justify-center rounded-3xl border border-border bg-card px-5 py-3 shadow-soft">
                     <span className="font-semibold leading-snug">{w.title}</span>
                     {w.subtitle && <span className="line-clamp-1 text-sm text-muted-foreground">{w.subtitle}</span>}
                   </Link>
@@ -415,7 +415,7 @@ export default async function Dashboard({ params }: PageProps<"/[lang]/dashboard
                   <li key={attempt.id}>
                     <Link
                       href={href(locale, `/exams/attempt/${attempt.id}`)}
-                      className="group flex items-center gap-4 rounded-3xl border border-border bg-card p-4 shadow-soft transition hover:border-primary/40 sm:p-5"
+                      className="group flex items-center gap-4 rounded-3xl border border-border bg-card p-4 shadow-soft transition sm:p-5"
                     >
                       <span className="min-w-0 flex-1">
                         <span className="block truncate font-semibold group-hover:text-primary">{title}</span>

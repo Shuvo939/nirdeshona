@@ -25,7 +25,7 @@ export function EnrollButton({ courseId, label, busyLabel, firstLessonHref, logi
             else setError(true);
           })
         }
-        className={cn("inline-flex w-full items-center justify-center gap-2 rounded-full bg-primary px-6 py-3 font-semibold text-primary-foreground shadow-soft transition hover:bg-brand-deep disabled:opacity-60 dark:hover:bg-primary/85", className)}
+        className={cn("inline-flex w-full items-center justify-center gap-2 rounded-full bg-primary px-6 py-3 font-semibold text-primary-foreground shadow-soft hover:shadow-hover transition hover:bg-brand-deep disabled:opacity-60 dark:hover:bg-primary/85", className)}
       >
         {pending && <Loader2 className="size-4 animate-spin" />} {pending ? busyLabel : label}
       </button>
@@ -54,7 +54,7 @@ export function WishlistButton({ courseId, initial, loginHref, signedIn, labels 
       }}
       className={cn(
         "inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-full border px-5 text-sm font-semibold transition",
-        on ? "border-danger/30 bg-danger-soft text-danger" : "border-border bg-card hover:border-primary",
+        on ? "border-danger/30 bg-danger-soft text-danger" : "border-border bg-card",
       )}
     >
       <Heart className={cn("size-4", on && "fill-current")} /> {on ? labels.saved : labels.add}

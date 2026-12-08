@@ -38,7 +38,7 @@ export default async function CoursesPage({ params, searchParams }: PageProps<"/
     const qs = new URLSearchParams(Object.entries(p).filter(([, v]) => v) as [string, string][]).toString();
     return href(locale, `/courses${qs ? `?${qs}` : ""}`);
   };
-  const chip = (on: boolean) => cn("shrink-0 rounded-full border px-4 py-2 text-sm font-medium transition", on ? "border-primary bg-primary text-primary-foreground" : "border-border bg-card hover:border-primary/40");
+  const chip = (on: boolean) => cn("shrink-0 rounded-full border px-4 py-2 text-sm font-medium transition", on ? "border-primary bg-primary text-primary-foreground" : "border-border bg-card");
 
   return (
     <>

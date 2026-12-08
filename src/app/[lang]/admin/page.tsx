@@ -106,7 +106,7 @@ export default async function AdminPage({ params }: PageProps<"/[lang]/admin">) 
                 admin ? [UserCog, "Manage users", `${base}/users`] : [ListChecks, "Teacher review", `${base}/review`],
               ].filter(Boolean) as [typeof Plus, string, string][]
             ).map(([Ico, label, to]) => (
-              <Link key={label} href={to} className="group flex min-w-0 flex-col items-center gap-2 rounded-2xl border border-border bg-card px-1.5 py-3 text-center text-xs font-semibold leading-tight transition hover:border-foreground/30 hover:bg-muted sm:text-sm">
+              <Link key={label} href={to} className="group flex min-w-0 flex-col items-center gap-2 rounded-2xl border border-border bg-card px-1.5 py-3 text-center text-xs font-semibold leading-tight transition hover:bg-muted sm:text-sm">
                 <span className="grid size-9 place-items-center rounded-xl bg-muted transition group-hover:bg-primary group-hover:text-primary-foreground">
                   <Ico className="size-4" />
                 </span>
@@ -124,7 +124,7 @@ export default async function AdminPage({ params }: PageProps<"/[lang]/admin">) 
               <Link
                 key={t.label}
                 href={t.href}
-                className={cn("group flex items-center gap-3 rounded-2xl border bg-card p-3.5 shadow-sm transition hover:border-primary/40 sm:gap-4 sm:rounded-3xl sm:p-4", t.value > 0 ? "border-warning/40" : "border-border")}
+                className={cn("group flex items-center gap-3 rounded-2xl border bg-card p-3.5 shadow-sm transition sm:gap-4 sm:rounded-3xl sm:p-4", t.value > 0 ? "border-warning/40" : "border-border")}
               >
                 <span className={cn("grid size-11 shrink-0 place-items-center rounded-2xl", t.value > 0 ? "bg-warning-soft text-warning" : "bg-muted text-muted-foreground")}>
                   <t.icon className="size-5" />
@@ -158,7 +158,7 @@ export default async function AdminPage({ params }: PageProps<"/[lang]/admin">) 
                       {w.expertReview ? " · expert review" : ""}
                     </span>
                   </span>
-                  <Link href={`${base}/articles/${w.id}`} className="inline-flex min-h-10 items-center rounded-full border border-border px-3.5 text-sm font-semibold hover:border-primary">
+                  <Link href={`${base}/articles/${w.id}`} className="inline-flex min-h-10 items-center rounded-full border border-border px-3.5 text-sm font-semibold">
                     Read
                   </Link>
                   {admin && <ApproveButton id={w.id} compact />}

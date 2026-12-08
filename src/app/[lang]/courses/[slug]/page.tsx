@@ -60,7 +60,7 @@ export default async function CoursePage({ params }: PageProps<"/[lang]/courses/
   const instructor = course.instructorName ?? row.instructor;
 
   const cta = (
-    <div className="flex flex-col gap-4 rounded-3xl border border-border bg-card p-5 shadow-float">
+    <div className="flex flex-col gap-4 rounded-3xl border border-border bg-card p-5 shadow-soft">
       <CourseCover title={course.title} coverKey={course.coverKey} seed={course.slug} className="aspect-[16/9] rounded-2xl" />
       {enrollment ? (
         <>
@@ -78,7 +78,7 @@ export default async function CoursePage({ params }: PageProps<"/[lang]/courses/
               {done.size === 0 ? t.courses.start : enrollment.completedAt ? t.courses.review : t.courses.continue}
             </Link>
           )}
-          <Link href={href(locale, `/courses/${course.slug}/progress`)} className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-full border border-border bg-card px-5 text-sm font-semibold hover:border-primary">
+          <Link href={href(locale, `/courses/${course.slug}/progress`)} className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-full border border-border bg-card px-5 text-sm font-semibold">
             <ChartNoAxesColumn className="size-4" /> {t.courses.myProgress}
           </Link>
         </>
