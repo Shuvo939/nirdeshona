@@ -254,7 +254,7 @@ export function PostEditor({
               {words.toLocaleString(uiLocale === "en" ? "en" : "bn-BD")} {E.words} · {readingMinutes(body).toLocaleString(uiLocale === "en" ? "en" : "bn-BD")} {E.minRead}
             </span>
           </div>
-          <MarkdownEditor key={bodyKey} name="body" defaultValue={body} folder="blog" exercises={canPublish} onChange={(v) => {
+          <MarkdownEditor key={bodyKey} name="body" defaultValue={body} folder="blog" exercises={canPublish} locale={uiLocale === "en" ? "en" : "bn"} onChange={(v) => {
               setBody(v);
               touch();
             }} rows={22} />
