@@ -7,7 +7,7 @@ import { useRef, useState } from "react";
 import { authClient } from "@/lib/auth/client";
 import type { Dict } from "@/lib/i18n/dict";
 
-import { fieldClass, PasswordInput } from "./auth-form";
+import { FloatInput, PasswordInput } from "./auth-form";
 import { Captcha, type CaptchaHandle } from "./captcha";
 
 export function ForgotPasswordForm({ locale, t }: { locale: string; t: Dict["auth"] }) {
@@ -32,10 +32,7 @@ export function ForgotPasswordForm({ locale, t }: { locale: string; t: Dict["aut
   if (sent) return <p className="rounded-2xl border border-border bg-muted p-5 leading-relaxed">{t.linkSent}</p>;
   return (
     <form method="post" onSubmit={onSubmit} className="flex flex-col gap-4">
-      <label className="flex flex-col gap-1.5 text-sm font-medium">
-        {t.email}
-        <input name="email" type="email" required autoComplete="email" className={fieldClass} />
-      </label>
+      <FloatInput label={t.email} name="email" type="email" required autoComplete="email" />
       <Captcha ref={captcha} label={t.captcha} title={t.securityCheck} reloadLabel={t.reload} retryLabel={t.captchaRetry} />
       {error && <p className="rounded-xl border border-danger/25 bg-danger-soft px-3 py-2.5 text-sm text-danger">{error}</p>}
       <button

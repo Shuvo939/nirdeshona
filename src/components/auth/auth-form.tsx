@@ -4,7 +4,7 @@ import { useParams } from "next/navigation";
 
 import { Eye, EyeOff, KeyRound, Loader2, Mail } from "lucide-react";
 import Link from "@/components/ui/link";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState, type InputHTMLAttributes } from "react";
 
 import { authClient } from "@/lib/auth/client";
 import { passwordScore } from "@/lib/auth/password-strength";
@@ -12,6 +12,7 @@ import { cn } from "@/lib/utils";
 import type { Dict } from "@/lib/i18n/dict";
 
 import { Captcha, type CaptchaHandle } from "./captcha";
+import { floatInputClass, floatLabelClass } from "./float-field";
 import { GoogleSignIn } from "./google-sign-in";
 
 type Mode = "login" | "signup";
@@ -23,6 +24,19 @@ export function safeNext(next: string | undefined, fallback: string) {
 
 export const fieldClass =
   "h-12 w-full rounded-xl border border-border bg-card px-3.5 text-[15px] outline-none transition placeholder:text-muted-foreground focus:border-foreground focus:ring-2 focus:ring-foreground/10 disabled:opacity-60";
+
+export function FloatInput({ label, className, id, ...props }: InputHTMLAttributes<HTMLInputElement> & { label: string }) {
+  const auto = useId();
+  const fid = id ?? auto;
+  return (
+    <div className="relative">
+      <input id={fid} placeholder=" " {...props} className={cn(floatInputClass, className)} />
+      <label htmlFor={fid} className={floatLabelClass}>
+        {label}
+      </label>
+    </div>
+  );
+}
 
 type StrengthLabels = {
   label: string;
@@ -77,11 +91,7 @@ export function PasswordInput({
   const showLabel = bn ? "পাসওয়ার্ড দেখুন" : "Show password";
   const hideLabel = bn ? "পাসওয়ার্ড লুকান" : "Hide password";
   return (
-    <div className="flex flex-col gap-1.5 text-sm font-medium">
-      <span className="flex items-center justify-between gap-3">
-        <label htmlFor={`pw-${name}`}>{label}</label>
-        {extra}
-      </span>
+    <div className="flex flex-col gap-1.5">
       <span className="relative">
         <input
           id={`pw-${name}`}
@@ -91,9 +101,13 @@ export function PasswordInput({
           minLength={8}
           maxLength={128}
           autoComplete={autoComplete}
+          placeholder=" "
           onChange={meter ? (e) => setValue(e.target.value) : undefined}
-          className={`${fieldClass} pr-12`}
+          className={`${floatInputClass} pr-12`}
         />
+        <label htmlFor={`pw-${name}`} className={floatLabelClass}>
+          {label}
+        </label>
         <button
           type="button"
           onClick={() => setShow((s) => !s)}
@@ -104,6 +118,7 @@ export function PasswordInput({
           {show ? <EyeOff className="size-5" /> : <Eye className="size-5" />}
         </button>
       </span>
+      {extra && <span className="flex justify-end">{extra}</span>}
       {meter && <StrengthMeter value={value} labels={meter.labels} hint={meter.hint} />}
     </div>
   );
@@ -230,10 +245,7 @@ function CodeSignIn({ locale, t, onSignedIn }: { locale: string; t: T; onSignedI
   if (!sent) {
     return (
       <form method="post" onSubmit={send} className="flex flex-col gap-4">
-        <label className="flex flex-col gap-1.5 text-sm font-medium">
-          {t.email}
-          <input name="email" type="email" required autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} className={fieldClass} />
-        </label>
+        <FloatInput label={t.email} name="email" type="email" required autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} />
         <CaptchaField t={t} refObj={captcha} />
         {error && (
           <p role="alert" className={errorBox}>
@@ -385,15 +397,9 @@ export function AuthForm({
         /* method="post": if JavaScript hasn't loaded yet, the password must never end up in the URL. */
         <form method="post" onSubmit={onSubmit} className="flex flex-col gap-4">
           {mode === "signup" && (
-            <label className="flex flex-col gap-1.5 text-sm font-medium">
-              {t.name}
-              <input name="name" required minLength={2} maxLength={80} autoComplete="name" className={fieldClass} />
-            </label>
+            <FloatInput label={t.name} name="name" required minLength={2} maxLength={80} autoComplete="name" />
           )}
-          <label className="flex flex-col gap-1.5 text-sm font-medium">
-            {t.email}
-            <input name="email" type="email" required autoComplete="email" className={fieldClass} />
-          </label>
+          <FloatInput label={t.email} name="email" type="email" required autoComplete="email" />
           <PasswordInput
             name="password"
             label={t.password}
@@ -422,7 +428,7 @@ export function AuthForm({
           )}
           <Submit busy={busy} label={mode === "login" ? t.login : t.signup} />
           {mode === "signup" && (
-            <p className="text-center text-xs leading-relaxed text-muted-foreground">
+            <p className="text-center text-[11px] leading-relaxed text-muted-foreground sm:text-xs">
               {termsA}
               <Link href={`/${locale}/terms`} onClick={onNavigate} className="font-medium text-foreground underline-offset-2 hover:underline">
                 {t.terms}
