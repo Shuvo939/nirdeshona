@@ -351,3 +351,33 @@ export const quotes = pgTable(
   },
   (t) => [index().on(t.locale, t.status)],
 );
+
+/** A reader's like on a quote (one per reader). */
+export const quoteLikes = pgTable(
+  "quote_likes",
+  {
+    quoteId: uuid()
+      .notNull()
+      .references(() => quotes.id, { onDelete: "cascade" }),
+    userId: text()
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [primaryKey({ columns: [t.quoteId, t.userId] }), index().on(t.userId)],
+);
+
+/** Quotes a reader saved to their collection. */
+export const quoteSaves = pgTable(
+  "quote_saves",
+  {
+    userId: text()
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    quoteId: uuid()
+      .notNull()
+      .references(() => quotes.id, { onDelete: "cascade" }),
+    createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [primaryKey({ columns: [t.userId, t.quoteId] })],
+);
