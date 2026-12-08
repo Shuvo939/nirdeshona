@@ -14,6 +14,7 @@ import { EDUCATION } from "./articles-education";
 import { ENGLISH } from "./articles-en";
 import { HEALTH } from "./articles-health";
 import { LEGAL } from "./articles-legal";
+import { MORE } from "./articles-more";
 import { PERSPECTIVE } from "./articles-perspective";
 import { PRACTICE } from "./articles-practice";
 import { COURSES } from "./courses";
@@ -39,7 +40,7 @@ async function catId(db: DB, section: string, category: string) {
 }
 
 async function articles(db: DB, authorId: string | null) {
-  const all = [...EDUCATION, ...HEALTH, ...PERSPECTIVE, ...LEGAL, ...ENGLISH, ...PRACTICE];
+  const all = [...EDUCATION, ...HEALTH, ...PERSPECTIVE, ...LEGAL, ...ENGLISH, ...PRACTICE, ...MORE];
   let added = 0;
   for (const [i, a] of all.entries()) {
     const ids = await catId(db, a.section, a.category);
@@ -67,6 +68,11 @@ async function articles(db: DB, authorId: string | null) {
       .onConflictDoNothing()
       .returning({ id: s.articles.id });
     added += res.length;
+    // A new article is its own post (bilingual model); English twins are linked below.
+    for (const { id } of res) {
+      await db.insert(s.posts).values({ id, originalLocale: a.locale ?? "bn" }).onConflictDoNothing();
+      await db.update(s.articles).set({ postId: id }).where(eq(s.articles.id, id));
+    }
   }
   // Link English versions to their Bangla originals (same slug).
   await db.execute(sql`
