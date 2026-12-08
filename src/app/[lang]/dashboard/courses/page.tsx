@@ -45,7 +45,7 @@ export default async function MyCoursesPage({ params, searchParams }: PageProps<
   return (
     <>
       <PageHero title={t.courses.myCourses} text={t.dashboard.pages.coursesText} crumbs={[{ label: t.nav.dashboard, href: href(lang, "/dashboard") }, { label: t.dashboard.nav.courses }]} />
-      <div className="mx-auto flex max-w-5xl flex-col gap-6 px-4 pb-10">
+      <div className="mx-auto flex max-w-5xl flex-col gap-6 px-4 pb-6">
         {courses.length > 0 && (
           <ul className="grid grid-cols-2 gap-px overflow-hidden rounded-3xl border border-border bg-border shadow-soft sm:grid-cols-4">
             {stats.map((x) => (

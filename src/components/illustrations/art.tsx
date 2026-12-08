@@ -107,9 +107,9 @@ export function IconArt({ icon, section, className, children }: { icon?: string 
     <div className={cn("relative mx-auto aspect-square w-full max-w-[15rem]", className)} aria-hidden>
       <div className="absolute inset-[6%] rounded-full border border-dashed border-primary/25" />
       <div className="absolute inset-[20%] rounded-full border border-accent/30" />
-      <div className="absolute inset-[24%] rotate-[-10deg] rounded-[2rem] bg-accent-soft shadow-soft" />
-      <div className="absolute inset-[24%] rotate-[8deg] rounded-[2rem] bg-secondary shadow-soft" />
-      <div className="absolute inset-[24%] grid place-items-center rounded-[2rem] bg-primary text-primary-foreground shadow-float">
+      <div className="absolute inset-[24%] rotate-[-10deg] rounded-[1.4rem] bg-accent-soft shadow-soft" />
+      <div className="absolute inset-[24%] rotate-[8deg] rounded-[1.4rem] bg-secondary shadow-soft" />
+      <div className="absolute inset-[24%] grid place-items-center rounded-[1.4rem] bg-primary text-primary-foreground shadow-float">
         {children ?? <Icon name={icon ?? null} section={section} className="size-[38%]" />}
       </div>
       <span className="absolute left-[10%] top-[18%] size-3 rounded-full bg-accent" />

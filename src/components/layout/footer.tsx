@@ -51,9 +51,9 @@ export async function Footer({ locale }: { locale: Locale }) {
     "inline-flex min-h-9 items-center text-[0.95rem] text-foreground/70 transition hover:text-foreground";
 
   return (
-    <footer className="dark mt-16 bg-background text-foreground sm:mt-24 print:hidden">
+    <footer className="dark mt-10 bg-background text-foreground sm:mt-12 print:hidden">
       <div className="mx-auto max-w-7xl px-4 pt-12 sm:pt-16">
-        <div className="relative overflow-hidden rounded-[2rem] border border-border bg-gradient-to-br from-card to-background p-7 sm:p-10">
+        <div className="relative overflow-hidden rounded-[1.4rem] border border-border bg-gradient-to-br from-card to-background p-7 sm:p-10">
           <div aria-hidden className="grid-fade opacity-60" />
           <div aria-hidden className="orbit -right-24 -top-24 size-72" />
           <div

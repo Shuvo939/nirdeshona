@@ -528,10 +528,10 @@ export function ExamRunner(p: Props) {
         <div className="min-w-0">
           <div className="mb-4 flex items-center justify-between gap-2">
             <div className="inline-flex rounded-xl border border-border bg-card p-0.5 text-xs font-medium" role="group">
-              <button type="button" onClick={() => switchMode("one")} aria-pressed={mode === "one"} className={cn("inline-flex items-center gap-1.5 rounded-[10px] px-3 py-1.5", mode === "one" ? "bg-primary text-primary-foreground" : "text-muted-foreground")}>
+              <button type="button" onClick={() => switchMode("one")} aria-pressed={mode === "one"} className={cn("inline-flex items-center gap-1.5 rounded-[7px] px-3 py-1.5", mode === "one" ? "bg-primary text-primary-foreground" : "text-muted-foreground")}>
                 <Square className="size-3.5" /> {t.oneByOne}
               </button>
-              <button type="button" onClick={() => switchMode("all")} aria-pressed={mode === "all"} className={cn("inline-flex items-center gap-1.5 rounded-[10px] px-3 py-1.5", mode === "all" ? "bg-primary text-primary-foreground" : "text-muted-foreground")}>
+              <button type="button" onClick={() => switchMode("all")} aria-pressed={mode === "all"} className={cn("inline-flex items-center gap-1.5 rounded-[7px] px-3 py-1.5", mode === "all" ? "bg-primary text-primary-foreground" : "text-muted-foreground")}>
                 <Rows3 className="size-3.5" /> {t.allAtOnce}
               </button>
             </div>

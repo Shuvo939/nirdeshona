@@ -47,11 +47,11 @@ export function CertificateSheet({
     >
       {/* frame */}
       <div
-        className="absolute inset-[22px] rounded-[18px] border-[3px]"
+        className="absolute inset-[22px] rounded-[13px] border-[3px]"
         style={{ borderColor: "var(--cert-gold)" }}
       />
       <div
-        className="absolute inset-[34px] rounded-[12px] border"
+        className="absolute inset-[34px] rounded-[8px] border"
         style={{
           borderColor: "color-mix(in srgb, var(--cert-teal) 35%, transparent)",
         }}

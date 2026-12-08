@@ -1,13 +1,17 @@
 import { Children, isValidElement, type ReactNode } from "react";
-import ReactMarkdown, { type Components } from "react-markdown";
+import ReactMarkdown, { defaultUrlTransform, type Components } from "react-markdown";
 import remarkGfm from "remark-gfm";
 
 import { ExerciseEmbed } from "@/components/exercises/embed";
 import type { ExerciseLabels } from "@/components/exercises/types";
+import { colorClass, parseColorHref } from "@/lib/content/colors";
 import { slugger } from "@/lib/content/toc";
 import { EMBED_LINE } from "@/lib/exercises/embed";
 import type { ExercisePayload, Kind } from "@/lib/exercises/model";
 import { publicUrl } from "@/lib/storage/url";
+
+/** Text colours are stored as `[text](color:red)`; keep those hrefs, sanitise every other URL as usual. */
+const keepTints = (url: string) => (parseColorHref(url) ? url : defaultUrlTransform(url));
 
 function textOf(node: ReactNode): string {
   return Children.toArray(node)
@@ -58,6 +62,8 @@ export function Markdown({ children, className, embeds }: { children: string; cl
     // eslint-disable-next-line @next/next/no-img-element
     img: ({ src, alt }) => <img src={typeof src === "string" ? (publicUrl(src) ?? "") : ""} alt={alt ?? ""} loading="lazy" className="rounded-2xl" />,
     a: ({ href, children: c }) => {
+      const tint = parseColorHref(href);
+      if (tint) return <span className={colorClass(tint.kind, tint.name)}>{c}</span>;
       const external = !!href && /^https?:\/\//.test(href) && !href.includes("nirdeshona.com");
       return (
         <a href={href} {...(external ? { target: "_blank", rel: "noopener noreferrer nofollow" } : {})}>
@@ -69,7 +75,7 @@ export function Markdown({ children, className, embeds }: { children: string; cl
 
   return (
     <div className={className}>
-      <ReactMarkdown remarkPlugins={[remarkGfm]} components={components}>
+      <ReactMarkdown remarkPlugins={[remarkGfm]} components={components} urlTransform={keepTints}>
         {children}
       </ReactMarkdown>
     </div>

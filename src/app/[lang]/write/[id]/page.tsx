@@ -30,7 +30,7 @@ export default async function EditPost({ params }: PageProps<"/[lang]/write/[id]
     return (
       <>
         <PageHero compact title={a.title} crumbs={crumbs} />
-        <div className="mx-auto flex max-w-3xl flex-col items-start gap-4 px-4 pb-12">
+        <div className="mx-auto flex max-w-3xl flex-col items-start gap-4 px-4 pb-6">
           <p className="rounded-2xl bg-secondary p-4 text-sm">{t.blog.editor.locked}</p>
           <div className="flex flex-wrap gap-2">
             {live && (
@@ -50,7 +50,7 @@ export default async function EditPost({ params }: PageProps<"/[lang]/write/[id]
   return (
     <>
       <PageHero compact title={t.blog.editor.editTitle} crumbs={crumbs} />
-      <div className="mx-auto max-w-6xl px-4 pb-12">
+      <div className="mx-auto max-w-6xl px-4 pb-6">
         <PostEditor
           post={{
             id: a.id,
