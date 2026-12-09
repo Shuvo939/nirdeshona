@@ -6,8 +6,6 @@ import "../globals.css";
 import { AccountProvider } from "@/components/account/account-provider";
 import { LoginDialog } from "@/components/auth/login-dialog";
 import { ReportDialog } from "@/components/report/report-dialog";
-import { Footer } from "@/components/layout/footer";
-import { Header } from "@/components/layout/header";
 import { themeInitScript } from "@/components/theme/init-script";
 import { site } from "@/config/site";
 import { accountInitScript } from "@/lib/auth/cookies";
@@ -53,11 +51,7 @@ export default async function LocaleLayout({ children, params }: LayoutProps<"/[
       </head>
       <body className="flex min-h-full flex-col">
         <AccountProvider>
-          <Header locale={lang} />
-          <main id="main" className="flex-1">
-            {children}
-          </main>
-          <Footer locale={lang} />
+          {children}
           <LoginDialog locale={lang} t={getDict(lang).auth} />
           <ReportDialog labels={getDict(lang).report} />
         </AccountProvider>

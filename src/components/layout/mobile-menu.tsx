@@ -4,6 +4,7 @@ import { ArrowUpRight, ChevronDown, ChevronRight, ClipboardCheck, Flag, Graduati
 import Link from "@/components/ui/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState, useSyncExternalStore } from "react";
+import type React from "react";
 import { createPortal } from "react-dom";
 
 import { useAccount } from "@/components/account/account-provider";
@@ -67,12 +68,15 @@ export function MobileMenu({
   loginHref,
   signupHref,
   labels,
+  trigger,
 }: {
   locale: string;
   sections: DrawerSection[];
   loginHref: string;
   signupHref: string;
   labels: Labels;
+  /** Replaces the default menu button's look (class and content), e.g. a bottom-bar tab. */
+  trigger?: { className: string; content: React.ReactNode };
 }) {
   const { user } = useAccount();
   const [open, setOpen] = useState(false);
@@ -279,9 +283,9 @@ export function MobileMenu({
         }}
         aria-label={labels.menu}
         aria-expanded={open}
-        className="grid size-10 place-items-center rounded-xl border border-border bg-card text-foreground/80 shadow-sm transition hover:bg-muted active:scale-95"
+        className={trigger?.className ?? "grid size-10 place-items-center rounded-xl border border-border bg-card text-foreground/80 shadow-sm transition hover:bg-muted active:scale-95"}
       >
-        <Menu className="size-[19px]" />
+        {trigger?.content ?? <Menu className="size-[19px]" />}
       </button>
       {mounted && open && createPortal(panel, document.body)}
     </>

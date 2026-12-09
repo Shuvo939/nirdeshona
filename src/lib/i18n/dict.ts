@@ -368,6 +368,15 @@ const bn = {
     included: "যা যা পাবেন", notIncluded: "নেই", later: "শিগগিরই",
     perMonths: "/{n} মাস", perYears: "/{n} বছর", seeAll: "সব প্ল্যান ও দাম দেখুন",
   },
+  social: {
+    name: "কমিউনিটি", tagline: "প্রশ্ন, আলোচনা আর লেখা — এক জায়গায়",
+    feed: "হোম", qa: "প্রশ্নোত্তর", groups: "গ্রুপ", blog: "ব্লগ", menu: "মেনু",
+    create: "তৈরি করুন", write: "লেখা লিখুন", writeDesc: "ব্লগে আপনার অভিজ্ঞতা বা জ্ঞান শেয়ার করুন",
+    ask: "প্রশ্ন করুন", askDesc: "যেকোনো বিষয়ে — চাইলে নাম গোপন রেখে", groupPost: "গ্রুপে পোস্ট", groupPostDesc: "আপনার ক্লাস বা প্রস্তুতির গ্রুপে আলোচনা",
+    saved: "সংরক্ষিত", myWriting: "আমার লেখা", myQuestions: "আমার প্রশ্ন", myGroups: "আমার গ্রুপ", shortcuts: "মূল সাইট",
+    courses: "কোর্স", exams: "পরীক্ষা", leaderboard: "মেধাতালিকা", dashboard: "ড্যাশবোর্ড",
+    composer: "কী জানতে বা জানাতে চান?", rules: "কমিউনিটির নিয়ম", rulesText: "সম্মান রাখুন, সত্য বলুন, ব্যক্তিগত তথ্য শেয়ার করবেন না। ভুল কিছু দেখলে রিপোর্ট করুন।",
+  },
   pricing: {
     title: "প্ল্যান ও দাম", eyebrow: "নির্দেশনা প্রো",
     text: "সব পরীক্ষা, সব কোর্স, ভিডিও ক্লাস আর এআই সহায়তা — এক প্যাকেজে, সবচেয়ে কম দামে। আগে ১৪ দিন ফ্রি ব্যবহার করে দেখুন।",
@@ -1766,6 +1775,15 @@ const en: Dict = {
     soon: "Payments are coming soon. For premium now, please contact us.", contact: "Contact us",
     included: "What's included", notIncluded: "Not included", later: "Coming soon",
     perMonths: "/{n} months", perYears: "/{n} years", seeAll: "See all plans and prices",
+  },
+  social: {
+    name: "Community", tagline: "Questions, discussions and writing — in one place",
+    feed: "Home", qa: "Q&A", groups: "Groups", blog: "Blog", menu: "Menu",
+    create: "Create", write: "Write a post", writeDesc: "Share what you know or have lived on the blog",
+    ask: "Ask a question", askDesc: "About anything — anonymously if you like", groupPost: "Post in a group", groupPostDesc: "Talk with your class or exam-prep group",
+    saved: "Saved", myWriting: "My writing", myQuestions: "My questions", myGroups: "My groups", shortcuts: "Main site",
+    courses: "Courses", exams: "Exams", leaderboard: "Leaderboard", dashboard: "Dashboard",
+    composer: "What do you want to ask or share?", rules: "Community rules", rulesText: "Be respectful, be truthful, keep personal details private. Report anything wrong.",
   },
   pricing: {
     title: "Plans & pricing", eyebrow: "Nirdeshona Pro",

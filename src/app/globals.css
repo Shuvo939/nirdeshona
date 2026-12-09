@@ -782,3 +782,7 @@ body { --page: var(--canvas); background: var(--page); }
 .nd-range::-moz-range-thumb { width: 18px; height: 18px; border-radius: 9999px; background: var(--card); border: 2px solid var(--foreground); }
 .nd-range:focus-visible { outline: 2px solid var(--ring, var(--foreground)); outline-offset: 2px; border-radius: 9999px; }
 
+
+/* Side rails of the community: scroll without a visible bar. */
+.nd-scroll-thin { scrollbar-width: none; }
+.nd-scroll-thin::-webkit-scrollbar { display: none; }
