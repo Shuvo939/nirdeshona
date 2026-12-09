@@ -271,3 +271,28 @@ export async function savedQuestions(userId: string): Promise<SavedQuestion[]> {
     order by b.created_at desc limit 500`);
   return [...rows];
 }
+
+/*
+ * Share of students who got each question right (graded attempts only, answers still in
+ * Postgres). Shown on results next to each question; a question needs at least five answers
+ * before its share means anything. Kept for ten minutes per isolate: thousands of students open
+ * their results at once after a live exam.
+ */
+export const RATE_MIN_ANSWERS = 5;
+const rateCache = new Map<string, { at: number; rates: Record<string, number> }>();
+
+export async function questionRates(examId: string, questionIds: string[]): Promise<Record<string, number>> {
+  const hit = rateCache.get(examId);
+  if (hit && Date.now() - hit.at < 10 * 60_000) return hit.rates;
+  if (!questionIds.length) return {};
+  const ids = sql.join(questionIds.map((q) => sql`${q}::uuid`), sql`, `);
+  const rows = await db.execute<{ question_id: string; n: number; right: number }>(sql`
+    select aa.question_id, count(*)::int as n, count(*) filter (where aa.score >= aa.max_score and aa.max_score > 0)::int as right
+    from attempt_answers aa join exam_attempts a on a.id = aa.attempt_id
+    where a.exam_id = ${examId} and a.status = 'graded' and aa.question_id in (${ids})
+    group by aa.question_id`);
+  const rates = Object.fromEntries([...rows].filter((r) => r.n >= RATE_MIN_ANSWERS).map((r) => [r.question_id, Math.round((r.right / r.n) * 100)]));
+  if (rateCache.size > 200) rateCache.clear();
+  rateCache.set(examId, { at: Date.now(), rates });
+  return rates;
+}

@@ -1,6 +1,6 @@
 "use client";
 
-import { Bookmark, BookmarkCheck, CheckCircle2, CircleDashed, Clock, Flag, Hourglass, MinusCircle, XCircle } from "lucide-react";
+import { Bookmark, BookmarkCheck, CheckCircle2, CircleDashed, Clock, Flag, Hourglass, MinusCircle, Users, XCircle } from "lucide-react";
 import { useState, useTransition, type ReactNode } from "react";
 
 import { toggleQuestionBookmark } from "@/app/actions/practice";
@@ -31,6 +31,8 @@ export type ReviewItem = {
   correctText: string | null;
   feedback: string | null;
   explanation: string | null;
+  /** % of all students who got this question right (null = too few answers yet). */
+  othersPct: number | null;
   needsReview: boolean;
   matching: { left: string; picked: string | null; right: string | null }[] | null;
 };
@@ -99,6 +101,11 @@ export function ResultReview({ items, locale, t, loginHref }: { items: ReviewIte
                 {q.flagged && (
                   <span className="inline-flex items-center gap-1 text-warning">
                     <Flag className="size-3.5" />
+                  </span>
+                )}
+                {q.othersPct !== null && (
+                  <span className="inline-flex items-center gap-1 text-muted-foreground" title={t.othersRightHint}>
+                    <Users className="size-3.5" /> {t.othersRight.replace("{p}", formatNumber(q.othersPct, locale))}
                   </span>
                 )}
                 <span className="ml-auto font-semibold tabular-nums">

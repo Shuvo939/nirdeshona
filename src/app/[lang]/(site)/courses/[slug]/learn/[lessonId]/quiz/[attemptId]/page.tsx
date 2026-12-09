@@ -125,7 +125,7 @@ export default async function CourseQuizPage({ params }: PageProps<"/[lang]/cour
         view={view}
         stems={stems}
         parents={parents}
-        extras={{ rank: null, leaders: [], avgPct: null, retakeHref: canRetake ? lessonHref : null, loginHref: `/${lang}/login`, userId: user.id, candidate: { name: user.name, username: user.username }, url: `${site.url}/${lang}/courses/${slug}` }}
+        extras={{ rank: null, leaders: [], avgPct: null, bestPct: null, rates: {}, retakeHref: canRetake ? lessonHref : null, loginHref: `/${lang}/login`, userId: user.id, candidate: { name: user.name, username: user.username }, url: `${site.url}/${lang}/courses/${slug}` }}
       />
     </>
   );
