@@ -15,6 +15,7 @@ import { feedHistory } from "@/lib/blog/history";
 import { REACTIONS, type Reaction } from "@/lib/community/reaction-kinds";
 import { formatNumber, type Locale } from "@/lib/i18n/config";
 import { profileHref } from "@/lib/profile/link";
+import { track } from "@/lib/attention";
 import { queueView } from "@/lib/view-client";
 import { cn, href } from "@/lib/utils";
 
@@ -248,35 +249,22 @@ export function FeedCard({
   const long = short.length < preview.length;
   const who = { id: p.id, cat: p.categorySlug, author: p.author?.id ?? null };
 
-  // A view: most of the card (or, for a tall card, half the screen) stays in sight for 1.5 s.
+  // A view only when the reader really looked at the card (lib/attention.ts): enough time in
+  // focus, not while flinging past, longer for longer text; a deliberate tap inside counts at once.
   // Counts toward the post's views (once per visitor per day, decided by the server) and feed
   // personalisation. The number on the card goes up at once the first time today.
+  const chars = (p.title?.length ?? 0) + Math.min(preview.length, 400);
   useEffect(() => {
     const el = self.current;
     if (!el) return;
-    let t: number | undefined;
-    const io = new IntersectionObserver(
-      (e) => {
-        const x = e[0];
-        const enough = !!x && x.isIntersecting && (x.intersectionRatio >= 0.5 || x.intersectionRect.height >= window.innerHeight * 0.5);
-        if (!enough) return void window.clearTimeout(t);
-        if (t) return;
-        t = window.setTimeout(() => {
-          t = undefined;
-          if (document.visibilityState !== "visible") return;
-          feedHistory.seen(p.id);
-          if (queueView({ type: "article", id: p.id })) setViews((v) => v + 1);
-          io.disconnect();
-        }, 1500);
+    return track(el, {
+      chars,
+      onSeen: () => {
+        feedHistory.seen(p.id);
+        if (queueView({ type: "article", id: p.id })) setViews((v) => v + 1);
       },
-      { threshold: [0, 0.25, 0.5, 0.75, 1] },
-    );
-    io.observe(el);
-    return () => {
-      window.clearTimeout(t);
-      io.disconnect();
-    };
-  }, [p.id]);
+    });
+  }, [p.id, chars]);
 
   if (gone) return null;
 
@@ -321,7 +309,7 @@ export function FeedCard({
         </div>
         <div className="-mr-1.5 flex shrink-0 items-center">
           <CardMenu p={p} url={url} locale={locale} labels={labels} community={community} onHide={onHide} onRemove={canRemove ? () => setAsking(true) : undefined} />
-          <button type="button" onClick={() => onHide(false)} aria-label={labels.hide} title={labels.hide} className="grid size-9 place-items-center rounded-full text-muted-foreground transition hover:bg-foreground/[0.06] hover:text-foreground">
+          <button type="button" data-no-view onClick={() => onHide(false)} aria-label={labels.hide} title={labels.hide} className="grid size-9 place-items-center rounded-full text-muted-foreground transition hover:bg-foreground/[0.06] hover:text-foreground">
             <X className="size-5" />
           </button>
         </div>
