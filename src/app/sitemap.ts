@@ -3,6 +3,7 @@ import { and, eq } from "drizzle-orm";
 
 import { SECTION_SLUGS, site } from "@/config/site";
 import { db } from "@/lib/db";
+import { TOOL_SLUGS } from "@/lib/tools/slugs";
 import { articles, categories, sections } from "@/lib/db/schema";
 
 // Built once an hour (and at deploy), not on every crawler hit: it can list thousands of URLs.
@@ -14,6 +15,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${base}/${l}`, changeFrequency: "daily" as const, priority: 1 },
     { url: `${base}/${l}/exams`, changeFrequency: "daily" as const },
     ...SECTION_SLUGS.map((s) => ({ url: `${base}/${l}/${s}`, changeFrequency: "weekly" as const })),
+    ...["/study", "/pricing", "/community", "/community/questions", "/community/groups", "/tools", ...TOOL_SLUGS.map((t) => `/tools/${t}`)].map((p) => ({ url: `${base}/${l}${p}`, changeFrequency: "weekly" as const })),
   ]);
   try {
     const rows = await db
