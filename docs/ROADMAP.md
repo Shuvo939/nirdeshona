@@ -14,7 +14,30 @@ dropped: see "Where every earlier request lives" at the end.
 
 ---
 
-## 1. Where the project stands (6 Dec 2026)
+## 0. Status update (10 Dec 2026)
+
+Section 1 below is the 6 Dec picture. Since then (PR #50–#109):
+
+| Step | State | PRs | Still open |
+|---|---|---|---|
+| 7.5 Scale foundation | **Done** (live exams on DOs, counters, staging + load test tooling) | #52–#56 | 20,000 combined test (Step 23) |
+| 8 Blog & writing | **Done** | #59, #60, #70–#75 | Facebook republish flow is manual |
+| 9 Points, badges, e-mail | **Done**; web push **done** | #78, #105, #106 | SPF / DKIM / DMARC DNS (Shuvo) |
+| 10 Plans & entitlements | **Done** (+ pricing page, self-serve trial) | #84, #85, #94 | Payments (Step 19) |
+| 11 Forum, groups, FAQ | **Done** (community shell, groups, moderation hub) | #86, #93 | — |
+| 12 Study hub | **Done** (spaced repetition, question of the day) | #87 | Study planner with exam routines |
+| 13 Exercises part 2 | Partly: timeline, find-the-spot, label-the-picture | #88 | Dialog cards, interactive video, H5P import, lesson gating |
+| 14 Quiz engine Pro | Partly: BCS rules, result insights | #90, #91 | Random / Exam modes, competitions, embeddable quizzes |
+| 15 Tutors & messaging | **Done**: tutors, tuition posts, private messages (live over DOs), Messenger-style popup | #101–#105, #108 | — |
+| 16 Free tools | Partly: GPA, CGPA, word counter, stopwatch, timer | #92 | CV / letter maker, typing practice, image resizer |
+| 17 Help centre | **Done** (knowledge base, no-LLM assistant, guided tour) | #99, #100 | — |
+| 22 Admin Pro | Partly: recycle bin, site-wide content filter (text + images, warn / block, admin terms) | #83, #107 | Insights, settings pages, media part 2 |
+| 23 Quality & launch | Partly: installable PWA, structured data (JSON-LD) | #106, #109 | Offline lessons, a11y audit, CI e2e, 20,000 test |
+| 18–21 | Not started (18–19 need Shuvo's price list and merchant account; 20 needs an expert reviewer) | | |
+
+---
+
+## 1. Where the project stood (6 Dec 2026)
 
 | Area | State | Still missing |
 |---|---|---|
