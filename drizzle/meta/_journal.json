@@ -260,6 +260,13 @@
       "when": 1796827502588,
       "tag": "0036_exam_rules",
       "breakpoints": true
+    },
+    {
+      "idx": 37,
+      "version": "7",
+      "when": 1796838665770,
+      "tag": "0037_help_centre",
+      "breakpoints": true
     }
   ]
 }

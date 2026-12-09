@@ -1,0 +1,135 @@
+import type { Metadata } from "next";
+import { ArrowRight, Lightbulb, LifeBuoy, Search } from "lucide-react";
+import { notFound } from "next/navigation";
+
+import { HelpAssistant } from "@/components/help/assistant";
+import Link from "@/components/ui/link";
+import { PageHero } from "@/components/ui/page-hero";
+import { HELP_TOPICS, publishedHelp, searchHelp } from "@/lib/help";
+import { formatNumber, isLocale } from "@/lib/i18n/config";
+import { getDict } from "@/lib/i18n/dict";
+import { href } from "@/lib/utils";
+
+import { TOPIC_ICON } from "./topic-icons";
+
+export async function generateMetadata({ params }: PageProps<"/[lang]/help">): Promise<Metadata> {
+  const { lang } = await params;
+  const H = getDict(isLocale(lang) ? lang : "bn").help;
+  return { title: H.title, description: H.text, alternates: { canonical: `/${lang}/help` } };
+}
+
+/** Help centre: search, the assistant, articles by topic, the most read, and ways to reach us. */
+export default async function HelpPage({ params, searchParams }: PageProps<"/[lang]/help">) {
+  const { lang } = await params;
+  if (!isLocale(lang)) notFound();
+  const t = getDict(lang);
+  const H = t.help;
+  const sp = await searchParams;
+  const q = typeof sp.q === "string" ? sp.q.trim().slice(0, 200) : "";
+  const [all, hits] = await Promise.all([publishedHelp(lang).catch(() => []), q ? searchHelp(lang, q, "search").catch(() => []) : Promise.resolve(null)]);
+  const popular = [...all].sort((a, b) => b.views - a.views).slice(0, 5);
+  const byTopic = HELP_TOPICS.map((k) => ({ k, items: all.filter((a) => a.topic === k) })).filter((g) => g.items.length);
+  const art = (slug: string) => href(lang, `/help/${slug}`);
+
+  return (
+    <>
+      <PageHero title={H.title} text={H.text} crumbs={[{ label: t.nav.home, href: href(lang, "/") }, { label: H.title }]}>
+        <form action={href(lang, "/help")} className="search-field mt-6 flex max-w-xl items-center gap-2 bg-card p-1.5 pl-4">
+          <Search className="size-4 shrink-0 text-muted-foreground" />
+          <input name="q" defaultValue={q} placeholder={H.searchPh} aria-label={H.searchPh} className="h-10 min-w-0 flex-1 bg-transparent text-[15px] outline-none" />
+          <button type="submit" className="rounded-full bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground">
+            {H.search}
+          </button>
+        </form>
+      </PageHero>
+
+      <div className="mx-auto grid max-w-6xl gap-8 px-4 pb-6 lg:grid-cols-[minmax(0,1fr)_22rem]">
+        <div className="flex min-w-0 flex-col gap-8">
+          {hits && (
+            <section>
+              <div className="mb-3 flex flex-wrap items-center justify-between gap-2 px-1">
+                <h2 className="text-lg font-bold">{hits.length ? H.results.replace("{q}", q).replace("{n}", formatNumber(hits.length, lang)) : H.noResults.replace("{q}", q)}</h2>
+                <Link href={href(lang, "/help")} className="text-sm font-semibold text-muted-foreground hover:text-foreground">
+                  {H.clear}
+                </Link>
+              </div>
+              <ul className="flex flex-col gap-2.5">
+                {hits.map((a) => (
+                  <li key={a.id}>
+                    <Link href={art(a.slug)} className="block rounded-2xl bg-card p-4 shadow-soft transition hover:shadow-hover">
+                      <span className="block font-semibold">{a.title}</span>
+                      {a.summary && <span className="mt-1 block text-sm text-muted-foreground">{a.summary}</span>}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
+
+          {!hits &&
+            byTopic.map(({ k, items }) => {
+              const T = TOPIC_ICON[k] ?? TOPIC_ICON.start;
+              return (
+                <section key={k} id={k} className="scroll-mt-24">
+                  <h2 className="mb-3 flex items-center gap-2.5 px-1 text-lg font-bold">
+                    <span className={`grid size-8 place-items-center rounded-lg ${T.tint}`}>
+                      <T.icon className="size-4" />
+                    </span>
+                    {H.topics[k]}
+                  </h2>
+                  <ul className="overflow-hidden rounded-2xl bg-card shadow-soft">
+                    {items.map((a, i) => (
+                      <li key={a.id} className={i ? "border-t border-border" : ""}>
+                        <Link href={art(a.slug)} className="group flex items-center gap-3 px-4 py-3.5 transition hover:bg-muted/60">
+                          <span className="min-w-0 flex-1">
+                            <span className="block font-semibold group-hover:text-primary">{a.title}</span>
+                            {a.summary && <span className="mt-0.5 line-clamp-1 block text-sm text-muted-foreground">{a.summary}</span>}
+                          </span>
+                          <ArrowRight className="size-4 shrink-0 text-muted-foreground transition group-hover:translate-x-0.5" />
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
+                </section>
+              );
+            })}
+        </div>
+
+        <aside className="flex min-w-0 flex-col gap-4 lg:sticky lg:top-24 lg:self-start">
+          <HelpAssistant locale={lang} labels={H.assistant} />
+          {popular.length > 0 && !hits && (
+            <section className="rounded-2xl bg-card p-4 shadow-soft">
+              <h2 className="mb-1 text-sm font-semibold">{H.popular}</h2>
+              <ol className="flex flex-col">
+                {popular.map((a, i) => (
+                  <li key={a.id}>
+                    <Link href={art(a.slug)} className="flex gap-3 rounded-xl p-2 text-sm font-medium leading-snug transition hover:bg-muted">
+                      <span className="font-display text-muted-foreground/60">{formatNumber(i + 1, lang)}</span>
+                      {a.title}
+                    </Link>
+                  </li>
+                ))}
+              </ol>
+            </section>
+          )}
+          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-1">
+            <Link href={`${href(lang, "/contact")}?topic=support`} className="flex items-start gap-3 rounded-2xl bg-card p-4 shadow-soft transition hover:shadow-hover">
+              <LifeBuoy className="mt-0.5 size-5 shrink-0" />
+              <span>
+                <span className="block font-semibold">{H.stillNeed}</span>
+                <span className="mt-0.5 block text-sm text-muted-foreground">{H.stillText}</span>
+              </span>
+            </Link>
+            <Link href={`${href(lang, "/contact")}?topic=feature`} className="flex items-start gap-3 rounded-2xl bg-card p-4 shadow-soft transition hover:shadow-hover">
+              <Lightbulb className="mt-0.5 size-5 shrink-0 text-warning" />
+              <span>
+                <span className="block font-semibold">{H.suggest}</span>
+                <span className="mt-0.5 block text-sm text-muted-foreground">{H.suggestText}</span>
+              </span>
+            </Link>
+          </div>
+        </aside>
+      </div>
+    </>
+  );
+}

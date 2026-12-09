@@ -121,6 +121,8 @@ export async function headerKit(locale: Locale) {
     shell: t.shell,
     groups: { articles: N.articles, community: N.community, learn: N.learn, resources: N.resources, tools: N.tools, allTools: N.allTools },
     study: N.study,
+    help: t.help.title,
+    helpDesc: t.help.text,
     studyDesc: N.studyDesc,
     legal: { privacy: t.footer.privacyShort, terms: t.footer.termsShort, copyright: `© ${formatNumber(new Date().getFullYear(), locale)} ${t.brand}. ${t.footer.rights}` },
   };

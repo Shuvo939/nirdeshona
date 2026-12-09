@@ -115,7 +115,7 @@ export default async function Dashboard({ params }: PageProps<"/[lang]/dashboard
                 [GraduationCap, D.actions.courses, "/courses"],
                 [Bookmark, D.actions.savedQ, "/exams/saved"],
                 [ShieldCheck, D.actions.security, "/account#security"],
-                [LifeBuoy, D.actions.help, "/contact"],
+                [LifeBuoy, D.actions.help, "/help"],
               ] as const
             ).map(([Ico, label, to]) => (
               <Link key={to} href={href(locale, to)} className="group flex flex-col items-center gap-2 rounded-2xl border border-border bg-card px-2 py-3.5 text-center text-xs font-semibold transition hover:bg-muted sm:text-sm">

@@ -8,7 +8,7 @@ import { contactMessages } from "@/lib/db/schema";
 import { queueEmail } from "@/lib/email";
 import { env } from "@/lib/env";
 
-export const TOPICS = ["general", "report", "exam", "partnership", "other"] as const;
+export const TOPICS = ["general", "support", "report", "exam", "feature", "partnership", "other"] as const;
 export type Topic = (typeof TOPICS)[number];
 
 export const ContactInput = z.object({
