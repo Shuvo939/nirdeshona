@@ -57,6 +57,7 @@ export default async function AccountPage({ params }: PageProps<"/[lang]/account
           }}
           levels={lvls.map((l) => ({ value: l.slug, label: lang === "bn" ? l.nameBn : l.nameEn }))}
           hasPassword={accs.some((a) => a.providerId === "credential")}
+          editorLabels={t.imageEditor}
         />
         <div className="mt-5">
           <SecurityPanel

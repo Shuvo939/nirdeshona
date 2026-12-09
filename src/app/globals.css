@@ -757,3 +757,28 @@ body { --page: var(--canvas); background: var(--page); }
 @media (max-width: 639.98px) {
   body:has(.feed-canvas--sm) { --page: var(--background); }
 }
+
+/* Range sliders (image editor and other controls): a slim track that fills up to the thumb. */
+.nd-range {
+  height: 24px;
+  appearance: none;
+  background: transparent;
+  cursor: pointer;
+  accent-color: var(--foreground);
+}
+.nd-range::-webkit-slider-runnable-track { height: 4px; border-radius: 9999px; background: var(--border); }
+.nd-range::-moz-range-track { height: 4px; border-radius: 9999px; background: var(--border); }
+.nd-range::-moz-range-progress { height: 4px; border-radius: 9999px; background: var(--foreground); }
+.nd-range::-webkit-slider-thumb {
+  appearance: none;
+  margin-top: -8px;
+  width: 20px;
+  height: 20px;
+  border-radius: 9999px;
+  background: var(--card);
+  border: 2px solid var(--foreground);
+  box-shadow: var(--elev-1, 0 1px 2px rgb(0 0 0 / 0.15));
+}
+.nd-range::-moz-range-thumb { width: 18px; height: 18px; border-radius: 9999px; background: var(--card); border: 2px solid var(--foreground); }
+.nd-range:focus-visible { outline: 2px solid var(--ring, var(--foreground)); outline-offset: 2px; border-radius: 9999px; }
+
