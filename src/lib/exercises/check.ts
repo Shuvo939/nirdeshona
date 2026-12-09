@@ -184,6 +184,27 @@ function checkOne<K extends Kind>(kind: K, data: DataOf[K], response: ResponseOf
       const score = items.reduce((t, x) => t + (x.max ? x.score / x.max : 0), 0);
       return { ...done(score, items.length, marks), items };
     }
+    case "timeline":
+      return done(1, 1, {});
+    case "hotspot": {
+      const h = d as DataOf["hotspot"];
+      const at = r as ResponseOf["hotspot"];
+      const ok = !!at && typeof at.x === "number" && typeof at.y === "number";
+      // Right areas win where areas overlap.
+      const inside = ok ? h.spots.filter((s) => at.x >= s.x && at.x <= s.x + s.w && at.y >= s.y && at.y <= s.y + s.h) : [];
+      const hit = inside.find((s) => s.correct) ?? inside[0];
+      const right = !!hit?.correct;
+      const solution = h.spots.filter((s) => s.correct).map(({ x, y, w, h: hh, label }) => ({ x, y, w, h: hh, label }));
+      return done(right ? 1 : 0, 1, ok ? { answer: right } : {}, solution, hit?.tip ? [hit.tip] : undefined);
+    }
+    case "labelling": {
+      const l = d as DataOf["labelling"];
+      const values = (r as ResponseOf["labelling"]).values ?? {};
+      const marks: Record<string, boolean> = {};
+      for (const p of l.points) if (values[p.id]) marks[p.id] = values[p.id] === p.label;
+      const score = Object.values(marks).filter(Boolean).length;
+      return done(score, l.points.length, marks, Object.fromEntries(l.points.map((p) => [p.id, p.label])));
+    }
   }
   throw new Error(`unknown kind ${kind}`);
 }

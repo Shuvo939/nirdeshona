@@ -114,3 +114,41 @@ describe("starter library", async () => {
     expect(r.ok, r.ok ? "" : r.error).toBe(true);
   });
 });
+
+describe("image exercises", () => {
+  it("hotspot: a tap inside the right area is right; the view hides the areas", () => {
+    const d = data("hotspot", KIND_INFO.hotspot.example);
+    expect(JSON.stringify(toView("hotspot", d, { shuffle: false, seed: "x" }))).not.toContain("পৃথিবী\"");
+    expect(check("hotspot", d, { x: 50, y: 50 }, o).correct).toBe(true);
+    const wrong = check("hotspot", d, { x: 62, y: 50 }, o);
+    expect(wrong.correct).toBe(false);
+    expect(wrong.tips?.[0]).toContain("মঙ্গল");
+    expect(check("hotspot", d, null, o).score).toBe(0);
+    expect(check("hotspot", d, "junk" as never, o).score).toBe(0);
+  });
+
+  it("hotspot: rejects areas outside the picture and script links", () => {
+    expect(parseExercise("hotspot", "image: /a.png\nQ?\n* 90, 10, 20, 10 x").ok).toBe(false);
+    expect(parseExercise("hotspot", "image: javascript:alert(1)\nQ?\n* 1, 1, 2, 2 x").ok).toBe(false);
+    expect(parseExercise("hotspot", "image: /a.png\nQ?\n* ১০, ১০, ৫, ৫ x").ok).toBe(true);
+  });
+
+  it("labelling: one point per right label, extras offered as choices", () => {
+    const d = data("labelling", KIND_INFO.labelling.example);
+    const v = toView("labelling", d, { shuffle: true, seed: "s" });
+    expect(v.labels).toContain("মাইটোকন্ড্রিয়া");
+    expect(JSON.stringify(v.points)).not.toContain("নিউক্লিয়াস");
+    const r = check("labelling", d, { values: { p1: "নিউক্লিয়াস", p2: "কোষগহ্বর" } }, o);
+    expect(r.score).toBe(1);
+    expect(r.max).toBe(4);
+    expect(r.marks).toEqual({ p1: true, p2: false });
+  });
+
+  it("timeline: needs two events and counts as done when read", () => {
+    expect(parseExercise("timeline", "1971 | Independence").ok).toBe(false);
+    const d = data("timeline", KIND_INFO.timeline.example);
+    expect(d.events[0]).toMatchObject({ date: "1952", title: "ভাষা আন্দোলন" });
+    expect(d.events[1].text).toBe("");
+    expect(check("timeline", d, { seen: true }, o).correct).toBe(true);
+  });
+});

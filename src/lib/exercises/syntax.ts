@@ -92,4 +92,22 @@ export const KIND_INFO: Record<Kind, { en: string; bn: string; help: string; exa
     help: "Several questions with a total score. Start each with `=== type` (choice, true_false, blanks, drag_words, mark_words, matching, ordering, grouping, short_answer, numeric), then that type's text.",
     example: "=== choice\n২ + ৩ = ?\n* ৫\n- ৬\n- ৪\n=== true_false\nসূর্য পূর্ব দিকে ওঠে।\n= সত্য\n=== short_answer\nবাংলাদেশের জাতীয় পাখি কী?\n= দোয়েল",
   },
+  timeline: {
+    en: "Timeline",
+    bn: "সময়রেখা",
+    help: "Optional title line, then one event per line: `date | title | details (optional)`.",
+    example: "বাংলাদেশের স্বাধীনতার পথে\n1952 | ভাষা আন্দোলন | ২১ ফেব্রুয়ারি মাতৃভাষার দাবিতে আন্দোলন।\n1966 | ছয় দফা\n1971 | মুক্তিযুদ্ধ | ২৬ মার্চ স্বাধীনতার ঘোষণা, ১৬ ডিসেম্বর বিজয়।",
+  },
+  hotspot: {
+    en: "Find the spot (image)",
+    bn: "ছবিতে জায়গা খোঁজো",
+    help: "`image: <uploaded file or link>`, the question, then areas in percent of the picture: `* x, y, width, height label` (right) or `- …` (wrong), optional tip after `::`.",
+    example: "image: /exercises/solar-system.svg\nছবিতে পৃথিবী কোনটি?\n* 46, 40, 8, 20 পৃথিবী\n- 59, 41, 7, 18 মঙ্গল :: এটি মঙ্গল, লাল রঙের গ্রহ।\n- 33, 41, 7, 18 শুক্র :: এটি শুক্র, সূর্য থেকে দ্বিতীয় গ্রহ।",
+  },
+  labelling: {
+    en: "Label the picture",
+    bn: "ছবিতে নাম বসাও",
+    help: "`image: <uploaded file or link>`, optional task, then points in percent: `@ x, y = label`. Extra wrong labels: `+ a, b`.",
+    example: "image: /exercises/plant-cell.svg\nউদ্ভিদকোষের অংশগুলোর নাম বসাও।\n@ 50, 50 = নিউক্লিয়াস\n@ 7, 50 = কোষপ্রাচীর\n@ 25, 30 = ক্লোরোপ্লাস্ট\n@ 70, 55 = কোষগহ্বর\n+ মাইটোকন্ড্রিয়া",
+  },
 };

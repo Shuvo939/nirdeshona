@@ -27,6 +27,9 @@ export const KINDS = [
   "memory",
   "write_compare",
   "set",
+  "timeline",
+  "hotspot",
+  "labelling",
 ] as const;
 export type Kind = (typeof KINDS)[number];
 
@@ -43,6 +46,8 @@ export const ASSESSABLE: ReadonlySet<Kind> = new Set<Kind>([
   "short_answer",
   "numeric",
   "set",
+  "hotspot",
+  "labelling",
 ]);
 
 /** Kinds allowed inside a question set. */
@@ -107,6 +112,11 @@ export type FlashcardsData = { cards: { front: string; back: string }[] };
 export type MemoryData = { pairs: { a: string; b: string }[] };
 export type WriteCompareData = { prompt: string; model: string; keywords: string[] };
 export type SetData = { items: ChildData[] };
+export type TimelineData = { prompt: string; events: { date: string; title: string; text: string }[] };
+/** Areas in percent of the image (0–100), so they work at any size. */
+export type Area = { x: number; y: number; w: number; h: number };
+export type HotspotData = { image: string; question: string; spots: (Area & { id: string; label: string; correct: boolean; tip?: string })[] };
+export type LabellingData = { image: string; prompt: string; points: { id: string; x: number; y: number; label: string }[]; extras: string[] };
 
 export type DataOf = {
   choice: ChoiceData;
@@ -124,6 +134,9 @@ export type DataOf = {
   memory: MemoryData;
   write_compare: WriteCompareData;
   set: SetData;
+  timeline: TimelineData;
+  hotspot: HotspotData;
+  labelling: LabellingData;
 };
 export type AnyData = { [K in Kind]: { kind: K; data: DataOf[K] } }[Kind];
 export type ChildData = { [K in ChildKind]: { kind: K; data: DataOf[K] } }[ChildKind];
@@ -146,6 +159,9 @@ export type ViewOf = {
   memory: { cards: { id: string; text: string; pair: number }[] };
   write_compare: { prompt: string; keywordCount: number };
   set: { items: ChildView[] };
+  timeline: TimelineData;
+  hotspot: { image: string; question: string };
+  labelling: { image: string; prompt: string; points: { id: string; x: number; y: number }[]; labels: string[] };
 };
 export type AnyView = { [K in Kind]: { kind: K; view: ViewOf[K] } }[Kind];
 export type ChildView = { [K in ChildKind]: { kind: K; view: ViewOf[K] } }[ChildKind];
@@ -168,6 +184,9 @@ export type ResponseOf = {
   memory: { moves: number };
   write_compare: { text: string; self: number };
   set: { answers: (unknown | null)[] };
+  timeline: { seen: boolean };
+  hotspot: { x: number; y: number } | null;
+  labelling: { values: Record<string, string> };
 };
 
 /* ------------------------------------------------------------------ results */

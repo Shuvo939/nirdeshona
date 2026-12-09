@@ -102,6 +102,21 @@ function viewOf<K extends Kind>(kind: K, data: DataOf[K], o: Opts): ViewOf[K] {
       const s = d as DataOf["set"];
       return { items: s.items.map((it, i) => childView(it, { ...o, seed: `${o.seed}:${i}` })) } as ViewOf[K];
     }
+    case "timeline":
+      return d as ViewOf[K];
+    case "hotspot": {
+      const h = d as DataOf["hotspot"];
+      return { image: h.image, question: h.question } as ViewOf[K];
+    }
+    case "labelling": {
+      const l = d as DataOf["labelling"];
+      return {
+        image: l.image,
+        prompt: l.prompt,
+        points: l.points.map(({ id, x, y }) => ({ id, x, y })),
+        labels: shuffled([...new Set([...l.points.map((p) => p.label), ...l.extras])], rand),
+      } as ViewOf[K];
+    }
   }
   throw new Error(`unknown kind ${kind}`);
 }
