@@ -8,14 +8,14 @@ import { logActivity } from "@/lib/audit";
 import { actionUser, fieldErrors, type ActionState } from "@/lib/auth/action";
 import { roleAtLeast } from "@/lib/auth/session";
 import { db } from "@/lib/db";
+import { trashItem } from "@/lib/trash";
 import { articles, categories, documents, media, quotes, sections } from "@/lib/db/schema";
-import { afterVersionDeleted, markTranslationsStale, resolveVersion, type VersionError } from "@/lib/content/posts";
+import { markTranslationsStale, resolveVersion, type VersionError } from "@/lib/content/posts";
 import { refreshNextScheduled } from "@/lib/content/schedule";
 import { parseScheduleTime } from "@/lib/content/schedule-time";
 import { resolveCoAuthors, setSeries, writeCoAuthors } from "@/lib/content/series";
 import { requestTranslation, type RequestError } from "@/lib/content/translate";
 import { readingMinutes, slugify } from "@/lib/slug";
-import { deleteObject } from "@/lib/storage/r2";
 
 /*
  * Content management (editor+). Legal and health need expert review:
@@ -195,9 +195,8 @@ export async function approveArticle(id: string): Promise<ActionState> {
 
 export async function deleteArticle(id: string): Promise<ActionState> {
   const user = await actionUser("editor");
-  const [row] = await db.delete(articles).where(eq(articles.id, id)).returning({ title: articles.title, postId: articles.postId });
-  if (row) await afterVersionDeleted(row.postId);
-  if (row) await logActivity(user.id, "article.delete", { type: "article", id }, { title: row.title });
+  const [row] = await db.select({ title: articles.title }).from(articles).where(eq(articles.id, id));
+  if (row && (await trashItem("article", id, user.id))) await logActivity(user.id, "article.trash", { type: "article", id }, { title: row.title });
   refresh();
   return { ok: true };
 }
@@ -319,12 +318,9 @@ export async function saveDocument(_p: ActionState, form: FormData): Promise<Act
 
 export async function deleteDocument(id: string): Promise<ActionState> {
   const user = await actionUser("editor");
-  const [row] = await db.delete(documents).where(eq(documents.id, id)).returning();
-  if (row?.fileKey) {
-    await deleteObject("public", row.fileKey).catch(() => {});
-    await db.delete(media).where(eq(media.key, row.fileKey));
-  }
-  if (row) await logActivity(user.id, "document.delete", { type: "document", id }, { title: row.titleEn });
+  const [row] = await db.select({ titleEn: documents.titleEn }).from(documents).where(eq(documents.id, id));
+  // The file stays in storage while the document is in the bin; erased with it after 30 days.
+  if (row && (await trashItem("document", id, user.id))) await logActivity(user.id, "document.trash", { type: "document", id }, { title: row.titleEn });
   refresh();
   return { ok: true };
 }
@@ -356,8 +352,7 @@ export async function saveQuote(_p: ActionState, form: FormData): Promise<Action
 
 export async function deleteQuote(id: string): Promise<ActionState> {
   const user = await actionUser("editor");
-  await db.delete(quotes).where(eq(quotes.id, id));
-  await logActivity(user.id, "quote.delete", { type: "quote", id });
+  if (await trashItem("quote", id, user.id)) await logActivity(user.id, "quote.trash", { type: "quote", id });
   refresh();
   return { ok: true };
 }

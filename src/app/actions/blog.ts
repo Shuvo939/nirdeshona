@@ -10,8 +10,9 @@ import { roleAtLeast } from "@/lib/auth/session";
 import { blogSection, getBlogPost, getWriter, latestApplication } from "@/lib/blog/queries";
 import { canApply, canEditPost, canWrite, cleanSourceUrl, freeSlug, statusOnSubmit } from "@/lib/blog/rules";
 import { notify } from "@/lib/community/notify";
-import { afterVersionDeleted, localeTaken, markTranslationsStale, newOriginal } from "@/lib/content/posts";
+import { localeTaken, markTranslationsStale, newOriginal } from "@/lib/content/posts";
 import { db } from "@/lib/db";
+import { trashItem } from "@/lib/trash";
 import { articles, media, users, writerApplications } from "@/lib/db/schema";
 import { rateLimited } from "@/lib/edge";
 import { readingMinutes, slugify } from "@/lib/slug";
@@ -201,8 +202,8 @@ export async function deleteBlogDraft(id: string): Promise<ActionState> {
   const post = await getBlogPost(id);
   if (!post || post.article.authorId !== user.id) return { error: "not_found" };
   if (post.article.publishedAt || !["draft", "review"].includes(post.article.status)) return { error: "locked" };
-  await db.delete(articles).where(eq(articles.id, id));
-  await afterVersionDeleted(post.article.postId);
+  // To the writer's bin (dashboard → Trash): restorable for 30 days.
+  await trashItem("article", id, user.id);
   return { ok: true };
 }
 
@@ -311,8 +312,7 @@ export async function removePost(id: string): Promise<ActionState> {
   const [row] = await db.select({ authorId: articles.authorId, title: articles.title, status: articles.status }).from(articles).where(eq(articles.id, id));
   if (!row) return { error: "not_found" };
   if (row.authorId !== user.id && !roleAtLeast(user.role, "admin")) return { error: "forbidden" };
-  if (row.status === "archived") return { ok: true };
-  await db.update(articles).set({ status: "archived", updatedAt: new Date() }).where(eq(articles.id, id));
+  await trashItem("article", id, user.id);
   await logActivity(user.id, "article.remove", { type: "article", id }, { title: row.title, by: row.authorId === user.id ? "author" : "admin" });
   refresh();
   return { ok: true };

@@ -143,6 +143,11 @@ export const articles = pgTable(
     // Part of a series, at this position (1, 2, 3…).
     seriesId: uuid().references(() => series.id, { onDelete: "set null" }),
     seriesOrder: smallint(),
+    // Recycle bin (lib/trash): set when moved to the bin; the row is archived meanwhile and
+    // trashedFrom keeps its status to put back on restore. Purged after 30 days.
+    trashedAt: timestamp({ withTimezone: true }),
+    trashedBy: text().references(() => users.id, { onDelete: "set null" }),
+    trashedFrom: publishStatus(),
     createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
     updatedAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
   },
@@ -230,6 +235,8 @@ export const comments = pgTable(
     locale: text().notNull().default("bn"),
     body: text().notNull(),
     status: commentStatus().notNull().default("visible"),
+    // When the writer deleted it (status 'deleted'): it stays in their bin for 30 days.
+    deletedAt: timestamp({ withTimezone: true }),
     editedAt: timestamp({ withTimezone: true }),
     createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
     updatedAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
@@ -344,6 +351,11 @@ export const documents = pgTable(
     sourceUrl: text(), // official source, when the file is hosted by the government
     downloads: integer().notNull().default(0),
     status: publishStatus().notNull().default("draft"),
+    // Recycle bin (lib/trash): set when moved to the bin; the row is archived meanwhile and
+    // trashedFrom keeps its status to put back on restore. Purged after 30 days.
+    trashedAt: timestamp({ withTimezone: true }),
+    trashedBy: text().references(() => users.id, { onDelete: "set null" }),
+    trashedFrom: publishStatus(),
     createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
     updatedAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
   },
@@ -361,6 +373,11 @@ export const quotes = pgTable(
     author: text().notNull(),
     source: text(),
     status: publishStatus().notNull().default("draft"),
+    // Recycle bin (lib/trash): set when moved to the bin; the row is archived meanwhile and
+    // trashedFrom keeps its status to put back on restore. Purged after 30 days.
+    trashedAt: timestamp({ withTimezone: true }),
+    trashedBy: text().references(() => users.id, { onDelete: "set null" }),
+    trashedFrom: publishStatus(),
     createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
   },
   (t) => [index().on(t.locale, t.status)],
