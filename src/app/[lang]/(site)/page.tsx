@@ -18,6 +18,8 @@ import { tintOf } from "@/lib/content/tint";
 import { isLocale, pick, type Locale } from "@/lib/i18n/config";
 import { getDict } from "@/lib/i18n/dict";
 import { cn, href } from "@/lib/utils";
+import { JsonLd } from "@/components/seo/json-ld";
+import { siteLd } from "@/lib/seo/json-ld";
 
 export async function generateMetadata({ params }: PageProps<"/[lang]">): Promise<Metadata> {
   const { lang } = await params;
@@ -79,6 +81,7 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
 
   return (
     <>
+      <JsonLd data={siteLd(locale)} />
       {/* ------------------------------------------------------------ hero */}
       <section className="relative isolate overflow-hidden">
         <Blueprint />

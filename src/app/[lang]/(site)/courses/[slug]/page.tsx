@@ -9,6 +9,9 @@ import { KIND_ICON, minutesLabel, Stars } from "@/components/course/course-card"
 import { EnrollButton, WishlistButton } from "@/components/course/course-client";
 import { CourseReviews } from "@/components/course/reviews";
 import { Eyebrow, PageHero } from "@/components/ui/page-hero";
+import { JsonLd } from "@/components/seo/json-ld";
+import { publicUrl } from "@/lib/storage/url";
+import { courseLd } from "@/lib/seo/json-ld";
 import { UserAvatar } from "@/components/ui/user-avatar";
 import { getSessionUser, roleAtLeast } from "@/lib/auth/session";
 import { completedLessonIds, courseNumbers, getCourse, getCurriculum, getEnrollment, isWishlisted, listReviews } from "@/lib/courses";
@@ -127,6 +130,22 @@ export default async function CoursePage({ params }: PageProps<"/[lang]/courses/
 
   return (
     <>
+      {course.status === "published" && (
+        <JsonLd
+          data={courseLd({
+            url: self,
+            title: course.title,
+            description: course.subtitle ?? course.description?.slice(0, 300),
+            image: publicUrl(course.coverKey),
+            locale: course.locale,
+            instructor,
+            rating: numbers.rating,
+            reviews: numbers.reviews,
+            lessons: lessons.length,
+            minutes,
+          })}
+        />
+      )}
       <PageHero
         title={course.title}
         text={course.subtitle}

@@ -22,6 +22,8 @@ import { ruleBadges, type RuleBadge } from "@/lib/points/badges";
 import { levelOf } from "@/lib/points/rules";
 import { profileHref } from "@/lib/profile/link";
 import { cn, href } from "@/lib/utils";
+import { JsonLd } from "@/components/seo/json-ld";
+import { profileLd } from "@/lib/seo/json-ld";
 
 export async function generateMetadata({ params }: PageProps<"/[lang]/u/[slug]">): Promise<Metadata> {
   const { lang, slug } = await params;
@@ -121,6 +123,7 @@ export default async function PublicProfilePage({ params }: PageProps<"/[lang]/u
 
   return (
     <>
+      {p.username && <JsonLd data={profileLd({ url: profileHref(locale, p), name: p.name, username: p.username, bio: p.bio, image: p.image, joined: p.createdAt })} />}
       <PageHero
         title={p.name}
         titleAfter={p.emailVerified ? <VerifiedBadge label={P.badges.verified} className="ml-2 size-[0.8em] -translate-y-[0.08em]" /> : null}
