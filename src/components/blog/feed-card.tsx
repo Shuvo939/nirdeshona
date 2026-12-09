@@ -15,6 +15,7 @@ import { feedHistory } from "@/lib/blog/history";
 import { REACTIONS, type Reaction } from "@/lib/community/reaction-kinds";
 import { formatNumber, type Locale } from "@/lib/i18n/config";
 import { profileHref } from "@/lib/profile/link";
+import { queueView } from "@/lib/view-client";
 import { cn, href } from "@/lib/utils";
 
 import { postHref } from "./feed-post";
@@ -238,6 +239,7 @@ export function FeedCard({
   const [comments, setComments] = useState(false);
   const [asking, setAsking] = useState(false);
   const [gone, setGone] = useState(false);
+  const [views, setViews] = useState(p.views ?? 0);
   const canRemove = useCanRemove(p.author?.id);
   const self = useRef<HTMLElement>(null);
   const n = (v: number) => formatNumber(v, locale);
@@ -246,21 +248,28 @@ export function FeedCard({
   const long = short.length < preview.length;
   const who = { id: p.id, cat: p.categorySlug, author: p.author?.id ?? null };
 
-  // Counts as "seen" once most of the card stays on screen for a moment (feed personalisation).
+  // A view: most of the card (or, for a tall card, half the screen) stays in sight for 1.5 s.
+  // Counts toward the post's views (once per visitor per day, decided by the server) and feed
+  // personalisation. The number on the card goes up at once the first time today.
   useEffect(() => {
     const el = self.current;
     if (!el) return;
     let t: number | undefined;
     const io = new IntersectionObserver(
       (e) => {
-        window.clearTimeout(t);
-        if (e[0]?.isIntersecting)
-          t = window.setTimeout(() => {
-            feedHistory.seen(p.id);
-            io.disconnect();
-          }, 1500);
+        const x = e[0];
+        const enough = !!x && x.isIntersecting && (x.intersectionRatio >= 0.5 || x.intersectionRect.height >= window.innerHeight * 0.5);
+        if (!enough) return void window.clearTimeout(t);
+        if (t) return;
+        t = window.setTimeout(() => {
+          t = undefined;
+          if (document.visibilityState !== "visible") return;
+          feedHistory.seen(p.id);
+          if (queueView({ type: "article", id: p.id })) setViews((v) => v + 1);
+          io.disconnect();
+        }, 1500);
       },
-      { threshold: 0.6 },
+      { threshold: [0, 0.25, 0.5, 0.75, 1] },
     );
     io.observe(el);
     return () => {
@@ -361,7 +370,7 @@ export function FeedCard({
           onComment={() => setComments((v) => !v)}
           onEngage={() => feedHistory.engaged(who)}
           onSave={() => feedHistory.engaged(who)}
-          views={p.views}
+          views={views}
         />
       </div>
 

@@ -242,8 +242,7 @@ export function PostEditor({
           </label>
           <label className={label}>
             {E.excerpt}
-            <textarea name="excerpt" value={excerpt} onChange={(e) => setExcerpt(e.target.value)} rows={2} maxLength={400} className={area} />
-            <span className={hint}>{E.excerptHint}</span>
+            <textarea name="excerpt" value={excerpt} onChange={(e) => setExcerpt(e.target.value)} rows={2} maxLength={400} placeholder={E.excerptHint} className={area} />
           </label>
         </div>
 
@@ -258,7 +257,6 @@ export function PostEditor({
               setBody(v);
               touch();
             }} rows={22} />
-          <span className={hint}>{E.bodyHint}</span>
           {fe.body && <span className="text-xs text-danger">{fe.body === "too_short" ? E.needBody : err(fe.body)}</span>}
         </div>
       </div>
