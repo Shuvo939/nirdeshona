@@ -1,6 +1,6 @@
 import "server-only";
 
-import { and, desc, eq, inArray } from "drizzle-orm";
+import { and, desc, eq, inArray, isNull } from "drizzle-orm";
 
 import { db } from "@/lib/db";
 import { archivedAnswers } from "./archive";
@@ -211,12 +211,12 @@ async function finishedView(row: Row, userId: string) {
 
 export async function listMyAttempts(userId: string) {
   return db
-    .select({ attempt: examAttempts, title: exams.title, slug: exams.slug, resultPublishAt: exams.resultPublishAt })
+    .select({ attempt: examAttempts, title: exams.title, slug: exams.slug, resultPublishAt: exams.resultPublishAt, passMarks: exams.passMarks, mode: exams.mode, examStatus: exams.status })
     .from(examAttempts)
     .innerJoin(exams, eq(exams.id, examAttempts.examId))
-    .where(eq(examAttempts.userId, userId))
+    .where(and(eq(examAttempts.userId, userId), isNull(examAttempts.hiddenAt)))
     .orderBy(desc(examAttempts.startedAt))
-    .limit(50);
+    .limit(200);
 }
 
 export async function findOpenAttempt(examId: string, userId: string) {

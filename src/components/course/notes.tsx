@@ -1,8 +1,13 @@
 "use client";
 
-import { Check, Copy, Download, ExternalLink, Lock, NotebookPen, Pencil, Pin, PinOff, Plus, Printer, Search, Trash2, X } from "lucide-react";
+import { Check, Copy, Download, ExternalLink, FileDown, FileText, FileType, Hash, Lock, NotebookPen, Pencil, Pin, PinOff, Plus, Search, Trash2, X } from "lucide-react";
 import Link from "@/components/ui/link";
-import { useMemo, useState, useTransition } from "react";
+import { useEffect, useMemo, useRef, useState, useTransition, type ReactNode } from "react";
+import { createPortal } from "react-dom";
+
+import { toast } from "@/components/community/toast";
+import { PdfDocument, PdfShell } from "@/components/pdf/pdf";
+import { exportNotes, fileName, groupNotes, MIME, type Format } from "@/lib/notes/export";
 
 import { addLessonNote, editLessonNote, removeLessonNote } from "@/app/actions/courses";
 import { formatDate, formatNumber, type Locale } from "@/lib/i18n/config";
@@ -130,7 +135,7 @@ function ColorPicker({ value, onChange, labels }: { value: Color | null; onChang
 }
 
 /** One note: read view with actions, or an inline editor. */
-function NoteCard({ note, labels, locale, onChange, onDelete }: { note: NoteItem; labels: L; locale: Locale; onChange: (n: NoteItem) => void; onDelete: () => void }) {
+function NoteCard({ note, labels, locale, onChange, onDelete, download }: { note: NoteItem; labels: L; locale: Locale; onChange: (n: NoteItem) => void; onDelete: () => void; download?: ReactNode }) {
   const [editing, setEditing] = useState(false);
   const [body, setBody] = useState(note.body);
   const [asking, setAsking] = useState(false);
@@ -206,6 +211,7 @@ function NoteCard({ note, labels, locale, onChange, onDelete }: { note: NoteItem
               >
                 {copied ? <Check className="size-4" /> : <Copy className="size-4" />}
               </button>
+              {download}
               <button type="button" className={icon} title={labels.edit} aria-label={labels.edit} onClick={() => setEditing(true)}>
                 <Pencil className="size-4" />
               </button>
@@ -242,56 +248,155 @@ function NoteCard({ note, labels, locale, onChange, onDelete }: { note: NoteItem
 
 /* ------------------------------------------------------------------ dashboard */
 
-/** Every note, searchable and filterable, grouped by course and lesson; download as Markdown or print. */
-export function NotesBrowser({ initial, labels, locale, initialCourse }: { initial: PlacedNote[]; labels: L; locale: Locale; initialCourse?: string }) {
+/** Labels for the dashboard extras (stats, sort, downloads). */
+export type NotesExtraLabels = Dict["dash"]["notes"];
+
+type Saveable = { body: string; pinned: boolean; updatedAt: string; lessonTitle: string; moduleTitle: string; courseTitle: string };
+
+/** A small menu: PDF (print sheet), Word, Text, Markdown. */
+function DownloadMenu({ notes, title, locale, x, className, label, iconOnly }: { notes: Saveable[]; title: string; locale: Locale; x: NotesExtraLabels; className: string; label: string; iconOnly?: boolean }) {
+  const [pos, setPos] = useState<{ top: number; left: number } | null>(null);
+  const [pdf, setPdf] = useState(false);
+  const btn = useRef<HTMLButtonElement>(null);
+  const menu = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!pos) return;
+    const close = () => setPos(null);
+    const onDown = (e: PointerEvent) => !btn.current?.contains(e.target as Node) && !menu.current?.contains(e.target as Node) && close();
+    document.addEventListener("pointerdown", onDown);
+    window.addEventListener("scroll", close, { passive: true });
+    window.addEventListener("resize", close);
+    return () => {
+      document.removeEventListener("pointerdown", onDown);
+      window.removeEventListener("scroll", close);
+      window.removeEventListener("resize", close);
+    };
+  }, [pos]);
+  const toggle = () => {
+    if (pos) return setPos(null);
+    const r = btn.current?.getBoundingClientRect();
+    if (!r) return;
+    const w = 220;
+    const below = window.innerHeight - r.bottom > 230;
+    setPos({ top: below ? r.bottom + 6 : r.top - 6 - 4 * 44 - 12, left: Math.max(8, Math.min(r.right - w, window.innerWidth - w - 8)) });
+  };
+  const L = { title: x.docTitle, course: x.course, lesson: x.lesson, updated: x.updated, pinned: x.pinned };
+  const date = (iso: string) => formatDate(iso, locale, true);
+  const generated = `nirdeshona.com · ${formatDate(new Date().toISOString(), locale)}`;
+  const save = (f: Format) => {
+    setPos(null);
+    const blob = new Blob([f === "txt" ? "\ufeff" : "", exportNotes(notes, f, L, date, generated)], { type: MIME[f] });
+    const url = URL.createObjectURL(blob);
+    Object.assign(document.createElement("a"), { href: url, download: fileName(title, f) }).click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    toast(x.exported);
+  };
+  const item = "flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-sm font-medium transition hover:bg-muted";
+  return (
+    <>
+      <button ref={btn} type="button" onClick={toggle} aria-haspopup="menu" aria-expanded={!!pos} title={label} aria-label={label} className={className}>
+        <Download className="size-4" />
+        {!iconOnly && label}
+      </button>
+      {pos &&
+        createPortal(
+          <div ref={menu} role="menu" style={{ top: pos.top, left: pos.left }} className="animate-menu-in fixed z-[70] w-[220px] rounded-2xl border border-border bg-card p-1.5 shadow-float">
+            <button type="button" role="menuitem" className={item} onClick={() => (setPos(null), setPdf(true))}>
+              <FileDown className="size-4 text-danger" /> {x.pdf}
+            </button>
+            <button type="button" role="menuitem" className={item} onClick={() => save("doc")}>
+              <FileText className="size-4 text-primary" /> {x.word}
+            </button>
+            <button type="button" role="menuitem" className={item} onClick={() => save("txt")}>
+              <FileType className="size-4 text-muted-foreground" /> {x.text}
+            </button>
+            <button type="button" role="menuitem" className={item} onClick={() => save("md")}>
+              <Hash className="size-4 text-muted-foreground" /> {x.markdown}
+            </button>
+          </div>,
+          document.body,
+        )}
+      {pdf && (
+        <PdfDocument filename={title} onDone={() => setPdf(false)}>
+          <PdfShell kind={x.docTitle} footer={<span>{generated}</span>}>
+            <h1>{title}</h1>
+            {groupNotes(notes).map((g) => (
+              <section key={g.course}>
+                <h2 className="pdf-notes-course">{g.course}</h2>
+                {g.lessons.map((l) => (
+                  <div key={l.lesson + l.module}>
+                    <h3 className="pdf-notes-lesson">{l.lesson}</h3>
+                    {l.module && <p className="pdf-meta">{l.module}</p>}
+                    {l.notes.map((n, i) => (
+                      <div key={i} className="pdf-note">
+                        <p>
+                          {n.pinned && <b>📌 {x.pinned} · </b>}
+                          {n.body}
+                        </p>
+                        <p className="pdf-meta">
+                          {x.updated}: {date(n.updatedAt)}
+                        </p>
+                      </div>
+                    ))}
+                  </div>
+                ))}
+              </section>
+            ))}
+          </PdfShell>
+        </PdfDocument>
+      )}
+    </>
+  );
+}
+
+type NoteSort = "new" | "old" | "course";
+
+/** Every note, searchable and filterable, grouped by course and lesson; numbers on top; download all or one (PDF, Word, Text, Markdown). */
+export function NotesBrowser({ initial, labels, extra, locale, initialCourse }: { initial: PlacedNote[]; labels: L; extra: NotesExtraLabels; locale: Locale; initialCourse?: string }) {
   const [notes, setNotes] = useState(initial);
   const [q, setQ] = useState("");
   const [course, setCourse] = useState(initialCourse && initial.some((n) => n.courseId === initialCourse) ? initialCourse : "");
   const [color, setColor] = useState<Color | "">("");
   const [pinnedOnly, setPinnedOnly] = useState(false);
+  const [sort, setSort] = useState<NoteSort>("course");
+  const n = (v: number) => formatNumber(v, locale);
 
-  const courses = useMemo(() => [...new Map(notes.map((n) => [n.courseId, n.courseTitle])).entries()], [notes]);
+  const courses = useMemo(() => [...new Map(notes.map((x) => [x.courseId, x.courseTitle])).entries()], [notes]);
   const shown = useMemo(() => {
     const needle = q.trim().toLowerCase();
-    return notes.filter(
-      (n) =>
-        (!course || n.courseId === course) &&
-        (!color || n.color === color) &&
-        (!pinnedOnly || n.pinned) &&
-        (!needle || n.body.toLowerCase().includes(needle) || n.lessonTitle.toLowerCase().includes(needle) || n.courseTitle.toLowerCase().includes(needle)),
+    const rows = notes.filter(
+      (x) =>
+        (!course || x.courseId === course) &&
+        (!color || x.color === color) &&
+        (!pinnedOnly || x.pinned) &&
+        (!needle || x.body.toLowerCase().includes(needle) || x.lessonTitle.toLowerCase().includes(needle) || x.courseTitle.toLowerCase().includes(needle)),
     );
-  }, [notes, q, course, color, pinnedOnly]);
+    if (sort === "new") rows.sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
+    else if (sort === "old") rows.sort((a, b) => a.updatedAt.localeCompare(b.updatedAt));
+    return rows;
+  }, [notes, q, course, color, pinnedOnly, sort]);
 
-  // course → lesson → notes, keeping the server's course order.
+  const stats = useMemo(
+    () => ({ notes: notes.length, courses: new Set(notes.map((x) => x.courseId)).size, lessons: new Set(notes.map((x) => x.lessonId)).size, pinned: notes.filter((x) => x.pinned).length }),
+    [notes],
+  );
+
+  // course → lesson → notes ("By course" keeps the server's order; the others list lessons by their newest/oldest note).
   const groups = useMemo(() => {
     const out: { courseId: string; courseTitle: string; courseSlug: string; lessons: { lessonId: string; lessonTitle: string; moduleTitle: string; notes: PlacedNote[] }[] }[] = [];
-    for (const n of shown) {
-      let g = out.find((x) => x.courseId === n.courseId);
-      if (!g) out.push((g = { courseId: n.courseId, courseTitle: n.courseTitle, courseSlug: n.courseSlug, lessons: [] }));
-      let l = g.lessons.find((x) => x.lessonId === n.lessonId);
-      if (!l) g.lessons.push((l = { lessonId: n.lessonId, lessonTitle: n.lessonTitle, moduleTitle: n.moduleTitle, notes: [] }));
-      l.notes.push(n);
+    for (const x of shown) {
+      let g = out.find((y) => y.courseId === x.courseId);
+      if (!g) out.push((g = { courseId: x.courseId, courseTitle: x.courseTitle, courseSlug: x.courseSlug, lessons: [] }));
+      let l = g.lessons.find((y) => y.lessonId === x.lessonId);
+      if (!l) g.lessons.push((l = { lessonId: x.lessonId, lessonTitle: x.lessonTitle, moduleTitle: x.moduleTitle, notes: [] }));
+      l.notes.push(x);
     }
     return out;
   }, [shown]);
 
-  const download = () => {
-    const md = groups
-      .map(
-        (g) =>
-          `# ${g.courseTitle}\n\n` +
-          g.lessons.map((l) => `## ${l.lessonTitle}\n_${l.moduleTitle}_\n\n` + l.notes.map((n) => `${n.pinned ? "📌 " : ""}${n.body}\n\n— ${formatDate(n.updatedAt, locale, true)}`).join("\n\n---\n\n")).join("\n\n"),
-      )
-      .join("\n\n");
-    const url = URL.createObjectURL(new Blob([md], { type: "text/markdown;charset=utf-8" }));
-    const a = Object.assign(document.createElement("a"), { href: url, download: `nirdeshona-notes-${new Date().toISOString().slice(0, 10)}.md` });
-    a.click();
-    URL.revokeObjectURL(url);
-  };
-
   if (notes.length === 0) {
     return (
-      <div className="flex flex-col items-center rounded-3xl border border-dashed border-border px-6 py-12 text-center">
+      <div className="flex flex-col items-center rounded-3xl bg-card px-6 py-12 text-center shadow-soft">
         <span className="grid size-14 place-items-center rounded-full bg-muted">
           <NotebookPen className="size-6" />
         </span>
@@ -301,74 +406,130 @@ export function NotesBrowser({ initial, labels, locale, initialCourse }: { initi
     );
   }
 
-  const field = "h-10 rounded-xl border border-border bg-card px-3 text-sm";
+  const field = "h-11 rounded-2xl bg-card px-3 text-sm shadow-soft outline-none focus:ring-2 focus:ring-foreground/15";
+  const courseName = course ? (courses.find(([id]) => id === course)?.[1] ?? "") : "";
   return (
     <div className="flex flex-col gap-4">
-      <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:items-center print:hidden">
-        <label className="relative col-span-2 sm:min-w-60 sm:flex-1">
-          <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
-          <input value={q} onChange={(e) => setQ(e.target.value)} placeholder={labels.search} className={cn(field, "w-full pl-9")} />
-        </label>
-        <select value={course} onChange={(e) => setCourse(e.target.value)} className={cn(field, "min-w-0 sm:max-w-56")}>
-          <option value="">{labels.allCourses}</option>
-          {courses.map(([id, title]) => (
-            <option key={id} value={id}>
-              {title}
-            </option>
-          ))}
-        </select>
-        <select value={color} onChange={(e) => setColor(e.target.value as Color | "")} className={field}>
-          <option value="">{labels.allColors}</option>
-          {COLORS.map((c) => (
-            <option key={c} value={c}>
-              {labels.colors[c]}
-            </option>
-          ))}
-        </select>
-        <label className={cn(field, "inline-flex items-center gap-2")}>
-          <input type="checkbox" checked={pinnedOnly} onChange={(e) => setPinnedOnly(e.target.checked)} className="size-4 accent-[var(--primary)]" /> {labels.pinnedOnly}
-        </label>
-        <span className="col-span-2 flex gap-2 sm:col-span-1 sm:ml-auto">
-          <button type="button" onClick={download} className="inline-flex h-10 flex-1 items-center justify-center gap-1.5 rounded-full border border-border bg-card px-4 text-sm font-semibold sm:flex-none">
-            <Download className="size-4" /> {labels.export}
-          </button>
-          <button type="button" onClick={() => window.print()} className="inline-flex h-10 flex-1 items-center justify-center gap-1.5 rounded-full border border-border bg-card px-4 text-sm font-semibold sm:flex-none">
-            <Printer className="size-4" /> {labels.print}
-          </button>
-        </span>
+      <dl className="grid grid-cols-4 gap-2 print:hidden">
+        {(
+          [
+            [extra.notes, stats.notes],
+            [extra.courses, stats.courses],
+            [extra.lessons, stats.lessons],
+            [extra.pinned, stats.pinned],
+          ] as const
+        ).map(([label, v]) => (
+          <div key={label} className="rounded-2xl bg-card px-2 py-3 text-center shadow-soft">
+            <dd className="text-xl font-bold leading-tight tabular-nums">{n(v)}</dd>
+            <dt className="truncate text-xs text-muted-foreground">{label}</dt>
+          </div>
+        ))}
+      </dl>
+
+      <div className="flex flex-col gap-2 print:hidden">
+        <div className="flex gap-2">
+          <label className="relative min-w-0 flex-1">
+            <Search className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
+            <input value={q} onChange={(e) => setQ(e.target.value)} placeholder={labels.search} className={cn(field, "w-full pl-10 text-[15px]")} />
+          </label>
+          <DownloadMenu
+            notes={shown}
+            title={courseName ? `${extra.docTitle} — ${courseName}` : extra.docTitle}
+            locale={locale}
+            x={extra}
+            label={extra.downloadAll}
+            className="inline-flex h-11 shrink-0 items-center gap-2 rounded-2xl bg-foreground px-4 text-sm font-semibold text-background transition hover:opacity-90"
+          />
+        </div>
+        <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+          <select value={course} onChange={(e) => setCourse(e.target.value)} aria-label={labels.allCourses} className={cn(field, "min-w-0")}>
+            <option value="">{labels.allCourses}</option>
+            {courses.map(([id, title]) => (
+              <option key={id} value={id}>
+                {title}
+              </option>
+            ))}
+          </select>
+          <select value={sort} onChange={(e) => setSort(e.target.value as NoteSort)} aria-label={extra.sortCourse} className={cn(field, "min-w-0")}>
+            <option value="course">{extra.sortCourse}</option>
+            <option value="new">{extra.sortNew}</option>
+            <option value="old">{extra.sortOld}</option>
+          </select>
+          <div className={cn(field, "flex items-center justify-between gap-1 px-2.5")}>
+            {(["", ...COLORS] as const).map((c) => (
+              <button
+                key={c || "all"}
+                type="button"
+                title={c ? labels.colors[c] : labels.allColors}
+                aria-label={c ? labels.colors[c] : labels.allColors}
+                aria-pressed={color === c}
+                onClick={() => setColor(c)}
+                className={cn("grid size-7 place-items-center rounded-full transition", color === c ? "ring-2 ring-foreground ring-offset-1 ring-offset-card" : "opacity-70 hover:opacity-100")}
+              >
+                <span className={cn("block size-4 rounded-full", c ? DOT[c] : "border-2 border-dashed border-muted-foreground")} />
+              </button>
+            ))}
+          </div>
+          <label className={cn(field, "inline-flex cursor-pointer items-center gap-2")}>
+            <input type="checkbox" checked={pinnedOnly} onChange={(e) => setPinnedOnly(e.target.checked)} className="size-4 accent-[var(--foreground)]" />
+            <Pin className="size-3.5" /> {labels.pinnedOnly}
+          </label>
+        </div>
       </div>
 
       <p className="text-sm text-muted-foreground">
-        {formatNumber(shown.length, locale)} {labels.count}
+        {n(shown.length)} {labels.count}
       </p>
 
       {groups.length === 0 ? (
-        <p className="rounded-3xl border border-dashed border-border px-5 py-8 text-center text-sm text-muted-foreground">{labels.noMatch}</p>
+        <p className="rounded-3xl bg-card px-5 py-8 text-center text-sm text-muted-foreground shadow-soft">{labels.noMatch}</p>
       ) : (
         groups.map((g) => (
-          <section key={g.courseId} className="rounded-3xl border border-border bg-card p-4 shadow-soft sm:p-5">
-            <h2 className="text-lg font-semibold">{g.courseTitle}</h2>
+          <section key={g.courseId} className="rounded-3xl bg-card p-4 shadow-soft sm:p-5">
+            <div className="flex items-center justify-between gap-2">
+              <h2 className="min-w-0 truncate text-lg font-bold">{g.courseTitle}</h2>
+              <DownloadMenu
+                notes={g.lessons.flatMap((l) => l.notes)}
+                title={`${extra.docTitle} — ${g.courseTitle}`}
+                locale={locale}
+                x={extra}
+                label={extra.download}
+                iconOnly
+                className="grid size-9 shrink-0 place-items-center rounded-full text-muted-foreground transition hover:bg-muted hover:text-foreground print:hidden"
+              />
+            </div>
             <div className="mt-3 flex flex-col gap-5">
               {g.lessons.map((l) => (
                 <div key={l.lessonId}>
                   <div className="mb-2 flex items-center justify-between gap-2">
                     <div className="min-w-0">
-                      <p className="truncate font-medium">{l.lessonTitle}</p>
+                      <p className="truncate font-semibold">{l.lessonTitle}</p>
                       <p className="truncate text-xs text-muted-foreground">{l.moduleTitle}</p>
                     </div>
-                    <Link href={`/${locale}/courses/${g.courseSlug}/learn/${l.lessonId}`} className="inline-flex shrink-0 items-center gap-1 text-sm font-medium text-muted-foreground hover:text-foreground print:hidden">
+                    <Link href={`/${locale}/courses/${g.courseSlug}/learn/${l.lessonId}`} className="inline-flex shrink-0 items-center gap-1 rounded-full px-2 py-1 text-sm font-medium text-muted-foreground hover:bg-muted hover:text-foreground print:hidden">
                       {labels.openLesson} <ExternalLink className="size-3.5" />
                     </Link>
                   </div>
                   <ul className="flex flex-col gap-2">
-                    {l.notes.map((n) => (
-                      <li key={n.id}>
+                    {l.notes.map((x) => (
+                      <li key={x.id}>
                         <NoteCard
-                          note={n}
+                          note={x}
                           labels={labels}
                           locale={locale}
-                          onChange={(next) => setNotes((all) => all.map((x) => (x.id === next.id ? { ...x, ...next } : x)))}
-                          onDelete={() => setNotes((all) => all.filter((x) => x.id !== n.id))}
+                          download={
+                            <DownloadMenu
+                              notes={[x]}
+                              title={`${l.lessonTitle} — ${extra.docTitle}`}
+                              locale={locale}
+                              x={extra}
+                              label={extra.download}
+                              iconOnly
+                              className="grid size-8 place-items-center rounded-full text-muted-foreground transition hover:bg-muted hover:text-foreground"
+                            />
+                          }
+                          onChange={(next) => setNotes((all) => all.map((y) => (y.id === next.id ? { ...y, ...next } : y)))}
+                          onDelete={() => setNotes((all) => all.filter((y) => y.id !== x.id))}
                         />
                       </li>
                     ))}

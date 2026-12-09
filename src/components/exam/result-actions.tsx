@@ -12,6 +12,7 @@ export function ResultActions({
   labels,
   pdf,
   pdfName,
+  extra,
 }: {
   shareText: string;
   retakeHref: string | null;
@@ -19,6 +20,8 @@ export function ResultActions({
   /** The result PDF preset (components/pdf/result-pdf). */
   pdf: ReactNode;
   pdfName: string;
+  /** More buttons at the end (e.g. the owner's delete). */
+  extra?: ReactNode;
 }) {
   const [copied, setCopied] = useState(false);
   const share = async () => {
@@ -36,7 +39,7 @@ export function ResultActions({
   };
   const btn = "inline-flex items-center gap-2 rounded-full px-4 py-2.5 text-sm font-semibold transition";
   return (
-    <div className="flex flex-wrap gap-2 print:hidden">
+    <div className="flex flex-wrap justify-center gap-2 sm:justify-start print:hidden">
       {retakeHref && (
         <Link href={retakeHref} className={`${btn} bg-accent text-on-accent hover:brightness-105`}>
           <RotateCcw className="size-4" /> {labels.retake}
@@ -48,6 +51,7 @@ export function ResultActions({
       <PdfButton filename={pdfName} label={labels.pdf} className={`${btn} bg-white/10 ring-1 ring-white/30 hover:bg-white/20`}>
         {pdf}
       </PdfButton>
+      {extra}
     </div>
   );
 }

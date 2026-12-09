@@ -28,6 +28,7 @@ export default async function NotesPage({ params, searchParams }: PageProps<"/[l
           initialCourse={course}
           locale={lang}
           labels={t.notes}
+          extra={t.dash.notes}
           initial={notes.map((n) => ({
             id: n.id,
             body: n.body,
