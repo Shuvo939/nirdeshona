@@ -74,7 +74,9 @@ const feedCols = {
 const cardCols = { ...feedCols, body: articles.body, saves: savesOf };
 
 /** One page of the feed (offset paging; the page asks for one extra row to know if there is more). */
-export async function feedPosts(opts: { locale: Locale; sectionId: string; sort: FeedSort; categoryId?: string | null; limit: number; offset?: number }): Promise<FeedItem[]> {
+export async function feedPosts(opts: { locale: Locale; sectionId?: string; authorId?: string; sort: FeedSort; categoryId?: string | null; limit: number; offset?: number }): Promise<FeedItem[]> {
+  // A profile's posts span every section; the blog feed is one section.
+  if (!opts.sectionId && !opts.authorId) return [];
   const order =
     opts.sort === "popular"
       ? // engagement, gently decayed by age so last month's hit doesn't stay on top forever
@@ -86,7 +88,15 @@ export async function feedPosts(opts: { locale: Locale; sectionId: string; sort:
     .innerJoin(sections, eq(sections.id, articles.sectionId))
     .leftJoin(categories, eq(categories.id, articles.categoryId))
     .leftJoin(users, eq(users.id, articles.authorId))
-    .where(and(eq(articles.sectionId, opts.sectionId), eq(articles.status, "published"), shownIn(opts.locale), opts.categoryId ? eq(articles.categoryId, opts.categoryId) : undefined))
+    .where(
+      and(
+        opts.sectionId ? eq(articles.sectionId, opts.sectionId) : undefined,
+        opts.authorId ? eq(articles.authorId, opts.authorId) : undefined,
+        eq(articles.status, "published"),
+        shownIn(opts.locale),
+        opts.categoryId ? eq(articles.categoryId, opts.categoryId) : undefined,
+      ),
+    )
     .orderBy(...order)
     .limit(opts.limit)
     .offset(opts.offset ?? 0)) as FeedItem[];

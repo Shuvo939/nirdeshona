@@ -1,11 +1,11 @@
 "use client";
 
-import { MessageCircle, Share2, ThumbsUp } from "lucide-react";
+import { Bookmark, MessageCircle, Share2, ThumbsUp } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 
 import { useAccount } from "@/components/account/account-provider";
 
-import { react } from "@/app/actions/community";
+import { bookmark, react } from "@/app/actions/community";
 import { REACTIONS, REACTION_TEXT, topReactions, type Reaction } from "@/lib/community/reaction-kinds";
 import { formatNumber, type Locale } from "@/lib/i18n/config";
 import { cn } from "@/lib/utils";
@@ -28,6 +28,9 @@ export type PostReactionLabels = ReactorLabels & {
   firstReaction: string;
   chooseReaction: string;
   whoReacted: string;
+  /** Feed cards also show Save at the end of the bar. */
+  save?: string;
+  saved?: string;
 };
 
 /**
@@ -46,7 +49,10 @@ export function PostReactions({
   onEngage,
   shareUrl,
   lazy,
+  onSave,
 }: {
+  /** Feed cards: a Save button at the right end of the bar; called after a post is saved. */
+  onSave?: () => void;
   /** Feed cards: open the comments in place instead of scrolling to the page's thread. */
   onComment?: () => void;
   /** Called after the reader reacts (feed personalisation). */
@@ -68,6 +74,7 @@ export function PostReactions({
   const [comments, setComments] = useState(commentTotal);
   const [picker, setPicker] = useState(false);
   const [sheet, setSheet] = useState(false);
+  const [saved, setSaved] = useState(false);
   const wrap = useRef<HTMLDivElement>(null);
   const hover = useRef<number | null>(null);
   const press = useRef<number | null>(null);
@@ -87,6 +94,7 @@ export function PostReactions({
         setCounts(d.reactions.counts);
         setMine(d.reactions.mine);
         setComments(d.total);
+        setSaved(d.reactions.saved);
       });
     const el = root.current;
     if (!lazy || !el) {
@@ -171,6 +179,21 @@ export function PostReactions({
     hover.current = window.setTimeout(() => setPicker(false), 300);
   };
 
+  async function toggleSave() {
+    if (status === "ready" && !user) return openLogin(loginHref);
+    setSaved((v) => !v);
+    const res = await bookmark(articleId).catch(() => ({ error: "network" }) as { error?: string; saved?: boolean });
+    if (res.error === "unauthorized") return openLogin(loginHref);
+    if (typeof res.saved !== "boolean") {
+      setSaved((v) => !v);
+      return toast(labels.loadError);
+    }
+    setSaved(res.saved);
+    toast(res.saved ? (labels.saved ?? "") : (labels.save ?? ""));
+    if (res.saved) onSave?.();
+    loadCommunity(articleId, true);
+  }
+
   async function share() {
     const url = shareUrl ? new URL(shareUrl, window.location.origin).toString() : window.location.href.split("#")[0];
     try {
@@ -221,7 +244,7 @@ export function PostReactions({
       </div>
       )}
 
-      <div className={cn("-mx-4 grid grid-cols-3 gap-1 border-t border-border px-4 pt-1 sm:mx-0 sm:px-0", onComment && total === 0 && comments === 0 && "mt-2")}>
+      <div className={cn("-mx-4 grid gap-1 border-t border-border px-4 pt-1 sm:mx-0 sm:px-0", onSave ? "grid-cols-[1fr_1fr_1fr_auto]" : "grid-cols-3", onComment && total === 0 && comments === 0 && "mt-2")}>
         <div ref={wrap} className="relative" onPointerEnter={openSoon} onPointerLeave={closeSoon}>
           {picker && (
             <div
@@ -297,6 +320,19 @@ export function PostReactions({
         >
           <Share2 className="size-[18px]" /> {labels.shareAction}
         </button>
+        {onSave && (
+          <button
+            type="button"
+            onClick={() => void toggleSave()}
+            aria-pressed={saved}
+            aria-label={saved ? labels.saved : labels.save}
+            title={saved ? labels.saved : labels.save}
+            className={cn("flex h-11 min-w-11 items-center justify-center gap-2 rounded-xl px-2 text-sm font-semibold transition hover:bg-muted sm:px-3", saved ? "text-foreground" : "text-muted-foreground")}
+          >
+            <Bookmark className={cn("size-[18px]", saved && "fill-current")} />
+            <span className="hidden sm:inline">{saved ? labels.saved : labels.save}</span>
+          </button>
+        )}
       </div>
 
       <ReactorsSheet

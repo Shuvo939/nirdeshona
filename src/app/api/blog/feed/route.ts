@@ -13,6 +13,7 @@ const Query = z.object({
   sort: z.enum(["latest", "popular"]).default("latest"),
   cat: z.string().max(80).optional(),
   offset: z.coerce.number().int().min(0).max(2000).default(0),
+  author: z.string().min(1).max(64).regex(/^[A-Za-z0-9_-]+$/).optional(),
 });
 
 async function sectionAndCat(cat?: string) {
@@ -27,13 +28,19 @@ async function sectionAndCat(cat?: string) {
 export async function GET(req: Request) {
   const q = Query.safeParse(Object.fromEntries(new URL(req.url).searchParams));
   if (!q.success) return NextResponse.json({ error: "bad_request" }, { status: 400 });
-  const { locale, sort, cat, offset } = q.data;
+  const { locale, sort, cat, offset, author } = q.data;
+  const cache = { "Cache-Control": "public, max-age=30, s-maxage=60" };
+  if (author) {
+    // A member's profile: their published posts from every section, newest first.
+    const rows = await feedPosts({ locale, authorId: author, sort: "latest", limit: PAGE + 1, offset });
+    return NextResponse.json({ items: rows.slice(0, PAGE).map((r) => toFeedPost(r, locale)), more: rows.length > PAGE }, { headers: cache });
+  }
   const sc = await sectionAndCat(cat);
   if (!sc) return NextResponse.json({ items: [], more: false });
   const rows = await feedPosts({ locale, sectionId: sc.section.id, sort, categoryId: sc.categoryId, limit: PAGE + 1, offset });
   return NextResponse.json(
     { items: rows.slice(0, PAGE).map((r) => toFeedPost(r, locale)), more: rows.length > PAGE },
-    { headers: { "Cache-Control": "public, max-age=30, s-maxage=60" } },
+    { headers: cache },
   );
 }
 

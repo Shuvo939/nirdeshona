@@ -103,7 +103,8 @@ export function MobileMenu({
         <div className="flex h-16 items-center justify-between px-4">
           <Link href={base} onClick={close} className="flex items-center gap-3" aria-label={labels.brand}>
             <BrandLogo className="h-12 -translate-y-1" />
-            <span className="border-l border-border pl-3 text-[10px] font-semibold uppercase tracking-[0.18em] text-muted-foreground">{L.tagline}</span>
+            {/* The wordmark sits low in the logo (the hand is above it): centre the divider and tagline on the letters. */}
+            <span className="flex h-8 translate-y-[3px] items-center border-l border-border pl-3 text-[10px] font-semibold uppercase tracking-[0.18em] text-muted-foreground">{L.tagline}</span>
           </Link>
           <button type="button" onClick={close} aria-label={labels.close} className="grid size-10 place-items-center rounded-xl border border-border text-muted-foreground transition hover:bg-muted hover:text-foreground active:scale-95">
             <X className="size-5" />

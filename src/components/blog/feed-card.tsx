@@ -1,25 +1,38 @@
 "use client";
 
-import { Bookmark, EyeOff, Flag, Link2, MoreHorizontal, Share2, ThumbsDown, X } from "lucide-react";
-import { useEffect, useRef, useState, useTransition, type ComponentProps } from "react";
+import { EyeOff, Flag, Link2, MoreHorizontal, Share2, ThumbsDown, X } from "lucide-react";
+import { useEffect, useRef, useState, type ComponentProps } from "react";
 import { createPortal } from "react-dom";
 
-import { bookmark } from "@/app/actions/community";
-import { useAccount } from "@/components/account/account-provider";
-import { openLogin } from "@/components/auth/login-dialog";
 import { CommentThread } from "@/components/community/comment-thread";
-import { loadCommunity } from "@/components/community/community-data";
 import { PostReactions, type PostReactionLabels } from "@/components/community/post-reactions";
 import { toast } from "@/components/community/toast";
+import { FeedTime } from "@/components/ui/feed-time";
 import Link from "@/components/ui/link";
 import { UserAvatar } from "@/components/ui/user-avatar";
 import { feedHistory } from "@/lib/blog/history";
 import { REACTIONS, type Reaction } from "@/lib/community/reaction-kinds";
-import { formatDate, formatNumber, type Locale } from "@/lib/i18n/config";
+import { formatNumber, type Locale } from "@/lib/i18n/config";
 import { profileHref } from "@/lib/profile/link";
 import { cn, href } from "@/lib/utils";
 
 import { postHref } from "./feed-post";
+
+/** The collapsed text: about four short lines, cut at a word, like social feeds' "… See more". */
+function clip(text: string, max = 230, lines = 4): string {
+  let end = Math.min(text.length, max);
+  let nl = -1;
+  for (let i = 0; i < lines; i++) {
+    const next = text.indexOf("\n", nl + 1);
+    if (next === -1 || next >= end) break;
+    nl = next;
+    if (i === lines - 1) end = nl;
+  }
+  if (end >= text.length) return text;
+  if (end === nl) return text.slice(0, end).trimEnd();
+  const space = text.lastIndexOf(" ", end);
+  return text.slice(0, space > end * 0.6 ? space : end).replace(/[\s,;:—–-]+$/, "");
+}
 
 const zero = () => Object.fromEntries(REACTIONS.map((r) => [r, 0])) as Record<Reaction, number>;
 
@@ -93,12 +106,11 @@ function Gallery({ images, url, label }: { images: string[]; url: string; label:
   );
 }
 
-/** The ⋮ menu: save, copy link, share, report, fewer like this, hide. */
+/** The ⋯ menu: copy link, share, fewer like this, hide, report (Save sits in the bar below the post). */
 function CardMenu({
   p,
   url,
   locale,
-  loginHref,
   labels,
   community,
   onHide,
@@ -106,21 +118,16 @@ function CardMenu({
   p: FeedPost;
   url: string;
   locale: Locale;
-  loginHref: string;
   labels: FeedCardLabels;
   community: CommunityLabels;
   onHide: (less: boolean) => void;
 }) {
-  const { status, user } = useAccount();
   const [pos, setPos] = useState<{ top: number; left: number } | null>(null);
-  const [saved, setSaved] = useState(false);
-  const [, start] = useTransition();
   const btn = useRef<HTMLButtonElement>(null);
   const menu = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     if (!pos) return;
-    if (status === "ready" && user) loadCommunity(p.id).then((d) => d && setSaved(d.reactions.saved));
     const close = () => setPos(null);
     const onDown = (e: PointerEvent) => !btn.current?.contains(e.target as Node) && !menu.current?.contains(e.target as Node) && close();
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && close();
@@ -134,7 +141,7 @@ function CardMenu({
       window.removeEventListener("scroll", close);
       window.removeEventListener("resize", close);
     };
-  }, [pos, p.id, status, user]);
+  }, [pos]);
 
   const toggle = () => {
     if (pos) return setPos(null);
@@ -144,21 +151,6 @@ function CardMenu({
     setPos({ top: r.bottom + 6, left: Math.max(8, Math.min(r.right - width, window.innerWidth - width - 8)) });
   };
   const abs = () => new URL(url, window.location.origin).toString();
-  const save = () => {
-    setPos(null);
-    if (status === "ready" && !user) return openLogin(loginHref);
-    setSaved((v) => !v);
-    start(async () => {
-      const res = await bookmark(p.id);
-      if (res.error === "unauthorized") return openLogin(loginHref);
-      if (typeof res.saved === "boolean") {
-        setSaved(res.saved);
-        toast(res.saved ? community.saved : community.save);
-        if (res.saved) feedHistory.engaged({ id: p.id, cat: p.categorySlug, author: p.author?.id ?? null });
-        loadCommunity(p.id, true);
-      }
-    });
-  };
   const copy = async () => {
     setPos(null);
     try {
@@ -184,9 +176,6 @@ function CardMenu({
       {pos &&
         createPortal(
           <div ref={menu} role="menu" style={{ top: pos.top, left: pos.left, width: Math.min(272, window.innerWidth - 16) }} className="animate-menu-in fixed z-[70] rounded-2xl border border-border bg-card p-1.5 shadow-float">
-            <button type="button" role="menuitem" onClick={save} className={item}>
-              <Bookmark className={cn("size-[18px]", saved && "fill-current")} /> {saved ? community.saved : community.save}
-            </button>
             <button type="button" role="menuitem" onClick={copy} className={item}>
               <Link2 className="size-[18px]" /> {community.copyLink}
             </button>
@@ -237,7 +226,8 @@ export function FeedCard({
   const self = useRef<HTMLElement>(null);
   const n = (v: number) => formatNumber(v, locale);
   const preview = p.preview || p.excerpt || "";
-  const long = preview.length > 280 || preview.split("\n").length > 5;
+  const short = clip(preview);
+  const long = short.length < preview.length;
   const who = { id: p.id, cat: p.categorySlug, author: p.author?.id ?? null };
 
   // Counts as "seen" once most of the card stays on screen for a moment (feed personalisation).
@@ -264,7 +254,7 @@ export function FeedCard({
   }, [p.id]);
 
   return (
-    <article ref={self} className="overflow-hidden rounded-2xl border border-border bg-card shadow-soft">
+    <article ref={self} data-post={p.id} className="overflow-hidden rounded-2xl border border-border bg-card shadow-soft">
       <header className="flex items-center gap-2.5 px-4 pt-3 sm:px-4">
         {p.author ? (
           <Link href={profileHref(locale, p.author)} className="shrink-0">
@@ -284,7 +274,7 @@ export function FeedCard({
           <span className="mt-0.5 flex min-w-0 items-center gap-1.5 text-[13px] text-muted-foreground">
             {p.publishedAt && (
               <Link href={url} className="shrink-0 hover:underline">
-                <time dateTime={p.publishedAt}>{formatDate(p.publishedAt, locale)}</time>
+                <FeedTime date={p.publishedAt} locale={locale} />
               </Link>
             )}
             {p.categoryName && (
@@ -302,7 +292,7 @@ export function FeedCard({
           </span>
         </div>
         <div className="-mr-1.5 flex shrink-0 items-center">
-          <CardMenu p={p} url={url} locale={locale} loginHref={loginHref} labels={labels} community={community} onHide={onHide} />
+          <CardMenu p={p} url={url} locale={locale} labels={labels} community={community} onHide={onHide} />
           <button type="button" onClick={() => onHide(false)} aria-label={labels.hide} title={labels.hide} className="grid size-9 place-items-center rounded-full text-muted-foreground transition hover:bg-foreground/[0.06] hover:text-foreground">
             <X className="size-5" />
           </button>
@@ -317,12 +307,17 @@ export function FeedCard({
         </Link>
         {preview && (
           <div lang={p.locale} className="mt-1.5 text-[15px] leading-relaxed text-foreground/85">
-            <p className={cn("whitespace-pre-line", !open && "line-clamp-4")}>{preview}</p>
-            {long && !open && (
-              <button type="button" onClick={() => setOpen(true)} className="mt-0.5 font-semibold text-foreground hover:underline">
-                {labels.seeMore}
-              </button>
-            )}
+            <p className="whitespace-pre-line">
+              {open || !long ? preview : short}
+              {long && !open && (
+                <>
+                  {"… "}
+                  <button type="button" onClick={() => setOpen(true)} className="font-semibold text-foreground hover:underline">
+                    {labels.seeMore}
+                  </button>
+                </>
+              )}
+            </p>
             {open && (
               <Link href={url} className="mt-2 inline-block font-semibold text-primary hover:underline">
                 {labels.readFull} →
@@ -346,6 +341,7 @@ export function FeedCard({
           lazy
           onComment={() => setComments((v) => !v)}
           onEngage={() => feedHistory.engaged(who)}
+          onSave={() => feedHistory.engaged(who)}
         />
       </div>
 

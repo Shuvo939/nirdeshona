@@ -22,8 +22,33 @@ export type FeedLabels = FeedCardLabels & {
   undo: string;
 };
 type Sort = "foryou" | "latest" | "popular";
+type Signals = ReturnType<typeof feedHistory.signals>;
 
 const newSeed = () => Math.random().toString(36).slice(2, 10);
+
+/*
+ * Coming back (browser Back) to a feed shows it exactly as it was left: same posts, same order,
+ * same place. The state lives in sessionStorage; Back is recognised by the popstate that comes
+ * just before the feed mounts again.
+ */
+type Saved = { sort: Sort; cat: string | null; items: FeedPost[]; more: boolean; seed: string; frozen: Signals | null; hidden: Record<string, boolean>; y: number; anchor: string | null; off: number; at: number };
+let popped = false; // set by Back/Forward, cleared by any click (a new navigation) or once used
+if (typeof window !== "undefined") {
+  window.addEventListener("popstate", () => (popped = true));
+  document.addEventListener("click", () => (popped = false), true);
+}
+const KEEP = 30 * 60_000;
+const storeKey = (k: string) => `nd.feedstate.${k}`;
+function readSaved(key: string): Saved | null {
+  if (typeof window === "undefined" || !popped) return null;
+  popped = false;
+  try {
+    const s = JSON.parse(sessionStorage.getItem(storeKey(key)) ?? "null") as Saved | null;
+    return s && Date.now() - s.at < KEEP && Array.isArray(s.items) ? s : null;
+  } catch {
+    return null;
+  }
+}
 
 /**
  * The blog feed. "For you" (default) is ranked for this reader from their own history and, when
@@ -40,7 +65,13 @@ export function BlogFeed({
   loginHref,
   signupHref,
   top,
+  author,
+  stateKey,
 }: {
+  /** A member's profile: only their posts, newest first, no tabs or topics. */
+  author?: string;
+  /** Where this feed keeps its state for Back (one per page: blog language, profile). */
+  stateKey: string;
   locale: Locale;
   initial: FeedPost[];
   initialMore: boolean;
@@ -51,17 +82,18 @@ export function BlogFeed({
   signupHref: string;
   top?: React.ReactNode;
 }) {
-  const [sort, setSort] = useState<Sort>("foryou");
-  const [cat, setCat] = useState<string | null>(null);
-  const [items, setItems] = useState(initial);
-  const [more, setMore] = useState(initialMore);
+  const [restored] = useState(() => readSaved(stateKey));
+  const [sort, setSort] = useState<Sort>(restored?.sort ?? (author ? "latest" : "foryou"));
+  const [cat, setCat] = useState<string | null>(restored?.cat ?? null);
+  const [items, setItems] = useState(restored?.items ?? initial);
+  const [more, setMore] = useState(restored?.more ?? initialMore);
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState(false);
-  const [hidden, setHidden] = useState<Record<string, boolean>>({});
+  const [hidden, setHidden] = useState<Record<string, boolean>>(restored?.hidden ?? {});
   const req = useRef(0);
-  const seed = useRef(newSeed());
+  const seed = useRef(restored?.seed ?? newSeed());
   // Signals are frozen when a list starts, so later pages come from the same ranking (no skipped posts).
-  const frozen = useRef<ReturnType<typeof feedHistory.signals> | null>(null);
+  const frozen = useRef<Signals | null>(restored?.frozen ?? null);
   const end = useRef<HTMLDivElement>(null);
 
   const load = useCallback(
@@ -81,6 +113,7 @@ export function BlogFeed({
         } else {
           const qs = new URLSearchParams({ locale, sort: opts.sort, offset: String(opts.offset) });
           if (opts.cat) qs.set("cat", opts.cat);
+          if (author) qs.set("author", author);
           res = await fetch(`/api/blog/feed?${qs}`);
         }
         if (!res.ok) throw new Error(String(res.status));
@@ -94,13 +127,68 @@ export function BlogFeed({
         if (id === req.current) setBusy(false);
       }
     },
-    [locale],
+    [locale, author],
   );
 
-  // The cached first page is the same for everyone; swap in this reader's own order right away.
+  // The cached first page is the same for everyone; swap in this reader's own order right away —
+  // unless the reader came Back, then the feed is put back where they left it.
   useEffect(() => {
-    queueMicrotask(() => void load({ sort: "foryou", cat: null, offset: 0, replace: true }));
-  }, [load]);
+    if (restored) {
+      // Put the post that was at the top back at the same height; cards above may still be
+      // settling (counts, pictures), so keep re-aligning for a moment unless the reader scrolls.
+      let stop = false;
+      const halt = () => (stop = true);
+      const opts = { passive: true, once: true } as const;
+      window.addEventListener("wheel", halt, opts);
+      window.addEventListener("touchstart", halt, opts);
+      window.addEventListener("keydown", halt, { once: true });
+      const align = () => {
+        const el = restored.anchor ? document.querySelector<HTMLElement>(`[data-post="${restored.anchor}"]`) : null;
+        const target = el ? window.scrollY + el.getBoundingClientRect().top - restored.off : restored.y;
+        if (Math.abs(window.scrollY - target) > 1) window.scrollTo(0, target);
+      };
+      const timers = [0, 60, 150, 300, 500, 800, 1200, 1800].map((ms) => window.setTimeout(() => !stop && align(), ms));
+      timers.push(window.setTimeout(() => (settling.current = false), 1900));
+      return () => {
+        timers.forEach((x) => window.clearTimeout(x));
+        window.removeEventListener("wheel", halt);
+        window.removeEventListener("touchstart", halt);
+        window.removeEventListener("keydown", halt);
+      };
+    }
+    if (!author) queueMicrotask(() => void load({ sort: "foryou", cat: null, offset: 0, replace: true }));
+  }, [load, restored, author]);
+
+  // Keep the state for Back: on every change and, lightly, while scrolling.
+  const settling = useRef(!!restored); // no saving while a restored feed is being put back in place
+  const snap = useRef<Omit<Saved, "y" | "anchor" | "off" | "at">>(null);
+  useEffect(() => {
+    snap.current = { sort, cat, items, more, seed: seed.current, frozen: frozen.current, hidden };
+  }, [sort, cat, items, more, hidden]);
+  useEffect(() => {
+    let t: number | undefined;
+    const save = () => {
+      if (!snap.current || settling.current) return;
+      try {
+        // The first post still on screen, and where it sits: restoring by post survives height changes.
+        const top = [...document.querySelectorAll<HTMLElement>("[data-post]")].find((el) => el.getBoundingClientRect().bottom > 72);
+        const saved: Saved = { ...snap.current, frozen: frozen.current, y: window.scrollY, anchor: top?.dataset.post ?? null, off: top?.getBoundingClientRect().top ?? 0, at: Date.now() };
+        sessionStorage.setItem(storeKey(stateKey), JSON.stringify(saved));
+      } catch {
+        /* storage full or blocked */
+      }
+    };
+    const onScroll = () => {
+      window.clearTimeout(t);
+      t = window.setTimeout(save, 150);
+    };
+    save();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => {
+      window.clearTimeout(t);
+      window.removeEventListener("scroll", onScroll);
+    };
+  }, [stateKey, items, sort, cat, hidden, more]);
 
   const choose = (next: { sort?: Sort; cat?: string | null }) => {
     const s = next.sort ?? sort;
@@ -163,6 +251,7 @@ export function BlogFeed({
   return (
     <div className="flex min-w-0 flex-col gap-4">
       {top}
+      {!author && (
       <div className="flex flex-col gap-3">
         <div role="tablist" className="inline-flex w-fit gap-1 rounded-full bg-foreground/[0.05] p-1">
           {tab("foryou", Wand2, labels.forYou)}
@@ -176,6 +265,7 @@ export function BlogFeed({
           </div>
         )}
       </div>
+      )}
 
       <div className={cn("flex flex-col gap-4 transition-opacity", busy && items.length > 0 && "opacity-70")} aria-busy={busy}>
         {items.map((p) =>

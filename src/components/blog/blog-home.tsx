@@ -10,6 +10,7 @@ import { profileHref } from "@/lib/profile/link";
 import { href } from "@/lib/utils";
 
 import { BlogFeed } from "./feed";
+import { feedLabels } from "./feed-labels";
 import { postHref } from "@/components/blog/feed-post";
 
 type Category = { id: string; slug: string; nameBn: string; nameEn: string };
@@ -28,7 +29,6 @@ export async function BlogHome({ locale, sectionId, categories, counts }: { loca
   ]);
   const n = (v: number) => formatNumber(v, locale);
   const topics = categories.map((c) => ({ slug: c.slug, name: pick(c, "name", locale) }));
-  const cardLabels = { read: F.read, minutes: t.section.minutes, team: F.team, seeMore: F.seeMore, readFull: F.readFull, options: F.options, hide: F.hide, showLess: F.showLess, report: F.report, photos: F.photos };
   const blogPath = href(locale, "/blog");
   const loginHref = `${href(locale, "/login")}?next=${encodeURIComponent(blogPath)}`;
 
@@ -122,12 +122,12 @@ export async function BlogHome({ locale, sectionId, categories, counts }: { loca
       {/* middle: the feed */}
       <div className="mx-auto w-full max-w-2xl min-w-0">
         <BlogFeed
+          stateKey={`blog-${locale}`}
           locale={locale}
           initial={first.slice(0, 10).map((p) => toFeedPost(p, locale))}
           initialMore={first.length > 10}
           topics={topics}
-          labels={{ ...cardLabels, forYou: F.forYou, latest: F.latest, popular: F.popular, all: F.all, loadMore: F.loadMore, loading: F.loading, empty: F.empty, error: F.error, hidden: F.hidden, undo: F.undo }}
-          community={{ ...t.community, copyLink: t.ui.copyLink }}
+          {...feedLabels(t)}
           loginHref={loginHref}
           signupHref={href(locale, "/signup")}
           top={
