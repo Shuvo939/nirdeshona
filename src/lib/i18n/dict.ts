@@ -329,7 +329,7 @@ const bn = {
     fields: { photo: "ছবি", bio: "নিজের সম্পর্কে", institution: "শিক্ষাপ্রতিষ্ঠান", level: "শ্রেণি", district: "জেলা", interests: "আগ্রহ" },
     continueTitle: "যেখানে থেমেছিলেন", continueExam: "পরীক্ষা চলছে", continueCourse: "কোর্স চালিয়ে যান", nothingToContinue: "এখনো কিছু শুরু করেননি — নিচের প্রস্তাবনা থেকে শুরু করুন।",
     forYou: "আপনার জন্য", forYouExams: "আপনার শ্রেণির পরীক্ষা", latestIn: "নতুন লেখা",
-    nav: { overview: "সারসংক্ষেপ", points: "পয়েন্ট", courses: "কোর্স", results: "ফলাফল", certificates: "সার্টিফিকেট", saved: "সংরক্ষিত", activity: "কার্যক্রম", notifications: "নোটিফিকেশন", comments: "মন্তব্য", notes: "নোট", trash: "ট্র্যাশ" },
+    nav: { overview: "সারসংক্ষেপ", points: "পয়েন্ট", courses: "কোর্স", results: "ফলাফল", certificates: "সার্টিফিকেট", saved: "সংরক্ষিত", activity: "কার্যক্রম", notifications: "নোটিফিকেশন", comments: "মন্তব্য", notes: "নোট", trash: "ট্র্যাশ", plan: "প্ল্যান" },
     pages: { notificationsText: "উত্তর, ফলাফল আর সাইটের খবর — সব এক জায়গায়।", coursesText: "যে কোর্সগুলোতে ভর্তি হয়েছেন, অগ্রগতি আর পছন্দের তালিকা।", resultsText: "দেওয়া সব পরীক্ষা, নম্বর আর অনুশীলনের অগ্রগতি।", certificatesText: "শেষ করা কোর্সের সার্টিফিকেট — দেখুন, ডাউনলোড বা শেয়ার করুন।", savedText: "পরে পড়ার জন্য রাখা লেখা।", commentsText: "আপনার করা মন্তব্যগুলো, যেখানে করেছেন সেখানে যাওয়ার লিংকসহ।", all: "সব", unread: "না-পড়া", seeAll: "সব দেখুন", none: "এখানে এখনো কিছু নেই।",
       kinds: { comment_reply: "উত্তর", result_ready: "ফলাফল", message: "বার্তা", system: "সাইট", reminder: "রিমাইন্ডার" },
       markRead: "পড়া হয়েছে", remove: "সরান", clearRead: "পড়াগুলো মুছুন", today: "আজ", yesterday: "গতকাল", earlier: "আগে",
@@ -357,6 +357,15 @@ const bn = {
     restored: "ফিরিয়ে আনা হয়েছে", purged: "চিরতরে মুছে ফেলা হয়েছে", emptied: "ট্র্যাশ খালি করা হয়েছে", failed: "কাজটি করা গেল না, আবার চেষ্টা করুন",
     daysLeft: "{n} দিন বাকি", lastDay: "আজই শেষ দিন", by: "মুছেছেন", none: "কিছু নেই", noMatch: "কিছু মেলেনি।",
     note: "ট্র্যাশের জিনিস ৩০ দিন পর নিজে থেকেই চিরতরে মুছে যায়।",
+  },
+  plan: {
+    title: "আমার প্ল্যান", text: "আপনার প্ল্যান, এ সময়ে কতটুকু ব্যবহার করেছেন আর কী কী পাচ্ছেন।",
+    current: "বর্তমান প্ল্যান", free: "ফ্রি", until: "{d} পর্যন্ত", noEnd: "মেয়াদ শেষ হবে না", trial: "ট্রায়াল", scholarship: "বৃত্তি", granted: "উপহার",
+    usage: "ব্যবহার", today: "আজ", month: "এই মাসে", total: "মোট", of: "{used} / {limit}", unlimited: "সীমাহীন", left: "{n}টি বাকি", none: "শেষ",
+    credits: "অতিরিক্ত ক্রেডিট: {n}", resets: "প্রতিদিন রাত ১২টায় (বাংলাদেশ সময়) নতুন করে শুরু হয়।",
+    plans: "প্ল্যানগুলো", perMonth: "/মাস", perYear: "/বছর", once: "এককালীন", yours: "আপনার প্ল্যান",
+    soon: "পেমেন্ট শিগগিরই চালু হবে। এখন প্রিমিয়াম চাইলে আমাদের সাথে যোগাযোগ করুন।", contact: "যোগাযোগ করুন",
+    included: "যা যা পাবেন", notIncluded: "নেই", later: "শিগগিরই",
   },
   dash: {
     certs: {
@@ -1679,7 +1688,7 @@ const en: Dict = {
     fields: { photo: "Photo", bio: "About you", institution: "School / institution", level: "Class", district: "District", interests: "Interests" },
     continueTitle: "Pick up where you left off", continueExam: "Exam in progress", continueCourse: "Continue course", nothingToContinue: "Nothing started yet — begin with a suggestion below.",
     forYou: "For you", forYouExams: "Exams for your class", latestIn: "New articles",
-    nav: { overview: "Overview", points: "Points", courses: "Courses", results: "Results", certificates: "Certificates", saved: "Saved", activity: "Activity", notifications: "Notifications", comments: "Comments", notes: "Notes", trash: "Trash" },
+    nav: { overview: "Overview", points: "Points", courses: "Courses", results: "Results", certificates: "Certificates", saved: "Saved", activity: "Activity", notifications: "Notifications", comments: "Comments", notes: "Notes", trash: "Trash", plan: "Plan" },
     pages: { notificationsText: "Replies, results and site news — all in one place.", coursesText: "Courses you joined, your progress and your wishlist.", resultsText: "Every exam you took, your scores and practice progress.", certificatesText: "Certificates for finished courses — view, download or share.", savedText: "Articles you kept to read later.", commentsText: "Comments you wrote, with links back to where you wrote them.", all: "All", unread: "Unread", seeAll: "See all", none: "Nothing here yet.",
       kinds: { comment_reply: "Replies", result_ready: "Results", message: "Messages", system: "Site", reminder: "Reminders" },
       markRead: "Mark read", remove: "Remove", clearRead: "Clear read", today: "Today", yesterday: "Yesterday", earlier: "Earlier",
@@ -1707,6 +1716,15 @@ const en: Dict = {
     restored: "Restored", purged: "Deleted forever", emptied: "Trash emptied", failed: "That didn't work — please try again",
     daysLeft: "{n} days left", lastDay: "Last day", by: "by", none: "Nothing", noMatch: "Nothing matches.",
     note: "Items in the trash are deleted for good after 30 days.",
+  },
+  plan: {
+    title: "My plan", text: "Your plan, how much you've used this period and what's included.",
+    current: "Current plan", free: "Free", until: "Until {d}", noEnd: "No end date", trial: "Trial", scholarship: "Scholarship", granted: "Gift",
+    usage: "Usage", today: "today", month: "this month", total: "in total", of: "{used} / {limit}", unlimited: "Unlimited", left: "{n} left", none: "Used up",
+    credits: "Extra credits: {n}", resets: "Daily limits reset at midnight, Bangladesh time.",
+    plans: "Plans", perMonth: "/month", perYear: "/year", once: "one-time", yours: "Your plan",
+    soon: "Payments are coming soon. For premium now, please contact us.", contact: "Contact us",
+    included: "What's included", notIncluded: "Not included", later: "Coming soon",
   },
   dash: {
     certs: {

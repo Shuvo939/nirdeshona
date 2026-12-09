@@ -1,0 +1,31 @@
+/*
+ * The features plans can limit. `free` is the limit when no plan row says otherwise
+ * (null = unlimited, 0 = not included). `live` features are enforced today and shown to users;
+ * the rest are declared for the premium steps (18, 19) so plans can be prepared ahead.
+ */
+
+export type Period = "day" | "month" | "total";
+
+export type FeatureDef = { period: Period; free: number | null; live: boolean; bn: string; en: string };
+
+export const FEATURES = {
+  "exam.custom": { period: "day", free: 30, live: true, bn: "নিজের কুইজ বানানো", en: "Build-your-own quizzes" },
+  "ai.tutor": { period: "day", free: 0, live: false, bn: "এআই টিউটর", en: "AI tutor" },
+  "ai.pdf": { period: "month", free: 0, live: false, bn: "পিডিএফ সহকারী", en: "PDF assistant" },
+  "ai.summary": { period: "month", free: 0, live: false, bn: "নোটের সারাংশ", en: "Note summaries" },
+  "ai.questions": { period: "month", free: 0, live: false, bn: "প্রশ্ন তৈরি", en: "Question generator" },
+  "ai.writing": { period: "month", free: 0, live: false, bn: "লিখিত উত্তর যাচাই", en: "Written-answer checking" },
+} satisfies Record<string, FeatureDef>;
+
+export type Feature = keyof typeof FEATURES;
+export const FEATURE_KEYS = Object.keys(FEATURES) as Feature[];
+export const isFeature = (k: string): k is Feature => k in FEATURES;
+
+const DHAKA_MS = 6 * 3600_000;
+
+/** The counter bucket for now: "2026-12-09" (day, Dhaka time), "2026-12" (month) or "all". */
+export function periodKey(period: Period, now = Date.now()): string {
+  if (period === "total") return "all";
+  const d = new Date(now + DHAKA_MS).toISOString();
+  return period === "day" ? d.slice(0, 10) : d.slice(0, 7);
+}

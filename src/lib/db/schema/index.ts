@@ -6,3 +6,4 @@ export * from "./course";
 export * from "./exercise";
 export * from "./blog";
 export * from "./points";
+export * from "./plans";

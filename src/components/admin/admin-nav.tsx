@@ -1,6 +1,6 @@
 "use client";
 
-import { Activity, BookOpenText, NotebookPen, PenLine, ChartNoAxesColumn, Flag, Inbox, MessageSquare, ClipboardList, FileText, FolderTree, Gauge, GraduationCap, Images, ListChecks, Puzzle, Quote, Trash2, UserCog, type LucideIcon } from "lucide-react";
+import { Activity, BookOpenText, NotebookPen, PenLine, ChartNoAxesColumn, Flag, Inbox, MessageSquare, ClipboardList, FileText, FolderTree, Gauge, GraduationCap, Images, ListChecks, Puzzle, Quote, Trash2, UserCog, Gem, type LucideIcon } from "lucide-react";
 import Link from "@/components/ui/link";
 import { usePathname } from "next/navigation";
 import { TINTS } from "@/lib/content/tint";
@@ -28,6 +28,7 @@ export function AdminNav({ base, canContent, canAdmin, canOwner = false }: { bas
     { href: "/courses", label: "Courses", icon: GraduationCap, show: true },
     { href: "/review", label: "Teacher review", icon: ClipboardList, show: true },
     { href: "/users", label: "Users", icon: UserCog, show: canAdmin },
+    { href: "/plans", label: "Plans & limits", icon: Gem, show: canAdmin },
     { href: "/activity", label: "Activity", icon: Activity, show: canAdmin },
     { href: "/usage", label: "Usage & billing", icon: ChartNoAxesColumn, show: canOwner },
   ];

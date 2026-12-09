@@ -1,8 +1,9 @@
 import "server-only";
 
-import { and, count, eq, gt, sql, type SQL } from "drizzle-orm";
+import { eq, sql, type SQL } from "drizzle-orm";
 
 import { db } from "@/lib/db";
+import { entitlement, recordUse } from "@/lib/plans";
 import { examQuestions, exams, subjects } from "@/lib/db/schema";
 
 import { ExamError, startAttempt } from "./service";
@@ -29,7 +30,6 @@ export const CUSTOM_TOTAL_MAX = 240;
 export const CUSTOM_SOURCES = ["all", "unseen", "mistakes", "saved"] as const;
 export const CUSTOM_DIFFICULTIES = ["easy", "medium", "hard"] as const;
 /* Seconds per question; 0 = no timer (a generous limit is still set, the server clock decides). */
-const DAILY_LIMIT = 30;
 
 export type CustomSource = (typeof CUSTOM_SOURCES)[number];
 export type CustomQuizInput = {
@@ -141,12 +141,8 @@ export async function pickQuestions(userId: string, input: Omit<CustomQuizInput,
 }
 
 export async function createCustomQuiz(userId: string, input: CustomQuizInput) {
-  const since = new Date(Date.now() - 86_400_000);
-  const [{ n: today }] = await db
-    .select({ n: count() })
-    .from(exams)
-    .where(and(eq(exams.custom, true), eq(exams.createdBy, userId), gt(exams.createdAt, since)));
-  if (today >= DAILY_LIMIT) throw new ExamError("max_attempts", "daily custom quiz limit");
+  // Daily allowance from the user's plan (lib/plans: Free = 30 a day, plus any credits).
+  if (!(await entitlement(userId, "exam.custom")).allowed) throw new ExamError("max_attempts", "daily custom quiz limit");
 
   const picked = await pickQuestions(userId, input);
   if (picked.length < Math.min(3, input.count)) throw new ExamError("invalid", "not enough questions");
@@ -179,5 +175,6 @@ export async function createCustomQuiz(userId: string, input: CustomQuizInput) {
     })
     .returning();
   await db.insert(examQuestions).values(picked.map((q, sort) => ({ examId: exam.id, questionId: q.id, sort })));
+  await recordUse(userId, "exam.custom");
   return startAttempt(exam.id, userId);
 }

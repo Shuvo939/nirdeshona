@@ -211,6 +211,13 @@
       "when": 1796799379759,
       "tag": "0029_recycle_bin",
       "breakpoints": true
+    },
+    {
+      "idx": 30,
+      "version": "7",
+      "when": 1796800126784,
+      "tag": "0030_plans",
+      "breakpoints": true
     }
   ]
 }

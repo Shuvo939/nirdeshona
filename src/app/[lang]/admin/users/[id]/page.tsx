@@ -5,6 +5,7 @@ import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
 
 import { BadgeManager } from "@/components/admin/badge-manager";
+import { PlanManager } from "@/components/admin/plan-manager";
 import { RevokeSession, UserManage } from "@/components/admin/user-manage";
 import { Badge } from "@/components/admin/ui";
 import { UserAvatar } from "@/components/ui/user-avatar";
@@ -12,6 +13,7 @@ import { getUserDetail } from "@/lib/admin/users";
 import { requireRole, roleAtLeast } from "@/lib/auth/session";
 import { formatDate, formatNumber, isLocale } from "@/lib/i18n/config";
 import { awardedBadges } from "@/lib/points";
+import { entitlements, listPlans, planHistory } from "@/lib/plans";
 import { profileHref } from "@/lib/profile/link";
 import { publicUrl } from "@/lib/storage/url";
 
@@ -47,6 +49,8 @@ export default async function UserDetail({ params }: PageProps<"/[lang]/admin/us
   if (!d) notFound();
   const { user: u, profile: p } = d;
   const badges = await awardedBadges(u.id).catch(() => []);
+  const [ent, allPlans, history] = await Promise.all([entitlements(u.id), listPlans(), planHistory(u.id)]);
+  const nowMs = new Date().getTime();
   const base = `/${lang}/admin/users`;
   // Super admins are managed in the database only.
   const canEdit = u.role !== "super_admin" && (me.role === "super_admin" || !roleAtLeast(u.role, "admin"));
@@ -120,9 +124,29 @@ export default async function UserDetail({ params }: PageProps<"/[lang]/admin/us
       </div>
 
       <div className="grid gap-4 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]">
-        <Section title="Manage account">
-          <UserManage id={u.id} name={u.name} email={u.email} role={u.role} banned={u.banned} verified={u.emailVerified} note={u.staffNote} self={u.id === me.id} canEdit={canEdit} listHref={base} />
-        </Section>
+        <div className="flex min-w-0 flex-col gap-4">
+          <Section title="Manage account">
+            <UserManage id={u.id} name={u.name} email={u.email} role={u.role} banned={u.banned} verified={u.emailVerified} note={u.staffNote} self={u.id === me.id} canEdit={canEdit} listHref={base} />
+          </Section>
+          <Section title="Plan & credits">
+            <PlanManager
+              userId={u.id}
+              current={ent.plan ? `${ent.plan.nameEn}${ent.sub?.endsAt ? ` (until ${en(ent.sub.endsAt)})` : ""}` : "Free"}
+              plans={allPlans.map((x) => ({ id: x.id, name: x.nameEn, active: x.active }))}
+              usage={ent.rows}
+              subs={history.subs.map(({ sub, planName }) => ({
+                id: sub.id,
+                plan: planName,
+                status: sub.status,
+                source: sub.source,
+                startsAt: sub.startsAt.toISOString(),
+                endsAt: sub.endsAt?.toISOString() ?? null,
+                note: sub.note,
+                running: ["active", "trialing"].includes(sub.status) && (!sub.endsAt || sub.endsAt.getTime() > nowMs),
+              }))}
+            />
+          </Section>
+        </div>
 
         <div className="flex min-w-0 flex-col gap-4">
           <Section title="Profile">
