@@ -71,6 +71,7 @@ export async function headerKit(locale: Locale) {
     { href: href(locale, "/tools/cgpa-calculator"), label: T.cgpa.short, desc: T.cgpa.text, glyph: "cgpa" },
     { href: href(locale, "/tools/word-counter"), label: T.words.short, desc: T.words.text, glyph: "words" },
     { href: href(locale, "/tools/stopwatch-timer"), label: T.clock.short, desc: T.clock.text, glyph: "clock" },
+    { href: href(locale, "/tools/typing-practice"), label: T.typing.short, desc: T.typing.text, glyph: "typing" },
     { href: href(locale, "/study"), label: N.study, desc: N.studyDesc, glyph: "study" },
   ];
   const topics = drawer.filter((d) => !RESOURCE_SLUGS.has(d.slug) && d.slug !== "blog");
