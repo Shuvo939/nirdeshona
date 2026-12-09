@@ -10,6 +10,7 @@ import { formatNumber, type Locale } from "@/lib/i18n/config";
 import type { Dict } from "@/lib/i18n/dict";
 import { cn } from "@/lib/utils";
 
+import { useChat } from "./chat-dock";
 import { PushSwitch } from "./push-prompt";
 
 type L = Dict["messages"];
@@ -17,6 +18,7 @@ type L = Dict["messages"];
 /** "Message" button on tutor pages, profiles and tuition applicants: opens (or starts) the conversation. */
 export function MessageButton({ to, locale, L, signedIn, className, compact, primary }: { to: string; locale: Locale; L: L; signedIn: boolean; className?: string; compact?: boolean; primary?: boolean }) {
   const router = useRouter();
+  const chat = useChat();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   return (
@@ -29,7 +31,11 @@ export function MessageButton({ to, locale, L, signedIn, className, compact, pri
           setBusy(true);
           setError(null);
           const r = await openConversation(to, locale).catch(() => ({ error: L.errors.error }) as { error: string });
-          if ("ok" in r && r.ok) router.push(`/${locale}/messages/${r.id}`);
+          if ("ok" in r && r.ok) {
+            setBusy(false);
+            if (chat) chat.openChat(r.id);
+            else router.push(`/${locale}/messages/${r.id}`);
+          }
           else {
             setBusy(false);
             setError((r as { error: string }).error);

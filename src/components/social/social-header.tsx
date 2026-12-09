@@ -88,7 +88,7 @@ export async function SocialHeader({ locale }: { locale: Locale }) {
           </div>
         </div>
       </header>
-      <SocialTabBar locale={locale} labels={tabs} menu={menu} />
+      <SocialTabBar locale={locale} labels={tabs} messages={t.messages.title} menu={menu} />
       <SearchDialog locale={locale} labels={searchLabels} quick={quickLinks} />
     </>
   );

@@ -238,7 +238,7 @@ export async function SiteTabBar({ locale }: { locale: Locale }) {
   return (
     <MemberTabBar
       locale={locale}
-      labels={{ home: M.home, exams: M.exams, review: M.review, feed: M.feed }}
+      labels={{ home: M.home, exams: M.exams, review: M.review, feed: M.feed, messages: t.messages.title }}
       menu={
         <MobileMenu
           locale={locale}

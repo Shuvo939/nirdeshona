@@ -4,6 +4,8 @@ import { BookOpenText, Home, MessageCircleQuestion, UsersRound } from "lucide-re
 import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
 
+import { useAccount } from "@/components/account/account-provider";
+import { MessagesTab } from "@/components/messages/messages-button";
 import Link from "@/components/ui/link";
 import { cn } from "@/lib/utils";
 
@@ -47,14 +49,15 @@ export function SocialTabs({ locale, labels }: { locale: string; labels: Labels 
 }
 
 /** Phones: a fixed tab bar at the bottom (the community has no footer). `menu` is the site menu button. */
-export function SocialTabBar({ locale, labels, menu }: { locale: string; labels: Labels; menu: ReactNode }) {
+export function SocialTabBar({ locale, labels, messages, menu }: { locale: string; labels: Labels; messages: string; menu: ReactNode }) {
   const active = useActive();
+  const { user } = useAccount();
   return (
     <nav
       aria-label={labels.feed}
       className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-background/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-md print:hidden md:hidden"
     >
-      <div className="mx-auto grid h-[3.75rem] max-w-md grid-cols-5">
+      <div className={cn("mx-auto grid h-[3.75rem] max-w-md", user ? "grid-cols-6" : "grid-cols-5")}>
         {SOCIAL_TABS.map((t) => {
           const Ico = TAB_ICONS[t.key];
           const on = active === t.key;
@@ -71,6 +74,7 @@ export function SocialTabBar({ locale, labels, menu }: { locale: string; labels:
             </Link>
           );
         })}
+        <MessagesTab locale={locale === "en" ? "en" : "bn"} label={messages} />
         {menu}
       </div>
     </nav>

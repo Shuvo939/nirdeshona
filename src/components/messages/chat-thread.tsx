@@ -2,7 +2,7 @@
 
 import { ArrowLeft, Ban, BadgeCheck, Check, CheckCheck, EyeOff, Flag, Loader2, MoreVertical, SendHorizontal, ShieldCheck, UserRound } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 
 import { blockMember, hideDirectConversation, markConversationRead, sendDirectMessage } from "@/app/actions/messages";
 import { useLive, useLiveEvent } from "@/components/live/live-provider";
@@ -22,6 +22,17 @@ import { TextHint } from "@/components/moderation/text-hint";
 type L = Dict["messages"];
 type Msg = ThreadMessage & { pending?: boolean };
 type Other = { id: string; name: string; image: string | null; verifiedTutor: boolean; staff: boolean };
+export type ThreadData = {
+  id: string;
+  other: Other;
+  profileHref: string;
+  initial: ThreadMessage[];
+  hasMore: boolean;
+  problem: string | null;
+  iBlocked: boolean;
+  minor: boolean;
+  otherReadAt: string | null;
+};
 
 const GROUP_MS = 5 * 60_000;
 const merge = (a: Msg[], b: Msg[]) => {
@@ -30,7 +41,9 @@ const merge = (a: Msg[], b: Msg[]) => {
 };
 
 /**
- * One conversation, Messenger-style: full screen on phones, the right pane on wide screens.
+ * One conversation, Messenger-style. `page`: full screen on phones, the right pane of /messages on wide
+ * screens. `sheet` and `window`: inside the chat popup (chat-dock.tsx) — full screen on phones, a docked
+ * window on computers; `onBack` / `onClose` / `onChanged` replace page navigation there.
  * New messages, "seen" and typing arrive over the live socket; without it the thread polls slowly.
  */
 export function ChatThread({
@@ -45,6 +58,11 @@ export function ChatThread({
   otherReadAt: readAt,
   locale,
   L,
+  variant = "page",
+  onBack,
+  onClose,
+  onChanged,
+  actions,
 }: {
   id: string;
   other: Other;
@@ -57,6 +75,11 @@ export function ChatThread({
   otherReadAt: string | null;
   locale: Locale;
   L: L;
+  variant?: "page" | "sheet" | "window";
+  onBack?: () => void;
+  onClose?: () => void;
+  onChanged?: () => void;
+  actions?: ReactNode;
 }) {
   const router = useRouter();
   const { connected, send: sendLive } = useLive();
@@ -171,7 +194,8 @@ export function ChatThread({
     await blockMember(other.id, on, locale).catch(() => null);
     setBusy(false);
     setConfirm(false);
-    router.refresh();
+    if (onChanged) onChanged();
+    else router.refresh();
   };
 
   const seenAt = otherReadAt ? new Date(otherReadAt).getTime() : 0;
@@ -181,14 +205,28 @@ export function ChatThread({
   const menuItem = "flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-sm font-medium transition hover:bg-muted";
 
   return (
-    <div className="fixed inset-0 z-50 flex h-dvh flex-col bg-card md:static md:z-auto md:h-full md:overflow-hidden md:rounded-3xl md:shadow-soft">
+    <div
+      className={cn(
+        "flex flex-col bg-card",
+        variant === "page" && "fixed inset-0 z-50 h-dvh md:static md:z-auto md:h-full md:overflow-hidden md:rounded-3xl md:shadow-soft",
+        variant !== "page" && "h-full min-h-0 overflow-hidden",
+      )}
+    >
       {/* Top bar */}
-      <header className="flex items-center gap-2 border-b border-border px-2 py-2 sm:px-3">
-        <Link href={`/${locale}/messages`} aria-label={L.back} className="grid size-10 shrink-0 place-items-center rounded-full hover:bg-muted md:hidden">
-          <ArrowLeft className="size-5" />
-        </Link>
-        <Link href={profileHref} className="flex min-w-0 flex-1 items-center gap-3 rounded-2xl px-1.5 py-1 hover:bg-muted/60">
-          <UserAvatar name={other.name} image={other.image} className="size-10" />
+      <header className={cn("flex items-center gap-1.5 border-b border-border", variant === "window" ? "px-1.5 py-1.5" : "px-2 py-2 sm:px-3")}>
+        {onBack ? (
+          <button type="button" onClick={onBack} aria-label={L.back} className="grid size-10 shrink-0 place-items-center rounded-full hover:bg-muted">
+            <ArrowLeft className="size-5" />
+          </button>
+        ) : (
+          variant === "page" && (
+            <Link href={`/${locale}/messages`} aria-label={L.back} className="grid size-10 shrink-0 place-items-center rounded-full hover:bg-muted md:hidden">
+              <ArrowLeft className="size-5" />
+            </Link>
+          )
+        )}
+        <Link href={profileHref} className="flex min-w-0 flex-1 items-center gap-2.5 rounded-2xl px-1.5 py-1 hover:bg-muted/60">
+          <UserAvatar name={other.name} image={other.image} className={variant === "window" ? "size-9" : "size-10"} />
           <span className="min-w-0">
             <span className="flex items-center gap-1 truncate font-bold leading-tight">
               <span className="truncate">{other.name}</span>
@@ -213,8 +251,13 @@ export function ChatThread({
                   onClick={async () => {
                     setMenu(false);
                     await hideDirectConversation(id, locale).catch(() => null);
-                    router.push(`/${locale}/messages`);
-                    router.refresh();
+                    if (onClose) {
+                      onClose();
+                      onChanged?.();
+                    } else {
+                      router.push(`/${locale}/messages`);
+                      router.refresh();
+                    }
                   }}
                   className={menuItem}
                 >
@@ -236,6 +279,7 @@ export function ChatThread({
             </>
           )}
         </div>
+        {actions}
       </header>
 
       {/* Messages */}
@@ -245,7 +289,7 @@ export function ChatThread({
           const el = e.currentTarget;
           stick.current = el.scrollHeight - el.scrollTop - el.clientHeight < 80;
         }}
-        className="nd-scroll-thin flex min-h-0 flex-1 flex-col overflow-y-auto bg-background px-3 py-3 sm:px-5"
+        className={cn("nd-scroll-thin flex min-h-0 flex-1 flex-col overflow-y-auto bg-background py-3", variant === "window" ? "px-2.5" : "px-3 sm:px-5")}
         aria-live="polite"
       >
         <p className="mx-auto mb-3 flex max-w-md items-start gap-2 rounded-2xl bg-warning-soft px-3.5 py-2.5 text-xs leading-relaxed">
@@ -271,7 +315,7 @@ export function ChatThread({
           return (
             <div key={m.id} className={cn("flex flex-col", first ? "mt-2.5" : "mt-0.5")}>
               {newDay && <p className="my-3 self-center rounded-full bg-card px-3 py-1 text-xs font-medium text-muted-foreground shadow-soft">{dayLabel(m.at, locale, L)}</p>}
-              <div className={cn("flex max-w-[82%] flex-col sm:max-w-[68%]", m.mine ? "items-end self-end" : "items-start self-start")}>
+              <div className={cn("flex max-w-[82%] flex-col", variant !== "window" && "sm:max-w-[68%]", m.mine ? "items-end self-end" : "items-start self-start")}>
                 <button
                   type="button"
                   disabled={m.mine}
