@@ -37,3 +37,13 @@ export function ReportTutor({ userId, signedIn, label }: { userId: string; signe
     </button>
   );
 }
+
+/** Report any reportable thing (a quiet link with a flag). */
+export function ReportLink({ type, id, signedIn, label }: { type: "user" | "tuition"; id: string; signedIn: boolean; label: string }) {
+  return (
+    <button type="button" onClick={() => openReport({ type, id, signedIn })} className="inline-flex items-center gap-1.5 text-sm text-muted-foreground transition hover:text-danger">
+      <Flag className="size-4" />
+      {label}
+    </button>
+  );
+}

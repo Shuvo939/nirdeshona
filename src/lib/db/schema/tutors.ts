@@ -62,3 +62,59 @@ export const tutorReviews = pgTable(
   },
   (t) => [uniqueIndex().on(t.tutorId, t.userId), index().on(t.tutorId, t.status, t.createdAt)],
 );
+
+/*
+ * Tuition posts (Hire a Teacher): a parent or student describes the tuition they need; verified
+ * tutors apply. The poster's phone is shown only to the poster and to tutors they shortlist; the
+ * phone a tutor gives when applying is shown only to that tutor and the poster.
+ */
+export const tuitionPosts = pgTable(
+  "tuition_posts",
+  {
+    id: uuid().primaryKey().defaultRandom(),
+    authorId: text()
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    status: text().notNull().default("open"), // open | filled | closed | hidden
+    levelSlug: text().notNull(),
+    subjects: text().array().notNull().default(sql`'{}'::text[]`),
+    medium: text().notNull(), // bangla | english_version | english_medium | madrasa
+    mode: text().notNull(), // home | online
+    district: text().notNull(),
+    area: text().notNull().default(""), // neighbourhood only — never a house address
+    students: smallint().notNull().default(1),
+    studentGender: text(), // male | female
+    tutorGender: text().notNull().default("any"), // any | male | female
+    salary: integer().notNull(), // taka per month
+    daysPerWeek: smallint().notNull(),
+    time: text().notNull().default(""),
+    requirements: text().notNull().default(""),
+    phone: text().notNull(), // private
+    applications: integer().notNull().default(0),
+    views: integer().notNull().default(0),
+    expiresAt: timestamp({ withTimezone: true }).notNull(),
+    filledAt: timestamp({ withTimezone: true }),
+    createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index().on(t.status, t.createdAt), index().on(t.district, t.levelSlug), index().on(t.authorId, t.createdAt)],
+);
+
+export const tuitionApplications = pgTable(
+  "tuition_applications",
+  {
+    id: uuid().primaryKey().defaultRandom(),
+    postId: uuid()
+      .notNull()
+      .references(() => tuitionPosts.id, { onDelete: "cascade" }),
+    tutorId: text()
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    message: text().notNull().default(""),
+    phone: text().notNull(), // private: the poster and this tutor only
+    status: text().notNull().default("sent"), // sent | shortlisted | declined | hired | withdrawn
+    createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [uniqueIndex().on(t.postId, t.tutorId), index().on(t.tutorId, t.createdAt)],
+);

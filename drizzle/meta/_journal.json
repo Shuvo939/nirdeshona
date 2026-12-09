@@ -274,6 +274,13 @@
       "when": 1796842327236,
       "tag": "0038_tutors",
       "breakpoints": true
+    },
+    {
+      "idx": 39,
+      "version": "7",
+      "when": 1796844786134,
+      "tag": "0039_tuition",
+      "breakpoints": true
     }
   ]
 }

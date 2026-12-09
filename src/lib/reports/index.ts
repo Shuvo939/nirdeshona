@@ -4,9 +4,9 @@ import { and, count, desc, eq, inArray, max, min, sql, type SQL } from "drizzle-
 import { z } from "zod";
 
 import { db } from "@/lib/db";
-import { articles, categories, comments, courseLessons, courses, documents, exams, forumAnswers, forumGroups, forumThreads, questions, reports, sections, users } from "@/lib/db/schema";
+import { articles, categories, comments, courseLessons, courses, documents, exams, forumAnswers, forumGroups, forumThreads, questions, reports, sections, tuitionPosts, users } from "@/lib/db/schema";
 
-export const REPORT_TYPES = ["article", "comment", "lesson", "course", "exam", "question", "document", "user", "thread", "answer"] as const;
+export const REPORT_TYPES = ["article", "comment", "lesson", "course", "exam", "question", "document", "user", "thread", "answer", "tuition"] as const;
 export type ReportType = (typeof REPORT_TYPES)[number];
 export const REPORT_REASONS = ["spam", "abuse", "misinformation", "wrong_answer", "personal_info", "copyright", "broken", "other"] as const;
 export type ReportReason = (typeof REPORT_REASONS)[number];
@@ -54,6 +54,10 @@ async function targetExists(type: ReportType, id: string, reporterId: string): P
     case "thread": {
       const [t] = await db.select({ a: forumThreads.authorId, s: forumThreads.status }).from(forumThreads).where(eq(forumThreads.id, id));
       return !!t && t.a !== reporterId && (t.s === "open" || t.s === "closed");
+    }
+    case "tuition": {
+      const [p] = await db.select({ a: tuitionPosts.authorId, s: tuitionPosts.status }).from(tuitionPosts).where(eq(tuitionPosts.id, id));
+      return !!p && p.a !== reporterId && p.s !== "hidden";
     }
     case "answer": {
       const [a] = await db.select({ a: forumAnswers.authorId, s: forumAnswers.status }).from(forumAnswers).where(eq(forumAnswers.id, id));
@@ -243,6 +247,17 @@ async function describeTargets(list: { type: ReportType; id: string }[]): Promis
       .where(inArray(forumAnswers.id, ans));
     for (const r of rows)
       out.set(`answer:${r.id}`, { title: r.title, excerpt: r.body.slice(0, 300), link: `/bn/community/questions/${r.threadId}#answer-${r.id}`, author: r.author, status: r.status });
+  }
+
+  const tui = ids("tuition");
+  if (tui.length) {
+    const rows = await db
+      .select({ id: tuitionPosts.id, subjects: tuitionPosts.subjects, requirements: tuitionPosts.requirements, status: tuitionPosts.status, area: tuitionPosts.area, author: users.name })
+      .from(tuitionPosts)
+      .innerJoin(users, eq(users.id, tuitionPosts.authorId))
+      .where(inArray(tuitionPosts.id, tui));
+    for (const r of rows)
+      out.set(`tuition:${r.id}`, { title: `${r.subjects.join(", ")} — ${r.area}`, excerpt: r.requirements.slice(0, 300) || null, link: `/bn/tuition/${r.id}`, author: r.author, status: r.status });
   }
 
   const les = ids("lesson");

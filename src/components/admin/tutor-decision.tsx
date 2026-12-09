@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 
+import { moderateTuition } from "@/app/actions/tuition";
 import { decideTutor, moderateTutorReview } from "@/app/actions/tutors";
 import { canMove, needsReason, type TutorStatus } from "@/lib/tutors/rules";
 
@@ -68,6 +69,44 @@ export function ReviewToggle({ id, status }: { id: string; status: string }) {
       className={btnGhost}
     >
       {status === "hidden" ? "Show" : "Hide"}
+    </button>
+  );
+}
+
+/** Hide a tuition post (with a reason the poster reads) or bring it back as closed. */
+export function TuitionHide({ id, hidden }: { id: string; hidden: boolean }) {
+  const router = useRouter();
+  const [busy, setBusy] = useState(false);
+  const [asking, setAsking] = useState(false);
+  const [reason, setReason] = useState("");
+  const go = async (hide: boolean) => {
+    setBusy(true);
+    await moderateTuition(id, hide, reason).catch(() => null);
+    setBusy(false);
+    setAsking(false);
+    router.refresh();
+  };
+  if (hidden)
+    return (
+      <button type="button" disabled={busy} onClick={() => go(false)} className={btnGhost}>
+        Unhide
+      </button>
+    );
+  return asking ? (
+    <div className="flex w-56 flex-col gap-2">
+      <input value={reason} onChange={(e) => setReason(e.target.value)} placeholder="Reason for the poster" className={input} />
+      <div className="flex gap-2">
+        <button type="button" disabled={busy || !reason.trim()} onClick={() => go(true)} className={btnDanger}>
+          Hide
+        </button>
+        <button type="button" onClick={() => setAsking(false)} className={btnGhost}>
+          Cancel
+        </button>
+      </div>
+    </div>
+  ) : (
+    <button type="button" onClick={() => setAsking(true)} className={btnGhost}>
+      Hide…
     </button>
   );
 }
