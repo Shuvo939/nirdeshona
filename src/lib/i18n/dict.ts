@@ -342,6 +342,12 @@ const bn = {
     certificates: "আমার সার্টিফিকেট", noCerts: "কোনো কোর্স শেষ করলে সার্টিফিকেট এখানে আসবে।", issued: "ইস্যু হয়েছে",
     notifications: "নোটিফিকেশন", noNotifications: "নতুন কোনো নোটিফিকেশন নেই।",
     myComments: "আমার সাম্প্রতিক মন্তব্য", noComments: "এখনো কোনো মন্তব্য করেননি।" },
+  imageEditor: {
+    title: "ছবি সাজান", crop: "ক্রপ", adjust: "সমন্বয়", filters: "ফিল্টার", zoom: "জুম", straighten: "সোজা করুন",
+    rotateLeft: "বাঁয়ে ঘোরান", rotateRight: "ডানে ঘোরান", flip: "উল্টে দিন", brightness: "উজ্জ্বলতা", contrast: "কনট্রাস্ট", saturation: "রঙের গাঢ়তা",
+    reset: "আগের মতো", cancel: "বাতিল", save: "সংরক্ষণ", hint: "টেনে সরান, দুই আঙুল বা মাউস হুইলে জুম করুন",
+    presets: { none: "স্বাভাবিক", vivid: "উজ্জ্বল", warm: "উষ্ণ", cool: "শীতল", mono: "সাদাকালো", fade: "হালকা", noir: "নোয়ার" },
+  },
   dash: {
     certs: {
       count: "সার্টিফিকেট", hours: "শেখার সময়", latest: "সর্বশেষ", lessons: "পাঠ", hoursUnit: "ঘণ্টা", minUnit: "মিনিট",
@@ -1676,6 +1682,12 @@ const en: Dict = {
     certificates: "My certificates", noCerts: "Finish a course to get a certificate here.", issued: "Issued",
     notifications: "Notifications", noNotifications: "No new notifications.",
     myComments: "My recent comments", noComments: "You haven't commented yet." },
+  imageEditor: {
+    title: "Edit photo", crop: "Crop", adjust: "Adjust", filters: "Filters", zoom: "Zoom", straighten: "Straighten",
+    rotateLeft: "Rotate left", rotateRight: "Rotate right", flip: "Mirror", brightness: "Brightness", contrast: "Contrast", saturation: "Saturation",
+    reset: "Reset", cancel: "Cancel", save: "Save", hint: "Drag to move; pinch or scroll to zoom",
+    presets: { none: "Normal", vivid: "Vivid", warm: "Warm", cool: "Cool", mono: "Mono", fade: "Fade", noir: "Noir" },
+  },
   dash: {
     certs: {
       count: "Certificates", hours: "Learning time", latest: "Latest", lessons: "lessons", hoursUnit: "h", minUnit: "min",

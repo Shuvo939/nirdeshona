@@ -3,13 +3,14 @@
 import { Camera, Copy, ExternalLink, Pencil, Trash2 } from "lucide-react";
 import Link from "@/components/ui/link";
 import { useRouter } from "next/navigation";
-import { useRef, useState, useTransition } from "react";
+import { useCallback, useRef, useState, useTransition } from "react";
 
 import { saveProfile, setAvatar } from "@/app/actions/account";
 import type { ActionState } from "@/lib/auth/action";
 import { fieldClass, PasswordInput } from "@/components/auth/auth-form";
 import { authClient } from "@/lib/auth/client";
 import type { Dict } from "@/lib/i18n/dict";
+import { ImageEditor } from "@/components/ui/image-editor";
 import { uploadFile } from "@/lib/upload-client";
 
 import { UsernameField } from "./username-field";
@@ -28,6 +29,7 @@ export function AccountView(p: {
   profile: Profile;
   levels: { value: string; label: string }[];
   hasPassword: boolean;
+  editorLabels: Dict["imageEditor"];
 }) {
   const { t } = p;
   const [editing, setEditing] = useState(false);
@@ -38,6 +40,7 @@ export function AccountView(p: {
   const [avatarBusy, startAvatar] = useTransition();
   const [avatarError, setAvatarError] = useState<string | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
+  const [picked, setPicked] = useState<File | null>(null);
   const levelLabel = p.levels.find((l) => l.value === p.profile.levelSlug)?.label;
   const [copied, setCopied] = useState(false);
   const checks = [!!avatar, !!p.user.username, !!p.profile.bio, !!p.profile.institution, !!p.profile.district];
@@ -48,16 +51,24 @@ export function AccountView(p: {
     e.target.value = "";
     if (!file) return;
     setAvatarError(null);
-    startAvatar(async () => {
-      try {
-        const up = await uploadFile(file, "avatars", { maxSide: 512 });
-        const r = await setAvatar(up.id);
-        if (r?.error) throw new Error(r.error);
-        setAvatarUrl(up.url);
-      } catch (err) {
-        setAvatarError(err instanceof Error ? err.message : "error");
-      }
-    });
+    // Every new photo opens the editor first (crop, zoom, rotate, light, filters).
+    setPicked(file);
+  }
+
+  const closeEditor = useCallback(() => setPicked(null), []);
+
+  async function saveEdited(file: File) {
+    try {
+      const up = await uploadFile(file, "avatars", { maxSide: 512 });
+      const r = await setAvatar(up.id);
+      if (r?.error) throw new Error(r.error);
+      setAvatarUrl(up.url);
+      setPicked(null);
+      router.refresh();
+    } catch (err) {
+      setAvatarError(err instanceof Error ? err.message : "error");
+      setPicked(null);
+    }
   }
 
   const rows: [string, string][] = [
@@ -90,6 +101,7 @@ export function AccountView(p: {
               <Camera className="size-4" />
             </button>
             <input ref={fileRef} type="file" accept="image/jpeg,image/png,image/webp" hidden onChange={onPick} />
+            <ImageEditor file={picked} onCancel={closeEditor} onSave={saveEdited} labels={p.editorLabels} />
           </div>
           <div className="min-w-0 flex-1 basis-40">
             <p className="text-xl font-bold">{p.user.name}</p>
