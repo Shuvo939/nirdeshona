@@ -24,6 +24,7 @@ const TYPE_LABEL: Record<ReportType, string> = {
   thread: "Community posts",
   answer: "Answers",
   tuition: "Tuition posts",
+  message: "Private messages",
 };
 
 /** Everything readers have reported, grouped by what was reported. */

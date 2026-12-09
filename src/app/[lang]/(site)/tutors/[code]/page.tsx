@@ -6,6 +6,7 @@ import { notFound } from "next/navigation";
 import { ReviewBox } from "@/components/tutors/review-box";
 import { Stars } from "@/components/tutors/stars";
 import { feeText } from "@/components/tutors/tutor-card";
+import { MessageButton } from "@/components/messages/message-ui";
 import { ReportTutor, TutorCode } from "@/components/tutors/tutor-tools";
 import Link from "@/components/ui/link";
 import { PageHero } from "@/components/ui/page-hero";
@@ -198,6 +199,11 @@ export default async function TutorPage({ params }: PageProps<"/[lang]/tutors/[c
               <TutorCode code={T.code} labels={{ copy: L.copy, copied: L.copied }} />
             </div>
             {T.own && <p className="mt-2 text-xs text-muted-foreground">{L.codeText}</p>}
+            {!T.own && (
+              <div className="mt-4">
+                <MessageButton to={T.userId} locale={locale} L={t.messages} signedIn={!!user} />
+              </div>
+            )}
             {T.own && (
               <Link href={href(locale, "/tutors/join")} className="mt-4 inline-flex h-10 items-center gap-2 rounded-full bg-primary px-4 text-sm font-semibold text-primary-foreground">
                 <PencilLine className="size-4" />

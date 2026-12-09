@@ -113,6 +113,8 @@ export const profiles = pgTable("profiles", {
   interests: text().array(), // section slugs plus "exams" / "courses"
   // Optional parent or guardian address (students); only ever used for summaries the student turns on.
   guardianEmail: text(),
+  // Who may start a private conversation: "all" | "tutors" (verified tutors and staff) | "none".
+  messagesFrom: text().notNull().default("all"),
   onboardedAt: timestamp({ withTimezone: true }),
   updatedAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
 });

@@ -4,9 +4,10 @@ import { and, count, desc, eq, inArray, max, min, sql, type SQL } from "drizzle-
 import { z } from "zod";
 
 import { db } from "@/lib/db";
-import { articles, categories, comments, courseLessons, courses, documents, exams, forumAnswers, forumGroups, forumThreads, questions, reports, sections, tuitionPosts, users } from "@/lib/db/schema";
+import { articles, categories, comments, courseLessons, courses, documents, exams, forumAnswers, forumGroups, forumThreads, questions, reports, sections, messages, tuitionPosts, users } from "@/lib/db/schema";
+import { canReportMessage } from "@/lib/messages";
 
-export const REPORT_TYPES = ["article", "comment", "lesson", "course", "exam", "question", "document", "user", "thread", "answer", "tuition"] as const;
+export const REPORT_TYPES = ["article", "comment", "lesson", "course", "exam", "question", "document", "user", "thread", "answer", "tuition", "message"] as const;
 export type ReportType = (typeof REPORT_TYPES)[number];
 export const REPORT_REASONS = ["spam", "abuse", "misinformation", "wrong_answer", "personal_info", "copyright", "broken", "other"] as const;
 export type ReportReason = (typeof REPORT_REASONS)[number];
@@ -55,6 +56,8 @@ async function targetExists(type: ReportType, id: string, reporterId: string): P
       const [t] = await db.select({ a: forumThreads.authorId, s: forumThreads.status }).from(forumThreads).where(eq(forumThreads.id, id));
       return !!t && t.a !== reporterId && (t.s === "open" || t.s === "closed");
     }
+    case "message":
+      return canReportMessage(reporterId, id);
     case "tuition": {
       const [p] = await db.select({ a: tuitionPosts.authorId, s: tuitionPosts.status }).from(tuitionPosts).where(eq(tuitionPosts.id, id));
       return !!p && p.a !== reporterId && p.s !== "hidden";
@@ -258,6 +261,17 @@ async function describeTargets(list: { type: ReportType; id: string }[]): Promis
       .where(inArray(tuitionPosts.id, tui));
     for (const r of rows)
       out.set(`tuition:${r.id}`, { title: `${r.subjects.join(", ")} — ${r.area}`, excerpt: r.requirements.slice(0, 300) || null, link: `/bn/tuition/${r.id}`, author: r.author, status: r.status });
+  }
+
+  const msg = ids("message");
+  if (msg.length) {
+    // Staff see only the reported message and who wrote it, never the rest of the conversation.
+    const rows = await db
+      .select({ id: messages.id, body: messages.body, senderId: messages.senderId, author: users.name })
+      .from(messages)
+      .innerJoin(users, eq(users.id, messages.senderId))
+      .where(inArray(messages.id, msg));
+    for (const r of rows) out.set(`message:${r.id}`, { title: `Private message from ${r.author}`, excerpt: r.body.slice(0, 600), link: `/bn/admin/users/${r.senderId}`, author: r.author, status: null });
   }
 
   const les = ids("lesson");

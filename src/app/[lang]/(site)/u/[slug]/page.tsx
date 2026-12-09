@@ -6,12 +6,14 @@ import type { ReactNode } from "react";
 
 import { BlogFeed } from "@/components/blog/feed";
 import { feedLabels } from "@/components/blog/feed-labels";
+import { MessageButton } from "@/components/messages/message-ui";
 import { ProfileActions } from "@/components/profile/profile-actions";
 import { PageHero } from "@/components/ui/page-hero";
 import { VerifiedBadge } from "@/components/ui/verified-badge";
 import { UserAvatar } from "@/components/ui/user-avatar";
 import { getSessionUser, roleAtLeast } from "@/lib/auth/session";
 import { feedPosts, toFeedPost } from "@/lib/blog/feed";
+import { canMessage } from "@/lib/messages";
 import { formatDate, formatNumber, isLocale, type Locale } from "@/lib/i18n/config";
 import { getDict } from "@/lib/i18n/dict";
 import { currentStreak, getPublicProfile, profileActivity, profileCertificates, profileComments, profileStats, profileTopics } from "@/lib/profile";
@@ -78,6 +80,8 @@ export default async function PublicProfilePage({ params }: PageProps<"/[lang]/u
   const streak = currentStreak(activity, new Date(now));
   const activeDays = Object.keys(activity).length;
   const staff = roleAtLeast(p.role, "teacher");
+  // The button shows only when the rules let this viewer write (minor safety, blocks, the member's setting).
+  const dm = viewer && !self ? await canMessage(viewer.id, p.id).catch(() => null) : null;
   const loginHref = `${href(locale, "/login")}?next=${encodeURIComponent(profileHref(locale, p))}`;
 
   const dark = "border-foreground/15 bg-foreground text-background";
@@ -124,7 +128,10 @@ export default async function PublicProfilePage({ params }: PageProps<"/[lang]/u
         eyebrow={
           <div className="flex items-end justify-between gap-3">
             <UserAvatar name={p.name} image={p.image} className="size-24 text-3xl ring-4 ring-background shadow-soft sm:size-28" />
-            <ProfileActions userId={p.id} name={p.name} labels={{ share: P.share, report: P.report, copied: P.copied }} canReport={!self && !staff} signedIn={!!viewer} />
+            <div className="flex flex-wrap items-center justify-end gap-2">
+              {dm && (dm.ok || dm.conversationId) && <MessageButton to={p.id} locale={locale} L={t.messages} signedIn compact />}
+              <ProfileActions userId={p.id} name={p.name} labels={{ share: P.share, report: P.report, copied: P.copied }} canReport={!self && !staff} signedIn={!!viewer} />
+            </div>
           </div>
         }
       >

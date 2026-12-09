@@ -10,7 +10,7 @@ Source documents: *Web Project Structure* (site map, sections vs. subdomains) an
 | 1 · Knowledge | শিক্ষা, সুস্থতা, দৃষ্টিভঙ্গি, আইন, বাণী | `nirdeshona.com/{bn,en}/education · health · perspective · legal · quotes` |
 | 2 · Resources | Forms, templates, papers | `nirdeshona.com/{bn,en}/documents` |
 | Exams | Question bank, live + practice exams, AI grading | `nirdeshona.com/{bn,en}/exams` |
-| 3 · Services | Web dev agency, tutor marketplace, shop | separate apps: `web.` (live), `tutor.`, `shop.` (later) |
+| 3 · Services | Web dev agency, Ni Tutor (tutors, tuition posts, messages), shop | `web.` (live, separate app); tutors in-site at `/{bn,en}/tutors · tuition · messages`; `shop.` (later) |
 | Later | News | separate brand/platform, not a section |
 
 Home shows four pillars — শিক্ষা · সুস্থতা · দৃষ্টিভঙ্গি · অধিকার ও প্রয়োজন (legal + documents) — then services.
@@ -68,6 +68,14 @@ External: Resend (email) · Gemini → DeepSeek → Groq (AI grading)
 
 Why this shape: one ecosystem (Cloudflare) for hosting, files, queues and cron; Postgres for relational exam data;
 queue consumers call ordinary Next.js route handlers, so all business logic is one codebase and testable with `next dev`.
+
+### Tutors, tuition and messages (`lib/tutors`, `lib/messages`)
+- Tutors register (private ID document in R2), editors verify; only verified tutors are listed, apply to tuition or count as "trusted".
+- Tuition posts: the poster's phone reaches only the poster and shortlisted/hired applicants (`tuition-rules.ts`).
+- Messages: one conversation per pair, polled every 6 s while open. Rules in `lib/messages/rules.ts` (tested):
+  a school student (class 6–HSC by profile) talks privately only with verified tutors or staff, never with links;
+  blocks close both directions and the blocked side only sees "unavailable"; members choose who may write (all / tutors / none);
+  new accounts wait 24 h; a starter sends at most 3 messages before a reply. Staff never browse messages — they see only a reported message.
 
 ## 3. Code map
 
