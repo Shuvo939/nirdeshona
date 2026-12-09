@@ -391,6 +391,7 @@ export function SearchButton({
     <button
       type="button"
       onClick={openSearch}
+      data-tour="search"
       aria-label={label}
       title={`${label} (Ctrl K)`}
       className={cn(

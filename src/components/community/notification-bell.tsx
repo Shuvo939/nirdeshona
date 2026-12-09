@@ -51,6 +51,7 @@ export function NotificationBell({ locale, unread, labels }: { locale: Locale; u
       <button
         type="button"
         onClick={toggle}
+        data-tour="bell"
         aria-label={labels.title}
         aria-expanded={open}
         className="relative grid size-9 place-items-center rounded-xl sm:size-10 text-foreground/75 transition hover:bg-muted hover:text-primary"

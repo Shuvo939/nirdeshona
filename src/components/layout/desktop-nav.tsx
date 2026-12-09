@@ -60,7 +60,7 @@ type Menu = "topics" | "resources" | "feed" | "tools";
 
 function Trigger({ menu, label, open, toggle }: { menu: Menu; label: string; open: Menu | null; toggle: (m: Menu) => void }) {
   return (
-    <button type="button" aria-expanded={open === menu} aria-controls={`nav-${menu}`} onClick={() => toggle(menu)} className={cn(pill, open === menu && "bg-muted text-foreground")}>
+    <button type="button" data-tour={menu} aria-expanded={open === menu} aria-controls={`nav-${menu}`} onClick={() => toggle(menu)} className={cn(pill, open === menu && "bg-muted text-foreground")}>
       {label}
       <ChevronDown className={cn("size-3.5 opacity-60 transition", open === menu && "rotate-180")} />
     </button>
@@ -216,7 +216,7 @@ export function DesktopNav({
       <Link href={coursesHref} className={pill}>
         <GraduationCap className="size-4" /> {labels.courses}
       </Link>
-      <Link href={examsHref} className="ml-1 flex items-center gap-1.5 whitespace-nowrap rounded-full bg-primary px-3.5 py-2 text-[0.95rem] font-semibold text-primary-foreground transition hover:opacity-90">
+      <Link href={examsHref} data-tour="exams" className="ml-1 flex items-center gap-1.5 whitespace-nowrap rounded-full bg-primary px-3.5 py-2 text-[0.95rem] font-semibold text-primary-foreground transition hover:opacity-90">
         <ClipboardCheck className="size-4" /> {labels.exams}
       </Link>
     </nav>

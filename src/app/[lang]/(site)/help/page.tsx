@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { ArrowRight, Lightbulb, LifeBuoy, Search } from "lucide-react";
+import { ArrowRight, Compass, Lightbulb, LifeBuoy, Search } from "lucide-react";
 import { notFound } from "next/navigation";
 
 import { HelpAssistant } from "@/components/help/assistant";
@@ -125,6 +125,13 @@ export default async function HelpPage({ params, searchParams }: PageProps<"/[la
               <span>
                 <span className="block font-semibold">{H.suggest}</span>
                 <span className="mt-0.5 block text-sm text-muted-foreground">{H.suggestText}</span>
+              </span>
+            </Link>
+            <Link href={`${href(lang, "/")}?tour`} className="member-only flex items-start gap-3 rounded-2xl bg-card p-4 shadow-soft transition hover:shadow-hover">
+              <Compass className="mt-0.5 size-5 shrink-0 text-primary" />
+              <span>
+                <span className="block font-semibold">{t.tour.restart}</span>
+                <span className="mt-0.5 block text-sm text-muted-foreground">{t.tour.restartText}</span>
               </span>
             </Link>
           </div>

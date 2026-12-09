@@ -37,6 +37,7 @@ export function MemberTabBar({ locale, labels, menu }: { locale: string; labels:
               <Link
                 key={t.key}
                 href={`/${locale}${t.to}`}
+                data-tour={`tab-${t.key}`}
                 aria-current={on ? "page" : undefined}
                 className={cn("relative flex flex-col items-center justify-center gap-0.5 text-[11px] font-semibold", on ? "text-foreground" : "text-muted-foreground")}
               >
