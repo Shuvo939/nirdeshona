@@ -438,7 +438,7 @@ const bn = {
       "এআই টিউটর, নোটের সারাংশ, পিডিএফ সহকারী আর প্রশ্ন তৈরি",
       "ভুল উত্তর থেকে রিভিশন, বিস্তারিত ফলাফল আর মেধাতালিকা",
       "যাচাইযোগ্য সার্টিফিকেট, স্টাডি গ্রুপ আর মেন্টর সাপোর্ট",
-      "অটো-রিনিউ নেই, লুকানো খরচ নেই, ৭ দিনের মধ্যে টাকা ফেরত",
+      "অটো-রিনিউ নেই, লুকানো খরচ নেই — আগে ১৪ দিন ফ্রি চালিয়ে দেখুন",
     ],
     whyTitle: "কেন নির্দেশনা প্রো", whyText: "বাজারের সাধারণ প্যাকেজের সাথে সরাসরি তুলনা।",
     us: "নির্দেশনা প্রো", them: "সাধারণ প্যাকেজ",
@@ -449,7 +449,6 @@ const bn = {
       ["স্পেশাল বিসিএস, বার, বিজেএস", "সব প্ল্যানে আছে", "আলাদা কিনতে হয়"],
       ["এআই লিখিত উত্তর যাচাই", "আছে", "নেই / আলাদা ফি"],
       ["ফ্রি ট্রায়াল", "১৪ দিন", "৭ দিন"],
-      ["টাকা ফেরত", "৭ দিনের মধ্যে", "নেই"],
     ],
     faqTitle: "সাধারণ প্রশ্ন",
     faq: [
@@ -457,7 +456,7 @@ const bn = {
       ["কোন প্ল্যান নেব?", "সামনে ৩ মাসের মধ্যে পরীক্ষা থাকলে ত্রৈমাসিক; লম্বা প্রস্তুতির জন্য বার্ষিক — মাসে ৮৪ টাকারও কম।"],
       ["মাঝপথে বড় প্ল্যানে যাওয়া যাবে?", "হ্যাঁ। বাকি দিনগুলো নতুন প্ল্যানের সাথে যোগ হবে।"],
       ["কীভাবে টাকা দেব?", "বিকাশ, নগদ, রকেট আর ভিসা/মাস্টারকার্ড — শিগগিরই চালু হচ্ছে। এখন কিনতে চাইলে যোগাযোগ করুন।"],
-      ["স্টাডি গ্রুপ বা প্রতিষ্ঠানের জন্য ছাড় আছে?", "হ্যাঁ — ৫ জন বা বেশি একসাথে নিলে ১৫% ছাড়। যোগাযোগ করুন।"],
+      ["স্টাডি গ্রুপ বা প্রতিষ্ঠানের জন্য ছাড় আছে?", "হ্যাঁ — ৫ জন বা বেশি একসাথে নিলে ১০% ছাড়। যোগাযোগ করুন।"],
     ],
   },
   dash: {
@@ -1992,7 +1991,7 @@ const en: Dict = {
       "AI tutor, note summaries, PDF assistant and question generator",
       "Revision from your wrong answers, detailed results and merit lists",
       "Verifiable certificates, study groups and mentor support",
-      "No auto-renew, no hidden costs, refund within 7 days",
+      "No auto-renew, no hidden costs — try it free for 14 days first",
     ],
     whyTitle: "Why Nirdeshona Pro", whyText: "Compared directly with a typical package on the market.",
     us: "Nirdeshona Pro", them: "Typical package",
@@ -2003,7 +2002,6 @@ const en: Dict = {
       ["Special BCS, Bar, BJS", "In every plan", "Sold separately"],
       ["AI written-answer checking", "Included", "None / extra fee"],
       ["Free trial", "14 days", "7 days"],
-      ["Refund", "Within 7 days", "None"],
     ],
     faqTitle: "Questions",
     faq: [
@@ -2011,7 +2009,7 @@ const en: Dict = {
       ["Which plan should I pick?", "An exam within 3 months: Quarterly. For the long run: Yearly — under ৳84 a month."],
       ["Can I move to a bigger plan later?", "Yes. Your remaining days are added to the new plan."],
       ["How do I pay?", "bKash, Nagad, Rocket and Visa/Mastercard — coming soon. To buy now, contact us."],
-      ["Discounts for study groups or institutions?", "Yes — 15% off when 5 or more join together. Contact us."],
+      ["Discounts for study groups or institutions?", "Yes — 10% off when 5 or more join together. Contact us."],
     ],
   },
   dash: {
