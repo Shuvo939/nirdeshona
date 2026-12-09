@@ -5,7 +5,7 @@ import { cache } from "react";
 
 import { writtenBy } from "@/lib/blog/sql";
 import { db } from "@/lib/db";
-import { articles, bookmarks, categories, documents, examQuestions, exams, levels, quotes, sections, subjects, users } from "@/lib/db/schema";
+import { articles, bookmarks, categories, documents, examQuestions, exams, levels, profiles, quotes, sections, subjects, users } from "@/lib/db/schema";
 import type { Locale } from "@/lib/i18n/config";
 
 /*
@@ -166,11 +166,12 @@ async function publishedVersions(a: { id: string; postId: string | null; transla
 export const getArticle = cache((locale: Locale, slug: string) =>
   safe(null, async () => {
     const rows = await db
-      .select({ article: articles, authorName: users.name, authorImage: users.image, authorUsername: users.username, sectionSlug: sections.slug, categorySlug: categories.slug })
+      .select({ article: articles, authorName: users.name, authorImage: users.image, authorUsername: users.username, authorBio: profiles.bio, sectionSlug: sections.slug, categorySlug: categories.slug })
       .from(articles)
       .innerJoin(sections, eq(sections.id, articles.sectionId))
       .leftJoin(categories, eq(categories.id, articles.categoryId))
       .leftJoin(users, eq(users.id, articles.authorId))
+      .leftJoin(profiles, eq(profiles.userId, articles.authorId))
       .where(and(eq(articles.slug, slug), eq(articles.status, "published")))
       .orderBy(desc(sql`${articles.locale} = ${locale}`));
     const row = rows[0];
