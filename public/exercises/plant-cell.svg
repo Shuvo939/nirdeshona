@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 400" role="img" aria-label="A plant cell">
+  <rect width="600" height="400" fill="#f8fafc"/>
+  <rect x="40" y="40" width="520" height="320" rx="28" fill="#dcfce7" stroke="#15803d" stroke-width="14"/>
+  <rect x="58" y="58" width="484" height="284" rx="20" fill="none" stroke="#86efac" stroke-width="3"/>
+  <ellipse cx="420" cy="220" rx="90" ry="70" fill="#bfdbfe" stroke="#60a5fa" stroke-width="3"/>
+  <circle cx="300" cy="200" r="50" fill="#c4b5fd" stroke="#7c3aed" stroke-width="4"/><circle cx="310" cy="192" r="14" fill="#7c3aed"/>
+  <ellipse cx="150" cy="120" rx="30" ry="16" fill="#16a34a"/><ellipse cx="160" cy="300" rx="30" ry="16" fill="#16a34a"/><ellipse cx="230" cy="310" rx="24" ry="13" fill="#16a34a"/>
+</svg>

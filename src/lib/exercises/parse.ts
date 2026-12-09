@@ -254,6 +254,73 @@ function parseSet(src: string): Parsed<"set"> {
   return { ok: true, data: { items } };
 }
 
+function parseTimeline(src: string): Parsed<"timeline"> {
+  const { head, rest } = split(src, (l) => l.includes("|"));
+  const events = rest
+    .map((l) => l.split("|").map((x) => x.trim()))
+    .filter((p) => p.length >= 2 && p[0] && p[1])
+    .map(([date, title, ...more]) => ({ date, title, text: more.join(" | ") }));
+  if (events.length < 2) return fail("At least two events, one per line: `1952 | Language Movement | optional details`.");
+  if (events.length > 60) return fail("At most 60 events.");
+  return { ok: true, data: { prompt: head, events } };
+}
+
+/** `image: <uploaded file or https link>` — the first line of image exercises. */
+function imageLine(all: string[]): { image: string; rest: string[] } | null {
+  const at = all.findIndex((l) => /^(image|ছবি)\s*:/i.test(l));
+  if (at < 0) return null;
+  const image = all[at].replace(/^[^:]*:/, "").trim();
+  if (!image || /^(javascript|data):/i.test(image)) return null;
+  return { image, rest: all.filter((_, i) => i !== at) };
+}
+
+const pct = (v: string) => {
+  const n = Number(toAscii(v.trim()));
+  return Number.isFinite(n) && n >= 0 && n <= 100 ? n : null;
+};
+
+function parseHotspot(src: string): Parsed<"hotspot"> {
+  const img = imageLine(nonEmpty(src));
+  if (!img) return fail("Start with the picture: `image: <uploaded file or link>`.");
+  const isSpot = (l: string) => /^[*-]\s+[\d০-৯.]+\s*,/.test(l);
+  const question = img.rest.filter((l) => !isSpot(l)).join("\n");
+  const spots: DataOf["hotspot"]["spots"] = [];
+  for (const l of img.rest.filter(isSpot)) {
+    const [main, tip] = l.slice(2).split("::").map((x) => x.trim());
+    const m = main.match(/^([^,]+),([^,]+),([^,]+),\s*([^,\s]+)\s*(.*)$/);
+    const nums = m ? [m[1], m[2], m[3], m[4]].map(pct) : [];
+    if (!m || nums.some((n) => n === null)) return fail(`Area "${l}" should be \`* x, y, width, height label\` in percent (0–100).`);
+    const [x, y, w, h] = nums as number[];
+    if (w <= 0 || h <= 0 || x + w > 100.001 || y + h > 100.001) return fail(`Area "${l}" goes outside the picture.`);
+    spots.push({ id: `s${spots.length + 1}`, x, y, w, h, label: m[5].trim(), correct: l.startsWith("*"), ...(tip ? { tip } : {}) });
+  }
+  if (!question) return fail("Write the question, e.g. `Where is the heart?`.");
+  if (!spots.some((s) => s.correct)) return fail("Add at least one right area: `* 40, 30, 15, 15 heart`.");
+  return { ok: true, data: { image: img.image, question, spots } };
+}
+
+function parseLabelling(src: string): Parsed<"labelling"> {
+  const img = imageLine(nonEmpty(src));
+  if (!img) return fail("Start with the picture: `image: <uploaded file or link>`.");
+  const points: DataOf["labelling"]["points"] = [];
+  const extras: string[] = [];
+  const prompt: string[] = [];
+  for (const l of img.rest) {
+    if (l.startsWith("@")) {
+      const m = l.slice(1).match(/^\s*([^,]+),([^=]+)=\s*(.+)$/);
+      const x = m ? pct(m[1]) : null;
+      const y = m ? pct(m[2]) : null;
+      if (!m || x === null || y === null) return fail(`Point "${l}" should be \`@ x, y = label\` in percent (0–100).`);
+      points.push({ id: `p${points.length + 1}`, x, y, label: m[3].trim() });
+    } else if (/^\+\s/.test(l)) extras.push(...l.slice(2).split(",").map((x) => x.trim()).filter(Boolean));
+    else prompt.push(l);
+  }
+  if (points.length < 2) return fail("Add at least two points: `@ 30, 40 = heart`.");
+  if (points.length > 20) return fail("At most 20 points.");
+  if (new Set(points.map((p) => p.label)).size !== points.length) return fail("Each point needs its own label.");
+  return { ok: true, data: { image: img.image, prompt: prompt.join("\n"), points, extras } };
+}
+
 function toAscii(s: string) {
   return s.replace(/[০-৯]/g, (d) => String("০১২৩৪৫৬৭৮৯".indexOf(d))).replace(/,/g, "");
 }
@@ -276,6 +343,9 @@ export function parseExercise<K extends Kind>(kind: K, source: string): Parsed<K
     memory: () => parseMemory(source),
     write_compare: () => parseWriteCompare(source),
     set: () => parseSet(source),
+    timeline: () => parseTimeline(source),
+    hotspot: () => parseHotspot(source),
+    labelling: () => parseLabelling(source),
   };
   return p[kind]() as Parsed<K>;
 }
