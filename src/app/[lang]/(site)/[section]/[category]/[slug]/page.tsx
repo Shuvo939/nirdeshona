@@ -44,7 +44,10 @@ export const revalidate = 86400;
 // Published articles are rendered at build time (Node, no CPU limit), so right after a deploy no reader
 // waits for — or gets a 503 from — a cold render on the Worker. New ones render on first visit.
 export async function generateStaticParams({ params }: { params: { lang: string } }) {
-  return (await publishedArticlePaths()).filter((p) => p.lang === params.lang).map(({ section, category, slug }) => ({ section, category, slug }));
+  // Blog posts render under the community shell (app/[lang]/(social)/blog).
+  return (await publishedArticlePaths())
+    .filter((p) => p.lang === params.lang && p.section !== "blog")
+    .map(({ section, category, slug }) => ({ section, category, slug }));
 }
 
 async function load(lang: string, section: string, slug: string) {

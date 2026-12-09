@@ -4,9 +4,9 @@ import { and, count, desc, eq, inArray, max, min, sql, type SQL } from "drizzle-
 import { z } from "zod";
 
 import { db } from "@/lib/db";
-import { articles, categories, comments, courseLessons, courses, documents, exams, questions, reports, sections, users } from "@/lib/db/schema";
+import { articles, categories, comments, courseLessons, courses, documents, exams, forumAnswers, forumGroups, forumThreads, questions, reports, sections, users } from "@/lib/db/schema";
 
-export const REPORT_TYPES = ["article", "comment", "lesson", "course", "exam", "question", "document", "user"] as const;
+export const REPORT_TYPES = ["article", "comment", "lesson", "course", "exam", "question", "document", "user", "thread", "answer"] as const;
 export type ReportType = (typeof REPORT_TYPES)[number];
 export const REPORT_REASONS = ["spam", "abuse", "misinformation", "wrong_answer", "personal_info", "copyright", "broken", "other"] as const;
 export type ReportReason = (typeof REPORT_REASONS)[number];
@@ -51,6 +51,14 @@ async function targetExists(type: ReportType, id: string, reporterId: string): P
       return (await db.select({ id: questions.id }).from(questions).where(eq(questions.id, id))).length > 0;
     case "document":
       return (await db.select({ id: documents.id }).from(documents).where(eq(documents.id, id))).length > 0;
+    case "thread": {
+      const [t] = await db.select({ a: forumThreads.authorId, s: forumThreads.status }).from(forumThreads).where(eq(forumThreads.id, id));
+      return !!t && t.a !== reporterId && (t.s === "open" || t.s === "closed");
+    }
+    case "answer": {
+      const [a] = await db.select({ a: forumAnswers.authorId, s: forumAnswers.status }).from(forumAnswers).where(eq(forumAnswers.id, id));
+      return !!a && a.a !== reporterId && a.s === "visible";
+    }
   }
 }
 
@@ -196,15 +204,45 @@ async function describeTargets(list: { type: ReportType; id: string }[]): Promis
   const com = ids("comment");
   if (com.length) {
     const rows = await db
-      .select({ id: comments.id, body: comments.body, status: comments.status, author: users.name, articleId: comments.articleId, lessonId: comments.lessonId })
+      .select({ id: comments.id, body: comments.body, status: comments.status, author: users.name, articleId: comments.articleId, lessonId: comments.lessonId, threadId: comments.threadId })
       .from(comments)
       .innerJoin(users, eq(users.id, comments.userId))
       .where(inArray(comments.id, com));
     const { commentPath } = await import("@/lib/community/comments");
     for (const r of rows) {
-      const p = await commentPath({ id: r.id, articleId: r.articleId, lessonId: r.lessonId }, "bn").catch(() => null);
+      const p = await commentPath({ id: r.id, articleId: r.articleId, lessonId: r.lessonId, threadId: r.threadId }, "bn").catch(() => null);
       out.set(`comment:${r.id}`, { title: p?.title ?? null, excerpt: r.body, link: p ? `/bn${p.path}` : null, author: r.author, status: r.status });
     }
+  }
+
+  const thr = ids("thread");
+  if (thr.length) {
+    const rows = await db
+      .select({ id: forumThreads.id, kind: forumThreads.kind, title: forumThreads.title, body: forumThreads.body, status: forumThreads.status, author: users.name, group: forumGroups.slug })
+      .from(forumThreads)
+      .innerJoin(users, eq(users.id, forumThreads.authorId))
+      .leftJoin(forumGroups, eq(forumGroups.id, forumThreads.groupId))
+      .where(inArray(forumThreads.id, thr));
+    for (const r of rows)
+      out.set(`thread:${r.id}`, {
+        title: r.title,
+        excerpt: r.body.slice(0, 300),
+        link: r.kind === "question" ? `/bn/community/questions/${r.id}` : `/bn/community/groups/${r.group}/posts/${r.id}`,
+        author: r.author,
+        status: r.status,
+      });
+  }
+
+  const ans = ids("answer");
+  if (ans.length) {
+    const rows = await db
+      .select({ id: forumAnswers.id, body: forumAnswers.body, status: forumAnswers.status, author: users.name, threadId: forumAnswers.threadId, title: forumThreads.title })
+      .from(forumAnswers)
+      .innerJoin(users, eq(users.id, forumAnswers.authorId))
+      .innerJoin(forumThreads, eq(forumThreads.id, forumAnswers.threadId))
+      .where(inArray(forumAnswers.id, ans));
+    for (const r of rows)
+      out.set(`answer:${r.id}`, { title: r.title, excerpt: r.body.slice(0, 300), link: `/bn/community/questions/${r.threadId}#answer-${r.id}`, author: r.author, status: r.status });
   }
 
   const les = ids("lesson");

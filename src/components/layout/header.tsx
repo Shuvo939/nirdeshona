@@ -18,7 +18,8 @@ import { NavProgress } from "./nav-progress";
 /** Sections grouped under "Resources" in the desktop menu; the rest (but the blog) are "Topics". */
 const RESOURCE_SLUGS = new Set(["documents", "quotes", "library"]);
 
-export async function Header({ locale }: { locale: Locale }) {
+/** Everything both headers (site and community) need: the section tree, labels, quick links. */
+export async function headerKit(locale: Locale) {
   const t = getDict(locale);
   const bn = locale === "bn";
   // No session here: the header is part of every cached page. The account loads in the browser.
@@ -79,6 +80,60 @@ export async function Header({ locale }: { locale: Locale }) {
     { href: href(locale, "/courses"), label: t.nav.courses, desc: t.shell.coursesDesc, icon: "course" as const },
   ];
 
+  const mobileLabels = {
+    menu: t.shell.openMenu,
+    close: t.shell.closeMenu,
+    exams: t.nav.exams,
+    courses: t.nav.courses,
+    login: t.nav.login,
+    theme: t.ui.theme,
+    light: t.ui.light,
+    dark: t.ui.dark,
+    system: t.ui.system,
+    language: t.ui.language,
+    search: t.ui.searchPlaceholder,
+    dashboard: t.nav.dashboard,
+    profile: t.nav.profile,
+    admin: t.nav.admin,
+    brand: t.brand,
+    shell: t.shell,
+    legal: { privacy: t.footer.privacyShort, terms: t.footer.termsShort, copyright: `© ${formatNumber(new Date().getFullYear(), locale)} ${t.brand}. ${t.footer.rights}` },
+  };
+  const accountLabels = {
+    login: t.nav.login,
+    menu: {
+      myAccount: t.shell.myAccount,
+      dashboard: t.nav.dashboard,
+      dashboardDesc: t.shell.dashboardDesc,
+      profile: t.nav.profile,
+      profileDesc: t.shell.profileDesc,
+      admin: t.nav.admin,
+      adminDesc: t.shell.adminDesc,
+      support: t.shell.support,
+      supportDesc: t.shell.supportDesc,
+      logout: t.nav.logout,
+      logoutTitle: t.shell.logoutTitle,
+      logoutText: t.shell.logoutText,
+      cancel: t.shell.cancel,
+      close: t.ui.close,
+      roles: t.shell.roles,
+      more: t.userMenu,
+      theme: { theme: t.ui.theme, light: t.ui.light, dark: t.ui.dark, system: t.ui.system },
+      language: t.ui.language,
+    },
+    notifications: {
+      title: t.community.notifications,
+      empty: t.community.noNotifications,
+      markAll: t.community.markAllRead,
+      viewAll: t.community.viewAll,
+    },
+  };
+  return { t, drawer, searchLabels, quickLinks, mobileLabels, accountLabels };
+}
+
+export async function Header({ locale }: { locale: Locale }) {
+  const { t, drawer, searchLabels, quickLinks, mobileLabels, accountLabels } = await headerKit(locale);
+
   return (
     <>
       <a
@@ -97,25 +152,7 @@ export async function Header({ locale }: { locale: Locale }) {
                 sections={drawer}
                 loginHref={href(locale, "/login")}
                 signupHref={href(locale, "/signup")}
-                labels={{
-                  menu: t.shell.openMenu,
-                  close: t.shell.closeMenu,
-                  exams: t.nav.exams,
-                  courses: t.nav.courses,
-                  login: t.nav.login,
-                  theme: t.ui.theme,
-                  light: t.ui.light,
-                  dark: t.ui.dark,
-                  system: t.ui.system,
-                  language: t.ui.language,
-                  search: t.ui.searchPlaceholder,
-                  dashboard: t.nav.dashboard,
-                  profile: t.nav.profile,
-                  admin: t.nav.admin,
-                  brand: t.brand,
-                  shell: t.shell,
-                  legal: { privacy: t.footer.privacyShort, terms: t.footer.termsShort, copyright: `© ${formatNumber(new Date().getFullYear(), locale)} ${t.brand}. ${t.footer.rights}` },
-                }}
+                labels={mobileLabels}
               />
             </div>
             <Link
@@ -149,35 +186,7 @@ export async function Header({ locale }: { locale: Locale }) {
             <LangSwitch locale={locale} label={t.ui.language} />
             <HeaderAccount
               locale={locale}
-              labels={{
-                login: t.nav.login,
-                menu: {
-                  myAccount: t.shell.myAccount,
-                  dashboard: t.nav.dashboard,
-                  dashboardDesc: t.shell.dashboardDesc,
-                  profile: t.nav.profile,
-                  profileDesc: t.shell.profileDesc,
-                  admin: t.nav.admin,
-                  adminDesc: t.shell.adminDesc,
-                  support: t.shell.support,
-                  supportDesc: t.shell.supportDesc,
-                  logout: t.nav.logout,
-                  logoutTitle: t.shell.logoutTitle,
-                  logoutText: t.shell.logoutText,
-                  cancel: t.shell.cancel,
-                  close: t.ui.close,
-                  roles: t.shell.roles,
-                  more: t.userMenu,
-                  theme: { theme: t.ui.theme, light: t.ui.light, dark: t.ui.dark, system: t.ui.system },
-                  language: t.ui.language,
-                },
-                notifications: {
-                  title: t.community.notifications,
-                  empty: t.community.noNotifications,
-                  markAll: t.community.markAllRead,
-                  viewAll: t.community.viewAll,
-                },
-              }}
+              labels={accountLabels}
             />
           </div>
         </div>

@@ -3,7 +3,7 @@
  * recorded twice — so the history counts from day one and a deleted comment takes its points with it.
  */
 
-export const POINT_SOURCES = ["comment", "reaction", "lesson", "course", "exam", "exercise", "helpful", "article"] as const;
+export const POINT_SOURCES = ["comment", "reaction", "lesson", "course", "exam", "exercise", "helpful", "article", "answer", "accepted", "vote"] as const;
 export type PointSource = (typeof POINT_SOURCES)[number];
 
 /** Points per item of each source. */
@@ -16,6 +16,9 @@ export const POINTS: Record<PointSource, number> = {
   exercise: 3, // an exercise passed (once per exercise)
   helpful: 2, // someone found your course review helpful
   article: 20, // a post of yours published
+  answer: 5, // an answer in the Q&A
+  accepted: 15, // your answer was picked as the best answer
+  vote: 2, // an upvote on your question or answer
 };
 
 export const LEVELS = [

@@ -21,7 +21,7 @@ import { toast } from "./toast";
 import { openLogin } from "@/components/auth/login-dialog";
 import { openReport } from "@/components/report/report-dialog";
 
-type Target = { kind: "article" | "lesson"; id: string };
+type Target = { kind: "article" | "lesson" | "thread"; id: string };
 type Sort = "relevant" | "newest" | "oldest";
 type ReportReason = "spam" | "abuse" | "misinformation" | "personal_info" | "other";
 
