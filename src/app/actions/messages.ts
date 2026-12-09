@@ -4,11 +4,11 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 
 import { getSessionUser } from "@/lib/auth/session";
-import { hasBadWords } from "@/lib/community/moderation";
 import { rateLimited } from "@/lib/edge";
 import { getDict } from "@/lib/i18n/dict";
 import { hideConversation, markThreadRead, sendMessage, setBlock, setMessagesFrom, startConversation, type ThreadMessage } from "@/lib/messages";
 import { BodyInput, MESSAGES_FROM } from "@/lib/messages/rules";
+import { flagForReview, screenFor } from "@/lib/moderation";
 
 /*
  * Private messages. Every action works only on the caller's own conversations (lib/messages checks).
@@ -32,16 +32,18 @@ export async function openConversation(otherId: string, locale: string): Promise
   return r.ok ? { ok: true, id: r.id } : E(locale, r.error);
 }
 
-export async function sendDirectMessage(conversationId: string, body: string, locale: string): Promise<{ ok: true; message: ThreadMessage } | Err> {
+export async function sendDirectMessage(conversationId: string, body: string, locale: string): Promise<{ ok: true; message: ThreadMessage; care?: boolean } | Err> {
   const me = await getSessionUser();
   if (!me) return E(locale, "login");
   if (!z.uuid().safeParse(conversationId).success) return E(locale, "not_found");
   const b = BodyInput.safeParse(body);
   if (!b.success) return E(locale, "error");
-  if (hasBadWords(b.data)) return E(locale, "bad_words");
   if (await rateLimited("normal", `dm:${me.id}`)) return E(locale, "rate");
+  const m = await screenFor(me, "message", b.data, locale);
+  if (!m.ok) return { error: m.error };
   const r = await sendMessage(me.id, conversationId, b.data);
-  return r.ok ? { ok: true, message: r.message } : E(locale, r.error);
+  if (r.ok && m.flag) await flagForReview("message", r.message.id);
+  return r.ok ? { ok: true, message: r.message, care: m.care } : E(locale, r.error);
 }
 
 /** The open thread got a live message: mark it read (the sender sees "seen"). */

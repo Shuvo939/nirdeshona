@@ -225,3 +225,95 @@ export async function workersTranslate(text: string, from: "bn" | "en", to: "bn"
   if (!t) throw new AiError("Workers AI returned no translation", true);
   return { provider: "workers-ai", model: M2M, text: t };
 }
+
+/* ---------------------------------------------------------------- content safety (lib/moderation) */
+
+const SAFETY_MODEL = "@cf/meta/llama-4-scout-17b-16e-instruct";
+export type SafetyVerdict = { severity: 0 | 1 | 2 | 3; categories: string[] };
+
+function parseJsonObject(out: unknown): Record<string, unknown> | null {
+  const r = (out as { response?: unknown })?.response ?? out;
+  if (r && typeof r === "object") return r as Record<string, unknown>;
+  const m = String(r ?? "").match(/\{[\s\S]*\}/);
+  try {
+    return m ? (JSON.parse(m[0]) as Record<string, unknown>) : null;
+  } catch {
+    return null;
+  }
+}
+
+async function runSafety(feature: string, input: Record<string, unknown>): Promise<Record<string, unknown> | null> {
+  const ai = bindings().AI;
+  if (!ai || isResting("workers-ai")) return null;
+  const started = Date.now();
+  try {
+    const out = await Promise.race([ai.run(SAFETY_MODEL, input), new Promise((_, rej) => setTimeout(() => rej(new Error("timeout")), 6000))]);
+    const parsed = parseJsonObject(out);
+    const usage = (out as { usage?: { prompt_tokens?: number; completion_tokens?: number } })?.usage;
+    await logAiCalls(feature, [
+      { provider: "workers-ai", model: SAFETY_MODEL, ok: !!parsed, status: null, error: parsed ? null : "unreadable answer", latencyMs: Date.now() - started, inputTokens: usage?.prompt_tokens, outputTokens: usage?.completion_tokens, restUntil: null },
+    ]);
+    return parsed;
+  } catch (err) {
+    const msg = err instanceof Error ? err.message : String(err);
+    const rest = Date.now() + (/neuron|allocation|quota|limit/i.test(msg) ? 60 * 60_000 : 2 * 60_000);
+    if (msg !== "timeout") resting.set("workers-ai", rest);
+    await logAiCalls(feature, [{ provider: "workers-ai", model: SAFETY_MODEL, ok: false, status: null, error: msg.slice(0, 300), latencyMs: Date.now() - started, restUntil: new Date(rest) }]);
+    return null;
+  }
+}
+
+const SAFETY_CATS = ["abuse", "sexual", "hate", "threat", "selfharm", "drugs", "scam", "spam"];
+
+/**
+ * Second opinion on borderline public writing (Bangla, Banglish or English), on Cloudflare's own
+ * Workers AI. The caller removes phone numbers and e-mails first. null = no answer (rules decide).
+ */
+export async function aiTextSafety(text: string): Promise<SafetyVerdict | null> {
+  const system =
+    "You moderate a Bangladeshi education community. People write in Bangla, Banglish (Bangla in Latin letters) and English; many are students. " +
+    'Classify the user text. Reply with JSON only: {"severity":0|1|2|3,"categories":[...]}. Categories: ' +
+    SAFETY_CATS.join(", ") +
+    ". Severity 3 = extreme (strong profanity, explicit sexual content, slurs, real threats); 2 = harmful (insults, drug dealing, scams, harassment); " +
+    "1 = mildly rude; 0 = fine. Educational, medical, legal or news discussion of these topics is fine (0). Disagreement and criticism are fine (0).";
+  const r = await runSafety("moderation_text", {
+    messages: [
+      { role: "system", content: system },
+      { role: "user", content: text.slice(0, 4000) },
+    ],
+    max_tokens: 60,
+    temperature: 0,
+  });
+  if (!r) return null;
+  const severity = Math.max(0, Math.min(3, Math.round(Number(r.severity) || 0))) as SafetyVerdict["severity"];
+  const categories = (Array.isArray(r.categories) ? r.categories : []).map(String).filter((c) => SAFETY_CATS.includes(c));
+  return { severity, categories };
+}
+
+/** Image check for member uploads: "block" (nudity, sexual, gore, hate symbols), "review" (borderline) or "ok". null = no answer. */
+export async function aiImageSafety(bytes: ArrayBuffer, mime: string): Promise<{ verdict: "ok" | "review" | "block"; categories: string[] } | null> {
+  const u8 = new Uint8Array(bytes);
+  let bin = "";
+  for (let i = 0; i < u8.length; i += 0x8000) bin += String.fromCharCode(...u8.subarray(i, i + 0x8000));
+  const prompt =
+    "You check images uploaded to an education website used by students in Bangladesh. " +
+    'Reply with JSON only: {"verdict":"ok"|"review"|"block","categories":[...]} using categories sexual, violence, hate, drugs. ' +
+    '"block": nudity, sexual content, graphic gore, hateful symbols, drug use. "review": suggestive, revealing or violent but not graphic. "ok": everything else (people, text, diagrams, nature, objects).';
+  const r = await runSafety("moderation_image", {
+    messages: [
+      {
+        role: "user",
+        content: [
+          { type: "text", text: prompt },
+          { type: "image_url", image_url: { url: `data:${mime};base64,${btoa(bin)}` } },
+        ],
+      },
+    ],
+    max_tokens: 60,
+    temperature: 0,
+  });
+  if (!r) return null;
+  const v = String(r.verdict);
+  const verdict = v === "block" || v === "review" ? v : "ok";
+  return { verdict, categories: (Array.isArray(r.categories) ? r.categories : []).map(String).slice(0, 4) };
+}

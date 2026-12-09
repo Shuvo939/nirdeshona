@@ -9,6 +9,7 @@ import { getSessionUser, roleAtLeast } from "@/lib/auth/session";
 import { db } from "@/lib/db";
 import { reports } from "@/lib/db/schema";
 import { rateLimited } from "@/lib/edge";
+import { flagForReview, joinFields, screen } from "@/lib/moderation";
 import {
   acceptAnswer,
   addAnswer,
@@ -53,6 +54,11 @@ const messages: Record<ForumError | "login" | "invalid" | "rate" | "title" | "bo
 };
 const err = (code: keyof typeof messages, locale: string): Result => ({ error: messages[code][locale === "en" ? "en" : "bn"] });
 
+/** The content filter (lib/moderation): null = fine, otherwise the explanation to show. */
+async function check(u: { id: string; staff: boolean }, surface: "post" | "answer", text: string, locale: string) {
+  return screen({ userId: u.id, staff: u.staff, surface, text, locale: loc(locale) });
+}
+
 async function me() {
   const u = await getSessionUser();
   return u ? { id: u.id, name: u.name, staff: roleAtLeast(u.role, "teacher") } : null;
@@ -71,8 +77,11 @@ export async function askQuestion(input: z.input<typeof Ask>, locale: string): P
   const p = Ask.safeParse(input);
   if (!p.success) return err(p.error.issues[0]?.path[0] === "title" ? "title" : "invalid", locale);
   if (await rateLimited("normal", `ask:${u.id}`)) return err("rate", locale);
+  const mod = await check(u, "post", joinFields(p.data.title, p.data.body), locale);
+  if (!mod.ok) return { error: mod.error };
   const r = await createThread(u, { kind: "question", title: p.data.title, body: p.data.body, tags: p.data.tags, anonymous: p.data.anonymous, locale: loc(locale) });
   if (r.ok) revalidatePath("/[lang]/community", "page");
+  if (r.ok && mod.flag) await flagForReview("thread", r.id);
   return r.ok ? { ok: true, id: r.id } : err(r.error, locale);
 }
 
@@ -84,7 +93,10 @@ export async function createGroupPost(input: z.input<typeof Post>, locale: strin
   const p = Post.safeParse(input);
   if (!p.success) return err("body", locale);
   if (await rateLimited("normal", `post:${u.id}`)) return err("rate", locale);
+  const mod = await check(u, "post", p.data.body, locale);
+  if (!mod.ok) return { error: mod.error };
   const r = await createThread(u, { kind: "post", body: p.data.body, groupId: p.data.groupId, anonymous: p.data.anonymous, locale: loc(locale) });
+  if (r.ok && mod.flag) await flagForReview("thread", r.id);
   return r.ok ? { ok: true, id: r.id } : err(r.error, locale);
 }
 
@@ -96,7 +108,10 @@ export async function updateThread(id: string, input: z.input<typeof Edit>, loca
   const p = Edit.safeParse(input);
   if (!Id.safeParse(id).success || !p.success) return err("invalid", locale);
   if (p.data.title !== undefined && p.data.title.length < TITLE_MIN) return err("title", locale);
+  const mod = await check(u, "post", joinFields(p.data.title, p.data.body), locale);
+  if (!mod.ok) return { error: mod.error };
   const r = await editThread(u, id, p.data);
+  if (r.ok && mod.flag) await flagForReview("thread", id);
   return r.ok ? { ok: true } : err(r.error, locale);
 }
 
@@ -116,7 +131,10 @@ export async function postAnswer(threadId: string, input: z.input<typeof AnswerI
   if (!Id.safeParse(threadId).success) return err("invalid", locale);
   if (!p.success) return err("body", locale);
   if (await rateLimited("normal", `answer:${u.id}`)) return err("rate", locale);
+  const mod = await check(u, "answer", p.data.body, locale);
+  if (!mod.ok) return { error: mod.error };
   const r = await addAnswer(u, threadId, p.data.body, p.data.anonymous, loc(locale));
+  if (r.ok && mod.flag) await flagForReview("answer", r.id);
   return r.ok ? { ok: true, id: r.id } : err(r.error, locale);
 }
 
@@ -125,7 +143,10 @@ export async function updateAnswer(id: string, body: string, locale: string): Pr
   if (!u) return err("login", locale);
   const p = AnswerInput.shape.body.safeParse(body);
   if (!Id.safeParse(id).success || !p.success) return err("body", locale);
+  const mod = await check(u, "answer", p.data, locale);
+  if (!mod.ok) return { error: mod.error };
   const r = await editAnswer(u, id, p.data);
+  if (r.ok && mod.flag) await flagForReview("answer", id);
   return r.ok ? { ok: true } : err(r.error, locale);
 }
 

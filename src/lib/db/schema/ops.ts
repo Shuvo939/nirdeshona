@@ -193,3 +193,42 @@ export const pushSubscriptions = pgTable(
   },
   (t) => [index().on(t.userId)],
 );
+
+/**
+ * The content filter's log (lib/moderation): every blocked or warned piece of writing, warnings the
+ * writer accepted, self-harm signals and checked images. Private messages keep no excerpt.
+ * `hash` lets a writer confirm a warning by sending the same text again. Purged after 180 days.
+ */
+export const moderationEvents = pgTable(
+  "moderation_events",
+  {
+    id: uuid().primaryKey().defaultRandom(),
+    userId: text().references(() => users.id, { onDelete: "set null" }),
+    surface: text().notNull(), // message | comment | answer | post | review | tuition | profile | name | image
+    action: text().notNull(), // block | warn | warn_ack | care | cooldown | image_block | image_review
+    categories: text().array().notNull().default([]),
+    severity: integer().notNull().default(0),
+    source: text().notNull().default("rules"), // rules | ai | custom
+    excerpt: text(),
+    hash: text(),
+    ref: text(), // media id for images
+    reviewed: boolean().notNull().default(false),
+    createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index().on(t.userId, t.createdAt), index().on(t.createdAt), index().on(t.action, t.createdAt)],
+);
+
+/** Words staff add to (or exempt from) the built-in list on /admin/moderation. */
+export const moderationTerms = pgTable(
+  "moderation_terms",
+  {
+    id: uuid().primaryKey().defaultRandom(),
+    term: text().notNull().unique(),
+    kind: text().notNull(), // stem | word | phrase | allow
+    category: text().notNull().default("abuse"),
+    severity: integer().notNull().default(2),
+    note: text(),
+    createdBy: text().references(() => users.id, { onDelete: "set null" }),
+    createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
+  },
+);

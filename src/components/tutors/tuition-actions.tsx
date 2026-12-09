@@ -9,6 +9,7 @@ import { fieldClass } from "@/components/auth/auth-form";
 import type { Locale } from "@/lib/i18n/config";
 import type { Dict } from "@/lib/i18n/dict";
 import { cn } from "@/lib/utils";
+import { TextHint } from "@/components/moderation/text-hint";
 
 type L = Dict["tuition"];
 
@@ -44,6 +45,7 @@ export function ApplyBox({ postId, locale, L, defaultPhone }: { postId: string; 
       <label className="flex flex-col gap-1.5 text-sm font-semibold">
         {L.applyMsg}
         <textarea value={message} onChange={(e) => setMessage(e.target.value)} maxLength={600} rows={3} placeholder={L.applyMsgPh} className={cn(fieldClass, "h-auto py-3 font-normal leading-relaxed")} />
+        <TextHint text={message} surface="message" className="mt-2" />
       </label>
       <label className="flex flex-col gap-1.5 text-sm font-semibold">
         {L.applyPhone}

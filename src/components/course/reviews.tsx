@@ -13,6 +13,7 @@ import { formatDate, formatNumber, type Locale } from "@/lib/i18n/config";
 import type { Dict } from "@/lib/i18n/dict";
 import { profileHref } from "@/lib/profile/link";
 import { cn } from "@/lib/utils";
+import { TextHint } from "@/components/moderation/text-hint";
 
 export type ReviewView = {
   userId: string;
@@ -394,6 +395,7 @@ function MyReview({ courseId, mine, labels: L, locale }: { courseId: string; min
         {shown > 0 && <span className="text-sm font-medium">{L.ratingWords[shown]}</span>}
       </div>
       <textarea value={body} onChange={(e) => setBody(e.target.value)} maxLength={1000} rows={4} className="mt-3 w-full rounded-2xl border border-border bg-background px-4 py-3 text-sm leading-relaxed focus:border-foreground/40" />
+      <TextHint text={body} surface="review" className="mt-2" />
       <div className="mt-1 text-right text-xs text-muted-foreground">{formatNumber(body.length, locale)}/{formatNumber(1000, locale)}</div>
       <div className="mt-2 flex flex-wrap items-center gap-2">
         <button

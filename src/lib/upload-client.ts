@@ -37,6 +37,6 @@ export async function uploadFile(file: File, folder: string, opts: { maxSide?: n
   if (height) form.set("height", String(height));
   const res = await fetch("/api/upload", { method: "POST", body: form });
   const data = await res.json().catch(() => ({}));
-  if (!res.ok) throw new Error(data.error ?? `upload_failed_${res.status}`);
+  if (!res.ok) throw new Error(data.message ?? data.error ?? `upload_failed_${res.status}`);
   return data as Uploaded;
 }

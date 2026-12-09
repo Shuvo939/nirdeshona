@@ -20,6 +20,7 @@ import {
 import { clearRead, markAllRead, markRead, removeNotification } from "@/lib/community/notify";
 import { isReaction, type Reaction } from "@/lib/community/reaction-kinds";
 import { forgetGuestCache, rateLimited } from "@/lib/edge";
+import { flagForReview, screenFor } from "@/lib/moderation";
 import { env } from "@/lib/env";
 import type { Locale } from "@/lib/i18n/config";
 import { reactionSummary, setReaction, toggleBookmark, type ReactionSummary } from "@/lib/community/reactions";
@@ -67,8 +68,11 @@ export async function postComment(target: { kind: string; id: string }, body: st
   const parsed = CommentBody.safeParse(body);
   if (!parsed.success) return { error: parsed.error.issues[0].message };
   if (await rateLimited("normal", `comment:${user.id}`)) return { error: msg("rate_limited", locale) };
+  const mod = await screenFor(user, "comment", parsed.data, locale);
+  if (!mod.ok) return { error: mod.error };
   const res = await addComment({ id: user.id, name: user.name, staff: roleAtLeast(user.role, "teacher") }, t.data, parsed.data, parentId, loc(locale));
   if (!res.ok) return { error: msg(res.error, locale) };
+  if (mod.flag) await flagForReview("comment", res.id);
   await forgetThreadCache(t.data);
   const [comment] = await listThread(t.data, user.id, loc(locale), res.id);
   return { ok: true, comment };
@@ -80,7 +84,10 @@ export async function updateComment(id: string, body: string, locale = "bn"): Pr
   const parsed = CommentBody.safeParse(body);
   if (!Id.safeParse(id).success) return { error: "invalid" };
   if (!parsed.success) return { error: parsed.error.issues[0].message };
+  const mod = await screenFor(user, "comment", parsed.data, locale);
+  if (!mod.ok) return { error: mod.error };
   const res = await editComment(user.id, id, parsed.data);
+  if (res.ok && mod.flag) await flagForReview("comment", id);
   return res.ok ? res : { error: msg(res.error, locale) };
 }
 

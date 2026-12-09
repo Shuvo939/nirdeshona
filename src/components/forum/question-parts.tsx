@@ -13,6 +13,7 @@ import { Overlay } from "@/components/ui/sheet";
 import { nextVote } from "@/lib/forum/rules";
 import type { Dict } from "@/lib/i18n/dict";
 import { cn } from "@/lib/utils";
+import { TextHint } from "@/components/moderation/text-hint";
 
 type L = Dict["qa"];
 type R = { ok?: boolean; error?: string; value?: number | boolean };
@@ -239,6 +240,7 @@ export function QuestionActions({
         <div className="flex flex-col gap-3">
           <input value={draft.title} onChange={(e) => setDraft({ ...draft, title: e.target.value })} className={field} maxLength={160} />
           <textarea value={draft.body} onChange={(e) => setDraft({ ...draft, body: e.target.value })} rows={8} className={cn(field, "resize-y")} />
+          <TextHint text={draft.body} surface="post" />
           <input value={draft.tags} onChange={(e) => setDraft({ ...draft, tags: e.target.value })} placeholder={L.tagsPh} className={field} />
           <div className="flex justify-end gap-2">
             <button type="button" onClick={() => setEditing(false)} className="h-10 rounded-full border border-border px-4 text-sm font-semibold">
@@ -316,6 +318,7 @@ export function AnswerActions({ id, threadId, locale, L, accepted, canAccept, mi
       </div>
       <Overlay open={editing} onClose={() => setEditing(false)} side="center" title={L.edit} closeLabel={L.cancel} z={95} className="max-w-2xl">
         <textarea value={draft} onChange={(e) => setDraft(e.target.value)} rows={10} className={cn(field, "resize-y")} />
+        <TextHint text={draft} surface="answer" />
         <div className="mt-3 flex justify-end gap-2">
           <button type="button" onClick={() => setEditing(false)} className="h-10 rounded-full border border-border px-4 text-sm font-semibold">
             {L.cancel}
@@ -361,6 +364,7 @@ export function AnswerComposer({ threadId, locale, L, closed }: { threadId: stri
     <section className="rounded-2xl border border-border bg-card p-4 shadow-soft sm:p-5" id="answer-form">
       <h2 className="mb-3 text-lg font-bold">{L.yourAnswer}</h2>
       <textarea value={body} onChange={(e) => setBody(e.target.value)} rows={7} maxLength={8000} placeholder={L.answerPh} className={cn(field, "min-h-40 resize-y")} />
+      <TextHint text={body} surface="answer" className="mt-2" />
       <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
         <label className="flex cursor-pointer items-center gap-2 text-sm font-medium">
           <input type="checkbox" checked={anonymous} onChange={(e) => setAnonymous(e.target.checked)} className="size-4 accent-foreground" />

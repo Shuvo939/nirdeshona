@@ -9,6 +9,7 @@ import { openLogin } from "@/components/auth/login-dialog";
 import type { Locale } from "@/lib/i18n/config";
 import type { Dict } from "@/lib/i18n/dict";
 import { cn } from "@/lib/utils";
+import { TextHint } from "@/components/moderation/text-hint";
 
 /** Write, update or delete your review of a tutor (1–5 stars and a note). */
 export function ReviewBox({
@@ -84,6 +85,7 @@ export function ReviewBox({
         placeholder={L.ph}
         className="w-full rounded-xl border border-border bg-card px-3.5 py-3 text-[15px] leading-relaxed outline-none focus:ring-2 focus:ring-foreground/25"
       />
+      <TextHint text={body} surface="review" />
       {error && <p className="text-sm text-danger">{error}</p>}
       <div className="flex items-center gap-2">
         <button type="button" onClick={save} disabled={!rating || busy} className="inline-flex h-10 items-center gap-2 rounded-full bg-primary px-5 text-sm font-semibold text-primary-foreground disabled:opacity-50">

@@ -10,6 +10,7 @@ import { getSessionUser } from "@/lib/auth/session";
 import { db } from "@/lib/db";
 import { media } from "@/lib/db/schema";
 import { rateLimited } from "@/lib/edge";
+import { joinFields, screenFor } from "@/lib/moderation";
 import { deleteMyReview, getMyTutor, saveTutor, setReviewStatus, setTutorStatus, upsertReview } from "@/lib/tutors";
 import { canMove, needsReason, ReviewInput, TUTOR_STATUSES, TutorInput, type TutorStatus } from "@/lib/tutors/rules";
 
@@ -52,6 +53,8 @@ export async function saveTutorProfile(input: unknown, locale: string): Promise<
     const field = String(p.error.issues[0]?.path[0] ?? "");
     return fail((field in MSG ? field : "invalid") as Code, locale, field);
   }
+  const mod = await screenFor(me, "profile", joinFields(p.data.headline, p.data.about, p.data.education, p.data.areas, p.data.subjects.join(", ")), locale);
+  if (!mod.ok) return { error: mod.error, field: "about" };
   const current = await getMyTutor(me.id);
   if (!p.data.docKey && !current?.docKey) return fail("doc_required", locale, "docKey");
   // The document must be one this person uploaded (keys are random, but never trust the form).
@@ -71,6 +74,8 @@ export async function reviewTutor(code: string, input: unknown, locale: string):
   if (await rateLimited("normal", `tutor-review:${me.id}`)) return fail("rate", locale);
   const p = ReviewInput.safeParse(input);
   if (!p.success) return fail(p.error.issues[0]?.path[0] === "rating" ? "rating" : "invalid", locale);
+  const mod = await screenFor(me, "review", p.data.body, locale);
+  if (!mod.ok) return { error: mod.error, field: "body" };
   const r = await upsertReview(me, code, p.data, L(locale));
   if (!r.ok) return fail(r.error, locale);
   revalidatePath(`/${L(locale)}/tutors/${code}`);

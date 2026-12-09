@@ -6,6 +6,7 @@ import "../globals.css";
 import { AccountProvider } from "@/components/account/account-provider";
 import { LiveProvider } from "@/components/live/live-provider";
 import { LoginDialog } from "@/components/auth/login-dialog";
+import { ModerationLabels } from "@/components/moderation/text-hint";
 import { ReportDialog } from "@/components/report/report-dialog";
 import { themeInitScript } from "@/components/theme/init-script";
 import { site } from "@/config/site";
@@ -56,7 +57,7 @@ export default async function LocaleLayout({ children, params }: LayoutProps<"/[
       <body className="flex min-h-full flex-col">
         <AccountProvider>
           <LiveProvider>
-            {children}
+            <ModerationLabels labels={getDict(lang).moderation}>{children}</ModerationLabels>
             <LoginDialog locale={lang} t={getDict(lang).auth} />
             <ReportDialog labels={getDict(lang).report} />
           </LiveProvider>
