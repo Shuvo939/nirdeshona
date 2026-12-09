@@ -334,11 +334,11 @@ export async function appUsage(): Promise<Source<AppUsage>> {
     const q = async <T>(s: ReturnType<typeof sql>) => [...(await db.execute(s))] as T[];
     const [email, templates, ai, tr, size, med, us, tables] = await Promise.all([
       q<{ today: number; month: number; failed: number; skipped: number; day24: number }>(sql`
-        select count(*) filter (where (created_at at time zone 'Asia/Dhaka')::date = ${today}::date and status = 'sent')::int as today,
-               count(*) filter (where status = 'sent')::int as month,
-               count(*) filter (where status = 'failed')::int as failed,
+        select count(*) filter (where (created_at at time zone 'Asia/Dhaka')::date = ${today}::date and sent_at is not null)::int as today,
+               count(*) filter (where sent_at is not null)::int as month,
+               count(*) filter (where status in ('failed', 'bounced', 'complained'))::int as failed,
                count(*) filter (where status = 'skipped')::int as skipped,
-               count(*) filter (where status = 'sent' and sent_at > now() - interval '24 hours')::int as day24
+               count(*) filter (where sent_at > now() - interval '24 hours')::int as day24
         from email_log where created_at >= ${m}::timestamptz`),
       q<{ template: string; n: number }>(sql`select template, count(*)::int as n from email_log where created_at >= ${m}::timestamptz group by 1 order by 2 desc limit 8`),
       q<{ provider: string; calls: number; input: number; output: number }>(sql`

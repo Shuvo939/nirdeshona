@@ -11,12 +11,13 @@ export const emailLog = pgTable(
     to: text().notNull(),
     template: text().notNull(),
     provider: text(),
-    status: text().notNull().default("queued"), // queued | sent | failed | skipped (plan budget, see lib/email)
+    providerId: text(), // the provider's message id (delivery / bounce webhooks match on it)
+    status: text().notNull().default("queued"), // queued | sent | delivered | bounced | complained | failed | skipped (plan budget or suppressed)
     error: text(),
     createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
     sentAt: timestamp({ withTimezone: true }),
   },
-  (t) => [index().on(t.status, t.createdAt)],
+  (t) => [index().on(t.status, t.createdAt), index().on(t.providerId)],
 );
 
 /** Staff actions (publish, delete, grade override, role change). */
@@ -147,3 +148,28 @@ export const aiCalls = pgTable(
   },
   (t) => [index().on(t.createdAt), index().on(t.provider, t.createdAt)],
 );
+
+/**
+ * Per-user notification choices (Step 9). One row, created on first save; no row = defaults
+ * (lib/notifications/prefs). `channels` overrides the default per kind and channel.
+ */
+export const notificationPrefs = pgTable("notification_prefs", {
+  userId: text()
+    .primaryKey()
+    .references(() => users.id, { onDelete: "cascade" }),
+  channels: jsonb().$type<Record<string, { app?: boolean; email?: boolean }>>().notNull().default({}),
+  digest: text().notNull().default("weekly"), // off | daily | weekly
+  reminders: text().notNull().default("off"), // off | morning | afternoon | evening (Dhaka)
+  emailOff: boolean().notNull().default(false), // unsubscribed from every non-essential mail
+  lastDigestAt: timestamp({ withTimezone: true }),
+  lastReminderAt: timestamp({ withTimezone: true }),
+  updatedAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
+});
+
+/** Addresses that bounced or complained (Resend webhook): only sign-in mail is still tried. */
+export const emailSuppressions = pgTable("email_suppressions", {
+  email: text().primaryKey(), // lower-case
+  reason: text().notNull(), // bounced | complained
+  detail: text(),
+  createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
+});

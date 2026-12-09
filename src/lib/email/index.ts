@@ -1,9 +1,9 @@
 import "server-only";
 
-import { and, count, eq, gte } from "drizzle-orm";
+import { count, eq, gte } from "drizzle-orm";
 
 import { db } from "@/lib/db";
-import { emailLog } from "@/lib/db/schema";
+import { emailLog, emailSuppressions } from "@/lib/db/schema";
 import { bindings, env } from "@/lib/env";
 
 import { budgetBlock } from "./budget";
@@ -37,14 +37,14 @@ export function emailPlan(): "free" | "pro" | "scale" {
   return v === "pro" || v === "scale" ? v : "free";
 }
 
-/** Mails sent in the last 24 hours and since the 1st of the month (UTC). */
+/** Mails sent (sentAt is set; later delivered / bounced too) in the last 24 hours and since the 1st of the month (UTC). */
 export async function emailsSent() {
   const now = Date.now();
   const day = new Date(now - 24 * 3_600_000);
   const month = new Date(Date.UTC(new Date(now).getUTCFullYear(), new Date(now).getUTCMonth(), 1));
   const [[d], [m]] = await Promise.all([
-    db.select({ n: count() }).from(emailLog).where(and(eq(emailLog.status, "sent"), gte(emailLog.sentAt, day))),
-    db.select({ n: count() }).from(emailLog).where(and(eq(emailLog.status, "sent"), gte(emailLog.sentAt, month))),
+    db.select({ n: count() }).from(emailLog).where(gte(emailLog.sentAt, day)),
+    db.select({ n: count() }).from(emailLog).where(gte(emailLog.sentAt, month)),
   ]);
   return { day: d?.n ?? 0, month: m?.n ?? 0 };
 }
@@ -69,6 +69,15 @@ export async function sendEmail(msg: EmailMessage): Promise<{ ok: boolean; provi
     return { ok: false, error: "no provider configured" };
   }
 
+  // Bounced or complained addresses: only sign-in mail is still tried (it is the only way back in).
+  if (msg.priority !== "critical") {
+    const [sup] = await db.select({ reason: emailSuppressions.reason }).from(emailSuppressions).where(eq(emailSuppressions.email, msg.to.toLowerCase())).catch(() => []);
+    if (sup) {
+      await db.update(emailLog).set({ status: "skipped", error: `suppressed: ${sup.reason}` }).where(eq(emailLog.idempotencyKey, key));
+      return { ok: false, skipped: true, error: `suppressed: ${sup.reason}` };
+    }
+  }
+
   const blocked = budgetBlock(msg.priority, await emailsSent().catch(() => ({ day: 0, month: 0 })), emailPlan());
   if (blocked) {
     console.warn(`[email] skipped ${msg.template ?? "generic"}: ${blocked}`);
@@ -77,11 +86,16 @@ export async function sendEmail(msg: EmailMessage): Promise<{ ok: boolean; provi
   }
 
   const { html, text } = renderEmail(msg, env("NEXT_PUBLIC_SITE_URL") ?? undefined);
+  // RFC 8058 one-click unsubscribe (Gmail and Yahoo require it for bulk mail).
+  const headers = msg.unsubscribeUrl ? { "List-Unsubscribe": `<${msg.unsubscribeUrl}>`, "List-Unsubscribe-Post": "List-Unsubscribe=One-Click" } : undefined;
   let lastError = "";
   for (const p of list) {
     try {
-      await p.send({ to: msg.to, subject: msg.subject, html, text, idempotencyKey: key });
-      await db.update(emailLog).set({ status: "sent", provider: p.name, sentAt: new Date(), error: null }).where(eq(emailLog.idempotencyKey, key));
+      const id = await p.send({ to: msg.to, subject: msg.subject, html, text, idempotencyKey: key, headers });
+      await db
+        .update(emailLog)
+        .set({ status: "sent", provider: p.name, providerId: id || null, sentAt: new Date(), error: null })
+        .where(eq(emailLog.idempotencyKey, key));
       return { ok: true, provider: p.name };
     } catch (err) {
       lastError = `${p.name}: ${err instanceof Error ? err.message : String(err)}`;

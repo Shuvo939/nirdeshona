@@ -5,14 +5,28 @@ import { and, count, desc, eq, isNotNull, isNull } from "drizzle-orm";
 import { db } from "@/lib/db";
 import { notifications } from "@/lib/db/schema";
 import { addUnread, setUnread } from "@/lib/counters/user-state";
+import { emailNotification, getPrefs } from "@/lib/notifications";
+import { resolvePrefs, wants } from "@/lib/notifications/prefs";
 
-export type NotificationKind = "comment_reply" | "result_ready" | "message" | "system";
+export type NotificationKind = "comment_reply" | "result_ready" | "message" | "system" | "reminder";
 
-/** Best-effort: a failed notification never breaks the action that caused it. */
+/**
+ * Best-effort: a failed notification never breaks the action that caused it.
+ * Follows the person's preferences (lib/notifications): the bell, an e-mail, both or neither.
+ */
 export async function notify(userId: string, n: { kind: NotificationKind; title: string; body?: string | null; href?: string | null }) {
   try {
-    await db.insert(notifications).values({ userId, kind: n.kind, title: n.title.slice(0, 200), body: n.body?.slice(0, 300) ?? null, href: n.href ?? null });
-    await addUnread(userId, 1);
+    const prefs = await getPrefs(userId).catch(() => resolvePrefs(null));
+    let id: string | undefined;
+    if (wants(prefs, n.kind, "app")) {
+      const [row] = await db
+        .insert(notifications)
+        .values({ userId, kind: n.kind, title: n.title.slice(0, 200), body: n.body?.slice(0, 300) ?? null, href: n.href ?? null })
+        .returning({ id: notifications.id });
+      id = row?.id;
+      await addUnread(userId, 1);
+    }
+    await emailNotification(userId, prefs, { ...n, id }).catch((err: unknown) => console.warn("[notify:email]", err instanceof Error ? err.message : err));
   } catch (err) {
     console.warn("[notify]", err instanceof Error ? err.message : err);
   }

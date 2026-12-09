@@ -24,8 +24,8 @@ dropped: see "Where every earlier request lives" at the end.
 | Courses | **Done**: player, in-course quizzes, certificates (PDF/PNG), wishlist, statistics; richer reviews (helpful votes, team replies, hide, filters) and multi-note lesson notes with a notes page (PR #20–#22, #37) | Instructor analytics polish; course Q&A search |
 | Exams & practice | Strong: Exam Pro runner, saved questions with notes, build-your-own quiz (PR #35) | BCS / Random / Exam modes, competitions, rule-first grading upgrades (Step 14) |
 | Exercises | First pass (15 types) | Part 2 (Step 13) |
-| Profiles | **Public profile done** (PR #37): username with live check, `/u/<username or id>`, badges, 8 stats, 12-week activity, articles, comments, certificates; names link to it everywhere | Points, levels, rankings, admin-awarded badges (Step 9) |
-| Dashboard | Overview + 8 pages: courses (tabs, stats), results, certificates, saved (search / filter / remove), notifications (types, per-item read / remove, by day), notes, comments | Points & badges page, email preferences (Step 9) |
+| Profiles | **Public profile done** (PR #37): username with live check, `/u/<username or id>`, badges, 8 stats, 12-week activity, articles, comments, certificates; names link to it everywhere | **Points, levels, weekly/all-time leaderboard, rule and admin badges done (Step 9)** |
+| Dashboard | Overview + 8 pages: courses (tabs, stats), results, certificates, saved (search / filter / remove), notifications (types, per-item read / remove, by day), notes, comments | **Points page and notification settings done (Step 9)**; web push still to come |
 | Admin | Users (search, filters, detail, block, roles, export, **add user**), reports, **media library**, waiting-for-you panel, activity log | Recycle bin, insights, settings (Step 22) |
 | Blog / writing | Not started | Step 8 |
 | Forum / Q&A / groups | Not started | Step 11 |
@@ -129,7 +129,7 @@ The same structure must carry 100 readers a day and 1 lakh a day, and 20,000 stu
 
 Done when: a member can apply, write and submit; an editor approves; the post appears for guests at once and on the writer's profile.
 
-### Step 9 — Points, badges, notification preferences & email — 2 PRs
+### Step 9 — Points, badges, notification preferences & email — 2 PRs ✅ (web push pending)
 - Points from comments, reactions received, lessons, courses, exercises and helpful review votes; levels; rankings (weekly / all time).
 - Badges awarded by rules and by admins; shown on the public profile next to the badges that exist now.
 - A "My points & badges" dashboard page.
@@ -137,6 +137,11 @@ Done when: a member can apply, write and submit; an editor approves; the post ap
 - Email service: everything through Queues; idempotency, bounce and delivery tracking, unsubscribe; SPF / DKIM / DMARC (Shuvo sets DNS).
 
 Done when: a learner sees points move after a lesson, a badge appears on their profile, and they can turn each e-mail on or off.
+
+Status: PR 1 (points, levels, leaderboard, badges) and PR 2 (bell / e-mail choice per kind, daily or weekly digest,
+study reminders, one-click unsubscribe, Resend delivery and bounce webhook with a suppression list) are built.
+Still open: **web push** (needs VAPID keys and a service worker — a later PR) and **SPF / DKIM / DMARC** plus
+`RESEND_WEBHOOK_SECRET` (Shuvo: DNS and the Resend dashboard).
 
 ### Step 10 — Plans, entitlements & usage limits (foundation)
 - Plans, plan features, subscriptions, user entitlements and usage counters; trials, scholarships, add-ons, credit packs.

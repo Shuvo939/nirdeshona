@@ -1,5 +1,8 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { Settings2 } from "lucide-react";
+
+import Link from "@/components/ui/link";
 
 import { NotificationList } from "@/components/dashboard/notification-list";
 import { PageHero } from "@/components/ui/page-hero";
@@ -23,7 +26,15 @@ export default async function NotificationsPage({ params }: PageProps<"/[lang]/d
         title={t.dashboard.notifications}
         text={t.dashboard.pages.notificationsText}
         crumbs={[{ label: t.nav.dashboard, href: href(lang, "/dashboard") }, { label: t.dashboard.nav.notifications }]}
-      />
+      >
+        <Link
+          href={href(lang, "/dashboard/notifications/settings")}
+          className="inline-flex items-center gap-2 rounded-full border border-border bg-card px-4 py-2 text-sm font-semibold shadow-soft transition hover:bg-muted/40"
+        >
+          <Settings2 className="size-4" aria-hidden />
+          {t.notifyPrefs.open}
+        </Link>
+      </PageHero>
       <div className="mx-auto max-w-3xl px-4 pb-6">
         <NotificationList
           locale={lang}
