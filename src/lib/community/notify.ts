@@ -1,20 +1,34 @@
 import "server-only";
 
 import { and, count, desc, eq, isNotNull, isNull } from "drizzle-orm";
+import { after } from "next/server";
 
 import { db } from "@/lib/db";
 import { notifications } from "@/lib/db/schema";
 import { addUnread, setUnread } from "@/lib/counters/user-state";
 import { emailNotification, getPrefs } from "@/lib/notifications";
 import { resolvePrefs, wants } from "@/lib/notifications/prefs";
+import { sendPush } from "@/lib/push";
 
 export type NotificationKind = "comment_reply" | "result_ready" | "message" | "system" | "reminder";
+
+/** Run after the response when possible (push sends shouldn't hold up the action). */
+function later(fn: () => Promise<unknown>) {
+  try {
+    after(fn);
+  } catch {
+    void fn();
+  }
+}
 
 /**
  * Best-effort: a failed notification never breaks the action that caused it.
  * Follows the person's preferences (lib/notifications): the bell, an e-mail, both or neither.
+ * The bell updates live in open tabs; when no tab is open, a browser push goes out instead.
+ * Messages never e-mail (push and the bell are enough, and cost nothing).
+ * `href` is locale-free ("/messages/…"): the bell and the e-mail add the language.
  */
-export async function notify(userId: string, n: { kind: NotificationKind; title: string; body?: string | null; href?: string | null }) {
+export async function notify(userId: string, n: { kind: NotificationKind; title: string; body?: string | null; href?: string | null }, opts: { push?: boolean } = {}) {
   try {
     const prefs = await getPrefs(userId).catch(() => resolvePrefs(null));
     let id: string | undefined;
@@ -24,8 +38,10 @@ export async function notify(userId: string, n: { kind: NotificationKind; title:
         .values({ userId, kind: n.kind, title: n.title.slice(0, 200), body: n.body?.slice(0, 300) ?? null, href: n.href ?? null })
         .returning({ id: notifications.id });
       id = row?.id;
-      await addUnread(userId, 1);
+      const tabs = await addUnread(userId, 1, { title: n.title, body: n.body ?? null, href: n.href ?? null });
+      if (opts.push !== false && !tabs) later(() => sendPush(userId, { title: n.title, body: n.body, url: n.href ?? "/", tag: n.kind }));
     }
+    if (n.kind === "message") return;
     await emailNotification(userId, prefs, { ...n, id }).catch((err: unknown) => console.warn("[notify:email]", err instanceof Error ? err.message : err));
   } catch (err) {
     console.warn("[notify]", err instanceof Error ? err.message : err);

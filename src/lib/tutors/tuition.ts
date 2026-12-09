@@ -221,7 +221,7 @@ export async function applyTuition(
     kind: "message",
     title: locale === "bn" ? `আপনার টিউশন পোস্টে নতুন আবেদন: ${user.name}` : `New application on your tuition post: ${user.name}`,
     body: postTitle(p, locale),
-    href: `/${locale}/tuition/${postId}#applicants`,
+    href: `/tuition/${postId}#applicants`,
   });
   return { ok: true };
 }
@@ -253,7 +253,7 @@ export async function decideApplication(userId: string, appId: string, to: AppSt
       : to === "hired"
         ? bn ? "অভিনন্দন! টিউশনটি আপনাকে দেওয়া হয়েছে" : "Congratulations! You got the tuition"
         : bn ? "এই টিউশনে অন্য কাউকে বেছে নেওয়া হয়েছে" : "The parent chose someone else for this tuition";
-  await notify(a.tutorId, { kind: "message", title, body: postTitle(a, locale), href: `/${locale}/tuition/${a.postId}` });
+  await notify(a.tutorId, { kind: "message", title, body: postTitle(a, locale), href: `/tuition/${a.postId}` });
   return { ok: true };
 }
 

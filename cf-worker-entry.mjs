@@ -74,6 +74,14 @@ export class OpsStore extends DurableObject {
     return true;
   }
 
+  /** Store a value only if the key is empty; returns what is stored (used for the push key pair). */
+  putIfAbsent(key, value) {
+    const row = this.sql.exec("select value from kv where key = ?", key).toArray()[0];
+    if (row) return JSON.parse(row.value);
+    this.sql.exec("insert into kv (key, value) values (?, ?)", key, JSON.stringify(value));
+    return value;
+  }
+
   /** Append to the log; keeps the newest 1000 entries. */
   append(kind, value) {
     this.sql.exec("insert into log (at, kind, value) values (?, ?, ?)", new Date().toISOString(), kind, JSON.stringify(value));
@@ -123,31 +131,115 @@ class Seeded extends DurableObject {
   }
 }
 
-/** One per user: unread notifications and whether first-run onboarding is done (for /api/me). */
+/**
+ * One per user: unread notifications, unread conversations, the first-run flag (for /api/me) and
+ * the user's live connections. Every open tab holds one hibernating WebSocket here (see /api/live
+ * below): an idle socket costs nothing, and the object only wakes when something is delivered.
+ */
 export class UserState extends Seeded {
-  get() {
-    if (!this.isSeeded()) return { seeded: false };
-    return { seeded: true, unread: Number(this.meta("unread") || 0), onboarded: this.meta("onboarded") === "1" };
+  constructor(ctx, env) {
+    super(ctx, env);
+    // Keep-alive pings are answered without waking the object.
+    ctx.setWebSocketAutoResponse(new WebSocketRequestResponsePair("ping", "pong"));
   }
-  seed(unread, onboarded) {
+  get() {
+    const dm = this.meta("dm");
+    if (!this.isSeeded() || dm == null) return { seeded: false };
+    return { seeded: true, unread: Number(this.meta("unread") || 0), dm: Number(dm || 0), onboarded: this.meta("onboarded") === "1" };
+  }
+  seed(unread, onboarded, dm) {
     this.setMeta("unread", Math.max(0, Number(unread) || 0));
+    this.setMeta("dm", Math.max(0, Number(dm) || 0));
     this.setMeta("onboarded", onboarded ? "1" : "0");
     this.markSeeded();
     return true;
   }
-  addUnread(delta) {
-    if (!this.isSeeded()) return false;
-    this.setMeta("unread", Math.max(0, Number(this.meta("unread") || 0) + Number(delta || 0)));
-    return true;
+  /** Send one event to every open tab; returns how many tabs got it. */
+  broadcast(event) {
+    const sockets = this.ctx.getWebSockets();
+    const text = JSON.stringify(event);
+    let n = 0;
+    for (const ws of sockets) {
+      try {
+        ws.send(text);
+        n++;
+      } catch {
+        /* closing */
+      }
+    }
+    return n;
+  }
+  bump(key, delta) {
+    if (!this.isSeeded() || this.meta(key) == null) return null;
+    const n = Math.max(0, Number(this.meta(key) || 0) + Number(delta || 0));
+    this.setMeta(key, n);
+    return n;
+  }
+  /** +/- unread notifications; open tabs hear about it (with the note, for a desktop notification). Returns the tab count. */
+  addUnread(delta, note) {
+    const n = this.bump("unread", delta);
+    return this.broadcast({ t: "unread", n, d: Number(delta || 0), note: note ?? null });
   }
   setUnread(n) {
-    if (!this.isSeeded()) return false;
-    this.setMeta("unread", Math.max(0, Number(n) || 0));
+    if (this.isSeeded()) this.setMeta("unread", Math.max(0, Number(n) || 0));
+    this.broadcast({ t: "unread", n: Math.max(0, Number(n) || 0), d: 0 });
     return true;
+  }
+  /** Deliver a live event (a message, a read mark, typing) and change the unread-conversation count. Returns the tab count. */
+  deliver(event, dmDelta) {
+    const d = Number(dmDelta || 0);
+    const dm = d ? this.bump("dm", d) : null;
+    return this.broadcast(d ? { ...event, dm, dd: d } : event);
   }
   setOnboarded() {
     if (this.isSeeded()) this.setMeta("onboarded", "1");
     return true;
+  }
+  online() {
+    return this.ctx.getWebSockets().length;
+  }
+
+  /** WebSocket upgrade, already authenticated by the Worker (x-uid). */
+  async fetch(request) {
+    const uid = request.headers.get("x-uid");
+    if (request.headers.get("upgrade") !== "websocket" || !uid) return new Response("expected websocket", { status: 426 });
+    // A runaway client can't pile up sockets: keep the newest 8.
+    const open = this.ctx.getWebSockets();
+    for (const old of open.slice(0, Math.max(0, open.length - 7))) old.close(4000, "too many");
+    const [client, server] = Object.values(new WebSocketPair());
+    this.ctx.acceptWebSocket(server);
+    server.serializeAttachment({ uid, typedAt: 0 });
+    return new Response(null, { status: 101, webSocket: client });
+  }
+  /** From the browser: only "typing" (forwarded to the other person's object, at most every 2 s). */
+  async webSocketMessage(ws, message) {
+    if (typeof message !== "string" || message.length > 300) return;
+    let m;
+    try {
+      m = JSON.parse(message);
+    } catch {
+      return;
+    }
+    if (m?.t !== "typing" || typeof m.c !== "string" || typeof m.to !== "string" || m.to.length > 80) return;
+    const a = ws.deserializeAttachment() || {};
+    if (!a.uid || a.uid === m.to || Date.now() - (a.typedAt || 0) < 2000) return;
+    ws.serializeAttachment({ ...a, typedAt: Date.now() });
+    const ns = this.env.USER_STATE;
+    await ns.get(ns.idFromName(m.to)).deliver({ t: "typing", c: m.c.slice(0, 40), from: a.uid }, 0);
+  }
+  async webSocketClose(ws, code) {
+    try {
+      ws.close(code === 1005 ? 1000 : code, "bye");
+    } catch {
+      /* already closed */
+    }
+  }
+  async webSocketError(ws) {
+    try {
+      ws.close(1011, "error");
+    } catch {
+      /* already closed */
+    }
   }
 }
 
@@ -613,7 +705,43 @@ function record(env, request, res, ms) {
   }
 }
 
+/*
+ * Live connection (messages, typing, read marks, the bell): GET /api/live?t=<ticket> with a
+ * WebSocket upgrade. The ticket comes from /api/me (lib/live/ticket.ts): "<exp>.<sig>.<userId>",
+ * sig = HMAC-SHA256(AUTH_SECRET, "<exp>.<userId>"), valid for a few minutes. The socket is handed
+ * to the user's UserState object, where it hibernates.
+ */
+const enc = new TextEncoder();
+const b64url = (buf) => btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+async function verifyTicket(ticket, secret) {
+  const i = ticket.indexOf(".");
+  const j = ticket.indexOf(".", i + 1);
+  if (i < 1 || j < 0 || !secret) return null;
+  const exp = ticket.slice(0, i);
+  const sig = ticket.slice(i + 1, j);
+  const uid = ticket.slice(j + 1);
+  if (!uid || uid.length > 80 || !(Number(exp) > Date.now())) return null;
+  const key = await crypto.subtle.importKey("raw", enc.encode(secret), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+  const want = b64url(await crypto.subtle.sign("HMAC", key, enc.encode(`${exp}.${uid}`)));
+  if (want.length !== sig.length) return null;
+  let diff = 0;
+  for (let k = 0; k < want.length; k++) diff |= want.charCodeAt(k) ^ sig.charCodeAt(k);
+  return diff === 0 ? uid : null;
+}
+async function live(request, env) {
+  if (request.headers.get("upgrade") !== "websocket") return new Response("expected websocket", { status: 426 });
+  const url = new URL(request.url);
+  const origin = request.headers.get("origin");
+  if (origin && new URL(origin).host !== url.host) return new Response("forbidden", { status: 403 });
+  const uid = await verifyTicket(url.searchParams.get("t") || "", env.AUTH_SECRET);
+  if (!uid || !env.USER_STATE) return new Response("unauthorized", { status: 401 });
+  const headers = new Headers(request.headers);
+  headers.set("x-uid", uid);
+  return env.USER_STATE.get(env.USER_STATE.idFromName(uid)).fetch(new Request("https://do/live", { headers }));
+}
+
 async function edgeFetch(request, env, ctx) {
+  if (request.url.includes("/api/live") && new URL(request.url).pathname === "/api/live") return live(request, env);
   const started = Date.now();
   const res = await edgeServe(request, env, ctx);
   record(env, request, res, Date.now() - started);

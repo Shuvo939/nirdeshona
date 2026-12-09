@@ -4,7 +4,7 @@ import { z } from "zod";
 import { getSessionUserId } from "@/lib/auth/session";
 import { threadMessages } from "@/lib/messages";
 
-/** New messages after `?after=<iso>` (the open thread polls this) or older ones before `?before=<iso>`. */
+/** Older messages before `?before=<iso>`, or new ones after `?after=<iso>` (only when the live socket is down). */
 export async function GET(req: Request, ctx: RouteContext<"/api/messages/[id]">) {
   const { id } = await ctx.params;
   const me = await getSessionUserId();
@@ -16,7 +16,7 @@ export async function GET(req: Request, ctx: RouteContext<"/api/messages/[id]">)
     const d = new Date(v);
     return Number.isNaN(d.getTime()) ? undefined : d;
   };
-  const rows = await threadMessages(me, id, { after: parse(url.searchParams.get("after")), before: parse(url.searchParams.get("before")) });
-  if (!rows) return NextResponse.json({ error: "not_found" }, { status: 404 });
-  return NextResponse.json({ messages: rows }, { headers: { "Cache-Control": "no-store" } });
+  const r = await threadMessages(me, id, { after: parse(url.searchParams.get("after")), before: parse(url.searchParams.get("before")) });
+  if (!r) return NextResponse.json({ error: "not_found" }, { status: 404 });
+  return NextResponse.json(r, { headers: { "Cache-Control": "no-store" } });
 }

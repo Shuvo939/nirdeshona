@@ -11,6 +11,7 @@ import { getCloudflareContext } from "@opennextjs/cloudflare";
 type Stub = {
   get<T>(key: string): Promise<T | null>;
   put(key: string, value: unknown): Promise<boolean>;
+  putIfAbsent<T>(key: string, value: T): Promise<T>;
   append(kind: string, value: unknown): Promise<boolean>;
   recent<T>(kind: string, limit: number): Promise<(T & { id: number; at: string })[]>;
 };
@@ -28,6 +29,10 @@ const fallback: Stub = {
   async put(key, value) {
     memory.kv.set(key, JSON.parse(JSON.stringify(value)));
     return true;
+  },
+  async putIfAbsent<T>(key: string, value: T) {
+    if (!memory.kv.has(key)) memory.kv.set(key, JSON.parse(JSON.stringify(value)));
+    return memory.kv.get(key) as T;
   },
   async append(kind, value) {
     memory.log.push({ id: memory.log.length + 1, at: new Date().toISOString(), kind, value });

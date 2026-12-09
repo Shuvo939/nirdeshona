@@ -16,6 +16,10 @@ export type Me = {
   email?: string;
   actualRole?: string;
   unread: number;
+  /** Conversations with unread messages. */
+  dm?: number;
+  /** Ticket for the live socket (lib/live/ticket.ts). */
+  live?: string | null;
 };
 
 type State = { status: "loading" | "ready"; user: Me | null };

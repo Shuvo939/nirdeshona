@@ -77,6 +77,16 @@ queue consumers call ordinary Next.js route handlers, so all business logic is o
   blocks close both directions and the blocked side only sees "unavailable"; members choose who may write (all / tutors / none);
   new accounts wait 24 h; a starter sends at most 3 messages before a reply. Staff never browse messages — they see only a reported message.
 
+### Live connection and push (`cf-worker-entry.mjs`, `lib/live`, `lib/push`)
+- Every signed-in tab opens one WebSocket: `/api/live?t=<ticket>` (ticket from `/api/me`, HMAC with AUTH_SECRET, 5 min) is
+  handled in the Worker entry and handed to the user's **UserState** Durable Object with the hibernation API. Idle sockets
+  cost nothing; pings are auto-answered without waking the object. It carries new messages, "seen", typing (DO → DO) and
+  the bell / message-badge counts. No socket (local `next dev`) → threads poll every 15 s, the list every 60 s.
+- Push: Web Push with WebCrypto only (`lib/push/webpush.ts`, tested); the VAPID key pair is generated once and kept in
+  the OpsStore DO (`push.vapid`). A push goes out only when the person has **no open tab** (the DO reports the tab count),
+  so active users cost nothing extra. `public/sw.js` only shows notifications (no fetch handler, no caching).
+- Messages never send e-mail; other notifications follow the person's e-mail preferences as before.
+
 ## 3. Code map
 
 ```

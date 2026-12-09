@@ -5,6 +5,7 @@ import Link from "@/components/ui/link";
 import { useEffect, useRef, useState } from "react";
 
 import { readAllNotifications } from "@/app/actions/community";
+import { useLiveEvent } from "@/components/live/live-provider";
 import { timeAgo, type Locale } from "@/lib/i18n/config";
 import { cn } from "@/lib/utils";
 
@@ -17,6 +18,12 @@ export function NotificationBell({ locale, unread, labels }: { locale: Locale; u
   const [count, setCount] = useState(unread);
   const [now, setNow] = useState(0);
   const box = useRef<HTMLDivElement>(null);
+  // New notifications arrive live; an open list goes stale, so it reloads next time.
+  useLiveEvent((e) => {
+    if (e.t !== "unread") return;
+    setCount((c) => (typeof e.n === "number" ? e.n : Math.max(0, c + Number(e.d || 0))));
+    if (Number(e.d) > 0) setItems(null);
+  });
 
   useEffect(() => {
     if (!open) return;

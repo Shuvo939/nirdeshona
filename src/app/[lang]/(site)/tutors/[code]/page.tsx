@@ -83,6 +83,11 @@ export default async function TutorPage({ params }: PageProps<"/[lang]/tutors/[c
             {districtName(T.district, locale)}
           </span>
         </div>
+        {!T.own && (
+          <div className="mt-5">
+            <MessageButton to={T.userId} locale={locale} L={t.messages} signedIn={!!user} primary />
+          </div>
+        )}
       </PageHero>
 
       <div className="mx-auto grid max-w-6xl gap-6 px-4 py-8 lg:grid-cols-[minmax(0,1fr)_20rem]">

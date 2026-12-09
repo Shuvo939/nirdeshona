@@ -8,21 +8,25 @@ import { after } from "next/server";
 import { readUserState, seedUserState } from "@/lib/counters/user-state";
 import { db } from "@/lib/db";
 import { json } from "@/lib/http";
+import { liveTicket } from "@/lib/live/ticket";
 
-/** Unread notifications and the first-run flag in one round trip (this runs on every page load of a signed-in visitor). */
-async function extras(userId: string, cached: { unread: number; onboard: boolean } | null) {
+/** Unread notifications, unread conversations and the first-run flag in one round trip (this runs on every page load of a signed-in visitor). */
+async function extras(userId: string, cached: { unread: number; dm: number; onboard: boolean } | null) {
   // Usually answered by the user's Durable Object (read in parallel with the session check).
   if (cached) return cached;
   try {
-    const [row] = await db.execute<{ unread: number; onboarded: boolean }>(sql`
+    const [row] = await db.execute<{ unread: number; dm: number; onboarded: boolean }>(sql`
       select (select count(*)::int from notifications where user_id = ${userId} and read_at is null) as unread,
+             (select count(*)::int from conversations c
+               where (c.user_a = ${userId} and c.last_sender_id <> ${userId} and (c.a_read_at is null or c.last_message_at > c.a_read_at))
+                  or (c.user_b = ${userId} and c.last_sender_id <> ${userId} and (c.b_read_at is null or c.last_message_at > c.b_read_at))) as dm,
              exists (select 1 from profiles where user_id = ${userId} and onboarded_at is not null) as onboarded`);
     // Fill the object after the response: the visitor doesn't wait for it.
-    after(() => seedUserState(userId, row?.unread ?? 0, !!row?.onboarded).then(() => undefined));
+    after(() => seedUserState(userId, row?.unread ?? 0, !!row?.onboarded, row?.dm ?? 0).then(() => undefined));
     // First-run questions not answered or skipped yet → onboard.
-    return { unread: row?.unread ?? 0, onboard: !row?.onboarded };
+    return { unread: row?.unread ?? 0, dm: row?.dm ?? 0, onboard: !row?.onboarded };
   } catch {
-    return { unread: 0, onboard: false };
+    return { unread: 0, dm: 0, onboard: false };
   }
 }
 
@@ -51,6 +55,8 @@ export async function GET() {
           needsCode: user.needsCode,
           staff: roleAtLeast(user.role, "editor"),
           ...(await extras(user.id, user.id === signed ? cached : null)),
+          // For the live connection (messages, the bell); see lib/live/ticket.ts.
+          live: await liveTicket(user.id),
         },
       }
     : { user: null };

@@ -7,7 +7,7 @@ import { getSessionUser } from "@/lib/auth/session";
 import { hasBadWords } from "@/lib/community/moderation";
 import { rateLimited } from "@/lib/edge";
 import { getDict } from "@/lib/i18n/dict";
-import { hideConversation, sendMessage, setBlock, setMessagesFrom, startConversation, type ThreadMessage } from "@/lib/messages";
+import { hideConversation, markThreadRead, sendMessage, setBlock, setMessagesFrom, startConversation, type ThreadMessage } from "@/lib/messages";
 import { BodyInput, MESSAGES_FROM } from "@/lib/messages/rules";
 
 /*
@@ -42,6 +42,13 @@ export async function sendDirectMessage(conversationId: string, body: string, lo
   if (await rateLimited("normal", `dm:${me.id}`)) return E(locale, "rate");
   const r = await sendMessage(me.id, conversationId, b.data);
   return r.ok ? { ok: true, message: r.message } : E(locale, r.error);
+}
+
+/** The open thread got a live message: mark it read (the sender sees "seen"). */
+export async function markConversationRead(conversationId: string): Promise<{ ok: boolean }> {
+  const me = await getSessionUser();
+  if (!me || !z.uuid().safeParse(conversationId).success) return { ok: false };
+  return { ok: await markThreadRead(me.id, conversationId) };
 }
 
 export async function hideDirectConversation(conversationId: string, locale: string): Promise<{ ok: true } | Err> {
