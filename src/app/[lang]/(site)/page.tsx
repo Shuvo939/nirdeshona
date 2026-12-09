@@ -325,7 +325,7 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
           {services.map((s) => (
             <a
               key={s.key}
-              href={s.href}
+              href={s.href.startsWith("/") ? `/${locale}${s.href}` : s.href}
               className={cn(
                 "group flex items-center justify-between gap-3 rounded-3xl border border-border bg-card p-5 shadow-soft transition",
                 s.live ? "hover:shadow-hover" : "opacity-90",
@@ -333,7 +333,7 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
             >
               <span>
                 <span className="block font-semibold">{bn ? s.titleBn : s.titleEn}</span>
-                <span className="mt-0.5 block text-sm text-muted-foreground">{s.href.replace("https://", "")}</span>
+                <span className="mt-0.5 block text-sm text-muted-foreground">{s.href.startsWith("/") ? `nirdeshona.com${s.href}` : s.href.replace("https://", "")}</span>
               </span>
               {s.live ? (
                 <ArrowUpRight className="size-5 text-primary transition group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />

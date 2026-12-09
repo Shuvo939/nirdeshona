@@ -186,9 +186,9 @@ export async function Footer({ locale }: { locale: Locale }) {
             <ul className="flex flex-col">
               {services.map((s) => (
                 <li key={s.key}>
-                  <a href={s.href} className={`${link} gap-2`}>
+                  <a href={s.href.startsWith("/") ? href(locale, s.href) : s.href} className={`${link} gap-2`}>
                     {bn ? s.titleBn : s.titleEn}
-                    {s.live ? (
+                    {s.href.startsWith("/") ? null : s.live ? (
                       <ArrowUpRight className="size-3.5" />
                     ) : (
                       <span className="rounded-full border border-border px-2 py-0.5 text-[11px] text-muted-foreground">

@@ -69,7 +69,7 @@ export const pillars = [
 
 /** Separate products on their own subdomains (Layer 3). */
 export const services = [
-  { key: "tutors", titleBn: "নির্দেশনা টিউটরস", titleEn: "Nirdeshona Tutors", href: "https://tutor.nirdeshona.com", live: false },
+  { key: "tutors", titleBn: "নির্দেশনা টিউটরস", titleEn: "Nirdeshona Tutors", href: "/tutors", live: true },
   { key: "web", titleBn: "ওয়েব ডেভেলপমেন্ট", titleEn: "Web Development", href: "https://web.nirdeshona.com", live: true },
   { key: "shop", titleBn: "নির্দেশনা শপ", titleEn: "Nirdeshona Shop", href: "https://shop.nirdeshona.com", live: false },
 ] as const;

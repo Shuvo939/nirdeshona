@@ -61,6 +61,7 @@ export async function headerKit(locale: Locale) {
     ...(sections.some((s) => s.slug === "blog") ? [{ href: href(locale, "/blog"), label: N.posts, desc: N.postsDesc, glyph: "posts" as const }] : []),
     { href: href(locale, "/community/questions"), label: t.social.qa, desc: N.qaDesc, glyph: "qa" },
     { href: href(locale, "/community/groups"), label: t.social.groups, desc: N.groupsDesc, glyph: "groups" },
+    { href: href(locale, "/tutors"), label: t.tutors.title, desc: t.tutors.navDesc, glyph: "tutor" },
     { href: href(locale, "/write"), label: N.write, desc: N.writeDesc, glyph: "write" },
   ];
   const T = t.tools;
