@@ -31,6 +31,7 @@ import type { ReactNode } from "react";
 import PublicHome from "@/app/[lang]/(site)/page";
 import { ArticleRow } from "@/components/content/article-card";
 import { ExamCard } from "@/components/exam/exam-card";
+import { GuidedTour } from "@/components/help/guided-tour";
 import { QodCard } from "@/components/study/qod-card";
 import Link from "@/components/ui/link";
 import { SideFrame } from "@/components/ui/side-frame";
@@ -113,7 +114,7 @@ export default async function MemberHome(props: PageProps<"/[lang]/me">) {
   ];
   const left = (
     <>
-      <nav className="flex flex-col gap-0.5" aria-label={M.title}>
+      <nav data-tour="me-nav" className="flex flex-col gap-0.5" aria-label={M.title}>
         {nav.map(([icon, label, to, badge], i) => (
           <Link key={to} href={href(locale, to)} className={cn(navItem, to === "/" && "bg-foreground/[0.06]")}>
             <span className={`grid size-8 shrink-0 place-items-center rounded-lg ${TINTS[i % TINTS.length]}`}>{icon}</span>
@@ -122,7 +123,7 @@ export default async function MemberHome(props: PageProps<"/[lang]/me">) {
           </Link>
         ))}
       </nav>
-      <section className="border-t border-border pt-3">
+      <section data-tour="interests" className="border-t border-border pt-3">
         <p className="mb-2 flex items-center justify-between px-2.5 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
           {M.interests}
           <Link href={editHref} className="normal-case tracking-normal hover:text-foreground hover:underline">
@@ -349,6 +350,7 @@ export default async function MemberHome(props: PageProps<"/[lang]/me">) {
 
   return (
     <SideFrame left={left} right={right}>
+      <GuidedTour locale={locale} helpHref={href(locale, "/help")} labels={t.tour} />
       <div className="flex flex-col gap-5">
         {greeting}
         {setup}

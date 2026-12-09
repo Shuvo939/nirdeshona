@@ -101,6 +101,7 @@ export function UserMenu({ user, locale, labels }: { user: Me; locale: string; l
         onClick={() => setOpen((v) => !v)}
         aria-expanded={open}
         aria-haspopup="menu"
+        data-tour="account"
         aria-label={user.name}
         className="ml-0.5 grid size-10 place-items-center rounded-xl border border-border bg-card p-0.5 transition"
       >

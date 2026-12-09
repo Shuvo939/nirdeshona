@@ -489,6 +489,9 @@ html[data-account="in"] .acct-skel {
 html[data-account="in"] .guest-only {
   display: none;
 }
+html:not([data-account="in"]) .member-only {
+  display: none;
+}
 html[data-account="in"] .acct-out {
   display: none;
 }
