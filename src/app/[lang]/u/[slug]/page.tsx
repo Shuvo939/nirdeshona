@@ -4,13 +4,14 @@ import Link from "@/components/ui/link";
 import { notFound, permanentRedirect } from "next/navigation";
 import type { ReactNode } from "react";
 
-import { ArticleCard } from "@/components/content/article-card";
+import { BlogFeed } from "@/components/blog/feed";
+import { feedLabels } from "@/components/blog/feed-labels";
 import { ProfileActions } from "@/components/profile/profile-actions";
 import { PageHero } from "@/components/ui/page-hero";
 import { VerifiedBadge } from "@/components/ui/verified-badge";
 import { UserAvatar } from "@/components/ui/user-avatar";
 import { getSessionUser, roleAtLeast } from "@/lib/auth/session";
-import { authorArticles } from "@/lib/content/queries";
+import { feedPosts, toFeedPost } from "@/lib/blog/feed";
 import { formatDate, formatNumber, isLocale, type Locale } from "@/lib/i18n/config";
 import { getDict } from "@/lib/i18n/dict";
 import { currentStreak, getPublicProfile, profileActivity, profileCertificates, profileComments, profileStats, profileTopics } from "@/lib/profile";
@@ -61,7 +62,7 @@ export default async function PublicProfilePage({ params }: PageProps<"/[lang]/u
 
   const [stats, articles, comments, certs, topics, activity] = await Promise.all([
     profileStats(p.id),
-    authorArticles(p.id, locale, 6),
+    feedPosts({ locale, authorId: p.id, sort: "latest", limit: 11 }).catch(() => []),
     profileComments(p.id, 5),
     profileCertificates(p.id, 6),
     profileTopics(p.id),
@@ -71,6 +72,7 @@ export default async function PublicProfilePage({ params }: PageProps<"/[lang]/u
   const streak = currentStreak(activity, new Date(now));
   const activeDays = Object.keys(activity).length;
   const staff = roleAtLeast(p.role, "teacher");
+  const loginHref = `${href(locale, "/login")}?next=${encodeURIComponent(profileHref(locale, p))}`;
 
   const badges: { label: string; icon: ReactNode; tone: string }[] = [];
   if (roleAtLeast(p.role, "admin")) badges.push({ label: P.badges.team, icon: <BadgeCheck className="size-4" />, tone: "border-foreground/15 bg-foreground text-background" });
@@ -147,7 +149,7 @@ export default async function PublicProfilePage({ params }: PageProps<"/[lang]/u
         )}
       </PageHero>
 
-      <div className="mx-auto flex max-w-6xl flex-col gap-8 px-4 pb-6">
+      <div className="feed-canvas mx-auto flex max-w-6xl flex-col gap-6 px-4 pb-6">
         <ul className="grid grid-cols-2 gap-px overflow-hidden rounded-3xl border border-border bg-border shadow-soft sm:grid-cols-4">
           {statCards.map((s) => (
             <li key={s.label} className="flex flex-col gap-1 bg-card p-4 sm:p-5">
@@ -159,94 +161,88 @@ export default async function PublicProfilePage({ params }: PageProps<"/[lang]/u
           ))}
         </ul>
 
-        <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
-          <section className="rounded-3xl border border-border bg-card p-5 shadow-soft sm:p-6">
-            <div className="flex flex-wrap items-end justify-between gap-2">
-              <div>
-                <h2 className="text-xl">{P.activity}</h2>
-                <p className="text-sm text-muted-foreground">{P.activityText}</p>
+        <div className="grid items-start gap-6 lg:grid-cols-[22rem_minmax(0,1fr)]">
+          <aside className="flex min-w-0 flex-col gap-6">
+            <section className="rounded-3xl border border-border bg-card p-5 shadow-soft sm:p-6">
+              <div className="flex flex-wrap items-end justify-between gap-2">
+                <div>
+                  <h2 className="text-xl">{P.activity}</h2>
+                  <p className="text-sm text-muted-foreground">{P.activityText}</p>
+                </div>
+                <p className="text-sm text-muted-foreground">
+                  <b className="text-foreground">{n(activeDays)}</b> {P.activeDays}
+                </p>
               </div>
-              <p className="text-sm text-muted-foreground">
-                <b className="text-foreground">{n(activeDays)}</b> {P.activeDays}
-              </p>
-            </div>
-            <Heatmap activity={activity} now={now} labels={{ less: P.less, more: P.more }} locale={locale} />
-          </section>
+              <Heatmap activity={activity} now={now} labels={{ less: P.less, more: P.more }} locale={locale} />
+            </section>
 
-          <section className="rounded-3xl border border-border bg-card p-5 shadow-soft sm:p-6">
-            <h2 className="text-xl">{P.writesAbout}</h2>
-            {topics.length ? (
-              <ul className="mt-4 flex flex-wrap gap-2">
-                {topics.map((s) => (
-                  <li key={s.slug}>
-                    <Link href={href(locale, `/${s.slug}`)} className="inline-flex h-9 items-center gap-2 rounded-full border border-border px-3.5 text-sm font-medium">
-                      {locale === "bn" ? s.nameBn : s.nameEn} <span className="text-muted-foreground">{n(s.n)}</span>
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            ) : (
-              <p className="mt-3 text-sm text-muted-foreground">{P.noArticles}</p>
-            )}
-          </section>
-        </div>
-
-        <section>
-          <h2 className="mb-4 text-2xl">{P.latestArticles}</h2>
-          {articles.length ? (
-            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-              {articles.map((a) => (
-                <ArticleCard key={a.id} a={a} locale={locale} />
-              ))}
-            </div>
-          ) : (
-            <Empty>{P.noArticles}</Empty>
-          )}
-        </section>
-
-        <div className="grid gap-6 lg:grid-cols-2">
-          <section>
-            <h2 className="mb-4 text-2xl">{P.recentComments}</h2>
-            {comments.length ? (
-              <ul className="flex flex-col divide-y divide-border rounded-3xl border border-border bg-card shadow-soft">
-                {comments.map((c) => (
-                  <li key={c.id}>
-                    <Link href={href(locale, `/${c.section}/${c.category ?? "general"}/${c.slug}#comment-${c.id}`)} className="block px-5 py-4 transition hover:bg-muted/50">
-                      <p className="line-clamp-3 text-[0.95rem] leading-relaxed">{c.body}</p>
-                      <p className="mt-1.5 truncate text-xs text-muted-foreground">
-                        {formatDate(c.created_at, locale)} · {P.on} <span className="font-medium text-foreground/80">{c.title}</span>
-                      </p>
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            ) : (
-              <Empty>{P.noComments}</Empty>
-            )}
-          </section>
-
-          <section>
-            <h2 className="mb-4 text-2xl">{P.certificates}</h2>
-            {certs.length ? (
-              <ul className="flex flex-col gap-3">
-                {certs.map((c) => (
-                  <li key={c.serial}>
-                    <Link href={href(locale, `/certificates/${c.serial}`)} className="flex items-center gap-3 rounded-2xl border border-border bg-card p-4 shadow-soft hover:shadow-hover transition">
-                      <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-accent-soft text-warning">
-                        <Award className="size-5" />
-                      </span>
-                      <span className="min-w-0 flex-1">
-                        <span className="block truncate font-semibold">{c.courseTitle}</span>
-                        <span className="text-xs text-muted-foreground">
-                          {formatDate(c.issuedAt, locale)} · #{c.serial}
+            <section className="rounded-3xl border border-border bg-card p-5 shadow-soft sm:p-6">
+              <h2 className="text-xl">{P.writesAbout}</h2>
+              {topics.length ? (
+                <ul className="mt-4 flex flex-wrap gap-2">
+                  {topics.map((s) => (
+                    <li key={s.slug}>
+                      <Link href={href(locale, `/${s.slug}`)} className="inline-flex h-9 items-center gap-2 rounded-full border border-border px-3.5 text-sm font-medium">
+                        {locale === "bn" ? s.nameBn : s.nameEn} <span className="text-muted-foreground">{n(s.n)}</span>
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <p className="mt-3 text-sm text-muted-foreground">{P.noArticles}</p>
+              )}
+            </section>
+            <section>
+              <h2 className="mb-3 text-xl">{P.certificates}</h2>
+              {certs.length ? (
+                <ul className="flex flex-col gap-3">
+                  {certs.map((c) => (
+                    <li key={c.serial}>
+                      <Link href={href(locale, `/certificates/${c.serial}`)} className="flex items-center gap-3 rounded-2xl border border-border bg-card p-4 shadow-soft hover:shadow-hover transition">
+                        <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-accent-soft text-warning">
+                          <Award className="size-5" />
                         </span>
-                      </span>
-                    </Link>
-                  </li>
-                ))}
-              </ul>
+                        <span className="min-w-0 flex-1">
+                          <span className="block truncate font-semibold">{c.courseTitle}</span>
+                          <span className="text-xs text-muted-foreground">
+                            {formatDate(c.issuedAt, locale)} · #{c.serial}
+                          </span>
+                        </span>
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <Empty>{P.noCerts}</Empty>
+              )}
+            </section>
+            <section>
+              <h2 className="mb-3 text-xl">{P.recentComments}</h2>
+              {comments.length ? (
+                <ul className="flex flex-col divide-y divide-border rounded-3xl border border-border bg-card shadow-soft">
+                  {comments.map((c) => (
+                    <li key={c.id}>
+                      <Link href={href(locale, `/${c.section}/${c.category ?? "general"}/${c.slug}#comment-${c.id}`)} className="block px-5 py-4 transition hover:bg-muted/50">
+                        <p className="line-clamp-3 text-[0.95rem] leading-relaxed">{c.body}</p>
+                        <p className="mt-1.5 truncate text-xs text-muted-foreground">
+                          {formatDate(c.created_at, locale)} · {P.on} <span className="font-medium text-foreground/80">{c.title}</span>
+                        </p>
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <Empty>{P.noComments}</Empty>
+              )}
+            </section>
+          </aside>
+
+          <section className="min-w-0">
+            <h2 className="mb-4 text-2xl">{P.latestArticles}</h2>
+            {articles.length ? (
+              <BlogFeed stateKey={`profile-${p.id}-${locale}`} author={p.id} locale={locale} initial={articles.slice(0, 10).map((a) => toFeedPost(a, locale))} initialMore={articles.length > 10} topics={[]} {...feedLabels(t)} loginHref={loginHref} signupHref={href(locale, "/signup")} />
             ) : (
-              <Empty>{P.noCerts}</Empty>
+              <Empty>{P.noArticles}</Empty>
             )}
           </section>
         </div>

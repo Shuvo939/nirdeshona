@@ -244,7 +244,7 @@ export default async function ArticlePage({ params }: PageProps<"/[lang]/[sectio
       </PageHero>
       )}
 
-      <div className={isBlog ? "feed-canvas feed-canvas--sm mx-auto grid max-w-7xl gap-6 px-4 pb-6 pt-4 sm:pt-6 lg:grid-cols-[minmax(0,1fr)_17rem] xl:grid-cols-[15rem_minmax(0,1fr)_17rem]" : "mx-auto grid max-w-6xl gap-8 px-4 pb-6 lg:grid-cols-[minmax(0,1fr)_17rem]"}>
+      <div className={isBlog ? "feed-canvas feed-canvas--sm mx-auto grid max-w-7xl gap-6 px-4 pb-6 pt-4 sm:pt-6 lg:grid-cols-[minmax(0,1fr)_17rem] xl:grid-cols-[15rem_minmax(0,1fr)_17rem]" : "feed-canvas--sm mx-auto grid max-w-6xl gap-8 px-4 pb-6 lg:grid-cols-[minmax(0,1fr)_17rem]"}>
         {isBlog && (
           <aside className="hidden xl:block">
             <div className="sticky top-24 flex max-h-[calc(100dvh-7rem)] flex-col gap-4 overflow-y-auto pb-2">

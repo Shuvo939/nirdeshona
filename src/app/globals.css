@@ -281,7 +281,7 @@ html[lang="en"] :is(h1, h2, h3, .font-display) {
   position: absolute;
   inset: auto 0 0 0;
   height: 96px;
-  background: linear-gradient(to bottom, transparent, var(--background));
+  background: linear-gradient(to bottom, transparent, var(--page, var(--background)));
 }
 
 @layer components {
@@ -703,8 +703,9 @@ html[data-account="in"] .acct-in {
   .nd-rail > * { flex: 0 0 84%; min-width: 0; scroll-snap-align: start; }
 }
 
-/* Feed canvas (blog feed and blog posts), modelled on social feeds: a soft grey page with
-   borderless white cards lifted by a hairline shadow. Scoped: other pages keep the plain look. */
+/* Canvas, modelled on social feeds: a soft grey page with borderless white cards lifted by a
+   hairline shadow. Site-wide; only neutral cards (border-border + shadow-soft, glass-card) change,
+   so coloured borders that carry meaning (selected, warning, primary) stay as they are. */
 :root {
   --canvas: #f0f2f5;
   --elev-card: 0 1px 2px rgb(0 0 0 / 0.1);
@@ -715,11 +716,12 @@ html[data-account="in"] .acct-in {
   --elev-card: 0 1px 2px rgb(0 0 0 / 0.5), 0 0 0 1px rgb(255 255 255 / 0.05);
   --elev-card-hover: 0 1px 2px rgb(0 0 0 / 0.5), 0 0 0 1px rgb(255 255 255 / 0.08), 0 4px 12px rgb(0 0 0 / 0.35);
 }
-body:has(.feed-canvas) { background: var(--canvas); }
-.feed-canvas .shadow-soft,
-.feed-canvas .glass-card { border-color: transparent; box-shadow: var(--elev-card); }
-.feed-canvas .hover\:shadow-hover:hover { box-shadow: var(--elev-card-hover); }
-/* Blog posts on phones are not carded: keep the plain white page there. */
+body { --page: var(--canvas); background: var(--page); }
+.shadow-soft.border-border,
+.glass-card { border-color: transparent; box-shadow: var(--elev-card); }
+.shadow-soft.border-border.hover\:shadow-hover:hover,
+.glass-card.hover\:shadow-hover:hover { box-shadow: var(--elev-card-hover); }
+/* Reading pages on phones are not carded: keep the plain white page there. */
 @media (max-width: 639.98px) {
-  body:has(.feed-canvas--sm) { background: var(--background); }
+  body:has(.feed-canvas--sm) { --page: var(--background); }
 }
