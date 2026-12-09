@@ -132,7 +132,17 @@ export default async function TutorsPage({ params, searchParams }: PageProps<"/[
             </div>
           ) : (
             <div className="rounded-3xl bg-card p-8 text-center shadow-soft">
-              <p className="font-semibold">{L.none}</p>
+              <p className="font-semibold">{filtered ? L.none : L.empty}</p>
+              {!filtered && (
+                <div className="mt-4 flex flex-wrap justify-center gap-2">
+                  <Link href={href(lang, "/tutors/join")} className="inline-flex h-10 items-center rounded-full bg-primary px-5 text-sm font-semibold text-primary-foreground">
+                    {L.become}
+                  </Link>
+                  <Link href={href(lang, "/tuition/new")} className="inline-flex h-10 items-center rounded-full border border-border px-5 text-sm font-semibold">
+                    {t.tuition.post}
+                  </Link>
+                </div>
+              )}
               {filtered && (
                 <p className="mt-1 text-sm text-muted-foreground">
                   {L.noneHint}{" "}
@@ -175,6 +185,10 @@ export default async function TutorsPage({ params, searchParams }: PageProps<"/[
               ))}
             </ol>
           </section>
+          <Link href={href(lang, "/tuition/new")} className="rounded-3xl bg-card p-5 shadow-soft transition hover:shadow-hover">
+            <span className="block font-semibold">{t.tuition.post}</span>
+            <span className="mt-0.5 block text-sm text-muted-foreground">{t.tuition.postText}</span>
+          </Link>
           <p className="rounded-3xl bg-warning-soft p-4 text-sm leading-relaxed">{L.safety}</p>
         </aside>
       </div>

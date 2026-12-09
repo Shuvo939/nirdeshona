@@ -37,6 +37,8 @@ const tone: Record<string, string> = {
   closed: "bg-muted text-muted-foreground",
   archived: "bg-muted text-muted-foreground",
   retired: "bg-muted text-muted-foreground",
+  filled: "bg-success-soft text-success",
+  hidden: "bg-danger-soft text-danger",
   pending: "bg-warning-soft text-warning",
   verified: "bg-success-soft text-success",
   rejected: "bg-danger-soft text-danger",

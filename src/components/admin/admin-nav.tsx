@@ -21,6 +21,7 @@ export function AdminNav({ base, canContent, canAdmin, canOwner = false }: { bas
     { href: "/inbox", label: "Inbox", icon: Inbox, show: canContent },
     { href: "/help", label: "Help centre", icon: LifeBuoy, show: canContent },
     { href: "/tutors", label: "Tutors", icon: School, show: canContent },
+    { href: "/tuition", label: "Tuition posts", icon: NotebookPen, show: canContent },
     { href: "/comments", label: "Comments", icon: MessageSquare, show: canContent },
     { href: "/community", label: "Community", icon: Users, show: true },
     { href: "/reports", label: "Reports", icon: Flag, show: canContent },

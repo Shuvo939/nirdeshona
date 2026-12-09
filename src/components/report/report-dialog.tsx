@@ -28,6 +28,7 @@ const REASONS: Record<Type, Reason[]> = {
   user: ["spam", "abuse", "personal_info", "other"],
   thread: ["spam", "abuse", "misinformation", "personal_info", "other"],
   answer: ["spam", "abuse", "misinformation", "personal_info", "other"],
+  tuition: ["spam", "abuse", "personal_info", "other"],
 };
 
 /**
