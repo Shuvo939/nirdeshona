@@ -21,7 +21,7 @@ import { SocialTabBar, SocialTabs } from "./social-tabs";
  * (the community has no footer: its pages scroll forever).
  */
 export async function SocialHeader({ locale }: { locale: Locale }) {
-  const { t, drawer, searchLabels, quickLinks, mobileLabels, accountLabels } = await headerKit(locale);
+  const { t, topics, resources, feed, tools, searchLabels, quickLinks, mobileLabels, accountLabels } = await headerKit(locale);
   const S = t.social;
   const tabs = { feed: S.feed, qa: S.qa, groups: S.groups, blog: S.blog };
   const create = [
@@ -32,7 +32,10 @@ export async function SocialHeader({ locale }: { locale: Locale }) {
   const menu = (
     <MobileMenu
       locale={locale}
-      sections={drawer}
+      sections={topics}
+      resources={resources}
+      feed={feed}
+      tools={tools}
       loginHref={href(locale, "/login")}
       signupHref={href(locale, "/signup")}
       labels={mobileLabels}

@@ -9,7 +9,7 @@ import { getDict } from "@/lib/i18n/dict";
 import { href } from "@/lib/utils";
 
 import { BrandLogo } from "./brand";
-import { DesktopNav, type NavItem } from "./desktop-nav";
+import { DesktopNav, type LinkItem, type NavItem } from "./desktop-nav";
 import { HeaderAccount } from "./header-account";
 import { LangSwitch } from "./lang-switch";
 import { MobileMenu, type DrawerSection } from "./mobile-menu";
@@ -51,6 +51,25 @@ export async function headerKit(locale: Locale) {
       label: bn ? c.nameBn : c.nameEn,
     })),
   }));
+
+  const N = t.nav;
+  const feed: LinkItem[] = [
+    { href: href(locale, "/community"), label: N.feedHome, desc: N.feedHomeDesc, glyph: "home" },
+    ...(sections.some((s) => s.slug === "blog") ? [{ href: href(locale, "/blog"), label: N.posts, desc: N.postsDesc, glyph: "posts" as const }] : []),
+    { href: href(locale, "/community/questions"), label: t.social.qa, desc: N.qaDesc, glyph: "qa" },
+    { href: href(locale, "/community/groups"), label: t.social.groups, desc: N.groupsDesc, glyph: "groups" },
+    { href: href(locale, "/write"), label: N.write, desc: N.writeDesc, glyph: "write" },
+  ];
+  const T = t.tools;
+  const tools: LinkItem[] = [
+    { href: href(locale, "/tools/gpa-calculator"), label: T.gpa.short, desc: T.gpa.text, glyph: "gpa" },
+    { href: href(locale, "/tools/cgpa-calculator"), label: T.cgpa.short, desc: T.cgpa.text, glyph: "cgpa" },
+    { href: href(locale, "/tools/word-counter"), label: T.words.short, desc: T.words.text, glyph: "words" },
+    { href: href(locale, "/tools/stopwatch-timer"), label: T.clock.short, desc: T.clock.text, glyph: "clock" },
+    { href: href(locale, "/study"), label: N.study, desc: N.studyDesc, glyph: "study" },
+  ];
+  const topics = drawer.filter((d) => !RESOURCE_SLUGS.has(d.slug) && d.slug !== "blog");
+  const resources = drawer.filter((d) => RESOURCE_SLUGS.has(d.slug));
 
   const searchLabels = {
     search: t.ui.search,
@@ -97,6 +116,9 @@ export async function headerKit(locale: Locale) {
     admin: t.nav.admin,
     brand: t.brand,
     shell: t.shell,
+    groups: { articles: N.articles, community: N.community, learn: N.learn, resources: N.resources, tools: N.tools, allTools: N.allTools },
+    study: N.study,
+    studyDesc: N.studyDesc,
     legal: { privacy: t.footer.privacyShort, terms: t.footer.termsShort, copyright: `© ${formatNumber(new Date().getFullYear(), locale)} ${t.brand}. ${t.footer.rights}` },
   };
   const accountLabels = {
@@ -128,11 +150,11 @@ export async function headerKit(locale: Locale) {
       viewAll: t.community.viewAll,
     },
   };
-  return { t, drawer, searchLabels, quickLinks, mobileLabels, accountLabels };
+  return { t, drawer, topics, resources, feed, tools, searchLabels, quickLinks, mobileLabels, accountLabels };
 }
 
 export async function Header({ locale }: { locale: Locale }) {
-  const { t, drawer, searchLabels, quickLinks, mobileLabels, accountLabels } = await headerKit(locale);
+  const { t, topics, resources, feed, tools, searchLabels, quickLinks, mobileLabels, accountLabels } = await headerKit(locale);
 
   return (
     <>
@@ -149,7 +171,10 @@ export async function Header({ locale }: { locale: Locale }) {
             <div className="lg:hidden">
               <MobileMenu
                 locale={locale}
-                sections={drawer}
+                sections={topics}
+                resources={resources}
+                feed={feed}
+                tools={tools}
                 loginHref={href(locale, "/login")}
                 signupHref={href(locale, "/signup")}
                 labels={mobileLabels}
@@ -165,12 +190,14 @@ export async function Header({ locale }: { locale: Locale }) {
           </div>
 
           <DesktopNav
-            topics={drawer.filter((d) => !RESOURCE_SLUGS.has(d.slug) && d.slug !== "blog")}
-            resources={drawer.filter((d) => RESOURCE_SLUGS.has(d.slug))}
-            blogHref={drawer.some((d) => d.slug === "blog") ? href(locale, "/blog") : null}
+            topics={topics}
+            resources={resources}
+            feed={feed}
+            tools={tools}
+            toolsHref={href(locale, "/tools")}
             coursesHref={href(locale, "/courses")}
             examsHref={href(locale, "/exams")}
-            labels={{ topics: t.nav.topics, topicsLead: t.nav.topicsLead, resources: t.nav.resources, resourcesLead: t.nav.resourcesLead, blog: t.nav.blog, courses: t.nav.courses, exams: t.nav.exams, allTopics: t.ui.allTopics }}
+            labels={{ topics: t.nav.topics, topicsLead: t.nav.topicsLead, resources: t.nav.resources, resourcesLead: t.nav.resourcesLead, feed: t.nav.feed, feedLead: t.nav.feedLead, tools: t.nav.tools, toolsLead: t.nav.toolsLead, allTools: t.nav.allTools, courses: t.nav.courses, exams: t.nav.exams, allTopics: t.ui.allTopics }}
           />
 
           <div className="flex shrink-0 items-center gap-0.5 sm:gap-1">
