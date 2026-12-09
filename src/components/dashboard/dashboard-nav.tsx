@@ -1,13 +1,13 @@
 "use client";
 
-import { Award, Bell, Bookmark, ChartNoAxesColumn, GraduationCap, LayoutDashboard, MessageSquare, NotebookPen } from "lucide-react";
+import { Award, Bell, Trophy, Bookmark, ChartNoAxesColumn, GraduationCap, LayoutDashboard, MessageSquare, NotebookPen } from "lucide-react";
 import Link from "@/components/ui/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef } from "react";
 
 import { cn } from "@/lib/utils";
 
-export type DashboardNavLabels = { overview: string; courses: string; results: string; certificates: string; saved: string; notifications: string; comments: string; notes: string };
+export type DashboardNavLabels = { overview: string; points: string; courses: string; results: string; certificates: string; saved: string; notifications: string; comments: string; notes: string };
 
 /** Tabs for the dashboard and its own pages (sticky, scrolls sideways on phones). */
 export function DashboardNav({ base, labels }: { base: string; labels: DashboardNavLabels }) {
@@ -17,6 +17,7 @@ export function DashboardNav({ base, labels }: { base: string; labels: Dashboard
     { href: `${base}/courses`, label: labels.courses, icon: GraduationCap },
     { href: `${base}/results`, label: labels.results, icon: ChartNoAxesColumn },
     { href: `${base}/certificates`, label: labels.certificates, icon: Award },
+    { href: `${base}/points`, label: labels.points, icon: Trophy },
     { href: `${base}/saved`, label: labels.saved, icon: Bookmark },
     { href: `${base}/notes`, label: labels.notes, icon: NotebookPen },
     { href: `${base}/notifications`, label: labels.notifications, icon: Bell },

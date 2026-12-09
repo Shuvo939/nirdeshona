@@ -50,6 +50,8 @@ npx wrangler queues create nirdeshona-dlq
 npx wrangler secret put AUTH_SECRET          # openssl rand -hex 32
 npx wrangler secret put INTERNAL_SECRET      # openssl rand -hex 24
 npx wrangler secret put RESEND_API_KEY       # verify nirdeshona.com in Resend first
+npx wrangler secret put RESEND_WEBHOOK_SECRET # Resend → Webhooks → add https://nirdeshona.com/api/webhooks/resend
+                                             #   (events: email.delivered, email.bounced, email.complained) → signing secret
 npx wrangler secret put GEMINI_API_KEY       # aistudio.google.com
 npx wrangler secret put DEEPSEEK_API_KEY     # optional
 npx wrangler secret put GROQ_API_KEY         # optional
