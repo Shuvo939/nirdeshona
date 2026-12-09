@@ -1,6 +1,6 @@
 "use client";
 
-import { BellRing, Loader2, X } from "lucide-react";
+import { BellRing, Loader2, Share, X } from "lucide-react";
 import { useEffect, useState } from "react";
 
 import type { Dict } from "@/lib/i18n/dict";
@@ -9,6 +9,13 @@ type L = Dict["messages"]["push"];
 type State = "unsupported" | "default" | "granted" | "denied";
 
 const supported = () => typeof window !== "undefined" && "serviceWorker" in navigator && "PushManager" in window && "Notification" in window;
+
+/** iPhone/iPad Safari outside the home-screen app: push only works once the site is installed. */
+const iosBrowser = () => {
+  const ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  const installed = matchMedia("(display-mode: standalone)").matches || (navigator as { standalone?: boolean }).standalone === true;
+  return ios && !installed;
+};
 
 function keyBytes(b64: string) {
   const bin = atob(b64.replace(/-/g, "+").replace(/_/g, "/") + "===".slice((b64.length + 3) % 4));
@@ -66,10 +73,31 @@ export function PushPrompt({ L }: { L: L }) {
       sessionStorage.setItem("nd.push.synced", "1");
       void enablePush().catch(() => {});
     }
-    if (state === "default") queueMicrotask(() => setHidden(Number(localStorage.getItem("nd.push.later") || 0) > Date.now()));
+    if (state === "default" || (state === "unsupported" && iosBrowser()))
+      queueMicrotask(() => setHidden(Number(localStorage.getItem("nd.push.later") || 0) > Date.now()));
   }, [state]);
 
-  if (state !== "default" || hidden) return null;
+  const later = () => {
+    localStorage.setItem("nd.push.later", String(Date.now() + 7 * 86_400_000));
+    setHidden(true);
+  };
+
+  if (hidden || (state !== "default" && state !== "unsupported")) return null;
+  if (state === "unsupported")
+    return (
+      <div className="m-3 flex items-start gap-3 rounded-2xl bg-muted p-3.5">
+        <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-card">
+          <Share className="size-4" />
+        </span>
+        <div className="min-w-0 flex-1">
+          <p className="text-sm font-semibold">{L.iosTitle}</p>
+          <p className="mt-0.5 text-xs leading-relaxed text-muted-foreground">{L.iosText}</p>
+        </div>
+        <button type="button" aria-label={L.later} onClick={later} className="text-muted-foreground hover:text-foreground">
+          <X className="size-4" />
+        </button>
+      </div>
+    );
   return (
     <div className="m-3 flex items-start gap-3 rounded-2xl bg-muted p-3.5">
       <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-card">
@@ -96,10 +124,7 @@ export function PushPrompt({ L }: { L: L }) {
           </button>
           <button
             type="button"
-            onClick={() => {
-              localStorage.setItem("nd.push.later", String(Date.now() + 7 * 86_400_000));
-              setHidden(true);
-            }}
+            onClick={later}
             className="h-8 rounded-full px-3 text-xs font-semibold text-muted-foreground hover:bg-card"
           >
             {L.later}
