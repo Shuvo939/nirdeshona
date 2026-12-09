@@ -1,25 +1,23 @@
 "use client";
 
-import { Bookmark, BookmarkCheck, Copy, FileDown, Flag, History, Link2, MoreVertical, PencilLine, Share2 } from "lucide-react";
-import { useEffect, useRef, useState, useTransition } from "react";
+import { Copy, FileDown, Flag, History, Link2, MoreVertical, PencilLine, Share2, Trash2 } from "lucide-react";
+import { useRouter } from "next/navigation";
+import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 
 import { useAccount } from "@/components/account/account-provider";
 
-import { bookmark } from "@/app/actions/community";
 import { ArticlePdf, type ArticlePdfData } from "@/components/pdf/article-pdf";
 import { PdfDocument } from "@/components/pdf/pdf";
 import type { Dict } from "@/lib/i18n/dict";
 import { cn } from "@/lib/utils";
 
-import { loadCommunity } from "./community-data";
+import { RemovePostDialog, useCanRemove, type RemoveLabels } from "./remove-post";
 import { toast } from "./toast";
 import { openLogin } from "@/components/auth/login-dialog";
 import { openReport } from "@/components/report/report-dialog";
 
-export type PostToolbarLabels = {
-  save: string;
-  saved: string;
+export type PostToolbarLabels = RemoveLabels & {
   postOptions: string;
   copyLink: string;
   copyText: string;
@@ -31,7 +29,7 @@ export type PostToolbarLabels = {
   shareAction: string;
 };
 
-/** Save + the post ⋮ menu (share, copy link, copy text, print, suggest a correction, report). */
+/** The post ⋮ menu: share, copy link, copy text, print, suggest a correction, report; delete for the author and admins. Save sits in the reaction bar. */
 export function PostToolbar({
   articleId,
   loginHref,
@@ -40,7 +38,13 @@ export function PostToolbar({
   labels,
   pdf,
   updated,
+  authorId,
+  afterRemove,
 }: {
+  /** The post's author: they (and admins) see "Delete post". */
+  authorId: string | null;
+  /** Where to go after deleting (the post's address stops working). */
+  afterRemove: string;
   /** "Updated: <date>", shown at the top of the ⋮ menu when the post was edited after publishing. */
   updated?: { label: string; date: string; iso: string } | null;
   articleId: string;
@@ -55,23 +59,15 @@ export function PostToolbar({
 }) {
   const [pdfOpen, setPdfOpen] = useState(false);
   const { status, user } = useAccount();
-  const [saved, setSaved] = useState(false);
   const [open, setOpen] = useState(false);
+  const [asking, setAsking] = useState(false);
+  const canRemove = useCanRemove(authorId);
+  const router = useRouter();
   // The menu is fixed to the viewport (portal), so the hero's overflow can't clip it on any width.
   const [pos, setPos] = useState<{ top: number; left: number } | null>(null);
   const button = useRef<HTMLButtonElement>(null);
   const menu = useRef<HTMLDivElement>(null);
-  const [, start] = useTransition();
   const wrap = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    if (status !== "ready" || !user) return;
-    let alive = true;
-    loadCommunity(articleId).then((d) => alive && d && setSaved(d.reactions.saved));
-    return () => {
-      alive = false;
-    };
-  }, [articleId, status, user]);
 
   useEffect(() => {
     if (!open) return;
@@ -99,19 +95,6 @@ export function PostToolbar({
     setOpen((v) => !v);
   };
 
-  const onSave = () => {
-    if (status === "ready" && !user) return openLogin(loginHref);
-    setSaved((v) => !v);
-    start(async () => {
-      const res = await bookmark(articleId);
-      if (res.error === "unauthorized") return openLogin(loginHref);
-      if (typeof res.saved === "boolean") {
-        setSaved(res.saved);
-        loadCommunity(articleId, true);
-      }
-    });
-  };
-
   const copy = async (text: string, done: string) => {
     setOpen(false);
     try {
@@ -134,18 +117,6 @@ export function PostToolbar({
 
   return (
     <div className="-mr-2 flex shrink-0 items-center gap-0.5">
-      <button
-        type="button"
-        onClick={onSave}
-        aria-pressed={saved}
-        className={cn(
-          "inline-flex h-9 items-center gap-1.5 rounded-full px-3 text-sm font-semibold transition hover:bg-muted",
-          saved ? "text-foreground" : "text-muted-foreground hover:text-foreground",
-        )}
-      >
-        {saved ? <BookmarkCheck className="size-[18px] fill-current" /> : <Bookmark className="size-[18px]" />}
-        {saved ? labels.saved : labels.save}
-      </button>
       <div ref={wrap} className="relative">
         <button
           type="button"
@@ -212,10 +183,24 @@ export function PostToolbar({
               >
                 <Flag className="size-4" /> {labels.reportPost}
               </button>
+              {canRemove && (
+                <button
+                  type="button"
+                  role="menuitem"
+                  className={cn(item, "text-danger hover:bg-danger-soft")}
+                  onClick={() => {
+                    setOpen(false);
+                    setAsking(true);
+                  }}
+                >
+                  <Trash2 className="size-4" /> {labels.removePost}
+                </button>
+              )}
             </div>,
             document.body,
           )}
       </div>
+      {canRemove && <RemovePostDialog open={asking} onClose={() => setAsking(false)} articleId={articleId} labels={labels} onRemoved={() => router.push(afterRemove)} />}
       {pdf && pdfOpen && (
         <PdfDocument filename={`${pdf.data.title} - ${pdf.data.kicker}`} onDone={() => setPdfOpen(false)}>
           <ArticlePdf data={pdf.data} bodyId={bodyId} L={pdf.labels} />

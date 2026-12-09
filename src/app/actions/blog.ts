@@ -297,3 +297,23 @@ export async function reviewBlogPost(_p: ActionState, form: FormData): Promise<A
   if (decision === "publish") refresh();
   return { ok: true };
 }
+
+/* ------------------------------------------------------------------ remove a post (⋯ menu) */
+
+/**
+ * "Delete post" from the post's ⋯ menu: its author, an admin or a super admin. The post is
+ * archived — gone from the feed, profile, search and its own address — so it can be restored
+ * from Admin → Articles if it was a mistake (comments and reactions stay attached).
+ */
+export async function removePost(id: string): Promise<ActionState> {
+  const user = await actionUser();
+  if (!z.uuid().safeParse(id).success) return { error: "not_found" };
+  const [row] = await db.select({ authorId: articles.authorId, title: articles.title, status: articles.status }).from(articles).where(eq(articles.id, id));
+  if (!row) return { error: "not_found" };
+  if (row.authorId !== user.id && !roleAtLeast(user.role, "admin")) return { error: "forbidden" };
+  if (row.status === "archived") return { ok: true };
+  await db.update(articles).set({ status: "archived", updatedAt: new Date() }).where(eq(articles.id, id));
+  await logActivity(user.id, "article.remove", { type: "article", id }, { title: row.title, by: row.authorId === user.id ? "author" : "admin" });
+  refresh();
+  return { ok: true };
+}

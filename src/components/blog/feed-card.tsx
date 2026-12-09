@@ -1,11 +1,12 @@
 "use client";
 
-import { EyeOff, Flag, Link2, MoreHorizontal, Share2, ThumbsDown, X } from "lucide-react";
+import { EyeOff, Flag, Link2, MoreHorizontal, Share2, ThumbsDown, Trash2, X } from "lucide-react";
 import { useEffect, useRef, useState, type ComponentProps } from "react";
 import { createPortal } from "react-dom";
 
 import { CommentThread } from "@/components/community/comment-thread";
 import { PostReactions, type PostReactionLabels } from "@/components/community/post-reactions";
+import { RemovePostDialog, useCanRemove, type RemoveLabels } from "@/components/community/remove-post";
 import { toast } from "@/components/community/toast";
 import { FeedTime } from "@/components/ui/feed-time";
 import Link from "@/components/ui/link";
@@ -74,7 +75,8 @@ export type FeedCardLabels = {
 };
 
 export type CommunityLabels = PostReactionLabels &
-  ComponentProps<typeof CommentThread>["labels"] & { save: string; saved: string; copyLink: string; linkCopied: string; shareAction: string; reportPrefill: string };
+  ComponentProps<typeof CommentThread>["labels"] &
+  RemoveLabels & { save: string; saved: string; copyLink: string; linkCopied: string; shareAction: string; reportPrefill: string };
 
 
 /** Pictures laid out like a social post: one large, two side by side, one + two, or a 2×2 grid with "+N". */
@@ -114,6 +116,7 @@ function CardMenu({
   labels,
   community,
   onHide,
+  onRemove,
 }: {
   p: FeedPost;
   url: string;
@@ -121,6 +124,8 @@ function CardMenu({
   labels: FeedCardLabels;
   community: CommunityLabels;
   onHide: (less: boolean) => void;
+  /** Author, admin or super admin: "Delete post" (opens the confirm dialog in the card). */
+  onRemove?: () => void;
 }) {
   const [pos, setPos] = useState<{ top: number; left: number } | null>(null);
   const btn = useRef<HTMLButtonElement>(null);
@@ -192,6 +197,14 @@ function CardMenu({
             <Link href={report} role="menuitem" onClick={() => setPos(null)} className={item}>
               <Flag className="size-[18px]" /> {labels.report}
             </Link>
+            {onRemove && (
+              <>
+                <div className="my-1 h-px bg-border" />
+                <button type="button" role="menuitem" onClick={() => (setPos(null), onRemove())} className={cn(item, "text-danger hover:bg-danger-soft")}>
+                  <Trash2 className="size-[18px]" /> {community.removePost}
+                </button>
+              </>
+            )}
           </div>,
           document.body,
         )}
@@ -223,6 +236,9 @@ export function FeedCard({
   const url = postHref(locale, p);
   const [open, setOpen] = useState(false);
   const [comments, setComments] = useState(false);
+  const [asking, setAsking] = useState(false);
+  const [gone, setGone] = useState(false);
+  const canRemove = useCanRemove(p.author?.id);
   const self = useRef<HTMLElement>(null);
   const n = (v: number) => formatNumber(v, locale);
   const preview = p.preview || p.excerpt || "";
@@ -253,8 +269,11 @@ export function FeedCard({
     };
   }, [p.id]);
 
+  if (gone) return null;
+
   return (
-    <article ref={self} data-post={p.id} className="overflow-hidden rounded-2xl border border-border bg-card shadow-soft">
+    // No overflow-hidden: a comment's ⋯ menu near the bottom of the card must not be cut off.
+    <article ref={self} data-post={p.id} className="rounded-2xl border border-border bg-card shadow-soft">
       <header className="flex items-center gap-2.5 px-4 pt-3 sm:px-4">
         {p.author ? (
           <Link href={profileHref(locale, p.author)} className="shrink-0">
@@ -292,7 +311,7 @@ export function FeedCard({
           </span>
         </div>
         <div className="-mr-1.5 flex shrink-0 items-center">
-          <CardMenu p={p} url={url} locale={locale} labels={labels} community={community} onHide={onHide} />
+          <CardMenu p={p} url={url} locale={locale} labels={labels} community={community} onHide={onHide} onRemove={canRemove ? () => setAsking(true) : undefined} />
           <button type="button" onClick={() => onHide(false)} aria-label={labels.hide} title={labels.hide} className="grid size-9 place-items-center rounded-full text-muted-foreground transition hover:bg-foreground/[0.06] hover:text-foreground">
             <X className="size-5" />
           </button>
@@ -342,6 +361,7 @@ export function FeedCard({
           onComment={() => setComments((v) => !v)}
           onEngage={() => feedHistory.engaged(who)}
           onSave={() => feedHistory.engaged(who)}
+          views={p.views}
         />
       </div>
 
@@ -350,6 +370,7 @@ export function FeedCard({
           <CommentThread target={{ kind: "article", id: p.id }} anchorId={`comments-${p.id}`} locale={locale} loginHref={loginHref} signupHref={signupHref} postAuthorId={p.author?.id ?? null} labels={community} />
         </div>
       )}
+      {canRemove && <RemovePostDialog open={asking} onClose={() => setAsking(false)} articleId={p.id} labels={community} onRemoved={() => setGone(true)} />}
     </article>
   );
 }

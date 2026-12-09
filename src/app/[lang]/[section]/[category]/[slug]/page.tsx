@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { notFound, permanentRedirect } from "next/navigation";
-import { ChevronDown, Clock, Eye, Info, Languages, Link2 } from "lucide-react";
+import { ChevronDown, Clock, Info, Languages, Link2 } from "lucide-react";
 import Link from "@/components/ui/link";
 
 import { ArticleRow, LangBadge } from "@/components/content/article-card";
@@ -185,17 +185,12 @@ export default async function ArticlePage({ params }: PageProps<"/[lang]/[sectio
               </>
             )}
           </div>
-          {/* One line: reading time and views on the left, save and ⋮ on the right. */}
+          {/* One line: reading time on the left; text size and ⋮ on the right (reactions, save and views sit under the post). */}
           <div className="-mx-4 flex items-center justify-between gap-2 border-y border-border px-4 py-1.5 sm:mx-0 sm:px-0">
             <div className="flex min-w-0 items-center gap-4 text-sm text-muted-foreground">
               <span className="flex shrink-0 items-center gap-1.5">
                 <Clock className="size-4" /> {formatNumber(article.readingMinutes, locale)} {t.section.minutes}
               </span>
-              {article.views > 0 && (
-                <span className="flex shrink-0 items-center gap-1.5">
-                  <Eye className="size-4" /> {formatNumber(article.views, locale)}
-                </span>
-              )}
             </div>
             <div className="flex shrink-0 items-center">
             <ReadingSize labels={t.ui.readSize} />
@@ -205,6 +200,8 @@ export default async function ArticlePage({ params }: PageProps<"/[lang]/[sectio
               suggestHref={suggestHref}
               bodyId="article-body"
               labels={reactionLabels}
+              authorId={article.authorId}
+              afterRemove={isBlog ? href(locale, "/blog") : href(locale, `/${sectionSlug}`)}
               // Edited a day or more after publishing: the date sits in the ⋮ menu (the header already shows author and date).
               updated={
                 article.publishedAt && article.updatedAt.getTime() - article.publishedAt.getTime() > 86_400_000
@@ -312,7 +309,8 @@ export default async function ArticlePage({ params }: PageProps<"/[lang]/[sectio
           )}
           {!isBlog && tocBox}
           {/* Blog posts: the header sits in the middle column, in the same card as the text. */}
-          <div className={isBlog ? "sm:rounded-3xl sm:border sm:border-border sm:bg-card sm:p-9 sm:shadow-soft" : undefined}>
+          {/* Header, text and the reaction bar form one card; only the comments sit apart. */}
+          <div className="sm:rounded-3xl sm:border sm:border-border sm:bg-card sm:p-9 sm:pb-3 sm:shadow-soft">
           {isBlog && (
             <header className="mb-6 sm:mb-8">
               <Crumbs items={crumbs} className="mb-4" />
@@ -333,7 +331,7 @@ export default async function ArticlePage({ params }: PageProps<"/[lang]/[sectio
               )}
             </header>
           )}
-          <div id="article-body" lang={article.locale} className={isBlog ? undefined : "sm:rounded-3xl sm:border sm:border-border sm:bg-card sm:p-9 sm:shadow-soft"}>
+          <div id="article-body" lang={article.locale}>
             <RichMarkdown className="prose-nd" locale={locale}>{article.body}</RichMarkdown>
             {inSeries && <SeriesBox title={inSeries.title} parts={inSeries.parts} currentId={article.id} locale={locale} labels={t.blog.post} />}
             {source && (
@@ -352,9 +350,7 @@ export default async function ArticlePage({ params }: PageProps<"/[lang]/[sectio
               </p>
             )}
           </div>
-          </div>
-
-          <div className="-mx-4 mt-8 border-y border-border px-4 sm:glass-card sm:mx-0 sm:mt-6 sm:rounded-3xl sm:border sm:px-5 sm:pb-2 sm:pt-1">
+          <div className="mt-8 border-b border-border pb-1 sm:border-b-0 sm:pb-0">
             <PostReactions
               articleId={article.id}
               initial={{ counts: reactions.counts, mine: null }}
@@ -362,7 +358,10 @@ export default async function ArticlePage({ params }: PageProps<"/[lang]/[sectio
               locale={locale}
               loginHref={loginHref}
               labels={reactionLabels}
+              withSave
+              views={article.views}
             />
+          </div>
           </div>
 
           <div className="-mx-4 px-4 pt-4 sm:glass-card sm:mx-0 sm:mt-6 sm:rounded-3xl sm:border sm:p-6">
