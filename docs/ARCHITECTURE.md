@@ -85,6 +85,12 @@ queue consumers call ordinary Next.js route handlers, so all business logic is o
 - Push: Web Push with WebCrypto only (`lib/push/webpush.ts`, tested); the VAPID key pair is generated once and kept in
   the OpsStore DO (`push.vapid`). A push goes out only when the person has **no open tab** (the DO reports the tab count),
   so active users cost nothing extra. `public/sw.js` only shows notifications (no fetch handler, no caching).
+- Chat popup (`components/messages/chat-dock.tsx`, mounted in `[lang]/layout`): Messenger-style, on every page. Computers:
+  the header icon opens the list under it; a conversation opens as a docked window bottom-right (two at most, minimise to a
+  bar; a new live message pops up as a minimised bar). Phones: a "Messages" tab in both bottom bars opens a full-screen
+  sheet (list → conversation; each level is a history entry, so the back button steps out). Data: `GET /api/messages`
+  and `GET /api/messages/<id>?full=1`. `/messages` stays as the full page and push target; there the popup steps aside.
+  `useChat().openChat(id)` is what "Message" buttons call.
 - Messages never send e-mail; other notifications follow the person's e-mail preferences as before.
 
 ## 3. Code map

@@ -2,7 +2,7 @@
 
 import { Search, Settings } from "lucide-react";
 import { usePathname, useRouter } from "next/navigation";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 
 import { useLive, useLiveEvent } from "@/components/live/live-provider";
 import Link from "@/components/ui/link";
@@ -21,9 +21,31 @@ export type ChatItem = { id: string; otherId: string; name: string; image: strin
 export const SENT_EVENT = "nd:dm-sent";
 export type SentDetail = { c: string; body: string; at: string };
 
-/** The conversation list: search, unread first-glance, live previews and "typing…". */
-export function ChatList({ initial, locale, L }: { initial: ChatItem[]; locale: Locale; L: L }) {
+/**
+ * The conversation list: search, unread first-glance, live previews and "typing…". On /messages the
+ * items are links; in the chat popup `onOpen` opens a conversation in place and `onRefresh` reloads.
+ */
+export function ChatList({
+  initial,
+  locale,
+  L,
+  onOpen,
+  activeId,
+  onRefresh,
+  actions,
+  compact = false,
+}: {
+  initial: ChatItem[];
+  locale: Locale;
+  L: L;
+  onOpen?: (id: string) => void;
+  activeId?: string | null;
+  onRefresh?: () => void;
+  actions?: ReactNode;
+  compact?: boolean;
+}) {
   const router = useRouter();
+  const refresh = onRefresh ?? router.refresh;
   const pathname = usePathname();
   const { connected } = useLive();
   const [items, setItems] = useState(initial);
@@ -35,7 +57,7 @@ export function ChatList({ initial, locale, L }: { initial: ChatItem[]; locale: 
     setTyping((t) => ({ ...t, [c]: on }));
     if (on) timers.current[c] = setTimeout(() => setTyping((t) => ({ ...t, [c]: false })), 4000);
   };
-  const open = pathname?.match(/\/messages\/([0-9a-f-]{36})/)?.[1] ?? null;
+  const open = activeId !== undefined ? activeId : (pathname?.match(/\/messages\/([0-9a-f-]{36})/)?.[1] ?? null);
 
   // A fresh server list (router.refresh) wins.
   useEffect(() => {
@@ -59,7 +81,7 @@ export function ChatList({ initial, locale, L }: { initial: ChatItem[]; locale: 
     if (e.t === "msg") {
       const c = String(e.c);
       const m = e.m as { body: string; at: string };
-      if (!items.some((i) => i.id === c)) return router.refresh();
+      if (!items.some((i) => i.id === c)) return refresh();
       bump(c, { lastBody: m.body, lastAt: m.at, mine: false, unread: !(c === open && document.visibilityState === "visible") });
       showTyping(c, false);
     }
@@ -81,9 +103,9 @@ export function ChatList({ initial, locale, L }: { initial: ChatItem[]; locale: 
   // Without the live socket, refresh the list now and then.
   useEffect(() => {
     if (connected) return;
-    const t = setInterval(() => document.visibilityState === "visible" && router.refresh(), 60_000);
+    const t = setInterval(() => document.visibilityState === "visible" && refresh(), 60_000);
     return () => clearInterval(t);
-  }, [connected, router]);
+  }, [connected, refresh]);
 
   const shown = useMemo(() => {
     const k = q.trim().toLowerCase();
@@ -92,8 +114,8 @@ export function ChatList({ initial, locale, L }: { initial: ChatItem[]; locale: 
 
   return (
     <div className="flex min-h-0 flex-1 flex-col">
-      <div className="flex items-center justify-between gap-2 px-4 pb-2 pt-4">
-        <h1 className="text-2xl font-bold">{L.title}</h1>
+      <div className={cn("flex items-center justify-between gap-1 px-4 pb-2", compact ? "pt-3" : "pt-4")}>
+        <h1 className={cn("mr-auto font-bold", compact ? "text-xl" : "text-2xl")}>{L.title}</h1>
         <Link
           href={`/${locale}/messages/settings`}
           aria-label={L.settings}
@@ -102,6 +124,7 @@ export function ChatList({ initial, locale, L }: { initial: ChatItem[]; locale: 
         >
           <Settings className="size-5" />
         </Link>
+        {actions}
       </div>
       <label className="mx-4 mb-2 flex h-10 items-center gap-2 rounded-full bg-muted px-3.5">
         <Search className="size-4 shrink-0 text-muted-foreground" />
@@ -111,13 +134,9 @@ export function ChatList({ initial, locale, L }: { initial: ChatItem[]; locale: 
       <ul className="nd-scroll-thin min-h-0 flex-1 overflow-y-auto px-2 pb-3">
         {shown.map((c) => {
           const isTyping = !!typing[c.id];
-          return (
-            <li key={c.id}>
-              <Link
-                href={`/${locale}/messages/${c.id}`}
-                aria-current={open === c.id ? "page" : undefined}
-                className={cn("flex items-center gap-3 rounded-2xl px-2.5 py-2.5 transition hover:bg-muted", open === c.id && "bg-muted")}
-              >
+          const rowClass = cn("flex w-full items-center gap-3 rounded-2xl px-2.5 py-2.5 text-left transition hover:bg-muted", open === c.id && "bg-muted");
+          const inner = (
+            <>
                 <UserAvatar name={c.name} image={c.image} className="size-12 text-base" />
                 <span className="min-w-0 flex-1">
                   <span className="flex items-baseline justify-between gap-2">
@@ -131,7 +150,26 @@ export function ChatList({ initial, locale, L }: { initial: ChatItem[]; locale: 
                     {c.unread && <span className="size-2.5 shrink-0 rounded-full bg-accent" aria-label="unread" />}
                   </span>
                 </span>
-              </Link>
+            </>
+          );
+          return (
+            <li key={c.id}>
+              {onOpen ? (
+                <button
+                  type="button"
+                  onClick={() => {
+                    bump(c.id, { unread: false });
+                    onOpen(c.id);
+                  }}
+                  className={rowClass}
+                >
+                  {inner}
+                </button>
+              ) : (
+                <Link href={`/${locale}/messages/${c.id}`} aria-current={open === c.id ? "page" : undefined} className={rowClass}>
+                  {inner}
+                </Link>
+              )}
             </li>
           );
         })}

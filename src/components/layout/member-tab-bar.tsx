@@ -5,10 +5,11 @@ import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
 
 import { useAccount } from "@/components/account/account-provider";
+import { MessagesTab } from "@/components/messages/messages-button";
 import Link from "@/components/ui/link";
 import { cn } from "@/lib/utils";
 
-type Labels = { home: string; exams: string; review: string; feed: string };
+type Labels = { home: string; exams: string; review: string; feed: string; messages: string };
 
 const TABS = [
   { key: "home", to: "", icon: House, match: (p: string) => p === "" || p === "/me" },
@@ -19,7 +20,7 @@ const TABS = [
 
 /**
  * Phones, signed in: an app-style tab bar at the bottom of the main site (home, exams, revision,
- * feed, menu), like the community's. Guests keep the plain site. A spacer keeps the footer clear.
+ * feed, messages, menu), like the community's. Guests keep the plain site. A spacer keeps the footer clear.
  */
 export function MemberTabBar({ locale, labels, menu }: { locale: string; labels: Labels; menu: ReactNode }) {
   const { user } = useAccount();
@@ -29,7 +30,7 @@ export function MemberTabBar({ locale, labels, menu }: { locale: string; labels:
     <>
       <div aria-hidden className="h-[calc(3.75rem+env(safe-area-inset-bottom))] md:hidden" />
       <nav aria-label={labels.home} className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-background/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-md print:hidden md:hidden">
-        <div className="mx-auto grid h-[3.75rem] max-w-md grid-cols-5">
+        <div className="mx-auto grid h-[3.75rem] max-w-md grid-cols-6">
           {TABS.map((t) => {
             const on = t.match(path);
             const Ico = t.icon;
@@ -47,6 +48,7 @@ export function MemberTabBar({ locale, labels, menu }: { locale: string; labels:
               </Link>
             );
           })}
+          <MessagesTab locale={locale === "en" ? "en" : "bn"} label={labels.messages} />
           {menu}
         </div>
       </nav>

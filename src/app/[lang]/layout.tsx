@@ -5,6 +5,7 @@ import "../globals.css";
 
 import { AccountProvider } from "@/components/account/account-provider";
 import { LiveProvider } from "@/components/live/live-provider";
+import { ChatDock } from "@/components/messages/chat-dock";
 import { LoginDialog } from "@/components/auth/login-dialog";
 import { ModerationLabels } from "@/components/moderation/text-hint";
 import { ReportDialog } from "@/components/report/report-dialog";
@@ -57,7 +58,11 @@ export default async function LocaleLayout({ children, params }: LayoutProps<"/[
       <body className="flex min-h-full flex-col">
         <AccountProvider>
           <LiveProvider>
-            <ModerationLabels labels={getDict(lang).moderation}>{children}</ModerationLabels>
+            <ModerationLabels labels={getDict(lang).moderation}>
+              <ChatDock locale={lang} L={getDict(lang).messages}>
+                {children}
+              </ChatDock>
+            </ModerationLabels>
             <LoginDialog locale={lang} t={getDict(lang).auth} />
             <ReportDialog labels={getDict(lang).report} />
           </LiveProvider>
