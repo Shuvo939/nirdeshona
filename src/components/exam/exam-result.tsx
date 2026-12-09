@@ -8,8 +8,9 @@ import type { LeaderRow } from "@/lib/exam/stats";
 import type { getAttemptView } from "@/lib/exam/view";
 import { formatNumber, type Locale } from "@/lib/i18n/config";
 import { getDict } from "@/lib/i18n/dict";
-import { cn } from "@/lib/utils";
+import { cn, href } from "@/lib/utils";
 
+import { RemoveResultButton } from "./remove-result";
 import { ResultActions } from "./result-actions";
 import { ResultReview, type Outcome, type ReviewItem } from "./result-review";
 
@@ -37,14 +38,14 @@ function outcomeOf(q: View["questions"][number]): Outcome {
 }
 
 /** Score ring as SVG (no chart library). */
-function Ring({ pct, children }: { pct: number; children: ReactNode }) {
+function Ring({ pct, color, children }: { pct: number; color: string; children: ReactNode }) {
   const r = 52;
   const c = 2 * Math.PI * r;
   return (
     <div className="relative size-36 shrink-0 sm:size-40">
       <svg viewBox="0 0 120 120" className="size-full -rotate-90" aria-hidden>
         <circle cx="60" cy="60" r={r} fill="none" stroke="rgb(255 255 255 / 0.15)" strokeWidth="11" />
-        <circle cx="60" cy="60" r={r} fill="none" stroke="var(--accent)" strokeWidth="11" strokeLinecap="round" strokeDasharray={`${(Math.max(0, Math.min(100, pct)) / 100) * c} ${c}`} />
+        <circle cx="60" cy="60" r={r} fill="none" stroke={color} strokeWidth="11" strokeLinecap="round" className="transition-[stroke-dasharray] duration-700" strokeDasharray={`${(Math.max(0, Math.min(100, pct)) / 100) * c} ${c}`} />
       </svg>
       <div className="absolute inset-0 grid place-items-center text-center">{children}</div>
     </div>
@@ -74,6 +75,11 @@ export function ExamResult({ locale, view, stems, parents, extras }: { locale: L
   const slowest = timed.length ? timed.reduce((a, b) => (a.timeSpentMs >= b.timeSpentMs ? a : b)) : null;
   const passed = exam.passMarks != null ? attempt.totalScore >= exam.passMarks : null;
   const grade = pct >= 80 ? 0 : pct >= 65 ? 1 : pct >= 50 ? 2 : 3;
+  // Lifted toward white so it reads on the dark hero.
+  const tone = `color-mix(in srgb, ${pct >= 80 ? "var(--success)" : pct >= 50 ? "var(--warning)" : "var(--danger)"} 75%, white)`;
+  const pending = outcomes.filter((o) => o === "pending").length;
+  const mine = !!extras.userId && view.attempt.userId === extras.userId;
+  const D = getDict(locale).dash.results;
   const no = (i: number) => (qs[i].partLabel ? `${formatNumber(i + 1, locale)}(${qs[i].partLabel})` : formatNumber(i + 1, locale));
 
   // Results by question type.
@@ -134,7 +140,7 @@ export function ExamResult({ locale, view, stems, parents, extras }: { locale: L
       {/* -------- score hero */}
       <section className="hero-pattern overflow-hidden rounded-3xl p-6 text-white sm:p-8">
         <div className="flex flex-col items-center gap-6 sm:flex-row sm:items-center">
-          <Ring pct={pct}>
+          <Ring pct={pct} color={grading ? "rgb(255 255 255 / 0.5)" : tone}>
             <div>
               <p className="font-display text-4xl leading-none">{formatNumber(pct, locale)}%</p>
               <p className="mt-1 text-xs text-white/70">
@@ -145,7 +151,7 @@ export function ExamResult({ locale, view, stems, parents, extras }: { locale: L
           <div className="min-w-0 flex-1 text-center sm:text-left">
             <p className="text-sm text-white/70">{t.result}</p>
             <h1 className="mt-1 text-2xl leading-snug sm:text-3xl">{exam.title}</h1>
-            <p className="mt-2 inline-flex items-center gap-2 font-display text-xl text-accent">
+            <p className="mt-2 inline-flex items-center gap-2 font-display text-xl" style={{ color: grading ? undefined : tone }}>
               <Award className="size-5" /> {t.gradeLabels[grade]}
             </p>
             <div className="mt-4 flex flex-wrap justify-center gap-2 text-sm sm:justify-start">
@@ -171,6 +177,17 @@ export function ExamResult({ locale, view, stems, parents, extras }: { locale: L
                 shareText={`${exam.title} — ${formatNumber(attempt.totalScore, locale)}/${formatNumber(attempt.maxScore, locale)} (${formatNumber(pct, locale)}%)`}
                 retakeHref={extras.retakeHref}
                 labels={{ share: t.shareResult, pdf: L.button, retake: t.retake, copied: t.copied }}
+                extra={
+                  mine && !grading ? (
+                    <RemoveResultButton
+                      id={attempt.id}
+                      title={exam.title}
+                      back={href(locale, "/dashboard/results")}
+                      T={D}
+                      className="inline-flex size-[42px] items-center justify-center rounded-full bg-white/10 ring-1 ring-white/30 transition hover:bg-danger hover:ring-danger"
+                    />
+                  ) : null
+                }
                 pdfName={`${L.result} - ${exam.title}${extras.candidate ? ` - ${extras.candidate.name}` : ""}`}
                 pdf={
                   <ResultPdf
@@ -185,7 +202,7 @@ export function ExamResult({ locale, view, stems, parents, extras }: { locale: L
                     accuracy={accuracy}
                     timeMs={timeTaken}
                     rank={extras.rank}
-                    counts={{ correct, wrong, skipped, partial, pending: outcomes.filter((o) => o === "pending").length }}
+                    counts={{ correct, wrong, skipped, partial, pending }}
                     questions={qs.map((q, i) => ({ ...q, outcome: outcomes[i] }))}
                   />
                 }
@@ -193,6 +210,30 @@ export function ExamResult({ locale, view, stems, parents, extras }: { locale: L
             </div>
           </div>
         </div>
+        {qs.length > 0 && (
+          <div className="mt-6">
+            <div className="flex h-2.5 overflow-hidden rounded-full bg-white/10" role="img" aria-label={`${t.correctCount} ${correct}, ${t.wrongCount} ${wrong + partial}, ${t.skippedCount} ${skipped}`}>
+              {[
+                [correct, "bg-success"],
+                [partial, "bg-warning"],
+                [wrong, "bg-danger"],
+                [pending, "bg-white/50"],
+                [skipped, "bg-white/20"],
+              ].map(([n, c], i) => (Number(n) > 0 ? <span key={i} className={cn("h-full border-r border-black/20 last:border-0", c as string)} style={{ width: `${(Number(n) / qs.length) * 100}%` }} /> : null))}
+            </div>
+            <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs text-white/75">
+              <span className="inline-flex items-center gap-1.5">
+                <span className="size-2 rounded-full bg-success" /> {t.correctCount} {formatNumber(correct, locale)}
+              </span>
+              <span className="inline-flex items-center gap-1.5">
+                <span className="size-2 rounded-full bg-danger" /> {t.wrongCount} {formatNumber(wrong + partial, locale)}
+              </span>
+              <span className="inline-flex items-center gap-1.5">
+                <span className="size-2 rounded-full bg-white/30" /> {t.skippedCount} {formatNumber(skipped, locale)}
+              </span>
+            </div>
+          </div>
+        )}
         {grading && (
           <p className="mt-6 flex items-center gap-2 rounded-2xl bg-white/10 p-3 text-sm">
             <Hourglass className="size-4 shrink-0" /> {t.grading}

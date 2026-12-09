@@ -335,3 +335,88 @@ export async function countMyComments(userId: string): Promise<number> {
   const [r] = await db.select({ n: sql<number>`count(*)::int` }).from(comments).where(and(eq(comments.userId, userId), eq(comments.status, "visible")));
   return r?.n ?? 0;
 }
+
+/** One of my comments for the dashboard: where it is, replies and reactions it got. */
+export type MyComment = {
+  id: string;
+  body: string;
+  createdAt: string;
+  editedAt: string | null;
+  kind: "article" | "lesson";
+  isReply: boolean;
+  where: { path: string; title: string } | null;
+  replies: number;
+  reactions: number;
+  top: Reaction[];
+};
+
+/**
+ * Every visible comment I wrote (newest first, up to `limit`), with its place, the replies under
+ * it and the reactions on it, in three queries (no per-row lookups).
+ */
+export async function myComments(userId: string, limit = 300): Promise<MyComment[]> {
+  const rows = await db
+    .select({
+      id: comments.id,
+      body: comments.body,
+      createdAt: comments.createdAt,
+      editedAt: comments.editedAt,
+      parentId: comments.parentId,
+      articleId: comments.articleId,
+      lessonId: comments.lessonId,
+      aSlug: articles.slug,
+      aTitle: articles.title,
+      aStatus: articles.status,
+      section: sections.slug,
+      category: categories.slug,
+      lTitle: courseLessons.title,
+      courseSlug: courses.slug,
+    })
+    .from(comments)
+    .leftJoin(articles, eq(articles.id, comments.articleId))
+    .leftJoin(sections, eq(sections.id, articles.sectionId))
+    .leftJoin(categories, eq(categories.id, articles.categoryId))
+    .leftJoin(courseLessons, eq(courseLessons.id, comments.lessonId))
+    .leftJoin(courses, eq(courses.id, courseLessons.courseId))
+    .where(and(eq(comments.userId, userId), eq(comments.status, "visible")))
+    .orderBy(desc(comments.createdAt))
+    .limit(limit);
+  if (rows.length === 0) return [];
+  const ids = rows.map((r) => r.id);
+  const [replyRows, reactRows] = await Promise.all([
+    db
+      .select({ parentId: comments.parentId, n: count() })
+      .from(comments)
+      .where(and(inArray(comments.parentId, ids), eq(comments.status, "visible"), ne(comments.userId, userId)))
+      .groupBy(comments.parentId),
+    db
+      .select({ commentId: commentReactions.commentId, kind: commentReactions.kind, n: count() })
+      .from(commentReactions)
+      .where(inArray(commentReactions.commentId, ids))
+      .groupBy(commentReactions.commentId, commentReactions.kind),
+  ]);
+  const replies = new Map(replyRows.map((r) => [r.parentId, r.n]));
+  return rows.map((r) => {
+    const counts = Object.fromEntries(REACTIONS.map((k) => [k, 0])) as Record<Reaction, number>;
+    for (const x of reactRows) if (x.commentId === r.id) counts[x.kind as Reaction] = x.n;
+    const where = r.articleId
+      ? r.aSlug && r.aStatus === "published"
+        ? { path: `/${r.section}/${r.category ?? "general"}/${r.aSlug}#comment-${r.id}`, title: r.aTitle ?? "" }
+        : null
+      : r.lTitle && r.courseSlug
+        ? { path: `/courses/${r.courseSlug}/learn/${r.lessonId}#comment-${r.id}`, title: r.lTitle }
+        : null;
+    return {
+      id: r.id,
+      body: r.body,
+      createdAt: r.createdAt.toISOString(),
+      editedAt: r.editedAt?.toISOString() ?? null,
+      kind: r.articleId ? "article" : "lesson",
+      isReply: !!r.parentId,
+      where,
+      replies: replies.get(r.id) ?? 0,
+      reactions: REACTIONS.reduce((n, k) => n + counts[k], 0),
+      top: topReactions(counts),
+    };
+  });
+}

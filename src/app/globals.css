@@ -185,6 +185,29 @@
   unicode-range: U+09E6-09EF;
 }
 
+/* Certificate type (always English): Playfair Display + Great Vibes, latin subsets, OFL (public/fonts/OFL-certificate-fonts.txt). */
+@font-face {
+  font-family: "Cert Serif";
+  src: url("/fonts/cert-playfair-display-700-normal.woff2") format("woff2");
+  font-weight: 600 900;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Cert Serif";
+  src: url("/fonts/cert-playfair-display-400-italic.woff2") format("woff2");
+  font-weight: 400;
+  font-style: italic;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Cert Script";
+  src: url("/fonts/cert-great-vibes-400.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
 html {
   -webkit-text-size-adjust: 100%;
   scroll-behavior: smooth;
@@ -668,6 +691,12 @@ html[data-account="in"] .acct-in {
   color: #b0413b;
   font-weight: 700;
 }
+/* Notes PDF (dashboard → My notes) */
+.pdf-notes-course { font-size: 15pt; margin: 16pt 0 4pt; padding-bottom: 3pt; border-bottom: 1px solid #d4d4d4; }
+.pdf-notes-lesson { font-size: 12pt; margin: 10pt 0 2pt; }
+.pdf-note { border-left: 3px solid #d4d4d4; padding: 2pt 0 2pt 9pt; margin: 6pt 0 8pt; break-inside: avoid; }
+.pdf-note p { margin: 0; white-space: pre-wrap; }
+.pdf-note .pdf-meta { margin-top: 3pt; }
 .pdf-body img {
   max-width: 100%;
   break-inside: avoid;

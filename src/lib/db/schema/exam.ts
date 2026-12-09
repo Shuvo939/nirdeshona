@@ -265,6 +265,8 @@ export const examAttempts = pgTable(
     archivedAt: timestamp({ withTimezone: true }),
     archiveKey: text(),
     archiveSha256: text(),
+    // The student removed it from their own results (dashboard). Kept for rankings, stats and points.
+    hiddenAt: timestamp({ withTimezone: true }),
   },
   (t) => [
     uniqueIndex().on(t.examId, t.userId, t.attemptNo),

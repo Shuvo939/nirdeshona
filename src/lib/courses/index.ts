@@ -261,12 +261,35 @@ async function issueCertificate(userId: string, courseId: string, courseTitle: s
 
 export async function getCertificate(serial: string) {
   const [row] = await db
-    .select({ cert: certificates, slug: courses.slug, locale: courses.locale, instructor: sql<string | null>`coalesce(${courses.instructorName}, ${users.name})` })
+    .select({
+      cert: certificates,
+      slug: courses.slug,
+      locale: courses.locale,
+      instructor: sql<string | null>`coalesce(${courses.instructorName}, ${users.name})`,
+      lessons: sql<number>`(select count(*)::int from ${courseLessons} l where l.course_id = ${courses.id})`,
+      recipientUsername: sql<string | null>`(select u.username from ${users} u where u.id = ${certificates.userId})`,
+    })
     .from(certificates)
     .innerJoin(courses, eq(courses.id, certificates.courseId))
     .leftJoin(users, eq(users.id, courses.instructorId))
     .where(eq(certificates.serial, serial));
   return row ?? null;
+}
+
+/** Every certificate a learner holds, newest first, with what the sheet needs. */
+export async function myCertificates(userId: string) {
+  return db
+    .select({
+      cert: certificates,
+      slug: courses.slug,
+      instructor: sql<string | null>`coalesce(${courses.instructorName}, ${users.name})`,
+      lessons: sql<number>`(select count(*)::int from course_lessons l where l.course_id = ${courses.id})`,
+    })
+    .from(certificates)
+    .innerJoin(courses, eq(courses.id, certificates.courseId))
+    .leftJoin(users, eq(users.id, courses.instructorId))
+    .where(eq(certificates.userId, userId))
+    .orderBy(desc(certificates.issuedAt));
 }
 
 /* ---------------------------------------------------------------- lesson notes */
