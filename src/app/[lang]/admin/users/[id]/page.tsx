@@ -4,12 +4,14 @@ import Link from "@/components/ui/link";
 import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
 
+import { BadgeManager } from "@/components/admin/badge-manager";
 import { RevokeSession, UserManage } from "@/components/admin/user-manage";
 import { Badge } from "@/components/admin/ui";
 import { UserAvatar } from "@/components/ui/user-avatar";
 import { getUserDetail } from "@/lib/admin/users";
 import { requireRole, roleAtLeast } from "@/lib/auth/session";
 import { formatDate, formatNumber, isLocale } from "@/lib/i18n/config";
+import { awardedBadges } from "@/lib/points";
 import { profileHref } from "@/lib/profile/link";
 import { publicUrl } from "@/lib/storage/url";
 
@@ -44,6 +46,7 @@ export default async function UserDetail({ params }: PageProps<"/[lang]/admin/us
   const d = await getUserDetail(decodeURIComponent(id));
   if (!d) notFound();
   const { user: u, profile: p } = d;
+  const badges = await awardedBadges(u.id).catch(() => []);
   const base = `/${lang}/admin/users`;
   // Super admins are managed in the database only.
   const canEdit = u.role !== "super_admin" && (me.role === "super_admin" || !roleAtLeast(u.role, "admin"));
@@ -169,6 +172,10 @@ export default async function UserDetail({ params }: PageProps<"/[lang]/admin/us
           </Section>
         </div>
       </div>
+
+      <Section title="Badges" icon={<Award className="size-4" />}>
+        <BadgeManager userId={u.id} badges={badges} />
+      </Section>
 
       <div className="grid gap-4 lg:grid-cols-2">
         <Section title="Recent exams" icon={<ClipboardList className="size-4" />}>
