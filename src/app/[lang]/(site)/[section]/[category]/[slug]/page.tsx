@@ -37,6 +37,8 @@ import { getDict } from "@/lib/i18n/dict";
 import { profileHref } from "@/lib/profile/link";
 import { publicUrl } from "@/lib/storage/url";
 import { href } from "@/lib/utils";
+import { JsonLd } from "@/components/seo/json-ld";
+import { articleLd, breadcrumbLd } from "@/lib/seo/json-ld";
 
 // Cached for everyone and rebuilt in the background at most every 10 minutes (or at once
 // when an editor saves). Everything about the viewer loads in the browser.
@@ -457,12 +459,36 @@ export default async function ArticlePage({ params }: PageProps<"/[lang]/[sectio
     </article>
   );
 
+  const ld = (
+    <JsonLd
+      data={[
+        articleLd({
+          url: articlePath,
+          title: article.title,
+          description: article.seoDescription ?? article.excerpt,
+          image: cover,
+          locale: article.locale,
+          publishedAt: article.publishedAt,
+          updatedAt: article.updatedAt,
+          authors: [
+            ...(authorName ? [{ name: authorName, url: authorHref }] : []),
+            ...others.map((o) => ({ name: o.name, url: profileHref(locale, o) })),
+          ],
+          section: sectionName,
+        }),
+        breadcrumbLd([...crumbs, { label: article.title, href: articlePath }]),
+      ]}
+    />
+  );
+
   return isBlog ? (
     <CommunityFrame locale={locale} left={left} right={right} className="feed-canvas--sm">
+      {ld}
       {main}
     </CommunityFrame>
   ) : (
     <SideFrame left={left} right={right}>
+      {ld}
       {main}
     </SideFrame>
   );
