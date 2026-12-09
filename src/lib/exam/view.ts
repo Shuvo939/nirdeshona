@@ -134,7 +134,7 @@ async function runningView(row: Row, answers: LiveAnswer[]) {
       },
     ];
   });
-  const negative = ids.some((id) => (paper!.questions.get(id)?.negativeMarks ?? 0) > 0);
+  const negative = attempt.layout.negative != null ? attempt.layout.negative > 0 : ids.some((id) => (paper!.questions.get(id)?.negativeMarks ?? 0) > 0);
   return { ...emptyView(row), questions, running: true, negative };
 }
 

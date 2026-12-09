@@ -120,7 +120,7 @@ export async function startAttempt(examId: string, userId: Owner) {
     attemptNo: Math.max(0, ...mine.map((a) => a.attemptNo)) + 1,
     startedAt: new Date(now),
     expiresAt: new Date(expires),
-    layout: { questions: answerable.map((a) => a.id), options, marks },
+    layout: { questions: answerable.map((a) => a.id), options, marks, locked: exam.lockAnswers ? answerable.filter((a) => LOCKABLE.has(paper.questions.get(a.id)?.type ?? "")).map((a) => a.id) : undefined, negative: exam.negativePerWrong },
     maxScore,
   };
 
@@ -138,11 +138,14 @@ export async function startAttempt(examId: string, userId: Owner) {
   if (store) {
     // If this fails, the first autosave creates the object from Postgres (live.ts → hydrate).
     await liveStore(attempt.id)
-      ?.init({ attemptId: attempt.id, userId, startedAt: now, expiresAt: expires, questions: values.layout.questions })
+      ?.init({ attemptId: attempt.id, userId, startedAt: now, expiresAt: expires, questions: values.layout.questions, locked: values.layout.locked })
       .catch((err) => console.warn(`[exam] init ${attempt.id}: ${err}`));
   }
   return attempt;
 }
+
+/** Answers that can lock: one click is the whole answer (typed and multi-pick answers build up). */
+export const LOCKABLE = new Set(["mcq_single", "true_false"]);
 
 /* ------------------------------------------------------------------ autosave */
 
@@ -160,17 +163,21 @@ export async function saveProgressBatch(attemptId: string, userId: string, items
     return;
   }
   const [attempt] = await db
-    .select({ userId: examAttempts.userId, guestId: examAttempts.guestId, status: examAttempts.status, expiresAt: examAttempts.expiresAt, startedAt: examAttempts.startedAt })
+    .select({ userId: examAttempts.userId, guestId: examAttempts.guestId, status: examAttempts.status, expiresAt: examAttempts.expiresAt, startedAt: examAttempts.startedAt, layout: examAttempts.layout })
     .from(examAttempts)
     .where(eq(examAttempts.id, attemptId));
   if (!attempt) throw new ExamError("not_found");
   if (ownerOf(attempt) !== userId) throw new ExamError("not_yours");
   if (attempt.status !== "in_progress" || attempt.expiresAt.getTime() + GRACE_MS < Date.now()) throw new ExamError("closed");
+  if (items.some((p) => !attempt.layout.questions.includes(p.questionId))) throw new ExamError("invalid", "question is not part of this attempt");
+  const locked = new Set(attempt.layout.locked ?? []);
   const cap = attempt.expiresAt.getTime() - attempt.startedAt.getTime();
   const now = new Date();
   const updates = items.flatMap((p) => {
     const values: Record<string, unknown> = {};
-    if (p.response !== undefined) Object.assign(values, { response: p.response, savedAt: now });
+    // Locked exams (BCS): set the answer only while it is still empty.
+    const lock = locked.has(p.questionId);
+    if (p.response !== undefined && !(lock && p.response === null)) Object.assign(values, lock ? { response: sql`coalesce(${attemptAnswers.response}, ${JSON.stringify(p.response)}::jsonb)`, savedAt: now } : { response: p.response, savedAt: now });
     if (typeof p.flagged === "boolean") values.flagged = p.flagged;
     if (typeof p.timeSpentMs === "number" && p.timeSpentMs > 0) {
       values.timeSpentMs = sql`greatest(${attemptAnswers.timeSpentMs}, ${Math.min(Math.round(p.timeSpentMs), cap)})`;
@@ -296,7 +303,8 @@ export async function finalizeAttempts(attemptIds: string[]): Promise<{ done: st
           questionId: qid,
           response: answers.get(qid)?.response ?? null,
           maxScore: attempt.layout.marks?.[qid] ?? savedMax.get(qid) ?? q.marks,
-          question: q,
+          // The exam's own wrong-answer penalty (BCS) replaces each question's.
+          question: attempt.layout.negative != null ? { ...q, negativeMarks: Number(attempt.layout.negative) } : q,
           options: data.options.get(qid) ?? [],
           key: key
             ? {

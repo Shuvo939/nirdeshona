@@ -209,6 +209,11 @@ export const exams = pgTable(
     custom: boolean().notNull().default(false),
     // Practice exams only: can be taken without signing in (results are kept only if the student signs in and saves).
     guestAccess: boolean().notNull().default(false),
+    // Exam rules (Step 14). "bcs": negative marking for every objective question, answers lock once
+    // given, result published later. negativePerWrong overrides each question's own penalty.
+    preset: text().$type<"normal" | "bcs">().notNull().default("normal"),
+    negativePerWrong: numeric({ precision: 6, scale: 2, mode: "number" }),
+    lockAnswers: boolean().notNull().default(false),
     createdBy: text().references(() => users.id, { onDelete: "set null" }),
     createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
     updatedAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
@@ -253,7 +258,9 @@ export const examAttempts = pgTable(
     gradedAt: timestamp({ withTimezone: true }),
     // Per-student question and option order: { questions: [id], options: { [qid]: [optionId] }, marks: { [qid]: marks } }
     // (marks: set since the Durable Object exam path, where answer rows are written only at submission)
-    layout: jsonb().$type<{ questions: string[]; options: Record<string, string[]>; marks?: Record<string, number> }>().notNull(),
+    // locked / negative: the exam's rules when the attempt started, so later edits don't change a running
+    // attempt. locked = single-answer questions whose answer can't change once given.
+    layout: jsonb().$type<{ questions: string[]; options: Record<string, string[]>; marks?: Record<string, number>; locked?: string[]; negative?: number | null }>().notNull(),
     objectiveScore: numeric({ precision: 8, scale: 2, mode: "number" }).notNull().default(0),
     subjectiveScore: numeric({ precision: 8, scale: 2, mode: "number" }).notNull().default(0),
     totalScore: numeric({ precision: 8, scale: 2, mode: "number" }).notNull().default(0),

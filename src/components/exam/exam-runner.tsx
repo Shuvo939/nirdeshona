@@ -9,6 +9,7 @@ import {
   Eraser,
   Flag,
   LayoutGrid,
+  Lock,
   Loader2,
   Maximize,
   Minimize,
@@ -47,6 +48,8 @@ type Props = {
   title: string;
   live: boolean;
   negative: boolean;
+  /** Single-answer questions whose answer can't change once given (BCS rules). */
+  locked?: string[];
   expiresAt: string;
   serverNow: string;
   questions: Q[];
@@ -79,6 +82,8 @@ export function ExamRunner(p: Props) {
   const skew = useRef(0);
   const [now, setNow] = useState(() => new Date(p.serverNow).getTime());
 
+  const lockedIds = useMemo(() => new Set(p.locked ?? []), [p.locked]);
+  const answersRef = useRef<Record<string, AnswerResponse | null>>({});
   const [answers, setAnswers] = useState<Record<string, AnswerResponse | null>>(() => Object.fromEntries(p.questions.map((q) => [q.id, q.response])));
   const [flags, setFlags] = useState<Record<string, boolean>>(() => Object.fromEntries(p.questions.map((q) => [q.id, q.flagged])));
   const times = useRef<Record<string, number>>(Object.fromEntries(p.questions.map((q) => [q.id, q.timeSpentMs])));
@@ -319,12 +324,17 @@ export function ExamRunner(p: Props) {
     return () => io.disconnect();
   }, [mode, p.questions]);
 
+  useEffect(() => {
+    answersRef.current = answers;
+  }, [answers]);
   const setAnswer = useCallback(
     (id: string, response: AnswerResponse | null) => {
+      // A locked answer stays as first given (the server keeps it too).
+      if (lockedIds.has(id) && hasAnswer(answersRef.current[id])) return;
       setAnswers((a) => ({ ...a, [id]: response }));
       queue(id, { response, timeSpentMs: Math.round(times.current[id] ?? 0) });
     },
-    [queue],
+    [queue, lockedIds],
   );
   const toggleFlag = useCallback(
     (id: string) => {
@@ -422,9 +432,13 @@ export function ExamRunner(p: Props) {
         </div>
         <div className="text-[1.05rem]">{p.stems[x.id]}</div>
         <div className="mt-5">
-          <AnswerInput q={x} value={answers[x.id]} onChange={(r) => setAnswer(x.id, r)} t={t} bn={bn} />
+          <AnswerInput q={x} value={answers[x.id]} onChange={(r) => setAnswer(x.id, r)} t={t} bn={bn} disabled={lockedIds.has(x.id) && hasAnswer(answers[x.id])} />
         </div>
-        {hasAnswer(answers[x.id]) && (
+        {lockedIds.has(x.id) && hasAnswer(answers[x.id]) ? (
+          <p className="mt-3 inline-flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
+            <Lock className="size-3.5" /> {t.answerLocked}
+          </p>
+        ) : hasAnswer(answers[x.id]) && (
           <button type="button" onClick={() => setAnswer(x.id, null)} className="mt-3 inline-flex items-center gap-1.5 text-xs font-medium text-muted-foreground hover:text-danger">
             <Eraser className="size-3.5" /> {t.clear}
           </button>
@@ -673,7 +687,7 @@ function hasAnswer(r: AnswerResponse | null | undefined): boolean {
   return Object.keys(r.pairs).length > 0;
 }
 
-function AnswerInput({ q, value, onChange, t, bn }: { q: Q; value: AnswerResponse | null | undefined; onChange: (r: AnswerResponse) => void; t: Dict["exams"]; bn: boolean }) {
+function AnswerInput({ q, value, onChange, t, bn, disabled }: { q: Q; value: AnswerResponse | null | undefined; onChange: (r: AnswerResponse) => void; t: Dict["exams"]; bn: boolean; disabled?: boolean }) {
   if (q.type === "matching") {
     const pairs = value && "pairs" in value ? value.pairs : {};
     return (
@@ -711,14 +725,16 @@ function AnswerInput({ q, value, onChange, t, bn }: { q: Q; value: AnswerRespons
             <label
               key={o.id}
               className={cn(
-                "group flex cursor-pointer items-center gap-3 rounded-2xl border-2 px-3 py-3 transition active:scale-[0.99]",
-                on ? "border-primary bg-secondary" : "border-border hover:bg-muted/50",
+                "group flex items-center gap-3 rounded-2xl border-2 px-3 py-3 transition",
+                disabled ? "cursor-default" : "cursor-pointer active:scale-[0.99]",
+                on ? "border-primary bg-secondary" : disabled ? "border-border opacity-60" : "border-border hover:bg-muted/50",
               )}
             >
               <input
                 type={multi ? "checkbox" : "radio"}
                 name={q.id}
                 checked={on}
+                disabled={disabled}
                 onChange={() => onChange({ optionIds: multi ? (on ? chosen.filter((x) => x !== o.id) : [...chosen, o.id]) : [o.id] })}
                 className="sr-only"
               />

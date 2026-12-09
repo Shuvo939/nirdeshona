@@ -316,6 +316,7 @@ export class ExamAttempt extends DurableObject {
     if (rows.length === 0) return null; // not cached: init() may come next
     const m = Object.fromEntries(rows.map((r) => [r.k, JSON.parse(r.v)]));
     m.qset = new Set(m.questions);
+    m.lockset = new Set(m.locked ?? []);
     this.m = m;
     return m;
   }
@@ -367,7 +368,9 @@ export class ExamAttempt extends DurableObject {
     const cap = m.expiresAt - m.startedAt;
     for (const p of items) {
       const old = this.sql.exec("select response, time_ms, flagged from answers where qid = ?", p.questionId).toArray()[0];
-      const response = p.response !== undefined ? (p.response === null ? null : JSON.stringify(p.response)) : (old?.response ?? null);
+      // Locked exams (BCS): an answer, once given, can't be changed or cleared.
+      const locked = m.lockset.has(p.questionId) && old?.response != null;
+      const response = p.response !== undefined && !locked ? (p.response === null ? null : JSON.stringify(p.response)) : (old?.response ?? null);
       const time = Math.max(old?.time_ms ?? 0, typeof p.timeSpentMs === "number" ? Math.min(Math.round(p.timeSpentMs), cap) : 0);
       const flagged = typeof p.flagged === "boolean" ? (p.flagged ? 1 : 0) : (old?.flagged ?? 0);
       this.sql.exec(
@@ -376,7 +379,7 @@ export class ExamAttempt extends DurableObject {
         response,
         time,
         flagged,
-        p.response !== undefined ? now : (old?.saved_at ?? null),
+        p.response !== undefined && !locked ? now : (old?.saved_at ?? null),
       );
     }
     return { ok: true, savedAt: now };

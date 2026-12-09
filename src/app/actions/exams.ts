@@ -243,6 +243,13 @@ const ExamInput = z
     shuffleQuestions: z.preprocess((v) => v === "on", z.boolean()),
     shuffleOptions: z.preprocess((v) => v === "on", z.boolean()),
     guestAccess: z.preprocess((v) => v === "on", z.boolean()),
+    preset: z.enum(["normal", "bcs"]).default("normal"),
+    negativePerWrong: z
+      .string()
+      .optional()
+      .transform((v) => (v ? Number(v) : null))
+      .pipe(z.number().min(0).max(10).nullable()),
+    lockAnswers: z.preprocess((v) => v === "on", z.boolean()),
   })
   .superRefine((e, ctx) => {
     if (e.mode === "live") {
@@ -274,7 +281,9 @@ export async function saveExam(_p: ActionState, form: FormData): Promise<ActionS
     if (n === 0) return { error: "Add questions before opening the exam (save it as draft first)." };
   }
   // Guests may take practice exams only.
-  const values = { ...e, guestAccess: e.mode === "practice" && e.guestAccess, slug, description: e.description || null, updatedAt: new Date() };
+  // BCS live exams publish results a day after the window closes unless a time is set.
+  const resultPublishAt = e.preset === "bcs" && e.mode === "live" && !e.resultPublishAt && e.endsAt ? new Date(e.endsAt.getTime() + 24 * 3600_000) : e.resultPublishAt;
+  const values = { ...e, resultPublishAt, guestAccess: e.mode === "practice" && e.guestAccess, slug, description: e.description || null, updatedAt: new Date() };
   let id = given;
   if (id) await db.update(exams).set(values).where(eq(exams.id, id));
   else [{ id }] = await db.insert(exams).values({ ...values, createdBy: user.id }).returning({ id: exams.id });
