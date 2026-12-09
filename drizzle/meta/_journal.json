@@ -253,6 +253,13 @@
       "when": 1796824270157,
       "tag": "0035_study_review",
       "breakpoints": true
+    },
+    {
+      "idx": 36,
+      "version": "7",
+      "when": 1796827502588,
+      "tag": "0036_exam_rules",
+      "breakpoints": true
     }
   ]
 }

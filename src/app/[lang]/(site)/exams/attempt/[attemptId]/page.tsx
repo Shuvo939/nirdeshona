@@ -53,6 +53,7 @@ export default async function AttemptPage({ params }: PageProps<"/[lang]/exams/a
         title={view.exam.title}
         live={view.exam.mode === "live"}
         negative={view.negative}
+          locked={view.attempt.layout.locked}
         expiresAt={view.attempt.expiresAt.toISOString()}
         serverNow={view.serverNow}
         questions={view.questions.map(({ id, type, marks, partLabel, parentId, options, choices, response, timeSpentMs, flagged }) => ({ id, type, marks, partLabel, parentId, options, choices, response, timeSpentMs, flagged }))}

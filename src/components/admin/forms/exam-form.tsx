@@ -11,6 +11,7 @@ type Exam = {
   id: string; title: string; slug: string; description: string | null; locale: string; mode: string; status: string;
   levelId: string | null; subjectId: string | null; durationMinutes: number; startsAt: Date | null; endsAt: Date | null; resultPublishAt: Date | null;
   passMarks: number | null; maxAttempts: number | null; shuffleQuestions: boolean; shuffleOptions: boolean; guestAccess?: boolean;
+  preset?: string; negativePerWrong?: number | null; lockAnswers?: boolean;
 };
 
 /** Date → "YYYY-MM-DDTHH:mm" in Dhaka time for datetime-local inputs. */
@@ -23,6 +24,17 @@ export function ExamForm({ levels, exam, base }: { levels: Level[]; exam?: Exam;
   const [mode, setMode] = useState(exam?.mode ?? "practice");
   const [levelId, setLevelId] = useState(exam?.levelId ?? "");
   const level = levels.find((l) => l.id === levelId);
+  const [preset, setPreset] = useState(exam?.preset ?? "normal");
+  const [negative, setNegative] = useState(exam?.negativePerWrong == null ? "" : String(exam.negativePerWrong));
+  const [lock, setLock] = useState(!!exam?.lockAnswers);
+  const pickPreset = (v: string) => {
+    setPreset(v);
+    // BCS: ½ mark off for each wrong answer, answers lock once given.
+    if (v === "bcs") {
+      setNegative("0.5");
+      setLock(true);
+    }
+  };
   return (
     <ActionForm action={saveExam} redirectTo={`${base}/{id}`} submitLabel={exam ? "Save exam" : "Create exam"} className="flex flex-col gap-4">
       {(s) => (
@@ -67,6 +79,23 @@ export function ExamForm({ levels, exam, base }: { levels: Level[]; exam?: Exam;
             <label className="flex items-center gap-2"><input type="checkbox" name="shuffleQuestions" defaultChecked={exam?.shuffleQuestions ?? true} /> Shuffle questions</label>
             <label className="flex items-center gap-2"><input type="checkbox" name="shuffleOptions" defaultChecked={exam?.shuffleOptions ?? true} /> Shuffle options</label>
           </div>
+          <fieldset className="col-span-full grid gap-3 rounded-2xl border border-border p-3 text-sm md:grid-cols-3">
+            <legend className="px-1 font-semibold">Exam rules</legend>
+            <Label text="Preset" hint="BCS fills in the usual BCS rules; you can still change them.">
+              <select name="preset" value={preset} onChange={(e) => pickPreset(e.target.value)} className={input}>
+                <option value="normal">Normal</option>
+                <option value="bcs">BCS (−0.5 per wrong, answers lock, result next day)</option>
+              </select>
+            </Label>
+            <Label text="Marks off per wrong answer" hint="Empty = each question's own setting">
+              <input name="negativePerWrong" type="number" min={0} max={10} step={0.05} value={negative} onChange={(e) => setNegative(e.target.value)} className={input} />
+            </Label>
+            <label className="flex items-start gap-2 self-end pb-2">
+              <input type="checkbox" name="lockAnswers" checked={lock} onChange={(e) => setLock(e.target.checked)} className="mt-1" />
+              <span><b>Lock answers</b> — an answer can’t be changed once given (skipping is still allowed).</span>
+            </label>
+            {preset === "bcs" && mode === "live" && <p className="text-muted-foreground md:col-span-3">With “Publish results at” empty, results appear 24 hours after the exam ends.</p>}
+          </fieldset>
           <fieldset className="col-span-full rounded-2xl border border-border p-3 text-sm">
             <legend className="px-1 font-semibold">Who can take it</legend>
             {mode === "live" ? (

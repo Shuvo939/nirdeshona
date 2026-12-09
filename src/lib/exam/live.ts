@@ -23,7 +23,7 @@ type Fail = { error: "uninitialized" | "not_yours" | "closed" | "invalid" };
 
 type AttemptStub = {
   init(
-    meta: { attemptId: string; userId: string; startedAt: number; expiresAt: number; questions: string[] },
+    meta: { attemptId: string; userId: string; startedAt: number; expiresAt: number; questions: string[]; locked?: string[] },
     seed?: LiveAnswer[],
   ): Promise<{ status: string }>;
   save(userId: string, items: SaveItem[]): Promise<{ ok: true; savedAt: number } | Fail>;
@@ -70,7 +70,7 @@ export async function hydrate(stub: AttemptStub, attemptId: string): Promise<boo
     .from(attemptAnswers)
     .where(eq(attemptAnswers.attemptId, attemptId));
   await stub.init(
-    { attemptId, userId: ownerOf(a), startedAt: a.startedAt.getTime(), expiresAt: a.expiresAt.getTime(), questions: a.layout.questions },
+    { attemptId, userId: ownerOf(a), startedAt: a.startedAt.getTime(), expiresAt: a.expiresAt.getTime(), questions: a.layout.questions, locked: a.layout.locked },
     rows.filter((r) => r.response != null || r.timeSpentMs > 0 || r.flagged),
   );
   return true;

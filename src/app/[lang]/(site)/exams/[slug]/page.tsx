@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { AlertTriangle, CalendarClock, CheckCircle2, ChevronRight, ClipboardCheck, Clock, Crown, Gauge, ListChecks, Medal, Radio, ShieldCheck, Trophy, Users } from "lucide-react";
+import { AlertTriangle, CalendarClock, Lock, CheckCircle2, ChevronRight, ClipboardCheck, Clock, Crown, Gauge, ListChecks, Medal, Radio, ShieldCheck, Trophy, Users } from "lucide-react";
 import Link from "@/components/ui/link";
 import { notFound } from "next/navigation";
 
@@ -46,6 +46,7 @@ export default async function ExamPage({ params }: PageProps<"/[lang]/exams/[slu
     user ? myAttemptsAt(exam.id, user.id) : Promise.resolve([]),
   ]);
   const self = href(locale, `/exams/${exam.slug}`);
+  const penalty = exam.negativePerWrong != null ? Number(exam.negativePerWrong) : overview.negative;
   const attemptsLeft = exam.maxAttempts ? exam.maxAttempts - mine.length : null;
 
   return (
@@ -94,10 +95,16 @@ export default async function ExamPage({ params }: PageProps<"/[lang]/exams/[slu
                 </span>
               </p>
             )}
-            <p className={cn("mb-4 flex items-center gap-2 text-sm", overview.negative > 0 ? "text-danger" : "text-muted-foreground")}>
-              {overview.negative > 0 ? <AlertTriangle className="size-4" /> : <ShieldCheck className="size-4 text-success" />}
-              {overview.negative > 0 ? `${t.exams.negativeNote} (−${formatNumber(overview.negative, locale)})` : t.exams.noNegative}
+            {/* The exam's own wrong-answer penalty (BCS) wins over the questions' own. */}
+            <p className={cn("mb-4 flex items-center gap-2 text-sm", penalty > 0 ? "text-danger" : "text-muted-foreground")}>
+              {penalty > 0 ? <AlertTriangle className="size-4" /> : <ShieldCheck className="size-4 text-success" />}
+              {penalty > 0 ? `${t.exams.negativeNote} (−${formatNumber(penalty, locale)})` : t.exams.noNegative}
             </p>
+            {exam.lockAnswers && (
+              <p className="-mt-2 mb-4 flex items-center gap-2 text-sm text-muted-foreground">
+                <Lock className="size-4" /> {t.exams.lockNote}
+              </p>
+            )}
             <div className="flex flex-wrap items-center gap-3">
               {!user && open && guestAllowed(exam) ? (
                 // Open to guests: start right away, or log in first so the result is kept.
