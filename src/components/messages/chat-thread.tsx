@@ -17,6 +17,7 @@ import { cn } from "@/lib/utils";
 
 import { SENT_EVENT, type SentDetail } from "./chat-list";
 import { clock, dayKey, dayLabel } from "./time";
+import { TextHint } from "@/components/moderation/text-hint";
 
 type L = Dict["messages"];
 type Msg = ThreadMessage & { pending?: boolean };
@@ -337,6 +338,7 @@ export function ChatThread({
           className="border-t border-border px-2.5 py-2.5 pb-[max(0.625rem,env(safe-area-inset-bottom))] sm:px-3"
         >
           {error && <p className="px-2 pb-2 text-sm text-danger">{error}</p>}
+          <TextHint text={body} surface="message" className="mb-2" />
           <div className="flex items-end gap-2">
             <textarea
               ref={input}

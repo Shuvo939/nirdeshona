@@ -3,6 +3,7 @@ import { isInternal, json } from "@/lib/http";
 import { publishDue } from "@/lib/content/schedule";
 import { refreshPointsSnapshot } from "@/lib/points";
 import { runDigests, runReminders } from "@/lib/notifications";
+import { purgeOldEvents } from "@/lib/moderation";
 import { purgeExpiredTrash } from "@/lib/trash";
 
 // Every 3 hours (wrangler.jsonc triggers; each run wakes the Neon compute, so it stays rare): auto-submit expired attempts, re-queue stuck grading.
@@ -17,5 +18,7 @@ export async function POST(req: Request) {
   const reminders = await runReminders().catch((e: unknown) => String(e).slice(0, 200));
   // Recycle bin: erase what has been in the trash for 30 days (lib/trash).
   const trash = await purgeExpiredTrash().catch((e: unknown) => String(e).slice(0, 200));
-  return json({ ...(await runMaintenance()), publish, points, digests, reminders, trash });
+  // Content filter log: 180 days (lib/moderation).
+  const moderation = await purgeOldEvents().catch((e: unknown) => String(e).slice(0, 200));
+  return json({ ...(await runMaintenance()), publish, points, digests, reminders, trash, moderation });
 }

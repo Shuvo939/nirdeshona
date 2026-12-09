@@ -7,6 +7,7 @@ import { ActionError, actionUser } from "@/lib/auth/action";
 import type { SessionUser } from "@/lib/auth/session";
 import { logActivity } from "@/lib/audit";
 import { roleAtLeast } from "@/lib/auth/session";
+import { requestLocale, screenFor } from "@/lib/moderation";
 import {
   addNote,
   completeLesson,
@@ -122,6 +123,8 @@ export async function reviewCourse(courseId: string, rating: number, body?: stri
   if (!user) return { error: "unauthorized" };
   const p = Review.safeParse({ rating, body });
   if (!Id.safeParse(courseId).success || !p.success) return { error: "invalid" };
+  const mod = await screenFor(user, "review", p.data.body ?? "", await requestLocale());
+  if (!mod.ok) return { error: mod.error };
   if (!(await upsertReview(user.id, courseId, p.data.rating, p.data.body || null))) return { error: "not_enrolled" };
   revalidatePath("/[lang]/courses/[slug]", "page");
   return { ok: true };

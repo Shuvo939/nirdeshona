@@ -20,6 +20,7 @@ import { ReactorsSheet, type ReactorLabels } from "./reactors-sheet";
 import { toast } from "./toast";
 import { openLogin } from "@/components/auth/login-dialog";
 import { openReport } from "@/components/report/report-dialog";
+import { TextHint } from "@/components/moderation/text-hint";
 
 type Target = { kind: "article" | "lesson" | "thread"; id: string };
 type Sort = "relevant" | "newest" | "oldest";
@@ -190,6 +191,7 @@ function Composer({
             {busy ? <Loader2 className="size-[18px] animate-spin" /> : <SendHorizontal className="size-[18px]" />}
           </button>
         </div>
+        <TextHint text={text} surface="comment" className="mt-2" />
         {onCancel && !hideCancel && (
           <button type="button" onClick={onCancel} className="ml-4 mt-1 text-xs font-semibold text-muted-foreground hover:text-foreground">
             {cancelLabel}

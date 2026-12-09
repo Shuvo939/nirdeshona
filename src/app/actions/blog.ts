@@ -12,6 +12,7 @@ import { canApply, canEditPost, canWrite, cleanSourceUrl, freeSlug, statusOnSubm
 import { notify } from "@/lib/community/notify";
 import { localeTaken, markTranslationsStale, newOriginal } from "@/lib/content/posts";
 import { db } from "@/lib/db";
+import { joinFields, screenFor } from "@/lib/moderation";
 import { trashItem } from "@/lib/trash";
 import { articles, media, users, writerApplications } from "@/lib/db/schema";
 import { rateLimited } from "@/lib/edge";
@@ -118,6 +119,12 @@ export async function saveBlogPost(_p: ActionState, form: FormData): Promise<Act
   const sourceUrl = d.sourceUrl ? cleanSourceUrl(d.sourceUrl) : null;
   if (d.sourceUrl && !sourceUrl) return { fieldErrors: { sourceUrl: "bad_url" } };
   if ((sourceUrl || d.sourceName) && !d.sourcePermission && d.intent === "submit") return { fieldErrors: { sourcePermission: "required" } };
+
+  // Content filter on submit (autosave and drafts stay private, so they are not checked).
+  if (d.intent === "submit") {
+    const mod = await screenFor(user, "post", joinFields(d.title, d.excerpt, d.body), d.locale);
+    if (!mod.ok) return { error: mod.error };
+  }
 
   const existing = d.id ? await getBlogPost(d.id) : null;
   if (d.id && !existing) return { error: "not_found" };

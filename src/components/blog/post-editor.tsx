@@ -15,6 +15,7 @@ import { readingMinutes } from "@/lib/slug";
 import { cn } from "@/lib/utils";
 
 import { CoverField } from "./cover-field";
+import { TextHint } from "@/components/moderation/text-hint";
 
 export type EditablePost = {
   id: string;
@@ -257,6 +258,9 @@ export function PostEditor({
               setBody(v);
               touch();
             }} rows={22} />
+          <TextHint text={`${title}
+${excerpt}
+${body}`} surface="post" />
           {fe.body && <span className="text-xs text-danger">{fe.body === "too_short" ? E.needBody : err(fe.body)}</span>}
         </div>
       </div>

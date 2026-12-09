@@ -5,6 +5,8 @@ import { db } from "@/lib/db";
 import { media } from "@/lib/db/schema";
 import { rateLimited, tooMany } from "@/lib/edge";
 import { json, sameOrigin } from "@/lib/http";
+import { getDict } from "@/lib/i18n/dict";
+import { logImageReview, requestLocale, screenImage } from "@/lib/moderation";
 import { makeKey, putObject, sniffMatches, validateFile, type BucketKind } from "@/lib/storage/r2";
 import { publicUrl } from "@/lib/storage/url";
 
@@ -47,6 +49,10 @@ export async function POST(req: Request) {
   const body = await file.arrayBuffer();
   if (!sniffMatches(file.type, new Uint8Array(body.slice(0, 16)))) return json({ error: "type_mismatch" }, 400);
 
+  // Member images that become public (avatars, blog images) pass the image check first; staff are trusted.
+  const checked = kind === "public" && file.type.startsWith("image/") && !roleAtLeast(user.role, "editor") ? await screenImage(user.id, body, file.type) : null;
+  if (checked?.status === "block") return json({ error: "image_blocked", message: getDict(await requestLocale()).moderation.imageBlocked }, 422);
+
   const key = makeKey(folder, file.type);
   try {
     await putObject(kind, key, body, file.type);
@@ -58,7 +64,8 @@ export async function POST(req: Request) {
   const height = Number(form?.get("height")) || null;
   const [row] = await db
     .insert(media)
-    .values({ bucket: kind, key, mime: file.type, size: file.size, width, height, alt: String(form?.get("alt") ?? "") || null, uploadedBy: user.id })
+    .values({ bucket: kind, key, mime: file.type, size: file.size, width, height, alt: String(form?.get("alt") ?? "") || null, uploadedBy: user.id, moderation: checked?.status ?? null })
     .returning({ id: media.id });
+  if (checked?.status === "review") await logImageReview(user.id, row.id);
   return json({ id: row.id, key, url: kind === "public" ? publicUrl(key) : null, name: file.name, size: file.size, mime: file.type });
 }

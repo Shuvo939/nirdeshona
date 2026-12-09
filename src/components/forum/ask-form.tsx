@@ -10,6 +10,7 @@ import Link from "@/components/ui/link";
 import type { Dict } from "@/lib/i18n/dict";
 import { TITLE_MAX, TITLE_MIN } from "@/lib/forum/rules";
 import { cn } from "@/lib/utils";
+import { TextHint } from "@/components/moderation/text-hint";
 
 type Similar = { id: string; title: string | null; answers: number; solved: boolean };
 
@@ -89,6 +90,7 @@ export function AskForm({ locale, L, initialTitle = "" }: { locale: string; L: D
       <label className="flex flex-col gap-2">
         <span className="font-semibold">{L.bodyLabel}</span>
         <textarea value={body} onChange={(e) => setBody(e.target.value)} rows={7} maxLength={8000} placeholder={L.bodyPh} className={cn(field, "min-h-40 resize-y")} />
+        <TextHint text={`${title}\n${body}`} surface="post" className="mt-2" />
       </label>
 
       <label className="flex flex-col gap-2">

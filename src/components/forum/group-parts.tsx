@@ -20,6 +20,7 @@ import type { Dict } from "@/lib/i18n/dict";
 import { track } from "@/lib/attention";
 import { cn } from "@/lib/utils";
 import { queueView } from "@/lib/view-client";
+import { TextHint } from "@/components/moderation/text-hint";
 
 type G = Dict["groups"];
 type Q = Dict["qa"];
@@ -109,6 +110,7 @@ export function GroupComposer({ groupId, member, locale, G }: { groupId: string;
           className="min-h-10 flex-1 resize-none rounded-2xl bg-muted px-4 py-2.5 text-[15px] outline-none transition focus:bg-background focus:ring-2 focus:ring-foreground/10"
         />
       </div>
+      {open && <TextHint text={body} surface="post" className="mt-2" />}
       {open && (
         <div className="mt-3 flex items-center justify-between gap-3 border-t border-border pt-3">
           <label className="flex cursor-pointer items-center gap-2 text-sm font-medium">

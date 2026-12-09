@@ -6,8 +6,8 @@ import { z } from "zod";
 import { logActivity } from "@/lib/audit";
 import { actionUser } from "@/lib/auth/action";
 import { getSessionUser } from "@/lib/auth/session";
-import { hasBadWords } from "@/lib/community/moderation";
 import { rateLimited } from "@/lib/edge";
+import { screenFor } from "@/lib/moderation";
 import { notify } from "@/lib/community/notify";
 import { applyTuition, createTuition, decideApplication, setTuitionHidden, setTuitionStatus, updateTuition, withdrawApplication, type TuitionError } from "@/lib/tutors/tuition";
 import { APP_STATUSES, ApplyInput, OPEN_LIMIT, TuitionInput } from "@/lib/tutors/tuition-rules";
@@ -51,7 +51,11 @@ export async function saveTuition(id: string | null, input: unknown, locale: str
     const field = String(p.error.issues[0]?.path[0] ?? "");
     return fail((field in MSG ? field : "invalid") as keyof typeof MSG, locale, field);
   }
-  if (hasBadWords(`${p.data.requirements} ${p.data.area} ${p.data.time} ${p.data.subjects.join(" ")}`)) return fail("bad_words", locale, "requirements");
+  const mod = await screenFor(me, "tuition", `${p.data.requirements}
+${p.data.area}
+${p.data.time}
+${p.data.subjects.join(", ")}`, locale);
+  if (!mod.ok) return { error: mod.error, field: "requirements" };
   if (id && !z.uuid().safeParse(id).success) return fail("not_found", locale);
   const r = id ? await updateTuition(me.id, id, p.data) : await createTuition(me.id, p.data);
   if (!r.ok) return fail(r.error, locale);
@@ -76,7 +80,8 @@ export async function applyToTuition(postId: string, input: unknown, locale: str
   if (await rateLimited("normal", `tuition-apply:${me.id}`)) return fail("rate", locale);
   const p = ApplyInput.safeParse(input);
   if (!p.success) return fail(p.error.issues[0]?.path[0] === "phone" ? "phone" : "invalid", locale, String(p.error.issues[0]?.path[0] ?? ""));
-  if (hasBadWords(p.data.message)) return fail("bad_words", locale, "message");
+  const mod = await screenFor(me, "message", p.data.message, locale);
+  if (!mod.ok) return { error: mod.error, field: "message" };
   const r = await applyTuition(me, postId, p.data, L(locale));
   if (!r.ok) return fail(r.error, locale);
   revalidatePath(`/${L(locale)}/tuition/${postId}`);

@@ -271,3 +271,23 @@ finalize/re-grade), and forgets itself after 6–12 hours so a missed update can
 (path with ids replaced, kind, edge-cache result, status, wall time, country, language, signed in or not — no IP, user
 or query string; live-exam autosaves, view pings and `/api/me` are skipped). /admin/usage → Cloudflare reads it through
 the SQL API with `CF_ANALYTICS_TOKEN`.
+
+## Content filter (`src/lib/moderation`)
+
+Everything members write (comments, Q&A, group posts, blog submissions, private messages, reviews, tuition
+posts and applications, tutor profiles, names, usernames, bios) and every public image a member uploads
+passes one filter. Staff (teacher and up) are only stopped by extreme content.
+
+| Layer | What | Cost |
+|---|---|---|
+| Rules (`analyze.ts`, `lexicon.ts`) | Bangla / Banglish / English list with severity 1–3 and categories (abuse, sexual, hate, threat, self-harm, drugs, scam, spam, personal data, mild). Sees through stretched letters, masks (`f*ck`, `চু*দ`), leetspeak, spaced letters, look-alike Cyrillic letters and zero-width characters; safe words stop false matches (`চোদ্দ`, `magistrate`, `গুদাম`). Pure TS: the same code runs in the browser (live hint under the text box, `components/moderation/text-hint.tsx`) and on the server. | free |
+| Policy (`policy.ts`) | Per surface: extreme → **block** everywhere; harmful → **warn** (blocked in names and profiles); self-harm → **care** (never blocked, the writer sees where to find help, 999); mild → **tip**. Phone numbers and e-mails warn only in public places. | free |
+| Second opinion | Workers AI (`aiTextSafety` in `lib/ai`, Llama 4 Scout) only for borderline public writing (masked words, mild hits, blog/Q&A posts ≥ 60 chars). It can warn, never block. Never used on private messages. Personal data is removed first. | ~$0.0003 per call |
+| Images | `screenImage` (Workers AI vision) for member uploads to the public bucket (avatars, blog images): block / review / ok; fails open as `unchecked`. `media.moderation` keeps the result. | ~$0.0005 per image |
+
+A warned writer who sends the same text again within 30 minutes has confirmed it (`warn_ack`); hate, sexual,
+threat and AI-raised cases then go to Reports (reason `auto`). Five blocks in an hour pause the writer for 30
+minutes. Every block, warning, confirmation, self-harm signal and image decision is logged in
+`moderation_events` (private messages and self-harm keep no excerpt; purged after 180 days by the cron).
+Staff see it, test texts and add words or safe words on `/admin/moderation`; added words apply within 5 minutes
+(per-isolate cache). In the data layer `hasBadWords` remains as a backstop for extreme content only.

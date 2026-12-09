@@ -12,6 +12,7 @@ import { getAuth } from "@/lib/auth/server";
 import { roleAtLeast } from "@/lib/auth/session";
 import { setOnboarded } from "@/lib/counters/user-state";
 import { db } from "@/lib/db";
+import { joinFields, requestLocale, screenFor } from "@/lib/moderation";
 import { accounts, media, profiles, sessions, users } from "@/lib/db/schema";
 import { deleteObject } from "@/lib/storage/r2";
 import { checkUsername } from "@/lib/profile";
@@ -48,6 +49,14 @@ export async function saveProfile(_prev: ActionState, form: FormData): Promise<A
   const parsed = Profile.safeParse(Object.fromEntries(form));
   if (!parsed.success) return { fieldErrors: fieldErrors(parsed.error.issues) };
   const d = parsed.data;
+  // Content filter: names are strict (anything harmful is refused), the rest is the public profile.
+  const lang = await requestLocale();
+  for (const field of ["name", "username"] as const) {
+    const check = await screenFor(user, "name", d[field] ?? "", lang);
+    if (!check.ok) return { fieldErrors: { [field]: check.error } };
+  }
+  const bioCheck = await screenFor(user, "profile", joinFields(d.bio, d.institution), lang);
+  if (!bioCheck.ok) return { fieldErrors: { bio: bioCheck.error } };
   // Username: optional; empty clears it (the public profile then uses the id).
   let username: string | null | undefined;
   if (d.username !== undefined) {

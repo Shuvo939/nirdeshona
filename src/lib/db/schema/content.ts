@@ -77,6 +77,8 @@ export const media = pgTable(
     height: integer(),
     alt: text(),
     uploadedBy: text().references(() => users.id, { onDelete: "set null" }),
+    // Image check for member uploads (lib/moderation/image.ts): ok | review | unchecked; null = staff upload.
+    moderation: text(),
     createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
   },
   (t) => [index().on(t.uploadedBy)],
