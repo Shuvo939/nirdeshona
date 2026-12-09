@@ -1096,6 +1096,7 @@ const bn = {
       read: "পড়ুন", reactions: "প্রতিক্রিয়া", comments: "মন্তব্য", views: "পাঠ", composer: "কী নিয়ে লিখতে চান? আপনার লেখা শুরু করুন…",
       topics: "বিষয়", popularPosts: "জনপ্রিয় লেখা", writers: "সক্রিয় লেখক", posts: "টি লেখা", saved: "সংরক্ষিত", feedHome: "ব্লগ ফিড",
       aboutAuthor: "লেখক সম্পর্কে", moreByAuthor: "এই লেখকের আরও লেখা", viewProfile: "প্রোফাইল দেখুন", team: "নির্দেশনা টিম",
+      forYou: "আপনার জন্য", seeMore: "আরও দেখুন", readFull: "পুরো লেখা পড়ুন", options: "আরও অপশন", hide: "পোস্টটি লুকান", showLess: "এমন পোস্ট কম দেখান", hidden: "পোস্টটি লুকানো হয়েছে। এমন লেখা আপনার ফিডে কম আসবে।", undo: "ফিরিয়ে আনুন", report: "পোস্ট রিপোর্ট করুন", photos: "{n}টি ছবি",
     },
     write: "লিখুন",
     myWriting: "আমার লেখা",
@@ -2315,6 +2316,8 @@ const en: Dict = {
       read: "Read", reactions: "reactions", comments: "comments", views: "reads", composer: "What would you like to write about? Start your post…",
       topics: "Topics", popularPosts: "Popular posts", writers: "Active writers", posts: "posts", saved: "Saved", feedHome: "Blog feed",
       aboutAuthor: "About the author", moreByAuthor: "More from this writer", viewProfile: "View profile", team: "Nirdeshona Team",
+
+      forYou: "For you", seeMore: "See more", readFull: "Read the full post", options: "More options", hide: "Hide post", showLess: "Show fewer posts like this", hidden: "Post hidden. You'll see fewer posts like this.", undo: "Undo", report: "Report post", photos: "{n} photos",
     },
     write: "Write",
     myWriting: "My writing",

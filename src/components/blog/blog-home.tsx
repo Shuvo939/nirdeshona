@@ -10,7 +10,7 @@ import { profileHref } from "@/lib/profile/link";
 import { href } from "@/lib/utils";
 
 import { BlogFeed } from "./feed";
-import { postHref } from "./feed-card";
+import { postHref } from "@/components/blog/feed-post";
 
 type Category = { id: string; slug: string; nameBn: string; nameEn: string };
 
@@ -28,7 +28,9 @@ export async function BlogHome({ locale, sectionId, categories, counts }: { loca
   ]);
   const n = (v: number) => formatNumber(v, locale);
   const topics = categories.map((c) => ({ slug: c.slug, name: pick(c, "name", locale) }));
-  const cardLabels = { read: F.read, reactions: F.reactions, comments: F.comments, views: F.views, minutes: t.section.minutes, team: F.team };
+  const cardLabels = { read: F.read, minutes: t.section.minutes, team: F.team, seeMore: F.seeMore, readFull: F.readFull, options: F.options, hide: F.hide, showLess: F.showLess, report: F.report, photos: F.photos };
+  const blogPath = href(locale, "/blog");
+  const loginHref = `${href(locale, "/login")}?next=${encodeURIComponent(blogPath)}`;
 
   const side = "rounded-2xl border border-border bg-card p-4 shadow-soft";
   const navItem = "flex items-center gap-3 rounded-xl px-2.5 py-2 text-[15px] font-medium transition hover:bg-foreground/[0.05]";
@@ -124,7 +126,10 @@ export async function BlogHome({ locale, sectionId, categories, counts }: { loca
           initial={first.slice(0, 10).map((p) => toFeedPost(p, locale))}
           initialMore={first.length > 10}
           topics={topics}
-          labels={{ ...cardLabels, latest: F.latest, popular: F.popular, all: F.all, loadMore: F.loadMore, loading: F.loading, empty: F.empty, error: F.error }}
+          labels={{ ...cardLabels, forYou: F.forYou, latest: F.latest, popular: F.popular, all: F.all, loadMore: F.loadMore, loading: F.loading, empty: F.empty, error: F.error, hidden: F.hidden, undo: F.undo }}
+          community={{ ...t.community, copyLink: t.ui.copyLink }}
+          loginHref={loginHref}
+          signupHref={href(locale, "/signup")}
           top={
             <>
               {composer}

@@ -1,11 +1,27 @@
-import { Eye, Heart, MessageCircle } from "lucide-react";
+"use client";
 
+import { Bookmark, EyeOff, Flag, Link2, MoreHorizontal, Share2, ThumbsDown, X } from "lucide-react";
+import { useEffect, useRef, useState, useTransition, type ComponentProps } from "react";
+import { createPortal } from "react-dom";
+
+import { bookmark } from "@/app/actions/community";
+import { useAccount } from "@/components/account/account-provider";
+import { openLogin } from "@/components/auth/login-dialog";
+import { CommentThread } from "@/components/community/comment-thread";
+import { loadCommunity } from "@/components/community/community-data";
+import { PostReactions, type PostReactionLabels } from "@/components/community/post-reactions";
+import { toast } from "@/components/community/toast";
 import Link from "@/components/ui/link";
 import { UserAvatar } from "@/components/ui/user-avatar";
+import { feedHistory } from "@/lib/blog/history";
+import { REACTIONS, type Reaction } from "@/lib/community/reaction-kinds";
 import { formatDate, formatNumber, type Locale } from "@/lib/i18n/config";
 import { profileHref } from "@/lib/profile/link";
-import { publicUrl } from "@/lib/storage/url";
-import { href } from "@/lib/utils";
+import { cn, href } from "@/lib/utils";
+
+import { postHref } from "./feed-post";
+
+const zero = () => Object.fromEntries(REACTIONS.map((r) => [r, 0])) as Record<Reaction, number>;
 
 /** A feed post as it travels to the browser (dates as ISO strings). */
 export type FeedPost = {
@@ -24,20 +40,232 @@ export type FeedPost = {
   author: { id: string; name: string; image: string | null; username: string | null } | null;
   reactions: number;
   comments: number;
+  saves?: number;
+  /** Cover first, then pictures from the text (up to five). */
+  images?: string[];
+  /** The opening of the post as plain text. */
+  preview?: string;
 };
 
-export type FeedCardLabels = { read: string; reactions: string; comments: string; views: string; minutes: string; team: string };
+export type FeedCardLabels = {
+  read: string;
+  minutes: string;
+  team: string;
+  seeMore: string;
+  readFull: string;
+  options: string;
+  hide: string;
+  showLess: string;
+  report: string;
+  photos: string;
+};
 
-export const postHref = (locale: Locale, p: Pick<FeedPost, "sectionSlug" | "categorySlug" | "slug">) => href(locale, `/${p.sectionSlug}/${p.categorySlug ?? "general"}/${p.slug}`);
+export type CommunityLabels = PostReactionLabels &
+  ComponentProps<typeof CommentThread>["labels"] & { save: string; saved: string; copyLink: string; linkCopied: string; shareAction: string; reportPrefill: string };
 
-/** Social-style post card: who wrote it and when, the title and opening, the cover, then the counts. */
-export function FeedCard({ p, locale, labels }: { p: FeedPost; locale: Locale; labels: FeedCardLabels }) {
-  const url = postHref(locale, p);
-  const cover = publicUrl(p.coverKey);
-  const n = (v: number) => formatNumber(v, locale);
+
+/** Pictures laid out like a social post: one large, two side by side, one + two, or a 2×2 grid with "+N". */
+function Gallery({ images, url, label }: { images: string[]; url: string; label: string }) {
+  const n = images.length;
+  if (n === 0) return null;
+  const img = (src: string, cls?: string) => (
+    // eslint-disable-next-line @next/next/no-img-element
+    <img src={src} alt="" loading="lazy" decoding="async" className={cn("size-full object-cover", cls)} />
+  );
+  if (n === 1)
+    return (
+      <Link href={url} tabIndex={-1} aria-hidden className="block bg-muted">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src={images[0]} alt="" loading="lazy" decoding="async" className="max-h-[36rem] w-full object-cover" />
+      </Link>
+    );
+  const shown = images.slice(0, 4);
+  const extra = n - 4;
   return (
-    <article className="rounded-2xl border border-border bg-card shadow-soft">
-      <header className="flex items-center gap-3 px-4 pt-4 sm:px-5">
+    <Link href={url} tabIndex={-1} aria-label={label} className={cn("grid gap-0.5 bg-border", n === 2 ? "aspect-[2/1] grid-cols-2" : "aspect-[4/3] grid-cols-2 grid-rows-2")}>
+      {shown.map((src, i) => (
+        <span key={src} className={cn("relative overflow-hidden bg-muted", n === 3 && i === 0 && "row-span-2")}>
+          {img(src)}
+          {i === 3 && extra > 0 && <span className="absolute inset-0 grid place-items-center bg-black/45 text-3xl font-semibold text-white">+{extra}</span>}
+        </span>
+      ))}
+    </Link>
+  );
+}
+
+/** The ⋮ menu: save, copy link, share, report, fewer like this, hide. */
+function CardMenu({
+  p,
+  url,
+  locale,
+  loginHref,
+  labels,
+  community,
+  onHide,
+}: {
+  p: FeedPost;
+  url: string;
+  locale: Locale;
+  loginHref: string;
+  labels: FeedCardLabels;
+  community: CommunityLabels;
+  onHide: (less: boolean) => void;
+}) {
+  const { status, user } = useAccount();
+  const [pos, setPos] = useState<{ top: number; left: number } | null>(null);
+  const [saved, setSaved] = useState(false);
+  const [, start] = useTransition();
+  const btn = useRef<HTMLButtonElement>(null);
+  const menu = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!pos) return;
+    if (status === "ready" && user) loadCommunity(p.id).then((d) => d && setSaved(d.reactions.saved));
+    const close = () => setPos(null);
+    const onDown = (e: PointerEvent) => !btn.current?.contains(e.target as Node) && !menu.current?.contains(e.target as Node) && close();
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && close();
+    document.addEventListener("pointerdown", onDown);
+    document.addEventListener("keydown", onKey);
+    window.addEventListener("scroll", close, { passive: true });
+    window.addEventListener("resize", close);
+    return () => {
+      document.removeEventListener("pointerdown", onDown);
+      document.removeEventListener("keydown", onKey);
+      window.removeEventListener("scroll", close);
+      window.removeEventListener("resize", close);
+    };
+  }, [pos, p.id, status, user]);
+
+  const toggle = () => {
+    if (pos) return setPos(null);
+    const r = btn.current?.getBoundingClientRect();
+    if (!r) return;
+    const width = Math.min(272, window.innerWidth - 16);
+    setPos({ top: r.bottom + 6, left: Math.max(8, Math.min(r.right - width, window.innerWidth - width - 8)) });
+  };
+  const abs = () => new URL(url, window.location.origin).toString();
+  const save = () => {
+    setPos(null);
+    if (status === "ready" && !user) return openLogin(loginHref);
+    setSaved((v) => !v);
+    start(async () => {
+      const res = await bookmark(p.id);
+      if (res.error === "unauthorized") return openLogin(loginHref);
+      if (typeof res.saved === "boolean") {
+        setSaved(res.saved);
+        toast(res.saved ? community.saved : community.save);
+        if (res.saved) feedHistory.engaged({ id: p.id, cat: p.categorySlug, author: p.author?.id ?? null });
+        loadCommunity(p.id, true);
+      }
+    });
+  };
+  const copy = async () => {
+    setPos(null);
+    try {
+      await navigator.clipboard.writeText(abs());
+      toast(community.linkCopied);
+    } catch {
+      /* clipboard blocked */
+    }
+  };
+  const share = async () => {
+    setPos(null);
+    if (navigator.share) await navigator.share({ title: p.title, url: abs() }).catch(() => {});
+    else await copy();
+  };
+  const report = `${href(locale, "/contact")}?topic=report&page=${encodeURIComponent(url)}&message=${encodeURIComponent(community.reportPrefill.replace("{title}", p.title))}`;
+  const item = "flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-sm font-medium transition hover:bg-muted";
+
+  return (
+    <>
+      <button ref={btn} type="button" onClick={toggle} aria-label={labels.options} aria-expanded={!!pos} aria-haspopup="menu" className="grid size-9 place-items-center rounded-full text-muted-foreground transition hover:bg-foreground/[0.06] hover:text-foreground">
+        <MoreHorizontal className="size-5" />
+      </button>
+      {pos &&
+        createPortal(
+          <div ref={menu} role="menu" style={{ top: pos.top, left: pos.left, width: Math.min(272, window.innerWidth - 16) }} className="animate-menu-in fixed z-[70] rounded-2xl border border-border bg-card p-1.5 shadow-float">
+            <button type="button" role="menuitem" onClick={save} className={item}>
+              <Bookmark className={cn("size-[18px]", saved && "fill-current")} /> {saved ? community.saved : community.save}
+            </button>
+            <button type="button" role="menuitem" onClick={copy} className={item}>
+              <Link2 className="size-[18px]" /> {community.copyLink}
+            </button>
+            <button type="button" role="menuitem" onClick={share} className={item}>
+              <Share2 className="size-[18px]" /> {community.shareAction}
+            </button>
+            <div className="my-1 h-px bg-border" />
+            <button type="button" role="menuitem" onClick={() => (setPos(null), onHide(true))} className={item}>
+              <ThumbsDown className="size-[18px]" /> {labels.showLess}
+            </button>
+            <button type="button" role="menuitem" onClick={() => (setPos(null), onHide(false))} className={item}>
+              <EyeOff className="size-[18px]" /> {labels.hide}
+            </button>
+            <Link href={report} role="menuitem" onClick={() => setPos(null)} className={item}>
+              <Flag className="size-[18px]" /> {labels.report}
+            </Link>
+          </div>,
+          document.body,
+        )}
+    </>
+  );
+}
+
+/**
+ * One post in the feed, like a social post: writer and time, the text with "See more", pictures
+ * edge to edge, then reactions, comments (opening right here) and share.
+ */
+export function FeedCard({
+  p,
+  locale,
+  labels,
+  community,
+  loginHref,
+  signupHref,
+  onHide,
+}: {
+  p: FeedPost;
+  locale: Locale;
+  labels: FeedCardLabels;
+  community: CommunityLabels;
+  loginHref: string;
+  signupHref: string;
+  onHide: (less: boolean) => void;
+}) {
+  const url = postHref(locale, p);
+  const [open, setOpen] = useState(false);
+  const [comments, setComments] = useState(false);
+  const self = useRef<HTMLElement>(null);
+  const n = (v: number) => formatNumber(v, locale);
+  const preview = p.preview || p.excerpt || "";
+  const long = preview.length > 280 || preview.split("\n").length > 5;
+  const who = { id: p.id, cat: p.categorySlug, author: p.author?.id ?? null };
+
+  // Counts as "seen" once most of the card stays on screen for a moment (feed personalisation).
+  useEffect(() => {
+    const el = self.current;
+    if (!el) return;
+    let t: number | undefined;
+    const io = new IntersectionObserver(
+      (e) => {
+        window.clearTimeout(t);
+        if (e[0]?.isIntersecting)
+          t = window.setTimeout(() => {
+            feedHistory.seen(p.id);
+            io.disconnect();
+          }, 1500);
+      },
+      { threshold: 0.6 },
+    );
+    io.observe(el);
+    return () => {
+      window.clearTimeout(t);
+      io.disconnect();
+    };
+  }, [p.id]);
+
+  return (
+    <article ref={self} className="overflow-hidden rounded-2xl border border-border bg-card shadow-soft">
+      <header className="flex items-center gap-2.5 px-4 pt-3 sm:px-4">
         {p.author ? (
           <Link href={profileHref(locale, p.author)} className="shrink-0">
             <UserAvatar name={p.author.name} image={p.author.image} className="size-10 text-sm" />
@@ -47,14 +275,18 @@ export function FeedCard({ p, locale, labels }: { p: FeedPost; locale: Locale; l
         )}
         <div className="min-w-0 flex-1">
           {p.author ? (
-            <Link href={profileHref(locale, p.author)} className="block truncate text-[15px] font-semibold hover:underline">
+            <Link href={profileHref(locale, p.author)} className="block truncate text-[15px] font-semibold leading-tight hover:underline">
               {p.author.name}
             </Link>
           ) : (
-            <span className="block truncate text-[15px] font-semibold">{labels.team}</span>
+            <span className="block truncate text-[15px] font-semibold leading-tight">{labels.team}</span>
           )}
-          <span className="flex min-w-0 items-center gap-1.5 text-xs text-muted-foreground">
-            {p.publishedAt && <time dateTime={p.publishedAt}>{formatDate(p.publishedAt, locale)}</time>}
+          <span className="mt-0.5 flex min-w-0 items-center gap-1.5 text-[13px] text-muted-foreground">
+            {p.publishedAt && (
+              <Link href={url} className="shrink-0 hover:underline">
+                <time dateTime={p.publishedAt}>{formatDate(p.publishedAt, locale)}</time>
+              </Link>
+            )}
             {p.categoryName && (
               <>
                 <span aria-hidden>·</span>
@@ -63,45 +295,65 @@ export function FeedCard({ p, locale, labels }: { p: FeedPost; locale: Locale; l
                 </Link>
               </>
             )}
-            <span aria-hidden>·</span>
-            <span className="shrink-0">
+            <span aria-hidden className="hidden sm:inline">·</span>
+            <span className="hidden shrink-0 sm:inline">
               {n(p.readingMinutes)} {labels.minutes}
             </span>
           </span>
         </div>
+        <div className="-mr-1.5 flex shrink-0 items-center">
+          <CardMenu p={p} url={url} locale={locale} loginHref={loginHref} labels={labels} community={community} onHide={onHide} />
+          <button type="button" onClick={() => onHide(false)} aria-label={labels.hide} title={labels.hide} className="grid size-9 place-items-center rounded-full text-muted-foreground transition hover:bg-foreground/[0.06] hover:text-foreground">
+            <X className="size-5" />
+          </button>
+        </div>
       </header>
 
-      <Link href={url} className="group block px-4 pb-3 pt-3 sm:px-5">
-        <h3 lang={p.locale} className="text-lg font-bold leading-snug transition group-hover:text-primary sm:text-xl">
-          {p.title}
-        </h3>
-        {p.excerpt && (
-          <p lang={p.locale} className="mt-1.5 line-clamp-3 text-[15px] leading-relaxed text-muted-foreground">
-            {p.excerpt}
-          </p>
+      <div className="px-4 pb-3 pt-2.5">
+        <Link href={url} className="block">
+          <h3 lang={p.locale} className="text-[1.15rem] font-bold leading-snug hover:underline sm:text-[1.2rem]">
+            {p.title}
+          </h3>
+        </Link>
+        {preview && (
+          <div lang={p.locale} className="mt-1.5 text-[15px] leading-relaxed text-foreground/85">
+            <p className={cn("whitespace-pre-line", !open && "line-clamp-4")}>{preview}</p>
+            {long && !open && (
+              <button type="button" onClick={() => setOpen(true)} className="mt-0.5 font-semibold text-foreground hover:underline">
+                {labels.seeMore}
+              </button>
+            )}
+            {open && (
+              <Link href={url} className="mt-2 inline-block font-semibold text-primary hover:underline">
+                {labels.readFull} →
+              </Link>
+            )}
+          </div>
         )}
-      </Link>
-      {cover && (
-        <Link href={url} className="block px-4 sm:px-5" tabIndex={-1} aria-hidden>
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={cover} alt="" loading="lazy" className="aspect-[16/9] w-full rounded-xl border border-border object-cover" />
-        </Link>
-      )}
+      </div>
 
-      <footer className="mt-3 flex items-center gap-4 border-t border-border px-4 py-2.5 text-sm text-muted-foreground sm:px-5">
-        <span className="inline-flex items-center gap-1.5" title={labels.reactions}>
-          <Heart className="size-4" /> {n(p.reactions)}
-        </span>
-        <span className="inline-flex items-center gap-1.5" title={labels.comments}>
-          <MessageCircle className="size-4" /> {n(p.comments)}
-        </span>
-        <span className="inline-flex items-center gap-1.5" title={labels.views}>
-          <Eye className="size-4" /> {n(p.views)}
-        </span>
-        <Link href={url} className="ml-auto rounded-full px-3 py-1 text-sm font-semibold text-foreground transition hover:bg-muted">
-          {labels.read} →
-        </Link>
-      </footer>
+      <Gallery images={p.images ?? []} url={url} label={labels.photos.replace("{n}", n(p.images?.length ?? 0))} />
+
+      <div className="px-4 pb-1">
+        <PostReactions
+          articleId={p.id}
+          initial={{ counts: { ...zero(), like: p.reactions }, mine: null }}
+          commentTotal={p.comments}
+          locale={locale}
+          loginHref={loginHref}
+          labels={community}
+          shareUrl={url}
+          lazy
+          onComment={() => setComments((v) => !v)}
+          onEngage={() => feedHistory.engaged(who)}
+        />
+      </div>
+
+      {comments && (
+        <div className="border-t border-border px-4 pb-3 pt-3">
+          <CommentThread target={{ kind: "article", id: p.id }} anchorId={`comments-${p.id}`} locale={locale} loginHref={loginHref} signupHref={signupHref} postAuthorId={p.author?.id ?? null} labels={community} />
+        </div>
+      )}
     </article>
   );
 }

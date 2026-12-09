@@ -4,7 +4,7 @@ import { ChevronDown, Clock, Eye, Info, Languages, Link2 } from "lucide-react";
 import Link from "@/components/ui/link";
 
 import { ArticleRow, LangBadge } from "@/components/content/article-card";
-import { postHref } from "@/components/blog/feed-card";
+import { postHref } from "@/components/blog/feed-post";
 import { Rail } from "@/components/ui/rail";
 import { railItem } from "@/components/ui/rail-item";
 import { CommentThread } from "@/components/community/comment-thread";
@@ -19,6 +19,7 @@ import { UserAvatar } from "@/components/ui/user-avatar";
 import { Crumbs, Eyebrow, PageHero } from "@/components/ui/page-hero";
 import { isSectionSlug, site } from "@/config/site";
 import { ViewBeacon } from "@/components/content/view-beacon";
+import { RecordRead } from "@/components/blog/record-read";
 import { getArticle, publishedArticlePaths, getCategories, getCategory, getSection, relatedArticles } from "@/lib/content/queries";
 import { moreByAuthor, popularPosts } from "@/lib/blog/feed";
 import { coAuthors, type PostAuthor } from "@/lib/blog/queries";
@@ -228,6 +229,7 @@ export default async function ArticlePage({ params }: PageProps<"/[lang]/[sectio
   return (
     <article>
       <ViewBeacon type="article" id={article.id} />
+      {isBlog && <RecordRead id={article.id} cat={categorySlug} author={article.authorId} />}
       <ReadingProgress targetId="article-body" />
       {!isBlog && (
       <PageHero
