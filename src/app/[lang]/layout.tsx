@@ -29,6 +29,9 @@ export async function generateMetadata({ params }: LayoutProps<"/[lang]">): Prom
     title: { default: `${t.brand} — ${t.tagline}`, template: `%s · ${t.brand}` },
     description: t.home.heroText,
     // No site-wide hreflang: pages that have a true counterpart declare it themselves (home, posts).
+    applicationName: t.brand,
+    // Installed to the home screen (manifest.ts): full screen, and on iPhone the only way to get web push.
+    appleWebApp: { capable: true, title: t.brand, statusBarStyle: "default" },
     openGraph: { siteName: t.brand, locale: lang === "en" ? "en_US" : "bn_BD", type: "website" },
   };
 }
