@@ -395,6 +395,15 @@ const bn = {
     commentPh: "প্রশ্ন নিয়ে কিছু জানতে চান? মন্তব্য করুন…",
     faqSection: "কমিউনিটি থেকে বাছাই করা প্রশ্ন", faqOpen: "পুরো আলোচনা দেখুন →", faqAsk: "আপনার প্রশ্ন নেই? জিজ্ঞেস করুন",
   },
+  groups: {
+    title: "গ্রুপ", text: "নিজের ক্লাস, বিভাগ বা প্রস্তুতির গ্রুপে যোগ দিন — একসাথে পড়ুন, প্রশ্ন করুন, একে অপরকে সাহায্য করুন।",
+    cats: { ssc: "এসএসসি", hsc: "এইচএসসি", admission: "ভর্তি", job: "চাকরি", general: "সাধারণ" },
+    members: "সদস্য", posts: "পোস্ট", join: "যোগ দিন", joined: "যুক্ত আছেন", leave: "গ্রুপ ছাড়ুন", joinedToast: "গ্রুপে যোগ দিয়েছেন", leftToast: "গ্রুপ ছেড়েছেন",
+    rules: "গ্রুপের নিয়ম", mine: "আমার গ্রুপ", noneMine: "এখনো কোনো গ্রুপে যোগ দেননি।", browse: "সব গ্রুপ",
+    composer: "গ্রুপে কিছু লিখুন…", post: "পোস্ট করুন", anon: "নাম গোপন", joinToPost: "পোস্ট করতে গ্রুপে যোগ দিন", loginToJoin: "যোগ দিতে লগইন করুন",
+    empty: "এখনো কোনো পোস্ট নেই — প্রথম পোস্টটি আপনিই করুন!", more: "আরও পোস্ট", like: "লাইক", comment: "মন্তব্য", comments: "মন্তব্য",
+    commentPh: "মন্তব্য লিখুন…", seeMore: "আরও দেখুন", back: "গ্রুপে ফিরুন", fromGroups: "আপনার গ্রুপ থেকে", in: "গ্রুপ:",
+  },
   social: {
     name: "কমিউনিটি", tagline: "প্রশ্ন, আলোচনা আর লেখা — এক জায়গায়",
     feed: "হোম", qa: "প্রশ্নোত্তর", groups: "গ্রুপ", blog: "ব্লগ", menu: "মেনু",
@@ -402,7 +411,7 @@ const bn = {
     ask: "প্রশ্ন করুন", askDesc: "যেকোনো বিষয়ে — চাইলে নাম গোপন রেখে", groupPost: "গ্রুপে পোস্ট", groupPostDesc: "আপনার ক্লাস বা প্রস্তুতির গ্রুপে আলোচনা",
     saved: "সংরক্ষিত", myWriting: "আমার লেখা", myQuestions: "আমার প্রশ্ন", myGroups: "আমার গ্রুপ", shortcuts: "মূল সাইট",
     courses: "কোর্স", exams: "পরীক্ষা", leaderboard: "মেধাতালিকা", dashboard: "ড্যাশবোর্ড",
-    composer: "কী জানতে বা জানাতে চান?", rules: "কমিউনিটির নিয়ম", rulesText: "সম্মান রাখুন, সত্য বলুন, ব্যক্তিগত তথ্য শেয়ার করবেন না। ভুল কিছু দেখলে রিপোর্ট করুন।",
+    composer: "কী জানতে বা জানাতে চান?", seeAll: "সব দেখুন", rules: "কমিউনিটির নিয়ম", rulesText: "সম্মান রাখুন, সত্য বলুন, ব্যক্তিগত তথ্য শেয়ার করবেন না। ভুল কিছু দেখলে রিপোর্ট করুন।",
   },
   pricing: {
     title: "প্ল্যান ও দাম", eyebrow: "নির্দেশনা প্রো",
@@ -1833,6 +1842,15 @@ const en: Dict = {
     commentPh: "Want to ask about the question? Comment…",
     faqSection: "Picked from the community", faqOpen: "See the full discussion →", faqAsk: "Not here? Ask your question",
   },
+  groups: {
+    title: "Groups", text: "Join the group for your class, stream or exam — study together, ask questions, help each other.",
+    cats: { ssc: "SSC", hsc: "HSC", admission: "Admission", job: "Jobs", general: "General" },
+    members: "members", posts: "posts", join: "Join", joined: "Joined", leave: "Leave group", joinedToast: "You joined the group", leftToast: "You left the group",
+    rules: "Group rules", mine: "My groups", noneMine: "You haven't joined a group yet.", browse: "All groups",
+    composer: "Write something to the group…", post: "Post", anon: "Anonymous", joinToPost: "Join the group to post", loginToJoin: "Log in to join",
+    empty: "No posts yet — be the first to post!", more: "More posts", like: "Like", comment: "Comment", comments: "comments",
+    commentPh: "Write a comment…", seeMore: "See more", back: "Back to the group", fromGroups: "From your groups", in: "in",
+  },
   social: {
     name: "Community", tagline: "Questions, discussions and writing — in one place",
     feed: "Home", qa: "Q&A", groups: "Groups", blog: "Blog", menu: "Menu",
@@ -1840,7 +1858,7 @@ const en: Dict = {
     ask: "Ask a question", askDesc: "About anything — anonymously if you like", groupPost: "Post in a group", groupPostDesc: "Talk with your class or exam-prep group",
     saved: "Saved", myWriting: "My writing", myQuestions: "My questions", myGroups: "My groups", shortcuts: "Main site",
     courses: "Courses", exams: "Exams", leaderboard: "Leaderboard", dashboard: "Dashboard",
-    composer: "What do you want to ask or share?", rules: "Community rules", rulesText: "Be respectful, be truthful, keep personal details private. Report anything wrong.",
+    composer: "What do you want to ask or share?", seeAll: "See all", rules: "Community rules", rulesText: "Be respectful, be truthful, keep personal details private. Report anything wrong.",
   },
   pricing: {
     title: "Plans & pricing", eyebrow: "Nirdeshona Pro",

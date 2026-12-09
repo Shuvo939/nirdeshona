@@ -1,3 +1,4 @@
+import type React from "react";
 import { ChevronDown, Flame, PenLine, Rss, SquarePen } from "lucide-react";
 
 import { CommunityComposer, RulesCard } from "@/components/social/composer";
@@ -33,6 +34,7 @@ export async function BlogHome({
   categories,
   counts,
   community = false,
+  extra,
 }: {
   locale: Locale;
   sectionId: string;
@@ -40,6 +42,8 @@ export async function BlogHome({
   counts: Map<string, number>;
   /** The community home: same feed, with the ask / write / group composer and no topic list. */
   community?: boolean;
+  /** Shown under the composer (the community home puts new questions here). */
+  extra?: React.ReactNode;
 }) {
   const t = getDict(locale);
   const F = t.blog.feed;
@@ -204,6 +208,7 @@ export async function BlogHome({
         top={
           <>
             {composer}
+            {extra}
             {popular.length > 0 && (
               <details className={`group ${side} xl:hidden`}>
                 <summary className="flex cursor-pointer list-none items-center gap-2 font-semibold [&::-webkit-details-marker]:hidden">

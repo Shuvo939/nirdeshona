@@ -19,6 +19,7 @@ import {
   vote,
   type ForumError,
 } from "@/lib/forum";
+import { setMembership } from "@/lib/forum/groups";
 import { ANSWER_MIN, BODY_MAX, TITLE_MAX, TITLE_MIN } from "@/lib/forum/rules";
 import type { Locale } from "@/lib/i18n/config";
 
@@ -68,6 +69,7 @@ export async function askQuestion(input: z.input<typeof Ask>, locale: string): P
   if (!p.success) return err(p.error.issues[0]?.path[0] === "title" ? "title" : "invalid", locale);
   if (await rateLimited("normal", `ask:${u.id}`)) return err("rate", locale);
   const r = await createThread(u, { kind: "question", title: p.data.title, body: p.data.body, tags: p.data.tags, anonymous: p.data.anonymous, locale: loc(locale) });
+  if (r.ok) revalidatePath("/[lang]/community", "page");
   return r.ok ? { ok: true, id: r.id } : err(r.error, locale);
 }
 
@@ -167,4 +169,13 @@ export async function moderateThread(id: string, change: { status?: "open" | "cl
   if (change.faq !== undefined) revalidatePath("/[lang]/faq", "page");
   await logActivity(u.id, "forum.thread.moderate", { type: "thread", id }, change);
   return { ok: true };
+}
+
+/** Join or leave a discussion group. */
+export async function joinGroup(groupId: string, join: boolean, locale: string): Promise<Result> {
+  const u = await me();
+  if (!u) return err("login", locale);
+  if (!Id.safeParse(groupId).success) return err("invalid", locale);
+  const r = await setMembership(u.id, groupId, join);
+  return r === "ok" ? { ok: true, value: join } : err(r === "banned" ? "forbidden" : "not_found", locale);
 }
