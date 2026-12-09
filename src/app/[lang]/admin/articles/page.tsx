@@ -31,7 +31,7 @@ export default async function ArticlesAdmin({ params, searchParams }: PageProps<
         </select>
         <select name="status" defaultValue={f.status ?? ""} className={input}>
           <option value="">Any status</option>
-          {["draft", "review", "published", "archived"].map((x) => <option key={x}>{x}</option>)}
+          {["draft", "review", "scheduled", "published", "archived"].map((x) => <option key={x}>{x}</option>)}
         </select>
         <div className="flex gap-2">
           <select name="locale" defaultValue={f.locale ?? ""} className={input}>

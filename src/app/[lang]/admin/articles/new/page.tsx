@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { ArticleForm } from "@/components/admin/forms/article-form";
 import { AdminHeader } from "@/components/admin/ui";
 import { getArticleAdmin, sectionsWithCategories } from "@/lib/admin/queries";
+import { allSeries } from "@/lib/content/series";
 import { requireRole, roleAtLeast } from "@/lib/auth/session";
 import { isLocale } from "@/lib/i18n/config";
 
@@ -18,7 +19,7 @@ export default async function NewArticle({ params, searchParams }: PageProps<"/[
   return (
     <>
       <AdminHeader title={preset ? `New ${locale === "en" ? "English" : "Bangla"} version of “${of!.title}”` : "New article"} />
-      <ArticleForm sections={await sectionsWithCategories()} base={`/${lang}/admin/articles`} isAdmin={roleAtLeast(user.role, "admin")} preset={preset} />
+      <ArticleForm sections={await sectionsWithCategories()} seriesList={(await allSeries()).map((s) => s.title)} base={`/${lang}/admin/articles`} isAdmin={roleAtLeast(user.role, "admin")} preset={preset} />
     </>
   );
 }

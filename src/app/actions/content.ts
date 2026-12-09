@@ -10,6 +10,9 @@ import { roleAtLeast } from "@/lib/auth/session";
 import { db } from "@/lib/db";
 import { articles, categories, documents, media, quotes, sections } from "@/lib/db/schema";
 import { afterVersionDeleted, markTranslationsStale, resolveVersion, type VersionError } from "@/lib/content/posts";
+import { refreshNextScheduled } from "@/lib/content/schedule";
+import { parseScheduleTime } from "@/lib/content/schedule-time";
+import { resolveCoAuthors, setSeries, writeCoAuthors } from "@/lib/content/series";
 import { requestTranslation, type RequestError } from "@/lib/content/translate";
 import { readingMinutes, slugify } from "@/lib/slug";
 import { deleteObject } from "@/lib/storage/r2";
@@ -51,7 +54,12 @@ const ArticleInput = z.object({
   coverKey: opt(300),
   seoTitle: opt(200),
   seoDescription: opt(300),
-  status: z.enum(["draft", "review", "published", "archived"]),
+  status: z.enum(["draft", "review", "published", "archived", "scheduled"]),
+  // Go-live time for "scheduled" (ISO, from the browser's local time).
+  publishAt: z.string().max(40).optional(),
+  coAuthors: z.string().max(1000).optional(),
+  seriesTitle: opt(120),
+  seriesOrder: z.preprocess((v) => (v === "" || v == null ? null : Number(v)), z.number().int().min(1).max(999).nullable()),
 });
 
 const VERSION_ERRORS: Record<VersionError, string> = {
@@ -96,10 +104,22 @@ export async function saveArticle(_p: ActionState, form: FormData): Promise<Acti
     return { fieldErrors: { translationReviewed: "This is an AI draft. Read it against the original and tick the box before publishing." } };
   }
 
+  // Co-authors must all be real members before anything is saved.
+  const authors = d.coAuthors === undefined ? null : await resolveCoAuthors(d.coAuthors, existing?.authorId ?? user.id);
+  if (authors?.missing.length) return { fieldErrors: { coAuthors: `No member found: ${authors.missing.join(", ")}` } };
+
+  let goLive: Date | null = null;
+  if (d.status === "scheduled") {
+    const at = parseScheduleTime(d.publishAt);
+    if (at === "missing") return { fieldErrors: { publishAt: "Choose the date and time it goes live" } };
+    if (at === "past") return { fieldErrors: { publishAt: "That time has passed; pick a later one or choose Published" } };
+    goLive = at;
+  }
+
   let status = d.status;
   let reviewedBy = existing?.reviewedBy ?? null;
   let reviewedAt = existing?.reviewedAt ?? null;
-  if (status === "published" && section.requiresExpertReview) {
+  if ((status === "published" || status === "scheduled") && section.requiresExpertReview) {
     if (roleAtLeast(user.role, "admin")) {
       reviewedBy = user.id;
       reviewedAt = new Date();
@@ -107,7 +127,16 @@ export async function saveArticle(_p: ActionState, form: FormData): Promise<Acti
       status = "review"; // needs an admin/expert to publish
     }
   }
-  const publishedAt = status === "published" ? (existing?.publishedAt ?? new Date()) : (existing?.publishedAt ?? null);
+  const publishedAt =
+    status === "scheduled"
+      ? goLive
+      : status === "published"
+        ? existing?.status === "scheduled" || !existing?.publishedAt
+          ? new Date()
+          : existing.publishedAt
+        : existing?.status === "scheduled"
+          ? null
+          : (existing?.publishedAt ?? null);
 
   const values = {
     sectionId: d.sectionId,
@@ -132,6 +161,9 @@ export async function saveArticle(_p: ActionState, form: FormData): Promise<Acti
 
   if (existing) await db.update(articles).set(values).where(eq(articles.id, id));
   else await db.insert(articles).values({ ...values, id, authorId: user.id });
+  if (authors) await writeCoAuthors(id, authors.ids);
+  await setSeries(id, d.seriesTitle, d.seriesOrder);
+  if (status === "scheduled" || existing?.status === "scheduled") await refreshNextScheduled();
   // The original's text changed: its translations need a look.
   if (existing && (existing.title !== d.title || existing.body !== d.body)) await markTranslationsStale({ id, ...version, title: d.title, body: d.body });
 

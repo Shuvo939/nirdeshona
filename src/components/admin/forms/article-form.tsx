@@ -28,6 +28,10 @@ type Article = {
   seoDescription: string | null;
   status: string;
   reviewedAt: Date | null;
+  publishedAt: Date | null;
+  coAuthors: string;
+  seriesTitle: string;
+  seriesOrder: number | null;
 };
 
 const TRANSLATION_LABEL: Record<string, string> = {
@@ -38,11 +42,20 @@ const TRANSLATION_LABEL: Record<string, string> = {
 
 type Preset = Pick<Article, "sectionId" | "categoryId" | "coverKey" | "locale" | "translationOf">;
 
-export function ArticleForm({ sections, article, base, viewHref, isAdmin, preset }: { sections: Section[]; article?: Article; base: string; viewHref?: string; isAdmin: boolean; preset?: Preset }) {
+/** A Date as the value of <input type="datetime-local"> in the browser's own time zone. */
+function localInput(d: Date | null) {
+  if (!d) return "";
+  const x = new Date(d.getTime() - d.getTimezoneOffset() * 60_000);
+  return x.toISOString().slice(0, 16);
+}
+
+export function ArticleForm({ sections, article, base, viewHref, isAdmin, preset, seriesList = [] }: { sections: Section[]; article?: Article; base: string; viewHref?: string; isAdmin: boolean; preset?: Preset; seriesList?: string[] }) {
   const init = article ?? preset;
   const [sectionId, setSectionId] = useState(init?.sectionId ?? sections[0]?.id ?? "");
   const section = sections.find((s) => s.id === sectionId);
   const needsReview = !!section?.requiresExpertReview;
+  const [status, setStatus] = useState(article?.status ?? "draft");
+  const [when, setWhen] = useState(() => (article?.status === "scheduled" ? localInput(article.publishedAt ? new Date(article.publishedAt) : null) : ""));
 
   return (
     <ActionForm
@@ -79,13 +92,20 @@ export function ArticleForm({ sections, article, base, viewHref, isAdmin, preset
           <div className="flex flex-col gap-4">
             <Card className="flex flex-col gap-3">
               <Label text="Status">
-                <select name="status" defaultValue={article?.status ?? "draft"} className={input}>
+                <select name="status" value={status} onChange={(e) => setStatus(e.target.value)} className={input}>
                   <option value="draft">Draft</option>
                   <option value="review">Ready for review</option>
                   <option value="published">Published</option>
+                  <option value="scheduled">Scheduled (goes live later)</option>
                   <option value="archived">Archived</option>
                 </select>
               </Label>
+              {status === "scheduled" && (
+                <Label text="Goes live at" hint="Your local time. Published by itself within about 10 minutes of this time." error={state?.fieldErrors?.publishAt}>
+                  <input type="datetime-local" value={when} onChange={(e) => setWhen(e.target.value)} required className={input} />
+                  <input type="hidden" name="publishAt" value={when ? new Date(when).toISOString() : ""} />
+                </Label>
+              )}
               {needsReview && (
                 <p className="rounded-xl bg-accent-soft p-3 text-xs text-brand-deep">
                   {section?.nameEn} needs expert review. {isAdmin ? "Publishing records you as the reviewer." : "If you choose Published it goes to review; an admin publishes it."}
@@ -127,6 +147,20 @@ export function ArticleForm({ sections, article, base, viewHref, isAdmin, preset
                   {state?.fieldErrors?.translationReviewed && <p className="text-xs font-medium text-danger">{state.fieldErrors.translationReviewed}</p>}
                 </div>
               )}
+            </Card>
+            <Card className="flex flex-col gap-3">
+              <Label text="Co-authors" hint="Usernames or emails, separated by commas. Each is shown with the post and linked to their profile." error={state?.fieldErrors?.coAuthors}>
+                <input name="coAuthors" defaultValue={article?.coAuthors ?? ""} placeholder="rahim, karim@example.com" className={input} />
+              </Label>
+              <Label text="Series" hint="Posts read in order. Type an existing name to add this post, or a new one to start a series.">
+                <input name="seriesTitle" list="series-list" defaultValue={article?.seriesTitle ?? ""} className={input} />
+                <datalist id="series-list">
+                  {seriesList.map((s) => <option key={s} value={s} />)}
+                </datalist>
+              </Label>
+              <Label text="Part number" error={state?.fieldErrors?.seriesOrder}>
+                <input name="seriesOrder" type="number" min={1} max={999} defaultValue={article?.seriesOrder ?? ""} className={input} />
+              </Label>
             </Card>
             <Card className="flex flex-col gap-2">
               <p className="text-sm font-medium">Cover image</p>
