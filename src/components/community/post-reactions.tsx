@@ -233,7 +233,7 @@ export function PostReactions({
   const top = topReactions(counts);
   const n = (v: number) => formatNumber(v, locale);
 
-  const action = "flex h-10 shrink-0 select-none items-center gap-1.5 rounded-full px-2.5 text-sm font-semibold tabular-nums transition hover:bg-muted";
+  const action = "flex h-10 shrink-0 select-none items-center gap-1.5 rounded-full px-2.5 text-[15px] font-semibold tabular-nums transition hover:bg-muted";
 
   return (
     <section ref={root} id={onComment ? undefined : "reactions"} aria-label={labels.reactionsTitle} className="scroll-mt-24">
@@ -320,15 +320,15 @@ export function PostReactions({
           </button>
         )}
 
-        <div className="ml-auto flex min-w-0 items-center gap-2 pl-2 text-sm text-muted-foreground">
+        <div className="ml-auto flex min-w-0 items-center gap-2 pl-2 text-[15px] font-semibold text-muted-foreground">
           {total > 0 && (
             <button type="button" onClick={() => setSheet(true)} aria-label={labels.whoReacted} title={labels.whoReacted} className="shrink-0 rounded-full p-0.5 transition hover:opacity-80">
               <ReactionStack kinds={top} size={20} />
             </button>
           )}
-          {views !== undefined && views > 0 && (
+          {views !== undefined && (
             <span className="flex shrink-0 items-center gap-1.5 tabular-nums" title={`${n(views)} ${labels.views ?? ""}`.trim()}>
-              <Eye className="size-[18px]" strokeWidth={1.8} aria-hidden />
+              <Eye className="size-[22px]" strokeWidth={1.8} aria-hidden />
               {compact(views, locale)}
               <span className="sr-only">{labels.views}</span>
             </span>
