@@ -38,6 +38,10 @@ export function renderEmail(m: EmailMessage, siteUrl = "https://nirdeshona.com")
     : "";
   const foot = m.footnote ? `<p style="margin:22px 0 0;padding-top:16px;border-top:1px solid ${LINE};font-size:13px;line-height:1.6;color:${MUTED}">${esc(m.footnote)}</p>` : "";
 
+  const unsub = m.unsubscribeUrl
+    ? `<br><a href="${esc(m.unsubscribeUrl)}" style="color:#a3a3a3;text-decoration:underline">এ ধরনের ই-মেইল বন্ধ করুন / Unsubscribe</a>`
+    : "";
+
   const html = `<!doctype html>
 <html lang="bn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light"><meta name="supported-color-schemes" content="light"><title>${esc(m.subject)}</title></head>
 <body style="margin:0;padding:0;background:${PAGE};font-family:${FONT};color:${INK};-webkit-text-size-adjust:100%">
@@ -55,11 +59,11 @@ ${paragraphs}${code}${cta}${foot}
 <img src="${mark}" width="28" height="28" alt="" style="display:block;border:0;border-radius:8px;margin:0 auto 10px">
 <p style="margin:0;font-size:12px;line-height:1.7;color:${MUTED}">নির্দেশনা — জীবনের দরকারি নির্দেশনা<br>
 <a href="${site}" style="color:${MUTED};text-decoration:underline">nirdeshona.com</a> · <a href="${site}/bn/contact" style="color:${MUTED};text-decoration:underline">যোগাযোগ / Contact</a> · <a href="${site}/bn/privacy" style="color:${MUTED};text-decoration:underline">গোপনীয়তা / Privacy</a></p>
-<p style="margin:10px 0 0;font-size:11px;color:#a3a3a3">এই ই-মেইলটি আপনার নির্দেশনা অ্যাকাউন্ট থেকে স্বয়ংক্রিয়ভাবে পাঠানো হয়েছে।</p>
+<p style="margin:10px 0 0;font-size:11px;color:#a3a3a3">এই ই-মেইলটি আপনার নির্দেশনা অ্যাকাউন্ট থেকে স্বয়ংক্রিয়ভাবে পাঠানো হয়েছে।${unsub}</p>
 </td></tr>
 </table></td></tr></table></body></html>`;
 
-  const text = [m.heading, "", m.body, m.code ? `\n${m.code}\n` : "", m.cta ? `${m.cta.label}: ${m.cta.url}` : "", m.footnote ?? "", "", "— নির্দেশনা · nirdeshona.com"]
+  const text = [m.heading, "", m.body, m.code ? `\n${m.code}\n` : "", m.cta ? `${m.cta.label}: ${m.cta.url}` : "", m.footnote ?? "", "", "— নির্দেশনা · nirdeshona.com", m.unsubscribeUrl ? `Unsubscribe: ${m.unsubscribeUrl}` : ""]
     .filter((l) => l !== undefined)
     .join("\n");
   return { html, text };
