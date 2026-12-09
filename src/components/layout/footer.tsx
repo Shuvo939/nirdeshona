@@ -41,6 +41,7 @@ export async function Footer({ locale }: { locale: Locale }) {
     { href: "/about", label: t.footer.about },
     { href: "/contact", label: t.footer.contact },
     { href: "/pricing", label: t.footer.pricing },
+    { href: "/help", label: t.help.title },
     { href: "/faq", label: t.footer.faq },
     { href: "/contact?topic=report", label: t.footer.report },
     { href: "/privacy", label: t.footer.privacy },

@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowUpRight, ChevronDown, ChevronRight, ClipboardCheck, Flag, GraduationCap, Info, LayoutDashboard, Mail, Menu, Repeat, ShieldCheck, Sparkles, UserRound, X } from "lucide-react";
+import { ArrowUpRight, ChevronDown, ChevronRight, ClipboardCheck, Flag, GraduationCap, Info, LayoutDashboard, LifeBuoy, Mail, Menu, Repeat, ShieldCheck, Sparkles, UserRound, X } from "lucide-react";
 import Link from "@/components/ui/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState, useSyncExternalStore } from "react";
@@ -38,6 +38,8 @@ type Labels = {
   brand: string;
   groups?: { articles: string; community: string; learn: string; resources: string; tools: string; allTools: string };
   study?: string;
+  help?: string;
+  helpDesc?: string;
   studyDesc?: string;
   shell: {
     tagline: string;
@@ -225,6 +227,7 @@ export function MobileMenu({
             <div className="overflow-hidden rounded-2xl border border-border bg-muted/40">
               {[
                 { href: `${base}/about`, icon: Info, label: L.about, desc: L.aboutDesc },
+                { href: `${base}/help`, icon: LifeBuoy, label: labels.help ?? L.contact, desc: labels.helpDesc ?? L.contactDesc },
                 { href: `${base}/contact`, icon: Mail, label: L.contact, desc: L.contactDesc },
                 { href: `${base}/contact?topic=report`, icon: Flag, label: L.report, desc: L.reportDesc },
               ].map((it, i, all) => (

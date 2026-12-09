@@ -89,7 +89,7 @@ export function UserMenu({ user, locale, labels }: { user: Me; locale: string; l
     { href: `${base}/write`, icon: PenLine, label: M.writing },
     { href: `${base}/dashboard/notifications`, icon: Bell, label: M.notifications },
     ...(user.teacher ? [{ href: `${base}/admin`, icon: LayoutGrid, label: M.admin }] : []),
-    { href: `${base}/contact`, icon: LifeBuoy, label: M.help },
+    { href: `${base}/help`, icon: LifeBuoy, label: M.help },
     { href: `${base}/contact?topic=report`, icon: Flag, label: M.report },
   ];
   const close = () => setOpen(false);
