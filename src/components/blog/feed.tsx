@@ -27,21 +27,20 @@ type Signals = ReturnType<typeof feedHistory.signals>;
 const newSeed = () => Math.random().toString(36).slice(2, 10);
 
 /*
- * Coming back (browser Back) to a feed shows it exactly as it was left: same posts, same order,
- * same place. The state lives in sessionStorage; Back is recognised by the popstate that comes
- * just before the feed mounts again.
+ * Like a social app: coming back to a feed — by Back, a tab, the logo or any link — shows it
+ * exactly as it was left: same posts, same order, same place. It starts fresh only when it was
+ * left more than KEEP ago, on a reload, or when the reader taps the feed's own tab while on it
+ * (that scrolls to the top and brings new posts). The state lives in sessionStorage.
  */
 type Saved = { sort: Sort; cat: string | null; items: FeedPost[]; more: boolean; seed: string; frozen: Signals | null; hidden: Record<string, boolean>; y: number; anchor: string | null; off: number; at: number };
-let popped = false; // set by Back/Forward, cleared by any click (a new navigation) or once used
-if (typeof window !== "undefined") {
-  window.addEventListener("popstate", () => (popped = true));
-  document.addEventListener("click", () => (popped = false), true);
-}
 const KEEP = 30 * 60_000;
 const storeKey = (k: string) => `nd.feedstate.${k}`;
+/** True while React hydrates the server HTML of this feed (its markup is already in the page). */
+const hydrating = (key: string) => typeof document !== "undefined" && !!document.querySelector(`[data-feed="${CSS.escape(key)}"]`);
+/** How this document was opened: a reload starts fresh; Back into a reloaded page restores. */
+const navType = () => (performance.getEntriesByType("navigation")[0] as PerformanceNavigationTiming | undefined)?.type;
 function readSaved(key: string): Saved | null {
-  if (typeof window === "undefined" || !popped) return null;
-  popped = false;
+  if (typeof window === "undefined") return null;
   try {
     const s = JSON.parse(sessionStorage.getItem(storeKey(key)) ?? "null") as Saved | null;
     return s && Date.now() - s.at < KEEP && Array.isArray(s.items) ? s : null;
@@ -82,7 +81,11 @@ export function BlogFeed({
   signupHref: string;
   top?: React.ReactNode;
 }) {
-  const [restored] = useState(() => readSaved(stateKey));
+  // In-app navigation mounts the feed on the client: restore right away. A full page load hydrates
+  // the server HTML first (restoring there would not match it), so that case is handled after mount.
+  const [hydrated] = useState(() => hydrating(stateKey));
+  const [restored, setRestored] = useState(() => (hydrated ? null : readSaved(stateKey)));
+  const decided = useRef(false);
   const [sort, setSort] = useState<Sort>(restored?.sort ?? (author ? "latest" : "foryou"));
   const [cat, setCat] = useState<string | null>(restored?.cat ?? null);
   const [items, setItems] = useState(restored?.items ?? initial);
@@ -156,8 +159,26 @@ export function BlogFeed({
         window.removeEventListener("keydown", halt);
       };
     }
+    if (decided.current) return;
+    decided.current = true;
+    const late = hydrated && navType() === "back_forward" ? readSaved(stateKey) : null;
+    if (late) {
+      queueMicrotask(() => {
+        seed.current = late.seed;
+        frozen.current = late.frozen;
+        settling.current = true;
+        setSort(late.sort);
+        setCat(late.cat);
+        setItems(late.items);
+        setMore(late.more);
+        setHidden(late.hidden);
+        setRestored(late);
+      });
+      return;
+    }
     if (!author) queueMicrotask(() => void load({ sort: "foryou", cat: null, offset: 0, replace: true }));
-  }, [load, restored, author]);
+  }, [load, restored, author, hydrated, stateKey]);
+
 
   // Keep the state for Back: on every change and, lightly, while scrolling.
   const settling = useRef(!!restored); // no saving while a restored feed is being put back in place
@@ -189,6 +210,25 @@ export function BlogFeed({
       window.removeEventListener("scroll", onScroll);
     };
   }, [stateKey, items, sort, cat, hidden, more]);
+
+  // Tapping a link to this very page (the feed's tab, the logo) while on it: back to the top with new posts.
+  useEffect(() => {
+    const onClick = (e: MouseEvent) => {
+      if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      const a = (e.target as Element | null)?.closest?.("a[href]");
+      if (!(a instanceof HTMLAnchorElement) || a.target === "_blank" || !a.closest("header, nav")) return;
+      const url = new URL(a.href, location.href);
+      if (url.origin !== location.origin || url.pathname !== location.pathname) return;
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      const now = snap.current;
+      if (!now) return;
+      if (now.sort === "foryou") seed.current = newSeed();
+      void load({ sort: now.sort, cat: now.cat, offset: 0, replace: true });
+    };
+    // Capture: Next's Link cancels the click before it would bubble up here.
+    document.addEventListener("click", onClick, true);
+    return () => document.removeEventListener("click", onClick, true);
+  }, [load]);
 
   const choose = (next: { sort?: Sort; cat?: string | null }) => {
     const s = next.sort ?? sort;
@@ -249,7 +289,7 @@ export function BlogFeed({
   );
 
   return (
-    <div className="flex min-w-0 flex-col gap-4">
+    <div data-feed={stateKey} className="flex min-w-0 flex-col gap-4">
       {top}
       {!author && (
       <div className="flex flex-col gap-3">
