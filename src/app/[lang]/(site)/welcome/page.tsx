@@ -19,7 +19,7 @@ export default async function WelcomePage({ params, searchParams }: PageProps<"/
   const { lang } = await params;
   if (!isLocale(lang)) notFound();
   const sp = await searchParams;
-  const next = safeNextPath(sp.next, `/${lang}/dashboard`);
+  const next = safeNextPath(sp.next, `/${lang}`);
   const user = await requireUser(lang, `/${lang}/welcome`);
   if (user.needsCode) redirect(`/${lang}/verify-login?next=${encodeURIComponent(`/${lang}/welcome?next=${encodeURIComponent(next)}`)}`);
   const [[profile], lvls, sections] = await Promise.all([

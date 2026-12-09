@@ -1,0 +1,370 @@
+import type { Metadata } from "next";
+import { eq } from "drizzle-orm";
+import {
+  ArrowRight,
+  Bookmark,
+  BookOpenText,
+  Calculator,
+  ChevronRight,
+  ClipboardCheck,
+  ClipboardPen,
+  Flame,
+  GraduationCap,
+  Hourglass,
+  House,
+  LayoutDashboard,
+  ListChecks,
+  MessageCircleQuestion,
+  PlayCircle,
+  Plus,
+  Radio,
+  Repeat,
+  Sparkles,
+  Timer,
+  FileText,
+  Trophy,
+  Wrench,
+} from "lucide-react";
+import { notFound } from "next/navigation";
+import type { ReactNode } from "react";
+
+import PublicHome from "@/app/[lang]/(site)/page";
+import { ArticleRow } from "@/components/content/article-card";
+import { ExamCard } from "@/components/exam/exam-card";
+import { QodCard } from "@/components/study/qod-card";
+import Link from "@/components/ui/link";
+import { SideFrame } from "@/components/ui/side-frame";
+import { getSessionUser, roleAtLeast } from "@/lib/auth/session";
+import { getSections, listArticles, listOpenExams } from "@/lib/content/queries";
+import { TINTS } from "@/lib/content/tint";
+import { myCourses } from "@/lib/courses";
+import { db } from "@/lib/db";
+import { levels, profiles } from "@/lib/db/schema";
+import { listMyAttempts } from "@/lib/exam/view";
+import { listQuestions } from "@/lib/forum";
+import { formatNumber, isLocale, pick, type Locale } from "@/lib/i18n/config";
+import { getDict } from "@/lib/i18n/dict";
+import { questionOfTheDay, reviewStats, syncCards } from "@/lib/study";
+import { DAILY_GOAL } from "@/lib/study/srs";
+import { cn, href } from "@/lib/utils";
+
+export const metadata: Metadata = { robots: { index: false } };
+
+/*
+ * A member's home. Signed-in visitors of /<lang> are rewritten here by src/proxy.ts (the URL stays
+ * /<lang>); everything is picked from their onboarding answers (who they are, class, interests)
+ * and what they have half done. Without a session it falls back to the public home.
+ */
+export default async function MemberHome(props: PageProps<"/[lang]/me">) {
+  const { lang } = await props.params;
+  if (!isLocale(lang)) notFound();
+  const locale: Locale = lang;
+  const user = await getSessionUser();
+  if (!user) return PublicHome(props as unknown as PageProps<"/[lang]">);
+
+  const t = getDict(locale);
+  const M = t.me;
+  const n = (v: number) => formatNumber(v, locale);
+  await syncCards(user.id).catch(() => {});
+  const [[profile], sections, stats, attempts, courses, qod, questions] = await Promise.all([
+    db.select().from(profiles).where(eq(profiles.userId, user.id)),
+    getSections(),
+    reviewStats(user.id).catch(() => null),
+    listMyAttempts(user.id).catch(() => []),
+    myCourses(user.id).catch(() => []),
+    questionOfTheDay().catch(() => null),
+    listQuestions({ sort: "new", limit: 5 }).catch(() => []),
+  ]);
+  const type = profile?.accountType ?? null;
+  const teacher = roleAtLeast(user.role, "teacher");
+  const interests = profile?.interests ?? [];
+  const chosen = sections.filter((x) => x.kind === "knowledge" && (interests.length === 0 || interests.includes(x.slug))).slice(0, 4);
+  const [level] = profile?.levelSlug ? await db.select({ id: levels.id }).from(levels).where(eq(levels.slug, profile.levelSlug)) : [];
+  const [exams, live, reading] = await Promise.all([
+    listOpenExams(locale, { levelId: level?.id }),
+    listOpenExams(locale, { mode: "live" }),
+    Promise.all(chosen.map((x) => listArticles({ locale, sectionId: x.id, limit: 3 }).catch(() => []))),
+  ]);
+  const forYouExams = (exams.length ? exams : []).filter((e) => e.exam.mode !== "live").slice(0, 4);
+  const articles = reading
+    .flat()
+    .sort((a, b) => +new Date(b.publishedAt ?? 0) - +new Date(a.publishedAt ?? 0))
+    .slice(0, 5);
+  const now = requestTime();
+  const openExam = attempts.find((a) => a.attempt.status === "in_progress" && a.attempt.expiresAt.getTime() > now);
+  const openCourse = courses.find((c) => !c.completedAt && c.total > 0);
+  const homeHref = href(locale, "/");
+  const editHref = `/${locale}/welcome?edit&next=${encodeURIComponent(homeHref)}`;
+  const card = "rounded-3xl bg-card p-5 shadow-soft sm:p-6";
+
+  // ── Left: the member's own menu, then their interests.
+  const navItem = "flex items-center gap-3 rounded-xl px-2.5 py-2 text-[15px] font-medium transition hover:bg-foreground/[0.05]";
+  const nav: [ReactNode, string, string, number?][] = [
+    [<House key="h" className="size-4" />, M.nav.home, "/"],
+    [<LayoutDashboard key="d" className="size-4" />, M.nav.dashboard, "/dashboard"],
+    [<ClipboardCheck key="e" className="size-4" />, M.nav.exams, "/exams"],
+    [<Repeat key="r" className="size-4" />, M.nav.review, "/study", stats?.due],
+    [<GraduationCap key="c" className="size-4" />, M.nav.courses, "/dashboard/courses"],
+    [<Trophy key="s" className="size-4" />, M.nav.results, "/dashboard/results"],
+    [<Bookmark key="b" className="size-4" />, M.nav.saved, "/dashboard/saved"],
+    [<BookOpenText key="f" className="size-4" />, M.nav.feed, "/community"],
+    [<MessageCircleQuestion key="q" className="size-4" />, M.nav.qa, "/community/questions"],
+    [<Wrench key="t" className="size-4" />, M.nav.tools, "/tools"],
+  ];
+  const left = (
+    <>
+      <nav className="flex flex-col gap-0.5" aria-label={M.title}>
+        {nav.map(([icon, label, to, badge], i) => (
+          <Link key={to} href={href(locale, to)} className={cn(navItem, to === "/" && "bg-foreground/[0.06]")}>
+            <span className={`grid size-8 shrink-0 place-items-center rounded-lg ${TINTS[i % TINTS.length]}`}>{icon}</span>
+            <span className="min-w-0 flex-1 truncate">{label}</span>
+            {!!badge && <span className="rounded-full bg-accent px-2 py-0.5 text-xs font-bold tabular-nums text-on-accent">{n(badge)}</span>}
+          </Link>
+        ))}
+      </nav>
+      <section className="border-t border-border pt-3">
+        <p className="mb-2 flex items-center justify-between px-2.5 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+          {M.interests}
+          <Link href={editHref} className="normal-case tracking-normal hover:text-foreground hover:underline">
+            {M.edit}
+          </Link>
+        </p>
+        <div className="flex flex-wrap gap-1.5 px-2">
+          {chosen.map((x) => (
+            <Link key={x.slug} href={href(locale, `/${x.slug}`)} className="rounded-full border border-border bg-card px-3 py-1 text-xs font-medium transition hover:bg-muted">
+              {pick(x, "name", locale)}
+            </Link>
+          ))}
+        </div>
+      </section>
+      <Link href={`${homeHref}?view=public`} className="px-2.5 text-xs text-muted-foreground hover:text-foreground hover:underline">
+        {M.publicHome} →
+      </Link>
+    </>
+  );
+
+  // ── Right: live exams, tools, new questions.
+  const right = (
+    <>
+      <section className="rounded-2xl bg-card p-4 shadow-soft">
+        <h2 className="mb-2 flex items-center gap-2 text-sm font-semibold">
+          <Radio className="size-4 text-danger" /> {M.live}
+        </h2>
+        {live.length ? (
+          <ul className="flex flex-col gap-0.5">
+            {live.slice(0, 4).map((e) => (
+              <li key={e.exam.id}>
+                <Link href={href(locale, `/exams/${e.exam.slug}`)} className="block rounded-xl p-2 text-sm font-semibold leading-snug transition hover:bg-muted">
+                  <span className="line-clamp-2">{e.exam.title}</span>
+                  <span className="mt-0.5 block text-xs font-normal text-muted-foreground">{[locale === "bn" ? e.levelBn : e.levelEn, locale === "bn" ? e.subjectBn : e.subjectEn].filter(Boolean).join(" · ")}</span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p className="px-1 text-sm text-muted-foreground">{M.noLive}</p>
+        )}
+      </section>
+      <section className="rounded-2xl bg-card p-4 shadow-soft">
+        <h2 className="mb-2 text-sm font-semibold">{M.tools}</h2>
+        <div className="grid grid-cols-2 gap-2">
+          {(
+            [
+              [Calculator, t.tools.gpa.short, "/tools/gpa-calculator"],
+              [GraduationCap, t.tools.cgpa.short, "/tools/cgpa-calculator"],
+              [FileText, t.tools.words.short, "/tools/word-counter"],
+              [Timer, t.tools.clock.short, "/tools/stopwatch-timer"],
+            ] as const
+          ).map(([Ico, label, to]) => (
+            <Link key={to} href={href(locale, to)} className="flex flex-col gap-1.5 rounded-xl bg-foreground/[0.04] p-2.5 text-xs font-semibold leading-snug transition hover:bg-foreground/[0.08]">
+              <Ico className="size-4 text-muted-foreground" />
+              {label}
+            </Link>
+          ))}
+        </div>
+      </section>
+      {questions.length > 0 && (
+        <section className="rounded-2xl bg-card p-4 shadow-soft">
+          <h2 className="mb-1 flex items-center gap-2 text-sm font-semibold">
+            <MessageCircleQuestion className="size-4" /> {M.community}
+          </h2>
+          <ul className="flex flex-col">
+            {questions.map((q) => (
+              <li key={q.id}>
+                <Link href={href(locale, `/community/questions/${q.id}`)} className="block rounded-xl p-2 text-sm leading-snug transition hover:bg-muted">
+                  <span className="line-clamp-2">{q.title}</span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+          <Link href={href(locale, "/community/questions")} className="mt-1 inline-flex items-center gap-1 px-2 text-sm font-semibold text-muted-foreground hover:text-foreground">
+            {M.communityAll} <ArrowRight className="size-3.5" />
+          </Link>
+        </section>
+      )}
+    </>
+  );
+
+  // ── Middle: greeting and today's plan, then what's half done, then picks in the order that suits them.
+  const due = stats?.due ?? 0;
+  const greeting = (
+    <section className="hero-pattern overflow-hidden rounded-3xl p-5 text-white sm:p-7">
+      <p className="text-sm text-white/70">{greet(M, now)}</p>
+      <h1 className="mt-1 font-display text-2xl leading-snug sm:text-3xl">{user.name}</h1>
+      <p className="mt-2 text-sm text-white/80">{M.lead}</p>
+      <div className="mt-4 flex flex-wrap gap-2 text-sm">
+        <span className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1.5">
+          <Flame className="size-4 text-warning" /> {M.streak.replace("{n}", n(stats?.streak ?? 0))}
+        </span>
+        <span className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1.5">
+          <ListChecks className="size-4" /> {M.today.replace("{n}", n(stats?.today ?? 0)).replace("{goal}", n(DAILY_GOAL))}
+        </span>
+      </div>
+      <div className="mt-5 flex flex-wrap items-center gap-3">
+        {due > 0 ? (
+          <>
+            <Link href={href(locale, "/study/review")} className="inline-flex items-center gap-2 rounded-full bg-white px-5 py-2.5 text-sm font-semibold text-black">
+              <Repeat className="size-4" /> {M.review}
+            </Link>
+            <span className="text-sm text-white/80">{M.due.replace("{n}", n(due))}</span>
+          </>
+        ) : (
+          <>
+            <Link href={href(locale, "/exams")} className="inline-flex items-center gap-2 rounded-full bg-white px-5 py-2.5 text-sm font-semibold text-black">
+              <ClipboardCheck className="size-4" /> {M.takeExam}
+            </Link>
+            <span className="text-sm text-white/80">{M.nothingDue}</span>
+          </>
+        )}
+      </div>
+    </section>
+  );
+
+  const setup = !profile?.onboardedAt && (
+    <Link href={editHref} className="flex items-center gap-4 rounded-3xl bg-card p-4 shadow-soft transition hover:shadow-hover sm:p-5">
+      <span className="grid size-11 shrink-0 place-items-center rounded-2xl bg-primary text-primary-foreground">
+        <Sparkles className="size-5" />
+      </span>
+      <span className="min-w-0 flex-1">
+        <span className="block font-semibold">{M.setupTitle}</span>
+        <span className="mt-0.5 block text-sm text-muted-foreground">{M.setupText}</span>
+      </span>
+      <span className="hidden shrink-0 rounded-full bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground sm:inline">{M.setupCta}</span>
+    </Link>
+  );
+
+  const resume = (openExam || openCourse) && (
+    <section className={card}>
+      <h2 className="mb-3 text-lg font-semibold">{M.continue}</h2>
+      <div className="flex flex-col gap-2">
+        {openExam && (
+          <Link href={href(locale, `/exams/attempt/${openExam.attempt.id}`)} className="group flex items-center gap-3 rounded-2xl bg-danger-soft/60 p-3 transition hover:bg-danger-soft">
+            <Hourglass className="size-5 shrink-0 text-danger" />
+            <span className="min-w-0 flex-1">
+              <span className="block text-xs font-semibold text-danger">{t.dashboard.continueExam}</span>
+              <span className="block truncate font-semibold">{openExam.title}</span>
+            </span>
+            <ChevronRight className="size-5 shrink-0 text-muted-foreground transition group-hover:translate-x-0.5" />
+          </Link>
+        )}
+        {openCourse && (
+          <Link
+            href={href(locale, openCourse.lastLessonId ? `/courses/${openCourse.slug}/learn/${openCourse.lastLessonId}` : `/courses/${openCourse.slug}`)}
+            className="group flex items-center gap-3 rounded-2xl bg-foreground/[0.04] p-3 transition hover:bg-foreground/[0.08]"
+          >
+            <PlayCircle className="size-5 shrink-0" />
+            <span className="min-w-0 flex-1">
+              <span className="block text-xs font-semibold text-muted-foreground">
+                {t.dashboard.continueCourse} · {n(Math.round((openCourse.done / openCourse.total) * 100))}%
+              </span>
+              <span className="block truncate font-semibold">{openCourse.title}</span>
+            </span>
+            <ChevronRight className="size-5 shrink-0 text-muted-foreground transition group-hover:translate-x-0.5" />
+          </Link>
+        )}
+      </div>
+    </section>
+  );
+
+  const head = (title: string, to: string, all: string) => (
+    <div className="mb-3 flex items-center justify-between gap-3 px-1">
+      <h2 className="text-lg font-bold">{title}</h2>
+      <Link href={href(locale, to)} className="inline-flex shrink-0 items-center gap-1 text-sm font-semibold text-muted-foreground hover:text-foreground">
+        {all} <ArrowRight className="size-3.5" />
+      </Link>
+    </div>
+  );
+  const examsBlock = forYouExams.length > 0 && (
+    <section key="exams">
+      {head(M.examsForYou, profile?.levelSlug ? `/exams?level=${level?.id ?? ""}` : "/exams", M.examsAll)}
+      <div className="grid gap-3 sm:grid-cols-2">
+        {forYouExams.map((e) => (
+          <ExamCard key={e.exam.id} item={e} locale={locale} />
+        ))}
+      </div>
+    </section>
+  );
+  const readingBlock = articles.length > 0 && (
+    <section key="reading">
+      {head(M.readForYou, chosen[0] ? `/${chosen[0].slug}` : "/blog", M.readMore)}
+      <div className="flex flex-col gap-3">
+        {articles.map((a) => (
+          <ArticleRow key={a.id} a={a} locale={locale} />
+        ))}
+      </div>
+    </section>
+  );
+  const qodBlock = qod && (
+    <QodCard
+      key="qod"
+      q={{ id: qod.id, stem: qod.stem, options: qod.options, subject: qod.subject ? pick({ nameBn: qod.subject.bn, nameEn: qod.subject.en }, "name", locale) : null }}
+      locale={locale}
+      labels={t.study}
+      notOpen={t.exams.notOpen}
+    />
+  );
+  const teacherBlock = teacher && (
+    <section key="teacher" className={card}>
+      <h2 className="mb-3 text-lg font-semibold">{M.teacher}</h2>
+      <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+        {(
+          [
+            [Plus, M.tAddQ, "/admin/questions/new"],
+            [ClipboardPen, M.tNewExam, "/admin/exams/new"],
+            [ListChecks, M.tReview, "/admin/review"],
+            [GraduationCap, M.tCourses, "/admin/courses"],
+          ] as const
+        ).map(([Ico, label, to]) => (
+          <Link key={to} href={href(locale, to)} className="flex flex-col items-center gap-2 rounded-2xl bg-foreground/[0.04] px-2 py-3.5 text-center text-xs font-semibold transition hover:bg-foreground/[0.08] sm:text-sm">
+            <Ico className="size-5" />
+            {label}
+          </Link>
+        ))}
+      </div>
+    </section>
+  );
+  // Students see exams and practice first; readers see reading first; teachers their tools first.
+  const blocks =
+    type === "general" ? [readingBlock, qodBlock, examsBlock] : type === "teacher" || teacher ? [teacherBlock, examsBlock, readingBlock, qodBlock] : [qodBlock, examsBlock, readingBlock];
+
+  return (
+    <SideFrame left={left} right={right}>
+      <div className="flex flex-col gap-5">
+        {greeting}
+        {setup}
+        {resume}
+        {blocks}
+      </div>
+    </SideFrame>
+  );
+}
+
+function requestTime() {
+  return Date.now();
+}
+
+/** Greeting for the time of day in Bangladesh. */
+function greet(M: { morning: string; noon: string; afternoon: string; evening: string }, now: number) {
+  const h = new Date(now + 6 * 3600_000).getUTCHours();
+  return h >= 5 && h < 12 ? M.morning : h < 15 && h >= 12 ? M.noon : h >= 15 && h < 18 ? M.afternoon : M.evening;
+}

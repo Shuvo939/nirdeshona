@@ -483,9 +483,10 @@ const NO_EDGE = /^\/(?:api|_next|__)|^\/(?:bn|en)\/(?:admin|dashboard|account|lo
 // Dynamic pages (they read searchParams, so Next sends no-store) whose HTML is still the same for
 // every visitor: the exams and courses lists. Anything about the viewer loads in the browser.
 const SHARED_EDGE = /^\/(?:bn|en)\/(?:exams|courses)\/?$/;
-// Public profiles differ only for signed-in viewers (report button, own profile, staff view of a
-// banned account), so they are cached and served for anonymous visitors only.
-const ANON_EDGE = /^\/(?:bn|en)\/u\/[^/]+\/?$/;
+// Pages cached and served for anonymous visitors only: public profiles differ for signed-in
+// viewers (report button, own profile, staff view of a banned account), and the home page is each
+// member's own (src/proxy.ts rewrites it to /<lang>/me when there is a session).
+const ANON_EDGE = /^\/(?:bn|en)(?:\/u\/[^/]+)?\/?$/;
 // The only cookies such a page may set: src/proxy.ts's, which proxyCookies() recreates on a hit.
 const PROXY_COOKIE = /^(?:nd_locale|nd\.in)=/;
 const SESSION_COOKIES = ["nd.session_token", "__Secure-nd.session_token"]; // lib/auth/cookies.ts

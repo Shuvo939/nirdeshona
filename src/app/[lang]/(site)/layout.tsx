@@ -1,5 +1,5 @@
 import { Footer } from "@/components/layout/footer";
-import { Header } from "@/components/layout/header";
+import { Header, SiteTabBar } from "@/components/layout/header";
 import { isLocale } from "@/lib/i18n/config";
 
 /** The main site: full header, page, footer. The community has its own shell in (social). */
@@ -13,6 +13,7 @@ export default async function SiteLayout({ children, params }: LayoutProps<"/[la
         {children}
       </main>
       <Footer locale={locale} />
+      <SiteTabBar locale={locale} />
     </>
   );
 }
