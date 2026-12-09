@@ -1,6 +1,6 @@
 "use client";
 
-import { Bookmark, MessageCircle, Share2, ThumbsUp } from "lucide-react";
+import { Bookmark, Eye, Forward, MessageCircle, ThumbsUp } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 
 import { useAccount } from "@/components/account/account-provider";
@@ -28,14 +28,23 @@ export type PostReactionLabels = ReactorLabels & {
   firstReaction: string;
   chooseReaction: string;
   whoReacted: string;
-  /** Feed cards also show Save at the end of the bar. */
+  /** Save button in the bar (feed cards and the post page). */
   save?: string;
   saved?: string;
+  /** "views", for screen readers next to the view count. */
+  views?: string;
 };
 
+/** 1.2K / ১.২K style for the view count; small numbers stay whole. */
+function compact(v: number, locale: Locale): string {
+  if (v < 1000) return formatNumber(v, locale);
+  const s = new Intl.NumberFormat(locale === "bn" ? "bn-BD" : "en", { notation: "compact", maximumFractionDigits: 1 }).format(v);
+  return s;
+}
+
 /**
- * Facebook-style reactions under a post: a summary row (top reaction icons, "You and N others",
- * comment count) and a Like · Comment · Share bar. Hover (mouse) or long-press (touch) on Like
+ * Facebook-style reactions under a post: one row of icons with their counts — Like, Comment,
+ * Share, Save — from the left edge, and the top reaction icons (who reacted) and views on the right. Hover (mouse) or long-press (touch) on Like
  * opens the picker; a tap likes or removes the reaction.
  */
 export function PostReactions({
@@ -50,7 +59,13 @@ export function PostReactions({
   shareUrl,
   lazy,
   onSave,
+  withSave,
+  views,
 }: {
+  /** Show the Save button without a callback (server pages can't pass functions). */
+  withSave?: boolean;
+  /** View count, shown at the right end of the bar. */
+  views?: number;
   /** Feed cards: a Save button at the right end of the bar; called after a post is saved. */
   onSave?: () => void;
   /** Feed cards: open the comments in place instead of scrolling to the page's thread. */
@@ -218,33 +233,13 @@ export function PostReactions({
   const top = topReactions(counts);
   const n = (v: number) => formatNumber(v, locale);
 
+  const action = "flex h-10 shrink-0 select-none items-center gap-1.5 rounded-full px-2.5 text-sm font-semibold tabular-nums transition hover:bg-muted";
+
   return (
     <section ref={root} id={onComment ? undefined : "reactions"} aria-label={labels.reactionsTitle} className="scroll-mt-24">
-      {/* Feed cards skip the empty summary row, like social feeds. */}
-      {!(onComment && total === 0 && comments === 0) && (
-      <div className="flex min-h-11 items-center justify-between gap-3 text-sm text-muted-foreground">
-        {total > 0 ? (
-          <button
-            type="button"
-            onClick={() => setSheet(true)}
-            aria-label={labels.whoReacted}
-            className="flex min-w-0 items-center gap-2 rounded-full py-1 pr-1 hover:underline"
-          >
-            <ReactionStack kinds={top} size={20} />
-            <span className="truncate">{mine ? (total > 1 ? labels.youAndOthers.replace("{n}", n(total - 1)) : labels.you) : n(total)}</span>
-          </button>
-        ) : (
-          <span>{labels.firstReaction}</span>
-        )}
-        {comments > 0 && (
-          <button type="button" onClick={goComment} className="shrink-0 hover:underline">
-            {labels.commentCount.replace("{n}", n(comments))}
-          </button>
-        )}
-      </div>
-      )}
-
-      <div className={cn("-mx-4 grid gap-1 border-t border-border px-4 pt-1 sm:mx-0 sm:px-0", onSave ? "grid-cols-[1fr_1fr_1fr_auto]" : "grid-cols-3", onComment && total === 0 && comments === 0 && "mt-2")}>
+      {/* One compact row, like social feeds: icons with their counts from the left edge, then views on the right. */}
+      <div className="border-t border-border pt-1">
+      <div className="-ml-2.5 flex min-h-11 items-center gap-0.5 sm:gap-1">
         <div ref={wrap} className="relative" onPointerEnter={openSoon} onPointerLeave={closeSoon}>
           {picker && (
             <div
@@ -274,6 +269,8 @@ export function PostReactions({
             type="button"
             aria-pressed={!!mine}
             aria-haspopup="menu"
+            aria-label={mine ? labels.reactions[mine] : labels.reactions.like}
+            title={mine ? labels.reactions[mine] : labels.reactions.like}
             onClick={() => {
               if (longPressed.current) {
                 longPressed.current = false;
@@ -297,42 +294,47 @@ export function PostReactions({
             onTouchEnd={() => press.current && window.clearTimeout(press.current)}
             onTouchMove={() => press.current && window.clearTimeout(press.current)}
             onContextMenu={(e) => e.preventDefault()}
-            className={cn(
-              "flex h-11 w-full select-none items-center justify-center gap-2 rounded-xl text-sm font-semibold transition hover:bg-muted [-webkit-touch-callout:none]",
-              mine ? REACTION_TEXT[mine] : "text-muted-foreground",
-            )}
+            className={cn(action, "[-webkit-touch-callout:none]", mine ? REACTION_TEXT[mine] : "text-muted-foreground")}
           >
-            {mine ? <ReactionIcon type={mine} size={20} /> : <ThumbsUp className="size-[18px]" />}
-            {mine ? labels.reactions[mine] : labels.reactions.like}
+            {mine ? <ReactionIcon type={mine} size={22} /> : <ThumbsUp className="size-[22px]" strokeWidth={1.8} />}
+            {total > 0 && <span>{n(total)}</span>}
           </button>
         </div>
-        <button
-          type="button"
-          onClick={goComment}
-          className="flex h-11 items-center justify-center gap-2 rounded-xl text-sm font-semibold text-muted-foreground transition hover:bg-muted"
-        >
-          <MessageCircle className="size-[18px]" /> {labels.commentAction}
+        <button type="button" onClick={goComment} aria-label={labels.commentAction} title={labels.commentAction} className={cn(action, "text-muted-foreground")}>
+          <MessageCircle className="size-[22px]" strokeWidth={1.8} />
+          {comments > 0 && <span>{n(comments)}</span>}
         </button>
-        <button
-          type="button"
-          onClick={share}
-          className="flex h-11 items-center justify-center gap-2 rounded-xl text-sm font-semibold text-muted-foreground transition hover:bg-muted"
-        >
-          <Share2 className="size-[18px]" /> {labels.shareAction}
+        <button type="button" onClick={share} aria-label={labels.shareAction} title={labels.shareAction} className={cn(action, "text-muted-foreground")}>
+          <Forward className="size-[22px]" strokeWidth={1.8} />
         </button>
-        {onSave && (
+        {(onSave || withSave) && (
           <button
             type="button"
             onClick={() => void toggleSave()}
             aria-pressed={saved}
             aria-label={saved ? labels.saved : labels.save}
             title={saved ? labels.saved : labels.save}
-            className={cn("flex h-11 min-w-11 items-center justify-center gap-2 rounded-xl px-2 text-sm font-semibold transition hover:bg-muted sm:px-3", saved ? "text-foreground" : "text-muted-foreground")}
+            className={cn(action, saved ? "text-foreground" : "text-muted-foreground")}
           >
-            <Bookmark className={cn("size-[18px]", saved && "fill-current")} />
-            <span className="hidden sm:inline">{saved ? labels.saved : labels.save}</span>
+            <Bookmark className={cn("size-[22px]", saved && "fill-current")} strokeWidth={1.8} />
           </button>
         )}
+
+        <div className="ml-auto flex min-w-0 items-center gap-2 pl-2 text-sm text-muted-foreground">
+          {total > 0 && (
+            <button type="button" onClick={() => setSheet(true)} aria-label={labels.whoReacted} title={labels.whoReacted} className="shrink-0 rounded-full p-0.5 transition hover:opacity-80">
+              <ReactionStack kinds={top} size={20} />
+            </button>
+          )}
+          {views !== undefined && views > 0 && (
+            <span className="flex shrink-0 items-center gap-1.5 tabular-nums" title={`${n(views)} ${labels.views ?? ""}`.trim()}>
+              <Eye className="size-[18px]" strokeWidth={1.8} aria-hidden />
+              {compact(views, locale)}
+              <span className="sr-only">{labels.views}</span>
+            </span>
+          )}
+        </div>
+      </div>
       </div>
 
       <ReactorsSheet

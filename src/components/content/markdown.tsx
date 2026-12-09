@@ -45,6 +45,12 @@ export function Markdown({ children, className, embeds }: { children: string; cl
     };
 
   const components: Components = {
+    // Full-width table inside a scroll box: wide tables scroll sideways on phones, narrow ones fill the column.
+    table: ({ children: c }) => (
+      <div className="nd-table">
+        <table>{c}</table>
+      </div>
+    ),
     p: ({ children: c }) => {
       const m = textOf(c).trim().match(EMBED_LINE);
       if (!m) return <p>{c}</p>;

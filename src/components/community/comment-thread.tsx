@@ -320,6 +320,8 @@ function ReactButton({ c, ctx }: { c: CommentItem; ctx: Ctx }) {
 function Row({ c, ctx, isReply }: { c: CommentItem; ctx: Ctx; isReply: boolean }) {
   const L = ctx.labels;
   const [menu, setMenu] = useState(false);
+  // Opens upward when there is no room below (last comment near the bottom of the screen).
+  const [menuUp, setMenuUp] = useState(false);
   const [editing, setEditing] = useState(false);
   const menuRef = useRef<HTMLSpanElement>(null);
   const pending = c.id.startsWith("temp-");
@@ -418,13 +420,16 @@ function Row({ c, ctx, isReply }: { c: CommentItem; ctx: Ctx; isReply: boolean }
                   aria-label={L.commentOptions}
                   aria-haspopup="menu"
                   aria-expanded={menu}
-                  onClick={() => setMenu((v) => !v)}
+                  onClick={(e) => {
+                    setMenuUp(window.innerHeight - e.currentTarget.getBoundingClientRect().bottom < 240);
+                    setMenu((v) => !v);
+                  }}
                   className="grid size-7 place-items-center rounded-full text-muted-foreground transition hover:bg-card hover:text-foreground"
                 >
                   <MoreHorizontal className="size-4" />
                 </button>
                 {menu && (
-                  <span role="menu" className="animate-menu-in absolute right-0 top-full z-30 mt-1 block w-52 rounded-2xl border border-border bg-card p-1.5 shadow-float">
+                  <span role="menu" className={cn("animate-menu-in absolute right-0 z-30 block w-52 rounded-2xl border border-border bg-card p-1.5 shadow-float", menuUp ? "bottom-full mb-1" : "top-full mt-1")}>
                     <button
                       type="button"
                       role="menuitem"
