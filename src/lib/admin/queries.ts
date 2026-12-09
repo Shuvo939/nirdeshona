@@ -626,3 +626,75 @@ export async function adminOverview() {
     roles,
   };
 }
+
+/* ---------------------------------------------------------------- community moderation */
+
+export type ThreadAdminRow = {
+  id: string;
+  kind: "question" | "post";
+  title: string | null;
+  body: string;
+  status: string;
+  pinned: boolean;
+  faq: boolean;
+  anonymous: boolean;
+  answers: number;
+  comments: number;
+  score: number;
+  createdAt: Date;
+  author: string | null;
+  email: string | null;
+  groupSlug: string | null;
+  groupName: string | null;
+  reports: number;
+  reasons: string[] | null;
+};
+
+/** Q&A questions and group posts for the moderation hub. Reported first on the "reported" tab. */
+export async function listThreadsAdmin(tab: string | undefined, kind: string | undefined, q: string | undefined, page: number) {
+  const where: SQL[] = [sql`t.deleted_at is null`];
+  if (tab === "open" || tab === "closed" || tab === "hidden") where.push(sql`t.status = ${tab}`);
+  if (tab === "faq") where.push(sql`t.faq`);
+  if (tab === "pinned") where.push(sql`t.pinned`);
+  if (kind === "question" || kind === "post") where.push(sql`t.kind = ${kind}`);
+  if (q) where.push(sql`(t.title ilike ${like(q)} or t.body ilike ${like(q)})`);
+  const reported = tab === "reported";
+  if (reported) where.push(sql`r.n > 0`);
+  const rows = await db.execute<Record<string, unknown>>(sql`
+    with r as (
+      select target_id::uuid as id, count(*)::int as n, array_agg(distinct reason) as reasons
+      from reports where target_type = 'thread' and status in ('open', 'reviewing') group by target_id
+    )
+    select t.id, t.kind, t.title, left(t.body, 400) as body, t.status, t.pinned, t.faq, t.anonymous,
+           t.answer_count as answers, t.comment_count as comments, t.score, t.created_at,
+           u.name as author, u.email, g.slug as group_slug, g.name_bn as group_name,
+           coalesce(r.n, 0) as reports, r.reasons
+    from forum_threads t
+    left join users u on u.id = t.author_id
+    left join forum_groups g on g.id = t.group_id
+    left join r on r.id = t.id
+    where ${sql.join(where, sql` and `)}
+    order by ${reported ? sql`r.n desc, t.created_at desc` : sql`t.created_at desc`}
+    limit ${PAGE + 1} offset ${(page - 1) * PAGE}`);
+  const list = [...rows].map((x) => ({
+    id: String(x.id),
+    kind: x.kind as "question" | "post",
+    title: (x.title as string | null) ?? null,
+    body: String(x.body),
+    status: String(x.status),
+    pinned: !!x.pinned,
+    faq: !!x.faq,
+    anonymous: !!x.anonymous,
+    answers: Number(x.answers),
+    comments: Number(x.comments),
+    score: Number(x.score),
+    createdAt: new Date(x.created_at as string),
+    author: (x.author as string | null) ?? null,
+    email: (x.email as string | null) ?? null,
+    groupSlug: (x.group_slug as string | null) ?? null,
+    groupName: (x.group_name as string | null) ?? null,
+    reports: Number(x.reports),
+    reasons: (x.reasons as string[] | null) ?? null,
+  })) satisfies ThreadAdminRow[];
+  return { rows: list.slice(0, PAGE), hasNext: list.length > PAGE };
+}

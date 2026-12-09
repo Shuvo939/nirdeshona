@@ -1,10 +1,13 @@
 "use server";
 
+import { and, eq, inArray } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 
 import { logActivity } from "@/lib/audit";
 import { getSessionUser, roleAtLeast } from "@/lib/auth/session";
+import { db } from "@/lib/db";
+import { reports } from "@/lib/db/schema";
 import { rateLimited } from "@/lib/edge";
 import {
   acceptAnswer,
@@ -178,4 +181,29 @@ export async function joinGroup(groupId: string, join: boolean, locale: string):
   if (!Id.safeParse(groupId).success) return err("invalid", locale);
   const r = await setMembership(u.id, groupId, join);
   return r === "ok" ? { ok: true, value: join } : err(r === "banned" ? "forbidden" : "not_found", locale);
+}
+
+const BULK = ["hide", "open", "close", "pin", "unpin", "faq", "unfaq", "dismiss"] as const;
+
+/** Admin moderation hub: one action on many questions / posts. Hiding settles their open reports. */
+export async function moderateThreadsBulk(ids: string[], action: (typeof BULK)[number]): Promise<{ ok?: true; error?: string }> {
+  const u = await me();
+  if (!u?.staff) return { error: "forbidden" };
+  const valid = ids.filter((i) => Id.safeParse(i).success).slice(0, 200);
+  if (!valid.length || !BULK.includes(action)) return { error: "invalid" };
+  for (const id of valid) {
+    if (action === "hide" || action === "open" || action === "close") await setThreadStatus(u, id, action === "hide" ? "hidden" : action === "open" ? "open" : "closed");
+    else if (action === "pin" || action === "unpin") await setThreadFlags(id, { pinned: action === "pin" });
+    else if (action === "faq" || action === "unfaq") await setThreadFlags(id, { faq: action === "faq" });
+  }
+  if (action === "hide" || action === "dismiss") {
+    await db
+      .update(reports)
+      .set({ status: action === "hide" ? "resolved" : "dismissed", handledBy: u.id, handledAt: new Date() })
+      .where(and(eq(reports.targetType, "thread"), inArray(reports.targetId, valid), inArray(reports.status, ["open", "reviewing"])));
+  }
+  if (action === "faq" || action === "unfaq") revalidatePath("/[lang]/faq", "page");
+  revalidatePath("/[lang]/admin/community", "page");
+  await logActivity(u.id, `forum.thread.${action}`, { type: "thread", id: valid[0] }, { count: valid.length });
+  return { ok: true };
 }
