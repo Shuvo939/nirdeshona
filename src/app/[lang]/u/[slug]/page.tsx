@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Award, BadgeCheck, Building2, CalendarDays, ClipboardCheck, Eye, Flame, GraduationCap, Heart, MapPin, MessageSquare, PenLine, Sparkles } from "lucide-react";
+import { Award, BadgeCheck, Building2, CalendarDays, ClipboardCheck, Eye, Flame, GraduationCap, Heart, MapPin, Medal, MessageSquare, PenLine, Sparkles, Trophy } from "lucide-react";
 import Link from "@/components/ui/link";
 import { notFound, permanentRedirect } from "next/navigation";
 import type { ReactNode } from "react";
@@ -15,6 +15,9 @@ import { feedPosts, toFeedPost } from "@/lib/blog/feed";
 import { formatDate, formatNumber, isLocale, type Locale } from "@/lib/i18n/config";
 import { getDict } from "@/lib/i18n/dict";
 import { currentStreak, getPublicProfile, profileActivity, profileCertificates, profileComments, profileStats, profileTopics } from "@/lib/profile";
+import { awardedBadges, pointsOf } from "@/lib/points";
+import { ruleBadges, type RuleBadge } from "@/lib/points/badges";
+import { levelOf } from "@/lib/points/rules";
 import { profileHref } from "@/lib/profile/link";
 import { cn, href } from "@/lib/utils";
 
@@ -60,28 +63,38 @@ export default async function PublicProfilePage({ params }: PageProps<"/[lang]/u
     );
   }
 
-  const [stats, articles, comments, certs, topics, activity] = await Promise.all([
+  const [stats, articles, comments, certs, topics, activity, points, awarded] = await Promise.all([
     profileStats(p.id),
     feedPosts({ locale, authorId: p.id, sort: "latest", limit: 11 }).catch(() => []),
     profileComments(p.id, 5),
     profileCertificates(p.id, 6),
     profileTopics(p.id),
     profileActivity(p.id, 84),
+    pointsOf(p.id).catch(() => null),
+    awardedBadges(p.id).catch(() => []),
   ]);
+  const level = levelOf(points?.total ?? 0);
   const now = requestTime();
   const streak = currentStreak(activity, new Date(now));
   const activeDays = Object.keys(activity).length;
   const staff = roleAtLeast(p.role, "teacher");
   const loginHref = `${href(locale, "/login")}?next=${encodeURIComponent(profileHref(locale, p))}`;
 
-  const badges: { label: string; icon: ReactNode; tone: string }[] = [];
-  if (roleAtLeast(p.role, "admin")) badges.push({ label: P.badges.team, icon: <BadgeCheck className="size-4" />, tone: "border-foreground/15 bg-foreground text-background" });
-  else if (p.role === "editor") badges.push({ label: P.badges.editor, icon: <BadgeCheck className="size-4" />, tone: "border-foreground/15 bg-foreground text-background" });
-  else if (p.role === "teacher") badges.push({ label: P.badges.teacher, icon: <GraduationCap className="size-4" />, tone: "border-foreground/15 bg-foreground text-background" });
-  if (stats.articles > 0) badges.push({ label: P.badges.writer, icon: <PenLine className="size-4" />, tone: "border-border bg-card" });
-  if (stats.certificates > 0) badges.push({ label: P.badges.finisher, icon: <Award className="size-4" />, tone: "border-warning/30 bg-accent-soft text-warning" });
-  if (stats.exams >= 5) badges.push({ label: P.badges.examiner, icon: <ClipboardCheck className="size-4" />, tone: "border-border bg-card" });
-  if (stats.comments >= 10) badges.push({ label: P.badges.voice, icon: <MessageSquare className="size-4" />, tone: "border-border bg-card" });
+  const dark = "border-foreground/15 bg-foreground text-background";
+  const look: Record<RuleBadge, { icon: ReactNode; tone: string }> = {
+    team: { icon: <BadgeCheck className="size-4" />, tone: dark },
+    editor: { icon: <BadgeCheck className="size-4" />, tone: dark },
+    teacher: { icon: <GraduationCap className="size-4" />, tone: dark },
+    writer: { icon: <PenLine className="size-4" />, tone: "border-border bg-card" },
+    finisher: { icon: <Award className="size-4" />, tone: "border-warning/30 bg-accent-soft text-warning" },
+    examiner: { icon: <ClipboardCheck className="size-4" />, tone: "border-border bg-card" },
+    voice: { icon: <MessageSquare className="size-4" />, tone: "border-border bg-card" },
+  };
+  const badges: { label: string; icon: ReactNode; tone: string }[] = [
+    { label: `${t.points.level.replace("{n}", n(level.level))} · ${level.name[locale]}`, icon: <Trophy className="size-4" />, tone: "border-border bg-card" },
+    ...ruleBadges(p.role, stats).map((k) => ({ label: P.badges[k], ...look[k] })),
+    ...awarded.map((b) => ({ label: locale === "en" ? b.labelEn : b.labelBn, icon: <Medal className="size-4" />, tone: "border-warning/30 bg-accent-soft text-warning" })),
+  ];
 
   const facts = [
     p.institution && { icon: <Building2 className="size-4" />, label: P.institution, value: p.institution },
@@ -99,6 +112,8 @@ export default async function PublicProfilePage({ params }: PageProps<"/[lang]/u
     { icon: <Eye className="size-4" />, value: stats.views, label: P.stats.views },
     { icon: <Flame className="size-4" />, value: streak, label: P.stats.streak },
   ];
+  // Points lead the stats (eight cards stay: the views card makes way on the profile).
+  statCards.splice(6, 1, { icon: <Trophy className="size-4" />, value: points?.total ?? 0, label: t.points.nav });
 
   return (
     <>
