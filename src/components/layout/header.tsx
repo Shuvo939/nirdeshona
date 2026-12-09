@@ -150,6 +150,7 @@ export async function headerKit(locale: Locale) {
       theme: { theme: t.ui.theme, light: t.ui.light, dark: t.ui.dark, system: t.ui.system },
       language: t.ui.language,
     },
+    messages: t.messages.title,
     notifications: {
       title: t.community.notifications,
       empty: t.community.noNotifications,

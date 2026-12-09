@@ -2,7 +2,11 @@ import "server-only";
 
 import { and, asc, count, desc, eq, gt, gte, lt, or, sql } from "drizzle-orm";
 
+import { after } from "next/server";
+
 import { notify } from "@/lib/community/notify";
+import { deliverLive } from "@/lib/counters/user-state";
+import { sendPush } from "@/lib/push";
 import { db } from "@/lib/db";
 import { conversations, messages, profiles, tutorProfiles, userBlocks, users } from "@/lib/db/schema";
 import type { Role } from "@/lib/auth/roles";
@@ -160,12 +164,32 @@ export async function unreadConversations(me: string): Promise<number> {
   return n;
 }
 
+/** Run after the response when possible. */
+function later(fn: () => Promise<unknown>) {
+  try {
+    after(fn);
+  } catch {
+    void fn();
+  }
+}
+
 async function markRead(c: ConvRow, me: string) {
   if (!isUnread(c, me, side(c, me) === "a" ? c.aReadAt : c.bReadAt)) return;
+  const now = new Date();
   await db
     .update(conversations)
-    .set(side(c, me) === "a" ? { aReadAt: new Date() } : { bReadAt: new Date() })
+    .set(side(c, me) === "a" ? { aReadAt: now } : { bReadAt: now })
     .where(eq(conversations.id, c.id));
+  // My badge drops by one; the other side sees "seen" at once.
+  later(() => Promise.all([deliverLive(me, { t: "dm" }, -1), deliverLive(otherId(c, me), { t: "read", c: c.id, at: now.toISOString() })]));
+}
+
+/** Mark read while the thread is open (a live message arrived). */
+export async function markThreadRead(me: string, id: string): Promise<boolean> {
+  const c = await loadOwn(me, id);
+  if (!c) return false;
+  await markRead(c, me);
+  return true;
 }
 
 /** How many messages `me` sent since the other side last wrote. */
@@ -215,15 +239,18 @@ export async function getThread(me: string, id: string) {
     minor: isSchoolStudent(mine) || isSchoolStudent(other),
     iBlocked: blocks.iBlocked,
     problem,
+    // For "seen" ticks under my messages.
+    otherReadAt: (side(c, me) === "a" ? c.bReadAt : c.aReadAt)?.toISOString() ?? null,
     messages: recent.reverse().map(toMsg(me)),
     hasMore: recent.length === PAGE,
   };
 }
 
 /** New messages after `after` (polling) or older ones before `before`. */
-export async function threadMessages(me: string, id: string, opts: { after?: Date; before?: Date }): Promise<ThreadMessage[] | null> {
+export async function threadMessages(me: string, id: string, opts: { after?: Date; before?: Date }): Promise<{ messages: ThreadMessage[]; otherReadAt: string | null } | null> {
   const c = await loadOwn(me, id);
   if (!c) return null;
+  const otherReadAt = (side(c, me) === "a" ? c.bReadAt : c.aReadAt)?.toISOString() ?? null;
   if (opts.before) {
     const rows = await db
       .select()
@@ -231,7 +258,7 @@ export async function threadMessages(me: string, id: string, opts: { after?: Dat
       .where(and(eq(messages.conversationId, id), lt(messages.createdAt, opts.before)))
       .orderBy(desc(messages.createdAt))
       .limit(PAGE);
-    return rows.reverse().map(toMsg(me));
+    return { messages: rows.reverse().map(toMsg(me)), otherReadAt };
   }
   const rows = await db
     .select()
@@ -240,7 +267,7 @@ export async function threadMessages(me: string, id: string, opts: { after?: Dat
     .orderBy(asc(messages.createdAt))
     .limit(PAGE);
   if (rows.length) await markRead(c, me);
-  return rows.map(toMsg(me));
+  return { messages: rows.map(toMsg(me)), otherReadAt };
 }
 
 export async function sendMessage(me: string, id: string, body: string): Promise<MsgResult<{ message: ThreadMessage }>> {
@@ -261,25 +288,32 @@ export async function sendMessage(me: string, id: string, body: string): Promise
     .set({ lastMessageAt: now, lastSenderId: me, lastBody: body.slice(0, 140), ...(mySide === "a" ? { aReadAt: now } : { bReadAt: now }) })
     .where(eq(conversations.id, id));
 
-  // One notification per unread stretch: only when the other side had read everything before.
   const theirRead = mySide === "a" ? c.bReadAt : c.aReadAt;
   const hadUnread = isUnread(c, oid, theirRead);
-  if (!hadUnread) {
-    const bn = to.locale !== "en";
-    await notify(oid, {
-      kind: "message",
-      title: bn ? `${from.name} আপনাকে বার্তা পাঠিয়েছেন` : `${from.name} sent you a message`,
-      body: body.slice(0, 120),
-      href: `/${bn ? "bn" : "en"}/messages/${id}`,
-    });
-  }
-  return { ok: true, message: toMsg(me)(m) };
+  const message = toMsg(me)(m);
+  later(async () => {
+    // Live to the other person's open tabs (and their unread-conversation count, when this one just became unread).
+    const tabs = await deliverLive(oid, { t: "msg", c: id, m: { ...message, mine: false }, from: { id: me, name: from.name, image: from.image } }, hadUnread ? 0 : 1);
+    // Nobody looking: a push for every message (collapsed per conversation on the phone).
+    if (!tabs) await sendPush(oid, { title: from.name, body: body.slice(0, 160), url: `/messages/${id}`, tag: `dm-${id.slice(0, 8)}` }, { urgency: "high" });
+    // The bell: one entry per unread stretch.
+    if (!hadUnread) {
+      const bn = to.locale !== "en";
+      await notify(
+        oid,
+        { kind: "message", title: bn ? `${from.name} আপনাকে বার্তা পাঠিয়েছেন` : `${from.name} sent you a message`, body: body.slice(0, 120), href: `/messages/${id}` },
+        { push: false },
+      );
+    }
+  });
+  return { ok: true, message };
 }
 
 /** Hide a conversation for me until a new message arrives. */
 export async function hideConversation(me: string, id: string): Promise<boolean> {
   const c = await loadOwn(me, id);
   if (!c) return false;
+  if (isUnread(c, me, side(c, me) === "a" ? c.aReadAt : c.bReadAt)) later(() => deliverLive(me, { t: "dm" }, -1));
   await db
     .update(conversations)
     .set(side(c, me) === "a" ? { aHiddenAt: new Date(), aReadAt: new Date() } : { bHiddenAt: new Date(), bReadAt: new Date() })

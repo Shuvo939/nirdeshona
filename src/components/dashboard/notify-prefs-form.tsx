@@ -49,10 +49,15 @@ export function NotifyPrefsForm({ prefs, labels }: { prefs: Prefs; labels: Label
                   <span className="sr-only">{`${labels.kinds[k]?.[0]} — ${labels.app}`}</span>
                   <input type="checkbox" name={`${k}.app`} defaultChecked={c.app} className="size-5 accent-foreground" />
                 </label>
-                <label className="flex w-12 justify-center">
-                  <span className="sr-only">{`${labels.kinds[k]?.[0]} — ${labels.email}`}</span>
-                  <input type="checkbox" name={`${k}.email`} defaultChecked={c.email} className="size-5 accent-foreground" />
-                </label>
+                {k === "message" ? (
+                  // Messages never e-mail (push + the bell instead).
+                  <span className="flex w-12 justify-center text-muted-foreground" aria-hidden>—</span>
+                ) : (
+                  <label className="flex w-12 justify-center">
+                    <span className="sr-only">{`${labels.kinds[k]?.[0]} — ${labels.email}`}</span>
+                    <input type="checkbox" name={`${k}.email`} defaultChecked={c.email} className="size-5 accent-foreground" />
+                  </label>
+                )}
               </div>
             </li>
           ))}

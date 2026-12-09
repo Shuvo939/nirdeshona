@@ -5,6 +5,7 @@ import Link from "@/components/ui/link";
 
 import { useAccount } from "@/components/account/account-provider";
 import { NotificationBell } from "@/components/community/notification-bell";
+import { MessagesButton } from "@/components/messages/messages-button";
 import type { Locale } from "@/lib/i18n/config";
 
 import { UserMenu, type UserMenuLabels } from "./user-menu";
@@ -12,6 +13,7 @@ import { UserMenu, type UserMenuLabels } from "./user-menu";
 type Labels = {
   login: string;
   menu: UserMenuLabels;
+  messages: string;
   notifications: { title: string; empty: string; markAll: string; viewAll?: string };
 };
 
@@ -27,6 +29,7 @@ export function HeaderAccount({ locale, labels }: { locale: Locale; labels: Labe
   if (status === "ready" && user) {
     return (
       <>
+        <MessagesButton locale={locale} label={labels.messages} />
         <NotificationBell key={user.id} locale={locale} unread={user.unread} labels={labels.notifications} />
         <UserMenu user={user} locale={locale} labels={labels.menu} />
       </>

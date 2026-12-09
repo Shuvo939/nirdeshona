@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import "../globals.css";
 
 import { AccountProvider } from "@/components/account/account-provider";
+import { LiveProvider } from "@/components/live/live-provider";
 import { LoginDialog } from "@/components/auth/login-dialog";
 import { ReportDialog } from "@/components/report/report-dialog";
 import { themeInitScript } from "@/components/theme/init-script";
@@ -51,9 +52,11 @@ export default async function LocaleLayout({ children, params }: LayoutProps<"/[
       </head>
       <body className="flex min-h-full flex-col">
         <AccountProvider>
-          {children}
-          <LoginDialog locale={lang} t={getDict(lang).auth} />
-          <ReportDialog labels={getDict(lang).report} />
+          <LiveProvider>
+            {children}
+            <LoginDialog locale={lang} t={getDict(lang).auth} />
+            <ReportDialog labels={getDict(lang).report} />
+          </LiveProvider>
         </AccountProvider>
       </body>
     </html>
