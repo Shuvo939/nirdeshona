@@ -4,6 +4,7 @@ import {
   ArrowRight,
   BookOpenText,
   Calculator,
+  School,
   ChevronDown,
   ClipboardCheck,
   FileText,
@@ -39,6 +40,7 @@ export const GLYPHS = {
   words: FileText,
   clock: Timer,
   study: Repeat,
+  tutor: School,
 } satisfies Record<string, LucideIcon>;
 export type Glyph = keyof typeof GLYPHS;
 export const GLYPH_TINT: Record<Glyph, string> = {
@@ -52,6 +54,7 @@ export const GLYPH_TINT: Record<Glyph, string> = {
   words: "tint-teal",
   clock: "tint-amber",
   study: "tint-green",
+  tutor: "tint-teal",
 };
 
 type Labels = { topics: string; topicsLead: string; resources: string; resourcesLead: string; feed: string; feedLead: string; tools: string; toolsLead: string; allTools: string; courses: string; exams: string; allTopics: string };

@@ -10,3 +10,4 @@ export * from "./plans";
 export * from "./forum";
 export * from "./study";
 export * from "./help";
+export * from "./tutors";
