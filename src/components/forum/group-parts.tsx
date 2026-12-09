@@ -17,7 +17,9 @@ import { UserAvatar } from "@/components/ui/user-avatar";
 import type { PostItem } from "@/lib/forum/groups";
 import type { Locale } from "@/lib/i18n/config";
 import type { Dict } from "@/lib/i18n/dict";
+import { track } from "@/lib/attention";
 import { cn } from "@/lib/utils";
+import { queueView } from "@/lib/view-client";
 
 type G = Dict["groups"];
 type Q = Dict["qa"];
@@ -179,6 +181,13 @@ export function PostCard({
   const [expanded, setExpanded] = useState(false);
   const [busy, start] = useTransition();
   const long = p.body.length > 600;
+  const self = useRef<HTMLElement>(null);
+  // In a list, a post counts as viewed only when really read (lib/attention.ts). Its own page
+  // (openComments) counts through ViewBeacon instead.
+  useEffect(() => {
+    if (openComments || !self.current) return;
+    return track(self.current, { chars: Math.min(p.body.length, 600), onSeen: () => void queueView({ type: "thread", id: p.id }) });
+  }, [p.id, p.body.length, openComments]);
   const n = (v: number) => v.toLocaleString(locale === "en" ? "en-US" : "bn-BD");
 
   const toggleLike = () => {
@@ -214,7 +223,7 @@ export function PostCard({
   const btn = "flex h-10 flex-1 items-center justify-center gap-2 rounded-xl text-[15px] font-semibold text-muted-foreground transition hover:bg-foreground/[0.05]";
 
   return (
-    <article id={`post-${p.id}`} className="scroll-mt-24 rounded-2xl border border-border bg-card shadow-soft">
+    <article ref={self} id={`post-${p.id}`} className="scroll-mt-24 rounded-2xl border border-border bg-card shadow-soft">
       <header className="flex items-start gap-3 p-4 pb-2">
         {p.author ? (
           <Link href={`/${locale}/u/${encodeURIComponent(p.author.username || p.author.id)}`}>
