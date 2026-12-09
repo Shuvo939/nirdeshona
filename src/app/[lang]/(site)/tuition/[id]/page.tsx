@@ -4,6 +4,7 @@ import { BookOpen, CalendarClock, CalendarDays, Lock, MapPin, Phone, UserRound, 
 import { after } from "next/server";
 import { notFound } from "next/navigation";
 
+import { MessageButton } from "@/components/messages/message-ui";
 import { Stars } from "@/components/tutors/stars";
 import { ApplicantActions, ApplyBox, OwnerControls, WithdrawButton } from "@/components/tutors/tuition-actions";
 import { tuitionHeading } from "@/components/tutors/tuition-card";
@@ -79,6 +80,7 @@ export default async function TuitionPostPage({ params }: PageProps<"/[lang]/tui
             {L.appStatus[data.mine.status]}
           </p>
           {(data.mine.status === "shortlisted" || data.mine.status === "hired") && <p className="text-sm">{L.shortlistedNote}</p>}
+          {(data.mine.status === "shortlisted" || data.mine.status === "hired") && <MessageButton to={data.authorId} locale={locale} L={t.messages} signedIn compact />}
           {(data.mine.status === "sent" || data.mine.status === "shortlisted") && <WithdrawButton postId={P.id} locale={locale} label={L.withdraw} />}
         </div>
       );
@@ -190,7 +192,10 @@ export default async function TuitionPostPage({ params }: PageProps<"/[lang]/tui
                             <Phone className="size-4" />
                             {a.phone}
                           </a>
-                          <ApplicantActions appId={a.id} status={a.status} locale={locale} L={L} />
+                          <div className="flex flex-wrap items-center gap-2">
+                            <MessageButton to={a.tutorId} locale={locale} L={t.messages} signedIn compact />
+                            <ApplicantActions appId={a.id} status={a.status} locale={locale} L={L} />
+                          </div>
                         </div>
                       </li>
                     );

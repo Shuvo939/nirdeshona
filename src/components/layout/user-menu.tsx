@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowUpRight, Award, Bell, Bookmark, BookmarkCheck, ChartNoAxesColumn, ChevronRight, Flag, GraduationCap, LayoutDashboard, LayoutGrid, LifeBuoy, LogOut, IdCard, NotebookPen, PenLine, ShieldCheck, Shuffle, UserRound } from "lucide-react";
+import { ArrowUpRight, Award, Bell, Bookmark, BookmarkCheck, ChartNoAxesColumn, ChevronRight, Flag, GraduationCap, LayoutDashboard, LayoutGrid, LifeBuoy, LogOut, IdCard, MessageCircle, NotebookPen, PenLine, ShieldCheck, Shuffle, UserRound } from "lucide-react";
 import Link from "@/components/ui/link";
 import { useEffect, useRef, useState } from "react";
 
@@ -42,6 +42,7 @@ export type UserMenuLabels = {
     practice: string;
     writing: string;
     notifications: string;
+    messages: string;
     admin: string;
     help: string;
     report: string;
@@ -87,6 +88,7 @@ export function UserMenu({ user, locale, labels }: { user: Me; locale: string; l
     { href: `${base}/exams/saved`, icon: BookmarkCheck, label: M.savedQ },
     { href: `${base}/exams/practice`, icon: Shuffle, label: M.practice },
     { href: `${base}/write`, icon: PenLine, label: M.writing },
+    { href: `${base}/messages`, icon: MessageCircle, label: M.messages },
     { href: `${base}/dashboard/notifications`, icon: Bell, label: M.notifications },
     ...(user.teacher ? [{ href: `${base}/admin`, icon: LayoutGrid, label: M.admin }] : []),
     { href: `${base}/help`, icon: LifeBuoy, label: M.help },
