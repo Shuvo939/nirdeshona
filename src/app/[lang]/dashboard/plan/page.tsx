@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Check, Gem, Minus, Sparkles } from "lucide-react";
+import { ArrowRight, Gem, Sparkles } from "lucide-react";
 import Link from "@/components/ui/link";
 import { notFound } from "next/navigation";
 
@@ -7,7 +7,7 @@ import { PageHero } from "@/components/ui/page-hero";
 import { requireUser } from "@/lib/auth/session";
 import { formatDate, formatNumber, isLocale } from "@/lib/i18n/config";
 import { getDict } from "@/lib/i18n/dict";
-import { entitlements, FEATURES, FEATURE_KEYS, listPlans } from "@/lib/plans";
+import { entitlements, FEATURES } from "@/lib/plans";
 import { cn, href } from "@/lib/utils";
 
 export const metadata: Metadata = { robots: { index: false } };
@@ -20,13 +20,11 @@ export default async function MyPlanPage({ params }: PageProps<"/[lang]/dashboar
   const L = t.plan;
   const bn = lang === "bn";
   const n = (v: number) => formatNumber(v, lang);
-  const [{ plan, sub, rows }, all] = await Promise.all([entitlements(user.id), listPlans(true)]);
+  const { plan, sub, rows } = await entitlements(user.id);
   const name = plan ? (bn ? plan.nameBn : plan.nameEn) : L.free;
   const tag = sub ? (sub.source === "trial" ? L.trial : sub.source === "scholarship" ? L.scholarship : sub.source === "admin" ? L.granted : null) : null;
   const per = { day: L.today, month: L.month, total: L.total };
   const live = rows.filter((r) => FEATURES[r.feature].live || r.credits > 0);
-  const price = (p: (typeof all)[number]) =>
-    p.priceBdt ? `৳${n(p.priceBdt)}${p.interval === "month" ? L.perMonth : p.interval === "year" ? L.perYear : ` ${L.once}`}` : L.free;
 
   return (
     <>
@@ -75,44 +73,12 @@ export default async function MyPlanPage({ params }: PageProps<"/[lang]/dashboar
           <p className="mt-4 text-xs text-muted-foreground">{L.resets}</p>
         </section>
 
-        {all.length > 1 && (
-          <section>
-            <h2 className="mb-3 px-1 text-lg font-bold">{L.plans}</h2>
-            <ul className="grid gap-3 sm:grid-cols-2">
-              {all.map((p) => {
-                const mine = p.id === plan?.id;
-                return (
-                  <li key={p.id} className={cn("flex flex-col rounded-3xl bg-card p-5 shadow-soft", mine && "ring-2 ring-foreground")}>
-                    <div className="flex items-center justify-between gap-2">
-                      <h3 className="text-lg font-bold">{bn ? p.nameBn : p.nameEn}</h3>
-                      {mine && <span className="rounded-full bg-foreground px-2.5 py-0.5 text-xs font-semibold text-background">{L.yours}</span>}
-                    </div>
-                    <p className="mt-1 text-2xl font-bold">{price(p)}</p>
-                    {(bn ? p.descriptionBn : p.descriptionEn) && <p className="mt-1 text-sm text-muted-foreground">{bn ? p.descriptionBn : p.descriptionEn}</p>}
-                    <p className="mt-4 text-xs font-semibold text-muted-foreground">{L.included}</p>
-                    <ul className="mt-2 flex flex-col gap-1.5 text-sm">
-                      {FEATURE_KEYS.map((k) => {
-                        const row = p.features.find((f) => f.feature === k);
-                        const limit = row ? row.limit : FEATURES[k].free;
-                        const on = limit === null || limit > 0;
-                        return (
-                          <li key={k} className={cn("flex items-start gap-2", !on && "text-muted-foreground")}>
-                            {on ? <Check className="mt-0.5 size-4 shrink-0 text-success" /> : <Minus className="mt-0.5 size-4 shrink-0" />}
-                            <span>
-                              {bn ? FEATURES[k].bn : FEATURES[k].en}
-                              {on && limit !== null && ` — ${n(limit)} ${per[FEATURES[k].period]}`}
-                              {!FEATURES[k].live && <span className="ml-1.5 rounded-full bg-muted px-1.5 py-0.5 text-[11px]">{L.later}</span>}
-                            </span>
-                          </li>
-                        );
-                      })}
-                    </ul>
-                  </li>
-                );
-              })}
-            </ul>
-          </section>
-        )}
+        <Link href={href(lang, "/pricing")} className="flex items-center justify-between gap-3 rounded-3xl bg-card p-5 font-semibold shadow-soft transition hover:shadow-hover">
+          <span className="flex items-center gap-2">
+            <Sparkles className="size-5" /> {L.seeAll}
+          </span>
+          <ArrowRight className="size-5" />
+        </Link>
 
         <p className="flex flex-wrap items-center gap-x-2 gap-y-1 rounded-2xl bg-muted px-4 py-3 text-sm">
           <Sparkles className="size-4 shrink-0" /> {L.soon}{" "}

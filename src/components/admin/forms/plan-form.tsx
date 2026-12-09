@@ -14,6 +14,9 @@ type Plan = {
   descriptionEn: string | null;
   priceBdt: number;
   interval: "free" | "month" | "year" | "lifetime";
+  intervalCount: number;
+  compareBdt: number | null;
+  featured: boolean;
   trialDays: number;
   sort: number;
   active: boolean;
@@ -55,6 +58,12 @@ export function PlanForm({ plan, base }: { plan?: Plan; base: string }) {
             <Label text="Price (BDT)" error={s?.fieldErrors?.priceBdt}>
               <input name="priceBdt" type="number" min={0} defaultValue={plan?.priceBdt ?? 0} className={input} />
             </Label>
+            <Label text="Length" hint="Intervals per purchase: Monthly × 3 = a quarter">
+              <input name="intervalCount" type="number" min={1} max={10} defaultValue={plan?.intervalCount ?? 1} className={input} />
+            </Label>
+            <Label text="Original price (BDT)" hint="Shown struck through; leave empty for none" error={s?.fieldErrors?.compareBdt}>
+              <input name="compareBdt" type="number" min={0} defaultValue={plan?.compareBdt ?? ""} className={input} />
+            </Label>
             <Label text="Trial days" error={s?.fieldErrors?.trialDays}>
               <input name="trialDays" type="number" min={0} defaultValue={plan?.trialDays ?? 0} className={input} />
             </Label>
@@ -69,6 +78,9 @@ export function PlanForm({ plan, base }: { plan?: Plan; base: string }) {
             </Label>
             <label className="flex items-center gap-2 self-end pb-2 text-sm font-medium">
               <input type="checkbox" name="active" defaultChecked={plan?.active ?? true} className="size-4" /> Active (can be granted)
+            </label>
+            <label className="flex items-center gap-2 self-end pb-2 text-sm font-medium">
+              <input type="checkbox" name="featured" defaultChecked={plan?.featured ?? false} className="size-4" /> Recommended (highlighted on /pricing)
             </label>
           </div>
           <fieldset className="rounded-2xl border border-border p-3">

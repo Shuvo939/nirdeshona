@@ -6,6 +6,7 @@ import { z } from "zod";
 
 import { logActivity } from "@/lib/audit";
 import { actionUser, fieldErrors, type ActionState } from "@/lib/auth/action";
+import { getSessionUser } from "@/lib/auth/session";
 import { db } from "@/lib/db";
 import { creditGrants, planFeatures, plans, subscriptions } from "@/lib/db/schema";
 import { FEATURE_KEYS, isFeature } from "@/lib/plans/features";
@@ -22,9 +23,12 @@ const PlanInput = z.object({
   descriptionEn: z.string().trim().max(400).optional(),
   priceBdt: z.coerce.number().int().min(0).max(1_000_000),
   interval: z.enum(["free", "month", "year", "lifetime"]),
+  intervalCount: z.coerce.number().int().min(1).max(10).default(1),
+  compareBdt: z.coerce.number().int().min(0).max(1_000_000).optional().or(z.literal("").transform(() => undefined)),
   trialDays: z.coerce.number().int().min(0).max(365),
   sort: z.coerce.number().int().min(0).max(1000),
   active: z.string().optional(),
+  featured: z.string().optional(),
 });
 
 /**
@@ -35,8 +39,16 @@ export async function savePlan(_p: ActionState, form: FormData): Promise<ActionS
   const me = await actionUser("admin");
   const parsed = PlanInput.safeParse(Object.fromEntries(form));
   if (!parsed.success) return { fieldErrors: fieldErrors(parsed.error.issues) };
-  const { id, active, ...v } = parsed.data;
-  const values = { ...v, descriptionBn: v.descriptionBn || null, descriptionEn: v.descriptionEn || null, active: active === "on", updatedAt: new Date() };
+  const { id, active, featured, ...v } = parsed.data;
+  const values = {
+    ...v,
+    compareBdt: v.compareBdt || null,
+    descriptionBn: v.descriptionBn || null,
+    descriptionEn: v.descriptionEn || null,
+    active: active === "on",
+    featured: featured === "on",
+    updatedAt: new Date(),
+  };
   const [clash] = await db.select({ id: plans.id }).from(plans).where(eq(plans.slug, v.slug));
   if (clash && clash.id !== id) return { fieldErrors: { slug: "This slug is taken" } };
   let planId = id;
@@ -55,6 +67,7 @@ export async function savePlan(_p: ActionState, form: FormData): Promise<ActionS
   if (rows.length) await db.insert(planFeatures).values(rows);
   await logActivity(me.id, id ? "plan.update" : "plan.create", { type: "plan", id: planId! }, { slug: v.slug });
   revalidatePath("/[lang]/admin/plans", "page");
+  revalidatePath("/[lang]/pricing", "page");
   return { ok: true, id: planId! };
 }
 
@@ -130,5 +143,36 @@ export async function grantCredits(input: z.input<typeof Credit>): Promise<Actio
   });
   await logActivity(me.id, "credits.grant", { type: "user", id: c.data.userId }, { feature: c.data.feature, amount: c.data.amount });
   revalidatePath("/[lang]/admin/users/[id]", "page");
+  return { ok: true };
+}
+
+/**
+ * A member starts the free trial of a paid plan: once per account, never on top of a running
+ * plan. Returns "login" when signed out so the page can send them to sign in.
+ */
+export async function startTrial(planId: string): Promise<ActionState> {
+  const me = await getSessionUser();
+  if (!me) return { error: "login" };
+  if (!Id.safeParse(planId).success) return { error: "invalid" };
+  const [plan] = await db.select().from(plans).where(and(eq(plans.id, planId), eq(plans.active, true)));
+  if (!plan || plan.interval === "free" || plan.trialDays <= 0) return { error: "invalid" };
+  const mine = await db
+    .select({ source: subscriptions.source, status: subscriptions.status, endsAt: subscriptions.endsAt })
+    .from(subscriptions)
+    .where(eq(subscriptions.userId, me.id));
+  if (mine.some((s) => s.source === "trial")) return { error: "used" };
+  const now = new Date();
+  if (mine.some((s) => (s.status === "active" || s.status === "trialing") && (!s.endsAt || s.endsAt > now))) return { error: "running" };
+  await db.insert(subscriptions).values({
+    userId: me.id,
+    planId,
+    source: "trial",
+    status: "trialing",
+    startsAt: now,
+    endsAt: new Date(now.getTime() + plan.trialDays * DAY),
+    note: "self-serve trial",
+  });
+  await logActivity(me.id, "plan.trial", { type: "plan", id: planId }, { days: plan.trialDays });
+  revalidatePath("/[lang]/dashboard/plan", "page");
   return { ok: true };
 }
