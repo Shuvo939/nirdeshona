@@ -1,6 +1,6 @@
 import "server-only";
 
-import { and, asc, desc, eq, inArray, sql } from "drizzle-orm";
+import { and, asc, desc, eq, inArray, isNull, sql } from "drizzle-orm";
 
 import { db } from "@/lib/db";
 import { articleAuthors, articles, categories, sections, users, writerApplications } from "@/lib/db/schema";
@@ -54,7 +54,7 @@ export async function myPosts(userId: string) {
     .from(articles)
     .innerJoin(sections, eq(sections.id, articles.sectionId))
     .leftJoin(categories, eq(categories.id, articles.categoryId))
-    .where(and(eq(sections.slug, BLOG_SECTION), eq(articles.authorId, userId)))
+    .where(and(eq(sections.slug, BLOG_SECTION), eq(articles.authorId, userId), isNull(articles.trashedAt)))
     .orderBy(desc(articles.updatedAt))
     .limit(100);
 }
@@ -67,7 +67,7 @@ export async function getBlogPost(id: string) {
     .innerJoin(sections, eq(sections.id, articles.sectionId))
     .leftJoin(categories, eq(categories.id, articles.categoryId))
     .leftJoin(users, eq(users.id, articles.authorId))
-    .where(and(eq(articles.id, id), eq(sections.slug, BLOG_SECTION)));
+    .where(and(eq(articles.id, id), eq(sections.slug, BLOG_SECTION), isNull(articles.trashedAt)));
   return row ?? null;
 }
 

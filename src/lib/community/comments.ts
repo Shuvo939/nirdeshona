@@ -258,7 +258,7 @@ export async function removeComment(actor: { id: string; staff: boolean }, id: s
   const [c] = await db.select({ userId: comments.userId, status: comments.status, articleId: comments.articleId }).from(comments).where(eq(comments.id, id));
   if (!c || c.status !== "visible") return null;
   if (c.userId === actor.id) {
-    await db.update(comments).set({ status: "deleted" }).where(eq(comments.id, id));
+    await db.update(comments).set({ status: "deleted", deletedAt: new Date() }).where(eq(comments.id, id));
     await syncCommentCounts([c.articleId]);
     return "deleted";
   }

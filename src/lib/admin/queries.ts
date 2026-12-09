@@ -1,6 +1,6 @@
 import "server-only";
 
-import { and, asc, count, desc, eq, ilike, inArray, ne, or, sql, type SQL } from "drizzle-orm";
+import { and, asc, count, desc, eq, ilike, inArray, isNull, ne, or, sql, type SQL } from "drizzle-orm";
 
 import { db } from "@/lib/db";
 import {
@@ -52,7 +52,8 @@ export async function sectionsWithCategories() {
 }
 
 export async function listArticlesAdmin(f: { sectionId?: string; status?: string; locale?: string; q?: string; page: number }) {
-  const where: SQL[] = [];
+  // Binned articles live in Admin → Trash, not here.
+  const where: SQL[] = [isNull(articles.trashedAt)];
   if (f.sectionId) where.push(eq(articles.sectionId, f.sectionId));
   if (f.status) where.push(eq(articles.status, f.status as "draft"));
   if (f.locale) where.push(eq(articles.locale, f.locale));
@@ -110,7 +111,7 @@ export async function listDocumentsAdmin(q: string | undefined, page: number) {
     .select({ doc: documents, categoryName: categories.nameEn })
     .from(documents)
     .leftJoin(categories, eq(categories.id, documents.categoryId))
-    .where(q ? or(ilike(documents.titleBn, like(q)), ilike(documents.titleEn, like(q))) : undefined)
+    .where(and(isNull(documents.trashedAt), q ? or(ilike(documents.titleBn, like(q)), ilike(documents.titleEn, like(q))) : undefined))
     .orderBy(desc(documents.updatedAt))
     .limit(PAGE + 1)
     .offset((page - 1) * PAGE);
@@ -126,7 +127,7 @@ export async function listQuotesAdmin(q: string | undefined, page: number) {
   const rows = await db
     .select()
     .from(quotes)
-    .where(q ? or(ilike(quotes.text, like(q)), ilike(quotes.author, like(q))) : undefined)
+    .where(and(isNull(quotes.trashedAt), q ? or(ilike(quotes.text, like(q)), ilike(quotes.author, like(q))) : undefined))
     .orderBy(desc(quotes.createdAt))
     .limit(PAGE + 1)
     .offset((page - 1) * PAGE);
