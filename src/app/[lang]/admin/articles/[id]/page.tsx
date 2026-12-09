@@ -7,6 +7,7 @@ import { VersionTabs } from "@/components/admin/version-tabs";
 import { Markdown } from "@/components/content/markdown";
 import { articleVisibility, visibilityClass } from "@/lib/admin/visibility";
 import { articleVersionsAdmin, getArticleAdmin, sectionsWithCategories } from "@/lib/admin/queries";
+import { allSeries, coAuthorList } from "@/lib/content/series";
 import { latestJobs, translationConfigured } from "@/lib/content/translate";
 import { requireRole, roleAtLeast } from "@/lib/auth/session";
 import { isLocale } from "@/lib/i18n/config";
@@ -17,14 +18,15 @@ export default async function EditArticle({ params }: PageProps<"/[lang]/admin/a
   const user = await requireRole(lang, "editor");
   const [article, sections] = await Promise.all([getArticleAdmin(id), sectionsWithCategories()]);
   if (!article) notFound();
-  const [{ versions, original }, jobs] = await Promise.all([articleVersionsAdmin(article), latestJobs(article.postId)]);
+  const [{ versions, original }, jobs, coAuthors, seriesList] = await Promise.all([articleVersionsAdmin(article), latestJobs(article.postId), coAuthorList(article.id), allSeries()]);
+  const seriesTitle = seriesList.find((s) => s.id === article.seriesId)?.title ?? "";
   const sec = sections.find((s) => s.id === article.sectionId);
   const cat = sec?.categories.find((c) => c.id === article.categoryId);
   return (
     <>
       <AdminHeader title="Edit article" action={<Badge value={article.status} />} />
       <VisibilityNote
-        v={articleVisibility({ status: article.status, locale: article.locale, expertReview: !!sec?.requiresExpertReview })}
+        v={articleVisibility({ status: article.status, locale: article.locale, expertReview: !!sec?.requiresExpertReview, publishedAt: article.publishedAt })}
         approve={article.status === "review" && roleAtLeast(user.role, "admin") ? article.id : null}
         live={article.status === "published" ? `/${article.locale}/${sec?.slug}/${cat?.slug ?? "general"}/${article.slug}` : null}
       />
@@ -55,7 +57,8 @@ export default async function EditArticle({ params }: PageProps<"/[lang]/admin/a
       )}
       <ArticleForm
         sections={sections}
-        article={article}
+        article={{ ...article, coAuthors, seriesTitle }}
+        seriesList={seriesList.map((s) => s.title)}
         base={`/${lang}/admin/articles`}
         viewHref={`/${article.locale}/${sec?.slug}/${cat?.slug ?? "general"}/${article.slug}`}
         isAdmin={roleAtLeast(user.role, "admin")}

@@ -9,6 +9,8 @@ import { Rail } from "@/components/ui/rail";
 import { railItem } from "@/components/ui/rail-item";
 import { CommentThread } from "@/components/community/comment-thread";
 import { PostReactions } from "@/components/community/post-reactions";
+import { SeriesBox } from "@/components/content/series-box";
+import { seriesParts } from "@/lib/content/series";
 import { PostToolbar } from "@/components/community/post-toolbar";
 import { ReadingProgress, Toc } from "@/components/content/article-tools";
 import { ReadingSize } from "@/components/content/reading-size";
@@ -90,12 +92,13 @@ export default async function ArticlePage({ params }: PageProps<"/[lang]/[sectio
 
   const t = getDict(locale);
   const section = await getSection(sectionSlug);
-  const [category, related, reactions, commentTotal, coAuthorMap] = await Promise.all([
+  const [category, related, reactions, commentTotal, coAuthorMap, inSeries] = await Promise.all([
     section && categorySlug ? getCategory(section.id, categorySlug) : null,
     relatedArticles(locale, article, 10),
     reactionSummary(article.id, null),
     countThread({ kind: "article", id: article.id }).catch(() => 0),
     coAuthors([article.id]).catch(() => new Map<string, PostAuthor[]>()),
+    article.seriesId ? seriesParts(article.seriesId, locale).catch(() => null) : null,
   ]);
   const others = coAuthorMap.get(article.id) ?? [];
   // Blog posts get social-style side columns on wide screens.
@@ -332,6 +335,7 @@ export default async function ArticlePage({ params }: PageProps<"/[lang]/[sectio
           )}
           <div id="article-body" lang={article.locale} className={isBlog ? undefined : "sm:rounded-3xl sm:border sm:border-border sm:bg-card sm:p-9 sm:shadow-soft"}>
             <RichMarkdown className="prose-nd" locale={locale}>{article.body}</RichMarkdown>
+            {inSeries && <SeriesBox title={inSeries.title} parts={inSeries.parts} currentId={article.id} locale={locale} labels={t.blog.post} />}
             {source && (
               <p className="mt-8 flex gap-3 border-t border-border pt-5 text-sm text-muted-foreground">
                 <Link2 className="mt-0.5 size-4 shrink-0" aria-hidden />

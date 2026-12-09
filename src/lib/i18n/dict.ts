@@ -1201,6 +1201,11 @@ const bn = {
       coAuthors: "সহ-লেখক",
       originally: "প্রথম প্রকাশ",
       republished: "লেখকের অনুমতি নিয়ে পুনঃপ্রকাশিত",
+      series: "সিরিজ",
+      part: "পর্ব {n}",
+      partOf: "{total}টি পর্বের {n} নম্বর",
+      prevPart: "আগের পর্ব",
+      nextPart: "পরের পর্ব",
     },
     errors: {
       not_writer: "লিখতে হলে আগে লেখক হিসেবে অনুমোদন লাগবে।",
@@ -2422,6 +2427,11 @@ const en: Dict = {
       coAuthors: "Co-authors",
       originally: "First published",
       republished: "Republished with the author's permission",
+      series: "Series",
+      part: "Part {n}",
+      partOf: "Part {n} of {total}",
+      prevPart: "Previous part",
+      nextPart: "Next part",
     },
     errors: {
       not_writer: "You need writer approval before you can write.",

@@ -26,7 +26,8 @@ import { courseLessons } from "./course";
  */
 
 export const sectionKind = pgEnum("section_kind", ["knowledge", "resource", "quotes"]);
-export const publishStatus = pgEnum("publish_status", ["draft", "review", "published", "archived"]);
+// "scheduled": goes live by itself at published_at (lib/content/schedule.ts); never shown before.
+export const publishStatus = pgEnum("publish_status", ["draft", "review", "published", "archived", "scheduled"]);
 export const commentStatus = pgEnum("comment_status", ["visible", "hidden", "deleted"]);
 
 export const sections = pgTable("sections", {
@@ -94,6 +95,15 @@ export const posts = pgTable("posts", {
 /** original: written in this language · human: translated/reviewed by a person · ai_draft: machine draft, never auto-published · needs_review: the original changed since. */
 export const translationStatus = pgEnum("translation_status", ["original", "human", "ai_draft", "needs_review"]);
 
+/** A series: posts meant to be read in order ("Part 1, 2, 3"), in either language. */
+export const series = pgTable("series", {
+  id: uuid().primaryKey().defaultRandom(),
+  slug: text().notNull().unique(),
+  titleBn: text().notNull(),
+  titleEn: text(),
+  createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
+});
+
 export const articles = pgTable(
   "articles",
   {
@@ -130,11 +140,15 @@ export const articles = pgTable(
     // Republished writing (e.g. a Facebook post, with the author's permission): credit and link.
     sourceName: text(),
     sourceUrl: text(),
+    // Part of a series, at this position (1, 2, 3…).
+    seriesId: uuid().references(() => series.id, { onDelete: "set null" }),
+    seriesOrder: smallint(),
     createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
     updatedAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
   },
   (t) => [
     uniqueIndex().on(t.locale, t.slug),
+    index().on(t.seriesId, t.seriesOrder),
     uniqueIndex().on(t.postId, t.locale),
     index().on(t.authorId, t.status),
     index().on(t.sectionId, t.status, t.publishedAt),
