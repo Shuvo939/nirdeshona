@@ -20,6 +20,9 @@ export type ResultExtras = {
   rank: { rank: number; of: number; percentile: number } | null;
   leaders: LeaderRow[];
   avgPct: number | null;
+  bestPct: number | null;
+  /** Question id → % of students who got it right (only questions with enough answers). */
+  rates: Record<string, number>;
   retakeHref: string | null;
   loginHref: string;
   userId: string;
@@ -82,6 +85,17 @@ export function ExamResult({ locale, view, stems, parents, extras }: { locale: L
   const D = getDict(locale).dash.results;
   const no = (i: number) => (qs[i].partLabel ? `${formatNumber(i + 1, locale)}(${qs[i].partLabel})` : formatNumber(i + 1, locale));
 
+  // Results by topic (when the paper has two or more).
+  const topics = new Map<string, { n: number; got: number; max: number; right: number }>();
+  qs.forEach((q, i) => {
+    if (!q.topic) return;
+    const k = topics.get(q.topic) ?? { n: 0, got: 0, max: 0, right: 0 };
+    k.n++;
+    k.got += Math.max(0, q.score ?? 0);
+    k.max += q.marks;
+    if (outcomes[i] === "correct") k.right++;
+    topics.set(q.topic, k);
+  });
   // Results by question type.
   const types = new Map<string, { n: number; got: number; max: number }>();
   qs.forEach((q) => {
@@ -117,6 +131,7 @@ export function ExamResult({ locale, view, stems, parents, extras }: { locale: L
       correctText: isText && outcomes[i] !== "correct" ? (q.correctText ?? null) : null,
       feedback: q.feedback ?? null,
       explanation: q.explanation ?? null,
+      othersPct: extras.rates[q.id] ?? null,
       needsReview: q.status === "needs_review",
       matching:
         q.type === "matching"
@@ -307,6 +322,44 @@ export function ExamResult({ locale, view, stems, parents, extras }: { locale: L
             </span>
           </div>
 
+          {topics.size > 1 && (
+            <>
+              <h3 className="mt-6 text-lg text-brand-deep">{t.byTopic}</h3>
+              <div className="mt-3 overflow-x-auto">
+                <table className="w-full min-w-[20rem] text-sm">
+                  <thead>
+                    <tr className="text-left text-xs text-muted-foreground">
+                      <th className="py-1.5 pr-2 font-medium">{t.topic}</th>
+                      <th className="px-2 py-1.5 text-right font-medium">{t.correctCount}</th>
+                      <th className="px-2 py-1.5 text-right font-medium">{t.marks}</th>
+                      <th className="py-1.5 pl-2 text-right font-medium">%</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {[...topics.entries()]
+                      .sort((a, b) => a[1].got / (a[1].max || 1) - b[1].got / (b[1].max || 1))
+                      .map(([name, v]) => {
+                        const p = v.max > 0 ? Math.round((v.got / v.max) * 100) : 0;
+                        return (
+                          <tr key={name} className="border-t border-border">
+                            <td className="py-2 pr-2">{name}</td>
+                            <td className="px-2 py-2 text-right tabular-nums">
+                              {formatNumber(v.right, locale)}/{formatNumber(v.n, locale)}
+                            </td>
+                            <td className="px-2 py-2 text-right tabular-nums">
+                              {formatNumber(Math.round(v.got * 100) / 100, locale)}/{formatNumber(v.max, locale)}
+                            </td>
+                            <td className={cn("py-2 pl-2 text-right font-semibold tabular-nums", p >= 80 ? "text-success" : p >= 50 ? "" : "text-danger")}>{formatNumber(p, locale)}%</td>
+                          </tr>
+                        );
+                      })}
+                  </tbody>
+                </table>
+              </div>
+              <p className="mt-2 text-xs text-muted-foreground">{t.byTopicHint}</p>
+            </>
+          )}
+
           {types.size > 1 && (
             <>
               <h3 className="mt-6 text-lg text-brand-deep">{t.byType}</h3>
@@ -349,8 +402,15 @@ export function ExamResult({ locale, view, stems, parents, extras }: { locale: L
                     <div className="absolute inset-y-0 left-0 rounded-full bg-primary" style={{ width: `${pct}%` }} />
                     <div className="absolute -top-1 h-4 w-0.5 bg-accent" style={{ left: `${extras.avgPct}%` }} title={t.avgScore} />
                   </div>
-                  <p className="mt-2 text-xs text-muted-foreground">
-                    {t.avgScore}: {formatNumber(extras.avgPct, locale)}%
+                  <p className="mt-2 flex flex-wrap gap-x-3 text-xs text-muted-foreground">
+                    <span>
+                      {t.avgScore}: {formatNumber(extras.avgPct, locale)}%
+                    </span>
+                    {extras.bestPct !== null && (
+                      <span>
+                        {t.highestScore}: {formatNumber(extras.bestPct, locale)}%
+                      </span>
+                    )}
                   </p>
                 </div>
               )}
