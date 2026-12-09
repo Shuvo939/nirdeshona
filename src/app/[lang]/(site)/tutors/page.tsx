@@ -3,8 +3,8 @@ import { ArrowRight, BadgeCheck, Search, SlidersHorizontal, UserRoundPlus } from
 import { notFound, redirect } from "next/navigation";
 
 import { TutorCardView } from "@/components/tutors/tutor-card";
+import { TutorFrame } from "@/components/tutors/tutor-frame";
 import Link from "@/components/ui/link";
-import { PageHero } from "@/components/ui/page-hero";
 import { getSessionUser } from "@/lib/auth/session";
 import { formatNumber, isLocale, type Locale } from "@/lib/i18n/config";
 import { getDict, type Dict } from "@/lib/i18n/dict";
@@ -84,115 +84,112 @@ export default async function TutorsPage({ params, searchParams }: PageProps<"/[
     </Link>
   );
 
-  return (
+  const card = "rounded-3xl bg-card p-5 shadow-soft";
+  const right = (
     <>
-      <PageHero title={L.title} text={L.text} crumbs={[{ label: t.nav.home, href: href(lang, "/") }, { label: L.title }]}>
-        <form action={href(lang, "/tutors")} className="search-field mt-6 flex max-w-xl items-center gap-2 bg-card p-1.5 pl-4">
-          <Search className="size-5 shrink-0 text-muted-foreground" />
-          <input name="q" defaultValue={q ?? ""} placeholder={L.searchPh} aria-label={L.searchPh} maxLength={80} className="h-10 min-w-0 flex-1 bg-transparent text-[15px] outline-none" />
-          <button className="h-10 shrink-0 rounded-full bg-primary px-5 text-sm font-semibold text-primary-foreground">{L.search}</button>
-        </form>
-        {counts.tutors > 0 && (
-          <p className="mt-3 text-sm text-muted-foreground">
-            {L.stats.replace("{n}", formatNumber(counts.tutors, lang)).replace("{d}", formatNumber(counts.districts, lang))}
-          </p>
-        )}
-      </PageHero>
-
-      <div className="mx-auto grid max-w-7xl gap-6 px-4 py-8 lg:grid-cols-[17rem_minmax(0,1fr)] xl:grid-cols-[17rem_minmax(0,1fr)_18rem]">
-        <aside className="hidden lg:block">
-          <div className="sticky top-24 rounded-3xl bg-card p-5 shadow-soft">{filters}</div>
-        </aside>
-
-        <main className="flex min-w-0 flex-col gap-4">
-          <details className="group rounded-3xl bg-card shadow-soft lg:hidden">
-            <summary className="flex cursor-pointer list-none items-center gap-2 px-5 py-4 font-semibold">
-              <SlidersHorizontal className="size-4" />
-              {L.filters}
-              {active > 0 && <span className="rounded-full bg-primary px-2 py-0.5 text-xs text-primary-foreground">{formatNumber(active, lang)}</span>}
-            </summary>
-            <div className="border-t border-border px-5 py-4">{filters}</div>
-          </details>
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <h2 className="text-lg font-bold">{L.found.replace("{n}", formatNumber(total, lang))}</h2>
-            <nav className="flex gap-1 text-sm" aria-label={L.sort}>
-              {(["rank", "new", "fee"] as const).map((s) => (
-                <Link key={s} href={qs({ sort: s, page: null })} aria-current={f.sort === s ? "page" : undefined} className={cn("rounded-full px-3 py-1.5 font-semibold transition", f.sort === s ? "bg-foreground text-background" : "text-muted-foreground hover:bg-muted")}>
-                  {L.sorts[s]}
-                </Link>
-              ))}
-            </nav>
-          </div>
-
-          {rows.length ? (
-            <div className="grid gap-4 md:grid-cols-2">
-              {rows.map((r) => (
-                <TutorCardView key={r.userId} t={r} locale={lang} L={L} levelNames={names} />
-              ))}
-            </div>
-          ) : (
-            <div className="rounded-3xl bg-card p-8 text-center shadow-soft">
-              <p className="font-semibold">{filtered ? L.none : L.empty}</p>
-              {!filtered && (
-                <div className="mt-4 flex flex-wrap justify-center gap-2">
-                  <Link href={href(lang, "/tutors/join")} className="inline-flex h-10 items-center rounded-full bg-primary px-5 text-sm font-semibold text-primary-foreground">
-                    {L.become}
-                  </Link>
-                  <Link href={href(lang, "/tuition/new")} className="inline-flex h-10 items-center rounded-full border border-border px-5 text-sm font-semibold">
-                    {t.tuition.post}
-                  </Link>
-                </div>
-              )}
-              {filtered && (
-                <p className="mt-1 text-sm text-muted-foreground">
-                  {L.noneHint}{" "}
-                  <Link href={href(lang, "/tutors")} className="font-semibold text-foreground underline underline-offset-4">
-                    {L.clear}
-                  </Link>
-                </p>
-              )}
-            </div>
-          )}
-
-          <div className="xl:hidden">{join}</div>
-
-          {(page > 1 || page * PER_PAGE < total) && (
-            <div className="flex justify-center gap-2">
-              {page > 1 && (
-                <Link href={qs({ page: page - 1 > 1 ? page - 1 : null })} className="rounded-full border border-border px-5 py-2.5 text-sm font-semibold hover:bg-muted">
-                  ←
-                </Link>
-              )}
-              {page * PER_PAGE < total && (
-                <Link href={qs({ page: page + 1 })} className="rounded-full border border-border px-5 py-2.5 text-sm font-semibold hover:bg-muted">
-                  {L.more} →
-                </Link>
-              )}
-            </div>
-          )}
-        </main>
-
-        <aside className="hidden flex-col gap-4 xl:flex">
-          {join}
-          <section className="rounded-3xl bg-card p-5 shadow-soft">
-            <h2 className="font-bold">{L.howTitle}</h2>
-            <ol className="mt-3 flex flex-col gap-3 text-sm">
-              {L.how.map((s, i) => (
-                <li key={s} className="flex gap-3">
-                  <span className="grid size-6 shrink-0 place-items-center rounded-full bg-muted text-xs font-bold">{formatNumber(i + 1, lang)}</span>
-                  <span className="text-muted-foreground">{s}</span>
-                </li>
-              ))}
-            </ol>
-          </section>
-          <Link href={href(lang, "/tuition/new")} className="rounded-3xl bg-card p-5 shadow-soft transition hover:shadow-hover">
-            <span className="block font-semibold">{t.tuition.post}</span>
-            <span className="mt-0.5 block text-sm text-muted-foreground">{t.tuition.postText}</span>
-          </Link>
-          <p className="rounded-3xl bg-warning-soft p-4 text-sm leading-relaxed">{L.safety}</p>
-        </aside>
-      </div>
+      {join}
+      <section className={card}>
+        <h2 className="font-bold">{L.howTitle}</h2>
+        <ol className="mt-3 flex flex-col gap-3 text-sm">
+          {L.how.map((s, i) => (
+            <li key={s} className="flex gap-3">
+              <span className="grid size-6 shrink-0 place-items-center rounded-full bg-muted text-xs font-bold">{formatNumber(i + 1, lang)}</span>
+              <span className="text-muted-foreground">{s}</span>
+            </li>
+          ))}
+        </ol>
+      </section>
+      <Link href={href(lang, "/tuition/new")} className={cn(card, "transition hover:shadow-hover")}>
+        <span className="block font-semibold">{t.tuition.post}</span>
+        <span className="mt-0.5 block text-sm text-muted-foreground">{t.tuition.postText}</span>
+      </Link>
+      <p className="rounded-3xl bg-warning-soft p-4 text-sm leading-relaxed">{L.safety}</p>
     </>
+  );
+
+  return (
+    <TutorFrame locale={lang} active="tutors" left={<div className="rounded-3xl bg-card p-4 shadow-soft">{filters}</div>} right={right}>
+      <h1 className="sr-only">{L.title}</h1>
+      <form action={href(lang, "/tutors")} className="search-field flex items-center gap-2 bg-card p-1.5 pl-4 shadow-soft">
+        <Search className="size-5 shrink-0 text-muted-foreground" />
+        <input name="q" defaultValue={q ?? ""} placeholder={L.searchPh} aria-label={L.searchPh} maxLength={80} className="h-10 min-w-0 flex-1 bg-transparent text-[15px] outline-none" />
+        <button className="h-10 shrink-0 rounded-full bg-primary px-5 text-sm font-semibold text-primary-foreground">{L.search}</button>
+      </form>
+
+      <details className="group rounded-3xl bg-card shadow-soft lg:hidden">
+        <summary className="flex cursor-pointer list-none items-center gap-2 px-5 py-4 font-semibold">
+          <SlidersHorizontal className="size-4" />
+          {L.filters}
+          {active > 0 && <span className="rounded-full bg-primary px-2 py-0.5 text-xs text-primary-foreground">{formatNumber(active, lang)}</span>}
+        </summary>
+        <div className="border-t border-border px-5 py-4">{filters}</div>
+      </details>
+
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <h2 className="text-lg font-bold">{L.found.replace("{n}", formatNumber(total, lang))}</h2>
+          {counts.tutors > 0 && (
+            <p className="text-xs text-muted-foreground">
+              {L.stats.replace("{n}", formatNumber(counts.tutors, lang)).replace("{d}", formatNumber(counts.districts, lang))}
+            </p>
+          )}
+        </div>
+        <nav className="flex gap-1 text-sm" aria-label={L.sort}>
+          {(["rank", "new", "fee"] as const).map((s) => (
+            <Link key={s} href={qs({ sort: s, page: null })} aria-current={f.sort === s ? "page" : undefined} className={cn("rounded-full px-3 py-1.5 font-semibold transition", f.sort === s ? "bg-foreground text-background" : "text-muted-foreground hover:bg-muted")}>
+              {L.sorts[s]}
+            </Link>
+          ))}
+        </nav>
+      </div>
+
+      {rows.length ? (
+        <div className="grid gap-4 sm:grid-cols-2">
+          {rows.map((r) => (
+            <TutorCardView key={r.userId} t={r} locale={lang} L={L} levelNames={names} />
+          ))}
+        </div>
+      ) : (
+        <div className="rounded-3xl bg-card p-8 text-center shadow-soft">
+          <p className="font-semibold">{filtered ? L.none : L.empty}</p>
+          {!filtered && (
+            <div className="mt-4 flex flex-wrap justify-center gap-2">
+              <Link href={href(lang, "/tutors/join")} className="inline-flex h-10 items-center rounded-full bg-primary px-5 text-sm font-semibold text-primary-foreground">
+                {L.become}
+              </Link>
+              <Link href={href(lang, "/tuition/new")} className="inline-flex h-10 items-center rounded-full border border-border px-5 text-sm font-semibold">
+                {t.tuition.post}
+              </Link>
+            </div>
+          )}
+          {filtered && (
+            <p className="mt-1 text-sm text-muted-foreground">
+              {L.noneHint}{" "}
+              <Link href={href(lang, "/tutors")} className="font-semibold text-foreground underline underline-offset-4">
+                {L.clear}
+              </Link>
+            </p>
+          )}
+        </div>
+      )}
+
+      {(page > 1 || page * PER_PAGE < total) && (
+        <div className="flex justify-center gap-2">
+          {page > 1 && (
+            <Link href={qs({ page: page - 1 > 1 ? page - 1 : null })} className="rounded-full border border-border px-5 py-2.5 text-sm font-semibold hover:bg-muted">
+              ←
+            </Link>
+          )}
+          {page * PER_PAGE < total && (
+            <Link href={qs({ page: page + 1 })} className="rounded-full border border-border px-5 py-2.5 text-sm font-semibold hover:bg-muted">
+              {L.more} →
+            </Link>
+          )}
+        </div>
+      )}
+
+      <div className="flex flex-col gap-4 xl:hidden">{right}</div>
+    </TutorFrame>
   );
 }
 

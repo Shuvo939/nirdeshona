@@ -742,6 +742,7 @@ const bn = {
   },
   tutors: {
     title: "নির্দেশনা টিউটর",
+    findTutors: "টিউটর খুঁজুন",
     text: "যাচাই করা শিক্ষক খুঁজুন — বিষয়, শ্রেণি, এলাকা আর বেতন মিলিয়ে।",
     navDesc: "যাচাই করা হোম ও অনলাইন টিউটর",
     searchPh: "নাম, বিষয় বা এলাকা — বা টিউটর কোড (NT48213)",
@@ -2648,6 +2649,7 @@ const en: Dict = {
   },
   tutors: {
     title: "Nirdeshona Tutors",
+    findTutors: "Find tutors",
     text: "Find verified teachers by subject, class, area and fee.",
     navDesc: "Verified home and online tutors",
     searchPh: "Name, subject or area — or a tutor code (NT48213)",

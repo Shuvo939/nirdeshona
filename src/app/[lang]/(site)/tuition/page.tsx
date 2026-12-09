@@ -3,8 +3,8 @@ import { ArrowRight, BadgeCheck, NotebookPen, SlidersHorizontal } from "lucide-r
 import { notFound } from "next/navigation";
 
 import { TuitionCardView } from "@/components/tutors/tuition-card";
+import { TutorFrame } from "@/components/tutors/tutor-frame";
 import Link from "@/components/ui/link";
-import { PageHero } from "@/components/ui/page-hero";
 import { getSessionUser } from "@/lib/auth/session";
 import { formatNumber, isLocale, type Locale } from "@/lib/i18n/config";
 import { getDict, type Dict } from "@/lib/i18n/dict";
@@ -93,81 +93,63 @@ export default async function TuitionPage({ params, searchParams }: PageProps<"/
   );
 
   return (
-    <>
-      <PageHero title={L.title} text={L.text} crumbs={[{ label: t.nav.home, href: href(lang, "/") }, { label: L.title }]}>
-        <div className="mt-6 flex flex-wrap gap-2">
-          <Link href={href(lang, "/tuition/new")} className="inline-flex h-11 items-center gap-2 rounded-full bg-primary px-5 text-sm font-semibold text-primary-foreground">
-            <NotebookPen className="size-4" />
-            {L.post}
-          </Link>
-          <Link href={href(lang, "/tutors")} className="inline-flex h-11 items-center rounded-full border border-border bg-card px-5 text-sm font-semibold">
-            {t.tutors.title}
-          </Link>
-        </div>
-      </PageHero>
-
-      <div className="mx-auto grid max-w-7xl gap-6 px-4 py-8 lg:grid-cols-[17rem_minmax(0,1fr)] xl:grid-cols-[17rem_minmax(0,1fr)_18rem]">
-        <aside className="hidden lg:block">
-          <div className="sticky top-24 rounded-3xl bg-card p-5 shadow-soft">{filters}</div>
-        </aside>
-        <main className="flex min-w-0 flex-col gap-4">
-          <details className="rounded-3xl bg-card shadow-soft lg:hidden">
-            <summary className="flex cursor-pointer list-none items-center gap-2 px-5 py-4 font-semibold">
-              <SlidersHorizontal className="size-4" />
-              {L.filters}
-              {active > 0 && <span className="rounded-full bg-primary px-2 py-0.5 text-xs text-primary-foreground">{formatNumber(active, lang)}</span>}
-            </summary>
-            <div className="border-t border-border px-5 py-4">{filters}</div>
-          </details>
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <h2 className="text-lg font-bold">{L.found.replace("{n}", formatNumber(total, lang))}</h2>
-            <nav className="flex gap-1 text-sm">
-              {(["new", "salary"] as const).map((s) => (
-                <Link key={s} href={qs({ sort: s, page: null })} aria-current={f.sort === s ? "page" : undefined} className={cn("rounded-full px-3 py-1.5 font-semibold transition", f.sort === s ? "bg-foreground text-background" : "text-muted-foreground hover:bg-muted")}>
-                  {L.sorts[s]}
-                </Link>
-              ))}
-            </nav>
-          </div>
-          {rows.length ? (
-            <div className="grid gap-4 md:grid-cols-2">
-              {rows.map((p) => (
-                <TuitionCardView key={p.id} p={p} locale={lang} L={L} levelNames={names} />
-              ))}
-            </div>
-          ) : (
-            <div className="rounded-3xl bg-card p-8 text-center shadow-soft">
-              <p className="font-semibold">{active ? L.none : L.empty}</p>
-              {active > 0 ? (
-                <Link href={href(lang, "/tuition")} className="mt-2 inline-block text-sm font-semibold underline underline-offset-4">
-                  {L.clear}
-                </Link>
-              ) : (
-                <Link href={href(lang, "/tuition/new")} className="mt-4 inline-flex h-10 items-center rounded-full bg-primary px-5 text-sm font-semibold text-primary-foreground">
-                  {L.post}
-                </Link>
-              )}
-            </div>
-          )}
-          {(page > 1 || page * PER_PAGE < total) && (
-            <div className="flex justify-center gap-2">
-              {page > 1 && (
-                <Link href={qs({ page: page - 1 > 1 ? page - 1 : null })} className="rounded-full border border-border px-5 py-2.5 text-sm font-semibold hover:bg-muted">
-                  ←
-                </Link>
-              )}
-              {page * PER_PAGE < total && (
-                <Link href={qs({ page: page + 1 })} className="rounded-full border border-border px-5 py-2.5 text-sm font-semibold hover:bg-muted">
-                  {t.tutors.more} →
-                </Link>
-              )}
-            </div>
-          )}
-          <div className="flex flex-col gap-4 xl:hidden">{side}</div>
-        </main>
-        <aside className="hidden flex-col gap-4 xl:flex">{side}</aside>
+    <TutorFrame locale={lang} active="tuition" left={<div className="rounded-3xl bg-card p-4 shadow-soft">{filters}</div>} right={side}>
+      <h1 className="sr-only">{L.title}</h1>
+      <p className="text-sm text-muted-foreground">{L.text}</p>
+      <details className="rounded-3xl bg-card shadow-soft lg:hidden">
+        <summary className="flex cursor-pointer list-none items-center gap-2 px-5 py-4 font-semibold">
+          <SlidersHorizontal className="size-4" />
+          {L.filters}
+          {active > 0 && <span className="rounded-full bg-primary px-2 py-0.5 text-xs text-primary-foreground">{formatNumber(active, lang)}</span>}
+        </summary>
+        <div className="border-t border-border px-5 py-4">{filters}</div>
+      </details>
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h2 className="text-lg font-bold">{L.found.replace("{n}", formatNumber(total, lang))}</h2>
+        <nav className="flex gap-1 text-sm">
+          {(["new", "salary"] as const).map((s) => (
+            <Link key={s} href={qs({ sort: s, page: null })} aria-current={f.sort === s ? "page" : undefined} className={cn("rounded-full px-3 py-1.5 font-semibold transition", f.sort === s ? "bg-foreground text-background" : "text-muted-foreground hover:bg-muted")}>
+              {L.sorts[s]}
+            </Link>
+          ))}
+        </nav>
       </div>
-    </>
+      {rows.length ? (
+        <div className="grid gap-4 sm:grid-cols-2">
+          {rows.map((p) => (
+            <TuitionCardView key={p.id} p={p} locale={lang} L={L} levelNames={names} />
+          ))}
+        </div>
+      ) : (
+        <div className="rounded-3xl bg-card p-8 text-center shadow-soft">
+          <p className="font-semibold">{active ? L.none : L.empty}</p>
+          {active > 0 ? (
+            <Link href={href(lang, "/tuition")} className="mt-2 inline-block text-sm font-semibold underline underline-offset-4">
+              {L.clear}
+            </Link>
+          ) : (
+            <Link href={href(lang, "/tuition/new")} className="mt-4 inline-flex h-10 items-center rounded-full bg-primary px-5 text-sm font-semibold text-primary-foreground">
+              {L.post}
+            </Link>
+          )}
+        </div>
+      )}
+      {(page > 1 || page * PER_PAGE < total) && (
+        <div className="flex justify-center gap-2">
+          {page > 1 && (
+            <Link href={qs({ page: page - 1 > 1 ? page - 1 : null })} className="rounded-full border border-border px-5 py-2.5 text-sm font-semibold hover:bg-muted">
+              ←
+            </Link>
+          )}
+          {page * PER_PAGE < total && (
+            <Link href={qs({ page: page + 1 })} className="rounded-full border border-border px-5 py-2.5 text-sm font-semibold hover:bg-muted">
+              {t.tutors.more} →
+            </Link>
+          )}
+        </div>
+      )}
+      <div className="flex flex-col gap-4 xl:hidden">{side}</div>
+    </TutorFrame>
   );
 }
 
