@@ -1,4 +1,4 @@
-import { Bookmark, ClipboardCheck, GraduationCap, LayoutDashboard, NotebookPen, Trophy } from "lucide-react";
+import { Bookmark, ClipboardCheck, GraduationCap, LayoutDashboard, NotebookPen, Trophy, Repeat } from "lucide-react";
 import type { ReactNode } from "react";
 
 import Link from "@/components/ui/link";
@@ -53,6 +53,9 @@ export function CommunityFrame({ locale, left, right, children, className }: { l
           </Link>
           <Link href={href(locale, "/exams")} className={quiet}>
             <ClipboardCheck className="size-4" /> {S.exams}
+          </Link>
+          <Link href={href(locale, "/study")} className={quiet}>
+            <Repeat className="size-4" /> {t.study.title}
           </Link>
           <Link href={href(locale, "/leaderboard")} className={quiet}>
             <Trophy className="size-4" /> {S.leaderboard}

@@ -46,9 +46,11 @@ export function PracticeRunner({
   questions: initial,
   locale,
   t,
-  q: L,
+  q: quiz,
   onExit,
   onNewSet,
+  checkUrl = "/api/exams/practice/check",
+  labels,
 }: {
   questions: PracticeQ[];
   locale: Locale;
@@ -56,7 +58,12 @@ export function PracticeRunner({
   q: Dict["quiz"];
   onExit: () => void;
   onNewSet: () => void;
+  /** Where each answer is checked (revision uses its own route, which also moves the card). */
+  checkUrl?: string;
+  /** Overrides for a few labels (revision: "saved", "back", "more due"). */
+  labels?: Partial<Dict["quiz"]>;
 }) {
+  const L = { ...quiz, ...labels };
   const bn = locale === "bn";
   const n = (v: number) => formatNumber(v, locale);
   const [questions, setQuestions] = useState(initial);
@@ -85,7 +92,7 @@ export function PracticeRunner({
     if (!cur || res || checking || isEmpty(response)) return;
     setChecking(true);
     setError(null);
-    const r = await fetch("/api/exams/practice/check", {
+    const r = await fetch(checkUrl, {
       method: "POST",
       headers: { "content-type": "application/json" },
       body: JSON.stringify({ questionId: cur.id, response }),
@@ -97,7 +104,7 @@ export function PracticeRunner({
       return;
     }
     setResults((m) => ({ ...m, [cur.id]: { response, check: data, skipped: false } }));
-  }, [cur, res, checking, response, t.notOpen]);
+  }, [cur, res, checking, response, t.notOpen, checkUrl]);
 
   const next = useCallback(() => {
     if (i + 1 >= questions.length) {

@@ -33,6 +33,7 @@ export async function Footer({ locale }: { locale: Locale }) {
   explore.push(
     { href: "/exams", label: t.nav.exams },
     { href: "/courses", label: t.nav.courses },
+    { href: "/study", label: t.study.title },
   );
 
   const help = [
