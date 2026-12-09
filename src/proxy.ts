@@ -20,11 +20,14 @@ export function proxy(request: NextRequest) {
   const first = pathname.split("/")[1];
 
   if (isLocale(first)) {
-    const response = NextResponse.next();
+    const signedIn = hasSessionCookie((n) => request.cookies.get(n)?.value);
+    // A member's home: /bn shows their own page (the URL stays); ?view=public shows the public one.
+    // The edge never caches /bn for a session (ANON_EDGE in cf-worker-entry.mjs).
+    const home = signedIn && /^\/(?:bn|en)\/?$/.test(pathname) && request.nextUrl.searchParams.get("view") !== "public";
+    const response = home ? NextResponse.rewrite(new URL(`/${first}/me`, request.url)) : NextResponse.next();
     if (request.cookies.get(LOCALE_COOKIE)?.value !== first) {
       response.cookies.set(LOCALE_COOKIE, first, { path: "/", sameSite: "lax", maxAge: 60 * 60 * 24 * 365 });
     }
-    const signedIn = hasSessionCookie((n) => request.cookies.get(n)?.value);
     const hinted = !!request.cookies.get(ACCOUNT_HINT_COOKIE)?.value;
     if (signedIn && !hinted) response.cookies.set(ACCOUNT_HINT_COOKIE, "1", { path: "/", sameSite: "lax", maxAge: 60 * 60 * 24 * 30 });
     if (!signedIn && hinted) response.cookies.delete(ACCOUNT_HINT_COOKIE);

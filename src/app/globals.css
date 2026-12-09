@@ -486,6 +486,9 @@ html[lang="en"] :is(h1, h2, h3, .font-display) {
 html[data-account="in"] .acct-skel {
   display: inline-flex;
 }
+html[data-account="in"] .guest-only {
+  display: none;
+}
 html[data-account="in"] .acct-out {
   display: none;
 }

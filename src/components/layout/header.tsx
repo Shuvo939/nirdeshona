@@ -1,3 +1,5 @@
+import { Menu } from "lucide-react";
+
 import Link from "@/components/ui/link";
 
 import { SearchButton, SearchDialog } from "@/components/search/search-dialog";
@@ -12,6 +14,7 @@ import { BrandLogo } from "./brand";
 import { DesktopNav, type LinkItem, type NavItem } from "./desktop-nav";
 import { HeaderAccount } from "./header-account";
 import { LangSwitch } from "./lang-switch";
+import { MemberTabBar } from "./member-tab-bar";
 import { MobileMenu, type DrawerSection } from "./mobile-menu";
 import { NavProgress } from "./nav-progress";
 
@@ -220,5 +223,38 @@ export async function Header({ locale }: { locale: Locale }) {
       </header>
       <SearchDialog locale={locale} labels={searchLabels} quick={quickLinks} />
     </>
+  );
+}
+
+/** Phones, signed in: the bottom tab bar of the main site (rendered after the footer). */
+export async function SiteTabBar({ locale }: { locale: Locale }) {
+  const { t, topics, resources, feed, tools, mobileLabels } = await headerKit(locale);
+  const M = t.me.nav;
+  return (
+    <MemberTabBar
+      locale={locale}
+      labels={{ home: M.home, exams: M.exams, review: M.review, feed: M.feed }}
+      menu={
+        <MobileMenu
+          locale={locale}
+          sections={topics}
+          resources={resources}
+          feed={feed}
+          tools={tools}
+          loginHref={href(locale, "/login")}
+          signupHref={href(locale, "/signup")}
+          labels={mobileLabels}
+          trigger={{
+            className: "flex flex-col items-center justify-center gap-0.5 text-[11px] font-semibold text-muted-foreground",
+            content: (
+              <>
+                <Menu className="size-[23px]" strokeWidth={1.9} />
+                {M.menu}
+              </>
+            ),
+          }}
+        />
+      }
+    />
   );
 }

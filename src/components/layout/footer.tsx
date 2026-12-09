@@ -55,7 +55,8 @@ export async function Footer({ locale }: { locale: Locale }) {
 
   return (
     <footer className="dark mt-10 bg-background text-foreground sm:mt-12 print:hidden">
-      <div className="mx-auto max-w-7xl px-4 pt-12 sm:pt-16">
+      {/* The sign-up card is for guests; members get a quieter footer. */}
+      <div className="guest-only mx-auto max-w-7xl px-4 pt-12 sm:pt-16">
         <div className="relative overflow-hidden rounded-[1.4rem] border border-border bg-gradient-to-br from-card to-background p-7 sm:p-10">
           <div aria-hidden className="grid-fade opacity-60" />
           <div aria-hidden className="orbit -right-24 -top-24 size-72" />
