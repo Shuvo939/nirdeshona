@@ -1,7 +1,9 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 
-import { feedPosts, toFeedPost } from "@/lib/blog/feed";
+import { getSessionUser } from "@/lib/auth/session";
+import { feedByIds, feedCandidates, feedPosts, toFeedPost, viewerSignals } from "@/lib/blog/feed";
+import { rankFeed, type RankSignals } from "@/lib/blog/rank";
 import { BLOG_SECTION } from "@/lib/blog/rules";
 import { getCategories, getSection } from "@/lib/content/queries";
 
@@ -13,18 +15,84 @@ const Query = z.object({
   offset: z.coerce.number().int().min(0).max(2000).default(0),
 });
 
-/** Public, read-only page of the blog feed (tabs, topic filter and "more" on the blog page). */
+async function sectionAndCat(cat?: string) {
+  const section = await getSection(BLOG_SECTION);
+  if (!section) return null;
+  const categoryId = cat ? ((await getCategories(section.id)).find((c) => c.slug === cat)?.id ?? null) : null;
+  if (cat && !categoryId) return null;
+  return { section, categoryId };
+}
+
+/** Public, read-only page of the blog feed (Latest and Popular tabs). */
 export async function GET(req: Request) {
   const q = Query.safeParse(Object.fromEntries(new URL(req.url).searchParams));
   if (!q.success) return NextResponse.json({ error: "bad_request" }, { status: 400 });
   const { locale, sort, cat, offset } = q.data;
-  const section = await getSection(BLOG_SECTION);
-  if (!section) return NextResponse.json({ items: [], more: false });
-  const categoryId = cat ? ((await getCategories(section.id)).find((c) => c.slug === cat)?.id ?? null) : null;
-  if (cat && !categoryId) return NextResponse.json({ items: [], more: false });
-  const rows = await feedPosts({ locale, sectionId: section.id, sort, categoryId, limit: PAGE + 1, offset });
+  const sc = await sectionAndCat(cat);
+  if (!sc) return NextResponse.json({ items: [], more: false });
+  const rows = await feedPosts({ locale, sectionId: sc.section.id, sort, categoryId: sc.categoryId, limit: PAGE + 1, offset });
   return NextResponse.json(
     { items: rows.slice(0, PAGE).map((r) => toFeedPost(r, locale)), more: rows.length > PAGE },
     { headers: { "Cache-Control": "public, max-age=30, s-maxage=60" } },
   );
+}
+
+const id = z.uuid();
+const weights = z.record(z.string().max(120), z.number().finite().min(0).max(1e13));
+const Body = z.object({
+  locale: z.enum(["bn", "en"]),
+  cat: z.string().max(80).optional(),
+  offset: z.number().int().min(0).max(2000).default(0),
+  seed: z.string().regex(/^[a-z0-9]{1,16}$/),
+  signals: z
+    .object({
+      read: weights.optional(),
+      seen: weights.optional(),
+      hidden: z.array(id).max(400).optional(),
+      cats: weights.optional(),
+      authors: weights.optional(),
+      less: weights.optional(),
+    })
+    .default({}),
+});
+
+const merge = (a: Record<string, number> = {}, b: Record<string, number> = {}) => {
+  const out = { ...a };
+  for (const [k, v] of Object.entries(b)) out[k] = (out[k] ?? 0) + v;
+  return out;
+};
+
+/**
+ * "For you": ranks the feed for this reader from the history their browser sends, plus their
+ * reactions, saves and comments when signed in. Personal, so never cached.
+ */
+export async function POST(req: Request) {
+  const raw = await req.text();
+  if (raw.length > 60_000) return NextResponse.json({ error: "too_large" }, { status: 413 });
+  let json: unknown;
+  try {
+    json = JSON.parse(raw);
+  } catch {
+    return NextResponse.json({ error: "bad_request" }, { status: 400 });
+  }
+  const b = Body.safeParse(json);
+  if (!b.success) return NextResponse.json({ error: "bad_request" }, { status: 400 });
+  const { locale, cat, offset, seed } = b.data;
+  const sc = await sectionAndCat(cat);
+  if (!sc) return NextResponse.json({ items: [], more: false }, { headers: { "Cache-Control": "private, no-store" } });
+
+  const user = await getSessionUser().catch(() => null);
+  const [cands, mine] = await Promise.all([feedCandidates(locale, sc.section.id, sc.categoryId), user ? viewerSignals(user.id, sc.section.id).catch((): RankSignals => ({})) : Promise.resolve({} as RankSignals)]);
+  const s = b.data.signals;
+  const signals: RankSignals = {
+    read: merge(s.read, mine.read),
+    seen: s.seen,
+    hidden: s.hidden,
+    cats: merge(s.cats, mine.cats),
+    authors: merge(s.authors, mine.authors),
+    less: s.less,
+  };
+  const order = rankFeed(cands, signals, { now: Date.now(), seed });
+  const page = await feedByIds(order.slice(offset, offset + PAGE));
+  return NextResponse.json({ items: page.map((r) => toFeedPost(r, locale)), more: order.length > offset + PAGE }, { headers: { "Cache-Control": "private, no-store" } });
 }

@@ -1,10 +1,14 @@
 import "server-only";
 
-import { and, desc, eq, sql } from "drizzle-orm";
+import { and, desc, eq, inArray, sql } from "drizzle-orm";
 
 import { shownIn } from "@/lib/content/queries";
 import { db } from "@/lib/db";
-import { articles, categories, sections, users } from "@/lib/db/schema";
+import { articleReactions, articles, bookmarks, categories, comments, sections, users } from "@/lib/db/schema";
+import { publicUrl } from "@/lib/storage/url";
+
+import { postImages, postPreview } from "./media";
+import type { RankCandidate, RankSignals } from "./rank";
 import type { Locale } from "@/lib/i18n/config";
 
 /*
@@ -34,10 +38,15 @@ export type FeedItem = {
   authorUsername: string | null;
   reactions: number;
   comments: number;
+  saves?: number;
+  /** Only on feed pages (for pictures and the preview). */
+  body?: string;
 };
 
 const reactionsOf = sql<number>`(select count(distinct ar.user_id)::int from article_reactions ar where ar.article_id = ${articles.id})`;
 const commentsOf = sql<number>`(select count(*)::int from comments c where c.article_id = ${articles.id} and c.status = 'visible')`;
+
+const savesOf = sql<number>`(select count(*)::int from bookmarks b where b.article_id = ${articles.id})`;
 
 const feedCols = {
   id: articles.id,
@@ -61,6 +70,9 @@ const feedCols = {
   comments: commentsOf,
 };
 
+/** Feed cards also carry the body (pictures and preview are taken from it) and the save count. */
+const cardCols = { ...feedCols, body: articles.body, saves: savesOf };
+
 /** One page of the feed (offset paging; the page asks for one extra row to know if there is more). */
 export async function feedPosts(opts: { locale: Locale; sectionId: string; sort: FeedSort; categoryId?: string | null; limit: number; offset?: number }): Promise<FeedItem[]> {
   const order =
@@ -69,7 +81,7 @@ export async function feedPosts(opts: { locale: Locale; sectionId: string; sort:
         [desc(sql`(${articles.views} + 8 * ${reactionsOf} + 12 * ${commentsOf}) / power(extract(epoch from (now() - ${articles.publishedAt})) / 86400 + 2, 0.6)`), desc(articles.publishedAt)]
       : [desc(articles.publishedAt)];
   return (await db
-    .select(feedCols)
+    .select(cardCols)
     .from(articles)
     .innerJoin(sections, eq(sections.id, articles.sectionId))
     .leftJoin(categories, eq(categories.id, articles.categoryId))
@@ -120,6 +132,65 @@ export async function moreByAuthor(locale: Locale, authorId: string, exceptId: s
     .limit(limit)) as FeedItem[];
 }
 
+/** Every published post that can appear in the feed, with just what ranking needs (newest 400). */
+export async function feedCandidates(locale: Locale, sectionId: string, categoryId?: string | null): Promise<RankCandidate[]> {
+  return db
+    .select({
+      id: articles.id,
+      categorySlug: categories.slug,
+      authorId: articles.authorId,
+      publishedAt: articles.publishedAt,
+      views: articles.views,
+      reactions: reactionsOf,
+      comments: commentsOf,
+      saves: savesOf,
+    })
+    .from(articles)
+    .leftJoin(categories, eq(categories.id, articles.categoryId))
+    .where(and(eq(articles.sectionId, sectionId), eq(articles.status, "published"), shownIn(locale), categoryId ? eq(articles.categoryId, categoryId) : undefined))
+    .orderBy(desc(articles.publishedAt))
+    .limit(400);
+}
+
+/** Full feed cards for these ids, in the given order. */
+export async function feedByIds(ids: string[]): Promise<FeedItem[]> {
+  if (ids.length === 0) return [];
+  const rows = (await db
+    .select(cardCols)
+    .from(articles)
+    .innerJoin(sections, eq(sections.id, articles.sectionId))
+    .leftJoin(categories, eq(categories.id, articles.categoryId))
+    .leftJoin(users, eq(users.id, articles.authorId))
+    .where(inArray(articles.id, ids))) as FeedItem[];
+  const by = new Map(rows.map((r) => [r.id, r]));
+  return ids.map((id) => by.get(id)).filter((r): r is FeedItem => !!r);
+}
+
+/**
+ * What a signed-in reader has shown interest in on the blog: reactions, saves and comments count
+ * towards a post's topic and writer, and those posts count as read.
+ */
+export async function viewerSignals(userId: string, sectionId: string): Promise<RankSignals> {
+  const rows = await db.execute<{ id: string; cat: string | null; author: string | null; w: number }>(sql`
+    select a.id, c.slug as cat, a.author_id as author, sum(x.w)::int as w
+    from (
+      select ${articleReactions.articleId} as article_id, 3 as w from ${articleReactions} where ${articleReactions.userId} = ${userId}
+      union all select ${bookmarks.articleId}, 4 from ${bookmarks} where ${bookmarks.userId} = ${userId}
+      union all select ${comments.articleId}, 4 from ${comments} where ${comments.userId} = ${userId} and ${comments.articleId} is not null
+    ) x
+    join ${articles} a on a.id = x.article_id and a.section_id = ${sectionId}
+    left join ${categories} c on c.id = a.category_id
+    group by a.id, c.slug, a.author_id
+    limit 500`);
+  const s: Required<Pick<RankSignals, "read" | "cats" | "authors">> = { read: {}, cats: {}, authors: {} };
+  for (const r of rows) {
+    s.read[r.id] = 1;
+    if (r.cat) s.cats[r.cat] = (s.cats[r.cat] ?? 0) + r.w;
+    if (r.author) s.authors[r.author] = (s.authors[r.author] ?? 0) + r.w;
+  }
+  return s;
+}
+
 /** Plain object for the browser (see components/blog/feed-card.tsx `FeedPost`). */
 export function toFeedPost(i: FeedItem, locale: Locale) {
   return {
@@ -138,5 +209,8 @@ export function toFeedPost(i: FeedItem, locale: Locale) {
     author: i.authorId && i.authorName ? { id: i.authorId, name: i.authorName, image: i.authorImage, username: i.authorUsername } : null,
     reactions: i.reactions,
     comments: i.comments,
+    saves: i.saves ?? 0,
+    images: i.body !== undefined ? postImages(i.body, publicUrl(i.coverKey)) : [],
+    preview: i.body !== undefined ? postPreview(i.body) : (i.excerpt ?? ""),
   };
 }

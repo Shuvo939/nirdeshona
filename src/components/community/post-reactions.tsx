@@ -42,7 +42,19 @@ export function PostReactions({
   locale,
   loginHref,
   labels,
+  onComment,
+  onEngage,
+  shareUrl,
+  lazy,
 }: {
+  /** Feed cards: open the comments in place instead of scrolling to the page's thread. */
+  onComment?: () => void;
+  /** Called after the reader reacts (feed personalisation). */
+  onEngage?: () => void;
+  /** The post's address (feed cards share their post, not the page they sit on). */
+  shareUrl?: string;
+  /** Load live counts only once the bar comes near the screen (long feeds). */
+  lazy?: boolean;
   articleId: string;
   initial: { counts: Counts; mine: Reaction | null };
   commentTotal: number;
@@ -65,26 +77,46 @@ export function PostReactions({
   const busy = useRef(false);
 
   // The cached page carries public counts; the live numbers and the viewer's own reaction load here.
+  const root = useRef<HTMLElement>(null);
   useEffect(() => {
     if (status !== "ready") return;
     let alive = true;
-    loadCommunity(articleId).then((d) => {
-      if (!alive || !d) return;
-      setCounts(d.reactions.counts);
-      setMine(d.reactions.mine);
-      setComments(d.total);
-    });
+    const go = () =>
+      loadCommunity(articleId).then((d) => {
+        if (!alive || !d) return;
+        setCounts(d.reactions.counts);
+        setMine(d.reactions.mine);
+        setComments(d.total);
+      });
+    const el = root.current;
+    if (!lazy || !el) {
+      void go();
+      return () => {
+        alive = false;
+      };
+    }
+    const io = new IntersectionObserver((e) => {
+      if (e.some((x) => x.isIntersecting)) {
+        io.disconnect();
+        void go();
+      }
+    }, { rootMargin: "400px 0px" });
+    io.observe(el);
     return () => {
       alive = false;
+      io.disconnect();
     };
-  }, [articleId, status, user]);
+  }, [articleId, status, user, lazy]);
 
   // A comment posted below updates the count here.
   useEffect(() => {
-    const on = (e: Event) => setComments((e as CustomEvent<number>).detail);
+    const on = (e: Event) => {
+      const d = (e as CustomEvent<{ id: string; total: number }>).detail;
+      if (d.id === articleId) setComments(d.total);
+    };
     window.addEventListener("nd:comment-count", on);
     return () => window.removeEventListener("nd:comment-count", on);
-  }, []);
+  }, [articleId]);
 
   useEffect(() => {
     if (!picker) return;
@@ -123,6 +155,7 @@ export function PostReactions({
       return u;
     });
     setMine(next);
+    if (next) onEngage?.();
     wanted.current = next;
     if (!busy.current) void flush();
   }
@@ -139,9 +172,9 @@ export function PostReactions({
   };
 
   async function share() {
-    const url = window.location.href.split("#")[0];
+    const url = shareUrl ? new URL(shareUrl, window.location.origin).toString() : window.location.href.split("#")[0];
     try {
-      if (navigator.share) await navigator.share({ url, title: document.title });
+      if (navigator.share) await navigator.share({ url, title: shareUrl ? undefined : document.title });
       else {
         await navigator.clipboard.writeText(url);
         toast(labels.linkCopied);
@@ -152,6 +185,7 @@ export function PostReactions({
   }
 
   function goComment() {
+    if (onComment) return onComment();
     const box = document.getElementById("comments");
     box?.scrollIntoView({ behavior: "smooth", block: "start" });
     window.setTimeout(() => box?.querySelector<HTMLTextAreaElement>("textarea")?.focus({ preventScroll: true }), 450);
@@ -162,7 +196,9 @@ export function PostReactions({
   const n = (v: number) => formatNumber(v, locale);
 
   return (
-    <section id="reactions" aria-label={labels.reactionsTitle} className="scroll-mt-24">
+    <section ref={root} id={onComment ? undefined : "reactions"} aria-label={labels.reactionsTitle} className="scroll-mt-24">
+      {/* Feed cards skip the empty summary row, like social feeds. */}
+      {!(onComment && total === 0 && comments === 0) && (
       <div className="flex min-h-11 items-center justify-between gap-3 text-sm text-muted-foreground">
         {total > 0 ? (
           <button
@@ -183,8 +219,9 @@ export function PostReactions({
           </button>
         )}
       </div>
+      )}
 
-      <div className="-mx-4 grid grid-cols-3 gap-1 border-t border-border px-4 pt-1 sm:mx-0 sm:px-0">
+      <div className={cn("-mx-4 grid grid-cols-3 gap-1 border-t border-border px-4 pt-1 sm:mx-0 sm:px-0", onComment && total === 0 && comments === 0 && "mt-2")}>
         <div ref={wrap} className="relative" onPointerEnter={openSoon} onPointerLeave={closeSoon}>
           {picker && (
             <div

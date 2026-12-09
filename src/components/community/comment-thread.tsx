@@ -544,7 +544,10 @@ export function CommentThread({
   title,
   placeholder,
   empty,
+  anchorId = "comments",
 }: {
+  /** Element id of the thread (several threads on one page, e.g. the blog feed, need their own). */
+  anchorId?: string;
   target: Target;
   locale: Locale;
   loginHref: string;
@@ -674,8 +677,8 @@ export function CommentThread({
   const total = (items ?? []).filter((c) => c.status === "visible" && !c.id.startsWith("temp-")).length;
 
   useEffect(() => {
-    if (items && target.kind === "article") window.dispatchEvent(new CustomEvent("nd:comment-count", { detail: total }));
-  }, [items, total, target.kind]);
+    if (items && target.kind === "article") window.dispatchEvent(new CustomEvent("nd:comment-count", { detail: { id: target.id, total } }));
+  }, [items, total, target.kind, target.id]);
 
   function needLogin() {
     openLogin(loginHref);
@@ -801,15 +804,15 @@ export function CommentThread({
   const n = (v: number) => formatNumber(v, locale);
 
   return (
-    <section ref={box} id="comments" className="scroll-mt-24" aria-labelledby="comments-title">
+    <section ref={box} id={anchorId} className="scroll-mt-24" aria-labelledby={`${anchorId}-title`}>
       <div className={cn("flex items-center justify-between gap-3", (title || roots.length > 1) && "mb-3")}>
         {title ? (
-          <h2 id="comments-title" className="flex items-center gap-2 font-display text-xl">
+          <h2 id={`${anchorId}-title`} className="flex items-center gap-2 font-display text-xl">
             <MessageCircle className="size-5" /> {title}
             {total > 0 && <span className="rounded-full bg-muted px-2.5 py-0.5 font-sans text-sm font-semibold">{n(total)}</span>}
           </h2>
         ) : (
-          <h2 id="comments-title" className="sr-only">
+          <h2 id={`${anchorId}-title`} className="sr-only">
             {L.comments}
           </h2>
         )}

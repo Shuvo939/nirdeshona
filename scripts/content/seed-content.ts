@@ -21,6 +21,7 @@ import { COURSES } from "./courses";
 import { EXAMS, type SeedQuestion } from "./exams";
 import { EXERCISES } from "./exercises";
 import { DOCUMENTS, QUOTES } from "./quotes-docs";
+import { seedBlogBatch } from "./blog/seed-blog";
 
 type DB = PostgresJsDatabase<typeof s>;
 
@@ -270,6 +271,7 @@ export async function seedContent(db: DB) {
   const [owner] = await db.select({ id: s.users.id }).from(s.users).where(eq(s.users.role, "super_admin")).orderBy(asc(s.users.createdAt)).limit(1);
   await exercises(db, owner?.id ?? null);
   await articles(db, owner?.id ?? null);
+  await seedBlogBatch(db, owner?.id ?? null);
   await quotes(db);
   await documents(db);
   await exams(db, owner?.id ?? null);

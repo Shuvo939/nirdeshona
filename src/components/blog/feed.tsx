@@ -1,19 +1,34 @@
 "use client";
 
-import { Flame, Loader2, Sparkles } from "lucide-react";
+import { Flame, Loader2, Sparkles, Wand2 } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 
+import { feedHistory } from "@/lib/blog/history";
 import type { Locale } from "@/lib/i18n/config";
 import { cn } from "@/lib/utils";
 
-import { FeedCard, type FeedCardLabels, type FeedPost } from "./feed-card";
+import { FeedCard, type CommunityLabels, type FeedCardLabels, type FeedPost } from "./feed-card";
 
-export type FeedLabels = FeedCardLabels & { latest: string; popular: string; all: string; loadMore: string; loading: string; empty: string; error: string };
-type Sort = "latest" | "popular";
+export type FeedLabels = FeedCardLabels & {
+  forYou: string;
+  latest: string;
+  popular: string;
+  all: string;
+  loadMore: string;
+  loading: string;
+  empty: string;
+  error: string;
+  hidden: string;
+  undo: string;
+};
+type Sort = "foryou" | "latest" | "popular";
+
+const newSeed = () => Math.random().toString(36).slice(2, 10);
 
 /**
- * The blog feed: Latest / Popular tabs, topic chips and endless scrolling ("More posts" as a
- * fallback). The first page comes from the server; later pages from /api/blog/feed.
+ * The blog feed. "For you" (default) is ranked for this reader from their own history and, when
+ * signed in, their reactions, saves and comments; "Latest" and "Popular" are the same for everyone.
+ * The first page comes with the cached page, the rest load as the reader scrolls.
  */
 export function BlogFeed({
   locale,
@@ -21,6 +36,9 @@ export function BlogFeed({
   initialMore,
   topics,
   labels,
+  community,
+  loginHref,
+  signupHref,
   top,
 }: {
   locale: Locale;
@@ -28,15 +46,22 @@ export function BlogFeed({
   initialMore: boolean;
   topics: { slug: string; name: string }[];
   labels: FeedLabels;
+  community: CommunityLabels;
+  loginHref: string;
+  signupHref: string;
   top?: React.ReactNode;
 }) {
-  const [sort, setSort] = useState<Sort>("latest");
+  const [sort, setSort] = useState<Sort>("foryou");
   const [cat, setCat] = useState<string | null>(null);
   const [items, setItems] = useState(initial);
   const [more, setMore] = useState(initialMore);
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState(false);
+  const [hidden, setHidden] = useState<Record<string, boolean>>({});
   const req = useRef(0);
+  const seed = useRef(newSeed());
+  // Signals are frozen when a list starts, so later pages come from the same ranking (no skipped posts).
+  const frozen = useRef<ReturnType<typeof feedHistory.signals> | null>(null);
   const end = useRef<HTMLDivElement>(null);
 
   const load = useCallback(
@@ -45,9 +70,19 @@ export function BlogFeed({
       setBusy(true);
       setFailed(false);
       try {
-        const qs = new URLSearchParams({ locale, sort: opts.sort, offset: String(opts.offset) });
-        if (opts.cat) qs.set("cat", opts.cat);
-        const res = await fetch(`/api/blog/feed?${qs}`);
+        let res: Response;
+        if (opts.sort === "foryou") {
+          if (opts.replace || !frozen.current) frozen.current = feedHistory.signals();
+          res = await fetch("/api/blog/feed", {
+            method: "POST",
+            headers: { "content-type": "application/json" },
+            body: JSON.stringify({ locale, cat: opts.cat ?? undefined, offset: opts.offset, seed: seed.current, signals: frozen.current }),
+          });
+        } else {
+          const qs = new URLSearchParams({ locale, sort: opts.sort, offset: String(opts.offset) });
+          if (opts.cat) qs.set("cat", opts.cat);
+          res = await fetch(`/api/blog/feed?${qs}`);
+        }
         if (!res.ok) throw new Error(String(res.status));
         const data = (await res.json()) as { items: FeedPost[]; more: boolean };
         if (id !== req.current) return; // a newer tab/topic click won
@@ -62,10 +97,16 @@ export function BlogFeed({
     [locale],
   );
 
+  // The cached first page is the same for everyone; swap in this reader's own order right away.
+  useEffect(() => {
+    queueMicrotask(() => void load({ sort: "foryou", cat: null, offset: 0, replace: true }));
+  }, [load]);
+
   const choose = (next: { sort?: Sort; cat?: string | null }) => {
     const s = next.sort ?? sort;
     const c = next.cat === undefined ? cat : next.cat;
     if (s === sort && c === cat) return;
+    if (s === "foryou") seed.current = newSeed();
     setSort(s);
     setCat(c);
     void load({ sort: s, cat: c, offset: 0, replace: true });
@@ -75,10 +116,23 @@ export function BlogFeed({
   useEffect(() => {
     const el = end.current;
     if (!el || !more || busy || failed) return;
-    const io = new IntersectionObserver((e) => e[0]?.isIntersecting && void load({ sort, cat, offset: items.length, replace: false }), { rootMargin: "600px 0px" });
+    const io = new IntersectionObserver((e) => e[0]?.isIntersecting && void load({ sort, cat, offset: items.length, replace: false }), { rootMargin: "900px 0px" });
     io.observe(el);
     return () => io.disconnect();
   }, [more, busy, failed, sort, cat, items.length, load]);
+
+  const hide = (p: FeedPost, less: boolean) => {
+    feedHistory.hide({ id: p.id, cat: p.categorySlug }, less);
+    setHidden((h) => ({ ...h, [p.id]: less }));
+  };
+  const unhide = (p: FeedPost) => {
+    feedHistory.unhide({ id: p.id, cat: p.categorySlug }, !!hidden[p.id]);
+    setHidden((h) => {
+      const n = { ...h };
+      delete n[p.id];
+      return n;
+    });
+  };
 
   const tab = (s: Sort, Icon: typeof Flame, label: string) => (
     <button
@@ -86,7 +140,7 @@ export function BlogFeed({
       role="tab"
       aria-selected={sort === s}
       onClick={() => choose({ sort: s })}
-      className={cn("inline-flex h-9 items-center gap-1.5 rounded-full px-4 text-sm font-semibold transition", sort === s ? "bg-card text-foreground shadow-soft" : "text-muted-foreground hover:text-foreground")}
+      className={cn("inline-flex h-9 items-center gap-1.5 rounded-full px-3.5 text-sm font-semibold transition sm:px-4", sort === s ? "bg-card text-foreground shadow-soft" : "text-muted-foreground hover:text-foreground")}
     >
       <Icon className="size-4" /> {label}
     </button>
@@ -111,6 +165,7 @@ export function BlogFeed({
       {top}
       <div className="flex flex-col gap-3">
         <div role="tablist" className="inline-flex w-fit gap-1 rounded-full bg-foreground/[0.05] p-1">
+          {tab("foryou", Wand2, labels.forYou)}
           {tab("latest", Sparkles, labels.latest)}
           {tab("popular", Flame, labels.popular)}
         </div>
@@ -122,10 +177,19 @@ export function BlogFeed({
         )}
       </div>
 
-      <div className={cn("flex flex-col gap-4 transition-opacity", busy && items.length > 0 && "opacity-60")} aria-busy={busy}>
-        {items.map((p) => (
-          <FeedCard key={p.id} p={p} locale={locale} labels={labels} />
-        ))}
+      <div className={cn("flex flex-col gap-4 transition-opacity", busy && items.length > 0 && "opacity-70")} aria-busy={busy}>
+        {items.map((p) =>
+          p.id in hidden ? (
+            <div key={p.id} className="flex items-center justify-between gap-3 rounded-2xl border border-border bg-card px-4 py-3 text-sm shadow-soft">
+              <span className="text-muted-foreground">{labels.hidden}</span>
+              <button type="button" onClick={() => unhide(p)} className="shrink-0 rounded-full px-3 py-1.5 font-semibold hover:bg-muted">
+                {labels.undo}
+              </button>
+            </div>
+          ) : (
+            <FeedCard key={p.id} p={p} locale={locale} labels={labels} community={community} loginHref={loginHref} signupHref={signupHref} onHide={(less) => hide(p, less)} />
+          ),
+        )}
         {!busy && items.length === 0 && !failed && <p className="rounded-2xl border border-dashed border-border bg-card p-8 text-center text-muted-foreground">{labels.empty}</p>}
       </div>
 
