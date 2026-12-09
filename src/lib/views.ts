@@ -13,7 +13,7 @@ import { env } from "@/lib/env";
  * Called from POST /api/view, which the page fires from the browser — most crawlers never run it.
  */
 
-export const VIEW_TYPES = ["article"] as const;
+export const VIEW_TYPES = ["article", "thread"] as const;
 export type ViewType = (typeof VIEW_TYPES)[number];
 
 const DHAKA_OFFSET_MS = 6 * 60 * 60 * 1000;
@@ -34,7 +34,7 @@ export function clientIp(req: Request): string | null {
   return req.headers.get("cf-connecting-ip") ?? req.headers.get("x-real-ip") ?? req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ?? null;
 }
 
-const COUNTER: Record<ViewType, string> = { article: "articles" };
+const COUNTER: Record<ViewType, { table: string; column: string }> = { article: { table: "articles", column: "views" }, thread: { table: "forum_threads", column: "view_count" } };
 
 type ViewBufferStub = {
   hit(day: string, type: string, id: string, visitor: string): Promise<boolean>;
@@ -71,7 +71,8 @@ export async function recordView(type: ViewType, id: string, req: Request): Prom
       console.warn("[views] buffer unavailable, writing directly", err instanceof Error ? err.message : err);
     }
   }
-  const table = sql.identifier(COUNTER[type]);
+  const table = sql.identifier(COUNTER[type].table);
+  const column = sql.identifier(COUNTER[type].column);
   const rows = await db.execute(sql`
     with hit as (
       insert into view_hits (item_type, item_id, visitor, day)
@@ -79,7 +80,7 @@ export async function recordView(type: ViewType, id: string, req: Request): Prom
       on conflict do nothing
       returning 1
     )
-    update ${table} set views = views + 1
+    update ${table} set ${column} = ${column} + 1
     where id = ${id} and exists (select 1 from hit)
     returning 1
   `);
@@ -97,13 +98,16 @@ export async function flushViews(): Promise<number> {
   if (!buffer) return 0;
   const rows = (await buffer.take()).filter((r) => (VIEW_TYPES as readonly string[]).includes(r.type) && r.n > 0);
   try {
-    if (rows.length) {
+    for (const type of VIEW_TYPES) {
+      const mine = rows.filter((r) => r.type === type);
+      if (!mine.length) continue;
       const values = sql.join(
-        rows.map((r) => sql`(${r.id}::uuid, ${Number(r.n)}::int)`),
+        mine.map((r) => sql`(${r.id}::uuid, ${Number(r.n)}::int)`),
         sql`, `,
       );
-      // Only articles are counted today (VIEW_TYPES); extend per type when more are added.
-      await db.execute(sql`update articles a set views = a.views + v.n from (values ${values}) as v(id, n) where a.id = v.id`);
+      const table = sql.identifier(COUNTER[type].table);
+      const column = sql.identifier(COUNTER[type].column);
+      await db.execute(sql`update ${table} x set ${column} = x.${column} + v.n from (values ${values}) as v(id, n) where x.id = v.id`);
     }
   } catch (err) {
     await buffer.giveBack(rows);

@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Award, BookOpen, ClipboardCheck, GraduationCap, Heart, Medal, MessageSquare, PenLine, Puzzle, ThumbsUp, Trophy } from "lucide-react";
+import { ArrowBigUp, Award, BadgeCheck, BookOpen, ClipboardCheck, GraduationCap, Heart, Medal, MessageCircleQuestion, MessageSquare, PenLine, Puzzle, ThumbsUp, Trophy } from "lucide-react";
 import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
 
@@ -25,6 +25,9 @@ const ICON: Record<PointSource, ReactNode> = {
   exercise: <Puzzle className="size-4" />,
   helpful: <ThumbsUp className="size-4" />,
   article: <PenLine className="size-4" />,
+  answer: <MessageCircleQuestion className="size-4" />,
+  accepted: <BadgeCheck className="size-4" />,
+  vote: <ArrowBigUp className="size-4" />,
 };
 
 /** "My points & badges": total, level and progress, this week, rank, where points came from, badges. */

@@ -1,6 +1,6 @@
 import "server-only";
 
-import { and, asc, count, desc, eq, gt, inArray, ne, sql } from "drizzle-orm";
+import { and, asc, count, desc, eq, gt, inArray, isNull, ne, sql } from "drizzle-orm";
 import { z } from "zod";
 
 import { postComments } from "@/lib/counters/post-stats";
@@ -15,6 +15,8 @@ import {
   courseLessons,
   courses,
   enrollments,
+  forumGroups,
+  forumThreads,
   sections,
   users,
 } from "@/lib/db/schema";
@@ -25,10 +27,11 @@ import { hasBadWords } from "./moderation";
 import { REACTIONS, topReactions, type Reaction } from "./reaction-kinds";
 import { articleFamily } from "./reactions";
 import { dropTranslations } from "./translate";
+import { syncThreadComments } from "@/lib/forum";
 
 export const CommentBody = z.string().trim().min(2, "মন্তব্য অন্তত ২ অক্ষরের হতে হবে").max(2000, "মন্তব্য ২০০০ অক্ষরের মধ্যে রাখুন");
 
-export type Target = { kind: "article" | "lesson"; id: string };
+export type Target = { kind: "article" | "lesson" | "thread"; id: string };
 
 export type CommentItem = {
   id: string;
@@ -53,6 +56,7 @@ export const SLOW_MS = 20_000;
 /** Which rows belong to a thread (an article thread spans its Bangla and English versions). */
 async function threadWhere(target: Target) {
   if (target.kind === "lesson") return { write: { lessonId: target.id }, where: eq(comments.lessonId, target.id) };
+  if (target.kind === "thread") return { write: { threadId: target.id }, where: eq(comments.threadId, target.id) };
   const fam = await articleFamily(target.id);
   return { write: { articleId: fam.threadId }, where: inArray(comments.articleId, fam.ids) };
 }
@@ -140,7 +144,17 @@ export async function countThread(target: Target): Promise<number> {
 }
 
 /** Where a comment lives, for notifications and moderation links (path without the language). */
-export async function commentPath(c: { id: string; articleId: string | null; lessonId: string | null }, locale: Locale): Promise<{ path: string; title: string } | null> {
+export async function commentPath(c: { id: string; articleId: string | null; lessonId: string | null; threadId?: string | null }, locale: Locale): Promise<{ path: string; title: string } | null> {
+  if (c.threadId) {
+    const [t] = await db
+      .select({ title: forumThreads.title, body: forumThreads.body, kind: forumThreads.kind, group: forumGroups.slug })
+      .from(forumThreads)
+      .leftJoin(forumGroups, eq(forumGroups.id, forumThreads.groupId))
+      .where(eq(forumThreads.id, c.threadId));
+    if (!t) return null;
+    const path = t.kind === "question" ? `/community/questions/${c.threadId}` : `/community/groups/${t.group}/posts/${c.threadId}`;
+    return { path: `${path}#comment-${c.id}`, title: t.title ?? t.body.slice(0, 60) };
+  }
   if (c.articleId) {
     // Link to the reader's language version when there is one.
     const fam = await articleFamily(c.articleId);
@@ -173,6 +187,10 @@ export async function canUseThread(target: Target, user: { id: string; staff: bo
   if (target.kind === "article") {
     const [a] = await db.select({ id: articles.id }).from(articles).where(and(eq(articles.id, target.id), eq(articles.status, "published")));
     return !!a;
+  }
+  if (target.kind === "thread") {
+    const [t] = await db.select({ status: forumThreads.status }).from(forumThreads).where(eq(forumThreads.id, target.id));
+    return !!t && (t.status === "open" || (!!user?.staff && t.status !== "deleted"));
   }
   const [l] = await db
     .select({ preview: courseLessons.preview, courseId: courses.id })
@@ -227,7 +245,7 @@ export async function addComment(
   const [row] = await db
     .insert(comments)
     .values({ ...write, userId: user.id, parentId: topId, mentionUserId, body, locale })
-    .returning({ id: comments.id, articleId: comments.articleId, lessonId: comments.lessonId });
+    .returning({ id: comments.id, articleId: comments.articleId, lessonId: comments.lessonId, threadId: comments.threadId });
 
   if (mentionUserId) {
     const where = await commentPath(row, locale);
@@ -239,6 +257,7 @@ export async function addComment(
     });
   }
   await syncCommentCounts([row.articleId]);
+  if (row.threadId) await syncThreadComments(row.threadId);
   return { ok: true, id: row.id };
 }
 
@@ -255,17 +274,17 @@ export async function editComment(userId: string, id: string, body: string): Pro
 
 /** Authors delete their own; staff hide others' (both reversible by staff). */
 export async function removeComment(actor: { id: string; staff: boolean }, id: string): Promise<"deleted" | "hidden" | null> {
-  const [c] = await db.select({ userId: comments.userId, status: comments.status, articleId: comments.articleId }).from(comments).where(eq(comments.id, id));
+  const [c] = await db.select({ userId: comments.userId, status: comments.status, articleId: comments.articleId, threadId: comments.threadId }).from(comments).where(eq(comments.id, id));
   if (!c || c.status !== "visible") return null;
-  if (c.userId === actor.id) {
-    await db.update(comments).set({ status: "deleted", deletedAt: new Date() }).where(eq(comments.id, id));
-    await syncCommentCounts([c.articleId]);
-    return "deleted";
-  }
-  if (!actor.staff) return null;
-  await db.update(comments).set({ status: "hidden" }).where(eq(comments.id, id));
+  const own = c.userId === actor.id;
+  if (!own && !actor.staff) return null;
+  await db
+    .update(comments)
+    .set(own ? { status: "deleted", deletedAt: new Date() } : { status: "hidden" })
+    .where(eq(comments.id, id));
   await syncCommentCounts([c.articleId]);
-  return "hidden";
+  if (c.threadId) await syncThreadComments(c.threadId);
+  return own ? "deleted" : "hidden";
 }
 
 export async function setCommentStatus(ids: string[], status: "visible" | "hidden") {
@@ -323,7 +342,7 @@ export async function dismissReports(ids: string[]) {
 /** The reader's own latest comments with a link to each (dashboard). */
 export async function myRecentComments(userId: string, locale: Locale, limit = 5) {
   const rows = await db
-    .select({ id: comments.id, body: comments.body, createdAt: comments.createdAt, articleId: comments.articleId, lessonId: comments.lessonId })
+    .select({ id: comments.id, body: comments.body, createdAt: comments.createdAt, articleId: comments.articleId, lessonId: comments.lessonId, threadId: comments.threadId })
     .from(comments)
     .where(and(eq(comments.userId, userId), eq(comments.status, "visible")))
     .orderBy(desc(comments.createdAt))
@@ -378,7 +397,8 @@ export async function myComments(userId: string, limit = 300): Promise<MyComment
     .leftJoin(categories, eq(categories.id, articles.categoryId))
     .leftJoin(courseLessons, eq(courseLessons.id, comments.lessonId))
     .leftJoin(courses, eq(courses.id, courseLessons.courseId))
-    .where(and(eq(comments.userId, userId), eq(comments.status, "visible")))
+    // Community comments are listed with their questions and posts, not here.
+    .where(and(eq(comments.userId, userId), eq(comments.status, "visible"), isNull(comments.threadId)))
     .orderBy(desc(comments.createdAt))
     .limit(limit);
   if (rows.length === 0) return [];

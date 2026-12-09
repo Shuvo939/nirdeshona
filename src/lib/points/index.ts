@@ -35,7 +35,17 @@ const events = (userId?: string) => {
     union all
     select reviewer_id, 'helpful', created_at from course_review_votes where voter_id <> reviewer_id ${own("reviewer_id")}
     union all
-    select author_id, 'article', published_at from articles where status = 'published' and author_id is not null ${own("author_id")}`;
+    select author_id, 'article', published_at from articles where status = 'published' and author_id is not null ${own("author_id")}
+    union all
+    select author_id, 'answer', created_at from forum_answers where status = 'visible' ${own("author_id")}
+    union all
+    select a.author_id, 'accepted', t.last_activity_at from forum_threads t join forum_answers a on a.id = t.accepted_answer_id
+      where a.status = 'visible' and t.author_id <> a.author_id ${own("a.author_id")}
+    union all
+    select coalesce(a.author_id, t.author_id), 'vote', v.created_at from forum_votes v
+      left join forum_answers a on v.target_type = 'answer' and a.id = v.target_id
+      left join forum_threads t on v.target_type = 'thread' and t.id = v.target_id
+      where v.value > 0 and coalesce(a.author_id, t.author_id) is not null ${own("coalesce(a.author_id, t.author_id)")}`;
 };
 
 const weight = sql.raw(`case src ${POINT_SOURCES.map((s) => `when '${s}' then ${POINTS[s]}`).join(" ")} else 0 end`);

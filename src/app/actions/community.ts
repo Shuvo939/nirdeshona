@@ -35,7 +35,7 @@ async function signedIn(): Promise<SessionUser | null> {
   }
 }
 
-const Target = z.object({ kind: z.enum(["article", "lesson"]), id: z.uuid() });
+const Target = z.object({ kind: z.enum(["article", "lesson", "thread"]), id: z.uuid() });
 
 const errors: Record<string, { bn: string; en: string }> = {
   rate_limited: { bn: "একটু ধীরে — কিছুক্ষণ পরে আবার মন্তব্য করুন।", en: "Slow down a little — try again in a few minutes." },
