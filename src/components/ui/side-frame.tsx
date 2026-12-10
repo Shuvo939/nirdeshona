@@ -17,9 +17,9 @@ export function SideFrame({ left, right, children, className }: { left?: ReactNo
         className,
       )}
     >
-      <aside className={cn(rail, "lg:flex")}>{left}</aside>
+      <aside aria-label="Sidebar" className={cn(rail, "lg:flex")}>{left}</aside>
       <div className="mx-auto w-full min-w-0 max-w-2xl">{children}</div>
-      <aside className={cn(rail, "xl:flex")}>{right}</aside>
+      <aside aria-label="Related" className={cn(rail, "xl:flex")}>{right}</aside>
     </div>
   );
 }

@@ -56,7 +56,7 @@ export default async function PricingPage({ params }: PageProps<"/[lang]/pricing
                 )}
                 <div className="flex items-center justify-between gap-2">
                   <h2 className="text-xl font-bold">{bn ? p.nameBn : p.nameEn}</h2>
-                  {save > 0 && <span className="rounded-full bg-success/15 px-2.5 py-0.5 text-xs font-bold text-success">{P.save.replace("{n}", n(save))}</span>}
+                  {save > 0 && <span className="rounded-full bg-success px-2.5 py-0.5 text-xs font-bold text-white">{P.save.replace("{n}", n(save))}</span>}
                 </div>
                 <p className="mt-1 min-h-10 text-sm text-muted-foreground">{bn ? p.descriptionBn : p.descriptionEn}</p>
                 <div className="mt-4 flex flex-wrap items-baseline gap-x-2">
@@ -127,7 +127,9 @@ export default async function PricingPage({ params }: PageProps<"/[lang]/pricing
               <table className="w-full text-sm">
                 <thead className="bg-muted/60 text-left">
                   <tr>
-                    <th className="px-3 py-2.5 font-semibold" />
+                    <th className="px-3 py-2.5 font-semibold">
+                      <span className="sr-only">{lang === "en" ? "Feature" : "সুবিধা"}</span>
+                    </th>
                     <th className="px-3 py-2.5 font-bold">{P.us}</th>
                     <th className="px-3 py-2.5 font-semibold text-muted-foreground">{P.them}</th>
                   </tr>

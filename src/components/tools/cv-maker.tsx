@@ -168,7 +168,7 @@ export function CvMaker({ locale, t }: { locale: Locale; t: Dict["tools"] }) {
                     <X className="size-3" /> {T.removePhoto}
                   </button>
                 )}
-                <input ref={photoInput} type="file" accept="image/*" className="sr-only" tabIndex={-1} onChange={(e) => void pickPhoto(e.target.files?.[0])} />
+                <input ref={photoInput} type="file" accept="image/*" className="sr-only" tabIndex={-1} aria-label="Photo" onChange={(e) => void pickPhoto(e.target.files?.[0])} />
               </div>
               <div className="flex min-w-0 flex-1 flex-col gap-3">
                 <Field label={T.name}>

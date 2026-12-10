@@ -29,7 +29,7 @@ export function CommunityFrame({ locale, left, right, children, className }: { l
         className,
       )}
     >
-      <aside className="nd-scroll-thin sticky top-[5.5rem] hidden max-h-[calc(100dvh-6.5rem)] flex-col gap-4 overflow-y-auto pb-2 lg:flex">
+      <aside aria-label="Sidebar" className="nd-scroll-thin sticky top-[5.5rem] hidden max-h-[calc(100dvh-6.5rem)] flex-col gap-4 overflow-y-auto pb-2 lg:flex">
         <nav className="flex flex-col gap-0.5" aria-label={S.name}>
           <SocialSideLinks locale={locale} labels={{ feed: S.feed, qa: S.qa, groups: S.groups, blog: S.blog }} chips={["tint-blue", "tint-violet", "tint-green", "tint-rose"]} />
           <Link href={href(locale, "/dashboard/saved")} className={navItem}>
@@ -76,7 +76,7 @@ export function CommunityFrame({ locale, left, right, children, className }: { l
 
       <div className="mx-auto w-full min-w-0 max-w-2xl">{children}</div>
 
-      {right && <aside className="nd-scroll-thin sticky top-[5.5rem] hidden max-h-[calc(100dvh-6.5rem)] flex-col gap-4 overflow-y-auto pb-2 xl:flex">{right}</aside>}
+      {right && <aside aria-label="Related" className="nd-scroll-thin sticky top-[5.5rem] hidden max-h-[calc(100dvh-6.5rem)] flex-col gap-4 overflow-y-auto pb-2 xl:flex">{right}</aside>}
     </div>
   );
 }

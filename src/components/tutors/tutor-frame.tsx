@@ -33,7 +33,7 @@ export function TutorFrame({ locale, active, left, right, children }: { locale: 
         right && "xl:grid-cols-[15.5rem_minmax(0,1fr)_19rem]",
       )}
     >
-      <aside className="nd-scroll-thin sticky top-[5.5rem] hidden max-h-[calc(100dvh-6.5rem)] flex-col gap-4 overflow-y-auto pb-2 lg:flex">
+      <aside aria-label="Sidebar" className="nd-scroll-thin sticky top-[5.5rem] hidden max-h-[calc(100dvh-6.5rem)] flex-col gap-4 overflow-y-auto pb-2 lg:flex">
         <nav className="flex flex-col gap-0.5" aria-label={t.tutors.title}>
           <p className="mb-1 px-2.5 text-xs font-semibold uppercase tracking-wide text-muted-foreground">{t.tutors.title}</p>
           {items.map((it) => (
@@ -77,7 +77,7 @@ export function TutorFrame({ locale, active, left, right, children }: { locale: 
         {children}
       </div>
 
-      {right && <aside className="nd-scroll-thin sticky top-[5.5rem] hidden max-h-[calc(100dvh-6.5rem)] flex-col gap-4 overflow-y-auto pb-2 xl:flex">{right}</aside>}
+      {right && <aside aria-label="Related" className="nd-scroll-thin sticky top-[5.5rem] hidden max-h-[calc(100dvh-6.5rem)] flex-col gap-4 overflow-y-auto pb-2 xl:flex">{right}</aside>}
     </div>
   );
 }

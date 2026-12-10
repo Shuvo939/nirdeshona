@@ -273,7 +273,7 @@ export function FeedCard({
     <article ref={self} data-post={p.id} className="rounded-2xl border border-border bg-card shadow-soft">
       <header className="flex items-center gap-2.5 px-4 pt-3 sm:px-4">
         {p.author ? (
-          <Link href={profileHref(locale, p.author)} className="shrink-0">
+          <Link href={profileHref(locale, p.author)} className="shrink-0" aria-label={p.author.name}>
             <UserAvatar name={p.author.name} image={p.author.image} className="size-10 text-sm" />
           </Link>
         ) : (
@@ -317,9 +317,9 @@ export function FeedCard({
 
       <div className="px-4 pb-3 pt-2.5">
         <Link href={url} className="block">
-          <h3 lang={p.locale} className="text-[1.15rem] font-bold leading-snug hover:underline sm:text-[1.2rem]">
+          <h2 lang={p.locale} className="text-[1.15rem] font-bold leading-snug hover:underline sm:text-[1.2rem]">
             {p.title}
-          </h3>
+          </h2>
         </Link>
         {preview && (
           <div lang={p.locale} className="mt-1.5 text-[15px] leading-relaxed text-foreground/85">

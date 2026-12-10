@@ -99,7 +99,7 @@ export function PostReactions({
   const busy = useRef(false);
 
   // The cached page carries public counts; the live numbers and the viewer's own reaction load here.
-  const root = useRef<HTMLElement>(null);
+  const root = useRef<HTMLDivElement>(null);
   useEffect(() => {
     if (status !== "ready") return;
     let alive = true;
@@ -236,7 +236,7 @@ export function PostReactions({
   const action = "flex h-10 shrink-0 select-none items-center gap-1.5 rounded-full px-2.5 text-[15px] font-semibold tabular-nums transition hover:bg-muted";
 
   return (
-    <section ref={root} id={onComment ? undefined : "reactions"} aria-label={labels.reactionsTitle} className="scroll-mt-24">
+    <div ref={root} role="group" id={onComment ? undefined : "reactions"} aria-label={labels.reactionsTitle} className="scroll-mt-24">
       {/* One compact row, like social feeds: icons with their counts from the left edge, then views on the right. */}
       <div className="border-t border-border pt-1">
       <div className="-ml-2.5 flex min-h-11 items-center gap-0.5 sm:gap-1">
@@ -345,6 +345,6 @@ export function PostReactions({
         locale={locale}
         labels={labels}
       />
-    </section>
+    </div>
   );
 }
