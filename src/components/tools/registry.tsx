@@ -1,30 +1,45 @@
-import { Calculator, FileText, FileUser, MailOpen, GraduationCap, ImageDown, Keyboard, Timer, type LucideIcon } from "lucide-react";
 import type { ReactNode } from "react";
 
 import type { Locale } from "@/lib/i18n/config";
 import type { Dict } from "@/lib/i18n/dict";
+import type { ToolSlug } from "@/lib/tools/slugs";
 
+import { AgeCalculator } from "./age-calculator";
+import { AmountWords } from "./amount-words";
+import { BanglaDate } from "./bangla-date";
 import { BoardGpa } from "./board-gpa";
+import { TOOL_CATALOG, type ToolInfo } from "./catalog";
 import { CgpaCalculator } from "./cgpa";
 import { CvMaker } from "./cv-maker";
+import { ImageToPdf } from "./image-to-pdf";
+import { LandConverter } from "./land-converter";
 import { LetterMaker } from "./letter-maker";
+import { PercentCalculator } from "./percent-calculator";
 import { PhotoResizer } from "./photo-resizer";
+import { QrGenerator } from "./qr-generator";
 import { Stopwatches } from "./stopwatch";
 import { TypingPractice } from "./typing";
 import { WordCounter } from "./word-counter";
 
-import type { TOOL_SLUGS } from "@/lib/tools/slugs";
+type Render = (locale: Locale, t: Dict["tools"]) => ReactNode;
 
-type Key = "gpa" | "cgpa" | "words" | "clock" | "typing" | "resizer" | "cv" | "letter";
+const RENDER: Record<ToolSlug, Render> = {
+  "gpa-calculator": (l, t) => <BoardGpa locale={l} t={t} />,
+  "cgpa-calculator": (l, t) => <CgpaCalculator locale={l} t={t} />,
+  "word-counter": (l, t) => <WordCounter locale={l} t={t} />,
+  "stopwatch-timer": (l, t) => <Stopwatches locale={l} t={t} />,
+  "typing-practice": (l, t) => <TypingPractice locale={l} t={t} />,
+  "photo-resizer": (l, t) => <PhotoResizer locale={l} t={t} />,
+  "cv-maker": (l, t) => <CvMaker locale={l} t={t} />,
+  "letter-maker": (l, t) => <LetterMaker locale={l} t={t} />,
+  "age-calculator": (l, t) => <AgeCalculator locale={l} t={t} />,
+  "taka-in-words": (l, t) => <AmountWords locale={l} t={t} />,
+  "land-converter": (l, t) => <LandConverter locale={l} t={t} />,
+  "qr-code-generator": (l, t) => <QrGenerator locale={l} t={t} />,
+  "image-to-pdf": (l, t) => <ImageToPdf locale={l} t={t} />,
+  "percentage-calculator": (l, t) => <PercentCalculator locale={l} t={t} />,
+  "bangla-date": (l, t) => <BanglaDate locale={l} t={t} />,
+};
 
-/** Every free tool: its address, icon, strings and component. */
-export const TOOLS: { slug: (typeof TOOL_SLUGS)[number]; key: Key; icon: LucideIcon; render: (locale: Locale, t: Dict["tools"]) => ReactNode }[] = [
-  { slug: "gpa-calculator", key: "gpa", icon: Calculator, render: (l, t) => <BoardGpa locale={l} t={t} /> },
-  { slug: "cgpa-calculator", key: "cgpa", icon: GraduationCap, render: (l, t) => <CgpaCalculator locale={l} t={t} /> },
-  { slug: "word-counter", key: "words", icon: FileText, render: (l, t) => <WordCounter locale={l} t={t} /> },
-  { slug: "stopwatch-timer", key: "clock", icon: Timer, render: (l, t) => <Stopwatches locale={l} t={t} /> },
-  { slug: "typing-practice", key: "typing", icon: Keyboard, render: (l, t) => <TypingPractice locale={l} t={t} /> },
-  { slug: "photo-resizer", key: "resizer", icon: ImageDown, render: (l, t) => <PhotoResizer locale={l} t={t} /> },
-  { slug: "cv-maker", key: "cv", icon: FileUser, render: (l, t) => <CvMaker locale={l} t={t} /> },
-  { slug: "letter-maker", key: "letter", icon: MailOpen, render: (l, t) => <LetterMaker locale={l} t={t} /> },
-];
+/** Every free tool: catalog entry plus its component. */
+export const TOOLS: (ToolInfo & { render: Render })[] = TOOL_CATALOG.map((x) => ({ ...x, render: RENDER[x.slug] }));
