@@ -214,6 +214,10 @@ export const exams = pgTable(
     preset: text().$type<"normal" | "bcs">().notNull().default("normal"),
     negativePerWrong: numeric({ precision: 6, scale: 2, mode: "number" }),
     lockAnswers: boolean().notNull().default(false),
+    // Random mode (Step 14): each attempt draws this many top-level questions from the paper
+    // (null = all), and a student may start at most attemptsPerDay attempts a day (Dhaka time).
+    drawCount: integer(),
+    attemptsPerDay: integer(),
     createdBy: text().references(() => users.id, { onDelete: "set null" }),
     createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
     updatedAt: timestamp({ withTimezone: true }).notNull().defaultNow(),

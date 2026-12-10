@@ -24,6 +24,7 @@ import { runArchive } from "./archive";
 import { gradeAttempt } from "./grade-attempt";
 import { isFail, liveEnabled, liveStore, withLive } from "./live";
 import { ownerColumns, ownerOf, ownerWhere, isGuest, type Owner } from "./owner";
+import { dailyAllowance, drawQuestions } from "./draw";
 import { getPaper } from "./paper";
 import { purgeUsedTokens } from "@/lib/captcha";
 import { flushViews, purgeViewHits } from "@/lib/views";
@@ -40,7 +41,7 @@ import { pushResults } from "./stats";
 
 export class ExamError extends Error {
   constructor(
-    readonly code: "not_found" | "not_open" | "max_attempts" | "not_yours" | "closed" | "invalid" | "login_required",
+    readonly code: "not_found" | "not_open" | "max_attempts" | "daily_limit" | "not_yours" | "closed" | "invalid" | "login_required",
     message?: string,
   ) {
     super(message ?? code);
@@ -94,10 +95,12 @@ export async function startAttempt(examId: string, userId: Owner) {
     await finalizeAttempts([open.id]);
   }
   if (exam.maxAttempts && mine.length >= exam.maxAttempts) throw new ExamError("max_attempts");
+  if (!dailyAllowance(mine.map((a) => a.startedAt), exam.attemptsPerDay).allowed) throw new ExamError("daily_limit");
   if (paper.top.length === 0) throw new ExamError("invalid", "exam has no questions");
 
   // Stimulus questions (creative/comprehension) are replaced by their parts, kept in order.
-  const blocks = (exam.shuffleQuestions ? shuffle(paper.top) : paper.top).map((q) => {
+  // Random mode draws a fresh set from the paper for every attempt.
+  const blocks = drawQuestions(paper.top, exam.drawCount, exam.shuffleQuestions).map((q) => {
     const parts = paper.children.filter((c) => c.parentId === q.id);
     return parts.length > 0 ? parts.map((p) => ({ id: p.id, marks: p.marks })) : [{ id: q.id, marks: q.override ?? q.marks }];
   });
