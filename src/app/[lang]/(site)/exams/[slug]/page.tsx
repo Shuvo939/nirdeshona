@@ -4,6 +4,7 @@ import Link from "@/components/ui/link";
 import { notFound } from "next/navigation";
 
 import { CompetitionEntry } from "@/components/exam/competition-entry";
+import { EmbedCode } from "@/components/exam/embed-code";
 import { LivePulse } from "@/components/exam/live-pulse";
 import { SlotPicker } from "@/components/exam/slot-picker";
 import { StartExamButton } from "@/components/exam/start-button";
@@ -23,6 +24,9 @@ import { listSlots, myBooking } from "@/lib/exam/slots";
 import { findOpenAttempt } from "@/lib/exam/view";
 import { formatDate, formatNumber, isLocale, type Locale } from "@/lib/i18n/config";
 import { getDict } from "@/lib/i18n/dict";
+import { canEmbed } from "@/lib/quiz";
+import { QUIZ_TYPES, quizEmbedLine, quizIframe } from "@/lib/quiz/syntax";
+import { site } from "@/config/site";
 import { cn, href } from "@/lib/utils";
 
 export async function generateMetadata({ params }: PageProps<"/[lang]/exams/[slug]">): Promise<Metadata> {
@@ -234,6 +238,11 @@ export default async function ExamPage({ params }: PageProps<"/[lang]/exams/[slu
               </>
             )}
           </section>
+
+          {/* Embed: practice exams open to guests, with MCQ / true-false questions */}
+          {canEmbed(exam) && overview.types.some((x) => (QUIZ_TYPES as readonly string[]).includes(x.type)) && (
+            <EmbedCode iframe={quizIframe(site.url, locale, exam.slug, exam.title)} line={quizEmbedLine(exam.slug)} labels={t.exams.quiz} />
+          )}
 
           {/* My attempts */}
           {mine.length > 0 && (

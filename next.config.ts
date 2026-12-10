@@ -15,6 +15,12 @@ const securityHeaders = [
   },
 ];
 
+// Embeddable pages (/bn/embed/…, /en/embed/…: quizzes for other websites) may be framed anywhere.
+const embedHeaders = [
+  ...securityHeaders.filter((h) => h.key !== "X-Frame-Options" && h.key !== "Content-Security-Policy"),
+  { key: "Content-Security-Policy", value: "frame-ancestors *; base-uri 'self'; object-src 'none'; form-action 'self'; upgrade-insecure-requests" },
+];
+
 const nextConfig: NextConfig = {
   poweredByHeader: false,
   // Tailwind v4 through Turbopack (no PostCSS config needed).
@@ -32,7 +38,10 @@ const nextConfig: NextConfig = {
     remotePatterns: [{ protocol: "https", hostname: "cdn.nirdeshona.com" }],
   },
   async headers() {
-    return [{ source: "/:path*", headers: securityHeaders }];
+    return [
+      { source: "/:path((?!(?:bn|en)/embed/).*)", headers: securityHeaders },
+      { source: "/:lang(bn|en)/embed/:path*", headers: embedHeaders },
+    ];
   },
 };
 

@@ -57,6 +57,15 @@ With a large pool, random mode makes every attempt fresh practice.
 
 Turn on guest access under **Who can take it** to let anyone take a practice exam without signing in. If they sign up later, the result moves to their account.
 
+## Embedding a quiz
+
+A practice exam with **guest access** that is open can be placed anywhere as a short quiz. Only single-answer, multiple-answer and true/false questions appear; marks, negative marks and **Questions per attempt** follow the exam.
+
+- The exam page shows an **Embed this quiz** box with two lines to copy.
+- **Website code (iframe):** paste it into any website or blog. Readers answer right there; the answers are checked on our server, so the correct answers never reach their browser before they submit.
+- **`::quiz[slug]`:** put it on its own line in a Nirdeshona article or lesson (switch the editor to **Markdown** to type it).
+- If the exam is closed or guest access is turned off, the quiz quietly disappears from articles and the embed shows "not found".
+
 ## Questions and publishing
 
 1. Save the exam, then add questions from the bank and set their order.

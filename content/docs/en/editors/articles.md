@@ -15,7 +15,7 @@ Editors (and higher roles) manage all published writing under **Admin → Articl
 4. **SEO title** and **SEO description** — leave empty to use the title and excerpt.
 5. **Status**: draft, review or published. **Goes live at** schedules publishing.
 
-The editor supports headings, lists, tables, images from the media library, task lists and interactive exercises (`::exercise[slug]` on its own line).
+The editor supports headings, lists, tables, images from the media library, task lists and interactive exercises (`::exercise[slug]` on its own line) and quizzes from guest practice exams (`::quiz[slug]` on its own line).
 
 > [!WARNING]
 > Health and legal sections require expert review before publishing. The page then shows a disclaimer automatically. Don't bypass this — it is a promise we make to readers.
