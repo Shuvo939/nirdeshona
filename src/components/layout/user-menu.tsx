@@ -9,6 +9,7 @@ import type { ThemeLabels } from "@/components/theme/theme";
 import { Overlay } from "@/components/ui/sheet";
 import { UserAvatar } from "@/components/ui/user-avatar";
 import { authClient } from "@/lib/auth/client";
+import { clearOffline } from "@/lib/offline";
 import { profileHref } from "@/lib/profile/link";
 import { cn } from "@/lib/utils";
 
@@ -216,6 +217,7 @@ export function LogoutDialog({
             onClick={async () => {
               setBusy(true);
               await authClient.signOut().catch(() => null);
+              await clearOffline();
               window.location.replace(home);
             }}
             className={cn("rounded-2xl bg-primary px-5 py-3 text-sm font-semibold text-primary-foreground transition hover:opacity-90", busy && "opacity-60")}

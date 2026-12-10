@@ -13,6 +13,7 @@ import { seriesParts } from "@/lib/content/series";
 import { PostToolbar } from "@/components/community/post-toolbar";
 import { ReadingProgress, Toc } from "@/components/content/article-tools";
 import { ReadingSize } from "@/components/content/reading-size";
+import { SaveOffline } from "@/components/offline/save-offline";
 import { RichMarkdown } from "@/components/content/rich-markdown";
 import { QuotePage, quoteMetadata } from "@/components/quotes/quote-page";
 import { Icon } from "@/components/ui/icon";
@@ -198,6 +199,7 @@ export default async function ArticlePage({ params }: PageProps<"/[lang]/[sectio
               </span>
             </div>
             <div className="flex shrink-0 items-center">
+            <SaveOffline title={article.title} labels={t.ui.offline} />
             <ReadingSize labels={t.ui.readSize} />
             <PostToolbar
               articleId={article.id}
