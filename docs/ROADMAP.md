@@ -245,7 +245,7 @@ Still open: **web push** (needs VAPID keys and a service worker — a later PR) 
 ### Step 22 — Admin Pro
 - Insights; recycle bin; moderation hub with a Bangla bad-word filter and slow mode.
 - Media library part 2: image cropping, replace-in-place, usage links that open the post or course, storage alerts.
-- Settings (`/admin/settings`, done Dec 2026): member limits (messages, tuition, comments, contact) and point weights, table `site_settings`, read through `lib/settings` with a 60 s cache. Still to do: badge rules, AI budgets; email delivery dashboard; homepage blocks; SEO tools.
+- Settings (`/admin/settings`, done Dec 2026): member limits (messages, tuition, comments, contact), point weights and activity-badge thresholds, table `site_settings`, read through `lib/settings` with a 60 s cache. Still to do: AI budgets; email delivery dashboard; homepage blocks; SEO tools.
 
 ### Step 23 — Quality, speed & launch
 - Core Web Vitals, accessibility audit, structured data (profiles, courses, articles), PWA with offline lessons and notes.

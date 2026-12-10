@@ -1,3 +1,4 @@
+import { BADGE_RULES, type BadgeRules } from "@/lib/points/badges";
 import { POINT_SOURCES, POINTS, type PointSource } from "@/lib/points/rules";
 
 /*
@@ -28,6 +29,10 @@ const LIMITS = {
   "tuition.applyPerDay": { group: "Tuition", label: "Applications per tutor per day", help: "", min: 1, max: 500, def: 20 },
   "comments.per10min": { group: "Comments", label: "Comments per member in 10 minutes", help: "Staff are not limited.", min: 1, max: 100, def: 8 },
   "contact.perDay": { group: "Contact form", label: "Messages per sender per day", help: "Counted by e-mail and by network address.", min: 1, max: 50, def: 3 },
+  "badges.writer": { group: "Badges", label: "Writer: published posts", help: "", min: 1, max: 1000, def: BADGE_RULES.writer },
+  "badges.finisher": { group: "Badges", label: "Course finisher: certificates", help: "", min: 1, max: 100, def: BADGE_RULES.finisher },
+  "badges.examiner": { group: "Badges", label: "Regular examinee: exams submitted", help: "", min: 1, max: 1000, def: BADGE_RULES.examiner },
+  "badges.voice": { group: "Badges", label: "Active voice: visible comments", help: "", min: 1, max: 5000, def: BADGE_RULES.voice },
 } satisfies Record<string, Def>;
 
 const POINT_DEFS = Object.fromEntries(
@@ -53,6 +58,11 @@ export function resolveSettings(rows: { key: string; value: number }[]): Setting
   const out = Object.fromEntries(SETTING_KEYS.map((k) => [k, SETTINGS[k].def])) as SettingValues;
   for (const r of rows) if (isSettingKey(r.key)) out[r.key] = clampSetting(r.key, r.value);
   return out;
+}
+
+/** Activity-badge thresholds from settings. */
+export function badgeRules(v: SettingValues): BadgeRules {
+  return { writer: v["badges.writer"], finisher: v["badges.finisher"], examiner: v["badges.examiner"], voice: v["badges.voice"] };
 }
 
 /** Point weights from settings, in the shape lib/points expects. */

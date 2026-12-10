@@ -10,6 +10,7 @@ import { formatNumber, isLocale } from "@/lib/i18n/config";
 import { getDict } from "@/lib/i18n/dict";
 import { awardedBadges, pointsOf } from "@/lib/points";
 import { ruleBadges } from "@/lib/points/badges";
+import { badgeRules, getSettings } from "@/lib/settings";
 import { LEVELS, levelOf, POINT_SOURCES, type PointSource } from "@/lib/points/rules";
 import { profileStats } from "@/lib/profile";
 import { href } from "@/lib/utils";
@@ -41,7 +42,7 @@ export default async function MyPointsPage({ params }: PageProps<"/[lang]/dashbo
   const [pts, stats, awarded] = await Promise.all([pointsOf(user.id), profileStats(user.id), awardedBadges(user.id)]);
   const lv = levelOf(pts.total);
   const nextName = LEVELS[lv.level]?.[lang];
-  const rules = ruleBadges(user.role, stats);
+  const rules = ruleBadges(user.role, stats, badgeRules(await getSettings()));
   const card = "rounded-3xl border border-border bg-card p-5 shadow-soft sm:p-6";
 
   return (
