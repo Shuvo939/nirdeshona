@@ -3,7 +3,7 @@ import "server-only";
 import { and, desc, eq, inArray, isNull, lt, or, sql } from "drizzle-orm";
 import { after } from "next/server";
 
-import { completeJson, configuredProviders } from "@/lib/ai";
+import { AiBudgetError, completeJson, configuredProviders } from "@/lib/ai";
 import { notify } from "@/lib/community/notify";
 import { db } from "@/lib/db";
 import {
@@ -562,11 +562,13 @@ export async function processGradingJob(answerId: string): Promise<"done" | "ski
     return "done";
   } catch (err) {
     const message = err instanceof Error ? err.message : String(err);
+    // Over the daily AI budget: don't retry (that would spend more); a teacher marks it.
+    const giveUp = job.tries >= MAX_TRIES || err instanceof AiBudgetError;
     await db
       .update(gradingJobs)
-      .set({ status: job.tries >= MAX_TRIES ? "failed" : "queued", lastError: message.slice(0, 500), lockedAt: null, updatedAt: new Date() })
+      .set({ status: giveUp ? "failed" : "queued", lastError: message.slice(0, 500), lockedAt: null, updatedAt: new Date() })
       .where(eq(gradingJobs.id, job.id));
-    if (job.tries >= MAX_TRIES) {
+    if (giveUp) {
       // Give up on AI: a teacher marks it.
       await db.update(attemptAnswers).set({ status: "needs_review", score: 0 }).where(eq(attemptAnswers.id, answerId));
       const [a] = await db.select({ attemptId: attemptAnswers.attemptId }).from(attemptAnswers).where(eq(attemptAnswers.id, answerId));

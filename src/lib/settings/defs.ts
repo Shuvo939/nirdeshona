@@ -35,12 +35,25 @@ const LIMITS = {
   "badges.voice": { group: "Badges", label: "Active voice: visible comments", help: "", min: 1, max: 5000, def: BADGE_RULES.voice },
 } satisfies Record<string, Def>;
 
+/** AI features with a daily cap (they log every call to ai_calls, which is what is counted). */
+export const AI_BUDGET_FEATURES = ["grading", "translation", "article-translation"] as const;
+export type AiBudgetFeature = (typeof AI_BUDGET_FEATURES)[number];
+const AI_LABEL: Record<AiBudgetFeature, { label: string; help: string }> = {
+  grading: { label: "Answer grading calls per day", help: "Over the cap, written answers go to a teacher instead." },
+  translation: { label: "Comment translation calls per day", help: "Over the cap, the free Workers AI backup translates instead." },
+  "article-translation": { label: "Article translation calls per day", help: "Editors' one-click translations." },
+};
+const AI_DEFS = Object.fromEntries(
+  AI_BUDGET_FEATURES.map((f) => [`ai.${f}`, { group: "AI budget", label: AI_LABEL[f].label, help: `${AI_LABEL[f].help} 0 = no cap.`, min: 0, max: 100_000, def: 0, unit: "calls" } satisfies Def]),
+) as Record<`ai.${AiBudgetFeature}`, Def>;
+export const isAiBudgetFeature = (f: string): f is AiBudgetFeature => (AI_BUDGET_FEATURES as readonly string[]).includes(f);
+
 const POINT_DEFS = Object.fromEntries(
   POINT_SOURCES.map((s) => [`points.${s}`, { group: "Points", label: POINT_LABEL[s], help: "", min: 0, max: 500, def: POINTS[s], unit: "pts" } satisfies Def]),
 ) as Record<`points.${PointSource}`, Def>;
 
-export const SETTINGS: Record<SettingKey, Def> = { ...LIMITS, ...POINT_DEFS };
-export type SettingKey = keyof typeof LIMITS | `points.${PointSource}`;
+export const SETTINGS: Record<SettingKey, Def> = { ...LIMITS, ...AI_DEFS, ...POINT_DEFS };
+export type SettingKey = keyof typeof LIMITS | `ai.${AiBudgetFeature}` | `points.${PointSource}`;
 export const SETTING_KEYS = Object.keys(SETTINGS) as SettingKey[];
 export type SettingValues = Record<SettingKey, number>;
 
