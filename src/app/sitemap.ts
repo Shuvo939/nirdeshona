@@ -3,6 +3,7 @@ import { and, eq } from "drizzle-orm";
 
 import { SECTION_SLUGS, site } from "@/config/site";
 import { db } from "@/lib/db";
+import { DOC_SECTIONS, pagesOf } from "@/lib/docs";
 import { TOOL_SLUGS } from "@/lib/tools/slugs";
 import { articles, categories, sections } from "@/lib/db/schema";
 
@@ -16,6 +17,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${base}/${l}/exams`, changeFrequency: "daily" as const },
     ...SECTION_SLUGS.map((s) => ({ url: `${base}/${l}/${s}`, changeFrequency: "weekly" as const })),
     ...["/study", "/pricing", "/community", "/community/questions", "/community/groups", "/tools", ...TOOL_SLUGS.map((t) => `/tools/${t}`)].map((p) => ({ url: `${base}/${l}${p}`, changeFrequency: "weekly" as const })),
+    { url: `${base}/${l}/docs`, changeFrequency: "weekly" as const },
+    ...DOC_SECTIONS.filter((s) => !s.team).flatMap((s) => pagesOf(l as "bn" | "en", s.id).map((p) => ({ url: `${base}/${l}/docs/${s.id}/${p.slug}`, lastModified: p.updated, changeFrequency: "monthly" as const }))),
   ]);
   try {
     const rows = await db

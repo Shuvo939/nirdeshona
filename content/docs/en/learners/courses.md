@@ -1,0 +1,34 @@
+---
+title: Courses and certificates
+description: Enrolling, moving through lessons, notes, quiz lessons and verifying certificates.
+order: 3
+updated: 2026-12-10
+---
+
+Each [course](/courses) is split into modules, and each module into lessons. A lesson can be reading, a video, a PDF or a quiz.
+
+## Enrol and progress
+
+1. Tap **Start** on the course page.
+2. Lessons open in order — finish the previous lesson (or its exercise) to unlock the next.
+3. Tap **Complete** at the bottom of each lesson.
+4. See what's left on the course's **Progress** page.
+
+> [!NOTE]
+> A **quiz lesson** is a short exam. It counts as done only when you reach the course's pass mark — otherwise try again.
+
+## Notes
+
+Write your own notes on any lesson. All of them in one place: [Dashboard → Notes](/dashboard/notes).
+
+## Certificates
+
+Finish **every lesson** of a course and the certificate is issued automatically.
+
+- All yours: [Dashboard → Certificates](/dashboard/certificates).
+- Download as PDF or image.
+- Each has a **serial number** and a verification link — an employer or anyone can open it to check it's genuine.
+
+## Reviews
+
+When you finish, leave a star rating and review. You can mark others' reviews as helpful, and the course team can reply.

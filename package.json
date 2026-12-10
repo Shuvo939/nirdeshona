@@ -3,8 +3,11 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
+    "predev": "node scripts/docs/build.mjs",
     "dev": "next dev",
+    "prebuild": "node scripts/docs/build.mjs",
     "build": "next build",
+    "docs": "node scripts/docs/build.mjs",
     "start": "next start",
     "lint": "eslint",
     "typecheck": "next typegen && tsc --noEmit",

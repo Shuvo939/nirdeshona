@@ -1,0 +1,35 @@
+import { DocsSidebar } from "@/components/docs/docs-nav";
+import { DocsFooter, DocsHeader } from "@/components/docs/docs-shell";
+import { navFor } from "@/lib/docs";
+import { isLocale } from "@/lib/i18n/config";
+import { getDict } from "@/lib/i18n/dict";
+
+/** The documentation: its own header, a section tree on the left, and no site menu or chat bubbles. */
+export default async function DocsLayout({
+  children,
+  params,
+}: LayoutProps<"/[lang]">) {
+  const { lang } = await params;
+  const locale = isLocale(lang) ? lang : "bn";
+  const D = getDict(locale).docs;
+  return (
+    <>
+      <DocsHeader locale={locale} />
+      <div className="mx-auto flex w-full max-w-[90rem] flex-1 gap-6 px-4 xl:gap-10">
+        <DocsSidebar
+          nav={navFor(locale)}
+          labels={{
+            menu: D.menu,
+            close: D.close,
+            teamOnly: D.teamOnly,
+            title: D.title,
+          }}
+        />
+        <main id="main" className="min-w-0 flex-1">
+          {children}
+        </main>
+      </div>
+      <DocsFooter locale={locale} />
+    </>
+  );
+}

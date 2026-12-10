@@ -59,7 +59,7 @@ export function ChatDock({ locale, L, children }: { locale: Locale; L: L; childr
   const pathname = usePathname() ?? "";
   const onPage = pathname.startsWith(`/${locale}/messages`);
   // The help centre is its own space with its own support agent: no chat bubbles or popups there.
-  const quiet = pathname.startsWith(`/${locale}/help`);
+  const quiet = pathname.startsWith(`/${locale}/help`) || pathname.startsWith(`/${locale}/docs`);
   const wide = useWide();
   const [listOpen, setListOpen] = useState(false);
   const [items, setItems] = useState<ChatItem[] | null>(null);

@@ -1,0 +1,48 @@
+---
+title: Taking exams
+description: Practice, live, random and BCS-rule exams — from starting to submitting.
+order: 1
+updated: 2026-12-10
+---
+
+[Exams](/exams) lists every exam by class and subject. Each exam page shows the time, number of questions, pass mark and rules.
+
+## Kinds of exam
+
+| Kind | How it works |
+|---|---|
+| **Practice** | Take it whenever you like, as often as allowed. Instant results. |
+| **Live** | Start within a set window; everyone gets the same paper and a merit list at the end. |
+| **Random mode** | Each attempt draws fresh questions from a large pool; some exams allow a few attempts a day. |
+| **BCS rules** | 0.5 marks off per wrong answer, answers lock once given, live results the next day. |
+
+## Starting an exam
+
+1. Tap **Start** on the exam page.
+2. Time runs on the **server clock** — changing your phone's clock does nothing.
+3. Answer as you go; answers save themselves every few seconds.
+4. **Submit** when done. When time is up, your answers are submitted automatically.
+
+> [!TIP]
+> Losing internet doesn't lose answers — a copy stays on your phone. Reopen the exam when you're back online and carry on where you were.
+
+## Exams without an account
+
+Some practice exams have **Start without logging in**. You'll see your result; to keep it, log in or [sign up](/signup) at the end and it moves to your account. Live exams always need an account.
+
+## Question types
+
+Single and multiple-answer MCQ, true/false, fill in the blank, short answer, numeric, grammar, comprehension, matching, written and Bangla creative questions (ক/খ/গ/ঘ).
+
+- MCQ, true/false, fill-in and numeric answers are **marked by rules**, instantly.
+- Written answers are marked on meaning — sometimes by AI, sometimes by a teacher — so written parts can take a little longer.
+
+## Build your own quiz
+
+On [Build a quiz](/exams/practice), pick class, subject, chapter, question types, difficulty, size and time — or use only your past mistakes or saved questions. Free plans can build a set number of quizzes a day; Pro has no limit.
+
+## Fairness
+
+- Correct answers never reach your browser before you submit.
+- Question and option order can differ for each student.
+- Leaving the exam for another tab or app is recorded in the attempt's activity.
