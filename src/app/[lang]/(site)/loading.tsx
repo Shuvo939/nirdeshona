@@ -1,5 +1,5 @@
-import { PageSkeleton } from "@/components/ui/skeleton";
+import { GenericSkeleton } from "@/components/ui/skeleton";
 
 export default function Loading() {
-  return <PageSkeleton label="লোড হচ্ছে… Loading…" />;
+  return <GenericSkeleton />;
 }
