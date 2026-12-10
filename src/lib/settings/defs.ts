@@ -33,6 +33,7 @@ const LIMITS = {
   "badges.finisher": { group: "Badges", label: "Course finisher: certificates", help: "", min: 1, max: 100, def: BADGE_RULES.finisher },
   "badges.examiner": { group: "Badges", label: "Regular examinee: exams submitted", help: "", min: 1, max: 1000, def: BADGE_RULES.examiner },
   "badges.voice": { group: "Badges", label: "Active voice: visible comments", help: "", min: 1, max: 5000, def: BADGE_RULES.voice },
+  "media.alertMb": { group: "Storage", label: "Warn when stored files pass", help: "Shown on the media page and the admin home. R2 includes 10 GB free; 0 = never warn.", min: 0, max: 1_000_000, def: 8000, unit: "MB" },
 } satisfies Record<string, Def>;
 
 /** AI features with a daily cap (they log every call to ai_calls, which is what is counted). */

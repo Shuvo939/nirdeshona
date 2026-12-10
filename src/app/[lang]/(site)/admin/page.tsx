@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { count, eq } from "drizzle-orm";
-import { Activity, ArrowRight, BookOpenText, ClipboardCheck, ClipboardList, Eye, FileClock, FilePlus2, Flag, GraduationCap, Inbox, ListChecks, MessageSquare, NotebookPen, PenLine, Plus, Upload, UserCog, UserPlus, Users, TriangleAlert } from "lucide-react";
+import { Activity, ArrowRight, BookOpenText, ClipboardCheck, ClipboardList, Eye, FileClock, FilePlus2, Flag, GraduationCap, Inbox, ListChecks, MessageSquare, NotebookPen, PenLine, Plus, Upload, UserCog, UserPlus, Users, TriangleAlert, HardDrive } from "lucide-react";
 import Link from "@/components/ui/link";
 import { notFound } from "next/navigation";
 
@@ -12,6 +12,9 @@ import { emailConfigured } from "@/lib/email";
 import { adminOverview, articlesAwaitingReview, countNewMessages } from "@/lib/admin/queries";
 import { blogPostsAdmin, pendingApplicationCount } from "@/lib/blog/queries";
 import { openReportTotal } from "@/lib/reports";
+import { storedBytes } from "@/lib/admin/media";
+import { formatBytes, storageLevel } from "@/lib/admin/media-core";
+import { setting } from "@/lib/settings";
 import { requireRole, roleAtLeast } from "@/lib/auth/session";
 import { db } from "@/lib/db";
 import { articles, attemptAnswers, examAttempts, exams, gradingJobs, questions, users } from "@/lib/db/schema";
@@ -31,7 +34,7 @@ export default async function AdminPage({ params }: PageProps<"/[lang]/admin">) 
   const base = `/${lang}/admin`;
 
   const n = async (q: Promise<{ value: number }[]>) => (await q)[0]?.value ?? 0;
-  const [u, a, q, e, at, toGrade, failed, inbox, waiting, inReview, openReports, ov, applications, blogWaiting] = await Promise.all([
+  const [u, a, q, e, at, toGrade, failed, inbox, waiting, inReview, openReports, ov, applications, blogWaiting, storage] = await Promise.all([
     n(db.select({ value: count() }).from(users)),
     n(db.select({ value: count() }).from(articles)),
     n(db.select({ value: count() }).from(questions)),
@@ -46,6 +49,7 @@ export default async function AdminPage({ params }: PageProps<"/[lang]/admin">) 
     adminOverview(),
     editor ? pendingApplicationCount() : Promise.resolve(0),
     editor ? blogPostsAdmin("review").then((r) => r.length) : Promise.resolve(0),
+    editor ? Promise.all([storedBytes(), setting("media.alertMb")]).then(([b, mb]) => storageLevel(b, mb)) : Promise.resolve(null),
   ]);
 
   const tasks = [
@@ -72,6 +76,14 @@ export default async function AdminPage({ params }: PageProps<"/[lang]/admin">) 
     <>
       <AdminHeader title="Overview" text="Nirdeshona control room — what needs you first, then the numbers." />
       <div className="flex flex-col gap-6 sm:gap-8">
+        {storage?.over && (
+          <Link href={`${base}/media?unused=1&sort=largest`} className="flex items-start gap-3 rounded-2xl bg-warning-soft p-4 text-sm">
+            <HardDrive className="mt-0.5 size-5 shrink-0 text-warning" />
+            <span>
+              <b>Stored files passed the storage alert:</b> {formatBytes(storage.bytes)} of {formatBytes(storage.limitBytes)} ({storage.pct}%). Delete unused files, or raise the alert in Settings.
+            </span>
+          </Link>
+        )}
         <section className="grid grid-cols-2 gap-2.5 sm:gap-3 lg:grid-cols-4">
           {(
             [

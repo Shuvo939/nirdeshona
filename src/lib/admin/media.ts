@@ -1,6 +1,6 @@
 import "server-only";
 
-import { sql } from "drizzle-orm";
+import { sql, type SQL } from "drizzle-orm";
 
 import { db } from "@/lib/db";
 
@@ -29,16 +29,26 @@ const PAGE = 48;
 
 /*
  * Where a key can be referenced. Kept as SQL so "unused" can be filtered in the database.
- * Article bodies are matched by substring (markdown links to the public URL or /api/media/<key>).
+ * Markdown and JSON (bodies, questions, exercises, lesson resources) are matched by substring:
+ * a link to the public URL or /api/media/<key> contains the key. Keys are random UUIDs, so a
+ * substring match cannot hit another file. Keep this list, WHERE_USED and rewriteMediaKey in step.
  */
-const USAGE = sql`array_remove(array[
-  case when exists (select 1 from articles a where a.cover_key = m.key) then 'article cover' end,
-  case when exists (select 1 from articles a where a.body like '%' || m.key || '%') then 'article body' end,
-  case when exists (select 1 from documents d where d.file_key = m.key) then 'document' end,
-  case when exists (select 1 from courses c where c.cover_key = m.key) then 'course cover' end,
-  case when exists (select 1 from profiles p where p.avatar_key = m.key) then 'avatar' end,
-  case when exists (select 1 from course_lessons l where l.file_key = m.key or l.body like '%' || m.key || '%') then 'lesson' end
+const like = (col: SQL, k: SQL) => sql`${col} like '%' || ${k} || '%'`;
+function usageOf(k: SQL) {
+  return sql`array_remove(array[
+  case when exists (select 1 from articles a where a.cover_key = ${k}) then 'article cover' end,
+  case when exists (select 1 from articles a where ${like(sql`a.body`, k)}) then 'article body' end,
+  case when exists (select 1 from documents d where d.file_key = ${k}) then 'document' end,
+  case when exists (select 1 from courses c where c.cover_key = ${k} or ${like(sql`c.description`, k)}) then 'course' end,
+  case when exists (select 1 from course_lessons l where l.file_key = ${k} or l.video_url = ${k} or ${like(sql`l.body`, k)} or ${like(sql`l.resources::text`, k)}) then 'lesson' end,
+  case when exists (select 1 from profiles p where p.avatar_key = ${k}) or exists (select 1 from users u where ${like(sql`u.image`, k)}) then 'avatar' end,
+  case when exists (select 1 from questions q where ${like(sql`q.stem`, k)} or ${like(sql`coalesce(q.explanation, '')`, k)}) then 'question' end,
+  case when exists (select 1 from exercises e where ${like(sql`e.data::text`, k)} or ${like(sql`coalesce(e.explanation, '')`, k)}) then 'exercise' end,
+  case when exists (select 1 from help_articles h where ${like(sql`h.body`, k)}) then 'help article' end,
+  case when exists (select 1 from tutor_profiles t where t.doc_key = ${k}) then 'tutor document' end
 ], null)`;
+}
+const USAGE = usageOf(sql`m.key`);
 
 function filters(o: { q?: string; type: MediaType; bucket?: string; folder?: string; unused?: boolean }) {
   const parts = [sql`true`];
@@ -130,4 +140,32 @@ export async function mediaUsage(id: string): Promise<{ key: string; bucket: str
       select m.key, m.bucket, ${USAGE} as used_in from media m where m.id = ${id}`)),
   ];
   return row ? { key: row.key, bucket: row.bucket, usedIn: row.used_in ?? [] } : null;
+}
+
+export type MediaUse = { label: string; title: string; href: string };
+
+/** Every place one key is used, with a link to the admin page that edits it (at most 30). */
+export async function mediaWhere(key: string): Promise<MediaUse[]> {
+  const k = sql`${key}`;
+  const rows = await db.execute<{ label: string; title: string; href: string }>(sql`
+    (select case when a.cover_key = ${k} then 'Article cover' else 'Article' end as label, a.title, '/admin/articles/' || a.id as href
+       from articles a where a.cover_key = ${k} or ${like(sql`a.body`, k)} limit 10)
+    union all (select 'Document', d.title_en, '/admin/documents/' || d.id from documents d where d.file_key = ${k} limit 5)
+    union all (select 'Course', c.title, '/admin/courses/' || c.id from courses c where c.cover_key = ${k} or ${like(sql`c.description`, k)} limit 5)
+    union all (select 'Lesson', l.title, '/admin/courses/' || l.course_id || '/lessons/' || l.id from course_lessons l
+       where l.file_key = ${k} or l.video_url = ${k} or ${like(sql`l.body`, k)} or ${like(sql`l.resources::text`, k)} limit 10)
+    union all (select 'Avatar', u.name, '/admin/users/' || u.id from users u left join profiles p on p.user_id = u.id
+       where p.avatar_key = ${k} or ${like(sql`u.image`, k)} limit 5)
+    union all (select 'Question', left(regexp_replace(regexp_replace(q.stem, '![[][^]]*[]][(][^)]*[)]', '', 'g'), '[[:space:]]+', ' ', 'g'), 80), '/admin/questions/' || q.id from questions q
+       where ${like(sql`q.stem`, k)} or ${like(sql`coalesce(q.explanation, '')`, k)} limit 10)
+    union all (select 'Exercise', e.title, '/admin/exercises/' || e.id from exercises e where ${like(sql`e.data::text`, k)} or ${like(sql`coalesce(e.explanation, '')`, k)} limit 5)
+    union all (select 'Help article', h.title, '/admin/help/' || h.id from help_articles h where ${like(sql`h.body`, k)} limit 5)
+    union all (select 'Tutor document', u.name, '/admin/tutors/' || u.id from tutor_profiles t join users u on u.id = t.user_id where t.doc_key = ${k} limit 5)`);
+  return [...rows].slice(0, 30).map((r) => ({ label: r.label, title: r.title || "(untitled)", href: r.href }));
+}
+
+/** Total bytes of stored files, for the storage alert (admin home and the media page). */
+export async function storedBytes(): Promise<number> {
+  const [row] = [...(await db.execute<{ bytes: number }>(sql`select coalesce(sum(size), 0)::bigint as bytes from media`))];
+  return Number(row?.bytes ?? 0);
 }

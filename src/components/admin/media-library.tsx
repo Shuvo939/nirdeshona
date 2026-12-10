@@ -1,16 +1,19 @@
 "use client";
 
-import { Check, Copy, ExternalLink, FileText, FileType2, Image as ImageIcon, Loader2, Lock, Pencil, Trash2, Upload, X } from "lucide-react";
+import { Check, Copy, Crop, ExternalLink, FileText, FileType2, Image as ImageIcon, Loader2, Lock, Pencil, Replace, Trash2, Upload, X } from "lucide-react";
 import Link from "@/components/ui/link";
 import { useRouter } from "next/navigation";
-import { useRef, useState, useTransition } from "react";
+import { useEffect, useRef, useState, useTransition } from "react";
 
-import { bulkDeleteMedia, deleteMedia, saveMediaAlt } from "@/app/actions/media";
+import { bulkDeleteMedia, deleteMedia, replaceMedia, saveMediaAlt, whereMediaUsed } from "@/app/actions/media";
+import type { MediaUse } from "@/lib/admin/media";
+import { CROPPABLE, folderOf } from "@/lib/admin/media-core";
 import { uploadFile } from "@/lib/upload-client";
 import { cn } from "@/lib/utils";
 
 import { BulkList } from "./bulk-select";
 import { ConfirmButton } from "./confirm-button";
+import { ImageCropper } from "./image-cropper";
 import { btnGhost, btnPrimary, input } from "./ui";
 
 export type MediaItem = {
@@ -149,6 +152,40 @@ function Details({ m, lang, onClose }: { m: MediaItem; lang: string; onClose: ()
   const [copied, setCopied] = useState<string | null>(null);
   const [err, setErr] = useState<string | null>(null);
   const [pending, start] = useTransition();
+  const [uses, setUses] = useState<MediaUse[] | null>(null);
+  const [cropping, setCropping] = useState(false);
+  const [swapping, setSwapping] = useState(false);
+  const fileRef = useRef<HTMLInputElement>(null);
+  const canSwap = m.bucket === "public";
+  useEffect(() => {
+    let live = true;
+    whereMediaUsed(m.id).then((u) => live && setUses(u), () => live && setUses([]));
+    return () => {
+      live = false;
+    };
+  }, [m.id]);
+
+  /** Upload the new file to the same folder, then swap every reference over to it. */
+  const swapIn = async (file: File) => {
+    setErr(null);
+    setSwapping(true);
+    try {
+      const up = await uploadFile(file, folderOf(m.key), { maxSide: folderOf(m.key) === "avatars" ? 512 : undefined });
+      const r = await replaceMedia(m.id, up.id);
+      if (r?.error) {
+        await deleteMedia(up.id, true);
+        throw new Error(r.error);
+      }
+      setCropping(false);
+      onClose();
+      router.refresh();
+    } catch (e) {
+      setErr(e instanceof Error ? e.message : "Replace failed");
+      throw e;
+    } finally {
+      setSwapping(false);
+    }
+  };
   const copy = (label: string, text: string) =>
     void navigator.clipboard?.writeText(text).then(() => {
       setCopied(label);
@@ -193,6 +230,29 @@ function Details({ m, lang, onClose }: { m: MediaItem; lang: string; onClose: ()
             <Row k="Used in" v={m.usedIn.length ? m.usedIn.join(", ") : "Not used anywhere"} />
           </dl>
         </div>
+        {m.usedIn.length > 0 && (
+          <div className="border-t border-border px-4 py-3">
+            <p className="mb-1.5 text-sm font-medium">Where it is used</p>
+            {uses === null ? (
+              <p className="flex items-center gap-2 text-sm text-muted-foreground">
+                <Loader2 className="size-4 animate-spin" /> Looking…
+              </p>
+            ) : uses.length === 0 ? (
+              <p className="text-sm text-muted-foreground">No page found.</p>
+            ) : (
+              <ul className="flex flex-col gap-1">
+                {uses.map((u) => (
+                  <li key={u.href + u.label}>
+                    <Link href={`/${lang}${u.href}`} className="flex items-center gap-2 rounded-xl px-2 py-1.5 text-sm hover:bg-muted">
+                      <span className="shrink-0 rounded-full bg-muted px-2 py-0.5 text-[11px] font-semibold text-muted-foreground">{u.label}</span>
+                      <span className="min-w-0 truncate">{u.title}</span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+        )}
         <div className="flex flex-col gap-3 border-t border-border p-4">
           <p className="break-all rounded-xl bg-muted px-3 py-2 font-mono text-xs">{m.key}</p>
           <div className="flex flex-wrap gap-2">
@@ -213,6 +273,31 @@ function Details({ m, lang, onClose }: { m: MediaItem; lang: string; onClose: ()
               {copied === "key" ? <Check className="size-4" /> : <Copy className="size-4" />} Copy key
             </button>
           </div>
+          {canSwap && (
+            <div className="flex flex-wrap gap-2">
+              {CROPPABLE.has(m.mime) && (
+                <button type="button" className={btnGhost} disabled={swapping} onClick={() => setCropping(true)}>
+                  <Crop className="size-4" /> Crop
+                </button>
+              )}
+              <button type="button" className={btnGhost} disabled={swapping} onClick={() => fileRef.current?.click()}>
+                {swapping && !cropping ? <Loader2 className="size-4 animate-spin" /> : <Replace className="size-4" />} Replace file
+              </button>
+              <input
+                ref={fileRef}
+                type="file"
+                hidden
+                aria-label="New file"
+                accept={m.mime.startsWith("image/") ? "image/*" : "application/pdf,.doc,.docx"}
+                onChange={(e) => {
+                  const f = e.target.files?.[0];
+                  e.target.value = "";
+                  if (f) swapIn(f).catch(() => {});
+                }}
+              />
+              <p className="w-full text-xs text-muted-foreground">Replacing keeps every post, course and page that uses this file pointing at the new one.</p>
+            </div>
+          )}
 
           <div>
             <p className="mb-1 text-sm font-medium">Alt text {m.mime.startsWith("image/") && <span className="font-normal text-muted-foreground">(describes the image for screen readers and search)</span>}</p>
@@ -257,6 +342,7 @@ function Details({ m, lang, onClose }: { m: MediaItem; lang: string; onClose: ()
           </div>
         </div>
       </div>
+      {cropping && <ImageCropper src={`/api/media/${m.key}`} name={m.key.split("/").pop() ?? "image"} onCrop={swapIn} onClose={() => setCropping(false)} />}
     </div>
   );
 }
