@@ -6,6 +6,7 @@ import { QuestionCard } from "@/components/forum/question-card";
 import { QaRail } from "@/components/forum/rails";
 import { CommunityFrame } from "@/components/social/frame";
 import Link from "@/components/ui/link";
+import { Pagination } from "@/components/ui/pagination";
 import { listQuestions, type QuestionSort } from "@/lib/forum";
 import { isLocale } from "@/lib/i18n/config";
 import { getDict } from "@/lib/i18n/dict";
@@ -104,11 +105,7 @@ export default async function QuestionsPage({ params, searchParams }: PageProps<
             ))}
           </div>
         )}
-        {more && (
-          <Link href={qs({ page: page + 1 })} className="mx-auto inline-flex h-11 items-center rounded-full border border-border bg-card px-6 text-sm font-semibold shadow-soft transition hover:bg-foreground/[0.04]">
-            {L.more}
-          </Link>
-        )}
+        <Pagination page={page} hasNext={more} locale={lang} hrefFor={(p) => qs({ page: p })} />
       </div>
     </CommunityFrame>
   );
