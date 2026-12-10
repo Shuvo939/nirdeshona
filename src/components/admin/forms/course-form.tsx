@@ -27,6 +27,7 @@ type Course = {
   requirements: string[];
   certificate: boolean;
   featured: boolean;
+  sequential: boolean;
   passPercent: number;
 };
 type Level = { id: string; nameEn: string; subjects: { id: string; nameEn: string }[] };
@@ -149,6 +150,13 @@ export function CourseForm({ course, levels, base }: { course?: Course; levels: 
               </label>
               <label className="flex items-center gap-2 text-sm">
                 <input type="checkbox" name="featured" defaultChecked={course?.featured ?? false} /> Featured
+              </label>
+              <label className="flex items-start gap-2 text-sm">
+                <input type="checkbox" name="sequential" defaultChecked={course?.sequential ?? false} className="mt-1" />
+                <span>
+                  Lessons open in order
+                  <span className="block text-xs text-muted-foreground">Each lesson unlocks when the ones before it are finished. Free previews stay open.</span>
+                </span>
               </label>
             </Card>
             <Card className="flex flex-col gap-2">

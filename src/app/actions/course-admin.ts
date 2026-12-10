@@ -77,6 +77,7 @@ const CourseInput = z.object({
   requirements: lines(12),
   certificate: checkbox,
   featured: checkbox,
+  sequential: checkbox,
   passPercent: z.coerce.number().int().min(0).max(100),
 });
 
@@ -124,6 +125,7 @@ export async function saveCourse(_p: ActionState, form: FormData): Promise<Actio
     requirements: d.requirements,
     certificate: d.certificate,
     featured: d.featured,
+    sequential: d.sequential,
     passPercent: d.passPercent,
     ...(publishedAt !== undefined ? { publishedAt } : {}),
     updatedAt: new Date(),

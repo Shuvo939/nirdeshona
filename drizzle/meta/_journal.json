@@ -302,6 +302,13 @@
       "when": 1796855321006,
       "tag": "0042_moderation",
       "breakpoints": true
+    },
+    {
+      "idx": 43,
+      "version": "7",
+      "when": 1796882650490,
+      "tag": "0043_steep_black_bolt",
+      "breakpoints": true
     }
   ]
 }

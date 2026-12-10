@@ -206,6 +206,11 @@ export default async function CoursePage({ params }: PageProps<"/[lang]/courses/
                 {formatNumber(curriculum.length, locale)} {t.courses.modules} · {formatNumber(lessons.length, locale)} {t.courses.lessons} · {minutesLabel(minutes, locale)}
               </p>
             </div>
+            {course.sequential && (
+              <p className="mb-3 flex items-center gap-2 rounded-2xl bg-muted/60 px-4 py-2.5 text-sm text-muted-foreground">
+                <Lock className="size-4 shrink-0" /> {t.courses.sequentialNote}
+              </p>
+            )}
             <div className="flex flex-col gap-2.5">
               {curriculum.map((m, mi) => {
                 const mMin = m.lessons.reduce((s, l) => s + l.minutes, 0);

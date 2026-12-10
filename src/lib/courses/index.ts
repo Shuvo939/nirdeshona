@@ -24,6 +24,8 @@ import {
   users,
 } from "@/lib/db/schema";
 
+import { lockedLessons } from "./gating";
+
 /*
  * Course system: catalog, curriculum, enrolment, progress, quiz gates, notes, reviews and certificates.
  * Quiz lessons are finished only when the student has a graded attempt on the linked exam at or
@@ -201,17 +203,21 @@ export async function unpassedExercises(userId: string, body: string): Promise<s
 
 export type CompleteResult =
   | { ok: true; courseDone: boolean; serial: string | null }
-  | { ok: false; error: "not_enrolled" | "not_found" | "quiz_not_passed" | "exercises_not_passed"; missing?: string[] };
+  | { ok: false; error: "not_enrolled" | "not_found" | "locked" | "quiz_not_passed" | "exercises_not_passed"; missing?: string[] };
 
 export async function completeLesson(userId: string, lessonId: string): Promise<CompleteResult> {
   const [row] = await db
-    .select({ lesson: courseLessons, passPercent: courses.passPercent, certificate: courses.certificate, title: courses.title })
+    .select({ lesson: courseLessons, passPercent: courses.passPercent, certificate: courses.certificate, title: courses.title, sequential: courses.sequential })
     .from(courseLessons)
     .innerJoin(courses, eq(courses.id, courseLessons.courseId))
     .where(eq(courseLessons.id, lessonId));
   if (!row) return { ok: false, error: "not_found" };
   const { lesson } = row;
   if (!(await getEnrollment(userId, lesson.courseId))) return { ok: false, error: "not_enrolled" };
+  if (row.sequential) {
+    const [curriculum, done] = await Promise.all([getCurriculum(lesson.courseId), completedLessonIds(userId, lesson.courseId)]);
+    if (lockedLessons(curriculum.flatMap((m) => m.lessons), done).has(lesson.id)) return { ok: false, error: "locked" };
+  }
   if (lesson.kind === "quiz" && lesson.examId) {
     const best = await bestQuizPct(userId, lesson.examId);
     if (best === null || best < row.passPercent) return { ok: false, error: "quiz_not_passed" };

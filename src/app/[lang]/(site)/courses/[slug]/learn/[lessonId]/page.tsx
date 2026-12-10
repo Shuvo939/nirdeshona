@@ -16,6 +16,7 @@ import { StartExamButton } from "@/components/exam/start-button";
 import { getSessionUser, roleAtLeast } from "@/lib/auth/session";
 import { getExamById } from "@/lib/content/queries";
 import { quizState, completedLessonIds, getCourse, getCurriculum, getEnrollment, lessonNotesFor, touchLesson, type Curriculum } from "@/lib/courses";
+import { lockedLessons, nextToDo } from "@/lib/courses/gating";
 import { videoEmbed } from "@/lib/courses/video";
 import { formatNumber, isLocale, type Locale } from "@/lib/i18n/config";
 import { getDict } from "@/lib/i18n/dict";
@@ -24,7 +25,7 @@ import { cn, href } from "@/lib/utils";
 
 export const metadata: Metadata = { robots: { index: false } };
 
-function Sidebar({ curriculum, current, done, learn, locale }: { curriculum: Curriculum; current: string; done: Set<string>; learn: (id: string) => string; locale: Locale }) {
+function Sidebar({ curriculum, current, done, locked, learn, locale }: { curriculum: Curriculum; current: string; done: Set<string>; locked: Set<string>; learn: (id: string) => string; locale: Locale }) {
   const t = getDict(locale).courses;
   let n = 0;
   return (
@@ -52,10 +53,10 @@ function Sidebar({ curriculum, current, done, learn, locale }: { curriculum: Cur
                         done.has(l.id) ? "border-success bg-success text-white" : "border-border text-muted-foreground",
                       )}
                     >
-                      {done.has(l.id) ? "✓" : formatNumber(n, locale)}
+                      {done.has(l.id) ? "✓" : locked.has(l.id) ? <Lock className="size-2.5" aria-label={t.locked} /> : formatNumber(n, locale)}
                     </span>
                     <span className="min-w-0 flex-1">
-                      <span className={cn("block leading-snug", isCur && "font-semibold text-primary")}>{l.title}</span>
+                      <span className={cn("block leading-snug", isCur && "font-semibold text-primary", locked.has(l.id) && !isCur && "text-muted-foreground")}>{l.title}</span>
                       <span className="mt-0.5 flex items-center gap-1 text-xs text-muted-foreground">
                         <I className="size-3" /> {t.kinds[l.kind]} · {formatNumber(l.minutes, locale)} {t.minutes}
                       </span>
@@ -99,7 +100,11 @@ export default async function LessonPage({ params }: PageProps<"/[lang]/courses/
     lesson.kind === "quiz" && lesson.examId ? getExamById(lesson.examId) : Promise.resolve(null),
     user && lesson.kind === "quiz" && lesson.examId ? quizState(user.id, lesson.examId) : Promise.resolve(null),
   ]);
-  if (user && enrollment) after(() => touchLesson(user.id, course.id, lesson.id).catch(() => {}));
+  // Sequential courses: lessons after the first unfinished one stay locked (staff see everything).
+  const locked = course.sequential && enrollment && !staff ? lockedLessons(lessons, done) : new Set<string>();
+  const isLocked = locked.has(lesson.id);
+  const toDo = isLocked ? nextToDo(lessons, done) : null;
+  if (user && enrollment && !isLocked) after(() => touchLesson(user.id, course.id, lesson.id).catch(() => {}));
 
   const learn = (id: string) => href(locale, `/courses/${course.slug}/learn/${id}`);
   const prev = lessons[idx - 1];
@@ -110,7 +115,7 @@ export default async function LessonPage({ params }: PageProps<"/[lang]/courses/
   const I = KIND_ICON[lesson.kind];
   const sidebar = (
     <CurriculumSearch placeholder={t.courses.searchLessons} empty={t.courses.noLessonMatch}>
-      <Sidebar curriculum={curriculum} current={lesson.id} done={done} learn={learn} locale={locale} />
+      <Sidebar curriculum={curriculum} current={lesson.id} done={done} locked={locked} learn={learn} locale={locale} />
     </CurriculumSearch>
   );
   const quizBase = `${self}/quiz`;
@@ -175,6 +180,19 @@ export default async function LessonPage({ params }: PageProps<"/[lang]/courses/
               <div className="w-full max-w-xs">
                 <EnrollButton courseId={course.id} label={t.courses.enroll} busyLabel={t.courses.enrolling} firstLessonHref={self} loginHref={href(locale, `/login?next=${encodeURIComponent(self)}`)} />
               </div>
+            </div>
+          ) : isLocked ? (
+            <div className="flex flex-col items-center gap-4 rounded-3xl border border-border bg-card p-8 text-center shadow-soft">
+              <span className="grid size-14 place-items-center rounded-2xl tint-amber">
+                <Lock className="size-6" />
+              </span>
+              <p className="text-lg font-semibold">{t.courses.lockedTitle}</p>
+              <p className="max-w-sm text-muted-foreground">{t.courses.lockedText}</p>
+              {toDo && (
+                <Link href={learn(toDo)} className="inline-flex min-h-11 items-center gap-2 rounded-full bg-primary px-6 text-sm font-semibold text-primary-foreground">
+                  {t.courses.goToNext} <ChevronRight className="size-4" />
+                </Link>
+              )}
             </div>
           ) : (
             <>
@@ -285,6 +303,7 @@ export default async function LessonPage({ params }: PageProps<"/[lang]/courses/
                     undo: t.courses.undo,
                     notPassed: t.courses.quizNotPassed,
                     exercisesNotPassed: t.courses.exercisesNotPassed,
+                    locked: t.courses.lockedError,
                     congrats: t.courses.congrats,
                     viewCertificate: t.courses.viewCertificate,
                   }}
