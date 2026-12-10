@@ -1,0 +1,21 @@
+import { HelpFooter, HelpHeader } from "@/components/help/help-shell";
+import { HelpNav } from "@/components/help/help-nav";
+import { isLocale } from "@/lib/i18n/config";
+import { getDict } from "@/lib/i18n/dict";
+
+/** The help centre: its own header, footer and phone tab bar (no site menu, no chat bubbles). */
+export default async function HelpLayout({ children, params }: LayoutProps<"/[lang]">) {
+  const { lang } = await params;
+  const locale = isLocale(lang) ? lang : "bn";
+  const S = getDict(locale).help.shell;
+  return (
+    <>
+      <HelpHeader locale={locale} />
+      <main id="main" className="flex-1">
+        {children}
+      </main>
+      <HelpFooter locale={locale} />
+      <HelpNav locale={locale} labels={{ home: S.home, topics: S.topics, ask: S.ask, contact: S.contact }} variant="bottom" />
+    </>
+  );
+}
