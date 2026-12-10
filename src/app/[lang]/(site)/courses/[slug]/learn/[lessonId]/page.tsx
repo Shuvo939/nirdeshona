@@ -11,6 +11,7 @@ import { EnrollButton } from "@/components/course/course-client";
 import { CurriculumDrawer, MarkComplete } from "@/components/course/lesson-client";
 import { LessonNotes } from "@/components/course/notes";
 import { ReadingSize } from "@/components/content/reading-size";
+import { SaveOffline } from "@/components/offline/save-offline";
 import { CurriculumSearch, LessonVideo } from "@/components/course/player-client";
 import { StartExamButton } from "@/components/exam/start-button";
 import { getSessionUser, roleAtLeast } from "@/lib/auth/session";
@@ -262,6 +263,7 @@ export default async function LessonPage({ params }: PageProps<"/[lang]/courses/
               {lesson.body && (
                 <article className="rounded-3xl border border-border bg-card p-5 shadow-soft sm:p-8">
                   <div className="mb-3 flex justify-end">
+                    <SaveOffline title={lesson.title} labels={t.ui.offline} />
                     <ReadingSize labels={t.ui.readSize} />
                   </div>
                   <div id="lesson-body">

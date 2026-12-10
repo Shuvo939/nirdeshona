@@ -5,6 +5,7 @@ import { notFound } from "next/navigation";
 
 import { articleHref } from "@/components/content/article-card";
 import { SavedList } from "@/components/dashboard/saved-list";
+import { OfflineList } from "@/components/offline/offline-list";
 import { PageHero } from "@/components/ui/page-hero";
 import { requireUser } from "@/lib/auth/session";
 import { getSections, savedArticles } from "@/lib/content/queries";
@@ -33,6 +34,7 @@ export default async function SavedArticlesPage({ params }: PageProps<"/[lang]/d
         <Link href={href(lang, "/exams/saved")} className="inline-flex w-fit items-center gap-1.5 rounded-full border border-border px-4 py-2 text-sm font-semibold hover:bg-muted">
           <Bookmark className="size-4" /> {t.exams.savedQuestions} →
         </Link>
+        <OfflineList locale={lang} labels={t.ui.offline} />
         <SavedList
           locale={lang}
           labels={{
