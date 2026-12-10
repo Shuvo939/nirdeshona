@@ -1,6 +1,6 @@
 "use client";
 
-import { Download, ImageUp, RotateCw, TriangleAlert } from "lucide-react";
+import { Download, ImageUp, RotateCcw, RotateCw, SlidersHorizontal, TriangleAlert } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 
 import type { Locale } from "@/lib/i18n/config";
@@ -12,6 +12,7 @@ import { cn } from "@/lib/utils";
 type Out = { url: string; bytes: number; fits: boolean; w: number; h: number };
 
 const chip = "inline-flex h-9 items-center rounded-full px-4 text-sm font-semibold transition";
+const ADJ0 = { zoom: 1, x: 0, y: 0, bright: 100, contrast: 100, gray: false, bg: "#ffffff" };
 const toBlob = (c: HTMLCanvasElement, q: number) => new Promise<Blob>((res, rej) => c.toBlob((b) => (b ? res(b) : rej(new Error("encode"))), "image/jpeg", q));
 
 /** Resize and compress a photo or signature to an application form's exact size. Nothing is uploaded. */
@@ -26,6 +27,8 @@ export function PhotoResizer({ locale, t }: { locale: Locale; t: Dict["tools"] }
   const [fit, setFit] = useState<Fit>("crop");
   const [turn, setTurn] = useState(0); // quarter turns
   const [out, setOut] = useState<Out | null>(null);
+  const [adj, setAdj] = useState(ADJ0);
+  const [orig, setOrig] = useState<{ bytes: number; w: number; h: number } | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const input = useRef<HTMLInputElement>(null);
@@ -39,6 +42,7 @@ export function PhotoResizer({ locale, t }: { locale: Locale; t: Dict["tools"] }
       setH(p.h);
       setMaxKb(p.maxKb);
       setFit(key === "jobSign" ? "fit" : "crop");
+      setAdj((a) => ({ ...a, gray: key === "jobSign" ? true : a.gray, contrast: key === "jobSign" ? 130 : a.contrast }));
     }
   };
 
@@ -53,13 +57,18 @@ export function PhotoResizer({ locale, t }: { locale: Locale; t: Dict["tools"] }
         canvas.width = w;
         canvas.height = h;
         const ctx = canvas.getContext("2d")!;
-        ctx.fillStyle = "white"; // forms expect a white background
+        ctx.fillStyle = adj.bg; // forms expect a white (sometimes light blue) background
         ctx.fillRect(0, 0, w, h);
         const side = turn % 2 === 1;
         const sw = side ? img.height : img.width;
         const sh = side ? img.width : img.height;
-        const p = placement(sw, sh, w, h, fit);
+        const base = placement(sw, sh, w, h, fit);
+        // Zoom about the centre, then slide within the overflow so the frame stays covered.
+        const pw = base.w * adj.zoom;
+        const ph = base.h * adj.zoom;
+        const p = { w: pw, h: ph, x: (w - pw) / 2 + (adj.x / 100) * Math.abs(pw - w) / 2, y: (h - ph) / 2 + (adj.y / 100) * Math.abs(ph - h) / 2 };
         ctx.imageSmoothingQuality = "high";
+        ctx.filter = `brightness(${adj.bright}%) contrast(${adj.contrast}%)${adj.gray ? " grayscale(1)" : ""}`;
         ctx.save();
         ctx.translate(p.x + p.w / 2, p.y + p.h / 2);
         ctx.rotate((turn * Math.PI) / 2);
@@ -85,14 +94,17 @@ export function PhotoResizer({ locale, t }: { locale: Locale; t: Dict["tools"] }
       cancelled = true;
       window.clearTimeout(id);
     };
-  }, [img, w, h, maxKb, fit, turn, T.failed]);
+  }, [img, w, h, maxKb, fit, turn, adj, T.failed]);
 
   const load = async (file: File | undefined) => {
     setError(null);
     if (!file) return;
     if (!file.type.startsWith("image/")) return setError(T.notImage);
     try {
-      setImg(await createImageBitmap(file, { imageOrientation: "from-image" }));
+      const bmp = await createImageBitmap(file, { imageOrientation: "from-image" });
+      setImg(bmp);
+      setOrig({ bytes: file.size, w: bmp.width, h: bmp.height });
+      setAdj((a) => ({ ...a, zoom: 1, x: 0, y: 0 }));
       setName(file.name.replace(/\.[^.]+$/, "") || "photo");
       setTurn(0);
     } catch {
@@ -122,6 +134,11 @@ export function PhotoResizer({ locale, t }: { locale: Locale; t: Dict["tools"] }
               {!out.fits && <TriangleAlert className="size-4" />}
               {n(out.w)} × {n(out.h)} px · {n(Math.ceil(out.bytes / 1024))} KB {out.fits ? `≤ ${n(maxKb)} KB ✓` : T.tooBig}
             </p>
+            {orig && (
+              <p className="-mt-2 text-xs text-muted-foreground">
+                {T.original}: {n(orig.w)} × {n(orig.h)} px · {n(Math.ceil(orig.bytes / 1024))} KB
+              </p>
+            )}
             <div className="flex flex-wrap justify-center gap-2">
               <a
                 href={out.url}
@@ -199,6 +216,67 @@ export function PhotoResizer({ locale, t }: { locale: Locale; t: Dict["tools"] }
             ))}
           </div>
         </div>
+        <details className="rounded-2xl bg-muted/50 p-3" open={!!img}>
+          <summary className="flex cursor-pointer list-none items-center gap-2 text-sm font-semibold">
+            <SlidersHorizontal className="size-4" /> {T.adjust}
+          </summary>
+          <div className="mt-3 grid gap-3">
+            <label className="flex flex-col gap-1 text-xs font-medium text-muted-foreground">
+              <span className="flex justify-between">
+                {T.zoom} <span className="tabular-nums">{n(Math.round(adj.zoom * 100))}%</span>
+              </span>
+              <input type="range" min={1} max={3} step={0.05} value={adj.zoom} onChange={(e) => setAdj({ ...adj, zoom: Number(e.target.value) })} className="accent-foreground" />
+            </label>
+            {fit === "crop" && (
+              <div className="grid grid-cols-2 gap-3">
+            <label className="flex flex-col gap-1 text-xs font-medium text-muted-foreground">
+              <span className="flex justify-between">
+                {T.posX} <span className="tabular-nums">{n(adj.x)}</span>
+              </span>
+              <input type="range" min={-100} max={100} step={1} value={adj.x} onChange={(e) => setAdj({ ...adj, x: Number(e.target.value) })} className="accent-foreground" />
+            </label>
+            <label className="flex flex-col gap-1 text-xs font-medium text-muted-foreground">
+              <span className="flex justify-between">
+                {T.posY} <span className="tabular-nums">{n(adj.y)}</span>
+              </span>
+              <input type="range" min={-100} max={100} step={1} value={adj.y} onChange={(e) => setAdj({ ...adj, y: Number(e.target.value) })} className="accent-foreground" />
+            </label>
+              </div>
+            )}
+            <div className="grid grid-cols-2 gap-3">
+            <label className="flex flex-col gap-1 text-xs font-medium text-muted-foreground">
+              <span className="flex justify-between">
+                {T.bright} <span className="tabular-nums">{n(adj.bright)}%</span>
+              </span>
+              <input type="range" min={50} max={150} step={1} value={adj.bright} onChange={(e) => setAdj({ ...adj, bright: Number(e.target.value) })} className="accent-foreground" />
+            </label>
+            <label className="flex flex-col gap-1 text-xs font-medium text-muted-foreground">
+              <span className="flex justify-between">
+                {T.contrast} <span className="tabular-nums">{n(adj.contrast)}%</span>
+              </span>
+              <input type="range" min={50} max={200} step={1} value={adj.contrast} onChange={(e) => setAdj({ ...adj, contrast: Number(e.target.value) })} className="accent-foreground" />
+            </label>
+            </div>
+            <div className="flex flex-wrap items-center gap-2">
+              <button type="button" aria-pressed={adj.gray} onClick={() => setAdj({ ...adj, gray: !adj.gray })} className={cn(chip, "h-8 px-3", adj.gray ? "bg-foreground text-background" : "bg-card")}>
+                {T.gray}
+              </button>
+              <span className="ml-1 text-xs font-medium text-muted-foreground">{T.bg}:</span>
+              {[
+                { c: "#ffffff", l: T.white },
+                { c: "#dbeafe", l: T.blue },
+              ].map((b) => (
+                <button key={b.c} type="button" aria-pressed={adj.bg === b.c} onClick={() => setAdj({ ...adj, bg: b.c })} className={cn(chip, "h-8 gap-1.5 px-3", adj.bg === b.c ? "bg-foreground text-background" : "bg-card")}>
+                  <span className="size-3.5 rounded-full border border-border" style={{ background: b.c }} /> {b.l}
+                </button>
+              ))}
+              <button type="button" onClick={() => setAdj(ADJ0)} className={cn(chip, "ml-auto h-8 gap-1 px-3 text-muted-foreground hover:bg-card")}>
+                <RotateCcw className="size-3.5" /> {T.resetAdj}
+              </button>
+            </div>
+            {preset === "jobSign" && <p className="text-xs text-muted-foreground">{T.signTip}</p>}
+          </div>
+        </details>
         <p className="rounded-2xl bg-muted/60 p-3 text-xs leading-relaxed text-muted-foreground">{T.note}</p>
       </section>
     </div>

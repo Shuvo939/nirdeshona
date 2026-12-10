@@ -10,6 +10,7 @@ export const PRESETS: Preset[] = [
   { key: "jobPhoto", w: 300, h: 300, maxKb: 100 },
   { key: "jobSign", w: 300, h: 80, maxKb: 60 },
   { key: "passport", w: 450, h: 570, maxKb: 200 },
+  { key: "visa", w: 600, h: 600, maxKb: 240 },
 ];
 
 export type Fit = "crop" | "fit";

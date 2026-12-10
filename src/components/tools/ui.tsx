@@ -1,7 +1,7 @@
 "use client";
 
 import { Check, Copy } from "lucide-react";
-import { useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 
 import { cn } from "@/lib/utils";
 
@@ -68,4 +68,36 @@ export function CopyButton({ text, label, done, className }: { text: string; lab
 /** Today's date as YYYY-MM-DD in Dhaka. */
 export function todayDhaka(): string {
   return new Date(Date.now() + 6 * 3600_000).toISOString().slice(0, 10);
+}
+
+/**
+ * State that survives a reload: read from localStorage after mount (so server and first client
+ * render match), written back on every change. Bad or old data falls back to `initial`.
+ */
+export function useStored<T>(key: string, initial: T | (() => T), valid: (v: unknown) => boolean = () => true): [T, (v: T | ((old: T) => T)) => void, boolean] {
+  const [value, setValue] = useState<T>(initial);
+  const [ready, setReady] = useState(false);
+  useEffect(() => {
+    queueMicrotask(() => {
+      try {
+        const raw = localStorage.getItem(key);
+        if (raw !== null) {
+          const v = JSON.parse(raw) as unknown;
+          if (valid(v)) setValue(v as T);
+        }
+      } catch {}
+      setReady(true);
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [key]);
+  useEffect(() => {
+    if (!ready) return;
+    const id = setTimeout(() => {
+      try {
+        localStorage.setItem(key, JSON.stringify(value));
+      } catch {}
+    }, 250);
+    return () => clearTimeout(id);
+  }, [key, value, ready]);
+  return [value, setValue, ready];
 }

@@ -8,7 +8,7 @@ updated: 2026-12-10
 ## December 2026
 
 ### New free tools
-The [tools](/tools) page now has 15 tools: a new age calculator, taka in words, land unit converter, percentage calculator, Bangla date converter, QR code generator and image-to-PDF. Search tools, filter by kind, star favourites and see recently used ones. Any tool can be saved for offline use, and everything runs in your browser.
+The [tools](/tools) page now has 15 tools: a new age calculator, taka in words, land unit converter, percentage calculator, Bangla date converter, QR code generator and image-to-PDF. Search tools, filter by kind, star favourites and see recently used ones. Any tool can be saved for offline use, and everything runs in your browser. The older tools got stronger too: SMS and tweet limits, most-used words and clean-up buttons in the word counter; SSC/HSC subject lists and marks-to-next-grade in GPA; a target planner in CGPA; keyboard shortcuts and full screen for the stopwatch; your own text and past results in typing practice; zoom, brightness and black & white in the photo resizer.
 
 ### Documentation
 These docs: separate guides for learners, teachers and the team, quick search (`Ctrl` + `K`), an in-page outline and previous/next pages.
