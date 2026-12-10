@@ -29,7 +29,7 @@ Section 1 below is the 6 Dec picture. Since then (PR #50–#109):
 | 13 Exercises part 2 | Mostly: timeline, find-the-spot, label-the-picture, interactive video (questions at YouTube times), lesson gating (lessons open in order), exercises from bank questions; flashcards cover dialog cards | #88, #115–#117 | H5P import |
 | 14 Quiz engine Pro | Partly: BCS rules, result insights, Random mode (fresh draw per attempt from a pool + attempts per day) | #90, #91, #132 | Exam slots / capacity, competitions, embeddable quizzes |
 | 15 Tutors & messaging | **Done**: tutors, tuition posts, private messages (live over DOs), Messenger-style popup | #101–#105, #108 | — |
-| 16 Free tools | **Done**: GPA, CGPA, word counter, stopwatch, timer, typing practice, photo / signature resizer, CV maker, letter / application writer | #92, #110, #112–#114 | — |
+| 16 Free tools | **Done**: GPA, CGPA, word counter, stopwatch, timer, typing practice, photo / signature resizer, CV maker, letter / application writer; Dec 2026: age calculator, taka in words, land units, percentage, Bangla date, QR code, image → PDF, and a hub with search, categories, favourites, recent and save-offline | #92, #110, #112–#114, tools-pro | — |
 | 17 Help centre | **Done** (knowledge base, guided tour; dedicated help shell + Sathi support agent, Dec 2026) | #99, #100, #134 | — |
 | 22 Admin Pro | Partly: recycle bin, site-wide content filter (text + images, warn / block, admin terms), insights (hardest questions, exam finish rates, course progress, article reach) | #83, #107, #118 | Homepage blocks |
 | 23 Quality & launch | Partly: installable PWA, structured data (JSON-LD) | #106, #109 | CI e2e, 20,000 test (offline reading done: #133; a11y audit done: #129, #130) |
