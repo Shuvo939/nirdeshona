@@ -38,6 +38,33 @@ export class AiError extends Error {
   }
 }
 
+/** The admin-set daily cap for this feature is used up (Admin → Settings → AI budget). */
+export class AiBudgetError extends AiError {
+  constructor(readonly feature: string) {
+    super(`Daily AI budget for ${feature} is used up`, false);
+  }
+}
+
+/** Over the feature's daily cap? Counts ai_calls rows (every attempt is a paid call). Never throws. */
+async function overBudget(feature: string): Promise<boolean> {
+  try {
+    const { isAiBudgetFeature } = await import("@/lib/settings/defs");
+    if (!isAiBudgetFeature(feature)) return false;
+    const { setting } = await import("@/lib/settings");
+    const cap = await setting(`ai.${feature}`);
+    if (cap <= 0) return false;
+    const [{ db }, { aiCalls }, { and, count, eq, gt }] = await Promise.all([import("@/lib/db"), import("@/lib/db/schema"), import("drizzle-orm")]);
+    const [{ n }] = await db
+      .select({ n: count() })
+      .from(aiCalls)
+      .where(and(eq(aiCalls.feature, feature), gt(aiCalls.createdAt, new Date(Date.now() - 86_400_000))));
+    return n >= cap;
+  } catch (err) {
+    console.warn("[ai] budget check failed:", err instanceof Error ? err.message : err);
+    return false;
+  }
+}
+
 type Provider = { name: string; configured(): boolean; model(): string; call(req: AiRequest): Promise<Omit<AiResponse, "provider" | "latencyMs" | "attempts">> };
 
 function classify(status: number, body: string, retryAfter?: string | null): AiError {
@@ -136,6 +163,7 @@ const isResting = (name: string) => (resting.get(name) ?? 0) > Date.now();
 
 /** Ask for a JSON answer; tries providers in order until one succeeds. */
 export async function completeJson(req: AiRequest, only?: string[]): Promise<AiResponse> {
+  if (req.feature && req.log !== false && (await overBudget(req.feature))) throw new AiBudgetError(req.feature);
   const configured = (only ?? configuredProviders()).filter((n) => PROVIDERS[n]?.configured());
   if (configured.length === 0) throw new AiError("No AI provider configured (set GEMINI_API_KEY, DEEPSEEK_API_KEY or GROQ_API_KEY)", false);
   const names = configured.filter((n) => !isResting(n));

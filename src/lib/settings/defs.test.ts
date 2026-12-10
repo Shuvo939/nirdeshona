@@ -43,3 +43,14 @@ describe("site settings", () => {
     }
   });
 });
+
+describe("AI budget settings", () => {
+  it("defaults to no cap and knows its features", async () => {
+    const { resolveSettings, isAiBudgetFeature } = await import("./defs");
+    const v = resolveSettings([]);
+    expect(v["ai.grading"]).toBe(0);
+    expect(resolveSettings([{ key: "ai.translation", value: -5 }])["ai.translation"]).toBe(0);
+    expect(isAiBudgetFeature("grading")).toBe(true);
+    expect(isAiBudgetFeature("autopilot")).toBe(false);
+  });
+});
