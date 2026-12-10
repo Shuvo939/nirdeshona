@@ -249,6 +249,7 @@ Still open: **web push** (needs VAPID keys and a service worker — a later PR) 
 - Settings (`/admin/settings`, done Dec 2026): member limits (messages, tuition, comments, contact), point weights, activity-badge thresholds and daily AI budgets (grading, comment and article translation), table `site_settings`, read through `lib/settings` with a 60 s cache. E-mail delivery page (`/admin/email`, done Dec 2026): delivery rate, bounces, per-template table, address lookup, suppression list. SEO page (`/admin/seo`, done Dec 2026): per-post issues (description, lengths, cover, short posts, duplicate titles) with an inline search-text editor and preview. Still to do: homepage blocks.
 
 ### Step 23 — Quality, speed & launch
+- Documentation (done Dec 2026): `/docs` with its own shell — section tree, Ctrl/⌘ K search palette (headings deep-linked), in-page outline with scroll-spy, reading progress, callouts, code copy, prev/next with Alt+←/→, print, feedback. Public guides (getting started, learners, teachers, what's new) in Bangla and English are static (no database); team guides (editors, admins, developers, English) are served only after a role check. Content is Markdown in `content/docs`, compiled by `scripts/docs/build.mjs` (see /docs/team/developers/writing-docs).
 - Core Web Vitals, accessibility audit, structured data (profiles, courses, articles), PWA with offline lessons and notes.
 - Analytics, backups, security review, end-to-end tests in CI, load test. Workers Paid is in use (Dec 2026); watch Neon CU-hours and cut database round-trips per page view.
 
