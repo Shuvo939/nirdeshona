@@ -5,10 +5,12 @@ import { and, desc, eq, gt, inArray, sql } from "drizzle-orm";
 import { db } from "@/lib/db";
 import { userBadges, userPoints, users } from "@/lib/db/schema";
 
-import { POINT_SOURCES, POINTS, type PointSource } from "./rules";
+import { getSettings, pointWeights } from "@/lib/settings";
+
+import { POINT_SOURCES, type PointSource } from "./rules";
 
 /*
- * Points are derived from activity rows (see ./rules.ts for the weights). One "events" query lists
+ * Points are derived from activity rows (admins set the weights in Settings; defaults in ./rules.ts). One "events" query lists
  * every point-earning event with its owner and time; a member's own page sums it live, and the
  * maintenance cron snapshots everyone's totals into user_points for the leaderboard.
  */
@@ -48,17 +50,22 @@ const events = (userId?: string) => {
       where v.value > 0 and coalesce(a.author_id, t.author_id) is not null ${own("coalesce(a.author_id, t.author_id)")}`;
 };
 
-const weight = sql.raw(`case src ${POINT_SOURCES.map((s) => `when '${s}' then ${POINTS[s]}`).join(" ")} else 0 end`);
+/** The weights as a SQL case; values are clamped integers, so inlining them is safe. */
+const weightSql = (w: Record<PointSource, number>) =>
+  sql.raw(`case src ${POINT_SOURCES.map((s) => `when '${s}' then ${Math.trunc(Number(w[s])) || 0}`).join(" ")} else 0 end`);
 
 export type PointsSummary = {
   total: number;
   week: number;
   counts: Record<PointSource, number>;
   rank: number | null;
+  /** Points per event, as set now. */
+  weights: Record<PointSource, number>;
 };
 
 /** A member's points right now, by source, with this week's share and their all-time rank. */
 export async function pointsOf(userId: string): Promise<PointsSummary> {
+  const weights = pointWeights(await getSettings());
   const rows = (await db.execute(sql`
     select src, count(*)::int as n, count(*) filter (where at > now() - interval '7 days')::int as w
     from (${events(userId)}) e group by src`)) as unknown as { src: PointSource; n: number; w: number }[];
@@ -67,15 +74,16 @@ export async function pointsOf(userId: string): Promise<PointsSummary> {
   let week = 0;
   for (const r of rows) {
     counts[r.src] = r.n;
-    total += r.n * POINTS[r.src];
-    week += r.w * POINTS[r.src];
+    total += r.n * weights[r.src];
+    week += r.w * weights[r.src];
   }
   const [better] = total > 0 ? await db.select({ n: sql<number>`count(*)::int` }).from(userPoints).where(gt(userPoints.total, total)) : [];
-  return { total, week, counts, rank: total > 0 ? (better?.n ?? 0) + 1 : null };
+  return { total, week, counts, rank: total > 0 ? (better?.n ?? 0) + 1 : null, weights };
 }
 
 /** Cron: rebuild the leaderboard snapshot (derived data only). */
 export async function refreshPointsSnapshot(): Promise<number> {
+  const weight = weightSql(pointWeights(await getSettings()));
   const rows = (await db.execute(sql`
     with agg as (
       select user_id, sum(${weight})::int as total, coalesce(sum(${weight}) filter (where at > now() - interval '7 days'), 0)::int as week

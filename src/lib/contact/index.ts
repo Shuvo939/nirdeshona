@@ -7,6 +7,7 @@ import { db } from "@/lib/db";
 import { contactMessages } from "@/lib/db/schema";
 import { queueEmail } from "@/lib/email";
 import { env } from "@/lib/env";
+import { setting } from "@/lib/settings";
 
 export const TOPICS = ["general", "support", "report", "exam", "feature", "partnership", "other"] as const;
 export type Topic = (typeof TOPICS)[number];
@@ -28,7 +29,6 @@ export const ContactInput = z.object({
 export type ContactInput = z.infer<typeof ContactInput>;
 
 const DAY = 24 * 60 * 60 * 1000;
-export const LIMIT_PER_DAY = 3;
 
 export async function hashIp(ip: string | null): Promise<string | null> {
   if (!ip) return null;
@@ -37,12 +37,12 @@ export async function hashIp(ip: string | null): Promise<string | null> {
   return Array.from(new Uint8Array(digest).slice(0, 16), (b) => b.toString(16).padStart(2, "0")).join("");
 }
 
-/** Saves a message unless this sender already sent LIMIT_PER_DAY in the last 24 hours. */
+/** Saves a message unless this sender already sent the admin-set number of messages in the last 24 hours. */
 export async function submitContact(input: ContactInput, meta: { userId: string | null; ipHash: string | null }): Promise<"ok" | "rate_limited" | "duplicate"> {
   const since = new Date(Date.now() - DAY);
   const who = meta.ipHash ? or(eq(contactMessages.email, input.email), eq(contactMessages.ipHash, meta.ipHash)) : eq(contactMessages.email, input.email);
   const [{ n }] = await db.select({ n: count() }).from(contactMessages).where(and(who, gt(contactMessages.createdAt, since)));
-  if (n >= LIMIT_PER_DAY) return "rate_limited";
+  if (n >= (await setting("contact.perDay"))) return "rate_limited";
 
   const [dupe] = await db
     .select({ id: contactMessages.id })

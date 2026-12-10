@@ -11,7 +11,9 @@ import { db } from "@/lib/db";
 import { conversations, messages, profiles, tutorProfiles, userBlocks, users } from "@/lib/db/schema";
 import type { Role } from "@/lib/auth/roles";
 
-import { isSchoolStudent, isUnread, MESSAGES_FROM, NEW_PER_DAY, pair, sendProblem, startProblem, type MessageError, type MessagesFrom, type Party } from "./rules";
+import { setting } from "@/lib/settings";
+
+import { isSchoolStudent, isUnread, MESSAGES_FROM, pair, sendProblem, startProblem, type MessageError, type MessagesFrom, type Party } from "./rules";
 
 /*
  * Private messages between two members. Every read and write checks that the caller is one of the
@@ -94,7 +96,7 @@ export async function startConversation(me: string, other: string): Promise<MsgR
   if (!check.ok) return { ok: false, error: check.error ?? "unavailable" };
   const since = new Date(Date.now() - 86_400_000);
   const [{ n }] = await db.select({ n: count() }).from(conversations).where(and(eq(conversations.startedBy, me), gte(conversations.createdAt, since)));
-  if (n >= NEW_PER_DAY) return { ok: false, error: "rate" };
+  if (n >= (await setting("messages.newPerDay"))) return { ok: false, error: "rate" };
   const [a, b] = pair(me, other);
   const [row] = await db
     .insert(conversations)
@@ -230,7 +232,7 @@ export async function getThread(me: string, id: string) {
   if (!mine || !other) return null;
   const blocked = blocks.iBlocked || blocks.theyBlocked;
   const unanswered = await unansweredCount(c, me);
-  const problem = masked(sendProblem(mine, other, blocked, "", unanswered, c.startedBy === me), blocks.iBlocked);
+  const problem = masked(sendProblem(mine, other, blocked, "", unanswered, c.startedBy === me, await setting("messages.unansweredMax")), blocks.iBlocked);
   await markRead(c, me);
   return {
     id: c.id,
@@ -277,7 +279,7 @@ export async function sendMessage(me: string, id: string, body: string): Promise
   const [from, to, blocks] = await Promise.all([getParty(me), getParty(oid), blockState(me, oid)]);
   if (!from || !to) return { ok: false, error: "unavailable" };
   const unanswered = await unansweredCount(c, me);
-  const err = sendProblem(from, to, blocks.iBlocked || blocks.theyBlocked, body, unanswered, c.startedBy === me);
+  const err = sendProblem(from, to, blocks.iBlocked || blocks.theyBlocked, body, unanswered, c.startedBy === me, await setting("messages.unansweredMax"));
   if (err) return { ok: false, error: masked(err, blocks.iBlocked)! };
 
   const now = new Date();

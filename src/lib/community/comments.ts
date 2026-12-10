@@ -28,6 +28,7 @@ import { REACTIONS, topReactions, type Reaction } from "./reaction-kinds";
 import { articleFamily } from "./reactions";
 import { dropTranslations } from "./translate";
 import { syncThreadComments } from "@/lib/forum";
+import { setting } from "@/lib/settings";
 
 export const CommentBody = z.string().trim().min(2, "মন্তব্য অন্তত ২ অক্ষরের হতে হবে").max(2000, "মন্তব্য ২০০০ অক্ষরের মধ্যে রাখুন");
 
@@ -49,7 +50,6 @@ export type CommentItem = {
 };
 
 const RATE_WINDOW = 10 * 60_000;
-const RATE_MAX = 8;
 /** Slow mode: one comment per reader every 20 seconds. */
 export const SLOW_MS = 20_000;
 
@@ -225,7 +225,7 @@ export async function addComment(
       .orderBy(desc(comments.createdAt));
     if (recent.some((r) => r.body === body)) return { ok: false, error: "duplicate" };
     if (recent[0] && Date.now() - recent[0].at.getTime() < SLOW_MS) return { ok: false, error: "slow" };
-    if (recent.length >= RATE_MAX) return { ok: false, error: "rate_limited" };
+    if (recent.length >= (await setting("comments.per10min"))) return { ok: false, error: "rate_limited" };
   }
 
   // Two levels: a reply to a reply hangs off the top comment and mentions the person answered.
