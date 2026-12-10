@@ -30,6 +30,7 @@ export const KINDS = [
   "timeline",
   "hotspot",
   "labelling",
+  "video",
 ] as const;
 export type Kind = (typeof KINDS)[number];
 
@@ -48,6 +49,7 @@ export const ASSESSABLE: ReadonlySet<Kind> = new Set<Kind>([
   "set",
   "hotspot",
   "labelling",
+  "video",
 ]);
 
 /** Kinds allowed inside a question set. */
@@ -112,6 +114,8 @@ export type FlashcardsData = { cards: { front: string; back: string }[] };
 export type MemoryData = { pairs: { a: string; b: string }[] };
 export type WriteCompareData = { prompt: string; model: string; keywords: string[] };
 export type SetData = { items: ChildData[] };
+/** Interactive video: a YouTube id and questions that pause the video at `at[i]` seconds (ascending). */
+export type VideoData = { youtube: string; at: number[]; items: ChildData[] };
 export type TimelineData = { prompt: string; events: { date: string; title: string; text: string }[] };
 /** Areas in percent of the image (0–100), so they work at any size. */
 export type Area = { x: number; y: number; w: number; h: number };
@@ -137,6 +141,7 @@ export type DataOf = {
   timeline: TimelineData;
   hotspot: HotspotData;
   labelling: LabellingData;
+  video: VideoData;
 };
 export type AnyData = { [K in Kind]: { kind: K; data: DataOf[K] } }[Kind];
 export type ChildData = { [K in ChildKind]: { kind: K; data: DataOf[K] } }[ChildKind];
@@ -159,6 +164,7 @@ export type ViewOf = {
   memory: { cards: { id: string; text: string; pair: number }[] };
   write_compare: { prompt: string; keywordCount: number };
   set: { items: ChildView[] };
+  video: { youtube: string; at: number[]; items: ChildView[] };
   timeline: TimelineData;
   hotspot: { image: string; question: string };
   labelling: { image: string; prompt: string; points: { id: string; x: number; y: number }[]; labels: string[] };
@@ -184,6 +190,7 @@ export type ResponseOf = {
   memory: { moves: number };
   write_compare: { text: string; self: number };
   set: { answers: (unknown | null)[] };
+  video: { answers: (unknown | null)[] };
   timeline: { seen: boolean };
   hotspot: { x: number; y: number } | null;
   labelling: { values: Record<string, string> };

@@ -102,6 +102,10 @@ function viewOf<K extends Kind>(kind: K, data: DataOf[K], o: Opts): ViewOf[K] {
       const s = d as DataOf["set"];
       return { items: s.items.map((it, i) => childView(it, { ...o, seed: `${o.seed}:${i}` })) } as ViewOf[K];
     }
+    case "video": {
+      const v = d as DataOf["video"];
+      return { youtube: v.youtube, at: v.at, items: v.items.map((it, i) => childView(it, { ...o, seed: `${o.seed}:${i}` })) } as ViewOf[K];
+    }
     case "timeline":
       return d as ViewOf[K];
     case "hotspot": {

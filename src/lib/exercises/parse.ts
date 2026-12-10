@@ -254,6 +254,40 @@ function parseSet(src: string): Parsed<"set"> {
   return { ok: true, data: { items } };
 }
 
+/** "1:05", "01:02:03", "৯০" → seconds; null when it is not a time. */
+export function parseTime(s: string): number | null {
+  const t = toAscii(s.trim());
+  if (!/^\d+(:\d{1,2}){0,2}$/.test(t)) return null;
+  const parts = t.split(":").map(Number);
+  if (parts.slice(1).some((x) => x > 59)) return null;
+  return parts.reduce((a, x) => a * 60 + x, 0);
+}
+
+const YT = /(?:youtube(?:-nocookie)?\.com\/(?:watch\?(?:.*&)?v=|embed\/|shorts\/|live\/)|youtu\.be\/)([A-Za-z0-9_-]{11})/;
+
+function parseVideo(src: string): Parsed<"video"> {
+  const all = lines(src).join("\n");
+  const head = all.match(/^\s*video:\s*(\S+)/i);
+  const id = head ? (head[1].match(YT)?.[1] ?? (/^[A-Za-z0-9_-]{11}$/.test(head[1]) ? head[1] : null)) : null;
+  if (!id) return fail("Start with the YouTube link: `video: https://youtu.be/…`.");
+  const parts = all.split(/^===\s*/m).slice(1);
+  if (parts.length === 0) return fail("Add questions: `=== 0:45 choice`, then that question's text.");
+  const rows: { at: number; item: ChildData }[] = [];
+  for (const [i, part] of parts.entries()) {
+    const nl = part.indexOf("\n");
+    const [time = "", kind = ""] = (nl < 0 ? part : part.slice(0, nl)).trim().split(/\s+/);
+    const at = parseTime(time);
+    if (at === null) return fail(`Question ${i + 1}: start the line with a time, e.g. \`=== 1:30 choice\`.`);
+    if (!(SET_CHILD_KINDS as readonly string[]).includes(kind)) return fail(`Question ${i + 1}: unknown type "${kind}".`);
+    const r = parseExercise(kind as ChildKind, nl < 0 ? "" : part.slice(nl + 1));
+    if (!r.ok) return fail(`Question ${i + 1}: ${r.error}`);
+    rows.push({ at, item: { kind, data: r.data } as ChildData });
+  }
+  if (rows.length > 30) return fail("At most 30 questions in a video.");
+  rows.sort((a, b) => a.at - b.at);
+  return { ok: true, data: { youtube: id, at: rows.map((r) => r.at), items: rows.map((r) => r.item) } };
+}
+
 function parseTimeline(src: string): Parsed<"timeline"> {
   const { head, rest } = split(src, (l) => l.includes("|"));
   const events = rest
@@ -346,6 +380,7 @@ export function parseExercise<K extends Kind>(kind: K, source: string): Parsed<K
     timeline: () => parseTimeline(source),
     hotspot: () => parseHotspot(source),
     labelling: () => parseLabelling(source),
+    video: () => parseVideo(source),
   };
   return p[kind]() as Parsed<K>;
 }

@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import { check, percent, sameText } from "./check";
 import { DEFAULT_SETTINGS, KINDS, type DataOf, type Kind } from "./model";
-import { parseExercise } from "./parse";
+import { parseExercise, parseTime } from "./parse";
 import { KIND_INFO } from "./syntax";
 import { toView } from "./view";
 
@@ -150,5 +150,27 @@ describe("image exercises", () => {
     expect(d.events[0]).toMatchObject({ date: "1952", title: "ভাষা আন্দোলন" });
     expect(d.events[1].text).toBe("");
     expect(check("timeline", d, { seen: true }, o).correct).toBe(true);
+  });
+
+  it("video: times, YouTube link forms, sorted checkpoints, scored like a set", () => {
+    expect(parseTime("1:05")).toBe(65);
+    expect(parseTime("১:০২:০৩")).toBe(3723);
+    expect(parseTime("90")).toBe(90);
+    expect(parseTime("1:75")).toBeNull();
+    expect(parseTime("abc")).toBeNull();
+    expect(parseExercise("video", "=== 0:10 choice\nQ\n* a\n- b").ok).toBe(false);
+    expect(parseExercise("video", "video: https://youtu.be/aqz-KE-bpKQ\n=== soon choice\nQ\n* a\n- b").ok).toBe(false);
+    const d = data("video", "video: https://youtu.be/aqz-KE-bpKQ?t=3\n=== 1:00 true_false\nSky is green.\n= false\n=== 0:10 choice\nQ\n* a\n- b");
+    expect(d.youtube).toBe("aqz-KE-bpKQ");
+    expect(d.at).toEqual([10, 60]);
+    expect(d.items.map((x) => x.kind)).toEqual(["choice", "true_false"]);
+    const v = toView("video", d, { shuffle: false, seed: "v" });
+    expect(v.at).toEqual([10, 60]);
+    expect(JSON.stringify(v)).not.toContain('"correct"');
+    const right = (d.items[0].data as DataOf["choice"]).options.find((x) => x.correct)!.id;
+    const r = check("video", d, { answers: [{ ids: [right] }, null] }, o);
+    expect(r.score).toBe(1);
+    expect(r.max).toBe(2);
+    expect(r.items).toHaveLength(2);
   });
 });
