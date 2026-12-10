@@ -36,6 +36,8 @@ export const courses = pgTable(
     certificate: boolean().notNull().default(true),
     // Quiz lessons count as finished at this score (percent).
     passPercent: smallint().notNull().default(60),
+    // Lessons open in order: each one unlocks when every earlier lesson is finished (lib/courses/gating.ts).
+    sequential: boolean().notNull().default(false),
     featured: boolean().notNull().default(false),
     publishedAt: timestamp({ withTimezone: true }),
     createdBy: text().references(() => users.id, { onDelete: "set null" }),
