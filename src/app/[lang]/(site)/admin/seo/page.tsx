@@ -102,7 +102,7 @@ export default async function SeoAdmin({ params, searchParams }: PageProps<"/[la
         </ul>
       )}
       <div className="mt-4">
-        <Pager page={page} hasNext={page * PER < list.length} hrefFor={(p) => qs(base, { issue, page: p > 1 ? p : undefined })} />
+        <Pager page={page} hasNext={page * PER < list.length} total={list.length} per={PER} hrefFor={(p) => qs(base, { issue, page: p > 1 ? p : undefined })} />
       </div>
       <p className="mt-6 text-xs text-muted-foreground">
         Search engines find posts through <a className="underline" href="/sitemap.xml">/sitemap.xml</a> (rebuilt hourly). Cover images and “No description” fixes also improve link previews on Facebook and messengers.

@@ -1,4 +1,4 @@
-import Link from "@/components/ui/link";
+import { Pagination } from "@/components/ui/pagination";
 import type { ReactNode } from "react";
 
 import { cn } from "@/lib/utils";
@@ -71,14 +71,9 @@ export function Table({ head, children }: { head: string[]; children: ReactNode 
   );
 }
 
-export function Pager({ page, hasNext, hrefFor }: { page: number; hasNext: boolean; hrefFor: (p: number) => string }) {
-  if (page <= 1 && !hasNext) return null;
-  return (
-    <div className="mt-4 flex justify-between text-sm">
-      {page > 1 ? <Link className={btnGhost} href={hrefFor(page - 1)}>← Previous</Link> : <span />}
-      {hasNext && <Link className={btnGhost} href={hrefFor(page + 1)}>Next →</Link>}
-    </div>
-  );
+/** Admin lists: the shared numbered pager (pass total + per when the count is known). */
+export function Pager({ page, hasNext, hrefFor, total, per }: { page: number; hasNext: boolean; hrefFor: (p: number) => string; total?: number; per?: number }) {
+  return <Pagination page={page} hasNext={hasNext} hrefFor={hrefFor} total={total} per={per} />;
 }
 
 export function Label({ text, children, hint, error, className }: { text: string; children: ReactNode; hint?: string; error?: string; className?: string }) {

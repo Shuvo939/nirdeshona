@@ -5,6 +5,7 @@ import { notFound } from "next/navigation";
 import { TuitionCardView } from "@/components/tutors/tuition-card";
 import { TutorFrame } from "@/components/tutors/tutor-frame";
 import Link from "@/components/ui/link";
+import { Pagination } from "@/components/ui/pagination";
 import { getSessionUser } from "@/lib/auth/session";
 import { formatNumber, isLocale, type Locale } from "@/lib/i18n/config";
 import { getDict, type Dict } from "@/lib/i18n/dict";
@@ -134,20 +135,7 @@ export default async function TuitionPage({ params, searchParams }: PageProps<"/
           )}
         </div>
       )}
-      {(page > 1 || page * PER_PAGE < total) && (
-        <div className="flex justify-center gap-2">
-          {page > 1 && (
-            <Link href={qs({ page: page - 1 > 1 ? page - 1 : null })} className="rounded-full border border-border px-5 py-2.5 text-sm font-semibold hover:bg-muted">
-              ←
-            </Link>
-          )}
-          {page * PER_PAGE < total && (
-            <Link href={qs({ page: page + 1 })} className="rounded-full border border-border px-5 py-2.5 text-sm font-semibold hover:bg-muted">
-              {t.tutors.more} →
-            </Link>
-          )}
-        </div>
-      )}
+      <Pagination page={page} total={total} per={PER_PAGE} locale={lang} hrefFor={(p) => qs({ page: p > 1 ? p : null })} />
       <div className="flex flex-col gap-4 xl:hidden">{side}</div>
     </TutorFrame>
   );
