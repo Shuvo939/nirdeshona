@@ -11,6 +11,7 @@ export function StartExamButton({
   errorLabel,
   attemptBase,
   className,
+  messages,
 }: {
   examId: string;
   locale: string;
@@ -18,6 +19,8 @@ export function StartExamButton({
   errorLabel: string;
   attemptBase?: string;
   className?: string;
+  /** Friendly text for known error codes (e.g. daily_limit). */
+  messages?: Record<string, string>;
 }) {
   const router = useRouter();
   const [busy, setBusy] = useState(false);
@@ -33,7 +36,7 @@ export function StartExamButton({
       return;
     }
     setBusy(false);
-    setError(data.error ? `${errorLabel} (${data.error})` : errorLabel);
+    setError(data.error && messages?.[data.error] ? messages[data.error] : data.error ? `${errorLabel} (${data.error})` : errorLabel);
   }
 
   return (

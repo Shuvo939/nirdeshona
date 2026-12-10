@@ -11,7 +11,7 @@ type Exam = {
   id: string; title: string; slug: string; description: string | null; locale: string; mode: string; status: string;
   levelId: string | null; subjectId: string | null; durationMinutes: number; startsAt: Date | null; endsAt: Date | null; resultPublishAt: Date | null;
   passMarks: number | null; maxAttempts: number | null; shuffleQuestions: boolean; shuffleOptions: boolean; guestAccess?: boolean;
-  preset?: string; negativePerWrong?: number | null; lockAnswers?: boolean;
+  preset?: string; negativePerWrong?: number | null; lockAnswers?: boolean; drawCount?: number | null; attemptsPerDay?: number | null;
 };
 
 /** Date → "YYYY-MM-DDTHH:mm" in Dhaka time for datetime-local inputs. */
@@ -96,6 +96,18 @@ export function ExamForm({ levels, exam, base }: { levels: Level[]; exam?: Exam;
             </label>
             {preset === "bcs" && mode === "live" && <p className="text-muted-foreground md:col-span-3">With “Publish results at” empty, results appear 24 hours after the exam ends.</p>}
           </fieldset>
+          {mode === "practice" && (
+            <fieldset className="col-span-full grid gap-3 rounded-2xl border border-border p-3 text-sm md:grid-cols-2">
+              <legend className="px-1 font-semibold">Random mode</legend>
+              <Label text="Questions per attempt" hint="Each attempt draws this many questions from the list at random. Empty = every question." error={s?.fieldErrors?.drawCount}>
+                <input name="drawCount" type="number" min={1} max={300} defaultValue={exam?.drawCount ?? ""} className={input} />
+              </Label>
+              <Label text="Attempts per day" hint="Per student, reset at midnight (Dhaka). Empty = no daily limit." error={s?.fieldErrors?.attemptsPerDay}>
+                <input name="attemptsPerDay" type="number" min={1} max={100} defaultValue={exam?.attemptsPerDay ?? ""} className={input} />
+              </Label>
+              <p className="text-muted-foreground md:col-span-2">Add a large pool of questions (e.g. 200) and draw 25: every attempt is a fresh paper, good for daily practice.</p>
+            </fieldset>
+          )}
           <fieldset className="col-span-full rounded-2xl border border-border p-3 text-sm">
             <legend className="px-1 font-semibold">Who can take it</legend>
             {mode === "live" ? (

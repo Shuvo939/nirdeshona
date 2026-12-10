@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { AlertTriangle, CalendarClock, Lock, CheckCircle2, ChevronRight, ClipboardCheck, Clock, Crown, Gauge, ListChecks, Medal, Radio, ShieldCheck, Trophy, Users } from "lucide-react";
+import { AlertTriangle, CalendarClock, Lock, CheckCircle2, ChevronRight, ClipboardCheck, Clock, Crown, Gauge, ListChecks, Medal, Radio, ShieldCheck, Shuffle, Trophy, Users } from "lucide-react";
 import Link from "@/components/ui/link";
 import { notFound } from "next/navigation";
 
@@ -13,6 +13,7 @@ import { getExamBySlug } from "@/lib/content/queries";
 import { humanDuration } from "@/lib/exam/format";
 import { isExamOpen, guestAllowed } from "@/lib/exam/service";
 import { examOverview, examStats, leaderboard, myAttemptsAt } from "@/lib/exam/stats";
+import { dailyAllowance, drawnMarks } from "@/lib/exam/draw";
 import { findOpenAttempt } from "@/lib/exam/view";
 import { formatDate, formatNumber, isLocale, type Locale } from "@/lib/i18n/config";
 import { getDict } from "@/lib/i18n/dict";
@@ -48,6 +49,9 @@ export default async function ExamPage({ params }: PageProps<"/[lang]/exams/[slu
   const self = href(locale, `/exams/${exam.slug}`);
   const penalty = exam.negativePerWrong != null ? Number(exam.negativePerWrong) : overview.negative;
   const attemptsLeft = exam.maxAttempts ? exam.maxAttempts - mine.length : null;
+  // Random mode: a fresh draw from the pool each time, and a daily allowance.
+  const drawn = exam.drawCount && exam.drawCount < overview.questions ? exam.drawCount : null;
+  const daily = dailyAllowance(mine.map((a) => a.startedAt), exam.attemptsPerDay);
 
   return (
     <>
@@ -68,9 +72,9 @@ export default async function ExamPage({ params }: PageProps<"/[lang]/exams/[slu
       >
         <HeroStats
           items={[
-            { icon: <ListChecks className="size-4" />, label: `${formatNumber(overview.questions, locale)} ${t.exams.questions}` },
+            { icon: <ListChecks className="size-4" />, label: `${formatNumber(drawn ?? overview.questions, locale)} ${t.exams.questions}` },
             { icon: <Clock className="size-4" />, label: `${formatNumber(exam.durationMinutes, locale)} ${t.exams.minutes}` },
-            { icon: <Trophy className="size-4" />, label: `${formatNumber(overview.totalMarks, locale)} ${t.exams.marks}` },
+            { icon: <Trophy className="size-4" />, label: `${drawn ? "~" : ""}${formatNumber(drawnMarks(overview.totalMarks, overview.questions, drawn), locale)} ${t.exams.marks}` },
             ...(stats.students > 0 ? [{ icon: <Users className="size-4" />, label: `${formatNumber(stats.students, locale)} ${t.exams.students}` }] : []),
           ]}
         />
@@ -100,6 +104,11 @@ export default async function ExamPage({ params }: PageProps<"/[lang]/exams/[slu
               {penalty > 0 ? <AlertTriangle className="size-4" /> : <ShieldCheck className="size-4 text-success" />}
               {penalty > 0 ? `${t.exams.negativeNote} (−${formatNumber(penalty, locale)})` : t.exams.noNegative}
             </p>
+            {drawn && (
+              <p className="-mt-2 mb-4 flex items-center gap-2 text-sm text-muted-foreground">
+                <Shuffle className="size-4" /> {t.exams.randomNote.replace("{n}", formatNumber(drawn, locale)).replace("{pool}", formatNumber(overview.questions, locale))}
+              </p>
+            )}
             {exam.lockAnswers && (
               <p className="-mt-2 mb-4 flex items-center gap-2 text-sm text-muted-foreground">
                 <Lock className="size-4" /> {t.exams.lockNote}
@@ -110,7 +119,7 @@ export default async function ExamPage({ params }: PageProps<"/[lang]/exams/[slu
                 // Open to guests: start right away, or log in first so the result is kept.
                 <div className="flex w-full flex-col gap-2">
                   <div className="flex flex-wrap items-center gap-3">
-                    <StartExamButton examId={exam.id} locale={locale} label={t.exams.startAsGuest} errorLabel={t.auth.error} />
+                    <StartExamButton examId={exam.id} locale={locale} label={t.exams.startAsGuest} errorLabel={t.auth.error} messages={{ daily_limit: t.exams.dailyLimit }} />
                     <Link href={href(locale, `/login?next=${encodeURIComponent(self)}`)} className="inline-flex rounded-full border border-border px-5 py-3 font-semibold">
                       {t.exams.loginToSave}
                     </Link>
@@ -125,12 +134,15 @@ export default async function ExamPage({ params }: PageProps<"/[lang]/exams/[slu
                 <Link href={href(locale, `/exams/attempt/${resume.id}`)} className="inline-flex rounded-full bg-primary px-6 py-3 font-semibold text-primary-foreground">
                   {t.exams.continue}
                 </Link>
+              ) : open && (attemptsLeft === null || attemptsLeft > 0) && !daily.allowed ? (
+                <p className="rounded-2xl bg-muted p-4 text-muted-foreground">{t.exams.dailyLimit}</p>
               ) : open && (attemptsLeft === null || attemptsLeft > 0) ? (
-                <StartExamButton examId={exam.id} locale={locale} label={mine.length > 0 ? t.exams.retake : t.exams.start} errorLabel={t.auth.error} />
+                <StartExamButton examId={exam.id} locale={locale} label={mine.length > 0 ? t.exams.retake : t.exams.start} errorLabel={t.auth.error} messages={{ daily_limit: t.exams.dailyLimit }} />
               ) : (
                 <p className="rounded-2xl bg-muted p-4 text-muted-foreground">{t.exams.notOpen}</p>
               )}
               {attemptsLeft !== null && attemptsLeft > 0 && <span className="text-sm text-muted-foreground">{formatNumber(attemptsLeft, locale)} ×</span>}
+              {user && !resume && daily.left !== null && daily.left > 0 && <span className="text-sm text-muted-foreground">{t.exams.perDayLeft.replace("{n}", formatNumber(daily.left, locale))}</span>}
             </div>
           </section>
 

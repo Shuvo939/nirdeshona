@@ -250,6 +250,8 @@ const ExamInput = z
       .transform((v) => (v ? Number(v) : null))
       .pipe(z.number().min(0).max(10).nullable()),
     lockAnswers: z.preprocess((v) => v === "on", z.boolean()),
+    drawCount: z.string().optional().transform((v) => (v ? Math.floor(Number(v)) : null)).pipe(z.number().int().min(1).max(300).nullable()),
+    attemptsPerDay: z.string().optional().transform((v) => (v ? Math.floor(Number(v)) : null)).pipe(z.number().int().min(1).max(100).nullable()),
   })
   .superRefine((e, ctx) => {
     if (e.mode === "live") {
@@ -283,7 +285,9 @@ export async function saveExam(_p: ActionState, form: FormData): Promise<ActionS
   // Guests may take practice exams only.
   // BCS live exams publish results a day after the window closes unless a time is set.
   const resultPublishAt = e.preset === "bcs" && e.mode === "live" && !e.resultPublishAt && e.endsAt ? new Date(e.endsAt.getTime() + 24 * 3600_000) : e.resultPublishAt;
-  const values = { ...e, resultPublishAt, guestAccess: e.mode === "practice" && e.guestAccess, slug, description: e.description || null, updatedAt: new Date() };
+  // Random mode is for practice: a live exam ranks everyone on the same paper.
+  const practice = e.mode === "practice";
+  const values = { ...e, resultPublishAt, guestAccess: practice && e.guestAccess, drawCount: practice ? e.drawCount : null, attemptsPerDay: practice ? e.attemptsPerDay : null, slug, description: e.description || null, updatedAt: new Date() };
   let id = given;
   if (id) await db.update(exams).set(values).where(eq(exams.id, id));
   else [{ id }] = await db.insert(exams).values({ ...values, createdBy: user.id }).returning({ id: exams.id });

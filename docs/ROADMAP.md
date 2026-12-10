@@ -27,7 +27,7 @@ Section 1 below is the 6 Dec picture. Since then (PR #50–#109):
 | 11 Forum, groups, FAQ | **Done** (community shell, groups, moderation hub) | #86, #93 | — |
 | 12 Study hub | **Done** (spaced repetition, question of the day) | #87 | Study planner with exam routines |
 | 13 Exercises part 2 | Mostly: timeline, find-the-spot, label-the-picture, interactive video (questions at YouTube times), lesson gating (lessons open in order), exercises from bank questions; flashcards cover dialog cards | #88, #115–#117 | H5P import |
-| 14 Quiz engine Pro | Partly: BCS rules, result insights | #90, #91 | Random / Exam modes, competitions, embeddable quizzes |
+| 14 Quiz engine Pro | Partly: BCS rules, result insights, Random mode (fresh draw per attempt from a pool + attempts per day) | #90, #91, #132 | Exam slots / capacity, competitions, embeddable quizzes |
 | 15 Tutors & messaging | **Done**: tutors, tuition posts, private messages (live over DOs), Messenger-style popup | #101–#105, #108 | — |
 | 16 Free tools | **Done**: GPA, CGPA, word counter, stopwatch, timer, typing practice, photo / signature resizer, CV maker, letter / application writer | #92, #110, #112–#114 | — |
 | 17 Help centre | **Done** (knowledge base, no-LLM assistant, guided tour) | #99, #100 | — |
