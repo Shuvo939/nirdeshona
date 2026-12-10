@@ -4,7 +4,6 @@ import { and, asc, count, desc, eq, gt, gte, lt, or, sql } from "drizzle-orm";
 
 import { after } from "next/server";
 
-import { notify } from "@/lib/community/notify";
 import { deliverLive } from "@/lib/counters/user-state";
 import { sendPush } from "@/lib/push";
 import { db } from "@/lib/db";
@@ -298,15 +297,7 @@ export async function sendMessage(me: string, id: string, body: string): Promise
     const tabs = await deliverLive(oid, { t: "msg", c: id, m: { ...message, mine: false }, from: { id: me, name: from.name, image: from.image } }, hadUnread ? 0 : 1);
     // Nobody looking: a push for every message (collapsed per conversation on the phone).
     if (!tabs) await sendPush(oid, { title: from.name, body: body.slice(0, 160), url: `/messages/${id}`, tag: `dm-${id.slice(0, 8)}` }, { urgency: "high" });
-    // The bell: one entry per unread stretch.
-    if (!hadUnread) {
-      const bn = to.locale !== "en";
-      await notify(
-        oid,
-        { kind: "message", title: bn ? `${from.name} আপনাকে বার্তা পাঠিয়েছেন` : `${from.name} sent you a message`, body: body.slice(0, 120), href: `/messages/${id}` },
-        { push: false },
-      );
-    }
+    // No bell entry: the Messages icon already shows unread conversations.
   });
   return { ok: true, message };
 }
