@@ -6,6 +6,7 @@ import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
 
 import { ArticleRow } from "@/components/content/article-card";
+import { ActivityCalendar } from "@/components/dashboard/activity-calendar";
 import { railItem } from "@/components/ui/rail-item";
 import { CourseCover } from "@/components/course/course-cover";
 import { PageHero } from "@/components/ui/page-hero";
@@ -267,12 +268,7 @@ export default async function Dashboard({ params }: PageProps<"/[lang]/dashboard
                   <p className="text-xs text-muted-foreground">{t.exams.accuracy}</p>
                 </div>
               </div>
-              <p className="mt-5 text-xs font-semibold text-muted-foreground">{t.exams.last28}</p>
-              <div className="mt-2 grid grid-cols-14 gap-1">
-                {days28().map((d) => (
-                  <span key={d} title={d} className={cn("aspect-square rounded-[5px]", practice.activeDays.includes(d) ? "bg-primary" : "bg-muted")} />
-                ))}
-              </div>
+              <ActivityCalendar days={practice.daily} locale={locale} t={t.exams} />
               {practice.recent.length > 1 && (
                 <>
                   <p className="mt-5 text-xs font-semibold text-muted-foreground">{t.exams.trend}</p>
@@ -590,8 +586,3 @@ function requestTime() {
   return Date.now();
 }
 
-/** The last 28 days as yyyy-mm-dd in Dhaka time, oldest first. */
-function days28() {
-  const base = Date.now() + 6 * 3600_000;
-  return Array.from({ length: 28 }, (_, i) => new Date(base - (27 - i) * 86_400_000).toISOString().slice(0, 10));
-}
