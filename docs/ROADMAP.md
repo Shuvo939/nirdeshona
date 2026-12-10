@@ -26,7 +26,7 @@ Section 1 below is the 6 Dec picture. Since then (PR #50–#109):
 | 10 Plans & entitlements | **Done** (+ pricing page, self-serve trial) | #84, #85, #94 | Payments (Step 19) |
 | 11 Forum, groups, FAQ | **Done** (community shell, groups, moderation hub) | #86, #93 | — |
 | 12 Study hub | **Done** (spaced repetition, question of the day) | #87 | Study planner with exam routines |
-| 13 Exercises part 2 | Mostly: timeline, find-the-spot, label-the-picture, interactive video (questions at YouTube times); flashcards cover dialog cards | #88, #115 | H5P import, lesson gating, exercises from bank questions |
+| 13 Exercises part 2 | Mostly: timeline, find-the-spot, label-the-picture, interactive video (questions at YouTube times), lesson gating (lessons open in order), exercises from bank questions; flashcards cover dialog cards | #88, #115–#117 | H5P import |
 | 14 Quiz engine Pro | Partly: BCS rules, result insights | #90, #91 | Random / Exam modes, competitions, embeddable quizzes |
 | 15 Tutors & messaging | **Done**: tutors, tuition posts, private messages (live over DOs), Messenger-style popup | #101–#105, #108 | — |
 | 16 Free tools | **Done**: GPA, CGPA, word counter, stopwatch, timer, typing practice, photo / signature resizer, CV maker, letter / application writer | #92, #110, #112–#114 | — |

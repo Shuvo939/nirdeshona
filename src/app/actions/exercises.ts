@@ -9,6 +9,7 @@ import { ActionError, actionUser, fieldErrors, type ActionState } from "@/lib/au
 import { db } from "@/lib/db";
 import { exerciseAttempts, exercises } from "@/lib/db/schema";
 import { KINDS } from "@/lib/exercises/model";
+import { bankSource, searchBankForExercise, type BankPick } from "@/lib/exercises/bank";
 import { parseExercise } from "@/lib/exercises/parse";
 import { readSettings } from "@/lib/exercises/settings";
 
@@ -142,5 +143,31 @@ export async function deleteExercise(id: string): Promise<{ archived?: boolean; 
     return {};
   } catch (e) {
     return { error: e instanceof ActionError ? e.message : "Could not delete" };
+  }
+}
+
+/* ------------------------------------------------------------------ from the question bank */
+
+/** Bank questions that can become exercise questions (teacher+). */
+export async function findBankQuestions(q: string): Promise<{ items?: BankPick[]; error?: string }> {
+  try {
+    await actionUser("teacher");
+    return { items: await searchBankForExercise(String(q ?? "").slice(0, 200)) };
+  } catch (e) {
+    if (e instanceof ActionError) return { error: e.message };
+    throw e;
+  }
+}
+
+/** Question-set source text for the chosen bank questions. Nothing is saved here. */
+export async function bankQuestionsAsSource(ids: string[]): Promise<{ source?: string; used?: number; skipped?: number; error?: string }> {
+  try {
+    await actionUser("teacher");
+    const parsed = z.array(z.uuid()).min(1).max(50).safeParse(ids);
+    if (!parsed.success) return { error: "Pick between 1 and 50 questions." };
+    return await bankSource(parsed.data);
+  } catch (e) {
+    if (e instanceof ActionError) return { error: e.message };
+    throw e;
   }
 }
