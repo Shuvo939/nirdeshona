@@ -19,6 +19,7 @@ import { getDict } from "@/lib/i18n/dict";
 import { currentStreak, getPublicProfile, profileActivity, profileCertificates, profileComments, profileStats, profileTopics } from "@/lib/profile";
 import { awardedBadges, pointsOf } from "@/lib/points";
 import { ruleBadges, type RuleBadge } from "@/lib/points/badges";
+import { badgeRules, getSettings } from "@/lib/settings";
 import { levelOf } from "@/lib/points/rules";
 import { profileHref } from "@/lib/profile/link";
 import { cn, href } from "@/lib/utils";
@@ -98,7 +99,7 @@ export default async function PublicProfilePage({ params }: PageProps<"/[lang]/u
   };
   const badges: { label: string; icon: ReactNode; tone: string }[] = [
     { label: `${t.points.level.replace("{n}", n(level.level))} · ${level.name[locale]}`, icon: <Trophy className="size-4" />, tone: "border-border bg-card" },
-    ...ruleBadges(p.role, stats).map((k) => ({ label: P.badges[k], ...look[k] })),
+    ...ruleBadges(p.role, stats, badgeRules(await getSettings())).map((k) => ({ label: P.badges[k], ...look[k] })),
     ...awarded.map((b) => ({ label: locale === "en" ? b.labelEn : b.labelBn, icon: <Medal className="size-4" />, tone: "border-warning/30 bg-accent-soft text-warning" })),
   ];
 

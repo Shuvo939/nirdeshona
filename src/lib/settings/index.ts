@@ -7,7 +7,7 @@ import { siteSettings } from "@/lib/db/schema";
 
 import { resolveSettings, type SettingKey, type SettingValues } from "./defs";
 
-export { pointWeights, SETTINGS, SETTING_KEYS, type SettingKey, type SettingValues } from "./defs";
+export { badgeRules, pointWeights, SETTINGS, SETTING_KEYS, type SettingKey, type SettingValues } from "./defs";
 
 /*
  * Admin-editable numbers. One small table, read at most once a minute per Worker isolate

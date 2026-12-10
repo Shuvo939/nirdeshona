@@ -16,7 +16,7 @@ export default async function SettingsAdmin({ params }: PageProps<"/[lang]/admin
     <>
       <AdminHeader
         title="Settings"
-        text="Limits that keep the site calm, and how many points each activity earns. Changes apply within a minute. Points totals on the leaderboard update at the next refresh (every few hours); a member's own page shows new weights at once."
+        text="Limits that keep the site calm, how many points each activity earns, and what earns the activity badges. Changes apply within a minute. Points totals on the leaderboard update at the next refresh (every few hours); a member's own page shows new weights at once."
       />
       <Card>
         <SettingsForm rows={rows} />
