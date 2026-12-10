@@ -104,6 +104,12 @@ export const KIND_INFO: Record<Kind, { en: string; bn: string; help: string; exa
     help: "`image: <uploaded file or link>`, the question, then areas in percent of the picture: `* x, y, width, height label` (right) or `- …` (wrong), optional tip after `::`.",
     example: "image: /exercises/solar-system.svg\nছবিতে পৃথিবী কোনটি?\n* 46, 40, 8, 20 পৃথিবী\n- 59, 41, 7, 18 মঙ্গল :: এটি মঙ্গল, লাল রঙের গ্রহ।\n- 33, 41, 7, 18 শুক্র :: এটি শুক্র, সূর্য থেকে দ্বিতীয় গ্রহ।",
   },
+  video: {
+    en: "Interactive video",
+    bn: "ইন্টারঅ্যাকটিভ ভিডিও",
+    help: "`video: <YouTube link>`, then for each question a line `=== time type` (time like 1:30; type: choice, true_false, blanks, drag_words, mark_words, matching, ordering, grouping, short_answer, numeric), then that type's text. The video pauses there until the question is answered.",
+    example: "video: https://www.youtube.com/watch?v=aqz-KE-bpKQ\n=== 0:30 choice\nভিডিওর প্রধান চরিত্র কোন প্রাণী?\n* খরগোশ\n- হাতি\n- বাঘ\n=== 1:00 true_false\nভিডিওটি একটি অ্যানিমেশন।\n= সত্য",
+  },
   labelling: {
     en: "Label the picture",
     bn: "ছবিতে নাম বসাও",

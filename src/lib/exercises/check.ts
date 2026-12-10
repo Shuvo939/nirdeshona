@@ -184,6 +184,9 @@ function checkOne<K extends Kind>(kind: K, data: DataOf[K], response: ResponseOf
       const score = items.reduce((t, x) => t + (x.max ? x.score / x.max : 0), 0);
       return { ...done(score, items.length, marks), items };
     }
+    case "video":
+      // Scored exactly like a question set.
+      return checkOne("set", { items: (d as DataOf["video"]).items }, r as ResponseOf["set"], o);
     case "timeline":
       return done(1, 1, {});
     case "hotspot": {

@@ -30,7 +30,8 @@ export const BLOCKS: Record<Kind, AnyBlock> = {
   timeline: pick(() => import("./blocks/timeline"), "TimelineBlock"),
   hotspot: pick(() => import("./blocks/image"), "HotspotBlock"),
   labelling: pick(() => import("./blocks/image"), "LabellingBlock"),
+  video: pick(() => import("./blocks/video"), "VideoBlock"),
 };
 
 /** Blocks that run their own flow and finish themselves (no "check" button). */
-export const SELF_DRIVEN: ReadonlySet<Kind> = new Set<Kind>(["summary", "flashcards", "memory", "set", "timeline"]);
+export const SELF_DRIVEN: ReadonlySet<Kind> = new Set<Kind>(["summary", "flashcards", "memory", "set", "timeline", "video"]);
