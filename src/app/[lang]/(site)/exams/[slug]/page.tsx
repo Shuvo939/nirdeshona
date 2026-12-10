@@ -4,6 +4,7 @@ import Link from "@/components/ui/link";
 import { notFound } from "next/navigation";
 
 import { LivePulse } from "@/components/exam/live-pulse";
+import { SlotPicker } from "@/components/exam/slot-picker";
 import { StartExamButton } from "@/components/exam/start-button";
 import { IconArt } from "@/components/illustrations/art";
 import { Eyebrow, HeroStats, PageHero } from "@/components/ui/page-hero";
@@ -14,6 +15,8 @@ import { humanDuration } from "@/lib/exam/format";
 import { isExamOpen, guestAllowed } from "@/lib/exam/service";
 import { examOverview, examStats, leaderboard, myAttemptsAt } from "@/lib/exam/stats";
 import { dailyAllowance, drawnMarks } from "@/lib/exam/draw";
+import { inSlot } from "@/lib/exam/slot-rules";
+import { listSlots, myBooking } from "@/lib/exam/slots";
 import { findOpenAttempt } from "@/lib/exam/view";
 import { formatDate, formatNumber, isLocale, type Locale } from "@/lib/i18n/config";
 import { getDict } from "@/lib/i18n/dict";
@@ -39,13 +42,19 @@ export default async function ExamPage({ params }: PageProps<"/[lang]/exams/[slu
   const t = getDict(locale);
   const open = isExamOpen(exam);
   const resultsLater = isFuture(exam.resultPublishAt);
-  const [resume, overview, stats, leaders, mine] = await Promise.all([
+  const slotted = exam.mode === "live" && exam.slotted;
+  const [resume, overview, stats, leaders, mine, slots, booking] = await Promise.all([
     user ? findOpenAttempt(exam.id, user.id) : null,
     examOverview(exam.id),
     examStats(exam.id),
     resultsLater ? Promise.resolve([]) : leaderboard(exam.id, 10),
     user ? myAttemptsAt(exam.id, user.id) : Promise.resolve([]),
+    slotted ? listSlots(exam.id) : Promise.resolve([]),
+    slotted && user ? myBooking(exam.id, user.id) : Promise.resolve(null),
   ]);
+  // Slotted live exams: starting is allowed only inside the booked slot.
+  const slotNow = !slotted || (booking !== null && inSlot(booking) === "now");
+  const startMessages = { daily_limit: t.exams.dailyLimit, no_slot: t.exams.slots.no_slot, slot_wait: t.exams.slots.slot_wait, slot_missed: t.exams.slots.slot_missed };
   const self = href(locale, `/exams/${exam.slug}`);
   const penalty = exam.negativePerWrong != null ? Number(exam.negativePerWrong) : overview.negative;
   const attemptsLeft = exam.maxAttempts ? exam.maxAttempts - mine.length : null;
@@ -114,6 +123,25 @@ export default async function ExamPage({ params }: PageProps<"/[lang]/exams/[slu
                 <Lock className="size-4" /> {t.exams.lockNote}
               </p>
             )}
+            {slotted && slots.length > 0 && (
+              <div className="mb-5 border-b border-border pb-5">
+                <SlotPicker
+                  examId={exam.id}
+                  bn={locale === "bn"}
+                  mine={booking?.id ?? null}
+                  loginHref={user ? null : href(locale, `/login?next=${encodeURIComponent(self)}`)}
+                  labels={t.exams.slots}
+                  slots={slots.map((x) => ({
+                    id: x.id,
+                    when: `${formatDate(x.startsAt, locale, true)} – ${formatDate(x.endsAt, locale, true)}`,
+                    startsAt: x.startsAt.toISOString(),
+                    endsAt: x.endsAt.toISOString(),
+                    capacity: x.capacity,
+                    booked: x.booked,
+                  }))}
+                />
+              </div>
+            )}
             <div className="flex flex-wrap items-center gap-3">
               {!user && open && guestAllowed(exam) ? (
                 // Open to guests: start right away, or log in first so the result is kept.
@@ -136,8 +164,10 @@ export default async function ExamPage({ params }: PageProps<"/[lang]/exams/[slu
                 </Link>
               ) : open && (attemptsLeft === null || attemptsLeft > 0) && !daily.allowed ? (
                 <p className="rounded-2xl bg-muted p-4 text-muted-foreground">{t.exams.dailyLimit}</p>
+              ) : open && slotted && !slotNow ? (
+                <p className="rounded-2xl bg-muted p-4 text-muted-foreground">{!booking ? t.exams.slots.no_slot : inSlot(booking) === "wait" ? t.exams.slots.wait : t.exams.slots.missed}</p>
               ) : open && (attemptsLeft === null || attemptsLeft > 0) ? (
-                <StartExamButton examId={exam.id} locale={locale} label={mine.length > 0 ? t.exams.retake : t.exams.start} errorLabel={t.auth.error} messages={{ daily_limit: t.exams.dailyLimit }} />
+                <StartExamButton examId={exam.id} locale={locale} label={mine.length > 0 ? t.exams.retake : t.exams.start} errorLabel={t.auth.error} messages={startMessages} />
               ) : (
                 <p className="rounded-2xl bg-muted p-4 text-muted-foreground">{t.exams.notOpen}</p>
               )}

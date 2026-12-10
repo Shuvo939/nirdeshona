@@ -24,6 +24,14 @@ In the admin panel, **Exams → New**. All times are Dhaka time.
 
 Set **Starts** and **Ends** — students can only start inside that window. Each student's time ends at their own deadline or the exam's end, whichever comes first. Leave **Publish results at** empty to show results as soon as marking is done.
 
+### Time slots and seats
+For a big live exam, run it in batches. After saving the exam, open **Setup → Time slots** and add each slot's start, last start time and seats (leave seats empty for no limit). Slots must sit inside the exam's start–end window.
+
+- Students book one slot on the exam page and can start only inside it.
+- A full slot can't be booked; even when many students press at once, the last seat goes to one person.
+- Before their slot starts, students can move or cancel their booking.
+- Only a slot nobody booked can be removed, and seats can't go below the number already booked.
+
 ## Exam rules
 
 Choosing **BCS** under **Preset** fills in the usual BCS rules: marks off for each wrong answer, answers lock once given, and results published later. You can still change each rule. With **Marks off per wrong answer** empty, each question's own negative marks apply.

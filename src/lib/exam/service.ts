@@ -26,6 +26,8 @@ import { isFail, liveEnabled, liveStore, withLive } from "./live";
 import { ownerColumns, ownerOf, ownerWhere, isGuest, type Owner } from "./owner";
 import { dailyAllowance, drawQuestions } from "./draw";
 import { getPaper } from "./paper";
+import { inSlot } from "./slot-rules";
+import { myBooking } from "./slots";
 import { purgeUsedTokens } from "@/lib/captcha";
 import { flushViews, purgeViewHits } from "@/lib/views";
 import { refreshExamSchedule } from "@/lib/autopilot/schedule";
@@ -41,7 +43,7 @@ import { pushResults } from "./stats";
 
 export class ExamError extends Error {
   constructor(
-    readonly code: "not_found" | "not_open" | "max_attempts" | "daily_limit" | "not_yours" | "closed" | "invalid" | "login_required",
+    readonly code: "not_found" | "not_open" | "max_attempts" | "daily_limit" | "not_yours" | "closed" | "invalid" | "login_required" | "no_slot" | "slot_wait" | "slot_missed",
     message?: string,
   ) {
     super(message ?? code);
@@ -86,6 +88,17 @@ export async function startAttempt(examId: string, userId: Owner) {
   if (!isExamOpen(exam)) throw new ExamError("not_open");
   // Guests only where the exam allows it (practice exams; live exams rank signed-in students).
   if (isGuest(userId) && !guestAllowed(exam)) throw new ExamError("login_required");
+  // Slotted live exams: only inside the slot the student booked.
+  if (exam.mode === "live" && exam.slotted && !isGuest(userId)) {
+    const slot = await myBooking(examId, userId);
+    if (!slot) throw new ExamError("no_slot");
+    const when = inSlot(slot);
+    if (when !== "now") {
+      // Someone already inside may still resume below; a new start is refused.
+      const [running] = await db.select({ id: examAttempts.id }).from(examAttempts).where(and(eq(examAttempts.examId, examId), ownerWhere(userId), eq(examAttempts.status, "in_progress"))).limit(1);
+      if (!running) throw new ExamError(when === "wait" ? "slot_wait" : "slot_missed");
+    }
+  }
 
   // Earlier attempts: resume an unfinished one instead of starting another, and count them.
   const mine = await db.select().from(examAttempts).where(and(eq(examAttempts.examId, examId), ownerWhere(userId)));

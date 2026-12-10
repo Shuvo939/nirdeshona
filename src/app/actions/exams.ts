@@ -14,6 +14,7 @@ import {
   examAttempts,
   examQuestions,
   exams,
+  examSlots,
   gradingReviews,
   questionOptions,
   questions,
@@ -24,6 +25,8 @@ import { rowsToQuestions, type Lookup } from "@/lib/exam/csv";
 import { refreshExamSchedule } from "@/lib/autopilot/schedule";
 import { recomputeAttempt } from "@/lib/exam/service";
 import { QuestionInput, STIMULUS_TYPES, type QuestionPayload } from "@/lib/exam/question-input";
+import { forgetPaper } from "@/lib/exam/paper";
+import { slotProblem } from "@/lib/exam/slot-rules";
 import { slugify } from "@/lib/slug";
 
 type Tx = Parameters<Parameters<typeof db.transaction>[0]>[0];
@@ -342,6 +345,72 @@ export async function deleteExam(examId: string): Promise<ActionState> {
   }
   await db.delete(exams).where(eq(exams.id, examId));
   await logActivity(user.id, "exam.delete", { type: "exam", id: examId });
+  return { ok: true };
+}
+
+/* ------------------------------------------------------------------ live exam slots */
+
+const SlotInput = z.object({
+  examId: z.uuid(),
+  startsAt: z.string().regex(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/),
+  endsAt: z.string().regex(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/),
+  capacity: z.number().int().nullable(),
+});
+
+/** Mark the exam slotted (or not) after its slots change, and drop this isolate's cached paper. */
+async function syncSlotted(examId: string) {
+  const [{ n }] = await db.select({ n: sql<number>`count(*)::int` }).from(examSlots).where(eq(examSlots.examId, examId));
+  await db.update(exams).set({ slotted: n > 0, updatedAt: new Date() }).where(eq(exams.id, examId));
+  forgetPaper(examId);
+  revalidatePath("/[lang]/exams/[slug]", "page");
+}
+
+/** Add a time slot (Dhaka times from datetime-local inputs) to a live exam. */
+export async function addExamSlot(input: z.input<typeof SlotInput>): Promise<ActionState> {
+  const user = await actionUser("teacher");
+  const parsed = SlotInput.safeParse(input);
+  if (!parsed.success) return { error: "Fill in the start and end time." };
+  const { examId, capacity } = parsed.data;
+  const [exam] = await db.select({ mode: exams.mode, startsAt: exams.startsAt, endsAt: exams.endsAt }).from(exams).where(eq(exams.id, examId));
+  if (!exam) return { error: "not found" };
+  if (exam.mode !== "live") return { error: "Slots are for live exams." };
+  const startsAt = new Date(`${parsed.data.startsAt}:00+06:00`);
+  const endsAt = new Date(`${parsed.data.endsAt}:00+06:00`);
+  const problem = slotProblem({ startsAt, endsAt, capacity }, exam);
+  if (problem) return { error: problem };
+  const [row] = await db.insert(examSlots).values({ examId, startsAt, endsAt, capacity }).returning({ id: examSlots.id });
+  await syncSlotted(examId);
+  await logActivity(user.id, "exam.slot_add", { type: "exam", id: examId }, { slot: row.id, startsAt: startsAt.toISOString(), capacity });
+  return { ok: true };
+}
+
+/** Remove a slot nobody has booked; a booked slot keeps its students (change capacity instead). */
+export async function deleteExamSlot(examId: string, slotId: string): Promise<ActionState> {
+  const user = await actionUser("teacher");
+  if (!z.uuid().safeParse(examId).success || !z.uuid().safeParse(slotId).success) return { error: "invalid" };
+  const gone = await db
+    .delete(examSlots)
+    .where(and(eq(examSlots.id, slotId), eq(examSlots.examId, examId), eq(examSlots.booked, 0)))
+    .returning({ id: examSlots.id });
+  if (!gone.length) return { error: "Students have booked this slot, so it can't be removed." };
+  await syncSlotted(examId);
+  await logActivity(user.id, "exam.slot_delete", { type: "exam", id: examId }, { slot: slotId });
+  return { ok: true };
+}
+
+/** Change a slot's seat limit (never below the seats already booked). */
+export async function setSlotCapacity(examId: string, slotId: string, capacity: number | null): Promise<ActionState> {
+  const user = await actionUser("teacher");
+  if (!z.uuid().safeParse(examId).success || !z.uuid().safeParse(slotId).success) return { error: "invalid" };
+  if (capacity !== null && (!Number.isInteger(capacity) || capacity < 1 || capacity > 100_000)) return { error: "Capacity must be 1–100000 or empty." };
+  const done = await db
+    .update(examSlots)
+    .set({ capacity })
+    .where(and(eq(examSlots.id, slotId), eq(examSlots.examId, examId), capacity === null ? undefined : sql`${examSlots.booked} <= ${capacity}`))
+    .returning({ id: examSlots.id });
+  if (!done.length) return { error: "More students have already booked than that capacity." };
+  revalidatePath("/[lang]/exams/[slug]", "page");
+  await logActivity(user.id, "exam.slot_capacity", { type: "exam", id: examId }, { slot: slotId, capacity });
   return { ok: true };
 }
 
