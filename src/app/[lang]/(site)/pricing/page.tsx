@@ -50,13 +50,13 @@ export default async function PricingPage({ params }: PageProps<"/[lang]/pricing
                 )}
               >
                 {p.featured && (
-                  <span className="absolute -top-3 left-6 inline-flex items-center gap-1 rounded-full bg-accent px-3 py-1 text-xs font-bold text-white">
+                  <span className="absolute -top-3 left-6 inline-flex items-center gap-1 rounded-full bg-accent px-3 py-1 text-xs font-bold text-background">
                     <Sparkles className="size-3.5" /> {P.popular}
                   </span>
                 )}
                 <div className="flex items-center justify-between gap-2">
                   <h2 className="text-xl font-bold">{bn ? p.nameBn : p.nameEn}</h2>
-                  {save > 0 && <span className="rounded-full bg-success px-2.5 py-0.5 text-xs font-bold text-white">{P.save.replace("{n}", n(save))}</span>}
+                  {save > 0 && <span className="rounded-full bg-success px-2.5 py-0.5 text-xs font-bold text-background">{P.save.replace("{n}", n(save))}</span>}
                 </div>
                 <p className="mt-1 min-h-10 text-sm text-muted-foreground">{bn ? p.descriptionBn : p.descriptionEn}</p>
                 <div className="mt-4 flex flex-wrap items-baseline gap-x-2">
