@@ -1,9 +1,6 @@
 import "server-only";
 
-import { GetObjectCommand, S3Client } from "@aws-sdk/client-s3";
-import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
-
-import { bindings, env, requireEnv } from "@/lib/env";
+import { bindings } from "@/lib/env";
 
 /*
  * The only module that talks to Cloudflare R2.
@@ -11,7 +8,6 @@ import { bindings, env, requireEnv } from "@/lib/env";
  *   (cdn.nirdeshona.com) or, as a fallback, from /api/media/<key>.
  * - Private bucket (PRIVATE_BUCKET): files that need a short-lived signed link.
  * Reads and writes go through the Worker's R2 bindings (no credentials, no network hop).
- * The S3 API (R2_* keys) is used only to sign private download links.
  */
 
 export type BucketKind = "public" | "private";
@@ -91,30 +87,6 @@ export async function getText(kind: BucketKind, key: string): Promise<string | n
 
 export async function deleteObject(kind: BucketKind, key: string): Promise<void> {
   await bucket(kind).delete(key);
-}
-
-let client: S3Client | undefined;
-function s3(): S3Client {
-  return (client ??= new S3Client({
-    region: "auto",
-    endpoint: `https://${requireEnv("R2_ACCOUNT_ID")}.r2.cloudflarestorage.com`,
-    credentials: { accessKeyId: requireEnv("R2_ACCESS_KEY_ID"), secretAccessKey: requireEnv("R2_SECRET_ACCESS_KEY") },
-    requestChecksumCalculation: "WHEN_REQUIRED",
-    responseChecksumValidation: "WHEN_REQUIRED",
-  }));
-}
-
-/** Short-lived download link for a private file (needs the R2_* API keys). */
-export async function signedDownload(key: string, seconds = 300, fileName?: string): Promise<string> {
-  return getSignedUrl(
-    s3(),
-    new GetObjectCommand({
-      Bucket: env("R2_PRIVATE_BUCKET_NAME") ?? "nirdeshona-private",
-      Key: key,
-      ResponseContentDisposition: fileName ? `attachment; filename*=UTF-8''${encodeURIComponent(fileName)}` : undefined,
-    }),
-    { expiresIn: seconds },
-  );
 }
 
 export { publicUrl } from "./url";
