@@ -101,3 +101,21 @@ export function countText(text: string) {
   const perMinute = BN.test(text) ? 150 : 200;
   return { words, characters, noSpaces, sentences, paragraphs, readingMinutes: words ? Math.max(1, Math.round(words / perMinute)) : 0 };
 }
+
+/* ---------------------------------------------------------------- planning */
+
+/** Marks still needed to reach the next band (null at the top band or for a bad mark). */
+export function marksToNext(mark: number, bands: Band[] = BOARD_BANDS): { letter: string; need: number } | null {
+  if (!Number.isFinite(mark) || mark < 0 || mark > 100) return null;
+  const i = bands.findIndex((b) => mark >= b.min);
+  if (i <= 0) return null;
+  const next = bands[i - 1];
+  return { letter: next.letter, need: Math.ceil(next.min - mark) };
+}
+
+/** GPA needed over the remaining credits to finish at `target`; null when inputs are unusable. */
+export function requiredGpa(current: { cgpa: number; credits: number }, target: number, remainingCredits: number): { gpa: number; possible: boolean } | null {
+  if (!(remainingCredits > 0) || current.credits < 0 || target < 0 || target > 4) return null;
+  const gpa = (target * (current.credits + remainingCredits) - current.cgpa * current.credits) / remainingCredits;
+  return { gpa: Math.max(0, Math.round(gpa * 100) / 100), possible: gpa <= 4 + 1e-9 };
+}
