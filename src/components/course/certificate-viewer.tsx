@@ -3,6 +3,8 @@
 import { Download, FileImage, Loader2, Printer } from "lucide-react";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 
+import { loadHtmlToImage, loadJsPdf } from "@/lib/browser/libs";
+
 const W = 1123;
 const H = 794;
 
@@ -39,7 +41,7 @@ export function CertificateViewer({
   async function render(kind: "png" | "pdf"): Promise<string> {
     const node = document.getElementById(sheetId)!;
     await document.fonts?.ready;
-    const { toJpeg, toPng } = await import("html-to-image");
+    const { toJpeg, toPng } = await loadHtmlToImage();
     const opts = { width: W, height: H, pixelRatio: 2, cacheBust: true, style: { transform: "none" } };
     // PDF: JPEG keeps the file around 1 MB instead of ~10 MB, with no visible loss at A4.
     return kind === "pdf" ? toJpeg(node, { ...opts, quality: 0.92 }) : toPng(node, opts);
@@ -56,7 +58,7 @@ export function CertificateViewer({
         a.download = `${fileName}.png`;
         a.click();
       } else {
-        const { jsPDF } = await import("jspdf");
+        const { jsPDF } = await loadJsPdf();
         const pdf = new jsPDF({ orientation: "landscape", unit: "mm", format: "a4" });
         pdf.addImage(img, "JPEG", 0, 0, 297, 210);
         pdf.save(`${fileName}.pdf`);

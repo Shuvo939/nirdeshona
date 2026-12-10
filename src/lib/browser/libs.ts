@@ -1,0 +1,12 @@
+/*
+ * Browser-only libraries (PDF / image export). On the server this stub is bundled instead
+ * (next.config.ts aliases "@/lib/browser/libs" to libs.browser.ts for browser builds only),
+ * so jsPDF, html2canvas, canvg and friends never reach the Worker bundle, where they would
+ * only slow its startup.
+ */
+const browserOnly = (): never => {
+  throw new Error("browser only");
+};
+
+export const loadJsPdf = async (): Promise<typeof import("jspdf")> => browserOnly();
+export const loadHtmlToImage = async (): Promise<typeof import("html-to-image")> => browserOnly();

@@ -15,7 +15,7 @@
     "db:generate": "drizzle-kit generate",
     "db:migrate": "drizzle-kit migrate",
     "db:seed": "tsx scripts/seed.ts",
-    "cf:build": "opennextjs-cloudflare build && cp cf-worker-entry.mjs .open-next/worker-entry.js",
+    "cf:build": "opennextjs-cloudflare build && tsx scripts/cf/compact-bundle.ts && cp cf-worker-entry.mjs .open-next/worker-entry.js",
     "cf:preview": "npm run cf:build && opennextjs-cloudflare preview",
     "cf:deploy": "npm run cf:build && opennextjs-cloudflare deploy",
     "cf:typegen": "wrangler types --env-interface CloudflareEnv cloudflare-env.d.ts"
