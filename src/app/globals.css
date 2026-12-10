@@ -751,6 +751,14 @@ html[data-account="in"] .acct-in {
 .cv-sign div { margin-top: 3em; margin-left: auto; width: 12em; text-align: center; display: flex; flex-direction: column; }
 .cv-sign div span { border-top: 1px solid #111; margin-bottom: 0.3em; }
 
+/* Letter maker (components/tools/letter-maker.tsx), shown inside .cv-screen or .pdf-doc. */
+.letter { color: #111; line-height: 1.75; font-size: 1.05em; }
+.letter p { margin: 0 0 1em; }
+.letter-pre { white-space: pre-wrap; }
+.letter-date { text-align: right; }
+.letter-subject { margin-top: 1.4em !important; }
+.letter-close { margin-top: 2.2em !important; }
+
 /* Soft tints: a quiet colour per area (icon chips only); the page itself stays black & white. */
 .tint-blue   { background: #eef4ff; color: #2563eb; }
 .tint-green  { background: #ecfbf1; color: #16a34a; }
