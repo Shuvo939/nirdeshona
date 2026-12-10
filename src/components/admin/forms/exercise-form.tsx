@@ -5,6 +5,7 @@ import { useMemo, useRef, useState } from "react";
 
 import { deleteExercise, saveExercise } from "@/app/actions/exercises";
 import { ActionForm } from "@/components/admin/action-form";
+import { BankImport } from "@/components/admin/bank-import";
 import { ConfirmButton } from "@/components/admin/confirm-button";
 import { btnGhost, Card, input, Label } from "@/components/admin/ui";
 import ExerciseRunner from "@/components/exercises/runner";
@@ -46,6 +47,7 @@ export function ExerciseForm({ exercise, base, labels }: { exercise?: Exercise; 
   const [s, setS] = useState<Settings>({ ...DEFAULT_SETTINGS, ...exercise?.settings });
   const [copied, setCopied] = useState(false);
   const [msg, alertBox] = useState<string | null>(null);
+  const [note, setNote] = useState<string | null>(null);
   const file = useRef<HTMLInputElement>(null);
 
   const parsed = useMemo(() => parseExercise(kind, source), [kind, source]);
@@ -166,6 +168,16 @@ export function ExerciseForm({ exercise, base, labels }: { exercise?: Exercise; 
               />
               <p className={`text-sm ${parsed.ok ? "text-success" : "text-danger"}`}>{parsed.ok ? "✓ Looks good — see the preview." : parsed.error}</p>
               {state?.fieldErrors?.source && <p className="text-sm text-danger">{state.fieldErrors.source}</p>}
+              <BankImport
+                onAdd={(src, n) => {
+                  // Bank questions always arrive as a question set; an existing set keeps its questions.
+                  const keep = kind === "set" && source.trim() && source !== KIND_INFO.set.example;
+                  setKind("set");
+                  setSource(keep ? `${source.trimEnd()}\n${src}` : src);
+                  setNote(n);
+                }}
+              />
+              {note && <p className="rounded-xl bg-success-soft p-3 text-xs text-success">{note}</p>}
               <Label text="Explanation (optional)" hint="Shown after checking.">
                 <textarea name="explanation" value={explanation} onChange={(e) => setExplanation(e.target.value)} rows={3} className={input} />
               </Label>
