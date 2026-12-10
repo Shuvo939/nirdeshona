@@ -4,10 +4,12 @@ import { notFound } from "next/navigation";
 import { ExamActions } from "@/components/admin/forms/exam-actions";
 import { ExamForm } from "@/components/admin/forms/exam-form";
 import { ExamQuestions } from "@/components/admin/forms/exam-questions";
+import { ExamSlots } from "@/components/admin/forms/exam-slots";
 import { AdminHeader, Badge, Card, Table } from "@/components/admin/ui";
 import { sp } from "@/lib/admin/params";
 import { curriculum, examResults, getExamAdmin } from "@/lib/admin/queries";
 import { requireRole } from "@/lib/auth/session";
+import { listSlots } from "@/lib/exam/slots";
 import { formatDate, isLocale } from "@/lib/i18n/config";
 
 export default async function EditExam({ params, searchParams }: PageProps<"/[lang]/admin/exams/[id]">) {
@@ -18,6 +20,9 @@ export default async function EditExam({ params, searchParams }: PageProps<"/[la
   const [data, levels] = await Promise.all([getExamAdmin(id), curriculum()]);
   if (!data) notFound();
   const { exam, items, stats } = data;
+  const slots = exam.mode === "live" && tab === "setup" ? await listSlots(exam.id) : [];
+  // datetime-local values in Dhaka time.
+  const dhaka = (d: Date) => new Date(d.getTime() + 6 * 3600_000).toISOString().slice(0, 16);
   const base = `/${lang}/admin/exams`;
   const tabs = [["setup", "Setup"], ["questions", `Questions (${items.length})`], ["results", `Results (${stats.attempts})`]];
 
@@ -37,6 +42,13 @@ export default async function EditExam({ params, searchParams }: PageProps<"/[la
       {tab === "setup" && (
         <div className="flex flex-col gap-4">
           <ExamForm key={exam.updatedAt.getTime()} levels={levels} exam={exam} base={base} />
+          {exam.mode === "live" && (
+            <ExamSlots
+              examId={exam.id}
+              window={exam.startsAt && exam.endsAt ? { start: dhaka(exam.startsAt), end: dhaka(exam.endsAt) } : null}
+              slots={slots.map((x) => ({ id: x.id, when: `${dhaka(x.startsAt).replace("T", " ")} – ${dhaka(x.endsAt).replace("T", " ")}`, capacity: x.capacity, booked: x.booked, started: x.startsAt <= new Date() }))}
+            />
+          )}
           <ExamActions examId={exam.id} base={base} />
         </div>
       )}

@@ -218,6 +218,8 @@ export const exams = pgTable(
     // (null = all), and a student may start at most attemptsPerDay attempts a day (Dhaka time).
     drawCount: integer(),
     attemptsPerDay: integer(),
+    // Live exams with booked time slots (exam_slots): a student starts only inside the slot they booked.
+    slotted: boolean().notNull().default(false),
     createdBy: text().references(() => users.id, { onDelete: "set null" }),
     createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
     updatedAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
@@ -238,6 +240,47 @@ export const examQuestions = pgTable(
     marksOverride: numeric({ precision: 6, scale: 2, mode: "number" }),
   },
   (t) => [uniqueIndex().on(t.examId, t.questionId)],
+);
+
+/* ---------------------------------------------------------------- slots */
+
+/**
+ * Time slots of a live exam (Step 14). startsAt–endsAt is when a booked student may start;
+ * capacity caps the bookings (null = no cap). booked is kept by an atomic update so two
+ * students can't take the last seat.
+ */
+export const examSlots = pgTable(
+  "exam_slots",
+  {
+    id: uuid().primaryKey().defaultRandom(),
+    examId: uuid()
+      .notNull()
+      .references(() => exams.id, { onDelete: "cascade" }),
+    startsAt: timestamp({ withTimezone: true }).notNull(),
+    endsAt: timestamp({ withTimezone: true }).notNull(),
+    capacity: integer(),
+    booked: integer().notNull().default(0),
+    createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index().on(t.examId, t.startsAt)],
+);
+
+/** One booking per student per exam. */
+export const examSlotBookings = pgTable(
+  "exam_slot_bookings",
+  {
+    examId: uuid()
+      .notNull()
+      .references(() => exams.id, { onDelete: "cascade" }),
+    userId: text()
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    slotId: uuid()
+      .notNull()
+      .references(() => examSlots.id, { onDelete: "cascade" }),
+    createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [primaryKey({ columns: [t.examId, t.userId] }), index().on(t.slotId)],
 );
 
 /* ---------------------------------------------------------------- attempts */
