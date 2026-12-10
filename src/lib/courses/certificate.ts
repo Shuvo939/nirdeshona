@@ -1,7 +1,5 @@
 import "server-only";
 
-import QRCode from "qrcode";
-
 import { site } from "@/config/site";
 
 /** Certificates are English-only, so one verification address serves every language. */
@@ -15,8 +13,11 @@ export function certDuration(min: number) {
   return `${h} hour${h === 1 ? "" : "s"}${m ? ` ${m} min` : ""}`;
 }
 
-export const certQrSvg = (url: string) =>
-  QRCode.toString(url, { type: "svg", margin: 0, errorCorrectionLevel: "M", color: { dark: "#0a3f3c", light: "#ffffff" } });
+/** Loaded on first use, so the QR library isn't part of the Worker's startup. */
+export async function certQrSvg(url: string): Promise<string> {
+  const QRCode = (await import("qrcode")).default;
+  return QRCode.toString(url, { type: "svg", margin: 0, errorCorrectionLevel: "M", color: { dark: "#0a3f3c", light: "#ffffff" } });
+}
 
 /** LinkedIn's "Add licence or certification" form, filled in. */
 export function linkedInAddUrl(c: { courseTitle: string; serial: string; issuedAt: Date | string }) {
