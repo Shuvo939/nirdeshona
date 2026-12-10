@@ -1,8 +1,7 @@
 import type { Metadata } from "next";
-import { ArrowRight, Compass, Lightbulb, LifeBuoy, Search } from "lucide-react";
+import { ArrowRight, Compass, Lightbulb, LifeBuoy, MessageCircle, Search } from "lucide-react";
 import { notFound } from "next/navigation";
 
-import { HelpAssistant } from "@/components/help/assistant";
 import Link from "@/components/ui/link";
 import { PageHero } from "@/components/ui/page-hero";
 import { HELP_TOPICS, publishedHelp, searchHelp } from "@/lib/help";
@@ -30,6 +29,8 @@ export default async function HelpPage({ params, searchParams }: PageProps<"/[la
   const popular = [...all].sort((a, b) => b.views - a.views).slice(0, 5);
   const byTopic = HELP_TOPICS.map((k) => ({ k, items: all.filter((a) => a.topic === k) })).filter((g) => g.items.length);
   const art = (slug: string) => href(lang, `/help/${slug}`);
+  const A = H.agent;
+  const quick = lang === "bn" ? ["পাসওয়ার্ড ভুলে গেছি", "প্রো প্ল্যানের দাম কত?", "সার্টিফিকেট কীভাবে পাব?"] : ["I forgot my password", "How much is Pro?", "How do I get a certificate?"];
 
   return (
     <>
@@ -44,7 +45,7 @@ export default async function HelpPage({ params, searchParams }: PageProps<"/[la
       </PageHero>
 
       <div className="mx-auto grid max-w-6xl gap-8 px-4 pb-6 lg:grid-cols-[minmax(0,1fr)_22rem]">
-        <div className="flex min-w-0 flex-col gap-8">
+        <div id="topics" className="flex min-w-0 scroll-mt-24 flex-col gap-8">
           {hits && (
             <section>
               <div className="mb-3 flex flex-wrap items-center justify-between gap-2 px-1">
@@ -96,7 +97,29 @@ export default async function HelpPage({ params, searchParams }: PageProps<"/[la
         </div>
 
         <aside className="flex min-w-0 flex-col gap-4 lg:sticky lg:top-24 lg:self-start">
-          <HelpAssistant locale={lang} labels={H.assistant} />
+          <section className="rounded-3xl bg-card p-5 shadow-soft">
+            <div className="flex items-center gap-3">
+              <span aria-hidden className="relative grid size-11 shrink-0 place-items-center rounded-full bg-primary text-lg font-bold text-primary-foreground">
+                {A.name.slice(0, 1)}
+                <span className="absolute bottom-0 right-0 size-3 rounded-full border-2 border-card bg-success" />
+              </span>
+              <span className="min-w-0">
+                <span className="block font-bold leading-tight">{A.name}</span>
+                <span className="block text-xs text-success">{A.status}</span>
+              </span>
+            </div>
+            <p className="mt-3 text-sm text-muted-foreground">{A.askText}</p>
+            <div className="mt-3 flex flex-wrap gap-1.5">
+              {quick.map((s) => (
+                <Link key={s} href={`${href(lang, "/help/ask")}?q=${encodeURIComponent(s)}`} className="rounded-full border border-border px-3 py-1 text-xs font-medium transition hover:bg-muted">
+                  {s}
+                </Link>
+              ))}
+            </div>
+            <Link href={href(lang, "/help/ask")} className="mt-4 flex items-center justify-center gap-2 rounded-full bg-primary px-4 py-2.5 text-sm font-semibold text-primary-foreground">
+              <MessageCircle className="size-4" /> {A.askCta}
+            </Link>
+          </section>
           {popular.length > 0 && !hits && (
             <section className="rounded-2xl bg-card p-4 shadow-soft">
               <h2 className="mb-1 text-sm font-semibold">{H.popular}</h2>

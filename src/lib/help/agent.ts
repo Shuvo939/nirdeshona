@@ -1,0 +1,383 @@
+import "server-only";
+
+import { and, asc, eq, gt, inArray } from "drizzle-orm";
+
+import { AiBudgetError, completeJson, configuredProviders } from "@/lib/ai";
+import { myCertificates, myCourses, listCourses } from "@/lib/courses";
+import { db } from "@/lib/db";
+import { exams, helpSearches } from "@/lib/db/schema";
+import { listMyAttempts } from "@/lib/exam/view";
+import { activePlan, listPlans } from "@/lib/plans";
+import { search as siteSearch } from "@/lib/search";
+
+import { bestPassage, detectLang, isFollowUp, localiseLinks, meaningfulTerms, pick, smallTalk, stripPersonal, taka, type Lang } from "./agent-core";
+import { publishedHelp } from "./index";
+import { KB, type KbEntry } from "./kb";
+import { intentOf, normalize, search, terms, type HelpDoc } from "./search";
+
+/*
+ * Sathi, the help centre's support agent. It answers from Nirdeshona's own content and data, in
+ * this order: small talk → asking for a person → the reader's own account (signed in) → live
+ * site data (plans and prices, upcoming live exams) → the agent's knowledge (kb.ts) and the help
+ * articles → the site's own articles, courses, exams and documents. Only when none of that fits a
+ * real question does it ask an AI model, with the matching help text as its only source, the
+ * reader's personal details removed and a daily cap (Admin → Settings → AI budget → support).
+ */
+
+export type AgentTurn = { role: "user" | "agent"; text: string };
+export type AgentCard = { title: string; href: string; sub?: string | null };
+export type AgentReply = {
+  lang: Lang;
+  text: string;
+  cards?: AgentCard[];
+  suggestions: string[];
+  /** Offer to pass the question to a person (the chat shows the hand-off form). */
+  handoff?: boolean;
+  /** Ask the reader to sign in for this (the chat shows a login button). */
+  login?: boolean;
+  source: "smalltalk" | "handoff" | "account" | "data" | "kb" | "help" | "site" | "ai" | "fallback";
+};
+
+export const AGENT_NAME = { bn: "সাথী", en: "Sathi" } as const;
+
+type Viewer = { id: string; name: string } | null;
+type Doc = HelpDoc & { kind: "kb" | "help"; href?: string; next?: string[] };
+
+const CONFIDENT = 5;
+
+const SUGGEST: Record<Lang, string[]> = {
+  bn: ["পাসওয়ার্ড ভুলে গেছি", "প্রো প্ল্যানের দাম কত?", "সার্টিফিকেট কীভাবে পাব?", "টিউটর খুঁজব কীভাবে?"],
+  en: ["I forgot my password", "How much is Pro?", "How do I get a certificate?", "How do I find a tutor?"],
+};
+
+const L = {
+  bn: {
+    greeting: ["আসসালামু আলাইকুম! আমি সাথী, নির্দেশনার সহায়তা থেকে। কী নিয়ে সাহায্য লাগবে বলুন — অ্যাকাউন্ট, পরীক্ষা, কোর্স, প্ল্যান, যেকোনো কিছু।", "হ্যালো! আমি সাথী। নির্দেশনা ব্যবহার করতে গিয়ে কোথাও আটকে গেলে বলুন, একসাথে ঠিক করে ফেলি।"],
+    thanks: ["আপনাকেও ধন্যবাদ! আর কিছু লাগলে এখানেই লিখবেন।", "খুশি হলাম কাজে লাগাতে পেরে। আর কোনো প্রশ্ন আছে?"],
+    bye: ["ভালো থাকবেন! দরকার হলে যেকোনো সময় এখানে চলে আসবেন।", "আল্লাহ হাফেজ! পড়াশোনা ভালো চলুক।"],
+    how: ["ভালো আছি, জিজ্ঞেস করার জন্য ধন্যবাদ! আপনাকে কীভাবে সাহায্য করতে পারি?"],
+    ok: ["আচ্ছা। আর কিছু জানতে চাইলে বলুন।", "ঠিক আছে! অন্য কোনো বিষয়ে সাহায্য লাগবে?"],
+    who: "আমি সাথী — নির্দেশনার সহায়তা সহকারী। অ্যাকাউন্ট, পরীক্ষা, কোর্স, সার্টিফিকেট, প্ল্যান, টিউটর, টুলস — সাইটের যেকোনো কিছু নিয়ে প্রশ্ন করতে পারেন। যা আমি সমাধান করতে পারব না, তা আমাদের দলের কাছে পৌঁছে দেব।",
+    bot: "আমি সাথী, নির্দেশনার স্বয়ংক্রিয় সহায়তা সহকারী — মানুষ নই, তবে নির্দেশনার সব নিয়ম আর আপনার অ্যাকাউন্টের তথ্য দেখে উত্তর দিতে পারি। মানুষের সাথে কথা বলতে চাইলে বলুন, আপনার প্রশ্নটি আমাদের দলের কাছে পাঠিয়ে দেব।",
+    upset: "দুঃখিত, ঝামেলায় পড়েছেন বুঝতে পারছি। ঠিক কী হচ্ছে একটু খুলে বলবেন? (কোন পেজে, কী করতে গিয়ে, কী দেখাচ্ছে) — আমি এখনই দেখছি। চাইলে সরাসরি আমাদের দলের কাছেও পাঠাতে পারি।",
+    handoff: "অবশ্যই। নিচের ফর্মে আপনার সমস্যাটা লিখে পাঠান — আমাদের দলের একজন ইমেইলে উত্তর দেবেন, সাধারণত এক কর্মদিবসের মধ্যে। এই কথোপকথনটিও সাথে যাবে, তাই আবার সব লিখতে হবে না।",
+    login: "এটা আপনার অ্যাকাউন্টের তথ্য, তাই আগে লগইন করতে হবে। লগইন করে আবার জিজ্ঞেস করুন — সাথে সাথে দেখিয়ে দেব।",
+    open: ["অবশ্যই, বলছি।", "ভালো প্রশ্ন।", "এভাবে করুন —", "বুঝেছি।"],
+    more: "পুরো নির্দেশিকা",
+    related: "এগুলোও কাজে লাগতে পারে:",
+    site: "সরাসরি উত্তর আমার কাছে নেই, তবে নির্দেশনায় এ বিষয়ে এগুলো আছে:",
+    unsure: "এটার নিশ্চিত উত্তর এই মুহূর্তে আমার কাছে নেই — ভুল কিছু বলতে চাই না। প্রশ্নটা একটু অন্যভাবে লিখে দেখবেন? অথবা চাইলে আমাদের দলের কাছে পাঠিয়ে দিই, তাঁরা ইমেইলে জানাবেন।",
+    aiNote: "",
+    results: "আপনার সাম্প্রতিক ফলাফল:",
+    noResults: "এখনো কোনো পরীক্ষার ফল নেই। [পরীক্ষা](/bn/exams) থেকে একটি দিয়ে দেখুন!",
+    plan: (name: string, until: string | null, trial: boolean) => `আপনি এখন **${name}** প্ল্যানে আছেন${trial ? " (ফ্রি ট্রায়াল)" : ""}${until ? ` — মেয়াদ **${until}** পর্যন্ত` : ""}। বিস্তারিত আর ব্যবহারের হিসাব: [আমার প্ল্যান](/bn/dashboard/plan)।`,
+    free: "আপনি এখন **ফ্রি** প্ল্যানে আছেন। প্রো-তে ১৪ দিনের ফ্রি ট্রায়াল আছে, শেষে নিজে থেকে টাকা কাটে না। [প্ল্যান ও দাম](/bn/pricing) দেখুন।",
+    courses: "আপনার কোর্সগুলো:",
+    noCourses: "এখনো কোনো কোর্সে ভর্তি হননি। [কোর্স](/bn/courses) থেকে পছন্দেরটা শুরু করুন — বেশিরভাগই ফ্রি।",
+    certs: "আপনার সার্টিফিকেট:",
+    noCerts: "এখনো কোনো সার্টিফিকেট নেই। কোনো কোর্সের সব পাঠ শেষ করলে নিজে থেকেই তৈরি হবে।",
+    prices: "নির্দেশনা প্রো-র বর্তমান দাম:",
+    priceNote: "প্রতিটিতে **১৪ দিনের ফ্রি ট্রায়াল**, অটো-রিনিউ নেই। অনলাইন পেমেন্ট (বিকাশ, নগদ, রকেট, কার্ড) শিগগিরই চালু হচ্ছে; এখন কিনতে চাইলে আমাদের জানান। ফ্রিতেও লেখা, প্র্যাকটিস পরীক্ষা, রিভিশন আর টুলস চলে।",
+    live: "সামনের লাইভ পরীক্ষা:",
+    noLive: "এই মুহূর্তে কোনো লাইভ পরীক্ষা নির্ধারিত নেই। নতুন পরীক্ষা এলে নোটিফিকেশন পাবেন; ততক্ষণ [প্র্যাকটিস পরীক্ষা](/bn/exams) দিতে পারেন।",
+    pct: (n: number) => `${n.toLocaleString("bn-BD")}%`,
+    lessons: (d: number, t: number) => `${d.toLocaleString("bn-BD")}/${t.toLocaleString("bn-BD")} পাঠ`,
+    per: { month: "মাস", year: "বছর", free: "" } as Record<string, string>,
+    count: (n: number, u: string) => `${n.toLocaleString("bn-BD")} ${u}`,
+  },
+  en: {
+    greeting: ["Hi! I'm Sathi from Nirdeshona support. What can I help with — your account, exams, courses, plans, anything.", "Hello! I'm Sathi. Stuck somewhere on Nirdeshona? Tell me and we'll sort it out."],
+    thanks: ["You're welcome! Write here any time you need something.", "Glad that helped. Anything else?"],
+    bye: ["Take care! Come back here whenever you need help.", "Bye for now — good luck with your studies!"],
+    how: ["I'm doing well, thanks for asking! How can I help you?"],
+    ok: ["Alright. Ask me anything else you need.", "Okay! Anything else I can help with?"],
+    who: "I'm Sathi, Nirdeshona's support assistant. Ask me about your account, exams, courses, certificates, plans, tutors, tools — anything on the site. What I can't solve, I'll pass to our team.",
+    bot: "I'm Sathi, Nirdeshona's automated support assistant — not a person, but I can look at Nirdeshona's rules and your own account to answer. If you'd rather talk to a person, say so and I'll pass your question to our team.",
+    upset: "Sorry you're having trouble. Could you tell me a little more — which page, what you were trying to do, and what you see? I'll look right away. I can also send it straight to our team.",
+    handoff: "Of course. Describe the problem in the form below — someone from our team will reply by e-mail, usually within one working day. This conversation goes with it, so you won't need to repeat yourself.",
+    login: "That's your account information, so please log in first. Then ask again and I'll show you right away.",
+    open: ["Sure, here's how.", "Good question.", "Here you go —", "Got it."],
+    more: "Full guide",
+    related: "These may help too:",
+    site: "I don't have a direct answer, but Nirdeshona has these on the topic:",
+    unsure: "I don't have a sure answer to that right now — and I'd rather not guess. Could you put it another way? Or I can pass it to our team and they'll reply by e-mail.",
+    aiNote: "",
+    results: "Your recent results:",
+    noResults: "No exam results yet. Try one from [Exams](/en/exams)!",
+    plan: (name: string, until: string | null, trial: boolean) => `You're on the **${name}** plan${trial ? " (free trial)" : ""}${until ? ` — valid until **${until}**` : ""}. Details and usage: [My plan](/en/dashboard/plan).`,
+    free: "You're on the **Free** plan. Pro comes with a 14-day free trial and never charges automatically. See [Plans & pricing](/en/pricing).",
+    courses: "Your courses:",
+    noCourses: "You haven't joined a course yet. Start one from [Courses](/en/courses) — most are free.",
+    certs: "Your certificates:",
+    noCerts: "No certificates yet. Finish every lesson of a course and one is issued automatically.",
+    prices: "Nirdeshona Pro prices right now:",
+    priceNote: "Each comes with a **14-day free trial** and no auto-renewal. Online payment (bKash, Nagad, Rocket, card) is coming soon; to buy now, let us know. Free still includes articles, practice exams, revision and tools.",
+    live: "Upcoming live exams:",
+    noLive: "No live exam is scheduled right now. You'll get a notification when one is; meanwhile try a [practice exam](/en/exams).",
+    pct: (n: number) => `${n}%`,
+    lessons: (d: number, t: number) => `${d}/${t} lessons`,
+    per: { month: "month", year: "year", free: "" } as Record<string, string>,
+    count: (n: number, u: string) => `${n} ${u}${n === 1 ? "" : "s"}`,
+  },
+};
+
+const HUMAN = /(মানুষের সাথে|মানুষ চাই|কর্মীর সাথে|এডমিনের সাথে|অ্যাডমিনের সাথে|সাপোর্ট টিম|কাস্টমার কেয়ার|কল দিন|real person|human|talk to (a )?(person|someone|agent|admin)|customer (care|service)|support team|live agent|manush)/;
+
+const dateOf = (d: Date, lang: Lang) => d.toLocaleDateString(lang === "bn" ? "bn-BD" : "en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "Asia/Dhaka" });
+
+function kbDocs(lang: Lang): Doc[] {
+  return KB.map((e) => ({ id: `kb:${e.id}`, kind: "kb", title: e[lang].q, body: e[lang].a, keywords: e.keys, next: e.next }));
+}
+
+async function docsFor(lang: Lang): Promise<Doc[]> {
+  const help = await publishedHelp(lang).catch(() => []);
+  return [...kbDocs(lang), ...help.map((h) => ({ id: `help:${h.slug}`, kind: "help" as const, title: h.title, summary: h.summary, body: h.body, keywords: h.keywords, href: `/${lang}/help/${h.slug}` }))];
+}
+
+function suggestionsFrom(lang: Lang, top: Doc | null, rest: Doc[]): string[] {
+  const out: string[] = [];
+  const nextIds = top?.next ?? [];
+  for (const id of nextIds) {
+    const e = KB.find((k) => k.id === id);
+    if (e) out.push(e[lang].q);
+  }
+  // Skip other hits on the same subject (a help article about what was just answered).
+  const sameTopic = (d: Doc) => !!top && (top.keywords ?? []).some((k) => k.length > 3 && d.title.toLowerCase().includes(k.toLowerCase()));
+  for (const d of rest) if (out.length < 3 && !out.includes(d.title) && !sameTopic(d)) out.push(d.title);
+  return out.slice(0, 3);
+}
+
+async function log(lang: Lang, q: string, results: number) {
+  const query = normalize(q).slice(0, 200);
+  if (query) await db.insert(helpSearches).values({ locale: lang, query, results, source: "assistant" }).catch(() => {});
+}
+
+/* -------------------------------------------------------------- account */
+
+async function accountAnswer(kind: "results" | "plan" | "courses" | "certs", lang: Lang, viewer: Viewer): Promise<AgentReply> {
+  const T = L[lang];
+  if (!viewer) return { lang, text: T.login, login: true, suggestions: SUGGEST[lang].slice(0, 2), source: "account" };
+  if (kind === "results") {
+    const now = Date.now();
+    const rows = (await listMyAttempts(viewer.id))
+      .filter((a) => a.attempt.status === "graded" && (!a.resultPublishAt || a.resultPublishAt.getTime() <= now))
+      .slice(0, 5);
+    if (!rows.length) return { lang, text: T.noResults, suggestions: [lang === "bn" ? "লাইভ পরীক্ষা কবে?" : "When is the next live exam?"], source: "account" };
+    return {
+      lang,
+      text: T.results,
+      cards: rows.map((a) => ({
+        title: a.title,
+        href: `/${lang}/exams/attempt/${a.attempt.id}`,
+        sub: a.attempt.maxScore > 0 ? T.pct(Math.round((a.attempt.totalScore / a.attempt.maxScore) * 100)) : null,
+      })),
+      suggestions: [lang === "bn" ? "রিভিশন কীভাবে কাজ করে?" : "How does revision work?", lang === "bn" ? "মেধাতালিকা কীভাবে হয়?" : "How is the merit list made?"],
+      source: "account",
+    };
+  }
+  if (kind === "plan") {
+    const { plan, sub } = await activePlan(viewer.id);
+    if (!sub || !plan || plan.slug === "free") return { lang, text: T.free, suggestions: [lang === "bn" ? "প্রো প্ল্যানের দাম কত?" : "How much is Pro?"], source: "account" };
+    const name = lang === "bn" ? plan.nameBn : plan.nameEn;
+    return { lang, text: T.plan(name, sub.endsAt ? dateOf(sub.endsAt, lang) : null, sub.status === "trialing"), suggestions: [], source: "account" };
+  }
+  if (kind === "courses") {
+    const rows = await myCourses(viewer.id);
+    if (!rows.length) return { lang, text: T.noCourses, suggestions: [lang === "bn" ? "সার্টিফিকেট কীভাবে পাব?" : "How do I get a certificate?"], source: "account" };
+    return {
+      lang,
+      text: T.courses,
+      cards: rows.slice(0, 5).map((c) => ({
+        title: c.title,
+        href: c.lastLessonId ? `/${lang}/courses/${c.slug}/learn/${c.lastLessonId}` : `/${lang}/courses/${c.slug}`,
+        sub: T.lessons(Number(c.done), Number(c.total)),
+      })),
+      suggestions: [lang === "bn" ? "সার্টিফিকেট কীভাবে পাব?" : "How do I get a certificate?"],
+      source: "account",
+    };
+  }
+  const certs = await myCertificates(viewer.id);
+  if (!certs.length) return { lang, text: T.noCerts, suggestions: [lang === "bn" ? "আমার কোর্সগুলো" : "My courses"], source: "account" };
+  return {
+    lang,
+    text: T.certs,
+    cards: certs.slice(0, 5).map((c) => ({ title: c.cert.courseTitle, href: `/${lang}/certificates/${c.cert.serial}`, sub: dateOf(c.cert.issuedAt, lang) })),
+    suggestions: [],
+    source: "account",
+  };
+}
+
+function accountKind(message: string): "results" | "plan" | "courses" | "certs" | null {
+  const t = terms(message);
+  const n = normalize(message);
+  const mine = t.has("@mine");
+  if (intentOf(message) === "my_results") return "results";
+  if ((mine && t.has("@payment")) || /(আমার প্ল্যান|ট্রায়াল কবে শেষ|মেয়াদ কবে|my plan|my subscription|when does my (trial|plan))/.test(n)) return "plan";
+  if (mine && t.has("@certificate")) return "certs";
+  if (mine && t.has("@course")) return "courses";
+  return null;
+}
+
+/* -------------------------------------------------------------- live data */
+
+async function pricesAnswer(lang: Lang): Promise<AgentReply> {
+  const T = L[lang];
+  const plans = (await listPlans(true)).filter((p) => p.priceBdt > 0);
+  const lines = plans.map((p) => {
+    const name = lang === "bn" ? p.nameBn : p.nameEn;
+    const span = p.intervalCount > 1 ? T.count(p.intervalCount, T.per[p.interval] ?? "") : T.per[p.interval] ?? "";
+    return `- **${name}** — ${taka(p.priceBdt, lang)}${span ? ` / ${span}` : ""}${p.compareBdt && p.compareBdt > p.priceBdt ? ` ~~${taka(p.compareBdt, lang)}~~` : ""}`;
+  });
+  const text = `${T.prices}\n\n${lines.join("\n")}\n\n${T.priceNote}\n\n[${lang === "bn" ? "সব প্ল্যান তুলনা করুন" : "Compare all plans"}](/${lang}/pricing)`;
+  return { lang, text, suggestions: [lang === "bn" ? "ফ্রি ট্রায়াল কীভাবে কাজ করে?" : "How does the free trial work?", lang === "bn" ? "আমার প্ল্যান কোনটা?" : "Which plan am I on?"], source: "data" };
+}
+
+async function liveAnswer(lang: Lang): Promise<AgentReply> {
+  const T = L[lang];
+  const rows = await db
+    .select({ slug: exams.slug, title: exams.title, startsAt: exams.startsAt })
+    .from(exams)
+    .where(and(eq(exams.mode, "live"), inArray(exams.status, ["scheduled", "open"]), eq(exams.custom, false), gt(exams.endsAt, new Date())))
+    .orderBy(asc(exams.startsAt))
+    .limit(5);
+  if (!rows.length) return { lang, text: T.noLive, suggestions: [lang === "bn" ? "লাইভ পরীক্ষা কীভাবে হয়?" : "How do live exams work?"], source: "data" };
+  return {
+    lang,
+    text: T.live,
+    cards: rows.map((r) => ({ title: r.title, href: `/${lang}/exams/${r.slug}`, sub: r.startsAt ? r.startsAt.toLocaleString(lang === "bn" ? "bn-BD" : "en-GB", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit", timeZone: "Asia/Dhaka" }) : null })),
+    suggestions: [lang === "bn" ? "বিসিএস নিয়মের পরীক্ষা কী?" : "What are BCS-rule exams?", lang === "bn" ? "লাইভ পরীক্ষা কীভাবে হয়?" : "How do live exams work?"],
+    source: "data",
+  };
+}
+
+function dataKind(message: string): "prices" | "live" | null {
+  const t = terms(message);
+  const n = normalize(message);
+  if (t.has("@payment") && /(দাম|মূল্য|কত টাকা|খরচ|প্যাকেজ|price|cost|how much|fee|package|plan|প্ল্যান|প্রো|pro|dam koto)/.test(n) && !/(ট্রায়াল|trial|পেমেন্ট কীভাবে|কীভাবে কিনব|how to pay|how do i pay)/.test(n)) return "prices";
+  if ((t.has("@live") && t.has("@exam")) || /(কবে পরীক্ষা|পরের পরীক্ষা|সামনের পরীক্ষা|আগামী পরীক্ষা|next exam|upcoming exam|when is the (next )?exam)/.test(n)) {
+    if (/(কীভাবে|কিভাবে|নিয়ম|how do|how does|rules)/.test(n)) return null;
+    return "live";
+  }
+  return null;
+}
+
+/* -------------------------------------------------------------- site content */
+
+/** Words worth searching the site for: the message without question words and generic concepts. */
+function topicWords(message: string): string {
+  const generic = new Set(["@ask", "@problem", "@mine", "@exam", "@course", "@write"]);
+  return normalize(message)
+    .split(" ")
+    .filter((w) => w.length >= 3 && !generic.has([...terms(w)][0] ?? "") && terms(w).size > 0 && !/^(আছে|নেই|চাই|খুঁজ|পাব|কোথায়|about|find|want|need|there|any)/.test(w))
+    .slice(0, 4)
+    .join(" ");
+}
+
+async function siteAnswer(message: string, lang: Lang): Promise<AgentCard[]> {
+  const q = topicWords(message);
+  if (q.length < 3) return [];
+  const words = q.split(" ").sort((a, b) => b.length - a.length);
+  const tries = [q, words[0]].filter((x, i, a) => x && a.indexOf(x) === i);
+  for (const t of tries) {
+    const [hits, courses] = await Promise.all([siteSearch(t, lang, 3).catch(() => []), listCourses(lang, { q: t }, 3).catch(() => [])]);
+    const cards: AgentCard[] = [
+      ...courses.map((c) => ({ title: c.title, href: `/${lang}/courses/${c.slug}`, sub: lang === "bn" ? "কোর্স" : "Course" })),
+      ...hits.filter((h) => h.kind !== "category").map((h) => ({ title: h.title, href: h.path, sub: h.snippet?.slice(0, 90) ?? null })),
+    ];
+    if (cards.length) return cards.slice(0, 5);
+  }
+  return [];
+}
+
+/* -------------------------------------------------------------- AI (rare) */
+
+async function aiAnswer(message: string, lang: Lang, context: Doc[]): Promise<string | null> {
+  if (configuredProviders().length === 0) return null;
+  const facts = context
+    .slice(0, 4)
+    .map((d, i) => `[${i + 1}] ${d.title}\n${d.body.slice(0, 900)}`)
+    .join("\n\n");
+  const system = [
+    `You are Sathi, the support assistant of Nirdeshona (nirdeshona.com), a Bangladeshi learning site with articles, exams, courses, tutors and tools.`,
+    `Answer in ${lang === "bn" ? "natural, warm Bangla" : "clear, friendly English"}, in at most 120 words of Markdown.`,
+    `Use ONLY the facts below. If they don't answer the question, set "found" to false — never invent features, prices, dates or policies.`,
+    `Never claim to be a human. Don't ask for passwords or personal details. Links must be site paths from the facts.`,
+    `Reply as JSON: {"found": boolean, "answer": string}.`,
+    `FACTS:\n${facts || "(none)"}`,
+  ].join("\n");
+  try {
+    const r = await completeJson({ system, user: stripPersonal(message).slice(0, 500), maxOutputTokens: 500, temperature: 0.3, feature: "support" });
+    const parsed = JSON.parse(r.text.replace(/^```(?:json)?|```$/g, "").trim()) as { found?: boolean; answer?: string };
+    return parsed.found && parsed.answer && parsed.answer.trim().length > 10 ? parsed.answer.trim() : null;
+  } catch (err) {
+    if (!(err instanceof AiBudgetError)) console.warn("[help agent] ai", err instanceof Error ? err.message : err);
+    return null;
+  }
+}
+
+/* -------------------------------------------------------------- main */
+
+export async function agentReply(input: { message: string; history: AgentTurn[]; uiLocale: Lang; viewer: Viewer }): Promise<AgentReply> {
+  const { message, history, viewer } = input;
+  // A follow-up keeps the language of the conversation; otherwise the message decides.
+  const lastUser = [...history].reverse().find((h) => h.role === "user")?.text ?? "";
+  const lang = detectLang(message, lastUser ? detectLang(lastUser, input.uiLocale) : input.uiLocale);
+  const T = L[lang];
+  const seed = normalize(message);
+
+  // 1. Small talk and asking for a person.
+  const st = smallTalk(message);
+  if (st === "greeting") return { lang, text: pick(seed, T.greeting), suggestions: SUGGEST[lang], source: "smalltalk" };
+  if (st === "thanks") return { lang, text: pick(seed, T.thanks), suggestions: [], source: "smalltalk" };
+  if (st === "bye") return { lang, text: pick(seed, T.bye), suggestions: [], source: "smalltalk" };
+  if (st === "how_are_you") return { lang, text: pick(seed, T.how), suggestions: SUGGEST[lang], source: "smalltalk" };
+  if (st === "who") return { lang, text: T.who, suggestions: SUGGEST[lang], source: "smalltalk" };
+  if (st === "bot") return { lang, text: T.bot, suggestions: [lang === "bn" ? "মানুষের সাথে কথা বলতে চাই" : "Talk to a person"], source: "smalltalk" };
+  if (st === "ok") return { lang, text: pick(seed, T.ok), suggestions: SUGGEST[lang].slice(0, 3), source: "smalltalk" };
+  if (HUMAN.test(seed) || intentOf(message) === "contact") return { lang, text: T.handoff, handoff: true, suggestions: [], source: "handoff" };
+
+  // 2. The reader's own account, then live site data.
+  const acc = accountKind(message);
+  if (acc) return accountAnswer(acc, lang, viewer);
+  const data = dataKind(message);
+  if (data === "prices") return pricesAnswer(lang);
+  if (data === "live") return liveAnswer(lang);
+
+  // 3. Knowledge and help articles (a short follow-up borrows the previous question's words).
+  const docs = await docsFor(lang);
+  let hits = search(message, docs, 4);
+  if ((!hits.length || hits[0].score < CONFIDENT) && lastUser && isFollowUp(message)) {
+    const joined = search(`${lastUser} ${message}`, docs, 4);
+    if (joined.length && joined[0].score > (hits[0]?.score ?? 0)) hits = joined;
+  }
+  const top = hits[0];
+  if (top && top.score >= CONFIDENT) {
+    await log(lang, message, hits.length);
+    const d = top.doc;
+    const rest = hits.slice(1).filter((h) => h.score >= CONFIDENT / 2).map((h) => h.doc);
+    const body = localiseLinks(d.kind === "kb" ? d.body : bestPassage(d.body, message), lang);
+    const opener = d.kind === "help" ? `${pick(seed, T.open)} ` : "";
+    const link = d.kind === "help" && d.href ? `\n\n[${T.more}: ${d.title}](${d.href})` : "";
+    return { lang, text: `${opener}${opener && body.startsWith("1.") ? "\n\n" : ""}${body}${link}`, suggestions: suggestionsFrom(lang, d, rest), source: d.kind };
+  }
+
+  // 4. The site's own content on the topic.
+  const cards = await siteAnswer(message, lang);
+  if (cards.length) {
+    await log(lang, message, cards.length);
+    return { lang, text: T.site, cards, suggestions: hits.slice(0, 2).map((h) => h.doc.title), source: "site" };
+  }
+
+  // 5. Rarely: an AI model, grounded on the nearest help text. Only for real questions.
+  if (meaningfulTerms(message).length >= 3) {
+    const ai = await aiAnswer(message, lang, hits.length ? hits.map((h) => h.doc) : docs.filter((d) => d.kind === "help").slice(0, 4));
+    if (ai) {
+      await log(lang, message, 1);
+      return { lang, text: localiseLinks(ai, lang), suggestions: hits.slice(0, 2).map((h) => h.doc.title), source: "ai" };
+    }
+  }
+  await log(lang, message, 0);
+  return { lang, text: T.unsure, handoff: true, suggestions: SUGGEST[lang].slice(0, 3), source: "fallback" };
+}
+
+export type { KbEntry };

@@ -58,6 +58,8 @@ export function ChatDock({ locale, L, children }: { locale: Locale; L: L; childr
   const router = useRouter();
   const pathname = usePathname() ?? "";
   const onPage = pathname.startsWith(`/${locale}/messages`);
+  // The help centre is its own space with its own support agent: no chat bubbles or popups there.
+  const quiet = pathname.startsWith(`/${locale}/help`);
   const wide = useWide();
   const [listOpen, setListOpen] = useState(false);
   const [items, setItems] = useState<ChatItem[] | null>(null);
@@ -260,7 +262,7 @@ export function ChatDock({ locale, L, children }: { locale: Locale; L: L; childr
   return (
     <ChatCtx.Provider value={ctx}>
       {children}
-      {user && !onPage && (
+      {user && !onPage && !quiet && (
         <>
           {/* Computers: the list under the header icon */}
           {listOpen && wide && (

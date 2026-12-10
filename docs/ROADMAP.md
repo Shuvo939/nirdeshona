@@ -30,7 +30,7 @@ Section 1 below is the 6 Dec picture. Since then (PR #50–#109):
 | 14 Quiz engine Pro | Partly: BCS rules, result insights, Random mode (fresh draw per attempt from a pool + attempts per day) | #90, #91, #132 | Exam slots / capacity, competitions, embeddable quizzes |
 | 15 Tutors & messaging | **Done**: tutors, tuition posts, private messages (live over DOs), Messenger-style popup | #101–#105, #108 | — |
 | 16 Free tools | **Done**: GPA, CGPA, word counter, stopwatch, timer, typing practice, photo / signature resizer, CV maker, letter / application writer | #92, #110, #112–#114 | — |
-| 17 Help centre | **Done** (knowledge base, no-LLM assistant, guided tour) | #99, #100 | — |
+| 17 Help centre | **Done** (knowledge base, guided tour; dedicated help shell + Sathi support agent, Dec 2026) | #99, #100, #134 | — |
 | 22 Admin Pro | Partly: recycle bin, site-wide content filter (text + images, warn / block, admin terms), insights (hardest questions, exam finish rates, course progress, article reach) | #83, #107, #118 | Homepage blocks |
 | 23 Quality & launch | Partly: installable PWA, structured data (JSON-LD) | #106, #109 | CI e2e, 20,000 test (offline reading done: #133; a11y audit done: #129, #130) |
 | 18–21 | Not started (18–19 need Shuvo's price list and merchant account; 20 needs an expert reviewer) | | |
@@ -217,6 +217,7 @@ Still open: **web push** (needs VAPID keys and a service worker — a later PR) 
 - Knowledge base with versions, search analytics and "was this helpful?".
 - One chat assistant: site guide, FAQ / content search with Bangla synonyms, the user's own results through permission-checked tools, a support ticket when it cannot help.
 - Guided tour; "suggest a feature".
+- Dedicated help centre (done Dec 2026): its own route group `(help)` with a help header, footer and phone tab bar, no chat bubbles. Sathi (`/help/ask`, `lib/help/agent.ts`) answers in the language the reader writes in (Bangla, English or Banglish) from, in order: small talk, the reader’s own account (results, plan, courses, certificates), live data (prices, upcoming live exams), its own knowledge base (`lib/help/kb.ts`) and the help articles, site search; an AI call only as a last resort, grounded in those facts and capped by the `ai.support` daily budget (default 150). It says it is an automated assistant when asked, and hands the question and transcript to the team inbox (`/api/help/ticket`).
 
 ---
 
