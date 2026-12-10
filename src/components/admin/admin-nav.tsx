@@ -1,7 +1,7 @@
 "use client";
 
 import { Activity, BookOpenText, NotebookPen, PenLine, ChartNoAxesColumn, Flag, Inbox,
-  Lightbulb, Mail, MessageSquare, ClipboardList, FileText, FolderTree, Gauge, GraduationCap, Images, ListChecks, Puzzle, Quote, Trash2, UserCog, Gem, Users, LifeBuoy, School, Settings, ShieldCheck, type LucideIcon } from "lucide-react";
+  Lightbulb, Mail, MessageSquare, SearchCheck, ClipboardList, FileText, FolderTree, Gauge, GraduationCap, Images, ListChecks, Puzzle, Quote, Trash2, UserCog, Gem, Users, LifeBuoy, School, Settings, ShieldCheck, type LucideIcon } from "lucide-react";
 import Link from "@/components/ui/link";
 import { usePathname } from "next/navigation";
 import { TINTS } from "@/lib/content/tint";
@@ -19,6 +19,7 @@ export function AdminNav({ base, canContent, canAdmin, canOwner = false }: { bas
     { href: "/categories", label: "Categories", icon: FolderTree, show: canContent },
     { href: "/documents", label: "Documents", icon: FileText, show: canContent },
     { href: "/media", label: "Media", icon: Images, show: canContent },
+    { href: "/seo", label: "SEO", icon: SearchCheck, show: canContent },
     { href: "/quotes", label: "Quotes", icon: Quote, show: canContent },
     { href: "/inbox", label: "Inbox", icon: Inbox, show: canContent },
     { href: "/help", label: "Help centre", icon: LifeBuoy, show: canContent },
