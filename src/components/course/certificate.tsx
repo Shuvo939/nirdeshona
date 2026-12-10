@@ -14,6 +14,11 @@ export type CertificateData = {
   serial: string;
   verifyUrl: string;
   qrSvg: string;
+  /** Other kinds of certificate (competitions) change the wording; courses use the defaults. */
+  kicker?: string; // "of Completion"
+  forText?: string; // "for successfully completing the online course"
+  facts?: string[]; // replaces duration · lessons
+  signRole?: string; // "Course Instructor"
 };
 
 const latin = (s: string) => /^[\p{Script=Latin}\p{N}\s.,'’&()\-]+$/u.test(s);
@@ -120,7 +125,7 @@ export function CertificateSheet({ d, id }: { d: CertificateData; id?: string })
         </h1>
         <p className="mt-3 flex items-center gap-4 text-[15px] font-bold uppercase tracking-[0.5em]" style={{ fontFamily: serif, color: "var(--cert-gold)" }}>
           <span className="h-px w-20" style={{ background: "linear-gradient(90deg, transparent, var(--cert-gold))" }} />
-          of Completion
+          {d.kicker ?? "of Completion"}
           <span className="h-px w-20" style={{ background: "linear-gradient(90deg, var(--cert-gold), transparent)" }} />
         </p>
 
@@ -136,19 +141,18 @@ export function CertificateSheet({ d, id }: { d: CertificateData; id?: string })
         <span className="mt-1 block h-[2px] w-[560px]" style={{ background: "linear-gradient(90deg, transparent, var(--cert-gold) 20%, var(--cert-gold) 80%, transparent)" }} />
 
         <p className="mt-7 text-[19px] italic" style={{ fontFamily: serif, color: "var(--cert-muted)" }}>
-          for successfully completing the online course
+          {d.forText ?? "for successfully completing the online course"}
         </p>
         <p className="mt-1.5 line-clamp-2 max-w-[820px] text-[31px] font-bold leading-snug" style={{ fontFamily: latin(d.course) ? serif : undefined, color: "var(--cert-ink)" }}>
           {d.course}
         </p>
         <p className="mt-4 flex items-center gap-3 text-[13px] font-semibold uppercase tracking-[0.18em]" style={{ color: "var(--cert-muted)" }}>
-          <span>{d.duration}</span>
-          {d.lessons > 0 && (
-            <>
-              <span className="size-1 rounded-full" style={{ background: "var(--cert-gold)" }} />
-              <span>{d.lessons} lessons</span>
-            </>
-          )}
+          {(d.facts ?? [d.duration, ...(d.lessons > 0 ? [`${d.lessons} lessons`] : [])]).map((f, i) => (
+            <span key={f} className="contents">
+              {i > 0 && <span className="size-1 rounded-full" style={{ background: "var(--cert-gold)" }} />}
+              <span>{f}</span>
+            </span>
+          ))}
           <span className="size-1 rounded-full" style={{ background: "var(--cert-gold)" }} />
           <span>Issued {d.date}</span>
         </p>
@@ -180,7 +184,7 @@ export function CertificateSheet({ d, id }: { d: CertificateData; id?: string })
               {d.instructor}
             </span>
             <span className="text-[12px] uppercase tracking-[0.18em]" style={{ color: "var(--cert-muted)" }}>
-              Course Instructor
+              {d.signRole ?? "Course Instructor"}
             </span>
           </div>
         </div>

@@ -15,6 +15,7 @@ import {
   examQuestions,
   exams,
   examSlots,
+  competitionCertificates,
   gradingReviews,
   questionOptions,
   questions,
@@ -26,6 +27,7 @@ import { refreshExamSchedule } from "@/lib/autopilot/schedule";
 import { recomputeAttempt } from "@/lib/exam/service";
 import { QuestionInput, STIMULUS_TYPES, type QuestionPayload } from "@/lib/exam/question-input";
 import { forgetPaper } from "@/lib/exam/paper";
+import { issueCertificates } from "@/lib/exam/competition";
 import { slotProblem } from "@/lib/exam/slot-rules";
 import { slugify } from "@/lib/slug";
 
@@ -411,6 +413,39 @@ export async function setSlotCapacity(examId: string, slotId: string, capacity: 
   if (!done.length) return { error: "More students have already booked than that capacity." };
   revalidatePath("/[lang]/exams/[slug]", "page");
   await logActivity(user.id, "exam.slot_capacity", { type: "exam", id: examId }, { slot: slotId, capacity });
+  return { ok: true };
+}
+
+/* ------------------------------------------------------------------ competitions */
+
+/** Turn a live exam into a competition (registration + merit list + certificates), or back. */
+export async function setCompetition(examId: string, on: boolean, meritCount: number): Promise<ActionState> {
+  const user = await actionUser("teacher");
+  if (!z.uuid().safeParse(examId).success) return { error: "invalid" };
+  if (!Number.isInteger(meritCount) || meritCount < 1 || meritCount > 1000) return { error: "Merit list size must be 1–1000." };
+  const [exam] = await db.select({ mode: exams.mode }).from(exams).where(eq(exams.id, examId));
+  if (!exam) return { error: "not found" };
+  if (exam.mode !== "live") return { error: "Competitions are live exams." };
+  if (!on) {
+    const [{ n }] = await db.select({ n: sql<number>`count(*)::int` }).from(competitionCertificates).where(eq(competitionCertificates.examId, examId));
+    if (n > 0) return { error: "Certificates are already issued, so this stays a competition." };
+  }
+  await db.update(exams).set({ competition: on, meritCount, updatedAt: new Date() }).where(eq(exams.id, examId));
+  forgetPaper(examId);
+  revalidatePath("/[lang]/exams/[slug]", "page");
+  await logActivity(user.id, "exam.competition", { type: "exam", id: examId }, { on, meritCount });
+  return { ok: true };
+}
+
+/** Rank the entrants and issue (or update after a regrade) their certificates. */
+export async function issueCompetitionCertificates(examId: string): Promise<ActionState> {
+  const user = await actionUser("teacher");
+  if (!z.uuid().safeParse(examId).success) return { error: "invalid" };
+  const r = await issueCertificates(examId);
+  if ("error" in r) return { error: r.error };
+  revalidatePath("/[lang]/exams/[slug]", "page");
+  revalidatePath("/[lang]/exams/[slug]/merit", "page");
+  await logActivity(user.id, "exam.certificates_issue", { type: "exam", id: examId }, { issued: r.issued, merit: r.merit });
   return { ok: true };
 }
 

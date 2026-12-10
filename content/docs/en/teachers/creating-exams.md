@@ -2,7 +2,7 @@
 title: Building exams
 description: Practice and live exams, BCS rules, random mode, guest access and publishing.
 order: 2
-updated: 2026-12-10
+updated: 2026-12-11
 ---
 
 In the admin panel, **Exams → New**. All times are Dhaka time.
@@ -31,6 +31,16 @@ For a big live exam, run it in batches. After saving the exam, open **Setup → 
 - A full slot can't be booked; even when many students press at once, the last seat goes to one person.
 - Before their slot starts, students can move or cancel their booking.
 - Only a slot nobody booked can be removed, and seats can't go below the number already booked.
+
+### Competitions
+Turn a live exam into a competition in **Setup → Competition**, and choose how many top students get a merit certificate (10 by default).
+
+- Students register before they can start: full name for the certificate, mobile number, institution and (optionally) class. The phone number is only visible to staff.
+- Students can correct their details until they start the exam; registration closes when the exam window ends.
+- After every attempt has ended, marking is finished and results are published, press **Issue certificates**. Students are ranked by marks, then by time taken (equal marks and time share a place). The top N get a **merit certificate**; everyone else who sat the exam gets a **participation certificate**.
+- Each certificate has its own address (`/certificates/NC-…`) with a QR code, so anyone can check it. The public **merit list** (`/exams/<slug>/merit`) shows rank, name, institution and marks; phone numbers never appear.
+- If you regrade answers, press **Re-rank & update certificates**: places change, but each certificate keeps its ID.
+- **Download CSV** gives every registration with phone, marks, rank and certificate ID.
 
 ## Exam rules
 

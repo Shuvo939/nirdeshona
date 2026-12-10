@@ -220,6 +220,11 @@ export const exams = pgTable(
     attemptsPerDay: integer(),
     // Live exams with booked time slots (exam_slots): a student starts only inside the slot they booked.
     slotted: boolean().notNull().default(false),
+    // Competition (live exams): students register (name for the certificate, private phone, institution) before
+    // starting; when the results are out, the top meritCount get merit certificates and everyone else a
+    // participation certificate (competition_certificates).
+    competition: boolean().notNull().default(false),
+    meritCount: smallint().notNull().default(10),
     createdBy: text().references(() => users.id, { onDelete: "set null" }),
     createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
     updatedAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
@@ -281,6 +286,56 @@ export const examSlotBookings = pgTable(
     createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
   },
   (t) => [primaryKey({ columns: [t.examId, t.userId] }), index().on(t.slotId)],
+);
+
+/* ---------------------------------------------------------------- competitions */
+
+/** A student's registration for a competition. The phone is private: staff see it, nobody else. */
+export const competitionEntries = pgTable(
+  "competition_entries",
+  {
+    examId: uuid()
+      .notNull()
+      .references(() => exams.id, { onDelete: "cascade" }),
+    userId: text()
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    fullName: text().notNull(),
+    phone: text().notNull(),
+    institution: text().notNull(),
+    grade: text(),
+    createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [primaryKey({ columns: [t.examId, t.userId] })],
+);
+
+/**
+ * Verifiable competition certificates (/certificates/NC-…). Issued again after a regrade: the serial stays,
+ * rank / kind / score are updated. Name, institution and title are copied so the certificate never changes later.
+ */
+export const competitionCertificates = pgTable(
+  "competition_certificates",
+  {
+    id: uuid().primaryKey().defaultRandom(),
+    serial: text().notNull(),
+    examId: uuid()
+      .notNull()
+      .references(() => exams.id, { onDelete: "cascade" }),
+    userId: text()
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    kind: text().$type<"merit" | "participation">().notNull(),
+    rank: integer().notNull(),
+    of: integer().notNull(),
+    score: numeric({ precision: 8, scale: 2, mode: "number" }).notNull(),
+    maxScore: numeric({ precision: 8, scale: 2, mode: "number" }).notNull(),
+    nameOnCertificate: text().notNull(),
+    institution: text().notNull(),
+    examTitle: text().notNull(),
+    issuedAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [uniqueIndex().on(t.serial), uniqueIndex().on(t.examId, t.userId), index().on(t.examId, t.rank), index().on(t.userId)],
 );
 
 /* ---------------------------------------------------------------- attempts */
