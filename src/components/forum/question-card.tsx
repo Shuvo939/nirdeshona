@@ -39,14 +39,14 @@ export function QuestionCard({ q, locale, L }: { q: ThreadCard; locale: Locale; 
         </span>
       </div>
       <div className="min-w-0 flex-1">
-        <h3 className="text-[17px] font-semibold leading-snug">
+        <h2 className="text-[17px] font-semibold leading-snug">
           {q.pinned && <Pin className="mr-1 inline size-4 -translate-y-px text-muted-foreground" />}
           <Link href={link} className="hover:underline">
             {q.title}
           </Link>
           {q.faq && <span className="ml-2 inline-block -translate-y-px rounded-full bg-foreground/[0.07] px-2 py-0.5 align-middle text-[11px] font-bold">{L.faq}</span>}
           {q.status === "closed" && <span className="ml-2 inline-block -translate-y-px rounded-full bg-muted px-2 py-0.5 align-middle text-[11px] font-bold text-muted-foreground">{L.closed}</span>}
-        </h3>
+        </h2>
         {q.excerpt && <p className="mt-1 line-clamp-2 text-[15px] text-muted-foreground">{q.excerpt}</p>}
         <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-2">
           {q.tags.length > 0 && (

@@ -28,7 +28,8 @@ export function Stars({ value, className }: { value: number; className?: string 
   );
 }
 
-export function CourseCard({ c, locale }: { c: Card; locale: Locale }) {
+/** `heading`: h2 where the cards sit right under the page title (the courses page), else h3 under a section. */
+export function CourseCard({ c, locale, heading: H = "h3" }: { c: Card; locale: Locale; heading?: "h2" | "h3" }) {
   const t = getDict(locale).courses;
   return (
     <Link
@@ -43,7 +44,7 @@ export function CourseCard({ c, locale }: { c: Card; locale: Locale }) {
           {c.locale && c.locale !== locale && <span className="rounded-full border border-border px-2.5 py-0.5 font-semibold text-muted-foreground">{c.locale === "en" ? "English" : "বাংলা"}</span>}
           <span className="ml-auto rounded-full bg-success-soft px-2.5 py-0.5 font-semibold text-success">{t.free}</span>
         </div>
-        <h3 className="text-lg leading-snug text-brand-deep transition group-hover:text-primary">{c.title}</h3>
+        <H className="text-lg leading-snug text-brand-deep transition group-hover:text-primary">{c.title}</H>
         {c.subtitle && <p className="line-clamp-2 text-sm text-muted-foreground">{c.subtitle}</p>}
         {c.instructor && <p className="text-xs text-muted-foreground">{c.instructor}</p>}
         {c.rating !== null && (
