@@ -73,10 +73,10 @@ const LINK = /(https?:\/\/|www\.|\b[a-z0-9-]+\.(com|net|org|xyz|info|io|me|link|
  * Why `from` may not send this message in an existing conversation.
  * `unanswered` = messages `from` sent since the other side last wrote (only counts for the starter).
  */
-export function sendProblem(from: Party, to: Party, blocked: boolean, body: string, unanswered: number, isStarter: boolean): MessageError | null {
+export function sendProblem(from: Party, to: Party, blocked: boolean, body: string, unanswered: number, isStarter: boolean, unansweredMax = UNANSWERED_MAX): MessageError | null {
   const p = pairProblem(from, to, blocked);
   if (p) return p;
-  if (isStarter && unanswered >= UNANSWERED_MAX && !isStaff(from)) return "wait";
+  if (isStarter && unanswered >= unansweredMax && !isStaff(from)) return "wait";
   // No links to or from a school student, except from staff.
   if ((isSchoolStudent(from) || isSchoolStudent(to)) && !isStaff(from) && LINK.test(body)) return "link";
   return null;

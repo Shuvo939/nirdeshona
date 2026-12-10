@@ -10,7 +10,8 @@ import { rateLimited } from "@/lib/edge";
 import { screenFor } from "@/lib/moderation";
 import { notify } from "@/lib/community/notify";
 import { applyTuition, createTuition, decideApplication, setTuitionHidden, setTuitionStatus, updateTuition, withdrawApplication, type TuitionError } from "@/lib/tutors/tuition";
-import { APP_STATUSES, ApplyInput, OPEN_LIMIT, TuitionInput } from "@/lib/tutors/tuition-rules";
+import { setting } from "@/lib/settings";
+import { APP_STATUSES, ApplyInput, TuitionInput } from "@/lib/tutors/tuition-rules";
 
 /*
  * Tuition posts: members post and manage their own; verified tutors apply; editors hide (logged).
@@ -29,7 +30,7 @@ const MSG: Record<TuitionError | "login" | "invalid" | "phone" | "salary" | "sub
   district: { bn: "জেলা বেছে নিন।", en: "Pick a district." },
   daysPerWeek: { bn: "সপ্তাহে কত দিন, বেছে নিন।", en: "Pick days per week." },
   bad_words: { bn: "অশালীন শব্দ বাদ দিয়ে লিখুন।", en: "Please remove the offensive words." },
-  limit: { bn: `একসাথে সর্বোচ্চ ${OPEN_LIMIT}টি খোলা পোস্ট রাখা যায় — পুরনো একটি বন্ধ করুন।`, en: `You can keep up to ${OPEN_LIMIT} open posts — close an old one first.` },
+  limit: { bn: `একসাথে সর্বোচ্চ {n}টি খোলা পোস্ট রাখা যায় — পুরনো একটি বন্ধ করুন।`, en: `You can keep up to {n} open posts — close an old one first.` },
   not_found: { bn: "পোস্টটি পাওয়া যায়নি।", en: "Post not found." },
   forbidden: { bn: "এটি করার অনুমতি নেই।", en: "You can't do that." },
   not_open: { bn: "এই টিউশনে আর আবেদন নেওয়া হচ্ছে না।", en: "This tuition is no longer taking applications." },
@@ -41,6 +42,9 @@ const MSG: Record<TuitionError | "login" | "invalid" | "phone" | "salary" | "sub
   status: { bn: "এই অবস্থায় এটি করা যায় না।", en: "That isn't possible right now." },
 };
 const fail = (code: keyof typeof MSG, locale: string, field?: string): Result => ({ error: MSG[code][L(locale)], field });
+/** A tuition error; the open-post limit message names the current limit. */
+const failTuition = async (code: TuitionError, locale: string): Promise<Result> =>
+  code === "limit" ? { error: MSG.limit[L(locale)].replace("{n}", String(await setting("tuition.openLimit"))) } : fail(code, locale);
 
 export async function saveTuition(id: string | null, input: unknown, locale: string): Promise<Result> {
   const me = await getSessionUser();
@@ -58,7 +62,7 @@ ${p.data.subjects.join(", ")}`, locale);
   if (!mod.ok) return { error: mod.error, field: "requirements" };
   if (id && !z.uuid().safeParse(id).success) return fail("not_found", locale);
   const r = id ? await updateTuition(me.id, id, p.data) : await createTuition(me.id, p.data);
-  if (!r.ok) return fail(r.error, locale);
+  if (!r.ok) return failTuition(r.error, locale);
   revalidatePath("/[lang]/tuition", "page");
   return { ok: true, id: r.id };
 }
@@ -68,7 +72,7 @@ export async function changeTuition(id: string, action: "close" | "filled" | "re
   if (!me) return fail("login", locale);
   if (!z.uuid().safeParse(id).success || !["close", "filled", "reopen", "renew"].includes(action)) return fail("invalid", locale);
   const r = await setTuitionStatus(me.id, id, action);
-  if (!r.ok) return fail(r.error, locale);
+  if (!r.ok) return failTuition(r.error, locale);
   revalidatePath(`/${L(locale)}/tuition/${id}`);
   return { ok: true };
 }
@@ -83,7 +87,7 @@ export async function applyToTuition(postId: string, input: unknown, locale: str
   const mod = await screenFor(me, "message", p.data.message, locale);
   if (!mod.ok) return { error: mod.error, field: "message" };
   const r = await applyTuition(me, postId, p.data, L(locale));
-  if (!r.ok) return fail(r.error, locale);
+  if (!r.ok) return failTuition(r.error, locale);
   revalidatePath(`/${L(locale)}/tuition/${postId}`);
   return { ok: true };
 }
@@ -103,7 +107,7 @@ export async function decideTuitionApplication(appId: string, to: string, locale
   const status = z.enum(APP_STATUSES).safeParse(to);
   if (!z.uuid().safeParse(appId).success || !status.success) return fail("invalid", locale);
   const r = await decideApplication(me.id, appId, status.data, L(locale));
-  if (!r.ok) return fail(r.error, locale);
+  if (!r.ok) return failTuition(r.error, locale);
   return { ok: true };
 }
 

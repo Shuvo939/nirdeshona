@@ -3,15 +3,14 @@ import "server-only";
 import { and, count, desc, eq, gt, gte, inArray, sql, type SQL } from "drizzle-orm";
 
 import { notify } from "@/lib/community/notify";
+import { setting } from "@/lib/settings";
 import { db } from "@/lib/db";
 import { tuitionApplications, tuitionPosts, tutorProfiles, users } from "@/lib/db/schema";
 
 import { districtName } from "./places";
 import {
-  APPLY_PER_DAY,
   applyProblem,
   canSetApplication,
-  OPEN_LIMIT,
   POST_DAYS,
   seesPosterPhone,
   type AppStatus,
@@ -103,7 +102,7 @@ export async function openPostCount(userId: string): Promise<number> {
 export type TuitionError = "limit" | "not_found" | "forbidden" | "not_open" | "own" | "not_verified" | "gender" | "duplicate" | "rate" | "status";
 
 export async function createTuition(userId: string, input: TuitionInputT): Promise<{ ok: true; id: string } | { ok: false; error: TuitionError }> {
-  if ((await openPostCount(userId)) >= OPEN_LIMIT) return { ok: false, error: "limit" };
+  if ((await openPostCount(userId)) >= (await setting("tuition.openLimit"))) return { ok: false, error: "limit" };
   const [row] = await db
     .insert(tuitionPosts)
     .values({ authorId: userId, ...input, expiresAt: new Date(Date.now() + POST_DAYS * 86400_000) })
@@ -125,7 +124,7 @@ export async function setTuitionStatus(userId: string, id: string, action: "clos
   const [p] = await db.select({ authorId: tuitionPosts.authorId, status: tuitionPosts.status }).from(tuitionPosts).where(eq(tuitionPosts.id, id));
   if (!p || p.status === "hidden") return { ok: false, error: "not_found" };
   if (p.authorId !== userId) return { ok: false, error: "forbidden" };
-  if ((action === "reopen" || action === "renew") && p.status !== "open" && (await openPostCount(userId)) >= OPEN_LIMIT) return { ok: false, error: "limit" };
+  if ((action === "reopen" || action === "renew") && p.status !== "open" && (await openPostCount(userId)) >= (await setting("tuition.openLimit"))) return { ok: false, error: "limit" };
   const now = new Date();
   const set =
     action === "close"
@@ -211,7 +210,7 @@ export async function applyTuition(
     .select({ n: count() })
     .from(tuitionApplications)
     .where(and(eq(tuitionApplications.tutorId, user.id), gt(tuitionApplications.createdAt, new Date(Date.now() - 86400_000))));
-  if (n >= APPLY_PER_DAY) return { ok: false, error: "rate" };
+  if (n >= (await setting("tuition.applyPerDay"))) return { ok: false, error: "rate" };
   const [prev] = await db.select({ id: tuitionApplications.id, status: tuitionApplications.status }).from(tuitionApplications).where(and(eq(tuitionApplications.postId, postId), eq(tuitionApplications.tutorId, user.id)));
   if (prev && prev.status !== "withdrawn") return { ok: false, error: "duplicate" };
   if (prev) await db.update(tuitionApplications).set({ status: "sent", message: input.message, phone: input.phone, updatedAt: new Date() }).where(eq(tuitionApplications.id, prev.id));

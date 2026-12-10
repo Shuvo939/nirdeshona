@@ -10,7 +10,7 @@ import { formatNumber, isLocale } from "@/lib/i18n/config";
 import { getDict } from "@/lib/i18n/dict";
 import { awardedBadges, pointsOf } from "@/lib/points";
 import { ruleBadges } from "@/lib/points/badges";
-import { LEVELS, levelOf, POINT_SOURCES, POINTS, type PointSource } from "@/lib/points/rules";
+import { LEVELS, levelOf, POINT_SOURCES, type PointSource } from "@/lib/points/rules";
 import { profileStats } from "@/lib/profile";
 import { href } from "@/lib/utils";
 
@@ -90,10 +90,10 @@ export default async function MyPointsPage({ params }: PageProps<"/[lang]/dashbo
                   <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-muted text-foreground/80">{ICON[s]}</span>
                   <span className="min-w-0 flex-1">
                     <span className="block text-[15px] font-medium">{T.sources[s]}</span>
-                    <span className="block text-xs text-muted-foreground">{T.each.replace("{n}", n(POINTS[s]))}</span>
+                    <span className="block text-xs text-muted-foreground">{T.each.replace("{n}", n(pts.weights[s]))}</span>
                   </span>
                   <span className="text-right tabular-nums">
-                    <span className="block font-semibold">{n(pts.counts[s] * POINTS[s])}</span>
+                    <span className="block font-semibold">{n(pts.counts[s] * pts.weights[s])}</span>
                     <span className="block text-xs text-muted-foreground">× {n(pts.counts[s])}</span>
                   </span>
                 </li>

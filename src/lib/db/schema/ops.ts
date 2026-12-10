@@ -232,3 +232,11 @@ export const moderationTerms = pgTable(
     createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
   },
 );
+
+/** Admin-editable numbers (limits, point values). Keys and defaults live in lib/settings/defs.ts; a missing row means the default. */
+export const siteSettings = pgTable("site_settings", {
+  key: text().primaryKey(),
+  value: integer().notNull(),
+  updatedBy: text().references(() => users.id, { onDelete: "set null" }),
+  updatedAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
+});
