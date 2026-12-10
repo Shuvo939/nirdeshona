@@ -2,6 +2,7 @@ import Link from "@/components/ui/link";
 import { notFound } from "next/navigation";
 
 import { ExamActions } from "@/components/admin/forms/exam-actions";
+import { ExamCompetition } from "@/components/admin/forms/exam-competition";
 import { ExamForm } from "@/components/admin/forms/exam-form";
 import { ExamQuestions } from "@/components/admin/forms/exam-questions";
 import { ExamSlots } from "@/components/admin/forms/exam-slots";
@@ -10,6 +11,8 @@ import { sp } from "@/lib/admin/params";
 import { curriculum, examResults, getExamAdmin } from "@/lib/admin/queries";
 import { requireRole } from "@/lib/auth/session";
 import { listSlots } from "@/lib/exam/slots";
+import { entriesForStaff } from "@/lib/exam/competition";
+import { issueReadyAt } from "@/lib/exam/competition-rules";
 import { formatDate, isLocale } from "@/lib/i18n/config";
 
 export default async function EditExam({ params, searchParams }: PageProps<"/[lang]/admin/exams/[id]">) {
@@ -20,7 +23,9 @@ export default async function EditExam({ params, searchParams }: PageProps<"/[la
   const [data, levels] = await Promise.all([getExamAdmin(id), curriculum()]);
   if (!data) notFound();
   const { exam, items, stats } = data;
-  const slots = exam.mode === "live" && tab === "setup" ? await listSlots(exam.id) : [];
+  const live = exam.mode === "live" && tab === "setup";
+  const [slots, entries] = await Promise.all([live ? listSlots(exam.id) : [], live && exam.competition ? entriesForStaff(exam.id) : []]);
+  const ready = issueReadyAt(exam);
   // datetime-local values in Dhaka time.
   const dhaka = (d: Date) => new Date(d.getTime() + 6 * 3600_000).toISOString().slice(0, 16);
   const base = `/${lang}/admin/exams`;
@@ -47,6 +52,30 @@ export default async function EditExam({ params, searchParams }: PageProps<"/[la
               examId={exam.id}
               window={exam.startsAt && exam.endsAt ? { start: dhaka(exam.startsAt), end: dhaka(exam.endsAt) } : null}
               slots={slots.map((x) => ({ id: x.id, when: `${dhaka(x.startsAt).replace("T", " ")} – ${dhaka(x.endsAt).replace("T", " ")}`, capacity: x.capacity, booked: x.booked, started: x.startsAt <= new Date() }))}
+            />
+          )}
+          {exam.mode === "live" && (
+            <ExamCompetition
+              key={`${exam.competition}-${exam.meritCount}`}
+              examId={exam.id}
+              meritHref={`/${exam.locale}/exams/${exam.slug}/merit`}
+              on={exam.competition}
+              meritCount={exam.meritCount}
+              readyAt={ready && ready > new Date() ? dhaka(ready).replace("T", " ") : null}
+              entries={entries.map((e) => ({
+                userId: e.user_id,
+                name: e.full_name,
+                phone: e.phone,
+                institution: e.institution,
+                grade: e.grade,
+                email: e.email,
+                score: e.score === null ? null : Number(e.score),
+                maxScore: e.max_score === null ? null : Number(e.max_score),
+                status: e.status,
+                rank: e.rank,
+                kind: e.kind,
+                serial: e.serial,
+              }))}
             />
           )}
           <ExamActions examId={exam.id} base={base} />

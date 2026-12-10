@@ -2,10 +2,13 @@
 title: What's new
 description: Recent Nirdeshona features and changes, newest first.
 order: 1
-updated: 2026-12-10
+updated: 2026-12-11
 ---
 
 ## December 2026
+
+### Competitions and verifiable certificates
+Live exams can now run as competitions: registration (name, private mobile number, institution), a public merit list, merit certificates for the top students and participation certificates for everyone — each one verifiable online. [Details](/docs/teachers/creating-exams)
 
 ### Exam time slots
 Big live exams can now run in batches: students book a time and a seat ahead, then sit the exam in that time. [Details](/docs/teachers/creating-exams)

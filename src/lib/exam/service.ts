@@ -28,6 +28,7 @@ import { dailyAllowance, drawQuestions } from "./draw";
 import { getPaper } from "./paper";
 import { inSlot } from "./slot-rules";
 import { myBooking } from "./slots";
+import { myEntry } from "./competition";
 import { purgeUsedTokens } from "@/lib/captcha";
 import { flushViews, purgeViewHits } from "@/lib/views";
 import { refreshExamSchedule } from "@/lib/autopilot/schedule";
@@ -43,7 +44,7 @@ import { pushResults } from "./stats";
 
 export class ExamError extends Error {
   constructor(
-    readonly code: "not_found" | "not_open" | "max_attempts" | "daily_limit" | "not_yours" | "closed" | "invalid" | "login_required" | "no_slot" | "slot_wait" | "slot_missed",
+    readonly code: "not_found" | "not_open" | "max_attempts" | "daily_limit" | "not_yours" | "closed" | "invalid" | "login_required" | "no_slot" | "slot_wait" | "slot_missed" | "not_registered",
     message?: string,
   ) {
     super(message ?? code);
@@ -88,6 +89,8 @@ export async function startAttempt(examId: string, userId: Owner) {
   if (!isExamOpen(exam)) throw new ExamError("not_open");
   // Guests only where the exam allows it (practice exams; live exams rank signed-in students).
   if (isGuest(userId) && !guestAllowed(exam)) throw new ExamError("login_required");
+  // Competitions: only students who registered (name for the certificate, phone, institution).
+  if (exam.mode === "live" && exam.competition && !isGuest(userId) && !(await myEntry(examId, userId))) throw new ExamError("not_registered");
   // Slotted live exams: only inside the slot the student booked.
   if (exam.mode === "live" && exam.slotted && !isGuest(userId)) {
     const slot = await myBooking(examId, userId);

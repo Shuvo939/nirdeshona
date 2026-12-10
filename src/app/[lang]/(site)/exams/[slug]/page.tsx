@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
-import { AlertTriangle, CalendarClock, Lock, CheckCircle2, ChevronRight, ClipboardCheck, Clock, Crown, Gauge, ListChecks, Medal, Radio, ShieldCheck, Shuffle, Trophy, Users } from "lucide-react";
+import { AlertTriangle, Award, CalendarClock, Lock, CheckCircle2, ChevronRight, ClipboardCheck, Clock, Crown, Gauge, ListChecks, Medal, Radio, ShieldCheck, Shuffle, Trophy, Users } from "lucide-react";
 import Link from "@/components/ui/link";
 import { notFound } from "next/navigation";
 
+import { CompetitionEntry } from "@/components/exam/competition-entry";
 import { LivePulse } from "@/components/exam/live-pulse";
 import { SlotPicker } from "@/components/exam/slot-picker";
 import { StartExamButton } from "@/components/exam/start-button";
@@ -13,6 +14,8 @@ import { getSessionUser } from "@/lib/auth/session";
 import { getExamBySlug } from "@/lib/content/queries";
 import { humanDuration } from "@/lib/exam/format";
 import { isExamOpen, guestAllowed } from "@/lib/exam/service";
+import { meritList, myCompetitionCertificate, myEntry } from "@/lib/exam/competition";
+import { registrationOpen } from "@/lib/exam/competition-rules";
 import { examOverview, examStats, leaderboard, myAttemptsAt } from "@/lib/exam/stats";
 import { dailyAllowance, drawnMarks } from "@/lib/exam/draw";
 import { inSlot } from "@/lib/exam/slot-rules";
@@ -43,7 +46,8 @@ export default async function ExamPage({ params }: PageProps<"/[lang]/exams/[slu
   const open = isExamOpen(exam);
   const resultsLater = isFuture(exam.resultPublishAt);
   const slotted = exam.mode === "live" && exam.slotted;
-  const [resume, overview, stats, leaders, mine, slots, booking] = await Promise.all([
+  const competition = exam.mode === "live" && exam.competition;
+  const [resume, overview, stats, leaders, mine, slots, booking, entry, merit, myCert] = await Promise.all([
     user ? findOpenAttempt(exam.id, user.id) : null,
     examOverview(exam.id),
     examStats(exam.id),
@@ -51,10 +55,14 @@ export default async function ExamPage({ params }: PageProps<"/[lang]/exams/[slu
     user ? myAttemptsAt(exam.id, user.id) : Promise.resolve([]),
     slotted ? listSlots(exam.id) : Promise.resolve([]),
     slotted && user ? myBooking(exam.id, user.id) : Promise.resolve(null),
+    competition && user ? myEntry(exam.id, user.id) : Promise.resolve(null),
+    competition ? meritList(exam.id) : Promise.resolve([]),
+    competition && user ? myCompetitionCertificate(exam.id, user.id) : Promise.resolve(null),
   ]);
+  const C = t.exams.comp;
   // Slotted live exams: starting is allowed only inside the booked slot.
   const slotNow = !slotted || (booking !== null && inSlot(booking) === "now");
-  const startMessages = { daily_limit: t.exams.dailyLimit, no_slot: t.exams.slots.no_slot, slot_wait: t.exams.slots.slot_wait, slot_missed: t.exams.slots.slot_missed };
+  const startMessages = { daily_limit: t.exams.dailyLimit, no_slot: t.exams.slots.no_slot, slot_wait: t.exams.slots.slot_wait, slot_missed: t.exams.slots.slot_missed, not_registered: C.not_registered };
   const self = href(locale, `/exams/${exam.slug}`);
   const penalty = exam.negativePerWrong != null ? Number(exam.negativePerWrong) : overview.negative;
   const attemptsLeft = exam.maxAttempts ? exam.maxAttempts - mine.length : null;
@@ -70,7 +78,7 @@ export default async function ExamPage({ params }: PageProps<"/[lang]/exams/[slu
         crumbs={[{ label: t.nav.home, href: href(locale, "/") }, { label: t.exams.title, href: href(locale, "/exams") }, { label: exam.title }]}
         eyebrow={
           <Eyebrow>
-            {exam.mode === "live" ? <Radio className="size-3.5 text-danger" /> : <ClipboardCheck className="size-3.5" />} {exam.mode === "live" ? t.exams.live : t.exams.practice}
+            {exam.mode === "live" ? <Radio className="size-3.5 text-danger" /> : <ClipboardCheck className="size-3.5" />} {exam.mode === "live" ? t.exams.live : t.exams.practice}{competition ? ` · ${C.badge}` : ""}
           </Eyebrow>
         }
         aside={
@@ -123,6 +131,18 @@ export default async function ExamPage({ params }: PageProps<"/[lang]/exams/[slu
                 <Lock className="size-4" /> {t.exams.lockNote}
               </p>
             )}
+            {competition && (
+              <div className="mb-5 border-b border-border pb-5">
+                <CompetitionEntry
+                  examId={exam.id}
+                  entry={entry ? { fullName: entry.fullName, phone: entry.phone, institution: entry.institution, grade: entry.grade } : null}
+                  open={registrationOpen(exam)}
+                  canEdit={mine.length === 0}
+                  loginHref={user ? null : href(locale, `/login?next=${encodeURIComponent(self)}`)}
+                  labels={C}
+                />
+              </div>
+            )}
             {slotted && slots.length > 0 && (
               <div className="mb-5 border-b border-border pb-5">
                 <SlotPicker
@@ -164,6 +184,8 @@ export default async function ExamPage({ params }: PageProps<"/[lang]/exams/[slu
                 </Link>
               ) : open && (attemptsLeft === null || attemptsLeft > 0) && !daily.allowed ? (
                 <p className="rounded-2xl bg-muted p-4 text-muted-foreground">{t.exams.dailyLimit}</p>
+              ) : open && competition && !entry ? (
+                <p className="rounded-2xl bg-muted p-4 text-muted-foreground">{C.needEntry}</p>
               ) : open && slotted && !slotNow ? (
                 <p className="rounded-2xl bg-muted p-4 text-muted-foreground">{!booking ? t.exams.slots.no_slot : inSlot(booking) === "wait" ? t.exams.slots.wait : t.exams.slots.missed}</p>
               ) : open && (attemptsLeft === null || attemptsLeft > 0) ? (
@@ -175,6 +197,19 @@ export default async function ExamPage({ params }: PageProps<"/[lang]/exams/[slu
               {user && !resume && daily.left !== null && daily.left > 0 && <span className="text-sm text-muted-foreground">{t.exams.perDayLeft.replace("{n}", formatNumber(daily.left, locale))}</span>}
             </div>
           </section>
+
+          {myCert && (
+            <Link href={href(locale, `/certificates/${myCert.serial}`)} className="flex items-center gap-4 rounded-3xl bg-foreground p-5 text-background shadow-soft sm:p-6">
+              <span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-background/15">
+                <Award className="size-6" />
+              </span>
+              <span className="min-w-0 flex-1">
+                <span className="block text-xs font-semibold opacity-70">{C.yourCert}</span>
+                <span className="block font-semibold">{(myCert.kind === "merit" ? C.meritCert : C.partCert).replace("{r}", formatNumber(myCert.rank, locale))}</span>
+              </span>
+              <span className="shrink-0 text-sm font-semibold underline-offset-4 hover:underline">{C.viewCert}</span>
+            </Link>
+          )}
 
           {/* Instructions */}
           <section className="rounded-3xl border border-border bg-card p-5 shadow-soft sm:p-6">
@@ -230,6 +265,34 @@ export default async function ExamPage({ params }: PageProps<"/[lang]/exams/[slu
         </div>
 
         <aside className="flex flex-col gap-4">
+          {competition && (
+            <div className="rounded-3xl border border-border bg-card p-5 shadow-soft">
+              <p className="mb-1 flex items-center gap-2 font-semibold">
+                <Award className="size-4 text-accent" /> {C.merit}
+              </p>
+              {merit.length === 0 ? (
+                <p className="text-sm text-muted-foreground">{C.meritSoon}</p>
+              ) : (
+                <>
+                  <ol className="mt-2 flex flex-col gap-1.5">
+                    {merit.slice(0, 5).map((m) => (
+                      <li key={m.serial} className={cn("flex items-center gap-2.5 rounded-xl px-2 py-1.5 text-sm", m.userId === user?.id && "bg-secondary")}>
+                        <span className="w-6 text-center font-semibold">{formatNumber(m.rank, locale)}</span>
+                        <span className="min-w-0 flex-1">
+                          <span className="block truncate font-medium">{m.name}</span>
+                          <span className="block truncate text-xs text-muted-foreground">{m.institution}</span>
+                        </span>
+                        <span className="font-semibold tabular-nums">{formatNumber(m.score, locale)}</span>
+                      </li>
+                    ))}
+                  </ol>
+                  <Link href={href(locale, `/exams/${exam.slug}/merit`)} className="mt-3 inline-flex text-sm font-semibold hover:underline">
+                    {C.viewMerit} →
+                  </Link>
+                </>
+              )}
+            </div>
+          )}
           {stats.attempts > 0 && !resultsLater && (
             <div className="grid grid-cols-2 gap-2 rounded-3xl border border-border bg-card p-4 shadow-soft">
               {[
