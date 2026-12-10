@@ -526,6 +526,11 @@ html[data-account="in"] .acct-in {
 .prose-nd .nd-ex li {
   margin: 0;
 }
+/* The quiz block's button-style link (components/exam/quiz-block) keeps its own look inside articles. */
+.prose-nd .nd-ex a.nd-quiz-cta {
+  color: var(--primary-foreground);
+  text-decoration: none;
+}
 
 /* Certificates: a fixed A4-landscape sheet (1123×794 CSS px) that looks identical on every device
    and in both themes, so the downloaded PDF/PNG matches the screen (components/course/certificate). */

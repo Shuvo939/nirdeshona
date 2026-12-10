@@ -2,12 +2,14 @@ import { Children, isValidElement, type ReactNode } from "react";
 import ReactMarkdown, { defaultUrlTransform, type Components } from "react-markdown";
 import remarkGfm from "remark-gfm";
 
+import { QuizBlock, type QuizLabels } from "@/components/exam/quiz-block";
 import { ExerciseEmbed } from "@/components/exercises/embed";
 import type { ExerciseLabels } from "@/components/exercises/types";
 import { colorClass, parseColorHref } from "@/lib/content/colors";
 import { slugger } from "@/lib/content/toc";
 import { EMBED_LINE } from "@/lib/exercises/embed";
 import type { ExercisePayload, Kind } from "@/lib/exercises/model";
+import { QUIZ_LINE, type QuizPayload } from "@/lib/quiz/syntax";
 import { publicUrl } from "@/lib/storage/url";
 
 /** Text colours are stored as `[text](color:red)`; keep those hrefs, sanitise every other URL as usual. */
@@ -24,6 +26,9 @@ export type EmbedContext = {
   labels: ExerciseLabels;
   kindLabels: Record<Kind, string>;
   locale: "bn" | "en";
+  /** `::quiz[exam-slug]` blocks (see RichMarkdown): the quiz, its stems already rendered, and labels. */
+  quizzes?: Record<string, { quiz: QuizPayload; stems: Record<string, ReactNode> }>;
+  quizLabels?: QuizLabels;
 };
 
 /**
@@ -52,7 +57,15 @@ export function Markdown({ children, className, embeds }: { children: string; cl
       </div>
     ),
     p: ({ children: c }) => {
-      const m = textOf(c).trim().match(EMBED_LINE);
+      const line = textOf(c).trim();
+      const qm = line.match(QUIZ_LINE);
+      if (qm) {
+        const q = embeds?.quizzes?.[qm[1]];
+        // A quiz that can't be embedded (draft, members only, no MCQ) is left out for readers.
+        if (!q || !embeds?.quizLabels) return null;
+        return <QuizBlock quiz={q.quiz} stems={q.stems} labels={embeds.quizLabels} fullHref={`/${embeds.locale}/exams/${q.quiz.slug}`} digits={embeds.locale} />;
+      }
+      const m = line.match(EMBED_LINE);
       if (!m) return <p>{c}</p>;
       const payload = embeds?.exercises[m[1]];
       // An unknown or unpublished exercise is simply left out for readers.

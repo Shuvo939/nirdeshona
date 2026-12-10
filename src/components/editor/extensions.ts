@@ -44,6 +44,36 @@ export const ExerciseEmbed = Node.create({
   renderMarkdown: (node) => `::exercise[${node.attrs?.slug ?? ""}]`,
 });
 
+/** `::quiz[exam-slug]` on its own line: a quiz from a practice exam (lib/quiz), shown as a chip while editing. */
+export const QuizEmbed = Node.create({
+  name: "quizEmbed",
+  group: "block",
+  atom: true,
+  selectable: true,
+  draggable: true,
+  addAttributes() {
+    return { slug: { default: "" } };
+  },
+  parseHTML() {
+    return [{ tag: "div[data-quiz]", getAttrs: (el) => ({ slug: (el as HTMLElement).dataset.quiz ?? "" }) }];
+  },
+  renderHTML({ node, HTMLAttributes }) {
+    return ["div", mergeAttributes(HTMLAttributes, { "data-quiz": node.attrs.slug, class: "nd-embed", contenteditable: "false" }), `❓ Quiz · ${node.attrs.slug}`];
+  },
+  markdownTokenName: "quizEmbed",
+  markdownTokenizer: {
+    name: "quizEmbed",
+    level: "block",
+    start: (src: string) => src.search(/^::quiz\[/m),
+    tokenize(src: string) {
+      const m = src.match(/^::quiz\[([\p{L}\p{M}\p{N}-]{1,80})\][ \t]*(?:\n|$)/u);
+      return m ? { type: "quizEmbed", raw: m[0], slug: m[1] } : undefined;
+    },
+  },
+  parseMarkdown: (token) => ({ type: "quizEmbed", attrs: { slug: (token as { slug?: string }).slug ?? "" } }),
+  renderMarkdown: (node) => `::quiz[${node.attrs?.slug ?? ""}]`,
+});
+
 /** Text colour or highlight from the fixed palette, stored as `[text](color:x)` / `[text](mark:x)`. */
 function paletteMark(name: "ndColor" | "ndHighlight", scheme: "color" | "mark", palette: readonly string[]) {
   const fallback = palette[0];
@@ -103,6 +133,7 @@ export function editorExtensions(): AnyExtension[] {
     TableKit.configure({ table: { resizable: false } }),
     R2Image,
     ExerciseEmbed,
+    QuizEmbed,
     TextColorMark,
     HighlightMark,
   ];

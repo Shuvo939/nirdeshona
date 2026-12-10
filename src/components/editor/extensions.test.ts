@@ -24,6 +24,12 @@ describe("rich editor ↔ Markdown", () => {
     expect(md.parse("::exercise[x_1]").content?.[0]?.type).toBe("exerciseEmbed");
   });
 
+  it("keeps quiz embeds as their own line", () => {
+    const out = roundTrip("আগে\n\n::quiz[bcs-practice-1]\n\nপরে");
+    expect(out).toContain("\n::quiz[bcs-practice-1]\n");
+    expect(md.parse("::quiz[বাংলা-কুইজ]").content?.[0]?.type).toBe("quizEmbed");
+  });
+
   it("keeps image R2 keys, not URLs", () => {
     expect(roundTrip("![ছবি](articles/2026/a.webp)")).toContain("![ছবি](articles/2026/a.webp)");
   });

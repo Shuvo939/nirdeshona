@@ -7,6 +7,9 @@ updated: 2026-12-11
 
 ## December 2026
 
+### Embeddable quizzes
+Practice exams open to guests can now be placed in Nirdeshona articles and lessons (`::quiz[slug]`) or on any other website with a copy-paste code. Readers answer one question at a time and see their score, the correct answers and explanations. [Details](/docs/teachers/creating-exams)
+
 ### Competitions and verifiable certificates
 Live exams can now run as competitions: registration (name, private mobile number, institution), a public merit list, merit certificates for the top students and participation certificates for everyone — each one verifiable online. [Details](/docs/teachers/creating-exams)
 
