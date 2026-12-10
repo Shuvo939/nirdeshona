@@ -31,7 +31,7 @@ Section 1 below is the 6 Dec picture. Since then (PR #50–#109):
 | 15 Tutors & messaging | **Done**: tutors, tuition posts, private messages (live over DOs), Messenger-style popup | #101–#105, #108 | — |
 | 16 Free tools | **Done**: GPA, CGPA, word counter, stopwatch, timer, typing practice, photo / signature resizer, CV maker, letter / application writer | #92, #110, #112–#114 | — |
 | 17 Help centre | **Done** (knowledge base, no-LLM assistant, guided tour) | #99, #100 | — |
-| 22 Admin Pro | Partly: recycle bin, site-wide content filter (text + images, warn / block, admin terms) | #83, #107 | Insights, settings pages, media part 2 |
+| 22 Admin Pro | Partly: recycle bin, site-wide content filter (text + images, warn / block, admin terms), insights (hardest questions, exam finish rates, course progress, article reach) | #83, #107, #118 | Settings pages, media part 2 |
 | 23 Quality & launch | Partly: installable PWA, structured data (JSON-LD) | #106, #109 | Offline lessons, a11y audit, CI e2e, 20,000 test |
 | 18–21 | Not started (18–19 need Shuvo's price list and merchant account; 20 needs an expert reviewer) | | |
 
