@@ -144,9 +144,13 @@ export type MyPractice = {
   correct: number;
   streak: number;
   activeDays: string[]; // last 28 days, yyyy-mm-dd (Dhaka) with at least one finished attempt
+  /** The last 28 days (Dhaka), oldest first: finished exams, minutes spent and the average score that day. */
+  daily: PracticeDay[];
   bySubject: { subjectBn: string; subjectEn: string; answered: number; correct: number }[];
   recent: { pct: number; at: string }[];
 };
+
+export type PracticeDay = { date: string; exams: number; minutes: number; avgPct: number | null };
 
 /** A student's practice summary for the dashboard. */
 export async function myPractice(userId: string): Promise<MyPractice> {
@@ -160,11 +164,13 @@ export async function myPractice(userId: string): Promise<MyPractice> {
     from attempt_answers aa join exam_attempts a on a.id = aa.attempt_id
     where a.user_id = ${userId} and a.status = 'graded'`);
 
-  const days = await db.execute<{ d: string }>(sql`
-    select distinct to_char(submitted_at at time zone 'Asia/Dhaka', 'YYYY-MM-DD') as d
+  const days = await db.execute<{ d: string; exams: number; ms: number; pct: number | null }>(sql`
+    select to_char(submitted_at at time zone 'Asia/Dhaka', 'YYYY-MM-DD') as d, count(*)::int as exams,
+           coalesce(sum(extract(epoch from (submitted_at - started_at)) * 1000), 0)::bigint as ms,
+           round(avg(case when status = 'graded' and max_score > 0 then total_score / max_score * 100 end))::int as pct
     from exam_attempts where user_id = ${userId} and submitted_at is not null
       and submitted_at > now() - interval '60 days'
-    order by d desc`);
+    group by 1 order by 1 desc`);
 
   const bySubject = await db
     .select({
@@ -199,6 +205,11 @@ export async function myPractice(userId: string): Promise<MyPractice> {
     correct: ans?.correct ?? 0,
     streak,
     activeDays: Array.from({ length: 28 }, (_, i) => dhaka(27 - i)).filter((d) => set.has(d)),
+    daily: Array.from({ length: 28 }, (_, i) => {
+      const date = dhaka(27 - i);
+      const r = days.find((x) => x.d === date);
+      return { date, exams: r?.exams ?? 0, minutes: r ? Math.round(Number(r.ms) / 60_000) : 0, avgPct: r?.pct ?? null };
+    }),
     bySubject: bySubject.filter((b) => b.answered > 0).sort((a, b) => b.answered - a.answered),
     recent: [...recent].reverse().map((r) => ({ pct: r.pct, at: r.at })),
   };
