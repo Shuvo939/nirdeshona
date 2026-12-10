@@ -29,7 +29,7 @@ Section 1 below is the 6 Dec picture. Since then (PR #50–#109):
 | 13 Exercises part 2 | Partly: timeline, find-the-spot, label-the-picture | #88 | Dialog cards, interactive video, H5P import, lesson gating |
 | 14 Quiz engine Pro | Partly: BCS rules, result insights | #90, #91 | Random / Exam modes, competitions, embeddable quizzes |
 | 15 Tutors & messaging | **Done**: tutors, tuition posts, private messages (live over DOs), Messenger-style popup | #101–#105, #108 | — |
-| 16 Free tools | Partly: GPA, CGPA, word counter, stopwatch, timer | #92 | CV / letter maker, typing practice, image resizer |
+| 16 Free tools | Mostly: GPA, CGPA, word counter, stopwatch, timer, typing practice, photo / signature resizer, CV maker | #92, #110, #112, #113 | Letter / application maker |
 | 17 Help centre | **Done** (knowledge base, no-LLM assistant, guided tour) | #99, #100 | — |
 | 22 Admin Pro | Partly: recycle bin, site-wide content filter (text + images, warn / block, admin terms) | #83, #107 | Insights, settings pages, media part 2 |
 | 23 Quality & launch | Partly: installable PWA, structured data (JSON-LD) | #106, #109 | Offline lessons, a11y audit, CI e2e, 20,000 test |

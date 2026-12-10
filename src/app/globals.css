@@ -720,6 +720,37 @@ html[data-account="in"] .acct-in {
   break-inside: avoid;
 }
 
+/* CV maker (components/tools/cv-maker.tsx): one sheet for the preview and the PDF. Sizes in em so
+   the preview (.cv-screen) and print (.pdf-doc, 10.5pt) scale from one font size. */
+.cv-screen { font-size: 11px; padding: 2.4em 2.2em; color: #111; background: #fff; line-height: 1.55; }
+@media (min-width: 640px) { .cv-screen { font-size: 12px; padding: 3em; } }
+.cv { color: #111; }
+.cv h1 { font-size: 2.1em; line-height: 1.2; margin: 0; font-weight: 700; }
+.cv-head { display: flex; justify-content: space-between; gap: 1.5em; padding-bottom: 1em; border-bottom: 2px solid #111; }
+.cv-who { min-width: 0; }
+.cv-headline { margin: 0.25em 0 0; font-size: 1.15em; color: #444; font-weight: 600; }
+.cv-contact { margin: 0.6em 0 0; display: flex; flex-wrap: wrap; gap: 0.2em 1.2em; color: #333; overflow-wrap: anywhere; }
+.cv-photo { width: 7.5em; height: 9em; object-fit: cover; border: 1px solid #ccc; flex-shrink: 0; }
+.cv-sec { margin-top: 1.3em; break-inside: avoid; }
+.cv-sec h2 { font-size: 1.05em; text-transform: uppercase; letter-spacing: 0.06em; margin: 0 0 0.5em; padding-bottom: 0.25em; border-bottom: 1px solid #ccc; color: #111; }
+.cv-sec p { margin: 0; }
+.cv-pre { white-space: pre-wrap; }
+.cv-item { margin-bottom: 0.7em; break-inside: avoid; }
+.cv-line { display: flex; justify-content: space-between; gap: 1em; }
+.cv-line span { color: #555; white-space: nowrap; }
+.cv-sub { color: #444; }
+.cv ul { margin: 0.25em 0 0; padding-left: 1.3em; list-style: disc; }
+.cv-tags { display: flex; flex-wrap: wrap; gap: 0.4em; }
+.cv-tags span { border: 1px solid #ccc; border-radius: 999px; padding: 0.05em 0.7em; }
+.cv-kv { display: grid; gap: 0.2em; margin: 0; }
+.cv-kv div { display: grid; grid-template-columns: 9em 1fr; gap: 1em; }
+.cv-kv dt { color: #555; }
+.cv-kv dd { margin: 0; }
+.cv-sign { margin-top: 2em; break-inside: avoid; color: #333; }
+.cv-sign p { margin: 0; font-style: italic; }
+.cv-sign div { margin-top: 3em; margin-left: auto; width: 12em; text-align: center; display: flex; flex-direction: column; }
+.cv-sign div span { border-top: 1px solid #111; margin-bottom: 0.3em; }
+
 /* Soft tints: a quiet colour per area (icon chips only); the page itself stays black & white. */
 .tint-blue   { background: #eef4ff; color: #2563eb; }
 .tint-green  { background: #ecfbf1; color: #16a34a; }
