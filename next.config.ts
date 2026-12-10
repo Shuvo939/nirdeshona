@@ -22,6 +22,11 @@ const nextConfig: NextConfig = {
     rules: {
       "*.css": { loaders: ["@tailwindcss/turbopack"], as: "*.css" },
     },
+    // Browser-only libraries (jsPDF, html-to-image) load from libs.browser.ts in the browser; the
+    // server gets the stub in libs.ts, which keeps ~1 MB out of the Worker (faster startup).
+    resolveAlias: {
+      "@/lib/browser/libs": { browser: "./src/lib/browser/libs.browser.ts" },
+    },
   },
   images: {
     remotePatterns: [{ protocol: "https", hostname: "cdn.nirdeshona.com" }],

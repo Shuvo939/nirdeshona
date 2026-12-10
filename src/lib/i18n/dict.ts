@@ -1,5 +1,7 @@
 import type { Locale } from "./config";
 
+import { ERROR_UI } from "./error-strings";
+
 const bn = {
   brand: "নির্দেশনা",
   tagline: "জীবনের প্রয়োজনীয় বিষয়ে সহজ, নির্ভরযোগ্য ও ব্যবহারযোগ্য নির্দেশনা",
@@ -1906,9 +1908,9 @@ const bn = {
     related: "আরও পড়ুন",
     report: "কোনো ভুল চোখে পড়েছে? জানান",
     loading: "লোড হচ্ছে…",
-    errorTitle: "কিছু একটা সমস্যা হয়েছে",
-    errorText: "পাতাটি এই মুহূর্তে দেখানো যাচ্ছে না। একটু পরে আবার চেষ্টা করুন।",
-    retry: "আবার চেষ্টা করুন",
+    errorTitle: ERROR_UI.bn.errorTitle,
+    errorText: ERROR_UI.bn.errorText,
+    retry: ERROR_UI.bn.retry,
     skip: "মূল অংশে যান",
     explore: "অন্বেষণ",
     help: "সহায়তা",
@@ -2263,7 +2265,7 @@ const bn = {
     videoDone: "সব প্রশ্নের উত্তর দেওয়া হয়েছে",
   },
   notFound: "পাতাটি খুঁজে পাওয়া যায়নি",
-  backHome: "হোমে ফিরুন",
+  backHome: ERROR_UI.bn.backHome,
   profile: {
     members: "সদস্য",
     joined: "যোগ দিয়েছেন",
@@ -4414,9 +4416,9 @@ const en: Dict = {
     related: "Read next",
     report: "Spotted a mistake? Tell us",
     loading: "Loading…",
-    errorTitle: "Something went wrong",
-    errorText: "This page can't be shown right now. Please try again in a moment.",
-    retry: "Try again",
+    errorTitle: ERROR_UI.en.errorTitle,
+    errorText: ERROR_UI.en.errorText,
+    retry: ERROR_UI.en.retry,
     skip: "Skip to content",
     explore: "Explore",
     help: "Help",
@@ -4771,7 +4773,7 @@ const en: Dict = {
     videoDone: "All questions answered",
   },
   notFound: "Page not found",
-  backHome: "Back to home",
+  backHome: ERROR_UI.en.backHome,
   profile: {
     members: "Members",
     joined: "Joined",

@@ -3,6 +3,7 @@
 import { ArrowDown, ArrowUp, FileDown, ImagePlus, Loader2, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 
+import { loadJsPdf } from "@/lib/browser/libs";
 import { formatNumber, type Locale } from "@/lib/i18n/config";
 import type { Dict } from "@/lib/i18n/dict";
 import { cn } from "@/lib/utils";
@@ -56,7 +57,7 @@ export function ImageToPdf({ locale, t }: { locale: Locale; t: Dict["tools"] }) 
     setBusy(true);
     setDone(null);
     try {
-      const { jsPDF } = await import("jspdf");
+      const { jsPDF } = await loadJsPdf();
       let doc: InstanceType<typeof jsPDF> | null = null;
       const Q = QUALITY[quality];
       for (const it of items) {
