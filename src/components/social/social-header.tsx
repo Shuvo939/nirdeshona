@@ -1,6 +1,6 @@
 import { Menu } from "lucide-react";
 
-import { BrandLogo } from "@/components/layout/brand";
+import { SiteLogo } from "@/components/layout/brand";
 import { HeaderAccount } from "@/components/layout/header-account";
 import { headerKit } from "@/components/layout/header";
 import { LangSwitch } from "@/components/layout/lang-switch";
@@ -54,7 +54,7 @@ export async function SocialHeader({ locale }: { locale: Locale }) {
         <div className="mx-auto grid h-14 max-w-7xl grid-cols-[1fr_auto] items-center gap-2 px-3 sm:px-4 md:h-16 md:grid-cols-[1fr_auto_1fr]">
           <div className="flex min-w-0 items-center gap-2.5">
             <Link href={href(locale, "/")} className="flex shrink-0 items-center" aria-label={t.brand}>
-              <BrandLogo className="h-10 -translate-y-0.5 md:h-11" alt={t.brand} />
+              <SiteLogo className="h-10 -translate-y-0.5 md:h-11" alt={t.brand} />
             </Link>
             <Link
               href={href(locale, "/community")}

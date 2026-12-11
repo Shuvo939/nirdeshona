@@ -37,9 +37,11 @@ email via **Resend** (one provider; a second, e.g. AWS SES, can be added later) 
 - Legal and health sections need expert review before publishing (`sections.requires_expert_review`) and show a disclaimer.
 - Design: dark & white (neutral, like web.nirdeshona.com; logo red `--accent` only as a rare accent) on a soft grey canvas (`--canvas`; neutral cards are borderless with a hairline shadow, reading pages stay white on phones), grid/orbit/dot backdrops (`components/ui/backdrop.tsx`), rounded-3xl cards, `PageHero` on every page, Hind Siliguri. No hard-coded brand hex
   outside globals.css and the email template. Mobile header: menu · logo · language + account.
+  Signed-in people see the app icon (`/apple-icon.png`) instead of the wordmark in every header and menu (`SiteLogo`, CSS on `html[data-account]`).
 
 ## Admin
-- Pages in `src/app/[lang]/(admin)/admin/*` (English UI, own shell: console header, grouped sidebar, footer — not the public header/footer;
+- Pages in `src/app/[lang]/(admin)/admin/*` (English UI, own shell: console header, a second row with breadcrumb + waiting-work chips (`adminTodo()`),
+  its own account menu (`admin-user-menu.tsx`), grouped sidebar, footer — not the public header/footer;
   add a page to `components/admin/admin-sections.ts` so it appears in the sidebar, drawer and Ctrl+K); mutations in `src/app/actions/*.ts` guarded by `actionUser(minRole)`,
   reads in `src/lib/admin/queries.ts`. Areas: teacher → questions (incl. CSV import, bulk)/exams/review/courses; editor → + articles/categories/documents/quotes/inbox/comments;
   admin → + users/activity. Every staff mutation calls `logActivity()`.

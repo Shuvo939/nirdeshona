@@ -10,7 +10,7 @@ import { formatNumber, type Locale } from "@/lib/i18n/config";
 import { getDict } from "@/lib/i18n/dict";
 import { href } from "@/lib/utils";
 
-import { BrandLogo } from "./brand";
+import { SiteLogo } from "./brand";
 import { DesktopNav, type LevelLink, type LinkItem, type NavItem } from "./desktop-nav";
 import { HeaderAccount } from "./header-account";
 import { LangSwitch } from "./lang-switch";
@@ -206,7 +206,7 @@ export async function Header({ locale }: { locale: Locale }) {
               <MobileMenu {...menuData} />
             </div>
             <Link href={href(locale, "/")} className="flex shrink-0 items-center" aria-label={t.brand}>
-              <BrandLogo className="h-12 -translate-y-1" alt={t.brand} />
+              <SiteLogo className="h-12 -translate-y-1" alt={t.brand} />
             </Link>
           </div>
 

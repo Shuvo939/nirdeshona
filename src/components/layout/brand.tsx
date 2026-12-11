@@ -19,3 +19,16 @@ export function BrandMark({ className }: { className?: string }) {
     </span>
   );
 }
+
+/**
+ * Header logo: the wordmark for guests, the app icon (the favicon hand, as in the admin header) once
+ * signed in. Pages are cached for everyone, so CSS on html[data-account] picks one (.guest-only/.member-only).
+ */
+export function SiteLogo({ className, markClassName, alt = "নির্দেশনা" }: { className?: string; markClassName?: string; alt?: string }) {
+  return (
+    <>
+      <BrandLogo className={cn("guest-only", className)} alt={alt} />
+      <img src="/apple-icon.png" alt={alt} width={40} height={40} className={cn("member-only size-10 shrink-0 rounded-xl", markClassName)} />
+    </>
+  );
+}

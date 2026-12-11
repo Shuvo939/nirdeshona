@@ -33,7 +33,9 @@ import {
   rubrics,
   sections,
   subjects,
+  tutorProfiles,
   users,
+  writerApplications,
 } from "@/lib/db/schema";
 
 /* Admin read queries. Lists are paged (PAGE rows) and fetch one extra row to know if there's a next page. */
@@ -707,4 +709,31 @@ export async function listThreadsAdmin(tab: string | undefined, kind: string | u
     reasons: (x.reasons as string[] | null) ?? null,
   })) satisfies ThreadAdminRow[];
   return { rows: list.slice(0, PAGE), hasNext: list.length > PAGE };
+}
+
+export type AdminTodo = { key: string; label: string; href: string; n: number };
+
+/**
+ * What is waiting for staff, for the admin header's second row: one round trip, every count on an
+ * indexed status column. Teachers see their review queue; editors also content and community queues.
+ */
+export async function adminTodo(content: boolean): Promise<AdminTodo[]> {
+  const [r] = await db.execute<Record<string, number>>(sql`
+    select
+      (select count(*)::int from ${attemptAnswers} where ${attemptAnswers.status} = 'needs_review') as review,
+      ${content ? sql`(select count(*)::int from ${articles} where ${articles.status} = 'review')` : sql`0`} as articles,
+      ${content ? sql`(select count(*)::int from ${contactMessages} where ${contactMessages.status} = 'new')` : sql`0`} as inbox,
+      ${content ? sql`(select count(*)::int from ${reports} where ${reports.status} = 'open')` : sql`0`} as reports,
+      ${content ? sql`(select count(*)::int from ${writerApplications} where ${writerApplications.status} = 'pending')` : sql`0`} as writers,
+      ${content ? sql`(select count(*)::int from ${tutorProfiles} where ${tutorProfiles.status} = 'pending')` : sql`0`} as tutors
+  `);
+  const all: AdminTodo[] = [
+    { key: "review", label: "Answers to grade", href: "/review", n: Number(r?.review ?? 0) },
+    { key: "articles", label: "Posts to review", href: "/blog", n: Number(r?.articles ?? 0) },
+    { key: "inbox", label: "New messages", href: "/inbox", n: Number(r?.inbox ?? 0) },
+    { key: "reports", label: "Open reports", href: "/reports", n: Number(r?.reports ?? 0) },
+    { key: "writers", label: "Writer requests", href: "/writers", n: Number(r?.writers ?? 0) },
+    { key: "tutors", label: "Tutors to verify", href: "/tutors", n: Number(r?.tutors ?? 0) },
+  ];
+  return all.filter((t) => t.n > 0);
 }

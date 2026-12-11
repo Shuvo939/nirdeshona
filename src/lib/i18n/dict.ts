@@ -1967,6 +1967,10 @@ const bn = {
     help: "সাহায্য ও যোগাযোগ",
     report: "সমস্যা জানান",
     preferences: "পছন্দ",
+    tabLearn: "শেখা",
+    tabAccount: "অ্যাকাউন্ট",
+    tabMore: "আরও",
+    adminDesc: "প্রশ্ন, পরীক্ষা আর কনটেন্ট সামলান",
   },
   report: {
     titles: { article: "পোস্ট রিপোর্ট করুন", comment: "মন্তব্য রিপোর্ট করুন", lesson: "লেসন রিপোর্ট করুন", course: "কোর্স রিপোর্ট করুন", exam: "পরীক্ষা রিপোর্ট করুন", question: "প্রশ্নে ভুল জানান", document: "ডকুমেন্ট রিপোর্ট করুন", user: "অ্যাকাউন্ট রিপোর্ট করুন", thread: "পোস্ট বা প্রশ্ন রিপোর্ট করুন", answer: "উত্তর রিপোর্ট করুন", tuition: "টিউশন পোস্ট রিপোর্ট করুন", message: "বার্তা রিপোর্ট করুন" },
@@ -4611,6 +4615,10 @@ const en: Dict = {
     help: "Help & contact",
     report: "Report a problem",
     preferences: "Preferences",
+    tabLearn: "Learning",
+    tabAccount: "Account",
+    tabMore: "More",
+    adminDesc: "Manage questions, exams and content",
   },
   report: {
     titles: { article: "Report post", comment: "Report comment", lesson: "Report lesson", course: "Report course", exam: "Report exam", question: "Report a mistake in this question", document: "Report document", user: "Report account", thread: "Report post or question", answer: "Report answer", tuition: "Report tuition post", message: "Report message" },

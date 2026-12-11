@@ -1,6 +1,6 @@
 import { ArrowLeft, LifeBuoy } from "lucide-react";
 
-import { BrandLogo } from "@/components/layout/brand";
+import { SiteLogo } from "@/components/layout/brand";
 import { LangSwitch } from "@/components/layout/lang-switch";
 import { NavProgress } from "@/components/layout/nav-progress";
 import { ThemeMenu } from "@/components/theme/theme";
@@ -62,7 +62,7 @@ export function DocsHeader({ locale }: { locale: Locale }) {
             className="flex min-w-0 items-center gap-2.5"
             aria-label={`${t.brand} — ${D.title}`}
           >
-            <BrandLogo className="h-11 -translate-y-0.5" alt={t.brand} />
+            <SiteLogo className="h-11 -translate-y-0.5" alt={t.brand} />
             <span className="hidden h-7 w-px bg-border sm:block" aria-hidden />
             <span className="hidden items-center gap-1.5 truncate text-base font-bold sm:flex">
               <DocsMark className="size-[18px] shrink-0 text-accent" />{" "}
