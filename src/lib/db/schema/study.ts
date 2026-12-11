@@ -1,4 +1,4 @@
-import { boolean, index, integer, pgTable, primaryKey, smallint, text, timestamp, uuid } from "drizzle-orm/pg-core";
+import { boolean, date, index, integer, pgTable, primaryKey, smallint, text, timestamp, uuid } from "drizzle-orm/pg-core";
 
 import { users } from "./auth";
 import { questions } from "./exam";
@@ -45,4 +45,51 @@ export const reviewLog = pgTable(
     at: timestamp({ withTimezone: true }).notNull().defaultNow(),
   },
   (t) => [index().on(t.userId, t.at)],
+);
+
+/*
+ * Study planner (Step 12): one goal per member (a name and an optional exam date for the countdown),
+ * a weekly routine of study sessions (weekday 0 = Sunday … 6 = Saturday, start in minutes after
+ * midnight Dhaka time) and a tick for each session done on a given day.
+ */
+
+export const studyPlans = pgTable("study_plans", {
+  userId: text()
+    .primaryKey()
+    .references(() => users.id, { onDelete: "cascade" }),
+  title: text(),
+  targetDate: date({ mode: "string" }),
+  updatedAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
+});
+
+export const studySessions = pgTable(
+  "study_sessions",
+  {
+    id: uuid().primaryKey().defaultRandom(),
+    userId: text()
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    weekday: smallint().notNull(),
+    startMin: smallint().notNull(),
+    minutes: smallint().notNull(),
+    subject: text().notNull(),
+    note: text(),
+    createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index().on(t.userId, t.weekday)],
+);
+
+export const studyChecks = pgTable(
+  "study_checks",
+  {
+    sessionId: uuid()
+      .notNull()
+      .references(() => studySessions.id, { onDelete: "cascade" }),
+    day: date({ mode: "string" }).notNull(),
+    userId: text()
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    at: timestamp({ withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [primaryKey({ columns: [t.sessionId, t.day] }), index().on(t.userId, t.day)],
 );
