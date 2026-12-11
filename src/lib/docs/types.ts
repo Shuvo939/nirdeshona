@@ -11,7 +11,5 @@ export type DocPage = {
   updated: string;
   minutes: number;
   headings: DocHeading[];
-  /** Plain text (first 6,000 characters) for search. */
-  text: string;
   body: string;
 };

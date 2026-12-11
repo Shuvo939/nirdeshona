@@ -57,8 +57,19 @@ jobs:
         env:
           DATABASE_URL: ${{ secrets.NEON_DATABASE_URL }}
 
+      # Cloudflare measures the Worker's startup on upload and that measurement is noisy (the same
+      # bundle has measured 425 ms and 909 ms against a ~1 s limit). Only that error (code 10021) is
+      # retried, at most twice; anything else fails at once, and a bundle that is really too slow
+      # still fails all three tries.
       - name: Deploy Worker
-        run: npx opennextjs-cloudflare deploy
+        run: |
+          for try in 1 2 3; do
+            if npx opennextjs-cloudflare deploy 2>&1 | tee deploy.log; [ "${PIPESTATUS[0]}" -eq 0 ]; then exit 0; fi
+            grep -q "code: 10021" deploy.log || exit 1
+            echo "::warning::Startup limit hit on try $try (Cloudflare's measurement varies); trying again."
+            sleep 20
+          done
+          exit 1
 
       - name: Worker secrets
         run: node scripts/ci/cloudflare.mjs secrets

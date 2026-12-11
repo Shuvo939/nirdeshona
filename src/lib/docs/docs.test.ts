@@ -125,3 +125,13 @@ describe("docs helpers", () => {
     );
   });
 });
+
+describe("docs plain text", () => {
+  it("matches the build script's rules", async () => {
+    const { plainText: build } = await import("../../../scripts/docs/build.mjs");
+    const { plainText } = await import("./plain-text");
+    const md = "# Title\n\nSee [the guide](/docs/x) and `code`.\n\n```bash\nnpm test\n```\n\n> [!TIP]\n> **Bold** ![img](/a.png) — done.";
+    expect(plainText(md)).toBe(build(md));
+    expect(plainText(md)).toBe("Title See the guide and code . Bold — done.");
+  });
+});
