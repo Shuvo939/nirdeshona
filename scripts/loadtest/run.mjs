@@ -116,7 +116,7 @@ const qb = await one("queues", `x: queueBacklogAdaptiveGroups(limit: 1000, filte
 const sum = (rows, f) => (rows ?? []).reduce((t, r) => t + (f(r) || 0), 0);
 const worker = w ? { requests: sum(w.x, (r) => r.sum.requests), errors: sum(w.x, (r) => r.sum.errors), cpuP50: Math.max(0, ...w.x.map((r) => r.quantiles.cpuTimeP50 / 1000)), cpuP99: Math.max(0, ...w.x.map((r) => r.quantiles.cpuTimeP99 / 1000)) } : null;
 // Durable Object requests made by the students (autosaves + starts + submits reach one each).
-const doRequests = (ops.autosave?.n ?? 0) + (ops.start?.n ?? 0) + (ops.submit?.n ?? 0) + (ops["api/me"]?.n ?? 0);
+const doRequests = (report.ops.autosave?.n ?? 0) + (report.ops.start?.n ?? 0) + (report.ops.submit?.n ?? 0) + (report.ops["api/me"]?.n ?? 0);
 const backlog = qb ? Math.round(Math.max(0, ...qb.x.map((r) => r.avg.messages))) : null;
 
 // Time spent inside the staging Worker per request type (Analytics Engine), to tell server time
