@@ -2,7 +2,10 @@ import type { Metadata } from "next";
 import { and, asc, eq, isNull } from "drizzle-orm";
 import { notFound } from "next/navigation";
 
+import { BellRing, IdCard, LayoutDashboard } from "lucide-react";
+
 import { AccountView } from "@/components/account/account-view";
+import Link from "@/components/ui/link";
 import { SecurityPanel } from "@/components/account/security-panel";
 import { PageHero } from "@/components/ui/page-hero";
 import { listDevices } from "@/lib/account/security";
@@ -15,6 +18,7 @@ import { env } from "@/lib/env";
 import { isLocale, pick } from "@/lib/i18n/config";
 import { getDict } from "@/lib/i18n/dict";
 import { publicUrl } from "@/lib/storage/url";
+import { href } from "@/lib/utils";
 
 export const metadata: Metadata = { robots: { index: false } };
 
@@ -37,8 +41,21 @@ export default async function AccountPage({ params }: PageProps<"/[lang]/account
 
   return (
     <>
-      <PageHero title={t.account.title} text={user.email} />
-      <div className="mx-auto max-w-3xl px-4 py-10">
+      <PageHero title={t.account.title} text={user.email} crumbs={[{ label: t.nav.dashboard, href: href(lang, "/dashboard") }, { label: t.account.title }]}>
+        <div className="mt-5 flex flex-wrap items-center gap-2">
+          <Link href={profileHref(lang, { id: user.id, username: me?.username })} className="inline-flex items-center gap-2 rounded-full bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground shadow-soft">
+            <IdCard className="size-4" /> {t.userMenu.publicProfile}
+          </Link>
+          <Link href={href(lang, "/dashboard/notifications/settings")} className="inline-flex items-center gap-2 rounded-full border border-border bg-card px-4 py-2 text-sm font-semibold shadow-soft">
+            <BellRing className="size-4" /> {t.notifyPrefs.title}
+          </Link>
+          <Link href={href(lang, "/dashboard")} className="inline-flex items-center gap-2 rounded-full border border-border bg-card px-4 py-2 text-sm font-semibold shadow-soft">
+            <LayoutDashboard className="size-4" /> {t.nav.dashboard}
+          </Link>
+        </div>
+      </PageHero>
+      <div className="mx-auto grid max-w-6xl items-start gap-5 px-4 pb-10 lg:grid-cols-2">
+        <div>
         <AccountView
           t={t.account}
           pt={t.profile}
@@ -59,7 +76,8 @@ export default async function AccountPage({ params }: PageProps<"/[lang]/account
           hasPassword={accs.some((a) => a.providerId === "credential")}
           editorLabels={t.imageEditor}
         />
-        <div className="mt-5">
+        </div>
+        <div>
           <SecurityPanel
             t={t.account.security}
             locale={lang}

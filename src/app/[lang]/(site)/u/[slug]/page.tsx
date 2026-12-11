@@ -5,6 +5,7 @@ import { notFound, permanentRedirect } from "next/navigation";
 import type { ReactNode } from "react";
 
 import { BlogFeed } from "@/components/blog/feed";
+import { StatCard } from "@/components/dashboard/parts";
 import { feedLabels } from "@/components/blog/feed-labels";
 import { MessageButton } from "@/components/messages/message-ui";
 import { ProfileActions } from "@/components/profile/profile-actions";
@@ -43,6 +44,8 @@ export async function generateMetadata({ params }: PageProps<"/[lang]/u/[slug]">
 function requestTime() {
   return Date.now();
 }
+
+const STAT_TINTS = ["tint-violet", "tint-blue", "tint-rose", "tint-teal", "tint-green", "tint-amber", "tint-amber", "tint-rose"];
 
 export default async function PublicProfilePage({ params }: PageProps<"/[lang]/u/[slug]">) {
   const { lang, slug } = await params;
@@ -166,7 +169,7 @@ export default async function PublicProfilePage({ params }: PageProps<"/[lang]/u
           </ul>
         )}
         {self && (
-          <p className="mt-5 flex flex-wrap items-center gap-x-3 gap-y-2 rounded-2xl border border-dashed border-border bg-card/70 px-4 py-3 text-sm">
+          <p className="mt-5 flex flex-wrap items-center gap-x-3 gap-y-2 rounded-2xl bg-card px-4 py-3 text-sm shadow-soft">
             <Sparkles className="size-4 shrink-0" /> <span className="flex-1">{P.you}</span>
             <Link href={href(locale, "/account")} className="font-semibold underline underline-offset-4">
               {P.edit}
@@ -176,16 +179,11 @@ export default async function PublicProfilePage({ params }: PageProps<"/[lang]/u
       </PageHero>
 
       <div className="feed-canvas mx-auto flex max-w-6xl flex-col gap-6 px-4 pb-6">
-        <ul className="grid grid-cols-2 gap-px overflow-hidden rounded-3xl border border-border bg-border shadow-soft sm:grid-cols-4">
-          {statCards.map((s) => (
-            <li key={s.label} className="flex flex-col gap-1 bg-card p-4 sm:p-5">
-              <span className="text-2xl font-bold tabular-nums sm:text-3xl">{n(s.value)}</span>
-              <span className="flex items-center gap-1.5 text-sm text-muted-foreground">
-                {s.icon} {s.label}
-              </span>
-            </li>
+        <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+          {statCards.map((s, i) => (
+            <StatCard key={s.label} icon={s.icon} label={s.label} value={n(s.value)} tint={STAT_TINTS[i % STAT_TINTS.length]} />
           ))}
-        </ul>
+        </div>
 
         <div className="grid items-start gap-6 lg:grid-cols-[22rem_minmax(0,1fr)]">
           <aside className="flex min-w-0 flex-col gap-6">
@@ -278,7 +276,7 @@ export default async function PublicProfilePage({ params }: PageProps<"/[lang]/u
 }
 
 function Empty({ children }: { children: ReactNode }) {
-  return <p className="rounded-3xl border border-dashed border-border px-5 py-8 text-center text-sm text-muted-foreground">{children}</p>;
+  return <p className="rounded-3xl bg-card px-5 py-8 text-center text-sm text-muted-foreground shadow-soft">{children}</p>;
 }
 
 /** 12 weeks × 7 days, newest on the right; darker = more activity that day. */
