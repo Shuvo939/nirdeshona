@@ -1,6 +1,6 @@
 import "server-only";
 
-import { and, asc, eq, gt, gte, inArray, lte, sql } from "drizzle-orm";
+import { and, asc, eq, gt, gte, inArray, lte, sql, isNull } from "drizzle-orm";
 
 import { db } from "@/lib/db";
 import { competitionEntries, examSlotBookings, examSlots, exams, studyChecks, studyPlans, studySessions } from "@/lib/db/schema";
@@ -80,7 +80,7 @@ export async function examRoutine(userId: string, now: Date = new Date()): Promi
     db
       .select({ id: exams.id, slug: exams.slug, title: exams.title, startsAt: exams.startsAt, endsAt: exams.endsAt })
       .from(exams)
-      .where(and(eq(exams.mode, "live"), eq(exams.custom, false), inArray(exams.status, ["scheduled", "open"]), gt(exams.endsAt, now), lte(exams.startsAt, soon)))
+      .where(and(eq(exams.mode, "live"), eq(exams.custom, false), isNull(exams.joinCode), inArray(exams.status, ["scheduled", "open"]), gt(exams.endsAt, now), lte(exams.startsAt, soon)))
       .orderBy(asc(exams.startsAt))
       .limit(8),
   ]);

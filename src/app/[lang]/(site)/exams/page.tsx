@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { ClipboardCheck, Search, Shuffle, Sparkles } from "lucide-react";
+import { ClipboardCheck, KeyRound, Search, Shuffle, Sparkles } from "lucide-react";
 import Link from "@/components/ui/link";
 import { notFound } from "next/navigation";
 
@@ -80,6 +80,9 @@ export default async function ExamsPage({ params, searchParams }: PageProps<"/[l
           <input name="q" defaultValue={q} placeholder={t.exams.searchExams} aria-label={t.exams.searchExams} className="h-10 min-w-0 flex-1 bg-transparent outline-none" />
           <button className="rounded-full bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground">{t.ui.search}</button>
         </form>
+        <Link href={href(locale, "/exams/join")} className="mt-3 inline-flex min-h-10 items-center gap-1.5 text-sm font-semibold hover:underline">
+          <KeyRound className="size-4" /> {t.exams.comp.join.link}
+        </Link>
       </PageHero>
 
       <div className="mx-auto flex max-w-6xl flex-col gap-8 px-4">

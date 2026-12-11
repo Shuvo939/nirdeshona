@@ -1,6 +1,6 @@
 import "server-only";
 
-import { and, desc, eq, ilike, inArray, or, sql, type SQL } from "drizzle-orm";
+import { and, desc, eq, ilike, inArray, or, sql, type SQL, isNull } from "drizzle-orm";
 import type { AnyPgColumn } from "drizzle-orm/pg-core";
 
 import { db } from "@/lib/db";
@@ -41,7 +41,7 @@ export async function search(rawQuery: string, locale: Locale, limitPerKind = 6)
       db
         .select({ id: exams.id, title: exams.title, description: exams.description, slug: exams.slug, lang: exams.locale })
         .from(exams)
-        .where(and(inArray(exams.status, ["open", "scheduled"]), eq(exams.custom, false), anyLike([exams.title, exams.description], v)))
+        .where(and(inArray(exams.status, ["open", "scheduled"]), eq(exams.custom, false), isNull(exams.joinCode), anyLike([exams.title, exams.description], v)))
         .orderBy(desc(sql`${exams.locale} = ${locale}`))
         .limit(limitPerKind),
       db

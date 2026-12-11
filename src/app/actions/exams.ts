@@ -27,7 +27,7 @@ import { refreshExamSchedule } from "@/lib/autopilot/schedule";
 import { recomputeAttempt } from "@/lib/exam/service";
 import { QuestionInput, STIMULUS_TYPES, type QuestionPayload } from "@/lib/exam/question-input";
 import { forgetPaper } from "@/lib/exam/paper";
-import { issueCertificates } from "@/lib/exam/competition";
+import { issueCertificates, setJoinCode } from "@/lib/exam/competition";
 import { slotProblem } from "@/lib/exam/slot-rules";
 import { slugify } from "@/lib/slug";
 
@@ -430,11 +430,32 @@ export async function setCompetition(examId: string, on: boolean, meritCount: nu
     const [{ n }] = await db.select({ n: sql<number>`count(*)::int` }).from(competitionCertificates).where(eq(competitionCertificates.examId, examId));
     if (n > 0) return { error: "Certificates are already issued, so this stays a competition." };
   }
-  await db.update(exams).set({ competition: on, meritCount, updatedAt: new Date() }).where(eq(exams.id, examId));
+  // An institution quiz is a kind of competition: turning the competition off makes it public again.
+  await db.update(exams).set({ competition: on, meritCount, updatedAt: new Date(), ...(on ? {} : { joinCode: null }) }).where(eq(exams.id, examId));
   forgetPaper(examId);
   revalidatePath("/[lang]/exams/[slug]", "page");
   await logActivity(user.id, "exam.competition", { type: "exam", id: examId }, { on, meritCount });
   return { ok: true };
+}
+
+/**
+ * Institution quiz: `on` gives the competition a new join code (also used to replace a code that got
+ * out), `off` makes it public again. With a code it is unlisted and joining needs the code.
+ */
+export async function setInstitutionQuiz(examId: string, on: boolean): Promise<ActionState & { code?: string | null }> {
+  const user = await actionUser("teacher");
+  if (!z.uuid().safeParse(examId).success) return { error: "invalid" };
+  const [exam] = await db.select({ mode: exams.mode, competition: exams.competition }).from(exams).where(eq(exams.id, examId));
+  if (!exam) return { error: "not found" };
+  if (on && (exam.mode !== "live" || !exam.competition)) return { error: "Turn the competition on first." };
+  const code = await setJoinCode(examId, on);
+  revalidatePath("/[lang]/exams", "page");
+  revalidatePath("/[lang]/exams/[slug]", "page");
+  revalidatePath("/bn");
+  revalidatePath("/en");
+  // The code itself is not logged: the activity log is read by more people than the class.
+  await logActivity(user.id, on ? "exam.institution_code" : "exam.institution_off", { type: "exam", id: examId });
+  return { ok: true, code };
 }
 
 /** Rank the entrants and issue (or update after a regrade) their certificates. */

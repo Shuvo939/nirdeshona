@@ -57,3 +57,24 @@ describe("windows", () => {
     expect(issueReadyAt(e)?.toISOString()).toBe("2026-12-20T10:45:00.000Z");
   });
 });
+
+describe("institution quiz codes", () => {
+  it("makes 6-character codes from the unambiguous alphabet", async () => {
+    const { CODE_ALPHABET, newJoinCode } = await import("./competition-rules");
+    for (let i = 0; i < 200; i++) {
+      const c = newJoinCode();
+      expect(c).toHaveLength(6);
+      expect([...c].every((ch) => CODE_ALPHABET.includes(ch))).toBe(true);
+    }
+    expect(newJoinCode(new Uint8Array([0, 1, 2, 31, 32, 255]))).toBe("ABCAB" + CODE_ALPHABET[255 % CODE_ALPHABET.length]);
+  });
+
+  it("accepts what students type: lower case, spaces, dashes", async () => {
+    const { normalizeCode } = await import("./competition-rules");
+    expect(normalizeCode(" abc-234 ")).toBe("ABC234");
+    expect(normalizeCode("ab c2 34")).toBe("ABC234");
+    expect(normalizeCode("ABC23")).toBeNull();
+    expect(normalizeCode("ABC2O4")).toBeNull(); // O is never used
+    expect(normalizeCode(123456)).toBeNull();
+  });
+});

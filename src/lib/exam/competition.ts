@@ -5,7 +5,7 @@ import { and, asc, desc, eq, sql } from "drizzle-orm";
 import { db } from "@/lib/db";
 import { competitionCertificates, competitionEntries, examAttempts, exams, users } from "@/lib/db/schema";
 
-import { certKind, EntryInput, issueReadyAt, rankRows, registrationOpen, type Entry } from "./competition-rules";
+import { certKind, EntryInput, issueReadyAt, newJoinCode, normalizeCode, rankRows, registrationOpen, type Entry } from "./competition-rules";
 
 /*
  * Competitions (Step 14): a live exam with registration, a merit list and verifiable certificates.
@@ -17,15 +17,20 @@ export async function myEntry(examId: string, userId: string) {
   return row ?? null;
 }
 
-export type RegisterResult = { ok: true } | { error: "not_found" | "closed" | "invalid" | "started" };
+export type RegisterResult = { ok: true } | { error: "not_found" | "closed" | "invalid" | "started" | "code" };
 
 /** Register (or correct the details) while registration is open and before the student starts. */
 export async function register(examId: string, userId: string, input: unknown): Promise<RegisterResult> {
   const parsed = EntryInput.safeParse(input);
   if (!parsed.success) return { error: "invalid" };
-  const [exam] = await db.select({ mode: exams.mode, competition: exams.competition, status: exams.status, endsAt: exams.endsAt }).from(exams).where(eq(exams.id, examId));
+  const [exam] = await db.select({ mode: exams.mode, competition: exams.competition, status: exams.status, endsAt: exams.endsAt, joinCode: exams.joinCode }).from(exams).where(eq(exams.id, examId));
   if (!exam || !exam.competition) return { error: "not_found" };
   if (!registrationOpen(exam)) return { error: "closed" };
+  // An institution quiz: a new entry needs the class's join code (correcting an existing entry does not).
+  if (exam.joinCode && !(await myEntry(examId, userId))) {
+    const code = normalizeCode((input as { code?: unknown } | null)?.code);
+    if (code !== exam.joinCode) return { error: "code" };
+  }
   const [started] = await db.select({ id: examAttempts.id }).from(examAttempts).where(and(eq(examAttempts.examId, examId), eq(examAttempts.userId, userId))).limit(1);
   if (started) return { error: "started" };
   const e: Entry = parsed.data;
@@ -189,3 +194,42 @@ export async function myCompetitionCertificates(userId: string) {
     .orderBy(desc(competitionCertificates.issuedAt));
 }
 
+
+/* ------------------------------------------------------------------ institution quizzes */
+
+/** The competition a join code opens (only while it can still be joined), or null. */
+export async function examByJoinCode(input: unknown) {
+  const code = normalizeCode(input);
+  if (!code) return null;
+  const [row] = await db
+    .select({ slug: exams.slug, locale: exams.locale, mode: exams.mode, competition: exams.competition, status: exams.status, endsAt: exams.endsAt })
+    .from(exams)
+    .where(eq(exams.joinCode, code));
+  return row && row.competition && registrationOpen(row) ? { slug: row.slug, code } : null;
+}
+
+/** A unique-index violation (postgres.js puts the code on the error, Drizzle on its cause). */
+const uniqueClash = (e: unknown) => {
+  const err = e as { code?: string; cause?: { code?: string } } | null;
+  return err?.code === "23505" || err?.cause?.code === "23505";
+};
+
+/** Turn an exam into an institution quiz (new code), give it a fresh code, or make it public again. */
+export async function setJoinCode(examId: string, on: boolean): Promise<string | null> {
+  if (!on) {
+    await db.update(exams).set({ joinCode: null }).where(eq(exams.id, examId));
+    return null;
+  }
+  // A clash is one in ~900 million per existing code; retry a few times anyway.
+  for (let i = 0; i < 5; i++) {
+    const code = newJoinCode();
+    const done = await db
+      .update(exams)
+      .set({ joinCode: code })
+      .where(eq(exams.id, examId))
+      .then(() => true)
+      .catch((e: unknown) => (uniqueClash(e) ? false : Promise.reject(e)));
+    if (done) return code;
+  }
+  throw new Error("could not make a unique join code");
+}

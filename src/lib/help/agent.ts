@@ -1,6 +1,6 @@
 import "server-only";
 
-import { and, asc, eq, gt, inArray } from "drizzle-orm";
+import { and, asc, eq, gt, inArray, isNull } from "drizzle-orm";
 
 import { AiBudgetError, completeJson, configuredProviders } from "@/lib/ai";
 import { myCertificates, myCourses, listCourses } from "@/lib/courses";
@@ -237,7 +237,7 @@ async function liveAnswer(lang: Lang): Promise<AgentReply> {
   const rows = await db
     .select({ slug: exams.slug, title: exams.title, startsAt: exams.startsAt })
     .from(exams)
-    .where(and(eq(exams.mode, "live"), inArray(exams.status, ["scheduled", "open"]), eq(exams.custom, false), gt(exams.endsAt, new Date())))
+    .where(and(eq(exams.mode, "live"), inArray(exams.status, ["scheduled", "open"]), eq(exams.custom, false), isNull(exams.joinCode), gt(exams.endsAt, new Date())))
     .orderBy(asc(exams.startsAt))
     .limit(5);
   if (!rows.length) return { lang, text: T.noLive, suggestions: [lang === "bn" ? "লাইভ পরীক্ষা কীভাবে হয়?" : "How do live exams work?"], source: "data" };

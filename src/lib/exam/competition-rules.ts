@@ -73,3 +73,21 @@ export function ordinal(n: number): string {
 }
 
 export const COMP_SERIAL = /^NC-\d{4}-[A-Z0-9]{8}$/;
+
+/* ------------------------------------------------------------------ institution quizzes */
+
+/** No 0/O, 1/I/L: codes are read out in class and typed on phones. */
+export const CODE_ALPHABET = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
+export const CODE_LENGTH = 6;
+
+/** A fresh join code from `random` bytes (crypto.getRandomValues in production). */
+export function newJoinCode(random: Uint8Array = crypto.getRandomValues(new Uint8Array(CODE_LENGTH))): string {
+  return Array.from(random.slice(0, CODE_LENGTH), (b) => CODE_ALPHABET[b % CODE_ALPHABET.length]).join("");
+}
+
+/** What a student typed → a code, or null. Spaces, dashes and case don't matter. */
+export function normalizeCode(input: unknown): string | null {
+  if (typeof input !== "string") return null;
+  const c = input.toUpperCase().replace(/[\s-]/g, "");
+  return c.length === CODE_LENGTH && [...c].every((ch) => CODE_ALPHABET.includes(ch)) ? c : null;
+}

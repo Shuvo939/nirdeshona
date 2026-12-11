@@ -1,6 +1,6 @@
 "use client";
 
-import { Building2, Check, GraduationCap, Loader2, Lock, Pencil, Phone, Trophy, User } from "lucide-react";
+import { Building2, Check, GraduationCap, KeyRound, Loader2, Lock, Pencil, Phone, Trophy, User } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState, type ReactNode } from "react";
 
@@ -24,24 +24,46 @@ export type EntryLabels = {
   registered: string;
   closed: string;
   loginToRegister: string;
+  code: string;
+  codeHint: string;
   errors: Record<string, string>;
 };
 
 type Entry = { fullName: string; phone: string; institution: string; grade: string | null };
 
 /** Register for a competition, see the details, and correct them before starting. */
-export function CompetitionEntry({ examId, entry, open, canEdit, loginHref, labels: L }: { examId: string; entry: Entry | null; open: boolean; canEdit: boolean; loginHref: string | null; labels: EntryLabels }) {
+export function CompetitionEntry({
+  examId,
+  entry,
+  open,
+  canEdit,
+  loginHref,
+  labels: L,
+  needsCode = false,
+  initialCode = "",
+}: {
+  examId: string;
+  entry: Entry | null;
+  open: boolean;
+  canEdit: boolean;
+  loginHref: string | null;
+  labels: EntryLabels;
+  /** Institution quiz: a new registration needs the class's join code. */
+  needsCode?: boolean;
+  initialCode?: string;
+}) {
   const router = useRouter();
   const [editing, setEditing] = useState(false);
   const [busy, setBusy] = useState(false);
   const [form, setForm] = useState<Entry>(entry ?? { fullName: "", phone: "", institution: "", grade: "" });
   const [error, setError] = useState<string | null>(null);
+  const [code, setCode] = useState(initialCode);
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
     setBusy(true);
     setError(null);
-    const res = await fetch(`/api/exams/${examId}/register`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(form) }).catch(() => null);
+    const res = await fetch(`/api/exams/${examId}/register`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(needsCode && !entry ? { ...form, code } : form) }).catch(() => null);
     const data = res ? await res.json().catch(() => ({})) : {};
     setBusy(false);
     if (!res?.ok) {
@@ -111,6 +133,26 @@ export function CompetitionEntry({ examId, entry, open, canEdit, loginHref, labe
     <form onSubmit={submit} className="flex flex-col gap-4">
       {head}
       <div className="grid gap-3 sm:grid-cols-2">
+        {needsCode && !entry && (
+          <label className="flex flex-col gap-1 text-sm font-semibold sm:col-span-2">
+            <span className="flex items-center gap-1.5">
+              <KeyRound className="size-4" /> {L.code}
+            </span>
+            <input
+              required
+              name="code"
+              autoComplete="off"
+              autoCapitalize="characters"
+              spellCheck={false}
+              maxLength={20}
+              placeholder="ABC234"
+              value={code}
+              onChange={(e) => setCode(e.target.value)}
+              className={`${field} font-mono text-lg font-bold tracking-[0.25em] uppercase`}
+            />
+            <span className="text-xs font-normal text-muted-foreground">{L.codeHint}</span>
+          </label>
+        )}
         <label className="flex flex-col gap-1 text-sm font-semibold sm:col-span-2">
           {L.fullName}
           <input required minLength={2} maxLength={80} autoComplete="name" value={form.fullName} onChange={(e) => setForm({ ...form, fullName: e.target.value })} className={field} />
