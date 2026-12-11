@@ -30,23 +30,22 @@ export function newCode(): string {
   return String(n).padStart(6, "0");
 }
 
-export async function sendStaffCode(sessionId: string, user: { email: string; name: string }, locale: string): Promise<"sent" | "wait"> {
+export async function sendStaffCode(sessionId: string, user: { email: string; name: string }): Promise<"sent" | "wait"> {
   const [prev] = await db.select({ sentAt: loginCodes.sentAt }).from(loginCodes).where(eq(loginCodes.sessionId, sessionId));
   if (prev && Date.now() - prev.sentAt.getTime() < RESEND_MS) return "wait";
   const code = newCode();
   const row = { sessionId, codeHash: await hash(sessionId, code), attempts: 0, expiresAt: new Date(Date.now() + TTL_MS), sentAt: new Date() };
   await db.insert(loginCodes).values(row).onConflictDoUpdate({ target: loginCodes.sessionId, set: row });
-  const bn = locale !== "en";
   await queueEmail({
     to: user.email,
     template: "code",
     priority: "critical",
-    subject: bn ? `লগইন কোড: ${code}` : `Sign-in code: ${code}`,
-    heading: bn ? "আপনার লগইন কোড" : "Your sign-in code",
-    body: bn
-      ? `স্টাফ অ্যাকাউন্টে ঢুকতে এই কোডটি দিন: ${code}\n\nকোডটি ১০ মিনিট কাজ করবে। কাউকে জানাবেন না।`
-      : `Enter this code to finish signing in to your staff account: ${code}\n\nIt works for 10 minutes. Never share it.`,
-    footnote: bn ? "আপনি লগইন না করে থাকলে এখনই পাসওয়ার্ড বদলান।" : "If this wasn't you, change your password now.",
+    subject: `${code} is your staff sign-in code`,
+    eyebrow: "Staff sign-in",
+    heading: "Confirm it's you",
+    body: `Hi ${user.name.split(" ")[0] || "there"},\n\nEnter this code to finish signing in to your staff account. It works for 10 minutes.`,
+    code,
+    footnote: "Never share this code. If you didn't just sign in, change your password now.",
   });
   return "sent";
 }

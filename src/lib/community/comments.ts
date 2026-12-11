@@ -253,6 +253,7 @@ export async function addComment(
       kind: "comment_reply",
       title: locale === "en" ? `${user.name} replied to you` : `${user.name} আপনার মন্তব্যের উত্তর দিয়েছেন`,
       body: `${where?.title ?? ""}: ${body.slice(0, 140)}`,
+      email: { title: `${user.name} replied to your comment`, body: `${where?.title ? `On “${where.title}”:\n\n` : ""}${body.slice(0, 280)}` },
       href: where?.path ?? null,
     });
   }

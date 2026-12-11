@@ -124,6 +124,7 @@ export async function moderateTuition(id: string, hidden: boolean, reason?: stri
       kind: "system",
       title: "আপনার একটি টিউশন পোস্ট নিয়ম ভাঙার কারণে লুকানো হয়েছে।",
       body: reason?.slice(0, 200) || null,
+      email: { title: "One of your tuition posts was hidden", body: reason?.slice(0, 200) || "It broke the community rules. You can review your posts from the tuition page." },
       href: "/tuition/mine",
     });
   revalidatePath("/[lang]/tuition", "page");

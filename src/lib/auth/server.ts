@@ -88,11 +88,16 @@ function createAuth() {
           to: user.email,
           template: "reset",
           priority: "critical",
-          subject: "পাসওয়ার্ড রিসেট · Reset your password",
-          heading: "পাসওয়ার্ড রিসেট করুন",
-          body: "নিচের বাটনে ক্লিক করে নতুন পাসওয়ার্ড দিন। লিংকটি ১ ঘণ্টা কাজ করবে।\n\nClick the button below to choose a new password. The link works for 1 hour.",
-          cta: { label: "নতুন পাসওয়ার্ড দিন", url },
-          footnote: "আপনি অনুরোধ না করে থাকলে এই ইমেইল উপেক্ষা করুন।",
+          subject: "Reset your Nirdeshona password",
+          eyebrow: "Account security",
+          heading: "Reset your password",
+          body: `Hi${user.name ? ` ${user.name.split(" ")[0]}` : ""},\n\nWe received a request to reset the password for your Nirdeshona account. Choose a new password with the button below.`,
+          details: [
+            { label: "Account", value: user.email },
+            { label: "Link expires", value: "In 1 hour" },
+          ],
+          cta: { label: "Choose a new password", url },
+          footnote: "Didn't ask for this? You can ignore this e-mail — your password stays the same. For your safety, all devices are signed out after a reset.",
         });
       },
     },
@@ -106,11 +111,16 @@ function createAuth() {
           to: user.email,
           template: "verify",
           priority: "critical",
-          subject: "ইমেইল নিশ্চিত করুন · Confirm your email",
-          heading: `স্বাগতম${user.name ? `, ${user.name.split(" ")[0]}` : ""}!`,
-          body: "নির্দেশনায় আপনার অ্যাকাউন্ট চালু করতে ইমেইল ঠিকানাটি নিশ্চিত করুন। লিংকটি ২৪ ঘণ্টা কাজ করবে।\n\nConfirm your email address to activate your Nirdeshona account.",
-          cta: { label: "ইমেইল নিশ্চিত করুন", url },
-          footnote: "আপনি অ্যাকাউন্ট না খুলে থাকলে এই ইমেইল উপেক্ষা করুন।",
+          subject: "Confirm your e-mail address",
+          eyebrow: "Welcome to Nirdeshona",
+          heading: `Welcome${user.name ? `, ${user.name.split(" ")[0]}` : ""}!`,
+          body: "Thanks for joining Nirdeshona. Please confirm your e-mail address to activate your account — then you can take exams, follow courses and save what you read.",
+          details: [
+            { label: "Account", value: user.email },
+            { label: "Link expires", value: "In 24 hours" },
+          ],
+          cta: { label: "Confirm e-mail address", url },
+          footnote: "Didn't create an account? You can safely ignore this e-mail.",
         });
       },
     },
@@ -188,10 +198,12 @@ function createAuth() {
             to: email,
             template: "otp",
             priority: "critical",
-            subject: `নির্দেশনা লগইন কোড: ${otp} · Sign-in code`,
-            heading: "আপনার লগইন কোড · Your sign-in code",
-            body: `লগইন করতে এই কোডটি দিন: ${otp}\n\nকোডটি ১০ মিনিট কাজ করবে, কাউকে জানাবেন না।\n\nEnter ${otp} to sign in. It works for 10 minutes — never share it.`,
-            footnote: "আপনি অনুরোধ না করে থাকলে এই ইমেইল উপেক্ষা করুন।",
+            subject: `${otp} is your Nirdeshona sign-in code`,
+            eyebrow: "Sign-in code",
+            heading: "Your sign-in code",
+            body: "Enter this code on the sign-in page to continue. It works for 10 minutes.",
+            code: otp,
+            footnote: "Nirdeshona will never ask you for this code. If you didn't try to sign in, you can ignore this e-mail.",
           });
         },
       }),
@@ -220,14 +232,21 @@ async function newSignInEmail(user: { email: string; name: string; locale: strin
   const { describeAgent } = await import("@/lib/account/security");
   const d = describeAgent(ua);
   const siteUrl = env("NEXT_PUBLIC_SITE_URL") ?? "https://nirdeshona.com";
-  const when = new Date().toLocaleString("bn-BD", { timeZone: "Asia/Dhaka", dateStyle: "medium", timeStyle: "short" });
+  const when = new Date().toLocaleString("en-GB", { timeZone: "Asia/Dhaka", dateStyle: "medium", timeStyle: "short" });
   await queueEmail({
     to: user.email,
     template: "security",
-    subject: "নতুন লগইন · New sign-in to your account",
-    heading: "আপনার অ্যাকাউন্টে নতুন লগইন",
-    body: `${d.browser} · ${d.device} থেকে ${when} (বাংলাদেশ সময়) লগইন হয়েছে।\n\nএটা আপনি হলে কিছু করার দরকার নেই। আপনি না হলে এখনই পাসওয়ার্ড বদলান এবং "সব ডিভাইস থেকে লগআউট" করুন।\n\nA new sign-in from ${d.browser} on ${d.device}. If this wasn't you, change your password and sign out everywhere.`,
-    cta: { label: "ডিভাইসগুলো দেখুন", url: `${siteUrl}/${user.locale === "en" ? "en" : "bn"}/account#security` },
+    subject: "New sign-in to your Nirdeshona account",
+    eyebrow: "Account security",
+    heading: "New sign-in from a device we haven't seen",
+    body: "Your account was just signed in to from a new device. If this was you, there is nothing to do.",
+    details: [
+      { label: "Device", value: `${d.browser} · ${d.device}` },
+      { label: "Time", value: `${when} (Bangladesh time)` },
+      { label: "Account", value: user.email },
+    ],
+    cta: { label: "Review your devices", url: `${siteUrl}/${user.locale === "en" ? "en" : "bn"}/account#security` },
+    footnote: "Not you? Change your password right away and choose “Sign out of all devices”.",
   });
 }
 

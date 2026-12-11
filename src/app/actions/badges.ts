@@ -37,6 +37,7 @@ export async function awardBadge(_p: ActionState, form: FormData): Promise<Actio
     kind: "system",
     title: en ? `You received a badge: ${d.data.labelEn}` : `আপনি একটি ব্যাজ পেয়েছেন: ${d.data.labelBn}`,
     body: d.data.note,
+    email: { title: `You received a badge: ${d.data.labelEn}`, body: d.data.note || "The Nirdeshona team awarded you a new badge. It now shows on your profile." },
     href: "/dashboard/points",
   });
   revalidatePath("/[lang]/admin/users/[id]", "page");

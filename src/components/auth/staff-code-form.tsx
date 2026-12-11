@@ -18,7 +18,7 @@ export function StaffCodeForm({ locale, email, next, t }: { locale: string; emai
 
   async function send() {
     setError(null);
-    const res = await sendStaffCodeAction(locale).catch(() => ({ error: "x" as const }));
+    const res = await sendStaffCodeAction().catch(() => ({ error: "x" as const }));
     if (res.error === "not_needed") return window.location.replace(next);
     setLeft(60);
     if (res.error && res.error !== "wait") setError(t.error);

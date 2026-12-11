@@ -27,6 +27,8 @@ email via **Resend** (one provider; a second, e.g. AWS SES, can be added later) 
   Import `db` from `@/lib/db` (per-request client on Workers). Pages never build SQL — put reads in `src/lib/content/queries.ts`
   or a `lib/<domain>` module.
 - Provider code stays behind its layer: `lib/storage/r2.ts`, `lib/email/*`, `lib/ai/index.ts`. Business code never calls a vendor API directly.
+- E-mails are English only (one layout in `lib/email/template.ts`: eyebrow, heading, text, code / detail / list cards, button).
+  `notify()` takes an `email: { title, body }` English copy when the bell text is Bengali.
 - Exams: the server clock decides (`expires_at`); correct answers never reach the browser before submission;
   objective answers are graded by rules (`lib/grading/rules.ts`), only meaning-based answers go to AI. Every AI grade
   stores provider, model, prompt version and rubric id. Don't send personal data to AI providers.
