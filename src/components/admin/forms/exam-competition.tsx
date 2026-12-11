@@ -5,6 +5,7 @@ import { useState, useTransition } from "react";
 
 import { issueCompetitionCertificates, setCompetition } from "@/app/actions/exams";
 import { ConfirmButton } from "@/components/admin/confirm-button";
+import { ResultPdfButton } from "@/components/exam/result-pdf";
 import { btnGhost, btnPrimary, Card, input } from "@/components/admin/ui";
 
 export type AdminEntry = {
@@ -30,6 +31,7 @@ export function ExamCompetition({
   meritCount,
   entries,
   readyAt,
+  sheet,
 }: {
   examId: string;
   meritHref: string;
@@ -37,6 +39,8 @@ export function ExamCompetition({
   meritCount: number;
   entries: AdminEntry[];
   readyAt: string | null;
+  /** The full results as a PDF table (no phone numbers or e-mails: PDFs get passed around). */
+  sheet?: Omit<React.ComponentProps<typeof ResultPdfButton>, "className">;
 }) {
   const router = useRouter();
   const [pending, start] = useTransition();
@@ -96,6 +100,7 @@ export function ExamCompetition({
                 Download CSV
               </a>
             )}
+            {sheet && <ResultPdfButton {...sheet} className={btnGhost} />}
             <ConfirmButton className={btnPrimary} confirmLabel={issued ? "Update certificates" : "Issue certificates"} onConfirm={async () => run(() => issueCompetitionCertificates(examId), "Certificates are out.")}>
               {issued ? "Re-rank & update certificates" : "Issue certificates"}
             </ConfirmButton>

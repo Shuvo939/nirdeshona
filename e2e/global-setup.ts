@@ -49,6 +49,26 @@ export default async function globalSetup() {
     }
     // The demo practice exam doubles as the embeddable quiz (guest access on).
     await sql`update exams set guest_access = true where slug = 'ssc-demo-practice'`;
+
+    // A finished competition with its merit list out (copied from the demo exam), for the result PDFs.
+    await sql`delete from exams where slug = 'e2e-competition'`;
+    const [comp] = await sql<{ id: string }[]>`
+      insert into exams select (jsonb_populate_record(null::exams, to_jsonb(e) || jsonb_build_object(
+        'id', gen_random_uuid(), 'slug', 'e2e-competition', 'title', 'ই-টু-ই বিজ্ঞান অলিম্পিয়াড', 'mode', 'live', 'status', 'closed',
+        'competition', true, 'merit_count', 2, 'guest_access', false,
+        'starts_at', now() - interval '3 days', 'ends_at', now() - interval '2 days'))).*
+      from exams e where e.slug = 'ssc-demo-practice' returning id`;
+    if (comp) {
+      const people = [
+        { user: ACCOUNTS.student.id, name: "তাসনিম জাহান", inst: "রাজশাহী ক্যাডেট কলেজ", score: 9 },
+        { user: ACCOUNTS.admin.id, name: "Rahim Uddin", inst: "Dhaka College", score: 7 },
+      ];
+      for (const [i, p] of people.entries()) {
+        await sql`insert into competition_entries (exam_id, user_id, full_name, phone, institution) values (${comp.id}, ${p.user}, ${p.name}, '01700000000', ${p.inst})`;
+        await sql`insert into competition_certificates (serial, exam_id, user_id, kind, rank, of, score, max_score, name_on_certificate, institution, exam_title)
+          values (${`NC-E2E-${randomBytes(4).toString("hex").toUpperCase()}`}, ${comp.id}, ${p.user}, 'merit', ${i + 1}, 2, ${p.score}, 10, ${p.name}, ${p.inst}, 'ই-টু-ই বিজ্ঞান অলিম্পিয়াড')`;
+      }
+    }
   } finally {
     await sql.end();
   }

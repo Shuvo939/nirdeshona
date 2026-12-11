@@ -41,6 +41,7 @@ Turn a live exam into a competition in **Setup → Competition**, and choose how
 - Each certificate has its own address (`/certificates/NC-…`) with a QR code, so anyone can check it. The public **merit list** (`/exams/<slug>/merit`) shows rank, name, institution and marks; phone numbers never appear.
 - If you regrade answers, press **Re-rank & update certificates**: places change, but each certificate keeps its ID.
 - **Download CSV** gives every registration with phone, marks, rank and certificate ID.
+- **Results PDF** gives a printable A4 result sheet of every entrant (rank, name, institution, class, marks, certificate number) for notice boards and institutions. It has no phone numbers or e-mails. The public merit list has its own **Download PDF** button.
 
 ## Exam rules
 

@@ -7,6 +7,9 @@ updated: 2026-12-11
 
 ## December 2026
 
+### Competition result PDFs
+A competition's merit list can now be downloaded as a PDF from its public page, and organisers get a full A4 result sheet of every entrant — ready to print or send to schools, with no phone numbers. [Details](/docs/teachers/creating-exams)
+
 ### Homepage blocks
 Admins can now arrange the homepage: move or hide its sections and add notices or sets of links, in the homepage's own style. [Details](/docs/team/admins/settings-plans)
 
