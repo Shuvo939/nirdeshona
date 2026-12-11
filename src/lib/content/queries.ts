@@ -300,7 +300,11 @@ export const getNavTree = cache(() =>
 /** Exam levels (SSC, HSC, admission, job…) for the "Learn" menu's shortcuts to /exams?level=. */
 export const getNavLevels = cache(() =>
   safe([] as { id: string; slug: string; nameBn: string; nameEn: string }[], () =>
-    db.select({ id: levels.id, slug: levels.slug, nameBn: levels.nameBn, nameEn: levels.nameEn }).from(levels).orderBy(asc(levels.sort)),
+    db
+      .select({ id: levels.id, slug: levels.slug, nameBn: levels.nameBn, nameEn: levels.nameEn })
+      .from(levels)
+      .where(and(isNull(levels.parentId), eq(levels.hidden, false)))
+      .orderBy(asc(levels.sort)),
   ),
 );
 

@@ -2,6 +2,7 @@ import "server-only";
 
 import { and, asc, count, desc, eq, ilike, inArray, isNull, ne, or, sql, type SQL } from "drizzle-orm";
 
+import { buildTree, flatten } from "@/lib/syllabus/rules";
 import { db } from "@/lib/db";
 import {
   answerKeys,
@@ -144,7 +145,16 @@ export async function curriculum() {
   ]);
   return lv.map((l) => ({
     ...l,
-    subjects: sb.filter((s) => s.levelId === l.id).map((s) => ({ ...s, chapters: ch.filter((c) => c.subjectId === s.id) })),
+    subjects: sb
+      .filter((s) => s.levelId === l.id)
+      .map((s) => ({
+        ...s,
+        // tree order, with an indented label for pickers ("— — Topic")
+        chapters: flatten(buildTree(ch.filter((c) => c.subjectId === s.id))).map((c) => ({
+          id: c.id, subjectId: c.subjectId, parentId: c.parentId, kind: c.kind, path: c.path, nameBn: c.nameBn, nameEn: c.nameEn, sort: c.sort, hidden: c.hidden, depth: c.depth,
+          label: `${"— ".repeat(c.depth)}${c.nameBn}${c.hidden ? " (hidden)" : ""}`,
+        })),
+      })),
   }));
 }
 

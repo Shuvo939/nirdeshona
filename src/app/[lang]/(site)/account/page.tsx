@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { asc, eq } from "drizzle-orm";
+import { and, asc, eq, isNull } from "drizzle-orm";
 import { notFound } from "next/navigation";
 
 import { AccountView } from "@/components/account/account-view";
@@ -25,7 +25,7 @@ export default async function AccountPage({ params }: PageProps<"/[lang]/account
   const t = getDict(lang);
   const [[profile], lvls, accs, devices, sections, [me]] = await Promise.all([
     db.select().from(profiles).where(eq(profiles.userId, user.id)),
-    db.select({ slug: levels.slug, nameBn: levels.nameBn, nameEn: levels.nameEn }).from(levels).orderBy(asc(levels.sort)),
+    db.select({ slug: levels.slug, nameBn: levels.nameBn, nameEn: levels.nameEn }).from(levels).where(and(isNull(levels.parentId), eq(levels.hidden, false))).orderBy(asc(levels.sort)),
     db.select({ providerId: accounts.providerId }).from(accounts).where(eq(accounts.userId, user.id)),
     listDevices(user.id, user.sessionId),
     getSections(),

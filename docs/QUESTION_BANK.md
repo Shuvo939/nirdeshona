@@ -50,6 +50,9 @@ P1 Syllabus tree ─┬─> P2 Bank upgrades (statuses, sources, history, duplic
 - Admin page `/admin/syllabus`: tree editor (add, rename, reorder, move, bilingual names); a node with questions
   is never deleted, only hidden.
 - Seed: SSC/HSC/admission/job subjects, papers and chapters written as a reviewed seed file (`db:seed -- syllabus`).
+- **Status (Dec 2026):** schema, `lib/syllabus`, `/admin/syllabus` and the family seed (Job → BCS / Bank / Primary teacher;
+  Admission → DU / engineering / medical) are built. Papers and chapters are entered by reviewers in the editor, not
+  seeded, until the current NCTB / exam syllabi are checked; custom quizzes include a chapter's whole subtree.
 
 ### P2 — Bank upgrades
 - Statuses (additive enum values): `draft → ai_checked → review → active`, plus `rejected` and `retired`.

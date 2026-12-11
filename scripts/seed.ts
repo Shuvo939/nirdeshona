@@ -44,6 +44,11 @@ const LEVELS = [
   ["class-6", "ষষ্ঠ শ্রেণি", "Class 6"], ["class-7", "সপ্তম শ্রেণি", "Class 7"], ["class-8", "অষ্টম শ্রেণি", "Class 8"],
   ["ssc", "এসএসসি (৯ম–১০ম)", "SSC (Class 9–10)"], ["hsc", "এইচএসসি", "HSC"], ["admission", "বিশ্ববিদ্যালয় ভর্তি", "University admission"], ["job", "চাকরির পরীক্ষা", "Job exams"],
 ] as const;
+/** Exams under a family level (admin › Syllabus adds their subjects and chapters). */
+const CHILD_LEVELS = {
+  job: [["bcs", "বিসিএস", "BCS"], ["bank-job", "ব্যাংক নিয়োগ", "Bank jobs"], ["primary-teacher", "প্রাথমিক শিক্ষক নিয়োগ", "Primary teacher recruitment"]],
+  admission: [["du-admission", "ঢাকা বিশ্ববিদ্যালয় ভর্তি", "Dhaka University admission"], ["engineering-admission", "প্রকৌশল ভর্তি", "Engineering admission"], ["medical-admission", "মেডিকেল ভর্তি", "Medical admission"]],
+} as const;
 const SUBJECTS = [["bangla", "বাংলা", "Bangla"], ["english", "ইংরেজি", "English"], ["math", "গণিত", "Mathematics"], ["science", "বিজ্ঞান", "Science"], ["bgs", "বাংলাদেশ ও বিশ্বপরিচয়", "Bangladesh & Global Studies"], ["gk", "সাধারণ জ্ঞান", "General knowledge"], ["ict", "তথ্য ও যোগাযোগ প্রযুক্তি", "ICT"]] as const;
 
 async function base() {
@@ -63,6 +68,11 @@ async function base() {
     for (const [sslug, sbn, sen] of SUBJECTS) {
       await db.insert(s.subjects).values({ levelId: lvl.id, slug: sslug, nameBn: sbn, nameEn: sen, sort: j++ }).onConflictDoNothing();
     }
+  }
+  for (const [parent, kids] of Object.entries(CHILD_LEVELS)) {
+    const [p] = await db.select().from(s.levels).where(eq(s.levels.slug, parent));
+    let k = 0;
+    for (const [slug, bn, en] of kids) await db.insert(s.levels).values({ slug, nameBn: bn, nameEn: en, parentId: p.id, sort: k++ }).onConflictDoNothing();
   }
   console.log("✓ base structure");
 }
