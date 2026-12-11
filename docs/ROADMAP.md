@@ -25,7 +25,7 @@ Section 1 below is the 6 Dec picture. Since then (PR #50–#109):
 | 9 Points, badges, e-mail | **Done**; web push **done** | #78, #105, #106 | SPF / DKIM / DMARC DNS (Shuvo) |
 | 10 Plans & entitlements | **Done** (+ pricing page, self-serve trial) | #84, #85, #94 | Payments (Step 19) |
 | 11 Forum, groups, FAQ | **Done** (community shell, groups, moderation hub) | #86, #93 | — |
-| 12 Study hub | **Done** (spaced repetition, question of the day) | #87 | Study planner with exam routines |
+| 12 Study hub | **Done** (spaced repetition, question of the day, study planner: weekly routine with ticks, auto-build, goal countdown, exam routine, .ics calendar) | #87, study-planner | — |
 | 13 Exercises part 2 | Mostly: timeline, find-the-spot, label-the-picture, interactive video (questions at YouTube times), lesson gating (lessons open in order), exercises from bank questions; flashcards cover dialog cards | #88, #115–#117 | H5P import |
 | 14 Quiz engine Pro | Partly: BCS rules, result insights, Random mode (fresh draw per attempt from a pool + attempts per day), exam slots / capacity, competitions (registration with private phone, merit list, verifiable merit + participation certificates), embeddable quizzes (`::quiz[slug]` in posts/lessons + iframe for other sites, server-checked) | #90, #91, #132, #139, #140, embed-quiz | Competition extras (institution quizzes, result PDFs) |
 | 15 Tutors & messaging | **Done**: tutors, tuition posts, private messages (live over DOs), Messenger-style popup | #101–#105, #108 | — |

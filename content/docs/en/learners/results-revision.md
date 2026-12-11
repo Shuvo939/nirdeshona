@@ -2,7 +2,7 @@
 title: Results, revision and saved questions
 description: Reading results, merit lists, revising mistakes, the question of the day and streaks.
 order: 2
-updated: 2026-12-10
+updated: 2026-12-11
 ---
 
 ## Reading your result
@@ -38,3 +38,14 @@ Questions you got wrong and ones you saved go to [Revision](/study/review). They
 ## Question of the day and streaks
 
 [Study](/study) has a new question every day. Answer every day to grow your **streak** — an easy way to keep the habit.
+
+## Study routine
+
+[Study routine](/study/planner) (in **Revision**) is your own weekly timetable.
+
+- **Add a session:** a subject, day, start time and length, with an optional note. Press a session in the week to change or delete it.
+- **Build a routine:** write your subjects (one per line), pick days, the first start time, session length, sessions a day and the break between. The subjects take turns across the week. This replaces your current routine.
+- **Today:** tick each session when you've done it. You see this week's ticks, your day streak and the hours planned a week.
+- **Goal:** write what you're preparing for and the exam date to see the days left.
+- **Exam routine:** exams you booked a time slot for, competitions you registered for, and live exams opening in the next 30 days.
+- **Add to my phone's calendar:** download the `.ics` file and open it. Sessions repeat every week with a reminder 10 minutes before, and exams with a reminder an hour before. Download it again after you change your routine.
