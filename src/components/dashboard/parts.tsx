@@ -9,7 +9,7 @@ import { cn, href } from "@/lib/utils";
 /* Building blocks shared by the dashboard's own pages. */
 
 export function EmptyBox({ children }: { children: ReactNode }) {
-  return <p className="rounded-3xl border border-dashed border-border bg-card p-8 text-center text-sm text-muted-foreground">{children}</p>;
+  return <p className="rounded-3xl bg-card p-8 text-center text-sm text-muted-foreground shadow-soft">{children}</p>;
 }
 
 export type CourseItem = {

@@ -858,4 +858,9 @@ body { --page: var(--canvas); background: var(--page); }
     padding-top: 1.75rem;
     padding-bottom: 2rem;
   }
+  /* Every page's content spans the column and lines up with the hero's text (pages set narrower
+     widths such as max-w-3xl for phones and tablets, where there is no sidebar). */
+  .dash-main > section:first-child ~ div {
+    max-width: 72rem;
+  }
 }

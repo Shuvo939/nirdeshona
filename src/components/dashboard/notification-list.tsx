@@ -93,7 +93,7 @@ export function NotificationList({ items: initial, locale, labels, today }: { it
       </div>
 
       {list.length === 0 ? (
-        <div className="flex flex-col items-center rounded-3xl border border-dashed border-border px-6 py-10 text-center">
+        <div className="flex flex-col items-center rounded-3xl bg-card px-6 py-10 text-center shadow-soft">
           <span className="grid size-12 place-items-center rounded-full bg-muted">
             <Bell className="size-5" />
           </span>

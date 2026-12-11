@@ -37,7 +37,7 @@ export function SavedList({ items: initial, locale, labels }: { items: SavedItem
 
   if (initial.length === 0 && items.length === 0) {
     return (
-      <div className="flex flex-col items-center rounded-3xl border border-dashed border-border px-6 py-12 text-center">
+      <div className="flex flex-col items-center rounded-3xl bg-card px-6 py-12 text-center shadow-soft">
         <span className="grid size-14 place-items-center rounded-full bg-muted">
           <Bookmark className="size-6" />
         </span>
@@ -70,7 +70,7 @@ export function SavedList({ items: initial, locale, labels }: { items: SavedItem
       </div>
 
       {list.length === 0 ? (
-        <p className="rounded-3xl border border-dashed border-border px-5 py-8 text-center text-sm text-muted-foreground">{labels.noMatch}</p>
+        <p className="rounded-3xl bg-card px-5 py-8 text-center text-sm text-muted-foreground shadow-soft">{labels.noMatch}</p>
       ) : (
         <ul className="grid gap-3 sm:grid-cols-2">
           {list.map((a) => (
