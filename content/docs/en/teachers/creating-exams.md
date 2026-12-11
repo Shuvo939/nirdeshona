@@ -42,6 +42,7 @@ Turn a live exam into a competition in **Setup → Competition**, and choose how
 - If you regrade answers, press **Re-rank & update certificates**: places change, but each certificate keeps its ID.
 - **Download CSV** gives every registration with phone, marks, rank and certificate ID.
 - **Results PDF** gives a printable A4 result sheet of every entrant (rank, name, institution, class, marks, certificate number) for notice boards and institutions. It has no phone numbers or e-mails. The public merit list has its own **Download PDF** button.
+- Under the merit list, an **institution ranking** lists institutions with at least 3 entrants by average marks (with entrants, merit certificates and best marks) and has its own PDF. It shows numbers only, never the names of students outside the merit list. Institution names are grouped loosely ("Dhaka College" and "dhaka college." count as one) and shown as most entrants typed them.
 
 ### Institution quiz
 

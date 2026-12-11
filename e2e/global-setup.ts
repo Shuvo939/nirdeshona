@@ -62,11 +62,16 @@ export default async function globalSetup() {
       const people = [
         { user: ACCOUNTS.student.id, name: "তাসনিম জাহান", inst: "রাজশাহী ক্যাডেট কলেজ", score: 9 },
         { user: ACCOUNTS.admin.id, name: "Rahim Uddin", inst: "Dhaka College", score: 7 },
+        // More entrants (participation certificates), so two institutions reach the ranking's minimum of 3.
+        ...[1, 2, 3, 4].map((k) => ({ user: `e2e-entrant-${k}`, name: `Entrant ${k}`, inst: k <= 2 ? "dhaka college." : "রাজশাহী  ক্যাডেট কলেজ", score: 3 + k })),
       ];
+      for (const k of [1, 2, 3, 4]) {
+        await sql`insert into users (id, name, email, email_verified, role) values (${`e2e-entrant-${k}`}, ${`Entrant ${k}`}, ${`e2e-entrant-${k}@example.test`}, true, 'student') on conflict (id) do nothing`;
+      }
       for (const [i, p] of people.entries()) {
         await sql`insert into competition_entries (exam_id, user_id, full_name, phone, institution) values (${comp.id}, ${p.user}, ${p.name}, '01700000000', ${p.inst})`;
         await sql`insert into competition_certificates (serial, exam_id, user_id, kind, rank, of, score, max_score, name_on_certificate, institution, exam_title)
-          values (${`NC-E2E-${randomBytes(4).toString("hex").toUpperCase()}`}, ${comp.id}, ${p.user}, 'merit', ${i + 1}, 2, ${p.score}, 10, ${p.name}, ${p.inst}, 'ই-টু-ই বিজ্ঞান অলিম্পিয়াড')`;
+          values (${`NC-E2E-${randomBytes(4).toString("hex").toUpperCase()}`}, ${comp.id}, ${p.user}, ${i < 2 ? "merit" : "participation"}, ${i + 1}, ${people.length}, ${p.score}, 10, ${p.name}, ${p.inst}, 'ই-টু-ই বিজ্ঞান অলিম্পিয়াড')`;
       }
     }
 

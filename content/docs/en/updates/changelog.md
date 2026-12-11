@@ -8,7 +8,7 @@ updated: 2026-12-11
 ## December 2026
 
 ### Institution quizzes
-Teachers can run a competition just for their school, college or coaching class: it stays out of the public lists, and students join with a 6-character code from **Exams → Have a code? Join a quiz**. Merit lists, certificates and result PDFs work as usual. [Details](/docs/teachers/creating-exams)
+Teachers can run a competition just for their school, college or coaching class: it stays out of the public lists, and students join with a 6-character code from **Exams → Have a code? Join a quiz**. Merit lists, certificates and result PDFs work as usual. Every competition's merit list now also ranks institutions by their entrants' average marks. [Details](/docs/teachers/creating-exams)
 
 ### Competition result PDFs
 A competition's merit list can now be downloaded as a PDF from its public page, and organisers get a full A4 result sheet of every entrant — ready to print or send to schools, with no phone numbers. [Details](/docs/teachers/creating-exams)
