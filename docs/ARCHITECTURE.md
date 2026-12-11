@@ -111,7 +111,8 @@ src/lib/ai/                  provider layer with fallback
 src/lib/email/               provider layer (Resend; more providers plug in here), English-only template (detail/list cards), idempotent log
 src/lib/storage/             r2.ts (only R2 caller), url.ts (public URLs)
 src/lib/content/queries.ts   read queries for public pages
-src/app/[lang]/admin/        staff panel (articles, categories, documents, quotes, questions, exams, review, users, activity)
+src/app/[lang]/(admin)/admin/ staff panel with its own shell (header with Jump to / New, grouped sidebar from
+                             components/admin/admin-sections.ts, footer); articles, questions, exams, review, users …
 src/app/actions/             server actions (account, content, exams, users)
 src/app/api/upload, media    uploads into R2 and the media fallback route
 src/lib/captcha.ts           signed one-time arithmetic captcha (sign-up, password reset)
