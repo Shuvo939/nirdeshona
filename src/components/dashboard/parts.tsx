@@ -118,7 +118,7 @@ export function StatCard({ icon, label, value, tint }: { icon: ReactNode; label:
       <span className={cn("grid size-11 shrink-0 place-items-center rounded-2xl", tint)}>{icon}</span>
       <span className="min-w-0">
         <span className="block font-display text-2xl leading-none tabular-nums">{value}</span>
-        <span className="mt-1 block truncate text-xs text-muted-foreground sm:text-sm">{label}</span>
+        <span className="mt-1 line-clamp-2 block text-xs leading-snug text-muted-foreground sm:text-sm">{label}</span>
       </span>
     </div>
   );

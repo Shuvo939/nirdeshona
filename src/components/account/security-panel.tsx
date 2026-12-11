@@ -1,6 +1,6 @@
 "use client";
 
-import { Download, Laptop, LogOut, Pencil, ShieldCheck, Smartphone, Trash2, UserRound } from "lucide-react";
+import { Download, Laptop, LogOut, Pencil, ShieldCheck, Smartphone, Trash2, UserRound, Users } from "lucide-react";
 import Link from "@/components/ui/link";
 import { useActionState, useState, useTransition } from "react";
 
@@ -47,7 +47,7 @@ export function SecurityPanel({
       <section className={box}>
         <div className="flex items-start justify-between gap-3">
           <h2 className="flex items-center gap-2 text-lg font-semibold text-brand-deep">
-            <UserRound className="size-5 text-primary" /> {t.interestsTitle}
+            <span className="tint-violet grid size-9 shrink-0 place-items-center rounded-xl"><UserRound className="size-[18px]" /></span> {t.interestsTitle}
           </h2>
           <Link href={about.editHref} className="inline-flex items-center gap-1.5 rounded-full border border-border px-3 py-1.5 text-sm font-semibold">
             <Pencil className="size-3.5" /> {t.interestsEdit}
@@ -67,7 +67,7 @@ export function SecurityPanel({
 
       <section className={box}>
         <h2 className="flex items-center gap-2 text-lg font-semibold text-brand-deep">
-          <ShieldCheck className="size-5 text-primary" /> {t.title}
+          <span className="tint-green grid size-9 shrink-0 place-items-center rounded-xl"><ShieldCheck className="size-[18px]" /></span> {t.title}
         </h2>
         <p className="mt-1 text-sm text-muted-foreground">{t.text}</p>
         <ul className="mt-4 flex flex-col divide-y divide-border">
@@ -132,7 +132,7 @@ export function SecurityPanel({
 
       <section className={box}>
         <h2 className="flex items-center gap-2 text-lg font-semibold text-brand-deep">
-          <Download className="size-5 text-primary" /> {t.dataTitle}
+          <span className="tint-teal grid size-9 shrink-0 place-items-center rounded-xl"><Download className="size-[18px]" /></span> {t.dataTitle}
         </h2>
         <p className="mt-1 text-sm text-muted-foreground">{t.dataText}</p>
         <a href="/api/account/export" download className="mt-4 inline-flex items-center gap-2 rounded-full border border-border px-4 py-2.5 text-sm font-semibold">
@@ -149,7 +149,9 @@ function GuardianForm({ t, initial }: { t: T; initial: string }) {
   const [state, action, pending] = useActionState(saveGuardian, null);
   return (
     <form action={action} className={box}>
-      <h2 className="text-lg font-semibold text-brand-deep">{t.guardianTitle}</h2>
+      <h2 className="flex items-center gap-2 text-lg font-semibold text-brand-deep">
+        <span className="tint-blue grid size-9 shrink-0 place-items-center rounded-xl"><Users className="size-[18px]" /></span> {t.guardianTitle}
+      </h2>
       <p className="mt-1 text-sm text-muted-foreground">{t.guardianText}</p>
       <div className="mt-4 flex flex-col gap-2 sm:flex-row">
         <input name="guardianEmail" type="email" defaultValue={initial} autoComplete="off" className={fieldClass} placeholder="parent@example.com" />
