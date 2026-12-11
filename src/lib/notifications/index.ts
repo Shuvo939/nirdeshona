@@ -1,6 +1,6 @@
 import "server-only";
 
-import { and, desc, eq, gte, inArray, isNull, sql } from "drizzle-orm";
+import { and, count, desc, eq, gte, inArray, isNull, sql } from "drizzle-orm";
 
 import { db } from "@/lib/db";
 import { courses, enrollments, notificationPrefs, notifications, userPoints, users } from "@/lib/db/schema";
@@ -55,7 +55,7 @@ const settingsHref = (locale: string) => `${site()}/${locale === "en" ? "en" : "
 export async function emailNotification(
   userId: string,
   prefs: Prefs,
-  n: { id?: string; kind: string; title: string; body?: string | null; href?: string | null },
+  n: { id?: string; kind: string; title: string; body?: string | null; href?: string | null; email?: { title: string; body?: string | null } },
 ): Promise<void> {
   if (!wants(prefs, n.kind, "email")) return;
   const [u] = await db
@@ -63,21 +63,45 @@ export async function emailNotification(
     .from(users)
     .where(eq(users.id, userId));
   if (!u?.email || !u.verified || u.banned) return;
-  const bn = u.locale !== "en";
+  // The page the button opens keeps the person's language; the e-mail itself is English.
+  const lang = u.locale === "en" ? "en" : "bn";
   const scope = (n.kind === "reminder" ? "reminders" : ["comment_reply", "result_ready", "message", "system"].includes(n.kind) ? n.kind : "system") as UnsubScope;
+  const title = n.email?.title ?? n.title;
+  const body = n.email ? n.email.body : n.body;
   await queueEmail({
     to: u.email,
     template: `notify:${n.kind}`,
     priority: n.kind === "result_ready" || n.kind === "message" ? "normal" : "low",
     idempotencyKey: n.id ? `notify:${n.id}` : undefined,
-    subject: n.title,
-    heading: n.title,
-    body: n.body || (bn ? "নির্দেশনায় আপনার জন্য নতুন খবর আছে।" : "There is something new for you on Nirdeshona."),
-    cta: n.href ? { label: bn ? "দেখুন" : "Open", url: `${site()}/${bn ? "bn" : "en"}${n.href}` } : undefined,
-    footnote: bn ? `কোন ই-মেইল পাবেন তা বদলাতে: ${settingsHref("bn")}` : `Choose which e-mails you get: ${settingsHref("en")}`,
+    subject: title,
+    eyebrow: EYEBROW[n.kind] ?? "Notification",
+    heading: title,
+    body: body || "There is something new for you on Nirdeshona.",
+    cta: n.href ? { label: CTA[n.kind] ?? "Open Nirdeshona", url: `${site()}/${lang}${n.href}` } : undefined,
+    footnote: `You can choose which e-mails you get in your notification settings: ${settingsHref("en")}`,
     unsubscribeUrl: await unsubscribeUrl(userId, scope),
   });
 }
+
+/** "3 replies to your comments" — the bell's own titles may be Bengali, so the digest counts by kind. */
+export function digestLine(kind: string, n: number): string {
+  const one = n === 1;
+  switch (kind) {
+    case "comment_reply":
+      return one ? "1 reply to your comments or questions" : `${n} replies to your comments or questions`;
+    case "result_ready":
+      return one ? "1 exam result is ready" : `${n} exam results are ready`;
+    case "reminder":
+      return one ? "1 study reminder" : `${n} study reminders`;
+    case "message":
+      return one ? "1 new message" : `${n} new messages`;
+    default:
+      return one ? "1 update from Nirdeshona" : `${n} updates from Nirdeshona`;
+  }
+}
+
+const EYEBROW: Record<string, string> = { comment_reply: "New reply", result_ready: "Exam result", system: "Notification", reminder: "Study reminder", message: "New message" };
+const CTA: Record<string, string> = { comment_reply: "View the reply", result_ready: "See your result", system: "Open Nirdeshona", reminder: "Continue learning", message: "Open the message" };
 
 // --- Digest -----------------------------------------------------------------------------------
 
@@ -119,30 +143,32 @@ export async function runDigests(now = new Date()): Promise<{ sent: number }> {
   for (const r of due) {
     const from = r.last && r.last > since ? r.last : r.digest === "daily" ? new Date(now.getTime() - 86_400_000) : since;
     const items = await db
-      .select({ title: notifications.title })
+      .select({ kind: notifications.kind, n: count() })
       .from(notifications)
       .where(and(eq(notifications.userId, r.id), isNull(notifications.readAt), gte(notifications.createdAt, from)))
-      .orderBy(desc(notifications.createdAt))
-      .limit(6);
+      .groupBy(notifications.kind);
     // Claim the slot first so a retried run never mails twice.
     await db
       .insert(notificationPrefs)
       .values({ userId: r.id, lastDigestAt: now })
       .onConflictDoUpdate({ target: notificationPrefs.userId, set: { lastDigestAt: now } });
     if (items.length === 0) continue;
-    const bn = r.locale !== "en";
-    const list = items.map((i) => `• ${i.title}`).join("\n");
-    const points = r.week ? (bn ? `\n\nএই সপ্তাহে আপনি ${r.week.toLocaleString("bn-BD")} পয়েন্ট পেয়েছেন।` : `\n\nYou earned ${r.week} points this week.`) : "";
+    const total = items.reduce((a, i) => a + i.n, 0);
+    const lang = r.locale === "en" ? "en" : "bn";
+    const daily = r.digest === "daily";
     await queueEmail({
       to: r.email,
       template: `digest:${r.digest}`,
       priority: "low",
       idempotencyKey: `digest:${r.id}:${now.toISOString().slice(0, 10)}`,
-      subject: bn ? (r.digest === "daily" ? "আজকের সারসংক্ষেপ · নির্দেশনা" : "সাপ্তাহিক সারসংক্ষেপ · নির্দেশনা") : r.digest === "daily" ? "Your daily summary · Nirdeshona" : "Your weekly summary · Nirdeshona",
-      heading: bn ? "আপনার জন্য যা অপেক্ষা করছে" : "What's waiting for you",
-      body: `${bn ? "আপনি এগুলো এখনো দেখেননি:" : "You haven't seen these yet:"}\n${list}${points}`,
-      cta: { label: bn ? "নোটিফিকেশন দেখুন" : "Open notifications", url: `${site()}/${bn ? "bn" : "en"}/dashboard/notifications` },
-      footnote: bn ? `সারসংক্ষেপ কতবার পাবেন তা বদলাতে: ${settingsHref("bn")}` : `Change how often you get this: ${settingsHref("en")}`,
+      subject: daily ? "Your daily summary from Nirdeshona" : "Your weekly summary from Nirdeshona",
+      eyebrow: daily ? "Daily summary" : "Weekly summary",
+      heading: "Here's what's waiting for you",
+      body: `You have ${total === 1 ? "an update" : `${total} updates`} you haven't seen yet.`,
+      items: items.map((i) => digestLine(i.kind, i.n)),
+      details: r.week ? [{ label: "Points this week", value: r.week.toLocaleString("en-US") }] : undefined,
+      cta: { label: "Open notifications", url: `${site()}/${lang}/dashboard/notifications` },
+      footnote: `Change how often you get this summary: ${settingsHref("en")}`,
       unsubscribeUrl: await unsubscribeUrl(r.id, "digest"),
     });
     sent++;
@@ -186,6 +212,7 @@ export async function runReminders(now = new Date()): Promise<{ sent: number }> 
       kind: "reminder",
       title: bn ? `আজ একটু পড়বেন? “${c.title}” চালিয়ে যান` : `Time to study? Continue “${c.title}”`,
       body: bn ? "প্রতিদিন অল্প অল্প পড়লেই কোর্স শেষ হয়।" : "A little every day is how courses get finished.",
+      email: { title: `Time to study? Continue “${c.title}”`, body: "A little every day is how courses get finished. Pick up where you left off." },
       href: `/courses/${c.slug}`,
     });
     sent++;

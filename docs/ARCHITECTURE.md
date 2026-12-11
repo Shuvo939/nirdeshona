@@ -109,7 +109,7 @@ src/lib/exam/                service.ts (start/save/submit/grade/maintenance), v
 src/lib/institutions/        schools/coaching centres: create, join by student/teacher code, members, linked quizzes, results
 src/lib/grading/             rules.ts (deterministic), ai-grader.ts (prompt + validation), normalize.ts (Bangla-aware)
 src/lib/ai/                  provider layer with fallback
-src/lib/email/               provider layer (Resend; more providers plug in here), template, idempotent log
+src/lib/email/               provider layer (Resend; more providers plug in here), English-only template (detail/list cards), idempotent log
 src/lib/storage/             r2.ts (only R2 caller), url.ts (public URLs)
 src/lib/content/queries.ts   read queries for public pages
 src/app/[lang]/(admin)/admin/ staff panel with its own shell (header with Jump to / New, grouped sidebar from

@@ -294,6 +294,10 @@ export async function addAnswer(user: { id: string; name: string; staff: boolean
       kind: "comment_reply",
       title: f.u === t.authorId ? (locale === "en" ? `${who} answered your question` : `${who} আপনার প্রশ্নের উত্তর দিয়েছেন`) : locale === "en" ? `New answer: ${t.title}` : `নতুন উত্তর: ${t.title}`,
       body: `${t.title ?? ""}: ${excerpt(body, 140)}`,
+      email: {
+        title: f.u === t.authorId ? `${anonymous ? "Someone" : user.name} answered your question` : `New answer to a question you follow`,
+        body: `${t.title ? `“${t.title}”\n\n` : ""}${excerpt(body, 280)}`,
+      },
       href: `${threadHref(t)}#answer-${row.id}`,
     });
   }
@@ -344,6 +348,7 @@ export async function acceptAnswer(user: { id: string; name: string; staff: bool
       kind: "comment_reply",
       title: locale === "en" ? "Your answer was marked the best answer 🎉" : "আপনার উত্তর সেরা উত্তর হিসেবে বাছাই হয়েছে 🎉",
       body: t.title,
+      email: { title: "Your answer was marked the best answer", body: `${t.title ? `On “${t.title}”. ` : ""}Thank you for helping — it now shows at the top of the thread.` },
       href: `${threadHref(t)}#answer-${answerId}`,
     });
   }

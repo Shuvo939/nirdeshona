@@ -508,6 +508,7 @@ export async function recomputeAttempt(attemptId: string) {
       kind: "result_ready",
       title: en ? "Your answers have been graded" : "আপনার উত্তরের মূল্যায়ন সম্পন্ন হয়েছে",
       body: exam?.title ?? null,
+      email: { title: "Your exam result is ready", body: `${exam?.title ? `“${exam.title}” has been graded.` : "Your answers have been graded."} Open your result to see your marks and the feedback on each answer.` },
       href: `/exams/attempt/${attemptId}`,
     });
   }

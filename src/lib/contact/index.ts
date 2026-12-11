@@ -62,10 +62,16 @@ export async function submitContact(input: ContactInput, meta: { userId: string 
     const site = env("NEXT_PUBLIC_SITE_URL") ?? "https://nirdeshona.com";
     await queueEmail({
       to: notify,
-      subject: `নতুন বার্তা (${input.topic}): ${input.name}`,
-      heading: "যোগাযোগ ফর্মে নতুন বার্তা",
-      body: `${input.name} <${input.email}>\n\n${input.message}${input.pageUrl ? `\n\nপাতা: ${site}${input.pageUrl}` : ""}`,
-      cta: { label: "ইনবক্সে দেখুন", url: `${site}/en/admin/inbox` },
+      subject: `New contact message (${input.topic}) from ${input.name}`,
+      eyebrow: "Contact form",
+      heading: "New message from the contact form",
+      body: input.message,
+      details: [
+        { label: "From", value: `${input.name} <${input.email}>` },
+        { label: "Topic", value: input.topic },
+        ...(input.pageUrl ? [{ label: "Page", value: `${site}${input.pageUrl}` }] : []),
+      ],
+      cta: { label: "Open the inbox", url: `${site}/en/admin/inbox` },
       template: "contact",
       priority: "low",
       idempotencyKey: `contact-${row.id}`,

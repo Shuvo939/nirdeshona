@@ -7,13 +7,17 @@ const Body = z.object({
   to: z.email(),
   subject: z.string().min(1),
   heading: z.string(),
+  eyebrow: z.string().optional(),
   body: z.string(),
+  details: z.array(z.object({ label: z.string(), value: z.string() })).max(12).optional(),
+  items: z.array(z.string()).max(20).optional(),
   cta: z.object({ label: z.string(), url: z.url() }).optional(),
   code: z.string().optional(),
   footnote: z.string().optional(),
   template: z.string().optional(),
   priority: z.enum(["critical", "high", "normal", "low"]).optional(),
   idempotencyKey: z.string().min(8),
+  unsubscribeUrl: z.url().optional(),
 });
 
 // Email queue consumer.

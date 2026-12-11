@@ -238,6 +238,10 @@ export async function reviewWriterApplication(_p: ActionState, form: FormData): 
     kind: "system",
     title: decision === "approve" ? (bn ? "আপনি এখন নির্দেশনার লেখক! লেখা শুরু করুন।" : "You're now a Nirdeshona writer — start writing!") : bn ? "লেখক আবেদনের উত্তর এসেছে" : "Your writer application was answered",
     body: note,
+    email: {
+      title: decision === "approve" ? "You're now a Nirdeshona writer — start writing!" : "Your writer application was answered",
+      body: note || (decision === "approve" ? "Your application was approved. You can now write and submit posts for review." : "An editor reviewed your writer application."),
+    },
     href: "/write",
   });
   await logActivity(user.id, decision === "approve" ? "writer.approve" : "writer.reject", { type: "user", id: app.userId }, { application: id });
@@ -298,6 +302,10 @@ export async function reviewBlogPost(_p: ActionState, form: FormData): Promise<A
           ? bn ? `আপনার লেখা প্রকাশিত হয়েছে: ${post.article.title}` : `Your post is live: ${post.article.title}`
           : bn ? `সম্পাদক আপনার লেখায় পরিবর্তন চেয়েছেন: ${post.article.title}` : `An editor asked for changes: ${post.article.title}`,
       body: note,
+      email: {
+        title: decision === "publish" ? `Your post is live: ${post.article.title}` : `An editor asked for changes: ${post.article.title}`,
+        body: note || (decision === "publish" ? "Your post has been published. Share it with your readers." : "Open the post to see what to change, then submit it again."),
+      },
       href: decision === "publish" ? `/blog/${catSlug}/${post.article.slug}` : `/write/${id}`,
     });
   }

@@ -215,6 +215,7 @@ export async function upsertReview(
       kind: "system",
       title: locale === "bn" ? `আপনার টিউটর প্রোফাইলে নতুন রিভিউ: ${"★".repeat(input.rating)}` : `New review on your tutor profile: ${"★".repeat(input.rating)}`,
       body: input.body.slice(0, 140) || null,
+      email: { title: `New ${input.rating}-star review on your tutor profile`, body: input.body.slice(0, 280) || null },
       href: `/tutors/${code}`,
     });
   return { ok: true };
@@ -299,7 +300,15 @@ export async function setTutorStatus(userId: string, staffId: string, to: TutorS
         : to === "suspended"
           ? bn ? "আপনার টিউটর প্রোফাইল সাময়িকভাবে বন্ধ করা হয়েছে।" : "Your tutor profile has been suspended."
           : bn ? "আপনার টিউটর প্রোফাইল আবার যাচাইয়ের অপেক্ষায়।" : "Your tutor profile is waiting for review again.";
-  await notify(userId, { kind: "system", title, body: reason, href: `/tutors/${row.code}` });
+  const titleEn =
+    to === "verified"
+      ? "Congratulations! Your tutor profile is verified."
+      : to === "rejected"
+        ? "Your tutor application wasn't approved."
+        : to === "suspended"
+          ? "Your tutor profile has been suspended."
+          : "Your tutor profile is waiting for review again.";
+  await notify(userId, { kind: "system", title, body: reason, href: `/tutors/${row.code}`, email: { title: titleEn, body: reason } });
   return row;
 }
 
