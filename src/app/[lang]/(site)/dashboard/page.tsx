@@ -30,11 +30,11 @@ export const metadata: Metadata = { robots: { index: false } };
 
 function Stat({ icon, label, value, tint }: { icon: ReactNode; label: string; value: string; tint: string }) {
   return (
-    <div className="flex items-center gap-3 bg-card p-4 sm:p-5">
+    <div className="flex items-center gap-3 rounded-2xl bg-card p-4 shadow-soft">
       <span className={`grid size-11 shrink-0 place-items-center rounded-2xl ${tint}`}>{icon}</span>
       <span className="min-w-0">
-        <span className="block font-display text-2xl leading-none text-brand-deep">{value}</span>
-        <span className="mt-1 block truncate text-sm text-muted-foreground">{label}</span>
+        <span className="block font-display text-2xl leading-none">{value}</span>
+        <span className="mt-1 block truncate text-xs text-muted-foreground sm:text-sm">{label}</span>
       </span>
     </div>
   );
@@ -64,7 +64,6 @@ export default async function Dashboard({ params }: PageProps<"/[lang]/dashboard
   const now = requestTime();
   const D = t.dashboard;
   const certs = courses.filter((c) => c.serial);
-  const inProgress = courses.filter((c) => !c.completedAt).length;
 
   // Personalisation from onboarding: chosen sections, class, and what's half done.
   const interests = profile?.interests ?? [];
@@ -93,6 +92,21 @@ export default async function Dashboard({ params }: PageProps<"/[lang]/dashboard
   const avg = percents.length ? Math.round(percents.reduce((x, y) => x + y, 0) / percents.length) : null;
   const best = percents.length ? Math.max(...percents) : null;
 
+  const H = D.home;
+  const seeAll = (to: string) => (
+    <Link href={href(locale, to)} className="shrink-0 text-sm font-semibold text-muted-foreground hover:text-foreground">
+      {D.pages.seeAll} →
+    </Link>
+  );
+  const quick = [
+    [ClipboardCheck, D.actions.exam, "/exams", "tint-violet"],
+    [Shuffle, D.actions.practice, "/exams/practice", "tint-blue"],
+    [GraduationCap, D.actions.courses, "/courses", "tint-green"],
+    [Bookmark, D.actions.savedQ, "/exams/saved", "tint-amber"],
+    [ShieldCheck, D.actions.security, "/account#security", "tint-teal"],
+    [LifeBuoy, D.actions.help, "/help", "tint-rose"],
+  ] as const;
+
   return (
     <>
       <PageHero
@@ -100,27 +114,143 @@ export default async function Dashboard({ params }: PageProps<"/[lang]/dashboard
         text={t.dashboard.title}
         crumbs={[{ label: t.nav.home, href: href(locale, "/") }, { label: t.nav.dashboard }]}
       >
-        <Link href={href(locale, "/account")} className="mt-5 inline-flex items-center gap-2 rounded-full border border-border bg-card px-4 py-2 text-sm font-semibold shadow-soft">
-          <UserRound className="size-4 text-primary" /> {t.dashboard.editProfile}
-        </Link>
+        <div className="mt-5 flex flex-wrap items-center gap-2">
+          <Link href={href(locale, "/exams")} className="inline-flex items-center gap-2 rounded-full bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground shadow-soft">
+            <ClipboardCheck className="size-4" /> {D.actions.exam}
+          </Link>
+          <Link href={href(locale, "/account")} className="inline-flex items-center gap-2 rounded-full border border-border bg-card px-4 py-2 text-sm font-semibold shadow-soft">
+            <UserRound className="size-4" /> {t.dashboard.editProfile}
+          </Link>
+          {(practice?.streak ?? 0) > 0 && (
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-accent-soft px-3 py-2 text-sm font-semibold text-accent">
+              <Flame className="size-4" /> {formatNumber(practice?.streak ?? 0, locale)} {H.streakDays}
+            </span>
+          )}
+        </div>
       </PageHero>
 
-      <div className="mx-auto flex max-w-5xl flex-col gap-10 px-4">
+      <div className="mx-auto flex max-w-6xl flex-col gap-8 px-4">
+        {!profile?.accountType && (
+          <Link
+            href={`/${locale}/welcome?edit&next=${encodeURIComponent(`/${locale}/dashboard`)}`}
+            className="flex items-center gap-4 rounded-3xl bg-card p-4 shadow-soft transition hover:shadow-hover sm:p-5"
+          >
+            <span className="grid size-11 shrink-0 place-items-center rounded-2xl bg-primary text-primary-foreground">
+              <Sparkles className="size-5" />
+            </span>
+            <span className="min-w-0 flex-1 text-sm font-medium">{t.onboarding.banner}</span>
+            <span className="shrink-0 rounded-full bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground">{t.onboarding.bannerCta}</span>
+          </Link>
+        )}
+
+        {/* ── Pick up where you left off, and how complete the profile is. */}
+        <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_19rem]">
+          <section className="rounded-3xl bg-card p-5 shadow-soft sm:p-6">
+            <h2 className="text-lg font-semibold">{t.dashboard.continueTitle}</h2>
+            {openExam || openCourse ? (
+              <div className="mt-4 flex flex-col gap-2.5">
+                {openExam && (
+                  <Link href={href(locale, `/exams/attempt/${openExam.attempt.id}`)} className="group flex items-center gap-3 rounded-2xl bg-danger-soft/60 p-3.5 transition hover:bg-danger-soft">
+                    <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-card text-danger">
+                      <Hourglass className="size-5" />
+                    </span>
+                    <span className="min-w-0 flex-1">
+                      <span className="block text-xs font-semibold text-danger">{t.dashboard.continueExam}</span>
+                      <span className="block truncate font-semibold">{openExam.title}</span>
+                    </span>
+                    <ChevronRight className="size-5 shrink-0 text-muted-foreground transition group-hover:translate-x-0.5" />
+                  </Link>
+                )}
+                {openCourse && (
+                  <Link
+                    href={href(locale, openCourse.lastLessonId ? `/courses/${openCourse.slug}/learn/${openCourse.lastLessonId}` : `/courses/${openCourse.slug}`)}
+                    className="group flex items-center gap-3 rounded-2xl bg-muted/70 p-3.5 transition hover:bg-muted"
+                  >
+                    <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-card text-primary">
+                      <PlayCircle className="size-5" />
+                    </span>
+                    <span className="min-w-0 flex-1">
+                      <span className="block truncate font-semibold">{openCourse.title}</span>
+                      <span className="mt-1.5 flex items-center gap-2 text-xs text-muted-foreground">
+                        <span className="h-1.5 flex-1 overflow-hidden rounded-full bg-card">
+                          <span className="block h-full rounded-full bg-primary" style={{ width: `${Math.round((openCourse.done / openCourse.total) * 100)}%` }} />
+                        </span>
+                        {formatNumber(Math.round((openCourse.done / openCourse.total) * 100), locale)}%
+                      </span>
+                    </span>
+                    <ChevronRight className="size-5 shrink-0 text-muted-foreground transition group-hover:translate-x-0.5" />
+                  </Link>
+                )}
+              </div>
+            ) : (
+              <div className="mt-3">
+                <p className="font-semibold">{H.startTitle}</p>
+                <p className="mt-1 text-sm text-muted-foreground">{H.startText}</p>
+                <div className="mt-4 flex flex-wrap gap-2">
+                  <Link href={href(locale, "/exams")} className="inline-flex items-center gap-1.5 rounded-full bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground">
+                    <ClipboardCheck className="size-4" /> {D.actions.exam}
+                  </Link>
+                  <Link href={href(locale, "/exams/practice")} className="inline-flex items-center gap-1.5 rounded-full border border-border px-4 py-2 text-sm font-semibold">
+                    <Shuffle className="size-4" /> {D.actions.practice}
+                  </Link>
+                </div>
+              </div>
+            )}
+          </section>
+
+          <section className="flex flex-col rounded-3xl bg-card p-5 shadow-soft sm:p-6">
+            <div className="flex items-center gap-4">
+              <svg viewBox="0 0 36 36" className="size-16 shrink-0 -rotate-90" aria-hidden>
+                <circle cx="18" cy="18" r="15.5" fill="none" stroke="var(--muted)" strokeWidth="3.5" />
+                {completeness > 0 && <circle
+                  cx="18"
+                  cy="18"
+                  r="15.5"
+                  fill="none"
+                  stroke={completeness === 100 ? "var(--success)" : "var(--primary)"}
+                  strokeWidth="3.5"
+                  strokeLinecap="round"
+                  strokeDasharray={`${(completeness / 100) * 97.4} 97.4`}
+                />}
+              </svg>
+              <div className="min-w-0">
+                <p className="font-display text-2xl leading-none">{formatNumber(completeness, locale)}%</p>
+                <h2 className="mt-1 text-sm font-semibold text-muted-foreground">{t.dashboard.complete}</h2>
+              </div>
+            </div>
+            {completeness < 100 ? (
+              <div className="mt-4 flex flex-wrap gap-1.5">
+                {checks
+                  .filter(([, ok]) => !ok)
+                  .map(([k]) => (
+                    <Link
+                      key={k}
+                      href={k === "interests" ? `/${locale}/welcome?edit&next=${encodeURIComponent(`/${locale}/dashboard`)}` : href(locale, "/account")}
+                      className="rounded-full border border-dashed border-border px-2.5 py-1 text-xs font-medium hover:bg-muted"
+                    >
+                      + {t.dashboard.fields[k]}
+                    </Link>
+                  ))}
+              </div>
+            ) : (
+              <p className="mt-3 text-sm text-success">{t.dashboard.completeDone}</p>
+            )}
+          </section>
+        </div>
+
+        {/* ── At a glance + shortcuts. */}
         <section>
-          <h2 className="mb-3 text-lg font-semibold">{D.quick}</h2>
-          <div className="grid grid-cols-3 gap-2 sm:grid-cols-6">
-            {(
-              [
-                [ClipboardCheck, D.actions.exam, "/exams"],
-                [Shuffle, D.actions.practice, "/exams/practice"],
-                [GraduationCap, D.actions.courses, "/courses"],
-                [Bookmark, D.actions.savedQ, "/exams/saved"],
-                [ShieldCheck, D.actions.security, "/account#security"],
-                [LifeBuoy, D.actions.help, "/help"],
-              ] as const
-            ).map(([Ico, label, to]) => (
-              <Link key={to} href={href(locale, to)} className="group flex flex-col items-center gap-2 rounded-2xl border border-border bg-card px-2 py-3.5 text-center text-xs font-semibold transition hover:bg-muted sm:text-sm">
-                <span className="grid size-10 place-items-center rounded-xl bg-muted transition group-hover:bg-primary group-hover:text-primary-foreground">
+          <h2 className="mb-3 text-lg font-semibold">{H.glance}</h2>
+          <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+            <Stat tint="tint-violet" icon={<ClipboardCheck className="size-5" />} label={t.dashboard.taken} value={formatNumber(attempts.length, locale)} />
+            <Stat tint="tint-blue" icon={<Percent className="size-5" />} label={t.dashboard.average} value={avg === null ? "—" : `${formatNumber(avg, locale)}%`} />
+            <Stat tint="tint-amber" icon={<Medal className="size-5" />} label={t.dashboard.best} value={best === null ? "—" : `${formatNumber(best, locale)}%`} />
+            <Stat tint="tint-rose" icon={<Flame className="size-5" />} label={t.exams.streak} value={formatNumber(practice?.streak ?? 0, locale)} />
+          </div>
+          <div className="mt-3 grid grid-cols-3 gap-2 sm:grid-cols-6">
+            {quick.map(([Ico, label, to, tint]) => (
+              <Link key={to} href={href(locale, to)} className="group flex flex-col items-center gap-2 rounded-2xl bg-card px-1.5 py-3 text-center text-xs font-semibold shadow-soft transition hover:shadow-hover">
+                <span className={cn("grid size-10 place-items-center rounded-xl transition group-hover:scale-105", tint)}>
                   <Ico className="size-[18px]" />
                 </span>
                 <span className="leading-tight">{label}</span>
@@ -129,128 +259,10 @@ export default async function Dashboard({ params }: PageProps<"/[lang]/dashboard
           </div>
         </section>
 
-        {!profile?.accountType && (
-          <Link
-            href={`/${locale}/welcome?edit&next=${encodeURIComponent(`/${locale}/dashboard`)}`}
-            className="flex items-center gap-4 rounded-3xl border border-primary/30 bg-secondary p-4 shadow-soft transition sm:p-5"
-          >
-            <span className="grid size-11 shrink-0 place-items-center rounded-2xl bg-primary text-primary-foreground">
-              <Sparkles className="size-5" />
-            </span>
-            <span className="min-w-0 flex-1 text-sm font-medium text-brand-deep">{t.onboarding.banner}</span>
-            <span className="shrink-0 rounded-full bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground">{t.onboarding.bannerCta}</span>
-          </Link>
-        )}
-
-        <div className="grid gap-4 lg:grid-cols-2">
-          <section className="rounded-3xl border border-border bg-card p-5 shadow-soft sm:p-6">
-            <div className="flex items-center justify-between gap-3">
-              <h2 className="text-lg font-semibold text-brand-deep">{t.dashboard.complete}</h2>
-              <span className="font-display text-2xl text-primary">{formatNumber(completeness, locale)}%</span>
-            </div>
-            <div className="mt-3 h-2 overflow-hidden rounded-full bg-muted">
-              <span className="block h-full rounded-full bg-primary transition-all" style={{ width: `${completeness}%` }} />
-            </div>
-            {completeness < 100 ? (
-              <>
-                <p className="mt-3 text-sm text-muted-foreground">{t.dashboard.completeHint}</p>
-                <div className="mt-3 flex flex-wrap gap-2">
-                  {checks
-                    .filter(([, ok]) => !ok)
-                    .map(([k]) => (
-                      <Link
-                        key={k}
-                        href={k === "interests" ? `/${locale}/welcome?edit&next=${encodeURIComponent(`/${locale}/dashboard`)}` : href(locale, "/account")}
-                        className="rounded-full border border-dashed border-primary/40 px-3 py-1 text-sm font-medium text-primary hover:bg-secondary"
-                      >
-                        + {t.dashboard.fields[k]}
-                      </Link>
-                    ))}
-                </div>
-              </>
-            ) : (
-              <p className="mt-3 text-sm text-success">{t.dashboard.completeDone}</p>
-            )}
-          </section>
-
-          <section className="rounded-3xl border border-border bg-card p-5 shadow-soft sm:p-6">
-            <h2 className="text-lg font-semibold text-brand-deep">{t.dashboard.continueTitle}</h2>
-            <div className="mt-3 flex flex-col gap-2">
-              {openExam && (
-                <Link href={href(locale, `/exams/attempt/${openExam.attempt.id}`)} className="group flex items-center gap-3 rounded-2xl bg-danger-soft/60 p-3 transition hover:bg-danger-soft">
-                  <Hourglass className="size-5 shrink-0 text-danger" />
-                  <span className="min-w-0 flex-1">
-                    <span className="block text-xs font-semibold text-danger">{t.dashboard.continueExam}</span>
-                    <span className="block truncate font-semibold">{openExam.title}</span>
-                  </span>
-                  <ChevronRight className="size-5 shrink-0 text-muted-foreground transition group-hover:translate-x-0.5" />
-                </Link>
-              )}
-              {openCourse && (
-                <Link
-                  href={href(locale, openCourse.lastLessonId ? `/courses/${openCourse.slug}/learn/${openCourse.lastLessonId}` : `/courses/${openCourse.slug}`)}
-                  className="group flex items-center gap-3 rounded-2xl bg-secondary p-3 transition hover:brightness-95"
-                >
-                  <PlayCircle className="size-5 shrink-0 text-primary" />
-                  <span className="min-w-0 flex-1">
-                    <span className="block text-xs font-semibold text-primary">
-                      {t.dashboard.continueCourse} · {formatNumber(Math.round((openCourse.done / openCourse.total) * 100), locale)}%
-                    </span>
-                    <span className="block truncate font-semibold">{openCourse.title}</span>
-                  </span>
-                  <ChevronRight className="size-5 shrink-0 text-muted-foreground transition group-hover:translate-x-0.5" />
-                </Link>
-              )}
-              {!openExam && !openCourse && <p className="text-sm text-muted-foreground">{t.dashboard.nothingToContinue}</p>}
-            </div>
-          </section>
-        </div>
-
-        {(chosen.length > 0 || profile?.levelSlug) && (
-          <section>
-            <h2 className="mb-4 font-display text-2xl text-brand-deep">{t.dashboard.forYou}</h2>
-            <div className="mb-4 flex flex-wrap gap-2">
-              {profile?.levelSlug && (
-                <Link href={`${href(locale, "/exams")}?level=${profile.levelSlug}`} className="inline-flex items-center gap-1.5 rounded-full bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground">
-                  <ClipboardCheck className="size-4" /> {t.dashboard.forYouExams}
-                </Link>
-              )}
-              {chosen.map((x) => (
-                <Link key={x.slug} href={href(locale, `/${x.slug}`)} className="rounded-full border border-border bg-card px-4 py-2 text-sm font-semibold">
-                  {pick(x, "name", locale)}
-                </Link>
-              ))}
-              {interests.includes("courses") && (
-                <Link href={href(locale, "/courses")} className="rounded-full border border-border bg-card px-4 py-2 text-sm font-semibold">
-                  {t.onboarding.courses}
-                </Link>
-              )}
-            </div>
-            {forYou.length > 0 && (
-              <div className="no-scrollbar -mx-4 flex snap-x snap-mandatory scroll-px-4 gap-3 overflow-x-auto px-4 pb-2 sm:mx-0 sm:px-0">
-                {forYou.map((a) => (
-                  <ArticleRow key={a.id} a={a} locale={locale} className={railItem} />
-                ))}
-              </div>
-            )}
-          </section>
-        )}
-
-        <div className="grid grid-cols-2 gap-px overflow-hidden rounded-3xl border border-border bg-border shadow-soft lg:grid-cols-4">
-          <Stat tint="tint-violet" icon={<ClipboardCheck className="size-5" />} label={t.dashboard.taken} value={formatNumber(attempts.length, locale)} />
-          <Stat tint="tint-blue" icon={<Percent className="size-5" />} label={t.dashboard.average} value={avg === null ? "—" : `${formatNumber(avg, locale)}%`} />
-          <Stat tint="tint-amber" icon={<Medal className="size-5" />} label={t.dashboard.best} value={best === null ? "—" : `${formatNumber(best, locale)}%`} />
-          <Stat tint="tint-teal" icon={<Bookmark className="size-5" />} label={t.dashboard.savedCount} value={formatNumber(saved.length, locale)} />
-          <Stat tint="tint-green" icon={<PlayCircle className="size-5" />} label={D.statCourses} value={formatNumber(inProgress, locale)} />
-          <Stat tint="tint-amber" icon={<Award className="size-5" />} label={D.statCerts} value={formatNumber(certs.length, locale)} />
-          <Stat tint="tint-blue" icon={<MessageSquare className="size-5" />} label={D.statComments} value={formatNumber(commentCount, locale)} />
-          <Stat tint="tint-rose" icon={<Flame className="size-5" />} label={t.exams.streak} value={formatNumber(practice?.streak ?? 0, locale)} />
-        </div>
-
         {practice && practice.attempts > 0 && (
           <section className="grid gap-4 lg:grid-cols-[1.2fr_1fr]">
-            <div className="rounded-3xl border border-border bg-card p-5 shadow-soft sm:p-6">
-              <h2 className="text-xl text-brand-deep">{t.exams.myProgress}</h2>
+            <div className="rounded-3xl bg-card p-5 shadow-soft sm:p-6">
+              <h2 className="text-lg font-semibold">{t.exams.myProgress}</h2>
               <div className="mt-4 grid grid-cols-3 gap-2 text-center">
                 <div className="rounded-2xl bg-accent-soft p-3">
                   <Flame className="mx-auto size-5 text-accent" />
@@ -285,8 +297,8 @@ export default async function Dashboard({ params }: PageProps<"/[lang]/dashboard
                 </>
               )}
             </div>
-            <div className="rounded-3xl border border-border bg-card p-5 shadow-soft sm:p-6">
-              <h2 className="text-xl text-brand-deep">{t.exams.subjectAccuracy}</h2>
+            <div className="rounded-3xl bg-card p-5 shadow-soft sm:p-6">
+              <h2 className="text-lg font-semibold">{t.exams.subjectAccuracy}</h2>
               <ul className="mt-4 flex flex-col gap-3">
                 {practice.bySubject.slice(0, 6).map((b) => {
                   const p = b.answered ? Math.round((b.correct / b.answered) * 100) : 0;
@@ -315,274 +327,285 @@ export default async function Dashboard({ params }: PageProps<"/[lang]/dashboard
           </section>
         )}
 
-        <section id="courses" className="scroll-mt-32">
-          <div className="mb-4 flex items-center justify-between gap-3">
-            <h2 className="font-display text-2xl text-brand-deep">{t.courses.myCourses}</h2>
-            <Link href={href(locale, "/dashboard/courses")} className="text-sm font-semibold hover:underline">
-              {D.pages.seeAll} →
-            </Link>
-          </div>
-          {courses.length === 0 ? (
-            <p className="flex flex-col items-center gap-3 rounded-3xl border border-dashed border-border bg-card p-8 text-center text-muted-foreground">
-              <GraduationCap className="size-8 text-primary" />
-              {t.courses.noCourses}
-              <Link href={href(locale, "/courses")} className="font-semibold text-primary">
-                {t.courses.browse}
-              </Link>
-            </p>
-          ) : (
-            <ul className="grid gap-4 sm:grid-cols-2">
-              {courses.slice(0, 4).map((c) => {
-                const p = c.total ? Math.round((c.done / c.total) * 100) : 0;
-                const go = c.lastLessonId ? `/courses/${c.slug}/learn/${c.lastLessonId}` : `/courses/${c.slug}`;
-                return (
-                  <li key={c.id} className="flex gap-4 rounded-3xl border border-border bg-card p-3 shadow-soft">
-                    <Link href={href(locale, go)} className="w-28 shrink-0 overflow-hidden rounded-2xl sm:w-32">
-                      <CourseCover title={c.title} coverKey={c.coverKey} seed={c.slug} className="aspect-[4/3] size-full" />
+        {/* ── Two columns on wide screens: what you're learning, and what's recent. */}
+        <div className="grid items-start gap-8 xl:grid-cols-[minmax(0,1fr)_20rem]">
+          <div className="flex min-w-0 flex-col gap-8">
+            <section id="courses" className="scroll-mt-32">
+              <Head title={t.courses.myCourses} count={courses.length} locale={locale} action={seeAll("/dashboard/courses")} />
+              {courses.length === 0 ? (
+                <Empty icon={<GraduationCap className="size-5" />} text={t.courses.noCourses} link={{ to: href(locale, "/courses"), label: t.courses.browse }} />
+              ) : (
+                <ul className="grid gap-3 sm:grid-cols-2">
+                  {courses.slice(0, 4).map((c) => {
+                    const p = c.total ? Math.round((c.done / c.total) * 100) : 0;
+                    const go = c.lastLessonId ? `/courses/${c.slug}/learn/${c.lastLessonId}` : `/courses/${c.slug}`;
+                    return (
+                      <li key={c.id} className="flex gap-3 rounded-3xl bg-card p-3 shadow-soft">
+                        <Link href={href(locale, go)} className="w-24 shrink-0 overflow-hidden rounded-2xl sm:w-28">
+                          <CourseCover title={c.title} coverKey={c.coverKey} seed={c.slug} className="aspect-[4/3] size-full" />
+                        </Link>
+                        <div className="flex min-w-0 flex-1 flex-col justify-between gap-2 py-0.5 pr-1">
+                          <Link href={href(locale, go)} className="line-clamp-2 font-semibold leading-snug hover:text-primary">
+                            {c.title}
+                          </Link>
+                          <div>
+                            <div className="flex items-center justify-between text-xs text-muted-foreground">
+                              <span>
+                                {formatNumber(c.done, locale)}/{formatNumber(c.total, locale)} {t.courses.lessons}
+                              </span>
+                              <span className="tabular-nums">{formatNumber(p, locale)}%</span>
+                            </div>
+                            <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-muted">
+                              <div className={cn("h-full rounded-full", c.completedAt ? "bg-success" : "bg-primary")} style={{ width: `${p}%` }} />
+                            </div>
+                          </div>
+                          {c.serial ? (
+                            <Link href={href(locale, `/certificates/${c.serial}`)} className="inline-flex items-center gap-1.5 text-sm font-semibold text-success">
+                              <Award className="size-4" /> {t.courses.viewCertificate}
+                            </Link>
+                          ) : (
+                            <Link href={href(locale, go)} className="text-sm font-semibold text-primary">
+                              {c.done ? t.courses.continue : t.courses.start} →
+                            </Link>
+                          )}
+                        </div>
+                      </li>
+                    );
+                  })}
+                </ul>
+              )}
+            </section>
+
+            <section>
+              <Head title={t.dashboard.attempts} count={attempts.length} locale={locale} action={attempts.length > 5 ? seeAll("/dashboard/results") : null} />
+              {attempts.length === 0 ? (
+                <Empty icon={<ClipboardCheck className="size-5" />} text={t.dashboard.none} link={{ to: href(locale, "/exams"), label: t.home.startExam }} />
+              ) : (
+                <ul className="divide-y divide-border overflow-hidden rounded-3xl bg-card shadow-soft">
+                  {attempts.slice(0, 5).map(({ attempt, title, resultPublishAt }) => {
+                    const show = attempt.status === "graded" && visible(resultPublishAt);
+                    const p = pct(attempt.totalScore, attempt.maxScore);
+                    const status =
+                      attempt.status === "in_progress" ? t.exams.continue : attempt.status === "grading" || (attempt.status === "graded" && !show) ? t.dashboard.grading : null;
+                    return (
+                      <li key={attempt.id}>
+                        <Link href={href(locale, `/exams/attempt/${attempt.id}`)} className="group flex items-center gap-4 p-4 transition hover:bg-muted/50">
+                          <span
+                            className={cn(
+                              "grid size-11 shrink-0 place-items-center rounded-2xl text-sm font-bold tabular-nums",
+                              !show ? "bg-muted text-muted-foreground" : p >= 80 ? "bg-success-soft text-success" : p >= 50 ? "bg-secondary text-primary" : "bg-warning-soft text-warning",
+                            )}
+                          >
+                            {show ? `${formatNumber(p, locale)}%` : <Hourglass className="size-4" />}
+                          </span>
+                          <span className="min-w-0 flex-1">
+                            <span className="block truncate font-semibold group-hover:text-primary">{title}</span>
+                            <span className="text-xs text-muted-foreground">
+                              {formatDate(attempt.startedAt, locale, true)}
+                              {show ? ` · ${formatNumber(attempt.totalScore, locale)}/${formatNumber(attempt.maxScore, locale)}` : status ? ` · ${status}` : ""}
+                            </span>
+                          </span>
+                          <ChevronRight className="size-5 shrink-0 text-muted-foreground" />
+                        </Link>
+                      </li>
+                    );
+                  })}
+                </ul>
+              )}
+            </section>
+
+            <section>
+              <Head title={t.dashboard.saved} count={saved.length} locale={locale} action={saved.length > 4 ? seeAll("/dashboard/saved") : null} />
+              {saved.length === 0 ? (
+                <Empty icon={<Bookmark className="size-5" />} text={t.dashboard.noSaved} />
+              ) : (
+                <div className="grid gap-3 sm:grid-cols-2">
+                  {saved.slice(0, 4).map((a) => (
+                    <ArticleRow key={a.id} a={a} locale={locale} />
+                  ))}
+                </div>
+              )}
+            </section>
+
+            {(chosen.length > 0 || profile?.levelSlug) && (
+              <section>
+                <Head title={t.dashboard.forYou} locale={locale} />
+                <div className="mb-3 flex flex-wrap gap-2">
+                  {profile?.levelSlug && (
+                    <Link href={`${href(locale, "/exams")}?level=${profile.levelSlug}`} className="inline-flex items-center gap-1.5 rounded-full bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground">
+                      <ClipboardCheck className="size-4" /> {t.dashboard.forYouExams}
                     </Link>
-                    <div className="flex min-w-0 flex-1 flex-col justify-between gap-2 py-1 pr-1">
-                      <Link href={href(locale, go)} className="line-clamp-2 font-semibold leading-snug hover:text-primary">
-                        {c.title}
+                  )}
+                  {chosen.map((x) => (
+                    <Link key={x.slug} href={href(locale, `/${x.slug}`)} className="rounded-full bg-card px-4 py-2 text-sm font-semibold shadow-soft">
+                      {pick(x, "name", locale)}
+                    </Link>
+                  ))}
+                  {interests.includes("courses") && (
+                    <Link href={href(locale, "/courses")} className="rounded-full bg-card px-4 py-2 text-sm font-semibold shadow-soft">
+                      {t.onboarding.courses}
+                    </Link>
+                  )}
+                </div>
+                {forYou.length > 0 && (
+                  <div className="no-scrollbar -mx-4 flex snap-x snap-mandatory scroll-px-4 gap-3 overflow-x-auto px-4 pb-2 sm:mx-0 sm:px-0">
+                    {forYou.map((a) => (
+                      <ArticleRow key={a.id} a={a} locale={locale} className={railItem} />
+                    ))}
+                  </div>
+                )}
+              </section>
+            )}
+
+            {savedQ.length > 0 && (
+              <section>
+                <Head title={t.quotes.savedTitle} count={savedQ.length} locale={locale} action={
+                  <Link href={href(locale, "/quotes")} className="shrink-0 text-sm font-semibold text-muted-foreground hover:text-foreground">
+                    {t.quotes.browse} →
+                  </Link>
+                } />
+                <div className="grid gap-3 sm:grid-cols-2">
+                  {savedQ.slice(0, 4).map((q) => (
+                    <Link key={q.id} href={quoteHref(q.locale, q)} className="flex gap-3 rounded-2xl bg-card p-4 shadow-soft transition hover:shadow-hover">
+                      <Quote className="size-5 shrink-0 text-accent/70" aria-hidden />
+                      <span className="min-w-0">
+                        <span lang={q.locale} className="line-clamp-3 font-medium leading-relaxed">{q.text}</span>
+                        <span className="mt-1.5 block truncate text-sm text-muted-foreground">— {q.author}</span>
+                      </span>
+                    </Link>
+                  ))}
+                </div>
+              </section>
+            )}
+          </div>
+
+          {/* Side column (below on phones): certificates, wishlist, notifications, comments. */}
+          <aside className="flex min-w-0 flex-col gap-4" aria-label={H.side}>
+            <Panel icon={<Award className="size-4" />} title={D.certificates} count={certs.length} locale={locale} action={certs.length > 0 ? seeAll("/dashboard/certificates") : null}>
+              {certs.length === 0 ? (
+                <p className="text-sm text-muted-foreground">{D.noCerts}</p>
+              ) : (
+                <ul className="flex flex-col gap-2">
+                  {certs.slice(0, 3).map((c) => (
+                    <li key={c.id}>
+                      <Link href={href(locale, `/certificates/${c.serial}`)} className="hero-pattern group flex items-center gap-3 rounded-2xl p-3 text-white">
+                        <Award className="size-5 shrink-0" />
+                        <span className="min-w-0 flex-1">
+                          <span className="block truncate text-sm font-semibold">{c.title}</span>
+                          <span className="block text-[11px] text-white/65">#{c.serial}</span>
+                        </span>
+                        <ChevronRight className="size-4 shrink-0 text-white/60" />
                       </Link>
-                      <div>
-                        <div className="flex items-center justify-between text-xs text-muted-foreground">
-                          <span>
-                            {formatNumber(c.done, locale)}/{formatNumber(c.total, locale)} {t.courses.lessons}
-                          </span>
-                          <span className="tabular-nums">{formatNumber(p, locale)}%</span>
-                        </div>
-                        <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-muted">
-                          <div className={cn("h-full rounded-full", c.completedAt ? "bg-success" : "bg-primary")} style={{ width: `${p}%` }} />
-                        </div>
-                      </div>
-                      {c.serial ? (
-                        <Link href={href(locale, `/certificates/${c.serial}`)} className="inline-flex items-center gap-1.5 text-sm font-semibold text-success">
-                          <Award className="size-4" /> {t.courses.viewCertificate}
-                        </Link>
-                      ) : (
-                        <Link href={href(locale, go)} className="text-sm font-semibold text-primary">
-                          {c.done ? t.courses.continue : t.courses.start} →
-                        </Link>
-                      )}
-                    </div>
-                  </li>
-                );
-              })}
-            </ul>
-          )}
-        </section>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </Panel>
 
-        {wishlist.length > 0 && (
-          <section>
-            <h2 className="mb-4 font-display text-2xl text-brand-deep">{t.courses.wishlist}</h2>
-            <ul className="grid gap-3 sm:grid-cols-2">
-              {wishlist.map((w) => (
-                <li key={w.id}>
-                  <Link href={href(locale, `/courses/${w.slug}`)} className="flex min-h-16 flex-col justify-center rounded-3xl border border-border bg-card px-5 py-3 shadow-soft">
-                    <span className="font-semibold leading-snug">{w.title}</span>
-                    {w.subtitle && <span className="line-clamp-1 text-sm text-muted-foreground">{w.subtitle}</span>}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </section>
-        )}
-
-        <section>
-          <div className="mb-4 flex items-center justify-between gap-3">
-            <h2 className="font-display text-2xl text-brand-deep">{t.dashboard.attempts}</h2>
-            {attempts.length > 5 && (
-              <Link href={href(locale, "/dashboard/results")} className="text-sm font-semibold hover:underline">
-                {D.pages.seeAll} →
-              </Link>
+            {wishlist.length > 0 && (
+              <Panel icon={<GraduationCap className="size-4" />} title={t.courses.wishlist} count={wishlist.length} locale={locale}>
+                <ul className="flex flex-col divide-y divide-border">
+                  {wishlist.slice(0, 4).map((w) => (
+                    <li key={w.id}>
+                      <Link href={href(locale, `/courses/${w.slug}`)} className="block py-2.5 text-sm font-semibold leading-snug hover:text-primary">
+                        {w.title}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </Panel>
             )}
-          </div>
-          {attempts.length === 0 ? (
-            <p className="rounded-3xl border border-dashed border-border bg-card p-8 text-center text-muted-foreground">
-              {t.dashboard.none}{" "}
-              <Link href={href(locale, "/exams")} className="font-semibold text-primary">
-                {t.home.startExam}
-              </Link>
-            </p>
-          ) : (
-            <ul className="flex flex-col gap-3">
-              {attempts.slice(0, 5).map(({ attempt, title, resultPublishAt }) => {
-                const show = attempt.status === "graded" && visible(resultPublishAt);
-                const p = pct(attempt.totalScore, attempt.maxScore);
-                const status =
-                  attempt.status === "in_progress" ? t.exams.continue : attempt.status === "grading" || (attempt.status === "graded" && !show) ? t.dashboard.grading : null;
-                return (
-                  <li key={attempt.id}>
-                    <Link
-                      href={href(locale, `/exams/attempt/${attempt.id}`)}
-                      className="group flex items-center gap-4 rounded-3xl border border-border bg-card p-4 shadow-soft transition sm:p-5"
-                    >
-                      <span className="min-w-0 flex-1">
-                        <span className="block truncate font-semibold group-hover:text-primary">{title}</span>
-                        <span className="text-sm text-muted-foreground">{formatDate(attempt.startedAt, locale, true)}</span>
-                        {show && (
-                          <span className="mt-2 block h-1.5 overflow-hidden rounded-full bg-muted">
-                            <span className={cn("block h-full rounded-full", p >= 80 ? "bg-success" : p >= 50 ? "bg-primary" : "bg-warning")} style={{ width: `${p}%` }} />
-                          </span>
-                        )}
-                      </span>
-                      {show ? (
-                        <span className="shrink-0 text-right">
-                          <span className="block font-display text-xl tabular-nums text-brand-deep">
-                            {formatNumber(attempt.totalScore, locale)}/{formatNumber(attempt.maxScore, locale)}
-                          </span>
-                          <span className="text-xs text-muted-foreground">{formatNumber(p, locale)}%</span>
+
+            <Panel icon={<Bell className="size-4" />} title={D.notifications} locale={locale} action={seeAll("/dashboard/notifications")}>
+              {notes.length === 0 ? (
+                <p className="text-sm text-muted-foreground">{D.noNotifications}</p>
+              ) : (
+                <ul className="divide-y divide-border">
+                  {notes.slice(0, 5).map((n) => (
+                    <li key={n.id}>
+                      <Link href={n.href ? href(locale, n.href) : "#"} className="flex items-start gap-2.5 py-2.5">
+                        <span className={cn("mt-1.5 size-2 shrink-0 rounded-full", n.readAt ? "bg-border" : "bg-accent")} />
+                        <span className="min-w-0 flex-1">
+                          <span className="line-clamp-2 block text-sm font-medium">{n.title}</span>
+                          <span className="block text-xs text-muted-foreground">{formatDate(n.createdAt, locale, true)}</span>
                         </span>
-                      ) : (
-                        <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-accent-soft px-3 py-1 text-sm font-medium text-warning">
-                          <Hourglass className="size-3.5" /> {status}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </Panel>
+
+            <Panel icon={<MessageSquare className="size-4" />} title={D.myComments} count={commentCount} locale={locale} action={seeAll("/dashboard/comments")}>
+              {myComments.length === 0 ? (
+                <p className="text-sm text-muted-foreground">{D.noComments}</p>
+              ) : (
+                <ul className="divide-y divide-border">
+                  {myComments.slice(0, 4).map((c) => (
+                    <li key={c.id}>
+                      <Link href={c.where ? href(locale, c.where.path) : "#"} className="block py-2.5">
+                        <span className="line-clamp-2 text-sm">{c.body}</span>
+                        <span className="mt-0.5 block truncate text-xs text-muted-foreground">
+                          {c.where?.title ?? "—"} · {formatDate(c.createdAt, locale, true)}
                         </span>
-                      )}
-                      <ChevronRight className="size-5 shrink-0 text-muted-foreground" />
-                    </Link>
-                  </li>
-                );
-              })}
-            </ul>
-          )}
-        </section>
-
-        <section>
-          <div className="mb-4 flex items-center justify-between gap-3">
-            <h2 className="font-display text-2xl text-brand-deep">{D.certificates}</h2>
-            {certs.length > 2 && (
-              <Link href={href(locale, "/dashboard/certificates")} className="text-sm font-semibold hover:underline">
-                {D.pages.seeAll} →
-              </Link>
-            )}
-          </div>
-          {certs.length === 0 ? (
-            <p className="flex items-center gap-3 rounded-3xl border border-dashed border-border bg-card p-6 text-muted-foreground">
-              <Award className="size-6 shrink-0" /> {D.noCerts}
-            </p>
-          ) : (
-            <ul className="grid gap-3 sm:grid-cols-2">
-              {certs.slice(0, 2).map((c) => (
-                <li key={c.id}>
-                  <Link href={href(locale, `/certificates/${c.serial}`)} className="hero-pattern group flex items-center gap-4 rounded-3xl p-5 text-white shadow-soft">
-                    <span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-white/10">
-                      <Award className="size-6" />
-                    </span>
-                    <span className="min-w-0 flex-1">
-                      <span className="block truncate font-semibold">{c.title}</span>
-                      <span className="block text-xs text-white/65">
-                        {D.issued}
-                        {c.completedAt ? ` · ${formatDate(c.completedAt, locale)}` : ""} · #{c.serial}
-                      </span>
-                    </span>
-                    <ChevronRight className="size-5 shrink-0 text-white/60 transition group-hover:translate-x-0.5" />
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          )}
-        </section>
-
-        <section>
-          <div className="mb-4 flex items-center justify-between gap-3">
-            <h2 className="font-display text-2xl text-brand-deep">{t.dashboard.saved}</h2>
-            {saved.length > 6 && (
-              <Link href={href(locale, "/dashboard/saved")} className="text-sm font-semibold hover:underline">
-                {D.pages.seeAll} →
-              </Link>
-            )}
-          </div>
-          {saved.length === 0 ? (
-            <p className="rounded-3xl border border-dashed border-border bg-card p-8 text-center text-muted-foreground">{t.dashboard.noSaved}</p>
-          ) : (
-            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-              {saved.slice(0, 6).map((a) => (
-                <ArticleRow key={a.id} a={a} locale={locale} />
-              ))}
-            </div>
-          )}
-        </section>
-
-        {savedQ.length > 0 && (
-          <section>
-            <div className="mb-4 flex items-center justify-between gap-3">
-              <h2 className="font-display text-2xl text-brand-deep">{t.quotes.savedTitle}</h2>
-              <Link href={href(locale, "/quotes")} className="text-sm font-semibold hover:underline">
-                {t.quotes.browse} →
-              </Link>
-            </div>
-            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-              {savedQ.map((q) => (
-                <Link key={q.id} href={quoteHref(q.locale, q)} className="flex gap-3 rounded-2xl border border-border bg-card p-4 shadow-soft transition hover:shadow-hover">
-                  <Quote className="size-5 shrink-0 text-accent/70" aria-hidden />
-                  <span className="min-w-0">
-                    <span lang={q.locale} className="line-clamp-3 font-medium leading-relaxed">{q.text}</span>
-                    <span className="mt-1.5 block truncate text-sm text-muted-foreground">— {q.author}</span>
-                  </span>
-                </Link>
-              ))}
-            </div>
-          </section>
-        )}
-
-        <section className="grid gap-4 lg:grid-cols-2">
-          <div className="rounded-3xl border border-border bg-card p-5 shadow-soft">
-            <h2 className="flex items-center gap-2 text-lg font-semibold">
-              <Bell className="size-5" /> <span className="flex-1">{D.notifications}</span>
-              <Link href={href(locale, "/dashboard/notifications")} className="text-sm font-semibold text-muted-foreground hover:text-foreground">
-                {D.pages.seeAll} →
-              </Link>
-            </h2>
-            {notes.length === 0 ? (
-              <p className="mt-3 text-sm text-muted-foreground">{D.noNotifications}</p>
-            ) : (
-              <ul className="mt-2 divide-y divide-border">
-                {notes.map((n) => (
-                  <li key={n.id}>
-                    <Link href={n.href ? href(locale, n.href) : "#"} className="flex items-start gap-3 py-3">
-                      <span className={cn("mt-1.5 size-2 shrink-0 rounded-full", n.readAt ? "bg-border" : "bg-accent")} />
-                      <span className="min-w-0 flex-1">
-                        <span className="block text-sm font-medium">{n.title}</span>
-                        {n.body && <span className="line-clamp-1 block text-xs text-muted-foreground">{n.body}</span>}
-                        <span className="block text-xs text-muted-foreground">{formatDate(n.createdAt, locale, true)}</span>
-                      </span>
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </div>
-          <div className="rounded-3xl border border-border bg-card p-5 shadow-soft">
-            <h2 className="flex items-center gap-2 text-lg font-semibold">
-              <MessageSquare className="size-5" /> <span className="flex-1">{D.myComments}</span>
-              <Link href={href(locale, "/dashboard/comments")} className="text-sm font-semibold text-muted-foreground hover:text-foreground">
-                {D.pages.seeAll} →
-              </Link>
-            </h2>
-            {myComments.length === 0 ? (
-              <p className="mt-3 text-sm text-muted-foreground">{D.noComments}</p>
-            ) : (
-              <ul className="mt-2 divide-y divide-border">
-                {myComments.map((c) => (
-                  <li key={c.id}>
-                    <Link href={c.where ? href(locale, c.where.path) : "#"} className="block py-3">
-                      <span className="line-clamp-2 text-sm">{c.body}</span>
-                      <span className="mt-0.5 block truncate text-xs text-muted-foreground">
-                        {c.where?.title ?? "—"} · {formatDate(c.createdAt, locale, true)}
-                      </span>
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </div>
-        </section>
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </Panel>
+          </aside>
+        </div>
       </div>
     </>
+  );
+}
+
+/** Section title with an optional count and a "see all" link. */
+function Head({ title, count, locale, action }: { title: string; count?: number; locale: Locale; action?: ReactNode }) {
+  return (
+    <div className="mb-3 flex items-center justify-between gap-3">
+      <h2 className="flex items-center gap-2 text-lg font-semibold">
+        {title}
+        {!!count && <span className="rounded-full bg-muted px-2 py-0.5 text-xs font-semibold tabular-nums text-muted-foreground">{formatNumber(count, locale)}</span>}
+      </h2>
+      {action}
+    </div>
+  );
+}
+
+/** A short one-line empty state instead of a big dashed box. */
+function Empty({ icon, text, link }: { icon: ReactNode; text: string; link?: { to: string; label: string } }) {
+  return (
+    <p className="flex items-center gap-3 rounded-2xl bg-card p-4 text-sm text-muted-foreground shadow-soft">
+      <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-muted text-foreground/70">{icon}</span>
+      <span className="min-w-0 flex-1">{text}</span>
+      {link && (
+        <Link href={link.to} className="shrink-0 font-semibold text-foreground hover:underline">
+          {link.label} →
+        </Link>
+      )}
+    </p>
+  );
+}
+
+/** A small card in the side column. */
+function Panel({ icon, title, count, locale, action, children }: { icon: ReactNode; title: string; count?: number; locale: Locale; action?: ReactNode; children: ReactNode }) {
+  return (
+    <section className="rounded-3xl bg-card p-4 shadow-soft">
+      <div className="mb-2 flex items-center gap-2">
+        <span className="grid size-7 place-items-center rounded-lg bg-muted">{icon}</span>
+        <h2 className="flex-1 truncate text-[15px] font-semibold">
+          {title}
+          {!!count && <span className="ml-1.5 text-xs font-medium text-muted-foreground">{formatNumber(count, locale)}</span>}
+        </h2>
+        {action}
+      </div>
+      {children}
+    </section>
   );
 }
 
 function requestTime() {
   return Date.now();
 }
-
