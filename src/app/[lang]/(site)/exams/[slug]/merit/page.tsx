@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { BadgeCheck, Medal, Trophy } from "lucide-react";
 import { notFound } from "next/navigation";
 
+import { ResultPdfButton } from "@/components/exam/result-pdf";
 import Link from "@/components/ui/link";
 import { Eyebrow, PageHero } from "@/components/ui/page-hero";
 import { getSessionUser } from "@/lib/auth/session";
@@ -9,6 +10,7 @@ import { getExamBySlug } from "@/lib/content/queries";
 import { entryCount, meritList } from "@/lib/exam/competition";
 import { formatNumber, isLocale, type Locale } from "@/lib/i18n/config";
 import { getDict } from "@/lib/i18n/dict";
+import { sheetFileName } from "@/lib/exam/result-sheet";
 import { cn, href } from "@/lib/utils";
 
 async function load(slug: string) {
@@ -35,6 +37,8 @@ export default async function MeritPage({ params }: PageProps<"/[lang]/exams/[sl
   const C = t.exams.comp;
   const [rows, entrants, user] = await Promise.all([meritList(exam.id), entryCount(exam.id), getSessionUser()]);
   const self = href(locale, `/exams/${exam.slug}`);
+  const n = (x: number) => formatNumber(x, locale);
+  const made = new Intl.DateTimeFormat(locale === "bn" ? "bn-BD" : "en-GB", { dateStyle: "long", timeZone: "Asia/Dhaka" }).format(new Date());
 
   return (
     <>
@@ -52,6 +56,25 @@ export default async function MeritPage({ params }: PageProps<"/[lang]/exams/[sl
         {rows.length === 0 ? (
           <p className="rounded-3xl bg-card p-6 text-muted-foreground shadow-soft">{C.empty}</p>
         ) : (
+          <>
+          <div className="flex flex-wrap items-center gap-3">
+            <ResultPdfButton
+              locale={locale}
+              title={`${C.merit} — ${exam.title}`}
+              lines={[C.entrants.replace("{n}", n(entrants)), C.meritText.replace("{n}", n(exam.meritCount))]}
+              columns={[
+                { label: C.rank, width: 7, align: "center" },
+                { label: C.name, width: 27 },
+                { label: C.instCol, width: 30 },
+                { label: C.score, width: 12, align: "right" },
+                { label: C.serialCol, width: 24 },
+              ]}
+              rows={rows.map((r) => [n(r.rank), r.name, r.institution, `${n(r.score)}/${n(r.maxScore)}`, r.serial])}
+              footer={C.pdfFooter.replace("{d}", made)}
+              fileName={sheetFileName(exam.title, "merit")}
+              labels={{ download: C.pdf, busy: C.pdfBusy, failed: C.pdfFailed, page: C.pdfPage }}
+            />
+          </div>
           <ol className="flex flex-col gap-2">
             {rows.map((r) => (
               <li key={r.serial} className={cn("flex items-center gap-3 rounded-3xl bg-card p-4 shadow-soft sm:gap-4 sm:px-5", r.userId === user?.id && "ring-2 ring-foreground")}>
@@ -77,6 +100,7 @@ export default async function MeritPage({ params }: PageProps<"/[lang]/exams/[sl
               </li>
             ))}
           </ol>
+          </>
         )}
         <Link href={self} className="self-start text-sm font-semibold hover:underline">
           ← {C.back}

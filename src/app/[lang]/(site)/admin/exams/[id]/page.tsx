@@ -13,7 +13,9 @@ import { requireRole } from "@/lib/auth/session";
 import { listSlots } from "@/lib/exam/slots";
 import { entriesForStaff } from "@/lib/exam/competition";
 import { issueReadyAt } from "@/lib/exam/competition-rules";
-import { formatDate, isLocale } from "@/lib/i18n/config";
+import { formatDate, formatNumber, isLocale, type Locale } from "@/lib/i18n/config";
+import { getDict } from "@/lib/i18n/dict";
+import { sheetFileName } from "@/lib/exam/result-sheet";
 
 export default async function EditExam({ params, searchParams }: PageProps<"/[lang]/admin/exams/[id]">) {
   const { lang, id } = await params;
@@ -29,6 +31,36 @@ export default async function EditExam({ params, searchParams }: PageProps<"/[la
   // datetime-local values in Dhaka time.
   const dhaka = (d: Date) => new Date(d.getTime() + 6 * 3600_000).toISOString().slice(0, 16);
   const base = `/${lang}/admin/exams`;
+  // Full results sheet in the exam's own language: every entrant, best attempt, certificate.
+  const sl: Locale = isLocale(exam.locale) ? exam.locale : "bn";
+  const C = getDict(sl).exams.comp;
+  const num = (x: number) => formatNumber(x, sl);
+  const sheet = entries.length
+    ? {
+        locale: sl,
+        title: exam.title,
+        lines: [C.entrants.replace("{n}", num(entries.length))],
+        columns: [
+          { label: C.rank, width: 6, align: "center" as const },
+          { label: C.name, width: 22 },
+          { label: C.instCol, width: 24 },
+          { label: C.grade, width: 10 },
+          { label: C.score, width: 11, align: "right" as const },
+          { label: C.serialCol, width: 27 },
+        ],
+        rows: entries.map((e) => [
+          e.rank === null ? "—" : num(e.rank),
+          e.full_name,
+          e.institution,
+          e.grade ?? "",
+          e.score === null ? "—" : `${num(Number(e.score))}/${num(Number(e.max_score))}`,
+          e.serial ?? "—",
+        ]),
+        footer: C.pdfFooter.replace("{d}", new Intl.DateTimeFormat(sl === "bn" ? "bn-BD" : "en-GB", { dateStyle: "long", timeZone: "Asia/Dhaka" }).format(new Date())),
+        fileName: sheetFileName(exam.title, "results"),
+        labels: { download: "Results PDF", busy: "Making PDF…", failed: "Couldn't make the PDF.", page: C.pdfPage },
+      }
+    : undefined;
   const tabs = [["setup", "Setup"], ["questions", `Questions (${items.length})`], ["results", `Results (${stats.attempts})`]];
 
   return (
@@ -61,6 +93,7 @@ export default async function EditExam({ params, searchParams }: PageProps<"/[la
               meritHref={`/${exam.locale}/exams/${exam.slug}/merit`}
               on={exam.competition}
               meritCount={exam.meritCount}
+              sheet={sheet}
               readyAt={ready && ready > new Date() ? dhaka(ready).replace("T", " ") : null}
               entries={entries.map((e) => ({
                 userId: e.user_id,
