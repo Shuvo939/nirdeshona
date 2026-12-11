@@ -7,6 +7,9 @@ updated: 2026-12-11
 
 ## December 2026
 
+### H5P import
+Editors can bring existing H5P content into Nirdeshona: choose an `.h5p` file in the exercise editor and 15 common content types — from multiple choice and fill in the blanks to question sets, flashcards and YouTube interactive videos — become Nirdeshona exercises, ready to check and publish. [Details](/docs/team/editors/articles)
+
 ### Study routine
 Make your own weekly study timetable — by hand or automatically from your subjects — tick sessions as you finish them, count down to your exam date, see your exam routine, and put it all in your phone's calendar with reminders. [Details](/docs/learners/results-revision)
 

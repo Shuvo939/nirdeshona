@@ -1,6 +1,6 @@
 "use client";
 
-import { Check, Copy, Download, Upload } from "lucide-react";
+import { Check, Copy, Download, PackageOpen, Upload } from "lucide-react";
 import { useMemo, useRef, useState } from "react";
 
 import { deleteExercise, saveExercise } from "@/app/actions/exercises";
@@ -11,6 +11,7 @@ import { btnGhost, Card, input, Label } from "@/components/admin/ui";
 import ExerciseRunner from "@/components/exercises/runner";
 import type { ExerciseLabels } from "@/components/exercises/types";
 import { embedCode } from "@/lib/exercises/embed";
+import { fromH5P, H5PError, readH5P } from "@/lib/exercises/h5p";
 import { ASSESSABLE, DEFAULT_SETTINGS, KINDS, type ExercisePayload, type Kind, type Settings } from "@/lib/exercises/model";
 import { parseExercise } from "@/lib/exercises/parse";
 import { KIND_INFO } from "@/lib/exercises/syntax";
@@ -49,6 +50,7 @@ export function ExerciseForm({ exercise, base, labels }: { exercise?: Exercise; 
   const [msg, alertBox] = useState<string | null>(null);
   const [note, setNote] = useState<string | null>(null);
   const file = useRef<HTMLInputElement>(null);
+  const h5pFile = useRef<HTMLInputElement>(null);
 
   const parsed = useMemo(() => parseExercise(kind, source), [kind, source]);
   const assessable = ASSESSABLE.has(kind);
@@ -86,6 +88,23 @@ export function ExerciseForm({ exercise, base, labels }: { exercise?: Exercise; 
     }
   };
 
+  /** An .h5p package becomes source text in the editor; nothing is saved until the author saves. */
+  const importH5P = async (f: File) => {
+    try {
+      const { meta, content } = await readH5P(await f.arrayBuffer());
+      const r = fromH5P(meta, content);
+      setKind(r.kind);
+      setSource(r.source);
+      if (!title.trim()) setTitle(r.title);
+      if (r.locale) setLocale(r.locale);
+      setNote([`Imported “${r.title}” from H5P as ${KIND_INFO[r.kind].en}. Check the preview, edit if needed, then save.`, ...r.notes].join(" "));
+    } catch (e) {
+      alertBox(e instanceof H5PError ? e.message : "That file couldn't be read as an H5P package.");
+    } finally {
+      if (h5pFile.current) h5pFile.current.value = "";
+    }
+  };
+
   return (
     <ActionForm
       action={saveExercise}
@@ -101,6 +120,10 @@ export function ExerciseForm({ exercise, base, labels }: { exercise?: Exercise; 
             <Upload className="size-4" /> Import JSON
           </button>
           <input ref={file} type="file" accept="application/json,.json" hidden onChange={(e) => e.target.files?.[0] && importJson(e.target.files[0])} />
+          <button type="button" className={btnGhost} onClick={() => h5pFile.current?.click()}>
+            <PackageOpen className="size-4" /> Import H5P
+          </button>
+          <input ref={h5pFile} type="file" accept=".h5p,application/zip" hidden onChange={(e) => e.target.files?.[0] && importH5P(e.target.files[0])} />
           {exercise && (
             <ConfirmButton
               onConfirm={async () => {
