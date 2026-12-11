@@ -32,7 +32,7 @@ Section 1 below is the 6 Dec picture. Since then (PR #50–#109):
 | 16 Free tools | **Done**: GPA, CGPA, word counter, stopwatch, timer, typing practice, photo / signature resizer, CV maker, letter / application writer; Dec 2026: age calculator, taka in words, land units, percentage, Bangla date, QR code, image → PDF, and a hub with search, categories, favourites, recent and save-offline | #92, #110, #112–#114, tools-pro | — |
 | 17 Help centre | **Done** (knowledge base, guided tour; dedicated help shell + Sathi support agent, Dec 2026) | #99, #100, #134 | — |
 | 22 Admin Pro | Partly: recycle bin, site-wide content filter (text + images, warn / block, admin terms), insights (hardest questions, exam finish rates, course progress, article reach) | #83, #107, #118 | Homepage blocks |
-| 23 Quality & launch | Partly: installable PWA, structured data (JSON-LD) | #106, #109 | CI e2e, 20,000 test (offline reading done: #133; a11y audit done: #129, #130) |
+| 23 Quality & launch | Partly: installable PWA, structured data (JSON-LD), CI on pull requests (checks + Playwright e2e on a throw-away Postgres) | #106, #109, ci-e2e | 20,000 test (offline reading done: #133; a11y audit done: #129, #130) |
 | 18–21 | Not started (18–19 need Shuvo's price list and merchant account; 20 needs an expert reviewer) | | |
 
 ---
