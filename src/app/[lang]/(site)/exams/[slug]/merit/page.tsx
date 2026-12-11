@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { BadgeCheck, Medal, Trophy } from "lucide-react";
+import { BadgeCheck, Building2, Medal, Trophy } from "lucide-react";
 import { notFound } from "next/navigation";
 
 import { ResultPdfButton } from "@/components/exam/result-pdf";
@@ -7,7 +7,8 @@ import Link from "@/components/ui/link";
 import { Eyebrow, PageHero } from "@/components/ui/page-hero";
 import { getSessionUser } from "@/lib/auth/session";
 import { getExamBySlug } from "@/lib/content/queries";
-import { entryCount, meritList } from "@/lib/exam/competition";
+import { entryCount, institutionRows, meritList } from "@/lib/exam/competition";
+import { MIN_ENTRANTS, rankInstitutions } from "@/lib/exam/institution-rank";
 import { formatNumber, isLocale, type Locale } from "@/lib/i18n/config";
 import { getDict } from "@/lib/i18n/dict";
 import { sheetFileName } from "@/lib/exam/result-sheet";
@@ -35,7 +36,10 @@ export default async function MeritPage({ params }: PageProps<"/[lang]/exams/[sl
   if (!exam) notFound();
   const t = getDict(locale);
   const C = t.exams.comp;
-  const [rows, entrants, user] = await Promise.all([meritList(exam.id), entryCount(exam.id), getSessionUser()]);
+  const [rows, entrants, user, certs] = await Promise.all([meritList(exam.id), entryCount(exam.id), getSessionUser(), institutionRows(exam.id)]);
+  // Aggregates only (no names), so it can be public. Shown once two or more institutions qualify.
+  const institutions = rankInstitutions(certs);
+  const I = C.inst;
   const self = href(locale, `/exams/${exam.slug}`);
   const n = (x: number) => formatNumber(x, locale);
   const made = new Intl.DateTimeFormat(locale === "bn" ? "bn-BD" : "en-GB", { dateStyle: "long", timeZone: "Asia/Dhaka" }).format(new Date());
@@ -101,6 +105,52 @@ export default async function MeritPage({ params }: PageProps<"/[lang]/exams/[sl
             ))}
           </ol>
           </>
+        )}
+        {institutions.length >= 2 && (
+          <section className="mt-6 flex flex-col gap-3" aria-labelledby="inst-rank">
+            <div className="flex flex-wrap items-end justify-between gap-3">
+              <div>
+                <h2 id="inst-rank" className="flex items-center gap-2 text-xl font-bold">
+                  <Building2 className="size-5" /> {I.title}
+                </h2>
+                <p className="mt-1 text-sm text-muted-foreground">{I.text.replace("{n}", n(MIN_ENTRANTS))}</p>
+              </div>
+              <ResultPdfButton
+                locale={locale}
+                title={`${I.pdfTitle} — ${exam.title}`}
+                lines={[I.text.replace("{n}", n(MIN_ENTRANTS))]}
+                columns={[
+                  { label: C.rank, width: 7, align: "center" },
+                  { label: I.col, width: 45 },
+                  { label: I.entrants, width: 13, align: "right" },
+                  { label: I.merit, width: 11, align: "right" },
+                  { label: I.avg, width: 12, align: "right" },
+                  { label: I.best, width: 12, align: "right" },
+                ]}
+                rows={institutions.map((x) => [n(x.rank), x.name, n(x.entrants), n(x.merit), `${n(x.avgPct)}%`, `${n(x.bestPct)}%`])}
+                footer={made}
+                fileName={sheetFileName(exam.title, "institutions")}
+                labels={{ download: C.pdf, busy: C.pdfBusy, failed: C.pdfFailed, page: C.pdfPage }}
+              />
+            </div>
+            <ol className="flex flex-col gap-2">
+              {institutions.map((x) => (
+                <li key={x.name} className="flex items-center gap-3 rounded-3xl bg-card p-4 shadow-soft sm:gap-4 sm:px-5">
+                  <span className={cn("grid size-11 shrink-0 place-items-center rounded-2xl font-display text-lg font-bold", x.rank <= 3 ? "bg-foreground text-background" : "bg-muted")}>{n(x.rank)}</span>
+                  <div className="min-w-0 flex-1">
+                    <p className="font-semibold [overflow-wrap:anywhere]">{x.name}</p>
+                    <p className="text-sm text-muted-foreground">{I.line.replace("{e}", n(x.entrants)).replace("{m}", n(x.merit))}</p>
+                  </div>
+                  <div className="shrink-0 text-right">
+                    <p className="font-semibold tabular-nums">{n(x.avgPct)}%</p>
+                    <p className="text-xs text-muted-foreground">
+                      {I.best} {n(x.bestPct)}%
+                    </p>
+                  </div>
+                </li>
+              ))}
+            </ol>
+          </section>
         )}
         <Link href={self} className="self-start text-sm font-semibold hover:underline">
           ← {C.back}

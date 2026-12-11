@@ -5,6 +5,7 @@ import { and, asc, desc, eq, sql } from "drizzle-orm";
 import { db } from "@/lib/db";
 import { competitionCertificates, competitionEntries, examAttempts, exams, users } from "@/lib/db/schema";
 
+import type { CertRow } from "./institution-rank";
 import { certKind, EntryInput, issueReadyAt, newJoinCode, normalizeCode, rankRows, registrationOpen, type Entry } from "./competition-rules";
 
 /*
@@ -232,4 +233,12 @@ export async function setJoinCode(examId: string, on: boolean): Promise<string |
     if (done) return code;
   }
   throw new Error("could not make a unique join code");
+}
+
+/** Every issued certificate's institution and score (no names), for the institution ranking. */
+export async function institutionRows(examId: string): Promise<CertRow[]> {
+  return db
+    .select({ institution: competitionCertificates.institution, score: competitionCertificates.score, maxScore: competitionCertificates.maxScore, kind: competitionCertificates.kind })
+    .from(competitionCertificates)
+    .where(eq(competitionCertificates.examId, examId));
 }
