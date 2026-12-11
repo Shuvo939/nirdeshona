@@ -143,8 +143,8 @@ export type MyPractice = {
   answered: number;
   correct: number;
   streak: number;
-  activeDays: string[]; // last 28 days, yyyy-mm-dd (Dhaka) with at least one finished attempt
-  /** The last 28 days (Dhaka), oldest first: finished exams, minutes spent and the average score that day. */
+  activeDays: string[]; // last 30 days, yyyy-mm-dd (Dhaka) with at least one finished attempt
+  /** The last 30 days (Dhaka), oldest first: finished exams, minutes spent and the average score that day. */
   daily: PracticeDay[];
   bySubject: { subjectBn: string; subjectEn: string; answered: number; correct: number }[];
   recent: { pct: number; at: string }[];
@@ -204,9 +204,9 @@ export async function myPractice(userId: string): Promise<MyPractice> {
     answered: ans?.answered ?? 0,
     correct: ans?.correct ?? 0,
     streak,
-    activeDays: Array.from({ length: 28 }, (_, i) => dhaka(27 - i)).filter((d) => set.has(d)),
-    daily: Array.from({ length: 28 }, (_, i) => {
-      const date = dhaka(27 - i);
+    activeDays: Array.from({ length: 30 }, (_, i) => dhaka(29 - i)).filter((d) => set.has(d)),
+    daily: Array.from({ length: 30 }, (_, i) => {
+      const date = dhaka(29 - i);
       const r = days.find((x) => x.d === date);
       return { date, exams: r?.exams ?? 0, minutes: r ? Math.round(Number(r.ms) / 60_000) : 0, avgPct: r?.pct ?? null };
     }),

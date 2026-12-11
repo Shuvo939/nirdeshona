@@ -54,7 +54,7 @@ export default async function InboxAdmin({ params, searchParams }: PageProps<"/[
       ) : (
         <ul className="flex flex-col gap-3">
           {rows.map((m) => (
-            <li key={m.id} className={cn("rounded-3xl border bg-card p-5 shadow-sm", m.status === "new" ? "border-primary/40" : "border-border")}>
+            <li key={m.id} className={cn("rounded-3xl border bg-card p-5 shadow-soft", m.status === "new" ? "border-primary/40" : "border-border")}>
               <div className="flex flex-wrap items-center gap-2">
                 <Badge value={m.topic} />
                 {m.status === "new" && <Badge value="new">new</Badge>}

@@ -5,7 +5,7 @@ import Link from "@/components/ui/link";
 import { notFound } from "next/navigation";
 
 import { ApproveButton } from "@/components/admin/approve-button";
-import { AdminHeader } from "@/components/admin/ui";
+import { AdminHeader, Stat } from "@/components/admin/ui";
 import { configuredProviders, workersAiAvailable } from "@/lib/ai";
 import { googleEnabled } from "@/lib/auth/google";
 import { emailConfigured } from "@/lib/email";
@@ -63,11 +63,11 @@ export default async function AdminPage({ params }: PageProps<"/[lang]/admin">) 
   ].filter(Boolean) as { icon: typeof Inbox; label: string; value: number; href: string; hint: string }[];
 
   const stats = [
-    ["Users", u],
-    ["Articles", a],
-    ["Questions", q],
-    ["Exams", e],
-    ["Exam attempts", at],
+    [Users, "Users", u, `${base}/users`],
+    [BookOpenText, "Articles", a, `${base}/articles`],
+    [ListChecks, "Questions", q, `${base}/questions`],
+    [ClipboardList, "Exams", e, `${base}/exams`],
+    [ClipboardCheck, "Exam attempts", at, undefined],
   ] as const;
   const ai = configuredProviders();
   const allClear = tasks.every((t) => t.value === 0);
@@ -93,7 +93,7 @@ export default async function AdminPage({ params }: PageProps<"/[lang]/admin">) 
               [MessageSquare, "Comments (7 days)", ov.commentsWeek, `${formatNumber(openReports, "en")} open reports`],
             ] as const
           ).map(([Ico, label, value, sub], i) => (
-            <div key={label} className="min-w-0 rounded-2xl border border-border bg-card p-3.5 shadow-sm sm:rounded-3xl sm:p-5">
+            <div key={label} className="min-w-0 rounded-2xl border border-border bg-card p-3.5 shadow-soft sm:rounded-3xl sm:p-5">
               <div className="flex items-center justify-between gap-2">
                 <p className="text-2xl font-bold tabular-nums sm:text-3xl">{formatNumber(value, "en")}</p>
                 <span className={cn("grid size-9 shrink-0 place-items-center rounded-xl sm:size-10", TINTS[i % TINTS.length])}>
@@ -119,7 +119,7 @@ export default async function AdminPage({ params }: PageProps<"/[lang]/admin">) 
                 admin ? [UserCog, "Manage users", `${base}/users`] : [ListChecks, "Teacher review", `${base}/review`],
               ].filter(Boolean) as [typeof Plus, string, string][]
             ).map(([Ico, label, to], i) => (
-              <Link key={label} href={to} className="group flex min-w-0 flex-col items-center gap-2 rounded-2xl border border-border bg-card px-1.5 py-3 text-center text-xs font-semibold leading-tight transition hover:bg-muted sm:text-sm">
+              <Link key={label} href={to} className="group flex min-w-0 flex-col items-center gap-2 rounded-2xl border border-border bg-card px-1.5 py-3 text-center text-xs font-semibold leading-tight shadow-soft transition hover:shadow-hover sm:text-sm">
                 <span className={cn("grid size-9 place-items-center rounded-xl transition group-hover:scale-105", TINTS[(i + 2) % TINTS.length])}>
                   <Ico className="size-4" />
                 </span>
@@ -137,7 +137,7 @@ export default async function AdminPage({ params }: PageProps<"/[lang]/admin">) 
               <Link
                 key={t.label}
                 href={t.href}
-                className={cn("group flex items-center gap-3 rounded-2xl border bg-card p-3.5 shadow-sm transition sm:gap-4 sm:rounded-3xl sm:p-4", t.value > 0 ? "border-warning/40" : "border-border")}
+                className={cn("group flex items-center gap-3 rounded-2xl border bg-card p-3.5 shadow-soft transition sm:gap-4 sm:rounded-3xl sm:p-4", t.value > 0 ? "border-warning/40" : "border-border")}
               >
                 <span className={cn("grid size-11 shrink-0 place-items-center rounded-2xl", t.value > 0 ? "bg-warning-soft text-warning" : TINTS[i % TINTS.length])}>
                   <t.icon className="size-5" />
@@ -154,7 +154,7 @@ export default async function AdminPage({ params }: PageProps<"/[lang]/admin">) 
         </section>
 
         {waiting.length > 0 && (
-          <section className="rounded-3xl border border-border bg-card p-5 shadow-sm">
+          <section className="rounded-3xl border border-border bg-card p-5 shadow-soft">
             <h2 className="text-lg text-brand-deep">Articles waiting for review</h2>
             <p className="mb-4 text-sm text-muted-foreground">
               Health and legal articles need an expert&rsquo;s approval. {admin ? "Read each one, then approve it — your name is recorded as the reviewer." : "An admin approves them."}
@@ -241,7 +241,7 @@ export default async function AdminPage({ params }: PageProps<"/[lang]/admin">) 
         </section>
 
         {admin && (
-          <section className="rounded-3xl border border-border bg-card p-5 shadow-sm">
+          <section className="rounded-3xl border border-border bg-card p-5 shadow-soft">
             <h2 className="text-lg">Members by role</h2>
             <div className="mt-3 flex flex-wrap gap-2">
               {ov.roles.map((r) => (
@@ -249,7 +249,7 @@ export default async function AdminPage({ params }: PageProps<"/[lang]/admin">) 
                   <span className="font-semibold capitalize">{r.role.replace("_", " ")}</span> <span className="tabular-nums text-muted-foreground">{formatNumber(r.n, "en")}</span>
                 </Link>
               ))}
-              <span className="rounded-2xl border border-dashed border-border px-4 py-2 text-sm text-muted-foreground">
+              <span className="rounded-2xl bg-muted px-4 py-2 text-sm text-muted-foreground">
                 {formatNumber(ov.enrolled, "en")} course enrolments · {formatNumber(ov.coursesLive, "en")} live courses
               </span>
             </div>
@@ -258,12 +258,9 @@ export default async function AdminPage({ params }: PageProps<"/[lang]/admin">) 
 
         <section>
           <h2 className="mb-3 text-xl text-brand-deep">At a glance</h2>
-          <div className="grid grid-cols-2 gap-4 sm:grid-cols-5">
-            {stats.map(([label, value]) => (
-              <div key={label} className="rounded-3xl border border-border bg-card p-5 shadow-sm">
-                <p className="text-sm text-muted-foreground">{label}</p>
-                <p className="text-3xl font-bold tabular-nums text-brand-deep">{formatNumber(value, "en")}</p>
-              </div>
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
+            {stats.map(([Ico, label, value, to], i) => (
+              <Stat key={label} icon={<Ico className="size-5" />} label={label} value={formatNumber(value, "en")} tint={TINTS[(i + 1) % TINTS.length]} href={admin || label !== "Users" ? to : undefined} />
             ))}
           </div>
           {/* Which keys the live Worker can see (yes/no only — values are never shown). */}
@@ -293,7 +290,7 @@ function Trend({ title, days }: { title: string; days: { d: string; n: number }[
   const max = Math.max(1, ...days.map((x) => x.n));
   const total = days.reduce((x, y) => x + y.n, 0);
   return (
-    <div className="min-w-0 rounded-3xl border border-border bg-card p-4 shadow-sm sm:p-5">
+    <div className="min-w-0 rounded-3xl border border-border bg-card p-4 shadow-soft sm:p-5">
       <div className="flex items-baseline justify-between">
         <h3 className="font-semibold">{title}</h3>
         <span className="text-xs text-muted-foreground">last 14 days</span>
@@ -310,7 +307,7 @@ function Trend({ title, days }: { title: string; days: { d: string; n: number }[
 
 function Panel({ title, icon: Ico, more, children }: { title: string; icon: typeof Eye; more?: string; children: React.ReactNode }) {
   return (
-    <div className="min-w-0 rounded-3xl border border-border bg-card p-4 shadow-sm sm:p-5">
+    <div className="min-w-0 rounded-3xl border border-border bg-card p-4 shadow-soft sm:p-5">
       <div className="flex items-center gap-2">
         <Ico className="size-4 text-muted-foreground" />
         <h3 className="flex-1 font-semibold">{title}</h3>

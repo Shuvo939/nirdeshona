@@ -100,7 +100,7 @@ export function MediaLibrary({ rows, lang }: { rows: MediaItem[]; lang: string }
         {({ selected, toggle }) => (
           <ul className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6">
             {rows.map((m) => (
-              <li key={m.id} className={cn("group relative overflow-hidden rounded-2xl border bg-card shadow-sm transition", selected.has(m.id) ? "border-foreground ring-2 ring-foreground/20" : "border-border")}>
+              <li key={m.id} className={cn("group relative overflow-hidden rounded-2xl border bg-card shadow-soft transition", selected.has(m.id) ? "border-foreground ring-2 ring-foreground/20" : "border-border")}>
                 <label className="absolute left-2 top-2 z-10 grid size-7 place-items-center rounded-lg bg-background/90 shadow-sm">
                   <input type="checkbox" aria-label={`select ${m.key}`} className="size-4 accent-[var(--primary)]" checked={selected.has(m.id)} onChange={() => toggle(m.id)} />
                 </label>

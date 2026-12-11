@@ -272,7 +272,7 @@ export function ExerciseForm({ exercise, base, labels }: { exercise?: Exercise; 
                 </div>
               </Card>
             )}
-            <div className="overflow-hidden rounded-3xl border border-border bg-card shadow-sm">
+            <div className="overflow-hidden rounded-3xl border border-border bg-card shadow-soft">
               <p className="border-b border-border bg-secondary/40 px-4 py-2.5 text-sm font-semibold">Preview{s.mode === "assessed" && assessable ? " (checked in the browser here; on the site, on the server)" : ""}</p>
               <div className="p-4">
                 {payload ? (

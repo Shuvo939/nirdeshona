@@ -8,7 +8,7 @@ import Link from "@/components/ui/link";
 import { Overlay } from "@/components/ui/sheet";
 import { cn } from "@/lib/utils";
 
-import { activeAdminLink, adminCreateFor, adminGroupsFor, type AdminAccess, type AdminGroup } from "./admin-sections";
+import { activeAdminLink, adminCreateFor, adminGroupsFor, adminTint, type AdminAccess, type AdminGroup } from "./admin-sections";
 
 /** The grouped list of admin pages (desktop sidebar and phone drawer). */
 function GroupList({ groups, base, onNavigate }: { groups: AdminGroup[]; base: string; onNavigate?: () => void }) {
@@ -18,7 +18,7 @@ function GroupList({ groups, base, onNavigate }: { groups: AdminGroup[]; base: s
     <div className="flex flex-col gap-4">
       {groups.map((g) => (
         <div key={g.title}>
-          <p className="mb-1 px-3 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">{g.title}</p>
+          <p className="mb-1 px-2 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">{g.title}</p>
           <ul className="flex flex-col gap-0.5">
             {g.links.map((l) => {
               const on = l === active;
@@ -29,12 +29,15 @@ function GroupList({ groups, base, onNavigate }: { groups: AdminGroup[]; base: s
                     onClick={onNavigate}
                     aria-current={on ? "page" : undefined}
                     className={cn(
-                      "flex items-center gap-2.5 rounded-xl px-3 py-2 text-sm font-medium transition",
-                      on ? "bg-primary text-primary-foreground" : "text-foreground/75 hover:bg-muted hover:text-foreground",
+                      "flex items-center gap-2.5 rounded-xl px-2 py-1.5 text-sm font-medium transition",
+                      on ? "bg-foreground/[0.07] text-foreground" : "text-foreground/80 hover:bg-foreground/[0.05] hover:text-foreground",
                     )}
                   >
-                    <l.icon className={cn("size-4 shrink-0", on ? "" : "text-muted-foreground")} />
-                    <span className="truncate">{l.label}</span>
+                    <span className={cn("grid size-7 shrink-0 place-items-center rounded-lg", adminTint(l.href))}>
+                      <l.icon className="size-4" />
+                    </span>
+                    <span className="min-w-0 flex-1 truncate">{l.label}</span>
+                    {on && <span aria-hidden className="size-1.5 shrink-0 rounded-full bg-foreground" />}
                   </Link>
                 </li>
               );

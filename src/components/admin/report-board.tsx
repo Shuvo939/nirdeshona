@@ -81,7 +81,7 @@ function ReportCard({ row: r, status, checked, onCheck, move }: { row: BoardRow;
   const active = status === "open" || status === "reviewing";
 
   return (
-    <li className={cn("rounded-2xl border bg-card p-4 shadow-sm", checked ? "border-primary" : r.count >= 3 && status === "open" ? "border-danger/40" : "border-border")}>
+    <li className={cn("rounded-2xl border bg-card p-4 shadow-soft", checked ? "border-primary" : r.count >= 3 && status === "open" ? "border-danger/40" : "border-border")}>
       <div className="flex gap-3">
         <input type="checkbox" aria-label="select" className="mt-1 size-4 shrink-0 accent-[var(--primary)]" checked={checked} onChange={onCheck} />
         <div className="min-w-0 flex-1">
