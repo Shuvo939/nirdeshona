@@ -1,8 +1,8 @@
 ---
-title: Settings, plans and limits
-description: Site-wide limits, points, badges, AI budgets, storage alerts, and Pro plans with feature limits.
+title: Settings, homepage, plans and limits
+description: Site-wide limits, points, badges, AI budgets, storage alerts, the homepage layout, and Pro plans with feature limits.
 order: 2
-updated: 2026-12-10
+updated: 2026-12-11
 ---
 
 ## Settings
@@ -22,6 +22,18 @@ updated: 2026-12-10
 
 > [!TIP]
 > AI budgets are the main cost control. Over the grading cap, written answers go to teachers; over the comment-translation cap, a free backup translates; over the help-centre cap, Sathi answers from its own knowledge only.
+
+## Homepage
+
+**Admin → Homepage** arranges the homepage below its top part (title, search and quick links, which always come first).
+
+- **Move** a section with the arrows, or **hide** it with the eye button. A hidden section also skips its database reads.
+- **Add a notice**: a title, a short text and an optional button (for an exam date, a new course, a holiday notice).
+- **Add links**: a heading and up to 9 link cards.
+- Links are a site path such as `/exams` (the page's language is added for you) or a full `https://` address. Fill both languages; an empty one falls back to the other.
+- **Save homepage** saves the whole list at once; **Reset to default** brings back every original section in its original order and removes added blocks.
+
+Visitors see a change within a few minutes, because the homepage is cached. Every save is in the activity log.
 
 ## Plans & limits
 

@@ -344,6 +344,13 @@
       "when": 1796964682532,
       "tag": "0048_elite_the_enforcers",
       "breakpoints": true
+    },
+    {
+      "idx": 49,
+      "version": "7",
+      "when": 1796973975853,
+      "tag": "0049_low_joseph",
+      "breakpoints": true
     }
   ]
 }
