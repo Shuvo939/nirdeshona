@@ -104,6 +104,7 @@ src/app/api/internal/*       queue consumers + cron (INTERNAL_SECRET)
 src/config/site.ts           pillars, nav, services
 src/lib/db/                  drizzle client (per request on Workers) + schema/{auth,content,exam,ops}.ts
 src/lib/auth/                server.ts (Better Auth), session.ts (roles), client.ts
+src/lib/syllabus/            levels, subjects and the paper/chapter/topic tree (rules.ts pure, index.ts DB)
 src/lib/exam/                service.ts (start/save/submit/grade/maintenance), view.ts (what pages may show)
 src/lib/institutions/        schools/coaching centres: create, join by student/teacher code, members, linked quizzes, results
 src/lib/grading/             rules.ts (deterministic), ai-grader.ts (prompt + validation), normalize.ts (Bangla-aware)

@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { asc, eq } from "drizzle-orm";
+import { and, asc, eq, isNull } from "drizzle-orm";
 import { notFound, redirect } from "next/navigation";
 
 import { OnboardingForm } from "@/components/account/onboarding-form";
@@ -24,7 +24,7 @@ export default async function WelcomePage({ params, searchParams }: PageProps<"/
   if (user.needsCode) redirect(`/${lang}/verify-login?next=${encodeURIComponent(`/${lang}/welcome?next=${encodeURIComponent(next)}`)}`);
   const [[profile], lvls, sections] = await Promise.all([
     db.select().from(profiles).where(eq(profiles.userId, user.id)),
-    db.select({ slug: levels.slug, nameBn: levels.nameBn, nameEn: levels.nameEn }).from(levels).orderBy(asc(levels.sort)),
+    db.select({ slug: levels.slug, nameBn: levels.nameBn, nameEn: levels.nameEn }).from(levels).where(and(isNull(levels.parentId), eq(levels.hidden, false))).orderBy(asc(levels.sort)),
     getSections(),
   ]);
   // Already answered (or skipped): straight on, unless they came here on purpose to edit.

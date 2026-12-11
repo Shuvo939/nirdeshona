@@ -217,10 +217,10 @@ export function QuestionForm({ levels, initial, base, usedIn }: { levels: Level[
   );
 }
 
-function ChapterPicker({ subject, value, onChange }: { subject?: { id: string; chapters: { id: string; nameBn: string }[] }; value: string | null; onChange: (v: string | null) => void }) {
+function ChapterPicker({ subject, value, onChange }: { subject?: { id: string; chapters: { id: string; nameBn: string; label?: string }[] }; value: string | null; onChange: (v: string | null) => void }) {
   const [adding, setAdding] = useState(false);
   const [name, setName] = useState("");
-  const [extra, setExtra] = useState<{ id: string; nameBn: string }[]>([]);
+  const [extra, setExtra] = useState<{ id: string; nameBn: string; label?: string }[]>([]);
   const router = useRouter();
   const list = [...(subject?.chapters ?? []), ...extra];
   return (
@@ -228,7 +228,7 @@ function ChapterPicker({ subject, value, onChange }: { subject?: { id: string; c
       <div className="flex gap-1.5">
         <select value={value ?? ""} onChange={(e) => onChange(e.target.value || null)} className={input} disabled={!subject}>
           <option value="">—</option>
-          {list.map((c) => <option key={c.id} value={c.id}>{c.nameBn}</option>)}
+          {list.map((c) => <option key={c.id} value={c.id}>{c.label ?? c.nameBn}</option>)}
         </select>
         {subject && (
           <button type="button" className={btnGhost} onClick={() => setAdding((a) => !a)} aria-label="Add chapter"><Plus className="size-4" /></button>

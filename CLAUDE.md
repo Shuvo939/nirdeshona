@@ -45,6 +45,9 @@ email via **Resend** (one provider; a second, e.g. AWS SES, can be added later) 
 - Files: browser → `POST /api/upload` (type, size and magic-byte checks, `media` row) → R2 binding; served from
   `R2_PUBLIC_URL` or `/api/media/<key>`.
 - Questions/exams that students have answered are retired or locked, never deleted; rubric changes create a new version.
+- Syllabus (`lib/syllabus`, `/admin/syllabus`, editor+): levels (family → exam, two deep) → subjects → paper/chapter/topic tree
+  (`chapters.parent_id`, materialised `path`; use `subtreeIds()` for "this and below"). Levels and subjects are hidden, never deleted;
+  a node with questions below it is hidden instead of deleted. Public level lists show top-level, not hidden.
 - Courses (`lib/courses`): course → modules → lessons (text/video/pdf/quiz). A quiz lesson is an exam; it counts as done at the course's pass mark.
   Finishing every lesson issues a certificate (`/certificates/<serial>`). A course with students is archived, never deleted.
 

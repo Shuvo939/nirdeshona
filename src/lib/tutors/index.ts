@@ -1,6 +1,6 @@
 import "server-only";
 
-import { and, arrayOverlaps, count, desc, eq, ilike, or, sql, type SQL } from "drizzle-orm";
+import { and, arrayOverlaps, count, desc, eq, ilike, isNull, or, sql, type SQL } from "drizzle-orm";
 
 import { notify } from "@/lib/community/notify";
 import { db } from "@/lib/db";
@@ -310,6 +310,6 @@ export async function levelNames(locale: "bn" | "en"): Promise<Record<string, st
 }
 
 export async function levelOptions(locale: "bn" | "en") {
-  const rows = await db.select({ slug: levels.slug, nameBn: levels.nameBn, nameEn: levels.nameEn }).from(levels).orderBy(levels.sort);
+  const rows = await db.select({ slug: levels.slug, nameBn: levels.nameBn, nameEn: levels.nameEn }).from(levels).where(and(isNull(levels.parentId), eq(levels.hidden, false))).orderBy(levels.sort);
   return rows.map((r) => ({ value: r.slug, label: locale === "bn" ? r.nameBn : r.nameEn }));
 }

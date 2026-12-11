@@ -18,6 +18,7 @@ import {
   ListChecks,
   Mail,
   MessageSquare,
+  Network,
   NotebookPen,
   PenLine,
   Puzzle,
@@ -52,6 +53,7 @@ export const ADMIN_GROUPS: AdminGroup[] = [
     title: "Exams & learning",
     links: [
       { href: "/questions", label: "Question bank", icon: ListChecks, need: "teacher", keywords: "mcq import csv" },
+      { href: "/syllabus", label: "Syllabus", icon: Network, need: "editor", keywords: "levels subjects chapters topics papers curriculum tree" },
       { href: "/exams", label: "Exams", icon: ClipboardList, need: "teacher", keywords: "quiz model test competition" },
       { href: "/review", label: "Teacher review", icon: ClipboardCheck, need: "teacher", keywords: "grading written answers ai" },
       { href: "/exercises", label: "Exercises", icon: Puzzle, need: "teacher", keywords: "practice" },

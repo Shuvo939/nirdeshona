@@ -57,13 +57,26 @@ export const jobStatus = pgEnum("job_status", ["queued", "processing", "done", "
 
 /* ---------------------------------------------------------------- curriculum */
 
-export const levels = pgTable("levels", {
-  id: uuid().primaryKey().defaultRandom(),
-  slug: text().notNull().unique(),
-  nameBn: text().notNull(),
-  nameEn: text().notNull(),
-  sort: smallint().notNull().default(0),
-});
+/** Syllabus node kinds under a subject: a paper (1st/2nd paper) holds chapters, a chapter holds topics. Any depth. */
+export const syllabusKind = pgEnum("syllabus_kind", ["paper", "chapter", "topic"]);
+
+/**
+ * Levels form a shallow tree: an exam family can have children (Job → BCS, Bank, Primary).
+ * Flat pickers elsewhere (tutors, onboarding, menus) list top-level, visible levels only.
+ */
+export const levels = pgTable(
+  "levels",
+  {
+    id: uuid().primaryKey().defaultRandom(),
+    parentId: uuid().references((): AnyPgColumn => levels.id, { onDelete: "set null" }),
+    slug: text().notNull().unique(),
+    nameBn: text().notNull(),
+    nameEn: text().notNull(),
+    sort: smallint().notNull().default(0),
+    hidden: boolean().notNull().default(false),
+  },
+  (t) => [index().on(t.parentId)],
+);
 
 export const subjects = pgTable(
   "subjects",
@@ -76,10 +89,16 @@ export const subjects = pgTable(
     nameBn: text().notNull(),
     nameEn: text().notNull(),
     sort: smallint().notNull().default(0),
+    hidden: boolean().notNull().default(false),
   },
   (t) => [uniqueIndex().on(t.levelId, t.slug)],
 );
 
+/**
+ * The syllabus below a subject: papers, chapters and topics as one tree (lib/syllabus).
+ * `path` is the materialised chain of ids ("/<root>/<child>/") for "this node and everything below"
+ * filters (`path like '/…/%'`). A node with questions anywhere below it is hidden, never deleted.
+ */
 export const chapters = pgTable(
   "chapters",
   {
@@ -87,11 +106,15 @@ export const chapters = pgTable(
     subjectId: uuid()
       .notNull()
       .references(() => subjects.id, { onDelete: "cascade" }),
+    parentId: uuid().references((): AnyPgColumn => chapters.id, { onDelete: "cascade" }),
+    kind: syllabusKind().notNull().default("chapter"),
+    path: text().notNull().default(""),
     nameBn: text().notNull(),
     nameEn: text(),
     sort: smallint().notNull().default(0),
+    hidden: boolean().notNull().default(false),
   },
-  (t) => [index().on(t.subjectId)],
+  (t) => [index().on(t.subjectId), index().on(t.parentId), index("chapters_path_idx").using("btree", t.path.op("text_pattern_ops"))],
 );
 
 /* ---------------------------------------------------------------- question bank */

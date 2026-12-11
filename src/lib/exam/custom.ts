@@ -4,6 +4,7 @@ import { eq, sql, type SQL } from "drizzle-orm";
 
 import { db } from "@/lib/db";
 import { entitlement, recordUse } from "@/lib/plans";
+import { subtreeIds } from "@/lib/syllabus";
 import { examQuestions, exams, subjects } from "@/lib/db/schema";
 
 import { ExamError, startAttempt } from "./service";
@@ -101,6 +102,7 @@ export async function customQuizOptions(locale: "bn" | "en", userId: string): Pr
     left join question_bookmarks b on b.question_id = q.id and b.user_id = ${userId}
     where q.status = 'active' and q.parent_id is null and q.type::text in (${types})
       and q.language = ${locale} and q.id not in ${liveIds}
+      and not l.hidden and not s.hidden and not coalesce(c.hidden, false)
     group by l.id, l.name_bn, l.name_en, l.sort, s.id, s.name_bn, s.name_en, c.id, c.name_bn, c.name_en, c.sort, q.type, q.difficulty
     order by l.sort, s.name_bn, c.sort nulls last`);
   return [...rows].map((r) => ({ ...r, n: Number(r.n), unseen: Number(r.unseen), mistakes: Number(r.mistakes), saved: Number(r.saved) }));
@@ -122,7 +124,8 @@ export async function pickQuestions(userId: string, input: Omit<CustomQuizInput,
   ];
   if (input.levelId) where.push(sql`q.level_id = ${input.levelId}`);
   if (input.subjectIds?.length) where.push(sql`q.subject_id in (${list(input.subjectIds)})`);
-  if (input.chapterIds?.length) where.push(sql`q.chapter_id in (${list(input.chapterIds)})`);
+  // a chapter means everything filed under it too (its topics)
+  if (input.chapterIds?.length) where.push(sql`q.chapter_id in (${list(await subtreeIds(input.chapterIds))})`);
   if (input.difficulties?.length) where.push(sql`q.difficulty::text in (${list(input.difficulties)})`);
   const source = input.source ?? "all";
   if (source === "unseen") where.push(sql`m.question_id is null`);

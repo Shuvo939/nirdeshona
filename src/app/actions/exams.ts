@@ -4,13 +4,13 @@ import { and, desc, eq, inArray, notInArray, sql } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 
+import { addNode } from "@/lib/syllabus";
 import { logActivity } from "@/lib/audit";
 import { actionUser, fieldErrors, type ActionState } from "@/lib/auth/action";
 import { db } from "@/lib/db";
 import {
   answerKeys,
   attemptAnswers,
-  chapters,
   examAttempts,
   examQuestions,
   exams,
@@ -214,8 +214,8 @@ export async function addChapter(subjectId: string, nameBn: string, nameEn?: str
   const user = await actionUser("teacher");
   const name = nameBn.trim();
   if (!z.uuid().safeParse(subjectId).success || name.length < 1 || name.length > 120) return { error: "invalid" };
-  const [{ n }] = await db.select({ n: sql<number>`count(*)::int` }).from(chapters).where(eq(chapters.subjectId, subjectId));
-  const [row] = await db.insert(chapters).values({ subjectId, nameBn: name, nameEn: nameEn?.trim() || null, sort: n }).returning({ id: chapters.id });
+  const row = await addNode({ subjectId, parentId: null, kind: "chapter", nameBn: name, nameEn: nameEn?.trim() || null });
+  if ("error" in row) return { error: "invalid" };
   await logActivity(user.id, "chapter.create", { type: "chapter", id: row.id }, { name });
   return { ok: true, id: row.id };
 }
