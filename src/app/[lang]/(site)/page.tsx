@@ -1,7 +1,7 @@
 import { ArrowRight, ArrowUpRight, Bot, CheckCircle2, ClipboardCheck, Download, FileText, FolderOpen, Library, ListChecks, Quote as QuoteIcon, ShieldCheck, Timer, Trophy, UserCheck } from "lucide-react";
 import Link from "@/components/ui/link";
 import type { Metadata } from "next";
-import type { ReactNode } from "react";
+import { Fragment, type ReactNode } from "react";
 
 import { ArticleCard } from "@/components/content/article-card";
 import { CourseCard } from "@/components/course/course-card";
@@ -19,27 +19,15 @@ import { isLocale, pick, type Locale } from "@/lib/i18n/config";
 import { getDict } from "@/lib/i18n/dict";
 import { cn, href } from "@/lib/utils";
 import { JsonLd } from "@/components/seo/json-ld";
+import { CustomBlock } from "@/components/home/custom-block";
+import { SectionHead } from "@/components/home/section-head";
+import { isBuiltIn, type BuiltInKind } from "@/lib/home/blocks";
+import { getHomeBlocks } from "@/lib/home/layout";
 import { siteLd } from "@/lib/seo/json-ld";
 
 export async function generateMetadata({ params }: PageProps<"/[lang]">): Promise<Metadata> {
   const { lang } = await params;
   return { alternates: { canonical: `/${lang}`, languages: { bn: "/bn", en: "/en", "x-default": "/bn" } } };
-}
-
-function SectionHead({ title, text, action }: { title: string; text?: string; action?: { href: string; label: string } }) {
-  return (
-    <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
-      <div>
-        <h2 className="font-display text-[1.65rem] leading-tight text-brand-deep sm:text-3xl">{title}</h2>
-        {text && <p className="mt-1.5 text-muted-foreground">{text}</p>}
-      </div>
-      {action && (
-        <Link href={action.href} className="inline-flex items-center gap-1.5 rounded-full border border-border bg-card px-4 py-2 text-sm font-semibold text-primary shadow-soft hover:shadow-hover transition">
-          {action.label} <ArrowRight className="size-4" />
-        </Link>
-      )}
-    </div>
-  );
 }
 
 function Stat({ icon, value, label, locale, tint }: { icon: ReactNode; value: number; label: string; locale: Locale; tint: string }) {
@@ -64,20 +52,269 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
   const locale: Locale = isLocale(lang) ? lang : "bn";
   const bn = locale === "bn";
   const t = getDict(locale);
+  const blocks = await getHomeBlocks();
+  const on = new Set(blocks.filter((b) => !b.hidden).map((b) => b.kind));
+  // Hidden blocks cost nothing: their queries are skipped.
+  const skip = <T,>(kind: string, empty: T, load: () => Promise<T>) => (on.has(kind as BuiltInKind) ? load() : Promise.resolve(empty));
+  const noStats = { articles: 0, exams: 0, questions: 0, documents: 0 };
   const [latest, tree, stats, exams, docs, quote, courses] = await Promise.all([
-    listArticles({ locale, limit: 6 }),
+    skip("latest", [], () => listArticles({ locale, limit: 6 })),
     getNavTree(),
-    getSiteStats(locale),
-    listOpenExams(locale),
-    listDocuments(),
-    quoteOfTheDay(locale),
-    listCourses(locale).catch(() => []),
+    skip("stats", noStats as Awaited<ReturnType<typeof getSiteStats>>, () => getSiteStats(locale)),
+    skip("exams", [], () => listOpenExams(locale)),
+    skip("docs", [], () => listDocuments()),
+    skip("docs", null, () => quoteOfTheDay(locale)),
+    skip("courses", [], () => listCourses(locale).catch(() => [])),
   ]);
+  const statsFirst = blocks.find((b) => !b.hidden)?.kind === "stats";
   const catsOf = (slug: string) => tree.find((s) => s.slug === slug)?.categories ?? [];
 
   const quick = [
     ...(tree.length ? tree.map((s) => ({ href: `/${s.slug}`, label: bn ? s.nameBn : s.nameEn, icon: s.icon, section: s.slug })) : pillars.map((p) => ({ href: p.href, label: bn ? p.titleBn : p.titleEn, icon: p.icon, section: p.key }))),
   ].slice(0, 6);
+
+  const section: Record<BuiltInKind, () => ReactNode> = {
+    stats: () => (
+      <>
+          <section className={cn("mx-auto max-w-6xl px-4", !statsFirst && "mt-12 sm:mt-20")}>
+            <div className="grid grid-cols-2 gap-px overflow-hidden rounded-3xl border border-border bg-border shadow-soft lg:grid-cols-4 [&>*]:bg-card">
+              <Stat icon={<FileText className="size-5" />} tint="tint-blue" value={stats.articles} label={t.home.statArticles} locale={locale} />
+              <Stat icon={<ClipboardCheck className="size-5" />} tint="tint-violet" value={stats.exams} label={t.home.statExams} locale={locale} />
+              <Stat icon={<ListChecks className="size-5" />} tint="tint-green" value={stats.questions} label={t.home.statQuestions} locale={locale} />
+              <Stat icon={<FolderOpen className="size-5" />} tint="tint-teal" value={stats.documents} label={t.home.statDocuments} locale={locale} />
+            </div>
+          </section>
+      </>
+    ),
+    pillars: () => (
+      <>
+          <section id="pillars" className="mx-auto mt-12 max-w-6xl scroll-mt-24 px-4 sm:mt-20">
+            <SectionHead title={t.home.pillars} text={t.home.pillarsText} />
+            <div className="grid gap-4 sm:grid-cols-2">
+              {pillars.map((p) => {
+                const cats = catsOf(p.href.slice(1)).slice(0, 6);
+                return (
+                  <div key={p.key} className="group relative flex flex-col overflow-hidden rounded-3xl border border-border bg-card p-6 shadow-soft transition hover:shadow-hover">
+                    <Link href={href(locale, p.href)} className="flex items-center gap-4">
+                      <span className={cn("grid size-13 place-items-center rounded-2xl", tintOf(p.key))}>
+                        <Icon name={p.icon} className="size-6" />
+                      </span>
+                      <span>
+                        <span className="block font-display text-2xl text-brand-deep transition group-hover:text-primary">{bn ? p.titleBn : p.titleEn}</span>
+                        <span className="mt-0.5 block text-sm text-muted-foreground">{bn ? p.trailBn : p.trailEn}</span>
+                      </span>
+                    </Link>
+                    {cats.length > 0 && (
+                      <div className="mt-5 flex flex-wrap gap-2">
+                        {cats.map((c) => (
+                          <Link
+                            key={c.slug}
+                            href={href(locale, `${p.href}/${c.slug}`)}
+                            className="rounded-full border border-border bg-surface px-3 py-1.5 text-sm text-foreground/80 transition hover:text-primary"
+                          >
+                            {bn ? c.nameBn : c.nameEn}
+                          </Link>
+                        ))}
+                      </div>
+                    )}
+                    <div className="mt-auto flex flex-wrap items-center gap-4 pt-5">
+                      <Link href={href(locale, p.href)} className="inline-flex min-h-10 items-center gap-1.5 text-sm font-semibold text-primary">
+                        {t.ui.viewAll} <ArrowRight className="size-4 transition group-hover:translate-x-0.5" />
+                      </Link>
+                      {"extra" in p && (
+                        <Link href={href(locale, p.extra.href)} className="inline-flex min-h-10 items-center gap-1.5 text-sm font-semibold text-primary">
+                          {bn ? p.extra.titleBn : p.extra.titleEn} <ArrowRight className="size-4" />
+                        </Link>
+                      )}
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </section>
+      </>
+    ),
+    exams: () => (
+      <>
+          <section className="mx-auto mt-12 max-w-6xl px-4 sm:mt-20">
+            <SectionHead title={t.home.openExams} text={t.home.openExamsText} action={{ href: href(locale, "/exams"), label: t.home.allExams }} />
+            {exams.length > 0 ? (
+              <div className="nd-rail grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+                {exams.slice(0, 3).map((item) => (
+                  <ExamCard key={item.exam.id} item={item} locale={locale} />
+                ))}
+              </div>
+            ) : (
+              <p className="rounded-3xl border border-dashed border-border bg-card p-8 text-center text-muted-foreground">{t.exams.empty}</p>
+            )}
+
+            <div className="mt-8 overflow-hidden rounded-3xl border border-border bg-card shadow-soft">
+              <div className="grid lg:grid-cols-[18rem_1fr]">
+                <div className="relative overflow-hidden bg-secondary/60 p-6 sm:p-7">
+                  <div className="blueprint__grid opacity-60" aria-hidden />
+                  <span className="relative grid size-12 place-items-center rounded-2xl bg-card text-primary shadow-soft">
+                    <Bot className="size-6" />
+                  </span>
+                  <h3 className="relative mt-4 font-display text-2xl text-brand-deep">{t.home.howTitle}</h3>
+                  <p className="relative mt-2 text-[0.95rem] leading-relaxed text-muted-foreground">{t.home.howText}</p>
+                </div>
+                <ol className="grid gap-px bg-border sm:grid-cols-2">
+                  {t.home.how.map((step, i) => {
+                    const icons = [Timer, ListChecks, Bot, UserCheck];
+                    const I = icons[i] ?? ShieldCheck;
+                    return (
+                      <li key={step.t} className="flex gap-4 bg-card p-5 sm:p-6">
+                        <span className="relative grid size-10 shrink-0 place-items-center rounded-xl bg-accent-soft text-accent">
+                          <I className="size-5" />
+                          <span className="absolute -right-1.5 -top-1.5 grid size-5 place-items-center rounded-full bg-primary text-[0.7rem] font-bold text-primary-foreground">
+                            {bn ? "১২৩৪"[i] : i + 1}
+                          </span>
+                        </span>
+                        <span>
+                          <span className="block font-semibold">{step.t}</span>
+                          <span className="mt-1 block text-sm leading-relaxed text-muted-foreground">{step.d}</span>
+                        </span>
+                      </li>
+                    );
+                  })}
+                </ol>
+              </div>
+            </div>
+          </section>
+      </>
+    ),
+    courses: () => (
+      <>
+          {courses.length > 0 && (
+            <section className="mx-auto mt-12 max-w-6xl px-4 sm:mt-20">
+              <SectionHead title={t.courses.title} text={t.courses.subtitle} action={{ href: href(locale, "/courses"), label: t.courses.browse }} />
+              <div className="nd-rail grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+                {[...courses]
+                  .sort((a, b) => Number(b.featured) - Number(a.featured))
+                  .slice(0, 3)
+                  .map((c) => (
+                    <CourseCard key={c.id} c={c} locale={locale} />
+                  ))}
+              </div>
+            </section>
+          )}
+      </>
+    ),
+    latest: () => (
+      <>
+          {latest.length > 0 && (
+            <section className="mx-auto mt-12 max-w-6xl px-4 sm:mt-20">
+              <SectionHead title={t.home.latest} text={t.home.latestText} />
+              <div className="nd-rail grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+                {latest.map((a) => (
+                  <ArticleCard key={a.id} a={a} locale={locale} />
+                ))}
+              </div>
+            </section>
+          )}
+      </>
+    ),
+    docs: () => (
+      <>
+          <section className="mx-auto mt-20 grid max-w-6xl grid-cols-[minmax(0,1fr)] gap-5 px-4 lg:grid-cols-[1.5fr_1fr]">
+            <div className="rounded-3xl border border-border bg-card p-6 shadow-soft">
+              <div className="mb-4 flex items-start justify-between gap-3">
+                <div>
+                  <h2 className="font-display text-2xl text-brand-deep">{t.home.docsTitle}</h2>
+                  <p className="mt-1 text-sm text-muted-foreground">{t.home.docsText}</p>
+                </div>
+                <span className="grid size-11 shrink-0 place-items-center rounded-2xl bg-secondary text-primary">
+                  <Library className="size-5" />
+                </span>
+              </div>
+              {docs.length > 0 ? (
+                <ul className="flex flex-col divide-y divide-border">
+                  {docs.slice(0, 4).map((d) => (
+                    <li key={d.id}>
+                      <a href={d.fileKey ? `/api/documents/${d.id}/download` : (d.sourceUrl ?? href(locale, "/documents"))} rel="nofollow" className="group flex items-center gap-3 py-3">
+                        <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-muted text-primary">
+                          <FileText className="size-4" />
+                        </span>
+                        <span className="min-w-0 flex-1 truncate font-medium group-hover:text-primary">{pick(d, "title", locale)}</span>
+                        {d.fileKey ? <Download className="size-4 text-muted-foreground group-hover:text-primary" /> : <ArrowUpRight className="size-4 text-muted-foreground" />}
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <p className="rounded-2xl bg-muted p-5 text-sm text-muted-foreground">{t.documents.empty}</p>
+              )}
+              <Link href={href(locale, "/documents")} className="mt-4 inline-flex min-h-10 items-center gap-1.5 text-sm font-semibold text-primary">
+                {t.ui.viewAll} <ArrowRight className="size-4" />
+              </Link>
+            </div>
+
+            <figure className="hero-pattern relative flex flex-col justify-between overflow-hidden rounded-3xl p-7 text-white shadow-soft">
+              <div>
+                <p className="flex items-center gap-2 text-sm font-medium text-white/75">
+                  <QuoteIcon className="size-4 text-accent" /> {t.home.quoteTitle}
+                </p>
+                <blockquote className="mt-4 font-display text-xl leading-relaxed sm:text-2xl">
+                  {quote ? quote.text : bn ? "জ্ঞানই শক্তি, আর সঠিক নির্দেশনা সেই শক্তিকে পথ দেখায়।" : "Knowledge is power; good guidance shows it the way."}
+                </blockquote>
+              </div>
+              <figcaption className="mt-6 text-sm text-white/75">— {quote ? [quote.author, quote.source].filter(Boolean).join(", ") : t.brand}</figcaption>
+              <Link href={href(locale, "/quotes")} className="mt-5 inline-flex w-fit items-center gap-1.5 rounded-full bg-white/10 px-4 py-2 text-sm font-semibold ring-1 ring-white/25 hover:bg-white/20">
+                {t.ui.more} <ArrowRight className="size-4" />
+              </Link>
+            </figure>
+          </section>
+      </>
+    ),
+    services: () => (
+      <>
+          <section className="mx-auto mt-12 max-w-6xl px-4 sm:mt-20">
+            <SectionHead title={t.home.services} text={t.home.servicesText} />
+            <div className="grid gap-4 sm:grid-cols-3">
+              {services.map((s) => (
+                <a
+                  key={s.key}
+                  href={s.href.startsWith("/") ? `/${locale}${s.href}` : s.href}
+                  className={cn(
+                    "group flex items-center justify-between gap-3 rounded-3xl border border-border bg-card p-5 shadow-soft transition",
+                    s.live ? "hover:shadow-hover" : "opacity-90",
+                  )}
+                >
+                  <span>
+                    <span className="block font-semibold">{bn ? s.titleBn : s.titleEn}</span>
+                    <span className="mt-0.5 block text-sm text-muted-foreground">{s.href.startsWith("/") ? `nirdeshona.com${s.href}` : s.href.replace("https://", "")}</span>
+                  </span>
+                  {s.live ? (
+                    <ArrowUpRight className="size-5 text-primary transition group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+                  ) : (
+                    <span className="shrink-0 rounded-full bg-accent-soft px-2.5 py-0.5 text-xs font-medium text-warning">{t.home.soon}</span>
+                  )}
+                </a>
+              ))}
+            </div>
+          </section>
+      </>
+    ),
+    cta: () => (
+      <>
+          <section className="mx-auto mt-12 max-w-6xl px-4 sm:mt-20">
+            <div className="hero-pattern relative overflow-hidden rounded-3xl px-4 py-9 text-center text-white sm:px-10 sm:py-14">
+              <h2 className="font-display text-[1.6rem] leading-snug sm:text-4xl">{t.home.ctaTitle}</h2>
+              <p className="mx-auto mt-3 max-w-xl text-sm text-white/80 sm:text-base">{t.home.ctaText}</p>
+              <div className="mt-6 grid grid-cols-2 gap-2 sm:mt-7 sm:flex sm:justify-center sm:gap-3">
+                <Link href={href(locale, "/signup")} className="inline-flex min-w-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-full bg-accent px-3 py-2.5 text-sm font-semibold text-on-accent shadow-soft transition hover:shadow-hover hover:brightness-105 sm:gap-2 sm:px-6 sm:py-3 sm:text-base">
+                  <span className="sm:hidden">{t.home.ctaButtonShort}</span>
+                  <span className="hidden sm:inline">{t.home.ctaButton}</span> <ArrowRight className="size-4 shrink-0" />
+                </Link>
+                <Link href={href(locale, "/exams")} className="inline-flex min-w-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-full bg-white/10 px-3 py-2.5 text-sm font-semibold ring-1 ring-white/30 transition hover:bg-white/20 sm:gap-2 sm:px-6 sm:py-3 sm:text-base">
+                  <ClipboardCheck className="size-4 shrink-0 sm:size-5" /> {t.home.startExam}
+                </Link>
+              </div>
+            </div>
+          </section>
+      </>
+    ),
+  };
 
   return (
     <>
@@ -141,229 +378,7 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
         </div>
       </section>
 
-      {/* ------------------------------------------------------------ stats */}
-      <section className="mx-auto max-w-6xl px-4">
-        <div className="grid grid-cols-2 gap-px overflow-hidden rounded-3xl border border-border bg-border shadow-soft lg:grid-cols-4 [&>*]:bg-card">
-          <Stat icon={<FileText className="size-5" />} tint="tint-blue" value={stats.articles} label={t.home.statArticles} locale={locale} />
-          <Stat icon={<ClipboardCheck className="size-5" />} tint="tint-violet" value={stats.exams} label={t.home.statExams} locale={locale} />
-          <Stat icon={<ListChecks className="size-5" />} tint="tint-green" value={stats.questions} label={t.home.statQuestions} locale={locale} />
-          <Stat icon={<FolderOpen className="size-5" />} tint="tint-teal" value={stats.documents} label={t.home.statDocuments} locale={locale} />
-        </div>
-      </section>
-
-      {/* ------------------------------------------------------------ pillars */}
-      <section id="pillars" className="mx-auto mt-12 max-w-6xl scroll-mt-24 px-4 sm:mt-20">
-        <SectionHead title={t.home.pillars} text={t.home.pillarsText} />
-        <div className="grid gap-4 sm:grid-cols-2">
-          {pillars.map((p) => {
-            const cats = catsOf(p.href.slice(1)).slice(0, 6);
-            return (
-              <div key={p.key} className="group relative flex flex-col overflow-hidden rounded-3xl border border-border bg-card p-6 shadow-soft transition hover:shadow-hover">
-                <Link href={href(locale, p.href)} className="flex items-center gap-4">
-                  <span className={cn("grid size-13 place-items-center rounded-2xl", tintOf(p.key))}>
-                    <Icon name={p.icon} className="size-6" />
-                  </span>
-                  <span>
-                    <span className="block font-display text-2xl text-brand-deep transition group-hover:text-primary">{bn ? p.titleBn : p.titleEn}</span>
-                    <span className="mt-0.5 block text-sm text-muted-foreground">{bn ? p.trailBn : p.trailEn}</span>
-                  </span>
-                </Link>
-                {cats.length > 0 && (
-                  <div className="mt-5 flex flex-wrap gap-2">
-                    {cats.map((c) => (
-                      <Link
-                        key={c.slug}
-                        href={href(locale, `${p.href}/${c.slug}`)}
-                        className="rounded-full border border-border bg-surface px-3 py-1.5 text-sm text-foreground/80 transition hover:text-primary"
-                      >
-                        {bn ? c.nameBn : c.nameEn}
-                      </Link>
-                    ))}
-                  </div>
-                )}
-                <div className="mt-auto flex flex-wrap items-center gap-4 pt-5">
-                  <Link href={href(locale, p.href)} className="inline-flex min-h-10 items-center gap-1.5 text-sm font-semibold text-primary">
-                    {t.ui.viewAll} <ArrowRight className="size-4 transition group-hover:translate-x-0.5" />
-                  </Link>
-                  {"extra" in p && (
-                    <Link href={href(locale, p.extra.href)} className="inline-flex min-h-10 items-center gap-1.5 text-sm font-semibold text-primary">
-                      {bn ? p.extra.titleBn : p.extra.titleEn} <ArrowRight className="size-4" />
-                    </Link>
-                  )}
-                </div>
-              </div>
-            );
-          })}
-        </div>
-      </section>
-
-      {/* ------------------------------------------------------------ exams + how grading works */}
-      <section className="mx-auto mt-12 max-w-6xl px-4 sm:mt-20">
-        <SectionHead title={t.home.openExams} text={t.home.openExamsText} action={{ href: href(locale, "/exams"), label: t.home.allExams }} />
-        {exams.length > 0 ? (
-          <div className="nd-rail grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-            {exams.slice(0, 3).map((item) => (
-              <ExamCard key={item.exam.id} item={item} locale={locale} />
-            ))}
-          </div>
-        ) : (
-          <p className="rounded-3xl border border-dashed border-border bg-card p-8 text-center text-muted-foreground">{t.exams.empty}</p>
-        )}
-
-        <div className="mt-8 overflow-hidden rounded-3xl border border-border bg-card shadow-soft">
-          <div className="grid lg:grid-cols-[18rem_1fr]">
-            <div className="relative overflow-hidden bg-secondary/60 p-6 sm:p-7">
-              <div className="blueprint__grid opacity-60" aria-hidden />
-              <span className="relative grid size-12 place-items-center rounded-2xl bg-card text-primary shadow-soft">
-                <Bot className="size-6" />
-              </span>
-              <h3 className="relative mt-4 font-display text-2xl text-brand-deep">{t.home.howTitle}</h3>
-              <p className="relative mt-2 text-[0.95rem] leading-relaxed text-muted-foreground">{t.home.howText}</p>
-            </div>
-            <ol className="grid gap-px bg-border sm:grid-cols-2">
-              {t.home.how.map((step, i) => {
-                const icons = [Timer, ListChecks, Bot, UserCheck];
-                const I = icons[i] ?? ShieldCheck;
-                return (
-                  <li key={step.t} className="flex gap-4 bg-card p-5 sm:p-6">
-                    <span className="relative grid size-10 shrink-0 place-items-center rounded-xl bg-accent-soft text-accent">
-                      <I className="size-5" />
-                      <span className="absolute -right-1.5 -top-1.5 grid size-5 place-items-center rounded-full bg-primary text-[0.7rem] font-bold text-primary-foreground">
-                        {bn ? "১২৩৪"[i] : i + 1}
-                      </span>
-                    </span>
-                    <span>
-                      <span className="block font-semibold">{step.t}</span>
-                      <span className="mt-1 block text-sm leading-relaxed text-muted-foreground">{step.d}</span>
-                    </span>
-                  </li>
-                );
-              })}
-            </ol>
-          </div>
-        </div>
-      </section>
-
-      {/* ------------------------------------------------------------ courses */}
-      {courses.length > 0 && (
-        <section className="mx-auto mt-12 max-w-6xl px-4 sm:mt-20">
-          <SectionHead title={t.courses.title} text={t.courses.subtitle} action={{ href: href(locale, "/courses"), label: t.courses.browse }} />
-          <div className="nd-rail grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-            {[...courses]
-              .sort((a, b) => Number(b.featured) - Number(a.featured))
-              .slice(0, 3)
-              .map((c) => (
-                <CourseCard key={c.id} c={c} locale={locale} />
-              ))}
-          </div>
-        </section>
-      )}
-
-      {/* ------------------------------------------------------------ latest articles */}
-      {latest.length > 0 && (
-        <section className="mx-auto mt-12 max-w-6xl px-4 sm:mt-20">
-          <SectionHead title={t.home.latest} text={t.home.latestText} />
-          <div className="nd-rail grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-            {latest.map((a) => (
-              <ArticleCard key={a.id} a={a} locale={locale} />
-            ))}
-          </div>
-        </section>
-      )}
-
-      {/* ------------------------------------------------------------ documents + quote */}
-      <section className="mx-auto mt-20 grid max-w-6xl grid-cols-[minmax(0,1fr)] gap-5 px-4 lg:grid-cols-[1.5fr_1fr]">
-        <div className="rounded-3xl border border-border bg-card p-6 shadow-soft">
-          <div className="mb-4 flex items-start justify-between gap-3">
-            <div>
-              <h2 className="font-display text-2xl text-brand-deep">{t.home.docsTitle}</h2>
-              <p className="mt-1 text-sm text-muted-foreground">{t.home.docsText}</p>
-            </div>
-            <span className="grid size-11 shrink-0 place-items-center rounded-2xl bg-secondary text-primary">
-              <Library className="size-5" />
-            </span>
-          </div>
-          {docs.length > 0 ? (
-            <ul className="flex flex-col divide-y divide-border">
-              {docs.slice(0, 4).map((d) => (
-                <li key={d.id}>
-                  <a href={d.fileKey ? `/api/documents/${d.id}/download` : (d.sourceUrl ?? href(locale, "/documents"))} rel="nofollow" className="group flex items-center gap-3 py-3">
-                    <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-muted text-primary">
-                      <FileText className="size-4" />
-                    </span>
-                    <span className="min-w-0 flex-1 truncate font-medium group-hover:text-primary">{pick(d, "title", locale)}</span>
-                    {d.fileKey ? <Download className="size-4 text-muted-foreground group-hover:text-primary" /> : <ArrowUpRight className="size-4 text-muted-foreground" />}
-                  </a>
-                </li>
-              ))}
-            </ul>
-          ) : (
-            <p className="rounded-2xl bg-muted p-5 text-sm text-muted-foreground">{t.documents.empty}</p>
-          )}
-          <Link href={href(locale, "/documents")} className="mt-4 inline-flex min-h-10 items-center gap-1.5 text-sm font-semibold text-primary">
-            {t.ui.viewAll} <ArrowRight className="size-4" />
-          </Link>
-        </div>
-
-        <figure className="hero-pattern relative flex flex-col justify-between overflow-hidden rounded-3xl p-7 text-white shadow-soft">
-          <div>
-            <p className="flex items-center gap-2 text-sm font-medium text-white/75">
-              <QuoteIcon className="size-4 text-accent" /> {t.home.quoteTitle}
-            </p>
-            <blockquote className="mt-4 font-display text-xl leading-relaxed sm:text-2xl">
-              {quote ? quote.text : bn ? "জ্ঞানই শক্তি, আর সঠিক নির্দেশনা সেই শক্তিকে পথ দেখায়।" : "Knowledge is power; good guidance shows it the way."}
-            </blockquote>
-          </div>
-          <figcaption className="mt-6 text-sm text-white/75">— {quote ? [quote.author, quote.source].filter(Boolean).join(", ") : t.brand}</figcaption>
-          <Link href={href(locale, "/quotes")} className="mt-5 inline-flex w-fit items-center gap-1.5 rounded-full bg-white/10 px-4 py-2 text-sm font-semibold ring-1 ring-white/25 hover:bg-white/20">
-            {t.ui.more} <ArrowRight className="size-4" />
-          </Link>
-        </figure>
-      </section>
-
-      {/* ------------------------------------------------------------ services */}
-      <section className="mx-auto mt-12 max-w-6xl px-4 sm:mt-20">
-        <SectionHead title={t.home.services} text={t.home.servicesText} />
-        <div className="grid gap-4 sm:grid-cols-3">
-          {services.map((s) => (
-            <a
-              key={s.key}
-              href={s.href.startsWith("/") ? `/${locale}${s.href}` : s.href}
-              className={cn(
-                "group flex items-center justify-between gap-3 rounded-3xl border border-border bg-card p-5 shadow-soft transition",
-                s.live ? "hover:shadow-hover" : "opacity-90",
-              )}
-            >
-              <span>
-                <span className="block font-semibold">{bn ? s.titleBn : s.titleEn}</span>
-                <span className="mt-0.5 block text-sm text-muted-foreground">{s.href.startsWith("/") ? `nirdeshona.com${s.href}` : s.href.replace("https://", "")}</span>
-              </span>
-              {s.live ? (
-                <ArrowUpRight className="size-5 text-primary transition group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
-              ) : (
-                <span className="shrink-0 rounded-full bg-accent-soft px-2.5 py-0.5 text-xs font-medium text-warning">{t.home.soon}</span>
-              )}
-            </a>
-          ))}
-        </div>
-      </section>
-
-      {/* ------------------------------------------------------------ CTA */}
-      <section className="mx-auto mt-12 max-w-6xl px-4 sm:mt-20">
-        <div className="hero-pattern relative overflow-hidden rounded-3xl px-4 py-9 text-center text-white sm:px-10 sm:py-14">
-          <h2 className="font-display text-[1.6rem] leading-snug sm:text-4xl">{t.home.ctaTitle}</h2>
-          <p className="mx-auto mt-3 max-w-xl text-sm text-white/80 sm:text-base">{t.home.ctaText}</p>
-          <div className="mt-6 grid grid-cols-2 gap-2 sm:mt-7 sm:flex sm:justify-center sm:gap-3">
-            <Link href={href(locale, "/signup")} className="inline-flex min-w-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-full bg-accent px-3 py-2.5 text-sm font-semibold text-on-accent shadow-soft transition hover:shadow-hover hover:brightness-105 sm:gap-2 sm:px-6 sm:py-3 sm:text-base">
-              <span className="sm:hidden">{t.home.ctaButtonShort}</span>
-              <span className="hidden sm:inline">{t.home.ctaButton}</span> <ArrowRight className="size-4 shrink-0" />
-            </Link>
-            <Link href={href(locale, "/exams")} className="inline-flex min-w-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-full bg-white/10 px-3 py-2.5 text-sm font-semibold ring-1 ring-white/30 transition hover:bg-white/20 sm:gap-2 sm:px-6 sm:py-3 sm:text-base">
-              <ClipboardCheck className="size-4 shrink-0 sm:size-5" /> {t.home.startExam}
-            </Link>
-          </div>
-        </div>
-      </section>
+      {blocks.map((b) => (b.hidden ? null : <Fragment key={b.id}>{isBuiltIn(b) ? section[b.kind]() : <CustomBlock b={b} locale={locale} />}</Fragment>))}
     </>
   );
 }

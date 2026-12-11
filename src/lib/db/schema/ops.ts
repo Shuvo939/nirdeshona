@@ -240,3 +240,11 @@ export const siteSettings = pgTable("site_settings", {
   updatedBy: text().references(() => users.id, { onDelete: "set null" }),
   updatedAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
 });
+
+/** Admin-arranged page layouts (key "home" = the homepage blocks). No row means the built-in default order. */
+export const pageLayouts = pgTable("page_layouts", {
+  key: text().primaryKey(),
+  blocks: jsonb().notNull(),
+  updatedBy: text().references(() => users.id, { onDelete: "set null" }),
+  updatedAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
+});
