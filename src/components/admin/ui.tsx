@@ -1,3 +1,7 @@
+import { Inbox } from "lucide-react";
+
+import { AdminPageIcon } from "@/components/admin/admin-page-icon";
+import Link from "@/components/ui/link";
 import { Pagination } from "@/components/ui/pagination";
 import type { ReactNode } from "react";
 
@@ -6,23 +10,48 @@ import { cn } from "@/lib/utils";
 export const input = "w-full rounded-xl border border-border bg-background px-3 py-2 text-sm focus:border-primary";
 export const btn = "inline-flex items-center justify-center gap-1.5 rounded-full px-4 py-2 text-sm font-semibold disabled:opacity-60";
 export const btnPrimary = cn(btn, "bg-primary text-primary-foreground hover:bg-brand-deep");
-export const btnGhost = cn(btn, "border border-border bg-card");
+export const btnGhost = cn(btn, "border border-border bg-card shadow-soft hover:bg-muted");
 export const btnDanger = cn(btn, "border border-danger/30 bg-danger-soft text-danger hover:bg-danger-soft");
 
+/** Every admin page's title card: the page's sidebar icon, title, one line of help, actions on the right. */
 export function AdminHeader({ title, text, action }: { title: string; text?: string; action?: ReactNode }) {
   return (
-    <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
-      <div className="min-w-0">
-        <h1 className="text-2xl font-bold sm:text-[1.7rem]">{title}</h1>
-        {text && <p className="text-sm text-muted-foreground">{text}</p>}
+    <div className="mb-5 flex flex-wrap items-center justify-between gap-x-4 gap-y-3 rounded-3xl bg-card p-4 shadow-soft sm:p-5">
+      <div className="flex min-w-0 items-center gap-3.5">
+        <AdminPageIcon />
+        <div className="min-w-0">
+          <h1 className="text-xl font-bold leading-tight sm:text-2xl">{title}</h1>
+          {text && <p className="mt-0.5 text-sm text-muted-foreground">{text}</p>}
+        </div>
       </div>
       {action}
     </div>
   );
 }
 
+/** A number with a tinted icon (admin overview rows). */
+export function Stat({ icon, label, value, tint, href }: { icon: ReactNode; label: string; value: ReactNode; tint: string; href?: string }) {
+  const body = (
+    <>
+      <span className={cn("grid size-11 shrink-0 place-items-center rounded-2xl", tint)}>{icon}</span>
+      <span className="min-w-0">
+        <span className="block font-display text-2xl leading-none tabular-nums">{value}</span>
+        <span className="mt-1 line-clamp-2 block text-xs leading-snug text-muted-foreground sm:text-sm">{label}</span>
+      </span>
+    </>
+  );
+  const cls = "flex items-center gap-3 rounded-2xl bg-card p-4 shadow-soft";
+  return href ? (
+    <Link href={href} className={cn(cls, "transition hover:shadow-hover")}>
+      {body}
+    </Link>
+  ) : (
+    <div className={cls}>{body}</div>
+  );
+}
+
 export function Card({ children, className }: { children: ReactNode; className?: string }) {
-  return <div className={cn("rounded-3xl border border-border bg-card p-5 shadow-sm", className)}>{children}</div>;
+  return <div className={cn("rounded-3xl bg-card p-5 shadow-soft", className)}>{children}</div>;
 }
 
 const tone: Record<string, string> = {
@@ -49,12 +78,19 @@ export function Badge({ children, value }: { children?: ReactNode; value: string
 }
 
 export function Empty({ children }: { children: ReactNode }) {
-  return <p className="rounded-3xl border border-dashed border-border bg-card p-8 text-center text-sm text-muted-foreground">{children}</p>;
+  return (
+    <div className="flex flex-col items-center gap-3 rounded-3xl bg-card px-6 py-10 text-center shadow-soft">
+      <span className="grid size-12 place-items-center rounded-full bg-muted text-muted-foreground">
+        <Inbox className="size-5" />
+      </span>
+      <p className="max-w-md text-sm text-muted-foreground">{children}</p>
+    </div>
+  );
 }
 
 export function Table({ head, children }: { head: string[]; children: ReactNode }) {
   return (
-    <div className="overflow-x-auto rounded-3xl border border-border bg-card shadow-sm">
+    <div className="overflow-x-auto rounded-3xl bg-card shadow-soft">
       <table className="w-full min-w-[640px] text-left text-sm">
         <thead className="bg-muted/60 text-xs uppercase tracking-wide text-muted-foreground">
           <tr>

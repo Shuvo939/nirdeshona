@@ -37,7 +37,7 @@ export default async function QuotesAdmin({ params, searchParams }: PageProps<"/
       {rows.length === 0 ? <Empty>No quotes yet.</Empty> : (
         <ul className="grid gap-3 md:grid-cols-2">
           {rows.map((r) => (
-            <li key={r.id} className="rounded-2xl border border-border bg-card p-4 text-sm shadow-sm">
+            <li key={r.id} className="rounded-2xl border border-border bg-card p-4 text-sm shadow-soft">
               <p>“{r.text}”</p>
               <p className="mt-2 flex items-center justify-between text-muted-foreground">
                 <span>— {r.author} <Badge value={r.status} /></span>

@@ -49,7 +49,7 @@ export function UserList({ rows, base, meId }: { rows: UserRow[]; base: string; 
       ]}
     >
       {({ selected, toggle }) => (
-        <ul className="flex flex-col divide-y divide-border overflow-hidden rounded-3xl border border-border bg-card shadow-sm">
+        <ul className="flex flex-col divide-y divide-border overflow-hidden rounded-3xl border border-border bg-card shadow-soft">
           {rows.map((u) => (
             <li key={u.id} className={cn("flex items-center gap-3 px-3 py-3 sm:px-4", selected.has(u.id) && "bg-muted/60")}>
               {/* Your own row and super admins (database only) can't be bulk-edited; a disabled box keeps the rows aligned instead of a blank gap. */}

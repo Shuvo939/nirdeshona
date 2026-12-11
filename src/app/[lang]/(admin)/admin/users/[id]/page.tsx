@@ -21,7 +21,7 @@ export const metadata: Metadata = { robots: { index: false }, title: "User" };
 
 function Section({ title, icon, children, className }: { title: string; icon?: ReactNode; children: ReactNode; className?: string }) {
   return (
-    <section className={`min-w-0 rounded-3xl border border-border bg-card p-4 shadow-sm sm:p-5 ${className ?? ""}`}>
+    <section className={`min-w-0 rounded-3xl border border-border bg-card p-4 shadow-soft sm:p-5 ${className ?? ""}`}>
       <h2 className="mb-3 flex items-center gap-2 text-base font-semibold">
         {icon}
         {title}
@@ -74,7 +74,7 @@ export default async function UserDetail({ params }: PageProps<"/[lang]/admin/us
         <ArrowLeft className="size-4" /> All users
       </Link>
 
-      <section className="relative overflow-hidden rounded-3xl border border-border bg-card p-4 shadow-sm sm:p-6">
+      <section className="relative overflow-hidden rounded-3xl border border-border bg-card p-4 shadow-soft sm:p-6">
         <div aria-hidden className="orbit -right-16 -top-20 size-56" />
         <div className="relative flex flex-col gap-4 sm:flex-row sm:items-center">
           <UserAvatar name={u.name} image={avatar} className="size-16 shrink-0 rounded-2xl text-2xl sm:size-20" />

@@ -32,7 +32,7 @@ export default async function PlansAdmin({ params, searchParams }: PageProps<"/[
       ) : (
         <ul className="grid gap-3 md:grid-cols-2">
           {plans.map((p) => (
-            <li key={p.id} className="flex flex-col gap-2 rounded-2xl border border-border bg-card p-4 text-sm shadow-sm">
+            <li key={p.id} className="flex flex-col gap-2 rounded-2xl border border-border bg-card p-4 text-sm shadow-soft">
               <div className="flex items-start justify-between gap-3">
                 <div className="min-w-0">
                   <p className="font-semibold">

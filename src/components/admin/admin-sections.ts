@@ -33,6 +33,8 @@ import {
   type LucideIcon,
 } from "lucide-react";
 
+import { TINTS } from "@/lib/content/tint";
+
 /** Who sees what: teachers get exams, editors also content and community, admins also the system, owners usage. */
 export type AdminAccess = { content: boolean; admin: boolean; owner: boolean };
 type Need = "teacher" | "editor" | "admin" | "owner";
@@ -133,4 +135,12 @@ export function activeAdminLink(groups: AdminGroup[], base: string, pathname: st
       if (hit && (!best || l.href.length > best.href.length)) best = l;
     }
   return best;
+}
+
+const ORDER = ADMIN_GROUPS.flatMap((g) => g.links.map((l) => l.href));
+
+/** A stable icon tint per admin page (sidebar, drawer and page header agree). */
+export function adminTint(href: string): (typeof TINTS)[number] {
+  const i = ORDER.indexOf(href);
+  return TINTS[(i < 0 ? 0 : i) % TINTS.length];
 }

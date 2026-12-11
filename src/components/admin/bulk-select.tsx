@@ -24,7 +24,7 @@ export function BulkList({ ids, actions, children, selectAllLabel = "Select all"
 
   return (
     <div>
-      <div className="sticky top-16 z-10 mb-3 flex flex-wrap items-center gap-2 rounded-2xl border border-border bg-card/95 px-3 py-2 shadow-sm backdrop-blur">
+      <div className="sticky top-16 z-10 mb-3 flex flex-wrap items-center gap-2 rounded-2xl border border-border bg-card/95 px-3 py-2 shadow-soft backdrop-blur">
         <label className="inline-flex items-center gap-2 text-sm font-medium">
           <input type="checkbox" className="size-4 accent-[var(--primary)]" checked={all} onChange={() => setSelected(all ? new Set() : new Set(ids))} />
           {selectAllLabel}

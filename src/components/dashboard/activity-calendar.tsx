@@ -20,7 +20,7 @@ const col = (date: string) => (new Date(`${date}T00:00:00Z`).getUTCDay() + 1) % 
 const short = (date: string, locale: Locale) =>
   new Intl.DateTimeFormat(locale === "bn" ? "bn-BD" : "en-GB", { day: "numeric", month: "short", timeZone: "UTC" }).format(new Date(`${date}T00:00:00Z`));
 
-/** The last 28 days as a week calendar: shade = exams that day; tap a day for its numbers. */
+/** The last 30 days as a week calendar: shade = exams that day; tap a day for its numbers. */
 export function ActivityCalendar({ days, locale, t }: { days: Day[]; locale: Locale; t: T }) {
   const today = days[days.length - 1]?.date;
   const [picked, setPicked] = useState(today);
