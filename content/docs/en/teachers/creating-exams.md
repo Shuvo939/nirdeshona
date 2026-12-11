@@ -43,6 +43,16 @@ Turn a live exam into a competition in **Setup → Competition**, and choose how
 - **Download CSV** gives every registration with phone, marks, rank and certificate ID.
 - **Results PDF** gives a printable A4 result sheet of every entrant (rank, name, institution, class, marks, certificate number) for notice boards and institutions. It has no phone numbers or e-mails. The public merit list has its own **Download PDF** button.
 
+### Institution quiz
+
+For one school, college or coaching class, press **Make it an institution quiz** in the competition panel (the competition must be on).
+
+- The exam is left out of the exam list, search, the homepage and the help assistant, and search engines don't index it.
+- You get a 6-character **join code** (letters and numbers that are hard to confuse, such as no 0/O or 1/I). Read it out in class or share the **join link**.
+- Students open **Exams → Have a code? Join a quiz** (`/exams/join`), type the code (case, spaces and dashes don't matter) and register as usual. Without the right code the server refuses the registration.
+- If the code gets out, press **New code**: the old one stops working at once, and students already registered stay registered.
+- **Make it public** turns it back into an ordinary competition. Merit list, certificates and PDFs work the same either way.
+
 ## Exam rules
 
 Choosing **BCS** under **Preset** fills in the usual BCS rules: marks off for each wrong answer, answers lock once given, and results published later. You can still change each rule. With **Marks off per wrong answer** empty, each question's own negative marks apply.

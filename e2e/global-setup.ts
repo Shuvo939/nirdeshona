@@ -69,6 +69,15 @@ export default async function globalSetup() {
           values (${`NC-E2E-${randomBytes(4).toString("hex").toUpperCase()}`}, ${comp.id}, ${p.user}, 'merit', ${i + 1}, 2, ${p.score}, 10, ${p.name}, ${p.inst}, 'ই-টু-ই বিজ্ঞান অলিম্পিয়াড')`;
       }
     }
+
+    // An open institution quiz (unlisted; registering needs the join code).
+    await sql`delete from exams where slug = 'e2e-institution'`;
+    await sql`
+      insert into exams select (jsonb_populate_record(null::exams, to_jsonb(e) || jsonb_build_object(
+        'id', gen_random_uuid(), 'slug', 'e2e-institution', 'title', 'ই-টু-ই স্কুল কুইজ', 'mode', 'live', 'status', 'open',
+        'competition', true, 'merit_count', 3, 'guest_access', false, 'join_code', 'E2EQZ7', 'slotted', false,
+        'starts_at', now() - interval '1 hour', 'ends_at', now() + interval '2 days'))).*
+      from exams e where e.slug = 'ssc-demo-practice'`;
   } finally {
     await sql.end();
   }

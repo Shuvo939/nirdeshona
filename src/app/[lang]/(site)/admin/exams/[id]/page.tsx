@@ -94,6 +94,8 @@ export default async function EditExam({ params, searchParams }: PageProps<"/[la
               on={exam.competition}
               meritCount={exam.meritCount}
               sheet={sheet}
+              joinCode={exam.joinCode}
+              lang={exam.locale}
               readyAt={ready && ready > new Date() ? dhaka(ready).replace("T", " ") : null}
               entries={entries.map((e) => ({
                 userId: e.user_id,

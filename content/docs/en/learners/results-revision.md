@@ -47,5 +47,8 @@ Questions you got wrong and ones you saved go to [Revision](/study/review). They
 - **Build a routine:** write your subjects (one per line), pick days, the first start time, session length, sessions a day and the break between. The subjects take turns across the week. This replaces your current routine.
 - **Today:** tick each session when you've done it. You see this week's ticks, your day streak and the hours planned a week.
 - **Goal:** write what you're preparing for and the exam date to see the days left.
-- **Exam routine:** exams you booked a time slot for, competitions you registered for, and live exams opening in the next 30 days.
+- **Exam routine:** exams you booked a time slot for, competitions you registered for (including your institution's quizzes), and live exams opening in the next 30 days.
+
+> [!TIP]
+> Got a quiz code from your school, college or coaching teacher? Open **Exams → Have a code? Join a quiz** and type it in.
 - **Add to my phone's calendar:** download the `.ics` file and open it. Sessions repeat every week with a reminder 10 minutes before, and exams with a reminder an hour before. Download it again after you change your routine.

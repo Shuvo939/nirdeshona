@@ -32,12 +32,14 @@ import { cn, href } from "@/lib/utils";
 export async function generateMetadata({ params }: PageProps<"/[lang]/exams/[slug]">): Promise<Metadata> {
   const { slug, lang } = await params;
   const exam = await getExamBySlug(decodeURIComponent(slug));
-  if (!exam || exam.custom) return { robots: { index: false } };
+  // Students' own quizzes and institution quizzes stay out of search engines.
+  if (!exam || exam.custom || exam.joinCode) return { robots: { index: false } };
   return { title: exam.title, description: exam.description ?? undefined, alternates: { canonical: `/${lang}/exams/${exam.slug}` } };
 }
 
-export default async function ExamPage({ params }: PageProps<"/[lang]/exams/[slug]">) {
+export default async function ExamPage({ params, searchParams }: PageProps<"/[lang]/exams/[slug]">) {
   const { lang, slug } = await params;
+  const codeParam = (await searchParams).code;
   if (!isLocale(lang)) notFound();
   const locale: Locale = lang;
   const exam = await getExamBySlug(decodeURIComponent(slug));
@@ -82,7 +84,7 @@ export default async function ExamPage({ params }: PageProps<"/[lang]/exams/[slu
         crumbs={[{ label: t.nav.home, href: href(locale, "/") }, { label: t.exams.title, href: href(locale, "/exams") }, { label: exam.title }]}
         eyebrow={
           <Eyebrow>
-            {exam.mode === "live" ? <Radio className="size-3.5 text-danger" /> : <ClipboardCheck className="size-3.5" />} {exam.mode === "live" ? t.exams.live : t.exams.practice}{competition ? ` · ${C.badge}` : ""}
+            {exam.mode === "live" ? <Radio className="size-3.5 text-danger" /> : <ClipboardCheck className="size-3.5" />} {exam.mode === "live" ? t.exams.live : t.exams.practice}{competition ? ` · ${exam.joinCode ? C.institutionBadge : C.badge}` : ""}
           </Eyebrow>
         }
         aside={
@@ -143,7 +145,9 @@ export default async function ExamPage({ params }: PageProps<"/[lang]/exams/[slu
                   open={registrationOpen(exam)}
                   canEdit={mine.length === 0}
                   loginHref={user ? null : href(locale, `/login?next=${encodeURIComponent(self)}`)}
-                  labels={C}
+                  labels={exam.joinCode ? { ...C, text: C.institutionText } : C}
+                  needsCode={!!exam.joinCode}
+                  initialCode={typeof codeParam === "string" ? codeParam.slice(0, 20) : ""}
                 />
               </div>
             )}

@@ -1,9 +1,9 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useState, useTransition } from "react";
+import { useState, useSyncExternalStore, useTransition } from "react";
 
-import { issueCompetitionCertificates, setCompetition } from "@/app/actions/exams";
+import { issueCompetitionCertificates, setCompetition, setInstitutionQuiz } from "@/app/actions/exams";
 import { ConfirmButton } from "@/components/admin/confirm-button";
 import { ResultPdfButton } from "@/components/exam/result-pdf";
 import { btnGhost, btnPrimary, Card, input } from "@/components/admin/ui";
@@ -32,6 +32,8 @@ export function ExamCompetition({
   entries,
   readyAt,
   sheet,
+  joinCode,
+  lang,
 }: {
   examId: string;
   meritHref: string;
@@ -39,6 +41,10 @@ export function ExamCompetition({
   meritCount: number;
   entries: AdminEntry[];
   readyAt: string | null;
+  /** Institution quiz: the class's join code (null = a public competition). */
+  joinCode: string | null;
+  /** The exam's language, for the join link. */
+  lang: string;
   /** The full results as a PDF table (no phone numbers or e-mails: PDFs get passed around). */
   sheet?: Omit<React.ComponentProps<typeof ResultPdfButton>, "className">;
 }) {
@@ -90,6 +96,7 @@ export function ExamCompetition({
 
       {on && (
         <>
+          <InstitutionQuiz examId={examId} code={joinCode} lang={lang} busy={pending} run={run} />
           <div className="mt-5 flex flex-wrap items-center gap-2 border-t border-border pt-4">
             <p className="mr-auto text-sm">
               <b>{entries.length}</b> registered · <b>{issued}</b> certificates issued
@@ -158,5 +165,58 @@ export function ExamCompetition({
       {error && <p className="mt-2 text-sm text-danger">{error}</p>}
       {note && <p className="mt-2 text-sm text-success">{note}</p>}
     </Card>
+  );
+}
+
+const noSubscribe = () => () => {};
+
+/** Unlisted competition for one institution: students join with a code the teacher gives in class. */
+function InstitutionQuiz({ examId, code, lang, busy, run }: { examId: string; code: string | null; lang: string; busy: boolean; run: (fn: () => Promise<{ error?: string } | null | undefined>, done?: string) => void }) {
+  const [copied, setCopied] = useState(false);
+  // The site address is known only in the browser ("" while rendering on the server).
+  const origin = useSyncExternalStore(noSubscribe, () => window.location.origin, () => "");
+  const link = code ? `${origin}/${lang}/exams/join?code=${code}` : "";
+  return (
+    <div className="mt-5 border-t border-border pt-4">
+      <h3 className="text-sm font-semibold">Institution quiz</h3>
+      <p className="mt-1 text-sm text-muted-foreground">
+        For one school, college or coaching class: the exam is left out of the exam list, search and the homepage, and students can register only with the join code you
+        give them. Merit list and certificates work as usual.
+      </p>
+      {code ? (
+        <div className="mt-3 flex flex-col gap-3">
+          <div className="flex flex-wrap items-center gap-3">
+            <span data-join-code className="rounded-2xl bg-muted px-4 py-2 font-mono text-2xl font-bold tracking-[0.3em]">
+              {code}
+            </span>
+            <button
+              type="button"
+              className={btnGhost}
+              onClick={() => {
+                void navigator.clipboard?.writeText(link).then(() => {
+                  setCopied(true);
+                  setTimeout(() => setCopied(false), 1800);
+                });
+              }}
+            >
+              {copied ? "Copied ✓" : "Copy join link"}
+            </button>
+          </div>
+          <p className="break-all text-xs text-muted-foreground">{link}</p>
+          <div className="flex flex-wrap gap-2">
+            <ConfirmButton className={btnGhost} confirmLabel="Yes, new code" onConfirm={async () => run(() => setInstitutionQuiz(examId, true), "New code made. The old one no longer works.")}>
+              New code
+            </ConfirmButton>
+            <ConfirmButton className={btnGhost} confirmLabel="Yes, make public" onConfirm={async () => run(() => setInstitutionQuiz(examId, false), "The competition is public again.")}>
+              Make it public
+            </ConfirmButton>
+          </div>
+        </div>
+      ) : (
+        <button type="button" disabled={busy} className={`${btnGhost} mt-3`} onClick={() => run(() => setInstitutionQuiz(examId, true), "This is now an institution quiz.")}>
+          Make it an institution quiz
+        </button>
+      )}
+    </div>
   );
 }

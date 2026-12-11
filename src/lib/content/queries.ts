@@ -232,6 +232,7 @@ function examListQuery(locale: Locale, f: ExamFilter = {}) {
       and(
         inArray(exams.status, ["open", "scheduled"]),
         eq(exams.custom, false),
+        isNull(exams.joinCode), // institution quizzes are unlisted
         f.levelId ? eq(exams.levelId, f.levelId) : undefined,
         f.subjectId ? eq(exams.subjectId, f.subjectId) : undefined,
         f.mode ? eq(exams.mode, f.mode) : undefined,
@@ -251,7 +252,7 @@ export function examFacets() {
       .from(exams)
       .innerJoin(levels, eq(levels.id, exams.levelId))
       .innerJoin(subjects, eq(subjects.id, exams.subjectId))
-      .where(and(inArray(exams.status, ["open", "scheduled"]), eq(exams.custom, false)))
+      .where(and(inArray(exams.status, ["open", "scheduled"]), eq(exams.custom, false), isNull(exams.joinCode)))
       .groupBy(levels.id, levels.nameBn, levels.nameEn, levels.sort, subjects.id, subjects.nameBn, subjects.nameEn)
       .orderBy(asc(levels.sort)),
   );

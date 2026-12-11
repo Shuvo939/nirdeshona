@@ -225,6 +225,8 @@ export const exams = pgTable(
     // participation certificate (competition_certificates).
     competition: boolean().notNull().default(false),
     meritCount: smallint().notNull().default(10),
+    // An institution's own competition: unlisted, and joining needs this code (unique; null = open to all).
+    joinCode: text().unique(),
     createdBy: text().references(() => users.id, { onDelete: "set null" }),
     createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
     updatedAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
