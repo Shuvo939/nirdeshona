@@ -37,7 +37,8 @@ email via **Resend** (one provider; a second, e.g. AWS SES, can be added later) 
   outside globals.css and the email template. Mobile header: menu · logo · language + account.
 
 ## Admin
-- Pages in `src/app/[lang]/admin/*` (English UI), mutations in `src/app/actions/*.ts` guarded by `actionUser(minRole)`,
+- Pages in `src/app/[lang]/(admin)/admin/*` (English UI, own shell: console header, grouped sidebar, footer — not the public header/footer;
+  add a page to `components/admin/admin-sections.ts` so it appears in the sidebar, drawer and Ctrl+K); mutations in `src/app/actions/*.ts` guarded by `actionUser(minRole)`,
   reads in `src/lib/admin/queries.ts`. Areas: teacher → questions (incl. CSV import, bulk)/exams/review/courses; editor → + articles/categories/documents/quotes/inbox/comments;
   admin → + users/activity. Every staff mutation calls `logActivity()`.
 - Shared widgets in `src/components/admin/` (ActionForm, UploadField, MarkdownEditor, ConfirmButton — never `window.confirm`).

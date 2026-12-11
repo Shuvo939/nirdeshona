@@ -1,0 +1,134 @@
+import {
+  Activity,
+  BookOpenText,
+  ChartNoAxesColumn,
+  ClipboardCheck,
+  ClipboardList,
+  FileText,
+  Flag,
+  FolderTree,
+  Gauge,
+  Gem,
+  GraduationCap,
+  House,
+  Images,
+  Inbox,
+  LifeBuoy,
+  Lightbulb,
+  ListChecks,
+  Mail,
+  MessageSquare,
+  NotebookPen,
+  PenLine,
+  Puzzle,
+  Quote,
+  School,
+  SearchCheck,
+  Settings,
+  ShieldCheck,
+  Trash2,
+  UserCog,
+  Users,
+  type LucideIcon,
+} from "lucide-react";
+
+/** Who sees what: teachers get exams, editors also content and community, admins also the system, owners usage. */
+export type AdminAccess = { content: boolean; admin: boolean; owner: boolean };
+type Need = "teacher" | "editor" | "admin" | "owner";
+
+export type AdminLink = { href: string; label: string; icon: LucideIcon; need: Need; keywords?: string };
+export type AdminGroup = { title: string; links: AdminLink[] };
+
+/** The admin area, grouped by job. The sidebar, the phone drawer and the "Jump to" dialog all read this. */
+export const ADMIN_GROUPS: AdminGroup[] = [
+  {
+    title: "Overview",
+    links: [
+      { href: "", label: "Dashboard", icon: Gauge, need: "teacher", keywords: "overview home stats" },
+      { href: "/insights", label: "Insights", icon: Lightbulb, need: "teacher", keywords: "analytics traffic" },
+    ],
+  },
+  {
+    title: "Exams & learning",
+    links: [
+      { href: "/questions", label: "Question bank", icon: ListChecks, need: "teacher", keywords: "mcq import csv" },
+      { href: "/exams", label: "Exams", icon: ClipboardList, need: "teacher", keywords: "quiz model test competition" },
+      { href: "/review", label: "Teacher review", icon: ClipboardCheck, need: "teacher", keywords: "grading written answers ai" },
+      { href: "/exercises", label: "Exercises", icon: Puzzle, need: "teacher", keywords: "practice" },
+      { href: "/courses", label: "Courses", icon: GraduationCap, need: "teacher", keywords: "lessons modules certificate" },
+    ],
+  },
+  {
+    title: "Content",
+    links: [
+      { href: "/articles", label: "Articles", icon: BookOpenText, need: "editor", keywords: "posts sections" },
+      { href: "/blog", label: "Blog review", icon: NotebookPen, need: "editor", keywords: "submissions writers" },
+      { href: "/writers", label: "Writers", icon: PenLine, need: "editor", keywords: "applications authors" },
+      { href: "/categories", label: "Categories", icon: FolderTree, need: "editor", keywords: "sections topics" },
+      { href: "/documents", label: "Documents", icon: FileText, need: "editor", keywords: "forms pdf downloads" },
+      { href: "/quotes", label: "Quotes", icon: Quote, need: "editor" },
+      { href: "/media", label: "Media", icon: Images, need: "editor", keywords: "images uploads files r2" },
+      { href: "/seo", label: "SEO", icon: SearchCheck, need: "editor", keywords: "meta search google" },
+      { href: "/help", label: "Help centre", icon: LifeBuoy, need: "editor", keywords: "docs articles support" },
+      { href: "/home", label: "Homepage", icon: House, need: "admin", keywords: "blocks landing" },
+    ],
+  },
+  {
+    title: "Community & support",
+    links: [
+      { href: "/inbox", label: "Inbox", icon: Inbox, need: "editor", keywords: "contact messages" },
+      { href: "/community", label: "Community", icon: Users, need: "teacher", keywords: "groups feed forum" },
+      { href: "/comments", label: "Comments", icon: MessageSquare, need: "editor" },
+      { href: "/reports", label: "Reports", icon: Flag, need: "editor", keywords: "flags abuse" },
+      { href: "/moderation", label: "Content filter", icon: ShieldCheck, need: "editor", keywords: "words spam" },
+      { href: "/tutors", label: "Tutors", icon: School, need: "editor", keywords: "verification" },
+      { href: "/tuition", label: "Tuition posts", icon: NotebookPen, need: "editor" },
+      { href: "/trash", label: "Trash", icon: Trash2, need: "editor", keywords: "deleted restore" },
+    ],
+  },
+  {
+    title: "System",
+    links: [
+      { href: "/users", label: "Users", icon: UserCog, need: "admin", keywords: "roles ban accounts" },
+      { href: "/plans", label: "Plans & limits", icon: Gem, need: "admin", keywords: "premium pricing quota" },
+      { href: "/email", label: "E-mail", icon: Mail, need: "admin", keywords: "resend bounces suppression" },
+      { href: "/settings", label: "Settings", icon: Settings, need: "admin", keywords: "config" },
+      { href: "/activity", label: "Activity log", icon: Activity, need: "admin", keywords: "audit staff" },
+      { href: "/usage", label: "Usage & billing", icon: ChartNoAxesColumn, need: "owner", keywords: "costs cloudflare neon ai" },
+    ],
+  },
+];
+
+const allowed = (need: Need, a: AdminAccess) => need === "teacher" || (need === "editor" && a.content) || (need === "admin" && a.admin) || (need === "owner" && a.owner);
+
+/** The groups this person may open (empty groups dropped). */
+export function adminGroupsFor(a: AdminAccess): AdminGroup[] {
+  return ADMIN_GROUPS.map((g) => ({ ...g, links: g.links.filter((l) => allowed(l.need, a)) })).filter((g) => g.links.length > 0);
+}
+
+/** Quick "create" shortcuts for the header. */
+export function adminCreateFor(a: AdminAccess): { href: string; label: string }[] {
+  return [
+    { href: "/questions/new", label: "Question", need: "teacher" as Need },
+    { href: "/questions/import", label: "Import questions (CSV)", need: "teacher" as Need },
+    { href: "/exams/new", label: "Exam", need: "teacher" as Need },
+    { href: "/courses/new", label: "Course", need: "teacher" as Need },
+    { href: "/exercises/new", label: "Exercise", need: "teacher" as Need },
+    { href: "/articles/new", label: "Article", need: "editor" as Need },
+    { href: "/documents/new", label: "Document", need: "editor" as Need },
+  ]
+    .filter((c) => allowed(c.need, a))
+    .map(({ href, label }) => ({ href, label }));
+}
+
+/** The link that best matches the current path (longest prefix), for the active state and the page label. */
+export function activeAdminLink(groups: AdminGroup[], base: string, pathname: string): AdminLink | undefined {
+  let best: AdminLink | undefined;
+  for (const g of groups)
+    for (const l of g.links) {
+      const full = base + l.href;
+      const hit = l.href === "" ? pathname === base : pathname === full || pathname.startsWith(`${full}/`);
+      if (hit && (!best || l.href.length > best.href.length)) best = l;
+    }
+  return best;
+}
