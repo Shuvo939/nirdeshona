@@ -13,7 +13,7 @@ Every merge to `main` runs **Deploy to Cloudflare** (`.github/workflows/deploy.y
 2. Create queues and Hyperdrive if missing.
 3. `npm run db:migrate` — migrations run **before** the new code goes live.
 4. `npm run db:seed -- content` — idempotent base content.
-5. `npm run cf:build` and deploy the Worker.
+5. `npm run cf:build` and deploy the Worker. Cloudflare checks the Worker's startup time on upload (limit about 1 s, normally 400–600 ms, but the measurement varies); if only that check fails (code 10021), the step tries again, up to three times. Startup is almost all compiling the bundle, so keep it small: browser-only libraries load through `@/lib/browser/libs`, and big data stays out of modules that every route imports.
 6. Copy secrets into the Worker, attach the domains, then a smoke test.
 
 > [!WARNING]

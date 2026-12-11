@@ -7,6 +7,7 @@ import { roleAtLeast, type Role } from "@/lib/auth/roles";
 import type { Locale } from "@/lib/i18n/config";
 
 import { DOC_PAGES } from "./pages.generated";
+import { plainText } from "./plain-text";
 import { DOC_SECTIONS, sectionOf, type DocSection } from "./sections";
 import type { SearchEntry } from "./search";
 import type { DocPage } from "./types";
@@ -114,7 +115,7 @@ export function searchIndex(
       section: s.title[locale],
       description: p.description,
       headings: p.headings.map((h) => ({ id: h.id, text: h.text })),
-      text: p.text,
+      text: plainText(p.body).slice(0, 6000),
     })),
   );
 }

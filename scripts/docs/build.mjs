@@ -99,7 +99,6 @@ export function generate() {
           updated: meta.updated,
           minutes: Math.max(1, Math.round(words / 180)),
           headings: headingsOf(body),
-          text: text.slice(0, 6000),
           body,
         });
       }
