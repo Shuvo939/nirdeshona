@@ -43,7 +43,7 @@ export function NotificationList({ items: initial, locale, labels, today }: { it
     if (g) g[1].push(n);
     else groups.push([label, [n]]);
   }
-  const chip = (on: boolean) => cn("inline-flex h-9 shrink-0 items-center gap-1 rounded-full px-3.5 text-sm font-medium", on ? "bg-foreground text-background" : "border border-border bg-card");
+  const chip = (on: boolean) => cn("inline-flex h-9 shrink-0 items-center gap-1 rounded-full px-3.5 text-sm font-medium", on ? "bg-foreground text-background" : "text-foreground/80 hover:bg-muted");
   const read = (id: string) => {
     setItems((xs) => xs.map((x) => (x.id === id ? { ...x, read: true } : x)));
     void updateNotification("read", id);
@@ -51,7 +51,8 @@ export function NotificationList({ items: initial, locale, labels, today }: { it
 
   return (
     <div className="flex flex-col gap-3">
-      <div className="flex gap-2 overflow-x-auto pb-1 [scrollbar-width:none]">
+      <div className="flex flex-col gap-1 rounded-3xl bg-card p-2 shadow-soft sm:flex-row sm:items-center">
+      <div className="flex min-w-0 flex-1 gap-1 overflow-x-auto [scrollbar-width:none]">
         <button type="button" className={chip(!only && !kind)} onClick={() => (setOnly(false), setKind(null))}>
           {labels.all} <span className="opacity-60">{formatNumber(items.length, locale)}</span>
         </button>
@@ -65,7 +66,8 @@ export function NotificationList({ items: initial, locale, labels, today }: { it
             </button>
           ))}
       </div>
-      <div className="flex flex-wrap justify-end gap-1">
+      {(unread > 0 || items.some((i) => i.read)) && (
+      <div className="flex shrink-0 flex-wrap gap-1 border-t border-border pt-1 sm:border-l sm:border-t-0 sm:pl-1 sm:pt-0">
         {unread > 0 && (
           <button
             type="button"
@@ -91,6 +93,8 @@ export function NotificationList({ items: initial, locale, labels, today }: { it
           </button>
         )}
       </div>
+      )}
+      </div>
 
       {list.length === 0 ? (
         <div className="flex flex-col items-center rounded-3xl bg-card px-6 py-10 text-center shadow-soft">
@@ -103,7 +107,7 @@ export function NotificationList({ items: initial, locale, labels, today }: { it
         groups.map(([label, rows]) => (
           <section key={label}>
             <h2 className="mb-2 px-1 text-xs font-semibold uppercase tracking-wide text-muted-foreground">{label}</h2>
-            <ul className="divide-y divide-border overflow-hidden rounded-3xl border border-border bg-card shadow-soft">
+            <ul className="divide-y divide-border overflow-hidden rounded-3xl bg-card shadow-soft">
               {rows.map((n) => {
                 const I = icons[n.kind] ?? Info;
                 const inner = (

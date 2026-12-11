@@ -46,10 +46,10 @@ export function SavedList({ items: initial, locale, labels }: { items: SavedItem
     );
   }
 
-  const field = "h-10 rounded-xl border border-border bg-card px-3 text-sm";
+  const field = "h-10 rounded-full bg-muted px-3 text-sm outline-none focus:ring-2 focus:ring-foreground/15";
   return (
     <div className="flex flex-col gap-4">
-      <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap">
+      <div className="grid grid-cols-2 gap-2 rounded-3xl bg-card p-3 shadow-soft sm:flex sm:flex-wrap">
         <label className="relative col-span-2 sm:min-w-60 sm:flex-1">
           <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
           <input value={q} onChange={(e) => setQ(e.target.value)} placeholder={labels.search} className={cn(field, "w-full pl-9")} />
@@ -74,7 +74,7 @@ export function SavedList({ items: initial, locale, labels }: { items: SavedItem
       ) : (
         <ul className="grid gap-3 sm:grid-cols-2">
           {list.map((a) => (
-            <li key={a.id} className="flex gap-3 rounded-3xl border border-border bg-card p-3 shadow-soft">
+            <li key={a.id} className="flex gap-3 rounded-3xl bg-card p-3 shadow-soft transition hover:shadow-hover">
               <Link href={a.href} className="w-24 shrink-0 overflow-hidden rounded-2xl bg-muted sm:w-28">
                 {a.cover ? (
                   // eslint-disable-next-line @next/next/no-img-element

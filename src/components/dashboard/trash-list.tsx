@@ -100,25 +100,26 @@ export function TrashList({ items, locale, L, staff = false, canPurge = true }: 
   return (
     <div className="flex flex-col gap-3">
       <p className="rounded-2xl bg-warning-soft px-4 py-3 text-sm leading-relaxed text-foreground">{L.note}</p>
+      <div className="flex flex-col gap-3 rounded-3xl bg-card p-3 shadow-soft">
       <div className="flex flex-wrap items-center gap-2">
         <label className="relative min-w-0 flex-1 basis-56">
           <Search className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
-          <input value={q} onChange={(e) => setQ(e.target.value)} placeholder={L.search} className="h-10 w-full rounded-full bg-card pl-10 pr-4 text-sm shadow-soft outline-none focus-visible:ring-2 focus-visible:ring-ring" />
+          <input value={q} onChange={(e) => setQ(e.target.value)} placeholder={L.search} className="h-10 w-full rounded-full bg-muted pl-10 pr-4 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring" />
         </label>
         {canPurge && (
-          <button type="button" onClick={() => setAsk("all")} className="inline-flex h-10 items-center gap-1.5 rounded-full bg-card px-4 text-sm font-semibold text-danger shadow-soft transition hover:bg-danger-soft">
+          <button type="button" onClick={() => setAsk("all")} className="inline-flex h-10 items-center gap-1.5 rounded-full bg-danger-soft px-4 text-sm font-semibold text-danger transition hover:opacity-90">
             <Trash2 className="size-4" /> {L.empty}
           </button>
         )}
       </div>
       {kinds.length > 1 && (
-        <div className="-mx-4 flex gap-2 overflow-x-auto px-4 [scrollbar-width:none]">
+        <div className="-mx-3 flex gap-1.5 overflow-x-auto px-3 [scrollbar-width:none]">
           {(["all", ...kinds] as const).map((k) => (
             <button
               key={k}
               type="button"
               onClick={() => setKind(k)}
-              className={cn("inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full px-3.5 text-sm font-semibold transition", kind === k ? "bg-foreground text-background" : "bg-card text-muted-foreground shadow-soft")}
+              className={cn("inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full px-3.5 text-sm font-semibold transition", kind === k ? "bg-foreground text-background" : "text-foreground/80 hover:bg-muted")}
             >
               {k === "all" ? L.all : name[k]}
               <span className={cn("tabular-nums", kind === k ? "opacity-70" : "")}>{n(k === "all" ? rows.length : rows.filter((r) => r.kind === k).length)}</span>
@@ -126,9 +127,10 @@ export function TrashList({ items, locale, L, staff = false, canPurge = true }: 
           ))}
         </div>
       )}
+      </div>
 
       {shown.length === 0 ? (
-        <p className="py-10 text-center text-sm text-muted-foreground">{L.noMatch}</p>
+        <p className="rounded-3xl bg-card p-8 text-center text-sm text-muted-foreground shadow-soft">{L.noMatch}</p>
       ) : (
         <ul className="flex flex-col gap-2">
           {shown.map((r) => {

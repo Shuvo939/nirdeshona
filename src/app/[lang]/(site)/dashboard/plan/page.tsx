@@ -29,17 +29,34 @@ export default async function MyPlanPage({ params }: PageProps<"/[lang]/dashboar
   return (
     <>
       <PageHero title={L.title} text={L.text} crumbs={[{ label: t.nav.dashboard, href: href(lang, "/dashboard") }, { label: L.title }]} />
-      <div className="mx-auto flex max-w-3xl flex-col gap-4 px-4 pb-8">
-        <section className="hero-pattern overflow-hidden rounded-3xl p-5 text-white sm:p-6">
-          <p className="text-sm text-white/70">{L.current}</p>
-          <div className="mt-1 flex flex-wrap items-center gap-2">
-            <Gem className="size-6" />
-            <h2 className="text-2xl font-bold">{name}</h2>
-            {tag && <span className="rounded-full bg-white/15 px-2.5 py-0.5 text-xs font-semibold">{tag}</span>}
-          </div>
-          <p className="mt-2 text-sm text-white/75">{sub?.endsAt ? L.until.replace("{d}", formatDate(sub.endsAt, lang)) : sub ? L.noEnd : (bn ? plan?.descriptionBn : plan?.descriptionEn) ?? ""}</p>
-        </section>
+      <div className="mx-auto grid max-w-5xl gap-4 px-4 pb-8 lg:grid-cols-[20rem_minmax(0,1fr)] lg:items-start">
+        <div className="flex flex-col gap-4">
+          <section className="hero-pattern overflow-hidden rounded-3xl p-5 text-white sm:p-6">
+            <p className="text-sm text-white/70">{L.current}</p>
+            <div className="mt-1 flex flex-wrap items-center gap-2">
+              <Gem className="size-6" />
+              <h2 className="text-2xl font-bold">{name}</h2>
+              {tag && <span className="rounded-full bg-white/15 px-2.5 py-0.5 text-xs font-semibold">{tag}</span>}
+            </div>
+            <p className="mt-2 text-sm text-white/75">{sub?.endsAt ? L.until.replace("{d}", formatDate(sub.endsAt, lang)) : sub ? L.noEnd : (bn ? plan?.descriptionBn : plan?.descriptionEn) ?? ""}</p>
+          </section>
+          <Link href={href(lang, "/pricing")} className="flex items-center justify-between gap-3 rounded-3xl bg-card p-5 font-semibold shadow-soft transition hover:shadow-hover">
+            <span className="flex items-center gap-2">
+              <Sparkles className="size-5" /> {L.seeAll}
+            </span>
+            <ArrowRight className="size-5" />
+          </Link>
 
+          <p className="flex items-start gap-2.5 rounded-2xl bg-muted px-4 py-3 text-sm leading-relaxed">
+            <Sparkles className="mt-0.5 size-4 shrink-0" />
+            <span>
+              {L.soon}{" "}
+              <Link href={href(lang, "/contact")} className="font-semibold underline">
+                {L.contact}
+              </Link>
+            </span>
+          </p>
+        </div>
         <section className="rounded-3xl bg-card p-5 shadow-soft sm:p-6">
           <h2 className="text-lg font-bold">{L.usage}</h2>
           <ul className="mt-4 flex flex-col gap-4">
@@ -72,20 +89,6 @@ export default async function MyPlanPage({ params }: PageProps<"/[lang]/dashboar
           </ul>
           <p className="mt-4 text-xs text-muted-foreground">{L.resets}</p>
         </section>
-
-        <Link href={href(lang, "/pricing")} className="flex items-center justify-between gap-3 rounded-3xl bg-card p-5 font-semibold shadow-soft transition hover:shadow-hover">
-          <span className="flex items-center gap-2">
-            <Sparkles className="size-5" /> {L.seeAll}
-          </span>
-          <ArrowRight className="size-5" />
-        </Link>
-
-        <p className="flex flex-wrap items-center gap-x-2 gap-y-1 rounded-2xl bg-muted px-4 py-3 text-sm">
-          <Sparkles className="size-4 shrink-0" /> {L.soon}{" "}
-          <Link href={href(lang, "/contact")} className="font-semibold underline">
-            {L.contact}
-          </Link>
-        </p>
       </div>
     </>
   );

@@ -147,7 +147,7 @@ export function MyComments({ items: initial, locale, labels: L }: { items: MyCom
   }
 
   const chip = (on: boolean) =>
-    cn("inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full px-3.5 text-sm font-semibold transition", on ? "bg-foreground text-background" : "bg-card text-foreground/80 shadow-soft hover:bg-muted");
+    cn("inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full px-3.5 text-sm font-semibold transition", on ? "bg-foreground text-background" : "text-foreground/80 hover:bg-muted");
 
   return (
     <div className="flex flex-col gap-4">
@@ -157,11 +157,11 @@ export function MyComments({ items: initial, locale, labels: L }: { items: MyCom
           [L.repliesGot, stats.replies, Reply],
           [L.reactionsGot, stats.reactions, ThumbsUp],
           [L.places, stats.places, FileText],
-        ].map(([label, v, Icon]) => {
+        ].map(([label, v, Icon], i) => {
           const I = Icon as typeof MessageCircle;
           return (
             <div key={label as string} className="flex items-center gap-3 rounded-2xl bg-card p-3.5 shadow-soft">
-              <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-muted">
+              <span className={cn("grid size-10 shrink-0 place-items-center rounded-xl", ["tint-violet", "tint-blue", "tint-rose", "tint-teal"][i])}>
                 <I className="size-5" />
               </span>
               <div className="min-w-0">
@@ -173,19 +173,20 @@ export function MyComments({ items: initial, locale, labels: L }: { items: MyCom
         })}
       </dl>
 
-      <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center">
+      <div className="flex flex-col gap-3 rounded-3xl bg-card p-3 shadow-soft">
+      <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
         <label className="relative flex-1">
           <Search className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
-          <input value={q} onChange={(e) => setQ(e.target.value)} placeholder={L.search} className="h-11 w-full rounded-2xl bg-card pl-10 pr-3 text-[15px] shadow-soft outline-none focus:ring-2 focus:ring-foreground/15" />
+          <input value={q} onChange={(e) => setQ(e.target.value)} placeholder={L.search} className="h-10 w-full rounded-full bg-muted pl-10 pr-3 text-[15px] outline-none focus:ring-2 focus:ring-foreground/15" />
         </label>
         <div className="flex gap-2">
-          <select value={sort} onChange={(e) => setSort(e.target.value as Sort)} aria-label={L.sortNew} className="h-11 min-w-0 flex-1 rounded-2xl bg-card px-3 text-sm shadow-soft sm:flex-none">
+          <select value={sort} onChange={(e) => setSort(e.target.value as Sort)} aria-label={L.sortNew} className="h-10 min-w-0 flex-1 rounded-full bg-muted px-3 text-sm sm:flex-none">
             <option value="new">{L.sortNew}</option>
             <option value="old">{L.sortOld}</option>
             <option value="reactions">{L.sortReactions}</option>
             <option value="replies">{L.sortReplies}</option>
           </select>
-          <button type="button" onClick={exportCsv} title={L.export} aria-label={L.export} className="grid size-11 shrink-0 place-items-center rounded-2xl bg-card shadow-soft transition hover:bg-muted">
+          <button type="button" onClick={exportCsv} title={L.export} aria-label={L.export} className="grid size-10 shrink-0 place-items-center rounded-full bg-muted transition hover:bg-foreground/10">
             <Download className="size-[18px]" />
           </button>
           <button
@@ -194,14 +195,14 @@ export function MyComments({ items: initial, locale, labels: L }: { items: MyCom
             aria-pressed={picking}
             title={L.select}
             aria-label={L.select}
-            className={cn("grid size-11 shrink-0 place-items-center rounded-2xl shadow-soft transition", picking ? "bg-foreground text-background" : "bg-card hover:bg-muted")}
+            className={cn("grid size-10 shrink-0 place-items-center rounded-full transition", picking ? "bg-foreground text-background" : "bg-muted hover:bg-foreground/10")}
           >
             <CheckSquare className="size-[18px]" />
           </button>
         </div>
       </div>
 
-      <div className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none] sm:mx-0 sm:px-0">
+      <div className="-mx-3 flex gap-1.5 overflow-x-auto px-3 [scrollbar-width:none]">
         {(
           [
             ["all", L.all],
@@ -215,6 +216,7 @@ export function MyComments({ items: initial, locale, labels: L }: { items: MyCom
             <span className={cn("text-xs tabular-nums", filter === k ? "opacity-70" : "text-muted-foreground")}>{n(counts[k])}</span>
           </button>
         ))}
+      </div>
       </div>
 
       {picking && (
