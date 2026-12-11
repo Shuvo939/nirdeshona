@@ -1,7 +1,7 @@
 import { ArrowLeft, LifeBuoy } from "lucide-react";
 
 import { ThemeMenu } from "@/components/theme/theme";
-import { BrandLogo } from "@/components/layout/brand";
+import { SiteLogo } from "@/components/layout/brand";
 import { LangSwitch } from "@/components/layout/lang-switch";
 import { NavProgress } from "@/components/layout/nav-progress";
 import Link from "@/components/ui/link";
@@ -24,7 +24,7 @@ export function HelpHeader({ locale }: { locale: Locale }) {
       <header className="sticky top-0 z-40 border-b border-border bg-background/90 backdrop-blur-md print:hidden supports-[backdrop-filter]:bg-background/80">
         <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-2 px-3 sm:px-4">
           <Link href={href(locale, "/help")} className="flex min-w-0 items-center gap-2.5" aria-label={`${t.brand} — ${S.centre}`}>
-            <BrandLogo className="h-11 -translate-y-0.5" alt={t.brand} />
+            <SiteLogo className="h-11 -translate-y-0.5" alt={t.brand} />
             <span className="h-7 w-px bg-border" aria-hidden />
             <span className="flex items-center gap-1.5 truncate text-[15px] font-bold sm:text-base">
               <LifeBuoy className="size-[18px] shrink-0 text-accent" /> {S.centre}

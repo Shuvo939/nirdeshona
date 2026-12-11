@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowUpRight, ChevronDown, CornerDownLeft, Menu, Plus, Search } from "lucide-react";
+import { ArrowUpRight, CheckCircle2, ChevronDown, ChevronRight, CornerDownLeft, Menu, Plus, Search } from "lucide-react";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
 
@@ -51,7 +51,7 @@ export function AdminSidebar({ base, access }: { base: string; access: AdminAcce
   const groups = adminGroupsFor(access);
   return (
     <nav aria-label="Admin sections" className="hidden w-60 shrink-0 lg:block">
-      <div className="sticky top-[4.5rem] max-h-[calc(100dvh-5.5rem)] overflow-y-auto rounded-3xl border border-border bg-card p-3 shadow-soft [scrollbar-width:thin]">
+      <div className="sticky top-[7.25rem] max-h-[calc(100dvh-8.25rem)] overflow-y-auto rounded-3xl border border-border bg-card p-3 shadow-soft [scrollbar-width:thin]">
         <GroupList groups={groups} base={base} />
       </div>
     </nav>
@@ -59,14 +59,68 @@ export function AdminSidebar({ base, access }: { base: string; access: AdminAcce
 }
 
 /**
- * The left half of the admin header: on phones a menu button (grouped drawer), the brand with an
- * "Admin" tag and the current page; then "Jump to" (Ctrl+K) and "New" shortcuts.
+ * The admin header's second row: where you are (Admin › group › page) and what is waiting for staff
+ * (answers to grade, posts to review, new messages…) as count chips, one tap from the queue.
+ */
+export function AdminSubBar({ base, access, todo }: { base: string; access: AdminAccess; todo: { key: string; label: string; href: string; n: number }[] }) {
+  const groups = useMemo(() => adminGroupsFor(access), [access]);
+  const pathname = usePathname();
+  const current = activeAdminLink(groups, base, pathname);
+  const group = current && groups.find((g) => g.links.includes(current));
+  return (
+    <div className="border-t border-border/70">
+      <div className="mx-auto flex h-11 max-w-[90rem] items-center gap-3 px-3 sm:px-4">
+        <nav aria-label="Breadcrumb" className="flex min-w-0 shrink-0 items-center gap-1 text-sm">
+          <Link href={base} className="hidden text-muted-foreground hover:text-foreground sm:inline">
+            Admin
+          </Link>
+          {group && (
+            <>
+              <ChevronRight className="hidden size-3.5 text-muted-foreground/60 sm:block" />
+              <span className="hidden text-muted-foreground md:inline">{group.title}</span>
+              <ChevronRight className="hidden size-3.5 text-muted-foreground/60 md:block" />
+            </>
+          )}
+          {current && (
+            <span className="flex min-w-0 items-center gap-1.5 font-semibold" aria-current="page">
+              <current.icon className="size-4 shrink-0 text-muted-foreground" />
+              <span className="max-w-[9rem] truncate sm:max-w-none">{current.label}</span>
+            </span>
+          )}
+        </nav>
+        <div className="ml-auto flex min-w-0 items-center gap-1.5 overflow-x-auto [scrollbar-width:none]">
+          {todo.length === 0 ? (
+            <span className="flex shrink-0 items-center gap-1.5 whitespace-nowrap text-xs text-muted-foreground">
+              <CheckCircle2 className="size-3.5 text-success" /> Nothing waiting
+            </span>
+          ) : (
+            <>
+              <span className="hidden shrink-0 text-xs font-semibold uppercase tracking-wider text-muted-foreground xl:inline">Waiting</span>
+              {todo.map((t) => (
+                <Link
+                  key={t.key}
+                  href={base + t.href}
+                  className="flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border border-border bg-card px-2.5 py-1 text-xs font-medium transition hover:bg-muted"
+                >
+                  <span className="grid min-w-5 place-items-center rounded-full bg-accent px-1 text-[11px] font-bold leading-5 text-white">{t.n > 99 ? "99+" : t.n}</span>
+                  {t.label}
+                </Link>
+              ))}
+            </>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/**
+ * The left half of the admin header: on phones a menu button (grouped drawer), the app icon with an
+ * "Admin" tag; then "Jump to" (Ctrl+K) and "New" shortcuts.
  */
 export function AdminTopBar({ base, access, siteHref, brand }: { base: string; access: AdminAccess; siteHref: string; brand: React.ReactNode }) {
   const groups = useMemo(() => adminGroupsFor(access), [access]);
   const create = adminCreateFor(access);
-  const pathname = usePathname();
-  const current = activeAdminLink(groups, base, pathname);
   const [drawer, setDrawer] = useState(false);
   const [jump, setJump] = useState(false);
 
@@ -90,11 +144,6 @@ export function AdminTopBar({ base, access, siteHref, brand }: { base: string; a
         {brand}
         <span className="rounded-md bg-primary px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wide text-primary-foreground sm:text-[11px]">Admin</span>
       </Link>
-      {current && (
-        <span className="ml-1 hidden min-w-0 items-center gap-1.5 truncate border-l border-border pl-3 text-sm font-medium text-muted-foreground sm:flex lg:hidden">
-          <current.icon className="size-4 shrink-0" /> <span className="truncate">{current.label}</span>
-        </span>
-      )}
 
       <button
         type="button"

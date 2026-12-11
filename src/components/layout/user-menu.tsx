@@ -1,11 +1,11 @@
 "use client";
 
-import { ArrowUpRight, Award, Bell, Bookmark, BookmarkCheck, Building2, ChartNoAxesColumn, ChevronRight, Flag, GraduationCap, LayoutDashboard, LayoutGrid, LifeBuoy, LogOut, IdCard, MessageCircle, NotebookPen, PenLine, ShieldCheck, Shuffle, UserRound } from "lucide-react";
+import { ArrowUpRight, Award, Bell, Bookmark, BookmarkCheck, Building2, ChartNoAxesColumn, ChevronRight, Flag, GraduationCap, LayoutDashboard, LifeBuoy, LogOut, IdCard, MessageCircle, NotebookPen, PenLine, ShieldCheck, Shuffle, UserRound } from "lucide-react";
 import Link from "@/components/ui/link";
 import { useEffect, useRef, useState } from "react";
 
 import type { Me } from "@/components/account/account-provider";
-import type { ThemeLabels } from "@/components/theme/theme";
+import { ThemeSegmented, type ThemeLabels } from "@/components/theme/theme";
 import { Overlay } from "@/components/ui/sheet";
 import { UserAvatar } from "@/components/ui/user-avatar";
 import { authClient } from "@/lib/auth/client";
@@ -49,15 +49,22 @@ export type UserMenuLabels = {
     help: string;
     report: string;
     preferences: string;
+    tabLearn: string;
+    tabAccount: string;
+    tabMore: string;
+    adminDesc: string;
   };
   theme: ThemeLabels;
   language: string;
 };
 
+type MenuTab = "learn" | "account" | "more";
+
 /** Avatar button → account card (web.nirdeshona.com style): shortcuts, settings, preferences, confirm-before-logout. */
 export function UserMenu({ user, locale, labels }: { user: Me; locale: string; labels: UserMenuLabels }) {
   const [open, setOpen] = useState(false);
   const [confirm, setConfirm] = useState(false);
+  const [tab, setTab] = useState<MenuTab>("learn");
   const ref = useRef<HTMLDivElement>(null);
   const base = `/${locale}`;
   const role = user.actualRole ?? user.role;
@@ -81,22 +88,41 @@ export function UserMenu({ user, locale, labels }: { user: Me; locale: string; l
     { href: `${base}/dashboard/results`, icon: ChartNoAxesColumn, label: M.results },
     { href: `${base}/dashboard/saved`, icon: Bookmark, label: M.saved },
   ];
-  const rows = [
-    { href: profileHref(locale, user), icon: IdCard, label: M.publicProfile },
-    { href: `${base}/account`, icon: UserRound, label: M.profile },
-    { href: `${base}/dashboard/notes`, icon: NotebookPen, label: M.notes },
-    { href: `${base}/account#security`, icon: ShieldCheck, label: M.security },
-    { href: `${base}/dashboard/certificates`, icon: Award, label: M.certificates },
-    { href: `${base}/institutions`, icon: Building2, label: M.institutions },
-    { href: `${base}/exams/saved`, icon: BookmarkCheck, label: M.savedQ },
-    { href: `${base}/exams/practice`, icon: Shuffle, label: M.practice },
-    { href: `${base}/write`, icon: PenLine, label: M.writing },
-    { href: `${base}/messages`, icon: MessageCircle, label: M.messages },
-    { href: `${base}/dashboard/notifications`, icon: Bell, label: M.notifications },
-    ...(user.teacher ? [{ href: `${base}/admin`, icon: LayoutGrid, label: M.admin }] : []),
-    { href: `${base}/help`, icon: LifeBuoy, label: M.help },
-    { href: `${base}/contact?topic=report`, icon: Flag, label: M.report },
+  // Grouped like the phone menu: a few rows per tab instead of one long list.
+  const tabs: { id: MenuTab; label: string; rows: { href: string; icon: typeof Bell; label: string }[] }[] = [
+    {
+      id: "learn",
+      label: M.tabLearn,
+      rows: [
+        { href: `${base}/exams/practice`, icon: Shuffle, label: M.practice },
+        { href: `${base}/exams/saved`, icon: BookmarkCheck, label: M.savedQ },
+        { href: `${base}/dashboard/notes`, icon: NotebookPen, label: M.notes },
+        { href: `${base}/dashboard/certificates`, icon: Award, label: M.certificates },
+        { href: `${base}/institutions`, icon: Building2, label: M.institutions },
+      ],
+    },
+    {
+      id: "account",
+      label: M.tabAccount,
+      rows: [
+        { href: profileHref(locale, user), icon: IdCard, label: M.publicProfile },
+        { href: `${base}/account`, icon: UserRound, label: M.profile },
+        { href: `${base}/account#security`, icon: ShieldCheck, label: M.security },
+        { href: `${base}/messages`, icon: MessageCircle, label: M.messages },
+        { href: `${base}/dashboard/notifications`, icon: Bell, label: M.notifications },
+      ],
+    },
+    {
+      id: "more",
+      label: M.tabMore,
+      rows: [
+        { href: `${base}/write`, icon: PenLine, label: M.writing },
+        { href: `${base}/help`, icon: LifeBuoy, label: M.help },
+        { href: `${base}/contact?topic=report`, icon: Flag, label: M.report },
+      ],
+    },
   ];
+  const current = tabs.find((t) => t.id === tab) ?? tabs[0];
   const close = () => setOpen(false);
 
   return (
@@ -155,16 +181,56 @@ export function UserMenu({ user, locale, labels }: { user: Me; locale: string; l
               ))}
             </div>
 
-            <div className="mt-1.5 flex flex-col border-t border-border pt-1.5">
-              {rows.map((it) => (
-                <Link key={it.href} href={it.href} role="menuitem" onClick={close} className="group flex items-center gap-3 rounded-xl px-2.5 py-2 text-sm transition hover:bg-muted">
-                  <it.icon className="size-[18px] text-muted-foreground transition group-hover:text-foreground" />
-                  <span className="flex-1 font-medium">{it.label}</span>
-                  <ChevronRight className="size-4 text-muted-foreground/40" />
-                </Link>
-              ))}
-            </div>
+            {user.teacher && (
+              <Link
+                href={`${base}/admin`}
+                role="menuitem"
+                onClick={close}
+                className="mt-1.5 flex items-center gap-3 rounded-2xl bg-primary px-3 py-2.5 text-primary-foreground transition hover:opacity-90"
+              >
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src="/apple-icon.png" alt="" width={32} height={32} className="size-8 rounded-lg bg-white" />
+                <span className="min-w-0 flex-1">
+                  <span className="block text-sm font-semibold">{M.admin}</span>
+                  <span className="block truncate text-xs opacity-75">{M.adminDesc}</span>
+                </span>
+                <ArrowUpRight className="size-4 opacity-75" />
+              </Link>
+            )}
 
+            <div className="mt-2 border-t border-border pt-2">
+              <div role="tablist" aria-label={labels.myAccount} className="grid grid-cols-3 gap-1 rounded-2xl bg-muted/70 p-1">
+                {tabs.map((t) => (
+                  <button
+                    key={t.id}
+                    type="button"
+                    role="tab"
+                    aria-selected={t.id === current.id}
+                    onClick={() => setTab(t.id)}
+                    className={cn(
+                      "rounded-xl px-2 py-1.5 text-xs font-semibold transition",
+                      t.id === current.id ? "bg-card text-foreground shadow-soft" : "text-muted-foreground hover:text-foreground",
+                    )}
+                  >
+                    {t.label}
+                  </button>
+                ))}
+              </div>
+              <div role="tabpanel" className="mt-1 flex flex-col">
+                {current.rows.map((it) => (
+                  <Link key={it.href} href={it.href} role="menuitem" onClick={close} className="group flex items-center gap-3 rounded-xl px-2.5 py-2 text-sm transition hover:bg-muted">
+                    <it.icon className="size-[18px] text-muted-foreground transition group-hover:text-foreground" />
+                    <span className="flex-1 font-medium">{it.label}</span>
+                    <ChevronRight className="size-4 text-muted-foreground/40" />
+                  </Link>
+                ))}
+                {current.id === "more" && (
+                  <div className="mt-2">
+                    <ThemeSegmented labels={labels.theme} />
+                  </div>
+                )}
+              </div>
+            </div>
           </div>
 
           <div className="shrink-0 border-t border-border p-2">
