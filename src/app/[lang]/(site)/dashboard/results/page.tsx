@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
-import { Bookmark, Shuffle } from "lucide-react";
+import { BarChart3, Bookmark, CheckCircle2, ClipboardList, Shuffle, Trophy } from "lucide-react";
 import Link from "@/components/ui/link";
 import { notFound } from "next/navigation";
 
+import { StatCard } from "@/components/dashboard/parts";
 import { ResultsList } from "@/components/dashboard/results-list";
 import { PageHero } from "@/components/ui/page-hero";
 import { requireUser } from "@/lib/auth/session";
@@ -38,33 +39,27 @@ export default async function MyResultsPage({ params }: PageProps<"/[lang]/dashb
   const pcts = graded.map((i) => (i.max ? Math.round((Math.max(0, i.score) / i.max) * 100) : 0));
   const avg = pcts.length ? Math.round(pcts.reduce((a, b) => a + b, 0) / pcts.length) : null;
   const best = pcts.length ? Math.max(...pcts) : null;
+  const passed = graded.filter((i) => i.passMarks != null && i.score >= i.passMarks).length;
   const n = (v: number) => formatNumber(v, lang);
 
   return (
     <>
-      <PageHero title={t.dashboard.attempts} text={t.dashboard.pages.resultsText} crumbs={[{ label: t.nav.dashboard, href: href(lang, "/dashboard") }, { label: t.dashboard.nav.results }]} />
-      <div className="mx-auto flex max-w-5xl flex-col gap-4 px-4 pb-8">
-        <div className="grid grid-cols-3 gap-2.5">
-          {(
-            [
-              [t.dashboard.taken, n(items.length)],
-              [t.dashboard.average, avg === null ? "—" : `${n(avg)}%`],
-              [t.dashboard.best, best === null ? "—" : `${n(best)}%`],
-            ] as const
-          ).map(([label, v]) => (
-            <div key={label} className="rounded-2xl bg-card px-2 py-3.5 text-center shadow-soft">
-              <span className="block text-2xl font-bold tabular-nums">{v}</span>
-              <span className="block truncate text-xs text-muted-foreground">{label}</span>
-            </div>
-          ))}
-        </div>
-        <div className="grid grid-cols-2 gap-2 sm:flex">
-          <Link href={href(lang, "/exams/practice")} className="inline-flex h-11 items-center justify-center gap-1.5 rounded-full bg-foreground px-4 text-sm font-semibold text-background">
+      <PageHero title={t.dashboard.attempts} text={t.dashboard.pages.resultsText} crumbs={[{ label: t.nav.dashboard, href: href(lang, "/dashboard") }, { label: t.dashboard.nav.results }]}>
+        <div className="mt-5 flex flex-wrap items-center gap-2">
+          <Link href={href(lang, "/exams/practice")} className="inline-flex items-center gap-2 rounded-full bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground shadow-soft">
             <Shuffle className="size-4" /> {t.exams.buildQuiz}
           </Link>
-          <Link href={href(lang, "/exams/saved")} className="inline-flex h-11 items-center justify-center gap-1.5 rounded-full bg-card px-4 text-sm font-semibold shadow-soft hover:bg-muted">
+          <Link href={href(lang, "/exams/saved")} className="inline-flex items-center gap-2 rounded-full border border-border bg-card px-4 py-2 text-sm font-semibold shadow-soft">
             <Bookmark className="size-4" /> {t.exams.savedQuestions}
           </Link>
+        </div>
+      </PageHero>
+      <div className="mx-auto flex max-w-5xl flex-col gap-5 px-4 pb-8">
+        <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+          <StatCard icon={<ClipboardList className="size-5" />} tint="tint-violet" label={t.dashboard.taken} value={n(items.length)} />
+          <StatCard icon={<BarChart3 className="size-5" />} tint="tint-blue" label={t.dashboard.average} value={avg === null ? "—" : `${n(avg)}%`} />
+          <StatCard icon={<Trophy className="size-5" />} tint="tint-amber" label={t.dashboard.best} value={best === null ? "—" : `${n(best)}%`} />
+          <StatCard icon={<CheckCircle2 className="size-5" />} tint="tint-green" label={t.dash.results.passedCount} value={n(passed)} />
         </div>
         <ResultsList
           items={items}
@@ -75,6 +70,7 @@ export default async function MyResultsPage({ params }: PageProps<"/[lang]/dashb
             gradedTab: lang === "bn" ? "ফল প্রকাশিত" : "Results out",
             openTab: lang === "bn" ? "চলমান / মূল্যায়ন" : "In progress / grading",
             empty: t.dashboard.none,
+            examCta: t.dashboard.actions.exam,
           }}
         />
       </div>

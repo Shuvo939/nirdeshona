@@ -110,3 +110,16 @@ export function AttemptList({ items, locale, labels }: { items: AttemptItem[]; l
     </ul>
   );
 }
+
+/** A number with a tinted icon: the dashboard's stat card. */
+export function StatCard({ icon, label, value, tint }: { icon: ReactNode; label: string; value: ReactNode; tint: string }) {
+  return (
+    <div className="flex items-center gap-3 rounded-2xl bg-card p-4 shadow-soft">
+      <span className={cn("grid size-11 shrink-0 place-items-center rounded-2xl", tint)}>{icon}</span>
+      <span className="min-w-0">
+        <span className="block font-display text-2xl leading-none tabular-nums">{value}</span>
+        <span className="mt-1 block truncate text-xs text-muted-foreground sm:text-sm">{label}</span>
+      </span>
+    </div>
+  );
+}

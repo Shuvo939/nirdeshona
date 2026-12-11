@@ -29,7 +29,7 @@ export type ResultItem = {
 
 type Filter = "all" | "graded" | "open";
 type Sort = "new" | "old" | "high" | "low";
-type L = Dict["dash"]["results"] & { all: string; gradedTab: string; openTab: string; empty: string };
+type L = Dict["dash"]["results"] & { all: string; gradedTab: string; openTab: string; empty: string; examCta: string };
 
 const pctOf = (r: ResultItem) => (r.max > 0 ? Math.round((Math.max(0, r.score) / r.max) * 100) : 0);
 const shown = (r: ResultItem) => r.status === "graded" && r.visible;
@@ -81,6 +81,7 @@ export function ResultsList({ items: initial, locale, labels: T }: { items: Resu
     [items],
   );
 
+  const trendAvg = trend.length ? Math.round(trend.reduce((a, r) => a + pctOf(r), 0) / trend.length) : 0;
   const counts = useMemo(() => ({ all: items.length, graded: items.filter(shown).length, open: items.filter((r) => !shown(r)).length }), [items]);
 
   const list = useMemo(() => {
@@ -103,22 +104,27 @@ export function ResultsList({ items: initial, locale, labels: T }: { items: Resu
     });
 
   const chip = (on: boolean) =>
-    cn("inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full px-3.5 text-sm font-semibold transition", on ? "bg-foreground text-background" : "bg-card text-foreground/80 shadow-soft hover:bg-muted");
+    cn("inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full px-3.5 text-sm font-semibold transition", on ? "bg-foreground text-background" : "text-foreground/80 hover:bg-muted");
 
   return (
     <div className="flex flex-col gap-4">
       {trend.length >= 2 && (
         <section className="rounded-3xl bg-card p-4 shadow-soft sm:p-5">
-          <h2 className="flex items-center gap-2 text-sm font-semibold">
-            <BarChart3 className="size-4" /> {T.trend}
+          <h2 className="flex items-center gap-2 text-[15px] font-semibold">
+            <span className="tint-blue grid size-7 place-items-center rounded-lg">
+              <BarChart3 className="size-4" />
+            </span>
+            <span className="flex-1">{T.trend}</span>
+            <span className="text-xs font-medium tabular-nums text-muted-foreground">⌀ {n(trendAvg)}%</span>
           </h2>
-          <div className="mt-3 flex h-28 items-end gap-1.5 sm:gap-2.5">
+          <div className="relative mt-4 flex h-32 items-end gap-1.5 sm:gap-2.5">
+            <span className="pointer-events-none absolute inset-x-0 border-t border-dashed border-foreground/25" style={{ bottom: `calc(${trendAvg}% * 0.8)` }} aria-hidden />
             {trend.map((r) => {
               const p = pctOf(r);
               return (
                 <Link key={r.id} href={href(locale, `/exams/attempt/${r.id}`)} title={`${r.title} · ${n(p)}%`} className="group flex h-full min-w-0 flex-1 flex-col items-center justify-end gap-1">
                   <span className="text-[10px] font-semibold tabular-nums text-muted-foreground group-hover:text-foreground">{n(p)}</span>
-                  <span className="w-full max-w-10 rounded-t-lg transition group-hover:opacity-80" style={{ height: `${Math.max(4, p)}%`, background: tone(p).ring }} />
+                  <span className="w-full max-w-10 rounded-t-lg transition group-hover:opacity-80" style={{ height: `calc(${Math.max(4, p)}% * 0.8)`, background: tone(p).ring }} />
                 </Link>
               );
             })}
@@ -126,33 +132,36 @@ export function ResultsList({ items: initial, locale, labels: T }: { items: Resu
         </section>
       )}
 
-      <div className="flex gap-2">
-        <label className="relative min-w-0 flex-1">
-          <Search className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
-          <input value={q} onChange={(e) => setQ(e.target.value)} placeholder={T.search} className="h-11 w-full rounded-2xl bg-card pl-10 pr-3 text-[15px] shadow-soft outline-none focus:ring-2 focus:ring-foreground/15" />
-        </label>
-        <select value={sort} onChange={(e) => setSort(e.target.value as Sort)} aria-label={T.sortNew} className="h-11 w-36 shrink-0 rounded-2xl bg-card px-3 text-sm shadow-soft sm:w-44">
-          <option value="new">{T.sortNew}</option>
-          <option value="old">{T.sortOld}</option>
-          <option value="high">{T.sortHigh}</option>
-          <option value="low">{T.sortLow}</option>
-        </select>
+      {items.length > 0 && (
+      <div className="flex flex-col gap-3 rounded-3xl bg-card p-3 shadow-soft sm:flex-row sm:items-center">
+        <div className="-mx-3 flex gap-1.5 overflow-x-auto px-3 [scrollbar-width:none] sm:mx-0 sm:px-0">
+          {(
+            [
+              ["all", T.all],
+              ["graded", T.gradedTab],
+              ["open", T.openTab],
+            ] as const
+          ).map(([k, label]) => (
+            <button key={k} type="button" onClick={() => setFilter(k)} className={chip(filter === k)}>
+              {label}
+              <span className={cn("text-xs tabular-nums", filter === k ? "opacity-70" : "text-muted-foreground")}>{n(counts[k])}</span>
+            </button>
+          ))}
+        </div>
+        <div className="flex min-w-0 flex-1 gap-2">
+          <label className="relative min-w-0 flex-1">
+            <Search className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
+            <input value={q} onChange={(e) => setQ(e.target.value)} placeholder={T.search} className="h-10 w-full rounded-full bg-muted pl-10 pr-3 text-[15px] outline-none focus:ring-2 focus:ring-foreground/15" />
+          </label>
+          <select value={sort} onChange={(e) => setSort(e.target.value as Sort)} aria-label={T.sortNew} className="h-10 w-32 shrink-0 rounded-full bg-muted px-3 text-sm sm:w-40">
+            <option value="new">{T.sortNew}</option>
+            <option value="old">{T.sortOld}</option>
+            <option value="high">{T.sortHigh}</option>
+            <option value="low">{T.sortLow}</option>
+          </select>
+        </div>
       </div>
-
-      <div className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none] sm:mx-0 sm:px-0">
-        {(
-          [
-            ["all", T.all],
-            ["graded", T.gradedTab],
-            ["open", T.openTab],
-          ] as const
-        ).map(([k, label]) => (
-          <button key={k} type="button" onClick={() => setFilter(k)} className={chip(filter === k)}>
-            {label}
-            <span className={cn("text-xs tabular-nums", filter === k ? "opacity-70" : "text-muted-foreground")}>{n(counts[k])}</span>
-          </button>
-        ))}
-      </div>
+      )}
 
       {items.length === 0 ? (
         <div className="flex flex-col items-center rounded-3xl bg-card px-6 py-12 text-center shadow-soft">
@@ -160,6 +169,9 @@ export function ResultsList({ items: initial, locale, labels: T }: { items: Resu
             <ClipboardList className="size-6" />
           </span>
           <p className="mt-3 max-w-sm text-sm text-muted-foreground">{T.empty}</p>
+          <Link href={href(locale, "/exams")} className="mt-4 inline-flex h-10 items-center gap-1.5 rounded-full bg-foreground px-4 text-sm font-semibold text-background">
+            {T.examCta} <ArrowRight className="size-4" />
+          </Link>
         </div>
       ) : list.length === 0 ? (
         <p className="rounded-3xl bg-card p-8 text-center text-sm text-muted-foreground shadow-soft">{T.noMatch}</p>
