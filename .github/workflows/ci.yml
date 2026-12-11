@@ -1,0 +1,111 @@
+name: CI
+
+# Every pull request: static checks, unit tests, and end-to-end tests against a production build
+# (`next start`) on a throw-away Postgres in the runner — no Neon branch, no Cloudflare, no secrets.
+# Merging to main still runs deploy.yml as before.
+on:
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Typecheck
+        run: npm run typecheck
+      - name: Lint
+        run: npx eslint src e2e playwright.config.ts
+      - name: Unit tests
+        run: npm test
+      # Schema and committed migrations agree; docs index is up to date.
+      - name: Migrations match the schema
+        run: |
+          npm run db:generate
+          if [ -n "$(git status --porcelain drizzle)" ]; then git status --porcelain drizzle; echo "::error::Schema changed without a migration: run npm run db:generate and commit drizzle/"; exit 1; fi
+      - name: Docs index is current
+        run: |
+          npm run docs
+          git diff --exit-code src/lib/docs/pages.generated.ts || { echo "::error::Run npm run docs and commit src/lib/docs/pages.generated.ts"; exit 1; }
+
+  e2e:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: nirdeshona
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U postgres" --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      DATABASE_URL: postgres://postgres:postgres@localhost:5432/nirdeshona
+      # Throw-away values for this runner only.
+      AUTH_SECRET: ci-e2e-auth-secret-not-used-anywhere-else-0123456789
+      BETTER_AUTH_SECRET: ci-e2e-auth-secret-not-used-anywhere-else-0123456789
+      INTERNAL_SECRET: ci-e2e-internal-secret
+      NEXT_PUBLIC_SITE_URL: http://localhost:3000
+      NEXT_TELEMETRY_DISABLED: "1"
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+
+      - name: Database (migrations + starter and demo content)
+        run: |
+          npm run db:migrate
+          npm run db:seed -- demo content
+
+      - name: Build
+        run: npm run build
+
+      - name: Playwright browser
+        id: pw
+        run: echo "version=$(node -p "require('@playwright/test/package.json').version")" >> "$GITHUB_OUTPUT"
+      - uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ steps.pw.outputs.version }}
+      - run: npx playwright install --with-deps chromium
+
+      - name: Start the site
+        run: |
+          nohup npm start > next.log 2>&1 &
+          for i in $(seq 1 60); do curl -sf -o /dev/null http://localhost:3000/bn && exit 0; sleep 2; done
+          cat next.log; exit 1
+
+      - name: End-to-end tests
+        run: npm run e2e
+
+      - name: Server log
+        if: failure()
+        run: tail -n 200 next.log
+
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: playwright-report
+          path: |
+            playwright-report/
+            test-results/
+          retention-days: 7

@@ -54,3 +54,8 @@ wrangler.staging.jsonc
 scripts/loadtest/loadgen/wrangler.jsonc
 scripts/loadtest/plan.json
 scripts/loadtest/report.json
+
+# end-to-end tests
+/e2e/.auth/
+/playwright-report/
+/test-results/

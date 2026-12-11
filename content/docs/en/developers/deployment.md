@@ -44,5 +44,6 @@ Then open the changed pages. Errors are one JSON line each in Workers Logs (`eve
 
 ## Other workflows
 
+- **CI (pull requests)** — typecheck, lint, unit tests, migrations-match-schema and docs-index checks, then the Playwright end-to-end tests against a production build on a throw-away Postgres in the runner. No secrets or Cloudflare needed.
 - **Backup** — weekly database dump to R2, monthly restore test.
 - **Load test (staging)** — a full copy on workers.dev with thousands of simulated students; deleted afterwards.
