@@ -407,6 +407,10 @@ export class ExamAttempt extends DurableObject {
     }
     if (rows.length === 0) return null; // not cached: init() may come next
     const m = Object.fromEntries(rows.map((r) => [r.k, JSON.parse(r.v)]));
+    // A half-written init (before the Dec 2026 fix an undefined field made it throw part way, leaving
+    // no status, so every save answered "closed"): treat as not initialised, so init() runs again
+    // from Postgres on the next call (lib/exam/live.ts → hydrate).
+    if (m.status === undefined) return null;
     m.qset = new Set(m.questions);
     m.lockset = new Set(m.locked ?? []);
     this.m = m;
@@ -427,17 +431,23 @@ export class ExamAttempt extends DurableObject {
       "create table if not exists answers (qid text primary key, response text, time_ms integer not null default 0, flagged integer not null default 0, saved_at integer)",
     );
     this.sql.exec("create table if not exists events (at integer not null, type text not null)");
-    for (const [k, v] of Object.entries({ ...meta, status: "open", sends: 0 })) this.put(k, v);
-    for (const a of seed ?? []) {
-      this.sql.exec(
-        "insert or replace into answers (qid, response, time_ms, flagged, saved_at) values (?, ?, ?, ?, ?)",
-        a.questionId,
-        a.response == null ? null : JSON.stringify(a.response),
-        a.timeSpentMs ?? 0,
-        a.flagged ? 1 : 0,
-        Date.now(),
-      );
-    }
+    // All or nothing: a failure part way must not leave meta without a status.
+    this.ctx.storage.transactionSync(() => {
+      for (const [k, v] of Object.entries({ ...meta, status: "open", sends: 0 })) {
+        // Optional fields (e.g. locked when answers don't lock) are left out: SQLite can't bind undefined.
+        if (v !== undefined) this.put(k, v);
+      }
+      for (const a of seed ?? []) {
+        this.sql.exec(
+          "insert or replace into answers (qid, response, time_ms, flagged, saved_at) values (?, ?, ?, ?, ?)",
+          a.questionId,
+          a.response == null ? null : JSON.stringify(a.response),
+          a.timeSpentMs ?? 0,
+          a.flagged ? 1 : 0,
+          Date.now(),
+        );
+      }
+    });
     this.m = undefined;
     await this.ctx.storage.setAlarm(meta.expiresAt + EXAM_GRACE_MS);
     return { status: "open" };
