@@ -17,6 +17,7 @@ import {
 import { sql } from "drizzle-orm";
 
 import { users } from "./auth";
+import { institutions } from "./institution";
 
 /*
  * Examination engine.
@@ -227,6 +228,8 @@ export const exams = pgTable(
     meritCount: smallint().notNull().default(10),
     // An institution's own competition: unlisted, and joining needs this code (unique; null = open to all).
     joinCode: text().unique(),
+    // The institution this quiz belongs to (its members register without the join code).
+    institutionId: uuid().references(() => institutions.id, { onDelete: "set null" }),
     createdBy: text().references(() => users.id, { onDelete: "set null" }),
     createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
     updatedAt: timestamp({ withTimezone: true }).notNull().defaultNow(),

@@ -83,6 +83,31 @@ export default async function globalSetup() {
         'competition', true, 'merit_count', 3, 'guest_access', false, 'join_code', 'E2EQZ7', 'slotted', false,
         'starts_at', now() - interval '1 hour', 'ends_at', now() + interval '2 days'))).*
       from exams e where e.slug = 'ssc-demo-practice'`;
+
+    // An institution (admin = the admin account; the student joins in the test) with a linked quiz.
+    await sql`delete from exams where slug in ('e2e-inst-linked', 'e2e-inst-open')`;
+    await sql`delete from institutions where slug = 'e2e-school'`;
+    const [inst] = await sql<{ id: string }[]>`
+      insert into institutions (slug, name, student_code, teacher_code, created_by)
+      values ('e2e-school', 'ই-টু-ই আদর্শ বিদ্যালয়', 'E2ESTU', 'E2ETCH', ${ACCOUNTS.admin.id}) returning id`;
+    await sql`insert into institution_members (institution_id, user_id, role) values (${inst.id}, ${ACCOUNTS.admin.id}, 'admin')`;
+    const [linked] = await sql<{ id: string }[]>`
+      insert into exams select (jsonb_populate_record(null::exams, to_jsonb(e) || jsonb_build_object(
+        'id', gen_random_uuid(), 'slug', 'e2e-inst-linked', 'title', 'ই-টু-ই শ্রেণি কুইজ', 'mode', 'live', 'status', 'open',
+        'competition', true, 'merit_count', 3, 'guest_access', false, 'join_code', 'E2ELNK', 'slotted', false, 'institution_id', ${inst.id}::text,
+        'starts_at', now() - interval '1 hour', 'ends_at', now() + interval '2 days'))).*
+      from exams e where e.slug = 'ssc-demo-practice' returning id`;
+    // A student member who already took it (7 of 10), for the results table and averages.
+    await sql`insert into institution_members (institution_id, user_id, role) values (${inst.id}, 'e2e-entrant-1', 'student')`;
+    await sql`insert into competition_entries (exam_id, user_id, full_name, phone, institution) values (${linked.id}, 'e2e-entrant-1', 'Entrant 1', '01700000000', 'ই-টু-ই আদর্শ বিদ্যালয়')`;
+    await sql`insert into exam_attempts (exam_id, user_id, status, expires_at, submitted_at, graded_at, layout, total_score, max_score)
+              values (${linked.id}, 'e2e-entrant-1', 'graded', now(), now(), now(), '{"questions":[],"options":{}}', 7, 10)`;
+    await sql`
+      insert into exams select (jsonb_populate_record(null::exams, to_jsonb(e) || jsonb_build_object(
+        'id', gen_random_uuid(), 'slug', 'e2e-inst-open', 'title', 'ই-টু-ই উন্মুক্ত কুইজ', 'mode', 'live', 'status', 'open',
+        'competition', true, 'merit_count', 3, 'guest_access', false, 'slotted', false,
+        'starts_at', now() - interval '1 hour', 'ends_at', now() + interval '2 days'))).*
+      from exams e where e.slug = 'ssc-demo-practice'`;
   } finally {
     await sql.end();
   }

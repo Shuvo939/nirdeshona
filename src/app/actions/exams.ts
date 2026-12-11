@@ -431,7 +431,7 @@ export async function setCompetition(examId: string, on: boolean, meritCount: nu
     if (n > 0) return { error: "Certificates are already issued, so this stays a competition." };
   }
   // An institution quiz is a kind of competition: turning the competition off makes it public again.
-  await db.update(exams).set({ competition: on, meritCount, updatedAt: new Date(), ...(on ? {} : { joinCode: null }) }).where(eq(exams.id, examId));
+  await db.update(exams).set({ competition: on, meritCount, updatedAt: new Date(), ...(on ? {} : { joinCode: null, institutionId: null }) }).where(eq(exams.id, examId));
   forgetPaper(examId);
   revalidatePath("/[lang]/exams/[slug]", "page");
   await logActivity(user.id, "exam.competition", { type: "exam", id: examId }, { on, meritCount });
@@ -449,6 +449,8 @@ export async function setInstitutionQuiz(examId: string, on: boolean): Promise<A
   if (!exam) return { error: "not found" };
   if (on && (exam.mode !== "live" || !exam.competition)) return { error: "Turn the competition on first." };
   const code = await setJoinCode(examId, on);
+  // A public quiz belongs to no institution.
+  if (!on) await db.update(exams).set({ institutionId: null }).where(eq(exams.id, examId));
   revalidatePath("/[lang]/exams", "page");
   revalidatePath("/[lang]/exams/[slug]", "page");
   revalidatePath("/bn");

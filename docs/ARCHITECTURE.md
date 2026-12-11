@@ -105,6 +105,7 @@ src/config/site.ts           pillars, nav, services
 src/lib/db/                  drizzle client (per request on Workers) + schema/{auth,content,exam,ops}.ts
 src/lib/auth/                server.ts (Better Auth), session.ts (roles), client.ts
 src/lib/exam/                service.ts (start/save/submit/grade/maintenance), view.ts (what pages may show)
+src/lib/institutions/        schools/coaching centres: create, join by student/teacher code, members, linked quizzes, results
 src/lib/grading/             rules.ts (deterministic), ai-grader.ts (prompt + validation), normalize.ts (Bangla-aware)
 src/lib/ai/                  provider layer with fallback
 src/lib/email/               provider layer (Resend; more providers plug in here), template, idempotent log
@@ -143,6 +144,8 @@ scripts/seed.ts              base structure (+ demo content with `-- demo`)
   question_options, answer_keys (accepted forms, regex patterns, numeric tolerance), rubrics (versioned).
 - **Exams**: exams (live | practice, window, duration, shuffle), exam_questions, exam_attempts (server deadline,
   per-student layout, scores, activity events), attempt_answers.
+- **Institutions**: institutions (student and teacher join codes), institution_members (admin | teacher | student);
+  `exams.institution_id` links a competition, whose members then register without its join code.
 - **Grading**: grading_jobs (Postgres is the source of truth; the queue only delivers), grading_results
   (provider, model, prompt version, rubric, tokens, confidence), grading_reviews (teacher overrides).
 - **Ops**: email_log (idempotency), audit_log.
