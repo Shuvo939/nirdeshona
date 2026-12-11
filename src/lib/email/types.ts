@@ -2,7 +2,13 @@ export type EmailMessage = {
   to: string;
   subject: string;
   heading: string;
+  /** Small label above the heading ("Account security", "Weekly summary"). */
+  eyebrow?: string;
   body: string; // plain text; blank lines become paragraphs
+  /** Key facts shown as a card of label / value rows (device, time, sender…). */
+  details?: { label: string; value: string }[];
+  /** A short list shown as a card (digest items). */
+  items?: string[];
   cta?: { label: string; url: string };
   code?: string; // one-time code shown large
   footnote?: string;

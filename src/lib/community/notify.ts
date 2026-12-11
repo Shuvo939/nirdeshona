@@ -27,8 +27,13 @@ function later(fn: () => Promise<unknown>) {
  * The bell updates live in open tabs; when no tab is open, a browser push goes out instead.
  * Messages never e-mail (push and the bell are enough, and cost nothing).
  * `href` is locale-free ("/messages/…"): the bell and the e-mail add the language.
+ * E-mails are English only: `email` carries the English title (and body) when `title` is Bengali.
  */
-export async function notify(userId: string, n: { kind: NotificationKind; title: string; body?: string | null; href?: string | null }, opts: { push?: boolean } = {}) {
+export async function notify(
+  userId: string,
+  n: { kind: NotificationKind; title: string; body?: string | null; href?: string | null; email?: { title: string; body?: string | null } },
+  opts: { push?: boolean } = {},
+) {
   try {
     const prefs = await getPrefs(userId).catch(() => resolvePrefs(null));
     let id: string | undefined;
