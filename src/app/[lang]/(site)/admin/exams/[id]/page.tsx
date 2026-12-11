@@ -12,6 +12,7 @@ import { curriculum, examResults, getExamAdmin } from "@/lib/admin/queries";
 import { requireRole } from "@/lib/auth/session";
 import { listSlots } from "@/lib/exam/slots";
 import { entriesForStaff } from "@/lib/exam/competition";
+import { institutionName, staffInstitutions } from "@/lib/institutions";
 import { issueReadyAt } from "@/lib/exam/competition-rules";
 import { formatDate, formatNumber, isLocale, type Locale } from "@/lib/i18n/config";
 import { getDict } from "@/lib/i18n/dict";
@@ -20,13 +21,20 @@ import { sheetFileName } from "@/lib/exam/result-sheet";
 export default async function EditExam({ params, searchParams }: PageProps<"/[lang]/admin/exams/[id]">) {
   const { lang, id } = await params;
   if (!isLocale(lang) || !/^[0-9a-f-]{36}$/.test(id)) notFound();
-  await requireRole(lang, "teacher");
+  const user = await requireRole(lang, "teacher");
   const tab = sp(await searchParams, "tab") ?? "setup";
   const [data, levels] = await Promise.all([getExamAdmin(id), curriculum()]);
   if (!data) notFound();
   const { exam, items, stats } = data;
   const live = exam.mode === "live" && tab === "setup";
-  const [slots, entries] = await Promise.all([live ? listSlots(exam.id) : [], live && exam.competition ? entriesForStaff(exam.id) : []]);
+  const [slots, entries, myInsts, linked] = await Promise.all([
+    live ? listSlots(exam.id) : [],
+    live && exam.competition ? entriesForStaff(exam.id) : [],
+    live && exam.competition ? staffInstitutions(user.id) : [],
+    institutionName(exam.institutionId),
+  ]);
+  // The linked institution stays in the picker even when this teacher isn't one of its staff.
+  const instOptions = linked && exam.institutionId && !myInsts.some((i) => i.id === exam.institutionId) ? [{ id: exam.institutionId, name: linked.name }, ...myInsts] : myInsts;
   const ready = issueReadyAt(exam);
   // datetime-local values in Dhaka time.
   const dhaka = (d: Date) => new Date(d.getTime() + 6 * 3600_000).toISOString().slice(0, 16);
@@ -95,6 +103,8 @@ export default async function EditExam({ params, searchParams }: PageProps<"/[la
               meritCount={exam.meritCount}
               sheet={sheet}
               joinCode={exam.joinCode}
+              institutionId={exam.institutionId}
+              institutions={instOptions}
               lang={exam.locale}
               readyAt={ready && ready > new Date() ? dhaka(ready).replace("T", " ") : null}
               entries={entries.map((e) => ({

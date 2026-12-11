@@ -5,6 +5,8 @@ import { and, asc, desc, eq, sql } from "drizzle-orm";
 import { db } from "@/lib/db";
 import { competitionCertificates, competitionEntries, examAttempts, exams, users } from "@/lib/db/schema";
 
+import { isExamInstitutionMember } from "@/lib/institutions";
+
 import type { CertRow } from "./institution-rank";
 import { certKind, EntryInput, issueReadyAt, newJoinCode, normalizeCode, rankRows, registrationOpen, type Entry } from "./competition-rules";
 
@@ -24,11 +26,12 @@ export type RegisterResult = { ok: true } | { error: "not_found" | "closed" | "i
 export async function register(examId: string, userId: string, input: unknown): Promise<RegisterResult> {
   const parsed = EntryInput.safeParse(input);
   if (!parsed.success) return { error: "invalid" };
-  const [exam] = await db.select({ mode: exams.mode, competition: exams.competition, status: exams.status, endsAt: exams.endsAt, joinCode: exams.joinCode }).from(exams).where(eq(exams.id, examId));
+  const [exam] = await db.select({ mode: exams.mode, competition: exams.competition, status: exams.status, endsAt: exams.endsAt, joinCode: exams.joinCode, institutionId: exams.institutionId }).from(exams).where(eq(exams.id, examId));
   if (!exam || !exam.competition) return { error: "not_found" };
   if (!registrationOpen(exam)) return { error: "closed" };
-  // An institution quiz: a new entry needs the class's join code (correcting an existing entry does not).
-  if (exam.joinCode && !(await myEntry(examId, userId))) {
+  // An institution quiz: a new entry needs the class's join code (correcting an existing entry does not);
+  // members of the institution the quiz is linked to need no code.
+  if (exam.joinCode && !(await myEntry(examId, userId)) && !(await isExamInstitutionMember(exam.institutionId, userId))) {
     const code = normalizeCode((input as { code?: unknown } | null)?.code);
     if (code !== exam.joinCode) return { error: "code" };
   }

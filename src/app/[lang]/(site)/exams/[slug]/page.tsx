@@ -16,6 +16,7 @@ import { getExamBySlug } from "@/lib/content/queries";
 import { humanDuration } from "@/lib/exam/format";
 import { isExamOpen, guestAllowed } from "@/lib/exam/service";
 import { meritList, myCompetitionCertificate, myEntry } from "@/lib/exam/competition";
+import { isExamInstitutionMember } from "@/lib/institutions";
 import { registrationOpen } from "@/lib/exam/competition-rules";
 import { examOverview, examStats, leaderboard, myAttemptsAt } from "@/lib/exam/stats";
 import { dailyAllowance, drawnMarks } from "@/lib/exam/draw";
@@ -53,7 +54,7 @@ export default async function ExamPage({ params, searchParams }: PageProps<"/[la
   const resultsLater = isFuture(exam.resultPublishAt);
   const slotted = exam.mode === "live" && exam.slotted;
   const competition = exam.mode === "live" && exam.competition;
-  const [resume, overview, stats, leaders, mine, slots, booking, entry, merit, myCert] = await Promise.all([
+  const [resume, overview, stats, leaders, mine, slots, booking, entry, merit, myCert, member] = await Promise.all([
     user ? findOpenAttempt(exam.id, user.id) : null,
     examOverview(exam.id),
     examStats(exam.id),
@@ -64,6 +65,7 @@ export default async function ExamPage({ params, searchParams }: PageProps<"/[la
     competition && user ? myEntry(exam.id, user.id) : Promise.resolve(null),
     competition ? meritList(exam.id) : Promise.resolve([]),
     competition && user ? myCompetitionCertificate(exam.id, user.id) : Promise.resolve(null),
+    competition && user && exam.joinCode ? isExamInstitutionMember(exam.institutionId, user.id) : Promise.resolve(false),
   ]);
   const C = t.exams.comp;
   // Slotted live exams: starting is allowed only inside the booked slot.
@@ -146,7 +148,7 @@ export default async function ExamPage({ params, searchParams }: PageProps<"/[la
                   canEdit={mine.length === 0}
                   loginHref={user ? null : href(locale, `/login?next=${encodeURIComponent(self)}`)}
                   labels={exam.joinCode ? { ...C, text: C.institutionText } : C}
-                  needsCode={!!exam.joinCode}
+                  needsCode={!!exam.joinCode && !member}
                   initialCode={typeof codeParam === "string" ? codeParam.slice(0, 20) : ""}
                 />
               </div>

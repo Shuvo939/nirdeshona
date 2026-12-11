@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { useState, useSyncExternalStore, useTransition } from "react";
 
 import { issueCompetitionCertificates, setCompetition, setInstitutionQuiz } from "@/app/actions/exams";
+import { linkExamInstitution } from "@/app/actions/institutions";
 import { ConfirmButton } from "@/components/admin/confirm-button";
 import { ResultPdfButton } from "@/components/exam/result-pdf";
 import { btnGhost, btnPrimary, Card, input } from "@/components/admin/ui";
@@ -33,6 +34,8 @@ export function ExamCompetition({
   readyAt,
   sheet,
   joinCode,
+  institutionId = null,
+  institutions = [],
   lang,
 }: {
   examId: string;
@@ -43,6 +46,9 @@ export function ExamCompetition({
   readyAt: string | null;
   /** Institution quiz: the class's join code (null = a public competition). */
   joinCode: string | null;
+  /** The institution whose members register without the code, and the ones this teacher can pick. */
+  institutionId?: string | null;
+  institutions?: { id: string; name: string }[];
   /** The exam's language, for the join link. */
   lang: string;
   /** The full results as a PDF table (no phone numbers or e-mails: PDFs get passed around). */
@@ -96,7 +102,7 @@ export function ExamCompetition({
 
       {on && (
         <>
-          <InstitutionQuiz examId={examId} code={joinCode} lang={lang} busy={pending} run={run} />
+          <InstitutionQuiz examId={examId} code={joinCode} lang={lang} busy={pending} run={run} institutionId={institutionId} institutions={institutions} />
           <div className="mt-5 flex flex-wrap items-center gap-2 border-t border-border pt-4">
             <p className="mr-auto text-sm">
               <b>{entries.length}</b> registered · <b>{issued}</b> certificates issued
@@ -171,7 +177,23 @@ export function ExamCompetition({
 const noSubscribe = () => () => {};
 
 /** Unlisted competition for one institution: students join with a code the teacher gives in class. */
-function InstitutionQuiz({ examId, code, lang, busy, run }: { examId: string; code: string | null; lang: string; busy: boolean; run: (fn: () => Promise<{ error?: string } | null | undefined>, done?: string) => void }) {
+function InstitutionQuiz({
+  examId,
+  code,
+  lang,
+  busy,
+  run,
+  institutionId,
+  institutions,
+}: {
+  examId: string;
+  code: string | null;
+  lang: string;
+  busy: boolean;
+  run: (fn: () => Promise<{ error?: string } | null | undefined>, done?: string) => void;
+  institutionId: string | null;
+  institutions: { id: string; name: string }[];
+}) {
   const [copied, setCopied] = useState(false);
   // The site address is known only in the browser ("" while rendering on the server).
   const origin = useSyncExternalStore(noSubscribe, () => window.location.origin, () => "");
@@ -183,6 +205,27 @@ function InstitutionQuiz({ examId, code, lang, busy, run }: { examId: string; co
         For one school, college or coaching class: the exam is left out of the exam list, search and the homepage, and students can register only with the join code you
         give them. Merit list and certificates work as usual.
       </p>
+      {institutions.length > 0 && (
+        <label className="mt-3 flex flex-col gap-1.5 text-sm font-medium">
+          Institution (its members register without the code)
+          <select
+            className={input}
+            disabled={busy}
+            value={institutionId ?? ""}
+            onChange={(e) => {
+              const v = e.target.value || null;
+              run(() => linkExamInstitution(examId, v), v ? "Linked: the institution's members can register without the code." : "Unlinked from the institution.");
+            }}
+          >
+            <option value="">— none —</option>
+            {institutions.map((i) => (
+              <option key={i.id} value={i.id}>
+                {i.name}
+              </option>
+            ))}
+          </select>
+        </label>
+      )}
       {code ? (
         <div className="mt-3 flex flex-col gap-3">
           <div className="flex flex-wrap items-center gap-3">
