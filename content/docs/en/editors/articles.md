@@ -20,6 +20,14 @@ The editor supports headings, lists, tables, images from the media library, task
 > [!WARNING]
 > Health and legal sections require expert review before publishing. The page then shows a disclaimer automatically. Don't bypass this — it is a promise we make to readers.
 
+## Interactive exercises
+
+**Exercises** in the admin panel holds the interactive blocks (multiple choice, fill in the blanks, drag the words, flashcards, timelines, interactive video and more). Pick a type, write the content in its short format — the help above the box shows how — and check the live preview. Put one in an article or lesson with `::exercise[slug]` on its own line.
+
+- **Add from question bank** turns chosen bank questions into a question set.
+- **Import H5P** reads an `.h5p` file (exported from H5P, Moodle, WordPress, Lumi…) and fills the editor: multiple choice, single choice set, true/false, fill in the blanks, drag the words, mark the words, question set, column, summary, flashcards, dialog cards, essay, sort paragraphs, timeline and interactive video (YouTube only). Unsupported parts are listed in the note; images and other media in the package are not imported. Nothing is saved until you press **Create exercise**, so check the preview first.
+- **Export JSON / Import JSON** copy an exercise between sites.
+
 ## Language versions
 
 One post can have a Bangla and an English version. The editor shows a tab per language:
