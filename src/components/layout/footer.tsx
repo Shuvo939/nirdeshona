@@ -12,11 +12,13 @@ import { href } from "@/lib/utils";
 
 import { BackToTop } from "./back-to-top";
 import { BrandLogo } from "./brand";
+import { FooterGroup } from "./footer-group";
 import { LangSwitch } from "./lang-switch";
 
 /**
  * Site footer (web.nirdeshona.com style): always dark — the `dark` class switches the tokens for
- * this subtree only — with a call-to-action card, brand + contact, three link columns and a
+ * this subtree only — with a call-to-action card, brand + contact, four link groups (the header menus
+ * plus help; collapsible on phones), the other services and a
  * bottom bar with language, theme and back-to-top.
  */
 export async function Footer({ locale }: { locale: Locale }) {
@@ -25,35 +27,54 @@ export async function Footer({ locale }: { locale: Locale }) {
   const bn = locale === "bn";
   const year = new Date().getFullYear();
   const tree = await getNavTree();
-  const explore = tree.length
+  const X = t.navx;
+  const N = t.nav;
+  const topics = tree.length
     ? tree.map((s) => ({ href: `/${s.slug}`, label: bn ? s.nameBn : s.nameEn }))
-    : mainNav
-        .filter((n) => n.href !== "/exams")
-        .map((n) => ({ href: n.href, label: bn ? n.bn : n.en }));
-  explore.push(
-    { href: "/exams", label: t.nav.exams },
-    { href: "/courses", label: t.nav.courses },
-    { href: "/study", label: t.study.title },
-    { href: "/tools", label: t.tools.title },
-  );
+    : mainNav.filter((n) => n.href !== "/exams").map((n) => ({ href: n.href, label: bn ? n.bn : n.en }));
 
-  const help = [
-    { href: "/about", label: t.footer.about },
-    { href: "/contact", label: t.footer.contact },
-    { href: "/pricing", label: t.footer.pricing },
-    { href: "/help", label: t.help.title },
-    { href: "/docs", label: t.docs.title },
-    { href: "/faq", label: t.footer.faq },
-    { href: "/contact?topic=report", label: t.footer.report },
-    { href: "/privacy", label: t.footer.privacy },
-    { href: "/terms", label: t.footer.terms },
-  ];
+  // The same four areas as the header menus, plus help.
+  const groups = [
+    {
+      title: X.learn,
+      links: [
+        { href: "/exams", label: X.allExams },
+        { href: "/exams/practice", label: X.practice },
+        { href: "/courses", label: N.courses },
+        { href: "/study", label: N.study },
+        { href: "/exams/join", label: X.join },
+        { href: "/institutions", label: X.institutions },
+        { href: "/leaderboard", label: X.leaderboard },
+      ],
+    },
+    { title: N.topics, links: topics },
+    {
+      title: X.community,
+      links: [
+        { href: "/community", label: N.feedHome },
+        { href: "/community/questions", label: t.social.qa },
+        { href: "/community/groups", label: t.social.groups },
+        { href: "/tutors", label: t.tutors.title },
+        { href: "/tuition", label: t.tuition.title },
+        { href: "/write", label: N.write },
+        { href: "/tools", label: t.tools.title },
+      ],
+    },
+    {
+      title: S.help,
+      links: [
+        { href: "/help", label: t.help.title },
+        { href: "/about", label: t.footer.about },
+        { href: "/contact", label: t.footer.contact },
+        { href: "/pricing", label: t.footer.pricing },
+        { href: "/docs", label: t.docs.title },
+        { href: "/faq", label: t.footer.faq },
+        { href: "/contact?topic=report", label: t.footer.report },
+      ],
+    },
+  ].map((g) => ({ ...g, links: g.links.map((l) => ({ ...l, href: href(locale, l.href) })) }));
 
-  const heading =
-    "mb-4 text-[11px] font-bold uppercase tracking-[0.2em] text-muted-foreground";
   const iconBtn = "grid size-12 place-items-center rounded-2xl border border-border bg-card text-foreground/85 transition hover:bg-muted hover:text-foreground";
-  const link =
-    "inline-flex min-h-9 items-center text-[0.95rem] text-foreground/70 transition hover:text-foreground";
 
   return (
     <footer className="dark mt-10 bg-background text-foreground sm:mt-12 print:hidden">
@@ -92,7 +113,7 @@ export async function Footer({ locale }: { locale: Locale }) {
         </div>
       </div>
 
-      <div className="mx-auto grid max-w-7xl gap-x-6 gap-y-10 px-4 py-12 sm:py-14 lg:grid-cols-[1.4fr_1fr_1fr_1fr] lg:gap-10">
+      <div className="mx-auto grid max-w-7xl gap-x-8 gap-y-8 px-4 py-12 sm:py-14 lg:grid-cols-[1.3fr_repeat(4,1fr)]">
         <div>
           <Link
             href={href(locale, "/")}
@@ -155,52 +176,26 @@ export async function Footer({ locale }: { locale: Locale }) {
           </div>
         </div>
 
-        <div className="grid grid-cols-2 gap-x-6 gap-y-10 lg:contents">
-          <nav aria-label={S.explore}>
-            <p className={heading}>{S.explore}</p>
-            <ul className="flex flex-col">
-              {explore.map((n) => (
-                <li key={n.href}>
-                  <Link href={href(locale, n.href)} className={link}>
-                    {n.label}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </nav>
+        <div className="lg:contents">
+          {groups.map((g) => (
+            <FooterGroup key={g.title} title={g.title} links={g.links} />
+          ))}
+        </div>
+      </div>
 
-          <nav aria-label={S.help}>
-            <p className={heading}>{S.help}</p>
-            <ul className="flex flex-col">
-              {help.map((n) => (
-                <li key={n.href}>
-                  <Link href={href(locale, n.href)} className={link}>
-                    {n.label}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </nav>
-
-          <div className="col-span-2 lg:col-span-1">
-            <p className={heading}>{t.footer.services}</p>
-            <ul className="flex flex-col">
-              {services.map((s) => (
-                <li key={s.key}>
-                  <a href={s.href.startsWith("/") ? href(locale, s.href) : s.href} className={`${link} gap-2`}>
-                    {bn ? s.titleBn : s.titleEn}
-                    {s.href.startsWith("/") ? null : s.live ? (
-                      <ArrowUpRight className="size-3.5" />
-                    ) : (
-                      <span className="rounded-full border border-border px-2 py-0.5 text-[11px] text-muted-foreground">
-                        {t.home.soon}
-                      </span>
-                    )}
-                  </a>
-                </li>
-              ))}
-            </ul>
-          </div>
+      <div className="mx-auto max-w-7xl px-4 pb-8">
+        <div className="flex flex-wrap items-center gap-2 text-sm">
+          <span className="mr-1 text-[11px] font-bold uppercase tracking-[0.2em] text-muted-foreground">{t.footer.services}</span>
+          {services.map((s) => (
+            <a
+              key={s.key}
+              href={s.href.startsWith("/") ? href(locale, s.href) : s.href}
+              className="inline-flex items-center gap-1.5 rounded-full border border-border px-3 py-1.5 text-foreground/75 transition hover:bg-muted hover:text-foreground"
+            >
+              {bn ? s.titleBn : s.titleEn}
+              {s.href.startsWith("/") ? null : s.live ? <ArrowUpRight className="size-3.5" /> : <span className="text-[11px] text-muted-foreground">· {t.home.soon}</span>}
+            </a>
+          ))}
         </div>
       </div>
 

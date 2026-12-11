@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowUpRight, ChevronDown, ChevronRight, ClipboardCheck, Flag, GraduationCap, Info, LayoutDashboard, LifeBuoy, Mail, Menu, Repeat, ShieldCheck, Sparkles, UserRound, X } from "lucide-react";
+import { ArrowRight, ArrowUpRight, ChevronDown, ChevronRight, ClipboardCheck, Flag, Info, LayoutDashboard, LifeBuoy, Mail, Menu, ShieldCheck, UserRound, X } from "lucide-react";
 import Link from "@/components/ui/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState, useSyncExternalStore } from "react";
@@ -9,22 +9,22 @@ import { createPortal } from "react-dom";
 
 import { useAccount } from "@/components/account/account-provider";
 import { openSearch, SearchBar } from "@/components/search/search-dialog";
+import { ThemePills } from "@/components/theme/theme";
 import { Icon } from "@/components/ui/icon";
 import { UserAvatar } from "@/components/ui/user-avatar";
 import { profileHref } from "@/lib/profile/link";
 import { cn } from "@/lib/utils";
 
 import { BrandLogo } from "./brand";
-import { GLYPHS, type LinkItem } from "./desktop-nav";
+import { GLYPH_TINT, GLYPHS, type LevelLink, type LinkItem } from "./desktop-nav";
+import { LangPills } from "./lang-switch";
 
 export type DrawerSection = { href: string; label: string; desc: string | null; icon: string | null; children: { href: string; label: string }[] };
-type Labels = {
+export type MobileMenuLabels = {
   /** Bottom line: privacy, terms and the copyright, on one line. */
   legal: { privacy: string; terms: string; copyright: string };
   menu: string;
   close: string;
-  exams: string;
-  courses: string;
   login: string;
   theme: string;
   light: string;
@@ -36,24 +36,26 @@ type Labels = {
   profile: string;
   admin: string;
   brand: string;
-  groups?: { articles: string; community: string; learn: string; resources: string; tools: string; allTools: string };
-  study?: string;
-  help?: string;
-  helpDesc?: string;
-  studyDesc?: string;
+  help: string;
+  helpDesc: string;
+  x: {
+    tabs: { learn: string; topics: string; community: string; more: string };
+    startExam: string;
+    learnLead: string;
+    byLevel: string;
+    resources: string;
+    tools: string;
+    allTools: string;
+    help: string;
+  };
   shell: {
     tagline: string;
-    homeDesc: string;
-    coursesDesc: string;
-    examsDesc: string;
     about: string;
     aboutDesc: string;
     contact: string;
     contactDesc: string;
     report: string;
     reportDesc: string;
-    sections: string;
-    more: string;
     readyTitle: string;
     readyText: string;
     getStarted: string;
@@ -61,41 +63,53 @@ type Labels = {
   };
 };
 
+/** Everything the menu shows; headerKit builds it once for the site and the community headers. */
+export type MobileMenuData = {
+  locale: string;
+  learn: LinkItem[];
+  levels: LevelLink[];
+  sections: DrawerSection[];
+  resources: DrawerSection[];
+  feed: LinkItem[];
+  tools: LinkItem[];
+  loginHref: string;
+  signupHref: string;
+  labels: MobileMenuLabels;
+};
+
+type Tab = "learn" | "topics" | "community" | "more";
 const noop = () => () => {};
 
 /*
- * Full-screen phone menu (web.nirdeshona.com style): list rows with icon tiles and a one-line
- * description, a "more" card, an account or sign-up card, then language and theme pills.
+ * Full-screen phone menu. Four tabs mirror the desktop mega menus (Learn & exams, Topics,
+ * Community, Resources & tools), so each screen is short and nothing is more than two taps away.
+ * Account (or sign-up) sits on top; help, language and theme at the bottom.
  * Rendered into <body>: the sticky header's backdrop-filter would otherwise trap a fixed child.
  */
 export function MobileMenu({
   locale,
+  learn,
+  levels,
   sections,
-  resources = [],
-  feed = [],
-  tools = [],
+  resources,
+  feed,
+  tools,
   loginHref,
   signupHref,
   labels,
   trigger,
-}: {
-  locale: string;
-  sections: DrawerSection[];
-  resources?: DrawerSection[];
-  feed?: LinkItem[];
-  tools?: LinkItem[];
-  loginHref: string;
-  signupHref: string;
-  labels: Labels;
+}: MobileMenuData & {
   /** Replaces the default menu button's look (class and content), e.g. a bottom-bar tab. */
   trigger?: { className: string; content: React.ReactNode };
 }) {
   const { user } = useAccount();
   const [open, setOpen] = useState(false);
+  const [tab, setTab] = useState<Tab>("learn");
   const [expanded, setExpanded] = useState<string | null>(null);
   const pathname = usePathname();
   const mounted = useSyncExternalStore(noop, () => true, () => false);
   const L = labels.shell;
+  const T = labels.x;
   const base = `/${locale}`;
 
   useEffect(() => {
@@ -111,9 +125,23 @@ export function MobileMenu({
   }, [open]);
 
   const close = () => setOpen(false);
-  const G = labels.groups;
-  const toolTiles = tools.filter((f) => f.glyph !== "study");
   const isActive = (h: string) => pathname === h || pathname.startsWith(`${h}/`);
+
+  /** Open on the tab that holds the current page (a section page → Topics, the feed → Community…). */
+  const openMenu = () => {
+    const inSection = sections.find((s) => isActive(s.href));
+    const t: Tab = inSection
+      ? "topics"
+      : feed.some((f) => isActive(f.href))
+        ? "community"
+        : [...resources.map((r) => r.href), ...tools.map((f) => f.href), `${base}/tools`].some(isActive)
+          ? "more"
+          : "learn";
+    setTab(t);
+    setExpanded(inSection?.href ?? null);
+    setOpen(true);
+  };
+
   const sectionRow = (s: DrawerSection) => {
     const exp = expanded === s.href;
     return (
@@ -159,6 +187,18 @@ export function MobileMenu({
     );
   };
 
+  const glyphRow = (f: LinkItem) => {
+    const G = GLYPHS[f.glyph];
+    return <Row key={f.href} href={f.href} icon={<G className="size-4" />} label={f.label} desc={f.desc} active={isActive(f.href)} onClick={close} />;
+  };
+
+  const tabs: { id: Tab; label: string; show: boolean }[] = [
+    { id: "learn", label: T.tabs.learn, show: true },
+    { id: "topics", label: T.tabs.topics, show: sections.length > 0 },
+    { id: "community", label: T.tabs.community, show: feed.length > 0 },
+    { id: "more", label: T.tabs.more, show: resources.length + tools.length > 0 },
+  ];
+
   const panel = (
     <div role="dialog" aria-modal="true" aria-label={labels.menu} className="animate-fade-in fixed inset-0 z-[70] flex h-dvh w-screen flex-col bg-background text-foreground lg:hidden">
       <header className="shrink-0 border-b border-border">
@@ -184,77 +224,12 @@ export function MobileMenu({
             }}
           />
 
-          <nav className="mt-4 flex flex-col gap-0.5" aria-label={labels.menu}>
-            <Row href={base} icon={<Sparkles className="size-4" />} label={labels.brand} desc={L.homeDesc} active={pathname === base} onClick={close} />
-            {G && <GroupTitle>{G.articles}</GroupTitle>}
-            {sections.map(sectionRow)}
-            {G && feed.length > 0 && <GroupTitle>{G.community}</GroupTitle>}
-            {feed.map((f) => {
-              const Glyph = GLYPHS[f.glyph];
-              return <Row key={f.href} href={f.href} icon={<Glyph className="size-4" />} label={f.label} desc={f.desc} active={isActive(f.href)} onClick={close} />;
-            })}
-            {G && <GroupTitle>{G.learn}</GroupTitle>}
-            <Row href={`${base}/courses`} icon={<GraduationCap className="size-4" />} label={labels.courses} desc={L.coursesDesc} active={isActive(`${base}/courses`)} onClick={close} />
-            <Row href={`${base}/exams`} icon={<ClipboardCheck className="size-4" />} label={labels.exams} desc={L.examsDesc} active={isActive(`${base}/exams`)} onClick={close} />
-            {labels.study && <Row href={`${base}/study`} icon={<Repeat className="size-4" />} label={labels.study} desc={labels.studyDesc ?? null} active={isActive(`${base}/study`)} onClick={close} />}
-            {G && resources.length > 0 && <GroupTitle>{G.resources}</GroupTitle>}
-            {resources.map(sectionRow)}
-            {G && toolTiles.length > 0 && (
-              <>
-                <GroupTitle>{G.tools}</GroupTitle>
-                <div className="grid grid-cols-2 gap-2 px-1">
-                  {toolTiles.map((f) => {
-                    const Glyph = GLYPHS[f.glyph];
-                    return (
-                      <Link key={f.href} href={f.href} onClick={close} className="flex items-center gap-2.5 rounded-2xl border border-border bg-card p-3 text-sm font-semibold leading-snug transition hover:bg-muted">
-                        <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-muted text-muted-foreground">
-                          <Glyph className="size-4" />
-                        </span>
-                        <span className="min-w-0">{f.label}</span>
-                      </Link>
-                    );
-                  })}
-                </div>
-                <Link href={`${base}/tools`} onClick={close} className="mx-1 mt-2 inline-flex items-center gap-1 px-2 py-1 text-sm font-semibold text-muted-foreground hover:text-foreground">
-                  {G.allTools} <ChevronRight className="size-4" />
-                </Link>
-              </>
-            )}
-          </nav>
-
-          <section className="mt-7">
-            <p className="mb-2.5 px-1 text-[11px] font-bold uppercase tracking-[0.18em] text-muted-foreground">{L.more}</p>
-            <div className="overflow-hidden rounded-2xl border border-border bg-muted/40">
-              {[
-                { href: `${base}/about`, icon: Info, label: L.about, desc: L.aboutDesc },
-                { href: `${base}/help`, icon: LifeBuoy, label: labels.help ?? L.contact, desc: labels.helpDesc ?? L.contactDesc },
-                { href: `${base}/contact`, icon: Mail, label: L.contact, desc: L.contactDesc },
-                { href: `${base}/contact?topic=report`, icon: Flag, label: L.report, desc: L.reportDesc },
-              ].map((it, i, all) => (
-                <Link
-                  key={it.href}
-                  href={it.href}
-                  onClick={close}
-                  className={cn("group flex items-center gap-3 px-4 py-3.5 transition hover:bg-card", i < all.length - 1 && "border-b border-border")}
-                >
-                  <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-card text-muted-foreground shadow-sm ring-1 ring-border transition group-hover:bg-primary group-hover:text-primary-foreground">
-                    <it.icon className="size-4" />
-                  </span>
-                  <span className="min-w-0 flex-1">
-                    <span className="block text-sm font-semibold">{it.label}</span>
-                    <span className="mt-0.5 block text-xs text-muted-foreground">{it.desc}</span>
-                  </span>
-                  <ChevronRight className="size-4 shrink-0 text-muted-foreground/50 transition group-hover:translate-x-0.5 group-hover:text-foreground" />
-                </Link>
-              ))}
-            </div>
-          </section>
-
-          <section className="mt-7">
+          {/* Account first: the things a member came for are one tap away. */}
+          <section className="mt-4">
             {user ? (
-              <div className="rounded-2xl border border-border bg-muted/50 p-4">
-                <Link href={profileHref(locale, user)} onClick={close} className="flex items-center gap-3">
-                  <UserAvatar name={user.name} image={user.image} className="size-11 rounded-xl" />
+              <div className="rounded-2xl bg-muted/60 p-3">
+                <Link href={profileHref(locale, user)} onClick={close} className="flex items-center gap-3 rounded-xl p-1">
+                  <UserAvatar name={user.name} image={user.image} className="size-10 rounded-xl" />
                   <div className="min-w-0 flex-1">
                     <p className="truncate font-semibold">{user.name}</p>
                     <p className="text-xs text-muted-foreground">
@@ -264,31 +239,26 @@ export function MobileMenu({
                   </div>
                   <ArrowUpRight className="size-4 text-muted-foreground" />
                 </Link>
-                <div className="mt-4 grid grid-cols-2 gap-2">
-                  <Link href={`${base}/dashboard`} onClick={close} className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-primary px-3 py-2.5 text-xs font-semibold text-primary-foreground">
+                <div className={cn("mt-2 grid gap-2", user.teacher ? "grid-cols-3" : "grid-cols-2")}>
+                  <Link href={`${base}/dashboard`} onClick={close} className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-primary px-2 py-2.5 text-xs font-semibold text-primary-foreground">
                     <LayoutDashboard className="size-3.5" /> {labels.dashboard}
                   </Link>
-                  <Link href={`${base}/account`} onClick={close} className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-card px-3 py-2.5 text-xs font-semibold ring-1 ring-border hover:bg-muted">
+                  <Link href={`${base}/account`} onClick={close} className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-card px-2 py-2.5 text-xs font-semibold ring-1 ring-border hover:bg-muted">
                     <UserRound className="size-3.5" /> {labels.profile}
                   </Link>
                   {user.teacher && (
-                    <Link href={`${base}/admin`} onClick={close} className="col-span-2 inline-flex items-center justify-center gap-1.5 rounded-xl bg-card px-3 py-2.5 text-xs font-semibold ring-1 ring-border hover:bg-muted">
-                      <ShieldCheck className="size-3.5" /> {labels.admin} <ArrowUpRight className="size-3" />
+                    <Link href={`${base}/admin`} onClick={close} className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-card px-2 py-2.5 text-xs font-semibold ring-1 ring-border hover:bg-muted">
+                      <ShieldCheck className="size-3.5" /> {labels.admin}
                     </Link>
                   )}
                 </div>
               </div>
             ) : (
-              <div className="relative overflow-hidden rounded-2xl bg-neutral-950 p-5 text-white dark:bg-card dark:ring-1 dark:ring-border">
+              <div className="relative overflow-hidden rounded-2xl bg-neutral-950 p-4 text-white dark:bg-card dark:ring-1 dark:ring-border">
                 <div aria-hidden className="orbit -right-16 -top-16 size-40 border-white/10" />
-                <div className="relative flex items-start justify-between gap-4">
-                  <div>
-                    <p className="text-sm font-semibold">{L.readyTitle}</p>
-                    <p className="mt-1 text-xs leading-5 text-neutral-400">{L.readyText}</p>
-                  </div>
-                  <Sparkles className="size-5 shrink-0 text-neutral-400" />
-                </div>
-                <div className="relative mt-4 grid grid-cols-2 gap-2">
+                <p className="relative text-sm font-semibold">{L.readyTitle}</p>
+                <p className="relative mt-1 text-xs leading-5 text-neutral-400">{L.readyText}</p>
+                <div className="relative mt-3 grid grid-cols-2 gap-2">
                   <Link href={loginHref} onClick={close} className="rounded-xl border border-white/15 px-3 py-2.5 text-center text-sm font-medium transition hover:bg-white/10">
                     {labels.login}
                   </Link>
@@ -300,7 +270,131 @@ export function MobileMenu({
             )}
           </section>
 
-          <div className="mt-8 flex flex-wrap items-center justify-center gap-x-3 gap-y-1 border-t border-border pt-5 text-xs text-muted-foreground">
+          {/* The four areas of the site, one tab each (like the desktop mega menus). */}
+          <div role="tablist" aria-label={labels.menu} className="sticky top-0 z-10 -mx-4 mt-4 bg-background/95 px-4 py-2 backdrop-blur">
+            <div className="grid grid-cols-4 gap-1 rounded-2xl bg-muted/70 p-1">
+              {tabs
+                .filter((t) => t.show)
+                .map((t) => (
+                  <button
+                    key={t.id}
+                    type="button"
+                    role="tab"
+                    id={`mm-tab-${t.id}`}
+                    aria-selected={tab === t.id}
+                    aria-controls="mm-panel"
+                    onClick={() => setTab(t.id)}
+                    className={cn("rounded-xl px-1 py-2 text-[13px] font-semibold transition", tab === t.id ? "bg-card text-foreground shadow-soft" : "text-muted-foreground hover:text-foreground")}
+                  >
+                    {t.label}
+                  </button>
+                ))}
+            </div>
+          </div>
+
+          <nav id="mm-panel" role="tabpanel" aria-labelledby={`mm-tab-${tab}`} className="mt-2 flex flex-col gap-0.5">
+            {tab === "learn" && (
+              <>
+                <Link href={`${base}/exams`} onClick={close} className="group relative mb-2 flex items-center gap-3 overflow-hidden rounded-2xl bg-primary p-4 text-primary-foreground">
+                  <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-primary-foreground/10">
+                    <ClipboardCheck className="size-5" />
+                  </span>
+                  <span className="min-w-0 flex-1">
+                    <span className="block font-semibold">{T.startExam}</span>
+                    <span className="mt-0.5 line-clamp-2 block text-xs leading-5 opacity-70">{T.learnLead}</span>
+                  </span>
+                  <ArrowRight className="size-4 shrink-0 transition group-hover:translate-x-0.5" />
+                </Link>
+                <div className="grid grid-cols-2 gap-2">
+                  {learn.map((f) => {
+                    const G = GLYPHS[f.glyph];
+                    return (
+                      <Link
+                        key={f.href}
+                        href={f.href}
+                        onClick={close}
+                        aria-current={isActive(f.href) ? "page" : undefined}
+                        className={cn("flex min-h-[4.5rem] flex-col justify-between gap-2 rounded-2xl border bg-card p-3 transition hover:bg-muted", isActive(f.href) ? "border-foreground/40" : "border-border")}
+                      >
+                        <span className={cn("grid size-8 place-items-center rounded-lg", GLYPH_TINT[f.glyph])}>
+                          <G className="size-4" />
+                        </span>
+                        <span className="text-sm font-semibold leading-snug">{f.label}</span>
+                      </Link>
+                    );
+                  })}
+                </div>
+                {levels.length > 0 && (
+                  <>
+                    <GroupTitle>{T.byLevel}</GroupTitle>
+                    <div className="flex flex-wrap gap-1.5 px-1">
+                      {levels.map((l) => (
+                        <Link key={l.href} href={l.href} onClick={close} className="rounded-full border border-border bg-card px-3 py-1.5 text-sm font-medium transition hover:bg-muted">
+                          {l.label}
+                        </Link>
+                      ))}
+                    </div>
+                  </>
+                )}
+              </>
+            )}
+
+            {tab === "topics" && sections.map(sectionRow)}
+
+            {tab === "community" && feed.map(glyphRow)}
+
+            {tab === "more" && (
+              <>
+                {resources.length > 0 && <GroupTitle first>{T.resources}</GroupTitle>}
+                {resources.map(sectionRow)}
+                {tools.length > 0 && (
+                  <>
+                    <GroupTitle first={resources.length === 0}>{T.tools}</GroupTitle>
+                    <div className="grid grid-cols-2 gap-2 px-1">
+                      {tools.map((f) => {
+                        const G = GLYPHS[f.glyph];
+                        return (
+                          <Link key={f.href} href={f.href} onClick={close} className="flex items-center gap-2.5 rounded-2xl border border-border bg-card p-3 text-sm font-semibold leading-snug transition hover:bg-muted">
+                            <span className={cn("grid size-8 shrink-0 place-items-center rounded-lg", GLYPH_TINT[f.glyph])}>
+                              <G className="size-4" />
+                            </span>
+                            <span className="min-w-0">{f.label}</span>
+                          </Link>
+                        );
+                      })}
+                    </div>
+                    <Link href={`${base}/tools`} onClick={close} className="mx-1 mt-2 inline-flex items-center gap-1 px-2 py-1 text-sm font-semibold text-muted-foreground hover:text-foreground">
+                      {T.allTools} <ChevronRight className="size-4" />
+                    </Link>
+                  </>
+                )}
+              </>
+            )}
+          </nav>
+
+          <section className="mt-7">
+            <p className="mb-2.5 px-1 text-[11px] font-bold uppercase tracking-[0.18em] text-muted-foreground">{T.help}</p>
+            <div className="grid grid-cols-2 gap-2">
+              {[
+                { href: `${base}/help`, icon: LifeBuoy, label: labels.help },
+                { href: `${base}/contact`, icon: Mail, label: L.contact },
+                { href: `${base}/about`, icon: Info, label: L.about },
+                { href: `${base}/contact?topic=report`, icon: Flag, label: L.report },
+              ].map((it) => (
+                <Link key={it.href} href={it.href} onClick={close} className="flex items-center gap-2.5 rounded-2xl bg-muted/60 px-3 py-3 text-sm font-semibold transition hover:bg-muted">
+                  <it.icon className="size-4 shrink-0 text-muted-foreground" />
+                  <span className="min-w-0">{it.label}</span>
+                </Link>
+              ))}
+            </div>
+          </section>
+
+          <div className="mt-6 flex flex-wrap items-center justify-center gap-2">
+            <LangPills locale={locale} label={labels.language} />
+            <ThemePills labels={{ theme: labels.theme, light: labels.light, dark: labels.dark, system: labels.system }} />
+          </div>
+
+          <div className="mt-6 flex flex-wrap items-center justify-center gap-x-3 gap-y-1 border-t border-border pt-5 text-xs text-muted-foreground">
             <Link href={`${base}/privacy`} onClick={close} className="hover:text-foreground">
               {labels.legal.privacy}
             </Link>
@@ -321,10 +415,7 @@ export function MobileMenu({
     <>
       <button
         type="button"
-        onClick={() => {
-          setExpanded([...sections, ...resources].find((s) => isActive(s.href))?.href ?? null);
-          setOpen(true);
-        }}
+        onClick={openMenu}
         aria-label={labels.menu}
         aria-expanded={open}
         className={trigger?.className ?? "grid size-10 place-items-center rounded-xl border border-border bg-card text-foreground/80 shadow-sm transition hover:bg-muted active:scale-95"}
@@ -336,8 +427,8 @@ export function MobileMenu({
   );
 }
 
-function GroupTitle({ children }: { children: React.ReactNode }) {
-  return <p className="mb-1 mt-5 px-3 text-[11px] font-bold uppercase tracking-[0.18em] text-muted-foreground">{children}</p>;
+function GroupTitle({ children, first }: { children: React.ReactNode; first?: boolean }) {
+  return <p className={cn("mb-1 px-3 text-[11px] font-bold uppercase tracking-[0.18em] text-muted-foreground", first ? "mt-1" : "mt-5")}>{children}</p>;
 }
 
 function Row({

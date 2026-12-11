@@ -5,17 +5,17 @@ import Link from "@/components/ui/link";
 import { SearchButton, SearchDialog } from "@/components/search/search-dialog";
 import { ThemeMenu } from "@/components/theme/theme";
 import { mainNav } from "@/config/site";
-import { getNavTree, type NavSection } from "@/lib/content/queries";
+import { getNavLevels, getNavTree, type NavSection } from "@/lib/content/queries";
 import { formatNumber, type Locale } from "@/lib/i18n/config";
 import { getDict } from "@/lib/i18n/dict";
 import { href } from "@/lib/utils";
 
 import { BrandLogo } from "./brand";
-import { DesktopNav, type LinkItem, type NavItem } from "./desktop-nav";
+import { DesktopNav, type LevelLink, type LinkItem, type NavItem } from "./desktop-nav";
 import { HeaderAccount } from "./header-account";
 import { LangSwitch } from "./lang-switch";
 import { MemberTabBar } from "./member-tab-bar";
-import { MobileMenu, type DrawerSection } from "./mobile-menu";
+import { MobileMenu, type DrawerSection, type MobileMenuData } from "./mobile-menu";
 import { NavProgress } from "./nav-progress";
 
 /** Sections grouped under "Resources" in the desktop menu; the rest (but the blog) are "Topics". */
@@ -26,7 +26,7 @@ export async function headerKit(locale: Locale) {
   const t = getDict(locale);
   const bn = locale === "bn";
   // No session here: the header is part of every cached page. The account loads in the browser.
-  const tree = await getNavTree();
+  const [tree, levelRows] = await Promise.all([getNavTree(), getNavLevels()]);
 
   // Sections come from the database; the static list keeps the menu usable if it is empty.
   const sections: NavSection[] = tree.length
@@ -75,8 +75,19 @@ export async function headerKit(locale: Locale) {
     { href: href(locale, "/tools/photo-resizer"), label: T.resizer.short, desc: T.resizer.text, glyph: "resizer" },
     { href: href(locale, "/tools/cv-maker"), label: T.cv.short, desc: T.cv.text, glyph: "cv" },
     { href: href(locale, "/tools/letter-maker"), label: T.letter.short, desc: T.letter.text, glyph: "letter" },
-    { href: href(locale, "/study"), label: N.study, desc: N.studyDesc, glyph: "study" },
   ];
+  const X = t.navx;
+  const learn: LinkItem[] = [
+    { href: href(locale, "/exams"), label: X.allExams, desc: X.allExamsDesc, glyph: "exam" },
+    { href: href(locale, "/exams/practice"), label: X.practice, desc: X.practiceDesc, glyph: "practice" },
+    { href: href(locale, "/courses"), label: t.nav.courses, desc: t.shell.coursesDesc, glyph: "course" },
+    { href: href(locale, "/study"), label: N.study, desc: N.studyDesc, glyph: "study" },
+    { href: href(locale, "/exams/join"), label: X.join, desc: X.joinDesc, glyph: "join" },
+    { href: href(locale, "/institutions"), label: X.institutions, desc: X.institutionsDesc, glyph: "institution" },
+    { href: href(locale, "/leaderboard"), label: X.leaderboard, desc: X.leaderboardDesc, glyph: "leaderboard" },
+    { href: href(locale, "/dashboard/results"), label: X.results, desc: X.resultsDesc, glyph: "results" },
+  ];
+  const levels: LevelLink[] = levelRows.map((l) => ({ href: href(locale, `/exams?level=${l.id}`), label: bn ? l.nameBn : l.nameEn }));
   const topics = drawer.filter((d) => !RESOURCE_SLUGS.has(d.slug) && d.slug !== "blog");
   const resources = drawer.filter((d) => RESOURCE_SLUGS.has(d.slug));
 
@@ -108,11 +119,9 @@ export async function headerKit(locale: Locale) {
     { href: href(locale, "/courses"), label: t.nav.courses, desc: t.shell.coursesDesc, icon: "course" as const },
   ];
 
-  const mobileLabels = {
+  const mobileLabels: MobileMenuData["labels"] = {
     menu: t.shell.openMenu,
     close: t.shell.closeMenu,
-    exams: t.nav.exams,
-    courses: t.nav.courses,
     login: t.nav.login,
     theme: t.ui.theme,
     light: t.ui.light,
@@ -124,13 +133,24 @@ export async function headerKit(locale: Locale) {
     profile: t.nav.profile,
     admin: t.nav.admin,
     brand: t.brand,
-    shell: t.shell,
-    groups: { articles: N.articles, community: N.community, learn: N.learn, resources: N.resources, tools: N.tools, allTools: N.allTools },
-    study: N.study,
     help: t.help.title,
     helpDesc: t.help.text,
-    studyDesc: N.studyDesc,
+    x: { tabs: X.tabs, startExam: X.startExam, learnLead: X.learnLead, byLevel: X.byLevel, resources: N.resources, tools: N.tools, allTools: N.allTools, help: X.help },
+    shell: t.shell,
     legal: { privacy: t.footer.privacyShort, terms: t.footer.termsShort, copyright: `© ${formatNumber(new Date().getFullYear(), locale)} ${t.brand}. ${t.footer.rights}` },
+  };
+  /** Props for every MobileMenu (header button, bottom-bar tab, community header). */
+  const menuData: MobileMenuData = {
+    locale,
+    learn,
+    levels,
+    sections: topics,
+    resources,
+    feed,
+    tools,
+    loginHref: href(locale, "/login"),
+    signupHref: href(locale, "/signup"),
+    labels: mobileLabels,
   };
   const accountLabels = {
     login: t.nav.login,
@@ -162,11 +182,13 @@ export async function headerKit(locale: Locale) {
       viewAll: t.community.viewAll,
     },
   };
-  return { t, drawer, topics, resources, feed, tools, searchLabels, quickLinks, mobileLabels, accountLabels };
+  return { t, drawer, learn, levels, topics, resources, feed, tools, searchLabels, quickLinks, menuData, accountLabels };
 }
 
 export async function Header({ locale }: { locale: Locale }) {
-  const { t, topics, resources, feed, tools, searchLabels, quickLinks, mobileLabels, accountLabels } = await headerKit(locale);
+  const { t, learn, levels, topics, resources, feed, tools, searchLabels, quickLinks, menuData, accountLabels } = await headerKit(locale);
+  const N = t.nav;
+  const X = t.navx;
 
   return (
     <>
@@ -181,52 +203,46 @@ export async function Header({ locale }: { locale: Locale }) {
         <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-1.5 px-3 sm:gap-2 sm:px-4 lg:h-[4.5rem] lg:gap-4">
           <div className="flex min-w-0 items-center gap-2.5">
             <div className="lg:hidden">
-              <MobileMenu
-                locale={locale}
-                sections={topics}
-                resources={resources}
-                feed={feed}
-                tools={tools}
-                loginHref={href(locale, "/login")}
-                signupHref={href(locale, "/signup")}
-                labels={mobileLabels}
-              />
+              <MobileMenu {...menuData} />
             </div>
-            <Link
-              href={href(locale, "/")}
-              className="flex shrink-0 items-center"
-              aria-label={t.brand}
-            >
+            <Link href={href(locale, "/")} className="flex shrink-0 items-center" aria-label={t.brand}>
               <BrandLogo className="h-12 -translate-y-1" alt={t.brand} />
             </Link>
           </div>
 
           <DesktopNav
+            learn={learn}
+            levels={levels}
             topics={topics}
             resources={resources}
             feed={feed}
             tools={tools}
             toolsHref={href(locale, "/tools")}
-            coursesHref={href(locale, "/courses")}
             examsHref={href(locale, "/exams")}
-            labels={{ topics: t.nav.topics, topicsLead: t.nav.topicsLead, resources: t.nav.resources, resourcesLead: t.nav.resourcesLead, feed: t.nav.feed, feedLead: t.nav.feedLead, tools: t.nav.tools, toolsLead: t.nav.toolsLead, allTools: t.nav.allTools, courses: t.nav.courses, exams: t.nav.exams, allTopics: t.ui.allTopics }}
+            labels={{
+              learn: X.learn,
+              learnLead: X.learnLead,
+              byLevel: X.byLevel,
+              topics: N.topics,
+              topicsLead: N.topicsLead,
+              community: X.community,
+              feedLead: N.feedLead,
+              more: X.more,
+              moreLead: X.moreLead,
+              resources: N.resources,
+              tools: N.tools,
+              allTools: N.allTools,
+              allExams: X.allExams,
+              startExam: X.startExam,
+            }}
           />
 
+          {/* Phones and small laptops: search, language and account only — the theme lives in the menu, the account card and the footer. */}
           <div className="flex shrink-0 items-center gap-0.5 sm:gap-1">
             <SearchButton label={t.ui.search} />
-            <ThemeMenu
-              labels={{
-                theme: t.ui.theme,
-                light: t.ui.light,
-                dark: t.ui.dark,
-                system: t.ui.system,
-              }}
-            />
+            <ThemeMenu className="hidden xl:block" labels={{ theme: t.ui.theme, light: t.ui.light, dark: t.ui.dark, system: t.ui.system }} />
             <LangSwitch locale={locale} label={t.ui.language} />
-            <HeaderAccount
-              locale={locale}
-              labels={accountLabels}
-            />
+            <HeaderAccount locale={locale} labels={accountLabels} />
           </div>
         </div>
       </header>
@@ -235,24 +251,17 @@ export async function Header({ locale }: { locale: Locale }) {
   );
 }
 
-/** Phones, signed in: the bottom tab bar of the main site (rendered after the footer). */
+/** Phones: the bottom tab bar of the main site, for guests and members (rendered after the footer). */
 export async function SiteTabBar({ locale }: { locale: Locale }) {
-  const { t, topics, resources, feed, tools, mobileLabels } = await headerKit(locale);
+  const { t, menuData } = await headerKit(locale);
   const M = t.me.nav;
   return (
     <MemberTabBar
       locale={locale}
-      labels={{ home: M.home, exams: M.exams, review: M.review, feed: M.feed, messages: t.messages.title }}
+      labels={{ home: M.home, guestHome: t.navx.home, exams: M.exams, courses: t.nav.courses, review: M.review, feed: M.feed, messages: t.messages.title }}
       menu={
         <MobileMenu
-          locale={locale}
-          sections={topics}
-          resources={resources}
-          feed={feed}
-          tools={tools}
-          loginHref={href(locale, "/login")}
-          signupHref={href(locale, "/signup")}
-          labels={mobileLabels}
+          {...menuData}
           trigger={{
             className: "flex flex-col items-center justify-center gap-0.5 text-[11px] font-semibold text-muted-foreground",
             content: (
