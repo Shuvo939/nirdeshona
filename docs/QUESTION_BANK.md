@@ -1,0 +1,96 @@
+# Question bank, AI question factory and ready-made exams — plan
+
+Status: plan (Dec 11, 2026). Each phase below is one PR (or a few), merged in order. Nothing in this plan
+deletes or rewrites existing questions, exams or attempts; every migration is additive.
+
+## 1. Where we are (audit, Dec 11)
+
+| Area | Today |
+| --- | --- |
+| Curriculum | `levels` (7: class-6/7/8, ssc, hsc, admission, job) → `subjects` (49) → `chapters` (**0 rows**) + free-text `questions.topic`. Levels and subjects are also used by tutors, tuition, onboarding, courses, the study planner and exam filters (≈ 40 files). |
+| Questions | 272, all `active`: 209 mcq_single, 40 numeric, 15 true_false, 5 fill_blank, 3 written. 11 types supported (mcq single/multi, true/false, fill blank, short, numeric, grammar, written, comprehension, creative with parts, matching). Explanation, difficulty, marks, negative marks, `board`, `exam_year` columns exist. |
+| Statuses | `draft · review · active · retired` |
+| Admin | create/edit/delete (retire when answered), CSV import with preview, bulk status, rubric versions, teacher review of AI grades |
+| Exams | 29. Live/practice, random draw from a pool, BCS rules, slots, competitions, institution quizzes |
+| AI | `lib/ai` provider chain (Gemini → DeepSeek → Groq), JSON completion, every call logged in `ai_calls` (feature, provider, model, tokens) |
+| Queues | grading, submit, email, translate. No D1 for content (only the Next.js tag cache). |
+
+## 2. Architecture decisions
+
+- **Neon stays the only store for questions** (drafts, reviews, sources, history and published questions).
+  A D1 copy of published questions is **not** planned: practice papers already come from a per-isolate paper
+  cache (`lib/exam/paper.ts`) over Hyperdrive, and running attempts live in Durable Objects. A second database
+  would mean sync jobs and two sources of truth. Revisit only if a load test shows question reads as the bottleneck.
+- **R2** keeps source files (past-paper PDFs/images, question images).
+- **Queues**: one new queue, `nirdeshona-qgen`, for generation and verification jobs (small batches, retries, DLQ).
+- AI calls go through `lib/ai` only; no personal data goes to providers (questions contain none).
+
+## 3. Dependency map
+
+```
+P1 Syllabus tree ─┬─> P2 Bank upgrades (statuses, sources, history, duplicates, reports)
+                  │        │
+                  │        ├─> P3 AI question factory (pilot 100) ──> P4 Review queue
+                  │        │                                              │
+                  │        └─> P5 Past-paper importer ────────────────────┤
+                  │                                                       v
+                  └──────────────────────────────> P6 Exam patterns + generator
+                                                                          │
+                                                        P7 Starter bank (after the pilot's numbers)
+```
+
+## 4. Phases
+
+### P1 — Syllabus tree (admin-managed, no code changes to add content)
+- `levels.parent_id`: an exam family can have children (Job → BCS, Bank, Primary; Admission → DU, engineering, medical).
+  Flat lists elsewhere (tutors, tuition, onboarding) keep showing top-level levels only.
+- `chapters` becomes a tree under a subject: `parent_id`, `kind` (`paper | chapter | topic`), `sort`, and a
+  materialised `path` for "this node and everything below" filters. Any depth; no level is mandatory.
+- Questions keep `level_id / subject_id / chapter_id`; `chapter_id` points at the deepest node used.
+- Admin page `/admin/syllabus`: tree editor (add, rename, reorder, move, bilingual names); a node with questions
+  is never deleted, only hidden.
+- Seed: SSC/HSC/admission/job subjects, papers and chapters written as a reviewed seed file (`db:seed -- syllabus`).
+
+### P2 — Bank upgrades
+- Statuses (additive enum values): `draft → ai_checked → review → active`, plus `rejected` and `retired`.
+- `question_sources`: kind (`past_paper | book | ai | teacher`), board/authority, exam, year, paper reference,
+  R2 file key, page. A question is labelled a past-paper question **only** when a human verified it against the source.
+- `question_revisions`: every edit stores the previous version (who, when, why).
+- Duplicates: normalised-text hash (exact) + `pg_trgm` similarity (near) checked on save, import and generation.
+- Student "wrong question" reports go into the review queue (reuses `reports`).
+
+### P3 — AI question factory (pilot first)
+- Admin form: syllabus node, count, types, difficulty mix, language → a generation job.
+- Pipeline per batch: generate (JSON schema) → rule checks (shape, 4 distinct options, one correct, no
+  "all of the above" traps, length, language) → programmatic check where possible (arithmetic/numeric answers
+  are recomputed) → duplicate check → **risk-based** independent verification by a second model (always for
+  hard/numeric/high-stakes; sampled for easy) → status `ai_checked` or `review` (disagreement/low confidence).
+- AI agreement never makes a question `active` by itself; publishing is a human action (bulk allowed).
+- Every question stores provider, model, prompt version, job id and cost. Configurable daily budget
+  (`settings`); jobs stop when it is reached.
+- **Pilot: 100 questions** across 5 subjects → report cost per accepted question, rejection rate, edit rate.
+  Only then a budget for 1k / 10k / 100k.
+
+### P4 — Review queue
+- `/admin/questions/review`: filters (node, source, status, verifier verdict), the verifier's notes side by side,
+  approve / edit / reject with keyboard shortcuts, bulk approve.
+
+### P5 — Past-paper importer
+- Upload PDF/images → R2 → AI extraction (vision) into drafts with the source attached (board, year, paper, page).
+- Side-by-side check (page image next to the extracted question) before it can be published as a past paper.
+- Papers are supplied by Nirdeshona (own collection or with permission to publish).
+
+### P6 — Exam patterns and generator
+- `exam_patterns`: sections (syllabus node, count, marks, difficulty mix), total time, negative marking.
+  Seeded patterns: BCS preliminary (200), bank MCQ, primary, DU units, SSC/HSC MCQ per subject.
+- Generate a fixed exam, or a random-draw exam (fresh paper per attempt — Random mode exists).
+- Chapter-wise model tests generated automatically from the tree.
+
+### P7 — Starter bank
+- After the pilot numbers: generate per subject in priority order (SSC, HSC, admission, job), review in batches,
+  publish. Growth is limited by review capacity, not by generation.
+
+## 5. Rules for every phase
+- One PR per phase (or smaller); review current code first; unit + e2e tests; load test where traffic changes.
+- Additive migrations only; nothing in production is deleted or reset without Shuvo's OK.
+- Nothing is reported as done that wasn't verified.
