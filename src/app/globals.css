@@ -843,3 +843,19 @@ body { --page: var(--canvas); background: var(--page); }
 /* Side rails of the community: scroll without a visible bar. */
 .nd-scroll-thin { scrollbar-width: none; }
 .nd-scroll-thin::-webkit-scrollbar { display: none; }
+
+/* Dashboard (app/[lang]/(site)/dashboard/layout.tsx): beside the sidebar on laptops, each page's hero is a
+   rounded card instead of a full-width band; the content below keeps its own width inside the column. */
+@media (min-width: 64rem) {
+  .dash-main > section:first-child {
+    --page: var(--card);
+    margin-bottom: 1.75rem;
+    border-radius: 1.5rem;
+    background: var(--card);
+    box-shadow: var(--elev-card);
+  }
+  .dash-main > section:first-child > div:last-child {
+    padding-top: 1.75rem;
+    padding-bottom: 2rem;
+  }
+}
