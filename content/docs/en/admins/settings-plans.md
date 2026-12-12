@@ -2,7 +2,7 @@
 title: Settings, homepage, plans and limits
 description: Site-wide limits, points, badges, AI budgets, storage alerts, the homepage layout, and Pro plans with feature limits.
 order: 2
-updated: 2026-12-11
+updated: 2026-12-12
 ---
 
 ## Settings
@@ -30,6 +30,9 @@ updated: 2026-12-11
 - **Move** a section with the arrows, or **hide** it with the eye button. A hidden section also skips its database reads.
 - **Add a notice**: a title, a short text and an optional button (for an exam date, a new course, a holiday notice).
 - **Add links**: a heading and up to 9 link cards.
+- **Add a video**: a YouTube link with a heading and text. Only the thumbnail loads until someone presses play.
+- **Add testimonials**: up to 6 quotes, each with a name and who they are ("HSC 2026, Dhaka"). Use only real words from real people, with their permission.
+- Built-in sections include open circulars, the community (recent questions and popular blog posts), free tools and common questions. A section with nothing to show, such as circulars when none is open, stays off the page by itself.
 - Links are a site path such as `/exams` (the page's language is added for you) or a full `https://` address. Fill both languages; an empty one falls back to the other.
 - **Save homepage** saves the whole list at once; **Reset to default** brings back every original section in its original order and removes added blocks.
 

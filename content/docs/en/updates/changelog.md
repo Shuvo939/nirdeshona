@@ -2,10 +2,16 @@
 title: What's new
 description: Recent Nirdeshona features and changes, newest first.
 order: 1
-updated: 2026-12-11
+updated: 2026-12-12
 ---
 
 ## December 2026
+
+### A fuller homepage
+The homepage now also shows open job and admission circulars, recent community questions with popular blog posts, the free tools and common questions. Admins can add a guide video (it loads only when played) and testimonials from **Admin → Homepage**. [Details](/docs/team/admins/settings-plans)
+
+### Job and admission circulars
+**Circulars** lists job and admission circulars with their deadlines and exam dates. Save one to get a reminder two days before the deadline and the day before the exam, add it to your calendar, and practise with model tests made for that exam.
 
 ### Institution quizzes
 Teachers can run a competition just for their school, college or coaching class: it stays out of the public lists, and students join with a 6-character code from **Exams → Have a code? Join a quiz**. Merit lists, certificates and result PDFs work as usual. Every competition's merit list now also ranks institutions by their entrants' average marks. [Details](/docs/teachers/creating-exams)

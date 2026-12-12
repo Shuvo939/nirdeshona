@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowDown, ArrowUp, Eye, EyeOff, Link2, Megaphone, Plus, Trash2 } from "lucide-react";
+import { ArrowDown, ArrowUp, Eye, EyeOff, Link2, Megaphone, MessageSquareQuote, Plus, Trash2, Video } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 
@@ -8,7 +8,25 @@ import { resetHomeLayout, saveHomeLayout } from "@/app/actions/home";
 import { ActionForm } from "@/components/admin/action-form";
 import { ConfirmButton } from "@/components/admin/confirm-button";
 import { btnGhost, input, Label } from "@/components/admin/ui";
-import { BUILT_IN_LABEL, defaultBlocks, isBuiltIn, MAX_CUSTOM, MAX_LINKS, type Block, type LinksBlock, type NoticeBlock } from "@/lib/home/blocks";
+import {
+  BUILT_IN_LABEL,
+  defaultBlocks,
+  isBuiltIn,
+  MAX_CUSTOM,
+  MAX_LINKS,
+  MAX_TESTIMONIALS,
+  youtubeId,
+  type Block,
+  type CustomBlockData,
+  type LinksBlock,
+  type NoticeBlock,
+  type TestimonialsBlock,
+  type VideoBlock,
+} from "@/lib/home/blocks";
+
+type CustomKind = CustomBlockData["kind"];
+const KIND_NAME: Record<CustomKind, string> = { notice: "Notice", links: "Links", video: "Video", testimonials: "Testimonials" };
+const blankTestimonial = () => ({ name: "", roleBn: "", roleEn: "", textBn: "", textEn: "" });
 
 const newId = () => `b-${Date.now().toString(36)}${Math.random().toString(36).slice(2, 5)}`;
 const iconBtn = "grid size-9 place-items-center rounded-full border border-border bg-card text-foreground/80 hover:bg-muted disabled:opacity-40";
@@ -20,7 +38,7 @@ export function HomeBlocksEditor({ initial, lang }: { initial: Block[]; lang: st
   const router = useRouter();
   const custom = blocks.filter((b) => !isBuiltIn(b)).length;
 
-  const set = (id: string, patch: Partial<NoticeBlock> | Partial<LinksBlock> | { hidden: boolean }) =>
+  const set = (id: string, patch: Partial<CustomBlockData> | { hidden: boolean }) =>
     setBlocks((all) => all.map((b) => (b.id === id ? ({ ...b, ...patch } as Block) : b)));
   const move = (i: number, d: -1 | 1) =>
     setBlocks((all) => {
@@ -28,12 +46,17 @@ export function HomeBlocksEditor({ initial, lang }: { initial: Block[]; lang: st
       [next[i], next[i + d]] = [next[i + d], next[i]];
       return next;
     });
-  const add = (kind: "notice" | "links") => {
+  const add = (kind: CustomKind) => {
     const id = newId();
+    const base = { id, hidden: false, titleBn: "", titleEn: "" };
     const b: Block =
       kind === "notice"
-        ? { id, kind, hidden: false, titleBn: "", titleEn: "", textBn: "", textEn: "", labelBn: "", labelEn: "", href: "" }
-        : { id, kind, hidden: false, titleBn: "", titleEn: "", items: [{ labelBn: "", labelEn: "", href: "" }] };
+        ? { ...base, kind, textBn: "", textEn: "", labelBn: "", labelEn: "", href: "" }
+        : kind === "links"
+          ? { ...base, kind, items: [{ labelBn: "", labelEn: "", href: "" }] }
+          : kind === "video"
+            ? { ...base, kind, textBn: "", textEn: "", url: "" }
+            : { ...base, kind, items: [blankTestimonial()] };
     setBlocks((all) => [b, ...all]);
     setOpen(id);
   };
@@ -72,12 +95,18 @@ export function HomeBlocksEditor({ initial, lang }: { initial: Block[]; lang: st
             <button type="button" className={btnGhost} disabled={custom >= MAX_CUSTOM} onClick={() => add("links")}>
               <Link2 className="size-4" /> Add links
             </button>
+            <button type="button" className={btnGhost} disabled={custom >= MAX_CUSTOM} onClick={() => add("video")}>
+              <Video className="size-4" /> Add a video
+            </button>
+            <button type="button" className={btnGhost} disabled={custom >= MAX_CUSTOM} onClick={() => add("testimonials")}>
+              <MessageSquareQuote className="size-4" /> Add testimonials
+            </button>
           </div>
           <p className="rounded-xl bg-muted px-3 py-2 text-sm text-muted-foreground">Top of the page: title, search and quick links (always first)</p>
           <ol className="flex flex-col gap-2">
             {blocks.map((b, i) => {
               const builtIn = isBuiltIn(b);
-              const name = builtIn ? BUILT_IN_LABEL[b.kind] : b.kind === "notice" ? `Notice${b.titleEn || b.titleBn ? `: ${b.titleEn || b.titleBn}` : ""}` : `Links${b.titleEn || b.titleBn ? `: ${b.titleEn || b.titleBn}` : ""}`;
+              const name = builtIn ? BUILT_IN_LABEL[b.kind] : `${KIND_NAME[b.kind]}${b.titleEn || b.titleBn ? `: ${b.titleEn || b.titleBn}` : ""}`;
               return (
                 <li key={b.id} data-block={b.id} className={`rounded-2xl border border-border p-3 ${b.hidden ? "bg-muted/60" : "bg-card"}`}>
                   <div className="flex flex-wrap items-center gap-2">
@@ -105,12 +134,15 @@ export function HomeBlocksEditor({ initial, lang }: { initial: Block[]; lang: st
                   </div>
                   {open === b.id && b.kind === "notice" && <NoticeFields b={b} onChange={(p) => set(b.id, p)} />}
                   {open === b.id && b.kind === "links" && <LinksFields b={b} onChange={(p) => set(b.id, p)} />}
+                  {open === b.id && b.kind === "video" && <VideoFields b={b} onChange={(p) => set(b.id, p)} />}
+                  {open === b.id && b.kind === "testimonials" && <TestimonialFields b={b} onChange={(p) => set(b.id, p)} />}
                 </li>
               );
             })}
           </ol>
           <p className="text-xs text-muted-foreground">
             Links: a site path such as <code>/exams</code> (the language is added for you) or a full <code>https://</code> address. Fill both languages; an empty one falls back to the other.
+            Testimonials: only real words from real people, with their permission.
           </p>
         </div>
       )}
@@ -169,6 +201,52 @@ function LinksFields({ b, onChange }: { b: LinksBlock; onChange: (p: Partial<Lin
       {b.items.length < MAX_LINKS && (
         <button type="button" className={`${btnGhost} w-fit`} onClick={() => onChange({ items: [...b.items, { labelBn: "", labelEn: "", href: "" }] })}>
           <Plus className="size-4" /> Add a link
+        </button>
+      )}
+    </div>
+  );
+}
+
+function VideoFields({ b, onChange }: { b: VideoBlock; onChange: (p: Partial<VideoBlock>) => void }) {
+  const ok = b.url === "" || youtubeId(b.url) !== null;
+  return (
+    <div className="mt-3 flex flex-col gap-3 border-t border-border pt-3">
+      <Label text="YouTube link" hint={ok ? "A watch, youtu.be or Shorts link. The player loads only when someone presses play." : "This is not a YouTube video link."}>
+        <input className={input} value={b.url} maxLength={300} placeholder="https://www.youtube.com/watch?v=…" onChange={(e) => onChange({ url: e.target.value })} />
+      </Label>
+      <Pair label="Heading" bn={b.titleBn} en={b.titleEn} max={120} onBn={(v) => onChange({ titleBn: v })} onEn={(v) => onChange({ titleEn: v })} />
+      <Pair label="Text" area bn={b.textBn} en={b.textEn} max={400} onBn={(v) => onChange({ textBn: v })} onEn={(v) => onChange({ textEn: v })} />
+    </div>
+  );
+}
+
+function TestimonialFields({ b, onChange }: { b: TestimonialsBlock; onChange: (p: Partial<TestimonialsBlock>) => void }) {
+  const setItem = (i: number, p: Partial<TestimonialsBlock["items"][number]>) => onChange({ items: b.items.map((x, j) => (j === i ? { ...x, ...p } : x)) });
+  return (
+    <div className="mt-3 flex flex-col gap-3 border-t border-border pt-3">
+      <Pair label="Heading" bn={b.titleBn} en={b.titleEn} max={120} onBn={(v) => onChange({ titleBn: v })} onEn={(v) => onChange({ titleEn: v })} />
+      {b.items.map((x, i) => (
+        <div key={i} className="flex flex-col gap-3 rounded-xl border border-border p-3">
+          <div className="grid gap-3 sm:grid-cols-[1fr_1fr_1fr_auto] sm:items-end">
+            <Label text="Name">
+              <input className={input} value={x.name} maxLength={80} onChange={(e) => setItem(i, { name: e.target.value })} />
+            </Label>
+            <Label text="Who (বাংলা)" hint="e.g. HSC 2026, Dhaka">
+              <input className={input} value={x.roleBn} maxLength={80} onChange={(e) => setItem(i, { roleBn: e.target.value })} />
+            </Label>
+            <Label text="Who (English)">
+              <input className={input} value={x.roleEn} maxLength={80} onChange={(e) => setItem(i, { roleEn: e.target.value })} />
+            </Label>
+            <button type="button" className={iconBtn} aria-label="Remove testimonial" onClick={() => onChange({ items: b.items.filter((_, j) => j !== i) })}>
+              <Trash2 className="size-4" />
+            </button>
+          </div>
+          <Pair label="Their words" area bn={x.textBn} en={x.textEn} max={500} onBn={(v) => setItem(i, { textBn: v })} onEn={(v) => setItem(i, { textEn: v })} />
+        </div>
+      ))}
+      {b.items.length < MAX_TESTIMONIALS && (
+        <button type="button" className={`${btnGhost} w-fit`} onClick={() => onChange({ items: [...b.items, blankTestimonial()] })}>
+          <Plus className="size-4" /> Add a testimonial
         </button>
       )}
     </div>

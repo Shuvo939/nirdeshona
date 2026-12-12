@@ -15,7 +15,7 @@ export default async function HomeBlocksAdmin({ params }: PageProps<"/[lang]/adm
     <>
       <AdminHeader
         title="Homepage"
-        text="Arrange the sections under the homepage's search box: move them, hide them, or add a notice or a set of links. The top (title, search, quick links) always stays first. Visitors see the change within a few minutes (the homepage is cached)."
+        text="Arrange the sections under the homepage's search box: move them, hide them, or add a notice, a set of links, a guide video or testimonials. Sections with nothing to show (no open circulars, no questions yet) stay out of the page on their own. The top (title, search, quick links) always stays first. Visitors see the change within a few minutes (the homepage is cached)."
       />
       <Card>
         <HomeBlocksEditor initial={blocks} lang={lang} />

@@ -20,6 +20,11 @@ import { getDict } from "@/lib/i18n/dict";
 import { cn, href } from "@/lib/utils";
 import { JsonLd } from "@/components/seo/json-ld";
 import { CustomBlock } from "@/components/home/custom-block";
+import { CircularsSection, CommunitySection, FaqSection, ToolsSection } from "@/components/home/site-blocks";
+import { popularBlogPosts } from "@/lib/blog/feed";
+import { listCirculars } from "@/lib/circulars";
+import { dhakaToday } from "@/lib/circulars/rules";
+import { listQuestions } from "@/lib/forum";
 import { SectionHead } from "@/components/home/section-head";
 import { isBuiltIn, type BuiltInKind } from "@/lib/home/blocks";
 import { getHomeBlocks } from "@/lib/home/layout";
@@ -57,7 +62,8 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
   // Hidden blocks cost nothing: their queries are skipped.
   const skip = <T,>(kind: string, empty: T, load: () => Promise<T>) => (on.has(kind as BuiltInKind) ? load() : Promise.resolve(empty));
   const noStats = { articles: 0, exams: 0, questions: 0, documents: 0 };
-  const [latest, tree, stats, exams, docs, quote, courses] = await Promise.all([
+  const today = dhakaToday();
+  const [latest, tree, stats, exams, docs, quote, courses, circularRows, questions, blogPosts] = await Promise.all([
     skip("latest", [], () => listArticles({ locale, limit: 6 })),
     getNavTree(),
     skip("stats", noStats as Awaited<ReturnType<typeof getSiteStats>>, () => getSiteStats(locale)),
@@ -65,6 +71,9 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
     skip("docs", [], () => listDocuments()),
     skip("docs", null, () => quoteOfTheDay(locale)),
     skip("courses", [], () => listCourses(locale).catch(() => [])),
+    skip("circulars", [], () => listCirculars({ view: "open", kind: null, q: null, limit: 3, offset: 0, today }).then((r) => r.rows.map((x) => x.c)).catch(() => [])),
+    skip("community", [], () => listQuestions({ sort: "active", limit: 4 }).catch(() => [])),
+    skip("community", [], () => popularBlogPosts(locale, 3).catch(() => [])),
   ]);
   const statsFirst = blocks.find((b) => !b.hidden)?.kind === "stats";
   const catsOf = (slug: string) => tree.find((s) => s.slug === slug)?.categories ?? [];
@@ -183,6 +192,10 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
           </section>
       </>
     ),
+    circulars: () => <CircularsSection rows={circularRows} today={today} locale={locale} />,
+    community: () => <CommunitySection questions={questions} posts={blogPosts} locale={locale} />,
+    tools: () => <ToolsSection locale={locale} />,
+    faq: () => <FaqSection locale={locale} />,
     courses: () => (
       <>
           {courses.length > 0 && (
