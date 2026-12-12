@@ -6,6 +6,7 @@ import { db } from "@/lib/db";
 import { pushSubscriptions, users } from "@/lib/db/schema";
 import { opsStore } from "@/lib/ops/store";
 
+import { isPushEndpoint } from "./endpoint";
 import { generateVapidKeys, pushRequest, type Subscription, type VapidKeys } from "./webpush";
 
 /*
@@ -62,6 +63,8 @@ export async function sendPush(userId: string, m: PushMessage, opts: { urgency?:
     const gone: string[] = [];
     await Promise.all(
       subs.map(async (s) => {
+        // Rows saved before the allowlist existed are dropped instead of contacted.
+        if (!isPushEndpoint(s.endpoint)) return void gone.push(s.id);
         try {
           const r = await pushRequest(s, payload, keys, SUBJECT, { urgency: opts.urgency, topic: m.tag ?? undefined });
           const res = await fetch(r.url, r.init);

@@ -1,6 +1,7 @@
 import { z } from "zod";
 
 import { translateComments } from "@/lib/community/translate";
+import { ipOf, rateLimited, tooMany } from "@/lib/edge";
 import { json, sameOrigin } from "@/lib/http";
 
 const Body = z.object({ ids: z.array(z.uuid()).min(1).max(20), to: z.enum(["bn", "en"]) });
@@ -11,6 +12,9 @@ const Body = z.object({ ids: z.array(z.uuid()).min(1).max(20), to: z.enum(["bn",
  */
 export async function POST(req: Request) {
   if (!sameOrigin(req)) return json({ error: "forbidden" }, 403);
+  // Per IP and "bulk" (300/min): many readers share one mobile-carrier IP, but a script can't
+  // keep the AI provider busy with fresh comment ids.
+  if (await rateLimited("bulk", `translate:${ipOf(req)}`)) return tooMany();
   const body = Body.safeParse(await req.json().catch(() => null));
   if (!body.success) return json({ error: "invalid" }, 400);
   try {

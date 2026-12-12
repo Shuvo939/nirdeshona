@@ -3,13 +3,14 @@ import { z } from "zod";
 import { getSessionUserId } from "@/lib/auth/session";
 import { json, sameOrigin } from "@/lib/http";
 import { removeSubscription, saveSubscription, vapidKeys } from "@/lib/push";
+import { isPushEndpoint } from "@/lib/push/endpoint";
 
 /*
  * Browser push: GET the public key, POST a subscription, DELETE it (turned off in this browser).
  */
 
 const Sub = z.object({
-  endpoint: z.url().max(1000).refine((u) => u.startsWith("https://"), "https only"),
+  endpoint: z.url().max(1000).refine(isPushEndpoint, "not a browser push service"),
   keys: z.object({ p256dh: z.string().min(40).max(200), auth: z.string().min(8).max(100) }),
 });
 

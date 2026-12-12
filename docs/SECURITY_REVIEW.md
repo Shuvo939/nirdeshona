@@ -11,6 +11,9 @@ production dependencies. Fixes ship in the same PR as this file.
 |---|---|---|---|
 | 1 | **High** | Better Auth `trustedOrigins` contained `https://*.workers.dev` (and `http://localhost:*`) in production. Password-reset and e-mail links send their token to `redirectTo` / `callbackURL`, which is checked against that list, so anyone could ask for a reset of another person's account with `redirectTo=https://<their-subdomain>.workers.dev`: the victim gets a genuine Nirdeshona e-mail, and clicking it hands the token to the attacker. | `lib/auth/origins.ts`: an exact list (the site itself + nirdeshona.com + www); `localhost:*` only when the site URL is localhost. Verified on a local build: a `workers.dev` redirect now gets `403 INVALID_REDIRECT_URL`, the site's own relative path still works. Tests: `lib/auth/origins.test.ts`. |
 | 2 | Medium | Open redirect after sign-in: the login form's `next` check let `/\evil.com` through (browsers read it as `//evil.com`), and neither check handled `/<tab>/evil.com`. | `safeNextPath` parses the path as the browser will and keeps it only when it stays on the site; the login form uses the same function. Tests cover backslash, tab, newline, scheme and protocol-relative tricks. |
+| 3 | Low | Push endpoints accepted any `https://` URL; the Worker posts to it whenever that person gets a notification. | `lib/push/endpoint.ts`: only the browsers' push services (FCM, Mozilla autopush, Apple, Windows WNS) on port 443 without credentials; checked when saving and again before sending (older rows that fail are dropped). Tests: `lib/push/endpoint.test.ts`. |
+| 4 | Low | The live-socket ticket was an HMAC keyed with `AUTH_SECRET` itself. | Both ends (`lib/live/ticket.ts`, `verifyTicket` in `cf-worker-entry.mjs`) use the derived key `live-ticket:<secret>`. Tickets last 5 minutes and the client fetches a fresh one on every reconnect, so the switch needs no migration. Unsubscribe links already used a derived key (`unsub:<secret>`). |
+| 5 | Low | Comment translation had no rate limit of its own. | `/api/comments/translate` uses the "bulk" limiter (300 a minute per IP: many readers share one mobile-carrier IP). |
 
 ## Checked, no change needed
 
@@ -26,9 +29,12 @@ production dependencies. Fixes ship in the same PR as this file.
 - **Secrets:** none in tracked files (only `.env.example` and a local-only test connection string).
 - **Dependencies:** `npm audit --omit=dev` lists 4 moderate issues, all inside `drizzle-kit` (migration tooling, not in the Worker).
 
-## Open (low, for later)
+## Decided against (for now)
 
-- **Push endpoints** accept any `https://` URL; the Worker posts encrypted payloads there when that user gets a notification. Workers can't reach private networks, so the impact is small; an allowlist of push services (FCM, Mozilla, WNS, Apple) would close it.
-- **Key separation:** the live-socket ticket and unsubscribe tokens are HMACs keyed with `AUTH_SECRET` directly (the captcha already uses a derived key). Deriving a key per purpose would be tidier.
-- **Content-Security-Policy** has no `script-src` yet (Next.js inline scripts need nonces); worth adding before or after launch.
-- **Comment translation** has no rate limit of its own (cost is bounded: each comment is translated once).
+- **Content-Security-Policy `script-src`:** Next.js puts inline scripts in every page. The only strict policy is a per-request nonce, and a nonce makes every page render dynamically: no static or ISR pages and no guest edge cache, which goes against cost-first. A host allowlist with `'unsafe-inline'` would add almost no protection. XSS is handled where it starts (Markdown never renders raw HTML, link URLs are sanitised, React escapes), and the other CSP parts (`frame-ancestors`, narrow policies for embeds and tutor documents) stay. Revisit if a page ever has to render user HTML.
+
+## Was the high finding used? (checked 13 December 2026)
+
+- **Worker logs** (Workers Observability keeps 7 days; nothing older exists): every request to `/api/auth/*` with `reset-password`, `forget-password`, `request-password-reset`, `callbackURL` or `redirectTo` in the URL. Only two hits, both our own test after the fix; no reset link was opened with a foreign `callbackURL`.
+- **Resend** (the account's full sending history since 24 November 2026, 35 e-mails): no password-reset link e-mail was ever sent from nirdeshona.com, so there was never a token that could have gone to another host.
+- Conclusion: no sign of abuse. Logs older than 7 days don't exist, but without a reset e-mail the attack can't happen.
