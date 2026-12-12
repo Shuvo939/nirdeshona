@@ -8,7 +8,6 @@ import type React from "react";
 import { createPortal } from "react-dom";
 
 import { useAccount } from "@/components/account/account-provider";
-import { openSearch, SearchBar } from "@/components/search/search-dialog";
 import { ThemePills } from "@/components/theme/theme";
 import { Icon } from "@/components/ui/icon";
 import { UserAvatar } from "@/components/ui/user-avatar";
@@ -216,16 +215,8 @@ export function MobileMenu({
 
       <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
         <div className="mx-auto max-w-xl px-4 pb-10 pt-4">
-          <SearchBar
-            placeholder={labels.search}
-            onOpen={() => {
-              close();
-              setTimeout(openSearch, 60);
-            }}
-          />
-
-          {/* Account first: the things a member came for are one tap away. */}
-          <section className="mt-4">
+          {/* Account first: the things a member came for are one tap away. (Search lives in the header.) */}
+          <section>
             {user ? (
               <div className="rounded-2xl bg-muted/60 p-3">
                 <Link href={profileHref(locale, user)} onClick={close} className="flex items-center gap-3 rounded-xl p-1">

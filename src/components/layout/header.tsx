@@ -1,4 +1,3 @@
-import { Menu } from "lucide-react";
 
 import Link from "@/components/ui/link";
 
@@ -253,26 +252,12 @@ export async function Header({ locale }: { locale: Locale }) {
 
 /** Phones: the bottom tab bar of the main site, for guests and members (rendered after the footer). */
 export async function SiteTabBar({ locale }: { locale: Locale }) {
-  const { t, menuData } = await headerKit(locale);
+  const { t } = await headerKit(locale);
   const M = t.me.nav;
   return (
     <MemberTabBar
       locale={locale}
       labels={{ home: M.home, guestHome: t.navx.home, exams: M.exams, courses: t.nav.courses, review: M.review, feed: M.feed, messages: t.messages.title }}
-      menu={
-        <MobileMenu
-          {...menuData}
-          trigger={{
-            className: "flex flex-col items-center justify-center gap-0.5 text-[11px] font-semibold text-muted-foreground",
-            content: (
-              <>
-                <Menu className="size-[23px]" strokeWidth={1.9} />
-                {M.menu}
-              </>
-            ),
-          }}
-        />
-      }
     />
   );
 }

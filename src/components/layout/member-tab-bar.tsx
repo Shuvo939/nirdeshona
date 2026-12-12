@@ -2,7 +2,6 @@
 
 import { BookOpenText, ClipboardCheck, GraduationCap, House, Repeat } from "lucide-react";
 import { usePathname } from "next/navigation";
-import type { ReactNode } from "react";
 
 import { useAccount } from "@/components/account/account-provider";
 import { MessagesTab } from "@/components/messages/messages-button";
@@ -14,17 +13,17 @@ type Labels = { home: string; guestHome: string; exams: string; courses: string;
 const HOME = { key: "home", to: "", icon: House, match: (p: string) => p === "" || p === "/me" } as const;
 const EXAMS = { key: "exams", to: "/exams", icon: ClipboardCheck, match: (p: string) => p.startsWith("/exams") } as const;
 const FEED = { key: "feed", to: "/community", icon: BookOpenText, match: (p: string) => p.startsWith("/community") || p.startsWith("/blog") } as const;
-/** Members: home, exams, revision, feed (+ messages, menu). */
+/** Members: home, exams, revision, feed (+ messages). The menu is in the top header. */
 const MEMBER = [HOME, EXAMS, { key: "review", to: "/study", icon: Repeat, match: (p: string) => p.startsWith("/study") }, FEED] as const;
-/** Guests: home, exams, courses, feed (+ menu). */
+/** Guests: home, exams, courses, feed. */
 const GUEST = [HOME, EXAMS, { key: "courses", to: "/courses", icon: GraduationCap, match: (p: string) => p.startsWith("/courses") }, FEED] as const;
 
 /**
  * Phones: an app-style tab bar at the bottom of the main site, for everyone — members get
- * home, exams, revision, feed, messages and the menu; guests home, exams, courses, feed and the menu.
+ * home, exams, revision, feed and messages; guests home, exams, courses and feed (the menu is in the top header).
  * Same height either way, so nothing moves when the account arrives. A spacer keeps the footer clear.
  */
-export function MemberTabBar({ locale, labels, menu }: { locale: string; labels: Labels; menu: ReactNode }) {
+export function MemberTabBar({ locale, labels }: { locale: string; labels: Labels }) {
   const { user } = useAccount();
   const path = usePathname().replace(/^\/(bn|en)(?=\/|$)/, "");
   const tabs = user ? MEMBER : GUEST;
@@ -32,7 +31,7 @@ export function MemberTabBar({ locale, labels, menu }: { locale: string; labels:
     <>
       <div aria-hidden className="h-[calc(3.75rem+env(safe-area-inset-bottom))] md:hidden" />
       <nav aria-label={labels.home} className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-background/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-md print:hidden md:hidden">
-        <div className={cn("mx-auto grid h-[3.75rem] max-w-md", user ? "grid-cols-6" : "grid-cols-5")}>
+        <div className={cn("mx-auto grid h-[3.75rem] max-w-md", user ? "grid-cols-5" : "grid-cols-4")}>
           {tabs.map((t) => {
             const on = t.match(path);
             const Ico = t.icon;
@@ -51,7 +50,6 @@ export function MemberTabBar({ locale, labels, menu }: { locale: string; labels:
             );
           })}
           {user && <MessagesTab locale={locale === "en" ? "en" : "bn"} label={labels.messages} />}
-          {menu}
         </div>
       </nav>
     </>
