@@ -7,6 +7,9 @@ updated: 2026-12-13
 
 ## December 2026
 
+### Work with us
+A new **Work with us** page shows the kinds of work we need people for — writing, question setting, teaching, tech, design and the community — with open roles and an application form. Admins post roles and review applications. [Details](/docs/team/admins/users-roles)
+
 ### Notices and special days
 Official announcements now have their own page, **Notices**, and an important one can run as a thin strip at the top of every page. On days like Martyrs' Day, Pohela Boishakh and Victory Day the site greets readers with the day's name and a quote. [Details](/docs/team/editors/notices)
 
