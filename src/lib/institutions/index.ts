@@ -6,6 +6,7 @@ import { db } from "@/lib/db";
 import { competitionEntries, examAttempts, exams, institutionMembers, institutions, users } from "@/lib/db/schema";
 import { newJoinCode, normalizeCode } from "@/lib/exam/competition-rules";
 
+import { buildQuizReport } from "./report";
 import { institutionSlug, pct1, roleAfterJoin, type InstRole } from "./rules";
 
 /*
@@ -232,4 +233,37 @@ export async function institutionName(id: string | null) {
 /** Members of the exam's institution register without the quiz's join code. */
 export async function isExamInstitutionMember(examInstitutionId: string | null, userId: string): Promise<boolean> {
   return !!examInstitutionId && !!(await memberRole(examInstitutionId, userId));
+}
+
+/* ------------------------------------------------------------------ quiz reports */
+
+/**
+ * One institution quiz for its staff: every student member with their best graded attempt, rank and status,
+ * plus a summary. null when the quiz isn't the institution's. Names only; no phone numbers or e-mails.
+ */
+export async function quizReport(institutionId: string, examId: string) {
+  const [exam] = await db
+    .select({ id: exams.id, slug: exams.slug, title: exams.title, locale: exams.locale, status: exams.status, startsAt: exams.startsAt, endsAt: exams.endsAt, passMarks: exams.passMarks, institutionId: exams.institutionId })
+    .from(exams)
+    .where(eq(exams.id, examId))
+    .limit(1);
+  if (!exam || exam.institutionId !== institutionId) return null;
+  const students = await db
+    .select({ userId: users.id, name: users.name })
+    .from(institutionMembers)
+    .innerJoin(users, eq(users.id, institutionMembers.userId))
+    .where(and(eq(institutionMembers.institutionId, institutionId), eq(institutionMembers.role, "student")))
+    .orderBy(asc(users.name));
+  const attempts = students.length
+    ? await db
+        .select({ userId: examAttempts.userId, status: examAttempts.status, totalScore: examAttempts.totalScore, maxScore: examAttempts.maxScore, submittedAt: examAttempts.submittedAt })
+        .from(examAttempts)
+        .where(and(eq(examAttempts.examId, examId), inArray(examAttempts.userId, students.map((s) => s.userId))))
+    : [];
+  const report = buildQuizReport(
+    students,
+    attempts.flatMap((a) => (a.userId ? [{ ...a, userId: a.userId, status: String(a.status) }] : [])),
+    exam.passMarks,
+  );
+  return { exam, ...report };
 }

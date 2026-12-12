@@ -7,6 +7,9 @@ updated: 2026-12-13
 
 ## December 2026
 
+### Institution quiz reports
+Teachers and admins of an institution now get a **report** for each quiz: every student's rank, marks and pass or fail — including who didn't take it — with a CSV and a printable PDF. [Details](/docs/teachers/creating-exams)
+
 ### Surveys
 Editors can run short **surveys** at /surveys — choice, rating and text questions, for everyone or members only. People see the totals after they answer; editors read the results and download a CSV. [Details](/docs/team/editors/surveys)
 

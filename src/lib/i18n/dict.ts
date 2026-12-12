@@ -577,6 +577,15 @@ const bn = {
     entrants: "নিবন্ধিত", graded: "মূল্যায়িত", average: "গড়", status: { scheduled: "আসন্ন", open: "চলছে", closed: "শেষ", draft: "খসড়া", archived: "আর্কাইভ" }, merit: "মেধাতালিকা",
     students: "শিক্ষার্থীদের ফলাফল", noStudents: "এখনো কোনো শিক্ষার্থী যোগ দেয়নি। শিক্ষার্থী কোডটি তাদের দিন।", student: "শিক্ষার্থী", taken: "কুইজ দিয়েছে", last: "সর্বশেষ",
     people: "সদস্য", joined: "যোগ দিয়েছেন", remove: "সরান", removeConfirm: "হ্যাঁ, সরান", leave: "প্রতিষ্ঠান ছাড়ুন", leaveConfirm: "হ্যাঁ, ছাড়ুন", lastAdmin: "শেষ অ্যাডমিন সরানো যায় না।",
+    report: {
+      open: "রিপোর্ট", title: "কুইজ রিপোর্ট", text: "প্রতিষ্ঠানের প্রত্যেক শিক্ষার্থীর ফল — কে দিয়েছে, কে দেয়নি, নম্বর আর অবস্থান। শুধু শিক্ষক আর অ্যাডমিন দেখেন।",
+      students: "শিক্ষার্থী", took: "অংশ নিয়েছে", absent: "অংশ নেয়নি", pending: "মূল্যায়ন বাকি", average: "গড়", high: "সর্বোচ্চ", low: "সর্বনিম্ন", passed: "পাস",
+      rank: "অবস্থান", name: "নাম", score: "নম্বর", percent: "শতাংশ", result: "ফল", state: "অবস্থা", attempts: "চেষ্টা", submitted: "জমা",
+      status: { graded: "মূল্যায়িত", pending: "মূল্যায়ন বাকি", absent: "অংশ নেয়নি" }, pass: "পাস", fail: "ফেল",
+      passMark: "পাস নম্বর: {n}", noPassMark: "এই কুইজে পাস নম্বর ঠিক করা নেই।", noStudents: "এখনো কোনো শিক্ষার্থী যোগ দেয়নি।",
+      csv: "CSV", pdf: "PDF", busy: "PDF তৈরি হচ্ছে…", pdfFailed: "PDF তৈরি করা গেল না।", page: "পৃষ্ঠা {i} / {n}", footer: "নির্দেশনা · প্রতিষ্ঠানের কুইজ রিপোর্ট · {d}",
+      back: "প্রতিষ্ঠানে ফিরুন", privacy: "রিপোর্টে শুধু নাম আর ফল থাকে — ফোন বা ইমেইল নয়। শেয়ার করার আগে ভেবে নিন।",
+    },
     cancel: "বাতিল", failed: "করা গেল না, আবার চেষ্টা করুন।",
   },
   social: {
@@ -3414,6 +3423,15 @@ const en: Dict = {
     entrants: "Registered", graded: "Graded", average: "Average", status: { scheduled: "Upcoming", open: "Running", closed: "Over", draft: "Draft", archived: "Archived" }, merit: "Merit list",
     students: "Student results", noStudents: "No students have joined yet. Give them the student code.", student: "Student", taken: "Quizzes taken", last: "Latest",
     people: "Members", joined: "Joined", remove: "Remove", removeConfirm: "Yes, remove", leave: "Leave institution", leaveConfirm: "Yes, leave", lastAdmin: "The last admin can't be removed.",
+    report: {
+      open: "Report", title: "Quiz report", text: "Every student of the institution on this quiz — who took it, who didn't, marks and position. Only teachers and admins see it.",
+      students: "Students", took: "Took it", absent: "Didn't take it", pending: "Awaiting grade", average: "Average", high: "Highest", low: "Lowest", passed: "Passed",
+      rank: "Rank", name: "Name", score: "Marks", percent: "Percent", result: "Result", state: "Status", attempts: "Attempts", submitted: "Submitted",
+      status: { graded: "Graded", pending: "Awaiting grade", absent: "Didn't take it" }, pass: "Pass", fail: "Fail",
+      passMark: "Pass mark: {n}", noPassMark: "This quiz has no pass mark.", noStudents: "No students have joined yet.",
+      csv: "CSV", pdf: "PDF", busy: "Making PDF…", pdfFailed: "Couldn't make the PDF.", page: "Page {i} of {n}", footer: "Nirdeshona · institution quiz report · {d}",
+      back: "Back to the institution", privacy: "The report has names and results only — no phone numbers or e-mails. Think before sharing it.",
+    },
     cancel: "Cancel", failed: "That didn't work. Please try again.",
   },
   social: {
