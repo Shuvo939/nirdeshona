@@ -79,6 +79,7 @@ export async function headerKit(locale: Locale) {
   const learn: LinkItem[] = [
     { href: href(locale, "/exams"), label: X.allExams, desc: X.allExamsDesc, glyph: "exam" },
     { href: href(locale, "/exams/practice"), label: X.practice, desc: X.practiceDesc, glyph: "practice" },
+    { href: href(locale, "/circulars"), label: X.circulars, desc: X.circularsDesc, glyph: "circular" },
     { href: href(locale, "/courses"), label: t.nav.courses, desc: t.shell.coursesDesc, glyph: "course" },
     { href: href(locale, "/study"), label: N.study, desc: N.studyDesc, glyph: "study" },
     { href: href(locale, "/exams/join"), label: X.join, desc: X.joinDesc, glyph: "join" },

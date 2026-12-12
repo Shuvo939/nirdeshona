@@ -24,6 +24,7 @@ import {
   Target,
   Timer,
   Trophy,
+  Megaphone,
   UsersRound,
   type LucideIcon,
 } from "lucide-react";
@@ -64,6 +65,7 @@ export const GLYPHS = {
   join: KeyRound,
   course: GraduationCap,
   leaderboard: Trophy,
+  circular: Megaphone,
   institution: Building2,
   results: ChartNoAxesColumn,
 } satisfies Record<string, LucideIcon>;
@@ -90,6 +92,7 @@ export const GLYPH_TINT: Record<Glyph, string> = {
   join: "tint-amber",
   course: "tint-violet",
   leaderboard: "tint-amber",
+  circular: "tint-rose",
   institution: "tint-teal",
   results: "tint-green",
 };

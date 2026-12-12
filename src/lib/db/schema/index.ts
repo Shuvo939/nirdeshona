@@ -13,3 +13,4 @@ export * from "./help";
 export * from "./tutors";
 export * from "./messages";
 export * from "./institution";
+export * from "./circulars";
