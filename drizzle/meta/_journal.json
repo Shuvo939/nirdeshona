@@ -386,6 +386,13 @@
       "when": 1797065819616,
       "tag": "0054_clean_giant_man",
       "breakpoints": true
+    },
+    {
+      "idx": 55,
+      "version": "7",
+      "when": 1797073728295,
+      "tag": "0055_strong_azazel",
+      "breakpoints": true
     }
   ]
 }

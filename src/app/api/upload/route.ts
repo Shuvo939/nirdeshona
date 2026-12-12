@@ -15,7 +15,7 @@ import { publicUrl } from "@/lib/storage/url";
  * Students may upload only their avatar; staff (editor+) may upload content files.
  * Type, size and magic bytes are checked before storing; every file gets a `media` row.
  */
-const STAFF_FOLDERS = new Set(["articles", "documents", "questions", "quotes", "misc"]);
+const STAFF_FOLDERS = new Set(["articles", "documents", "questions", "quotes", "misc", "past-papers"]);
 // Teachers build courses, so they may upload course covers and lesson files.
 const TEACHER_FOLDERS = new Set(["courses", "question-sources"]);
 // Anyone signed in may send a tutor verification document; it always goes to the private bucket.

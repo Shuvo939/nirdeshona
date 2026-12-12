@@ -23,7 +23,11 @@ export type ReviewItem = {
   parts: number;
   reports: number;
   ai: { verdict: string; confidence: number | null; notes: string | null; by: string; checks: string[] } | null;
+  /** Page of the imported past paper (side-by-side check). */
+  paperPage?: number | null;
 };
+
+type Decide = (ids: string[], decision: "approve" | "reject") => Promise<{ ok: boolean; done: string[]; skipped: number }>;
 
 const VERDICT_TEXT: Record<string, string> = {
   agree: "Second model agrees",
@@ -41,7 +45,7 @@ const FIXABLE = new Set(["mcq_single", "true_false"]);
  * The review queue: one question in focus at a time. Keys: J/K or ↓/↑ move, A approve, R reject, E edit,
  * X select, 1–4 make that option the correct one. Selected questions can be approved together.
  */
-export function ReviewQueue({ items, base }: { items: ReviewItem[]; base: string }) {
+export function ReviewQueue({ items, base, decideAction = reviewQuestions, file, approveLabel = "Publish" }: { items: ReviewItem[]; base: string; decideAction?: Decide; file?: { url: string; mime: string }; approveLabel?: string }) {
   const [list, setList] = useState(items);
   const [focus, setFocus] = useState(0);
   const [selected, setSelected] = useState<Set<string>>(new Set());
@@ -65,7 +69,7 @@ export function ReviewQueue({ items, base }: { items: ReviewItem[]; base: string
     (ids: string[], decision: "approve" | "reject") => {
       if (!ids.length) return;
       start(async () => {
-        const r = await reviewQuestions(ids, decision);
+        const r = await decideAction(ids, decision);
         const done = new Set(r.done);
         setList((l) => l.filter((q) => !done.has(q.id)));
         setSelected((s) => new Set([...s].filter((id) => !done.has(id))));
@@ -74,7 +78,7 @@ export function ReviewQueue({ items, base }: { items: ReviewItem[]; base: string
         if (list.length - done.size <= 0) router.refresh();
       });
     },
-    [list.length, router],
+    [list.length, router, decideAction],
   );
 
   const fixKey = useCallback(
@@ -113,7 +117,8 @@ export function ReviewQueue({ items, base }: { items: ReviewItem[]; base: string
 
   const agreeIds = list.filter((q) => q.ai?.verdict === "agree").map((q) => q.id);
 
-  return (
+  const page = list[focus]?.paperPage ?? 1;
+  const queue = (
     <div className="flex flex-col gap-3">
       <div className="sticky top-16 z-10 flex flex-wrap items-center gap-2 rounded-2xl border border-border bg-card/95 px-3 py-2 shadow-soft backdrop-blur">
         <span className="text-sm font-medium">{selected.size ? `${selected.size} selected` : `${list.length} on this page`}</span>
@@ -123,7 +128,8 @@ export function ReviewQueue({ items, base }: { items: ReviewItem[]; base: string
         <button type="button" className={btnGhost} disabled={pending || !selected.size} onClick={() => decide([...selected], "reject")}>
           Reject selected
         </button>
-        {agreeIds.length > 0 && (
+        {/* On a past-paper check each question is compared with the page, so no "select all that agree". */}
+        {agreeIds.length > 0 && !file && (
           <button type="button" className={btnGhost} disabled={pending} onClick={() => setSelected(new Set(agreeIds))}>
             Select “agrees” ({agreeIds.length})
           </button>
@@ -158,6 +164,12 @@ export function ReviewQueue({ items, base }: { items: ReviewItem[]; base: string
               <span>{q.difficulty}</span>
               <span>·</span>
               <span className="truncate">{q.where}</span>
+              {file && q.paperPage && (
+                <a className="underline xl:hidden" href={file.mime === "application/pdf" ? `${file.url}#page=${q.paperPage}` : file.url} target="_blank" rel="noreferrer" onClick={(e) => e.stopPropagation()}>
+                  Page {q.paperPage}
+                </a>
+              )}
+              {file && q.paperPage && <span className="hidden xl:inline">Page {q.paperPage}</span>}
               {q.reports > 0 && <span className="font-semibold text-danger">{q.reports} report{q.reports > 1 ? "s" : ""}</span>}
             </div>
             <div className="prose-sm max-w-none text-base">{q.stem}</div>
@@ -207,7 +219,7 @@ export function ReviewQueue({ items, base }: { items: ReviewItem[]; base: string
             {q.sources.length > 0 && <p className="text-xs text-muted-foreground">Source: {q.sources.join("; ")}</p>}
             <div className="mt-auto flex flex-wrap gap-2">
               <button type="button" className={btnPrimary} disabled={pending} onClick={(e) => (e.stopPropagation(), decide([q.id], "approve"))}>
-                <Check className="size-4" /> Publish
+                <Check className="size-4" /> {approveLabel}
               </button>
               <button type="button" className={btnGhost} disabled={pending} onClick={(e) => (e.stopPropagation(), decide([q.id], "reject"))}>
                 <X className="size-4" /> Reject
@@ -219,6 +231,28 @@ export function ReviewQueue({ items, base }: { items: ReviewItem[]; base: string
           </aside>
         </article>
       ))}
+    </div>
+  );
+  if (!file) return queue;
+  return (
+    <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_minmax(0,28rem)]">
+      {queue}
+      <aside className="hidden xl:block">
+        <div className="sticky top-20 overflow-hidden rounded-3xl bg-card shadow-soft">
+          <p className="flex items-center justify-between px-4 py-2 text-sm font-semibold">
+            Page {page}
+            <a className="text-xs font-normal underline" href={file.mime === "application/pdf" ? `${file.url}#page=${page}` : file.url} target="_blank" rel="noreferrer">
+              Open
+            </a>
+          </p>
+          {file.mime === "application/pdf" ? (
+            <iframe key={page} title={`Paper page ${page}`} src={`${file.url}#page=${page}&view=FitH`} className="h-[calc(100vh-10rem)] w-full border-0" />
+          ) : (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={file.url} alt="Paper" className="max-h-[calc(100vh-10rem)] w-full object-contain" />
+          )}
+        </div>
+      </aside>
     </div>
   );
 }

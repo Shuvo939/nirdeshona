@@ -21,7 +21,7 @@ export default async function QuestionsAdmin({ params, searchParams }: PageProps
   const base = `/${lang}/admin/questions`;
   return (
     <>
-      <AdminHeader title="Question bank" text="Every question, reusable across exams." action={<span className="flex flex-wrap gap-2"><Link className={btnGhost} href={`${base}/review`}>Review queue</Link><Link className={btnGhost} href={`${base}/factory`}>AI factory</Link><Link className={btnGhost} href={`${base}/duplicates`}>Duplicates</Link><Link className={btnGhost} href={`${base}/import`}>Import CSV</Link><Link className={btnPrimary} href={`${base}/new`}>+ New question</Link></span>} />
+      <AdminHeader title="Question bank" text="Every question, reusable across exams." action={<span className="flex flex-wrap gap-2"><Link className={btnGhost} href={`${base}/review`}>Review queue</Link><Link className={btnGhost} href={`${base}/papers`}>Past papers</Link><Link className={btnGhost} href={`${base}/factory`}>AI factory</Link><Link className={btnGhost} href={`${base}/duplicates`}>Duplicates</Link><Link className={btnGhost} href={`${base}/import`}>Import CSV</Link><Link className={btnPrimary} href={`${base}/new`}>+ New question</Link></span>} />
       {f.job && (
         <p className="mb-4 flex flex-wrap items-center gap-2 rounded-2xl bg-secondary px-4 py-2 text-sm">
           Showing the questions of one AI factory job. <Link className="font-semibold underline" href={base}>Show all</Link>

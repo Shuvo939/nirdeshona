@@ -221,6 +221,58 @@ export async function logAiCalls(feature: string, attempts: AiAttempt[]): Promis
   }
 }
 
+/* ---------------------------------------------------------------- reading files (past papers) */
+
+/** Inline files Gemini accepts in one request (the request body must stay under ~20 MB after base64). */
+export const FILE_MAX_BYTES = 14 * 1024 * 1024;
+export const fileReaderConfigured = () => PROVIDERS.gemini.configured();
+
+function toBase64(bytes: ArrayBuffer): string {
+  const u8 = new Uint8Array(bytes);
+  let bin = "";
+  for (let i = 0; i < u8.length; i += 0x8000) bin += String.fromCharCode(...u8.subarray(i, i + 0x8000));
+  return btoa(bin);
+}
+
+/**
+ * Ask for a JSON answer about a PDF or an image (vision). Only Gemini reads PDFs, so this does not fall back
+ * to other providers. Logged and budgeted like completeJson. The file must hold no personal data.
+ */
+export async function completeJsonWithFile(req: AiRequest, file: { data: ArrayBuffer; mime: string }): Promise<AiResponse> {
+  if (req.feature && req.log !== false && (await overBudget(req.feature))) throw new AiBudgetError(req.feature);
+  if (!fileReaderConfigured()) throw new AiError("Reading files needs GEMINI_API_KEY", false);
+  if (file.data.byteLength > FILE_MAX_BYTES) throw new AiError("The file is too large to read in one request", false);
+  const model = PROVIDERS.gemini.model();
+  const started = Date.now();
+  const attempts: AiAttempt[] = [];
+  try {
+    const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
+      method: "POST",
+      headers: { "content-type": "application/json", "x-goog-api-key": env("GEMINI_API_KEY")! },
+      body: JSON.stringify({
+        systemInstruction: { parts: [{ text: req.system }] },
+        contents: [{ role: "user", parts: [{ inlineData: { mimeType: file.mime, data: toBase64(file.data) } }, { text: req.user }] }],
+        generationConfig: { responseMimeType: "application/json", temperature: req.temperature ?? 0, maxOutputTokens: req.maxOutputTokens ?? 8192 },
+      }),
+    });
+    const body = await res.text();
+    if (!res.ok) throw classify(res.status, body, res.headers.get("retry-after"));
+    const data = JSON.parse(body) as { candidates?: { content?: { parts?: { text?: string }[] } }[]; usageMetadata?: { promptTokenCount?: number; candidatesTokenCount?: number } };
+    const text = data.candidates?.[0]?.content?.parts?.map((p) => p.text ?? "").join("") ?? "";
+    const latencyMs = Date.now() - started;
+    const inputTokens = data.usageMetadata?.promptTokenCount;
+    const outputTokens = data.usageMetadata?.candidatesTokenCount;
+    attempts.push({ provider: "gemini", model, ok: true, status: null, error: null, latencyMs, inputTokens, outputTokens, restUntil: null });
+    return { provider: "gemini", model, text, inputTokens, outputTokens, latencyMs, attempts };
+  } catch (err) {
+    const msg = err instanceof Error ? err.message : String(err);
+    attempts.push({ provider: "gemini", model, ok: false, status: err instanceof AiError ? err.status : null, error: msg.slice(0, 300), latencyMs: Date.now() - started, restUntil: null });
+    throw err instanceof AiError ? err : new AiError(msg, true);
+  } finally {
+    if (req.log !== false) await logAiCalls(req.feature ?? "other", attempts);
+  }
+}
+
 /* ---------------------------------------------------------------- translation backup */
 
 const M2M = "@cf/meta/m2m100-1.2b";

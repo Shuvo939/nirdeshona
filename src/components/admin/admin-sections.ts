@@ -4,6 +4,7 @@ import {
   ChartNoAxesColumn,
   ClipboardCheck,
   Copy,
+  ScrollText,
   CheckCheck,
   Sparkles,
   ClipboardList,
@@ -59,6 +60,7 @@ export const ADMIN_GROUPS: AdminGroup[] = [
     links: [
       { href: "/questions", label: "Question bank", icon: ListChecks, need: "teacher", keywords: "mcq import csv" },
       { href: "/questions/review", label: "Question review", icon: CheckCheck, need: "teacher", keywords: "approve publish ai checked queue" },
+      { href: "/questions/papers", label: "Past papers", icon: ScrollText, need: "editor", keywords: "board question import pdf scan bcs ssc hsc admission" },
       { href: "/questions/factory", label: "AI question factory", icon: Sparkles, need: "editor", keywords: "generate ai mcq create pilot" },
       { href: "/questions/duplicates", label: "Duplicate questions", icon: Copy, need: "teacher", keywords: "same similar copies clean up" },
       { href: "/syllabus", label: "Syllabus", icon: Network, need: "editor", keywords: "levels subjects chapters topics papers curriculum tree" },
