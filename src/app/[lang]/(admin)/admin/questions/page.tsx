@@ -6,7 +6,7 @@ import { AdminHeader, btnGhost, btnPrimary, Empty, input, Pager } from "@/compon
 import { pageOf, qs, sp } from "@/lib/admin/params";
 import { curriculum, listQuestionsAdmin } from "@/lib/admin/queries";
 import { requireRole } from "@/lib/auth/session";
-import { QUESTION_TYPES, TYPE_LABELS } from "@/lib/exam/question-input";
+import { QUESTION_STATUSES, QUESTION_TYPES, TYPE_LABELS } from "@/lib/exam/question-input";
 import { isLocale } from "@/lib/i18n/config";
 import { cn } from "@/lib/utils";
 
@@ -21,7 +21,7 @@ export default async function QuestionsAdmin({ params, searchParams }: PageProps
   const base = `/${lang}/admin/questions`;
   return (
     <>
-      <AdminHeader title="Question bank" text="Every question, reusable across exams." action={<span className="flex gap-2"><Link className={btnGhost} href={`${base}/import`}>Import CSV</Link><Link className={btnPrimary} href={`${base}/new`}>+ New question</Link></span>} />
+      <AdminHeader title="Question bank" text="Every question, reusable across exams." action={<span className="flex flex-wrap gap-2"><Link className={btnGhost} href={`${base}/duplicates`}>Duplicates</Link><Link className={btnGhost} href={`${base}/import`}>Import CSV</Link><Link className={btnPrimary} href={`${base}/new`}>+ New question</Link></span>} />
       <form method="get" className="mb-4 grid gap-2 sm:grid-cols-6">
         <input name="q" defaultValue={f.q} placeholder="Search question text" className={cn(input, "sm:col-span-2")} />
         <select name="level" defaultValue={f.levelId ?? ""} className={input}>
@@ -39,7 +39,8 @@ export default async function QuestionsAdmin({ params, searchParams }: PageProps
         <div className="flex gap-2">
           <select name="status" defaultValue={f.status ?? ""} className={input}>
             <option value="">Any</option>
-            {["draft", "review", "active", "retired"].map((x) => <option key={x}>{x}</option>)}
+            {QUESTION_STATUSES.map((x) => <option key={x} value={x}>{x.replace("_", " ")}</option>)}
+            <option value="reported">reported by readers</option>
           </select>
           <button className={btnGhost}>Filter</button>
         </div>
@@ -59,6 +60,8 @@ export default async function QuestionsAdmin({ params, searchParams }: PageProps
             subject: r.subject,
             totalMarks: r.totalMarks,
             status: r.status,
+            reports: r.reports,
+            pastPaper: r.pastPaper,
           }))}
         />
       )}

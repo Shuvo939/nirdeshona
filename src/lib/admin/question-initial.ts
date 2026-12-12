@@ -2,6 +2,7 @@ import "server-only";
 
 import type { QuestionInitial } from "@/lib/exam/question-defaults";
 import type { getQuestionFull } from "@/lib/admin/queries";
+import type { sourcesOf } from "@/lib/exam/bank";
 
 type Full = NonNullable<Awaited<ReturnType<typeof getQuestionFull>>>;
 type Row = Omit<Full, "parts" | "usedIn">;
@@ -23,7 +24,7 @@ const rubricOf = (r: Row["rubric"]) => ({
 });
 
 /** Database rows → the question editor's state. */
-export function toInitial(q: Full): QuestionInitial {
+export function toInitial(q: Full, sources: Awaited<ReturnType<typeof sourcesOf>> = []): QuestionInitial {
   return {
     id: q.id,
     type: q.type,
@@ -44,6 +45,19 @@ export function toInitial(q: Full): QuestionInitial {
     options: q.options.map((o) => ({ id: o.id, text: o.text, isCorrect: o.isCorrect, matchKey: o.matchKey ?? "" })),
     key: keyOf(q.key),
     rubric: rubricOf(q.rubric),
+    sources: sources.map((s) => ({
+      id: s.id,
+      kind: s.kind,
+      authority: s.authority ?? "",
+      exam: s.exam ?? "",
+      year: s.year ? String(s.year) : "",
+      paperRef: s.paperRef ?? "",
+      fileKey: s.fileKey ?? "",
+      page: s.page ? String(s.page) : "",
+      note: s.note ?? "",
+      verified: !!s.verifiedAt,
+      verifiedBy: s.verifiedBy,
+    })),
     parts: q.parts.map((p) => ({
       id: p.id,
       partLabel: p.partLabel ?? "",

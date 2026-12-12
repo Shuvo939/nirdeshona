@@ -8,6 +8,8 @@ export type Key = { accepted: string; patterns: string; numericValue: string; to
 export type Option = { id?: string; text: string; isCorrect: boolean; matchKey: string };
 export type Part = { id?: string; partLabel: string; type: "written" | "short_answer" | "grammar" | "fill_blank" | "numeric"; stem: string; marks: number; evaluation: "rule" | "ai" | "hybrid" | "manual"; rubric: Rubric; key: Key };
 
+export type Source = { id?: string; kind: "past_paper" | "book" | "ai" | "teacher"; authority: string; exam: string; year: string; paperRef: string; fileKey: string; page: string; note: string; verified: boolean; verifiedBy?: string | null };
+
 export type QuestionInitial = {
   id?: string;
   type: QuestionType;
@@ -24,7 +26,8 @@ export type QuestionInitial = {
   board: string;
   examYear: string;
   explanation: string;
-  status: "draft" | "review" | "active" | "retired";
+  status: "draft" | "ai_checked" | "review" | "active" | "rejected" | "retired";
+  sources: Source[];
   options: Option[];
   key: Key;
   rubric: Rubric;
@@ -58,6 +61,7 @@ export function blankQuestion(): QuestionInitial {
       { text: "", isCorrect: false, matchKey: "" },
     ],
     key: emptyKey(),
+    sources: [],
     rubric: emptyRubric(),
     parts: [],
   };

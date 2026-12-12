@@ -131,6 +131,7 @@ export function ExamResult({ locale, view, stems, parents, extras }: { locale: L
       correctText: isText && outcomes[i] !== "correct" ? (q.correctText ?? null) : null,
       feedback: q.feedback ?? null,
       explanation: q.explanation ?? null,
+      pastPaper: q.pastPaper ? [q.pastPaper.exam, q.pastPaper.authority, q.pastPaper.year ? formatNumber(q.pastPaper.year, locale) : null].filter(Boolean).join(" · ") || null : null,
       othersPct: extras.rates[q.id] ?? null,
       needsReview: q.status === "needs_review",
       matching:

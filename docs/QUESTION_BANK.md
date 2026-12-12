@@ -61,6 +61,13 @@ P1 Syllabus tree ─┬─> P2 Bank upgrades (statuses, sources, history, duplic
 - `question_revisions`: every edit stores the previous version (who, when, why).
 - Duplicates: normalised-text hash (exact) + `pg_trgm` similarity (near) checked on save, import and generation.
 - Student "wrong question" reports go into the review queue (reuses `reports`).
+- **Status (Dec 2026):** built. New statuses `ai_checked` and `rejected`; `question_sources` (past paper / book / AI / teacher, scan in R2,
+  "checked against the original" records who and when; only verified past papers show their label on results);
+  `question_revisions` (the version before every save, with an optional "what changed" note, shown on the edit page);
+  `questions.text_hash` (sha-256 of normalised stem + options) and a pg_trgm index — the editor warns on exact or ≥ 70 %
+  similar questions (stems of 20+ characters, same subject) with "save anyway", CSV import skips exact copies, and
+  `/admin/questions/duplicates` lists both for clean-up; open reader reports show on the question (resolve / dismiss)
+  and as a "reported" filter in the bank.
 
 ### P3 — AI question factory (pilot first)
 - Admin form: syllabus node, count, types, difficulty mix, language → a generation job.

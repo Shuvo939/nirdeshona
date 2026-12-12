@@ -1,6 +1,6 @@
 "use client";
 
-import { Bookmark, BookmarkCheck, CheckCircle2, CircleDashed, Clock, Flag, Hourglass, MinusCircle, Users, XCircle } from "lucide-react";
+import { BadgeCheck, Bookmark, BookmarkCheck, CheckCircle2, CircleDashed, Clock, Flag, Hourglass, MinusCircle, Users, XCircle } from "lucide-react";
 import { useState, useTransition, type ReactNode } from "react";
 
 import { toggleQuestionBookmark } from "@/app/actions/practice";
@@ -31,6 +31,8 @@ export type ReviewItem = {
   correctText: string | null;
   feedback: string | null;
   explanation: string | null;
+  /** Verified past-paper source, e.g. "SSC · Dhaka · 2023". */
+  pastPaper?: string | null;
   /** % of all students who got this question right (null = too few answers yet). */
   othersPct: number | null;
   needsReview: boolean;
@@ -106,6 +108,11 @@ export function ResultReview({ items, locale, t, loginHref }: { items: ReviewIte
                 {q.othersPct !== null && (
                   <span className="inline-flex items-center gap-1 text-muted-foreground" title={t.othersRightHint}>
                     <Users className="size-3.5" /> {t.othersRight.replace("{p}", formatNumber(q.othersPct, locale))}
+                  </span>
+                )}
+                {q.pastPaper && (
+                  <span className="inline-flex items-center gap-1 rounded-full bg-success-soft px-2.5 py-0.5 text-xs font-semibold text-success" title={t.pastPaper}>
+                    <BadgeCheck className="size-3.5" /> {q.pastPaper}
                   </span>
                 )}
                 <span className="ml-auto font-semibold tabular-nums">

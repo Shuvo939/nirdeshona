@@ -19,8 +19,11 @@ import {
   gradingReviews,
   questionOptions,
   questions,
+  questionSources,
   rubrics,
 } from "@/lib/db/schema";
+import { fillMissingHashes, findDuplicates, refreshHash, saveRevision, type DuplicateHit } from "@/lib/exam/bank";
+import { questionHash } from "@/lib/exam/dedupe";
 import { curriculum } from "@/lib/admin/queries";
 import { rowsToQuestions, type Lookup } from "@/lib/exam/csv";
 import { refreshExamSchedule } from "@/lib/autopilot/schedule";
@@ -34,6 +37,32 @@ import { slugify } from "@/lib/slug";
 type Tx = Parameters<Parameters<typeof db.transaction>[0]>[0];
 type Rubric = NonNullable<ReturnType<typeof QuestionInput.parse>["rubric"]>;
 type Key = NonNullable<ReturnType<typeof QuestionInput.parse>["key"]>;
+type Sources = ReturnType<typeof QuestionInput.parse>["sources"];
+
+/** Replace a question's sources; "verified" records who checked it against the source, and when. */
+async function writeSources(tx: Tx, questionId: string, list: Sources, userId: string) {
+  const old = await tx.select({ id: questionSources.id, verifiedAt: questionSources.verifiedAt }).from(questionSources).where(eq(questionSources.questionId, questionId));
+  const keep: string[] = [];
+  for (const s of list) {
+    const prev = s.id ? old.find((o) => o.id === s.id) : undefined;
+    const v = {
+      kind: s.kind,
+      authority: s.authority || null,
+      exam: s.exam || null,
+      year: s.year ?? null,
+      paperRef: s.paperRef || null,
+      fileKey: s.fileKey || null,
+      page: s.page ?? null,
+      note: s.note || null,
+      ...(s.verified ? (prev?.verifiedAt ? {} : { verifiedBy: userId, verifiedAt: new Date() }) : { verifiedBy: null, verifiedAt: null }),
+    };
+    if (prev) {
+      await tx.update(questionSources).set(v).where(eq(questionSources.id, prev.id));
+      keep.push(prev.id);
+    } else keep.push((await tx.insert(questionSources).values({ questionId, ...v, createdBy: userId }).returning({ id: questionSources.id }))[0].id);
+  }
+  await tx.delete(questionSources).where(and(eq(questionSources.questionId, questionId), keep.length ? notInArray(questionSources.id, keep) : undefined));
+}
 
 /* ------------------------------------------------------------------ question bank (teacher+) */
 
@@ -118,6 +147,7 @@ async function persistQuestion(q: ParsedQuestion, userId: string): Promise<strin
       const [old] = await tx.select({ type: questions.type }).from(questions).where(eq(questions.id, qid));
       if (!old) throw new Error("Question not found");
       if (old.type !== q.type && (await isReferenced(tx, qid))) throw new Error("This question has been answered in exams; its type can't change. Duplicate it instead.");
+      await saveRevision(tx, qid, userId, q.reason);
       await tx.update(questions).set(base).where(eq(questions.id, qid));
     } else {
       [{ id: qid }] = await tx.insert(questions).values({ ...base, createdBy: userId }).returning({ id: questions.id });
@@ -178,15 +208,32 @@ async function persistQuestion(q: ParsedQuestion, userId: string): Promise<strin
       if (await isReferenced(tx, r.id)) await tx.update(questions).set({ parentId: null, status: "retired" }).where(eq(questions.id, r.id));
       else await tx.delete(questions).where(eq(questions.id, r.id));
     }
+    await writeSources(tx, qid!, q.sources, userId);
+    await refreshHash(tx, qid!);
     return qid!;
   });
 }
 
-export async function saveQuestion(payload: QuestionPayload): Promise<ActionState> {
+export type SaveQuestionResult = ActionState & { duplicates?: { exact: DuplicateHit[]; near: DuplicateHit[] } };
+
+/**
+ * Save from the editor. A new question, or one whose text or options changed, is first compared with the bank:
+ * exact or near duplicates come back for the teacher to look at, and `force` saves anyway.
+ */
+export async function saveQuestion(payload: QuestionPayload, force = false): Promise<SaveQuestionResult> {
   const user = await actionUser("teacher");
   const parsed = QuestionInput.safeParse(payload);
   if (!parsed.success) return { fieldErrors: fieldErrors(parsed.error.issues) };
   const q = parsed.data;
+  if (!force) {
+    const optionTexts = q.options.map((o) => o.text);
+    const [stored] = q.id ? await db.select({ h: questions.textHash }).from(questions).where(eq(questions.id, q.id)) : [];
+    const changed = !stored || stored.h !== (await questionHash(q.stem, optionTexts));
+    if (changed) {
+      const d = await findDuplicates({ id: q.id, stem: q.stem, options: optionTexts, subjectId: q.subjectId });
+      if (d.exact.length || d.near.length) return { error: "duplicate", duplicates: { exact: d.exact, near: d.near } };
+    }
+  }
   const id = await persistQuestion(q, user.id);
 
   await logActivity(user.id, q.id ? "question.update" : "question.create", { type: "question", id }, { type: q.type });
@@ -516,13 +563,40 @@ async function csvLookup(): Promise<Lookup> {
 
 export type ImportPreview = { error?: string; rows: { line: number; ok: boolean; error?: string; stem?: string; summary?: string }[]; created?: number };
 
+type CsvResult = ReturnType<typeof rowsToQuestions>["results"][number];
+
+/** Rows that copy a question already in the bank (or an earlier row of the same file) are turned into skipped rows. */
+async function markDuplicateRows(results: CsvResult[]): Promise<CsvResult[]> {
+  await fillMissingHashes();
+  const hashes = await Promise.all(
+    results.map((r) => (r.ok ? questionHash(String(r.payload.stem ?? ""), (r.payload.options ?? []).map((o) => String(o.text ?? ""))) : Promise.resolve(null))),
+  );
+  const wanted = [...new Set(hashes.filter((h): h is string => !!h))];
+  const existing = new Set<string>();
+  for (let i = 0; i < wanted.length; i += 500) {
+    const found = await db.select({ h: questions.textHash }).from(questions).where(and(inArray(questions.textHash, wanted.slice(i, i + 500)), sql`${questions.parentId} is null`));
+    for (const f of found) if (f.h) existing.add(f.h);
+  }
+  const seen = new Map<string, number>();
+  return results.map((r, i) => {
+    const h = hashes[i];
+    if (!r.ok || !h) return r;
+    if (existing.has(h)) return { ok: false as const, line: r.line, error: "Already in the question bank (exact duplicate) — skipped" };
+    const first = seen.get(h);
+    if (first !== undefined) return { ok: false as const, line: r.line, error: `Same as line ${first} — skipped` };
+    seen.set(h, r.line);
+    return r;
+  });
+}
+
 /** Validates the CSV; with commit=true also saves the valid rows (invalid rows are skipped and reported). */
 export async function importQuestions(csv: string, defaults: z.input<typeof ImportDefaults>, commit: boolean): Promise<ImportPreview> {
   const user = await actionUser("teacher");
   if (csv.length > 2_000_000) return { error: "File is too large (max 2 MB).", rows: [] };
   const d = ImportDefaults.safeParse(defaults);
   if (!d.success) return { error: "Invalid defaults", rows: [] };
-  const { results, error } = rowsToQuestions(csv, await csvLookup(), d.data);
+  const { results: parsedRows, error } = rowsToQuestions(csv, await csvLookup(), d.data);
+  const results = await markDuplicateRows(parsedRows);
   const rows = results.map((r) => (r.ok ? { line: r.line, ok: true, stem: String(r.payload.stem).slice(0, 140), summary: r.summary } : { line: r.line, ok: false, error: r.error }));
   if (error || !commit) return { error, rows };
 
@@ -540,7 +614,7 @@ export async function importQuestions(csv: string, defaults: z.input<typeof Impo
 }
 
 /** Bulk status change / delete. Questions already used in exams are retired, never deleted. */
-export async function bulkQuestions(ids: string[], op: "active" | "draft" | "review" | "retired" | "delete"): Promise<ActionState> {
+export async function bulkQuestions(ids: string[], op: "active" | "draft" | "review" | "rejected" | "retired" | "delete"): Promise<ActionState> {
   const user = await actionUser("teacher");
   const valid = ids.filter((i) => z.uuid().safeParse(i).success).slice(0, 200);
   if (!valid.length) return { error: "Nothing selected" };
@@ -552,7 +626,7 @@ export async function bulkQuestions(ids: string[], op: "active" | "draft" | "rev
     }
     return { ok: true, error: retired ? `${retired} used in exams — retired instead of deleted.` : undefined };
   }
-  if (!["active", "draft", "review", "retired"].includes(op)) return { error: "invalid" };
+  if (op !== "active" && op !== "draft" && op !== "review" && op !== "rejected" && op !== "retired") return { error: "invalid" };
   // Parts follow their parent's status.
   await db.update(questions).set({ status: op, updatedAt: new Date() }).where(inArray(questions.id, valid));
   await db.update(questions).set({ status: op, updatedAt: new Date() }).where(inArray(questions.parentId, valid));
