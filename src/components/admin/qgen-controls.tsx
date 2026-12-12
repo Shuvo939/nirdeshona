@@ -1,11 +1,12 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useEffect, useTransition } from "react";
+import { useEffect, useState, useTransition } from "react";
 
-import { controlGeneration } from "@/app/actions/qgen";
+import { controlGeneration, queueStarter } from "@/app/actions/qgen";
 
-import { btnGhost } from "./ui";
+import { ConfirmButton } from "./confirm-button";
+import { btnGhost, btnPrimary } from "./ui";
 
 /** Stop or resume one factory job. */
 export function QgenControl({ id, what }: { id: string; what: "stop" | "resume" }) {
@@ -39,4 +40,27 @@ export function QgenAutoRefresh({ active }: { active: boolean }) {
     return () => clearInterval(t);
   }, [active, router]);
   return null;
+}
+
+/** Queue the starter bank's next batch, after a confirm (it spends the AI budget). */
+export function StarterQueue({ label, disabled }: { label: string; disabled?: string }) {
+  const router = useRouter();
+  const [note, setNote] = useState<{ ok: boolean; text: string } | null>(null);
+  if (disabled) return <p className="text-sm text-muted-foreground">{disabled}</p>;
+  return (
+    <div className="flex flex-wrap items-center gap-3">
+      <ConfirmButton
+        className={btnPrimary}
+        confirmLabel="Yes, queue it"
+        onConfirm={async () => {
+          const r = await queueStarter();
+          setNote(r.ok ? { ok: true, text: `Queued ${r.jobs} jobs (${r.questions} questions).` } : { ok: false, text: r.error });
+          router.refresh();
+        }}
+      >
+        {label}
+      </ConfirmButton>
+      {note && <p className={note.ok ? "text-sm text-muted-foreground" : "text-sm text-danger"}>{note.text}</p>}
+    </div>
+  );
 }

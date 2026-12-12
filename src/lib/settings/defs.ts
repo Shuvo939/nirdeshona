@@ -33,6 +33,10 @@ const LIMITS = {
   "badges.finisher": { group: "Badges", label: "Course finisher: certificates", help: "", min: 1, max: 100, def: BADGE_RULES.finisher },
   "badges.examiner": { group: "Badges", label: "Regular examinee: exams submitted", help: "", min: 1, max: 1000, def: BADGE_RULES.examiner },
   "badges.voice": { group: "Badges", label: "Active voice: visible comments", help: "", min: 1, max: 5000, def: BADGE_RULES.voice },
+  "starter.perSubject": { group: "Starter bank", label: "Target questions per subject", help: "Used when a subject has no chapters in the syllabus yet. 0 = skip such subjects.", min: 0, max: 5000, def: 300 },
+  "starter.perChapter": { group: "Starter bank", label: "Target questions per chapter", help: "Active + waiting review + still being made count towards it.", min: 0, max: 1000, def: 40 },
+  "starter.reviewCap": { group: "Starter bank", label: "Questions waiting review before new batches stop", help: "Growth follows review capacity: nothing more is queued while this many wait.", min: 0, max: 20_000, def: 300 },
+  "starter.batch": { group: "Starter bank", label: "Questions per starter job", help: "", min: 5, max: 100, def: 20 },
   "media.alertMb": { group: "Storage", label: "Warn when stored files pass", help: "Shown on the media page and the admin home. R2 includes 10 GB free; 0 = never warn.", min: 0, max: 1_000_000, def: 8000, unit: "MB" },
 } satisfies Record<string, Def>;
 

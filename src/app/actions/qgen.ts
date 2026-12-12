@@ -56,3 +56,19 @@ export async function controlGeneration(id: string, what: "stop" | "resume"): Pr
   revalidatePath(path, "page");
   return { ok };
 }
+
+/** Queue the starter bank's next batch (docs/QUESTION_BANK.md P7). Editor+: it spends the AI budget. */
+export async function queueStarter(): Promise<{ ok: true; jobs: number; questions: number } | { ok: false; error: string }> {
+  const user = await actionUser("editor");
+  const { queueStarterBatch } = await import("@/lib/qgen/starter");
+  const r = await queueStarterBatch(user.id);
+  if ("error" in r) {
+    const error = { pilot: "Finish the pilot first: publish or reject the factory's questions in review.", not_configured: "No AI provider is configured.", nothing: "Nothing to queue: targets are met, review is full, or today's AI budget is used." }[r.error];
+    return { ok: false, error };
+  }
+  const total = r.queued.reduce((s, j) => s + j.count, 0);
+  await logActivity(user.id, "qgen.starter", { type: "qgen_job", id: r.jobIds[0] ?? "" }, { jobs: r.jobIds.length, questions: total });
+  revalidatePath("/[lang]/admin/questions/starter", "page");
+  revalidatePath(path, "page");
+  return { ok: true, jobs: r.jobIds.length, questions: total };
+}
