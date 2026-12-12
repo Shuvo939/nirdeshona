@@ -393,6 +393,13 @@
       "when": 1797073728295,
       "tag": "0055_strong_azazel",
       "breakpoints": true
+    },
+    {
+      "idx": 56,
+      "version": "7",
+      "when": 1797076973183,
+      "tag": "0056_green_strong_guy",
+      "breakpoints": true
     }
   ]
 }

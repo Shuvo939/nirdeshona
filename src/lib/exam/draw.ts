@@ -16,6 +16,20 @@ export function drawQuestions<T>(pool: T[], count: number | null | undefined, sh
   return picked.map((i) => pool[i]);
 }
 
+/**
+ * Random mode for pattern-made exams: each section draws its own share (`plan[i]` questions from the questions with
+ * section i), so every paper keeps the pattern's layout. Sections stay in order; questions inside a section are
+ * shuffled when the exam shuffles. Without sections on the questions (edited by hand) it falls back to one draw.
+ */
+export function drawBySections<T extends { section: number | null }>(pool: T[], plan: number[] | null | undefined, fallbackCount: number | null | undefined, shuffleOrder: boolean, rnd: () => number = Math.random): T[] {
+  if (!plan?.length || !pool.some((q) => q.section !== null)) return drawQuestions(pool, fallbackCount, shuffleOrder, rnd);
+  const out: T[] = [];
+  plan.forEach((count, i) => out.push(...drawQuestions(pool.filter((q) => q.section === i), count, shuffleOrder, rnd)));
+  // Questions added by hand outside any section are always asked.
+  out.push(...pool.filter((q) => q.section === null || q.section >= plan.length));
+  return out;
+}
+
 const DAY = 86_400_000;
 const DHAKA = 6 * 3_600_000; // Bangladesh is UTC+6 all year
 

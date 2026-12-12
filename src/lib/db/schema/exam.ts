@@ -215,6 +215,41 @@ export const questionRevisions = pgTable(
   (t) => [uniqueIndex().on(t.questionId, t.version)],
 );
 
+/* ---------------------------------------------------------------- exam patterns (lib/exam/patterns) */
+
+export type PatternSection = {
+  title: string;
+  subjectId: string | null;
+  chapterId: string | null;
+  count: number;
+  marks: number;
+  /** Difficulty mix in percent; null = any. */
+  mix: { easy: number; medium: number; hard: number } | null;
+};
+
+/**
+ * A reusable exam blueprint (P6): sections (syllabus node, how many questions, marks each, difficulty mix), time and
+ * negative marking. "Generate" turns it into a draft exam — a fixed paper, or a larger pool from which every attempt
+ * draws its own paper section by section.
+ */
+export const examPatterns = pgTable("exam_patterns", {
+  id: uuid().primaryKey().defaultRandom(),
+  name: text().notNull(),
+  description: text(),
+  template: text(), // the built-in template it started from ("bcs-preliminary" …)
+  levelId: uuid().references(() => levels.id, { onDelete: "set null" }),
+  sections: jsonb().$type<PatternSection[]>().notNull().default([]),
+  durationMinutes: integer().notNull().default(30),
+  negativePerWrong: numeric({ precision: 6, scale: 2, mode: "number" }),
+  preset: text().$type<"normal" | "bcs">().notNull().default("normal"),
+  passPercent: smallint(),
+  locale: text().notNull().default("bn"),
+  hidden: boolean().notNull().default(false),
+  createdBy: text().references(() => users.id, { onDelete: "set null" }),
+  createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
+  updatedAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
+});
+
 /* ---------------------------------------------------------------- AI question factory (lib/qgen) */
 
 export const qgenJobStatus = pgEnum("qgen_job_status", ["queued", "running", "done", "stopped", "failed"]);
@@ -434,6 +469,11 @@ export const exams = pgTable(
     joinCode: text().unique(),
     // The institution this quiz belongs to (its members register without the join code).
     institutionId: uuid().references(() => institutions.id, { onDelete: "set null" }),
+    // Made from an exam pattern (P6): the pattern, the syllabus node of a chapter test, and for random mode how many
+    // questions each section draws per attempt (exam_questions.section indexes it).
+    patternId: uuid().references((): AnyPgColumn => examPatterns.id, { onDelete: "set null" }),
+    chapterId: uuid().references(() => chapters.id, { onDelete: "set null" }),
+    drawPlan: jsonb().$type<number[]>(),
     createdBy: text().references(() => users.id, { onDelete: "set null" }),
     createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
     updatedAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
@@ -452,6 +492,8 @@ export const examQuestions = pgTable(
       .references(() => questions.id, { onDelete: "restrict" }),
     sort: smallint().notNull().default(0),
     marksOverride: numeric({ precision: 6, scale: 2, mode: "number" }),
+    // Section of a pattern-made exam (index into exams.draw_plan / the pattern's sections).
+    section: smallint(),
   },
   (t) => [uniqueIndex().on(t.examId, t.questionId)],
 );

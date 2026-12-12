@@ -360,9 +360,11 @@ export async function setExamQuestions(examId: string, items: { questionId: stri
   const unique = [...new Map(parsed.data.map((i) => [i.questionId, i])).values()];
   const found = unique.length ? await db.select({ id: questions.id, parentId: questions.parentId }).from(questions).where(inArray(questions.id, unique.map((u) => u.questionId))) : [];
   if (found.length !== unique.length || found.some((f) => f.parentId)) return { error: "Only top-level questions can be added." };
+  // Questions that stay keep their pattern section (random draws per section).
+  const sections = new Map((await db.select({ q: examQuestions.questionId, s: examQuestions.section }).from(examQuestions).where(eq(examQuestions.examId, examId))).map((r) => [r.q, r.s]));
   await db.transaction(async (tx) => {
     await tx.delete(examQuestions).where(eq(examQuestions.examId, examId));
-    if (unique.length) await tx.insert(examQuestions).values(unique.map((u, sort) => ({ examId, questionId: u.questionId, sort, marksOverride: u.marksOverride ?? null })));
+    if (unique.length) await tx.insert(examQuestions).values(unique.map((u, sort) => ({ examId, questionId: u.questionId, sort, marksOverride: u.marksOverride ?? null, section: sections.get(u.questionId) ?? null })));
   });
   await logActivity(user.id, "exam.questions", { type: "exam", id: examId }, { count: unique.length });
   return { ok: true };
