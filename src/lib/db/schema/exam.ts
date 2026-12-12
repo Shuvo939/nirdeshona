@@ -47,7 +47,9 @@ export const questionType = pgEnum("question_type", [
 ]);
 export const evaluationMethod = pgEnum("evaluation_method", ["rule", "ai", "hybrid", "manual"]);
 export const difficulty = pgEnum("difficulty", ["easy", "medium", "hard"]);
-export const contentStatus = pgEnum("question_status", ["draft", "review", "active", "retired"]);
+// ai_checked: passed the AI factory's checks, waiting for a person; rejected: turned down in review (kept, never shown).
+export const contentStatus = pgEnum("question_status", ["draft", "review", "active", "retired", "ai_checked", "rejected"]);
+export const questionSourceKind = pgEnum("question_source_kind", ["past_paper", "book", "ai", "teacher"]);
 export const examMode = pgEnum("exam_mode", ["live", "practice"]);
 export const examStatus = pgEnum("exam_status", ["draft", "scheduled", "open", "closed", "archived"]);
 export const attemptStatus = pgEnum("attempt_status", ["in_progress", "submitted", "grading", "graded", "expired"]);
@@ -142,11 +144,73 @@ export const questions = pgTable(
     examYear: smallint(),
     explanation: text(), // shown after the result
     status: contentStatus().notNull().default("draft"),
+    // sha-256 of the normalised stem + options (lib/exam/dedupe.ts): exact duplicates share it.
+    textHash: text(),
     createdBy: text().references(() => users.id, { onDelete: "set null" }),
     createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
     updatedAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
   },
-  (t) => [index().on(t.subjectId, t.chapterId, t.status), index().on(t.parentId), index().on(t.type)],
+  (t) => [
+    index().on(t.subjectId, t.chapterId, t.status),
+    index().on(t.parentId),
+    index().on(t.type),
+    index().on(t.textHash),
+    // Near-duplicate search (pg_trgm similarity on the question text).
+    index("questions_stem_trgm_idx").using("gin", sql`${t.stem} gin_trgm_ops`),
+  ],
+);
+
+/**
+ * Where a question comes from: a past paper (board / authority, exam, year, paper, page, scan in R2), a book,
+ * the AI factory or a teacher. A question is shown as a past-paper question only when a person has verified it
+ * against the source (verifiedBy / verifiedAt).
+ */
+export const questionSources = pgTable(
+  "question_sources",
+  {
+    id: uuid().primaryKey().defaultRandom(),
+    questionId: uuid()
+      .notNull()
+      .references(() => questions.id, { onDelete: "cascade" }),
+    kind: questionSourceKind().notNull(),
+    authority: text(), // "dhaka", "bpsc", "du" … or a book's publisher
+    exam: text(), // "SSC", "BCS preliminary", "DU Ka unit", a book title …
+    year: smallint(),
+    paperRef: text(), // "1st paper", "set B", "question 12"
+    fileKey: text(), // R2 key of the scan / PDF
+    page: smallint(),
+    note: text(),
+    verifiedBy: text().references(() => users.id, { onDelete: "set null" }),
+    verifiedAt: timestamp({ withTimezone: true }),
+    createdBy: text().references(() => users.id, { onDelete: "set null" }),
+    createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index().on(t.questionId), index().on(t.kind, t.authority, t.year)],
+);
+
+export type QuestionSnapshot = {
+  question: Record<string, unknown>;
+  options: { text: string; isCorrect: boolean; matchKey: string | null }[];
+  key: Record<string, unknown> | null;
+  rubricVersion: number | null;
+  parts: { partLabel: string | null; type: string; stem: string; marks: number; key: Record<string, unknown> | null }[];
+};
+
+/** Every edit keeps the version before it: who changed it, when and why. */
+export const questionRevisions = pgTable(
+  "question_revisions",
+  {
+    id: uuid().primaryKey().defaultRandom(),
+    questionId: uuid()
+      .notNull()
+      .references(() => questions.id, { onDelete: "cascade" }),
+    version: integer().notNull(),
+    snapshot: jsonb().$type<QuestionSnapshot>().notNull(),
+    changedBy: text().references(() => users.id, { onDelete: "set null" }),
+    reason: text(),
+    createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [uniqueIndex().on(t.questionId, t.version)],
 );
 
 export const questionOptions = pgTable(

@@ -19,6 +19,7 @@ export function UploadField({
   defaultKey,
   defaultName,
   onUploaded,
+  onClear,
 }: {
   name: string;
   folder: string;
@@ -26,6 +27,7 @@ export function UploadField({
   defaultKey?: string | null;
   defaultName?: string | null;
   onUploaded?: (u: Uploaded) => void;
+  onClear?: () => void;
 }) {
   const [key, setKey] = useState(defaultKey ?? "");
   const [label, setLabel] = useState(defaultName ?? defaultKey ?? "");
@@ -64,7 +66,10 @@ export function UploadField({
           {kind === "image" ? <ImagePlus className="size-4" /> : <FileUp className="size-4" />} {busy ? "Uploading…" : key ? "Replace" : "Upload"}
         </button>
         {key && (
-          <button type="button" className={btnGhost} onClick={() => setKey("")}>
+          <button type="button" className={btnGhost} onClick={() => {
+            setKey("");
+            onClear?.();
+          }}>
             <X className="size-4" /> Remove
           </button>
         )}

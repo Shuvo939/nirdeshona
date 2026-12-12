@@ -166,7 +166,10 @@ export async function listQuestionsAdmin(f: { levelId?: string; subjectId?: stri
   if (f.levelId) where.push(eq(questions.levelId, f.levelId));
   if (f.subjectId) where.push(eq(questions.subjectId, f.subjectId));
   if (f.type) where.push(eq(questions.type, f.type as "mcq_single"));
-  if (f.status) where.push(eq(questions.status, f.status as "active"));
+  const openReports = sql`(select count(*)::int from reports r where r.target_type = 'question' and r.target_id = ${questions.id}::text and r.status in ('open', 'reviewing'))`;
+  // "reported": questions readers have flagged (any status).
+  if (f.status === "reported") where.push(sql`${openReports} > 0`);
+  else if (f.status) where.push(eq(questions.status, f.status as "active"));
   if (f.q) where.push(ilike(questions.stem, like(f.q)));
   const rows = await db
     .select({
@@ -181,6 +184,8 @@ export async function listQuestionsAdmin(f: { levelId?: string; subjectId?: stri
       level: levels.nameEn,
       subject: subjects.nameEn,
       parts: sql<number>`(select count(*)::int from ${questions} c where c.parent_id = ${questions.id})`,
+      reports: sql<number>`${openReports}`,
+      pastPaper: sql<boolean>`exists (select 1 from question_sources s where s.question_id = ${questions.id} and s.kind = 'past_paper' and s.verified_at is not null)`,
       totalMarks: sql<number>`coalesce((select sum(c.marks)::float from ${questions} c where c.parent_id = ${questions.id}), ${questions.marks}::float)`,
     })
     .from(questions)

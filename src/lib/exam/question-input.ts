@@ -87,6 +87,22 @@ export const PartInput = z.object({
   key: KeyInput.optional(),
 });
 
+/** Where a question comes from (question_sources). `verified`: a person checked it against the source. */
+export const SOURCE_KINDS = ["past_paper", "book", "ai", "teacher"] as const;
+export const QUESTION_STATUSES = ["draft", "ai_checked", "review", "active", "rejected", "retired"] as const;
+export const SourceInput = z.object({
+  id: z.uuid().optional(),
+  kind: z.enum(SOURCE_KINDS),
+  authority: z.string().trim().max(80).optional(),
+  exam: z.string().trim().max(120).optional(),
+  year: z.coerce.number().int().min(1950).max(2100).optional().nullable(),
+  paperRef: z.string().trim().max(120).optional(),
+  fileKey: z.string().trim().max(300).optional(),
+  page: z.coerce.number().int().min(1).max(5000).optional().nullable(),
+  note: z.string().trim().max(500).optional(),
+  verified: z.boolean().default(false),
+});
+
 export const QuestionInput = z
   .object({
     id: z.uuid().optional(),
@@ -104,11 +120,14 @@ export const QuestionInput = z
     board: z.string().trim().max(60).optional(),
     examYear: z.coerce.number().int().min(1972).max(2100).optional().nullable(),
     explanation: z.string().trim().max(5000).optional(),
-    status: z.enum(["draft", "review", "active", "retired"]),
+    status: z.enum(QUESTION_STATUSES),
     options: z.array(OptionInput).max(12).default([]),
     key: KeyInput.optional(),
     rubric: RubricInput.optional(),
     parts: z.array(PartInput).max(10).default([]),
+    sources: z.array(SourceInput).max(10).default([]),
+    // Why it was changed (kept in the edit history).
+    reason: z.string().trim().max(300).optional(),
   })
   .superRefine((q, ctx) => {
     if (q.type === "mcq_single" || q.type === "true_false") {

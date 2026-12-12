@@ -1,23 +1,27 @@
 "use client";
 
-import { Plus, Trash2 } from "lucide-react";
+import { BadgeCheck, Copy, Plus, Trash2 } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { useState, useTransition } from "react";
+import { useRef, useState, useTransition } from "react";
 
-import { addChapter, deleteQuestion, saveQuestion } from "@/app/actions/exams";
+import { addChapter, deleteQuestion, saveQuestion, type SaveQuestionResult } from "@/app/actions/exams";
 import { ConfirmButton } from "@/components/admin/confirm-button";
 import { MarkdownEditor } from "@/components/admin/markdown-editor";
+import { UploadField } from "@/components/admin/upload-field";
+import Link from "@/components/ui/link";
 import { btnGhost, btnPrimary, Card, input, Label } from "@/components/admin/ui";
 import {
   CREATIVE_TEMPLATE,
   defaultEvaluation,
   OPTION_TYPES,
+  QUESTION_STATUSES,
   QUESTION_TYPES,
+  SOURCE_KINDS,
   STIMULUS_TYPES,
   TYPE_LABELS,
   type QuestionType,
 } from "@/lib/exam/question-input";
-import { blankQuestion, emptyKey, emptyRubric, type Key, type Option, type Part, type QuestionInitial, type Rubric } from "@/lib/exam/question-defaults";
+import { blankQuestion, emptyKey, emptyRubric, type Key, type Option, type Part, type QuestionInitial, type Rubric, type Source } from "@/lib/exam/question-defaults";
 import { cn } from "@/lib/utils";
 
 type Level = { id: string; nameEn: string; subjects: { id: string; nameEn: string; chapters: { id: string; nameBn: string }[] }[] };
@@ -44,6 +48,9 @@ export function QuestionForm({ levels, initial, base, usedIn }: { levels: Level[
   const [errors, setErrors] = useState<Record<string, string> | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [pending, start] = useTransition();
+  const [dups, setDups] = useState<NonNullable<SaveQuestionResult>["duplicates"] | null>(null);
+  const [reason, setReason] = useState("");
+  const last = useRef<Parameters<typeof saveQuestion>[0] | null>(null);
   const router = useRouter();
   const set = <K extends keyof QuestionInitial>(k: K, v: QuestionInitial[K]) => setQ((p) => ({ ...p, [k]: v }));
 
@@ -87,13 +94,37 @@ export function QuestionForm({ levels, initial, base, usedIn }: { levels: Level[
       key: withOptions && q.type !== "mcq_multi" ? undefined : toKey(q.key),
       rubric: stimulus ? undefined : toRubric(q.rubric),
       parts: stimulus ? q.parts.map((p) => ({ id: p.id, partLabel: p.partLabel, type: p.type, stem: p.stem, marks: p.marks, evaluation: p.evaluation, rubric: toRubric(p.rubric), key: toKey(p.key) })) : [],
+      sources: q.sources.map((s) => ({
+        id: s.id,
+        kind: s.kind,
+        authority: s.authority,
+        exam: s.exam,
+        year: s.year ? Number(s.year) : null,
+        paperRef: s.paperRef,
+        fileKey: s.fileKey,
+        page: s.page ? Number(s.page) : null,
+        note: s.note,
+        verified: s.verified,
+      })),
+      reason: reason || undefined,
     };
+    send(payload, false);
+  }
+
+  function send(payload: Parameters<typeof saveQuestion>[0], force: boolean) {
+    last.current = payload;
     start(async () => {
       setError(null);
-      const r = await saveQuestion(payload).catch((e: unknown) => ({ error: e instanceof Error ? e.message : "error", ok: false, fieldErrors: undefined, id: undefined }));
+      setDups(null);
+      const r: SaveQuestionResult = await saveQuestion(payload, force).catch((e: unknown) => ({ error: e instanceof Error ? e.message : "error" }));
       setErrors(r?.fieldErrors ?? null);
+      if (r?.duplicates) {
+        setDups(r.duplicates);
+        return;
+      }
       if (r?.error) setError(r.error);
       if (r?.ok && r.id) {
+        setReason("");
         if (!q.id) router.push(`${base}/${r.id}`);
         else router.refresh();
         setError(null);
@@ -171,7 +202,7 @@ export function QuestionForm({ levels, initial, base, usedIn }: { levels: Level[
           </div>
           <Label text="Status">
             <select value={q.status} onChange={(e) => set("status", e.target.value as QuestionInitial["status"])} className={input}>
-              <option value="draft">draft</option><option value="review">review</option><option value="active">active</option><option value="retired">retired</option>
+              {QUESTION_STATUSES.map((s) => <option key={s} value={s}>{s.replace("_", " ")}</option>)}
             </select>
           </Label>
         </Card>
@@ -197,6 +228,8 @@ export function QuestionForm({ levels, initial, base, usedIn }: { levels: Level[
           </div>
         </Card>
 
+        <SourcesEditor sources={q.sources} onChange={(s) => set("sources", s)} error={errors?.sources} />
+
         {usedIn && usedIn.length > 0 && (
           <Card className="text-sm">
             <p className="font-medium">Used in</p>
@@ -204,8 +237,30 @@ export function QuestionForm({ levels, initial, base, usedIn }: { levels: Level[
           </Card>
         )}
 
+        {dups && (
+          <Card className="flex flex-col gap-3 ring-1 ring-warning/40">
+            <p className="flex items-center gap-2 text-sm font-semibold text-warning"><Copy className="size-4" /> {dups.exact.length ? "This question is already in the bank" : "Similar questions are already in the bank"}</p>
+            <ul className="flex flex-col gap-2 text-sm">
+              {[...dups.exact, ...dups.near].map((d) => (
+                <li key={d.id} className="rounded-xl bg-muted/60 p-2.5">
+                  <Link href={`${base}/${d.id}`} target="_blank" className="line-clamp-2 font-medium hover:text-primary">{d.stem.replace(/[#*_>`]/g, "").slice(0, 200)}</Link>
+                  <span className="text-xs text-muted-foreground">{dups.exact.some((e) => e.id === d.id) ? "exact copy" : d.similarity >= 0.99 ? "same text, different options" : `${Math.round(d.similarity * 100)}% similar`} · {d.status.replace("_", " ")}</span>
+                </li>
+              ))}
+            </ul>
+            <div className="flex flex-wrap gap-2">
+              <button type="button" className={btnGhost} disabled={pending} onClick={() => last.current && send(last.current, true)}>Not a duplicate — save anyway</button>
+              <button type="button" className={btnGhost} onClick={() => setDups(null)}>Keep editing</button>
+            </div>
+          </Card>
+        )}
         {error && <p className="rounded-xl bg-danger-soft p-3 text-sm text-danger">{error}</p>}
         {errors && Object.keys(errors).length > 0 && <p className="rounded-xl bg-danger-soft p-3 text-sm text-danger">{Object.entries(errors).map(([k, v]) => `${k}: ${v}`).join(" · ")}</p>}
+        {q.id && (
+          <Label text="What changed? (optional)" hint="Kept in the edit history.">
+            <input value={reason} onChange={(e) => setReason(e.target.value)} maxLength={300} placeholder="Fixed option C, clearer wording…" className={input} />
+          </Label>
+        )}
         <div className="flex flex-wrap gap-2">
           <button type="submit" className={btnPrimary} disabled={pending}>{pending ? "Saving…" : q.id ? "Save question" : "Create question"}</button>
           {q.id && (
@@ -214,6 +269,58 @@ export function QuestionForm({ levels, initial, base, usedIn }: { levels: Level[
         </div>
       </div>
     </form>
+  );
+}
+
+const KIND_LABELS: Record<Source["kind"], string> = { past_paper: "Past paper", book: "Book", ai: "AI generated", teacher: "Written by a teacher" };
+const blankSource = (): Source => ({ kind: "past_paper", authority: "", exam: "", year: "", paperRef: "", fileKey: "", page: "", note: "", verified: false });
+
+/** Where the question comes from. A past-paper label is shown to students only once someone ticks "verified". */
+function SourcesEditor({ sources, onChange, error }: { sources: Source[]; onChange: (s: Source[]) => void; error?: string }) {
+  const upd = (i: number, patch: Partial<Source>) => onChange(sources.map((s, j) => (j === i ? { ...s, ...patch } : s)));
+  return (
+    <Card className="flex flex-col gap-3">
+      <div className="flex items-center justify-between gap-2">
+        <p className="text-sm font-medium">Source</p>
+        {sources.length < 10 && (
+          <button type="button" className={btnGhost} onClick={() => onChange([...sources, blankSource()])}><Plus className="size-4" /> Add</button>
+        )}
+      </div>
+      {sources.length === 0 && <p className="text-xs text-muted-foreground">Past paper, book, AI or teacher. Past-paper questions show their board and year to students once verified.</p>}
+      {sources.map((s, i) => (
+        <div key={s.id ?? `s${i}`} className="flex flex-col gap-2 rounded-2xl bg-muted/50 p-3">
+          <div className="flex gap-2">
+            <select value={s.kind} onChange={(e) => upd(i, { kind: e.target.value as Source["kind"] })} className={input}>
+              {SOURCE_KINDS.map((k) => <option key={k} value={k}>{KIND_LABELS[k]}</option>)}
+            </select>
+            <button type="button" onClick={() => onChange(sources.filter((_, j) => j !== i))} aria-label="Remove source" className="text-muted-foreground hover:text-danger"><Trash2 className="size-4" /></button>
+          </div>
+          {(s.kind === "past_paper" || s.kind === "book") && (
+            <>
+              <div className="grid grid-cols-2 gap-2">
+                <Label text={s.kind === "book" ? "Publisher" : "Board / authority"}><input value={s.authority} onChange={(e) => upd(i, { authority: e.target.value })} placeholder={s.kind === "book" ? "NCTB" : "dhaka, bpsc, du"} className={input} /></Label>
+                <Label text={s.kind === "book" ? "Book" : "Exam"}><input value={s.exam} onChange={(e) => upd(i, { exam: e.target.value })} placeholder={s.kind === "book" ? "Physics, class 9–10" : "SSC, 44th BCS"} className={input} /></Label>
+                <Label text="Year"><input value={s.year} onChange={(e) => upd(i, { year: e.target.value })} inputMode="numeric" className={input} /></Label>
+                <Label text="Page"><input value={s.page} onChange={(e) => upd(i, { page: e.target.value })} inputMode="numeric" className={input} /></Label>
+              </div>
+              <Label text="Paper / set / question no."><input value={s.paperRef} onChange={(e) => upd(i, { paperRef: e.target.value })} placeholder="1st paper, set B, Q 12" className={input} /></Label>
+              <Label text="Scan or PDF (optional)"><UploadField name={`source-file-${i}`} folder="question-sources" kind="file" defaultKey={s.fileKey || null} onUploaded={(u) => upd(i, { fileKey: u.key })} onClear={() => upd(i, { fileKey: "" })} /></Label>
+            </>
+          )}
+          <Label text="Note"><input value={s.note} onChange={(e) => upd(i, { note: e.target.value })} maxLength={500} className={input} /></Label>
+          {s.kind === "past_paper" && (
+            <label className="flex items-start gap-2 text-sm">
+              <input type="checkbox" checked={s.verified} onChange={(e) => upd(i, { verified: e.target.checked })} className="mt-0.5 size-4 accent-[var(--primary)]" />
+              <span>
+                Checked against the original paper
+                {s.verified && s.verifiedBy && <span className="flex items-center gap-1 text-xs text-success"><BadgeCheck className="size-3.5" /> verified by {s.verifiedBy}</span>}
+              </span>
+            </label>
+          )}
+        </div>
+      ))}
+      {error && <p className="text-xs text-danger">{error}</p>}
+    </Card>
   );
 }
 

@@ -4,6 +4,7 @@ import { and, desc, eq, inArray, isNull } from "drizzle-orm";
 
 import { db } from "@/lib/db";
 import { archivedAnswers } from "./archive";
+import { verifiedPastPapers } from "./bank";
 import { answerKeys, attemptAnswers, examAttempts, exams, questionBookmarks, questionOptions, questions, rubrics, type AnswerResponse } from "@/lib/db/schema";
 
 import { isFail, liveEnabled, withLive, type LiveAnswer } from "./live";
@@ -36,6 +37,8 @@ export type ViewQuestion = {
   status?: string;
   feedback?: string | null;
   explanation?: string | null;
+  /** A verified past-paper source ("SSC · dhaka · 2023"), shown with the result. */
+  pastPaper?: { authority: string | null; exam: string | null; year: number | null } | null;
   correctText?: string | null;
   saved?: boolean;
 };
@@ -159,6 +162,7 @@ async function finishedView(row: Row, userId: string) {
     finished && ids.length && !isGuest(userId) ? db.select({ q: questionBookmarks.questionId }).from(questionBookmarks).where(and(eq(questionBookmarks.userId, userId), inArray(questionBookmarks.questionId, ids))) : none,
   ]);
   const parentIds = [...new Set(qs.map((q) => q.parentId).filter((x): x is string => !!x))];
+  const papers = finished ? await verifiedPastPapers([...new Set([...ids, ...parentIds])]) : new Map();
   const parents = parentIds.length ? await db.select({ id: questions.id, stem: questions.stem }).from(questions).where(inArray(questions.id, parentIds)) : [];
 
   const view: ViewQuestion[] = ids
@@ -193,7 +197,7 @@ async function finishedView(row: Row, userId: string) {
       if (finished) {
         const k = keys.find((x) => x.questionId === id);
         const correctText = k ? (k.numericValue != null ? String(k.numericValue) : (k.accepted?.[0] ?? null)) : (models.find((m) => m.questionId === id)?.modelAnswer || null);
-        Object.assign(v, { score: a?.score ?? null, status: a?.status, feedback: a?.feedback, explanation: q.explanation, correctText, saved: saved.some((x) => x.q === id) });
+        Object.assign(v, { score: a?.score ?? null, status: a?.status, feedback: a?.feedback, explanation: q.explanation, correctText, saved: saved.some((x) => x.q === id), pastPaper: papers.get(id) ?? (q.parentId ? papers.get(q.parentId) : null) ?? null });
       }
       return v;
     })

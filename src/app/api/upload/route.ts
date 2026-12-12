@@ -17,7 +17,7 @@ import { publicUrl } from "@/lib/storage/url";
  */
 const STAFF_FOLDERS = new Set(["articles", "documents", "questions", "quotes", "misc"]);
 // Teachers build courses, so they may upload course covers and lesson files.
-const TEACHER_FOLDERS = new Set(["courses"]);
+const TEACHER_FOLDERS = new Set(["courses", "question-sources"]);
 // Anyone signed in may send a tutor verification document; it always goes to the private bucket.
 const TUTOR_DOCS = "tutor-docs";
 
