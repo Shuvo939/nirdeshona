@@ -15,3 +15,4 @@ export * from "./messages";
 export * from "./institution";
 export * from "./circulars";
 export * from "./notices";
+export * from "./work";

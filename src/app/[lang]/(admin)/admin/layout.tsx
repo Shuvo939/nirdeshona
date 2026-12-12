@@ -22,7 +22,7 @@ export default async function AdminLayout({ children, params }: LayoutProps<"/[l
   const user = await requireRole(lang, "teacher");
   const access: AdminAccess = { content: roleAtLeast(user.role, "editor"), admin: roleAtLeast(user.role, "admin"), owner: user.role === "super_admin" };
   const base = `/${lang}/admin`;
-  const [{ accountLabels }, todo] = await Promise.all([headerKit(lang), adminTodo(access.content).catch(() => [])]);
+  const [{ accountLabels }, todo] = await Promise.all([headerKit(lang), adminTodo(access.content, access.admin).catch(() => [])]);
   return (
     <>
       <a href="#main" className="sr-only z-[80] rounded-full bg-primary px-4 py-2 text-primary-foreground focus:not-sr-only focus:fixed focus:left-3 focus:top-3">

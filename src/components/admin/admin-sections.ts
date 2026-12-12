@@ -1,6 +1,8 @@
 import {
   Activity,
   BellRing,
+  Briefcase,
+  UserRoundSearch,
   CalendarHeart,
   BookOpenText,
   ChartNoAxesColumn,
@@ -112,6 +114,8 @@ export const ADMIN_GROUPS: AdminGroup[] = [
     title: "System",
     links: [
       { href: "/users", label: "Users", icon: UserCog, need: "admin", keywords: "roles ban accounts" },
+      { href: "/applications", label: "Applications", icon: UserRoundSearch, need: "admin", keywords: "work with us jobs volunteers cv hiring" },
+      { href: "/openings", label: "Openings", icon: Briefcase, need: "admin", keywords: "work with us jobs roles volunteer hiring" },
       { href: "/plans", label: "Plans & limits", icon: Gem, need: "admin", keywords: "premium pricing quota" },
       { href: "/email", label: "E-mail", icon: Mail, need: "admin", keywords: "resend bounces suppression" },
       { href: "/settings", label: "Settings", icon: Settings, need: "admin", keywords: "config" },
