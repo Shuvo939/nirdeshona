@@ -3,6 +3,7 @@ import { ArrowLeft, LifeBuoy } from "lucide-react";
 import { ThemeMenu } from "@/components/theme/theme";
 import { SiteLogo } from "@/components/layout/brand";
 import { LangSwitch } from "@/components/layout/lang-switch";
+import { MobileMenu } from "@/components/layout/mobile-menu";
 import { NavProgress } from "@/components/layout/nav-progress";
 import Link from "@/components/ui/link";
 import type { Locale } from "@/lib/i18n/config";
@@ -12,8 +13,10 @@ import { href } from "@/lib/utils";
 import { HelpNav } from "./help-nav";
 
 /** The help centre's own header: its name, its sections, theme, language and the way back to the site. */
-export function HelpHeader({ locale }: { locale: Locale }) {
-  const t = getDict(locale);
+export async function HelpHeader({ locale }: { locale: Locale }) {
+  // Loaded lazily: a top-level import of the site header here crashed the build worker (stack overflow) while collecting page data.
+  const { headerKit } = await import("@/components/layout/header");
+  const { t, menuData } = await headerKit(locale);
   const S = t.help.shell;
   return (
     <>
@@ -23,6 +26,10 @@ export function HelpHeader({ locale }: { locale: Locale }) {
       <NavProgress />
       <header className="sticky top-0 z-40 border-b border-border bg-background/90 backdrop-blur-md print:hidden supports-[backdrop-filter]:bg-background/80">
         <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-2 px-3 sm:px-4">
+          <div className="flex min-w-0 items-center gap-2">
+          <div className="lg:hidden">
+            <MobileMenu {...menuData} />
+          </div>
           <Link href={href(locale, "/help")} className="flex min-w-0 items-center gap-2.5" aria-label={`${t.brand} — ${S.centre}`}>
             <SiteLogo className="h-11 -translate-y-0.5" alt={t.brand} />
             <span className="h-7 w-px bg-border" aria-hidden />
@@ -30,6 +37,7 @@ export function HelpHeader({ locale }: { locale: Locale }) {
               <LifeBuoy className="size-[18px] shrink-0 text-accent" /> {S.centre}
             </span>
           </Link>
+          </div>
           <HelpNav locale={locale} labels={{ home: S.home, topics: S.topics, ask: S.ask, contact: S.contact }} variant="top" />
           <div className="flex shrink-0 items-center gap-0.5 sm:gap-1">
             <ThemeMenu labels={{ theme: t.ui.theme, light: t.ui.light, dark: t.ui.dark, system: t.ui.system }} />

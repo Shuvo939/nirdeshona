@@ -3,7 +3,7 @@ import { HelpNav } from "@/components/help/help-nav";
 import { isLocale } from "@/lib/i18n/config";
 import { getDict } from "@/lib/i18n/dict";
 
-/** The help centre: its own header, footer and phone tab bar (no site menu, no chat bubbles). */
+/** The help centre: its own header (with the site menu on phones), footer and phone tab bar (no chat bubbles). */
 export default async function HelpLayout({ children, params }: LayoutProps<"/[lang]">) {
   const { lang } = await params;
   const locale = isLocale(lang) ? lang : "bn";
