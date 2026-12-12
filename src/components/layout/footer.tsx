@@ -40,6 +40,7 @@ export async function Footer({ locale }: { locale: Locale }) {
       links: [
         { href: "/exams", label: X.allExams },
         { href: "/exams/practice", label: X.practice },
+        { href: "/circulars", label: X.circulars },
         { href: "/courses", label: N.courses },
         { href: "/study", label: N.study },
         { href: "/exams/join", label: X.join },

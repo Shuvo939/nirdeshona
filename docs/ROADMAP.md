@@ -33,7 +33,9 @@ Section 1 below is the 6 Dec picture. Since then (PR #50–#109):
 | 17 Help centre | **Done** (knowledge base, guided tour; dedicated help shell + Sathi support agent, Dec 2026) | #99, #100, #134 | — |
 | 22 Admin Pro | Partly: recycle bin, site-wide content filter (text + images, warn / block, admin terms), insights (hardest questions, exam finish rates, course progress, article reach), settings, e-mail delivery, SEO, media library part 2, homepage blocks | #83, #107, #118, #147 | — |
 | 23 Quality & launch | Partly: installable PWA, structured data (JSON-LD), CI on pull requests (checks + Playwright e2e on a throw-away Postgres) | #106, #109, ci-e2e | 20,000 test (offline reading done: #133; a11y audit done: #129, #130) |
-| 18–21 | Not started (18–19 need Shuvo's price list and merchant account; 20 needs an expert reviewer) | | |
+| Question bank | **Done** (Dec 2026): syllabus tree, bank upgrades, AI question factory, review queue, past-paper importer, exam patterns, starter-bank planner — see docs/QUESTION_BANK.md | #159, #170–#175 | Pilot run and starter bank (Shuvo, on live) |
+| 21 Home & site pages | Partly: **circular tracker** (`/circulars`, job + admission, deadlines, exam dates, saved-circular bell reminders, .ics, model tests from the exam pattern; admin `/admin/circulars`) | circulars | Home additions, work with us, notices, surveys |
+| 18–20 | Not started (18–19 need Shuvo's price list and merchant account; 20 needs an expert reviewer) | | |
 
 ---
 
@@ -242,6 +244,7 @@ Still open: **web push** (needs VAPID keys and a service worker — a later PR) 
 ### Step 21 — Home & site pages
 - Home: story / guide video, popular courses, tools, blog, Q&A, testimonials, FAQ.
 - "Work with us", special-day header with a quote, About, surveys, notices, admission and job circular tracker.
+- Circular tracker (done Dec 2026): `lib/circulars`, tables `circulars` + `circular_follows`. Editors enter a circular from the official notice (link or uploaded copy required to publish) with the application window, exam date, posts, fee, eligibility, a level and an exam pattern. `/circulars` lists open / opening soon / upcoming exams / closed (Dhaka days), job or admission, with search; a circular page shows the facts, apply and official links, "save & remind me" (a bell reminder two days before the deadline and the day before the exam, from the 09:00 Dhaka cron; bell only, no e-mail by default), an .ics download and model tests made from its pattern (then its level). Nothing is scraped.
 
 ### Step 22 — Admin Pro
 - Insights; recycle bin; moderation hub with a Bangla bad-word filter and slow mode.

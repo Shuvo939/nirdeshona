@@ -5,6 +5,7 @@ import { refreshPointsSnapshot } from "@/lib/points";
 import { runDigests, runReminders } from "@/lib/notifications";
 import { purgeOldEvents } from "@/lib/moderation";
 import { purgeExpiredTrash } from "@/lib/trash";
+import { runCircularReminders } from "@/lib/circulars";
 
 // Every 3 hours (wrangler.jsonc triggers; each run wakes the Neon compute, so it stays rare): auto-submit expired attempts, re-queue stuck grading.
 export async function POST(req: Request) {
@@ -16,9 +17,11 @@ export async function POST(req: Request) {
   // Summary e-mails (09:00 Dhaka run only) and opted-in study reminders (lib/notifications).
   const digests = await runDigests().catch((e: unknown) => String(e).slice(0, 200));
   const reminders = await runReminders().catch((e: unknown) => String(e).slice(0, 200));
+  // Saved circulars: deadline and exam reminders (09:00 Dhaka run only; lib/circulars).
+  const circulars = await runCircularReminders().catch((e: unknown) => String(e).slice(0, 200));
   // Recycle bin: erase what has been in the trash for 30 days (lib/trash).
   const trash = await purgeExpiredTrash().catch((e: unknown) => String(e).slice(0, 200));
   // Content filter log: 180 days (lib/moderation).
   const moderation = await purgeOldEvents().catch((e: unknown) => String(e).slice(0, 200));
-  return json({ ...(await runMaintenance()), publish, points, digests, reminders, trash, moderation });
+  return json({ ...(await runMaintenance()), publish, points, digests, reminders, circulars, trash, moderation });
 }

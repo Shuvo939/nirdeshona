@@ -5,7 +5,7 @@ import { SECTION_SLUGS, site } from "@/config/site";
 import { db } from "@/lib/db";
 import { DOC_SECTIONS, pagesOf } from "@/lib/docs";
 import { TOOL_SLUGS } from "@/lib/tools/slugs";
-import { articles, categories, sections } from "@/lib/db/schema";
+import { articles, categories, circulars, sections } from "@/lib/db/schema";
 
 // Built once an hour (and at deploy), not on every crawler hit: it can list thousands of URLs.
 export const revalidate = 3600;
@@ -18,6 +18,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...SECTION_SLUGS.map((s) => ({ url: `${base}/${l}/${s}`, changeFrequency: "weekly" as const })),
     ...["/study", "/pricing", "/community", "/community/questions", "/community/groups", "/tools", ...TOOL_SLUGS.map((t) => `/tools/${t}`)].map((p) => ({ url: `${base}/${l}${p}`, changeFrequency: "weekly" as const })),
     { url: `${base}/${l}/docs`, changeFrequency: "weekly" as const },
+    { url: `${base}/${l}/circulars`, changeFrequency: "daily" as const },
     ...DOC_SECTIONS.filter((s) => !s.team).flatMap((s) => pagesOf(l as "bn" | "en", s.id).map((p) => ({ url: `${base}/${l}/docs/${s.id}/${p.slug}`, lastModified: p.updated, changeFrequency: "monthly" as const }))),
   ]);
   try {
@@ -45,6 +46,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   } catch (err) {
     // A cached sitemap without articles would hide them from search engines for an hour.
     if (process.env.NODE_ENV === "production") throw err;
+  }
+  try {
+    const rows = await db.select({ slug: circulars.slug, updatedAt: circulars.updatedAt }).from(circulars).where(eq(circulars.status, "published")).limit(5000);
+    for (const r of rows) for (const l of ["bn", "en"]) pages.push({ url: `${base}/${l}/circulars/${r.slug}`, lastModified: r.updatedAt });
+  } catch {
+    // optional
   }
   return pages;
 }
