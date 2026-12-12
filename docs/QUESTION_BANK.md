@@ -95,6 +95,13 @@ The page shows the pilot report (drop rate, verdicts, published / rejected / edi
 - `/admin/questions/review`: filters (node, source, status, verifier verdict), the verifier's notes side by side,
   approve / edit / reject with keyboard shortcuts, bulk approve.
 
+Status (Dec 12, 2026): built. `/admin/questions/review` (teacher+) lists ai_checked and review questions, disagreements
+first, filtered by subject / syllabus part (subtree) / status / source, with verdict chips and counts (`lib/exam/review-queue.ts`).
+Each card shows options with the key, the explanation and the factory's verdict, confidence and notes. Publish (→ active) /
+reject (→ rejected, kept) one or many (`app/actions/question-review.ts`); clicking another option or pressing 1–4 fixes
+the key (saved in the edit history). Keys: J/K move, A publish, R reject, E edit, X select. An option question without
+exactly one correct answer is not published. The admin bar shows a "Questions to review" chip.
+
 ### P5 — Past-paper importer
 - Upload PDF/images → R2 → AI extraction (vision) into drafts with the source attached (board, year, paper, page).
 - Side-by-side check (page image next to the extracted question) before it can be published as a past paper.
