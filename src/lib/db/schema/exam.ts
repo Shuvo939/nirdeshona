@@ -213,6 +213,78 @@ export const questionRevisions = pgTable(
   (t) => [uniqueIndex().on(t.questionId, t.version)],
 );
 
+/* ---------------------------------------------------------------- AI question factory (lib/qgen) */
+
+export const qgenJobStatus = pgEnum("qgen_job_status", ["queued", "running", "done", "stopped", "failed"]);
+export type QgenMix = { easy: number; medium: number; hard: number };
+
+/**
+ * One request to the AI question factory: a syllabus node, how many questions, which types, the difficulty mix
+ * and the language. The work runs in small batches on the qgen queue; counters and token use add up as it goes.
+ * Nothing it makes is published: questions land as ai_checked or review, and a person publishes them.
+ */
+export const qgenJobs = pgTable(
+  "qgen_jobs",
+  {
+    id: uuid().primaryKey().defaultRandom(),
+    levelId: uuid().references(() => levels.id, { onDelete: "set null" }),
+    subjectId: uuid()
+      .notNull()
+      .references(() => subjects.id, { onDelete: "cascade" }),
+    chapterId: uuid().references(() => chapters.id, { onDelete: "set null" }),
+    types: text().array().notNull(),
+    count: smallint().notNull(),
+    mix: jsonb().$type<QgenMix>().notNull(),
+    language: text().notNull().default("bn"),
+    instructions: text(),
+    status: qgenJobStatus().notNull().default("queued"),
+    promptVersion: text().notNull(),
+    // Progress: asked = drafts requested from the model so far; made = saved to the bank.
+    asked: smallint().notNull().default(0),
+    made: smallint().notNull().default(0),
+    aiChecked: smallint().notNull().default(0),
+    toReview: smallint().notNull().default(0),
+    dropped: smallint().notNull().default(0), // failed the rule checks
+    duplicates: smallint().notNull().default(0),
+    calls: integer().notNull().default(0),
+    inputTokens: integer().notNull().default(0),
+    outputTokens: integer().notNull().default(0),
+    costUsd: numeric({ precision: 10, scale: 5, mode: "number" }).notNull().default(0),
+    // Why drafts were dropped: { reason: count }.
+    dropReasons: jsonb().$type<Record<string, number>>().notNull().default({}),
+    error: text(),
+    requestedBy: text().references(() => users.id, { onDelete: "set null" }),
+    createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
+    startedAt: timestamp({ withTimezone: true }),
+    finishedAt: timestamp({ withTimezone: true }),
+  },
+  (t) => [index().on(t.createdAt), index().on(t.status)],
+);
+
+/** How an AI-made question was made and checked: generator, verifier verdict and notes, rule checks, cost. */
+export const questionAiMeta = pgTable(
+  "question_ai_meta",
+  {
+    questionId: uuid()
+      .primaryKey()
+      .references(() => questions.id, { onDelete: "cascade" }),
+    jobId: uuid().references(() => qgenJobs.id, { onDelete: "set null" }),
+    provider: text().notNull(),
+    model: text().notNull(),
+    promptVersion: text().notNull(),
+    // agree | disagree | unsure | skipped (easy questions are sampled) | none (no verifier answered)
+    verdict: text().notNull(),
+    verifierProvider: text(),
+    verifierModel: text(),
+    confidence: numeric({ precision: 3, scale: 2, mode: "number" }),
+    notes: text(),
+    checks: jsonb().$type<string[]>().notNull().default([]),
+    costUsd: numeric({ precision: 10, scale: 6, mode: "number" }).notNull().default(0),
+    createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index().on(t.jobId)],
+);
+
 export const questionOptions = pgTable(
   "question_options",
   {

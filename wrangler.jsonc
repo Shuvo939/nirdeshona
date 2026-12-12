@@ -85,14 +85,17 @@
       { "binding": "SUBMIT_QUEUE", "queue": "nirdeshona-submit" },
       { "binding": "GRADING_QUEUE", "queue": "nirdeshona-grading" },
       { "binding": "EMAIL_QUEUE", "queue": "nirdeshona-email" },
-      { "binding": "TRANSLATE_QUEUE", "queue": "nirdeshona-translate" }
+      { "binding": "TRANSLATE_QUEUE", "queue": "nirdeshona-translate" },
+      { "binding": "QGEN_QUEUE", "queue": "nirdeshona-qgen" }
     ],
     "consumers": [
       { "queue": "nirdeshona-submit", "max_batch_size": 50, "max_batch_timeout": 2, "max_retries": 10, "max_concurrency": 3, "dead_letter_queue": "nirdeshona-dlq" },
       { "queue": "nirdeshona-grading", "max_batch_size": 5, "max_batch_timeout": 5, "max_retries": 5, "max_concurrency": 2, "dead_letter_queue": "nirdeshona-dlq" },
       { "queue": "nirdeshona-email", "max_batch_size": 10, "max_batch_timeout": 5, "max_retries": 5, "dead_letter_queue": "nirdeshona-dlq" },
       // AI drafts of articles: one at a time (long AI calls; failures are recorded on the job, not retried).
-      { "queue": "nirdeshona-translate", "max_batch_size": 1, "max_batch_timeout": 5, "max_retries": 2, "max_concurrency": 1, "dead_letter_queue": "nirdeshona-dlq" }
+      { "queue": "nirdeshona-translate", "max_batch_size": 1, "max_batch_timeout": 5, "max_retries": 2, "max_concurrency": 1, "dead_letter_queue": "nirdeshona-dlq" },
+      // AI question factory: one batch of 5 questions per message; each batch queues the next (lib/qgen).
+      { "queue": "nirdeshona-qgen", "max_batch_size": 1, "max_batch_timeout": 5, "max_retries": 2, "max_concurrency": 1, "dead_letter_queue": "nirdeshona-dlq" }
     ]
   },
   // Every 3 hours: safety net only (live exams auto-submit by Durable Object alarm, grading retries

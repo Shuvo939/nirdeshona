@@ -160,7 +160,7 @@ export async function curriculum() {
   }));
 }
 
-export async function listQuestionsAdmin(f: { levelId?: string; subjectId?: string; type?: string; status?: string; q?: string; page: number; topLevelOnly?: boolean }) {
+export async function listQuestionsAdmin(f: { levelId?: string; subjectId?: string; type?: string; status?: string; q?: string; job?: string; page: number; topLevelOnly?: boolean }) {
   const where: SQL[] = [];
   if (f.topLevelOnly ?? true) where.push(sql`${questions.parentId} is null`);
   if (f.levelId) where.push(eq(questions.levelId, f.levelId));
@@ -171,6 +171,8 @@ export async function listQuestionsAdmin(f: { levelId?: string; subjectId?: stri
   if (f.status === "reported") where.push(sql`${openReports} > 0`);
   else if (f.status) where.push(eq(questions.status, f.status as "active"));
   if (f.q) where.push(ilike(questions.stem, like(f.q)));
+  // Questions one AI factory job made.
+  if (f.job && /^[0-9a-f-]{36}$/i.test(f.job)) where.push(sql`exists (select 1 from question_ai_meta m where m.question_id = ${questions.id} and m.job_id = ${f.job}::uuid)`);
   const rows = await db
     .select({
       id: questions.id,

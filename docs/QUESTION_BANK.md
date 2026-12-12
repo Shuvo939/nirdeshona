@@ -81,6 +81,16 @@ P1 Syllabus tree ─┬─> P2 Bank upgrades (statuses, sources, history, duplic
 - **Pilot: 100 questions** across 5 subjects → report cost per accepted question, rejection rate, edit rate.
   Only then a budget for 1k / 10k / 100k.
 
+Status (Dec 12, 2026): built. `/admin/questions/factory` (editor+) starts a job (subject, optional syllabus part, up to 100
+questions, MCQ and/or true/false, difficulty mix, language, a note). `lib/qgen` runs it on the `nirdeshona-qgen` queue in
+batches of 5: generate → rule checks (`lib/qgen/checks.ts`) → `calc` recompute → `findDuplicates` → a second provider
+solves medium/hard/computed questions and 30% of easy ones without seeing the answer → `ai_checked` (agreement or not
+sampled) or `review` (disagree, unsure, similar question, no verdict). Each question gets a source row (kind `ai`) and a
+`question_ai_meta` row (provider, model, prompt version, verdict, verifier, notes, checks, cost). Jobs count calls,
+tokens and estimated cost; the daily cap is `ai.qgen` (default 200 calls); a job stops at it and can be resumed.
+The page shows the pilot report (drop rate, verdicts, published / rejected / edited, cost per question), and
+`/admin/questions?job=<id>` lists one job's questions.
+
 ### P4 — Review queue
 - `/admin/questions/review`: filters (node, source, status, verifier verdict), the verifier's notes side by side,
   approve / edit / reject with keyboard shortcuts, bulk approve.

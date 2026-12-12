@@ -73,6 +73,12 @@ const tone: Record<string, string> = {
   verified: "bg-success-soft text-success",
   rejected: "bg-danger-soft text-danger",
   suspended: "bg-danger-soft text-danger",
+  // AI factory jobs
+  queued: "bg-muted text-muted-foreground",
+  running: "bg-warning-soft text-warning",
+  done: "bg-success-soft text-success",
+  stopped: "bg-muted text-muted-foreground",
+  failed: "bg-danger-soft text-danger",
 };
 export function Badge({ children, value }: { children?: ReactNode; value: string }) {
   return <span className={cn("inline-flex rounded-full px-2.5 py-0.5 text-xs font-semibold", tone[value] ?? "bg-secondary text-primary")}>{children ?? value.replace("_", " ")}</span>;
