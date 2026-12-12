@@ -28,7 +28,7 @@ import {
 import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
 
-import PublicHome from "@/app/[lang]/(site)/page";
+import PublicHome from "@/app/[lang]/(site)/(home)/page";
 import { ArticleRow } from "@/components/content/article-card";
 import { ExamCard } from "@/components/exam/exam-card";
 import { GuidedTour } from "@/components/help/guided-tour";
