@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
-import { Clock, Eye, FilePen, Plus } from "lucide-react";
+import { BookOpenCheck, Clock, Eye, FilePen, Files, Hourglass, Lightbulb, Plus, Send } from "lucide-react";
 import { notFound, redirect } from "next/navigation";
 
 import { ApplyForm } from "@/components/blog/apply-form";
+import { StatCard } from "@/components/dashboard/parts";
 import { PageHero } from "@/components/ui/page-hero";
 import Link from "@/components/ui/link";
 import { requireUser, roleAtLeast } from "@/lib/auth/session";
@@ -23,8 +24,9 @@ const tone: Record<string, string> = {
 };
 
 /** /write — members apply here; approved writers see their posts and start new ones. */
-export default async function WritePage({ params }: PageProps<"/[lang]/write">) {
+export default async function WritePage({ params, searchParams }: PageProps<"/[lang]/write">) {
   const { lang } = await params;
+  const sp = await searchParams;
   if (!isLocale(lang)) notFound();
   const user = await requireUser(lang, `/${lang}/write`);
   // Staff who haven't entered their sign-in code yet finish that first (they publish directly).
@@ -85,63 +87,130 @@ export default async function WritePage({ params }: PageProps<"/[lang]/write">) 
   }
 
   const posts = await myPosts(user.id);
+  const stateOf = (p: (typeof posts)[number]) => (p.status === "draft" && p.reviewNote ? "returned" : p.status);
+  const TABS = ["all", "draft", "review", "published"] as const;
+  const tab = TABS.find((x) => x === sp.tab) ?? "all";
+  const inTab = (p: (typeof posts)[number]) => tab === "all" || (tab === "draft" ? p.status === "draft" : p.status === tab);
+  const shown = posts.filter(inTab);
+  const count = (k: (typeof TABS)[number]) => posts.filter((p) => k === "all" || (k === "draft" ? p.status === "draft" : p.status === k)).length;
+  const views = posts.reduce((n, p) => n + (p.status === "published" ? p.views : 0), 0);
+  const newBtn = (
+    <Link href={href(lang, "/write/new")} className="inline-flex items-center gap-2 rounded-full bg-primary px-5 py-2.5 font-semibold text-primary-foreground">
+      <Plus className="size-4" /> {B.list.new}
+    </Link>
+  );
   return (
     <>
       <PageHero title={B.myWriting} text={B.hubText} crumbs={crumbs}>
-        <Link href={href(lang, "/write/new")} className="mt-5 inline-flex items-center gap-2 rounded-full bg-primary px-5 py-2.5 font-semibold text-primary-foreground">
-          <Plus className="size-4" /> {B.list.new}
-        </Link>
+        <div className="mt-5">{newBtn}</div>
       </PageHero>
-      <div className="mx-auto max-w-4xl px-4 pb-6">
-        {posts.length === 0 ? (
-          <div className="flex flex-col items-center gap-4 rounded-3xl border border-dashed border-border p-10 text-center">
-            <FilePen className="size-10 text-muted-foreground" aria-hidden />
-            <p className="text-muted-foreground">{B.list.empty}</p>
-            <Link href={href(lang, "/write/new")} className="inline-flex items-center gap-2 rounded-full bg-primary px-5 py-2.5 font-semibold text-primary-foreground">
-              <Plus className="size-4" /> {B.list.new}
-            </Link>
+      <div className="mx-auto grid max-w-6xl gap-5 px-4 pb-6 lg:grid-cols-[minmax(0,1fr)_18rem]">
+        <div className="flex min-w-0 flex-col gap-5">
+          <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
+            <StatCard icon={<Files className="size-5" />} label={B.list.total} value={formatNumber(posts.length, lang)} tint="tint-blue" />
+            <StatCard icon={<BookOpenCheck className="size-5" />} label={B.status.published} value={formatNumber(count("published"), lang)} tint="tint-green" />
+            <StatCard icon={<Hourglass className="size-5" />} label={B.status.review} value={formatNumber(count("review"), lang)} tint="tint-amber" />
+            <StatCard icon={<Eye className="size-5" />} label={B.list.totalViews} value={formatNumber(views, lang)} tint="tint-violet" />
           </div>
-        ) : (
-          <ul className="flex flex-col gap-3">
-            {posts.map((p) => {
-              const state = p.status === "draft" && p.reviewNote ? "returned" : p.status;
-              const live = p.status === "published" ? href(p.locale, `/blog/${p.categorySlug ?? "general"}/${p.slug}`) : null;
-              return (
-                <li key={p.id} className="flex flex-col gap-3 rounded-3xl border border-border bg-card p-4 shadow-soft sm:flex-row sm:items-center sm:p-5">
-                  <div className="min-w-0 flex-1">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <span className={cn("rounded-full px-2.5 py-0.5 text-xs font-semibold", tone[state])}>{B.status[state as keyof typeof B.status]}</span>
-                      {p.locale !== lang && <span className="rounded-full border border-border px-2 py-0.5 text-xs">{p.locale === "en" ? "English" : "বাংলা"}</span>}
-                    </div>
-                    <p className="mt-1.5 truncate font-semibold">{p.title}</p>
-                    <p className="mt-1 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted-foreground">
-                      <span className="inline-flex items-center gap-1">
-                        <Clock className="size-3.5" /> {B.list.updated}: {formatDate(p.updatedAt, lang)}
-                      </span>
-                      {p.status === "published" && (
-                        <span className="inline-flex items-center gap-1">
-                          <Eye className="size-3.5" /> {formatNumber(p.views, lang)} {B.list.views}
+
+          {posts.length === 0 ? (
+            <div className="flex flex-col items-center gap-4 rounded-3xl bg-card p-10 text-center shadow-soft">
+              <span className="tint-blue grid size-14 place-items-center rounded-2xl">
+                <FilePen className="size-7" aria-hidden />
+              </span>
+              <p className="text-muted-foreground">{B.list.empty}</p>
+              {newBtn}
+            </div>
+          ) : (
+            <section className="rounded-3xl bg-card p-3 shadow-soft sm:p-4">
+              <nav className="flex gap-1 overflow-x-auto rounded-full bg-muted p-1" aria-label={B.myWriting}>
+                {TABS.map((k) => (
+                  <Link
+                    key={k}
+                    href={href(lang, k === "all" ? "/write" : `/write?tab=${k}`)}
+                    aria-current={tab === k ? "page" : undefined}
+                    className={cn("inline-flex shrink-0 items-center gap-1.5 rounded-full px-3.5 py-1.5 text-sm font-semibold transition", tab === k ? "bg-card text-foreground shadow-soft" : "text-muted-foreground hover:text-foreground")}
+                  >
+                    {k === "all" ? B.list.all : B.status[k]}
+                    <span className="text-xs font-normal tabular-nums opacity-70">{formatNumber(count(k), lang)}</span>
+                  </Link>
+                ))}
+              </nav>
+              {shown.length === 0 ? (
+                <p className="px-2 py-10 text-center text-sm text-muted-foreground">{B.list.none}</p>
+              ) : (
+                <ul className="mt-2 flex flex-col">
+                  {shown.map((p) => {
+                    const state = stateOf(p);
+                    const live = p.status === "published" ? href(p.locale, `/blog/${p.categorySlug ?? "general"}/${p.slug}`) : null;
+                    const editable = p.status === "draft" || p.status === "review" || roleAtLeast(user.role, "editor");
+                    return (
+                      <li key={p.id} className="flex flex-col gap-3 rounded-2xl p-3 transition hover:bg-muted/50 sm:flex-row sm:items-center">
+                        <span className={cn("hidden size-11 shrink-0 place-items-center rounded-2xl sm:grid", state === "published" ? "tint-green" : state === "review" ? "tint-amber" : state === "returned" ? "tint-rose" : "tint-blue")}>
+                          {state === "published" ? <BookOpenCheck className="size-5" /> : state === "review" ? <Send className="size-5" /> : <FilePen className="size-5" />}
                         </span>
-                      )}
-                    </p>
-                  </div>
-                  <div className="flex shrink-0 gap-2">
-                    {live && (
-                      <Link href={live} className="rounded-full border border-border px-4 py-2 text-sm font-semibold">
-                        {B.list.view}
-                      </Link>
-                    )}
-                    {(p.status === "draft" || p.status === "review" || roleAtLeast(user.role, "editor")) && (
-                      <Link href={href(lang, `/write/${p.id}`)} className="rounded-full bg-foreground px-4 py-2 text-sm font-semibold text-background">
-                        {B.list.open}
-                      </Link>
-                    )}
-                  </div>
+                        <div className="min-w-0 flex-1">
+                          <div className="flex flex-wrap items-center gap-2">
+                            <span className={cn("rounded-full px-2.5 py-0.5 text-xs font-semibold", tone[state])}>{B.status[state as keyof typeof B.status]}</span>
+                            {p.locale !== lang && <span className="rounded-full bg-muted px-2 py-0.5 text-xs">{p.locale === "en" ? "English" : "বাংলা"}</span>}
+                          </div>
+                          {editable ? (
+                            <Link href={href(lang, `/write/${p.id}`)} className="mt-1.5 block truncate font-semibold hover:underline">
+                              {p.title}
+                            </Link>
+                          ) : (
+                            <p className="mt-1.5 truncate font-semibold">{p.title}</p>
+                          )}
+                          <p className="mt-1 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted-foreground">
+                            <span className="inline-flex items-center gap-1">
+                              <Clock className="size-3.5" /> {B.list.updated}: {formatDate(p.updatedAt, lang)}
+                            </span>
+                            {p.status === "published" && (
+                              <span className="inline-flex items-center gap-1">
+                                <Eye className="size-3.5" /> {formatNumber(p.views, lang)} {B.list.views}
+                              </span>
+                            )}
+                          </p>
+                        </div>
+                        <div className="flex shrink-0 gap-2">
+                          {live && (
+                            <Link href={live} className="rounded-full bg-muted px-4 py-2 text-sm font-semibold hover:bg-muted/70">
+                              {B.list.view}
+                            </Link>
+                          )}
+                          {editable && (
+                            <Link href={href(lang, `/write/${p.id}`)} className="rounded-full bg-foreground px-4 py-2 text-sm font-semibold text-background">
+                              {B.list.open}
+                            </Link>
+                          )}
+                        </div>
+                      </li>
+                    );
+                  })}
+                </ul>
+              )}
+            </section>
+          )}
+        </div>
+
+        <aside className="flex flex-col gap-5">
+          <section className="rounded-3xl bg-card p-5 shadow-soft">
+            <h2 className="flex items-center gap-2 text-[15px] font-semibold">
+              <span className="tint-amber grid size-8 place-items-center rounded-xl">
+                <Lightbulb className="size-4" />
+              </span>
+              {B.list.tipsTitle}
+            </h2>
+            <ul className="mt-3 flex flex-col gap-2.5 text-sm text-muted-foreground">
+              {B.list.tips.map((tip) => (
+                <li key={tip} className="flex gap-2">
+                  <span className="mt-2 size-1.5 shrink-0 rounded-full bg-foreground/40" aria-hidden />
+                  {tip}
                 </li>
-              );
-            })}
-          </ul>
-        )}
+              ))}
+            </ul>
+          </section>
+        </aside>
       </div>
     </>
   );
