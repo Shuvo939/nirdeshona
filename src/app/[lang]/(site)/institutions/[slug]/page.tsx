@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { CalendarClock, ChevronRight, KeyRound, Trophy } from "lucide-react";
+import { CalendarClock, ChevronRight, FileBarChart, KeyRound, Trophy } from "lucide-react";
 import { notFound, redirect } from "next/navigation";
 import type { ReactNode } from "react";
 
@@ -113,9 +113,14 @@ export default async function InstitutionPage({ params }: PageProps<"/[lang]/ins
                         <td className={td}>{n(q.graded)}</td>
                         <td className={td}>{pct(q.avgPct)}</td>
                         <td className={`${td} text-right`}>
-                          <Link href={href(locale, `/exams/${q.slug}/merit`)} className="inline-flex items-center gap-1 text-xs font-semibold whitespace-nowrap hover:underline">
-                            <Trophy className="size-3.5" /> {I.merit}
-                          </Link>
+                          <span className="inline-flex flex-wrap justify-end gap-x-3 gap-y-1">
+                            <Link href={href(locale, `/institutions/${slug}/reports/${q.id}`)} className="inline-flex items-center gap-1 text-xs font-semibold whitespace-nowrap hover:underline">
+                              <FileBarChart className="size-3.5" /> {I.report.open}
+                            </Link>
+                            <Link href={href(locale, `/exams/${q.slug}/merit`)} className="inline-flex items-center gap-1 text-xs font-semibold whitespace-nowrap hover:underline">
+                              <Trophy className="size-3.5" /> {I.merit}
+                            </Link>
+                          </span>
                         </td>
                       </tr>
                     ))}

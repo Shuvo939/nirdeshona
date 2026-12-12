@@ -2,7 +2,7 @@
 title: Building exams
 description: Practice and live exams, BCS rules, random mode, guest access and publishing.
 order: 2
-updated: 2026-12-11
+updated: 2026-12-13
 ---
 
 In the admin panel, **Exams → New**. All times are Dhaka time.
@@ -53,6 +53,16 @@ For one school, college or coaching class, press **Make it an institution quiz**
 - Students open **Exams → Have a code? Join a quiz** (`/exams/join`), type the code (case, spaces and dashes don't matter) and register as usual. Without the right code the server refuses the registration.
 - If the code gets out, press **New code**: the old one stops working at once, and students already registered stay registered.
 - **Make it public** turns it back into an ordinary competition. Merit list, certificates and PDFs work the same either way.
+
+#### Quiz reports
+
+On your institution's page (`/institutions/<name>`), teachers and admins see **Report** next to each quiz. The report lists every student member of the institution — not only those who took the quiz:
+
+- a summary: students, how many took it and didn't, average, highest and lowest percent, and how many passed (when the quiz has a pass mark);
+- each student's rank (ties share a rank), best marks, percent, pass or fail, number of attempts and when they submitted. Students who started but aren't graded yet show as *awaiting grade*; those who never started as *didn't take it*;
+- **CSV** for a spreadsheet and **PDF** for printing (A4, drawn in your browser so Bangla prints correctly).
+
+Reports have names and results only, never phone numbers or e-mails, and students can't open them.
 
 ## Exam rules
 
