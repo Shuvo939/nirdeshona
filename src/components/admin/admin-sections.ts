@@ -4,6 +4,7 @@ import {
   ChartNoAxesColumn,
   ClipboardCheck,
   Copy,
+  Sparkles,
   ClipboardList,
   FileText,
   Flag,
@@ -56,6 +57,7 @@ export const ADMIN_GROUPS: AdminGroup[] = [
     title: "Exams & learning",
     links: [
       { href: "/questions", label: "Question bank", icon: ListChecks, need: "teacher", keywords: "mcq import csv" },
+      { href: "/questions/factory", label: "AI question factory", icon: Sparkles, need: "editor", keywords: "generate ai mcq create pilot" },
       { href: "/questions/duplicates", label: "Duplicate questions", icon: Copy, need: "teacher", keywords: "same similar copies clean up" },
       { href: "/syllabus", label: "Syllabus", icon: Network, need: "editor", keywords: "levels subjects chapters topics papers curriculum tree" },
       { href: "/exams", label: "Exams", icon: ClipboardList, need: "teacher", keywords: "quiz model test competition" },

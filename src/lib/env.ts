@@ -41,6 +41,7 @@ export type Bindings = {
   GRADING_QUEUE?: Queue;
   EMAIL_QUEUE?: Queue;
   TRANSLATE_QUEUE?: Queue;
+  QGEN_QUEUE?: Queue;
   MEDIA_BUCKET?: R2Bucket;
   PRIVATE_BUCKET?: R2Bucket;
 };

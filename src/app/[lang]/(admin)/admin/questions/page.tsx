@@ -15,13 +15,18 @@ export default async function QuestionsAdmin({ params, searchParams }: PageProps
   if (!isLocale(lang)) notFound();
   await requireRole(lang, "teacher");
   const s = await searchParams;
-  const f = { levelId: sp(s, "level"), subjectId: sp(s, "subject"), type: sp(s, "type"), status: sp(s, "status"), q: sp(s, "q"), page: pageOf(s) };
+  const f = { levelId: sp(s, "level"), subjectId: sp(s, "subject"), type: sp(s, "type"), status: sp(s, "status"), q: sp(s, "q"), job: sp(s, "job"), page: pageOf(s) };
   const [{ rows, hasNext }, levels] = await Promise.all([listQuestionsAdmin(f), curriculum()]);
   const subjects = levels.find((l) => l.id === f.levelId)?.subjects ?? [];
   const base = `/${lang}/admin/questions`;
   return (
     <>
-      <AdminHeader title="Question bank" text="Every question, reusable across exams." action={<span className="flex flex-wrap gap-2"><Link className={btnGhost} href={`${base}/duplicates`}>Duplicates</Link><Link className={btnGhost} href={`${base}/import`}>Import CSV</Link><Link className={btnPrimary} href={`${base}/new`}>+ New question</Link></span>} />
+      <AdminHeader title="Question bank" text="Every question, reusable across exams." action={<span className="flex flex-wrap gap-2"><Link className={btnGhost} href={`${base}/factory`}>AI factory</Link><Link className={btnGhost} href={`${base}/duplicates`}>Duplicates</Link><Link className={btnGhost} href={`${base}/import`}>Import CSV</Link><Link className={btnPrimary} href={`${base}/new`}>+ New question</Link></span>} />
+      {f.job && (
+        <p className="mb-4 flex flex-wrap items-center gap-2 rounded-2xl bg-secondary px-4 py-2 text-sm">
+          Showing the questions of one AI factory job. <Link className="font-semibold underline" href={base}>Show all</Link>
+        </p>
+      )}
       <form method="get" className="mb-4 grid gap-2 sm:grid-cols-6">
         <input name="q" defaultValue={f.q} placeholder="Search question text" className={cn(input, "sm:col-span-2")} />
         <select name="level" defaultValue={f.levelId ?? ""} className={input}>
@@ -65,7 +70,7 @@ export default async function QuestionsAdmin({ params, searchParams }: PageProps
           }))}
         />
       )}
-      <Pager page={f.page} hasNext={hasNext} hrefFor={(p) => qs(base, { q: f.q, level: f.levelId, subject: f.subjectId, type: f.type, status: f.status, page: p })} />
+      <Pager page={f.page} hasNext={hasNext} hrefFor={(p) => qs(base, { q: f.q, level: f.levelId, subject: f.subjectId, type: f.type, status: f.status, job: f.job, page: p })} />
     </>
   );
 }
