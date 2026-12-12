@@ -22,6 +22,8 @@ export type QueueFilter = {
   source?: (typeof SOURCE_KINDS)[number];
   subjectId?: string;
   chapterId?: string;
+  /** Only questions from this past-paper import (its check page). */
+  importId?: string;
   page: number;
 };
 
@@ -29,6 +31,7 @@ async function whereOf(f: Omit<QueueFilter, "page" | "verdict">): Promise<SQL[]>
   const where: SQL[] = [isNull(questions.parentId), inArray(questions.status, f.status ? [f.status] : [...QUEUE_STATUSES])];
   if (f.subjectId) where.push(eq(questions.subjectId, f.subjectId));
   if (f.chapterId) where.push(inArray(questions.chapterId, await subtreeIds([f.chapterId])));
+  if (f.importId) where.push(sql`exists (select 1 from ${questionSources} s where s.question_id = ${questions.id} and s.import_id = ${f.importId}::uuid)`);
   if (f.source) where.push(sql`exists (select 1 from ${questionSources} s where s.question_id = ${questions.id} and s.kind = ${f.source})`);
   return where;
 }
@@ -59,6 +62,8 @@ export async function reviewQueue(f: QueueFilter) {
       checks: questionAiMeta.checks,
       reports: sql<number>`(select count(*)::int from reports r where r.target_type = 'question' and r.target_id = ${questions.id}::text and r.status in ('open', 'reviewing'))`,
       parts: sql<number>`(select count(*)::int from ${questions} p where p.parent_id = ${questions.id})`,
+      // Page of the past paper it was imported from (side-by-side check).
+      paperPage: sql<number | null>`(select s.page from ${questionSources} s where s.question_id = ${questions.id} and s.import_id is not null limit 1)`,
     })
     .from(questions)
     .leftJoin(questionAiMeta, eq(questionAiMeta.questionId, questions.id))
@@ -67,7 +72,7 @@ export async function reviewQueue(f: QueueFilter) {
     .leftJoin(chapters, eq(chapters.id, questions.chapterId))
     .where(and(...where))
     // Disagreements first (they need the most care), then the rest in the order they were made.
-    .orderBy(sql`case ${questionAiMeta.verdict} when 'disagree' then 0 when 'unsure' then 1 when 'none' then 2 else 3 end`, asc(questions.createdAt))
+    .orderBy(...(f.importId ? [sql`(select s.page from ${questionSources} s where s.question_id = ${questions.id} and s.import_id is not null limit 1)`, asc(questions.sort), asc(questions.createdAt)] : [sql`case ${questionAiMeta.verdict} when 'disagree' then 0 when 'unsure' then 1 when 'none' then 2 else 3 end`, asc(questions.createdAt)]))
     .limit(PER_PAGE + 1)
     .offset((f.page - 1) * PER_PAGE);
   const page = rows.slice(0, PER_PAGE);

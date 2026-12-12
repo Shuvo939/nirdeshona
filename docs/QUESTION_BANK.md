@@ -107,6 +107,14 @@ exactly one correct answer is not published. The admin bar shows a "Questions to
 - Side-by-side check (page image next to the extracted question) before it can be published as a past paper.
 - Papers are supplied by Nirdeshona (own collection or with permission to publish).
 
+Status (Dec 12, 2026): built. `/admin/questions/papers` (editor+): upload a PDF or photo (≤14 MB, folder `past-papers`)
+and name the exam, board, year and paper. `lib/papers` (on the qgen queue) has Gemini transcribe it as printed
+(`completeJsonWithFile`), keeps MCQs that pass the checks, skips exact copies, and a second model solves every question
+without seeing the printed answer: it supplies the key where the paper has none and flags printed keys it disagrees with.
+Questions are saved as `review` with a `past_paper` source (file, page, question number, `import_id`), unverified.
+`/admin/questions/papers/<id>` shows each one next to its page (PDF at `#page=N`); "Matches — publish" verifies the source
+(who, when) and publishes it. Shares the `ai.qgen` daily cap.
+
 ### P6 — Exam patterns and generator
 - `exam_patterns`: sections (syllabus node, count, marks, difficulty mix), total time, negative marking.
   Seeded patterns: BCS preliminary (200), bank MCQ, primary, DU units, SSC/HSC MCQ per subject.

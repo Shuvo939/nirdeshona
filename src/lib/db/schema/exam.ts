@@ -180,12 +180,14 @@ export const questionSources = pgTable(
     fileKey: text(), // R2 key of the scan / PDF
     page: smallint(),
     note: text(),
+    // The past-paper import (P5) that made this question, if any.
+    importId: uuid().references((): AnyPgColumn => paperImports.id, { onDelete: "set null" }),
     verifiedBy: text().references(() => users.id, { onDelete: "set null" }),
     verifiedAt: timestamp({ withTimezone: true }),
     createdBy: text().references(() => users.id, { onDelete: "set null" }),
     createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
   },
-  (t) => [index().on(t.questionId), index().on(t.kind, t.authority, t.year)],
+  (t) => [index().on(t.questionId), index().on(t.kind, t.authority, t.year), index().on(t.importId)],
 );
 
 export type QuestionSnapshot = {
@@ -259,6 +261,49 @@ export const qgenJobs = pgTable(
     finishedAt: timestamp({ withTimezone: true }),
   },
   (t) => [index().on(t.createdAt), index().on(t.status)],
+);
+
+/**
+ * A past paper uploaded for import (P5): the file in R2 and what it is (authority, exam, year, paper). The AI reads it
+ * and saves its MCQs as review questions with a past-paper source pointing at the page; a person checks each one
+ * against the page before it counts as a verified past-paper question.
+ */
+export const paperImports = pgTable(
+  "paper_imports",
+  {
+    id: uuid().primaryKey().defaultRandom(),
+    fileKey: text().notNull(),
+    mime: text().notNull(),
+    fileName: text(),
+    levelId: uuid().references(() => levels.id, { onDelete: "set null" }),
+    subjectId: uuid()
+      .notNull()
+      .references(() => subjects.id, { onDelete: "cascade" }),
+    chapterId: uuid().references(() => chapters.id, { onDelete: "set null" }),
+    authority: text(), // "dhaka", "bpsc", "du" …
+    exam: text().notNull(), // "SSC", "44th BCS preliminary" …
+    year: smallint(),
+    paperRef: text(), // "1st paper", "set B"
+    language: text().notNull().default("bn"),
+    status: qgenJobStatus().notNull().default("queued"),
+    promptVersion: text().notNull(),
+    found: smallint().notNull().default(0), // MCQs the reader returned
+    made: smallint().notNull().default(0), // saved to the bank
+    keyOnPaper: smallint().notNull().default(0), // answers printed on the paper
+    dropped: smallint().notNull().default(0),
+    duplicates: smallint().notNull().default(0),
+    skipped: smallint().notNull().default(0), // non-MCQ questions not imported
+    verified: smallint().notNull().default(0), // checked against the page by a person
+    calls: integer().notNull().default(0),
+    inputTokens: integer().notNull().default(0),
+    outputTokens: integer().notNull().default(0),
+    costUsd: numeric({ precision: 10, scale: 5, mode: "number" }).notNull().default(0),
+    error: text(),
+    requestedBy: text().references(() => users.id, { onDelete: "set null" }),
+    createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
+    finishedAt: timestamp({ withTimezone: true }),
+  },
+  (t) => [index().on(t.createdAt)],
 );
 
 /** How an AI-made question was made and checked: generator, verifier verdict and notes, rule checks, cost. */

@@ -38,9 +38,12 @@ const nextConfig: NextConfig = {
     remotePatterns: [{ protocol: "https", hostname: "cdn.nirdeshona.com" }],
   },
   async headers() {
+    const paperHeaders = [...securityHeaders.filter((h) => h.key !== "X-Frame-Options" && h.key !== "Content-Security-Policy"), { key: "Content-Security-Policy", value: "frame-ancestors 'self'" }];
     return [
-      { source: "/:path((?!(?:bn|en)/embed/).*)", headers: securityHeaders },
+      { source: "/:path((?!(?:bn|en)/embed/|api/media/past-papers/).*)", headers: securityHeaders },
       { source: "/:lang(bn|en)/embed/:path*", headers: embedHeaders },
+      // Past-paper files open beside the extracted questions on the admin check page (same site only).
+      { source: "/api/media/past-papers/:path*", headers: paperHeaders },
     ];
   },
 };

@@ -20,6 +20,8 @@ export function UploadField({
   defaultName,
   onUploaded,
   onClear,
+  accept,
+  maxSide,
 }: {
   name: string;
   folder: string;
@@ -28,6 +30,10 @@ export function UploadField({
   defaultName?: string | null;
   onUploaded?: (u: Uploaded) => void;
   onClear?: () => void;
+  /** Override the file types offered (e.g. PDF and photos). */
+  accept?: string;
+  /** Longest side for photos (they are downscaled before upload). */
+  maxSide?: number;
 }) {
   const [key, setKey] = useState(defaultKey ?? "");
   const [label, setLabel] = useState(defaultName ?? defaultKey ?? "");
@@ -42,7 +48,7 @@ export function UploadField({
     setBusy(true);
     setError(null);
     try {
-      const up = await uploadFile(f, folder);
+      const up = await uploadFile(f, folder, { maxSide });
       setKey(up.key);
       setLabel(up.name);
       onUploaded?.(up);
@@ -78,7 +84,7 @@ export function UploadField({
         ref={ref}
         type="file"
         hidden
-        accept={kind === "image" ? "image/jpeg,image/png,image/webp,image/avif" : "application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/msword"}
+        accept={accept ?? (kind === "image" ? "image/jpeg,image/png,image/webp,image/avif" : "application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/msword")}
         onChange={pick}
       />
       {error && <p className="text-xs text-danger">{error}</p>}
