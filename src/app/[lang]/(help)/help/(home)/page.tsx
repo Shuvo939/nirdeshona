@@ -9,7 +9,7 @@ import { formatNumber, isLocale } from "@/lib/i18n/config";
 import { getDict } from "@/lib/i18n/dict";
 import { href } from "@/lib/utils";
 
-import { TOPIC_ICON } from "./topic-icons";
+import { TOPIC_ICON } from "../topic-icons";
 
 export async function generateMetadata({ params }: PageProps<"/[lang]/help">): Promise<Metadata> {
   const { lang } = await params;
