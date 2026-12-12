@@ -407,6 +407,20 @@
       "when": 1797087711588,
       "tag": "0057_salty_khan",
       "breakpoints": true
+    },
+    {
+      "idx": 58,
+      "version": "7",
+      "when": 1797100894136,
+      "tag": "0058_young_gamma_corps",
+      "breakpoints": true
+    },
+    {
+      "idx": 59,
+      "version": "7",
+      "when": 1797102325012,
+      "tag": "0059_cultured_whistler",
+      "breakpoints": true
     }
   ]
 }

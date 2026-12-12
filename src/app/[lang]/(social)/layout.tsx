@@ -1,3 +1,4 @@
+import { TopStrip } from "@/components/layout/top-strip";
 import { SocialHeader } from "@/components/social/social-header";
 import { isLocale } from "@/lib/i18n/config";
 
@@ -7,6 +8,7 @@ export default async function SocialLayout({ children, params }: LayoutProps<"/[
   const locale = isLocale(lang) ? lang : "bn";
   return (
     <>
+      <TopStrip locale={locale} />
       <SocialHeader locale={locale} />
       <main id="main" className="flex-1">
         {children}

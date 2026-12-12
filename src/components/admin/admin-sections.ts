@@ -1,5 +1,7 @@
 import {
   Activity,
+  BellRing,
+  CalendarHeart,
   BookOpenText,
   ChartNoAxesColumn,
   ClipboardCheck,
@@ -83,6 +85,8 @@ export const ADMIN_GROUPS: AdminGroup[] = [
       { href: "/writers", label: "Writers", icon: PenLine, need: "editor", keywords: "applications authors" },
       { href: "/categories", label: "Categories", icon: FolderTree, need: "editor", keywords: "sections topics" },
       { href: "/circulars", label: "Circulars", icon: Megaphone, need: "editor", keywords: "job admission notice deadline bcs bank exam date" },
+      { href: "/notices", label: "Notices", icon: BellRing, need: "editor", keywords: "announcement banner strip holiday result urgent" },
+      { href: "/special-days", label: "Special days", icon: CalendarHeart, need: "editor", keywords: "victory day ekushey eid boishakh header quote" },
       { href: "/documents", label: "Documents", icon: FileText, need: "editor", keywords: "forms pdf downloads" },
       { href: "/quotes", label: "Quotes", icon: Quote, need: "editor" },
       { href: "/media", label: "Media", icon: Images, need: "editor", keywords: "images uploads files r2" },
