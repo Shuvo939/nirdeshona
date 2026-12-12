@@ -30,7 +30,7 @@ export type PaperQuestion = {
 export type Paper = {
   exam: typeof exams.$inferSelect;
   /** Top-level questions in exam order, with the exam's marks override. */
-  top: { id: string; marks: number; override: number | null; type: PaperQuestion["type"] }[];
+  top: { id: string; marks: number; override: number | null; type: PaperQuestion["type"]; section: number | null }[];
   /** Parts of stimulus questions, in order. */
   children: { id: string; parentId: string; marks: number }[];
   questions: Map<string, PaperQuestion>;
@@ -59,7 +59,7 @@ async function loadPaper(examId: string): Promise<Paper | null> {
   const [exam] = await db.select().from(exams).where(eq(exams.id, examId));
   if (!exam) return null;
   const top = await db
-    .select({ id: questions.id, marks: questions.marks, override: examQuestions.marksOverride, type: questions.type })
+    .select({ id: questions.id, marks: questions.marks, override: examQuestions.marksOverride, type: questions.type, section: examQuestions.section })
     .from(examQuestions)
     .innerJoin(questions, eq(questions.id, examQuestions.questionId))
     .where(eq(examQuestions.examId, examId))
@@ -99,7 +99,7 @@ async function loadPaper(examId: string): Promise<Paper | null> {
   }
   return {
     exam,
-    top: top.map((t) => ({ id: t.id, marks: Number(t.marks), override: t.override == null ? null : Number(t.override), type: t.type })),
+    top: top.map((t) => ({ id: t.id, marks: Number(t.marks), override: t.override == null ? null : Number(t.override), type: t.type, section: t.section })),
     children: rows.filter((r) => r.parentId && topIds.includes(r.parentId)).map((r) => ({ id: r.id, parentId: r.parentId!, marks: Number(r.marks) })),
     questions: new Map(rows.map((r) => [r.id, { ...r, marks: Number(r.marks), negativeMarks: Number(r.negativeMarks) }])),
     options,

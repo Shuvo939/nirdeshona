@@ -1,7 +1,7 @@
 import Link from "@/components/ui/link";
 import { notFound } from "next/navigation";
 
-import { AdminHeader, Badge, btnPrimary, Empty, Pager, Table } from "@/components/admin/ui";
+import { AdminHeader, Badge, btnGhost, btnPrimary, Empty, Pager, Table } from "@/components/admin/ui";
 import { pageOf, qs } from "@/lib/admin/params";
 import { listExamsAdmin } from "@/lib/admin/queries";
 import { requireRole } from "@/lib/auth/session";
@@ -16,7 +16,7 @@ export default async function ExamsAdmin({ params, searchParams }: PageProps<"/[
   const base = `/${lang}/admin/exams`;
   return (
     <>
-      <AdminHeader title="Exams" text="Live and practice exams built from the question bank." action={<Link className={btnPrimary} href={`${base}/new`}>+ New exam</Link>} />
+      <AdminHeader title="Exams" text="Live and practice exams built from the question bank." action={<span className="flex flex-wrap gap-2"><Link className={btnGhost} href={`${base}/patterns`}>Patterns</Link><Link className={btnPrimary} href={`${base}/new`}>+ New exam</Link></span>} />
       {rows.length === 0 ? <Empty>No exams yet.</Empty> : (
         <Table head={["Exam", "Mode", "Questions", "Attempts", "When", "Status"]}>
           {rows.map(({ exam, level, subject, questionCount, attempts }) => (

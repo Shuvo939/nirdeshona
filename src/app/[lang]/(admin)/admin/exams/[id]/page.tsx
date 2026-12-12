@@ -22,7 +22,10 @@ export default async function EditExam({ params, searchParams }: PageProps<"/[la
   const { lang, id } = await params;
   if (!isLocale(lang) || !/^[0-9a-f-]{36}$/.test(id)) notFound();
   const user = await requireRole(lang, "teacher");
-  const tab = sp(await searchParams, "tab") ?? "setup";
+  const query = await searchParams;
+  const tab = sp(query, "tab") ?? "setup";
+  // Sections the pattern generator could not fill (from /admin/exams/patterns).
+  const short = sp(query, "short");
   const [data, levels] = await Promise.all([getExamAdmin(id), curriculum()]);
   if (!data) notFound();
   const { exam, items, stats } = data;
@@ -78,6 +81,16 @@ export default async function EditExam({ params, searchParams }: PageProps<"/[la
         text={`${exam.mode} · ${exam.durationMinutes} min${stats.attempts ? ` · avg ${stats.avg?.toFixed(1) ?? "–"}` : ""}`}
         action={<div className="flex items-center gap-2"><Badge value={exam.status} /><Link className="text-sm text-primary" href={`/${exam.locale}/exams/${exam.slug}`} target="_blank">Public page ↗</Link></div>}
       />
+      {short && (
+        <p className="mb-4 rounded-2xl bg-warning-soft px-4 py-3 text-sm text-warning">
+          Made from the pattern, but some sections have too few active questions (found / wanted): {short}. Add or publish questions, then pick them under Questions.
+        </p>
+      )}
+      {exam.drawPlan && exam.drawPlan.length > 0 && tab === "setup" && (
+        <p className="mb-4 rounded-2xl bg-secondary px-4 py-3 text-sm">
+          Fresh paper per attempt: each section draws {exam.drawPlan.join(" + ")} questions from its pool ({exam.drawPlan.reduce((a, b) => a + b, 0)} in all).
+        </p>
+      )}
       <nav className="mb-4 flex gap-1">
         {tabs.map(([k, label]) => (
           <Link key={k} href={`${base}/${id}?tab=${k}`} className={`rounded-full px-4 py-1.5 text-sm font-semibold ${tab === k ? "bg-primary text-primary-foreground" : "bg-card hover:bg-muted"}`}>{label}</Link>

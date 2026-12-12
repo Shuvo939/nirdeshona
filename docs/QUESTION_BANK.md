@@ -121,6 +121,16 @@ Questions are saved as `review` with a `past_paper` source (file, page, question
 - Generate a fixed exam, or a random-draw exam (fresh paper per attempt — Random mode exists).
 - Chapter-wise model tests generated automatically from the tree.
 
+Status (Dec 12, 2026): built. `/admin/exams/patterns` (teacher+): six built-in templates (BCS preliminary 200,
+bank MCQ 80, primary assistant teacher 80, DU science 60, SSC 30, HSC 25) are copied into editable `exam_patterns`
+rows; each section names a subject (optionally a syllabus node and everything below it), count, marks each and an
+optional easy/medium/hard mix. "Make draft exam" builds a draft exam (`exams.pattern_id`): **same for everyone** picks
+the questions now; **fresh for every attempt** adds a 2–5× pool per section and stores `exams.draw_plan`, so each
+practice attempt draws per section (`drawBySections`). `exam_questions.section` records the section; marks come from
+the section. Sections with too few active questions are reported on the exam page. "Chapter-wise model tests" makes
+one practice draft per chapter with enough questions (30/50/20 mix), skipping chapters that already have one
+(`exams.chapter_id`). Templates are starting points — the latest circular decides.
+
 ### P7 — Starter bank
 - After the pilot numbers: generate per subject in priority order (SSC, HSC, admission, job), review in batches,
   publish. Growth is limited by review capacity, not by generation.
