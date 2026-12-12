@@ -728,6 +728,7 @@ export async function adminTodo(content: boolean): Promise<AdminTodo[]> {
   const [r] = await db.execute<Record<string, number>>(sql`
     select
       (select count(*)::int from ${attemptAnswers} where ${attemptAnswers.status} = 'needs_review') as review,
+      (select count(*)::int from ${questions} where ${questions.status} in ('ai_checked', 'review') and ${questions.parentId} is null) as questions,
       ${content ? sql`(select count(*)::int from ${articles} where ${articles.status} = 'review')` : sql`0`} as articles,
       ${content ? sql`(select count(*)::int from ${contactMessages} where ${contactMessages.status} = 'new')` : sql`0`} as inbox,
       ${content ? sql`(select count(*)::int from ${reports} where ${reports.status} = 'open')` : sql`0`} as reports,
@@ -736,6 +737,7 @@ export async function adminTodo(content: boolean): Promise<AdminTodo[]> {
   `);
   const all: AdminTodo[] = [
     { key: "review", label: "Answers to grade", href: "/review", n: Number(r?.review ?? 0) },
+    { key: "questions", label: "Questions to review", href: "/questions/review", n: Number(r?.questions ?? 0) },
     { key: "articles", label: "Posts to review", href: "/blog", n: Number(r?.articles ?? 0) },
     { key: "inbox", label: "New messages", href: "/inbox", n: Number(r?.inbox ?? 0) },
     { key: "reports", label: "Open reports", href: "/reports", n: Number(r?.reports ?? 0) },

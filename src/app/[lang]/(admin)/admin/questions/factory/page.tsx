@@ -45,7 +45,7 @@ export default async function QuestionFactory({ params }: PageProps<"/[lang]/adm
       <AdminHeader
         title="AI question factory"
         text="Ask for questions on a syllabus part. Every draft passes rule checks and a duplicate check; a second AI model solves medium, hard and computed questions (and a sample of easy ones). Nothing is published here — the questions wait as “ai checked” or “review” until a person publishes them."
-        action={<Link className={btnGhost} href={`${base}?status=ai_checked`}>Waiting questions</Link>}
+        action={<Link className={btnGhost} href={`${base}/review`}>Review queue</Link>}
       />
 
       <h2 className="mb-3 text-base font-semibold">Pilot report</h2>
