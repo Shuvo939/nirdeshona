@@ -135,6 +135,16 @@ one practice draft per chapter with enough questions (30/50/20 mix), skipping ch
 - After the pilot numbers: generate per subject in priority order (SSC, HSC, admission, job), review in batches,
   publish. Growth is limited by review capacity, not by generation.
 
+Status (Dec 12, 2026): built. `/admin/questions/starter` (editor+) shows coverage for every visible SSC, HSC, admission
+and job subject (sub-levels such as BCS included): per top-level chapter when the subject has chapters in the syllabus,
+otherwise per subject. Active, waiting review (ai_checked + review) and still-being-made (queued/running jobs) count
+towards the targets. "Queue N jobs" (with a confirm) asks the factory for the next batch (`lib/qgen/starter-plan.ts`):
+priority level first, the emptiest units first, MCQ at 30/50/20, Bangla (English for English subjects), at most
+10 jobs, and only as much as review capacity and today's `ai.qgen` calls allow. It stays locked until the pilot has
+50 factory questions published or rejected. Settings → Starter bank: target per subject (300) and per chapter (40),
+review limit (300), questions per job (20). The page estimates the cost to fill the gaps from the pilot's cost per
+published question. Questions not linked to a chapter of a subject that has chapters don't count towards a chapter.
+
 ## 5. Rules for every phase
 - One PR per phase (or smaller); review current code first; unit + e2e tests; load test where traffic changes.
 - Additive migrations only; nothing in production is deleted or reset without Shuvo's OK.
