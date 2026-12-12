@@ -731,7 +731,7 @@ async function verifyTicket(ticket, secret) {
   const sig = ticket.slice(i + 1, j);
   const uid = ticket.slice(j + 1);
   if (!uid || uid.length > 80 || !(Number(exp) > Date.now())) return null;
-  const key = await crypto.subtle.importKey("raw", enc.encode(secret), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+  const key = await crypto.subtle.importKey("raw", enc.encode(`live-ticket:${secret}`), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
   const want = b64url(await crypto.subtle.sign("HMAC", key, enc.encode(`${exp}.${uid}`)));
   if (want.length !== sig.length) return null;
   let diff = 0;
