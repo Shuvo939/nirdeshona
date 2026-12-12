@@ -7,6 +7,7 @@ import Link from "@/components/ui/link";
 import { useEffect, useId, useRef, useState, type InputHTMLAttributes } from "react";
 
 import { authClient } from "@/lib/auth/client";
+import { safeNextPath } from "@/lib/auth/cookies";
 import { passwordScore } from "@/lib/auth/password-strength";
 import { cn } from "@/lib/utils";
 import type { Dict } from "@/lib/i18n/dict";
@@ -17,9 +18,9 @@ import { GoogleSignIn } from "./google-sign-in";
 
 type Mode = "login" | "signup";
 
-/** Only same-site paths are allowed as a post-login destination. */
+/** Only same-site paths are allowed as a post-login destination (see safeNextPath). */
 export function safeNext(next: string | undefined, fallback: string) {
-  return next && next.startsWith("/") && !next.startsWith("//") ? next : fallback;
+  return safeNextPath(next, fallback);
 }
 
 export const fieldClass =
