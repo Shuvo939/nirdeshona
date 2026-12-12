@@ -2,10 +2,13 @@
 title: What's new
 description: Recent Nirdeshona features and changes, newest first.
 order: 1
-updated: 2026-12-12
+updated: 2026-12-13
 ---
 
 ## December 2026
+
+### Notices and special days
+Official announcements now have their own page, **Notices**, and an important one can run as a thin strip at the top of every page. On days like Martyrs' Day, Pohela Boishakh and Victory Day the site greets readers with the day's name and a quote. [Details](/docs/team/editors/notices)
 
 ### A fuller homepage
 The homepage now also shows open job and admission circulars, recent community questions with popular blog posts, the free tools and common questions. Admins can add a guide video (it loads only when played) and testimonials from **Admin → Homepage**. [Details](/docs/team/admins/settings-plans)

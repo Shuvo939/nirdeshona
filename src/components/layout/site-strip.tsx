@@ -1,0 +1,96 @@
+"use client";
+
+import { ArrowRight, Megaphone, Sparkles, X } from "lucide-react";
+import { useEffect, useState } from "react";
+
+import Link from "@/components/ui/link";
+import type { Locale } from "@/lib/i18n/config";
+import type { Strip } from "@/lib/notices";
+import { cn } from "@/lib/utils";
+
+const dhakaDay = () => new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Dhaka" }).format(new Date());
+const KEY = "nd.strip.closed";
+
+function closedKeys(): string[] {
+  try {
+    const v = JSON.parse(localStorage.getItem(KEY) ?? "[]");
+    return Array.isArray(v) ? v.filter((x) => typeof x === "string") : [];
+  } catch {
+    return [];
+  }
+}
+
+/**
+ * The strip above the header: a special day's name and quote, and a notice running as a banner.
+ * The server sends the days near its "today"; the browser picks the reader's Dhaka day, so a page
+ * cached yesterday still shows the right day. Closing remembers that notice version or that day.
+ */
+export function SiteStrip({ strip, locale, labels }: { strip: Strip; locale: Locale; labels: { details: string; close: string; urgent: string } }) {
+  const [today, setToday] = useState(strip.today);
+  const [closed, setClosed] = useState<string[]>([]);
+  useEffect(() => {
+    // Read the reader's clock and dismissals after hydration (not available on the server).
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setToday(dhakaDay());
+    setClosed(closedKeys());
+  }, []);
+  const en = locale === "en";
+  const day = strip.days.find((d) => d.date === today) ?? null;
+  const dayKey = day ? `d:${day.id}:${day.date}` : "";
+  const n = strip.banner;
+  const noticeKey = n ? `n:${n.id}:${n.updatedAt}` : "";
+  const close = (k: string) => {
+    const next = [...closedKeys().filter((x) => x !== k), k].slice(-20);
+    localStorage.setItem(KEY, JSON.stringify(next));
+    setClosed(next);
+  };
+  const showDay = day && !closed.includes(dayKey);
+  const showNotice = n && !closed.includes(noticeKey);
+  if (!showDay && !showNotice) return null;
+
+  const btn = "grid size-8 shrink-0 place-items-center rounded-full transition";
+  return (
+    <div className="print:hidden">
+      {showDay && day && (
+        <div className="bg-foreground text-background">
+          <div className="mx-auto flex max-w-6xl items-center gap-3 px-4 py-2">
+            <Sparkles className="size-4 shrink-0 text-accent" aria-hidden />
+            <p className="min-w-0 flex-1 text-sm leading-snug">
+              <span className="font-semibold">{en ? day.titleEn || day.titleBn : day.titleBn}</span>
+              {(en ? day.quoteEn || day.quoteBn : day.quoteBn) && (
+                <span className="text-background/75 max-sm:block max-sm:truncate">
+                  <span className="max-sm:hidden"> · </span>“{en ? day.quoteEn || day.quoteBn : day.quoteBn}”{(en ? day.quoteByEn || day.quoteBy : day.quoteBy) && <span className="text-background/60"> — {en ? day.quoteByEn || day.quoteBy : day.quoteBy}</span>}
+                </span>
+              )}
+            </p>
+            {day.linkUrl && (
+              <a href={day.linkUrl.startsWith("/") ? `/${locale}${day.linkUrl}` : day.linkUrl} className="hidden shrink-0 items-center gap-1 text-sm font-semibold underline-offset-4 hover:underline sm:inline-flex">
+                {labels.details} <ArrowRight className="size-4" />
+              </a>
+            )}
+            <button type="button" onClick={() => close(dayKey)} className={cn(btn, "hover:bg-background/10")} aria-label={labels.close}>
+              <X className="size-4" />
+            </button>
+          </div>
+        </div>
+      )}
+      {showNotice && n && (
+        <div className={cn("border-b border-border", n.kind === "urgent" ? "bg-accent-soft" : "bg-card")}>
+          <div className="mx-auto flex max-w-6xl items-center gap-3 px-4 py-2">
+            <Megaphone className={cn("size-4 shrink-0", n.kind === "urgent" ? "text-accent" : "text-primary")} aria-hidden />
+            <Link href={`/${locale}/notices/${n.slug}`} className="group min-w-0 flex-1 text-sm leading-snug">
+              {n.kind === "urgent" && <span className="mr-1.5 font-semibold text-accent">{labels.urgent}:</span>}
+              <span className="font-medium group-hover:underline">{en ? n.titleEn || n.titleBn : n.titleBn}</span>
+              <span className="ml-2 hidden font-semibold text-primary sm:inline">
+                {labels.details} <ArrowRight className="inline size-3.5" />
+              </span>
+            </Link>
+            <button type="button" onClick={() => close(noticeKey)} className={cn(btn, "text-muted-foreground hover:bg-muted")} aria-label={labels.close}>
+              <X className="size-4" />
+            </button>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
