@@ -7,6 +7,7 @@ import { DOC_SECTIONS, pagesOf } from "@/lib/docs";
 import { TOOL_SLUGS } from "@/lib/tools/slugs";
 import { articles, categories, circulars, sections } from "@/lib/db/schema";
 import { noticeSitemap } from "@/lib/notices";
+import { surveySitemap } from "@/lib/surveys";
 import { listOpenOpenings } from "@/lib/work";
 
 // Built once an hour (and at deploy), not on every crawler hit: it can list thousands of URLs.
@@ -23,6 +24,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${base}/${l}/circulars`, changeFrequency: "daily" as const },
     { url: `${base}/${l}/notices`, changeFrequency: "daily" as const },
     { url: `${base}/${l}/work-with-us`, changeFrequency: "weekly" as const },
+    { url: `${base}/${l}/surveys`, changeFrequency: "weekly" as const },
     ...DOC_SECTIONS.filter((s) => !s.team).flatMap((s) => pagesOf(l as "bn" | "en", s.id).map((p) => ({ url: `${base}/${l}/docs/${s.id}/${p.slug}`, lastModified: p.updated, changeFrequency: "monthly" as const }))),
   ]);
   try {
@@ -64,6 +66,11 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   }
   try {
     for (const r of await listOpenOpenings()) for (const l of ["bn", "en"]) pages.push({ url: `${base}/${l}/work-with-us/${r.slug}` });
+  } catch {
+    // optional
+  }
+  try {
+    for (const r of await surveySitemap()) for (const l of ["bn", "en"]) pages.push({ url: `${base}/${l}/surveys/${r.slug}`, lastModified: r.updatedAt });
   } catch {
     // optional
   }

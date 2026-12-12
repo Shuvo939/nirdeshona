@@ -59,6 +59,7 @@ export async function Footer({ locale }: { locale: Locale }) {
         { href: "/tuition", label: t.tuition.title },
         { href: "/write", label: N.write },
         { href: "/tools", label: t.tools.title },
+        { href: "/surveys", label: t.surveys.title },
       ],
     },
     {

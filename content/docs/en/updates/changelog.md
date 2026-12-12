@@ -7,6 +7,9 @@ updated: 2026-12-13
 
 ## December 2026
 
+### Surveys
+Editors can run short **surveys** at /surveys — choice, rating and text questions, for everyone or members only. People see the totals after they answer; editors read the results and download a CSV. [Details](/docs/team/editors/surveys)
+
 ### Work with us
 A new **Work with us** page shows the kinds of work we need people for — writing, question setting, teaching, tech, design and the community — with open roles and an application form. Admins post roles and review applications. [Details](/docs/team/admins/users-roles)
 
