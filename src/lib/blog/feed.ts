@@ -9,6 +9,7 @@ import { publicUrl } from "@/lib/storage/url";
 
 import { postImages, postPreview } from "./media";
 import type { RankCandidate, RankSignals } from "./rank";
+import { BLOG_SECTION } from "./rules";
 import type { Locale } from "@/lib/i18n/config";
 
 /*
@@ -111,6 +112,19 @@ export async function popularPosts(locale: Locale, sectionId: string, limit = 5,
     .leftJoin(categories, eq(categories.id, articles.categoryId))
     .leftJoin(users, eq(users.id, articles.authorId))
     .where(and(eq(articles.sectionId, sectionId), eq(articles.status, "published"), shownIn(locale), exceptId ? sql`${articles.id} <> ${exceptId}` : undefined))
+    .orderBy(desc(articles.views), desc(articles.publishedAt))
+    .limit(limit)) as FeedItem[];
+}
+
+/** Most-read blog posts (homepage community block), looked up by the blog section's slug in one query. */
+export async function popularBlogPosts(locale: Locale, limit = 3): Promise<FeedItem[]> {
+  return (await db
+    .select(feedCols)
+    .from(articles)
+    .innerJoin(sections, eq(sections.id, articles.sectionId))
+    .leftJoin(categories, eq(categories.id, articles.categoryId))
+    .leftJoin(users, eq(users.id, articles.authorId))
+    .where(and(eq(sections.slug, BLOG_SECTION), eq(articles.status, "published"), shownIn(locale)))
     .orderBy(desc(articles.views), desc(articles.publishedAt))
     .limit(limit)) as FeedItem[];
 }

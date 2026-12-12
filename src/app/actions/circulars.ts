@@ -45,6 +45,8 @@ const Input = z
 const pages = () => {
   revalidatePath("/[lang]/admin/circulars", "layout");
   revalidatePath("/[lang]/circulars", "layout");
+  revalidatePath("/bn"); // the homepage's open-circulars section (literal paths: the route sits in a group)
+  revalidatePath("/en");
 };
 
 /** Create or update a circular (editor+). */
