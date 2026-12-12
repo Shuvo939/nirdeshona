@@ -9,6 +9,7 @@ import { emailOTP } from "better-auth/plugins";
 import { verifyCaptcha } from "@/lib/captcha";
 
 import { db } from "@/lib/db";
+import { trustedOrigins } from "@/lib/auth/origins";
 import * as schema from "@/lib/db/schema";
 import { queueEmail } from "@/lib/email";
 import { env } from "@/lib/env";
@@ -31,7 +32,7 @@ function createAuth() {
     appName: "Nirdeshona",
     secret: env("AUTH_SECRET"),
     baseURL: siteUrl,
-    trustedOrigins: [siteUrl, "https://nirdeshona.com", "https://www.nirdeshona.com", "https://*.workers.dev", "http://localhost:*"],
+    trustedOrigins: trustedOrigins(siteUrl),
     telemetry: { enabled: false },
     database: drizzleAdapter(db, {
       provider: "pg",

@@ -16,7 +16,17 @@ export function hasSessionCookie(get: (name: string) => string | undefined): boo
 /** Runs before paint: marks <html> when a session hint exists, so CSS can hide the login button (no flash). */
 export const accountInitScript = `try{if(document.cookie.split("; ").some(function(c){return c.indexOf("${ACCOUNT_HINT_COOKIE}=")===0}))document.documentElement.dataset.account="in"}catch(e){}`;
 
-/** Only same-site paths are allowed as a destination after signing in. */
+/**
+ * Only same-site paths are allowed as a destination after signing in. Parsed the way the browser
+ * will read it, so tricks like `/\evil.com` or `/<tab>/evil.com` (both mean //evil.com) fall back.
+ */
 export function safeNextPath(next: unknown, fallback: string): string {
-  return typeof next === "string" && next.startsWith("/") && !next.startsWith("//") && !next.startsWith("/\\") ? next : fallback;
+  if (typeof next !== "string" || !next.startsWith("/") || next.length > 2000) return fallback;
+  const base = "https://same-site.invalid";
+  try {
+    const u = new URL(next, base);
+    return u.origin === base ? `${u.pathname}${u.search}${u.hash}` : fallback;
+  } catch {
+    return fallback;
+  }
 }
