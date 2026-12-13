@@ -7,6 +7,9 @@ updated: 2026-12-13
 
 ## December 2026
 
+### Site switch and owner-only pages
+The super admin can close the whole site before launch from **Admin → System → Site & database**, open it for a few hours, let chosen roles and people in, and decide what search engines and other crawlers get. Settings, plans & limits, e-mail and the activity log are now for the super admin only. [Details](/docs/team/admins/site-switch)
+
 ### PDF assistant
 At **Revision → PDF assistant**, open your own PDF and ask what you want to understand — answers point to the pages. The file isn't uploaded; it's read on your device. [Details](/docs/learners/results-revision)
 

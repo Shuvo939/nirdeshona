@@ -12,9 +12,9 @@ import type { AdminAccess } from "./admin-sections";
 export function AdminFooter({ base, lang, role, access }: { base: string; lang: string; role: string; access: AdminAccess }) {
   const links = [
     { href: `/${lang}/docs`, label: "Staff handbook", icon: BookOpen, show: true },
-    { href: `${base}/activity`, label: "Activity log", icon: ShieldCheck, show: access.admin },
+    { href: `${base}/activity`, label: "Activity log", icon: ShieldCheck, show: access.owner },
     { href: `${base}/usage`, label: "Usage & billing", icon: null, show: access.owner },
-    { href: `${base}/settings`, label: "Settings", icon: null, show: access.admin },
+    { href: `${base}/settings`, label: "Settings", icon: null, show: access.owner },
     { href: `/${lang}/contact?topic=report`, label: "Report a problem", icon: Bug, show: true },
   ].filter((l) => l.show);
   return (

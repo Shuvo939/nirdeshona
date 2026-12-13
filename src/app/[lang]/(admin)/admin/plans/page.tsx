@@ -15,7 +15,7 @@ const INTERVAL = { free: "free", month: "/month", year: "/year", lifetime: "once
 export default async function PlansAdmin({ params, searchParams }: PageProps<"/[lang]/admin/plans">) {
   const { lang } = await params;
   if (!isLocale(lang)) notFound();
-  await requireRole(lang, "admin");
+  await requireRole(lang, "super_admin");
   const editId = sp(await searchParams, "edit");
   const plans = await listPlans();
   const editing = plans.find((p) => p.id === editId);

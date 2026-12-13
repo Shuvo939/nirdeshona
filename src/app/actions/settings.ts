@@ -12,7 +12,7 @@ import { clampSetting, type SettingKey } from "@/lib/settings/defs";
 
 /** Save the admin-editable limits and point weights. Fields are `s:<key>`; only changed values are written. */
 export async function saveSettings(_p: ActionState, form: FormData): Promise<ActionState> {
-  const me = await actionUser("admin");
+  const me = await actionUser("super_admin");
   const current = await getSettings();
   const fieldErrors: Record<string, string> = {};
   const changed: { key: SettingKey; from: number; to: number }[] = [];
