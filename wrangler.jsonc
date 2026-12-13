@@ -29,6 +29,9 @@
   "observability": { "enabled": true, "logs": { "enabled": true, "invocation_logs": true, "head_sampling_rate": 1 } },
   "upload_source_maps": true,
   "services": [{ "binding": "WORKER_SELF_REFERENCE", "service": "nirdeshona" }],
+  // Site switch (cf-worker-entry.mjs → siteOpen): key "state" closes the site before launch to save
+  // database time. Changed by .github/workflows/site.yml or the Cloudflare dashboard; missing = open.
+  "kv_namespaces": [{ "binding": "SITE", "id": "36fc39e6ba814a88bab4e954122ebe24" }],
   "r2_buckets": [
     { "binding": "NEXT_INC_CACHE_R2_BUCKET", "bucket_name": "nirdeshona-next-cache" },
     { "binding": "MEDIA_BUCKET", "bucket_name": "nirdeshona-media" },

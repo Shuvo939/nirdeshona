@@ -99,6 +99,25 @@ Resend has no plan API — after upgrading Resend set the plain var `RESEND_PLAN
 daily e-mail budget in `lib/email/budget.ts`). Prices used for the
 estimate are in `src/lib/admin/pricing.ts`.
 
+## 7. Site switch (closed until launch)
+
+Before launch the site can be kept closed so nothing wakes the database (Neon bills compute while it is awake;
+with visitors and bots arriving all day it never suspends). GitHub → Actions → **Site switch** → Run workflow:
+
+- **open for 2 / 6 / 24 hours** – open now, closed again by itself afterwards (the usual choice while working)
+- **open (always)** – normal, the default when nothing was ever set
+- **close** – closed until opened
+- **status** – shows the current state
+
+It writes the KV key `state` (namespace `nirdeshona-site`, binding `SITE`); `cf-worker-entry.mjs` reads it at most
+every 30 s, so a change takes about a minute. While closed: every page answers 503 with a small bilingual
+"closed for now" page (`Retry-After: 3600`), every `/api/*` route answers 503 `{"error":"closed"}` (admin too, open it
+to work), static files still load, the 3-hourly database cron is skipped (the autopilot still runs but only touches the
+database when a post is due), and the deploy smoke test is skipped. Deploys and the weekly backup still run and wake
+the database for a few minutes. Local development uses the live database, so it wakes it too. The same key can be
+edited in the Cloudflare dashboard (Storage & Databases → KV → nirdeshona-site): `{"mode":"closed"}`,
+`{"mode":"closed","until":"<ISO time>"}` (open until then) or delete it (open). Staging never has the binding.
+
 ## Load test (staging)
 
 GitHub → Actions → **Load test (staging)** → Run workflow. Inputs: students (default 20,000), exam length,

@@ -750,7 +750,50 @@ async function live(request, env) {
   return env.USER_STATE.get(env.USER_STATE.idFromName(uid)).fetch(new Request("https://do/live", { headers }));
 }
 
+/* ------------------------------------------------------------------ site switch */
+
+// Before launch the whole site can be closed so nothing wakes the database (Neon bills while it is
+// awake). KV binding SITE, key "state" (JSON), written by .github/workflows/site.yml:
+//   missing or {"mode":"open"}           open
+//   {"mode":"closed"}                     closed: every page and API answers 503 from here
+//   {"mode":"closed","until":"<ISO>"}    open until then, closed after (a timed opening)
+// Static files are served by the assets layer before the Worker, so the closed page can show the logo.
+// Read at most every 30 s per isolate; on any error the site stays open.
+const SITE_RECHECK_MS = 30_000;
+let siteCache = { at: 0, open: true };
+
+async function siteOpen(env) {
+  if (!env.SITE) return true;
+  const now = Date.now();
+  if (now - siteCache.at < SITE_RECHECK_MS) return siteCache.open;
+  let open = true;
+  try {
+    const s = await env.SITE.get("state", { type: "json", cacheTtl: 60 });
+    open = !s || s.mode !== "closed" || (typeof s.until === "string" && Date.parse(s.until) > now);
+  } catch {
+    open = true;
+  }
+  siteCache = { at: now, open };
+  return open;
+}
+
+const CLOSED_TEXT = {
+  bn: { title: "নির্দেশনা — সাময়িকভাবে বন্ধ", head: "সাময়িকভাবে বন্ধ আছে", body: "নির্দেশনা এখন চালু হওয়ার প্রস্তুতিতে আছে। কিছুক্ষণ পরে আবার আসুন — শিগগিরই পুরোপুরি চালু হবে।" },
+  en: { title: "Nirdeshona — closed for now", head: "Closed for now", body: "Nirdeshona is getting ready to launch. Please come back a little later — it opens fully soon." },
+};
+
+function closedResponse(request) {
+  const url = new URL(request.url);
+  const headers = { "cache-control": "no-store", "retry-after": "3600" };
+  if (url.pathname.startsWith("/api/")) return Response.json({ error: "closed" }, { status: 503, headers });
+  const lang = url.pathname.startsWith("/en") ? "en" : "bn";
+  const t = CLOSED_TEXT[lang];
+  const html = `<!doctype html><html lang="${lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${t.title}</title><style>body{margin:0;min-height:100svh;display:grid;place-items:center;background:#f4f4f5;color:#111;font-family:"Hind Siliguri","Noto Sans Bengali",system-ui,sans-serif}main{max-width:26rem;margin:1rem;padding:2.5rem 2rem;background:#fff;border-radius:1.5rem;box-shadow:0 1px 3px rgba(0,0,0,.08);text-align:center}img{height:44px}h1{font-size:1.5rem;margin:1.25rem 0 .5rem}p{color:#555;line-height:1.7;margin:0}</style></head><body><main><img src="/brand/logo.png" alt="নির্দেশনা"><h1>${t.head}</h1><p>${t.body}</p></main></body></html>`;
+  return new Response(html, { status: 503, headers: { ...headers, "content-type": "text/html; charset=utf-8" } });
+}
+
 async function edgeFetch(request, env, ctx) {
+  if (!(await siteOpen(env))) return closedResponse(request);
   if (request.url.includes("/api/live") && new URL(request.url).pathname === "/api/live") return live(request, env);
   const started = Date.now();
   const res = await edgeServe(request, env, ctx);
@@ -819,6 +862,11 @@ export default {
   async scheduled(event, env, ctx) {
     // Every 10 minutes: the database autopilot (reads vendor APIs only, never wakes the database).
     const path = event.cron === AUTOPILOT_CRON ? "/api/internal/autopilot" : "/api/internal/cron";
+    // A closed site skips the 3-hourly maintenance run (it wakes the database); the autopilot doesn't.
+    if (path === "/api/internal/cron" && !(await siteOpen(env))) {
+      console.log(`cron ${event.cron}: skipped, site closed`);
+      return;
+    }
     ctx.waitUntil(
       internal(env, ctx, path, { cron: event.cron }).then(async (res) => {
         console.log(`cron ${event.cron}: ${res.status} ${(await res.text()).slice(0, 200)}`);
