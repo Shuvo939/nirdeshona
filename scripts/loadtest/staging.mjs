@@ -195,6 +195,8 @@ async function cfUp() {
   c.hyperdrive = [{ ...c.hyperdrive[0], binding: "HYPERDRIVE", id: hd.id }];
   c.d1_databases = [{ binding: "NEXT_TAG_CACHE_D1", database_name: TAG_DB, database_id: tag.uuid }];
   c.analytics_engine_datasets = [{ binding: "ANALYTICS", dataset: "nirdeshona_staging_events" }];
+  // Staging is always open: it must not follow production's site switch.
+  delete c.kv_namespaces;
   c.queues = {
     producers: c.queues.producers.map((p) => ({ ...p, queue: p.queue.replace("nirdeshona-", "nirdeshona-staging-") })),
     consumers: c.queues.consumers.map((q) => ({ ...q, queue: q.queue.replace("nirdeshona-", "nirdeshona-staging-"), dead_letter_queue: "nirdeshona-staging-dlq" })),

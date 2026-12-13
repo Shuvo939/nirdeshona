@@ -39,10 +39,10 @@ describe("pruneNextCache", () => {
       "incremental-cache/LIVE/a.cache": 30,
       "incremental-cache/OLD1/a.cache": 20,
       "incremental-cache/OLD1/b.cache": 20,
-      "incremental-cache/OLD2/a.cache": 8,
-      "incremental-cache/RECENT/a.cache": 2,
+      "incremental-cache/OLD2/a.cache": 1.5,
+      "incremental-cache/RECENT/a.cache": 0.5,
       "incremental-cache/MIXED/a.cache": 40,
-      "incremental-cache/MIXED/b.cache": 1,
+      "incremental-cache/MIXED/b.cache": 0.2,
       "other/x": 99,
     });
     const r = await pruneNextCache(b, "LIVE", NOW);

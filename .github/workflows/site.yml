@@ -1,0 +1,50 @@
+name: Site switch
+
+# Opens or closes nirdeshona.com before launch, to save database time (Neon bills while awake).
+# GitHub → Actions → "Site switch" → Run workflow → pick what to do.
+# A closed site answers every page with a 503 "closed for now" page and skips the 3-hourly database
+# cron. A timed opening closes the site again by itself. Deploys still work while it is closed.
+on:
+  workflow_dispatch:
+    inputs:
+      action:
+        description: What to do
+        type: choice
+        default: open for 6 hours
+        options:
+          - open for 2 hours
+          - open for 6 hours
+          - open for 24 hours
+          - open (always)
+          - close
+          - status
+
+concurrency:
+  group: site-switch
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  switch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      ACTION: ${{ inputs.action }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - name: Switch
+        run: |
+          case "$ACTION" in
+            "open for 2 hours")  node scripts/ci/site.mjs open 2 ;;
+            "open for 6 hours")  node scripts/ci/site.mjs open 6 ;;
+            "open for 24 hours") node scripts/ci/site.mjs open 24 ;;
+            "open (always)")     node scripts/ci/site.mjs open ;;
+            "close")             node scripts/ci/site.mjs close ;;
+            *)                   node scripts/ci/site.mjs status ;;
+          esac

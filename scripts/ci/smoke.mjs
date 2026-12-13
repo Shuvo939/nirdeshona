@@ -10,6 +10,17 @@
 import postgres from "postgres";
 
 const SITE = (process.env.SITE_URL ?? "https://nirdeshona.com").replace(/\/$/, "");
+
+// The site switch (.github/workflows/site.yml) may have closed the site: every route then answers
+// 503 {"error":"closed"}. Nothing can be checked, so say so and stop before touching the database.
+{
+  const res = await fetch(SITE + "/api/me", { headers: { "user-agent": "Mozilla/5.0 (compatible; NirdeshonaSmoke/1.0)" } }).catch(() => null);
+  if (res?.status === 503 && (await res.text()).includes('"closed"')) {
+    console.log("::warning::The site is closed by the site switch; smoke test skipped.");
+    process.exit(0);
+  }
+}
+
 const sql = postgres(process.env.DATABASE_URL, { max: 1, prepare: false });
 const failures = [];
 const UA = "Mozilla/5.0 (compatible; NirdeshonaSmoke/1.0; +https://nirdeshona.com)";
