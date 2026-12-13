@@ -37,6 +37,7 @@
     "drizzle-orm": "^0.45.4",
     "html-to-image": "^1.11.13",
     "jspdf": "^4.2.1",
+    "katex": "^0.19.1",
     "lucide-react": "^1.85.0",
     "next": "16.4.6",
     "pdfjs-dist": "6.5.438",
@@ -46,6 +47,7 @@
     "react-dom": "19.3.0",
     "react-markdown": "^10.1.0",
     "remark-gfm": "^4.0.1",
+    "remark-math": "^6.0.0",
     "server-only": "^0.0.1",
     "tailwind-merge": "^3.7.2",
     "zod": "^4.6.7"

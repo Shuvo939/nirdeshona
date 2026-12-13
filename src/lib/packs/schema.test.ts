@@ -52,3 +52,39 @@ describe("question packs", () => {
     expect("errors" in noKey && noKey.errors[0]).toMatch(/answer.*model/);
   });
 });
+
+describe("exam-style packs", () => {
+  it("turns cloze, table, flow and order questions into gap rows", () => {
+    const res = readPack({
+      ...base,
+      version: 2,
+      questions: [
+        { type: "cloze", q: "He is {an|a} honest man. Price is $x_{1}$.", mode: "box", extra: ["the"], each: 0.5 },
+        { type: "table", q: "Fill in the table.", head: ["Who", "What"], rows: [["Rahim", "{farmer}"], ["{Karim}", "teacher"]] },
+        { type: "flow", q: "Flow chart", steps: ["Born in {1971}", "Went to {Dhaka}"] },
+        { type: "order", q: "Rearrange", items: ["one", "two", "three", "four"] },
+      ],
+    });
+    expect("errors" in res).toBe(false);
+    if ("errors" in res) return;
+    expect(res.pack.version).toBe(2);
+    const [cloze, table, flow, order] = res.rows;
+    expect(cloze.stem).toBe("He is [[1]] honest man. Price is $x_{1}$.");
+    expect(cloze.key?.accepted).toEqual(["an||a"]);
+    expect(cloze.display).toEqual({ kind: "cloze", mode: "box", bank: ["an", "the"] });
+    expect(cloze.marks).toBe(0.5);
+    expect(table.display).toEqual({ kind: "table", head: ["Who", "What"], rows: [["Rahim", "[[1]]"], ["[[2]]", "teacher"]] });
+    expect(table.key?.accepted).toEqual(["farmer", "Karim"]);
+    expect(flow.display).toEqual({ kind: "flow", steps: ["Born in [[1]]", "Went to [[2]]"] });
+    expect(order.type).toBe("matching");
+    expect(order.marks).toBe(4);
+    expect(order.display).toEqual({ kind: "order" });
+    expect(order.options.map((o) => o.matchKey)).not.toEqual(["1", "2", "3", "4"]);
+    expect(order.options.map((o) => o.text).sort()).toEqual(["four", "one", "three", "two"]);
+  });
+
+  it("refuses a cloze without gaps", () => {
+    const res = readPack({ ...base, questions: [{ type: "cloze", q: "nothing to fill" }] });
+    expect("errors" in res && res.errors[0]).toMatch(/gaps/);
+  });
+});

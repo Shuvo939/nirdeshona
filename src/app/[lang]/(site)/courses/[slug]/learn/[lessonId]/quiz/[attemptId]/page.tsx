@@ -39,8 +39,8 @@ export default async function CourseQuizPage({ params }: PageProps<"/[lang]/cour
   const view = await getAttemptView(attemptId, user.id);
   if (!view || view.exam.id !== lesson.examId) notFound();
   const t = getDict(lang);
-  const stems = Object.fromEntries(view.questions.map((q) => [q.id, <Markdown key={q.id} className="prose-nd">{q.stem}</Markdown>]));
-  const parents = Object.fromEntries(view.questions.filter((q) => q.parentStem).map((q) => [q.parentId!, <Markdown key={q.parentId!} className="prose-nd">{q.parentStem!}</Markdown>]));
+  const stems = Object.fromEntries(view.questions.map((q) => [q.id, <Markdown key={q.id} className="prose-nd" math>{q.stem}</Markdown>]));
+  const parents = Object.fromEntries(view.questions.filter((q) => q.parentStem).map((q) => [q.parentId!, <Markdown key={q.parentId!} className="prose-nd" math>{q.parentStem!}</Markdown>]));
 
   const strip = (
     <div className="border-b border-border bg-secondary/40">
@@ -78,7 +78,7 @@ export default async function CourseQuizPage({ params }: PageProps<"/[lang]/cour
           locked={view.attempt.layout.locked}
           expiresAt={view.attempt.expiresAt.toISOString()}
           serverNow={view.serverNow}
-          questions={view.questions.map(({ id, type, marks, partLabel, parentId, options, choices, response, timeSpentMs, flagged }) => ({ id, type, marks, partLabel, parentId, options, choices, response, timeSpentMs, flagged }))}
+          questions={view.questions.map(({ id, type, stem, display, marks, partLabel, parentId, options, choices, response, timeSpentMs, flagged }) => ({ id, type, stem, display, marks, partLabel, parentId, options, choices, response, timeSpentMs, flagged }))}
           stems={stems}
           parents={parents}
         />

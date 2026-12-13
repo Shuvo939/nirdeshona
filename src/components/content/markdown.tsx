@@ -1,11 +1,15 @@
 import { Children, isValidElement, type ReactNode } from "react";
 import ReactMarkdown, { defaultUrlTransform, type Components } from "react-markdown";
 import remarkGfm from "remark-gfm";
+import remarkMath from "remark-math";
 
+import { MathTex } from "@/components/content/math";
+import { GapBank, GapSlot } from "@/components/exam/gaps";
 import { QuizBlock, type QuizLabels } from "@/components/exam/quiz-block";
 import { ExerciseEmbed } from "@/components/exercises/embed";
 import type { ExerciseLabels } from "@/components/exercises/types";
 import { colorClass, parseColorHref } from "@/lib/content/colors";
+import { remarkGaps } from "@/lib/content/remark-gaps";
 import { slugger } from "@/lib/content/toc";
 import { EMBED_LINE } from "@/lib/exercises/embed";
 import type { ExercisePayload, Kind } from "@/lib/exercises/model";
@@ -34,8 +38,10 @@ export type EmbedContext = {
 /**
  * Safe Markdown (raw HTML is not rendered). Headings get stable ids for the table of contents.
  * A line `::exercise[slug]` becomes an interactive exercise when `embeds` has it (see RichMarkdown).
+ * `$$…$$` (and `$…$` with `math`, as in questions, where a dollar sign is rarely money) are maths (typeset in the browser, components/content/math.tsx); `[[1]]` is an answer gap
+ * (components/exam/gaps.tsx), printed as "(a) ______" outside an exam.
  */
-export function Markdown({ children, className, embeds }: { children: string; className?: string; embeds?: EmbedContext }) {
+export function Markdown({ children, className, embeds, math = false }: { children: string; className?: string; embeds?: EmbedContext; math?: boolean }) {
   const slug = slugger();
   const heading =
     (Tag: "h1" | "h2" | "h3" | "h4" | "h5" | "h6") =>
@@ -49,7 +55,20 @@ export function Markdown({ children, className, embeds }: { children: string; cl
       );
     };
 
-  const components: Components = {
+  const components: Components & { "nd-gap": (p: { n?: string }) => ReactNode; "nd-bank": () => ReactNode } = {
+    "nd-gap": ({ n }) => <GapSlot n={n ?? "1"} />,
+    "nd-bank": () => <GapBank />,
+    code: ({ className, children: c }) => {
+      const tex = textOf(c);
+      if (className?.includes("math-display")) return <MathTex tex={tex} display />;
+      if (className?.includes("math-inline")) return <MathTex tex={tex} />;
+      return <code className={className}>{c}</code>;
+    },
+    pre: ({ children: c }) => {
+      // Display maths arrives as <pre><code class="math-display">: no code box around it.
+      if (isValidElement<{ className?: string }>(c) && c.props.className?.includes("math-display")) return <>{c}</>;
+      return <pre>{c}</pre>;
+    },
     // Full-width table inside a scroll box: wide tables scroll sideways on phones, narrow ones fill the column.
     table: ({ children: c }) => (
       <div className="nd-table">
@@ -94,7 +113,7 @@ export function Markdown({ children, className, embeds }: { children: string; cl
 
   return (
     <div className={className}>
-      <ReactMarkdown remarkPlugins={[remarkGfm]} components={components} urlTransform={keepTints}>
+      <ReactMarkdown remarkPlugins={[remarkGfm, [remarkMath, { singleDollarTextMath: math }], remarkGaps]} components={components} urlTransform={keepTints}>
         {children}
       </ReactMarkdown>
     </div>

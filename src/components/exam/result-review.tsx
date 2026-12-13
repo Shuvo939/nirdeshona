@@ -10,6 +10,9 @@ import type { Dict } from "@/lib/i18n/dict";
 import { cn } from "@/lib/utils";
 import { openLogin } from "@/components/auth/login-dialog";
 import { openReport } from "@/components/report/report-dialog";
+import { MathText } from "@/components/content/math";
+import type { AnswerResponse } from "@/lib/db/schema";
+import { GapArea, OrderReview, type GapQuestion } from "./gaps";
 
 export type Outcome = "correct" | "partial" | "wrong" | "skipped" | "pending";
 
@@ -37,6 +40,10 @@ export type ReviewItem = {
   othersPct: number | null;
   needsReview: boolean;
   matching: { left: string; picked: string | null; right: string | null }[] | null;
+  /** Gap questions: drawn with the student's answers marked in place. */
+  gap: { q: GapQuestion; response: AnswerResponse | null; right: string[][] } | null;
+  /** Sentences put in order: the student's order and the right one. */
+  order: { options: { id: string; text: string; matchKey: string | null }[]; picked: Record<string, string> | null } | null;
 };
 
 const LETTERS = ["A", "B", "C", "D", "E", "F", "G", "H"];
@@ -119,7 +126,14 @@ export function ResultReview({ items, locale, t, loginHref }: { items: ReviewIte
                   {q.score === null ? "…" : formatNumber(q.score, locale)} / {formatNumber(q.marks, locale)}
                 </span>
               </header>
-              <div className="text-[1.02rem]">{q.stem}</div>
+              {q.gap ? (
+                <div className="text-[1.02rem]">
+                  <GapArea q={q.gap.q} stem={q.stem} value={q.gap.response} bn={bn} t={t.gaps} right={q.gap.right} />
+                </div>
+              ) : (
+                <div className="text-[1.02rem]">{q.stem}</div>
+              )}
+              {q.order && <OrderReview options={q.order.options} picked={q.order.picked} t={t.gaps} />}
 
               {q.matching && (
                 <ul className="mt-4 flex flex-col gap-2 text-sm">
@@ -153,7 +167,7 @@ export function ResultReview({ items, locale, t, loginHref }: { items: ReviewIte
                       >
                         {bn ? BN_LETTERS[i] : LETTERS[i]}
                       </span>
-                      <span className="flex-1">{o.text}</span>
+                      <span className="flex-1"><MathText text={o.text} /></span>
                       {o.isCorrect && <CheckCircle2 className="size-4 shrink-0 text-success" aria-label={t.correct} />}
                       {o.picked && !o.isCorrect && <XCircle className="size-4 shrink-0 text-danger" aria-label={t.wrong} />}
                     </li>

@@ -1,7 +1,8 @@
 {
  "slug": "hsc-english-2nd-grammar-03",
+ "version": 2,
  "title": "HSC English 2nd Paper — Grammar Test 3",
- "description": "Full grammar section (60 marks): articles, prepositions, cloze with box, completing sentences, right forms of verbs, narration, transformation, modifiers, connectors and punctuation. Writing part not included.",
+ "description": "Full grammar section (60 marks), as in the board paper: articles, prepositions, phrases/clauses from a box (drag and drop), completing sentences, right forms of verbs, narration, transformation, modifiers, connectors and punctuation. Writing part not included.",
  "language": "en",
  "level": "hsc",
  "subject": "english",
@@ -17,302 +18,25 @@
  },
  "questions": [
   {
-   "type": "passage",
-   "q": "Fill in the gaps with appropriate articles. Write **x** where no article is needed. (0.5 × 10 = 5)\n\nDr Muhammad Yunus is (a) ______ famous economist. He was born in (b) ______ Chattogram in 1940. He studied (c) ______ economics in (d) ______ USA. He founded (e) ______ Grameen Bank. (f) ______ bank gives small loans to poor women. He is known as (g) ______ father of microcredit. In 2006 he won (h) ______ Nobel Prize for (i) ______ Peace. He is (j) ______ inspiration for young people.",
-   "parts": [
-    {
-     "type": "fill",
-     "q": "Blank (a)",
-     "answer": [
-      "a"
-     ],
-     "marks": 0.5,
-     "label": "a"
-    },
-    {
-     "type": "fill",
-     "q": "Blank (b)",
-     "answer": [
-      "x",
-      "no article",
-      "none",
-      "×"
-     ],
-     "marks": 0.5,
-     "label": "b"
-    },
-    {
-     "type": "fill",
-     "q": "Blank (c)",
-     "answer": [
-      "x",
-      "no article",
-      "none",
-      "×"
-     ],
-     "marks": 0.5,
-     "label": "c"
-    },
-    {
-     "type": "fill",
-     "q": "Blank (d)",
-     "answer": [
-      "the"
-     ],
-     "marks": 0.5,
-     "label": "d"
-    },
-    {
-     "type": "fill",
-     "q": "Blank (e)",
-     "answer": [
-      "the"
-     ],
-     "marks": 0.5,
-     "label": "e"
-    },
-    {
-     "type": "fill",
-     "q": "Blank (f)",
-     "answer": [
-      "The"
-     ],
-     "marks": 0.5,
-     "label": "f"
-    },
-    {
-     "type": "fill",
-     "q": "Blank (g)",
-     "answer": [
-      "the"
-     ],
-     "marks": 0.5,
-     "label": "g"
-    },
-    {
-     "type": "fill",
-     "q": "Blank (h)",
-     "answer": [
-      "the"
-     ],
-     "marks": 0.5,
-     "label": "h"
-    },
-    {
-     "type": "fill",
-     "q": "Blank (i)",
-     "answer": [
-      "x",
-      "no article",
-      "none",
-      "×"
-     ],
-     "marks": 0.5,
-     "label": "i"
-    },
-    {
-     "type": "fill",
-     "q": "Blank (j)",
-     "answer": [
-      "an"
-     ],
-     "marks": 0.5,
-     "label": "j"
-    }
-   ]
+   "type": "cloze",
+   "q": "Fill in the gaps with appropriate articles. Write **x** where no article is needed. (0.5 × 10 = 5)\n\nDr Muhammad Yunus is {a} famous economist. He was born in {x|no article|none} Chattogram in 1940. He studied {x|no article|none} economics in {the} USA. He founded {the} Grameen Bank. {The} bank gives small loans to poor women. He is known as {the} father of microcredit. In 2006 he won {the} Nobel Prize for {x|no article|none} Peace. He is {an} inspiration for young people.",
+   "each": 0.5
   },
   {
-   "type": "passage",
-   "q": "Fill in the gaps with appropriate prepositions. (0.5 × 10 = 5)\n\nI was born (a) ______ 2007. My father is a teacher (b) ______ profession. He is devoted (c) ______ his work. We live (d) ______ Mirpur (e) ______ Dhaka. Our house is close (f) ______ a park. I go there (g) ______ my friends every afternoon. We sit (h) ______ a big banyan tree and talk. We come back home (i) ______ evening. My mother always waits (j) ______ us.",
-   "parts": [
-    {
-     "type": "fill",
-     "q": "Blank (a)",
-     "answer": [
-      "in"
-     ],
-     "marks": 0.5,
-     "label": "a"
-    },
-    {
-     "type": "fill",
-     "q": "Blank (b)",
-     "answer": [
-      "by"
-     ],
-     "marks": 0.5,
-     "label": "b"
-    },
-    {
-     "type": "fill",
-     "q": "Blank (c)",
-     "answer": [
-      "to"
-     ],
-     "marks": 0.5,
-     "label": "c"
-    },
-    {
-     "type": "fill",
-     "q": "Blank (d)",
-     "answer": [
-      "at"
-     ],
-     "marks": 0.5,
-     "label": "d"
-    },
-    {
-     "type": "fill",
-     "q": "Blank (e)",
-     "answer": [
-      "in"
-     ],
-     "marks": 0.5,
-     "label": "e"
-    },
-    {
-     "type": "fill",
-     "q": "Blank (f)",
-     "answer": [
-      "to"
-     ],
-     "marks": 0.5,
-     "label": "f"
-    },
-    {
-     "type": "fill",
-     "q": "Blank (g)",
-     "answer": [
-      "with"
-     ],
-     "marks": 0.5,
-     "label": "g"
-    },
-    {
-     "type": "fill",
-     "q": "Blank (h)",
-     "answer": [
-      "under"
-     ],
-     "marks": 0.5,
-     "label": "h"
-    },
-    {
-     "type": "fill",
-     "q": "Blank (i)",
-     "answer": [
-      "before",
-      "by"
-     ],
-     "marks": 0.5,
-     "label": "i"
-    },
-    {
-     "type": "fill",
-     "q": "Blank (j)",
-     "answer": [
-      "for"
-     ],
-     "marks": 0.5,
-     "label": "j"
-    }
-   ]
+   "type": "cloze",
+   "q": "Fill in the gaps with appropriate prepositions. (0.5 × 10 = 5)\n\nI was born {in} 2007. My father is a teacher {by} profession. He is devoted {to} his work. We live {at} Mirpur {in} Dhaka. Our house is close {to} a park. I go there {with} my friends every afternoon. We sit {under} a big banyan tree and talk. We come back home {before|by} evening. My mother always waits {for} us.",
+   "each": 0.5
   },
   {
-   "type": "passage",
-   "q": "Fill in the gaps with suitable words from the box. Use each word once. (0.5 × 10 = 5)\n\n**Box:** blessings · comfortable · curse · electricity · inventions · life · medical · science · weapons · wonders\n\nWe live in the age of (a) ______. Science has given us many (b) ______. Its (c) ______ have made our life (d) ______. (e) ______ is one of its greatest gifts. (f) ______ science has saved millions of lives. But science is not free from (g) ______. Deadly (h) ______ can destroy human (i) ______ in a moment. If we use it properly, science will bring us (j) ______.",
-   "parts": [
-    {
-     "type": "fill",
-     "q": "Blank (a)",
-     "answer": [
-      "science"
-     ],
-     "marks": 0.5,
-     "label": "a"
-    },
-    {
-     "type": "fill",
-     "q": "Blank (b)",
-     "answer": [
-      "wonders"
-     ],
-     "marks": 0.5,
-     "label": "b"
-    },
-    {
-     "type": "fill",
-     "q": "Blank (c)",
-     "answer": [
-      "inventions"
-     ],
-     "marks": 0.5,
-     "label": "c"
-    },
-    {
-     "type": "fill",
-     "q": "Blank (d)",
-     "answer": [
-      "comfortable"
-     ],
-     "marks": 0.5,
-     "label": "d"
-    },
-    {
-     "type": "fill",
-     "q": "Blank (e)",
-     "answer": [
-      "Electricity"
-     ],
-     "marks": 0.5,
-     "label": "e"
-    },
-    {
-     "type": "fill",
-     "q": "Blank (f)",
-     "answer": [
-      "Medical"
-     ],
-     "marks": 0.5,
-     "label": "f"
-    },
-    {
-     "type": "fill",
-     "q": "Blank (g)",
-     "answer": [
-      "curse"
-     ],
-     "marks": 0.5,
-     "label": "g"
-    },
-    {
-     "type": "fill",
-     "q": "Blank (h)",
-     "answer": [
-      "weapons"
-     ],
-     "marks": 0.5,
-     "label": "h"
-    },
-    {
-     "type": "fill",
-     "q": "Blank (i)",
-     "answer": [
-      "life"
-     ],
-     "marks": 0.5,
-     "label": "i"
-    },
-    {
-     "type": "fill",
-     "q": "Blank (j)",
-     "answer": [
-      "blessings"
-     ],
-     "marks": 0.5,
-     "label": "j"
-    }
-   ]
+   "type": "cloze",
+   "mode": "drag",
+   "q": "Complete the text with suitable phrases or clauses from the box. There are more phrases/clauses than necessary. (0.5 × 10 = 5)\n\n[[box]]\n\nThe Language Movement of 1952 {is a glorious chapter} in our history. The Pakistani rulers {wanted to impose Urdu} as the only state language. The students of Dhaka University {protested against this decision}. On 21 February 1952, they {brought out a procession} {in spite of Section 144}. The police {opened fire on them}. Salam, Barkat, Rafiq and Jabbar {were among those killed}. {Thanks to their sacrifice}, Bangla got the status of a state language. Now {the whole world observes} the day as International Mother Language Day {to honour the martyrs}.",
+   "extra": [
+    "as soon as the rain stopped",
+    "who was very rich",
+    "would have been happy"
+   ],
+   "each": 0.5
   },
   {
    "type": "passage",
@@ -320,8 +44,8 @@
    "parts": [
     {
      "type": "grammar",
-     "q": "The more you read, ______.",
-     "model": "The more you read, the more you learn.",
+     "q": "The more you read, [[1]]",
+     "model": "the more you learn.",
      "points": [
       "grammatically correct",
       "meaningful completion"
@@ -331,8 +55,8 @@
     },
     {
      "type": "grammar",
-     "q": "It is no use ______.",
-     "model": "It is no use crying over spilt milk.",
+     "q": "It is no use [[1]]",
+     "model": "crying over spilt milk.",
      "points": [
       "grammatically correct",
       "meaningful completion"
@@ -342,8 +66,8 @@
     },
     {
      "type": "grammar",
-     "q": "I am looking forward to ______.",
-     "model": "I am looking forward to meeting you.",
+     "q": "I am looking forward to [[1]]",
+     "model": "meeting you.",
      "points": [
       "grammatically correct",
       "meaningful completion"
@@ -353,8 +77,8 @@
     },
     {
      "type": "grammar",
-     "q": "He looks as though ______.",
-     "model": "He looks as though he had seen a ghost.",
+     "q": "He looks as though [[1]]",
+     "model": "he had seen a ghost.",
      "points": [
       "grammatically correct",
       "meaningful completion"
@@ -364,8 +88,8 @@
     },
     {
      "type": "grammar",
-     "q": "You had better ______.",
-     "model": "You had better see a doctor.",
+     "q": "You had better [[1]]",
+     "model": "see a doctor.",
      "points": [
       "grammatically correct",
       "meaningful completion"
@@ -375,8 +99,8 @@
     },
     {
      "type": "grammar",
-     "q": "No other boy in the class ______.",
-     "model": "No other boy in the class is as tall as Rafi.",
+     "q": "No other boy in the class [[1]]",
+     "model": "is as tall as Rafi.",
      "points": [
       "grammatically correct",
       "meaningful completion"
@@ -386,8 +110,8 @@
     },
     {
      "type": "grammar",
-     "q": "Spare the rod and ______.",
-     "model": "Spare the rod and spoil the child.",
+     "q": "Spare the rod and [[1]]",
+     "model": "spoil the child.",
      "points": [
       "grammatically correct",
       "meaningful completion"
@@ -397,8 +121,8 @@
     },
     {
      "type": "grammar",
-     "q": "Though he tried his best, ______.",
-     "model": "Though he tried his best, he could not win the race.",
+     "q": "Though he tried his best, [[1]]",
+     "model": "he could not win the race.",
      "points": [
       "grammatically correct",
       "meaningful completion"
@@ -408,8 +132,8 @@
     },
     {
      "type": "grammar",
-     "q": "He was so tired that ______.",
-     "model": "He was so tired that he could not walk any more.",
+     "q": "He was so tired that [[1]]",
+     "model": "he could not walk any more.",
      "points": [
       "grammatically correct",
       "meaningful completion"
@@ -419,8 +143,8 @@
     },
     {
      "type": "grammar",
-     "q": "Make hay while ______.",
-     "model": "Make hay while the sun shines.",
+     "q": "Make hay while [[1]]",
+     "model": "the sun shines.",
      "points": [
       "grammatically correct",
       "meaningful completion"
@@ -431,102 +155,9 @@
    ]
   },
   {
-   "type": "passage",
-   "q": "Fill in the gaps with the right forms of the verbs in brackets. (1 × 10 = 10)\n\nThe Liberation War (a) ______ (begin) on 26 March 1971. The Pakistani army (b) ______ (attack) the unarmed people of Dhaka on the night of 25 March. People of all classes (c) ______ (join) the war. After nine months of fighting, Bangladesh (d) ______ (become) independent on 16 December. We will never (e) ______ (forget) the sacrifice of the martyrs. We (f) ______ (be) proud of the freedom fighters. Every year we (g) ______ (observe) Victory Day with due respect. The new generation (h) ______ (know) the true history. If they (i) ______ (know) it, they will love the country more. The spirit of 1971 (j) ______ (be) our inspiration.",
-   "parts": [
-    {
-     "type": "fill",
-     "q": "Blank (a) — begin",
-     "answer": [
-      "began"
-     ],
-     "marks": 1,
-     "label": "a"
-    },
-    {
-     "type": "fill",
-     "q": "Blank (b) — attack",
-     "answer": [
-      "attacked"
-     ],
-     "marks": 1,
-     "label": "b"
-    },
-    {
-     "type": "fill",
-     "q": "Blank (c) — join",
-     "answer": [
-      "joined"
-     ],
-     "marks": 1,
-     "label": "c"
-    },
-    {
-     "type": "fill",
-     "q": "Blank (d) — become",
-     "answer": [
-      "became"
-     ],
-     "marks": 1,
-     "label": "d"
-    },
-    {
-     "type": "fill",
-     "q": "Blank (e) — forget",
-     "answer": [
-      "forget"
-     ],
-     "marks": 1,
-     "label": "e"
-    },
-    {
-     "type": "fill",
-     "q": "Blank (f) — be",
-     "answer": [
-      "are"
-     ],
-     "marks": 1,
-     "label": "f"
-    },
-    {
-     "type": "fill",
-     "q": "Blank (g) — observe",
-     "answer": [
-      "observe"
-     ],
-     "marks": 1,
-     "label": "g"
-    },
-    {
-     "type": "fill",
-     "q": "Blank (h) — know",
-     "answer": [
-      "should know",
-      "must know",
-      "should learn"
-     ],
-     "marks": 1,
-     "label": "h"
-    },
-    {
-     "type": "fill",
-     "q": "Blank (i) — know",
-     "answer": [
-      "know"
-     ],
-     "marks": 1,
-     "label": "i"
-    },
-    {
-     "type": "fill",
-     "q": "Blank (j) — be",
-     "answer": [
-      "is"
-     ],
-     "marks": 1,
-     "label": "j"
-    }
-   ]
+   "type": "cloze",
+   "q": "Fill in the gaps with the right forms of the verbs in brackets. (1 × 10 = 10)\n\nThe Liberation War {began} (begin) on 26 March 1971. The Pakistani army {attacked} (attack) the unarmed people of Dhaka on the night of 25 March. People of all classes {joined} (join) the war. After nine months of fighting, Bangladesh {became} (become) independent on 16 December. We will never {forget} (forget) the sacrifice of the martyrs. We {are} (be) proud of the freedom fighters. Every year we {observe} (observe) Victory Day with due respect. The new generation {should know|must know|should learn} (know) the true history. If they {know} (know) it, they will love the country more. The spirit of 1971 {is} (be) our inspiration.",
+   "each": 1
   },
   {
    "type": "written",
@@ -603,177 +234,94 @@
   },
   {
    "type": "passage",
-   "q": "Use modifiers as directed in the blanks. (1 × 5 = 5)\n\nTime is (a) ______ (use an adverb) valuable. It waits for (b) ______ (use a pronoun). A (c) ______ (use an adjective) man never wastes time. He knows that (d) ______ (use an adjective) time never returns. So we should make (e) ______ (use an article and a superlative or adjective) use of time.",
+   "q": "Use modifiers as directed in the blanks. (1 × 5 = 5)",
    "parts": [
     {
      "type": "grammar",
-     "q": "Blank (a) — use an adverb",
+     "q": "Time is [[1]] valuable. *(use an adverb)*",
      "answer": [
       "very",
       "extremely",
       "most"
      ],
      "model": "very",
+     "points": [
+      "use an adverb",
+      "fits the sentence"
+     ],
      "marks": 1,
      "label": "a"
     },
     {
      "type": "grammar",
-     "q": "Blank (b) — use a pronoun",
+     "q": "It waits for [[1]]. *(use a pronoun)*",
      "answer": [
       "none",
       "no one",
       "nobody"
      ],
      "model": "none",
+     "points": [
+      "use a pronoun",
+      "fits the sentence"
+     ],
      "marks": 1,
      "label": "b"
     },
     {
      "type": "grammar",
-     "q": "Blank (c) — use an adjective",
+     "q": "A [[1]] man never wastes time. *(use an adjective)*",
      "answer": [
       "wise",
       "sensible",
       "clever"
      ],
      "model": "wise",
+     "points": [
+      "use an adjective",
+      "fits the sentence"
+     ],
      "marks": 1,
      "label": "c"
     },
     {
      "type": "grammar",
-     "q": "Blank (d) — use an adjective",
+     "q": "He knows that [[1]] time never returns. *(use an adjective)*",
      "answer": [
       "lost",
       "wasted",
       "past"
      ],
      "model": "lost",
+     "points": [
+      "use an adjective",
+      "fits the sentence"
+     ],
      "marks": 1,
      "label": "d"
     },
     {
      "type": "grammar",
-     "q": "Blank (e) — use an article and a superlative or adjective",
+     "q": "So we should make [[1]] use of time. *(use an article and a superlative or adjective)*",
      "answer": [
       "the best",
       "proper",
       "good"
      ],
      "model": "the best",
+     "points": [
+      "use an article and a superlative or adjective",
+      "fits the sentence"
+     ],
      "marks": 1,
      "label": "e"
     }
    ]
   },
   {
-   "type": "passage",
-   "q": "Fill in the gaps with suitable connectors. (0.5 × 10 = 5)\n\nSmoking is a bad habit. (a) ______ many people smoke. They know it is harmful, (b) ______ they cannot give it up (c) ______ they are addicted. (d) ______, smoking causes cancer. (e) ______, it pollutes the air. (f) ______, smoking in public places is banned. (g) ______, the law is not always followed. (h) ______ people are aware, they will stop smoking. (i) ______ the law is enforced, nothing will change. (j) ______, we should say no to smoking.",
-   "parts": [
-    {
-     "type": "fill",
-     "q": "Blank (a)",
-     "answer": [
-      "Yet",
-      "Still",
-      "But"
-     ],
-     "marks": 0.5,
-     "label": "a"
-    },
-    {
-     "type": "fill",
-     "q": "Blank (b)",
-     "answer": [
-      "but"
-     ],
-     "marks": 0.5,
-     "label": "b"
-    },
-    {
-     "type": "fill",
-     "q": "Blank (c)",
-     "answer": [
-      "because",
-      "as",
-      "since"
-     ],
-     "marks": 0.5,
-     "label": "c"
-    },
-    {
-     "type": "fill",
-     "q": "Blank (d)",
-     "answer": [
-      "In fact",
-      "Indeed"
-     ],
-     "marks": 0.5,
-     "label": "d"
-    },
-    {
-     "type": "fill",
-     "q": "Blank (e)",
-     "answer": [
-      "Moreover",
-      "Besides",
-      "Furthermore"
-     ],
-     "marks": 0.5,
-     "label": "e"
-    },
-    {
-     "type": "fill",
-     "q": "Blank (f)",
-     "answer": [
-      "Therefore",
-      "So",
-      "Hence"
-     ],
-     "marks": 0.5,
-     "label": "f"
-    },
-    {
-     "type": "fill",
-     "q": "Blank (g)",
-     "answer": [
-      "However",
-      "But"
-     ],
-     "marks": 0.5,
-     "label": "g"
-    },
-    {
-     "type": "fill",
-     "q": "Blank (h)",
-     "answer": [
-      "If"
-     ],
-     "marks": 0.5,
-     "label": "h"
-    },
-    {
-     "type": "fill",
-     "q": "Blank (i)",
-     "answer": [
-      "Unless"
-     ],
-     "marks": 0.5,
-     "label": "i"
-    },
-    {
-     "type": "fill",
-     "q": "Blank (j)",
-     "answer": [
-      "In conclusion",
-      "To conclude",
-      "In short"
-     ],
-     "marks": 0.5,
-     "label": "j"
-    }
-   ]
+   "type": "cloze",
+   "q": "Fill in the gaps with suitable connectors. (0.5 × 10 = 5)\n\nSmoking is a bad habit. {Yet|Still|But} many people smoke. They know it is harmful, {but} they cannot give it up {because|as|since} they are addicted. {In fact|Indeed}, smoking causes cancer. {Moreover|Besides|Furthermore}, it pollutes the air. {Therefore|So|Hence}, smoking in public places is banned. {However|But}, the law is not always followed. {If} people are aware, they will stop smoking. {Unless} the law is enforced, nothing will change. {In conclusion|To conclude|In short}, we should say no to smoking.",
+   "each": 0.5
   },
   {
    "type": "written",

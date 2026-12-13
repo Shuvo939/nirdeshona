@@ -1,7 +1,8 @@
 {
  "slug": "hsc-english-1st-reading-03",
+ "version": 2,
  "title": "HSC English 1st Paper — Reading Test 3 (Human Rights)",
- "description": "Full reading section (50 marks): seen passage with MCQ and open questions, information transfer, summary, two cloze tests and rearranging. Writing part not included. Theme: Human Rights.",
+ "description": "Full reading section (50 marks), as in the board paper: seen passage with MCQ and open questions, information transfer (table), summary, cloze with clues (word box), cloze without clues and rearranging. Writing part not included. Theme: Human Rights.",
  "language": "en",
  "level": "hsc",
  "subject": "english",
@@ -134,59 +135,38 @@
   },
   {
    "type": "passage",
-   "q": "Read the passage. Complete the table with information from it (1 × 5 = 5), then write a summary (10).\n\nBegum Rokeya Sakhawat Hossain was born in 1880 in the village of Pairaband in Rangpur. At that time girls in Muslim families were not allowed to go to school, so she learnt English and Bangla secretly at night with the help of her elder brother. After her marriage, her husband encouraged her to write and to work for women's education.\n\nIn 1909 she founded a school for girls in Bhagalpur, which she later moved to Kolkata as the Sakhawat Memorial Girls' School. She also wrote several famous books, including 'Sultana's Dream' and 'Abarodhbasini', in which she criticised the confinement of women. She died on 9 December 1932. Today 9 December is observed as Rokeya Day, and she is honoured as the pioneer of women's awakening in Bengal.",
+   "q": "Read the passage and do the tasks that follow.\n\nBegum Rokeya Sakhawat Hossain was born in 1880 in the village of Pairaband in Rangpur. At that time girls in Muslim families were not allowed to go to school, so she learnt English and Bangla secretly at night with the help of her elder brother. After her marriage, her husband encouraged her to write and to work for women's education.\n\nIn 1909 she founded a school for girls in Bhagalpur, which she later moved to Kolkata as the Sakhawat Memorial Girls' School. She also wrote several famous books, including 'Sultana's Dream' and 'Abarodhbasini', in which she criticised the confinement of women. She died on 9 December 1932. Today 9 December is observed as Rokeya Day, and she is honoured as the pioneer of women's awakening in Bengal.",
    "parts": [
     {
-     "type": "short",
-     "q": "Information table — Year of birth:",
-     "answer": [
-      "1880"
+     "type": "table",
+     "q": "Complete the table with information from the passage. (1 × 5 = 5)",
+     "head": [
+      "Topic",
+      "Information"
      ],
-     "model": "1880",
-     "marks": 1
-    },
-    {
-     "type": "short",
-     "q": "Information table — How she learnt English and Bangla:",
-     "answer": [
-      "secretly at night",
-      "secretly at night with her elder brother's help",
-      "with the help of her elder brother"
+     "rows": [
+      [
+       "Year of birth",
+       "{1880}"
+      ],
+      [
+       "How she learnt English and Bangla",
+       "{secretly at night|secretly at night with her elder brother's help|with the help of her elder brother}"
+      ],
+      [
+       "School she founded in 1909, later named",
+       "{Sakhawat Memorial Girls' School|Sakhawat Memorial Girls School}"
+      ],
+      [
+       "A famous book she wrote",
+       "{Sultana's Dream|Abarodhbasini|Sultanas Dream}"
+      ],
+      [
+       "Day observed in her honour",
+       "{9 December|Rokeya Day|9 December (Rokeya Day)}"
+      ]
      ],
-     "model": "secretly at night",
-     "marks": 1
-    },
-    {
-     "type": "short",
-     "q": "Information table — School she founded in 1909, later named:",
-     "answer": [
-      "Sakhawat Memorial Girls' School",
-      "Sakhawat Memorial Girls School"
-     ],
-     "model": "Sakhawat Memorial Girls' School",
-     "marks": 1
-    },
-    {
-     "type": "short",
-     "q": "Information table — A famous book she wrote:",
-     "answer": [
-      "Sultana's Dream",
-      "Abarodhbasini",
-      "Sultanas Dream"
-     ],
-     "model": "Sultana's Dream",
-     "marks": 1
-    },
-    {
-     "type": "short",
-     "q": "Information table — Day observed in her honour:",
-     "answer": [
-      "9 December",
-      "Rokeya Day",
-      "9 December (Rokeya Day)"
-     ],
-     "model": "9 December",
-     "marks": 1
+     "each": 1
     },
     {
      "type": "written",
@@ -203,250 +183,35 @@
    ]
   },
   {
-   "type": "passage",
-   "q": "Fill in the gaps with suitable words from the box. Use each word once. (0.5 × 10 = 5)\n\n**Box:** accidents · aware · careless · drivers · licence · lives · roads · rules · speed · traffic\n\nRoad (a) ______ have become a daily affair in our country. Every day many (b) ______ are lost on the (c) ______. Most accidents happen because (d) ______ are (e) ______ and run at high (f) ______. Many of them drive without a valid (g) ______. Pedestrians also do not obey the (h) ______ (i) ______. Both drivers and passengers should be (j) ______ to make roads safe.",
-   "parts": [
-    {
-     "type": "fill",
-     "q": "Blank (a)",
-     "answer": [
-      "accidents"
-     ],
-     "marks": 0.5,
-     "label": "a"
-    },
-    {
-     "type": "fill",
-     "q": "Blank (b)",
-     "answer": [
-      "lives"
-     ],
-     "marks": 0.5,
-     "label": "b"
-    },
-    {
-     "type": "fill",
-     "q": "Blank (c)",
-     "answer": [
-      "roads"
-     ],
-     "marks": 0.5,
-     "label": "c"
-    },
-    {
-     "type": "fill",
-     "q": "Blank (d)",
-     "answer": [
-      "drivers"
-     ],
-     "marks": 0.5,
-     "label": "d"
-    },
-    {
-     "type": "fill",
-     "q": "Blank (e)",
-     "answer": [
-      "careless"
-     ],
-     "marks": 0.5,
-     "label": "e"
-    },
-    {
-     "type": "fill",
-     "q": "Blank (f)",
-     "answer": [
-      "speed"
-     ],
-     "marks": 0.5,
-     "label": "f"
-    },
-    {
-     "type": "fill",
-     "q": "Blank (g)",
-     "answer": [
-      "licence"
-     ],
-     "marks": 0.5,
-     "label": "g"
-    },
-    {
-     "type": "fill",
-     "q": "Blank (h)",
-     "answer": [
-      "traffic"
-     ],
-     "marks": 0.5,
-     "label": "h"
-    },
-    {
-     "type": "fill",
-     "q": "Blank (i)",
-     "answer": [
-      "rules"
-     ],
-     "marks": 0.5,
-     "label": "i"
-    },
-    {
-     "type": "fill",
-     "q": "Blank (j)",
-     "answer": [
-      "aware"
-     ],
-     "marks": 0.5,
-     "label": "j"
-    }
-   ]
+   "type": "cloze",
+   "mode": "box",
+   "q": "Fill in the gaps with suitable words from the box. There are more words than necessary. (0.5 × 10 = 5)\n\n[[box]]\n\nRoad {accidents} have become a daily affair in our country. Every day many {lives} are lost on the {roads}. Most accidents happen because {drivers} are {careless} and run at high {speed}. Many of them drive without a valid {licence}. Pedestrians also do not obey the {traffic} {rules}. Both drivers and passengers should be {aware} to make roads safe.",
+   "extra": [
+    "beautiful",
+    "although"
+   ],
+   "each": 0.5
   },
   {
-   "type": "passage",
-   "q": "Fill in the gaps with a suitable word. (0.5 × 10 = 5)\n\nHonesty is (a) ______ best policy. An honest man is loved (b) ______ respected by all. He (c) ______ tells lies or cheats (d) ______. Even if he is poor, he lives (e) ______ happy and peaceful life. A dishonest man may become rich (f) ______ a short time, but he (g) ______ gain people's trust. So we should (h) ______ honesty from our (i) ______ and (j) ______ it all our life.",
-   "parts": [
-    {
-     "type": "fill",
-     "q": "Blank (a)",
-     "answer": [
-      "the"
-     ],
-     "marks": 0.5,
-     "label": "a"
-    },
-    {
-     "type": "fill",
-     "q": "Blank (b)",
-     "answer": [
-      "and",
-      "by"
-     ],
-     "marks": 0.5,
-     "label": "b"
-    },
-    {
-     "type": "fill",
-     "q": "Blank (c)",
-     "answer": [
-      "never",
-      "does not"
-     ],
-     "marks": 0.5,
-     "label": "c"
-    },
-    {
-     "type": "fill",
-     "q": "Blank (d)",
-     "answer": [
-      "others",
-      "anyone"
-     ],
-     "marks": 0.5,
-     "label": "d"
-    },
-    {
-     "type": "fill",
-     "q": "Blank (e)",
-     "answer": [
-      "a"
-     ],
-     "marks": 0.5,
-     "label": "e"
-    },
-    {
-     "type": "fill",
-     "q": "Blank (f)",
-     "answer": [
-      "for"
-     ],
-     "marks": 0.5,
-     "label": "f"
-    },
-    {
-     "type": "fill",
-     "q": "Blank (g)",
-     "answer": [
-      "cannot",
-      "can't"
-     ],
-     "marks": 0.5,
-     "label": "g"
-    },
-    {
-     "type": "fill",
-     "q": "Blank (h)",
-     "answer": [
-      "practise",
-      "practice",
-      "learn"
-     ],
-     "marks": 0.5,
-     "label": "h"
-    },
-    {
-     "type": "fill",
-     "q": "Blank (i)",
-     "answer": [
-      "childhood",
-      "boyhood"
-     ],
-     "marks": 0.5,
-     "label": "i"
-    },
-    {
-     "type": "fill",
-     "q": "Blank (j)",
-     "answer": [
-      "follow",
-      "practise",
-      "practice"
-     ],
-     "marks": 0.5,
-     "label": "j"
-    }
-   ]
+   "type": "cloze",
+   "mode": "type",
+   "q": "Fill in the gaps with suitable words. (0.5 × 10 = 5)\n\nHonesty is {the} best policy. An honest man is loved {and|by} respected by all. He {never|does not} tells lies or cheats {others|anyone}. Even if he is poor, he lives {a} happy and peaceful life. A dishonest man may become rich {for} a short time, but he {cannot|can't} gain people's trust. So we should {practise|practice|learn} honesty from our {childhood|boyhood} and {follow|practise|practice} it all our life.",
+   "each": 0.5
   },
   {
-   "type": "matching",
-   "q": "Rearrange the following sentences in their proper order to make a meaningful story. Give each sentence its position (1 = first).",
-   "pairs": [
-    [
-     "(i) He promised to help the lion one day.",
-     "5"
-    ],
-    [
-     "(ii) Some days later the lion was caught in a hunter's net.",
-     "7"
-    ],
-    [
-     "(iii) A little mouse began to run up and down on his body.",
-     "2"
-    ],
-    [
-     "(iv) Hearing the roar, the mouse came and cut the net with his sharp teeth.",
-     "9"
-    ],
-    [
-     "(v) He roared loudly but could not get out.",
-     "8"
-    ],
-    [
-     "(vi) Thus the little mouse saved the life of the mighty lion.",
-     "10"
-    ],
-    [
-     "(vii) Once a lion was sleeping in a forest.",
-     "1"
-    ],
-    [
-     "(viii) The mouse begged the lion to let him go.",
-     "4"
-    ],
-    [
-     "(ix) The lion laughed but set him free.",
-     "6"
-    ],
-    [
-     "(x) The lion woke up and caught the mouse with his paw.",
-     "3"
-    ]
+   "type": "order",
+   "q": "Rearrange the following sentences in their proper order to make a meaningful story. (1 × 10 = 10)",
+   "items": [
+    "Once a lion was sleeping in a forest.",
+    "A little mouse began to run up and down on his body.",
+    "The lion woke up and caught the mouse with his paw.",
+    "The mouse begged the lion to let him go.",
+    "He promised to help the lion one day.",
+    "The lion laughed but set him free.",
+    "Some days later the lion was caught in a hunter's net.",
+    "He roared loudly but could not get out.",
+    "Hearing the roar, the mouse came and cut the net with his sharp teeth.",
+    "Thus the little mouse saved the life of the mighty lion."
    ],
    "marks": 10
   }

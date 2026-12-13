@@ -1,7 +1,8 @@
 {
  "slug": "hsc-english-2nd-grammar-02",
+ "version": 2,
  "title": "HSC English 2nd Paper — Grammar Test 2",
- "description": "Full grammar section (60 marks): articles, prepositions, cloze with box, completing sentences, right forms of verbs, narration, transformation, modifiers, connectors and punctuation. Writing part not included.",
+ "description": "Full grammar section (60 marks), as in the board paper: articles, prepositions, phrases/clauses from a box (drag and drop), completing sentences, right forms of verbs, narration, transformation, modifiers, connectors and punctuation. Writing part not included.",
  "language": "en",
  "level": "hsc",
  "subject": "english",
@@ -17,299 +18,25 @@
  },
  "questions": [
   {
-   "type": "passage",
-   "q": "Fill in the gaps with appropriate articles. Write **x** where no article is needed. (0.5 × 10 = 5)\n\n(a) ______ Padma is (b) ______ big river. Many people cross it every day by (c) ______ boat. (d) ______ accident may happen at any time during (e) ______ rainy season. Last year (f) ______ launch capsized in (g) ______ middle of the river. (h) ______ hour later the rescue team arrived. (i) ______ passengers who could swim saved themselves. It was (j) ______ terrible accident.",
-   "parts": [
-    {
-     "type": "fill",
-     "q": "Blank (a)",
-     "answer": [
-      "The"
-     ],
-     "marks": 0.5,
-     "label": "a"
-    },
-    {
-     "type": "fill",
-     "q": "Blank (b)",
-     "answer": [
-      "a"
-     ],
-     "marks": 0.5,
-     "label": "b"
-    },
-    {
-     "type": "fill",
-     "q": "Blank (c)",
-     "answer": [
-      "x",
-      "no article",
-      "none",
-      "×"
-     ],
-     "marks": 0.5,
-     "label": "c"
-    },
-    {
-     "type": "fill",
-     "q": "Blank (d)",
-     "answer": [
-      "An"
-     ],
-     "marks": 0.5,
-     "label": "d"
-    },
-    {
-     "type": "fill",
-     "q": "Blank (e)",
-     "answer": [
-      "the"
-     ],
-     "marks": 0.5,
-     "label": "e"
-    },
-    {
-     "type": "fill",
-     "q": "Blank (f)",
-     "answer": [
-      "a"
-     ],
-     "marks": 0.5,
-     "label": "f"
-    },
-    {
-     "type": "fill",
-     "q": "Blank (g)",
-     "answer": [
-      "the"
-     ],
-     "marks": 0.5,
-     "label": "g"
-    },
-    {
-     "type": "fill",
-     "q": "Blank (h)",
-     "answer": [
-      "An"
-     ],
-     "marks": 0.5,
-     "label": "h"
-    },
-    {
-     "type": "fill",
-     "q": "Blank (i)",
-     "answer": [
-      "The"
-     ],
-     "marks": 0.5,
-     "label": "i"
-    },
-    {
-     "type": "fill",
-     "q": "Blank (j)",
-     "answer": [
-      "a"
-     ],
-     "marks": 0.5,
-     "label": "j"
-    }
-   ]
+   "type": "cloze",
+   "q": "Fill in the gaps with appropriate articles. Write **x** where no article is needed. (0.5 × 10 = 5)\n\n{The} Padma is {a} big river. Many people cross it every day by {x|no article|none} boat. {An} accident may happen at any time during {the} rainy season. Last year {a} launch capsized in {the} middle of the river. {An} hour later the rescue team arrived. {The} passengers who could swim saved themselves. It was {a} terrible accident.",
+   "each": 0.5
   },
   {
-   "type": "passage",
-   "q": "Fill in the gaps with appropriate prepositions. (0.5 × 10 = 5)\n\nMr Hasan is (a) ______ charge of the office. He comes to the office (b) ______ car. He usually arrives (c) ______ nine o'clock (d) ______ the morning. He works (e) ______ eight hours a day. He is kind (f) ______ his staff. He has no objection (g) ______ working late. He is popular (h) ______ everyone. He is also interested (i) ______ sports. He plays cricket (j) ______ Fridays.",
-   "parts": [
-    {
-     "type": "fill",
-     "q": "Blank (a)",
-     "answer": [
-      "in"
-     ],
-     "marks": 0.5,
-     "label": "a"
-    },
-    {
-     "type": "fill",
-     "q": "Blank (b)",
-     "answer": [
-      "by"
-     ],
-     "marks": 0.5,
-     "label": "b"
-    },
-    {
-     "type": "fill",
-     "q": "Blank (c)",
-     "answer": [
-      "at",
-      "before"
-     ],
-     "marks": 0.5,
-     "label": "c"
-    },
-    {
-     "type": "fill",
-     "q": "Blank (d)",
-     "answer": [
-      "in"
-     ],
-     "marks": 0.5,
-     "label": "d"
-    },
-    {
-     "type": "fill",
-     "q": "Blank (e)",
-     "answer": [
-      "for",
-      "till",
-      "until"
-     ],
-     "marks": 0.5,
-     "label": "e"
-    },
-    {
-     "type": "fill",
-     "q": "Blank (f)",
-     "answer": [
-      "to"
-     ],
-     "marks": 0.5,
-     "label": "f"
-    },
-    {
-     "type": "fill",
-     "q": "Blank (g)",
-     "answer": [
-      "to"
-     ],
-     "marks": 0.5,
-     "label": "g"
-    },
-    {
-     "type": "fill",
-     "q": "Blank (h)",
-     "answer": [
-      "among",
-      "with"
-     ],
-     "marks": 0.5,
-     "label": "h"
-    },
-    {
-     "type": "fill",
-     "q": "Blank (i)",
-     "answer": [
-      "in"
-     ],
-     "marks": 0.5,
-     "label": "i"
-    },
-    {
-     "type": "fill",
-     "q": "Blank (j)",
-     "answer": [
-      "on"
-     ],
-     "marks": 0.5,
-     "label": "j"
-    }
-   ]
+   "type": "cloze",
+   "q": "Fill in the gaps with appropriate prepositions. (0.5 × 10 = 5)\n\nMr Hasan is {in} charge of the office. He comes to the office {by} car. He usually arrives {at|before} nine o'clock {in} the morning. He works {for|till|until} eight hours a day. He is kind {to} his staff. He has no objection {to} working late. He is popular {among|with} everyone. He is also interested {in} sports. He plays cricket {on} Fridays.",
+   "each": 0.5
   },
   {
-   "type": "passage",
-   "q": "Fill in the gaps with suitable words from the box. Use each word once. (0.5 × 10 = 5)\n\n**Box:** backbone · development · educated · illiteracy · knowledge · learning · light · nation · progress · teachers\n\nEducation is the (a) ______ of a (b) ______. No nation can make (c) ______ without education. An (d) ______ person can understand his rights and duties. Education spreads the (e) ______ of (f) ______. (g) ______ is a curse for the country and a barrier to (h) ______. Good (i) ______ make (j) ______ easy and pleasant.",
-   "parts": [
-    {
-     "type": "fill",
-     "q": "Blank (a)",
-     "answer": [
-      "backbone"
-     ],
-     "marks": 0.5,
-     "label": "a"
-    },
-    {
-     "type": "fill",
-     "q": "Blank (b)",
-     "answer": [
-      "nation"
-     ],
-     "marks": 0.5,
-     "label": "b"
-    },
-    {
-     "type": "fill",
-     "q": "Blank (c)",
-     "answer": [
-      "progress"
-     ],
-     "marks": 0.5,
-     "label": "c"
-    },
-    {
-     "type": "fill",
-     "q": "Blank (d)",
-     "answer": [
-      "educated"
-     ],
-     "marks": 0.5,
-     "label": "d"
-    },
-    {
-     "type": "fill",
-     "q": "Blank (e)",
-     "answer": [
-      "light"
-     ],
-     "marks": 0.5,
-     "label": "e"
-    },
-    {
-     "type": "fill",
-     "q": "Blank (f)",
-     "answer": [
-      "knowledge"
-     ],
-     "marks": 0.5,
-     "label": "f"
-    },
-    {
-     "type": "fill",
-     "q": "Blank (g)",
-     "answer": [
-      "Illiteracy"
-     ],
-     "marks": 0.5,
-     "label": "g"
-    },
-    {
-     "type": "fill",
-     "q": "Blank (h)",
-     "answer": [
-      "development"
-     ],
-     "marks": 0.5,
-     "label": "h"
-    },
-    {
-     "type": "fill",
-     "q": "Blank (i)",
-     "answer": [
-      "teachers"
-     ],
-     "marks": 0.5,
-     "label": "i"
-    },
-    {
-     "type": "fill",
-     "q": "Blank (j)",
-     "answer": [
-      "learning"
-     ],
-     "marks": 0.5,
-     "label": "j"
-    }
-   ]
+   "type": "cloze",
+   "mode": "drag",
+   "q": "Complete the text with suitable phrases or clauses from the box. There are more phrases/clauses than necessary. (0.5 × 10 = 5)\n\n[[box]]\n\nScience has {changed our way of living}. {With the help of the internet}, we can talk to anyone in the world within seconds. Students can {attend online classes} from home. Farmers {get information about} weather and crop prices on their mobile phones. {Not only in cities but also in villages}, people now enjoy digital services. However, {too much use of technology} can make us lazy. Many teenagers {spend hours on social media} instead of reading. We should {use technology wisely} {so that it brings} more benefit {than harm}.",
+   "extra": [
+    "who lives in Dhaka",
+    "because of the flood",
+    "had it not been"
+   ],
+   "each": 0.5
   },
   {
    "type": "passage",
@@ -317,8 +44,8 @@
    "parts": [
     {
      "type": "grammar",
-     "q": "It is a long time since ______.",
-     "model": "It is a long time since I last saw him.",
+     "q": "It is a long time since [[1]]",
+     "model": "I last saw him.",
      "points": [
       "grammatically correct",
       "meaningful completion"
@@ -328,8 +55,8 @@
     },
     {
      "type": "grammar",
-     "q": "The man who is honest ______.",
-     "model": "The man who is honest is respected by all.",
+     "q": "The man who is honest [[1]]",
+     "model": "is respected by all.",
      "points": [
       "grammatically correct",
       "meaningful completion"
@@ -339,8 +66,8 @@
     },
     {
      "type": "grammar",
-     "q": "Hardly had we reached the station when ______.",
-     "model": "Hardly had we reached the station when the train left.",
+     "q": "Hardly had we reached the station when [[1]]",
+     "model": "the train left.",
      "points": [
       "grammatically correct",
       "meaningful completion"
@@ -350,8 +77,8 @@
     },
     {
      "type": "grammar",
-     "q": "I wish ______.",
-     "model": "I wish I were a millionaire.",
+     "q": "I wish [[1]]",
+     "model": "I were a millionaire.",
      "points": [
       "grammatically correct",
       "meaningful completion"
@@ -361,8 +88,8 @@
     },
     {
      "type": "grammar",
-     "q": "He worked hard lest ______.",
-     "model": "He worked hard lest he should fail.",
+     "q": "He worked hard lest [[1]]",
+     "model": "he should fail.",
      "points": [
       "grammatically correct",
       "meaningful completion"
@@ -372,7 +99,7 @@
     },
     {
      "type": "grammar",
-     "q": "Would you mind ______?",
+     "q": "Would you mind ______? [[1]]",
      "model": "Would you mind opening the window?",
      "points": [
       "grammatically correct",
@@ -383,8 +110,8 @@
     },
     {
      "type": "grammar",
-     "q": "As soon as the thief saw the police, ______.",
-     "model": "As soon as the thief saw the police, he ran away.",
+     "q": "As soon as the thief saw the police, [[1]]",
+     "model": "he ran away.",
      "points": [
       "grammatically correct",
       "meaningful completion"
@@ -394,7 +121,7 @@
     },
     {
      "type": "grammar",
-     "q": "What would you do if ______?",
+     "q": "What would you do if ______? [[1]]",
      "model": "What would you do if you won a prize?",
      "points": [
       "grammatically correct",
@@ -405,8 +132,8 @@
     },
     {
      "type": "grammar",
-     "q": "He is too weak ______.",
-     "model": "He is too weak to walk.",
+     "q": "He is too weak [[1]]",
+     "model": "to walk.",
      "points": [
       "grammatically correct",
       "meaningful completion"
@@ -416,8 +143,8 @@
     },
     {
      "type": "grammar",
-     "q": "Not only Rahim but also his friends ______.",
-     "model": "Not only Rahim but also his friends were present.",
+     "q": "Not only Rahim but also his friends [[1]]",
+     "model": "were present.",
      "points": [
       "grammatically correct",
       "meaningful completion"
@@ -428,102 +155,9 @@
    ]
   },
   {
-   "type": "passage",
-   "q": "Fill in the gaps with the right forms of the verbs in brackets. (1 × 10 = 10)\n\nYesterday I (a) ______ (go) to the market. While I (b) ______ (walk) along the road, I (c) ______ (see) an accident. A bus (d) ______ (hit) a rickshaw. The rickshaw-puller (e) ______ (be) badly injured. People (f) ______ (take) him to hospital at once. The driver (g) ______ (try) to escape, but the police (h) ______ (catch) him. Accidents like this (i) ______ (happen) every day because drivers do not (j) ______ (obey) traffic rules.",
-   "parts": [
-    {
-     "type": "fill",
-     "q": "Blank (a) — go",
-     "answer": [
-      "went"
-     ],
-     "marks": 1,
-     "label": "a"
-    },
-    {
-     "type": "fill",
-     "q": "Blank (b) — walk",
-     "answer": [
-      "was walking"
-     ],
-     "marks": 1,
-     "label": "b"
-    },
-    {
-     "type": "fill",
-     "q": "Blank (c) — see",
-     "answer": [
-      "saw"
-     ],
-     "marks": 1,
-     "label": "c"
-    },
-    {
-     "type": "fill",
-     "q": "Blank (d) — hit",
-     "answer": [
-      "had hit",
-      "hit"
-     ],
-     "marks": 1,
-     "label": "d"
-    },
-    {
-     "type": "fill",
-     "q": "Blank (e) — be",
-     "answer": [
-      "was"
-     ],
-     "marks": 1,
-     "label": "e"
-    },
-    {
-     "type": "fill",
-     "q": "Blank (f) — take",
-     "answer": [
-      "took"
-     ],
-     "marks": 1,
-     "label": "f"
-    },
-    {
-     "type": "fill",
-     "q": "Blank (g) — try",
-     "answer": [
-      "tried"
-     ],
-     "marks": 1,
-     "label": "g"
-    },
-    {
-     "type": "fill",
-     "q": "Blank (h) — catch",
-     "answer": [
-      "caught"
-     ],
-     "marks": 1,
-     "label": "h"
-    },
-    {
-     "type": "fill",
-     "q": "Blank (i) — happen",
-     "answer": [
-      "happen",
-      "are happening"
-     ],
-     "marks": 1,
-     "label": "i"
-    },
-    {
-     "type": "fill",
-     "q": "Blank (j) — obey",
-     "answer": [
-      "obey"
-     ],
-     "marks": 1,
-     "label": "j"
-    }
-   ]
+   "type": "cloze",
+   "q": "Fill in the gaps with the right forms of the verbs in brackets. (1 × 10 = 10)\n\nYesterday I {went} (go) to the market. While I {was walking} (walk) along the road, I {saw} (see) an accident. A bus {had hit|hit} (hit) a rickshaw. The rickshaw-puller {was} (be) badly injured. People {took} (take) him to hospital at once. The driver {tried} (try) to escape, but the police {caught} (catch) him. Accidents like this {happen|are happening} (happen) every day because drivers do not {obey} (obey) traffic rules.",
+   "each": 1
   },
   {
    "type": "written",
@@ -598,171 +232,92 @@
   },
   {
    "type": "passage",
-   "q": "Use modifiers as directed in the blanks. (1 × 5 = 5)\n\nRabindranath Tagore was (a) ______ (use an article and an adjective) poet. He won the Nobel Prize (b) ______ (use a prepositional phrase). His (c) ______ (use an adjective) book is Gitanjali. He wrote (d) ______ (use a quantifier) songs. He is (e) ______ (use an adverb) remembered with respect.",
+   "q": "Use modifiers as directed in the blanks. (1 × 5 = 5)",
    "parts": [
     {
      "type": "grammar",
-     "q": "Blank (a) — use an article and an adjective",
+     "q": "Rabindranath Tagore was [[1]] poet. *(use an article and an adjective)*",
      "answer": [
       "a great",
       "the greatest"
      ],
      "model": "a great",
+     "points": [
+      "use an article and an adjective",
+      "fits the sentence"
+     ],
      "marks": 1,
      "label": "a"
     },
     {
      "type": "grammar",
-     "q": "Blank (b) — use a prepositional phrase",
+     "q": "He won the Nobel Prize [[1]]. *(use a prepositional phrase)*",
      "answer": [
       "in 1913",
       "for literature"
      ],
      "model": "in 1913",
+     "points": [
+      "use a prepositional phrase",
+      "fits the sentence"
+     ],
      "marks": 1,
      "label": "b"
     },
     {
      "type": "grammar",
-     "q": "Blank (c) — use an adjective",
+     "q": "His [[1]] book is Gitanjali. *(use an adjective)*",
      "answer": [
       "famous",
       "best-known",
       "well-known"
      ],
      "model": "famous",
+     "points": [
+      "use an adjective",
+      "fits the sentence"
+     ],
      "marks": 1,
      "label": "c"
     },
     {
      "type": "grammar",
-     "q": "Blank (d) — use a quantifier",
+     "q": "He wrote [[1]] songs. *(use a quantifier)*",
      "answer": [
       "many",
       "numerous",
       "countless"
      ],
      "model": "many",
+     "points": [
+      "use a quantifier",
+      "fits the sentence"
+     ],
      "marks": 1,
      "label": "d"
     },
     {
      "type": "grammar",
-     "q": "Blank (e) — use an adverb",
+     "q": "He is [[1]] remembered with respect. *(use an adverb)*",
      "answer": [
       "still",
       "always",
       "truly"
      ],
      "model": "still",
+     "points": [
+      "use an adverb",
+      "fits the sentence"
+     ],
      "marks": 1,
      "label": "e"
     }
    ]
   },
   {
-   "type": "passage",
-   "q": "Fill in the gaps with suitable connectors. (0.5 × 10 = 5)\n\nThe examination is near. (a) ______ the students are studying hard (b) ______ taking tests regularly. (c) ______ some are weak in English, they are trying. (d) ______, they attend coaching. (e) ______ coaching alone cannot help. (f) ______ they practise regularly, they will not do well. (g) ______ English is an international language, it is important. It helps (h) ______ in exams (i) ______ in jobs. (j) ______, everyone should learn English well.",
-   "parts": [
-    {
-     "type": "fill",
-     "q": "Blank (a)",
-     "answer": [
-      "So",
-      "Therefore",
-      "Hence"
-     ],
-     "marks": 0.5,
-     "label": "a"
-    },
-    {
-     "type": "fill",
-     "q": "Blank (b)",
-     "answer": [
-      "and"
-     ],
-     "marks": 0.5,
-     "label": "b"
-    },
-    {
-     "type": "fill",
-     "q": "Blank (c)",
-     "answer": [
-      "Although",
-      "Though"
-     ],
-     "marks": 0.5,
-     "label": "c"
-    },
-    {
-     "type": "fill",
-     "q": "Blank (d)",
-     "answer": [
-      "Besides",
-      "Moreover",
-      "In addition"
-     ],
-     "marks": 0.5,
-     "label": "d"
-    },
-    {
-     "type": "fill",
-     "q": "Blank (e)",
-     "answer": [
-      "But",
-      "However"
-     ],
-     "marks": 0.5,
-     "label": "e"
-    },
-    {
-     "type": "fill",
-     "q": "Blank (f)",
-     "answer": [
-      "Unless"
-     ],
-     "marks": 0.5,
-     "label": "f"
-    },
-    {
-     "type": "fill",
-     "q": "Blank (g)",
-     "answer": [
-      "As"
-     ],
-     "marks": 0.5,
-     "label": "g"
-    },
-    {
-     "type": "fill",
-     "q": "Blank (h)",
-     "answer": [
-      "not only"
-     ],
-     "marks": 0.5,
-     "label": "h"
-    },
-    {
-     "type": "fill",
-     "q": "Blank (i)",
-     "answer": [
-      "but also"
-     ],
-     "marks": 0.5,
-     "label": "i"
-    },
-    {
-     "type": "fill",
-     "q": "Blank (j)",
-     "answer": [
-      "In short",
-      "In brief",
-      "In a word"
-     ],
-     "marks": 0.5,
-     "label": "j"
-    }
-   ]
+   "type": "cloze",
+   "q": "Fill in the gaps with suitable connectors. (0.5 × 10 = 5)\n\nThe examination is near. {So|Therefore|Hence} the students are studying hard {and} taking tests regularly. {Although|Though} some are weak in English, they are trying. {Besides|Moreover|In addition}, they attend coaching. {But|However} coaching alone cannot help. {Unless} they practise regularly, they will not do well. {As} English is an international language, it is important. It helps {not only} in exams {but also} in jobs. {In short|In brief|In a word}, everyone should learn English well.",
+   "each": 0.5
   },
   {
    "type": "written",

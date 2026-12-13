@@ -1,3 +1,5 @@
+import type { QuestionDisplay } from "@/lib/db/schema";
+
 import type { QuestionType } from "./question-input";
 
 /* Editor state for questions (shared by the server page and the client form). */
@@ -8,7 +10,7 @@ export type Key = { accepted: string; patterns: string; numericValue: string; to
 export type Option = { id?: string; text: string; isCorrect: boolean; matchKey: string };
 export type PartType = "written" | "short_answer" | "grammar" | "fill_blank" | "numeric" | "mcq_single" | "true_false" | "matching";
 export const PART_TYPES: PartType[] = ["written", "short_answer", "grammar", "fill_blank", "numeric", "mcq_single", "true_false", "matching"];
-export type Part = { id?: string; partLabel: string; type: PartType; stem: string; marks: number; evaluation: "rule" | "ai" | "hybrid" | "manual"; rubric: Rubric; key: Key; options: Option[] };
+export type Part = { id?: string; partLabel: string; type: PartType; stem: string; marks: number; evaluation: "rule" | "ai" | "hybrid" | "manual"; rubric: Rubric; key: Key; options: Option[]; display?: QuestionDisplay | null };
 
 export type Source = { id?: string; kind: "past_paper" | "book" | "ai" | "teacher"; authority: string; exam: string; year: string; paperRef: string; fileKey: string; page: string; note: string; verified: boolean; verifiedBy?: string | null };
 
@@ -34,6 +36,7 @@ export type QuestionInitial = {
   key: Key;
   rubric: Rubric;
   parts: Part[];
+  display: QuestionDisplay | null;
 };
 
 export const emptyKey = (): Key => ({ accepted: "", patterns: "", numericValue: "", tolerance: "0", caseSensitive: false, partialCredit: true });
@@ -66,6 +69,7 @@ export function blankQuestion(): QuestionInitial {
     sources: [],
     rubric: emptyRubric(),
     parts: [],
+    display: null,
   };
 }
 

@@ -10,8 +10,10 @@ import type { Pack, Row } from "./schema";
 /*
  * Writes a validated pack (./schema.ts) in one transaction. Takes the database as an argument so the
  * same code runs in the admin import (server action) and in `npm run db:seed -- content`.
- * A pack is imported once: its questions carry the source note "pack:<slug>"; a second import of the
- * same slug changes nothing. Syllabus nodes in `path` are found by name (English or Bangla, any case)
+ * A pack is imported once per version: its questions carry the source note "pack:<slug>" (version 1) or
+ * "pack:<slug>@<version>"; importing the same version again changes nothing. A higher version replaces the
+ * pack: the earlier questions are retired (never deleted — students may have answered them) and the earlier
+ * exam is archived under another slug, so the new exam keeps the address. Syllabus nodes in `path` are found by name (English or Bangla, any case)
  * and made when missing.
  */
 
@@ -22,11 +24,12 @@ export type PackResult = { status: "imported" | "exists"; questions: number; ans
 
 export class PackError extends Error {}
 
-export const packNote = (slug: string) => `pack:${slug}`;
+export const packNote = (slug: string, version = 1) => (version > 1 ? `pack:${slug}@${version}` : `pack:${slug}`);
 
-export async function packImported(db: DB, slug: string): Promise<boolean> {
-  const [row] = await db.select({ id: s.questionSources.id }).from(s.questionSources).where(eq(s.questionSources.note, packNote(slug))).limit(1);
+export async function packImported(db: DB, slug: string, version = 1): Promise<boolean> {
+  const [row] = await db.select({ id: s.questionSources.id }).from(s.questionSources).where(eq(s.questionSources.note, packNote(slug, version))).limit(1);
   if (row) return true;
+  if (version > 1) return false;
   const [exam] = await db.select({ id: s.exams.id }).from(s.exams).where(eq(s.exams.slug, slug)).limit(1);
   return !!exam;
 }
@@ -81,6 +84,7 @@ async function insertRow(
       evaluation: r.evaluation,
       language: ctx.language,
       stem: r.stem,
+      display: r.display,
       marks: r.marks,
       negativeMarks: objective ? ctx.negative : 0,
       difficulty: r.difficulty,
@@ -104,7 +108,7 @@ async function insertRow(
 
 export async function importPack(db: DB, pack: Pack, rows: Row[], userId: string | null): Promise<PackResult> {
   const answerable = rows.reduce((n, r) => n + (r.parts.length || 1), 0);
-  if (await packImported(db, pack.slug)) return { status: "exists", questions: rows.length, answerable, examSlug: null, nodes: 0 };
+  if (await packImported(db, pack.slug, pack.version)) return { status: "exists", questions: rows.length, answerable, examSlug: null, nodes: 0 };
 
   const [level] = await db.select({ id: s.levels.id }).from(s.levels).where(eq(s.levels.slug, pack.level));
   if (!level) throw new PackError(`No level with slug "${pack.level}" (see Admin → Syllabus).`);
@@ -114,6 +118,7 @@ export async function importPack(db: DB, pack: Pack, rows: Row[], userId: string
   const status = pack.publish ? "active" : "review";
   const made = { n: 0 };
   const examSlug = await db.transaction(async (tx) => {
+    if (pack.version > 1) await retireEarlier(tx, pack.slug);
     const packNode = pack.path.length ? await nodeFor(tx, subject.id, pack.path, made) : null;
     const nodes = new Map<string, string | null>();
     const ids: string[] = [];
@@ -127,7 +132,7 @@ export async function importPack(db: DB, pack: Pack, rows: Row[], userId: string
       const id = await insertRow(tx, r, { levelId: level.id, subjectId: subject.id, chapterId, language: pack.language, status, negative: pack.exam?.negative ?? 0, userId });
       ids.push(id);
     }
-    await tx.insert(s.questionSources).values(ids.map((questionId) => ({ questionId, kind: pack.source, note: packNote(pack.slug), exam: pack.title.slice(0, 120), createdBy: userId })));
+    await tx.insert(s.questionSources).values(ids.map((questionId) => ({ questionId, kind: pack.source, note: packNote(pack.slug, pack.version), exam: pack.title.slice(0, 120), createdBy: userId })));
 
     if (!pack.exam) return null;
     const total = rows.reduce((t, r) => t + r.marks, 0);
@@ -156,6 +161,16 @@ export async function importPack(db: DB, pack: Pack, rows: Row[], userId: string
     return pack.slug;
   });
   return { status: "imported", questions: rows.length, answerable, examSlug, nodes: made.n };
+}
+
+/** Before a newer version goes in: earlier versions' questions retired, the earlier exam archived under a new slug. */
+async function retireEarlier(tx: Tx, slug: string) {
+  const earlier = sql`(select question_id from question_sources where note = ${packNote(slug)} or note like ${`pack:${slug}@%`})`;
+  await tx.update(s.questions).set({ status: "retired", updatedAt: new Date() }).where(sql`${s.questions.id} in ${earlier} or ${s.questions.parentId} in ${earlier}`);
+  await tx
+    .update(s.exams)
+    .set({ slug: `${slug}-old-${Date.now().toString(36)}`, status: "archived", updatedAt: new Date() })
+    .where(eq(s.exams.slug, slug));
 }
 
 /** Packs already in the database, newest first (for the import page). */

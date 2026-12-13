@@ -1,7 +1,8 @@
 {
  "slug": "hsc-english-1st-reading-06",
+ "version": 2,
  "title": "HSC English 1st Paper — Reading Test 6 (Environment and Nature)",
- "description": "Full reading section (50 marks): seen passage with MCQ and open questions, information transfer, summary, two cloze tests and rearranging. Writing part not included. Theme: Environment and Nature.",
+ "description": "Full reading section (50 marks), as in the board paper: seen passage with MCQ and open questions, information transfer (flow chart), summary, cloze with clues (word box), cloze without clues and rearranging. Writing part not included. Theme: Environment and Nature.",
  "language": "en",
  "level": "hsc",
  "subject": "english",
@@ -134,59 +135,19 @@
   },
   {
    "type": "passage",
-   "q": "Read the passage. Complete the table with information from it (1 × 5 = 5), then write a summary (10).\n\nThe Padma Multipurpose Bridge is the longest bridge in Bangladesh. It is 6.15 kilometres long and connects Mawa in Munshiganj with Jajira in Shariatpur. It was built with the country's own funds after the World Bank withdrew its loan. The construction work was done by China Major Bridge Engineering Company.\n\nThe bridge was opened to traffic on 25 June 2022. It has two decks: the upper deck carries a four-lane road and the lower deck carries a railway. It has connected twenty-one districts of the south-west directly with the capital. Experts expect it to raise the country's GDP by more than one per cent.",
+   "q": "Read the passage and do the tasks that follow.\n\nThe Padma Multipurpose Bridge is the longest bridge in Bangladesh. It is 6.15 kilometres long and connects Mawa in Munshiganj with Jajira in Shariatpur. It was built with the country's own funds after the World Bank withdrew its loan. The construction work was done by China Major Bridge Engineering Company.\n\nThe bridge was opened to traffic on 25 June 2022. It has two decks: the upper deck carries a four-lane road and the lower deck carries a railway. It has connected twenty-one districts of the south-west directly with the capital. Experts expect it to raise the country's GDP by more than one per cent.",
    "parts": [
     {
-     "type": "short",
-     "q": "Information table — Length of the bridge:",
-     "answer": [
-      "6.15 kilometres",
-      "6.15 km",
-      "6.15"
+     "type": "flow",
+     "q": "Complete the flow chart with information from the passage. (1 × 5 = 5)",
+     "steps": [
+      "Length of the bridge: {6.15 kilometres|6.15 km|6.15}",
+      "It connects Mawa with: {Jajira|Jajira in Shariatpur}",
+      "Source of funds: {the country's own funds|own funds|Bangladesh's own funds}",
+      "Date of opening: {25 June 2022}",
+      "What the lower deck carries: {a railway|railway|rail line}"
      ],
-     "model": "6.15 kilometres",
-     "marks": 1
-    },
-    {
-     "type": "short",
-     "q": "Information table — It connects Mawa with:",
-     "answer": [
-      "Jajira",
-      "Jajira in Shariatpur"
-     ],
-     "model": "Jajira",
-     "marks": 1
-    },
-    {
-     "type": "short",
-     "q": "Information table — Source of funds:",
-     "answer": [
-      "the country's own funds",
-      "own funds",
-      "Bangladesh's own funds"
-     ],
-     "model": "the country's own funds",
-     "marks": 1
-    },
-    {
-     "type": "short",
-     "q": "Information table — Date of opening:",
-     "answer": [
-      "25 June 2022"
-     ],
-     "model": "25 June 2022",
-     "marks": 1
-    },
-    {
-     "type": "short",
-     "q": "Information table — What the lower deck carries:",
-     "answer": [
-      "a railway",
-      "railway",
-      "rail line"
-     ],
-     "model": "a railway",
-     "marks": 1
+     "each": 1
     },
     {
      "type": "written",
@@ -203,244 +164,35 @@
    ]
   },
   {
-   "type": "passage",
-   "q": "Fill in the gaps with suitable words from the box. Use each word once. (0.5 × 10 = 5)\n\n**Box:** air · breathe · dangerous · diseases · factories · measures · polluted · smoke · trees · vehicles\n\nDhaka is one of the most (a) ______ cities in the world. The (b) ______ here is full of dust and (c) ______. Old (d) ______ and brick kilns release black smoke. (e) ______ also throw out poisonous gases. People who (f) ______ this air suffer from various (g) ______ like asthma. Air pollution is very (h) ______ for children and old people. We should plant more (i) ______ and the government should take strict (j) ______.",
-   "parts": [
-    {
-     "type": "fill",
-     "q": "Blank (a)",
-     "answer": [
-      "polluted"
-     ],
-     "marks": 0.5,
-     "label": "a"
-    },
-    {
-     "type": "fill",
-     "q": "Blank (b)",
-     "answer": [
-      "air"
-     ],
-     "marks": 0.5,
-     "label": "b"
-    },
-    {
-     "type": "fill",
-     "q": "Blank (c)",
-     "answer": [
-      "smoke"
-     ],
-     "marks": 0.5,
-     "label": "c"
-    },
-    {
-     "type": "fill",
-     "q": "Blank (d)",
-     "answer": [
-      "vehicles"
-     ],
-     "marks": 0.5,
-     "label": "d"
-    },
-    {
-     "type": "fill",
-     "q": "Blank (e)",
-     "answer": [
-      "Factories"
-     ],
-     "marks": 0.5,
-     "label": "e"
-    },
-    {
-     "type": "fill",
-     "q": "Blank (f)",
-     "answer": [
-      "breathe"
-     ],
-     "marks": 0.5,
-     "label": "f"
-    },
-    {
-     "type": "fill",
-     "q": "Blank (g)",
-     "answer": [
-      "diseases"
-     ],
-     "marks": 0.5,
-     "label": "g"
-    },
-    {
-     "type": "fill",
-     "q": "Blank (h)",
-     "answer": [
-      "dangerous"
-     ],
-     "marks": 0.5,
-     "label": "h"
-    },
-    {
-     "type": "fill",
-     "q": "Blank (i)",
-     "answer": [
-      "trees"
-     ],
-     "marks": 0.5,
-     "label": "i"
-    },
-    {
-     "type": "fill",
-     "q": "Blank (j)",
-     "answer": [
-      "measures"
-     ],
-     "marks": 0.5,
-     "label": "j"
-    }
-   ]
+   "type": "cloze",
+   "mode": "box",
+   "q": "Fill in the gaps with suitable words from the box. There are more words than necessary. (0.5 × 10 = 5)\n\n[[box]]\n\nDhaka is one of the most {polluted} cities in the world. The {air} here is full of dust and {smoke}. Old {vehicles} and brick kilns release black smoke. {Factories} also throw out poisonous gases. People who {breathe} this air suffer from various {diseases} like asthma. Air pollution is very {dangerous} for children and old people. We should plant more {trees} and the government should take strict {measures}.",
+   "extra": [
+    "cheerful",
+    "seldom"
+   ],
+   "each": 0.5
   },
   {
-   "type": "passage",
-   "q": "Fill in the gaps with a suitable word. (0.5 × 10 = 5)\n\nWater is (a) ______ essential element of life. We cannot live (b) ______ water. Unfortunately, the water (c) ______ our rivers is being polluted every day. Industries throw (d) ______ waste into the rivers. People also wash clothes and (e) ______ in ponds and rivers. As (f) ______ result, water-borne diseases (g) ______ cholera and diarrhoea spread. We (h) ______ drink pure water and keep (i) ______ water bodies (j) ______.",
-   "parts": [
-    {
-     "type": "fill",
-     "q": "Blank (a)",
-     "answer": [
-      "an"
-     ],
-     "marks": 0.5,
-     "label": "a"
-    },
-    {
-     "type": "fill",
-     "q": "Blank (b)",
-     "answer": [
-      "without"
-     ],
-     "marks": 0.5,
-     "label": "b"
-    },
-    {
-     "type": "fill",
-     "q": "Blank (c)",
-     "answer": [
-      "of"
-     ],
-     "marks": 0.5,
-     "label": "c"
-    },
-    {
-     "type": "fill",
-     "q": "Blank (d)",
-     "answer": [
-      "their"
-     ],
-     "marks": 0.5,
-     "label": "d"
-    },
-    {
-     "type": "fill",
-     "q": "Blank (e)",
-     "answer": [
-      "bathe"
-     ],
-     "marks": 0.5,
-     "label": "e"
-    },
-    {
-     "type": "fill",
-     "q": "Blank (f)",
-     "answer": [
-      "a"
-     ],
-     "marks": 0.5,
-     "label": "f"
-    },
-    {
-     "type": "fill",
-     "q": "Blank (g)",
-     "answer": [
-      "like",
-      "such"
-     ],
-     "marks": 0.5,
-     "label": "g"
-    },
-    {
-     "type": "fill",
-     "q": "Blank (h)",
-     "answer": [
-      "should",
-      "must"
-     ],
-     "marks": 0.5,
-     "label": "h"
-    },
-    {
-     "type": "fill",
-     "q": "Blank (i)",
-     "answer": [
-      "our",
-      "the"
-     ],
-     "marks": 0.5,
-     "label": "i"
-    },
-    {
-     "type": "fill",
-     "q": "Blank (j)",
-     "answer": [
-      "clean"
-     ],
-     "marks": 0.5,
-     "label": "j"
-    }
-   ]
+   "type": "cloze",
+   "mode": "type",
+   "q": "Fill in the gaps with suitable words. (0.5 × 10 = 5)\n\nWater is {an} essential element of life. We cannot live {without} water. Unfortunately, the water {of} our rivers is being polluted every day. Industries throw {their} waste into the rivers. People also wash clothes and {bathe} in ponds and rivers. As {a} result, water-borne diseases {like|such} cholera and diarrhoea spread. We {should|must} drink pure water and keep {our|the} water bodies {clean}.",
+   "each": 0.5
   },
   {
-   "type": "matching",
-   "q": "Rearrange the following sentences in their proper order to make a meaningful story. Give each sentence its position (1 = first).",
-   "pairs": [
-    [
-     "(i) He wept bitterly for his foolish greed.",
-     "10"
-    ],
-    [
-     "(ii) He wanted to become rich overnight.",
-     "4"
-    ],
-    [
-     "(iii) But he found nothing inside.",
-     "8"
-    ],
-    [
-     "(iv) One day he took a knife and killed the goose.",
-     "6"
-    ],
-    [
-     "(v) He cut it open to take out all the eggs.",
-     "7"
-    ],
-    [
-     "(vi) But he was not satisfied with one egg a day.",
-     "3"
-    ],
-    [
-     "(vii) He thought there must be many eggs inside the goose.",
-     "5"
-    ],
-    [
-     "(viii) Now he lost even his daily golden egg.",
-     "9"
-    ],
-    [
-     "(ix) He sold the eggs and became rich.",
-     "2"
-    ],
-    [
-     "(x) A farmer had a goose that laid a golden egg every day.",
-     "1"
-    ]
+   "type": "order",
+   "q": "Rearrange the following sentences in their proper order to make a meaningful story. (1 × 10 = 10)",
+   "items": [
+    "A farmer had a goose that laid a golden egg every day.",
+    "He sold the eggs and became rich.",
+    "But he was not satisfied with one egg a day.",
+    "He wanted to become rich overnight.",
+    "He thought there must be many eggs inside the goose.",
+    "One day he took a knife and killed the goose.",
+    "He cut it open to take out all the eggs.",
+    "But he found nothing inside.",
+    "Now he lost even his daily golden egg.",
+    "He wept bitterly for his foolish greed."
    ],
    "marks": 10
   }

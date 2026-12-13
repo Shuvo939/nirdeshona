@@ -36,9 +36,9 @@ export default async function AttemptPage({ params }: PageProps<"/[lang]/exams/a
   const t = getDict(lang);
 
   // Stems are rendered on the server (no Markdown library shipped to the browser).
-  const stems = Object.fromEntries(view.questions.map((q) => [q.id, <Markdown key={q.id} className="prose-nd">{q.stem}</Markdown>]));
+  const stems = Object.fromEntries(view.questions.map((q) => [q.id, <Markdown key={q.id} className="prose-nd" math>{q.stem}</Markdown>]));
   const parents = Object.fromEntries(
-    view.questions.filter((q) => q.parentStem).map((q) => [q.parentId!, <Markdown key={q.parentId!} className="prose-nd">{q.parentStem!}</Markdown>]),
+    view.questions.filter((q) => q.parentStem).map((q) => [q.parentId!, <Markdown key={q.parentId!} className="prose-nd" math>{q.parentStem!}</Markdown>]),
   );
 
   if (view.finalizing) return <ExamFinalizing title={view.exam.title} t={t.exams} />;
@@ -56,7 +56,7 @@ export default async function AttemptPage({ params }: PageProps<"/[lang]/exams/a
           locked={view.attempt.layout.locked}
         expiresAt={view.attempt.expiresAt.toISOString()}
         serverNow={view.serverNow}
-        questions={view.questions.map(({ id, type, marks, partLabel, parentId, options, choices, response, timeSpentMs, flagged }) => ({ id, type, marks, partLabel, parentId, options, choices, response, timeSpentMs, flagged }))}
+        questions={view.questions.map(({ id, type, stem, display, marks, partLabel, parentId, options, choices, response, timeSpentMs, flagged }) => ({ id, type, stem, display, marks, partLabel, parentId, options, choices, response, timeSpentMs, flagged }))}
         stems={stems}
         parents={parents}
       />

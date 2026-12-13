@@ -32,6 +32,19 @@ import { institutions } from "./institution";
  * graded by rules, by AI, or both (hybrid = rules first, AI when rules can't decide).
  */
 
+/**
+ * Layout of a question's answer area (lib/exam/blanks.ts). Gaps are `[[1]]`, `[[2]]` … in the stem, table cells or
+ * flow-chart boxes; one accepted list per gap in answer_keys.accepted ("right||also right").
+ * - cloze: gaps typed in the text; `bank` shown as a word table ("box") or as chips dragged into the gaps ("drag").
+ * - table / flow: gaps inside an information table or a flow chart below the stem.
+ * - order: a matching question shown as sentences to put in order (match key = position).
+ */
+export type QuestionDisplay =
+  | { kind: "cloze"; mode?: "type" | "box" | "drag"; bank?: string[] }
+  | { kind: "table"; head?: string[]; rows: string[][] }
+  | { kind: "flow"; steps: string[] }
+  | { kind: "order" };
+
 export const questionType = pgEnum("question_type", [
   "mcq_single",
   "mcq_multi",
@@ -136,7 +149,9 @@ export const questions = pgTable(
     type: questionType().notNull(),
     evaluation: evaluationMethod().notNull().default("rule"),
     language: text().notNull().default("bn"),
-    stem: text().notNull(), // Markdown; may reference R2 images
+    stem: text().notNull(), // Markdown; may reference R2 images; [[1]], [[2]] … mark answer gaps (lib/exam/blanks)
+    // How the answer area looks (word box, drag & drop, table, flow chart, put-in-order); null = the type's default.
+    display: jsonb().$type<QuestionDisplay>(),
     marks: numeric({ precision: 6, scale: 2, mode: "number" }).notNull().default(1),
     negativeMarks: numeric({ precision: 6, scale: 2, mode: "number" }).notNull().default(0),
     difficulty: difficulty().notNull().default("medium"),
@@ -195,7 +210,7 @@ export type QuestionSnapshot = {
   options: { text: string; isCorrect: boolean; matchKey: string | null }[];
   key: Record<string, unknown> | null;
   rubricVersion: number | null;
-  parts: { partLabel: string | null; type: string; stem: string; marks: number; key: Record<string, unknown> | null; options?: { text: string; isCorrect: boolean; matchKey: string | null }[] }[];
+  parts: { partLabel: string | null; type: string; stem: string; marks: number; key: Record<string, unknown> | null; options?: { text: string; isCorrect: boolean; matchKey: string | null }[]; display?: QuestionDisplay }[];
 };
 
 /** Every edit keeps the version before it: who changed it, when and why. */

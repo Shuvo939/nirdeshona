@@ -19,16 +19,21 @@ import {
 } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 
-import type { AnswerResponse } from "@/lib/db/schema";
+import type { AnswerResponse, QuestionDisplay } from "@/lib/db/schema";
 import { formatDuration } from "@/lib/exam/format";
 import { formatNumber, type Locale } from "@/lib/i18n/config";
 import type { Dict } from "@/lib/i18n/dict";
+import { MathText } from "@/components/content/math";
 import { Overlay } from "@/components/ui/sheet";
+import { GapArea, hasGapArea, OrderList } from "./gaps";
 import { cn } from "@/lib/utils";
 
 type Q = {
   id: string;
   type: string;
+  /** The Markdown source: tells where the gaps are (the rendered stem is in `stems`). */
+  stem: string;
+  display: QuestionDisplay | null;
   marks: number;
   partLabel: string | null;
   parentId: string | null;
@@ -430,10 +435,22 @@ export function ExamRunner(p: Props) {
             <Flag className="size-3.5" /> {flags[x.id] ? t.flagged : t.flag}
           </button>
         </div>
-        <div className="text-[1.05rem]">{p.stems[x.id]}</div>
-        <div className="mt-5">
-          <AnswerInput q={x} value={answers[x.id]} onChange={(r) => setAnswer(x.id, r)} t={t} bn={bn} disabled={lockedIds.has(x.id) && hasAnswer(answers[x.id])} />
-        </div>
+        {hasGapArea(x) ? (
+          <div className="text-[1.05rem]">
+            <GapArea q={x} stem={p.stems[x.id]} value={answers[x.id]} onChange={(r) => setAnswer(x.id, r)} bn={bn} t={t.gaps} disabled={lockedIds.has(x.id) && hasAnswer(answers[x.id])} />
+          </div>
+        ) : (
+          <>
+            <div className="text-[1.05rem]">{p.stems[x.id]}</div>
+            <div className="mt-5">
+              {x.type === "matching" && x.display?.kind === "order" ? (
+                <OrderList options={x.options} value={answers[x.id]} onChange={(r) => setAnswer(x.id, r)} t={t.gaps} disabled={lockedIds.has(x.id) && hasAnswer(answers[x.id])} />
+              ) : (
+                <AnswerInput q={x} value={answers[x.id]} onChange={(r) => setAnswer(x.id, r)} t={t} bn={bn} disabled={lockedIds.has(x.id) && hasAnswer(answers[x.id])} />
+              )}
+            </div>
+          </>
+        )}
         {lockedIds.has(x.id) && hasAnswer(answers[x.id]) ? (
           <p className="mt-3 inline-flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
             <Lock className="size-3.5" /> {t.answerLocked}
@@ -694,7 +711,7 @@ function AnswerInput({ q, value, onChange, t, bn, disabled }: { q: Q; value: Ans
       <div className="flex flex-col gap-2">
         {q.options.map((o) => (
           <label key={o.id} className="flex flex-col gap-1.5 rounded-2xl border border-border px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
-            <span>{o.text}</span>
+            <span><MathText text={o.text} /></span>
             <select
               value={pairs[o.id] ?? ""}
               onChange={(e) => onChange({ pairs: { ...pairs, [o.id]: e.target.value } })}
@@ -747,7 +764,7 @@ function AnswerInput({ q, value, onChange, t, bn, disabled }: { q: Q; value: Ans
               >
                 {bn ? BN_LETTERS[i] : LETTERS[i]}
               </span>
-              <span className="flex-1">{text}</span>
+              <span className="flex-1"><MathText text={text} /></span>
               {on && <CheckCircle2 className="size-5 shrink-0 text-primary" />}
             </label>
           );

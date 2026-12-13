@@ -78,7 +78,7 @@ export async function snapshotQuestion(conn: Conn, id: string): Promise<Question
     rubricVersion: rub?.v ?? null,
     parts: parts.map((p) => {
       const po = opts.filter((o) => o.questionId === p.id).map((o) => ({ text: o.text, isCorrect: o.isCorrect, matchKey: o.matchKey }));
-      return { partLabel: p.partLabel, type: p.type, stem: p.stem, marks: p.marks, key: keyOf(p.id), ...(po.length ? { options: po } : {}) };
+      return { partLabel: p.partLabel, type: p.type, stem: p.stem, marks: p.marks, key: keyOf(p.id), ...(po.length ? { options: po } : {}), ...(p.display ? { display: p.display } : {}) };
     }),
   };
 }

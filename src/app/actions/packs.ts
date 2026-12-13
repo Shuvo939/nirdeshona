@@ -37,7 +37,7 @@ export async function checkOrImportPack(json: string, commit: boolean): Promise<
   if ("errors" in read) return { errors: read.errors };
   const { pack, rows } = read;
   const base: PackPreview = { title: pack.title, slug: pack.slug, totals: packTotals(rows), exam: !!pack.exam, publish: pack.publish };
-  if (!commit) return { ...base, exists: await packImported(db, pack.slug) };
+  if (!commit) return { ...base, exists: await packImported(db, pack.slug, pack.version) };
   try {
     const res = await importPack(db, pack, rows, me.id);
     if (res.status === "exists") return { ...base, exists: true };

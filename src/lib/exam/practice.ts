@@ -74,6 +74,8 @@ export async function checkPractice(questionId: string, response: AnswerResponse
         eq(questions.status, "active"),
         isNull(questions.parentId),
         inArray(questions.type, [...CUSTOM_TYPES]),
+        isNull(questions.display),
+        sql`${questions.stem} not like '%[[%'`,
         sql`${questions.id} not in ${liveIds}`,
       ),
     );

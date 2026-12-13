@@ -53,8 +53,21 @@ describe.runIf(process.env.ITEST)("question pack import (local Postgres)", () =>
       expect(gradeByRules({ type: part.type, marks: 1, negativeMarks: 0, options: opts, key: null }, { optionIds: [right.id] }).score).toBe(1);
       const sources = await db.select().from(s.questionSources).where(like(s.questionSources.note, `pack:${tag}`));
       expect(sources).toHaveLength(2);
+
+      // Version 2 replaces it: earlier questions retired, earlier exam archived, the slug moves to the new exam.
+      const v2 = readPack({ slug: tag, title: "Pack test v2", language: "en", level: tag, subject: "english", version: 2, publish: true, exam: { minutes: 10 }, questions: [{ type: "cloze", q: "He is {an} honest man in {the} village.", mode: "drag", extra: ["a"] }] });
+      if ("errors" in v2) throw new Error(v2.errors.join("; "));
+      expect(await packImported(db, tag, 2)).toBe(false);
+      expect(await importPack(db, v2.pack, v2.rows, null)).toMatchObject({ status: "imported", questions: 1 });
+      const after = await db.select().from(s.questions).where(eq(s.questions.subjectId, subject.id));
+      expect(after.filter((q) => q.status === "active").map((q) => q.stem)).toEqual(["He is [[1]] honest man in [[2]] village."]);
+      expect(after.find((q) => q.status === "active")?.display).toMatchObject({ kind: "cloze", mode: "drag" });
+      expect(after.find((q) => q.id === part.id)?.status).toBe("retired");
+      const exams = await db.select().from(s.exams).where(like(s.exams.slug, `${tag}%`));
+      expect(exams.find((e) => e.slug === tag)?.title).toBe("Pack test v2");
+      expect(exams.find((e) => e.slug !== tag)?.status).toBe("archived");
     } finally {
-      await db.delete(s.exams).where(eq(s.exams.slug, tag));
+      await db.delete(s.exams).where(like(s.exams.slug, `${tag}%`));
       const ids = (await db.select({ id: s.questions.id }).from(s.questions).where(eq(s.questions.subjectId, subject.id))).map((r) => r.id);
       if (ids.length) {
         await db.delete(s.questions).where(inArray(s.questions.parentId, ids));

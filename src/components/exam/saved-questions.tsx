@@ -239,7 +239,7 @@ function Card({
           {q.savedOn} {formatDate(new Date(item.savedAt), locale)}
         </span>
       </div>
-      <Markdown className="prose-nd">{item.stem}</Markdown>
+      <Markdown className="prose-nd" math>{item.stem}</Markdown>
 
       {item.options && item.options.length > 0 && (
         <ul className="mt-4 flex flex-col gap-2">

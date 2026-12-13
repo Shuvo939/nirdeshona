@@ -1,7 +1,8 @@
 {
  "slug": "hsc-english-1st-reading-02",
+ "version": 2,
  "title": "HSC English 1st Paper — Reading Test 2 (Diaspora)",
- "description": "Full reading section (50 marks): seen passage with MCQ and open questions, information transfer, summary, two cloze tests and rearranging. Writing part not included. Theme: Diaspora.",
+ "description": "Full reading section (50 marks), as in the board paper: seen passage with MCQ and open questions, information transfer (flow chart), summary, cloze with clues (word box), cloze without clues and rearranging. Writing part not included. Theme: Diaspora.",
  "language": "en",
  "level": "hsc",
  "subject": "english",
@@ -135,59 +136,19 @@
   },
   {
    "type": "passage",
-   "q": "Read the passage. Complete the table with information from it (1 × 5 = 5), then write a summary (10).\n\nThe Sundarbans, the largest single mangrove forest in the world, covers about 10,000 square kilometres, of which nearly 6,000 square kilometres lie in Bangladesh. It was declared a UNESCO World Heritage Site in 1997. The forest is home to the Royal Bengal Tiger, spotted deer, crocodiles and hundreds of species of birds. Its trees, such as sundari, gewa and goran, grow in salty water and have breathing roots that stick out of the mud.\n\nThe Sundarbans protects the coastal people from cyclones and tidal surges like a natural wall. During Cyclone Sidr in 2007, it reduced the force of the storm and saved thousands of lives. Sadly, the forest is under threat from illegal logging, poaching, oil spills and rising salinity caused by climate change. Protecting the Sundarbans means protecting millions of lives along the coast.",
+   "q": "Read the passage and do the tasks that follow.\n\nThe Sundarbans, the largest single mangrove forest in the world, covers about 10,000 square kilometres, of which nearly 6,000 square kilometres lie in Bangladesh. It was declared a UNESCO World Heritage Site in 1997. The forest is home to the Royal Bengal Tiger, spotted deer, crocodiles and hundreds of species of birds. Its trees, such as sundari, gewa and goran, grow in salty water and have breathing roots that stick out of the mud.\n\nThe Sundarbans protects the coastal people from cyclones and tidal surges like a natural wall. During Cyclone Sidr in 2007, it reduced the force of the storm and saved thousands of lives. Sadly, the forest is under threat from illegal logging, poaching, oil spills and rising salinity caused by climate change. Protecting the Sundarbans means protecting millions of lives along the coast.",
    "parts": [
     {
-     "type": "short",
-     "q": "Information table — Total area of the forest:",
-     "answer": [
-      "about 10,000 square kilometres",
-      "10,000 square kilometres",
-      "10000 sq km",
-      "10,000 sq km"
+     "type": "flow",
+     "q": "Complete the flow chart with information from the passage. (1 × 5 = 5)",
+     "steps": [
+      "Total area of the forest: {about 10,000 square kilometres|10,000 square kilometres|10000 sq km|10,000 sq km}",
+      "Year declared a World Heritage Site: {1997}",
+      "Special feature of its trees: {breathing roots|they grow in salty water and have breathing roots|grow in salty water}",
+      "Cyclone whose force it reduced in 2007: {Sidr|Cyclone Sidr}",
+      "One threat caused by climate change: {rising salinity|salinity}"
      ],
-     "model": "about 10,000 square kilometres",
-     "marks": 1
-    },
-    {
-     "type": "short",
-     "q": "Information table — Year declared a World Heritage Site:",
-     "answer": [
-      "1997"
-     ],
-     "model": "1997",
-     "marks": 1
-    },
-    {
-     "type": "short",
-     "q": "Information table — Special feature of its trees:",
-     "answer": [
-      "breathing roots",
-      "they grow in salty water and have breathing roots",
-      "grow in salty water"
-     ],
-     "model": "breathing roots",
-     "marks": 1
-    },
-    {
-     "type": "short",
-     "q": "Information table — Cyclone whose force it reduced in 2007:",
-     "answer": [
-      "Sidr",
-      "Cyclone Sidr"
-     ],
-     "model": "Sidr",
-     "marks": 1
-    },
-    {
-     "type": "short",
-     "q": "Information table — One threat caused by climate change:",
-     "answer": [
-      "rising salinity",
-      "salinity"
-     ],
-     "model": "rising salinity",
-     "marks": 1
+     "each": 1
     },
     {
      "type": "written",
@@ -204,249 +165,35 @@
    ]
   },
   {
-   "type": "passage",
-   "q": "Fill in the gaps with suitable words from the box. Use each word once. (0.5 × 10 = 5)\n\n**Box:** balance · climate · cut · disaster · oxygen · planted · pollution · shade · survive · trees\n\nWe cannot (a) ______ without trees. Trees give us (b) ______, food, timber and (c) ______. They keep the (d) ______ of nature and protect us from natural (e) ______. They also reduce (f) ______ by absorbing carbon dioxide. But people are cutting down (g) ______ carelessly, and as a result the (h) ______ is changing fast. So more trees should be (i) ______, and no tree should be (j) ______ without need.",
-   "parts": [
-    {
-     "type": "fill",
-     "q": "Blank (a)",
-     "answer": [
-      "survive"
-     ],
-     "marks": 0.5,
-     "label": "a"
-    },
-    {
-     "type": "fill",
-     "q": "Blank (b)",
-     "answer": [
-      "oxygen"
-     ],
-     "marks": 0.5,
-     "label": "b"
-    },
-    {
-     "type": "fill",
-     "q": "Blank (c)",
-     "answer": [
-      "shade"
-     ],
-     "marks": 0.5,
-     "label": "c"
-    },
-    {
-     "type": "fill",
-     "q": "Blank (d)",
-     "answer": [
-      "balance"
-     ],
-     "marks": 0.5,
-     "label": "d"
-    },
-    {
-     "type": "fill",
-     "q": "Blank (e)",
-     "answer": [
-      "disaster"
-     ],
-     "marks": 0.5,
-     "label": "e"
-    },
-    {
-     "type": "fill",
-     "q": "Blank (f)",
-     "answer": [
-      "pollution"
-     ],
-     "marks": 0.5,
-     "label": "f"
-    },
-    {
-     "type": "fill",
-     "q": "Blank (g)",
-     "answer": [
-      "trees"
-     ],
-     "marks": 0.5,
-     "label": "g"
-    },
-    {
-     "type": "fill",
-     "q": "Blank (h)",
-     "answer": [
-      "climate"
-     ],
-     "marks": 0.5,
-     "label": "h"
-    },
-    {
-     "type": "fill",
-     "q": "Blank (i)",
-     "answer": [
-      "planted"
-     ],
-     "marks": 0.5,
-     "label": "i"
-    },
-    {
-     "type": "fill",
-     "q": "Blank (j)",
-     "answer": [
-      "cut"
-     ],
-     "marks": 0.5,
-     "label": "j"
-    }
-   ]
+   "type": "cloze",
+   "mode": "box",
+   "q": "Fill in the gaps with suitable words from the box. There are more words than necessary. (0.5 × 10 = 5)\n\n[[box]]\n\nWe cannot {survive} without trees. Trees give us {oxygen}, food, timber and {shade}. They keep the {balance} of nature and protect us from natural {disaster}. They also reduce {pollution} by absorbing carbon dioxide. But people are cutting down {trees} carelessly, and as a result the {climate} is changing fast. So more trees should be {planted}, and no tree should be {cut} without need.",
+   "extra": [
+    "quickly",
+    "music"
+   ],
+   "each": 0.5
   },
   {
-   "type": "passage",
-   "q": "Fill in the gaps with a suitable word. (0.5 × 10 = 5)\n\nBangladesh is (a) ______ land of rivers. About seven hundred rivers flow (b) ______ the country. Rivers are (c) ______ lifeline of our agriculture and (d) ______. In the past, boats were the main means of (e) ______. Today many rivers are dying (f) ______ of pollution and illegal grabbing. If we (g) ______ not save them, our economy (h) ______ suffer badly. Everyone must come (i) ______ to protect (j) ______.",
-   "parts": [
-    {
-     "type": "fill",
-     "q": "Blank (a)",
-     "answer": [
-      "a"
-     ],
-     "marks": 0.5,
-     "label": "a"
-    },
-    {
-     "type": "fill",
-     "q": "Blank (b)",
-     "answer": [
-      "through",
-      "across"
-     ],
-     "marks": 0.5,
-     "label": "b"
-    },
-    {
-     "type": "fill",
-     "q": "Blank (c)",
-     "answer": [
-      "the",
-      "our"
-     ],
-     "marks": 0.5,
-     "label": "c"
-    },
-    {
-     "type": "fill",
-     "q": "Blank (d)",
-     "answer": [
-      "communication",
-      "transport"
-     ],
-     "marks": 0.5,
-     "label": "d"
-    },
-    {
-     "type": "fill",
-     "q": "Blank (e)",
-     "answer": [
-      "travel",
-      "transport",
-      "communication"
-     ],
-     "marks": 0.5,
-     "label": "e"
-    },
-    {
-     "type": "fill",
-     "q": "Blank (f)",
-     "answer": [
-      "because",
-      "as",
-      "since"
-     ],
-     "marks": 0.5,
-     "label": "f"
-    },
-    {
-     "type": "fill",
-     "q": "Blank (g)",
-     "answer": [
-      "do"
-     ],
-     "marks": 0.5,
-     "label": "g"
-    },
-    {
-     "type": "fill",
-     "q": "Blank (h)",
-     "answer": [
-      "will"
-     ],
-     "marks": 0.5,
-     "label": "h"
-    },
-    {
-     "type": "fill",
-     "q": "Blank (i)",
-     "answer": [
-      "forward"
-     ],
-     "marks": 0.5,
-     "label": "i"
-    },
-    {
-     "type": "fill",
-     "q": "Blank (j)",
-     "answer": [
-      "them",
-      "the rivers"
-     ],
-     "marks": 0.5,
-     "label": "j"
-    }
-   ]
+   "type": "cloze",
+   "mode": "type",
+   "q": "Fill in the gaps with suitable words. (0.5 × 10 = 5)\n\nBangladesh is {a} land of rivers. About seven hundred rivers flow {through|across} the country. Rivers are {the|our} lifeline of our agriculture and {communication|transport}. In the past, boats were the main means of {travel|transport|communication}. Today many rivers are dying {because|as|since} of pollution and illegal grabbing. If we {do} not save them, our economy {will} suffer badly. Everyone must come {forward} to protect {them|the rivers}.",
+   "each": 0.5
   },
   {
-   "type": "matching",
-   "q": "Rearrange the following sentences in their proper order to make a meaningful story. Give each sentence its position (1 = first).",
-   "pairs": [
-    [
-     "(i) At last he saw a pitcher under a tree.",
-     "3"
-    ],
-    [
-     "(ii) A thirsty crow was flying in search of water on a hot summer day.",
-     "1"
-    ],
-    [
-     "(iii) He dropped the pebbles into the pitcher one by one.",
-     "8"
-    ],
-    [
-     "(iv) He flew down to it with great hope.",
-     "4"
-    ],
-    [
-     "(v) He flew here and there but could not find any water.",
-     "2"
-    ],
-    [
-     "(vi) He did not lose heart and began to think.",
-     "6"
-    ],
-    [
-     "(vii) But the water was so low that his beak could not reach it.",
-     "5"
-    ],
-    [
-     "(viii) Slowly the water rose up to the top.",
-     "9"
-    ],
-    [
-     "(ix) Then he saw some pebbles lying nearby.",
-     "7"
-    ],
-    [
-     "(x) The crow drank the water happily and flew away.",
-     "10"
-    ]
+   "type": "order",
+   "q": "Rearrange the following sentences in their proper order to make a meaningful story. (1 × 10 = 10)",
+   "items": [
+    "A thirsty crow was flying in search of water on a hot summer day.",
+    "He flew here and there but could not find any water.",
+    "At last he saw a pitcher under a tree.",
+    "He flew down to it with great hope.",
+    "But the water was so low that his beak could not reach it.",
+    "He did not lose heart and began to think.",
+    "Then he saw some pebbles lying nearby.",
+    "He dropped the pebbles into the pitcher one by one.",
+    "Slowly the water rose up to the top.",
+    "The crow drank the water happily and flew away."
    ],
    "marks": 10
   }

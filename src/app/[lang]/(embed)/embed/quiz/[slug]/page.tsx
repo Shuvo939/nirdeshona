@@ -23,7 +23,7 @@ export default async function EmbedQuizPage({ params }: PageProps<"/[lang]/embed
   if (!isLocale(lang)) notFound();
   const q = await quizBySlug(decodeURIComponent(slug)).catch(() => null);
   if (!q) notFound();
-  const stems = Object.fromEntries(Object.entries(q.stems).map(([id, md]) => [id, <Markdown key={id} className="prose-nd">{md}</Markdown>]));
+  const stems = Object.fromEntries(Object.entries(q.stems).map(([id, md]) => [id, <Markdown key={id} className="prose-nd" math>{md}</Markdown>]));
   return (
     <div className="mx-auto max-w-3xl [&>section]:my-0">
       <QuizBlock quiz={q.quiz} stems={stems} labels={getDict(lang).exams.quiz} fullHref={`${site.url}/${lang}/exams/${q.quiz.slug}`} external digits={lang} />
