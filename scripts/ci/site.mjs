@@ -37,11 +37,12 @@ if (action === "open" && hoursArg) {
 else if (action === "close") state = { mode: "closed" };
 else if (action !== "status") throw new Error(`Unknown action "${action}" (open [hours] | close | status)`);
 
-// Keep the owner's pass (the cookie that gets through a closed site) and note who changed it.
+// Keep who may get in while closed and the bot rule (set on /admin/site), and note who changed it.
 if (state) {
   const old = await fetch(`https://api.cloudflare.com/client/v4${key}`, { headers: { authorization: `Bearer ${token}` } });
   const prev = old.ok ? JSON.parse(await old.text()) : {};
-  if (prev.pass) state.pass = prev.pass;
+  if (prev.allow) state.allow = prev.allow;
+  if (prev.bots) state.bots = prev.bots;
   state.by = "github";
   state.at = new Date().toISOString();
 }

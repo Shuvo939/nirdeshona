@@ -119,10 +119,17 @@ the database for a few minutes. Local development uses the live database, so it 
 edited in the Cloudflare dashboard (Storage & Databases → KV → nirdeshona-site): `{"mode":"closed"}`,
 `{"mode":"closed","until":"<ISO time>"}` (open until then) or delete it (open). Staging never has the binding.
 
-The owner isn't locked out: the state holds a random `pass`, and every super admin's browser that opens the admin area
-gets it as the HttpOnly cookie `nd_site_pass` (400 days). A request carrying it gets through a closed site, so the
-site can be opened again from `/admin/site`. On a device without the cookie, use the GitHub workflow. Never put the
-pass in the dashboard by hand without keeping it in the JSON: the workflow and the admin page both keep it.
+**Who gets in while closed** (also on `/admin/site`): roles (admins, editors, teachers, students = every other account)
+and single accounts by e-mail, stored as `allow: { roles, users: [{ id, email, name }] }`; super admins always get in.
+The closed page has an "Invited? Sign in" link → `/api/site/pass`: the sign-in pages and `/api/auth/*` stay reachable,
+and an allowed account gets the HttpOnly cookie `nd_site_pass` = `<userId>.<role>.<expires>.<HMAC>` (AUTH_SECRET,
+30 days, `src/lib/site/pass.ts`). The Worker checks it against the current list, so removing someone works at once
+(a role change shows after their next sign-in). Super admins get the cookie whenever they open the admin area.
+
+**Bots** (`bots`): *same as everyone* (default); *let search engines in* (Google, Bing, DuckDuckGo, Yandex, Baidu,
+Apple, Yahoo by user agent still read the pages while closed, so results stay; their visits can wake the database);
+*keep crawlers out* (every crawler gets 503 on pages even while open; APIs, webhooks and the smoke test are never
+affected). The GitHub workflow keeps `allow` and `bots` when it opens or closes.
 
 ## Load test (staging)
 
