@@ -47,9 +47,13 @@ if (state) {
 }
 if (state) await cf(key, { method: "PUT", headers: { "content-type": "text/plain" }, body: JSON.stringify(state) });
 
-const res = await fetch(`https://api.cloudflare.com/client/v4${key}`, { headers: { authorization: `Bearer ${token}` } });
-const now = res.status === 404 ? null : await res.text();
-const s = now ? JSON.parse(now) : null;
+// KV reads can lag a write by up to a minute, so after a change report what was written.
+let s = state;
+if (!s) {
+  const res = await fetch(`https://api.cloudflare.com/client/v4${key}`, { headers: { authorization: `Bearer ${token}` } });
+  const now = res.status === 404 ? null : await res.text();
+  s = now ? JSON.parse(now) : null;
+}
 const open = !s || s.mode !== "closed" || (s.until && Date.parse(s.until) > Date.now());
 const line = !s || s.mode === "open" ? "OPEN (always)" : s.until && open ? `OPEN until ${s.until} (UTC), closed after` : "CLOSED";
 console.log(`Site: ${line}${state ? " — takes effect within about a minute" : ""}`);
