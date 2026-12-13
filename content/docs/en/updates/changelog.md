@@ -7,6 +7,9 @@ updated: 2026-12-13
 
 ## December 2026
 
+### AI tutor
+Ask study questions at **Revision → AI tutor** and get simple, step-by-step explanations, with links to the Nirdeshona articles the answer comes from. Everyone signed in gets a few free questions a day. [Details](/docs/learners/results-revision)
+
 ### Institution quiz reports
 Teachers and admins of an institution now get a **report** for each quiz: every student's rank, marks and pass or fail — including who didn't take it — with a CSV and a printable PDF. [Details](/docs/teachers/creating-exams)
 
