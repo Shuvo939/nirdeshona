@@ -21,6 +21,9 @@ Each [course](/courses) is split into modules, and each module into lessons. A l
 
 Write your own notes on any lesson. All of them in one place: [Dashboard → Notes](/dashboard/notes).
 
+### AI summary
+On **Dashboard → Notes**, **AI summary** next to each course turns your own notes into a summary of the key points and a few self-check questions (answers hidden) that you can copy. The summary is kept — while your notes stay the same, asking again shows it without counting. Everyone signed in gets a few summaries a month free. Details like phone numbers or e-mail addresses are removed before the notes are sent, and it is closed while you have an exam running.
+
 ## Certificates
 
 Finish **every lesson** of a course and the certificate is issued automatically.

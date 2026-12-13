@@ -5,6 +5,7 @@ import { NotesBrowser } from "@/components/course/notes";
 import { PageHero } from "@/components/ui/page-hero";
 import { requireUser } from "@/lib/auth/session";
 import { myNotes } from "@/lib/courses";
+import { mySummaries, summaryAllowance } from "@/lib/notes/summary";
 import { isLocale } from "@/lib/i18n/config";
 import { getDict } from "@/lib/i18n/dict";
 import { href } from "@/lib/utils";
@@ -18,7 +19,14 @@ export default async function NotesPage({ params, searchParams }: PageProps<"/[l
   const t = getDict(lang);
   const sp = await searchParams;
   const course = typeof sp.course === "string" ? sp.course : undefined;
-  const notes = await myNotes(user.id).catch(() => []);
+  const [notes, saved, allowance] = await Promise.all([
+    myNotes(user.id).catch(() => []),
+    mySummaries(user.id).catch(() => []),
+    summaryAllowance(user.id).catch(() => ({ remaining: null })),
+  ]);
+  const summaries = Object.fromEntries(
+    saved.filter((x) => x.lang === lang).map((x) => [x.courseId, { summary: x.summary, cards: x.cards, createdAt: x.createdAt.toISOString() }]),
+  );
   return (
     <>
       <PageHero title={t.notes.title} text={t.notes.pageText} crumbs={[{ label: t.nav.dashboard, href: href(lang, "/dashboard") }, { label: t.dashboard.nav.notes }]} />
@@ -26,6 +34,8 @@ export default async function NotesPage({ params, searchParams }: PageProps<"/[l
         <NotesBrowser
           key={course ?? "all"}
           initialCourse={course}
+          summaries={summaries}
+          summaryLeft={allowance.remaining}
           locale={lang}
           labels={t.notes}
           extra={t.dash.notes}

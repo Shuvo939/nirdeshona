@@ -12,7 +12,7 @@ export const FEATURES = {
   "exam.custom": { period: "day", free: 30, live: true, bn: "নিজের কুইজ বানানো", en: "Build-your-own quizzes" },
   "ai.tutor": { period: "day", free: 5, live: true, bn: "এআই টিউটর", en: "AI tutor" },
   "ai.pdf": { period: "month", free: 0, live: false, bn: "পিডিএফ সহকারী", en: "PDF assistant" },
-  "ai.summary": { period: "month", free: 0, live: false, bn: "নোটের সারাংশ", en: "Note summaries" },
+  "ai.summary": { period: "month", free: 10, live: true, bn: "নোটের সারাংশ", en: "Note summaries" },
   "ai.questions": { period: "month", free: 0, live: false, bn: "প্রশ্ন তৈরি", en: "Question generator" },
   "ai.writing": { period: "month", free: 0, live: false, bn: "লিখিত উত্তর যাচাই", en: "Written-answer checking" },
 } satisfies Record<string, FeatureDef>;

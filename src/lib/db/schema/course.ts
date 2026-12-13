@@ -215,3 +215,27 @@ export const courseWishlist = pgTable(
   },
   (t) => [primaryKey({ columns: [t.userId, t.courseId] })],
 );
+
+/**
+ * AI summary of one person's notes in one course (Step 18, plan feature `ai.summary`). Kept so the
+ * same notes are never summarised twice: `notesHash` is the hash of the text that was sent, and a
+ * new summary is only made (and counted) when the notes changed.
+ */
+export const noteSummaries = pgTable(
+  "note_summaries",
+  {
+    id: uuid().primaryKey().defaultRandom(),
+    userId: text()
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    courseId: uuid()
+      .notNull()
+      .references(() => courses.id, { onDelete: "cascade" }),
+    lang: text().notNull().default("bn"),
+    notesHash: text().notNull(),
+    summary: text().notNull(), // Markdown
+    cards: jsonb().$type<{ q: string; a: string }[]>().notNull().default([]),
+    createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [uniqueIndex().on(t.userId, t.courseId, t.lang)],
+);
