@@ -17,7 +17,7 @@ updated: 2026-12-12
 | **Contact form** | Messages per sender per day (by e-mail and network) |
 | **Badges** | Thresholds for writer, course finisher, regular examinee, active voice |
 | **Points** | Points for each activity |
-| **AI budget** | Calls per day for answer grading, comment translation, article translation and the help-centre agent, the question factory, the AI tutor, note summaries and written-answer checking (0 = no cap; the tutor starts at 300, summaries and writing at 200) |
+| **AI budget** | Calls per day for answer grading, comment translation, article translation and the help-centre agent, the question factory, the AI tutor, note summaries, written-answer checking and the performance coach (0 = no cap; the tutor starts at 300, summaries, writing and coach at 200) |
 | **Storage** | Warn when stored files pass a size |
 
 > [!TIP]
@@ -50,4 +50,4 @@ Visitors see a change within a few minutes, because the homepage is cached. Ever
 | Trial days | Free trial length |
 | Order | Higher wins when a user has two plans |
 
-Each plan sets **feature limits** — for example *build-your-own quizzes* per day (free: 30) *AI tutor* questions per day (free: 5) *note summaries* per month (free: 10) and *written-answer checks* per month (free: 10). A plan row overrides the free number, so give Pro a higher tutor limit (or leave it empty for unlimited) — a row set to 0 would give that plan fewer questions than free members. Some features are prepared for later steps and not yet enforced. A user's page shows their plan and usage this period, and lets you grant a plan or extra credits by hand, with a note.
+Each plan sets **feature limits** — for example *build-your-own quizzes* per day (free: 30) *AI tutor* questions per day (free: 5) *note summaries* per month (free: 10) *written-answer checks* per month (free: 10) and *AI coach advice* per month (free: 4). A plan row overrides the free number, so give Pro a higher tutor limit (or leave it empty for unlimited) — a row set to 0 would give that plan fewer questions than free members. Some features are prepared for later steps and not yet enforced. A user's page shows their plan and usage this period, and lets you grant a plan or extra credits by hand, with a note.

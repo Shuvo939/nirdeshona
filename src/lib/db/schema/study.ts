@@ -1,4 +1,4 @@
-import { boolean, date, index, integer, pgTable, primaryKey, smallint, text, timestamp, uuid } from "drizzle-orm/pg-core";
+import { boolean, date, index, integer, jsonb, pgTable, primaryKey, smallint, text, timestamp, uuid } from "drizzle-orm/pg-core";
 
 import { users } from "./auth";
 import { questions } from "./exam";
@@ -93,3 +93,17 @@ export const studyChecks = pgTable(
   },
   (t) => [primaryKey({ columns: [t.sessionId, t.day] }), index().on(t.userId, t.day)],
 );
+
+/**
+ * The performance coach's latest advice for one person (Step 18, plan feature `ai.coach`).
+ * `statsHash` is the hash of the results it was written from; unchanged results reuse it.
+ */
+export const coachReports = pgTable("coach_reports", {
+  userId: text()
+    .primaryKey()
+    .references(() => users.id, { onDelete: "cascade" }),
+  lang: text().notNull().default("bn"),
+  statsHash: text().notNull(),
+  plan: jsonb().$type<{ summary: string; steps: string[]; tips: { topic: string; tip: string }[] }>().notNull(),
+  createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
+});
