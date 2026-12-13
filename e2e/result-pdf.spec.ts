@@ -20,7 +20,7 @@ test.describe("staff", () => {
   test.use({ storageState: authFile("admin") });
 
   test("an admin downloads the full results PDF", async ({ page }) => {
-    await page.goto("/bn/admin/exams");
+    await page.goto(`/bn/admin/exams?q=${encodeURIComponent("ই-টু-ই বিজ্ঞান অলিম্পিয়াড")}`);
     await page.getByRole("link", { name: "ই-টু-ই বিজ্ঞান অলিম্পিয়াড" }).first().click();
     await expect(page.getByText(/6.*registered/)).toBeVisible();
     const [file] = await Promise.all([page.waitForEvent("download"), page.getByRole("button", { name: "Results PDF" }).click()]);

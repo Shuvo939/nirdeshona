@@ -48,7 +48,7 @@ test.describe("staff", () => {
   test.use({ storageState: authFile("admin") });
 
   test("a teacher sees the code and can replace it", async ({ page }) => {
-    await page.goto("/bn/admin/exams");
+    await page.goto(`/bn/admin/exams?q=${encodeURIComponent(TITLE)}`);
     await page.getByRole("link", { name: TITLE }).first().click();
     const code = page.locator("[data-join-code]");
     await expect(code).toHaveText("E2EQZ7");
