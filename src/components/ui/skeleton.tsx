@@ -15,7 +15,9 @@ const LABEL = "লোড হচ্ছে… Loading…";
 
 function Status({ children, className }: { children: ReactNode; className?: string }) {
   return (
-    <div role="status" aria-label={LABEL} className={className}>
+    // At least a screen tall, so the footer starts below the fold and the real page doesn't push it
+    // down when it streams in (that jump counted as layout shift on every page with a skeleton).
+    <div role="status" aria-label={LABEL} className={cn("min-h-[100svh]", className)}>
       <span className="sr-only">{LABEL}</span>
       {children}
     </div>

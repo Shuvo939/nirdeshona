@@ -39,6 +39,14 @@ const storeKey = (k: string) => `nd.feedstate.${k}`;
 const hydrating = (key: string) => typeof document !== "undefined" && !!document.querySelector(`[data-feed="${CSS.escape(key)}"]`);
 /** How this document was opened: a reload starts fresh; Back into a reloaded page restores. */
 const navType = () => (performance.getEntriesByType("navigation")[0] as PerformanceNavigationTiming | undefined)?.type;
+/** Ids of the post cards that are at least partly on screen right now. */
+const visibleIds = () =>
+  Array.from(document.querySelectorAll<HTMLElement>("[data-post]"))
+    .filter((el) => {
+      const r = el.getBoundingClientRect();
+      return r.bottom > 0 && r.top < window.innerHeight;
+    })
+    .map((el) => el.dataset.post!);
 function readSaved(key: string): Saved | null {
   if (typeof window === "undefined") return null;
   try {
@@ -100,7 +108,7 @@ export function BlogFeed({
   const end = useRef<HTMLDivElement>(null);
 
   const load = useCallback(
-    async (opts: { sort: Sort; cat: string | null; offset: number; replace: boolean }) => {
+    async (opts: { sort: Sort; cat: string | null; offset: number; replace: boolean; keepVisible?: boolean }) => {
       const id = ++req.current;
       setBusy(true);
       setFailed(false);
@@ -122,7 +130,14 @@ export function BlogFeed({
         if (!res.ok) throw new Error(String(res.status));
         const data = (await res.json()) as { items: FeedPost[]; more: boolean };
         if (id !== req.current) return; // a newer tab/topic click won
-        setItems((old) => (opts.replace ? data.items : [...old, ...data.items.filter((x) => !old.some((o) => o.id === x.id))]));
+        // The first swap after a page load keeps the cards already on screen where they are, so the
+        // reader's own order doesn't make the page jump under them (layout shift); it starts below them.
+        const onScreen = opts.keepVisible ? visibleIds() : [];
+        setItems((old) => {
+          if (!opts.replace) return [...old, ...data.items.filter((x) => !old.some((o) => o.id === x.id))];
+          const kept = old.filter((o) => onScreen.includes(o.id));
+          return kept.length ? [...kept, ...data.items.filter((x) => !onScreen.includes(x.id))] : data.items;
+        });
         setMore(data.more);
       } catch {
         if (id === req.current) setFailed(true);
@@ -176,7 +191,7 @@ export function BlogFeed({
       });
       return;
     }
-    if (!author) queueMicrotask(() => void load({ sort: "foryou", cat: null, offset: 0, replace: true }));
+    if (!author) queueMicrotask(() => void load({ sort: "foryou", cat: null, offset: 0, replace: true, keepVisible: true }));
   }, [load, restored, author, hydrated, stateKey]);
 
 
