@@ -14,6 +14,7 @@ import {
   CheckCheck,
   Layers,
   Megaphone,
+  Power,
   Sparkles,
   ClipboardList,
   FileText,
@@ -123,6 +124,7 @@ export const ADMIN_GROUPS: AdminGroup[] = [
       { href: "/settings", label: "Settings", icon: Settings, need: "admin", keywords: "config" },
       { href: "/activity", label: "Activity log", icon: Activity, need: "admin", keywords: "audit staff" },
       { href: "/usage", label: "Usage & billing", icon: ChartNoAxesColumn, need: "owner", keywords: "costs cloudflare neon ai" },
+      { href: "/site", label: "Site & database", icon: Power, need: "owner", keywords: "turn off on close open switch maintenance database sleep" },
     ],
   },
 ];

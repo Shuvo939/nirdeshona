@@ -4,6 +4,7 @@ import { AdminFooter } from "@/components/admin/admin-footer";
 import { AdminSidebar, AdminSubBar, AdminTopBar } from "@/components/admin/admin-nav";
 import type { AdminAccess } from "@/components/admin/admin-sections";
 import { AdminAccount } from "@/components/admin/admin-user-menu";
+import { SitePassClaim } from "@/components/admin/site-switch";
 import { headerKit } from "@/components/layout/header";
 import { NavProgress } from "@/components/layout/nav-progress";
 import { adminTodo } from "@/lib/admin/queries";
@@ -29,6 +30,7 @@ export default async function AdminLayout({ children, params }: LayoutProps<"/[l
         Skip to content
       </a>
       <NavProgress />
+      {access.owner && <SitePassClaim />}
       <header className="sticky top-0 z-40 border-b border-border bg-background/90 backdrop-blur-md print:hidden supports-[backdrop-filter]:bg-background/80">
         <div className="mx-auto flex h-14 max-w-[90rem] items-center gap-2 px-3 sm:px-4">
           <AdminTopBar
