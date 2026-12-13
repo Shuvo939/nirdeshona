@@ -2,15 +2,16 @@ import { bindings, type R2Listing } from "@/lib/env";
 
 /*
  * OpenNext keeps the page cache in R2 under incremental-cache/<buildId>/, one folder per deploy
- * (~66 MB), and never removes old ones. This prunes them: the running build's folder is never
- * touched, nor any folder younger than KEEP_HOURS (a recent rollback still finds its cache, and a deploy
- * that is uploading its new folder while the old Worker runs this is safe). Called from the
- * 3-hourly cron; a run looks at MAX_FOLDERS folders at most, so a backlog clears over a few runs.
+ * (~115 MB), and never removes old ones. This prunes them: the running build's folder is never
+ * touched, nor any folder written to in the last KEEP_HOURS (a deploy that is uploading its new folder
+ * while the old Worker runs this is safe). Only the live build reads its folder, so nothing else is
+ * needed: a rolled-back build simply rebuilds its pages. Called every 10 minutes from the autopilot
+ * job (R2 only, no database); a run looks at MAX_FOLDERS folders at most.
  */
 
 export const CACHE_PREFIX = "incremental-cache/";
-// 24 h, not a week: there can be 20 deploys a day, and an older rollback only rebuilds its cache.
-export const KEEP_HOURS = 24;
+// 1 h: 20 deploys a day at ~115 MB each filled 15 GB in a fortnight with a longer window.
+export const KEEP_HOURS = 1;
 export const MAX_FOLDERS = 60;
 
 type Bucket = { list(opts: { prefix?: string; delimiter?: string; cursor?: string; limit?: number }): Promise<R2Listing>; delete(keys: string[]): Promise<void> };

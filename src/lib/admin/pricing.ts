@@ -89,7 +89,7 @@ export function cloudflareCost(plan: PlanId, t: CloudflareTotals): CostLine[] {
   const nf = new Intl.NumberFormat("en");
   const r2 = CLOUDFLARE.r2;
   const r2Lines: CostLine[] = [
-    { label: "R2 storage", usage: `${(t.r2Bytes / GB).toFixed(2)} GB (${r2.storageGb.included} GB free)`, amount: round((over(t.r2Bytes / GB, r2.storageGb.included)) * r2.storageGb.perGbMonth) },
+    { label: "R2 storage", usage: `${(t.r2Bytes / GB).toFixed(2)} GB-month (${r2.storageGb.included} GB free)`, amount: round((over(t.r2Bytes / GB, r2.storageGb.included)) * r2.storageGb.perGbMonth) },
     { label: "R2 writes", usage: `${nf.format(t.r2ClassA)} (1M free)`, amount: round((over(t.r2ClassA, r2.classA.included) / 1e6) * r2.classA.perMillion) },
     { label: "R2 reads", usage: `${nf.format(t.r2ClassB)} (10M free)`, amount: round((over(t.r2ClassB, r2.classB.included) / 1e6) * r2.classB.perMillion) },
   ];
@@ -175,4 +175,30 @@ export function aiCost(provider: string, inputTokens: number, outputTokens: numb
   const p = AI_PRICES[provider];
   if (!p) return 0;
   return (inputTokens / 1e6) * p.input + (outputTokens / 1e6) * p.output;
+}
+
+/** bytes = size now; peakBytes = this month's highest; monthBytes = the billed GB-month average (each day's peak, today's size for the rest of the month). */
+export type R2Bucket = { bucket: string; bytes: number; peakBytes: number; monthBytes: number; objects: number };
+
+export type R2Sample = { max: { payloadSize: number; metadataSize: number; objectCount: number }; dimensions: { bucketName: string; date?: string } };
+
+/**
+ * Per bucket: the size now (newest sample, newest first in `latest`), this month's peak, and the
+ * GB-month R2 bills: the average of each day's peak, with today's size assumed for the days left.
+ */
+export function r2Buckets(daily: R2Sample[], latest: R2Sample[], now: Date): R2Bucket[] {
+  const size = (s: R2Sample) => s.max.payloadSize + s.max.metadataSize;
+  const daysInMonth = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() + 1, 0)).getUTCDate();
+  const names = [...new Set([...daily, ...latest].map((s) => s.dimensions.bucketName))];
+  return names.map((bucket) => {
+    const days = daily.filter((s) => s.dimensions.bucketName === bucket);
+    const last = latest.find((s) => s.dimensions.bucketName === bucket);
+    const today = now.toISOString().slice(0, 10);
+    const lastDay = days.find((d) => d.dimensions.date === today) ?? days.sort((a, b) => (b.dimensions.date ?? "").localeCompare(a.dimensions.date ?? ""))[0];
+    const bytes = last ? size(last) : lastDay ? size(lastDay) : 0;
+    const peakBytes = Math.max(bytes, ...days.map(size));
+    const left = Math.max(0, daysInMonth - days.length);
+    const monthBytes = (days.reduce((t, d) => t + size(d), 0) + bytes * left) / daysInMonth;
+    return { bucket, bytes, peakBytes, monthBytes, objects: last?.max.objectCount ?? lastDay?.max.objectCount ?? 0 };
+  });
 }

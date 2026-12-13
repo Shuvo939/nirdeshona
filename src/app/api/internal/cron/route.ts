@@ -6,7 +6,6 @@ import { runDigests, runReminders } from "@/lib/notifications";
 import { purgeOldEvents } from "@/lib/moderation";
 import { purgeExpiredTrash } from "@/lib/trash";
 import { runCircularReminders } from "@/lib/circulars";
-import { pruneNextCacheNow } from "@/lib/storage/next-cache";
 
 // Every 3 hours (wrangler.jsonc triggers; each run wakes the Neon compute, so it stays rare): auto-submit expired attempts, re-queue stuck grading.
 export async function POST(req: Request) {
@@ -25,7 +24,5 @@ export async function POST(req: Request) {
   // Content filter log: 180 days (lib/moderation).
   const moderation = await purgeOldEvents().catch((e: unknown) => String(e).slice(0, 200));
   // Old deploys' page cache in R2 (lib/storage/next-cache; no database).
-  const nextCache = await pruneNextCacheNow().catch((e: unknown) => String(e).slice(0, 200));
-  console.log("[next-cache]", JSON.stringify(nextCache));
-  return json({ ...(await runMaintenance()), publish, points, digests, reminders, circulars, trash, moderation, nextCache });
+  return json({ ...(await runMaintenance()), publish, points, digests, reminders, circulars, trash, moderation });
 }

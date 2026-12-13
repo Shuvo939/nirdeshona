@@ -31,7 +31,8 @@ export function cloudflareBillOf(c: CloudflareUsage, factor: number) {
     doActiveSeconds: c.account.doActiveSeconds,
     doStoredBytes: c.account.doStoredBytes,
     queueOps: c.account.queueOps,
-    r2Bytes: c.r2.reduce((s, b) => s + b.bytes, 0),
+    // R2 bills the month's average of daily peaks (GB-month), not today's size.
+    r2Bytes: c.r2.reduce((s, b) => s + b.monthBytes, 0),
     r2ClassA: c.r2Ops.classA,
     r2ClassB: c.r2Ops.classB,
   };
