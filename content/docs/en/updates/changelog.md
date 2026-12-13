@@ -7,6 +7,9 @@ updated: 2026-12-13
 
 ## December 2026
 
+### AI summaries of your notes
+**Dashboard → Notes** now has an **AI summary** for each course: the key points of your own notes plus a few self-check questions. Unchanged notes show the saved summary for free. [Details](/docs/learners/courses)
+
 ### AI tutor
 Ask study questions at **Revision → AI tutor** and get simple, step-by-step explanations, with links to the Nirdeshona articles the answer comes from. Everyone signed in gets a few free questions a day. [Details](/docs/learners/results-revision)
 

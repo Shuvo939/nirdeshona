@@ -661,6 +661,18 @@ const bn = {
       download: "ডাউনলোড", downloadAll: "সব ডাউনলোড", pdf: "PDF (প্রিন্টযোগ্য)", word: "Word (.doc)", text: "টেক্সট (.txt)", markdown: "Markdown (.md)",
       sortNew: "নতুন আগে", sortOld: "পুরোনো আগে", sortCourse: "কোর্স অনুযায়ী",
       docTitle: "আমার নোট", exported: "ডাউনলোড শুরু হয়েছে", lesson: "লেসন", course: "কোর্স", updated: "হালনাগাদ",
+      ai: {
+        button: "এআই সারাংশ", title: "নোটের সারাংশ", make: "সারাংশ বানান", refresh: "নতুন নোট দিয়ে আবার বানান", working: "আপনার নোট পড়ে সারাংশ বানাচ্ছি…",
+        cards: "নিজেকে যাচাই করুন", show: "উত্তর দেখুন", copy: "কপি করুন", copied: "কপি হয়েছে", made: "বানানো হয়েছে", same: "নোট বদলায়নি — আগের সারাংশই দেখানো হচ্ছে (প্রশ্ন গোনা হয়নি)।",
+        left: "এ মাসে আর {n}টি সারাংশ বানাতে পারবেন", unlimited: "আপনার প্ল্যানে সীমা নেই",
+        intro: "এই কোর্সে আপনার লেখা নোট থেকে এআই মূল কথাগুলোর সারাংশ আর কয়েকটি যাচাইয়ের প্রশ্ন বানাবে। নোট পাঠানোর আগে ফোন নম্বর বা ইমেইলের মতো তথ্য মুছে ফেলা হয়।",
+        note: "সারাংশ শুধু আপনার নোট থেকে; এআই ভুল করতে পারে।",
+        errors: {
+          empty: "এই কোর্সে এখনো কোনো নোট নেই।", too_short: "সারাংশ বানানোর মতো যথেষ্ট নোট নেই — আরও কিছু লিখে আবার চেষ্টা করুন।",
+          quota: "এ মাসের সারাংশ শেষ। পরের মাসে আবার পাবেন, অথবা প্রো প্ল্যানে বেশি পাবেন।", exam: "আপনার একটি পরীক্ষা চলছে। শেষ হলে আবার চেষ্টা করুন।",
+          busy: "এই মুহূর্তে খুব ব্যস্ত। পরে আবার চেষ্টা করুন।", unavailable: "সারাংশ বানানো গেল না। একটু পরে আবার চেষ্টা করুন।", slow: "একটু ধীরে — এক মিনিট পরে চেষ্টা করুন।",
+        },
+      },
     },
     results: {
       search: "পরীক্ষার নাম খুঁজুন…", sortNew: "নতুন আগে", sortOld: "পুরোনো আগে", sortHigh: "বেশি নম্বর আগে", sortLow: "কম নম্বর আগে",
@@ -3533,6 +3545,18 @@ const en: Dict = {
       download: "Download", downloadAll: "Download all", pdf: "PDF (printable)", word: "Word (.doc)", text: "Text (.txt)", markdown: "Markdown (.md)",
       sortNew: "Newest first", sortOld: "Oldest first", sortCourse: "By course",
       docTitle: "My notes", exported: "Download started", lesson: "Lesson", course: "Course", updated: "Updated",
+      ai: {
+        button: "AI summary", title: "Notes summary", make: "Make a summary", refresh: "Make it again from new notes", working: "Reading your notes and writing a summary…",
+        cards: "Check yourself", show: "Show answer", copy: "Copy", copied: "Copied", made: "Made", same: "Your notes haven't changed — showing the earlier summary (not counted).",
+        left: "Summaries left this month: {n}", unlimited: "No limit on your plan",
+        intro: "AI turns the notes you wrote in this course into a summary of the key points and a few self-check questions. Details like phone numbers or e-mail addresses are removed before the notes are sent.",
+        note: "The summary comes only from your notes; AI can make mistakes.",
+        errors: {
+          empty: "You have no notes in this course yet.", too_short: "There isn't enough in your notes to summarise yet — write a bit more and try again.",
+          quota: "You've used this month's summaries. You'll get more next month, or more with Pro.", exam: "You have an exam running. Try again when it ends.",
+          busy: "Very busy right now. Please try again later.", unavailable: "Couldn't make a summary. Please try again in a moment.", slow: "Slow down a little — try again in a minute.",
+        },
+      },
     },
     results: {
       search: "Search exams…", sortNew: "Newest first", sortOld: "Oldest first", sortHigh: "Highest score", sortLow: "Lowest score",

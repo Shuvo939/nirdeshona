@@ -6,6 +6,7 @@ import { useEffect, useMemo, useRef, useState, useTransition, type ReactNode } f
 import { createPortal } from "react-dom";
 
 import { toast } from "@/components/community/toast";
+import { NotesSummaryButton, type SavedSummary } from "@/components/course/notes-summary";
 import { PdfDocument, PdfShell } from "@/components/pdf/pdf";
 import { exportNotes, fileName, groupNotes, MIME, type Format } from "@/lib/notes/export";
 
@@ -352,7 +353,24 @@ function DownloadMenu({ notes, title, locale, x, className, label, iconOnly }: {
 type NoteSort = "new" | "old" | "course";
 
 /** Every note, searchable and filterable, grouped by course and lesson; numbers on top; download all or one (PDF, Word, Text, Markdown). */
-export function NotesBrowser({ initial, labels, extra, locale, initialCourse }: { initial: PlacedNote[]; labels: L; extra: NotesExtraLabels; locale: Locale; initialCourse?: string }) {
+export function NotesBrowser({
+  initial,
+  labels,
+  extra,
+  locale,
+  initialCourse,
+  summaries = {},
+  summaryLeft = null,
+}: {
+  initial: PlacedNote[];
+  labels: L;
+  extra: NotesExtraLabels;
+  locale: Locale;
+  initialCourse?: string;
+  /** Saved AI summaries by course id (this language), and how many more this month. */
+  summaries?: Record<string, SavedSummary>;
+  summaryLeft?: number | null;
+}) {
   const [notes, setNotes] = useState(initial);
   const [q, setQ] = useState("");
   const [course, setCourse] = useState(initialCourse && initial.some((n) => n.courseId === initialCourse) ? initialCourse : "");
@@ -487,7 +505,8 @@ export function NotesBrowser({ initial, labels, extra, locale, initialCourse }: 
         groups.map((g) => (
           <section key={g.courseId} className="rounded-3xl bg-card p-4 shadow-soft sm:p-5">
             <div className="flex items-center justify-between gap-2">
-              <h2 className="min-w-0 truncate text-lg font-bold">{g.courseTitle}</h2>
+              <h2 className="min-w-0 flex-1 truncate text-lg font-bold">{g.courseTitle}</h2>
+              <NotesSummaryButton courseId={g.courseId} courseTitle={g.courseTitle} saved={summaries[g.courseId] ?? null} remaining={summaryLeft} L={extra.ai} locale={locale} />
               <DownloadMenu
                 notes={g.lessons.flatMap((l) => l.notes)}
                 title={`${extra.docTitle} — ${g.courseTitle}`}
