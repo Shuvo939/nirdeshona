@@ -16,7 +16,7 @@ export async function RichMarkdown({ children, locale, className, drafts }: { ch
   const rendered = Object.fromEntries(
     Object.entries(quizzes).map(([slug, q]) => [
       slug,
-      { quiz: q.quiz, stems: Object.fromEntries(Object.entries(q.stems).map(([id, md]) => [id, <Markdown key={id} className="prose-nd">{md}</Markdown>])) },
+      { quiz: q.quiz, stems: Object.fromEntries(Object.entries(q.stems).map(([id, md]) => [id, <Markdown key={id} className="prose-nd" math>{md}</Markdown>])) },
     ]),
   );
   return (

@@ -117,8 +117,8 @@ export default async function ReviewQueuePage({ params, searchParams }: PageProp
           items={rows.map((r) => ({
             id: r.id,
             type: r.type,
-            stem: <Markdown>{r.stem}</Markdown>,
-            explanation: r.explanation ? <Markdown>{r.explanation}</Markdown> : null,
+            stem: <Markdown math>{r.stem}</Markdown>,
+            explanation: r.explanation ? <Markdown math>{r.explanation}</Markdown> : null,
             difficulty: r.difficulty,
             status: r.status,
             where: [r.level, r.subject, r.chapter].filter(Boolean).join(" · ") || "No subject",

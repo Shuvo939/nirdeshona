@@ -2,10 +2,13 @@
 title: What's new
 description: Recent Nirdeshona features and changes, newest first.
 order: 1
-updated: 2026-12-13
+updated: 2026-12-14
 ---
 
 ## December 2026
+
+### Exam-style answers and equations
+Questions now look and work like the board paper: type straight into the gaps of a cloze text, pick words from a word table that has more words than gaps, drag phrases and clauses into a text, fill in information tables and flow charts, put sentences in order by dragging, and complete a sentence right where it is cut. Equations (number systems, Boolean algebra, formulas) appear as real maths in questions, options and tables. The HSC English and ICT sets use the new layouts. [Details](/docs/teachers/question-packs)
 
 ### Question packs and HSC sets
 Editors can import a whole question set — passages with MCQs, short and fill-in parts, grammar, matching, creative questions — and its practice exam from one JSON file at **Admin → Question bank → Import**. Passage parts can now also be MCQ, true/false or matching. Ready on the site: HSC English 1st Paper reading tests 1–6, English 2nd Paper grammar tests 1–4, and HSC ICT chapter MCQs, a model test and a creative set. [Details](/docs/teachers/question-packs)

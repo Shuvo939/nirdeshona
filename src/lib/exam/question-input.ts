@@ -1,5 +1,7 @@
 import { z } from "zod";
 
+import { gapCount } from "./blanks";
+
 /*
  * Shape of the question editor's payload (shared by the client form and the server action).
  * Stimulus types (creative, comprehension) carry `parts`; other types carry their own key/options/rubric.
@@ -76,6 +78,17 @@ export const KeyInput = z.object({
   partialCredit: z.boolean().default(true),
 });
 
+/** Answer-area layout (questions.display, lib/exam/blanks.ts). */
+export const DisplayInput = z
+  .discriminatedUnion("kind", [
+    z.object({ kind: z.literal("cloze"), mode: z.enum(["type", "box", "drag"]).default("type"), bank: z.array(z.string().trim().min(1).max(300)).max(40).optional() }),
+    z.object({ kind: z.literal("table"), head: z.array(z.string().trim().max(300)).max(8).optional(), rows: z.array(z.array(z.string().trim().max(500)).min(1).max(8)).min(1).max(20) }),
+    z.object({ kind: z.literal("flow"), steps: z.array(z.string().trim().min(1).max(500)).min(2).max(12) }),
+    z.object({ kind: z.literal("order") }),
+  ])
+  .nullable()
+  .optional();
+
 export const PartInput = z.object({
   id: z.uuid().optional(),
   partLabel: z.string().trim().min(1).max(8),
@@ -87,6 +100,7 @@ export const PartInput = z.object({
   rubric: RubricInput.optional(),
   key: KeyInput.optional(),
   options: z.array(z.lazy(() => OptionInput)).max(12).default([]),
+  display: DisplayInput,
 });
 
 /** Where a question comes from (question_sources). `verified`: a person checked it against the source. */
@@ -127,6 +141,7 @@ export const QuestionInput = z
     key: KeyInput.optional(),
     rubric: RubricInput.optional(),
     parts: z.array(PartInput).max(10).default([]),
+    display: DisplayInput,
     sources: z.array(SourceInput).max(10).default([]),
     // Why it was changed (kept in the edit history).
     reason: z.string().trim().max(300).optional(),
@@ -148,6 +163,12 @@ export const QuestionInput = z
     }
     if ((q.type === "fill_blank" || ((q.type === "short_answer" || q.type === "grammar") && q.evaluation === "rule")) && !q.key?.accepted.length && !q.key?.patterns.length) {
       ctx.addIssue({ code: "custom", path: ["key"], message: "Give at least one accepted answer" });
+    }
+    if (q.type === "fill_blank") {
+      const gaps = gapCount(q.stem, q.display);
+      if (gaps > 0 && (q.key?.accepted.length ?? 0) !== gaps)
+        ctx.addIssue({ code: "custom", path: ["key"], message: `The text has ${gaps} gap(s): give one line of accepted answers per gap (alternatives joined with ||)` });
+      if ((q.display?.kind === "table" || q.display?.kind === "flow") && gaps === 0) ctx.addIssue({ code: "custom", path: ["display"], message: "Mark the gaps in the table / flow chart as [[1]], [[2]] …" });
     }
     q.parts.forEach((p, i) => {
       if ((p.type === "mcq_single" || p.type === "true_false") && (p.options.length < 2 || p.options.filter((o) => o.isCorrect).length !== 1))

@@ -3,7 +3,7 @@ import "server-only";
 import { asc, eq, inArray, or } from "drizzle-orm";
 
 import { db } from "@/lib/db";
-import { examQuestions, exams, questionOptions, questions } from "@/lib/db/schema";
+import { examQuestions, exams, questionOptions, questions, type QuestionDisplay } from "@/lib/db/schema";
 
 /*
  * The question paper of one exam, kept in memory for a minute per Worker isolate.
@@ -20,6 +20,7 @@ export type PaperQuestion = {
   id: string;
   type: (typeof questions.$inferSelect)["type"];
   stem: string;
+  display: QuestionDisplay | null;
   marks: number;
   partLabel: string | null;
   parentId: string | null;
@@ -71,6 +72,7 @@ async function loadPaper(examId: string): Promise<Paper | null> {
           id: questions.id,
           type: questions.type,
           stem: questions.stem,
+          display: questions.display,
           marks: questions.marks,
           partLabel: questions.partLabel,
           parentId: questions.parentId,

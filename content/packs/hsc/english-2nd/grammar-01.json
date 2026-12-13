@@ -1,7 +1,8 @@
 {
  "slug": "hsc-english-2nd-grammar-01",
+ "version": 2,
  "title": "HSC English 2nd Paper — Grammar Test 1",
- "description": "Full grammar section (60 marks): articles, prepositions, cloze with box, completing sentences, right forms of verbs, narration, transformation, modifiers, connectors and punctuation. Writing part not included.",
+ "description": "Full grammar section (60 marks), as in the board paper: articles, prepositions, phrases/clauses from a box (drag and drop), completing sentences, right forms of verbs, narration, transformation, modifiers, connectors and punctuation. Writing part not included.",
  "language": "en",
  "level": "hsc",
  "subject": "english",
@@ -17,297 +18,25 @@
  },
  "questions": [
   {
-   "type": "passage",
-   "q": "Fill in the gaps with appropriate articles. Write **x** where no article is needed. (0.5 × 10 = 5)\n\nOnce upon (a) ______ time there lived (b) ______ old man in (c) ______ village. He was (d) ______ honest farmer. (e) ______ farmer had three sons. They were idle and quarrelsome. One day (f) ______ old man fell ill. He called his sons and asked them to bring (g) ______ bundle of sticks. Then he told them to break (h) ______ bundle. None of them could do it, which taught them (i) ______ lesson about (j) ______ unity.",
-   "parts": [
-    {
-     "type": "fill",
-     "q": "Blank (a)",
-     "answer": [
-      "a"
-     ],
-     "marks": 0.5,
-     "label": "a"
-    },
-    {
-     "type": "fill",
-     "q": "Blank (b)",
-     "answer": [
-      "an"
-     ],
-     "marks": 0.5,
-     "label": "b"
-    },
-    {
-     "type": "fill",
-     "q": "Blank (c)",
-     "answer": [
-      "a"
-     ],
-     "marks": 0.5,
-     "label": "c"
-    },
-    {
-     "type": "fill",
-     "q": "Blank (d)",
-     "answer": [
-      "an"
-     ],
-     "marks": 0.5,
-     "label": "d"
-    },
-    {
-     "type": "fill",
-     "q": "Blank (e)",
-     "answer": [
-      "The"
-     ],
-     "marks": 0.5,
-     "label": "e"
-    },
-    {
-     "type": "fill",
-     "q": "Blank (f)",
-     "answer": [
-      "the"
-     ],
-     "marks": 0.5,
-     "label": "f"
-    },
-    {
-     "type": "fill",
-     "q": "Blank (g)",
-     "answer": [
-      "a"
-     ],
-     "marks": 0.5,
-     "label": "g"
-    },
-    {
-     "type": "fill",
-     "q": "Blank (h)",
-     "answer": [
-      "the"
-     ],
-     "marks": 0.5,
-     "label": "h"
-    },
-    {
-     "type": "fill",
-     "q": "Blank (i)",
-     "answer": [
-      "a"
-     ],
-     "marks": 0.5,
-     "label": "i"
-    },
-    {
-     "type": "fill",
-     "q": "Blank (j)",
-     "answer": [
-      "x",
-      "no article",
-      "none",
-      "×"
-     ],
-     "marks": 0.5,
-     "label": "j"
-    }
-   ]
+   "type": "cloze",
+   "q": "Fill in the gaps with appropriate articles. Write **x** where no article is needed. (0.5 × 10 = 5)\n\nOnce upon {a} time there lived {an} old man in {a} village. He was {an} honest farmer. {The} farmer had three sons. They were idle and quarrelsome. One day {the} old man fell ill. He called his sons and asked them to bring {a} bundle of sticks. Then he told them to break {the} bundle. None of them could do it, which taught them {a} lesson about {x|no article|none} unity.",
+   "each": 0.5
   },
   {
-   "type": "passage",
-   "q": "Fill in the gaps with appropriate prepositions. (0.5 × 10 = 5)\n\nRahim lives (a) ______ a small village (b) ______ the bank of the river Meghna. Every day he goes (c) ______ school (d) ______ foot. His school is about two kilometres (e) ______ his house. He is good (f) ______ English. He is fond (g) ______ reading story books. He always listens (h) ______ his teachers attentively. He never quarrels (i) ______ his classmates. He goes to bed (j) ______ ten at night.",
-   "parts": [
-    {
-     "type": "fill",
-     "q": "Blank (a)",
-     "answer": [
-      "in"
-     ],
-     "marks": 0.5,
-     "label": "a"
-    },
-    {
-     "type": "fill",
-     "q": "Blank (b)",
-     "answer": [
-      "on",
-      "by",
-      "beside"
-     ],
-     "marks": 0.5,
-     "label": "b"
-    },
-    {
-     "type": "fill",
-     "q": "Blank (c)",
-     "answer": [
-      "to"
-     ],
-     "marks": 0.5,
-     "label": "c"
-    },
-    {
-     "type": "fill",
-     "q": "Blank (d)",
-     "answer": [
-      "on"
-     ],
-     "marks": 0.5,
-     "label": "d"
-    },
-    {
-     "type": "fill",
-     "q": "Blank (e)",
-     "answer": [
-      "from"
-     ],
-     "marks": 0.5,
-     "label": "e"
-    },
-    {
-     "type": "fill",
-     "q": "Blank (f)",
-     "answer": [
-      "at"
-     ],
-     "marks": 0.5,
-     "label": "f"
-    },
-    {
-     "type": "fill",
-     "q": "Blank (g)",
-     "answer": [
-      "of"
-     ],
-     "marks": 0.5,
-     "label": "g"
-    },
-    {
-     "type": "fill",
-     "q": "Blank (h)",
-     "answer": [
-      "to"
-     ],
-     "marks": 0.5,
-     "label": "h"
-    },
-    {
-     "type": "fill",
-     "q": "Blank (i)",
-     "answer": [
-      "with"
-     ],
-     "marks": 0.5,
-     "label": "i"
-    },
-    {
-     "type": "fill",
-     "q": "Blank (j)",
-     "answer": [
-      "at"
-     ],
-     "marks": 0.5,
-     "label": "j"
-    }
-   ]
+   "type": "cloze",
+   "q": "Fill in the gaps with appropriate prepositions. (0.5 × 10 = 5)\n\nRahim lives {in} a small village {on|by|beside} the bank of the river Meghna. Every day he goes {to} school {on} foot. His school is about two kilometres {from} his house. He is good {at} English. He is fond {of} reading story books. He always listens {to} his teachers attentively. He never quarrels {with} his classmates. He goes to bed {at} ten at night.",
+   "each": 0.5
   },
   {
-   "type": "passage",
-   "q": "Fill in the gaps with suitable words from the box. Use each word once. (0.5 × 10 = 5)\n\n**Box:** country · duty · freedom · independent · love · martyrs · nation · patriotism · remember · sacrifice\n\n(a) ______ means love for one's (b) ______. A patriot is ready to (c) ______ everything for the motherland. In 1971 the people of Bangladesh fought for (d) ______. About three million people became (e) ______. Through their sacrifice we became an (f) ______ (g) ______. It is our (h) ______ to (i) ______ them with respect and to (j) ______ our country sincerely.",
-   "parts": [
-    {
-     "type": "fill",
-     "q": "Blank (a)",
-     "answer": [
-      "Patriotism"
-     ],
-     "marks": 0.5,
-     "label": "a"
-    },
-    {
-     "type": "fill",
-     "q": "Blank (b)",
-     "answer": [
-      "country"
-     ],
-     "marks": 0.5,
-     "label": "b"
-    },
-    {
-     "type": "fill",
-     "q": "Blank (c)",
-     "answer": [
-      "sacrifice"
-     ],
-     "marks": 0.5,
-     "label": "c"
-    },
-    {
-     "type": "fill",
-     "q": "Blank (d)",
-     "answer": [
-      "freedom"
-     ],
-     "marks": 0.5,
-     "label": "d"
-    },
-    {
-     "type": "fill",
-     "q": "Blank (e)",
-     "answer": [
-      "martyrs"
-     ],
-     "marks": 0.5,
-     "label": "e"
-    },
-    {
-     "type": "fill",
-     "q": "Blank (f)",
-     "answer": [
-      "independent"
-     ],
-     "marks": 0.5,
-     "label": "f"
-    },
-    {
-     "type": "fill",
-     "q": "Blank (g)",
-     "answer": [
-      "nation"
-     ],
-     "marks": 0.5,
-     "label": "g"
-    },
-    {
-     "type": "fill",
-     "q": "Blank (h)",
-     "answer": [
-      "duty"
-     ],
-     "marks": 0.5,
-     "label": "h"
-    },
-    {
-     "type": "fill",
-     "q": "Blank (i)",
-     "answer": [
-      "remember"
-     ],
-     "marks": 0.5,
-     "label": "i"
-    },
-    {
-     "type": "fill",
-     "q": "Blank (j)",
-     "answer": [
-      "love"
-     ],
-     "marks": 0.5,
-     "label": "j"
-    }
-   ]
+   "type": "cloze",
+   "mode": "drag",
+   "q": "Complete the text with suitable phrases or clauses from the box. There are more phrases/clauses than necessary. (0.5 × 10 = 5)\n\n[[box]]\n\n{Patriotism is a noble virtue} that inspires people to love their country. A true patriot {is ready to sacrifice} everything for the motherland. In 1971 the people of Bangladesh {fought bravely against} the Pakistani army. About three million people {laid down their lives} for our freedom. {As a result of their sacrifice}, we got an independent country. {It is our sacred duty} to remember them. We should {work sincerely for} the development of the country. A patriot never {does anything that harms} the nation. {If we all love our country}, Bangladesh will become a developed nation {in the near future}.",
+   "extra": [
+    "in spite of being poor",
+    "who sells fish",
+    "as soon as possible"
+   ],
+   "each": 0.5
   },
   {
    "type": "passage",
@@ -315,8 +44,8 @@
    "parts": [
     {
      "type": "grammar",
-     "q": "It is high time we ______.",
-     "model": "It is high time we stopped wasting our time.",
+     "q": "It is high time we [[1]]",
+     "model": "stopped wasting our time.",
      "points": [
       "grammatically correct",
       "meaningful completion"
@@ -326,8 +55,8 @@
     },
     {
      "type": "grammar",
-     "q": "Had I known the truth, ______.",
-     "model": "Had I known the truth, I would have told you.",
+     "q": "Had I known the truth, [[1]]",
+     "model": "I would have told you.",
      "points": [
       "grammatically correct",
       "meaningful completion"
@@ -337,8 +66,8 @@
     },
     {
      "type": "grammar",
-     "q": "He walked so fast that ______.",
-     "model": "He walked so fast that I could not keep pace with him.",
+     "q": "He walked so fast that [[1]]",
+     "model": "I could not keep pace with him.",
      "points": [
       "grammatically correct",
       "meaningful completion"
@@ -348,8 +77,8 @@
     },
     {
      "type": "grammar",
-     "q": "Unless you work hard, ______.",
-     "model": "Unless you work hard, you will not pass the examination.",
+     "q": "Unless you work hard, [[1]]",
+     "model": "you will not pass the examination.",
      "points": [
       "grammatically correct",
       "meaningful completion"
@@ -359,8 +88,8 @@
     },
     {
      "type": "grammar",
-     "q": "I would rather die than ______.",
-     "model": "I would rather die than beg.",
+     "q": "I would rather die than [[1]]",
+     "model": "beg.",
      "points": [
       "grammatically correct",
       "meaningful completion"
@@ -370,8 +99,8 @@
     },
     {
      "type": "grammar",
-     "q": "No sooner had the bell rung than ______.",
-     "model": "No sooner had the bell rung than the students entered the classroom.",
+     "q": "No sooner had the bell rung than [[1]]",
+     "model": "the students entered the classroom.",
      "points": [
       "grammatically correct",
       "meaningful completion"
@@ -381,8 +110,8 @@
     },
     {
      "type": "grammar",
-     "q": "Since he was ill, ______.",
-     "model": "Since he was ill, he could not attend the class.",
+     "q": "Since he was ill, [[1]]",
+     "model": "he could not attend the class.",
      "points": [
       "grammatically correct",
       "meaningful completion"
@@ -392,8 +121,8 @@
     },
     {
      "type": "grammar",
-     "q": "If I were a bird, ______.",
-     "model": "If I were a bird, I would fly in the sky.",
+     "q": "If I were a bird, [[1]]",
+     "model": "I would fly in the sky.",
      "points": [
       "grammatically correct",
       "meaningful completion"
@@ -403,8 +132,8 @@
     },
     {
      "type": "grammar",
-     "q": "He talks as if ______.",
-     "model": "He talks as if he were a leader.",
+     "q": "He talks as if [[1]]",
+     "model": "he were a leader.",
      "points": [
       "grammatically correct",
       "meaningful completion"
@@ -414,8 +143,8 @@
     },
     {
      "type": "grammar",
-     "q": "Though he is poor, ______.",
-     "model": "Though he is poor, he is honest.",
+     "q": "Though he is poor, [[1]]",
+     "model": "he is honest.",
      "points": [
       "grammatically correct",
       "meaningful completion"
@@ -426,106 +155,9 @@
    ]
   },
   {
-   "type": "passage",
-   "q": "Fill in the gaps with the right forms of the verbs in brackets. (1 × 10 = 10)\n\nBangladesh (a) ______ (be) a developing country. Most of her people (b) ______ (live) in villages. They (c) ______ (depend) on agriculture. In the past, farmers (d) ______ (use) to cultivate land with ploughs and bullocks. Now modern machines (e) ______ (replace) the old tools. As a result, production (f) ______ (increase) a lot. However, the population (g) ______ (grow) fast. If we (h) ______ (do) not control it, we will (i) ______ (face) a food crisis. It is time everyone (j) ______ (think) about it.",
-   "parts": [
-    {
-     "type": "fill",
-     "q": "Blank (a) — be",
-     "answer": [
-      "is"
-     ],
-     "marks": 1,
-     "label": "a"
-    },
-    {
-     "type": "fill",
-     "q": "Blank (b) — live",
-     "answer": [
-      "live"
-     ],
-     "marks": 1,
-     "label": "b"
-    },
-    {
-     "type": "fill",
-     "q": "Blank (c) — depend",
-     "answer": [
-      "depend",
-      "are dependent"
-     ],
-     "marks": 1,
-     "label": "c"
-    },
-    {
-     "type": "fill",
-     "q": "Blank (d) — use",
-     "answer": [
-      "used"
-     ],
-     "marks": 1,
-     "label": "d"
-    },
-    {
-     "type": "fill",
-     "q": "Blank (e) — replace",
-     "answer": [
-      "have replaced",
-      "are replacing"
-     ],
-     "marks": 1,
-     "label": "e"
-    },
-    {
-     "type": "fill",
-     "q": "Blank (f) — increase",
-     "answer": [
-      "has increased",
-      "is increasing",
-      "increased"
-     ],
-     "marks": 1,
-     "label": "f"
-    },
-    {
-     "type": "fill",
-     "q": "Blank (g) — grow",
-     "answer": [
-      "is growing",
-      "grows"
-     ],
-     "marks": 1,
-     "label": "g"
-    },
-    {
-     "type": "fill",
-     "q": "Blank (h) — do",
-     "answer": [
-      "do"
-     ],
-     "marks": 1,
-     "label": "h"
-    },
-    {
-     "type": "fill",
-     "q": "Blank (i) — face",
-     "answer": [
-      "face"
-     ],
-     "marks": 1,
-     "label": "i"
-    },
-    {
-     "type": "fill",
-     "q": "Blank (j) — think",
-     "answer": [
-      "thought",
-      "should think"
-     ],
-     "marks": 1,
-     "label": "j"
-    }
-   ]
+   "type": "cloze",
+   "q": "Fill in the gaps with the right forms of the verbs in brackets. (1 × 10 = 10)\n\nBangladesh {is} (be) a developing country. Most of her people {live} (live) in villages. They {depend|are dependent} (depend) on agriculture. In the past, farmers {used} (use) to cultivate land with ploughs and bullocks. Now modern machines {have replaced|are replacing} (replace) the old tools. As a result, production {has increased|is increasing|increased} (increase) a lot. However, the population {is growing|grows} (grow) fast. If we {do} (do) not control it, we will {face} (face) a food crisis. It is time everyone {thought|should think} (think) about it.",
+   "each": 1
   },
   {
    "type": "written",
@@ -603,175 +235,93 @@
   },
   {
    "type": "passage",
-   "q": "Use modifiers as directed in the blanks. (1 × 5 = 5)\n\nHealth is (a) ______ (use an article and a noun) of all happiness. A (b) ______ (use an adjective) man can work hard. To keep fit we should take (c) ______ (use an adjective) exercise. We should also eat (d) ______ (use an adjective) food. It is (e) ______ (use an adverb) true that health is wealth.",
+   "q": "Use modifiers as directed in the blanks. (1 × 5 = 5)",
    "parts": [
     {
      "type": "grammar",
-     "q": "Blank (a) — use an article and a noun",
+     "q": "Health is [[1]] of all happiness. *(use an article and a noun)*",
      "answer": [
       "the root",
       "the key",
       "the source"
      ],
      "model": "the root",
+     "points": [
+      "use an article and a noun",
+      "fits the sentence"
+     ],
      "marks": 1,
      "label": "a"
     },
     {
      "type": "grammar",
-     "q": "Blank (b) — use an adjective",
+     "q": "A [[1]] man can work hard. *(use an adjective)*",
      "answer": [
       "healthy",
       "sound"
      ],
      "model": "healthy",
+     "points": [
+      "use an adjective",
+      "fits the sentence"
+     ],
      "marks": 1,
      "label": "b"
     },
     {
      "type": "grammar",
-     "q": "Blank (c) — use an adjective",
+     "q": "To keep fit we should take [[1]] exercise. *(use an adjective)*",
      "answer": [
       "regular",
       "physical",
       "proper"
      ],
      "model": "regular",
+     "points": [
+      "use an adjective",
+      "fits the sentence"
+     ],
      "marks": 1,
      "label": "c"
     },
     {
      "type": "grammar",
-     "q": "Blank (d) — use an adjective",
+     "q": "We should also eat [[1]] food. *(use an adjective)*",
      "answer": [
       "balanced",
       "nutritious",
       "healthy"
      ],
      "model": "balanced",
+     "points": [
+      "use an adjective",
+      "fits the sentence"
+     ],
      "marks": 1,
      "label": "d"
     },
     {
      "type": "grammar",
-     "q": "Blank (e) — use an adverb",
+     "q": "It is [[1]] true that health is wealth. *(use an adverb)*",
      "answer": [
       "really",
       "truly",
       "very"
      ],
      "model": "really",
+     "points": [
+      "use an adverb",
+      "fits the sentence"
+     ],
      "marks": 1,
      "label": "e"
     }
    ]
   },
   {
-   "type": "passage",
-   "q": "Fill in the gaps with suitable connectors. (0.5 × 10 = 5)\n\nBangladesh is a small country, (a) ______ it has a large population (b) ______ limited resources. (c) ______, it is making progress. Its garment industry earns a lot of foreign currency. (d) ______, remittance helps the economy. (e) ______, corruption is a big problem. (f) ______, we must fight against it. (g) ______ we work together, we will prosper. (h) ______ we change our attitude, we cannot develop. (i) ______, the future depends on the young. (j) ______, we must love our country.",
-   "parts": [
-    {
-     "type": "fill",
-     "q": "Blank (a)",
-     "answer": [
-      "but"
-     ],
-     "marks": 0.5,
-     "label": "a"
-    },
-    {
-     "type": "fill",
-     "q": "Blank (b)",
-     "answer": [
-      "and"
-     ],
-     "marks": 0.5,
-     "label": "b"
-    },
-    {
-     "type": "fill",
-     "q": "Blank (c)",
-     "answer": [
-      "However",
-      "Nevertheless"
-     ],
-     "marks": 0.5,
-     "label": "c"
-    },
-    {
-     "type": "fill",
-     "q": "Blank (d)",
-     "answer": [
-      "Moreover",
-      "Besides",
-      "In addition"
-     ],
-     "marks": 0.5,
-     "label": "d"
-    },
-    {
-     "type": "fill",
-     "q": "Blank (e)",
-     "answer": [
-      "On the other hand",
-      "However",
-      "But"
-     ],
-     "marks": 0.5,
-     "label": "e"
-    },
-    {
-     "type": "fill",
-     "q": "Blank (f)",
-     "answer": [
-      "Therefore",
-      "So",
-      "Thus",
-      "Hence"
-     ],
-     "marks": 0.5,
-     "label": "f"
-    },
-    {
-     "type": "fill",
-     "q": "Blank (g)",
-     "answer": [
-      "If"
-     ],
-     "marks": 0.5,
-     "label": "g"
-    },
-    {
-     "type": "fill",
-     "q": "Blank (h)",
-     "answer": [
-      "Unless"
-     ],
-     "marks": 0.5,
-     "label": "h"
-    },
-    {
-     "type": "fill",
-     "q": "Blank (i)",
-     "answer": [
-      "In fact",
-      "Indeed"
-     ],
-     "marks": 0.5,
-     "label": "i"
-    },
-    {
-     "type": "fill",
-     "q": "Blank (j)",
-     "answer": [
-      "Finally",
-      "Lastly",
-      "In conclusion"
-     ],
-     "marks": 0.5,
-     "label": "j"
-    }
-   ]
+   "type": "cloze",
+   "q": "Fill in the gaps with suitable connectors. (0.5 × 10 = 5)\n\nBangladesh is a small country, {but} it has a large population {and} limited resources. {However|Nevertheless}, it is making progress. Its garment industry earns a lot of foreign currency. {Moreover|Besides|In addition}, remittance helps the economy. {On the other hand|However|But}, corruption is a big problem. {Therefore|So|Thus|Hence}, we must fight against it. {If} we work together, we will prosper. {Unless} we change our attitude, we cannot develop. {In fact|Indeed}, the future depends on the young. {Finally|Lastly|In conclusion}, we must love our country.",
+   "each": 0.5
   },
   {
    "type": "written",

@@ -1,7 +1,8 @@
 {
  "slug": "hsc-english-1st-reading-01",
+ "version": 2,
  "title": "HSC English 1st Paper — Reading Test 1 (Education and Life)",
- "description": "Full reading section (50 marks): seen passage with MCQ and open questions, information transfer, summary, two cloze tests and rearranging. Writing part not included. Theme: Education and Life.",
+ "description": "Full reading section (50 marks), as in the board paper: seen passage with MCQ and open questions, information transfer (table), summary, cloze with clues (word box), cloze without clues and rearranging. Writing part not included. Theme: Education and Life.",
  "language": "en",
  "level": "hsc",
  "subject": "english",
@@ -134,59 +135,38 @@
   },
   {
    "type": "passage",
-   "q": "Read the passage. Complete the table with information from it (1 × 5 = 5), then write a summary (10).\n\nFood adulteration has become one of the most serious public health problems in Bangladesh. Dishonest traders mix harmful chemicals with food to make it look fresh or to increase its weight. Formalin is used to keep fish and fruits from rotting, calcium carbide is used to ripen mangoes and bananas quickly, and textile dyes are added to make sweets and spices look bright. These chemicals can damage the liver and kidneys and may even cause cancer.\n\nThe government has set up mobile courts and passed the Safe Food Act, 2013 to punish those responsible. The Bangladesh Food Safety Authority now tests samples from markets regularly. However, laws alone cannot solve the problem. Consumers must be aware: they should buy seasonal fruits, avoid food with unnatural colour and report suspicious sellers. When people refuse to buy adulterated food, dishonest traders will lose their market.",
+   "q": "Read the passage and do the tasks that follow.\n\nFood adulteration has become one of the most serious public health problems in Bangladesh. Dishonest traders mix harmful chemicals with food to make it look fresh or to increase its weight. Formalin is used to keep fish and fruits from rotting, calcium carbide is used to ripen mangoes and bananas quickly, and textile dyes are added to make sweets and spices look bright. These chemicals can damage the liver and kidneys and may even cause cancer.\n\nThe government has set up mobile courts and passed the Safe Food Act, 2013 to punish those responsible. The Bangladesh Food Safety Authority now tests samples from markets regularly. However, laws alone cannot solve the problem. Consumers must be aware: they should buy seasonal fruits, avoid food with unnatural colour and report suspicious sellers. When people refuse to buy adulterated food, dishonest traders will lose their market.",
    "parts": [
     {
-     "type": "short",
-     "q": "Information table — Chemical used to keep fish and fruits from rotting:",
-     "answer": [
-      "formalin"
+     "type": "table",
+     "q": "Complete the table with information from the passage. (1 × 5 = 5)",
+     "head": [
+      "Topic",
+      "Information"
      ],
-     "model": "formalin",
-     "marks": 1
-    },
-    {
-     "type": "short",
-     "q": "Information table — Chemical used to ripen mangoes and bananas quickly:",
-     "answer": [
-      "calcium carbide",
-      "carbide"
+     "rows": [
+      [
+       "Chemical used to keep fish and fruits from rotting",
+       "{formalin}"
+      ],
+      [
+       "Chemical used to ripen mangoes and bananas quickly",
+       "{calcium carbide|carbide}"
+      ],
+      [
+       "Added to make sweets and spices look bright",
+       "{textile dyes|textile dye|dyes}"
+      ],
+      [
+       "Law passed to punish adulterators",
+       "{the Safe Food Act, 2013|Safe Food Act 2013|Safe Food Act}"
+      ],
+      [
+       "Authority that tests market samples",
+       "{the Bangladesh Food Safety Authority|Bangladesh Food Safety Authority|BFSA}"
+      ]
      ],
-     "model": "calcium carbide",
-     "marks": 1
-    },
-    {
-     "type": "short",
-     "q": "Information table — Added to make sweets and spices look bright:",
-     "answer": [
-      "textile dyes",
-      "textile dye",
-      "dyes"
-     ],
-     "model": "textile dyes",
-     "marks": 1
-    },
-    {
-     "type": "short",
-     "q": "Information table — Law passed to punish adulterators:",
-     "answer": [
-      "the Safe Food Act, 2013",
-      "Safe Food Act 2013",
-      "Safe Food Act"
-     ],
-     "model": "the Safe Food Act, 2013",
-     "marks": 1
-    },
-    {
-     "type": "short",
-     "q": "Information table — Authority that tests market samples:",
-     "answer": [
-      "the Bangladesh Food Safety Authority",
-      "Bangladesh Food Safety Authority",
-      "BFSA"
-     ],
-     "model": "the Bangladesh Food Safety Authority",
-     "marks": 1
+     "each": 1
     },
     {
      "type": "written",
@@ -203,252 +183,35 @@
    ]
   },
   {
-   "type": "passage",
-   "q": "Fill in the gaps with suitable words from the box. Use each word once. (0.5 × 10 = 5)\n\n**Box:** addicted · cheap · communication · distance · essential · harmful · however · students · used · world\n\nThe mobile phone has made (a) ______ easy and (b) ______. It has brought the whole (c) ______ to our palm, and (d) ______ no longer matters. Today it is (e) ______ for business, education and emergencies. (f) ______, it has some bad effects too. Many young people are (g) ______ to games and social media. Some (h) ______ waste valuable time on it. Moreover, too much radiation may be (i) ______ to health. So the mobile phone should be (j) ______ wisely.",
-   "parts": [
-    {
-     "type": "fill",
-     "q": "Blank (a)",
-     "answer": [
-      "communication"
-     ],
-     "marks": 0.5,
-     "label": "a"
-    },
-    {
-     "type": "fill",
-     "q": "Blank (b)",
-     "answer": [
-      "cheap"
-     ],
-     "marks": 0.5,
-     "label": "b"
-    },
-    {
-     "type": "fill",
-     "q": "Blank (c)",
-     "answer": [
-      "world"
-     ],
-     "marks": 0.5,
-     "label": "c"
-    },
-    {
-     "type": "fill",
-     "q": "Blank (d)",
-     "answer": [
-      "distance"
-     ],
-     "marks": 0.5,
-     "label": "d"
-    },
-    {
-     "type": "fill",
-     "q": "Blank (e)",
-     "answer": [
-      "essential"
-     ],
-     "marks": 0.5,
-     "label": "e"
-    },
-    {
-     "type": "fill",
-     "q": "Blank (f)",
-     "answer": [
-      "However"
-     ],
-     "marks": 0.5,
-     "label": "f"
-    },
-    {
-     "type": "fill",
-     "q": "Blank (g)",
-     "answer": [
-      "addicted"
-     ],
-     "marks": 0.5,
-     "label": "g"
-    },
-    {
-     "type": "fill",
-     "q": "Blank (h)",
-     "answer": [
-      "students"
-     ],
-     "marks": 0.5,
-     "label": "h"
-    },
-    {
-     "type": "fill",
-     "q": "Blank (i)",
-     "answer": [
-      "harmful"
-     ],
-     "marks": 0.5,
-     "label": "i"
-    },
-    {
-     "type": "fill",
-     "q": "Blank (j)",
-     "answer": [
-      "used"
-     ],
-     "marks": 0.5,
-     "label": "j"
-    }
-   ]
+   "type": "cloze",
+   "mode": "box",
+   "q": "Fill in the gaps with suitable words from the box. There are more words than necessary. (0.5 × 10 = 5)\n\n[[box]]\n\nThe mobile phone has made {communication} easy and {cheap}. It has brought the whole {world} to our palm, and {distance} no longer matters. Today it is {essential} for business, education and emergencies. {However}, it has some bad effects too. Many young people are {addicted} to games and social media. Some {students} waste valuable time on it. Moreover, too much radiation may be {harmful} to health. So the mobile phone should be {used} wisely.",
+   "extra": [
+    "although",
+    "river"
+   ],
+   "each": 0.5
   },
   {
-   "type": "passage",
-   "q": "Fill in the gaps with a suitable word. (0.5 × 10 = 5)\n\nReading is (a) ______ of the best habits a person can (b) ______. A good book is (c) ______ true friend that never betrays us. It gives us knowledge, pleasure (d) ______ wisdom. Through books we (e) ______ travel to places we have (f) ______ seen and meet people of (g) ______ past. Unfortunately, the reading habit (h) ______ declining among the young (i) ______ screens take most of their time. Parents and teachers should encourage children to read (j) ______.",
-   "parts": [
-    {
-     "type": "fill",
-     "q": "Blank (a)",
-     "answer": [
-      "one",
-      "a"
-     ],
-     "marks": 0.5,
-     "label": "a"
-    },
-    {
-     "type": "fill",
-     "q": "Blank (b)",
-     "answer": [
-      "have",
-      "develop",
-      "form"
-     ],
-     "marks": 0.5,
-     "label": "b"
-    },
-    {
-     "type": "fill",
-     "q": "Blank (c)",
-     "answer": [
-      "a",
-      "our",
-      "one's"
-     ],
-     "marks": 0.5,
-     "label": "c"
-    },
-    {
-     "type": "fill",
-     "q": "Blank (d)",
-     "answer": [
-      "and"
-     ],
-     "marks": 0.5,
-     "label": "d"
-    },
-    {
-     "type": "fill",
-     "q": "Blank (e)",
-     "answer": [
-      "can",
-      "may"
-     ],
-     "marks": 0.5,
-     "label": "e"
-    },
-    {
-     "type": "fill",
-     "q": "Blank (f)",
-     "answer": [
-      "never"
-     ],
-     "marks": 0.5,
-     "label": "f"
-    },
-    {
-     "type": "fill",
-     "q": "Blank (g)",
-     "answer": [
-      "the",
-      "other"
-     ],
-     "marks": 0.5,
-     "label": "g"
-    },
-    {
-     "type": "fill",
-     "q": "Blank (h)",
-     "answer": [
-      "is"
-     ],
-     "marks": 0.5,
-     "label": "h"
-    },
-    {
-     "type": "fill",
-     "q": "Blank (i)",
-     "answer": [
-      "because",
-      "as",
-      "since"
-     ],
-     "marks": 0.5,
-     "label": "i"
-    },
-    {
-     "type": "fill",
-     "q": "Blank (j)",
-     "answer": [
-      "regularly",
-      "daily",
-      "more"
-     ],
-     "marks": 0.5,
-     "label": "j"
-    }
-   ]
+   "type": "cloze",
+   "mode": "type",
+   "q": "Fill in the gaps with suitable words. (0.5 × 10 = 5)\n\nReading is {one|a} of the best habits a person can {have|develop|form}. A good book is {a|our|one's} true friend that never betrays us. It gives us knowledge, pleasure {and} wisdom. Through books we {can|may} travel to places we have {never} seen and meet people of {the|other} past. Unfortunately, the reading habit {is} declining among the young {because|as|since} screens take most of their time. Parents and teachers should encourage children to read {regularly|daily|more}.",
+   "each": 0.5
   },
   {
-   "type": "matching",
-   "q": "Rearrange the following sentences in their proper order to make a meaningful story. Give each sentence its position (1 = first).",
-   "pairs": [
-    [
-     "(i) At last she brought up his own iron axe, and he took it happily.",
-     "8"
-    ],
-    [
-     "(ii) The woodcutter said honestly that the golden axe was not his.",
-     "6"
-    ],
-    [
-     "(iii) She dived into the river and brought up a golden axe.",
-     "5"
-    ],
-    [
-     "(iv) She gave him all three axes as a reward.",
-     "10"
-    ],
-    [
-     "(v) Hearing him cry, a water fairy appeared before him.",
-     "4"
-    ],
-    [
-     "(vi) One day, while cutting wood, his axe fell into the deep water.",
-     "2"
-    ],
-    [
-     "(vii) Long ago there lived a poor woodcutter near a river.",
-     "1"
-    ],
-    [
-     "(viii) He sat on the bank and began to cry because the axe was all he had.",
-     "3"
-    ],
-    [
-     "(ix) The fairy was pleased with his honesty.",
-     "9"
-    ],
-    [
-     "(x) Then she brought up a silver axe, but he refused it too.",
-     "7"
-    ]
+   "type": "order",
+   "q": "Rearrange the following sentences in their proper order to make a meaningful story. (1 × 10 = 10)",
+   "items": [
+    "Long ago there lived a poor woodcutter near a river.",
+    "One day, while cutting wood, his axe fell into the deep water.",
+    "He sat on the bank and began to cry because the axe was all he had.",
+    "Hearing him cry, a water fairy appeared before him.",
+    "She dived into the river and brought up a golden axe.",
+    "The woodcutter said honestly that the golden axe was not his.",
+    "Then she brought up a silver axe, but he refused it too.",
+    "At last she brought up his own iron axe, and he took it happily.",
+    "The fairy was pleased with his honesty.",
+    "She gave him all three axes as a reward."
    ],
    "marks": 10
   }

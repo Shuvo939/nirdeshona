@@ -35,6 +35,7 @@ export function toInitial(q: Full, sources: Awaited<ReturnType<typeof sourcesOf>
     chapterId: q.chapterId,
     topic: q.topic ?? "",
     stem: q.stem,
+    display: q.display ?? null,
     marks: q.marks,
     negativeMarks: q.negativeMarks,
     difficulty: q.difficulty,
@@ -68,6 +69,7 @@ export function toInitial(q: Full, sources: Awaited<ReturnType<typeof sourcesOf>
       rubric: rubricOf(p.rubric),
       key: keyOf(p.key),
       options: p.options.map((o) => ({ id: o.id, text: o.text, isCorrect: o.isCorrect, matchKey: o.matchKey ?? "" })),
+      display: p.display ?? null,
     })),
   };
 }

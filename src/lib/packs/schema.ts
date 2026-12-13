@@ -1,5 +1,7 @@
 import { z } from "zod";
 
+import type { QuestionDisplay } from "@/lib/db/schema";
+
 /*
  * Question packs: one JSON file = a set of questions (and optionally a ready practice exam) for one
  * subject. Packs are how content reaches the database without code: upload one at
@@ -40,8 +42,18 @@ const Short = z.object({ type: z.enum(["short", "grammar"]), q: text(5000), answ
 /** Meaning-based answer, AI-graded against a model answer / key points. */
 const Written = z.object({ type: z.literal("written"), q: text(10_000), model: text(10_000), points: z.array(text(500)).max(20).optional(), ...common });
 const Matching = z.object({ type: z.literal("matching"), q: text(5000), pairs: z.array(z.tuple([text(500), text(500)])).min(2).max(10), ...common });
+/**
+ * Gaps written in place as {answer|also right}: a cloze passage (typed, with a word table, or drag & drop pieces),
+ * an information table or a flow chart. `each` = marks per gap (default 1); `extra` = more words/pieces than gaps.
+ */
+const gapExtras = { each: z.number().min(0.25).max(20).optional(), ...common };
+const Cloze = z.object({ type: z.literal("cloze"), q: text(20_000), mode: z.enum(["type", "box", "drag"]).default("type"), extra: z.array(text(300)).max(20).optional(), ...gapExtras });
+const Table = z.object({ type: z.literal("table"), q: text(10_000), head: z.array(text(300)).max(8).optional(), rows: z.array(z.array(z.string().trim().max(500)).min(1).max(8)).min(1).max(20), ...gapExtras });
+const Flow = z.object({ type: z.literal("flow"), q: text(10_000), steps: z.array(text(500)).min(2).max(12), ...gapExtras });
+/** Sentences given in the right order; students see them shuffled and put them in order. */
+const Order = z.object({ type: z.literal("order"), q: text(5000), items: z.array(text(1000)).min(3).max(12), ...common });
 
-const Leaf = z.discriminatedUnion("type", [Mcq, McqMulti, TrueFalse, Fill, Numeric, Short, Written, Matching]);
+const Leaf = z.discriminatedUnion("type", [Mcq, McqMulti, TrueFalse, Fill, Numeric, Short, Written, Matching, Cloze, Table, Flow, Order]);
 /** A passage / stimulus shown once, with its own questions (any leaf type) as parts a, b, c … */
 const Passage = z.object({ type: z.enum(["passage", "creative"]), q: text(20_000), parts: z.array(Leaf).min(1).max(20), ...common });
 
@@ -56,6 +68,8 @@ export const Pack = z.object({
     .string()
     .trim()
     .regex(/^[a-z0-9][a-z0-9-]{2,100}$/, "slug: lower-case letters, digits and hyphens"),
+  /** Raise it to replace a pack already imported: the old questions are retired and the old exam archived. */
+  version: z.number().int().min(1).max(999).default(1),
   title: text(200),
   description: z.string().trim().max(1000).optional(),
   language: z.enum(["bn", "en"]),
@@ -95,8 +109,40 @@ export type Row = {
   options: { text: string; isCorrect: boolean; matchKey: string | null }[];
   key: { accepted: string[]; numericValue: number | null; tolerance: number } | null;
   rubric: { modelAnswer: string; keyPoints: string[] } | null;
+  display: QuestionDisplay | null;
   parts: Row[];
 };
+
+/*
+ * {answer|alt} markers → [[1]], [[2]] … (left alone inside $…$ maths, where braces are TeX).
+ * Returns the converted texts and the accepted answers per gap, in reading order.
+ */
+export function markGaps(texts: string[]): { texts: string[]; answers: string[][] } {
+  const answers: string[][] = [];
+  const out = texts.map((t) =>
+    t
+      .split(/(\$\$[^$]*\$\$|\$[^$\n]*\$)/)
+      .map((seg, i) => (i % 2 ? seg : seg.replace(/\{([^{}]+)\}/g, (_, body: string) => {
+        answers.push(body.split("|").map((x) => x.trim()).filter(Boolean));
+        return `[[${answers.length}]]`;
+      })))
+      .join(""),
+  );
+  return { texts: out, answers };
+}
+
+/** A deterministic shuffle (same pack → same paper), never leaving everything in place. */
+function shuffle<T>(list: T[], seedText: string): T[] {
+  let s = [...seedText].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7);
+  const out = [...list];
+  for (let i = out.length - 1; i > 0; i--) {
+    s = (s * 1103515245 + 12345) >>> 0;
+    const j = s % (i + 1);
+    [out[i], out[j]] = [out[j], out[i]];
+  }
+  if (out.length > 1 && out.every((x, i) => x === list[i])) out.reverse();
+  return out;
+}
 
 const LABELS = "abcdefghijklmnopqrst";
 const BN_LABELS = ["ক", "খ", "গ", "ঘ", "ঙ", "চ", "ছ", "জ", "ঝ", "ঞ"];
@@ -113,6 +159,7 @@ function leafRow(q: PackLeaf, defaultMarks: number): Row {
     options: [] as Row["options"],
     key: null as Row["key"],
     rubric: null as Row["rubric"],
+    display: null as Row["display"],
     parts: [] as Row[],
   };
   switch (q.type) {
@@ -141,6 +188,42 @@ function leafRow(q: PackLeaf, defaultMarks: number): Row {
       return { ...base, type: "written", evaluation: "ai", rubric: { modelAnswer: q.model, keyPoints: q.points ?? [] } };
     case "matching":
       return { ...base, type: "matching", evaluation: "rule", options: q.pairs.map(([l, r]) => ({ text: l, isCorrect: false, matchKey: r })) };
+    case "order": {
+      const items = q.items.map((t, i) => ({ text: t, isCorrect: false, matchKey: String(i + 1) }));
+      return { ...base, marks: q.marks ?? items.length, type: "matching", evaluation: "rule", options: shuffle(items, q.q + q.items.join()), display: { kind: "order" } };
+    }
+    case "cloze":
+    case "table":
+    case "flow": {
+      const sources = q.type === "cloze" ? [q.q] : q.type === "flow" ? q.steps : [...(q.head ?? []), ...q.rows.flat()];
+      const { texts, answers } = markGaps(sources);
+      if (answers.length === 0) throw new Error(`no {answer} gaps: ${q.q.slice(0, 60)}`);
+      if (answers.length > 20) throw new Error(`more than 20 gaps: ${q.q.slice(0, 60)}`);
+      if (answers.some((a) => a.length === 0)) throw new Error(`an empty {} gap: ${q.q.slice(0, 60)}`);
+      let display: QuestionDisplay;
+      let stem = q.q;
+      if (q.type === "cloze") {
+        stem = texts[0];
+        const words = [...answers.map((a) => a[0]), ...(q.extra ?? [])];
+        const bank = q.mode === "box" ? [...new Set(words)].sort((a, b) => a.localeCompare(b)) : shuffle(words, q.q);
+        display = q.mode === "type" ? { kind: "cloze", mode: "type" } : { kind: "cloze", mode: q.mode, bank };
+      } else if (q.type === "flow") display = { kind: "flow", steps: texts };
+      else {
+        const head = q.head ? texts.slice(0, q.head.length) : undefined;
+        let k = head?.length ?? 0;
+        display = { kind: "table", ...(head ? { head } : {}), rows: q.rows.map((r) => r.map(() => texts[k++])) };
+      }
+      const each = q.each ?? 1;
+      return {
+        ...base,
+        stem,
+        marks: q.marks ?? Math.round(each * answers.length * 100) / 100,
+        type: "fill_blank",
+        evaluation: "rule",
+        key: { accepted: answers.map((a) => a.join("||")), numericValue: null, tolerance: 0 },
+        display,
+      };
+    }
   }
 }
 
@@ -163,6 +246,7 @@ export function packRows(pack: Pack): Row[] {
         options: [],
         key: null,
         rubric: null,
+        display: null,
         parts,
       } satisfies Row;
     }

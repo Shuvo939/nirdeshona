@@ -74,7 +74,7 @@ export function PackImport({ lang, recent }: { lang: string; recent: { slug: str
                 )}
               </p>
             ) : res.exists ? (
-              <p className="text-warning">This pack was imported before; importing again changes nothing. Give it a new slug for a new set.</p>
+              <p className="text-warning">This version of the pack was imported before, so importing it again changes nothing. To replace it, raise &quot;version&quot; in the file: the old questions are retired and the old exam archived.</p>
             ) : (
               <button type="button" className={cn(btnPrimary, "w-fit")} disabled={pending} onClick={() => run(true)}>
                 Import

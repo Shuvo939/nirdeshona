@@ -1,7 +1,8 @@
 {
  "slug": "hsc-english-1st-reading-04",
+ "version": 2,
  "title": "HSC English 1st Paper — Reading Test 4 (Art and Music)",
- "description": "Full reading section (50 marks): seen passage with MCQ and open questions, information transfer, summary, two cloze tests and rearranging. Writing part not included. Theme: Art and Music.",
+ "description": "Full reading section (50 marks), as in the board paper: seen passage with MCQ and open questions, information transfer (flow chart), summary, cloze with clues (word box), cloze without clues and rearranging. Writing part not included. Theme: Art and Music.",
  "language": "en",
  "level": "hsc",
  "subject": "english",
@@ -134,54 +135,19 @@
   },
   {
    "type": "passage",
-   "q": "Read the passage. Complete the table with information from it (1 × 5 = 5), then write a summary (10).\n\nSatyajit Ray was born in Kolkata on 2 May 1921 into a family famous for art and literature. His grandfather, Upendrakishore Ray Chowdhury, was a writer and printer, and his father, Sukumar Ray, was a well-known writer of nonsense rhymes. Ray first worked as a commercial artist in an advertising agency.\n\nHis first film, 'Pather Panchali', was released in 1955 and won an award at the Cannes Film Festival the next year. He went on to make thirty-six films, including feature films, documentaries and shorts. He also created the famous detective character Feluda. In 1992 he received an Honorary Academy Award (Oscar) for lifetime achievement, only weeks before his death on 23 April 1992.",
+   "q": "Read the passage and do the tasks that follow.\n\nSatyajit Ray was born in Kolkata on 2 May 1921 into a family famous for art and literature. His grandfather, Upendrakishore Ray Chowdhury, was a writer and printer, and his father, Sukumar Ray, was a well-known writer of nonsense rhymes. Ray first worked as a commercial artist in an advertising agency.\n\nHis first film, 'Pather Panchali', was released in 1955 and won an award at the Cannes Film Festival the next year. He went on to make thirty-six films, including feature films, documentaries and shorts. He also created the famous detective character Feluda. In 1992 he received an Honorary Academy Award (Oscar) for lifetime achievement, only weeks before his death on 23 April 1992.",
    "parts": [
     {
-     "type": "short",
-     "q": "Information table — Date of birth:",
-     "answer": [
-      "2 May 1921"
+     "type": "flow",
+     "q": "Complete the flow chart with information from the passage. (1 × 5 = 5)",
+     "steps": [
+      "Date of birth: {2 May 1921}",
+      "His father: {Sukumar Ray}",
+      "His first job: {commercial artist|a commercial artist in an advertising agency|commercial artist in an advertising agency}",
+      "His first film: {Pather Panchali}",
+      "Detective character he created: {Feluda}"
      ],
-     "model": "2 May 1921",
-     "marks": 1
-    },
-    {
-     "type": "short",
-     "q": "Information table — His father:",
-     "answer": [
-      "Sukumar Ray"
-     ],
-     "model": "Sukumar Ray",
-     "marks": 1
-    },
-    {
-     "type": "short",
-     "q": "Information table — His first job:",
-     "answer": [
-      "commercial artist",
-      "a commercial artist in an advertising agency",
-      "commercial artist in an advertising agency"
-     ],
-     "model": "commercial artist",
-     "marks": 1
-    },
-    {
-     "type": "short",
-     "q": "Information table — His first film:",
-     "answer": [
-      "Pather Panchali"
-     ],
-     "model": "Pather Panchali",
-     "marks": 1
-    },
-    {
-     "type": "short",
-     "q": "Information table — Detective character he created:",
-     "answer": [
-      "Feluda"
-     ],
-     "model": "Feluda",
-     "marks": 1
+     "each": 1
     },
     {
      "type": "written",
@@ -198,248 +164,35 @@
    ]
   },
   {
-   "type": "passage",
-   "q": "Fill in the gaps with suitable words from the box. Use each word once. (0.5 × 10 = 5)\n\n**Box:** Bengali · celebrate · colourful · dress · fairs · festival · new · people · processions · rural\n\nPohela Boishakh is the first day of the (a) ______ year. It is the biggest (b) ______ of the Bengali nation. On this day (c) ______ of all religions (d) ______ the day together. They wear (e) ______ clothes; women (f) ______ in white saris with red borders. Colourful (g) ______ are brought out in the cities. In (h) ______ areas, (i) ______ are held where people buy toys and sweets. The whole country looks (j) ______ on this day.",
-   "parts": [
-    {
-     "type": "fill",
-     "q": "Blank (a)",
-     "answer": [
-      "Bengali"
-     ],
-     "marks": 0.5,
-     "label": "a"
-    },
-    {
-     "type": "fill",
-     "q": "Blank (b)",
-     "answer": [
-      "festival"
-     ],
-     "marks": 0.5,
-     "label": "b"
-    },
-    {
-     "type": "fill",
-     "q": "Blank (c)",
-     "answer": [
-      "people"
-     ],
-     "marks": 0.5,
-     "label": "c"
-    },
-    {
-     "type": "fill",
-     "q": "Blank (d)",
-     "answer": [
-      "celebrate"
-     ],
-     "marks": 0.5,
-     "label": "d"
-    },
-    {
-     "type": "fill",
-     "q": "Blank (e)",
-     "answer": [
-      "new"
-     ],
-     "marks": 0.5,
-     "label": "e"
-    },
-    {
-     "type": "fill",
-     "q": "Blank (f)",
-     "answer": [
-      "dress"
-     ],
-     "marks": 0.5,
-     "label": "f"
-    },
-    {
-     "type": "fill",
-     "q": "Blank (g)",
-     "answer": [
-      "processions"
-     ],
-     "marks": 0.5,
-     "label": "g"
-    },
-    {
-     "type": "fill",
-     "q": "Blank (h)",
-     "answer": [
-      "rural"
-     ],
-     "marks": 0.5,
-     "label": "h"
-    },
-    {
-     "type": "fill",
-     "q": "Blank (i)",
-     "answer": [
-      "fairs"
-     ],
-     "marks": 0.5,
-     "label": "i"
-    },
-    {
-     "type": "fill",
-     "q": "Blank (j)",
-     "answer": [
-      "colourful"
-     ],
-     "marks": 0.5,
-     "label": "j"
-    }
-   ]
+   "type": "cloze",
+   "mode": "box",
+   "q": "Fill in the gaps with suitable words from the box. There are more words than necessary. (0.5 × 10 = 5)\n\n[[box]]\n\nPohela Boishakh is the first day of the {Bengali} year. It is the biggest {festival} of the Bengali nation. On this day {people} of all religions {celebrate} the day together. They wear {new} clothes; women {dress} in white saris with red borders. Colourful {processions} are brought out in the cities. In {rural} areas, {fairs} are held where people buy toys and sweets. The whole country looks {colourful} on this day.",
+   "extra": [
+    "slowly",
+    "machine"
+   ],
+   "each": 0.5
   },
   {
-   "type": "passage",
-   "q": "Fill in the gaps with a suitable word. (0.5 × 10 = 5)\n\nMusic is (a) ______ food of the soul. It gives us (b) ______ and removes our tiredness. There is (c) ______ man who does not like music. Bangladesh (d) ______ a rich tradition of folk songs (e) ______ Baul, Bhatiali and Bhawaiya. These songs speak (f) ______ the joys and sorrows of (g) ______ people. Unfortunately, our young generation (h) ______ now more attracted to foreign music. We (i) ______ preserve (j) ______ own musical heritage.",
-   "parts": [
-    {
-     "type": "fill",
-     "q": "Blank (a)",
-     "answer": [
-      "the"
-     ],
-     "marks": 0.5,
-     "label": "a"
-    },
-    {
-     "type": "fill",
-     "q": "Blank (b)",
-     "answer": [
-      "pleasure",
-      "joy",
-      "peace"
-     ],
-     "marks": 0.5,
-     "label": "b"
-    },
-    {
-     "type": "fill",
-     "q": "Blank (c)",
-     "answer": [
-      "no"
-     ],
-     "marks": 0.5,
-     "label": "c"
-    },
-    {
-     "type": "fill",
-     "q": "Blank (d)",
-     "answer": [
-      "has"
-     ],
-     "marks": 0.5,
-     "label": "d"
-    },
-    {
-     "type": "fill",
-     "q": "Blank (e)",
-     "answer": [
-      "like",
-      "such"
-     ],
-     "marks": 0.5,
-     "label": "e"
-    },
-    {
-     "type": "fill",
-     "q": "Blank (f)",
-     "answer": [
-      "of",
-      "about"
-     ],
-     "marks": 0.5,
-     "label": "f"
-    },
-    {
-     "type": "fill",
-     "q": "Blank (g)",
-     "answer": [
-      "rural",
-      "village",
-      "common"
-     ],
-     "marks": 0.5,
-     "label": "g"
-    },
-    {
-     "type": "fill",
-     "q": "Blank (h)",
-     "answer": [
-      "is"
-     ],
-     "marks": 0.5,
-     "label": "h"
-    },
-    {
-     "type": "fill",
-     "q": "Blank (i)",
-     "answer": [
-      "should",
-      "must"
-     ],
-     "marks": 0.5,
-     "label": "i"
-    },
-    {
-     "type": "fill",
-     "q": "Blank (j)",
-     "answer": [
-      "our"
-     ],
-     "marks": 0.5,
-     "label": "j"
-    }
-   ]
+   "type": "cloze",
+   "mode": "type",
+   "q": "Fill in the gaps with suitable words. (0.5 × 10 = 5)\n\nMusic is {the} food of the soul. It gives us {pleasure|joy|peace} and removes our tiredness. There is {no} man who does not like music. Bangladesh {has} a rich tradition of folk songs {like|such} Baul, Bhatiali and Bhawaiya. These songs speak {of|about} the joys and sorrows of {rural|village|common} people. Unfortunately, our young generation {is} now more attracted to foreign music. We {should|must} preserve {our} own musical heritage.",
+   "each": 0.5
   },
   {
-   "type": "matching",
-   "q": "Rearrange the following sentences in their proper order to make a meaningful story. Give each sentence its position (1 = first).",
-   "pairs": [
-    [
-     "(i) He wanted to snatch that piece too.",
-     "7"
-    ],
-    [
-     "(ii) He held it in his mouth and started for home.",
-     "3"
-    ],
-    [
-     "(iii) On the way he had to cross a river over a narrow bridge.",
-     "4"
-    ],
-    [
-     "(iv) One day he found a piece of meat.",
-     "2"
-    ],
-    [
-     "(v) He thought it was another dog with a bigger piece of meat.",
-     "6"
-    ],
-    [
-     "(vi) So he opened his mouth to bark at the other dog.",
-     "8"
-    ],
-    [
-     "(vii) At once his own piece of meat fell into the river.",
-     "9"
-    ],
-    [
-     "(viii) Once there was a greedy dog.",
-     "1"
-    ],
-    [
-     "(ix) Thus the greedy dog lost what he had.",
-     "10"
-    ],
-    [
-     "(x) Looking down, he saw his own shadow in the water.",
-     "5"
-    ]
+   "type": "order",
+   "q": "Rearrange the following sentences in their proper order to make a meaningful story. (1 × 10 = 10)",
+   "items": [
+    "Once there was a greedy dog.",
+    "One day he found a piece of meat.",
+    "He held it in his mouth and started for home.",
+    "On the way he had to cross a river over a narrow bridge.",
+    "Looking down, he saw his own shadow in the water.",
+    "He thought it was another dog with a bigger piece of meat.",
+    "He wanted to snatch that piece too.",
+    "So he opened his mouth to bark at the other dog.",
+    "At once his own piece of meat fell into the river.",
+    "Thus the greedy dog lost what he had."
    ],
    "marks": 10
   }

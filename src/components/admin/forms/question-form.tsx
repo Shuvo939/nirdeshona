@@ -22,6 +22,7 @@ import {
   type QuestionType,
 } from "@/lib/exam/question-input";
 import { blankQuestion, emptyKey, emptyRubric, type Key, type Option, type Part, type QuestionInitial, type Rubric, type Source } from "@/lib/exam/question-defaults";
+import type { QuestionDisplay } from "@/lib/db/schema";
 import { cn } from "@/lib/utils";
 
 type Level = { id: string; nameEn: string; subjects: { id: string; nameEn: string; chapters: { id: string; nameBn: string }[] }[] };
@@ -90,10 +91,11 @@ export function QuestionForm({ levels, initial, base, usedIn }: { levels: Level[
       examYear: q.examYear ? Number(q.examYear) : null,
       explanation: String(form.get("explanation") ?? ""),
       status: q.status,
+      display: q.type === "fill_blank" || q.type === "matching" ? q.display : null,
       options: withOptions ? q.options.map((o) => ({ id: o.id, text: o.text, isCorrect: o.isCorrect, matchKey: o.matchKey || undefined })) : [],
       key: withOptions && q.type !== "mcq_multi" ? undefined : toKey(q.key),
       rubric: stimulus ? undefined : toRubric(q.rubric),
-      parts: stimulus ? q.parts.map((p) => ({ id: p.id, partLabel: p.partLabel, type: p.type, stem: p.stem, marks: p.marks, evaluation: p.evaluation, rubric: toRubric(p.rubric), key: toKey(p.key), options: p.options.map((o) => ({ id: o.id, text: o.text, isCorrect: o.isCorrect, matchKey: o.matchKey || undefined })) })) : [],
+      parts: stimulus ? q.parts.map((p) => ({ id: p.id, partLabel: p.partLabel, type: p.type, stem: p.stem, marks: p.marks, evaluation: p.evaluation, rubric: toRubric(p.rubric), key: toKey(p.key), options: p.options.map((o) => ({ id: o.id, text: o.text, isCorrect: o.isCorrect, matchKey: o.matchKey || undefined })), display: p.display ?? null })) : [],
       sources: q.sources.map((s) => ({
         id: s.id,
         kind: s.kind,
@@ -140,6 +142,8 @@ export function QuestionForm({ levels, initial, base, usedIn }: { levels: Level[
           <MarkdownEditor name="stem" defaultValue={q.stem} folder="questions" rows={stimulus ? 8 : 5} />
           {errors?.stem && <p className="text-xs text-danger">{errors.stem}</p>}
         </Card>
+
+        {(q.type === "fill_blank" || q.type === "matching") && <LayoutEditor type={q.type} display={q.display} onChange={(d) => set("display", d)} error={errors?.display} />}
 
         {withOptions && <OptionsEditor type={q.type} options={q.options} onChange={(o) => set("options", o)} error={errors?.options} />}
 
@@ -405,6 +409,78 @@ function OptionsEditor({ type, options, onChange, error, group = "correct" }: { 
   );
 }
 
+const LAYOUTS = [
+  ["", "One answer box (no gaps)"],
+  ["type", "Gaps typed in the text"],
+  ["box", "Word table (with clues)"],
+  ["drag", "Drag & drop pieces"],
+  ["table", "Information table"],
+  ["flow", "Flow chart"],
+] as const;
+
+/** How the answer area looks: gaps in the text, word table, drag & drop, table, flow chart; or put-in-order for matching. */
+function LayoutEditor({ type, display, onChange, error }: { type: string; display: QuestionDisplay | null; onChange: (d: QuestionDisplay | null) => void; error?: string }) {
+  const kind = display?.kind === "cloze" ? (display.mode ?? "type") : (display?.kind ?? "");
+  const [words, setWords] = useState(display?.kind === "cloze" ? (display.bank ?? []).join("\n") : "");
+  const [cells, setCells] = useState(display?.kind === "table" ? [...(display.head ? [display.head] : []), ...display.rows].map((r) => r.join(" | ")).join("\n") : "");
+  const [header, setHeader] = useState(display?.kind === "table" ? !!display.head : true);
+  const [steps, setSteps] = useState(display?.kind === "flow" ? display.steps.join("\n") : "");
+  const bank = (s: string) => splitLines(s);
+  const table = (s: string, h: boolean): QuestionDisplay => {
+    const rows = splitLines(s).map((l) => l.split("|").map((c) => c.trim()));
+    return h && rows.length > 1 ? { kind: "table", head: rows[0], rows: rows.slice(1) } : { kind: "table", rows: rows.length ? rows : [[""]] };
+  };
+  const pick = (v: string) => {
+    if (v === "") onChange(null);
+    else if (v === "type") onChange({ kind: "cloze", mode: "type" });
+    else if (v === "box" || v === "drag") onChange({ kind: "cloze", mode: v, bank: bank(words) });
+    else if (v === "table") onChange(table(cells, header));
+    else if (v === "flow") onChange({ kind: "flow", steps: splitLines(steps) });
+    else if (v === "order") onChange({ kind: "order" });
+  };
+
+  if (type === "matching") {
+    return (
+      <Card className="flex flex-col gap-2">
+        <Label text="Show as" hint={display?.kind === "order" ? "Left: the sentences. Right: each one's position (1, 2, 3 …). Students see them shuffled and drag them into order (rearranging)." : undefined}>
+          <select value={display?.kind === "order" ? "order" : ""} onChange={(e) => pick(e.target.value)} className={input}>
+            <option value="">Match the pairs</option>
+            <option value="order">Put in order (rearrange sentences)</option>
+          </select>
+        </Label>
+      </Card>
+    );
+  }
+  return (
+    <Card className="flex flex-col gap-3">
+      <Label text="Answer layout" hint="Mark gaps as [[1]], [[2]] … where they are in the text (or in the table cells / flow-chart boxes). Answer key: one line per gap, alternatives joined with ||, e.g. the||a.">
+        <select value={kind} onChange={(e) => pick(e.target.value)} className={input}>
+          {LAYOUTS.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
+        </select>
+      </Label>
+      {(kind === "box" || kind === "drag") && (
+        <Label text={kind === "box" ? "Words in the table (one per line)" : "Pieces to drag (one per line)"} hint="May have more than the gaps, as in board papers.">
+          <textarea rows={4} value={words} onChange={(e) => { setWords(e.target.value); onChange({ kind: "cloze", mode: kind, bank: bank(e.target.value) }); }} className={input} />
+        </Label>
+      )}
+      {kind === "table" && (
+        <>
+          <Label text="Table (one row per line, cells separated by |)" hint="e.g. Year of birth | [[1]]">
+            <textarea rows={5} value={cells} onChange={(e) => { setCells(e.target.value); onChange(table(e.target.value, header)); }} className={cn(input, "font-mono")} />
+          </Label>
+          <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={header} onChange={(e) => { setHeader(e.target.checked); onChange(table(cells, e.target.checked)); }} /> First row is the header</label>
+        </>
+      )}
+      {kind === "flow" && (
+        <Label text="Flow chart boxes (one per line, in order)" hint="e.g. Born in [[1]]">
+          <textarea rows={5} value={steps} onChange={(e) => { setSteps(e.target.value); onChange({ kind: "flow", steps: splitLines(e.target.value) }); }} className={input} />
+        </Label>
+      )}
+      {error && <p className="text-xs text-danger">{error}</p>}
+    </Card>
+  );
+}
+
 function KeyAndRubric({ type, evaluation, k, r, onKey, onRubric, errors }: { type: string; evaluation: string; k: Key; r: Rubric; onKey: (k: Key) => void; onRubric: (r: Rubric) => void; errors: Record<string, string> | null }) {
   const showKey = type !== "written" && type !== "comprehension" && evaluation !== "ai";
   const showRubric = evaluation !== "rule" && type !== "numeric" && type !== "fill_blank";
@@ -420,7 +496,7 @@ function KeyAndRubric({ type, evaluation, k, r, onKey, onRubric, errors }: { typ
             </div>
           ) : (
             <>
-              <Label text="Accepted answers" hint="One per line. Compared after removing punctuation, extra spaces and case; Bangla/English digits are equal.">
+              <Label text="Accepted answers" hint={type === "fill_blank" ? "One per line. With gaps [[1]], [[2]] … in the text: one line per gap, alternatives joined with || (an||a). Punctuation, spaces and case are ignored." : "One per line. Compared after removing punctuation, extra spaces and case; Bangla/English digits are equal."}>
                 <textarea rows={3} value={k.accepted} onChange={(e) => onKey({ ...k, accepted: e.target.value })} className={input} />
               </Label>
               {(type === "grammar" || type === "short_answer") && (

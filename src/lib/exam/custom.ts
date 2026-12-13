@@ -74,6 +74,9 @@ const types = sql.join(
   sql`, `,
 );
 
+/** Gap questions (word tables, drag & drop, put-in-order) need the full exam runner, not the quick quiz. */
+export const plainOnly = sql`q.display is null and q.stem not like '%[[%'`;
+
 /** Per-user history: questions answered before, and whether any answer was wrong. */
 const mine = (userId: string) =>
   sql`(select aa.question_id, bool_or(aa.status = 'graded' and coalesce(aa.score, 0) < aa.max_score) as wrong
@@ -100,7 +103,7 @@ export async function customQuizOptions(locale: "bn" | "en", userId: string): Pr
     left join chapters c on c.id = q.chapter_id
     left join ${mine(userId)} m on m.question_id = q.id
     left join question_bookmarks b on b.question_id = q.id and b.user_id = ${userId}
-    where q.status = 'active' and q.parent_id is null and q.type::text in (${types})
+    where q.status = 'active' and q.parent_id is null and q.type::text in (${types}) and ${plainOnly}
       and q.language = ${locale} and q.id not in ${liveIds}
       and not l.hidden and not s.hidden and not coalesce(c.hidden, false)
     group by l.id, l.name_bn, l.name_en, l.sort, s.id, s.name_bn, s.name_en, c.id, c.name_bn, c.name_en, c.sort, q.type, q.difficulty
@@ -119,6 +122,7 @@ export async function pickQuestions(userId: string, input: Omit<CustomQuizInput,
     sql`q.status = 'active'`,
     sql`q.parent_id is null`,
     sql`q.type::text in (${input.types?.length ? list(input.types) : types})`,
+    plainOnly,
     sql`q.language = ${input.locale}`,
     sql`q.id not in ${liveIds}`,
   ];

@@ -2,6 +2,7 @@ import { Award, BarChart3, CheckCircle2, CircleDashed, Clock, Crown, Gauge, Hour
 import type { ReactNode } from "react";
 
 import { UserAvatar } from "@/components/ui/user-avatar";
+import { inlineText, usesBlanks } from "@/lib/exam/blanks";
 import { ResultPdf } from "@/components/pdf/result-pdf";
 import { humanDuration, shortDuration } from "@/lib/exam/format";
 import type { LeaderRow } from "@/lib/exam/stats";
@@ -109,7 +110,9 @@ export function ExamResult({ locale, view, stems, parents, extras }: { locale: L
   const items: ReviewItem[] = qs.map((q, i) => {
     const chosen = q.response && "optionIds" in q.response ? q.response.optionIds : [];
     const text = q.response && "text" in q.response ? q.response.text : q.response && "value" in q.response ? q.response.value : null;
-    const isText = !q.options.length && q.type !== "matching";
+    const blanks = usesBlanks(q);
+    const isText = !q.options.length && q.type !== "matching" && !blanks;
+    const order = q.type === "matching" && q.display?.kind === "order";
     return {
       id: q.id,
       no: no(i),
@@ -134,8 +137,10 @@ export function ExamResult({ locale, view, stems, parents, extras }: { locale: L
       pastPaper: q.pastPaper ? [q.pastPaper.exam, q.pastPaper.authority, q.pastPaper.year ? formatNumber(q.pastPaper.year, locale) : null].filter(Boolean).join(" · ") || null : null,
       othersPct: extras.rates[q.id] ?? null,
       needsReview: q.status === "needs_review",
+      gap: blanks || inlineText(q) ? { q: { type: q.type, stem: q.stem, display: q.display }, response: q.response, right: blanks ? (q.gapKey ?? []) : [[]] } : null,
+      order: order ? { options: q.options.map((o) => ({ id: o.id, text: o.text, matchKey: o.matchKey ?? null })), picked: q.response && "pairs" in q.response ? q.response.pairs : null } : null,
       matching:
-        q.type === "matching"
+        q.type === "matching" && !order
           ? q.options.map((o) => ({ left: o.text, picked: q.response && "pairs" in q.response ? (q.response.pairs[o.id] ?? null) : null, right: o.matchKey ?? null }))
           : null,
     };

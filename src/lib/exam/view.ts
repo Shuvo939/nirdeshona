@@ -5,7 +5,8 @@ import { and, desc, eq, inArray, isNull } from "drizzle-orm";
 import { db } from "@/lib/db";
 import { archivedAnswers } from "./archive";
 import { verifiedPastPapers } from "./bank";
-import { answerKeys, attemptAnswers, examAttempts, exams, questionBookmarks, questionOptions, questions, rubrics, type AnswerResponse } from "@/lib/db/schema";
+import { answerKeys, attemptAnswers, examAttempts, exams, questionBookmarks, questionOptions, questions, rubrics, type AnswerResponse, type QuestionDisplay } from "@/lib/db/schema";
+import { acceptedPerGap, usesBlanks } from "./blanks";
 
 import { isFail, liveEnabled, withLive, type LiveAnswer } from "./live";
 import { isGuest, ownerWhere } from "./owner";
@@ -21,6 +22,8 @@ export type ViewQuestion = {
   id: string;
   type: string;
   stem: string;
+  /** Word table, drag pieces, information table, flow chart or ordering (never contains answers). */
+  display: QuestionDisplay | null;
   marks: number;
   partLabel: string | null;
   parentId: string | null;
@@ -40,6 +43,8 @@ export type ViewQuestion = {
   /** A verified past-paper source ("SSC · dhaka · 2023"), shown with the result. */
   pastPaper?: { authority: string | null; exam: string | null; year: number | null } | null;
   correctText?: string | null;
+  /** Gap questions after submission: the accepted answers of each gap. */
+  gapKey?: string[][] | null;
   saved?: boolean;
 };
 
@@ -124,6 +129,7 @@ async function runningView(row: Row, answers: LiveAnswer[]) {
         id: q.id,
         type: q.type,
         stem: q.stem,
+        display: q.display ?? null,
         marks: attempt.layout.marks?.[id] ?? q.marks,
         partLabel: q.partLabel,
         parentId: q.parentId,
@@ -183,6 +189,7 @@ async function finishedView(row: Row, userId: string) {
         id: q.id,
         type: q.type,
         stem: q.stem,
+        display: q.display ?? null,
         marks: a?.maxScore ?? q.marks,
         partLabel: q.partLabel,
         parentId: q.parentId,
@@ -197,7 +204,8 @@ async function finishedView(row: Row, userId: string) {
       if (finished) {
         const k = keys.find((x) => x.questionId === id);
         const correctText = k ? (k.numericValue != null ? String(k.numericValue) : (k.accepted?.[0] ?? null)) : (models.find((m) => m.questionId === id)?.modelAnswer || null);
-        Object.assign(v, { score: a?.score ?? null, status: a?.status, feedback: a?.feedback, explanation: q.explanation, correctText, saved: saved.some((x) => x.q === id), pastPaper: papers.get(id) ?? (q.parentId ? papers.get(q.parentId) : null) ?? null });
+        const gapKey = usesBlanks(q) ? acceptedPerGap(k?.accepted) : null;
+        Object.assign(v, { gapKey, score: a?.score ?? null, status: a?.status, feedback: a?.feedback, explanation: q.explanation, correctText: gapKey ? null : correctText, saved: saved.some((x) => x.q === id), pastPaper: papers.get(id) ?? (q.parentId ? papers.get(q.parentId) : null) ?? null });
       }
       return v;
     })

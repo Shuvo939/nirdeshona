@@ -1,7 +1,8 @@
 {
  "slug": "hsc-english-2nd-grammar-04",
+ "version": 2,
  "title": "HSC English 2nd Paper — Grammar Test 4",
- "description": "Full grammar section (60 marks): articles, prepositions, cloze with box, completing sentences, right forms of verbs, narration, transformation, modifiers, connectors and punctuation. Writing part not included.",
+ "description": "Full grammar section (60 marks), as in the board paper: articles, prepositions, phrases/clauses from a box (drag and drop), completing sentences, right forms of verbs, narration, transformation, modifiers, connectors and punctuation. Writing part not included.",
  "language": "en",
  "level": "hsc",
  "subject": "english",
@@ -17,298 +18,25 @@
  },
  "questions": [
   {
-   "type": "passage",
-   "q": "Fill in the gaps with appropriate articles. Write **x** where no article is needed. (0.5 × 10 = 5)\n\n(a) ______ elephant is (b) ______ largest animal on land. It has (c) ______ long trunk and two tusks. (d) ______ tusks are made of (e) ______ ivory. Elephants live in (f) ______ groups in (g) ______ forest. (h) ______ adult elephant eats about 150 kilograms of food a day. It is (i) ______ very intelligent animal. Sadly, (j) ______ number of elephants is falling.",
-   "parts": [
-    {
-     "type": "fill",
-     "q": "Blank (a)",
-     "answer": [
-      "An"
-     ],
-     "marks": 0.5,
-     "label": "a"
-    },
-    {
-     "type": "fill",
-     "q": "Blank (b)",
-     "answer": [
-      "the"
-     ],
-     "marks": 0.5,
-     "label": "b"
-    },
-    {
-     "type": "fill",
-     "q": "Blank (c)",
-     "answer": [
-      "a"
-     ],
-     "marks": 0.5,
-     "label": "c"
-    },
-    {
-     "type": "fill",
-     "q": "Blank (d)",
-     "answer": [
-      "The"
-     ],
-     "marks": 0.5,
-     "label": "d"
-    },
-    {
-     "type": "fill",
-     "q": "Blank (e)",
-     "answer": [
-      "x",
-      "no article",
-      "none",
-      "×"
-     ],
-     "marks": 0.5,
-     "label": "e"
-    },
-    {
-     "type": "fill",
-     "q": "Blank (f)",
-     "answer": [
-      "x",
-      "no article",
-      "none",
-      "×"
-     ],
-     "marks": 0.5,
-     "label": "f"
-    },
-    {
-     "type": "fill",
-     "q": "Blank (g)",
-     "answer": [
-      "the"
-     ],
-     "marks": 0.5,
-     "label": "g"
-    },
-    {
-     "type": "fill",
-     "q": "Blank (h)",
-     "answer": [
-      "An"
-     ],
-     "marks": 0.5,
-     "label": "h"
-    },
-    {
-     "type": "fill",
-     "q": "Blank (i)",
-     "answer": [
-      "a"
-     ],
-     "marks": 0.5,
-     "label": "i"
-    },
-    {
-     "type": "fill",
-     "q": "Blank (j)",
-     "answer": [
-      "the"
-     ],
-     "marks": 0.5,
-     "label": "j"
-    }
-   ]
+   "type": "cloze",
+   "q": "Fill in the gaps with appropriate articles. Write **x** where no article is needed. (0.5 × 10 = 5)\n\n{An} elephant is {the} largest animal on land. It has {a} long trunk and two tusks. {The} tusks are made of {x|no article|none} ivory. Elephants live in {x|no article|none} groups in {the} forest. {An} adult elephant eats about 150 kilograms of food a day. It is {a} very intelligent animal. Sadly, {the} number of elephants is falling.",
+   "each": 0.5
   },
   {
-   "type": "passage",
-   "q": "Fill in the gaps with appropriate prepositions. (0.5 × 10 = 5)\n\nThe boy jumped (a) ______ the river to save his friend. He swam (b) ______ the river easily. He was not afraid (c) ______ the strong current. His friend was (d) ______ danger. He held his friend (e) ______ the hand and brought him (f) ______ the bank. People were proud (g) ______ him. The chairman gave him a prize (h) ______ his courage. The news was published (i) ______ the newspaper. Everybody congratulated him (j) ______ his bravery.",
-   "parts": [
-    {
-     "type": "fill",
-     "q": "Blank (a)",
-     "answer": [
-      "into"
-     ],
-     "marks": 0.5,
-     "label": "a"
-    },
-    {
-     "type": "fill",
-     "q": "Blank (b)",
-     "answer": [
-      "across"
-     ],
-     "marks": 0.5,
-     "label": "b"
-    },
-    {
-     "type": "fill",
-     "q": "Blank (c)",
-     "answer": [
-      "of"
-     ],
-     "marks": 0.5,
-     "label": "c"
-    },
-    {
-     "type": "fill",
-     "q": "Blank (d)",
-     "answer": [
-      "in"
-     ],
-     "marks": 0.5,
-     "label": "d"
-    },
-    {
-     "type": "fill",
-     "q": "Blank (e)",
-     "answer": [
-      "by"
-     ],
-     "marks": 0.5,
-     "label": "e"
-    },
-    {
-     "type": "fill",
-     "q": "Blank (f)",
-     "answer": [
-      "to"
-     ],
-     "marks": 0.5,
-     "label": "f"
-    },
-    {
-     "type": "fill",
-     "q": "Blank (g)",
-     "answer": [
-      "of"
-     ],
-     "marks": 0.5,
-     "label": "g"
-    },
-    {
-     "type": "fill",
-     "q": "Blank (h)",
-     "answer": [
-      "for"
-     ],
-     "marks": 0.5,
-     "label": "h"
-    },
-    {
-     "type": "fill",
-     "q": "Blank (i)",
-     "answer": [
-      "in"
-     ],
-     "marks": 0.5,
-     "label": "i"
-    },
-    {
-     "type": "fill",
-     "q": "Blank (j)",
-     "answer": [
-      "on"
-     ],
-     "marks": 0.5,
-     "label": "j"
-    }
-   ]
+   "type": "cloze",
+   "q": "Fill in the gaps with appropriate prepositions. (0.5 × 10 = 5)\n\nThe boy jumped {into} the river to save his friend. He swam {across} the river easily. He was not afraid {of} the strong current. His friend was {in} danger. He held his friend {by} the hand and brought him {to} the bank. People were proud {of} him. The chairman gave him a prize {for} his courage. The news was published {in} the newspaper. Everybody congratulated him {on} his bravery.",
+   "each": 0.5
   },
   {
-   "type": "passage",
-   "q": "Fill in the gaps with suitable words from the box. Use each word once. (0.5 × 10 = 5)\n\n**Box:** communication · computer · devices · information · internet · modern · speed · technology · work · world\n\nWe live in the (a) ______ age of (b) ______. The (c) ______ has changed our way of life. It can do any (d) ______ with great (e) ______ and accuracy. The (f) ______ connects the whole (g) ______. We can get any (h) ______ within seconds. Smart (i) ______ have made (j) ______ easier than ever before.",
-   "parts": [
-    {
-     "type": "fill",
-     "q": "Blank (a)",
-     "answer": [
-      "modern"
-     ],
-     "marks": 0.5,
-     "label": "a"
-    },
-    {
-     "type": "fill",
-     "q": "Blank (b)",
-     "answer": [
-      "technology"
-     ],
-     "marks": 0.5,
-     "label": "b"
-    },
-    {
-     "type": "fill",
-     "q": "Blank (c)",
-     "answer": [
-      "computer"
-     ],
-     "marks": 0.5,
-     "label": "c"
-    },
-    {
-     "type": "fill",
-     "q": "Blank (d)",
-     "answer": [
-      "work"
-     ],
-     "marks": 0.5,
-     "label": "d"
-    },
-    {
-     "type": "fill",
-     "q": "Blank (e)",
-     "answer": [
-      "speed"
-     ],
-     "marks": 0.5,
-     "label": "e"
-    },
-    {
-     "type": "fill",
-     "q": "Blank (f)",
-     "answer": [
-      "internet"
-     ],
-     "marks": 0.5,
-     "label": "f"
-    },
-    {
-     "type": "fill",
-     "q": "Blank (g)",
-     "answer": [
-      "world"
-     ],
-     "marks": 0.5,
-     "label": "g"
-    },
-    {
-     "type": "fill",
-     "q": "Blank (h)",
-     "answer": [
-      "information"
-     ],
-     "marks": 0.5,
-     "label": "h"
-    },
-    {
-     "type": "fill",
-     "q": "Blank (i)",
-     "answer": [
-      "devices"
-     ],
-     "marks": 0.5,
-     "label": "i"
-    },
-    {
-     "type": "fill",
-     "q": "Blank (j)",
-     "answer": [
-      "communication"
-     ],
-     "marks": 0.5,
-     "label": "j"
-    }
-   ]
+   "type": "cloze",
+   "mode": "drag",
+   "q": "Complete the text with suitable phrases or clauses from the box. There are more phrases/clauses than necessary. (0.5 × 10 = 5)\n\n[[box]]\n\nEarly rising {is a good habit}. A person who rises early {can enjoy the fresh air} of the morning. {The morning is the best time} for study because the mind remains fresh. An early riser {has enough time} to finish his work. {On the other hand}, a late riser {always remains in a hurry}. He {cannot do anything properly}. Benjamin Franklin said, \"Early to bed and early to rise {makes a man healthy}, wealthy and wise.\" So, {we should form the habit} of rising early {from our childhood}.",
+   "extra": [
+    "in the dead of night",
+    "who was born blind",
+    "had I been a king"
+   ],
+   "each": 0.5
   },
   {
    "type": "passage",
@@ -316,8 +44,8 @@
    "parts": [
     {
      "type": "grammar",
-     "q": "It is a pity that ______.",
-     "model": "It is a pity that he failed in the examination.",
+     "q": "It is a pity that [[1]]",
+     "model": "he failed in the examination.",
      "points": [
       "grammatically correct",
       "meaningful completion"
@@ -327,8 +55,8 @@
     },
     {
      "type": "grammar",
-     "q": "Walk fast lest ______.",
-     "model": "Walk fast lest you should miss the train.",
+     "q": "Walk fast lest [[1]]",
+     "model": "you should miss the train.",
      "points": [
       "grammatically correct",
       "meaningful completion"
@@ -338,8 +66,8 @@
     },
     {
      "type": "grammar",
-     "q": "I have been reading this book ______.",
-     "model": "I have been reading this book for two hours.",
+     "q": "I have been reading this book [[1]]",
+     "model": "for two hours.",
      "points": [
       "grammatically correct",
       "meaningful completion"
@@ -349,8 +77,8 @@
     },
     {
      "type": "grammar",
-     "q": "He is used to ______.",
-     "model": "He is used to getting up early.",
+     "q": "He is used to [[1]]",
+     "model": "getting up early.",
      "points": [
       "grammatically correct",
       "meaningful completion"
@@ -360,8 +88,8 @@
     },
     {
      "type": "grammar",
-     "q": "There is no doubt that ______.",
-     "model": "There is no doubt that he is honest.",
+     "q": "There is no doubt that [[1]]",
+     "model": "he is honest.",
      "points": [
       "grammatically correct",
       "meaningful completion"
@@ -371,8 +99,8 @@
     },
     {
      "type": "grammar",
-     "q": "The teacher entered the class and ______.",
-     "model": "The teacher entered the class and the students stood up.",
+     "q": "The teacher entered the class and [[1]]",
+     "model": "the students stood up.",
      "points": [
       "grammatically correct",
       "meaningful completion"
@@ -382,8 +110,8 @@
     },
     {
      "type": "grammar",
-     "q": "Once there lived a king who ______.",
-     "model": "Once there lived a king who was very kind.",
+     "q": "Once there lived a king who [[1]]",
+     "model": "was very kind.",
      "points": [
       "grammatically correct",
       "meaningful completion"
@@ -393,8 +121,8 @@
     },
     {
      "type": "grammar",
-     "q": "Nobody knows when ______.",
-     "model": "Nobody knows when he will come back.",
+     "q": "Nobody knows when [[1]]",
+     "model": "he will come back.",
      "points": [
       "grammatically correct",
       "meaningful completion"
@@ -404,8 +132,8 @@
     },
     {
      "type": "grammar",
-     "q": "Mother Teresa devoted her life to ______.",
-     "model": "Mother Teresa devoted her life to serving the poor.",
+     "q": "Mother Teresa devoted her life to [[1]]",
+     "model": "serving the poor.",
      "points": [
       "grammatically correct",
       "meaningful completion"
@@ -415,7 +143,7 @@
     },
     {
      "type": "grammar",
-     "q": "What a pleasure it is ______!",
+     "q": "What a pleasure it is ______! [[1]]",
      "model": "What a pleasure it is to watch the sunrise!",
      "points": [
       "grammatically correct",
@@ -427,104 +155,9 @@
    ]
   },
   {
-   "type": "passage",
-   "q": "Fill in the gaps with the right forms of the verbs in brackets. (1 × 10 = 10)\n\nWater (a) ______ (cover) about seventy per cent of the earth's surface. Yet pure drinking water (b) ______ (be) scarce in many places. In Bangladesh many tube-wells (c) ______ (find) to contain arsenic. Arsenic (d) ______ (be) a deadly poison. People who (e) ______ (drink) this water suffer from skin diseases. The government (f) ______ (take) steps to supply safe water. We should not (g) ______ (waste) water. If everyone (h) ______ (save) water, we (i) ______ (have) enough for the future. It (j) ______ (be) our duty to protect this precious resource.",
-   "parts": [
-    {
-     "type": "fill",
-     "q": "Blank (a) — cover",
-     "answer": [
-      "covers"
-     ],
-     "marks": 1,
-     "label": "a"
-    },
-    {
-     "type": "fill",
-     "q": "Blank (b) — be",
-     "answer": [
-      "is"
-     ],
-     "marks": 1,
-     "label": "b"
-    },
-    {
-     "type": "fill",
-     "q": "Blank (c) — find",
-     "answer": [
-      "have been found",
-      "were found"
-     ],
-     "marks": 1,
-     "label": "c"
-    },
-    {
-     "type": "fill",
-     "q": "Blank (d) — be",
-     "answer": [
-      "is"
-     ],
-     "marks": 1,
-     "label": "d"
-    },
-    {
-     "type": "fill",
-     "q": "Blank (e) — drink",
-     "answer": [
-      "drink"
-     ],
-     "marks": 1,
-     "label": "e"
-    },
-    {
-     "type": "fill",
-     "q": "Blank (f) — take",
-     "answer": [
-      "has taken",
-      "took",
-      "is taking"
-     ],
-     "marks": 1,
-     "label": "f"
-    },
-    {
-     "type": "fill",
-     "q": "Blank (g) — waste",
-     "answer": [
-      "waste"
-     ],
-     "marks": 1,
-     "label": "g"
-    },
-    {
-     "type": "fill",
-     "q": "Blank (h) — save",
-     "answer": [
-      "saves"
-     ],
-     "marks": 1,
-     "label": "h"
-    },
-    {
-     "type": "fill",
-     "q": "Blank (i) — have",
-     "answer": [
-      "will have",
-      "shall have"
-     ],
-     "marks": 1,
-     "label": "i"
-    },
-    {
-     "type": "fill",
-     "q": "Blank (j) — be",
-     "answer": [
-      "is"
-     ],
-     "marks": 1,
-     "label": "j"
-    }
-   ]
+   "type": "cloze",
+   "q": "Fill in the gaps with the right forms of the verbs in brackets. (1 × 10 = 10)\n\nWater {covers} (cover) about seventy per cent of the earth's surface. Yet pure drinking water {is} (be) scarce in many places. In Bangladesh many tube-wells {have been found|were found} (find) to contain arsenic. Arsenic {is} (be) a deadly poison. People who {drink} (drink) this water suffer from skin diseases. The government {has taken|took|is taking} (take) steps to supply safe water. We should not {waste} (waste) water. If everyone {saves} (save) water, we {will have|shall have} (have) enough for the future. It {is} (be) our duty to protect this precious resource.",
+   "each": 1
   },
   {
    "type": "written",
@@ -598,177 +231,94 @@
   },
   {
    "type": "passage",
-   "q": "Use modifiers as directed in the blanks. (1 × 5 = 5)\n\nMobile phones are (a) ______ (use an adverb) popular today. They have made communication (b) ______ (use an adjective). But (c) ______ (use an adjective) use of mobile phones is harmful. (d) ______ (use a quantifier) students waste their time on them. We should use them (e) ______ (use an adverb).",
+   "q": "Use modifiers as directed in the blanks. (1 × 5 = 5)",
    "parts": [
     {
      "type": "grammar",
-     "q": "Blank (a) — use an adverb",
+     "q": "Mobile phones are [[1]] popular today. *(use an adverb)*",
      "answer": [
       "very",
       "extremely",
       "really"
      ],
      "model": "very",
+     "points": [
+      "use an adverb",
+      "fits the sentence"
+     ],
      "marks": 1,
      "label": "a"
     },
     {
      "type": "grammar",
-     "q": "Blank (b) — use an adjective",
+     "q": "They have made communication [[1]]. *(use an adjective)*",
      "answer": [
       "easy",
       "easier",
       "faster"
      ],
      "model": "easy",
+     "points": [
+      "use an adjective",
+      "fits the sentence"
+     ],
      "marks": 1,
      "label": "b"
     },
     {
      "type": "grammar",
-     "q": "Blank (c) — use an adjective",
+     "q": "But [[1]] use of mobile phones is harmful. *(use an adjective)*",
      "answer": [
       "excessive",
       "too much",
       "unlimited"
      ],
      "model": "excessive",
+     "points": [
+      "use an adjective",
+      "fits the sentence"
+     ],
      "marks": 1,
      "label": "c"
     },
     {
      "type": "grammar",
-     "q": "Blank (d) — use a quantifier",
+     "q": "[[1]] students waste their time on them. *(use a quantifier)*",
      "answer": [
       "Many",
       "Some",
       "Most"
      ],
      "model": "Many",
+     "points": [
+      "use a quantifier",
+      "fits the sentence"
+     ],
      "marks": 1,
      "label": "d"
     },
     {
      "type": "grammar",
-     "q": "Blank (e) — use an adverb",
+     "q": "We should use them [[1]]. *(use an adverb)*",
      "answer": [
       "wisely",
       "carefully",
       "properly"
      ],
      "model": "wisely",
+     "points": [
+      "use an adverb",
+      "fits the sentence"
+     ],
      "marks": 1,
      "label": "e"
     }
    ]
   },
   {
-   "type": "passage",
-   "q": "Fill in the gaps with suitable connectors. (0.5 × 10 = 5)\n\nRana is a good student. (a) ______ he is not good at mathematics. (b) ______ he decided to practise more. (c) ______, he found it difficult. (d) ______, he did not give up. (e) ______ a few months, he improved (f) ______ gained confidence. (g) ______, his teacher helped him. (h) ______, he got an A+ in the test. (i) ______ it was hard, he succeeded. (j) ______, hard work brings success.",
-   "parts": [
-    {
-     "type": "fill",
-     "q": "Blank (a)",
-     "answer": [
-      "But"
-     ],
-     "marks": 0.5,
-     "label": "a"
-    },
-    {
-     "type": "fill",
-     "q": "Blank (b)",
-     "answer": [
-      "So",
-      "Therefore"
-     ],
-     "marks": 0.5,
-     "label": "b"
-    },
-    {
-     "type": "fill",
-     "q": "Blank (c)",
-     "answer": [
-      "At first",
-      "Initially"
-     ],
-     "marks": 0.5,
-     "label": "c"
-    },
-    {
-     "type": "fill",
-     "q": "Blank (d)",
-     "answer": [
-      "However",
-      "But",
-      "Nevertheless"
-     ],
-     "marks": 0.5,
-     "label": "d"
-    },
-    {
-     "type": "fill",
-     "q": "Blank (e)",
-     "answer": [
-      "After",
-      "When"
-     ],
-     "marks": 0.5,
-     "label": "e"
-    },
-    {
-     "type": "fill",
-     "q": "Blank (f)",
-     "answer": [
-      "and"
-     ],
-     "marks": 0.5,
-     "label": "f"
-    },
-    {
-     "type": "fill",
-     "q": "Blank (g)",
-     "answer": [
-      "Moreover",
-      "Besides",
-      "In addition"
-     ],
-     "marks": 0.5,
-     "label": "g"
-    },
-    {
-     "type": "fill",
-     "q": "Blank (h)",
-     "answer": [
-      "As a result",
-      "Consequently",
-      "So"
-     ],
-     "marks": 0.5,
-     "label": "h"
-    },
-    {
-     "type": "fill",
-     "q": "Blank (i)",
-     "answer": [
-      "Although",
-      "Though"
-     ],
-     "marks": 0.5,
-     "label": "i"
-    },
-    {
-     "type": "fill",
-     "q": "Blank (j)",
-     "answer": [
-      "Thus",
-      "So",
-      "Therefore"
-     ],
-     "marks": 0.5,
-     "label": "j"
-    }
-   ]
+   "type": "cloze",
+   "q": "Fill in the gaps with suitable connectors. (0.5 × 10 = 5)\n\nRana is a good student. {But} he is not good at mathematics. {So|Therefore} he decided to practise more. {At first|Initially}, he found it difficult. {However|But|Nevertheless}, he did not give up. {After|When} a few months, he improved {and} gained confidence. {Moreover|Besides|In addition}, his teacher helped him. {As a result|Consequently|So}, he got an A+ in the test. {Although|Though} it was hard, he succeeded. {Thus|So|Therefore}, hard work brings success.",
+   "each": 0.5
   },
   {
    "type": "written",
