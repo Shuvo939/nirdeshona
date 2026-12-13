@@ -42,3 +42,17 @@ describe("cloudflareCost", () => {
     expect(total(cloudflareCost("paid", scaleTotals(t, 2)))).toBe(5 + 4.2 + 0.75);
   });
 });
+
+describe("r2Buckets", () => {
+  const s = (bucket: string, gb: number, date?: string) => ({ max: { payloadSize: gb * 1e9, metadataSize: 0, objectCount: 10 }, dimensions: { bucketName: bucket, ...(date ? { date } : {}) } });
+  it("shows the size now, the peak and the billed average", async () => {
+    const { r2Buckets } = await import("./pricing");
+    const now = new Date("2026-12-13T18:00:00Z");
+    const daily = Array.from({ length: 13 }, (_, i) => s("cache", i < 12 ? 10 : 15, `2026-12-${String(i + 1).padStart(2, "0")}`));
+    const [b] = r2Buckets(daily, [s("cache", 0.2)], now);
+    expect(b.bytes).toBe(0.2e9);
+    expect(b.peakBytes).toBe(15e9);
+    // 12 days at 10 GB + today's peak 15 GB + 18 days at 0.2 GB, over 31 days
+    expect(b.monthBytes).toBeCloseTo(((12 * 10 + 15 + 18 * 0.2) / 31) * 1e9, -3);
+  });
+});

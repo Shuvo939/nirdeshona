@@ -7,7 +7,7 @@ import { env } from "@/lib/env";
 
 import { emailPlan } from "@/lib/email";
 
-import { neonPlan, type NeonMetrics, type PlanId } from "./pricing";
+import { neonPlan, r2Buckets, type NeonMetrics, type PlanId, type R2Bucket } from "./pricing";
 
 /*
  * One page for every service bill: Cloudflare (Workers, R2), Neon, Resend, AI providers.
@@ -51,7 +51,7 @@ export type CloudflareUsage = {
   subrequests: number;
   /** Whole account (every Worker): what the bill counts. null = that metric couldn't be read. */
   account: { requests: number | null; cpuMs: number | null; doRequests: number | null; doActiveSeconds: number | null; doStoredBytes: number | null; queueOps: number | null };
-  r2: { bucket: string; bytes: number; objects: number }[];
+  r2: R2Bucket[];
   r2Ops: { classA: number; classB: number };
 };
 
@@ -93,17 +93,21 @@ export async function cloudflareUsage(): Promise<Source<CloudflareUsage>> {
   if (missing.length) return { ok: false, missing };
   const start = monthStart();
   const end = new Date();
-  const vars = { a: account, s: start.toISOString(), e: end.toISOString(), sd: start.toISOString().slice(0, 10), ed: end.toISOString().slice(0, 10) };
-  const main = `query($a: string!, $s: Time!, $e: Time!, $sd: Date!, $ed: Date!) {
+  const vars = { a: account, s: start.toISOString(), e: end.toISOString(), n: new Date(end.getTime() - 6 * 3_600_000).toISOString(), sd: start.toISOString().slice(0, 10), ed: end.toISOString().slice(0, 10) };
+  const main = `query($a: string!, $s: Time!, $e: Time!, $n: Time!, $sd: Date!, $ed: Date!) {
     viewer { accounts(filter: { accountTag: $a }) {
       workers: workersInvocationsAdaptive(limit: 100, filter: { scriptName: "nirdeshona", datetime_geq: $s, datetime_leq: $e }) {
         sum { requests errors subrequests }
         quantiles { cpuTimeP50 cpuTimeP99 }
         dimensions { date }
       }
-      storage: r2StorageAdaptiveGroups(limit: 20, filter: { date_geq: $sd, date_leq: $ed }) {
+      storage: r2StorageAdaptiveGroups(limit: 1000, filter: { date_geq: $sd, date_leq: $ed }) {
         max { payloadSize metadataSize objectCount }
-        dimensions { bucketName }
+        dimensions { bucketName date }
+      }
+      storageNow: r2StorageAdaptiveGroups(limit: 200, filter: { datetime_geq: $n }, orderBy: [datetime_DESC]) {
+        max { payloadSize metadataSize objectCount }
+        dimensions { bucketName datetime }
       }
       ops: r2OperationsAdaptiveGroups(limit: 100, filter: { datetime_geq: $s, datetime_leq: $e }) {
         sum { requests }
@@ -141,6 +145,7 @@ export async function cloudflareUsage(): Promise<Source<CloudflareUsage>> {
       .map((w) => ({ date: w.dimensions.date, requests: w.sum.requests, errors: w.sum.errors, subrequests: w.sum.subrequests, cpuP50: w.quantiles.cpuTimeP50 / 1000, cpuP99: w.quantiles.cpuTimeP99 / 1000 }))
       .sort((a, b) => a.date.localeCompare(b.date));
     type S = { max: { payloadSize: number; metadataSize: number; objectCount: number }; dimensions: { bucketName: string } };
+    const r2 = r2Buckets((acc.storage ?? []) as (S & { dimensions: { date: string } })[], (acc.storageNow ?? []) as S[], end);
     type O = { sum: { requests: number }; dimensions: { actionType: string } };
     const ops = (acc.ops ?? []) as O[];
     const requests = days.reduce((s, d) => s + d.requests, 0);
@@ -160,7 +165,7 @@ export async function cloudflareUsage(): Promise<Source<CloudflareUsage>> {
           doStoredBytes: doStored,
           queueOps,
         },
-        r2: ((acc.storage ?? []) as S[]).map((s) => ({ bucket: s.dimensions.bucketName, bytes: s.max.payloadSize + s.max.metadataSize, objects: s.max.objectCount })),
+        r2,
         r2Ops: {
           classA: ops.filter((o) => R2_CLASS_A.has(o.dimensions.actionType)).reduce((s, o) => s + o.sum.requests, 0),
           classB: ops.filter((o) => !R2_CLASS_A.has(o.dimensions.actionType)).reduce((s, o) => s + o.sum.requests, 0),

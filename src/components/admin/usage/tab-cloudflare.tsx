@@ -70,8 +70,18 @@ export async function CloudflareTab() {
               </p>
               <p className="text-sm font-semibold">R2 buckets</p>
               {c.r2.map((b) => (
-                <Meter key={b.bucket} label={`${b.bucket} · ${nf.format(b.objects)} files`} used={b.bytes} limit={CLOUDFLARE.r2.storageGb.included * 1e9} format={bytes} />
+                <div key={b.bucket}>
+                  <Meter label={`${b.bucket} · ${nf.format(b.objects)} files · now`} used={b.bytes} limit={CLOUDFLARE.r2.storageGb.included * 1e9} format={bytes} />
+                  {b.peakBytes > b.bytes * 1.2 && b.peakBytes > 1e8 && (
+                    <p className="mt-0.5 text-xs text-muted-foreground">
+                      Peak this month {bytes(b.peakBytes)} · billed average {bytes(b.monthBytes)}
+                    </p>
+                  )}
+                </div>
               ))}
+              <p className="text-xs text-muted-foreground">
+                R2 bills the month&apos;s average of each day&apos;s peak, so a clean-up lowers the bill gradually; the size now is what is stored today.
+              </p>
               <p className="text-xs text-muted-foreground">
                 R2 operations this month: {nf.format(c.r2Ops.classA)} writes (1M free) · {nf.format(c.r2Ops.classB)} reads (10M free). R2 has no egress fees.
               </p>
