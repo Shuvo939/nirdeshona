@@ -47,6 +47,13 @@ Ask any study question at **Revision → AI tutor** (/en/study/tutor). The tutor
 - The conversation stays in this browser tab only and is not saved anywhere. Details like phone numbers or e-mail addresses are removed before the question is sent.
 - AI can make mistakes; check important facts with your book or teacher. The tutor won't write essays or assignments for you — it helps you understand.
 
+## PDF assistant
+At **Revision → PDF assistant** (/en/study/pdf), press **Choose a PDF** to open your own PDF (up to 30 MB, the first 400 pages) — a book, notes, a circular or a question paper. Then ask, for example "Summarise the main points" or "Explain page 12". Each answer lists the pages it used.
+
+- The PDF is read on your device and isn't uploaded; with each question only the few matching parts go to the AI.
+- Scanned (image-only) PDFs and PDFs typed in old Bijoy/Sutonny fonts can't be read — use a Unicode PDF.
+- Everyone signed in gets a few questions a day free; it is closed while you have an exam running. The conversation isn't saved.
+
 ## Quiz from your notes
 At **Revision → Quiz from your notes** (/en/study/quiz-maker), paste your notes, a textbook passage or any study text (at least 40 words), pick 5 or 10 questions and press **Make quiz**. AI makes MCQs from that text only; answer them all and press **Check answers** to see the right answers and explanations.
 
