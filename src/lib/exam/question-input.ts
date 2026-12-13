@@ -79,12 +79,14 @@ export const KeyInput = z.object({
 export const PartInput = z.object({
   id: z.uuid().optional(),
   partLabel: z.string().trim().min(1).max(8),
-  type: z.enum(["written", "short_answer", "grammar", "fill_blank", "numeric"]).default("written"),
+  // Objective parts (MCQ, true/false, matching) let one passage carry MCQs too (English reading, unseen passages).
+  type: z.enum(["written", "short_answer", "grammar", "fill_blank", "numeric", "mcq_single", "true_false", "matching"]).default("written"),
   stem: z.string().trim().min(1, "Part question is empty").max(5000),
   marks: z.coerce.number().min(0.5).max(100),
   evaluation: z.enum(["rule", "ai", "hybrid", "manual"]).default("ai"),
   rubric: RubricInput.optional(),
   key: KeyInput.optional(),
+  options: z.array(z.lazy(() => OptionInput)).max(12).default([]),
 });
 
 /** Where a question comes from (question_sources). `verified`: a person checked it against the source. */
@@ -147,6 +149,11 @@ export const QuestionInput = z
     if ((q.type === "fill_blank" || ((q.type === "short_answer" || q.type === "grammar") && q.evaluation === "rule")) && !q.key?.accepted.length && !q.key?.patterns.length) {
       ctx.addIssue({ code: "custom", path: ["key"], message: "Give at least one accepted answer" });
     }
+    q.parts.forEach((p, i) => {
+      if ((p.type === "mcq_single" || p.type === "true_false") && (p.options.length < 2 || p.options.filter((o) => o.isCorrect).length !== 1))
+        ctx.addIssue({ code: "custom", path: ["parts", i, "options"], message: `Part ${p.partLabel}: give at least two options and mark exactly one correct` });
+      if (p.type === "matching" && p.options.filter((o) => o.matchKey).length < 2) ctx.addIssue({ code: "custom", path: ["parts", i, "options"], message: `Part ${p.partLabel}: give at least two pairs` });
+    });
     if (STIMULUS_TYPES.includes(q.type) && q.parts.length === 0) {
       ctx.addIssue({ code: "custom", path: ["parts"], message: "Add at least one part" });
     }

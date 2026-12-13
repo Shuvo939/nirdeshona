@@ -229,7 +229,7 @@ export async function getQuestionFull(id: string) {
 
 /* ------------------------------------------------------------------ exams */
 
-export async function listExamsAdmin(page: number) {
+export async function listExamsAdmin(page: number, q?: string) {
   const rows = await db
     .select({
       exam: exams,
@@ -241,7 +241,7 @@ export async function listExamsAdmin(page: number) {
     .from(exams)
     .leftJoin(levels, eq(levels.id, exams.levelId))
     .leftJoin(subjects, eq(subjects.id, exams.subjectId))
-    .where(eq(exams.custom, false))
+    .where(and(eq(exams.custom, false), q ? or(ilike(exams.title, like(q)), ilike(exams.slug, like(q))) : undefined))
     .orderBy(desc(exams.updatedAt))
     .limit(PAGE + 1)
     .offset((page - 1) * PAGE);

@@ -75,7 +75,7 @@ test.describe("staff", () => {
   });
 
   test("a teacher links a competition to the institution in the admin panel", async ({ page }) => {
-    await page.goto("/bn/admin/exams");
+    await page.goto(`/bn/admin/exams?q=${encodeURIComponent(OTHER)}`);
     await page.getByRole("link", { name: OTHER }).first().click();
     const pick = page.getByLabel(/Institution \(its members/);
     await expect(pick).toHaveValue("");

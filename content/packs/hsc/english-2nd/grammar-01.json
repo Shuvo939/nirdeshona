@@ -1,0 +1,789 @@
+{
+ "slug": "hsc-english-2nd-grammar-01",
+ "title": "HSC English 2nd Paper — Grammar Test 1",
+ "description": "Full grammar section (60 marks): articles, prepositions, cloze with box, completing sentences, right forms of verbs, narration, transformation, modifiers, connectors and punctuation. Writing part not included.",
+ "language": "en",
+ "level": "hsc",
+ "subject": "english",
+ "path": [
+  "English 2nd Paper",
+  "Grammar"
+ ],
+ "publish": true,
+ "source": "ai",
+ "exam": {
+  "minutes": 100,
+  "passPercent": 33
+ },
+ "questions": [
+  {
+   "type": "passage",
+   "q": "Fill in the gaps with appropriate articles. Write **x** where no article is needed. (0.5 × 10 = 5)\n\nOnce upon (a) ______ time there lived (b) ______ old man in (c) ______ village. He was (d) ______ honest farmer. (e) ______ farmer had three sons. They were idle and quarrelsome. One day (f) ______ old man fell ill. He called his sons and asked them to bring (g) ______ bundle of sticks. Then he told them to break (h) ______ bundle. None of them could do it, which taught them (i) ______ lesson about (j) ______ unity.",
+   "parts": [
+    {
+     "type": "fill",
+     "q": "Blank (a)",
+     "answer": [
+      "a"
+     ],
+     "marks": 0.5,
+     "label": "a"
+    },
+    {
+     "type": "fill",
+     "q": "Blank (b)",
+     "answer": [
+      "an"
+     ],
+     "marks": 0.5,
+     "label": "b"
+    },
+    {
+     "type": "fill",
+     "q": "Blank (c)",
+     "answer": [
+      "a"
+     ],
+     "marks": 0.5,
+     "label": "c"
+    },
+    {
+     "type": "fill",
+     "q": "Blank (d)",
+     "answer": [
+      "an"
+     ],
+     "marks": 0.5,
+     "label": "d"
+    },
+    {
+     "type": "fill",
+     "q": "Blank (e)",
+     "answer": [
+      "The"
+     ],
+     "marks": 0.5,
+     "label": "e"
+    },
+    {
+     "type": "fill",
+     "q": "Blank (f)",
+     "answer": [
+      "the"
+     ],
+     "marks": 0.5,
+     "label": "f"
+    },
+    {
+     "type": "fill",
+     "q": "Blank (g)",
+     "answer": [
+      "a"
+     ],
+     "marks": 0.5,
+     "label": "g"
+    },
+    {
+     "type": "fill",
+     "q": "Blank (h)",
+     "answer": [
+      "the"
+     ],
+     "marks": 0.5,
+     "label": "h"
+    },
+    {
+     "type": "fill",
+     "q": "Blank (i)",
+     "answer": [
+      "a"
+     ],
+     "marks": 0.5,
+     "label": "i"
+    },
+    {
+     "type": "fill",
+     "q": "Blank (j)",
+     "answer": [
+      "x",
+      "no article",
+      "none",
+      "×"
+     ],
+     "marks": 0.5,
+     "label": "j"
+    }
+   ]
+  },
+  {
+   "type": "passage",
+   "q": "Fill in the gaps with appropriate prepositions. (0.5 × 10 = 5)\n\nRahim lives (a) ______ a small village (b) ______ the bank of the river Meghna. Every day he goes (c) ______ school (d) ______ foot. His school is about two kilometres (e) ______ his house. He is good (f) ______ English. He is fond (g) ______ reading story books. He always listens (h) ______ his teachers attentively. He never quarrels (i) ______ his classmates. He goes to bed (j) ______ ten at night.",
+   "parts": [
+    {
+     "type": "fill",
+     "q": "Blank (a)",
+     "answer": [
+      "in"
+     ],
+     "marks": 0.5,
+     "label": "a"
+    },
+    {
+     "type": "fill",
+     "q": "Blank (b)",
+     "answer": [
+      "on",
+      "by",
+      "beside"
+     ],
+     "marks": 0.5,
+     "label": "b"
+    },
+    {
+     "type": "fill",
+     "q": "Blank (c)",
+     "answer": [
+      "to"
+     ],
+     "marks": 0.5,
+     "label": "c"
+    },
+    {
+     "type": "fill",
+     "q": "Blank (d)",
+     "answer": [
+      "on"
+     ],
+     "marks": 0.5,
+     "label": "d"
+    },
+    {
+     "type": "fill",
+     "q": "Blank (e)",
+     "answer": [
+      "from"
+     ],
+     "marks": 0.5,
+     "label": "e"
+    },
+    {
+     "type": "fill",
+     "q": "Blank (f)",
+     "answer": [
+      "at"
+     ],
+     "marks": 0.5,
+     "label": "f"
+    },
+    {
+     "type": "fill",
+     "q": "Blank (g)",
+     "answer": [
+      "of"
+     ],
+     "marks": 0.5,
+     "label": "g"
+    },
+    {
+     "type": "fill",
+     "q": "Blank (h)",
+     "answer": [
+      "to"
+     ],
+     "marks": 0.5,
+     "label": "h"
+    },
+    {
+     "type": "fill",
+     "q": "Blank (i)",
+     "answer": [
+      "with"
+     ],
+     "marks": 0.5,
+     "label": "i"
+    },
+    {
+     "type": "fill",
+     "q": "Blank (j)",
+     "answer": [
+      "at"
+     ],
+     "marks": 0.5,
+     "label": "j"
+    }
+   ]
+  },
+  {
+   "type": "passage",
+   "q": "Fill in the gaps with suitable words from the box. Use each word once. (0.5 × 10 = 5)\n\n**Box:** country · duty · freedom · independent · love · martyrs · nation · patriotism · remember · sacrifice\n\n(a) ______ means love for one's (b) ______. A patriot is ready to (c) ______ everything for the motherland. In 1971 the people of Bangladesh fought for (d) ______. About three million people became (e) ______. Through their sacrifice we became an (f) ______ (g) ______. It is our (h) ______ to (i) ______ them with respect and to (j) ______ our country sincerely.",
+   "parts": [
+    {
+     "type": "fill",
+     "q": "Blank (a)",
+     "answer": [
+      "Patriotism"
+     ],
+     "marks": 0.5,
+     "label": "a"
+    },
+    {
+     "type": "fill",
+     "q": "Blank (b)",
+     "answer": [
+      "country"
+     ],
+     "marks": 0.5,
+     "label": "b"
+    },
+    {
+     "type": "fill",
+     "q": "Blank (c)",
+     "answer": [
+      "sacrifice"
+     ],
+     "marks": 0.5,
+     "label": "c"
+    },
+    {
+     "type": "fill",
+     "q": "Blank (d)",
+     "answer": [
+      "freedom"
+     ],
+     "marks": 0.5,
+     "label": "d"
+    },
+    {
+     "type": "fill",
+     "q": "Blank (e)",
+     "answer": [
+      "martyrs"
+     ],
+     "marks": 0.5,
+     "label": "e"
+    },
+    {
+     "type": "fill",
+     "q": "Blank (f)",
+     "answer": [
+      "independent"
+     ],
+     "marks": 0.5,
+     "label": "f"
+    },
+    {
+     "type": "fill",
+     "q": "Blank (g)",
+     "answer": [
+      "nation"
+     ],
+     "marks": 0.5,
+     "label": "g"
+    },
+    {
+     "type": "fill",
+     "q": "Blank (h)",
+     "answer": [
+      "duty"
+     ],
+     "marks": 0.5,
+     "label": "h"
+    },
+    {
+     "type": "fill",
+     "q": "Blank (i)",
+     "answer": [
+      "remember"
+     ],
+     "marks": 0.5,
+     "label": "i"
+    },
+    {
+     "type": "fill",
+     "q": "Blank (j)",
+     "answer": [
+      "love"
+     ],
+     "marks": 0.5,
+     "label": "j"
+    }
+   ]
+  },
+  {
+   "type": "passage",
+   "q": "Complete the following sentences. (1 × 10 = 10)",
+   "parts": [
+    {
+     "type": "grammar",
+     "q": "It is high time we ______.",
+     "model": "It is high time we stopped wasting our time.",
+     "points": [
+      "grammatically correct",
+      "meaningful completion"
+     ],
+     "marks": 1,
+     "label": "a"
+    },
+    {
+     "type": "grammar",
+     "q": "Had I known the truth, ______.",
+     "model": "Had I known the truth, I would have told you.",
+     "points": [
+      "grammatically correct",
+      "meaningful completion"
+     ],
+     "marks": 1,
+     "label": "b"
+    },
+    {
+     "type": "grammar",
+     "q": "He walked so fast that ______.",
+     "model": "He walked so fast that I could not keep pace with him.",
+     "points": [
+      "grammatically correct",
+      "meaningful completion"
+     ],
+     "marks": 1,
+     "label": "c"
+    },
+    {
+     "type": "grammar",
+     "q": "Unless you work hard, ______.",
+     "model": "Unless you work hard, you will not pass the examination.",
+     "points": [
+      "grammatically correct",
+      "meaningful completion"
+     ],
+     "marks": 1,
+     "label": "d"
+    },
+    {
+     "type": "grammar",
+     "q": "I would rather die than ______.",
+     "model": "I would rather die than beg.",
+     "points": [
+      "grammatically correct",
+      "meaningful completion"
+     ],
+     "marks": 1,
+     "label": "e"
+    },
+    {
+     "type": "grammar",
+     "q": "No sooner had the bell rung than ______.",
+     "model": "No sooner had the bell rung than the students entered the classroom.",
+     "points": [
+      "grammatically correct",
+      "meaningful completion"
+     ],
+     "marks": 1,
+     "label": "f"
+    },
+    {
+     "type": "grammar",
+     "q": "Since he was ill, ______.",
+     "model": "Since he was ill, he could not attend the class.",
+     "points": [
+      "grammatically correct",
+      "meaningful completion"
+     ],
+     "marks": 1,
+     "label": "g"
+    },
+    {
+     "type": "grammar",
+     "q": "If I were a bird, ______.",
+     "model": "If I were a bird, I would fly in the sky.",
+     "points": [
+      "grammatically correct",
+      "meaningful completion"
+     ],
+     "marks": 1,
+     "label": "h"
+    },
+    {
+     "type": "grammar",
+     "q": "He talks as if ______.",
+     "model": "He talks as if he were a leader.",
+     "points": [
+      "grammatically correct",
+      "meaningful completion"
+     ],
+     "marks": 1,
+     "label": "i"
+    },
+    {
+     "type": "grammar",
+     "q": "Though he is poor, ______.",
+     "model": "Though he is poor, he is honest.",
+     "points": [
+      "grammatically correct",
+      "meaningful completion"
+     ],
+     "marks": 1,
+     "label": "j"
+    }
+   ]
+  },
+  {
+   "type": "passage",
+   "q": "Fill in the gaps with the right forms of the verbs in brackets. (1 × 10 = 10)\n\nBangladesh (a) ______ (be) a developing country. Most of her people (b) ______ (live) in villages. They (c) ______ (depend) on agriculture. In the past, farmers (d) ______ (use) to cultivate land with ploughs and bullocks. Now modern machines (e) ______ (replace) the old tools. As a result, production (f) ______ (increase) a lot. However, the population (g) ______ (grow) fast. If we (h) ______ (do) not control it, we will (i) ______ (face) a food crisis. It is time everyone (j) ______ (think) about it.",
+   "parts": [
+    {
+     "type": "fill",
+     "q": "Blank (a) — be",
+     "answer": [
+      "is"
+     ],
+     "marks": 1,
+     "label": "a"
+    },
+    {
+     "type": "fill",
+     "q": "Blank (b) — live",
+     "answer": [
+      "live"
+     ],
+     "marks": 1,
+     "label": "b"
+    },
+    {
+     "type": "fill",
+     "q": "Blank (c) — depend",
+     "answer": [
+      "depend",
+      "are dependent"
+     ],
+     "marks": 1,
+     "label": "c"
+    },
+    {
+     "type": "fill",
+     "q": "Blank (d) — use",
+     "answer": [
+      "used"
+     ],
+     "marks": 1,
+     "label": "d"
+    },
+    {
+     "type": "fill",
+     "q": "Blank (e) — replace",
+     "answer": [
+      "have replaced",
+      "are replacing"
+     ],
+     "marks": 1,
+     "label": "e"
+    },
+    {
+     "type": "fill",
+     "q": "Blank (f) — increase",
+     "answer": [
+      "has increased",
+      "is increasing",
+      "increased"
+     ],
+     "marks": 1,
+     "label": "f"
+    },
+    {
+     "type": "fill",
+     "q": "Blank (g) — grow",
+     "answer": [
+      "is growing",
+      "grows"
+     ],
+     "marks": 1,
+     "label": "g"
+    },
+    {
+     "type": "fill",
+     "q": "Blank (h) — do",
+     "answer": [
+      "do"
+     ],
+     "marks": 1,
+     "label": "h"
+    },
+    {
+     "type": "fill",
+     "q": "Blank (i) — face",
+     "answer": [
+      "face"
+     ],
+     "marks": 1,
+     "label": "i"
+    },
+    {
+     "type": "fill",
+     "q": "Blank (j) — think",
+     "answer": [
+      "thought",
+      "should think"
+     ],
+     "marks": 1,
+     "label": "j"
+    }
+   ]
+  },
+  {
+   "type": "written",
+   "q": "Change the following into indirect speech. (5)\n\n\"Where are you going?\" said the teacher to Karim. \"I am going to the library, sir,\" replied Karim. \"Will you bring a book for me?\" said the teacher. \"Yes, sir, I will,\" Karim said.",
+   "model": "The teacher asked Karim where he was going. Karim respectfully replied that he was going to the library. The teacher asked him if he would bring a book for him. Karim replied respectfully in the affirmative and said that he would.",
+   "points": [
+    "correct reporting verbs",
+    "correct change of tense and person",
+    "correct linkers for questions and requests"
+   ],
+   "marks": 5
+  },
+  {
+   "type": "passage",
+   "q": "Change the following sentences as directed. (1 × 5 = 5)",
+   "parts": [
+    {
+     "type": "grammar",
+     "q": "Make it negative: Only Rahim can solve the problem.",
+     "answer": [
+      "None but Rahim can solve the problem",
+      "No one but Rahim can solve the problem",
+      "None except Rahim can solve the problem"
+     ],
+     "model": "None but Rahim can solve the problem",
+     "marks": 1,
+     "label": "a"
+    },
+    {
+     "type": "grammar",
+     "q": "Make it interrogative: Everybody loves flowers.",
+     "answer": [
+      "Who does not love flowers",
+      "Who doesn't love flowers"
+     ],
+     "model": "Who does not love flowers",
+     "marks": 1,
+     "label": "b"
+    },
+    {
+     "type": "grammar",
+     "q": "Make it passive: The farmers grow rice in the field.",
+     "answer": [
+      "Rice is grown in the field by the farmers",
+      "Rice is grown by the farmers in the field"
+     ],
+     "model": "Rice is grown in the field by the farmers",
+     "marks": 1,
+     "label": "c"
+    },
+    {
+     "type": "grammar",
+     "q": "Make it complex: Being honest, he is respected by all.",
+     "answer": [
+      "As he is honest, he is respected by all",
+      "Since he is honest, he is respected by all",
+      "Because he is honest, he is respected by all"
+     ],
+     "model": "As he is honest, he is respected by all",
+     "marks": 1,
+     "label": "d"
+    },
+    {
+     "type": "grammar",
+     "q": "Make it comparative: Dhaka is the biggest city in Bangladesh.",
+     "answer": [
+      "Dhaka is bigger than any other city in Bangladesh",
+      "No other city in Bangladesh is as big as Dhaka"
+     ],
+     "model": "Dhaka is bigger than any other city in Bangladesh",
+     "marks": 1,
+     "label": "e"
+    }
+   ]
+  },
+  {
+   "type": "passage",
+   "q": "Use modifiers as directed in the blanks. (1 × 5 = 5)\n\nHealth is (a) ______ (use an article and a noun) of all happiness. A (b) ______ (use an adjective) man can work hard. To keep fit we should take (c) ______ (use an adjective) exercise. We should also eat (d) ______ (use an adjective) food. It is (e) ______ (use an adverb) true that health is wealth.",
+   "parts": [
+    {
+     "type": "grammar",
+     "q": "Blank (a) — use an article and a noun",
+     "answer": [
+      "the root",
+      "the key",
+      "the source"
+     ],
+     "model": "the root",
+     "marks": 1,
+     "label": "a"
+    },
+    {
+     "type": "grammar",
+     "q": "Blank (b) — use an adjective",
+     "answer": [
+      "healthy",
+      "sound"
+     ],
+     "model": "healthy",
+     "marks": 1,
+     "label": "b"
+    },
+    {
+     "type": "grammar",
+     "q": "Blank (c) — use an adjective",
+     "answer": [
+      "regular",
+      "physical",
+      "proper"
+     ],
+     "model": "regular",
+     "marks": 1,
+     "label": "c"
+    },
+    {
+     "type": "grammar",
+     "q": "Blank (d) — use an adjective",
+     "answer": [
+      "balanced",
+      "nutritious",
+      "healthy"
+     ],
+     "model": "balanced",
+     "marks": 1,
+     "label": "d"
+    },
+    {
+     "type": "grammar",
+     "q": "Blank (e) — use an adverb",
+     "answer": [
+      "really",
+      "truly",
+      "very"
+     ],
+     "model": "really",
+     "marks": 1,
+     "label": "e"
+    }
+   ]
+  },
+  {
+   "type": "passage",
+   "q": "Fill in the gaps with suitable connectors. (0.5 × 10 = 5)\n\nBangladesh is a small country, (a) ______ it has a large population (b) ______ limited resources. (c) ______, it is making progress. Its garment industry earns a lot of foreign currency. (d) ______, remittance helps the economy. (e) ______, corruption is a big problem. (f) ______, we must fight against it. (g) ______ we work together, we will prosper. (h) ______ we change our attitude, we cannot develop. (i) ______, the future depends on the young. (j) ______, we must love our country.",
+   "parts": [
+    {
+     "type": "fill",
+     "q": "Blank (a)",
+     "answer": [
+      "but"
+     ],
+     "marks": 0.5,
+     "label": "a"
+    },
+    {
+     "type": "fill",
+     "q": "Blank (b)",
+     "answer": [
+      "and"
+     ],
+     "marks": 0.5,
+     "label": "b"
+    },
+    {
+     "type": "fill",
+     "q": "Blank (c)",
+     "answer": [
+      "However",
+      "Nevertheless"
+     ],
+     "marks": 0.5,
+     "label": "c"
+    },
+    {
+     "type": "fill",
+     "q": "Blank (d)",
+     "answer": [
+      "Moreover",
+      "Besides",
+      "In addition"
+     ],
+     "marks": 0.5,
+     "label": "d"
+    },
+    {
+     "type": "fill",
+     "q": "Blank (e)",
+     "answer": [
+      "On the other hand",
+      "However",
+      "But"
+     ],
+     "marks": 0.5,
+     "label": "e"
+    },
+    {
+     "type": "fill",
+     "q": "Blank (f)",
+     "answer": [
+      "Therefore",
+      "So",
+      "Thus",
+      "Hence"
+     ],
+     "marks": 0.5,
+     "label": "f"
+    },
+    {
+     "type": "fill",
+     "q": "Blank (g)",
+     "answer": [
+      "If"
+     ],
+     "marks": 0.5,
+     "label": "g"
+    },
+    {
+     "type": "fill",
+     "q": "Blank (h)",
+     "answer": [
+      "Unless"
+     ],
+     "marks": 0.5,
+     "label": "h"
+    },
+    {
+     "type": "fill",
+     "q": "Blank (i)",
+     "answer": [
+      "In fact",
+      "Indeed"
+     ],
+     "marks": 0.5,
+     "label": "i"
+    },
+    {
+     "type": "fill",
+     "q": "Blank (j)",
+     "answer": [
+      "Finally",
+      "Lastly",
+      "In conclusion"
+     ],
+     "marks": 0.5,
+     "label": "j"
+    }
+   ]
+  },
+  {
+   "type": "written",
+   "q": "Rewrite the following with proper punctuation and capital letters. (5)\n\nwhat a beautiful place it is said rina to her mother can we come here again",
+   "model": "\"What a beautiful place it is!\" said Rina to her mother. \"Can we come here again?\"",
+   "points": [
+    "capital letters",
+    "inverted commas",
+    "question and exclamation marks",
+    "full stops and commas"
+   ],
+   "marks": 5
+  }
+ ]
+}

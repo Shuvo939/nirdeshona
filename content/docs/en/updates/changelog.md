@@ -7,6 +7,9 @@ updated: 2026-12-13
 
 ## December 2026
 
+### Question packs and HSC sets
+Editors can import a whole question set — passages with MCQs, short and fill-in parts, grammar, matching, creative questions — and its practice exam from one JSON file at **Admin → Question bank → Import**. Passage parts can now also be MCQ, true/false or matching. Ready on the site: HSC English 1st Paper reading tests 1–6, English 2nd Paper grammar tests 1–4, and HSC ICT chapter MCQs, a model test and a creative set. [Details](/docs/teachers/question-packs)
+
 ### Site switch and owner-only pages
 The super admin can close the whole site before launch from **Admin → System → Site & database**, open it for a few hours, let chosen roles and people in, and decide what search engines and other crawlers get. Settings, plans & limits, e-mail and the activity log are now for the super admin only. [Details](/docs/team/admins/site-switch)
 

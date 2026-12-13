@@ -56,6 +56,9 @@ mcq_single,What is the capital of Bangladesh?,Dhaka,Chattogram,Khulna,Rajshahi,A
 
 Every row is checked before importing, with the reason for any problem.
 
+For whole sets — passages with their parts, grammar sections, creative questions and a ready exam — use a
+[question pack](/docs/teachers/question-packs) instead.
+
 ## Working on many at once
 
 Select questions in the list to change their status together.

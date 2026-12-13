@@ -1,0 +1,54 @@
+import { describe, expect, it } from "vitest";
+
+import { packTotals, readPack } from "./schema";
+
+const base = { slug: "test-pack-01", title: "Test pack", language: "en", level: "hsc", subject: "english" };
+
+describe("question packs", () => {
+  it("turns every question kind into rows with keys, options and rubrics", () => {
+    const res = readPack({
+      ...base,
+      path: ["English 1st Paper", "Reading"],
+      exam: { minutes: 30 },
+      questions: [
+        { type: "mcq", q: "Pick one", options: ["a", "b", "c", "d"], answer: 2 },
+        { type: "tf", q: "Sky is blue.", answer: true },
+        { type: "fill", q: "He is ___ honest man.", answer: ["an"] },
+        { type: "grammar", q: "Make it passive: I wrote it.", answer: ["It was written by me."], model: "It was written by me." },
+        { type: "written", q: "Summarise", model: "A summary", points: ["main idea", "conclusion"], marks: 10 },
+        { type: "matching", q: "Match", pairs: [["cat", "animal"], ["rose", "flower"]] },
+        {
+          type: "passage",
+          q: "A short passage.",
+          parts: [
+            { type: "mcq", q: "Main idea?", options: ["x", "y"], answer: 0 },
+            { type: "short", q: "Why?", model: "Because", marks: 2 },
+          ],
+        },
+      ],
+    });
+    expect("errors" in res).toBe(false);
+    if ("errors" in res) return;
+    const [mcq, tf, fill, grammar, written, matching, passage] = res.rows;
+    expect(mcq.options.filter((o) => o.isCorrect).map((o) => o.text)).toEqual(["c"]);
+    expect(tf.type).toBe("true_false");
+    expect(fill.key?.accepted).toEqual(["an"]);
+    expect(grammar.evaluation).toBe("hybrid");
+    expect(written.rubric?.keyPoints).toHaveLength(2);
+    expect(matching.options.map((o) => o.matchKey)).toEqual(["animal", "flower"]);
+    expect(passage.type).toBe("comprehension");
+    expect(passage.parts.map((p) => p.partLabel)).toEqual(["a", "b"]);
+    expect(passage.parts[1].evaluation).toBe("ai");
+    expect(passage.marks).toBe(3);
+    expect(packTotals(res.rows)).toEqual({ questions: 7, answerable: 8, marks: 18 });
+  });
+
+  it("explains what is wrong", () => {
+    const bad = readPack({ ...base, slug: "Bad Slug", questions: [] });
+    expect("errors" in bad && bad.errors.join(" ")).toMatch(/slug/);
+    const out = readPack({ ...base, questions: [{ type: "mcq", q: "x", options: ["a", "b"], answer: 5 }] });
+    expect("errors" in out && out.errors[0]).toMatch(/outside the options/);
+    const noKey = readPack({ ...base, questions: [{ type: "short", q: "x" }] });
+    expect("errors" in noKey && noKey.errors[0]).toMatch(/answer.*model/);
+  });
+});

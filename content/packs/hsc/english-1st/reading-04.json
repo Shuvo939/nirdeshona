@@ -1,0 +1,447 @@
+{
+ "slug": "hsc-english-1st-reading-04",
+ "title": "HSC English 1st Paper — Reading Test 4 (Art and Music)",
+ "description": "Full reading section (50 marks): seen passage with MCQ and open questions, information transfer, summary, two cloze tests and rearranging. Writing part not included. Theme: Art and Music.",
+ "language": "en",
+ "level": "hsc",
+ "subject": "english",
+ "path": [
+  "English 1st Paper",
+  "Reading"
+ ],
+ "publish": true,
+ "source": "ai",
+ "exam": {
+  "minutes": 90,
+  "passPercent": 33
+ },
+ "questions": [
+  {
+   "type": "passage",
+   "q": "Read the passage and answer the questions that follow.\n\n**The Baul Songs of Lalon**\n\nLalon Shah, also known as Lalon Fakir, was a great mystic poet and composer of Bengal. He lived most of his life at Cheuriya near Kushtia, where his shrine, the Lalon Akhra, still stands. Nobody knows his religion or caste for certain, and Lalon himself never cared to tell. In his songs he asked, \"People ask what caste Lalon belongs to; Lalon says he has never seen the shape of caste.\"\n\nLalon composed hundreds of songs, though he never wrote them down; his disciples memorised them and passed them on orally. His songs speak of the search for the 'moner manush', the man of the heart, who lives within every human being. They reject divisions of religion, caste and class and celebrate humanity above all.\n\nEvery year, on the anniversary of his death in October and on Dol Purnima, thousands of Bauls and music lovers gather at his shrine. They sing through the night with the ektara and the dotara. In 2005, UNESCO recognised Baul songs as a Masterpiece of the Oral and Intangible Heritage of Humanity. Lalon's message of love and tolerance is even more meaningful in today's divided world.",
+   "parts": [
+    {
+     "type": "mcq",
+     "q": "Lalon's shrine is located at —",
+     "options": [
+      "Cheuriya, Kushtia",
+      "Sylhet",
+      "Rangpur",
+      "Kolkata"
+     ],
+     "answer": 0,
+     "marks": 1
+    },
+    {
+     "type": "mcq",
+     "q": "How were Lalon's songs preserved?",
+     "options": [
+      "In printed books",
+      "On records",
+      "Orally by his disciples",
+      "In newspapers"
+     ],
+     "answer": 2,
+     "marks": 1
+    },
+    {
+     "type": "mcq",
+     "q": "'Moner manush' means —",
+     "options": [
+      "a rich man",
+      "the man of the heart",
+      "a singer",
+      "a teacher"
+     ],
+     "answer": 1,
+     "marks": 1
+    },
+    {
+     "type": "mcq",
+     "q": "UNESCO recognised Baul songs in —",
+     "options": [
+      "1995",
+      "2000",
+      "2005",
+      "2010"
+     ],
+     "answer": 2,
+     "marks": 1
+    },
+    {
+     "type": "mcq",
+     "q": "Which instruments are mentioned in the passage?",
+     "options": [
+      "Tabla and harmonium",
+      "Ektara and dotara",
+      "Flute and drum",
+      "Violin and guitar"
+     ],
+     "answer": 1,
+     "marks": 1
+    },
+    {
+     "type": "short",
+     "q": "Answer in your own words: Who was Lalon Shah?",
+     "model": "Lalon Shah was a great mystic poet and composer of Bengal who lived at Cheuriya near Kushtia.",
+     "points": [
+      "mystic poet and composer",
+      "lived near Kushtia"
+     ],
+     "marks": 2
+    },
+    {
+     "type": "short",
+     "q": "Answer in your own words: What did Lalon say about caste?",
+     "model": "He said that he had never seen the shape of caste, meaning he did not believe in caste divisions.",
+     "points": [
+      "never seen the shape of caste",
+      "rejected caste"
+     ],
+     "marks": 2
+    },
+    {
+     "type": "short",
+     "q": "Answer in your own words: What is the main message of Lalon's songs?",
+     "model": "His songs reject divisions of religion, caste and class and celebrate humanity and the 'man of the heart' within everyone.",
+     "points": [
+      "reject religion/caste/class divisions",
+      "celebrate humanity"
+     ],
+     "marks": 2
+    },
+    {
+     "type": "short",
+     "q": "Answer in your own words: When do people gather at Lalon's shrine?",
+     "model": "They gather on the anniversary of his death in October and on Dol Purnima.",
+     "points": [
+      "death anniversary in October",
+      "Dol Purnima"
+     ],
+     "marks": 2
+    },
+    {
+     "type": "short",
+     "q": "Answer in your own words: Why is Lalon's message meaningful today?",
+     "model": "Because his message of love and tolerance can help people in today's divided world.",
+     "points": [
+      "love and tolerance",
+      "divided world"
+     ],
+     "marks": 2
+    }
+   ]
+  },
+  {
+   "type": "passage",
+   "q": "Read the passage. Complete the table with information from it (1 × 5 = 5), then write a summary (10).\n\nSatyajit Ray was born in Kolkata on 2 May 1921 into a family famous for art and literature. His grandfather, Upendrakishore Ray Chowdhury, was a writer and printer, and his father, Sukumar Ray, was a well-known writer of nonsense rhymes. Ray first worked as a commercial artist in an advertising agency.\n\nHis first film, 'Pather Panchali', was released in 1955 and won an award at the Cannes Film Festival the next year. He went on to make thirty-six films, including feature films, documentaries and shorts. He also created the famous detective character Feluda. In 1992 he received an Honorary Academy Award (Oscar) for lifetime achievement, only weeks before his death on 23 April 1992.",
+   "parts": [
+    {
+     "type": "short",
+     "q": "Information table — Date of birth:",
+     "answer": [
+      "2 May 1921"
+     ],
+     "model": "2 May 1921",
+     "marks": 1
+    },
+    {
+     "type": "short",
+     "q": "Information table — His father:",
+     "answer": [
+      "Sukumar Ray"
+     ],
+     "model": "Sukumar Ray",
+     "marks": 1
+    },
+    {
+     "type": "short",
+     "q": "Information table — His first job:",
+     "answer": [
+      "commercial artist",
+      "a commercial artist in an advertising agency",
+      "commercial artist in an advertising agency"
+     ],
+     "model": "commercial artist",
+     "marks": 1
+    },
+    {
+     "type": "short",
+     "q": "Information table — His first film:",
+     "answer": [
+      "Pather Panchali"
+     ],
+     "model": "Pather Panchali",
+     "marks": 1
+    },
+    {
+     "type": "short",
+     "q": "Information table — Detective character he created:",
+     "answer": [
+      "Feluda"
+     ],
+     "model": "Feluda",
+     "marks": 1
+    },
+    {
+     "type": "written",
+     "q": "Write a summary of the passage in your own words (about 60–80 words).",
+     "model": "Satyajit Ray, born into an artistic family in Kolkata in 1921, began as a commercial artist. His first film, 'Pather Panchali', won fame at Cannes, and he made thirty-six films and created Feluda. He received an honorary Oscar in 1992, shortly before his death.",
+     "points": [
+      "artistic family, commercial artist",
+      "Pather Panchali brought fame",
+      "36 films and Feluda",
+      "honorary Oscar in 1992"
+     ],
+     "marks": 10
+    }
+   ]
+  },
+  {
+   "type": "passage",
+   "q": "Fill in the gaps with suitable words from the box. Use each word once. (0.5 × 10 = 5)\n\n**Box:** Bengali · celebrate · colourful · dress · fairs · festival · new · people · processions · rural\n\nPohela Boishakh is the first day of the (a) ______ year. It is the biggest (b) ______ of the Bengali nation. On this day (c) ______ of all religions (d) ______ the day together. They wear (e) ______ clothes; women (f) ______ in white saris with red borders. Colourful (g) ______ are brought out in the cities. In (h) ______ areas, (i) ______ are held where people buy toys and sweets. The whole country looks (j) ______ on this day.",
+   "parts": [
+    {
+     "type": "fill",
+     "q": "Blank (a)",
+     "answer": [
+      "Bengali"
+     ],
+     "marks": 0.5,
+     "label": "a"
+    },
+    {
+     "type": "fill",
+     "q": "Blank (b)",
+     "answer": [
+      "festival"
+     ],
+     "marks": 0.5,
+     "label": "b"
+    },
+    {
+     "type": "fill",
+     "q": "Blank (c)",
+     "answer": [
+      "people"
+     ],
+     "marks": 0.5,
+     "label": "c"
+    },
+    {
+     "type": "fill",
+     "q": "Blank (d)",
+     "answer": [
+      "celebrate"
+     ],
+     "marks": 0.5,
+     "label": "d"
+    },
+    {
+     "type": "fill",
+     "q": "Blank (e)",
+     "answer": [
+      "new"
+     ],
+     "marks": 0.5,
+     "label": "e"
+    },
+    {
+     "type": "fill",
+     "q": "Blank (f)",
+     "answer": [
+      "dress"
+     ],
+     "marks": 0.5,
+     "label": "f"
+    },
+    {
+     "type": "fill",
+     "q": "Blank (g)",
+     "answer": [
+      "processions"
+     ],
+     "marks": 0.5,
+     "label": "g"
+    },
+    {
+     "type": "fill",
+     "q": "Blank (h)",
+     "answer": [
+      "rural"
+     ],
+     "marks": 0.5,
+     "label": "h"
+    },
+    {
+     "type": "fill",
+     "q": "Blank (i)",
+     "answer": [
+      "fairs"
+     ],
+     "marks": 0.5,
+     "label": "i"
+    },
+    {
+     "type": "fill",
+     "q": "Blank (j)",
+     "answer": [
+      "colourful"
+     ],
+     "marks": 0.5,
+     "label": "j"
+    }
+   ]
+  },
+  {
+   "type": "passage",
+   "q": "Fill in the gaps with a suitable word. (0.5 × 10 = 5)\n\nMusic is (a) ______ food of the soul. It gives us (b) ______ and removes our tiredness. There is (c) ______ man who does not like music. Bangladesh (d) ______ a rich tradition of folk songs (e) ______ Baul, Bhatiali and Bhawaiya. These songs speak (f) ______ the joys and sorrows of (g) ______ people. Unfortunately, our young generation (h) ______ now more attracted to foreign music. We (i) ______ preserve (j) ______ own musical heritage.",
+   "parts": [
+    {
+     "type": "fill",
+     "q": "Blank (a)",
+     "answer": [
+      "the"
+     ],
+     "marks": 0.5,
+     "label": "a"
+    },
+    {
+     "type": "fill",
+     "q": "Blank (b)",
+     "answer": [
+      "pleasure",
+      "joy",
+      "peace"
+     ],
+     "marks": 0.5,
+     "label": "b"
+    },
+    {
+     "type": "fill",
+     "q": "Blank (c)",
+     "answer": [
+      "no"
+     ],
+     "marks": 0.5,
+     "label": "c"
+    },
+    {
+     "type": "fill",
+     "q": "Blank (d)",
+     "answer": [
+      "has"
+     ],
+     "marks": 0.5,
+     "label": "d"
+    },
+    {
+     "type": "fill",
+     "q": "Blank (e)",
+     "answer": [
+      "like",
+      "such"
+     ],
+     "marks": 0.5,
+     "label": "e"
+    },
+    {
+     "type": "fill",
+     "q": "Blank (f)",
+     "answer": [
+      "of",
+      "about"
+     ],
+     "marks": 0.5,
+     "label": "f"
+    },
+    {
+     "type": "fill",
+     "q": "Blank (g)",
+     "answer": [
+      "rural",
+      "village",
+      "common"
+     ],
+     "marks": 0.5,
+     "label": "g"
+    },
+    {
+     "type": "fill",
+     "q": "Blank (h)",
+     "answer": [
+      "is"
+     ],
+     "marks": 0.5,
+     "label": "h"
+    },
+    {
+     "type": "fill",
+     "q": "Blank (i)",
+     "answer": [
+      "should",
+      "must"
+     ],
+     "marks": 0.5,
+     "label": "i"
+    },
+    {
+     "type": "fill",
+     "q": "Blank (j)",
+     "answer": [
+      "our"
+     ],
+     "marks": 0.5,
+     "label": "j"
+    }
+   ]
+  },
+  {
+   "type": "matching",
+   "q": "Rearrange the following sentences in their proper order to make a meaningful story. Give each sentence its position (1 = first).",
+   "pairs": [
+    [
+     "(i) He wanted to snatch that piece too.",
+     "7"
+    ],
+    [
+     "(ii) He held it in his mouth and started for home.",
+     "3"
+    ],
+    [
+     "(iii) On the way he had to cross a river over a narrow bridge.",
+     "4"
+    ],
+    [
+     "(iv) One day he found a piece of meat.",
+     "2"
+    ],
+    [
+     "(v) He thought it was another dog with a bigger piece of meat.",
+     "6"
+    ],
+    [
+     "(vi) So he opened his mouth to bark at the other dog.",
+     "8"
+    ],
+    [
+     "(vii) At once his own piece of meat fell into the river.",
+     "9"
+    ],
+    [
+     "(viii) Once there was a greedy dog.",
+     "1"
+    ],
+    [
+     "(ix) Thus the greedy dog lost what he had.",
+     "10"
+    ],
+    [
+     "(x) Looking down, he saw his own shadow in the water.",
+     "5"
+    ]
+   ],
+   "marks": 10
+  }
+ ]
+}
