@@ -39,6 +39,14 @@ Questions you got wrong and ones you saved go to [Revision](/study/review). They
 
 [Study](/study) has a new question every day. Answer every day to grow your **streak** — an easy way to keep the habit.
 
+## AI tutor
+Ask any study question at **Revision → AI tutor** (/en/study/tutor). The tutor explains it simply, step by step; when the answer comes from Nirdeshona's published articles, **Sources** links appear below it. Follow-ups like "explain it more simply" work too.
+
+- Everyone signed in gets a few free questions a day (the number left shows under the question box); plans can include more. A question only counts when an answer comes back.
+- The tutor is closed while you have an exam running.
+- The conversation stays in this browser tab only and is not saved anywhere. Details like phone numbers or e-mail addresses are removed before the question is sent.
+- AI can make mistakes; check important facts with your book or teacher. The tutor won't write essays or assignments for you — it helps you understand.
+
 ## Study routine
 
 [Study routine](/study/planner) (in **Revision**) is your own weekly timetable.
