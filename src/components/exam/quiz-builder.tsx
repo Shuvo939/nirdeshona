@@ -56,7 +56,20 @@ const toggle = <T,>(list: T[], v: T) => (list.includes(v) ? list.filter((x) => x
  * Two modes: a timed quiz (an exam attempt, kept in history) or free practice (answers checked one
  * at a time on the server, nothing stored).
  */
-export function QuizBuilder({ rows, locale, t, q }: { rows: QuizRow[]; locale: Locale; t: Dict["exams"]; q: Dict["quiz"] }) {
+export function QuizBuilder({
+  rows,
+  locale,
+  t,
+  q,
+  initial,
+}: {
+  rows: QuizRow[];
+  locale: Locale;
+  t: Dict["exams"];
+  q: Dict["quiz"];
+  /** Start on this subject / chapter (links from the performance coach: ?subject=&chapter=). */
+  initial?: { subject?: string; chapter?: string };
+}) {
   const router = useRouter();
   const n = (v: number) => formatNumber(v, locale);
 
@@ -71,9 +84,10 @@ export function QuizBuilder({ rows, locale, t, q }: { rows: QuizRow[]; locale: L
   }, [rows]);
 
   const [source, setSource] = useState<Source>("all");
-  const [level, setLevel] = useState<string>(levels[0]?.id ?? "");
-  const [subjects, setSubjects] = useState<string[]>([]);
-  const [chapters, setChapters] = useState<string[]>([]);
+  const startRow = initial?.subject ? rows.find((r) => r.subjectId === initial.subject && (!initial.chapter || r.chapterId === initial.chapter)) : undefined;
+  const [level, setLevel] = useState<string>(startRow?.levelId ?? levels[0]?.id ?? "");
+  const [subjects, setSubjects] = useState<string[]>(startRow ? [startRow.subjectId] : []);
+  const [chapters, setChapters] = useState<string[]>(startRow?.chapterId && initial?.chapter ? [startRow.chapterId] : []);
   const [types, setTypes] = useState<string[]>([]);
   const [diffs, setDiffs] = useState<string[]>([]);
   const [count, setCount] = useState(10);

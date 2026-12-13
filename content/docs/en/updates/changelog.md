@@ -7,6 +7,9 @@ updated: 2026-12-13
 
 ## December 2026
 
+### Performance coach
+At **Revision → Performance coach**, see where you're weak and strong from your last 90 days of results — practise a weak topic in one click — and get a 7-day study plan from the AI coach. [Details](/docs/learners/results-revision)
+
 ### Written-answer check
 Practising for a written exam? At **Revision → Written-answer check**, paste a question and your answer to get an estimated mark, what's good, what to improve and what a full-mark answer covers. [Details](/docs/learners/results-revision)
 

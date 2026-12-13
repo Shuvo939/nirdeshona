@@ -47,6 +47,14 @@ Ask any study question at **Revision → AI tutor** (/en/study/tutor). The tutor
 - The conversation stays in this browser tab only and is not saved anywhere. Details like phone numbers or e-mail addresses are removed before the question is sent.
 - AI can make mistakes; check important facts with your book or teacher. The tutor won't write essays or assignments for you — it helps you understand.
 
+## Performance coach
+**Revision → Performance coach** (/en/study/coach) shows your results by subject and chapter from exams and practice in the last 90 days: overall mark, the last 14 days against the 14 before, **needs more attention** (below 60%) and **you're doing well** (80% or more). **Practise** next to a weak topic opens the quiz builder with that chapter picked.
+
+- A topic needs at least 4 answers to be listed. This part is free and uses no AI.
+- With at least 12 answers, press **Get advice** — the AI coach gives a 7-day plan and tips by topic. Everyone signed in gets a few a month free.
+- The advice is saved; asking again while your results are unchanged shows the same advice and isn't counted.
+- The AI sees only subject and chapter names and numbers, not your name or other details.
+
 ## Written-answer check
 At **Revision → Written-answer check** (/en/study/writing), give the question, its marks, the kind of exam (for example BCS written) and your own answer. AI reads it like an examiner and gives an **estimated mark**, what's good, what to improve and what a full-mark answer covers.
 

@@ -13,8 +13,10 @@ import { href } from "@/lib/utils";
 
 export const metadata: Metadata = { robots: { index: false } };
 
-export default async function PracticeBuilder({ params }: PageProps<"/[lang]/exams/practice">) {
+export default async function PracticeBuilder({ params, searchParams }: PageProps<"/[lang]/exams/practice">) {
   const { lang } = await params;
+  const sp = await searchParams;
+  const one = (v: string | string[] | undefined) => (typeof v === "string" && /^[0-9a-f-]{36}$/i.test(v) ? v : undefined);
   if (!isLocale(lang)) notFound();
   const user = await requireUser(lang, `/${lang}/exams/practice`);
   const t = getDict(lang);
@@ -37,6 +39,7 @@ export default async function PracticeBuilder({ params }: PageProps<"/[lang]/exa
           locale={lang}
           t={t.exams}
           q={t.quiz}
+          initial={{ subject: one(sp.subject), chapter: one(sp.chapter) }}
           rows={opts.map((o) => ({
             ...o,
             levelName: bn ? o.levelBn : (o.levelEn ?? o.levelBn),
