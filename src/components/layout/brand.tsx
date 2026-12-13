@@ -6,7 +6,7 @@ export function BrandLogo({ className, alt = "নির্দেশনা" }: { 
   return (
     <span className={cn("relative inline-flex shrink-0", className)}>
       <img src="/brand/logo.png" alt={alt} width={296} height={160} className="h-full w-auto dark:hidden" />
-      <img src="/brand/logo-white.png" alt="" aria-hidden width={296} height={160} className="hidden h-full w-auto dark:block" />
+      <img src="/brand/logo-white.png" alt="" aria-hidden width={296} height={160} fetchPriority="low" className="hidden h-full w-auto dark:block" />
     </span>
   );
 }
@@ -28,7 +28,7 @@ export function SiteLogo({ className, markClassName, alt = "নির্দে�
   return (
     <>
       <BrandLogo className={cn("guest-only", className)} alt={alt} />
-      <img src="/apple-icon.png" alt={alt} width={40} height={40} className={cn("member-only size-10 shrink-0 rounded-xl", markClassName)} />
+      <img src="/apple-icon.png" alt={alt} width={40} height={40} fetchPriority="low" className={cn("member-only size-10 shrink-0 rounded-xl", markClassName)} />
     </>
   );
 }
