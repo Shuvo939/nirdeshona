@@ -31,7 +31,9 @@ type R2Bucket = {
   get(key: string): Promise<{ body: ReadableStream; httpMetadata?: { contentType?: string }; size: number; text(): Promise<string> } | null>;
   head(key: string): Promise<{ size: number; httpMetadata?: { contentType?: string } } | null>;
   delete(key: string | string[]): Promise<void>;
+  list(opts?: { prefix?: string; delimiter?: string; cursor?: string; limit?: number }): Promise<R2Listing>;
 };
+export type R2Listing = { objects: { key: string; uploaded: Date }[]; delimitedPrefixes: string[]; truncated: boolean; cursor?: string };
 
 type WorkersAi = { run(model: string, input: Record<string, unknown>): Promise<unknown> };
 
@@ -44,6 +46,7 @@ export type Bindings = {
   QGEN_QUEUE?: Queue;
   MEDIA_BUCKET?: R2Bucket;
   PRIVATE_BUCKET?: R2Bucket;
+  NEXT_INC_CACHE_R2_BUCKET?: R2Bucket;
 };
 
 /** Cloudflare bindings when available (Workers, `next dev` with wrangler); empty object otherwise. */
