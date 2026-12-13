@@ -47,6 +47,13 @@ Ask any study question at **Revision → AI tutor** (/en/study/tutor). The tutor
 - The conversation stays in this browser tab only and is not saved anywhere. Details like phone numbers or e-mail addresses are removed before the question is sent.
 - AI can make mistakes; check important facts with your book or teacher. The tutor won't write essays or assignments for you — it helps you understand.
 
+## Quiz from your notes
+At **Revision → Quiz from your notes** (/en/study/quiz-maker), paste your notes, a textbook passage or any study text (at least 40 words), pick 5 or 10 questions and press **Make quiz**. AI makes MCQs from that text only; answer them all and press **Check answers** to see the right answers and explanations.
+
+- Everyone signed in gets a few quizzes a month free; it is closed while you have an exam running.
+- If good questions can't be made from the text, it isn't counted.
+- Neither the text nor the questions are saved; details like phone numbers or e-mail addresses are removed before sending.
+
 ## Performance coach
 **Revision → Performance coach** (/en/study/coach) shows your results by subject and chapter from exams and practice in the last 90 days: overall mark, the last 14 days against the 14 before, **needs more attention** (below 60%) and **you're doing well** (80% or more). **Practise** next to a weak topic opens the quiz builder with that chapter picked.
 

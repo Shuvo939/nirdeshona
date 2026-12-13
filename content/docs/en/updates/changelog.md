@@ -7,6 +7,9 @@ updated: 2026-12-13
 
 ## December 2026
 
+### Quiz from your notes
+At **Revision → Quiz from your notes**, paste your notes or a textbook passage — AI makes 5 or 10 MCQs from it to answer straight away, with explanations. [Details](/docs/learners/results-revision)
+
 ### Performance coach
 At **Revision → Performance coach**, see where you're weak and strong from your last 90 days of results — practise a weak topic in one click — and get a 7-day study plan from the AI coach. [Details](/docs/learners/results-revision)
 
