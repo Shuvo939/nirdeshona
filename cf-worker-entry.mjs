@@ -758,23 +758,31 @@ async function live(request, env) {
 //   {"mode":"closed"}                     closed: every page and API answers 503 from here
 //   {"mode":"closed","until":"<ISO>"}    open until then, closed after (a timed opening)
 // Static files are served by the assets layer before the Worker, so the closed page can show the logo.
+// A browser whose cookie nd_site_pass equals state.pass (given to the super admin by /admin/site) gets
+// through, so the owner can still use the site and open it again. Same rules as src/lib/site/state.ts.
 // Read at most every 30 s per isolate; on any error the site stays open.
 const SITE_RECHECK_MS = 30_000;
-let siteCache = { at: 0, open: true };
+let siteCache = { at: 0, state: null };
 
-async function siteOpen(env) {
+async function siteOpen(env, request) {
   if (!env.SITE) return true;
   const now = Date.now();
-  if (now - siteCache.at < SITE_RECHECK_MS) return siteCache.open;
-  let open = true;
-  try {
-    const s = await env.SITE.get("state", { type: "json", cacheTtl: 60 });
-    open = !s || s.mode !== "closed" || (typeof s.until === "string" && Date.parse(s.until) > now);
-  } catch {
-    open = true;
+  if (now - siteCache.at >= SITE_RECHECK_MS) {
+    let state = null;
+    try {
+      state = await env.SITE.get("state", { type: "json", cacheTtl: 60 });
+    } catch {
+      state = null;
+    }
+    siteCache = { at: now, state };
   }
-  siteCache = { at: now, open };
-  return open;
+  const s = siteCache.state;
+  if (!s || s.mode !== "closed" || (typeof s.until === "string" && Date.parse(s.until) > now)) return true;
+  if (request && typeof s.pass === "string" && s.pass.length >= 32) {
+    const m = /(?:^|;\s*)nd_site_pass=([^;]+)/.exec(request.headers.get("cookie") ?? "");
+    if (m && m[1] === s.pass) return true;
+  }
+  return false;
 }
 
 const CLOSED_TEXT = {
@@ -793,7 +801,7 @@ function closedResponse(request) {
 }
 
 async function edgeFetch(request, env, ctx) {
-  if (!(await siteOpen(env))) return closedResponse(request);
+  if (!(await siteOpen(env, request))) return closedResponse(request);
   if (request.url.includes("/api/live") && new URL(request.url).pathname === "/api/live") return live(request, env);
   const started = Date.now();
   const res = await edgeServe(request, env, ctx);

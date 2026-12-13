@@ -35,6 +35,8 @@ type R2Bucket = {
 };
 export type R2Listing = { objects: { key: string; uploaded: Date }[]; delimitedPrefixes: string[]; truncated: boolean; cursor?: string };
 
+type KvNamespace = { get(key: string): Promise<string | null>; put(key: string, value: string): Promise<void> };
+
 type WorkersAi = { run(model: string, input: Record<string, unknown>): Promise<unknown> };
 
 export type Bindings = {
@@ -47,6 +49,7 @@ export type Bindings = {
   MEDIA_BUCKET?: R2Bucket;
   PRIVATE_BUCKET?: R2Bucket;
   NEXT_INC_CACHE_R2_BUCKET?: R2Bucket;
+  SITE?: KvNamespace;
 };
 
 /** Cloudflare bindings when available (Workers, `next dev` with wrangler); empty object otherwise. */

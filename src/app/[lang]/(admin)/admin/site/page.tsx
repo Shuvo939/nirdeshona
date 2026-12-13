@@ -1,0 +1,88 @@
+import type { Metadata } from "next";
+import { Database, Globe } from "lucide-react";
+import { notFound } from "next/navigation";
+
+import { SiteSwitch } from "@/components/admin/site-switch";
+import { AdminHeader, Card } from "@/components/admin/ui";
+import { neonUsage } from "@/lib/admin/usage";
+import { requireRole } from "@/lib/auth/session";
+import { isLocale } from "@/lib/i18n/config";
+import { getSiteState } from "@/lib/site";
+import { isSiteOpen } from "@/lib/site/state";
+import { cn } from "@/lib/utils";
+
+export const metadata: Metadata = { robots: { index: false }, title: "Site & database" };
+
+const when = (iso: string) => new Date(iso).toLocaleString("en-GB", { timeZone: "Asia/Dhaka", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }) + " (Dhaka)";
+
+/**
+ * Super admin: close the whole site before launch so nothing wakes the database (Neon bills while
+ * it is awake), and see whether the database is asleep. Closing doesn't lock this browser out.
+ */
+export default async function SitePage({ params }: PageProps<"/[lang]/admin/site">) {
+  const { lang } = await params;
+  if (!isLocale(lang)) notFound();
+  await requireRole(lang, "super_admin");
+  const [{ state, available }, neon] = await Promise.all([getSiteState().catch(() => ({ state: null, available: false })), neonUsage({ billed: false })]);
+  const open = isSiteOpen(state);
+  const timed = open && state?.mode === "closed" && state.until;
+  const prod = neon.ok ? (neon.data.computes.find((c) => c.branch === "production") ?? neon.data.computes[0]) : null;
+  const awake = prod?.state === "active";
+
+  return (
+    <>
+      <AdminHeader title="Site & database" text="Keep the site closed until launch: nothing then wakes the database, so it sleeps and costs almost nothing." />
+      <div className="flex flex-col gap-4">
+        <Card>
+          <div className="mb-4 flex items-start gap-3">
+            <span className={cn("grid size-11 shrink-0 place-items-center rounded-2xl", open ? "bg-success-soft text-success" : "bg-danger-soft text-danger")}>
+              <Globe className="size-5" />
+            </span>
+            <div className="min-w-0">
+              <p className="text-lg font-bold">{open ? (timed ? "Open for now" : "Open") : "Closed"}</p>
+              <p className="text-sm text-muted-foreground">
+                {!available
+                  ? "The switch isn't available here (no SITE binding, e.g. local development)."
+                  : timed
+                    ? `Closes by itself at ${when(state.until!)}.`
+                    : open
+                      ? "Everyone can use the site."
+                      : "Visitors see a “closed for now” page. You still get in from this browser."}
+                {state?.at && ` Last changed ${when(state.at)}.`}
+              </p>
+            </div>
+          </div>
+          {available && <SiteSwitch open={open} />}
+          <ul className="mt-4 list-disc space-y-1 pl-5 text-sm text-muted-foreground">
+            <li>Closed: every page shows a short bilingual “closed for now” page, the APIs answer 503 and the 3-hourly database jobs skip.</li>
+            <li>Exams can&apos;t be taken and nobody else can sign in while it is closed. Search engines don&apos;t mind a few days; weeks can drop pages.</li>
+            <li>This browser keeps a pass, so you can open the site again from here. On another device use GitHub → Actions → “Site switch”.</li>
+            <li>Deploys, the weekly backup and local development still wake the database for a few minutes.</li>
+          </ul>
+        </Card>
+        <Card>
+          <div className="flex items-start gap-3">
+            <span className={cn("grid size-11 shrink-0 place-items-center rounded-2xl", !prod ? "bg-muted text-muted-foreground" : awake ? "bg-warning-soft text-warning" : "bg-success-soft text-success")}>
+              <Database className="size-5" />
+            </span>
+            <div className="min-w-0">
+              <p className="text-lg font-bold">Database {prod ? (awake ? "awake" : "asleep") : "status unknown"}</p>
+              <p className="text-sm text-muted-foreground">
+                {prod
+                  ? `${awake ? "It is running now (this page woke it too)." : "Suspended: it costs nothing for compute."} It sleeps ${prod.suspendSeconds ? Math.round(prod.suspendSeconds / 60) : 5} minutes after the last request.${prod.lastActive ? ` Last active ${when(prod.lastActive)}.` : ""}`
+                  : neon.ok
+                    ? "No compute found."
+                    : `Neon isn't connected: ${neon.missing?.join(", ") ?? neon.error}.`}
+              </p>
+              {neon.ok && (
+                <p className="mt-1 text-sm text-muted-foreground">
+                  Plan {neon.data.plan.id} · stored data {(neon.data.storageBytes / 1024 ** 3).toFixed(2)} GB · compute this period {neon.data.cuHours.toFixed(1)} CU-hours
+                </p>
+              )}
+            </div>
+          </div>
+        </Card>
+      </div>
+    </>
+  );
+}

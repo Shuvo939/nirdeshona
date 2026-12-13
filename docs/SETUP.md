@@ -102,7 +102,8 @@ estimate are in `src/lib/admin/pricing.ts`.
 ## 7. Site switch (closed until launch)
 
 Before launch the site can be kept closed so nothing wakes the database (Neon bills compute while it is awake;
-with visitors and bots arriving all day it never suspends). GitHub → Actions → **Site switch** → Run workflow:
+with visitors and bots arriving all day it never suspends). Two places do the same thing: **Admin → System → Site & database**
+(`/admin/site`, super admin; also shows whether the database is asleep) and GitHub → Actions → **Site switch** → Run workflow:
 
 - **open for 2 / 6 / 24 hours** – open now, closed again by itself afterwards (the usual choice while working)
 - **open (always)** – normal, the default when nothing was ever set
@@ -117,6 +118,11 @@ database when a post is due), and the deploy smoke test is skipped. Deploys and 
 the database for a few minutes. Local development uses the live database, so it wakes it too. The same key can be
 edited in the Cloudflare dashboard (Storage & Databases → KV → nirdeshona-site): `{"mode":"closed"}`,
 `{"mode":"closed","until":"<ISO time>"}` (open until then) or delete it (open). Staging never has the binding.
+
+The owner isn't locked out: the state holds a random `pass`, and every super admin's browser that opens the admin area
+gets it as the HttpOnly cookie `nd_site_pass` (400 days). A request carrying it gets through a closed site, so the
+site can be opened again from `/admin/site`. On a device without the cookie, use the GitHub workflow. Never put the
+pass in the dashboard by hand without keeping it in the JSON: the workflow and the admin page both keep it.
 
 ## Load test (staging)
 
