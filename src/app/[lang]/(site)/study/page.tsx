@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { ArrowRight, Bookmark, CalendarCheck, ChartNoAxesColumn, Flame, LogIn, Repeat, Shuffle, Sparkles, Target, Trophy, Layers } from "lucide-react";
+import { ArrowRight, Bookmark, CalendarCheck, ChartNoAxesColumn, Flame, LogIn, PenLine, Repeat, Shuffle, Sparkles, Target, Trophy, Layers } from "lucide-react";
 import { notFound } from "next/navigation";
 
 import { IconArt } from "@/components/illustrations/art";
@@ -38,6 +38,7 @@ export default async function StudyHub({ params }: PageProps<"/[lang]/study">) {
 
   const tools = [
     { href: "/study/tutor", icon: Sparkles, title: s.tutor.title, text: s.tutor.hubText },
+    { href: "/study/writing", icon: PenLine, title: s.writing.title, text: s.writing.hubText },
     { href: "/study/planner", icon: CalendarCheck, title: s.planner.title, text: s.planner.hubText },
     { href: "/exams/practice", icon: Shuffle, title: s.practice, text: s.practiceText },
     { href: "/exams/saved", icon: Bookmark, title: s.saved, text: s.savedText },

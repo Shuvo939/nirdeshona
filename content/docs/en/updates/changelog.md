@@ -7,6 +7,9 @@ updated: 2026-12-13
 
 ## December 2026
 
+### Written-answer check
+Practising for a written exam? At **Revision → Written-answer check**, paste a question and your answer to get an estimated mark, what's good, what to improve and what a full-mark answer covers. [Details](/docs/learners/results-revision)
+
 ### AI summaries of your notes
 **Dashboard → Notes** now has an **AI summary** for each course: the key points of your own notes plus a few self-check questions. Unchanged notes show the saved summary for free. [Details](/docs/learners/courses)
 

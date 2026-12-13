@@ -41,7 +41,7 @@ const LIMITS = {
 } satisfies Record<string, Def>;
 
 /** AI features with a daily cap (they log every call to ai_calls, which is what is counted). */
-export const AI_BUDGET_FEATURES = ["grading", "translation", "article-translation", "support", "qgen", "tutor", "summary"] as const;
+export const AI_BUDGET_FEATURES = ["grading", "translation", "article-translation", "support", "qgen", "tutor", "summary", "writing"] as const;
 export type AiBudgetFeature = (typeof AI_BUDGET_FEATURES)[number];
 const AI_LABEL: Record<AiBudgetFeature, { label: string; help: string }> = {
   grading: { label: "Answer grading calls per day", help: "Over the cap, written answers go to a teacher instead." },
@@ -50,10 +50,11 @@ const AI_LABEL: Record<AiBudgetFeature, { label: string; help: string }> = {
   qgen: { label: "Question factory calls per day", help: "AI question writing and checking (about 2 calls per 5 questions). Over the cap, running jobs stop and can be resumed the next day." },
   tutor: { label: "AI tutor calls per day", help: "Study questions from signed-in members (each person also has a daily quota from their plan, feature ai.tutor). Over the cap the tutor says it is busy until tomorrow." },
   summary: { label: "Note summary calls per day", help: "Members' AI summaries of their own lesson notes (unchanged notes reuse the saved summary). Over the cap members are told to try tomorrow." },
+  writing: { label: "Written-answer checking calls per day", help: "Members' practice feedback on their own written answers. Over the cap members are told to try tomorrow." },
   support: { label: "Help-centre agent calls per day", help: "Sathi answers from Nirdeshona's own help first; AI only for questions nothing else covers. Over the cap it offers the support form." },
 };
 const AI_DEFS = Object.fromEntries(
-  AI_BUDGET_FEATURES.map((f) => [`ai.${f}`, { group: "AI budget", label: AI_LABEL[f].label, help: `${AI_LABEL[f].help} 0 = no cap.`, min: 0, max: 100_000, def: f === "support" ? 150 : f === "qgen" ? 200 : f === "tutor" ? 300 : f === "summary" ? 200 : 0, unit: "calls" } satisfies Def]),
+  AI_BUDGET_FEATURES.map((f) => [`ai.${f}`, { group: "AI budget", label: AI_LABEL[f].label, help: `${AI_LABEL[f].help} 0 = no cap.`, min: 0, max: 100_000, def: f === "support" ? 150 : f === "qgen" ? 200 : f === "tutor" ? 300 : f === "summary" ? 200 : f === "writing" ? 200 : 0, unit: "calls" } satisfies Def]),
 ) as Record<`ai.${AiBudgetFeature}`, Def>;
 export const isAiBudgetFeature = (f: string): f is AiBudgetFeature => (AI_BUDGET_FEATURES as readonly string[]).includes(f);
 

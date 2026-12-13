@@ -47,6 +47,13 @@ Ask any study question at **Revision → AI tutor** (/en/study/tutor). The tutor
 - The conversation stays in this browser tab only and is not saved anywhere. Details like phone numbers or e-mail addresses are removed before the question is sent.
 - AI can make mistakes; check important facts with your book or teacher. The tutor won't write essays or assignments for you — it helps you understand.
 
+## Written-answer check
+At **Revision → Written-answer check** (/en/study/writing), give the question, its marks, the kind of exam (for example BCS written) and your own answer. AI reads it like an examiner and gives an **estimated mark**, what's good, what to improve and what a full-mark answer covers.
+
+- This is practice feedback, not an exam mark. Answers need at least 20 words.
+- Everyone signed in gets a few checks a month free; it is closed while you have an exam running.
+- Answers are not saved anywhere; details like phone numbers or e-mail addresses are removed before sending.
+
 ## Study routine
 
 [Study routine](/study/planner) (in **Revision**) is your own weekly timetable.
