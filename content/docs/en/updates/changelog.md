@@ -7,6 +7,9 @@ updated: 2026-12-13
 
 ## December 2026
 
+### PDF assistant
+At **Revision → PDF assistant**, open your own PDF and ask what you want to understand — answers point to the pages. The file isn't uploaded; it's read on your device. [Details](/docs/learners/results-revision)
+
 ### Quiz from your notes
 At **Revision → Quiz from your notes**, paste your notes or a textbook passage — AI makes 5 or 10 MCQs from it to answer straight away, with explanations. [Details](/docs/learners/results-revision)
 
