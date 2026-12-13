@@ -1,0 +1,454 @@
+{
+ "slug": "hsc-english-1st-reading-03",
+ "title": "HSC English 1st Paper — Reading Test 3 (Human Rights)",
+ "description": "Full reading section (50 marks): seen passage with MCQ and open questions, information transfer, summary, two cloze tests and rearranging. Writing part not included. Theme: Human Rights.",
+ "language": "en",
+ "level": "hsc",
+ "subject": "english",
+ "path": [
+  "English 1st Paper",
+  "Reading"
+ ],
+ "publish": true,
+ "source": "ai",
+ "exam": {
+  "minutes": 90,
+  "passPercent": 33
+ },
+ "questions": [
+  {
+   "type": "passage",
+   "q": "Read the passage and answer the questions that follow.\n\n**Rights We Are Born With**\n\nHuman rights are the basic rights and freedoms that belong to every person in the world from birth until death. They do not depend on a person's nationality, religion, sex, colour or wealth. On 10 December 1948, the United Nations General Assembly adopted the Universal Declaration of Human Rights, which lists thirty articles describing these rights. That is why 10 December is observed every year as Human Rights Day.\n\nAmong the most important rights are the right to life, liberty and security, the right to education, the right to a fair trial and freedom of expression. The Declaration also says that no one shall be held in slavery or subjected to torture. Children have special rights, too: they must be protected from child labour, early marriage and abuse.\n\nRights, however, come with responsibilities. If I have the right to speak freely, I also have the duty not to spread lies or hurt others. A society where everyone respects the rights of others is a peaceful society. The state must protect human rights, but ordinary citizens must also raise their voices when they see injustice.",
+   "parts": [
+    {
+     "type": "mcq",
+     "q": "Human rights belong to a person —",
+     "options": [
+      "after becoming an adult",
+      "from birth until death",
+      "only if he is rich",
+      "only in democratic countries"
+     ],
+     "answer": 1,
+     "marks": 1
+    },
+    {
+     "type": "mcq",
+     "q": "The Universal Declaration of Human Rights was adopted in —",
+     "options": [
+      "1945",
+      "1948",
+      "1971",
+      "1989"
+     ],
+     "answer": 1,
+     "marks": 1
+    },
+    {
+     "type": "mcq",
+     "q": "How many articles are there in the Declaration?",
+     "options": [
+      "Ten",
+      "Twenty",
+      "Thirty",
+      "Forty"
+     ],
+     "answer": 2,
+     "marks": 1
+    },
+    {
+     "type": "mcq",
+     "q": "Human Rights Day is observed on —",
+     "options": [
+      "10 December",
+      "16 December",
+      "21 February",
+      "26 March"
+     ],
+     "answer": 0,
+     "marks": 1
+    },
+    {
+     "type": "mcq",
+     "q": "According to the passage, the right to speak freely carries the duty —",
+     "options": [
+      "to speak loudly",
+      "not to spread lies or hurt others",
+      "to obey the rich",
+      "to stay silent"
+     ],
+     "answer": 1,
+     "marks": 1
+    },
+    {
+     "type": "short",
+     "q": "Answer in your own words: What are human rights?",
+     "model": "Human rights are the basic rights and freedoms that belong to every person from birth until death, regardless of nationality, religion, sex, colour or wealth.",
+     "points": [
+      "basic rights and freedoms",
+      "for every person regardless of background"
+     ],
+     "marks": 2
+    },
+    {
+     "type": "short",
+     "q": "Answer in your own words: Why is 10 December important?",
+     "model": "On 10 December 1948 the UN adopted the Universal Declaration of Human Rights, so the day is observed as Human Rights Day.",
+     "points": [
+      "UDHR adopted on that day",
+      "Human Rights Day"
+     ],
+     "marks": 2
+    },
+    {
+     "type": "short",
+     "q": "Answer in your own words: Mention two important human rights from the passage.",
+     "model": "Two important rights are the right to life, liberty and security, and the right to education (also fair trial and freedom of expression).",
+     "points": [
+      "any two listed rights"
+     ],
+     "marks": 2
+    },
+    {
+     "type": "short",
+     "q": "Answer in your own words: What special protection do children need?",
+     "model": "Children must be protected from child labour, early marriage and abuse.",
+     "points": [
+      "child labour",
+      "early marriage",
+      "abuse"
+     ],
+     "marks": 2
+    },
+    {
+     "type": "short",
+     "q": "Answer in your own words: How can a society become peaceful according to the writer?",
+     "model": "A society becomes peaceful when everyone respects the rights of others and citizens speak out against injustice.",
+     "points": [
+      "respect others' rights",
+      "raise voice against injustice"
+     ],
+     "marks": 2
+    }
+   ]
+  },
+  {
+   "type": "passage",
+   "q": "Read the passage. Complete the table with information from it (1 × 5 = 5), then write a summary (10).\n\nBegum Rokeya Sakhawat Hossain was born in 1880 in the village of Pairaband in Rangpur. At that time girls in Muslim families were not allowed to go to school, so she learnt English and Bangla secretly at night with the help of her elder brother. After her marriage, her husband encouraged her to write and to work for women's education.\n\nIn 1909 she founded a school for girls in Bhagalpur, which she later moved to Kolkata as the Sakhawat Memorial Girls' School. She also wrote several famous books, including 'Sultana's Dream' and 'Abarodhbasini', in which she criticised the confinement of women. She died on 9 December 1932. Today 9 December is observed as Rokeya Day, and she is honoured as the pioneer of women's awakening in Bengal.",
+   "parts": [
+    {
+     "type": "short",
+     "q": "Information table — Year of birth:",
+     "answer": [
+      "1880"
+     ],
+     "model": "1880",
+     "marks": 1
+    },
+    {
+     "type": "short",
+     "q": "Information table — How she learnt English and Bangla:",
+     "answer": [
+      "secretly at night",
+      "secretly at night with her elder brother's help",
+      "with the help of her elder brother"
+     ],
+     "model": "secretly at night",
+     "marks": 1
+    },
+    {
+     "type": "short",
+     "q": "Information table — School she founded in 1909, later named:",
+     "answer": [
+      "Sakhawat Memorial Girls' School",
+      "Sakhawat Memorial Girls School"
+     ],
+     "model": "Sakhawat Memorial Girls' School",
+     "marks": 1
+    },
+    {
+     "type": "short",
+     "q": "Information table — A famous book she wrote:",
+     "answer": [
+      "Sultana's Dream",
+      "Abarodhbasini",
+      "Sultanas Dream"
+     ],
+     "model": "Sultana's Dream",
+     "marks": 1
+    },
+    {
+     "type": "short",
+     "q": "Information table — Day observed in her honour:",
+     "answer": [
+      "9 December",
+      "Rokeya Day",
+      "9 December (Rokeya Day)"
+     ],
+     "model": "9 December",
+     "marks": 1
+    },
+    {
+     "type": "written",
+     "q": "Write a summary of the passage in your own words (about 60–80 words).",
+     "model": "Begum Rokeya, born in Rangpur in 1880, learnt secretly at night because girls were kept out of school. With her husband's support she founded a girls' school and wrote books such as 'Sultana's Dream' against the confinement of women. Rokeya Day, 9 December, honours her as the pioneer of women's awakening.",
+     "points": [
+      "educated herself secretly",
+      "founded a girls' school",
+      "wrote against confinement of women",
+      "pioneer of women's awakening"
+     ],
+     "marks": 10
+    }
+   ]
+  },
+  {
+   "type": "passage",
+   "q": "Fill in the gaps with suitable words from the box. Use each word once. (0.5 × 10 = 5)\n\n**Box:** accidents · aware · careless · drivers · licence · lives · roads · rules · speed · traffic\n\nRoad (a) ______ have become a daily affair in our country. Every day many (b) ______ are lost on the (c) ______. Most accidents happen because (d) ______ are (e) ______ and run at high (f) ______. Many of them drive without a valid (g) ______. Pedestrians also do not obey the (h) ______ (i) ______. Both drivers and passengers should be (j) ______ to make roads safe.",
+   "parts": [
+    {
+     "type": "fill",
+     "q": "Blank (a)",
+     "answer": [
+      "accidents"
+     ],
+     "marks": 0.5,
+     "label": "a"
+    },
+    {
+     "type": "fill",
+     "q": "Blank (b)",
+     "answer": [
+      "lives"
+     ],
+     "marks": 0.5,
+     "label": "b"
+    },
+    {
+     "type": "fill",
+     "q": "Blank (c)",
+     "answer": [
+      "roads"
+     ],
+     "marks": 0.5,
+     "label": "c"
+    },
+    {
+     "type": "fill",
+     "q": "Blank (d)",
+     "answer": [
+      "drivers"
+     ],
+     "marks": 0.5,
+     "label": "d"
+    },
+    {
+     "type": "fill",
+     "q": "Blank (e)",
+     "answer": [
+      "careless"
+     ],
+     "marks": 0.5,
+     "label": "e"
+    },
+    {
+     "type": "fill",
+     "q": "Blank (f)",
+     "answer": [
+      "speed"
+     ],
+     "marks": 0.5,
+     "label": "f"
+    },
+    {
+     "type": "fill",
+     "q": "Blank (g)",
+     "answer": [
+      "licence"
+     ],
+     "marks": 0.5,
+     "label": "g"
+    },
+    {
+     "type": "fill",
+     "q": "Blank (h)",
+     "answer": [
+      "traffic"
+     ],
+     "marks": 0.5,
+     "label": "h"
+    },
+    {
+     "type": "fill",
+     "q": "Blank (i)",
+     "answer": [
+      "rules"
+     ],
+     "marks": 0.5,
+     "label": "i"
+    },
+    {
+     "type": "fill",
+     "q": "Blank (j)",
+     "answer": [
+      "aware"
+     ],
+     "marks": 0.5,
+     "label": "j"
+    }
+   ]
+  },
+  {
+   "type": "passage",
+   "q": "Fill in the gaps with a suitable word. (0.5 × 10 = 5)\n\nHonesty is (a) ______ best policy. An honest man is loved (b) ______ respected by all. He (c) ______ tells lies or cheats (d) ______. Even if he is poor, he lives (e) ______ happy and peaceful life. A dishonest man may become rich (f) ______ a short time, but he (g) ______ gain people's trust. So we should (h) ______ honesty from our (i) ______ and (j) ______ it all our life.",
+   "parts": [
+    {
+     "type": "fill",
+     "q": "Blank (a)",
+     "answer": [
+      "the"
+     ],
+     "marks": 0.5,
+     "label": "a"
+    },
+    {
+     "type": "fill",
+     "q": "Blank (b)",
+     "answer": [
+      "and",
+      "by"
+     ],
+     "marks": 0.5,
+     "label": "b"
+    },
+    {
+     "type": "fill",
+     "q": "Blank (c)",
+     "answer": [
+      "never",
+      "does not"
+     ],
+     "marks": 0.5,
+     "label": "c"
+    },
+    {
+     "type": "fill",
+     "q": "Blank (d)",
+     "answer": [
+      "others",
+      "anyone"
+     ],
+     "marks": 0.5,
+     "label": "d"
+    },
+    {
+     "type": "fill",
+     "q": "Blank (e)",
+     "answer": [
+      "a"
+     ],
+     "marks": 0.5,
+     "label": "e"
+    },
+    {
+     "type": "fill",
+     "q": "Blank (f)",
+     "answer": [
+      "for"
+     ],
+     "marks": 0.5,
+     "label": "f"
+    },
+    {
+     "type": "fill",
+     "q": "Blank (g)",
+     "answer": [
+      "cannot",
+      "can't"
+     ],
+     "marks": 0.5,
+     "label": "g"
+    },
+    {
+     "type": "fill",
+     "q": "Blank (h)",
+     "answer": [
+      "practise",
+      "practice",
+      "learn"
+     ],
+     "marks": 0.5,
+     "label": "h"
+    },
+    {
+     "type": "fill",
+     "q": "Blank (i)",
+     "answer": [
+      "childhood",
+      "boyhood"
+     ],
+     "marks": 0.5,
+     "label": "i"
+    },
+    {
+     "type": "fill",
+     "q": "Blank (j)",
+     "answer": [
+      "follow",
+      "practise",
+      "practice"
+     ],
+     "marks": 0.5,
+     "label": "j"
+    }
+   ]
+  },
+  {
+   "type": "matching",
+   "q": "Rearrange the following sentences in their proper order to make a meaningful story. Give each sentence its position (1 = first).",
+   "pairs": [
+    [
+     "(i) He promised to help the lion one day.",
+     "5"
+    ],
+    [
+     "(ii) Some days later the lion was caught in a hunter's net.",
+     "7"
+    ],
+    [
+     "(iii) A little mouse began to run up and down on his body.",
+     "2"
+    ],
+    [
+     "(iv) Hearing the roar, the mouse came and cut the net with his sharp teeth.",
+     "9"
+    ],
+    [
+     "(v) He roared loudly but could not get out.",
+     "8"
+    ],
+    [
+     "(vi) Thus the little mouse saved the life of the mighty lion.",
+     "10"
+    ],
+    [
+     "(vii) Once a lion was sleeping in a forest.",
+     "1"
+    ],
+    [
+     "(viii) The mouse begged the lion to let him go.",
+     "4"
+    ],
+    [
+     "(ix) The lion laughed but set him free.",
+     "6"
+    ],
+    [
+     "(x) The lion woke up and caught the mouse with his paw.",
+     "3"
+    ]
+   ],
+   "marks": 10
+  }
+ ]
+}

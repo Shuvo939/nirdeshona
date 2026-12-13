@@ -22,6 +22,11 @@ import { EXAMS, type SeedQuestion } from "./exams";
 import { EXERCISES } from "./exercises";
 import { DOCUMENTS, QUOTES } from "./quotes-docs";
 import { seedBlogBatch } from "./blog/seed-blog";
+import { readdirSync, readFileSync, statSync } from "node:fs";
+import { join } from "node:path";
+
+import { readPack } from "../../src/lib/packs/schema";
+import { importPack } from "../../src/lib/packs/write";
 
 type DB = PostgresJsDatabase<typeof s>;
 
@@ -275,5 +280,44 @@ export async function seedContent(db: DB) {
   await quotes(db);
   await documents(db);
   await exams(db, owner?.id ?? null);
+  await packs(db, owner?.id ?? null);
   await courses(db, owner?.id ?? null);
+}
+
+/** Question packs in content/packs (any depth); each is imported once (lib/packs). A broken pack is reported, not fatal. */
+async function packs(db: DB, ownerId: string | null) {
+  const root = join(process.cwd(), "content", "packs");
+  const files: string[] = [];
+  const walk = (dir: string) => {
+    let names: string[] = [];
+    try {
+      names = readdirSync(dir);
+    } catch {
+      return;
+    }
+    for (const n of names.sort()) {
+      const p = join(dir, n);
+      if (statSync(p).isDirectory()) walk(p);
+      else if (n.endsWith(".json")) files.push(p);
+    }
+  };
+  walk(root);
+  let added = 0;
+  let failed = 0;
+  for (const f of files) {
+    const read = readPack(JSON.parse(readFileSync(f, "utf8")));
+    if ("errors" in read) {
+      failed++;
+      console.warn(`  pack ${f}: ${read.errors.join("; ")}`);
+      continue;
+    }
+    try {
+      const res = await importPack(db, read.pack, read.rows, ownerId);
+      if (res.status === "imported") added++;
+    } catch (e) {
+      failed++;
+      console.warn(`  pack ${read.pack.slug}: ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+  console.log(`✓ question packs: ${added} new (${files.length} in content/packs${failed ? `, ${failed} skipped` : ""})`);
 }

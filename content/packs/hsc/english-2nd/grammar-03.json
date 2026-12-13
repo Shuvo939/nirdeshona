@@ -1,0 +1,791 @@
+{
+ "slug": "hsc-english-2nd-grammar-03",
+ "title": "HSC English 2nd Paper — Grammar Test 3",
+ "description": "Full grammar section (60 marks): articles, prepositions, cloze with box, completing sentences, right forms of verbs, narration, transformation, modifiers, connectors and punctuation. Writing part not included.",
+ "language": "en",
+ "level": "hsc",
+ "subject": "english",
+ "path": [
+  "English 2nd Paper",
+  "Grammar"
+ ],
+ "publish": true,
+ "source": "ai",
+ "exam": {
+  "minutes": 100,
+  "passPercent": 33
+ },
+ "questions": [
+  {
+   "type": "passage",
+   "q": "Fill in the gaps with appropriate articles. Write **x** where no article is needed. (0.5 × 10 = 5)\n\nDr Muhammad Yunus is (a) ______ famous economist. He was born in (b) ______ Chattogram in 1940. He studied (c) ______ economics in (d) ______ USA. He founded (e) ______ Grameen Bank. (f) ______ bank gives small loans to poor women. He is known as (g) ______ father of microcredit. In 2006 he won (h) ______ Nobel Prize for (i) ______ Peace. He is (j) ______ inspiration for young people.",
+   "parts": [
+    {
+     "type": "fill",
+     "q": "Blank (a)",
+     "answer": [
+      "a"
+     ],
+     "marks": 0.5,
+     "label": "a"
+    },
+    {
+     "type": "fill",
+     "q": "Blank (b)",
+     "answer": [
+      "x",
+      "no article",
+      "none",
+      "×"
+     ],
+     "marks": 0.5,
+     "label": "b"
+    },
+    {
+     "type": "fill",
+     "q": "Blank (c)",
+     "answer": [
+      "x",
+      "no article",
+      "none",
+      "×"
+     ],
+     "marks": 0.5,
+     "label": "c"
+    },
+    {
+     "type": "fill",
+     "q": "Blank (d)",
+     "answer": [
+      "the"
+     ],
+     "marks": 0.5,
+     "label": "d"
+    },
+    {
+     "type": "fill",
+     "q": "Blank (e)",
+     "answer": [
+      "the"
+     ],
+     "marks": 0.5,
+     "label": "e"
+    },
+    {
+     "type": "fill",
+     "q": "Blank (f)",
+     "answer": [
+      "The"
+     ],
+     "marks": 0.5,
+     "label": "f"
+    },
+    {
+     "type": "fill",
+     "q": "Blank (g)",
+     "answer": [
+      "the"
+     ],
+     "marks": 0.5,
+     "label": "g"
+    },
+    {
+     "type": "fill",
+     "q": "Blank (h)",
+     "answer": [
+      "the"
+     ],
+     "marks": 0.5,
+     "label": "h"
+    },
+    {
+     "type": "fill",
+     "q": "Blank (i)",
+     "answer": [
+      "x",
+      "no article",
+      "none",
+      "×"
+     ],
+     "marks": 0.5,
+     "label": "i"
+    },
+    {
+     "type": "fill",
+     "q": "Blank (j)",
+     "answer": [
+      "an"
+     ],
+     "marks": 0.5,
+     "label": "j"
+    }
+   ]
+  },
+  {
+   "type": "passage",
+   "q": "Fill in the gaps with appropriate prepositions. (0.5 × 10 = 5)\n\nI was born (a) ______ 2007. My father is a teacher (b) ______ profession. He is devoted (c) ______ his work. We live (d) ______ Mirpur (e) ______ Dhaka. Our house is close (f) ______ a park. I go there (g) ______ my friends every afternoon. We sit (h) ______ a big banyan tree and talk. We come back home (i) ______ evening. My mother always waits (j) ______ us.",
+   "parts": [
+    {
+     "type": "fill",
+     "q": "Blank (a)",
+     "answer": [
+      "in"
+     ],
+     "marks": 0.5,
+     "label": "a"
+    },
+    {
+     "type": "fill",
+     "q": "Blank (b)",
+     "answer": [
+      "by"
+     ],
+     "marks": 0.5,
+     "label": "b"
+    },
+    {
+     "type": "fill",
+     "q": "Blank (c)",
+     "answer": [
+      "to"
+     ],
+     "marks": 0.5,
+     "label": "c"
+    },
+    {
+     "type": "fill",
+     "q": "Blank (d)",
+     "answer": [
+      "at"
+     ],
+     "marks": 0.5,
+     "label": "d"
+    },
+    {
+     "type": "fill",
+     "q": "Blank (e)",
+     "answer": [
+      "in"
+     ],
+     "marks": 0.5,
+     "label": "e"
+    },
+    {
+     "type": "fill",
+     "q": "Blank (f)",
+     "answer": [
+      "to"
+     ],
+     "marks": 0.5,
+     "label": "f"
+    },
+    {
+     "type": "fill",
+     "q": "Blank (g)",
+     "answer": [
+      "with"
+     ],
+     "marks": 0.5,
+     "label": "g"
+    },
+    {
+     "type": "fill",
+     "q": "Blank (h)",
+     "answer": [
+      "under"
+     ],
+     "marks": 0.5,
+     "label": "h"
+    },
+    {
+     "type": "fill",
+     "q": "Blank (i)",
+     "answer": [
+      "before",
+      "by"
+     ],
+     "marks": 0.5,
+     "label": "i"
+    },
+    {
+     "type": "fill",
+     "q": "Blank (j)",
+     "answer": [
+      "for"
+     ],
+     "marks": 0.5,
+     "label": "j"
+    }
+   ]
+  },
+  {
+   "type": "passage",
+   "q": "Fill in the gaps with suitable words from the box. Use each word once. (0.5 × 10 = 5)\n\n**Box:** blessings · comfortable · curse · electricity · inventions · life · medical · science · weapons · wonders\n\nWe live in the age of (a) ______. Science has given us many (b) ______. Its (c) ______ have made our life (d) ______. (e) ______ is one of its greatest gifts. (f) ______ science has saved millions of lives. But science is not free from (g) ______. Deadly (h) ______ can destroy human (i) ______ in a moment. If we use it properly, science will bring us (j) ______.",
+   "parts": [
+    {
+     "type": "fill",
+     "q": "Blank (a)",
+     "answer": [
+      "science"
+     ],
+     "marks": 0.5,
+     "label": "a"
+    },
+    {
+     "type": "fill",
+     "q": "Blank (b)",
+     "answer": [
+      "wonders"
+     ],
+     "marks": 0.5,
+     "label": "b"
+    },
+    {
+     "type": "fill",
+     "q": "Blank (c)",
+     "answer": [
+      "inventions"
+     ],
+     "marks": 0.5,
+     "label": "c"
+    },
+    {
+     "type": "fill",
+     "q": "Blank (d)",
+     "answer": [
+      "comfortable"
+     ],
+     "marks": 0.5,
+     "label": "d"
+    },
+    {
+     "type": "fill",
+     "q": "Blank (e)",
+     "answer": [
+      "Electricity"
+     ],
+     "marks": 0.5,
+     "label": "e"
+    },
+    {
+     "type": "fill",
+     "q": "Blank (f)",
+     "answer": [
+      "Medical"
+     ],
+     "marks": 0.5,
+     "label": "f"
+    },
+    {
+     "type": "fill",
+     "q": "Blank (g)",
+     "answer": [
+      "curse"
+     ],
+     "marks": 0.5,
+     "label": "g"
+    },
+    {
+     "type": "fill",
+     "q": "Blank (h)",
+     "answer": [
+      "weapons"
+     ],
+     "marks": 0.5,
+     "label": "h"
+    },
+    {
+     "type": "fill",
+     "q": "Blank (i)",
+     "answer": [
+      "life"
+     ],
+     "marks": 0.5,
+     "label": "i"
+    },
+    {
+     "type": "fill",
+     "q": "Blank (j)",
+     "answer": [
+      "blessings"
+     ],
+     "marks": 0.5,
+     "label": "j"
+    }
+   ]
+  },
+  {
+   "type": "passage",
+   "q": "Complete the following sentences. (1 × 10 = 10)",
+   "parts": [
+    {
+     "type": "grammar",
+     "q": "The more you read, ______.",
+     "model": "The more you read, the more you learn.",
+     "points": [
+      "grammatically correct",
+      "meaningful completion"
+     ],
+     "marks": 1,
+     "label": "a"
+    },
+    {
+     "type": "grammar",
+     "q": "It is no use ______.",
+     "model": "It is no use crying over spilt milk.",
+     "points": [
+      "grammatically correct",
+      "meaningful completion"
+     ],
+     "marks": 1,
+     "label": "b"
+    },
+    {
+     "type": "grammar",
+     "q": "I am looking forward to ______.",
+     "model": "I am looking forward to meeting you.",
+     "points": [
+      "grammatically correct",
+      "meaningful completion"
+     ],
+     "marks": 1,
+     "label": "c"
+    },
+    {
+     "type": "grammar",
+     "q": "He looks as though ______.",
+     "model": "He looks as though he had seen a ghost.",
+     "points": [
+      "grammatically correct",
+      "meaningful completion"
+     ],
+     "marks": 1,
+     "label": "d"
+    },
+    {
+     "type": "grammar",
+     "q": "You had better ______.",
+     "model": "You had better see a doctor.",
+     "points": [
+      "grammatically correct",
+      "meaningful completion"
+     ],
+     "marks": 1,
+     "label": "e"
+    },
+    {
+     "type": "grammar",
+     "q": "No other boy in the class ______.",
+     "model": "No other boy in the class is as tall as Rafi.",
+     "points": [
+      "grammatically correct",
+      "meaningful completion"
+     ],
+     "marks": 1,
+     "label": "f"
+    },
+    {
+     "type": "grammar",
+     "q": "Spare the rod and ______.",
+     "model": "Spare the rod and spoil the child.",
+     "points": [
+      "grammatically correct",
+      "meaningful completion"
+     ],
+     "marks": 1,
+     "label": "g"
+    },
+    {
+     "type": "grammar",
+     "q": "Though he tried his best, ______.",
+     "model": "Though he tried his best, he could not win the race.",
+     "points": [
+      "grammatically correct",
+      "meaningful completion"
+     ],
+     "marks": 1,
+     "label": "h"
+    },
+    {
+     "type": "grammar",
+     "q": "He was so tired that ______.",
+     "model": "He was so tired that he could not walk any more.",
+     "points": [
+      "grammatically correct",
+      "meaningful completion"
+     ],
+     "marks": 1,
+     "label": "i"
+    },
+    {
+     "type": "grammar",
+     "q": "Make hay while ______.",
+     "model": "Make hay while the sun shines.",
+     "points": [
+      "grammatically correct",
+      "meaningful completion"
+     ],
+     "marks": 1,
+     "label": "j"
+    }
+   ]
+  },
+  {
+   "type": "passage",
+   "q": "Fill in the gaps with the right forms of the verbs in brackets. (1 × 10 = 10)\n\nThe Liberation War (a) ______ (begin) on 26 March 1971. The Pakistani army (b) ______ (attack) the unarmed people of Dhaka on the night of 25 March. People of all classes (c) ______ (join) the war. After nine months of fighting, Bangladesh (d) ______ (become) independent on 16 December. We will never (e) ______ (forget) the sacrifice of the martyrs. We (f) ______ (be) proud of the freedom fighters. Every year we (g) ______ (observe) Victory Day with due respect. The new generation (h) ______ (know) the true history. If they (i) ______ (know) it, they will love the country more. The spirit of 1971 (j) ______ (be) our inspiration.",
+   "parts": [
+    {
+     "type": "fill",
+     "q": "Blank (a) — begin",
+     "answer": [
+      "began"
+     ],
+     "marks": 1,
+     "label": "a"
+    },
+    {
+     "type": "fill",
+     "q": "Blank (b) — attack",
+     "answer": [
+      "attacked"
+     ],
+     "marks": 1,
+     "label": "b"
+    },
+    {
+     "type": "fill",
+     "q": "Blank (c) — join",
+     "answer": [
+      "joined"
+     ],
+     "marks": 1,
+     "label": "c"
+    },
+    {
+     "type": "fill",
+     "q": "Blank (d) — become",
+     "answer": [
+      "became"
+     ],
+     "marks": 1,
+     "label": "d"
+    },
+    {
+     "type": "fill",
+     "q": "Blank (e) — forget",
+     "answer": [
+      "forget"
+     ],
+     "marks": 1,
+     "label": "e"
+    },
+    {
+     "type": "fill",
+     "q": "Blank (f) — be",
+     "answer": [
+      "are"
+     ],
+     "marks": 1,
+     "label": "f"
+    },
+    {
+     "type": "fill",
+     "q": "Blank (g) — observe",
+     "answer": [
+      "observe"
+     ],
+     "marks": 1,
+     "label": "g"
+    },
+    {
+     "type": "fill",
+     "q": "Blank (h) — know",
+     "answer": [
+      "should know",
+      "must know",
+      "should learn"
+     ],
+     "marks": 1,
+     "label": "h"
+    },
+    {
+     "type": "fill",
+     "q": "Blank (i) — know",
+     "answer": [
+      "know"
+     ],
+     "marks": 1,
+     "label": "i"
+    },
+    {
+     "type": "fill",
+     "q": "Blank (j) — be",
+     "answer": [
+      "is"
+     ],
+     "marks": 1,
+     "label": "j"
+    }
+   ]
+  },
+  {
+   "type": "written",
+   "q": "Change the following into indirect speech. (5)\n\n\"Let us go for a walk,\" said Nila to her friend. \"It's a good idea, but it may rain,\" replied her friend. \"Don't worry. I have an umbrella,\" said Nila.",
+   "model": "Nila proposed to her friend that they should go for a walk. Her friend replied that it was a good idea but it might rain. Nila told her not to worry and said that she had an umbrella.",
+   "points": [
+    "correct reporting verbs",
+    "correct change of tense and person",
+    "correct linkers for questions and requests"
+   ],
+   "marks": 5
+  },
+  {
+   "type": "passage",
+   "q": "Change the following sentences as directed. (1 × 5 = 5)",
+   "parts": [
+    {
+     "type": "grammar",
+     "q": "Make it negative: He is always punctual.",
+     "answer": [
+      "He is never late",
+      "He is never unpunctual"
+     ],
+     "model": "He is never late",
+     "marks": 1,
+     "label": "a"
+    },
+    {
+     "type": "grammar",
+     "q": "Make it assertive: Is there anyone who does not love his country?",
+     "answer": [
+      "Everyone loves his country",
+      "Everybody loves his country",
+      "There is no one who does not love his country"
+     ],
+     "model": "Everyone loves his country",
+     "marks": 1,
+     "label": "b"
+    },
+    {
+     "type": "grammar",
+     "q": "Make it passive: Open the door.",
+     "answer": [
+      "Let the door be opened"
+     ],
+     "model": "Let the door be opened",
+     "marks": 1,
+     "label": "c"
+    },
+    {
+     "type": "grammar",
+     "q": "Make it positive: Sima is the most intelligent girl in the class.",
+     "answer": [
+      "No other girl in the class is as intelligent as Sima",
+      "No other girl in the class is so intelligent as Sima"
+     ],
+     "model": "No other girl in the class is as intelligent as Sima",
+     "marks": 1,
+     "label": "d"
+    },
+    {
+     "type": "grammar",
+     "q": "Make it complex: He admitted his fault.",
+     "answer": [
+      "He admitted that he was at fault",
+      "He admitted that it was his fault",
+      "He admitted that he had been at fault"
+     ],
+     "model": "He admitted that he was at fault",
+     "marks": 1,
+     "label": "e"
+    }
+   ]
+  },
+  {
+   "type": "passage",
+   "q": "Use modifiers as directed in the blanks. (1 × 5 = 5)\n\nTime is (a) ______ (use an adverb) valuable. It waits for (b) ______ (use a pronoun). A (c) ______ (use an adjective) man never wastes time. He knows that (d) ______ (use an adjective) time never returns. So we should make (e) ______ (use an article and a superlative or adjective) use of time.",
+   "parts": [
+    {
+     "type": "grammar",
+     "q": "Blank (a) — use an adverb",
+     "answer": [
+      "very",
+      "extremely",
+      "most"
+     ],
+     "model": "very",
+     "marks": 1,
+     "label": "a"
+    },
+    {
+     "type": "grammar",
+     "q": "Blank (b) — use a pronoun",
+     "answer": [
+      "none",
+      "no one",
+      "nobody"
+     ],
+     "model": "none",
+     "marks": 1,
+     "label": "b"
+    },
+    {
+     "type": "grammar",
+     "q": "Blank (c) — use an adjective",
+     "answer": [
+      "wise",
+      "sensible",
+      "clever"
+     ],
+     "model": "wise",
+     "marks": 1,
+     "label": "c"
+    },
+    {
+     "type": "grammar",
+     "q": "Blank (d) — use an adjective",
+     "answer": [
+      "lost",
+      "wasted",
+      "past"
+     ],
+     "model": "lost",
+     "marks": 1,
+     "label": "d"
+    },
+    {
+     "type": "grammar",
+     "q": "Blank (e) — use an article and a superlative or adjective",
+     "answer": [
+      "the best",
+      "proper",
+      "good"
+     ],
+     "model": "the best",
+     "marks": 1,
+     "label": "e"
+    }
+   ]
+  },
+  {
+   "type": "passage",
+   "q": "Fill in the gaps with suitable connectors. (0.5 × 10 = 5)\n\nSmoking is a bad habit. (a) ______ many people smoke. They know it is harmful, (b) ______ they cannot give it up (c) ______ they are addicted. (d) ______, smoking causes cancer. (e) ______, it pollutes the air. (f) ______, smoking in public places is banned. (g) ______, the law is not always followed. (h) ______ people are aware, they will stop smoking. (i) ______ the law is enforced, nothing will change. (j) ______, we should say no to smoking.",
+   "parts": [
+    {
+     "type": "fill",
+     "q": "Blank (a)",
+     "answer": [
+      "Yet",
+      "Still",
+      "But"
+     ],
+     "marks": 0.5,
+     "label": "a"
+    },
+    {
+     "type": "fill",
+     "q": "Blank (b)",
+     "answer": [
+      "but"
+     ],
+     "marks": 0.5,
+     "label": "b"
+    },
+    {
+     "type": "fill",
+     "q": "Blank (c)",
+     "answer": [
+      "because",
+      "as",
+      "since"
+     ],
+     "marks": 0.5,
+     "label": "c"
+    },
+    {
+     "type": "fill",
+     "q": "Blank (d)",
+     "answer": [
+      "In fact",
+      "Indeed"
+     ],
+     "marks": 0.5,
+     "label": "d"
+    },
+    {
+     "type": "fill",
+     "q": "Blank (e)",
+     "answer": [
+      "Moreover",
+      "Besides",
+      "Furthermore"
+     ],
+     "marks": 0.5,
+     "label": "e"
+    },
+    {
+     "type": "fill",
+     "q": "Blank (f)",
+     "answer": [
+      "Therefore",
+      "So",
+      "Hence"
+     ],
+     "marks": 0.5,
+     "label": "f"
+    },
+    {
+     "type": "fill",
+     "q": "Blank (g)",
+     "answer": [
+      "However",
+      "But"
+     ],
+     "marks": 0.5,
+     "label": "g"
+    },
+    {
+     "type": "fill",
+     "q": "Blank (h)",
+     "answer": [
+      "If"
+     ],
+     "marks": 0.5,
+     "label": "h"
+    },
+    {
+     "type": "fill",
+     "q": "Blank (i)",
+     "answer": [
+      "Unless"
+     ],
+     "marks": 0.5,
+     "label": "i"
+    },
+    {
+     "type": "fill",
+     "q": "Blank (j)",
+     "answer": [
+      "In conclusion",
+      "To conclude",
+      "In short"
+     ],
+     "marks": 0.5,
+     "label": "j"
+    }
+   ]
+  },
+  {
+   "type": "written",
+   "q": "Rewrite the following with proper punctuation and capital letters. (5)\n\nmy brother asked me have you finished your homework i said no i havent",
+   "model": "My brother asked me, \"Have you finished your homework?\" I said, \"No, I haven't.\"",
+   "points": [
+    "capital letters",
+    "inverted commas",
+    "question and exclamation marks",
+    "full stops and commas"
+   ],
+   "marks": 5
+  }
+ ]
+}

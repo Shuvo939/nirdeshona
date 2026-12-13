@@ -58,7 +58,7 @@ export async function snapshotQuestion(conn: Conn, id: string): Promise<Question
   const parts = await conn.select().from(questions).where(eq(questions.parentId, id)).orderBy(asc(questions.sort));
   const ids = [id, ...parts.map((p) => p.id)];
   const [opts, keys, [rub]] = await Promise.all([
-    conn.select().from(questionOptions).where(eq(questionOptions.questionId, id)).orderBy(asc(questionOptions.sort)),
+    conn.select().from(questionOptions).where(inArray(questionOptions.questionId, ids)).orderBy(asc(questionOptions.sort)),
     conn.select().from(answerKeys).where(inArray(answerKeys.questionId, ids)),
     conn.select({ v: rubrics.version }).from(rubrics).where(eq(rubrics.questionId, id)).orderBy(desc(rubrics.version)).limit(1),
   ]);
@@ -73,10 +73,13 @@ export async function snapshotQuestion(conn: Conn, id: string): Promise<Question
   void _h;
   return {
     question: row as unknown as Record<string, unknown>,
-    options: opts.map((o) => ({ text: o.text, isCorrect: o.isCorrect, matchKey: o.matchKey })),
+    options: opts.filter((o) => o.questionId === id).map((o) => ({ text: o.text, isCorrect: o.isCorrect, matchKey: o.matchKey })),
     key: keyOf(id),
     rubricVersion: rub?.v ?? null,
-    parts: parts.map((p) => ({ partLabel: p.partLabel, type: p.type, stem: p.stem, marks: p.marks, key: keyOf(p.id) })),
+    parts: parts.map((p) => {
+      const po = opts.filter((o) => o.questionId === p.id).map((o) => ({ text: o.text, isCorrect: o.isCorrect, matchKey: o.matchKey }));
+      return { partLabel: p.partLabel, type: p.type, stem: p.stem, marks: p.marks, key: keyOf(p.id), ...(po.length ? { options: po } : {}) };
+    }),
   };
 }
 

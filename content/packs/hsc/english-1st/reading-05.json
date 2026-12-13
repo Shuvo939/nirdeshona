@@ -1,0 +1,443 @@
+{
+ "slug": "hsc-english-1st-reading-05",
+ "title": "HSC English 1st Paper — Reading Test 5 (Tours and Travels)",
+ "description": "Full reading section (50 marks): seen passage with MCQ and open questions, information transfer, summary, two cloze tests and rearranging. Writing part not included. Theme: Tours and Travels.",
+ "language": "en",
+ "level": "hsc",
+ "subject": "english",
+ "path": [
+  "English 1st Paper",
+  "Reading"
+ ],
+ "publish": true,
+ "source": "ai",
+ "exam": {
+  "minutes": 90,
+  "passPercent": 33
+ },
+ "questions": [
+  {
+   "type": "passage",
+   "q": "Read the passage and answer the questions that follow.\n\n**A Visit to Cox's Bazar**\n\nLast winter our college arranged a study tour to Cox's Bazar, which has the longest natural unbroken sea beach in the world. It stretches about 120 kilometres from Cox's Bazar town to Teknaf. We started from Dhaka by bus at night and reached there early in the morning.\n\nAs soon as we checked into the hotel, we ran to the beach. The blue sea, the roaring waves and the golden sand made us speechless. In the afternoon we watched the sun set into the sea, painting the sky red and orange. The next day we went to Himchari, where a small waterfall flows down green hills, and then to Inani beach, famous for its coral stones. On the third day some of us took a ship to Saint Martin's Island, the only coral island of Bangladesh.\n\nThe tour was not only enjoyable but also educational. We learnt how tourism earns foreign currency and creates jobs for local people. We also saw plastic bottles and packets scattered on the beach, which made us sad. Our teacher reminded us that a responsible tourist should leave nothing but footprints.",
+   "parts": [
+    {
+     "type": "mcq",
+     "q": "The beach at Cox's Bazar is about —",
+     "options": [
+      "80 km long",
+      "100 km long",
+      "120 km long",
+      "150 km long"
+     ],
+     "answer": 2,
+     "marks": 1
+    },
+    {
+     "type": "mcq",
+     "q": "How did they travel from Dhaka?",
+     "options": [
+      "By train",
+      "By bus",
+      "By air",
+      "By launch"
+     ],
+     "answer": 1,
+     "marks": 1
+    },
+    {
+     "type": "mcq",
+     "q": "Inani beach is famous for its —",
+     "options": [
+      "waterfall",
+      "coral stones",
+      "hills",
+      "hotels"
+     ],
+     "answer": 1,
+     "marks": 1
+    },
+    {
+     "type": "mcq",
+     "q": "The only coral island of Bangladesh is —",
+     "options": [
+      "Bhola",
+      "Hatiya",
+      "Saint Martin's Island",
+      "Kutubdia"
+     ],
+     "answer": 2,
+     "marks": 1
+    },
+    {
+     "type": "mcq",
+     "q": "'Leave nothing but footprints' means —",
+     "options": [
+      "walk barefoot",
+      "do not litter or harm the place",
+      "take photos",
+      "do not visit"
+     ],
+     "answer": 1,
+     "marks": 1
+    },
+    {
+     "type": "short",
+     "q": "Answer in your own words: What is special about the beach of Cox's Bazar?",
+     "model": "It is the longest natural unbroken sea beach in the world, about 120 kilometres long.",
+     "points": [
+      "longest natural unbroken beach",
+      "about 120 km"
+     ],
+     "marks": 2
+    },
+    {
+     "type": "short",
+     "q": "Answer in your own words: What did the students see at sunset?",
+     "model": "They saw the sun set into the sea, painting the sky red and orange.",
+     "points": [
+      "sun setting into the sea",
+      "red and orange sky"
+     ],
+     "marks": 2
+    },
+    {
+     "type": "short",
+     "q": "Answer in your own words: What did they see at Himchari?",
+     "model": "At Himchari they saw a small waterfall flowing down green hills.",
+     "points": [
+      "waterfall",
+      "green hills"
+     ],
+     "marks": 2
+    },
+    {
+     "type": "short",
+     "q": "Answer in your own words: How does tourism help the country?",
+     "model": "Tourism earns foreign currency and creates jobs for local people.",
+     "points": [
+      "foreign currency",
+      "jobs for locals"
+     ],
+     "marks": 2
+    },
+    {
+     "type": "short",
+     "q": "Answer in your own words: What made the students sad and why?",
+     "model": "Plastic bottles and packets scattered on the beach made them sad because tourists were polluting the beautiful place.",
+     "points": [
+      "plastic on the beach",
+      "pollution"
+     ],
+     "marks": 2
+    }
+   ]
+  },
+  {
+   "type": "passage",
+   "q": "Read the passage. Complete the table with information from it (1 × 5 = 5), then write a summary (10).\n\nPaharpur, in Naogaon district, is the site of the Somapura Mahavihara, one of the largest Buddhist monasteries south of the Himalayas. It was built by King Dharmapala of the Pala dynasty in the late eighth century. The monastery covers about 27 acres and has 177 small cells around a huge central temple, where monks lived and studied.\n\nFor about three hundred years it was a famous centre of learning, attracting students from China, Tibet and Southeast Asia. The walls of the temple are decorated with about two thousand terracotta plaques showing animals, plants and scenes of daily life. UNESCO declared it a World Heritage Site in 1985.",
+   "parts": [
+    {
+     "type": "short",
+     "q": "Information table — District where it is located:",
+     "answer": [
+      "Naogaon"
+     ],
+     "model": "Naogaon",
+     "marks": 1
+    },
+    {
+     "type": "short",
+     "q": "Information table — Builder:",
+     "answer": [
+      "King Dharmapala",
+      "Dharmapala"
+     ],
+     "model": "King Dharmapala",
+     "marks": 1
+    },
+    {
+     "type": "short",
+     "q": "Information table — Number of cells for monks:",
+     "answer": [
+      "177"
+     ],
+     "model": "177",
+     "marks": 1
+    },
+    {
+     "type": "short",
+     "q": "Information table — Decoration on the temple walls:",
+     "answer": [
+      "terracotta plaques",
+      "about two thousand terracotta plaques",
+      "terracotta"
+     ],
+     "model": "terracotta plaques",
+     "marks": 1
+    },
+    {
+     "type": "short",
+     "q": "Information table — Year it became a World Heritage Site:",
+     "answer": [
+      "1985"
+     ],
+     "model": "1985",
+     "marks": 1
+    },
+    {
+     "type": "written",
+     "q": "Write a summary of the passage in your own words (about 60–80 words).",
+     "model": "Somapura Mahavihara at Paharpur, built by King Dharmapala in the eighth century, is one of the largest Buddhist monasteries south of the Himalayas. It was a great centre of learning for three centuries, and its terracotta plaques show daily life. It became a World Heritage Site in 1985.",
+     "points": [
+      "huge Buddhist monastery built by Dharmapala",
+      "international centre of learning",
+      "terracotta art",
+      "World Heritage Site"
+     ],
+     "marks": 10
+    }
+   ]
+  },
+  {
+   "type": "passage",
+   "q": "Fill in the gaps with suitable words from the box. Use each word once. (0.5 × 10 = 5)\n\n**Box:** books · broadens · costly · different · enjoy · experience · history · knowledge · places · travel\n\nTo (a) ______ is to learn. Travelling (b) ______ our mind. We can gain practical (c) ______ that cannot be found in (d) ______. We visit new (e) ______ and meet people of (f) ______ cultures. We learn about their (g) ______ and customs directly. Such (h) ______ stays with us for ever. Travelling is a little (i) ______, but those who can afford it should (j) ______ it at least once a year.",
+   "parts": [
+    {
+     "type": "fill",
+     "q": "Blank (a)",
+     "answer": [
+      "travel"
+     ],
+     "marks": 0.5,
+     "label": "a"
+    },
+    {
+     "type": "fill",
+     "q": "Blank (b)",
+     "answer": [
+      "broadens"
+     ],
+     "marks": 0.5,
+     "label": "b"
+    },
+    {
+     "type": "fill",
+     "q": "Blank (c)",
+     "answer": [
+      "knowledge"
+     ],
+     "marks": 0.5,
+     "label": "c"
+    },
+    {
+     "type": "fill",
+     "q": "Blank (d)",
+     "answer": [
+      "books"
+     ],
+     "marks": 0.5,
+     "label": "d"
+    },
+    {
+     "type": "fill",
+     "q": "Blank (e)",
+     "answer": [
+      "places"
+     ],
+     "marks": 0.5,
+     "label": "e"
+    },
+    {
+     "type": "fill",
+     "q": "Blank (f)",
+     "answer": [
+      "different"
+     ],
+     "marks": 0.5,
+     "label": "f"
+    },
+    {
+     "type": "fill",
+     "q": "Blank (g)",
+     "answer": [
+      "history"
+     ],
+     "marks": 0.5,
+     "label": "g"
+    },
+    {
+     "type": "fill",
+     "q": "Blank (h)",
+     "answer": [
+      "experience"
+     ],
+     "marks": 0.5,
+     "label": "h"
+    },
+    {
+     "type": "fill",
+     "q": "Blank (i)",
+     "answer": [
+      "costly"
+     ],
+     "marks": 0.5,
+     "label": "i"
+    },
+    {
+     "type": "fill",
+     "q": "Blank (j)",
+     "answer": [
+      "enjoy"
+     ],
+     "marks": 0.5,
+     "label": "j"
+    }
+   ]
+  },
+  {
+   "type": "passage",
+   "q": "Fill in the gaps with a suitable word. (0.5 × 10 = 5)\n\nBangladesh is (a) ______ beautiful country. It has (b) ______ places of tourist attraction. Sylhet is famous (c) ______ its tea gardens and hills. Rangamati (d) ______ known for its lake and tribal culture. (e) ______ Sundarbans is the home of the Royal Bengal Tiger. Tourism can earn (f) ______ lot of foreign currency (g) ______ our country. But we need better roads, hotels (h) ______ security for tourists. The government (i) ______ take proper steps to develop this (j) ______.",
+   "parts": [
+    {
+     "type": "fill",
+     "q": "Blank (a)",
+     "answer": [
+      "a"
+     ],
+     "marks": 0.5,
+     "label": "a"
+    },
+    {
+     "type": "fill",
+     "q": "Blank (b)",
+     "answer": [
+      "many"
+     ],
+     "marks": 0.5,
+     "label": "b"
+    },
+    {
+     "type": "fill",
+     "q": "Blank (c)",
+     "answer": [
+      "for"
+     ],
+     "marks": 0.5,
+     "label": "c"
+    },
+    {
+     "type": "fill",
+     "q": "Blank (d)",
+     "answer": [
+      "is"
+     ],
+     "marks": 0.5,
+     "label": "d"
+    },
+    {
+     "type": "fill",
+     "q": "Blank (e)",
+     "answer": [
+      "The"
+     ],
+     "marks": 0.5,
+     "label": "e"
+    },
+    {
+     "type": "fill",
+     "q": "Blank (f)",
+     "answer": [
+      "a"
+     ],
+     "marks": 0.5,
+     "label": "f"
+    },
+    {
+     "type": "fill",
+     "q": "Blank (g)",
+     "answer": [
+      "for"
+     ],
+     "marks": 0.5,
+     "label": "g"
+    },
+    {
+     "type": "fill",
+     "q": "Blank (h)",
+     "answer": [
+      "and"
+     ],
+     "marks": 0.5,
+     "label": "h"
+    },
+    {
+     "type": "fill",
+     "q": "Blank (i)",
+     "answer": [
+      "should",
+      "must"
+     ],
+     "marks": 0.5,
+     "label": "i"
+    },
+    {
+     "type": "fill",
+     "q": "Blank (j)",
+     "answer": [
+      "sector",
+      "industry"
+     ],
+     "marks": 0.5,
+     "label": "j"
+    }
+   ]
+  },
+  {
+   "type": "matching",
+   "q": "Rearrange the following sentences in their proper order to make a meaningful story. Give each sentence its position (1 = first).",
+   "pairs": [
+    [
+     "(i) The thief said that his family was starving.",
+     "6"
+    ],
+    [
+     "(ii) Mohsin was awake and saw the thief.",
+     "4"
+    ],
+    [
+     "(iii) He was very kind to the poor.",
+     "2"
+    ],
+    [
+     "(iv) Mohsin was moved by his words.",
+     "7"
+    ],
+    [
+     "(v) The thief was deeply ashamed and promised never to steal again.",
+     "9"
+    ],
+    [
+     "(vi) From then on he lived an honest life.",
+     "10"
+    ],
+    [
+     "(vii) Haji Muhammad Mohsin was a famous philanthropist of Bengal.",
+     "1"
+    ],
+    [
+     "(viii) He asked the thief why he had come to steal.",
+     "5"
+    ],
+    [
+     "(ix) One night a thief entered his house.",
+     "3"
+    ],
+    [
+     "(x) He gave the thief some money and food.",
+     "8"
+    ]
+   ],
+   "marks": 10
+  }
+ ]
+}

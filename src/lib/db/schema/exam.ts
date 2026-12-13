@@ -195,7 +195,7 @@ export type QuestionSnapshot = {
   options: { text: string; isCorrect: boolean; matchKey: string | null }[];
   key: Record<string, unknown> | null;
   rubricVersion: number | null;
-  parts: { partLabel: string | null; type: string; stem: string; marks: number; key: Record<string, unknown> | null }[];
+  parts: { partLabel: string | null; type: string; stem: string; marks: number; key: Record<string, unknown> | null; options?: { text: string; isCorrect: boolean; matchKey: string | null }[] }[];
 };
 
 /** Every edit keeps the version before it: who changed it, when and why. */

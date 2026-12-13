@@ -1,6 +1,6 @@
 import "server-only";
 
-import type { QuestionInitial } from "@/lib/exam/question-defaults";
+import { PART_TYPES, type PartType, type QuestionInitial } from "@/lib/exam/question-defaults";
 import type { getQuestionFull } from "@/lib/admin/queries";
 import type { sourcesOf } from "@/lib/exam/bank";
 
@@ -61,12 +61,13 @@ export function toInitial(q: Full, sources: Awaited<ReturnType<typeof sourcesOf>
     parts: q.parts.map((p) => ({
       id: p.id,
       partLabel: p.partLabel ?? "",
-      type: (["written", "short_answer", "grammar", "fill_blank", "numeric"].includes(p.type) ? p.type : "written") as "written",
+      type: ((PART_TYPES as string[]).includes(p.type) ? p.type : "written") as PartType,
       stem: p.stem,
       marks: p.marks,
       evaluation: p.evaluation,
       rubric: rubricOf(p.rubric),
       key: keyOf(p.key),
+      options: p.options.map((o) => ({ id: o.id, text: o.text, isCorrect: o.isCorrect, matchKey: o.matchKey ?? "" })),
     })),
   };
 }

@@ -82,6 +82,20 @@ async function writeKey(tx: Tx, questionId: string, key: Key | undefined) {
   await tx.insert(answerKeys).values({ questionId, ...values }).onConflictDoUpdate({ target: answerKeys.questionId, set: values });
 }
 
+/** Options: update by id (answers point at option ids), add new ones, remove the rest. */
+async function writeOptions(tx: Tx, questionId: string, options: { id?: string; text: string; isCorrect: boolean; matchKey?: string }[]) {
+  const keepIds: string[] = [];
+  for (const [i, o] of options.entries()) {
+    const v = { text: o.text, isCorrect: o.isCorrect, matchKey: o.matchKey || null, sort: i };
+    if (o.id) {
+      const r = await tx.update(questionOptions).set(v).where(and(eq(questionOptions.id, o.id), eq(questionOptions.questionId, questionId))).returning({ id: questionOptions.id });
+      if (r.length) keepIds.push(o.id);
+      else keepIds.push((await tx.insert(questionOptions).values({ questionId, ...v }).returning({ id: questionOptions.id }))[0].id);
+    } else keepIds.push((await tx.insert(questionOptions).values({ questionId, ...v }).returning({ id: questionOptions.id }))[0].id);
+  }
+  await tx.delete(questionOptions).where(and(eq(questionOptions.questionId, questionId), keepIds.length ? notInArray(questionOptions.id, keepIds) : undefined));
+}
+
 /** A new rubric version only when something changed (old grades keep pointing at their version). */
 async function writeRubric(tx: Tx, questionId: string, rubric: Rubric | undefined, userId: string) {
   if (!rubric || (!rubric.modelAnswer && rubric.keyPoints.length === 0 && rubric.criteria.length === 0)) return;
@@ -153,17 +167,7 @@ async function persistQuestion(q: ParsedQuestion, userId: string): Promise<strin
       [{ id: qid }] = await tx.insert(questions).values({ ...base, createdBy: userId }).returning({ id: questions.id });
     }
 
-    // Options: update by id, add new, remove the rest.
-    const keepIds: string[] = [];
-    for (const [i, o] of q.options.entries()) {
-      const v = { text: o.text, isCorrect: o.isCorrect, matchKey: o.matchKey || null, sort: i };
-      if (o.id) {
-        const r = await tx.update(questionOptions).set(v).where(and(eq(questionOptions.id, o.id), eq(questionOptions.questionId, qid!))).returning({ id: questionOptions.id });
-        if (r.length) keepIds.push(o.id);
-        else keepIds.push((await tx.insert(questionOptions).values({ questionId: qid!, ...v }).returning({ id: questionOptions.id }))[0].id);
-      } else keepIds.push((await tx.insert(questionOptions).values({ questionId: qid!, ...v }).returning({ id: questionOptions.id }))[0].id);
-    }
-    await tx.delete(questionOptions).where(and(eq(questionOptions.questionId, qid!), keepIds.length ? notInArray(questionOptions.id, keepIds) : undefined));
+    await writeOptions(tx, qid!, q.options);
 
     if (!stimulus) {
       await writeKey(tx, qid!, q.key);
@@ -196,6 +200,7 @@ async function persistQuestion(q: ParsedQuestion, userId: string): Promise<strin
       }
       if (!pid) [{ id: pid }] = await tx.insert(questions).values({ ...v, createdBy: userId }).returning({ id: questions.id });
       keepParts.push(pid!);
+      await writeOptions(tx, pid!, p.options);
       await writeKey(tx, pid!, p.key);
       await writeRubric(tx, pid!, p.rubric, userId);
     }

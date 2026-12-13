@@ -65,9 +65,9 @@ export function QuestionForm({ levels, initial, base, usedIn }: { levels: Level[
       if (type === "true_false") next.options = [{ text: "true", isCorrect: true, matchKey: "" }, { text: "false", isCorrect: false, matchKey: "" }];
       else if (OPTION_TYPES.includes(type) && p.options.length < 2) next.options = blankQuestion().options;
       if (type === "creative" && p.parts.length === 0)
-        next.parts = CREATIVE_TEMPLATE.map((t) => ({ partLabel: t.partLabel, type: "written", stem: "", marks: t.marks, evaluation: "ai", rubric: { ...emptyRubric(), criteria: t.criteria }, key: emptyKey() }));
+        next.parts = CREATIVE_TEMPLATE.map((t) => ({ partLabel: t.partLabel, type: "written", stem: "", marks: t.marks, evaluation: "ai", rubric: { ...emptyRubric(), criteria: t.criteria }, key: emptyKey(), options: [] }));
       if (type === "comprehension" && p.parts.length === 0)
-        next.parts = ["a", "b", "c"].map((l) => ({ partLabel: l, type: "short_answer", stem: "", marks: 1, evaluation: "hybrid", rubric: emptyRubric(), key: emptyKey() }));
+        next.parts = ["a", "b", "c"].map((l) => ({ partLabel: l, type: "short_answer", stem: "", marks: 1, evaluation: "hybrid", rubric: emptyRubric(), key: emptyKey(), options: [] }));
       return next;
     });
   }
@@ -93,7 +93,7 @@ export function QuestionForm({ levels, initial, base, usedIn }: { levels: Level[
       options: withOptions ? q.options.map((o) => ({ id: o.id, text: o.text, isCorrect: o.isCorrect, matchKey: o.matchKey || undefined })) : [],
       key: withOptions && q.type !== "mcq_multi" ? undefined : toKey(q.key),
       rubric: stimulus ? undefined : toRubric(q.rubric),
-      parts: stimulus ? q.parts.map((p) => ({ id: p.id, partLabel: p.partLabel, type: p.type, stem: p.stem, marks: p.marks, evaluation: p.evaluation, rubric: toRubric(p.rubric), key: toKey(p.key) })) : [],
+      parts: stimulus ? q.parts.map((p) => ({ id: p.id, partLabel: p.partLabel, type: p.type, stem: p.stem, marks: p.marks, evaluation: p.evaluation, rubric: toRubric(p.rubric), key: toKey(p.key), options: p.options.map((o) => ({ id: o.id, text: o.text, isCorrect: o.isCorrect, matchKey: o.matchKey || undefined })) })) : [],
       sources: q.sources.map((s) => ({
         id: s.id,
         kind: s.kind,
@@ -366,7 +366,7 @@ function ChapterPicker({ subject, value, onChange }: { subject?: { id: string; c
   );
 }
 
-function OptionsEditor({ type, options, onChange, error }: { type: QuestionType; options: Option[]; onChange: (o: Option[]) => void; error?: string }) {
+function OptionsEditor({ type, options, onChange, error, group = "correct" }: { type: string; options: Option[]; onChange: (o: Option[]) => void; error?: string; group?: string }) {
   const multi = type === "mcq_multi";
   const matching = type === "matching";
   const tf = type === "true_false";
@@ -379,7 +379,7 @@ function OptionsEditor({ type, options, onChange, error }: { type: QuestionType;
           {!matching && (
             <input
               type={multi ? "checkbox" : "radio"}
-              name="correct"
+              name={group}
               checked={o.isCorrect}
               onChange={(e) => upd(i, { isCorrect: multi ? e.target.checked : true })}
               aria-label="correct"
@@ -472,6 +472,20 @@ function RubricEditor({ r, onChange, error, compact }: { r: Rubric; onChange: (r
   );
 }
 
+const OBJECTIVE_PARTS: Part["type"][] = ["mcq_single", "true_false", "matching"];
+
+/** Switching a part to an objective type gives it options and rule marking. */
+function partTypeChange(p: Part, type: Part["type"]): Partial<Part> {
+  if (!OBJECTIVE_PARTS.includes(type)) return { type, options: [] };
+  const options =
+    type === "true_false"
+      ? [{ text: "true", isCorrect: true, matchKey: "" }, { text: "false", isCorrect: false, matchKey: "" }]
+      : p.options.length >= 2 && p.type !== "true_false"
+        ? p.options
+        : blankQuestion().options;
+  return { type, evaluation: "rule", options };
+}
+
 function PartsEditor({ parts, onChange, error }: { parts: Part[]; onChange: (p: Part[]) => void; error?: string }) {
   const upd = (i: number, patch: Partial<Part>) => onChange(parts.map((p, j) => (j === i ? { ...p, ...patch } : p)));
   const total = parts.reduce((s, p) => s + (Number(p.marks) || 0), 0);
@@ -484,8 +498,9 @@ function PartsEditor({ parts, onChange, error }: { parts: Part[]; onChange: (p: 
             <Label text="Label" className="w-20"><input value={p.partLabel} onChange={(e) => upd(i, { partLabel: e.target.value })} className={input} /></Label>
             <Label text="Marks" className="w-24"><input type="number" min={0.5} step={0.5} value={p.marks} onChange={(e) => upd(i, { marks: Number(e.target.value) })} className={input} /></Label>
             <Label text="Type" className="w-40">
-              <select value={p.type} onChange={(e) => upd(i, { type: e.target.value as Part["type"] })} className={input}>
+              <select value={p.type} onChange={(e) => upd(i, partTypeChange(p, e.target.value as Part["type"]))} className={input}>
                 <option value="written">written</option><option value="short_answer">short answer</option><option value="grammar">grammar</option><option value="fill_blank">fill blank</option><option value="numeric">numeric</option>
+                <option value="mcq_single">MCQ</option><option value="true_false">true / false</option><option value="matching">matching</option>
               </select>
             </Label>
             <Label text="Marking" className="w-40">
@@ -497,19 +512,20 @@ function PartsEditor({ parts, onChange, error }: { parts: Part[]; onChange: (p: 
             <button type="button" onClick={() => onChange(parts.filter((_, j) => j !== i))} className="text-sm text-danger">Remove part</button>
           </div>
           <Label text="Question"><textarea rows={2} value={p.stem} onChange={(e) => upd(i, { stem: e.target.value })} className={input} /></Label>
-          {p.evaluation !== "ai" && (
+          {OBJECTIVE_PARTS.includes(p.type) && <OptionsEditor type={p.type} options={p.options} onChange={(o) => upd(i, { options: o })} group={`correct-${i}`} />}
+          {!OBJECTIVE_PARTS.includes(p.type) && p.evaluation !== "ai" && (
             <Label text="Accepted answers (one per line)"><textarea rows={2} value={p.key.accepted} onChange={(e) => upd(i, { key: { ...p.key, accepted: e.target.value } })} className={input} /></Label>
           )}
           {p.type === "numeric" && (
             <Label text="Correct value"><input value={p.key.numericValue} onChange={(e) => upd(i, { key: { ...p.key, numericValue: e.target.value } })} className={input} /></Label>
           )}
-          {p.evaluation !== "rule" && <RubricEditor r={p.rubric} onChange={(r) => upd(i, { rubric: r })} compact />}
+          {!OBJECTIVE_PARTS.includes(p.type) && p.evaluation !== "rule" && <RubricEditor r={p.rubric} onChange={(r) => upd(i, { rubric: r })} compact />}
         </Card>
       ))}
       <button
         type="button"
         className={`${btnGhost} w-fit`}
-        onClick={() => onChange([...parts, { partLabel: String.fromCharCode(0x995 + parts.length), type: "written", stem: "", marks: 1, evaluation: "ai", rubric: emptyRubric(), key: emptyKey() }])}
+        onClick={() => onChange([...parts, { partLabel: String.fromCharCode(0x995 + parts.length), type: "written", stem: "", marks: 1, evaluation: "ai", rubric: emptyRubric(), key: emptyKey(), options: [] }])}
       >
         <Plus className="size-4" /> Add part
       </button>
