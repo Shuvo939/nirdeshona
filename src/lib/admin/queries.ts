@@ -337,6 +337,12 @@ export async function listUsersAdmin(q: string | undefined, role: string | undef
   return paged(rows);
 }
 
+/** One account by exact e-mail (case-insensitive), for the site switch's allow list. */
+export async function findUserByEmail(email: string) {
+  const [row] = await db.select({ id: users.id, name: users.name, email: users.email, role: users.role }).from(users).where(ilike(users.email, email.trim())).limit(1);
+  return row ?? null;
+}
+
 export async function listActivity(page: number, action?: string) {
   const rows = await db
     .select({ log: auditLog, actor: users.name })

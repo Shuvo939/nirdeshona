@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
-import { Database, Globe } from "lucide-react";
+import { Database, Globe, UserCheck } from "lucide-react";
 import { notFound } from "next/navigation";
 
-import { SiteSwitch } from "@/components/admin/site-switch";
+import { SiteAccessForm, SiteSwitch } from "@/components/admin/site-switch";
 import { AdminHeader, Card } from "@/components/admin/ui";
 import { neonUsage } from "@/lib/admin/usage";
 import { requireRole } from "@/lib/auth/session";
@@ -47,7 +47,7 @@ export default async function SitePage({ params }: PageProps<"/[lang]/admin/site
                     ? `Closes by itself at ${when(state.until!)}.`
                     : open
                       ? "Everyone can use the site."
-                      : "Visitors see a “closed for now” page. You still get in from this browser."}
+                      : "Visitors see a “closed for now” page. You and the people allowed below still get in."}
                 {state?.at && ` Last changed ${when(state.at)}.`}
               </p>
             </div>
@@ -55,11 +55,25 @@ export default async function SitePage({ params }: PageProps<"/[lang]/admin/site
           {available && <SiteSwitch open={open} />}
           <ul className="mt-4 list-disc space-y-1 pl-5 text-sm text-muted-foreground">
             <li>Closed: every page shows a short bilingual “closed for now” page, the APIs answer 503 and the 3-hourly database jobs skip.</li>
-            <li>Exams can&apos;t be taken and nobody else can sign in while it is closed. Search engines don&apos;t mind a few days; weeks can drop pages.</li>
-            <li>This browser keeps a pass, so you can open the site again from here. On another device use GitHub → Actions → “Site switch”.</li>
+            <li>While closed, only the roles and people allowed below can use the site (they sign in from the closed page). Search engines don&apos;t mind a few days; weeks can drop pages.</li>
+            <li>You are never locked out: the closed page has an “Invited? Sign in” link, and super admins always get in. GitHub → Actions → “Site switch” works too.</li>
             <li>Deploys, the weekly backup and local development still wake the database for a few minutes.</li>
           </ul>
         </Card>
+        {available && (
+          <Card>
+            <div className="mb-4 flex items-start gap-3">
+              <span className="grid size-11 shrink-0 place-items-center rounded-2xl bg-muted">
+                <UserCheck className="size-5" />
+              </span>
+              <div className="min-w-0">
+                <p className="text-lg font-bold">Who gets in while closed</p>
+                <p className="text-sm text-muted-foreground">Choose roles and people who can still use the site, and what bots get. Changes apply within a minute.</p>
+              </div>
+            </div>
+            <SiteAccessForm roles={state?.allow?.roles ?? []} users={state?.allow?.users ?? []} bots={state?.bots ?? "same"} />
+          </Card>
+        )}
         <Card>
           <div className="flex items-start gap-3">
             <span className={cn("grid size-11 shrink-0 place-items-center rounded-2xl", !prod ? "bg-muted text-muted-foreground" : awake ? "bg-warning-soft text-warning" : "bg-success-soft text-success")}>

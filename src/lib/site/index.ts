@@ -2,7 +2,7 @@ import "server-only";
 
 import { bindings } from "@/lib/env";
 
-import { nextState, type SiteChange, type SiteState } from "./state";
+import { nextState, type BotRule, type SiteAccess, type SiteChange, type SiteState } from "./state";
 
 /** The site switch (see ./state.ts). Reads and writes the KV binding SITE; missing binding = always open. */
 
@@ -17,27 +17,22 @@ export async function getSiteState(): Promise<{ state: SiteState | null; availab
   }
 }
 
-function newPass(): string {
-  const b = crypto.getRandomValues(new Uint8Array(24));
-  return Array.from(b, (x) => x.toString(16).padStart(2, "0")).join("");
-}
-
-/** The owner's pass (made once and kept across changes). */
-export async function sitePass(): Promise<string | null> {
-  const kv = bindings().SITE;
-  if (!kv) return null;
-  const { state } = await getSiteState();
-  if (state?.pass) return state.pass;
-  const pass = newPass();
-  await kv.put("state", JSON.stringify({ ...(state ?? { mode: "open" }), pass }));
-  return pass;
+function kv() {
+  const k = bindings().SITE;
+  if (!k) throw new Error("The SITE binding is missing (local development without wrangler?)");
+  return k;
 }
 
 export async function changeSite(change: SiteChange, by: string): Promise<SiteState> {
-  const kv = bindings().SITE;
-  if (!kv) throw new Error("The SITE binding is missing (local development without wrangler?)");
-  const pass = (await sitePass()) ?? newPass();
-  const s = nextState(change, pass, by);
-  await kv.put("state", JSON.stringify(s));
+  const { state } = await getSiteState();
+  const s = nextState(state, change, by);
+  await kv().put("state", JSON.stringify(s));
+  return s;
+}
+
+export async function setSiteAccess(allow: SiteAccess, bots: BotRule, by: string): Promise<SiteState> {
+  const { state } = await getSiteState();
+  const s: SiteState = { ...(state ?? { mode: "open" }), allow, bots, by, at: new Date().toISOString() };
+  await kv().put("state", JSON.stringify(s));
   return s;
 }

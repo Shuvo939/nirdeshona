@@ -753,19 +753,28 @@ async function live(request, env) {
 /* ------------------------------------------------------------------ site switch */
 
 // Before launch the whole site can be closed so nothing wakes the database (Neon bills while it is
-// awake). KV binding SITE, key "state" (JSON), written by .github/workflows/site.yml:
+// awake). KV binding SITE, key "state" (JSON), set from /admin/site or .github/workflows/site.yml.
+// Rules mirror src/lib/site/state.ts:
 //   missing or {"mode":"open"}           open
 //   {"mode":"closed"}                     closed: every page and API answers 503 from here
 //   {"mode":"closed","until":"<ISO>"}    open until then, closed after (a timed opening)
+//   allow: {roles:[…], users:[{id}]}      while closed, these accounts get in with the signed cookie
+//                                         nd_site_pass (src/lib/site/pass.ts); super admins always do
+//   bots: "same" | "allow" | "block"      "allow": search engines get in while closed;
+//                                         "block": crawlers are kept off the pages even while open
+// While closed, the sign-in pages stay reachable so invited people can get their pass.
 // Static files are served by the assets layer before the Worker, so the closed page can show the logo.
-// A browser whose cookie nd_site_pass equals state.pass (given to the super admin by /admin/site) gets
-// through, so the owner can still use the site and open it again. Same rules as src/lib/site/state.ts.
 // Read at most every 30 s per isolate; on any error the site stays open.
 const SITE_RECHECK_MS = 30_000;
 let siteCache = { at: 0, state: null };
+let passKey = null;
 
-async function siteOpen(env, request) {
-  if (!env.SITE) return true;
+const SEARCH_BOTS = /googlebot|google-inspectiontool|bingbot|duckduckbot|yandexbot|baiduspider|applebot|slurp/i;
+const ANY_BOT = /bot\b|bot\/|crawler|spider|crawl|slurp|facebookexternalhit|meta-externalagent|bytespider|gptbot|claudebot|ccbot|semrush|ahrefs|petalbot|python-requests|curl\/|wget|go-http-client|headlesschrome/i;
+const OWN_CLIENTS = /NirdeshonaSmoke/;
+const SIGN_IN = /^\/(bn|en)\/(login|verify-login|forgot-password|reset-password)\/?$|^\/api\/(auth\/|me$|captcha$|login-config$|site\/pass$)|^\/_next\//;
+
+async function siteState(env) {
   const now = Date.now();
   if (now - siteCache.at >= SITE_RECHECK_MS) {
     let state = null;
@@ -776,32 +785,78 @@ async function siteOpen(env, request) {
     }
     siteCache = { at: now, state };
   }
-  const s = siteCache.state;
-  if (!s || s.mode !== "closed" || (typeof s.until === "string" && Date.parse(s.until) > now)) return true;
-  if (request && typeof s.pass === "string" && s.pass.length >= 32) {
-    const m = /(?:^|;\s*)nd_site_pass=([^;]+)/.exec(request.headers.get("cookie") ?? "");
-    if (m && m[1] === s.pass) return true;
+  return siteCache.state;
+}
+
+/** The account in a valid nd_site_pass cookie, or null. */
+async function passHolder(env, request) {
+  const m = /(?:^|;\s*)nd_site_pass=([^;]+)/.exec(request.headers.get("cookie") ?? "");
+  if (!m || !env.AUTH_SECRET) return null;
+  const parts = m[1].split(".");
+  if (parts.length !== 4) return null;
+  const [id, role, exp, sig] = parts;
+  if (!(Number(exp) * 1000 > Date.now())) return null;
+  try {
+    passKey ??= await crypto.subtle.importKey("raw", new TextEncoder().encode(env.AUTH_SECRET), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+    const want = b64url(await crypto.subtle.sign("HMAC", passKey, new TextEncoder().encode(`site-pass.${id}.${role}.${exp}`)));
+    return want === sig ? { id, role } : null;
+  } catch {
+    return null;
   }
-  return false;
+}
+
+/** "open", "closed" or "bot-blocked" for this request; no request = the scheduled jobs. */
+async function siteGate(env, request) {
+  if (!env.SITE) return "open";
+  const s = await siteState(env);
+  if (!s) return "open";
+  const url = request ? new URL(request.url) : null;
+  const ua = request?.headers.get("user-agent") ?? "";
+  const page = url && !url.pathname.startsWith("/api/");
+  const open = s.mode !== "closed" || (typeof s.until === "string" && Date.parse(s.until) > Date.now());
+  if (open) return page && s.bots === "block" && ANY_BOT.test(ua) && !OWN_CLIENTS.test(ua) ? "bot-blocked" : "open";
+  if (!request) return "closed";
+  if (SIGN_IN.test(url.pathname)) return "open";
+  if (page && s.bots === "allow" && SEARCH_BOTS.test(ua)) return "open";
+  const who = await passHolder(env, request);
+  if (who && (who.role === "super_admin" || s.allow?.roles?.includes(who.role) || s.allow?.users?.some((u) => u.id === who.id))) return "open";
+  return "closed";
 }
 
 const CLOSED_TEXT = {
-  bn: { title: "নির্দেশনা — সাময়িকভাবে বন্ধ", head: "সাময়িকভাবে বন্ধ আছে", body: "নির্দেশনা এখন চালু হওয়ার প্রস্তুতিতে আছে। কিছুক্ষণ পরে আবার আসুন — শিগগিরই পুরোপুরি চালু হবে।" },
-  en: { title: "Nirdeshona — closed for now", head: "Closed for now", body: "Nirdeshona is getting ready to launch. Please come back a little later — it opens fully soon." },
+  bn: {
+    title: "নির্দেশনা — সাময়িকভাবে বন্ধ",
+    head: "সাময়িকভাবে বন্ধ আছে",
+    body: "নির্দেশনা এখন চালু হওয়ার প্রস্তুতিতে আছে। কিছুক্ষণ পরে আবার আসুন — শিগগিরই পুরোপুরি চালু হবে।",
+    invited: "আমন্ত্রণ আছে? সাইন ইন করুন",
+    denied: "এই অ্যাকাউন্টটি এখন ঢোকার তালিকায় নেই।",
+  },
+  en: {
+    title: "Nirdeshona — closed for now",
+    head: "Closed for now",
+    body: "Nirdeshona is getting ready to launch. Please come back a little later — it opens fully soon.",
+    invited: "Invited? Sign in",
+    denied: "This account isn't on the list to get in right now.",
+  },
 };
 
-function closedResponse(request) {
+function closedResponse(request, gate = "closed") {
   const url = new URL(request.url);
   const headers = { "cache-control": "no-store", "retry-after": "3600" };
+  if (gate === "bot-blocked") return new Response("Crawling is paused.", { status: 503, headers: { ...headers, "content-type": "text/plain" } });
   if (url.pathname.startsWith("/api/")) return Response.json({ error: "closed" }, { status: 503, headers });
   const lang = url.pathname.startsWith("/en") ? "en" : "bn";
   const t = CLOSED_TEXT[lang];
-  const html = `<!doctype html><html lang="${lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${t.title}</title><style>body{margin:0;min-height:100svh;display:grid;place-items:center;background:#f4f4f5;color:#111;font-family:"Hind Siliguri","Noto Sans Bengali",system-ui,sans-serif}main{max-width:26rem;margin:1rem;padding:2.5rem 2rem;background:#fff;border-radius:1.5rem;box-shadow:0 1px 3px rgba(0,0,0,.08);text-align:center}img{height:44px}h1{font-size:1.5rem;margin:1.25rem 0 .5rem}p{color:#555;line-height:1.7;margin:0}</style></head><body><main><img src="/brand/logo.png" alt="নির্দেশনা"><h1>${t.head}</h1><p>${t.body}</p></main></body></html>`;
+  const back = url.pathname === "/" ? `/${lang}` : url.pathname;
+  const signIn = `/api/site/pass?next=${encodeURIComponent(back)}`;
+  const denied = url.searchParams.get("site") === "denied" ? `<p class="note">${t.denied}</p>` : "";
+  const html = `<!doctype html><html lang="${lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>${t.title}</title><style>body{margin:0;min-height:100svh;display:grid;place-items:center;background:#f4f4f5;color:#111;font-family:"Hind Siliguri","Noto Sans Bengali",system-ui,sans-serif}main{max-width:26rem;margin:1rem;padding:2.5rem 2rem;background:#fff;border-radius:1.5rem;box-shadow:0 1px 3px rgba(0,0,0,.08);text-align:center}img{height:44px}h1{font-size:1.5rem;margin:1.25rem 0 .5rem}p{color:#555;line-height:1.7;margin:0}a{display:inline-block;margin-top:1.5rem;color:#111;font-size:.9rem;font-weight:600;text-decoration:underline;text-underline-offset:3px}.note{margin-top:1rem;font-size:.9rem;color:#b91c1c}</style></head><body><main><img src="/brand/logo.png" alt="নির্দেশনা"><h1>${t.head}</h1><p>${t.body}</p>${denied}<a href="${signIn}">${t.invited}</a></main></body></html>`;
   return new Response(html, { status: 503, headers: { ...headers, "content-type": "text/html; charset=utf-8" } });
 }
 
 async function edgeFetch(request, env, ctx) {
-  if (!(await siteOpen(env, request))) return closedResponse(request);
+  const gate = await siteGate(env, request);
+  if (gate !== "open") return closedResponse(request, gate);
   if (request.url.includes("/api/live") && new URL(request.url).pathname === "/api/live") return live(request, env);
   const started = Date.now();
   const res = await edgeServe(request, env, ctx);
@@ -871,7 +926,7 @@ export default {
     // Every 10 minutes: the database autopilot (reads vendor APIs only, never wakes the database).
     const path = event.cron === AUTOPILOT_CRON ? "/api/internal/autopilot" : "/api/internal/cron";
     // A closed site skips the 3-hourly maintenance run (it wakes the database); the autopilot doesn't.
-    if (path === "/api/internal/cron" && !(await siteOpen(env))) {
+    if (path === "/api/internal/cron" && (await siteGate(env)) !== "open") {
       console.log(`cron ${event.cron}: skipped, site closed`);
       return;
     }
