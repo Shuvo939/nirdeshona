@@ -14,8 +14,8 @@ Authorization always comes from the user's role, read on the server.
 | **Student** | Everything a member can do: exams, courses, community, messages |
 | **Teacher** | + Question bank, exercises, exams, courses, teacher review, insights |
 | **Editor** | + Articles, blog review, writers, categories, documents, media, SEO, quotes, inbox, help centre, tutors, tuition, comments, reports, content filter, trash |
-| **Admin** | + Users, plans & limits, e-mail, settings, activity log |
-| **Super admin** | + Usage & billing (Cloudflare, Neon, AI costs, database controls) |
+| **Admin** | + Users (up to editor), applications, openings, homepage |
+| **Super admin** | + Settings, plans & limits, e-mail, activity log, usage & billing, site & database (the [site switch](/docs/team/admins/site-switch)), admin accounts |
 
 Each role includes everything below it. Give people the lowest role that lets them do their work.
 

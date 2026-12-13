@@ -101,6 +101,8 @@ estimate are in `src/lib/admin/pricing.ts`.
 
 ## 7. Site switch (closed until launch)
 
+Full guide: [content/docs/en/admins/site-switch.md](../content/docs/en/admins/site-switch.md) (also in the staff handbook).
+
 Before launch the site can be kept closed so nothing wakes the database (Neon bills compute while it is awake;
 with visitors and bots arriving all day it never suspends). Two places do the same thing: **Admin → System → Site & database**
 (`/admin/site`, super admin; also shows whether the database is asleep) and GitHub → Actions → **Site switch** → Run workflow:

@@ -226,7 +226,7 @@ export default async function AdminPage({ params }: PageProps<"/[lang]/admin">) 
               ))}
             </Panel>
           )}
-          {admin && (
+          {user.role === "super_admin" && (
             <Panel title="Staff activity" icon={Activity} more={`${base}/activity`}>
               {ov.recentActivity.map((r) => (
                 <li key={r.id} className="flex items-center gap-3 py-2.5 text-sm">

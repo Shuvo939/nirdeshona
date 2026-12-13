@@ -9,7 +9,7 @@ import { getSettings, SETTING_KEYS, SETTINGS } from "@/lib/settings";
 export default async function SettingsAdmin({ params }: PageProps<"/[lang]/admin/settings">) {
   const { lang } = await params;
   if (!isLocale(lang)) notFound();
-  await requireRole(lang, "admin");
+  await requireRole(lang, "super_admin");
   const values = await getSettings();
   const rows: SettingRow[] = SETTING_KEYS.map((key) => ({ key, ...SETTINGS[key], value: values[key] }));
   return (

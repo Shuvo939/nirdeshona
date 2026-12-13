@@ -46,7 +46,8 @@ email via **Resend** (one provider; a second, e.g. AWS SES, can be added later) 
   its own account menu (`admin-user-menu.tsx`), grouped sidebar, footer — not the public header/footer;
   add a page to `components/admin/admin-sections.ts` so it appears in the sidebar, drawer and Ctrl+K); mutations in `src/app/actions/*.ts` guarded by `actionUser(minRole)`,
   reads in `src/lib/admin/queries.ts`. Areas: teacher → questions (incl. CSV import, bulk)/exams/review/courses; editor → + articles/categories/documents/quotes/inbox/comments;
-  admin → + users/activity. Every staff mutation calls `logActivity()`.
+  admin → + users/applications/openings/homepage; super_admin only → settings/plans/e-mail/activity/usage/site (owner pages,
+  `need: "owner"` + `requireRole(lang, "super_admin")` + `actionUser("super_admin")`). Every staff mutation calls `logActivity()`.
 - Shared widgets in `src/components/admin/` (ActionForm, UploadField, MarkdownEditor, ConfirmButton — never `window.confirm`).
 - Files: browser → `POST /api/upload` (type, size and magic-byte checks, `media` row) → R2 binding; served from
   `R2_PUBLIC_URL` or `/api/media/<key>`.

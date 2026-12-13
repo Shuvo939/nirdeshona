@@ -10,7 +10,7 @@ import { cn } from "@/lib/utils";
 export default async function ActivityAdmin({ params, searchParams }: PageProps<"/[lang]/admin/activity">) {
   const { lang } = await params;
   if (!isLocale(lang)) notFound();
-  await requireRole(lang, "admin");
+  await requireRole(lang, "super_admin");
   const s = await searchParams;
   const action = sp(s, "action");
   const page = pageOf(s);

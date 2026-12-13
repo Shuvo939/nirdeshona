@@ -11,7 +11,7 @@ import { normalEmail } from "@/lib/admin/email-core";
 
 /** Let mail go to an address again (after the member fixed their inbox). Admin only. */
 export async function unsuppressEmail(address: string): Promise<{ ok: boolean }> {
-  const me = await actionUser("admin");
+  const me = await actionUser("super_admin");
   const email = normalEmail(address);
   if (!email) return { ok: false };
   const gone = await db.delete(emailSuppressions).where(eq(emailSuppressions.email, email)).returning({ email: emailSuppressions.email });

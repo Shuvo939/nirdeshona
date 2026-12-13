@@ -71,8 +71,8 @@ export function AdminUserMenu({
 
   const workspace: Row[] = [
     { href: base, label: "Admin dashboard", icon: Gauge },
-    ...(access.admin ? [{ href: `${base}/activity`, label: "Activity log", icon: Activity }] : []),
-    ...(access.admin ? [{ href: `${base}/settings`, label: "Site settings", icon: Settings }] : []),
+    ...(access.owner ? [{ href: `${base}/activity`, label: "Activity log", icon: Activity }] : []),
+    ...(access.owner ? [{ href: `${base}/settings`, label: "Site settings", icon: Settings }] : []),
     ...(access.owner ? [{ href: `${base}/usage`, label: "Usage & billing", icon: ChartNoAxesColumn }] : []),
     { href: `${site}/docs`, label: "Staff handbook", icon: BookOpen },
   ];

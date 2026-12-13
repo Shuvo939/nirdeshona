@@ -36,7 +36,7 @@ const PlanInput = z.object({
  * "unlimited", "off", or a number per the feature's period.
  */
 export async function savePlan(_p: ActionState, form: FormData): Promise<ActionState> {
-  const me = await actionUser("admin");
+  const me = await actionUser("super_admin");
   const parsed = PlanInput.safeParse(Object.fromEntries(form));
   if (!parsed.success) return { fieldErrors: fieldErrors(parsed.error.issues) };
   const { id, active, featured, ...v } = parsed.data;
@@ -81,7 +81,7 @@ const Grant = z.object({
 
 /** Give a user a plan by hand (until payments exist). Their other running plans end now. */
 export async function grantPlan(input: z.input<typeof Grant>): Promise<ActionState> {
-  const me = await actionUser("admin");
+  const me = await actionUser("super_admin");
   const g = Grant.safeParse(input);
   if (!g.success) return { error: "invalid" };
   const now = new Date();
@@ -105,7 +105,7 @@ export async function grantPlan(input: z.input<typeof Grant>): Promise<ActionSta
 }
 
 export async function cancelSubscription(id: string): Promise<ActionState> {
-  const me = await actionUser("admin");
+  const me = await actionUser("super_admin");
   if (!Id.safeParse(id).success) return { error: "invalid" };
   const now = new Date();
   const [row] = await db
@@ -129,7 +129,7 @@ const Credit = z.object({
 
 /** Extra uses of one feature (a credit pack, a gift, compensation). */
 export async function grantCredits(input: z.input<typeof Credit>): Promise<ActionState> {
-  const me = await actionUser("admin");
+  const me = await actionUser("super_admin");
   const c = Credit.safeParse(input);
   if (!c.success) return { error: "invalid" };
   await db.insert(creditGrants).values({

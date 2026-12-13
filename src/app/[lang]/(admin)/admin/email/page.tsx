@@ -39,7 +39,7 @@ function MailList({ rows }: { rows: EmailRow[] }) {
 export default async function EmailAdmin({ params, searchParams }: PageProps<"/[lang]/admin/email">) {
   const { lang } = await params;
   if (!isLocale(lang)) notFound();
-  await requireRole(lang, "admin");
+  await requireRole(lang, "super_admin");
   const raw = sp(await searchParams, "to");
   const address = normalEmail(raw);
   const [r, lookup] = await Promise.all([emailReport(30), address ? emailsTo(address) : Promise.resolve(null)]);
