@@ -70,28 +70,56 @@ function signedIn(req: Request): boolean {
  * always get a fresh answer (it contains their own reactions). The browser itself never caches.
  */
 export async function guestCached(req: Request, ttl: number, make: () => Promise<Response>): Promise<Response> {
-  const cache = edgeCache();
-  if (!cache || req.method !== "GET" || signedIn(req)) return make();
-  const key = new Request(new URL(req.url).toString(), { method: "GET" });
-  const hit = await cache.match(key).catch(() => undefined);
-  if (hit) {
-    const out = new Response(hit.body, hit);
-    out.headers.set("cache-control", "private, no-store");
-    out.headers.set("x-edge-cache", "hit");
-    return out;
-  }
-  const res = await make();
-  if (res.ok) {
-    const stored = new Response(res.clone().body, res);
-    stored.headers.set("cache-control", `public, max-age=${ttl}`);
-    const put = cache.put(key, stored).catch(() => {});
-    try {
-      getCloudflareContext().ctx.waitUntil(put);
-    } catch {
-      await put;
+  if (req.method !== "GET" || signedIn(req)) return make();
+  return sharedCached(req, ttl, make);
+}
+
+/** In-flight and fresh answers of `sharedCached`, per isolate: a burst of identical requests runs `make` once. */
+const recent = new Map<string, { at: number; res: Promise<Response> }>();
+
+/**
+ * Like guestCached, but for answers that are the same for EVERY visitor, signed in or not (nothing about
+ * the viewer in them): one copy per Cloudflare location for `ttl` seconds, and one in-flight request per
+ * isolate. Use it for hot shared reads, such as a live exam's counters, that would otherwise send every
+ * open tab to one Durable Object.
+ */
+export async function sharedCached(req: Request, ttl: number, make: () => Promise<Response>): Promise<Response> {
+  if (req.method !== "GET") return make();
+  const url = new URL(req.url).toString();
+  const now = Date.now();
+  const mine = recent.get(url);
+  if (mine && now - mine.at < Math.min(ttl, 5) * 1000) return (await mine.res).clone();
+  const run = (async () => {
+    const cache = edgeCache();
+    const key = new Request(url, { method: "GET" });
+    const hit = cache ? await cache.match(key).catch(() => undefined) : undefined;
+    if (hit) {
+      const out = new Response(hit.body, hit);
+      out.headers.set("cache-control", "private, no-store");
+      out.headers.set("x-edge-cache", "hit");
+      return out;
     }
+    const res = await make();
+    if (cache && res.ok) {
+      const stored = new Response(res.clone().body, res);
+      stored.headers.set("cache-control", `public, max-age=${ttl}`);
+      const put = cache.put(key, stored).catch(() => {});
+      try {
+        getCloudflareContext().ctx.waitUntil(put);
+      } catch {
+        await put;
+      }
+    }
+    return res;
+  })();
+  recent.set(url, { at: now, res: run });
+  if (recent.size > 500) for (const [k, v] of recent) if (now - v.at > 60_000) recent.delete(k);
+  try {
+    return (await run).clone();
+  } catch (err) {
+    recent.delete(url);
+    throw err;
   }
-  return res;
 }
 
 /** Drop cached guest copies (this Cloudflare location; others expire within the TTL). */

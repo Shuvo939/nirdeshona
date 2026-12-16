@@ -9,7 +9,7 @@ import { cn } from "@/lib/utils";
 
 import { input } from "./ui";
 
-const CU = [0.25, 0.5, 1, 2, 3, 4, 6, 8];
+const CU = [0.25, 0.5, 1, 2, 3, 4, 6, 8, 10, 12, 16];
 const SLEEP = [
   { v: 0, label: "5 min" },
   { v: 900, label: "15 min" },
@@ -19,6 +19,7 @@ const PRESETS = [
   { name: "Normal", min: 0.25, max: 1, note: "Everyday traffic" },
   { name: "Busy", min: 0.25, max: 2, note: "A busy day" },
   { name: "Live exam", min: 0.5, max: 4, note: "Big exam today" },
+  { name: "Very big exam", min: 8, max: 16, note: "20,000+ students at once (Neon allows a range of 8 CU, so the minimum rises too)" },
 ];
 
 type Compute = { id: string; branch: string; minCu: number; maxCu: number; suspendSeconds: number };

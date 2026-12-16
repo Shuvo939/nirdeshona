@@ -10,7 +10,7 @@ import { cn } from "@/lib/utils";
 
 import { input } from "./ui";
 
-const CU = [0.25, 0.5, 1, 2, 3, 4, 6, 8];
+const CU = [0.25, 0.5, 1, 2, 3, 4, 6, 8, 10, 12, 16];
 const MODES: { v: AutopilotSettings["mode"]; title: string; text: string }[] = [
   { v: "off", title: "Off", text: "You size the database by hand." },
   { v: "suggest", title: "Suggest", text: "It proposes; you press Accept." },

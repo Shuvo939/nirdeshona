@@ -4,7 +4,9 @@
  * everything is clamped to the owner's limits here, so a bad model answer can't do harm.
  */
 
-export const CU_LADDER = [0.25, 0.5, 1, 2, 3, 4, 6, 8] as const;
+export const CU_LADDER = [0.25, 0.5, 1, 2, 3, 4, 6, 8, 10, 12, 16] as const;
+/** Neon: the max may be at most this many CU above the min (sizes above 8 need a raised min). */
+export const MAX_RANGE_CU = 8;
 
 export type AutopilotMode = "off" | "suggest" | "auto";
 
@@ -184,6 +186,12 @@ export function decide(s: Signals, set: AutopilotSettings): Decision {
   if (min < cur.minCu && (recent || exam)) min = cur.minCu;
   if (min < cur.minCu) min = Math.max(min, stepDown(cur.minCu));
   min = Math.min(min, max);
+
+  // Neon refuses a range wider than 8 CU: past 8.25 CU max, the min comes up with it.
+  if (max - min > MAX_RANGE_CU) {
+    min = snap(max - MAX_RANGE_CU);
+    reasons.push(`Neon allows a range of at most ${MAX_RANGE_CU} CU: the minimum is ${min} CU while the maximum is ${max} CU.`);
+  }
 
   // 8. A manual change wins for a while.
   if (s.holdUntil && new Date(s.holdUntil).getTime() > now.getTime()) {

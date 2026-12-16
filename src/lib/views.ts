@@ -43,11 +43,29 @@ type ViewBufferStub = {
   purge(beforeDay: string): Promise<void>;
 };
 
+/**
+ * Views are spread over VIEW_SHARDS buffer objects so a busy day never queues every reader behind one
+ * object. The shard comes from the visitor hash, so one (day, item, visitor) always lands on the same
+ * shard and the once-a-day rule still holds. Shard 0 keeps the old name ("global"), so counts buffered
+ * before sharding are still flushed.
+ */
+export const VIEW_SHARDS = 16;
+
+export function viewShardName(shard: number): string {
+  return shard === 0 ? "global" : `global-${shard}`;
+}
+
+/** Which shard a visitor hash (hex) goes to. */
+export function viewShardOf(visitor: string): number {
+  const n = Number.parseInt(visitor.slice(0, 2), 16);
+  return Number.isFinite(n) ? n % VIEW_SHARDS : 0;
+}
+
 /** The Durable Object that buffers views on Workers (cf-worker-entry.mjs); null elsewhere. */
-function viewBuffer(): ViewBufferStub | null {
+function viewBuffer(shard = 0): ViewBufferStub | null {
   try {
     const ns = (getCloudflareContext().env as unknown as { VIEW_BUFFER?: { idFromName(n: string): unknown; get(id: unknown): ViewBufferStub } }).VIEW_BUFFER;
-    return ns ? ns.get(ns.idFromName("global")) : null;
+    return ns ? ns.get(ns.idFromName(viewShardName(shard))) : null;
   } catch {
     return null;
   }
@@ -63,7 +81,7 @@ export async function recordView(type: ViewType, id: string, req: Request): Prom
   if (!ip || isBotAgent(ua)) return false;
   const day = viewDay();
   const visitor = await visitorHash(ip, ua ?? "", day);
-  const buffer = viewBuffer();
+  const buffer = viewBuffer(viewShardOf(visitor));
   if (buffer) {
     try {
       return await buffer.hit(day, type, id, visitor);
@@ -92,11 +110,22 @@ export async function purgeViewHits(): Promise<void> {
   await db.delete(viewHits).where(lt(viewHits.day, viewDay(Date.now() - 2 * 24 * 60 * 60 * 1000)));
 }
 
-/** Hourly (cron): write the buffered counts to Postgres in one statement. Returns how many items changed. */
+/** Cron: write the buffered counts of every shard to Postgres, one statement per item type. Returns how many items changed. */
 export async function flushViews(): Promise<number> {
-  const buffer = viewBuffer();
-  if (!buffer) return 0;
-  const rows = (await buffer.take()).filter((r) => (VIEW_TYPES as readonly string[]).includes(r.type) && r.n > 0);
+  if (!viewBuffer(0)) return 0;
+  const shards = Array.from({ length: VIEW_SHARDS }, (_, i) => viewBuffer(i)!);
+  const taken = await Promise.all(shards.map((b) => b.take().catch(() => [] as { type: string; id: string; n: number }[])));
+  // The same item can sit in several shards: add them up before writing.
+  const totals = new Map<string, { type: string; id: string; n: number }>();
+  for (const rows of taken)
+    for (const r of rows) {
+      if (!(VIEW_TYPES as readonly string[]).includes(r.type) || !(r.n > 0)) continue;
+      const k = `${r.type}:${r.id}`;
+      const cur = totals.get(k);
+      if (cur) cur.n += Number(r.n);
+      else totals.set(k, { type: r.type, id: r.id, n: Number(r.n) });
+    }
+  const rows = [...totals.values()];
   try {
     for (const type of VIEW_TYPES) {
       const mine = rows.filter((r) => r.type === type);
@@ -110,9 +139,11 @@ export async function flushViews(): Promise<number> {
       await db.execute(sql`update ${table} x set ${column} = x.${column} + v.n from (values ${values}) as v(id, n) where x.id = v.id`);
     }
   } catch (err) {
-    await buffer.giveBack(rows);
+    // Give every shard back exactly what it handed over.
+    await Promise.all(shards.map((b, i) => (taken[i]!.length ? b.giveBack(taken[i]!).catch(() => {}) : null)));
     throw err;
   }
-  await buffer.purge(viewDay(Date.now() - 2 * 24 * 60 * 60 * 1000));
+  const before = viewDay(Date.now() - 2 * 24 * 60 * 60 * 1000);
+  await Promise.all(shards.map((b) => b.purge(before).catch(() => {})));
   return rows.length;
 }

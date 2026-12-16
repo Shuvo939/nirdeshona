@@ -475,13 +475,19 @@ export class ExamAttempt extends DurableObject {
       const response = p.response !== undefined && !locked ? (p.response === null ? null : JSON.stringify(p.response)) : (old?.response ?? null);
       const time = Math.max(old?.time_ms ?? 0, typeof p.timeSpentMs === "number" ? Math.min(Math.round(p.timeSpentMs), cap) : 0);
       const flagged = typeof p.flagged === "boolean" ? (p.flagged ? 1 : 0) : (old?.flagged ?? 0);
+      const savedAt = p.response !== undefined && !locked ? now : (old?.saved_at ?? null);
+      // Nothing changed (a resend after a lost reply, or only a smaller time): no write at all.
+      if (old && old.response === response && old.time_ms === time && old.flagged === flagged) continue;
+      // An upsert updates the row in place: one row written (billed), where "insert or replace"
+      // deletes and re-inserts it.
       this.sql.exec(
-        "insert or replace into answers (qid, response, time_ms, flagged, saved_at) values (?, ?, ?, ?, ?)",
+        "insert into answers (qid, response, time_ms, flagged, saved_at) values (?, ?, ?, ?, ?) " +
+          "on conflict (qid) do update set response = excluded.response, time_ms = excluded.time_ms, flagged = excluded.flagged, saved_at = excluded.saved_at",
         p.questionId,
         response,
         time,
         flagged,
-        p.response !== undefined && !locked ? now : (old?.saved_at ?? null),
+        savedAt,
       );
     }
     return { ok: true, savedAt: now };
