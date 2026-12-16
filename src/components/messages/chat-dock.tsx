@@ -5,6 +5,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 
 import { useAccount } from "@/components/account/account-provider";
+import { accountKey } from "@/lib/account-storage";
 import { useLiveEvent } from "@/components/live/live-provider";
 import Link from "@/components/ui/link";
 import { UserAvatar } from "@/components/ui/user-avatar";
@@ -39,7 +40,8 @@ export const useChat = () => useContext(ChatCtx);
 const MAX_WINDOWS = 2; // open windows on a computer
 const MAX_HEADS = 4; // bubbles shown before "+N"
 const WIDE = "(min-width: 768px)";
-const STORE = "nd.chat.heads.v1";
+/** Per account: two people sharing a browser never see each other's bubbles. */
+const STORE = "nd.chat.heads.v2";
 
 function useWide() {
   const [wide, setWide] = useState(false);
@@ -59,7 +61,9 @@ export function ChatDock({ locale, L, children }: { locale: Locale; L: L; childr
   const pathname = usePathname() ?? "";
   const onPage = pathname.startsWith(`/${locale}/messages`);
   // The help centre is its own space with its own support agent: no chat bubbles or popups there.
-  const quiet = pathname.startsWith(`/${locale}/help`) || pathname.startsWith(`/${locale}/docs`);
+  // A running exam is also quiet: no bubbles over its bottom bar (the exam's own palette and submit).
+  const inExam = /\/exams\/attempt\/|\/learn\/[^/]+\/quiz\//.test(pathname);
+  const quiet = pathname.startsWith(`/${locale}/help`) || pathname.startsWith(`/${locale}/docs`) || inExam;
   const wide = useWide();
   const [listOpen, setListOpen] = useState(false);
   const [items, setItems] = useState<ChatItem[] | null>(null);
@@ -72,29 +76,51 @@ export function ChatDock({ locale, L, children }: { locale: Locale; L: L; childr
   const [closingAll, setClosingAll] = useState(false); // the next "back" closes the whole sheet
   const restored = useRef(false);
 
-  // Bubbles survive a reload (id, name, picture only).
+  // Bubbles survive a reload (id, name, picture only), per account.
+  const owner = useRef<string | null>(null);
   useEffect(() => {
-    if (!user) {
-      if (restored.current) queueMicrotask(() => setWins([]));
-      return;
+    const id = user?.id ?? null;
+    if (owner.current === id && restored.current) return;
+    // Signed out, or a different account: this person's bubbles only.
+    const switched = restored.current && owner.current !== id;
+    owner.current = id;
+    restored.current = !!id;
+    if (switched) {
+      queueMicrotask(() => {
+        setWins([]);
+        setItems(null);
+        setThreads({});
+        setSheetChat(null);
+        setListOpen(false);
+      });
     }
-    if (restored.current) return;
-    restored.current = true;
+    if (!id) return;
     try {
-      const saved = JSON.parse(localStorage.getItem(STORE) ?? "[]") as { id: string; name?: string; image?: string | null }[];
+      const saved = JSON.parse(localStorage.getItem(accountKey(STORE, id)) ?? "[]") as { id: string; name?: string; image?: string | null }[];
       if (Array.isArray(saved) && saved.length) queueMicrotask(() => setWins(saved.slice(0, 8).map((w) => ({ id: String(w.id), name: w.name, image: w.image ?? null, min: true }))));
+      localStorage.removeItem("nd.chat.heads.v1"); // the old key was shared by every account
     } catch {
       /* ignore */
     }
   }, [user]);
   useEffect(() => {
-    if (!restored.current) return;
+    if (!restored.current || !owner.current) return;
     try {
-      localStorage.setItem(STORE, JSON.stringify(wins.map((w) => ({ id: w.id, name: w.name, image: w.image ?? null }))));
+      localStorage.setItem(accountKey(STORE, owner.current), JSON.stringify(wins.map((w) => ({ id: w.id, name: w.name, image: w.image ?? null }))));
     } catch {
       /* private mode */
     }
   }, [wins]);
+
+  // Opening Sathi (from the list) closes the list and the phone sheet, so the two don't stack.
+  useEffect(() => {
+    const on = () => {
+      setListOpen(false);
+      setSheetChat(null);
+    };
+    window.addEventListener("nd:sathi", on);
+    return () => window.removeEventListener("nd:sathi", on);
+  }, []);
 
   const loadList = useCallback(async () => {
     const res = await fetch("/api/messages", { cache: "no-store" }).catch(() => null);

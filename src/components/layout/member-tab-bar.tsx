@@ -29,8 +29,8 @@ export function MemberTabBar({ locale, labels }: { locale: string; labels: Label
   const tabs = user ? MEMBER : GUEST;
   return (
     <>
-      <div aria-hidden className="h-[calc(3.75rem+env(safe-area-inset-bottom))] md:hidden" />
-      <nav aria-label={labels.home} className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-background/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-md print:hidden md:hidden">
+      <div aria-hidden data-tabbar className="h-[calc(3.75rem+env(safe-area-inset-bottom))] md:hidden" />
+      <nav data-tabbar aria-label={labels.home} className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-background/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-md print:hidden md:hidden">
         <div className={cn("mx-auto grid h-[3.75rem] max-w-md", user ? "grid-cols-5" : "grid-cols-4")}>
           {tabs.map((t) => {
             const on = t.match(path);

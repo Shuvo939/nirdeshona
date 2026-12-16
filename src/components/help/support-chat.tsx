@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowUp, ChevronRight, LifeBuoy, Loader2, LogIn, RotateCcw, Send } from "lucide-react";
+import { ArrowUp, ChevronRight, LifeBuoy, Loader2, LogIn, Maximize2, Minus, RotateCcw, Send, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import ReactMarkdown from "react-markdown";
 
@@ -32,7 +32,22 @@ function Avatar({ name, small }: { name: string; small?: boolean }) {
  * The help centre's chat with Sathi (POST /api/help/agent). The conversation lives in this tab
  * (sessionStorage) and is sent along only when the reader passes the question to the team.
  */
-export function SupportChat({ locale, labels: L, initial }: { locale: "bn" | "en"; labels: A; initial?: string }) {
+export function SupportChat({
+  locale,
+  labels: L,
+  initial,
+  variant = "page",
+  onMinimize,
+  onClose,
+}: {
+  locale: "bn" | "en";
+  labels: A;
+  initial?: string;
+  /** "popup": fills its floating window (SathiDock), with minimise and close in the header. */
+  variant?: "page" | "popup";
+  onMinimize?: () => void;
+  onClose?: () => void;
+}) {
   const { user } = useAccount();
   const intro = user ? L.introUser.replace("{name}", user.name.split(" ")[0]) : L.intro;
   const [msgs, setMsgs] = useState<Msg[]>([]);
@@ -44,6 +59,7 @@ export function SupportChat({ locale, labels: L, initial }: { locale: "bn" | "en
   const started = useRef(false);
 
   // Restore this tab's conversation, then send a question passed in the link (?q=).
+  // The page and the popup share it, so a chat started in one continues in the other.
   useEffect(() => {
     if (started.current) return;
     started.current = true;
@@ -110,7 +126,12 @@ export function SupportChat({ locale, labels: L, initial }: { locale: "bn" | "en
   const lastQuestion = [...msgs].reverse().find((m) => m.from === "user")?.text ?? "";
 
   return (
-    <div className="mx-auto flex h-[calc(100dvh-4rem)] w-full max-w-3xl flex-col bg-card sm:my-4 sm:h-[calc(100dvh-6rem)] sm:rounded-3xl sm:shadow-soft">
+    <div
+      className={cn(
+        "flex w-full flex-col bg-card",
+        variant === "popup" ? "h-full" : "mx-auto h-[calc(100dvh-4rem)] max-w-3xl sm:my-4 sm:h-[calc(100dvh-6rem)] sm:rounded-3xl sm:shadow-soft",
+      )}
+    >
       {/* Who you're talking to */}
       <div className="flex items-center gap-3 border-b border-border px-4 py-3">
         <Avatar name={L.name} />
@@ -124,6 +145,23 @@ export function SupportChat({ locale, labels: L, initial }: { locale: "bn" | "en
           <button type="button" onClick={reset} title={L.newChat} aria-label={L.newChat} className="grid size-9 place-items-center rounded-full text-muted-foreground hover:bg-muted hover:text-foreground">
             <RotateCcw className="size-[18px]" />
           </button>
+        )}
+        {variant === "popup" && (
+          <>
+            <Link href={`/${locale}/help/ask`} onClick={onMinimize} title={L.fullPage} aria-label={L.fullPage} className="hidden size-9 place-items-center rounded-full text-muted-foreground hover:bg-muted hover:text-foreground sm:grid">
+              <Maximize2 className="size-[17px]" />
+            </Link>
+            {onMinimize && (
+              <button type="button" onClick={onMinimize} title={L.minimize} aria-label={L.minimize} className="grid size-9 place-items-center rounded-full text-muted-foreground hover:bg-muted hover:text-foreground">
+                <Minus className="size-[18px]" />
+              </button>
+            )}
+            {onClose && (
+              <button type="button" onClick={onClose} title={L.close} aria-label={L.close} className="grid size-9 place-items-center rounded-full text-muted-foreground hover:bg-muted hover:text-foreground">
+                <X className="size-[18px]" />
+              </button>
+            )}
+          </>
         )}
       </div>
 
@@ -187,7 +225,7 @@ export function SupportChat({ locale, labels: L, initial }: { locale: "bn" | "en
       )}
       {msgs.length === 0 && !busy && (
         <div className="flex flex-wrap gap-2 px-3 pb-2 sm:px-5">
-          {(locale === "bn" ? ["পাসওয়ার্ড ভুলে গেছি", "প্রো প্ল্যানের দাম কত?", "আমার রেজাল্ট", "টিউটর খুঁজব কীভাবে?", "ইন্টারনেট ছাড়া পড়া যায়?"] : ["I forgot my password", "How much is Pro?", "My results", "How do I find a tutor?", "Can I read offline?"]).map((s) => (
+          {(locale === "bn" ? ["আমার রেজাল্ট", "পড়ার টিপস দাও", "পাসওয়ার্ড ভুলে গেছি", "প্রো প্ল্যানের দাম কত?", "একটা জোকস বলো", "একটা ধাঁধা দাও"] : ["My results", "Study tips", "I forgot my password", "How much is Pro?", "Tell me a joke", "Give me a riddle"]).map((s) => (
             <button key={s} type="button" onClick={() => void send(s)} className="rounded-full border border-border bg-background px-3.5 py-1.5 text-sm font-medium transition hover:bg-muted">
               {s}
             </button>

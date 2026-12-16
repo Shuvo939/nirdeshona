@@ -4,12 +4,15 @@ import { Search, Settings } from "lucide-react";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 
+import { useAccount } from "@/components/account/account-provider";
 import { useLive, useLiveEvent } from "@/components/live/live-provider";
 import Link from "@/components/ui/link";
 import { UserAvatar } from "@/components/ui/user-avatar";
 import type { Locale } from "@/lib/i18n/config";
 import type { Dict } from "@/lib/i18n/dict";
 import { cn } from "@/lib/utils";
+
+import { openSathi } from "@/components/help/sathi-dock";
 
 import { PushPrompt } from "./push-prompt";
 import { shortTime } from "./time";
@@ -48,6 +51,7 @@ export function ChatList({
   const refresh = onRefresh ?? router.refresh;
   const pathname = usePathname();
   const { connected } = useLive();
+  const { user: me } = useAccount();
   const [items, setItems] = useState(initial);
   const [q, setQ] = useState("");
   const [typing, setTyping] = useState<Record<string, boolean>>({});
@@ -130,8 +134,23 @@ export function ChatList({
         <Search className="size-4 shrink-0 text-muted-foreground" />
         <input value={q} onChange={(e) => setQ(e.target.value)} placeholder={L.search} aria-label={L.search} className="min-w-0 flex-1 bg-transparent text-sm outline-none" />
       </label>
-      <PushPrompt L={L.push} />
+      <PushPrompt L={L.push} userId={me?.id ?? null} />
       <ul className="nd-scroll-thin min-h-0 flex-1 overflow-y-auto px-2 pb-3">
+        {!q.trim() && (
+          <li>
+            {/* Sathi is always first: help, study questions or a chat, from wherever the list is. */}
+            <button type="button" onClick={() => openSathi()} className="flex w-full items-center gap-3 rounded-2xl px-2.5 py-2.5 text-left transition hover:bg-muted">
+              <span aria-hidden className="relative grid size-12 shrink-0 place-items-center rounded-full bg-primary text-base font-bold text-primary-foreground">
+                {L.sathiName.slice(0, 1)}
+                <span className="absolute bottom-0 right-0 size-3 rounded-full border-2 border-card bg-success" />
+              </span>
+              <span className="min-w-0 flex-1">
+                <span className="block truncate text-[15px] font-semibold">{L.sathiName}</span>
+                <span className="mt-0.5 block truncate text-sm text-muted-foreground">{L.sathiSub}</span>
+              </span>
+            </button>
+          </li>
+        )}
         {shown.map((c) => {
           const isTyping = !!typing[c.id];
           const rowClass = cn("flex w-full items-center gap-3 rounded-2xl px-2.5 py-2.5 text-left transition hover:bg-muted", open === c.id && "bg-muted");

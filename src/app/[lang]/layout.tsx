@@ -5,6 +5,7 @@ import "../globals.css";
 
 import { AccountProvider } from "@/components/account/account-provider";
 import { LiveProvider } from "@/components/live/live-provider";
+import { SathiDock } from "@/components/help/sathi-dock";
 import { ChatDock } from "@/components/messages/chat-dock";
 import { LoginDialog } from "@/components/auth/login-dialog";
 import { ModerationLabels } from "@/components/moderation/text-hint";
@@ -63,6 +64,7 @@ export default async function LocaleLayout({ children, params }: LayoutProps<"/[
                 {children}
               </ChatDock>
             </ModerationLabels>
+            <SathiDock locale={lang} labels={getDict(lang).help.agent} />
             <LoginDialog locale={lang} t={getDict(lang).auth} />
             <ReportDialog labels={getDict(lang).report} />
           </LiveProvider>

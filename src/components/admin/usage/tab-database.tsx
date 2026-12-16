@@ -6,18 +6,21 @@ import { neonBillOf } from "@/lib/admin/bill";
 import { NEON } from "@/lib/admin/pricing";
 import { appUsage, neonUsage } from "@/lib/admin/usage";
 import { archiveCounts, getArchiveSettings, lastArchiveRun } from "@/lib/exam/archive";
+import { getKeepAwake } from "@/lib/ops/keep-awake";
 import { describeDays } from "@/lib/exam/archive-core";
 
 import { Bars, bytes, Card, CostTable, Meter, nf, PLAN_LABEL, Stat, State, usd, when } from "./parts";
 
 /** Database: Neon plan, usage and bill, manual size controls, what's inside Postgres. */
 export async function DatabaseTab() {
-  const [neon, app, archive] = await Promise.all([
+  const [neon, app, archive, keep] = await Promise.all([
     neonUsage(),
     appUsage(),
     Promise.all([getArchiveSettings(), archiveCounts(), lastArchiveRun()]).catch(() => null),
+    getKeepAwake().catch(() => null),
   ]);
   const now = new Date();
+  const keepAwake = keep && new Date(keep.until).getTime() > now.getTime() ? { endpointId: keep.endpointId, until: keep.until } : null;
   const day = now.getUTCDate();
   const daysInMonth = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() + 1, 0)).getUTCDate();
   const neonBill = neon.ok ? neonBillOf(neon.data, now) : null;
@@ -37,6 +40,7 @@ export async function DatabaseTab() {
           <ComputeControls
             computes={neon.data.computes.map(({ id, branch, minCu, maxCu, suspendSeconds }) => ({ id, branch, minCu, maxCu, suspendSeconds }))}
             cuHourPrice={neon.data.plan.id === "scale" ? NEON.scale.cuHour : NEON.launch.cuHour}
+            keepAwake={keepAwake}
           />
         ) : (
           <p className="text-sm text-muted-foreground">Connect Neon (NEON_API_KEY) to change the database size here.</p>

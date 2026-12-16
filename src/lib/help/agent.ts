@@ -11,6 +11,7 @@ import { activePlan, listPlans } from "@/lib/plans";
 import { search as siteSearch } from "@/lib/search";
 
 import { bestPassage, detectLang, isFollowUp, localiseLinks, meaningfulTerms, pick, smallTalk, stripPersonal, taka, type Lang } from "./agent-core";
+import { chatIntent, chatReply, vary } from "./chat";
 import { publishedHelp } from "./index";
 import { KB, type KbEntry } from "./kb";
 import { intentOf, normalize, search, terms, type HelpDoc } from "./search";
@@ -35,7 +36,7 @@ export type AgentReply = {
   handoff?: boolean;
   /** Ask the reader to sign in for this (the chat shows a login button). */
   login?: boolean;
-  source: "smalltalk" | "handoff" | "account" | "data" | "kb" | "help" | "site" | "ai" | "fallback";
+  source: "smalltalk" | "chat" | "handoff" | "account" | "data" | "kb" | "help" | "site" | "ai" | "fallback";
 };
 
 export const AGENT_NAME = { bn: "সাথী", en: "Sathi" } as const;
@@ -52,11 +53,17 @@ const SUGGEST: Record<Lang, string[]> = {
 
 const L = {
   bn: {
-    greeting: ["আসসালামু আলাইকুম! আমি সাথী, নির্দেশনার সহায়তা থেকে। কী নিয়ে সাহায্য লাগবে বলুন — অ্যাকাউন্ট, পরীক্ষা, কোর্স, প্ল্যান, যেকোনো কিছু।", "হ্যালো! আমি সাথী। নির্দেশনা ব্যবহার করতে গিয়ে কোথাও আটকে গেলে বলুন, একসাথে ঠিক করে ফেলি।"],
-    thanks: ["আপনাকেও ধন্যবাদ! আর কিছু লাগলে এখানেই লিখবেন।", "খুশি হলাম কাজে লাগাতে পেরে। আর কোনো প্রশ্ন আছে?"],
-    bye: ["ভালো থাকবেন! দরকার হলে যেকোনো সময় এখানে চলে আসবেন।", "আল্লাহ হাফেজ! পড়াশোনা ভালো চলুক।"],
-    how: ["ভালো আছি, জিজ্ঞেস করার জন্য ধন্যবাদ! আপনাকে কীভাবে সাহায্য করতে পারি?"],
-    ok: ["আচ্ছা। আর কিছু জানতে চাইলে বলুন।", "ঠিক আছে! অন্য কোনো বিষয়ে সাহায্য লাগবে?"],
+    greeting: [
+      "আসসালামু আলাইকুম! আমি সাথী, নির্দেশনার সহায়তা থেকে। কী নিয়ে সাহায্য লাগবে বলুন — অ্যাকাউন্ট, পরীক্ষা, কোর্স, প্ল্যান, যেকোনো কিছু।",
+      "হ্যালো! আমি সাথী। নির্দেশনা ব্যবহার করতে গিয়ে কোথাও আটকে গেলে বলুন, একসাথে ঠিক করে ফেলি।",
+      "ওয়ালাইকুম আসসালাম! কেমন আছেন? পড়াশোনা, পরীক্ষা নাকি একটু গল্প — কী দিয়ে শুরু করব? 😊",
+      "হাই! সাথী হাজির। আজ কী নিয়ে কথা বলবেন — কোনো প্রশ্ন, পড়ার টিপস, নাকি একটা জোকস? 😄",
+      "স্বাগতম! আপনার পড়াশোনার সঙ্গী সাথী এখানে। যা জানতে চান, নিঃসংকোচে লিখুন।",
+    ],
+    thanks: ["আপনাকেও ধন্যবাদ! আর কিছু লাগলে এখানেই লিখবেন।", "খুশি হলাম কাজে লাগাতে পেরে। আর কোনো প্রশ্ন আছে?", "আপনার উপকারে আসতে পেরে ভালো লাগল! 😊", "যেকোনো সময়! পড়াশোনা ভালো চলুক। 📚"],
+    bye: ["ভালো থাকবেন! দরকার হলে যেকোনো সময় এখানে চলে আসবেন।", "আল্লাহ হাফেজ! পড়াশোনা ভালো চলুক।", "আবার কথা হবে! নিজের যত্ন নেবেন। 🌸", "বিদায়! পরের পরীক্ষায় দারুণ কিছু করুন। 💪"],
+    how: ["ভালো আছি, জিজ্ঞেস করার জন্য ধন্যবাদ! আপনি কেমন আছেন? কীভাবে সাহায্য করতে পারি?", "আলহামদুলিল্লাহ, ভালো! আজ আপনার দিন কেমন যাচ্ছে? 😊", "দারুণ আছি — আপনার সাথে কথা বলে আরও ভালো লাগছে! পড়াশোনা কেমন চলছে?"],
+    ok: ["আচ্ছা। আর কিছু জানতে চাইলে বলুন।", "ঠিক আছে! অন্য কোনো বিষয়ে সাহায্য লাগবে?", "জি, বুঝেছি। আর কিছু?", "ঠিক আছে! আমি এখানেই আছি। 😊"],
     who: "আমি সাথী — নির্দেশনার সহায়তা সহকারী। অ্যাকাউন্ট, পরীক্ষা, কোর্স, সার্টিফিকেট, প্ল্যান, টিউটর, টুলস — সাইটের যেকোনো কিছু নিয়ে প্রশ্ন করতে পারেন। যা আমি সমাধান করতে পারব না, তা আমাদের দলের কাছে পৌঁছে দেব।",
     bot: "আমি সাথী, নির্দেশনার স্বয়ংক্রিয় সহায়তা সহকারী — মানুষ নই, তবে নির্দেশনার সব নিয়ম আর আপনার অ্যাকাউন্টের তথ্য দেখে উত্তর দিতে পারি। মানুষের সাথে কথা বলতে চাইলে বলুন, আপনার প্রশ্নটি আমাদের দলের কাছে পাঠিয়ে দেব।",
     upset: "দুঃখিত, ঝামেলায় পড়েছেন বুঝতে পারছি। ঠিক কী হচ্ছে একটু খুলে বলবেন? (কোন পেজে, কী করতে গিয়ে, কী দেখাচ্ছে) — আমি এখনই দেখছি। চাইলে সরাসরি আমাদের দলের কাছেও পাঠাতে পারি।",
@@ -86,11 +93,16 @@ const L = {
     count: (n: number, u: string) => `${n.toLocaleString("bn-BD")} ${u}`,
   },
   en: {
-    greeting: ["Hi! I'm Sathi from Nirdeshona support. What can I help with — your account, exams, courses, plans, anything.", "Hello! I'm Sathi. Stuck somewhere on Nirdeshona? Tell me and we'll sort it out."],
-    thanks: ["You're welcome! Write here any time you need something.", "Glad that helped. Anything else?"],
-    bye: ["Take care! Come back here whenever you need help.", "Bye for now — good luck with your studies!"],
-    how: ["I'm doing well, thanks for asking! How can I help you?"],
-    ok: ["Alright. Ask me anything else you need.", "Okay! Anything else I can help with?"],
+    greeting: [
+      "Hi! I'm Sathi from Nirdeshona support. What can I help with — your account, exams, courses, plans, anything.",
+      "Hello! I'm Sathi. Stuck somewhere on Nirdeshona? Tell me and we'll sort it out.",
+      "Hey there! Study question, exam help or just a chat — where shall we start? 😊",
+      "Hi! Sathi here, your study buddy. Ask me anything.",
+    ],
+    thanks: ["You're welcome! Write here any time you need something.", "Glad that helped. Anything else?", "Any time! Good luck with your studies. 📚"],
+    bye: ["Take care! Come back here whenever you need help.", "Bye for now — good luck with your studies!", "See you! Look after yourself. 🌸"],
+    how: ["I'm doing well, thanks for asking! How are you? How can I help?", "Great, thanks! How's your day going? 😊"],
+    ok: ["Alright. Ask me anything else you need.", "Okay! Anything else I can help with?", "Got it. I'm right here. 😊"],
     who: "I'm Sathi, Nirdeshona's support assistant. Ask me about your account, exams, courses, certificates, plans, tutors, tools — anything on the site. What I can't solve, I'll pass to our team.",
     bot: "I'm Sathi, Nirdeshona's automated support assistant — not a person, but I can look at Nirdeshona's rules and your own account to answer. If you'd rather talk to a person, say so and I'll pass your question to our team.",
     upset: "Sorry you're having trouble. Could you tell me a little more — which page, what you were trying to do, and what you see? I'll look right away. I can also send it straight to our team.",
@@ -315,6 +327,42 @@ async function aiAnswer(message: string, lang: Lang, context: Doc[]): Promise<st
   }
 }
 
+/**
+ * Sathi as a study companion when nothing on the site answers: general knowledge and friendly
+ * conversation, short and warm, varied (higher temperature). Never states Nirdeshona facts (prices,
+ * rules, dates) — those come only from the site's own data above. Personal details removed; the
+ * same daily AI cap as every support answer.
+ */
+async function aiChat(message: string, lang: Lang, history: AgentTurn[]): Promise<string | null> {
+  if (configuredProviders().length === 0) return null;
+  const words = message.trim().split(/\s+/).length;
+  if (words < 2) return null;
+  const recent = history
+    .slice(-6)
+    .map((h) => `${h.role === "user" ? "Student" : "Sathi"}: ${stripPersonal(h.text).slice(0, 300)}`)
+    .join("\n");
+  const system = [
+    `You are Sathi, a warm, cheerful study companion on Nirdeshona, a Bangladeshi learning site for school, college, admission and job-exam students.`,
+    `Reply in ${lang === "bn" ? "natural, friendly Bangla (চলিত ভাষা)" : "clear, friendly English"}, in at most 110 words of Markdown. Vary your wording; a light emoji is fine.`,
+    `You may explain study topics (science, maths, languages, Bangladesh, general knowledge) simply and correctly, and chat kindly about everyday things.`,
+    `Never state facts about Nirdeshona itself (prices, plans, rules, dates, features) — say the support chat can check those. Never claim to be human.`,
+    `Don't ask for personal details. Refuse anything harmful, sexual or hateful politely. If the student seems in distress, be caring and suggest talking to someone they trust or calling 999 in an emergency.`,
+    `If you are not sure of a fact, say so instead of guessing.`,
+    `Reply as JSON: {"answer": string}.`,
+    recent ? `RECENT CHAT:\n${recent}` : "",
+  ]
+    .filter(Boolean)
+    .join("\n");
+  try {
+    const r = await completeJson({ system, user: stripPersonal(message).slice(0, 500), maxOutputTokens: 450, temperature: 0.85, feature: "support" });
+    const parsed = JSON.parse(r.text.replace(/^```(?:json)?|```$/g, "").trim()) as { answer?: string };
+    return parsed.answer && parsed.answer.trim().length > 4 ? parsed.answer.trim() : null;
+  } catch (err) {
+    if (!(err instanceof AiBudgetError)) console.warn("[help agent] chat", err instanceof Error ? err.message : err);
+    return null;
+  }
+}
+
 /* -------------------------------------------------------------- main */
 
 export async function agentReply(input: { message: string; history: AgentTurn[]; uiLocale: Lang; viewer: Viewer }): Promise<AgentReply> {
@@ -325,16 +373,21 @@ export async function agentReply(input: { message: string; history: AgentTurn[];
   const T = L[lang];
   const seed = normalize(message);
 
+  // 0. Everyday talk (feelings come first, before anything else): jokes, tips, nerves, the time, a sum.
+  const ci = chatIntent(message);
+  if (ci === "care" || ci === "sad" || ci === "stress") return { lang, ...chatReply(ci, message, lang), source: "chat" };
+
   // 1. Small talk and asking for a person.
   const st = smallTalk(message);
-  if (st === "greeting") return { lang, text: pick(seed, T.greeting), suggestions: SUGGEST[lang], source: "smalltalk" };
-  if (st === "thanks") return { lang, text: pick(seed, T.thanks), suggestions: [], source: "smalltalk" };
-  if (st === "bye") return { lang, text: pick(seed, T.bye), suggestions: [], source: "smalltalk" };
-  if (st === "how_are_you") return { lang, text: pick(seed, T.how), suggestions: SUGGEST[lang], source: "smalltalk" };
+  if (st === "greeting") return { lang, text: vary(T.greeting, seed), suggestions: SUGGEST[lang], source: "smalltalk" };
+  if (st === "thanks") return { lang, text: vary(T.thanks, seed), suggestions: [], source: "smalltalk" };
+  if (st === "bye") return { lang, text: vary(T.bye, seed), suggestions: [], source: "smalltalk" };
+  if (st === "how_are_you") return { lang, text: vary(T.how, seed), suggestions: SUGGEST[lang], source: "smalltalk" };
   if (st === "who") return { lang, text: T.who, suggestions: SUGGEST[lang], source: "smalltalk" };
   if (st === "bot") return { lang, text: T.bot, suggestions: [lang === "bn" ? "মানুষের সাথে কথা বলতে চাই" : "Talk to a person"], source: "smalltalk" };
-  if (st === "ok") return { lang, text: pick(seed, T.ok), suggestions: SUGGEST[lang].slice(0, 3), source: "smalltalk" };
+  if (st === "ok") return { lang, text: vary(T.ok, seed), suggestions: SUGGEST[lang].slice(0, 3), source: "smalltalk" };
   if (HUMAN.test(seed) || intentOf(message) === "contact") return { lang, text: T.handoff, handoff: true, suggestions: [], source: "handoff" };
+  if (ci) return { lang, ...chatReply(ci, message, lang), source: "chat" };
 
   // 2. The reader's own account, then live site data.
   const acc = accountKind(message);
@@ -375,6 +428,13 @@ export async function agentReply(input: { message: string; history: AgentTurn[];
       await log(lang, message, 1);
       return { lang, text: localiseLinks(ai, lang), suggestions: hits.slice(0, 2).map((h) => h.doc.title), source: "ai" };
     }
+  }
+  // 6. A friendly general answer (study questions, everyday chat): the AI as a study companion,
+  //    never as a source of site facts, with the last few turns for context.
+  const chat = await aiChat(message, lang, history);
+  if (chat) {
+    await log(lang, message, 1);
+    return { lang, text: localiseLinks(chat, lang), suggestions: lang === "bn" ? ["আরও সহজ করে বলো", "একটা উদাহরণ দাও", "পড়ার টিপস"] : ["Explain it more simply", "Give an example", "Study tips"], source: "ai" };
   }
   await log(lang, message, 0);
   return { lang, text: T.unsure, handoff: true, suggestions: SUGGEST[lang].slice(0, 3), source: "fallback" };

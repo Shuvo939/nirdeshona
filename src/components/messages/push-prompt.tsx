@@ -63,19 +63,21 @@ function usePermission(): [State | null, (s: State) => void] {
  * The card above the conversation list: asks once (until "Later"); when permission was already
  * given, quietly makes sure this browser's subscription is saved.
  */
-export function PushPrompt({ L }: { L: L }) {
+export function PushPrompt({ L, userId }: { L: L; userId?: string | null }) {
   const [state, setState] = usePermission();
   const [hidden, setHidden] = useState(true);
   const [busy, setBusy] = useState(false);
 
   useEffect(() => {
-    if (state === "granted" && !sessionStorage.getItem("nd.push.synced")) {
-      sessionStorage.setItem("nd.push.synced", "1");
+    // Per account: after someone else signs in here, this browser's subscription moves to them.
+    const synced = `nd.push.synced:${userId ?? "?"}`;
+    if (state === "granted" && userId && !sessionStorage.getItem(synced)) {
+      sessionStorage.setItem(synced, "1");
       void enablePush().catch(() => {});
     }
     if (state === "default" || (state === "unsupported" && iosBrowser()))
       queueMicrotask(() => setHidden(Number(localStorage.getItem("nd.push.later") || 0) > Date.now()));
-  }, [state]);
+  }, [state, userId]);
 
   const later = () => {
     localStorage.setItem("nd.push.later", String(Date.now() + 7 * 86_400_000));

@@ -1,0 +1,223 @@
+"use client";
+
+import { X } from "lucide-react";
+import { usePathname } from "next/navigation";
+import { useCallback, useEffect, useRef, useState } from "react";
+
+import type { Locale } from "@/lib/i18n/config";
+import type { Dict } from "@/lib/i18n/dict";
+import { cn } from "@/lib/utils";
+
+import { SupportChat } from "./support-chat";
+
+type A = Dict["help"]["agent"];
+
+/** Open Sathi's popup from anywhere (chat list, a docs page button): `openSathi("optional question")`. */
+export function openSathi(question?: string) {
+  window.dispatchEvent(new CustomEvent("nd:sathi", { detail: { question } }));
+}
+
+const POS = "nd.sathi.pos";
+const HIDDEN = "nd.sathi.hidden";
+const SIZE = 56;
+const MARGIN = 12;
+
+type Pos = { x: number; y: number };
+
+/**
+ * Sathi as a Messenger-style chat head: a round bubble you can drag anywhere (it settles on the
+ * nearest side), tap to open the chat window, drag onto the X to close. Desktop: a window bottom-right;
+ * phones: a full-screen sheet. The help centre and the docs always show the bubble; elsewhere it appears
+ * once Sathi was opened (from the chat list), so the site isn't crowded. Hidden on /help/ask (the full
+ * page) and during an exam.
+ */
+export function SathiDock({ locale, labels: L }: { locale: Locale; labels: A }) {
+  const pathname = usePathname() ?? "";
+  const home = pathname.startsWith(`/${locale}/help`) || pathname.startsWith(`/${locale}/docs`);
+  const off = pathname.startsWith(`/${locale}/help/ask`) || /\/exams\/attempt\/|\/learn\/[^/]+\/quiz\/|\/admin(\/|$)|\/embed\//.test(pathname);
+  const [open, setOpen] = useState(false);
+  const [question, setQuestion] = useState<string | undefined>(undefined);
+  const [summoned, setSummoned] = useState(false); // opened at least once in this tab (shows the bubble everywhere)
+  const [hidden, setHidden] = useState(true); // closed by the reader for this tab
+  const [pos, setPos] = useState<Pos | null>(null);
+  const [drag, setDrag] = useState<{ dx: number; dy: number; moved: boolean; overClose: boolean } | null>(null);
+  const bubble = useRef<HTMLButtonElement>(null);
+
+  // Restore position and the "closed" choice (this tab only).
+  useEffect(() => {
+    try {
+      const p = JSON.parse(localStorage.getItem(POS) ?? "null") as Pos | null;
+      const h = sessionStorage.getItem(HIDDEN) === "1";
+      const s = sessionStorage.getItem("nd.sathi.summoned") === "1";
+      queueMicrotask(() => {
+        if (p && Number.isFinite(p.x) && Number.isFinite(p.y)) setPos(clamp(p));
+        setHidden(h);
+        setSummoned(s);
+      });
+    } catch {
+      queueMicrotask(() => setHidden(false));
+    }
+  }, []);
+
+  // Open requests from anywhere.
+  useEffect(() => {
+    const on = (e: Event) => {
+      const q = (e as CustomEvent<{ question?: string }>).detail?.question;
+      setQuestion(q);
+      setOpen(true);
+      setHidden(false);
+      setSummoned(true);
+      try {
+        sessionStorage.removeItem(HIDDEN);
+        sessionStorage.setItem("nd.sathi.summoned", "1");
+      } catch {}
+    };
+    window.addEventListener("nd:sathi", on);
+    return () => window.removeEventListener("nd:sathi", on);
+  }, []);
+
+  // Keep the bubble on screen when the window is resized or the phone rotates.
+  useEffect(() => {
+    const on = () => setPos((p) => (p ? clamp(p) : p));
+    window.addEventListener("resize", on);
+    return () => window.removeEventListener("resize", on);
+  }, []);
+
+  // Esc closes the window (back to the bubble).
+  useEffect(() => {
+    if (!open) return;
+    const on = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
+    window.addEventListener("keydown", on);
+    return () => window.removeEventListener("keydown", on);
+  }, [open]);
+
+  const close = useCallback(() => {
+    setOpen(false);
+    setHidden(true);
+    try {
+      sessionStorage.setItem(HIDDEN, "1");
+    } catch {}
+  }, []);
+
+  const onPointerDown = (e: React.PointerEvent<HTMLButtonElement>) => {
+    const r = bubble.current?.getBoundingClientRect();
+    if (!r) return;
+    e.currentTarget.setPointerCapture(e.pointerId);
+    setDrag({ dx: e.clientX - r.left, dy: e.clientY - r.top, moved: false, overClose: false });
+  };
+  const onPointerMove = (e: React.PointerEvent<HTMLButtonElement>) => {
+    if (!drag) return;
+    const next = { x: e.clientX - drag.dx, y: e.clientY - drag.dy };
+    const cur = pos ?? defaultPos();
+    const moved = drag.moved || Math.hypot(next.x - cur.x, next.y - cur.y) > 6;
+    if (!moved) return;
+    setPos(next);
+    setDrag({ ...drag, moved, overClose: nearClose(e.clientX, e.clientY) });
+  };
+  const onPointerUp = (e: React.PointerEvent<HTMLButtonElement>) => {
+    if (!drag) return;
+    const d = drag;
+    setDrag(null);
+    if (!d.moved) {
+      setOpen((o) => !o);
+      return;
+    }
+    if (nearClose(e.clientX, e.clientY)) {
+      setPos(null);
+      close();
+      return;
+    }
+    // Settle on the nearer side, like a chat head.
+    const p = pos ?? defaultPos();
+    const settled = clamp({ x: p.x + SIZE / 2 < window.innerWidth / 2 ? MARGIN : window.innerWidth - SIZE - MARGIN, y: p.y });
+    setPos(settled);
+    try {
+      localStorage.setItem(POS, JSON.stringify(settled));
+    } catch {}
+  };
+
+  if (off) return null;
+  const showBubble = !hidden && (home || summoned || open);
+  const p = pos ?? defaultPosSafe();
+
+  return (
+    <>
+      {open && (
+        <div
+          role="dialog"
+          aria-label={L.name}
+          className={cn(
+            "fixed z-[60] flex overflow-hidden bg-card shadow-float print:hidden",
+            // phones: a full sheet; larger screens: a window above the bubble's corner
+            "inset-0 sm:inset-auto sm:bottom-24 sm:right-5 sm:h-[min(640px,calc(100dvh-8rem))] sm:w-[400px] sm:rounded-3xl sm:border sm:border-border",
+          )}
+        >
+          <SupportChat key={question ?? "chat"} locale={locale} labels={L} initial={question} variant="popup" onMinimize={() => setOpen(false)} onClose={close} />
+        </div>
+      )}
+
+      {drag?.moved && (
+        <div aria-hidden className="pointer-events-none fixed inset-x-0 bottom-8 z-[61] flex flex-col items-center gap-2">
+          <span className={cn("grid size-14 place-items-center rounded-full border-2 bg-background/90 shadow-float transition", drag.overClose ? "scale-125 border-danger text-danger" : "border-border text-muted-foreground")}>
+            <X className="size-6" />
+          </span>
+          <span className="rounded-full bg-background/90 px-3 py-1 text-xs font-medium shadow-soft">{L.dropToClose}</span>
+        </div>
+      )}
+
+      {showBubble && !(open && isPhone()) && (
+        <button
+          ref={bubble}
+          type="button"
+          aria-label={open ? L.minimize : L.open}
+          title={L.open}
+          aria-expanded={open}
+          onPointerDown={onPointerDown}
+          onPointerMove={onPointerMove}
+          onPointerUp={onPointerUp}
+          onPointerCancel={() => setDrag(null)}
+          onKeyDown={(e) => {
+            if (e.key === "Enter" || e.key === " ") {
+              e.preventDefault();
+              setOpen((o) => !o);
+            }
+          }}
+          style={{ left: p.x, top: p.y, width: SIZE, height: SIZE, touchAction: "none" }}
+          className={cn(
+            "fixed z-[62] grid select-none place-items-center rounded-full bg-primary text-xl font-bold text-primary-foreground shadow-float ring-4 ring-background print:hidden",
+            drag?.moved ? "scale-110 cursor-grabbing" : "cursor-pointer transition-[left,top,transform] duration-200",
+          )}
+        >
+          {L.name.slice(0, 1)}
+          <span aria-hidden className="absolute bottom-1 right-1 size-3 rounded-full border-2 border-primary bg-success" />
+        </button>
+      )}
+    </>
+  );
+}
+
+function isPhone() {
+  return typeof window !== "undefined" && window.innerWidth < 640;
+}
+
+/** Bottom-right, above the phone tab bars. */
+function defaultPos(): Pos {
+  const w = typeof window === "undefined" ? 400 : window.innerWidth;
+  const h = typeof window === "undefined" ? 800 : window.innerHeight;
+  return { x: w - SIZE - MARGIN - 4, y: h - SIZE - (w < 768 ? 96 : 24) };
+}
+function defaultPosSafe(): Pos {
+  return clamp(defaultPos());
+}
+
+function clamp(p: Pos): Pos {
+  if (typeof window === "undefined") return p;
+  return {
+    x: Math.min(window.innerWidth - SIZE - MARGIN, Math.max(MARGIN, p.x)),
+    y: Math.min(window.innerHeight - SIZE - MARGIN, Math.max(MARGIN + 56, p.y)),
+  };
+}
+
+function nearClose(x: number, y: number) {
+  return Math.hypot(x - window.innerWidth / 2, y - (window.innerHeight - 60)) < 70;
+}

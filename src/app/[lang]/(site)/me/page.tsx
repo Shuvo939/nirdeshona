@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { eq } from "drizzle-orm";
+import { and, asc, eq } from "drizzle-orm";
 import {
   ArrowRight,
   Bookmark,
@@ -40,7 +40,10 @@ import { getSections, listArticles, listOpenExams } from "@/lib/content/queries"
 import { TINTS } from "@/lib/content/tint";
 import { myCourses } from "@/lib/courses";
 import { db } from "@/lib/db";
-import { levels, profiles } from "@/lib/db/schema";
+import { levels, profiles, subjects } from "@/lib/db/schema";
+import { listCourses } from "@/lib/courses";
+import { groupRank, GROUP_LEVELS, subjectForGroup } from "@/lib/syllabus/groups";
+import { CourseCard } from "@/components/course/course-card";
 import { listMyAttempts } from "@/lib/exam/view";
 import { listQuestions } from "@/lib/forum";
 import { formatNumber, isLocale, pick, type Locale } from "@/lib/i18n/config";
@@ -80,13 +83,32 @@ export default async function MemberHome(props: PageProps<"/[lang]/me">) {
   const teacher = roleAtLeast(user.role, "teacher");
   const interests = profile?.interests ?? [];
   const chosen = sections.filter((x) => x.kind === "knowledge" && (interests.length === 0 || interests.includes(x.slug))).slice(0, 4);
-  const [level] = profile?.levelSlug ? await db.select({ id: levels.id }).from(levels).where(eq(levels.slug, profile.levelSlug)) : [];
-  const [exams, live, reading] = await Promise.all([
+  const [level] = profile?.levelSlug
+    ? await db.select({ id: levels.id, nameBn: levels.nameBn, nameEn: levels.nameEn }).from(levels).where(eq(levels.slug, profile.levelSlug))
+    : [];
+  // The student's group (HSC humanities, SSC science…) decides which subjects, exams and courses come first.
+  const group = type === "student" && profile?.levelSlug && GROUP_LEVELS.test(profile.levelSlug) ? (profile.groupSlug ?? null) : null;
+  const [exams, live, reading, levelSubjects, levelCourses] = await Promise.all([
     listOpenExams(locale, { levelId: level?.id }),
     listOpenExams(locale, { mode: "live" }),
     Promise.all(chosen.map((x) => listArticles({ locale, sectionId: x.id, limit: 3 }).catch(() => []))),
+    level
+      ? db
+          .select({ id: subjects.id, slug: subjects.slug, nameBn: subjects.nameBn, nameEn: subjects.nameEn })
+          .from(subjects)
+          .where(and(eq(subjects.levelId, level.id), eq(subjects.hidden, false)))
+          .orderBy(asc(subjects.sort))
+          .catch(() => [])
+      : Promise.resolve([]),
+    level ? listCourses(locale, { levelId: level.id }, 6).catch(() => []) : Promise.resolve([]),
   ]);
-  const forYouExams = (exams.length ? exams : []).filter((e) => e.exam.mode !== "live").slice(0, 4);
+  const mySubjects = levelSubjects
+    .filter((x) => subjectForGroup(x.slug, group, profile?.levelSlug))
+    .sort((a, b) => groupRank(a.slug, group) - groupRank(b.slug, group));
+  const forYouExams = (exams.length ? exams : [])
+    .filter((e) => e.exam.mode !== "live" && subjectForGroup(e.subjectSlug, group, profile?.levelSlug))
+    .sort((a, b) => groupRank(a.subjectSlug, group) - groupRank(b.subjectSlug, group))
+    .slice(0, 4);
   const articles = reading
     .flat()
     .sort((a, b) => +new Date(b.publishedAt ?? 0) - +new Date(a.publishedAt ?? 0))
@@ -295,6 +317,80 @@ export default async function MemberHome(props: PageProps<"/[lang]/me">) {
       </Link>
     </div>
   );
+  // My study space: the student's level and group, their subjects (one tap to their exams) and courses.
+  const GROUP_NAME: Record<string, { bn: string; en: string }> = {
+    science: { bn: "বিজ্ঞান", en: "Science" },
+    commerce: { bn: "ব্যবসায় শিক্ষা", en: "Business studies" },
+    humanities: { bn: "মানবিক", en: "Humanities" },
+  };
+  const spaceBlock = level && type !== "teacher" && (
+    <section key="space" className={card}>
+      <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+        <div className="min-w-0">
+          <h2 className="text-lg font-semibold">{M.space.title}</h2>
+          <p className="mt-0.5 text-sm text-muted-foreground">
+            {pick(level, "name", locale)}
+            {group && GROUP_NAME[group] ? ` · ${GROUP_NAME[group][locale]}` : ""}
+          </p>
+        </div>
+        <Link href={editHref} className="shrink-0 text-sm font-semibold text-muted-foreground hover:text-foreground hover:underline">
+          {M.space.change}
+        </Link>
+      </div>
+      {mySubjects.length > 0 && (
+        <>
+          <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground">{M.space.subjects}</p>
+          <div className="mb-4 flex flex-wrap gap-2">
+            {mySubjects.map((x) => (
+              <Link
+                key={x.id}
+                href={`${href(locale, "/exams")}?level=${level.id}&subject=${x.id}`}
+                className="rounded-full border border-border bg-background px-3.5 py-1.5 text-sm font-medium transition hover:bg-muted"
+              >
+                {pick(x, "name", locale)}
+              </Link>
+            ))}
+          </div>
+        </>
+      )}
+      <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+        {(
+          [
+            [ClipboardCheck, M.space.exams, `/exams?level=${level.id}`],
+            [GraduationCap, M.space.courses, "/dashboard/courses"],
+            [Repeat, M.space.review, "/study/review"],
+            [Trophy, M.space.results, "/dashboard/results"],
+          ] as const
+        ).map(([Ico, label, to]) => (
+          <Link key={label} href={href(locale, to)} className="flex flex-col items-center gap-2 rounded-2xl bg-foreground/[0.04] px-2 py-3.5 text-center text-xs font-semibold transition hover:bg-foreground/[0.08] sm:text-sm">
+            <Ico className="size-5" />
+            {label}
+          </Link>
+        ))}
+      </div>
+    </section>
+  );
+  const levelSetup = !level && type === "student" && (
+    <Link key="level-setup" href={editHref} className="flex items-center gap-4 rounded-3xl bg-card p-4 shadow-soft transition hover:shadow-hover sm:p-5">
+      <span className="grid size-11 shrink-0 place-items-center rounded-2xl bg-primary text-primary-foreground">
+        <GraduationCap className="size-5" />
+      </span>
+      <span className="min-w-0 flex-1">
+        <span className="block font-semibold">{M.space.pickTitle}</span>
+        <span className="mt-0.5 block text-sm text-muted-foreground">{M.space.pickText}</span>
+      </span>
+    </Link>
+  );
+  const coursesBlock = levelCourses.length > 0 && (
+    <section key="courses">
+      {head(M.space.coursesForYou, "/courses", t.me.nav.courses)}
+      <div className="grid gap-3 sm:grid-cols-2">
+        {levelCourses.slice(0, 4).map((c) => (
+          <CourseCard key={c.id} c={c} locale={locale} />
+        ))}
+      </div>
+    </section>
+  );
   const examsBlock = forYouExams.length > 0 && (
     <section key="exams">
       {head(M.examsForYou, profile?.levelSlug ? `/exams?level=${level?.id ?? ""}` : "/exams", M.examsAll)}
@@ -346,7 +442,11 @@ export default async function MemberHome(props: PageProps<"/[lang]/me">) {
   );
   // Students see exams and practice first; readers see reading first; teachers their tools first.
   const blocks =
-    type === "general" ? [readingBlock, qodBlock, examsBlock] : type === "teacher" || teacher ? [teacherBlock, examsBlock, readingBlock, qodBlock] : [qodBlock, examsBlock, readingBlock];
+    type === "general"
+      ? [readingBlock, qodBlock, examsBlock]
+      : type === "teacher" || teacher
+        ? [teacherBlock, examsBlock, readingBlock, qodBlock]
+        : [spaceBlock, levelSetup, examsBlock, qodBlock, coursesBlock, readingBlock];
 
   return (
     <SideFrame left={left} right={right}>

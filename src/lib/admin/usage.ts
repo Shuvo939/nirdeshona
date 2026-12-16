@@ -385,6 +385,8 @@ export async function appUsage(): Promise<Source<AppUsage>> {
 export const CU_STEPS = [0.25, 0.5, 1, 2, 3, 4, 6, 8, 10, 12, 16] as const;
 /** Scale-to-zero delays offered (seconds; 0 = Neon's default of 5 minutes). */
 export const SUSPEND_STEPS = [0, 900, 3600] as const;
+/** Sleep delay: 0 = Neon's default (5 min), else 1 minute to 7 days (Neon's range). */
+export const isValidSuspend = (v: number) => Number.isInteger(v) && (v === 0 || (v >= 60 && v <= 604_800));
 
 /**
  * Change a compute's autoscaling range and sleep delay. Only computes of this site's Neon project
