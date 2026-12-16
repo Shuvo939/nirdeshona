@@ -24,7 +24,7 @@ On Resend's free plan the last part of each day's and month's quota is kept for 
 - **AI** — calls, tokens, latency and errors per provider (no prompt text is stored).
 - **E-mail and users** from the site's own data.
 - **Controls** — database compute size, presets (pick *Live exam* before a big live exam), and the autopilot (off / suggest / automatic) that sizes the database within your limits.
-- **Database** — the attempt archive (moves old answers to private storage, verified by checksum) and restore by id.
+- **Database** — the attempt archive (moves old answers to private storage, verified by checksum), how long practice and live attempts stay in the database before that (default 6 months and 1 year), and restore by id.
 
 > [!NOTE]
 > Cloudflare and Neon cards need read-only keys added as deploy secrets (see [Deployment](/docs/team/developers/deployment)). Without them they say "Not connected".

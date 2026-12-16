@@ -169,7 +169,7 @@ Workers (`next dev`, `next start`, tests) the same functions fall back to the da
    (started before this existed) is copied in from Postgres on first use (`hydrate`).
 3. **Submit** — the object closes (no more saves) and sends the attempt to the `nirdeshona-submit` queue; the page shows
    "preparing your result" and refreshes itself. If the browser is gone, the **alarm** closes the attempt at the deadline
-   and sends it. The consumer (`/api/internal/finalize`, up to 50 attempts per batch, 3 batches at a time) drains each
+   and sends it. The consumer (`/api/internal/finalize`, up to 50 attempts per batch, 10 batches at a time) drains each
    object, grades objective answers in memory (`lib/exam/grade-attempt.ts`) and writes the attempt in one transaction:
    claim `in_progress →` graded/grading, one `insert … on conflict` for all answers, grading jobs. Then the object deletes
    its storage. Repeats are harmless; the object re-sends every 10 min until it is written.
@@ -180,8 +180,8 @@ Workers (`next dev`, `next start`, tests) the same functions fall back to the da
 6. **Cron** — writes any attempt still in progress after its deadline (drains its object first), re-queues stuck jobs.
 
 ### Archive and backups (decision of 8 Dec 2026)
-- **Attempt archive** (`lib/exam/archive.ts`): answer rows of graded practice attempts older than 90 days and live attempts
-  older than 12 months move to the private R2 bucket as `attempts/<year>/<month>/<attempt id>.json` (answers + their grading
+- **Attempt archive** (`lib/exam/archive.ts`): answer rows of graded practice attempts older than 180 days and live attempts
+  older than 12 months (defaults; the super admin sets both, 30 days to 5 years, on Usage → Database) move to the private R2 bucket as `attempts/<year>/<month>/<attempt id>.json` (answers + their grading
   results and reviews). Order: write → read back → SHA-256 matches → only then delete the rows. `exam_attempts` keeps
   scores, layout and `archive_key` / `archive_sha256`; the result page reads archived answers from the verified file.
   Runs in the 3-hourly maintenance cron once a super admin turns it on (Usage → Database), which also has "run once" and
@@ -200,6 +200,17 @@ AI is the only real variable cost — ~10,000 written answers ≈ US$3–15 depe
 check current pricing). Rule-based grading keeps most answers free. Gemini's free tier may use content for training:
 send no personal data (we send only question, rubric and answer text).
 
+
+## Scale notes (17 Dec 2026)
+
+- `/api/exams/<id>/live` is the same for every viewer, so `sharedCached` (lib/edge.ts) keeps one copy per Cloudflare
+  location for 15 s for everyone, signed in or not; a burst inside one isolate runs once. Without it, 50,000 open exam
+  tabs polling every 20 s would send ~2,500 requests a second to the exam's one `ExamBoard` object.
+- Views go to 16 `ViewBuffer` shards (by visitor hash, so the once-a-day rule holds; shard 0 keeps the old "global" name).
+- `ExamAttempt.save` upserts each answer row in place and skips unchanged ones (fewer billed DO rows written).
+- Submit queue: 10 batches at a time. Workers Logs: 10% head sampling (status and error counts stay complete in Analytics Engine).
+- Autopilot: the CU ladder goes to 16 (Launch's maximum); above 8 CU the minimum rises with it, because Neon allows a
+  range of at most 8 CU. During a scheduled live exam's window it wakes a sleeping database through the Neon API.
 
 ## Edge layer (Workers Paid, Dec 2026)
 

@@ -27,6 +27,16 @@ describe("decide", () => {
     expect([d.minCu, d.maxCu]).toEqual([0.25, 1]);
   });
 
+  it("keeps the range inside Neon's 8 CU limit when going above 8 CU", () => {
+    const big = { ...set, ceilingCu: 16, baseMaxCu: 8, examMinCu: 0.5 };
+    const d = decide(
+      base({ compute: { id: "ep-x", branch: "production", state: "active", minCu: 0.25, maxCu: 8, suspendSeconds: 0 }, exams: [{ id: "e", startsAt: inMin(20), endsAt: null, durationMinutes: 30, expected: 20_000 }] }),
+      big,
+    );
+    expect(d.maxCu).toBe(16);
+    expect(d.maxCu - d.minCu).toBeLessThanOrEqual(8);
+  });
+
   it("warms up before a big live exam", () => {
     const d = decide(base({ exams: [{ id: "e", startsAt: inMin(30), endsAt: inMin(60), durationMinutes: 30, expected: 800 }] }), set);
     expect(d.change).toBe(true);

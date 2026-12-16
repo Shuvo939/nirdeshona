@@ -1,19 +1,21 @@
 import { z } from "zod";
 
 import { examLive, boardTop } from "@/lib/counters/exam-board";
-import { guestCached } from "@/lib/edge";
+import { sharedCached } from "@/lib/edge";
 import { getPaper } from "@/lib/exam/paper";
 import { json } from "@/lib/http";
 
 /**
  * Live numbers for an exam page: students writing now, submitted, and (when results are public)
  * the current top five. Answered by the exam's Durable Object and the per-isolate paper cache —
- * never by Postgres directly. Guests share one copy for 15 seconds.
+ * never by Postgres directly. Nothing in it is about the viewer, so everyone (signed in or not) shares one
+ * copy per Cloudflare location for 15 seconds: 50,000 open tabs no longer mean 2,500 requests a second
+ * to the exam's one Durable Object.
  */
 export async function GET(req: Request, ctx: RouteContext<"/api/exams/[examId]/live">) {
   const { examId: id } = await ctx.params;
   if (!z.uuid().safeParse(id).success) return json({ error: "not_found" }, 404);
-  return guestCached(req, 15, async () => {
+  return sharedCached(req, 15, async () => {
     const paper = await getPaper(id).catch(() => null);
     if (!paper || paper.exam.custom) return json({ error: "not_found" }, 404);
     const publishAt = paper.exam.resultPublishAt;

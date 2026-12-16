@@ -6,7 +6,8 @@ import { z } from "zod";
 import { CU_STEPS, SUSPEND_STEPS, updateNeonCompute } from "@/lib/admin/usage";
 import { applyPending, getAutopilot, holdAutopilot, runAutopilot, saveAutopilotSettings } from "@/lib/autopilot/run";
 import { logActivity } from "@/lib/audit";
-import { restoreAttempt, runArchive, setArchiveEnabled } from "@/lib/exam/archive";
+import { restoreAttempt, runArchive, setArchiveEnabled, setArchiveRetention } from "@/lib/exam/archive";
+import { RETENTION_MAX_DAYS, RETENTION_MIN_DAYS } from "@/lib/exam/archive-core";
 import { actionUser, type ActionState } from "@/lib/auth/action";
 
 /*
@@ -21,7 +22,8 @@ const Compute = z
     maxCu: z.number().refine((v) => (CU_STEPS as readonly number[]).includes(v)),
     suspendSeconds: z.number().refine((v) => (SUSPEND_STEPS as readonly number[]).includes(v)),
   })
-  .refine((d) => d.minCu <= d.maxCu, { message: "The minimum can't be above the maximum." });
+  .refine((d) => d.minCu <= d.maxCu, { message: "The minimum can't be above the maximum." })
+  .refine((d) => d.maxCu - d.minCu <= 8, { message: "Neon allows a range of at most 8 CU: raise the minimum for a maximum above 8." });
 
 /** Database compute size range and sleep delay. */
 export async function setDatabaseCompute(input: z.input<typeof Compute>): Promise<ActionState> {
@@ -101,6 +103,22 @@ export async function setAttemptArchive(enabled: boolean): Promise<ActionState> 
   const me = await actionUser("super_admin");
   await setArchiveEnabled(enabled === true);
   await logActivity(me.id, enabled ? "archive.enable" : "archive.disable", { type: "archive", id: "attempts" });
+  revalidatePath("/[lang]/admin/usage", "page");
+  return { ok: true };
+}
+
+const Retention = z.object({
+  practiceDays: z.number().int().min(RETENTION_MIN_DAYS).max(RETENTION_MAX_DAYS),
+  liveDays: z.number().int().min(RETENTION_MIN_DAYS).max(RETENTION_MAX_DAYS),
+});
+
+/** How many days practice and live attempt details stay in the database before the archive moves them to R2. */
+export async function setAttemptRetention(input: z.input<typeof Retention>): Promise<ActionState> {
+  const me = await actionUser("super_admin");
+  const parsed = Retention.safeParse(input);
+  if (!parsed.success) return { error: `Use whole days from ${RETENTION_MIN_DAYS} to ${RETENTION_MAX_DAYS}.` };
+  const saved = await setArchiveRetention(parsed.data);
+  await logActivity(me.id, "archive.retention", { type: "archive", id: "attempts" }, { practiceDays: saved.practiceDays, liveDays: saved.liveDays });
   revalidatePath("/[lang]/admin/usage", "page");
   return { ok: true };
 }

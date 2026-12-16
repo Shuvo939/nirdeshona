@@ -26,7 +26,10 @@
   "ai": { "binding": "AI" },
   // Run near the database (Neon, Singapore) — pages make several queries each.
   "placement": { "mode": "smart" },
-  "observability": { "enabled": true, "logs": { "enabled": true, "invocation_logs": true, "head_sampling_rate": 1 } },
+  // Workers Logs bill per log event past the monthly allowance, so only 1 request in 10 is logged. Error and
+  // status counts stay complete in Analytics Engine (/admin/usage → Cloudflare). While debugging a problem,
+  // set this back to 1 in the dashboard (Workers → nirdeshona → Settings → Observability) for a while.
+  "observability": { "enabled": true, "logs": { "enabled": true, "invocation_logs": true, "head_sampling_rate": 0.1 } },
   "upload_source_maps": true,
   "services": [{ "binding": "WORKER_SELF_REFERENCE", "service": "nirdeshona" }],
   // Site switch (cf-worker-entry.mjs → siteOpen): key "state" closes the site before launch to save
@@ -81,8 +84,9 @@
     { "name": "RL_BULK", "namespace_id": "1003", "simple": { "limit": 300, "period": 60 } }
   ],
   // Background work: submitted exam attempts, AI grading and email. Consumed by this same Worker (cf-worker-entry.mjs).
-  // nirdeshona-submit: up to 50 submitted attempts are written to Postgres together; 3 batches at a time at most,
-  // so a 20,000-student exam ending at once becomes a steady stream instead of a database spike.
+  // nirdeshona-submit: up to 50 submitted attempts are written to Postgres together; 10 batches at a time at most,
+  // so a 50,000-student exam ending at once becomes a steady stream (results within a few minutes) instead of a
+  // database spike. Raise the database's max CU (Live exam preset) on big exam days.
   "queues": {
     "producers": [
       { "binding": "SUBMIT_QUEUE", "queue": "nirdeshona-submit" },
@@ -92,7 +96,7 @@
       { "binding": "QGEN_QUEUE", "queue": "nirdeshona-qgen" }
     ],
     "consumers": [
-      { "queue": "nirdeshona-submit", "max_batch_size": 50, "max_batch_timeout": 2, "max_retries": 10, "max_concurrency": 3, "dead_letter_queue": "nirdeshona-dlq" },
+      { "queue": "nirdeshona-submit", "max_batch_size": 50, "max_batch_timeout": 2, "max_retries": 10, "max_concurrency": 10, "dead_letter_queue": "nirdeshona-dlq" },
       { "queue": "nirdeshona-grading", "max_batch_size": 5, "max_batch_timeout": 5, "max_retries": 5, "max_concurrency": 2, "dead_letter_queue": "nirdeshona-dlq" },
       { "queue": "nirdeshona-email", "max_batch_size": 10, "max_batch_timeout": 5, "max_retries": 5, "dead_letter_queue": "nirdeshona-dlq" },
       // AI drafts of articles: one at a time (long AI calls; failures are recorded on the job, not retried).

@@ -2,10 +2,10 @@ import "server-only";
 
 import { completeJson, configuredProviders } from "@/lib/ai";
 import { neonBillOf } from "@/lib/admin/bill";
-import { cloudflareRecent, type NeonUsage, neonUsage, updateNeonCompute } from "@/lib/admin/usage";
+import { cloudflareRecent, type NeonUsage, neonUsage, startNeonCompute, updateNeonCompute } from "@/lib/admin/usage";
 import { opsStore } from "@/lib/ops/store";
 
-import { cleanSettings, decide, type AutopilotSettings, type Decision, type Signals } from "./decide";
+import { cleanSettings, decide, examWindow, type AutopilotSettings, type Decision, type Signals } from "./decide";
 import { readSchedule, refreshExamSchedule } from "./schedule";
 
 /*
@@ -45,7 +45,7 @@ export type LogEntry = {
   applied: boolean;
   reasons: string[];
   ai: AiReview;
-  signals: Pick<Signals, "cuHourly" | "rpm" | "doRpm" | "projectedUsd" | "spentUsd"> & { exams: number; state: string | null };
+  signals: Pick<Signals, "cuHourly" | "rpm" | "doRpm" | "projectedUsd" | "spentUsd"> & { exams: number; state: string | null; woke?: boolean };
   error?: string | null;
 };
 
@@ -155,6 +155,16 @@ export async function runAutopilot(trigger: "cron" | "manual"): Promise<{ ok: bo
     holdUntil: state.holdUntil ?? null,
   };
   const d = decide(signals, settings);
+
+  // Warm start: during a scheduled live exam's window (from 45 minutes before), wake a sleeping database
+  // through the Neon API, so the first students and the result burst don't wait for a cold start.
+  // Students' autosaves don't touch Postgres, so the database could otherwise fall asleep mid-exam.
+  let woke = false;
+  if (compute && compute.state !== "active" && examWindow(signals.exams, new Date(nowIso))) {
+    const res = await startNeonCompute(compute.id);
+    woke = "ok" in res;
+    if (!woke) console.warn("[autopilot] wake failed", "error" in res ? res.error : "");
+  }
   const ai = d.change ? await aiReview(signals, d, settings) : null;
   const target = ai?.choice ?? { minCu: d.minCu, maxCu: d.maxCu };
   const from = compute ? { minCu: compute.minCu, maxCu: compute.maxCu } : null;
@@ -192,12 +202,12 @@ export async function runAutopilot(trigger: "cron" | "manual"): Promise<{ ok: bo
     applied,
     reasons: d.reasons,
     ai,
-    signals: { cuHourly: signals.cuHourly, rpm: signals.rpm, doRpm: signals.doRpm, projectedUsd: signals.projectedUsd, spentUsd: signals.spentUsd, exams: signals.exams.length, state: compute?.state ?? null },
+    signals: { cuHourly: signals.cuHourly, rpm: signals.rpm, doRpm: signals.doRpm, projectedUsd: signals.projectedUsd, spentUsd: signals.spentUsd, exams: signals.exams.length, state: compute?.state ?? null, woke },
     error,
   };
   // Log every change or suggestion, every manual run, errors, and otherwise one entry an hour.
   const hourly = !state.lastRunAt || new Date(state.lastRunAt).getUTCHours() !== new Date(nowIso).getUTCHours();
-  if (differs || trigger === "manual" || error || hourly) await store.append(LOG, entry);
+  if (differs || trigger === "manual" || error || hourly || woke) await store.append(LOG, entry);
   return { ok: !error, summary, entry };
 }
 

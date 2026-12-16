@@ -7,11 +7,11 @@ import { attemptAnswers, examAttempts, exams, gradingResults, gradingReviews } f
 import { opsStore } from "@/lib/ops/store";
 import { getText, putText } from "@/lib/storage/r2";
 
-import { allFinal, ARCHIVE_FORMAT, archiveKey, type ArchivedAnswer, type ArchiveFile, cutoffs, parseArchive, sha256Hex } from "./archive-core";
+import { allFinal, ARCHIVE_FORMAT, archiveKey, type ArchivedAnswer, type ArchiveFile, cutoffs, normalizeRetention, parseArchive, type Retention, sha256Hex } from "./archive-core";
 
 /*
  * Old attempt details move from Neon to the private R2 bucket (decision of 8 Dec 2026):
- * practice after 90 days, live after 12 months. Neon keeps the attempt row (scores, layout, rank)
+ * by default practice after 180 days, live after 12 months; the owner sets both on Admin → Usage → Database. Neon keeps the attempt row (scores, layout, rank)
  * and a pointer with the file's SHA-256. Order, every time: write the file → read it back → checksum
  * matches → only then delete the answer rows (their grading jobs, results and reviews go with them and
  * are inside the file). Reading an archived result fetches and verifies the file; staff can restore it.
@@ -21,23 +21,33 @@ import { allFinal, ARCHIVE_FORMAT, archiveKey, type ArchivedAnswer, type Archive
 const SETTINGS = "archive.settings";
 const LAST_RUN = "archive.lastRun";
 
-export type ArchiveSettings = { enabled: boolean };
+export type ArchiveSettings = { enabled: boolean } & Retention;
 export type ArchiveRun = { at: string; archived: number; skipped: number; failed: number; errors: string[]; ms: number };
 
 export async function getArchiveSettings(): Promise<ArchiveSettings> {
-  return (await opsStore().get<ArchiveSettings>(SETTINGS)) ?? { enabled: false };
+  const stored = await opsStore().get<Partial<ArchiveSettings>>(SETTINGS);
+  return { enabled: stored?.enabled === true, ...normalizeRetention(stored) };
 }
 
 export async function setArchiveEnabled(enabled: boolean): Promise<void> {
-  await opsStore().put(SETTINGS, { enabled });
+  const cur = await getArchiveSettings();
+  await opsStore().put(SETTINGS, { ...cur, enabled });
+}
+
+/** How long attempt details stay in Postgres before moving to R2 (values are clamped to the allowed range). */
+export async function setArchiveRetention(retention: Retention): Promise<ArchiveSettings> {
+  const cur = await getArchiveSettings();
+  const next = { ...cur, ...normalizeRetention(retention) };
+  await opsStore().put(SETTINGS, next);
+  return next;
 }
 
 export async function lastArchiveRun(): Promise<ArchiveRun | null> {
   return opsStore().get<ArchiveRun>(LAST_RUN);
 }
 
-function dueWhere(now: Date) {
-  const c = cutoffs(now);
+function dueWhere(now: Date, retention: Retention) {
+  const c = cutoffs(now, retention);
   return and(
     isNull(examAttempts.archivedAt),
     eq(examAttempts.status, "graded"),
@@ -47,12 +57,13 @@ function dueWhere(now: Date) {
 }
 
 /** How many attempts are waiting, and how many are archived already. */
-export async function archiveCounts(now = new Date()) {
+export async function archiveCounts(now = new Date(), retention?: Retention) {
+  const r = retention ?? (await getArchiveSettings());
   const [due] = await db
     .select({ n: sql<number>`count(*)::int` })
     .from(examAttempts)
     .innerJoin(exams, eq(exams.id, examAttempts.examId))
-    .where(dueWhere(now));
+    .where(dueWhere(now, r));
   const [done] = await db.select({ n: sql<number>`count(*)::int` }).from(examAttempts).where(isNotNull(examAttempts.archivedAt));
   return { due: due?.n ?? 0, archived: done?.n ?? 0 };
 }
@@ -197,14 +208,15 @@ export async function restoreAttempt(attemptId: string): Promise<{ ok: true; ans
  * so a run never holds the Worker long. Does nothing while archiving is turned off, unless forced.
  */
 export async function runArchive(opts: { limit?: number; budgetMs?: number; force?: boolean } = {}): Promise<ArchiveRun | { off: true }> {
-  if (!opts.force && !(await getArchiveSettings()).enabled) return { off: true };
+  const settings = await getArchiveSettings();
+  if (!opts.force && !settings.enabled) return { off: true };
   const started = Date.now();
   const now = new Date();
   const due = await db
     .select({ id: examAttempts.id })
     .from(examAttempts)
     .innerJoin(exams, eq(exams.id, examAttempts.examId))
-    .where(dueWhere(now))
+    .where(dueWhere(now, settings))
     .orderBy(examAttempts.submittedAt)
     .limit(opts.limit ?? 500);
 

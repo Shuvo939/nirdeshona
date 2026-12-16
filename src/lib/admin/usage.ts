@@ -382,7 +382,7 @@ export async function appUsage(): Promise<Source<AppUsage>> {
 /* ------------------------------------------------------------------ owner controls (Neon) */
 
 /** Compute sizes offered on /admin/usage. */
-export const CU_STEPS = [0.25, 0.5, 1, 2, 3, 4, 6, 8] as const;
+export const CU_STEPS = [0.25, 0.5, 1, 2, 3, 4, 6, 8, 10, 12, 16] as const;
 /** Scale-to-zero delays offered (seconds; 0 = Neon's default of 5 minutes). */
 export const SUSPEND_STEPS = [0, 900, 3600] as const;
 
@@ -403,6 +403,25 @@ export async function updateNeonCompute(endpointId: string, s: { minCu: number; 
       method: "PATCH",
       headers,
       body: JSON.stringify({ endpoint: { autoscaling_limit_min_cu: s.minCu, autoscaling_limit_max_cu: s.maxCu, suspend_timeout_seconds: s.suspendSeconds } }),
+    });
+    return { ok: true };
+  } catch (err) {
+    return { error: err instanceof Error ? err.message : String(err) };
+  }
+}
+
+/**
+ * Wake a suspended compute (Neon API; no Postgres query from here). Used by the autopilot before and during
+ * a scheduled live exam, so the first students and the result burst don't wait for a cold start.
+ */
+export async function startNeonCompute(endpointId: string): Promise<{ ok: true } | { error: string }> {
+  const key = env("NEON_API_KEY");
+  const project = env("NEON_PROJECT_ID");
+  if (!key || !project) return { error: "NEON_API_KEY / NEON_PROJECT_ID not set" };
+  try {
+    await getJson(`https://console.neon.tech/api/v2/projects/${project}/endpoints/${endpointId}/start`, {
+      method: "POST",
+      headers: { authorization: `Bearer ${key}`, accept: "application/json" },
     });
     return { ok: true };
   } catch (err) {

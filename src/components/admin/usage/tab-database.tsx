@@ -6,7 +6,7 @@ import { neonBillOf } from "@/lib/admin/bill";
 import { NEON } from "@/lib/admin/pricing";
 import { appUsage, neonUsage } from "@/lib/admin/usage";
 import { archiveCounts, getArchiveSettings, lastArchiveRun } from "@/lib/exam/archive";
-import { LIVE_DAYS, PRACTICE_DAYS } from "@/lib/exam/archive-core";
+import { describeDays } from "@/lib/exam/archive-core";
 
 import { Bars, bytes, Card, CostTable, Meter, nf, PLAN_LABEL, Stat, State, usd, when } from "./parts";
 
@@ -123,8 +123,8 @@ export async function DatabaseTab() {
               <Archive className="size-4" /> Attempt archive
             </h2>
             <p className="text-xs text-muted-foreground">
-              Answer details of practice attempts older than {PRACTICE_DAYS} days and live attempts older than {Math.round(LIVE_DAYS / 30)} months move to the private R2
-              bucket. Scores stay here. Each file is read back and its checksum matched before any row is removed; results still open normally.
+              Answer details of practice attempts older than {archive ? describeDays(archive[0].practiceDays) : "the set time"} and live attempts older than{" "}
+              {archive ? describeDays(archive[0].liveDays) : "the set time"} move to the private R2 bucket. Scores stay here. Each file is read back and its checksum matched before any row is removed; results still open normally.
             </p>
           </header>
           {archive ? (
@@ -140,7 +140,7 @@ export async function DatabaseTab() {
                   {archive[2].errors[0] ? ` — ${archive[2].errors[0]}` : ""}.
                 </p>
               )}
-              <ArchiveControls enabled={archive[0].enabled} />
+              <ArchiveControls enabled={archive[0].enabled} practiceDays={archive[0].practiceDays} liveDays={archive[0].liveDays} />
             </>
           ) : (
             <p className="text-sm text-muted-foreground">Couldn&apos;t read the archive state.</p>
