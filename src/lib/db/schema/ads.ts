@@ -10,7 +10,7 @@ import { users } from "./auth";
  */
 
 export const adStatus = pgEnum("ad_status", ["draft", "active", "paused", "ended"]);
-export const adKind = pgEnum("ad_kind", ["image", "text", "html", "adsense", "gam"]);
+export const adKind = pgEnum("ad_kind", ["image", "text", "html", "adsense", "gam", "video", "rich"]);
 
 export type AdTargeting = {
   /** "all" | "guests" | "members" */
@@ -36,6 +36,16 @@ export type AdCreative = {
   imageKey?: string;
   /** A second image for wide screens. */
   imageWideKey?: string;
+  /** Our own video ads: an uploaded file (R2 key) or an https address of an .mp4/.webm, and a poster. */
+  videoKey?: string;
+  videoUrl?: string;
+  posterKey?: string;
+  /** Video plays again at the end. */
+  loop?: boolean;
+  /** "Rich" ads: picture or video on top, then logo, headline, text and button, on this colour. */
+  logoKey?: string;
+  media?: "image" | "video";
+  bg?: string;
   /** Sandboxed HTML (an iframe without same-origin), for a partner's banner code. */
   html?: string;
   htmlHeight?: number;
@@ -70,6 +80,8 @@ export const adCampaigns = pgTable(
     /** Running totals, kept by the stats flush (cheap to read when choosing). */
     impressions: integer().notNull().default(0),
     clicks: integer().notNull().default(0),
+    /** A secret link the advertiser can open to see this campaign's numbers (null = no link). */
+    reportToken: text().unique(),
     createdBy: text().references(() => users.id, { onDelete: "set null" }),
     createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
     updatedAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
@@ -87,6 +99,14 @@ export const adStats = pgTable(
     day: date({ mode: "string" }).notNull(),
     impressions: integer().notNull().default(0),
     clicks: integer().notNull().default(0),
+    /** Impressions split by screen and by who was looking (members or guests). */
+    mobile: integer().notNull().default(0),
+    desktop: integer().notNull().default(0),
+    members: integer().notNull().default(0),
+    guests: integer().notNull().default(0),
+    /** Video ads: plays started and watched to the end. */
+    videoStarts: integer().notNull().default(0),
+    videoCompletes: integer().notNull().default(0),
   },
   (t) => [primaryKey({ columns: [t.campaignId, t.slot, t.day] }), index("ad_stats_day_idx").on(t.day)],
 );

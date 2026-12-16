@@ -37,7 +37,7 @@ const Campaign = z.object({
   name: z.string().trim().min(2).max(100),
   advertiser: z.string().trim().max(100).optional(),
   status: z.enum(["draft", "active", "paused", "ended"]),
-  kind: z.enum(["image", "text", "html", "adsense", "gam"]),
+  kind: z.enum(["image", "text", "html", "adsense", "gam", "video", "rich"]),
   priority: z.coerce.number().int().min(0).max(100),
   weight: z.coerce.number().int().min(1).max(100),
   capPerDay: z.coerce.number().int().min(0).max(100),
@@ -50,6 +50,13 @@ const Campaign = z.object({
   url: z.string().trim().max(800).optional(),
   imageKey: z.string().trim().max(300).optional(),
   imageWideKey: z.string().trim().max(300).optional(),
+  videoKey: z.string().trim().max(300).optional(),
+  videoUrl: z.string().trim().max(800).optional(),
+  posterKey: z.string().trim().max(300).optional(),
+  logoKey: z.string().trim().max(300).optional(),
+  media: z.enum(["image", "video"]).optional(),
+  bg: z.string().trim().regex(/^(#[0-9a-fA-F]{6})?$/).optional(),
+  loop: z.string().optional(),
   html: z.string().max(20_000).optional(),
   htmlHeight: z.coerce.number().int().min(50).max(800).optional(),
   adsenseSlot: z.string().trim().regex(/^\d{0,20}$/).optional(),
@@ -67,6 +74,9 @@ export async function saveAdCampaign(_p: ActionState, form: FormData): Promise<A
   if (!slots.length) return { fieldErrors: { slots: "Pick at least one place" } };
   const url = d.url ? safeAdUrl(d.url) : null;
   if (d.url && !url) return { fieldErrors: { url: "Use a full https:// address" } };
+  const videoUrl = d.videoUrl ? safeAdUrl(d.videoUrl) : null;
+  if (d.videoUrl && !videoUrl?.startsWith("https:")) return { fieldErrors: { videoUrl: "Use a full https:// address of an .mp4 or .webm file" } };
+  const video = d.kind === "video" || (d.kind === "rich" && d.media === "video");
   const creative: AdCreative = {
     title: d.title || undefined,
     body: d.body || undefined,
@@ -74,6 +84,13 @@ export async function saveAdCampaign(_p: ActionState, form: FormData): Promise<A
     url: url ?? undefined,
     imageKey: d.imageKey || undefined,
     imageWideKey: d.imageWideKey || undefined,
+    videoKey: video ? d.videoKey || undefined : undefined,
+    videoUrl: video ? videoUrl ?? undefined : undefined,
+    posterKey: video ? d.posterKey || undefined : undefined,
+    loop: video ? d.loop === "on" : undefined,
+    logoKey: d.kind === "rich" ? d.logoKey || undefined : undefined,
+    media: d.kind === "rich" ? (d.media ?? "image") : undefined,
+    bg: d.kind === "rich" ? d.bg || undefined : undefined,
     html: d.kind === "html" ? d.html || undefined : undefined,
     htmlHeight: d.kind === "html" ? d.htmlHeight : undefined,
     adsenseSlot: d.kind === "adsense" ? d.adsenseSlot || undefined : undefined,
@@ -88,6 +105,8 @@ export async function saveAdCampaign(_p: ActionState, form: FormData): Promise<A
     html: [!!creative.html, "html", "Paste the partner's code"],
     adsense: [!!creative.adsenseSlot, "adsenseSlot", "The AdSense ad unit id (data-ad-slot) is needed"],
     gam: [!!creative.gamPath && !!creative.gamSizes, "gamPath", "The Ad Manager unit path and sizes are needed"],
+    video: [!!(creative.videoKey || creative.videoUrl), "videoKey", "Upload the video or give its address"],
+    rich: [!!creative.title && (creative.media !== "video" || !!(creative.videoKey || creative.videoUrl)), "title", "A headline (and the video, if the ad has one) is needed"],
   };
   const [ok, field, msg] = need[d.kind];
   if (!ok && d.status === "active") return { fieldErrors: { [field]: msg } };
@@ -177,4 +196,16 @@ export async function saveAdSettingsAction(_p: ActionState, form: FormData): Pro
   await logActivity(me.id, "ads.settings", undefined, { enabled: value.enabled, members: value.members, perPage: value.perPage, offSlots: value.offSlots, adsense: !!value.adsenseClient, autoAds: value.autoAds });
   revalidatePath("/[lang]/admin/ads", "page");
   return { ok: true };
+}
+
+/** Make (or replace) the advertiser's private report link; `off` removes it. */
+export async function setAdReportLink(id: string, off = false): Promise<ActionState & { token?: string | null }> {
+  const me = await actionUser("super_admin");
+  if (!z.uuid().safeParse(id).success) return { error: "invalid" };
+  const bytes = crypto.getRandomValues(new Uint8Array(24));
+  const token = off ? null : btoa(String.fromCharCode(...bytes)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+  await db.update(adCampaigns).set({ reportToken: token, updatedAt: new Date() }).where(eq(adCampaigns.id, id));
+  await logActivity(me.id, off ? "ads.report.off" : "ads.report.link", { type: "ad_campaign", id });
+  revalidatePath("/[lang]/admin/ads", "layout");
+  return { ok: true, token };
 }

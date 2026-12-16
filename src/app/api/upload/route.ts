@@ -37,8 +37,9 @@ export async function POST(req: Request) {
   const isAvatar = folder === "avatars";
   // Approved blog writers may upload cover and inline images for their posts.
   const blogWriter = folder === BLOG_UPLOAD_FOLDER && canWrite({ role: user.role, writerSince: (await getWriter(user.id))?.writerSince ?? null });
-  // Ad images: owners only (they run the ads).
-  const adImage = folder === "ads" && roleAtLeast(user.role, "super_admin") && file.type.startsWith("image/");
+  // Ad images and videos: owners only (they run the ads). Video goes nowhere else.
+  const adImage = folder === "ads" && roleAtLeast(user.role, "super_admin") && (file.type.startsWith("image/") || file.type.startsWith("video/"));
+  if (file.type.startsWith("video/") && !adImage) return json({ error: "bad_type" }, 400);
   if (!isAvatar && !isTutorDoc && !blogWriter && !adImage && !(STAFF_FOLDERS.has(folder) && roleAtLeast(user.role, "editor")) && !(TEACHER_FOLDERS.has(folder) && roleAtLeast(user.role, "teacher")))
     return json({ error: "forbidden" }, 403);
   // Writers upload images only (no PDFs or documents).

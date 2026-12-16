@@ -1,7 +1,7 @@
 "use client";
 
 import { X } from "lucide-react";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { usePrefs } from "@/components/account/prefs-provider";
 
@@ -20,7 +20,9 @@ export function openSathi(question?: string) {
 
 const POS = "nd.sathi.pos";
 const HIDDEN = "nd.sathi.hidden";
+// The same size and edge as the chat heads (components/messages/chat-dock.tsx), so the two line up.
 const SIZE = 56;
+const GAP = 12;
 const MARGIN = 12;
 
 type Pos = { x: number; y: number };
@@ -40,7 +42,14 @@ export function SathiDock({ locale, labels: L }: { locale: Locale; labels: A }) 
   const home = mode === "everywhere" || (mode === "help" && (pathname.startsWith(`/${locale}/help`) || pathname.startsWith(`/${locale}/docs`)));
   const off = pathname.startsWith(`/${locale}/help/ask`) || /\/exams\/attempt\/|\/learn\/[^/]+\/quiz\/|\/admin(\/|$)|\/embed\//.test(pathname);
   const [open, setOpen] = useState(false);
-  const [question, setQuestion] = useState<string | undefined>(undefined);
+  // A question to send once (from openSathi("…")); `ask` changes only for a new one, so minimising and
+  // opening again never sends anything by itself.
+  const [ask, setAsk] = useState<{ q?: string; n: number }>({ n: 0 });
+  const [mounted, setMounted] = useState(false); // the chat stays mounted once opened (minimise only hides it)
+  const [heads, setHeads] = useState(0); // chat heads on screen: the bubble sits above them
+  const router = useRouter();
+  const pushed = useRef(false); // our history entry is on top (so "back" closes the chat first)
+  const goTo = useRef<string | null>(null); // a link tapped inside the chat: followed once the chat is closed
   const [summoned, setSummoned] = useState(false); // opened at least once in this tab (shows the bubble everywhere)
   const [hidden, setHidden] = useState(true); // closed by the reader for this tab
   const [pos, setPos] = useState<Pos | null>(null);
@@ -67,7 +76,7 @@ export function SathiDock({ locale, labels: L }: { locale: Locale; labels: A }) 
   useEffect(() => {
     const on = (e: Event) => {
       const q = (e as CustomEvent<{ question?: string }>).detail?.question;
-      setQuestion(q);
+      if (q) setAsk((a) => ({ q, n: a.n + 1 }));
       setOpen(true);
       setHidden(false);
       setSummoned(true);
@@ -80,6 +89,73 @@ export function SathiDock({ locale, labels: L }: { locale: Locale; labels: A }) 
     return () => window.removeEventListener("nd:sathi", on);
   }, []);
 
+  useEffect(() => {
+    if (open) queueMicrotask(() => setMounted(true));
+  }, [open]);
+
+  // Chat heads on screen (published by ChatDock).
+  useEffect(() => {
+    const read = () => setHeads(Number(document.documentElement.dataset.heads ?? 0) || 0);
+    read();
+    window.addEventListener("nd:heads", read);
+    return () => window.removeEventListener("nd:heads", read);
+  }, []);
+
+  // "Back" while the chat is open closes it (back to the bubble or the chat list) instead of leaving
+  // the page: opening adds one history entry, and going back removes it.
+  useEffect(() => {
+    if (!open) return;
+    if (!pushed.current) {
+      window.history.pushState({ ...window.history.state, ndSathi: 1 }, "");
+      pushed.current = true;
+    }
+    // Tells the chat list (ChatDock) that this "back" was Sathi's, not one of its own steps.
+    document.documentElement.dataset.sathi = "open";
+    const onPop = () => {
+      pushed.current = false;
+      setTimeout(() => delete document.documentElement.dataset.sathi, 0);
+      setOpen(false);
+      const to = goTo.current;
+      goTo.current = null;
+      if (to) router.push(to);
+    };
+    window.addEventListener("popstate", onPop);
+    return () => window.removeEventListener("popstate", onPop);
+  }, [open, router]);
+
+  /** Close the chat window (the bubble stays): through history when we added an entry. */
+  const minimise = useCallback(() => {
+    if (pushed.current) window.history.back();
+    else {
+      setOpen(false);
+      delete document.documentElement.dataset.sathi;
+    }
+  }, []);
+
+  // Another page (a link elsewhere on the page, or the browser): the chat folds back into its bubble.
+  useEffect(() => {
+    queueMicrotask(() => setOpen(false));
+    pushed.current = false;
+    delete document.documentElement.dataset.sathi;
+  }, [pathname]);
+
+  // Links inside the chat: close it first, then go (so "back" on the next page returns here).
+  const onLinkClick = (e: React.MouseEvent) => {
+    const a = (e.target as HTMLElement).closest("a[href]") as HTMLAnchorElement | null;
+    if (!a || a.target === "_blank" || e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
+    const url = new URL(a.href, window.location.href);
+    if (url.origin !== window.location.origin) return;
+    e.preventDefault();
+    const to = `${url.pathname}${url.search}${url.hash}`;
+    if (pushed.current) {
+      goTo.current = to;
+      window.history.back();
+    } else {
+      setOpen(false);
+      router.push(to);
+    }
+  };
+
   // Keep the bubble on screen when the window is resized or the phone rotates.
   useEffect(() => {
     const on = () => setPos((p) => (p ? clamp(p) : p));
@@ -90,18 +166,18 @@ export function SathiDock({ locale, labels: L }: { locale: Locale; labels: A }) 
   // Esc closes the window (back to the bubble).
   useEffect(() => {
     if (!open) return;
-    const on = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
+    const on = (e: KeyboardEvent) => e.key === "Escape" && minimise();
     window.addEventListener("keydown", on);
     return () => window.removeEventListener("keydown", on);
-  }, [open]);
+  }, [open, minimise]);
 
   const close = useCallback(() => {
-    setOpen(false);
+    minimise();
     setHidden(true);
     try {
       sessionStorage.setItem(HIDDEN, "1");
     } catch {}
-  }, []);
+  }, [minimise]);
 
   const onPointerDown = (e: React.PointerEvent<HTMLButtonElement>) => {
     const r = bubble.current?.getBoundingClientRect();
@@ -112,7 +188,7 @@ export function SathiDock({ locale, labels: L }: { locale: Locale; labels: A }) 
   const onPointerMove = (e: React.PointerEvent<HTMLButtonElement>) => {
     if (!drag) return;
     const next = { x: e.clientX - drag.dx, y: e.clientY - drag.dy };
-    const cur = pos ?? defaultPos();
+    const cur = pos ?? defaultPos(heads);
     const moved = drag.moved || Math.hypot(next.x - cur.x, next.y - cur.y) > 6;
     if (!moved) return;
     setPos(next);
@@ -123,7 +199,8 @@ export function SathiDock({ locale, labels: L }: { locale: Locale; labels: A }) 
     const d = drag;
     setDrag(null);
     if (!d.moved) {
-      setOpen((o) => !o);
+      if (open) minimise();
+      else setOpen(true);
       return;
     }
     if (nearClose(e.clientX, e.clientY)) {
@@ -132,7 +209,7 @@ export function SathiDock({ locale, labels: L }: { locale: Locale; labels: A }) 
       return;
     }
     // Settle on the nearer side, like a chat head.
-    const p = pos ?? defaultPos();
+    const p = pos ?? defaultPos(heads);
     const settled = clamp({ x: p.x + SIZE / 2 < window.innerWidth / 2 ? MARGIN : window.innerWidth - SIZE - MARGIN, y: p.y });
     setPos(settled);
     try {
@@ -142,21 +219,24 @@ export function SathiDock({ locale, labels: L }: { locale: Locale; labels: A }) 
 
   if (off) return null;
   const showBubble = open || (mode !== "off" && !hidden && (home || summoned));
-  const p = pos ?? defaultPosSafe();
+  const p = pos ?? defaultPosSafe(heads);
 
   return (
     <>
-      {open && (
+      {mounted && (
         <div
           role="dialog"
           aria-label={L.name}
+          hidden={!open}
+          onClickCapture={onLinkClick}
           className={cn(
-            "fixed z-[60] flex overflow-hidden bg-card shadow-float print:hidden",
+            "fixed z-[65] flex overflow-hidden bg-card shadow-float print:hidden",
+            !open && "hidden",
             // phones: a full sheet; larger screens: a window above the bubble's corner
             "inset-0 sm:inset-auto sm:bottom-24 sm:right-5 sm:h-[min(640px,calc(100dvh-8rem))] sm:w-[400px] sm:rounded-3xl sm:border sm:border-border",
           )}
         >
-          <SupportChat key={question ?? "chat"} locale={locale} labels={L} initial={question} variant="popup" onMinimize={() => setOpen(false)} onClose={close} />
+          <SupportChat key={ask.n} locale={locale} labels={L} initial={ask.q} variant="popup" onMinimize={minimise} onClose={close} />
         </div>
       )}
 
@@ -183,17 +263,19 @@ export function SathiDock({ locale, labels: L }: { locale: Locale; labels: A }) 
           onKeyDown={(e) => {
             if (e.key === "Enter" || e.key === " ") {
               e.preventDefault();
-              setOpen((o) => !o);
+              if (open) minimise();
+              else setOpen(true);
             }
           }}
           style={{ left: p.x, top: p.y, width: SIZE, height: SIZE, touchAction: "none" }}
           className={cn(
-            "fixed z-[62] grid select-none place-items-center rounded-full bg-primary text-xl font-bold text-primary-foreground shadow-float ring-4 ring-background print:hidden",
+            // Under open chat windows and sheets (z 45+), like any other chat head.
+            "fixed z-[44] grid select-none place-items-center rounded-full bg-primary text-xl font-bold text-primary-foreground shadow-float ring-2 ring-card print:hidden",
             drag?.moved ? "scale-110 cursor-grabbing" : "cursor-pointer transition-[left,top,transform] duration-200",
           )}
         >
           {L.name.slice(0, 1)}
-          <span aria-hidden className="absolute bottom-1 right-1 size-3 rounded-full border-2 border-primary bg-success" />
+          <span aria-hidden className="absolute bottom-0 right-0 size-3.5 rounded-full border-2 border-background bg-success" />
         </button>
       )}
     </>
@@ -204,14 +286,20 @@ function isPhone() {
   return typeof window !== "undefined" && window.innerWidth < 640;
 }
 
-/** Bottom-right, above the phone tab bars. */
-function defaultPos(): Pos {
+/**
+ * Bottom-right on the same edge as the chat heads (right 12px phones / 20px laptops, above the phone
+ * tab bar), and above any chat heads already there, so the bubbles form one neat column.
+ */
+function defaultPos(heads = 0): Pos {
   const w = typeof window === "undefined" ? 400 : window.innerWidth;
   const h = typeof window === "undefined" ? 800 : window.innerHeight;
-  return { x: w - SIZE - MARGIN - 4, y: h - SIZE - (w < 768 ? 96 : 24) };
+  const phone = w < 768;
+  const right = phone ? 12 : 20;
+  const bottom = phone ? 76 : 24; // 4.75rem tab bar gap / 1.5rem, as the heads
+  return { x: w - SIZE - right, y: h - bottom - SIZE - heads * (SIZE + GAP) };
 }
-function defaultPosSafe(): Pos {
-  return clamp(defaultPos());
+function defaultPosSafe(heads = 0): Pos {
+  return clamp(defaultPos(heads));
 }
 
 function clamp(p: Pos): Pos {

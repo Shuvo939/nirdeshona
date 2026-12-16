@@ -15,6 +15,9 @@ export function AdRowActions({ id, status, editHref }: { id: string; status: str
   const run = (s: "active" | "paused" | "ended") => start(async () => void (await setAdStatus(id, s), router.refresh()));
   return (
     <div className="flex shrink-0 flex-wrap items-center gap-2">
+      <Link href={`${editHref}/stats`} className={btnGhost}>
+        Statistics
+      </Link>
       <Link href={editHref} className={btnGhost}>
         Edit
       </Link>

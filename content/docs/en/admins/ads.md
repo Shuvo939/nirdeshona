@@ -18,6 +18,8 @@ Ads never appear while an exam is being answered, on sign-in and sign-up pages, 
 A campaign is one thing to show:
 
 - **Image banner** — your picture (optionally a wide one for laptops) and a link.
+- **Video** — an MP4 or WebM (up to 30 MB, uploaded or an https address) with a cover picture, caption and button. It plays muted while at least half on screen, pauses when scrolled away, and has a sound button. With "reduce motion" it waits for a tap.
+- **Combined** — a picture or video on top, then a logo, headline, text and button, on a background colour of your choice.
 - **Text card** — headline, a line of text, a small logo and a button.
 - **Partner code** — HTML from a partner. It runs in a sealed frame with no access to the site, its cookies or anyone's account.
 - **Google AdSense unit** — the ad unit id (`data-ad-slot`) from AdSense; needs the publisher id in settings.
@@ -28,6 +30,12 @@ Choose its places, then who sees it: everyone, guests or members; Bangla or Engl
 When several campaigns want a place, the highest **priority** wins; campaigns with the same priority share it by **weight**. Caps: per visitor a day (counted in their browser), impressions a day and in total (approximate, see below), and start/end times in Bangladesh time.
 
 Clicks on our own banners go through `/api/ads/click`, which counts them and sends the visitor to the campaign's link. A campaign that has been shown can't be deleted — **Remove** ends it and keeps its numbers.
+
+## Statistics and the advertiser's link
+
+**Statistics** on a campaign shows impressions, clicks and click rate for 7, 30 or 90 days or all time, a day-by-day chart, each place, phones versus laptops, members versus visitors, and for videos how many started and how many were watched to the end. **Download CSV** gives the same per day.
+
+**Make link** creates a private, read-only report page for the advertiser (no sign-in). Send it to whoever pays for the ad. **New link** replaces it (the old one stops working), and **Turn off** removes it.
 
 ## Numbers
 
