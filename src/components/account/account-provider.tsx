@@ -2,6 +2,8 @@
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 
+import { noteAccount } from "@/lib/account-storage";
+
 import { ACCOUNT_HINT_COOKIE } from "@/lib/auth/cookies";
 
 export type Me = {
@@ -71,6 +73,8 @@ export function AccountProvider({ children }: { children: React.ReactNode }) {
     if (state.status !== "ready") return;
     if (state.user) document.documentElement.dataset.account = "in";
     else delete document.documentElement.dataset.account;
+    // Another account in this browser since last time: drop the previous person's local data.
+    noteAccount(state.user?.id ?? null);
   }, [state]);
 
   const value = useMemo(() => ({ ...state, refresh }), [state, refresh]);

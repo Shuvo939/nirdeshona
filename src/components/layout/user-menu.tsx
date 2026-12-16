@@ -10,6 +10,8 @@ import { Overlay } from "@/components/ui/sheet";
 import { UserAvatar } from "@/components/ui/user-avatar";
 import { authClient } from "@/lib/auth/client";
 import { clearOffline } from "@/lib/offline";
+import { forgetAccountStorage } from "@/lib/account-storage";
+import { disablePush } from "@/components/messages/push-prompt";
 import { profileHref } from "@/lib/profile/link";
 import { cn } from "@/lib/utils";
 
@@ -284,6 +286,9 @@ export function LogoutDialog({
             disabled={busy}
             onClick={async () => {
               setBusy(true);
+              // This device stops getting the account's pushes, and its local data goes with it.
+              await disablePush().catch(() => {});
+              forgetAccountStorage();
               await authClient.signOut().catch(() => null);
               await clearOffline();
               window.location.replace(home);

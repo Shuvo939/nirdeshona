@@ -221,6 +221,7 @@ function examListQuery(locale: Locale, f: ExamFilter = {}) {
       levelEn: levels.nameEn,
       subjectBn: subjects.nameBn,
       subjectEn: subjects.nameEn,
+      subjectSlug: subjects.slug,
       questionCount: sql<number>`(select count(*)::int from ${examQuestions} where ${examQuestions.examId} = ${exams.id})`,
       attempts: sql<number>`(select count(*)::int from exam_attempts a where a.exam_id = ${exams.id} and a.status = 'graded')`,
       negative: sql<boolean>`exists (select 1 from ${examQuestions} eq join questions q on q.id = eq.question_id where eq.exam_id = ${exams.id} and q.negative_marks > 0)`,

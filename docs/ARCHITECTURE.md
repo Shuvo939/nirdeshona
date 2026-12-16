@@ -212,6 +212,24 @@ send no personal data (we send only question, rubric and answer text).
 - Autopilot: the CU ladder goes to 16 (Launch's maximum); above 8 CU the minimum rises with it, because Neon allows a
   range of at most 8 CU. During a scheduled live exam's window it wakes a sleeping database through the Neon API.
 
+## Sathi, shared browsers and personal home (17 Dec 2026)
+
+- **Sathi everywhere** (`components/help/sathi-dock.tsx`, mounted once in `[lang]/layout`): a draggable chat head (drag to
+  either side, drop on the X to close for this tab) that opens Sathi as a popup (phones: full sheet). Always shown in the help
+  centre and the docs; elsewhere after Sathi is opened from the top row of the chat list (`openSathi()`); never on `/help/ask`,
+  during an exam or in admin. Page and popup share one conversation (sessionStorage).
+- **Sathi's everyday talk** (`lib/help/chat.ts`, tested): care first for distress (999), then jokes, riddles, facts, study tips,
+  motivation, Dhaka time/date and small sums (own parser, no eval); answers vary. When nothing on the site answers, an AI study
+  companion replies (general knowledge only, never site facts; same support AI cap).
+- **Shared browsers** (`lib/account-storage.ts`): per-account local data (chat heads, drafts, recent searches, Sathi chat, push
+  sync flag) is keyed by user id and wiped on sign-out or when another account signs in; sign-out also removes this device's push
+  subscription.
+- **Member home**: a "My study space" card from the profile's level and group (`lib/syllabus/groups.ts` maps subject slugs to
+  science / commerce / humanities); exams are filtered and ordered by group; the level's courses follow.
+- **Keep awake** (`lib/ops/keep-awake.ts`): the owner keeps the database awake for a set time (sleep delay = the period; the
+  10-minute autopilot cron restores it); sleep delay is also custom (1 minute to 7 days).
+- A running exam sets `data-focus="exam"` on `<html>`: the phone tab bar and chat heads step aside for its own bottom bar.
+
 ## Edge layer (Workers Paid, Dec 2026)
 
 Goal: readers should not wake the Neon database unless they need fresh, personal data.

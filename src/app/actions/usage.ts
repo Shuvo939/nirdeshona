@@ -3,7 +3,8 @@
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 
-import { CU_STEPS, SUSPEND_STEPS, updateNeonCompute } from "@/lib/admin/usage";
+import { CU_STEPS, isValidSuspend, updateNeonCompute } from "@/lib/admin/usage";
+import { endKeepAwake, KEEP_AWAKE_MAX_MINUTES, startKeepAwake } from "@/lib/ops/keep-awake";
 import { applyPending, getAutopilot, holdAutopilot, runAutopilot, saveAutopilotSettings } from "@/lib/autopilot/run";
 import { logActivity } from "@/lib/audit";
 import { restoreAttempt, runArchive, setArchiveEnabled, setArchiveRetention } from "@/lib/exam/archive";
@@ -20,7 +21,7 @@ const Compute = z
     endpointId: z.string().regex(/^ep-[a-z0-9-]{1,60}$/),
     minCu: z.number().refine((v) => (CU_STEPS as readonly number[]).includes(v)),
     maxCu: z.number().refine((v) => (CU_STEPS as readonly number[]).includes(v)),
-    suspendSeconds: z.number().refine((v) => (SUSPEND_STEPS as readonly number[]).includes(v)),
+    suspendSeconds: z.number().refine(isValidSuspend, { message: "Sleep after: Neon's default, or 1 minute to 7 days." }),
   })
   .refine((d) => d.minCu <= d.maxCu, { message: "The minimum can't be above the maximum." })
   .refine((d) => d.maxCu - d.minCu <= 8, { message: "Neon allows a range of at most 8 CU: raise the minimum for a maximum above 8." });
@@ -46,6 +47,37 @@ export async function refreshPublicPages(): Promise<ActionState> {
   const me = await actionUser("super_admin");
   revalidatePath("/[lang]", "layout");
   await logActivity(me.id, "site.revalidate_all");
+  return { ok: true };
+}
+
+const KeepAwake = z.object({
+  endpointId: z.string().regex(/^ep-[a-z0-9-]{1,60}$/),
+  minCu: z.number().refine((v) => (CU_STEPS as readonly number[]).includes(v)),
+  maxCu: z.number().refine((v) => (CU_STEPS as readonly number[]).includes(v)),
+  suspendSeconds: z.number().refine(isValidSuspend),
+  minutes: z.number().int().min(5).max(KEEP_AWAKE_MAX_MINUTES),
+});
+
+/** Keep the database awake for a set time (a planned event): it won't sleep until then. */
+export async function keepDatabaseAwake(input: z.input<typeof KeepAwake>): Promise<ActionState> {
+  const me = await actionUser("super_admin");
+  const parsed = KeepAwake.safeParse(input);
+  if (!parsed.success) return { error: `Pick 5 minutes to ${KEEP_AWAKE_MAX_MINUTES / 1440} days.` };
+  const { minutes, ...c } = parsed.data;
+  const res = await startKeepAwake(c, minutes);
+  if ("error" in res) return { error: res.error };
+  await logActivity(me.id, "database.keep_awake", { type: "database", id: c.endpointId }, { minutes, until: res.until });
+  revalidatePath("/[lang]/admin/usage", "page");
+  return { ok: true };
+}
+
+/** End "keep awake" now: the previous sleep delay comes back. */
+export async function stopKeepAwake(): Promise<ActionState> {
+  const me = await actionUser("super_admin");
+  const res = await endKeepAwake();
+  if ("error" in res) return { error: res.error };
+  await logActivity(me.id, "database.keep_awake_end", { type: "database", id: "compute" });
+  revalidatePath("/[lang]/admin/usage", "page");
   return { ok: true };
 }
 

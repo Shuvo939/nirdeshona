@@ -864,3 +864,8 @@ body { --page: var(--canvas); background: var(--page); }
     max-width: 72rem;
   }
 }
+
+/* A running exam has its own bottom bar (palette · submit): the site's tab bar steps aside (ExamRunner sets data-focus). */
+html[data-focus="exam"] [data-tabbar] {
+  display: none;
+}

@@ -246,6 +246,14 @@ export function ExamRunner(p: Props) {
     return () => clearTimeout(id);
   }, [toast]);
 
+  // Focus mode: the site's phone tab bar hides while the exam runs, so it can't cover the exam's own bottom bar.
+  useEffect(() => {
+    document.documentElement.dataset.focus = "exam";
+    return () => {
+      if (document.documentElement.dataset.focus === "exam") delete document.documentElement.dataset.focus;
+    };
+  }, []);
+
   // Debounced autosave of answers and flags. Every edit is already mirrored to localStorage, so
   // syncing every 2.5 s (or when the tab is hidden) loses nothing and keeps a live exam with
   // thousands of students from flooding the server with one request per click.

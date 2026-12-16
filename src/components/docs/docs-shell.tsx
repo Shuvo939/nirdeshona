@@ -98,9 +98,9 @@ export function DocsHeader({ locale }: { locale: Locale }) {
               href={href(locale, "/")}
               aria-label={D.back}
               title={D.back}
-              className="ml-1 hidden h-9 items-center gap-1.5 rounded-full border border-border px-3.5 text-sm font-semibold transition hover:bg-muted sm:inline-flex"
+              className="ml-1 inline-flex h-9 items-center gap-1.5 rounded-full border border-border px-2.5 text-sm font-semibold transition hover:bg-muted sm:px-3.5"
             >
-              <ArrowLeft className="size-4" /> {D.back}
+              <ArrowLeft className="size-4" /> <span className="hidden sm:inline">{D.back}</span>
             </Link>
           </div>
         </div>

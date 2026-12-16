@@ -4,7 +4,7 @@ import { Bell, CheckCheck, ClipboardCheck, Info, Mail, MessageSquare } from "luc
 import Link from "@/components/ui/link";
 import { useEffect, useRef, useState } from "react";
 
-import { readAllNotifications } from "@/app/actions/community";
+import { readAllNotifications, updateNotification } from "@/app/actions/community";
 import { useLiveEvent } from "@/components/live/live-provider";
 import { timeAgo, type Locale } from "@/lib/i18n/config";
 import { cn } from "@/lib/utils";
@@ -45,6 +45,15 @@ export function NotificationBell({ locale, unread, labels }: { locale: Locale; u
     const res = await fetch("/api/notifications").catch(() => null);
     if (res?.ok) setItems(((await res.json()) as { items: Item[] }).items);
     else setItems([]);
+  };
+
+  /** Opening a notification counts as reading it (the server event also updates other open tabs). */
+  const openOne = (n: Item) => {
+    setOpen(false);
+    if (n.read) return;
+    setCount((c) => Math.max(0, c - 1));
+    setItems((v) => v?.map((i) => (i.id === n.id ? { ...i, read: true } : i)) ?? v);
+    void updateNotification("read", n.id).catch(() => {});
   };
 
   const markAll = async () => {
@@ -109,11 +118,13 @@ export function NotificationBell({ locale, unread, labels }: { locale: Locale; u
                   return (
                     <li key={n.id}>
                       {n.href ? (
-                        <Link href={`/${locale}${n.href}`} onClick={() => setOpen(false)} className="flex gap-3 px-4 py-3 hover:bg-muted">
+                        <Link href={`/${locale}${n.href}`} onClick={() => openOne(n)} className="flex gap-3 px-4 py-3 hover:bg-muted">
                           {inner}
                         </Link>
                       ) : (
-                        <div className="flex gap-3 px-4 py-3">{inner}</div>
+                        <button type="button" onClick={() => openOne(n)} className="flex w-full gap-3 px-4 py-3 text-left hover:bg-muted">
+                          {inner}
+                        </button>
                       )}
                     </li>
                   );

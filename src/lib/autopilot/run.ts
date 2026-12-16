@@ -5,6 +5,7 @@ import { neonBillOf } from "@/lib/admin/bill";
 import { cloudflareRecent, type NeonUsage, neonUsage, startNeonCompute, updateNeonCompute } from "@/lib/admin/usage";
 import { opsStore } from "@/lib/ops/store";
 
+import { getKeepAwake, tickKeepAwake } from "@/lib/ops/keep-awake";
 import { cleanSettings, decide, examWindow, type AutopilotSettings, type Decision, type Signals } from "./decide";
 import { readSchedule, refreshExamSchedule } from "./schedule";
 
@@ -119,7 +120,15 @@ export async function runAutopilot(trigger: "cron" | "manual"): Promise<{ ok: bo
   const settings = cleanSettings(await store.get<Partial<AutopilotSettings>>(SETTINGS));
   const state: AutopilotState = (await store.get<AutopilotState>(STATE)) ?? {};
   const nowIso = new Date().toISOString();
-  if (settings.mode === "off" && trigger === "cron") return { ok: true, summary: "off" };
+  if (settings.mode === "off" && trigger === "cron") {
+    // "Keep awake" works even with the autopilot off: end it on time, wake a sleeping compute.
+    if (await getKeepAwake()) {
+      const n = await neonUsage({ billed: false });
+      const done = await tickKeepAwake(n.ok ? productionCompute(n.data) : null).catch(() => "none" as const);
+      return { ok: true, summary: `off (keep awake: ${done})` };
+    }
+    return { ok: true, summary: "off" };
+  }
 
   const billFresh = state.bill && Date.now() - new Date(state.bill.at).getTime() < 30 * 60_000;
   const [neon, cf] = await Promise.all([neonUsage({ billed: !billFresh }), cloudflareRecent(15)]);
@@ -159,8 +168,9 @@ export async function runAutopilot(trigger: "cron" | "manual"): Promise<{ ok: bo
   // Warm start: during a scheduled live exam's window (from 45 minutes before), wake a sleeping database
   // through the Neon API, so the first students and the result burst don't wait for a cold start.
   // Students' autosaves don't touch Postgres, so the database could otherwise fall asleep mid-exam.
-  let woke = false;
-  if (compute && compute.state !== "active" && examWindow(signals.exams, new Date(nowIso))) {
+  const keep = await tickKeepAwake(compute).catch(() => "none" as const);
+  let woke = keep === "woke";
+  if (!woke && compute && compute.state !== "active" && examWindow(signals.exams, new Date(nowIso))) {
     const res = await startNeonCompute(compute.id);
     woke = "ok" in res;
     if (!woke) console.warn("[autopilot] wake failed", "error" in res ? res.error : "");
