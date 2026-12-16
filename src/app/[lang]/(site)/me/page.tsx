@@ -3,6 +3,7 @@ import { and, asc, eq } from "drizzle-orm";
 import {
   ArrowRight,
   Bookmark,
+  CalendarClock,
   BookOpenText,
   Calculator,
   ChevronRight,
@@ -19,16 +20,20 @@ import {
   Plus,
   Radio,
   Repeat,
+  Shuffle,
   Sparkles,
+  Target,
   Timer,
   FileText,
   Trophy,
   Wrench,
 } from "lucide-react";
 import { notFound } from "next/navigation";
-import type { ReactNode } from "react";
+import { Fragment, type ReactNode } from "react";
 
 import PublicHome from "@/app/[lang]/(site)/(home)/page";
+import { AdSlot } from "@/components/ads/ad-slot";
+import { DashShortcuts } from "@/components/dashboard/dash-shortcuts";
 import { ArticleRow } from "@/components/content/article-card";
 import { ExamCard } from "@/components/exam/exam-card";
 import { GuidedTour } from "@/components/help/guided-tour";
@@ -48,6 +53,7 @@ import { listMyAttempts } from "@/lib/exam/view";
 import { listQuestions } from "@/lib/forum";
 import { formatNumber, isLocale, pick, type Locale } from "@/lib/i18n/config";
 import { getDict } from "@/lib/i18n/dict";
+import { arrange, defaultHomeOrder, normalizePrefs, type HomeBlock } from "@/lib/prefs/defs";
 import { questionOfTheDay, reviewStats, syncCards } from "@/lib/study";
 import { DAILY_GOAL } from "@/lib/study/srs";
 import { cn, href } from "@/lib/utils";
@@ -102,12 +108,15 @@ export default async function MemberHome(props: PageProps<"/[lang]/me">) {
       : Promise.resolve([]),
     level ? listCourses(locale, { levelId: level.id }, 6).catch(() => []) : Promise.resolve([]),
   ]);
+  // Subjects they chose to focus on (onboarding) come first; none chosen = all of their group.
+  const focus = new Set(profile?.subjectSlugs ?? []);
+  const focusRank = (slug: string | null | undefined) => (focus.size && slug && focus.has(slug) ? 0 : 1);
   const mySubjects = levelSubjects
-    .filter((x) => subjectForGroup(x.slug, group, profile?.levelSlug))
+    .filter((x) => subjectForGroup(x.slug, group, profile?.levelSlug) && (!focus.size || focus.has(x.slug)))
     .sort((a, b) => groupRank(a.slug, group) - groupRank(b.slug, group));
   const forYouExams = (exams.length ? exams : [])
     .filter((e) => e.exam.mode !== "live" && subjectForGroup(e.subjectSlug, group, profile?.levelSlug))
-    .sort((a, b) => groupRank(a.subjectSlug, group) - groupRank(b.subjectSlug, group))
+    .sort((a, b) => focusRank(a.subjectSlug) - focusRank(b.subjectSlug) || groupRank(a.subjectSlug, group) - groupRank(b.subjectSlug, group))
     .slice(0, 4);
   const articles = reading
     .flat()
@@ -440,13 +449,89 @@ export default async function MemberHome(props: PageProps<"/[lang]/me">) {
       </div>
     </section>
   );
-  // Students see exams and practice first; readers see reading first; teachers their tools first.
-  const blocks =
-    type === "general"
-      ? [readingBlock, qodBlock, examsBlock]
-      : type === "teacher" || teacher
-        ? [teacherBlock, examsBlock, readingBlock, qodBlock]
-        : [spaceBlock, levelSetup, examsBlock, qodBlock, coursesBlock, readingBlock];
+  // My goal: the countdown to their exam and a small plan for today, from their own answers.
+  const G = M.goal;
+  const daysLeft = profile?.targetExamAt ? Math.round((Date.parse(`${profile.targetExamAt}T00:00:00+06:00`) - Date.parse(`${new Date(now + 6 * 3600_000).toISOString().slice(0, 10)}T00:00:00+06:00`)) / 86_400_000) : null;
+  const minutes = profile?.dailyMinutes ?? null;
+  const minuteLabel = (m: number) => (m >= 60 && m % 60 === 0 ? t.onboarding.hours.replace("{n}", n(m / 60)) : t.onboarding.minutes.replace("{n}", n(m)));
+  const goalKey = profile?.goal as keyof typeof t.onboarding.goals | null | undefined;
+  const hasGoal = !!(goalKey || daysLeft !== null || minutes);
+  const goalBlock = type !== "teacher" && (hasGoal ? (
+    <section key="goal" className={card}>
+      <div className="flex items-start justify-between gap-3">
+        <div className="min-w-0">
+          <h2 className="text-lg font-semibold">{G.title}</h2>
+          <p className="mt-0.5 text-sm text-muted-foreground">
+            {[goalKey && t.onboarding.goals[goalKey]?.label, minutes && G.daily.replace("{m}", minuteLabel(minutes)), profile?.studyTime && G.bestTime.replace("{t}", t.onboarding.times[profile.studyTime as keyof typeof t.onboarding.times] ?? "")].filter(Boolean).join(" · ")}
+          </p>
+        </div>
+        <Link href={editHref} className="shrink-0 text-sm font-semibold text-muted-foreground hover:text-foreground hover:underline">
+          {G.edit}
+        </Link>
+      </div>
+      {daysLeft !== null && (
+        <div className={cn("mt-4 flex items-center gap-4 rounded-2xl p-4", daysLeft >= 0 ? "bg-foreground text-background" : "bg-muted")}>
+          <CalendarClock className="size-7 shrink-0" />
+          <p className="text-[15px] font-semibold leading-snug">
+            {daysLeft > 0 ? (
+              <>
+                <span className="mr-1 font-display text-3xl tabular-nums">{n(daysLeft)}</span> {G.daysShort}
+              </>
+            ) : daysLeft === 0 ? (
+              G.today
+            ) : (
+              G.passed
+            )}
+          </p>
+        </div>
+      )}
+      <p className="mb-2 mt-4 text-xs font-semibold uppercase tracking-wide text-muted-foreground">{G.plan}</p>
+      <ul className="flex flex-col gap-1.5">
+        {(
+          [
+            [Shuffle, G.planPractice.replace("{n}", n(Math.max(10, Math.round((minutes ?? 30) / 2)))), "/exams/practice"],
+            ...(due > 0 ? ([[Repeat, `${G.planReview} · ${n(due)}`, "/study/review"]] as const) : []),
+            [BookOpenText, G.planRead, chosen[0] ? `/${chosen[0].slug}` : "/blog"],
+          ] as const
+        ).map(([Ico, label, to]) => (
+          <li key={to}>
+            <Link href={href(locale, to)} className="group flex items-center gap-3 rounded-2xl bg-foreground/[0.04] px-3.5 py-3 text-[15px] font-medium transition hover:bg-foreground/[0.08]">
+              <Ico className="size-[18px] shrink-0" />
+              <span className="min-w-0 flex-1 truncate">{label}</span>
+              <ChevronRight className="size-4 shrink-0 text-muted-foreground transition group-hover:translate-x-0.5" />
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </section>
+  ) : (
+    <Link key="goal" href={editHref} className="flex items-center gap-4 rounded-3xl bg-card p-4 shadow-soft transition hover:shadow-hover sm:p-5">
+      <span className="grid size-11 shrink-0 place-items-center rounded-2xl bg-foreground text-background">
+        <Target className="size-5" />
+      </span>
+      <span className="min-w-0 flex-1">
+        <span className="block font-semibold">{G.set}</span>
+        <span className="mt-0.5 block text-sm text-muted-foreground">{G.setText}</span>
+      </span>
+    </Link>
+  ));
+  const shortcutsBlock = <DashShortcuts key="shortcuts" variant="card" locale={locale} labels={t.custom.items} title={t.dshell.shortcuts} edit={t.dshell.editShortcuts} empty={t.dshell.noShortcuts} />;
+
+  // Each member arranges their home (Customise → My home); the default order suits who they are:
+  // students their goal and space first, readers reading first, teachers their tools first.
+  const kind = type === "general" ? "general" : type === "teacher" || teacher ? "teacher" : "student";
+  const prefs = normalizePrefs(profile?.prefs);
+  const parts: Record<HomeBlock, ReactNode> = {
+    goal: goalBlock,
+    shortcuts: shortcutsBlock,
+    space: spaceBlock || levelSetup,
+    exams: examsBlock,
+    qod: qodBlock,
+    courses: coursesBlock,
+    reading: readingBlock,
+    teacher: teacherBlock,
+  };
+  const blocks = arrange(defaultHomeOrder(kind), prefs.home).map((k) => (parts[k] ? <Fragment key={k}>{parts[k]}</Fragment> : null));
 
   return (
     <SideFrame left={left} right={right}>
@@ -455,6 +540,7 @@ export default async function MemberHome(props: PageProps<"/[lang]/me">) {
         {greeting}
         {setup}
         {resume}
+        <AdSlot slot="home-top" />
         {blocks}
       </div>
     </SideFrame>

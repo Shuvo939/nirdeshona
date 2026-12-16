@@ -1,7 +1,7 @@
 import { ArrowLeft, LifeBuoy } from "lucide-react";
 
 import { ThemeMenu } from "@/components/theme/theme";
-import { SiteLogo } from "@/components/layout/brand";
+import { AppMark } from "@/components/layout/brand";
 import { LangSwitch } from "@/components/layout/lang-switch";
 import { MobileMenu } from "@/components/layout/mobile-menu";
 import { NavProgress } from "@/components/layout/nav-progress";
@@ -31,7 +31,7 @@ export async function HelpHeader({ locale }: { locale: Locale }) {
             <MobileMenu {...menuData} />
           </div>
           <Link href={href(locale, "/help")} className="flex min-w-0 items-center gap-2.5" aria-label={`${t.brand} — ${S.centre}`}>
-            <SiteLogo className="h-11 -translate-y-0.5" alt={t.brand} />
+            <AppMark className="size-9 sm:size-10" alt={t.brand} />
             <span className="h-7 w-px bg-border" aria-hidden />
             <span className="flex items-center gap-1.5 truncate text-[15px] font-bold sm:text-base">
               <LifeBuoy className="size-[18px] shrink-0 text-accent" /> {S.centre}

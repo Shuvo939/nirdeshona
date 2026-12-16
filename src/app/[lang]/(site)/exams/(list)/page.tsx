@@ -1,8 +1,10 @@
+import { Fragment } from "react";
 import type { Metadata } from "next";
 import { ClipboardCheck, KeyRound, Search, Shuffle, Sparkles } from "lucide-react";
 import Link from "@/components/ui/link";
 import { notFound } from "next/navigation";
 
+import { AdSlot } from "@/components/ads/ad-slot";
 import { ExamCard } from "@/components/exam/exam-card";
 import { PracticeCard } from "@/components/exam/practice-card";
 import { EmptyArt, IconArt } from "@/components/illustrations/art";
@@ -135,8 +137,11 @@ export default async function ExamsPage({ params, searchParams }: PageProps<"/[l
           <EmptyArt title={t.section.emptyTitle} text={level || subject || q ? t.exams.noMatch : t.exams.empty} />
         ) : (
           <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-            {items.map((item) => (
-              <ExamCard key={item.exam.id} item={item} locale={locale} headingLevel="h2" />
+            {items.map((item, i) => (
+              <Fragment key={item.exam.id}>
+                <ExamCard item={item} locale={locale} headingLevel="h2" />
+                {i === Math.min(items.length, 6) - 1 && <AdSlot slot="list-inline" className="col-span-full" />}
+              </Fragment>
             ))}
           </div>
         )}

@@ -1,4 +1,4 @@
-import { boolean, index, integer, pgEnum, pgTable, primaryKey, text, timestamp, uuid } from "drizzle-orm/pg-core";
+import { boolean, date, index, integer, jsonb, pgEnum, pgTable, primaryKey, text, timestamp, uuid } from "drizzle-orm/pg-core";
 
 /*
  * Better Auth tables (users, sessions, accounts, verifications).
@@ -111,6 +111,14 @@ export const profiles = pgTable("profiles", {
   accountType: text(), // "general" | "student" | "teacher"
   groupSlug: text(), // "science" | "commerce" | "humanities" (students, class 9+)
   interests: text().array(), // section slugs plus "exams" / "courses"
+  // Study plan from onboarding (all optional): what they aim for and how they like to study.
+  goal: text(), // "board" | "admission" | "job" | "skills" | "teach" | "explore"
+  targetExamAt: date({ mode: "string" }), // the exam they are working towards (countdown on their home)
+  dailyMinutes: integer(), // their own daily study target
+  studyTime: text(), // "morning" | "noon" | "evening" | "night"
+  subjectSlugs: text().array(), // subjects they focus on (empty = all of their level and group)
+  // Layout and display choices (lib/prefs/defs.ts normalises it; unknown keys are ignored).
+  prefs: jsonb().$type<Record<string, unknown>>().notNull().default({}),
   // Optional parent or guardian address (students); only ever used for summaries the student turns on.
   guardianEmail: text(),
   // Who may start a private conversation: "all" | "tutors" (verified tutors and staff) | "none".

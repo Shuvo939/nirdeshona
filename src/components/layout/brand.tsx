@@ -20,8 +20,13 @@ export function BrandMark({ className }: { className?: string }) {
   );
 }
 
+/** The app icon (the favicon hand on white): every logo spot except the guest main header. */
+export function AppMark({ className, alt = "নির্দেশনা" }: { className?: string; alt?: string }) {
+  return <img src="/apple-icon.png" alt={alt} width={40} height={40} fetchPriority="low" className={cn("size-10 shrink-0 rounded-xl", className)} />;
+}
+
 /**
- * Header logo: the wordmark for guests, the app icon (the favicon hand, as in the admin header) once
+ * Main header logo: the wordmark for guests, the app icon (the favicon hand, as in the admin header) once
  * signed in. Pages are cached for everyone, so CSS on html[data-account] picks one (.guest-only/.member-only).
  */
 export function SiteLogo({ className, markClassName, alt = "নির্দেশনা" }: { className?: string; markClassName?: string; alt?: string }) {

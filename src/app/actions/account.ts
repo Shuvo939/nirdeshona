@@ -181,6 +181,12 @@ const Onboarding = z.object({
   levelSlug: z.string().regex(INTEREST).nullable(),
   groupSlug: z.enum(["science", "commerce", "humanities"]).nullable(),
   interests: z.array(z.string().regex(INTEREST)).max(20),
+  // Study plan (all optional).
+  subjectSlugs: z.array(z.string().regex(INTEREST)).max(30).optional(),
+  goal: z.enum(["board", "admission", "job", "skills", "explore", "teach"]).nullable().optional(),
+  targetExamAt: z.iso.date().nullable().optional(),
+  dailyMinutes: z.number().int().min(10).max(600).nullable().optional(),
+  studyTime: z.enum(["morning", "noon", "evening", "night"]).nullable().optional(),
 });
 
 export async function saveOnboarding(input: z.input<typeof Onboarding>): Promise<ActionState> {
@@ -189,11 +195,22 @@ export async function saveOnboarding(input: z.input<typeof Onboarding>): Promise
   if (!parsed.success) return { error: "invalid" };
   const d = parsed.data;
   const student = d.accountType === "student";
+  const teacher = d.accountType === "teacher";
+  // An exam date only makes sense in the future (up to five years ahead).
+  const today = new Date(Date.now() + 6 * 3600_000).toISOString().slice(0, 10);
+  const far = new Date(Date.now() + 5 * 365 * 86_400_000).toISOString().slice(0, 10);
+  const date = d.targetExamAt && d.targetExamAt >= today && d.targetExamAt <= far ? d.targetExamAt : null;
   const values = {
     accountType: d.accountType,
-    levelSlug: student ? d.levelSlug : null,
+    // Teachers keep the class they teach for (their exams and subjects come first).
+    levelSlug: student || teacher ? d.levelSlug : null,
     groupSlug: student ? d.groupSlug : null,
     interests: [...new Set(d.interests)],
+    subjectSlugs: student || teacher ? [...new Set(d.subjectSlugs ?? [])] : [],
+    goal: d.goal ?? null,
+    targetExamAt: student ? date : null,
+    dailyMinutes: d.dailyMinutes ?? null,
+    studyTime: d.studyTime ?? null,
     onboardedAt: new Date(),
     updatedAt: new Date(),
   };
@@ -203,6 +220,7 @@ export async function saveOnboarding(input: z.input<typeof Onboarding>): Promise
     .onConflictDoUpdate({ target: profiles.userId, set: values });
   await setOnboarded(user.id);
   revalidatePath("/[lang]/dashboard", "page");
+  revalidatePath("/[lang]/me", "page");
   return { ok: true };
 }
 

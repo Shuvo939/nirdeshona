@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { MessageCircleQuestion } from "lucide-react";
 import { notFound } from "next/navigation";
 
+import { AdSlot } from "@/components/ads/ad-slot";
 import { BlogHome } from "@/components/blog/blog-home";
 import Link from "@/components/ui/link";
 import { BLOG_SECTION } from "@/lib/blog/rules";
@@ -33,7 +34,7 @@ export default async function CommunityPage({ params }: PageProps<"/[lang]/commu
   ]);
   const L = t.qa;
   const n = (v: number) => formatNumber(v, lang);
-  const extra = questions.length > 0 && (
+  const qa = questions.length > 0 && (
     <section className="rounded-2xl border border-border bg-card p-4 shadow-soft">
       <div className="mb-2 flex items-center justify-between gap-2">
         <h2 className="flex items-center gap-2 font-semibold">
@@ -54,6 +55,12 @@ export default async function CommunityPage({ params }: PageProps<"/[lang]/commu
         ))}
       </ul>
     </section>
+  );
+  const extra = (
+    <>
+      {qa}
+      <AdSlot slot="feed-inline" />
+    </>
   );
   return (
     <>

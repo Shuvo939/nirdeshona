@@ -30,7 +30,10 @@ function createAuth() {
 
   return betterAuth({
     appName: "Nirdeshona",
-    secret: env("AUTH_SECRET"),
+    // The build prerenders pages with no real secret (the Worker gets AUTH_SECRET at deploy). No
+    // session is made or read while building, so a throw-away value there only silences Better
+    // Auth's "default secret" error; at run time the real secret is always used.
+    secret: env("AUTH_SECRET") ?? (process.env.NEXT_PHASE === "phase-production-build" ? `build-only-${"x".repeat(32)}` : undefined),
     baseURL: siteUrl,
     trustedOrigins: trustedOrigins(siteUrl),
     telemetry: { enabled: false },

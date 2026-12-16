@@ -120,6 +120,7 @@ export const ADMIN_GROUPS: AdminGroup[] = [
       { href: "/applications", label: "Applications", icon: UserRoundSearch, need: "admin", keywords: "work with us jobs volunteers cv hiring" },
       { href: "/openings", label: "Openings", icon: Briefcase, need: "admin", keywords: "work with us jobs roles volunteer hiring" },
       { href: "/plans", label: "Plans & limits", icon: Gem, need: "owner", keywords: "premium pricing quota" },
+      { href: "/ads", label: "Ads", icon: Megaphone, need: "owner", keywords: "advertising adsense google ad manager banner sponsor campaign ads.txt" },
       { href: "/email", label: "E-mail", icon: Mail, need: "owner", keywords: "resend bounces suppression" },
       { href: "/settings", label: "Settings", icon: Settings, need: "owner", keywords: "config" },
       { href: "/activity", label: "Activity log", icon: Activity, need: "owner", keywords: "audit staff" },

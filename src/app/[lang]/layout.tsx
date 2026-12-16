@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 
 import "../globals.css";
 
+import { PrefsProvider } from "@/components/account/prefs-provider";
 import { AccountProvider } from "@/components/account/account-provider";
 import { LiveProvider } from "@/components/live/live-provider";
 import { SathiDock } from "@/components/help/sathi-dock";
@@ -11,6 +12,7 @@ import { LoginDialog } from "@/components/auth/login-dialog";
 import { ModerationLabels } from "@/components/moderation/text-hint";
 import { ReportDialog } from "@/components/report/report-dialog";
 import { themeInitScript } from "@/components/theme/init-script";
+import { uiInitScript } from "@/lib/prefs/defs";
 import { site } from "@/config/site";
 import { accountInitScript } from "@/lib/auth/cookies";
 import { isLocale, LOCALES } from "@/lib/i18n/config";
@@ -54,10 +56,11 @@ export default async function LocaleLayout({ children, params }: LayoutProps<"/[
   return (
     <html lang={lang} className="h-full antialiased" suppressHydrationWarning>
       <head>
-        <script dangerouslySetInnerHTML={{ __html: themeInitScript + accountInitScript }} />
+        <script dangerouslySetInnerHTML={{ __html: themeInitScript + accountInitScript + uiInitScript }} />
       </head>
       <body className="flex min-h-full flex-col">
         <AccountProvider>
+          <PrefsProvider>
           <LiveProvider>
             <ModerationLabels labels={getDict(lang).moderation}>
               <ChatDock locale={lang} L={getDict(lang).messages}>
@@ -68,6 +71,7 @@ export default async function LocaleLayout({ children, params }: LayoutProps<"/[
             <LoginDialog locale={lang} t={getDict(lang).auth} />
             <ReportDialog labels={getDict(lang).report} />
           </LiveProvider>
+          </PrefsProvider>
         </AccountProvider>
       </body>
     </html>

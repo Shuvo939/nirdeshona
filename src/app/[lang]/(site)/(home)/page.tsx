@@ -6,6 +6,7 @@ import { Fragment, type ReactNode } from "react";
 import { ArticleCard } from "@/components/content/article-card";
 import { CourseCard } from "@/components/course/course-card";
 import { ExamCard } from "@/components/exam/exam-card";
+import { AdSlot } from "@/components/ads/ad-slot";
 import { HeroArt } from "@/components/illustrations/art";
 import { CountUp } from "@/components/home/count-up";
 import { SearchBar } from "@/components/search/search-dialog";
@@ -391,6 +392,7 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
         </div>
       </section>
 
+      <AdSlot slot="home-top" className="mt-6 px-4" />
       {blocks.map((b) => (b.hidden ? null : <Fragment key={b.id}>{isBuiltIn(b) ? section[b.kind]() : <CustomBlock b={b} locale={locale} />}</Fragment>))}
     </>
   );

@@ -5,21 +5,22 @@ import {
   Bell,
   Bookmark,
   ChartNoAxesColumn,
-  ChevronDown,
   Gem,
   GraduationCap,
   LayoutDashboard,
+  LayoutGrid,
   LifeBuoy,
   MessageSquare,
   NotebookPen,
   Repeat,
   Settings,
+  SlidersHorizontal,
   Trash2,
   Trophy,
   type LucideIcon,
 } from "lucide-react";
 import { usePathname } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import { TINTS } from "@/lib/content/tint";
 import Link from "@/components/ui/link";
@@ -40,6 +41,7 @@ export type DashboardNavLabels = {
   trash: string;
   plan: string;
   review: string;
+  customize?: string;
 };
 export type DashboardGroupLabels = { learn: string; library: string; account: string; sections: string; settings: string; help: string; viewProfile: string };
 
@@ -73,6 +75,7 @@ function groupsFor(base: string, L: DashboardNavLabels, G: DashboardGroupLabels)
         { href: `${base}/points`, label: L.points, icon: Trophy },
         { href: `${base}/plan`, label: L.plan, icon: Gem },
         { href: `${base}/notifications`, label: L.notifications, icon: Bell },
+        ...(L.customize ? [{ href: `${base}/customize`, label: L.customize, icon: SlidersHorizontal }] : []),
         { href: `${base}/trash`, label: L.trash, icon: Trash2 },
       ],
     },
@@ -161,39 +164,49 @@ export function DashboardSidebar({ base, lang, labels, groups: G, user }: { base
 }
 
 /**
- * Phones and tablets: a sticky bar under the header with the current page; it opens a sheet with
- * every dashboard page as grouped tiles, plus a short row of the most used pages to switch fast.
+ * Phones and tablets: the dashboard header's second row — every page as a chip you can swipe
+ * through (the current one scrolled into view), and a button that opens them all as tiles.
  */
-export function DashboardMobileBar({ base, lang, labels, groups: G }: { base: string; lang: string; labels: DashboardNavLabels; groups: DashboardGroupLabels }) {
+export function DashboardMobileBar({ base, lang, labels, groups: G, allLabel }: { base: string; lang: string; labels: DashboardNavLabels; groups: DashboardGroupLabels; allLabel: string }) {
   const groups = groupsFor(base, labels, G);
   const active = useActive(base, groups);
   const [open, setOpen] = useState(false);
-  const quick = [groups[0].items[0], groups[1].items[0], groups[1].items[1], groups[2].items[0]];
-  const Icon = active?.icon ?? LayoutDashboard;
+  const row = useRef<HTMLUListElement>(null);
+  const all = groups.flatMap((g) => g.items);
+  const settingsOn = (usePathname() ?? "").startsWith(`/${lang}/account`);
+
+  useEffect(() => {
+    const el = row.current?.querySelector<HTMLElement>('[aria-current="page"]');
+    el?.scrollIntoView({ block: "nearest", inline: "center" });
+  }, [active]);
+
+  const chip = (on: boolean) =>
+    cn(
+      "inline-flex h-9 items-center gap-1.5 whitespace-nowrap rounded-full px-3.5 text-[13.5px] font-semibold transition active:scale-[0.97]",
+      on ? "bg-foreground text-background" : "text-foreground/75 hover:bg-muted hover:text-foreground",
+    );
   return (
-    <div className="sticky top-16 z-20 border-b border-border bg-background/90 backdrop-blur lg:hidden print:hidden">
-      <div className="mx-auto flex max-w-5xl items-center gap-2 px-3 py-2">
-        <button
-          type="button"
-          onClick={() => setOpen(true)}
-          aria-expanded={open}
-          aria-haspopup="dialog"
-          className="flex h-9 min-w-0 items-center gap-2 rounded-full bg-foreground px-3.5 text-sm font-semibold text-background"
-        >
-          <Icon className="size-4 shrink-0" />
-          <span className="truncate">{active?.label ?? labels.overview}</span>
-          <ChevronDown className="size-4 shrink-0 opacity-70" />
+    <div className="lg:hidden print:hidden">
+      <div className="mx-auto flex max-w-5xl items-center gap-1 pb-2 pl-2 pr-3">
+        <button type="button" onClick={() => setOpen(true)} aria-expanded={open} aria-haspopup="dialog" aria-label={allLabel} className="grid size-9 shrink-0 place-items-center rounded-full bg-muted text-foreground">
+          <LayoutGrid className="size-[18px]" />
         </button>
-        <ul className="flex min-w-0 flex-1 gap-1 overflow-x-auto [scrollbar-width:none]">
-          {quick
-            .filter((q) => q !== active)
-            .map((q) => (
-              <li key={q.href} className="shrink-0">
-                <Link href={q.href} className="inline-flex h-9 items-center gap-1.5 rounded-full px-3 text-sm font-medium text-muted-foreground transition hover:bg-muted hover:text-foreground">
+        <ul ref={row} className="flex min-w-0 flex-1 snap-x gap-0.5 overflow-x-auto scroll-px-2 [mask-image:linear-gradient(90deg,transparent,#000_10px,#000_calc(100%-16px),transparent)] [scrollbar-width:none]">
+          {all.map((q) => {
+            const on = q === active && !settingsOn;
+            return (
+              <li key={q.href} className="shrink-0 snap-start first:pl-1.5">
+                <Link href={q.href} aria-current={on ? "page" : undefined} className={chip(on)}>
                   <q.icon className="size-4" /> {q.label}
                 </Link>
               </li>
-            ))}
+            );
+          })}
+          <li className="shrink-0 pr-2">
+            <Link href={`/${lang}/account`} aria-current={settingsOn ? "page" : undefined} className={chip(settingsOn)}>
+              <Settings className="size-4" /> {G.settings}
+            </Link>
+          </li>
         </ul>
       </div>
 
