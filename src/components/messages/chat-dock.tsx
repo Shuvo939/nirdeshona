@@ -5,6 +5,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 
 import { useAccount } from "@/components/account/account-provider";
+import { usePrefs } from "@/components/account/prefs-provider";
 import { accountKey } from "@/lib/account-storage";
 import { useLiveEvent } from "@/components/live/live-provider";
 import Link from "@/components/ui/link";
@@ -57,6 +58,7 @@ function useWide() {
 
 export function ChatDock({ locale, L, children }: { locale: Locale; L: L; children: ReactNode }) {
   const { user } = useAccount();
+  const { prefs } = usePrefs();
   const router = useRouter();
   const pathname = usePathname() ?? "";
   const onPage = pathname.startsWith(`/${locale}/messages`);
@@ -393,7 +395,7 @@ export function ChatDock({ locale, L, children }: { locale: Locale; L: L; childr
           )}
 
           {/* Everywhere: chat bubbles */}
-          {heads.length > 0 && !sheetUp && (
+          {heads.length > 0 && !sheetUp && prefs.chatHeads && (
             <>
               {editing && <button type="button" aria-hidden tabIndex={-1} className="fixed inset-0 z-[46] cursor-default bg-foreground/10" onClick={() => setEditing(false)} />}
               <ul

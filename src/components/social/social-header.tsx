@@ -1,4 +1,4 @@
-import { SiteLogo } from "@/components/layout/brand";
+import { AppMark } from "@/components/layout/brand";
 import { HeaderAccount } from "@/components/layout/header-account";
 import { headerKit } from "@/components/layout/header";
 import { LangSwitch } from "@/components/layout/lang-switch";
@@ -40,7 +40,7 @@ export async function SocialHeader({ locale }: { locale: Locale }) {
               <MobileMenu {...menuData} />
             </div>
             <Link href={href(locale, "/")} className="flex shrink-0 items-center" aria-label={t.brand}>
-              <SiteLogo className="h-10 -translate-y-0.5 md:h-11" alt={t.brand} />
+              <AppMark className="size-9 md:size-10" alt={t.brand} />
             </Link>
             <Link
               href={href(locale, "/community")}

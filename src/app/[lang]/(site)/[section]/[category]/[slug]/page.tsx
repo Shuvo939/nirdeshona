@@ -1,3 +1,4 @@
+import { AdSlot } from "@/components/ads/ad-slot";
 import type { Metadata } from "next";
 import { notFound, permanentRedirect } from "next/navigation";
 import type React from "react";
@@ -325,6 +326,7 @@ export default async function ArticlePage({ params }: PageProps<"/[lang]/[sectio
           </p>
         )}
       </section>
+      <AdSlot slot="article-side" wideOnly />
       {byAuthor.length > 0 && (
         <section className={card}>
           <h2 className="mb-1 text-sm font-semibold">{F.moreByAuthor}</h2>
@@ -428,6 +430,8 @@ export default async function ArticlePage({ params }: PageProps<"/[lang]/[sectio
           />
         </div>
       </div>
+
+      <AdSlot slot="article-end" className="mt-6" />
 
       <div className="-mx-4 px-4 pt-4 sm:glass-card sm:mx-0 sm:mt-5 sm:rounded-3xl sm:border sm:p-6">
         <CommentThread

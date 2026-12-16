@@ -4,11 +4,13 @@ import { BookOpenText, ClipboardCheck, GraduationCap, House, Repeat } from "luci
 import { usePathname } from "next/navigation";
 
 import { useAccount } from "@/components/account/account-provider";
+import { TAB_DEST } from "@/components/account/catalog";
+import { usePrefs } from "@/components/account/prefs-provider";
 import { MessagesTab } from "@/components/messages/messages-button";
 import Link from "@/components/ui/link";
 import { cn } from "@/lib/utils";
 
-type Labels = { home: string; guestHome: string; exams: string; courses: string; review: string; feed: string; messages: string };
+type Labels = { home: string; guestHome: string; exams: string; courses: string; review: string; feed: string; messages: string; items: Record<string, string> };
 
 const HOME = { key: "home", to: "", icon: House, match: (p: string) => p === "" || p === "/me" } as const;
 const EXAMS = { key: "exams", to: "/exams", icon: ClipboardCheck, match: (p: string) => p.startsWith("/exams") } as const;
@@ -25,8 +27,13 @@ const GUEST = [HOME, EXAMS, { key: "courses", to: "/courses", icon: GraduationCa
  */
 export function MemberTabBar({ locale, labels }: { locale: string; labels: Labels }) {
   const { user } = useAccount();
+  const { prefs, ready } = usePrefs();
   const path = usePathname().replace(/^\/(bn|en)(?=\/|$)/, "");
-  const tabs = user ? MEMBER : GUEST;
+  // Members: home, their three chosen tabs (Customise), messages. Until their choice loads, the defaults.
+  const mine = ready
+    ? [HOME, ...prefs.tabs.map((k) => ({ key: k, to: TAB_DEST[k].to, icon: TAB_DEST[k].icon, match: TAB_DEST[k].match ?? ((p: string) => p === TAB_DEST[k].to) }))]
+    : MEMBER;
+  const tabs: readonly { key: string; to: string; icon: typeof House; match: (p: string) => boolean }[] = user ? mine : GUEST;
   return (
     <>
       <div aria-hidden data-tabbar className="h-[calc(3.75rem+env(safe-area-inset-bottom))] md:hidden" />
@@ -45,7 +52,7 @@ export function MemberTabBar({ locale, labels }: { locale: string; labels: Label
               >
                 {on && <span className="absolute inset-x-5 top-0 h-[3px] rounded-b-full bg-foreground" />}
                 <Ico className="size-[23px]" strokeWidth={on ? 2.3 : 1.9} />
-                {t.key === "home" && !user ? labels.guestHome : labels[t.key]}
+                {t.key === "home" && !user ? labels.guestHome : (labels[t.key as keyof Omit<Labels, "items">] ?? labels.items[t.key])}
               </Link>
             );
           })}

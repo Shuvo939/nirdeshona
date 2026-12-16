@@ -1,0 +1,62 @@
+import { AppMark } from "@/components/layout/brand";
+import { headerKit } from "@/components/layout/header";
+import { HeaderAccount } from "@/components/layout/header-account";
+import { LangSwitch } from "@/components/layout/lang-switch";
+import { NavProgress } from "@/components/layout/nav-progress";
+import { SearchButton, SearchDialog } from "@/components/search/search-dialog";
+import { ThemeMenu } from "@/components/theme/theme";
+import Link from "@/components/ui/link";
+import type { Locale } from "@/lib/i18n/config";
+import { href } from "@/lib/utils";
+
+import { DashboardMobileBar } from "./dashboard-nav";
+import { DashTopLinks } from "./dash-top-links";
+
+/**
+ * The dashboard's own header (not the main site's): the app icon (back to my home), "Dashboard",
+ * search and the account. On laptops a short row of the main places; on phones a second row with
+ * every dashboard page as a swipeable chip. Mobile first: 56px + 44px, nothing wraps at 360px.
+ */
+export async function DashHeader({ locale }: { locale: Locale }) {
+  const { t, searchLabels, quickLinks, accountLabels } = await headerKit(locale);
+  const D = t.dashboard;
+  const S = t.dshell;
+  const base = `/${locale}/dashboard`;
+  return (
+    <>
+      <a href="#main" className="sr-only z-[80] rounded-full bg-primary px-4 py-2 text-primary-foreground focus:not-sr-only focus:fixed focus:left-3 focus:top-3">
+        {t.ui.skip}
+      </a>
+      <NavProgress />
+      <header className="sticky top-0 z-40 border-b border-border bg-background/90 backdrop-blur-md print:hidden supports-[backdrop-filter]:bg-background/80">
+        <div className="mx-auto flex h-14 max-w-7xl items-center gap-2 px-3 sm:px-4 lg:h-16">
+          <Link href={href(locale, "/")} aria-label={S.mySpace} className="flex shrink-0 items-center rounded-xl transition active:scale-95">
+            <AppMark className="size-9 lg:size-10" alt={t.brand} />
+          </Link>
+          <Link href={base} className="min-w-0 truncate pl-1 text-[17px] font-bold tracking-tight lg:text-lg">
+            {S.title}
+          </Link>
+          <DashTopLinks
+            locale={locale}
+            items={[
+              { to: "", label: S.home },
+              { to: "/exams", label: S.exams },
+              { to: "/courses", label: S.courses },
+              { to: "/community", label: S.community },
+            ]}
+          />
+          <div className="ml-auto flex shrink-0 items-center gap-0.5 sm:gap-1">
+            <SearchButton label={t.ui.search} />
+            <ThemeMenu className="hidden lg:block" labels={{ theme: t.ui.theme, light: t.ui.light, dark: t.ui.dark, system: t.ui.system }} />
+            <span className="hidden sm:block">
+              <LangSwitch locale={locale} label={t.ui.language} />
+            </span>
+            <HeaderAccount locale={locale} labels={accountLabels} />
+          </div>
+        </div>
+        <DashboardMobileBar base={base} lang={locale} labels={{ ...D.nav, customize: t.custom.title }} groups={D.groups} allLabel={S.allPages} />
+      </header>
+      <SearchDialog locale={locale} labels={searchLabels} quick={quickLinks} />
+    </>
+  );
+}

@@ -31,6 +31,11 @@ export class ViewBuffer extends DurableObject {
     return true;
   }
 
+  /** Plain counts with no once-a-day rule (ad impressions and clicks: lib/ads). */
+  add(type, id, n) {
+    this.sql.exec("insert into pending (type, id, n) values (?, ?, ?) on conflict (type, id) do update set n = n + excluded.n", type, id, n);
+  }
+
   /** Hand over the counts waiting to be written, and forget them. */
   take() {
     const rows = this.sql.exec("select type, id, n from pending").toArray();

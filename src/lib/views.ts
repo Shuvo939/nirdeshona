@@ -4,6 +4,7 @@ import { getCloudflareContext } from "@opennextjs/cloudflare";
 import { lt, sql } from "drizzle-orm";
 
 import { isBotAgent } from "@/lib/bots";
+import { adBuffer, writeAdCounts } from "@/lib/ads";
 import { db } from "@/lib/db";
 import { viewHits } from "@/lib/db/schema";
 import { env } from "@/lib/env";
@@ -145,5 +146,14 @@ export async function flushViews(): Promise<number> {
   }
   const before = viewDay(Date.now() - 2 * 24 * 60 * 60 * 1000);
   await Promise.all(shards.map((b) => b.purge(before).catch(() => {})));
+  // Ad impressions and clicks wait in their own object ("ads") and are written with the views.
+  const ads = adBuffer();
+  if (ads) {
+    const adRows = await ads.take().catch(() => []);
+    if (adRows.length) await writeAdCounts(adRows).catch(async (err) => {
+      await ads.giveBack(adRows).catch(() => {});
+      console.warn("[ads] flush failed; kept for next time", err instanceof Error ? err.message : err);
+    });
+  }
   return rows.length;
 }

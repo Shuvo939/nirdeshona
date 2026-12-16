@@ -514,6 +514,26 @@ html[data-account="in"] .acct-in {
   }
 }
 
+/* A member's display choices (Customise → Display; lib/prefs). Everything is sized in rem, so the
+   root size scales the whole site; motion "reduce" stops animations even if the OS doesn't ask. */
+html[data-text="sm"] {
+  font-size: 93.75%;
+}
+html[data-text="lg"] {
+  font-size: 109.375%;
+}
+html[data-text="xl"] {
+  font-size: 118.75%;
+}
+html[data-motion="reduce"] *,
+html[data-motion="reduce"] *::before,
+html[data-motion="reduce"] *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+  scroll-behavior: auto !important;
+}
+
 /* Interactive exercises embedded in articles and lessons (components/exercises). */
 .prose-nd > .nd-ex {
   margin: 2.2rem 0;
@@ -865,7 +885,7 @@ body { --page: var(--canvas); background: var(--page); }
   }
 }
 
-/* A running exam has its own bottom bar (palette · submit): the site's tab bar steps aside (ExamRunner sets data-focus). */
-html[data-focus="exam"] [data-tabbar] {
+/* A running exam (or the first-run setup) has its own bottom bar: the site's tab bar steps aside (data-focus). */
+html[data-focus] [data-tabbar] {
   display: none;
 }

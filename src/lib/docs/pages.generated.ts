@@ -220,6 +220,29 @@ export const DOC_PAGES: DocPage[] = [
  },
  {
   "locale": "bn",
+  "section": "learners",
+  "slug": "customise",
+  "title": "নিজের মতো সাজিয়ে নিন",
+  "description": "শুরুর প্রশ্নের উত্তর, নিচের মেনু, শর্টকাট, হোম আর ড্যাশবোর্ডের সাজ, লেখার আকার, প্রথম পাতা আর সাহায্যকারী বাবল।",
+  "order": 6,
+  "updated": "2026-12-17",
+  "minutes": 1,
+  "headings": [
+   {
+    "depth": 2,
+    "id": "শুরুর-প্রশ্নগুলো",
+    "text": "শুরুর প্রশ্নগুলো"
+   },
+   {
+    "depth": 2,
+    "id": "সাজিয়ে-নিন",
+    "text": "সাজিয়ে নিন"
+   }
+  ],
+  "body": "## শুরুর প্রশ্নগুলো\n\nপ্রথমবার লগইন করলে কয়েকটি ছোট প্রশ্ন আসে: আপনি কে, কোন শ্রেণি ও বিভাগ, কোন বিষয়ে মন দিতে চান, লক্ষ্য আর পরীক্ষার তারিখ, দিনে কতক্ষণ আর কখন পড়েন। উত্তর অনুযায়ী আপনার হোমে পরীক্ষা পর্যন্ত কাউন্টডাউন আর আজকের ছোট পরিকল্পনা দেখায়, আপনার বিষয় আর পরীক্ষা আগে আসে, আর আপনার বিভাগের বাইরের বিষয় দেখায় না। উত্তর যেকোনো সময় বদলাতে পারবেন: **ড্যাশবোর্ড → সাজিয়ে নিন → পড়াশোনার তথ্য**।\n\n## সাজিয়ে নিন\n\n**ড্যাশবোর্ড → সাজিয়ে নিন** পাতায় যা বদলাবেন তা সঙ্গে সঙ্গে সংরক্ষিত হয়, আর আপনার সব ডিভাইসে একই থাকে:\n\n- **নিচের মেনু (ফোনে)** — হোম প্রথমে আর বার্তা শেষে থাকে; মাঝের তিনটি আপনি বেছে নিন।\n- **আমার শর্টকাট** — সর্বোচ্চ আটটি এক-চাপের লিংক; হোম, ড্যাশবোর্ড আর তার ফুটারে দেখায়।\n- **আমার হোম** আর **ড্যাশবোর্ড** — অংশগুলো ওপরে-নিচে সরান বা লুকিয়ে রাখুন।\n- **দেখার ধরন** — লেখার আকার, কম অ্যানিমেশন, থিম আর লগইনের পর প্রথম পাতা।\n- **সাহায্যকারী বাবল** — সাথীর বাবল শুধু সাহায্য পাতায়, সব পাতায় বা বন্ধ; চ্যাট বাবল চালু বা বন্ধ।\n\n**সব আগের মতো করুন** চাপলে সব শুরুর অবস্থায় ফিরে যায়। লগআউট করলে একই ব্রাউজারে এই পছন্দগুলো আর থাকে না।"
+ },
+ {
+  "locale": "bn",
   "section": "start",
   "slug": "introduction",
   "title": "নির্দেশনা কী",
@@ -880,6 +903,44 @@ export const DOC_PAGES: DocPage[] = [
  },
  {
   "locale": "en",
+  "section": "admins",
+  "slug": "ads",
+  "title": "Ads",
+  "description": "Running your own banners and Google AdSense or Ad Manager units — places, targeting, caps, ad-free plans and ads.txt.",
+  "order": 6,
+  "updated": "2026-12-17",
+  "minutes": 3,
+  "headings": [
+   {
+    "depth": 2,
+    "id": "places",
+    "text": "Places"
+   },
+   {
+    "depth": 2,
+    "id": "campaigns",
+    "text": "Campaigns"
+   },
+   {
+    "depth": 2,
+    "id": "numbers",
+    "text": "Numbers"
+   },
+   {
+    "depth": 2,
+    "id": "ad-free-plans-and-members",
+    "text": "Ad-free plans and members"
+   },
+   {
+    "depth": 2,
+    "id": "google-adsense",
+    "text": "Google AdSense"
+   }
+  ],
+  "body": "**Admin → Ads** (super admins only) runs advertising across the site. Nothing shows until **Show ads on the site** is on.\n\n## Places\n\nAds appear only in fixed places: the home page (guests and members), the exam list, the end of an article and its sidebar on laptops, the community feed, the dashboard, the exam result page and above the footer. Each place can be switched off in **Settings and partners**, and **Most ads on one page** caps how many fill at once.\n\nAds never appear while an exam is being answered, on sign-in and sign-up pages, account settings, payment, the help agent page, embeds or the admin — whatever a campaign says.\n\n## Campaigns\n\nA campaign is one thing to show:\n\n- **Image banner** — your picture (optionally a wide one for laptops) and a link.\n- **Text card** — headline, a line of text, a small logo and a button.\n- **Partner code** — HTML from a partner. It runs in a sealed frame with no access to the site, its cookies or anyone's account.\n- **Google AdSense unit** — the ad unit id (`data-ad-slot`) from AdSense; needs the publisher id in settings.\n- **Google Ad Manager unit** — the unit path (e.g. `/1234567/home`) and sizes (e.g. `320x100, 728x90`).\n\nChoose its places, then who sees it: everyone, guests or members; Bangla or English pages; phones or laptops; students, teachers or general readers; levels (`hsc`, `ssc`, `admission`…) and groups. Member details come from each member's own setup answers and are only used to pick the ad — nothing about the viewer is stored. **Only under these pages** and **Never under these pages** take path prefixes such as `/blog` or `/exams`.\n\nWhen several campaigns want a place, the highest **priority** wins; campaigns with the same priority share it by **weight**. Caps: per visitor a day (counted in their browser), impressions a day and in total (approximate, see below), and start/end times in Bangladesh time.\n\nClicks on our own banners go through `/api/ads/click`, which counts them and sends the visitor to the campaign's link. A campaign that has been shown can't be deleted — **Remove** ends it and keeps its numbers.\n\n## Numbers\n\nAn impression counts when at least half the ad was on screen for a second. Counts are buffered and written with the views every few hours, so the page and the daily/total caps lag by up to that long. Clicks inside AdSense or Ad Manager ads are counted by Google, not here.\n\n## Ad-free plans and members\n\nTurn off **Members see ads too** to show ads to guests only. To make a plan ad-free, give it the **Ad-free** feature in **Plans & limits** (any value other than off).\n\n## Google AdSense\n\n1. Add the site in AdSense and wait for approval.\n2. Enter the **publisher id** (`ca-pub-…`). `/ads.txt` then carries Google's line automatically; add other partners' lines below it.\n3. Either create ad units in AdSense and add each as a campaign, or allow **Auto ads** to let Google place ads by itself on pages where ads are allowed.\n\nChanges reach visitors within a minute."
+ },
+ {
+  "locale": "en",
   "section": "developers",
   "slug": "architecture",
   "title": "Architecture",
@@ -1485,6 +1546,29 @@ export const DOC_PAGES: DocPage[] = [
    }
   ],
   "body": "## Finding a tutor\n\nTwo ways:\n\n1. **[Browse tutors](/tutors)** — verified tutors with subjects, area and reviews; message them directly.\n2. **[Post a tuition need](/tuition/new)** — class, subject, area and budget; interested tutors apply and you choose.\n\n> [!NOTE]\n> A poster's phone number is visible only to them and to the applicants they shortlist or hire. Tutors' phone numbers and addresses are never public.\n\n## Joining as a tutor\n\n1. Fill in [Join as a tutor](/tutors/join) — subjects, classes, area and how you teach.\n2. Upload a photo or PDF of your national ID or student card — kept private, used only to verify you.\n3. Once verified you're listed and can apply to [tuition posts](/tuition) (a set number a day).\n\n## Messages\n\nTap **Message** on someone's profile, or continue from [Messages](/messages). On a computer, chats open at the bottom right; on a phone, full screen.\n\nSafety rules:\n\n- You can start a set number of new conversations a day.\n- Until the other person replies, you can send only a few messages.\n- A school student can talk privately only with verified tutors or the Nirdeshona team, and can't send links.\n- **Block** anyone who bothers you from the conversation; choose who may write to you in [message settings](/messages/settings).\n- The Nirdeshona team never reads messages — only a message someone reports."
+ },
+ {
+  "locale": "en",
+  "section": "learners",
+  "slug": "customise",
+  "title": "Customise your Nirdeshona",
+  "description": "Your setup answers, the bottom bar, shortcuts, home and dashboard layout, text size, start page and helper bubbles.",
+  "order": 6,
+  "updated": "2026-12-17",
+  "minutes": 1,
+  "headings": [
+   {
+    "depth": 2,
+    "id": "setup-answers",
+    "text": "Setup answers"
+   },
+   {
+    "depth": 2,
+    "id": "customise",
+    "text": "Customise"
+   }
+  ],
+  "body": "## Setup answers\n\nThe first time you sign in, a few short questions shape your home: who you are, your class and group, the subjects you focus on, your goal and exam date, and how long and when you like to study. Your home then shows a countdown to the exam and a small plan for the day, puts your subjects and exams first, and hides subjects that aren't for your group. Change the answers any time from **Dashboard → Customise → Study details**.\n\n## Customise\n\n**Dashboard → Customise** saves each change at once, for your account on every device:\n\n- **Bottom bar (phones)** — home is first and messages last; choose the three in between.\n- **My shortcuts** — up to eight one-tap links, shown on your home, the dashboard and its footer.\n- **My home** and **Dashboard** — move parts up or down, or hide them.\n- **Display** — text size, fewer animations, theme, and the first page after signing in.\n- **Helper bubbles** — Sathi's bubble on the help pages only, everywhere or off; chat bubbles on or off.\n\n**Reset everything** goes back to the defaults. Signing out removes these choices from a shared browser."
  },
  {
   "locale": "en",

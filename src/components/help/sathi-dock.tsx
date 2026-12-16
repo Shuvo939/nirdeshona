@@ -3,6 +3,7 @@
 import { X } from "lucide-react";
 import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { usePrefs } from "@/components/account/prefs-provider";
 
 import type { Locale } from "@/lib/i18n/config";
 import type { Dict } from "@/lib/i18n/dict";
@@ -33,7 +34,10 @@ type Pos = { x: number; y: number };
  */
 export function SathiDock({ locale, labels: L }: { locale: Locale; labels: A }) {
   const pathname = usePathname() ?? "";
-  const home = pathname.startsWith(`/${locale}/help`) || pathname.startsWith(`/${locale}/docs`);
+  const { prefs, ready } = usePrefs();
+  // Customise → Sathi bubble: help centre and docs only (default), every page, or off.
+  const mode = ready ? prefs.sathi : "help";
+  const home = mode === "everywhere" || (mode === "help" && (pathname.startsWith(`/${locale}/help`) || pathname.startsWith(`/${locale}/docs`)));
   const off = pathname.startsWith(`/${locale}/help/ask`) || /\/exams\/attempt\/|\/learn\/[^/]+\/quiz\/|\/admin(\/|$)|\/embed\//.test(pathname);
   const [open, setOpen] = useState(false);
   const [question, setQuestion] = useState<string | undefined>(undefined);
@@ -137,7 +141,7 @@ export function SathiDock({ locale, labels: L }: { locale: Locale; labels: A }) 
   };
 
   if (off) return null;
-  const showBubble = !hidden && (home || summoned || open);
+  const showBubble = open || (mode !== "off" && !hidden && (home || summoned));
   const p = pos ?? defaultPosSafe();
 
   return (

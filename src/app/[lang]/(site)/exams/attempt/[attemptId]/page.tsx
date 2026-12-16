@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { AdSlot } from "@/components/ads/ad-slot";
 import { notFound, redirect } from "next/navigation";
 
 import { Markdown } from "@/components/content/markdown";
@@ -115,6 +116,8 @@ export default async function AttemptPage({ params }: PageProps<"/[lang]/exams/a
         url: `${site.url}${self}`,
       }}
     />
+      {/* Only here, after the answers are in: never while the exam is running. */}
+      <AdSlot slot="result" className="mb-8 px-4" />
     </>
   );
 }

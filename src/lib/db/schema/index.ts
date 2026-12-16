@@ -17,3 +17,4 @@ export * from "./circulars";
 export * from "./notices";
 export * from "./work";
 export * from "./surveys";
+export * from "./ads";

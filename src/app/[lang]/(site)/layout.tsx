@@ -1,3 +1,4 @@
+import { AdSlot } from "@/components/ads/ad-slot";
 import { Footer } from "@/components/layout/footer";
 import { Header, SiteTabBar } from "@/components/layout/header";
 import { TopStrip } from "@/components/layout/top-strip";
@@ -14,6 +15,7 @@ export default async function SiteLayout({ children, params }: LayoutProps<"/[la
       <main id="main" className="flex-1">
         {children}
       </main>
+      <AdSlot slot="footer" className="px-4 pb-8 pt-2" />
       <Footer locale={locale} />
       <SiteTabBar locale={locale} />
     </>
