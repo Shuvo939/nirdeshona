@@ -19,8 +19,8 @@ export async function DatabaseTab() {
     Promise.all([getArchiveSettings(), archiveCounts(), lastArchiveRun()]).catch(() => null),
     getKeepAwake().catch(() => null),
   ]);
-  const keepAwake = keep && new Date(keep.until).getTime() > Date.now() ? { endpointId: keep.endpointId, until: keep.until } : null;
   const now = new Date();
+  const keepAwake = keep && new Date(keep.until).getTime() > now.getTime() ? { endpointId: keep.endpointId, until: keep.until } : null;
   const day = now.getUTCDate();
   const daysInMonth = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() + 1, 0)).getUTCDate();
   const neonBill = neon.ok ? neonBillOf(neon.data, now) : null;
