@@ -63,11 +63,12 @@ function ask(path: string, slot: string, q: Record<string, string>): Promise<Ans
 }
 
 // ── Impression beacons, sent together.
-const queue: { c: string; s: string }[] = [];
+const queue: { c: string; s: string; t: string; d: string; a: string }[] = [];
 let timer: ReturnType<typeof setTimeout> | null = null;
-function impression(ad: PublicAd) {
-  bumpSeen(ad);
-  queue.push({ c: ad.id, s: ad.slot });
+type Dims = { d: "m" | "d"; a: "m" | "g" };
+function beacon(ad: PublicAd, t: "i" | "vs" | "vc", dims: Dims) {
+  if (t === "i") bumpSeen(ad);
+  queue.push({ c: ad.id, s: ad.slot, t, ...dims });
   if (timer) return;
   timer = setTimeout(() => {
     const items = queue.splice(0, 10);
@@ -105,6 +106,8 @@ export function AdSlot({ slot, className, wideOnly }: { slot: AdSlotKey; classNa
   const [label, setLabel] = useState("");
   const box = useRef<HTMLDivElement>(null);
   const locale = path.startsWith("/en") ? "en" : "bn";
+  const [wide] = useState(() => typeof window !== "undefined" && window.matchMedia("(min-width: 768px)").matches);
+  const dims: Dims = { d: wide ? "d" : "m", a: user ? "m" : "g" };
 
   // Choose (once the account is known, so members get member campaigns and ad-free plans none).
   useEffect(() => {
@@ -137,7 +140,12 @@ export function AdSlot({ slot, className, wideOnly }: { slot: AdSlotKey; classNa
     const io = new IntersectionObserver(
       ([e]) => {
         if (done) return;
-        if (e?.isIntersecting) t = setTimeout(() => ((done = true), impression(ad), io.disconnect()), 1000);
+        if (e?.isIntersecting)
+          t = setTimeout(() => {
+            done = true;
+            beacon(ad, "i", dims);
+            io.disconnect();
+          }, 1000);
         else if (t) clearTimeout(t);
       },
       { threshold: 0.5 },
@@ -147,6 +155,7 @@ export function AdSlot({ slot, className, wideOnly }: { slot: AdSlotKey; classNa
       io.disconnect();
       if (t) clearTimeout(t);
     };
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- dims only change with the account, which reloads the ad
   }, [ad]);
 
   // Network units fill themselves in once their script is there.
@@ -175,7 +184,7 @@ export function AdSlot({ slot, className, wideOnly }: { slot: AdSlotKey; classNa
   }, [ad, slot]);
 
   if (!ad) return null;
-  const click = ad.link ? `/api/ads/click?c=${ad.id}&s=${slot}` : undefined;
+  const click = ad.link ? `/api/ads/click?c=${ad.id}&s=${slot}&d=${dims.d}&a=${dims.a}` : undefined;
   return (
     <aside ref={box} aria-label={label} className={cn("nd-ad mx-auto w-full print:hidden", slot === "article-side" ? "max-w-[300px]" : "max-w-3xl", className)}>
       <p className="mb-1 text-center text-[10px] font-semibold uppercase tracking-[0.14em] text-muted-foreground/80">{label}</p>
@@ -186,6 +195,42 @@ export function AdSlot({ slot, className, wideOnly }: { slot: AdSlotKey; classNa
             <img src={ad.image} alt={ad.title ?? label} loading="lazy" className="block h-auto w-full" />
           </picture>
         </a>
+      )}
+      {ad.kind === "video" && ad.video && (
+        <div className="overflow-hidden rounded-2xl bg-black shadow-soft">
+          <VideoAd video={ad.video} label={ad.title ?? label} onStart={() => beacon(ad, "vs", dims)} onEnd={() => beacon(ad, "vc", dims)} onFail={() => setAd(null)} />
+          {(ad.title || ad.cta) && click && (
+            <a href={click} target="_blank" rel="sponsored noopener" className="flex items-center gap-3 bg-card px-3.5 py-3">
+              <span className="min-w-0 flex-1 truncate text-sm font-semibold">{ad.title}</span>
+              {ad.cta && <span className="shrink-0 rounded-full bg-foreground px-3.5 py-2 text-xs font-semibold text-background">{ad.cta}</span>}
+            </a>
+          )}
+        </div>
+      )}
+      {ad.kind === "rich" && (
+        <div className="overflow-hidden rounded-2xl bg-card shadow-soft" style={ad.bg ? { background: ad.bg, color: readableOn(ad.bg) } : undefined}>
+          {ad.video ? (
+            <VideoAd video={ad.video} label={ad.title ?? label} onStart={() => beacon(ad, "vs", dims)} onEnd={() => beacon(ad, "vc", dims)} onFail={() => setAd(null)} />
+          ) : (
+            ad.image && (
+              <a href={click} target="_blank" rel="sponsored noopener" className="block">
+                {/* eslint-disable-next-line @next/next/no-img-element -- advertiser images of any size */}
+                <img src={ad.image} alt="" loading="lazy" className="block aspect-[16/9] w-full object-cover" />
+              </a>
+            )
+          )}
+          <a href={click} target="_blank" rel="sponsored noopener" className="flex items-center gap-3 p-3.5 sm:p-4">
+            {ad.logo && (
+              // eslint-disable-next-line @next/next/no-img-element -- advertiser logo
+              <img src={ad.logo} alt="" loading="lazy" className="size-11 shrink-0 rounded-xl bg-white object-contain p-0.5" />
+            )}
+            <span className="min-w-0 flex-1">
+              <span className="line-clamp-2 font-semibold leading-snug">{ad.title}</span>
+              {ad.body && <span className="mt-0.5 line-clamp-2 block text-sm opacity-75">{ad.body}</span>}
+            </span>
+            {ad.cta && <span className={cn("shrink-0 rounded-full px-3.5 py-2 text-xs font-semibold", ad.bg ? "bg-white text-black" : "bg-foreground text-background")}>{ad.cta}</span>}
+          </a>
+        </div>
       )}
       {ad.kind === "text" && (
         <a href={click} target="_blank" rel="sponsored noopener" className="flex items-center gap-3 rounded-2xl bg-card p-3.5 shadow-soft transition hover:shadow-hover">
@@ -215,5 +260,103 @@ export function AdSlot({ slot, className, wideOnly }: { slot: AdSlotKey; classNa
       {ad.adsense && <ins className="adsbygoogle block" style={{ display: "block" }} data-ad-client={ad.adsense.client} data-ad-slot={ad.adsense.slot} data-ad-format={ad.adsense.format} data-full-width-responsive="true" />}
       {ad.gam && <div id={`gam-${ad.id}-${slot}`} className="flex justify-center" style={{ minHeight: Math.min(...ad.gam.sizes.map((x) => x[1])) }} />}
     </aside>
+  );
+}
+
+/** Dark or light text for a background colour (#rrggbb). */
+function readableOn(hex: string): string {
+  const n = Number.parseInt(hex.slice(1), 16);
+  const [r, g, b] = [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+  return 0.299 * r + 0.587 * g + 0.114 * b > 150 ? "#111111" : "#ffffff";
+}
+
+/**
+ * A video ad: muted, plays while at least half on screen and pauses when scrolled away (no data
+ * spent off screen); a button turns the sound on. With "reduce motion" it waits for a tap.
+ * Reports one start and one "watched to the end" per showing.
+ */
+function VideoAd({ video, label, onStart, onEnd, onFail }: { video: { src: string; poster: string | null; loop: boolean }; label: string; onStart: () => void; onEnd: () => void; onFail: () => void }) {
+  const ref = useRef<HTMLVideoElement>(null);
+  const [muted, setMuted] = useState(true);
+  const [paused, setPaused] = useState(true);
+  const started = useRef(false);
+  const ended = useRef(false);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const calm = document.documentElement.dataset.motion === "reduce" || window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const io = new IntersectionObserver(
+      ([e]) => {
+        if (e?.isIntersecting && !calm) void el.play().catch(() => {});
+        else el.pause();
+      },
+      { threshold: 0.5 },
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+  return (
+    <div className="relative">
+      <video
+        ref={ref}
+        src={video.src}
+        poster={video.poster ?? undefined}
+        muted={muted}
+        playsInline
+        loop={video.loop}
+        preload="metadata"
+        aria-label={label}
+        // A video that can't load takes its ad with it (no empty black box).
+        onError={onFail}
+        className="block aspect-video w-full bg-black object-cover"
+        onPlay={() => {
+          setPaused(false);
+          if (!started.current) {
+            started.current = true;
+            onStart();
+          }
+        }}
+        onPause={() => setPaused(true)}
+        onTimeUpdate={(e) => {
+          const v = e.currentTarget;
+          if (!ended.current && v.duration > 0 && v.currentTime / v.duration > 0.95) {
+            ended.current = true;
+            onEnd();
+          }
+        }}
+        onClick={(e) => {
+          const v = e.currentTarget;
+          if (v.paused) void v.play().catch(() => {});
+          else v.pause();
+        }}
+      />
+      {paused && (
+        <span aria-hidden className="pointer-events-none absolute inset-0 grid place-items-center">
+          <span className="grid size-14 place-items-center rounded-full bg-black/55 text-white">
+            <svg viewBox="0 0 24 24" className="ml-1 size-6 fill-current">
+              <path d="M8 5v14l11-7z" />
+            </svg>
+          </span>
+        </span>
+      )}
+      <button
+        type="button"
+        onClick={() => setMuted((m) => !m)}
+        aria-label={muted ? "Sound on" : "Sound off"}
+        className="absolute bottom-2 right-2 grid size-9 place-items-center rounded-full bg-black/60 text-white"
+      >
+        {muted ? (
+          <svg viewBox="0 0 24 24" className="size-[18px] fill-none stroke-current" strokeWidth={2}>
+            <path d="M11 5 6 9H2v6h4l5 4V5z" />
+            <path d="m23 9-6 6M17 9l6 6" />
+          </svg>
+        ) : (
+          <svg viewBox="0 0 24 24" className="size-[18px] fill-none stroke-current" strokeWidth={2}>
+            <path d="M11 5 6 9H2v6h4l5 4V5z" />
+            <path d="M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14" />
+          </svg>
+        )}
+      </button>
+    </div>
   );
 }

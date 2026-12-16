@@ -19,6 +19,6 @@ export async function GET(req: Request) {
   const c = live ? { creative: live.creative, status: "active" } : await getAdCampaign(id).catch(() => null);
   const to = c ? safeAdUrl(c.creative.url) : null;
   if (!c || !to) return Response.redirect(home, 302);
-  if (c.status === "active" && isAdSlot(slot) && !isBotAgent(req.headers.get("user-agent"))) after(() => countAd("c", id, slot).catch(() => {}));
+  if (c.status === "active" && isAdSlot(slot) && !isBotAgent(req.headers.get("user-agent"))) after(() => countAd("c", id, slot, { d: u.searchParams.get("d") === "d" ? "d" : "m", a: u.searchParams.get("a") === "m" ? "m" : "g" }).catch(() => {}));
   return new Response(null, { status: 302, headers: { location: to, "cache-control": "no-store", "referrer-policy": "origin" } });
 }

@@ -8,7 +8,7 @@ import { input, Label } from "@/components/admin/ui";
 import { UploadField } from "@/components/admin/upload-field";
 import type { AdCreative, AdTargeting } from "@/lib/db/schema/ads";
 
-type Kind = "image" | "text" | "html" | "adsense" | "gam";
+type Kind = "image" | "text" | "html" | "adsense" | "gam" | "video" | "rich";
 type Campaign = {
   id: string;
   name: string;
@@ -29,6 +29,8 @@ type Campaign = {
 
 const KINDS: { v: Kind; label: string; hint: string }[] = [
   { v: "image", label: "Image banner", hint: "Your own picture with a link (a wide version for laptops is optional)." },
+  { v: "video", label: "Video", hint: "A short video (MP4 or WebM, up to 30 MB, or a link to one). Plays muted; tap for sound." },
+  { v: "rich", label: "Combined", hint: "Picture or video on top, then logo, headline, text and a button, on your colour." },
   { v: "text", label: "Text card", hint: "Headline, a line of text, a small logo and a button." },
   { v: "html", label: "Partner code", hint: "Banner code from a partner, run in a sealed box (no access to the site or accounts)." },
   { v: "adsense", label: "Google AdSense unit", hint: "An ad unit from your AdSense account." },
@@ -42,6 +44,8 @@ const box = "flex items-center gap-2 rounded-xl bg-muted/60 px-3 py-2 text-sm";
 export function AdCampaignForm({ campaign: c, slots, adsense, base }: { campaign: Campaign | null; slots: { key: string; label: string }[]; adsense: boolean; base: string }) {
   const [kind, setKind] = useState<Kind>(c?.kind ?? "image");
   const k = c?.creative ?? {};
+  const [media, setMedia] = useState<"image" | "video">(k.media ?? "image");
+  const [bg, setBg] = useState(k.bg ?? "");
   const t = c?.targeting ?? {};
   const has = (list: string[] | undefined, v: string) => !!list?.includes(v);
   return (
@@ -82,28 +86,65 @@ export function AdCampaignForm({ campaign: c, slots, adsense, base }: { campaign
           </fieldset>
 
           {/* What is shown */}
-          {(kind === "image" || kind === "text") && (
+          {kind === "rich" && (
             <div className="grid gap-3 sm:grid-cols-2">
-              <Label text={kind === "image" ? "Image (phones and default)" : "Logo (optional)"} error={s?.fieldErrors?.imageKey}>
-                <UploadField name="imageKey" folder="ads" defaultKey={k.imageKey} />
+              <Label text="On top">
+                <select name="media" value={media} onChange={(e) => setMedia(e.target.value as "image" | "video")} className={input}>
+                  <option value="image">Picture</option>
+                  <option value="video">Video</option>
+                </select>
               </Label>
+              <Label text="Background colour" hint="Optional, e.g. #0f172a">
+                <span className="flex items-center gap-2">
+                  <input type="color" value={bg || "#ffffff"} onChange={(e) => setBg(e.target.value)} className="h-10 w-12 shrink-0 rounded-lg border border-border" />
+                  <input name="bg" value={bg} onChange={(e) => setBg(e.target.value)} placeholder="#ffffff" className={input} />
+                </span>
+              </Label>
+              <Label text="Logo (optional)">
+                <UploadField name="logoKey" folder="ads" defaultKey={k.logoKey} />
+              </Label>
+            </div>
+          )}
+          {(kind === "video" || (kind === "rich" && media === "video")) && (
+            <div className="grid gap-3 sm:grid-cols-2">
+              <Label text="Video file" hint="MP4 or WebM, up to 30 MB. Short (6–30 s) works best." error={s?.fieldErrors?.videoKey}>
+                <UploadField name="videoKey" folder="ads" kind="file" accept="video/mp4,video/webm" defaultKey={k.videoKey} />
+              </Label>
+              <Label text="…or a video address" hint="https:// link to an .mp4 or .webm file (not a YouTube page)" error={s?.fieldErrors?.videoUrl}>
+                <input name="videoUrl" type="url" defaultValue={k.videoUrl ?? ""} placeholder="https://" className={input} />
+              </Label>
+              <Label text="Cover picture (shown before it plays)">
+                <UploadField name="posterKey" folder="ads" defaultKey={k.posterKey} />
+              </Label>
+              <label className="flex items-center gap-2 self-end pb-2 text-sm font-medium">
+                <input type="checkbox" name="loop" defaultChecked={k.loop !== false} className="size-4" /> Play again at the end
+              </label>
+            </div>
+          )}
+          {(kind === "image" || kind === "text" || kind === "video" || kind === "rich") && (
+            <div className="grid gap-3 sm:grid-cols-2">
+              {(kind === "image" || kind === "text" || (kind === "rich" && media === "image")) && (
+                <Label text={kind === "text" ? "Logo (optional)" : "Picture (phones and default)"} error={s?.fieldErrors?.imageKey}>
+                  <UploadField name="imageKey" folder="ads" defaultKey={k.imageKey} />
+                </Label>
+              )}
               {kind === "image" && (
                 <Label text="Wide image for laptops (optional)">
                   <UploadField name="imageWideKey" folder="ads" defaultKey={k.imageWideKey} />
                 </Label>
               )}
-              <Label text={kind === "text" ? "Headline" : "Alt text"} error={s?.fieldErrors?.title}>
+              <Label text={kind === "image" ? "Alt text" : kind === "video" ? "Caption (optional)" : "Headline"} error={s?.fieldErrors?.title}>
                 <input name="title" defaultValue={k.title ?? ""} className={input} />
               </Label>
-              {kind === "text" && (
-                <>
-                  <Label text="Text">
-                    <input name="body" defaultValue={k.body ?? ""} className={input} />
-                  </Label>
-                  <Label text="Button">
-                    <input name="cta" defaultValue={k.cta ?? ""} placeholder="Learn more" className={input} />
-                  </Label>
-                </>
+              {(kind === "text" || kind === "rich") && (
+                <Label text="Text">
+                  <textarea name="body" rows={2} defaultValue={k.body ?? ""} className={input} />
+                </Label>
+              )}
+              {kind !== "image" && (
+                <Label text="Button">
+                  <input name="cta" defaultValue={k.cta ?? ""} placeholder="Learn more" className={input} />
+                </Label>
               )}
               <Label text="Link" hint="Full address. Clicks are counted, then the visitor goes here." error={s?.fieldErrors?.url}>
                 <input name="url" type="url" defaultValue={k.url ?? ""} placeholder="https://" className={input} />

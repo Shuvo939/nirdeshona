@@ -114,10 +114,11 @@ export function ChatDock({ locale, L, children }: { locale: Locale; L: L; childr
     }
   }, [wins]);
 
-  // Opening Sathi (from the list) closes the list and the phone sheet, so the two don't stack.
+  // Opening Sathi from the list: on computers the dropdown closes; on phones the list stays under
+  // Sathi's full-screen chat, so "back" returns to it (and a second "back" closes it), like a chat.
   useEffect(() => {
     const on = () => {
-      setListOpen(false);
+      if (window.matchMedia("(min-width: 768px)").matches) setListOpen(false);
       setSheetChat(null);
     };
     window.addEventListener("nd:sathi", on);
@@ -148,6 +149,8 @@ export function ChatDock({ locale, L, children }: { locale: Locale; L: L; childr
   useEffect(() => {
     if (depth <= 0) return;
     const onPop = () => {
+      // Sathi's chat (opened from this list) went back: the list stays as it was.
+      if (document.documentElement.dataset.sathi === "open") return;
       if (closingAll) {
         setClosingAll(false);
         setDepth(0);
@@ -286,6 +289,12 @@ export function ChatDock({ locale, L, children }: { locale: Locale; L: L; childr
   const shown = heads.slice(0, MAX_HEADS);
   const hidden = heads.length - shown.length;
   const sheetUp = listOpen && !wide;
+  // Sathi's bubble stacks above the chat heads instead of on top of them (SathiDock reads this).
+  const headsOnScreen = user && !onPage && !quiet && !sheetUp && prefs.chatHeads ? shown.length + (hidden > 0 ? 1 : 0) : 0;
+  useEffect(() => {
+    document.documentElement.dataset.heads = String(headsOnScreen);
+    window.dispatchEvent(new CustomEvent("nd:heads", { detail: headsOnScreen }));
+  }, [headsOnScreen]);
 
   return (
     <ChatCtx.Provider value={ctx}>

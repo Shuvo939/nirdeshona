@@ -102,3 +102,37 @@ describe("public shape and settings", () => {
     expect(parseSizes("320x50 1x1")).toEqual([[320, 50]]);
   });
 });
+
+describe("sumAdRows", () => {
+  it("adds counts per campaign, place and day, with the screen and audience split", async () => {
+    const { sumAdRows } = await import("./core");
+    const id = "00000000-0000-4000-8000-000000000001";
+    const rows = sumAdRows([
+      { type: "ad-i", id: `${id}|home-top|2026-12-17|mg`, n: 3 },
+      { type: "ad-i", id: `${id}|home-top|2026-12-17|dm`, n: 2 },
+      { type: "ad-c", id: `${id}|home-top|2026-12-17|mm`, n: 1 },
+      { type: "ad-vs", id: `${id}|home-top|2026-12-17|mg`, n: 4 },
+      { type: "ad-vc", id: `${id}|home-top|2026-12-17|mg`, n: 1 },
+      { type: "ad-i", id: `bad|home-top|2026-12-17|mg`, n: 9 },
+      { type: "article", id: "x", n: 1 },
+    ]);
+    expect(rows).toEqual([{ campaignId: id, slot: "home-top", day: "2026-12-17", i: 5, c: 1, vs: 4, vc: 1, mobile: 3, desktop: 2, members: 2, guests: 3 }]);
+  });
+});
+
+describe("own video and combined ads", () => {
+  const s = normalizeAdSettings({});
+  const url = (k: string | undefined) => (k ? `/m/${k}` : null);
+  it("shows an uploaded video or an https video address, never other schemes", () => {
+    expect(toPublic(c({ kind: "video", creative: { videoKey: "ads/v.mp4", posterKey: "ads/p.jpg" } }), "home-top", s, url)?.video).toEqual({ src: "/m/ads/v.mp4", poster: "/m/ads/p.jpg", loop: true });
+    expect(toPublic(c({ kind: "video", creative: { videoUrl: "http://x.com/v.mp4" } }), "home-top", s, url)).toBeNull();
+    expect(toPublic(c({ kind: "video", creative: { videoUrl: "https://x.com/v.mp4", loop: false } }), "home-top", s, url)?.video?.loop).toBe(false);
+  });
+  it("needs a headline for combined ads and keeps only a valid colour", () => {
+    expect(toPublic(c({ kind: "rich", creative: { body: "x" } }), "home-top", s, url)).toBeNull();
+    const r = toPublic(c({ kind: "rich", creative: { title: "Hi", bg: "red", logoKey: "ads/l.png", imageKey: "ads/a.png" } }), "home-top", s, url);
+    expect(r?.bg).toBeUndefined();
+    expect(r?.logo).toBe("/m/ads/l.png");
+    expect(r?.image).toBe("/m/ads/a.png");
+  });
+});

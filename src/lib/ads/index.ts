@@ -8,7 +8,7 @@ import { adCampaigns, adConfig, adStats } from "@/lib/db/schema";
 import type { AdSettings } from "@/lib/db/schema/ads";
 import { viewDay } from "@/lib/views";
 
-import { normalizeAdSettings, type Inventory } from "./core";
+import { normalizeAdSettings, sumAdRows, type Inventory } from "./core";
 
 /*
  * Ads, the server part: settings, the live inventory (cached a minute per isolate and per
@@ -114,9 +114,13 @@ function buffer(): Buffer | null {
   }
 }
 
-/** One impression ("i") or click ("c") for a campaign in a slot, today (Dhaka). */
-export async function countAd(type: "i" | "c", campaignId: string, slot: string): Promise<void> {
-  const id = `${campaignId}|${slot}|${viewDay()}`;
+export type AdEvent = "i" | "c" | "vs" | "vc";
+/** Who saw it, for the report: m(obile)/d(esktop) and m(ember)/g(uest). Nothing else about the viewer. */
+export type AdDims = { d: "m" | "d"; a: "m" | "g" };
+
+/** One impression, click, video start or video end for a campaign in a slot, today (Dhaka). */
+export async function countAd(type: AdEvent, campaignId: string, slot: string, dims: AdDims = { d: "m", a: "g" }): Promise<void> {
+  const id = `${campaignId}|${slot}|${viewDay()}|${dims.d}${dims.a}`;
   const b = buffer();
   if (b) {
     try {
@@ -134,30 +138,31 @@ export function adBuffer(): Pick<Buffer, "take" | "giveBack"> | null {
   return buffer();
 }
 
-/** Writes "ad-i"/"ad-c" rows (id = campaign|slot|day) to ad_stats and the campaign totals. */
+/** Writes ad counts to ad_stats and the campaign totals. */
 export async function writeAdCounts(rows: Row[]): Promise<number> {
-  const sum = new Map<string, { campaignId: string; slot: string; day: string; i: number; c: number }>();
-  for (const r of rows) {
-    if (r.type !== "ad-i" && r.type !== "ad-c") continue;
-    const [campaignId, slot, day] = r.id.split("|");
-    if (!campaignId || !slot || !day || !/^[0-9a-f-]{36}$/.test(campaignId)) continue;
-    const cur = sum.get(r.id) ?? { campaignId, slot, day, i: 0, c: 0 };
-    if (r.type === "ad-i") cur.i += Number(r.n) || 0;
-    else cur.c += Number(r.n) || 0;
-    sum.set(r.id, cur);
-  }
-  const list = [...sum.values()].filter((x) => x.i > 0 || x.c > 0);
+  const list = sumAdRows(rows);
   if (!list.length) return 0;
   // Campaigns deleted meanwhile are skipped (the foreign key would refuse the row).
   const alive = new Set((await db.select({ id: adCampaigns.id }).from(adCampaigns).where(inArray(adCampaigns.id, [...new Set(list.map((x) => x.campaignId))]))).map((r) => r.id));
   const ok = list.filter((x) => alive.has(x.campaignId));
   if (!ok.length) return 0;
+  // excluded.<column> by its database (snake_case) name.
+  const add = (col: { name: string }, dbName: string) => sql`${col} + excluded.${sql.identifier(dbName)}`;
   await db
     .insert(adStats)
-    .values(ok.map((x) => ({ campaignId: x.campaignId, slot: x.slot, day: x.day, impressions: x.i, clicks: x.c })))
+    .values(ok.map((x) => ({ campaignId: x.campaignId, slot: x.slot, day: x.day, impressions: x.i, clicks: x.c, videoStarts: x.vs, videoCompletes: x.vc, mobile: x.mobile, desktop: x.desktop, members: x.members, guests: x.guests })))
     .onConflictDoUpdate({
       target: [adStats.campaignId, adStats.slot, adStats.day],
-      set: { impressions: sql`${adStats.impressions} + excluded.impressions`, clicks: sql`${adStats.clicks} + excluded.clicks` },
+      set: {
+        impressions: add(adStats.impressions, "impressions"),
+        clicks: add(adStats.clicks, "clicks"),
+        videoStarts: add(adStats.videoStarts, "video_starts"),
+        videoCompletes: add(adStats.videoCompletes, "video_completes"),
+        mobile: add(adStats.mobile, "mobile"),
+        desktop: add(adStats.desktop, "desktop"),
+        members: add(adStats.members, "members"),
+        guests: add(adStats.guests, "guests"),
+      },
     });
   const per = new Map<string, { i: number; c: number }>();
   for (const x of ok) {
@@ -172,6 +177,35 @@ export async function writeAdCounts(rows: Row[]): Promise<number> {
   );
   await db.execute(sql`update ad_campaigns a set impressions = a.impressions + v.i, clicks = a.clicks + v.c from (values ${values}) as v(id, i, c) where a.id = v.id`);
   return ok.length;
+}
+
+/** One campaign's report: totals, per day, per place, by screen and audience, video. `days` 0 = all time. */
+export async function campaignReport(id: string, days = 30) {
+  const since = days > 0 ? viewDay(Date.now() - (days - 1) * 86_400_000) : "1970-01-01";
+  const where = and(eq(adStats.campaignId, id), gte(adStats.day, since));
+  const sumOf = {
+    i: sql<number>`coalesce(sum(${adStats.impressions}), 0)::int`,
+    c: sql<number>`coalesce(sum(${adStats.clicks}), 0)::int`,
+    vs: sql<number>`coalesce(sum(${adStats.videoStarts}), 0)::int`,
+    vc: sql<number>`coalesce(sum(${adStats.videoCompletes}), 0)::int`,
+    mobile: sql<number>`coalesce(sum(${adStats.mobile}), 0)::int`,
+    desktop: sql<number>`coalesce(sum(${adStats.desktop}), 0)::int`,
+    members: sql<number>`coalesce(sum(${adStats.members}), 0)::int`,
+    guests: sql<number>`coalesce(sum(${adStats.guests}), 0)::int`,
+  };
+  const [[total], byDay, bySlot] = await Promise.all([
+    db.select(sumOf).from(adStats).where(where),
+    db.select({ day: adStats.day, ...sumOf }).from(adStats).where(where).groupBy(adStats.day).orderBy(adStats.day),
+    db.select({ slot: adStats.slot, ...sumOf }).from(adStats).where(where).groupBy(adStats.slot),
+  ]);
+  const num = <T extends Record<string, unknown>>(r: T) => Object.fromEntries(Object.entries(r).map(([k, v]) => [k, typeof v === "string" && k !== "day" && k !== "slot" ? Number(v) : v])) as T;
+  return { total: num(total ?? { i: 0, c: 0, vs: 0, vc: 0, mobile: 0, desktop: 0, members: 0, guests: 0 }), byDay: byDay.map(num), bySlot: bySlot.map(num) };
+}
+
+export async function campaignByToken(token: string) {
+  if (!/^[A-Za-z0-9_-]{20,64}$/.test(token)) return null;
+  const [row] = await db.select().from(adCampaigns).where(eq(adCampaigns.reportToken, token));
+  return row ?? null;
 }
 
 /** Admin: every campaign, newest first, with the last 7 days' counts. */

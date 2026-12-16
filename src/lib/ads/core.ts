@@ -24,7 +24,7 @@ export const isAdSlot = (s: string): s is AdSlotKey => s in AD_SLOTS;
  * Pages that never show an ad, whatever a campaign says: answering an exam, signing in, paying,
  * the admin, embeds, account security. Paths without the language prefix.
  */
-const NEVER = [/^\/exams\/attempt\//, /^\/exams\/[^/]+\/(start|take|live)/, /^\/admin/, /^\/(login|signup|verify-login|forgot-password|reset-password|welcome)/, /^\/embed/, /^\/account/, /^\/pricing\/pay/, /^\/dashboard\/plan/, /^\/help\/ask/];
+const NEVER = [/^\/exams\/attempt\//, /^\/exams\/[^/]+\/(start|take|live)/, /^\/admin/, /^\/(login|signup|verify-login|forgot-password|reset-password|welcome)/, /^\/embed/, /^\/account/, /^\/pricing\/pay/, /^\/dashboard\/plan/, /^\/help\/ask/, /^\/sponsor\//];
 export function adFreePath(path: string, slot?: string): boolean {
   const p = path.replace(/^\/(bn|en)(?=\/|$)/, "") || "/";
   // The result page shares the attempt address; its page renders the "result" slot only once submitted.
@@ -74,7 +74,7 @@ export function adsTxt(s: AdSettings): string {
 /** A campaign as kept in memory for choosing (today's impressions included for the daily limit). */
 export type Inventory = {
   id: string;
-  kind: "image" | "text" | "html" | "adsense" | "gam";
+  kind: "image" | "text" | "html" | "adsense" | "gam" | "video" | "rich";
   slots: string[];
   priority: number;
   weight: number;
@@ -158,6 +158,9 @@ export type PublicAd = {
   imageWide?: string | null;
   html?: string;
   htmlHeight?: number;
+  video?: { src: string; poster: string | null; loop: boolean };
+  logo?: string | null;
+  bg?: string;
   adsense?: { client: string; slot: string; format: string };
   gam?: { path: string; sizes: [number, number][] };
   link: boolean;
@@ -181,6 +184,17 @@ export function toPublic(c: Inventory, slot: string, s: AdSettings, url: (key: s
     return k.gamPath && sizes.length ? { ...base, link: false, gam: { path: k.gamPath, sizes } } : null;
   }
   if (c.kind === "html") return k.html ? { ...base, link: false, html: k.html, htmlHeight: Math.min(800, Math.max(50, k.htmlHeight ?? 250)) } : null;
+  const videoSrc = () => url(k.videoKey) ?? (k.videoUrl && safeAdUrl(k.videoUrl)?.startsWith("https:") ? k.videoUrl : null);
+  if (c.kind === "video") {
+    const src = videoSrc();
+    return src ? { ...base, video: { src, poster: url(k.posterKey), loop: k.loop !== false }, title: k.title, cta: k.cta } : null;
+  }
+  if (c.kind === "rich") {
+    if (!k.title) return null;
+    const src = k.media === "video" ? videoSrc() : null;
+    const bg = k.bg && /^#[0-9a-f]{6}$/i.test(k.bg) ? k.bg : undefined;
+    return { ...base, title: k.title, body: k.body, cta: k.cta, logo: url(k.logoKey), bg, image: src ? null : url(k.imageKey), video: src ? { src, poster: url(k.posterKey), loop: k.loop !== false } : undefined };
+  }
   if (c.kind === "image") {
     const image = url(k.imageKey);
     return image ? { ...base, image, imageWide: url(k.imageWideKey), title: k.title } : null;
@@ -198,3 +212,35 @@ export function safeAdUrl(u: string | undefined): string | null {
     return null;
   }
 }
+
+/** Report periods in days (0 = all time); anything else → 30. */
+export const RANGES = [7, 30, 90, 0] as const;
+export const rangeOf = (v: unknown): number => ((RANGES as readonly number[]).includes(Number(v)) && v !== null && v !== "" ? Number(v) : 30);
+
+export type Sum = { campaignId: string; slot: string; day: string; i: number; c: number; vs: number; vc: number; mobile: number; desktop: number; members: number; guests: number };
+
+/** Adds up "ad-*" rows (id = campaign|slot|day|dims) into one row per campaign, slot and day. Pure. */
+export function sumAdRows(rows: { type: string; id: string; n: number }[]): Sum[] {
+  const sum = new Map<string, Sum>();
+  for (const r of rows) {
+    const t = r.type.startsWith("ad-") ? r.type.slice(3) : "";
+    if (!["i", "c", "vs", "vc"].includes(t)) continue;
+    const [campaignId, slot, day, dims = "mg"] = r.id.split("|");
+    if (!campaignId || !slot || !day || !/^[0-9a-f-]{36}$/.test(campaignId) || !/^\d{4}-\d{2}-\d{2}$/.test(day)) continue;
+    const k = `${campaignId}|${slot}|${day}`;
+    const n = Number(r.n) || 0;
+    const cur = sum.get(k) ?? { campaignId, slot, day, i: 0, c: 0, vs: 0, vc: 0, mobile: 0, desktop: 0, members: 0, guests: 0 };
+    if (t === "i") {
+      cur.i += n;
+      if (dims[0] === "d") cur.desktop += n;
+      else cur.mobile += n;
+      if (dims[1] === "m") cur.members += n;
+      else cur.guests += n;
+    } else if (t === "c") cur.c += n;
+    else if (t === "vs") cur.vs += n;
+    else cur.vc += n;
+    sum.set(k, cur);
+  }
+  return [...sum.values()].filter((x) => x.i || x.c || x.vs || x.vc);
+}
+
