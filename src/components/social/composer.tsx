@@ -23,11 +23,12 @@ export function CommunityComposer({ locale }: { locale: Locale }) {
       </Link>
       <div className="mt-3 grid grid-cols-3 gap-1 border-t border-border pt-2">
         {actions.map(({ href: h, label, Icon, tint }) => (
-          <Link key={h} href={href(locale, h)} className="flex items-center justify-center gap-2 rounded-xl px-1 py-2 text-[13px] font-semibold text-foreground/80 transition hover:bg-foreground/[0.05] sm:text-sm">
+          <Link key={h} href={href(locale, h)} className="flex flex-col items-center justify-center gap-1 rounded-xl px-1 py-2 text-[12.5px] font-semibold text-foreground/80 transition hover:bg-foreground/[0.05] sm:flex-row sm:gap-2 sm:text-sm">
             <span className={`grid size-7 shrink-0 place-items-center rounded-full ${tint}`}>
               <Icon className="size-3.5" />
             </span>
-            <span className="truncate">{label}</span>
+            {/* Phones: icon over the label, so "লেখা লিখুন" is never cut. */}
+            <span className="text-center leading-tight sm:truncate">{label}</span>
           </Link>
         ))}
       </div>

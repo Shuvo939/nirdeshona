@@ -120,6 +120,8 @@ export async function headerKit(locale: Locale) {
   ];
 
   const mobileLabels: MobileMenuData["labels"] = {
+    customize: t.custom.open,
+    items: t.custom.items,
     menu: t.shell.openMenu,
     close: t.shell.closeMenu,
     login: t.nav.login,

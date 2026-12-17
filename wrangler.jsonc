@@ -14,6 +14,9 @@
   // are set with `wrangler secret put` or in the dashboard — never here.
   "vars": {
     "NEXT_PUBLIC_SITE_URL": "https://nirdeshona.com",
+    // The admin's own address (same Worker, separate sign-in). Main-site /admin moves there only
+    // after an owner switches it on in Admin → Site (KV "admin-host" = "only").
+    "ADMIN_HOST": "admin.nirdeshona.com",
     "EMAIL_FROM": "Nirdeshona <noreply@nirdeshona.com>",
     "R2_BUCKET_NAME": "nirdeshona-media",
     "R2_PRIVATE_BUCKET_NAME": "nirdeshona-private",

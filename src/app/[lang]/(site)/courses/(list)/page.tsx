@@ -68,6 +68,8 @@ export default async function CoursesPage({ params, searchParams }: PageProps<"/
       </PageHero>
       <div className="mx-auto flex max-w-6xl flex-col gap-6 px-4">
         <div className="flex flex-col gap-2">
+          {/* Shelves only when there is more than one to choose from (a lone "All" chip says nothing). */}
+          {COURSE_CATEGORIES.some((c) => perShelf.get(c) || c === category) && (
           <nav aria-label={t.courses.title} className="no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4 pb-1">
             <Link href={link({ level: difficulty })} className={chip(!category)}>
               {t.courses.all}
@@ -78,6 +80,7 @@ export default async function CoursesPage({ params, searchParams }: PageProps<"/
               </Link>
             ))}
           </nav>
+          )}
           <nav aria-label={t.courses.allLevels} className="no-scrollbar -mx-4 flex gap-1.5 overflow-x-auto px-4 pb-1">
             {([undefined, "beginner", "intermediate", "advanced"] as const).map((d) => (
               <Link
@@ -85,7 +88,7 @@ export default async function CoursesPage({ params, searchParams }: PageProps<"/
                 href={link({ cat: category, level: d })}
                 className={cn(
                   "inline-flex min-h-9 shrink-0 items-center rounded-full px-3 text-xs font-semibold transition",
-                  difficulty === d ? "bg-secondary text-primary" : "text-muted-foreground hover:text-primary",
+                  difficulty === d ? "bg-foreground text-background" : "bg-card text-foreground/75 shadow-soft hover:text-foreground",
                 )}
               >
                 {d ? t.courses.difficulty[d] : t.courses.allLevels}

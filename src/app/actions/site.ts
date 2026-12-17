@@ -1,14 +1,14 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { cookies } from "next/headers";
+import { cookies, headers } from "next/headers";
 import { z } from "zod";
 
 import { findUserByEmail } from "@/lib/admin/queries";
 import { logActivity } from "@/lib/audit";
 import { actionUser, type ActionState } from "@/lib/auth/action";
 import { env } from "@/lib/env";
-import { changeSite, setSiteAccess } from "@/lib/site";
+import { changeSite, setAdminHostOnly, setSiteAccess } from "@/lib/site";
 import { makePass, PASS_DAYS } from "@/lib/site/pass";
 import { ALLOWABLE_ROLES, MAX_ALLOWED_USERS, OPEN_HOURS, SITE_PASS_COOKIE } from "@/lib/site/state";
 
@@ -80,5 +80,22 @@ export async function findSiteUser(email: string): Promise<{ user?: { id: string
 export async function claimSitePass(): Promise<ActionState> {
   const me = await actionUser("super_admin");
   await givePass({ id: me.id, role: "super_admin" }).catch(() => {});
+  return { ok: true };
+}
+
+/**
+ * "Admin only on its own address": main-site /admin then moves to ADMIN_HOST. Switching it on is
+ * only accepted from the admin address itself, which proves that address works before the main
+ * site's admin is sent there (no lock-out).
+ */
+export async function setAdminHost(on: boolean): Promise<ActionState> {
+  const me = await actionUser("super_admin");
+  const host = env("ADMIN_HOST");
+  if (!host) return { error: "No ADMIN_HOST is set for this deployment." };
+  const here = (await headers()).get("host");
+  if (on && here !== host) return { error: `Open https://${host} and switch it on from there.` };
+  await setAdminHostOnly(on);
+  await logActivity(me.id, "site.admin-host", undefined, { on, host });
+  revalidatePath("/[lang]/admin/site", "page");
   return { ok: true };
 }

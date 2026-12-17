@@ -247,14 +247,14 @@ function examListQuery(locale: Locale, f: ExamFilter = {}) {
 
 /** Levels and subjects that have open public exams (for the filter chips). */
 export function examFacets() {
-  return safe([] as { levelId: string; levelBn: string; levelEn: string; subjectId: string; subjectBn: string; subjectEn: string; n: number }[], () =>
+  return safe([] as { levelId: string; levelSlug: string; levelBn: string; levelEn: string; subjectId: string; subjectSlug: string; subjectBn: string; subjectEn: string; n: number }[], () =>
     db
-      .select({ levelId: levels.id, levelBn: levels.nameBn, levelEn: levels.nameEn, subjectId: subjects.id, subjectBn: subjects.nameBn, subjectEn: subjects.nameEn, n: sql<number>`count(*)::int` })
+      .select({ levelId: levels.id, levelSlug: levels.slug, levelBn: levels.nameBn, levelEn: levels.nameEn, subjectId: subjects.id, subjectSlug: subjects.slug, subjectBn: subjects.nameBn, subjectEn: subjects.nameEn, n: sql<number>`count(*)::int` })
       .from(exams)
       .innerJoin(levels, eq(levels.id, exams.levelId))
       .innerJoin(subjects, eq(subjects.id, exams.subjectId))
       .where(and(inArray(exams.status, ["open", "scheduled"]), eq(exams.custom, false), isNull(exams.joinCode)))
-      .groupBy(levels.id, levels.nameBn, levels.nameEn, levels.sort, subjects.id, subjects.nameBn, subjects.nameEn)
+      .groupBy(levels.id, levels.slug, levels.nameBn, levels.nameEn, levels.sort, subjects.id, subjects.slug, subjects.nameBn, subjects.nameEn)
       .orderBy(asc(levels.sort)),
   );
 }

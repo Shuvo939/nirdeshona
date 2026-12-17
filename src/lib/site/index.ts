@@ -36,3 +36,15 @@ export async function setSiteAccess(allow: SiteAccess, bots: BotRule, by: string
   await kv().put("state", JSON.stringify(s));
   return s;
 }
+
+/** "Admin only on its own address" (cf-worker-entry.mjs reads KV "admin-host"). */
+export async function getAdminHostOnly(): Promise<boolean> {
+  const k = bindings().SITE;
+  if (!k) return false;
+  return (await k.get("admin-host")) === "only";
+}
+
+export async function setAdminHostOnly(on: boolean): Promise<void> {
+  if (on) await kv().put("admin-host", "only");
+  else await kv().delete("admin-host");
+}

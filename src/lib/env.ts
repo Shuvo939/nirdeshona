@@ -35,7 +35,7 @@ type R2Bucket = {
 };
 export type R2Listing = { objects: { key: string; uploaded: Date }[]; delimitedPrefixes: string[]; truncated: boolean; cursor?: string };
 
-type KvNamespace = { get(key: string): Promise<string | null>; put(key: string, value: string): Promise<void> };
+type KvNamespace = { get(key: string): Promise<string | null>; put(key: string, value: string): Promise<void>; delete(key: string): Promise<void> };
 
 type WorkersAi = { run(model: string, input: Record<string, unknown>): Promise<unknown> };
 

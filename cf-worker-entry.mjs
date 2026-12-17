@@ -865,7 +865,61 @@ function closedResponse(request, gate = "closed") {
   return new Response(html, { status: 503, headers: { ...headers, "content-type": "text/html; charset=utf-8" } });
 }
 
+/*
+ * The admin's own address (env.ADMIN_HOST, e.g. admin.nirdeshona.com). The same Worker serves it,
+ * and the session cookie is per host, so signing in there is a separate login from the main site.
+ *   - On the admin host: "/" goes to /en/admin; only the admin, the sign-in pages, /api, /_next and
+ *     files are served there; anything else goes back to the main site. Never indexed.
+ *   - On the main site: /bn/admin and /en/admin move to the admin host once an owner has switched
+ *     "admin only on its own address" on (KV key "admin-host" = "only"), so turning it on is a
+ *     choice made after checking the admin host works.
+ */
+const ADMIN_PATH = /^\/(bn|en)\/admin(\/|$)/;
+const ADMIN_HOST_OK = /^\/(bn|en)\/(admin(\/|$)|login|verify-login|forgot-password|reset-password)|^\/api\/|^\/_next\/|\.(png|svg|ico|webmanifest|txt|js|css|woff2?)$/;
+let adminOnlyCache = { at: 0, on: false };
+async function adminOnly(env) {
+  const now = Date.now();
+  if (now - adminOnlyCache.at > 60_000) {
+    let on = false;
+    try {
+      on = (await env.SITE?.get("admin-host", { cacheTtl: 60 })) === "only";
+    } catch {
+      on = false;
+    }
+    adminOnlyCache = { at: now, on };
+  }
+  return adminOnlyCache.on;
+}
+
+async function adminRouting(request, env) {
+  const host = env.ADMIN_HOST;
+  if (!host) return null;
+  const u = new URL(request.url);
+  if (u.hostname === host) {
+    if (u.pathname === "/" || u.pathname === "/bn" || u.pathname === "/en") return Response.redirect(new URL(`/${u.pathname === "/bn" ? "bn" : "en"}/admin`, u).toString(), 302);
+    if (!ADMIN_HOST_OK.test(u.pathname)) {
+      const main = new URL(u.pathname + u.search, env.NEXT_PUBLIC_SITE_URL || "https://nirdeshona.com");
+      return Response.redirect(main.toString(), 302);
+    }
+    return "admin";
+  }
+  if (ADMIN_PATH.test(u.pathname) && (await adminOnly(env))) return Response.redirect(`https://${host}${u.pathname}${u.search}`, 302);
+  return null;
+}
+
 async function edgeFetch(request, env, ctx) {
+  const routed = await adminRouting(request, env);
+  if (routed instanceof Response) return routed;
+  if (routed === "admin") {
+    const res = await edgeFetchSite(request, env, ctx);
+    const out = new Response(res.body, res);
+    out.headers.set("x-robots-tag", "noindex, nofollow");
+    return out;
+  }
+  return edgeFetchSite(request, env, ctx);
+}
+
+async function edgeFetchSite(request, env, ctx) {
   const gate = await siteGate(env, request);
   if (gate !== "open") return closedResponse(request, gate);
   if (request.url.includes("/api/live") && new URL(request.url).pathname === "/api/live") return live(request, env);
