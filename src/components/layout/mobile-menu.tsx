@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowRight, ArrowUpRight, ChevronDown, ChevronRight, ClipboardCheck, Flag, Info, LayoutDashboard, LifeBuoy, Mail, Menu, ShieldCheck, UserRound, X } from "lucide-react";
+import { ArrowRight, ArrowUpRight, ChevronDown, ChevronRight, ClipboardCheck, Flag, Info, LayoutDashboard, LifeBuoy, Mail, Menu, Search, ShieldCheck, SlidersHorizontal, UserRound, X } from "lucide-react";
 import Link from "@/components/ui/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState, useSyncExternalStore } from "react";
@@ -8,6 +8,9 @@ import type React from "react";
 import { createPortal } from "react-dom";
 
 import { useAccount } from "@/components/account/account-provider";
+import { SHORTCUT_DEST } from "@/components/account/catalog";
+import { usePrefs } from "@/components/account/prefs-provider";
+import { openSearch } from "@/components/search/search-dialog";
 import { ThemePills } from "@/components/theme/theme";
 import { Icon } from "@/components/ui/icon";
 import { UserAvatar } from "@/components/ui/user-avatar";
@@ -31,6 +34,8 @@ export type MobileMenuLabels = {
   system: string;
   language: string;
   search: string;
+  customize: string;
+  items: Record<string, string>;
   dashboard: string;
   profile: string;
   admin: string;
@@ -102,6 +107,7 @@ export function MobileMenu({
   trigger?: { className: string; content: React.ReactNode };
 }) {
   const { user } = useAccount();
+  const { prefs } = usePrefs();
   const [open, setOpen] = useState(false);
   const [tab, setTab] = useState<Tab>("learn");
   const [expanded, setExpanded] = useState<string | null>(null);
@@ -214,7 +220,18 @@ export function MobileMenu({
 
       <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
         <div className="mx-auto max-w-xl px-4 pb-10 pt-4">
-          {/* Account first: the things a member came for are one tap away. (Search lives in the header.) */}
+          {/* Search first: the quickest way to anything on the site. */}
+          <button
+            type="button"
+            onClick={() => {
+              close();
+              setTimeout(openSearch, 50);
+            }}
+            className="mb-3 flex h-12 w-full items-center gap-3 rounded-2xl bg-muted/70 px-4 text-left text-[15px] text-muted-foreground transition hover:bg-muted"
+          >
+            <Search className="size-[18px] shrink-0" /> {labels.search}
+          </button>
+          {/* Account next: the things a member came for are one tap away. */}
           <section>
             {user ? (
               <div className="rounded-2xl bg-muted/60 p-3">
@@ -229,12 +246,15 @@ export function MobileMenu({
                   </div>
                   <ArrowUpRight className="size-4 text-muted-foreground" />
                 </Link>
-                <div className={cn("mt-2 grid gap-2", user.teacher ? "grid-cols-3" : "grid-cols-2")}>
+                <div className={cn("mt-2 grid gap-2", user.teacher ? "grid-cols-2" : "grid-cols-3")}>
                   <Link href={`${base}/dashboard`} onClick={close} className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-primary px-2 py-2.5 text-xs font-semibold text-primary-foreground">
                     <LayoutDashboard className="size-3.5" /> {labels.dashboard}
                   </Link>
                   <Link href={`${base}/account`} onClick={close} className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-card px-2 py-2.5 text-xs font-semibold ring-1 ring-border hover:bg-muted">
                     <UserRound className="size-3.5" /> {labels.profile}
+                  </Link>
+                  <Link href={`${base}/dashboard/customize`} onClick={close} className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-card px-2 py-2.5 text-xs font-semibold ring-1 ring-border hover:bg-muted">
+                    <SlidersHorizontal className="size-3.5" /> {labels.customize}
                   </Link>
                   {user.teacher && (
                     <Link href={`${base}/admin`} onClick={close} className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-card px-2 py-2.5 text-xs font-semibold ring-1 ring-border hover:bg-muted">
@@ -242,6 +262,24 @@ export function MobileMenu({
                     </Link>
                   )}
                 </div>
+                {/* Their own shortcuts (Customise), as a row of icons. */}
+                {prefs.shortcuts.length > 0 && (
+                  <ul className="no-scrollbar -mx-1 mt-3 flex gap-1 overflow-x-auto px-1">
+                    {prefs.shortcuts.map((k) => {
+                      const D = SHORTCUT_DEST[k];
+                      return (
+                        <li key={k} className="shrink-0">
+                          <Link href={`${base}${D.to}`} onClick={close} className="flex w-[4.25rem] flex-col items-center gap-1 rounded-xl py-1.5 text-center text-[10.5px] font-semibold leading-tight hover:bg-card">
+                            <span className="grid size-9 place-items-center rounded-xl bg-card ring-1 ring-border">
+                              <D.icon className="size-4" />
+                            </span>
+                            <span className="line-clamp-2">{labels.items[k] ?? k}</span>
+                          </Link>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                )}
               </div>
             ) : (
               <div className="relative overflow-hidden rounded-2xl bg-neutral-950 p-4 text-white dark:bg-card dark:ring-1 dark:ring-border">

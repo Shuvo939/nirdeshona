@@ -371,6 +371,97 @@ export const KB: KbEntry[] = [
     },
   },
   {
+    id: "customize",
+    keys: ["সাজিয়ে নিন", "কাস্টমাইজ", "নিচের মেনু", "শর্টকাট", "লেখা বড়", "লেখার আকার", "হোম সাজাব", "ড্যাশবোর্ড সাজাব", "customize", "customise", "shortcut", "bottom bar", "tab bar", "text size", "font size", "start page", "sajiye nin", "shortcut", "lekha boro"],
+    bn: {
+      q: "হোম, মেনু আর শর্টকাট নিজের মতো সাজাব কীভাবে?",
+      a: "**[ড্যাশবোর্ড → সাজিয়ে নিন](/dashboard/customize)** পাতায়:\n\n- **নিচের মেনু (ফোনে):** হোম আর বার্তা বাদে মাঝের তিনটি ঘর আপনার পছন্দে।\n- **আমার শর্টকাট:** সর্বোচ্চ ৮টি; হোম, ড্যাশবোর্ড আর মেনুতে এক চাপে পাবেন।\n- **আমার হোম** আর **ড্যাশবোর্ড:** অংশগুলো ওপরে-নিচে সরান বা লুকান।\n- **দেখার ধরন:** লেখার আকার, কম অ্যানিমেশন, থিম, আর লগইনের পর কোন পাতা খুলবে।\n- **সাহায্যকারী বাবল:** আমার (সাথীর) বাবল কোথায় দেখাবে, আর চ্যাট বাবল চালু-বন্ধ।\n\nযা বদলাবেন সঙ্গে সঙ্গে সংরক্ষিত হয়, আর আপনার সব ডিভাইসে একই থাকে। **সব আগের মতো করুন** চাপলে শুরুর অবস্থায় ফিরবে।",
+    },
+    en: {
+      q: "How do I arrange my home, menu and shortcuts?",
+      a: "Open **[Dashboard → Customise](/dashboard/customize)**:\n\n- **Bottom bar (phones):** the three tabs between Home and Messages are yours.\n- **My shortcuts:** up to 8, one tap away on your home, dashboard and menu.\n- **My home** and **Dashboard:** move parts up or down, or hide them.\n- **Display:** text size, fewer animations, theme, and the first page after signing in.\n- **Helper bubbles:** where my (Sathi's) bubble shows, and chat bubbles on or off.\n\nChanges save at once and follow you to every device. **Reset everything** goes back to the defaults.",
+    },
+    next: ["study-setup", "theme-language"],
+  },
+  {
+    id: "study-setup",
+    keys: ["শ্রেণি বদল", "বিভাগ বদল", "গ্রুপ বদল", "মানবিক", "বিজ্ঞান", "ব্যবসায়", "লক্ষ্য", "পরীক্ষার তারিখ", "কাউন্টডাউন", "পড়ার সময়", "আমার বিষয়", "class change", "group change", "change class", "my subjects", "goal", "exam date", "countdown", "study plan", "humanities", "science group", "commerce", "manobik", "biggan", "bibhag"],
+    bn: {
+      q: "আমার শ্রেণি, বিভাগ বা লক্ষ্য বদলাব কীভাবে?",
+      a: "**[ড্যাশবোর্ড → সাজিয়ে নিন → পড়াশোনার তথ্য](/welcome?edit)** থেকে আবার ছোট প্রশ্নগুলো দিন: আপনি কে, শ্রেণি ও বিভাগ, কোন বিষয়ে মন দেবেন, লক্ষ্য আর পরীক্ষার তারিখ, দিনে কতক্ষণ আর কখন পড়েন।\n\nএগুলো দিয়েই আপনার হোম সাজানো হয়:\n- আপনার বিষয় আর পরীক্ষা আগে আসে; বিভাগের বাইরের বিষয় দেখায় না (যেমন মানবিকে পদার্থবিজ্ঞান নয়)।\n- পরীক্ষার তারিখ দিলে হোমে **কাউন্টডাউন** আর **আজকের পরিকল্পনা** দেখায়।\n- [পরীক্ষার তালিকায়](/exams) **আমার জন্য** চাপলে আপনার শ্রেণি আর বিভাগের পরীক্ষাই দেখাবে।",
+    },
+    en: {
+      q: "How do I change my class, group or goal?",
+      a: "Answer the short questions again at **[Dashboard → Customise → Study details](/welcome?edit)**: who you are, class and group, the subjects to focus on, your goal and exam date, and how long and when you study.\n\nYour home is arranged from them:\n- your subjects and exams come first, and subjects outside your group are hidden (no physics for humanities);\n- with an exam date, your home shows a **countdown** and **today's plan**;\n- on the [exam list](/exams), **For me** shows only your class and group.",
+    },
+    next: ["customize", "live-exam"],
+  },
+  {
+    id: "exam-rules",
+    keys: ["পরীক্ষার নিয়ম", "সময় শেষ", "টাইমার", "নেট চলে গেলে", "ইন্টারনেট চলে", "উত্তর সেভ", "পজ", "আবার দিতে", "সঠিক উত্তর কখন", "exam rules", "timer", "time up", "internet gone", "connection lost", "pause exam", "retake", "answers saved", "when correct answer", "net gele", "time sesh"],
+    bn: {
+      q: "পরীক্ষার সময় আর উত্তর নিয়ে নিয়ম কী?",
+      a: "- **সময়:** সার্ভারের ঘড়ি ধরে চলে। ফোন বন্ধ বা পাতা বন্ধ করলেও সময় চলতে থাকে, আর সময় শেষ হলে নিজে থেকে জমা হয়ে যায়।\n- **উত্তর সেভ:** প্রতিটা উত্তর সঙ্গে সঙ্গে সেভ হয়। নেট চলে গেলে আবার ফিরে এলে যেখানে ছিলেন সেখান থেকেই চলবে।\n- **সঠিক উত্তর:** জমা দেওয়ার আগে কখনো দেখানো হয় না; জমা দেওয়ার পর ফলাফলের পাতায় ব্যাখ্যাসহ দেখবেন।\n- **নম্বর:** বহুনির্বাচনী আর এক কথার উত্তর নিয়ম ধরে সঙ্গে সঙ্গে; লিখিত উত্তর AI যাচাই করে, আর শিক্ষক চাইলে পর্যালোচনা করতে পারেন।\n- **আবার দেওয়া:** অনুশীলন যতবার খুশি; লাইভ পরীক্ষা সাধারণত একবার।\n\nপরীক্ষা চলার সময় নিচের মেনু, চ্যাট আর বিজ্ঞাপন সরে যায়, যাতে মন না সরে।",
+    },
+    en: {
+      q: "What are the rules for time and answers in an exam?",
+      a: "- **Time** runs on the server clock: closing the page or phone doesn't stop it, and the exam is submitted by itself when time is up.\n- **Answers save** as you go. If the connection drops, you continue where you were when it's back.\n- **Correct answers** are never shown before you submit; after that the result page shows them with explanations.\n- **Marking:** multiple-choice and short answers are marked by rules at once; written answers are checked by AI and a teacher can review them.\n- **Retakes:** practice as often as you like; a live exam usually once.\n\nWhile an exam runs, the bottom bar, chat and ads step aside so nothing distracts you.",
+    },
+    next: ["live-exam", "custom-quiz"],
+  },
+  {
+    id: "join-code",
+    keys: ["কোড দিয়ে পরীক্ষা", "জয়েন কোড", "শিক্ষকের পরীক্ষা", "ক্লাসের পরীক্ষা", "join code", "exam code", "join exam", "teacher exam", "code diye", "join with code"],
+    bn: {
+      q: "শিক্ষক কোড দিয়েছেন, পরীক্ষায় ঢুকব কীভাবে?",
+      a: "**[কোড দিয়ে পরীক্ষা](/exams/join)** পাতায় কোডটা লিখুন। এই পরীক্ষাগুলো সাধারণ তালিকায় দেখায় না, শুধু কোড যাদের কাছে আছে তারাই দিতে পারে। ফলাফল আপনি আর আপনার শিক্ষক দেখতে পাবেন।",
+    },
+    en: {
+      q: "My teacher gave me a code — how do I join the exam?",
+      a: "Enter it on **[Join with a code](/exams/join)**. These exams don't appear in the public list; only people with the code can take them. You and your teacher see the result.",
+    },
+    next: ["exam-rules", "live-exam"],
+  },
+  {
+    id: "dashboard",
+    keys: ["ড্যাশবোর্ড", "আমার ফলাফল কোথায়", "আগের পরীক্ষা", "সংরক্ষিত", "নোট", "dashboard", "my results", "past exams", "saved", "my notes", "dashbord", "fol kothay"],
+    bn: {
+      q: "ড্যাশবোর্ডে কী কী আছে?",
+      a: "**[ড্যাশবোর্ড](/dashboard)** আপনার নিজের জায়গা, শুধু আপনিই দেখেন:\n\n- [ফলাফল](/dashboard/results): আগের সব পরীক্ষা আর অগ্রগতি\n- [আমার কোর্স](/dashboard/courses) আর [সনদ](/dashboard/certificates)\n- [সংরক্ষিত লেখা](/dashboard/saved), [নোট](/dashboard/notes), [পয়েন্ট](/dashboard/points)\n- [নোটিফিকেশন](/dashboard/notifications) আর [আমার প্ল্যান](/dashboard/plan)\n\nফোনে ড্যাশবোর্ডের ওপরের সারিতে সব পাতা চিপ হিসেবে থাকে, আঙুলে সরিয়ে বেছে নিন। নিচের ফুটারে আপনার শর্টকাট আর সেটিংস।",
+    },
+    en: {
+      q: "What's in my dashboard?",
+      a: "**[Your dashboard](/dashboard)** is your own space, only you see it:\n\n- [Results](/dashboard/results): every past exam and your progress\n- [My courses](/dashboard/courses) and [certificates](/dashboard/certificates)\n- [Saved articles](/dashboard/saved), [notes](/dashboard/notes), [points](/dashboard/points)\n- [Notifications](/dashboard/notifications) and [my plan](/dashboard/plan)\n\nOn phones every dashboard page is a chip in the top row — swipe to pick one. The footer has your shortcuts and settings.",
+    },
+    next: ["customize", "certificate"],
+  },
+  {
+    id: "ads",
+    keys: ["বিজ্ঞাপন", "অ্যাড", "বিজ্ঞাপন বন্ধ", "বিজ্ঞাপনমুক্ত", "বিজ্ঞাপন দিতে চাই", "স্পনসর", "ads", "advertisement", "remove ads", "ad free", "advertise", "sponsor", "bigyapon", "add bondho"],
+    bn: {
+      q: "বিজ্ঞাপন নিয়ে",
+      a: "- কিছু পাতায় নির্দিষ্ট জায়গায় ছোট বিজ্ঞাপন থাকতে পারে, পরিষ্কারভাবে **বিজ্ঞাপন** লেখা থাকে।\n- **পরীক্ষা দেওয়ার সময়, লগইন, পেমেন্ট আর অ্যাকাউন্ট পাতায় কখনো বিজ্ঞাপন থাকে না।**\n- বিজ্ঞাপন বেছে নিতে আপনার সম্পর্কে কিছু জমা রাখা হয় না।\n- কিছু প্ল্যানে **বিজ্ঞাপনমুক্ত** সুবিধা থাকে — [প্ল্যানগুলো দেখুন](/pricing)।\n- নিজের প্রতিষ্ঠানের বিজ্ঞাপন দিতে চাইলে [যোগাযোগ করুন](/contact)।",
+    },
+    en: {
+      q: "About ads",
+      a: "- Some pages may show a small ad in a fixed place, clearly labelled **Advertisement**.\n- **There are never ads while you answer an exam, on sign-in, payment or account pages.**\n- Nothing about you is stored to pick an ad.\n- Some plans are **ad-free** — [see the plans](/pricing).\n- To advertise your organisation, [contact us](/contact).",
+    },
+    next: ["privacy", "contact"],
+  },
+  {
+    id: "sathi",
+    keys: ["সাথী কে", "তুমি কী পারো", "তুমি কি করতে পারো", "সাথী কী", "বাবল বন্ধ", "সাথীর বাবল", "who are you", "what can you do", "sathi", "bubble", "hide bubble", "tumi ki paro", "tumi ke"],
+    bn: {
+      q: "সাথী কী কী পারে?",
+      a: "আমি নির্দেশনার সাহায্যকারী সাথী। আমি পারি:\n\n- সাইটের যেকোনো কিছু কোথায় আর কীভাবে, তা দেখিয়ে দিতে\n- আপনার ফলাফল, প্ল্যান, কোর্স আর সনদের খবর দিতে (লগইন থাকলে)\n- চলমান দাম আর আজকের লাইভ পরীক্ষা জানাতে\n- পড়ার প্রশ্নে সাহায্য, ছোট হিসাব, পড়ার টিপস, ধাঁধা আর গল্প\n- দরকার হলে মানুষের টিমের কাছে পৌঁছে দিতে\n\nআমার বাবল টেনে সরানো যায়, নিচের X-এ ছেড়ে দিলে বন্ধ হয়। কোথায় দেখাবে তা ঠিক করুন [সাজিয়ে নিন](/dashboard/customize) পাতায়।",
+    },
+    en: {
+      q: "What can Sathi do?",
+      a: "I'm Sathi, Nirdeshona's helper. I can:\n\n- show where anything on the site is and how it works\n- tell you about your results, plan, courses and certificates (when signed in)\n- give current prices and today's live exams\n- help with study questions, small sums, study tips, riddles and a chat\n- pass you to the human team when needed\n\nDrag my bubble anywhere; drop it on the X to close it. Choose where it shows in [Customise](/dashboard/customize).",
+    },
+    next: ["customize", "contact"],
+  },
+  {
     id: "contact",
     keys: ["যোগাযোগ", "ইমেইল ঠিকানা", "ফোন নম্বর", "অফিস", "সাপোর্ট", "contact", "email address", "phone number", "office", "support", "reach you"],
     bn: {

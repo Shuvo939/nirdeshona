@@ -4,7 +4,8 @@
  * a wildcard such as `https://*.workers.dev` would let anyone who registers a subdomain
  * receive another person's reset token.
  */
-const PRODUCTION = ["https://nirdeshona.com", "https://www.nirdeshona.com"];
+// The admin has its own address (cf-worker-entry.mjs, ADMIN_HOST) with its own sign-in.
+const PRODUCTION = ["https://nirdeshona.com", "https://www.nirdeshona.com", "https://admin.nirdeshona.com"];
 
 export function trustedOrigins(siteUrl: string): string[] {
   let site: string | null = null;
