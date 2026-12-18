@@ -14,6 +14,8 @@ import { formatNumber, type Locale } from "@/lib/i18n/config";
 import type { Dict } from "@/lib/i18n/dict";
 import { cn } from "@/lib/utils";
 
+import { SupportChat } from "@/components/help/support-chat";
+
 import { ChatList, type ChatItem } from "./chat-list";
 import { ChatThread, type ThreadData } from "./chat-thread";
 
@@ -28,10 +30,16 @@ import { ChatThread, type ThreadData } from "./chat-thread";
  *    Hover (computers) or press and hold (phones) shows the close buttons. Bubbles survive a reload
  *    (only id, name and picture are kept in this browser, never message text).
  * /messages stays as the full page (and the target of push notifications); there the popup steps aside.
+ * Sathi is one more chat here (id "sathi"): a window or the phone sheet, a bubble when minimised, one of
+ * the faces in the group bubble. Only the help centre and the docs keep Sathi's own dock (SathiDock).
  * Data comes from /api/messages (list) and /api/messages/<id>?full=1 (one conversation).
  */
 
 type L = Dict["messages"];
+type A = Dict["help"]["agent"];
+/** Sathi's place in the dock: a chat like any other, without a server thread. */
+export const SATHI = "sathi";
+const SATHI_HIDDEN = "nd.sathi.hidden"; // closed by the reader for this tab (shared with SathiDock)
 type Win = { id: string; min: boolean; name?: string; image?: string | null; unread?: number; preview?: string; nudge?: number };
 type Ctx = { openList: () => void; toggleList: () => void; openChat: (id: string) => void; listOpen: boolean; onPage: boolean };
 
@@ -56,7 +64,7 @@ function useWide() {
   return wide;
 }
 
-export function ChatDock({ locale, L, children }: { locale: Locale; L: L; children: ReactNode }) {
+export function ChatDock({ locale, L, agent, children }: { locale: Locale; L: L; agent: A; children: ReactNode }) {
   const { user } = useAccount();
   const { prefs } = usePrefs();
   const router = useRouter();
@@ -98,7 +106,15 @@ export function ChatDock({ locale, L, children }: { locale: Locale; L: L; childr
     if (!id) return;
     try {
       const saved = JSON.parse(localStorage.getItem(accountKey(STORE, id)) ?? "[]") as { id: string; name?: string; image?: string | null }[];
-      if (Array.isArray(saved) && saved.length) queueMicrotask(() => setWins(saved.slice(0, 8).map((w) => ({ id: String(w.id), name: w.name, image: w.image ?? null, min: true }))));
+      if (Array.isArray(saved) && saved.length)
+        queueMicrotask(() =>
+          setWins((cur) => {
+            const restoredWins = saved.slice(0, 8).map((w) => ({ id: String(w.id), name: w.name, image: w.image ?? null, min: true }));
+            // A Sathi chat opened before the account loaded stays as it is.
+            const sathi = cur.find((x) => x.id === SATHI);
+            return sathi ? [sathi, ...restoredWins.filter((x) => x.id !== SATHI)] : restoredWins;
+          }),
+        );
       localStorage.removeItem("nd.chat.heads.v1"); // the old key was shared by every account
     } catch {
       /* ignore */
@@ -113,17 +129,14 @@ export function ChatDock({ locale, L, children }: { locale: Locale; L: L; childr
     }
   }, [wins]);
 
-  // Opening Sathi from the list: on computers the dropdown closes; on phones the list stays under
-  // Sathi's full-screen chat, so "back" returns to it (and a second "back" closes it), like a chat.
+  // Sathi: a question to send once (openSathi("…")). `ask.n` changes only for a new question, so
+  // minimising and opening again never sends anything by itself.
+  const [ask, setAsk] = useState<{ q?: string; n: number }>({ n: 0 });
+  const sathiHere = !quiet && !onPage && !/\/admin(\/|$)|\/embed\//.test(pathname);
+  const goTo = useRef<string | null>(null); // a link tapped inside Sathi on a phone: followed once the sheet closed
   useEffect(() => {
-    const on = () => {
-      if (window.matchMedia("(min-width: 768px)").matches) setListOpen(false);
-      setSheetChat(null);
-    };
-    window.addEventListener("nd:sathi", on);
-    return () => window.removeEventListener("nd:sathi", on);
-  }, []);
-
+    if (ask.q) queueMicrotask(() => setAsk((a) => ({ n: a.n })));
+  }, [ask]);
   const loadList = useCallback(async () => {
     const res = await fetch("/api/messages", { cache: "no-store" }).catch(() => null);
     if (res?.ok) setItems(((await res.json()) as { items: ChatItem[] }).items);
@@ -155,6 +168,9 @@ export function ChatDock({ locale, L, children }: { locale: Locale; L: L; childr
         setDepth(0);
         setSheetChat(null);
         setListOpen(false);
+        const to = goTo.current;
+        goTo.current = null;
+        if (to) router.push(to);
         return;
       }
       setDepth((d) => Math.max(0, d - 1));
@@ -165,7 +181,7 @@ export function ChatDock({ locale, L, children }: { locale: Locale; L: L; childr
     };
     window.addEventListener("popstate", onPop);
     return () => window.removeEventListener("popstate", onPop);
-  }, [depth, sheetChat, sheetFromHead, closingAll]);
+  }, [depth, sheetChat, sheetFromHead, closingAll, router]);
   const back = () => (depth > 0 ? window.history.back() : (setSheetChat(null), setListOpen(false)));
   /** Phones: close the whole sheet (all its history entries at once). */
   const closeSheet = () => {
@@ -214,7 +230,7 @@ export function ChatDock({ locale, L, children }: { locale: Locale; L: L; childr
   /** Show a conversation: a docked window on computers, the sheet on phones. */
   const openChat = (id: string, fromHead = false) => {
     if (onPage) return router.push(`/${locale}/messages/${id}`);
-    if (!threads[id] || fromHead) void loadThread(id);
+    if (id !== SATHI && (!threads[id] || fromHead)) void loadThread(id);
     if (wide) {
       setListOpen(false);
       setWins((w) => {
@@ -248,11 +264,75 @@ export function ChatDock({ locale, L, children }: { locale: Locale; L: L; childr
   /** Turn a conversation into a bubble. */
   const minimise = (id: string) => {
     const th = threads[id];
-    const who = th && th !== "error" ? { name: th.other.name, image: th.other.image } : {};
+    const who = id === SATHI ? { name: agent.name } : th && th !== "error" ? { name: th.other.name, image: th.other.image } : {};
     setWins((w) => (w.some((x) => x.id === id) ? w.map((x) => (x.id === id ? { ...x, ...who, min: true } : x)) : [{ id, ...who, min: true }, ...w]));
     if (!wide) closeSheet();
   };
-  const remove = (id: string) => setWins((w) => w.filter((x) => x.id !== id));
+  const remove = (id: string) => {
+    setWins((w) => w.filter((x) => x.id !== id));
+    if (id === SATHI)
+      try {
+        sessionStorage.setItem(SATHI_HIDDEN, "1");
+      } catch {}
+  };
+
+  // Open Sathi from anywhere (chat list, a button): a chat like the others. In the help centre and the
+  // docs (quiet here) SathiDock answers instead; the full /messages page opens Sathi's own page.
+  const openRef = useRef(openChat);
+  const listRef = useRef(listOpen);
+  useEffect(() => {
+    openRef.current = openChat;
+    listRef.current = listOpen;
+  });
+  useEffect(() => {
+    const on = (e: Event) => {
+      if (!sathiHere) {
+        if (onPage) router.push(`/${locale}/help/ask`);
+        return;
+      }
+      const q = (e as CustomEvent<{ question?: string }>).detail?.question;
+      if (q) setAsk((a) => ({ q, n: a.n + 1 }));
+      try {
+        sessionStorage.removeItem(SATHI_HIDDEN);
+      } catch {}
+      setWins((w) => (w.some((x) => x.id === SATHI) ? w : [...w, { id: SATHI, name: agent.name, min: true }]));
+      // From the phone list, "back" returns to the list; from anywhere else it folds Sathi into its bubble.
+      openRef.current(SATHI, !listRef.current);
+    };
+    window.addEventListener("nd:sathi", on);
+    return () => window.removeEventListener("nd:sathi", on);
+  }, [sathiHere, onPage, router, locale, agent.name]);
+
+  // Customise → Sathi bubble "every page": Sathi waits as a bubble unless closed in this tab.
+  useEffect(() => {
+    if (!sathiHere || prefs.sathi !== "everywhere") return;
+    let closed = false;
+    try {
+      closed = sessionStorage.getItem(SATHI_HIDDEN) === "1";
+    } catch {}
+    if (!closed) queueMicrotask(() => setWins((w) => (w.some((x) => x.id === SATHI) ? w : [...w, { id: SATHI, name: agent.name, min: true }])));
+  }, [sathiHere, prefs.sathi, agent.name]);
+
+  /** Sathi's chat in a window or the phone sheet. */
+  const sathiChat = (sheet: boolean) => (
+    <div
+      className="flex h-full min-h-0 w-full flex-col"
+      onClickCapture={(e) => {
+        // Links inside Sathi: fold the chat away first, then go (so "back" on the next page returns here).
+        const a = (e.target as HTMLElement).closest("a[href]") as HTMLAnchorElement | null;
+        if (!a || a.target === "_blank" || e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
+        const url = new URL(a.href, window.location.href);
+        if (url.origin !== window.location.origin) return;
+        e.preventDefault();
+        const to = `${url.pathname}${url.search}${url.hash}`;
+        minimise(SATHI);
+        if (sheet && depth > 0) goTo.current = to;
+        else router.push(to);
+      }}
+    >
+      <SupportChat key={ask.n} locale={locale} labels={agent} initial={ask.q} variant="popup" onMinimize={() => minimise(SATHI)} onClose={() => (remove(SATHI), sheet && closeSheet())} />
+    </div>
+  );
 
   // A new message while browsing adds a bubble, or nudges it with a count and a preview.
   useLiveEvent((e) => {
@@ -296,7 +376,7 @@ export function ChatDock({ locale, L, children }: { locale: Locale; L: L; childr
   return (
     <ChatCtx.Provider value={ctx}>
       {children}
-      {user && !onPage && !quiet && (
+      {(user || wins.length > 0) && !onPage && !quiet && (
         <>
           {/* Computers: the list under the header icon */}
           {listOpen && wide && (
@@ -331,7 +411,9 @@ export function ChatDock({ locale, L, children }: { locale: Locale; L: L; childr
           {/* Phones: a full-screen sheet */}
           {sheetUp && (
             <div role="dialog" aria-modal aria-label={L.title} className="animate-sheet-up fixed inset-0 z-[60] flex h-dvh flex-col bg-card">
-              {sheetChat ? (
+              {sheetChat === SATHI ? (
+                sathiChat(true)
+              ) : sheetChat ? (
                 thread(sheetChat, "sheet", {
                   onBack: sheetFromHead ? () => minimise(sheetChat) : back,
                   onClose: () => {
@@ -382,7 +464,7 @@ export function ChatDock({ locale, L, children }: { locale: Locale; L: L; childr
             <div className={cn("pointer-events-none fixed bottom-0 z-[45] flex flex-row-reverse items-end gap-3", heads.length ? "right-[5.75rem]" : "right-4 lg:right-6")}>
               {openWins.map((w) => (
                 <div key={w.id} className="animate-sheet-up pointer-events-auto flex h-[min(31rem,calc(100dvh-6rem))] w-[22rem] flex-col overflow-hidden rounded-t-2xl border border-b-0 border-border bg-card shadow-float">
-                  {thread(w.id, "window", {
+                  {w.id === SATHI ? sathiChat(false) : thread(w.id, "window", {
                     onClose: () => remove(w.id),
                     actions: (
                       <>
@@ -422,12 +504,23 @@ export function ChatDock({ locale, L, children }: { locale: Locale; L: L; childr
 }
 
 /** The chat bubble's face: avatar (or an icon) and the unread badge. */
+function Picture({ w, size, text = "text-base" }: { w: Win; size: string; text?: string }) {
+  if (w.id === SATHI)
+    return (
+      <span className={cn("relative grid place-items-center rounded-full bg-primary font-bold text-primary-foreground", size, text)}>
+        {(w.name ?? "S").slice(0, 1)}
+        <span aria-hidden className="absolute bottom-0 right-0 size-[28%] max-h-3.5 max-w-3.5 rounded-full border-2 border-card bg-success" />
+      </span>
+    );
+  return w.name ? <UserAvatar name={w.name} image={w.image ?? null} className={cn(size, text)} /> : <MessageCircle className="size-6 text-muted-foreground" />;
+}
+
 function Face({ w, locale, size = "size-14" }: { w: Win; locale: Locale; size?: string }) {
   const unread = w.unread ?? 0;
   return (
     <span className="relative block">
-      <span className={cn("grid place-items-center overflow-hidden rounded-full bg-card", size)}>
-        {w.name ? <UserAvatar name={w.name} image={w.image ?? null} className={cn(size, "text-base")} /> : <MessageCircle className="size-6 text-muted-foreground" />}
+      <span className={cn("grid place-items-center rounded-full bg-card", w.id !== SATHI && "overflow-hidden", size)}>
+        <Picture w={w} size={size} />
       </span>
       {unread > 0 && (
         <span className="pointer-events-none absolute -right-0.5 -top-0.5 grid h-5 min-w-5 place-items-center rounded-full bg-accent px-1 text-[11px] font-bold text-white ring-2 ring-card">
@@ -637,7 +730,7 @@ function GroupHead({ heads, locale, L, onOpen, onClose, onCloseAll, onSeeAll }: 
               {/* Two faces, one behind the other (like a group chat's picture). */}
               {faces.slice(0, 2).map((w, i) => (
                 <span key={w.id} className="absolute grid size-[38px] place-items-center overflow-hidden rounded-full bg-muted shadow-sm ring-2 ring-card" style={i === 0 ? { right: 3, bottom: 3, zIndex: 2 } : { left: 3, top: 3, zIndex: 1 }}>
-                  {w.name ? <UserAvatar name={w.name} image={w.image ?? null} className="size-[38px] text-sm" /> : <MessageCircle className="size-4" />}
+                  <Picture w={w} size="size-[38px]" text="text-sm" />
                 </span>
               ))}
               <span className="pointer-events-none absolute -right-1 -top-1 z-10 grid h-6 min-w-6 place-items-center rounded-full bg-foreground px-1.5 text-xs font-bold text-background ring-2 ring-card">{formatNumber(heads.length, locale)}</span>

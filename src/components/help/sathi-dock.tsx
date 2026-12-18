@@ -28,6 +28,7 @@ const MARGIN = 12;
 type Pos = { x: number; y: number };
 
 /**
+ * In the help centre and the docs only (elsewhere Sathi is a chat in the chat dock):
  * Sathi as a Messenger-style chat head: a round bubble you can drag anywhere (it settles on the
  * nearest side), tap to open the chat window, drag onto the X to close. Desktop: a window bottom-right;
  * phones: a full-screen sheet. The help centre and the docs always show the bubble; elsewhere it appears
@@ -40,7 +41,9 @@ export function SathiDock({ locale, labels: L }: { locale: Locale; labels: A }) 
   // Customise → Sathi bubble: help centre and docs only (default), every page, or off.
   const mode = ready ? prefs.sathi : "help";
   const home = mode === "everywhere" || (mode === "help" && (pathname.startsWith(`/${locale}/help`) || pathname.startsWith(`/${locale}/docs`)));
-  const off = pathname.startsWith(`/${locale}/help/ask`) || /\/exams\/attempt\/|\/learn\/[^/]+\/quiz\/|\/admin(\/|$)|\/embed\//.test(pathname);
+  // Elsewhere Sathi is a chat in the chat dock (components/messages/chat-dock.tsx).
+  const inHelp = pathname.startsWith(`/${locale}/help`) || pathname.startsWith(`/${locale}/docs`);
+  const off = !inHelp || pathname.startsWith(`/${locale}/help/ask`) || /\/exams\/attempt\/|\/learn\/[^/]+\/quiz\/|\/admin(\/|$)|\/embed\//.test(pathname);
   const [open, setOpen] = useState(false);
   // A question to send once (from openSathi("…")); `ask` changes only for a new one, so minimising and
   // opening again never sends anything by itself.
@@ -75,6 +78,8 @@ export function SathiDock({ locale, labels: L }: { locale: Locale; labels: A }) 
   // Open requests from anywhere.
   useEffect(() => {
     const on = (e: Event) => {
+      const path = window.location.pathname;
+      if (!path.startsWith(`/${locale}/help`) && !path.startsWith(`/${locale}/docs`)) return;
       const q = (e as CustomEvent<{ question?: string }>).detail?.question;
       if (q) setAsk((a) => ({ q, n: a.n + 1 }));
       setOpen(true);
@@ -87,7 +92,7 @@ export function SathiDock({ locale, labels: L }: { locale: Locale; labels: A }) 
     };
     window.addEventListener("nd:sathi", on);
     return () => window.removeEventListener("nd:sathi", on);
-  }, []);
+  }, [locale]);
 
   useEffect(() => {
     if (open) queueMicrotask(() => setMounted(true));
