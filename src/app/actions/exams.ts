@@ -6,6 +6,7 @@ import { z } from "zod";
 
 import { addNode } from "@/lib/syllabus";
 import { logActivity } from "@/lib/audit";
+import { canEditExam, canEditQuestion, NOT_YOURS } from "@/lib/auth/ownership";
 import { actionUser, fieldErrors, type ActionState } from "@/lib/auth/action";
 import { db } from "@/lib/db";
 import {
@@ -232,6 +233,7 @@ export async function saveQuestion(payload: QuestionPayload, force = false): Pro
   const parsed = QuestionInput.safeParse(payload);
   if (!parsed.success) return { fieldErrors: fieldErrors(parsed.error.issues) };
   const q = parsed.data;
+  if (q.id && !(await canEditQuestion(user, q.id))) return { error: NOT_YOURS };
   if (!force) {
     const optionTexts = q.options.map((o) => o.text);
     const [stored] = q.id ? await db.select({ h: questions.textHash }).from(questions).where(eq(questions.id, q.id)) : [];
@@ -250,6 +252,7 @@ export async function saveQuestion(payload: QuestionPayload, force = false): Pro
 
 export async function deleteQuestion(id: string): Promise<ActionState> {
   const user = await actionUser("teacher");
+  if (!(await canEditQuestion(user, id))) return { error: NOT_YOURS };
   const parts = await db.select({ id: questions.id }).from(questions).where(eq(questions.parentId, id));
   const ids = [id, ...parts.map((p) => p.id)];
   const [used] = await db.select({ n: sql<number>`count(*)::int` }).from(attemptAnswers).where(inArray(attemptAnswers.questionId, ids));
@@ -331,6 +334,7 @@ export async function saveExam(_p: ActionState, form: FormData): Promise<ActionS
   const parsed = ExamInput.safeParse(Object.fromEntries(form));
   if (!parsed.success) return { fieldErrors: fieldErrors(parsed.error.issues) };
   const { id: given, slug: rawSlug, ...e } = parsed.data;
+  if (given && !(await canEditExam(user, given))) return { error: NOT_YOURS };
   const slug = slugify(rawSlug || e.title);
   const [clash] = await db.select({ id: exams.id }).from(exams).where(eq(exams.slug, slug));
   if (clash && clash.id !== given) return { fieldErrors: { slug: "Another exam uses this slug" } };
@@ -360,6 +364,7 @@ export async function saveExam(_p: ActionState, form: FormData): Promise<ActionS
 /** Replace the exam's question list (ordered), with optional per-question marks. */
 export async function setExamQuestions(examId: string, items: { questionId: string; marksOverride?: number | null }[]): Promise<ActionState> {
   const user = await actionUser("teacher");
+  if (!(await canEditExam(user, examId))) return { error: NOT_YOURS };
   const parsed = z.array(z.object({ questionId: z.uuid(), marksOverride: z.number().min(0).max(100).nullable().optional() })).max(300).safeParse(items);
   if (!parsed.success || !z.uuid().safeParse(examId).success) return { error: "invalid" };
   const [{ n }] = await db.select({ n: sql<number>`count(*)::int` }).from(examAttempts).where(eq(examAttempts.examId, examId));
@@ -379,6 +384,7 @@ export async function setExamQuestions(examId: string, items: { questionId: stri
 
 export async function duplicateExam(examId: string): Promise<ActionState> {
   const user = await actionUser("teacher");
+  if (!(await canEditExam(user, examId))) return { error: NOT_YOURS };
   const [e] = await db.select().from(exams).where(eq(exams.id, examId));
   if (!e) return { error: "not found" };
   const items = await db.select().from(examQuestions).where(eq(examQuestions.examId, examId));
@@ -395,6 +401,7 @@ export async function duplicateExam(examId: string): Promise<ActionState> {
 
 export async function deleteExam(examId: string): Promise<ActionState> {
   const user = await actionUser("teacher");
+  if (!(await canEditExam(user, examId))) return { error: NOT_YOURS };
   const [{ n }] = await db.select({ n: sql<number>`count(*)::int` }).from(examAttempts).where(eq(examAttempts.examId, examId));
   if (n > 0) {
     await db.update(exams).set({ status: "archived", updatedAt: new Date() }).where(eq(exams.id, examId));
@@ -426,6 +433,7 @@ async function syncSlotted(examId: string) {
 /** Add a time slot (Dhaka times from datetime-local inputs) to a live exam. */
 export async function addExamSlot(input: z.input<typeof SlotInput>): Promise<ActionState> {
   const user = await actionUser("teacher");
+  if (typeof input?.examId !== "string" || !(await canEditExam(user, input.examId))) return { error: NOT_YOURS };
   const parsed = SlotInput.safeParse(input);
   if (!parsed.success) return { error: "Fill in the start and end time." };
   const { examId, capacity } = parsed.data;
@@ -445,6 +453,7 @@ export async function addExamSlot(input: z.input<typeof SlotInput>): Promise<Act
 /** Remove a slot nobody has booked; a booked slot keeps its students (change capacity instead). */
 export async function deleteExamSlot(examId: string, slotId: string): Promise<ActionState> {
   const user = await actionUser("teacher");
+  if (!(await canEditExam(user, examId))) return { error: NOT_YOURS };
   if (!z.uuid().safeParse(examId).success || !z.uuid().safeParse(slotId).success) return { error: "invalid" };
   const gone = await db
     .delete(examSlots)
@@ -459,6 +468,7 @@ export async function deleteExamSlot(examId: string, slotId: string): Promise<Ac
 /** Change a slot's seat limit (never below the seats already booked). */
 export async function setSlotCapacity(examId: string, slotId: string, capacity: number | null): Promise<ActionState> {
   const user = await actionUser("teacher");
+  if (!(await canEditExam(user, examId))) return { error: NOT_YOURS };
   if (!z.uuid().safeParse(examId).success || !z.uuid().safeParse(slotId).success) return { error: "invalid" };
   if (capacity !== null && (!Number.isInteger(capacity) || capacity < 1 || capacity > 100_000)) return { error: "Capacity must be 1–100000 or empty." };
   const done = await db
@@ -477,6 +487,7 @@ export async function setSlotCapacity(examId: string, slotId: string, capacity: 
 /** Turn a live exam into a competition (registration + merit list + certificates), or back. */
 export async function setCompetition(examId: string, on: boolean, meritCount: number): Promise<ActionState> {
   const user = await actionUser("teacher");
+  if (!(await canEditExam(user, examId))) return { error: NOT_YOURS };
   if (!z.uuid().safeParse(examId).success) return { error: "invalid" };
   if (!Number.isInteger(meritCount) || meritCount < 1 || meritCount > 1000) return { error: "Merit list size must be 1–1000." };
   const [exam] = await db.select({ mode: exams.mode }).from(exams).where(eq(exams.id, examId));
@@ -500,6 +511,7 @@ export async function setCompetition(examId: string, on: boolean, meritCount: nu
  */
 export async function setInstitutionQuiz(examId: string, on: boolean): Promise<ActionState & { code?: string | null }> {
   const user = await actionUser("teacher");
+  if (!(await canEditExam(user, examId))) return { error: NOT_YOURS };
   if (!z.uuid().safeParse(examId).success) return { error: "invalid" };
   const [exam] = await db.select({ mode: exams.mode, competition: exams.competition }).from(exams).where(eq(exams.id, examId));
   if (!exam) return { error: "not found" };
@@ -519,6 +531,7 @@ export async function setInstitutionQuiz(examId: string, on: boolean): Promise<A
 /** Rank the entrants and issue (or update after a regrade) their certificates. */
 export async function issueCompetitionCertificates(examId: string): Promise<ActionState> {
   const user = await actionUser("teacher");
+  if (!(await canEditExam(user, examId))) return { error: NOT_YOURS };
   if (!z.uuid().safeParse(examId).success) return { error: "invalid" };
   const r = await issueCertificates(examId);
   if ("error" in r) return { error: r.error };
@@ -534,6 +547,8 @@ export async function reviewAnswer(answerId: string, score: number, note?: strin
   const user = await actionUser("teacher");
   const [a] = await db.select().from(attemptAnswers).where(eq(attemptAnswers.id, answerId));
   if (!a) return { error: "not found" };
+  const [at] = await db.select({ examId: examAttempts.examId }).from(examAttempts).where(eq(examAttempts.id, a.attemptId));
+  if (!at || !(await canEditExam(user, at.examId))) return { error: NOT_YOURS };
   if (!Number.isFinite(score) || score < 0 || score > a.maxScore) return { error: `Score must be between 0 and ${a.maxScore}` };
   const rounded = Math.round(score * 2) / 2;
   await db.transaction(async (tx) => {
@@ -625,7 +640,13 @@ export async function importQuestions(csv: string, defaults: z.input<typeof Impo
 /** Bulk status change / delete. Questions already used in exams are retired, never deleted. */
 export async function bulkQuestions(ids: string[], op: "active" | "draft" | "review" | "rejected" | "retired" | "delete"): Promise<ActionState> {
   const user = await actionUser("teacher");
-  const valid = ids.filter((i) => z.uuid().safeParse(i).success).slice(0, 200);
+  let valid = ids.filter((i) => z.uuid().safeParse(i).success).slice(0, 200);
+  // Instructors change their own questions only.
+  if (user.instructorOnly && valid.length) {
+    const own = await db.select({ id: questions.id }).from(questions).where(and(inArray(questions.id, valid), eq(questions.createdBy, user.id)));
+    if (own.length < valid.length) return { error: NOT_YOURS };
+    valid = own.map((o) => o.id);
+  }
   if (!valid.length) return { error: "Nothing selected" };
   if (op === "delete") {
     let retired = 0;

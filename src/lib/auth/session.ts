@@ -28,6 +28,11 @@ export type SessionUser = {
   actualRole: Role;
   /** Member roles, any number (teacher, writer, tutor): see lib/auth/member-roles.ts. */
   roles: MemberRole[];
+  /**
+   * Teacher level through a granted member role only (an instructor, not platform staff): changes
+   * their own exams, questions and courses only, and doesn't see the platform's review queues.
+   */
+  instructorOnly: boolean;
   /** Staff session still waiting for its e-mailed code (see lib/auth/staff-code.ts). */
   needsCode: boolean;
   sessionId: string;
@@ -81,6 +86,7 @@ export const getSessionUser = cache(async (): Promise<SessionUser | null> => {
     email: row.email,
     role: needsCode ? "student" : level,
     actualRole: level,
+    instructorOnly: row.role === "student" && level === "teacher",
     roles: memberRolesOf({ granted: row.granted, role: level, writerSince: row.writerSince, tutorVerified: row.tutorVerified }),
     needsCode,
     sessionId: session.session.id,
@@ -99,5 +105,12 @@ export async function requireRole(locale: Locale, min: Role, next?: string): Pro
   const user = await requireUser(locale, next);
   if (user.needsCode && roleAtLeast(user.actualRole, min)) redirect(`/${locale}/verify-login${next ? `?next=${encodeURIComponent(next)}` : ""}`);
   if (!roleAtLeast(user.role, min)) redirect(`/${locale}`);
+  return user;
+}
+
+/** Teacher-level platform staff only: an instructor is sent to Studio instead (their own work lives there). */
+export async function requireStaff(locale: Locale, next?: string): Promise<SessionUser> {
+  const user = await requireRole(locale, "teacher", next);
+  if (user.instructorOnly) redirect(`/${locale}/dashboard/studio`);
   return user;
 }

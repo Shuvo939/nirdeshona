@@ -4,7 +4,7 @@ import { ChapterTests, TemplatePicker } from "@/components/admin/patterns";
 import { AdminHeader, Badge, btnGhost, btnPrimary, Card, Empty } from "@/components/admin/ui";
 import Link from "@/components/ui/link";
 import { curriculum } from "@/lib/admin/queries";
-import { requireRole } from "@/lib/auth/session";
+import { requireStaff } from "@/lib/auth/session";
 import { listPatterns } from "@/lib/exam/patterns";
 import { TEMPLATES, totals } from "@/lib/exam/patterns/rules";
 import { isLocale } from "@/lib/i18n/config";
@@ -13,7 +13,7 @@ import { isLocale } from "@/lib/i18n/config";
 export default async function Patterns({ params }: PageProps<"/[lang]/admin/exams/patterns">) {
   const { lang } = await params;
   if (!isLocale(lang)) notFound();
-  await requireRole(lang, "teacher");
+  await requireStaff(lang);
   const [patterns, levels] = await Promise.all([listPatterns(), curriculum()]);
   const base = `/${lang}/admin/exams/patterns`;
   const pick = levels.map((l) => ({ id: l.id, nameEn: l.nameEn, subjects: l.subjects.filter((s) => !s.hidden).map((s) => ({ id: s.id, nameEn: s.nameEn, chapters: s.chapters.map((c) => ({ id: c.id, label: c.label, hidden: c.hidden })) })) }));

@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { DuplicateReject } from "@/components/admin/duplicate-reject";
 import { AdminHeader, Badge, btnGhost, Card, Empty } from "@/components/admin/ui";
 import Link from "@/components/ui/link";
-import { requireRole } from "@/lib/auth/session";
+import { requireStaff } from "@/lib/auth/session";
 import { duplicateReport, fillMissingHashes, NEAR } from "@/lib/exam/bank";
 import { isLocale } from "@/lib/i18n/config";
 
@@ -13,7 +13,7 @@ const plain = (s: string) => s.replace(/[#*_>`]/g, "").trim();
 export default async function DuplicateQuestions({ params }: PageProps<"/[lang]/admin/questions/duplicates">) {
   const { lang } = await params;
   if (!isLocale(lang)) notFound();
-  await requireRole(lang, "teacher");
+  await requireStaff(lang);
   // Questions saved before duplicate checks existed get their fingerprint now (a batch per visit).
   const filled = await fillMissingHashes(1000);
   const { groups, pairs } = await duplicateReport(100);

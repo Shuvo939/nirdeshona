@@ -9,6 +9,7 @@ import { ExamSlots } from "@/components/admin/forms/exam-slots";
 import { AdminHeader, Badge, Card, Table } from "@/components/admin/ui";
 import { sp } from "@/lib/admin/params";
 import { curriculum, examResults, getExamAdmin } from "@/lib/admin/queries";
+import { ownsOrEditor } from "@/lib/auth/ownership-rules";
 import { requireRole } from "@/lib/auth/session";
 import { listSlots } from "@/lib/exam/slots";
 import { entriesForStaff } from "@/lib/exam/competition";
@@ -27,7 +28,7 @@ export default async function EditExam({ params, searchParams }: PageProps<"/[la
   // Sections the pattern generator could not fill (from /admin/exams/patterns).
   const short = sp(query, "short");
   const [data, levels] = await Promise.all([getExamAdmin(id), curriculum()]);
-  if (!data) notFound();
+  if (!data || !ownsOrEditor(user, data.exam.createdBy)) notFound();
   const { exam, items, stats } = data;
   const live = exam.mode === "live" && tab === "setup";
   const [slots, entries, myInsts, linked] = await Promise.all([

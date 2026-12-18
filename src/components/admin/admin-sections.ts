@@ -50,8 +50,9 @@ import {
 import { TINTS } from "@/lib/content/tint";
 
 /** Who sees what: teachers get exams, editors also content and community, admins also the system, owners usage. */
-export type AdminAccess = { content: boolean; admin: boolean; owner: boolean };
-type Need = "teacher" | "editor" | "admin" | "owner";
+/** staff: platform staff (not an instructor, who is a teacher through a member role and works on their own things). */
+export type AdminAccess = { content: boolean; admin: boolean; owner: boolean; staff?: boolean };
+type Need = "teacher" | "staff" | "editor" | "admin" | "owner";
 
 export type AdminLink = { href: string; label: string; icon: LucideIcon; need: Need; keywords?: string };
 export type AdminGroup = { title: string; links: AdminLink[] };
@@ -69,16 +70,16 @@ export const ADMIN_GROUPS: AdminGroup[] = [
     title: "Exams & learning",
     links: [
       { href: "/questions", label: "Question bank", icon: ListChecks, need: "teacher", keywords: "mcq import csv" },
-      { href: "/questions/review", label: "Question review", icon: CheckCheck, need: "teacher", keywords: "approve publish ai checked queue" },
+      { href: "/questions/review", label: "Question review", icon: CheckCheck, need: "staff", keywords: "approve publish ai checked queue" },
       { href: "/questions/papers", label: "Past papers", icon: ScrollText, need: "editor", keywords: "board question import pdf scan bcs ssc hsc admission" },
       { href: "/questions/factory", label: "AI question factory", icon: Sparkles, need: "editor", keywords: "generate ai mcq create pilot" },
       { href: "/questions/starter", label: "Starter bank", icon: Layers, need: "editor", keywords: "coverage targets gaps fill bank ssc hsc batch" },
-      { href: "/questions/duplicates", label: "Duplicate questions", icon: Copy, need: "teacher", keywords: "same similar copies clean up" },
+      { href: "/questions/duplicates", label: "Duplicate questions", icon: Copy, need: "staff", keywords: "same similar copies clean up" },
       { href: "/syllabus", label: "Syllabus", icon: Network, need: "editor", keywords: "levels subjects chapters topics papers curriculum tree" },
       { href: "/exams", label: "Exams", icon: ClipboardList, need: "teacher", keywords: "quiz model test competition" },
-      { href: "/exams/patterns", label: "Exam patterns", icon: LayoutTemplate, need: "teacher", keywords: "bcs bank primary model test generator chapter blueprint" },
+      { href: "/exams/patterns", label: "Exam patterns", icon: LayoutTemplate, need: "staff", keywords: "bcs bank primary model test generator chapter blueprint" },
       { href: "/review", label: "Teacher review", icon: ClipboardCheck, need: "teacher", keywords: "grading written answers ai" },
-      { href: "/exercises", label: "Exercises", icon: Puzzle, need: "teacher", keywords: "practice" },
+      { href: "/exercises", label: "Exercises", icon: Puzzle, need: "staff", keywords: "practice" },
       { href: "/courses", label: "Courses", icon: GraduationCap, need: "teacher", keywords: "lessons modules certificate" },
     ],
   },
@@ -132,7 +133,7 @@ export const ADMIN_GROUPS: AdminGroup[] = [
   },
 ];
 
-const allowed = (need: Need, a: AdminAccess) => need === "teacher" || (need === "editor" && a.content) || (need === "admin" && a.admin) || (need === "owner" && a.owner);
+const allowed = (need: Need, a: AdminAccess) => need === "teacher" || (need === "staff" && a.staff !== false) || (need === "editor" && a.content) || (need === "admin" && a.admin) || (need === "owner" && a.owner);
 
 /** The groups this person may open (empty groups dropped). */
 export function adminGroupsFor(a: AdminAccess): AdminGroup[] {
@@ -143,10 +144,10 @@ export function adminGroupsFor(a: AdminAccess): AdminGroup[] {
 export function adminCreateFor(a: AdminAccess): { href: string; label: string }[] {
   return [
     { href: "/questions/new", label: "Question", need: "teacher" as Need },
-    { href: "/questions/import", label: "Import questions (CSV)", need: "teacher" as Need },
+    { href: "/questions/import", label: "Import questions (CSV)", need: "staff" as Need },
     { href: "/exams/new", label: "Exam", need: "teacher" as Need },
     { href: "/courses/new", label: "Course", need: "teacher" as Need },
-    { href: "/exercises/new", label: "Exercise", need: "teacher" as Need },
+    { href: "/exercises/new", label: "Exercise", need: "staff" as Need },
     { href: "/articles/new", label: "Article", need: "editor" as Need },
     { href: "/documents/new", label: "Document", need: "editor" as Need },
   ]

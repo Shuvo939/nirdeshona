@@ -7,6 +7,7 @@ import { CourseForm } from "@/components/admin/forms/course-form";
 import { CurriculumEditor } from "@/components/admin/forms/course-curriculum";
 import { AdminHeader, Badge, btnGhost, Card } from "@/components/admin/ui";
 import { curriculum, getCourseAdmin } from "@/lib/admin/queries";
+import { canEditCourse } from "@/lib/auth/ownership";
 import { requireRole } from "@/lib/auth/session";
 import { courseAnalytics } from "@/lib/courses";
 import { formatDate, isLocale } from "@/lib/i18n/config";
@@ -14,7 +15,8 @@ import { formatDate, isLocale } from "@/lib/i18n/config";
 export default async function EditCourse({ params }: PageProps<"/[lang]/admin/courses/[id]">) {
   const { lang, id } = await params;
   if (!isLocale(lang)) notFound();
-  await requireRole(lang, "teacher");
+  const user = await requireRole(lang, "teacher");
+  if (!(await canEditCourse(user, id))) notFound();
   const [data, levels] = await Promise.all([/^[0-9a-f-]{36}$/.test(id) ? getCourseAdmin(id) : null, curriculum()]);
   if (!data) notFound();
   const { course, modules, students, finished, reviews } = data;

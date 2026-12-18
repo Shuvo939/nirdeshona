@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import { AdminHeader, Badge, btnGhost, btnPrimary, Empty, input, Pager, Table } from "@/components/admin/ui";
 import { pageOf, qs, sp } from "@/lib/admin/params";
 import { listExercisesAdmin } from "@/lib/admin/queries";
-import { requireRole } from "@/lib/auth/session";
+import { requireStaff } from "@/lib/auth/session";
 import { embedCode } from "@/lib/exercises/embed";
 import { KINDS } from "@/lib/exercises/model";
 import { readSettings } from "@/lib/exercises/settings";
@@ -14,7 +14,7 @@ import { formatDate, isLocale } from "@/lib/i18n/config";
 export default async function ExercisesAdmin({ params, searchParams }: PageProps<"/[lang]/admin/exercises">) {
   const { lang } = await params;
   if (!isLocale(lang)) notFound();
-  await requireRole(lang, "teacher");
+  await requireStaff(lang);
   const s = await searchParams;
   const q = sp(s, "q");
   const kind = sp(s, "kind");
