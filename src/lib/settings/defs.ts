@@ -6,7 +6,8 @@ import { POINT_SOURCES, POINTS, type PointSource } from "@/lib/points/rules";
  * existed) and a safe range; a stored value outside the range is clamped, a missing one is the default.
  */
 
-type Def = { group: string; label: string; help: string; min: number; max: number; def: number; unit?: string };
+/** toggle: 0 = off, 1 = on. role: shown on the Roles & capacities page (owner), not the general settings. */
+type Def = { group: string; label: string; help: string; min: number; max: number; def: number; unit?: string; toggle?: boolean; role?: "teacher" | "writer" | "tutor" | "member" };
 
 const POINT_LABEL: Record<PointSource, string> = {
   comment: "A visible comment or reply",
@@ -40,6 +41,24 @@ const LIMITS = {
   "media.alertMb": { group: "Storage", label: "Warn when stored files pass", help: "Shown on the media page and the admin home. R2 includes 10 GB free; 0 = never warn.", min: 0, max: 1_000_000, def: 8000, unit: "MB" },
 } satisfies Record<string, Def>;
 
+/*
+ * What each member role may do, and how much (Admin → Roles & capacities, super admin only).
+ * Applies to instructors (teacher through a member role) and members; platform staff aren't limited.
+ * Defaults keep today's behaviour.
+ */
+const ROLE_CAPS = {
+  "roles.teacher.exams": { group: "Roles", role: "teacher", label: "Can build exams", help: "Studio and the console's exam editor.", min: 0, max: 1, def: 1, toggle: true },
+  "roles.teacher.live": { group: "Roles", role: "teacher", label: "Can run live exams", help: "Fixed-window exams with rankings. Off: practice exams only.", min: 0, max: 1, def: 1, toggle: true },
+  "roles.teacher.maxExams": { group: "Roles", role: "teacher", label: "Exams per instructor", help: "Not counting archived ones. 0 = no limit.", min: 0, max: 10_000, def: 0 },
+  "roles.teacher.questions": { group: "Roles", role: "teacher", label: "Can write questions", help: "", min: 0, max: 1, def: 1, toggle: true },
+  "roles.teacher.publishQuestions": { group: "Roles", role: "teacher", label: "Questions go live without review", help: "Off: an instructor's questions wait in the review queue for staff.", min: 0, max: 1, def: 1, toggle: true },
+  "roles.teacher.questionsPerDay": { group: "Roles", role: "teacher", label: "New questions per instructor per day", help: "0 = no limit.", min: 0, max: 10_000, def: 0 },
+  "roles.teacher.courses": { group: "Roles", role: "teacher", label: "Can build courses", help: "", min: 0, max: 1, def: 1, toggle: true },
+  "roles.teacher.publishCourses": { group: "Roles", role: "teacher", label: "Can publish courses", help: "Off: courses stay drafts until staff publish them.", min: 0, max: 1, def: 1, toggle: true },
+  "roles.teacher.maxCourses": { group: "Roles", role: "teacher", label: "Courses per instructor", help: "Not counting archived ones. 0 = no limit.", min: 0, max: 1000, def: 0 },
+  "roles.writer.postsPerDay": { group: "Roles", role: "writer", label: "Posts sent for review per writer per day", help: "0 = no limit.", min: 0, max: 100, def: 0 },
+} satisfies Record<string, Def>;
+
 /** AI features with a daily cap (they log every call to ai_calls, which is what is counted). */
 export const AI_BUDGET_FEATURES = ["grading", "translation", "article-translation", "support", "qgen", "tutor", "summary", "writing", "coach", "quizmaker", "pdf"] as const;
 export type AiBudgetFeature = (typeof AI_BUDGET_FEATURES)[number];
@@ -65,8 +84,11 @@ const POINT_DEFS = Object.fromEntries(
   POINT_SOURCES.map((s) => [`points.${s}`, { group: "Points", label: POINT_LABEL[s], help: "", min: 0, max: 500, def: POINTS[s], unit: "pts" } satisfies Def]),
 ) as Record<`points.${PointSource}`, Def>;
 
-export const SETTINGS: Record<SettingKey, Def> = { ...LIMITS, ...AI_DEFS, ...POINT_DEFS };
-export type SettingKey = keyof typeof LIMITS | `ai.${AiBudgetFeature}` | `points.${PointSource}`;
+export const SETTINGS: Record<SettingKey, Def> = { ...LIMITS, ...ROLE_CAPS, ...AI_DEFS, ...POINT_DEFS };
+export type SettingKey = keyof typeof LIMITS | keyof typeof ROLE_CAPS | `ai.${AiBudgetFeature}` | `points.${PointSource}`;
+export type RoleCapKey = keyof typeof ROLE_CAPS;
+/** Member limits that already live in the general settings, also shown per role on the Roles page. */
+export const ROLE_SHARED: Partial<Record<"member" | "tutor", SettingKey[]>> = { member: ["messages.newPerDay", "messages.unansweredMax", "comments.per10min", "tuition.openLimit"], tutor: ["tuition.applyPerDay"] };
 export const SETTING_KEYS = Object.keys(SETTINGS) as SettingKey[];
 export type SettingValues = Record<SettingKey, number>;
 

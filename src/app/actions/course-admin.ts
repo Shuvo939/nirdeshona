@@ -6,6 +6,7 @@ import { z } from "zod";
 
 import { logActivity } from "@/lib/audit";
 import { ActionError, actionUser, fieldErrors, type ActionState } from "@/lib/auth/action";
+import { courseCapacity } from "@/lib/auth/capacity";
 import { canEditCourse, courseOfLesson, courseOfModule, NOT_YOURS } from "@/lib/auth/ownership";
 import { db } from "@/lib/db";
 import { courseLessons, courseModules, courseReviews, courses, enrollments, exams, media } from "@/lib/db/schema";
@@ -88,6 +89,8 @@ export async function saveCourse(_p: ActionState, form: FormData): Promise<Actio
   if (!parsed.success) return { fieldErrors: fieldErrors(parsed.error.issues) };
   const d = parsed.data;
   if (d.id && !(await canEditCourse(user, d.id))) return { error: NOT_YOURS };
+  const cap = await courseCapacity(user, { creating: !d.id, status: d.status });
+  if (cap) return { error: cap };
   const slug = slugify(d.slug || d.title);
   if (!slug) return { fieldErrors: { slug: "Give an English slug" } };
   const clash = await db

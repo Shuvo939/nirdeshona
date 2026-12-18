@@ -101,7 +101,13 @@ export async function studioCurriculum(locale: "bn" | "en") {
     .map((l) => ({
       id: l.id,
       name: (locale === "bn" ? l.nameBn : l.nameEn) || l.nameEn || l.nameBn,
-      subjects: l.subjects.filter((s) => !s.hidden).map((s) => ({ id: s.id, name: (locale === "bn" ? s.nameBn : s.nameEn) || s.nameEn || s.nameBn })),
+      subjects: l.subjects
+        .filter((s) => !s.hidden)
+        .map((s) => ({
+          id: s.id,
+          name: (locale === "bn" ? s.nameBn : s.nameEn) || s.nameEn || s.nameBn,
+          chapters: s.chapters.filter((c) => !c.hidden).map((c) => ({ id: c.id, label: `${"— ".repeat(c.depth)}${(locale === "bn" ? c.nameBn : c.nameEn) || c.nameBn}` })),
+        })),
     }));
 }
 
@@ -123,4 +129,22 @@ export async function studioExamResults(examId: string) {
     .where(eq(examAttempts.examId, examId))
     .orderBy(desc(examAttempts.totalScore))
     .limit(300);
+}
+
+export const STUDIO_TYPES = ["mcq_single", "mcq_multi", "true_false", "fill_blank", "short_answer", "numeric", "written", "creative"] as const;
+
+/** My questions, newest first, with an optional status and text filter. */
+export async function myQuestions(userId: string, f: { status?: string; q?: string; page: number }) {
+  const per = 30;
+  const text = f.q?.trim().slice(0, 100);
+  const statusCond =
+    f.status === "review" ? sql`${questions.status} in ('review','ai_checked')` : f.status && ["draft", "active", "retired", "rejected"].includes(f.status) ? sql`${questions.status} = ${f.status}` : undefined;
+  const rows = await db
+    .select({ id: questions.id, type: questions.type, stem: questions.stem, status: questions.status, marks: questions.marks, updatedAt: questions.updatedAt })
+    .from(questions)
+    .where(and(eq(questions.createdBy, userId), sql`${questions.parentId} is null`, statusCond, text ? sql`${questions.stem} ilike ${`%${text.replace(/[%_\\]/g, (m) => `\\${m}`)}%`}` : undefined))
+    .orderBy(desc(questions.updatedAt))
+    .limit(per + 1)
+    .offset((f.page - 1) * per);
+  return { rows: rows.slice(0, per).map((r) => ({ ...r, stem: r.stem.replace(/[#*_>`$]/g, "").slice(0, 220), marks: Number(r.marks) })), hasNext: rows.length > per };
 }
