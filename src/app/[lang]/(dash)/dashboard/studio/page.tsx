@@ -97,7 +97,7 @@ export default async function StudioPage({ params }: PageProps<"/[lang]/dashboar
               </p>
             )}
             <div className="no-scrollbar -mx-1 flex gap-2 overflow-x-auto px-1">
-              <Action href={`${consoleBase}/exams/new`} icon={<Plus className="size-4" />} primary>
+              <Action href={href(lang, "/dashboard/studio/exams/new")} icon={<Plus className="size-4" />} primary>
                 {S.newExam}
               </Action>
               <Action href={`${consoleBase}/questions/new`} icon={<Plus className="size-4" />}>
@@ -113,7 +113,7 @@ export default async function StudioPage({ params }: PageProps<"/[lang]/dashboar
 
             <List empty={S.noExams}>
               {teach.exams.slice(0, 6).map((e) => (
-                <Row key={e.id} href={`${consoleBase}/exams/${e.id}`} title={e.title} chips={[S.status[e.status as keyof typeof S.status] ?? e.status, S.mode[e.mode as keyof typeof S.mode] ?? e.mode]}>
+                <Row key={e.id} href={href(lang, `/dashboard/studio/exams/${e.id}`)} title={e.title} chips={[S.status[e.status as keyof typeof S.status] ?? e.status, S.mode[e.mode as keyof typeof S.mode] ?? e.mode]}>
                   <span>
                     {n(e.attempts)} {S.attempts}
                   </span>

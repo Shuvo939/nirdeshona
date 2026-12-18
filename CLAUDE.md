@@ -36,7 +36,8 @@ email via **Resend** (one provider; a second, e.g. AWS SES, can be added later) 
   stores provider, model, prompt version and rubric id. Don't send personal data to AI providers.
 - Auth: authorization comes from `users.role` read on the server (`getSessionUser`, `requireRole`). Staff levels: student < teacher < editor < admin < super_admin.
   Member roles (`user_roles`, any number: teacher, writer, tutor) are separate — `SessionUser.roles`, `lib/auth/member-roles.ts`.
-  A granted teacher works in the console's exam tools as teacher level; tutor follows a verified tutor profile only.
+  A granted teacher is an *instructor* (`instructorOnly`): teacher level, but changes only their own exams/questions/courses
+  (`lib/auth/ownership.ts` in every such action and editor page; `requireStaff()` for platform-only console pages). Tutor follows a verified tutor profile only.
 - Panels: the normal panel is learning (`/me`, `/dashboard/*`) plus **Studio** (`/dashboard/studio`, the maker's view for
   member roles); the admin console is for running the platform. New personal or creator pages go in the dashboard, not the admin.
 - Browser POST routes check `sameOrigin(req)`; `/api/internal/*` checks `INTERNAL_SECRET`.

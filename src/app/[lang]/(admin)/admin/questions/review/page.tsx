@@ -6,7 +6,7 @@ import { Markdown } from "@/components/content/markdown";
 import Link from "@/components/ui/link";
 import { pageOf, qs, sp } from "@/lib/admin/params";
 import { curriculum } from "@/lib/admin/queries";
-import { requireRole } from "@/lib/auth/session";
+import { requireStaff } from "@/lib/auth/session";
 import { QUEUE_STATUSES, queueCounts, reviewQueue, SOURCE_KINDS, VERDICTS, type QueueFilter } from "@/lib/exam/review-queue";
 import { isLocale } from "@/lib/i18n/config";
 import { cn } from "@/lib/utils";
@@ -20,7 +20,7 @@ const VERDICT_LABEL: Record<string, string> = { agree: "Agrees", unsure: "Unsure
 export default async function ReviewQueuePage({ params, searchParams }: PageProps<"/[lang]/admin/questions/review">) {
   const { lang } = await params;
   if (!isLocale(lang)) notFound();
-  await requireRole(lang, "teacher");
+  await requireStaff(lang);
   const s = await searchParams;
   const f: QueueFilter = {
     status: pick(sp(s, "status"), QUEUE_STATUSES),

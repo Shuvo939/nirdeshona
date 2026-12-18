@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { LessonForm } from "@/components/admin/forms/lesson-form";
 import { AdminHeader, btnGhost } from "@/components/admin/ui";
 import { getCourseAdmin, getLessonAdmin, quizExamOptions } from "@/lib/admin/queries";
+import { canEditCourse } from "@/lib/auth/ownership";
 import { requireRole } from "@/lib/auth/session";
 import { isLocale } from "@/lib/i18n/config";
 
@@ -12,7 +13,8 @@ const UUID = /^[0-9a-f-]{36}$/;
 export default async function EditLesson({ params }: PageProps<"/[lang]/admin/courses/[id]/lessons/[lessonId]">) {
   const { lang, id, lessonId } = await params;
   if (!isLocale(lang) || !UUID.test(id) || !UUID.test(lessonId)) notFound();
-  await requireRole(lang, "teacher");
+  const user = await requireRole(lang, "teacher");
+  if (!(await canEditCourse(user, id))) notFound();
   const [data, lesson, exams] = await Promise.all([getCourseAdmin(id), getLessonAdmin(lessonId), quizExamOptions()]);
   if (!data || !lesson || lesson.courseId !== id) notFound();
   const back = `/${lang}/admin/courses/${id}`;

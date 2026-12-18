@@ -19,6 +19,8 @@ const ONE_CORRECT = new Set(["mcq_single", "true_false"]);
  */
 export async function reviewQuestions(ids: string[], decision: "approve" | "reject"): Promise<{ ok: boolean; done: string[]; skipped: number }> {
   const user = await actionUser("teacher");
+  // The platform's review queue is staff work, not an instructor's.
+  if (user.instructorOnly) return { ok: false, done: [], skipped: ids.length };
   const valid = ids.filter((i) => z.uuid().safeParse(i).success).slice(0, 100);
   if (!valid.length || (decision !== "approve" && decision !== "reject")) return { ok: false, done: [], skipped: 0 };
   const waiting = await db
@@ -53,6 +55,7 @@ export async function reviewQuestions(ids: string[], decision: "approve" | "reje
 /** Fix a wrong key from the queue: make one option the (only) correct one. */
 export async function setCorrectOption(questionId: string, index: number): Promise<{ ok: boolean }> {
   const user = await actionUser("teacher");
+  if (user.instructorOnly) return { ok: false };
   if (!z.uuid().safeParse(questionId).success || !Number.isInteger(index) || index < 0) return { ok: false };
   const [q] = await db.select({ type: questions.type, status: questions.status }).from(questions).where(eq(questions.id, questionId));
   if (!q || !ONE_CORRECT.has(q.type) || !(QUEUE_STATUSES as readonly string[]).includes(q.status)) return { ok: false };

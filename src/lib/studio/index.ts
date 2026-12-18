@@ -3,7 +3,7 @@ import "server-only";
 import { and, count, desc, eq, inArray, ne, sql } from "drizzle-orm";
 
 import { db } from "@/lib/db";
-import { courses, enrollments, examAttempts, exams, questions, tuitionApplications, tutorProfiles, tutorReviews } from "@/lib/db/schema";
+import { courses, enrollments, examAttempts, exams, questions, tuitionApplications, tutorProfiles, tutorReviews, users } from "@/lib/db/schema";
 
 /*
  * Studio: what a person makes, in one place on the main site (like Udemy's instructor view or
@@ -90,4 +90,37 @@ export async function tutoringSummary(userId: string) {
     rating: r?.avg == null ? null : Number(r.avg),
     applications: { sent: a.sent ?? 0, shortlisted: a.shortlisted ?? 0, hired: a.hired ?? 0 },
   };
+}
+
+/** Levels and subjects for the Studio pickers, in the reader's language (hidden ones left out). */
+export async function studioCurriculum(locale: "bn" | "en") {
+  const { curriculum } = await import("@/lib/admin/queries");
+  const lv = await curriculum();
+  return lv
+    .filter((l) => !l.hidden)
+    .map((l) => ({
+      id: l.id,
+      name: (locale === "bn" ? l.nameBn : l.nameEn) || l.nameEn || l.nameBn,
+      subjects: l.subjects.filter((s) => !s.hidden).map((s) => ({ id: s.id, name: (locale === "bn" ? s.nameBn : s.nameEn) || s.nameEn || s.nameBn })),
+    }));
+}
+
+/** One of my exams for the Studio editor (null when it isn't mine: the page says not found). */
+export async function studioExam(user: { id: string; role: import("@/lib/auth/roles").Role; instructorOnly?: boolean }, id: string) {
+  const { getExamAdmin } = await import("@/lib/admin/queries");
+  const { ownsOrEditor } = await import("@/lib/auth/ownership-rules");
+  const data = await getExamAdmin(id);
+  if (!data || !ownsOrEditor(user, data.exam.createdBy)) return null;
+  return data;
+}
+
+/** Attempts on one exam: names and scores only (no e-mail addresses in Studio). */
+export async function studioExamResults(examId: string) {
+  return db
+    .select({ id: examAttempts.id, name: users.name, score: examAttempts.totalScore, max: examAttempts.maxScore, status: examAttempts.status, submittedAt: examAttempts.submittedAt, events: examAttempts.events })
+    .from(examAttempts)
+    .innerJoin(users, eq(users.id, examAttempts.userId))
+    .where(eq(examAttempts.examId, examId))
+    .orderBy(desc(examAttempts.totalScore))
+    .limit(300);
 }

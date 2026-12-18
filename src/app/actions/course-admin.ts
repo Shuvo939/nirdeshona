@@ -6,6 +6,7 @@ import { z } from "zod";
 
 import { logActivity } from "@/lib/audit";
 import { ActionError, actionUser, fieldErrors, type ActionState } from "@/lib/auth/action";
+import { canEditCourse, courseOfLesson, courseOfModule, NOT_YOURS } from "@/lib/auth/ownership";
 import { db } from "@/lib/db";
 import { courseLessons, courseModules, courseReviews, courses, enrollments, exams, media } from "@/lib/db/schema";
 import { slugify } from "@/lib/slug";
@@ -86,6 +87,7 @@ export async function saveCourse(_p: ActionState, form: FormData): Promise<Actio
   const parsed = CourseInput.safeParse(Object.fromEntries(form));
   if (!parsed.success) return { fieldErrors: fieldErrors(parsed.error.issues) };
   const d = parsed.data;
+  if (d.id && !(await canEditCourse(user, d.id))) return { error: NOT_YOURS };
   const slug = slugify(d.slug || d.title);
   if (!slug) return { fieldErrors: { slug: "Give an English slug" } };
   const clash = await db
@@ -140,6 +142,7 @@ export async function saveCourse(_p: ActionState, form: FormData): Promise<Actio
 
 export async function deleteCourse(id: string): Promise<ActionState> {
   const user = await actionUser("teacher");
+  if (!(await canEditCourse(user, id))) return { error: NOT_YOURS };
   const c = await ownCourse(id);
   const [n] = await db.select({ n: sql<number>`count(*)::int` }).from(enrollments).where(eq(enrollments.courseId, id));
   if (n?.n) {
@@ -158,6 +161,7 @@ export async function deleteCourse(id: string): Promise<ActionState> {
 
 export async function addModule(courseId: string, title: string): Promise<ActionState> {
   const user = await actionUser("teacher");
+  if (!(await canEditCourse(user, courseId))) return { error: NOT_YOURS };
   await ownCourse(courseId);
   const t = title.trim().slice(0, 200);
   if (t.length < 2) return { error: "Module title is too short" };
@@ -171,6 +175,8 @@ export async function addModule(courseId: string, title: string): Promise<Action
 
 export async function renameModule(moduleId: string, title: string): Promise<ActionState> {
   const user = await actionUser("teacher");
+  const cid = await courseOfModule(moduleId);
+  if (!cid || !(await canEditCourse(user, cid))) return { error: NOT_YOURS };
   const t = title.trim().slice(0, 200);
   if (t.length < 2) return { error: "Module title is too short" };
   const [m] = await db.update(courseModules).set({ title: t }).where(eq(courseModules.id, moduleId)).returning({ courseId: courseModules.courseId });
@@ -183,6 +189,8 @@ export async function renameModule(moduleId: string, title: string): Promise<Act
 
 export async function deleteModule(moduleId: string): Promise<ActionState> {
   const user = await actionUser("teacher");
+  const cid = await courseOfModule(moduleId);
+  if (!cid || !(await canEditCourse(user, cid))) return { error: NOT_YOURS };
   const [m] = await db.select().from(courseModules).where(eq(courseModules.id, moduleId));
   if (!m) return { error: "Module not found" };
   const [n] = await db.select({ n: sql<number>`count(*)::int` }).from(courseLessons).where(eq(courseLessons.moduleId, moduleId));
@@ -197,6 +205,8 @@ export async function deleteModule(moduleId: string): Promise<ActionState> {
 /** Swap a module with its neighbour. */
 export async function moveModule(moduleId: string, dir: -1 | 1): Promise<ActionState> {
   const user = await actionUser("teacher");
+  const cid = await courseOfModule(moduleId);
+  if (!cid || !(await canEditCourse(user, cid))) return { error: NOT_YOURS };
   const [m] = await db.select().from(courseModules).where(eq(courseModules.id, moduleId));
   if (!m) return { error: "Module not found" };
   const all = await db.select().from(courseModules).where(eq(courseModules.courseId, m.courseId)).orderBy(asc(courseModules.sort), asc(courseModules.title));
@@ -230,6 +240,8 @@ async function renumber(courseId: string) {
 
 export async function addLesson(moduleId: string, title: string): Promise<ActionState> {
   const user = await actionUser("teacher");
+  const cid = await courseOfModule(moduleId);
+  if (!cid || !(await canEditCourse(user, cid))) return { error: NOT_YOURS };
   const [m] = await db.select().from(courseModules).where(eq(courseModules.id, moduleId));
   if (!m) return { error: "Module not found" };
   const t = title.trim().slice(0, 200);
@@ -289,6 +301,7 @@ export async function saveLesson(_p: ActionState, form: FormData): Promise<Actio
   const d = parsed.data;
   const [old] = await db.select().from(courseLessons).where(eq(courseLessons.id, d.id));
   if (!old) return { error: "Lesson not found" };
+  if (!(await canEditCourse(user, old.courseId))) return { error: NOT_YOURS };
   const [mod] = await db.select({ courseId: courseModules.courseId }).from(courseModules).where(eq(courseModules.id, d.moduleId));
   if (!mod || mod.courseId !== old.courseId) return { fieldErrors: { moduleId: "Pick a module of this course" } };
   if (d.examId) {
@@ -325,6 +338,8 @@ export async function saveLesson(_p: ActionState, form: FormData): Promise<Actio
 
 export async function moveLesson(lessonId: string, dir: -1 | 1): Promise<ActionState> {
   const user = await actionUser("teacher");
+  const cid = await courseOfLesson(lessonId);
+  if (!cid || !(await canEditCourse(user, cid))) return { error: NOT_YOURS };
   const [l] = await db.select().from(courseLessons).where(eq(courseLessons.id, lessonId));
   if (!l) return { error: "Lesson not found" };
   const all = await db.select({ id: courseLessons.id }).from(courseLessons).where(eq(courseLessons.moduleId, l.moduleId)).orderBy(asc(courseLessons.sort));
@@ -344,6 +359,8 @@ export async function moveLesson(lessonId: string, dir: -1 | 1): Promise<ActionS
 
 export async function deleteLesson(lessonId: string): Promise<ActionState> {
   const user = await actionUser("teacher");
+  const cid = await courseOfLesson(lessonId);
+  if (!cid || !(await canEditCourse(user, cid))) return { error: NOT_YOURS };
   const [l] = await db.delete(courseLessons).where(eq(courseLessons.id, lessonId)).returning();
   if (!l) return { error: "Lesson not found" };
   await renumber(l.courseId);
@@ -357,6 +374,7 @@ export async function deleteLesson(lessonId: string): Promise<ActionState> {
 
 export async function setReviewHidden(courseId: string, userId: string, hidden: boolean): Promise<ActionState> {
   const user = await actionUser("teacher");
+  if (!(await canEditCourse(user, courseId))) return { error: NOT_YOURS };
   await db
     .update(courseReviews)
     .set({ hidden })

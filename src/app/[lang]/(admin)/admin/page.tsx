@@ -15,7 +15,7 @@ import { openReportTotal } from "@/lib/reports";
 import { storedBytes } from "@/lib/admin/media";
 import { formatBytes, storageLevel } from "@/lib/admin/media-core";
 import { setting } from "@/lib/settings";
-import { requireRole, roleAtLeast } from "@/lib/auth/session";
+import { requireStaff, roleAtLeast } from "@/lib/auth/session";
 import { db } from "@/lib/db";
 import { articles, attemptAnswers, examAttempts, exams, gradingJobs, questions, users } from "@/lib/db/schema";
 import { formatDate, formatNumber, isLocale } from "@/lib/i18n/config";
@@ -28,7 +28,7 @@ export const metadata: Metadata = { robots: { index: false }, title: "Admin" };
 export default async function AdminPage({ params }: PageProps<"/[lang]/admin">) {
   const { lang } = await params;
   if (!isLocale(lang)) notFound();
-  const user = await requireRole(lang, "teacher");
+  const user = await requireStaff(lang);
   const editor = roleAtLeast(user.role, "editor");
   const admin = roleAtLeast(user.role, "admin");
   const base = `/${lang}/admin`;

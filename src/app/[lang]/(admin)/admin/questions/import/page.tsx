@@ -4,7 +4,7 @@ import { PackImport } from "@/components/admin/pack-import";
 import { QuestionImport } from "@/components/admin/question-import";
 import { AdminHeader } from "@/components/admin/ui";
 import { curriculum } from "@/lib/admin/queries";
-import { requireRole, roleAtLeast } from "@/lib/auth/session";
+import { requireStaff, roleAtLeast } from "@/lib/auth/session";
 import { db } from "@/lib/db";
 import { isLocale } from "@/lib/i18n/config";
 import { recentPacks } from "@/lib/packs/write";
@@ -12,7 +12,7 @@ import { recentPacks } from "@/lib/packs/write";
 export default async function ImportQuestions({ params }: PageProps<"/[lang]/admin/questions/import">) {
   const { lang } = await params;
   if (!isLocale(lang)) notFound();
-  const me = await requireRole(lang, "teacher");
+  const me = await requireStaff(lang);
   const editor = roleAtLeast(me.role, "editor");
   const [levels, packs] = await Promise.all([curriculum(), editor ? recentPacks(db) : Promise.resolve([])]);
   return (

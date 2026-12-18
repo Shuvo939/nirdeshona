@@ -5,6 +5,7 @@ import { QuestionHistory, QuestionReports } from "@/components/admin/question-ex
 import { AdminHeader, Badge, Card } from "@/components/admin/ui";
 import { toInitial } from "@/lib/admin/question-initial";
 import { curriculum, getQuestionFull } from "@/lib/admin/queries";
+import { canEditQuestion } from "@/lib/auth/ownership";
 import { requireRole, roleAtLeast } from "@/lib/auth/session";
 import { openReportsOf, revisionsOf, sourcesOf } from "@/lib/exam/bank";
 import { isLocale } from "@/lib/i18n/config";
@@ -23,7 +24,7 @@ export default async function EditQuestion({ params }: PageProps<"/[lang]/admin/
   if (!isLocale(lang) || !/^[0-9a-f-]{36}$/.test(id)) notFound();
   const user = await requireRole(lang, "teacher");
   const [q, levels, sources, revisions, reports, ai] = await Promise.all([getQuestionFull(id), curriculum(), sourcesOf(id), revisionsOf(id), openReportsOf(id), aiMetaOf(id)]);
-  if (!q) notFound();
+  if (!q || !(await canEditQuestion(user, q.id))) notFound();
   return (
     <>
       <AdminHeader title="Edit question" text={q.rubricVersions > 1 ? `Rubric version ${q.rubricVersions}` : undefined} action={<Badge value={q.status} />} />

@@ -8,6 +8,7 @@ import type { SessionUser } from "@/lib/auth/session";
 import { logActivity } from "@/lib/audit";
 import { roleAtLeast } from "@/lib/auth/session";
 import { requestLocale, screenFor } from "@/lib/moderation";
+import { canEditCourse, NOT_YOURS } from "@/lib/auth/ownership";
 import {
   addNote,
   completeLesson,
@@ -160,6 +161,7 @@ export async function replyToReview(courseId: string, reviewerId: string, text: 
   const user = await actionUser("teacher");
   const t = z.string().trim().max(1500).safeParse(text);
   if (!Id.safeParse(courseId).success || !t.success) return { error: "invalid" };
+  if (!(await canEditCourse(user, courseId))) return { error: NOT_YOURS };
   await setReviewReply(courseId, reviewerId, user.id, t.data || null);
   await logActivity(user.id, t.data ? "review.reply" : "review.reply_remove", { type: "course", id: courseId }, { reviewerId });
   revalidatePath("/[lang]/courses/[slug]", "page");
@@ -169,6 +171,7 @@ export async function replyToReview(courseId: string, reviewerId: string, text: 
 export async function hideReview(courseId: string, reviewerId: string, hidden: boolean): Promise<{ ok?: boolean; error?: string }> {
   const user = await actionUser("teacher");
   if (!Id.safeParse(courseId).success) return { error: "invalid" };
+  if (!(await canEditCourse(user, courseId))) return { error: NOT_YOURS };
   await setReviewHidden(courseId, reviewerId, hidden);
   await logActivity(user.id, hidden ? "review.hide" : "review.show", { type: "course", id: courseId }, { reviewerId });
   revalidatePath("/[lang]/courses/[slug]", "page");
