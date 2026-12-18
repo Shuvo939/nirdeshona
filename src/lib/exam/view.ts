@@ -28,7 +28,9 @@ export type ViewQuestion = {
   partLabel: string | null;
   parentId: string | null;
   parentStem: string | null;
-  options: { id: string; text: string; isCorrect?: boolean; matchKey?: string | null }[];
+  options: { id: string; text: string; isCorrect?: boolean; matchKey?: string | null; explanation?: string | null }[];
+  /** The question's language ("bn" | "en"): option letters and gap labels follow it, not the page. */
+  language: string;
   /** Matching questions: the right-hand answers, shuffled (the pairing itself is never sent). */
   choices?: string[];
   response: AnswerResponse | null;
@@ -45,6 +47,8 @@ export type ViewQuestion = {
   correctText?: string | null;
   /** Gap questions after submission: the accepted answers of each gap. */
   gapKey?: string[][] | null;
+  /** Gap questions after submission: a short explanation per gap (gap 1 = [0]). */
+  gapNotes?: string[] | null;
   saved?: boolean;
 };
 
@@ -134,6 +138,7 @@ async function runningView(row: Row, answers: LiveAnswer[]) {
         partLabel: q.partLabel,
         parentId: q.parentId,
         parentStem: q.parentId ? (paper!.questions.get(q.parentId)?.stem ?? null) : null,
+        language: q.language,
         options,
         choices,
         response: a?.response ?? null,
@@ -180,7 +185,7 @@ async function finishedView(row: Row, userId: string) {
       const options = order
         .map((oid) => opts.find((o) => o.id === oid))
         .filter((o): o is (typeof opts)[number] => !!o)
-        .map((o) => ({ id: o.id, text: o.text, ...(finished ? { isCorrect: o.isCorrect, matchKey: o.matchKey } : {}) }));
+        .map((o) => ({ id: o.id, text: o.text, ...(finished ? { isCorrect: o.isCorrect, matchKey: o.matchKey, explanation: o.explanation } : {}) }));
       const choices =
         q.type === "matching"
           ? [...new Set(opts.filter((o) => o.questionId === q.id && o.matchKey).map((o) => o.matchKey!))].sort((a, b) => hash(a + attempt.id) - hash(b + attempt.id))
@@ -194,6 +199,7 @@ async function finishedView(row: Row, userId: string) {
         partLabel: q.partLabel,
         parentId: q.parentId,
         parentStem: parents.find((p) => p.id === q.parentId)?.stem ?? null,
+        language: q.language,
         options,
         choices,
         response: a?.response ?? null,
@@ -205,7 +211,8 @@ async function finishedView(row: Row, userId: string) {
         const k = keys.find((x) => x.questionId === id);
         const correctText = k ? (k.numericValue != null ? String(k.numericValue) : (k.accepted?.[0] ?? null)) : (models.find((m) => m.questionId === id)?.modelAnswer || null);
         const gapKey = usesBlanks(q) ? acceptedPerGap(k?.accepted) : null;
-        Object.assign(v, { gapKey, score: a?.score ?? null, status: a?.status, feedback: a?.feedback, explanation: q.explanation, correctText: gapKey ? null : correctText, saved: saved.some((x) => x.q === id), pastPaper: papers.get(id) ?? (q.parentId ? papers.get(q.parentId) : null) ?? null });
+        const gapNotes = gapKey && k?.gapNotes?.some((x) => x.trim()) ? k.gapNotes : null;
+        Object.assign(v, { gapKey, gapNotes, score: a?.score ?? null, status: a?.status, feedback: a?.feedback, explanation: q.explanation, correctText: gapKey ? null : correctText, saved: saved.some((x) => x.q === id), pastPaper: papers.get(id) ?? (q.parentId ? papers.get(q.parentId) : null) ?? null });
       }
       return v;
     })
@@ -215,7 +222,7 @@ async function finishedView(row: Row, userId: string) {
   const resultsHidden = !running && !!exam.resultPublishAt && exam.resultPublishAt.getTime() > Date.now();
   // Hidden results: send no scores, keys or feedback at all.
   const safe: ViewQuestion[] = resultsHidden
-    ? view.map((q) => ({ ...q, options: q.options.map(({ id, text }) => ({ id, text })), score: null, feedback: null, explanation: null, correctText: null }))
+    ? view.map((q) => ({ ...q, options: q.options.map(({ id, text }) => ({ id, text })), score: null, feedback: null, explanation: null, correctText: null, gapKey: null, gapNotes: null }))
     : view;
   const negative = qs.some((q) => Number(q.negativeMarks) > 0);
   return { attempt, exam, questions: safe, running, resultsHidden, negative, finalizing: false, serverNow: new Date().toISOString() };

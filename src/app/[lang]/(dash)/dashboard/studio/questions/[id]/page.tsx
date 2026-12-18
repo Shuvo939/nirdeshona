@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
 import { StudioQuestionForm } from "@/components/studio/question-editor";
-import Link from "@/components/ui/link";
 import { PageHero } from "@/components/ui/page-hero";
 import { toInitial } from "@/lib/admin/question-initial";
 import { getQuestionFull } from "@/lib/admin/queries";
@@ -26,15 +25,14 @@ export default async function EditStudioQuestion({ params }: PageProps<"/[lang]/
   const t = getDict(lang);
   const Q = t.studio.q;
   const crumbs = [{ label: t.studio.title, href: href(lang, "/dashboard/studio") }, { label: Q.myQuestions, href: href(lang, "/dashboard/studio/questions") }, { label: Q.editQ }];
-  if (!(STUDIO_TYPES as readonly string[]).includes(q.type)) {
+  // Kinds Studio edits; gap tables, flow charts and ordering stay in the console's full editor.
+  const tableLike = q.display && q.display.kind !== "cloze";
+  if (!(STUDIO_TYPES as readonly string[]).includes(q.type) || tableLike) {
     return (
       <>
         <PageHero title={Q.editQ} crumbs={crumbs} />
         <div className="mx-3 flex flex-col items-start gap-3 rounded-3xl bg-card p-5 shadow-soft sm:mx-4 lg:mx-0">
           <p className="text-sm text-muted-foreground">{Q.unsupported}</p>
-          <Link href={`/${lang}/admin/questions/${id}`} className="rounded-full bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground">
-            {Q.openConsole}
-          </Link>
         </div>
       </>
     );

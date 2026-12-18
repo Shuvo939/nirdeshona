@@ -477,6 +477,13 @@
       "when": 1797601830825,
       "tag": "0067_motionless_carlie_cooper",
       "breakpoints": true
+    },
+    {
+      "idx": 68,
+      "version": "7",
+      "when": 1797612196510,
+      "tag": "0068_bored_kitty_pryde",
+      "breakpoints": true
     }
   ]
 }

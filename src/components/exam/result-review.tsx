@@ -1,6 +1,6 @@
 "use client";
 
-import { BadgeCheck, Bookmark, BookmarkCheck, CheckCircle2, CircleDashed, Clock, Flag, Hourglass, MinusCircle, Users, XCircle } from "lucide-react";
+import { BadgeCheck, Bookmark, BookmarkCheck, CheckCircle2, CircleDashed, Clock, Flag, Hourglass, MinusCircle, Users, XCircle, Lightbulb } from "lucide-react";
 import { useState, useTransition, type ReactNode } from "react";
 
 import { toggleQuestionBookmark } from "@/app/actions/practice";
@@ -12,6 +12,8 @@ import { openLogin } from "@/components/auth/login-dialog";
 import { openReport } from "@/components/report/report-dialog";
 import { MathText } from "@/components/content/math";
 import type { AnswerResponse } from "@/lib/db/schema";
+import { optionLetter, qLang } from "@/lib/exam/labels";
+
 import { GapArea, OrderReview, type GapQuestion } from "./gaps";
 
 export type Outcome = "correct" | "partial" | "wrong" | "skipped" | "pending";
@@ -29,7 +31,9 @@ export type ReviewItem = {
   showParent: boolean;
   stem: ReactNode;
   parent: ReactNode | null;
-  options: { id: string; text: string; isCorrect?: boolean; picked: boolean }[];
+  options: { id: string; text: string; isCorrect?: boolean; picked: boolean; explanation?: string | null }[];
+  /** The question's language: option letters and gap labels follow it. */
+  lang?: string;
   textAnswer: string | null;
   correctText: string | null;
   feedback: string | null;
@@ -41,13 +45,11 @@ export type ReviewItem = {
   needsReview: boolean;
   matching: { left: string; picked: string | null; right: string | null }[] | null;
   /** Gap questions: drawn with the student's answers marked in place. */
-  gap: { q: GapQuestion; response: AnswerResponse | null; right: string[][] } | null;
+  gap: { q: GapQuestion; response: AnswerResponse | null; right: string[][]; notes?: string[] | null } | null;
   /** Sentences put in order: the student's order and the right one. */
   order: { options: { id: string; text: string; matchKey: string | null }[]; picked: Record<string, string> | null } | null;
 };
 
-const LETTERS = ["A", "B", "C", "D", "E", "F", "G", "H"];
-const BN_LETTERS = ["ক", "খ", "গ", "ঘ", "ঙ", "চ", "ছ", "জ"];
 
 export function ResultReview({ items, locale, t, loginHref }: { items: ReviewItem[]; locale: Locale; t: Dict["exams"]; loginHref: string }) {
   const [filter, setFilter] = useState<"all" | "correct" | "wrong" | "skipped" | "flagged">("all");
@@ -128,7 +130,7 @@ export function ResultReview({ items, locale, t, loginHref }: { items: ReviewIte
               </header>
               {q.gap ? (
                 <div className="text-[1.02rem]">
-                  <GapArea q={q.gap.q} stem={q.stem} value={q.gap.response} bn={bn} t={t.gaps} right={q.gap.right} />
+                  <GapArea q={q.gap.q} stem={q.stem} value={q.gap.response} bn={qLang(q.lang, locale) === "bn"} t={t.gaps} right={q.gap.right} notes={q.gap.notes ?? null} />
                 </div>
               ) : (
                 <div className="text-[1.02rem]">{q.stem}</div>
@@ -155,21 +157,32 @@ export function ResultReview({ items, locale, t, loginHref }: { items: ReviewIte
                     <li
                       key={o.id}
                       className={cn(
-                        "flex items-center gap-3 rounded-2xl border-2 px-3 py-2.5 text-sm",
+                        "flex flex-col gap-1.5 rounded-2xl border-2 px-3 py-2.5 text-sm",
                         o.isCorrect ? "border-success bg-success-soft" : o.picked ? "border-danger bg-danger-soft" : "border-border",
                       )}
                     >
-                      <span
-                        className={cn(
-                          "grid size-7 shrink-0 place-items-center rounded-lg text-xs font-bold",
-                          o.isCorrect ? "bg-success text-white" : o.picked ? "bg-danger text-white" : "bg-muted text-muted-foreground",
-                        )}
-                      >
-                        {bn ? BN_LETTERS[i] : LETTERS[i]}
+                      <span className="flex items-center gap-3">
+                        <span
+                          className={cn(
+                            "grid size-7 shrink-0 place-items-center rounded-lg text-xs font-bold",
+                            o.isCorrect ? "bg-success text-white" : o.picked ? "bg-danger text-white" : "bg-muted text-muted-foreground",
+                          )}
+                        >
+                          {optionLetter(i, q.lang, locale)}
+                        </span>
+                        <span className="flex-1"><MathText text={o.text} /></span>
+                        {o.isCorrect && <CheckCircle2 className="size-4 shrink-0 text-success" aria-label={t.correct} />}
+                        {o.picked && !o.isCorrect && <XCircle className="size-4 shrink-0 text-danger" aria-label={t.wrong} />}
                       </span>
-                      <span className="flex-1"><MathText text={o.text} /></span>
-                      {o.isCorrect && <CheckCircle2 className="size-4 shrink-0 text-success" aria-label={t.correct} />}
-                      {o.picked && !o.isCorrect && <XCircle className="size-4 shrink-0 text-danger" aria-label={t.wrong} />}
+                      {/* Why this option is right or wrong: open for the right one and the one picked, a tap away for the rest. */}
+                      {o.explanation && (
+                        <details open={o.isCorrect || o.picked} className="group pl-10">
+                          <summary className="inline-flex cursor-pointer list-none items-center gap-1 text-xs font-semibold text-muted-foreground hover:text-foreground">
+                            <Lightbulb className="size-3.5" /> {t.why}
+                          </summary>
+                          <p className="mt-1 text-[13px] leading-relaxed text-foreground/80">{o.explanation}</p>
+                        </details>
+                      )}
                     </li>
                   ))}
                 </ul>

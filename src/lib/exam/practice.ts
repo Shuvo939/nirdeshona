@@ -16,7 +16,7 @@ import { CUSTOM_TYPES, liveIds, pickQuestions, type CustomQuizInput } from "./cu
  * checked, so practice can't be used to read a live paper.
  */
 
-export type PracticeQuestion = { id: string; type: string; stem: string; marks: number; options: { id: string; text: string }[] };
+export type PracticeQuestion = { id: string; type: string; stem: string; marks: number; language?: string; options: { id: string; text: string }[] };
 
 export type PracticeCheck = {
   correct: boolean;
@@ -43,7 +43,7 @@ export async function drawPractice(userId: string, input: Omit<CustomQuizInput, 
   if (!picked.length) return [];
   const ids = picked.map((p) => p.id);
   const [qs, opts] = await Promise.all([
-    db.select({ id: questions.id, type: questions.type, stem: questions.stem, marks: questions.marks }).from(questions).where(inArray(questions.id, ids)),
+    db.select({ id: questions.id, type: questions.type, stem: questions.stem, marks: questions.marks, language: questions.language }).from(questions).where(inArray(questions.id, ids)),
     db
       .select({ id: questionOptions.id, questionId: questionOptions.questionId, text: questionOptions.text })
       .from(questionOptions)
@@ -59,7 +59,7 @@ export async function drawPractice(userId: string, input: Omit<CustomQuizInput, 
     .map((q) => {
       const options = byQ.get(q.id) ?? [];
       // True/false keeps its order; everything else follows the shuffle choice.
-      return { id: q.id, type: q.type, stem: q.stem, marks: Number(q.marks), options: input.shuffleOptions && q.type !== "true_false" ? shuffled(options) : options };
+      return { id: q.id, type: q.type, stem: q.stem, marks: Number(q.marks), language: q.language, options: input.shuffleOptions && q.type !== "true_false" ? shuffled(options) : options };
     });
 }
 
@@ -99,6 +99,7 @@ export async function checkPractice(questionId: string, response: AnswerResponse
             tolerance: Number(key.tolerance),
             caseSensitive: key.caseSensitive,
             ignorePunctuation: key.ignorePunctuation,
+            gapMarks: key.gapMarks,
             partialCredit: key.partialCredit,
           }
         : null,

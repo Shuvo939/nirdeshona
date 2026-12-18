@@ -23,6 +23,8 @@ export type RuleQuestion = {
     caseSensitive: boolean;
     ignorePunctuation: boolean;
     partialCredit: boolean;
+    /** Gap questions: each gap's share of the marks (weights). Empty = equal shares. */
+    gapMarks?: number[] | null;
   } | null;
 };
 
@@ -98,12 +100,20 @@ export function gradeByRules(q: RuleQuestion, response: AnswerResponse | null | 
         const perBlank = (q.key?.accepted ?? []).map((s) => s.split("||"));
         if (perBlank.length === 0) return { decided: false, score: 0 };
         let right = 0;
+        // Weights per gap (the editor's per-gap marks); equal shares when none are set.
+        const w = perBlank.map((_, i) => Math.max(0, Number(q.key?.gapMarks?.[i] ?? 0)));
+        const weighted = w.some((x) => x > 0);
+        let got = 0;
         perBlank.forEach((acc, i) => {
           const a = normalizeText(r.blanks[i] ?? "");
-          if (acc.some((x) => normalizeText(x) === a)) right++;
+          if (a && acc.some((x) => normalizeText(x) === a)) {
+            right++;
+            got += weighted ? w[i]! : 1;
+          }
         });
+        const totalW = weighted ? w.reduce((x, y) => x + y, 0) : perBlank.length;
         const exact = right === perBlank.length;
-        const score = exact ? q.marks : q.key?.partialCredit ? round2((q.marks * right) / perBlank.length) : 0;
+        const score = exact ? q.marks : q.key?.partialCredit ? round2((q.marks * got) / totalW) : 0;
         return { decided: true, correct: exact, score };
       }
       if ("text" in r) {

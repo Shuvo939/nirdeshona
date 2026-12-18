@@ -1,6 +1,6 @@
 "use client";
 
-import { Check, Plus, X } from "lucide-react";
+import { ArrowDown, ArrowUp, Check, Lightbulb, Plus, X } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState, useTransition, type ReactNode } from "react";
 
@@ -10,7 +10,10 @@ import { blankQuestion, emptyKey, emptyRubric, type Key, type Option, type Quest
 import type { Dict } from "@/lib/i18n/dict";
 import { cn } from "@/lib/utils";
 
+import { optionLetter } from "@/lib/exam/labels";
+
 import { field } from "./exam-editor";
+import { Answers, GapEditor, renumber, type ClozeMode, type Gap } from "./gap-editor";
 
 export type StudioQ = Dict["studio"]["q"];
 type Level = { id: string; name: string; subjects: { id: string; name: string; chapters: { id: string; label: string }[] }[] };
@@ -36,6 +39,23 @@ export function StudioQuestionForm({ L, levels, initial, base, canPublish }: { L
   const [ask, setAsk] = useState(false);
   const [pending, start] = useTransition();
   const set = <K extends keyof QuestionInitial>(k: K, v: QuestionInitial[K]) => setQ((p) => ({ ...p, [k]: v }));
+  // Blanks: one card per [[n]] in the text (answers, marks, explanation) and the answer style.
+  const [gaps, setGaps] = useState<Gap[]>(() => {
+    const init = initial ?? blankQuestion();
+    const lines = init.key.accepted.split("\n").filter((x) => x.trim());
+    const n = Math.max(lines.length, renumber(init.stem, []).gaps.length);
+    const share = n ? Math.round((init.marks / n) * 100) / 100 : 1;
+    return Array.from({ length: n }, (_, i) => ({
+      answers: (lines[i] ?? "").split("||").map((x) => x.trim()).filter(Boolean),
+      note: init.key.gapNotes?.[i] ?? "",
+      marks: init.key.gapMarks?.[i] ?? share,
+    }));
+  });
+  const [cloze, setCloze] = useState<{ mode: ClozeMode; bank: string[] }>(() => {
+    const d = initial?.display;
+    return d?.kind === "cloze" ? { mode: d.mode ?? "type", bank: d.bank ?? [] } : { mode: "type", bank: [] };
+  });
+  const lines = (v: string[]) => v.join("\n");
   const level = levels.find((l) => l.id === q.levelId);
   const subject = level?.subjects.find((x) => x.id === q.subjectId);
   const withOptions = OPTS.has(q.type);
@@ -62,16 +82,21 @@ export function StudioQuestionForm({ L, levels, initial, base, canPublish }: { L
     chapterId: q.chapterId,
     topic: q.topic,
     stem: q.stem,
-    marks: q.type === "creative" ? q.parts.reduce((a, p) => a + p.marks, 0) : q.marks,
+    marks: q.type === "creative" ? q.parts.reduce((a, p) => a + p.marks, 0) : q.type === "fill_blank" && gaps.length ? gaps.reduce((a, g) => a + (Number(g.marks) || 0), 0) : q.marks,
     negativeMarks: q.negativeMarks,
     difficulty: q.difficulty,
     board: q.board,
     examYear: q.examYear ? Number(q.examYear) : null,
     explanation: q.explanation,
     status: q.status,
-    display: null,
-    options: withOptions ? q.options.map((o) => ({ id: o.id, text: o.text, isCorrect: o.isCorrect })) : [],
-    key: withOptions && q.type !== "mcq_multi" ? undefined : toKey(q.key),
+    display: q.type === "fill_blank" && (cloze.mode !== "type" || cloze.bank.length) ? { kind: "cloze" as const, mode: cloze.mode, bank: cloze.bank.length ? cloze.bank : undefined } : null,
+    options: withOptions ? q.options.map((o) => ({ id: o.id, text: o.text, isCorrect: o.isCorrect, explanation: o.explanation?.trim() || undefined })) : [],
+    key:
+      q.type === "fill_blank"
+        ? { ...toKey({ ...q.key, accepted: lines(gaps.map((g) => g.answers.join("||"))) }), gapNotes: gaps.map((g) => g.note.trim()), gapMarks: gaps.map((g) => Number(g.marks) || 0) }
+        : withOptions && q.type !== "mcq_multi"
+          ? undefined
+          : toKey(q.key),
     rubric: q.type === "creative" ? undefined : toRubric(q.rubric),
     parts: q.type === "creative" ? q.parts.map((p) => ({ id: p.id, partLabel: p.partLabel, type: p.type, stem: p.stem, marks: p.marks, evaluation: p.evaluation, rubric: toRubric(p.rubric), key: toKey(p.key), options: [], display: null })) : [],
     sources: q.sources.map((s) => ({ id: s.id, kind: s.kind, authority: s.authority, exam: s.exam, year: s.year ? Number(s.year) : null, paperRef: s.paperRef, fileKey: s.fileKey, page: s.page ? Number(s.page) : null, note: s.note, verified: s.verified })),
@@ -103,6 +128,17 @@ export function StudioQuestionForm({ L, levels, initial, base, canPublish }: { L
       }}
     >
       <Box>
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <span className="text-sm font-medium">{L.langTitle}</span>
+          <div className="grid grid-cols-2 gap-1 rounded-full bg-muted p-1">
+            {(["bn", "en"] as const).map((l) => (
+              <button key={l} type="button" onClick={() => set("language", l)} className={cn("h-9 rounded-full px-4 text-sm font-semibold transition", q.language === l ? "bg-card shadow-soft" : "text-muted-foreground")}>
+                {l === "bn" ? "বাংলা" : "English"}
+              </button>
+            ))}
+          </div>
+        </div>
+        <p className="-mt-1 text-xs text-muted-foreground">{L.langHint}</p>
         <span className="text-sm font-medium">{L.type}</span>
         <div className="no-scrollbar -mx-1 flex gap-2 overflow-x-auto px-1 pb-1">
           {(Object.keys(L.types) as SType[]).map((t) => (
@@ -111,9 +147,30 @@ export function StudioQuestionForm({ L, levels, initial, base, canPublish }: { L
             </button>
           ))}
         </div>
-        <F label={q.type === "creative" ? L.stimulus : L.stem} hint={q.type === "fill_blank" ? L.gapHint : L.stemHint} error={err.stem}>
-          <textarea value={q.stem} onChange={(e) => set("stem", e.target.value)} rows={q.type === "creative" ? 6 : 4} className={cn(field, "h-auto py-3 leading-relaxed")} />
-        </F>
+        {q.type === "fill_blank" ? (
+          <div className={cn("rounded-2xl", (err.stem || err.key) && "ring-2 ring-danger")}>
+            <GapEditor
+              L={L}
+              lang={q.language}
+              stem={q.stem}
+              gaps={gaps}
+              mode={cloze.mode}
+              bank={cloze.bank}
+              caseSensitive={q.key.caseSensitive}
+              partial={q.key.partialCredit}
+              onChange={(c) => {
+                if (c.stem !== undefined) set("stem", c.stem);
+                if (c.gaps) setGaps(c.gaps);
+                if (c.mode || c.bank) setCloze((x) => ({ mode: c.mode ?? x.mode, bank: c.bank ?? x.bank }));
+                if (c.caseSensitive !== undefined || c.partial !== undefined) setQ((p) => ({ ...p, key: { ...p.key, caseSensitive: c.caseSensitive ?? p.key.caseSensitive, partialCredit: c.partial ?? p.key.partialCredit } }));
+              }}
+            />
+          </div>
+        ) : (
+          <F label={q.type === "creative" ? L.stimulus : L.stem} hint={L.stemHint} error={err.stem}>
+            <textarea value={q.stem} onChange={(e) => set("stem", e.target.value)} rows={q.type === "creative" ? 6 : 4} className={cn(field, "h-auto py-3 leading-relaxed")} />
+          </F>
+        )}
       </Box>
 
       {withOptions && (
@@ -130,16 +187,29 @@ export function StudioQuestionForm({ L, levels, initial, base, canPublish }: { L
             <>
               <ul className="flex flex-col gap-2">
                 {q.options.map((o, i) => (
-                  <li key={i} className="flex items-center gap-2">
-                    <button type="button" aria-pressed={o.isCorrect} aria-label={`${L.correct} ${i + 1}`} onClick={() => opt(i, { isCorrect: q.type === "mcq_multi" ? !o.isCorrect : true })} className={cn("grid size-11 shrink-0 place-items-center rounded-full ring-1 transition", o.isCorrect ? "bg-success text-white ring-success" : "bg-muted text-muted-foreground ring-transparent")}>
-                      {o.isCorrect ? <Check className="size-5" /> : <span className="text-sm font-bold">{"কখগঘঙচছজ"[i] ?? i + 1}</span>}
-                    </button>
-                    <input value={o.text} onChange={(e) => opt(i, { text: e.target.value })} placeholder={`${L.optionN} ${i + 1}`} className={field} />
-                    {q.options.length > 2 && (
-                      <button type="button" aria-label="×" onClick={() => set("options", q.options.filter((_, j) => j !== i))} className="grid size-10 shrink-0 place-items-center rounded-full text-muted-foreground hover:text-danger">
-                        <X className="size-4" />
+                  <li key={i} className="flex flex-col gap-1.5 rounded-2xl bg-muted/40 p-2">
+                    <div className="flex items-center gap-2">
+                      <button type="button" aria-pressed={o.isCorrect} aria-label={`${L.correct} ${optionLetter(i, q.language)}`} onClick={() => opt(i, { isCorrect: q.type === "mcq_multi" ? !o.isCorrect : true })} className={cn("grid size-11 shrink-0 place-items-center rounded-full ring-1 transition", o.isCorrect ? "bg-success text-white ring-success" : "bg-card text-muted-foreground ring-border")}>
+                        {o.isCorrect ? <Check className="size-5" /> : <span className="text-sm font-bold">{optionLetter(i, q.language)}</span>}
                       </button>
-                    )}
+                      <input value={o.text} onChange={(e) => opt(i, { text: e.target.value })} placeholder={`${L.optionN} ${optionLetter(i, q.language)}`} className={cn(field, "bg-card")} />
+                    </div>
+                    <div className="flex items-center gap-1 pl-[3.25rem]">
+                      <OptExplain L={L} value={o.explanation ?? ""} onChange={(v) => opt(i, { explanation: v })} />
+                      <span className="ml-auto flex items-center">
+                        <IconBtn label={L.up} disabled={i === 0} onClick={() => set("options", swap(q.options, i, i - 1))}>
+                          <ArrowUp className="size-4" />
+                        </IconBtn>
+                        <IconBtn label={L.down} disabled={i === q.options.length - 1} onClick={() => set("options", swap(q.options, i, i + 1))}>
+                          <ArrowDown className="size-4" />
+                        </IconBtn>
+                        {q.options.length > 2 && (
+                          <IconBtn label={L.remove} onClick={() => set("options", q.options.filter((_, j) => j !== i))}>
+                            <X className="size-4" />
+                          </IconBtn>
+                        )}
+                      </span>
+                    </div>
                   </li>
                 ))}
               </ul>
@@ -153,11 +223,13 @@ export function StudioQuestionForm({ L, levels, initial, base, canPublish }: { L
         </Box>
       )}
 
-      {(q.type === "fill_blank" || q.type === "short_answer") && (
+      {q.type === "short_answer" && (
         <Box error={err.key}>
-          <F label={L.accepted} hint={L.acceptedHint}>
-            <textarea value={q.key.accepted} onChange={(e) => set("key", { ...q.key, accepted: e.target.value })} rows={3} className={cn(field, "h-auto py-3")} />
-          </F>
+          <Answers L={L} values={q.key.accepted.split("\n").map((x) => x.trim()).filter(Boolean)} onChange={(v) => set("key", { ...q.key, accepted: lines(v) })} />
+          <label className="flex items-center gap-3 text-[15px]">
+            <input type="checkbox" checked={q.key.caseSensitive} onChange={(e) => set("key", { ...q.key, caseSensitive: e.target.checked })} className="size-5 accent-current" />
+            {L.caseSensitive}
+          </label>
         </Box>
       )}
 
@@ -193,7 +265,7 @@ export function StudioQuestionForm({ L, levels, initial, base, canPublish }: { L
 
       <Box>
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-          {q.type !== "creative" && (
+          {q.type !== "creative" && q.type !== "fill_blank" && (
             <F label={L.marks}>
               <input type="number" inputMode="decimal" min={0} max={100} step={0.5} value={q.marks} onChange={(e) => set("marks", Number(e.target.value))} className={field} />
             </F>
@@ -210,12 +282,6 @@ export function StudioQuestionForm({ L, levels, initial, base, canPublish }: { L
                   {L.diff[d]}
                 </option>
               ))}
-            </select>
-          </F>
-          <F label={L.language}>
-            <select value={q.language} onChange={(e) => set("language", e.target.value as "bn" | "en")} className={field}>
-              <option value="bn">বাংলা</option>
-              <option value="en">English</option>
             </select>
           </F>
         </div>
@@ -315,6 +381,32 @@ export function StudioQuestionForm({ L, levels, initial, base, canPublish }: { L
       </div>
     </form>
   );
+}
+
+const swap = <T,>(a: T[], i: number, j: number) => {
+  const b = [...a];
+  [b[i], b[j]] = [b[j]!, b[i]!];
+  return b;
+};
+
+function IconBtn({ label, onClick, disabled, children }: { label: string; onClick: () => void; disabled?: boolean; children: ReactNode }) {
+  return (
+    <button type="button" aria-label={label} title={label} disabled={disabled} onClick={onClick} className="grid size-9 place-items-center rounded-full text-muted-foreground hover:bg-card hover:text-foreground disabled:opacity-30">
+      {children}
+    </button>
+  );
+}
+
+/** "Explanation" for one option: a small button that opens a box (why it's right or wrong). */
+function OptExplain({ L, value, onChange }: { L: StudioQ; value: string; onChange: (v: string) => void }) {
+  const [open, setOpen] = useState(!!value);
+  if (!open)
+    return (
+      <button type="button" onClick={() => setOpen(true)} className="inline-flex h-8 items-center gap-1 rounded-full px-2 text-xs font-semibold text-muted-foreground hover:bg-card hover:text-foreground">
+        <Lightbulb className="size-3.5" /> {L.optExplain}
+      </button>
+    );
+  return <textarea autoFocus={!value} value={value} onChange={(e) => onChange(e.target.value)} rows={2} placeholder={L.optExplainHint} className={cn(field, "h-auto flex-1 bg-card py-2 text-sm")} />;
 }
 
 function RubricBox({ L, r, onChange, error }: { L: StudioQ; r: Rubric; onChange: (r: Rubric) => void; error?: string }) {

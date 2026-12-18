@@ -67,6 +67,8 @@ export const OptionInput = z.object({
   text: z.string().trim().min(1, "Option text is empty").max(2000),
   isCorrect: z.boolean().default(false),
   matchKey: z.string().trim().max(500).optional(),
+  // Why it's right or wrong (shown with the result).
+  explanation: z.string().trim().max(1000).optional(),
 });
 
 export const KeyInput = z.object({
@@ -76,6 +78,9 @@ export const KeyInput = z.object({
   tolerance: z.coerce.number().min(0).default(0),
   caseSensitive: z.boolean().default(false),
   partialCredit: z.boolean().default(true),
+  // Gap questions: per-gap explanation and marks share (gap 1 = [0]).
+  gapNotes: z.array(z.string().trim().max(1000)).max(20).optional(),
+  gapMarks: z.array(z.coerce.number().min(0).max(100)).max(20).optional(),
 });
 
 /** Answer-area layout (questions.display, lib/exam/blanks.ts). */

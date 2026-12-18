@@ -11,14 +11,13 @@ import { formatNumber, type Locale } from "@/lib/i18n/config";
 import type { Dict } from "@/lib/i18n/dict";
 import { publicUrl } from "@/lib/storage/url";
 import { cn } from "@/lib/utils";
+import { optionLetter } from "@/lib/exam/labels";
 
-export type PracticeQ = { id: string; type: string; stem: string; marks: number; options: { id: string; text: string }[] };
+export type PracticeQ = { id: string; type: string; stem: string; marks: number; language?: string; options: { id: string; text: string }[] };
 type Check = { correct: boolean; score: number; marks: number; correctOptionIds: string[]; expected: string | null; explanation: string | null };
 type Result = { response: AnswerResponse | null; check: Check | null; skipped: boolean };
 
 const OPTION_TYPES = new Set(["mcq_single", "mcq_multi", "true_false"]);
-const LETTERS = ["A", "B", "C", "D", "E", "F"];
-const BN_LETTERS = ["ক", "খ", "গ", "ঘ", "ঙ", "চ"];
 
 function Md({ children, className }: { children: string; className?: string }) {
   return (
@@ -269,7 +268,7 @@ export function PracticeRunner({
                       className="sr-only"
                     />
                     <span className={cn("grid size-8 shrink-0 place-items-center rounded-xl border text-sm font-bold", on ? "border-primary bg-primary text-primary-foreground" : "border-border text-muted-foreground")} aria-hidden>
-                      {bn ? BN_LETTERS[k] : LETTERS[k]}
+                      {optionLetter(k, cur.language, bn ? "bn" : "en")}
                     </span>
                     <span className="flex-1">{text}</span>
                     {c && isRight && <CheckCircle2 className="size-5 shrink-0 text-success" />}

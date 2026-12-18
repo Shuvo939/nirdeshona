@@ -14,6 +14,7 @@ import { cn, href } from "@/lib/utils";
 import { RemoveResultButton } from "./remove-result";
 import { ResultActions } from "./result-actions";
 import { ResultReview, type Outcome, type ReviewItem } from "./result-review";
+import { tfText } from "@/lib/exam/labels";
 
 type View = NonNullable<Awaited<ReturnType<typeof getAttemptView>>>;
 
@@ -129,7 +130,8 @@ export function ExamResult({ locale, view, stems, parents, extras }: { locale: L
       options:
         q.type === "matching"
           ? []
-          : q.options.map((o) => ({ id: o.id, text: q.type === "true_false" ? (o.text === "true" ? t.true : o.text === "false" ? t.false : o.text) : o.text, isCorrect: o.isCorrect, picked: chosen.includes(o.id) })),
+          : q.options.map((o) => ({ id: o.id, text: q.type === "true_false" ? tfText(o.text, q.language, locale) : o.text, isCorrect: o.isCorrect, picked: chosen.includes(o.id), explanation: o.explanation ?? null })),
+      lang: q.language,
       textAnswer: isText ? (text ?? "") : null,
       correctText: isText && outcomes[i] !== "correct" ? (q.correctText ?? null) : null,
       feedback: q.feedback ?? null,
@@ -137,7 +139,7 @@ export function ExamResult({ locale, view, stems, parents, extras }: { locale: L
       pastPaper: q.pastPaper ? [q.pastPaper.exam, q.pastPaper.authority, q.pastPaper.year ? formatNumber(q.pastPaper.year, locale) : null].filter(Boolean).join(" · ") || null : null,
       othersPct: extras.rates[q.id] ?? null,
       needsReview: q.status === "needs_review",
-      gap: blanks || inlineText(q) ? { q: { type: q.type, stem: q.stem, display: q.display }, response: q.response, right: blanks ? (q.gapKey ?? []) : [[]] } : null,
+      gap: blanks || inlineText(q) ? { q: { type: q.type, stem: q.stem, display: q.display }, response: q.response, right: blanks ? (q.gapKey ?? []) : [[]], notes: q.gapNotes ?? null } : null,
       order: order ? { options: q.options.map((o) => ({ id: o.id, text: o.text, matchKey: o.matchKey ?? null })), picked: q.response && "pairs" in q.response ? q.response.pairs : null } : null,
       matching:
         q.type === "matching" && !order
