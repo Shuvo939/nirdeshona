@@ -2,21 +2,33 @@
 title: Question bank
 description: Creating questions, question types and marking methods, importing many at once from CSV, and retiring questions.
 order: 1
-updated: 2026-12-10
+updated: 2026-12-19
 ---
 
-With the teacher role, the admin panel shows **Question bank**. To get the teacher role, [contact the Nirdeshona team](/contact).
+With the teacher role, write your own questions at [Dashboard → Studio → My questions](/dashboard/studio/questions), in Bengali or English and on a phone. To get the teacher role, [contact the Nirdeshona team](/contact).
 
 ## Create a question
 
-Tap **Question bank → New**, then:
+Tap **New question**, then:
 
-1. **Type** — the kind of question (see the table below).
-2. **Level, Subject, Chapter, Topic** — class and subject; add a new chapter right there if needed.
-3. **Question** — the text; images, tables and formulas are fine.
-4. The correct answer, **Marks** and, if needed, **Negative** (marks off when wrong).
-5. **Board / exam** and **Year** for board questions.
-6. **Status** — Draft, Review, Active or Retired. Only Active questions go into exams.
+1. **Question language** — Bengali numbers options ক, খ…; English A, B….
+2. **Type** — the kind of question (see the table below). Each type gets its own fields.
+3. **Question** — it looks while you write exactly as it will in the exam; there is no separate preview.
+4. The correct answer, the **explanation** right under it (one per question for MCQ and true/false), then marks and, if needed, negative marks.
+5. Class, subject, chapter, difficulty and, for board questions, board and year.
+6. **Draft** or **Publish**. If your role needs review, publishing sends it to review.
+
+### The field toolbar
+
+- **Equation** — a visual maths field, its own keyboard and about 350 formulas (maths, physics, chemistry, ICT, accounts…) one tap away. Tap an equation you placed to change it.
+- **Chemistry** and **Symbols** (° × ÷ √ π ∴ ৳ …).
+- **Undo / Redo** (Ctrl+Z / Ctrl+Y).
+- Bold, italic, strikethrough, **colour** and highlight, headings, bulleted and numbered lists.
+- **Table** — with the cursor in a table: row above/below, column left/right, header row and delete. Wide tables scroll sideways on phones.
+- **Image** and **full screen**.
+- Fill-in-the-blank: **＋ Blank** puts a blank at the cursor; select a word first and it becomes the answer. Tap a blank to open its answers, marks and explanation.
+
+The admin console's **Question bank** (English) is for platform staff.
 
 ## Types and marking
 

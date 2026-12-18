@@ -60,11 +60,12 @@ const EquationDialog = dynamic(() => import("./equation-dialog").then((m) => m.E
 /** Asks the editor to open the equation editor for an existing maths node (its position). */
 const EDIT_MATH = "nd:edit-math";
 
-function MathView({ node, getPos }: NodeViewProps) {
+function MathView({ node, getPos, editor }: NodeViewProps) {
   const block = node.type.name === "mathBlock";
   const open = () => {
     const pos = typeof getPos === "function" ? getPos() : null;
-    if (typeof pos === "number") window.dispatchEvent(new CustomEvent(EDIT_MATH, { detail: { pos, tex: node.attrs.tex, display: block } }));
+    // Sent to this editor only (a page can hold several editors).
+    if (typeof pos === "number") editor.view.dom.dispatchEvent(new CustomEvent(EDIT_MATH, { detail: { pos, tex: node.attrs.tex, display: block } }));
   };
   return (
     <NodeViewWrapper as={block ? "div" : "span"} className={block ? "nd-math nd-math-block" : "nd-math"} onClick={open} data-math={node.attrs.tex}>
@@ -138,7 +139,7 @@ const BLOCKS: Block[] = [
   { id: "hr", icon: Minus, label: "rule", keys: "divider hr rule line", run: (e) => e.chain().focus().setHorizontalRule().run() },
   { id: "table", icon: Table2, label: "table", keys: "table grid", run: (e) => e.chain().focus().insertTable({ rows: 3, cols: 3, withHeaderRow: true }).run() },
   // Opens the equation editor (it listens for this event); the new equation goes where the cursor is.
-  { id: "math", icon: Sigma, label: "math", keys: "math equation formula somikoron sutro chemistry ce", run: () => window.dispatchEvent(new CustomEvent(EDIT_MATH, { detail: { pos: null, tex: "", display: true } })) },
+  { id: "math", icon: Sigma, label: "math", keys: "math equation formula somikoron sutro chemistry ce", run: (e) => e.view.dom.dispatchEvent(new CustomEvent(EDIT_MATH, { detail: { pos: null, tex: "", display: true } })) },
 ];
 
 const keep = (e: React.MouseEvent) => e.preventDefault(); // keep the editor's selection while clicking toolbar items
@@ -302,11 +303,6 @@ export default function RichEditor({ name, defaultValue = "", folder = "articles
   const [full, setFull] = useState(false);
   // The equation editor: a new equation (pos null) or the maths node at `pos`.
   const [math, setMath] = useState<{ pos: number | null; tex: string; display: boolean } | null>(null);
-  useEffect(() => {
-    const on = (e: Event) => setMath((e as CustomEvent<{ pos: number | null; tex: string; display: boolean }>).detail);
-    window.addEventListener(EDIT_MATH, on);
-    return () => window.removeEventListener(EDIT_MATH, on);
-  }, []);
   const [busy, setBusy] = useState(0);
   const [msg, setMsg] = useState<string | null>(null);
   const [linkOpen, setLinkOpen] = useState(false);
@@ -428,6 +424,13 @@ export default function RichEditor({ name, defaultValue = "", folder = "articles
       setSlash((s) => ({ query: m[1], from, top: c.bottom - (r?.top ?? 0) + 6, left: c.left - (r?.left ?? 0), index: s && s.query === m[1] ? s.index : 0 }));
     },
   });
+  useEffect(() => {
+    if (!editor) return;
+    const dom = editor.view.dom;
+    const on = (e: Event) => setMath((e as CustomEvent<{ pos: number | null; tex: string; display: boolean }>).detail);
+    dom.addEventListener(EDIT_MATH, on);
+    return () => dom.removeEventListener(EDIT_MATH, on);
+  }, [editor]);
 
   // Handlers registered once (editorProps, form events) read the latest values through these refs.
   useLayoutEffect(() => {

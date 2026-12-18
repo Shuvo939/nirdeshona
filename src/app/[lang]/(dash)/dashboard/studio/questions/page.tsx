@@ -4,6 +4,8 @@ import { notFound } from "next/navigation";
 
 import Link from "@/components/ui/link";
 import { PageHero } from "@/components/ui/page-hero";
+import { MathText } from "@/components/content/math";
+import { plainStem } from "@/lib/content/plain-stem";
 import { formatNumber, isLocale } from "@/lib/i18n/config";
 import { getDict } from "@/lib/i18n/dict";
 import { myQuestions } from "@/lib/studio";
@@ -63,7 +65,7 @@ export default async function StudioQuestions({ params, searchParams }: PageProp
               <li key={r.id}>
                 <Link href={`${base}/${r.id}`} className="flex items-start gap-3 px-4 py-3 transition hover:bg-muted/60">
                   <span className="min-w-0 flex-1">
-                    <span className="line-clamp-2 text-[15px] leading-snug">{r.stem}</span>
+                    <span className="line-clamp-2 text-[15px] leading-snug"><MathText text={plainStem(r.stem)} /></span>
                     <span className="mt-1.5 flex flex-wrap gap-1.5 text-xs">
                       <span className={cn("rounded-full px-2 py-0.5 font-medium", r.status === "active" ? "bg-success-soft text-success" : "bg-muted text-foreground/80")}>{Q.status[r.status as keyof typeof Q.status] ?? r.status}</span>
                       <span className="rounded-full bg-muted px-2 py-0.5 text-foreground/80">{Q.types[r.type as keyof typeof Q.types] ?? t.exams.types[r.type as keyof typeof t.exams.types] ?? r.type}</span>

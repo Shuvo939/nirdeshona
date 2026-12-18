@@ -1,5 +1,7 @@
 "use client";
 
+import { LiveField } from "@/components/editor/live-field";
+
 import { CheckCircle2, EyeOff, Loader2 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useEffect, useState, useTransition } from "react";
@@ -89,7 +91,7 @@ export function AskForm({ locale, L, initialTitle = "" }: { locale: string; L: D
 
       <label className="flex flex-col gap-2">
         <span className="font-semibold">{L.bodyLabel}</span>
-        <textarea value={body} onChange={(e) => setBody(e.target.value)} rows={7} maxLength={8000} placeholder={L.bodyPh} className={cn(field, "min-h-40 resize-y")} />
+        <LiveField post value={body} onChange={(v) => setBody(v.slice(0, 8000))} lang={locale === "en" ? "en" : "bn"} rows={7} images={false} placeholder={L.bodyPh} />
         <TextHint text={`${title}\n${body}`} surface="post" className="mt-2" />
       </label>
 

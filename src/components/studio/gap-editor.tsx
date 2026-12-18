@@ -7,7 +7,7 @@ import { gapLabel } from "@/lib/exam/blanks";
 import type { Dict } from "@/lib/i18n/dict";
 import { cn } from "@/lib/utils";
 
-import { SmartField } from "@/components/editor/smart-field";
+import { LiveField, type LiveFieldApi } from "@/components/editor/live-field";
 
 import { field } from "./exam-editor";
 
@@ -55,7 +55,7 @@ export function GapEditor({ L, lang, stem, gaps, mode, bank, caseSensitive, part
   partial: boolean;
   onChange: (p: Partial<{ stem: string; gaps: Gap[]; mode: ClozeMode; bank: string[]; caseSensitive: boolean; partial: boolean }>) => void;
 }) {
-  const box = useRef<HTMLTextAreaElement>(null);
+  const box = useRef<LiveFieldApi>(null);
   const [active, setActive] = useState<number | null>(null);
   const bn = lang === "bn";
   const count = new Set(order(stem)).size;
@@ -67,24 +67,21 @@ export function GapEditor({ L, lang, stem, gaps, mode, bank, caseSensitive, part
   };
 
   const insert = () => {
-    const el = box.current;
-    const at = el ? el.selectionStart : stem.length;
-    const end = el ? el.selectionEnd : stem.length;
-    // A word selected in the sentence becomes the blank's answer.
-    const picked = stem.slice(at, end).trim();
     const n = count + 1;
-    const token = `[[${n}]]`;
-    const before = stem.slice(0, at);
-    const pad = before && !/\s$/.test(before) ? " " : "";
-    const next = `${before}${pad}${token}${stem.slice(end)}`;
-    commit(next, [...gaps.slice(0, count), { answers: picked ? [picked] : [], note: "", marks: 1 }]);
-    // After renumbering, the new blank's place is its position in reading order.
-    setActive([...new Set(order(next))].indexOf(n));
-    queueMicrotask(() => {
-      el?.focus();
-      const c = before.length + pad.length + token.length;
-      el?.setSelectionRange(c, c);
-    });
+    // A word selected in the sentence becomes the blank's answer.
+    if (!box.current) return;
+    pendingAnswer.current = { n, picked: box.current.selectedText() };
+    box.current.insertGap(n);
+  };
+  // insertGap() changes the text through the field's onChange; give the new blank its answer there.
+  const pendingAnswer = useRef<{ n: number; picked: string } | null>(null);
+  const onStem = (v: string) => {
+    const p = pendingAnswer.current;
+    pendingAnswer.current = null;
+    const nextGaps = p && order(v).includes(p.n) ? [...gaps.slice(0, p.n - 1), { answers: p.picked ? [p.picked] : [], note: "", marks: 1 }] : gaps;
+    const r = commit(v, nextGaps);
+    if (p) setActive([...new Set(order(v))].indexOf(p.n));
+    return r;
   };
 
   const remove = (i: number) => {
@@ -96,26 +93,18 @@ export function GapEditor({ L, lang, stem, gaps, mode, bank, caseSensitive, part
   const setGap = (i: number, g: Partial<Gap>) => onChange({ gaps: gaps.map((x, j) => (j === i ? { ...x, ...g } : x)) });
   const total = gaps.reduce((a, g) => a + (Number(g.marks) || 0), 0);
 
-  // Preview: the sentence with the blanks as tappable chips.
-  const parts: (string | number)[] = [];
-  let last = 0;
-  for (const m of stem.matchAll(TOKEN)) {
-    if (m.index! > last) parts.push(stem.slice(last, m.index));
-    parts.push(Number(m[1]));
-    last = m.index! + m[0].length;
-  }
-  if (last < stem.length) parts.push(stem.slice(last));
-
   return (
     <div className="flex flex-col gap-3">
       <div className="flex flex-col gap-2">
-        <SmartField
+        <LiveField
           label={<span className="text-sm font-medium">{L.stem}</span>}
           value={stem}
-          onChange={(v) => commit(v, gaps)}
+          onChange={onStem}
           lang={lang}
           rows={4}
-          fieldRef={box}
+          gaps
+          apiRef={box}
+          onGapClick={(n) => setActive(n - 1)}
           tools={
             <button type="button" onMouseDown={(e) => e.preventDefault()} onClick={insert} className="mr-1 inline-flex h-9 shrink-0 items-center gap-1 rounded-full bg-primary px-3 text-xs font-semibold text-primary-foreground">
               <Plus className="size-4" /> {L.addGap}
@@ -124,30 +113,6 @@ export function GapEditor({ L, lang, stem, gaps, mode, bank, caseSensitive, part
         />
         <p className="text-xs text-muted-foreground">{L.gapHow}</p>
       </div>
-
-      {count > 0 && (
-        <div className="rounded-2xl bg-muted/60 px-4 py-3 text-[15px] leading-[2.3]">
-          <span className="mb-1 block text-xs font-semibold text-muted-foreground">{L.preview}</span>
-          {parts.map((p, i) =>
-            typeof p === "string" ? (
-              <span key={i} className="whitespace-pre-wrap">{p}</span>
-            ) : (
-              <button
-                key={i}
-                type="button"
-                onClick={() => setActive(p - 1)}
-                className={cn(
-                  "mx-0.5 inline-flex items-center gap-1 rounded-lg border-2 border-dashed px-2 align-baseline text-sm font-semibold leading-7 transition",
-                  active === p - 1 ? "border-solid border-foreground bg-card" : "border-foreground/30",
-                  !gaps[p - 1]?.answers.length && "border-danger text-danger",
-                )}
-              >
-                ({gapLabel(p, bn)}) {gaps[p - 1]?.answers[0] || "____"}
-              </button>
-            ),
-          )}
-        </div>
-      )}
 
       {gaps.length > 0 && (
         <ol className="flex flex-col gap-2">
@@ -170,7 +135,7 @@ export function GapEditor({ L, lang, stem, gaps, mode, bank, caseSensitive, part
                     </label>
                     <div className="flex min-w-0 flex-col gap-1.5">
                       <span className="text-sm font-medium">{L.gapNote}</span>
-                      <SmartField value={g.note} onChange={(v) => setGap(i, { note: v })} lang={lang} rows={2} images={false} placeholder={L.gapNoteHint} />
+                      <LiveField value={g.note} onChange={(v) => setGap(i, { note: v })} lang={lang} rows={2} images={false} placeholder={L.gapNoteHint} />
                     </div>
                   </div>
                   <button type="button" onClick={() => remove(i)} className="inline-flex h-9 items-center gap-1.5 self-start rounded-full px-3 text-sm font-semibold text-danger hover:bg-danger-soft">

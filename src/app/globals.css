@@ -419,6 +419,8 @@ html[lang="en"] :is(h1, h2, h3, .font-display) {
 /* Markdown tables come wrapped (components/content/markdown): the box scrolls, the table fills the full width. */
 .prose-nd .nd-table { width: 100%; overflow-x: auto; border: 1px solid var(--border); border-radius: 10px; margin: 1.4rem 0; }
 .prose-nd .nd-table > table { display: table; width: 100%; min-width: 100%; margin: 0; border: 0; border-radius: 0; overflow: visible; }
+/* Columns keep a readable width; a table with many of them scrolls sideways instead of squeezing. */
+.prose-nd .nd-table th, .prose-nd .nd-table td { min-width: 5.5rem; }
 .prose-nd th, .prose-nd td { border-bottom: 1px solid var(--border); padding: 0.6rem 0.85rem; text-align: left; }
 .prose-nd th { background: var(--muted); font-weight: 600; }
 .prose-nd tr:last-child td { border-bottom: 0; }
@@ -444,7 +446,8 @@ html[lang="en"] :is(h1, h2, h3, .font-display) {
 .nd-editor .nd-embed { display: flex; align-items: center; gap: 0.5rem; border: 2px dashed color-mix(in srgb, var(--primary) 40%, transparent); background: var(--muted); border-radius: 11px; padding: 0.75rem 1rem; font-size: 0.9rem; font-weight: 600; color: var(--primary); cursor: grab; }
 .nd-editor .ProseMirror-selectednode { outline: 2px solid var(--primary); outline-offset: 2px; border-radius: 11px; }
 .prose-nd.nd-editor .tableWrapper { overflow-x: auto; border: 1px solid var(--border); border-radius: 10px; }
-.prose-nd.nd-editor table { display: table; width: 100%; table-layout: fixed; border: 0; border-radius: 0; }
+.prose-nd.nd-editor table { display: table; width: 100%; table-layout: auto; border: 0; border-radius: 0; }
+.prose-nd.nd-editor td, .prose-nd.nd-editor th { min-width: 6rem; }
 .prose-nd.nd-editor td, .prose-nd.nd-editor th { position: relative; vertical-align: top; border-right: 1px solid var(--border); }
 .prose-nd.nd-editor td:last-child, .prose-nd.nd-editor th:last-child { border-right: 0; }
 .nd-editor .selectedCell::after { content: ""; position: absolute; inset: 0; background: color-mix(in srgb, var(--primary) 12%, transparent); pointer-events: none; }
@@ -931,3 +934,11 @@ html[data-focus] [data-tabbar] {
     border-radius: 1.5rem;
   }
 }
+
+/* Live question fields (components/editor/live-field.tsx). */
+.nd-live { font-size: 15px; line-height: 1.7; }
+.nd-live p { margin: 0; }
+.nd-live p + p { margin-top: 0.5rem; }
+.nd-live .nd-gap-chip { display: inline-flex; align-items: center; justify-content: center; min-width: 3.25rem; height: 1.6rem; margin: 0 0.15rem; padding: 0 0.5rem; border-radius: 0.5rem; border: 2px dashed color-mix(in srgb, var(--primary) 55%, transparent); background: var(--accent-soft); color: var(--primary); font-size: 0.8rem; font-weight: 700; vertical-align: baseline; cursor: pointer; }
+.nd-live .nd-gap-chip::before { content: "____ "; letter-spacing: -0.05em; opacity: 0.45; }
+.nd-live-one p { white-space: nowrap; overflow-x: auto; }
