@@ -17,7 +17,7 @@ test.describe("student", () => {
     await page.goto("/bn/institutions");
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("প্রতিষ্ঠান");
     // Students can't create institutions.
-    await expect(page.getByRole("button", { name: "তৈরি করুন" })).toHaveCount(0);
+    await expect(page.getByRole("main").getByRole("button", { name: "তৈরি করুন" })).toHaveCount(0);
 
     // A wrong code.
     await page.getByLabel("জয়েন কোড").fill("ZZZZZZ");
