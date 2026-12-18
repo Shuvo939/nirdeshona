@@ -40,7 +40,7 @@ export function StartExamButton({
   }
 
   return (
-    <div>
+    <div className="w-full sm:w-auto">
       <button type="button" onClick={start} disabled={busy} className={className ?? "inline-flex rounded-full bg-primary px-6 py-3 font-semibold text-primary-foreground disabled:opacity-60"}>
         {busy ? "…" : label}
       </button>

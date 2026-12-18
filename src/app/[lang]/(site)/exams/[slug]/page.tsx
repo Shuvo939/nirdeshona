@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { AlertTriangle, Award, CalendarClock, Lock, CheckCircle2, ChevronRight, ClipboardCheck, Clock, Crown, Gauge, ListChecks, Medal, Radio, ShieldCheck, Shuffle, Trophy, Users } from "lucide-react";
+import { AlertTriangle, Award, CalendarClock, Lock, CheckCircle2, ChevronDown, ChevronRight, ClipboardCheck, Clock, Crown, Gauge, ListChecks, Medal, Radio, ShieldCheck, Shuffle, Trophy, Users } from "lucide-react";
 import Link from "@/components/ui/link";
 import { notFound } from "next/navigation";
 
@@ -8,8 +8,7 @@ import { EmbedCode } from "@/components/exam/embed-code";
 import { LivePulse } from "@/components/exam/live-pulse";
 import { SlotPicker } from "@/components/exam/slot-picker";
 import { StartExamButton } from "@/components/exam/start-button";
-import { IconArt } from "@/components/illustrations/art";
-import { Eyebrow, HeroStats, PageHero } from "@/components/ui/page-hero";
+import { Eyebrow, PageHero } from "@/components/ui/page-hero";
 import { UserAvatar } from "@/components/ui/user-avatar";
 import { getSessionUser } from "@/lib/auth/session";
 import { getExamBySlug } from "@/lib/content/queries";
@@ -77,6 +76,8 @@ export default async function ExamPage({ params, searchParams }: PageProps<"/[la
   // Random mode: a fresh draw from the pool each time, and a daily allowance.
   const drawn = exam.drawCount && exam.drawCount < overview.questions ? exam.drawCount : null;
   const daily = dailyAllowance(mine.map((a) => a.startedAt), exam.attemptsPerDay);
+  const graded = resultsLater ? [] : mine.filter((a) => a.status === "graded" && a.max > 0);
+  const best = graded.length ? { pct: Math.max(...graded.map((a) => Math.round((a.total / a.max) * 100))) } : null;
 
   return (
     <>
@@ -89,21 +90,8 @@ export default async function ExamPage({ params, searchParams }: PageProps<"/[la
             {exam.mode === "live" ? <Radio className="size-3.5 text-danger" /> : <ClipboardCheck className="size-3.5" />} {exam.mode === "live" ? t.exams.live : t.exams.practice}{competition ? ` · ${exam.joinCode ? C.institutionBadge : C.badge}` : ""}
           </Eyebrow>
         }
-        aside={
-          <IconArt>
-            <ClipboardCheck className="size-[38%]" />
-          </IconArt>
-        }
-      >
-        <HeroStats
-          items={[
-            { icon: <ListChecks className="size-4" />, label: `${formatNumber(drawn ?? overview.questions, locale)} ${t.exams.questions}` },
-            { icon: <Clock className="size-4" />, label: `${formatNumber(exam.durationMinutes, locale)} ${t.exams.minutes}` },
-            { icon: <Trophy className="size-4" />, label: `${drawn ? "~" : ""}${formatNumber(drawnMarks(overview.totalMarks, overview.questions, drawn), locale)} ${t.exams.marks}` },
-            ...(stats.students > 0 ? [{ icon: <Users className="size-4" />, label: `${formatNumber(stats.students, locale)} ${t.exams.students}` }] : []),
-          ]}
-        />
-      </PageHero>
+        compact
+      />
 
       <div className="mx-auto grid max-w-6xl gap-6 px-4 lg:grid-cols-[minmax(0,1fr)_21rem]">
         <div className="flex min-w-0 flex-col gap-6">
@@ -114,33 +102,52 @@ export default async function ExamPage({ params, searchParams }: PageProps<"/[la
               labels={{ liveNow: t.exams.liveNow, liveActive: t.exams.liveActive, liveSubmitted: t.exams.liveSubmitted, liveTop: t.exams.liveTop, liveUpdated: t.exams.liveUpdated }}
             />
           )}
-          {/* Start / continue */}
-          <section className="rounded-3xl border border-border bg-card p-5 shadow-soft sm:p-6">
+          {/* Start / continue: the facts, the rules that matter, one big button, and what's left. */}
+          <section className="sheet overflow-hidden rounded-3xl bg-card shadow-soft">
+            <dl className="grid grid-cols-4 divide-x divide-border border-b border-border">
+              {(
+                [
+                  [<ListChecks key="q" className="size-4" />, formatNumber(drawn ?? overview.questions, locale), t.exams.questions],
+                  [<Clock key="c" className="size-4" />, formatNumber(exam.durationMinutes, locale), t.exams.minutes],
+                  [<Trophy key="m" className="size-4" />, `${drawn ? "~" : ""}${formatNumber(drawnMarks(overview.totalMarks, overview.questions, drawn), locale)}`, t.exams.marks],
+                  [<Users key="s" className="size-4" />, formatNumber(stats.students, locale), t.exams.students],
+                ] as const
+              ).map(([icon, v, label]) => (
+                <div key={label} className="flex flex-col items-center gap-0.5 px-1 py-3 text-center">
+                  <span className="text-muted-foreground">{icon}</span>
+                  <dd className="text-lg font-bold leading-tight tabular-nums">{v}</dd>
+                  <dt className="truncate text-[11px] text-muted-foreground">{label}</dt>
+                </div>
+              ))}
+            </dl>
+            <div className="flex flex-col gap-4 p-4 sm:p-6">
             {exam.mode === "live" && exam.startsAt && exam.endsAt && (
-              <p className="mb-4 flex items-start gap-2 rounded-2xl bg-danger-soft p-3 text-sm">
+              <p className="flex items-start gap-2 rounded-2xl bg-danger-soft p-3 text-sm">
                 <CalendarClock className="mt-0.5 size-4 shrink-0 text-danger" />
                 <span>
                   {t.exams.startsAt}: <b>{formatDate(exam.startsAt, locale, true)}</b> · {t.exams.endsAt}: <b>{formatDate(exam.endsAt, locale, true)}</b>
                 </span>
               </p>
             )}
-            {/* The exam's own wrong-answer penalty (BCS) wins over the questions' own. */}
-            <p className={cn("mb-4 flex items-center gap-2 text-sm", penalty > 0 ? "text-danger" : "text-muted-foreground")}>
-              {penalty > 0 ? <AlertTriangle className="size-4" /> : <ShieldCheck className="size-4 text-success" />}
-              {penalty > 0 ? `${t.exams.negativeNote} (−${formatNumber(penalty, locale)})` : t.exams.noNegative}
-            </p>
-            {drawn && (
-              <p className="-mt-2 mb-4 flex items-center gap-2 text-sm text-muted-foreground">
-                <Shuffle className="size-4" /> {t.exams.randomNote.replace("{n}", formatNumber(drawn, locale)).replace("{pool}", formatNumber(overview.questions, locale))}
-              </p>
-            )}
-            {exam.lockAnswers && (
-              <p className="-mt-2 mb-4 flex items-center gap-2 text-sm text-muted-foreground">
-                <Lock className="size-4" /> {t.exams.lockNote}
-              </p>
-            )}
+              {/* The exam's own wrong-answer penalty (BCS) wins over the questions' own. */}
+              <ul className="flex flex-wrap gap-1.5 text-xs font-medium">
+                <li className={cn("inline-flex items-center gap-1.5 rounded-full px-2.5 py-1", penalty > 0 ? "bg-danger-soft text-danger" : "bg-success-soft text-success")}>
+                  {penalty > 0 ? <AlertTriangle className="size-3.5" /> : <ShieldCheck className="size-3.5" />}
+                  {penalty > 0 ? `${t.exams.negativeNote} (−${formatNumber(penalty, locale)})` : t.exams.noNegative}
+                </li>
+                {drawn && (
+                  <li className="inline-flex items-center gap-1.5 rounded-full bg-muted px-2.5 py-1">
+                    <Shuffle className="size-3.5" /> {t.exams.randomNote.replace("{n}", formatNumber(drawn, locale)).replace("{pool}", formatNumber(overview.questions, locale))}
+                  </li>
+                )}
+                {exam.lockAnswers && (
+                  <li className="inline-flex items-center gap-1.5 rounded-full bg-muted px-2.5 py-1">
+                    <Lock className="size-3.5" /> {t.exams.lockNote}
+                  </li>
+                )}
+              </ul>
             {competition && (
-              <div className="mb-5 border-b border-border pb-5">
+              <div className="border-b border-border pb-4">
                 <CompetitionEntry
                   examId={exam.id}
                   entry={entry ? { fullName: entry.fullName, phone: entry.phone, institution: entry.institution, grade: entry.grade } : null}
@@ -154,7 +161,7 @@ export default async function ExamPage({ params, searchParams }: PageProps<"/[la
               </div>
             )}
             {slotted && slots.length > 0 && (
-              <div className="mb-5 border-b border-border pb-5">
+              <div className="border-b border-border pb-4">
                 <SlotPicker
                   examId={exam.id}
                   bn={locale === "bn"}
@@ -177,19 +184,19 @@ export default async function ExamPage({ params, searchParams }: PageProps<"/[la
                 // Open to guests: start right away, or log in first so the result is kept.
                 <div className="flex w-full flex-col gap-2">
                   <div className="flex flex-wrap items-center gap-3">
-                    <StartExamButton examId={exam.id} locale={locale} label={t.exams.startAsGuest} errorLabel={t.auth.error} messages={{ daily_limit: t.exams.dailyLimit }} />
-                    <Link href={href(locale, `/login?next=${encodeURIComponent(self)}`)} className="inline-flex rounded-full border border-border px-5 py-3 font-semibold">
+                    <StartExamButton className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-full bg-primary px-6 text-[15px] font-semibold text-primary-foreground shadow-soft transition hover:opacity-90 disabled:opacity-60 sm:w-auto sm:min-w-56" examId={exam.id} locale={locale} label={t.exams.startAsGuest} errorLabel={t.auth.error} messages={{ daily_limit: t.exams.dailyLimit }} />
+                    <Link href={href(locale, `/login?next=${encodeURIComponent(self)}`)} className="inline-flex h-12 items-center justify-center rounded-full bg-muted px-5 font-semibold">
                       {t.exams.loginToSave}
                     </Link>
                   </div>
                   <p className="text-sm text-muted-foreground">{t.exams.guestNote}</p>
                 </div>
               ) : !user ? (
-                <Link href={href(locale, `/login?next=${encodeURIComponent(self)}`)} className="inline-flex rounded-full bg-primary px-6 py-3 font-semibold text-primary-foreground">
+                <Link href={href(locale, `/login?next=${encodeURIComponent(self)}`)} className="inline-flex h-12 w-full items-center justify-center rounded-full bg-primary px-6 font-semibold text-primary-foreground sm:w-auto sm:min-w-56">
                   {t.exams.loginToStart}
                 </Link>
               ) : resume ? (
-                <Link href={href(locale, `/exams/attempt/${resume.id}`)} className="inline-flex rounded-full bg-primary px-6 py-3 font-semibold text-primary-foreground">
+                <Link href={href(locale, `/exams/attempt/${resume.id}`)} className="inline-flex h-12 w-full items-center justify-center rounded-full bg-primary px-6 font-semibold text-primary-foreground sm:w-auto sm:min-w-56">
                   {t.exams.continue}
                 </Link>
               ) : open && (attemptsLeft === null || attemptsLeft > 0) && !daily.allowed ? (
@@ -199,12 +206,19 @@ export default async function ExamPage({ params, searchParams }: PageProps<"/[la
               ) : open && slotted && !slotNow ? (
                 <p className="rounded-2xl bg-muted p-4 text-muted-foreground">{!booking ? t.exams.slots.no_slot : inSlot(booking) === "wait" ? t.exams.slots.wait : t.exams.slots.missed}</p>
               ) : open && (attemptsLeft === null || attemptsLeft > 0) ? (
-                <StartExamButton examId={exam.id} locale={locale} label={mine.length > 0 ? t.exams.retake : t.exams.start} errorLabel={t.auth.error} messages={startMessages} />
+                <StartExamButton className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-full bg-primary px-6 text-[15px] font-semibold text-primary-foreground shadow-soft transition hover:opacity-90 disabled:opacity-60 sm:w-auto sm:min-w-56" examId={exam.id} locale={locale} label={mine.length > 0 ? t.exams.retake : t.exams.start} errorLabel={t.auth.error} messages={startMessages} />
               ) : (
                 <p className="rounded-2xl bg-muted p-4 text-muted-foreground">{t.exams.notOpen}</p>
               )}
-              {attemptsLeft !== null && attemptsLeft > 0 && <span className="text-sm text-muted-foreground">{formatNumber(attemptsLeft, locale)} ×</span>}
-              {user && !resume && daily.left !== null && daily.left > 0 && <span className="text-sm text-muted-foreground">{t.exams.perDayLeft.replace("{n}", formatNumber(daily.left, locale))}</span>}
+            </div>
+              {/* What's left, in words (it used to be a bare "2 ×"). */}
+              {user && !resume && (attemptsLeft !== null || (daily.left !== null && daily.left > 0) || best) && (
+                <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted-foreground">
+                  {attemptsLeft !== null && <span>{attemptsLeft > 0 ? t.exams.attemptsLeft.replace("{n}", formatNumber(attemptsLeft, locale)) : t.exams.noAttemptsLeft}</span>}
+                  {daily.left !== null && daily.left > 0 && <span>{t.exams.perDayLeft.replace("{n}", formatNumber(daily.left, locale))}</span>}
+                  {best && <span>{t.exams.bestSoFar.replace("{n}", formatNumber(best.pct, locale))}</span>}
+                </p>
+              )}
             </div>
           </section>
 
@@ -221,10 +235,14 @@ export default async function ExamPage({ params, searchParams }: PageProps<"/[la
             </Link>
           )}
 
-          {/* Instructions */}
-          <section className="rounded-3xl border border-border bg-card p-5 shadow-soft sm:p-6">
-            <h2 className="text-xl text-brand-deep">{t.exams.instructions}</h2>
-            <ul className="mt-3 flex flex-col gap-2.5">
+          {/* Instructions: folded; most people have read them before. */}
+          <details className="sheet group rounded-3xl bg-card shadow-soft [&_summary::-webkit-details-marker]:hidden">
+            <summary className="flex cursor-pointer list-none items-center justify-between gap-3 p-4 sm:p-6">
+              <h2 className="text-lg font-bold text-brand-deep">{t.exams.instructions}</h2>
+              <ChevronDown className="size-5 shrink-0 text-muted-foreground transition group-open:rotate-180" />
+            </summary>
+            <div className="px-4 pb-5 sm:px-6">
+            <ul className="flex flex-col gap-2.5">
               {t.exams.rules.map((r) => (
                 <li key={r} className="flex gap-2.5 text-[0.95rem]">
                   <CheckCircle2 className="mt-1 size-4 shrink-0 text-primary" /> {r}
@@ -243,7 +261,8 @@ export default async function ExamPage({ params, searchParams }: PageProps<"/[la
                 </div>
               </>
             )}
-          </section>
+            </div>
+          </details>
 
           {/* Embed: practice exams open to guests, with MCQ / true-false questions */}
           {canEmbed(exam) && overview.types.some((x) => (QUIZ_TYPES as readonly string[]).includes(x.type)) && (
@@ -252,8 +271,8 @@ export default async function ExamPage({ params, searchParams }: PageProps<"/[la
 
           {/* My attempts */}
           {mine.length > 0 && (
-            <section className="rounded-3xl border border-border bg-card p-5 shadow-soft sm:p-6">
-              <h2 className="text-xl text-brand-deep">{t.exams.yourAttempts}</h2>
+            <section className="sheet rounded-3xl bg-card p-4 shadow-soft sm:p-6">
+              <h2 className="text-lg font-bold text-brand-deep">{t.exams.yourAttempts}</h2>
               <ul className="mt-3 flex flex-col divide-y divide-border">
                 {mine.map((a) => {
                   const pct = a.max > 0 ? Math.round((a.total / a.max) * 100) : 0;

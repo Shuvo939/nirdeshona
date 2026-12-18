@@ -7,7 +7,7 @@ updated: 2026-12-19
 
 [Exams](/exams) opens on your class. If your [setup](/welcome?edit) has a class and group, you go straight to those exams; if not, you're asked to pick a class or goal first and then see only those. Tap **See all exams** to see everything.
 
-Above the list, one line holds the class switcher and practice/live; below it, group and subject. If a teacher gave you a code, tap **Code** at the top and type it there. Each exam page shows the time, number of questions, pass mark and rules.
+Above the list, one line holds the class menu, practice/live and, at the right, that class's parts (such as admission units); below it, group and subject. If a teacher gave you a code, tap **Code** at the top and type it there. Each exam page shows the time, number of questions, pass mark and rules.
 
 ## Kinds of exam
 
@@ -37,6 +37,7 @@ Some practice exams have **Start without logging in**. You'll see your result; t
 Single and multiple-answer MCQ, true/false, fill in the blank, short answer, numeric, grammar, comprehension, matching, written and Bangla creative questions (ক/খ/গ/ঘ).
 
 - MCQ, true/false, fill-in and numeric answers are **marked by rules**, instantly.
+- In a question with several blanks each blank counts on its own: until all are filled the question list shows "Partly answered", and in the result each right blank earns its own marks and is counted separately as right or wrong.
 - Written answers are marked on meaning — sometimes by AI, sometimes by a teacher — so written parts can take a little longer.
 
 ## Build your own quiz

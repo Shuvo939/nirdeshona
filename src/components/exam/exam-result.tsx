@@ -1,3 +1,4 @@
+import { normalizeText } from "@/lib/grading/normalize";
 import { Award, BarChart3, CheckCircle2, CircleDashed, Clock, Crown, Gauge, Hourglass, Medal, MinusCircle, Target, TrendingUp, Trophy, XCircle } from "lucide-react";
 import type { ReactNode } from "react";
 
@@ -42,6 +43,26 @@ function outcomeOf(q: View["questions"][number]): Outcome {
   return "wrong";
 }
 
+/** Right, wrong and empty answers in one question: each blank of a fill-in counts on its own. */
+function unitsOf(q: View["questions"][number], o: Outcome): { correct: number; wrong: number; skipped: number } {
+  const key = q.gapKey;
+  if (key && key.length > 1 && o !== "pending") {
+    const given = q.response && "blanks" in q.response ? q.response.blanks : [];
+    const u = { correct: 0, wrong: 0, skipped: 0 };
+    key.forEach((acc, i) => {
+      const a = normalizeText(given[i] ?? "");
+      if (!a) u.skipped++;
+      else if (acc.some((x) => normalizeText(x) === a)) u.correct++;
+      else u.wrong++;
+    });
+    return u;
+  }
+  if (o === "correct") return { correct: 1, wrong: 0, skipped: 0 };
+  if (o === "wrong" || o === "partial") return { correct: 0, wrong: 1, skipped: 0 };
+  if (o === "skipped") return { correct: 0, wrong: 0, skipped: 1 };
+  return { correct: 0, wrong: 0, skipped: 0 };
+}
+
 /** Score ring as SVG (no chart library). */
 function Ring({ pct, color, children }: { pct: number; color: string; children: ReactNode }) {
   const r = 52;
@@ -65,10 +86,18 @@ export function ExamResult({ locale, view, stems, parents, extras }: { locale: L
   const pct = attempt.maxScore > 0 ? Math.round((Math.max(0, attempt.totalScore) / attempt.maxScore) * 100) : 0;
   const qs = view.questions;
   const outcomes = qs.map(outcomeOf);
-  const correct = outcomes.filter((o) => o === "correct").length;
-  const partial = outcomes.filter((o) => o === "partial").length;
-  const wrong = outcomes.filter((o) => o === "wrong").length;
-  const skipped = outcomes.filter((o) => o === "skipped").length;
+  // Counted per answer: a question with five blanks is five answers (two right, three wrong…), not one.
+  const tally = qs.reduce(
+    (acc, q, i) => {
+      const u = unitsOf(q, outcomes[i]);
+      return { correct: acc.correct + u.correct, wrong: acc.wrong + u.wrong, skipped: acc.skipped + u.skipped };
+    },
+    { correct: 0, wrong: 0, skipped: 0 },
+  );
+  const correct = tally.correct;
+  const partial = 0;
+  const wrong = tally.wrong;
+  const skipped = tally.skipped;
   const attempted = correct + partial + wrong;
   const accuracy = attempted > 0 ? Math.round(((correct + partial * 0.5) / attempted) * 100) : 0;
   const negativeLost = qs.reduce((s, q) => s + ((q.score ?? 0) < 0 ? -(q.score ?? 0) : 0), 0);

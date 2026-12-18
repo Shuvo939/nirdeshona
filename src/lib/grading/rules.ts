@@ -113,7 +113,8 @@ export function gradeByRules(q: RuleQuestion, response: AnswerResponse | null | 
         });
         const totalW = weighted ? w.reduce((x, y) => x + y, 0) : perBlank.length;
         const exact = right === perBlank.length;
-        const score = exact ? q.marks : q.key?.partialCredit ? round2((q.marks * got) / totalW) : 0;
+        // Marks set per blank mean each blank earns its own share; otherwise part marks only when the question allows them.
+        const score = exact ? q.marks : weighted || q.key?.partialCredit ? round2((q.marks * got) / totalW) : 0;
         return { decided: true, correct: exact, score };
       }
       if ("text" in r) {

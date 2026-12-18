@@ -1,12 +1,13 @@
 "use client";
 
-import { Bookmark, ChartNoAxesColumn, Flame, KeyRound, Shuffle } from "lucide-react";
+import { Bookmark, ChartNoAxesColumn, ChevronDown, Flame, KeyRound, Shuffle } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import { useAccount } from "@/components/account/account-provider";
 import { usePrefs } from "@/components/account/prefs-provider";
 import Link from "@/components/ui/link";
+import { Popover } from "@/components/ui/popover";
 import { Overlay } from "@/components/ui/sheet";
 import { pickQuery } from "@/lib/exam/pick";
 import { formatNumber, type Locale } from "@/lib/i18n/config";
@@ -138,5 +139,46 @@ export function ExamAutoPick({ locale, slugs, opening }: { locale: Locale; slugs
     <p role="status" className="rounded-2xl bg-card px-4 py-3 text-center text-sm text-muted-foreground shadow-soft">
       {opening}
     </p>
+  );
+}
+
+/** A pill that opens a list of links (class, sub-class); closes on a tap anywhere else. */
+export function PickMenu({ label, items, dark = false, icon }: { label: string; dark?: boolean; icon?: React.ReactNode; items: { href: string; label: string; count?: string; active?: boolean; strong?: boolean }[] }) {
+  const [open, setOpen] = useState(false);
+  const btn = useRef<HTMLButtonElement>(null);
+  return (
+    <>
+      <button
+        ref={btn}
+        type="button"
+        aria-haspopup="menu"
+        aria-expanded={open}
+        onClick={() => setOpen((o) => !o)}
+        className={cn(
+          "flex h-10 min-w-0 shrink items-center gap-1.5 rounded-full pl-3.5 pr-2.5 text-sm font-semibold transition",
+          dark ? "bg-foreground text-background" : "bg-card shadow-soft hover:bg-muted",
+        )}
+      >
+        {icon}
+        <span className="min-w-0 truncate">{label}</span>
+        <ChevronDown className={cn("size-4 shrink-0 transition", open && "rotate-180")} />
+      </button>
+      <Popover open={open} onClose={() => setOpen(false)} anchor={btn} width={260} className="max-h-[60dvh] overflow-y-auto p-1.5">
+        <div role="menu" className="flex flex-col">
+          {items.map((i) => (
+            <Link
+              key={i.href}
+              role="menuitem"
+              href={i.href}
+              onClick={() => setOpen(false)}
+              className={cn("flex items-center justify-between gap-2 rounded-xl px-3 py-2.5 text-sm hover:bg-muted", i.active && "bg-muted font-semibold", i.strong && "mt-1 border-t border-border font-semibold")}
+            >
+              <span className="min-w-0 truncate">{i.label}</span>
+              {i.count && <span className="shrink-0 text-xs tabular-nums text-muted-foreground">{i.count}</span>}
+            </Link>
+          ))}
+        </div>
+      </Popover>
+    </>
   );
 }

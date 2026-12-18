@@ -1,6 +1,6 @@
 import "server-only";
 
-import { and, desc, eq, gt, ne } from "drizzle-orm";
+import { and, desc, eq, gt, ne, or } from "drizzle-orm";
 
 import { db } from "@/lib/db";
 import {
@@ -62,6 +62,21 @@ export async function listDevices(userId: string, currentSessionId: string): Pro
   return rows
     .map((r) => ({ id: r.id, ...describeAgent(r.ua), createdAt: r.createdAt.toISOString(), lastActive: r.updatedAt.toISOString(), current: r.id === currentSessionId }))
     .sort((a, b) => Number(b.current) - Number(a.current));
+}
+
+/**
+ * Signing in again on the same device used to leave the old session behind, so the device list
+ * grew with every login. After a new session starts, drop the one it replaces: the session whose
+ * cookie this browser still sent, and any other with the very same browser string and address
+ * (the same browser on the same network). Different phones of one model on other networks stay.
+ */
+export async function retireReplacedSessions(s: { id: string; userId: string; userAgent?: string | null; ipAddress?: string | null }, oldToken: string | null) {
+  const same = s.userAgent && s.ipAddress ? and(eq(sessions.userAgent, s.userAgent), eq(sessions.ipAddress, s.ipAddress)) : undefined;
+  const byCookie = oldToken ? eq(sessions.token, oldToken) : undefined;
+  const which = same && byCookie ? or(same, byCookie) : (same ?? byCookie);
+  if (!which) return 0;
+  const gone = await db.delete(sessions).where(and(eq(sessions.userId, s.userId), ne(sessions.id, s.id), which)).returning({ id: sessions.id });
+  return gone.length;
 }
 
 export async function revokeDevice(userId: string, sessionId: string) {
