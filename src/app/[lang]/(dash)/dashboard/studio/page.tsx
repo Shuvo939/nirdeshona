@@ -99,6 +99,12 @@ export default async function StudioPage({ params }: PageProps<"/[lang]/dashboar
               <Action href={href(lang, "/dashboard/studio/questions")} icon={<ListChecks className="size-4" />}>
                 {t.studio.q.myQuestions}
               </Action>
+              <Action href={href(lang, "/dashboard/studio/courses/new")} icon={<Plus className="size-4" />}>
+                {S.newCourse}
+              </Action>
+              <Action href={href(lang, "/dashboard/studio/courses")} icon={<GraduationCap className="size-4" />}>
+                {S.cs.title}
+              </Action>
               <Action href={href(lang, "/dashboard/work#grade")} icon={<ClipboardCheck className="size-4" />}>
                 {S.review}
               </Action>
@@ -120,8 +126,9 @@ export default async function StudioPage({ params }: PageProps<"/[lang]/dashboar
             </List>
             {teach.courses.length > 0 && (
               <List empty={S.noCourses}>
+                {/* Courses open in Studio's course editor. */}
                 {teach.courses.slice(0, 6).map((c) => (
-                  <Row key={c.id} href={href(lang, `/courses/${c.slug}`)} title={c.title} chips={[S.status[c.status as keyof typeof S.status] ?? c.status]}>
+                  <Row key={c.id} href={href(lang, `/dashboard/studio/courses/${c.id}`)} title={c.title} chips={[S.status[c.status as keyof typeof S.status] ?? c.status]}>
                     <span>
                       {n(c.students)} {S.students}
                     </span>

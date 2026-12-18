@@ -509,7 +509,7 @@ export const DOC_PAGES: DocPage[] = [
   "title": "কোর্স বানানো",
   "description": "কোর্স, মডিউল আর পাঠ তৈরি; লেখা, ভিডিও, পিডিএফ আর কুইজ-পাঠ; প্রকাশ আর আর্কাইভ।",
   "order": 4,
-  "updated": "2026-12-10",
+  "updated": "2026-12-19",
   "minutes": 1,
   "headings": [
    {
@@ -528,7 +528,7 @@ export const DOC_PAGES: DocPage[] = [
     "text": "প্রকাশ"
    }
   ],
-  "body": "অ্যাডমিন প্যানেলে **Courses → New**।\n\n## কোর্সের তথ্য\n\nশিরোনাম, এক লাইনের সারাংশ, বিবরণ, কভার ছবি, কী শিখবে (প্রতি লাইনে একটি), শ্রেণি আর বিষয়, পাস নম্বর। Slug খালি রাখলে শিরোনাম থেকে তৈরি হয়; প্রশিক্ষকের নাম খালি রাখলে আপনার অ্যাকাউন্টের নাম বসে।\n\n## মডিউল আর পাঠ\n\nকোর্সের পাতায় **Curriculum** অংশে মডিউল যোগ করুন, তারপর প্রতিটি মডিউলে পাঠ। ক্রম বদলাতে **Move up / Move down**।\n\n| পাঠের ধরন | কী লাগে |\n|---|---|\n| **Reading** | লেখা (মার্কডাউন এডিটর — ছবি, টেবিল, অনুশীলনী) |\n| **Video** | ভিডিও লিংক আর দৈর্ঘ্য |\n| **PDF** | ফাইল আপলোড |\n| **Quiz** | একটি পরীক্ষা বেছে নিন — কোর্সের পাস নম্বর পেলে পাঠটি সম্পন্ন ধরা হয় |\n\nপ্রতিটি পাঠে **Notes for this lesson** আর অতিরিক্ত রিসোর্স যোগ করা যায়।\n\n## প্রকাশ\n\nপ্রকাশ করতে অন্তত একটি পাঠ লাগে। শিক্ষার্থী সব পাঠ শেষ করলে নিজে থেকেই সিরিয়াল নম্বরসহ সার্টিফিকেট পায়।\n\n> [!WARNING]\n> শিক্ষার্থী ভর্তি হওয়া কোর্স মুছে ফেলা যায় না — **Archive** করুন। এতে তাদের অগ্রগতি আর সার্টিফিকেট ঠিক থাকে।"
+  "body": "[ড্যাশবোর্ড → স্টুডিও → আমার কোর্স](/dashboard/studio/courses) থেকে **নতুন কোর্স** চাপুন। পুরো কাজ বাংলায় আর ফোনেই করা যায়; কোর্সটি আগে খসড়া হিসেবে থাকে। (প্ল্যাটফর্ম স্টাফরা অ্যাডমিন কনসোলের **Courses** থেকেও একই কাজ করতে পারেন।)\n\n## কোর্সের তথ্য\n\nশিরোনাম, এক লাইনের সারাংশ, বিবরণ, কভার ছবি, কী শিখবে (প্রতি লাইনে একটি), শ্রেণি আর বিষয়, পাস নম্বর। Slug খালি রাখলে শিরোনাম থেকে তৈরি হয়; প্রশিক্ষকের নাম খালি রাখলে আপনার অ্যাকাউন্টের নাম বসে।\n\n## মডিউল আর পাঠ\n\nকোর্সের **পাঠক্রম** ট্যাবে মডিউল যোগ করুন, তারপর প্রতিটি মডিউলে পাঠ। নতুন পাঠ যোগ করলেই তার এডিটর খোলে। ক্রম বদলাতে ↑ ↓, নাম বদলাতে কলমের বোতাম। **তথ্য** ট্যাবে কোর্সের বিবরণ আর অবস্থা, **শিক্ষার্থী** ট্যাবে কতজন ভর্তি, শেষ করেছে আর কোন পাঠে থেমে যায়।\n\n| পাঠের ধরন | কী লাগে |\n|---|---|\n| **পড়া** | লেখা (এডিটরে সমীকরণ, টেবিল, ছবি, অনুশীলনী) |\n| **ভিডিও** | ভিডিও লিংক আর দৈর্ঘ্য |\n| **PDF** | ফাইল আপলোড |\n| **কুইজ** | একটি পরীক্ষা বেছে নিন (শিক্ষক ভূমিকায় নিজের বানানো পরীক্ষাগুলো দেখায়) — কোর্সের পাস নম্বর পেলে পাঠটি সম্পন্ন ধরা হয় |\n\nপ্রতিটি পাঠে নোট আর **ফাইল ও লিংক** যোগ করা যায়।\n\n## প্রকাশ\n\nপ্রকাশ করতে অন্তত একটি পাঠ লাগে। শিক্ষার্থী সব পাঠ শেষ করলে নিজে থেকেই সিরিয়াল নম্বরসহ সার্টিফিকেট পায়।\n\n> [!WARNING]\n> শিক্ষার্থী ভর্তি হওয়া কোর্স মুছে ফেলা যায় না — **Archive** করুন। এতে তাদের অগ্রগতি আর সার্টিফিকেট ঠিক থাকে।"
  },
  {
   "locale": "bn",
@@ -1848,7 +1848,7 @@ export const DOC_PAGES: DocPage[] = [
   "title": "Building courses",
   "description": "Creating courses, modules and lessons; reading, video, PDF and quiz lessons; publishing and archiving.",
   "order": 4,
-  "updated": "2026-12-10",
+  "updated": "2026-12-19",
   "minutes": 1,
   "headings": [
    {
@@ -1867,7 +1867,7 @@ export const DOC_PAGES: DocPage[] = [
     "text": "Publishing"
    }
   ],
-  "body": "In the admin panel, **Courses → New**.\n\n## Course details\n\nTitle, a one-line summary, description, cover image, what students will learn (one per line), class and subject, and the pass mark. An empty slug is made from the title; an empty instructor name uses your account name.\n\n## Modules and lessons\n\nIn the course's **Curriculum**, add modules, then lessons inside each module. Reorder with **Move up / Move down**.\n\n| Lesson type | Needs |\n|---|---|\n| **Reading** | Text (markdown editor — images, tables, exercises) |\n| **Video** | A video link and its length |\n| **PDF** | An uploaded file |\n| **Quiz** | An exam — the lesson is done when the student reaches the course's pass mark |\n\nEach lesson can have **Notes for this lesson** and extra resources.\n\n## Publishing\n\nPublishing needs at least one lesson. When a student finishes every lesson they automatically get a certificate with a serial number.\n\n> [!WARNING]\n> A course with enrolled students can't be deleted — **archive** it. Their progress and certificates stay intact."
+  "body": "At [Dashboard → Studio → My courses](/dashboard/studio/courses), tap **New course**. It all works in Bengali or English and on a phone; the course starts as a draft. (Platform staff can do the same in the admin console under **Courses**.)\n\n## Course details\n\nTitle, a one-line summary, description, cover image, what students will learn (one per line), class and subject, and the pass mark. An empty slug is made from the title; an empty instructor name uses your account name.\n\n## Modules and lessons\n\nOn the course's **Curriculum** tab, add modules, then lessons inside each module; a new lesson opens its editor straight away. Reorder with ↑ ↓, rename with the pencil. **Details** holds the description and status; **Learners** shows who enrolled, finished, and where they stop.\n\n| Lesson type | Needs |\n|---|---|\n| **Reading** | Text (the editor: equations, tables, images, exercises) |\n| **Video** | A video link and its length |\n| **PDF** | An uploaded file |\n| **Quiz** | An exam (with the teacher role, your own exams) — the lesson is done when the student reaches the course's pass mark |\n\nEach lesson can have **Notes for this lesson** and extra resources.\n\n## Publishing\n\nPublishing needs at least one lesson. When a student finishes every lesson they automatically get a certificate with a serial number.\n\n> [!WARNING]\n> A course with enrolled students can't be deleted — **archive** it. Their progress and certificates stay intact."
  },
  {
   "locale": "en",

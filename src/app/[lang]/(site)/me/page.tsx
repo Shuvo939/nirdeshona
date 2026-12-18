@@ -436,10 +436,11 @@ export default async function MemberHome(props: PageProps<"/[lang]/me">) {
       <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
         {(
           [
-            [Plus, M.tAddQ, "/admin/questions/new"],
-            [ClipboardPen, M.tNewExam, "/admin/exams/new"],
-            [ListChecks, M.tReview, "/admin/review"],
-            [GraduationCap, M.tCourses, "/admin/courses"],
+            // Studio and Today's work on the main site (the main site never links into the admin).
+            [Plus, M.tAddQ, "/dashboard/studio/questions/new"],
+            [ClipboardPen, M.tNewExam, "/dashboard/studio/exams/new"],
+            [ListChecks, M.tReview, "/dashboard/work#grade"],
+            [GraduationCap, M.tCourses, "/dashboard/studio/courses"],
           ] as const
         ).map(([Ico, label, to]) => (
           <Link key={to} href={href(locale, to)} className="flex flex-col items-center gap-2 rounded-2xl bg-foreground/[0.04] px-2 py-3.5 text-center text-xs font-semibold transition hover:bg-foreground/[0.08] sm:text-sm">

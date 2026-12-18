@@ -22,6 +22,7 @@ export function UploadField({
   onClear,
   accept,
   maxSide,
+  bn = false,
 }: {
   name: string;
   folder: string;
@@ -34,6 +35,8 @@ export function UploadField({
   accept?: string;
   /** Longest side for photos (they are downscaled before upload). */
   maxSide?: number;
+  /** Bengali button labels (Studio and other main-site pages). */
+  bn?: boolean;
 }) {
   const [key, setKey] = useState(defaultKey ?? "");
   const [label, setLabel] = useState(defaultName ?? defaultKey ?? "");
@@ -69,14 +72,14 @@ export function UploadField({
       {kind === "file" && key && <p className="truncate text-sm text-muted-foreground">{label}</p>}
       <div className="flex flex-wrap gap-2">
         <button type="button" className={btnGhost} disabled={busy} onClick={() => ref.current?.click()}>
-          {kind === "image" ? <ImagePlus className="size-4" /> : <FileUp className="size-4" />} {busy ? "Uploading…" : key ? "Replace" : "Upload"}
+          {kind === "image" ? <ImagePlus className="size-4" /> : <FileUp className="size-4" />} {busy ? (bn ? "আপলোড হচ্ছে…" : "Uploading…") : key ? (bn ? "বদলান" : "Replace") : bn ? "আপলোড করুন" : "Upload"}
         </button>
         {key && (
           <button type="button" className={btnGhost} onClick={() => {
             setKey("");
             onClear?.();
           }}>
-            <X className="size-4" /> Remove
+            <X className="size-4" /> {bn ? "সরান" : "Remove"}
           </button>
         )}
       </div>
