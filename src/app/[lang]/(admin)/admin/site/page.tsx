@@ -97,7 +97,7 @@ export default async function SitePage({ params }: PageProps<"/[lang]/admin/site
                 <p className="text-sm text-muted-foreground">Choose roles and people who can still use the site, and what bots get. Changes apply within a minute.</p>
               </div>
             </div>
-            <SiteAccessForm roles={state?.allow?.roles ?? []} users={state?.allow?.users ?? []} bots={state?.bots ?? "same"} />
+            <SiteAccessForm roles={state?.allow?.roles ?? []} users={state?.allow?.users ?? []} bots={state?.bots ?? "allow"} />
           </Card>
         )}
         <Card>

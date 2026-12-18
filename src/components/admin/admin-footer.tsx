@@ -1,5 +1,6 @@
 import { ArrowUpRight, BookOpen, Bug, ShieldCheck } from "lucide-react";
 
+import { site as siteConfig } from "@/config/site";
 import Link from "@/components/ui/link";
 import { ThemeMenu } from "@/components/theme/theme";
 
@@ -11,11 +12,11 @@ import type { AdminAccess } from "./admin-sections";
  */
 export function AdminFooter({ base, lang, role, access }: { base: string; lang: string; role: string; access: AdminAccess }) {
   const links = [
-    { href: `/${lang}/docs`, label: "Staff handbook", icon: BookOpen, show: true },
+    { href: `${siteConfig.url}/${lang}/docs`, label: "Staff handbook", icon: BookOpen, show: true },
     { href: `${base}/activity`, label: "Activity log", icon: ShieldCheck, show: access.owner },
     { href: `${base}/usage`, label: "Usage & billing", icon: null, show: access.owner },
     { href: `${base}/settings`, label: "Settings", icon: null, show: access.owner },
-    { href: `/${lang}/contact?topic=report`, label: "Report a problem", icon: Bug, show: true },
+    { href: `${siteConfig.url}/${lang}/contact?topic=report`, label: "Report a problem", icon: Bug, show: true },
   ].filter((l) => l.show);
   return (
     <footer className="mt-auto border-t border-border bg-card/60 print:hidden">
@@ -36,7 +37,7 @@ export function AdminFooter({ base, lang, role, access }: { base: string; lang: 
               {l.label}
             </Link>
           ))}
-          <Link href={`/${lang}`} className="inline-flex items-center gap-1 rounded-lg px-2.5 py-1.5 font-medium text-foreground hover:bg-muted">
+          <Link href={`${siteConfig.url}/${lang}`} className="inline-flex items-center gap-1 rounded-lg px-2.5 py-1.5 font-medium text-foreground hover:bg-muted">
             Back to site <ArrowUpRight className="size-3.5" />
           </Link>
           <ThemeMenu up labels={{ theme: "Theme", light: "Light", dark: "Dark", system: "System" }} />

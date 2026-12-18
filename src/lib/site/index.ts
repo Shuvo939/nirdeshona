@@ -37,14 +37,25 @@ export async function setSiteAccess(allow: SiteAccess, bots: BotRule, by: string
   return s;
 }
 
-/** "Admin only on its own address" (cf-worker-entry.mjs reads KV "admin-host"). */
+/** "Admin only on its own address" (cf-worker-entry.mjs reads KV "admin-host"); a minute per isolate. */
+let adminOnlyMemo: { at: number; on: boolean } | null = null;
 export async function getAdminHostOnly(): Promise<boolean> {
+  if (adminOnlyMemo && Date.now() - adminOnlyMemo.at < 60_000) return adminOnlyMemo.on;
   const k = bindings().SITE;
-  if (!k) return false;
-  return (await k.get("admin-host")) === "only";
+  const on = k ? (await k.get("admin-host").catch(() => null)) === "only" : false;
+  adminOnlyMemo = { at: Date.now(), on };
+  return on;
+}
+
+/** May this request show links into the admin? Not on the main site once the admin has its own address. */
+export async function adminLinksHere(host: string | null): Promise<boolean> {
+  const adminHost = process.env.ADMIN_HOST || (bindings() as { ADMIN_HOST?: string }).ADMIN_HOST;
+  if (!adminHost || host === adminHost) return true;
+  return !(await getAdminHostOnly());
 }
 
 export async function setAdminHostOnly(on: boolean): Promise<void> {
   if (on) await kv().put("admin-host", "only");
   else await kv().delete("admin-host");
+  adminOnlyMemo = null;
 }
