@@ -14,17 +14,26 @@ const X = "M17.75 3h3.07l-6.71 7.67L22 21h-6.18l-4.84-6.33L5.44 21H2.37l7.18-8.2
 const WHATSAPP = "M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm5.8 14.1c-.2.7-1.4 1.3-2 1.4-.5.1-1.2.1-1.9-.1a17 17 0 0 1-1.8-.7 13.8 13.8 0 0 1-5.3-4.7c-.4-.6-1-1.7-1-3.2 0-1.6.8-2.3 1.1-2.6.3-.3.6-.4.8-.4h.6c.2 0 .4 0 .6.5l.9 2.1c.1.2.1.4 0 .5l-.3.5-.4.5c-.1.1-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.2 1 2.2 1.4 2.5 1.5.3.2.5.1.7-.1l.9-1.1c.2-.3.4-.2.6-.1l2 1c.3.1.5.2.6.3.1.2.1.8-.1 1.5Z";
 
 /**
- * Share a certificate: copy the verification link, the phone's share sheet, LinkedIn (add to
- * profile and post), Facebook, X and WhatsApp.
+ * Share a certificate in one row: Share (the phone's share sheet, or a small menu with Facebook,
+ * X, WhatsApp and a LinkedIn post where there is none), Copy link, and Add to LinkedIn.
  */
 export function CertificateShare({ url, title, linkedInAdd }: { url: string; title: string; linkedInAdd: string }) {
   const [copied, setCopied] = useState(false);
+  const [menu, setMenu] = useState(false);
   const text = `I earned my certificate for "${title}" on Nirdeshona.`;
   const q = encodeURIComponent;
-  const pill = "inline-flex h-10 items-center gap-2 rounded-full bg-card px-4 text-sm font-semibold shadow-soft ring-1 ring-border transition hover:bg-muted";
-  const round = "grid size-10 place-items-center rounded-full bg-card shadow-soft ring-1 ring-border transition hover:bg-muted";
+  const btn = "inline-flex h-11 min-w-0 items-center justify-center gap-2 rounded-full px-3 text-sm font-semibold transition";
+  const plain = `${btn} bg-muted hover:bg-foreground/10`;
+  const item = "flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-sm font-medium hover:bg-muted";
+  const share = () => {
+    if (typeof navigator.share === "function") void navigator.share({ title, text, url }).catch(() => {});
+    else setMenu((v) => !v);
+  };
   return (
-    <div className="flex flex-wrap items-center gap-2">
+    <div className="relative grid grid-cols-3 gap-2">
+      <button type="button" onClick={share} aria-expanded={menu} className={plain}>
+        <Share2 className="size-4 shrink-0" /> <span className="truncate">Share</span>
+      </button>
       <button
         type="button"
         onClick={() => {
@@ -32,34 +41,29 @@ export function CertificateShare({ url, title, linkedInAdd }: { url: string; tit
           setCopied(true);
           setTimeout(() => setCopied(false), 1800);
         }}
-        className={pill}
+        className={plain}
       >
-        {copied ? <Check className="size-4 text-success" /> : <Copy className="size-4" />} {copied ? "Link copied" : "Copy link"}
+        {copied ? <Check className="size-4 shrink-0 text-success" /> : <Copy className="size-4 shrink-0" />} <span className="truncate">{copied ? "Copied" : "Copy link"}</span>
       </button>
-      <a href={linkedInAdd} target="_blank" rel="noopener noreferrer" className={`${pill} bg-foreground text-background ring-0 hover:bg-foreground/90`}>
-        <Svg d={LINKEDIN} /> Add to LinkedIn
+      <a href={linkedInAdd} target="_blank" rel="noopener noreferrer" className={`${btn} bg-foreground text-background hover:bg-foreground/90`}>
+        <Svg d={LINKEDIN} /> <span className="truncate">Add to LinkedIn</span>
       </a>
-      <button
-        type="button"
-        onClick={() => void navigator.share?.({ title, text, url }).catch(() => {})}
-        className={`${round} sm:hidden`}
-        aria-label="Share"
-        title="Share"
-      >
-        <Share2 className="size-4" />
-      </button>
-      <a href={`https://www.linkedin.com/sharing/share-offsite/?url=${q(url)}`} target="_blank" rel="noopener noreferrer" className={round} aria-label="Post on LinkedIn" title="Post on LinkedIn">
-        <Svg d={LINKEDIN} />
-      </a>
-      <a href={`https://www.facebook.com/sharer/sharer.php?u=${q(url)}`} target="_blank" rel="noopener noreferrer" className={round} aria-label="Share on Facebook" title="Share on Facebook">
-        <Svg d={FACEBOOK} />
-      </a>
-      <a href={`https://twitter.com/intent/tweet?text=${q(text)}&url=${q(url)}`} target="_blank" rel="noopener noreferrer" className={round} aria-label="Share on X" title="Share on X">
-        <Svg d={X} />
-      </a>
-      <a href={`https://wa.me/?text=${q(`${text} ${url}`)}`} target="_blank" rel="noopener noreferrer" className={round} aria-label="Share on WhatsApp" title="Share on WhatsApp">
-        <Svg d={WHATSAPP} />
-      </a>
+      {menu && (
+        <div role="menu" className="absolute left-0 top-full z-20 mt-2 flex w-56 flex-col rounded-2xl bg-card p-1.5 shadow-lg ring-1 ring-border">
+          <a role="menuitem" href={`https://www.facebook.com/sharer/sharer.php?u=${q(url)}`} target="_blank" rel="noopener noreferrer" className={item}>
+            <Svg d={FACEBOOK} /> Facebook
+          </a>
+          <a role="menuitem" href={`https://twitter.com/intent/tweet?text=${q(text)}&url=${q(url)}`} target="_blank" rel="noopener noreferrer" className={item}>
+            <Svg d={X} /> X
+          </a>
+          <a role="menuitem" href={`https://wa.me/?text=${q(`${text} ${url}`)}`} target="_blank" rel="noopener noreferrer" className={item}>
+            <Svg d={WHATSAPP} /> WhatsApp
+          </a>
+          <a role="menuitem" href={`https://www.linkedin.com/sharing/share-offsite/?url=${q(url)}`} target="_blank" rel="noopener noreferrer" className={item}>
+            <Svg d={LINKEDIN} /> LinkedIn post
+          </a>
+        </div>
+      )}
     </div>
   );
 }

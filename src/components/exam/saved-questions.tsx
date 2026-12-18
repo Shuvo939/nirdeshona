@@ -94,7 +94,7 @@ export function SavedQuestions({ items: initial, locale, t, q }: { items: SavedI
   };
 
   const chip = (on: boolean) =>
-    cn("shrink-0 rounded-full border px-3.5 py-1.5 text-sm font-medium transition", on ? "border-foreground bg-foreground text-background" : "border-border bg-card");
+    cn("inline-flex h-9 shrink-0 items-center gap-1 rounded-full px-3.5 text-[13px] font-medium transition", on ? "bg-foreground text-background" : "bg-card shadow-soft hover:bg-muted");
   const stats: [string, number][] = [
     [q.total, items.length],
     [q.mistakesCount, items.filter((i) => i.wrong).length],
@@ -103,74 +103,63 @@ export function SavedQuestions({ items: initial, locale, t, q }: { items: SavedI
   ];
 
   return (
-    <div className="flex flex-col gap-4">
-      <div className="grid grid-cols-4 gap-2 print:hidden">
+    <div className="flex flex-col gap-3">
+      {/* Numbers in one line, not four boxes. */}
+      <dl className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm print:hidden">
         {stats.map(([label, v]) => (
-          <div key={label} className="rounded-2xl border border-border bg-card p-3 text-center">
-            <span className="block text-xl font-bold tabular-nums">{n(v)}</span>
-            <span className="block truncate text-[11px] text-muted-foreground">{label}</span>
+          <div key={label} className="flex items-baseline gap-1.5">
+            <dd className="font-bold tabular-nums">{n(v)}</dd>
+            <dt className="text-muted-foreground">{label}</dt>
           </div>
         ))}
-      </div>
+      </dl>
 
-      <div className="flex flex-col gap-3 rounded-3xl border border-border bg-card p-3 shadow-soft sm:p-4 print:hidden">
-        <label className="relative">
-          <Search className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
-          <input
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            placeholder={q.search}
-            className="h-11 w-full rounded-full border border-border bg-background pl-10 pr-4 text-sm outline-none focus:border-foreground"
-          />
-        </label>
-        <div className="flex gap-1.5 overflow-x-auto pb-0.5 [scrollbar-width:none]">
-          <button type="button" className={chip(!subject)} onClick={() => setSubject("")}>
-            {q.allSubjects}
-          </button>
-          {subjects.map((s) => (
-            <button key={s.id} type="button" className={chip(subject === s.id)} onClick={() => setSubject(s.id)}>
-              {s.name} <span className="opacity-60">{n(s.n)}</span>
-            </button>
-          ))}
-        </div>
-        <div className="flex flex-wrap items-center gap-2">
-          <button type="button" className={chip(onlyWrong)} onClick={() => setOnlyWrong((v) => !v)}>
-            {q.onlyMistakes}
-          </button>
-          <button type="button" className={chip(onlyNotes)} onClick={() => setOnlyNotes((v) => !v)}>
-            {q.withNotes}
-          </button>
-          <select value={sort} onChange={(e) => setSort(e.target.value as Sort)} className="h-9 rounded-full border border-border bg-card px-3 text-sm" aria-label="sort">
+      <div className="flex flex-col gap-2.5 print:hidden">
+        <div className="flex gap-2">
+          <label className="relative min-w-0 flex-1">
+            <Search className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
+            <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder={q.search} className="h-11 w-full rounded-full bg-card pl-10 pr-4 text-[15px] shadow-soft outline-none focus:ring-2 focus:ring-foreground/15" />
+          </label>
+          <select value={sort} onChange={(e) => setSort(e.target.value as Sort)} className="h-11 w-28 shrink-0 rounded-full bg-card px-3 text-sm shadow-soft sm:w-auto" aria-label={q.sortNewest}>
             <option value="newest">{q.sortNewest}</option>
             <option value="oldest">{q.sortOldest}</option>
             <option value="subject">{q.sortSubject}</option>
           </select>
         </div>
-        <div className="grid grid-cols-2 gap-1 rounded-full border border-border bg-muted p-1 text-sm font-semibold">
-          {(["review", "practice"] as const).map((m) => (
-            <button
-              key={m}
-              type="button"
-              onClick={() => setMode(m)}
-              className={cn("flex h-9 items-center justify-center gap-1.5 rounded-full transition", mode === m ? "bg-card shadow-soft" : "text-muted-foreground")}
-            >
-              {m === "review" ? <Eye className="size-4" /> : <EyeOff className="size-4" />}
-              {m === "review" ? q.modeReview : q.modePractice}
+        <div className="no-scrollbar -mx-4 flex items-center gap-2 overflow-x-auto px-4 py-0.5">
+          <button type="button" className={chip(!subject)} onClick={() => setSubject("")}>
+            {q.allSubjects}
+          </button>
+          {subjects.map((s) => (
+            <button key={s.id} type="button" className={chip(subject === s.id)} onClick={() => setSubject(subject === s.id ? "" : s.id)}>
+              {s.name} <span className="opacity-60">{n(s.n)}</span>
             </button>
           ))}
+          <span aria-hidden className="h-5 w-px shrink-0 bg-border" />
+          <button type="button" aria-pressed={onlyWrong} className={chip(onlyWrong)} onClick={() => setOnlyWrong((v) => !v)}>
+            {q.onlyMistakes}
+          </button>
+          <button type="button" aria-pressed={onlyNotes} className={chip(onlyNotes)} onClick={() => setOnlyNotes((v) => !v)}>
+            {q.withNotes}
+          </button>
         </div>
-        <div className="flex gap-2">
-          <button
-            type="button"
-            onClick={quiz}
-            disabled={busy || shown.length < 3}
-            className="inline-flex h-11 flex-1 items-center justify-center gap-2 rounded-full bg-primary px-4 text-sm font-semibold text-primary-foreground disabled:opacity-50"
-          >
-            {busy ? <Loader2 className="size-4 animate-spin" /> : <Shuffle className="size-4" />} {q.quizFromSaved}
-          </button>
-          <button type="button" onClick={() => window.print()} className="inline-flex h-11 items-center gap-2 rounded-full border border-border px-4 text-sm font-semibold hover:bg-muted">
-            <Printer className="size-4" /> <span className="hidden sm:inline">{q.print}</span>
-          </button>
+        <div className="flex flex-col gap-2 sm:flex-row">
+          <div className="grid flex-1 grid-cols-2 gap-1 rounded-full bg-muted p-1 text-sm font-semibold">
+            {(["review", "practice"] as const).map((m) => (
+              <button key={m} type="button" onClick={() => setMode(m)} className={cn("flex h-9 items-center justify-center gap-1.5 rounded-full transition", mode === m ? "bg-card shadow-soft" : "text-muted-foreground")}>
+                {m === "review" ? <Eye className="size-4" /> : <EyeOff className="size-4" />}
+                {m === "review" ? q.modeReview : q.modePractice}
+              </button>
+            ))}
+          </div>
+          <div className="flex gap-2">
+            <button type="button" onClick={quiz} disabled={busy || shown.length < 3} className="inline-flex h-11 flex-1 items-center justify-center gap-2 rounded-full bg-primary px-5 text-sm font-semibold text-primary-foreground disabled:opacity-50">
+              {busy ? <Loader2 className="size-4 animate-spin" /> : <Shuffle className="size-4" />} {q.quizFromSaved}
+            </button>
+            <button type="button" onClick={() => window.print()} title={q.print} aria-label={q.print} className="grid size-11 shrink-0 place-items-center rounded-full bg-card shadow-soft hover:bg-muted">
+              <Printer className="size-4" />
+            </button>
+          </div>
         </div>
       </div>
 
@@ -228,7 +217,7 @@ function Card({
   const optText = (o: string) => (item.type === "true_false" ? (o === "true" ? t.true : o === "false" ? t.false : o) : o);
 
   return (
-    <li className="break-inside-avoid rounded-3xl border border-border bg-card p-4 shadow-soft sm:p-6">
+    <li className="sheet break-inside-avoid rounded-3xl bg-card p-4 shadow-soft sm:p-6">
       <div className="mb-3 flex flex-wrap items-center gap-1.5 text-[11px]">
         <span className="rounded-full bg-foreground px-2 py-0.5 font-bold text-background tabular-nums">{formatNumber(index + 1, locale)}</span>
         {item.subject && <span className="rounded-full bg-muted px-2 py-0.5 font-medium">{item.subject}</span>}

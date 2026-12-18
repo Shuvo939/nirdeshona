@@ -34,7 +34,10 @@ export function PageHero({
   lang,
   titleAfter,
   innerClassName,
+  actions,
 }: {
+  /** Small buttons on the title's own line, at the right (icon buttons on phones). */
+  actions?: ReactNode;
   /** Overrides the inner width/padding, e.g. to line up with a three-column page below. */
   innerClassName?: string;
   /** Shown inline right after the title text, e.g. a verified tick. */
@@ -57,42 +60,53 @@ export function PageHero({
       <Blueprint />
       <div
         className={cn(
-          "relative mx-auto px-4 pt-7 sm:pt-11",
-          compact ? "pb-3 sm:pb-8" : "pb-10 sm:pb-14",
+          "relative mx-auto px-4 pt-4 sm:pt-8",
+          compact ? "pb-2 sm:pb-5" : "pb-5 sm:pb-9",
           narrow ? "max-w-3xl" : "max-w-6xl",
           innerClassName,
         )}
       >
-        {crumbs && crumbs.length > 0 && <Crumbs items={crumbs} className="mb-5" />}
-        <div
-          className={cn(
-            aside &&
-              "grid items-center gap-6 md:grid-cols-[1fr_auto] md:gap-10",
-          )}
-        >
+        {/* Breadcrumbs only on wider screens: on phones the header and tab bar already say where you are. */}
+        {crumbs && crumbs.length > 1 && <Crumbs items={crumbs} className="page-crumbs mb-3 hidden sm:block" />}
+        <div className={cn(aside && "grid items-center gap-6 md:grid-cols-[1fr_auto] md:gap-10")}>
           <div className="min-w-0">
-            {eyebrow && <div className="mb-3">{eyebrow}</div>}
-            <h1
-              lang={lang}
-              className="max-w-4xl text-[1.9rem] leading-[1.3] text-brand-deep sm:text-[2.6rem]"
-            >
-              {title}
-              {titleAfter}
-            </h1>
+            {eyebrow && <div className="mb-2">{eyebrow}</div>}
+            <div className="flex items-start justify-between gap-3">
+              <h1 lang={lang} className="min-w-0 max-w-4xl text-[1.45rem] leading-[1.35] text-brand-deep sm:text-[2.1rem]">
+                {title}
+                {titleAfter}
+              </h1>
+              {actions && <div className="flex shrink-0 items-center gap-1.5 pt-0.5">{actions}</div>}
+            </div>
             {text && (
-              <p
-                lang={lang}
-                className="mt-3 max-w-2xl text-base leading-relaxed text-muted-foreground sm:text-lg"
-              >
+              <p lang={lang} className="mt-1.5 line-clamp-2 max-w-2xl text-sm leading-relaxed text-muted-foreground sm:line-clamp-none sm:text-base">
                 {text}
               </p>
             )}
             {children}
           </div>
-          {aside && <div className="hidden w-52 md:block lg:w-60">{aside}</div>}
+          {aside && <div className="hidden w-44 md:block lg:w-52">{aside}</div>}
         </div>
       </div>
     </section>
+  );
+}
+
+/** A round icon button for PageHero's `actions` (label shown from `sm` up). */
+export function HeroAction({ href, icon, label, primary }: { href: string; icon: ReactNode; label: string; primary?: boolean }) {
+  return (
+    <Link
+      href={href}
+      title={label}
+      aria-label={label}
+      className={cn(
+        "inline-flex h-10 min-w-10 items-center justify-center gap-1.5 rounded-full text-sm font-semibold transition sm:px-4",
+        primary ? "bg-primary text-primary-foreground hover:opacity-90" : "bg-card shadow-soft hover:bg-muted",
+      )}
+    >
+      {icon}
+      <span className="hidden sm:inline">{label}</span>
+    </Link>
   );
 }
 
@@ -112,11 +126,11 @@ export function HeroStats({
   items: { icon: ReactNode; label: string }[];
 }) {
   return (
-    <div className="mt-5 flex flex-wrap gap-2">
+    <div className="mt-3 flex flex-wrap gap-1.5">
       {items.map((i) => (
         <span
           key={i.label}
-          className="inline-flex items-center gap-1.5 rounded-full border border-border bg-card/90 px-3 py-1.5 text-sm text-foreground/80 shadow-soft"
+          className="inline-flex items-center gap-1.5 rounded-full border border-border bg-card/90 px-2.5 py-1 text-xs text-foreground/80 shadow-soft sm:text-sm"
         >
           <span className="text-primary">{i.icon}</span> {i.label}
         </span>

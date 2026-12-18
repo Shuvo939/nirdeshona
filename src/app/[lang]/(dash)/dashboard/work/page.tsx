@@ -60,7 +60,7 @@ export default async function TodaysWork({ params }: PageProps<"/[lang]/dashboar
         )}
       </PageHero>
 
-      <div className="flex flex-col gap-6 px-3 sm:px-4 lg:px-0">
+      <div className="flex flex-col gap-6 px-4 lg:px-0">
         {total === 0 && <p className="rounded-3xl bg-card p-10 text-center text-[15px] shadow-soft">{L.allDone}</p>}
 
         {w.grade.total > 0 && (

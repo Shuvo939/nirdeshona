@@ -2,12 +2,11 @@ import type { Metadata } from "next";
 import { and, asc, eq, isNull } from "drizzle-orm";
 import { notFound } from "next/navigation";
 
-import { BellRing, IdCard, LayoutDashboard } from "lucide-react";
+import { BellRing } from "lucide-react";
 
 import { AccountView } from "@/components/account/account-view";
-import Link from "@/components/ui/link";
 import { SecurityPanel } from "@/components/account/security-panel";
-import { PageHero } from "@/components/ui/page-hero";
+import { HeroAction, PageHero } from "@/components/ui/page-hero";
 import { listDevices } from "@/lib/account/security";
 import { requireUser, roleAtLeast } from "@/lib/auth/session";
 import { getSections } from "@/lib/content/queries";
@@ -41,19 +40,13 @@ export default async function AccountPage({ params }: PageProps<"/[lang]/account
 
   return (
     <>
-      <PageHero title={t.account.title} text={user.email} crumbs={[{ label: t.nav.dashboard, href: href(lang, "/dashboard") }, { label: t.account.title }]}>
-        <div className="mt-5 flex flex-wrap items-center gap-2">
-          <Link href={profileHref(lang, { id: user.id, username: me?.username })} className="inline-flex items-center gap-2 rounded-full bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground shadow-soft">
-            <IdCard className="size-4" /> {t.userMenu.publicProfile}
-          </Link>
-          <Link href={href(lang, "/dashboard/notifications/settings")} className="inline-flex items-center gap-2 rounded-full border border-border bg-card px-4 py-2 text-sm font-semibold shadow-soft">
-            <BellRing className="size-4" /> {t.notifyPrefs.title}
-          </Link>
-          <Link href={href(lang, "/dashboard")} className="inline-flex items-center gap-2 rounded-full border border-border bg-card px-4 py-2 text-sm font-semibold shadow-soft">
-            <LayoutDashboard className="size-4" /> {t.nav.dashboard}
-          </Link>
-        </div>
-      </PageHero>
+      {/* The card below already shows the email and the public-profile link; the dashboard is in the tabs. */}
+      <PageHero
+        compact
+        title={t.account.title}
+        crumbs={[{ label: t.nav.dashboard, href: href(lang, "/dashboard") }, { label: t.account.title }]}
+        actions={<HeroAction href={href(lang, "/dashboard/notifications/settings")} icon={<BellRing className="size-[18px]" />} label={t.notifyPrefs.title} />}
+      />
       <div className="mx-auto grid max-w-6xl items-start gap-5 px-4 pb-10 lg:grid-cols-2">
         <div>
         <AccountView

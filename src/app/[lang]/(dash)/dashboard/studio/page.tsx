@@ -44,7 +44,7 @@ export default async function StudioPage({ params }: PageProps<"/[lang]/dashboar
     <>
       <PageHero title={S.title} text={S.text} crumbs={[{ label: t.nav.dashboard, href: href(lang, "/dashboard") }, { label: S.title }]} />
 
-      <div className="flex flex-col gap-6 px-3 sm:px-4 lg:px-0">
+      <div className="flex flex-col gap-6 px-4 lg:px-0">
         {/* Roles: several at once, plus the staff level when there is one. */}
         <section className="rounded-3xl bg-card p-4 shadow-soft sm:p-5">
           <h2 className="text-sm font-semibold text-muted-foreground">{S.myRoles}</h2>

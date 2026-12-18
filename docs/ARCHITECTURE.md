@@ -206,6 +206,10 @@ send no personal data (we send only question, rubric and answer text).
 - `/api/exams/<id>/live` is the same for every viewer, so `sharedCached` (lib/edge.ts) keeps one copy per Cloudflare
   location for 15 s for everyone, signed in or not; a burst inside one isolate runs once. Without it, 50,000 open exam
   tabs polling every 20 s would send ~2,500 requests a second to the exam's one `ExamBoard` object.
+- `/exams` with nothing chosen is a level chooser built from `examFacets()` only; the exam list query runs once a level,
+  search, mode or `?all=1` is chosen. Members whose setup names a class carry `nd.exlvl` (lib/exam/pick.ts, written by
+  PrefsProvider, cleared on sign-out): `src/proxy.ts` sends a bare `/exams` to `?level=<slug>[&group=]`, and the worker
+  skips its shared copy for them. `?pick=1` shows the chooser without the redirect.
 - Views go to 16 `ViewBuffer` shards (by visitor hash, so the once-a-day rule holds; shard 0 keeps the old "global" name).
 - `ExamAttempt.save` upserts each answer row in place and skips unchanged ones (fewer billed DO rows written).
 - Submit queue: 10 batches at a time. Workers Logs: 10% head sampling (status and error counts stay complete in Analytics Engine).

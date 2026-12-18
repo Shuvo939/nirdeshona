@@ -40,7 +40,7 @@ export default async function StudioQuestions({ params, searchParams }: PageProp
           <Plus className="size-4" /> {Q.newQ}
         </Link>
       </PageHero>
-      <div className="flex flex-col gap-3 px-3 sm:px-4 lg:px-0">
+      <div className="flex flex-col gap-3 px-4 lg:px-0">
         <form className="flex gap-2">
           {status && <input type="hidden" name="status" value={status} />}
           <input name="q" defaultValue={q} placeholder={Q.search} className="h-12 w-full rounded-2xl bg-card px-4 text-[15px] shadow-soft outline-none" />

@@ -22,7 +22,7 @@ export default async function NewStudioQuestion({ params }: PageProps<"/[lang]/d
   return (
     <>
       <PageHero title={Q.newQ} text={Q.newText} crumbs={[{ label: t.studio.title, href: href(lang, "/dashboard/studio") }, { label: Q.myQuestions, href: href(lang, "/dashboard/studio/questions") }, { label: Q.newQ }]} />
-      <div className="px-3 sm:px-4 lg:px-0">
+      <div className="px-4 lg:px-0">
         <StudioQuestionForm L={Q} levels={levels} base={`/${lang}/dashboard/studio/questions`} canPublish={canPublish} />
       </div>
     </>

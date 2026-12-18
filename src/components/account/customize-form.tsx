@@ -249,7 +249,7 @@ const chip = (on: boolean) => cn("inline-flex min-h-10 items-center rounded-full
 
 function Card({ id, title, text, aside, children }: { id?: string; title: string; text?: string; aside?: ReactNode; children: ReactNode }) {
   return (
-    <section id={id} className="scroll-mt-32 rounded-3xl bg-card p-4 shadow-soft sm:p-6">
+    <section id={id} className="sheet scroll-mt-32 rounded-3xl bg-card p-4 shadow-soft sm:p-6">
       <div className="mb-4 flex items-start justify-between gap-3">
         <div className="min-w-0">
           <h2 className="text-[17px] font-bold">{title}</h2>

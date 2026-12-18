@@ -604,6 +604,7 @@ const ANON_EDGE = /^\/(?:bn|en)(?:\/u\/[^/]+)?\/?$/;
 const PROXY_COOKIE = /^(?:nd_locale|nd\.in)=/;
 const SESSION_COOKIES = ["nd.session_token", "__Secure-nd.session_token"]; // lib/auth/cookies.ts
 const HINT = "nd.in";
+const EXAM_PICK = "nd.exlvl"; // lib/exam/pick.ts
 const LOCALE = "nd_locale"; // lib/i18n/config.ts
 
 function readCookies(req) {
@@ -646,6 +647,11 @@ async function edgeServe(request, env, ctx) {
   if (anonOnly) {
     const c = readCookies(request);
     if (SESSION_COOKIES.some((n) => c[n])) return handler.fetch(request, env, ctx);
+  }
+  // A member with a remembered class: src/proxy.ts sends a bare /exams to their level, so skip the copy.
+  if (shared && !url.search && /\/exams\/?$/.test(url.pathname)) {
+    const c = readCookies(request);
+    if (c[EXAM_PICK] && SESSION_COOKIES.some((n) => c[n])) return handler.fetch(request, env, ctx);
   }
 
   const version = env.CF_VERSION_METADATA?.id ?? "local";

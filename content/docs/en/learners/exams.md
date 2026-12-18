@@ -2,10 +2,12 @@
 title: Taking exams
 description: Practice, live, random and BCS-rule exams — from starting to submitting.
 order: 1
-updated: 2026-12-10
+updated: 2026-12-19
 ---
 
-[Exams](/exams) lists every exam by class and subject. Each exam page shows the time, number of questions, pass mark and rules.
+[Exams](/exams) opens on your class. If your [setup](/welcome?edit) has a class and group, you go straight to those exams; if not, you're asked to pick a class or goal first and then see only those. Tap **See all exams** to see everything.
+
+Above the list, one line holds the class switcher and practice/live; below it, group and subject. If a teacher gave you a code, tap **Code** at the top and type it there. Each exam page shows the time, number of questions, pass mark and rules.
 
 ## Kinds of exam
 

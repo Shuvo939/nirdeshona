@@ -4,6 +4,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useState } 
 
 import { savePrefs } from "@/app/actions/prefs";
 import { accountKey } from "@/lib/account-storage";
+import { EXAM_PICK_COOKIE, formatPick } from "@/lib/exam/pick";
 import { DEFAULT_PREFS, normalizePrefs, UI_KEY, uiOf, type Prefs } from "@/lib/prefs/defs";
 
 import { useAccount } from "./account-provider";
@@ -84,6 +85,16 @@ export function PrefsProvider({ children }: { children: React.ReactNode }) {
       alive = false;
     };
   }, [status, user]);
+
+  // The remembered exam level (lib/exam/pick.ts): set from this member's setup, cleared on sign-out.
+  useEffect(() => {
+    if (status !== "ready") return;
+    if (user && mine.for !== user.id) return;
+    const v = user && mine.level ? formatPick(mine.level, mine.group) : null;
+    const now = document.cookie.match(/(?:^|; )nd\.exlvl=([^;]*)/)?.[1] ?? null;
+    if (v === now) return;
+    document.cookie = v ? `${EXAM_PICK_COOKIE}=${v}; Path=/; Max-Age=31536000; SameSite=Lax` : `${EXAM_PICK_COOKIE}=; Path=/; Max-Age=0; SameSite=Lax`;
+  }, [status, user, mine.for, mine.level, mine.group]);
 
   const save = useCallback(
     async (patch: Partial<Prefs>) => {

@@ -84,22 +84,22 @@ export default async function CertificatePage({ params }: PageProps<"/[lang]/cer
     <div lang="en" className="px-3 py-6 sm:px-4 sm:py-10 print:bg-white print:p-0">
       <style>{"@media print { @page { size: A4 landscape; margin: 0 } }"}</style>
       <div className="mx-auto flex max-w-[1123px] flex-col gap-5">
-        <section className="overflow-hidden rounded-3xl bg-card shadow-soft print:hidden">
-          <div className="flex items-start gap-3.5 border-b border-border p-5 sm:items-center sm:p-6">
-            <span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-success-soft text-success">
-              <BadgeCheck className="size-7" />
+        <section className="-mx-3 overflow-hidden bg-card shadow-soft sm:mx-0 sm:rounded-3xl print:hidden">
+          <div className="flex items-start gap-3 p-4 sm:items-center sm:gap-4 sm:p-6">
+            <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-success-soft text-success sm:size-12 sm:rounded-2xl">
+              <BadgeCheck className="size-6 sm:size-7" />
             </span>
             <div className="min-w-0">
               <p className="text-xs font-bold uppercase tracking-[0.18em] text-success">Verified certificate</p>
-              <h1 className="mt-0.5 text-xl font-bold leading-snug sm:text-2xl">
+              <h1 className="mt-0.5 text-lg font-bold leading-snug sm:text-2xl">
                 {c.nameOnCertificate} completed <span className="whitespace-nowrap">“{c.courseTitle}”</span>
               </h1>
-              <p className="mt-1 text-sm text-muted-foreground">This certificate was issued by Nirdeshona and is genuine. Anyone can check it at this address.</p>
+              <p className="mt-1 text-xs text-muted-foreground sm:text-sm">Issued by Nirdeshona and genuine — anyone can check it at this address.</p>
             </div>
           </div>
-          <dl className="grid grid-cols-2 gap-px bg-border lg:grid-cols-4">
+          <dl className="grid grid-cols-2 gap-px border-y border-border bg-border lg:grid-cols-4">
             {facts.map(([icon, label, value]) => (
-              <div key={label} className="flex items-start gap-2.5 bg-card px-4 py-3 sm:gap-3 sm:px-5 sm:py-3.5">
+              <div key={label} className="flex min-w-0 items-start gap-2 bg-card px-3.5 py-2.5 sm:gap-3 sm:px-5 sm:py-3.5">
                 <span className="mt-0.5 text-muted-foreground">{icon}</span>
                 <div className="min-w-0">
                   <dt className="text-xs text-muted-foreground">{label}</dt>
@@ -108,10 +108,7 @@ export default async function CertificatePage({ params }: PageProps<"/[lang]/cer
               </div>
             ))}
           </dl>
-          <div className="flex flex-col gap-3 border-t border-border p-5 sm:p-6">
-            <p className="flex items-center gap-2 text-sm font-semibold">
-              <Award className="size-4" /> Share your achievement
-            </p>
+          <div className="p-3 sm:p-5">
             <CertificateShare url={verifyUrl} title={c.courseTitle} linkedInAdd={linkedIn} />
           </div>
         </section>
@@ -164,20 +161,20 @@ async function CompetitionCertificate({ lang, row }: { lang: string; row: Comp }
     <div lang="en" className="px-3 py-6 sm:px-4 sm:py-10 print:bg-white print:p-0">
       <style>{"@media print { @page { size: A4 landscape; margin: 0 } }"}</style>
       <div className="mx-auto flex max-w-[1123px] flex-col gap-5">
-        <section className="overflow-hidden rounded-3xl bg-card shadow-soft print:hidden">
-          <div className="flex items-start gap-3.5 border-b border-border p-5 sm:items-center sm:p-6">
-            <span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-success-soft text-success">
-              <BadgeCheck className="size-7" />
+        <section className="-mx-3 overflow-hidden bg-card shadow-soft sm:mx-0 sm:rounded-3xl print:hidden">
+          <div className="flex items-start gap-3 p-4 sm:items-center sm:gap-4 sm:p-6">
+            <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-success-soft text-success sm:size-12 sm:rounded-2xl">
+              <BadgeCheck className="size-6 sm:size-7" />
             </span>
             <div className="min-w-0">
               <p className="text-xs font-bold uppercase tracking-[0.18em] text-success">Verified certificate of {merit ? "merit" : "participation"}</p>
-              <h1 className="mt-0.5 text-xl font-bold leading-snug sm:text-2xl">{compHeadline(c)}</h1>
-              <p className="mt-1 text-sm text-muted-foreground">This certificate was issued by Nirdeshona and is genuine. Anyone can check it at this address.</p>
+              <h1 className="mt-0.5 text-lg font-bold leading-snug sm:text-2xl">{compHeadline(c)}</h1>
+              <p className="mt-1 text-xs text-muted-foreground sm:text-sm">Issued by Nirdeshona and genuine — anyone can check it at this address.</p>
             </div>
           </div>
-          <dl className="grid grid-cols-2 gap-px bg-border lg:grid-cols-4">
+          <dl className="grid grid-cols-2 gap-px border-y border-border bg-border lg:grid-cols-4">
             {facts.map(([icon, label, value]) => (
-              <div key={label} className="flex items-start gap-2.5 bg-card px-4 py-3 sm:gap-3 sm:px-5 sm:py-3.5">
+              <div key={label} className="flex min-w-0 items-start gap-2 bg-card px-3.5 py-2.5 sm:gap-3 sm:px-5 sm:py-3.5">
                 <span className="mt-0.5 text-muted-foreground">{icon}</span>
                 <div className="min-w-0">
                   <dt className="text-xs text-muted-foreground">{label}</dt>
@@ -186,10 +183,7 @@ async function CompetitionCertificate({ lang, row }: { lang: string; row: Comp }
               </div>
             ))}
           </dl>
-          <div className="flex flex-col gap-3 border-t border-border p-5 sm:p-6">
-            <p className="flex items-center gap-2 text-sm font-semibold">
-              <Award className="size-4" /> Share your achievement
-            </p>
+          <div className="p-3 sm:p-5">
             <CertificateShare url={verifyUrl} title={c.examTitle} linkedInAdd={linkedIn} />
           </div>
         </section>

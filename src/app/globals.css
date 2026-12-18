@@ -516,6 +516,20 @@ html[data-account="in"] .acct-in {
 
 /* A member's display choices (Customise → Display; lib/prefs). Everything is sized in rem, so the
    root size scales the whole site; motion "reduce" stops animations even if the OS doesn't ask. */
+/* Phones first: a slightly smaller base on narrow screens so more fits (the text-size setting still applies). */
+@media (max-width: 639px) {
+  html {
+    font-size: 93.75%;
+  }
+  /* iOS zooms into a field whose text is under 16px; keep fields at 16px there (blanks follow the sentence). */
+  @supports (-webkit-touch-callout: none) {
+    input:not(.nd-gap-input),
+    textarea,
+    select {
+      font-size: max(16px, 1em);
+    }
+  }
+}
 html[data-text="sm"] {
   font-size: 93.75%;
 }
@@ -524,6 +538,11 @@ html[data-text="lg"] {
 }
 html[data-text="xl"] {
   font-size: 118.75%;
+}
+@media (max-width: 639px) {
+  html[data-text="sm"] { font-size: 87.5%; }
+  html[data-text="lg"] { font-size: 103.125%; }
+  html[data-text="xl"] { font-size: 112.5%; }
 }
 html[data-motion="reduce"] *,
 html[data-motion="reduce"] *::before,
@@ -897,3 +916,18 @@ html[data-focus] [data-tabbar] {
 .nd-editor .nd-math { cursor: pointer; border-radius: 8px; padding: 0 2px; }
 .nd-editor .nd-math:hover, .nd-editor .nd-math.ProseMirror-selectednode { background: var(--muted); outline: 1px solid var(--border); }
 .nd-editor .nd-math-block { display: block; margin: 0.75rem 0; padding: 0.5rem; text-align: center; overflow-x: auto; }
+
+/*
+ * Phone-first panels: edge to edge with square corners on phones (more room, no "card in a card"),
+ * rounded cards from `sm` up. Put it on a top-level panel inside a `px-4` page column.
+ */
+.sheet {
+  margin-inline: -1rem;
+  border-radius: 0;
+}
+@media (min-width: 640px) {
+  .sheet {
+    margin-inline: 0;
+    border-radius: 1.5rem;
+  }
+}

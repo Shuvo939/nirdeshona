@@ -352,7 +352,7 @@ function DownloadMenu({ notes, title, locale, x, className, label, iconOnly }: {
 
 type NoteSort = "new" | "old" | "course";
 
-/** Every note, searchable and filterable, grouped by course and lesson; numbers on top; download all or one (PDF, Word, Text, Markdown). */
+/** Every note, searchable and filterable, grouped by course and lesson; numbers on top; download one course or one note (PDF, Word, Text, Markdown). */
 export function NotesBrowser({
   initial,
   labels,
@@ -425,7 +425,6 @@ export function NotesBrowser({
   }
 
   const field = "h-11 rounded-2xl bg-card px-3 text-sm shadow-soft outline-none focus:ring-2 focus:ring-foreground/15";
-  const courseName = course ? (courses.find(([id]) => id === course)?.[1] ?? "") : "";
   return (
     <div className="flex flex-col gap-4">
       <dl className="grid grid-cols-4 gap-2 print:hidden">
@@ -450,14 +449,6 @@ export function NotesBrowser({
             <Search className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
             <input value={q} onChange={(e) => setQ(e.target.value)} placeholder={labels.search} className={cn(field, "w-full pl-10 text-[15px]")} />
           </label>
-          <DownloadMenu
-            notes={shown}
-            title={courseName ? `${extra.docTitle} — ${courseName}` : extra.docTitle}
-            locale={locale}
-            x={extra}
-            label={extra.downloadAll}
-            className="inline-flex h-11 shrink-0 items-center gap-2 rounded-2xl bg-foreground px-4 text-sm font-semibold text-background transition hover:opacity-90"
-          />
         </div>
         <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
           <select value={course} onChange={(e) => setCourse(e.target.value)} aria-label={labels.allCourses} className={cn(field, "min-w-0")}>

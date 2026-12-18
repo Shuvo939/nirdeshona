@@ -8,7 +8,7 @@ import {
   ClipboardCheck,
   Gem,
   GraduationCap,
-  LayoutDashboard,
+  Gauge,
   LayoutGrid,
   LifeBuoy,
   MessageSquare,
@@ -61,7 +61,7 @@ function groupsFor(base: string, L: DashboardNavLabels, G: DashboardGroupLabels,
     ...(creator && L.studio ? [{ href: `${base}/studio`, label: L.studio, icon: Sparkles }] : []),
   ];
   return [
-    { items: [{ href: base, label: L.overview, icon: LayoutDashboard }] },
+    { items: [{ href: base, label: L.overview, icon: Gauge }] },
     ...(make.length ? [{ title: G.create, items: make }] : []),
     {
       title: G.learn,
@@ -235,7 +235,7 @@ export function DashboardMobileBar({ base, lang, labels, groups: G, allLabel }: 
               groups[0].items[0] === active ? "bg-foreground text-background" : "bg-muted/70 hover:bg-muted",
             )}
           >
-            <LayoutDashboard className="size-5" /> {labels.overview}
+            <Gauge className="size-5" /> {labels.overview}
           </Link>
           {groups.slice(1).map((g, gi) => (
             <section key={gi}>
