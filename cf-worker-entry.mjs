@@ -867,30 +867,15 @@ function closedResponse(request, gate = "closed") {
 }
 
 /*
- * The admin's own address (env.ADMIN_HOST, e.g. admin.nirdeshona.com). The same Worker serves it,
- * and the session cookie is per host, so signing in there is a separate login from the main site.
+ * The admin lives only at its own address (env.ADMIN_HOST, admin.nirdeshona.com), behind Cloudflare
+ * Access. The same Worker serves it; the session cookie is per host, so signing in there is its own login.
  *   - On the admin host: "/" goes to /en/admin; only the admin, the sign-in pages, /api, /_next and
  *     files are served there; anything else goes back to the main site. Never indexed.
- *   - On the main site: /bn/admin and /en/admin move to the admin host once an owner has switched
- *     "admin only on its own address" on (KV key "admin-host" = "only"), so turning it on is a
- *     choice made after checking the admin host works.
+ *   - On the main site: /bn/admin and /en/admin always move to the admin host (no switch: decided).
+ * Without ADMIN_HOST (local development) the admin stays at /bn/admin.
  */
 const ADMIN_PATH = /^\/(bn|en)\/admin(\/|$)/;
 const ADMIN_HOST_OK = /^\/(bn|en)\/(admin(\/|$)|login|verify-login|forgot-password|reset-password)|^\/api\/|^\/_next\/|\.(png|svg|ico|webmanifest|txt|js|css|woff2?)$/;
-let adminOnlyCache = { at: 0, on: false };
-async function adminOnly(env) {
-  const now = Date.now();
-  if (now - adminOnlyCache.at > 60_000) {
-    let on = false;
-    try {
-      on = (await env.SITE?.get("admin-host", { cacheTtl: 60 })) === "only";
-    } catch {
-      on = false;
-    }
-    adminOnlyCache = { at: now, on };
-  }
-  return adminOnlyCache.on;
-}
 
 async function adminRouting(request, env) {
   const host = env.ADMIN_HOST;
@@ -905,7 +890,7 @@ async function adminRouting(request, env) {
     }
     return "admin";
   }
-  if (ADMIN_PATH.test(u.pathname) && (await adminOnly(env))) return Response.redirect(`https://${host}${u.pathname}${u.search}`, 302);
+  if (ADMIN_PATH.test(u.pathname) && !u.hostname.endsWith(".workers.dev") && u.hostname !== "localhost" && u.hostname !== "127.0.0.1") return Response.redirect(`https://${host}${u.pathname}${u.search}`, 302);
   return null;
 }
 

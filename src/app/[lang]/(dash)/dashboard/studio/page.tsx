@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import { ArrowUpRight, BookOpenCheck, ClipboardCheck, ClipboardList, Eye, GraduationCap, ListChecks, PenLine, Plus, School, Star, Users } from "lucide-react";
-import { headers } from "next/headers";
 import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
 
@@ -12,7 +11,6 @@ import { myPosts } from "@/lib/blog/queries";
 import { TINTS } from "@/lib/content/tint";
 import { formatNumber, isLocale } from "@/lib/i18n/config";
 import { getDict } from "@/lib/i18n/dict";
-import { adminLinksHere } from "@/lib/site";
 import { teachingSummary, tutoringSummary } from "@/lib/studio";
 import { cn, href } from "@/lib/utils";
 
@@ -34,11 +32,6 @@ export default async function StudioPage({ params }: PageProps<"/[lang]/dashboar
   const R = t.userMenu.memberRoles;
   const n = (v: number) => formatNumber(v, lang);
   const has = (r: (typeof MEMBER_ROLES)[number]) => user.roles.includes(r);
-
-  // The console's address: here, or its own host once the admin lives only there.
-  const host = (await headers()).get("host");
-  const adminHost = process.env.ADMIN_HOST;
-  const consoleBase = (await adminLinksHere(host).catch(() => true)) || !adminHost ? `/${lang}/admin` : `https://${adminHost}/${lang}/admin`;
 
   const [teach, posts, tutor] = await Promise.all([
     has("teacher") ? teachingSummary(user.id) : null,
@@ -103,13 +96,10 @@ export default async function StudioPage({ params }: PageProps<"/[lang]/dashboar
               <Action href={href(lang, "/dashboard/studio/questions/new")} icon={<Plus className="size-4" />}>
                 {S.newQuestion}
               </Action>
-              <Action href={`${consoleBase}/courses/new`} icon={<Plus className="size-4" />}>
-                {S.newCourse}
-              </Action>
               <Action href={href(lang, "/dashboard/studio/questions")} icon={<ListChecks className="size-4" />}>
                 {t.studio.q.myQuestions}
               </Action>
-              <Action href={`${consoleBase}/review`} icon={<ClipboardCheck className="size-4" />}>
+              <Action href={href(lang, "/dashboard/work#grade")} icon={<ClipboardCheck className="size-4" />}>
                 {S.review}
               </Action>
             </div>
@@ -131,7 +121,7 @@ export default async function StudioPage({ params }: PageProps<"/[lang]/dashboar
             {teach.courses.length > 0 && (
               <List empty={S.noCourses}>
                 {teach.courses.slice(0, 6).map((c) => (
-                  <Row key={c.id} href={`${consoleBase}/courses/${c.id}`} title={c.title} chips={[S.status[c.status as keyof typeof S.status] ?? c.status]}>
+                  <Row key={c.id} href={href(lang, `/courses/${c.slug}`)} title={c.title} chips={[S.status[c.status as keyof typeof S.status] ?? c.status]}>
                     <span>
                       {n(c.students)} {S.students}
                     </span>

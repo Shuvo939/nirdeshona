@@ -5,6 +5,7 @@ import {
   Bell,
   Bookmark,
   ChartNoAxesColumn,
+  ClipboardCheck,
   Gem,
   GraduationCap,
   LayoutDashboard,
@@ -44,6 +45,7 @@ export type DashboardNavLabels = {
   plan: string;
   review: string;
   studio?: string;
+  work?: string;
   customize?: string;
 };
 export type DashboardGroupLabels = { create?: string; learn: string; library: string; account: string; sections: string; settings: string; help: string; viewProfile: string };
@@ -52,11 +54,15 @@ type Item = { href: string; label: string; icon: LucideIcon };
 type Group = { title?: string; items: Item[] };
 
 /** The dashboard's pages, grouped by job (sidebar on laptops, a sheet on phones). */
-function groupsFor(base: string, L: DashboardNavLabels, G: DashboardGroupLabels, creator = false): Group[] {
+function groupsFor(base: string, L: DashboardNavLabels, G: DashboardGroupLabels, creator = false, staff = false): Group[] {
+  const make = [
+    // Staff: the everyday queues; people who make things (teachers, writers, tutors): Studio.
+    ...(staff && L.work ? [{ href: `${base}/work`, label: L.work, icon: ClipboardCheck }] : []),
+    ...(creator && L.studio ? [{ href: `${base}/studio`, label: L.studio, icon: Sparkles }] : []),
+  ];
   return [
     { items: [{ href: base, label: L.overview, icon: LayoutDashboard }] },
-    // People who make things (teachers, writers, tutors) get their Studio here.
-    ...(creator && L.studio ? [{ title: G.create, items: [{ href: `${base}/studio`, label: L.studio, icon: Sparkles }] }] : []),
+    ...(make.length ? [{ title: G.create, items: make }] : []),
     {
       title: G.learn,
       items: [
@@ -140,8 +146,8 @@ type User = { name: string; image: string | null; profileHref: string };
 
 /** Laptops and up: a sticky sidebar with who you are, the grouped pages and settings/help. */
 export function DashboardSidebar({ base, lang, labels, groups: G, user }: { base: string; lang: string; labels: DashboardNavLabels; groups: DashboardGroupLabels; user: User }) {
-  const creator = !!useAccount().user?.roles?.length;
-  const groups = groupsFor(base, labels, G, creator);
+  const me = useAccount().user;
+  const groups = groupsFor(base, labels, G, !!me?.roles?.length, !!me && ["teacher", "editor", "admin", "super_admin"].includes(me.role));
   const active = useActive(base, groups);
   return (
     <aside aria-label={labels.overview} className="hidden lg:block print:hidden">
@@ -174,8 +180,8 @@ export function DashboardSidebar({ base, lang, labels, groups: G, user }: { base
  * through (the current one scrolled into view), and a button that opens them all as tiles.
  */
 export function DashboardMobileBar({ base, lang, labels, groups: G, allLabel }: { base: string; lang: string; labels: DashboardNavLabels; groups: DashboardGroupLabels; allLabel: string }) {
-  const creator = !!useAccount().user?.roles?.length;
-  const groups = groupsFor(base, labels, G, creator);
+  const me = useAccount().user;
+  const groups = groupsFor(base, labels, G, !!me?.roles?.length, !!me && ["teacher", "editor", "admin", "super_admin"].includes(me.role));
   const active = useActive(base, groups);
   const [open, setOpen] = useState(false);
   const row = useRef<HTMLUListElement>(null);

@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import { CheckCircle2, CircleAlert, CircleDashed, ExternalLink } from "lucide-react";
-import { headers } from "next/headers";
 import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
 
@@ -12,7 +11,7 @@ import { getAutopilot } from "@/lib/autopilot/run";
 import { env } from "@/lib/env";
 import { getArchiveSettings } from "@/lib/exam/archive";
 import { isLocale } from "@/lib/i18n/config";
-import { getAdminHostOnly, getSiteState } from "@/lib/site";
+import { getSiteState } from "@/lib/site";
 import { isSiteOpen } from "@/lib/site/state";
 import { cn } from "@/lib/utils";
 
@@ -32,13 +31,11 @@ export default async function LaunchPage({ params }: PageProps<"/[lang]/admin/la
   if (!isLocale(lang)) notFound();
   await requireRole(lang, "super_admin");
   const base = `/${lang}/admin`;
-  const [site, archive, autopilot, ads, adminOnly, host] = await Promise.all([
+  const [site, archive, autopilot, ads] = await Promise.all([
     getSiteState().catch(() => ({ state: null, available: false })),
     getArchiveSettings().catch(() => null),
     getAutopilot().catch(() => null),
     getAdSettings().catch(() => null),
-    getAdminHostOnly().catch(() => false),
-    headers().then((h) => h.get("host")),
   ]);
   const has = (n: string) => !!env(n);
   const ai = ["GEMINI_API_KEY", "DEEPSEEK_API_KEY", "GROQ_API_KEY"].filter(has).length;
@@ -60,9 +57,9 @@ export default async function LaunchPage({ params }: PageProps<"/[lang]/admin/la
         { status: has("RESEND_API_KEY") ? "ok" : "warn", title: "E-mail (Resend)", text: has("RESEND_API_KEY") ? "Set: codes and notifications are sent." : "Missing: sign-in codes and resets won't arrive." },
         { status: ai > 0 ? "ok" : "warn", title: "AI for grading and Sathi", text: `${ai} of 3 providers set (Gemini, DeepSeek, Groq). One is enough; more is a fallback.` },
         {
-          status: !adminHost ? "manual" : adminOnly ? "ok" : "todo",
+          status: adminHost ? "ok" : "manual",
           title: "Admin on its own address",
-          text: adminOnly ? `Only at ${adminHost}.` : `Works at ${adminHost}; switch “only there” on from that address${host === adminHost ? " (you are on it now)" : ""}.`,
+          text: adminHost ? `Only at ${adminHost} (always).` : "Set ADMIN_HOST for the deployment.",
           href: `${base}/site`,
         },
         {

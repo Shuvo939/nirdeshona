@@ -36,6 +36,7 @@ export type MobileMenuLabels = {
   search: string;
   customize: string;
   studio: string;
+  work: string;
   memberRoles: Record<string, string>;
   items: Record<string, string>;
   dashboard: string;
@@ -251,7 +252,7 @@ export function MobileMenu({
                   </div>
                   <ArrowUpRight className="size-4 text-muted-foreground" />
                 </Link>
-                <div className={cn("mt-2 grid gap-2", 3 + (user.teacher ? 1 : 0) + (user.roles?.length ? 1 : 0) === 4 ? "grid-cols-2" : "grid-cols-3")}>
+                <div className={cn("mt-2 grid gap-2", 3 + (user.teacher ? 1 : 0) + (user.roles?.length ? 1 : 0) + (staffish(user.role) ? 1 : 0) === 4 ? "grid-cols-2" : "grid-cols-3")}>
                   <Link href={`${base}/dashboard`} onClick={close} className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-primary px-2 py-2.5 text-xs font-semibold text-primary-foreground">
                     <LayoutDashboard className="size-3.5" /> {labels.dashboard}
                   </Link>
@@ -261,6 +262,11 @@ export function MobileMenu({
                   <Link href={`${base}/dashboard/customize`} onClick={close} className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-card px-2 py-2.5 text-xs font-semibold ring-1 ring-border hover:bg-muted">
                     <SlidersHorizontal className="size-3.5" /> {labels.customize}
                   </Link>
+                  {staffish(user.role) && (
+                    <Link href={`${base}/dashboard/work`} onClick={close} className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-card px-2 py-2.5 text-xs font-semibold ring-1 ring-border hover:bg-muted">
+                      <ClipboardCheck className="size-3.5" /> {labels.work}
+                    </Link>
+                  )}
                   {!!user.roles?.length && (
                     <Link href={`${base}/dashboard/studio`} onClick={close} className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-card px-2 py-2.5 text-xs font-semibold ring-1 ring-border hover:bg-muted">
                       <Sparkles className="size-3.5" /> {labels.studio}
@@ -506,3 +512,5 @@ function Row({
     </Link>
   );
 }
+
+const staffish = (role: string) => ["teacher", "editor", "admin", "super_admin"].includes(role);
