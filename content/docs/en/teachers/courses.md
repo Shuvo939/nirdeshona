@@ -2,10 +2,10 @@
 title: Building courses
 description: Creating courses, modules and lessons; reading, video, PDF and quiz lessons; publishing and archiving.
 order: 4
-updated: 2026-12-10
+updated: 2026-12-19
 ---
 
-In the admin panel, **Courses → New**.
+At [Dashboard → Studio → My courses](/dashboard/studio/courses), tap **New course**. It all works in Bengali or English and on a phone; the course starts as a draft. (Platform staff can do the same in the admin console under **Courses**.)
 
 ## Course details
 
@@ -13,14 +13,14 @@ Title, a one-line summary, description, cover image, what students will learn (o
 
 ## Modules and lessons
 
-In the course's **Curriculum**, add modules, then lessons inside each module. Reorder with **Move up / Move down**.
+On the course's **Curriculum** tab, add modules, then lessons inside each module; a new lesson opens its editor straight away. Reorder with ↑ ↓, rename with the pencil. **Details** holds the description and status; **Learners** shows who enrolled, finished, and where they stop.
 
 | Lesson type | Needs |
 |---|---|
-| **Reading** | Text (markdown editor — images, tables, exercises) |
+| **Reading** | Text (the editor: equations, tables, images, exercises) |
 | **Video** | A video link and its length |
 | **PDF** | An uploaded file |
-| **Quiz** | An exam — the lesson is done when the student reaches the course's pass mark |
+| **Quiz** | An exam (with the teacher role, your own exams) — the lesson is done when the student reaches the course's pass mark |
 
 Each lesson can have **Notes for this lesson** and extra resources.
 
