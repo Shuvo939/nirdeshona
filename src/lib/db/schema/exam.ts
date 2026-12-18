@@ -392,6 +392,8 @@ export const questionOptions = pgTable(
     isCorrect: boolean().notNull().default(false),
     // For matching questions: the right-hand item this option pairs with.
     matchKey: text(),
+    // Why this option is right or wrong; shown with the result (never during an attempt).
+    explanation: text(),
     sort: smallint().notNull().default(0),
   },
   (t) => [index().on(t.questionId)],
@@ -413,6 +415,10 @@ export const answerKeys = pgTable("answer_keys", {
   caseSensitive: boolean().notNull().default(false),
   ignorePunctuation: boolean().notNull().default(true),
   partialCredit: boolean().notNull().default(true), // mcq_multi / multi-blank
+  // Gap questions, one entry per gap (gap 1 = [0]): a short explanation shown beside that gap with the
+  // result, and the gap's share of the marks (weights; empty = equal shares).
+  gapNotes: jsonb().$type<string[]>().notNull().default([]),
+  gapMarks: jsonb().$type<number[]>().notNull().default([]),
 });
 
 export type RubricCriterion = { name: string; maxScore: number; description?: string };

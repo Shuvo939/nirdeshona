@@ -65,6 +65,13 @@ describe("gradeByRules", () => {
     expect(gradeByRules(q, { blanks: ["an", "a"] }).score).toBe(1);
   });
 
+  it("multi-blank with per-gap marks", () => {
+    const q: RuleQuestion = { type: "fill_blank", marks: 4, negativeMarks: 0, options: [], key: { ...key({ accepted: ["a||an", "the"] })!, gapMarks: [1, 3] } };
+    expect(gradeByRules(q, { blanks: ["an", "x"] }).score).toBe(1);
+    expect(gradeByRules(q, { blanks: ["x", "the"] }).score).toBe(3);
+    expect(gradeByRules(q, { blanks: ["", ""] }).score).toBe(0);
+  });
+
   it("numeric with tolerance and Bangla digits", () => {
     const q: RuleQuestion = { type: "numeric", marks: 1, negativeMarks: 0, options: [], key: key({ numericValue: 3.14, tolerance: 0.01 }) };
     expect(gradeByRules(q, { value: "৩.১৪" }).score).toBe(1);

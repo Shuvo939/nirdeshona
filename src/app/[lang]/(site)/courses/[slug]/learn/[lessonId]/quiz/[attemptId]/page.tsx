@@ -78,7 +78,7 @@ export default async function CourseQuizPage({ params }: PageProps<"/[lang]/cour
           locked={view.attempt.layout.locked}
           expiresAt={view.attempt.expiresAt.toISOString()}
           serverNow={view.serverNow}
-          questions={view.questions.map(({ id, type, stem, display, marks, partLabel, parentId, options, choices, response, timeSpentMs, flagged }) => ({ id, type, stem, display, marks, partLabel, parentId, options, choices, response, timeSpentMs, flagged }))}
+          questions={view.questions.map(({ id, type, stem, display, marks, partLabel, parentId, options, choices, response, timeSpentMs, flagged, language }) => ({ id, type, stem, display, marks, partLabel, parentId, options, choices, response, timeSpentMs, flagged, language }))}
           stems={stems}
           parents={parents}
         />

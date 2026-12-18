@@ -26,6 +26,8 @@ export type PaperQuestion = {
   parentId: string | null;
   topic: string | null;
   negativeMarks: number;
+  /** The question's own language: option letters and gap labels follow it (ক/খ or a/b). */
+  language: string;
 };
 
 export type Paper = {
@@ -78,6 +80,7 @@ async function loadPaper(examId: string): Promise<Paper | null> {
           parentId: questions.parentId,
           topic: questions.topic,
           negativeMarks: questions.negativeMarks,
+          language: questions.language,
           sort: questions.sort,
         })
         .from(questions)

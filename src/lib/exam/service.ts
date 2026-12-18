@@ -334,6 +334,7 @@ export async function finalizeAttempts(attemptIds: string[]): Promise<{ done: st
                 tolerance: Number(key.tolerance ?? 0),
                 caseSensitive: key.caseSensitive,
                 ignorePunctuation: key.ignorePunctuation,
+                gapMarks: key.gapMarks,
                 partialCredit: key.partialCredit,
               }
             : null,

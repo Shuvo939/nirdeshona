@@ -14,6 +14,8 @@ const keyOf = (k: Row["key"]) => ({
   tolerance: String(k?.tolerance ?? 0),
   caseSensitive: k?.caseSensitive ?? false,
   partialCredit: k?.partialCredit ?? true,
+  gapNotes: k?.gapNotes ?? [],
+  gapMarks: (k?.gapMarks ?? []).map(Number),
 });
 const rubricOf = (r: Row["rubric"]) => ({
   modelAnswer: r?.modelAnswer ?? "",
@@ -43,7 +45,7 @@ export function toInitial(q: Full, sources: Awaited<ReturnType<typeof sourcesOf>
     examYear: q.examYear ? String(q.examYear) : "",
     explanation: q.explanation ?? "",
     status: q.status,
-    options: q.options.map((o) => ({ id: o.id, text: o.text, isCorrect: o.isCorrect, matchKey: o.matchKey ?? "" })),
+    options: q.options.map((o) => ({ id: o.id, text: o.text, isCorrect: o.isCorrect, matchKey: o.matchKey ?? "", explanation: o.explanation ?? "" })),
     key: keyOf(q.key),
     rubric: rubricOf(q.rubric),
     sources: sources.map((s) => ({

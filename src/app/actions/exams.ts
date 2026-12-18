@@ -80,15 +80,17 @@ async function writeKey(tx: Tx, questionId: string, key: Key | undefined) {
     tolerance: key.tolerance,
     caseSensitive: key.caseSensitive,
     partialCredit: key.partialCredit,
+    gapNotes: key.gapNotes ?? [],
+    gapMarks: key.gapMarks ?? [],
   };
   await tx.insert(answerKeys).values({ questionId, ...values }).onConflictDoUpdate({ target: answerKeys.questionId, set: values });
 }
 
 /** Options: update by id (answers point at option ids), add new ones, remove the rest. */
-async function writeOptions(tx: Tx, questionId: string, options: { id?: string; text: string; isCorrect: boolean; matchKey?: string }[]) {
+async function writeOptions(tx: Tx, questionId: string, options: { id?: string; text: string; isCorrect: boolean; matchKey?: string; explanation?: string }[]) {
   const keepIds: string[] = [];
   for (const [i, o] of options.entries()) {
-    const v = { text: o.text, isCorrect: o.isCorrect, matchKey: o.matchKey || null, sort: i };
+    const v = { text: o.text, isCorrect: o.isCorrect, matchKey: o.matchKey || null, explanation: o.explanation?.trim() || null, sort: i };
     if (o.id) {
       const r = await tx.update(questionOptions).set(v).where(and(eq(questionOptions.id, o.id), eq(questionOptions.questionId, questionId))).returning({ id: questionOptions.id });
       if (r.length) keepIds.push(o.id);

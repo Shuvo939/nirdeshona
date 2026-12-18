@@ -15,8 +15,7 @@ import {
   Minimize,
   Rows3,
   Square,
-  WifiOff,
-} from "lucide-react";
+  WifiOff, XCircle } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 
 import type { AnswerResponse, QuestionDisplay } from "@/lib/db/schema";
@@ -25,6 +24,7 @@ import { formatNumber, type Locale } from "@/lib/i18n/config";
 import type { Dict } from "@/lib/i18n/dict";
 import { MathText } from "@/components/content/math";
 import { Overlay } from "@/components/ui/sheet";
+import { optionLetter, qLang, tfText } from "@/lib/exam/labels";
 import { GapArea, hasGapArea, OrderList } from "./gaps";
 import { cn } from "@/lib/utils";
 
@@ -42,6 +42,8 @@ type Q = {
   response: AnswerResponse | null;
   timeSpentMs: number;
   flagged: boolean;
+  /** The question's language: option letters and gap labels follow it. */
+  language?: string;
 };
 
 type Props = {
@@ -66,8 +68,6 @@ type Pending = { response?: AnswerResponse | null; timeSpentMs?: number; flagged
 
 const OPTION_TYPES = new Set(["mcq_single", "mcq_multi", "true_false"]);
 const LONG_TYPES = new Set(["written", "comprehension", "creative"]);
-const LETTERS = ["A", "B", "C", "D", "E", "F", "G", "H"];
-const BN_LETTERS = ["ক", "খ", "গ", "ঘ", "ঙ", "চ", "ছ", "জ"];
 const VIEW_KEY = "nd-exam-view";
 
 const storageKey = (attemptId: string) => `nd_attempt_${attemptId}`;
@@ -368,7 +368,7 @@ export function ExamRunner(p: Props) {
       if (e.key === "ArrowLeft") return go(current - 1);
       if (e.key.toLowerCase() === "f") return toggleFlag(q.id);
       if (!OPTION_TYPES.has(q.type)) return;
-      const idx = /^[1-8]$/.test(e.key) ? Number(e.key) - 1 : LETTERS.indexOf(e.key.toUpperCase());
+      const idx = /^[1-8]$/.test(e.key) ? Number(e.key) - 1 : "ABCDEFGH".indexOf(e.key.toUpperCase());
       const opt = q.options[idx];
       if (!opt) return;
       const chosen = answers[q.id] && "optionIds" in answers[q.id]! ? (answers[q.id] as { optionIds: string[] }).optionIds : [];
@@ -445,7 +445,7 @@ export function ExamRunner(p: Props) {
         </div>
         {hasGapArea(x) ? (
           <div className="text-[1.05rem]">
-            <GapArea q={x} stem={p.stems[x.id]} value={answers[x.id]} onChange={(r) => setAnswer(x.id, r)} bn={bn} t={t.gaps} disabled={lockedIds.has(x.id) && hasAnswer(answers[x.id])} />
+            <GapArea q={x} stem={p.stems[x.id]} value={answers[x.id]} onChange={(r) => setAnswer(x.id, r)} bn={qLang(x.language, locale) === "bn"} t={t.gaps} disabled={lockedIds.has(x.id) && hasAnswer(answers[x.id])} />
           </div>
         ) : (
           <>
@@ -738,14 +738,46 @@ function AnswerInput({ q, value, onChange, t, bn, disabled }: { q: Q; value: Ans
     );
   }
 
+  if (q.type === "true_false") {
+    // True / false: two large buttons side by side, in the question's language.
+    const chosen = value && "optionIds" in value ? value.optionIds : [];
+    return (
+      <div className="grid grid-cols-2 gap-3" role="radiogroup">
+        {q.options.map((o) => {
+          const on = chosen.includes(o.id);
+          const yes = o.text === "true";
+          return (
+            <button
+              key={o.id}
+              type="button"
+              role="radio"
+              aria-checked={on}
+              disabled={disabled}
+              onClick={() => onChange({ optionIds: [o.id] })}
+              className={cn(
+                "flex min-h-20 flex-col items-center justify-center gap-1.5 rounded-3xl border-2 text-lg font-bold transition active:scale-[0.98]",
+                on ? (yes ? "border-success bg-success-soft text-success" : "border-danger bg-danger-soft text-danger") : "border-border hover:bg-muted/50",
+                disabled && "opacity-60",
+              )}
+            >
+              {yes ? <CheckCircle2 className="size-6" /> : <XCircle className="size-6" />}
+              {tfText(o.text, q.language, bn ? "bn" : "en")}
+            </button>
+          );
+        })}
+      </div>
+    );
+  }
+
   if (OPTION_TYPES.has(q.type)) {
     const chosen = value && "optionIds" in value ? value.optionIds : [];
     const multi = q.type === "mcq_multi";
     return (
       <div className="flex flex-col gap-2.5" role={multi ? "group" : "radiogroup"}>
+        {multi && <p className="text-sm font-medium text-muted-foreground">{t.multiHint}</p>}
         {q.options.map((o, i) => {
           const on = chosen.includes(o.id);
-          const text = q.type === "true_false" ? (o.text === "true" ? t.true : o.text === "false" ? t.false : o.text) : o.text;
+          const text = o.text;
           return (
             <label
               key={o.id}
@@ -770,7 +802,7 @@ function AnswerInput({ q, value, onChange, t, bn, disabled }: { q: Q; value: Ans
                 )}
                 aria-hidden
               >
-                {bn ? BN_LETTERS[i] : LETTERS[i]}
+                {optionLetter(i, q.language, bn ? "bn" : "en")}
               </span>
               <span className="flex-1"><MathText text={text} /></span>
               {on && <CheckCircle2 className="size-5 shrink-0 text-primary" />}

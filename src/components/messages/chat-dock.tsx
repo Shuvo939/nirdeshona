@@ -679,14 +679,15 @@ function GroupHead({ heads, locale, L, onOpen, onClose, onCloseAll, onSeeAll, on
     return () => window.removeEventListener("keydown", k);
   }, [open]);
   const faces = heads.slice(0, 2);
-  // The list opens on the side with room: above or below, toward the middle of the screen.
+  // The list opens on the side with room: above or below, toward the middle of the screen. On the
+  // right side the box is anchored by its right edge, so the list grows leftwards and stays on screen.
   const below = !!pos && pos.y < window.innerHeight / 2;
   const left = !!pos && pos.x < window.innerWidth / 2;
   return (
     <>
       {drag && <DropZone over={overX} />}
       {open && <button type="button" aria-hidden tabIndex={-1} className="fixed inset-0 z-[46] cursor-default bg-foreground/10" onClick={() => setOpen(false)} />}
-      <div className={cn("fixed z-[47] flex gap-3", below ? "flex-col-reverse" : "flex-col", left ? "items-start" : "items-end", !pos && CORNER, !drag && pos && "transition-[left,top] duration-200")} style={pos ? { left: pos.x, ...(below ? { top: pos.y } : { bottom: window.innerHeight - pos.y - HEAD }) } : undefined}>
+      <div className={cn("fixed z-[47] flex gap-3", below ? "flex-col-reverse" : "flex-col", left ? "items-start" : "items-end", !pos && CORNER, !drag && pos && "transition-[left,top] duration-200")} style={pos ? { ...(left ? { left: pos.x } : { right: window.innerWidth - pos.x - HEAD }), ...(below ? { top: pos.y } : { bottom: window.innerHeight - pos.y - HEAD }) } : undefined}>
         {open && !drag && (
           <div role="dialog" aria-label={L.title} className={cn("animate-pop-in w-[min(19rem,calc(100vw-1.5rem))] overflow-hidden rounded-3xl bg-card shadow-float ring-1 ring-border", below ? (left ? "origin-top-left" : "origin-top-right") : left ? "origin-bottom-left" : "origin-bottom-right")}>
             <p className="flex items-center justify-between px-4 pb-1 pt-3 text-xs font-semibold uppercase tracking-wide text-muted-foreground">

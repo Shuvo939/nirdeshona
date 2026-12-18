@@ -38,6 +38,8 @@ type GapState = {
   setPicked: (s: string | null) => void;
   /** Result view: accepted answers per gap; the inputs become read-only marks. */
   right: string[][] | null;
+  /** Result view: a short explanation per gap, opened from a button beside the gap. */
+  notes: string[] | null;
   t: Labels;
 };
 
@@ -50,7 +52,7 @@ export function GapSlot({ n }: { n: number | string }) {
   const ctx = useContext(GapCtx);
   const num = Number(n);
   if (!ctx) return <span className="whitespace-nowrap font-medium">({gapLabel(num, false)}) ______</span>;
-  const { bn, mode, kind, values, set, disabled, active, setActive, picked, setPicked, right, t } = ctx;
+  const { bn, mode, kind, values, set, disabled, active, setActive, picked, setPicked, right, notes, t } = ctx;
   const label = gapLabel(num, bn);
   const value = values[num - 1] ?? "";
 
@@ -68,6 +70,7 @@ export function GapSlot({ n }: { n: number | string }) {
           {value || "—"}
         </span>
         {ok === false && right[num - 1]?.[0] && <span className="rounded-lg bg-success-soft px-1.5 py-0.5 text-sm font-semibold text-success">{right[num - 1][0]}</span>}
+        <GapNote n={num} label={label} note={notes?.[num - 1]} also={right[num - 1]?.slice(ok === false ? 1 : 0).filter((x) => x !== value)} t={t} />
       </span>
     );
   }
@@ -238,6 +241,39 @@ function PieceTray({ pieces, t }: { pieces: string[]; t: Labels }) {
 }
 
 /** The word box / piece box of a cloze question; rendered in place of a [[box]] line or above the text. */
+/** Result view: an "i" beside the gap; tapping it opens that gap's explanation and other right forms. */
+function GapNote({ n, label, note, also, t }: { n: number; label: string; note?: string; also?: string[]; t: Labels }) {
+  const [open, setOpen] = useState(false);
+  const extra = (also ?? []).filter(Boolean);
+  if (!note?.trim() && !extra.length) return null;
+  return (
+    <span className="relative inline-block align-baseline">
+      <button
+        type="button"
+        onClick={() => setOpen((o) => !o)}
+        aria-expanded={open}
+        aria-label={`${t.explain} (${label})`}
+        className={cn("inline-grid size-6 place-items-center rounded-full text-xs font-bold transition", open ? "bg-foreground text-background" : "bg-muted text-muted-foreground hover:text-foreground")}
+      >
+        i
+      </button>
+      {open && (
+        <span role="note" data-gap={n} className="absolute left-1/2 top-full z-20 mt-1.5 block w-[min(18rem,80vw)] -translate-x-1/2 rounded-2xl bg-card p-3 text-left text-[13px] leading-relaxed shadow-float ring-1 ring-border">
+          <span className="block text-xs font-semibold text-muted-foreground">
+            {t.explain} ({label})
+          </span>
+          {note?.trim() && <span className="mt-1 block whitespace-pre-wrap">{note}</span>}
+          {extra.length > 0 && (
+            <span className="mt-1.5 block text-xs">
+              <b>{t.alsoRight}:</b> {extra.join(", ")}
+            </span>
+          )}
+        </span>
+      )}
+    </span>
+  );
+}
+
 export function GapBank() {
   const ctx = useContext(GapCtx);
   if (!ctx || ctx.mode === "type" || ctx.bank.length === 0) return null;
@@ -321,6 +357,7 @@ export function GapArea({
   bn,
   t,
   right = null,
+  notes = null,
 }: {
   q: GapQuestion;
   stem: ReactNode;
@@ -330,6 +367,7 @@ export function GapArea({
   bn: boolean;
   t: Labels;
   right?: string[][] | null;
+  notes?: string[] | null;
 }) {
   const kind = usesBlanks(q) ? "blanks" : "text";
   const count = gapCount(q.stem, q.display);
@@ -353,7 +391,7 @@ export function GapArea({
     onChange(next.some((x) => x.trim()) ? { blanks: next } : null);
   };
 
-  const state: GapState = { bn, mode, bank, kind, values, set, disabled: disabled || !onChange, active, setActive, picked, setPicked, right, t };
+  const state: GapState = { bn, mode, bank, kind, values, set, disabled: disabled || !onChange, active, setActive, picked, setPicked, right, notes, t };
   return (
     <GapCtx.Provider value={state}>
       {/* A stem can place the box itself with a [[box]] line (after the instruction, as in the paper). */}
