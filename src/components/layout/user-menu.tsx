@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowUpRight, Award, Bell, Bookmark, BookmarkCheck, Building2, ChartNoAxesColumn, ChevronRight, Flag, GraduationCap, LayoutDashboard, LifeBuoy, LogOut, IdCard, MessageCircle, NotebookPen, PenLine, ShieldCheck, Shuffle, UserRound, Sparkles } from "lucide-react";
+import { ArrowUpRight, Award, Bell, Bookmark, BookmarkCheck, Building2, ChartNoAxesColumn, ChevronRight, Flag, GraduationCap, LayoutDashboard, LifeBuoy, LogOut, IdCard, MessageCircle, NotebookPen, PenLine, ShieldCheck, Shuffle, UserRound, Sparkles, ClipboardCheck } from "lucide-react";
 import Link from "@/components/ui/link";
 import { useEffect, useRef, useState } from "react";
 
@@ -57,6 +57,8 @@ export type UserMenuLabels = {
     adminDesc: string;
     studio: string;
     studioDesc: string;
+    work: string;
+    workDesc: string;
     memberRoles: Record<string, string>;
   };
   theme: ThemeLabels;
@@ -195,6 +197,24 @@ export function UserMenu({ user, locale, labels }: { user: Me; locale: string; l
                 </Link>
               ))}
             </div>
+
+            {["teacher", "editor", "admin", "super_admin"].includes(user.role) && (
+              <Link
+                href={`${base}/dashboard/work`}
+                role="menuitem"
+                onClick={close}
+                className="mt-1.5 flex items-center gap-3 rounded-2xl bg-primary px-3 py-2.5 text-primary-foreground transition hover:opacity-90"
+              >
+                <span className="grid size-8 place-items-center rounded-lg bg-white/15">
+                  <ClipboardCheck className="size-4" />
+                </span>
+                <span className="min-w-0 flex-1">
+                  <span className="block text-sm font-semibold">{M.work}</span>
+                  <span className="block truncate text-xs opacity-75">{M.workDesc}</span>
+                </span>
+                <ArrowUpRight className="size-4 opacity-75" />
+              </Link>
+            )}
 
             {!!user.roles?.length && (
               <Link

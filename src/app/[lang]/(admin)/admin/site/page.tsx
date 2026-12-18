@@ -1,16 +1,14 @@
 import type { Metadata } from "next";
 import { Database, Globe, ShieldCheck, UserCheck } from "lucide-react";
-import { headers } from "next/headers";
 import { notFound } from "next/navigation";
 
-import { AdminHostSwitch } from "@/components/admin/admin-host-switch";
 import { SiteAccessForm, SiteSwitch } from "@/components/admin/site-switch";
 import { AdminHeader, Card } from "@/components/admin/ui";
 import { neonUsage } from "@/lib/admin/usage";
 import { requireRole } from "@/lib/auth/session";
 import { isLocale } from "@/lib/i18n/config";
 import { env } from "@/lib/env";
-import { getAdminHostOnly, getSiteState } from "@/lib/site";
+import { getSiteState } from "@/lib/site";
 import { isSiteOpen } from "@/lib/site/state";
 import { cn } from "@/lib/utils";
 
@@ -29,8 +27,6 @@ export default async function SitePage({ params }: PageProps<"/[lang]/admin/site
   const [{ state, available }, neon] = await Promise.all([getSiteState().catch(() => ({ state: null, available: false })), neonUsage({ billed: false })]);
   const open = isSiteOpen(state);
   const adminHost = env("ADMIN_HOST");
-  const adminOnly = adminHost ? await getAdminHostOnly().catch(() => false) : false;
-  const onAdminHost = !!adminHost && (await headers()).get("host") === adminHost;
   const timed = open && state?.mode === "closed" && state.until;
   const prod = neon.ok ? (neon.data.computes.find((c) => c.branch === "production") ?? neon.data.computes[0]) : null;
   const awake = prod?.state === "active";
@@ -66,24 +62,19 @@ export default async function SitePage({ params }: PageProps<"/[lang]/admin/site
             <li>Deploys, the weekly backup and local development still wake the database for a few minutes.</li>
           </ul>
         </Card>
-        {available && adminHost && (
+        {adminHost && (
           <Card>
-            <div className="mb-4 flex items-start gap-3">
-              <span className={cn("grid size-11 shrink-0 place-items-center rounded-2xl", adminOnly ? "bg-success-soft text-success" : "bg-muted")}>
+            <div className="flex items-start gap-3">
+              <span className="grid size-11 shrink-0 place-items-center rounded-2xl bg-success-soft text-success">
                 <ShieldCheck className="size-5" />
               </span>
               <div className="min-w-0">
                 <p className="text-lg font-bold">Admin address</p>
                 <p className="text-sm text-muted-foreground">
-                  {adminOnly ? `The admin opens only at ${adminHost}; the main site's /admin goes there.` : `The admin works at ${adminHost} and on the main site.`} Signing in there is a separate login (its own session), and it is never indexed.
-                  {!adminOnly && " Switch it on from the admin address itself — that shows the address works before the main site's admin is sent there."}
+                  The admin opens only at {adminHost}, behind Cloudflare Access; the main site&apos;s /admin always goes there and the main site shows no admin links. Signing in there is its own login, and it is never indexed. Everyday work (grading, reviews, reports, inbox) is also on the main site under Dashboard → Today&apos;s work.
                 </p>
               </div>
             </div>
-            <AdminHostSwitch on={adminOnly} host={adminHost} here={onAdminHost} />
-            <p className="mt-3 text-xs text-muted-foreground">
-              For a second lock, put Cloudflare Access in front of {adminHost} (Zero Trust → Access → Applications → Self-hosted, allow only your e-mails). Then only those people even see the sign-in page.
-            </p>
           </Card>
         )}
         {available && (

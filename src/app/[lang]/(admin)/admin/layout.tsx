@@ -1,4 +1,4 @@
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 
 import { site as siteConfig } from "@/config/site";
 import { AdminFooter } from "@/components/admin/admin-footer";
@@ -16,12 +16,17 @@ import { isLocale } from "@/lib/i18n/config";
  * Staff area with its own shell (not the public header/footer): a console header (menu, app icon +
  * Admin tag, Jump to, New, View site, messages, bell, the admin's own account menu), a second row
  * (breadcrumb + what is waiting), a grouped sidebar and a small footer.
- * Teachers see the exam tools; editors also content and community; admins also the system.
+ * Who it is for: platform staff only (teacher level and up, by users.role). Teachers see the exam
+ * tools; editors also content and community; admins also people and the system; the super admin
+ * everything. Instructors, writers and tutors work on the main site (Studio); everyday queue work
+ * is also on the main site (Dashboard → Today's work).
  */
 export default async function AdminLayout({ children, params }: LayoutProps<"/[lang]/admin">) {
   const { lang } = await params;
   if (!isLocale(lang)) notFound();
   const user = await requireRole(lang, "teacher");
+  // The console is for platform staff. Instructors (teacher through a member role) work in Studio.
+  if (user.instructorOnly) redirect(`${siteConfig.url}/${lang}/dashboard/studio`);
   const access: AdminAccess = { content: roleAtLeast(user.role, "editor"), admin: roleAtLeast(user.role, "admin"), owner: user.role === "super_admin", staff: !user.instructorOnly };
   const base = `/${lang}/admin`;
   const [{ accountLabels }, todo] = await Promise.all([headerKit(lang), adminTodo(access.content, access.admin).catch(() => [])]);

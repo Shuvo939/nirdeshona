@@ -38,8 +38,12 @@ email via **Resend** (one provider; a second, e.g. AWS SES, can be added later) 
   Member roles (`user_roles`, any number: teacher, writer, tutor) are separate — `SessionUser.roles`, `lib/auth/member-roles.ts`.
   A granted teacher is an *instructor* (`instructorOnly`): teacher level, but changes only their own exams/questions/courses
   (`lib/auth/ownership.ts` in every such action and editor page; `requireStaff()` for platform-only console pages). Tutor follows a verified tutor profile only.
-- Panels: the normal panel is learning (`/me`, `/dashboard/*`) plus **Studio** (`/dashboard/studio`, the maker's view for
-  member roles); the admin console is for running the platform. New personal or creator pages go in the dashboard, not the admin.
+- Panels (final): the normal panel (main site) is learning (`/me`, `/dashboard/*`), **Studio** (`/dashboard/studio`, the
+  maker's view for member roles) and **Today's work** (`/dashboard/work`, staff: the everyday queues — grading, question
+  and post review, writer/tutor requests, reports, contact messages). The admin console is only at `ADMIN_HOST`
+  (admin.nirdeshona.com, Cloudflare Access; main-site /admin always redirects there; no switch) and only for platform
+  staff (instructors are sent to Studio); it holds the important, rarer jobs. The main site never links into the admin.
+  New personal, creator or everyday pages go in the dashboard, not the admin.
 - Browser POST routes check `sameOrigin(req)`; `/api/internal/*` checks `INTERNAL_SECRET`.
 - Legal and health sections need expert review before publishing (`sections.requires_expert_review`) and show a disclaimer.
 - Design: dark & white (neutral, like web.nirdeshona.com; logo red `--accent` only as a rare accent) on a soft grey canvas (`--canvas`; neutral cards are borderless with a hairline shadow, reading pages stay white on phones), grid/orbit/dot backdrops (`components/ui/backdrop.tsx`), rounded-3xl cards, `PageHero` on every page, Hind Siliguri. No hard-coded brand hex
