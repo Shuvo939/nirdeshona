@@ -12,7 +12,7 @@ import { cn } from "@/lib/utils";
 
 import { optionLetter } from "@/lib/exam/labels";
 
-import { SmartField } from "@/components/editor/smart-field";
+import { LiveField } from "@/components/editor/live-field";
 
 import { field } from "./exam-editor";
 import { Answers, GapEditor, renumber, type ClozeMode, type Gap } from "./gap-editor";
@@ -169,7 +169,7 @@ export function StudioQuestionForm({ L, levels, initial, base, canPublish }: { L
             />
           </div>
         ) : (
-          <SmartField label={<span className="text-sm font-medium">{q.type === "creative" ? L.stimulus : L.stem}</span>} value={q.stem} onChange={(v) => set("stem", v)} lang={q.language} rows={q.type === "creative" ? 6 : 4} invalid={!!err.stem} />
+          <LiveField label={<span className="text-sm font-medium">{q.type === "creative" ? L.stimulus : L.stem}</span>} value={q.stem} onChange={(v) => set("stem", v)} lang={q.language} rows={q.type === "creative" ? 6 : 4} invalid={!!err.stem} />
         )}
       </Box>
 
@@ -192,7 +192,7 @@ export function StudioQuestionForm({ L, levels, initial, base, canPublish }: { L
                       <button type="button" aria-pressed={o.isCorrect} aria-label={`${L.correct} ${optionLetter(i, q.language)}`} onClick={() => opt(i, { isCorrect: q.type === "mcq_multi" ? !o.isCorrect : true })} className={cn("grid size-11 shrink-0 place-items-center rounded-full ring-1 transition", o.isCorrect ? "bg-success text-white ring-success" : "bg-card text-muted-foreground ring-border")}>
                         {o.isCorrect ? <Check className="size-5" /> : <span className="text-sm font-bold">{optionLetter(i, q.language)}</span>}
                       </button>
-                      <SmartField compact value={o.text} onChange={(v) => opt(i, { text: v })} lang={q.language} placeholder={`${L.optionN} ${optionLetter(i, q.language)}`} className="flex-1" />
+                      <LiveField compact value={o.text} onChange={(v) => opt(i, { text: v })} lang={q.language} placeholder={`${L.optionN} ${optionLetter(i, q.language)}`} className="flex-1" />
                     </div>
                     <div className="flex items-center gap-1 pl-[3.25rem]">
                       <span className="ml-auto flex items-center">
@@ -255,8 +255,8 @@ export function StudioQuestionForm({ L, levels, initial, base, canPublish }: { L
               <p className="text-sm font-semibold">
                 {L.part} {p.partLabel} · {p.marks} {L.marks}
               </p>
-              <SmartField value={p.stem} onChange={(v) => set("parts", q.parts.map((x, j) => (j === i ? { ...x, stem: v } : x)))} lang={q.language} rows={2} placeholder={L.stem} />
-              <SmartField value={p.rubric.modelAnswer} onChange={(v) => set("parts", q.parts.map((x, j) => (j === i ? { ...x, rubric: { ...x.rubric, modelAnswer: v } } : x)))} lang={q.language} rows={2} placeholder={L.modelAnswer} />
+              <LiveField value={p.stem} onChange={(v) => set("parts", q.parts.map((x, j) => (j === i ? { ...x, stem: v } : x)))} lang={q.language} rows={2} placeholder={L.stem} />
+              <LiveField value={p.rubric.modelAnswer} onChange={(v) => set("parts", q.parts.map((x, j) => (j === i ? { ...x, rubric: { ...x.rubric, modelAnswer: v } } : x)))} lang={q.language} rows={2} placeholder={L.modelAnswer} />
             </div>
           ))}
         </Box>
@@ -264,7 +264,7 @@ export function StudioQuestionForm({ L, levels, initial, base, canPublish }: { L
 
       {/* One explanation for the whole question, right after its answer (students see it with the result). */}
       <Box>
-        <SmartField
+        <LiveField
           label={
             <span className="flex flex-col">
               <span className="text-sm font-medium">{L.explanation}</span>
@@ -416,7 +416,7 @@ function IconBtn({ label, onClick, disabled, children }: { label: string; onClic
 function RubricBox({ L, lang, r, onChange, error }: { L: StudioQ; lang: "bn" | "en"; r: Rubric; onChange: (r: Rubric) => void; error?: string }) {
   return (
     <Box error={error}>
-      <SmartField label={<span className="text-sm font-medium">{L.modelAnswer}</span>} value={r.modelAnswer} onChange={(v) => onChange({ ...r, modelAnswer: v })} lang={lang} rows={4} />
+      <LiveField label={<span className="text-sm font-medium">{L.modelAnswer}</span>} value={r.modelAnswer} onChange={(v) => onChange({ ...r, modelAnswer: v })} lang={lang} rows={4} />
       <F label={L.keyPoints}>
         <textarea value={r.keyPoints} onChange={(e) => onChange({ ...r, keyPoints: e.target.value })} rows={3} className={cn(field, "h-auto py-3")} />
       </F>

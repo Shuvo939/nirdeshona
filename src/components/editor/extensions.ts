@@ -203,3 +203,63 @@ export function editorExtensions(): AnyExtension[] {
     MathBlock,
   ];
 }
+
+/*
+ * Questions: maths is `$…$` (what the bank has always stored; `$$…$$` inside a line is read too)
+ * and `[[1]]` is a blank. Same nodes as posts otherwise, so a question looks while writing exactly
+ * as it will in the exam.
+ */
+export const QuestionMathInline = MathInline.extend({
+  markdownTokenizer: {
+    name: "mathInline",
+    level: "inline",
+    start: (src: string) => src.indexOf("$"),
+    tokenize(src: string) {
+      const m = src.match(/^\$\$([^\n$]+?)\$\$/) ?? src.match(/^\$([^\n$]+?)\$/);
+      return m ? { type: "mathInline", raw: m[0], tex: m[1].trim() } : undefined;
+    },
+  },
+  renderMarkdown: (node) => `$${node.attrs?.tex ?? ""}$`,
+});
+
+/** `[[n]]`: an answer blank, shown as a numbered chip while editing. */
+export const GapNode = Node.create({
+  name: "gapSlot",
+  group: "inline",
+  inline: true,
+  atom: true,
+  selectable: true,
+  addOptions() {
+    return { label: (n: number) => String(n) };
+  },
+  addAttributes() {
+    return { n: { default: 1 } };
+  },
+  parseHTML() {
+    return [{ tag: "span[data-gap]", getAttrs: (el) => ({ n: Number((el as HTMLElement).dataset.gap) || 1 }) }];
+  },
+  renderHTML({ node }) {
+    return ["span", { "data-gap": String(node.attrs.n), class: "nd-gap-chip", contenteditable: "false" }, `(${this.options.label(Number(node.attrs.n))})`];
+  },
+  markdownTokenName: "gapSlot",
+  markdownTokenizer: {
+    name: "gapSlot",
+    level: "inline",
+    start: (src: string) => src.indexOf("[["),
+    tokenize(src: string) {
+      const m = src.match(/^\[\[(\d{1,3})\]\]/);
+      return m ? { type: "gapSlot", raw: m[0], n: Number(m[1]) } : undefined;
+    },
+  },
+  parseMarkdown: (token) => ({ type: "gapSlot", attrs: { n: (token as { n?: number }).n ?? 1 } }),
+  renderMarkdown: (node) => `[[${node.attrs?.n ?? 1}]]`,
+});
+
+/** The question editor's schema: the post schema without embeds, with `$…$` maths and blanks. */
+export function questionExtensions(): AnyExtension[] {
+  return [
+    ...editorExtensions().filter((x) => !["exerciseEmbed", "quizEmbed", "mathInline"].includes(x.name)),
+    QuestionMathInline,
+    GapNode,
+  ];
+}
