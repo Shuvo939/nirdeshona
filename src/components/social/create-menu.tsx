@@ -3,6 +3,7 @@
 import { ClipboardCheck, ClipboardPen, FilePlus2, MessageCircleQuestion, PenLine, Plus, Shuffle, UsersRound } from "lucide-react";
 
 import { useAccount } from "@/components/account/account-provider";
+import { openAsk } from "@/components/forum/ask-dialog";
 import { useEffect, useRef, useState } from "react";
 
 import Link from "@/components/ui/link";
@@ -54,7 +55,15 @@ export function CreateMenu({ label, items: all, membersOnly = false }: { label: 
           {items.map((it) => {
             const Ico = ICON[it.kind];
             return (
-              <Link key={it.kind} role="menuitem" href={it.href} onClick={() => setOpen(false)} className="flex items-start gap-3 rounded-xl p-2.5 transition hover:bg-foreground/[0.05]">
+              <Link
+                key={it.kind}
+                role="menuitem"
+                href={it.href}
+                onClick={(e) => {
+                  setOpen(false);
+                  // "Ask" opens as a full-screen window over this page when it has one.
+                  if (it.kind === "ask" && !e.metaKey && !e.ctrlKey && openAsk()) e.preventDefault();
+                }} className="flex items-start gap-3 rounded-xl p-2.5 transition hover:bg-foreground/[0.05]">
                 <span className={cn("grid size-10 shrink-0 place-items-center rounded-full", TINT[it.kind])}>
                   <Ico className="size-5" />
                 </span>

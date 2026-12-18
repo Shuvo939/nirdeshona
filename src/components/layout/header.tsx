@@ -1,5 +1,6 @@
 
 import Link from "@/components/ui/link";
+import { AskDialog } from "@/components/forum/ask-dialog";
 
 import { SearchButton, SearchDialog } from "@/components/search/search-dialog";
 import { ThemeMenu } from "@/components/theme/theme";
@@ -268,6 +269,7 @@ export async function Header({ locale }: { locale: Locale }) {
         </div>
       </header>
       <SearchDialog locale={locale} labels={searchLabels} quick={quickLinks} />
+      <AskDialog locale={locale} L={t.qa} loginLabel={t.nav.login} />
     </>
   );
 }

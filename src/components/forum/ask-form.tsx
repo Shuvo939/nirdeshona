@@ -19,7 +19,7 @@ type Similar = { id: string; title: string | null; answers: number; solved: bool
 const field = "w-full rounded-2xl border border-border bg-background px-4 py-3 text-[15px] outline-none transition focus:border-foreground/40 focus:ring-2 focus:ring-foreground/10";
 
 /** Ask a question: title (with similar questions while typing), details, tags, anonymous. */
-export function AskForm({ locale, L, initialTitle = "" }: { locale: string; L: Dict["qa"]; initialTitle?: string }) {
+export function AskForm({ locale, L, initialTitle = "", onDone, bare = false }: { locale: string; L: Dict["qa"]; initialTitle?: string; onDone?: () => void; bare?: boolean }) {
   const router = useRouter();
   const [title, setTitle] = useState(initialTitle);
   const [body, setBody] = useState("");
@@ -53,6 +53,7 @@ export function AskForm({ locale, L, initialTitle = "" }: { locale: string; L: D
       const r = await askQuestion({ title, body, tags, anonymous }, locale).catch(() => ({ error: L.failed }));
       if ("ok" in r && r.ok && r.id) {
         toast(L.posted);
+        onDone?.();
         router.push(`${base}/${r.id}`);
       } else setError(("error" in r && r.error) || L.failed);
     });
@@ -60,7 +61,7 @@ export function AskForm({ locale, L, initialTitle = "" }: { locale: string; L: D
 
   const len = title.trim().length;
   return (
-    <form onSubmit={submit} className="flex flex-col gap-5 rounded-2xl border border-border bg-card p-4 shadow-soft sm:p-6">
+    <form onSubmit={submit} className={cn("flex flex-col gap-5", bare ? "p-4 sm:p-6" : "rounded-2xl border border-border bg-card p-4 shadow-soft sm:p-6")}>
       <label className="flex flex-col gap-2">
         <span className="font-semibold">{L.titleLabel}</span>
         <input value={title} onChange={(e) => setTitle(e.target.value)} maxLength={TITLE_MAX} required placeholder={L.titlePh} className={field} />

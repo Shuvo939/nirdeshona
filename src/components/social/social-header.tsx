@@ -7,6 +7,7 @@ import { NavProgress } from "@/components/layout/nav-progress";
 import { SearchButton, SearchDialog } from "@/components/search/search-dialog";
 import { ThemeMenu } from "@/components/theme/theme";
 import Link from "@/components/ui/link";
+import { AskDialog } from "@/components/forum/ask-dialog";
 import type { Locale } from "@/lib/i18n/config";
 import { href } from "@/lib/utils";
 
@@ -62,6 +63,7 @@ export async function SocialHeader({ locale }: { locale: Locale }) {
       </header>
       <SocialTabBar locale={locale} labels={tabs} messages={t.messages.title} />
       <SearchDialog locale={locale} labels={searchLabels} quick={quickLinks} />
+      <AskDialog locale={locale} L={t.qa} loginLabel={t.nav.login} />
     </>
   );
 }
