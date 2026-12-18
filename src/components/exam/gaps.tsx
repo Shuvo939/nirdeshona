@@ -1,7 +1,13 @@
 "use client";
 
+import dynamic from "next/dynamic";
+
+import { Popover } from "@/components/ui/popover";
+
+const NoteText = dynamic(() => import("@/components/content/markdown").then((m) => m.Markdown), { ssr: false });
+
 import { ArrowDown, ArrowRight, ChevronDown, ChevronUp, GripVertical, X } from "lucide-react";
-import { createContext, useContext, useMemo, useState, type DragEvent, type ReactNode } from "react";
+import { createContext, useContext, useMemo, useRef, useState, type DragEvent, type ReactNode } from "react";
 
 import { MathText } from "@/components/content/math";
 import type { AnswerResponse, QuestionDisplay } from "@/lib/db/schema";
@@ -244,11 +250,13 @@ function PieceTray({ pieces, t }: { pieces: string[]; t: Labels }) {
 /** Result view: an "i" beside the gap; tapping it opens that gap's explanation and other right forms. */
 function GapNote({ n, label, note, also, t }: { n: number; label: string; note?: string; also?: string[]; t: Labels }) {
   const [open, setOpen] = useState(false);
+  const btn = useRef<HTMLButtonElement>(null);
   const extra = (also ?? []).filter(Boolean);
   if (!note?.trim() && !extra.length) return null;
   return (
-    <span className="relative inline-block align-baseline">
+    <span className="inline-block align-baseline">
       <button
+        ref={btn}
         type="button"
         onClick={() => setOpen((o) => !o)}
         aria-expanded={open}
@@ -257,19 +265,17 @@ function GapNote({ n, label, note, also, t }: { n: number; label: string; note?:
       >
         i
       </button>
-      {open && (
-        <span role="note" data-gap={n} className="absolute left-1/2 top-full z-20 mt-1.5 block w-[min(18rem,80vw)] -translate-x-1/2 rounded-2xl bg-card p-3 text-left text-[13px] leading-relaxed shadow-float ring-1 ring-border">
-          <span className="block text-xs font-semibold text-muted-foreground">
-            {t.explain} ({label})
-          </span>
-          {note?.trim() && <span className="mt-1 block whitespace-pre-wrap">{note}</span>}
-          {extra.length > 0 && (
-            <span className="mt-1.5 block text-xs">
-              <b>{t.alsoRight}:</b> {extra.join(", ")}
-            </span>
-          )}
+      <Popover open={open} onClose={() => setOpen(false)} anchor={btn} label={`${t.explain} (${label})`}>
+        <span data-gap={n} className="block text-xs font-semibold text-muted-foreground">
+          {t.explain} ({label})
         </span>
-      )}
+        {note?.trim() && <NoteText math className="prose-nd mt-1 text-[13px] [&_p]:my-1">{note}</NoteText>}
+        {extra.length > 0 && (
+          <span className="mt-1.5 block text-xs">
+            <b>{t.alsoRight}:</b> {extra.join(", ")}
+          </span>
+        )}
+      </Popover>
     </span>
   );
 }

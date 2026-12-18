@@ -1,6 +1,6 @@
 "use client";
 
-import { Plus, Trash2, X } from "lucide-react";
+import { Plus, TextCursorInput, Trash2, X } from "lucide-react";
 import { useRef, useState, type KeyboardEvent } from "react";
 
 import { gapLabel } from "@/lib/exam/blanks";
@@ -106,8 +106,8 @@ export function GapEditor({ L, lang, stem, gaps, mode, bank, caseSensitive, part
           apiRef={box}
           onGapClick={(n) => setActive(n - 1)}
           tools={
-            <button type="button" onMouseDown={(e) => e.preventDefault()} onClick={insert} className="mr-1 inline-flex h-9 shrink-0 items-center gap-1 rounded-full bg-primary px-3 text-xs font-semibold text-primary-foreground">
-              <Plus className="size-4" /> {L.addGap}
+            <button type="button" onMouseDown={(e) => e.preventDefault()} onClick={insert} title={L.addGap} aria-label={L.addGap} className="mr-0.5 grid size-9 shrink-0 place-items-center rounded-full bg-primary text-primary-foreground">
+              <TextCursorInput className="size-4" />
             </button>
           }
         />
@@ -178,10 +178,8 @@ export function GapEditor({ L, lang, stem, gaps, mode, bank, caseSensitive, part
       </div>
 
       <div className="flex flex-col gap-2 text-[15px]">
-        <label className="flex items-center gap-3">
-          <input type="checkbox" checked={partial} onChange={(e) => onChange({ partial: e.target.checked })} className="size-5 accent-current" />
-          {L.partial}
-        </label>
+        {/* Each blank has its own marks, so each right blank earns them (lib/grading/rules.ts). */}
+        <p className="text-sm text-muted-foreground">{L.partial}</p>
         <label className="flex items-center gap-3">
           <input type="checkbox" checked={caseSensitive} onChange={(e) => onChange({ caseSensitive: e.target.checked })} className="size-5 accent-current" />
           {L.caseSensitive}

@@ -5,10 +5,20 @@ import { Placeholder } from "@tiptap/extensions";
 import { EditorContent, NodeViewWrapper, ReactNodeViewRenderer, useEditor, useEditorState, type Editor, type JSONContent, type NodeViewProps } from "@tiptap/react";
 import {
   Bold,
+  Code,
+  CodeSquare,
   Columns3,
-  FlaskConical,
   Heading2,
   Heading3,
+  Heading4,
+  Heading5,
+  Heading6,
+  Link2,
+  ListChecks,
+  Minus,
+  Quote,
+  RemoveFormatting,
+  Unlink,
   ImagePlus,
   Italic,
   List,
@@ -16,6 +26,7 @@ import {
   Maximize2,
   Minimize2,
   Omega,
+  ChevronDown,
   Palette,
   Pilcrow,
   Redo2,
@@ -30,6 +41,7 @@ import dynamic from "next/dynamic";
 import { useEffect, useImperativeHandle, useRef, useState, type ReactNode } from "react";
 
 import { MathTex } from "@/components/content/math";
+import { Popover } from "@/components/ui/popover";
 import { gapLabel } from "@/lib/exam/blanks";
 import { colorClass, HIGHLIGHTS, TEXT_COLORS } from "@/lib/content/colors";
 import { QUICK_SYMBOLS } from "@/lib/math/templates";
@@ -43,11 +55,13 @@ const EquationDialog = dynamic(() => import("./equation-dialog").then((m) => m.E
 type Lang = "bn" | "en";
 const T = {
   bn: {
+    heading: "শিরোনাম", style: "লেখার ধরন", lists: "তালিকা", task: "চেকলিস্ট", quote: "উক্তি", code: "কোড", codeBlock: "কোড ব্লক", rule: "বিভাজক রেখা", link: "লিংক", urlPh: "লিংক পেস্ট করুন বা লিখুন", apply: "বসান", clear: "ফরম্যাট মুছুন",
     eq: "সমীকরণ", chem: "রসায়ন", sym: "প্রতীক", bold: "গাঢ়", italic: "বাঁকা", strike: "কেটে দেওয়া", color: "রং", none: "কোনোটি না", text: "সাধারণ লেখা", h2: "শিরোনাম", h3: "উপশিরোনাম",
     bullet: "বুলেট তালিকা", ordered: "নম্বর তালিকা", table: "টেবিল", image: "ছবি", undo: "আগের অবস্থা", redo: "আবার করুন", full: "বড় করে", small: "ছোট করুন",
     uploading: "ছবি যাচ্ছে…", failed: "ছবি যায়নি", rowAbove: "উপরে সারি", rowBelow: "নিচে সারি", colLeft: "বাঁয়ে কলাম", colRight: "ডানে কলাম", delRow: "সারি মুছুন", delCol: "কলাম মুছুন", delTable: "টেবিল মুছুন", header: "শিরোনাম সারি",
   },
   en: {
+    heading: "Heading", style: "Text style", lists: "Lists", task: "Checklist", quote: "Quote", code: "Code", codeBlock: "Code block", rule: "Divider", link: "Link", urlPh: "Paste or type a link", apply: "Apply", clear: "Clear formatting",
     eq: "Equation", chem: "Chemistry", sym: "Symbols", bold: "Bold", italic: "Italic", strike: "Strikethrough", color: "Colour", none: "None", text: "Text", h2: "Heading", h3: "Subheading",
     bullet: "Bulleted list", ordered: "Numbered list", table: "Table", image: "Image", undo: "Undo", redo: "Redo", full: "Full screen", small: "Exit full screen",
     uploading: "Uploading…", failed: "Upload failed", rowAbove: "Row above", rowBelow: "Row below", colLeft: "Column left", colRight: "Column right", delRow: "Delete row", delCol: "Delete column", delTable: "Delete table", header: "Header row",
@@ -162,6 +176,8 @@ export function LiveField({
   const [eq, setEq] = useState<EditMath | null>(null);
   const [sym, setSym] = useState(false);
   const [colors, setColors] = useState(false);
+  const [linking, setLinking] = useState(false);
+  const [url, setUrl] = useState("");
   const [full, setFull] = useState(false);
   const [busy, setBusy] = useState<string | null>(null);
   const file = useRef<HTMLInputElement>(null);
@@ -245,10 +261,14 @@ export function LiveField({
             bold: e.isActive("bold"),
             italic: e.isActive("italic"),
             strike: e.isActive("strike"),
-            h2: e.isActive("heading", { level: 2 }),
-            h3: e.isActive("heading", { level: 3 }),
+            h: ([2, 3, 4, 5, 6] as const).find((level) => e.isActive("heading", { level })) ?? 0,
             ul: e.isActive("bulletList"),
             ol: e.isActive("orderedList"),
+            task: e.isActive("taskList"),
+            quote: e.isActive("blockquote"),
+            code: e.isActive("code"),
+            codeBlock: e.isActive("codeBlock"),
+            link: e.isActive("link"),
             table: e.isActive("table"),
             undo: e.can().undo(),
             redo: e.can().redo(),
@@ -291,33 +311,71 @@ export function LiveField({
       {label}
       <div className={cn("flex min-w-0 flex-col rounded-2xl bg-muted ring-1 ring-transparent transition focus-within:bg-card focus-within:ring-foreground/20", invalid && "ring-2 ring-danger", full && "flex-1")}>
         {!compact && (
-          <div className="no-scrollbar flex items-center gap-0.5 overflow-x-auto border-b border-border/60 px-1.5 py-1">
-            {tools}
-            <button type="button" onMouseDown={keep} onClick={() => openEq(false)} title={t.eq} className="inline-flex h-9 shrink-0 items-center gap-1 rounded-full bg-foreground px-3 text-xs font-semibold text-background">
-              <Sigma className="size-4" /> {t.eq}
-            </button>
-            <Tool title={t.chem} onClick={() => openEq(true)}><FlaskConical className="size-4" /></Tool>
-            <Tool title={t.sym} on={sym} onClick={() => setSym((x) => !x)}><Omega className="size-4" /></Tool>
-            <Sep />
-            <Tool title={t.undo} disabled={!st?.undo} onClick={() => c().undo().run()}><Undo2 className="size-4" /></Tool>
-            <Tool title={t.redo} disabled={!st?.redo} onClick={() => c().redo().run()}><Redo2 className="size-4" /></Tool>
-            <Sep />
-            <Tool title={t.bold} on={st?.bold} onClick={() => c().toggleBold().run()}><Bold className="size-4" /></Tool>
-            <Tool title={t.italic} on={st?.italic} onClick={() => c().toggleItalic().run()}><Italic className="size-4" /></Tool>
-            <Tool title={t.strike} on={st?.strike} onClick={() => c().toggleStrike().run()}><Strikethrough className="size-4" /></Tool>
-            <Tool title={t.color} on={colors || !!st?.color} onClick={() => setColors((x) => !x)}><Palette className="size-4" /></Tool>
-            <Sep />
-            <Tool title={t.text} onClick={() => c().setParagraph().run()}><Pilcrow className="size-4" /></Tool>
-            <Tool title={t.h2} on={st?.h2} onClick={() => c().toggleHeading({ level: 2 }).run()}><Heading2 className="size-4" /></Tool>
-            <Tool title={t.h3} on={st?.h3} onClick={() => c().toggleHeading({ level: 3 }).run()}><Heading3 className="size-4" /></Tool>
-            <Tool title={t.bullet} on={st?.ul} onClick={() => c().toggleBulletList().run()}><List className="size-4" /></Tool>
-            <Tool title={t.ordered} on={st?.ol} onClick={() => c().toggleOrderedList().run()}><ListOrdered className="size-4" /></Tool>
-            <Tool title={t.table} on={st?.table} onClick={() => (st?.table ? null : c().insertTable({ rows: 3, cols: 3, withHeaderRow: true }).run())}><Table2 className="size-4" /></Tool>
-            {images && <Tool title={t.image} onClick={() => file.current?.click()}><ImagePlus className="size-4" /></Tool>}
-            <span className="ml-auto pl-1">
+          // Undo/redo fixed at the left, full screen at the right; everything between scrolls.
+          <div className="flex items-center border-b border-border/60 px-1 py-1">
+            <div className="flex shrink-0 items-center gap-0.5 border-r border-border/60 pr-1">
+              <Tool title={t.undo} disabled={!st?.undo} onClick={() => c().undo().run()}><Undo2 className="size-4" /></Tool>
+              <Tool title={t.redo} disabled={!st?.redo} onClick={() => c().redo().run()}><Redo2 className="size-4" /></Tool>
+            </div>
+            <div className="no-scrollbar flex min-w-0 flex-1 items-center gap-0.5 overflow-x-auto px-1">
+              {tools}
+              <button type="button" onMouseDown={keep} onClick={() => openEq(false)} title={t.eq} aria-label={t.eq} className="grid size-9 shrink-0 place-items-center rounded-full bg-foreground text-background">
+                <Sigma className="size-4" />
+              </button>
+              <Tool title={t.sym} on={sym} onClick={() => setSym((x) => !x)}><Omega className="size-4" /></Tool>
+              <Sep />
+              <Tool title={t.bold} on={st?.bold} onClick={() => c().toggleBold().run()}><Bold className="size-4" /></Tool>
+              <Tool title={t.italic} on={st?.italic} onClick={() => c().toggleItalic().run()}><Italic className="size-4" /></Tool>
+              <Tool title={t.strike} on={st?.strike} onClick={() => c().toggleStrike().run()}><Strikethrough className="size-4" /></Tool>
+              <Tool title={t.color} on={colors || !!st?.color} onClick={() => setColors((x) => !x)}><Palette className="size-4" /></Tool>
+              <Tool title={t.link} on={linking || !!st?.link} onClick={() => (st?.link ? c().unsetLink().run() : (setUrl(""), setLinking(true)))}>{st?.link ? <Unlink className="size-4" /> : <Link2 className="size-4" />}</Tool>
+              <Sep />
+              <Menu icon={st?.h ? HEADS[st.h - 2].icon : Pilcrow} label={t.style} on={!!st?.h}>
+                {(close) => (
+                  <>
+                    <MenuItem icon={Pilcrow} label={t.text} on={!st?.h} onClick={() => (c().setParagraph().run(), close())} />
+                    {HEADS.map((h) => (
+                      <MenuItem key={h.level} icon={h.icon} label={`${t.heading} ${h.level.toLocaleString(lang === "bn" ? "bn-BD" : "en-US")}`} on={st?.h === h.level} onClick={() => (c().toggleHeading({ level: h.level }).run(), close())} />
+                    ))}
+                  </>
+                )}
+              </Menu>
+              <Menu icon={st?.ol ? ListOrdered : st?.task ? ListChecks : List} label={t.lists} on={!!(st?.ul || st?.ol || st?.task)}>
+                {(close) => (
+                  <>
+                    <MenuItem icon={List} label={t.bullet} on={st?.ul} onClick={() => (c().toggleBulletList().run(), close())} />
+                    <MenuItem icon={ListOrdered} label={t.ordered} on={st?.ol} onClick={() => (c().toggleOrderedList().run(), close())} />
+                    <MenuItem icon={ListChecks} label={t.task} on={st?.task} onClick={() => (c().toggleTaskList().run(), close())} />
+                  </>
+                )}
+              </Menu>
+              <Tool title={t.quote} on={st?.quote} onClick={() => c().toggleBlockquote().run()}><Quote className="size-4" /></Tool>
+              <Tool title={t.code} on={st?.code} onClick={() => c().toggleCode().run()}><Code className="size-4" /></Tool>
+              <Tool title={t.codeBlock} on={st?.codeBlock} onClick={() => c().toggleCodeBlock().run()}><CodeSquare className="size-4" /></Tool>
+              <Tool title={t.rule} onClick={() => c().setHorizontalRule().run()}><Minus className="size-4" /></Tool>
+              <Tool title={t.table} on={st?.table} onClick={() => (st?.table ? null : c().insertTable({ rows: 3, cols: 3, withHeaderRow: true }).run())}><Table2 className="size-4" /></Tool>
+              {images && <Tool title={t.image} onClick={() => file.current?.click()}><ImagePlus className="size-4" /></Tool>}
+              <Tool title={t.clear} onClick={() => c().unsetAllMarks().clearNodes().run()}><RemoveFormatting className="size-4" /></Tool>
+            </div>
+            <div className="shrink-0 border-l border-border/60 pl-1">
               <Tool title={full ? t.small : t.full} onClick={() => setFull((x) => !x)}>{full ? <Minimize2 className="size-4" /> : <Maximize2 className="size-4" />}</Tool>
-            </span>
+            </div>
           </div>
+        )}
+        {linking && !compact && (
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              const u = url.trim();
+              if (u) c().extendMarkRange("link").setLink({ href: /^(https?:|mailto:|\/)/.test(u) ? u : `https://${u}` }).run();
+              setLinking(false);
+            }}
+            className="flex items-center gap-2 border-b border-border/60 px-2 py-1.5"
+          >
+            <Link2 className="size-4 shrink-0 text-muted-foreground" />
+            <input autoFocus value={url} onChange={(e) => setUrl(e.target.value)} placeholder={t.urlPh} className="h-9 min-w-0 flex-1 rounded-lg bg-card px-2 text-sm outline-none" />
+            <button className="h-9 shrink-0 rounded-full bg-foreground px-3 text-xs font-semibold text-background">{t.apply}</button>
+          </form>
         )}
         {/* Inside a table: rows and columns, one tap each. */}
         {!compact && st?.table && (
@@ -404,6 +462,51 @@ function Swatch({ label, on, className, onClick, children }: { label: string; on
   return (
     <button type="button" title={label} aria-label={label} onMouseDown={keep} onClick={onClick} className={cn("grid size-8 place-items-center rounded-lg border bg-card text-sm font-bold transition hover:scale-105", on ? "border-primary" : "border-border", className)}>
       {children}
+    </button>
+  );
+}
+
+const HEADS = [
+  { level: 2, icon: Heading2 },
+  { level: 3, icon: Heading3 },
+  { level: 4, icon: Heading4 },
+  { level: 5, icon: Heading5 },
+  { level: 6, icon: Heading6 },
+] as const;
+
+/** A toolbar button that opens a small list (text style, lists); closes on a tap anywhere else. */
+function Menu({ icon: Icon, label, on, children }: { icon: React.ComponentType<{ className?: string }>; label: string; on?: boolean; children: (close: () => void) => ReactNode }) {
+  const [open, setOpen] = useState(false);
+  const btn = useRef<HTMLButtonElement>(null);
+  return (
+    <>
+      <button
+        ref={btn}
+        type="button"
+        title={label}
+        aria-label={label}
+        aria-haspopup="menu"
+        aria-expanded={open}
+        onMouseDown={keep}
+        onClick={() => setOpen((o) => !o)}
+        className={cn("inline-flex h-9 shrink-0 items-center gap-0.5 rounded-full px-2 text-muted-foreground transition hover:bg-card hover:text-foreground", (on || open) && "bg-card text-foreground shadow-soft")}
+      >
+        <Icon className="size-4" />
+        <ChevronDown className="size-3 opacity-60" />
+      </button>
+      <Popover open={open} onClose={() => setOpen(false)} anchor={btn} width={208} className="p-1.5">
+        <div role="menu" onMouseDown={keep} className="flex flex-col">
+          {children(() => setOpen(false))}
+        </div>
+      </Popover>
+    </>
+  );
+}
+
+function MenuItem({ icon: Icon, label, on, onClick }: { icon: React.ComponentType<{ className?: string }>; label: string; on?: boolean; onClick: () => void }) {
+  return (
+    <button type="button" role="menuitem" onMouseDown={keep} onClick={onClick} className={cn("flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-left text-sm hover:bg-muted", on && "bg-muted font-semibold")}>
+      <Icon className="size-4 shrink-0" /> {label}
     </button>
   );
 }

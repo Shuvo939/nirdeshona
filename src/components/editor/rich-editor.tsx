@@ -552,12 +552,14 @@ export default function RichEditor({ name, defaultValue = "", folder = "articles
         if (ed) void upload(ed, files);
       }} />
 
-      {/* Toolbar: stays in view while writing. The middle scrolls sideways (wheel works too); the right end stays put. */}
+      {/* Toolbar: stays in view while writing. The middle scrolls sideways (wheel works too); both ends stay put. */}
       <div className={cn("sticky z-10 flex items-center rounded-t-2xl border-b border-border bg-muted/80 backdrop-blur", full ? "top-0 rounded-none" : "top-16 lg:top-[4.5rem]")}>
-        <div ref={bar} className="nd-scroll-x flex min-w-0 flex-1 items-center gap-0.5 overflow-x-auto p-1.5">
+        {/* Undo and redo stay at the left edge; the rest scrolls. */}
+        <div className="flex shrink-0 items-center gap-0.5 border-r border-border p-1.5">
           <Btn icon={Undo2} label={t.undo} onClick={() => ed?.chain().focus().undo().run()} disabled={source || !st?.canUndo} />
           <Btn icon={Redo2} label={t.redo} onClick={() => ed?.chain().focus().redo().run()} disabled={source || !st?.canRedo} />
-          <Sep />
+        </div>
+        <div ref={bar} className="nd-scroll-x flex min-w-0 flex-1 items-center gap-0.5 overflow-x-auto p-1.5">
           <Drop icon={HEADINGS.find((h) => h.level === st?.level)?.icon ?? Pilcrow} label={t.style} active={!!st?.level} disabled={source || !ed}>
             {(close) => (
               <>

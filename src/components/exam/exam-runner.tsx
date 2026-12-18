@@ -25,6 +25,7 @@ import type { Dict } from "@/lib/i18n/dict";
 import { MathText } from "@/components/content/math";
 import { Overlay } from "@/components/ui/sheet";
 import { optionLetter, qLang, tfText } from "@/lib/exam/labels";
+import { gapCount } from "@/lib/exam/blanks";
 import { GapArea, hasGapArea, OrderList } from "./gaps";
 import { cn } from "@/lib/utils";
 
@@ -383,7 +384,10 @@ export function ExamRunner(p: Props) {
 
   const left = Math.max(0, Math.floor((deadline - now) / 1000));
   const clock = formatNumber(formatDuration(left * 1000), locale);
-  const answeredIds = useMemo(() => new Set(p.questions.filter((x) => hasAnswer(answers[x.id])).map((x) => x.id)), [p.questions, answers]);
+  // A question with several blanks counts as answered only when every blank is filled; partly filled ones are shown apart.
+  const fill = useMemo(() => new Map(p.questions.map((x) => [x.id, filled(x, answers[x.id])])), [p.questions, answers]);
+  const answeredIds = useMemo(() => new Set(p.questions.filter((x) => fill.get(x.id) === "all").map((x) => x.id)), [p.questions, fill]);
+  const partIds = p.questions.filter((x) => fill.get(x.id) === "part").map((x) => x.id);
   const flaggedIds = p.questions.filter((x) => flags[x.id]).map((x) => x.id);
   const unanswered = p.questions.map((x, i) => (answeredIds.has(x.id) ? -1 : i)).filter((i) => i >= 0);
   const progress = Math.round((answeredIds.size / Math.max(total, 1)) * 100);
@@ -477,6 +481,7 @@ export function ExamRunner(p: Props) {
       <div className="grid grid-cols-6 gap-1.5 sm:grid-cols-8 lg:grid-cols-5">
         {p.questions.map((x, i) => {
           const done = answeredIds.has(x.id);
+          const part = fill.get(x.id) === "part";
           const flagged = !!flags[x.id];
           return (
             <button
@@ -487,7 +492,7 @@ export function ExamRunner(p: Props) {
               aria-current={i === current ? "step" : undefined}
               className={cn(
                 "relative grid h-10 place-items-center rounded-xl border text-sm font-semibold tabular-nums transition",
-                done ? "border-primary bg-primary text-primary-foreground" : "border-border bg-card",
+                done ? "border-primary bg-primary text-primary-foreground" : part ? "border-primary bg-[linear-gradient(135deg,var(--primary)_50%,var(--card)_50%)] text-foreground" : "border-border bg-card",
                 i === current && "ring-2 ring-accent ring-offset-2 ring-offset-card",
               )}
             >
@@ -502,8 +507,13 @@ export function ExamRunner(p: Props) {
           <span className="size-3 rounded bg-primary" /> {t.answeredLabel} ({formatNumber(answeredIds.size, locale)})
         </li>
         <li className="flex items-center gap-1.5">
-          <span className="size-3 rounded border border-border bg-card" /> {t.notAnswered} ({formatNumber(total - answeredIds.size, locale)})
+          <span className="size-3 rounded border border-border bg-card" /> {t.notAnswered} ({formatNumber(total - answeredIds.size - partIds.length, locale)})
         </li>
+        {partIds.length > 0 && (
+          <li className="flex items-center gap-1.5">
+            <span className="size-3 rounded border border-primary bg-[linear-gradient(135deg,var(--primary)_50%,var(--card)_50%)]" /> {t.partlyAnswered} ({formatNumber(partIds.length, locale)})
+          </li>
+        )}
         <li className="flex items-center gap-1.5">
           <span className="size-3 rounded-full bg-warning" /> {t.flagged} ({formatNumber(flaggedIds.length, locale)})
         </li>
@@ -701,6 +711,17 @@ function subscribeOnline(cb: () => void) {
     window.removeEventListener("online", cb);
     window.removeEventListener("offline", cb);
   };
+}
+
+/** "all", "part" (some blanks filled) or "none". */
+function filled(q: Q, r: AnswerResponse | null | undefined): "all" | "part" | "none" {
+  if (!hasAnswer(r)) return "none";
+  if (r && "blanks" in r) {
+    const need = Math.max(1, gapCount(q.stem, q.display));
+    const got = r.blanks.slice(0, need).filter((b) => b.trim() !== "").length;
+    return got >= need ? "all" : "part";
+  }
+  return "all";
 }
 
 function hasAnswer(r: AnswerResponse | null | undefined): boolean {

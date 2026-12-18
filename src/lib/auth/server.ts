@@ -185,6 +185,10 @@ function createAuth() {
             const fresh = await rememberDevice(session.userId, session.userAgent).catch(() => false);
             if (fresh && prev?.last && prev.role !== "student") await newSignInEmail(prev, session.userAgent).catch(() => {});
             if (viaCode) await db.update(schema.sessions).set({ twoFactorVerifiedAt: new Date() }).where(eq(schema.sessions.id, session.id)).catch(() => {});
+            // The same device signing in again replaces its old session instead of adding one more.
+            const { retireReplacedSessions } = await import("@/lib/account/security");
+            const { sessionTokenFrom } = await import("@/lib/auth/session-token");
+            await retireReplacedSessions(session, sessionTokenFrom(ctx?.request?.headers.get("cookie") ?? ctx?.headers?.get("cookie"))).catch(() => {});
           },
         },
       },

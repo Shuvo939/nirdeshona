@@ -207,7 +207,7 @@ export function listQuotes(locale: Locale, categoryId?: string) {
 
 /* ---------------------------------------------------------------- exams */
 
-export type ExamFilter = { levelId?: string; subjectId?: string; mode?: "live" | "practice"; q?: string };
+export type ExamFilter = { levelId?: string; levelIds?: string[]; subjectId?: string; mode?: "live" | "practice"; q?: string };
 
 export function listOpenExams(locale: Locale, f: ExamFilter = {}) {
   return safe([] as Awaited<ReturnType<typeof examListQuery>>, () => examListQuery(locale, f));
@@ -235,6 +235,7 @@ function examListQuery(locale: Locale, f: ExamFilter = {}) {
         eq(exams.custom, false),
         isNull(exams.joinCode), // institution quizzes are unlisted
         f.levelId ? eq(exams.levelId, f.levelId) : undefined,
+        f.levelIds?.length ? inArray(exams.levelId, f.levelIds) : undefined,
         f.subjectId ? eq(exams.subjectId, f.subjectId) : undefined,
         f.mode ? eq(exams.mode, f.mode) : undefined,
         f.q ? sql`(${exams.title} ilike ${"%" + f.q.replace(/[%_\\]/g, "") + "%"} or ${exams.description} ilike ${"%" + f.q.replace(/[%_\\]/g, "") + "%"})` : undefined,
@@ -244,6 +245,17 @@ function examListQuery(locale: Locale, f: ExamFilter = {}) {
     .orderBy(desc(sql`${exams.locale} = ${locale}`), desc(exams.mode), asc(exams.startsAt), desc(exams.createdAt))
     .limit(120);
 }
+
+/** Every visible level with its parent (family → exam), for the class and sub-class menus on /exams. */
+export const levelTree = cache(() =>
+  safe([] as { id: string; parentId: string | null; slug: string; nameBn: string; nameEn: string }[], () =>
+    db
+      .select({ id: levels.id, parentId: levels.parentId, slug: levels.slug, nameBn: levels.nameBn, nameEn: levels.nameEn })
+      .from(levels)
+      .where(eq(levels.hidden, false))
+      .orderBy(asc(levels.sort), asc(levels.nameBn)),
+  ),
+);
 
 /** Levels and subjects that have open public exams (for the filter chips). */
 export function examFacets() {
