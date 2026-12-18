@@ -6,6 +6,7 @@ import { z } from "zod";
 
 import { addNode } from "@/lib/syllabus";
 import { logActivity } from "@/lib/audit";
+import { examCapacity, instructorsPublishQuestions, questionCapacity } from "@/lib/auth/capacity";
 import { canEditExam, canEditQuestion, NOT_YOURS } from "@/lib/auth/ownership";
 import { actionUser, fieldErrors, type ActionState } from "@/lib/auth/action";
 import { db } from "@/lib/db";
@@ -234,6 +235,10 @@ export async function saveQuestion(payload: QuestionPayload, force = false): Pro
   if (!parsed.success) return { fieldErrors: fieldErrors(parsed.error.issues) };
   const q = parsed.data;
   if (q.id && !(await canEditQuestion(user, q.id))) return { error: NOT_YOURS };
+  // Role capacities: may write, how many a day, and whether it goes live or waits for review.
+  const qc = await questionCapacity(user, { creating: !q.id, status: q.status });
+  if ("error" in qc) return { error: qc.error };
+  q.status = qc.status as typeof q.status;
   if (!force) {
     const optionTexts = q.options.map((o) => o.text);
     const [stored] = q.id ? await db.select({ h: questions.textHash }).from(questions).where(eq(questions.id, q.id)) : [];
@@ -335,6 +340,8 @@ export async function saveExam(_p: ActionState, form: FormData): Promise<ActionS
   if (!parsed.success) return { fieldErrors: fieldErrors(parsed.error.issues) };
   const { id: given, slug: rawSlug, ...e } = parsed.data;
   if (given && !(await canEditExam(user, given))) return { error: NOT_YOURS };
+  const cap = await examCapacity(user, { creating: !given, live: e.mode === "live" });
+  if (cap) return { error: cap };
   const slug = slugify(rawSlug || e.title);
   const [clash] = await db.select({ id: exams.id }).from(exams).where(eq(exams.slug, slug));
   if (clash && clash.id !== given) return { fieldErrors: { slug: "Another exam uses this slug" } };
@@ -616,6 +623,8 @@ async function markDuplicateRows(results: CsvResult[]): Promise<CsvResult[]> {
 /** Validates the CSV; with commit=true also saves the valid rows (invalid rows are skipped and reported). */
 export async function importQuestions(csv: string, defaults: z.input<typeof ImportDefaults>, commit: boolean): Promise<ImportPreview> {
   const user = await actionUser("teacher");
+  // CSV import is a platform tool (instructors write questions one by one, within their capacity).
+  if (user.instructorOnly) return { error: NOT_YOURS, rows: [] };
   if (csv.length > 2_000_000) return { error: "File is too large (max 2 MB).", rows: [] };
   const d = ImportDefaults.safeParse(defaults);
   if (!d.success) return { error: "Invalid defaults", rows: [] };
@@ -657,6 +666,7 @@ export async function bulkQuestions(ids: string[], op: "active" | "draft" | "rev
     return { ok: true, error: retired ? `${retired} used in exams — retired instead of deleted.` : undefined };
   }
   if (op !== "active" && op !== "draft" && op !== "review" && op !== "rejected" && op !== "retired") return { error: "invalid" };
+  if (op === "active" && !(await instructorsPublishQuestions(user))) op = "review";
   // Parts follow their parent's status.
   await db.update(questions).set({ status: op, updatedAt: new Date() }).where(inArray(questions.id, valid));
   await db.update(questions).set({ status: op, updatedAt: new Date() }).where(inArray(questions.parentId, valid));

@@ -11,7 +11,8 @@ export default async function SettingsAdmin({ params }: PageProps<"/[lang]/admin
   if (!isLocale(lang)) notFound();
   await requireRole(lang, "super_admin");
   const values = await getSettings();
-  const rows: SettingRow[] = SETTING_KEYS.map((key) => ({ key, ...SETTINGS[key], value: values[key] }));
+  // Role capacities have their own page (Roles & capacities).
+  const rows: SettingRow[] = SETTING_KEYS.filter((key) => !SETTINGS[key].role).map((key) => ({ key, ...SETTINGS[key], value: values[key] }));
   return (
     <>
       <AdminHeader

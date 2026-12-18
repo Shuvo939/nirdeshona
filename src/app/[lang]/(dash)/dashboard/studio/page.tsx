@@ -100,11 +100,14 @@ export default async function StudioPage({ params }: PageProps<"/[lang]/dashboar
               <Action href={href(lang, "/dashboard/studio/exams/new")} icon={<Plus className="size-4" />} primary>
                 {S.newExam}
               </Action>
-              <Action href={`${consoleBase}/questions/new`} icon={<Plus className="size-4" />}>
+              <Action href={href(lang, "/dashboard/studio/questions/new")} icon={<Plus className="size-4" />}>
                 {S.newQuestion}
               </Action>
               <Action href={`${consoleBase}/courses/new`} icon={<Plus className="size-4" />}>
                 {S.newCourse}
+              </Action>
+              <Action href={href(lang, "/dashboard/studio/questions")} icon={<ListChecks className="size-4" />}>
+                {t.studio.q.myQuestions}
               </Action>
               <Action href={`${consoleBase}/review`} icon={<ClipboardCheck className="size-4" />}>
                 {S.review}

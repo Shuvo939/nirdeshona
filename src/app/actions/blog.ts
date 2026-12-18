@@ -15,6 +15,7 @@ import { db } from "@/lib/db";
 import { joinFields, screenFor } from "@/lib/moderation";
 import { trashItem } from "@/lib/trash";
 import { articles, media, userRoles, users, writerApplications } from "@/lib/db/schema";
+import { postCapacity } from "@/lib/auth/capacity";
 import { rateLimited } from "@/lib/edge";
 import { readingMinutes, slugify } from "@/lib/slug";
 
@@ -141,6 +142,11 @@ export async function saveBlogPost(_p: ActionState, form: FormData): Promise<Act
 
   const was = existing?.article.status ?? "draft";
   const status = d.intent === "submit" ? statusOnSubmit(writer) : was;
+  // Role capacity: how many posts a writer may send for review a day (Roles & capacities).
+  if (d.intent === "submit" && status === "review" && was !== "review") {
+    const cap = await postCapacity(user.id, roleAtLeast(user.role, "editor"));
+    if (cap) return { error: cap };
+  }
   const now = new Date();
 
   // Slug follows the title until the post is first published; then the URL stays put.

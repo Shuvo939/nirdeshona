@@ -22,7 +22,11 @@ export type UserFilter = { q?: string; role?: string; status: UserStatus; sort: 
 function where(f: Omit<UserFilter, "page" | "sort">): SQL | undefined {
   const w: SQL[] = [];
   if (f.q) w.push(or(ilike(users.name, like(f.q)), ilike(users.email, like(f.q)), eq(users.id, f.q))!);
-  if (f.role) w.push(eq(users.role, f.role as "student"));
+  // "member:<role>": people with that member role (grants, writer approval, a verified tutor profile).
+  if (f.role === "member:teacher") w.push(sql`exists (select 1 from user_roles ur where ur.user_id = "users"."id" and ur.role = 'teacher')`);
+  else if (f.role === "member:writer") w.push(sql`("users"."writer_since" is not null or exists (select 1 from user_roles ur where ur.user_id = "users"."id" and ur.role = 'writer'))`);
+  else if (f.role === "member:tutor") w.push(sql`exists (select 1 from tutor_profiles tp where tp.user_id = "users"."id" and tp.status = 'verified')`);
+  else if (f.role) w.push(eq(users.role, f.role as "student"));
   switch (f.status) {
     case "active":
       w.push(gt(users.lastSignInAt, daysAgo(7)));
@@ -239,4 +243,20 @@ export async function memberRolesFor(userId: string): Promise<string[]> {
   if (tutor[0]?.status === "verified") out.add("tutor");
   else out.delete("tutor");
   return [...out];
+}
+
+/** People per member role, for Roles & capacities. */
+export async function memberRoleCounts() {
+  const [r] = await db.execute<{ teacher: number; writer: number; tutor: number }>(sql`
+    select
+      (select count(*)::int from user_roles where role = 'teacher') as teacher,
+      (select count(*)::int from users u where u.writer_since is not null or exists (select 1 from user_roles ur where ur.user_id = u.id and ur.role = 'writer')) as writer,
+      (select count(*)::int from tutor_profiles where status = 'verified') as tutor`);
+  return { teacher: Number(r?.teacher ?? 0), writer: Number(r?.writer ?? 0), tutor: Number(r?.tutor ?? 0) };
+}
+
+/** People per staff level. */
+export async function staffLevelCounts() {
+  const rows = await db.select({ role: users.role, n: sql<number>`count(*)::int` }).from(users).groupBy(users.role);
+  return Object.fromEntries(rows.map((r) => [r.role, Number(r.n)])) as Record<string, number>;
 }

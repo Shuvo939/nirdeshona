@@ -367,7 +367,7 @@ export function ChatDock({ locale, L, agent, children }: { locale: Locale; L: L;
   // Sathi's bubble stacks above the chat heads instead of on top of them (SathiDock reads this).
   const [headMoved, setHeadMoved] = useState(false);
   // One spot on screen whatever the number (one bubble, or the group); a dragged single bubble frees the corner.
-  const headsOnScreen = user && !onPage && !quiet && !sheetUp && prefs.chatHeads && heads.length > 0 && !(heads.length === 1 && headMoved) ? 1 : 0;
+  const headsOnScreen = user && !onPage && !quiet && !sheetUp && prefs.chatHeads && heads.length > 0 && !headMoved ? 1 : 0;
   useEffect(() => {
     document.documentElement.dataset.heads = String(headsOnScreen);
     window.dispatchEvent(new CustomEvent("nd:heads", { detail: headsOnScreen }));
@@ -495,6 +495,7 @@ export function ChatDock({ locale, L, agent, children }: { locale: Locale; L: L;
                 onClose={remove}
                 onCloseAll={() => setWins((v) => v.filter((x) => !x.min))}
                 onSeeAll={openList}
+                onMoved={setHeadMoved}
               />
             ))}
         </>
@@ -537,15 +538,14 @@ const EDGE = () => (window.innerWidth < 768 ? 12 : 20);
 const BOTTOM = () => (window.innerWidth < 768 ? 76 : 24);
 
 /**
- * One chat open as a bubble: drag it anywhere (it settles on the nearer side), drop it on the X at
- * the bottom to close the chat, tap to open. Same feel as Sathi's bubble.
+ * Drag a chat bubble anywhere (it settles on the nearer side and remembers the spot for this tab),
+ * drop it on the X at the bottom to close, tap to open. One bubble or the group: the same feel.
  */
-function SingleHead({ w, locale, L, onOpen, onClose, onMoved }: { w: Win; locale: Locale; L: L; onOpen: () => void; onClose: () => void; onMoved: (moved: boolean) => void }) {
+function useHeadDrag({ onTap, onDrop, onMoved }: { onTap: () => void; onDrop: () => void; onMoved: (moved: boolean) => void }) {
   const [pos, setPos] = useState<{ x: number; y: number } | null>(null);
   const [drag, setDrag] = useState(false);
   const [overX, setOverX] = useState(false);
   const d = useRef<{ dx: number; dy: number; sx: number; sy: number; moved: boolean } | null>(null);
-  const name = w.name ?? "…";
 
   useEffect(() => {
     try {
@@ -554,25 +554,80 @@ function SingleHead({ w, locale, L, onOpen, onClose, onMoved }: { w: Win; locale
     } catch {}
   }, []);
   useEffect(() => onMoved(!!pos), [pos, onMoved]);
+  // Keep it on screen when the window is resized or the phone rotates.
+  useEffect(() => {
+    const on = () => setPos((p) => (p ? clampHead(p) : p));
+    window.addEventListener("resize", on);
+    return () => window.removeEventListener("resize", on);
+  }, []);
 
-  const closeZone = (x: number, y: number) => {
-    const cx = window.innerWidth / 2;
-    const cy = window.innerHeight - 70;
-    return Math.hypot(x + HEAD / 2 - cx, y + HEAD / 2 - cy) < 70;
+  const closeZone = (x: number, y: number) => Math.hypot(x + HEAD / 2 - window.innerWidth / 2, y + HEAD / 2 - (window.innerHeight - 70)) < 70;
+  const handlers = {
+    onPointerDown: (e: React.PointerEvent<HTMLElement>) => {
+      const r = e.currentTarget.getBoundingClientRect();
+      d.current = { dx: e.clientX - r.left, dy: e.clientY - r.top, sx: e.clientX, sy: e.clientY, moved: false };
+      e.currentTarget.setPointerCapture(e.pointerId);
+    },
+    onPointerMove: (e: React.PointerEvent<HTMLElement>) => {
+      const g = d.current;
+      if (!g) return;
+      if (!g.moved && Math.hypot(e.clientX - g.sx, e.clientY - g.sy) < 6) return;
+      g.moved = true;
+      setDrag(true);
+      const p = { x: e.clientX - g.dx, y: e.clientY - g.dy };
+      setPos(p);
+      setOverX(closeZone(p.x, p.y));
+    },
+    onPointerUp: (e: React.PointerEvent<HTMLElement>) => {
+      const g = d.current;
+      d.current = null;
+      setDrag(false);
+      if (!g?.moved) return onTap();
+      const p = { x: e.clientX - g.dx, y: e.clientY - g.dy };
+      if (closeZone(p.x, p.y)) {
+        setOverX(false);
+        setPos(null);
+        try {
+          sessionStorage.removeItem(POS);
+        } catch {}
+        return onDrop();
+      }
+      const settled = clampHead({ x: p.x + HEAD / 2 < window.innerWidth / 2 ? EDGE() : window.innerWidth - HEAD - EDGE(), y: p.y });
+      setPos(settled);
+      try {
+        sessionStorage.setItem(POS, JSON.stringify(settled));
+      } catch {}
+    },
+    onPointerCancel: () => {
+      d.current = null;
+      setDrag(false);
+    },
   };
+  return { pos, drag, overX, handlers };
+}
+
+/** The X the bubble is dropped on to close it, shown while dragging. */
+function DropZone({ over }: { over: boolean }) {
+  return (
+    <span aria-hidden className={cn("fixed bottom-10 left-1/2 z-[47] grid size-14 -translate-x-1/2 place-items-center rounded-full border-2 text-white shadow-float transition", over ? "scale-125 border-white bg-danger" : "border-white/70 bg-foreground/70")}>
+      <X className="size-6" />
+    </span>
+  );
+}
+
+const CORNER = "bottom-[calc(4.75rem+env(safe-area-inset-bottom))] right-3 md:bottom-6 md:right-5";
+
+/** One chat open as a bubble: drag, drop on the X to close, tap to open. */
+function SingleHead({ w, locale, L, onOpen, onClose, onMoved }: { w: Win; locale: Locale; L: L; onOpen: () => void; onClose: () => void; onMoved: (moved: boolean) => void }) {
+  const { pos, drag, overX, handlers } = useHeadDrag({ onTap: onOpen, onDrop: onClose, onMoved });
+  const name = w.name ?? "…";
+  const left = !!pos && pos.x < window.innerWidth / 2;
   return (
     <>
-      {drag && (
-        <span aria-hidden className={cn("fixed bottom-10 left-1/2 z-[47] grid size-14 -translate-x-1/2 place-items-center rounded-full border-2 text-white shadow-float transition", overX ? "scale-125 border-white bg-danger" : "border-white/70 bg-foreground/70")}>
-          <X className="size-6" />
-        </span>
-      )}
-      <div
-        className={cn("group fixed z-[47] flex items-center gap-2", !pos && "bottom-[calc(4.75rem+env(safe-area-inset-bottom))] right-3 md:bottom-6 md:right-5", !drag && pos && "transition-[left,top] duration-200")}
-        style={pos ? { left: pos.x, top: pos.y } : undefined}
-      >
+      {drag && <DropZone over={overX} />}
+      <div className={cn("group fixed z-[47] flex items-center gap-2", !pos && CORNER, !drag && pos && "transition-[left,top] duration-200")} style={pos ? { left: pos.x, top: pos.y } : undefined}>
         {w.preview && !drag && (
-          <button type="button" onClick={onOpen} className="animate-pop-in absolute right-full mr-2 w-max max-w-[min(15rem,calc(100vw-6rem))] rounded-2xl rounded-br-md border border-border bg-card px-3 py-2 text-left text-sm shadow-float">
+          <button type="button" onClick={onOpen} className={cn("animate-pop-in absolute w-max max-w-[min(15rem,calc(100vw-6rem))] rounded-2xl border border-border bg-card px-3 py-2 text-left text-sm shadow-float", left ? "left-full ml-2 rounded-bl-md" : "right-full mr-2 rounded-br-md")}>
             <span className="block truncate text-xs font-semibold">{name}</span>
             <span className="line-clamp-2 text-muted-foreground">{w.preview}</span>
           </button>
@@ -583,43 +638,7 @@ function SingleHead({ w, locale, L, onOpen, onClose, onMoved }: { w: Win; locale
           aria-label={w.unread ? `${name} (${formatNumber(w.unread, locale)})` : name}
           title={name}
           className={cn("touch-none select-none rounded-full shadow-float ring-2 ring-card transition-transform active:scale-95", w.nudge ? "animate-nudge" : "animate-pop-in", drag && "scale-105")}
-          onPointerDown={(e) => {
-            const r = e.currentTarget.getBoundingClientRect();
-            d.current = { dx: e.clientX - r.left, dy: e.clientY - r.top, sx: e.clientX, sy: e.clientY, moved: false };
-            e.currentTarget.setPointerCapture(e.pointerId);
-          }}
-          onPointerMove={(e) => {
-            const g = d.current;
-            if (!g) return;
-            if (!g.moved && Math.hypot(e.clientX - g.sx, e.clientY - g.sy) < 6) return;
-            g.moved = true;
-            setDrag(true);
-            const p = { x: e.clientX - g.dx, y: e.clientY - g.dy };
-            setPos(p);
-            setOverX(closeZone(p.x, p.y));
-          }}
-          onPointerUp={(e) => {
-            const g = d.current;
-            d.current = null;
-            setDrag(false);
-            if (!g?.moved) return onOpen();
-            const p = { x: e.clientX - g.dx, y: e.clientY - g.dy };
-            if (closeZone(p.x, p.y)) {
-              setOverX(false);
-              sessionStorage.removeItem(POS);
-              return onClose();
-            }
-            // Settle on the nearer side.
-            const settled = clampHead({ x: p.x + HEAD / 2 < window.innerWidth / 2 ? EDGE() : window.innerWidth - HEAD - EDGE(), y: p.y });
-            setPos(settled);
-            try {
-              sessionStorage.setItem(POS, JSON.stringify(settled));
-            } catch {}
-          }}
-          onPointerCancel={() => {
-            d.current = null;
-            setDrag(false);
-          }}
+          {...handlers}
         >
           <Face w={w} locale={locale} />
         </button>
@@ -645,12 +664,13 @@ function clampHead(p: { x: number; y: number }) {
 }
 
 /**
- * Two or more chats: one bubble with their faces and the count. Tapping it opens the list just
- * above (like a tooltip): pick a chat, close one, close all or see all messages; the bubble turns
- * into a close button meanwhile. The group stays in the corner (only a single bubble can be dragged).
+ * Two or more chats: one bubble with their faces and the count. Tap: the list opens beside it (like
+ * a tooltip) and the bubble becomes a close button; pick a chat, close one, close all or see all.
+ * Drag it anywhere like a single bubble; dropping it on the X closes every chat in it.
  */
-function GroupHead({ heads, locale, L, onOpen, onClose, onCloseAll, onSeeAll }: { heads: Win[]; locale: Locale; L: L; onOpen: (id: string) => void; onClose: (id: string) => void; onCloseAll: () => void; onSeeAll: () => void }) {
+function GroupHead({ heads, locale, L, onOpen, onClose, onCloseAll, onSeeAll, onMoved }: { heads: Win[]; locale: Locale; L: L; onOpen: (id: string) => void; onClose: (id: string) => void; onCloseAll: () => void; onSeeAll: () => void; onMoved: (moved: boolean) => void }) {
   const [open, setOpen] = useState(false);
+  const { pos, drag, overX, handlers } = useHeadDrag({ onTap: () => setOpen((o) => !o), onDrop: onCloseAll, onMoved });
   const unread = heads.reduce((n, w) => n + (w.unread ?? 0), 0);
   useEffect(() => {
     if (!open) return;
@@ -659,12 +679,16 @@ function GroupHead({ heads, locale, L, onOpen, onClose, onCloseAll, onSeeAll }: 
     return () => window.removeEventListener("keydown", k);
   }, [open]);
   const faces = heads.slice(0, 2);
+  // The list opens on the side with room: above or below, toward the middle of the screen.
+  const below = !!pos && pos.y < window.innerHeight / 2;
+  const left = !!pos && pos.x < window.innerWidth / 2;
   return (
     <>
+      {drag && <DropZone over={overX} />}
       {open && <button type="button" aria-hidden tabIndex={-1} className="fixed inset-0 z-[46] cursor-default bg-foreground/10" onClick={() => setOpen(false)} />}
-      <div className="fixed bottom-[calc(4.75rem+env(safe-area-inset-bottom))] right-3 z-[47] flex flex-col items-end gap-3 md:bottom-6 md:right-5">
-        {open && (
-          <div role="dialog" aria-label={L.title} className="animate-pop-in w-[min(19rem,calc(100vw-1.5rem))] origin-bottom-right overflow-hidden rounded-3xl bg-card shadow-float ring-1 ring-border">
+      <div className={cn("fixed z-[47] flex gap-3", below ? "flex-col-reverse" : "flex-col", left ? "items-start" : "items-end", !pos && CORNER, !drag && pos && "transition-[left,top] duration-200")} style={pos ? { left: pos.x, ...(below ? { top: pos.y } : { bottom: window.innerHeight - pos.y - HEAD }) } : undefined}>
+        {open && !drag && (
+          <div role="dialog" aria-label={L.title} className={cn("animate-pop-in w-[min(19rem,calc(100vw-1.5rem))] overflow-hidden rounded-3xl bg-card shadow-float ring-1 ring-border", below ? (left ? "origin-top-left" : "origin-top-right") : left ? "origin-bottom-left" : "origin-bottom-right")}>
             <p className="flex items-center justify-between px-4 pb-1 pt-3 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
               <span>{L.title}</span>
               <span className="tabular-nums">{formatNumber(heads.length, locale)}</span>
@@ -718,17 +742,17 @@ function GroupHead({ heads, locale, L, onOpen, onClose, onCloseAll, onSeeAll }: 
         )}
         <button
           type="button"
-          onClick={() => setOpen((o) => !o)}
           aria-expanded={open}
           aria-label={open ? L.close : `${L.title} (${formatNumber(heads.length, locale)})`}
-          className="animate-pop-in relative grid size-14 place-items-center rounded-full bg-card shadow-float ring-2 ring-card transition active:scale-95"
+          className={cn("animate-pop-in relative grid size-14 shrink-0 touch-none select-none place-items-center rounded-full bg-card shadow-float ring-2 ring-card transition active:scale-95", drag && "scale-105")}
+          {...handlers}
         >
-          {open ? (
+          {open && !drag ? (
             <X className="size-6" />
           ) : (
             <>
               {/* Two faces, one behind the other (like a group chat's picture). */}
-              {faces.slice(0, 2).map((w, i) => (
+              {faces.map((w, i) => (
                 <span key={w.id} className="absolute grid size-[38px] place-items-center overflow-hidden rounded-full bg-muted shadow-sm ring-2 ring-card" style={i === 0 ? { right: 3, bottom: 3, zIndex: 2 } : { left: 3, top: 3, zIndex: 1 }}>
                   <Picture w={w} size="size-[38px]" text="text-sm" />
                 </span>

@@ -1,0 +1,352 @@
+"use client";
+
+import { Check, Plus, X } from "lucide-react";
+import { useRouter } from "next/navigation";
+import { useState, useTransition, type ReactNode } from "react";
+
+import { deleteQuestion, saveQuestion, type SaveQuestionResult } from "@/app/actions/exams";
+import { CREATIVE_TEMPLATE, defaultEvaluation, type QuestionType } from "@/lib/exam/question-input";
+import { blankQuestion, emptyKey, emptyRubric, type Key, type Option, type QuestionInitial, type Rubric } from "@/lib/exam/question-defaults";
+import type { Dict } from "@/lib/i18n/dict";
+import { cn } from "@/lib/utils";
+
+import { field } from "./exam-editor";
+
+export type StudioQ = Dict["studio"]["q"];
+type Level = { id: string; name: string; subjects: { id: string; name: string; chapters: { id: string; label: string }[] }[] };
+type SType = keyof StudioQ["types"];
+
+const lines = (s: string) => s.split("\n").map((x) => x.trim()).filter(Boolean);
+const bnDigits = (s: string) => s.replace(/[০-৯]/g, (d) => String("০১২৩৪৫৬৭৮৯".indexOf(d)));
+const toKey = (k: Key) => ({ accepted: lines(k.accepted), patterns: lines(k.patterns), numericValue: k.numericValue === "" ? null : Number(bnDigits(k.numericValue)), tolerance: Number(bnDigits(k.tolerance)) || 0, caseSensitive: k.caseSensitive, partialCredit: k.partialCredit });
+const toRubric = (r: Rubric) => ({ modelAnswer: r.modelAnswer, keyPoints: lines(r.keyPoints), criteria: r.criteria.filter((c) => c.name.trim()), acceptedAlternatives: r.acceptedAlternatives || undefined, deductions: r.deductions || undefined });
+const OPTS = new Set<QuestionType>(["mcq_single", "mcq_multi", "true_false"]);
+
+/**
+ * Studio's question editor: the common kinds (MCQ, true/false, gaps, short, number, written,
+ * creative) on the console's own save action, in plain words, one column on phones. Duplicates in
+ * the bank come back for a look first, as in the console.
+ */
+export function StudioQuestionForm({ L, levels, initial, base, canPublish }: { L: StudioQ; levels: Level[]; initial?: QuestionInitial; base: string; canPublish: boolean }) {
+  const router = useRouter();
+  const [q, setQ] = useState<QuestionInitial>(initial ?? { ...blankQuestion(), status: "draft" });
+  const [err, setErr] = useState<Record<string, string>>({});
+  const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
+  const [dups, setDups] = useState<NonNullable<SaveQuestionResult>["duplicates"] | null>(null);
+  const [ask, setAsk] = useState(false);
+  const [pending, start] = useTransition();
+  const set = <K extends keyof QuestionInitial>(k: K, v: QuestionInitial[K]) => setQ((p) => ({ ...p, [k]: v }));
+  const level = levels.find((l) => l.id === q.levelId);
+  const subject = level?.subjects.find((x) => x.id === q.subjectId);
+  const withOptions = OPTS.has(q.type);
+
+  function changeType(type: QuestionType) {
+    setQ((p) => {
+      const next: QuestionInitial = { ...p, type, evaluation: defaultEvaluation(type) };
+      if (type === "true_false") next.options = [{ text: "true", isCorrect: true, matchKey: "" }, { text: "false", isCorrect: false, matchKey: "" }];
+      else if ((type === "mcq_single" || type === "mcq_multi") && (p.options.length < 2 || p.type === "true_false")) next.options = blankQuestion().options;
+      if (type === "written") next.evaluation = "ai";
+      if (type === "creative" && p.parts.length === 0)
+        next.parts = CREATIVE_TEMPLATE.map((t) => ({ partLabel: t.partLabel, type: "written", stem: "", marks: t.marks, evaluation: "ai", rubric: { ...emptyRubric(), criteria: t.criteria }, key: emptyKey(), options: [] }));
+      return next;
+    });
+  }
+
+  const payload = () => ({
+    id: q.id,
+    type: q.type,
+    evaluation: q.evaluation,
+    language: q.language,
+    levelId: q.levelId,
+    subjectId: q.subjectId,
+    chapterId: q.chapterId,
+    topic: q.topic,
+    stem: q.stem,
+    marks: q.type === "creative" ? q.parts.reduce((a, p) => a + p.marks, 0) : q.marks,
+    negativeMarks: q.negativeMarks,
+    difficulty: q.difficulty,
+    board: q.board,
+    examYear: q.examYear ? Number(q.examYear) : null,
+    explanation: q.explanation,
+    status: q.status,
+    display: null,
+    options: withOptions ? q.options.map((o) => ({ id: o.id, text: o.text, isCorrect: o.isCorrect })) : [],
+    key: withOptions && q.type !== "mcq_multi" ? undefined : toKey(q.key),
+    rubric: q.type === "creative" ? undefined : toRubric(q.rubric),
+    parts: q.type === "creative" ? q.parts.map((p) => ({ id: p.id, partLabel: p.partLabel, type: p.type, stem: p.stem, marks: p.marks, evaluation: p.evaluation, rubric: toRubric(p.rubric), key: toKey(p.key), options: [], display: null })) : [],
+    sources: q.sources.map((s) => ({ id: s.id, kind: s.kind, authority: s.authority, exam: s.exam, year: s.year ? Number(s.year) : null, paperRef: s.paperRef, fileKey: s.fileKey, page: s.page ? Number(s.page) : null, note: s.note, verified: s.verified })),
+  });
+
+  const send = (force: boolean) =>
+    start(async () => {
+      setMsg(null);
+      setDups(null);
+      const r: SaveQuestionResult = await saveQuestion(payload(), force).catch(() => ({ error: "error" }));
+      const fe = r?.fieldErrors ?? {};
+      setErr(Object.fromEntries(Object.keys(fe).map((k) => [k.split(".")[0]!, L.err[k.split(".")[0] as keyof StudioQ["err"]] ?? L.fix])));
+      if (r?.duplicates) return setDups(r.duplicates);
+      if (r?.ok && r.id) {
+        setMsg({ ok: true, text: L.saved });
+        if (!q.id) router.push(`${base}/${r.id}`);
+        else router.refresh();
+      } else setMsg({ ok: false, text: Object.keys(fe).length ? L.fix : r?.error && /role/i.test(r.error) ? r.error : L.fix });
+    });
+
+  const opt = (i: number, o: Partial<Option>) => set("options", q.options.map((x, j) => (j === i ? { ...x, ...o } : q.type !== "mcq_multi" && o.isCorrect ? { ...x, isCorrect: false } : x)));
+
+  return (
+    <form
+      className="flex flex-col gap-4"
+      onSubmit={(e) => {
+        e.preventDefault();
+        send(false);
+      }}
+    >
+      <Box>
+        <span className="text-sm font-medium">{L.type}</span>
+        <div className="no-scrollbar -mx-1 flex gap-2 overflow-x-auto px-1 pb-1">
+          {(Object.keys(L.types) as SType[]).map((t) => (
+            <button key={t} type="button" onClick={() => changeType(t)} className={cn("h-10 shrink-0 rounded-full px-4 text-sm font-semibold transition", q.type === t ? "bg-foreground text-background" : "bg-muted")}>
+              {L.types[t]}
+            </button>
+          ))}
+        </div>
+        <F label={q.type === "creative" ? L.stimulus : L.stem} hint={q.type === "fill_blank" ? L.gapHint : L.stemHint} error={err.stem}>
+          <textarea value={q.stem} onChange={(e) => set("stem", e.target.value)} rows={q.type === "creative" ? 6 : 4} className={cn(field, "h-auto py-3 leading-relaxed")} />
+        </F>
+      </Box>
+
+      {withOptions && (
+        <Box title={L.options} error={err.options}>
+          {q.type === "true_false" ? (
+            <div className="grid grid-cols-2 gap-2">
+              {q.options.map((o, i) => (
+                <button key={o.text} type="button" onClick={() => opt(i, { isCorrect: true })} className={cn("flex h-12 items-center justify-center gap-2 rounded-2xl text-[15px] font-semibold ring-1 transition", o.isCorrect ? "bg-success-soft text-success ring-success" : "bg-muted ring-transparent")}>
+                  {o.isCorrect && <Check className="size-4" />} {o.text === "true" ? L.trueText : L.falseText}
+                </button>
+              ))}
+            </div>
+          ) : (
+            <>
+              <ul className="flex flex-col gap-2">
+                {q.options.map((o, i) => (
+                  <li key={i} className="flex items-center gap-2">
+                    <button type="button" aria-pressed={o.isCorrect} aria-label={`${L.correct} ${i + 1}`} onClick={() => opt(i, { isCorrect: q.type === "mcq_multi" ? !o.isCorrect : true })} className={cn("grid size-11 shrink-0 place-items-center rounded-full ring-1 transition", o.isCorrect ? "bg-success text-white ring-success" : "bg-muted text-muted-foreground ring-transparent")}>
+                      {o.isCorrect ? <Check className="size-5" /> : <span className="text-sm font-bold">{"কখগঘঙচছজ"[i] ?? i + 1}</span>}
+                    </button>
+                    <input value={o.text} onChange={(e) => opt(i, { text: e.target.value })} placeholder={`${L.optionN} ${i + 1}`} className={field} />
+                    {q.options.length > 2 && (
+                      <button type="button" aria-label="×" onClick={() => set("options", q.options.filter((_, j) => j !== i))} className="grid size-10 shrink-0 place-items-center rounded-full text-muted-foreground hover:text-danger">
+                        <X className="size-4" />
+                      </button>
+                    )}
+                  </li>
+                ))}
+              </ul>
+              {q.options.length < 8 && (
+                <button type="button" onClick={() => set("options", [...q.options, { text: "", isCorrect: false, matchKey: "" }])} className="inline-flex h-10 items-center gap-1.5 self-start rounded-full bg-muted px-4 text-sm font-semibold">
+                  <Plus className="size-4" /> {L.addOption}
+                </button>
+              )}
+            </>
+          )}
+        </Box>
+      )}
+
+      {(q.type === "fill_blank" || q.type === "short_answer") && (
+        <Box error={err.key}>
+          <F label={L.accepted} hint={L.acceptedHint}>
+            <textarea value={q.key.accepted} onChange={(e) => set("key", { ...q.key, accepted: e.target.value })} rows={3} className={cn(field, "h-auto py-3")} />
+          </F>
+        </Box>
+      )}
+
+      {q.type === "numeric" && (
+        <Box error={err.key}>
+          <div className="grid grid-cols-2 gap-3">
+            <F label={L.number}>
+              <input inputMode="decimal" value={q.key.numericValue} onChange={(e) => set("key", { ...q.key, numericValue: e.target.value })} className={field} />
+            </F>
+            <F label={L.tolerance}>
+              <input inputMode="decimal" value={q.key.tolerance} onChange={(e) => set("key", { ...q.key, tolerance: e.target.value })} className={field} />
+            </F>
+          </div>
+        </Box>
+      )}
+
+      {q.type === "written" && <RubricBox L={L} r={q.rubric} onChange={(r) => set("rubric", r)} error={err.rubric} />}
+
+      {q.type === "creative" && (
+        <Box error={err.parts}>
+          <p className="text-xs text-muted-foreground">{L.aiNote}</p>
+          {q.parts.map((p, i) => (
+            <div key={p.partLabel} className="flex flex-col gap-2 rounded-2xl bg-muted/60 p-3">
+              <p className="text-sm font-semibold">
+                {L.part} {p.partLabel} · {p.marks} {L.marks}
+              </p>
+              <textarea value={p.stem} onChange={(e) => set("parts", q.parts.map((x, j) => (j === i ? { ...x, stem: e.target.value } : x)))} rows={2} placeholder={L.stem} className={cn(field, "h-auto bg-card py-3")} />
+              <textarea value={p.rubric.modelAnswer} onChange={(e) => set("parts", q.parts.map((x, j) => (j === i ? { ...x, rubric: { ...x.rubric, modelAnswer: e.target.value } } : x)))} rows={2} placeholder={L.modelAnswer} className={cn(field, "h-auto bg-card py-3")} />
+            </div>
+          ))}
+        </Box>
+      )}
+
+      <Box>
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+          {q.type !== "creative" && (
+            <F label={L.marks}>
+              <input type="number" inputMode="decimal" min={0} max={100} step={0.5} value={q.marks} onChange={(e) => set("marks", Number(e.target.value))} className={field} />
+            </F>
+          )}
+          {withOptions && (
+            <F label={L.negative}>
+              <input type="number" inputMode="decimal" min={0} max={100} step={0.25} value={q.negativeMarks} onChange={(e) => set("negativeMarks", Number(e.target.value))} className={field} />
+            </F>
+          )}
+          <F label={L.difficulty}>
+            <select value={q.difficulty} onChange={(e) => set("difficulty", e.target.value as QuestionInitial["difficulty"])} className={field}>
+              {(["easy", "medium", "hard"] as const).map((d) => (
+                <option key={d} value={d}>
+                  {L.diff[d]}
+                </option>
+              ))}
+            </select>
+          </F>
+          <F label={L.language}>
+            <select value={q.language} onChange={(e) => set("language", e.target.value as "bn" | "en")} className={field}>
+              <option value="bn">বাংলা</option>
+              <option value="en">English</option>
+            </select>
+          </F>
+        </div>
+        <div className="grid gap-3 sm:grid-cols-3">
+          <F label={L.level}>
+            <select value={q.levelId ?? ""} onChange={(e) => setQ((p) => ({ ...p, levelId: e.target.value || null, subjectId: null, chapterId: null }))} className={field}>
+              <option value="">—</option>
+              {levels.map((l) => (
+                <option key={l.id} value={l.id}>
+                  {l.name}
+                </option>
+              ))}
+            </select>
+          </F>
+          <F label={L.subject}>
+            <select value={q.subjectId ?? ""} onChange={(e) => setQ((p) => ({ ...p, subjectId: e.target.value || null, chapterId: null }))} className={field}>
+              <option value="">—</option>
+              {level?.subjects.map((x) => (
+                <option key={x.id} value={x.id}>
+                  {x.name}
+                </option>
+              ))}
+            </select>
+          </F>
+          <F label={L.chapter}>
+            <select value={q.chapterId ?? ""} onChange={(e) => set("chapterId", e.target.value || null)} className={field}>
+              <option value="">—</option>
+              {subject?.chapters.map((c) => (
+                <option key={c.id} value={c.id}>
+                  {c.label}
+                </option>
+              ))}
+            </select>
+          </F>
+        </div>
+        <F label={L.explanation} hint={L.explanationHint}>
+          <textarea value={q.explanation} onChange={(e) => set("explanation", e.target.value)} rows={3} className={cn(field, "h-auto py-3")} />
+        </F>
+      </Box>
+
+      {dups && (
+        <Box title={L.dupTitle}>
+          <ul className="flex flex-col gap-2 text-sm">
+            {[...dups.exact, ...dups.near].slice(0, 5).map((d) => (
+              <li key={d.id} className="line-clamp-2 rounded-2xl bg-muted px-3 py-2">
+                {d.stem}
+              </li>
+            ))}
+          </ul>
+          <button type="button" disabled={pending} onClick={() => send(true)} className="h-11 self-start rounded-full bg-card px-5 text-sm font-semibold shadow-soft ring-1 ring-border">
+            {L.dupSave}
+          </button>
+        </Box>
+      )}
+
+      <Box>
+        <div className="grid grid-cols-2 gap-1 rounded-full bg-muted p-1">
+          {(["draft", "active"] as const).map((s) => (
+            <button key={s} type="button" onClick={() => set("status", s)} className={cn("h-10 rounded-full text-sm font-semibold transition", (s === "active" ? ["active", "review", "ai_checked"].includes(q.status) : q.status === s) ? "bg-card shadow-soft" : "text-muted-foreground")}>
+              {s === "active" ? L.publish : L.draft}
+            </button>
+          ))}
+        </div>
+        {!canPublish && q.status !== "draft" && <p className="text-xs text-muted-foreground">{L.reviewNote}</p>}
+      </Box>
+
+      {msg && <p className={cn("rounded-2xl px-4 py-3 text-sm", msg.ok ? "bg-success-soft text-success" : "bg-danger-soft text-danger")}>{msg.text}</p>}
+      <div className="sticky bottom-[calc(4.5rem+env(safe-area-inset-bottom))] z-10 flex flex-wrap items-center gap-2 rounded-full bg-(--canvas)/80 p-1 backdrop-blur md:static md:bg-transparent md:p-0">
+        <button type="submit" disabled={pending} className="h-12 flex-1 rounded-full bg-primary px-6 text-[15px] font-semibold text-primary-foreground shadow-soft disabled:opacity-60 md:flex-none">
+          {pending ? L.saving : L.save}
+        </button>
+        {q.id &&
+          (ask ? (
+            <span className="flex items-center gap-1 rounded-full bg-danger-soft py-1 pl-3 pr-1 text-sm text-danger">
+              {L.deleteAsk}
+              <button
+                type="button"
+                onClick={() =>
+                  start(async () => {
+                    await deleteQuestion(q.id!);
+                    router.push(base);
+                  })
+                }
+                className="h-9 rounded-full bg-danger px-3 font-semibold text-white"
+              >
+                {L.yes}
+              </button>
+              <button type="button" onClick={() => setAsk(false)} className="h-9 rounded-full bg-card px-3 font-semibold text-foreground">
+                {L.no}
+              </button>
+            </span>
+          ) : (
+            <button type="button" onClick={() => setAsk(true)} className="h-12 rounded-full bg-card px-5 text-sm font-semibold text-danger shadow-soft ring-1 ring-border">
+              {L.delete}
+            </button>
+          ))}
+      </div>
+    </form>
+  );
+}
+
+function RubricBox({ L, r, onChange, error }: { L: StudioQ; r: Rubric; onChange: (r: Rubric) => void; error?: string }) {
+  return (
+    <Box error={error}>
+      <F label={L.modelAnswer}>
+        <textarea value={r.modelAnswer} onChange={(e) => onChange({ ...r, modelAnswer: e.target.value })} rows={4} className={cn(field, "h-auto py-3")} />
+      </F>
+      <F label={L.keyPoints}>
+        <textarea value={r.keyPoints} onChange={(e) => onChange({ ...r, keyPoints: e.target.value })} rows={3} className={cn(field, "h-auto py-3")} />
+      </F>
+      <p className="text-xs text-muted-foreground">{L.aiNote}</p>
+    </Box>
+  );
+}
+
+function Box({ title, error, children }: { title?: string; error?: string; children: ReactNode }) {
+  return (
+    <section className={cn("flex flex-col gap-3 rounded-3xl bg-card p-4 shadow-soft sm:p-5", error && "ring-2 ring-danger")}>
+      {title && <h2 className="font-semibold">{title}</h2>}
+      {error && <p className="text-sm text-danger">{error}</p>}
+      {children}
+    </section>
+  );
+}
+
+function F({ label, hint, error, children }: { label: string; hint?: string; error?: string; children: ReactNode }) {
+  return (
+    <label className="flex min-w-0 flex-col gap-1.5">
+      <span className="text-sm font-medium">{label}</span>
+      <span className={cn("rounded-2xl", error && "ring-2 ring-danger")}>{children}</span>
+      {error ? <span className="text-xs text-danger">{error}</span> : hint ? <span className="text-xs text-muted-foreground">{hint}</span> : null}
+    </label>
+  );
+}

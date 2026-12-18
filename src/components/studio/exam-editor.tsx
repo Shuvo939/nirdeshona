@@ -26,6 +26,9 @@ export function studioError(e: string | undefined, E: StudioEd["errors"]) {
   if (/Add questions before/i.test(e)) return E.needQuestions;
   if (/already taken|locked/i.test(e)) return E.locked;
   if (/archived instead/i.test(e)) return E.archived;
+  if (/practice exams only/i.test(e)) return E.capLive;
+  if (/your role allows/i.test(e)) return E.capLimit;
+  if (/your role can't/i.test(e)) return E.capNo;
   return E.other;
 }
 
