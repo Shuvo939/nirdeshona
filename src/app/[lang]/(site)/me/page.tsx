@@ -1,3 +1,4 @@
+import { greet } from "@/lib/home/greet";
 import type { Metadata } from "next";
 import { and, asc, eq } from "drizzle-orm";
 import {
@@ -551,8 +552,3 @@ function requestTime() {
   return Date.now();
 }
 
-/** Greeting for the time of day in Bangladesh. */
-function greet(M: { morning: string; noon: string; afternoon: string; evening: string }, now: number) {
-  const h = new Date(now + 6 * 3600_000).getUTCHours();
-  return h >= 5 && h < 12 ? M.morning : h < 15 && h >= 12 ? M.noon : h >= 15 && h < 18 ? M.afternoon : M.evening;
-}

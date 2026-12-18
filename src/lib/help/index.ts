@@ -3,7 +3,7 @@ import "server-only";
 import { and, asc, desc, eq, gt, sql } from "drizzle-orm";
 
 import { db } from "@/lib/db";
-import { helpArticles, helpArticleVersions, helpFeedback, helpSearches } from "@/lib/db/schema";
+import { helpArticles, helpArticleVersions, helpFeedback, helpSearches, docFeedback } from "@/lib/db/schema";
 import type { Locale } from "@/lib/i18n/config";
 
 import { normalize, search } from "./search";
@@ -74,6 +74,30 @@ export async function recordHelpFeedback(id: string, helpful: boolean, note: str
   if (!row) return false;
   await db.insert(helpFeedback).values({ articleId: id, helpful, note: note?.trim().slice(0, 500) || null });
   return true;
+}
+
+/** Documentation pages: "was this helpful?" and an optional note on a "no". */
+export async function recordDocFeedback(locale: string, path: string, helpful: boolean, note: string | null) {
+  await db.insert(docFeedback).values({ locale, path: path.slice(0, 200), helpful, note: note?.trim().slice(0, 500) || null });
+}
+
+/** For the admin Help page: each documentation page's yes / no and its latest notes. */
+export async function docFeedbackSummary() {
+  const [pages, notes] = await Promise.all([
+    db
+      .select({ path: docFeedback.path, locale: docFeedback.locale, yes: sql<number>`count(*) filter (where ${docFeedback.helpful})::int`, no: sql<number>`count(*) filter (where not ${docFeedback.helpful})::int` })
+      .from(docFeedback)
+      .groupBy(docFeedback.path, docFeedback.locale)
+      .orderBy(desc(sql`count(*) filter (where not ${docFeedback.helpful})`))
+      .limit(50),
+    db
+      .select({ path: docFeedback.path, locale: docFeedback.locale, note: docFeedback.note, createdAt: docFeedback.createdAt })
+      .from(docFeedback)
+      .where(sql`${docFeedback.note} is not null`)
+      .orderBy(desc(docFeedback.createdAt))
+      .limit(30),
+  ]);
+  return { pages, notes };
 }
 
 // ── Admin

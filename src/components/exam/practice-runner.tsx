@@ -312,7 +312,7 @@ export function PracticeRunner({
         {error && <p className="mt-4 rounded-2xl bg-danger-soft px-4 py-3 text-sm text-danger">{error}</p>}
       </div>
 
-      <div className="sticky bottom-3 z-10 flex items-center justify-between gap-2 rounded-3xl border border-border bg-card/95 p-3 shadow-float backdrop-blur">
+      <div className="sticky bottom-[calc(4.75rem+env(safe-area-inset-bottom))] z-10 flex items-center justify-between gap-2 rounded-3xl border border-border bg-card/95 p-3 shadow-float backdrop-blur md:bottom-3">
         {!res ? (
           <button type="button" onClick={skip} className="inline-flex h-11 items-center gap-1.5 rounded-full px-4 text-sm font-semibold text-muted-foreground hover:bg-muted">
             <SkipForward className="size-4" /> {L.skip}

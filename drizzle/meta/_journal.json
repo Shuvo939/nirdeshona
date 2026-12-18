@@ -484,6 +484,13 @@
       "when": 1797612196510,
       "tag": "0068_bored_kitty_pryde",
       "breakpoints": true
+    },
+    {
+      "idx": 69,
+      "version": "7",
+      "when": 1797633266255,
+      "tag": "0069_broad_weapon_omega",
+      "breakpoints": true
     }
   ]
 }

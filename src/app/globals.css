@@ -522,7 +522,7 @@ html[data-account="in"] .acct-in {
 /* Phones first: a slightly smaller base on narrow screens so more fits (the text-size setting still applies). */
 @media (max-width: 639px) {
   html {
-    font-size: 93.75%;
+    font-size: 96.875%;
   }
   /* iOS zooms into a field whose text is under 16px; keep fields at 16px there (blanks follow the sentence). */
   @supports (-webkit-touch-callout: none) {
@@ -543,9 +543,9 @@ html[data-text="xl"] {
   font-size: 118.75%;
 }
 @media (max-width: 639px) {
-  html[data-text="sm"] { font-size: 87.5%; }
-  html[data-text="lg"] { font-size: 103.125%; }
-  html[data-text="xl"] { font-size: 112.5%; }
+  html[data-text="sm"] { font-size: 90.625%; }
+  html[data-text="lg"] { font-size: 106.25%; }
+  html[data-text="xl"] { font-size: 115.625%; }
 }
 html[data-motion="reduce"] *,
 html[data-motion="reduce"] *::before,

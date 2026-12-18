@@ -47,7 +47,7 @@ export function DocsHeader({ locale }: { locale: Locale }) {
       </a>
       <NavProgress />
       <header className="sticky top-0 z-40 border-b border-border bg-background/90 backdrop-blur-md print:hidden supports-[backdrop-filter]:bg-background/80">
-        <div className="mx-auto flex h-16 max-w-[90rem] items-center gap-2 px-2 sm:px-4">
+        <div className="mx-auto flex h-16 max-w-[90rem] items-center gap-2 px-2 sm:px-4 lg:h-[4.5rem]">
           <DocsMobileMenu
             nav={nav}
             labels={{

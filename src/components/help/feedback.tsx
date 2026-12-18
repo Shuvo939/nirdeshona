@@ -5,7 +5,7 @@ import { useEffect, useState } from "react";
 
 import type { Dict } from "@/lib/i18n/dict";
 
-type L = Pick<Dict["help"], "helpful" | "yes" | "no" | "thanks" | "whatMissing" | "send" | "skip">;
+type L = Pick<Dict["help"], "helpful" | "yes" | "no" | "thanks" | "whatMissing" | "send" | "skip" | "fbWhy">;
 const KEY = "nd.helpfb";
 
 function answered(id: string): boolean {
@@ -55,6 +55,7 @@ export function HelpFeedback({ id, labels: L }: { id: string; labels: L }) {
           {L.whatMissing}
         </label>
         <input id="help-note" value={note} onChange={(e) => setNote(e.target.value)} maxLength={500} className="h-10 rounded-xl border border-border bg-card px-3 text-sm outline-none focus:ring-2 focus:ring-primary/30" />
+        <p className="text-xs text-muted-foreground">{L.fbWhy}</p>
         <div className="flex gap-2">
           <button type="submit" className="rounded-full bg-primary px-4 py-1.5 text-sm font-semibold text-primary-foreground">
             {L.send}

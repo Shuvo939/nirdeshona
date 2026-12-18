@@ -1,6 +1,6 @@
 import { AppMark } from "@/components/layout/brand";
 import { HeaderAccount } from "@/components/layout/header-account";
-import { headerKit } from "@/components/layout/header";
+import { createItems, headerKit } from "@/components/layout/header";
 import { LangSwitch } from "@/components/layout/lang-switch";
 import { MobileMenu } from "@/components/layout/mobile-menu";
 import { NavProgress } from "@/components/layout/nav-progress";
@@ -22,11 +22,6 @@ export async function SocialHeader({ locale }: { locale: Locale }) {
   const { t, searchLabels, quickLinks, menuData, accountLabels } = await headerKit(locale);
   const S = t.social;
   const tabs = { feed: S.feed, qa: S.qa, groups: S.groups, blog: S.blog };
-  const create = [
-    { kind: "write" as const, href: href(locale, "/write/new"), label: S.write, desc: S.writeDesc },
-    { kind: "ask" as const, href: href(locale, "/community/questions/ask"), label: S.ask, desc: S.askDesc },
-    { kind: "group" as const, href: href(locale, "/community/groups"), label: S.groupPost, desc: S.groupPostDesc },
-  ];
   return (
     <>
       <a href="#main" className="sr-only z-[80] rounded-full bg-primary px-4 py-2 text-primary-foreground focus:not-sr-only focus:fixed focus:left-3 focus:top-3">
@@ -34,7 +29,7 @@ export async function SocialHeader({ locale }: { locale: Locale }) {
       </a>
       <NavProgress />
       <header className="sticky top-0 z-40 border-b border-border bg-background/90 backdrop-blur-md print:hidden supports-[backdrop-filter]:bg-background/80">
-        <div className="mx-auto grid h-14 max-w-7xl grid-cols-[1fr_auto] items-center gap-2 px-3 sm:px-4 md:h-16 md:grid-cols-[1fr_auto_1fr]">
+        <div className="mx-auto grid h-16 max-w-7xl grid-cols-[1fr_auto] items-center gap-2 px-3 sm:px-4 lg:h-[4.5rem] md:grid-cols-[1fr_auto_1fr]">
           <div className="flex min-w-0 items-center gap-2.5">
             <div className="lg:hidden">
               <MobileMenu {...menuData} />
@@ -44,7 +39,7 @@ export async function SocialHeader({ locale }: { locale: Locale }) {
             </Link>
             <Link
               href={href(locale, "/community")}
-              className="flex h-7 translate-y-[2px] items-center border-l border-border pl-2.5 text-[13px] font-bold tracking-wide text-foreground/80 hover:text-foreground"
+              className="hidden h-7 translate-y-[2px] items-center border-l border-border pl-2.5 text-[13px] font-bold tracking-wide text-foreground/80 hover:text-foreground min-[400px]:flex"
             >
               {S.name}
             </Link>
@@ -59,10 +54,8 @@ export async function SocialHeader({ locale }: { locale: Locale }) {
             <div className="hidden sm:block">
               <ThemeMenu labels={{ theme: t.ui.theme, light: t.ui.light, dark: t.ui.dark, system: t.ui.system }} />
             </div>
-            <div className="hidden sm:block">
-              <LangSwitch locale={locale} label={t.ui.language} />
-            </div>
-            <CreateMenu label={S.create} items={create} />
+            <LangSwitch locale={locale} label={t.ui.language} />
+            <CreateMenu label={S.create} items={createItems(locale)} />
             <HeaderAccount locale={locale} labels={accountLabels} />
           </div>
         </div>

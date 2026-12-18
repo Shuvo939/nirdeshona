@@ -491,7 +491,7 @@ export function QuizBuilder({
         </label>
       </div>
 
-      <div className="sticky bottom-3 z-10 flex flex-col gap-3 rounded-3xl border border-border bg-card/95 p-4 shadow-float backdrop-blur sm:flex-row sm:items-center sm:justify-between">
+      <div className="sticky bottom-[calc(4.75rem+env(safe-area-inset-bottom))] z-10 flex flex-col gap-3 rounded-3xl border border-border bg-card/95 p-4 shadow-float backdrop-blur sm:flex-row sm:items-center sm:justify-between md:bottom-3">
         <div className="min-w-0">
           <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">{q.summaryTitle}</p>
           <p className="font-semibold">
