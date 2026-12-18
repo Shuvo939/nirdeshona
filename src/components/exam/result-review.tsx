@@ -1,6 +1,6 @@
 "use client";
 
-import { BadgeCheck, Bookmark, BookmarkCheck, CheckCircle2, CircleDashed, Clock, Flag, Hourglass, MinusCircle, Users, XCircle, Lightbulb } from "lucide-react";
+import { BadgeCheck, Bookmark, BookmarkCheck, CheckCircle2, CircleDashed, Clock, Flag, Hourglass, MinusCircle, Users, XCircle } from "lucide-react";
 import { useState, useTransition, type ReactNode } from "react";
 
 import { toggleQuestionBookmark } from "@/app/actions/practice";
@@ -53,7 +53,6 @@ export type ReviewItem = {
 
 export function ResultReview({ items, locale, t, loginHref }: { items: ReviewItem[]; locale: Locale; t: Dict["exams"]; loginHref: string }) {
   const [filter, setFilter] = useState<"all" | "correct" | "wrong" | "skipped" | "flagged">("all");
-  const bn = locale === "bn";
   const counts = {
     all: items.length,
     correct: items.filter((i) => i.outcome === "correct").length,
@@ -174,15 +173,6 @@ export function ResultReview({ items, locale, t, loginHref }: { items: ReviewIte
                         {o.isCorrect && <CheckCircle2 className="size-4 shrink-0 text-success" aria-label={t.correct} />}
                         {o.picked && !o.isCorrect && <XCircle className="size-4 shrink-0 text-danger" aria-label={t.wrong} />}
                       </span>
-                      {/* Why this option is right or wrong: open for the right one and the one picked, a tap away for the rest. */}
-                      {o.explanation && (
-                        <details open={o.isCorrect || o.picked} className="group pl-10">
-                          <summary className="inline-flex cursor-pointer list-none items-center gap-1 text-xs font-semibold text-muted-foreground hover:text-foreground">
-                            <Lightbulb className="size-3.5" /> {t.why}
-                          </summary>
-                          <p className="mt-1 text-[13px] leading-relaxed text-foreground/80">{o.explanation}</p>
-                        </details>
-                      )}
                     </li>
                   ))}
                 </ul>

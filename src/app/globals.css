@@ -889,3 +889,11 @@ body { --page: var(--canvas); background: var(--page); }
 html[data-focus] [data-tabbar] {
   display: none;
 }
+
+/* The visual equation box (MathLive) inside the equation editor. */
+.nd-mathfield { display: block; width: 100%; min-height: 3rem; background: transparent; border: 0; outline: none; font-size: 1.5rem; color: var(--foreground); --caret-color: var(--foreground); --selection-background-color: color-mix(in srgb, var(--foreground) 15%, transparent); --contains-highlight-background-color: transparent; }
+.nd-mathfield::part(menu-toggle) { display: none; }
+/* Maths in the rich editor (posts): inline chips and display blocks, edited on click. */
+.nd-editor .nd-math { cursor: pointer; border-radius: 8px; padding: 0 2px; }
+.nd-editor .nd-math:hover, .nd-editor .nd-math.ProseMirror-selectednode { background: var(--muted); outline: 1px solid var(--border); }
+.nd-editor .nd-math-block { display: block; margin: 0.75rem 0; padding: 0.5rem; text-align: center; overflow-x: auto; }

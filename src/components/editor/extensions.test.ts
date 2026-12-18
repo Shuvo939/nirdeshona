@@ -58,4 +58,11 @@ describe("rich editor ↔ Markdown", () => {
     const once = roundTrip("## H\n\nText **b**\n\n- a\n- b\n\n::exercise[q]\n\n| x | y |\n| --- | --- |\n| 1 | 2 |");
     expect(roundTrip(once)).toBe(once);
   });
+
+  it("keeps maths, inline and as a block", () => {
+    const out = roundTrip("বেগ $$v=u+at$$ হয়।\n\n$$\n\\frac{a}{b}\n$$\n\nশেষ");
+    expect(out).toContain("$$v=u+at$$");
+    expect(out).toContain("$$\n\\frac{a}{b}\n$$");
+    expect(md.parse("$$\n\\ce{H2O}\n$$").content?.[0]?.type).toBe("mathBlock");
+  });
 });

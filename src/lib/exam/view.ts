@@ -185,7 +185,7 @@ async function finishedView(row: Row, userId: string) {
       const options = order
         .map((oid) => opts.find((o) => o.id === oid))
         .filter((o): o is (typeof opts)[number] => !!o)
-        .map((o) => ({ id: o.id, text: o.text, ...(finished ? { isCorrect: o.isCorrect, matchKey: o.matchKey, explanation: o.explanation } : {}) }));
+        .map((o) => ({ id: o.id, text: o.text, ...(finished ? { isCorrect: o.isCorrect, matchKey: o.matchKey } : {}) }));
       const choices =
         q.type === "matching"
           ? [...new Set(opts.filter((o) => o.questionId === q.id && o.matchKey).map((o) => o.matchKey!))].sort((a, b) => hash(a + attempt.id) - hash(b + attempt.id))
