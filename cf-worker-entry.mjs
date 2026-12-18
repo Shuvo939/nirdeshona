@@ -771,7 +771,8 @@ async function live(request, env) {
 //   {"mode":"closed","until":"<ISO>"}    open until then, closed after (a timed opening)
 //   allow: {roles:[…], users:[{id}]}      while closed, these accounts get in with the signed cookie
 //                                         nd_site_pass (src/lib/site/pass.ts); super admins always do
-//   bots: "same" | "allow" | "block"      "allow": search engines get in while closed;
+//   bots: "same" | "allow" | "block"      "allow" (the default when unset): search engines get in while
+//                                         closed, so the site stays in Google before launch;
 //                                         "block": crawlers are kept off the pages even while open
 // While closed, the sign-in pages stay reachable so invited people can get their pass.
 // Static files are served by the assets layer before the Worker, so the closed page can show the logo.
@@ -828,7 +829,7 @@ async function siteGate(env, request) {
   if (open) return page && s.bots === "block" && ANY_BOT.test(ua) && !OWN_CLIENTS.test(ua) ? "bot-blocked" : "open";
   if (!request) return "closed";
   if (SIGN_IN.test(url.pathname)) return "open";
-  if (page && s.bots === "allow" && SEARCH_BOTS.test(ua)) return "open";
+  if (page && (s.bots ?? "allow") === "allow" && SEARCH_BOTS.test(ua)) return "open";
   const who = await passHolder(env, request);
   if (who && (who.role === "super_admin" || s.allow?.roles?.includes(who.role) || s.allow?.users?.some((u) => u.id === who.id))) return "open";
   return "closed";
@@ -861,7 +862,7 @@ function closedResponse(request, gate = "closed") {
   const back = url.pathname === "/" ? `/${lang}` : url.pathname;
   const signIn = `/api/site/pass?next=${encodeURIComponent(back)}`;
   const denied = url.searchParams.get("site") === "denied" ? `<p class="note">${t.denied}</p>` : "";
-  const html = `<!doctype html><html lang="${lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>${t.title}</title><style>body{margin:0;min-height:100svh;display:grid;place-items:center;background:#f4f4f5;color:#111;font-family:"Hind Siliguri","Noto Sans Bengali",system-ui,sans-serif}main{max-width:26rem;margin:1rem;padding:2.5rem 2rem;background:#fff;border-radius:1.5rem;box-shadow:0 1px 3px rgba(0,0,0,.08);text-align:center}img{height:44px}h1{font-size:1.5rem;margin:1.25rem 0 .5rem}p{color:#555;line-height:1.7;margin:0}a{display:inline-block;margin-top:1.5rem;color:#111;font-size:.9rem;font-weight:600;text-decoration:underline;text-underline-offset:3px}.note{margin-top:1rem;font-size:.9rem;color:#b91c1c}</style></head><body><main><img src="/brand/logo.png" alt="নির্দেশনা"><h1>${t.head}</h1><p>${t.body}</p>${denied}<a href="${signIn}">${t.invited}</a></main></body></html>`;
+  const html = `<!doctype html><html lang="${lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${t.title}</title><style>body{margin:0;min-height:100svh;display:grid;place-items:center;background:#f4f4f5;color:#111;font-family:"Hind Siliguri","Noto Sans Bengali",system-ui,sans-serif}main{max-width:26rem;margin:1rem;padding:2.5rem 2rem;background:#fff;border-radius:1.5rem;box-shadow:0 1px 3px rgba(0,0,0,.08);text-align:center}img{height:44px}h1{font-size:1.5rem;margin:1.25rem 0 .5rem}p{color:#555;line-height:1.7;margin:0}a{display:inline-block;margin-top:1.5rem;color:#111;font-size:.9rem;font-weight:600;text-decoration:underline;text-underline-offset:3px}.note{margin-top:1rem;font-size:.9rem;color:#b91c1c}</style></head><body><main><img src="/brand/logo.png" alt="নির্দেশনা"><h1>${t.head}</h1><p>${t.body}</p>${denied}<a href="${signIn}">${t.invited}</a></main></body></html>`;
   return new Response(html, { status: 503, headers: { ...headers, "content-type": "text/html; charset=utf-8" } });
 }
 
@@ -896,7 +897,8 @@ async function adminRouting(request, env) {
   if (!host) return null;
   const u = new URL(request.url);
   if (u.hostname === host) {
-    if (u.pathname === "/" || u.pathname === "/bn" || u.pathname === "/en") return Response.redirect(new URL(`/${u.pathname === "/bn" ? "bn" : "en"}/admin`, u).toString(), 302);
+    // Only the bare address opens the admin; "/bn" and "/en" are the main site's home ("View site").
+    if (u.pathname === "/") return Response.redirect(new URL("/en/admin", u).toString(), 302);
     if (!ADMIN_HOST_OK.test(u.pathname)) {
       const main = new URL(u.pathname + u.search, env.NEXT_PUBLIC_SITE_URL || "https://nirdeshona.com");
       return Response.redirect(main.toString(), 302);

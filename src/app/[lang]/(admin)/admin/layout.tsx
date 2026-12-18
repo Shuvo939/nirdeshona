@@ -1,5 +1,6 @@
 import { notFound } from "next/navigation";
 
+import { site as siteConfig } from "@/config/site";
 import { AdminFooter } from "@/components/admin/admin-footer";
 import { AdminSidebar, AdminSubBar, AdminTopBar } from "@/components/admin/admin-nav";
 import type { AdminAccess } from "@/components/admin/admin-sections";
@@ -36,7 +37,7 @@ export default async function AdminLayout({ children, params }: LayoutProps<"/[l
           <AdminTopBar
             base={base}
             access={access}
-            siteHref={`/${lang}`}
+            siteHref={`${siteConfig.url}/${lang}`}
             brand={
               // The app icon (same as the favicon): the logo signed-in people see everywhere.
               // eslint-disable-next-line @next/next/no-img-element

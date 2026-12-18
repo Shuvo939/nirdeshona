@@ -5,7 +5,7 @@
  *   { mode: "closed" }                     closed: pages and APIs answer 503
  *   { mode: "closed", until: ISO }         open until then, closed after (a timed opening)
  * While closed, `allow` lets chosen roles and people in: they sign in through the closed page and
- * get a signed cookie (./pass.ts). Super admins always get in. `bots` decides crawlers on their own.
+ * get a signed cookie (./pass.ts). Super admins always get in. `bots` decides crawlers on their own (unset = "allow": search engines may read pages while closed).
  */
 import type { Role } from "@/lib/auth/roles";
 

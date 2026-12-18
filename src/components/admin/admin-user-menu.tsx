@@ -1,5 +1,6 @@
 "use client";
 
+import { site as siteConfig } from "@/config/site";
 import {
   Activity,
   ArrowUpRight,
@@ -54,7 +55,8 @@ export function AdminUserMenu({
     setLast(pathname);
     setOpen(false);
   }
-  const site = `/${lang}`;
+  // Absolute: on the admin's own address a relative "/bn" would stay on that host.
+  const site = `${siteConfig.url}/${lang}`;
   const base = `${site}/admin`;
 
   useEffect(() => {
