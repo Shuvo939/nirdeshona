@@ -1,9 +1,8 @@
 import type { Metadata } from "next";
-import { Bookmark } from "lucide-react";
 import { notFound } from "next/navigation";
 
 import { SavedQuestions } from "@/components/exam/saved-questions";
-import { EmptyArt, IconArt } from "@/components/illustrations/art";
+import { EmptyArt } from "@/components/illustrations/art";
 import { PageHero } from "@/components/ui/page-hero";
 import { requireUser } from "@/lib/auth/session";
 import { savedQuestions } from "@/lib/exam/stats";
@@ -27,11 +26,7 @@ export default async function SavedQuestionsPage({ params }: PageProps<"/[lang]/
         title={t.exams.savedQuestions}
         text={t.exams.savedQuestionsText}
         crumbs={[{ label: t.nav.home, href: href(lang, "/") }, { label: t.exams.title, href: href(lang, "/exams") }, { label: t.exams.savedQuestions }]}
-        aside={
-          <IconArt>
-            <Bookmark className="size-[38%]" />
-          </IconArt>
-        }
+        compact
       />
       <div className="mx-auto max-w-3xl px-4 pb-6">
         {items.length === 0 ? (

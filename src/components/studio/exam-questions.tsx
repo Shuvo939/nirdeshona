@@ -44,7 +44,7 @@ export function StudioExamQuestions({ L, locale, examId, initial, locked, subjec
 
   return (
     <div className="flex flex-col gap-4 lg:grid lg:grid-cols-2 lg:items-start">
-      <section className="flex flex-col gap-3 rounded-3xl bg-card p-4 shadow-soft sm:p-5">
+      <section className="sheet flex flex-col gap-3 rounded-3xl bg-card p-4 shadow-soft sm:p-5">
         <div className="flex items-center justify-between gap-2">
           <h2 className="font-semibold">
             {L.inExam} <span className="text-muted-foreground">· {n(items.length)} · {n(total)} {L.marks}</span>
@@ -116,7 +116,7 @@ export function StudioExamQuestions({ L, locale, examId, initial, locked, subjec
       </section>
 
       {!locked && (
-        <section className="flex flex-col gap-3 rounded-3xl bg-card p-4 shadow-soft sm:p-5">
+        <section className="sheet flex flex-col gap-3 rounded-3xl bg-card p-4 shadow-soft sm:p-5">
           <h2 className="font-semibold">{L.addFrom}</h2>
           <div className="grid grid-cols-2 gap-1 rounded-full bg-muted p-1">
             {(["mine", "bank"] as const).map((s) => (

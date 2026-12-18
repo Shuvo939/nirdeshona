@@ -82,7 +82,7 @@ export function GapSlot({ n }: { n: number | string }) {
         disabled={disabled}
         onChange={(e) => set(num, e.target.value)}
         aria-label={t.gap}
-        className="mx-1 my-1 inline-block max-w-full rounded-xl border-2 border-dashed border-primary/40 bg-background px-2.5 py-1 align-baseline focus:border-solid focus:border-primary"
+        className="nd-gap-input mx-1 my-0.5 inline-block max-w-full rounded-lg border-2 border-dashed border-primary/40 bg-background px-2 py-0.5 align-baseline text-[1em] font-normal leading-normal focus:border-solid focus:border-primary"
         style={{ width: `min(100%, ${Math.max(16, value.length + 3)}ch)` }}
       />
     );
@@ -141,7 +141,7 @@ export function GapSlot({ n }: { n: number | string }) {
         autoCapitalize="none"
         spellCheck={false}
         className={cn(
-          "my-0.5 rounded-lg border-0 border-b-2 bg-muted/40 px-1.5 py-0.5 text-center font-medium focus:bg-accent-soft focus:outline-none",
+          "nd-gap-input my-0.5 rounded-lg border-0 border-b-2 bg-muted/40 px-1.5 py-0 text-center text-[1em] font-normal leading-normal focus:bg-accent-soft focus:outline-none",
           value ? "border-primary" : "border-foreground/40",
           active === num && "border-primary",
         )}

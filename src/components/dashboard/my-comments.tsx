@@ -1,6 +1,6 @@
 "use client";
 
-import { Check, CheckSquare, Copy, Download, ExternalLink, FileText, GraduationCap, MessageCircle, MessageSquareText, Pencil, Reply, Search, Square, ThumbsUp, Trash2 } from "lucide-react";
+import { Check, CheckSquare, Copy, ExternalLink, FileText, GraduationCap, MessageCircle, MessageSquareText, Pencil, Reply, Search, Square, ThumbsUp, Trash2 } from "lucide-react";
 import { useMemo, useState, useTransition } from "react";
 
 import { deleteComment, updateComment } from "@/app/actions/community";
@@ -57,7 +57,7 @@ export type MyCommentLabels = {
 type Filter = "all" | "article" | "lesson" | "reply";
 type Sort = "new" | "old" | "reactions" | "replies";
 
-/** My comments: numbers, search, filters, sort; edit, copy link, delete (one or many) and CSV export. */
+/** My comments: numbers, search, filters, sort; edit, copy link, delete (one or many). */
 export function MyComments({ items: initial, locale, labels: L }: { items: MyComment[]; locale: Locale; labels: MyCommentLabels }) {
   const [items, setItems] = useState(initial);
   const [q, setQ] = useState("");
@@ -121,19 +121,6 @@ export function MyComments({ items: initial, locale, labels: L }: { items: MyCom
       if (picking && done.length) setPicking(false);
     });
 
-  const exportCsv = () => {
-    const esc = (s: string) => `"${s.replace(/"/g, '""')}"`;
-    const head = ["date", "where", "link", "comment", "reactions", "replies"].join(",");
-    const lines = list.map((c) =>
-      [c.createdAt, esc(c.where?.title ?? ""), esc(c.where ? `${location.origin}${href(locale, c.where.path)}` : ""), esc(c.body), c.reactions, c.replies].join(","),
-    );
-    const blob = new Blob(["﻿" + [head, ...lines].join("\n")], { type: "text/csv;charset=utf-8" });
-    const a = document.createElement("a");
-    a.href = URL.createObjectURL(blob);
-    a.download = `nirdeshona-comments-${new Date().toISOString().slice(0, 10)}.csv`;
-    a.click();
-    URL.revokeObjectURL(a.href);
-  };
 
   if (items.length === 0) {
     return (
@@ -186,9 +173,6 @@ export function MyComments({ items: initial, locale, labels: L }: { items: MyCom
             <option value="reactions">{L.sortReactions}</option>
             <option value="replies">{L.sortReplies}</option>
           </select>
-          <button type="button" onClick={exportCsv} title={L.export} aria-label={L.export} className="grid size-10 shrink-0 place-items-center rounded-full bg-muted transition hover:bg-foreground/10">
-            <Download className="size-[18px]" />
-          </button>
           <button
             type="button"
             onClick={() => (setPicking((v) => !v), setPicked(new Set()))}

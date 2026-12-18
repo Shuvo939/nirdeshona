@@ -414,11 +414,11 @@ export const KB: KbEntry[] = [
     keys: ["কোড দিয়ে পরীক্ষা", "জয়েন কোড", "শিক্ষকের পরীক্ষা", "ক্লাসের পরীক্ষা", "join code", "exam code", "join exam", "teacher exam", "code diye", "join with code"],
     bn: {
       q: "শিক্ষক কোড দিয়েছেন, পরীক্ষায় ঢুকব কীভাবে?",
-      a: "**[কোড দিয়ে পরীক্ষা](/exams/join)** পাতায় কোডটা লিখুন। এই পরীক্ষাগুলো সাধারণ তালিকায় দেখায় না, শুধু কোড যাদের কাছে আছে তারাই দিতে পারে। ফলাফল আপনি আর আপনার শিক্ষক দেখতে পাবেন।",
+      a: "**[পরীক্ষা](/exams)** পাতার ওপরে **কোড** বোতাম চেপে কোডটা লিখুন (অথবা [এই পাতায়](/exams/join))। এই পরীক্ষাগুলো সাধারণ তালিকায় দেখায় না, শুধু কোড যাদের কাছে আছে তারাই দিতে পারে। ফলাফল আপনি আর আপনার শিক্ষক দেখতে পাবেন।",
     },
     en: {
       q: "My teacher gave me a code — how do I join the exam?",
-      a: "Enter it on **[Join with a code](/exams/join)**. These exams don't appear in the public list; only people with the code can take them. You and your teacher see the result.",
+      a: "Tap **Code** at the top of **[Exams](/exams)** and type it (or use [this page](/exams/join)). These exams don't appear in the public list; only people with the code can take them. You and your teacher see the result.",
     },
     next: ["exam-rules", "live-exam"],
   },

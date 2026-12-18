@@ -43,7 +43,7 @@ export default async function EditStudioQuestion({ params }: PageProps<"/[lang]/
       <PageHero title={Q.editQ} crumbs={crumbs}>
         <span className="mt-4 inline-flex rounded-full bg-primary px-3 py-1 text-sm font-semibold text-primary-foreground">{Q.status[q.status as keyof typeof Q.status] ?? q.status}</span>
       </PageHero>
-      <div className="px-3 sm:px-4 lg:px-0">
+      <div className="px-4 lg:px-0">
         <StudioQuestionForm key={`${q.id}-${q.updatedAt.getTime()}`} L={Q} levels={levels} initial={toInitial(q, sources)} base={`/${lang}/dashboard/studio/questions`} canPublish={canPublish} />
       </div>
     </>

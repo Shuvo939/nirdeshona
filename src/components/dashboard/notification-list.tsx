@@ -107,7 +107,7 @@ export function NotificationList({ items: initial, locale, labels, today }: { it
         groups.map(([label, rows]) => (
           <section key={label}>
             <h2 className="mb-2 px-1 text-xs font-semibold uppercase tracking-wide text-muted-foreground">{label}</h2>
-            <ul className="divide-y divide-border overflow-hidden rounded-3xl bg-card shadow-soft">
+            <ul className="sheet divide-y divide-border overflow-hidden rounded-3xl bg-card shadow-soft">
               {rows.map((n) => {
                 const I = icons[n.kind] ?? Info;
                 const inner = (

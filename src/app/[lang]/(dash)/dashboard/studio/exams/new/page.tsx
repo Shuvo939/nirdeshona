@@ -24,7 +24,7 @@ export default async function NewStudioExam({ params }: PageProps<"/[lang]/dashb
   return (
     <>
       <PageHero title={E.newExam} text={E.newExamText} crumbs={[{ label: t.nav.dashboard, href: href(lang, "/dashboard") }, { label: t.studio.title, href: href(lang, "/dashboard/studio") }, { label: E.newExam }]} />
-      <div className="px-3 sm:px-4 lg:px-0">
+      <div className="px-4 lg:px-0">
         <StudioExamForm L={E} levels={await studioCurriculum(lang)} base={`/${lang}/dashboard/studio/exams`} locale={lang} />
       </div>
     </>

@@ -359,16 +359,9 @@ export function StudioQuestionForm({ L, levels, initial, base, canPublish }: { L
           ))}
         </div>
         {!canPublish && q.status !== "draft" && <p className="text-xs text-muted-foreground">{L.reviewNote}</p>}
-      </Box>
-
-      {msg && <p className={cn("rounded-2xl px-4 py-3 text-sm", msg.ok ? "bg-success-soft text-success" : "bg-danger-soft text-danger")}>{msg.text}</p>}
-      <div className="sticky bottom-[calc(4.5rem+env(safe-area-inset-bottom))] z-10 flex flex-wrap items-center gap-2 rounded-full bg-(--canvas)/80 p-1 backdrop-blur md:static md:bg-transparent md:p-0">
-        <button type="submit" disabled={pending} className="h-12 flex-1 rounded-full bg-primary px-6 text-[15px] font-semibold text-primary-foreground shadow-soft disabled:opacity-60 md:flex-none">
-          {pending ? L.saving : L.save}
-        </button>
         {q.id &&
           (ask ? (
-            <span className="flex items-center gap-1 rounded-full bg-danger-soft py-1 pl-3 pr-1 text-sm text-danger">
+            <span className="flex flex-wrap items-center gap-1 self-start rounded-2xl bg-danger-soft py-1 pl-3 pr-1 text-sm text-danger">
               {L.deleteAsk}
               <button
                 type="button"
@@ -387,10 +380,20 @@ export function StudioQuestionForm({ L, levels, initial, base, canPublish }: { L
               </button>
             </span>
           ) : (
-            <button type="button" onClick={() => setAsk(true)} className="h-12 rounded-full bg-card px-5 text-sm font-semibold text-danger shadow-soft ring-1 ring-border">
+            <button type="button" onClick={() => setAsk(true)} className="inline-flex h-9 items-center gap-1.5 self-start rounded-full px-3 text-sm font-semibold text-danger hover:bg-danger-soft">
               {L.delete}
             </button>
           ))}
+      </Box>
+
+      {msg && <p className={cn("rounded-2xl px-4 py-3 text-sm", msg.ok ? "bg-success-soft text-success" : "bg-danger-soft text-danger")}>{msg.text}</p>}
+      <div className="sticky bottom-[calc(4.5rem+env(safe-area-inset-bottom))] z-10 flex flex-wrap items-center gap-2 rounded-full bg-(--canvas)/80 p-1 backdrop-blur md:static md:bg-transparent md:p-0">
+        <button type="submit" disabled={pending} className="h-12 flex-1 rounded-full bg-primary px-6 text-[15px] font-semibold text-primary-foreground shadow-soft disabled:opacity-60 md:flex-none">
+          {pending ? L.saving : L.save}
+        </button>
+        <button type="button" onClick={() => router.push(base)} className="h-12 rounded-full bg-card px-5 text-sm font-semibold shadow-soft ring-1 ring-border">
+          {L.discard}
+        </button>
       </div>
     </form>
   );
@@ -424,7 +427,7 @@ function RubricBox({ L, lang, r, onChange, error }: { L: StudioQ; lang: "bn" | "
 
 function Box({ title, error, children }: { title?: string; error?: string; children: ReactNode }) {
   return (
-    <section className={cn("flex flex-col gap-3 rounded-3xl bg-card p-4 shadow-soft sm:p-5", error && "ring-2 ring-danger")}>
+    <section className={cn("sheet flex flex-col gap-3 rounded-3xl bg-card p-4 shadow-soft sm:p-5", error && "ring-2 ring-danger")}>
       {title && <h2 className="font-semibold">{title}</h2>}
       {error && <p className="text-sm text-danger">{error}</p>}
       {children}

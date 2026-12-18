@@ -3,6 +3,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { ACCOUNT_HINT_COOKIE, hasSessionCookie } from "@/lib/auth/cookies";
 import { DEFAULT_LOCALE, LOCALE_COOKIE, isLocale } from "@/lib/i18n/config";
 import { isScannerPath } from "@/lib/bots";
+import { EXAM_PICK_COOKIE, parsePick, pickQuery } from "@/lib/exam/pick";
 
 /*
  * Runs before every page (cached or not), so it must stay cheap: no database, no session lookup.
@@ -10,6 +11,7 @@ import { isScannerPath } from "@/lib/bots";
  * - Vulnerability scanners (wp-admin, .php, .env …) get a bare 404 instead of a rendered page.
  * - Every page lives under /bn (default) or /en; other paths redirect to the last language used.
  * - The account hint cookie follows the session cookie (see lib/auth/cookies.ts).
+ * - A member with a class in their setup opens /exams straight on it (lib/exam/pick.ts).
  */
 export function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
@@ -23,6 +25,15 @@ export function proxy(request: NextRequest) {
     const signedIn = hasSessionCookie((n) => request.cookies.get(n)?.value);
     // A member's home: /bn shows their own page (the URL stays); ?view=public shows the public one.
     // The edge never caches /bn for a session (ANON_EDGE in cf-worker-entry.mjs).
+    if (signedIn && /^\/(?:bn|en)\/exams\/?$/.test(pathname) && !request.nextUrl.search) {
+      const pick = parsePick(request.cookies.get(EXAM_PICK_COOKIE)?.value);
+      if (pick) {
+        const to = request.nextUrl.clone();
+        to.pathname = `/${first}/exams`;
+        to.search = `?${pickQuery(pick)}`;
+        return NextResponse.redirect(to, 307);
+      }
+    }
     const home = signedIn && /^\/(?:bn|en)\/?$/.test(pathname) && request.nextUrl.searchParams.get("view") !== "public";
     const response = home ? NextResponse.rewrite(new URL(`/${first}/me`, request.url)) : NextResponse.next();
     if (request.cookies.get(LOCALE_COOKIE)?.value !== first) {

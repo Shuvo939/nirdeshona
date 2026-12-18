@@ -49,7 +49,7 @@ export default async function StudioExam({ params, searchParams }: PageProps<"/[
         </div>
       </PageHero>
 
-      <div className="flex flex-col gap-4 px-3 sm:px-4 lg:px-0">
+      <div className="flex flex-col gap-4 px-4 lg:px-0">
         <StudioExamActions L={E} examId={exam.id} status={exam.status} base={`/${lang}/dashboard/studio`} hasQuestions={items.length > 0} />
 
         <nav className="grid grid-cols-3 gap-1 rounded-full bg-card p-1 shadow-soft">
