@@ -73,7 +73,7 @@ export function ResultReview({ items, locale, t, loginHref }: { items: ReviewIte
   return (
     <section>
       <h2 className="mb-4 text-2xl text-brand-deep">{t.review}</h2>
-      <div className="no-scrollbar -mx-4 mb-5 flex gap-2 overflow-x-auto px-4 print:hidden">
+      <div className="no-scrollbar -mx-3 mb-5 flex gap-2 overflow-x-auto px-3 sm:-mx-4 sm:px-4 print:hidden">
         {tabs.map((tab) => (
           <button
             key={tab.id}
