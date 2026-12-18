@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowRight, ArrowUpRight, ChevronDown, ChevronRight, ClipboardCheck, Flag, Info, LayoutDashboard, LifeBuoy, Mail, Menu, Search, ShieldCheck, SlidersHorizontal, UserRound, X } from "lucide-react";
+import { ArrowRight, ArrowUpRight, ChevronDown, ChevronRight, ClipboardCheck, Flag, Info, LayoutDashboard, LifeBuoy, Mail, Menu, Search, ShieldCheck, SlidersHorizontal, UserRound, X, Sparkles } from "lucide-react";
 import Link from "@/components/ui/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState, useSyncExternalStore } from "react";
@@ -35,6 +35,8 @@ export type MobileMenuLabels = {
   language: string;
   search: string;
   customize: string;
+  studio: string;
+  memberRoles: Record<string, string>;
   items: Record<string, string>;
   dashboard: string;
   profile: string;
@@ -241,12 +243,15 @@ export function MobileMenu({
                     <p className="truncate font-semibold">{user.name}</p>
                     <p className="text-xs text-muted-foreground">
                       {user.username ? `@${user.username} · ` : ""}
-                      {L.roles[user.actualRole ?? user.role] ?? user.role}
+                      {[
+                        ...((user.actualRole ?? user.role) !== "student" || !user.roles?.length ? [L.roles[user.actualRole ?? user.role] ?? user.role] : []),
+                        ...(user.roles ?? []).filter((r) => !(r === "teacher" && (user.actualRole ?? user.role) === "teacher")).map((r) => labels.memberRoles[r] ?? r),
+                      ].join(" · ")}
                     </p>
                   </div>
                   <ArrowUpRight className="size-4 text-muted-foreground" />
                 </Link>
-                <div className={cn("mt-2 grid gap-2", user.teacher ? "grid-cols-2" : "grid-cols-3")}>
+                <div className={cn("mt-2 grid gap-2", 3 + (user.teacher ? 1 : 0) + (user.roles?.length ? 1 : 0) === 4 ? "grid-cols-2" : "grid-cols-3")}>
                   <Link href={`${base}/dashboard`} onClick={close} className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-primary px-2 py-2.5 text-xs font-semibold text-primary-foreground">
                     <LayoutDashboard className="size-3.5" /> {labels.dashboard}
                   </Link>
@@ -256,6 +261,11 @@ export function MobileMenu({
                   <Link href={`${base}/dashboard/customize`} onClick={close} className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-card px-2 py-2.5 text-xs font-semibold ring-1 ring-border hover:bg-muted">
                     <SlidersHorizontal className="size-3.5" /> {labels.customize}
                   </Link>
+                  {!!user.roles?.length && (
+                    <Link href={`${base}/dashboard/studio`} onClick={close} className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-card px-2 py-2.5 text-xs font-semibold ring-1 ring-border hover:bg-muted">
+                      <Sparkles className="size-3.5" /> {labels.studio}
+                    </Link>
+                  )}
                   {user.teacher && (
                     <Link href={`${base}/admin`} onClick={close} className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-card px-2 py-2.5 text-xs font-semibold ring-1 ring-border hover:bg-muted">
                       <ShieldCheck className="size-3.5" /> {labels.admin}

@@ -9,7 +9,7 @@ import { PlanManager } from "@/components/admin/plan-manager";
 import { RevokeSession, UserManage } from "@/components/admin/user-manage";
 import { Badge } from "@/components/admin/ui";
 import { UserAvatar } from "@/components/ui/user-avatar";
-import { getUserDetail } from "@/lib/admin/users";
+import { getUserDetail, memberRolesFor } from "@/lib/admin/users";
 import { requireRole, roleAtLeast } from "@/lib/auth/session";
 import { formatDate, formatNumber, isLocale } from "@/lib/i18n/config";
 import { awardedBadges } from "@/lib/points";
@@ -49,7 +49,7 @@ export default async function UserDetail({ params }: PageProps<"/[lang]/admin/us
   if (!d) notFound();
   const { user: u, profile: p } = d;
   const badges = await awardedBadges(u.id).catch(() => []);
-  const [ent, allPlans, history] = await Promise.all([entitlements(u.id), listPlans(), planHistory(u.id)]);
+  const [ent, allPlans, history, memberRoles] = await Promise.all([entitlements(u.id), listPlans(), planHistory(u.id), memberRolesFor(u.id)]);
   const nowMs = new Date().getTime();
   const base = `/${lang}/admin/users`;
   // Super admins are managed in the database only.
@@ -89,6 +89,11 @@ export default async function UserDetail({ params }: PageProps<"/[lang]/admin/us
             </Link>
             <div className="mt-2 flex flex-wrap gap-1.5">
               <Badge value="role">{u.role.replace("_", " ")}</Badge>
+              {memberRoles.map((r) => (
+                <Badge key={r} value={r}>
+                  {r}
+                </Badge>
+              ))}
               {u.banned && <Badge value="closed">blocked{u.banExpires ? ` until ${en(u.banExpires)}` : ""}</Badge>}
               {u.emailVerified ? <Badge value="published">e-mail verified</Badge> : <Badge value="review">unverified</Badge>}
               {d.methods.map((m) => (
@@ -126,7 +131,7 @@ export default async function UserDetail({ params }: PageProps<"/[lang]/admin/us
       <div className="grid gap-4 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]">
         <div className="flex min-w-0 flex-col gap-4">
           <Section title="Manage account">
-            <UserManage id={u.id} name={u.name} email={u.email} role={u.role} banned={u.banned} verified={u.emailVerified} note={u.staffNote} self={u.id === me.id} canEdit={canEdit} listHref={base} />
+            <UserManage id={u.id} name={u.name} email={u.email} role={u.role} memberRoles={memberRoles} banned={u.banned} verified={u.emailVerified} note={u.staffNote} self={u.id === me.id} canEdit={canEdit} listHref={base} />
           </Section>
           <Section title="Plan & credits">
             <PlanManager

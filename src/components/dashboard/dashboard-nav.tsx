@@ -15,6 +15,7 @@ import {
   Repeat,
   Settings,
   SlidersHorizontal,
+  Sparkles,
   Trash2,
   Trophy,
   type LucideIcon,
@@ -22,6 +23,7 @@ import {
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 
+import { useAccount } from "@/components/account/account-provider";
 import { TINTS } from "@/lib/content/tint";
 import Link from "@/components/ui/link";
 import { Overlay } from "@/components/ui/sheet";
@@ -41,17 +43,20 @@ export type DashboardNavLabels = {
   trash: string;
   plan: string;
   review: string;
+  studio?: string;
   customize?: string;
 };
-export type DashboardGroupLabels = { learn: string; library: string; account: string; sections: string; settings: string; help: string; viewProfile: string };
+export type DashboardGroupLabels = { create?: string; learn: string; library: string; account: string; sections: string; settings: string; help: string; viewProfile: string };
 
 type Item = { href: string; label: string; icon: LucideIcon };
 type Group = { title?: string; items: Item[] };
 
 /** The dashboard's pages, grouped by job (sidebar on laptops, a sheet on phones). */
-function groupsFor(base: string, L: DashboardNavLabels, G: DashboardGroupLabels): Group[] {
+function groupsFor(base: string, L: DashboardNavLabels, G: DashboardGroupLabels, creator = false): Group[] {
   return [
     { items: [{ href: base, label: L.overview, icon: LayoutDashboard }] },
+    // People who make things (teachers, writers, tutors) get their Studio here.
+    ...(creator && L.studio ? [{ title: G.create, items: [{ href: `${base}/studio`, label: L.studio, icon: Sparkles }] }] : []),
     {
       title: G.learn,
       items: [
@@ -135,7 +140,8 @@ type User = { name: string; image: string | null; profileHref: string };
 
 /** Laptops and up: a sticky sidebar with who you are, the grouped pages and settings/help. */
 export function DashboardSidebar({ base, lang, labels, groups: G, user }: { base: string; lang: string; labels: DashboardNavLabels; groups: DashboardGroupLabels; user: User }) {
-  const groups = groupsFor(base, labels, G);
+  const creator = !!useAccount().user?.roles?.length;
+  const groups = groupsFor(base, labels, G, creator);
   const active = useActive(base, groups);
   return (
     <aside aria-label={labels.overview} className="hidden lg:block print:hidden">
@@ -168,7 +174,8 @@ export function DashboardSidebar({ base, lang, labels, groups: G, user }: { base
  * through (the current one scrolled into view), and a button that opens them all as tiles.
  */
 export function DashboardMobileBar({ base, lang, labels, groups: G, allLabel }: { base: string; lang: string; labels: DashboardNavLabels; groups: DashboardGroupLabels; allLabel: string }) {
-  const groups = groupsFor(base, labels, G);
+  const creator = !!useAccount().user?.roles?.length;
+  const groups = groupsFor(base, labels, G, creator);
   const active = useActive(base, groups);
   const [open, setOpen] = useState(false);
   const row = useRef<HTMLUListElement>(null);

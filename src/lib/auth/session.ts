@@ -1,6 +1,6 @@
 import "server-only";
 
-import { and, eq, gt } from "drizzle-orm";
+import { and, eq, gt, sql } from "drizzle-orm";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { cache } from "react";
@@ -12,9 +12,11 @@ import type { Locale } from "@/lib/i18n/config";
 import { getAuth } from "./server";
 import { staffCodeRequired } from "./staff-code";
 
+import { memberRolesOf, staffLevel, type MemberRole } from "./member-roles";
 import { roleAtLeast, type Role } from "./roles";
 
 export { ROLES, roleAtLeast, type Role } from "./roles";
+export type { MemberRole } from "./member-roles";
 
 export type SessionUser = {
   id: string;
@@ -22,8 +24,10 @@ export type SessionUser = {
   email: string;
   /** Effective role: a staff account counts as "student" until its sign-in code is entered. */
   role: Role;
-  /** The role on the account. */
+  /** The staff level on the account (a granted teacher counts as "teacher"). */
   actualRole: Role;
+  /** Member roles, any number (teacher, writer, tutor): see lib/auth/member-roles.ts. */
+  roles: MemberRole[];
   /** Staff session still waiting for its e-mailed code (see lib/auth/staff-code.ts). */
   needsCode: boolean;
   sessionId: string;
@@ -50,20 +54,34 @@ export const getSessionUser = cache(async (): Promise<SessionUser | null> => {
     .catch(() => null);
   if (!session?.user) return null;
   const [row] = await db
-    .select({ id: users.id, name: users.name, email: users.email, role: users.role, image: users.image, username: users.username, banned: users.banned, verifiedAt: sessions.twoFactorVerifiedAt })
+    .select({
+      id: users.id,
+      name: users.name,
+      email: users.email,
+      role: users.role,
+      image: users.image,
+      username: users.username,
+      banned: users.banned,
+      verifiedAt: sessions.twoFactorVerifiedAt,
+      writerSince: users.writerSince,
+      granted: sql<string[] | null>`(select array_agg(ur.role::text) from user_roles ur where ur.user_id = ${users.id})`,
+      tutorVerified: sql<boolean>`exists (select 1 from tutor_profiles tp where tp.user_id = ${users.id} and tp.status = 'verified')`,
+    })
     .from(users)
     // The session row must still exist: "sign out other devices" takes effect at once, even
     // while Better Auth's short-lived cookie cache still vouches for the old session.
     .innerJoin(sessions, and(eq(sessions.id, session.session.id), eq(sessions.userId, users.id), gt(sessions.expiresAt, new Date())))
     .where(eq(users.id, session.user.id));
   if (!row || row.banned) return null;
-  const needsCode = roleAtLeast(row.role, "teacher") && !row.verifiedAt && staffCodeRequired();
+  const level = staffLevel(row.role, row.granted);
+  const needsCode = roleAtLeast(level, "teacher") && !row.verifiedAt && staffCodeRequired();
   return {
     id: row.id,
     name: row.name,
     email: row.email,
-    role: needsCode ? "student" : row.role,
-    actualRole: row.role,
+    role: needsCode ? "student" : level,
+    actualRole: level,
+    roles: memberRolesOf({ granted: row.granted, role: level, writerSince: row.writerSince, tutorVerified: row.tutorVerified }),
     needsCode,
     sessionId: session.session.id,
     image: row.image,

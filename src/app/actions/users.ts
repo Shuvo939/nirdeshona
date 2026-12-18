@@ -1,6 +1,6 @@
 "use server";
 
-import { and, eq, inArray } from "drizzle-orm";
+import { and, eq, inArray, isNull } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { headers } from "next/headers";
 import { z } from "zod";
@@ -10,7 +10,8 @@ import { actionUser, type ActionState } from "@/lib/auth/action";
 import { getAuth } from "@/lib/auth/server";
 import { ROLES, roleAtLeast, type Role } from "@/lib/auth/session";
 import { db } from "@/lib/db";
-import { accountDeletions, accounts, sessions, users } from "@/lib/db/schema";
+import { GRANTABLE_ROLES } from "@/lib/auth/member-roles";
+import { accountDeletions, accounts, sessions, userRoles, users } from "@/lib/db/schema";
 
 /*
  * Role rules: nobody changes their own account here; admins manage student/teacher/editor;
@@ -48,6 +49,27 @@ export async function setRole(userId: string, role: string): Promise<ActionState
     .set({ role: role as Role, updatedAt: new Date() })
     .where(eq(users.id, userId));
   await logActivity(g.me.id, "user.role", { type: "user", id: userId }, { from: g.target.role, to: role });
+  refresh(userId);
+  return { ok: true };
+}
+
+/**
+ * Grant or remove a member role (teacher, writer). Several may be held at once, beside any staff
+ * level. Writer also keeps users.writer_since in step, which the blog's own rules read.
+ */
+export async function setMemberRole(userId: string, role: string, on: boolean): Promise<ActionState> {
+  if (!(GRANTABLE_ROLES as readonly string[]).includes(role)) return { error: "invalid role" };
+  const g = await guard(userId);
+  if ("error" in g) return { error: g.error };
+  const r = role as (typeof GRANTABLE_ROLES)[number];
+  if (on) {
+    await db.insert(userRoles).values({ userId, role: r, grantedBy: g.me.id }).onConflictDoNothing();
+    if (r === "writer") await db.update(users).set({ writerSince: new Date(), updatedAt: new Date() }).where(and(eq(users.id, userId), isNull(users.writerSince)));
+  } else {
+    await db.delete(userRoles).where(and(eq(userRoles.userId, userId), eq(userRoles.role, r)));
+    if (r === "writer") await db.update(users).set({ writerSince: null, updatedAt: new Date() }).where(eq(users.id, userId));
+  }
+  await logActivity(g.me.id, on ? "user.role.grant" : "user.role.revoke", { type: "user", id: userId }, { role: r });
   refresh(userId);
   return { ok: true };
 }

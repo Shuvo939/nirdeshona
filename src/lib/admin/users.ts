@@ -4,24 +4,7 @@ import { and, asc, count, desc, eq, gt, ilike, inArray, isNull, lt, ne, or, sql,
 
 import { describeAgent } from "@/lib/account/security";
 import { db } from "@/lib/db";
-import {
-  accounts,
-  articles,
-  auditLog,
-  bookmarks,
-  certificates,
-  comments,
-  courseLessons,
-  courses,
-  enrollments,
-  examAttempts,
-  exams,
-  knownDevices,
-  profiles,
-  reports,
-  sessions,
-  users,
-} from "@/lib/db/schema";
+import { accounts, articles, auditLog, bookmarks, certificates, comments, courseLessons, courses, enrollments, examAttempts, exams, knownDevices, profiles, reports, sessions, users, userRoles, tutorProfiles } from "@/lib/db/schema";
 
 /* Admin → Users: the list (search, filters, sort, stats, export) and one person's full picture. */
 
@@ -244,4 +227,16 @@ export async function getUserDetail(id: string) {
     history,
     staffActions: authored,
   };
+}
+
+/** Member roles shown on the user page: explicit grants (teacher, writer) and tutor when verified. */
+export async function memberRolesFor(userId: string): Promise<string[]> {
+  const [granted, tutor] = await Promise.all([
+    db.select({ role: userRoles.role }).from(userRoles).where(eq(userRoles.userId, userId)),
+    db.select({ status: tutorProfiles.status }).from(tutorProfiles).where(eq(tutorProfiles.userId, userId)),
+  ]);
+  const out = new Set<string>(granted.map((g) => g.role));
+  if (tutor[0]?.status === "verified") out.add("tutor");
+  else out.delete("tutor");
+  return [...out];
 }

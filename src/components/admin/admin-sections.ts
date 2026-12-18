@@ -62,7 +62,7 @@ export const ADMIN_GROUPS: AdminGroup[] = [
     title: "Overview",
     links: [
       { href: "", label: "Dashboard", icon: Gauge, need: "teacher", keywords: "overview home stats" },
-      { href: "/insights", label: "Insights", icon: Lightbulb, need: "teacher", keywords: "analytics traffic" },
+      { href: "/insights", label: "Insights", icon: Lightbulb, need: "editor", keywords: "analytics traffic" },
     ],
   },
   {
@@ -105,7 +105,7 @@ export const ADMIN_GROUPS: AdminGroup[] = [
     title: "Community & support",
     links: [
       { href: "/inbox", label: "Inbox", icon: Inbox, need: "editor", keywords: "contact messages" },
-      { href: "/community", label: "Community", icon: Users, need: "teacher", keywords: "groups feed forum" },
+      { href: "/community", label: "Community", icon: Users, need: "editor", keywords: "groups feed forum" },
       { href: "/comments", label: "Comments", icon: MessageSquare, need: "editor" },
       { href: "/reports", label: "Reports", icon: Flag, need: "editor", keywords: "flags abuse" },
       { href: "/moderation", label: "Content filter", icon: ShieldCheck, need: "editor", keywords: "words spam" },

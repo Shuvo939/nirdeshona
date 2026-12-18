@@ -4,7 +4,7 @@ import { KeyRound, Loader2, LogOut, MailCheck, ShieldBan, ShieldCheck, Trash2, U
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 
-import { blockUser, deleteUser, renameUser, saveStaffNote, sendResetLink, setRole, signOutUser, unblockUser, verifyEmail } from "@/app/actions/users";
+import { blockUser, deleteUser, renameUser, saveStaffNote, sendResetLink, setMemberRole, setRole, signOutUser, unblockUser, verifyEmail } from "@/app/actions/users";
 import { Overlay } from "@/components/ui/sheet";
 import { cn } from "@/lib/utils";
 
@@ -24,6 +24,8 @@ type Props = {
   name: string;
   email: string;
   role: string;
+  /** Member roles held (teacher, writer, tutor); tutor follows from a verified tutor profile. */
+  memberRoles?: string[];
   banned: boolean;
   verified: boolean;
   note: string | null;
@@ -68,7 +70,7 @@ export function UserManage(p: Props) {
       {msg && <p className={cn("rounded-xl px-3 py-2.5 text-sm", msg.ok ? "bg-success-soft text-success" : "bg-danger-soft text-danger")}>{msg.text}</p>}
 
       <label className="flex flex-col gap-1.5 text-sm font-medium">
-        Role
+        Staff level <span className="text-xs font-normal text-muted-foreground">Opens the admin console. &ldquo;student&rdquo; = a member with no console access.</span>
         <select
           defaultValue={p.role}
           disabled={pending}
@@ -82,6 +84,24 @@ export function UserManage(p: Props) {
           ))}
         </select>
       </label>
+
+      <fieldset className="flex flex-col gap-1.5 text-sm font-medium">
+        <legend className="mb-1.5">
+          Member roles <span className="text-xs font-normal text-muted-foreground">Any number, beside the staff level. Shown in Studio on the main site.</span>
+        </legend>
+        <div className="flex flex-wrap gap-2">
+          {(["teacher", "writer", "tutor"] as const).map((r) => {
+            const on = p.memberRoles?.includes(r) ?? false;
+            const fixed = r === "tutor"; // from tutor verification only
+            return (
+              <label key={r} className={cn("inline-flex items-center gap-2 rounded-full border border-border px-3 py-2", fixed && "opacity-70")} title={fixed ? "Set by tutor verification (Tutors page)" : undefined}>
+                <input type="checkbox" checked={on} disabled={pending || fixed} onChange={(e) => run(() => setMemberRole(p.id, r, e.target.checked), `${r} ${e.target.checked ? "granted" : "removed"}.`)} className="size-4 accent-current" />
+                <span className="capitalize">{r}</span>
+              </label>
+            );
+          })}
+        </div>
+      </fieldset>
 
       <div className="grid gap-2 sm:grid-cols-2">
         {p.banned ? (

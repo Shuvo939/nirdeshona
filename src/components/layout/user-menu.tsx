@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowUpRight, Award, Bell, Bookmark, BookmarkCheck, Building2, ChartNoAxesColumn, ChevronRight, Flag, GraduationCap, LayoutDashboard, LifeBuoy, LogOut, IdCard, MessageCircle, NotebookPen, PenLine, ShieldCheck, Shuffle, UserRound } from "lucide-react";
+import { ArrowUpRight, Award, Bell, Bookmark, BookmarkCheck, Building2, ChartNoAxesColumn, ChevronRight, Flag, GraduationCap, LayoutDashboard, LifeBuoy, LogOut, IdCard, MessageCircle, NotebookPen, PenLine, ShieldCheck, Shuffle, UserRound, Sparkles } from "lucide-react";
 import Link from "@/components/ui/link";
 import { useEffect, useRef, useState } from "react";
 
@@ -55,6 +55,9 @@ export type UserMenuLabels = {
     tabAccount: string;
     tabMore: string;
     adminDesc: string;
+    studio: string;
+    studioDesc: string;
+    memberRoles: Record<string, string>;
   };
   theme: ThemeLabels;
   language: string;
@@ -157,8 +160,18 @@ export function UserMenu({ user, locale, labels }: { user: Me; locale: string; l
                 </div>
               </div>
               <div className="relative mt-3 flex items-center justify-between gap-2">
-                <span className="rounded-full border border-border bg-card px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-[0.12em] text-muted-foreground">
-                  {labels.roles[role] ?? role}
+                {/* Staff level (when there is one) and every member role, side by side. */}
+                <span className="flex min-w-0 flex-wrap gap-1">
+                  {(role !== "student" || !user.roles?.length) && (
+                    <span className="rounded-full border border-border bg-card px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-[0.12em] text-muted-foreground">{labels.roles[role] ?? role}</span>
+                  )}
+                  {(user.roles ?? [])
+                    .filter((r) => !(r === "teacher" && role === "teacher"))
+                    .map((r) => (
+                      <span key={r} className="rounded-full bg-card px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-[0.12em] text-foreground ring-1 ring-border">
+                        {M.memberRoles[r] ?? r}
+                      </span>
+                    ))}
                 </span>
                 <Link href={`${base}/account`} onClick={close} className="inline-flex items-center gap-1 text-sm font-medium text-muted-foreground hover:text-foreground">
                   {labels.myAccount} <ArrowUpRight className="size-3.5" />
@@ -182,6 +195,24 @@ export function UserMenu({ user, locale, labels }: { user: Me; locale: string; l
                 </Link>
               ))}
             </div>
+
+            {!!user.roles?.length && (
+              <Link
+                href={`${base}/dashboard/studio`}
+                role="menuitem"
+                onClick={close}
+                className="mt-1.5 flex items-center gap-3 rounded-2xl bg-muted/70 px-3 py-2.5 transition hover:bg-muted"
+              >
+                <span className="grid size-8 place-items-center rounded-lg bg-card ring-1 ring-border">
+                  <Sparkles className="size-4" />
+                </span>
+                <span className="min-w-0 flex-1">
+                  <span className="block text-sm font-semibold">{M.studio}</span>
+                  <span className="block truncate text-xs text-muted-foreground">{M.studioDesc}</span>
+                </span>
+                <ArrowUpRight className="size-4 text-muted-foreground" />
+              </Link>
+            )}
 
             {user.teacher && (
               <Link
