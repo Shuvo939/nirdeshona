@@ -74,6 +74,69 @@ export const QuizEmbed = Node.create({
   renderMarkdown: (node) => `::quiz[${node.attrs?.slug ?? ""}]`,
 });
 
+/**
+ * Maths: `$$x^2$$` inside a line (inline) and a `$$ … $$` block on its own lines (display). Both are
+ * what the public renderer already typesets (remark-math), so posts and questions share one syntax.
+ * The editor shows them typeset (node view in rich-editor.tsx) and edits them in the equation editor.
+ */
+export const MathInline = Node.create({
+  name: "mathInline",
+  group: "inline",
+  inline: true,
+  atom: true,
+  selectable: true,
+  addAttributes() {
+    return { tex: { default: "" } };
+  },
+  parseHTML() {
+    return [{ tag: "span[data-math]", getAttrs: (el) => ({ tex: (el as HTMLElement).dataset.math ?? "" }) }];
+  },
+  renderHTML({ node }) {
+    return ["span", { "data-math": node.attrs.tex, class: "nd-math" }, `$${node.attrs.tex}$`];
+  },
+  markdownTokenName: "mathInline",
+  markdownTokenizer: {
+    name: "mathInline",
+    level: "inline",
+    start: (src: string) => src.indexOf("$$"),
+    tokenize(src: string) {
+      const m = src.match(/^\$\$([^\n$]+?)\$\$/);
+      return m ? { type: "mathInline", raw: m[0], tex: m[1].trim() } : undefined;
+    },
+  },
+  parseMarkdown: (token) => ({ type: "mathInline", attrs: { tex: (token as { tex?: string }).tex ?? "" } }),
+  renderMarkdown: (node) => `$$${node.attrs?.tex ?? ""}$$`,
+});
+
+export const MathBlock = Node.create({
+  name: "mathBlock",
+  group: "block",
+  atom: true,
+  selectable: true,
+  draggable: true,
+  addAttributes() {
+    return { tex: { default: "" } };
+  },
+  parseHTML() {
+    return [{ tag: "div[data-math]", getAttrs: (el) => ({ tex: (el as HTMLElement).dataset.math ?? "" }) }];
+  },
+  renderHTML({ node }) {
+    return ["div", { "data-math": node.attrs.tex, class: "nd-math nd-math-block" }, `$$${node.attrs.tex}$$`];
+  },
+  markdownTokenName: "mathBlock",
+  markdownTokenizer: {
+    name: "mathBlock",
+    level: "block",
+    start: (src: string) => src.search(/^\$\$/m),
+    tokenize(src: string) {
+      const m = src.match(/^\$\$[ \t]*\n([\s\S]+?)\n\$\$[ \t]*(?:\n|$)/) ?? src.match(/^\$\$([^\n$]+?)\$\$[ \t]*(?:\n|$)/);
+      return m ? { type: "mathBlock", raw: m[0], tex: m[1].trim() } : undefined;
+    },
+  },
+  parseMarkdown: (token) => ({ type: "mathBlock", attrs: { tex: (token as { tex?: string }).tex ?? "" } }),
+  renderMarkdown: (node) => `$$\n${node.attrs?.tex ?? ""}\n$$`,
+});
+
 /** Text colour or highlight from the fixed palette, stored as `[text](color:x)` / `[text](mark:x)`. */
 function paletteMark(name: "ndColor" | "ndHighlight", scheme: "color" | "mark", palette: readonly string[]) {
   const fallback = palette[0];
@@ -136,5 +199,7 @@ export function editorExtensions(): AnyExtension[] {
     QuizEmbed,
     TextColorMark,
     HighlightMark,
+    MathInline,
+    MathBlock,
   ];
 }

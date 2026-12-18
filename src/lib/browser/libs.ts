@@ -12,3 +12,4 @@ export const loadJsPdf = async (): Promise<typeof import("jspdf")> => browserOnl
 export const loadHtmlToImage = async (): Promise<typeof import("html-to-image")> => browserOnly();
 export const loadPdfJs = async (): Promise<typeof import("pdfjs-dist")> => browserOnly();
 export const loadKatex = async (): Promise<typeof import("katex").default> => browserOnly();
+export const loadMathLive = async (): Promise<typeof import("mathlive")> => browserOnly();

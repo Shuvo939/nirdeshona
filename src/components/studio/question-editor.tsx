@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowDown, ArrowUp, Check, Lightbulb, Plus, X } from "lucide-react";
+import { ArrowDown, ArrowUp, Check, Plus, X } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState, useTransition, type ReactNode } from "react";
 
@@ -11,6 +11,8 @@ import type { Dict } from "@/lib/i18n/dict";
 import { cn } from "@/lib/utils";
 
 import { optionLetter } from "@/lib/exam/labels";
+
+import { SmartField } from "@/components/editor/smart-field";
 
 import { field } from "./exam-editor";
 import { Answers, GapEditor, renumber, type ClozeMode, type Gap } from "./gap-editor";
@@ -90,7 +92,7 @@ export function StudioQuestionForm({ L, levels, initial, base, canPublish }: { L
     explanation: q.explanation,
     status: q.status,
     display: q.type === "fill_blank" && (cloze.mode !== "type" || cloze.bank.length) ? { kind: "cloze" as const, mode: cloze.mode, bank: cloze.bank.length ? cloze.bank : undefined } : null,
-    options: withOptions ? q.options.map((o) => ({ id: o.id, text: o.text, isCorrect: o.isCorrect, explanation: o.explanation?.trim() || undefined })) : [],
+    options: withOptions ? q.options.map((o) => ({ id: o.id, text: o.text, isCorrect: o.isCorrect })) : [],
     key:
       q.type === "fill_blank"
         ? { ...toKey({ ...q.key, accepted: lines(gaps.map((g) => g.answers.join("||"))) }), gapNotes: gaps.map((g) => g.note.trim()), gapMarks: gaps.map((g) => Number(g.marks) || 0) }
@@ -167,9 +169,7 @@ export function StudioQuestionForm({ L, levels, initial, base, canPublish }: { L
             />
           </div>
         ) : (
-          <F label={q.type === "creative" ? L.stimulus : L.stem} hint={L.stemHint} error={err.stem}>
-            <textarea value={q.stem} onChange={(e) => set("stem", e.target.value)} rows={q.type === "creative" ? 6 : 4} className={cn(field, "h-auto py-3 leading-relaxed")} />
-          </F>
+          <SmartField label={<span className="text-sm font-medium">{q.type === "creative" ? L.stimulus : L.stem}</span>} value={q.stem} onChange={(v) => set("stem", v)} lang={q.language} rows={q.type === "creative" ? 6 : 4} invalid={!!err.stem} />
         )}
       </Box>
 
@@ -192,10 +192,9 @@ export function StudioQuestionForm({ L, levels, initial, base, canPublish }: { L
                       <button type="button" aria-pressed={o.isCorrect} aria-label={`${L.correct} ${optionLetter(i, q.language)}`} onClick={() => opt(i, { isCorrect: q.type === "mcq_multi" ? !o.isCorrect : true })} className={cn("grid size-11 shrink-0 place-items-center rounded-full ring-1 transition", o.isCorrect ? "bg-success text-white ring-success" : "bg-card text-muted-foreground ring-border")}>
                         {o.isCorrect ? <Check className="size-5" /> : <span className="text-sm font-bold">{optionLetter(i, q.language)}</span>}
                       </button>
-                      <input value={o.text} onChange={(e) => opt(i, { text: e.target.value })} placeholder={`${L.optionN} ${optionLetter(i, q.language)}`} className={cn(field, "bg-card")} />
+                      <SmartField compact value={o.text} onChange={(v) => opt(i, { text: v })} lang={q.language} placeholder={`${L.optionN} ${optionLetter(i, q.language)}`} className="flex-1" />
                     </div>
                     <div className="flex items-center gap-1 pl-[3.25rem]">
-                      <OptExplain L={L} value={o.explanation ?? ""} onChange={(v) => opt(i, { explanation: v })} />
                       <span className="ml-auto flex items-center">
                         <IconBtn label={L.up} disabled={i === 0} onClick={() => set("options", swap(q.options, i, i - 1))}>
                           <ArrowUp className="size-4" />
@@ -246,7 +245,7 @@ export function StudioQuestionForm({ L, levels, initial, base, canPublish }: { L
         </Box>
       )}
 
-      {q.type === "written" && <RubricBox L={L} r={q.rubric} onChange={(r) => set("rubric", r)} error={err.rubric} />}
+      {q.type === "written" && <RubricBox L={L} lang={q.language} r={q.rubric} onChange={(r) => set("rubric", r)} error={err.rubric} />}
 
       {q.type === "creative" && (
         <Box error={err.parts}>
@@ -256,12 +255,28 @@ export function StudioQuestionForm({ L, levels, initial, base, canPublish }: { L
               <p className="text-sm font-semibold">
                 {L.part} {p.partLabel} · {p.marks} {L.marks}
               </p>
-              <textarea value={p.stem} onChange={(e) => set("parts", q.parts.map((x, j) => (j === i ? { ...x, stem: e.target.value } : x)))} rows={2} placeholder={L.stem} className={cn(field, "h-auto bg-card py-3")} />
-              <textarea value={p.rubric.modelAnswer} onChange={(e) => set("parts", q.parts.map((x, j) => (j === i ? { ...x, rubric: { ...x.rubric, modelAnswer: e.target.value } } : x)))} rows={2} placeholder={L.modelAnswer} className={cn(field, "h-auto bg-card py-3")} />
+              <SmartField value={p.stem} onChange={(v) => set("parts", q.parts.map((x, j) => (j === i ? { ...x, stem: v } : x)))} lang={q.language} rows={2} placeholder={L.stem} />
+              <SmartField value={p.rubric.modelAnswer} onChange={(v) => set("parts", q.parts.map((x, j) => (j === i ? { ...x, rubric: { ...x.rubric, modelAnswer: v } } : x)))} lang={q.language} rows={2} placeholder={L.modelAnswer} />
             </div>
           ))}
         </Box>
       )}
+
+      {/* One explanation for the whole question, right after its answer (students see it with the result). */}
+      <Box>
+        <SmartField
+          label={
+            <span className="flex flex-col">
+              <span className="text-sm font-medium">{L.explanation}</span>
+              <span className="text-xs text-muted-foreground">{L.explanationHint}</span>
+            </span>
+          }
+          value={q.explanation}
+          onChange={(v) => set("explanation", v)}
+          lang={q.language}
+          rows={3}
+        />
+      </Box>
 
       <Box>
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
@@ -317,9 +332,7 @@ export function StudioQuestionForm({ L, levels, initial, base, canPublish }: { L
             </select>
           </F>
         </div>
-        <F label={L.explanation} hint={L.explanationHint}>
-          <textarea value={q.explanation} onChange={(e) => set("explanation", e.target.value)} rows={3} className={cn(field, "h-auto py-3")} />
-        </F>
+
       </Box>
 
       {dups && (
@@ -397,24 +410,10 @@ function IconBtn({ label, onClick, disabled, children }: { label: string; onClic
   );
 }
 
-/** "Explanation" for one option: a small button that opens a box (why it's right or wrong). */
-function OptExplain({ L, value, onChange }: { L: StudioQ; value: string; onChange: (v: string) => void }) {
-  const [open, setOpen] = useState(!!value);
-  if (!open)
-    return (
-      <button type="button" onClick={() => setOpen(true)} className="inline-flex h-8 items-center gap-1 rounded-full px-2 text-xs font-semibold text-muted-foreground hover:bg-card hover:text-foreground">
-        <Lightbulb className="size-3.5" /> {L.optExplain}
-      </button>
-    );
-  return <textarea autoFocus={!value} value={value} onChange={(e) => onChange(e.target.value)} rows={2} placeholder={L.optExplainHint} className={cn(field, "h-auto flex-1 bg-card py-2 text-sm")} />;
-}
-
-function RubricBox({ L, r, onChange, error }: { L: StudioQ; r: Rubric; onChange: (r: Rubric) => void; error?: string }) {
+function RubricBox({ L, lang, r, onChange, error }: { L: StudioQ; lang: "bn" | "en"; r: Rubric; onChange: (r: Rubric) => void; error?: string }) {
   return (
     <Box error={error}>
-      <F label={L.modelAnswer}>
-        <textarea value={r.modelAnswer} onChange={(e) => onChange({ ...r, modelAnswer: e.target.value })} rows={4} className={cn(field, "h-auto py-3")} />
-      </F>
+      <SmartField label={<span className="text-sm font-medium">{L.modelAnswer}</span>} value={r.modelAnswer} onChange={(v) => onChange({ ...r, modelAnswer: v })} lang={lang} rows={4} />
       <F label={L.keyPoints}>
         <textarea value={r.keyPoints} onChange={(e) => onChange({ ...r, keyPoints: e.target.value })} rows={3} className={cn(field, "h-auto py-3")} />
       </F>

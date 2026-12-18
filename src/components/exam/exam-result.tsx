@@ -130,7 +130,7 @@ export function ExamResult({ locale, view, stems, parents, extras }: { locale: L
       options:
         q.type === "matching"
           ? []
-          : q.options.map((o) => ({ id: o.id, text: q.type === "true_false" ? tfText(o.text, q.language, locale) : o.text, isCorrect: o.isCorrect, picked: chosen.includes(o.id), explanation: o.explanation ?? null })),
+          : q.options.map((o) => ({ id: o.id, text: q.type === "true_false" ? tfText(o.text, q.language, locale) : o.text, isCorrect: o.isCorrect, picked: chosen.includes(o.id) })),
       lang: q.language,
       textAnswer: isText ? (text ?? "") : null,
       correctText: isText && outcomes[i] !== "correct" ? (q.correctText ?? null) : null,

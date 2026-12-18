@@ -7,6 +7,8 @@ import { gapLabel } from "@/lib/exam/blanks";
 import type { Dict } from "@/lib/i18n/dict";
 import { cn } from "@/lib/utils";
 
+import { SmartField } from "@/components/editor/smart-field";
+
 import { field } from "./exam-editor";
 
 type L = Dict["studio"]["q"];
@@ -107,13 +109,19 @@ export function GapEditor({ L, lang, stem, gaps, mode, bank, caseSensitive, part
   return (
     <div className="flex flex-col gap-3">
       <div className="flex flex-col gap-2">
-        <div className="flex items-center justify-between gap-2">
-          <span className="text-sm font-medium">{L.stem}</span>
-          <button type="button" onClick={insert} className="inline-flex h-10 items-center gap-1.5 rounded-full bg-primary px-4 text-sm font-semibold text-primary-foreground shadow-soft">
-            <Plus className="size-4" /> {L.addGap}
-          </button>
-        </div>
-        <textarea ref={box} value={stem} onChange={(e) => commit(e.target.value, gaps)} rows={4} className={cn(field, "h-auto py-3 font-[inherit] leading-relaxed")} />
+        <SmartField
+          label={<span className="text-sm font-medium">{L.stem}</span>}
+          value={stem}
+          onChange={(v) => commit(v, gaps)}
+          lang={lang}
+          rows={4}
+          fieldRef={box}
+          tools={
+            <button type="button" onMouseDown={(e) => e.preventDefault()} onClick={insert} className="mr-1 inline-flex h-9 shrink-0 items-center gap-1 rounded-full bg-primary px-3 text-xs font-semibold text-primary-foreground">
+              <Plus className="size-4" /> {L.addGap}
+            </button>
+          }
+        />
         <p className="text-xs text-muted-foreground">{L.gapHow}</p>
       </div>
 
@@ -155,15 +163,15 @@ export function GapEditor({ L, lang, stem, gaps, mode, bank, caseSensitive, part
               {active === i && (
                 <div className="flex flex-col gap-3 border-t border-border px-3 pb-3 pt-3">
                   <Answers L={L} values={g.answers} onChange={(answers) => setGap(i, { answers })} />
-                  <div className="grid grid-cols-[7rem_1fr] items-start gap-3">
+                  <div className="grid grid-cols-1 items-start gap-3 sm:grid-cols-[7rem_1fr]">
                     <label className="flex flex-col gap-1.5">
                       <span className="text-sm font-medium">{L.marks}</span>
                       <input type="number" inputMode="decimal" min={0} max={100} step={0.5} value={g.marks} onChange={(e) => setGap(i, { marks: Number(e.target.value) })} className={field} />
                     </label>
-                    <label className="flex flex-col gap-1.5">
+                    <div className="flex min-w-0 flex-col gap-1.5">
                       <span className="text-sm font-medium">{L.gapNote}</span>
-                      <textarea value={g.note} onChange={(e) => setGap(i, { note: e.target.value })} rows={2} placeholder={L.gapNoteHint} className={cn(field, "h-auto py-2.5")} />
-                    </label>
+                      <SmartField value={g.note} onChange={(v) => setGap(i, { note: v })} lang={lang} rows={2} images={false} placeholder={L.gapNoteHint} />
+                    </div>
                   </div>
                   <button type="button" onClick={() => remove(i)} className="inline-flex h-9 items-center gap-1.5 self-start rounded-full px-3 text-sm font-semibold text-danger hover:bg-danger-soft">
                     <Trash2 className="size-4" /> {L.gapRemove}

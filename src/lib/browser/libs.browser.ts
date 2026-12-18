@@ -4,7 +4,17 @@ export const loadHtmlToImage = () => import("html-to-image");
 /** KaTeX for maths in questions, with its stylesheet; loaded only when a page has a formula. */
 export const loadKatex = async () => {
   await import("katex/dist/katex.min.css");
-  return (await import("katex")).default;
+  const katex = (await import("katex")).default;
+  // Chemistry: \ce{2H2 + O2 -> 2H2O}, \pu{12 kJ/mol} (mhchem registers itself with KaTeX).
+  await import("katex/contrib/mhchem");
+  return katex;
+};
+/** MathLive (the visual equation editor), only where an equation is being written. Fonts are in /public/mathlive. */
+export const loadMathLive = async () => {
+  const m = await import("mathlive");
+  m.MathfieldElement.fontsDirectory = "/mathlive/fonts/";
+  m.MathfieldElement.soundsDirectory = null;
+  return m;
 };
 /** pdf.js with its worker (a separate file the bundler emits), for reading PDFs in the browser. */
 export const loadPdfJs = async () => {

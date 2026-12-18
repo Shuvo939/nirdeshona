@@ -2,7 +2,8 @@
 
 import { Markdown } from "@tiptap/markdown";
 import { CharacterCount, Placeholder } from "@tiptap/extensions";
-import { EditorContent, useEditor, useEditorState, type Editor } from "@tiptap/react";
+import { EditorContent, NodeViewWrapper, ReactNodeViewRenderer, useEditor, useEditorState, type Editor, type NodeViewProps } from "@tiptap/react";
+import dynamic from "next/dynamic";
 import { BubbleMenu } from "@tiptap/react/menus";
 import {
   Bold,
@@ -40,6 +41,7 @@ import {
   Undo2,
   Unlink,
   type LucideIcon,
+  Sigma,
 } from "lucide-react";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
@@ -49,7 +51,28 @@ import { colorClass, HIGHLIGHTS, TEXT_COLORS } from "@/lib/content/colors";
 import { uploadFile } from "@/lib/upload-client";
 import { cn } from "@/lib/utils";
 
-import { editorExtensions } from "./extensions";
+import { MathTex } from "@/components/content/math";
+
+import { editorExtensions, MathBlock, MathInline } from "./extensions";
+
+const EquationDialog = dynamic(() => import("./equation-dialog").then((m) => m.EquationDialog), { ssr: false });
+
+/** Asks the editor to open the equation editor for an existing maths node (its position). */
+const EDIT_MATH = "nd:edit-math";
+
+function MathView({ node, getPos }: NodeViewProps) {
+  const block = node.type.name === "mathBlock";
+  const open = () => {
+    const pos = typeof getPos === "function" ? getPos() : null;
+    if (typeof pos === "number") window.dispatchEvent(new CustomEvent(EDIT_MATH, { detail: { pos, tex: node.attrs.tex, display: block } }));
+  };
+  return (
+    <NodeViewWrapper as={block ? "div" : "span"} className={block ? "nd-math nd-math-block" : "nd-math"} onClick={open} data-math={node.attrs.tex}>
+      <MathTex tex={node.attrs.tex || "\\square"} display={block} />
+    </NodeViewWrapper>
+  );
+}
+const mathExtensions = [MathInline.extend({ addNodeView: () => ReactNodeViewRenderer(MathView) }), MathBlock.extend({ addNodeView: () => ReactNodeViewRenderer(MathView) })];
 
 export type RichEditorProps = {
   name: string;
@@ -69,7 +92,7 @@ const L = {
     rule: "Divider", table: "Table", image: "Image", exercise: "Exercise", undo: "Undo", redo: "Redo", source: "Markdown", visual: "Visual",
     full: "Full screen", exitFull: "Exit full screen", words: "words", chars: "characters", uploading: "Uploading…", apply: "Apply", urlPh: "Paste or type a link",
     rowAbove: "Row above", rowBelow: "Row below", colLeft: "Column left", colRight: "Column right", delRow: "Delete row", delCol: "Delete column", delTable: "Delete table",
-    slashEmpty: "No matching block", slashHint: "Type / for blocks",
+    slashEmpty: "No matching block", slashHint: "Type / for blocks", math: "Equation",
     style: "Text style", color: "Colour", textColor: "Text colour", highlight: "Highlight", none: "None", clear: "Clear formatting", lists: "Lists", insert: "Insert",
     indent: "Indent", outdent: "Outdent",
     gray: "Grey", red: "Red", orange: "Orange", green: "Green", blue: "Blue", purple: "Purple", yellow: "Yellow", pink: "Pink",
@@ -80,7 +103,7 @@ const L = {
     rule: "বিভাজক রেখা", table: "টেবিল", image: "ছবি", exercise: "অনুশীলনী", undo: "আগের অবস্থা", redo: "আবার করুন", source: "Markdown", visual: "এডিটর",
     full: "পূর্ণ পর্দা", exitFull: "পূর্ণ পর্দা বন্ধ", words: "শব্দ", chars: "অক্ষর", uploading: "আপলোড হচ্ছে…", apply: "বসান", urlPh: "লিংক পেস্ট করুন বা লিখুন",
     rowAbove: "উপরে সারি", rowBelow: "নিচে সারি", colLeft: "বাঁয়ে কলাম", colRight: "ডানে কলাম", delRow: "সারি মুছুন", delCol: "কলাম মুছুন", delTable: "টেবিল মুছুন",
-    slashEmpty: "মেলে এমন কিছু নেই", slashHint: "ব্লক যোগ করতে / লিখুন",
+    slashEmpty: "মেলে এমন কিছু নেই", slashHint: "ব্লক যোগ করতে / লিখুন", math: "সমীকরণ",
     style: "লেখার ধরন", color: "রং", textColor: "লেখার রং", highlight: "হাইলাইট", none: "কোনোটি না", clear: "ফরম্যাট মুছুন", lists: "তালিকা", insert: "যোগ করুন",
     indent: "ভেতরে সরান", outdent: "বাইরে সরান",
     gray: "ধূসর", red: "লাল", orange: "কমলা", green: "সবুজ", blue: "নীল", purple: "বেগুনি", yellow: "হলুদ", pink: "গোলাপি",
@@ -114,6 +137,8 @@ const BLOCKS: Block[] = [
   { id: "code", icon: CodeSquare, label: "codeBlock", keys: "code block pre", run: (e) => e.chain().focus().toggleCodeBlock().run() },
   { id: "hr", icon: Minus, label: "rule", keys: "divider hr rule line", run: (e) => e.chain().focus().setHorizontalRule().run() },
   { id: "table", icon: Table2, label: "table", keys: "table grid", run: (e) => e.chain().focus().insertTable({ rows: 3, cols: 3, withHeaderRow: true }).run() },
+  // Opens the equation editor (it listens for this event); the new equation goes where the cursor is.
+  { id: "math", icon: Sigma, label: "math", keys: "math equation formula somikoron sutro chemistry ce", run: () => window.dispatchEvent(new CustomEvent(EDIT_MATH, { detail: { pos: null, tex: "", display: true } })) },
 ];
 
 const keep = (e: React.MouseEvent) => e.preventDefault(); // keep the editor's selection while clicking toolbar items
@@ -275,6 +300,13 @@ export default function RichEditor({ name, defaultValue = "", folder = "articles
   const [markdown, setMarkdown] = useState(defaultValue);
   const [source, setSource] = useState(false);
   const [full, setFull] = useState(false);
+  // The equation editor: a new equation (pos null) or the maths node at `pos`.
+  const [math, setMath] = useState<{ pos: number | null; tex: string; display: boolean } | null>(null);
+  useEffect(() => {
+    const on = (e: Event) => setMath((e as CustomEvent<{ pos: number | null; tex: string; display: boolean }>).detail);
+    window.addEventListener(EDIT_MATH, on);
+    return () => window.removeEventListener(EDIT_MATH, on);
+  }, []);
   const [busy, setBusy] = useState(0);
   const [msg, setMsg] = useState<string | null>(null);
   const [linkOpen, setLinkOpen] = useState(false);
@@ -334,7 +366,8 @@ export default function RichEditor({ name, defaultValue = "", folder = "articles
 
   const editor = useEditor({
     immediatelyRender: false,
-    extensions: [...editorExtensions(), Markdown, Placeholder.configure({ placeholder: placeholder ?? t.slashHint }), CharacterCount],
+    // Maths nodes get a typeset view here (the plain ones stay in editorExtensions for tests).
+    extensions: [...editorExtensions().filter((x) => x.name !== "mathInline" && x.name !== "mathBlock"), ...mathExtensions, Markdown, Placeholder.configure({ placeholder: placeholder ?? t.slashHint }), CharacterCount],
     content: defaultValue,
     contentType: "markdown",
     editorProps: {
@@ -560,6 +593,7 @@ export default function RichEditor({ name, defaultValue = "", folder = "articles
             )}
           </Drop>
           <Btn icon={Quote} label={t.quote} active={st?.quote} disabled={source} onClick={() => ed?.chain().focus().toggleBlockquote().run()} />
+          <Btn icon={Sigma} label={t.math} disabled={source || !ed} onClick={() => setMath({ pos: null, tex: "", display: false })} />
           <Drop icon={Plus} label={t.insert} disabled={source || !ed}>
             {(close) => (
               <>
@@ -581,6 +615,24 @@ export default function RichEditor({ name, defaultValue = "", folder = "articles
           <Btn icon={full ? Minimize2 : Maximize2} label={full ? t.exitFull : t.full} onClick={() => setFull((f) => !f)} />
         </div>
       </div>
+
+      {math && ed && (
+        <EquationDialog
+          lang={locale}
+          initial={math.tex || undefined}
+          display={math.display}
+          onClose={() => setMath(null)}
+          onInsert={(tex, display) => {
+            const node = { type: display ? "mathBlock" : "mathInline", attrs: { tex } };
+            const at = math.pos;
+            if (at === null) ed.chain().focus().insertContent(node).run();
+            else {
+              const old = ed.state.doc.nodeAt(at);
+              ed.chain().focus().insertContentAt({ from: at, to: at + (old?.nodeSize ?? 0) }, node).run();
+            }
+          }}
+        />
+      )}
 
       {linkOpen && !source && (
         <form onSubmit={applyLink} className="flex items-center gap-2 border-b border-border bg-card px-3 py-2">
