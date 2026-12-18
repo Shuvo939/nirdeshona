@@ -1,0 +1,93 @@
+import "server-only";
+
+import { and, count, desc, eq, inArray, ne, sql } from "drizzle-orm";
+
+import { db } from "@/lib/db";
+import { courses, enrollments, examAttempts, exams, questions, tuitionApplications, tutorProfiles, tutorReviews } from "@/lib/db/schema";
+
+/*
+ * Studio: what a person makes, in one place on the main site (like Udemy's instructor view or
+ * Medium's stories). Reads only; the exam, question and course editors open in the admin console.
+ * Everything here is "mine": rows the person created, never anyone else's.
+ */
+
+export type StudioExam = { id: string; title: string; status: string; mode: string; attempts: number; avgPercent: number | null; updatedAt: Date };
+export type StudioCourse = { id: string; slug: string; title: string; status: string; students: number; completed: number };
+
+export async function teachingSummary(userId: string) {
+  const [qRows, examRows, courseRows] = await Promise.all([
+    db
+      .select({ status: questions.status, n: count() })
+      .from(questions)
+      .where(eq(questions.createdBy, userId))
+      .groupBy(questions.status),
+    db
+      .select({
+        id: exams.id,
+        title: exams.title,
+        status: exams.status,
+        mode: exams.mode,
+        updatedAt: exams.updatedAt,
+        attempts: sql<number>`(select count(*)::int from ${examAttempts} a where a.exam_id = ${exams.id} and a.status in ('submitted','grading','graded'))`,
+        avgPercent: sql<number | null>`(select round(avg(case when a.max_score > 0 then a.total_score * 100 / a.max_score end))::int from ${examAttempts} a where a.exam_id = ${exams.id} and a.status = 'graded')`,
+      })
+      .from(exams)
+      .where(and(eq(exams.createdBy, userId), ne(exams.status, "archived")))
+      .orderBy(desc(exams.updatedAt))
+      .limit(50),
+    db
+      .select({ id: courses.id, slug: courses.slug, title: courses.title, status: courses.status })
+      .from(courses)
+      .where(and(sql`(${courses.createdBy} = ${userId} or ${courses.instructorId} = ${userId})`, ne(courses.status, "archived")))
+      .orderBy(desc(courses.updatedAt))
+      .limit(50),
+  ]);
+
+  const ids = courseRows.map((c) => c.id);
+  const enrol = ids.length
+    ? await db
+        .select({ courseId: enrollments.courseId, n: count(), done: sql<number>`count(${enrollments.completedAt})::int` })
+        .from(enrollments)
+        .where(inArray(enrollments.courseId, ids))
+        .groupBy(enrollments.courseId)
+    : [];
+  const by = new Map(enrol.map((e) => [e.courseId, e]));
+
+  const q = Object.fromEntries(qRows.map((r) => [r.status, Number(r.n)])) as Record<string, number>;
+  const examList: StudioExam[] = examRows.map((e) => ({ ...e, attempts: Number(e.attempts) || 0, avgPercent: e.avgPercent == null ? null : Number(e.avgPercent) }));
+  const courseList: StudioCourse[] = courseRows.map((c) => ({ ...c, students: Number(by.get(c.id)?.n ?? 0), completed: Number(by.get(c.id)?.done ?? 0) }));
+  return {
+    questions: {
+      total: Object.values(q).reduce((a, b) => a + b, 0),
+      live: q.active ?? 0,
+      waiting: (q.review ?? 0) + (q.ai_checked ?? 0),
+      drafts: q.draft ?? 0,
+    },
+    exams: examList,
+    attempts: examList.reduce((a, e) => a + e.attempts, 0),
+    courses: courseList,
+    students: courseList.reduce((a, c) => a + c.students, 0),
+  };
+}
+
+export async function tutoringSummary(userId: string) {
+  const [[p], [r], apps] = await Promise.all([
+    db.select({ code: tutorProfiles.code, status: tutorProfiles.status, headline: tutorProfiles.headline }).from(tutorProfiles).where(eq(tutorProfiles.userId, userId)),
+    db
+      .select({ n: count(), avg: sql<number | null>`round(avg(${tutorReviews.rating})::numeric, 1)` })
+      .from(tutorReviews)
+      .where(and(eq(tutorReviews.tutorId, userId), eq(tutorReviews.status, "visible"))),
+    db
+      .select({ status: tuitionApplications.status, n: count() })
+      .from(tuitionApplications)
+      .where(eq(tuitionApplications.tutorId, userId))
+      .groupBy(tuitionApplications.status),
+  ]);
+  const a = Object.fromEntries(apps.map((x) => [x.status, Number(x.n)])) as Record<string, number>;
+  return {
+    profile: p ?? null,
+    reviews: Number(r?.n ?? 0),
+    rating: r?.avg == null ? null : Number(r.avg),
+    applications: { sent: a.sent ?? 0, shortlisted: a.shortlisted ?? 0, hired: a.hired ?? 0 },
+  };
+}

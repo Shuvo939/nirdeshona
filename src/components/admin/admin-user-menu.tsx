@@ -13,8 +13,7 @@ import {
   MessageCircle,
   Settings,
   UserRound,
-  type LucideIcon,
-} from "lucide-react";
+  type LucideIcon, Sparkles } from "lucide-react";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 
@@ -76,6 +75,8 @@ export function AdminUserMenu({
     ...(access.owner ? [{ href: `${base}/activity`, label: "Activity log", icon: Activity }] : []),
     ...(access.owner ? [{ href: `${base}/settings`, label: "Site settings", icon: Settings }] : []),
     ...(access.owner ? [{ href: `${base}/usage`, label: "Usage & billing", icon: ChartNoAxesColumn }] : []),
+    // Your own work (exams you made, posts, tutoring) lives in Studio on the main site.
+    { href: `${site}/dashboard/studio`, label: "My Studio", icon: Sparkles },
     { href: `${site}/docs`, label: "Staff handbook", icon: BookOpen },
   ];
   const personal: Row[] = [

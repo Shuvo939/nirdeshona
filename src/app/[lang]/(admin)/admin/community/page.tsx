@@ -19,7 +19,7 @@ const KINDS = [
 export default async function CommunityAdmin({ params, searchParams }: PageProps<"/[lang]/admin/community">) {
   const { lang } = await params;
   if (!isLocale(lang)) notFound();
-  await requireRole(lang, "teacher");
+  await requireRole(lang, "editor");
   const s = await searchParams;
   const tab = sp(s, "tab") ?? "reported";
   const kind = sp(s, "kind");

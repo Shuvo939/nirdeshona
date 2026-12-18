@@ -42,7 +42,7 @@ const Empty = ({ text }: { text: string }) => <p className="p-5 text-sm text-mut
 export default async function InsightsPage({ params }: PageProps<"/[lang]/admin/insights">) {
   const { lang } = await params;
   if (!isLocale(lang)) notFound();
-  const user = await requireRole(lang, "teacher");
+  const user = await requireRole(lang, "editor");
   const editor = roleAtLeast(user.role, "editor");
   const base = `/${lang}/admin`;
   const n = (v: number) => formatNumber(v, "en");

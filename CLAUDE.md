@@ -34,7 +34,11 @@ email via **Resend** (one provider; a second, e.g. AWS SES, can be added later) 
 - Exams: the server clock decides (`expires_at`); correct answers never reach the browser before submission;
   objective answers are graded by rules (`lib/grading/rules.ts`), only meaning-based answers go to AI. Every AI grade
   stores provider, model, prompt version and rubric id. Don't send personal data to AI providers.
-- Auth: authorization comes from `users.role` read on the server (`getSessionUser`, `requireRole`). Roles: student < teacher < editor < admin < super_admin.
+- Auth: authorization comes from `users.role` read on the server (`getSessionUser`, `requireRole`). Staff levels: student < teacher < editor < admin < super_admin.
+  Member roles (`user_roles`, any number: teacher, writer, tutor) are separate — `SessionUser.roles`, `lib/auth/member-roles.ts`.
+  A granted teacher works in the console's exam tools as teacher level; tutor follows a verified tutor profile only.
+- Panels: the normal panel is learning (`/me`, `/dashboard/*`) plus **Studio** (`/dashboard/studio`, the maker's view for
+  member roles); the admin console is for running the platform. New personal or creator pages go in the dashboard, not the admin.
 - Browser POST routes check `sameOrigin(req)`; `/api/internal/*` checks `INTERNAL_SECRET`.
 - Legal and health sections need expert review before publishing (`sections.requires_expert_review`) and show a disclaimer.
 - Design: dark & white (neutral, like web.nirdeshona.com; logo red `--accent` only as a rare accent) on a soft grey canvas (`--canvas`; neutral cards are borderless with a hairline shadow, reading pages stay white on phones), grid/orbit/dot backdrops (`components/ui/backdrop.tsx`), rounded-3xl cards, `PageHero` on every page, Hind Siliguri. No hard-coded brand hex

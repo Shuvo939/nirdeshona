@@ -14,7 +14,7 @@ import { localeTaken, markTranslationsStale, newOriginal } from "@/lib/content/p
 import { db } from "@/lib/db";
 import { joinFields, screenFor } from "@/lib/moderation";
 import { trashItem } from "@/lib/trash";
-import { articles, media, users, writerApplications } from "@/lib/db/schema";
+import { articles, media, userRoles, users, writerApplications } from "@/lib/db/schema";
 import { rateLimited } from "@/lib/edge";
 import { readingMinutes, slugify } from "@/lib/slug";
 
@@ -231,7 +231,10 @@ export async function reviewWriterApplication(_p: ActionState, form: FormData): 
 
   const now = new Date();
   await db.update(writerApplications).set({ status: decision === "approve" ? "approved" : "rejected", note, reviewedBy: user.id, reviewedAt: now }).where(eq(writerApplications.id, id));
-  if (decision === "approve") await db.update(users).set({ writerSince: now }).where(eq(users.id, app.userId));
+  if (decision === "approve") {
+    await db.update(users).set({ writerSince: now }).where(eq(users.id, app.userId));
+    await db.insert(userRoles).values({ userId: app.userId, role: "writer", grantedBy: user.id }).onConflictDoNothing();
+  }
 
   const bn = (await authorLocale(app.userId)) === "bn";
   await notify(app.userId, {
@@ -252,6 +255,7 @@ export async function reviewWriterApplication(_p: ActionState, form: FormData): 
 export async function revokeWriter(userId: string): Promise<ActionState> {
   const user = await actionUser("admin");
   await db.update(users).set({ writerSince: null }).where(eq(users.id, userId));
+  await db.delete(userRoles).where(and(eq(userRoles.userId, userId), eq(userRoles.role, "writer")));
   await logActivity(user.id, "writer.revoke", { type: "user", id: userId });
   return { ok: true };
 }

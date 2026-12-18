@@ -14,6 +14,8 @@ export type Me = {
   role: string;
   teacher: boolean;
   staff: boolean;
+  /** Member roles (teacher, writer, tutor); see lib/auth/member-roles.ts. */
+  roles?: string[];
   needsCode?: boolean;
   email?: string;
   actualRole?: string;

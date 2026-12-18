@@ -56,6 +56,8 @@ export async function GET() {
           // A staff account waiting for its sign-in code still sees the Admin link (it leads to the code page).
           teacher: roleAtLeast(user.actualRole, "teacher") && adminHere,
           needsCode: user.needsCode,
+          // Member roles (teacher, writer, tutor): Studio's link and role chips.
+          roles: user.roles,
           staff: roleAtLeast(user.role, "editor"),
           ...(await extras(user.id, user.id === signed ? cached : null)),
           // For the live connection (messages, the bell); see lib/live/ticket.ts.
