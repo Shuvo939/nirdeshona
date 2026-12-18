@@ -942,3 +942,8 @@ html[data-focus] [data-tabbar] {
 .nd-live .nd-gap-chip { display: inline-flex; align-items: center; justify-content: center; min-width: 3.25rem; height: 1.6rem; margin: 0 0.15rem; padding: 0 0.5rem; border-radius: 0.5rem; border: 2px dashed color-mix(in srgb, var(--primary) 55%, transparent); background: var(--accent-soft); color: var(--primary); font-size: 0.8rem; font-weight: 700; vertical-align: baseline; cursor: pointer; }
 .nd-live .nd-gap-chip::before { content: "____ "; letter-spacing: -0.05em; opacity: 0.45; }
 .nd-live-one p { white-space: nowrap; overflow-x: auto; }
+
+/* The dashboard header has a second row (page chips) below lg, so sticky editor toolbars sit under both. */
+@media (max-width: 1023px) {
+  [data-shell="dash"] .nd-editor-bar:not(.top-0) { top: 6.65rem; }
+}

@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import { and, asc, eq } from "drizzle-orm";
 import {
   ArrowRight,
+  ChartNoAxesColumn,
   Bookmark,
   CalendarClock,
   BookOpenText,
@@ -240,36 +241,84 @@ export default async function MemberHome(props: PageProps<"/[lang]/me">) {
 
   // ── Middle: greeting and today's plan, then what's half done, then picks in the order that suits them.
   const due = stats?.due ?? 0;
+  // The first card: who and when, today's goal as a ring, three numbers that matter, and the one
+  // next step that fits right now (an exam left open, revision that is due, today's practice).
+  const H = M.hero;
+  const today = stats?.today ?? 0;
+  const goalPct = Math.min(100, Math.round((today / Math.max(1, DAILY_GOAL)) * 100));
+  const examIn = profile?.targetExamAt ? Math.round((Date.parse(`${profile.targetExamAt}T00:00:00+06:00`) - Date.parse(`${new Date(now + 6 * 3600_000).toISOString().slice(0, 10)}T00:00:00+06:00`)) / 86_400_000) : null;
+  const next = openExam
+    ? { href: `/exams/attempt/${openExam.attempt.id}`, label: H.continueExam, icon: <Hourglass className="size-4" />, note: openExam.title }
+    : due > 0
+      ? { href: "/study/review", label: H.review, icon: <Repeat className="size-4" />, note: M.due.replace("{n}", n(due)) }
+      : today < DAILY_GOAL
+        ? { href: "/exams/practice", label: H.practice, icon: <ListChecks className="size-4" />, note: H.left.replace("{n}", n(DAILY_GOAL - today)) }
+        : { href: "/exams", label: H.newExam, icon: <ClipboardCheck className="size-4" />, note: M.nothingDue };
+  const ring = 2 * Math.PI * 34;
+  const tiles: [ReactNode, string, string][] = [
+    [<Flame key="f" className="size-4 text-warning" />, n(stats?.streak ?? 0), H.streak],
+    [<Repeat key="r" className="size-4" />, n(due), H.due],
+    examIn !== null && examIn >= 0
+      ? [<CalendarClock key="c" className="size-4" />, examIn === 0 ? "!" : n(examIn), examIn === 0 ? H.examToday : H.daysLeft]
+      : [<Target key="m" className="size-4" />, n(stats?.mastered ?? 0), H.mastered],
+  ];
   const greeting = (
-    <section className="hero-pattern overflow-hidden rounded-3xl p-5 text-white sm:p-7">
-      <p className="text-sm text-white/70">{greet(M, now)}</p>
-      <h1 className="mt-1 font-display text-2xl leading-snug sm:text-3xl">{user.name}</h1>
-      <p className="mt-2 text-sm text-white/80">{M.lead}</p>
-      <div className="mt-4 flex flex-wrap gap-2 text-sm">
-        <span className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1.5">
-          <Flame className="size-4 text-warning" /> {M.streak.replace("{n}", n(stats?.streak ?? 0))}
-        </span>
-        <span className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1.5">
-          <ListChecks className="size-4" /> {M.today.replace("{n}", n(stats?.today ?? 0)).replace("{goal}", n(DAILY_GOAL))}
-        </span>
+    <section className="hero-pattern overflow-hidden rounded-3xl p-4 text-white sm:p-6">
+      <div className="flex items-start gap-4">
+        <div className="min-w-0 flex-1">
+          <p className="text-sm text-white/70">{greet(M, now)}</p>
+          <h1 className="mt-0.5 truncate font-display text-2xl leading-snug sm:text-3xl">{user.name}</h1>
+          <p className="mt-1 text-sm text-white/75">{today >= DAILY_GOAL ? H.goalDone : (stats?.streak ?? 0) === 0 ? H.startStreak : M.lead}</p>
+        </div>
+        {/* Today's questions against the daily goal. */}
+        <div className="relative size-[5.25rem] shrink-0" role="img" aria-label={`${H.goal}: ${n(today)}/${n(DAILY_GOAL)}`}>
+          <svg viewBox="0 0 80 80" className="size-full -rotate-90" aria-hidden>
+            <circle cx="40" cy="40" r="34" fill="none" stroke="rgb(255 255 255 / 0.15)" strokeWidth="8" />
+            <circle cx="40" cy="40" r="34" fill="none" stroke={goalPct >= 100 ? "var(--success)" : "white"} strokeWidth="8" strokeLinecap="round" strokeDasharray={`${(goalPct / 100) * ring} ${ring}`} />
+          </svg>
+          <div className="absolute inset-0 grid place-items-center text-center leading-none">
+            <span>
+              <span className="block text-lg font-bold tabular-nums">
+                {n(today)}
+                <span className="text-xs font-normal text-white/60">/{n(DAILY_GOAL)}</span>
+              </span>
+              <span className="mt-0.5 block text-[10px] text-white/70">{H.goal}</span>
+            </span>
+          </div>
+        </div>
       </div>
-      <div className="mt-5 flex flex-wrap items-center gap-3">
-        {due > 0 ? (
-          <>
-            <Link href={href(locale, "/study/review")} className="inline-flex items-center gap-2 rounded-full bg-white px-5 py-2.5 text-sm font-semibold text-black">
-              <Repeat className="size-4" /> {M.review}
-            </Link>
-            <span className="text-sm text-white/80">{M.due.replace("{n}", n(due))}</span>
-          </>
-        ) : (
-          <>
-            <Link href={href(locale, "/exams")} className="inline-flex items-center gap-2 rounded-full bg-white px-5 py-2.5 text-sm font-semibold text-black">
-              <ClipboardCheck className="size-4" /> {M.takeExam}
-            </Link>
-            <span className="text-sm text-white/80">{M.nothingDue}</span>
-          </>
-        )}
+
+      <dl className="mt-4 grid grid-cols-3 gap-2">
+        {tiles.map(([icon, v, label]) => (
+          <div key={label} className="rounded-2xl bg-white/10 px-2.5 py-2">
+            <dd className="flex items-center gap-1.5 text-lg font-bold tabular-nums">
+              {icon} {v}
+            </dd>
+            <dt className="truncate text-[11px] text-white/70">{label}</dt>
+          </div>
+        ))}
+      </dl>
+
+      <div className="mt-4 flex flex-col gap-2 sm:flex-row sm:items-center">
+        <Link href={href(locale, next.href)} className={cn("inline-flex h-11 items-center justify-center gap-2 rounded-full px-5 text-sm font-semibold", openExam ? "bg-accent text-on-accent" : "bg-white text-black")}>
+          {next.icon} {next.label}
+        </Link>
+        <span className="truncate text-center text-xs text-white/75 sm:text-left sm:text-sm">{next.note}</span>
       </div>
+
+      <nav className="mt-3 grid grid-cols-3 gap-2 border-t border-white/10 pt-3 text-xs font-semibold">
+        {(
+          [
+            [<Shuffle key="q" className="size-4" />, H.quiz, "/exams/practice"],
+            [<Bookmark key="s" className="size-4" />, H.saved, "/exams/saved"],
+            [<ChartNoAxesColumn key="r" className="size-4" />, H.results, "/dashboard/results"],
+          ] as const
+        ).map(([icon, label, to]) => (
+          <Link key={to} href={href(locale, to)} className="flex items-center justify-center gap-1.5 rounded-full py-1.5 text-white/85 hover:bg-white/10">
+            {icon} {label}
+          </Link>
+        ))}
+      </nav>
     </section>
   );
 
@@ -286,20 +335,10 @@ export default async function MemberHome(props: PageProps<"/[lang]/me">) {
     </Link>
   );
 
-  const resume = (openExam || openCourse) && (
+  const resume = openCourse && (
     <section className={card}>
       <h2 className="mb-3 text-lg font-semibold">{M.continue}</h2>
       <div className="flex flex-col gap-2">
-        {openExam && (
-          <Link href={href(locale, `/exams/attempt/${openExam.attempt.id}`)} className="group flex items-center gap-3 rounded-2xl bg-danger-soft/60 p-3 transition hover:bg-danger-soft">
-            <Hourglass className="size-5 shrink-0 text-danger" />
-            <span className="min-w-0 flex-1">
-              <span className="block text-xs font-semibold text-danger">{t.dashboard.continueExam}</span>
-              <span className="block truncate font-semibold">{openExam.title}</span>
-            </span>
-            <ChevronRight className="size-5 shrink-0 text-muted-foreground transition group-hover:translate-x-0.5" />
-          </Link>
-        )}
         {openCourse && (
           <Link
             href={href(locale, openCourse.lastLessonId ? `/courses/${openCourse.slug}/learn/${openCourse.lastLessonId}` : `/courses/${openCourse.slug}`)}

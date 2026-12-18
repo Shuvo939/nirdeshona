@@ -14,7 +14,7 @@ export default async function DashShellLayout({ children, params }: LayoutProps<
   return (
     <>
       <DashHeader locale={locale} />
-      <main id="main" className="flex-1">
+      <main id="main" data-shell="dash" className="flex-1">
         {children}
       </main>
       <DashFooter locale={locale} />
