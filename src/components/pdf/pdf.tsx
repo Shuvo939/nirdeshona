@@ -11,12 +11,13 @@ import { createPortal } from "react-dom";
  * Bangla conjuncts come out right and the text stays selectable. document.title becomes the file name.
  * Styles: .pdf-* in globals.css.
  */
-export function PdfButton({ filename, label, className, children }: { filename: string; label: string; className?: string; children: ReactNode }) {
+/** `labelClass`: e.g. "sr-only sm:not-sr-only" for an icon-only button on phones. */
+export function PdfButton({ filename, label, className, labelClass, children }: { filename: string; label: string; className?: string; labelClass?: string; children: ReactNode }) {
   const [active, setActive] = useState(false);
   return (
     <>
-      <button type="button" onClick={() => setActive(true)} disabled={active} className={className}>
-        {active ? <Loader2 className="size-4 animate-spin" /> : <FileDown className="size-4" />} {label}
+      <button type="button" onClick={() => setActive(true)} disabled={active} className={className} aria-label={labelClass ? label : undefined} title={labelClass ? label : undefined}>
+        {active ? <Loader2 className="size-4 animate-spin" /> : <FileDown className="size-4" />} {labelClass ? <span className={labelClass}>{label}</span> : label}
       </button>
       {active && (
         <PdfDocument filename={filename} onDone={() => setActive(false)}>

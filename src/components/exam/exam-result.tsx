@@ -46,7 +46,7 @@ function Ring({ pct, color, children }: { pct: number; color: string; children: 
   const r = 52;
   const c = 2 * Math.PI * r;
   return (
-    <div className="relative size-36 shrink-0 sm:size-40">
+    <div className="relative size-[5.5rem] shrink-0 sm:size-36">
       <svg viewBox="0 0 120 120" className="size-full -rotate-90" aria-hidden>
         <circle cx="60" cy="60" r={r} fill="none" stroke="rgb(255 255 255 / 0.15)" strokeWidth="11" />
         <circle cx="60" cy="60" r={r} fill="none" stroke={color} strokeWidth="11" strokeLinecap="round" className="transition-[stroke-dasharray] duration-700" strokeDasharray={`${(Math.max(0, Math.min(100, pct)) / 100) * c} ${c}`} />
@@ -147,53 +147,67 @@ export function ExamResult({ locale, view, stems, parents, extras }: { locale: L
   });
 
   const stat = (icon: ReactNode, value: string, label: string, tone: string) => (
-    <div className="flex items-center gap-3 rounded-2xl border border-border bg-card p-4 shadow-soft">
-      <span className={cn("grid size-10 shrink-0 place-items-center rounded-xl", tone)}>{icon}</span>
+    <div className="flex flex-col items-center gap-1.5 rounded-2xl bg-card p-2.5 text-center shadow-soft sm:flex-row sm:gap-3 sm:p-4 sm:text-left">
+      <span className={cn("grid size-8 shrink-0 place-items-center rounded-xl sm:size-10", tone)}>{icon}</span>
       <span className="min-w-0">
-        <span className="block font-display text-xl leading-none">{value}</span>
-        <span className="mt-1 block truncate text-xs text-muted-foreground">{label}</span>
+        <span className="block font-display text-base leading-none sm:text-xl">{value}</span>
+        <span className="mt-1 block truncate text-[11px] text-muted-foreground sm:text-xs">{label}</span>
       </span>
     </div>
   );
 
   return (
-    <div className="mx-auto flex max-w-5xl flex-col gap-8 px-4 py-8">
+    <div className="mx-auto flex max-w-5xl flex-col gap-5 px-3 py-4 sm:gap-8 sm:px-4 sm:py-8">
       {/* -------- score hero */}
-      <section className="hero-pattern overflow-hidden rounded-3xl p-6 text-white sm:p-8">
-        <div className="flex flex-col items-center gap-6 sm:flex-row sm:items-center">
+      <section className="hero-pattern overflow-hidden rounded-3xl p-4 text-white sm:p-8">
+        {/* Phones: ring and title side by side; facts as a compact row of tiles; actions in one row. */}
+        <div className="flex items-center gap-4 sm:gap-6">
           <Ring pct={pct} color={grading ? "rgb(255 255 255 / 0.5)" : tone}>
             <div>
-              <p className="font-display text-4xl leading-none">{formatNumber(pct, locale)}%</p>
-              <p className="mt-1 text-xs text-white/70">
+              <p className="font-display text-2xl leading-none sm:text-4xl">{formatNumber(pct, locale)}%</p>
+              <p className="mt-0.5 text-[11px] text-white/70 sm:mt-1 sm:text-xs">
                 {formatNumber(attempt.totalScore, locale)}/{formatNumber(attempt.maxScore, locale)}
               </p>
             </div>
           </Ring>
-          <div className="min-w-0 flex-1 text-center sm:text-left">
-            <p className="text-sm text-white/70">{t.result}</p>
-            <h1 className="mt-1 text-2xl leading-snug sm:text-3xl">{exam.title}</h1>
-            <p className="mt-2 inline-flex items-center gap-2 font-display text-xl" style={{ color: grading ? undefined : tone }}>
-              <Award className="size-5" /> {t.gradeLabels[grade]}
+          <div className="min-w-0 flex-1">
+            <p className="text-xs text-white/65 sm:text-sm">{t.result}</p>
+            <h1 className="mt-0.5 line-clamp-3 text-[1.05rem] font-bold leading-snug sm:text-3xl">{exam.title}</h1>
+            <p className="mt-1.5 inline-flex items-center gap-1.5 text-sm font-semibold sm:text-xl" style={{ color: grading ? undefined : tone }}>
+              <Award className="size-4 sm:size-5" /> {t.gradeLabels[grade]}
             </p>
-            <div className="mt-4 flex flex-wrap justify-center gap-2 text-sm sm:justify-start">
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1.5 ring-1 ring-white/20">
-                <Clock className="size-4" /> {t.timeTaken}: {shortDuration(timeTaken, locale)}
-              </span>
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1.5 ring-1 ring-white/20">
-                <Target className="size-4" /> {t.accuracy}: {formatNumber(accuracy, locale)}%
-              </span>
-              {extras.rank && (
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-accent px-3 py-1.5 font-semibold text-on-accent">
-                  <Trophy className="size-4" /> {t.rank}: {formatNumber(extras.rank.rank, locale)}/{formatNumber(extras.rank.of, locale)}
-                </span>
-              )}
-              {passed !== null && (
-                <span className={cn("inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 font-semibold", passed ? "bg-success text-white" : "bg-danger text-white")}>
-                  {passed ? t.passed : t.failed} · {t.passMark} {formatNumber(exam.passMarks!, locale)}
-                </span>
-              )}
+          </div>
+        </div>
+        <dl className={cn("mt-4 grid gap-2", extras.rank ? "grid-cols-3" : "grid-cols-2")}>
+          <div className="rounded-2xl bg-white/10 px-3 py-2">
+            <dt className="flex items-center gap-1 text-[11px] text-white/65">
+              <Clock className="size-3.5" /> {t.timeTaken}
+            </dt>
+            <dd className="mt-0.5 truncate text-sm font-semibold">{shortDuration(timeTaken, locale)}</dd>
+          </div>
+          <div className="rounded-2xl bg-white/10 px-3 py-2">
+            <dt className="flex items-center gap-1 text-[11px] text-white/65">
+              <Target className="size-3.5" /> {t.accuracy}
+            </dt>
+            <dd className="mt-0.5 text-sm font-semibold">{formatNumber(accuracy, locale)}%</dd>
+          </div>
+          {extras.rank && (
+            <div className="rounded-2xl bg-accent/90 px-3 py-2 text-on-accent">
+              <dt className="flex items-center gap-1 text-[11px] opacity-80">
+                <Trophy className="size-3.5" /> {t.rank}
+              </dt>
+              <dd className="mt-0.5 text-sm font-semibold">
+                {formatNumber(extras.rank.rank, locale)}/{formatNumber(extras.rank.of, locale)}
+              </dd>
             </div>
-            <div className="mt-5 flex justify-center sm:justify-start">
+          )}
+        </dl>
+        {passed !== null && (
+          <p className={cn("mt-2 flex items-center justify-center gap-1.5 rounded-2xl px-3 py-2 text-sm font-semibold", passed ? "bg-success/90" : "bg-danger/90")}>
+            {passed ? t.passed : t.failed} · {t.passMark} {formatNumber(exam.passMarks!, locale)}
+          </p>
+        )}
+        <div className="mt-4">
               <ResultActions
                 shareText={`${exam.title} — ${formatNumber(attempt.totalScore, locale)}/${formatNumber(attempt.maxScore, locale)} (${formatNumber(pct, locale)}%)`}
                 retakeHref={extras.retakeHref}
@@ -205,7 +219,7 @@ export function ExamResult({ locale, view, stems, parents, extras }: { locale: L
                       title={exam.title}
                       back={href(locale, "/dashboard/results")}
                       T={D}
-                      className="inline-flex size-[42px] items-center justify-center rounded-full bg-white/10 ring-1 ring-white/30 transition hover:bg-danger hover:ring-danger"
+                      className="inline-flex size-11 shrink-0 items-center justify-center rounded-full bg-white/10 ring-1 ring-white/25 transition hover:bg-danger hover:ring-danger"
                     />
                   ) : null
                 }
@@ -228,11 +242,9 @@ export function ExamResult({ locale, view, stems, parents, extras }: { locale: L
                   />
                 }
               />
-            </div>
-          </div>
         </div>
         {qs.length > 0 && (
-          <div className="mt-6">
+          <div className="mt-4 sm:mt-6">
             <div className="flex h-2.5 overflow-hidden rounded-full bg-white/10" role="img" aria-label={`${t.correctCount} ${correct}, ${t.wrongCount} ${wrong + partial}, ${t.skippedCount} ${skipped}`}>
               {[
                 [correct, "bg-success"],
@@ -263,13 +275,13 @@ export function ExamResult({ locale, view, stems, parents, extras }: { locale: L
       </section>
 
       {/* -------- counts */}
-      <section className="grid grid-cols-2 gap-3 md:grid-cols-4">
+      <section className="grid grid-cols-4 gap-2 sm:gap-3">
         {stat(<CheckCircle2 className="size-5" />, formatNumber(correct, locale), t.correctCount, "bg-success-soft text-success")}
         {stat(<XCircle className="size-5" />, formatNumber(wrong + partial, locale), t.wrongCount, "bg-danger-soft text-danger")}
         {stat(<CircleDashed className="size-5" />, formatNumber(skipped, locale), t.skippedCount, "bg-muted text-muted-foreground")}
         {negativeLost > 0
           ? stat(<MinusCircle className="size-5" />, `−${formatNumber(Math.round(negativeLost * 100) / 100, locale)}`, t.negativeLost, "bg-warning-soft text-warning")
-          : stat(<Gauge className="size-5" />, humanDuration(avgTime, locale), t.avgPerQuestion, "tint-blue")}
+          : stat(<Gauge className="size-5" />, shortDuration(avgTime, locale), t.avgPerQuestion, "tint-blue")}
       </section>
 
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
