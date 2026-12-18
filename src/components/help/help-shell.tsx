@@ -2,6 +2,7 @@ import { ArrowLeft, LifeBuoy } from "lucide-react";
 
 import { ThemeMenu } from "@/components/theme/theme";
 import { AppMark } from "@/components/layout/brand";
+import { HeaderAccount } from "@/components/layout/header-account";
 import { LangSwitch } from "@/components/layout/lang-switch";
 import { MobileMenu } from "@/components/layout/mobile-menu";
 import { NavProgress } from "@/components/layout/nav-progress";
@@ -16,7 +17,7 @@ import { HelpNav } from "./help-nav";
 export async function HelpHeader({ locale }: { locale: Locale }) {
   // Loaded lazily: a top-level import of the site header here crashed the build worker (stack overflow) while collecting page data.
   const { headerKit } = await import("@/components/layout/header");
-  const { t, menuData } = await headerKit(locale);
+  const { t, menuData, accountLabels } = await headerKit(locale);
   const S = t.help.shell;
   return (
     <>
@@ -25,7 +26,7 @@ export async function HelpHeader({ locale }: { locale: Locale }) {
       </a>
       <NavProgress />
       <header className="sticky top-0 z-40 border-b border-border bg-background/90 backdrop-blur-md print:hidden supports-[backdrop-filter]:bg-background/80">
-        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-2 px-3 sm:px-4">
+        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-2 px-3 sm:px-4 lg:h-[4.5rem]">
           <div className="flex min-w-0 items-center gap-2">
           <div className="lg:hidden">
             <MobileMenu {...menuData} />
@@ -34,19 +35,20 @@ export async function HelpHeader({ locale }: { locale: Locale }) {
             <AppMark className="size-9 sm:size-10" alt={t.brand} />
             <span className="h-7 w-px bg-border" aria-hidden />
             <span className="flex items-center gap-1.5 truncate text-[15px] font-bold sm:text-base">
-              <LifeBuoy className="size-[18px] shrink-0 text-accent" /> {S.centre}
+              <LifeBuoy className="size-[18px] shrink-0 text-accent" /> <span className="hidden truncate min-[420px]:inline">{S.centre}</span>
             </span>
           </Link>
           </div>
           <HelpNav locale={locale} labels={{ home: S.home, topics: S.topics, ask: S.ask, contact: S.contact }} variant="top" />
           <div className="flex shrink-0 items-center gap-0.5 sm:gap-1">
-            <ThemeMenu labels={{ theme: t.ui.theme, light: t.ui.light, dark: t.ui.dark, system: t.ui.system }} />
+            <ThemeMenu className="hidden sm:block" labels={{ theme: t.ui.theme, light: t.ui.light, dark: t.ui.dark, system: t.ui.system }} />
             <LangSwitch locale={locale} label={t.ui.language} />
+            <HeaderAccount locale={locale} labels={accountLabels} />
             <Link
               href={href(locale, "/")}
               aria-label={S.back}
               title={S.back}
-              className="ml-1 inline-flex h-9 items-center gap-1.5 rounded-full border border-border px-2.5 text-sm font-semibold transition hover:bg-muted sm:px-3.5"
+              className="ml-1 hidden h-9 items-center gap-1.5 rounded-full border border-border px-2.5 text-sm font-semibold transition hover:bg-muted sm:inline-flex sm:px-3.5"
             >
               <ArrowLeft className="size-4" /> <span className="hidden sm:inline">{S.site}</span>
             </Link>

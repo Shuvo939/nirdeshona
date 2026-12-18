@@ -11,6 +11,7 @@ import { href } from "@/lib/utils";
 
 import { SiteLogo } from "./brand";
 import { DesktopNav, type LevelLink, type LinkItem, type NavItem } from "./desktop-nav";
+import { CreateMenu } from "@/components/social/create-menu";
 import { HeaderAccount } from "./header-account";
 import { LangSwitch } from "./lang-switch";
 import { MemberTabBar } from "./member-tab-bar";
@@ -21,6 +22,20 @@ import { NavProgress } from "./nav-progress";
 const RESOURCE_SLUGS = new Set(["documents", "quotes", "library"]);
 
 /** Everything both headers (site and community) need: the section tree, labels, quick links. */
+/** The "+" menu's items (CreateMenu shows each to the people it's for). */
+export function createItems(locale: Locale) {
+  const S = getDict(locale).social;
+  return [
+    { kind: "ask" as const, href: href(locale, "/community/questions/ask"), label: S.ask, desc: S.askDesc, need: "member" as const },
+    { kind: "write" as const, href: href(locale, "/write/new"), label: S.write, desc: S.writeDesc, need: "member" as const },
+    { kind: "group" as const, href: href(locale, "/community/groups"), label: S.groupPost, desc: S.groupPostDesc, need: "member" as const },
+    { kind: "quiz" as const, href: href(locale, "/exams/practice"), label: S.quiz, desc: S.quizDesc, need: "member" as const },
+    { kind: "question" as const, href: href(locale, "/dashboard/studio/questions/new"), label: S.newQuestion, desc: S.newQuestionDesc, need: "teacher" as const },
+    { kind: "exam" as const, href: href(locale, "/dashboard/studio/exams/new"), label: S.newExam, desc: S.newExamDesc, need: "teacher" as const },
+    { kind: "work" as const, href: href(locale, "/dashboard/work"), label: S.work, desc: S.workDesc, need: "staff" as const },
+  ];
+}
+
 export async function headerKit(locale: Locale) {
   const t = getDict(locale);
   const bn = locale === "bn";
@@ -205,7 +220,7 @@ export async function Header({ locale }: { locale: Locale }) {
       </a>
       <NavProgress />
       <header className="sticky top-0 z-40 border-b border-border bg-background/90 backdrop-blur-md print:hidden supports-[backdrop-filter]:bg-background/80">
-        <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-1.5 px-3 sm:gap-2 sm:px-4 lg:h-[4.5rem] lg:gap-4">
+        <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-1 px-3 sm:gap-2 sm:px-4 lg:h-[4.5rem] lg:gap-4">
           <div className="flex min-w-0 items-center gap-2.5">
             <div className="lg:hidden">
               <MobileMenu {...menuData} />
@@ -247,6 +262,7 @@ export async function Header({ locale }: { locale: Locale }) {
             <SearchButton label={t.ui.search} />
             <ThemeMenu className="hidden xl:block" labels={{ theme: t.ui.theme, light: t.ui.light, dark: t.ui.dark, system: t.ui.system }} />
             <LangSwitch locale={locale} label={t.ui.language} />
+            <CreateMenu label={t.social.create} items={createItems(locale)} membersOnly />
             <HeaderAccount locale={locale} labels={accountLabels} />
           </div>
         </div>

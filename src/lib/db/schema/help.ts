@@ -66,6 +66,20 @@ export const helpFeedback = pgTable(
   (t) => [index().on(t.articleId, t.createdAt)],
 );
 
+/** "Was this helpful?" on a documentation page (content/docs: pages are files, so keyed by path). No user or IP. */
+export const docFeedback = pgTable(
+  "doc_feedback",
+  {
+    id: uuid().primaryKey().defaultRandom(),
+    locale: text().notNull(),
+    path: text().notNull(),
+    helpful: boolean().notNull(),
+    note: text(),
+    createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index().on(t.path, t.createdAt)],
+);
+
 /** What people searched for in help (and the assistant), and how many answers they got. */
 export const helpSearches = pgTable(
   "help_searches",

@@ -103,7 +103,12 @@ export function ExamResult({ locale, view, stems, parents, extras }: { locale: L
   const negativeLost = qs.reduce((s, q) => s + ((q.score ?? 0) < 0 ? -(q.score ?? 0) : 0), 0);
   const timeTaken = attempt.submittedAt ? attempt.submittedAt.getTime() - attempt.startedAt.getTime() : 0;
   const timed = qs.filter((q) => q.timeSpentMs > 0);
-  const avgTime = timed.length ? timed.reduce((s, q) => s + q.timeSpentMs, 0) / timed.length : 0;
+  // Time per answer: a question with five blanks is five answers, so its time is shared out.
+  const answersIn = (q: (typeof qs)[number]) => Math.max(1, q.gapKey?.length ?? 1);
+  const multi = qs.some((q) => answersIn(q) > 1);
+  const timedAnswers = timed.reduce((s, q) => s + answersIn(q), 0);
+  const avgTime = timedAnswers ? timed.reduce((s, q) => s + q.timeSpentMs, 0) / timedAnswers : 0;
+  const typeName = (ty: string) => (t.types as Record<string, string>)[ty] ?? ty;
   const maxTime = Math.max(1, ...qs.map((q) => q.timeSpentMs));
   const fastest = timed.length ? timed.reduce((a, b) => (a.timeSpentMs <= b.timeSpentMs ? a : b)) : null;
   const slowest = timed.length ? timed.reduce((a, b) => (a.timeSpentMs >= b.timeSpentMs ? a : b)) : null;
@@ -190,7 +195,7 @@ export function ExamResult({ locale, view, stems, parents, extras }: { locale: L
   return (
     <div className="mx-auto flex max-w-5xl flex-col gap-5 px-3 py-4 sm:gap-8 sm:px-4 sm:py-8">
       {/* -------- score hero */}
-      <section className="hero-pattern overflow-hidden rounded-3xl p-4 text-white sm:p-8">
+      <section data-result-card className="hero-pattern overflow-hidden rounded-3xl p-4 text-white sm:p-8">
         {/* Phones: ring and title side by side; facts as a compact row of tiles; actions in one row. */}
         <div className="flex items-center gap-4 sm:gap-6">
           <Ring pct={pct} color={grading ? "rgb(255 255 255 / 0.5)" : tone}>
@@ -242,7 +247,7 @@ export function ExamResult({ locale, view, stems, parents, extras }: { locale: L
               <ResultActions
                 shareText={`${exam.title} — ${formatNumber(attempt.totalScore, locale)}/${formatNumber(attempt.maxScore, locale)} (${formatNumber(pct, locale)}%)`}
                 retakeHref={extras.retakeHref}
-                labels={{ share: t.shareResult, pdf: L.button, retake: t.retake, copied: t.copied }}
+                labels={{ share: t.shareResult, pdf: L.button, retake: t.retake, copied: t.copied, download: t.dl.download, image: t.dl.image, imageHint: t.dl.imageHint, pdfHint: t.dl.pdfHint, print: t.dl.print }}
                 extra={
                   mine && !grading ? (
                     <RemoveResultButton
@@ -312,7 +317,7 @@ export function ExamResult({ locale, view, stems, parents, extras }: { locale: L
         {stat(<CircleDashed className="size-5" />, formatNumber(skipped, locale), t.skippedCount, "bg-muted text-muted-foreground")}
         {negativeLost > 0
           ? stat(<MinusCircle className="size-5" />, `−${formatNumber(Math.round(negativeLost * 100) / 100, locale)}`, t.negativeLost, "bg-warning-soft text-warning")
-          : stat(<Gauge className="size-5" />, shortDuration(avgTime, locale), t.avgPerQuestion, "tint-blue")}
+          : stat(<Gauge className="size-5" />, shortDuration(avgTime, locale), multi ? t.avgPerAnswer : t.avgPerQuestion, "tint-blue")}
       </section>
 
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
@@ -324,7 +329,7 @@ export function ExamResult({ locale, view, stems, parents, extras }: { locale: L
           <div className="mt-4 grid grid-cols-3 gap-2 text-center text-sm">
             <div className="rounded-2xl bg-muted p-3">
               <p className="font-semibold">{humanDuration(avgTime, locale)}</p>
-              <p className="text-xs text-muted-foreground">{t.avgPerQuestion}</p>
+              <p className="text-xs text-muted-foreground">{multi ? t.avgPerAnswer : t.avgPerQuestion}</p>
             </div>
             <div className="rounded-2xl bg-success-soft p-3">
               <p className="font-semibold">{fastest ? humanDuration(fastest.timeSpentMs, locale) : "—"}</p>
@@ -342,12 +347,42 @@ export function ExamResult({ locale, view, stems, parents, extras }: { locale: L
             </div>
           </div>
           <p className="mt-5 text-xs font-semibold text-muted-foreground">{t.perQuestionTime}</p>
+          {qs.length <= 20 ? (
+            // Short papers: one labelled row per question — its type, and for blanks the time per blank.
+            <ul className="mt-2 flex flex-col gap-2">
+              {qs.map((q, i) => {
+                const o = outcomes[i];
+                const n = answersIn(q);
+                return (
+                  <li key={q.id} className="grid grid-cols-[2.25rem_minmax(0,1fr)_auto] items-center gap-2 text-xs">
+                    <span className="font-semibold tabular-nums text-muted-foreground">#{no(i)}</span>
+                    <span className="min-w-0">
+                      <span className="mb-1 block truncate text-muted-foreground">
+                        {typeName(q.type)}
+                        {n > 1 && ` · ${t.answersN.replace("{n}", formatNumber(n, locale))}`}
+                      </span>
+                      <span className="block h-2.5 overflow-hidden rounded-full bg-muted">
+                        <span
+                          className={cn("block h-full rounded-full", o === "correct" ? "bg-success" : o === "wrong" ? "bg-danger" : o === "partial" ? "bg-warning" : o === "skipped" ? "bg-border" : "bg-accent")}
+                          style={{ width: `${Math.max(3, Math.round((q.timeSpentMs / maxTime) * 100))}%` }}
+                        />
+                      </span>
+                    </span>
+                    <span className="text-right tabular-nums">
+                      <span className="block font-semibold">{shortDuration(q.timeSpentMs, locale)}</span>
+                      {n > 1 && q.timeSpentMs > 0 && <span className="block text-muted-foreground">{t.perAnswer.replace("{t}", shortDuration(q.timeSpentMs / n, locale))}</span>}
+                    </span>
+                  </li>
+                );
+              })}
+            </ul>
+          ) : (
           <div className="mt-2 flex h-36 items-end gap-[3px]" role="img" aria-label={t.perQuestionTime}>
             {qs.map((q, i) => {
               const h = Math.max(4, Math.round((q.timeSpentMs / maxTime) * 100));
               const o = outcomes[i];
               return (
-                <div key={q.id} className="group relative flex h-full flex-1 items-end" title={`#${no(i)} · ${humanDuration(q.timeSpentMs, locale)}`}>
+                <div key={q.id} className="group relative flex h-full flex-1 items-end" title={`#${no(i)} · ${typeName(q.type)} · ${humanDuration(q.timeSpentMs, locale)}`}>
                   <div
                     className={cn(
                       "w-full rounded-t-md transition-opacity group-hover:opacity-80",
@@ -359,6 +394,7 @@ export function ExamResult({ locale, view, stems, parents, extras }: { locale: L
               );
             })}
           </div>
+          )}
           <div className="mt-2 flex flex-wrap gap-3 text-xs text-muted-foreground">
             <span className="inline-flex items-center gap-1">
               <span className="size-2.5 rounded bg-success" /> {t.correctCount}

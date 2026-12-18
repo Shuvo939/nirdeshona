@@ -29,7 +29,7 @@ export async function DashHeader({ locale }: { locale: Locale }) {
       </a>
       <NavProgress />
       <header className="sticky top-0 z-40 border-b border-border bg-background/90 backdrop-blur-md print:hidden supports-[backdrop-filter]:bg-background/80">
-        <div className="mx-auto flex h-14 max-w-7xl items-center gap-2 px-3 sm:px-4 lg:h-16">
+        <div className="mx-auto flex h-16 max-w-7xl items-center gap-2 px-3 sm:px-4 lg:h-[4.5rem]">
           <Link href={href(locale, "/")} aria-label={S.mySpace} className="flex shrink-0 items-center rounded-xl transition active:scale-95">
             <AppMark className="size-9 lg:size-10" alt={t.brand} />
           </Link>

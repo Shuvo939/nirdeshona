@@ -48,7 +48,10 @@ export function DocActions({
   );
 }
 
-/** "Was this helpful?" — a "no" points to Sathi and the contact form with this page attached. */
+/**
+ * "Was this helpful?" — saved for the team (doc_feedback; staff see it on /admin/help). A "no"
+ * asks for an optional one-line note and points to Sathi and the contact form.
+ */
 export function DocFeedback({
   locale,
   path,
@@ -58,55 +61,63 @@ export function DocFeedback({
   locale: string;
   path: string;
   title: string;
-  labels: {
-    helpful: string;
-    yes: string;
-    no: string;
-    thanks: string;
-    sorry: string;
-    tryAsk: string;
-    report: string;
-  };
+  labels: { helpful: string; yes: string; no: string; thanks: string; sorry: string; tryAsk: string; report: string; whatMissing: string; send: string; fbWhy: string };
 }) {
-  const [answer, setAnswer] = useState<"yes" | "no" | null>(null);
+  const [answer, setAnswer] = useState<"yes" | "no" | "sent" | null>(null);
+  const [note, setNote] = useState("");
   useEffect(() => {
     try {
       const v = sessionStorage.getItem(`nd.docs.fb:${path}`);
-      if (v === "yes" || v === "no") queueMicrotask(() => setAnswer(v));
+      if (v === "yes" || v === "sent") queueMicrotask(() => setAnswer(v));
     } catch {}
   }, [path]);
-  const pick = (v: "yes" | "no") => {
-    setAnswer(v);
+  const post = (helpful: boolean, text?: string) =>
+    void fetch("/api/docs/feedback", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ locale, path, helpful, note: text || undefined }) }).catch(() => {});
+  const remember = (v: string) => {
     try {
       sessionStorage.setItem(`nd.docs.fb:${path}`, v);
     } catch {}
   };
-  const btn =
-    "inline-flex h-9 items-center gap-1.5 rounded-full border border-border bg-card px-4 text-sm font-semibold transition hover:bg-muted";
+  const btn = "inline-flex h-9 items-center gap-1.5 rounded-full border border-border bg-card px-4 text-sm font-semibold transition hover:bg-muted";
   return (
     <div className="mt-10 rounded-3xl bg-muted/60 p-5 print:hidden">
       {!answer ? (
         <div className="flex flex-wrap items-center justify-between gap-3">
           <p className="font-semibold">{labels.helpful}</p>
           <div className="flex gap-2">
-            <button type="button" className={btn} onClick={() => pick("yes")}>
+            <button type="button" className={btn} onClick={() => (setAnswer("yes"), remember("yes"), post(true))}>
               <ThumbsUp className="size-4" /> {labels.yes}
             </button>
-            <button type="button" className={btn} onClick={() => pick("no")}>
+            <button type="button" className={btn} onClick={() => setAnswer("no")}>
               <ThumbsDown className="size-4" /> {labels.no}
             </button>
           </div>
         </div>
-      ) : answer === "yes" ? (
+      ) : answer === "yes" || answer === "sent" ? (
         <p className="font-semibold">{labels.thanks}</p>
       ) : (
-        <div>
+        <div className="flex flex-col gap-3">
           <p className="font-semibold">{labels.sorry}</p>
-          <div className="mt-3 flex flex-wrap gap-2">
-            <Link
-              href={`/${locale}/help/ask?q=${encodeURIComponent(title)}`}
-              className="inline-flex h-9 items-center gap-1.5 rounded-full bg-primary px-4 text-sm font-semibold text-primary-foreground"
-            >
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              post(false, note.trim());
+              remember("sent");
+              setAnswer("sent");
+            }}
+            className="flex flex-col gap-2"
+          >
+            <label className="text-sm font-medium">
+              {labels.whatMissing}
+              <span className="mt-1.5 flex gap-2">
+                <input value={note} onChange={(e) => setNote(e.target.value)} maxLength={500} className="h-10 min-w-0 flex-1 rounded-xl border border-border bg-card px-3 text-sm outline-none focus:ring-2 focus:ring-primary/30" />
+                <button className="h-10 shrink-0 rounded-full bg-foreground px-4 text-sm font-semibold text-background">{labels.send}</button>
+              </span>
+            </label>
+            <p className="text-xs text-muted-foreground">{labels.fbWhy}</p>
+          </form>
+          <div className="flex flex-wrap gap-2">
+            <Link href={`/${locale}/help/ask?q=${encodeURIComponent(title)}`} className="inline-flex h-9 items-center gap-1.5 rounded-full bg-primary px-4 text-sm font-semibold text-primary-foreground">
               <MessageCircle className="size-4" /> {labels.tryAsk}
             </Link>
             <Link href={`/${locale}/contact?topic=support`} className={btn}>
