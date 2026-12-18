@@ -63,7 +63,7 @@ export default async function LocaleLayout({ children, params }: LayoutProps<"/[
           <PrefsProvider>
           <LiveProvider>
             <ModerationLabels labels={getDict(lang).moderation}>
-              <ChatDock locale={lang} L={getDict(lang).messages}>
+              <ChatDock locale={lang} L={getDict(lang).messages} agent={getDict(lang).help.agent}>
                 {children}
               </ChatDock>
             </ModerationLabels>
