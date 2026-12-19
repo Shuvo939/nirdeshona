@@ -31,6 +31,10 @@ describe("json-ld", () => {
     const b = breadcrumbLd([{ label: "হোম", href: "/bn" }, { label: "পাতা" }]);
     expect((b.itemListElement as unknown[])[1]).toEqual({ "@type": "ListItem", position: 2, name: "পাতা" });
     expect(JSON.stringify(siteLd("bn"))).toContain("/bn/search?q={q}");
+    // Site name for Google in both scripts and the domain, on the domain root.
+    const site = (siteLd("bn")["@graph"] as Record<string, unknown>[]).find((x) => x["@type"] === "WebSite")!;
+    expect(site.alternateName).toContain("Nirdeshona");
+    expect(String(site.url)).toMatch(/\/$/);
   });
 
   it("cannot break out of the script tag", () => {

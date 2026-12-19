@@ -101,7 +101,7 @@ export default async function StudyHub({ params }: PageProps<"/[lang]/study">) {
 
           {qod ? (
             <QodCard
-              q={{ id: qod.id, stem: qod.stem, options: qod.options, subject: qod.subject ? pick({ nameBn: qod.subject.bn, nameEn: qod.subject.en }, "name", lang) : null }}
+              q={{ id: qod.id, stem: qod.stem, language: qod.language, options: qod.options, subject: qod.subject ? pick({ nameBn: qod.subject.bn, nameEn: qod.subject.en }, "name", lang) : null }}
               locale={lang}
               labels={s}
               notOpen={t.exams.notOpen}

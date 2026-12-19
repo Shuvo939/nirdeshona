@@ -17,7 +17,7 @@ Once signed in, the [dashboard](/dashboard) is your own space. Open it from the 
 | [Certificates](/dashboard/certificates) | All your certificates, to download as PDF or image |
 | [Notes](/dashboard/notes) | Notes you've written on course lessons |
 | [Points](/dashboard/points) | Points, level and badges |
-| [Saved](/dashboard/saved) | Three tabs: saved articles, saved questions (with answer and explanation) and pages kept offline |
+| [Saved](/dashboard/saved) | Four tabs: saved articles, saved questions (with answer and explanation), courses saved for later and pages kept offline |
 | [Comments](/dashboard/comments) | Every comment you've written |
 | [Plan](/dashboard/plan) | Your plan and its validity, what it includes, and what's left today and this month |
 | [Trash](/dashboard/trash) | Deleted posts and comments — restorable for 30 days |
