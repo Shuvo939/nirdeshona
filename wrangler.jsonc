@@ -34,6 +34,10 @@
   // set this back to 1 in the dashboard (Workers → nirdeshona → Settings → Observability) for a while.
   "observability": { "enabled": true, "logs": { "enabled": true, "invocation_logs": true, "head_sampling_rate": 0.1 } },
   "upload_source_maps": true,
+  // Minify the final bundle: without it Wrangler re-prints the OpenNext handler with full indentation
+  // and __name() wrappers (31.5 MB → 23.6 MB, about a third less startup CPU). Stack traces stay
+  // readable through the uploaded source maps.
+  "minify": true,
   "services": [{ "binding": "WORKER_SELF_REFERENCE", "service": "nirdeshona" }],
   // Site switch (cf-worker-entry.mjs → siteOpen): key "state" closes the site before launch to save
   // database time. Changed by .github/workflows/site.yml or the Cloudflare dashboard; missing = open.
