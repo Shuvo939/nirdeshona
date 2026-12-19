@@ -949,9 +949,50 @@ async function edgeFetch(request, env, ctx) {
   return edgeFetchSite(request, env, ctx);
 }
 
+/*
+ * Real-user speed (src/components/analytics/web-vitals.tsx → sendBeacon): one Analytics Engine
+ * point per metric, answered here without Next.js. Same-origin only, small bodies, known metric
+ * names and sane values; anything else is dropped (204 either way, so a page never retries).
+ * Data point: indexes ["vital"], blobs [path, "vital", metric, rating, connection, device, country,
+ * language, navigation type], doubles [200, value]. Read on /admin/usage (lib/admin/usage.ts → webVitals).
+ */
+const VITALS = { LCP: 120_000, INP: 60_000, CLS: 100, FCP: 120_000, TTFB: 120_000 };
+const VITAL_RATING = /^(good|needs-improvement|poor)$/;
+async function vitals(request, env) {
+  const none = new Response(null, { status: 204 });
+  try {
+    if (request.method !== "POST" || !env.ANALYTICS) return none;
+    const origin = request.headers.get("origin");
+    const site = request.headers.get("sec-fetch-site");
+    if ((origin && new URL(origin).host !== new URL(request.url).host) || (site && site !== "same-origin")) return none;
+    const text = await request.text();
+    if (text.length > 2000) return none;
+    const b = JSON.parse(text);
+    const path = typeof b.p === "string" && /^\/(?:bn|en)(?:\/|$)/.test(b.p) ? b.p.slice(0, 120) : null;
+    if (!path || !Array.isArray(b.m)) return none;
+    const conn = /^(slow-2g|2g|3g|4g)$/.test(b.c) ? b.c : "-";
+    const device = b.d === "phone" ? "phone" : "desktop";
+    const lang = path.startsWith("/en") ? "en" : "bn";
+    for (const m of b.m.slice(0, 8)) {
+      const [name, value, rating, nav] = Array.isArray(m) ? m : [];
+      const max = VITALS[name];
+      if (!max || typeof value !== "number" || !(value >= 0 && value <= max) || !VITAL_RATING.test(rating)) continue;
+      env.ANALYTICS.writeDataPoint({
+        indexes: ["vital"],
+        blobs: [path, "vital", name, rating, conn, device, request.cf?.country || "XX", lang, typeof nav === "string" ? nav.slice(0, 20) : ""],
+        doubles: [200, value],
+      });
+    }
+  } catch {
+    /* measurement must never cost the visitor anything */
+  }
+  return none;
+}
+
 async function edgeFetchSite(request, env, ctx) {
   const gate = await siteGate(env, request);
   if (gate !== "open") return closedResponse(request, gate);
+  if (request.url.includes("/api/vitals") && new URL(request.url).pathname === "/api/vitals") return vitals(request, env);
   if (request.url.includes("/api/live") && new URL(request.url).pathname === "/api/live") return live(request, env);
   const started = Date.now();
   const res = await edgeServe(request, env, ctx);

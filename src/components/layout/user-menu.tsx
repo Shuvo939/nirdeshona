@@ -242,7 +242,7 @@ export function UserMenu({ user, locale, labels }: { user: Me; locale: string; l
                 className="mt-1.5 flex items-center gap-3 rounded-2xl bg-primary px-3 py-2.5 text-primary-foreground transition hover:opacity-90"
               >
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src="/apple-icon.png" alt="" width={32} height={32} fetchPriority="low" className="size-8 rounded-lg bg-white" />
+                <img src="/brand/app-icon.webp" alt="" width={32} height={32} loading="lazy" decoding="async" className="size-8 rounded-lg bg-white" />
                 <span className="min-w-0 flex-1">
                   <span className="block text-sm font-semibold">{M.admin}</span>
                   <span className="block truncate text-xs opacity-75">{M.adminDesc}</span>

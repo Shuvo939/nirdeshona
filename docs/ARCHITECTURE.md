@@ -250,6 +250,11 @@ Goal: readers should not wake the Neon database unless they need fresh, personal
   views. Besides `SHARED_EDGE` (exams and courses lists), `ANON_EDGE` stores, for signed-out visitors only, the home
   page, profiles, a course page, the community question list and a question, and circulars — pages that read the
   session on the server but are the same for everyone signed out. Pages with forms (captcha), exams and attempts stay out.
+- **Real-user speed** (`components/analytics/web-vitals.tsx`): after load and idle, the `web-vitals` library is fetched and
+  LCP, INP, CLS, FCP and TTFB go by `sendBeacon` to `/api/vitals` when the tab is hidden. `cf-worker-entry.mjs` (`vitals`)
+  answers it before Next.js (same origin, ≤ 2 KB, known names and value ranges) and writes one Analytics Engine point per
+  metric (`blob2 = 'vital'`: path, metric, rating, connection, phone/desktop, country). Shown at `/admin/usage` →
+  Cloudflare → Real-user speed (p75 per metric and device, slowest phone pages, LCP by connection). No user id.
 - **View counts** go to the `ViewBuffer` Durable Object (`cf-worker-entry.mjs`, binding `VIEW_BUFFER`). It applies
   "one view per visitor per item per day" in its own SQLite storage. The cron (every 3 hours) (`runMaintenance` → `flushViews`)
   writes the totals to `articles.views` in one statement and gives them back if the write fails. Outside Workers,

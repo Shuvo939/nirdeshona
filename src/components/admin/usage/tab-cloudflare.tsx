@@ -5,6 +5,7 @@ import { CLOUDFLARE } from "@/lib/admin/pricing";
 import { cloudflareUsage } from "@/lib/admin/usage";
 
 import { TrafficPanel } from "./traffic";
+import { VitalsPanel } from "./vitals";
 import { Bars, bytes, Card, CostTable, Meter, nf, PLAN_LABEL, Stat } from "./parts";
 
 /** Cloudflare: Worker requests, CPU, errors, Durable Objects, Queues and R2. */
@@ -18,6 +19,7 @@ export async function CloudflareTab() {
   return (
     <div className="grid gap-4 lg:grid-cols-2">
       <TrafficPanel />
+      <VitalsPanel />
         {/* ---------------------------------------------------------------- Cloudflare */}
         <Card icon={<Cloud className="size-5" />} title="Cloudflare · Workers & R2" plan={cf.ok ? PLAN_LABEL[cf.data.plan.id] : undefined} detected={cf.ok && cf.data.plan.detected} link="https://dash.cloudflare.com" source={cf}>
           {(c) => {

@@ -1,10 +1,14 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { z } from "zod";
 
 import { actionUser } from "@/lib/auth/action";
-import { PrefsPatch, type Prefs } from "@/lib/prefs/defs";
+import type { Prefs } from "@/lib/prefs/defs";
 import { writePrefs } from "@/lib/prefs";
+
+// Kept here, not in lib/prefs/defs (imported by client components on every page): zod stays out of the browser bundle.
+const PrefsPatch = z.record(z.string(), z.unknown());
 
 /** Save part of the member's own layout / display choices. Returns the complete saved prefs. */
 export async function savePrefs(patch: Record<string, unknown>): Promise<{ ok: true; prefs: Prefs } | { ok: false }> {
