@@ -27,7 +27,7 @@ The full, always-current reference is `docs/ARCHITECTURE.md` in the repository. 
 
 ```text
 Browser ─► Worker "nirdeshona" (cf-worker-entry.mjs)
-            ├─ edge HTML cache (3 min, per deploy) ─► hit: no SSR, no database
+            ├─ edge HTML cache (fresh 3 min, then stale-while-revalidate up to 6 h; per deploy) ─► hit: no SSR, no database
             ├─ src/proxy.ts → /bn | /en, scanner paths → 404
             ├─ Next.js (OpenNext) ─► Hyperdrive ─► Neon
             ├─ R2, Queues, Durable Objects, Analytics Engine

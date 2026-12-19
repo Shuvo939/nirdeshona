@@ -243,6 +243,13 @@ Goal: readers should not wake the Neon database unless they need fresh, personal
   (`CF_VERSION_METADATA`). A hit costs ~5 ms and no SSR, R2 or database work; the cookies `src/proxy.ts` would set are
   added to the hit. Account pages, admin, sign-in flows, exam attempts and lessons are never stored, nor are RSC
   (client navigation) requests. Staff edits reach visitors within 3 minutes.
+  Stale-while-revalidate (Dec 2026): a copy older than 3 minutes is still served, at once, for up to 6 hours while one
+  background render replaces it (a refresh that is no longer storable, e.g. an unpublished page, deletes the copy).
+  At launch-time traffic the same URL is rarely asked twice within 3 minutes, so before this only ~1% of page views
+  were hits and ~40% paid a cold render. Requests with `Accept: */*` or none (crawlers, link previews) count as page
+  views. Besides `SHARED_EDGE` (exams and courses lists), `ANON_EDGE` stores, for signed-out visitors only, the home
+  page, profiles, a course page, the community question list and a question, and circulars — pages that read the
+  session on the server but are the same for everyone signed out. Pages with forms (captcha), exams and attempts stay out.
 - **View counts** go to the `ViewBuffer` Durable Object (`cf-worker-entry.mjs`, binding `VIEW_BUFFER`). It applies
   "one view per visitor per item per day" in its own SQLite storage. The cron (every 3 hours) (`runMaintenance` → `flushViews`)
   writes the totals to `articles.views` in one statement and gives them back if the write fails. Outside Workers,

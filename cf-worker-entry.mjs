@@ -591,7 +591,14 @@ export class ExamAttempt extends DurableObject {
 // Only full-page GETs whose response is ISR-cacheable (s-maxage, no Set-Cookie) are stored. The
 // deploy version is part of the key, so a deploy never serves HTML that points at old JS files.
 // Staff edits show up within EDGE_TTL (pages are also revalidated by Next as before).
+// Stale-while-revalidate: a copy older than EDGE_TTL is still served (instantly) for up to EDGE_STALE
+// while one fresh render replaces it in the background — so at low traffic, when the same page is
+// rarely asked for twice within EDGE_TTL, visitors still skip the (often cold) render. An edit reaches
+// visitors after EDGE_TTL plus, at most, the one visit that triggers the refresh.
 const EDGE_TTL = 180;
+const EDGE_STALE = 6 * 3600;
+const STORED_AT = "x-edge-at";
+const refreshing = new Set(); // keys being re-rendered in this isolate (one refresh at a time per key)
 const NO_EDGE = /^\/(?:api|_next|__)|^\/(?:bn|en)\/(?:admin|dashboard|account|login|signup|forgot-password|reset-password|verify-login|welcome|search)(?:\/|$)|\/(?:attempt|learn|quiz|certificates)(?:\/|$)/;
 // Dynamic pages (they read searchParams, so Next sends no-store) whose HTML is still the same for
 // every visitor: the exams and courses lists. Anything about the viewer loads in the browser.
@@ -599,7 +606,10 @@ const SHARED_EDGE = /^\/(?:bn|en)\/(?:exams|courses)\/?$/;
 // Pages cached and served for anonymous visitors only: public profiles differ for signed-in
 // viewers (report button, own profile, staff view of a banned account), and the home page is each
 // member's own (src/proxy.ts rewrites it to /<lang>/me when there is a session).
-const ANON_EDGE = /^\/(?:bn|en)(?:\/u\/[^/]+)?\/?$/;
+// Also pages that read the session on the server but are the same for everyone signed out: a
+// course page, the community question list and a question, and the circulars (none sets cookies or
+// shows a form with a captcha; the storable check below refuses any other cookie anyway).
+const ANON_EDGE = /^\/(?:bn|en)(?:(?:\/u\/[^/]+)?|\/courses\/[^/]+|\/community\/questions(?:\/[0-9a-f-]{36})?|\/circulars(?:\/[^/]+)?)\/?$/;
 // The only cookies such a page may set: src/proxy.ts's, which proxyCookies() recreates on a hit.
 const PROXY_COOKIE = /^(?:nd_locale|nd\.in)=/;
 const SESSION_COOKIES = ["nd.session_token", "__Secure-nd.session_token"]; // lib/auth/cookies.ts
@@ -628,13 +638,17 @@ function proxyCookies(req, url) {
   return out;
 }
 
+// A page navigation: browsers send text/html; crawlers and link previews often send */* or nothing.
+// (Next's own client navigations carry an rsc header and are excluded separately.)
+const acceptsHtml = (accept) => !accept || accept.includes("text/html") || accept.includes("*/*");
+
 async function edgeServe(request, env, ctx) {
   const url = new URL(request.url);
   const h = request.headers;
   const eligible =
     request.method === "GET" &&
     typeof caches !== "undefined" &&
-    (h.get("accept") || "").includes("text/html") &&
+    acceptsHtml(h.get("accept")) &&
     !h.get("rsc") &&
     !h.get("next-router-prefetch") &&
     !h.get("next-action") &&
@@ -662,25 +676,45 @@ async function edgeServe(request, env, ctx) {
 
   const hit = await cache.match(key).catch(() => undefined);
   if (hit) {
+    const age = (Date.now() - Number(hit.headers.get(STORED_AT) || 0)) / 1000;
+    const stale = age > EDGE_TTL;
+    if (stale && !refreshing.has(key.url)) {
+      refreshing.add(key.url);
+      ctx.waitUntil(
+        handler
+          .fetch(new Request(request.url, { method: "GET", headers: request.headers }), env, ctx)
+          // Gone or no longer cacheable (unpublished, deleted, now sets cookies): drop the old copy.
+          .then((fresh) => store(fresh) || cache.delete(key))
+          .catch(() => {})
+          .finally(() => refreshing.delete(key.url)),
+      );
+    }
     const res = new Response(hit.body, hit);
-    res.headers.set("x-edge-cache", "HIT");
+    res.headers.delete(STORED_AT);
+    res.headers.set("x-edge-cache", stale ? "STALE" : "HIT");
     res.headers.set("cache-control", "public, max-age=0, must-revalidate");
     for (const c of proxyCookies(request, url)) res.headers.append("set-cookie", c);
     return res;
   }
 
+  /** Keeps a copy of a storable page; true when it was stored. */
+  function store(res) {
+    const cc = res.headers.get("cache-control") || "";
+    const html = res.status === 200 && (res.headers.get("content-type") || "").includes("text/html");
+    const isr = /s-maxage=\d+/.test(cc) && !/private|no-store|no-cache/.test(cc);
+    const onlyProxyCookies = () => (res.headers.getSetCookie?.() ?? []).every((c) => PROXY_COOKIE.test(c));
+    if (!(html && (isr || ((shared || anonOnly) && onlyProxyCookies())))) return false;
+    // The copy we keep must not carry cookies meant for this visitor.
+    const copy = new Response(res.clone().body, res);
+    copy.headers.delete("set-cookie");
+    copy.headers.set("cache-control", `public, s-maxage=${EDGE_TTL + EDGE_STALE}`);
+    copy.headers.set(STORED_AT, String(Date.now()));
+    ctx.waitUntil(cache.put(key, copy).catch(() => {}));
+    return true;
+  }
+
   const res = await handler.fetch(request, env, ctx);
-  const cc = res.headers.get("cache-control") || "";
-  const html = res.status === 200 && (res.headers.get("content-type") || "").includes("text/html");
-  const isr = /s-maxage=\d+/.test(cc) && !/private|no-store|no-cache/.test(cc);
-  const onlyProxyCookies = () => (res.headers.getSetCookie?.() ?? []).every((c) => PROXY_COOKIE.test(c));
-  const storable = html && (isr || ((shared || anonOnly) && onlyProxyCookies()));
-  if (!storable) return res;
-  // The copy we keep must not carry cookies meant for this visitor.
-  const copy = new Response(res.clone().body, res);
-  copy.headers.delete("set-cookie");
-  copy.headers.set("cache-control", `public, s-maxage=${EDGE_TTL}`);
-  ctx.waitUntil(cache.put(key, copy).catch(() => {}));
+  if (!store(res)) return res;
   const out = new Response(res.body, res);
   out.headers.set("x-edge-cache", "MISS");
   return out;
