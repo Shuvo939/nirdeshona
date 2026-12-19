@@ -8,7 +8,7 @@ import { attemptAnswers, chapters, coachReports, examAttempts, questions, subjec
 import { textHash } from "@/lib/notes/summary-rules";
 import { entitlement, recordUse } from "@/lib/plans";
 
-import { buildStats, coachPrompt, digest, MIN_ANSWERS, parsePlan, statsKey, WINDOW_DAYS, type CoachLang, type CoachPlan, type CoachStats, type TopicRow } from "./rules";
+import { buildStats, coachPrompt, digest, MIN_ANSWERS, parsePlan, statsKey, WINDOW_DAYS, type CoachExtras, type CoachLang, type CoachPlan, type CoachStats, type TopicRow } from "./rules";
 
 /*
  * The performance coach (Step 18). Per-topic results come from the person's graded answers of
@@ -57,6 +57,42 @@ export async function coachStats(userId: string, locale: CoachLang, now = Date.n
     recent,
     earlier,
   );
+}
+
+/**
+ * The rest of the picture, all from the person's own graded answers (last 90 days, no AI):
+ * results by question type and by difficulty, the last eight weeks, the latest five exams,
+ * revision cards due and how many answers in the last 14 days.
+ */
+export async function coachExtras(userId: string): Promise<CoachExtras> {
+  const since = sql`now() - interval '${sql.raw(String(WINDOW_DAYS))} days'`;
+  const base = sql`from attempt_answers aa join exam_attempts ea on ea.id = aa.attempt_id join questions q on q.id = aa.question_id
+    where ea.user_id = ${userId} and ea.submitted_at > ${since} and aa.status = 'graded' and aa.max_score > 0`;
+  type Row = { key: string; n: number; score: number; max: number };
+  const split = (rows: Row[]) =>
+    [...rows].map((r) => ({ key: r.key, answered: Number(r.n), pct: Number(r.max) > 0 ? Math.round((Number(r.score) / Number(r.max)) * 1000) / 1000 : 0 })).sort((a, b) => b.answered - a.answered);
+  const [byType, byDiff, weeks, recent, due] = await Promise.all([
+    db.execute<Row>(sql`select q.type::text as key, count(*)::int as n, sum(aa.score)::float as score, sum(aa.max_score)::float as max ${base} group by 1`),
+    db.execute<Row>(sql`select q.difficulty::text as key, count(*)::int as n, sum(aa.score)::float as score, sum(aa.max_score)::float as max ${base} group by 1`),
+    db.execute<{ week: string; n: number; score: number; max: number }>(sql`
+      select to_char(date_trunc('week', ea.submitted_at + interval '6 hours'), 'YYYY-MM-DD') as week, count(*)::int as n, sum(aa.score)::float as score, sum(aa.max_score)::float as max
+      ${base} and ea.submitted_at > now() - interval '56 days' group by 1 order by 1`),
+    db.execute<{ id: string; title: string; custom: boolean; total: number; max: number; at: string }>(sql`
+      select ea.id, e.title, e.custom, ea.total_score::float as total, ea.max_score::float as max, ea.submitted_at::text as at
+      from exam_attempts ea join exams e on e.id = ea.exam_id
+      where ea.user_id = ${userId} and ea.status = 'graded' and ea.max_score > 0 order by ea.submitted_at desc limit 5`),
+    db.execute<{ n: number }>(sql`select count(*)::int as n from review_cards where user_id = ${userId} and due_at <= now()`),
+  ]);
+  const week = [...weeks].map((w) => ({ week: w.week, answered: Number(w.n), pct: Number(w.max) > 0 ? Math.round((Number(w.score) / Number(w.max)) * 1000) / 1000 : null }));
+  const [last14] = await db.execute<{ n: number }>(sql`select count(*)::int as n ${base} and ea.submitted_at > now() - interval '14 days'`);
+  return {
+    byType: split([...byType]),
+    byDifficulty: split([...byDiff]),
+    weeks: week,
+    recent: [...recent].map((r) => ({ id: r.id, title: r.title, custom: !!r.custom, pct: Math.round((Number(r.total) / Number(r.max)) * 1000) / 1000, at: r.at })),
+    due: Number([...due][0]?.n ?? 0),
+    last14: Number(last14?.n ?? 0),
+  };
 }
 
 export async function coachAllowance(userId: string) {

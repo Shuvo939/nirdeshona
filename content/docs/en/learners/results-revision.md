@@ -44,9 +44,9 @@ The revision page shows how many are due now; start with 5, 10 or 20, or one sub
 ## AI tutor
 Ask any study question at **Revision → AI tutor** (/en/study/tutor). The tutor explains it simply, step by step; when the answer comes from Nirdeshona's published articles, **Sources** links appear below it. Follow-ups like "explain it more simply" work too.
 
-- Everyone signed in gets a few free questions a day (the number left shows under the question box); plans can include more. A question only counts when an answer comes back.
+- Everyone signed in gets a few free questions a day; plans can include more. A bar under the question box shows how many are left and when they start again. A question only counts when an answer comes back.
 - The tutor is closed while you have an exam running.
-- The conversation stays in this browser tab only and is not saved anywhere. Details like phone numbers or e-mail addresses are removed before the question is sent.
+- Conversations are kept on your device for your account (the last 12), so leaving the page loses nothing. **Earlier chats** reopens one, **New chat** starts afresh; signing out removes them. They are never saved on Nirdeshona's servers. Details like phone numbers or e-mail addresses are removed before the question is sent.
 - AI can make mistakes; check important facts with your book or teacher. The tutor won't write essays or assignments for you — it helps you understand.
 
 ## PDF assistant
@@ -54,7 +54,8 @@ At **Revision → PDF assistant** (/en/study/pdf), press **Choose a PDF** to ope
 
 - The PDF is read on your device and isn't uploaded; with each question only the few matching parts go to the AI.
 - Scanned (image-only) PDFs and PDFs typed in old Bijoy/Sutonny fonts can't be read — use a Unicode PDF.
-- Everyone signed in gets a few questions a day free; it is closed while you have an exam running. The conversation isn't saved.
+- Everyone signed in gets a few questions a day free (a bar shows how many are left); it is closed while you have an exam running.
+- Your last 5 PDFs and their conversations are kept on your device, so they reopen without choosing the file again — from **Earlier chats**. Nothing is stored on Nirdeshona's servers; signing out removes them.
 
 ## Quiz from your notes
 At **Revision → Quiz from your notes** (/en/study/quiz-maker), paste your notes, a textbook passage or any study text (at least 40 words), pick 5 or 10 questions and press **Make quiz**. AI makes MCQs from that text only; answer them all and press **Check answers** to see the right answers and explanations.
@@ -66,6 +67,8 @@ At **Revision → Quiz from your notes** (/en/study/quiz-maker), paste your note
 ## Performance coach
 **Revision → Performance coach** (/en/study/coach) shows your results by subject and chapter from exams and practice in the last 90 days: overall mark, the last 14 days against the 14 before, **needs more attention** (below 60%) and **you're doing well** (80% or more). **Practise** next to a weak topic opens the quiz builder with that chapter picked.
 
+- **What stands out** turns your numbers into plain advice: improving or slipping, rushing (fast but mostly wrong), slow topics, a gap between easy and hard questions, a weak question type, guessing on true/false, revision waiting, too little practice.
+- Also: the last 8 weeks, results by question type and by difficulty, and your latest exams.
 - A topic needs at least 4 answers to be listed. This part is free and uses no AI.
 - With at least 12 answers, press **Get advice** — the AI coach gives a 7-day plan and tips by topic. Everyone signed in gets a few a month free.
 - The advice is saved; asking again while your results are unchanged shows the same advice and isn't counted.

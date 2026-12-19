@@ -1,19 +1,28 @@
 "use client";
 
 import { FileText, RotateCcw, SendHorizontal, Sparkles, Upload } from "lucide-react";
-import { useRef, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import ReactMarkdown from "react-markdown";
 
+import { loadChats, newChatId, saveChats, type StoredChat } from "@/lib/browser/chat-store";
 import { loadPdfJs } from "@/lib/browser/libs";
 import type { Dict } from "@/lib/i18n/dict";
 import { formatNumber } from "@/lib/i18n/config";
 import { chunkPages, FILE_MAX, PAGES_MAX, pickChunks, QUESTION_MAX, readability, type Chunk, type PdfPage } from "@/lib/pdfchat/rules";
 import { cn } from "@/lib/utils";
 
+import { ChatsMenu } from "./chats-menu";
+import { UsageMeter, type Usage } from "./usage-meter";
+
 type L = Dict["study"]["pdf"];
 type Msg = { role: "user" | "assistant"; text: string; pages?: number[]; error?: boolean };
 type Reply = { ok: true; answer: string; pages: number[]; remaining: number | null } | { ok: false; error: keyof L["errors"] };
 type Doc = { name: string; pages: number; chunks: Chunk[] };
+
+const STORE = "nd.study.pdf.v1";
+const KEEP = 5;
+/** The page text is kept with each conversation, so a PDF reopens without picking the file again. */
+const BUDGET = 1_500_000;
 
 /** Text of every page (up to PAGES_MAX), read in the browser with pdf.js. */
 async function readPdf(file: File, onPage: (p: number, t: number) => void): Promise<PdfPage[]> {
@@ -37,10 +46,28 @@ async function readPdf(file: File, onPage: (p: number, t: number) => void): Prom
 
 /**
  * The PDF assistant: the PDF is read on this device; each question goes to the server with the
- * few page-tagged excerpts that fit it (lib/pdfchat). Nothing is uploaded or stored.
+ * few page-tagged excerpts that fit it (lib/pdfchat). Nothing is uploaded or stored on the server.
+ * The last few PDFs (their text and the conversation) are kept on this device for this account, so
+ * leaving the page loses nothing; "Earlier chats" reopens one without picking the file again.
  */
-export function PdfAssistant({ L, lang, remaining: initialRemaining }: { L: L; lang: "bn" | "en"; remaining: number | null }) {
+export function PdfAssistant({
+  L,
+  lang,
+  userId,
+  usage,
+  U,
+  C,
+}: {
+  L: L;
+  lang: "bn" | "en";
+  userId: string;
+  usage: Usage;
+  U: Dict["study"]["usage"];
+  C: Dict["study"]["chats"];
+}) {
+  const initialRemaining = usage.remaining;
   const [doc, setDoc] = useState<Doc | null>(null);
+  const [chatId, setChatId] = useState<string | null>(null);
   const [progress, setProgress] = useState<{ p: number; t: number } | null>(null);
   const [fileError, setFileError] = useState<string | null>(null);
   const [msgs, setMsgs] = useState<Msg[]>([]);
@@ -51,6 +78,54 @@ export function PdfAssistant({ L, lang, remaining: initialRemaining }: { L: L; l
   const end = useRef<HTMLDivElement>(null);
   const num = (x: number) => formatNumber(x, lang);
   const out = remaining === 0;
+
+  // Reopen the latest PDF and its conversation after hydration.
+  useEffect(() => {
+    const last = loadChats<Msg, Doc>(STORE, userId).find((c) => c.extra);
+    if (!last?.extra) return;
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- restore this device's conversation after hydration
+    setChatId(last.id);
+    setDoc(last.extra);
+    setMsgs(last.msgs);
+  }, [userId]);
+  // Keep the open PDF and its conversation on this device whenever they change.
+  useEffect(() => {
+    if (!chatId || !doc) return;
+    const all = loadChats<Msg, Doc>(STORE, userId).filter((c) => c.id !== chatId);
+    const mine: StoredChat<Msg, Doc> = { id: chatId, title: doc.name, updatedAt: Date.now(), msgs: msgs.filter((m) => !m.error).slice(-30), extra: doc };
+    saveChats(STORE, userId, [mine, ...all], KEEP, BUDGET);
+  }, [msgs, doc, chatId, userId]);
+
+  const pick = (id: string) => {
+    const c = loadChats<Msg, Doc>(STORE, userId).find((x) => x.id === id);
+    if (!c?.extra) return;
+    setChatId(c.id);
+    setDoc(c.extra);
+    setMsgs(c.msgs);
+    setFileError(null);
+  };
+  const fresh = () => {
+    setChatId(null);
+    setDoc(null);
+    setMsgs([]);
+    setText("");
+  };
+  const remove = (id: string) => {
+    saveChats(STORE, userId, loadChats<Msg, Doc>(STORE, userId).filter((c) => c.id !== id), KEEP, BUDGET);
+    if (id === chatId) fresh();
+  };
+  const menu = (
+    <ChatsMenu
+      load={() => loadChats<Msg, Doc>(STORE, userId).filter((c) => c.extra).map((c) => ({ id: c.id, title: c.title, updatedAt: c.updatedAt, note: L.pages.replace("{n}", num(c.extra!.pages)) }))}
+      current={chatId}
+      onPick={pick}
+      onNew={fresh}
+      onRemove={remove}
+      C={C}
+      lang={lang}
+      canNew={false}
+    />
+  );
 
   async function open(file: File | undefined) {
     if (!file) return;
@@ -64,6 +139,7 @@ export function PdfAssistant({ L, lang, remaining: initialRemaining }: { L: L; l
       const r = readability(all);
       if (r !== "ok") return setFileError(L.errors[r]);
       setDoc({ name: file.name, pages: pages.length, chunks: chunkPages(pages) });
+      setChatId(newChatId());
       setMsgs([]);
     } catch (err) {
       console.warn("[pdf] read", err);
@@ -117,6 +193,7 @@ export function PdfAssistant({ L, lang, remaining: initialRemaining }: { L: L; l
   if (!doc) {
     return (
       <div className="flex flex-col gap-4">
+        {menu}
         <section className="flex flex-col items-center gap-4 rounded-3xl bg-card p-6 text-center shadow-soft sm:p-10">
           <span className="flex size-14 items-center justify-center rounded-2xl bg-muted">
             <FileText className="size-6" />
@@ -138,6 +215,7 @@ export function PdfAssistant({ L, lang, remaining: initialRemaining }: { L: L; l
             </p>
           )}
         </section>
+        <UsageMeter usage={usage} remaining={remaining} L={U} lang={lang} className="px-1" />
         <p className="text-xs text-muted-foreground">{L.note}</p>
       </div>
     );
@@ -145,6 +223,7 @@ export function PdfAssistant({ L, lang, remaining: initialRemaining }: { L: L; l
 
   return (
     <div className="flex flex-col gap-4">
+      {menu}
       <section className="flex items-center gap-3 rounded-3xl bg-card p-4 shadow-soft">
         <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-muted">
           <FileText className="size-5" />
@@ -241,8 +320,8 @@ export function PdfAssistant({ L, lang, remaining: initialRemaining }: { L: L; l
             <SendHorizontal className="size-4" />
           </button>
         </div>
-        <div className="mt-2 flex flex-wrap items-center justify-between gap-2 px-1 text-xs text-muted-foreground">
-          <span>{remaining === null ? L.unlimited : L.left.replace("{n}", num(remaining))}</span>
+        <div className="mt-2.5 flex flex-col gap-2 px-1 text-xs text-muted-foreground">
+          <UsageMeter usage={usage} remaining={remaining} L={U} lang={lang} />
           {msgs.length > 0 && (
             <button type="button" onClick={() => setMsgs([])} className="inline-flex items-center gap-1 font-semibold hover:text-foreground">
               <RotateCcw className="size-3" /> {L.clear}

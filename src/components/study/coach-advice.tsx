@@ -6,20 +6,37 @@ import { useState } from "react";
 import Link from "@/components/ui/link";
 import type { CoachPlan } from "@/lib/coach/rules";
 import type { Dict } from "@/lib/i18n/dict";
-import { formatNumber } from "@/lib/i18n/config";
+
+import { UsageMeter, type Usage } from "./usage-meter";
 
 type L = Dict["study"]["coach"];
 type Saved = { plan: CoachPlan; createdAt: string; current: boolean } | null;
 type Result = { ok: true; plan: CoachPlan; createdAt: string; cached: boolean; remaining: number | null } | { ok: false; error: keyof L["errors"] };
 
 /** The AI coach's 7-day plan: the saved one first, a button to ask (again) (lib/coach). */
-export function CoachAdvice({ L, lang, saved, remaining: initialRemaining, enough, plannerHref }: { L: L; lang: "bn" | "en"; saved: Saved; remaining: number | null; enough: boolean; plannerHref: string }) {
+export function CoachAdvice({
+  L,
+  lang,
+  saved,
+  usage,
+  U,
+  enough,
+  plannerHref,
+}: {
+  L: L;
+  lang: "bn" | "en";
+  saved: Saved;
+  usage: Usage;
+  U: Dict["study"]["usage"];
+  enough: boolean;
+  plannerHref: string;
+}) {
+  const initialRemaining = usage.remaining;
   const [advice, setAdvice] = useState(saved);
   const [cached, setCached] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [remaining, setRemaining] = useState(initialRemaining);
-  const num = (x: number) => formatNumber(x, lang);
 
   async function ask() {
     if (busy) return;
@@ -113,7 +130,7 @@ export function CoachAdvice({ L, lang, saved, remaining: initialRemaining, enoug
           >
             <Sparkles className="size-4" /> {busy ? L.working : advice ? L.refresh : L.ask}
           </button>
-          <span className="text-xs text-muted-foreground">{remaining === null ? L.unlimited : L.left.replace("{n}", num(remaining))}</span>
+          <UsageMeter usage={usage} remaining={remaining} L={U} lang={lang} className="min-w-48 flex-1" />
         </div>
       )}
       {!enough && !advice && <p className="text-xs text-muted-foreground">{L.errors.few}</p>}
