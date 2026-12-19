@@ -29,7 +29,7 @@ const PUBLIC = [
   "/bn/login",
   "/bn/search?q=%E0%A6%AC%E0%A6%BE%E0%A6%82%E0%A6%B2%E0%A6%BE",
 ];
-const SIGNED_IN = ["/bn/dashboard", "/bn/dashboard/results", "/bn/study/planner", "/en/study"];
+const SIGNED_IN = ["/bn/dashboard", "/bn/dashboard/results", "/bn/dashboard/review", "/bn/study/planner", "/en/study"];
 
 async function check(page: Page, path: string) {
   const errors: string[] = [];

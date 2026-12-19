@@ -41,10 +41,10 @@ export async function syncCards(userId: string): Promise<void> {
 export type ReviewStats = { due: number; total: number; mastered: number; today: number; streak: number; nextDue: string | null; boxes: number[] };
 
 export async function reviewStats(userId: string): Promise<ReviewStats> {
-  const now = new Date();
   const [cards, days] = await Promise.all([
     db
-      .select({ box: reviewCards.box, n: sql<number>`count(*)::int`, due: sql<number>`count(*) filter (where ${reviewCards.dueAt} <= ${now})::int`, next: sql<string | null>`min(${reviewCards.dueAt}) filter (where ${reviewCards.dueAt} > ${now})` })
+      // now() in SQL, not a Date parameter: postgres.js can't bind a Date inside a raw sql fragment.
+      .select({ box: reviewCards.box, n: sql<number>`count(*)::int`, due: sql<number>`count(*) filter (where ${reviewCards.dueAt} <= now())::int`, next: sql<string | null>`min(${reviewCards.dueAt}) filter (where ${reviewCards.dueAt} > now())` })
       .from(reviewCards)
       .where(eq(reviewCards.userId, userId))
       .groupBy(reviewCards.box),
@@ -81,16 +81,59 @@ async function asPractice(ids: string[]): Promise<PracticeQuestion[]> {
     .map((q) => ({ id: q.id, type: q.type, stem: q.stem, marks: Number(q.marks), options: opts.filter((o) => o.questionId === q.id).map((o) => ({ id: o.id, text: o.text })) }));
 }
 
-/** The next due cards, oldest due first (box 1 before higher boxes). */
-export async function dueQuestions(userId: string, limit = 10): Promise<PracticeQuestion[]> {
+/** The next due cards, oldest due first (box 1 before higher boxes); optionally one subject only. */
+export async function dueQuestions(userId: string, limit = 10, subjectId?: string): Promise<PracticeQuestion[]> {
+  const subject = subjectId ? eq(questions.subjectId, subjectId) : undefined;
   const rows = await db
     .select({ id: reviewCards.questionId })
     .from(reviewCards)
     .innerJoin(questions, eq(questions.id, reviewCards.questionId))
-    .where(and(eq(reviewCards.userId, userId), lte(reviewCards.dueAt, new Date()), eq(questions.status, "active"), isNull(questions.parentId), sql`${questions.id} not in ${liveIds}`))
+    .where(and(eq(reviewCards.userId, userId), lte(reviewCards.dueAt, new Date()), eq(questions.status, "active"), isNull(questions.parentId), sql`${questions.id} not in ${liveIds}`, subject))
     .orderBy(asc(reviewCards.box), asc(reviewCards.dueAt))
     .limit(limit);
   return asPractice(rows.map((r) => r.id));
+}
+
+export type ReviewOverview = {
+  /** Cards coming due on each of the next 7 Dhaka days; today includes everything overdue. */
+  forecast: { day: string; n: number }[];
+  /** Per subject: due now and all cards, busiest first. */
+  subjects: { id: string; nameBn: string; nameEn: string | null; due: number; total: number; mastered: number }[];
+  /** Cards missed most often (at least twice), for a closer look. */
+  hardest: { id: string; stem: string; lapses: number; box: number; subjectBn: string | null; subjectEn: string | null }[];
+  /** Answers per Dhaka day over the last 28 days (only days with answers). */
+  days: { day: string; n: number; correct: number }[];
+};
+
+/** Everything the revision page shows beyond reviewStats, in four small grouped reads. */
+export async function reviewOverview(userId: string): Promise<ReviewOverview> {
+  const [forecast, subjectRows, hardest, days] = await Promise.all([
+    db.execute<{ day: string; n: number }>(sql`
+      select to_char(greatest(due_at, now()) + interval '6 hours', 'YYYY-MM-DD') as day, count(*)::int as n
+      from review_cards where user_id = ${userId} and due_at < now() + interval '7 days'
+      group by 1 order by 1`),
+    db.execute<{ id: string; name_bn: string; name_en: string | null; due: number; total: number; mastered: number }>(sql`
+      select s.id, s.name_bn, s.name_en, count(*) filter (where c.due_at <= now())::int as due, count(*)::int as total,
+             count(*) filter (where c.box = ${MAX_BOX})::int as mastered
+      from review_cards c join questions q on q.id = c.question_id join subjects s on s.id = q.subject_id
+      where c.user_id = ${userId} and q.status = 'active'
+      group by s.id, s.name_bn, s.name_en order by due desc, total desc limit 12`),
+    db.execute<{ id: string; stem: string; lapses: number; box: number; subject_bn: string | null; subject_en: string | null }>(sql`
+      select q.id, q.stem, c.lapses, c.box, s.name_bn as subject_bn, s.name_en as subject_en
+      from review_cards c join questions q on q.id = c.question_id left join subjects s on s.id = q.subject_id
+      where c.user_id = ${userId} and c.lapses >= 2 and q.status = 'active'
+      order by c.lapses desc, c.box asc limit 5`),
+    db.execute<{ day: string; n: number; correct: number }>(sql`
+      select to_char(at + interval '6 hours', 'YYYY-MM-DD') as day, count(*)::int as n, count(*) filter (where correct)::int as correct
+      from review_log where user_id = ${userId} and at > now() - interval '28 days'
+      group by 1 order by 1`),
+  ]);
+  return {
+    forecast: [...forecast].map((r) => ({ day: r.day, n: Number(r.n) })),
+    subjects: [...subjectRows].map((r) => ({ id: r.id, nameBn: r.name_bn, nameEn: r.name_en, due: Number(r.due), total: Number(r.total), mastered: Number(r.mastered) })),
+    hardest: [...hardest].map((r) => ({ id: r.id, stem: r.stem, lapses: Number(r.lapses), box: Number(r.box), subjectBn: r.subject_bn, subjectEn: r.subject_en })),
+    days: [...days].map((r) => ({ day: r.day, n: Number(r.n), correct: Number(r.correct) })),
+  };
 }
 
 export type ReviewResult = PracticeCheck & { box: number; dueAt: string };

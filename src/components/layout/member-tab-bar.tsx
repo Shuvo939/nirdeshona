@@ -16,7 +16,7 @@ const HOME = { key: "home", to: "", icon: House, match: (p: string) => p === "" 
 const EXAMS = { key: "exams", to: "/exams", icon: ClipboardCheck, match: (p: string) => p.startsWith("/exams") } as const;
 const FEED = { key: "feed", to: "/community", icon: BookOpenText, match: (p: string) => p.startsWith("/community") || p.startsWith("/blog") } as const;
 /** Members: home, exams, revision, feed (+ messages). The menu is in the top header. */
-const MEMBER = [HOME, EXAMS, { key: "review", to: "/study", icon: Repeat, match: (p: string) => p.startsWith("/study") }, FEED] as const;
+const MEMBER = [HOME, EXAMS, { key: "review", to: "/dashboard/review", icon: Repeat, match: (p: string) => p.startsWith("/dashboard/review") || p.startsWith("/study") }, FEED] as const;
 /** Guests: home, exams, courses, feed. */
 const GUEST = [HOME, EXAMS, { key: "courses", to: "/courses", icon: GraduationCap, match: (p: string) => p.startsWith("/courses") }, FEED] as const;
 

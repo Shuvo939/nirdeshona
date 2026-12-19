@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { ArrowRight, Bookmark, CalendarCheck, ChartNoAxesColumn, FileText, Flame, ListChecks, LogIn, PenLine, Repeat, Shuffle, Sparkles, Target, Trophy, Layers } from "lucide-react";
+import { ArrowRight, Bookmark, CalendarCheck, ChartNoAxesColumn, FileText, Flame, ListChecks, LogIn, PenLine, Repeat, Shuffle, Sparkles, Target, Trophy } from "lucide-react";
 import { notFound } from "next/navigation";
 
 import { IconArt } from "@/components/illustrations/art";
@@ -7,9 +7,8 @@ import { QodCard } from "@/components/study/qod-card";
 import Link from "@/components/ui/link";
 import { PageHero } from "@/components/ui/page-hero";
 import { getSessionUser } from "@/lib/auth/session";
-import { formatDate, formatNumber, isLocale, pick } from "@/lib/i18n/config";
+import { formatNumber, isLocale, pick } from "@/lib/i18n/config";
 import { getDict } from "@/lib/i18n/dict";
-import { DAILY_GOAL, MAX_BOX } from "@/lib/study/srs";
 import { questionOfTheDay, reviewStats, syncCards, type ReviewStats } from "@/lib/study";
 import { href } from "@/lib/utils";
 
@@ -33,8 +32,6 @@ export default async function StudyHub({ params }: PageProps<"/[lang]/study">) {
     stats = await reviewStats(user.id).catch(() => null);
   }
   const qod = await questionOfTheDay().catch(() => null);
-  const top = stats ? Math.max(1, ...stats.boxes) : 1;
-  const goalPct = stats ? Math.min(100, Math.round((stats.today / DAILY_GOAL) * 100)) : 0;
 
   const tools = [
     { href: "/study/tutor", icon: Sparkles, title: s.tutor.title, text: s.tutor.hubText },
@@ -83,51 +80,22 @@ export default async function StudyHub({ params }: PageProps<"/[lang]/study">) {
               </Link>
             </section>
           ) : stats ? (
-            <section className="rounded-3xl bg-card p-6 shadow-soft sm:p-8">
-              <div className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
-                <div>
-                  <p className="text-sm font-semibold text-muted-foreground">{stats.due > 0 ? s.due : s.dueNone}</p>
-                  {stats.due > 0 ? (
-                    <p className="mt-1 font-display text-5xl font-bold tabular-nums">{n(stats.due)}</p>
-                  ) : (
-                    <>
-                      <p className="mt-1 text-xl font-semibold">{s.allDone}</p>
-                      <p className="mt-1 text-sm text-muted-foreground">{stats.nextDue ? s.nextAt.replace("{t}", formatDate(stats.nextDue, lang, true)) : s.allDoneText}</p>
-                    </>
-                  )}
-                </div>
-                {stats.due > 0 && (
-                  <Link href={href(lang, "/study/review")} className="inline-flex h-12 items-center justify-center gap-2 rounded-full bg-foreground px-7 text-sm font-semibold text-background">
-                    <Repeat className="size-4" /> {s.start}
-                  </Link>
-                )}
-              </div>
-              <div className="mt-6">
-                <div className="flex items-center justify-between text-xs font-medium text-muted-foreground">
-                  <span>{s.goal.replace("{n}", n(DAILY_GOAL))}</span>
-                  <span className="tabular-nums">
-                    {n(stats.today)}/{n(DAILY_GOAL)}
+            <section className="flex flex-col gap-4 rounded-3xl bg-card p-6 shadow-soft sm:flex-row sm:items-center sm:justify-between sm:p-8" data-review-link>
+              <div>
+                <p className="text-sm font-semibold text-muted-foreground">{stats.due > 0 ? s.due : s.dueNone}</p>
+                <p className="mt-1 text-xl font-semibold">{stats.due > 0 ? <span className="font-display text-4xl tabular-nums">{n(stats.due)}</span> : s.allDone}</p>
+                <p className="mt-1 flex items-center gap-3 text-xs text-muted-foreground">
+                  <span className="inline-flex items-center gap-1">
+                    <Flame className="size-3.5" /> {n(stats.streak)} {s.streak}
                   </span>
-                </div>
-                <div className="mt-1.5 h-2 overflow-hidden rounded-full bg-muted" role="progressbar" aria-valuenow={goalPct} aria-valuemin={0} aria-valuemax={100}>
-                  <div className="h-full rounded-full bg-foreground" style={{ width: `${goalPct}%` }} />
-                </div>
+                  <span className="inline-flex items-center gap-1">
+                    <Trophy className="size-3.5" /> {n(stats.mastered)} {s.mastered}
+                  </span>
+                </p>
               </div>
-              <dl className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-4">
-                {[
-                  { icon: Flame, label: s.streak, v: stats.streak },
-                  { icon: Target, label: s.today, v: stats.today },
-                  { icon: Layers, label: s.total, v: stats.total },
-                  { icon: Trophy, label: s.mastered, v: stats.mastered },
-                ].map((x) => (
-                  <div key={x.label} className="rounded-2xl bg-muted/60 p-3">
-                    <dt className="flex items-center gap-1.5 text-xs text-muted-foreground">
-                      <x.icon className="size-3.5" /> {x.label}
-                    </dt>
-                    <dd className="mt-1 text-xl font-bold tabular-nums">{n(x.v)}</dd>
-                  </div>
-                ))}
-              </dl>
+              <Link href={href(lang, "/dashboard/review")} className="inline-flex h-12 shrink-0 items-center justify-center gap-2 rounded-full bg-foreground px-7 text-sm font-semibold text-background">
+                <Repeat className="size-4" /> {s.dash.openReview}
+              </Link>
             </section>
           ) : null}
 
@@ -144,34 +112,6 @@ export default async function StudyHub({ params }: PageProps<"/[lang]/study">) {
         </div>
 
         <aside className="space-y-6">
-          {stats && stats.total > 0 && (
-            <section className="rounded-3xl bg-card p-6 shadow-soft">
-              <h2 className="text-sm font-semibold">{s.boxes}</h2>
-              <div className="mt-4 flex h-32 items-end gap-2" aria-hidden>
-                {stats.boxes.map((v, k) => (
-                  <div key={k} className="flex flex-1 flex-col items-center gap-1">
-                    <span className="text-xs tabular-nums text-muted-foreground">{n(v)}</span>
-                    <div className={k === MAX_BOX - 1 ? "w-full rounded-t-lg bg-foreground" : "w-full rounded-t-lg bg-foreground/25"} style={{ height: `${Math.max(4, (v / top) * 96)}px` }} />
-                  </div>
-                ))}
-              </div>
-              <div className="mt-1 flex gap-2">
-                {stats.boxes.map((_, k) => (
-                  <span key={k} className="flex-1 text-center text-[11px] text-muted-foreground">
-                    {n(k + 1)}
-                  </span>
-                ))}
-              </div>
-              <ul className="sr-only">
-                {stats.boxes.map((v, k) => (
-                  <li key={k}>
-                    {s.box.replace("{n}", n(k + 1))}: {n(v)}
-                  </li>
-                ))}
-              </ul>
-              <p className="mt-4 text-xs leading-relaxed text-muted-foreground">{s.boxHint}</p>
-            </section>
-          )}
           <section className="rounded-3xl bg-card p-3 shadow-soft">
             <h2 className="px-3 pt-3 text-sm font-semibold">{s.tools}</h2>
             <ul className="mt-2">

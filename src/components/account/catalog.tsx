@@ -43,7 +43,7 @@ const starts = (...xs: string[]) => (p: string) => xs.some((x) => p === x || p.s
 
 export const TAB_DEST: Record<TabKey, Dest> = {
   exams: { to: "/exams", icon: ClipboardCheck, match: (p) => p.startsWith("/exams") && !p.startsWith("/exams/practice") },
-  review: { to: "/study", icon: Repeat, match: starts("/study") },
+  review: { to: "/dashboard/review", icon: Repeat, match: starts("/dashboard/review", "/study") },
   feed: { to: "/community", icon: BookOpenText, match: (p) => (p.startsWith("/community") && !p.startsWith("/community/questions")) || p.startsWith("/blog") },
   courses: { to: "/courses", icon: GraduationCap, match: starts("/courses", "/dashboard/courses") },
   practice: { to: "/exams/practice", icon: Shuffle, match: starts("/exams/practice") },
@@ -60,7 +60,7 @@ export const TAB_DEST: Record<TabKey, Dest> = {
 export const SHORTCUT_DEST: Record<ShortcutKey, Dest> = {
   exams: { to: "/exams", icon: ClipboardCheck },
   practice: { to: "/exams/practice", icon: Shuffle },
-  review: { to: "/study/review", icon: Repeat },
+  review: { to: "/dashboard/review", icon: Repeat },
   join: { to: "/exams/join", icon: ListChecks },
   courses: { to: "/courses", icon: GraduationCap },
   myCourses: { to: "/dashboard/courses", icon: School },

@@ -188,11 +188,11 @@ export const KB: KbEntry[] = [
     keys: ["রিভিশন", "ভুল প্রশ্ন", "আবার পড়া", "প্রতিদিনের প্রশ্ন", "আজকের প্রশ্ন", "স্টাডি", "revision", "review", "wrong answers", "question of the day", "study", "spaced repetition", "flashcard"],
     bn: {
       q: "রিভিশন কীভাবে কাজ করে?",
-      a: "পরীক্ষায় যে প্রশ্নগুলো ভুল করেছেন আর যেগুলো সেভ করেছেন, সেগুলো [রিভিশন](/study/review)-এ জমা হয়। সঠিক সময় পরপর আবার সামনে আসে — যেটা পারেন সেটা দেরিতে, যেটা পারেন না সেটা তাড়াতাড়ি। এতে মনে থাকে বেশি দিন।\n\n[স্টাডি](/study) পেজে **আজকের প্রশ্ন** আর আপনার ধারাবাহিকতা (streak) দেখবেন।",
+      a: "পরীক্ষায় যে প্রশ্নগুলো ভুল করেছেন আর যেগুলো সেভ করেছেন, সেগুলো [রিভিশন](/dashboard/review)-এ জমা হয়। সঠিক সময় পরপর আবার সামনে আসে — যেটা পারেন সেটা দেরিতে, যেটা পারেন না সেটা তাড়াতাড়ি। এতে মনে থাকে বেশি দিন।\n\n[স্টাডি](/study) পেজে **আজকের প্রশ্ন** আর আপনার ধারাবাহিকতা (streak) দেখবেন।",
     },
     en: {
       q: "How does revision work?",
-      a: "Questions you got wrong in exams, and ones you saved, go to [Revision](/study/review). They come back at growing intervals — sooner if you miss them, later if you know them — so they stick.\n\n[Study](/study) also has the **question of the day** and your streak.",
+      a: "Questions you got wrong in exams, and ones you saved, go to [Revision](/dashboard/review). They come back at growing intervals — sooner if you miss them, later if you know them — so they stick.\n\n[Study](/study) also has the **question of the day** and your streak.",
     },
     next: ["saved-questions"],
   },

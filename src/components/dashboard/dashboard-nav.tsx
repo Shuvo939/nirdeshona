@@ -68,7 +68,7 @@ function groupsFor(base: string, L: DashboardNavLabels, G: DashboardGroupLabels,
       items: [
         { href: `${base}/courses`, label: L.courses, icon: GraduationCap },
         { href: `${base}/results`, label: L.results, icon: ChartNoAxesColumn },
-        { href: base.replace(/\/dashboard$/, "/study"), label: L.review, icon: Repeat },
+        { href: `${base}/review`, label: L.review, icon: Repeat },
         { href: `${base}/certificates`, label: L.certificates, icon: Award },
       ],
     },

@@ -137,7 +137,7 @@ export default async function MemberHome(props: PageProps<"/[lang]/me">) {
     [<House key="h" className="size-4" />, M.nav.home, "/"],
     [<LayoutDashboard key="d" className="size-4" />, M.nav.dashboard, "/dashboard"],
     [<ClipboardCheck key="e" className="size-4" />, M.nav.exams, "/exams"],
-    [<Repeat key="r" className="size-4" />, M.nav.review, "/study", stats?.due],
+    [<Repeat key="r" className="size-4" />, M.nav.review, "/dashboard/review", stats?.due],
     [<GraduationCap key="c" className="size-4" />, M.nav.courses, "/dashboard/courses"],
     [<Trophy key="s" className="size-4" />, M.nav.results, "/dashboard/results"],
     [<Bookmark key="b" className="size-4" />, M.nav.saved, "/dashboard/saved"],
@@ -250,7 +250,7 @@ export default async function MemberHome(props: PageProps<"/[lang]/me">) {
   const next = openExam
     ? { href: `/exams/attempt/${openExam.attempt.id}`, label: H.continueExam, icon: <Hourglass className="size-4" />, note: openExam.title }
     : due > 0
-      ? { href: "/study/review", label: H.review, icon: <Repeat className="size-4" />, note: M.due.replace("{n}", n(due)) }
+      ? { href: "/dashboard/review/session", label: H.review, icon: <Repeat className="size-4" />, note: M.due.replace("{n}", n(due)) }
       : today < DAILY_GOAL
         ? { href: "/exams/practice", label: H.practice, icon: <ListChecks className="size-4" />, note: H.left.replace("{n}", n(DAILY_GOAL - today)) }
         : { href: "/exams", label: H.newExam, icon: <ClipboardCheck className="size-4" />, note: M.nothingDue };
@@ -407,7 +407,7 @@ export default async function MemberHome(props: PageProps<"/[lang]/me">) {
           [
             [ClipboardCheck, M.space.exams, `/exams?level=${level.id}`],
             [GraduationCap, M.space.courses, "/dashboard/courses"],
-            [Repeat, M.space.review, "/study/review"],
+            [Repeat, M.space.review, "/dashboard/review/session"],
             [Trophy, M.space.results, "/dashboard/results"],
           ] as const
         ).map(([Ico, label, to]) => (
@@ -531,7 +531,7 @@ export default async function MemberHome(props: PageProps<"/[lang]/me">) {
         {(
           [
             [Shuffle, G.planPractice.replace("{n}", n(Math.max(10, Math.round((minutes ?? 30) / 2)))), "/exams/practice"],
-            ...(due > 0 ? ([[Repeat, `${G.planReview} · ${n(due)}`, "/study/review"]] as const) : []),
+            ...(due > 0 ? ([[Repeat, `${G.planReview} · ${n(due)}`, "/dashboard/review/session"]] as const) : []),
             [BookOpenText, G.planRead, chosen[0] ? `/${chosen[0].slug}` : "/blog"],
           ] as const
         ).map(([Ico, label, to]) => (
