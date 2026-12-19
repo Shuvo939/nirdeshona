@@ -777,8 +777,9 @@ async function live(request, env) {
 //   {"mode":"closed","until":"<ISO>"}    open until then, closed after (a timed opening)
 //   allow: {roles:[…], users:[{id}]}      while closed, these accounts get in with the signed cookie
 //                                         nd_site_pass (src/lib/site/pass.ts); super admins always do
-//   bots: "same" | "allow" | "block"      "allow" (the default when unset): search engines get in while
-//                                         closed, so the site stays in Google before launch;
+//   bots: "same" | "allow" | "block"      "allow" (the default when unset): search engines and link-preview
+//                                         bots (Facebook, WhatsApp, Telegram …) get in while closed, so the
+//                                         site stays in Google and shared links still show a preview;
 //                                         "block": crawlers are kept off the pages even while open
 // While closed, the sign-in pages stay reachable so invited people can get their pass.
 // Static files are served by the assets layer before the Worker, so the closed page can show the logo.
@@ -788,6 +789,8 @@ let siteCache = { at: 0, state: null };
 let passKey = null;
 
 const SEARCH_BOTS = /googlebot|google-inspectiontool|bingbot|duckduckbot|yandexbot|baiduspider|applebot|slurp/i;
+// Link previews for shared links (they read the page's title and image, nothing else).
+const PREVIEW_BOTS = /facebookexternalhit|twitterbot|linkedinbot|whatsapp|telegrambot|slackbot|discordbot|skypeuripreview/i;
 const ANY_BOT = /bot\b|bot\/|crawler|spider|crawl|slurp|facebookexternalhit|meta-externalagent|bytespider|gptbot|claudebot|ccbot|semrush|ahrefs|petalbot|python-requests|curl\/|wget|go-http-client|headlesschrome/i;
 const OWN_CLIENTS = /NirdeshonaSmoke/;
 const SIGN_IN = /^\/(bn|en)\/(login|verify-login|forgot-password|reset-password)\/?$|^\/api\/(auth\/|me$|captcha$|login-config$|site\/pass$)|^\/_next\//;
@@ -835,7 +838,7 @@ async function siteGate(env, request) {
   if (open) return page && s.bots === "block" && ANY_BOT.test(ua) && !OWN_CLIENTS.test(ua) ? "bot-blocked" : "open";
   if (!request) return "closed";
   if (SIGN_IN.test(url.pathname)) return "open";
-  if (page && (s.bots ?? "allow") === "allow" && SEARCH_BOTS.test(ua)) return "open";
+  if (page && (s.bots ?? "allow") === "allow" && (SEARCH_BOTS.test(ua) || PREVIEW_BOTS.test(ua))) return "open";
   const who = await passHolder(env, request);
   if (who && (who.role === "super_admin" || s.allow?.roles?.includes(who.role) || s.allow?.users?.some((u) => u.id === who.id))) return "open";
   return "closed";

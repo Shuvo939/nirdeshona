@@ -68,7 +68,7 @@ const ROLE_LABELS: { id: "student" | "teacher" | "editor" | "admin"; label: stri
 ];
 const BOT_RULES: { id: BotRule; label: string; note: string }[] = [
   { id: "same", label: "Same as everyone", note: "Crawlers see what visitors see." },
-  { id: "allow", label: "Let search engines in (default)", note: "Google, Bing and other search engines still read the pages while the site is closed, so search results stay. Their visits can wake the database." },
+  { id: "allow", label: "Let search engines and link previews in (default)", note: "Google, Bing and other search engines still read the pages while the site is closed, so search results stay; Facebook, WhatsApp, Telegram and other link previews still show a title and picture. Their visits can wake the database." },
   { id: "block", label: "Keep crawlers out", note: "All crawlers get a 503, even while the site is open. Saves the most, but search engines stop indexing — use only before launch." },
 ];
 

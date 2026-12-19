@@ -1,6 +1,7 @@
 "use client";
 
-import { LogIn } from "lucide-react";
+import { Loader2, LogIn } from "lucide-react";
+import dynamic from "next/dynamic";
 import { useEffect, useState } from "react";
 
 import { useAccount } from "@/components/account/account-provider";
@@ -8,7 +9,16 @@ import Link from "@/components/ui/link";
 import { Overlay } from "@/components/ui/sheet";
 import type { Dict } from "@/lib/i18n/dict";
 
-import { AskForm } from "./ask-form";
+// The form carries the rich editor (Tiptap, ~0.5 MB): load it when the window opens, not with
+// every page that has the header.
+const AskForm = dynamic(() => import("./ask-form").then((m) => m.AskForm), {
+  ssr: false,
+  loading: () => (
+    <div className="grid place-items-center py-24 text-muted-foreground" aria-busy="true">
+      <Loader2 className="size-6 animate-spin" />
+    </div>
+  ),
+});
 
 const OPEN = "nd:ask";
 let mounted = 0;
