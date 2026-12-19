@@ -1,4 +1,3 @@
-import { z } from "zod";
 
 /*
  * A member's own layout and display choices ("customise"), stored in profiles.prefs (jsonb).
@@ -152,4 +151,3 @@ export function uiOf(p: Prefs): { text: Prefs["text"]; motion: Prefs["motion"] }
 export const uiInitScript = `try{var u=JSON.parse(localStorage.getItem("${"nd.ui"}")||"null");if(u&&document.cookie.indexOf("nd.in=")>-1){if(u.text&&u.text!=="md")document.documentElement.dataset.text=u.text;if(u.motion==="reduce")document.documentElement.dataset.motion="reduce"}}catch(e){}`;
 
 /** Input of the save action: any subset, validated by normalizePrefs after merging. */
-export const PrefsPatch = z.record(z.string(), z.unknown());

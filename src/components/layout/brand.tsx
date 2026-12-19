@@ -1,12 +1,13 @@
-/* eslint-disable @next/next/no-img-element -- tiny static PNGs; next/image adds nothing on Workers */
+/* eslint-disable @next/next/no-img-element -- tiny static images; next/image adds nothing on Workers */
 import { cn } from "@/lib/utils";
 
 /** The নির্দেশনা wordmark (red + black; the black turns white in dark mode). Height drives size. */
 export function BrandLogo({ className, alt = "নির্দেশনা" }: { className?: string; alt?: string }) {
   return (
     <span className={cn("relative inline-flex shrink-0", className)}>
-      <img src="/brand/logo.png" alt={alt} width={296} height={160} className="h-full w-auto dark:hidden" />
-      <img src="/brand/logo-white.png" alt="" aria-hidden width={296} height={160} fetchPriority="low" className="hidden h-full w-auto dark:block" />
+      {/* WebP (~5 KB each); lazy, so the variant hidden by the theme is never downloaded. (PNG copies stay for e-mails and PDFs.) */}
+      <img src="/brand/logo.webp" alt={alt} width={296} height={160} loading="lazy" decoding="async" className="h-full w-auto dark:hidden" />
+      <img src="/brand/logo-white.webp" alt="" aria-hidden width={296} height={160} loading="lazy" decoding="async" className="hidden h-full w-auto dark:block" />
     </span>
   );
 }
@@ -22,7 +23,7 @@ export function BrandMark({ className }: { className?: string }) {
 
 /** The app icon (the favicon hand on white): every logo spot except the guest main header. */
 export function AppMark({ className, alt = "নির্দেশনা" }: { className?: string; alt?: string }) {
-  return <img src="/apple-icon.png" alt={alt} width={40} height={40} fetchPriority="low" className={cn("size-10 shrink-0 rounded-xl", className)} />;
+  return <img src="/brand/app-icon.webp" alt={alt} width={40} height={40} loading="lazy" decoding="async" className={cn("size-10 shrink-0 rounded-xl", className)} />;
 }
 
 /**
@@ -33,7 +34,8 @@ export function SiteLogo({ className, markClassName, alt = "নির্দে�
   return (
     <>
       <BrandLogo className={cn("guest-only", className)} alt={alt} />
-      <img src="/apple-icon.png" alt={alt} width={40} height={40} fetchPriority="low" className={cn("member-only size-10 shrink-0 rounded-xl", markClassName)} />
+      {/* lazy: hidden for guests (CSS), so they never download it */}
+      <img src="/brand/app-icon.webp" alt={alt} width={40} height={40} loading="lazy" decoding="async" className={cn("member-only size-10 shrink-0 rounded-xl", markClassName)} />
     </>
   );
 }

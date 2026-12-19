@@ -443,13 +443,9 @@ export type Traffic = {
   total: number;
 };
 
-/** Last 24 hours from the nirdeshona_events dataset (cf-worker-entry.mjs → record). */
-export async function trafficInsights(): Promise<Source<Traffic>> {
-  const token = env("CF_ANALYTICS_TOKEN");
-  const account = env("CLOUDFLARE_ACCOUNT_ID");
-  const missing = [!token && "CF_ANALYTICS_TOKEN", !account && "CLOUDFLARE_ACCOUNT_ID"].filter(Boolean) as string[];
-  if (missing.length) return { ok: false, missing };
-  const run = async <T>(q: string) => {
+/** One Analytics Engine SQL query (read-only token CF_ANALYTICS_TOKEN), 8 s timeout. */
+function aeSql(token: string, account: string) {
+  return async <T>(q: string) => {
     const ctrl = new AbortController();
     const t = setTimeout(() => ctrl.abort(), 8000);
     try {
@@ -467,15 +463,25 @@ export async function trafficInsights(): Promise<Source<Traffic>> {
       clearTimeout(t);
     }
   };
-  const W = "FROM nirdeshona_events WHERE timestamp > NOW() - INTERVAL '1' DAY";
+}
+
+/** Last 24 hours from the nirdeshona_events dataset (cf-worker-entry.mjs → record). */
+export async function trafficInsights(): Promise<Source<Traffic>> {
+  const token = env("CF_ANALYTICS_TOKEN");
+  const account = env("CLOUDFLARE_ACCOUNT_ID");
+  const missing = [!token && "CF_ANALYTICS_TOKEN", !account && "CLOUDFLARE_ACCOUNT_ID"].filter(Boolean) as string[];
+  if (missing.length) return { ok: false, missing };
+  const run = aeSql(token!, account!);
+  // Real-user speed points (blob2 = 'vital') are a separate kind: see webVitals().
+  const W = "FROM nirdeshona_events WHERE timestamp > NOW() - INTERVAL '1' DAY AND blob2 != 'vital'";
   const num = (v: unknown) => Number(v) || 0;
   try {
     type R = Record<string, string | number>;
     const [kinds, pages, slow, countries, hours, who] = await Promise.all([
-      run<R>(`SELECT blob2 AS kind, SUM(_sample_interval) AS n, sumIf(_sample_interval, blob3 = 'HIT') AS hits,
+      run<R>(`SELECT blob2 AS kind, SUM(_sample_interval) AS n, sumIf(_sample_interval, blob3 IN ('HIT', 'STALE')) AS hits,
         SUM(_sample_interval * double2) / SUM(_sample_interval) AS avg_ms, quantileExactWeighted(0.95)(double2, _sample_interval) AS p95,
         sumIf(_sample_interval, double1 >= 500) AS errors ${W} GROUP BY kind ORDER BY n DESC`),
-      run<R>(`SELECT blob1 AS path, SUM(_sample_interval) AS n, sumIf(_sample_interval, blob3 = 'HIT') AS hits,
+      run<R>(`SELECT blob1 AS path, SUM(_sample_interval) AS n, sumIf(_sample_interval, blob3 IN ('HIT', 'STALE')) AS hits,
         SUM(_sample_interval * double2) / SUM(_sample_interval) AS avg_ms ${W} AND blob2 = 'page' GROUP BY path ORDER BY n DESC LIMIT 10`),
       run<R>(`SELECT blob1 AS path, SUM(_sample_interval) AS n, quantileExactWeighted(0.95)(double2, _sample_interval) AS p95,
         sumIf(_sample_interval, double1 >= 500) AS errors ${W} AND blob2 = 'api' GROUP BY path HAVING n >= 5 ORDER BY p95 DESC LIMIT 8`),
@@ -494,6 +500,52 @@ export async function trafficInsights(): Promise<Source<Traffic>> {
         hours: hours.map((r) => ({ at: String(r.h), n: num(r.n), errors: num(r.errors) })),
         signedIn: pageTotal ? num(who.find((r) => r.who === "in")?.n) / pageTotal : 0,
         total: kinds.reduce((s, r) => s + num(r.n), 0),
+      },
+    };
+  } catch (err) {
+    return { ok: false, error: err instanceof Error ? err.message : String(err) };
+  }
+}
+
+export type VitalName = "LCP" | "INP" | "CLS" | "FCP" | "TTFB";
+export type WebVitals = {
+  /** p75 per metric and device, with the share rated good / poor and the sample count. */
+  metrics: { name: VitalName; device: string; p75: number; good: number; poor: number; n: number }[];
+  /** Slowest pages on phones by LCP p75 (at least 5 visits). */
+  pages: { path: string; p75: number; n: number }[];
+  /** LCP p75 on phones by connection type. */
+  connections: { conn: string; p75: number; n: number }[];
+};
+
+/** Real-user Core Web Vitals, last 7 days (cf-worker-entry.mjs → vitals). */
+export async function webVitals(): Promise<Source<WebVitals>> {
+  const token = env("CF_ANALYTICS_TOKEN");
+  const account = env("CLOUDFLARE_ACCOUNT_ID");
+  const missing = [!token && "CF_ANALYTICS_TOKEN", !account && "CLOUDFLARE_ACCOUNT_ID"].filter(Boolean) as string[];
+  if (missing.length) return { ok: false, missing };
+  const run = aeSql(token!, account!);
+  const W = "FROM nirdeshona_events WHERE timestamp > NOW() - INTERVAL '7' DAY AND blob2 = 'vital'";
+  const num = (v: unknown) => Number(v) || 0;
+  try {
+    type R = Record<string, string | number>;
+    const [metrics, pages, conns] = await Promise.all([
+      run<R>(`SELECT blob3 AS name, blob6 AS device, quantileExactWeighted(0.75)(double2, _sample_interval) AS p75,
+        SUM(_sample_interval) AS n, sumIf(_sample_interval, blob4 = 'good') AS good, sumIf(_sample_interval, blob4 = 'poor') AS poor
+        ${W} GROUP BY name, device ORDER BY name, device`),
+      run<R>(`SELECT blob1 AS path, quantileExactWeighted(0.75)(double2, _sample_interval) AS p75, SUM(_sample_interval) AS n
+        ${W} AND blob3 = 'LCP' AND blob6 = 'phone' GROUP BY path HAVING n >= 5 ORDER BY p75 DESC LIMIT 8`),
+      run<R>(`SELECT blob5 AS conn, quantileExactWeighted(0.75)(double2, _sample_interval) AS p75, SUM(_sample_interval) AS n
+        ${W} AND blob3 = 'LCP' AND blob6 = 'phone' GROUP BY conn ORDER BY n DESC`),
+    ]);
+    return {
+      ok: true,
+      data: {
+        metrics: metrics.map((r) => {
+          const n = num(r.n);
+          return { name: String(r.name) as VitalName, device: String(r.device), p75: num(r.p75), n, good: n ? num(r.good) / n : 0, poor: n ? num(r.poor) / n : 0 };
+        }),
+        pages: pages.map((r) => ({ path: String(r.path), p75: num(r.p75), n: num(r.n) })),
+        connections: conns.map((r) => ({ conn: String(r.conn), p75: num(r.p75), n: num(r.n) })),
       },
     };
   } catch (err) {
