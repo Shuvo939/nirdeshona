@@ -42,6 +42,7 @@ export function CustomizeForm({
   homeDefaults,
   teacher,
   editHref,
+  study,
   labels,
 }: {
   locale: string;
@@ -51,6 +52,8 @@ export function CustomizeForm({
   homeDefaults: HomeBlock[];
   teacher: boolean;
   editHref: string;
+  /** The member's class and group as words ("SSC · Science"), shown on the study-details link. */
+  study?: string | null;
   labels: { messages: string; home: string };
 }) {
   const { save, ready } = usePrefs();
@@ -97,8 +100,38 @@ export function CustomizeForm({
         )}
       </div>
 
+      {/* Study details (onboarding answers) */}
+      <Link href={editHref} className="flex items-center gap-3.5 rounded-3xl bg-card p-4 shadow-soft transition hover:shadow-hover sm:p-5">
+        <span className="grid size-11 shrink-0 place-items-center rounded-2xl bg-foreground text-background">
+          <UserRoundPen className="size-5" />
+        </span>
+        <span className="min-w-0 flex-1">
+          <span className="block font-semibold">{t.personalTitle}</span>
+          <span className="block text-sm leading-snug text-muted-foreground">{study ?? t.personalText}</span>
+        </span>
+        <span className="hidden shrink-0 rounded-full bg-muted px-3.5 py-2 text-sm font-semibold sm:inline">{t.personalCta}</span>
+      </Link>
+
+      {/* Jump to a part: the page is long on phones. Sticks under the dashboard header. */}
+      <nav aria-label={t.title} className="nd-scroll-x sticky top-[6.65rem] z-10 flex gap-2 overflow-x-auto bg-(--page)/90 py-2 backdrop-blur lg:top-[4.5rem]" data-jump>
+        {(
+          [
+            ["tabs", t.jump.tabs],
+            ["shortcuts", t.jump.shortcuts],
+            ["home", t.jump.home],
+            ["dash", t.jump.dash],
+            ["display", t.jump.display],
+            ["helpers", t.jump.helpers],
+          ] as const
+        ).map(([id, label]) => (
+          <a key={id} href={`#${id}`} className="shrink-0 rounded-full bg-card px-3.5 py-1.5 text-sm font-semibold shadow-soft hover:bg-muted">
+            {label}
+          </a>
+        ))}
+      </nav>
+
       {/* Bottom bar */}
-      <Card title={t.tabsTitle} text={t.tabsText}>
+      <Card id="tabs" title={t.tabsTitle} text={t.tabsText}>
         <div className="mx-auto mb-4 grid max-w-sm grid-cols-5 rounded-2xl bg-background p-1 shadow-soft ring-1 ring-border">
           <PreviewTab icon={<House className="size-5" />} label={labels.home} fixed />
           {p.tabs.map((k, i) => {
@@ -161,15 +194,15 @@ export function CustomizeForm({
       </Card>
 
       {/* Home and dashboard layout */}
-      <Card title={t.homeTitle} text={t.homeText}>
+      <Card id="home" title={t.homeTitle} text={t.homeText}>
         <Arranger<HomeBlock> all={homeBlocks} value={p.home} labels={t} onChange={(home) => void change({ home })} />
       </Card>
-      <Card title={t.dashTitle} text={t.dashText}>
+      <Card id="dash" title={t.dashTitle} text={t.dashText}>
         <Arranger<DashBlock> all={dashBlocks} value={p.dash} labels={t} onChange={(dash) => void change({ dash })} />
       </Card>
 
       {/* Display */}
-      <Card title={t.displayTitle} text={t.displayText}>
+      <Card id="display" title={t.displayTitle} text={t.displayText}>
         <Row label={t.textSize}>
           <Segmented value={p.text} options={TEXT_SIZES.map((v) => ({ v, label: t.sizes[v], style: { sm: "text-xs", md: "text-sm", lg: "text-[15px]", xl: "text-base" }[v] }))} onChange={(text) => void change({ text })} />
         </Row>
@@ -199,7 +232,7 @@ export function CustomizeForm({
       </Card>
 
       {/* Helpers */}
-      <Card title={t.helpersTitle}>
+      <Card id="helpers" title={t.helpersTitle}>
         <Row label={t.sathi}>
           <div className="flex flex-wrap gap-1.5">
             {SATHI_MODES.map((v) => (
@@ -213,18 +246,6 @@ export function CustomizeForm({
           <Segmented value={p.chatHeads ? "on" : "off"} options={(["on", "off"] as const).map((v) => ({ v, label: t[v] }))} onChange={(v) => void change({ chatHeads: v === "on" })} />
         </Row>
       </Card>
-
-      {/* Study details (onboarding answers) */}
-      <Link href={editHref} className="flex items-center gap-3.5 rounded-3xl bg-card p-4 shadow-soft transition hover:shadow-hover sm:p-5">
-        <span className="grid size-11 shrink-0 place-items-center rounded-2xl bg-foreground text-background">
-          <UserRoundPen className="size-5" />
-        </span>
-        <span className="min-w-0 flex-1">
-          <span className="block font-semibold">{t.personalTitle}</span>
-          <span className="block text-sm leading-snug text-muted-foreground">{t.personalText}</span>
-        </span>
-        <span className="hidden shrink-0 rounded-full bg-muted px-3.5 py-2 text-sm font-semibold sm:inline">{t.personalCta}</span>
-      </Link>
 
       <button
         type="button"

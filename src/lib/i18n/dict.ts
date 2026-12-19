@@ -575,6 +575,7 @@ const bn = {
     soon: "পেমেন্ট শিগগিরই চালু হবে। এখন প্রিমিয়াম চাইলে আমাদের সাথে যোগাযোগ করুন।", contact: "যোগাযোগ করুন",
     included: "যা যা পাবেন", notIncluded: "নেই", later: "শিগগিরই",
     perMonths: "/{n} মাস", perYears: "/{n} বছর", seeAll: "সব প্ল্যান ও দাম দেখুন",
+    dayUse: "আজকের ব্যবহার", monthUse: "এই মাসের ব্যবহার", resetsMonth: "প্রতি মাসের ১ তারিখে নতুন করে শুরু হয়।", inPlan: "প্ল্যানে যা আছে", yes: "আছে", no: "নেই", leftShort: "{n}টি বাকি", usedUp: "আজকের মতো শেষ", usedUpMonth: "এ মাসের মতো শেষ", upgrade: "আরও বেশি চাইলে",
   },
   qa: {
     title: "প্রশ্নোত্তর", text: "পড়াশোনা, ভর্তি, চাকরি বা জীবনের যেকোনো প্রশ্ন করুন — শিক্ষক আর অভিজ্ঞরা উত্তর দেবেন। সেরা উত্তরটি উপরে থাকবে।",
@@ -812,6 +813,7 @@ const bn = {
     failed: "সংরক্ষণ হয়নি, আবার চেষ্টা করুন",
     reset: "সব আগের মতো করুন",
     resetDone: "আগের মতো করা হয়েছে",
+    jump: { tabs: "নিচের মেনু", shortcuts: "শর্টকাট", home: "হোম", dash: "ড্যাশবোর্ড", display: "দেখার ধরন", helpers: "বাবল" },
     tabsTitle: "নিচের মেনু (ফোনে)",
     tabsText: "হোম সবসময় প্রথমে আর বার্তা শেষে থাকে। মাঝের তিনটি ঘর আপনার পছন্দে।",
     tabSlot: "ঘর {n}",
@@ -981,6 +983,8 @@ const bn = {
     finish2: "আমার হোমে যান",
   },
   account: {
+    photo: "ছবি",
+    jump: { profile: "প্রোফাইল", about: "পরিচয়", devices: "ডিভাইস", password: "পাসওয়ার্ড", guardian: "অভিভাবক", data: "তথ্য" },
     security: {
       title: "নিরাপত্তা ও ডিভাইস",
       text: "যেসব ডিভাইসে আপনার অ্যাকাউন্টে লগইন করা আছে। অচেনা কিছু দেখলে লগআউট করে পাসওয়ার্ড বদলান।",
@@ -992,6 +996,7 @@ const bn = {
       signedOutOthers: "{n}টি ডিভাইস থেকে লগআউট হয়েছে।",
       noOthers: "অন্য কোনো ডিভাইসে লগইন নেই।",
       guardianTitle: "অভিভাবকের ইমেইল (ঐচ্ছিক)",
+      moreDevices: "আরও {n}টি ডিভাইস দেখুন",
       guardianText: "চাইলে বাবা-মা বা অভিভাবকের ইমেইল রাখুন। ফলাফলের সারাংশ পাঠানোর সুবিধা এলে শুধু আপনি চালু করলেই সেখানে যাবে।",
       guardianSave: "সংরক্ষণ",
       dataTitle: "আপনার তথ্য",
@@ -4092,6 +4097,7 @@ const en: Dict = {
     soon: "Payments are coming soon. For premium now, please contact us.", contact: "Contact us",
     included: "What's included", notIncluded: "Not included", later: "Coming soon",
     perMonths: "/{n} months", perYears: "/{n} years", seeAll: "See all plans and prices",
+    dayUse: "Today", monthUse: "This month", resetsMonth: "Starts again on the 1st of each month.", inPlan: "In your plan", yes: "Included", no: "Not included", leftShort: "{n} left", usedUp: "Used up for today", usedUpMonth: "Used up this month", upgrade: "Want more?",
   },
   qa: {
     title: "Questions & answers", text: "Ask about studies, admission, jobs or life — teachers and people who've been there answer. The best answer stays on top.",
@@ -4329,6 +4335,7 @@ const en: Dict = {
     failed: "Couldn't save — try again",
     reset: "Reset everything",
     resetDone: "Back to the defaults",
+    jump: { tabs: "Bottom bar", shortcuts: "Shortcuts", home: "Home", dash: "Dashboard", display: "Display", helpers: "Bubbles" },
     tabsTitle: "Bottom bar (phones)",
     tabsText: "Home is always first and Messages last. The three in between are yours.",
     tabSlot: "Slot {n}",
@@ -4498,6 +4505,8 @@ const en: Dict = {
     finish2: "Go to my home",
   },
   account: {
+    photo: "Photo",
+    jump: { profile: "Profile", about: "About you", devices: "Devices", password: "Password", guardian: "Guardian", data: "Your data" },
     security: {
       title: "Security & devices",
       text: "Devices signed in to your account. If you see one you don't recognise, sign it out and change your password.",
@@ -4509,6 +4518,7 @@ const en: Dict = {
       signedOutOthers: "Signed out of {n} devices.",
       noOthers: "No other devices are signed in.",
       guardianTitle: "Guardian email (optional)",
+      moreDevices: "Show {n} more devices",
       guardianText: "Add a parent's or guardian's email if you like. When result summaries arrive, they'll only be sent if you turn them on.",
       guardianSave: "Save",
       dataTitle: "Your data",

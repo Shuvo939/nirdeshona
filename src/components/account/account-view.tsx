@@ -1,6 +1,6 @@
 "use client";
 
-import { Camera, Copy, ExternalLink, Pencil, Trash2 } from "lucide-react";
+import { Camera, Copy, ExternalLink, Pencil, Plus, Trash2 } from "lucide-react";
 import Link from "@/components/ui/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useRef, useState, useTransition } from "react";
@@ -80,9 +80,13 @@ export function AccountView(p: {
     [t.phone, p.profile.phone],
   ];
 
+  // Empty details aren't listed as "—": they become "add" chips that open the form.
+  const filled = rows.filter(([, v]) => v);
+  const missing = rows.filter(([, v]) => !v).map(([k]) => k);
+
   return (
-    <div className="flex flex-col gap-6">
-      <section className="rounded-3xl border border-border bg-card p-6 shadow-sm">
+    <div id="profile" className="flex scroll-mt-24 flex-col gap-5">
+      <section className="rounded-3xl bg-card p-5 shadow-soft sm:p-6">
         <div className="flex flex-wrap items-center gap-5">
           <div className="relative">
             {avatar ? (
@@ -206,14 +210,32 @@ export function AccountView(p: {
             </div>
           </form>
         ) : (
-          <dl className="mt-6 grid gap-x-6 gap-y-3 sm:grid-cols-2">
-            {rows.map(([k, v]) => (
-              <div key={k}>
-                <dt className="text-sm text-muted-foreground">{k}</dt>
-                <dd className="whitespace-pre-wrap">{v || t.none}</dd>
+          <>
+            {filled.length > 0 && (
+              <dl className="mt-5 grid gap-x-6 gap-y-3 sm:grid-cols-2">
+                {filled.map(([k, v]) => (
+                  <div key={k}>
+                    <dt className="text-xs text-muted-foreground">{k}</dt>
+                    <dd className="whitespace-pre-wrap text-sm">{v}</dd>
+                  </div>
+                ))}
+              </dl>
+            )}
+            {(missing.length > 0 || !avatar) && (
+              <div className="mt-5 flex flex-wrap gap-2" data-missing>
+                {!avatar && (
+                  <button type="button" onClick={() => fileRef.current?.click()} className="inline-flex items-center gap-1 rounded-full border border-dashed border-border px-3 py-1.5 text-xs font-semibold text-muted-foreground hover:text-foreground">
+                    <Plus className="size-3.5" /> {t.photo}
+                  </button>
+                )}
+                {missing.map((k) => (
+                  <button key={k} type="button" onClick={() => setEditing(true)} className="inline-flex items-center gap-1 rounded-full border border-dashed border-border px-3 py-1.5 text-xs font-semibold text-muted-foreground hover:text-foreground">
+                    <Plus className="size-3.5" /> {k}
+                  </button>
+                ))}
               </div>
-            ))}
-          </dl>
+            )}
+          </>
         )}
         {state?.ok && !editing && <p className="mt-4 text-sm text-success">{t.saved}</p>}
       </section>
@@ -237,8 +259,8 @@ function ChangePassword({ t, authT }: { t: Dict["account"]; authT: Dict["auth"] 
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
   const [busy, setBusy] = useState(false);
   return (
-    <section className="rounded-3xl border border-border bg-card p-6 shadow-sm">
-      <h2 className="mb-4 text-lg text-brand-deep">{t.password}</h2>
+    <section id="password" className="scroll-mt-24 rounded-3xl bg-card p-5 shadow-soft sm:p-6">
+      <h2 className="mb-4 text-lg font-semibold">{t.password}</h2>
       <form
         method="post"
         className="grid gap-4 sm:grid-cols-2"

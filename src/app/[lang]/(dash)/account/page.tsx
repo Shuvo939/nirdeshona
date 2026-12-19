@@ -37,6 +37,9 @@ export default async function AccountPage({ params }: PageProps<"/[lang]/account
   const interestName = (slug: string) =>
     slug === "exams" ? t.onboarding.exams : slug === "courses" ? t.onboarding.courses : (sections.find((x) => x.slug === slug) ? pick(sections.find((x) => x.slug === slug)!, "name", lang) : slug);
   const type = profile?.accountType as keyof typeof t.onboarding.types | null | undefined;
+  const J = t.account.jump;
+  const hasPassword = accs.some((a) => a.providerId === "credential");
+  const student = !profile?.accountType || profile.accountType === "student";
 
   return (
     <>
@@ -47,6 +50,23 @@ export default async function AccountPage({ params }: PageProps<"/[lang]/account
         crumbs={[{ label: t.nav.dashboard, href: href(lang, "/dashboard") }, { label: t.account.title }]}
         actions={<HeroAction href={href(lang, "/dashboard/notifications/settings")} icon={<BellRing className="size-[18px]" />} label={t.notifyPrefs.title} />}
       />
+      {/* Jump to a part: on phones everything is one long column. */}
+      <nav aria-label={t.account.title} className="nd-scroll-x mx-auto -mt-1 mb-4 flex max-w-6xl gap-2 overflow-x-auto px-4" data-jump>
+        {(
+          [
+            ["profile", J.profile],
+            ["about", J.about],
+            ["devices", J.devices],
+            ...(hasPassword ? [["password", J.password]] : []),
+            ...(student ? [["guardian", J.guardian]] : []),
+            ["data", J.data],
+          ] as [string, string][]
+        ).map(([id, label]) => (
+          <a key={id} href={`#${id}`} className="shrink-0 rounded-full bg-card px-3.5 py-1.5 text-sm font-semibold shadow-soft hover:bg-muted">
+            {label}
+          </a>
+        ))}
+      </nav>
       <div className="mx-auto grid max-w-6xl items-start gap-5 px-4 pb-10 lg:grid-cols-2">
         <div>
         <AccountView
@@ -66,7 +86,7 @@ export default async function AccountPage({ params }: PageProps<"/[lang]/account
             phone: profile?.phone ?? "",
           }}
           levels={lvls.map((l) => ({ value: l.slug, label: lang === "bn" ? l.nameBn : l.nameEn }))}
-          hasPassword={accs.some((a) => a.providerId === "credential")}
+          hasPassword={hasPassword}
           editorLabels={t.imageEditor}
         />
         </div>
@@ -76,9 +96,9 @@ export default async function AccountPage({ params }: PageProps<"/[lang]/account
             locale={lang}
             devices={devices}
             guardianEmail={profile?.guardianEmail ?? ""}
-            student={!profile?.accountType || profile.accountType === "student"}
+            student={student}
             staff={roleAtLeast(user.actualRole, "teacher")}
-            hasPassword={accs.some((a) => a.providerId === "credential")}
+            hasPassword={hasPassword}
             about={{
               type: type ? t.onboarding.types[type].label : null,
               interests: (profile?.interests ?? []).map(interestName),
