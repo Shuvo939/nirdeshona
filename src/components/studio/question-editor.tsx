@@ -16,6 +16,7 @@ import { LiveField } from "@/components/editor/live-field";
 
 import { field } from "./exam-editor";
 import { Answers, GapEditor, renumber, type ClozeMode, type Gap } from "./gap-editor";
+import { newPart, PairsEditor, PartsEditor } from "./type-editors";
 
 export type StudioQ = Dict["studio"]["q"];
 type Level = { id: string; name: string; subjects: { id: string; name: string; chapters: { id: string; label: string }[] }[] };
@@ -34,7 +35,12 @@ const OPTS = new Set<QuestionType>(["mcq_single", "mcq_multi", "true_false"]);
  */
 export function StudioQuestionForm({ L, levels, initial, base, canPublish }: { L: StudioQ; levels: Level[]; initial?: QuestionInitial; base: string; canPublish: boolean }) {
   const router = useRouter();
-  const [q, setQ] = useState<QuestionInitial>(initial ?? { ...blankQuestion(), status: "draft" });
+  const [q, setQ] = useState<QuestionInitial>(() => {
+    const start = initial ?? { ...blankQuestion(), status: "draft" as const };
+    // "Put in order": show the items in their right order (matchKey is each one's position).
+    if (start.type === "matching" && start.display?.kind === "order") return { ...start, options: [...start.options].sort((a, b) => Number(a.matchKey) - Number(b.matchKey)) };
+    return start;
+  });
   const [err, setErr] = useState<Record<string, string>>({});
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
   const [dups, setDups] = useState<NonNullable<SaveQuestionResult>["duplicates"] | null>(null);
@@ -57,6 +63,8 @@ export function StudioQuestionForm({ L, levels, initial, base, canPublish }: { L
     const d = initial?.display;
     return d?.kind === "cloze" ? { mode: d.mode ?? "type", bank: d.bank ?? [] } : { mode: "type", bank: [] };
   });
+  // Matching: pairs, or "put in order" (display kind "order"; each item's matchKey is its position).
+  const [order, setOrder] = useState(initial?.display?.kind === "order");
   const lines = (v: string[]) => v.join("\n");
   const level = levels.find((l) => l.id === q.levelId);
   const subject = level?.subjects.find((x) => x.id === q.subjectId);
@@ -68,6 +76,8 @@ export function StudioQuestionForm({ L, levels, initial, base, canPublish }: { L
       if (type === "true_false") next.options = [{ text: "true", isCorrect: true, matchKey: "" }, { text: "false", isCorrect: false, matchKey: "" }];
       else if ((type === "mcq_single" || type === "mcq_multi") && (p.options.length < 2 || p.type === "true_false")) next.options = blankQuestion().options;
       if (type === "written") next.evaluation = "ai";
+      if (type === "matching" && (p.type !== "matching" || p.options.length < 2)) next.options = Array.from({ length: 3 }, () => ({ text: "", isCorrect: false, matchKey: "" }));
+      if (type === "comprehension" && p.type !== "comprehension") next.parts = [newPart(0, p.language), newPart(1, p.language)];
       if (type === "creative" && p.parts.length === 0)
         next.parts = CREATIVE_TEMPLATE.map((t) => ({ partLabel: t.partLabel, type: "written", stem: "", marks: t.marks, evaluation: "ai", rubric: { ...emptyRubric(), criteria: t.criteria }, key: emptyKey(), options: [] }));
       return next;
@@ -84,23 +94,46 @@ export function StudioQuestionForm({ L, levels, initial, base, canPublish }: { L
     chapterId: q.chapterId,
     topic: q.topic,
     stem: q.stem,
-    marks: q.type === "creative" ? q.parts.reduce((a, p) => a + p.marks, 0) : q.type === "fill_blank" && gaps.length ? gaps.reduce((a, g) => a + (Number(g.marks) || 0), 0) : q.marks,
+    marks: q.type === "creative" || q.type === "comprehension" ? q.parts.reduce((a, p) => a + p.marks, 0) : q.type === "fill_blank" && gaps.length ? gaps.reduce((a, g) => a + (Number(g.marks) || 0), 0) : q.marks,
     negativeMarks: q.negativeMarks,
     difficulty: q.difficulty,
     board: q.board,
     examYear: q.examYear ? Number(q.examYear) : null,
     explanation: q.explanation,
     status: q.status,
-    display: q.type === "fill_blank" && (cloze.mode !== "type" || cloze.bank.length) ? { kind: "cloze" as const, mode: cloze.mode, bank: cloze.bank.length ? cloze.bank : undefined } : null,
-    options: withOptions ? q.options.map((o) => ({ id: o.id, text: o.text, isCorrect: o.isCorrect })) : [],
+    display:
+      q.type === "fill_blank" && (cloze.mode !== "type" || cloze.bank.length)
+        ? { kind: "cloze" as const, mode: cloze.mode, bank: cloze.bank.length ? cloze.bank : undefined }
+        : q.type === "matching" && order
+          ? { kind: "order" as const }
+          : null,
+    options: withOptions
+      ? q.options.map((o) => ({ id: o.id, text: o.text, isCorrect: o.isCorrect }))
+      : q.type === "matching"
+        ? q.options.filter((o) => o.text.trim()).map((o, i) => ({ id: o.id, text: o.text, isCorrect: false, matchKey: order ? String(i + 1) : o.matchKey || undefined }))
+        : [],
     key:
       q.type === "fill_blank"
         ? { ...toKey({ ...q.key, accepted: lines(gaps.map((g) => g.answers.join("||"))) }), gapNotes: gaps.map((g) => g.note.trim()), gapMarks: gaps.map((g) => Number(g.marks) || 0) }
         : withOptions && q.type !== "mcq_multi"
           ? undefined
           : toKey(q.key),
-    rubric: q.type === "creative" ? undefined : toRubric(q.rubric),
-    parts: q.type === "creative" ? q.parts.map((p) => ({ id: p.id, partLabel: p.partLabel, type: p.type, stem: p.stem, marks: p.marks, evaluation: p.evaluation, rubric: toRubric(p.rubric), key: toKey(p.key), options: [], display: null })) : [],
+    rubric: q.type === "creative" || q.type === "comprehension" ? undefined : toRubric(q.rubric),
+    parts:
+      q.type === "creative" || q.type === "comprehension"
+        ? q.parts.map((p) => ({
+            id: p.id,
+            partLabel: p.partLabel,
+            type: p.type,
+            stem: p.stem,
+            marks: p.marks,
+            evaluation: p.evaluation,
+            rubric: toRubric(p.rubric),
+            key: toKey(p.key),
+            options: p.type === "mcq_single" || p.type === "true_false" ? p.options.map((o) => ({ id: o.id, text: o.text, isCorrect: o.isCorrect })) : [],
+            display: null,
+          }))
+        : [],
     sources: q.sources.map((s) => ({ id: s.id, kind: s.kind, authority: s.authority, exam: s.exam, year: s.year ? Number(s.year) : null, paperRef: s.paperRef, fileKey: s.fileKey, page: s.page ? Number(s.page) : null, note: s.note, verified: s.verified })),
   });
 
@@ -169,7 +202,14 @@ export function StudioQuestionForm({ L, levels, initial, base, canPublish }: { L
             />
           </div>
         ) : (
-          <LiveField label={<span className="text-sm font-medium">{q.type === "creative" ? L.stimulus : L.stem}</span>} value={q.stem} onChange={(v) => set("stem", v)} lang={q.language} rows={q.type === "creative" ? 6 : 4} invalid={!!err.stem} />
+          <LiveField
+            label={<span className="text-sm font-medium">{q.type === "creative" ? L.stimulus : q.type === "comprehension" ? L.passage : L.stem}</span>}
+            value={q.stem}
+            onChange={(v) => set("stem", v)}
+            lang={q.language}
+            rows={q.type === "creative" || q.type === "comprehension" ? 6 : 4}
+            invalid={!!err.stem}
+          />
         )}
       </Box>
 
@@ -222,8 +262,32 @@ export function StudioQuestionForm({ L, levels, initial, base, canPublish }: { L
         </Box>
       )}
 
-      {q.type === "short_answer" && (
+      {q.type === "matching" && (
+        <Box title={L.pairs.title} error={err.options}>
+          <PairsEditor
+            L={L}
+            lang={q.language}
+            options={q.options}
+            order={order}
+            onChange={(o) => set("options", o)}
+            onOrder={(on) => {
+              setOrder(on);
+              // Switching to pairs: positions are not matches.
+              if (!on) set("options", q.options.map((o) => (/^\d+$/.test(o.matchKey) ? { ...o, matchKey: "" } : o)));
+            }}
+          />
+        </Box>
+      )}
+
+      {q.type === "comprehension" && (
+        <Box title={L.parts.title} error={err.parts}>
+          <PartsEditor L={L} lang={q.language} parts={q.parts} onChange={(p) => set("parts", p)} />
+        </Box>
+      )}
+
+      {(q.type === "short_answer" || q.type === "grammar") && (
         <Box error={err.key}>
+          {q.type === "grammar" && <p className="text-xs text-muted-foreground">{L.grammarHint}</p>}
           <Answers L={L} values={q.key.accepted.split("\n").map((x) => x.trim()).filter(Boolean)} onChange={(v) => set("key", { ...q.key, accepted: lines(v) })} />
           <label className="flex items-center gap-3 text-[15px]">
             <input type="checkbox" checked={q.key.caseSensitive} onChange={(e) => set("key", { ...q.key, caseSensitive: e.target.checked })} className="size-5 accent-current" />
@@ -242,6 +306,12 @@ export function StudioQuestionForm({ L, levels, initial, base, canPublish }: { L
               <input inputMode="decimal" value={q.key.tolerance} onChange={(e) => set("key", { ...q.key, tolerance: e.target.value })} className={field} />
             </F>
           </div>
+        </Box>
+      )}
+
+      {q.type === "grammar" && (
+        <Box>
+          <LiveField label={<span className="text-sm font-medium">{L.modelAnswer}</span>} value={q.rubric.modelAnswer} onChange={(v) => set("rubric", { ...q.rubric, modelAnswer: v })} lang={q.language} rows={2} />
         </Box>
       )}
 
@@ -280,7 +350,7 @@ export function StudioQuestionForm({ L, levels, initial, base, canPublish }: { L
 
       <Box>
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-          {q.type !== "creative" && q.type !== "fill_blank" && (
+          {q.type !== "creative" && q.type !== "comprehension" && q.type !== "fill_blank" && (
             <F label={L.marks}>
               <input type="number" inputMode="decimal" min={0} max={100} step={0.5} value={q.marks} onChange={(e) => set("marks", Number(e.target.value))} className={field} />
             </F>

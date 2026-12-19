@@ -18,6 +18,13 @@ Tap **New question**, then:
 5. Class, subject, chapter, difficulty and, for board questions, board and year.
 6. **Draft** or **Publish**. If your role needs review, publishing sends it to review.
 
+Types with their own layout in the Studio:
+
+- **Matching / order** — **Match the pairs**: each left item and its match (students see the right side shuffled). **Put in order**: the sentences or steps in the right order, moved with the arrows; students see them shuffled and drag them into place.
+- **Passage** — the passage, then parts under it, each with its own type (written, short answer, MCQ, true/false), marks and answer. Total marks are the parts added up.
+- **Grammar** — the correct forms; an answer that matches none is marked by AI against the model answer.
+- **Equation** (the Σ button) — every formula from SSC/HSC and admission: maths and higher maths, mensuration, calculus, physics, chemistry (reactions with mhchem), biology, ICT, statistics and accounting, searchable by name.
+
 ### The field toolbar
 
 - **Equation** — a visual maths field, its own keyboard and about 350 formulas (maths, physics, chemistry, ICT, accounts…) one tap away. Tap an equation you placed to change it.
