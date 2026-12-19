@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, type Page, test } from "@playwright/test";
 import postgres from "postgres";
 
 import { authFile, OWN_EXAMS } from "./global-setup";
@@ -20,14 +20,27 @@ async function exam(slug: string) {
 
 const NOT_YOURS = "এটা আপনার বানানো নয়, তাই বদলানো যাবে না।";
 
+/** The Studio exam setup form (hidden exam id + title), once the page has settled. */
+async function examForm(page: Page) {
+  await page.waitForLoadState("networkidle");
+  const form = page
+    .locator("form")
+    .filter({ has: page.locator('input[type="hidden"][name="id"]') })
+    .filter({ has: page.locator('input[name="title"]') })
+    .first();
+  return { form, title: form.locator('input[name="title"]'), submit: form.locator('button[type="submit"]') };
+}
+
 test.describe("instructor", () => {
   test.use({ storageState: authFile("teacherA") });
+  // One after another: the edit test changes the exam the first test reads.
+  test.describe.configure({ mode: "serial" });
 
   test("opens their own exam in Studio but not another instructor's", async ({ page }) => {
     const mine = await exam(OWN_EXAMS.teacherA);
     const theirs = await exam(OWN_EXAMS.teacherB);
     await page.goto(`/bn/dashboard/studio/exams/${mine.id}`);
-    await expect(page.locator('input[name="title"]')).toHaveValue(mine.title);
+    await expect((await examForm(page)).title).toHaveValue(mine.title);
     // The dashboard streams (it has a loading.tsx), so the status stays 200: the page shows the 404 view.
     await page.goto(`/bn/dashboard/studio/exams/${theirs.id}`);
     await expect(page.getByText("404", { exact: true })).toBeVisible();
@@ -39,24 +52,21 @@ test.describe("instructor", () => {
     const mine = await exam(OWN_EXAMS.teacherA);
     const theirs = await exam(OWN_EXAMS.teacherB);
     await page.goto(`/bn/dashboard/studio/exams/${mine.id}`);
-    const title = page.locator('input[name="title"]');
+    const { form, title, submit } = await examForm(page);
     await expect(title).toHaveValue(mine.title);
 
     // Point the form's hidden id at B's exam, as a hand-crafted request would.
     await title.fill("Tampered by teacher A");
-    await page.evaluate((id) => {
-      const input = document.querySelector<HTMLInputElement>('form input[type="hidden"][name="id"]');
-      if (!input) throw new Error("no hidden id field");
-      input.value = id;
-    }, theirs.id);
-    await page.locator('form button[type="submit"]').click();
+    await form.locator('input[type="hidden"][name="id"]').evaluate((el, id) => ((el as HTMLInputElement).value = id), theirs.id);
+    await submit.click();
     await expect(page.getByText(NOT_YOURS)).toBeVisible();
     expect((await exam(OWN_EXAMS.teacherB)).title).toBe(theirs.title);
 
     // Control: the same form, untouched, saves the instructor's own exam.
     await page.reload();
-    await title.fill(`${mine.title} (edited)`);
-    await page.locator('form button[type="submit"]').click();
+    const again = await examForm(page);
+    await again.title.fill(`${mine.title} (edited)`);
+    await again.submit.click();
     await expect.poll(async () => (await exam(OWN_EXAMS.teacherA)).title).toBe(`${mine.title} (edited)`);
   });
 
