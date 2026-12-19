@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Award, Bell, Bookmark, ChevronRight, GraduationCap, ClipboardCheck, Flame, Hourglass, LifeBuoy, Medal, MessageSquare, Percent, PlayCircle, Quote, ShieldCheck, Shuffle, SlidersHorizontal, Sparkles, Target, Timer, UserRound } from "lucide-react";
+import { Award, Bell, Bookmark, ChevronRight, GraduationCap, ClipboardCheck, Flame, Hourglass, Medal, MessageSquare, Percent, PlayCircle, Quote, Shuffle, SlidersHorizontal, Sparkles, Target, Timer } from "lucide-react";
 import { eq } from "drizzle-orm";
 import Link from "@/components/ui/link";
 import { notFound } from "next/navigation";
@@ -10,7 +10,6 @@ import { ActivityCalendar } from "@/components/dashboard/activity-calendar";
 import { railItem } from "@/components/ui/rail-item";
 import { CourseCover } from "@/components/course/course-cover";
 import { AdSlot } from "@/components/ads/ad-slot";
-import { DashShortcuts } from "@/components/dashboard/dash-shortcuts";
 import { PageHero } from "@/components/ui/page-hero";
 import { requireUser } from "@/lib/auth/session";
 import { countMyComments, myRecentComments } from "@/lib/community/comments";
@@ -102,14 +101,6 @@ export default async function Dashboard({ params }: PageProps<"/[lang]/dashboard
       {D.pages.seeAll} →
     </Link>
   );
-  const quick = [
-    [ClipboardCheck, D.actions.exam, "/exams", "tint-violet"],
-    [Shuffle, D.actions.practice, "/exams/practice", "tint-blue"],
-    [GraduationCap, D.actions.courses, "/courses", "tint-green"],
-    [Bookmark, D.actions.savedQ, "/dashboard/saved?tab=questions", "tint-amber"],
-    [ShieldCheck, D.actions.security, "/account#security", "tint-teal"],
-    [LifeBuoy, D.actions.help, "/help", "tint-rose"],
-  ] as const;
 
 
   // The member arranges these (Customise → Dashboard): their order first, hidden ones left out.
@@ -209,7 +200,8 @@ export default async function Dashboard({ params }: PageProps<"/[lang]/dashboard
         </section>
       </div>
     ),
-    shortcuts: <DashShortcuts key="shortcuts" variant="card" locale={locale} labels={t.custom.items} title={t.dshell.shortcuts} edit={t.dshell.editShortcuts} empty={t.dshell.noShortcuts} />,
+    // The dashboard footer shows the shortcuts on every page; a second copy here only made the page longer.
+    shortcuts: null,
     stats: (
       <section>
         <h2 className="mb-3 text-lg font-semibold">{H.glance}</h2>
@@ -218,16 +210,6 @@ export default async function Dashboard({ params }: PageProps<"/[lang]/dashboard
           <Stat tint="tint-blue" icon={<Percent className="size-5" />} label={t.dashboard.average} value={avg === null ? "—" : `${formatNumber(avg, locale)}%`} />
           <Stat tint="tint-amber" icon={<Medal className="size-5" />} label={t.dashboard.best} value={best === null ? "—" : `${formatNumber(best, locale)}%`} />
           <Stat tint="tint-rose" icon={<Flame className="size-5" />} label={t.exams.streak} value={formatNumber(practice?.streak ?? 0, locale)} />
-        </div>
-        <div className="mt-3 grid grid-cols-3 gap-2 sm:grid-cols-6">
-          {quick.map(([Ico, label, to, tint]) => (
-            <Link key={to} href={href(locale, to)} className="group flex flex-col items-center gap-2 rounded-2xl bg-card px-1.5 py-3 text-center text-xs font-semibold shadow-soft transition hover:shadow-hover">
-              <span className={cn("grid size-10 place-items-center rounded-xl transition group-hover:scale-105", tint)}>
-                <Ico className="size-[18px]" />
-              </span>
-              <span className="leading-tight">{label}</span>
-            </Link>
-          ))}
         </div>
       </section>
     ),
@@ -388,7 +370,7 @@ export default async function Dashboard({ params }: PageProps<"/[lang]/dashboard
         )}
       </section>
     ),
-    saved: (
+    saved: saved.length === 0 ? null : (
       <>
         <section>
           <Head title={t.dashboard.saved} count={saved.length} locale={locale} action={saved.length > 4 ? seeAll("/dashboard/saved") : null} />
@@ -457,8 +439,10 @@ export default async function Dashboard({ params }: PageProps<"/[lang]/dashboard
         )}
       </>
     ),
-    side: (
+    // Only the panels that have something in them; none at all, no section.
+    side: certs.length + wishlist.length + notes.length + myComments.length === 0 ? null : (
       <section aria-label={H.side} className="grid items-start gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        {certs.length > 0 && (
         <Panel icon={<Award className="size-4" />} title={D.certificates} count={certs.length} locale={locale} action={certs.length > 0 ? seeAll("/dashboard/certificates") : null}>
           {certs.length === 0 ? (
             <p className="text-sm text-muted-foreground">{D.noCerts}</p>
@@ -479,6 +463,7 @@ export default async function Dashboard({ params }: PageProps<"/[lang]/dashboard
             </ul>
           )}
         </Panel>
+        )}
 
         {wishlist.length > 0 && (
           <Panel icon={<GraduationCap className="size-4" />} title={t.courses.wishlist} count={wishlist.length} locale={locale}>
@@ -494,6 +479,7 @@ export default async function Dashboard({ params }: PageProps<"/[lang]/dashboard
           </Panel>
         )}
 
+        {notes.length > 0 && (
         <Panel icon={<Bell className="size-4" />} title={D.notifications} locale={locale} action={seeAll("/dashboard/notifications")}>
           {notes.length === 0 ? (
             <p className="text-sm text-muted-foreground">{D.noNotifications}</p>
@@ -513,7 +499,9 @@ export default async function Dashboard({ params }: PageProps<"/[lang]/dashboard
             </ul>
           )}
         </Panel>
+        )}
 
+        {myComments.length > 0 && (
         <Panel icon={<MessageSquare className="size-4" />} title={D.myComments} count={commentCount} locale={locale} action={seeAll("/dashboard/comments")}>
           {myComments.length === 0 ? (
             <p className="text-sm text-muted-foreground">{D.noComments}</p>
@@ -532,6 +520,7 @@ export default async function Dashboard({ params }: PageProps<"/[lang]/dashboard
             </ul>
           )}
         </Panel>
+        )}
       </section>
     ),
   };
@@ -542,16 +531,9 @@ export default async function Dashboard({ params }: PageProps<"/[lang]/dashboard
       <PageHero
         title={`${t.dashboard.hello}, ${user.name}`}
         text={t.dashboard.title}
-        crumbs={[{ label: t.nav.home, href: href(locale, "/") }, { label: t.nav.dashboard }]}
       >
         {/* Phones: one row that scrolls sideways (no half-empty second line). */}
         <div className="-mx-4 mt-5 flex items-center gap-2 overflow-x-auto px-4 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0 [&>*]:shrink-0">
-          <Link href={href(locale, "/exams")} className="inline-flex items-center gap-2 rounded-full bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground shadow-soft">
-            <ClipboardCheck className="size-4" /> {D.actions.exam}
-          </Link>
-          <Link href={href(locale, "/account")} className="inline-flex items-center gap-2 rounded-full bg-card px-4 py-2 text-sm font-semibold shadow-soft">
-            <UserRound className="size-4" /> {t.dashboard.editProfile}
-          </Link>
           <Link href={href(locale, "/dashboard/customize")} className="inline-flex items-center gap-2 rounded-full bg-card px-4 py-2 text-sm font-semibold shadow-soft">
             <SlidersHorizontal className="size-4" /> {t.custom.open}
           </Link>

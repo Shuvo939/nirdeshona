@@ -947,3 +947,6 @@ html[data-focus] [data-tabbar] {
 @media (max-width: 1023px) {
   [data-shell="dash"] .nd-editor-bar:not(.top-0) { top: 6.65rem; }
 }
+
+/* Dashboard: the tab strip and the sidebar already say where you are, so pages there show no breadcrumb. */
+[data-shell="dash"] .page-crumbs { display: none; }
