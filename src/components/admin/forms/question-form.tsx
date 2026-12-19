@@ -73,7 +73,7 @@ export function QuestionForm({ levels, initial, base, usedIn }: { levels: Level[
     });
   }
 
-  function submit(form: FormData) {
+  function submit() {
     const payload = {
       id: q.id,
       type: q.type,

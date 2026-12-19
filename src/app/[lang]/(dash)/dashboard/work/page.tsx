@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
-import { ClipboardCheck, Flag, Inbox, ListChecks, NotebookPen, PenLine, School } from "lucide-react";
+import { CheckCircle2, ClipboardCheck, Flag, Inbox, ListChecks, NotebookPen, PenLine, School, Sparkles } from "lucide-react";
 import { notFound, redirect } from "next/navigation";
 import type { ReactNode } from "react";
 
 import { Markdown } from "@/components/content/markdown";
 import { GradeItem, InboxItem, PostItem, QuestionItem, ReportItem, TutorItem, WriterItem } from "@/components/today/work-items";
+import Link from "@/components/ui/link";
 import { PageHero } from "@/components/ui/page-hero";
 import { requireUser, roleAtLeast } from "@/lib/auth/session";
 import { formatDate, formatNumber, isLocale } from "@/lib/i18n/config";
@@ -61,7 +62,23 @@ export default async function TodaysWork({ params }: PageProps<"/[lang]/dashboar
       </PageHero>
 
       <div className="flex flex-col gap-6 px-4 lg:px-0">
-        {total === 0 && <p className="rounded-3xl bg-card p-10 text-center text-[15px] shadow-soft">{L.allDone}</p>}
+        {total === 0 && (
+          <section className="flex flex-col items-center gap-3 rounded-3xl bg-card p-8 text-center shadow-soft" data-all-done>
+            <span className="grid size-14 place-items-center rounded-2xl bg-success-soft text-success">
+              <CheckCircle2 className="size-7" />
+            </span>
+            <p className="text-lg font-semibold">{L.allDone}</p>
+            <p className="max-w-md text-sm text-muted-foreground">{L.allDoneText}</p>
+            <div className="mt-1 flex flex-wrap justify-center gap-2">
+              <Link href={href(lang, "/dashboard/studio")} className="inline-flex h-10 items-center gap-1.5 rounded-full bg-foreground px-4 text-sm font-semibold text-background">
+                <Sparkles className="size-4" /> {t.studio.title}
+              </Link>
+              <Link href={href(lang, "/dashboard/studio/questions")} className="inline-flex h-10 items-center gap-1.5 rounded-full bg-muted px-4 text-sm font-semibold">
+                <ListChecks className="size-4" /> {t.studio.q.myQuestions}
+              </Link>
+            </div>
+          </section>
+        )}
 
         {w.grade.total > 0 && (
           <Queue id="grade" icon={<ClipboardCheck className="size-5" />} title={L.grade} text={L.gradeText} n={n(w.grade.total)}>
