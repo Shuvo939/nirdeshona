@@ -34,6 +34,13 @@ export function proxy(request: NextRequest) {
         return NextResponse.redirect(to, 307);
       }
     }
+    // Saved questions live in the dashboard's Saved page now (one place, with tabs).
+    if (/^\/(?:bn|en)\/exams\/saved\/?$/.test(pathname)) {
+      const to = request.nextUrl.clone();
+      to.pathname = `/${first}/dashboard/saved`;
+      to.search = "?tab=questions";
+      return NextResponse.redirect(to, 308);
+    }
     const home = signedIn && /^\/(?:bn|en)\/?$/.test(pathname) && request.nextUrl.searchParams.get("view") !== "public";
     const response = home ? NextResponse.rewrite(new URL(`/${first}/me`, request.url)) : NextResponse.next();
     if (request.cookies.get(LOCALE_COOKIE)?.value !== first) {

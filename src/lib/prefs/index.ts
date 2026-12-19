@@ -39,6 +39,12 @@ export async function myPrefs(userId: string): Promise<MyPrefs> {
   };
 }
 
+/** The member's class and group from their setup (/welcome), or null when they haven't chosen one. */
+export async function myClass(userId: string): Promise<{ level: string; group: string | null } | null> {
+  const [row] = await db.select({ level: profiles.levelSlug, group: profiles.groupSlug }).from(profiles).where(eq(profiles.userId, userId));
+  return row?.level ? { level: row.level, group: row.group ?? null } : null;
+}
+
 /** Merges a change into the saved prefs (normalised, so nothing invalid is ever stored). */
 export async function writePrefs(userId: string, patch: Record<string, unknown>): Promise<Prefs> {
   const current = await readPrefs(userId);

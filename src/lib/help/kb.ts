@@ -201,11 +201,11 @@ export const KB: KbEntry[] = [
     keys: ["প্রশ্ন সেভ", "সংরক্ষিত প্রশ্ন", "বুকমার্ক প্রশ্ন", "saved questions", "save question", "bookmark question"],
     bn: {
       q: "প্রশ্ন সেভ করে রাখব কোথায়?",
-      a: "ফলাফলে যেকোনো প্রশ্নের পাশে **সেভ** চাপুন। সব পাবেন [সংরক্ষিত প্রশ্ন](/exams/saved)-এ — সেখান থেকে এগুলো দিয়ে নিজের কুইজও বানাতে পারবেন, আর এগুলো রিভিশনেও আসে।",
+      a: "ফলাফলে যেকোনো প্রশ্নের পাশে **সেভ** চাপুন। সব পাবেন [সংরক্ষিত প্রশ্ন](/dashboard/saved?tab=questions)-এ — সেখান থেকে এগুলো দিয়ে নিজের কুইজও বানাতে পারবেন, আর এগুলো রিভিশনেও আসে।",
     },
     en: {
       q: "Where do saved questions go?",
-      a: "Tap **Save** next to any question in a result. Find them all in [Saved questions](/exams/saved) — you can build a quiz from them, and they also come up in revision.",
+      a: "Tap **Save** next to any question in a result. Find them all in [Saved questions](/dashboard/saved?tab=questions) — you can build a quiz from them, and they also come up in revision.",
     },
     next: ["custom-quiz"],
   },

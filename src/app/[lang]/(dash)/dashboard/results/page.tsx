@@ -49,7 +49,7 @@ export default async function MyResultsPage({ params }: PageProps<"/[lang]/dashb
           <Link href={href(lang, "/exams/practice")} className="inline-flex items-center gap-2 rounded-full bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground shadow-soft">
             <Shuffle className="size-4" /> {t.exams.buildQuiz}
           </Link>
-          <Link href={href(lang, "/exams/saved")} className="inline-flex items-center gap-2 rounded-full border border-border bg-card px-4 py-2 text-sm font-semibold shadow-soft">
+          <Link href={href(lang, "/dashboard/saved?tab=questions")} className="inline-flex items-center gap-2 rounded-full border border-border bg-card px-4 py-2 text-sm font-semibold shadow-soft">
             <Bookmark className="size-4" /> {t.exams.savedQuestions}
           </Link>
         </div>

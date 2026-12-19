@@ -50,6 +50,10 @@ export type CustomQuizInput = {
 
 export type QuizOptionRow = {
   levelId: string;
+  levelSlug: string;
+  /** The family above this level (ssc above ssc-2027), so a member's class matches either. */
+  parentSlug: string | null;
+  subjectSlug: string;
   levelBn: string;
   levelEn: string | null;
   levelSort: number;
@@ -89,7 +93,7 @@ const mine = (userId: string) =>
  */
 export async function customQuizOptions(locale: "bn" | "en", userId: string): Promise<QuizOptionRow[]> {
   const rows = await db.execute<QuizOptionRow>(sql`
-    select l.id as "levelId", l.name_bn as "levelBn", l.name_en as "levelEn", l.sort as "levelSort",
+    select l.id as "levelId", l.slug as "levelSlug", pl.slug as "parentSlug", s.slug as "subjectSlug", l.name_bn as "levelBn", l.name_en as "levelEn", l.sort as "levelSort",
            s.id as "subjectId", s.name_bn as "subjectBn", s.name_en as "subjectEn",
            c.id as "chapterId", c.name_bn as "chapterBn", c.name_en as "chapterEn", c.sort as "chapterSort",
            q.type::text as "type", q.difficulty::text as "difficulty",
@@ -99,6 +103,7 @@ export async function customQuizOptions(locale: "bn" | "en", userId: string): Pr
            count(*) filter (where b.question_id is not null)::int as saved
     from questions q
     join levels l on l.id = q.level_id
+    left join levels pl on pl.id = l.parent_id
     join subjects s on s.id = q.subject_id
     left join chapters c on c.id = q.chapter_id
     left join ${mine(userId)} m on m.question_id = q.id
@@ -106,7 +111,7 @@ export async function customQuizOptions(locale: "bn" | "en", userId: string): Pr
     where q.status = 'active' and q.parent_id is null and q.type::text in (${types}) and ${plainOnly}
       and q.language = ${locale} and q.id not in ${liveIds}
       and not l.hidden and not s.hidden and not coalesce(c.hidden, false)
-    group by l.id, l.name_bn, l.name_en, l.sort, s.id, s.name_bn, s.name_en, c.id, c.name_bn, c.name_en, c.sort, q.type, q.difficulty
+    group by l.id, l.slug, pl.slug, l.name_bn, l.name_en, l.sort, s.id, s.slug, s.name_bn, s.name_en, c.id, c.name_bn, c.name_en, c.sort, q.type, q.difficulty
     order by l.sort, s.name_bn, c.sort nulls last`);
   return [...rows].map((r) => ({ ...r, n: Number(r.n), unseen: Number(r.unseen), mistakes: Number(r.mistakes), saved: Number(r.saved) }));
 }
