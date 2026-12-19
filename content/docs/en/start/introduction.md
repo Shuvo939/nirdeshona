@@ -35,3 +35,7 @@ Nirdeshona (নির্দেশনা — "guidance") is a platform for **simp
 - **Learners and readers:** [For learners](/docs/learners/exams) covers exams, results, courses and the community.
 - **Teachers:** [For teachers](/docs/teachers/question-bank) covers the question bank, building exams and marking.
 - **The Nirdeshona team:** editors, admins and developers have their own sections, visible after signing in with that role.
+
+## Searching
+
+The search at the top of every page (or `Ctrl` + `K`) looks through topics, exams, courses, articles, Q&A, documents, the help centre and these docs at once. The [search page](/search) splits results by type; if nothing fits, ask Sathi from there.

@@ -249,7 +249,7 @@ export const DOC_PAGES: DocPage[] = [
   "description": "নির্দেশনা কী, কার জন্য, আর এখানে কী কী পাবেন — এক নজরে পুরো প্ল্যাটফর্ম।",
   "order": 1,
   "updated": "2026-12-10",
-  "minutes": 1,
+  "minutes": 2,
   "headings": [
    {
     "depth": 2,
@@ -265,9 +265,14 @@ export const DOC_PAGES: DocPage[] = [
     "depth": 2,
     "id": "কোন-ডকুমেন্টেশন-কার-জন্য",
     "text": "কোন ডকুমেন্টেশন কার জন্য"
+   },
+   {
+    "depth": 2,
+    "id": "খোঁজা",
+    "text": "খোঁজা"
    }
   ],
-  "body": "নির্দেশনা (Nirdeshona) হলো জীবনের দরকারি বিষয়ে **সহজ, নির্ভরযোগ্য আর কাজে লাগার মতো দিকনির্দেশনা**র একটি প্ল্যাটফর্ম। পড়াশোনা, স্বাস্থ্য, আইন, দরকারি ফর্ম আর পরীক্ষার প্রস্তুতি — সবকিছু এক জায়গায়, বাংলা আর ইংরেজি দুই ভাষায়।\n\n## এখানে কী কী আছে\n\n| অংশ | কী পাবেন |\n|---|---|\n| জ্ঞানের অংশ | শিক্ষা, স্বাস্থ্য, দৃষ্টিভঙ্গি, আইন আর বাণী — বিষয়ভিত্তিক লেখা |\n| [ডকুমেন্ট](/documents) | দরকারি ফর্ম, আবেদনপত্র আর নমুনা পিডিএফ |\n| [পরীক্ষা](/exams) | প্র্যাকটিস আর লাইভ পরীক্ষা, সঙ্গে সঙ্গে ফলাফল আর মেধাতালিকা |\n| [কোর্স](/courses) | ধাপে ধাপে পাঠ, কুইজ আর শেষে সার্টিফিকেট |\n| [পড়াশোনা](/study) | দিনের প্রশ্ন, স্ট্রিক আর বুদ্ধিমান রিভিশন |\n| [কমিউনিটি](/community) | প্রশ্নোত্তর, গ্রুপ আর ব্লগ |\n| [টিউটর](/tutors) | যাচাই করা টিউটর আর টিউশন পোস্ট |\n| [টুলস](/tools) | জিপিএ ক্যালকুলেটর, সিভি মেকার, ছবি রিসাইজারসহ বিনা খরচের টুল |\n\n## কেন নির্দেশনা\n\n- **যাচাই করা তথ্য:** স্বাস্থ্য আর আইনের প্রতিটি লেখা প্রকাশের আগে একজন বিশেষজ্ঞ দেখে নেন।\n- **ন্যায্য পরীক্ষা:** সময় চলে সার্ভারের ঘড়িতে, সঠিক উত্তর জমা দেওয়ার আগে কখনো ব্রাউজারে যায় না।\n- **দ্রুত আর হালকা:** কম দামের ফোন আর ধীর ইন্টারনেটেও চলার মতো করে বানানো; লেখা আর পাঠ অফলাইনেও রাখা যায়।\n- **গোপনীয়তা:** ফোন নম্বর বা ঠিকানা কখনো প্রকাশ্যে দেখানো হয় না; লিখিত উত্তর যাচাইয়ের সময় আপনার পরিচয় বাইরের কোনো সেবায় যায় না।\n\n> [!TIP]\n> প্রথমবার এসেছেন? [অ্যাকাউন্ট খুলুন](/docs/start/account), তারপর [ড্যাশবোর্ড](/docs/start/dashboard) ঘুরে দেখুন। কোনো প্রশ্ন থাকলে [সাহায্য কেন্দ্রে সাথীকে](/help/ask) জিজ্ঞেস করুন।\n\n## কোন ডকুমেন্টেশন কার জন্য\n\n- **শিক্ষার্থী ও পাঠক:** [শিক্ষার্থীদের জন্য](/docs/learners/exams) অংশে পরীক্ষা, ফলাফল, কোর্স আর কমিউনিটির পুরো গাইড।\n- **শিক্ষক:** [শিক্ষকদের জন্য](/docs/teachers/question-bank) অংশে প্রশ্নব্যাংক, পরীক্ষা তৈরি আর খাতা দেখার নিয়ম।\n- **নির্দেশনার টিম:** সম্পাদক, অ্যাডমিন আর ডেভেলপারদের জন্য আলাদা অংশ আছে — লগইন করলে নিজের ভূমিকা অনুযায়ী দেখা যায়।"
+  "body": "নির্দেশনা (Nirdeshona) হলো জীবনের দরকারি বিষয়ে **সহজ, নির্ভরযোগ্য আর কাজে লাগার মতো দিকনির্দেশনা**র একটি প্ল্যাটফর্ম। পড়াশোনা, স্বাস্থ্য, আইন, দরকারি ফর্ম আর পরীক্ষার প্রস্তুতি — সবকিছু এক জায়গায়, বাংলা আর ইংরেজি দুই ভাষায়।\n\n## এখানে কী কী আছে\n\n| অংশ | কী পাবেন |\n|---|---|\n| জ্ঞানের অংশ | শিক্ষা, স্বাস্থ্য, দৃষ্টিভঙ্গি, আইন আর বাণী — বিষয়ভিত্তিক লেখা |\n| [ডকুমেন্ট](/documents) | দরকারি ফর্ম, আবেদনপত্র আর নমুনা পিডিএফ |\n| [পরীক্ষা](/exams) | প্র্যাকটিস আর লাইভ পরীক্ষা, সঙ্গে সঙ্গে ফলাফল আর মেধাতালিকা |\n| [কোর্স](/courses) | ধাপে ধাপে পাঠ, কুইজ আর শেষে সার্টিফিকেট |\n| [পড়াশোনা](/study) | দিনের প্রশ্ন, স্ট্রিক আর বুদ্ধিমান রিভিশন |\n| [কমিউনিটি](/community) | প্রশ্নোত্তর, গ্রুপ আর ব্লগ |\n| [টিউটর](/tutors) | যাচাই করা টিউটর আর টিউশন পোস্ট |\n| [টুলস](/tools) | জিপিএ ক্যালকুলেটর, সিভি মেকার, ছবি রিসাইজারসহ বিনা খরচের টুল |\n\n## কেন নির্দেশনা\n\n- **যাচাই করা তথ্য:** স্বাস্থ্য আর আইনের প্রতিটি লেখা প্রকাশের আগে একজন বিশেষজ্ঞ দেখে নেন।\n- **ন্যায্য পরীক্ষা:** সময় চলে সার্ভারের ঘড়িতে, সঠিক উত্তর জমা দেওয়ার আগে কখনো ব্রাউজারে যায় না।\n- **দ্রুত আর হালকা:** কম দামের ফোন আর ধীর ইন্টারনেটেও চলার মতো করে বানানো; লেখা আর পাঠ অফলাইনেও রাখা যায়।\n- **গোপনীয়তা:** ফোন নম্বর বা ঠিকানা কখনো প্রকাশ্যে দেখানো হয় না; লিখিত উত্তর যাচাইয়ের সময় আপনার পরিচয় বাইরের কোনো সেবায় যায় না।\n\n> [!TIP]\n> প্রথমবার এসেছেন? [অ্যাকাউন্ট খুলুন](/docs/start/account), তারপর [ড্যাশবোর্ড](/docs/start/dashboard) ঘুরে দেখুন। কোনো প্রশ্ন থাকলে [সাহায্য কেন্দ্রে সাথীকে](/help/ask) জিজ্ঞেস করুন।\n\n## কোন ডকুমেন্টেশন কার জন্য\n\n- **শিক্ষার্থী ও পাঠক:** [শিক্ষার্থীদের জন্য](/docs/learners/exams) অংশে পরীক্ষা, ফলাফল, কোর্স আর কমিউনিটির পুরো গাইড।\n- **শিক্ষক:** [শিক্ষকদের জন্য](/docs/teachers/question-bank) অংশে প্রশ্নব্যাংক, পরীক্ষা তৈরি আর খাতা দেখার নিয়ম।\n- **নির্দেশনার টিম:** সম্পাদক, অ্যাডমিন আর ডেভেলপারদের জন্য আলাদা অংশ আছে — লগইন করলে নিজের ভূমিকা অনুযায়ী দেখা যায়।\n\n## খোঁজা\n\nসাইটের যেকোনো পাতার ওপরের সার্চ (বা `Ctrl` + `K`) একসঙ্গে খোঁজে বিষয়, পরীক্ষা, কোর্স, লেখা, প্রশ্নোত্তর, ডকুমেন্ট, সাহায্য কেন্দ্র আর এই ডকুমেন্টেশন। [সার্চ পাতায়](/search) ধরন অনুযায়ী ফলাফল আলাদা করে দেখা যায়; উত্তর না পেলে সেখান থেকেই সাথীকে জিজ্ঞেস করুন।"
  },
  {
   "locale": "bn",
@@ -1588,7 +1593,7 @@ export const DOC_PAGES: DocPage[] = [
   "description": "What Nirdeshona is, who it is for and what you'll find here — the whole platform at a glance.",
   "order": 1,
   "updated": "2026-12-10",
-  "minutes": 1,
+  "minutes": 2,
   "headings": [
    {
     "depth": 2,
@@ -1604,9 +1609,14 @@ export const DOC_PAGES: DocPage[] = [
     "depth": 2,
     "id": "which-docs-are-for-whom",
     "text": "Which docs are for whom"
+   },
+   {
+    "depth": 2,
+    "id": "searching",
+    "text": "Searching"
    }
   ],
-  "body": "Nirdeshona (নির্দেশনা — \"guidance\") is a platform for **simple, reliable, practical guidance for the things that matter in life**: study, health, law, everyday forms and exam preparation, in one place, in Bangla and English.\n\n## What's here\n\n| Area | What you get |\n|---|---|\n| Knowledge sections | Education, health, perspective, legal and quotes — articles by topic |\n| [Documents](/documents) | Useful forms, applications and sample PDFs |\n| [Exams](/exams) | Practice and live exams with instant results and merit lists |\n| [Courses](/courses) | Step-by-step lessons, quizzes and a certificate at the end |\n| [Study](/study) | Question of the day, streaks and smart revision |\n| [Community](/community) | Q&A, groups and blogs |\n| [Tutors](/tutors) | Verified tutors and tuition posts |\n| [Tools](/tools) | Free GPA calculator, CV maker, photo resizer and more |\n\n## Why Nirdeshona\n\n- **Checked information:** every health and legal article is reviewed by an expert before it's published.\n- **Fair exams:** time runs on the server clock, and correct answers never reach the browser before you submit.\n- **Fast and light:** built for low-cost phones and slow connections; articles and lessons can be kept offline.\n- **Privacy:** phone numbers and addresses are never public, and your identity is never sent to an outside service when written answers are marked.\n\n> [!TIP]\n> New here? [Create an account](/docs/start/account), then take a look at your [dashboard](/docs/start/dashboard). Questions? Ask [Sathi in the help centre](/help/ask).\n\n## Which docs are for whom\n\n- **Learners and readers:** [For learners](/docs/learners/exams) covers exams, results, courses and the community.\n- **Teachers:** [For teachers](/docs/teachers/question-bank) covers the question bank, building exams and marking.\n- **The Nirdeshona team:** editors, admins and developers have their own sections, visible after signing in with that role."
+  "body": "Nirdeshona (নির্দেশনা — \"guidance\") is a platform for **simple, reliable, practical guidance for the things that matter in life**: study, health, law, everyday forms and exam preparation, in one place, in Bangla and English.\n\n## What's here\n\n| Area | What you get |\n|---|---|\n| Knowledge sections | Education, health, perspective, legal and quotes — articles by topic |\n| [Documents](/documents) | Useful forms, applications and sample PDFs |\n| [Exams](/exams) | Practice and live exams with instant results and merit lists |\n| [Courses](/courses) | Step-by-step lessons, quizzes and a certificate at the end |\n| [Study](/study) | Question of the day, streaks and smart revision |\n| [Community](/community) | Q&A, groups and blogs |\n| [Tutors](/tutors) | Verified tutors and tuition posts |\n| [Tools](/tools) | Free GPA calculator, CV maker, photo resizer and more |\n\n## Why Nirdeshona\n\n- **Checked information:** every health and legal article is reviewed by an expert before it's published.\n- **Fair exams:** time runs on the server clock, and correct answers never reach the browser before you submit.\n- **Fast and light:** built for low-cost phones and slow connections; articles and lessons can be kept offline.\n- **Privacy:** phone numbers and addresses are never public, and your identity is never sent to an outside service when written answers are marked.\n\n> [!TIP]\n> New here? [Create an account](/docs/start/account), then take a look at your [dashboard](/docs/start/dashboard). Questions? Ask [Sathi in the help centre](/help/ask).\n\n## Which docs are for whom\n\n- **Learners and readers:** [For learners](/docs/learners/exams) covers exams, results, courses and the community.\n- **Teachers:** [For teachers](/docs/teachers/question-bank) covers the question bank, building exams and marking.\n- **The Nirdeshona team:** editors, admins and developers have their own sections, visible after signing in with that role.\n\n## Searching\n\nThe search at the top of every page (or `Ctrl` + `K`) looks through topics, exams, courses, articles, Q&A, documents, the help centre and these docs at once. The [search page](/search) splits results by type; if nothing fits, ask Sathi from there."
  },
  {
   "locale": "en",
