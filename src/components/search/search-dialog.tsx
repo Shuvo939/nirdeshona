@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowRight, ClipboardCheck, Clock, Compass, CornerDownLeft, FileText, FolderOpen, GraduationCap, Hash, Loader2, Search, X } from "lucide-react";
+import { ArrowRight, BookOpen, ClipboardCheck, Clock, Compass, CornerDownLeft, FileText, FolderOpen, GraduationCap, Hash, LifeBuoy, Loader2, MessageCircleQuestion, Search, X } from "lucide-react";
 import Link from "@/components/ui/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
@@ -9,7 +9,7 @@ import { createPortal } from "react-dom";
 import { cn } from "@/lib/utils";
 
 type Hit = {
-  kind: "article" | "exam" | "document" | "category";
+  kind: "article" | "exam" | "document" | "category" | "course" | "question" | "guide" | "help";
   lang: "bn" | "en";
   id: string;
   title: string;
@@ -43,9 +43,19 @@ export type QuickLink = { href: string; label: string; desc: string | null; icon
 const OPEN_EVENT = "nd-open-search";
 export const openSearch = () => window.dispatchEvent(new Event(OPEN_EVENT));
 
-const KIND_ICON: Record<Hit["kind"], typeof FileText> = { article: FileText, exam: ClipboardCheck, document: FolderOpen, category: Hash };
+const KIND_ICON: Record<Hit["kind"], typeof FileText> = {
+  article: FileText,
+  exam: ClipboardCheck,
+  document: FolderOpen,
+  category: Hash,
+  course: GraduationCap,
+  question: MessageCircleQuestion,
+  guide: BookOpen,
+  help: LifeBuoy,
+};
 const QUICK_ICON: Record<QuickLink["icon"], typeof FileText> = { section: Compass, exam: ClipboardCheck, course: GraduationCap };
-const ORDER: Hit["kind"][] = ["category", "article", "exam", "document"];
+// Mirrors SEARCH_KINDS in lib/search (server-only module).
+const ORDER: Hit["kind"][] = ["category", "exam", "course", "article", "question", "document", "help", "guide"];
 const RECENT_KEY = "nd-recent-searches";
 
 function readRecent(): string[] {

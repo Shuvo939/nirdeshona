@@ -38,7 +38,7 @@ export const SYNONYMS: string[][] = [
 
 /** Words that carry no meaning for search. */
 const STOP = new Set(
-  "কি কী কিভাবে কীভাবে কেন কোথায় কখন কে করব করবো করতে করে করা করি হয় হবে হলে আছে নেই ও এবং বা এর এ যে সে টা টি গুলো জন্য দিয়ে থেকে কিছু একটা চাই পারি পারব পারছি the a an to of in on for is are how do does can i what why where when with and or it this that".split(
+  "কি কী কিভাবে কীভাবে কেন কোথায় কখন কে কাজ করব করবো করতে করে করা করি হয় হবে হলে আছে নেই ও এবং বা এর এ যে সে টা টি গুলো জন্য দিয়ে থেকে কিছু একটা চাই পারি পারব পারছি the a an to of in on for is are how do does can i what why where when with and or it this that".split(
     " ",
   ),
 );
@@ -100,20 +100,27 @@ export function search<T extends HelpDoc>(query: string, docs: T[], limit = 8): 
   if (!q.length) return [];
   const nq = normalize(query);
   const hits: Hit<T>[] = [];
-  for (const doc of docs) {
-    const fields = {
+  const all = docs.map((doc) => ({
+    doc,
+    fields: {
       title: terms(doc.title),
       keywords: terms((doc.keywords ?? []).join(" ")),
       summary: terms(doc.summary ?? ""),
       body: terms(doc.body),
-    };
+    },
+  }));
+  // Rarer words say more: a word on every page ("কাজ", "work") counts for less than one on a few.
+  const rarity = new Map(q.map((t) => [t, 0]));
+  for (const { fields } of all) for (const t of q) if (fields.title.has(t) || fields.keywords.has(t) || fields.summary.has(t) || fields.body.has(t)) rarity.set(t, (rarity.get(t) ?? 0) + 1);
+  const weightOf = (t: string) => (docs.length < 4 ? 1 : Math.log(1 + docs.length / Math.max(1, rarity.get(t) ?? 1)) / Math.log(1 + docs.length));
+  for (const { doc, fields } of all) {
     let score = 0;
     let matched = 0;
     for (const t of q) {
       let best = 0;
       for (const k of Object.keys(WEIGHTS) as (keyof typeof WEIGHTS)[]) if (fields[k].has(t)) best = Math.max(best, WEIGHTS[k]);
       if (best) matched++;
-      score += best;
+      score += best * weightOf(t);
     }
     if (!matched) continue;
     // Documents that cover more of the question rank higher; a title containing the words, higher still.

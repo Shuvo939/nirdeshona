@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { ArrowRight, ClipboardCheck, FileText, FolderOpen, Search } from "lucide-react";
+import { ArrowRight, BookOpen, ClipboardCheck, FileText, FolderOpen, GraduationCap, LifeBuoy, MessageCircleQuestion, Search, Sparkles } from "lucide-react";
 import Link from "@/components/ui/link";
 import { tintOf } from "@/lib/content/tint";
 import { notFound } from "next/navigation";
@@ -9,8 +9,8 @@ import { PageHero } from "@/components/ui/page-hero";
 import { getNavTree } from "@/lib/content/queries";
 import { formatNumber, isLocale } from "@/lib/i18n/config";
 import { getDict } from "@/lib/i18n/dict";
-import { search, type SearchKind } from "@/lib/search";
-import { href } from "@/lib/utils";
+import { search, SEARCH_KINDS, type SearchKind } from "@/lib/search";
+import { cn, href } from "@/lib/utils";
 
 export async function generateMetadata({ params, searchParams }: PageProps<"/[lang]/search">): Promise<Metadata> {
   const { lang } = await params;
@@ -24,6 +24,10 @@ const icons: Record<SearchKind, ReactNode> = {
   exam: <ClipboardCheck className="size-5" />,
   document: <FolderOpen className="size-5" />,
   category: <ArrowRight className="size-5" />,
+  course: <GraduationCap className="size-5" />,
+  question: <MessageCircleQuestion className="size-5" />,
+  guide: <BookOpen className="size-5" />,
+  help: <LifeBuoy className="size-5" />,
 };
 
 export default async function SearchPage({ params, searchParams }: PageProps<"/[lang]/search">) {
@@ -32,8 +36,13 @@ export default async function SearchPage({ params, searchParams }: PageProps<"/[
   const sp = await searchParams;
   const q = typeof sp.q === "string" ? sp.q.slice(0, 80) : "";
   const t = getDict(lang);
-  const [hits, tree] = await Promise.all([search(q, lang, 20), q ? Promise.resolve([]) : getNavTree()]);
+  const [all, tree] = await Promise.all([search(q, lang, 20), q ? Promise.resolve([]) : getNavTree()]);
   const bn = lang === "bn";
+  const found = SEARCH_KINDS.filter((k) => all.some((h) => h.kind === k));
+  const kind = typeof sp.kind === "string" && (found as string[]).includes(sp.kind) ? (sp.kind as SearchKind) : null;
+  const hits = kind ? all.filter((h) => h.kind === kind) : SEARCH_KINDS.flatMap((k) => all.filter((h) => h.kind === k));
+  const count = (k: SearchKind | null) => (k ? all.filter((h) => h.kind === k).length : all.length);
+  const kindHref = (k: SearchKind | null) => href(lang, `/search?q=${encodeURIComponent(q)}${k ? `&kind=${k}` : ""}`);
 
   return (
     <>
@@ -50,9 +59,25 @@ export default async function SearchPage({ params, searchParams }: PageProps<"/[
       <div className="mx-auto max-w-3xl px-4">
         {q.trim().length >= 2 ? (
           <>
-            <p className="mb-4 text-sm text-muted-foreground">
-              {t.ui.results}: {formatNumber(hits.length, lang)}
-            </p>
+            {found.length > 1 ? (
+              <nav aria-label={t.ui.results} className="nd-scroll-x mb-4 flex gap-2 overflow-x-auto" data-kinds>
+                {([null, ...found] as (SearchKind | null)[]).map((k) => (
+                  <Link
+                    key={k ?? "all"}
+                    href={kindHref(k)}
+                    aria-current={kind === k ? "page" : undefined}
+                    className={cn("inline-flex shrink-0 items-center gap-1.5 rounded-full px-3.5 py-1.5 text-sm font-semibold", kind === k ? "bg-foreground text-background" : "bg-card shadow-soft hover:bg-muted")}
+                  >
+                    {k ? t.ui.kinds[k] : t.ui.searchAllKinds}
+                    <span className={cn("text-xs tabular-nums", kind === k ? "text-background/70" : "text-muted-foreground")}>{formatNumber(count(k), lang)}</span>
+                  </Link>
+                ))}
+              </nav>
+            ) : (
+              <p className="mb-4 text-sm text-muted-foreground">
+                {t.ui.results}: {formatNumber(hits.length, lang)}
+              </p>
+            )}
             {hits.length === 0 ? (
               <p className="rounded-3xl border border-dashed border-border bg-card p-8 text-center text-muted-foreground">{t.ui.searchEmpty}</p>
             ) : (
@@ -74,6 +99,9 @@ export default async function SearchPage({ params, searchParams }: PageProps<"/[
                 ))}
               </ul>
             )}
+            <Link href={href(lang, `/help/ask?q=${encodeURIComponent(q)}`)} className="mt-4 inline-flex items-center gap-2 rounded-full bg-card px-4 py-2.5 text-sm font-semibold shadow-soft hover:bg-muted" data-ask>
+              <Sparkles className="size-4" /> {t.ui.searchAsk}
+            </Link>
           </>
         ) : (
           <div className="flex flex-wrap gap-2">
