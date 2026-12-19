@@ -1,18 +1,16 @@
 /*
- * The documentation (content/docs → pages.generated.ts). Pure: no server imports, so the search
- * index, navigation and tests share it. Team sections are written in English (the admin panel's
+ * The documentation (content/docs → pages.generated.ts): page info without bodies. Pure: no server
+ * imports, so navigation, lists and tests share it. Bodies and the search index: ./server. Team sections are written in English (the admin panel's
  * language); a Bangla reader gets the English page with a note.
  */
 import { roleAtLeast, type Role } from "@/lib/auth/roles";
 import type { Locale } from "@/lib/i18n/config";
 
 import { DOC_PAGES } from "./pages.generated";
-import { plainText } from "./plain-text";
 import { DOC_SECTIONS, sectionOf, type DocSection } from "./sections";
-import type { SearchEntry } from "./search";
-import type { DocPage } from "./types";
+import type { DocMeta, DocPage } from "./types";
 
-export type { DocPage, DocSection };
+export type { DocMeta, DocPage, DocSection };
 export { DOC_SECTIONS, sectionOf };
 export { searchDocs, snippet, type SearchEntry } from "./search";
 
@@ -42,7 +40,7 @@ export function sectionHref(locale: Locale, id: string): string {
 }
 
 /** Pages of one section in reading order, in the reader's language or else English. */
-export function pagesOf(locale: Locale, section: string): DocPage[] {
+export function pagesOf(locale: Locale, section: string): DocMeta[] {
   const own = DOC_PAGES.filter(
     (p) => p.locale === locale && p.section === section,
   );
@@ -54,7 +52,7 @@ export function getDoc(
   locale: Locale,
   section: string,
   slug: string,
-): { page: DocPage; fallback: boolean } | null {
+): { page: DocMeta; fallback: boolean } | null {
   const own = DOC_PAGES.find(
     (p) => p.locale === locale && p.section === section && p.slug === slug,
   );
@@ -88,9 +86,9 @@ export const canRead = (
 /** Previous and next page within the same group (public pages, or the team pages the reader may see). */
 export function neighbours(
   locale: Locale,
-  page: DocPage,
+  page: DocMeta,
   role?: Role | null,
-): { prev: DocPage | null; next: DocPage | null } {
+): { prev: DocMeta | null; next: DocMeta | null } {
   const team = !!sectionOf(page.section)?.team;
   const list = DOC_SECTIONS.filter(
     (s) => s.team === team && (!team || canRead(s, role)),
@@ -102,20 +100,4 @@ export function neighbours(
     prev: i > 0 ? list[i - 1] : null,
     next: i >= 0 && i < list.length - 1 ? list[i + 1] : null,
   };
-}
-
-export function searchIndex(
-  locale: Locale,
-  sections: DocSection[],
-): SearchEntry[] {
-  return sections.flatMap((s) =>
-    pagesOf(locale, s.id).map((p) => ({
-      href: docHref(locale, p),
-      title: p.title,
-      section: s.title[locale],
-      description: p.description,
-      headings: p.headings.map((h) => ({ id: h.id, text: h.text })),
-      text: plainText(p.body).slice(0, 6000),
-    })),
-  );
 }

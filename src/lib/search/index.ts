@@ -38,7 +38,7 @@ export async function search(rawQuery: string, locale: Locale, limitPerKind = 6)
   const v = searchVariants(q);
 
   try {
-    const [arts, exs, docs, cats, crs, qs, help] = await Promise.all([
+    const [arts, exs, docs, cats, crs, qs, help, guides] = await Promise.all([
       db
         .select({ id: articles.id, title: articles.title, excerpt: articles.excerpt, slug: articles.slug, section: sections.slug, category: categories.slug, lang: articles.locale })
         .from(articles)
@@ -86,9 +86,10 @@ export async function search(rawQuery: string, locale: Locale, limitPerKind = 6)
         .orderBy(desc(sql`${forumThreads.locale} = ${locale}`), desc(forumThreads.score), desc(forumThreads.lastActivityAt))
         .limit(limitPerKind),
       publishedHelp(locale).catch(() => []),
+      guidePages(locale).catch(() => []),
     ]);
     const helpHits = strong(rankHelp(q, help, limitPerKind));
-    const guideHits = strong(rankHelp(q, guidePages(locale), limitPerKind));
+    const guideHits = strong(rankHelp(q, guides, limitPerKind));
 
     const bn = locale === "bn";
     return [

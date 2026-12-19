@@ -1,6 +1,6 @@
 import { execFileSync } from "node:child_process";
 
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 import {
   canRead,
@@ -10,10 +10,12 @@ import {
   navFor,
   neighbours,
   searchDocs,
-  searchIndex,
   snippet,
 } from "./index";
 import { DOC_PAGES } from "./pages.generated";
+import { readDoc, searchIndex } from "./server";
+
+vi.mock("server-only", () => ({}));
 
 describe("docs content", () => {
   it("generated file matches content/docs", () => {
@@ -50,8 +52,10 @@ describe("docs content", () => {
     }
   });
 
-  it("links to other docs pages resolve", () => {
-    for (const p of DOC_PAGES) {
+  it("links to other docs pages resolve", async () => {
+    for (const meta of DOC_PAGES) {
+      const p = await readDoc(meta);
+      expect(p.body.length, `${p.locale}/${p.section}/${p.slug} body`).toBeGreaterThan(20);
       for (const m of p.body.matchAll(
         /\]\(\/docs\/(team\/)?([\w-]+)\/([\w-]+)(?:#[^)]*)?\)/g,
       )) {
@@ -107,15 +111,15 @@ describe("docs helpers", () => {
     expect(neighbours("en", page, "super_admin").next).toBeNull();
   });
 
-  it("search ranks titles first and finds Bangla", () => {
-    const idx = searchIndex(
+  it("search ranks titles first and finds Bangla", async () => {
+    const idx = await searchIndex(
       "bn",
       DOC_SECTIONS.filter((s) => !s.team),
     );
     expect(searchDocs(idx, "সার্টিফিকেট")[0].entry.href).toBe(
       "/bn/docs/learners/courses",
     );
-    const en = searchIndex("en", DOC_SECTIONS);
+    const en = await searchIndex("en", DOC_SECTIONS);
     expect(searchDocs(en, "csv import")[0].entry.href).toBe(
       "/en/docs/teachers/question-bank",
     );
@@ -123,6 +127,18 @@ describe("docs helpers", () => {
     expect(snippet("a long text about exams and more", "exams")).toContain(
       "exams",
     );
+  });
+});
+
+describe("docs bodies", () => {
+  it("team bodies never reach the public file, and the build's team list matches", async () => {
+    const { TEAM_SECTIONS } = await import("../../../scripts/docs/build.mjs");
+    expect([...TEAM_SECTIONS].sort()).toEqual(DOC_SECTIONS.filter((s) => s.team).map((s) => s.id).sort());
+    const { readFileSync } = await import("node:fs");
+    const pub = JSON.parse(readFileSync("public/_docs/bodies.json", "utf8")) as Record<string, string>;
+    const keys = Object.keys(pub);
+    expect(keys.length).toBeGreaterThan(10);
+    for (const k of keys) expect(TEAM_SECTIONS, k).not.toContain(k.split("/")[1]);
   });
 });
 

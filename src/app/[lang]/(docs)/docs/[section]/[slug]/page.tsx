@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
+import { readDoc } from "@/lib/docs/server";
 import { DocView } from "@/components/docs/doc-view";
 import { DOC_SECTIONS, getDoc, neighbours, pagesOf } from "@/lib/docs";
 import { isLocale, LOCALES } from "@/lib/i18n/config";
@@ -50,7 +51,7 @@ export default async function DocPageRoute({
   return (
     <DocView
       locale={lang}
-      page={d.page}
+      page={await readDoc(d.page)}
       fallback={d.fallback}
       prev={prev}
       next={next}
