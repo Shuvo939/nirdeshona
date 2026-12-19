@@ -32,7 +32,8 @@ On [Account](/account) you can change your name, photo, username, class and bio.
 
 Under **Security** on [Account](/account):
 
-- See where you're signed in and sign out of any device, or of all the others, with one tap.
+- See where you're signed in and sign out of any device, or of all the others, with one tap. It shows this device and a few recent ones first; tap "Show … more devices" for the rest.
+- The buttons at the top jump straight to Profile, About you, Devices, Password or Your data. Profile details you haven't filled in show as "+" buttons that open the edit form.
 - Change your password while signed in.
 - Add a guardian's details for a young learner.
 

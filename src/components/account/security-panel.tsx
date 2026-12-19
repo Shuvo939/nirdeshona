@@ -15,7 +15,9 @@ import { cn } from "@/lib/utils";
 type T = Dict["account"]["security"];
 type Reason = keyof T["reasons"];
 
-const box = "rounded-3xl border border-border bg-card p-5 shadow-soft sm:p-6";
+const box = "scroll-mt-24 rounded-3xl bg-card p-5 shadow-soft sm:p-6";
+/** Devices shown before "show all": this one and the most recent others. */
+const SHOWN = 4;
 
 export function SecurityPanel({
   t,
@@ -41,10 +43,12 @@ export function SecurityPanel({
   const [msg, setMsg] = useState<string | null>(null);
   const [pending, start] = useTransition();
   const others = devices.filter((d) => !d.current);
+  const [all, setAll] = useState(false);
+  const shown = all ? devices : [...devices.filter((d) => d.current), ...others].slice(0, SHOWN);
 
   return (
     <div id="security" className="flex scroll-mt-24 flex-col gap-5">
-      <section className={box}>
+      <section id="about" className={box}>
         <div className="flex items-start justify-between gap-3">
           <h2 className="flex items-center gap-2 text-lg font-semibold text-brand-deep">
             <span className="tint-violet grid size-9 shrink-0 place-items-center rounded-xl"><UserRound className="size-[18px]" /></span> {t.interestsTitle}
@@ -65,13 +69,13 @@ export function SecurityPanel({
         )}
       </section>
 
-      <section className={box}>
+      <section id="devices" className={box}>
         <h2 className="flex items-center gap-2 text-lg font-semibold text-brand-deep">
           <span className="tint-green grid size-9 shrink-0 place-items-center rounded-xl"><ShieldCheck className="size-[18px]" /></span> {t.title}
         </h2>
         <p className="mt-1 text-sm text-muted-foreground">{t.text}</p>
         <ul className="mt-4 flex flex-col divide-y divide-border">
-          {devices.map((d) => {
+          {shown.map((d) => {
             const Ico = /Android|iPhone/.test(d.device) ? Smartphone : Laptop;
             return (
               <li key={d.id} className="flex items-center gap-3 py-3">
@@ -106,6 +110,11 @@ export function SecurityPanel({
             );
           })}
         </ul>
+        {devices.length > shown.length && (
+          <button type="button" data-more-devices onClick={() => setAll(true)} className="mt-1 text-sm font-semibold underline underline-offset-2">
+            {t.moreDevices.replace("{n}", (devices.length - shown.length).toLocaleString(locale === "bn" ? "bn-BD" : "en-US"))}
+          </button>
+        )}
         {others.length > 0 ? (
           <button
             type="button"
@@ -130,7 +139,7 @@ export function SecurityPanel({
 
       {student && <GuardianForm t={t} initial={guardianEmail} />}
 
-      <section className={box}>
+      <section id="data" className={box}>
         <h2 className="flex items-center gap-2 text-lg font-semibold text-brand-deep">
           <span className="tint-teal grid size-9 shrink-0 place-items-center rounded-xl"><Download className="size-[18px]" /></span> {t.dataTitle}
         </h2>
@@ -148,7 +157,7 @@ export function SecurityPanel({
 function GuardianForm({ t, initial }: { t: T; initial: string }) {
   const [state, action, pending] = useActionState(saveGuardian, null);
   return (
-    <form action={action} className={box}>
+    <form id="guardian" action={action} className={box}>
       <h2 className="flex items-center gap-2 text-lg font-semibold text-brand-deep">
         <span className="tint-blue grid size-9 shrink-0 place-items-center rounded-xl"><Users className="size-[18px]" /></span> {t.guardianTitle}
       </h2>

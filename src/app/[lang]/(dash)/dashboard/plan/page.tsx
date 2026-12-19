@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { ArrowRight, Gem, Sparkles } from "lucide-react";
+import { ArrowRight, Check, Gem, Sparkles, X } from "lucide-react";
 import Link from "@/components/ui/link";
 import { notFound } from "next/navigation";
 
@@ -12,6 +12,10 @@ import { cn, href } from "@/lib/utils";
 
 export const metadata: Metadata = { robots: { index: false } };
 
+/**
+ * My plan: the plan and its validity, what it includes (on/off features such as ad-free), and how
+ * much of each counted feature is left — today's and this month's in their own groups.
+ */
 export default async function MyPlanPage({ params }: PageProps<"/[lang]/dashboard/plan">) {
   const { lang } = await params;
   if (!isLocale(lang)) notFound();
@@ -23,72 +27,95 @@ export default async function MyPlanPage({ params }: PageProps<"/[lang]/dashboar
   const { plan, sub, rows } = await entitlements(user.id);
   const name = plan ? (bn ? plan.nameBn : plan.nameEn) : L.free;
   const tag = sub ? (sub.source === "trial" ? L.trial : sub.source === "scholarship" ? L.scholarship : sub.source === "admin" ? L.granted : null) : null;
-  const per = { day: L.today, month: L.month, total: L.total };
   const live = rows.filter((r) => FEATURES[r.feature].live || r.credits > 0);
+  // "total" features are switches (ad-free): on when the plan gives any amount, or no limit at all.
+  const flags = live.filter((r) => FEATURES[r.feature].period === "total");
+  const groups = (["day", "month"] as const).map((period) => ({ period, rows: live.filter((r) => FEATURES[r.feature].period === period) })).filter((g) => g.rows.length);
 
   return (
     <>
-      <PageHero title={L.title} text={L.text} crumbs={[{ label: t.nav.dashboard, href: href(lang, "/dashboard") }, { label: L.title }]} />
-      <div className="mx-auto grid max-w-5xl gap-4 px-4 pb-8 lg:grid-cols-[20rem_minmax(0,1fr)] lg:items-start">
-        <div className="flex flex-col gap-4">
-          <section className="hero-pattern overflow-hidden rounded-3xl p-5 text-white sm:p-6">
-            <p className="text-sm text-white/70">{L.current}</p>
-            <div className="mt-1 flex flex-wrap items-center gap-2">
-              <Gem className="size-6" />
-              <h2 className="text-2xl font-bold">{name}</h2>
-              {tag && <span className="rounded-full bg-white/15 px-2.5 py-0.5 text-xs font-semibold">{tag}</span>}
+      <PageHero title={L.title} text={L.text} crumbs={[{ label: t.nav.dashboard, href: href(lang, "/dashboard") }, { label: L.title }]} compact />
+      <div className="mx-auto flex max-w-5xl flex-col gap-5 px-4 pb-8">
+        <section className="hero-pattern overflow-hidden rounded-3xl p-5 text-white sm:p-6" data-plan-hero>
+          <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+            <div className="min-w-0">
+              <p className="text-sm text-white/70">{L.current}</p>
+              <div className="mt-1 flex flex-wrap items-center gap-2">
+                <Gem className="size-6" />
+                <h2 className="font-display text-3xl font-bold">{name}</h2>
+                {tag && <span className="rounded-full bg-white/15 px-2.5 py-0.5 text-xs font-semibold">{tag}</span>}
+              </div>
+              <p className="mt-2 text-sm text-white/75">
+                {sub?.endsAt ? L.until.replace("{d}", formatDate(sub.endsAt, lang)) : sub ? L.noEnd : ((bn ? plan?.descriptionBn : plan?.descriptionEn) ?? "")}
+              </p>
             </div>
-            <p className="mt-2 text-sm text-white/75">{sub?.endsAt ? L.until.replace("{d}", formatDate(sub.endsAt, lang)) : sub ? L.noEnd : (bn ? plan?.descriptionBn : plan?.descriptionEn) ?? ""}</p>
-          </section>
-          <Link href={href(lang, "/pricing")} className="flex items-center justify-between gap-3 rounded-3xl bg-card p-5 font-semibold shadow-soft transition hover:shadow-hover">
-            <span className="flex items-center gap-2">
-              <Sparkles className="size-5" /> {L.seeAll}
-            </span>
-            <ArrowRight className="size-5" />
-          </Link>
-
-          <p className="flex items-start gap-2.5 rounded-2xl bg-muted px-4 py-3 text-sm leading-relaxed">
-            <Sparkles className="mt-0.5 size-4 shrink-0" />
-            <span>
-              {L.soon}{" "}
-              <Link href={href(lang, "/contact")} className="font-semibold underline">
-                {L.contact}
-              </Link>
-            </span>
-          </p>
-        </div>
-        <section className="rounded-3xl bg-card p-5 shadow-soft sm:p-6">
-          <h2 className="text-lg font-bold">{L.usage}</h2>
-          <ul className="mt-4 flex flex-col gap-4">
-            {live.map((r) => {
-              const f = FEATURES[r.feature];
-              const pct = r.limit ? Math.min(100, Math.round((r.used / r.limit) * 100)) : 0;
-              const out = r.remaining === 0;
-              return (
-                <li key={r.feature}>
-                  <div className="flex items-baseline justify-between gap-3">
-                    <span className="font-semibold">{bn ? f.bn : f.en}</span>
-                    <span className={cn("shrink-0 text-sm tabular-nums", out ? "font-semibold text-danger" : "text-muted-foreground")}>
-                      {r.limit === null
-                        ? L.unlimited
-                        : `${L.of.replace("{used}", n(r.used)).replace("{limit}", n(r.limit))} ${per[f.period]}`}
-                    </span>
-                  </div>
-                  {r.limit !== null && r.limit > 0 && (
-                    <div className="mt-2 h-2 overflow-hidden rounded-full bg-muted">
-                      <div className={cn("h-full rounded-full transition-all", out ? "bg-danger" : pct > 80 ? "bg-warning" : "bg-foreground")} style={{ width: `${pct}%` }} />
-                    </div>
-                  )}
-                  <p className="mt-1.5 text-xs text-muted-foreground">
-                    {r.remaining === null ? "" : out ? L.none : L.left.replace("{n}", n(r.remaining))}
-                    {r.credits > 0 && ` · ${L.credits.replace("{n}", n(r.credits))}`}
-                  </p>
-                </li>
-              );
-            })}
-          </ul>
-          <p className="mt-4 text-xs text-muted-foreground">{L.resets}</p>
+            <Link href={href(lang, "/pricing")} className="inline-flex h-11 shrink-0 items-center justify-center gap-2 rounded-full bg-white px-5 text-sm font-semibold text-black">
+              <Sparkles className="size-4" /> {L.seeAll} <ArrowRight className="size-4" />
+            </Link>
+          </div>
+          {flags.length > 0 && (
+            <ul className="mt-4 flex flex-wrap gap-2 border-t border-white/10 pt-4" aria-label={L.inPlan}>
+              {flags.map((r) => {
+                const on = r.limit === null || r.limit > 0 || r.credits > 0;
+                const f = FEATURES[r.feature];
+                return (
+                  <li
+                    key={r.feature}
+                    data-flag={r.feature}
+                    className={cn("inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold", on ? "bg-white/15" : "bg-white/5 text-white/60")}
+                  >
+                    {on ? <Check className="size-3.5" /> : <X className="size-3.5" />}
+                    {bn ? f.bn : f.en}
+                    <span className="sr-only">: {on ? L.yes : L.no}</span>
+                  </li>
+                );
+              })}
+            </ul>
+          )}
         </section>
+
+        {groups.map((g) => (
+          <section key={g.period} className="rounded-3xl bg-card p-5 shadow-soft sm:p-6" data-usage={g.period}>
+            <div className="flex flex-wrap items-baseline justify-between gap-2">
+              <h2 className="text-lg font-bold">{g.period === "day" ? L.dayUse : L.monthUse}</h2>
+              <p className="text-xs text-muted-foreground">{g.period === "day" ? L.resets : L.resetsMonth}</p>
+            </div>
+            <ul className="mt-4 grid grid-cols-2 gap-2.5 sm:gap-3 lg:grid-cols-3">
+              {g.rows.map((r) => {
+                const f = FEATURES[r.feature];
+                const pct = r.limit ? Math.min(100, Math.round((r.used / r.limit) * 100)) : 0;
+                const out = r.remaining === 0;
+                return (
+                  <li key={r.feature} className="min-w-0 rounded-2xl bg-muted/60 p-3.5 sm:p-4">
+                    <p className="line-clamp-2 text-sm font-semibold leading-snug">{bn ? f.bn : f.en}</p>
+                    <p className={cn("mt-1.5 text-lg font-bold leading-tight tabular-nums", out && "text-danger")}>
+                      {r.remaining === null ? L.unlimited : out ? (g.period === "day" ? L.usedUp : L.usedUpMonth) : L.leftShort.replace("{n}", n(r.remaining))}
+                    </p>
+                    {r.limit !== null && r.limit > 0 && (
+                      <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-background" role="progressbar" aria-valuenow={r.used} aria-valuemin={0} aria-valuemax={r.limit}>
+                        <div className={cn("h-full rounded-full", out ? "bg-danger" : pct > 80 ? "bg-warning" : "bg-foreground")} style={{ width: `${pct}%` }} />
+                      </div>
+                    )}
+                    <p className="mt-1.5 text-xs text-muted-foreground tabular-nums">
+                      {r.limit !== null && L.of.replace("{used}", n(r.used)).replace("{limit}", n(r.limit))}
+                      {r.credits > 0 && `${r.limit !== null ? " · " : ""}${L.credits.replace("{n}", n(r.credits))}`}
+                    </p>
+                  </li>
+                );
+              })}
+            </ul>
+          </section>
+        ))}
+
+        <p className="flex items-start gap-2.5 rounded-2xl bg-muted px-4 py-3 text-sm leading-relaxed">
+          <Sparkles className="mt-0.5 size-4 shrink-0" />
+          <span>
+            <span className="font-semibold">{L.upgrade}</span> {L.soon}{" "}
+            <Link href={href(lang, "/contact")} className="font-semibold underline">
+              {L.contact}
+            </Link>
+          </span>
+        </p>
       </div>
     </>
   );
