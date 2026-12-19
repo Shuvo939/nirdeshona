@@ -139,7 +139,7 @@ export function arrange<T extends string>(defaults: readonly T[], pref: { order:
 
 /** Where "start page" sends someone after signing in. */
 export function startPath(p: Prefs["startPage"]): string {
-  return { home: "", dashboard: "/dashboard", exams: "/exams", study: "/study", feed: "/community", courses: "/dashboard/courses" }[p];
+  return { home: "", dashboard: "/dashboard", exams: "/exams", study: "/dashboard/review", feed: "/community", courses: "/dashboard/courses" }[p];
 }
 
 /** What the browser keeps for display before the account loads (applied by the head script). */

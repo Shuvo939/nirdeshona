@@ -13,6 +13,7 @@ Once signed in, the [dashboard](/dashboard) is your own space. Open it from the 
 |---|---|
 | [Results](/dashboard/results) | Every exam you've taken, with marks, rank and detailed answers |
 | [My courses](/dashboard/courses) | Courses you're enrolled in and how far you've got |
+| [Revision](/dashboard/review) | Revising wrong and saved questions: due now, the next 7 days, progress by subject |
 | [Certificates](/dashboard/certificates) | All your certificates, to download as PDF or image |
 | [Notes](/dashboard/notes) | Notes you've written on course lessons |
 | [Points](/dashboard/points) | Points, level and badges |

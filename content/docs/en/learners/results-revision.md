@@ -29,11 +29,13 @@ Tap **Save** beside any question in a result. All saved questions: [Saved questi
 
 ## Revision
 
-Questions you got wrong and ones you saved go to [Revision](/study/review). They come back at growing intervals:
+Questions you got wrong and ones you saved go to [Revision](/dashboard/review). They come back at growing intervals:
 
 1. Miss one and it comes back soon.
 2. Get it right and the next time is later.
 3. So what's hard gets the most practice, and it sticks.
+
+The revision page shows how many are due now; start with 5, 10 or 20, or one subject only. It also shows how many come back in the next 7 days, how many are mastered in each subject, which questions keep going wrong and the last 4 weeks.
 
 ## Question of the day and streaks
 

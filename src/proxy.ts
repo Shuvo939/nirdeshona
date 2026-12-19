@@ -34,6 +34,12 @@ export function proxy(request: NextRequest) {
         return NextResponse.redirect(to, 307);
       }
     }
+    // Revision lives in the dashboard: the old session address goes to the new one (query kept).
+    if (/^\/(?:bn|en)\/study\/review\/?$/.test(pathname)) {
+      const to = request.nextUrl.clone();
+      to.pathname = `/${first}/dashboard/review/session`;
+      return NextResponse.redirect(to, 308);
+    }
     // Saved questions live in the dashboard's Saved page now (one place, with tabs).
     if (/^\/(?:bn|en)\/exams\/saved\/?$/.test(pathname)) {
       const to = request.nextUrl.clone();
