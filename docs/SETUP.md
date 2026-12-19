@@ -23,7 +23,7 @@ What Claude can't do: anything that needs your accounts or secrets.
 
 Already done by Claude:
 - Neon project **Nirdeshona** (Singapore): new database **`nirdeshona`** created, migration `0000_init` applied,
-  base structure seeded (6 sections + categories, 7 levels × 6 subjects). The old Payload tables in `neondb` were left untouched.
+  base structure seeded (6 sections + categories, 7 levels × 6 subjects). The old Payload database `neondb` and the branches `development`, `dev-local` and `e2e-slots` were deleted on 19 Dec 2026; only `production` → `nirdeshona` remains.
 
 - R2 buckets **nirdeshona-media**, **nirdeshona-private**, **nirdeshona-next-cache** created in the Nirdeshona
   Cloudflare account (haque.du939). Uploads go through the Worker's bindings, so no bucket CORS is needed.

@@ -22,7 +22,7 @@ Section 1 below is the 6 Dec picture. Since then (PR #50–#109):
 |---|---|---|---|
 | 7.5 Scale foundation | **Done** (live exams on DOs, counters, staging + load test tooling) | #52–#56 | 20,000 combined test (Step 23) |
 | 8 Blog & writing | **Done** | #59, #60, #70–#75 | Facebook republish flow is manual |
-| 9 Points, badges, e-mail | **Done**; web push **done** | #78, #105, #106 | SPF / DKIM / DMARC DNS (Shuvo) |
+| 9 Points, badges, e-mail | **Done**; web push **done** | #78, #105, #106 | DKIM + SPF verified in Resend (19 Dec 2026); DMARC is `p=none` with reports to the old Brevo address — point reports at Cloudflare DMARC Management, then move to `p=quarantine` (Shuvo, DNS) |
 | 10 Plans & entitlements | **Done** (+ pricing page, self-serve trial) | #84, #85, #94 | Payments (Step 19) |
 | 11 Forum, groups, FAQ | **Done** (community shell, groups, moderation hub) | #86, #93 | — |
 | 12 Study hub | **Done** (spaced repetition, question of the day, study planner: weekly routine with ticks, auto-build, goal countdown, exam routine, .ics calendar) | #87, study-planner | — |
