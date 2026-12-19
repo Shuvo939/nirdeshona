@@ -9,6 +9,7 @@ import { requireUser } from "@/lib/auth/session";
 import { customQuizOptions } from "@/lib/exam/custom";
 import { isLocale } from "@/lib/i18n/config";
 import { getDict } from "@/lib/i18n/dict";
+import { myClass } from "@/lib/prefs";
 import { href } from "@/lib/utils";
 
 export const metadata: Metadata = { robots: { index: false } };
@@ -21,7 +22,7 @@ export default async function PracticeBuilder({ params, searchParams }: PageProp
   const user = await requireUser(lang, `/${lang}/exams/practice`);
   const t = getDict(lang);
   const bn = lang === "bn";
-  const opts = await customQuizOptions(lang, user.id).catch(() => []);
+  const [opts, mine] = await Promise.all([customQuizOptions(lang, user.id).catch(() => []), myClass(user.id).catch(() => null)]);
   return (
     <>
       <PageHero
@@ -40,6 +41,7 @@ export default async function PracticeBuilder({ params, searchParams }: PageProp
           t={t.exams}
           q={t.quiz}
           initial={{ subject: one(sp.subject), chapter: one(sp.chapter) }}
+          mine={mine}
           rows={opts.map((o) => ({
             ...o,
             levelName: bn ? o.levelBn : (o.levelEn ?? o.levelBn),

@@ -310,7 +310,7 @@ export default async function MemberHome(props: PageProps<"/[lang]/me">) {
         {(
           [
             [<Shuffle key="q" className="size-4" />, H.quiz, "/exams/practice"],
-            [<Bookmark key="s" className="size-4" />, H.saved, "/exams/saved"],
+            [<Bookmark key="s" className="size-4" />, H.saved, "/dashboard/saved?tab=questions"],
             [<ChartNoAxesColumn key="r" className="size-4" />, H.results, "/dashboard/results"],
           ] as const
         ).map(([icon, label, to]) => (

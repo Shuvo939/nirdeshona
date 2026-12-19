@@ -44,7 +44,7 @@ export default async function StudyHub({ params }: PageProps<"/[lang]/study">) {
     { href: "/study/coach", icon: Target, title: s.coach.title, text: s.coach.hubText },
     { href: "/study/planner", icon: CalendarCheck, title: s.planner.title, text: s.planner.hubText },
     { href: "/exams/practice", icon: Shuffle, title: s.practice, text: s.practiceText },
-    { href: "/exams/saved", icon: Bookmark, title: s.saved, text: s.savedText },
+    { href: "/dashboard/saved?tab=questions", icon: Bookmark, title: s.saved, text: s.savedText },
     { href: "/dashboard/results", icon: ChartNoAxesColumn, title: s.results, text: s.resultsText },
   ];
 

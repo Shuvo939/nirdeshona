@@ -25,7 +25,7 @@ Answers the AI isn't sure about go to a teacher automatically. If a teacher chan
 
 ## Saving questions
 
-Tap **Save** beside any question in a result. All saved questions: [Saved questions](/exams/saved) — build a quiz from them in one tap.
+Tap **Save** beside any question in a result. All saved questions: [Saved questions](/dashboard/saved?tab=questions) — build a quiz from them in one tap.
 
 ## Revision
 

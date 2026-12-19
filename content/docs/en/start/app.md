@@ -18,7 +18,7 @@ It then opens from your home screen like any other app.
 
 On any article or course lesson, tap the **cloud button** (next to Aa). The page is kept on your phone and opens later even without internet.
 
-- See or remove kept pages: [Dashboard → Saved](/dashboard/saved).
+- See or remove kept pages: [Dashboard → Saved](/dashboard/saved?tab=offline).
 - Signing out removes offline copies, so someone else using the phone can't see your things.
 - Videos don't play offline.
 

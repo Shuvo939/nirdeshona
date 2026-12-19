@@ -50,7 +50,7 @@ export function ExamQuickTiles({ locale, labels: L }: { locale: Locale; labels: 
           <span className="block truncate text-xs opacity-75">{L.quizText}</span>
         </span>
       </Link>
-      <Link href={href(locale, user ? "/exams/saved" : "/login")} className={tile}>
+      <Link href={href(locale, user ? "/dashboard/saved?tab=questions" : "/login")} className={tile}>
         <span className={cn(icon, "bg-accent-soft text-accent")}>
           <Bookmark className="size-[18px]" />
         </span>

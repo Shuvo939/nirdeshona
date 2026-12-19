@@ -67,7 +67,7 @@ export const SHORTCUT_DEST: Record<ShortcutKey, Dest> = {
   results: { to: "/dashboard/results", icon: ChartNoAxesColumn },
   certificates: { to: "/dashboard/certificates", icon: Award },
   saved: { to: "/dashboard/saved", icon: Bookmark },
-  savedQ: { to: "/exams/saved", icon: BookMarked },
+  savedQ: { to: "/dashboard/saved?tab=questions", icon: BookMarked },
   notes: { to: "/dashboard/notes", icon: NotebookPen },
   points: { to: "/dashboard/points", icon: Trophy },
   leaderboard: { to: "/leaderboard", icon: Trophy },

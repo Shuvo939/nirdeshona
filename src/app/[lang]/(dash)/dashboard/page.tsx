@@ -106,7 +106,7 @@ export default async function Dashboard({ params }: PageProps<"/[lang]/dashboard
     [ClipboardCheck, D.actions.exam, "/exams", "tint-violet"],
     [Shuffle, D.actions.practice, "/exams/practice", "tint-blue"],
     [GraduationCap, D.actions.courses, "/courses", "tint-green"],
-    [Bookmark, D.actions.savedQ, "/exams/saved", "tint-amber"],
+    [Bookmark, D.actions.savedQ, "/dashboard/saved?tab=questions", "tint-amber"],
     [ShieldCheck, D.actions.security, "/account#security", "tint-teal"],
     [LifeBuoy, D.actions.help, "/help", "tint-rose"],
   ] as const;
@@ -293,7 +293,7 @@ export default async function Dashboard({ params }: PageProps<"/[lang]/dashboard
                 <Link href={href(locale, "/exams/practice")} className="inline-flex items-center gap-1.5 rounded-full bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground">
                   <Shuffle className="size-4" /> {t.exams.buildQuiz}
                 </Link>
-                <Link href={href(locale, "/exams/saved")} className="inline-flex items-center gap-1.5 rounded-full border border-border px-4 py-2 text-sm font-semibold">
+                <Link href={href(locale, "/dashboard/saved?tab=questions")} className="inline-flex items-center gap-1.5 rounded-full border border-border px-4 py-2 text-sm font-semibold">
                   <Bookmark className="size-4" /> {t.exams.savedQuestions}
                 </Link>
               </div>

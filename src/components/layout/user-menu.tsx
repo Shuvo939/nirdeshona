@@ -102,7 +102,7 @@ export function UserMenu({ user, locale, labels }: { user: Me; locale: string; l
       label: M.tabLearn,
       rows: [
         { href: `${base}/exams/practice`, icon: Shuffle, label: M.practice },
-        { href: `${base}/exams/saved`, icon: BookmarkCheck, label: M.savedQ },
+        { href: `${base}/dashboard/saved?tab=questions`, icon: BookmarkCheck, label: M.savedQ },
         { href: `${base}/dashboard/notes`, icon: NotebookPen, label: M.notes },
         { href: `${base}/dashboard/certificates`, icon: Award, label: M.certificates },
         { href: `${base}/institutions`, icon: Building2, label: M.institutions },

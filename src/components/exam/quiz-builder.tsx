@@ -4,6 +4,8 @@ import { Bookmark, Check, Clock, Dumbbell, Layers, Loader2, RotateCcw, Shuffle, 
 import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
 
+import Link from "@/components/ui/link";
+import { defaultLevelId, splitByGroup, type MinePick } from "@/lib/exam/quiz-defaults";
 import { formatNumber, type Locale } from "@/lib/i18n/config";
 import type { Dict } from "@/lib/i18n/dict";
 import { cn } from "@/lib/utils";
@@ -12,6 +14,9 @@ import { PracticeRunner, type PracticeQ } from "./practice-runner";
 
 export type QuizRow = {
   levelId: string;
+  levelSlug: string;
+  parentSlug: string | null;
+  subjectSlug: string;
   levelName: string;
   subjectId: string;
   subjectName: string;
@@ -62,6 +67,7 @@ export function QuizBuilder({
   t,
   q,
   initial,
+  mine,
 }: {
   rows: QuizRow[];
   locale: Locale;
@@ -69,23 +75,29 @@ export function QuizBuilder({
   q: Dict["quiz"];
   /** Start on this subject / chapter (links from the performance coach: ?subject=&chapter=). */
   initial?: { subject?: string; chapter?: string };
+  /** The member's class and group (their setup at /welcome): opens on their class, their group's subjects first. */
+  mine?: MinePick | null;
 }) {
   const router = useRouter();
   const n = (v: number) => formatNumber(v, locale);
 
   const levels = useMemo(() => {
-    const m = new Map<string, { id: string; name: string; n: number }>();
+    const m = new Map<string, { id: string; slug: string; name: string; n: number }>();
     for (const r of rows) {
-      const cur = m.get(r.levelId) ?? { id: r.levelId, name: r.levelName, n: 0 };
+      const cur = m.get(r.levelId) ?? { id: r.levelId, slug: r.levelSlug, name: r.levelName, n: 0 };
       cur.n += r.n;
       m.set(r.levelId, cur);
     }
-    return [...m.values()];
-  }, [rows]);
+    const list = [...m.values()];
+    const own = defaultLevelId(rows, mine);
+    return own ? [...list.filter((l) => l.id === own), ...list.filter((l) => l.id !== own)] : list;
+  }, [rows, mine]);
+  const mineLevel = useMemo(() => defaultLevelId(rows, mine), [rows, mine]);
 
   const [source, setSource] = useState<Source>("all");
   const startRow = initial?.subject ? rows.find((r) => r.subjectId === initial.subject && (!initial.chapter || r.chapterId === initial.chapter)) : undefined;
-  const [level, setLevel] = useState<string>(startRow?.levelId ?? levels[0]?.id ?? "");
+  const [level, setLevel] = useState<string>(startRow?.levelId ?? mineLevel ?? levels[0]?.id ?? "");
+  const [allSubjects, setAllSubjects] = useState(false);
   const [subjects, setSubjects] = useState<string[]>(startRow ? [startRow.subjectId] : []);
   const [chapters, setChapters] = useState<string[]>(startRow?.chapterId && initial?.chapter ? [startRow.chapterId] : []);
   const [types, setTypes] = useState<string[]>([]);
@@ -104,14 +116,18 @@ export function QuizBuilder({
   const pick = (r: QuizRow) => (source === "all" ? r.n : r[source]);
   const inLevel = rows.filter((r) => r.levelId === level);
   const subjectList = (() => {
-    const m = new Map<string, { id: string; name: string; n: number }>();
+    const m = new Map<string, { id: string; slug: string; name: string; n: number }>();
     for (const r of inLevel) {
-      const cur = m.get(r.subjectId) ?? { id: r.subjectId, name: r.subjectName, n: 0 };
+      const cur = m.get(r.subjectId) ?? { id: r.subjectId, slug: r.subjectSlug, name: r.subjectName, n: 0 };
       cur.n += pick(r);
       m.set(r.subjectId, cur);
     }
     return [...m.values()];
   })();
+  // Only on the member's own class: their group's subjects first, the others behind one chip.
+  const grouped = level === mineLevel ? splitByGroup(subjectList, mine?.group, levels.find((l) => l.id === level)?.slug) : { mine: subjectList, other: [] };
+  const shownSubjects = allSubjects ? [...grouped.mine, ...grouped.other] : [...grouped.mine, ...grouped.other.filter((s) => subjects.includes(s.id))];
+  const hiddenCount = grouped.other.filter((s) => !subjects.includes(s.id)).length;
   const chapterList = (() => {
     if (subjects.length !== 1) return [];
     const m = new Map<string, { id: string; name: string; n: number }>();
@@ -323,10 +339,23 @@ export function QuizBuilder({
         </Section>
 
         <Section title={t.quizLevel}>
+          {mineLevel && (
+            <p className="-mt-1.5 mb-2.5 text-xs text-muted-foreground">
+              {q.forYou}{" "}
+              <Link href={`/${locale}/welcome`} className="font-semibold text-foreground underline underline-offset-2">
+                {q.changeClass}
+              </Link>
+            </p>
+          )}
           <div className="flex flex-wrap gap-2">
             {levels.map((l) => (
               <button key={l.id} type="button" onClick={() => (setLevel(l.id), setSubjects([]), setChapters([]))} className={chip(level === l.id)}>
                 {l.name} <span className={muted(level === l.id)}>{n(l.n)}</span>
+                {l.id === mineLevel && (
+                  <span data-mine className={cn("rounded-full px-1.5 py-px text-[0.7rem] font-semibold", level === l.id ? "bg-background/20" : "bg-muted text-muted-foreground")}>
+                    {q.mineLevel}
+                  </span>
+                )}
               </button>
             ))}
           </div>
@@ -338,12 +367,22 @@ export function QuizBuilder({
               <button type="button" onClick={() => (setSubjects([]), setChapters([]))} className={chip(subjects.length === 0)}>
                 {q.any}
               </button>
-              {subjectList.map((s) => (
+              {shownSubjects.map((s) => (
                 <button key={s.id} type="button" onClick={() => (setSubjects(toggle(subjects, s.id)), setChapters([]))} className={chip(subjects.includes(s.id), !s.n)}>
                   {subjects.includes(s.id) && <Check className="size-3.5" />}
                   {s.name} <span className={muted(subjects.includes(s.id))}>{n(s.n)}</span>
                 </button>
               ))}
+              {grouped.other.length > 0 && (
+                <button
+                  type="button"
+                  data-more-subjects
+                  onClick={() => setAllSubjects((v) => !v)}
+                  className="inline-flex items-center gap-1.5 rounded-full border border-dashed border-border px-3.5 py-2 text-sm font-medium text-muted-foreground"
+                >
+                  {allSubjects ? q.fewerSubjects : `${q.moreSubjects} (${n(hiddenCount)})`}
+                </button>
+              )}
             </div>
           </Section>
         )}
