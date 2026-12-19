@@ -2654,6 +2654,7 @@ const bn = {
     empty: "স্টুডিও তাদের জন্য, যারা কিছু বানান: শিক্ষক, লেখক আর টিউটর। নিচের যেকোনো ভূমিকার জন্য আবেদন করুন।",
     openConsole: "অ্যাডমিন কনসোল",
     q: {
+      notYours: "এটা আপনার বানানো প্রশ্ন নয়, তাই বদলানো যাবে না।",
       myQuestions: "আমার প্রশ্ন",
       myText: "আপনার লেখা প্রশ্ন। পরীক্ষায় যোগ করতে পরীক্ষার “প্রশ্ন” ট্যাবে যান।",
       newQ: "নতুন প্রশ্ন",
@@ -6231,6 +6232,7 @@ const en: Dict = {
     empty: "Studio is for people who make things: teachers, writers and tutors. Apply for any of the roles below.",
     openConsole: "Admin console",
     q: {
+      notYours: "This question isn't yours, so it can't be changed.",
       myQuestions: "My questions",
       myText: "Questions you wrote. To use them, open an exam's Questions tab.",
       newQ: "New question",

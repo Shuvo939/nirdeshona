@@ -20,6 +20,9 @@ export const ACCOUNTS = {
 
 /** Draft exams owned by each instructor, for the permission tests (e2e/permissions.spec.ts). */
 export const OWN_EXAMS = { teacherA: "e2e-own-a", teacherB: "e2e-own-b" } as const;
+/** And a draft course and a draft question each (found by these, see global setup). */
+export const OWN_COURSES = { teacherA: "e2e-own-course-a", teacherB: "e2e-own-course-b" } as const;
+export const OWN_QUESTIONS = { teacherA: "E2E A: which river flows past Dhaka city?", teacherB: "E2E B: কোন গ্রহকে লাল গ্রহ বলা হয়?" } as const;
 
 export const authFile = (who: keyof typeof ACCOUNTS) => `e2e/.auth/${who}.json`;
 
@@ -63,6 +66,25 @@ export default async function globalSetup() {
           'id', gen_random_uuid(), 'slug', ${OWN_EXAMS[who]}::text, 'title', ${`E2E exam of ${who}`}::text, 'mode', 'practice', 'status', 'draft',
           'competition', false, 'guest_access', false, 'created_by', ${ACCOUNTS[who].id}::text))).*
         from exams e where e.slug = 'ssc-demo-practice'`;
+      // A draft course (no modules) and a draft written question, copied from the seeded content.
+      await sql`delete from courses where slug = ${OWN_COURSES[who]}`;
+      await sql`
+        insert into courses select (jsonb_populate_record(null::courses, to_jsonb(c) || jsonb_build_object(
+          'id', gen_random_uuid(), 'slug', ${OWN_COURSES[who]}::text, 'title', ${`E2E course of ${who}`}::text, 'status', 'draft',
+          'featured', false, 'created_by', ${ACCOUNTS[who].id}::text, 'instructor_id', null))).*
+        from (select * from courses order by created_at limit 1) c`;
+      await sql`delete from questions where stem = ${OWN_QUESTIONS[who]}`;
+      const [tpl] = await sql<{ id: string }[]>`
+        select id from questions where parent_id is null and type = 'mcq_single' and exists (select 1 from question_options o where o.question_id = questions.id and o.is_correct) order by created_at limit 1`;
+      const [q] = await sql<{ id: string }[]>`
+        insert into questions select (jsonb_populate_record(null::questions, to_jsonb(q) || jsonb_build_object(
+          'id', gen_random_uuid(), 'stem', ${OWN_QUESTIONS[who]}::text, 'status', 'draft', 'text_hash', null,
+          'created_by', ${ACCOUNTS[who].id}::text, 'updated_at', now() - interval '1 day'))).*
+        from questions q where q.id = ${tpl.id} returning id`;
+      await sql`
+        insert into question_options select (jsonb_populate_record(null::question_options, to_jsonb(o) || jsonb_build_object(
+          'id', gen_random_uuid(), 'question_id', ${q.id}::text))).*
+        from question_options o where o.question_id = ${tpl.id}`;
     }
 
     // The demo practice exam doubles as the embeddable quiz (guest access on).

@@ -149,7 +149,11 @@ export function StudioQuestionForm({ L, levels, initial, base, canPublish }: { L
         setMsg({ ok: true, text: L.saved });
         if (!q.id) router.push(`${base}/${r.id}`);
         else router.refresh();
-      } else setMsg({ ok: false, text: Object.keys(fe).length ? L.fix : r?.error && /role/i.test(r.error) ? r.error : L.fix });
+      } else
+        setMsg({
+          ok: false,
+          text: Object.keys(fe).length ? L.fix : r?.error && /own work/i.test(r.error) ? L.notYours : r?.error && /role/i.test(r.error) ? r.error : L.fix,
+        });
     });
 
   const opt = (i: number, o: Partial<Option>) => set("options", q.options.map((x, j) => (j === i ? { ...x, ...o } : q.type !== "mcq_multi" && o.isCorrect ? { ...x, isCorrect: false } : x)));
