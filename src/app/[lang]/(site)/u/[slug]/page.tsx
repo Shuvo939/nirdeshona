@@ -21,7 +21,7 @@ import { currentStreak, getPublicProfile, profileActivity, profileCertificates, 
 import { awardedBadges, pointsOf } from "@/lib/points";
 import { ruleBadges, type RuleBadge } from "@/lib/points/badges";
 import { badgeRules, getSettings } from "@/lib/settings";
-import { levelOf } from "@/lib/points/rules";
+import { groupTotals, levelOf, POINT_GROUPS } from "@/lib/points/rules";
 import { profileHref } from "@/lib/profile/link";
 import { cn, href } from "@/lib/utils";
 import { JsonLd } from "@/components/seo/json-ld";
@@ -102,6 +102,12 @@ export default async function PublicProfilePage({ params }: PageProps<"/[lang]/u
   };
   const badges: { label: string; icon: ReactNode; tone: string }[] = [
     { label: `${t.points.level.replace("{n}", n(level.level))} · ${level.name[locale]}`, icon: <Trophy className="size-4" />, tone: "border-border bg-card" },
+    // What the points are for: learning, helping, creating (only the parts with points).
+    ...(points
+      ? POINT_GROUPS.map((g) => [g, groupTotals(points.counts, points.weights)[g]] as const)
+          .filter(([, v]) => v > 0)
+          .map(([g, v]) => ({ label: `${t.points.groups[g]} ${n(v)}`, icon: <Trophy className="size-4 opacity-60" />, tone: "border-border bg-card" }))
+      : []),
     ...ruleBadges(p.role, stats, badgeRules(await getSettings())).map((k) => ({ label: P.badges[k], ...look[k] })),
     ...awarded.map((b) => ({ label: locale === "en" ? b.labelEn : b.labelBn, icon: <Medal className="size-4" />, tone: "border-warning/30 bg-accent-soft text-warning" })),
   ];

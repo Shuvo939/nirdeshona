@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { ArrowBigUp, Award, BadgeCheck, BookOpen, ClipboardCheck, GraduationCap, Heart, Medal, MessageCircleQuestion, MessageSquare, PenLine, Puzzle, ThumbsUp, TrendingUp, Trophy } from "lucide-react";
+import { ArrowBigUp, Award, BadgeCheck, BookOpen, CalendarCheck, ClipboardCheck, FileQuestion, GraduationCap, HandHeart, Heart, Lightbulb, Medal, MessageCircleQuestion, PenLine, Puzzle, Repeat, Sparkles, Star, ThumbsUp, TrendingUp, Trophy } from "lucide-react";
 import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
 
@@ -13,25 +13,35 @@ import { getDict } from "@/lib/i18n/dict";
 import { awardedBadges, pointsOf } from "@/lib/points";
 import { ruleBadges } from "@/lib/points/badges";
 import { badgeRules, getSettings } from "@/lib/settings";
-import { LEVELS, levelOf, POINT_SOURCES, type PointSource } from "@/lib/points/rules";
+import { GROUP_OF, groupTotals, LEVELS, levelOf, POINT_GROUPS, POINT_SOURCES, type PointGroup, type PointSource } from "@/lib/points/rules";
 import { profileStats } from "@/lib/profile";
 import { cn, href } from "@/lib/utils";
 
 export const metadata: Metadata = { robots: { index: false } };
 
 const ICON: Record<PointSource, ReactNode> = {
-  comment: <MessageSquare className="size-4" />,
-  reaction: <Heart className="size-4" />,
+  exam: <ClipboardCheck className="size-4" />,
+  topscore: <Star className="size-4" />,
   lesson: <BookOpen className="size-4" />,
   course: <GraduationCap className="size-4" />,
-  exam: <ClipboardCheck className="size-4" />,
   exercise: <Puzzle className="size-4" />,
-  helpful: <ThumbsUp className="size-4" />,
-  article: <PenLine className="size-4" />,
+  mastered: <Repeat className="size-4" />,
+  goal: <CalendarCheck className="size-4" />,
   answer: <MessageCircleQuestion className="size-4" />,
   accepted: <BadgeCheck className="size-4" />,
   vote: <ArrowBigUp className="size-4" />,
+  reaction: <Heart className="size-4" />,
+  helpful: <ThumbsUp className="size-4" />,
+  article: <PenLine className="size-4" />,
+  question: <FileQuestion className="size-4" />,
 };
+
+const GROUP_ICON: Record<PointGroup, ReactNode> = {
+  learning: <Lightbulb className="size-5" />,
+  helping: <HandHeart className="size-5" />,
+  creating: <Sparkles className="size-5" />,
+};
+const GROUP_TINT: Record<PointGroup, string> = { learning: "tint-blue", helping: "tint-green", creating: "tint-violet" };
 
 /** "My points & badges": level card, this week and rank, the level ladder, where points came from, badges. */
 export default async function MyPointsPage({ params }: PageProps<"/[lang]/dashboard/points">) {
@@ -47,9 +57,12 @@ export default async function MyPointsPage({ params }: PageProps<"/[lang]/dashbo
   const rules = ruleBadges(user.role, stats, badgeRules(await getSettings()));
   const pct = Math.round(lv.progress * 100);
 
-  // Sources that earned something first, biggest first; the rest keep their order.
-  const sources = POINT_SOURCES.map((s, i) => ({ s, i, earned: pts.counts[s] * pts.weights[s] })).sort((a, b) => b.earned - a.earned || a.i - b.i);
-  const top = Math.max(1, ...sources.map((x) => x.earned));
+  const groups = groupTotals(pts.counts, pts.weights);
+  // Within a group, sources that earned something first (biggest first); the rest keep their order.
+  const sourcesOf = (g: PointGroup) =>
+    POINT_SOURCES.filter((s) => GROUP_OF[s] === g && pts.weights[s] > 0)
+      .map((s, i) => ({ s, i, earned: pts.counts[s] * pts.weights[s] }))
+      .sort((a, b) => b.earned - a.earned || a.i - b.i);
 
   return (
     <>
@@ -111,32 +124,38 @@ export default async function MyPointsPage({ params }: PageProps<"/[lang]/dashbo
         </section>
 
         <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_20rem]">
-          <section className="rounded-3xl bg-card p-4 shadow-soft sm:p-5">
-            <h2 className="mb-2 text-[15px] font-semibold">{T.breakdown}</h2>
-            <ul className="grid gap-x-6 sm:grid-cols-2">
-              {sources.map(({ s, i, earned }) => {
-                const tint = TINTS[i % TINTS.length];
-                return (
-                  <li key={s} className={cn("flex items-center gap-3 py-2.5", !earned && "opacity-60")}>
-                    <span className={cn("grid size-9 shrink-0 place-items-center rounded-xl", tint)}>{ICON[s]}</span>
-                    <span className="min-w-0 flex-1">
-                      <span className="flex items-baseline justify-between gap-2">
-                        <span className="truncate text-[15px] font-medium">{T.sources[s]}</span>
-                        <span className="shrink-0 font-semibold tabular-nums">{n(earned)}</span>
+          <div className="flex flex-col gap-3">
+            <p className="rounded-2xl bg-muted px-4 py-3 text-sm leading-relaxed">{T.rule}</p>
+            {POINT_GROUPS.map((g) => (
+              <section key={g} className="rounded-3xl bg-card p-4 shadow-soft sm:p-5" data-group={g}>
+                <div className="flex items-center gap-3">
+                  <span className={cn("grid size-10 shrink-0 place-items-center rounded-2xl", GROUP_TINT[g])}>{GROUP_ICON[g]}</span>
+                  <div className="min-w-0 flex-1">
+                    <h2 className="text-[15px] font-semibold">{T.groups[g]}</h2>
+                    <p className="text-xs text-muted-foreground">{T.groupText[g]}</p>
+                  </div>
+                  <span className="shrink-0 font-display text-2xl tabular-nums">{n(groups[g])}</span>
+                </div>
+                <ul className="mt-3 divide-y divide-border">
+                  {sourcesOf(g).map(({ s, earned }) => (
+                    <li key={s} className={cn("flex items-start gap-3 py-2.5", !earned && "opacity-70")}>
+                      <span className="mt-0.5 grid size-8 shrink-0 place-items-center rounded-xl bg-muted">{ICON[s]}</span>
+                      <span className="min-w-0 flex-1">
+                        <span className="flex items-baseline justify-between gap-2">
+                          <span className="text-sm font-medium">{T.sources[s]}</span>
+                          <span className="shrink-0 text-sm font-semibold tabular-nums">{earned ? `+${n(earned)}` : "—"}</span>
+                        </span>
+                        <span className="mt-0.5 block text-xs leading-snug text-muted-foreground">
+                          {T.how[s]} <span className="whitespace-nowrap font-medium text-foreground/80">· {T.each.replace("{n}", n(pts.weights[s]))}</span>
+                          {pts.counts[s] > 0 && <span className="whitespace-nowrap tabular-nums"> · × {n(pts.counts[s])}</span>}
+                        </span>
                       </span>
-                      <span className={cn("mt-1.5 block h-1.5 overflow-hidden rounded-full", earned ? tint : "bg-muted")}>
-                        {!!earned && <span className="block h-full rounded-full bg-current" style={{ width: `${Math.max(3, (earned / top) * 100)}%` }} />}
-                      </span>
-                      <span className="mt-1 flex justify-between gap-2 text-xs text-muted-foreground">
-                        <span>{T.each.replace("{n}", n(pts.weights[s]))}</span>
-                        <span className="tabular-nums">× {n(pts.counts[s])}</span>
-                      </span>
-                    </span>
-                  </li>
-                );
-              })}
-            </ul>
-          </section>
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            ))}
+          </div>
 
           <section className="self-start rounded-3xl bg-card p-4 shadow-soft sm:p-5">
             <h2 className="mb-3 flex items-center gap-2 text-[15px] font-semibold">

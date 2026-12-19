@@ -324,14 +324,14 @@ export const KB: KbEntry[] = [
   },
   {
     id: "points",
-    keys: ["পয়েন্ট", "ব্যাজ", "লিডারবোর্ড", "র‍্যাংক", "স্কোরবোর্ড", "points", "badge", "badges", "leaderboard", "rank", "xp"],
+    keys: ["পয়েন্ট", "ব্যাজ", "লিডারবোর্ড", "র‍্যাংক", "স্কোরবোর্ড", "লেভেল", "points", "badge", "badges", "leaderboard", "rank", "xp", "level"],
     bn: {
       q: "পয়েন্ট আর ব্যাজ কীভাবে পাব?",
-      a: "পরীক্ষা দেওয়া, কোর্স শেষ করা, লেখা প্রকাশ, ভালো উত্তর আর মন্তব্য থেকে **পয়েন্ট** জমে। নির্দিষ্ট লক্ষ্য পূরণ করলে **ব্যাজ** পান (যেমন কোর্স শেষ করা, নিয়মিত পরীক্ষা দেওয়া)।\n\nআপনার হিসাব: [আমার পয়েন্ট](/dashboard/points) · সবার মধ্যে অবস্থান: [লিডারবোর্ড](/leaderboard)।",
+      a: "**পয়েন্ট** আসে শুধু এমন কাজে যা কিছু প্রমাণ করে — তিন ভাগে:\n\n- **শেখা:** কোনো পরীক্ষা প্রথমবার পাস করা (নিজের বানানো কুইজ নয়), ৯০%+ নম্বর, লেসন আর কোর্স শেষ করা, অনুশীলন পাস, রিভিশনের প্রশ্ন পাকা করা, দৈনিক রিভিশন লক্ষ্য পূরণ।\n- **সাহায্য:** এমন উত্তর যা কেউ আপভোট দিয়েছে বা সেরা উত্তর হয়েছে, অন্যদের আপভোট আর প্রতিক্রিয়া।\n- **তৈরি:** প্রকাশিত লেখা, প্রশ্নব্যাংকে আপনার প্রশ্ন।\n\nশুধু মন্তব্য করা বা পরীক্ষা জমা দেওয়ায় পয়েন্ট নেই। **ব্যাজ** নির্দিষ্ট লক্ষ্য পূরণের চিহ্ন।\n\nআপনারটা: [আমার পয়েন্ট](/dashboard/points) · অবস্থান: [লিডারবোর্ড](/leaderboard)।",
     },
     en: {
       q: "How do I earn points and badges?",
-      a: "**Points** come from taking exams, finishing courses, publishing posts, good answers and comments. **Badges** mark milestones (finishing a course, regular exams and more).\n\nYours: [My points](/dashboard/points) · where you stand: [Leaderboard](/leaderboard).",
+      a: "**Points** come only from things that prove something — in three parts:\n\n- **Learning:** passing an exam the first time (not your own quizzes), 90%+ scores, finishing lessons and courses, passing exercises, mastering revision questions, meeting the daily revision goal.\n- **Helping:** answers someone upvoted or picked as best, upvotes and reactions from others.\n- **Creating:** published posts, your questions in the bank.\n\nCommenting or just submitting an exam earns nothing. **Badges** mark milestones.\n\nYours: [My points](/dashboard/points) · where you stand: [Leaderboard](/leaderboard).",
     },
   },
   {
