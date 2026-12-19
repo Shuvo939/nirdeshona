@@ -3003,6 +3003,11 @@ const bn = {
     source: "উৎস",
     generated: "তৈরি",
     verify: "অনলাইনে দেখুন",
+    byType: "প্রশ্নের ধরন অনুযায়ী",
+    answers: "উত্তরপত্র",
+    explanation: "ব্যাখ্যা",
+    questions: "প্রশ্ন",
+    outcome: "ফলাফলের ভাগ",
   },
   community: {
     reactions: { like: "লাইক", love: "ভালোবাসা", helpful: "উপকারী", haha: "হাহা", wow: "অবাক", sad: "দুঃখিত" },
@@ -6575,6 +6580,11 @@ const en: Dict = {
     source: "Source",
     generated: "Generated",
     verify: "View online",
+    byType: "By question type",
+    answers: "Answer sheet",
+    explanation: "Explanation",
+    questions: "Questions",
+    outcome: "How it went",
   },
   community: {
     reactions: { like: "Like", love: "Love", helpful: "Helpful", haha: "Haha", wow: "Wow", sad: "Sad" },

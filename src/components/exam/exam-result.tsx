@@ -275,6 +275,7 @@ export function ExamResult({ locale, view, stems, parents, extras }: { locale: L
                     rank={extras.rank}
                     counts={{ correct, wrong, skipped, partial, pending }}
                     questions={qs.map((q, i) => ({ ...q, outcome: outcomes[i] }))}
+                    typeNames={t.types}
                   />
                 }
               />

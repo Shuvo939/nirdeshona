@@ -751,6 +751,57 @@ html[data-motion="reduce"] *::after {
   color: #b0413b;
   font-weight: 700;
 }
+/* Result PDF (components/pdf/result-pdf.tsx) — also what Print prints. */
+.rp-hero { display: flex; align-items: center; gap: 16px; border: 1px solid #ddd; border-radius: 10px; padding: 12px 14px; margin-bottom: 10px; break-inside: avoid; }
+.rp-ring { width: 96px; height: 96px; flex: none; }
+.rp-ring-pct { font-size: 23px; font-weight: 800; }
+.rp-grade { display: inline-block; border: 1px solid; border-radius: 99px; padding: 1px 9px; font-size: 8.5pt; font-weight: 700; margin-bottom: 4px; }
+.rp-hero-text { min-width: 0; }
+.rp-hero-text h1 { font-size: 16pt; margin: 0 0 4px; }
+.rp-who { margin: 0; font-weight: 700; font-size: 11pt; }
+.rp-who span { font-weight: 500; color: #555; }
+.rp-when { margin: 2px 0 0; color: #555; font-size: 9pt; }
+.rp-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin-bottom: 10px; break-inside: avoid; }
+.rp-stats > div { background: #f4f4f4; border-radius: 8px; padding: 8px 10px; }
+.rp-stats b { display: block; font-size: 14pt; line-height: 1.2; }
+.rp-stats small { font-size: 9pt; color: #555; font-weight: 600; }
+.rp-stats span { color: #555; font-size: 8.5pt; }
+.pdf-doc h2 { font-size: 11pt; margin: 0 0 6px; }
+.rp-split, .rp-types { border: 1px solid #ddd; border-radius: 10px; padding: 10px 12px; margin-bottom: 10px; break-inside: avoid; }
+.rp-bar { display: flex; height: 9px; border-radius: 99px; overflow: hidden; background: #eee; }
+.rp-bar span { height: 100%; }
+.rp-correct { background: #1a7f37; }
+.rp-partial { background: #c98a00; }
+.rp-wrong { background: #b0413b; }
+.rp-skipped { background: #c9c9c9; }
+.rp-pending { background: #7a7a7a; }
+.rp-legend { display: flex; flex-wrap: wrap; gap: 4px 14px; list-style: none; padding: 0; margin: 6px 0 0; font-size: 9pt; color: #444; }
+.rp-legend i { display: inline-block; width: 8px; height: 8px; border-radius: 99px; margin-right: 4px; vertical-align: middle; }
+.rp-types table { width: 100%; border-collapse: collapse; font-size: 9.5pt; }
+.rp-types td { padding: 3px 4px; border-bottom: 1px solid #eee; }
+.rp-types tr:last-child td { border-bottom: 0; }
+.rp-num { text-align: right; white-space: nowrap; color: #333; }
+.rp-meter { width: 28%; }
+.rp-meter span { display: block; height: 6px; border-radius: 99px; background: #111; min-width: 2px; }
+.rp-sheet-title { margin-top: 14px !important; }
+.rp-sheet { list-style: none; padding: 0; margin: 0; }
+.rp-q { border: 1px solid #e2e2e2; border-left: 4px solid #c9c9c9; border-radius: 8px; padding: 7px 10px; margin-bottom: 6px; break-inside: avoid; }
+.rp-q-correct { border-left-color: #1a7f37; }
+.rp-q-partial { border-left-color: #c98a00; }
+.rp-q-wrong { border-left-color: #b0413b; }
+.rp-q-pending { border-left-color: #7a7a7a; }
+.rp-q-passage { margin: 0 0 6px; padding: 6px 9px; border: 1px dashed #cfcfcf; border-radius: 6px; font-size: 9pt; color: #333; }
+.rp-q-head { display: flex; align-items: flex-start; gap: 8px; }
+.rp-q-no { flex: none; min-width: 1.7em; height: 1.7em; border-radius: 99px; background: #f0f0f0; display: grid; place-items: center; font-size: 8.5pt; font-weight: 700; }
+.rp-q-stem { flex: 1; margin: 0; font-weight: 600; font-size: 10pt; }
+.rp-q-marks { flex: none; font-weight: 700; font-size: 9.5pt; }
+.rp-q-answers { display: grid; grid-template-columns: 1fr 1fr auto; gap: 2px 12px; margin: 5px 0 0 2.3em; font-size: 9pt; }
+.rp-q-answers dt { color: #666; font-size: 8pt; }
+.rp-q-answers dd { margin: 0; }
+.rp-q-time dd { white-space: nowrap; }
+.rp-ok { color: #1a7f37; font-weight: 700; }
+.rp-bad { color: #b0413b; font-weight: 700; }
+.rp-q-expl { margin: 5px 0 0 2.3em; padding: 4px 8px; background: #f6f6f6; border-radius: 6px; font-size: 8.8pt; color: #333; }
 /* Notes PDF (dashboard → My notes) */
 .pdf-notes-course { font-size: 15pt; margin: 16pt 0 4pt; padding-bottom: 3pt; border-bottom: 1px solid #d4d4d4; }
 .pdf-notes-lesson { font-size: 12pt; margin: 10pt 0 2pt; }
