@@ -13,6 +13,8 @@ updated: 2026-12-10
 
 Join a [group](/community/groups) for your subject and post there. Everything together: [Community](/community).
 
+Posts in groups use the same editor as questions and answers: headings, lists, quotes, links, code, tables and maths (the Σ button), shown as you write.
+
 ## Writing for Nirdeshona
 
 1. Apply to write from [Write](/write) — a little about you and a link to something you've written.

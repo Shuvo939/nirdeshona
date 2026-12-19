@@ -21,6 +21,9 @@ import { track } from "@/lib/attention";
 import { cn } from "@/lib/utils";
 import { queueView } from "@/lib/view-client";
 import { TextHint } from "@/components/moderation/text-hint";
+import { Markdown } from "@/components/content/markdown";
+import { LiveField } from "@/components/editor/live-field";
+import { softBreaks } from "@/lib/content/soft-breaks";
 
 type G = Dict["groups"];
 type Q = Dict["qa"];
@@ -100,15 +103,14 @@ export function GroupComposer({ groupId, member, locale, G }: { groupId: string;
     <div className="rounded-2xl border border-border bg-card p-3 shadow-soft sm:p-4">
       <div className="flex gap-3">
         <UserAvatar name={user?.name ?? "?"} image={user?.image ?? null} className="size-10 text-sm" />
-        <textarea
-          value={body}
-          onFocus={() => setOpen(true)}
-          onChange={(e) => setBody(e.target.value)}
-          rows={open ? 4 : 1}
-          maxLength={8000}
-          placeholder={G.composer}
-          className="min-h-10 flex-1 resize-none rounded-2xl bg-muted px-4 py-2.5 text-[15px] outline-none transition focus:bg-background focus:ring-2 focus:ring-foreground/10"
-        />
+        {open ? (
+          // The same live editor as questions and answers: headings, lists, quotes, links, code, tables and maths.
+          <LiveField post value={body} onChange={(v) => setBody(v.slice(0, 8000))} lang={locale === "en" ? "en" : "bn"} rows={4} images={false} placeholder={G.composer} className="min-w-0 flex-1" />
+        ) : (
+          <button type="button" onClick={() => setOpen(true)} className="min-h-10 flex-1 rounded-2xl bg-muted px-4 py-2.5 text-left text-[15px] text-muted-foreground transition hover:bg-foreground/[0.06]" data-group-composer>
+            {G.composer}
+          </button>
+        )}
       </div>
       {open && <TextHint text={body} surface="post" className="mt-2" />}
       {open && (
@@ -282,7 +284,9 @@ export function PostCard({
           )}
         </Menu>
       </header>
-      <div className={cn("whitespace-pre-wrap break-words px-4 pb-3 text-[16px] leading-relaxed", long && !expanded && "line-clamp-[10]")}>{p.body}</div>
+      <div className={cn("break-words px-4 pb-3", long && !expanded && "line-clamp-[10]")}>
+        <Markdown className="prose-nd max-w-none text-[16px]">{softBreaks(p.body)}</Markdown>
+      </div>
       {long && !expanded && (
         <button type="button" onClick={() => setExpanded(true)} className="-mt-2 mb-2 px-4 text-sm font-semibold">
           {G.seeMore}
