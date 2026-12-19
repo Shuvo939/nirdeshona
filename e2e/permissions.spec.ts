@@ -1,7 +1,7 @@
 import { expect, type Page, test } from "@playwright/test";
 import postgres from "postgres";
 
-import { authFile, OWN_EXAMS } from "./global-setup";
+import { authFile, OWN_COURSES, OWN_EXAMS, OWN_QUESTIONS } from "./global-setup";
 
 /*
  * Permission boundaries end to end, through the real pages and server actions:
@@ -9,8 +9,9 @@ import { authFile, OWN_EXAMS } from "./global-setup";
  * Studio and the staff queues, and staff pages keep their role levels.
  */
 
-const sql = postgres(process.env.DATABASE_URL!, { max: 1, prepare: false, onnotice: () => {} });
-test.afterAll(async () => sql.end());
+// No afterAll(sql.end()): with fullyParallel a worker can run more tests of this file after a
+// file-level afterAll. Idle connections close on their own, so workers still exit.
+const sql = postgres(process.env.DATABASE_URL!, { max: 1, prepare: false, idle_timeout: 5, onnotice: () => {} });
 
 async function exam(slug: string) {
   const [row] = await sql<{ id: string; title: string }[]>`select id, title from exams where slug = ${slug}`;
@@ -18,9 +19,23 @@ async function exam(slug: string) {
   return row;
 }
 
-const NOT_YOURS = "এটা আপনার বানানো নয়, তাই বদলানো যাবে না।";
+async function course(slug: string) {
+  const [row] = await sql<{ id: string; title: string }[]>`select id, title from courses where slug = ${slug}`;
+  if (!row) throw new Error(`e2e: course ${slug} missing (global-setup)`);
+  return row;
+}
 
-/** The Studio exam setup form (hidden exam id + title), once the page has settled. */
+async function question(stem: string) {
+  const [row] = await sql<{ id: string; updatedAt: Date }[]>`select id, updated_at as "updatedAt" from questions where stem = ${stem}`;
+  if (!row) throw new Error(`e2e: question "${stem}" missing (global-setup)`);
+  return row;
+}
+
+const NOT_YOURS = "এটা আপনার বানানো নয়, তাই বদলানো যাবে না।";
+const NOT_YOUR_COURSE = "এটি আপনার কোর্স নয়।";
+const NOT_YOUR_QUESTION = "এটা আপনার বানানো প্রশ্ন নয়, তাই বদলানো যাবে না।";
+
+/** A Studio setup form (hidden id + title: exam or course), once the page has settled. */
 async function examForm(page: Page) {
   await page.waitForLoadState("networkidle");
   const form = page
@@ -68,6 +83,62 @@ test.describe("instructor", () => {
     await again.title.fill(`${mine.title} (edited)`);
     await again.submit.click();
     await expect.poll(async () => (await exam(OWN_EXAMS.teacherA)).title).toBe(`${mine.title} (edited)`);
+  });
+
+  test("a tampered course form can't change another instructor's course; their own still saves", async ({ page }) => {
+    const mine = await course(OWN_COURSES.teacherA);
+    const theirs = await course(OWN_COURSES.teacherB);
+    await page.goto(`/bn/dashboard/studio/courses/${theirs.id}?tab=details`);
+    await expect(page.getByText(theirs.title)).toHaveCount(0);
+
+    await page.goto(`/bn/dashboard/studio/courses/${mine.id}?tab=details`);
+    const { form, title, submit } = await examForm(page);
+    await expect(title).toHaveValue(mine.title);
+    await title.fill("Tampered by teacher A");
+    await form.locator('input[type="hidden"][name="id"]').evaluate((el, id) => ((el as HTMLInputElement).value = id), theirs.id);
+    await submit.click();
+    await expect(page.getByText(NOT_YOUR_COURSE)).toBeVisible();
+    expect((await course(OWN_COURSES.teacherB)).title).toBe(theirs.title);
+
+    await page.reload();
+    const again = await examForm(page);
+    await again.title.fill(`${mine.title} (edited)`);
+    await again.submit.click();
+    await expect.poll(async () => (await course(OWN_COURSES.teacherA)).title).toBe(`${mine.title} (edited)`);
+  });
+
+  test("a question save rewritten to another instructor's question is refused; their own still saves", async ({ page }) => {
+    const mine = await question(OWN_QUESTIONS.teacherA);
+    const theirs = await question(OWN_QUESTIONS.teacherB);
+    await page.goto(`/bn/dashboard/studio/questions/${theirs.id}`);
+    await expect(page.getByText(OWN_QUESTIONS.teacherB)).toHaveCount(0);
+
+    // The editor sends the question as an object (no hidden field): rewrite the id in the
+    // server-action request itself, as a hand-crafted request would.
+    let rewritten = 0;
+    await page.route("**/dashboard/studio/questions/**", async (route) => {
+      const req = route.request();
+      const body = req.postData();
+      if (req.method() === "POST" && req.headers()["next-action"] && body?.includes(mine.id)) {
+        rewritten++;
+        return route.continue({ postData: body.replaceAll(mine.id, theirs.id) });
+      }
+      return route.continue();
+    });
+    await page.goto(`/bn/dashboard/studio/questions/${mine.id}`);
+    await page.waitForLoadState("networkidle");
+    const save = page.locator('form button[type="submit"]').last();
+    await save.click();
+    await expect(page.getByText(NOT_YOUR_QUESTION)).toBeVisible();
+    expect(rewritten).toBeGreaterThan(0);
+    expect((await question(OWN_QUESTIONS.teacherB)).updatedAt.getTime()).toBe(theirs.updatedAt.getTime());
+
+    // Control: without the rewrite, the same save goes through for their own question.
+    await page.unrouteAll({ behavior: "wait" });
+    await page.reload();
+    await page.waitForLoadState("networkidle");
+    await page.locator('form button[type="submit"]').last().click();
+    await expect.poll(async () => (await question(OWN_QUESTIONS.teacherA)).updatedAt.getTime()).toBeGreaterThan(mine.updatedAt.getTime());
   });
 
   test("is kept out of the admin console", async ({ page }) => {
