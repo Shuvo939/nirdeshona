@@ -1,11 +1,15 @@
 import { describe, expect, it } from "vitest";
 
-import { levelOf, totalPoints } from "./rules";
+import { GROUP_OF, groupTotals, levelOf, POINT_SOURCES, totalPoints } from "./rules";
 
 describe("points", () => {
   it("adds sources with their weights", () => {
     expect(totalPoints({})).toBe(0);
-    expect(totalPoints({ comment: 3, lesson: 2, course: 1 })).toBe(3 * 2 + 2 * 5 + 50);
+    expect(totalPoints({ exam: 2, lesson: 2, course: 1 })).toBe(2 * 10 + 2 * 3 + 50);
+  });
+  it("gives every source a group and splits totals by it", () => {
+    for (const s of POINT_SOURCES) expect(GROUP_OF[s]).toBeTruthy();
+    expect(groupTotals({ exam: 1, accepted: 1, article: 1 })).toEqual({ learning: 10, helping: 15, creating: 20 });
   });
   it("finds the level and progress", () => {
     expect(levelOf(0)).toMatchObject({ level: 1, next: 50, progress: 0 });

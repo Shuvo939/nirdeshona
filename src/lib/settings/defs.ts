@@ -10,17 +10,20 @@ import { POINT_SOURCES, POINTS, type PointSource } from "@/lib/points/rules";
 type Def = { group: string; label: string; help: string; min: number; max: number; def: number; unit?: string; toggle?: boolean; role?: "teacher" | "writer" | "tutor" | "member" };
 
 const POINT_LABEL: Record<PointSource, string> = {
-  comment: "A visible comment or reply",
-  reaction: "A reaction someone gives your post or comment",
+  exam: "An exam passed (first time per exam; own quizzes don't count)",
+  topscore: "90% or more in an exam (first time)",
   lesson: "A lesson completed",
   course: "A course finished (certificate)",
-  exam: "An exam submitted",
   exercise: "An exercise passed (once each)",
-  helpful: "Someone found your course review helpful",
-  article: "A post of yours published",
-  answer: "An answer in the Q&A",
+  mastered: "A revision card mastered (last step)",
+  goal: "A day with the daily revision goal met",
+  answer: "An answer someone upvoted or the asker picked",
   accepted: "Your answer picked as the best",
   vote: "An upvote on your question or answer",
+  reaction: "A reaction someone gives your post or comment",
+  helpful: "Someone found your course review helpful",
+  article: "A post of yours published",
+  question: "A question of yours in the bank (active)",
 };
 
 const LIMITS = {

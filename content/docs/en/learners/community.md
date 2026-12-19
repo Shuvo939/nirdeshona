@@ -21,7 +21,15 @@ Join a [group](/community/groups) for your subject and post there. Everything to
 
 ## Points, levels and badges
 
-**Points** come from taking exams, finishing courses, publishing posts, good answers and comments. Points raise your level; **badges** mark milestones such as finishing a course or taking exams regularly.
+**Points** come only from things that prove something, in three parts:
+
+| Part | What earns points |
+|---|---|
+| Learning | Passing an exam the first time (not your own quizzes), 90%+ scores, finishing lessons and courses, passing exercises, mastering revision questions, meeting the daily revision goal |
+| Helping | Answers someone upvoted or picked as best, upvotes and reactions from others, course reviews found helpful |
+| Creating | Published posts, your questions in the bank |
+
+Commenting or just submitting an exam earns nothing — so points say how far someone has really come. Points raise your level; **badges** mark milestones. Public profiles show the three parts separately.
 
 - Yours: [Dashboard → Points](/dashboard/points)
 - Where everyone stands: [Leaderboard](/leaderboard) — weekly and all time

@@ -7,6 +7,8 @@ import { userBadges, userPoints, users } from "@/lib/db/schema";
 
 import { getSettings, pointWeights } from "@/lib/settings";
 
+import { DAILY_GOAL, MAX_BOX } from "@/lib/study/srs";
+
 import { POINT_SOURCES, type PointSource } from "./rules";
 
 /*
@@ -17,29 +19,30 @@ import { POINT_SOURCES, type PointSource } from "./rules";
 
 const events = (userId?: string) => {
   const own = (col: string) => (userId ? sql.raw(` and ${col} = `).append(sql`${userId}`) : sql``);
+  // An exam counts once, at the first graded attempt that passed (pass mark, or 60% without one);
+  // members' own quizzes (custom) never count. A top score is 90% or more, also once per exam.
+  const passed = (min: string) => sql`
+    select a.user_id, min(a.submitted_at) as at from exam_attempts a join exams e on e.id = a.exam_id
+    where a.user_id is not null and a.status = 'graded' and not e.custom and a.max_score > 0 and ${sql.raw(min)} ${own("a.user_id")}
+    group by a.user_id, a.exam_id`;
   return sql`
-    select user_id, 'comment' as src, created_at as at from comments where status = 'visible' and user_id is not null ${own("user_id")}
+    select user_id, 'exam' as src, at from (${passed("a.total_score >= coalesce(e.pass_marks, a.max_score * 0.6)")}) p
     union all
-    select a.author_id, 'reaction', r.created_at from article_reactions r join articles a on a.id = r.article_id
-      where a.author_id is not null and r.user_id <> a.author_id ${own("a.author_id")}
-    union all
-    select c.user_id, 'reaction', r.created_at from comment_reactions r join comments c on c.id = r.comment_id
-      where c.user_id is not null and r.user_id <> c.user_id ${own("c.user_id")}
+    select user_id, 'topscore', at from (${passed("a.total_score >= a.max_score * 0.9")}) t
     union all
     select user_id, 'lesson', completed_at from lesson_progress where true ${own("user_id")}
     union all
     select user_id, 'course', issued_at from certificates where true ${own("user_id")}
     union all
-    select user_id, 'exam', submitted_at from exam_attempts
-      where user_id is not null and submitted_at is not null and status in ('submitted', 'grading', 'graded') ${own("user_id")}
-    union all
     select user_id, 'exercise', min(created_at) from exercise_attempts where passed ${own("user_id")} group by user_id, exercise_id
     union all
-    select reviewer_id, 'helpful', created_at from course_review_votes where voter_id <> reviewer_id ${own("reviewer_id")}
+    select user_id, 'mastered', updated_at from review_cards where box = ${MAX_BOX} ${own("user_id")}
     union all
-    select author_id, 'article', published_at from articles where status = 'published' and author_id is not null ${own("author_id")}
+    select user_id, 'goal', min(at) from review_log where true ${own("user_id")}
+      group by user_id, (at + interval '6 hours')::date having count(*) >= ${DAILY_GOAL}
     union all
-    select author_id, 'answer', created_at from forum_answers where status = 'visible' ${own("author_id")}
+    select a.author_id, 'answer', a.created_at from forum_answers a
+      where a.status = 'visible' and (a.score > 0 or exists (select 1 from forum_threads t where t.accepted_answer_id = a.id)) ${own("a.author_id")}
     union all
     select a.author_id, 'accepted', t.last_activity_at from forum_threads t join forum_answers a on a.id = t.accepted_answer_id
       where a.status = 'visible' and t.author_id <> a.author_id ${own("a.author_id")}
@@ -47,7 +50,19 @@ const events = (userId?: string) => {
     select coalesce(a.author_id, t.author_id), 'vote', v.created_at from forum_votes v
       left join forum_answers a on v.target_type = 'answer' and a.id = v.target_id
       left join forum_threads t on v.target_type = 'thread' and t.id = v.target_id
-      where v.value > 0 and coalesce(a.author_id, t.author_id) is not null ${own("coalesce(a.author_id, t.author_id)")}`;
+      where v.value > 0 and v.user_id <> coalesce(a.author_id, t.author_id) and coalesce(a.author_id, t.author_id) is not null ${own("coalesce(a.author_id, t.author_id)")}
+    union all
+    select a.author_id, 'reaction', r.created_at from article_reactions r join articles a on a.id = r.article_id
+      where a.author_id is not null and r.user_id <> a.author_id ${own("a.author_id")}
+    union all
+    select c.user_id, 'reaction', r.created_at from comment_reactions r join comments c on c.id = r.comment_id
+      where c.user_id is not null and r.user_id <> c.user_id ${own("c.user_id")}
+    union all
+    select reviewer_id, 'helpful', created_at from course_review_votes where voter_id <> reviewer_id ${own("reviewer_id")}
+    union all
+    select author_id, 'article', published_at from articles where status = 'published' and author_id is not null ${own("author_id")}
+    union all
+    select created_by, 'question', created_at from questions where status = 'active' and parent_id is null and created_by is not null ${own("created_by")}`;
 };
 
 /** The weights as a SQL case; values are clamped integers, so inlining them is safe. */
