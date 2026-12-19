@@ -1,6 +1,7 @@
 "use client";
 
 import { Loader2, Maximize2, MessageCircle, Minus, X } from "lucide-react";
+import dynamic from "next/dynamic";
 import { usePathname, useRouter } from "next/navigation";
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 
@@ -14,10 +15,12 @@ import { formatNumber, type Locale } from "@/lib/i18n/config";
 import type { Dict } from "@/lib/i18n/dict";
 import { cn } from "@/lib/utils";
 
-import { SupportChat } from "@/components/help/support-chat";
 
 import { ChatList, type ChatItem } from "./chat-list";
 import { ChatThread, type ThreadData } from "./chat-thread";
+
+// Sathi's chat (with its Markdown renderer) loads when its chat head is first opened.
+const SupportChat = dynamic(() => import("@/components/help/support-chat").then((m) => m.SupportChat), { ssr: false });
 
 /*
  * Messenger-style chat on every page.

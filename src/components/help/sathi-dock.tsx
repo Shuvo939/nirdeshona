@@ -1,6 +1,7 @@
 "use client";
 
-import { X } from "lucide-react";
+import { Loader2, X } from "lucide-react";
+import dynamic from "next/dynamic";
 import { usePathname, useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { usePrefs } from "@/components/account/prefs-provider";
@@ -9,7 +10,15 @@ import type { Locale } from "@/lib/i18n/config";
 import type { Dict } from "@/lib/i18n/dict";
 import { cn } from "@/lib/utils";
 
-import { SupportChat } from "./support-chat";
+// The chat (and its Markdown renderer) loads the first time Sathi is opened, not with every page.
+const SupportChat = dynamic(() => import("./support-chat").then((m) => m.SupportChat), {
+  ssr: false,
+  loading: () => (
+    <div className="grid flex-1 place-items-center text-muted-foreground" aria-busy="true">
+      <Loader2 className="size-6 animate-spin" />
+    </div>
+  ),
+});
 
 type A = Dict["help"]["agent"];
 
