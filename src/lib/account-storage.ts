@@ -5,7 +5,7 @@
  */
 
 /** Key prefixes of per-account data (plus the old unscoped keys, cleared once). */
-const ACCOUNT_PREFIXES = ["nd.prefs.", "nd.ui", "nd.chat.", "nd.blog.", "nd.feed.", "nd-recent-searches", "nd.sathi.", "nd.push.", "nd.help.chat"];
+const ACCOUNT_PREFIXES = ["nd.prefs.", "nd.ui", "nd.chat.", "nd.study.", "nd.blog.", "nd.feed.", "nd-recent-searches", "nd.sathi.", "nd.push.", "nd.help.chat"];
 
 /** `nd.chat.heads.v2:<userId>` — a key that only this account reads. */
 export function accountKey(base: string, userId: string): string {

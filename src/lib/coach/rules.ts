@@ -103,3 +103,46 @@ export function parsePlan(text: string): CoachPlan | null {
     return null;
   }
 }
+
+/* ------------------------------------------------------------------ extras (no AI) */
+
+export type Split = { key: string; answered: number; pct: number };
+export type WeekStat = { week: string; answered: number; pct: number | null };
+export type RecentAttempt = { id: string; title: string; custom: boolean; pct: number; at: string };
+export type CoachExtras = { byType: Split[]; byDifficulty: Split[]; weeks: WeekStat[]; recent: RecentAttempt[]; due: number; last14: number };
+
+/** One finding the page shows as a card; the words come from the dictionary (kind + values). */
+export type Insight =
+  | { kind: "up" | "down"; now: number; before: number }
+  | { kind: "rushing"; topic: string; sec: number; pct: number; subjectId: string; chapterId: string | null }
+  | { kind: "slow"; topic: string; sec: number }
+  | { kind: "hardGap"; hard: number; easy: number }
+  | { kind: "type"; type: string; pct: number }
+  | { kind: "guessing"; pct: number }
+  | { kind: "little"; n: number }
+  | { kind: "due"; n: number };
+
+export const RUSH_SEC = 20;
+export const SLOW_SEC = 90;
+
+/** Plain, number-backed findings, most useful first (at most five). Pure; tested. */
+export function insights(s: CoachStats, x: CoachExtras): Insight[] {
+  const out: Insight[] = [];
+  if (s.recentPct !== null && s.earlierPct !== null && Math.abs(s.recentPct - s.earlierPct) >= 0.05) {
+    out.push({ kind: s.recentPct > s.earlierPct ? "up" : "down", now: s.recentPct, before: s.earlierPct });
+  }
+  const rushed = s.topics.filter((t) => t.answered >= MIN_ANSWERS && t.avgSec > 0 && t.avgSec < RUSH_SEC && t.pct < WEAK_BELOW).sort((a, b) => a.pct - b.pct)[0];
+  if (rushed) out.push({ kind: "rushing", topic: topicName(rushed), sec: rushed.avgSec, pct: rushed.pct, subjectId: rushed.subjectId, chapterId: rushed.chapterId });
+  const tf = x.byType.find((t) => t.key === "true_false" && t.answered >= MIN_ANSWERS * 2);
+  if (tf && tf.pct < 0.65) out.push({ kind: "guessing", pct: tf.pct });
+  const worstType = x.byType.filter((t) => t.answered >= MIN_ANSWERS * 2 && t.pct < WEAK_BELOW && t.key !== "true_false").sort((a, b) => a.pct - b.pct)[0];
+  if (worstType) out.push({ kind: "type", type: worstType.key, pct: worstType.pct });
+  const hard = x.byDifficulty.find((d) => d.key === "hard" && d.answered >= MIN_ANSWERS);
+  const easy = x.byDifficulty.find((d) => d.key === "easy" && d.answered >= MIN_ANSWERS);
+  if (hard && easy && easy.pct - hard.pct >= 0.25) out.push({ kind: "hardGap", hard: hard.pct, easy: easy.pct });
+  if (x.due > 0) out.push({ kind: "due", n: x.due });
+  const slow = s.topics.filter((t) => t.answered >= MIN_ANSWERS && t.avgSec > SLOW_SEC).sort((a, b) => b.avgSec - a.avgSec)[0];
+  if (slow) out.push({ kind: "slow", topic: topicName(slow), sec: slow.avgSec });
+  if (s.answered > 0 && x.last14 < 20) out.push({ kind: "little", n: x.last14 });
+  return out.slice(0, 5);
+}

@@ -63,6 +63,12 @@ async function usedNow(userId: string, feature: Feature): Promise<number> {
 
 export type Entitlement = { feature: Feature; limit: number | null; used: number; credits: number; remaining: number | null; allowed: boolean };
 
+/** For a usage meter (components/study/usage-meter): the limit, what is used and left, and the period. */
+export async function usageFor(userId: string, feature: Feature) {
+  const e = await entitlement(userId, feature);
+  return { limit: e.limit === null ? null : e.limit + e.credits, used: e.used, remaining: e.remaining, period: FEATURES[feature].period };
+}
+
 /** What the user may still do with a feature this period (limit + credits − used). */
 export async function entitlement(userId: string, feature: Feature): Promise<Entitlement> {
   const { plan } = await activePlan(userId);

@@ -1,51 +1,92 @@
 "use client";
 
-import { BookOpen, RotateCcw, SendHorizontal, Sparkles } from "lucide-react";
+import { BookOpen, SendHorizontal, Sparkles } from "lucide-react";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import ReactMarkdown from "react-markdown";
 
 import Link from "@/components/ui/link";
+import { chatTitle, loadChats, newChatId, saveChats, type StoredChat } from "@/lib/browser/chat-store";
 import type { Dict } from "@/lib/i18n/dict";
-import { formatNumber } from "@/lib/i18n/config";
 import { cn } from "@/lib/utils";
+
+import { ChatsMenu } from "./chats-menu";
+import { UsageMeter, type Usage } from "./usage-meter";
 
 type L = Dict["study"]["tutor"];
 type Source = { title: string; path: string };
 type Msg = { role: "user" | "tutor"; text: string; sources?: Source[]; error?: boolean };
 type Reply = { ok: true; answer: string; sources: Source[]; remaining: number | null } | { ok: false; error: keyof L["errors"]; remaining?: number | null };
 
-const KEY = "nd.tutor.v1";
+const STORE = "nd.study.tutor.v2";
+const KEEP = 12;
+const BUDGET = 400_000;
 const MAX_LEN = 500;
 
 /**
- * The AI tutor chat. The conversation lives only in this tab (sessionStorage) and goes to the
- * server with each question (the last few turns) so follow-ups work; the server stores none of it.
+ * The AI tutor chat. Conversations are kept on this device for this account (lib/browser/chat-store:
+ * the last 12, earlier ones from the "Earlier chats" menu) and the last few turns go to the server
+ * with each question so follow-ups work; the server stores none of it.
  */
-export function TutorChat({ L, lang, remaining: initialRemaining }: { L: L; lang: "bn" | "en"; remaining: number | null }) {
+export function TutorChat({
+  L,
+  lang,
+  userId,
+  usage,
+  U,
+  C,
+}: {
+  L: L;
+  lang: "bn" | "en";
+  userId: string;
+  usage: Usage;
+  U: Dict["study"]["usage"];
+  C: Dict["study"]["chats"];
+}) {
+  const initialRemaining = usage.remaining;
   const [msgs, setMsgs] = useState<Msg[]>([]);
+  const [chatId, setChatId] = useState<string | null>(null);
   const [text, setText] = useState("");
   const [busy, setBusy] = useState(false);
   const [remaining, setRemaining] = useState(initialRemaining);
   const end = useRef<HTMLDivElement>(null);
   const box = useRef<HTMLTextAreaElement>(null);
 
+  // Open the latest conversation (if any) after hydration.
   useEffect(() => {
-    try {
-      const saved = JSON.parse(sessionStorage.getItem(KEY) ?? "[]") as Msg[];
-      // eslint-disable-next-line react-hooks/set-state-in-effect -- restore this tab's conversation after hydration
-      if (Array.isArray(saved) && saved.length) setMsgs(saved.slice(-20));
-    } catch {
-      /* nothing saved */
-    }
-  }, []);
+    const last = loadChats<Msg, undefined>(STORE, userId)[0];
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- restore this device's conversation after hydration
+    setChatId(last?.id ?? newChatId());
+    if (last) setMsgs(last.msgs);
+  }, [userId]);
+  // Keep the current conversation on this device whenever it changes.
   useEffect(() => {
-    try {
-      sessionStorage.setItem(KEY, JSON.stringify(msgs.filter((m) => !m.error).slice(-20)));
-    } catch {
-      /* private mode */
+    if (!chatId) return;
+    const keep = msgs.filter((m) => !m.error).slice(-30);
+    if (keep.length) {
+      const all = loadChats<Msg, undefined>(STORE, userId).filter((c) => c.id !== chatId);
+      const first = keep.find((m) => m.role === "user")?.text ?? "";
+      const mine: StoredChat<Msg> = { id: chatId, title: chatTitle(first), updatedAt: Date.now(), msgs: keep };
+      saveChats(STORE, userId, [mine, ...all], KEEP, BUDGET);
     }
     if (msgs.length) end.current?.scrollIntoView({ behavior: "smooth", block: "end" });
-  }, [msgs]);
+  }, [msgs, chatId, userId]);
+
+  const pick = (id: string) => {
+    const c = loadChats<Msg, undefined>(STORE, userId).find((x) => x.id === id);
+    if (!c) return;
+    setChatId(c.id);
+    setMsgs(c.msgs);
+  };
+  const fresh = () => {
+    setChatId(newChatId());
+    setMsgs([]);
+    setText("");
+    box.current?.focus();
+  };
+  const remove = (id: string) => {
+    saveChats(STORE, userId, loadChats<Msg, undefined>(STORE, userId).filter((c) => c.id !== id), KEEP, BUDGET);
+    if (id === chatId) fresh();
+  };
 
   async function ask(question: string) {
     const q = question.trim();
@@ -84,6 +125,16 @@ export function TutorChat({ L, lang, remaining: initialRemaining }: { L: L; lang
 
   return (
     <div className="flex flex-col gap-4">
+      <ChatsMenu
+        load={() => loadChats<Msg, undefined>(STORE, userId).map((c) => ({ id: c.id, title: c.title, updatedAt: c.updatedAt }))}
+        current={chatId}
+        onPick={pick}
+        onNew={fresh}
+        onRemove={remove}
+        C={C}
+        lang={lang}
+        canNew={msgs.length > 0}
+      />
       {msgs.length === 0 ? (
         <div className="rounded-3xl bg-card p-5 shadow-soft sm:p-6">
           <p className="flex items-center gap-2 text-sm font-semibold">
@@ -193,14 +244,7 @@ export function TutorChat({ L, lang, remaining: initialRemaining }: { L: L; lang
             <SendHorizontal className="size-4" />
           </button>
         </div>
-        <div className="mt-2 flex flex-wrap items-center justify-between gap-2 px-1 text-xs text-muted-foreground">
-          <span>{remaining === null ? L.unlimited : L.left.replace("{n}", formatNumber(remaining, lang))}</span>
-          {msgs.length > 0 && (
-            <button type="button" onClick={() => setMsgs([])} className="inline-flex items-center gap-1 font-semibold hover:text-foreground">
-              <RotateCcw className="size-3" /> {L.clear}
-            </button>
-          )}
-        </div>
+        <UsageMeter usage={usage} remaining={remaining} L={U} lang={lang} className="mt-2.5 px-1" />
       </form>
       <p className="text-xs text-muted-foreground">{L.note}</p>
     </div>

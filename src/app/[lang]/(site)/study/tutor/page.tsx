@@ -9,7 +9,7 @@ import { PageHero } from "@/components/ui/page-hero";
 import { getSessionUser } from "@/lib/auth/session";
 import { isLocale } from "@/lib/i18n/config";
 import { getDict } from "@/lib/i18n/dict";
-import { tutorAllowance } from "@/lib/tutor";
+import { usageFor } from "@/lib/plans";
 import { href } from "@/lib/utils";
 
 export async function generateMetadata({ params }: PageProps<"/[lang]/study/tutor">): Promise<Metadata> {
@@ -40,7 +40,7 @@ export default async function TutorPage({ params }: PageProps<"/[lang]/study/tut
       />
       <div className="mx-auto max-w-3xl px-4 pb-10">
         {user ? (
-          <TutorChat L={L} lang={lang} remaining={(await tutorAllowance(user.id)).remaining} />
+          <TutorChat L={L} lang={lang} userId={user.id} usage={await usageFor(user.id, "ai.tutor")} U={t.study.usage} C={t.study.chats} />
         ) : (
           <section className="flex flex-col items-start justify-between gap-4 rounded-3xl bg-card p-6 shadow-soft sm:flex-row sm:items-center sm:p-8">
             <div>
