@@ -131,7 +131,9 @@ export async function studioExamResults(examId: string) {
     .limit(300);
 }
 
-export const STUDIO_TYPES = ["mcq_single", "mcq_multi", "true_false", "fill_blank", "short_answer", "numeric", "written", "creative"] as const;
+export const STUDIO_TYPES = ["mcq_single", "mcq_multi", "true_false", "fill_blank", "short_answer", "numeric", "matching", "grammar", "written", "comprehension", "creative"] as const;
+/** Part types the Studio edits under a passage (components/studio/type-editors STUDIO_PART_TYPES). */
+export const STUDIO_PART_TYPES = ["written", "short_answer", "mcq_single", "true_false"] as const;
 
 /** My questions, newest first, with an optional status and text filter. */
 export async function myQuestions(userId: string, f: { status?: string; q?: string; page: number }) {

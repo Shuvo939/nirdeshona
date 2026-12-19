@@ -6,7 +6,7 @@ import { useRef, useState, useTransition } from "react";
 
 import { addChapter, deleteQuestion, saveQuestion, type SaveQuestionResult } from "@/app/actions/exams";
 import { ConfirmButton } from "@/components/admin/confirm-button";
-import { MarkdownEditor } from "@/components/admin/markdown-editor";
+import { LiveField } from "@/components/editor/live-field";
 import { UploadField } from "@/components/admin/upload-field";
 import Link from "@/components/ui/link";
 import { btnGhost, btnPrimary, Card, input, Label } from "@/components/admin/ui";
@@ -83,13 +83,13 @@ export function QuestionForm({ levels, initial, base, usedIn }: { levels: Level[
       subjectId: q.subjectId,
       chapterId: q.chapterId,
       topic: q.topic,
-      stem: String(form.get("stem") ?? ""),
+      stem: q.stem,
       marks: q.marks,
       negativeMarks: q.negativeMarks,
       difficulty: q.difficulty,
       board: q.board,
       examYear: q.examYear ? Number(q.examYear) : null,
-      explanation: String(form.get("explanation") ?? ""),
+      explanation: q.explanation,
       status: q.status,
       display: q.type === "fill_blank" || q.type === "matching" ? q.display : null,
       options: withOptions ? q.options.map((o) => ({ id: o.id, text: o.text, isCorrect: o.isCorrect, matchKey: o.matchKey || undefined })) : [],
@@ -139,7 +139,8 @@ export function QuestionForm({ levels, initial, base, usedIn }: { levels: Level[
       <div className="flex min-w-0 flex-col gap-4">
         <Card className="flex flex-col gap-3">
           <p className="text-sm font-medium">{stimulus ? "Stimulus / passage (উদ্দীপক)" : "Question"}</p>
-          <MarkdownEditor name="stem" defaultValue={q.stem} folder="questions" rows={stimulus ? 8 : 5} />
+          {/* The same live editor as the Studio: what you write shows as students will see it. */}
+          <LiveField value={q.stem} onChange={(v) => set("stem", v)} lang={q.language === "en" ? "en" : "bn"} rows={stimulus ? 8 : 5} gaps={q.type === "fill_blank"} invalid={!!errors?.stem} />
           {errors?.stem && <p className="text-xs text-danger">{errors.stem}</p>}
         </Card>
 
@@ -167,7 +168,7 @@ export function QuestionForm({ levels, initial, base, usedIn }: { levels: Level[
 
         <Card className="flex flex-col gap-2">
           <p className="text-sm font-medium">Explanation (shown with the result)</p>
-          <MarkdownEditor name="explanation" defaultValue={q.explanation} folder="questions" rows={3} />
+          <LiveField value={q.explanation} onChange={(v) => set("explanation", v)} lang={q.language === "en" ? "en" : "bn"} rows={3} />
         </Card>
       </div>
 
