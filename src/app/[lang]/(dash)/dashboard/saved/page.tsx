@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { BookMarked, FileText, WifiOff } from "lucide-react";
+import { BookMarked, FileText, GraduationCap, WifiOff } from "lucide-react";
 import Link from "@/components/ui/link";
 import { notFound } from "next/navigation";
 
@@ -11,6 +11,7 @@ import { OfflineList } from "@/components/offline/offline-list";
 import { PageHero } from "@/components/ui/page-hero";
 import { requireUser } from "@/lib/auth/session";
 import { getSections, savedArticles } from "@/lib/content/queries";
+import { myWishlist } from "@/lib/courses";
 import { savedQuestions } from "@/lib/exam/stats";
 import { formatNumber, isLocale, pick } from "@/lib/i18n/config";
 import { getDict } from "@/lib/i18n/dict";
@@ -19,12 +20,12 @@ import { cn, href } from "@/lib/utils";
 
 export const metadata: Metadata = { robots: { index: false } };
 
-const TABS = ["articles", "questions", "offline"] as const;
+const TABS = ["articles", "questions", "courses", "offline"] as const;
 type Tab = (typeof TABS)[number];
 
 /**
  * Everything a member kept, in one place with tabs: saved articles, saved questions (from results,
- * with answer and explanation) and pages kept on this device for offline reading.
+ * with answer and explanation), courses saved for later and pages kept on this device for offline reading.
  * /exams/saved redirects here (?tab=questions) in src/proxy.ts.
  */
 export default async function SavedPage({ params, searchParams }: PageProps<"/[lang]/dashboard/saved">) {
@@ -38,7 +39,7 @@ export default async function SavedPage({ params, searchParams }: PageProps<"/[l
   const asked = typeof sp.tab === "string" && (TABS as readonly string[]).includes(sp.tab) ? (sp.tab as Tab) : null;
 
   // Both lists are read: the tab chips show their sizes, and an empty first tab opens the other one.
-  const [articles, questions] = await Promise.all([savedArticles(user.id, 300).catch(() => []), savedQuestions(user.id).catch(() => [])]);
+  const [articles, questions, courses] = await Promise.all([savedArticles(user.id, 300).catch(() => []), savedQuestions(user.id).catch(() => []), myWishlist(user.id).catch(() => [])]);
   const tab: Tab = asked ?? (articles.length === 0 && questions.length > 0 ? "questions" : "articles");
   const sections = tab === "articles" ? await getSections().catch(() => []) : [];
   const sectionName = (slug: string) => {
@@ -48,6 +49,7 @@ export default async function SavedPage({ params, searchParams }: PageProps<"/[l
   const tabs: [Tab, typeof FileText, string, number | null][] = [
     ["articles", FileText, P.savedTabs.articles, articles.length],
     ["questions", BookMarked, P.savedTabs.questions, questions.length],
+    ["courses", GraduationCap, P.savedTabs.courses, courses.length],
     ["offline", WifiOff, P.savedTabs.offline, null],
   ];
 
@@ -120,6 +122,7 @@ export default async function SavedPage({ params, searchParams }: PageProps<"/[l
               items={questions.map((x) => ({
                 id: x.id,
                 type: x.type,
+                language: x.language,
                 stem: x.stem,
                 explanation: x.explanation,
                 savedAt: x.created_at,
@@ -134,6 +137,35 @@ export default async function SavedPage({ params, searchParams }: PageProps<"/[l
                 wrong: !!x.wrong,
               }))}
             />
+          ))}
+
+        {tab === "courses" &&
+          (courses.length === 0 ? (
+            <EmptyArt title={P.savedTabs.courses} text={P.coursesEmpty} />
+          ) : (
+            <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3" data-saved-courses>
+              {courses.map((c) => {
+                const cover = publicUrl(c.coverKey);
+                return (
+                  <li key={c.id}>
+                    <Link href={href(c.locale === "en" ? "en" : "bn", `/courses/${c.slug}`)} className="flex h-full flex-col overflow-hidden rounded-3xl bg-card shadow-soft transition hover:shadow-hover">
+                      {cover ? (
+                        // eslint-disable-next-line @next/next/no-img-element
+                        <img src={cover} alt="" className="aspect-[16/9] w-full object-cover" loading="lazy" />
+                      ) : (
+                        <span className="grid aspect-[16/9] place-items-center bg-muted text-muted-foreground">
+                          <GraduationCap className="size-8" />
+                        </span>
+                      )}
+                      <span className="flex flex-1 flex-col gap-1 p-4">
+                        <span className="font-semibold leading-snug">{c.title}</span>
+                        {c.subtitle && <span className="line-clamp-2 text-sm text-muted-foreground">{c.subtitle}</span>}
+                      </span>
+                    </Link>
+                  </li>
+                );
+              })}
+            </ul>
           ))}
 
         {tab === "offline" && <OfflineList locale={lang} labels={t.ui.offline} />}

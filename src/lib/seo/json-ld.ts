@@ -22,10 +22,13 @@ export function siteLd(locale: string): Ld {
     "@graph": [
       org(),
       {
+        // Google's site name comes from this block: the name in both scripts plus the domain, so a
+        // search for "nirdeshona" (Latin) or "নির্দেশনা" both match. The url is the domain root.
         "@type": "WebSite",
-        "@id": abs(`/${locale}#site`),
-        url: abs(`/${locale}`),
+        "@id": abs("/#site"),
+        url: abs("/"),
         name: locale === "bn" ? site.nameBn : site.name,
+        alternateName: [locale === "bn" ? site.name : site.nameBn, new URL(site.url).hostname.replace(/^www\./, "")],
         inLanguage: locale,
         publisher: { "@id": abs("/#org") },
         potentialAction: { "@type": "SearchAction", target: `${abs(`/${locale}/search`)}?q={q}`, "query-input": "required name=q" },

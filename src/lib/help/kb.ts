@@ -17,6 +17,31 @@ export type KbEntry = {
 
 export const KB: KbEntry[] = [
   {
+    id: "search",
+    keys: ["সার্চ", "খুঁজ", "খোঁজ", "খুজ", "search", "find", "khuj", "ctrl k"],
+    bn: {
+      q: "সাইটে কিছু খুঁজব কীভাবে?",
+      a: "যেকোনো পাতার ওপরের **সার্চ** আইকন চাপুন (কম্পিউটারে `Ctrl` + `K`)। একসঙ্গে খোঁজে বিষয়, পরীক্ষা, কোর্স, লেখা, কমিউনিটির প্রশ্নোত্তর, ডকুমেন্ট, সাহায্য কেন্দ্র আর ডকুমেন্টেশন। [সার্চ পাতায়](/search) ধরন অনুযায়ী ফলাফল আলাদা করে দেখা যায়।",
+    },
+    en: {
+      q: "How do I search the site?",
+      a: "Tap the **search** icon at the top of any page (`Ctrl` + `K` on a computer). It looks through topics, exams, courses, articles, community Q&A, documents, the help centre and the docs at once. The [search page](/search) splits results by type.",
+    },
+  },
+  {
+    id: "saved-page",
+    keys: ["সংরক্ষিত", "সেভ করা", "পরে দেখব", "পরে পড়ব", "বুকমার্ক", "saved", "bookmarks", "save for later", "wishlist"],
+    bn: {
+      q: "সেভ করা জিনিসগুলো কোথায় পাব?",
+      a: "সব এক জায়গায়: [ড্যাশবোর্ড → সংরক্ষিত](/dashboard/saved)। চারটি ট্যাব — **লেখা**, **প্রশ্ন** (ফলাফল থেকে সেভ করা, উত্তর ও ব্যাখ্যাসহ), **কোর্স** (পরে দেখার জন্য রাখা) আর **অফলাইন** (এই ফোনে রাখা পাতা)।",
+    },
+    en: {
+      q: "Where are the things I saved?",
+      a: "All in one place: [Dashboard → Saved](/dashboard/saved). Four tabs — **Articles**, **Questions** (saved from results, with answer and explanation), **Courses** (saved for later) and **Offline** (pages kept on this phone).",
+    },
+    next: ["saved-questions", "offline"],
+  },
+  {
     id: "password",
     keys: ["পাসওয়ার্ড", "পাসওয়ার্ড ভুলে", "ভুলে গেছি", "রিসেট", "password", "forgot password", "reset password", "change password", "pass word", "vule", "bhule", "vulle", "pasword"],
     bn: {
@@ -99,11 +124,11 @@ export const KB: KbEntry[] = [
     keys: ["অফলাইন", "ইন্টারনেট ছাড়া", "নেট ছাড়া", "ডাউনলোড", "সেভ করে পড়া", "offline", "without internet", "download", "no internet", "net chara"],
     bn: {
       q: "ইন্টারনেট ছাড়া পড়া যায়?",
-      a: "যায়। যেকোনো লেখা বা কোর্সের পাঠে **মেঘ-চিহ্নের বোতাম** (Aa-এর পাশে) চাপুন — পেজটি আপনার ফোনে রাখা হবে। পরে ইন্টারনেট না থাকলেও খুলবে।\n\nরাখা পেজগুলো দেখতে ও মুছতে: [ড্যাশবোর্ড → সংরক্ষিত](/dashboard/saved)। লগ আউট করলে অফলাইন কপি মুছে যায়। ভিডিও অফলাইনে চলে না।",
+      a: "যায়। যেকোনো লেখা বা কোর্সের পাঠে **মেঘ-চিহ্নের বোতাম** (Aa-এর পাশে) চাপুন — পেজটি আপনার ফোনে রাখা হবে। পরে ইন্টারনেট না থাকলেও খুলবে।\n\nরাখা পেজগুলো দেখতে ও মুছতে: [ড্যাশবোর্ড → সংরক্ষিত → অফলাইন](/dashboard/saved?tab=offline)। লগ আউট করলে অফলাইন কপি মুছে যায়। ভিডিও অফলাইনে চলে না।",
     },
     en: {
       q: "Can I read without internet?",
-      a: "Yes. On any article or course lesson, tap the **cloud button** (next to Aa) — the page is kept on your phone and opens later even without internet.\n\nSee or remove saved pages in [Dashboard → Saved](/dashboard/saved). Signing out removes offline copies. Videos don't play offline.",
+      a: "Yes. On any article or course lesson, tap the **cloud button** (next to Aa) — the page is kept on your phone and opens later even without internet.\n\nSee or remove saved pages in [Dashboard → Saved → Offline](/dashboard/saved?tab=offline). Signing out removes offline copies. Videos don't play offline.",
     },
     next: ["install"],
   },
@@ -188,11 +213,11 @@ export const KB: KbEntry[] = [
     keys: ["রিভিশন", "ভুল প্রশ্ন", "আবার পড়া", "প্রতিদিনের প্রশ্ন", "আজকের প্রশ্ন", "স্টাডি", "revision", "review", "wrong answers", "question of the day", "study", "spaced repetition", "flashcard"],
     bn: {
       q: "রিভিশন কীভাবে কাজ করে?",
-      a: "পরীক্ষায় যে প্রশ্নগুলো ভুল করেছেন আর যেগুলো সেভ করেছেন, সেগুলো [রিভিশন](/dashboard/review)-এ জমা হয়। সঠিক সময় পরপর আবার সামনে আসে — যেটা পারেন সেটা দেরিতে, যেটা পারেন না সেটা তাড়াতাড়ি। এতে মনে থাকে বেশি দিন।\n\n[স্টাডি](/study) পেজে **আজকের প্রশ্ন** আর আপনার ধারাবাহিকতা (streak) দেখবেন।",
+      a: "পরীক্ষায় যে প্রশ্নগুলো ভুল করেছেন আর যেগুলো সেভ করেছেন, সেগুলো [রিভিশন](/dashboard/review)-এ জমা হয়। সঠিক সময় পরপর আবার সামনে আসে — যেটা পারেন সেটা দেরিতে, যেটা পারেন না সেটা তাড়াতাড়ি। এতে মনে থাকে বেশি দিন।\n\nরিভিশন পাতায় দেখবেন এখন কয়টা বাকি; একবারে ৫, ১০ বা ২০টি দিয়ে শুরু করুন, চাইলে শুধু একটি বিষয়। সঙ্গে সামনের ৭ দিনে কয়টা ফিরবে, কোন বিষয়ে কতগুলো পাকা হলো আর কোন প্রশ্ন বারবার ভুল হচ্ছে।\n\n**আজকের প্রশ্ন** পাবেন [পড়াশোনা](/study) পাতায়।",
     },
     en: {
       q: "How does revision work?",
-      a: "Questions you got wrong in exams, and ones you saved, go to [Revision](/dashboard/review). They come back at growing intervals — sooner if you miss them, later if you know them — so they stick.\n\n[Study](/study) also has the **question of the day** and your streak.",
+      a: "Questions you got wrong in exams, and ones you saved, go to [Revision](/dashboard/review). They come back at growing intervals — sooner if you miss them, later if you know them — so they stick.\n\nThe revision page shows how many are due; start with 5, 10 or 20, or one subject only. It also shows the next 7 days, how many are mastered in each subject and which questions keep going wrong.\n\nThe **question of the day** is on [Study](/study).",
     },
     next: ["saved-questions"],
   },
@@ -214,11 +239,11 @@ export const KB: KbEntry[] = [
     keys: ["নিজের কুইজ", "কুইজ বানা", "প্র্যাকটিস বানা", "প্রশ্ন বাছাই", "custom quiz", "build quiz", "make quiz", "own quiz", "practice set"],
     bn: {
       q: "নিজের মতো কুইজ বানাব কীভাবে?",
-      a: "[কুইজ বানান](/exams/practice) পেজে ক্লাস, বিষয়, অধ্যায়, প্রশ্নের ধরন, কঠিনতা, প্রশ্নের সংখ্যা আর সময় বেছে নিন (চাইলে শুধু আগের ভুল বা সেভ করা প্রশ্ন) — প্রশ্নব্যাংক থেকে আপনার জন্য একটি পরীক্ষা তৈরি হবে। ফ্রি প্ল্যানে দিনে নির্দিষ্ট সংখ্যক কুইজ বানানো যায়; প্রো-তে সীমা নেই।",
+      a: "[কুইজ বানান](/exams/practice) পেজে ক্লাস, বিষয়, অধ্যায়, প্রশ্নের ধরন, কঠিনতা, প্রশ্নের সংখ্যা আর সময় বেছে নিন (চাইলে শুধু আগের ভুল বা সেভ করা প্রশ্ন) — প্রশ্নব্যাংক থেকে আপনার জন্য একটি পরীক্ষা তৈরি হবে। পাতাটি আপনার নিজের শ্রেণি দিয়ে খোলে, আর আপনার বিভাগের বিষয়গুলো আগে দেখায়; শ্রেণি বদলাতে [পড়াশোনার তথ্য](/welcome?edit) দেখুন। ফ্রি প্ল্যানে দিনে নির্দিষ্ট সংখ্যক কুইজ বানানো যায়; প্রো-তে সীমা নেই।",
     },
     en: {
       q: "How do I build my own quiz?",
-      a: "On [Build a quiz](/exams/practice), choose class, subject, chapter, question types, difficulty, size and time (or only your past mistakes or saved questions) — a test is made for you from the question bank. Free has a daily number of custom quizzes; Pro has no limit.",
+      a: "On [Build a quiz](/exams/practice), choose class, subject, chapter, question types, difficulty, size and time (or only your past mistakes or saved questions) — a test is made for you from the question bank. It opens on your own class with your group's subjects first; change your class in [study details](/welcome?edit). Free has a daily number of custom quizzes; Pro has no limit.",
     },
     next: ["saved-questions", "revision"],
   },

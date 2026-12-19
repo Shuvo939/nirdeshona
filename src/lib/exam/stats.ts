@@ -244,6 +244,7 @@ export async function myAttemptsAt(examId: string, userId: string) {
 export type SavedQuestion = {
   id: string;
   type: string;
+  language: string | null;
   stem: string;
   explanation: string | null;
   created_at: string;
@@ -266,7 +267,7 @@ export type SavedQuestion = {
 /** Saved questions with their answer, labels, the student's note and whether they got it wrong before. */
 export async function savedQuestions(userId: string): Promise<SavedQuestion[]> {
   const rows = await db.execute<SavedQuestion>(sql`
-    select q.id, q.type::text as type, q.stem, q.explanation, b.created_at::text, b.note, q.difficulty::text as difficulty,
+    select q.id, q.type::text as type, q.language, q.stem, q.explanation, b.created_at::text, b.note, q.difficulty::text as difficulty,
       s.id as subject_id, s.name_bn as subject_bn, s.name_en as subject_en, l.name_bn as level_bn, l.name_en as level_en, c.name_bn as chapter_bn, c.name_en as chapter_en,
       (select json_agg(json_build_object('text', o.text, 'correct', o.is_correct) order by o.sort) from question_options o where o.question_id = q.id) as options,
       k.accepted, k.numeric_value as numeric,

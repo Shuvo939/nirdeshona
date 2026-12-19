@@ -230,7 +230,7 @@ const FACTS: Pool = {
 const TIPS: Pool = {
   bn: [
     "পড়ার একটা কাজের কৌশল — **পোমোডোরো**: ২৫ মিনিট মন দিয়ে পড়া, ৫ মিনিট বিরতি; চারবার পর ২০ মিনিটের বড় বিরতি। ফোনটা তখন অন্য ঘরে রাখুন। ⏱️",
-    "মনে রাখার সেরা উপায় হলো **নিজেকে প্রশ্ন করা**। পড়ার পর বই বন্ধ করে যা মনে আছে লিখে ফেলুন, তারপর মিলিয়ে দেখুন। নির্দেশনার [রিভিশন](/bn/study/review) ঠিক এভাবেই কাজ করে। 🧠",
+    "মনে রাখার সেরা উপায় হলো **নিজেকে প্রশ্ন করা**। পড়ার পর বই বন্ধ করে যা মনে আছে লিখে ফেলুন, তারপর মিলিয়ে দেখুন। নির্দেশনার [রিভিশন](/bn/dashboard/review) ঠিক এভাবেই কাজ করে। 🧠",
     "একদিনে সব না পড়ে **ছড়িয়ে পড়ুন**: আজ পড়া অধ্যায় ১ দিন, ৩ দিন আর ৭ দিন পর আবার দেখুন — অনেক বেশি মনে থাকবে। 📅",
     "কঠিন বিষয়টা দিনের শুরুতে, যখন মাথা সবচেয়ে সতেজ। সহজ কাজগুলো বিকেলে রাখুন। 🌅",
     "কাউকে বুঝিয়ে বলতে পারলে বুঝবেন সত্যিই শিখেছেন। না পারলে কোন জায়গাটা আটকাল, সেটাই আবার পড়ুন। 👥",
@@ -239,7 +239,7 @@ const TIPS: Pool = {
   ],
   en: [
     "Try **Pomodoro**: 25 minutes of focused study, 5 minutes break; a longer break after four rounds. Keep your phone in another room. ⏱️",
-    "The best way to remember is to **test yourself**: close the book, write what you recall, then check. Nirdeshona's [Revision](/en/study/review) works exactly like that. 🧠",
+    "The best way to remember is to **test yourself**: close the book, write what you recall, then check. Nirdeshona's [Revision](/en/dashboard/review) works exactly like that. 🧠",
     "**Spread it out**: revisit today's chapter after 1, 3 and 7 days — you'll remember far more. 📅",
     "Do the hardest subject first, when your mind is fresh. 🌅",
     "If you can explain it to a friend, you've learned it. Where you get stuck is what to study again. 👥",

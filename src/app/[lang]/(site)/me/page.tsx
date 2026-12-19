@@ -463,7 +463,7 @@ export default async function MemberHome(props: PageProps<"/[lang]/me">) {
   const qodBlock = qod && (
     <QodCard
       key="qod"
-      q={{ id: qod.id, stem: qod.stem, options: qod.options, subject: qod.subject ? pick({ nameBn: qod.subject.bn, nameEn: qod.subject.en }, "name", locale) : null }}
+      q={{ id: qod.id, stem: qod.stem, language: qod.language, options: qod.options, subject: qod.subject ? pick({ nameBn: qod.subject.bn, nameEn: qod.subject.en }, "name", locale) : null }}
       locale={locale}
       labels={t.study}
       notOpen={t.exams.notOpen}

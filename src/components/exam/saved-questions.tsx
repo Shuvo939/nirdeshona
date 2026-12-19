@@ -7,6 +7,7 @@ import { useMemo, useState } from "react";
 import { saveQuestionNote, unsaveQuestion } from "@/app/actions/practice";
 import { toast } from "@/components/community/toast";
 import { Markdown } from "@/components/content/markdown";
+import { optionLetter } from "@/lib/exam/labels";
 import { formatDate, formatNumber, type Locale } from "@/lib/i18n/config";
 import type { Dict } from "@/lib/i18n/dict";
 import { cn } from "@/lib/utils";
@@ -14,6 +15,8 @@ import { cn } from "@/lib/utils";
 export type SavedItem = {
   id: string;
   type: string;
+  /** The question's own language: its option letters (A, B or ক, খ) follow it, not the page. */
+  language: string | null;
   stem: string;
   explanation: string | null;
   savedAt: string;
@@ -28,8 +31,6 @@ export type SavedItem = {
   wrong: boolean;
 };
 
-const BN = ["ক", "খ", "গ", "ঘ", "ঙ", "চ"];
-const EN = ["A", "B", "C", "D", "E", "F"];
 type Sort = "newest" | "oldest" | "subject";
 
 /**
@@ -48,7 +49,6 @@ export function SavedQuestions({ items: initial, locale, t, q }: { items: SavedI
   const [mode, setMode] = useState<"review" | "practice">("review");
   const [busy, setBusy] = useState(false);
   const n = (v: number) => formatNumber(v, locale);
-  const letters = locale === "bn" ? BN : EN;
 
   const subjects = useMemo(() => {
     const m = new Map<string, { id: string; name: string; n: number }>();
@@ -173,7 +173,6 @@ export function SavedQuestions({ items: initial, locale, t, q }: { items: SavedI
               item={item}
               index={i}
               mode={mode}
-              letters={letters}
               locale={locale}
               t={t}
               q={q}
@@ -191,7 +190,6 @@ function Card({
   item,
   index,
   mode,
-  letters,
   locale,
   t,
   q,
@@ -201,7 +199,6 @@ function Card({
   item: SavedItem;
   index: number;
   mode: "review" | "practice";
-  letters: string[];
   locale: Locale;
   t: Dict["exams"];
   q: Dict["quiz"];
@@ -252,7 +249,7 @@ function Card({
                       correct ? "bg-success text-white" : wrongPick ? "bg-danger text-white" : "bg-muted text-muted-foreground",
                     )}
                   >
-                    {letters[j]}
+                    {optionLetter(j, item.language, locale)}
                   </span>
                   <span className="flex-1">{optText(o.text)}</span>
                   {correct && <CheckCircle2 className="size-4 text-success" />}

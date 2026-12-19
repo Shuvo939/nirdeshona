@@ -5,15 +5,14 @@ import { useState } from "react";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 
+import { optionLetter } from "@/lib/exam/labels";
 import type { Locale } from "@/lib/i18n/config";
 import { cn } from "@/lib/utils";
 
-type Q = { id: string; stem: string; options: { id: string; text: string }[]; subject: string | null };
+type Q = { id: string; stem: string; language?: string; options: { id: string; text: string }[]; subject: string | null };
 type Check = { correct: boolean; correctOptionIds: string[]; explanation: string | null; added?: boolean };
 type Labels = { qod: string; qodText: string; qodCheck: string; qodRight: string; qodWrong: string; qodAdded: string };
 
-const BN = ["ক", "খ", "গ", "ঘ", "ঙ", "চ"];
-const EN = ["A", "B", "C", "D", "E", "F"];
 
 /** Today's question: pick one option, the server checks it. Guests too. */
 export function QodCard({ q, locale, labels: L, notOpen }: { q: Q; locale: Locale; labels: Labels; notOpen: string }) {
@@ -21,7 +20,6 @@ export function QodCard({ q, locale, labels: L, notOpen }: { q: Q; locale: Local
   const [res, setRes] = useState<Check | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const letters = locale === "bn" ? BN : EN;
 
   async function check() {
     if (!pick || busy || res) return;
@@ -65,7 +63,7 @@ export function QodCard({ q, locale, labels: L, notOpen }: { q: Q; locale: Local
                   wrongPick && "border-danger bg-danger-soft",
                 )}
               >
-                <span className="grid size-6 shrink-0 place-items-center rounded-full bg-background text-xs font-bold">{letters[k]}</span>
+                <span className="grid size-6 shrink-0 place-items-center rounded-full bg-background text-xs font-bold">{optionLetter(k, q.language, locale)}</span>
                 <span className="min-w-0 flex-1">{o.text}</span>
               </button>
             </li>

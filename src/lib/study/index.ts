@@ -71,14 +71,14 @@ export async function reviewStats(userId: string): Promise<ReviewStats> {
 async function asPractice(ids: string[]): Promise<PracticeQuestion[]> {
   if (!ids.length) return [];
   const [qs, opts] = await Promise.all([
-    db.select({ id: questions.id, type: questions.type, stem: questions.stem, marks: questions.marks }).from(questions).where(inArray(questions.id, ids)),
+    db.select({ id: questions.id, type: questions.type, stem: questions.stem, marks: questions.marks, language: questions.language }).from(questions).where(inArray(questions.id, ids)),
     db.select({ id: questionOptions.id, questionId: questionOptions.questionId, text: questionOptions.text }).from(questionOptions).where(inArray(questionOptions.questionId, ids)).orderBy(asc(questionOptions.sort)),
   ]);
   const byId = new Map(qs.map((q) => [q.id, q]));
   return ids
     .map((id) => byId.get(id))
     .filter((q) => !!q)
-    .map((q) => ({ id: q.id, type: q.type, stem: q.stem, marks: Number(q.marks), options: opts.filter((o) => o.questionId === q.id).map((o) => ({ id: o.id, text: o.text })) }));
+    .map((q) => ({ id: q.id, type: q.type, stem: q.stem, marks: Number(q.marks), language: q.language, options: opts.filter((o) => o.questionId === q.id).map((o) => ({ id: o.id, text: o.text })) }));
 }
 
 /** The next due cards, oldest due first (box 1 before higher boxes); optionally one subject only. */
