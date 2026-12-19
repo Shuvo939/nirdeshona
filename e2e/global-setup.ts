@@ -12,7 +12,14 @@ import postgres from "postgres";
 export const ACCOUNTS = {
   student: { id: "e2e-student", name: "E2E Student", email: "e2e-student@example.test", role: "student" },
   admin: { id: "e2e-admin", name: "E2E Admin", email: "e2e-admin@example.test", role: "admin" },
+  editor: { id: "e2e-editor", name: "E2E Editor", email: "e2e-editor@example.test", role: "editor" },
+  // Instructors: members with the granted teacher role (users.role stays "student"), own work only.
+  teacherA: { id: "e2e-teacher-a", name: "E2E Teacher A", email: "e2e-teacher-a@example.test", role: "student" },
+  teacherB: { id: "e2e-teacher-b", name: "E2E Teacher B", email: "e2e-teacher-b@example.test", role: "student" },
 } as const;
+
+/** Draft exams owned by each instructor, for the permission tests (e2e/permissions.spec.ts). */
+export const OWN_EXAMS = { teacherA: "e2e-own-a", teacherB: "e2e-own-b" } as const;
 
 export const authFile = (who: keyof typeof ACCOUNTS) => `e2e/.auth/${who}.json`;
 
@@ -47,6 +54,17 @@ export default async function globalSetup() {
         }),
       );
     }
+    // Instructors and their own draft exams (copied from the demo exam, no questions).
+    for (const who of ["teacherA", "teacherB"] as const) {
+      await sql`insert into user_roles (user_id, role) values (${ACCOUNTS[who].id}, 'teacher') on conflict do nothing`;
+      await sql`delete from exams where slug = ${OWN_EXAMS[who]}`;
+      await sql`
+        insert into exams select (jsonb_populate_record(null::exams, to_jsonb(e) || jsonb_build_object(
+          'id', gen_random_uuid(), 'slug', ${OWN_EXAMS[who]}::text, 'title', ${`E2E exam of ${who}`}::text, 'mode', 'practice', 'status', 'draft',
+          'competition', false, 'guest_access', false, 'created_by', ${ACCOUNTS[who].id}::text))).*
+        from exams e where e.slug = 'ssc-demo-practice'`;
+    }
+
     // The demo practice exam doubles as the embeddable quiz (guest access on).
     await sql`update exams set guest_access = true where slug = 'ssc-demo-practice'`;
 
