@@ -30,7 +30,7 @@ updated: 2026-12-10
 
 ## Build
 
-`scripts/docs/build.mjs` compiles every page into `src/lib/docs/pages.generated.ts` (headings, reading time, search text). It runs before `npm run dev` and `npm run build`; run `npm run docs` by hand after editing. A test fails if the generated file is out of date — commit it with the Markdown.
+`scripts/docs/build.mjs` compiles the pages into three files: `src/lib/docs/pages.generated.ts` (titles, headings, reading time — no bodies), `src/lib/docs/team.generated.ts` (team section bodies, server-only) and `public/_docs/bodies.json` (public section bodies, read through the ASSETS binding by `lib/docs/server.ts`). Keeping bodies out of the modules every route imports stops the Worker bundle from growing with the documentation; team bodies never go into the public file. It runs before `npm run dev` and `npm run build`; run `npm run docs` by hand after editing. A test fails if a generated file is out of date — commit them with the Markdown.
 
 ## Writing
 

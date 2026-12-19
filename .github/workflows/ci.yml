@@ -40,7 +40,7 @@ jobs:
       - name: Docs index is current
         run: |
           npm run docs
-          git diff --exit-code src/lib/docs/pages.generated.ts || { echo "::error::Run npm run docs and commit src/lib/docs/pages.generated.ts"; exit 1; }
+          git diff --exit-code src/lib/docs/pages.generated.ts src/lib/docs/team.generated.ts public/_docs/bodies.json || { echo "::error::Run npm run docs and commit the generated docs files"; exit 1; }
 
   e2e:
     runs-on: ubuntu-latest

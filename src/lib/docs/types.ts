@@ -13,3 +13,6 @@ export type DocPage = {
   headings: DocHeading[];
   body: string;
 };
+
+/** A page without its body: what navigation, lists and the sitemap need (bodies load on demand). */
+export type DocMeta = Omit<DocPage, "body">;

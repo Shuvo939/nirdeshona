@@ -1,7 +1,7 @@
 /**
  * Plain text of a page's Markdown for search: no code blocks or images, links reduced to their words.
- * Worked out when the search index is asked for instead of being stored with every page, which keeps
- * the Worker bundle smaller (the docs index is bundled three times). Same rules as scripts/docs/build.mjs.
+ * Worked out when the search index is asked for (lib/docs/server) instead of being stored with every
+ * page. Same rules as scripts/docs/build.mjs.
  */
 export function plainText(body: string): string {
   return body

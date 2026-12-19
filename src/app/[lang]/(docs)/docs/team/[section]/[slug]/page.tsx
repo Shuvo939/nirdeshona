@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
 
+import { readDoc } from "@/lib/docs/server";
 import { DocView } from "@/components/docs/doc-view";
 import { getSessionUser } from "@/lib/auth/session";
 import { canRead, getDoc, neighbours, sectionOf } from "@/lib/docs";
@@ -42,7 +43,7 @@ export default async function TeamDocRoute({
   return (
     <DocView
       locale={lang}
-      page={d.page}
+      page={await readDoc(d.page)}
       fallback={d.fallback}
       prev={prev}
       next={next}

@@ -10,7 +10,7 @@ import {
 import { ReadingSize } from "@/components/content/reading-size";
 import Link from "@/components/ui/link";
 import { Crumbs } from "@/components/ui/page-hero";
-import { docHref, sectionHref, sectionOf, type DocPage } from "@/lib/docs";
+import { docHref, sectionHref, sectionOf, type DocMeta, type DocPage } from "@/lib/docs";
 import { formatNumber, type Locale } from "@/lib/i18n/config";
 import { getDict } from "@/lib/i18n/dict";
 import { href } from "@/lib/utils";
@@ -37,8 +37,8 @@ export function DocView({
   locale: Locale;
   page: DocPage;
   fallback: boolean;
-  prev: DocPage | null;
-  next: DocPage | null;
+  prev: DocMeta | null;
+  next: DocMeta | null;
 }) {
   const t = getDict(locale);
   const D = t.docs;
@@ -163,7 +163,7 @@ export function SectionView({
 }: {
   locale: Locale;
   id: string;
-  pages: DocPage[];
+  pages: DocMeta[];
 }) {
   const D = getDict(locale).docs;
   const s = sectionOf(id)!;
