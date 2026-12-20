@@ -8,15 +8,20 @@ import { db } from "@/lib/db";
 import { articles, categories, comments, courseLessons, documents, media, quotes, sections, users } from "@/lib/db/schema";
 import { deleteObject } from "@/lib/storage/r2";
 
+import { memberTrash, MEMBER_KINDS, purgeExpiredMemberTrash } from "./member";
+
+export { MEMBER_KINDS, purgeMember, restoreMember, type MemberKind } from "./member";
+
 /*
  * Recycle bin. Deleting a post, article, document or quote moves it here instead of erasing it:
  * the row is archived (so no public page shows it) and trashedFrom keeps its status for restore.
- * A writer's own deleted comments sit in their bin too. Everything is erased after 30 days
+ * A member's own deleted comments, posts, answers, notifications, notes, reviews and results sit
+ * in their bin too (see ./member). Everything is erased after 30 days
  * (purgeExpiredTrash, from the 3-hourly cron), or at once with "delete forever".
  */
 
 export const TRASH_DAYS = 30;
-export const TRASH_KINDS = ["article", "document", "quote", "comment"] as const;
+export const TRASH_KINDS = ["article", "document", "quote", "comment", ...MEMBER_KINDS] as const;
 export type TrashKind = (typeof TRASH_KINDS)[number];
 
 const tables = { article: articles, document: documents, quote: quotes } as const;
@@ -98,11 +103,13 @@ export type TrashRow = {
   detail: string | null;
   trashedAt: Date;
   by: string | null;
+  /** For a thread: "question" or "post". */
+  sub?: string | null;
 };
 
-/** The signed-in writer's bin: posts they deleted and their deleted comments. */
+/** The signed-in member's bin: everything of their own they deleted in the last 30 days. */
 export async function myTrash(userId: string): Promise<TrashRow[]> {
-  const [posts, cs] = await Promise.all([
+  const [posts, cs, rest] = await Promise.all([
     db
       .select({ id: articles.id, title: articles.title, at: articles.trashedAt, section: sections.nameBn, sectionEn: sections.nameEn, category: categories.nameBn })
       .from(articles)
@@ -119,8 +126,10 @@ export async function myTrash(userId: string): Promise<TrashRow[]> {
       .where(and(eq(comments.userId, userId), eq(comments.status, "deleted"), isNotNull(comments.deletedAt)))
       .orderBy(desc(comments.deletedAt))
       .limit(200),
+    memberTrash(userId),
   ]);
   return [
+    ...rest.map((r) => ({ ...r, by: null })),
     ...posts.map((p) => ({ kind: "article" as const, id: p.id, title: p.title, detail: p.category ?? p.section, trashedAt: p.at!, by: null })),
     ...cs.map((c) => ({ kind: "comment" as const, id: c.id, title: c.body.slice(0, 200), detail: c.on, trashedAt: c.at!, by: null })),
   ].sort((a, b) => b.trashedAt.getTime() - a.trashedAt.getTime());
@@ -164,5 +173,6 @@ export async function purgeExpiredTrash(now = Date.now()) {
   for (const d of oldDocs) await purgeItem("document", d.id);
   const q = await db.delete(quotes).where(lt(quotes.trashedAt, before)).returning({ id: quotes.id });
   const c = await eraseComments(and(eq(comments.status, "deleted"), lt(comments.deletedAt, before))!);
-  return { articles: oldArticles.length, documents: oldDocs.length, quotes: q.length, comments: c };
+  const member = await purgeExpiredMemberTrash(now);
+  return { articles: oldArticles.length, documents: oldDocs.length, quotes: q.length, comments: c, ...member };
 }

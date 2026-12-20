@@ -8,11 +8,16 @@ import { logActivity } from "@/lib/audit";
 import { actionUser, type ActionState } from "@/lib/auth/action";
 import { db } from "@/lib/db";
 import { articles } from "@/lib/db/schema";
-import { adminTrash, myTrash, purgeItem, purgeMyComment, restoreItem, restoreMyComment } from "@/lib/trash";
+import { MEMBER_KINDS, purgeItem, purgeMember, purgeMyComment, restoreItem, restoreMember, restoreMyComment } from "@/lib/trash";
 
-const Id = z.uuid();
-const Mine = z.enum(["article", "comment"]);
-const Staff = z.enum(["article", "document", "quote"]);
+/*
+ * Restore or erase items from a Trash. Each call takes the items the person selected (one or
+ * many); there is no "empty everything" — people pick what goes.
+ */
+
+const Mine = z.array(z.object({ kind: z.enum(["article", "comment", ...MEMBER_KINDS]), id: z.uuid() })).min(1).max(200);
+const Staff = z.array(z.object({ kind: z.enum(["article", "document", "quote"]), id: z.uuid() })).min(1).max(200);
+type Picked = { kind: string; id: string }[];
 
 function refresh() {
   revalidatePath("/[lang]", "layout");
@@ -27,66 +32,74 @@ async function ownBinnedPost(userId: string, id: string) {
   return !!row;
 }
 
-/* ---------------------------------------------------------------- the writer's own bin */
+/** Ids that worked come back, so the list drops exactly those. */
+type Done = ActionState & { done?: string[] };
 
-export async function restoreMine(kind: string, id: string): Promise<ActionState> {
-  const user = await actionUser();
-  const k = Mine.safeParse(kind);
-  if (!k.success || !Id.safeParse(id).success) return { error: "invalid" };
-  const ok = k.data === "comment" ? await restoreMyComment(user.id, id) : (await ownBinnedPost(user.id, id)) && (await restoreItem("article", id));
-  if (!ok) return { error: "not_found" };
-  refresh();
-  return { ok: true };
-}
+/* ---------------------------------------------------------------- the member's own bin */
 
-export async function purgeMine(kind: string, id: string): Promise<ActionState> {
+export async function restoreMine(items: Picked): Promise<Done> {
   const user = await actionUser();
-  const k = Mine.safeParse(kind);
-  if (!k.success || !Id.safeParse(id).success) return { error: "invalid" };
-  const ok = k.data === "comment" ? await purgeMyComment(user.id, id) : (await ownBinnedPost(user.id, id)) && (await purgeItem("article", id));
-  if (!ok) return { error: "not_found" };
-  refresh();
-  return { ok: true };
-}
-
-export async function emptyMyTrash(): Promise<ActionState> {
-  const user = await actionUser();
-  for (const r of await myTrash(user.id)) {
-    if (r.kind === "comment") await purgeMyComment(user.id, r.id);
-    else if (r.kind === "article") await purgeItem("article", r.id);
+  const p = Mine.safeParse(items);
+  if (!p.success) return { error: "invalid" };
+  const done: string[] = [];
+  for (const { kind, id } of p.data) {
+    const ok =
+      kind === "comment"
+        ? await restoreMyComment(user.id, id)
+        : kind === "article"
+          ? (await ownBinnedPost(user.id, id)) && (await restoreItem("article", id))
+          : await restoreMember(user.id, kind, id);
+    if (ok) done.push(id);
   }
   refresh();
-  return { ok: true };
+  return done.length ? { ok: true, done } : { error: "not_found" };
+}
+
+export async function purgeMine(items: Picked): Promise<Done> {
+  const user = await actionUser();
+  const p = Mine.safeParse(items);
+  if (!p.success) return { error: "invalid" };
+  const done: string[] = [];
+  for (const { kind, id } of p.data) {
+    const ok =
+      kind === "comment"
+        ? await purgeMyComment(user.id, id)
+        : kind === "article"
+          ? (await ownBinnedPost(user.id, id)) && (await purgeItem("article", id))
+          : await purgeMember(user.id, kind, id);
+    if (ok) done.push(id);
+  }
+  refresh();
+  return done.length ? { ok: true, done } : { error: "not_found" };
 }
 
 /* ---------------------------------------------------------------- the staff bin */
 
 /** Editors restore; erasing for good is for admins. */
-export async function restoreStaff(kind: string, id: string): Promise<ActionState> {
+export async function restoreStaff(items: Picked): Promise<Done> {
   const me = await actionUser("editor");
-  const k = Staff.safeParse(kind);
-  if (!k.success || !Id.safeParse(id).success) return { error: "invalid" };
-  if (!(await restoreItem(k.data, id))) return { error: "not_found" };
-  await logActivity(me.id, `${k.data}.restore`, { type: k.data, id });
+  const p = Staff.safeParse(items);
+  if (!p.success) return { error: "invalid" };
+  const done: string[] = [];
+  for (const { kind, id } of p.data) {
+    if (!(await restoreItem(kind, id))) continue;
+    await logActivity(me.id, `${kind}.restore`, { type: kind, id });
+    done.push(id);
+  }
   refresh();
-  return { ok: true };
+  return done.length ? { ok: true, done } : { error: "not_found" };
 }
 
-export async function purgeStaff(kind: string, id: string): Promise<ActionState> {
+export async function purgeStaff(items: Picked): Promise<Done> {
   const me = await actionUser("admin");
-  const k = Staff.safeParse(kind);
-  if (!k.success || !Id.safeParse(id).success) return { error: "invalid" };
-  if (!(await purgeItem(k.data, id))) return { error: "not_found" };
-  await logActivity(me.id, `${k.data}.purge`, { type: k.data, id });
+  const p = Staff.safeParse(items);
+  if (!p.success) return { error: "invalid" };
+  const done: string[] = [];
+  for (const { kind, id } of p.data) {
+    if (!(await purgeItem(kind, id))) continue;
+    await logActivity(me.id, `${kind}.purge`, { type: kind, id });
+    done.push(id);
+  }
   refresh();
-  return { ok: true };
-}
-
-export async function emptyStaffTrash(): Promise<ActionState> {
-  const me = await actionUser("admin");
-  const rows = await adminTrash();
-  for (const r of rows) if (r.kind !== "comment") await purgeItem(r.kind, r.id);
-  await logActivity(me.id, "trash.empty", { type: "trash", id: me.id }, { count: rows.length });
-  refresh();
-  return { ok: true };
+  return done.length ? { ok: true, done } : { error: "not_found" };
 }

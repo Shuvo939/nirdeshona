@@ -463,7 +463,7 @@ export async function getCourseAdmin(id: string) {
       .select({ review: courseReviews, name: users.name })
       .from(courseReviews)
       .innerJoin(users, eq(users.id, courseReviews.userId))
-      .where(eq(courseReviews.courseId, id))
+      .where(and(eq(courseReviews.courseId, id), isNull(courseReviews.deletedAt)))
       .orderBy(desc(courseReviews.updatedAt))
       .limit(50),
   ]);

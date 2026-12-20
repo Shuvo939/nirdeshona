@@ -6,6 +6,8 @@ import { useState } from "react";
 
 import { removeTutorReview, reviewTutor } from "@/app/actions/tutors";
 import { openLogin } from "@/components/auth/login-dialog";
+import { useConfirm } from "@/components/ui/confirm";
+import { DELETE_UI } from "@/lib/i18n/delete-strings";
 import type { Locale } from "@/lib/i18n/config";
 import type { Dict } from "@/lib/i18n/dict";
 import { cn } from "@/lib/utils";
@@ -30,6 +32,7 @@ export function ReviewBox({
   const [hover, setHover] = useState(0);
   const [body, setBody] = useState(mine?.body ?? "");
   const [busy, setBusy] = useState(false);
+  const [confirm, dialog] = useConfirm(locale);
   const [error, setError] = useState<string | null>(null);
 
   if (!signedIn)
@@ -49,6 +52,7 @@ export function ReviewBox({
     else setError((r as { error: string }).error);
   }
   async function remove() {
+    if (!(await confirm({ title: DELETE_UI[locale].reviewTitle, mode: "forever" }))) return;
     setBusy(true);
     await removeTutorReview(code, locale).catch(() => null);
     setBusy(false);
@@ -98,6 +102,7 @@ export function ReviewBox({
           </button>
         )}
       </div>
+      {dialog}
     </div>
   );
 }

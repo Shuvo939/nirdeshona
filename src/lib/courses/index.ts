@@ -1,6 +1,6 @@
 import "server-only";
 
-import { and, asc, count, desc, eq, inArray, sql } from "drizzle-orm";
+import { and, asc, count, desc, eq, inArray, isNull, sql } from "drizzle-orm";
 import { cache } from "react";
 
 import { db } from "@/lib/db";
@@ -65,8 +65,8 @@ const cardSelect = {
   lessons: sql<number>`(select count(*)::int from course_lessons l where l.course_id = ${courses.id})`,
   minutes: sql<number>`(select coalesce(sum(l.minutes), 0)::int from course_lessons l where l.course_id = ${courses.id})`,
   students: sql<number>`(select count(*)::int from enrollments e where e.course_id = ${courses.id})`,
-  rating: sql<number | null>`(select round(avg(r.rating)::numeric, 1)::float from course_reviews r where r.course_id = ${courses.id} and not r.hidden)`,
-  reviews: sql<number>`(select count(*)::int from course_reviews r where r.course_id = ${courses.id} and not r.hidden)`,
+  rating: sql<number | null>`(select round(avg(r.rating)::numeric, 1)::float from course_reviews r where r.course_id = ${courses.id} and not r.hidden and r.deleted_at is null)`,
+  reviews: sql<number>`(select count(*)::int from course_reviews r where r.course_id = ${courses.id} and not r.hidden and r.deleted_at is null)`,
   levelBn: levels.nameBn,
   levelEn: levels.nameEn,
   subjectBn: subjects.nameBn,
@@ -131,8 +131,8 @@ export const getCurriculum = cache(async (courseId: string): Promise<Curriculum>
 export async function courseNumbers(courseId: string) {
   const [r] = await db.execute<{ students: number; rating: number | null; reviews: number; completed: number }>(sql`
     select (select count(*)::int from enrollments where course_id = ${courseId}) as students,
-           (select round(avg(rating)::numeric, 1)::float from course_reviews where course_id = ${courseId} and not hidden) as rating,
-           (select count(*)::int from course_reviews where course_id = ${courseId} and not hidden) as reviews,
+           (select round(avg(rating)::numeric, 1)::float from course_reviews where course_id = ${courseId} and not hidden and deleted_at is null) as rating,
+           (select count(*)::int from course_reviews where course_id = ${courseId} and not hidden and deleted_at is null) as reviews,
            (select count(*)::int from enrollments where course_id = ${courseId} and completed_at is not null) as completed`);
   return { students: r?.students ?? 0, rating: r?.rating ?? null, reviews: r?.reviews ?? 0, completed: r?.completed ?? 0 };
 }
@@ -311,7 +311,7 @@ export async function lessonNotesFor(userId: string, lessonId: string): Promise<
   return (await db
     .select(noteCols)
     .from(lessonNotes)
-    .where(and(eq(lessonNotes.userId, userId), eq(lessonNotes.lessonId, lessonId)))
+    .where(and(eq(lessonNotes.userId, userId), eq(lessonNotes.lessonId, lessonId), isNull(lessonNotes.deletedAt)))
     .orderBy(desc(lessonNotes.pinned), desc(lessonNotes.createdAt))) as LessonNote[];
 }
 
@@ -324,13 +324,14 @@ export async function updateNote(userId: string, id: string, patch: { body?: str
   const [row] = await db
     .update(lessonNotes)
     .set({ ...patch, ...(patch.body !== undefined ? { updatedAt: new Date() } : {}) })
-    .where(and(eq(lessonNotes.id, id), eq(lessonNotes.userId, userId)))
+    .where(and(eq(lessonNotes.id, id), eq(lessonNotes.userId, userId), isNull(lessonNotes.deletedAt)))
     .returning(noteCols);
   return (row as LessonNote | undefined) ?? null;
 }
 
+/** Move a note to its owner's Trash. */
 export async function deleteNote(userId: string, id: string) {
-  await db.delete(lessonNotes).where(and(eq(lessonNotes.id, id), eq(lessonNotes.userId, userId)));
+  await db.update(lessonNotes).set({ deletedAt: new Date() }).where(and(eq(lessonNotes.id, id), eq(lessonNotes.userId, userId), isNull(lessonNotes.deletedAt)));
 }
 
 export type NoteWithPlace = LessonNote & { lessonId: string; lessonTitle: string; lessonSort: number; moduleTitle: string; moduleSort: number; courseId: string; courseTitle: string; courseSlug: string };
@@ -353,7 +354,7 @@ export async function myNotes(userId: string, courseId?: string): Promise<NoteWi
     .innerJoin(courseLessons, eq(courseLessons.id, lessonNotes.lessonId))
     .innerJoin(courseModules, eq(courseModules.id, courseLessons.moduleId))
     .innerJoin(courses, eq(courses.id, courseModules.courseId))
-    .where(and(eq(lessonNotes.userId, userId), courseId ? eq(courses.id, courseId) : undefined))
+    .where(and(eq(lessonNotes.userId, userId), isNull(lessonNotes.deletedAt), courseId ? eq(courses.id, courseId) : undefined))
     .orderBy(asc(courses.title), asc(courseModules.sort), asc(courseLessons.sort), desc(lessonNotes.pinned), asc(lessonNotes.createdAt))
     .limit(2000)) as NoteWithPlace[];
 }
@@ -405,7 +406,7 @@ export async function listReviews(courseId: string, opts: { viewerId?: string; s
     from course_reviews r
     join users u on u.id = r.user_id
     left join users rb on rb.id = r.reply_by
-    where r.course_id = ${courseId} ${opts.staff ? sql`` : sql`and (r.hidden = false or r.user_id = ${opts.viewerId ?? ""})`}
+    where r.course_id = ${courseId} and r.deleted_at is null ${opts.staff ? sql`` : sql`and (r.hidden = false or r.user_id = ${opts.viewerId ?? ""})`}
     order by r.updated_at desc
     limit ${opts.limit ?? 200}`);
   return [...rows].map((r) => ({
@@ -427,8 +428,12 @@ export async function listReviews(courseId: string, opts: { viewerId?: string; s
   }));
 }
 
+/** The reviewer deletes their review: it leaves the course page and waits in their Trash. */
 export async function deleteReview(userId: string, courseId: string) {
-  await db.delete(courseReviews).where(and(eq(courseReviews.userId, userId), eq(courseReviews.courseId, courseId)));
+  await db
+    .update(courseReviews)
+    .set({ deletedAt: new Date() })
+    .where(and(eq(courseReviews.userId, userId), eq(courseReviews.courseId, courseId), isNull(courseReviews.deletedAt)));
 }
 
 /** Toggle "helpful" on someone else's review; returns the new state. */
@@ -458,7 +463,7 @@ export async function ratingBreakdown(courseId: string): Promise<number[]> {
   const rows = await db
     .select({ rating: courseReviews.rating, n: count() })
     .from(courseReviews)
-    .where(and(eq(courseReviews.courseId, courseId), eq(courseReviews.hidden, false)))
+    .where(and(eq(courseReviews.courseId, courseId), eq(courseReviews.hidden, false), isNull(courseReviews.deletedAt)))
     .groupBy(courseReviews.rating);
   return [5, 4, 3, 2, 1].map((r) => rows.find((x) => x.rating === r)?.n ?? 0);
 }
@@ -468,7 +473,7 @@ export async function upsertReview(userId: string, courseId: string, rating: num
   await db
     .insert(courseReviews)
     .values({ userId, courseId, rating, body })
-    .onConflictDoUpdate({ target: [courseReviews.userId, courseReviews.courseId], set: { rating, body, updatedAt: new Date() } });
+    .onConflictDoUpdate({ target: [courseReviews.userId, courseReviews.courseId], set: { rating, body, updatedAt: new Date(), deletedAt: null } });
   return true;
 }
 
@@ -540,7 +545,7 @@ export async function learnerStats(userId: string, courseId: string, curriculum:
     db
       .select({ n: count() })
       .from(lessonNotes)
-      .where(and(eq(lessonNotes.userId, userId), inArray(lessonNotes.lessonId, lessons.length ? lessons.map((l) => l.id) : ["00000000-0000-0000-0000-000000000000"]))),
+      .where(and(eq(lessonNotes.userId, userId), isNull(lessonNotes.deletedAt), inArray(lessonNotes.lessonId, lessons.length ? lessons.map((l) => l.id) : ["00000000-0000-0000-0000-000000000000"]))),
     quizExamIds.length
       ? db.select({ n: count() }).from(examAttempts).where(and(eq(examAttempts.userId, userId), inArray(examAttempts.examId, quizExamIds)))
       : Promise.resolve([{ n: 0 }]),

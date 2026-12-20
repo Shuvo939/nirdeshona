@@ -6,6 +6,8 @@ import { useMemo, useState } from "react";
 
 import { saveQuestionNote, unsaveQuestion } from "@/app/actions/practice";
 import { toast } from "@/components/community/toast";
+import { useConfirm } from "@/components/ui/confirm";
+import { DELETE_UI } from "@/lib/i18n/delete-strings";
 import { Markdown } from "@/components/content/markdown";
 import { optionLetter } from "@/lib/exam/labels";
 import { formatDate, formatNumber, type Locale } from "@/lib/i18n/config";
@@ -48,6 +50,7 @@ export function SavedQuestions({ items: initial, locale, t, q }: { items: SavedI
   const [sort, setSort] = useState<Sort>("newest");
   const [mode, setMode] = useState<"review" | "practice">("review");
   const [busy, setBusy] = useState(false);
+  const [confirm, dialog] = useConfirm(locale);
   const n = (v: number) => formatNumber(v, locale);
 
   const subjects = useMemo(() => {
@@ -71,6 +74,8 @@ export function SavedQuestions({ items: initial, locale, t, q }: { items: SavedI
   }, [items, query, subject, onlyWrong, onlyNotes, sort]);
 
   const remove = async (item: SavedItem) => {
+    const D = DELETE_UI[locale];
+    if (!(await confirm({ title: D.unsaveTitle, text: D.unsaveText, confirmLabel: D.remove }))) return;
     setItems((xs) => xs.filter((x) => x.id !== item.id));
     const r = await unsaveQuestion(item.id).catch(() => ({ error: "x" }));
     if ("error" in r && r.error) {
@@ -104,6 +109,7 @@ export function SavedQuestions({ items: initial, locale, t, q }: { items: SavedI
 
   return (
     <div className="flex flex-col gap-3">
+      {dialog}
       {/* Numbers in one line, not four boxes. */}
       <dl className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm print:hidden">
         {stats.map(([label, v]) => (

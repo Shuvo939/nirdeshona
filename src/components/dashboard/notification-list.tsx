@@ -1,10 +1,12 @@
 "use client";
 
-import { Bell, CheckCheck, ClipboardCheck, Info, Mail, MessageSquare, Trash2 } from "lucide-react";
+import { Bell, CheckCheck, ClipboardCheck, Info, ListChecks, Mail, MessageSquare, Trash2 } from "lucide-react";
 import Link from "@/components/ui/link";
 import { useMemo, useState } from "react";
 
-import { readAllNotifications, updateNotification } from "@/app/actions/community";
+import { deleteNotifications, readAllNotifications, updateNotification } from "@/app/actions/community";
+import { SelectBar, SelectBox, selectBarBtn, useConfirm, useSelection } from "@/components/ui/confirm";
+import { DELETE_UI } from "@/lib/i18n/delete-strings";
 import { formatDate, formatNumber, type Locale } from "@/lib/i18n/config";
 import { cn } from "@/lib/utils";
 
@@ -17,7 +19,8 @@ type Labels = {
   empty: string;
   markRead: string;
   remove: string;
-  clearRead: string;
+  removeOne: string;
+  removeMany: string;
   today: string;
   yesterday: string;
   earlier: string;
@@ -26,11 +29,17 @@ type Labels = {
 
 const dayKey = (iso: string) => new Date(new Date(iso).getTime() + 6 * 3_600_000).toISOString().slice(0, 10);
 
-/** Every notification: unread / type filters, grouped by day, open marks read, per-item remove, clear read. */
+/**
+ * Every notification: unread / type filters, grouped by day, open marks read. Deleting (one, or
+ * several in select mode) asks first and moves them to the Trash.
+ */
 export function NotificationList({ items: initial, locale, labels, today }: { items: NoteItem[]; locale: Locale; labels: Labels; today: string }) {
   const [items, setItems] = useState(initial);
   const [only, setOnly] = useState(false);
   const [kind, setKind] = useState<string | null>(null);
+  const [confirm, dialog] = useConfirm(locale);
+  const sel = useSelection();
+  const D = DELETE_UI[locale];
   const unread = items.filter((i) => !i.read).length;
   const kinds = useMemo(() => [...new Set(items.map((i) => i.kind))], [items]);
   const list = items.filter((i) => (!only || !i.read) && (!kind || i.kind === kind));
@@ -44,6 +53,16 @@ export function NotificationList({ items: initial, locale, labels, today }: { it
     else groups.push([label, [n]]);
   }
   const chip = (on: boolean) => cn("inline-flex h-9 shrink-0 items-center gap-1 rounded-full px-3.5 text-sm font-medium", on ? "bg-foreground text-background" : "text-foreground/80 hover:bg-muted");
+  const remove = async (ids: string[]) => {
+    if (!ids.length) return;
+    const ok = await confirm({ title: ids.length > 1 ? labels.removeMany : labels.removeOne, count: ids.length });
+    if (!ok) return;
+    const before = items;
+    setItems((xs) => xs.filter((x) => !ids.includes(x.id)));
+    sel.stop();
+    const res = await deleteNotifications(ids).catch(() => null);
+    if (!res?.ok) setItems(before);
+  };
   const read = (id: string) => {
     setItems((xs) => xs.map((x) => (x.id === id ? { ...x, read: true } : x)));
     void updateNotification("read", id);
@@ -66,7 +85,7 @@ export function NotificationList({ items: initial, locale, labels, today }: { it
             </button>
           ))}
       </div>
-      {(unread > 0 || items.some((i) => i.read)) && (
+      {(unread > 0 || items.length > 0) && (
       <div className="flex shrink-0 flex-wrap gap-1 border-t border-border pt-1 sm:border-l sm:border-t-0 sm:pl-1 sm:pt-0">
         {unread > 0 && (
           <button
@@ -80,16 +99,13 @@ export function NotificationList({ items: initial, locale, labels, today }: { it
             <CheckCheck className="size-4" /> {labels.markAll}
           </button>
         )}
-        {items.some((i) => i.read) && (
+        {items.length > 0 && !sel.on && (
           <button
             type="button"
-            onClick={async () => {
-              setItems((xs) => xs.filter((x) => !x.read));
-              await updateNotification("clear_read");
-            }}
+            onClick={sel.start}
             className="inline-flex h-9 items-center gap-1.5 rounded-full px-3 text-sm font-semibold text-muted-foreground hover:bg-muted hover:text-foreground"
           >
-            <Trash2 className="size-4" /> {labels.clearRead}
+            <ListChecks className="size-4" /> {D.select}
           </button>
         )}
       </div>
@@ -125,14 +141,24 @@ export function NotificationList({ items: initial, locale, labels, today }: { it
                   </>
                 );
                 return (
-                  <li key={n.id} className={cn("flex items-start gap-1 pr-2", !n.read && "bg-muted/40")}>
-                    {n.href ? (
+                  <li key={n.id} className={cn("flex items-start gap-1 pr-2", !n.read && "bg-muted/40", sel.has(n.id) && "bg-muted")}>
+                    {sel.on && (
+                      <span className="pl-2 pt-3">
+                        <SelectBox checked={sel.has(n.id)} onChange={() => sel.toggle(n.id)} label={n.title} />
+                      </span>
+                    )}
+                    {sel.on ? (
+                      <button type="button" onClick={() => sel.toggle(n.id)} className={cn("flex min-w-0 flex-1 gap-3 py-3.5 text-left", sel.on ? "pl-1" : "pl-4")}>
+                        {inner}
+                      </button>
+                    ) : n.href ? (
                       <Link href={`/${locale}${n.href}`} onClick={() => !n.read && read(n.id)} className="flex min-w-0 flex-1 gap-3 py-3.5 pl-4 transition hover:opacity-80">
                         {inner}
                       </Link>
                     ) : (
                       <div className="flex min-w-0 flex-1 gap-3 py-3.5 pl-4">{inner}</div>
                     )}
+                    {!sel.on && (
                     <span className="flex shrink-0 flex-col items-center gap-0.5 pt-3">
                       {!n.read && (
                         <button type="button" onClick={() => read(n.id)} title={labels.markRead} aria-label={labels.markRead} className="grid size-8 place-items-center rounded-full hover:bg-muted">
@@ -141,10 +167,7 @@ export function NotificationList({ items: initial, locale, labels, today }: { it
                       )}
                       <button
                         type="button"
-                        onClick={() => {
-                          setItems((xs) => xs.filter((x) => x.id !== n.id));
-                          void updateNotification("remove", n.id);
-                        }}
+                        onClick={() => void remove([n.id])}
                         title={labels.remove}
                         aria-label={labels.remove}
                         className="grid size-8 place-items-center rounded-full text-muted-foreground hover:bg-muted hover:text-foreground"
@@ -152,6 +175,7 @@ export function NotificationList({ items: initial, locale, labels, today }: { it
                         <Trash2 className="size-4" />
                       </button>
                     </span>
+                    )}
                   </li>
                 );
               })}
@@ -159,6 +183,15 @@ export function NotificationList({ items: initial, locale, labels, today }: { it
           </section>
         ))
       )}
+
+      {sel.on && (
+        <SelectBar locale={locale} count={sel.ids.size} total={list.length} onAll={() => sel.setAll(list.map((n) => n.id))} onDone={sel.stop}>
+          <button type="button" disabled={!sel.ids.size} onClick={() => void remove([...sel.ids])} className={selectBarBtn}>
+            <Trash2 className="size-4" /> {D.deleteSelected}
+          </button>
+        </SelectBar>
+      )}
+      {dialog}
     </div>
   );
 }

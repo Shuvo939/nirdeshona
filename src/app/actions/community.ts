@@ -17,7 +17,7 @@ import {
   setCommentStatus,
   type CommentItem,
 } from "@/lib/community/comments";
-import { clearRead, markAllRead, markRead, removeNotification } from "@/lib/community/notify";
+import { markAllRead, markRead, removeNotifications } from "@/lib/community/notify";
 import { isReaction, type Reaction } from "@/lib/community/reaction-kinds";
 import { forgetGuestCache, rateLimited } from "@/lib/edge";
 import { flagForReview, screenFor } from "@/lib/moderation";
@@ -145,15 +145,21 @@ export async function readAllNotifications(): Promise<ActionState> {
   return { ok: true };
 }
 
-/** One notification: "read" (when opened) or "remove"; or clear every read one. */
-export async function updateNotification(op: "read" | "remove" | "clear_read", id?: string): Promise<ActionState> {
+/** Mark one notification read (when opened). */
+export async function updateNotification(op: "read", id: string): Promise<ActionState> {
   const user = await signedIn();
   if (!user) return { error: "unauthorized" };
-  if (op === "clear_read") await clearRead(user.id);
-  else {
-    if (!id || !Id.safeParse(id).success) return { error: "invalid" };
-    if (op === "read") await markRead(user.id, id);
-    else await removeNotification(user.id, id);
-  }
+  if (op !== "read" || !Id.safeParse(id).success) return { error: "invalid" };
+  await markRead(user.id, id);
+  return { ok: true };
+}
+
+/** Move the chosen notifications (one or several) to the person's Trash. */
+export async function deleteNotifications(ids: string[]): Promise<ActionState> {
+  const user = await signedIn();
+  if (!user) return { error: "unauthorized" };
+  const parsed = z.array(Id).min(1).max(200).safeParse(ids);
+  if (!parsed.success) return { error: "invalid" };
+  await removeNotifications(user.id, parsed.data);
   return { ok: true };
 }

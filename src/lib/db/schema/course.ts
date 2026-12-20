@@ -135,6 +135,8 @@ export const lessonNotes = pgTable(
     body: text().notNull(),
     color: text(), // "yellow" | "green" | "blue" | "red" | null
     pinned: boolean().notNull().default(false),
+    // Set when the owner deletes it: the note waits in their Trash for 30 days.
+    deletedAt: timestamp({ withTimezone: true }),
     createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
     updatedAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
   },
@@ -157,6 +159,8 @@ export const courseReviews = pgTable(
     reply: text(),
     replyBy: text().references(() => users.id, { onDelete: "set null" }),
     repliedAt: timestamp({ withTimezone: true }),
+    // Set when the reviewer deletes it: hidden everywhere, waits in their Trash for 30 days.
+    deletedAt: timestamp({ withTimezone: true }),
     createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
     updatedAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
   },

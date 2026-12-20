@@ -81,6 +81,8 @@ export const forumThreads = pgTable(
     lastActivityAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
     editedAt: timestamp({ withTimezone: true }),
     deletedAt: timestamp({ withTimezone: true }),
+    /** The status it had when its author deleted it, so a restore from the Trash puts it back. */
+    trashedFrom: threadStatus(),
     createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
   },
   (t) => [

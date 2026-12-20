@@ -1,6 +1,8 @@
 "use client";
 
-import { Check, Copy, Download, ExternalLink, FileDown, FileText, FileType, Hash, Lock, NotebookPen, Pencil, Pin, PinOff, Plus, Search, Trash2, X } from "lucide-react";
+import { useConfirm } from "@/components/ui/confirm";
+import { DELETE_UI } from "@/lib/i18n/delete-strings";
+import { Check, Copy, Download, ExternalLink, FileDown, FileText, FileType, Hash, Lock, NotebookPen, Pencil, Pin, PinOff, Plus, Search, Trash2 } from "lucide-react";
 import Link from "@/components/ui/link";
 import { useEffect, useMemo, useRef, useState, useTransition, type ReactNode } from "react";
 import { createPortal } from "react-dom";
@@ -139,7 +141,7 @@ function ColorPicker({ value, onChange, labels }: { value: Color | null; onChang
 function NoteCard({ note, labels, locale, onChange, onDelete, download }: { note: NoteItem; labels: L; locale: Locale; onChange: (n: NoteItem) => void; onDelete: () => void; download?: ReactNode }) {
   const [editing, setEditing] = useState(false);
   const [body, setBody] = useState(note.body);
-  const [asking, setAsking] = useState(false);
+  const [confirm, dialog] = useConfirm(locale);
   const [copied, setCopied] = useState(false);
   const [pending, start] = useTransition();
 
@@ -152,6 +154,7 @@ function NoteCard({ note, labels, locale, onChange, onDelete, download }: { note
   const icon = "grid size-8 place-items-center rounded-full text-muted-foreground transition hover:bg-muted hover:text-foreground";
   return (
     <article className={cn("rounded-2xl border border-border border-l-4 bg-background p-3.5", note.color ? EDGE[note.color] : "border-l-border", pending && "opacity-70")}>
+      {dialog}
       {editing ? (
         <>
           <textarea value={body} onChange={(e) => setBody(e.target.value)} rows={4} maxLength={10_000} autoFocus className="block w-full resize-y rounded-xl border border-border bg-card px-3 py-2 text-sm leading-relaxed" />
@@ -216,29 +219,21 @@ function NoteCard({ note, labels, locale, onChange, onDelete, download }: { note
               <button type="button" className={icon} title={labels.edit} aria-label={labels.edit} onClick={() => setEditing(true)}>
                 <Pencil className="size-4" />
               </button>
-              {asking ? (
-                <span className="ml-1 inline-flex items-center gap-1">
-                  <button
-                    type="button"
-                    className="h-8 rounded-full bg-danger px-3 text-xs font-semibold text-white"
-                    onClick={() =>
-                      start(async () => {
-                        await removeLessonNote(note.id);
-                        onDelete();
-                      })
-                    }
-                  >
-                    {labels.delete}
-                  </button>
-                  <button type="button" className={icon} aria-label={labels.cancel} onClick={() => setAsking(false)}>
-                    <X className="size-4" />
-                  </button>
-                </span>
-              ) : (
-                <button type="button" className={icon} title={labels.delete} aria-label={labels.delete} onClick={() => setAsking(true)}>
-                  <Trash2 className="size-4" />
-                </button>
-              )}
+              <button
+                type="button"
+                className={icon}
+                title={labels.delete}
+                aria-label={labels.delete}
+                onClick={async () => {
+                  if (!(await confirm({ title: DELETE_UI[locale].noteTitle }))) return;
+                  start(async () => {
+                    await removeLessonNote(note.id);
+                    onDelete();
+                  });
+                }}
+              >
+                <Trash2 className="size-4" />
+              </button>
             </span>
           </div>
         </>

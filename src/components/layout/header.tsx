@@ -126,7 +126,6 @@ export async function headerKit(locale: Locale) {
     open: t.ui.searchOpen,
     anywhere: t.ui.searchAnywhere,
     or: t.ui.searchOr,
-    clearAll: t.ui.searchClearAll,
     remove: t.ui.searchRemove,
   };
   const quickLinks = [

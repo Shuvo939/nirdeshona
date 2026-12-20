@@ -1,5 +1,7 @@
 "use client";
 
+import { useConfirm } from "@/components/ui/confirm";
+import { DELETE_UI } from "@/lib/i18n/delete-strings";
 import { BadgeCheck, Check, EyeOff, Flag, Loader2, MessageSquareReply, Pencil, Search, Star, ThumbsUp, Trash2 } from "lucide-react";
 import Link from "@/components/ui/link";
 import { useRouter } from "next/navigation";
@@ -329,7 +331,7 @@ function MyReview({ courseId, mine, labels: L, locale }: { courseId: string; min
   const [rating, setRating] = useState(mine?.rating ?? 0);
   const [hover, setHover] = useState(0);
   const [body, setBody] = useState(mine?.body ?? "");
-  const [asking, setAsking] = useState(false);
+  const [confirm, dialog] = useConfirm(locale);
   const [msg, setMsg] = useState<string | null>(null);
   const [pending, start] = useTransition();
   const router = useRouter();
@@ -338,6 +340,7 @@ function MyReview({ courseId, mine, labels: L, locale }: { courseId: string; min
   if (mine && !editing) {
     return (
       <div className="rounded-3xl border-2 border-foreground/15 bg-card p-4 shadow-soft sm:p-5">
+        {dialog}
         <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">{L.yours}</p>
         <p className="mt-1 flex items-center gap-2 text-sm">
           <Stars value={mine.rating} size="size-4" /> <span className="font-medium">{L.ratingWords[mine.rating]}</span>
@@ -354,26 +357,17 @@ function MyReview({ courseId, mine, labels: L, locale }: { courseId: string; min
           <button type="button" onClick={() => setEditing(true)} className="inline-flex h-9 items-center gap-1.5 rounded-full border border-border px-4 text-sm font-semibold">
             <Pencil className="size-3.5" /> {L.edit}
           </button>
-          {asking ? (
-            <>
-              <span className="text-sm">{L.confirmDelete}</span>
-              <button
-                type="button"
-                disabled={pending}
-                onClick={() => start(async () => void (await removeMyReview(courseId), setAsking(false), setRating(0), setBody(""), setEditing(true), router.refresh()))}
-                className="h-9 rounded-full bg-danger px-4 text-sm font-semibold text-white"
-              >
-                {L.delete}
-              </button>
-              <button type="button" onClick={() => setAsking(false)} className="h-9 rounded-full border border-border px-4 text-sm">
-                {L.cancel}
-              </button>
-            </>
-          ) : (
-            <button type="button" onClick={() => setAsking(true)} className="inline-flex h-9 items-center gap-1.5 rounded-full px-3 text-sm text-danger hover:bg-danger-soft">
-              <Trash2 className="size-3.5" /> {L.delete}
-            </button>
-          )}
+          <button
+            type="button"
+            disabled={pending}
+            onClick={async () => {
+              if (!(await confirm({ title: DELETE_UI[locale].reviewTitle }))) return;
+              start(async () => void (await removeMyReview(courseId), setRating(0), setBody(""), setEditing(true), router.refresh()));
+            }}
+            className="inline-flex h-9 items-center gap-1.5 rounded-full px-3 text-sm text-danger hover:bg-danger-soft"
+          >
+            <Trash2 className="size-3.5" /> {L.delete}
+          </button>
           <span className="ml-auto text-xs text-muted-foreground">{formatDate(mine.updatedAt, locale)}</span>
         </div>
       </div>

@@ -72,6 +72,8 @@ export const notifications = pgTable(
     body: text(),
     href: text(), // locale-less path, e.g. /exams/attempt/<id>
     readAt: timestamp({ withTimezone: true }),
+    // Set when the person deletes it: it leaves the bell and waits in their Trash for 30 days.
+    deletedAt: timestamp({ withTimezone: true }),
     createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
   },
   (t) => [index().on(t.userId, t.createdAt), index().on(t.userId, t.readAt)],
