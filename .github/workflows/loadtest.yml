@@ -78,7 +78,7 @@ jobs:
 
       - name: Build and deploy staging
         run: |
-          npx opennextjs-cloudflare build --config wrangler.staging.jsonc && cp cf-worker-entry.mjs .open-next/worker-entry.js && cp src/lib/edge/shared-cookies.mjs .open-next/shared-cookies.mjs
+          npx opennextjs-cloudflare build --config wrangler.staging.jsonc && cp cf-worker-entry.mjs .open-next/worker-entry.js && cp src/lib/edge/shared-cookies.mjs src/lib/edge/blog-host.mjs .open-next/
           npx opennextjs-cloudflare deploy --config wrangler.staging.jsonc
           node scripts/loadtest/staging.mjs secrets
         env:

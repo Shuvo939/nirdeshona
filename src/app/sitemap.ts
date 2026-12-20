@@ -9,6 +9,7 @@ import { articles, categories, circulars, sections } from "@/lib/db/schema";
 import { noticeSitemap } from "@/lib/notices";
 import { surveySitemap } from "@/lib/surveys";
 import { listOpenOpenings } from "@/lib/work";
+import { absoluteUrl } from "@/lib/utils";
 
 // Built once an hour (and at deploy), not on every crawler hit: it can list thousands of URLs.
 export const revalidate = 3600;
@@ -18,8 +19,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const pages: MetadataRoute.Sitemap = ["bn", "en"].flatMap((l) => [
     { url: `${base}/${l}`, changeFrequency: "daily" as const, priority: 1 },
     { url: `${base}/${l}/exams`, changeFrequency: "daily" as const },
-    ...SECTION_SLUGS.filter((s) => !isMergedSection(s)).map((s) => ({ url: `${base}/${l}/${s}`, changeFrequency: "weekly" as const })),
-    ...MERGED_SECTIONS.map((s) => ({ url: `${base}/${l}/blog/${s}`, changeFrequency: "weekly" as const })),
+    ...SECTION_SLUGS.filter((s) => !isMergedSection(s)).map((s) => ({ url: absoluteUrl(l, `/${s}`), changeFrequency: "weekly" as const })),
+    ...MERGED_SECTIONS.map((s) => ({ url: absoluteUrl(l, `/blog/${s}`), changeFrequency: "weekly" as const })),
     ...["/study", "/pricing", "/community", "/community/questions", "/community/groups", "/tools", ...TOOL_SLUGS.map((t) => `/tools/${t}`)].map((p) => ({ url: `${base}/${l}${p}`, changeFrequency: "weekly" as const })),
     { url: `${base}/${l}/docs`, changeFrequency: "weekly" as const },
     { url: `${base}/${l}/circulars`, changeFrequency: "daily" as const },
@@ -36,7 +37,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       .leftJoin(categories, eq(categories.id, articles.categoryId))
       .where(and(eq(articles.status, "published")))
       .limit(45000);
-    const url = (r: (typeof rows)[number]) => `${base}/${r.locale}/${r.section}/${r.category ?? "general"}/${encodeURIComponent(r.slug)}`;
+    const url = (r: (typeof rows)[number]) => absoluteUrl(r.locale, `/${r.section}/${r.category ?? "general"}/${encodeURIComponent(r.slug)}`);
     // Versions of one post (post link, or translation_of for rows not yet backfilled) list each other.
     const groups = new Map<string, Record<string, string>>();
     for (const r of rows) {

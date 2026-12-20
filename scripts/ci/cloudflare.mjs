@@ -6,7 +6,7 @@
  *   node scripts/ci/cloudflare.mjs prepare   queues + Hyperdrive + D1 tag cache; writes the ids into wrangler.jsonc
  *                                            (CI workspace only) and CLOUDFLARE_ACCOUNT_ID into $GITHUB_ENV
  *   node scripts/ci/cloudflare.mjs secrets   Worker secrets (generates AUTH_SECRET / INTERNAL_SECRET once)
- *   node scripts/ci/cloudflare.mjs domains   attaches nirdeshona.com, www and admin.nirdeshona.com to the Worker
+ *   node scripts/ci/cloudflare.mjs domains   attaches nirdeshona.com, www, admin. and blog.nirdeshona.com to the Worker
  *
  * Env: CLOUDFLARE_API_TOKEN (required), NEON_DATABASE_URL (prepare, first run), optional provider keys.
  * Never prints secret values.
@@ -20,7 +20,7 @@ const QUEUES = ["nirdeshona-grading", "nirdeshona-email", "nirdeshona-submit", "
 const HYPERDRIVE = "nirdeshona-db";
 const TAG_DB = "nirdeshona-tag-cache"; // D1, for instant page revalidation (OpenNext tag cache)
 const ZONE = "nirdeshona.com";
-const HOSTS = ["nirdeshona.com", "www.nirdeshona.com", "admin.nirdeshona.com"];
+const HOSTS = ["nirdeshona.com", "www.nirdeshona.com", "admin.nirdeshona.com", "blog.nirdeshona.com"];
 // Secrets copied from the workflow environment when present (empty ones are skipped).
 const PASS_THROUGH = [
   "RESEND_API_KEY",

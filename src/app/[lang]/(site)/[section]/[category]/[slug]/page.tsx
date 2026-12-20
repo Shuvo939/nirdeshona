@@ -22,7 +22,7 @@ import { UserAvatar } from "@/components/ui/user-avatar";
 import { Crumbs, Eyebrow } from "@/components/ui/page-hero";
 import { SideFrame } from "@/components/ui/side-frame";
 import { CommunityFrame } from "@/components/social/frame";
-import { isSectionSlug, site } from "@/config/site";
+import { isSectionSlug } from "@/config/site";
 import { ViewBeacon } from "@/components/content/view-beacon";
 import { RecordRead } from "@/components/blog/record-read";
 import { getArticle, publishedArticlePaths, getCategories, getCategory, getSection, relatedArticles } from "@/lib/content/queries";
@@ -38,7 +38,7 @@ import { formatDate, formatNumber, isLocale, pick, type Locale } from "@/lib/i18
 import { getDict } from "@/lib/i18n/dict";
 import { profileHref } from "@/lib/profile/link";
 import { publicUrl } from "@/lib/storage/url";
-import { href } from "@/lib/utils";
+import { absoluteUrl, href } from "@/lib/utils";
 import { JsonLd } from "@/components/seo/json-ld";
 import { articleLd, breadcrumbLd } from "@/lib/seo/json-ld";
 
@@ -62,7 +62,7 @@ async function load(lang: string, section: string, slug: string) {
   return { locale: lang as Locale, ...row };
 }
 
-const versionPath = (v: { locale: string; sectionSlug: string; categorySlug: string | null; slug: string }) => `/${v.locale}/${v.sectionSlug}/${v.categorySlug ?? "general"}/${v.slug}`;
+const versionPath = (v: { locale: string; sectionSlug: string; categorySlug: string | null; slug: string }) => absoluteUrl(v.locale, `/${v.sectionSlug}/${v.categorySlug ?? "general"}/${v.slug}`);
 const OG_LOCALE: Record<string, string> = { bn: "bn_BD", en: "en_US" };
 
 export async function generateMetadata({ params }: PageProps<"/[lang]/[section]/[category]/[slug]">): Promise<Metadata> {
@@ -226,7 +226,7 @@ export default async function ArticlePage({ params }: PageProps<"/[lang]/[sectio
                   author: authorName ?? t.community.teamAuthor,
                   published: article.publishedAt ? formatDate(article.publishedAt, locale) : null,
                   readTime: `${formatNumber(article.readingMinutes, locale)} ${t.section.minutes}`,
-                  url: `${site.url}/${locale}/${sectionSlug}/${categorySlug ?? "general"}/${article.slug}`,
+                  url: absoluteUrl(locale, `/${sectionSlug}/${categorySlug ?? "general"}/${article.slug}`),
                 },
               }}
             />
