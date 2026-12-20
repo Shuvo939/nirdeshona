@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { ArrowBigUp, Award, BadgeCheck, BookOpen, CalendarCheck, ClipboardCheck, FileQuestion, GraduationCap, HandHeart, Heart, Lightbulb, Medal, MessageCircleQuestion, PenLine, Puzzle, Repeat, Sparkles, Star, ThumbsUp, TrendingUp, Trophy } from "lucide-react";
+import { ArrowBigUp, Award, BadgeCheck, CheckCheck, HeartHandshake, MessageSquareReply, SmilePlus, BookOpen, CalendarCheck, ClipboardCheck, FileQuestion, GraduationCap, HandHeart, Heart, Lightbulb, Medal, MessageCircleQuestion, PenLine, Puzzle, Repeat, Sparkles, Star, ThumbsUp, TrendingUp, Trophy } from "lucide-react";
 import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
 
@@ -32,6 +32,10 @@ const ICON: Record<PointSource, ReactNode> = {
   vote: <ArrowBigUp className="size-4" />,
   reaction: <Heart className="size-4" />,
   helpful: <ThumbsUp className="size-4" />,
+  useful: <HeartHandshake className="size-4" />,
+  approve: <CheckCheck className="size-4" />,
+  reply: <MessageSquareReply className="size-4" />,
+  cheer: <SmilePlus className="size-4" />,
   article: <PenLine className="size-4" />,
   question: <FileQuestion className="size-4" />,
 };

@@ -9,7 +9,21 @@ import { getSettings, pointWeights } from "@/lib/settings";
 
 import { DAILY_GOAL, MAX_BOX } from "@/lib/study/srs";
 
-import { POINT_SOURCES, type PointSource } from "./rules";
+import { DAILY_CAP, POINT_SOURCES, type PointSource } from "./rules";
+
+/** Staff review work on someone else's posts, questions, answers and reports (audit_log actions). */
+const REVIEW_ACTIONS = [
+  "question.review_approve",
+  "question.review_reject",
+  "article.approve",
+  "blog.approve",
+  "blog.return",
+  "writer.approve",
+  "writer.reject",
+  "grade.review",
+  "moderation.reviewed",
+  "application.review",
+];
 
 /*
  * Points are derived from activity rows (admins set the weights in Settings; defaults in ./rules.ts). One "events" query lists
@@ -59,6 +73,49 @@ const events = (userId?: string) => {
       where c.user_id is not null and r.user_id <> c.user_id ${own("c.user_id")}
     union all
     select reviewer_id, 'helpful', created_at from course_review_votes where voter_id <> reviewer_id ${own("reviewer_id")}
+    union all
+    -- a comment on someone else's post, lesson or thread that another person reacted to, once per comment
+    select c.user_id, 'useful', min(r.created_at) from comments c
+      join comment_reactions r on r.comment_id = c.id and r.user_id <> c.user_id
+      left join articles ar on ar.id = c.article_id
+      left join forum_threads th on th.id = c.thread_id
+      where c.status = 'visible' and c.user_id is not null and coalesce(ar.author_id, th.author_id) is distinct from c.user_id ${own("c.user_id")}
+      group by c.user_id, c.id
+    union all
+    -- reviewing other people's work; a batch decision counts each item
+    select l.actor_id, 'approve', l.created_at from audit_log l
+      cross join lateral generate_series(1, least(greatest(case when jsonb_typeof(l.meta->'count') = 'number' then (l.meta->>'count')::int else 1 end, 1), 200)) g
+      where l.actor_id is not null and l.action in (${sql.join(REVIEW_ACTIONS.map((a) => sql`${a}`), sql`, `)}) ${own("l.actor_id")}
+    union all
+    -- answering or commenting on someone else's question or post: a few a day
+    select user_id, 'reply', at from (
+      select x.user_id, x.at, row_number() over (partition by x.user_id, (x.at + interval '6 hours')::date order by x.at) as k from (
+        select a.author_id as user_id, a.created_at as at from forum_answers a join forum_threads t on t.id = a.thread_id
+          where a.status = 'visible' and t.author_id <> a.author_id and char_length(a.body) >= 30
+        union all
+        select c.user_id, c.created_at from comments c
+          left join articles ar on ar.id = c.article_id
+          left join forum_threads th on th.id = c.thread_id
+          where c.status = 'visible' and c.user_id is not null and (c.article_id is not null or c.thread_id is not null)
+            and coalesce(ar.author_id, th.author_id) is distinct from c.user_id and char_length(c.body) >= 30
+      ) x where true ${own("x.user_id")}
+    ) y where k <= ${DAILY_CAP.reply}
+    union all
+    -- reacting to, liking or upvoting someone else's post, comment or answer: a few a day
+    select user_id, 'cheer', at from (
+      select x.user_id, x.at, row_number() over (partition by x.user_id, (x.at + interval '6 hours')::date order by x.at) as k from (
+        select r.user_id, r.created_at as at from article_reactions r join articles a on a.id = r.article_id
+          where a.author_id is not null and a.author_id <> r.user_id
+        union all
+        select r.user_id, r.created_at from comment_reactions r join comments c on c.id = r.comment_id
+          where c.user_id is not null and c.user_id <> r.user_id
+        union all
+        select v.user_id, v.created_at from forum_votes v
+          left join forum_answers a on v.target_type = 'answer' and a.id = v.target_id
+          left join forum_threads t on v.target_type = 'thread' and t.id = v.target_id
+          where v.value > 0 and coalesce(a.author_id, t.author_id) is not null and coalesce(a.author_id, t.author_id) <> v.user_id
+      ) x where true ${own("x.user_id")}
+    ) y where k <= ${DAILY_CAP.cheer}
     union all
     select author_id, 'article', published_at from articles where status = 'published' and author_id is not null ${own("author_id")}
     union all
