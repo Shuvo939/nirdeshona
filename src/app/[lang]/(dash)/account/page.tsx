@@ -9,7 +9,7 @@ import { SecurityPanel } from "@/components/account/security-panel";
 import { HeroAction, PageHero } from "@/components/ui/page-hero";
 import { listDevices } from "@/lib/account/security";
 import { requireUser, roleAtLeast } from "@/lib/auth/session";
-import { getSections } from "@/lib/content/queries";
+import { getReadingTopics } from "@/lib/content/queries";
 import { db } from "@/lib/db";
 import { accounts, levels, profiles, users } from "@/lib/db/schema";
 import { profileHref } from "@/lib/profile/link";
@@ -31,7 +31,7 @@ export default async function AccountPage({ params }: PageProps<"/[lang]/account
     db.select({ slug: levels.slug, nameBn: levels.nameBn, nameEn: levels.nameEn }).from(levels).where(and(isNull(levels.parentId), eq(levels.hidden, false))).orderBy(asc(levels.sort)),
     db.select({ providerId: accounts.providerId }).from(accounts).where(eq(accounts.userId, user.id)),
     listDevices(user.id, user.sessionId),
-    getSections(),
+    getReadingTopics(),
     db.select({ username: users.username }).from(users).where(eq(users.id, user.id)),
   ]);
   const interestName = (slug: string) =>

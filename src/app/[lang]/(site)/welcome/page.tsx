@@ -6,7 +6,7 @@ import { OnboardingForm } from "@/components/account/onboarding-form";
 import { PageHero } from "@/components/ui/page-hero";
 import { safeNextPath } from "@/lib/auth/cookies";
 import { requireUser } from "@/lib/auth/session";
-import { getSections } from "@/lib/content/queries";
+import { getReadingTopics } from "@/lib/content/queries";
 import { db } from "@/lib/db";
 import { levels, profiles, subjects } from "@/lib/db/schema";
 import { isLocale, pick } from "@/lib/i18n/config";
@@ -25,7 +25,7 @@ export default async function WelcomePage({ params, searchParams }: PageProps<"/
   const [[profile], lvls, sections] = await Promise.all([
     db.select().from(profiles).where(eq(profiles.userId, user.id)),
     db.select({ id: levels.id, slug: levels.slug, nameBn: levels.nameBn, nameEn: levels.nameEn }).from(levels).where(and(isNull(levels.parentId), eq(levels.hidden, false))).orderBy(asc(levels.sort)),
-    getSections(),
+    getReadingTopics(),
   ]);
   // Already answered (or skipped): straight on, unless they came here on purpose to edit.
   if (profile?.onboardedAt && sp.edit === undefined) redirect(next);

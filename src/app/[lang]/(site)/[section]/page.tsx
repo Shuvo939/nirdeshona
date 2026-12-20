@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { ArrowRight, ArrowUpRight, ClipboardCheck, FileText, Layers } from "lucide-react";
 import Link from "@/components/ui/link";
-import { notFound } from "next/navigation";
+import { notFound, permanentRedirect } from "next/navigation";
 
 import { BlogHome } from "@/components/blog/blog-home";
 import { ArticleCard } from "@/components/content/article-card";
@@ -11,7 +11,7 @@ import { EmptyArt, IconArt } from "@/components/illustrations/art";
 import { Icon } from "@/components/ui/icon";
 import { tintOf } from "@/lib/content/tint";
 import { Eyebrow, HeroStats, PageHero } from "@/components/ui/page-hero";
-import { isSectionSlug, mainNav } from "@/config/site";
+import { isMergedSection, isSectionSlug, mainNav } from "@/config/site";
 import { categoryCounts, getCategories, getSection, inReviewCount, listArticles } from "@/lib/content/queries";
 import { formatNumber, isLocale, pick, type Locale } from "@/lib/i18n/config";
 import { getDict } from "@/lib/i18n/dict";
@@ -26,6 +26,8 @@ export function generateStaticParams() {
 
 async function load(lang: string, slug: string) {
   if (!isLocale(lang) || !isSectionSlug(slug)) notFound();
+  // Its writing is a blog category now.
+  if (isMergedSection(slug)) permanentRedirect(`/${lang}/blog/${slug}`);
   const section = await getSection(slug);
   if (!section || !section.isActive) notFound();
   return { locale: lang as Locale, section };

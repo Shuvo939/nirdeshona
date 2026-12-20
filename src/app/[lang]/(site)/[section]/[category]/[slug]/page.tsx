@@ -121,7 +121,8 @@ export default async function ArticlePage({ params }: PageProps<"/[lang]/[sectio
   const articlePath = href(locale, `/${sectionSlug}/${categorySlug ?? "general"}/${article.slug}`);
   const loginHref = `${href(locale, "/login")}?next=${encodeURIComponent(articlePath)}`;
   const sectionName = section ? pick(section, "name", locale) : sectionSlug;
-  const disclaimer = sectionSlug === "legal" ? t.article.disclaimerLegal : sectionSlug === "health" ? t.article.disclaimerHealth : null;
+  const care = category?.expertReview ?? (sectionSlug === "legal" || sectionSlug === "health" ? sectionSlug : null);
+  const disclaimer = care === "legal" ? t.article.disclaimerLegal : care === "health" ? t.article.disclaimerHealth : null;
   const cover = publicUrl(article.coverKey);
   const toc = extractToc(article.body);
   const suggestHref = `${href(locale, "/contact")}?topic=report&page=${encodeURIComponent(articlePath)}&message=${encodeURIComponent(t.community.reportPrefill.replace("{title}", article.title))}`;

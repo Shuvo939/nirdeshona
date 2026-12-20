@@ -1,7 +1,7 @@
 import type { MetadataRoute } from "next";
 import { and, eq } from "drizzle-orm";
 
-import { SECTION_SLUGS, site } from "@/config/site";
+import { isMergedSection, MERGED_SECTIONS, SECTION_SLUGS, site } from "@/config/site";
 import { db } from "@/lib/db";
 import { DOC_SECTIONS, pagesOf } from "@/lib/docs";
 import { TOOL_SLUGS } from "@/lib/tools/slugs";
@@ -18,7 +18,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const pages: MetadataRoute.Sitemap = ["bn", "en"].flatMap((l) => [
     { url: `${base}/${l}`, changeFrequency: "daily" as const, priority: 1 },
     { url: `${base}/${l}/exams`, changeFrequency: "daily" as const },
-    ...SECTION_SLUGS.map((s) => ({ url: `${base}/${l}/${s}`, changeFrequency: "weekly" as const })),
+    ...SECTION_SLUGS.filter((s) => !isMergedSection(s)).map((s) => ({ url: `${base}/${l}/${s}`, changeFrequency: "weekly" as const })),
+    ...MERGED_SECTIONS.map((s) => ({ url: `${base}/${l}/blog/${s}`, changeFrequency: "weekly" as const })),
     ...["/study", "/pricing", "/community", "/community/questions", "/community/groups", "/tools", ...TOOL_SLUGS.map((t) => `/tools/${t}`)].map((p) => ({ url: `${base}/${l}${p}`, changeFrequency: "weekly" as const })),
     { url: `${base}/${l}/docs`, changeFrequency: "weekly" as const },
     { url: `${base}/${l}/circulars`, changeFrequency: "daily" as const },

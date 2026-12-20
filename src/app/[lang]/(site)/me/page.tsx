@@ -43,7 +43,7 @@ import { QodCard } from "@/components/study/qod-card";
 import Link from "@/components/ui/link";
 import { SideFrame } from "@/components/ui/side-frame";
 import { getSessionUser, roleAtLeast } from "@/lib/auth/session";
-import { getSections, listArticles, listOpenExams } from "@/lib/content/queries";
+import { getReadingTopics, listArticles, listOpenExams } from "@/lib/content/queries";
 import { TINTS } from "@/lib/content/tint";
 import { myCourses } from "@/lib/courses";
 import { db } from "@/lib/db";
@@ -80,7 +80,7 @@ export default async function MemberHome(props: PageProps<"/[lang]/me">) {
   await syncCards(user.id).catch(() => {});
   const [[profile], sections, stats, attempts, courses, qod, questions] = await Promise.all([
     db.select().from(profiles).where(eq(profiles.userId, user.id)),
-    getSections(),
+    getReadingTopics(),
     reviewStats(user.id).catch(() => null),
     listMyAttempts(user.id).catch(() => []),
     myCourses(user.id).catch(() => []),
@@ -99,7 +99,7 @@ export default async function MemberHome(props: PageProps<"/[lang]/me">) {
   const [exams, live, reading, levelSubjects, levelCourses] = await Promise.all([
     listOpenExams(locale, { levelId: level?.id }),
     listOpenExams(locale, { mode: "live" }),
-    Promise.all(chosen.map((x) => listArticles({ locale, sectionId: x.id, limit: 3 }).catch(() => []))),
+    Promise.all(chosen.map((x) => listArticles({ locale, sectionId: x.id, categoryId: x.categoryId ?? undefined, limit: 3 }).catch(() => []))),
     level
       ? db
           .select({ id: subjects.id, slug: subjects.slug, nameBn: subjects.nameBn, nameEn: subjects.nameEn })
@@ -165,7 +165,7 @@ export default async function MemberHome(props: PageProps<"/[lang]/me">) {
         </p>
         <div className="flex flex-wrap gap-1.5 px-2">
           {chosen.map((x) => (
-            <Link key={x.slug} href={href(locale, `/${x.slug}`)} className="rounded-full border border-border bg-card px-3 py-1 text-xs font-medium transition hover:bg-muted">
+            <Link key={x.slug} href={href(locale, x.path)} className="rounded-full border border-border bg-card px-3 py-1 text-xs font-medium transition hover:bg-muted">
               {pick(x, "name", locale)}
             </Link>
           ))}
@@ -452,7 +452,7 @@ export default async function MemberHome(props: PageProps<"/[lang]/me">) {
   );
   const readingBlock = articles.length > 0 && (
     <section key="reading">
-      {head(M.readForYou, chosen[0] ? `/${chosen[0].slug}` : "/blog", M.readMore)}
+      {head(M.readForYou, chosen[0] ? chosen[0].path : "/blog", M.readMore)}
       <div className="flex flex-col gap-3">
         {articles.map((a) => (
           <ArticleRow key={a.id} a={a} locale={locale} />
@@ -532,7 +532,7 @@ export default async function MemberHome(props: PageProps<"/[lang]/me">) {
           [
             [Shuffle, G.planPractice.replace("{n}", n(Math.max(10, Math.round((minutes ?? 30) / 2)))), "/exams/practice"],
             ...(due > 0 ? ([[Repeat, `${G.planReview} · ${n(due)}`, "/dashboard/review/session"]] as const) : []),
-            [BookOpenText, G.planRead, chosen[0] ? `/${chosen[0].slug}` : "/blog"],
+            [BookOpenText, G.planRead, chosen[0] ? chosen[0].path : "/blog"],
           ] as const
         ).map(([Ico, label, to]) => (
           <li key={to}>

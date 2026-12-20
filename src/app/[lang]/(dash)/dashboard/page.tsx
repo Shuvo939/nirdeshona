@@ -14,7 +14,7 @@ import { PageHero } from "@/components/ui/page-hero";
 import { requireUser } from "@/lib/auth/session";
 import { countMyComments, myRecentComments } from "@/lib/community/comments";
 import { listNotifications } from "@/lib/community/notify";
-import { getSections, listArticles, savedArticles } from "@/lib/content/queries";
+import { getReadingTopics, listArticles, savedArticles } from "@/lib/content/queries";
 import { savedQuotes } from "@/lib/quotes/queries";
 import { quoteHref } from "@/components/quotes/quote-item";
 import { db } from "@/lib/db";
@@ -57,7 +57,7 @@ export default async function Dashboard({ params }: PageProps<"/[lang]/dashboard
     myCourses(user.id).catch(() => []),
     myWishlist(user.id).catch(() => []),
     db.select().from(profiles).where(eq(profiles.userId, user.id)),
-    getSections(),
+    getReadingTopics(),
     listNotifications(user.id, 6).catch(() => []),
     myRecentComments(user.id, locale, 5).catch(() => []),
     countMyComments(user.id).catch(() => 0),
@@ -71,7 +71,7 @@ export default async function Dashboard({ params }: PageProps<"/[lang]/dashboard
   // Personalisation from onboarding: chosen sections, class, and what's half done.
   const interests = profile?.interests ?? [];
   const chosen = sections.filter((x) => x.kind === "knowledge" && interests.includes(x.slug)).slice(0, 3);
-  const forYou = (await Promise.all(chosen.map((x) => listArticles({ locale, sectionId: x.id, limit: 3 }).catch(() => []))))
+  const forYou = (await Promise.all(chosen.map((x) => listArticles({ locale, sectionId: x.id, categoryId: x.categoryId ?? undefined, limit: 3 }).catch(() => []))))
     .flat()
     .sort((a, b) => +new Date(b.publishedAt ?? 0) - +new Date(a.publishedAt ?? 0))
     .slice(0, 3);
@@ -418,7 +418,7 @@ export default async function Dashboard({ params }: PageProps<"/[lang]/dashboard
                 </Link>
               )}
               {chosen.map((x) => (
-                <Link key={x.slug} href={href(locale, `/${x.slug}`)} className="rounded-full bg-card px-4 py-2 text-sm font-semibold shadow-soft">
+                <Link key={x.slug} href={href(locale, x.path)} className="rounded-full bg-card px-4 py-2 text-sm font-semibold shadow-soft">
                   {pick(x, "name", locale)}
                 </Link>
               ))}
