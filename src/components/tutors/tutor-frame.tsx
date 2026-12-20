@@ -56,7 +56,7 @@ export function TutorFrame({ locale, active, left, right, children }: { locale: 
       </aside>
 
       <div className="mx-auto flex w-full min-w-0 max-w-3xl flex-col gap-4">
-        <nav className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 [mask-image:linear-gradient(90deg,#000_calc(100%-24px),transparent)] [scrollbar-width:none] lg:hidden" aria-label={t.tutors.title}>
+        <nav className="-mx-4 flex gap-2 overflow-x-auto pl-4 pr-7 pb-1 [mask-image:linear-gradient(90deg,#000_calc(100%-24px),transparent)] [scrollbar-width:none] lg:hidden" aria-label={t.tutors.title}>
           {items
             .filter((it) => it.key !== "join")
             .map((it) => (
