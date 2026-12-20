@@ -81,9 +81,11 @@ export async function saveArticle(_p: ActionState, form: FormData): Promise<Acti
 
   const [section] = await db.select().from(sections).where(eq(sections.id, d.sectionId));
   if (!section) return { error: "Section not found" };
+  let categoryReview: string | null = null;
   if (d.categoryId) {
-    const [cat] = await db.select({ sectionId: categories.sectionId }).from(categories).where(eq(categories.id, d.categoryId));
+    const [cat] = await db.select({ sectionId: categories.sectionId, expertReview: categories.expertReview }).from(categories).where(eq(categories.id, d.categoryId));
     if (!cat || cat.sectionId !== section.id) return { fieldErrors: { categoryId: "Category belongs to another section" } };
+    categoryReview = cat.expertReview;
   }
   const clash = await db
     .select({ id: articles.id })
@@ -119,7 +121,8 @@ export async function saveArticle(_p: ActionState, form: FormData): Promise<Acti
   let status = d.status;
   let reviewedBy = existing?.reviewedBy ?? null;
   let reviewedAt = existing?.reviewedAt ?? null;
-  if ((status === "published" || status === "scheduled") && section.requiresExpertReview) {
+  // Legal and health writing (the category says so; older sections still could) needs an expert.
+  if ((status === "published" || status === "scheduled") && (section.requiresExpertReview || !!categoryReview)) {
     if (roleAtLeast(user.role, "admin")) {
       reviewedBy = user.id;
       reviewedAt = new Date();
@@ -249,7 +252,11 @@ export async function saveCategory(_p: ActionState, form: FormData): Promise<Act
   if (clash.length) return { fieldErrors: { slug: "Slug already used in this section" } };
   if (d.id && d.parentId === d.id) return { fieldErrors: { parentId: "A category can't be its own parent" } };
 
-  const values = { sectionId: d.sectionId, parentId: d.parentId, slug, nameBn: d.nameBn, nameEn: d.nameEn, descriptionBn: d.descriptionBn, descriptionEn: d.descriptionEn, sort: d.sort, isActive: d.isActive };
+  // A sub-category takes its parent's expert-review rule (legal / health); a top category keeps its own.
+  const [parent] = d.parentId ? await db.select({ expertReview: categories.expertReview }).from(categories).where(eq(categories.id, d.parentId)) : [];
+  const [own] = d.id ? await db.select({ expertReview: categories.expertReview }).from(categories).where(eq(categories.id, d.id)) : [];
+  const expertReview = d.parentId ? (parent?.expertReview ?? null) : (own?.expertReview ?? null);
+  const values = { sectionId: d.sectionId, parentId: d.parentId, slug, nameBn: d.nameBn, nameEn: d.nameEn, descriptionBn: d.descriptionBn, descriptionEn: d.descriptionEn, sort: d.sort, isActive: d.isActive, expertReview };
   let id = d.id;
   if (id) await db.update(categories).set(values).where(eq(categories.id, id));
   else [{ id }] = await db.insert(categories).values(values).returning({ id: categories.id });

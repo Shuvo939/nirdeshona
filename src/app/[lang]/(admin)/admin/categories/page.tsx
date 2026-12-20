@@ -22,11 +22,11 @@ export default async function CategoriesAdmin({ params, searchParams }: PageProp
       <AdminHeader title="Categories" text="Topics inside each section (e.g. Education › SSC)." />
       <Card className="mb-6">
         <h2 className="mb-3 font-semibold">{editing ? `Edit “${editing.nameEn}”` : "Add a category"}</h2>
-        <CategoryForm key={editing?.id ?? "new"} sections={sections} category={editing} base={base} canDelete={roleAtLeast(user.role, "admin")} />
+        <CategoryForm key={editing?.id ?? "new"} sections={sections.filter((s) => s.isActive)} category={editing} base={base} canDelete={roleAtLeast(user.role, "admin")} />
         {editing && <Link href={base} className="mt-3 inline-block text-sm text-primary">+ Add a new one instead</Link>}
       </Card>
       <div className="grid gap-4 md:grid-cols-2">
-        {sections.map((s) => (
+        {sections.filter((s) => s.isActive).map((s) => (
           <Card key={s.id}>
             <h3 className="mb-2 flex items-center gap-2 font-bold text-brand-deep">
               {s.nameEn} <span className="text-sm font-normal text-muted-foreground">/{s.slug}</span>
@@ -38,6 +38,7 @@ export default async function CategoriesAdmin({ params, searchParams }: PageProp
                   <span>
                     {c.parentId && <span className="text-muted-foreground">↳ </span>}
                     {c.nameBn} · {c.nameEn} <span className="text-xs text-muted-foreground">/{c.slug}</span>
+                    {c.expertReview && !c.parentId && <> <Badge value="review">{c.expertReview} · expert review</Badge></>}
                     {!c.isActive && <span className="ml-2"><Badge value="draft">hidden</Badge></span>}
                   </span>
                   <Link href={`${base}?edit=${c.id}`} className="text-primary">Edit</Link>

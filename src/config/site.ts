@@ -22,6 +22,12 @@ export type SectionSlug = "education" | "health" | "perspective" | "legal" | "do
 
 export const SECTION_SLUGS: SectionSlug[] = ["education", "health", "perspective", "legal", "documents", "quotes", "blog"];
 
+/** Sections whose writing now lives in the blog (each is a top-level blog category); their old URLs redirect. */
+export const MERGED_SECTIONS = ["education", "health", "perspective", "legal"] as const;
+export function isMergedSection(s: string): boolean {
+  return (MERGED_SECTIONS as readonly string[]).includes(s);
+}
+
 export function isSectionSlug(s: string): s is SectionSlug {
   return (SECTION_SLUGS as string[]).includes(s);
 }
@@ -35,7 +41,7 @@ export const pillars = [
     titleEn: "Education",
     trailBn: "SSC → HSC → ভর্তি → ক্যারিয়ার → বিদেশে উচ্চশিক্ষা",
     trailEn: "SSC → HSC → Admission → Career → Study abroad",
-    href: "/education",
+    href: "/blog/education",
   },
   {
     key: "health",
@@ -44,7 +50,7 @@ export const pillars = [
     titleEn: "Wellbeing",
     trailBn: "পুষ্টি → ফিটনেস → স্বাস্থ্য → ত্বকের যত্ন → গ্রুমিং",
     trailEn: "Nutrition → Fitness → Health → Skincare → Grooming",
-    href: "/health",
+    href: "/blog/health",
   },
   {
     key: "perspective",
@@ -53,7 +59,7 @@ export const pillars = [
     titleEn: "Perspective",
     trailBn: "প্রযুক্তি → AI → ডিজিটাল জীবন → বাংলাদেশ → বিশ্ব → সমাজ",
     trailEn: "Technology → AI → Digital life → Bangladesh → World → Society",
-    href: "/perspective",
+    href: "/blog/perspective",
   },
   {
     key: "rights",
@@ -62,7 +68,7 @@ export const pillars = [
     titleEn: "Rights & needs",
     trailBn: "আইনি সহায়তা → ডকুমেন্টস → সরকারি প্রক্রিয়া",
     trailEn: "Legal help → Documents → Government procedures",
-    href: "/legal",
+    href: "/blog/legal",
     extra: { href: "/documents", titleBn: "ডকুমেন্টস", titleEn: "Documents" },
   },
 ] as const;
@@ -76,10 +82,6 @@ export const services = [
 
 /** Main menu (desktop and drawer). */
 export const mainNav = [
-  { href: "/education", bn: "শিক্ষা", en: "Education" },
-  { href: "/health", bn: "সুস্থতা", en: "Wellbeing" },
-  { href: "/perspective", bn: "দৃষ্টিভঙ্গি", en: "Perspective" },
-  { href: "/legal", bn: "আইন", en: "Legal" },
   { href: "/documents", bn: "ডকুমেন্টস", en: "Documents" },
   { href: "/quotes", bn: "বাণী", en: "Quotes" },
   { href: "/blog", bn: "ব্লগ", en: "Blog" },

@@ -26,7 +26,7 @@ export default async function EditArticle({ params }: PageProps<"/[lang]/admin/a
     <>
       <AdminHeader title="Edit article" action={<Badge value={article.status} />} />
       <VisibilityNote
-        v={articleVisibility({ status: article.status, locale: article.locale, expertReview: !!sec?.requiresExpertReview, publishedAt: article.publishedAt })}
+        v={articleVisibility({ status: article.status, locale: article.locale, expertReview: !!sec?.requiresExpertReview || !!sec?.categories.find((c) => c.id === article.categoryId)?.expertReview, publishedAt: article.publishedAt })}
         approve={article.status === "review" && roleAtLeast(user.role, "admin") ? article.id : null}
         live={article.status === "published" ? `/${article.locale}/${sec?.slug}/${cat?.slug ?? "general"}/${article.slug}` : null}
       />

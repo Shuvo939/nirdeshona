@@ -52,7 +52,12 @@ export async function sectionsWithCategories() {
     db.select().from(sections).orderBy(asc(sections.sort)),
     db.select().from(categories).orderBy(asc(categories.sort), asc(categories.nameEn)),
   ]);
-  return secs.map((s) => ({ ...s, categories: cats.filter((c) => c.sectionId === s.id) }));
+  return secs.map((s) => {
+    const own = cats.filter((c) => c.sectionId === s.id);
+    // Each top category followed by its sub-categories.
+    const ordered = own.filter((c) => !c.parentId).flatMap((p) => [p, ...own.filter((c) => c.parentId === p.id)]);
+    return { ...s, categories: [...ordered, ...own.filter((c) => c.parentId && !own.some((p) => p.id === c.parentId))] };
+  });
 }
 
 export async function listArticlesAdmin(f: { sectionId?: string; status?: string; locale?: string; q?: string; page: number }) {
@@ -76,7 +81,7 @@ export async function listArticlesAdmin(f: { sectionId?: string; status?: string
       categorySlug: categories.slug,
       categoryName: categories.nameEn,
       author: users.name,
-      expertReview: sections.requiresExpertReview,
+      expertReview: sql<boolean>`(${sections.requiresExpertReview} or ${categories.expertReview} is not null)`,
     })
     .from(articles)
     .innerJoin(sections, eq(sections.id, articles.sectionId))
@@ -547,11 +552,12 @@ export async function articlesAwaitingReview(limit = 10) {
       locale: articles.locale,
       updatedAt: articles.updatedAt,
       sectionName: sections.nameEn,
-      expertReview: sections.requiresExpertReview,
+      expertReview: sql<boolean>`(${sections.requiresExpertReview} or ${categories.expertReview} is not null)`,
       author: users.name,
     })
     .from(articles)
     .innerJoin(sections, eq(sections.id, articles.sectionId))
+    .leftJoin(categories, eq(categories.id, articles.categoryId))
     .leftJoin(users, eq(users.id, articles.authorId))
     .where(eq(articles.status, "review"))
     .orderBy(asc(articles.updatedAt))

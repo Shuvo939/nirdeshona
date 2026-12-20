@@ -2,7 +2,7 @@ import "server-only";
 
 import { and, desc, eq, inArray, sql } from "drizzle-orm";
 
-import { shownIn } from "@/lib/content/queries";
+import { inCategoryTree, shownIn } from "@/lib/content/queries";
 import { db } from "@/lib/db";
 import { articleReactions, articles, bookmarks, categories, comments, sections, users } from "@/lib/db/schema";
 import { publicUrl } from "@/lib/storage/url";
@@ -95,7 +95,7 @@ export async function feedPosts(opts: { locale: Locale; sectionId?: string; auth
         opts.authorId ? eq(articles.authorId, opts.authorId) : undefined,
         eq(articles.status, "published"),
         shownIn(opts.locale),
-        opts.categoryId ? eq(articles.categoryId, opts.categoryId) : undefined,
+        opts.categoryId ? inCategoryTree(opts.categoryId) : undefined,
       ),
     )
     .orderBy(...order)
@@ -171,7 +171,7 @@ export async function feedCandidates(locale: Locale, sectionId: string, category
     })
     .from(articles)
     .leftJoin(categories, eq(categories.id, articles.categoryId))
-    .where(and(eq(articles.sectionId, sectionId), eq(articles.status, "published"), shownIn(locale), categoryId ? eq(articles.categoryId, categoryId) : undefined))
+    .where(and(eq(articles.sectionId, sectionId), eq(articles.status, "published"), shownIn(locale), categoryId ? inCategoryTree(categoryId) : undefined))
     .orderBy(desc(articles.publishedAt))
     .limit(400);
 }

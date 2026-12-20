@@ -77,7 +77,13 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
     skip("community", [], () => popularBlogPosts(locale, 3).catch(() => [])),
   ]);
   const statsFirst = blocks.find((b) => !b.hidden)?.kind === "stats";
-  const catsOf = (slug: string) => tree.find((s) => s.slug === slug)?.categories ?? [];
+  // A pillar is a blog topic ("/blog/education"): its sub-categories; otherwise a section's categories.
+  const catsOf = (path: string) => {
+    const [first, second] = path.split("/");
+    if (second) return tree.find((s) => s.slug === first)?.categories.find((c) => c.slug === second)?.children ?? [];
+    return tree.find((s) => s.slug === first)?.categories ?? [];
+  };
+  const catHref = (pillar: string, cat: string) => (pillar.startsWith("/blog/") ? `/blog/${cat}` : `${pillar}/${cat}`);
 
   const quick = [
     ...(tree.length ? tree.map((s) => ({ href: `/${s.slug}`, label: bn ? s.nameBn : s.nameEn, icon: s.icon, section: s.slug })) : pillars.map((p) => ({ href: p.href, label: bn ? p.titleBn : p.titleEn, icon: p.icon, section: p.key }))),
@@ -119,7 +125,7 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
                         {cats.map((c) => (
                           <Link
                             key={c.slug}
-                            href={href(locale, `${p.href}/${c.slug}`)}
+                            href={href(locale, catHref(p.href, c.slug))}
                             className="rounded-full border border-border bg-surface px-3 py-1.5 text-sm text-foreground/80 transition hover:text-primary"
                           >
                             {bn ? c.nameBn : c.nameEn}

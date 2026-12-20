@@ -5,7 +5,7 @@ import { getSessionUser } from "@/lib/auth/session";
 import { feedByIds, feedCandidates, feedPosts, toFeedPost, viewerSignals } from "@/lib/blog/feed";
 import { rankFeed, type RankSignals } from "@/lib/blog/rank";
 import { BLOG_SECTION } from "@/lib/blog/rules";
-import { getCategories, getSection } from "@/lib/content/queries";
+import { getCategory, getSection } from "@/lib/content/queries";
 
 const PAGE = 10;
 const Query = z.object({
@@ -19,7 +19,8 @@ const Query = z.object({
 async function sectionAndCat(cat?: string) {
   const section = await getSection(BLOG_SECTION);
   if (!section) return null;
-  const categoryId = cat ? ((await getCategories(section.id)).find((c) => c.slug === cat)?.id ?? null) : null;
+  const found = cat ? await getCategory(section.id, cat) : null;
+  const categoryId = found?.isActive ? found.id : null;
   if (cat && !categoryId) return null;
   return { section, categoryId };
 }

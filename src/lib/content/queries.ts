@@ -30,6 +30,28 @@ export const getSections = cache(() =>
   safe([] as (typeof sections.$inferSelect)[], () => db.select().from(sections).where(eq(sections.isActive, true)).orderBy(asc(sections.sort))),
 );
 
+/**
+ * What members pick as reading interests (onboarding) and get "for you" posts from. The old
+ * knowledge sections live on as blog topics (Education, Wellbeing, Perspective, Legal) under the
+ * same slugs, so saved interests keep working; the blog itself is one more topic.
+ */
+export type ReadingTopic = { id: string; slug: string; nameBn: string; nameEn: string; kind: "knowledge"; categoryId: string | null; path: string };
+export const getReadingTopics = cache(() =>
+  safe([] as ReadingTopic[], async () => {
+    const all = await db.select().from(sections).orderBy(asc(sections.sort));
+    const blog = all.find((x) => x.slug === "blog");
+    const tops = blog ? await db.select({ id: categories.id, slug: categories.slug }).from(categories).where(and(eq(categories.sectionId, blog.id), isNull(categories.parentId), eq(categories.isActive, true))) : [];
+    const out: ReadingTopic[] = [];
+    for (const x of all) {
+      if (x.kind !== "knowledge") continue;
+      const top = tops.find((c) => c.slug === x.slug);
+      if (blog && top) out.push({ id: blog.id, slug: x.slug, nameBn: x.nameBn, nameEn: x.nameEn, kind: "knowledge", categoryId: top.id, path: `/blog/${x.slug}` });
+      else if (x.isActive) out.push({ id: x.id, slug: x.slug, nameBn: x.nameBn, nameEn: x.nameEn, kind: "knowledge", categoryId: null, path: `/${x.slug}` });
+    }
+    return out;
+  }),
+);
+
 export const getSection = cache((slug: string) =>
   safe(null as typeof sections.$inferSelect | null, async () => (await db.select().from(sections).where(eq(sections.slug, slug)))[0] ?? null),
 );
@@ -43,6 +65,24 @@ export const getCategories = cache((sectionId: string) =>
       .orderBy(asc(categories.sort)),
   ),
 );
+
+/** One category by id (a sub-category's parent), in the given section. */
+export const getCategoryById = cache((sectionId: string, id: string) =>
+  safe(null as typeof categories.$inferSelect | null, async () =>
+    (await db.select().from(categories).where(and(eq(categories.sectionId, sectionId), eq(categories.id, id))))[0] ?? null,
+  ),
+);
+
+/** A category's sub-categories (blog topics such as Education → SSC), in order. */
+export const getSubcategories = cache((parentId: string) =>
+  safe([] as (typeof categories.$inferSelect)[], () =>
+    db.select().from(categories).where(and(eq(categories.parentId, parentId), eq(categories.isActive, true))).orderBy(asc(categories.sort), asc(categories.slug)),
+  ),
+);
+
+/** Posts in a category or any of its sub-categories. */
+export const inCategoryTree = (categoryId: string) =>
+  sql`${articles.categoryId} in (select c.id from categories c where c.id = ${categoryId} or c.parent_id = ${categoryId})`;
 
 export const getCategory = cache((sectionId: string, slug: string) =>
   safe(null as typeof categories.$inferSelect | null, async () =>
@@ -100,7 +140,7 @@ export function listArticles(opts: { locale: Locale; sectionId?: string; categor
           shownIn(opts.locale),
           eq(articles.status, "published"),
           opts.sectionId ? eq(articles.sectionId, opts.sectionId) : undefined,
-          opts.categoryId ? eq(articles.categoryId, opts.categoryId) : undefined,
+          opts.categoryId ? inCategoryTree(opts.categoryId) : undefined,
         ),
       )
       .orderBy(ownFirst(opts.locale), desc(articles.publishedAt))
@@ -284,7 +324,7 @@ export type NavSection = {
   taglineBn: string | null;
   taglineEn: string | null;
   icon: string | null;
-  categories: { slug: string; nameBn: string; nameEn: string }[];
+  categories: { slug: string; nameBn: string; nameEn: string; children: { slug: string; nameBn: string; nameEn: string }[] }[];
 };
 
 /** Sections with their top-level categories, for the mega menu, drawer and footer. */
@@ -293,11 +333,12 @@ export const getNavTree = cache(() =>
     const [secs, cats] = await Promise.all([
       db.select().from(sections).where(eq(sections.isActive, true)).orderBy(asc(sections.sort)),
       db
-        .select({ sectionId: categories.sectionId, slug: categories.slug, nameBn: categories.nameBn, nameEn: categories.nameEn })
+        .select({ id: categories.id, parentId: categories.parentId, sectionId: categories.sectionId, slug: categories.slug, nameBn: categories.nameBn, nameEn: categories.nameEn })
         .from(categories)
-        .where(and(eq(categories.isActive, true), isNull(categories.parentId)))
+        .where(eq(categories.isActive, true))
         .orderBy(asc(categories.sort), asc(categories.nameBn)),
     ]);
+    const kids = (id: string) => cats.filter((c) => c.parentId === id).map(({ slug, nameBn, nameEn }) => ({ slug, nameBn, nameEn }));
     return secs.map((s) => ({
       slug: s.slug,
       nameBn: s.nameBn,
@@ -305,7 +346,7 @@ export const getNavTree = cache(() =>
       taglineBn: s.taglineBn,
       taglineEn: s.taglineEn,
       icon: s.icon,
-      categories: cats.filter((c) => c.sectionId === s.id).map(({ slug, nameBn, nameEn }) => ({ slug, nameBn, nameEn })),
+      categories: cats.filter((c) => c.sectionId === s.id && !c.parentId).map(({ id, slug, nameBn, nameEn }) => ({ slug, nameBn, nameEn, children: kids(id) })),
     }));
   }),
 );
@@ -416,7 +457,18 @@ export function categoryCounts(sectionId: string, kind: "knowledge" | "resource"
               .from(articles)
               .where(and(eq(articles.sectionId, sectionId), eq(articles.status, "published"), shownIn(locale)))
               .groupBy(articles.categoryId);
-    return new Map(rows.filter((r) => r.id).map((r) => [r.id as string, r.n]));
+    // A parent category counts its sub-categories' posts too.
+    const parents = new Map(
+      (await db.select({ id: categories.id, parent: categories.parentId }).from(categories).where(eq(categories.sectionId, sectionId))).map((c) => [c.id, c.parent]),
+    );
+    const out = new Map<string, number>();
+    for (const r of rows) {
+      if (!r.id) continue;
+      out.set(r.id, (out.get(r.id) ?? 0) + r.n);
+      const up = parents.get(r.id);
+      if (up) out.set(up, (out.get(up) ?? 0) + r.n);
+    }
+    return out;
   });
 }
 

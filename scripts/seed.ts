@@ -55,6 +55,8 @@ async function base() {
   for (const sec of SECTIONS) {
     await db.insert(s.sections).values({ slug: sec.slug, kind: sec.kind, nameBn: sec.nameBn, nameEn: sec.nameEn, taglineBn: sec.taglineBn, taglineEn: sec.taglineEn, icon: sec.icon, sort: sec.sort, requiresExpertReview: sec.review }).onConflictDoNothing();
     const [row] = await db.select().from(s.sections).where(eq(s.sections.slug, sec.slug));
+    // A section already merged into the blog keeps its row (for redirects) but gets no categories again.
+    if (!row.isActive) continue;
     let i = 0;
     for (const [slug, bn, en] of sec.cats) {
       await db.insert(s.categories).values({ sectionId: row.id, slug, nameBn: bn, nameEn: en, sort: i++ }).onConflictDoNothing();
@@ -77,6 +79,34 @@ async function base() {
   console.log("✓ base structure");
 }
 
+/**
+ * The old knowledge sections live in the blog as top-level categories (same as migration 0071, so
+ * a fresh database ends up like production). Safe to run again: it only moves what is still out.
+ */
+const MERGE_INTO_BLOG = [
+  `INSERT INTO "categories" ("section_id", "slug", "name_bn", "name_en", "description_bn", "description_en", "sort", "expert_review")
+SELECT b."id", s."slug", s."name_bn", s."name_en", s."tagline_bn", s."tagline_en", s."sort" - 10, CASE WHEN s."slug" IN ('legal', 'health') THEN s."slug" END
+FROM "sections" s CROSS JOIN "sections" b
+WHERE b."slug" = 'blog' AND s."slug" IN ('education', 'perspective', 'legal', 'health')
+ON CONFLICT ("section_id", "slug") DO NOTHING`,
+  `UPDATE "categories" c SET
+  "section_id" = b."id",
+  "parent_id" = top."id",
+  "slug" = CASE WHEN EXISTS (SELECT 1 FROM "categories" x WHERE x."section_id" = b."id" AND x."slug" = c."slug") THEN s."slug" || '-' || c."slug" ELSE c."slug" END,
+  "expert_review" = top."expert_review"
+FROM "sections" s, "sections" b, "categories" top
+WHERE c."section_id" = s."id" AND s."slug" IN ('education', 'perspective', 'legal', 'health')
+  AND b."slug" = 'blog' AND top."section_id" = b."id" AND top."slug" = s."slug" AND top."parent_id" IS NULL`,
+  `UPDATE "articles" a SET "section_id" = b."id"
+FROM "sections" s, "sections" b
+WHERE a."section_id" = s."id" AND s."slug" IN ('education', 'perspective', 'legal', 'health') AND b."slug" = 'blog'`,
+  `UPDATE "sections" SET "is_active" = false WHERE "slug" IN ('education', 'perspective', 'legal', 'health')`
+];
+
+async function mergeIntoBlog() {
+  for (const q of MERGE_INTO_BLOG) await client.unsafe(q);
+}
+
 async function sectionCat(section: string, cat: string) {
   const [sec] = await db.select().from(s.sections).where(eq(s.sections.slug, section));
   const [c] = await db.select().from(s.categories).where(and(eq(s.categories.sectionId, sec.id), eq(s.categories.slug, cat)));
@@ -84,7 +114,7 @@ async function sectionCat(section: string, cat: string) {
 }
 
 async function demoContent() {
-  const edu = await sectionCat("education", "ssc");
+  const edu = await sectionCat("blog", "ssc");
   await db
     .insert(s.articles)
     .values({
@@ -224,6 +254,7 @@ async function demoExam() {
 
 async function main() {
   await base();
+  await mergeIntoBlog();
   if (demo) await demoContent();
   if (content) await seedContent(db);
 }

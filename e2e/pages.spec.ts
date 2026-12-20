@@ -11,6 +11,8 @@ const PUBLIC = [
   "/bn",
   "/en",
   "/bn/education",
+  "/bn/blog/education",
+  "/bn/blog/ssc",
   "/bn/blog",
   "/bn/documents",
   "/bn/quotes",

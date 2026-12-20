@@ -36,13 +36,18 @@ function readingMinutes(md: string) {
   return Math.max(1, Math.round(md.split(/\s+/).filter(Boolean).length / 180));
 }
 
-async function catId(db: DB, section: string, category: string) {
+const MERGED = new Set(["education", "health", "perspective", "legal"]);
+
+async function catId(db: DB, section: string, category: string): Promise<{ sectionId: string; categoryId: string } | null> {
   const [row] = await db
     .select({ sectionId: s.sections.id, categoryId: s.categories.id })
     .from(s.categories)
     .innerJoin(s.sections, eq(s.sections.id, s.categories.sectionId))
     .where(and(eq(s.sections.slug, section), eq(s.categories.slug, category)));
-  return row ?? null;
+  if (row || !MERGED.has(section)) return row ?? null;
+  // That section's writing lives in the blog now (migration 0071): its category is a blog
+  // sub-category, renamed "<section>-<slug>" where the blog already had the slug.
+  return (await catId(db, "blog", `${section}-${category}`)) ?? (await catId(db, "blog", category));
 }
 
 async function articles(db: DB, authorId: string | null) {

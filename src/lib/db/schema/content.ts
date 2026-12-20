@@ -61,6 +61,11 @@ export const categories = pgTable(
     descriptionEn: text(),
     sort: smallint().notNull().default(0),
     isActive: boolean().notNull().default(true),
+    /**
+     * "legal" or "health": posts here need an admin's (expert's) review before they go live and
+     * show that disclaimer. Sub-categories carry their parent's value (set when they are made).
+     */
+    expertReview: text(),
   },
   (t) => [uniqueIndex().on(t.sectionId, t.slug)],
 );

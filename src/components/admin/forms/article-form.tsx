@@ -11,7 +11,7 @@ import { Card, input, Label } from "@/components/admin/ui";
 import { UploadField } from "@/components/admin/upload-field";
 import { cn } from "@/lib/utils";
 
-type Section = { id: string; nameEn: string; slug: string; requiresExpertReview: boolean; categories: { id: string; nameEn: string; nameBn: string }[] };
+type Section = { id: string; nameEn: string; slug: string; requiresExpertReview: boolean; isActive?: boolean; categories: { id: string; nameEn: string; nameBn: string; parentId?: string | null; expertReview?: string | null }[] };
 type Article = {
   id: string;
   sectionId: string;
@@ -49,11 +49,17 @@ function localInput(d: Date | null) {
   return x.toISOString().slice(0, 16);
 }
 
-export function ArticleForm({ sections, article, base, viewHref, isAdmin, preset, seriesList = [] }: { sections: Section[]; article?: Article; base: string; viewHref?: string; isAdmin: boolean; preset?: Preset; seriesList?: string[] }) {
+export function ArticleForm({ sections: allSections, article, base, viewHref, isAdmin, preset, seriesList = [] }: { sections: Section[]; article?: Article; base: string; viewHref?: string; isAdmin: boolean; preset?: Preset; seriesList?: string[] }) {
   const init = article ?? preset;
+  // Sections whose writing moved into the blog are switched off; an old post still shows its own.
+  const sections = allSections.filter((s) => s.isActive !== false || s.id === init?.sectionId);
   const [sectionId, setSectionId] = useState(init?.sectionId ?? sections[0]?.id ?? "");
+  const [categoryId, setCategoryId] = useState(init?.categoryId ?? "");
   const section = sections.find((s) => s.id === sectionId);
-  const needsReview = !!section?.requiresExpertReview;
+  const category = section?.categories.find((c) => c.id === categoryId);
+  const needsReview = !!section?.requiresExpertReview || !!category?.expertReview;
+  // Parents first, each followed by its sub-categories.
+  const cats = section ? section.categories.filter((c) => !c.parentId).flatMap((p) => [p, ...section.categories.filter((c) => c.parentId === p.id)]) : [];
   const [status, setStatus] = useState(article?.status ?? "draft");
   const [when, setWhen] = useState(() => (article?.status === "scheduled" ? localInput(article.publishedAt ? new Date(article.publishedAt) : null) : ""));
 
@@ -108,7 +114,7 @@ export function ArticleForm({ sections, article, base, viewHref, isAdmin, preset
               )}
               {needsReview && (
                 <p className="rounded-xl bg-accent-soft p-3 text-xs text-brand-deep">
-                  {section?.nameEn} needs expert review. {isAdmin ? "Publishing records you as the reviewer." : "If you choose Published it goes to review; an admin publishes it."}
+                  {category?.expertReview ? (category.expertReview === "legal" ? "Legal posts need" : "Health posts need") : `${section?.nameEn} needs`} expert review. {isAdmin ? "Publishing records you as the reviewer." : "If you choose Published it goes to review; an admin publishes it."}
                   {article?.reviewedAt && <><br />Reviewed {new Date(article.reviewedAt).toLocaleDateString()}</>}
                 </p>
               )}
@@ -119,14 +125,19 @@ export function ArticleForm({ sections, article, base, viewHref, isAdmin, preset
                 </select>
               </Label>
               <Label text="Section">
-                <select name="sectionId" value={sectionId} onChange={(e) => setSectionId(e.target.value)} className={input}>
+                <select name="sectionId" value={sectionId} onChange={(e) => (setSectionId(e.target.value), setCategoryId(""))} className={input}>
                   {sections.map((s) => <option key={s.id} value={s.id}>{s.nameEn}</option>)}
                 </select>
               </Label>
               <Label text="Category" error={state?.fieldErrors?.categoryId}>
-                <select name="categoryId" defaultValue={init?.categoryId ?? ""} key={sectionId} className={input}>
+                <select name="categoryId" value={categoryId} onChange={(e) => setCategoryId(e.target.value)} className={input}>
                   <option value="">— none —</option>
-                  {section?.categories.map((c) => <option key={c.id} value={c.id}>{c.nameEn} · {c.nameBn}</option>)}
+                  {cats.map((c) => (
+                    <option key={c.id} value={c.id}>
+                      {c.parentId ? "\u2003› " : ""}
+                      {c.nameEn} · {c.nameBn}
+                    </option>
+                  ))}
                 </select>
               </Label>
               <Label text="Translation of (article id)" hint="Optional: the id of the original in the other language. Links the two as versions of one post." error={state?.fieldErrors?.translationOf}>
