@@ -38,6 +38,11 @@
   // and __name() wrappers (31.5 MB → 23.6 MB, about a third less startup CPU). Stack traces stay
   // readable through the uploaded source maps.
   "minify": true,
+  // The Next.js server (OpenNext's handler.mjs, ~20 MB) is uploaded as its own module and loaded
+  // with the dynamic import OpenNext already uses, so it is compiled on the first request an
+  // isolate serves instead of during Cloudflare's startup check (limit ~1 s; it measured 388–961 ms).
+  "find_additional_modules": true,
+  "rules": [{ "type": "ESModule", "globs": ["**/server-functions/default/handler.mjs"] }],
   "services": [{ "binding": "WORKER_SELF_REFERENCE", "service": "nirdeshona" }],
   // Site switch (cf-worker-entry.mjs → siteOpen): key "state" closes the site before launch to save
   // database time. Changed by .github/workflows/site.yml or the Cloudflare dashboard; missing = open.
