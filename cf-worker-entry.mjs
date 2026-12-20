@@ -4,6 +4,7 @@
 // called in-process (no network hop) and protected by INTERNAL_SECRET.
 // @ts-ignore — generated at build time
 import handler from "./worker.js";
+import { onSharedHost, shareCookies, shareSetCookie } from "./shared-cookies.mjs";
 // @ts-ignore — provided by workerd
 import { DurableObject } from "cloudflare:workers";
 
@@ -937,7 +938,34 @@ async function adminRouting(request, env) {
   return null;
 }
 
+/*
+ * One sign-in for nirdeshona.com and its subdomains (src/lib/edge/shared-cookies.mjs): the site's
+ * cookies get Domain=nirdeshona.com, and older host-only logins are moved over once. Only on the
+ * real hosts; workers.dev and local development keep plain cookies.
+ */
 async function edgeFetch(request, env, ctx) {
+  if (!onSharedHost(new URL(request.url).hostname)) return edgeFetchRouted(request, env, ctx);
+  const shared = shareCookies(request.headers.get("cookie"));
+  let req = request;
+  if (shared.changed) {
+    const h = new Headers(request.headers);
+    h.set("cookie", shared.header);
+    req = new Request(request, { headers: h });
+  }
+  const res = await edgeFetchRouted(req, env, ctx);
+  if (res.status === 101 || res.webSocket) return res;
+  const set = typeof res.headers.getSetCookie === "function" ? res.headers.getSetCookie() : [];
+  const lines = set.map(shareSetCookie);
+  if (!shared.fix.length && lines.every((l, i) => l === set[i])) return res;
+  const out = new Response(res.body, res);
+  out.headers.delete("set-cookie");
+  // The move first: what the app sets in this same response (a sign-out, a new login) comes after and wins.
+  for (const l of shared.fix) out.headers.append("set-cookie", l);
+  for (const l of lines) out.headers.append("set-cookie", l);
+  return out;
+}
+
+async function edgeFetchRouted(request, env, ctx) {
   const routed = await adminRouting(request, env);
   if (routed instanceof Response) return routed;
   if (routed === "admin") {
