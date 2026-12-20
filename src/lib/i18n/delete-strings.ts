@@ -1,0 +1,53 @@
+/*
+ * The confirm popup's and select mode's few strings, kept apart from dict.ts so every list that
+ * deletes something can use them in the browser without pulling the whole dictionary in.
+ */
+export const DELETE_UI = {
+  bn: {
+    cancel: "বাতিল",
+    delete: "মুছুন",
+    deleting: "মুছছি…",
+    toTrash: "এটা আপনার ট্র্যাশে যাবে। ৩০ দিনের মধ্যে সেখান থেকে ফিরিয়ে আনতে পারবেন।",
+    manyToTrash: (n: string) => `${n}টি আপনার ট্র্যাশে যাবে। ৩০ দিনের মধ্যে সেখান থেকে ফিরিয়ে আনতে পারবেন।`,
+    forever: "এটা চিরতরে মুছে যাবে, আর ফিরিয়ে আনা যাবে না।",
+    manyForever: (n: string) => `${n}টি চিরতরে মুছে যাবে, আর ফিরিয়ে আনা যাবে না।`,
+    deleteForever: "চিরতরে মুছুন",
+    select: "বাছাই করুন",
+    selectAll: "সবগুলো বাছুন",
+    selectNone: "বাছাই তুলুন",
+    selected: (n: string) => `${n}টি বাছাই করা`,
+    deleteSelected: "বাছাইগুলো মুছুন",
+    done: "শেষ",
+    restore: "ফিরিয়ে আনুন",
+    restoreSelected: "বাছাইগুলো ফিরিয়ে আনুন",
+    remove: "সরান",
+    unsaveTitle: "সেভ করা তালিকা থেকে সরাবেন?",
+    unsaveText: "প্রশ্নটি পরে আবার যেকোনো সময় সেভ করতে পারবেন।",
+    reviewTitle: "আপনার রিভিউটি মুছবেন?",
+    noteTitle: "নোটটি মুছবেন?",
+  },
+  en: {
+    cancel: "Cancel",
+    delete: "Delete",
+    deleting: "Deleting…",
+    toTrash: "It goes to your Trash. You can bring it back from there within 30 days.",
+    manyToTrash: (n: string) => `${n} items go to your Trash. You can bring them back from there within 30 days.`,
+    forever: "It will be erased for good and can't be brought back.",
+    manyForever: (n: string) => `${n} items will be erased for good and can't be brought back.`,
+    deleteForever: "Delete forever",
+    select: "Select",
+    selectAll: "Select all",
+    selectNone: "Clear selection",
+    selected: (n: string) => `${n} selected`,
+    deleteSelected: "Delete selected",
+    done: "Done",
+    restore: "Restore",
+    restoreSelected: "Restore selected",
+    remove: "Remove",
+    unsaveTitle: "Remove from your saved questions?",
+    unsaveText: "You can save the question again any time.",
+    reviewTitle: "Delete your review?",
+    noteTitle: "Delete this note?",
+  },
+};
+export type DeleteUi = (typeof DELETE_UI)["bn"];

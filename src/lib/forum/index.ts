@@ -258,9 +258,17 @@ export async function setThreadStatus(user: { id: string; staff: boolean }, id: 
   if (!t) return false;
   const own = t.authorId === user.id;
   if (!(user.staff || (own && status === "deleted"))) return false;
+  // "Deleted" is only ever the author's own act (it goes to their Trash); staff removing someone
+  // else's post hide it instead, so it stays in moderation and never lands in the author's bin.
+  if (status === "deleted" && !own) status = "hidden";
+  if (status === "deleted" && t.status === "deleted") return true;
   await db
     .update(forumThreads)
-    .set({ status, deletedAt: status === "deleted" ? new Date() : null })
+    .set(
+      status === "deleted"
+        ? { status, deletedAt: new Date(), trashedFrom: t.status }
+        : { status, deletedAt: null, trashedFrom: null },
+    )
     .where(eq(forumThreads.id, id));
   if (t.groupId && status === "deleted" && t.status !== "deleted") {
     await db.update(forumGroups).set({ postCount: sql`greatest(${forumGroups.postCount} - 1, 0)` }).where(eq(forumGroups.id, t.groupId));

@@ -35,7 +35,6 @@ export type SearchLabels = {
   open: string;
   anywhere: string;
   or: string;
-  clearAll: string;
   remove: string;
 };
 export type QuickLink = { href: string; label: string; desc: string | null; icon: "section" | "exam" | "course" };
@@ -270,19 +269,7 @@ export function SearchDialog({ locale, labels, quick = [] }: { locale: string; l
           <div ref={list} className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-2">
             {!searching && recent.length > 0 && (
               <div className="px-2 pb-2 pt-1">
-                <div className="flex items-center justify-between px-2 py-1.5">
-                  <p className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">{labels.recent}</p>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      writeRecent([]);
-                      setRecent([]);
-                    }}
-                    className="rounded-md px-1.5 py-0.5 text-xs font-medium text-muted-foreground hover:bg-muted hover:text-foreground"
-                  >
-                    {labels.clearAll}
-                  </button>
-                </div>
+                <p className="px-2 py-1.5 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">{labels.recent}</p>
                 <ul className="flex flex-col">
                   {recent.map((r) => (
                     <li key={r} className="group flex items-center rounded-xl transition hover:bg-muted">

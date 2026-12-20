@@ -1,10 +1,13 @@
 "use client";
 
-import { History, PenLine, RotateCcw, Shuffle, Trash2, Trophy } from "lucide-react";
+import { History, ListChecks, PenLine, RotateCcw, Shuffle, Trash2, Trophy } from "lucide-react";
+
+import { SelectBar, SelectBox, selectBarBtn, useConfirm, useSelection } from "@/components/ui/confirm";
+import { DELETE_UI } from "@/lib/i18n/delete-strings";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 
 import type { Locale } from "@/lib/i18n/config";
-import { formatNumber } from "@/lib/i18n/config";
+import { formatDate, formatNumber } from "@/lib/i18n/config";
 import type { Dict } from "@/lib/i18n/dict";
 import { currentOk, PASSAGES, score, wordStates, words } from "@/lib/tools/typing";
 import { cn } from "@/lib/utils";
@@ -44,6 +47,9 @@ export function TypingPractice({ locale, t }: { locale: Locale; t: Dict["tools"]
   const states = useMemo(() => wordStates(passage, end !== null && typed ? `${typed} ` : typed), [passage, typed, end]);
   const ok = currentOk(passage, typed);
   const n = (v: number) => formatNumber(v, locale);
+  const [confirm, dialog] = useConfirm(locale);
+  const sel = useSelection();
+  const D = DELETE_UI[locale];
 
   useEffect(() => {
     queueMicrotask(() => {
@@ -244,14 +250,47 @@ export function TypingPractice({ locale, t }: { locale: Locale; t: Dict["tools"]
           <h2 className="flex items-center gap-2 font-bold">
             <History className="size-4" /> {T.history}
           </h2>
-          {mine.length > 0 && (
-            <button type="button" onClick={() => setHist((h) => h.filter((x) => x.lang !== lang))} className="inline-flex items-center gap-1 rounded-full px-3 py-1 text-xs font-semibold text-muted-foreground hover:bg-muted">
-              <Trash2 className="size-3.5" /> {T.clearHistory}
+          {mine.length > 0 && !sel.on && (
+            <button type="button" onClick={sel.start} className="inline-flex items-center gap-1 rounded-full px-3 py-1 text-xs font-semibold text-muted-foreground hover:bg-muted">
+              <ListChecks className="size-3.5" /> {D.select}
             </button>
           )}
         </div>
         {mine.length === 0 ? (
           <p className="text-sm text-muted-foreground">{T.noHistory}</p>
+        ) : sel.on ? (
+          <>
+            <ul className="flex flex-col divide-y divide-border">
+              {mine.map((h) => (
+                <li key={h.at} className="flex items-center gap-2 py-1">
+                  <SelectBox checked={sel.has(String(h.at))} onChange={() => sel.toggle(String(h.at))} label={formatDate(new Date(h.at), locale, true)} />
+                  <button type="button" onClick={() => sel.toggle(String(h.at))} className="flex min-w-0 flex-1 items-center justify-between gap-3 text-left text-sm">
+                    <span className="text-muted-foreground">{formatDate(new Date(h.at), locale, true)}</span>
+                    <span className="tabular-nums">
+                      <span className="font-semibold">{n(h.wpm)}</span> {T.wpm} · {n(h.accuracy)}%
+                    </span>
+                  </button>
+                </li>
+              ))}
+            </ul>
+            <div className="mt-3">
+              <SelectBar locale={locale} count={sel.ids.size} total={mine.length} onAll={() => sel.setAll(mine.map((h) => String(h.at)))} onDone={sel.stop}>
+                <button
+                  type="button"
+                  disabled={!sel.ids.size}
+                  onClick={async () => {
+                    const ids = sel.ids;
+                    if (!(await confirm({ title: D.deleteSelected, mode: "forever", count: ids.size }))) return;
+                    setHist((xs) => xs.filter((x) => !ids.has(String(x.at))));
+                    sel.stop();
+                  }}
+                  className={selectBarBtn}
+                >
+                  <Trash2 className="size-4" /> {D.deleteSelected}
+                </button>
+              </SelectBar>
+            </div>
+          </>
         ) : (
           <>
             <p className="mb-3 text-sm text-muted-foreground">
@@ -268,6 +307,7 @@ export function TypingPractice({ locale, t }: { locale: Locale; t: Dict["tools"]
           </>
         )}
       </section>
+      {dialog}
     </div>
   );
 }

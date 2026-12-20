@@ -1,6 +1,6 @@
 import "server-only";
 
-import { and, count, desc, eq, isNotNull, isNull } from "drizzle-orm";
+import { and, count, desc, eq, inArray, isNull, sql } from "drizzle-orm";
 import { after } from "next/server";
 
 import { db } from "@/lib/db";
@@ -55,7 +55,7 @@ export async function notify(
 
 export async function unreadCount(userId: string): Promise<number> {
   try {
-    const [{ n }] = await db.select({ n: count() }).from(notifications).where(and(eq(notifications.userId, userId), isNull(notifications.readAt)));
+    const [{ n }] = await db.select({ n: count() }).from(notifications).where(and(eq(notifications.userId, userId), isNull(notifications.readAt), isNull(notifications.deletedAt)));
     return n;
   } catch {
     return 0;
@@ -63,11 +63,11 @@ export async function unreadCount(userId: string): Promise<number> {
 }
 
 export function listNotifications(userId: string, limit = 30) {
-  return db.select().from(notifications).where(eq(notifications.userId, userId)).orderBy(desc(notifications.createdAt)).limit(limit);
+  return db.select().from(notifications).where(and(eq(notifications.userId, userId), isNull(notifications.deletedAt))).orderBy(desc(notifications.createdAt)).limit(limit);
 }
 
 export async function markAllRead(userId: string) {
-  await db.update(notifications).set({ readAt: new Date() }).where(and(eq(notifications.userId, userId), isNull(notifications.readAt)));
+  await db.update(notifications).set({ readAt: new Date() }).where(and(eq(notifications.userId, userId), isNull(notifications.readAt), isNull(notifications.deletedAt)));
   await setUnread(userId, 0);
 }
 
@@ -80,12 +80,18 @@ export async function markRead(userId: string, id: string) {
   await addUnread(userId, -done.length);
 }
 
-export async function removeNotification(userId: string, id: string) {
-  const gone = await db.delete(notifications).where(and(eq(notifications.userId, userId), eq(notifications.id, id))).returning({ readAt: notifications.readAt });
-  await addUnread(userId, -gone.filter((g) => !g.readAt).length);
-}
-
-/** Delete everything already read. */
-export async function clearRead(userId: string) {
-  await db.delete(notifications).where(and(eq(notifications.userId, userId), isNotNull(notifications.readAt)));
+/**
+ * Move the chosen notifications to the person's Trash (a deleted one counts as read, so the bell
+ * number drops). They come back from the Trash read, and are erased after 30 days.
+ */
+export async function removeNotifications(userId: string, ids: string[]) {
+  if (!ids.length) return 0;
+  const gone = await db
+    .update(notifications)
+    .set({ deletedAt: new Date(), readAt: sql`coalesce(${notifications.readAt}, now())` })
+    .where(and(eq(notifications.userId, userId), inArray(notifications.id, ids.slice(0, 200)), isNull(notifications.deletedAt)))
+    .returning({ id: notifications.id });
+  const unread = await unreadCount(userId);
+  await setUnread(userId, unread);
+  return gone.length;
 }
