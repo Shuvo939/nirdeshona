@@ -22,6 +22,10 @@ const POINT_LABEL: Record<PointSource, string> = {
   vote: "An upvote on your question or answer",
   reaction: "A reaction someone gives your post or comment",
   helpful: "Someone found your course review helpful",
+  useful: "A comment of yours someone else reacted to (once per comment)",
+  approve: "Reviewing someone else's work (approve or send back, grade, handle a report)",
+  reply: "Answering or commenting on someone else's post (up to 5 a day)",
+  cheer: "Reacting to, liking or upvoting someone else's post (up to 5 a day)",
   article: "A post of yours published",
   question: "A question of yours in the bank (active)",
 };
