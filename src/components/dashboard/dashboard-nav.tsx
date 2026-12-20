@@ -204,7 +204,7 @@ export function DashboardMobileBar({ base, lang, labels, groups: G, allLabel }: 
         <button type="button" onClick={() => setOpen(true)} aria-expanded={open} aria-haspopup="dialog" aria-label={allLabel} className="grid size-9 shrink-0 place-items-center rounded-full bg-muted text-foreground">
           <LayoutGrid className="size-[18px]" />
         </button>
-        <ul ref={row} className="flex min-w-0 flex-1 snap-x gap-0.5 overflow-x-auto scroll-px-2 [mask-image:linear-gradient(90deg,transparent,#000_10px,#000_calc(100%-16px),transparent)] [scrollbar-width:none]">
+        <ul ref={row} className="flex min-w-0 flex-1 snap-x gap-0.5 overflow-x-auto scroll-px-4 pl-2.5 pr-4 [mask-image:linear-gradient(90deg,transparent,#000_10px,#000_calc(100%-16px),transparent)] [scrollbar-width:none]">
           {all.map((q) => {
             const on = q === active && !settingsOn;
             return (
