@@ -1,6 +1,7 @@
 import { site } from "@/config/site";
 import { blogFeed } from "@/lib/blog/queries";
 import { isLocale } from "@/lib/i18n/config";
+import { absoluteUrl } from "@/lib/utils";
 
 /** RSS 2.0 feed of the latest blog posts in one language: /bn/rss.xml, /en/rss.xml. Cached for an hour. */
 export const revalidate = 3600;
@@ -16,13 +17,13 @@ export async function GET(_req: Request, ctx: RouteContext<"/[lang]/rss.xml">) {
   if (!isLocale(lang)) return new Response("Not found", { status: 404 });
   const posts = await blogFeed(lang, 30).catch(() => []);
   const base = site.url.replace(/\/$/, "");
-  const home = `${base}/${lang}/blog`;
+  const home = absoluteUrl(lang, "/blog");
   const title = lang === "en" ? "Nirdeshona Blog" : "নির্দেশনা ব্লগ";
   const description = lang === "en" ? "Writing by Nirdeshona's readers and writers" : "নির্দেশনার পাঠক আর লেখকদের লেখা";
 
   const items = posts
     .map((p) => {
-      const link = `${base}/${p.locale}/blog/${p.categorySlug ?? "general"}/${encodeURIComponent(p.slug)}`;
+      const link = absoluteUrl(p.locale, `/blog/${p.categorySlug ?? "general"}/${encodeURIComponent(p.slug)}`);
       return `    <item>
       <title>${esc(p.title)}</title>
       <link>${esc(link)}</link>

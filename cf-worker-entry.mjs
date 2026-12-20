@@ -5,6 +5,7 @@
 // @ts-ignore — generated at build time
 import handler from "./worker.js";
 import { onSharedHost, shareCookies, shareSetCookie } from "./shared-cookies.mjs";
+import { blogRoute } from "./blog-host.mjs";
 // @ts-ignore — provided by workerd
 import { DurableObject } from "cloudflare:workers";
 
@@ -965,7 +966,29 @@ async function edgeFetch(request, env, ctx) {
   return out;
 }
 
+/*
+ * blog.nirdeshona.com serves the app's /<lang>/blog pages without "/blog" (the rewrite is in
+ * src/proxy.ts), and the main site's /<lang>/blog moves there (src/lib/edge/blog-host.mjs). Only with env.BLOG_HOST and on the real
+ * hosts; workers.dev and local development keep /bn/blog as it is.
+ */
+function blogRouting(request, env) {
+  if (!env.BLOG_HOST) return request;
+  const u = new URL(request.url);
+  if (u.hostname.endsWith(".workers.dev") || u.hostname === "localhost" || u.hostname === "127.0.0.1") return request;
+  const r = blogRoute(u.hostname, u.pathname, u.search, {
+    siteOrigin: env.NEXT_PUBLIC_SITE_URL || "https://nirdeshona.com",
+    revalidate: request.headers.has("x-prerender-revalidate"),
+  });
+  // Blog addresses themselves pass on unchanged: src/proxy.ts rewrites them inside Next.js, so the
+  // browser's address and the router agree.
+  if (r?.redirect) return Response.redirect(r.redirect, r.permanent ? 301 : 302);
+  return request;
+}
+
 async function edgeFetchRouted(request, env, ctx) {
+  const blogged = blogRouting(request, env);
+  if (blogged instanceof Response) return blogged;
+  request = blogged;
   const routed = await adminRouting(request, env);
   if (routed instanceof Response) return routed;
   if (routed === "admin") {

@@ -23,6 +23,12 @@ export default function Link({ prefetch, href, onMouseEnter, onTouchStart, onFoc
     router.prefetch(href);
   }, [href, router]);
 
+  // A full address (the blog's blog.nirdeshona.com, another site) is a plain link: a full page load.
+  if (typeof href === "string" && /^https?:\/\//.test(href)) {
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
+    const { replace, scroll, shallow, passHref, legacyBehavior, locale, ...a } = rest as Props & Record<string, unknown>;
+    return <a href={href} onMouseEnter={onMouseEnter} onTouchStart={onTouchStart} onFocus={onFocus} {...(a as ComponentProps<"a">)} />;
+  }
   if (prefetch === true) return <NextLink href={href} prefetch onMouseEnter={onMouseEnter} onTouchStart={onTouchStart} onFocus={onFocus} {...rest} />;
   return (
     <NextLink

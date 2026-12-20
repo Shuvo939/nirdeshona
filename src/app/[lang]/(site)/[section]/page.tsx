@@ -15,7 +15,7 @@ import { isMergedSection, isSectionSlug, mainNav } from "@/config/site";
 import { categoryCounts, getCategories, getSection, inReviewCount, listArticles } from "@/lib/content/queries";
 import { formatNumber, isLocale, pick, type Locale } from "@/lib/i18n/config";
 import { getDict } from "@/lib/i18n/dict";
-import { href } from "@/lib/utils";
+import { absoluteUrl, href } from "@/lib/utils";
 
 // Cached (ISR): rendered on first visit, rebuilt in the background every 10 minutes or on edits.
 export const revalidate = 86400;
@@ -27,7 +27,7 @@ export function generateStaticParams() {
 async function load(lang: string, slug: string) {
   if (!isLocale(lang) || !isSectionSlug(slug)) notFound();
   // Its writing is a blog category now.
-  if (isMergedSection(slug)) permanentRedirect(`/${lang}/blog/${slug}`);
+  if (isMergedSection(slug)) permanentRedirect(href(lang, `/blog/${slug}`));
   const section = await getSection(slug);
   if (!section || !section.isActive) notFound();
   return { locale: lang as Locale, section };
@@ -40,7 +40,7 @@ export async function generateMetadata({ params }: PageProps<"/[lang]/[section]"
     title: pick(section, "name", locale),
     description: pick(section, "tagline", locale),
     alternates: {
-      canonical: `/${locale}/${slug}`,
+      canonical: absoluteUrl(locale, `/${slug}`),
       ...(slug === "blog" ? { types: { "application/rss+xml": [{ url: `/${locale}/rss.xml`, title: `${pick(section, "name", locale)} · RSS` }] } } : {}),
     },
   };

@@ -6,7 +6,7 @@ import { usePathname } from "next/navigation";
 import { useAccount } from "@/components/account/account-provider";
 import { MessagesTab } from "@/components/messages/messages-button";
 import Link from "@/components/ui/link";
-import { cn } from "@/lib/utils";
+import { cn, href } from "@/lib/utils";
 
 import { SOCIAL_TABS, stripLocale, type SocialTabKey } from "./nav";
 
@@ -30,7 +30,7 @@ export function SocialTabs({ locale, labels }: { locale: string; labels: Labels 
         return (
           <Link
             key={t.key}
-            href={`/${locale}${t.href}`}
+            href={href(locale, t.href)}
             aria-current={on ? "page" : undefined}
             title={labels[t.key]}
             className={cn("group relative flex w-[5.5rem] items-center justify-center xl:w-28", on ? "text-foreground" : "text-muted-foreground hover:text-foreground")}
@@ -63,7 +63,7 @@ export function SocialTabBar({ locale, labels, messages }: { locale: string; lab
           return (
             <Link
               key={t.key}
-              href={`/${locale}${t.href}`}
+              href={href(locale, t.href)}
               aria-current={on ? "page" : undefined}
               className={cn("relative flex flex-col items-center justify-center gap-0.5 text-[11px] font-semibold", on ? "text-foreground" : "text-muted-foreground")}
             >
@@ -90,7 +90,7 @@ export function SocialSideLinks({ locale, labels, chips }: { locale: string; lab
         return (
           <Link
             key={t.key}
-            href={`/${locale}${t.href}`}
+            href={href(locale, t.href)}
             aria-current={on ? "page" : undefined}
             className={cn("flex items-center gap-3 rounded-xl px-2.5 py-2 text-[15px] font-medium transition hover:bg-foreground/[0.05]", on && "bg-foreground/[0.06] font-semibold")}
           >

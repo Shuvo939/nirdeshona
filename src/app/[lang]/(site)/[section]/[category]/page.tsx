@@ -13,7 +13,7 @@ import { isMergedSection, isSectionSlug } from "@/config/site";
 import { categoryCounts, getCategories, getCategory, getCategoryById as getSiblingParent, getSection, getSubcategories, listArticles } from "@/lib/content/queries";
 import { formatNumber, isLocale, pick, type Locale } from "@/lib/i18n/config";
 import { getDict } from "@/lib/i18n/dict";
-import { cn, href } from "@/lib/utils";
+import { absoluteUrl, cn, href } from "@/lib/utils";
 
 // Cached (ISR): rendered on first visit, rebuilt in the background every 10 minutes or on edits.
 export const revalidate = 86400;
@@ -28,7 +28,7 @@ async function load(lang: string, sectionSlug: string, categorySlug: string) {
     // Moved into the blog as a sub-category (a slug the blog already had got the section's name in front).
     const blog = await getSection("blog");
     const moved = blog ? ((await getCategory(blog.id, `${sectionSlug}-${categorySlug}`)) ?? (await getCategory(blog.id, categorySlug))) : null;
-    permanentRedirect(`/${lang}/blog/${moved?.isActive ? moved.slug : sectionSlug}`);
+    permanentRedirect(href(lang, `/blog/${moved?.isActive ? moved.slug : sectionSlug}`));
   }
   const section = await getSection(sectionSlug);
   if (!section) notFound();
@@ -43,7 +43,7 @@ export async function generateMetadata({ params }: PageProps<"/[lang]/[section]/
   return {
     title: `${pick(d.category, "name", d.locale)} · ${pick(d.section, "name", d.locale)}`,
     description: pick(d.category, "description", d.locale) || pick(d.section, "tagline", d.locale) || undefined,
-    alternates: { canonical: `/${d.locale}/${section}/${category}` },
+    alternates: { canonical: absoluteUrl(d.locale, `/${section}/${category}`) },
   };
 }
 

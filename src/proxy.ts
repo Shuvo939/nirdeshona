@@ -4,6 +4,7 @@ import { ACCOUNT_HINT_COOKIE, hasSessionCookie } from "@/lib/auth/cookies";
 import { DEFAULT_LOCALE, LOCALE_COOKIE, isLocale } from "@/lib/i18n/config";
 import { isScannerPath } from "@/lib/bots";
 import { EXAM_PICK_COOKIE, parsePick, pickQuery } from "@/lib/exam/pick";
+import { BLOG_HOST, blogRoute } from "@/lib/edge/blog-host.mjs";
 
 /*
  * Runs before every page (cached or not), so it must stay cheap: no database, no session lookup.
@@ -12,6 +13,8 @@ import { EXAM_PICK_COOKIE, parsePick, pickQuery } from "@/lib/exam/pick";
  * - Every page lives under /bn (default) or /en; other paths redirect to the last language used.
  * - The account hint cookie follows the session cookie (see lib/auth/cookies.ts).
  * - A member with a class in their setup opens /exams straight on it (lib/exam/pick.ts).
+ * - On blog.nirdeshona.com, /bn/education is the app's /bn/blog/education (the address stays);
+ *   the Worker already sent main-site pages back to nirdeshona.com (lib/edge/blog-host.mjs).
  */
 export function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
@@ -20,6 +23,18 @@ export function proxy(request: NextRequest) {
   }
 
   const first = pathname.split("/")[1];
+
+  const host = request.headers.get("host")?.split(":")[0] ?? request.nextUrl.hostname;
+  if (host === BLOG_HOST && isLocale(first)) {
+    const r = blogRoute(host, pathname, "", { siteOrigin: "" });
+    if (r?.path && r.path !== pathname) {
+      const to = request.nextUrl.clone();
+      to.pathname = r.path;
+      const response = NextResponse.rewrite(to);
+      if (request.cookies.get(LOCALE_COOKIE)?.value !== first) response.cookies.set(LOCALE_COOKIE, first, { path: "/", sameSite: "lax", maxAge: 60 * 60 * 24 * 365 });
+      return response;
+    }
+  }
 
   if (isLocale(first)) {
     const signedIn = hasSessionCookie((n) => request.cookies.get(n)?.value);
