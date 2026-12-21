@@ -1,8 +1,9 @@
+import { SiteTabBar } from "@/components/layout/header";
 import { TopStrip } from "@/components/layout/top-strip";
 import { SocialHeader } from "@/components/social/social-header";
 import { isLocale } from "@/lib/i18n/config";
 
-/** The community (feed, Q&A, groups, blog): its own header and phone tab bar, no footer. */
+/** The community (feed, Q&A, groups, blog): its own header, no footer; phones share the site's bottom tab bar. */
 export default async function SocialLayout({ children, params }: LayoutProps<"/[lang]">) {
   const { lang } = await params;
   const locale = isLocale(lang) ? lang : "bn";
@@ -13,6 +14,7 @@ export default async function SocialLayout({ children, params }: LayoutProps<"/[
       <main id="main" className="flex-1">
         {children}
       </main>
+      <SiteTabBar locale={locale} />
     </>
   );
 }

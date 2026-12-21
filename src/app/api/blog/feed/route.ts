@@ -7,7 +7,7 @@ import { rankFeed, type RankSignals } from "@/lib/blog/rank";
 import { BLOG_SECTION } from "@/lib/blog/rules";
 import { getCategory, getSection } from "@/lib/content/queries";
 import { roleAtLeast } from "@/lib/auth/session";
-import { mixedByIds, mixedOrder } from "@/lib/feed/mixed";
+import { feedKindOf, mixedByIds, mixedOrder } from "@/lib/feed/mixed";
 
 const PAGE = 10;
 const Query = z.object({
@@ -40,12 +40,14 @@ export async function GET(req: Request) {
     const rows = await feedPosts({ locale, authorId: author, sort: "latest", limit: PAGE + 1, offset });
     return NextResponse.json({ items: rows.slice(0, PAGE).map((r) => toFeedPost(r, locale)), more: rows.length > PAGE }, { headers: cache });
   }
-  const sc = await sectionAndCat(cat);
+  // The community feed's tabs come as "k:<kind>" (lib/feed/mixed.ts FEED_KINDS), not blog topics.
+  const kind = q.data.mix ? feedKindOf(cat) : null;
+  const sc = await sectionAndCat(kind ? undefined : cat);
   if (!sc) return NextResponse.json({ items: [], more: false });
-  if (q.data.mix && !cat) {
+  if (q.data.mix && (!cat || kind)) {
     // Same for everyone (no viewer state in the order); likes are filled in per viewer, so not cached.
     const user = await getSessionUser().catch(() => null);
-    const order = await mixedOrder({ locale, blogSectionId: sc.section.id, sort, viewer: null });
+    const order = await mixedOrder({ locale, blogSectionId: sc.section.id, sort, viewer: null, kind });
     const viewer = user ? { id: user.id, staff: roleAtLeast(user.role, "teacher") } : null;
     const items = await mixedByIds(order.slice(offset, offset + PAGE), viewer, locale);
     return NextResponse.json({ items, more: order.length > offset + PAGE }, { headers: { "Cache-Control": "private, no-store" } });
@@ -99,12 +101,13 @@ export async function POST(req: Request) {
   const b = Body.safeParse(json);
   if (!b.success) return NextResponse.json({ error: "bad_request" }, { status: 400 });
   const { locale, cat, offset, seed } = b.data;
-  const sc = await sectionAndCat(cat);
+  const kind = b.data.mix ? feedKindOf(cat) : null;
+  const sc = await sectionAndCat(kind ? undefined : cat);
   if (!sc) return NextResponse.json({ items: [], more: false }, { headers: { "Cache-Control": "private, no-store" } });
 
   const user = await getSessionUser().catch(() => null);
-  if (b.data.mix && !cat) {
-    const order = await mixedOrder({ locale, blogSectionId: sc.section.id, sort: "foryou", viewer: user ? { id: user.id } : null, signals: b.data.signals, seed });
+  if (b.data.mix && (!cat || kind)) {
+    const order = await mixedOrder({ locale, blogSectionId: sc.section.id, sort: "foryou", viewer: user ? { id: user.id } : null, signals: b.data.signals, seed, kind });
     const viewer = user ? { id: user.id, staff: roleAtLeast(user.role, "teacher") } : null;
     const items = await mixedByIds(order.slice(offset, offset + PAGE), viewer, locale);
     return NextResponse.json({ items, more: order.length > offset + PAGE }, { headers: { "Cache-Control": "private, no-store" } });

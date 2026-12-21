@@ -6,11 +6,16 @@
  * so a key added or removed later never breaks an old saved value.
  */
 
-/** Bottom tab bar on phones: home is always first and messages always last; the middle three are theirs. */
-export const TAB_KEYS = ["exams", "review", "feed", "courses", "practice", "results", "saved", "notes", "leaderboard", "qa", "tutors", "tools", "dashboard"] as const;
+/**
+ * Bottom tab bar on phones: home is always first and messages always last; the middle three are theirs.
+ * The default is the site's own shape: home · study · community · blog · messages.
+ */
+export const TAB_KEYS = ["study", "feed", "blog", "exams", "review", "courses", "practice", "results", "saved", "notes", "leaderboard", "qa", "tutors", "tools", "dashboard"] as const;
 export type TabKey = (typeof TAB_KEYS)[number];
 export const TAB_COUNT = 3;
-export const DEFAULT_TABS: TabKey[] = ["exams", "review", "feed"];
+export const DEFAULT_TABS: TabKey[] = ["study", "feed", "blog"];
+/** The default before the study hub and the blog had tabs: kept by anyone who never chose, so it moves to the new default. */
+const OLD_DEFAULT_TABS = ["exams", "review", "feed"];
 
 /** One-tap shortcuts (member home, dashboard header and footer). */
 export const SHORTCUT_KEYS = [
@@ -105,7 +110,8 @@ export function normalizePrefs(raw: unknown): Prefs {
   const r = (raw && typeof raw === "object" ? raw : {}) as Record<string, unknown>;
   const home = (r.home && typeof r.home === "object" ? r.home : {}) as Record<string, unknown>;
   const dash = (r.dash && typeof r.dash === "object" ? r.dash : {}) as Record<string, unknown>;
-  const tabs = only(r.tabs, TAB_KEYS, TAB_COUNT);
+  const stored = Array.isArray(r.tabs) && r.tabs.join() === OLD_DEFAULT_TABS.join() ? DEFAULT_TABS : r.tabs;
+  const tabs = only(stored, TAB_KEYS, TAB_COUNT);
   // Fewer than three chosen: fill from the defaults so the bar never has a hole.
   for (const d of [...DEFAULT_TABS, ...TAB_KEYS]) if (tabs.length < TAB_COUNT && !tabs.includes(d)) tabs.push(d);
   return {

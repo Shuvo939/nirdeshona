@@ -15,7 +15,7 @@ type Labels = { qod: string; qodText: string; qodCheck: string; qodRight: string
 
 
 /** Today's question: pick one option, the server checks it. Guests too. */
-export function QodCard({ q, locale, labels: L, notOpen }: { q: Q; locale: Locale; labels: Labels; notOpen: string }) {
+export function QodCard({ q, locale, labels: L, notOpen, className }: { q: Q; locale: Locale; labels: Labels; notOpen: string; className?: string }) {
   const [pick, setPick] = useState<string | null>(null);
   const [res, setRes] = useState<Check | null>(null);
   const [busy, setBusy] = useState(false);
@@ -37,7 +37,7 @@ export function QodCard({ q, locale, labels: L, notOpen }: { q: Q; locale: Local
   }
 
   return (
-    <section className="rounded-3xl bg-card p-6 shadow-soft sm:p-8">
+    <section className={cn("rounded-3xl bg-card p-6 shadow-soft sm:p-8", className)}>
       <div className="flex items-center gap-2 text-sm font-semibold text-muted-foreground">
         <Sparkles className="size-4 text-accent" /> {L.qod}
         {q.subject && <span className="rounded-full bg-muted px-2.5 py-0.5 text-xs font-medium">{q.subject}</span>}

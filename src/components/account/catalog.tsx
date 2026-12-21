@@ -42,9 +42,12 @@ export type Dest = { to: string; icon: LucideIcon; match?: (p: string) => boolea
 const starts = (...xs: string[]) => (p: string) => xs.some((x) => p === x || p.startsWith(`${x}/`));
 
 export const TAB_DEST: Record<TabKey, Dest> = {
+  // The study hub gathers exams, courses, practice, revision and the study tools.
+  study: { to: "/study", icon: School, match: starts("/study", "/exams", "/courses", "/documents", "/syllabus") },
+  blog: { to: "/blog", icon: Newspaper, match: starts("/blog") },
   exams: { to: "/exams", icon: ClipboardCheck, match: (p) => p.startsWith("/exams") && !p.startsWith("/exams/practice") },
   review: { to: "/dashboard/review", icon: Repeat, match: starts("/dashboard/review", "/study") },
-  feed: { to: "/community", icon: BookOpenText, match: (p) => (p.startsWith("/community") && !p.startsWith("/community/questions")) || p.startsWith("/blog") },
+  feed: { to: "/community", icon: Users, match: (p) => p === "/community" || (p.startsWith("/community/") && !p.startsWith("/community/questions")) },
   courses: { to: "/courses", icon: GraduationCap, match: starts("/courses", "/dashboard/courses") },
   practice: { to: "/exams/practice", icon: Shuffle, match: starts("/exams/practice") },
   results: { to: "/dashboard/results", icon: ChartNoAxesColumn, match: starts("/dashboard/results") },

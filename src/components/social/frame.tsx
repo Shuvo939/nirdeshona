@@ -1,4 +1,4 @@
-import { Bookmark, ClipboardCheck, GraduationCap, LayoutDashboard, Trophy, Repeat } from "lucide-react";
+import { Bookmark, ClipboardCheck, GraduationCap, LayoutDashboard, School, Trophy, UserRoundSearch } from "lucide-react";
 import type { ReactNode } from "react";
 
 import Link from "@/components/ui/link";
@@ -14,8 +14,8 @@ const quiet = "flex items-center gap-3 rounded-xl px-2.5 py-1.5 text-sm text-mut
 
 /**
  * Three columns for every community page: the community menu on the left (with `left` below it),
- * the page in the middle, `right` on wide screens. Phones see only the middle; the bottom tab bar
- * takes the menu's place, so the page leaves room for it.
+ * the page in the middle, `right` on wide screens. Phones see only the middle, every card edge to edge
+ * (globals.css); the site's bottom tab bar keeps its own space.
  */
 export function CommunityFrame({ locale, left, right, children, className }: { locale: Locale; left?: ReactNode; right?: ReactNode; children: ReactNode; className?: string }) {
   const t = getDict(locale);
@@ -24,7 +24,7 @@ export function CommunityFrame({ locale, left, right, children, className }: { l
   return (
     <div
       className={cn(
-        "feed-canvas mx-auto grid max-w-7xl items-start gap-6 px-4 pb-24 pt-4 sm:pt-6 md:pb-10 lg:grid-cols-[14.5rem_minmax(0,1fr)]",
+        "feed-canvas mx-auto grid max-w-7xl items-start gap-6 px-4 pb-6 pt-4 sm:pt-6 md:pb-10 lg:grid-cols-[14.5rem_minmax(0,1fr)]",
         right && "xl:grid-cols-[14.5rem_minmax(0,1fr)_19rem]",
         className,
       )}
@@ -49,7 +49,10 @@ export function CommunityFrame({ locale, left, right, children, className }: { l
             <ClipboardCheck className="size-4" /> {S.exams}
           </Link>
           <Link href={href(locale, "/study")} className={quiet}>
-            <Repeat className="size-4" /> {t.study.title}
+            <School className="size-4" /> {t.study.hub.title}
+          </Link>
+          <Link href={href(locale, "/tutors")} className={quiet}>
+            <UserRoundSearch className="size-4" /> {t.custom.items.tutors}
           </Link>
           <Link href={href(locale, "/leaderboard")} className={quiet}>
             <Trophy className="size-4" /> {S.leaderboard}

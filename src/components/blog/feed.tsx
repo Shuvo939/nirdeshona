@@ -126,13 +126,13 @@ export function BlogFeed({
           res = await fetch("/api/blog/feed", {
             method: "POST",
             headers: { "content-type": "application/json" },
-            body: JSON.stringify({ locale, cat: opts.cat ?? undefined, offset: opts.offset, seed: seed.current, signals: frozen.current, ...(mix && !opts.cat ? { mix: true } : {}) }),
+            body: JSON.stringify({ locale, cat: opts.cat ?? undefined, offset: opts.offset, seed: seed.current, signals: frozen.current, ...(mix && (!opts.cat || opts.cat.startsWith("k:")) ? { mix: true } : {}) }),
           });
         } else {
           const qs = new URLSearchParams({ locale, sort: opts.sort, offset: String(opts.offset) });
           if (opts.cat) qs.set("cat", opts.cat);
           if (author) qs.set("author", author);
-          if (mix && !opts.cat) qs.set("mix", "1");
+          if (mix && (!opts.cat || opts.cat.startsWith("k:"))) qs.set("mix", "1");
           res = await fetch(`/api/blog/feed?${qs}`);
         }
         if (!res.ok) throw new Error(String(res.status));

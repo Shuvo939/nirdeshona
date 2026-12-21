@@ -8,7 +8,8 @@ describe("normalizePrefs", () => {
     expect(normalizePrefs({ text: "huge", sathi: 3, chatHeads: "no" })).toEqual(DEFAULT_PREFS);
   });
   it("keeps three known tabs, filling holes from the defaults", () => {
-    expect(normalizePrefs({ tabs: ["courses"] }).tabs).toEqual(["courses", "exams", "review"]);
+    expect(normalizePrefs({ tabs: ["courses"] }).tabs).toEqual(["courses", "study", "feed"]);
+    expect(normalizePrefs({ tabs: ["exams", "review", "feed"] }).tabs).toEqual(["study", "feed", "blog"]); // the old default moves to the new one
     expect(normalizePrefs({ tabs: ["notes", "notes", "x", "tools", "qa", "feed"] }).tabs).toEqual(["notes", "tools", "qa"]);
   });
   it("caps shortcuts and allows none", () => {

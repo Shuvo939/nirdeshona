@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { ArrowRight, Bookmark, CalendarCheck, ChartNoAxesColumn, FileText, Flame, ListChecks, LogIn, PenLine, Repeat, Shuffle, Sparkles, Target, Trophy } from "lucide-react";
+import { ArrowRight, Bookmark, CalendarCheck, ChartNoAxesColumn, ClipboardCheck, FileText, FolderOpen, GraduationCap, KeyRound, Flame, ListChecks, LogIn, Megaphone, PenLine, Repeat, School, Shuffle, Sparkles, Target, Trophy } from "lucide-react";
 import { notFound } from "next/navigation";
 
 import { IconArt } from "@/components/illustrations/art";
@@ -16,7 +16,7 @@ export async function generateMetadata({ params }: PageProps<"/[lang]/study">): 
   const { lang } = await params;
   if (!isLocale(lang)) return {};
   const t = getDict(lang).study;
-  return { title: t.title, description: t.text, alternates: { canonical: `/${lang}/study`, languages: { bn: "/bn/study", en: "/en/study" } } };
+  return { title: t.hub.title, description: t.hub.text, alternates: { canonical: `/${lang}/study`, languages: { bn: "/bn/study", en: "/en/study" } } };
 }
 
 export default async function StudyHub({ params }: PageProps<"/[lang]/study">) {
@@ -33,6 +33,20 @@ export default async function StudyHub({ params }: PageProps<"/[lang]/study">) {
   }
   const qod = await questionOfTheDay().catch(() => null);
 
+  const H = s.hub;
+  const X = t.navx;
+  // Where to start: the study parts of the site, one tap each.
+  const starts = [
+    { href: "/exams", icon: ClipboardCheck, title: X.allExams, text: X.allExamsDesc },
+    { href: "/exams/practice", icon: Shuffle, title: X.practice, text: X.practiceDesc },
+    { href: "/courses", icon: GraduationCap, title: t.nav.courses, text: H.coursesDesc },
+    { href: "/dashboard/review", icon: Repeat, title: H.revision, text: H.reviewDesc },
+    { href: "/exams/join", icon: KeyRound, title: X.join, text: X.joinDesc },
+    { href: "/circulars", icon: Megaphone, title: X.circulars, text: X.circularsDesc },
+    { href: "/documents", icon: FolderOpen, title: H.documents, text: H.documentsDesc },
+    { href: "/leaderboard", icon: Trophy, title: X.leaderboard, text: X.leaderboardDesc },
+  ];
+
   const tools = [
     { href: "/study/tutor", icon: Sparkles, title: s.tutor.title, text: s.tutor.hubText },
     { href: "/study/writing", icon: PenLine, title: s.writing.title, text: s.writing.hubText },
@@ -48,19 +62,39 @@ export default async function StudyHub({ params }: PageProps<"/[lang]/study">) {
   return (
     <>
       <PageHero
-        title={s.title}
-        text={s.text}
-        crumbs={[{ label: t.nav.home, href: href(lang, "/") }, { label: s.title }]}
+        title={H.title}
+        text={H.text}
+        crumbs={[{ label: t.nav.home, href: href(lang, "/") }, { label: H.title }]}
         aside={
           <IconArt>
-            <Repeat className="size-[38%]" />
+            <School className="size-[38%]" />
           </IconArt>
         }
       />
+      <div className="mx-auto max-w-6xl px-4 pb-6">
+        <section className="nd-panel rounded-3xl bg-card p-4 shadow-soft sm:p-6" aria-labelledby="study-start">
+          <h2 id="study-start" className="px-1 text-base font-semibold">
+            {H.start}
+          </h2>
+          <ul className="mt-3 grid grid-cols-2 gap-2 sm:gap-3 lg:grid-cols-4">
+            {starts.map((x) => (
+              <li key={x.href}>
+                <Link href={href(lang, x.href)} className="flex h-full flex-col gap-2 rounded-2xl bg-muted/60 p-3 transition hover:bg-muted sm:p-4">
+                  <span className="grid size-10 place-items-center rounded-xl bg-card shadow-soft">
+                    <x.icon className="size-5" />
+                  </span>
+                  <span className="text-[15px] font-semibold leading-snug">{x.title}</span>
+                  <span className="line-clamp-2 text-xs leading-snug text-muted-foreground">{x.text}</span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+      </div>
       <div className="mx-auto grid max-w-6xl gap-6 px-4 pb-10 lg:grid-cols-3">
         <div className="space-y-6 lg:col-span-2">
           {!user ? (
-            <section className="flex flex-col items-start justify-between gap-4 rounded-3xl bg-card p-6 shadow-soft sm:flex-row sm:items-center sm:p-8">
+            <section className="nd-panel flex flex-col items-start justify-between gap-4 rounded-3xl bg-card p-6 shadow-soft sm:flex-row sm:items-center sm:p-8">
               <div>
                 <h2 className="text-lg font-semibold">{s.login}</h2>
                 <p className="mt-1 text-sm text-muted-foreground">{s.loginText}</p>
@@ -73,14 +107,14 @@ export default async function StudyHub({ params }: PageProps<"/[lang]/study">) {
               </Link>
             </section>
           ) : stats && stats.total === 0 ? (
-            <section className="rounded-3xl bg-card p-6 shadow-soft sm:p-8">
+            <section className="nd-panel rounded-3xl bg-card p-6 shadow-soft sm:p-8">
               <p className="text-sm text-muted-foreground">{s.empty}</p>
               <Link href={href(lang, "/exams")} className="mt-4 inline-flex h-11 items-center gap-2 rounded-full bg-foreground px-6 text-sm font-semibold text-background">
                 {s.emptyCta} <ArrowRight className="size-4" />
               </Link>
             </section>
           ) : stats ? (
-            <section className="flex flex-col gap-4 rounded-3xl bg-card p-6 shadow-soft sm:flex-row sm:items-center sm:justify-between sm:p-8" data-review-link>
+            <section className="nd-panel flex flex-col gap-4 rounded-3xl bg-card p-6 shadow-soft sm:flex-row sm:items-center sm:justify-between sm:p-8" data-review-link>
               <div>
                 <p className="text-sm font-semibold text-muted-foreground">{stats.due > 0 ? s.due : s.dueNone}</p>
                 <p className="mt-1 text-xl font-semibold">{stats.due > 0 ? <span className="font-display text-4xl tabular-nums">{n(stats.due)}</span> : s.allDone}</p>
@@ -101,18 +135,19 @@ export default async function StudyHub({ params }: PageProps<"/[lang]/study">) {
 
           {qod ? (
             <QodCard
+              className="nd-panel"
               q={{ id: qod.id, stem: qod.stem, language: qod.language, options: qod.options, subject: qod.subject ? pick({ nameBn: qod.subject.bn, nameEn: qod.subject.en }, "name", lang) : null }}
               locale={lang}
               labels={s}
               notOpen={t.exams.notOpen}
             />
           ) : (
-            <section className="rounded-3xl bg-card p-6 text-sm text-muted-foreground shadow-soft">{s.qodNone}</section>
+            <section className="nd-panel rounded-3xl bg-card p-6 text-sm text-muted-foreground shadow-soft">{s.qodNone}</section>
           )}
         </div>
 
         <aside className="space-y-6">
-          <section className="rounded-3xl bg-card p-3 shadow-soft">
+          <section className="nd-panel rounded-3xl bg-card p-3 shadow-soft">
             <h2 className="px-3 pt-3 text-sm font-semibold">{s.tools}</h2>
             <ul className="mt-2">
               {tools.map((x) => (

@@ -20,7 +20,7 @@ import { href } from "@/lib/utils";
 
 import { BlogFeed } from "./feed";
 import { threadCardLabels } from "@/lib/feed/labels";
-import { mixedByIds, mixedOrder } from "@/lib/feed/mixed";
+import { FEED_KINDS, KIND_PREFIX, mixedByIds, mixedOrder } from "@/lib/feed/mixed";
 import { feedLabels } from "./feed-labels";
 import { postHref } from "@/components/blog/feed-post";
 
@@ -62,10 +62,13 @@ export async function BlogHome({
   ]);
   const threadLabels = threadCardLabels(t);
   const n = (v: number) => formatNumber(v, locale);
-  const topics = categories.map((c) => ({
-    slug: c.slug,
-    name: pick(c, "name", locale),
-  }));
+  // The community feed's chips are its tabs (members' posts, groups, tutors, Q&A, blog); the blog's are its topics.
+  const topics = community
+    ? FEED_KINDS.map((k) => ({ slug: KIND_PREFIX + k, name: t.feed.kinds[k] }))
+    : categories.map((c) => ({
+        slug: c.slug,
+        name: pick(c, "name", locale),
+      }));
   const blogPath = href(locale, community ? "/community" : "/blog");
   const loginHref = `${href(locale, "/login")}?next=${encodeURIComponent(blogPath)}`;
 

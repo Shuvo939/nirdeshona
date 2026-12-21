@@ -44,7 +44,20 @@ describe.runIf(process.env.ITEST)("mixed community feed (local Postgres)", () =>
       // For you: a member of the group sees its post ranked (it's there, and nothing breaks).
       const forA = await mixedOrder({ locale: "bn", blogSectionId: blog.id, sort: "foryou", viewer: { id: a }, seed: "abc" });
       expect(forA).toContain(THREAD + inGroup.id);
+
+      // Tabs: each kind holds only its own.
+      const tab = async (kind: "posts" | "groups" | "tutors" | "qa" | "blog") =>
+        (await mixedOrder({ locale: "bn", blogSectionId: blog.id, sort: "latest", viewer: null, kind })).filter((x) => mine.includes(x) || !x.startsWith(THREAD));
+      expect((await tab("posts")).filter((x) => mine.includes(x))).toEqual([THREAD + own.id]);
+      expect(await tab("groups")).toEqual([THREAD + inGroup.id]);
+      expect(await tab("qa")).toEqual([THREAD + q.id]);
+      expect((await tab("blog")).every((x) => !x.startsWith(THREAD))).toBe(true);
+      expect((await tab("posts")).some((x) => !x.startsWith(THREAD))).toBe(false);
+      expect(await tab("tutors")).toEqual([]);
+      await db.insert(s.tutorProfiles).values({ userId: b, code: `T-IT${t % 100000}`, headline: "Physics", district: "Dhaka", status: "verified" });
+      expect(await tab("tutors")).toEqual([THREAD + q.id]);
     } finally {
+      await db.delete(s.tutorProfiles).where(eq(s.tutorProfiles.userId, b));
       await db.delete(s.forumThreads).where(inArray(s.forumThreads.authorId, [a, b]));
       await db.delete(s.forumGroups).where(eq(s.forumGroups.id, g.id));
       await db.delete(s.users).where(inArray(s.users.id, [a, b]));
