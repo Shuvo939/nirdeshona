@@ -1,12 +1,12 @@
 import "server-only";
 
 import { getCloudflareContext } from "@opennextjs/cloudflare";
-import { lt, sql } from "drizzle-orm";
+import { and, eq, inArray, lt, or, sql } from "drizzle-orm";
 
 import { isBotAgent } from "@/lib/bots";
 import { adBuffer, writeAdCounts } from "@/lib/ads";
 import { db } from "@/lib/db";
-import { viewHits } from "@/lib/db/schema";
+import { articleAuthors, articles, forumThreads, viewHits } from "@/lib/db/schema";
 import { env } from "@/lib/env";
 
 /*
@@ -104,6 +104,33 @@ export async function recordView(type: ViewType, id: string, req: Request): Prom
     returning 1
   `);
   return rows.length > 0;
+}
+
+/**
+ * The items in this batch that the viewer wrote (lead author or co-author of a blog post, author of
+ * a post or question). An author reading their own work is not a view, wherever it is shown.
+ */
+export async function ownItems(userId: string, items: { type: ViewType; id: string }[]): Promise<Set<string>> {
+  const own = new Set<string>();
+  const art = items.filter((i) => i.type === "article").map((i) => i.id);
+  const thr = items.filter((i) => i.type === "thread").map((i) => i.id);
+  const [a, t] = await Promise.all([
+    art.length
+      ? db
+          .select({ id: articles.id })
+          .from(articles)
+          .where(
+            and(
+              inArray(articles.id, art),
+              or(eq(articles.authorId, userId), sql`exists (select 1 from ${articleAuthors} aa where aa.article_id = ${articles.id} and aa.user_id = ${userId})`),
+            ),
+          )
+      : [],
+    thr.length ? db.select({ id: forumThreads.id }).from(forumThreads).where(and(inArray(forumThreads.id, thr), eq(forumThreads.authorId, userId))) : [],
+  ]);
+  for (const r of a) own.add(`article:${r.id}`);
+  for (const r of t) own.add(`thread:${r.id}`);
+  return own;
 }
 
 /** Keeps the table small: yesterday's rows are still needed for the 24-hour rule around midnight. */

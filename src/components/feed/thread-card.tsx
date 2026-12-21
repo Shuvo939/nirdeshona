@@ -60,9 +60,9 @@ export function ThreadCard({ t, locale, L }: { t: FeedThreadView; locale: Locale
   const n = (v: number) => v.toLocaleString(locale === "en" ? "en-US" : "bn-BD");
   // Counted as viewed only when really read on screen (lib/attention.ts), like group posts.
   useEffect(() => {
-    if (!self.current) return;
+    if (!self.current || t.mine) return; // the author's own post is never a view
     return track(self.current, { chars: Math.min(t.preview.length, 600), onSeen: () => void queueView({ type: "thread", id: t.id }) });
-  }, [t.id, t.preview.length]);
+  }, [t.id, t.preview.length, t.mine]);
 
   const toggle = () => {
     if (!user) return openLogin();

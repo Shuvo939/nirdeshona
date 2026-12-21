@@ -16,6 +16,7 @@ import { REACTIONS, type Reaction } from "@/lib/community/reaction-kinds";
 import { formatNumber, type Locale } from "@/lib/i18n/config";
 import { profileHref } from "@/lib/profile/link";
 import { track } from "@/lib/attention";
+import { useAccount } from "@/components/account/account-provider";
 import { queueView } from "@/lib/view-client";
 import { cn, href } from "@/lib/utils";
 
@@ -244,6 +245,8 @@ export function FeedCard({
   const [gone, setGone] = useState(false);
   const [views, setViews] = useState(p.views ?? 0);
   const canRemove = useCanRemove(p.author?.id);
+  const { user: viewer } = useAccount();
+  const ownPost = !!viewer && viewer.id === p.author?.id;
   const self = useRef<HTMLElement>(null);
   const n = (v: number) => formatNumber(v, locale);
   const preview = p.preview || p.excerpt || "";
@@ -263,10 +266,11 @@ export function FeedCard({
       chars,
       onSeen: () => {
         feedHistory.seen(p.id);
-        if (queueView({ type: "article", id: p.id })) setViews((v) => v + 1);
+        // The author's own reading is not a view (the server checks co-authors too).
+        if (!ownPost && queueView({ type: "article", id: p.id })) setViews((v) => v + 1);
       },
     });
-  }, [p.id, chars]);
+  }, [p.id, chars, ownPost]);
 
   if (gone) return null;
 
