@@ -28,7 +28,7 @@ export type TourLabels = {
 const STEPS = [
   { key: "intro", targets: [] },
   { key: "home", targets: ["me-nav"] },
-  { key: "exams", targets: ["exams", "tab-exams"] },
+  { key: "exams", targets: ["exams", "tab-study", "tab-exams"] },
   { key: "review", targets: ["tab-review"] },
   { key: "feed", targets: ["feed", "tab-feed"] },
   { key: "search", targets: ["search"] },

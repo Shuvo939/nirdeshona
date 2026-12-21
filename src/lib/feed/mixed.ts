@@ -20,8 +20,24 @@ import type { Locale } from "@/lib/i18n/config";
 export const THREAD = "t:";
 const isThread = (id: string) => id.startsWith(THREAD);
 
+/**
+ * Tabs of the community feed (besides "all"): members' own posts, group posts, posts and questions by
+ * verified tutors, questions, and the team's blog posts.
+ */
+export const FEED_KINDS = ["posts", "groups", "tutors", "qa", "blog"] as const;
+export type FeedKind = (typeof FEED_KINDS)[number];
+export const KIND_PREFIX = "k:";
+/** "k:groups" → "groups"; anything else → null. */
+export function feedKindOf(cat: string | null | undefined): FeedKind | null {
+  if (!cat?.startsWith(KIND_PREFIX)) return null;
+  const k = cat.slice(KIND_PREFIX.length);
+  return (FEED_KINDS as readonly string[]).includes(k) ? (k as FeedKind) : null;
+}
+
+type ThreadCandidate = RankCandidate & { kinds: FeedKind[] };
+
 /** Visible posts and questions from the last few months, with what ranking needs. */
-async function threadCandidates(): Promise<RankCandidate[]> {
+async function threadCandidates(): Promise<ThreadCandidate[]> {
   const rows = await db
     .select({
       id: forumThreads.id,
@@ -34,6 +50,7 @@ async function threadCandidates(): Promise<RankCandidate[]> {
       score: forumThreads.score,
       answers: forumThreads.answerCount,
       comments: forumThreads.commentCount,
+      tutor: sql<boolean>`exists (select 1 from ${tutorProfiles} tp where tp.user_id = ${forumThreads.authorId} and tp.status = 'verified')`,
     })
     .from(forumThreads)
     .leftJoin(forumGroups, eq(forumGroups.id, forumThreads.groupId))
@@ -50,6 +67,11 @@ async function threadCandidates(): Promise<RankCandidate[]> {
     reactions: Math.max(0, r.score),
     comments: r.answers + r.comments,
     saves: 0,
+    kinds: [
+      r.kind === "question" ? ("qa" as const) : r.group ? ("groups" as const) : ("posts" as const),
+      // An anonymous post is not shown as a tutor's.
+      ...(r.tutor && !r.anonymous ? (["tutors"] as const) : []),
+    ],
   }));
 }
 
@@ -236,10 +258,13 @@ export async function mixedOrder(opts: {
   viewer: { id: string } | null;
   signals?: RankSignals;
   seed?: string;
+  /** One tab of the feed; none = everything. */
+  kind?: FeedKind | null;
 }): Promise<string[]> {
+  const kind = opts.kind ?? null;
   const [blog, threads, mineBlog, mineThreads] = await Promise.all([
-    feedCandidates(opts.locale, opts.blogSectionId),
-    threadCandidates(),
+    kind && kind !== "blog" ? Promise.resolve([] as RankCandidate[]) : feedCandidates(opts.locale, opts.blogSectionId),
+    kind === "blog" ? Promise.resolve([] as ThreadCandidate[]) : threadCandidates().then((rows) => (kind ? rows.filter((r) => r.kinds.includes(kind)) : rows)),
     opts.sort === "foryou" && opts.viewer ? viewerSignals(opts.viewer.id, opts.blogSectionId).catch((): RankSignals => ({})) : Promise.resolve({} as RankSignals),
     opts.sort === "foryou" && opts.viewer ? threadSignals(opts.viewer.id).catch((): RankSignals => ({})) : Promise.resolve({} as RankSignals),
   ]);

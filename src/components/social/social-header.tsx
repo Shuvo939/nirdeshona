@@ -12,12 +12,12 @@ import type { Locale } from "@/lib/i18n/config";
 import { href } from "@/lib/utils";
 
 import { CreateMenu } from "./create-menu";
-import { SocialTabBar, SocialTabs } from "./social-tabs";
+import { SocialSubnav, SocialTabs } from "./social-tabs";
 
 /**
  * The community's own header: logo and name on the left, the four sections as icon tabs in the
- * middle, create / search / account on the right. Phones get a slim top bar (with the site menu) and a bottom tab bar
- * (the community has no footer: its pages scroll forever).
+ * middle, create / search / account on the right. Phones get a slim top bar (with the site menu and,
+ * inside the community, a row of its sections); the bottom tab bar is the site's own (layout).
  */
 export async function SocialHeader({ locale }: { locale: Locale }) {
   const { t, searchLabels, quickLinks, menuData, accountLabels } = await headerKit(locale);
@@ -60,8 +60,8 @@ export async function SocialHeader({ locale }: { locale: Locale }) {
             <HeaderAccount locale={locale} labels={accountLabels} />
           </div>
         </div>
+        <SocialSubnav locale={locale} labels={tabs} tutors={t.custom.items.tutors} />
       </header>
-      <SocialTabBar locale={locale} labels={tabs} messages={t.messages.title} />
       <SearchDialog locale={locale} labels={searchLabels} quick={quickLinks} />
       <AskDialog locale={locale} L={t.qa} loginLabel={t.nav.login} />
     </>

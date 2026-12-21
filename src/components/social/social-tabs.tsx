@@ -3,8 +3,6 @@
 import { BookOpenText, Home, MessageCircleQuestion, UsersRound } from "lucide-react";
 import { usePathname } from "next/navigation";
 
-import { useAccount } from "@/components/account/account-provider";
-import { MessagesTab } from "@/components/messages/messages-button";
 import Link from "@/components/ui/link";
 import { cn, href } from "@/lib/utils";
 
@@ -47,34 +45,26 @@ export function SocialTabs({ locale, labels }: { locale: string; labels: Labels 
   );
 }
 
-/** Phones: a fixed tab bar at the bottom (the community has no footer). The site menu is in the top header. */
-export function SocialTabBar({ locale, labels, messages }: { locale: string; labels: Labels; messages: string }) {
-  const active = useActive();
-  const { user } = useAccount();
+/**
+ * Phones, inside the community (not the blog): its sections as a slim row under the header — feed,
+ * Q&A, groups and tutors. The bottom bar is the site's own (home · study · community · blog · messages).
+ */
+export function SocialSubnav({ locale, labels, tutors }: { locale: string; labels: Labels; tutors: string }) {
+  const path = stripLocale(usePathname());
+  if (!path.startsWith("/community")) return null;
+  const items = [...SOCIAL_TABS.filter((t) => t.key !== "blog").map((t) => ({ key: t.key as string, href: t.href, label: labels[t.key], on: t.match(path) })), { key: "tutors", href: "/tutors", label: tutors, on: false }];
   return (
-    <nav
-      aria-label={labels.feed}
-      className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-background/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-md print:hidden md:hidden"
-    >
-      <div className={cn("mx-auto grid h-[3.75rem] max-w-md", user ? "grid-cols-5" : "grid-cols-4")}>
-        {SOCIAL_TABS.map((t) => {
-          const Ico = TAB_ICONS[t.key];
-          const on = active === t.key;
-          return (
-            <Link
-              key={t.key}
-              href={href(locale, t.href)}
-              aria-current={on ? "page" : undefined}
-              className={cn("relative flex flex-col items-center justify-center gap-0.5 text-[11px] font-semibold", on ? "text-foreground" : "text-muted-foreground")}
-            >
-              {on && <span className="absolute inset-x-5 top-0 h-[3px] rounded-b-full bg-foreground" />}
-              <Ico className="size-[23px]" strokeWidth={on ? 2.3 : 1.9} />
-              {labels[t.key]}
-            </Link>
-          );
-        })}
-        <MessagesTab locale={locale === "en" ? "en" : "bn"} label={messages} />
-      </div>
+    <nav aria-label={labels.feed} className="no-scrollbar flex gap-1 overflow-x-auto border-t border-border px-3 py-1.5 md:hidden">
+      {items.map((x) => (
+        <Link
+          key={x.key}
+          href={href(locale, x.href)}
+          aria-current={x.on ? "page" : undefined}
+          className={cn("inline-flex h-8 shrink-0 items-center rounded-full px-3.5 text-sm font-semibold transition", x.on ? "bg-foreground text-background" : "text-muted-foreground hover:bg-muted hover:text-foreground")}
+        >
+          {x.label}
+        </Link>
+      ))}
     </nav>
   );
 }

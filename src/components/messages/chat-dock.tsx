@@ -112,7 +112,11 @@ export function ChatDock({ locale, L, agent, children }: { locale: Locale; L: L;
       if (Array.isArray(saved) && saved.length)
         queueMicrotask(() =>
           setWins((cur) => {
-            const restoredWins = saved.slice(0, 8).map((w) => ({ id: String(w.id), name: w.name, image: w.image ?? null, min: true }));
+            // Sathi is not brought back after a reload: it floats only once opened again (Customise → "every page" aside).
+            const restoredWins = saved
+              .filter((w) => String(w.id) !== SATHI)
+              .slice(0, 8)
+              .map((w) => ({ id: String(w.id), name: w.name, image: w.image ?? null, min: true }));
             // A Sathi chat opened before the account loaded stays as it is.
             const sathi = cur.find((x) => x.id === SATHI);
             return sathi ? [sathi, ...restoredWins.filter((x) => x.id !== SATHI)] : restoredWins;

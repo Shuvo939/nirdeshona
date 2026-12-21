@@ -40,16 +40,17 @@ type Pos = { x: number; y: number };
  * In the help centre and the docs only (elsewhere Sathi is a chat in the chat dock):
  * Sathi as a Messenger-style chat head: a round bubble you can drag anywhere (it settles on the
  * nearest side), tap to open the chat window, drag onto the X to close. Desktop: a window bottom-right;
- * phones: a full-screen sheet. The help centre and the docs always show the bubble; elsewhere it appears
- * once Sathi was opened (from the chat list), so the site isn't crowded. Hidden on /help/ask (the full
+ * phones: a full-screen sheet. The bubble appears only once Sathi was opened in this tab (from the chat
+ * list, the help centre's "ask Sathi" or a docs button), unless Customise says "every page". Hidden on /help/ask (the full
  * page) and during an exam.
  */
 export function SathiDock({ locale, labels: L }: { locale: Locale; labels: A }) {
   const pathname = usePathname() ?? "";
   const { prefs, ready } = usePrefs();
-  // Customise → Sathi bubble: help centre and docs only (default), every page, or off.
+  // Customise → Sathi bubble: only once opened (default, stored as "help"), waiting on every page, or off.
+  // Like the chat bubbles, nothing floats over the page until the reader opens Sathi.
   const mode = ready ? prefs.sathi : "help";
-  const home = mode === "everywhere" || (mode === "help" && (pathname.startsWith(`/${locale}/help`) || pathname.startsWith(`/${locale}/docs`)));
+  const home = mode === "everywhere";
   // Elsewhere Sathi is a chat in the chat dock (components/messages/chat-dock.tsx).
   const inHelp = pathname.startsWith(`/${locale}/help`) || pathname.startsWith(`/${locale}/docs`);
   const off = !inHelp || pathname.startsWith(`/${locale}/help/ask`) || /\/exams\/attempt\/|\/learn\/[^/]+\/quiz\/|\/admin(\/|$)|\/embed\//.test(pathname);
