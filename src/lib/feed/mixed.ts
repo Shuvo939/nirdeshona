@@ -6,7 +6,7 @@ import { feedByIds, feedCandidates, toFeedPost, viewerSignals } from "@/lib/blog
 import { postPreview } from "@/lib/blog/media";
 import { rankFeed, type RankCandidate, type RankSignals } from "@/lib/blog/rank";
 import { db } from "@/lib/db";
-import { comments, forumAnswers, forumGroups, forumThreads, forumVotes, groupMembers, users } from "@/lib/db/schema";
+import { comments, forumAnswers, forumGroups, forumThreads, forumVotes, groupMembers, tutorProfiles, users } from "@/lib/db/schema";
 import { postsByIds } from "@/lib/forum/groups";
 import type { Locale } from "@/lib/i18n/config";
 
@@ -92,7 +92,7 @@ export type FeedThread = {
   title: string | null;
   preview: string;
   anonymous: boolean;
-  author: { id: string; name: string; image: string | null; username: string | null } | null;
+  author: { id: string; name: string; image: string | null; username: string | null; tutor?: boolean } | null;
   group: { slug: string; name: string } | null;
   likes: number;
   liked: boolean;
@@ -105,7 +105,7 @@ export type FeedThread = {
 };
 
 /** Cards for thread ids (posts with the viewer's like; questions with their answer count). */
-async function threadsByIds(ids: string[], viewer: { id: string; staff: boolean } | null, locale: Locale): Promise<Map<string, FeedThread>> {
+export async function threadsByIds(ids: string[], viewer: { id: string; staff: boolean } | null, locale: Locale): Promise<Map<string, FeedThread>> {
   const out = new Map<string, FeedThread>();
   if (!ids.length) return out;
   const [posts, questions] = await Promise.all([
@@ -119,6 +119,13 @@ async function threadsByIds(ids: string[], viewer: { id: string; staff: boolean 
   const meta = new Map(
     (await db.select({ id: forumThreads.id, views: forumThreads.viewCount }).from(forumThreads).where(inArray(forumThreads.id, ids))).map((r) => [r.id, r.views]),
   );
+  // Verified tutors get a badge on their posts and questions.
+  const authorIds = [...new Set([...posts.map((p) => p.author?.id), ...questions.map((q) => q.a.id)].filter((x): x is string => !!x))];
+  const tutors = new Set(
+    authorIds.length
+      ? (await db.select({ id: tutorProfiles.userId }).from(tutorProfiles).where(and(inArray(tutorProfiles.userId, authorIds), eq(tutorProfiles.status, "verified")))).map((r) => r.id)
+      : [],
+  );
   for (const p of posts) {
     out.set(p.id, {
       kind: "post",
@@ -126,7 +133,7 @@ async function threadsByIds(ids: string[], viewer: { id: string; staff: boolean 
       title: null,
       preview: postPreview(p.body, 600),
       anonymous: p.anonymous,
-      author: p.author ? { id: p.author.id, name: p.author.name, image: p.author.image, username: p.author.username } : null,
+      author: p.author ? { id: p.author.id, name: p.author.name, image: p.author.image, username: p.author.username, tutor: tutors.has(p.author.id) } : null,
       group: p.group ? { slug: p.group.slug, name: locale === "en" ? p.group.nameEn : p.group.nameBn } : null,
       likes: p.likes,
       liked: p.liked,
@@ -145,7 +152,7 @@ async function threadsByIds(ids: string[], viewer: { id: string; staff: boolean 
       title: t.title,
       preview: postPreview(t.body, 300),
       anonymous: t.anonymous,
-      author: t.anonymous && !viewer?.staff ? null : a,
+      author: t.anonymous && !viewer?.staff ? null : { ...a, tutor: tutors.has(a.id) },
       group: null,
       likes: t.score,
       liked: false,
@@ -158,6 +165,19 @@ async function threadsByIds(ids: string[], viewer: { id: string; staff: boolean 
     });
   }
   return out;
+}
+
+/** A member's own posts (their own and in groups; not the anonymous ones), newest first, as feed cards. */
+export async function memberPosts(userId: string, viewer: { id: string; staff: boolean } | null, locale: Locale, limit = 20): Promise<FeedThread[]> {
+  const rows = await db
+    .select({ id: forumThreads.id })
+    .from(forumThreads)
+    .where(and(eq(forumThreads.authorId, userId), eq(forumThreads.kind, "post"), eq(forumThreads.anonymous, false), sql`${forumThreads.status} in ('open', 'closed')`))
+    .orderBy(desc(forumThreads.createdAt))
+    .limit(limit);
+  const ids = rows.map((r) => r.id);
+  const by = await threadsByIds(ids, viewer, locale);
+  return ids.map((id) => by.get(id)).filter((x): x is FeedThread => !!x);
 }
 
 export type MixedItem = ReturnType<typeof toFeedPost> & { thread?: FeedThread };

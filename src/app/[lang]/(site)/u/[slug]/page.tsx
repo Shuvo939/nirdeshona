@@ -5,6 +5,9 @@ import { notFound, permanentRedirect } from "next/navigation";
 import type { ReactNode } from "react";
 
 import { BlogFeed } from "@/components/blog/feed";
+import { ThreadCard } from "@/components/feed/thread-card";
+import { threadCardLabels } from "@/lib/feed/labels";
+import { memberPosts } from "@/lib/feed/mixed";
 import { StatCard } from "@/components/dashboard/parts";
 import { feedLabels } from "@/components/blog/feed-labels";
 import { MessageButton } from "@/components/messages/message-ui";
@@ -71,7 +74,8 @@ export default async function PublicProfilePage({ params }: PageProps<"/[lang]/u
     );
   }
 
-  const [stats, articles, comments, certs, topics, activity, points, awarded] = await Promise.all([
+  const [posts, stats, articles, comments, certs, topics, activity, points, awarded] = await Promise.all([
+    memberPosts(p.id, viewer ? { id: viewer.id, staff: roleAtLeast(viewer.role, "teacher") } : null, locale, 20).catch(() => []),
     profileStats(p.id),
     feedPosts({ locale, authorId: p.id, sort: "latest", limit: 11 }).catch(() => []),
     profileComments(p.id, 5),
@@ -267,12 +271,25 @@ export default async function PublicProfilePage({ params }: PageProps<"/[lang]/u
             </section>
           </aside>
 
-          <section className="min-w-0">
-            <h2 className="mb-4 text-2xl">{P.latestArticles}</h2>
-            {articles.length ? (
-              <BlogFeed stateKey={`profile-${p.id}-${locale}`} author={p.id} locale={locale} initial={articles.slice(0, 10).map((a) => toFeedPost(a, locale))} initialMore={articles.length > 10} topics={[]} {...feedLabels(t)} loginHref={loginHref} signupHref={href(locale, "/signup")} />
-            ) : (
-              <Empty>{P.noArticles}</Empty>
+          <section className="flex min-w-0 flex-col gap-8">
+            {/* Their own posts and group posts first (the feed's cards); blog posts if they write for the blog. */}
+            <div>
+              <h2 className="mb-4 text-2xl">{t.feed.posts}</h2>
+              {posts.length ? (
+                <div className="flex flex-col gap-3">
+                  {posts.map((x) => (
+                    <ThreadCard key={x.id} t={x} locale={locale} L={threadCardLabels(t)} />
+                  ))}
+                </div>
+              ) : (
+                <Empty>{self ? t.feed.noPostsSelf : t.feed.noPosts}</Empty>
+              )}
+            </div>
+            {articles.length > 0 && (
+              <div>
+                <h2 className="mb-4 text-2xl">{P.latestArticles}</h2>
+                <BlogFeed stateKey={`profile-${p.id}-${locale}`} author={p.id} locale={locale} initial={articles.slice(0, 10).map((a) => toFeedPost(a, locale))} initialMore={articles.length > 10} topics={[]} {...feedLabels(t)} loginHref={loginHref} signupHref={href(locale, "/signup")} />
+              </div>
             )}
           </section>
         </div>

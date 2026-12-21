@@ -19,6 +19,7 @@ import { profileHref } from "@/lib/profile/link";
 import { href } from "@/lib/utils";
 
 import { BlogFeed } from "./feed";
+import { threadCardLabels } from "@/lib/feed/labels";
 import { mixedByIds, mixedOrder } from "@/lib/feed/mixed";
 import { feedLabels } from "./feed-labels";
 import { postHref } from "@/components/blog/feed-post";
@@ -59,8 +60,7 @@ export async function BlogHome({
           .catch(() => [])
       : Promise.resolve([]),
   ]);
-  const Fd = t.feed;
-  const threadLabels = { like: Fd.like, comments: Fd.comments, answers: Fd.answers, answer: Fd.answer, question: Fd.question, solved: Fd.solved, anonymous: Fd.anonymous, seeMore: Fd.seeMore, likeOwn: Fd.likeOwn, failed: t.qa.failed };
+  const threadLabels = threadCardLabels(t);
   const n = (v: number) => formatNumber(v, locale);
   const topics = categories.map((c) => ({
     slug: c.slug,

@@ -775,6 +775,7 @@ const bn = {
     blogClosedTitle: "ব্লগে লেখে নির্দেশনা টিম",
     blogClosedText: "আপনার অভিজ্ঞতা, টিপস বা প্রশ্ন কমিউনিটির ফিডে পোস্ট করুন। সবাই দেখতে পাবে, আর অন্যদের কাজে লাগলে পয়েন্টও পাবেন।",
     toFeed: "ফিডে পোস্ট করুন",
+    posts: "পোস্ট", noPosts: "এখনো কোনো পোস্ট নেই।", noPostsSelf: "আপনি এখনো কিছু পোস্ট করেননি। কমিউনিটির ফিডে প্রথম পোস্টটি করুন।", tutor: "টিউটর",
   },
   points: {
     title: "আমার পয়েন্ট ও ব্যাজ",
@@ -4370,6 +4371,7 @@ const en: Dict = {
     blogClosedTitle: "The blog is written by the Nirdeshona team",
     blogClosedText: "Post your experience, tips or questions in the community feed. Everyone can see them, and you earn points when they help others.",
     toFeed: "Post in the feed",
+    posts: "Posts", noPosts: "No posts yet.", noPostsSelf: "You haven't posted yet. Make your first post in the community feed.", tutor: "Tutor",
   },
   points: {
     title: "My points & badges",

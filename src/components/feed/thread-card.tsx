@@ -1,6 +1,6 @@
 "use client";
 
-import { CheckCircle2, MessageCircle, MessageCircleQuestion, ThumbsUp, UsersRound } from "lucide-react";
+import { CheckCircle2, GraduationCap, MessageCircle, MessageCircleQuestion, ThumbsUp, UsersRound } from "lucide-react";
 import { useEffect, useRef, useState, useTransition } from "react";
 
 import { castVote } from "@/app/actions/forum";
@@ -22,7 +22,7 @@ export type FeedThreadView = {
   title: string | null;
   preview: string;
   anonymous: boolean;
-  author: { id: string; name: string; image: string | null; username: string | null } | null;
+  author: { id: string; name: string; image: string | null; username: string | null; tutor?: boolean } | null;
   group: { slug: string; name: string } | null;
   likes: number;
   liked: boolean;
@@ -44,6 +44,7 @@ export type ThreadCardLabels = {
   anonymous: string;
   seeMore: string;
   likeOwn: string;
+  tutor: string;
   failed: string;
 };
 
@@ -78,9 +79,16 @@ export function ThreadCard({ t, locale, L }: { t: FeedThreadView; locale: Locale
   };
 
   const who = t.author ? (
-    <Link href={href(locale, `/u/${t.author.username ?? t.author.id}`)} className="font-semibold hover:underline">
-      {t.author.name}
-    </Link>
+    <>
+      <Link href={href(locale, `/u/${t.author.username ?? t.author.id}`)} className="font-semibold hover:underline">
+        {t.author.name}
+      </Link>
+      {t.author.tutor && (
+        <span className="ml-1.5 inline-flex items-center gap-0.5 rounded-full bg-muted px-1.5 py-0.5 align-middle text-[11px] font-semibold">
+          <GraduationCap className="size-3" /> {L.tutor}
+        </span>
+      )}
+    </>
   ) : (
     <span className="font-semibold">{L.anonymous}</span>
   );
