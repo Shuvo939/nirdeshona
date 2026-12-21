@@ -245,7 +245,7 @@ export function PostCard({
             ) : (
               Q.anonymous
             )}
-            {showGroup && (
+            {showGroup && p.group && (
               <>
                 <span className="mx-1 font-normal text-muted-foreground">▸</span>
                 <Link href={groupHref} className="hover:underline">

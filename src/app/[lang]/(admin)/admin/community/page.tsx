@@ -63,7 +63,7 @@ export default async function CommunityAdmin({ params, searchParams }: PageProps
             createdAt: r.createdAt.toISOString(),
             reasons: r.reasons ?? [],
             where: r.kind === "question" ? "Open question" : `Group: ${r.groupName ?? "—"}`,
-            url: r.kind === "question" ? `/${lang}/community/questions/${r.id}` : `/${lang}/community/groups/${r.groupSlug}/posts/${r.id}`,
+            url: r.kind === "question" ? `/${lang}/community/questions/${r.id}` : r.groupSlug ? `/${lang}/community/groups/${r.groupSlug}/posts/${r.id}` : `/${lang}/community/posts/${r.id}`,
           }))}
         />
       )}

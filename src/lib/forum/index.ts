@@ -211,7 +211,8 @@ export async function createThread(
       .from(groupMembers)
       .where(and(eq(groupMembers.groupId, input.groupId), eq(groupMembers.userId, user.id)));
     if (!m || m.banned) return { ok: false, error: "not_member" };
-  } else if (input.kind === "post") return { ok: false, error: "not_found" };
+  }
+  // A post without a group is the member's own post: on their profile and in the feed.
   if (!user.staff) {
     const [last] = await db
       .select({ at: forumThreads.createdAt, title: forumThreads.title, body: forumThreads.body })

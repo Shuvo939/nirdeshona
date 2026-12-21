@@ -7,6 +7,8 @@ import { feedHistory } from "@/lib/blog/history";
 import type { Locale } from "@/lib/i18n/config";
 import { cn } from "@/lib/utils";
 
+import { ThreadCard, type ThreadCardLabels } from "@/components/feed/thread-card";
+
 import { FeedCard, type CommunityLabels, type FeedCardLabels, type FeedPost } from "./feed-card";
 
 export type FeedLabels = FeedCardLabels & {
@@ -74,7 +76,12 @@ export function BlogFeed({
   top,
   author,
   stateKey,
+  mix = false,
+  threadLabels,
 }: {
+  /** The community feed: members' posts, group posts and questions mixed in (lib/feed/mixed.ts). */
+  mix?: boolean;
+  threadLabels?: ThreadCardLabels;
   /** A member's profile: only their posts, newest first, no tabs or topics. */
   author?: string;
   /** Where this feed keeps its state for Back (one per page: blog language, profile). */
@@ -119,12 +126,13 @@ export function BlogFeed({
           res = await fetch("/api/blog/feed", {
             method: "POST",
             headers: { "content-type": "application/json" },
-            body: JSON.stringify({ locale, cat: opts.cat ?? undefined, offset: opts.offset, seed: seed.current, signals: frozen.current }),
+            body: JSON.stringify({ locale, cat: opts.cat ?? undefined, offset: opts.offset, seed: seed.current, signals: frozen.current, ...(mix && !opts.cat ? { mix: true } : {}) }),
           });
         } else {
           const qs = new URLSearchParams({ locale, sort: opts.sort, offset: String(opts.offset) });
           if (opts.cat) qs.set("cat", opts.cat);
           if (author) qs.set("author", author);
+          if (mix && !opts.cat) qs.set("mix", "1");
           res = await fetch(`/api/blog/feed?${qs}`);
         }
         if (!res.ok) throw new Error(String(res.status));
@@ -145,7 +153,7 @@ export function BlogFeed({
         if (id === req.current) setBusy(false);
       }
     },
-    [locale, author],
+    [locale, author, mix],
   );
 
   // The cached first page is the same for everyone; swap in this reader's own order right away —
@@ -331,6 +339,8 @@ export function BlogFeed({
                 {labels.undo}
               </button>
             </div>
+          ) : p.thread && threadLabels ? (
+            <ThreadCard key={p.id} t={p.thread} locale={locale} L={threadLabels} />
           ) : (
             <FeedCard key={p.id} p={p} locale={locale} labels={labels} community={community} loginHref={loginHref} signupHref={signupHref} onHide={(less) => hide(p, less)} />
           ),

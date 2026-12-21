@@ -7,8 +7,8 @@ import { z } from "zod";
 import { logActivity } from "@/lib/audit";
 import { actionUser, fieldErrors, type ActionState } from "@/lib/auth/action";
 import { roleAtLeast } from "@/lib/auth/session";
-import { blogSection, getBlogPost, getWriter, latestApplication } from "@/lib/blog/queries";
-import { canApply, canEditPost, canWrite, cleanSourceUrl, freeSlug, statusOnSubmit } from "@/lib/blog/rules";
+import { blogSection, getBlogPost, getWriter } from "@/lib/blog/queries";
+import { canEditPost, canWrite, cleanSourceUrl, freeSlug, statusOnSubmit } from "@/lib/blog/rules";
 import { notify } from "@/lib/community/notify";
 import { localeTaken, markTranslationsStale, newOriginal } from "@/lib/content/posts";
 import { db } from "@/lib/db";
@@ -43,31 +43,12 @@ async function authorLocale(userId: string): Promise<"bn" | "en"> {
 
 /* ------------------------------------------------------------------ applying */
 
-const ApplyInput = z.object({
-  about: z.string().trim().min(30, "too_short").max(1500, "too_long"),
-  sampleUrl: opt(500),
-  topics: z.array(z.string().max(60)).max(10).default([]),
-});
 
-export async function applyToWrite(_p: ActionState, form: FormData): Promise<ActionState> {
-  const user = await actionUser();
-  if (await rateLimited("strict", `writer-apply:${user.id}`)) return { error: "slow_down" };
-  const writer = await getWriter(user.id);
-  const latest = await latestApplication(user.id);
-  if (!canApply({ role: user.role, writerSince: writer?.writerSince ?? null }, latest)) return { error: "cannot_apply" };
-
-  const parsed = ApplyInput.safeParse({ about: form.get("about"), sampleUrl: form.get("sampleUrl") ?? undefined, topics: form.getAll("topics").map(String) });
-  if (!parsed.success) return { fieldErrors: fieldErrors(parsed.error.issues) };
-  const d = parsed.data;
-  const sampleUrl = d.sampleUrl ? cleanSourceUrl(d.sampleUrl) : null;
-  if (d.sampleUrl && !sampleUrl) return { fieldErrors: { sampleUrl: "bad_url" } };
-
-  const blog = await blogSection();
-  const known = new Set(blog?.categories.map((c) => c.slug) ?? []);
-  const topics = [...new Set(d.topics)].filter((t) => known.has(t));
-
-  const [row] = await db.insert(writerApplications).values({ userId: user.id, about: d.about, sampleUrl, topics }).returning({ id: writerApplications.id });
-  return { ok: true, id: row.id };
+/** Applications to write for the blog are closed: the team writes it; members post in the feed. */
+export async function applyToWrite(_p: ActionState, _form: FormData): Promise<ActionState> {
+  void _p;
+  void _form;
+  return { error: "closed" };
 }
 
 /* ------------------------------------------------------------------ writing */

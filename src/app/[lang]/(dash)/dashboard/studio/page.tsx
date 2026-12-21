@@ -38,7 +38,8 @@ export default async function StudioPage({ params }: PageProps<"/[lang]/dashboar
     has("writer") ? myPosts(user.id) : null,
     has("tutor") ? tutoringSummary(user.id) : null,
   ]);
-  const missing = MEMBER_ROLES.filter((r) => !has(r));
+  // Writing for the blog is by invitation now (members post in the feed), so it isn't offered here.
+  const missing = (MEMBER_ROLES.filter((r) => !has(r))).filter((r) => r !== "writer");
 
   return (
     <>

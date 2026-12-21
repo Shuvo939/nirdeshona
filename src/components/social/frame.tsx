@@ -1,4 +1,4 @@
-import { Bookmark, ClipboardCheck, GraduationCap, LayoutDashboard, NotebookPen, Trophy, Repeat } from "lucide-react";
+import { Bookmark, ClipboardCheck, GraduationCap, LayoutDashboard, Trophy, Repeat } from "lucide-react";
 import type { ReactNode } from "react";
 
 import Link from "@/components/ui/link";
@@ -37,12 +37,6 @@ export function CommunityFrame({ locale, left, right, children, className }: { l
               <Bookmark className="size-4" />
             </span>
             {S.saved}
-          </Link>
-          <Link href={href(locale, "/write")} className={navItem}>
-            <span className={`grid size-8 shrink-0 place-items-center rounded-lg ${TINTS[4]}`}>
-              <NotebookPen className="size-4" />
-            </span>
-            {S.myWriting}
           </Link>
         </nav>
         {left}

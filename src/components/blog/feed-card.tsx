@@ -61,6 +61,8 @@ export type FeedPost = {
   images?: string[];
   /** The opening of the post as plain text. */
   preview?: string;
+  /** In the community feed: a member's post, a group post or a question (not a blog post). */
+  thread?: import("@/components/feed/thread-card").FeedThreadView;
 };
 
 export type FeedCardLabels = {

@@ -1,6 +1,6 @@
 "use client";
 
-import { ClipboardCheck, ClipboardPen, FilePlus2, MessageCircleQuestion, PenLine, Plus, Shuffle, UsersRound } from "lucide-react";
+import { ClipboardCheck, ClipboardPen, FilePlus2, MessageCircleQuestion, PenLine, Plus, Shuffle, SquarePen, UsersRound } from "lucide-react";
 
 import { useAccount } from "@/components/account/account-provider";
 import { openAsk } from "@/components/forum/ask-dialog";
@@ -9,12 +9,12 @@ import { useEffect, useRef, useState } from "react";
 import Link from "@/components/ui/link";
 import { cn } from "@/lib/utils";
 
-type Kind = "write" | "ask" | "group" | "quiz" | "question" | "exam" | "work";
-/** `need`: who sees it — "member" (signed in), "teacher" (staff or a granted teacher), "staff". */
-type Item = { href: string; label: string; desc: string; kind: Kind; need?: "member" | "teacher" | "staff" };
+type Kind = "post" | "write" | "ask" | "group" | "quiz" | "question" | "exam" | "work";
+/** `need`: who sees it — "member" (signed in), "writer" (the blog team), "teacher" (staff or a granted teacher), "staff". */
+type Item = { href: string; label: string; desc: string; kind: Kind; need?: "member" | "writer" | "teacher" | "staff" };
 const LEVEL = new Set(["teacher", "editor", "admin", "super_admin"]);
-const ICON = { write: PenLine, ask: MessageCircleQuestion, group: UsersRound, quiz: Shuffle, question: FilePlus2, exam: ClipboardPen, work: ClipboardCheck };
-const TINT = { write: "tint-rose", ask: "tint-blue", group: "tint-green", quiz: "tint-amber", question: "tint-violet", exam: "tint-blue", work: "tint-green" };
+const ICON = { post: SquarePen, write: PenLine, ask: MessageCircleQuestion, group: UsersRound, quiz: Shuffle, question: FilePlus2, exam: ClipboardPen, work: ClipboardCheck };
+const TINT = { post: "tint-rose", write: "tint-violet", ask: "tint-blue", group: "tint-green", quiz: "tint-amber", question: "tint-violet", exam: "tint-blue", work: "tint-green" };
 
 /** "+" in the headers: what this person can make (posts for members; questions and exams for teachers; today's work for staff). */
 export function CreateMenu({ label, items: all, membersOnly = false }: { label: string; items: Item[]; membersOnly?: boolean }) {
@@ -23,7 +23,8 @@ export function CreateMenu({ label, items: all, membersOnly = false }: { label: 
   // Teacher level and up (granted teachers included) have Today's work (their grading) and Studio.
   const staff = !!user && LEVEL.has(user.role);
   const teacher = staff || !!user?.roles?.includes("teacher");
-  const items = all.filter((i) => !i.need || (i.need === "member" ? !!user : i.need === "teacher" ? teacher : staff));
+  const writer = !!user?.roles?.includes("writer");
+  const items = all.filter((i) => !i.need || (i.need === "member" ? !!user : i.need === "writer" ? writer : i.need === "teacher" ? teacher : staff));
   const box = useRef<HTMLDivElement>(null);
   useEffect(() => {
     if (!open) return;

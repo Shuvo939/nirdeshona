@@ -152,7 +152,7 @@ export async function commentPath(c: { id: string; articleId: string | null; les
       .leftJoin(forumGroups, eq(forumGroups.id, forumThreads.groupId))
       .where(eq(forumThreads.id, c.threadId));
     if (!t) return null;
-    const path = t.kind === "question" ? `/community/questions/${c.threadId}` : `/community/groups/${t.group}/posts/${c.threadId}`;
+    const path = t.kind === "question" ? `/community/questions/${c.threadId}` : t.group ? `/community/groups/${t.group}/posts/${c.threadId}` : `/community/posts/${c.threadId}`;
     return { path: `${path}#comment-${c.id}`, title: t.title ?? t.body.slice(0, 60) };
   }
   if (c.articleId) {

@@ -1,5 +1,5 @@
 import type React from "react";
-import { ChevronDown, Flame, PenLine, Rss, SquarePen } from "lucide-react";
+import { ChevronDown, Flame, Rss } from "lucide-react";
 
 import { CommunityComposer, RulesCard } from "@/components/social/composer";
 import { CommunityFrame } from "@/components/social/frame";
@@ -19,6 +19,7 @@ import { profileHref } from "@/lib/profile/link";
 import { href } from "@/lib/utils";
 
 import { BlogFeed } from "./feed";
+import { mixedByIds, mixedOrder } from "@/lib/feed/mixed";
 import { feedLabels } from "./feed-labels";
 import { postHref } from "@/components/blog/feed-post";
 
@@ -47,11 +48,19 @@ export async function BlogHome({
 }) {
   const t = getDict(locale);
   const F = t.blog.feed;
-  const [first, popular, writers] = await Promise.all([
-    feedPosts({ locale, sectionId, sort: "latest", limit: 11 }).catch(() => []),
+  const [first, popular, writers, mixedFirst] = await Promise.all([
+    community ? Promise.resolve([]) : feedPosts({ locale, sectionId, sort: "latest", limit: 11 }).catch(() => []),
     popularPosts(locale, sectionId, 5).catch(() => []),
     activeWriters(sectionId, 5).catch(() => []),
+    // The community home starts with the newest of everything (the same for all; likes load per reader).
+    community
+      ? mixedOrder({ locale, blogSectionId: sectionId, sort: "latest", viewer: null })
+          .then((ids) => mixedByIds(ids.slice(0, 11), null, locale))
+          .catch(() => [])
+      : Promise.resolve([]),
   ]);
+  const Fd = t.feed;
+  const threadLabels = { like: Fd.like, comments: Fd.comments, answers: Fd.answers, answer: Fd.answer, question: Fd.question, solved: Fd.solved, anonymous: Fd.anonymous, seeMore: Fd.seeMore, likeOwn: Fd.likeOwn, failed: t.qa.failed };
   const n = (v: number) => formatNumber(v, locale);
   const topics = categories.map((c) => ({
     slug: c.slug,
@@ -64,21 +73,8 @@ export async function BlogHome({
   const navItem =
     "flex items-center gap-3 rounded-xl px-2.5 py-2 text-[15px] font-medium transition hover:bg-foreground/[0.05]";
 
-  const composer = community ? (
-    <CommunityComposer locale={locale} />
-  ) : (
-    <Link
-      href={href(locale, "/write/new")}
-      className="flex items-center gap-3 rounded-2xl border border-border bg-card p-3 shadow-soft transition hover:shadow-hover sm:p-4"
-    >
-      <span className="grid size-10 shrink-0 place-items-center rounded-full tint-rose">
-        <SquarePen className="size-5" />
-      </span>
-      <span className="min-w-0 flex-1 truncate rounded-full bg-muted px-4 py-2.5 text-sm text-muted-foreground">
-        {F.composer}
-      </span>
-    </Link>
-  );
+  // The blog is written by the team (in the console); members post in the community feed.
+  const composer = community ? <CommunityComposer locale={locale} /> : null;
 
   const popularList = (
     <ol className="flex flex-col gap-1">
@@ -181,16 +177,6 @@ export async function BlogHome({
           </ul>
         </section>
       )}
-      <section className="hero-pattern rounded-2xl p-5 text-white">
-        <p className="font-display text-lg leading-snug">{t.blog.cta}</p>
-        <p className="mt-1 text-sm text-white/80">{t.blog.ctaText}</p>
-        <Link
-          href={href(locale, "/write")}
-          className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-accent px-4 py-2 text-sm font-semibold text-on-accent"
-        >
-          <PenLine className="size-4" /> {t.blog.ctaButton}
-        </Link>
-      </section>
     </>
   );
 
@@ -199,8 +185,10 @@ export async function BlogHome({
       <BlogFeed
         stateKey={`${community ? "community" : "blog"}-${locale}`}
         locale={locale}
-        initial={first.slice(0, 10).map((p) => toFeedPost(p, locale))}
-        initialMore={first.length > 10}
+        initial={community ? mixedFirst.slice(0, 10) : first.slice(0, 10).map((p) => toFeedPost(p, locale))}
+        initialMore={community ? mixedFirst.length > 10 : first.length > 10}
+        mix={community}
+        threadLabels={threadLabels}
         topics={topics}
         {...feedLabels(t)}
         loginHref={loginHref}

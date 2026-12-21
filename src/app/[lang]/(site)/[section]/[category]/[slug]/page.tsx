@@ -2,7 +2,7 @@ import { AdSlot } from "@/components/ads/ad-slot";
 import type { Metadata } from "next";
 import { notFound, permanentRedirect } from "next/navigation";
 import type React from "react";
-import { ArrowRight, ChevronDown, Clock, Eye, Flame, Info, Languages, Link2, MessageCircle, MessageCircleQuestion, PenLine } from "lucide-react";
+import { ArrowRight, ChevronDown, Clock, Eye, Flame, Info, Languages, Link2, MessageCircle, MessageCircleQuestion } from "lucide-react";
 import Link from "@/components/ui/link";
 
 import { ArticleRow, LangBadge } from "@/components/content/article-card";
@@ -342,24 +342,15 @@ export default async function ArticlePage({ params }: PageProps<"/[lang]/[sectio
           {linkList(popular, true)}
         </section>
       )}
-      {isBlog ? (
-        <section className="hero-pattern rounded-2xl p-5 text-white">
-          <p className="font-display text-lg leading-snug">{t.blog.cta}</p>
-          <p className="mt-1 text-sm text-white/80">{t.blog.ctaText}</p>
-          <Link href={href(locale, "/write")} className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-accent px-4 py-2 text-sm font-semibold text-on-accent">
-            <PenLine className="size-4" /> {t.blog.ctaButton}
-          </Link>
-        </section>
-      ) : (
-        <section className="hero-pattern rounded-2xl p-5 text-white">
+      {/* The blog is written by the team; readers are invited to ask the community instead. */}
+      <section className="hero-pattern rounded-2xl p-5 text-white">
           <MessageCircleQuestion className="size-7" />
           <p className="mt-2 font-display text-lg leading-snug">{A.askTitle}</p>
           <p className="mt-1 text-sm text-white/80">{A.askText}</p>
           <Link href={href(locale, "/community/questions/ask")} className="mt-3 inline-flex rounded-full bg-white px-4 py-2 text-sm font-semibold text-black">
             {A.ask}
           </Link>
-        </section>
-      )}
+      </section>
     </>
   );
 

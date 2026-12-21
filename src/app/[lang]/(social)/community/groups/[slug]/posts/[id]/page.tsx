@@ -21,8 +21,8 @@ async function load(lang: string, slug: string, id: string) {
   const user = await getSessionUser();
   const staff = !!user && roleAtLeast(user.role, "teacher");
   const post = await getPost(id, user ? { id: user.id, staff } : null);
-  if (!post || post.group.slug !== decodeURIComponent(slug)) notFound();
-  return { locale: lang as Locale, staff, post };
+  if (!post?.group || post.group.slug !== decodeURIComponent(slug)) notFound();
+  return { locale: lang as Locale, staff, post: post as typeof post & { group: NonNullable<typeof post.group> } };
 }
 
 export async function generateMetadata({ params }: PageProps<"/[lang]/community/groups/[slug]/posts/[id]">): Promise<Metadata> {
