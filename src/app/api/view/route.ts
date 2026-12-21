@@ -2,7 +2,8 @@ import { after } from "next/server";
 import { z } from "zod";
 
 import { sameOrigin } from "@/lib/http";
-import { recordView, VIEW_TYPES } from "@/lib/views";
+import { getAuth } from "@/lib/auth/server";
+import { ownItems, recordView, VIEW_TYPES } from "@/lib/views";
 
 const Item = z.object({ type: z.enum(VIEW_TYPES), id: z.uuid() });
 // One item (old pages) or a batch from the feed (lib/view-client.ts). Sent as text/plain so
@@ -19,7 +20,13 @@ export async function POST(req: Request) {
   const parsed = Body.safeParse(json);
   if (parsed.success) {
     const items = [...new Map(parsed.data.map((i) => [`${i.type}:${i.id}`, i])).values()];
-    after(() => Promise.all(items.map((i) => recordView(i.type, i.id, req).catch(() => {}))));
+    after(async () => {
+      // The author's own reading never counts (checked here, whatever the page or card did).
+      const me = (await getAuth().api.getSession({ headers: req.headers }).catch(() => null))?.user?.id ?? null;
+      const own = me ? await ownItems(me, items).catch(() => null) : new Set<string>();
+      if (!own) return; // unsure who wrote them: count nothing rather than the author's views
+      await Promise.all(items.filter((i) => !own.has(`${i.type}:${i.id}`)).map((i) => recordView(i.type, i.id, req).catch(() => {})));
+    });
   }
   return new Response(null, { status: 204, headers: { "cache-control": "no-store" } });
 }

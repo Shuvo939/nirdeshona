@@ -10,9 +10,11 @@
  *   - the reader was active recently (scroll, touch, key, mouse in the last 45 s): a phone left
  *     on the table does not keep counting.
  * Time adds up across short pauses, so stopping on a card twice for a second counts.
- * The time needed grows with the text: a two-line post needs ~1.5 s, a long preview up to ~4 s.
- * A deliberate action inside the card (a real click or tap on a button or link) counts at once,
- * except on controls marked data-no-view (hide, report).
+ * The time needed grows with the text: a two-line post needs 2 s, a long preview up to 5 s.
+ * A deliberate action on the card itself (a real click or tap on a button: like, comment, see more)
+ * counts at once, except on controls marked data-no-view (hide, report). Following a link does not:
+ * the page it opens counts the view only if the reader stays there (ViewBeacon), so opening a post
+ * and leaving at once is never a view.
  */
 
 export type Box = { top: number; bottom: number; height: number };
@@ -39,9 +41,9 @@ export function isFlinging(dy: number, dtMs: number, viewport: number): boolean 
   return Math.abs(dy) / dtMs > (viewport * 1.1) / 1000;
 }
 
-/** Seen-time needed for a text of this many characters: 1.5 s to 4 s. */
+/** Seen-time needed for a text of this many characters: 2 s to 5 s. */
 export function requiredMs(chars: number): number {
-  return Math.round(Math.min(4000, Math.max(1500, 1000 + chars * 6)));
+  return Math.round(Math.min(5000, Math.max(2000, 1000 + chars * 6)));
 }
 
 export const ACTIVE_WINDOW_MS = 45_000;
@@ -57,7 +59,8 @@ let lastT = 0;
 let lastActive = 0;
 let started = false;
 
-const INTERACTIVE = "a,button,[role=button],summary,input,textarea,select,label";
+// Controls that act on the card itself. Links are left out on purpose (see the top of this file).
+const INTERACTIVE = "button,[role=button],summary,input,textarea,select,label";
 
 function finish(e: Entry) {
   untrack(e.el);
@@ -115,7 +118,9 @@ export function track(el: Element, opts: { chars?: number; minMs?: number; onSee
   const onClick = (ev: Event) => {
     // Only real, deliberate actions: not script-made events, not plain taps on text.
     if (!ev.isTrusted) return;
-    if (!(ev.target instanceof Element) || !ev.target.closest(INTERACTIVE)) return;
+    if (!(ev.target instanceof Element)) return;
+    const control = ev.target.closest(INTERACTIVE);
+    if (!control || control.closest("a")) return;
     // Hiding or reporting is an action on the card, but not a sign it was read.
     if (ev.target.closest("[data-no-view]")) return;
     const e = entries.get(el);

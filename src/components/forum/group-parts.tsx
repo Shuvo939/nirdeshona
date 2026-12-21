@@ -189,9 +189,9 @@ export function PostCard({
   // In a list, a post counts as viewed only when really read (lib/attention.ts). Its own page
   // (openComments) counts through ViewBeacon instead.
   useEffect(() => {
-    if (openComments || !self.current) return;
+    if (openComments || !self.current || p.mine) return; // the author's own post is never a view
     return track(self.current, { chars: Math.min(p.body.length, 600), onSeen: () => void queueView({ type: "thread", id: p.id }) });
-  }, [p.id, p.body.length, openComments]);
+  }, [p.id, p.body.length, openComments, p.mine]);
   const n = (v: number) => v.toLocaleString(locale === "en" ? "en-US" : "bn-BD");
 
   const toggleLike = () => {
