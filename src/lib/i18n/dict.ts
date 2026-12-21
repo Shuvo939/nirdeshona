@@ -644,7 +644,7 @@ const bn = {
   social: {
     name: "কমিউনিটি", tagline: "প্রশ্ন, আলোচনা আর লেখা — এক জায়গায়",
     feed: "হোম", qa: "প্রশ্নোত্তর", groups: "গ্রুপ", blog: "ফিড", menu: "মেনু",
-    create: "তৈরি করুন", write: "লেখা লিখুন", writeDesc: "ব্লগে আপনার অভিজ্ঞতা বা জ্ঞান শেয়ার করুন",
+    create: "তৈরি করুন", newPost: "পোস্ট করুন", newPostDesc: "ফিডে আপনার কথা, অভিজ্ঞতা বা টিপস শেয়ার করুন", write: "ব্লগে লিখুন", writeDesc: "নির্দেশনা ব্লগের জন্য লেখা",
     ask: "প্রশ্ন করুন", askDesc: "যেকোনো বিষয়ে — চাইলে নাম গোপন রেখে", groupPost: "গ্রুপে পোস্ট", groupPostDesc: "আপনার ক্লাস বা প্রস্তুতির গ্রুপে আলোচনা",
     quiz: "নিজের কুইজ", quizDesc: "বিষয় বেছে এখনই প্র্যাকটিস", newQuestion: "নতুন প্রশ্ন", newQuestionDesc: "স্টুডিওতে প্রশ্ন লিখুন", newExam: "নতুন পরীক্ষা", newExamDesc: "স্টুডিওতে পরীক্ষা বানান", work: "আজকের কাজ", workDesc: "মূল্যায়ন, রিভিউ আর অনুরোধ",
     saved: "সংরক্ষিত", myWriting: "আমার লেখা", myQuestions: "আমার প্রশ্ন", myGroups: "আমার গ্রুপ", shortcuts: "মূল সাইট",
@@ -767,6 +767,14 @@ const bn = {
     unsubDone: "বন্ধ করা হয়েছে। চাইলে যেকোনো সময় সেটিংস থেকে আবার চালু করতে পারবেন।",
     unsubBad: "লিংকটি ঠিক নেই বা পুরোনো হয়ে গেছে।",
     scopes: { comment_reply: "মন্তব্যের উত্তরের ই-মেইল", result_ready: "ফলাফলের ই-মেইল", message: "বার্তার ই-মেইল", system: "সাইটের খবরের ই-মেইল", digest: "সারসংক্ষেপ ই-মেইল", reminders: "পড়ার রিমাইন্ডার", all: "সব ই-মেইল (জরুরি ছাড়া)" },
+  },
+  feed: {
+    composer: "কী ভাবছেন? সবার সাথে শেয়ার করুন…", post: "পোস্ট করুন", posted: "পোস্ট হয়েছে",
+    like: "লাইক", comments: "মন্তব্য", answers: "উত্তর", answer: "উত্তর দিন", question: "প্রশ্ন", solved: "সমাধান হয়েছে",
+    anonymous: "নাম গোপন", seeMore: "আরও পড়ুন", likeOwn: "নিজের পোস্টে লাইক দেওয়া যায় না।",
+    blogClosedTitle: "ব্লগে লেখে নির্দেশনা টিম",
+    blogClosedText: "আপনার অভিজ্ঞতা, টিপস বা প্রশ্ন কমিউনিটির ফিডে পোস্ট করুন। সবাই দেখতে পাবে, আর অন্যদের কাজে লাগলে পয়েন্টও পাবেন।",
+    toFeed: "ফিডে পোস্ট করুন",
   },
   points: {
     title: "আমার পয়েন্ট ও ব্যাজ",
@@ -4231,7 +4239,7 @@ const en: Dict = {
   social: {
     name: "Community", tagline: "Questions, discussions and writing — in one place",
     feed: "Home", qa: "Q&A", groups: "Groups", blog: "Feed", menu: "Menu",
-    create: "Create", write: "Write a post", writeDesc: "Share what you know or have lived on the blog",
+    create: "Create", newPost: "New post", newPostDesc: "Share a thought, experience or tip in the feed", write: "Write for the blog", writeDesc: "A post for the Nirdeshona blog",
     ask: "Ask a question", askDesc: "About anything — anonymously if you like", groupPost: "Post in a group", groupPostDesc: "Talk with your class or exam-prep group",
     quiz: "Build a quiz", quizDesc: "Pick a subject and practise now", newQuestion: "New question", newQuestionDesc: "Write a question in Studio", newExam: "New exam", newExamDesc: "Make an exam in Studio", work: "Today's work", workDesc: "Grading, reviews and requests",
     saved: "Saved", myWriting: "My writing", myQuestions: "My questions", myGroups: "My groups", shortcuts: "Main site",
@@ -4354,6 +4362,14 @@ const en: Dict = {
     unsubDone: "Done. You can turn them back on any time in your settings.",
     unsubBad: "This link is broken or out of date.",
     scopes: { comment_reply: "reply e-mails", result_ready: "result e-mails", message: "message e-mails", system: "site news e-mails", digest: "summary e-mails", reminders: "study reminders", all: "all e-mail (except urgent)" },
+  },
+  feed: {
+    composer: "What's on your mind? Share it with everyone…", post: "Post", posted: "Posted",
+    like: "Like", comments: "Comments", answers: "Answers", answer: "Answer", question: "Question", solved: "Solved",
+    anonymous: "Anonymous", seeMore: "Read more", likeOwn: "You can't like your own post.",
+    blogClosedTitle: "The blog is written by the Nirdeshona team",
+    blogClosedText: "Post your experience, tips or questions in the community feed. Everyone can see them, and you earn points when they help others.",
+    toFeed: "Post in the feed",
   },
   points: {
     title: "My points & badges",

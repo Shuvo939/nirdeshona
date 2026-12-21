@@ -6,6 +6,8 @@ import { feedByIds, feedCandidates, feedPosts, toFeedPost, viewerSignals } from 
 import { rankFeed, type RankSignals } from "@/lib/blog/rank";
 import { BLOG_SECTION } from "@/lib/blog/rules";
 import { getCategory, getSection } from "@/lib/content/queries";
+import { roleAtLeast } from "@/lib/auth/session";
+import { mixedByIds, mixedOrder } from "@/lib/feed/mixed";
 
 const PAGE = 10;
 const Query = z.object({
@@ -14,6 +16,8 @@ const Query = z.object({
   cat: z.string().max(80).optional(),
   offset: z.coerce.number().int().min(0).max(2000).default(0),
   author: z.string().min(1).max(64).regex(/^[A-Za-z0-9_-]+$/).optional(),
+  /** The community feed: blog posts, members' posts, group posts and questions together. */
+  mix: z.enum(["1"]).optional(),
 });
 
 async function sectionAndCat(cat?: string) {
@@ -38,6 +42,14 @@ export async function GET(req: Request) {
   }
   const sc = await sectionAndCat(cat);
   if (!sc) return NextResponse.json({ items: [], more: false });
+  if (q.data.mix && !cat) {
+    // Same for everyone (no viewer state in the order); likes are filled in per viewer, so not cached.
+    const user = await getSessionUser().catch(() => null);
+    const order = await mixedOrder({ locale, blogSectionId: sc.section.id, sort, viewer: null });
+    const viewer = user ? { id: user.id, staff: roleAtLeast(user.role, "teacher") } : null;
+    const items = await mixedByIds(order.slice(offset, offset + PAGE), viewer, locale);
+    return NextResponse.json({ items, more: order.length > offset + PAGE }, { headers: { "Cache-Control": "private, no-store" } });
+  }
   const rows = await feedPosts({ locale, sectionId: sc.section.id, sort, categoryId: sc.categoryId, limit: PAGE + 1, offset });
   return NextResponse.json(
     { items: rows.slice(0, PAGE).map((r) => toFeedPost(r, locale)), more: rows.length > PAGE },
@@ -52,6 +64,7 @@ const Body = z.object({
   cat: z.string().max(80).optional(),
   offset: z.number().int().min(0).max(2000).default(0),
   seed: z.string().regex(/^[a-z0-9]{1,16}$/),
+  mix: z.boolean().optional(),
   signals: z
     .object({
       read: weights.optional(),
@@ -90,6 +103,12 @@ export async function POST(req: Request) {
   if (!sc) return NextResponse.json({ items: [], more: false }, { headers: { "Cache-Control": "private, no-store" } });
 
   const user = await getSessionUser().catch(() => null);
+  if (b.data.mix && !cat) {
+    const order = await mixedOrder({ locale, blogSectionId: sc.section.id, sort: "foryou", viewer: user ? { id: user.id } : null, signals: b.data.signals, seed });
+    const viewer = user ? { id: user.id, staff: roleAtLeast(user.role, "teacher") } : null;
+    const items = await mixedByIds(order.slice(offset, offset + PAGE), viewer, locale);
+    return NextResponse.json({ items, more: order.length > offset + PAGE }, { headers: { "Cache-Control": "private, no-store" } });
+  }
   const [cands, mine] = await Promise.all([feedCandidates(locale, sc.section.id, sc.categoryId), user ? viewerSignals(user.id, sc.section.id).catch((): RankSignals => ({})) : Promise.resolve({} as RankSignals)]);
   const s = b.data.signals;
   const signals: RankSignals = {

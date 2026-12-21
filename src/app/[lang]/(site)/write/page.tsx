@@ -2,14 +2,13 @@ import type { Metadata } from "next";
 import { BookOpenCheck, Clock, Eye, FilePen, Files, Hourglass, Lightbulb, Plus, Send } from "lucide-react";
 import { notFound, redirect } from "next/navigation";
 
-import { ApplyForm } from "@/components/blog/apply-form";
 import { StatCard } from "@/components/dashboard/parts";
 import { PageHero } from "@/components/ui/page-hero";
 import Link from "@/components/ui/link";
 import { requireUser, roleAtLeast } from "@/lib/auth/session";
-import { blogSection, getWriter, latestApplication, myPosts } from "@/lib/blog/queries";
+import { getWriter, myPosts } from "@/lib/blog/queries";
 import { canWrite } from "@/lib/blog/rules";
-import { formatDate, formatNumber, isLocale, pick } from "@/lib/i18n/config";
+import { formatDate, formatNumber, isLocale } from "@/lib/i18n/config";
 import { getDict } from "@/lib/i18n/dict";
 import { cn, href } from "@/lib/utils";
 
@@ -23,7 +22,7 @@ const tone: Record<string, string> = {
   archived: "bg-muted text-muted-foreground",
 };
 
-/** /write — members apply here; approved writers see their posts and start new ones. */
+/** /write — the blog team's posts; everyone else is pointed to the feed. */
 export default async function WritePage({ params, searchParams }: PageProps<"/[lang]/write">) {
   const { lang } = await params;
   const sp = await searchParams;
@@ -37,50 +36,16 @@ export default async function WritePage({ params, searchParams }: PageProps<"/[l
   const isWriter = canWrite({ role: user.role, writerSince: writer?.writerSince ?? null });
   const crumbs = [{ label: t.nav.home, href: href(lang, "/") }, { label: B.myWriting }];
 
+  // The blog is written by the team (and members an admin made writers); members post in the feed.
   if (!isWriter) {
-    const [latest, blog] = await Promise.all([latestApplication(user.id), blogSection()]);
-    const topics = (blog?.categories ?? []).filter((c) => !c.parentId).map((c) => ({ slug: c.slug, name: pick(c, "name", lang) }));
+    const F = t.feed;
     return (
       <>
-        <PageHero title={B.hubTitle} text={B.hubText} crumbs={crumbs} />
-        <div className="mx-auto flex max-w-3xl flex-col gap-6 px-4 pb-6">
-          <ol className="grid gap-3 sm:grid-cols-2">
-            {B.steps.map((s, i) => (
-              <li key={s.t} className="flex gap-3 rounded-3xl border border-border bg-card p-4 shadow-soft">
-                <span className="grid size-8 shrink-0 place-items-center rounded-full bg-primary text-sm font-bold text-primary-foreground">{formatNumber(i + 1, lang)}</span>
-                <span>
-                  <span className="block font-semibold">{s.t}</span>
-                  <span className="text-sm text-muted-foreground">{s.d}</span>
-                </span>
-              </li>
-            ))}
-          </ol>
-
-          {latest?.status === "pending" ? (
-            <section className="rounded-3xl border border-border bg-card p-6 shadow-soft">
-              <h2 className="text-xl text-brand-deep">{B.apply.pending}</h2>
-              <p className="mt-2 text-muted-foreground">{B.apply.pendingText}</p>
-              <p className="mt-3 text-sm text-muted-foreground">
-                {B.apply.sentOn}: {formatDate(latest.createdAt, lang)}
-              </p>
-            </section>
-          ) : (
-            <section className="rounded-3xl border border-border bg-card p-6 shadow-soft">
-              {latest?.status === "rejected" && (
-                <div className="mb-5 rounded-2xl border border-warning/30 bg-warning-soft p-4 text-sm">
-                  <p className="font-semibold">{B.apply.rejected}</p>
-                  <p className="mt-1">{B.apply.rejectedText}</p>
-                  {latest.note && (
-                    <p className="mt-2 whitespace-pre-wrap">
-                      <span className="font-semibold">{B.apply.editorNote}:</span> {latest.note}
-                    </p>
-                  )}
-                </div>
-              )}
-              <h2 className="mb-4 text-xl text-brand-deep">{B.apply.title}</h2>
-              <ApplyForm topics={topics} t={B} />
-            </section>
-          )}
+        <PageHero title={F.blogClosedTitle} text={F.blogClosedText} crumbs={crumbs} />
+        <div className="mx-auto max-w-3xl px-4 pb-6">
+          <Link href={href(lang, "/community")} className="inline-flex items-center gap-2 rounded-full bg-foreground px-5 py-2.5 font-semibold text-background">
+            <Plus className="size-4" /> {F.toFeed}
+          </Link>
         </div>
       </>
     );

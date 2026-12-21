@@ -28,7 +28,8 @@ export function createItems(locale: Locale) {
   const S = getDict(locale).social;
   return [
     { kind: "ask" as const, href: href(locale, "/community/questions/ask"), label: S.ask, desc: S.askDesc, need: "member" as const },
-    { kind: "write" as const, href: href(locale, "/write/new"), label: S.write, desc: S.writeDesc, need: "member" as const },
+    { kind: "post" as const, href: href(locale, "/community"), label: S.newPost, desc: S.newPostDesc, need: "member" as const },
+    { kind: "write" as const, href: href(locale, "/write/new"), label: S.write, desc: S.writeDesc, need: "writer" as const },
     { kind: "group" as const, href: href(locale, "/community/groups"), label: S.groupPost, desc: S.groupPostDesc, need: "member" as const },
     { kind: "quiz" as const, href: href(locale, "/exams/practice"), label: S.quiz, desc: S.quizDesc, need: "member" as const },
     { kind: "question" as const, href: href(locale, "/dashboard/studio/questions/new"), label: S.newQuestion, desc: S.newQuestionDesc, need: "teacher" as const },
@@ -78,7 +79,6 @@ export async function headerKit(locale: Locale) {
     { href: href(locale, "/community/groups"), label: t.social.groups, desc: N.groupsDesc, glyph: "groups" },
     { href: href(locale, "/tutors"), label: t.tutors.title, desc: t.tutors.navDesc, glyph: "tutor" },
     { href: href(locale, "/tuition"), label: t.tuition.title, desc: t.tuition.navDesc, glyph: "tuition" },
-    { href: href(locale, "/write"), label: N.write, desc: N.writeDesc, glyph: "write" },
   ];
   const T = t.tools;
   const tools: LinkItem[] = [

@@ -85,7 +85,7 @@ export async function askQuestion(input: z.input<typeof Ask>, locale: string): P
   return r.ok ? { ok: true, id: r.id } : err(r.error, locale);
 }
 
-const Post = z.object({ groupId: z.uuid(), body: z.string().trim().min(2).max(BODY_MAX), anonymous: z.boolean().default(false) });
+const Post = z.object({ groupId: z.uuid().nullish(), body: z.string().trim().min(2).max(BODY_MAX), anonymous: z.boolean().default(false) });
 
 export async function createGroupPost(input: z.input<typeof Post>, locale: string): Promise<Result> {
   const u = await me();
@@ -95,7 +95,7 @@ export async function createGroupPost(input: z.input<typeof Post>, locale: strin
   if (await rateLimited("normal", `post:${u.id}`)) return err("rate", locale);
   const mod = await check(u, "post", p.data.body, locale);
   if (!mod.ok) return { error: mod.error };
-  const r = await createThread(u, { kind: "post", body: p.data.body, groupId: p.data.groupId, anonymous: p.data.anonymous, locale: loc(locale) });
+  const r = await createThread(u, { kind: "post", body: p.data.body, groupId: p.data.groupId ?? null, anonymous: p.data.anonymous, locale: loc(locale) });
   if (r.ok && mod.flag) await flagForReview("thread", r.id);
   return r.ok ? { ok: true, id: r.id } : err(r.error, locale);
 }

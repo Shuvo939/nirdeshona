@@ -70,12 +70,13 @@ export type PostItem = {
   pinned: boolean;
   createdAt: string;
   editedAt: string | null;
-  group: { slug: string; nameBn: string; nameEn: string };
+  /** null: a member's own post (not in a group), on their profile and in the feed. */
+  group: { slug: string; nameBn: string; nameEn: string } | null;
 };
 
 const authorCols = { id: users.id, name: users.name, image: users.image, username: users.username, role: users.role };
 
-async function toPosts(rows: { t: typeof forumThreads.$inferSelect; a: Author; g: { slug: string; nameBn: string; nameEn: string } }[], viewer: { id: string; staff: boolean } | null): Promise<PostItem[]> {
+export async function toPosts(rows: { t: typeof forumThreads.$inferSelect; a: Author; g: { slug: string | null; nameBn: string | null; nameEn: string | null } | null }[], viewer: { id: string; staff: boolean } | null): Promise<PostItem[]> {
   const liked = viewer && rows.length
     ? new Set(
         (
@@ -98,7 +99,7 @@ async function toPosts(rows: { t: typeof forumThreads.$inferSelect; a: Author; g
     pinned: t.pinned,
     createdAt: t.createdAt.toISOString(),
     editedAt: t.editedAt?.toISOString() ?? null,
-    group: g,
+    group: g?.slug ? { slug: g.slug, nameBn: g.nameBn ?? g.slug, nameEn: g.nameEn ?? g.slug } : null,
   }));
 }
 
@@ -107,7 +108,7 @@ function postQuery() {
     .select({ t: forumThreads, a: authorCols, g: { slug: forumGroups.slug, nameBn: forumGroups.nameBn, nameEn: forumGroups.nameEn } })
     .from(forumThreads)
     .innerJoin(users, eq(users.id, forumThreads.authorId))
-    .innerJoin(forumGroups, eq(forumGroups.id, forumThreads.groupId));
+    .leftJoin(forumGroups, eq(forumGroups.id, forumThreads.groupId));
 }
 
 const visible = (staff: boolean) => (staff ? sql`${forumThreads.status} <> 'deleted'` : sql`${forumThreads.status} in ('open', 'closed')`);
@@ -137,9 +138,18 @@ export async function postsFromMyGroups(viewer: { id: string; staff: boolean }, 
   return toPosts(rows, viewer);
 }
 
+/** Posts by id (feed cards), any group or none, in the given order; hidden ones dropped. */
+export async function postsByIds(ids: string[], viewer: { id: string; staff: boolean } | null): Promise<PostItem[]> {
+  if (!ids.length) return [];
+  const rows = await postQuery().where(and(inArray(forumThreads.id, ids), eq(forumThreads.kind, "post"), visible(false)));
+  const posts = await toPosts(rows, viewer);
+  const by = new Map(posts.map((p) => [p.id, p]));
+  return ids.map((id) => by.get(id)).filter((p): p is PostItem => !!p);
+}
+
 export async function getPost(id: string, viewer: { id: string; staff: boolean } | null) {
   const [row] = await postQuery().where(and(eq(forumThreads.id, id), eq(forumThreads.kind, "post"), visible(!!viewer?.staff)));
   if (!row) return null;
   const [p] = await toPosts([row], viewer);
-  return { ...p, status: row.t.status, groupId: row.t.groupId! };
+  return { ...p, status: row.t.status, groupId: row.t.groupId };
 }

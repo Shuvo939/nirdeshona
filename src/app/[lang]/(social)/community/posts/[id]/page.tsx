@@ -1,0 +1,63 @@
+import type { Metadata } from "next";
+import { ArrowLeft } from "lucide-react";
+import { notFound, permanentRedirect } from "next/navigation";
+import { z } from "zod";
+
+import { ViewBeacon } from "@/components/content/view-beacon";
+import { PostCard } from "@/components/forum/group-parts";
+import { MyGroupsRail } from "@/components/forum/my-groups-rail";
+import { RulesCard } from "@/components/social/composer";
+import { CommunityFrame } from "@/components/social/frame";
+import Link from "@/components/ui/link";
+import { getSessionUser, roleAtLeast } from "@/lib/auth/session";
+import { getPost } from "@/lib/forum/groups";
+import { excerpt } from "@/lib/forum/rules";
+import { isLocale, type Locale } from "@/lib/i18n/config";
+import { getDict } from "@/lib/i18n/dict";
+import { href } from "@/lib/utils";
+
+async function load(lang: string, id: string) {
+  if (!isLocale(lang) || !z.uuid().safeParse(id).success) notFound();
+  const user = await getSessionUser();
+  const staff = !!user && roleAtLeast(user.role, "teacher");
+  const post = await getPost(id, user ? { id: user.id, staff } : null);
+  if (!post) notFound();
+  // A group's post lives under its group.
+  if (post.group) permanentRedirect(href(lang, `/community/groups/${post.group.slug}/posts/${id}`));
+  return { locale: lang as Locale, staff, post };
+}
+
+export async function generateMetadata({ params }: PageProps<"/[lang]/community/posts/[id]">): Promise<Metadata> {
+  const { lang, id } = await params;
+  const { post } = await load(lang, id);
+  const who = post.author?.name;
+  return { title: `${excerpt(post.body, 60)}${who ? ` · ${who}` : ""}`, description: excerpt(post.body, 160), alternates: { canonical: `/${lang}/community/posts/${id}` } };
+}
+
+/** A member's own post (not in a group), with its comments open. */
+export default async function MemberPostPage({ params }: PageProps<"/[lang]/community/posts/[id]">) {
+  const { lang, id } = await params;
+  const { locale, staff, post } = await load(lang, id);
+  const t = getDict(locale);
+  const self = href(locale, `/community/posts/${post.id}`);
+  return (
+    <CommunityFrame locale={locale} left={<MyGroupsRail locale={locale} />} right={<RulesCard locale={locale} />}>
+      <ViewBeacon type="thread" id={post.id} />
+      <Link href={href(locale, "/community")} className="mb-3 inline-flex items-center gap-1.5 text-sm font-semibold text-muted-foreground hover:text-foreground">
+        <ArrowLeft className="size-4" /> {t.social.feed}
+      </Link>
+      <PostCard
+        p={post}
+        locale={locale}
+        G={t.groups}
+        Q={t.qa}
+        community={t.community}
+        staff={staff}
+        openComments
+        postHref={self}
+        groupHref={href(locale, "/community/groups")}
+        loginHref={`${href(locale, "/login")}?next=${encodeURIComponent(self)}`}
+      />
+    </CommunityFrame>
+  );
+}

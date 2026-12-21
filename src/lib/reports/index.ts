@@ -234,7 +234,7 @@ async function describeTargets(list: { type: ReportType; id: string }[]): Promis
       out.set(`thread:${r.id}`, {
         title: r.title,
         excerpt: r.body.slice(0, 300),
-        link: r.kind === "question" ? `/bn/community/questions/${r.id}` : `/bn/community/groups/${r.group}/posts/${r.id}`,
+        link: r.kind === "question" ? `/bn/community/questions/${r.id}` : r.group ? `/bn/community/groups/${r.group}/posts/${r.id}` : `/bn/community/posts/${r.id}`,
         author: r.author,
         status: r.status,
       });
