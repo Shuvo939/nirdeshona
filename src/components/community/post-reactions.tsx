@@ -77,7 +77,10 @@ export function PostReactions({
   withSave,
   views,
   thread = false,
+  bleed = false,
 }: {
+  /** The bar runs edge to edge on phones (its lines full width); the words keep the page's gutter. */
+  bleed?: boolean;
   /** A community post or question (forum_votes) instead of a blog post: same bar, same reactions. */
   thread?: boolean;
   /** Show the Save button without a callback (server pages can't pass functions). */
@@ -270,7 +273,7 @@ export function PostReactions({
   return (
     <div ref={root} role="group" id={onComment ? undefined : "reactions"} aria-label={labels.reactionsTitle} className="scroll-mt-24">
       {hasCounts && (
-        <div className="flex items-center justify-between gap-3 py-2 text-[13px] text-muted-foreground">
+        <div className={cn("flex items-center justify-between gap-3 py-2 text-[13px] text-muted-foreground", bleed && "px-4 sm:px-0")}>
           <span className="inline-flex items-center gap-1.5">
             {total > 0 && (
               <button type="button" onClick={() => setSheet(true)} aria-label={labels.whoReacted} title={labels.whoReacted} className="inline-flex items-center gap-1.5 hover:underline">
@@ -293,7 +296,7 @@ export function PostReactions({
           </span>
         </div>
       )}
-      <div className="flex border-t border-border py-1">
+      <div className={cn("flex border-t border-border py-1", bleed && "px-2 sm:px-0")}>
         <div ref={wrap} className="relative flex-1" onPointerEnter={openSoon} onPointerLeave={closeSoon}>
           {picker && (
             <div

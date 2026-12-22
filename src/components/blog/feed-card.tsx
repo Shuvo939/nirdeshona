@@ -337,7 +337,13 @@ export function FeedCard({
         </Link>
         {preview && (
           <div lang={p.locale} className="mt-1.5 text-[15px] leading-relaxed text-foreground/85">
-            <p className="whitespace-pre-line">
+            <p
+              className={cn("whitespace-pre-line", open && long && "cursor-pointer")}
+              // Opened with "See more": a tap on the text (not a link or button) folds it back, like Facebook.
+              onClick={(e) => {
+                if (open && long && !(e.target as HTMLElement).closest("a, button")) setOpen(false);
+              }}
+            >
               {open || !long ? preview : short}
               {long && !open && (
                 <>
