@@ -97,6 +97,21 @@ export const verifications = pgTable(
 );
 
 /** Our own profile data, separate from Better Auth's user row. */
+/** People following people (LinkedIn/Medium style): follower sees the followed person's posts and writing first. */
+export const userFollows = pgTable(
+  "user_follows",
+  {
+    followerId: text()
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    followingId: text()
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [primaryKey({ columns: [t.followerId, t.followingId] }), index().on(t.followingId)],
+);
+
 export const profiles = pgTable("profiles", {
   userId: text()
     .primaryKey()

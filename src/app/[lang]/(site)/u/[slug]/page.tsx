@@ -11,6 +11,8 @@ import { memberPosts } from "@/lib/feed/mixed";
 import { StatCard } from "@/components/dashboard/parts";
 import { feedLabels } from "@/components/blog/feed-labels";
 import { MessageButton } from "@/components/messages/message-ui";
+import { FollowPerson } from "@/components/people/follow-person";
+import { followCounts } from "@/lib/people/follows";
 import { ProfileActions } from "@/components/profile/profile-actions";
 import { PageHero } from "@/components/ui/page-hero";
 import { VerifiedBadge } from "@/components/ui/verified-badge";
@@ -91,7 +93,10 @@ export default async function PublicProfilePage({ params }: PageProps<"/[lang]/u
   const activeDays = Object.keys(activity).length;
   const staff = roleAtLeast(p.role, "teacher");
   // The button shows only when the rules let this viewer write (minor safety, blocks, the member's setting).
-  const dm = viewer && !self ? await canMessage(viewer.id, p.id).catch(() => null) : null;
+  const [dm, follows] = await Promise.all([
+    viewer && !self ? canMessage(viewer.id, p.id).catch(() => null) : null,
+    followCounts(p.id).catch(() => ({ followers: 0, following: 0 })),
+  ]);
   const loginHref = `${href(locale, "/login")}?next=${encodeURIComponent(profileHref(locale, p))}`;
 
   const dark = "border-foreground/15 bg-foreground text-background";
@@ -146,6 +151,7 @@ export default async function PublicProfilePage({ params }: PageProps<"/[lang]/u
           <div className="flex items-end justify-between gap-3">
             <UserAvatar name={p.name} image={p.image} className="size-24 text-3xl ring-4 ring-background shadow-soft sm:size-28" />
             <div className="flex flex-wrap items-center justify-end gap-2">
+              {!self && <FollowPerson userId={p.id} locale={locale} loginHref={loginHref} labels={t.people} />}
               {dm && (dm.ok || dm.conversationId) && <MessageButton to={p.id} locale={locale} L={t.messages} signedIn compact />}
               <ProfileActions userId={p.id} name={p.name} labels={{ share: P.share, report: P.report, copied: P.copied }} canReport={!self && !staff} signedIn={!!viewer} />
             </div>
@@ -157,6 +163,14 @@ export default async function PublicProfilePage({ params }: PageProps<"/[lang]/u
           {p.username && <span aria-hidden>·</span>}
           <span className="inline-flex items-center gap-1.5">
             <CalendarDays className="size-4" /> {P.joined} {formatDate(p.createdAt, locale)}
+          </span>
+        </p>
+        <p className="mt-2 flex flex-wrap gap-x-4 text-sm text-muted-foreground">
+          <span>
+            <b className="font-semibold text-foreground">{formatNumber(follows.followers, locale)}</b> {t.people.followers}
+          </span>
+          <span>
+            <b className="font-semibold text-foreground">{formatNumber(follows.following, locale)}</b> {t.people.followingCount}
           </span>
         </p>
         {badges.length > 0 && (

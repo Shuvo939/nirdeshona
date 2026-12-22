@@ -6,6 +6,7 @@ const bn = {
   brand: "নির্দেশনা",
   tagline: "জীবনের প্রয়োজনীয় বিষয়ে সহজ, নির্ভরযোগ্য ও ব্যবহারযোগ্য নির্দেশনা",
   nav: { home: "হোম", exams: "পরীক্ষা", login: "লগইন", signup: "নিবন্ধন", dashboard: "ড্যাশবোর্ড", profile: "প্রোফাইল", logout: "লগআউট", admin: "অ্যাডমিন", menu: "মেনু", results: "আমার ফলাফল", courses: "কোর্স", topics: "বিষয়সমূহ", resources: "রিসোর্স", blog: "ফিড", feed: "ফিড", feedLead: "প্রশ্ন, আলোচনা আর সবার লেখা — কমিউনিটিতে", tools: "টুলস", toolsLead: "সব হিসাব হয় আপনার ডিভাইসেই, কিছুই সার্ভারে যায় না", allTools: "সব টুল", learn: "শেখা ও পরীক্ষা", articles: "বিষয়ভিত্তিক লেখা", community: "ফিড ও কমিউনিটি", feedHome: "কমিউনিটি হোম", feedHomeDesc: "নতুন প্রশ্ন আর লেখা এক জায়গায়", posts: "লেখা ও ব্লগ", postsDesc: "অভিজ্ঞতা, টিপস আর গল্প", qaDesc: "প্রশ্ন করুন, উত্তর দিন", groupsDesc: "একই লক্ষ্যের মানুষের সঙ্গে আলোচনা", writeDesc: "নিজের লেখা প্রকাশ করুন", write: "লিখুন", study: "রিভিশন", studyDesc: "ভুল থেকে শেখা আর আজকের প্রশ্ন", topicsLead: "যে বিষয়ে জানতে চান, বেছে নিন", resourcesLead: "দরকারি ফরম, টেমপ্লেট আর অনুপ্রেরণার বাণী — এক জায়গায়" },
+  people: { follow: "অনুসরণ করুন", following: "অনুসরণ করছেন", followers: "অনুসারী", followingCount: "অনুসরণ করছেন", writtenBy: "লিখেছেন", moreFrom: "{name}-এর আরও লেখা" },
   navx: {
     learn: "শেখা ও পরীক্ষা", learnLead: "মডেল টেস্ট, প্র্যাকটিস আর কোর্স — SSC, HSC, ভর্তি ও চাকরির প্রস্তুতি এক জায়গায়",
     community: "কমিউনিটি", more: "রিসোর্স ও টুলস", moreLead: "দরকারি ডকুমেন্ট, বাণী আর বিনামূল্যের টুল",
@@ -3627,6 +3628,7 @@ const en: Dict = {
   brand: "Nirdeshona",
   tagline: "Simple, reliable and practical guidance for the things that matter in life",
   nav: { home: "Home", exams: "Exams", login: "Log in", signup: "Sign up", dashboard: "Dashboard", profile: "Profile", logout: "Log out", admin: "Admin", menu: "Menu", results: "My results", courses: "Courses", topics: "Topics", resources: "Resources", blog: "Feed", feed: "Feed", feedLead: "Questions, discussions and everyone's writing — in the community", tools: "Tools", toolsLead: "Everything is worked out on your device; nothing goes to a server", allTools: "All tools", learn: "Learn and practise", articles: "Articles by topic", community: "Feed and community", feedHome: "Community home", feedHomeDesc: "New questions and posts in one place", posts: "Posts and blog", postsDesc: "Experiences, tips and stories", qaDesc: "Ask and answer", groupsDesc: "Talk with people on the same path", writeDesc: "Publish your own writing", write: "Write", study: "Revision", studyDesc: "Learn from mistakes, question of the day", topicsLead: "Pick what you want to learn about", resourcesLead: "Useful forms, templates and words of inspiration — in one place" },
+  people: { follow: "Follow", following: "Following", followers: "followers", followingCount: "following", writtenBy: "Written by", moreFrom: "More from {name}" },
   navx: {
     learn: "Learn & exams", learnLead: "Model tests, practice and courses — SSC, HSC, admission and job preparation in one place",
     community: "Community", more: "Resources & tools", moreLead: "Useful documents, quotes and free tools",

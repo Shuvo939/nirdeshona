@@ -1,0 +1,27 @@
+"use server";
+
+import { z } from "zod";
+
+import { getSessionUser } from "@/lib/auth/session";
+import { rateLimited } from "@/lib/edge";
+import { followCounts, isFollowingUser, toggleFollowUser } from "@/lib/people/follows";
+
+const Id = z.string().min(1).max(64);
+
+/** The follow button's state for this viewer (pages are cached for everyone, so it is read in the browser). */
+export async function followState(userId: string): Promise<{ following: boolean; followers: number; me: boolean }> {
+  if (!Id.safeParse(userId).success) return { following: false, followers: 0, me: false };
+  const u = await getSessionUser();
+  const [counts, following] = await Promise.all([followCounts(userId), u && u.id !== userId ? isFollowingUser(u.id, userId) : false]);
+  return { following, followers: counts.followers, me: u?.id === userId };
+}
+
+/** Follow or unfollow a person. */
+export async function followUser(userId: string): Promise<{ ok: boolean; following?: boolean; login?: boolean; error?: string }> {
+  const u = await getSessionUser();
+  if (!u) return { ok: false, login: true };
+  if (!Id.safeParse(userId).success) return { ok: false, error: "invalid" };
+  if (await rateLimited("normal", `follow:${u.id}`)) return { ok: false, error: "rate" };
+  const r = await toggleFollowUser({ id: u.id, name: u.name, username: u.username }, userId);
+  return r.ok ? { ok: true, following: r.following } : { ok: false, error: r.error };
+}
