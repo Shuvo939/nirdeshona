@@ -10,7 +10,7 @@ import { cn } from "@/lib/utils";
 import { useAccount } from "@/components/account/account-provider";
 import { ThreadCard, type ThreadCardLabels } from "@/components/feed/thread-card";
 
-import { FeedCard, type CommunityLabels, type FeedCardLabels, type FeedPost } from "./feed-card";
+import { FeedCard, StoryCard, type CommunityLabels, type FeedCardLabels, type FeedPost } from "./feed-card";
 
 export type FeedLabels = FeedCardLabels & {
   forYou: string;
@@ -82,7 +82,10 @@ export function BlogFeed({
   stateKey,
   mix = false,
   threadLabels,
+  story = false,
 }: {
+  /** The blog's own list (and a writer's): Medium-style stories in one white list, not boxed cards. */
+  story?: boolean;
   /** The community feed: members' posts, group posts and questions mixed in (lib/feed/mixed.ts). */
   mix?: boolean;
   threadLabels?: ThreadCardLabels;
@@ -296,9 +299,15 @@ export function BlogFeed({
       role="tab"
       aria-selected={sort === s}
       onClick={() => choose({ sort: s })}
-      className={cn("inline-flex h-9 items-center gap-1.5 rounded-full px-3.5 text-sm font-semibold transition sm:px-4", sort === s ? "bg-card text-foreground shadow-soft" : "text-muted-foreground hover:text-foreground")}
+      className={cn(
+        story
+          ? // Medium-style: plain words, the chosen one underlined.
+            "-mb-px inline-flex h-11 items-center border-b-2 px-1 text-[15px] font-semibold transition"
+          : "inline-flex h-9 items-center gap-1.5 rounded-full px-3.5 text-sm font-semibold transition sm:px-4",
+        story ? (sort === s ? "border-foreground text-foreground" : "border-transparent text-muted-foreground hover:text-foreground") : sort === s ? "bg-card text-foreground shadow-soft" : "text-muted-foreground hover:text-foreground",
+      )}
     >
-      <Icon className="size-4" /> {label}
+      {!story && <Icon className="size-4" />} {label}
     </button>
   );
   const chip = (slug: string | null, name: string) => (
@@ -321,7 +330,7 @@ export function BlogFeed({
       {top}
       {!author && (
       <div className="flex flex-col gap-3">
-        <div role="tablist" className="inline-flex w-fit gap-1 rounded-full bg-foreground/[0.05] p-1">
+        <div role="tablist" className={cn(story ? "flex gap-6 border-b border-border" : "inline-flex w-fit gap-1 rounded-full bg-foreground/[0.05] p-1")}>
           {tab("foryou", Wand2, labels.forYou)}
           {tab("latest", Sparkles, labels.latest)}
           {tab("popular", Flame, labels.popular)}
@@ -335,7 +344,7 @@ export function BlogFeed({
       </div>
       )}
 
-      <div className={cn("flex flex-col gap-4 transition-opacity", busy && items.length > 0 && "opacity-70")} aria-busy={busy}>
+      <div className={cn("flex flex-col transition-opacity", story ? "overflow-hidden bg-card sm:rounded-2xl sm:border sm:border-border sm:shadow-soft" : "gap-4", busy && items.length > 0 && "opacity-70")} aria-busy={busy}>
         {items.map((p) =>
           p.id in hidden ? (
             <div key={p.id} className="flex items-center justify-between gap-3 rounded-2xl border border-border bg-card px-4 py-3 text-sm shadow-soft">
@@ -347,7 +356,11 @@ export function BlogFeed({
           ) : p.thread && threadLabels ? (
             <ThreadCard key={p.id} t={p.thread} locale={locale} L={threadLabels} community={community} onHide={() => hide(p, true)} />
           ) : (
-            <FeedCard key={p.id} p={p} locale={locale} labels={labels} community={community} loginHref={loginHref} signupHref={signupHref} onHide={(less) => hide(p, less)} />
+            story ? (
+              <StoryCard key={p.id} p={p} locale={locale} labels={labels} community={community} loginHref={loginHref} onHide={(less) => hide(p, less)} />
+            ) : (
+              <FeedCard key={p.id} p={p} locale={locale} labels={labels} community={community} loginHref={loginHref} signupHref={signupHref} onHide={(less) => hide(p, less)} />
+            )
           ),
         )}
         {!busy && items.length === 0 && !failed && (

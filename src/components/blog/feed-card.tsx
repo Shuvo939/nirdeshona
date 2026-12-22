@@ -1,6 +1,6 @@
 "use client";
 
-import { EyeOff, Flag, Link2, MoreHorizontal, Share2, ThumbsDown, Trash2, X } from "lucide-react";
+import { Bookmark, EyeOff, Flag, Link2, MessageCircle, MoreHorizontal, Share2, ThumbsDown, ThumbsUp, Trash2, X } from "lucide-react";
 import { useEffect, useRef, useState, type ComponentProps } from "react";
 import { createPortal } from "react-dom";
 
@@ -19,6 +19,9 @@ import { track } from "@/lib/attention";
 import { AppMark } from "@/components/layout/brand";
 import { useAccount } from "@/components/account/account-provider";
 import { queueView } from "@/lib/view-client";
+import { publicUrl } from "@/lib/storage/url";
+import { bookmark } from "@/app/actions/community";
+import { openLogin } from "@/components/auth/login-dialog";
 import { cn, href } from "@/lib/utils";
 
 import { postHref } from "./feed-post";
@@ -379,6 +382,113 @@ export function FeedCard({
         </div>
       )}
       {canRemove && <RemovePostDialog open={asking} onClose={() => setAsking(false)} articleId={p.id} labels={community} onRemoved={() => setGone(true)} />}
+    </article>
+  );
+}
+
+/**
+ * The blog's own list, Medium-style: no box, a hairline between stories; the writer and date small on
+ * top, a bold title and two lines of the opening, the picture as a small square on the right, then the
+ * reading time, likes, comments, a bookmark and the ⋯ menu.
+ */
+export function StoryCard({ p, locale, labels, community, loginHref, onHide }: { p: FeedPost; locale: Locale; labels: FeedCardLabels; community: CommunityLabels; loginHref: string; onHide: (less: boolean) => void }) {
+  const url = postHref(locale, p);
+  const { user: viewer } = useAccount();
+  const ownPost = !!viewer && viewer.id === p.author?.id;
+  const [saved, setSaved] = useState(false);
+  const self = useRef<HTMLElement>(null);
+  const n = (v: number) => formatNumber(v, locale);
+  const preview = p.excerpt || p.preview || "";
+  const pic = p.images?.[0] ?? publicUrl(p.coverKey);
+  const chars = (p.title?.length ?? 0) + Math.min(preview.length, 200);
+  useEffect(() => {
+    const el = self.current;
+    if (!el) return;
+    return track(el, {
+      chars,
+      onSeen: () => {
+        feedHistory.seen(p.id);
+        if (!ownPost) queueView({ type: "article", id: p.id });
+      },
+    });
+  }, [p.id, chars, ownPost]);
+
+  const save = async () => {
+    if (!viewer) return openLogin(loginHref);
+    setSaved((v) => !v);
+    const r = await bookmark(p.id).catch(() => ({ error: "network" }) as { error?: string; saved?: boolean });
+    if (r.error === "unauthorized") return openLogin(loginHref);
+    if (typeof r.saved !== "boolean") {
+      setSaved((v) => !v);
+      return toast(community.loadError);
+    }
+    setSaved(r.saved);
+    toast(r.saved ? community.saved : community.save);
+  };
+
+  return (
+    <article ref={self} data-post={p.id} data-kind="blog" className="border-b border-border bg-card px-4 py-5 last:border-b-0 sm:px-5">
+      <p className="flex min-w-0 items-center gap-2 text-[13px] text-muted-foreground">
+        {p.author ? (
+          <Link href={profileHref(locale, p.author)} className="flex min-w-0 items-center gap-2 text-foreground/85 hover:underline">
+            <UserAvatar name={p.author.name} image={p.author.image} className="size-6 text-[10px]" />
+            <span className="truncate">{p.author.name}</span>
+          </Link>
+        ) : (
+          <span className="flex min-w-0 items-center gap-2 text-foreground/85">
+            <AppMark className="size-6 rounded-md" alt="" />
+            <span className="truncate">{labels.team}</span>
+          </span>
+        )}
+        {p.publishedAt && (
+          <>
+            <span aria-hidden>·</span>
+            <FeedTime date={p.publishedAt} locale={locale} />
+          </>
+        )}
+      </p>
+      <Link href={url} className="mt-2.5 flex gap-4">
+        <div className="min-w-0 flex-1">
+          <h2 lang={p.locale} className="line-clamp-3 text-[1.2rem] font-bold leading-snug sm:text-[1.35rem]">
+            {p.title}
+          </h2>
+          {preview && (
+            <p lang={p.locale} className="mt-1.5 line-clamp-2 text-[15px] leading-relaxed text-muted-foreground">
+              {preview}
+            </p>
+          )}
+        </div>
+        {pic && (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img src={pic} alt="" loading="lazy" decoding="async" className="mt-1 aspect-[4/3] w-24 shrink-0 rounded-md bg-muted object-cover sm:w-40" />
+        )}
+      </Link>
+      <div className="mt-3 flex items-center gap-4 text-[13px] text-muted-foreground">
+        <span>
+          {n(p.readingMinutes)} {labels.minutes}
+        </span>
+        {p.reactions > 0 && (
+          <span className="inline-flex items-center gap-1">
+            <ThumbsUp className="size-4" /> {n(p.reactions)}
+          </span>
+        )}
+        {p.comments > 0 && (
+          <Link href={`${url}#comments`} className="inline-flex items-center gap-1 hover:text-foreground">
+            <MessageCircle className="size-4" /> {n(p.comments)}
+          </Link>
+        )}
+        {p.categoryName && (
+          <Link href={href(locale, `/${p.sectionSlug}/${p.categorySlug}`)} className="hidden truncate rounded-full bg-muted px-2.5 py-0.5 text-xs font-medium text-foreground/80 hover:bg-foreground/10 sm:inline">
+            {p.categoryName}
+          </Link>
+        )}
+        <span className="ml-auto flex items-center">
+          <button type="button" data-no-view onClick={() => void save()} aria-pressed={saved} aria-label={saved ? community.saved : community.save} className="grid size-9 place-items-center rounded-full hover:bg-foreground/[0.06] hover:text-foreground">
+            <Bookmark className={cn("size-[18px]", saved && "fill-current text-foreground")} />
+          </button>
+          <CardMenu p={p} url={url} locale={locale} labels={labels} community={community} onHide={onHide} />
+        </span>
+      </div>
     </article>
   );
 }
