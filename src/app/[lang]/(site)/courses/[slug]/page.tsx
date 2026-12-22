@@ -1,12 +1,12 @@
 import type { Metadata } from "next";
-import { Award, BookOpen, ChartNoAxesColumn, CheckCircle2, ChevronDown, ClipboardCheck, Clock, Infinity as InfinityIcon, Layers, Lock, Users } from "lucide-react";
+import { Award, BookOpen, ChartNoAxesColumn, CheckCircle2, ChevronDown, ClipboardCheck, Clock, Infinity as InfinityIcon, Layers, Lock, MessageSquareText, Star, Users } from "lucide-react";
 import Link from "@/components/ui/link";
 import { notFound } from "next/navigation";
 
 import { Markdown } from "@/components/content/markdown";
 import { CourseCover } from "@/components/course/course-cover";
 import { KIND_ICON, minutesLabel, Stars } from "@/components/course/course-card";
-import { EnrollButton, WishlistButton } from "@/components/course/course-client";
+import { EnrollButton, StickyEnrollBar, WishlistButton } from "@/components/course/course-client";
 import { CourseReviews } from "@/components/course/reviews";
 import { Eyebrow, PageHero } from "@/components/ui/page-hero";
 import { JsonLd } from "@/components/seo/json-ld";
@@ -14,7 +14,7 @@ import { publicUrl } from "@/lib/storage/url";
 import { courseLd } from "@/lib/seo/json-ld";
 import { UserAvatar } from "@/components/ui/user-avatar";
 import { getSessionUser, roleAtLeast } from "@/lib/auth/session";
-import { completedLessonIds, courseNumbers, getCourse, getCurriculum, getEnrollment, isWishlisted, listReviews } from "@/lib/courses";
+import { completedLessonIds, courseNumbers, getCourse, getCurriculum, getEnrollment, instructorStats, isWishlisted, listReviews } from "@/lib/courses";
 import { formatNumber, isLocale, type Locale } from "@/lib/i18n/config";
 import { getDict } from "@/lib/i18n/dict";
 import { profileHref } from "@/lib/profile/link";
@@ -44,12 +44,13 @@ export default async function CoursePage({ params }: PageProps<"/[lang]/courses/
   if (course.status !== "published" && !staff) notFound();
 
   const t = getDict(locale);
-  const [curriculum, numbers, reviews, enrollment, saved] = await Promise.all([
+  const [curriculum, numbers, reviews, enrollment, saved, teacher] = await Promise.all([
     getCurriculum(course.id),
     courseNumbers(course.id),
     listReviews(course.id, { viewerId: user?.id, staff }),
     user ? getEnrollment(user.id, course.id) : null,
     user ? isWishlisted(user.id, course.id) : false,
+    course.instructorId ? instructorStats(course.instructorId) : null,
   ]);
   const done = user && enrollment ? await completedLessonIds(user.id, course.id) : new Set<string>();
   const lessons = curriculum.flatMap((m) => m.lessons);
@@ -63,7 +64,7 @@ export default async function CoursePage({ params }: PageProps<"/[lang]/courses/
   const instructor = course.instructorName ?? row.instructor;
 
   const cta = (
-    <div className="flex flex-col gap-4 rounded-3xl border border-border bg-card p-5 shadow-soft">
+    <div id="course-cta" className="flex flex-col gap-4 rounded-3xl border border-border bg-card p-5 shadow-soft">
       <CourseCover title={course.title} coverKey={course.coverKey} seed={course.slug} className="aspect-[16/9] rounded-2xl" />
       {enrollment ? (
         <>
@@ -282,6 +283,46 @@ export default async function CoursePage({ params }: PageProps<"/[lang]/courses/
             </section>
           )}
 
+          {/* The instructor, as on course sites people know: who teaches, how much, and how it went. */}
+          {instructor && course.instructorId && teacher && (
+            <section className="rounded-3xl border border-border bg-card p-5 shadow-soft sm:p-6">
+              <h2 className="text-xl text-brand-deep">{t.courses.instructorTitle}</h2>
+              <div className="mt-4 flex items-center gap-4">
+                <UserAvatar name={instructor} image={row.instructorImage} className="size-16 text-xl" />
+                <div className="min-w-0">
+                  <Link href={profileHref(locale, { id: course.instructorId, username: row.instructorUsername })} className="text-lg font-bold hover:underline">
+                    {instructor}
+                  </Link>
+                  <ul className="mt-1 flex flex-wrap gap-x-4 gap-y-1 text-sm text-muted-foreground">
+                    {teacher.rating !== null && (
+                      <li className="inline-flex items-center gap-1">
+                        <Star className="size-4 fill-warning text-warning" /> {formatNumber(teacher.rating, locale)}
+                      </li>
+                    )}
+                    {teacher.reviews > 0 && (
+                      <li className="inline-flex items-center gap-1">
+                        <MessageSquareText className="size-4" /> {formatNumber(teacher.reviews, locale)} {t.courses.instructorReviews}
+                      </li>
+                    )}
+                    <li className="inline-flex items-center gap-1">
+                      <Users className="size-4" /> {formatNumber(teacher.students, locale)} {t.courses.instructorStudents}
+                    </li>
+                    <li className="inline-flex items-center gap-1">
+                      <BookOpen className="size-4" /> {formatNumber(teacher.courses, locale)} {t.courses.instructorCourses}
+                    </li>
+                  </ul>
+                </div>
+              </div>
+              {teacher.bio && <p className="mt-4 whitespace-pre-line text-[0.95rem] leading-relaxed text-foreground/85">{teacher.bio}</p>}
+              <Link
+                href={profileHref(locale, { id: course.instructorId, username: row.instructorUsername })}
+                className="mt-4 inline-flex min-h-10 items-center rounded-full border border-border px-4 text-sm font-semibold hover:bg-muted"
+              >
+                {t.courses.instructorProfile}
+              </Link>
+            </section>
+          )}
+
           <CourseReviews
             courseId={course.id}
             reviews={reviews.map((r) => ({
@@ -302,6 +343,23 @@ export default async function CoursePage({ params }: PageProps<"/[lang]/courses/
           <div className="lg:sticky lg:top-24">{cta}</div>
         </aside>
       </div>
+
+      {/* Phones: once the enrol card has scrolled away, the main action stays at hand above the tab bar. */}
+      <StickyEnrollBar
+        watch="course-cta"
+        title={course.title}
+        action={
+          enrollment
+            ? resume
+              ? { kind: "link", href: learn(resume), label: done.size === 0 ? t.courses.start : enrollment.completedAt ? t.courses.review : t.courses.continue }
+              : null
+            : user
+              ? first
+                ? { kind: "enroll", courseId: course.id, label: t.courses.enroll, busyLabel: t.courses.enrolling, firstLessonHref: learn(first.id), loginHref: href(locale, `/login?next=${encodeURIComponent(self)}`) }
+                : null
+              : { kind: "link", href: href(locale, `/login?next=${encodeURIComponent(self)}`), label: t.courses.enroll }
+        }
+      />
     </>
   );
 }
