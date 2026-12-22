@@ -12,6 +12,7 @@ import { search as siteSearch } from "@/lib/search";
 
 import { bestPassage, detectLang, isFollowUp, localiseLinks, meaningfulTerms, pick, smallTalk, stripPersonal, taka, type Lang } from "./agent-core";
 import { chatIntent, chatReply, vary } from "./chat";
+import { isRemark, keepTalking, talk } from "./talk";
 import { publishedHelp } from "./index";
 import { KB, type KbEntry } from "./kb";
 import { intentOf, normalize, search, terms, type HelpDoc } from "./search";
@@ -388,6 +389,13 @@ export async function agentReply(input: { message: string; history: AgentTurn[];
   if (st === "ok") return { lang, text: vary(T.ok, seed), suggestions: SUGGEST[lang].slice(0, 3), source: "smalltalk" };
   if (HUMAN.test(seed) || intentOf(message) === "contact") return { lang, text: T.handoff, handoff: true, suggestions: [], source: "handoff" };
   if (ci) return { lang, ...chatReply(ci, message, lang), source: "chat" };
+  // Everyday conversation (talk.ts): answers to Sathi's own questions, what the reader is doing,
+  // exams and results, festivals, questions about Sathi… read against Sathi's last message.
+  const lastAgent = [...history].reverse().find((h) => h.role === "agent")?.text ?? "";
+  const said = talk(message, lang, lastAgent);
+  if (said) return { lang, ...said, source: "chat" };
+  // A short remark, not a question: never answered with help articles or site cards.
+  const remark = isRemark(message);
 
   // 2. The reader's own account, then live site data.
   const acc = accountKind(message);
@@ -404,7 +412,7 @@ export async function agentReply(input: { message: string; history: AgentTurn[];
     if (joined.length && joined[0].score > (hits[0]?.score ?? 0)) hits = joined;
   }
   const top = hits[0];
-  if (top && top.score >= CONFIDENT) {
+  if (top && top.score >= CONFIDENT && !remark) {
     await log(lang, message, hits.length);
     const d = top.doc;
     const rest = hits.slice(1).filter((h) => h.score >= CONFIDENT / 2).map((h) => h.doc);
@@ -414,8 +422,8 @@ export async function agentReply(input: { message: string; history: AgentTurn[];
     return { lang, text: `${opener}${opener && body.startsWith("1.") ? "\n\n" : ""}${body}${link}`, suggestions: suggestionsFrom(lang, d, rest), source: d.kind };
   }
 
-  // 4. The site's own content on the topic.
-  const cards = await siteAnswer(message, lang);
+  // 4. The site's own content on the topic (for real questions and topics, not chat).
+  const cards = remark ? [] : await siteAnswer(message, lang);
   if (cards.length) {
     await log(lang, message, cards.length);
     return { lang, text: T.site, cards, suggestions: hits.slice(0, 2).map((h) => h.doc.title), source: "site" };
@@ -437,7 +445,6 @@ export async function agentReply(input: { message: string; history: AgentTurn[];
     return { lang, text: localiseLinks(chat, lang), suggestions: lang === "bn" ? ["আরও সহজ করে বলো", "একটা উদাহরণ দাও", "পড়ার টিপস"] : ["Explain it more simply", "Give an example", "Study tips"], source: "ai" };
   }
   await log(lang, message, 0);
+  if (remark) return { lang, ...keepTalking(lang, seed), source: "chat" };
   return { lang, text: T.unsure, handoff: true, suggestions: SUGGEST[lang].slice(0, 3), source: "fallback" };
 }
-
-export type { KbEntry };
