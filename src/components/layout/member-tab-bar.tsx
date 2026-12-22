@@ -57,7 +57,7 @@ export function MemberTabBar({ locale, labels }: { locale: string; labels: Label
   const mine = ready
     ? [HOME, ...prefs.tabs.map((k) => ({ key: k, to: TAB_DEST[k].to, icon: TAB_DEST[k].icon, match: TAB_DEST[k].match ?? ((p: string) => p === TAB_DEST[k].to) }))]
     : DEFAULT;
-  const profileOn = path.startsWith("/account") || path.startsWith("/u/");
+  const profileOn = path.startsWith("/dashboard/profile");
   const tabs: readonly { key: string; to: string; icon: typeof House; match: (p: string) => boolean }[] = user ? mine : DEFAULT;
   return (
     <>
@@ -86,7 +86,7 @@ export function MemberTabBar({ locale, labels }: { locale: string; labels: Label
           {user ? (
             <>
               <MessagesTab locale={locale === "en" ? "en" : "bn"} label={labels.messages} />
-              <Link href={href(locale === "en" ? "en" : "bn", "/account")} data-tour="tab-profile" aria-label={labels.profile} title={labels.profile} aria-current={profileOn ? "page" : undefined} className={cn("group relative flex items-center justify-center", profileOn ? "text-foreground" : "text-muted-foreground")}>
+              <Link href={href(locale === "en" ? "en" : "bn", "/dashboard/profile")} data-tour="tab-profile" aria-label={labels.profile} title={labels.profile} aria-current={profileOn ? "page" : undefined} className={cn("group relative flex items-center justify-center", profileOn ? "text-foreground" : "text-muted-foreground")}>
                 <TabIcon icon={ProfileIcon} on={profileOn} />
               </Link>
             </>

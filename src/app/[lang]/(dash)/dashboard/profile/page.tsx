@@ -1,0 +1,220 @@
+import type { Metadata } from "next";
+import { ArrowUpRight, BriefcaseBusiness, Building2, CalendarDays, Camera, CircleCheck, GraduationCap, MapPin, Pencil, Plus, Settings } from "lucide-react";
+import { notFound } from "next/navigation";
+
+import { ThreadCard } from "@/components/feed/thread-card";
+import { ProfileTabs } from "@/components/profile/profile-tabs";
+import { CommunityComposer } from "@/components/social/composer";
+import Link from "@/components/ui/link";
+import { UserAvatar } from "@/components/ui/user-avatar";
+import { requireUser, roleAtLeast } from "@/lib/auth/session";
+import { threadCardLabels } from "@/lib/feed/labels";
+import { memberPosts } from "@/lib/feed/mixed";
+import { formatDate, formatNumber, isLocale } from "@/lib/i18n/config";
+import { getDict } from "@/lib/i18n/dict";
+import { followList } from "@/lib/people/follows";
+import { periodLabel } from "@/lib/profile/experience-time";
+import { profileHref } from "@/lib/profile/link";
+import { myProfileOverview } from "@/lib/profile/mine";
+import { publicUrl } from "@/lib/storage/url";
+import { href } from "@/lib/utils";
+
+export const metadata: Metadata = { robots: { index: false } };
+
+/**
+ * The member's own profile, Facebook style: cover and photo (with camera buttons), name, bio,
+ * followers / following / posts, edit and public-view buttons, what's still missing, a composer, and
+ * tabs for posts, about, followers and following. Settings (account, security, data) stay on /account.
+ */
+export default async function MyProfilePage({ params }: PageProps<"/[lang]/dashboard/profile">) {
+  const { lang } = await params;
+  if (!isLocale(lang)) notFound();
+  const user = await requireUser(lang, `/${lang}/dashboard/profile`);
+  const t = getDict(lang);
+  const P = t.people;
+  const nf = (x: number) => formatNumber(x, lang);
+  const viewer = { id: user.id, staff: roleAtLeast(user.role, "teacher") };
+  const [o, posts, followers, following] = await Promise.all([
+    myProfileOverview(user.id),
+    memberPosts(user.id, viewer, lang, 20).catch(() => []),
+    followList(user.id, "followers").catch(() => []),
+    followList(user.id, "following").catch(() => []),
+  ]);
+  const profile = o.profile;
+  const avatar = publicUrl(profile?.avatarKey) ?? o.me?.image ?? user.image;
+  const cover = publicUrl(profile?.coverKey);
+  const publicLink = profileHref(lang, { id: user.id, username: o.me?.username });
+  const settings = href(lang, "/account");
+  const missing = (
+    [
+      [!avatar, P.addPhoto, "#profile"],
+      [!o.me?.username, P.addUsername, "#profile"],
+      [!profile?.bio, P.addBio, "#profile"],
+      [!profile?.institution, P.addInstitution, "#profile"],
+      [!profile?.district, P.addDistrict, "#profile"],
+      [!cover, P.addCover, "#cover"],
+      [o.experiences.length === 0, P.addExperience, "#experience"],
+    ] as [boolean, string, string][]
+  ).filter(([m]) => m);
+  const complete = Math.round(((7 - missing.length) / 7) * 100);
+
+  const sec = "bg-card px-4 py-5 sm:rounded-2xl sm:px-6 sm:shadow-soft";
+  const people = (list: typeof followers, empty: string) =>
+    list.length ? (
+      <ul className="flex flex-col divide-y divide-border">
+        {list.map((u) => (
+          <li key={u.id}>
+            <Link href={profileHref(lang, u)} className="flex items-center gap-3 py-3 hover:underline">
+              <UserAvatar name={u.name} image={u.image} className="size-11 rounded-full text-sm" />
+              <span className="min-w-0">
+                <span className="block truncate font-semibold">{u.name}</span>
+                {u.username && <span className="block truncate text-sm text-muted-foreground">@{u.username}</span>}
+              </span>
+            </Link>
+          </li>
+        ))}
+      </ul>
+    ) : (
+      <p className="text-sm text-muted-foreground">{empty}</p>
+    );
+
+  const about = (
+    <div className="flex flex-col gap-3 text-[15px]">
+      {profile?.bio && <p className="leading-relaxed">{profile.bio}</p>}
+      {profile?.institution && (
+        <p className="flex items-center gap-2.5">
+          <Building2 className="size-5 shrink-0 text-muted-foreground" /> {profile.institution}
+        </p>
+      )}
+      {profile?.district && (
+        <p className="flex items-center gap-2.5">
+          <MapPin className="size-5 shrink-0 text-muted-foreground" /> {profile.district}
+        </p>
+      )}
+      {o.me?.createdAt && (
+        <p className="flex items-center gap-2.5">
+          <CalendarDays className="size-5 shrink-0 text-muted-foreground" /> {P.joined.replace("{date}", formatDate(o.me.createdAt, lang))}
+        </p>
+      )}
+      {o.experiences.length > 0 && (
+        <ul className="mt-1 flex flex-col gap-3 border-t border-border pt-3">
+          {o.experiences.map((e) => (
+            <li key={e.id} className="flex gap-3">
+              <span className="grid size-10 shrink-0 place-items-center rounded-lg bg-muted text-muted-foreground">
+                {e.kind === "tutoring" ? <GraduationCap className="size-5" /> : <BriefcaseBusiness className="size-5" />}
+              </span>
+              <span className="min-w-0">
+                <span className="block font-semibold">{e.title}</span>
+                {e.org && <span className="block text-sm">{e.org}</span>}
+                <span className="block text-xs text-muted-foreground">{periodLabel(e.startsOn, e.endsOn, lang, t.profile.experience)}</span>
+              </span>
+            </li>
+          ))}
+        </ul>
+      )}
+      <Link href={`${settings}#about`} className="mt-1 inline-flex w-fit items-center gap-1.5 text-sm font-semibold text-muted-foreground hover:text-foreground">
+        <Pencil className="size-4" /> {P.editProfile}
+      </Link>
+    </div>
+  );
+
+  return (
+    <div className="mx-auto flex max-w-3xl flex-col gap-2 pb-8 sm:gap-4 sm:px-4 sm:pt-4">
+      <h1 className="sr-only">{t.dashboard.nav.profile}</h1>
+      {/* ── Cover, photo, name, numbers, actions. */}
+      <section className="overflow-hidden bg-card sm:rounded-2xl sm:shadow-soft">
+        <div className="relative h-28 bg-[color-mix(in_oklab,var(--foreground)_10%,var(--card))] sm:h-44">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          {cover && <img src={cover} alt="" className="size-full object-cover" />}
+          <Link href={`${settings}#cover`} aria-label={t.profile.cover.edit} title={t.profile.cover.edit} className="absolute bottom-3 right-3 inline-flex h-9 items-center gap-1.5 rounded-full bg-card/95 px-3 text-sm font-semibold shadow-soft hover:bg-card">
+            <Camera className="size-4" /> <span className="hidden sm:inline">{t.profile.cover.edit}</span>
+          </Link>
+        </div>
+        <div className="px-4 pb-5 sm:px-6">
+          <div className="-mt-14 flex items-end gap-3 sm:-mt-16">
+            <span className="relative z-10">
+              <UserAvatar name={user.name} image={avatar} className="size-28 rounded-full text-4xl ring-4 ring-card sm:size-36" />
+              <Link href={`${settings}#profile`} aria-label={P.addPhoto} title={P.addPhoto} className="absolute bottom-1 right-1 grid size-9 place-items-center rounded-full bg-muted ring-2 ring-card hover:bg-foreground/10">
+                <Camera className="size-4" />
+              </Link>
+            </span>
+          </div>
+          <h2 className="mt-3 text-2xl font-bold leading-tight sm:text-[1.75rem]">{user.name}</h2>
+          {o.me?.username && <p className="text-sm text-muted-foreground">@{o.me.username}</p>}
+          {profile?.bio && <p className="mt-1.5 line-clamp-3 text-[15px] leading-relaxed text-foreground/85">{profile.bio}</p>}
+          <p className="mt-2.5 flex flex-wrap gap-x-4 gap-y-1 text-[15px]">
+            <span>
+              <b>{nf(o.follows.followers)}</b> <span className="text-muted-foreground">{P.followers}</span>
+            </span>
+            <span>
+              <b>{nf(o.follows.following)}</b> <span className="text-muted-foreground">{P.followingCount}</span>
+            </span>
+            <span>
+              <b>{nf(o.posts)}</b> <span className="text-muted-foreground">{P.posts}</span>
+            </span>
+          </p>
+          <div className="mt-4 grid grid-cols-[1fr_1fr_auto] gap-2">
+            <Link href={`${settings}#profile`} className="inline-flex h-10 items-center justify-center gap-1.5 rounded-xl bg-primary px-3 text-sm font-semibold text-primary-foreground">
+              <Pencil className="size-4" /> {P.editProfile}
+            </Link>
+            <Link href={publicLink} className="inline-flex h-10 items-center justify-center gap-1.5 rounded-xl bg-muted px-3 text-sm font-semibold hover:bg-foreground/10">
+              <ArrowUpRight className="size-4" /> <span className="truncate">{P.viewPublic}</span>
+            </Link>
+            <Link href={settings} aria-label={P.settings} title={P.settings} className="grid size-10 place-items-center rounded-xl bg-muted hover:bg-foreground/10">
+              <Settings className="size-4" />
+            </Link>
+          </div>
+        </div>
+      </section>
+
+      {/* ── What's still missing (hidden once the profile is complete). */}
+      {missing.length > 0 && (
+        <section className={sec}>
+          <div className="flex items-center justify-between gap-3">
+            <h2 className="font-bold">{P.completeness.replace("{n}", nf(complete))}</h2>
+            <CircleCheck className="size-5 text-muted-foreground" />
+          </div>
+          <div className="mt-2 h-2 overflow-hidden rounded-full bg-foreground/10">
+            <div className="h-full rounded-full bg-foreground" style={{ width: `${complete}%` }} />
+          </div>
+          <p className="mt-3 text-sm text-muted-foreground">{P.missing}</p>
+          <div className="mt-2 flex flex-wrap gap-2">
+            {missing.map(([, label, at]) => (
+              <Link key={label} href={`${settings}${at}`} className="inline-flex h-8 items-center gap-1 rounded-full border border-border px-3 text-sm font-semibold hover:bg-muted">
+                <Plus className="size-3.5" /> {label}
+              </Link>
+            ))}
+          </div>
+        </section>
+      )}
+
+      {/* ── Write something (posts land on the profile and in the feed). */}
+      <CommunityComposer locale={lang} />
+
+      {/* ── Posts, about, followers, following. */}
+      <section className={sec}>
+        <ProfileTabs
+          tabs={[
+            {
+              key: "posts",
+              label: t.profile.tabPosts,
+              count: o.posts,
+              body: posts.length ? (
+                <div className="-mx-4 flex flex-col gap-2 sm:mx-0 sm:gap-3">
+                  {posts.map((x) => (
+                    <ThreadCard key={x.id} t={x} locale={lang} L={threadCardLabels(t)} community={t.community} noFollow />
+                  ))}
+                </div>
+              ) : (
+                <p className="text-sm text-muted-foreground">{t.feed.noPostsSelf}</p>
+              ),
+            },
+            { key: "about", label: P.about, count: 0, body: about },
+            { key: "followers", label: P.followersTab, count: o.follows.followers, body: people(followers, P.noFollowers) },
+            { key: "following", label: P.followingTab, count: o.follows.following, body: people(following, P.noFollowing) },
+          ]}
+        />
+      </section>
+    </div>
+  );
+}

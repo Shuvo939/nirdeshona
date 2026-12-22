@@ -2,6 +2,7 @@ import { AppMark } from "@/components/layout/brand";
 import { headerKit } from "@/components/layout/header";
 import { HeaderAccount } from "@/components/layout/header-account";
 
+import { MobileMenu } from "@/components/layout/mobile-menu";
 import { NavProgress } from "@/components/layout/nav-progress";
 import { SearchButton, SearchDialog } from "@/components/search/search-dialog";
 import { ThemeMenu } from "@/components/theme/theme";
@@ -15,10 +16,10 @@ import { DashTopLinks } from "./dash-top-links";
 /**
  * The dashboard's own header (not the main site's): the app icon (back to my home), "Dashboard",
  * search and the account. On laptops a short row of the main places; on phones a second row with
- * every dashboard page as a swipeable chip. Mobile first: 56px + 44px, nothing wraps at 360px.
+ * a dashboard button at the far right opens every dashboard page. Nothing wraps at 360px.
  */
 export async function DashHeader({ locale }: { locale: Locale }) {
-  const { t, searchLabels, quickLinks, accountLabels } = await headerKit(locale);
+  const { t, searchLabels, quickLinks, accountLabels, menuData } = await headerKit(locale);
   const D = t.dashboard;
   const S = t.dshell;
   const base = `/${locale}/dashboard`;
@@ -30,6 +31,10 @@ export async function DashHeader({ locale }: { locale: Locale }) {
       <NavProgress />
       <header className="sticky top-0 z-40 border-b border-border bg-background/90 backdrop-blur-md print:hidden supports-[backdrop-filter]:bg-background/80">
         <div className="mx-auto flex h-16 max-w-7xl items-center gap-2 px-3 sm:px-4 lg:h-[4.5rem]">
+          {/* The site menu on the left, as on every other page. */}
+          <div className="lg:hidden">
+            <MobileMenu {...menuData} />
+          </div>
           <Link href={href(locale, "/")} aria-label={S.mySpace} className="flex shrink-0 items-center rounded-xl transition active:scale-95">
             <AppMark priority className="size-9 lg:size-10" alt={t.brand} />
           </Link>
@@ -49,9 +54,9 @@ export async function DashHeader({ locale }: { locale: Locale }) {
             <SearchButton label={t.ui.search} />
             <ThemeMenu className="hidden lg:block" labels={{ theme: t.ui.theme, light: t.ui.light, dark: t.ui.dark, system: t.ui.system }} />
             <HeaderAccount locale={locale} labels={accountLabels} />
+            <DashboardMobileBar base={base} lang={locale} labels={{ ...D.nav, customize: t.custom.title }} groups={D.groups} allLabel={S.allPages} />
           </div>
         </div>
-        <DashboardMobileBar base={base} lang={locale} labels={{ ...D.nav, customize: t.custom.title }} groups={D.groups} allLabel={S.allPages} />
       </header>
       <SearchDialog locale={locale} labels={searchLabels} quick={quickLinks} />
     </>
