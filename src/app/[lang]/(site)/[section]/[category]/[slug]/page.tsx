@@ -12,7 +12,7 @@ import { PostReactions } from "@/components/community/post-reactions";
 import { SeriesBox } from "@/components/content/series-box";
 import { seriesParts } from "@/lib/content/series";
 import { PostToolbar } from "@/components/community/post-toolbar";
-import { ReadingProgress, Toc } from "@/components/content/article-tools";
+import { Toc } from "@/components/content/article-tools";
 import { ReadingSize } from "@/components/content/reading-size";
 import { SaveOffline } from "@/components/offline/save-offline";
 import { RichMarkdown } from "@/components/content/rich-markdown";
@@ -360,7 +360,6 @@ export default async function ArticlePage({ params }: PageProps<"/[lang]/[sectio
     <article>
       <ViewBeacon type="article" id={article.id} />
       {isBlog && <RecordRead id={article.id} cat={categorySlug} author={article.authorId} />}
-      <ReadingProgress targetId="article-body" />
       <div className="sm:rounded-3xl sm:border sm:border-border sm:bg-card sm:p-8 sm:pb-3 sm:shadow-soft">
         <header className="mb-6 sm:mb-8">
           <Crumbs items={crumbs} className="mb-4" />
@@ -410,8 +409,9 @@ export default async function ArticlePage({ params }: PageProps<"/[lang]/[sectio
             </p>
           )}
         </div>
-        <div className="mt-8 border-b border-border pb-1 sm:border-b-0 sm:pb-0">
+        <div className="-mx-4 mt-8 border-b border-border sm:mx-0 sm:border-b-0">
           <PostReactions
+            bleed
             articleId={article.id}
             initial={{ counts: reactions.counts, mine: null }}
             commentTotal={commentTotal}
@@ -423,30 +423,6 @@ export default async function ArticlePage({ params }: PageProps<"/[lang]/[sectio
           />
         </div>
 
-        {/* Medium-style: who wrote it, a follow button, and more of their writing — at the end, on every screen. */}
-        {article.authorId && authorName && authorHref && (
-          <section className="mt-6 border-t border-border pt-6 sm:pb-5">
-            <div className="flex items-start gap-4">
-              <Link href={authorHref} className="shrink-0">
-                <UserAvatar name={authorName} image={authorImage} className="size-14 text-lg" />
-              </Link>
-              <div className="min-w-0 flex-1">
-                <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">{t.people.writtenBy}</p>
-                <Link href={authorHref} className="text-lg font-bold hover:underline">
-                  {authorName}
-                </Link>
-                {authorBio && <p className="mt-1 line-clamp-3 text-sm leading-relaxed text-muted-foreground">{authorBio}</p>}
-                <FollowPerson className="mt-3" userId={article.authorId} locale={locale} loginHref={loginHref} labels={t.people} showCount />
-              </div>
-            </div>
-            {byAuthor.length > 0 && (
-              <div className="mt-5">
-                <h2 className="mb-1 text-sm font-semibold">{t.people.moreFrom.replace("{name}", authorName)}</h2>
-                {linkList(byAuthor, false)}
-              </div>
-            )}
-          </section>
-        )}
       </div>
 
       <AdSlot slot="article-end" className="mt-6" />
@@ -461,6 +437,57 @@ export default async function ArticlePage({ params }: PageProps<"/[lang]/[sectio
           labels={t.community}
         />
       </div>
+
+      {/* LinkedIn-style "about the author", after the conversation: who wrote it, follow, their profile, and more of their writing. */}
+      {article.authorId && authorName && authorHref && (
+        <section aria-label={t.people.writtenBy} className="-mx-4 mt-6 overflow-hidden bg-card shadow-soft sm:mx-0 sm:rounded-3xl">
+          <div aria-hidden className="h-16 bg-gradient-to-r from-foreground/[0.06] via-foreground/[0.03] to-foreground/[0.08] sm:h-20" />
+          <div className="px-4 pb-5 sm:px-6">
+            <div className="-mt-9 flex items-end justify-between gap-3 sm:-mt-11">
+              <Link href={authorHref} className="relative z-10 shrink-0 rounded-full ring-4 ring-card">
+                <UserAvatar name={authorName} image={authorImage} className="size-[4.5rem] text-xl sm:size-20" />
+              </Link>
+            </div>
+            <p className="mt-3 text-xs font-semibold text-muted-foreground">{t.people.writtenBy}</p>
+            <Link href={authorHref} className="text-xl font-bold leading-tight hover:underline">
+              {authorName}
+            </Link>
+            {authorBio && <p className="mt-1 line-clamp-3 text-[15px] leading-relaxed text-foreground/75">{authorBio}</p>}
+            <div className="mt-4 flex flex-wrap items-center gap-2">
+              <FollowPerson userId={article.authorId} locale={locale} loginHref={loginHref} labels={t.people} showCount />
+              <Link href={authorHref} className="inline-flex h-9 items-center rounded-full border border-border px-4 text-sm font-semibold transition hover:bg-muted">
+                {F.viewProfile}
+              </Link>
+            </div>
+          </div>
+          {byAuthor.length > 0 && (
+            <div className="border-t border-border px-4 py-4 sm:px-6">
+              <h2 className="mb-2 font-semibold">{t.people.moreFrom.replace("{name}", authorName)}</h2>
+              <ul className="flex flex-col divide-y divide-border">
+                {byAuthor.map((p) => {
+                  const pic = publicUrl(p.coverKey);
+                  return (
+                    <li key={p.id}>
+                      <Link href={postHref(locale, p)} className="group flex items-center gap-3 py-3">
+                        <span className="min-w-0 flex-1">
+                          <span className="line-clamp-2 text-[15px] font-semibold leading-snug group-hover:underline">{p.title}</span>
+                          <span className="mt-0.5 block text-xs text-muted-foreground">
+                            {n(p.views)} {F.views}
+                          </span>
+                        </span>
+                        {pic && (
+                          // eslint-disable-next-line @next/next/no-img-element
+                          <img src={pic} alt="" loading="lazy" className="h-14 w-20 shrink-0 rounded-lg object-cover" />
+                        )}
+                      </Link>
+                    </li>
+                  );
+                })}
+              </ul>
+            </div>
+          )}
+        </section>
+      )}
 
       {related.length > 0 && (
         <section className="mt-8">

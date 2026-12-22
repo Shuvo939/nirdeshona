@@ -145,13 +145,11 @@ export function ThreadCard({
   const [comments, setComments] = useState(openComments);
   const [confirm, setConfirm] = useState(false);
   const [gone, setGone] = useState(false);
-  const [expanded, setExpanded] = useState(false);
   const [busy, start] = useTransition();
   const self = useRef<HTMLElement>(null);
   const link = threadHref(locale, t);
   const kind = cardKind(t);
   const n = (v: number) => v.toLocaleString(locale === "en" ? "en-US" : "bn-BD");
-  const long = body.length > 600 || body.split("\n").length > 10;
 
   // Counted as viewed only when really read on screen (lib/attention.ts); never the author's own.
   useEffect(() => {
@@ -466,14 +464,10 @@ export function ThreadCard({
               <h3 className="text-[17px] font-bold leading-snug hover:underline">{t.title}</h3>
             </Link>
           )}
-          <div className={cn("break-words", t.kind === "question" ? "line-clamp-3 text-muted-foreground" : long && !expanded && "line-clamp-[10]")}>
+          {/* A post shows whole in the feed (questions keep a three-line preview and open on their page). */}
+          <div className={cn("break-words", t.kind === "question" && "line-clamp-3 text-muted-foreground")}>
             <Markdown className="prose-nd max-w-none text-[15.5px] leading-relaxed">{softBreaks(body)}</Markdown>
           </div>
-          {t.kind === "post" && long && !expanded && (
-            <button type="button" onClick={() => setExpanded(true)} className="mt-1 text-sm font-semibold text-muted-foreground hover:text-foreground">
-              {L.seeMore}
-            </button>
-          )}
         </div>
       )}
 
