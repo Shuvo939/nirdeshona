@@ -1,0 +1,1 @@
+ALTER TABLE "forum_votes" ADD COLUMN "reaction" text;

@@ -24,6 +24,9 @@ import {
   type ForumError,
 } from "@/lib/forum";
 import { setMembership } from "@/lib/forum/groups";
+import { setThreadReaction, threadReactionSummary } from "@/lib/forum/reactions";
+import { isReaction } from "@/lib/community/reaction-kinds";
+import type { ReactionSummary } from "@/lib/community/reactions";
 import { ANSWER_MIN, BODY_MAX, TITLE_MAX, TITLE_MIN } from "@/lib/forum/rules";
 import type { Locale } from "@/lib/i18n/config";
 
@@ -181,6 +184,28 @@ export async function followThread(threadId: string, locale: string): Promise<Re
   if (!u) return err("login", locale);
   if (!Id.safeParse(threadId).success) return err("invalid", locale);
   return { ok: true, value: await toggleFollow(u.id, threadId) };
+}
+
+/** React to a post or question (the six reactions); returns the live summary for the bar. */
+export async function reactThread(threadId: string, kind: string | null): Promise<{ error?: string; summary?: ReactionSummary }> {
+  const u = await me();
+  if (!u) return { error: "unauthorized" };
+  if (!Id.safeParse(threadId).success || (kind !== null && !isReaction(kind))) return { error: "invalid" };
+  if (await rateLimited("bulk", `vote:${u.id}`)) return { error: "rate" };
+  const r = await setThreadReaction(u.id, threadId, kind);
+  if (!r.ok) return { error: r.error };
+  return { summary: await threadReactionSummary(threadId, u.id) };
+}
+
+/** The live reactions, saved state and comment count of a post (read in the browser; pages are cached). */
+export async function threadCommunity(threadId: string): Promise<{ total: number; reactions: ReactionSummary } | null> {
+  if (!Id.safeParse(threadId).success) return null;
+  const u = await me();
+  const [reactions, [row]] = await Promise.all([
+    threadReactionSummary(threadId, u?.id ?? null),
+    db.select({ n: forumThreads.commentCount }).from(forumThreads).where(eq(forumThreads.id, threadId)),
+  ]);
+  return { total: row?.n ?? 0, reactions };
 }
 
 /** Save a post or question for later (or take it out of Saved). Returns the new state. */

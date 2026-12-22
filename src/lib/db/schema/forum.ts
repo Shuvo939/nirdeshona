@@ -125,6 +125,8 @@ export const forumVotes = pgTable(
     targetType: text().notNull(), // thread | answer
     targetId: uuid().notNull(),
     value: smallint().notNull(),
+    /** For a like on a post or question: which reaction (like, love, helpful…); null = like. */
+    reaction: text(),
     createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
   },
   (t) => [primaryKey({ columns: [t.userId, t.targetType, t.targetId] }), index().on(t.targetType, t.targetId)],
