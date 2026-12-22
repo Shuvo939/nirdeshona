@@ -173,7 +173,8 @@ export function ThreadCard({
 
   const toggleLike = () => {
     if (needLogin()) return;
-    if (t.mine) return toast(L.likeOwn);
+    // Own posts can be liked too (no points for it); own questions are voted on by others only.
+    if (t.mine && t.kind !== "post") return toast(L.likeOwn);
     const next = !like.on;
     const before = like;
     setLike({ on: next, n: like.n + (next ? 1 : -1) });
@@ -314,7 +315,7 @@ export function ThreadCard({
       <>
         <span className="relative shrink-0">
           <UserAvatar name={t.author?.name ?? "?"} image={t.author?.image ?? null} className="size-11 text-sm" />
-          <span className="absolute -bottom-1 -right-1 grid size-5 place-items-center rounded-full bg-[color:var(--kind-question)] text-white ring-2 ring-card">
+          <span className="absolute -bottom-1 -right-1 grid size-5 place-items-center rounded-full bg-[color:var(--kind-question)] text-background ring-2 ring-card">
             <MessageCircleQuestion className="size-3" />
           </span>
         </span>
@@ -553,7 +554,7 @@ export function ThreadCard({
         </div>
       )}
 
-      <Overlay open={likersOpen} onClose={() => setLikersOpen(false)} side="center" title={L.likedBy} closeLabel={L.close} z={95}>
+      <Overlay open={likersOpen} onClose={() => setLikersOpen(false)} side="center" bodyClassName="p-4 sm:p-5" title={L.likedBy} closeLabel={L.close} z={95}>
         {likers === null ? (
           <div className="flex justify-center py-6">
             <Loader2 className="size-5 animate-spin text-muted-foreground" />
@@ -575,7 +576,7 @@ export function ThreadCard({
         )}
       </Overlay>
 
-      <Overlay open={confirm} onClose={() => setConfirm(false)} side="center" title={L.deleteTitle} closeLabel={L.cancel} z={95}>
+      <Overlay open={confirm} onClose={() => setConfirm(false)} side="center" bodyClassName="p-4 sm:p-5" title={L.deleteTitle} closeLabel={L.cancel} z={95}>
         <p className="text-[15px] text-muted-foreground">{L.deleteText}</p>
         <div className="mt-5 flex justify-end gap-2">
           <button type="button" onClick={() => setConfirm(false)} className="h-10 rounded-full border border-border px-4 text-sm font-semibold">

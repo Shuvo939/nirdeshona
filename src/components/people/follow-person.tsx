@@ -3,17 +3,20 @@
 import { Check, Loader2, Plus, UserPlus } from "lucide-react";
 import { useEffect, useState, useTransition } from "react";
 
-import { followState, followUser } from "@/app/actions/people";
+import { followState } from "@/app/actions/people";
 import { useAccount } from "@/components/account/account-provider";
 import { openLogin } from "@/components/auth/login-dialog";
 import { formatNumber } from "@/lib/i18n/config";
 import { cn } from "@/lib/utils";
 
+import { follow, useFollowerCount, useFollowing } from "./following-store";
+
 export type FollowLabels = { follow: string; following: string; followers: string };
 
 /**
- * Follow a person (article author, profile, instructor). The state is read in the browser, so it works on
- * cached pages; guests are asked to log in. Hidden on your own name. `showCount` adds "N followers".
+ * Follow a person (article author, profile, instructor, people lists). Every button and count on the
+ * page shares one state (following-store), so they all change together; guests are asked to log in.
+ * Hidden on your own name. `showCount` adds "N followers".
  */
 export function FollowPerson({
   userId,
@@ -37,36 +40,36 @@ export function FollowPerson({
   block?: boolean;
 }) {
   const { user, status } = useAccount();
-  const [state, setState] = useState<{ following: boolean; followers: number; me: boolean } | null>(null);
+  const set = useFollowing(user?.id);
+  const [base, setBase] = useState<number | null>(null);
   const [pending, start] = useTransition();
 
+  // The follower count, once (the page may be cached for everyone).
   useEffect(() => {
-    if (status === "loading") return;
+    if (!showCount || status === "loading") return;
     let alive = true;
     followState(userId)
-      .then((s) => alive && setState(s))
+      .then((s) => alive && setBase(s.followers))
       .catch(() => {});
     return () => {
       alive = false;
     };
-  }, [userId, status, user?.id]);
+  }, [userId, status, showCount]);
 
-  if (state?.me || (user && user.id === userId)) return showCount && state ? <Count n={state.followers} locale={locale} label={labels.followers} /> : null;
-  const on = !!state?.following;
+  const count = useFollowerCount(userId, base ?? 0);
+  if (user && user.id === userId) return showCount && base !== null ? <Count n={count} locale={locale} label={labels.followers} /> : null;
+  const on = !!set?.has(userId);
+  const ready = !user ? status !== "loading" : !!set;
   return (
     <div className={cn("flex flex-wrap items-center gap-3", block && "w-full", className)}>
       <button
         type="button"
         aria-pressed={on}
-        disabled={pending || !state}
+        disabled={pending || !ready}
         onClick={() => {
           if (!user) return openLogin(loginHref);
-          const was = state;
-          setState((s) => (s ? { ...s, following: !on, followers: Math.max(0, s.followers + (on ? -1 : 1)) } : s));
           start(async () => {
-            const r = await followUser(userId).catch(() => ({ ok: false as const }));
-            if ("login" in r && r.login) return openLogin(loginHref);
-            if (!r.ok) setState(was);
+            await follow(userId);
           });
         }}
         className={cn(
@@ -82,14 +85,20 @@ export function FollowPerson({
         {pending ? <Loader2 className="size-4 animate-spin" /> : on ? <Check className="size-4" /> : variant === "outline" ? <Plus className="size-4" /> : <UserPlus className="size-4" />}
         {on ? labels.following : labels.follow}
       </button>
-      {showCount && state && <Count n={state.followers} locale={locale} label={labels.followers} />}
+      {showCount && base !== null && <Count n={count} locale={locale} label={labels.followers} />}
     </div>
   );
 }
 
-function Count({ n, locale, label }: { n: number; locale: string; label: string }) {
+/** "N followers" for a person, moving with every Follow button on the page (server gives the start). */
+export function FollowerCount({ userId, initial, locale, label, className }: { userId: string; initial: number; locale: string; label: string; className?: string }) {
+  const n = useFollowerCount(userId, initial);
+  return <Count n={n} locale={locale} label={label} className={className} />;
+}
+
+function Count({ n, locale, label, className }: { n: number; locale: string; label: string; className?: string }) {
   return (
-    <span className="text-sm text-muted-foreground">
+    <span className={cn("text-sm text-muted-foreground", className)}>
       <b className="font-semibold text-foreground">{formatNumber(n, locale === "en" ? "en" : "bn")}</b> {label}
     </span>
   );

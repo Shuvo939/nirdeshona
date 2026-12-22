@@ -112,6 +112,32 @@ export async function setAvatar(mediaId: string | null): Promise<ActionState> {
   return { ok: true };
 }
 
+/** Link an uploaded cover picture to the profile (or remove it); the old file is deleted. */
+export async function setCover(mediaId: string | null): Promise<ActionState> {
+  const user = await actionUser();
+  let key: string | null = null;
+  if (mediaId) {
+    const [m] = await db
+      .select({ key: media.key })
+      .from(media)
+      .where(and(eq(media.id, mediaId), eq(media.uploadedBy, user.id)));
+    if (!m || !m.key.startsWith("covers/")) return { error: "invalid" };
+    key = m.key;
+  }
+  const [old] = await db.select({ coverKey: profiles.coverKey }).from(profiles).where(eq(profiles.userId, user.id));
+  await db
+    .insert(profiles)
+    .values({ userId: user.id, coverKey: key })
+    .onConflictDoUpdate({ target: profiles.userId, set: { coverKey: key, updatedAt: new Date() } });
+  if (old?.coverKey && old.coverKey !== key) {
+    await deleteObject("public", old.coverKey).catch(() => {});
+    await db.delete(media).where(eq(media.key, old.coverKey));
+  }
+  revalidatePath("/[lang]/u/[slug]", "page");
+  revalidatePath("/[lang]/account", "page");
+  return { ok: true };
+}
+
 /* ---------------------------------------------------------------- security */
 
 export async function signOutDevice(sessionId: string): Promise<ActionState> {
