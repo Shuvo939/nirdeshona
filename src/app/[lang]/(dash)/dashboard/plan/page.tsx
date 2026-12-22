@@ -36,25 +36,25 @@ export default async function MyPlanPage({ params }: PageProps<"/[lang]/dashboar
     <>
       <PageHero title={L.title} text={L.text} crumbs={[{ label: t.nav.dashboard, href: href(lang, "/dashboard") }, { label: L.title }]} compact />
       <div className="mx-auto flex max-w-5xl flex-col gap-5 px-4 pb-8">
-        <section className="hero-pattern overflow-hidden rounded-3xl p-5 text-white sm:p-6" data-plan-hero>
+        <section className="overflow-hidden rounded-3xl bg-card shadow-soft p-5 text-foreground sm:p-6" data-plan-hero>
           <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
             <div className="min-w-0">
-              <p className="text-sm text-white/70">{L.current}</p>
+              <p className="text-sm text-muted-foreground">{L.current}</p>
               <div className="mt-1 flex flex-wrap items-center gap-2">
                 <Gem className="size-6" />
                 <h2 className="font-display text-3xl font-bold">{name}</h2>
-                {tag && <span className="rounded-full bg-white/15 px-2.5 py-0.5 text-xs font-semibold">{tag}</span>}
+                {tag && <span className="rounded-full bg-muted px-2.5 py-0.5 text-xs font-semibold">{tag}</span>}
               </div>
-              <p className="mt-2 text-sm text-white/75">
+              <p className="mt-2 text-sm text-muted-foreground">
                 {sub?.endsAt ? L.until.replace("{d}", formatDate(sub.endsAt, lang)) : sub ? L.noEnd : ((bn ? plan?.descriptionBn : plan?.descriptionEn) ?? "")}
               </p>
             </div>
-            <Link href={href(lang, "/pricing")} className="inline-flex h-11 shrink-0 items-center justify-center gap-2 rounded-full bg-white px-5 text-sm font-semibold text-black">
+            <Link href={href(lang, "/pricing")} className="inline-flex h-11 shrink-0 items-center justify-center gap-2 rounded-full bg-primary px-5 text-sm font-semibold text-primary-foreground">
               <Sparkles className="size-4" /> {L.seeAll} <ArrowRight className="size-4" />
             </Link>
           </div>
           {flags.length > 0 && (
-            <ul className="mt-4 flex flex-wrap gap-2 border-t border-white/10 pt-4" aria-label={L.inPlan}>
+            <ul className="mt-4 flex flex-wrap gap-2 border-t border-border pt-4" aria-label={L.inPlan}>
               {flags.map((r) => {
                 const on = r.limit === null || r.limit > 0 || r.credits > 0;
                 const f = FEATURES[r.feature];
@@ -62,7 +62,7 @@ export default async function MyPlanPage({ params }: PageProps<"/[lang]/dashboar
                   <li
                     key={r.feature}
                     data-flag={r.feature}
-                    className={cn("inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold", on ? "bg-white/15" : "bg-white/5 text-white/60")}
+                    className={cn("inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold", on ? "bg-muted" : "bg-muted text-muted-foreground")}
                   >
                     {on ? <Check className="size-3.5" /> : <X className="size-3.5" />}
                     {bn ? f.bn : f.en}
