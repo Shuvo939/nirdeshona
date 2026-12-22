@@ -180,6 +180,8 @@ const bn = {
     forMe: "আমার জন্য",
     browse: {
       pickTitle: "কোন পরীক্ষার প্রস্তুতি নিচ্ছেন?",
+      latest: "নতুন পরীক্ষা",
+      latestText: "সম্প্রতি যোগ হওয়া পরীক্ষাগুলো — যেকোনোটা এখনই দিতে পারেন।",
       pickText: "আপনার শ্রেণি বা লক্ষ্য বেছে নিন — শুধু সেই পরীক্ষাগুলোই দেখাব।",
       setupHint: "সেটআপে শ্রেণি দিলে এই পাতা সরাসরি আপনার পরীক্ষায় খুলবে।",
       setup: "শ্রেণি সেট করুন",
@@ -3791,6 +3793,8 @@ const en: Dict = {
     forMe: "For me",
     browse: {
       pickTitle: "What are you preparing for?",
+      latest: "New exams",
+      latestText: "Recently added exams — take any of them now.",
       pickText: "Pick your class or goal — we'll show only those exams.",
       setupHint: "Set your class in setup and this page opens straight to your exams.",
       setup: "Set your class",

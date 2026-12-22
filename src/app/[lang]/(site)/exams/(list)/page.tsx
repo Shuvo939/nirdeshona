@@ -26,8 +26,8 @@ const UUID = /^[0-9a-f-]{36}$/;
 
 /*
  * /exams has two states.
- * - Nothing chosen: a level chooser built from the facet counts only — the exam list itself is not
- *   queried. Members whose setup names a class are sent to it (src/proxy.ts, or ExamAutoPick the
+ * - Nothing chosen: a level chooser built from the facet counts, and the six newest exams under it
+ *   (so the page is never empty). Members whose setup names a class are sent to it (src/proxy.ts, or ExamAutoPick the
  *   first time), so most people never see this state.
  * - A level, search, mode or ?all=1: the filtered list.
  * `level` takes a slug (what the chooser links to) or a level id (older links).
@@ -89,7 +89,7 @@ export default async function ExamsPage({ params, searchParams }: PageProps<"/[l
         mode,
         q,
       })
-    : [];
+    : await listOpenExams(locale, { newest: true, limit: 6 });
 
   // Class 9 to HSC and admission: the group narrows subjects (a humanities student doesn't see physics).
   const grouped = !!active && (GROUP_LEVELS.test(active.slug) || active.slug.startsWith("admission"));
@@ -169,6 +169,21 @@ export default async function ExamsPage({ params, searchParams }: PageProps<"/[l
                 </Link>
               </span>
             </div>
+            {items.length > 0 && (
+              <section aria-labelledby="latest-title" className="mt-4 flex flex-col gap-3">
+                <div>
+                  <h2 id="latest-title" className="text-lg font-bold">
+                    {B.latest}
+                  </h2>
+                  <p className="text-sm text-muted-foreground">{B.latestText}</p>
+                </div>
+                <div className="grid gap-3 sm:grid-cols-2 sm:gap-5 lg:grid-cols-3">
+                  {items.map((item) => (
+                    <ExamCard key={item.exam.id} item={item} locale={locale} headingLevel="h3" />
+                  ))}
+                </div>
+              </section>
+            )}
           </section>
         ) : (
           <>

@@ -17,7 +17,7 @@ import { SathiLink } from "./sathi-link";
 export function DashFooter({ locale }: { locale: Locale }) {
   const t = getDict(locale);
   const S = t.dshell;
-  const row = "flex items-center gap-2.5 rounded-2xl px-3 py-2.5 text-sm font-semibold transition hover:bg-muted";
+  const row = "flex items-center gap-2.5 rounded-2xl px-3 py-2.5 text-left text-sm font-semibold leading-snug transition hover:bg-muted";
   return (
     <footer className="mt-10 border-t border-border bg-card print:hidden">
       <div className="mx-auto flex max-w-5xl flex-col gap-6 px-4 py-6 sm:py-8">
@@ -30,7 +30,7 @@ export function DashFooter({ locale }: { locale: Locale }) {
             <Settings className="size-4 shrink-0" /> {S.settings}
           </Link>
           <Link href={href(locale, "/dashboard/notifications/settings")} className={row}>
-            <Bell className="size-4 shrink-0" /> <span className="truncate">{S.notifySettings}</span>
+            <Bell className="size-4 shrink-0" /> <span className="leading-snug">{S.notifySettings}</span>
           </Link>
           <Link href={href(locale, "/help")} className={row}>
             <LifeBuoy className="size-4 shrink-0" /> {S.help}
