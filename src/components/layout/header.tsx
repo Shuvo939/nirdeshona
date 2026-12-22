@@ -16,6 +16,7 @@ import { CreateMenu } from "@/components/social/create-menu";
 import { HeaderAccount } from "./header-account";
 import { LangSwitch } from "./lang-switch";
 import { MemberTabBar } from "./member-tab-bar";
+import { TutorSubnav } from "@/components/tutors/tutor-subnav";
 import { MobileMenu, type DrawerSection, type MobileMenuData } from "./mobile-menu";
 import { NavProgress } from "./nav-progress";
 
@@ -266,6 +267,8 @@ export async function Header({ locale }: { locale: Locale }) {
             <HeaderAccount locale={locale} labels={accountLabels} />
           </div>
         </div>
+        {/* The tutor section's own tabs (only on tutor and tuition pages). */}
+        <TutorSubnav locale={locale} labels={{ title: t.tutors.title, find: t.tutors.findTutors, tuition: t.tuition.title, post: t.tuition.post, mine: t.tuition.mine, join: t.tutors.become }} />
       </header>
       <SearchDialog locale={locale} labels={searchLabels} quick={quickLinks} />
       <AskDialog locale={locale} L={t.qa} loginLabel={t.nav.login} />

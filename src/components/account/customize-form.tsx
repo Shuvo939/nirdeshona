@@ -1,27 +1,13 @@
 "use client";
 
-import { ArrowDown, ArrowUp, Check, Eye, EyeOff, House, MessageCircle, Monitor, Moon, RotateCcw, Sun, UserRoundPen } from "lucide-react";
+import { Check, House, MessageCircle, Monitor, Moon, RotateCcw, Sun, UserRoundPen } from "lucide-react";
 import { useState, type ReactNode } from "react";
 
 import { resetPrefs } from "@/app/actions/prefs";
 import { useTheme, type ThemeChoice, type ThemeLabels } from "@/components/theme/theme";
 import Link from "@/components/ui/link";
 import type { Dict } from "@/lib/i18n/dict";
-import {
-  arrange,
-  DASH_BLOCKS,
-  DEFAULT_DASH,
-  SATHI_MODES,
-  SHORTCUT_KEYS,
-  SHORTCUT_MAX,
-  START_PAGES,
-  TAB_KEYS,
-  TEXT_SIZES,
-  type DashBlock,
-  type HomeBlock,
-  type Prefs,
-  type TabKey,
-} from "@/lib/prefs/defs";
+import { SATHI_MODES, SHORTCUT_KEYS, SHORTCUT_MAX, TAB_KEYS, TEXT_SIZES, type HomeBlock, type Prefs, type TabKey } from "@/lib/prefs/defs";
 import { cn } from "@/lib/utils";
 
 import { SHORTCUT_DEST, TAB_DEST } from "./catalog";
@@ -39,8 +25,6 @@ export function CustomizeForm({
   t,
   theme: themeLabels,
   initial,
-  homeDefaults,
-  teacher,
   editHref,
   study,
   labels,
@@ -86,9 +70,6 @@ export function CustomizeForm({
     void change({ shortcuts: on ? p.shortcuts.filter((x) => x !== k) : [...p.shortcuts, k] });
   }
 
-  const homeBlocks = homeDefaults.filter((b) => teacher || b !== "teacher");
-  const dashBlocks = DEFAULT_DASH.filter((b) => (DASH_BLOCKS as readonly string[]).includes(b));
-
   return (
     <div className="flex flex-col gap-4 pb-6 sm:gap-5">
       {/* Saved note: small, at the bottom, above the tab bar. */}
@@ -118,8 +99,6 @@ export function CustomizeForm({
           [
             ["tabs", t.jump.tabs],
             ["shortcuts", t.jump.shortcuts],
-            ["home", t.jump.home],
-            ["dash", t.jump.dash],
             ["display", t.jump.display],
             ["helpers", t.jump.helpers],
           ] as const
@@ -193,14 +172,6 @@ export function CustomizeForm({
         </div>
       </Card>
 
-      {/* Home and dashboard layout */}
-      <Card id="home" title={t.homeTitle} text={t.homeText}>
-        <Arranger<HomeBlock> all={homeBlocks} value={p.home} labels={t} onChange={(home) => void change({ home })} />
-      </Card>
-      <Card id="dash" title={t.dashTitle} text={t.dashText}>
-        <Arranger<DashBlock> all={dashBlocks} value={p.dash} labels={t} onChange={(dash) => void change({ dash })} />
-      </Card>
-
       {/* Display */}
       <Card id="display" title={t.displayTitle} text={t.displayText}>
         <Row label={t.textSize}>
@@ -209,7 +180,7 @@ export function CustomizeForm({
         <Row label={t.motion}>
           <Segmented value={p.motion} options={(["auto", "reduce"] as const).map((v) => ({ v, label: t.motions[v] }))} onChange={(motion) => void change({ motion })} />
         </Row>
-        <Row label={t.theme}>
+        <Row label={t.theme} last>
           <Segmented<ThemeChoice>
             value={choice}
             options={[
@@ -219,15 +190,6 @@ export function CustomizeForm({
             ]}
             onChange={setTheme}
           />
-        </Row>
-        <Row label={t.startTitle} last>
-          <div className="flex flex-wrap gap-1.5">
-            {START_PAGES.map((v) => (
-              <button key={v} type="button" aria-pressed={p.startPage === v} onClick={() => void change({ startPage: v })} className={chip(p.startPage === v)}>
-                {t.starts[v]}
-              </button>
-            ))}
-          </div>
         </Row>
       </Card>
 
@@ -320,38 +282,3 @@ function PreviewTab({ icon, label, fixed }: { icon: ReactNode; label: string; fi
   );
 }
 
-/** Order (up / down) and show/hide for a list of blocks. */
-function Arranger<B extends string>({ all, value, labels: t, onChange }: { all: B[]; value: { order: B[]; hidden: B[] }; labels: T; onChange: (v: { order: B[]; hidden: B[] }) => void }) {
-  // Everything in its current place, hidden ones included (they keep their spot).
-  const order = arrange(all, { order: value.order, hidden: [] });
-  const move = (i: number, d: -1 | 1) => {
-    const next = [...order];
-    const j = i + d;
-    if (j < 0 || j >= next.length) return;
-    [next[i], next[j]] = [next[j]!, next[i]!];
-    onChange({ order: next, hidden: value.hidden });
-  };
-  const flip = (b: B) => onChange({ order, hidden: value.hidden.includes(b) ? value.hidden.filter((x) => x !== b) : [...value.hidden, b] });
-  return (
-    <ol className="flex flex-col gap-1.5">
-      {order.map((b, i) => {
-        const off = value.hidden.includes(b);
-        return (
-          <li key={b} className={cn("flex items-center gap-1 rounded-2xl bg-muted/60 py-1 pl-3.5 pr-1 transition", off && "opacity-55")}>
-            <span className="w-5 shrink-0 text-xs font-bold tabular-nums text-muted-foreground">{i + 1}</span>
-            <span className={cn("min-w-0 flex-1 truncate text-[15px] font-medium", off && "line-through")}>{t.blocks[b as keyof T["blocks"]]}</span>
-            <button type="button" onClick={() => move(i, -1)} disabled={i === 0} aria-label={t.up} className="grid size-10 place-items-center rounded-xl transition hover:bg-card disabled:opacity-30">
-              <ArrowUp className="size-4" />
-            </button>
-            <button type="button" onClick={() => move(i, 1)} disabled={i === order.length - 1} aria-label={t.down} className="grid size-10 place-items-center rounded-xl transition hover:bg-card disabled:opacity-30">
-              <ArrowDown className="size-4" />
-            </button>
-            <button type="button" onClick={() => flip(b)} aria-label={off ? t.show : t.hide} aria-pressed={!off} className="grid size-10 place-items-center rounded-xl transition hover:bg-card">
-              {off ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
-            </button>
-          </li>
-        );
-      })}
-    </ol>
-  );
-}

@@ -12,8 +12,8 @@ const navItem = "flex items-center gap-3 rounded-xl px-2.5 py-2 text-[15px] font
 
 /**
  * Ni Tutor pages share the blog's three columns: the Ni Tutor menu (with `left`, e.g. filters, below
- * it) on the left, the page in the middle, `right` on wide screens. No page header; phones get the
- * menu as a row of chips above the page.
+ * it) on the left, the page in the middle, `right` on wide screens. The section's tabs are in the
+ * site header (components/tutors/tutor-subnav.tsx), on phones and computers.
  */
 export function TutorFrame({ locale, active, left, right, children }: { locale: Locale; active: TutorArea; left?: ReactNode; right?: ReactNode; children: ReactNode }) {
   const t = getDict(locale);
@@ -29,7 +29,7 @@ export function TutorFrame({ locale, active, left, right, children }: { locale: 
   return (
     <div
       className={cn(
-        "feed-canvas mx-auto grid max-w-7xl items-start gap-6 px-4 pb-24 pt-4 sm:pt-6 md:pb-10 lg:grid-cols-[15.5rem_minmax(0,1fr)]",
+        "feed-canvas mx-auto grid max-w-7xl items-start gap-6 px-4 pb-6 pt-4 sm:pt-6 md:pb-10 lg:grid-cols-[15.5rem_minmax(0,1fr)]",
         right && "xl:grid-cols-[15.5rem_minmax(0,1fr)_19rem]",
       )}
     >
@@ -56,24 +56,6 @@ export function TutorFrame({ locale, active, left, right, children }: { locale: 
       </aside>
 
       <div className="mx-auto flex w-full min-w-0 max-w-3xl flex-col gap-4">
-        <nav className="-mx-4 flex gap-2 overflow-x-auto pl-4 pr-7 pb-1 [mask-image:linear-gradient(90deg,#000_calc(100%-24px),transparent)] [scrollbar-width:none] lg:hidden" aria-label={t.tutors.title}>
-          {items
-            .filter((it) => it.key !== "join")
-            .map((it) => (
-              <Link
-                key={it.key}
-                href={href(locale, it.href)}
-                aria-current={active === it.key ? "page" : undefined}
-                className={cn(
-                  "inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full px-3.5 text-sm font-semibold transition",
-                  active === it.key ? "bg-foreground text-background" : "bg-card text-foreground shadow-soft hover:bg-muted",
-                )}
-              >
-                <it.icon className="size-4" />
-                {it.label}
-              </Link>
-            ))}
-        </nav>
         {children}
       </div>
 

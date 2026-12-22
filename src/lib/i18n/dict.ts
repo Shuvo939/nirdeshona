@@ -1796,6 +1796,7 @@ const bn = {
     community: "কমিউনিটিতে নতুন প্রশ্ন", communityAll: "প্রশ্নোত্তরে যান", live: "লাইভ ও আসন্ন পরীক্ষা", noLive: "এখন কোনো লাইভ পরীক্ষা নেই।",
     tools: "দরকারি টুল", interests: "আপনার আগ্রহ", edit: "বদলান", publicHome: "নির্দেশনার সাধারণ হোমপেজ",
     teacher: "শিক্ষকের কাজ", tAddQ: "প্রশ্ন যোগ করুন", tNewExam: "পরীক্ষা তৈরি", tReview: "উত্তর মূল্যায়ন", tCourses: "আমার কোর্স",
+    explore: "সব সেকশন", exploreMore: "আরও সেকশন", exploreLess: "কম দেখান",
     nav: { home: "হোম", dashboard: "ড্যাশবোর্ড", exams: "পরীক্ষা", review: "রিভিশন", courses: "আমার কোর্স", results: "ফলাফল", saved: "সংরক্ষিত", feed: "কমিউনিটি", qa: "প্রশ্নোত্তর", tools: "টুলস", menu: "মেনু" },
   },
   tools: {
@@ -5404,6 +5405,7 @@ const en: Dict = {
     community: "New in the community", communityAll: "Go to Q&A", live: "Live and upcoming exams", noLive: "No live exams right now.",
     tools: "Handy tools", interests: "Your interests", edit: "Change", publicHome: "Nirdeshona's public home page",
     teacher: "Teaching", tAddQ: "Add questions", tNewExam: "Create an exam", tReview: "Mark answers", tCourses: "My courses",
+    explore: "Everything", exploreMore: "More sections", exploreLess: "Show less",
     nav: { home: "Home", dashboard: "Dashboard", exams: "Exams", review: "Revision", courses: "My courses", results: "Results", saved: "Saved", feed: "Community", qa: "Q&A", tools: "Tools", menu: "Menu" },
   },
   tools: {
