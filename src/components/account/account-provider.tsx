@@ -26,13 +26,39 @@ export type Me = {
   live?: string | null;
 };
 
-type State = { status: "loading" | "ready"; user: Me | null };
+/** `cached`: the user shown is the last answer kept in this browser, until /api/me confirms it. */
+type State = { status: "loading" | "ready"; user: Me | null; cached?: boolean };
 type Ctx = State & { refresh: () => Promise<void> };
 
 const AccountContext = createContext<Ctx>({ status: "ready", user: null, refresh: async () => {} });
 
 function hinted(): boolean {
   return document.cookie.split("; ").some((c) => c.startsWith(`${ACCOUNT_HINT_COOKIE}=`));
+}
+
+/*
+ * The last /api/me answer, kept in this browser so a reload paints the member's header (avatar,
+ * tabs, buttons) at once instead of after the request. Only what the header shows; never the live
+ * ticket or the e-mail. Dropped when the hint cookie is gone or /api/me says nobody is signed in.
+ */
+const ME_CACHE = "nd.me";
+
+function readCachedMe(): Me | null {
+  try {
+    const raw = localStorage.getItem(ME_CACHE);
+    // Counts are left at 0 until /api/me answers: an old badge would be wrong.
+    return raw ? ({ ...(JSON.parse(raw) as Me), live: null, unread: 0, dm: 0 } as Me) : null;
+  } catch {
+    return null;
+  }
+}
+
+function keepMe(user: Me | null) {
+  try {
+    if (!user) return localStorage.removeItem(ME_CACHE);
+    const { id, name, username, image, role, teacher, staff, roles, needsCode, actualRole } = user;
+    localStorage.setItem(ME_CACHE, JSON.stringify({ id, name, username, image, role, teacher, staff, roles, needsCode, actualRole }));
+  } catch {}
 }
 
 async function fetchMe(): Promise<Me | null> {
@@ -55,15 +81,23 @@ export function AccountProvider({ children }: { children: React.ReactNode }) {
 
   const refresh = useCallback(async () => {
     const user = await fetchMe();
+    keepMe(user);
     setState({ status: "ready", user });
   }, []);
 
   useEffect(() => {
     let alive = true;
     if (!hinted()) {
+      keepMe(null);
       queueMicrotask(() => alive && setState({ status: "ready", user: null }));
     } else {
-      fetchMe().then((user) => alive && setState({ status: "ready", user }));
+      const cached = readCachedMe();
+      if (cached) queueMicrotask(() => alive && setState((s) => (s.status === "loading" ? { status: "ready", user: cached, cached: true } : s)));
+      fetchMe().then((user) => {
+        if (!alive) return;
+        keepMe(user);
+        setState({ status: "ready", user });
+      });
     }
     return () => {
       alive = false;
@@ -72,7 +106,7 @@ export function AccountProvider({ children }: { children: React.ReactNode }) {
 
   // Mirrors the head script so CSS can hide the login button / brand name before hydration.
   useEffect(() => {
-    if (state.status !== "ready") return;
+    if (state.status !== "ready" || state.cached) return;
     if (state.user) document.documentElement.dataset.account = "in";
     else delete document.documentElement.dataset.account;
     // Another account in this browser since last time: drop the previous person's local data.

@@ -1,6 +1,6 @@
 "use client";
 
-import { LogIn } from "lucide-react";
+import { Bell, LogIn, MessageCircle } from "lucide-react";
 import Link from "@/components/ui/link";
 
 import { useAccount } from "@/components/account/account-provider";
@@ -38,7 +38,18 @@ export function HeaderAccount({ locale, labels }: { locale: Locale; labels: Labe
 
   return (
     <>
-      {status === "loading" && <span aria-hidden className="acct-skel ml-0.5 size-10 animate-pulse rounded-xl bg-muted" />}
+      {status === "loading" && (
+        <>
+          {/* A member's messages and bell icons stand in place at once (same size as the real ones), so nothing pops in. */}
+          <span aria-hidden className="hidden size-10 place-items-center rounded-xl text-foreground/75 md:[html[data-account=in]_&]:grid">
+            <MessageCircle className="size-[1.15rem]" />
+          </span>
+          <span aria-hidden className="hidden size-9 place-items-center rounded-xl text-foreground/75 sm:size-10 [html[data-account=in]_&]:grid">
+            <Bell className="size-[1.15rem]" />
+          </span>
+          <span aria-hidden className="acct-skel ml-0.5 size-10 animate-pulse rounded-xl bg-muted" />
+        </>
+      )}
       <Link
         href={`${base}/login`}
         aria-label={labels.login}

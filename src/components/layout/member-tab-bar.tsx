@@ -1,6 +1,6 @@
 "use client";
 
-import { House } from "lucide-react";
+import { House, MessageCircle } from "lucide-react";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 
@@ -24,7 +24,9 @@ const DEFAULT = [HOME, tab("study"), tab("feed"), tab("blog")];
  * Same height either way, so nothing moves when the account arrives. A spacer keeps the footer clear.
  */
 export function MemberTabBar({ locale, labels }: { locale: string; labels: Labels }) {
-  const { user } = useAccount();
+  const { user, status } = useAccount();
+  // Until the account arrives, a member (hint cookie → html[data-account]) already gets five tabs and the member labels.
+  const guessing = !user && status === "loading";
   const { prefs, ready } = usePrefs();
   const raw = usePathname().replace(/^\/(bn|en)(?=\/|$)/, "");
   // On blog.nirdeshona.com the address has no "/blog" (/bn/education): every page there is the blog's.
@@ -40,7 +42,7 @@ export function MemberTabBar({ locale, labels }: { locale: string; labels: Label
     <>
       <div aria-hidden data-tabbar className="h-[calc(3.75rem+env(safe-area-inset-bottom))] md:hidden" />
       <nav data-tabbar aria-label={labels.home} className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-background/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-md print:hidden md:hidden">
-        <div className={cn("mx-auto grid h-[3.75rem] max-w-md", user ? "grid-cols-5" : "grid-cols-4")}>
+        <div className={cn("mx-auto grid h-[3.75rem] max-w-md", user ? "grid-cols-5" : guessing ? "grid-cols-4 [html[data-account=in]_&]:grid-cols-5" : "grid-cols-4")}>
           {tabs.map((t) => {
             const on = t.match(path);
             const Ico = t.icon;
@@ -54,11 +56,28 @@ export function MemberTabBar({ locale, labels }: { locale: string; labels: Label
               >
                 {on && <span className="absolute inset-x-5 top-0 h-[3px] rounded-b-full bg-foreground" />}
                 <Ico className="size-[23px]" strokeWidth={on ? 2.3 : 1.9} />
-                {t.key === "home" ? (user ? labels.home : labels.guestHome) : t.key === "feed" ? labels.feed : labels.items[t.key]}
+                {t.key === "home" ? (
+                  user ? (
+                    labels.home
+                  ) : guessing ? (
+                    <>
+                      <span className="guest-only">{labels.guestHome}</span>
+                      <span className="member-only">{labels.home}</span>
+                    </>
+                  ) : (
+                    labels.guestHome
+                  )
+                ) : t.key === "feed" ? labels.feed : labels.items[t.key]}
               </Link>
             );
           })}
           {user && <MessagesTab locale={locale === "en" ? "en" : "bn"} label={labels.messages} />}
+          {guessing && (
+            <span aria-hidden className="hidden flex-col items-center justify-center gap-0.5 text-[11px] font-semibold text-muted-foreground [html[data-account=in]_&]:flex">
+              <MessageCircle className="size-[23px]" strokeWidth={1.9} />
+              {labels.messages}
+            </span>
+          )}
         </div>
       </nav>
     </>

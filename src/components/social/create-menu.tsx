@@ -19,7 +19,7 @@ const TINT = { post: "tint-rose", write: "tint-violet", ask: "tint-blue", group:
 /** "+" in the headers: what this person can make (posts for members; questions and exams for teachers; today's work for staff). */
 export function CreateMenu({ label, items: all, membersOnly = false }: { label: string; items: Item[]; membersOnly?: boolean }) {
   const [open, setOpen] = useState(false);
-  const { user } = useAccount();
+  const { user, status } = useAccount();
   // Teacher level and up (granted teachers included) have Today's work (their grading) and Studio.
   const staff = !!user && LEVEL.has(user.role);
   const teacher = staff || !!user?.roles?.includes("teacher");
@@ -37,7 +37,13 @@ export function CreateMenu({ label, items: all, membersOnly = false }: { label: 
       document.removeEventListener("keydown", esc);
     };
   }, [open]);
-  if (membersOnly && !user) return null;
+  // Until the account arrives, a member (hint cookie → html[data-account]) already sees the button's shape.
+  if (membersOnly && !user)
+    return status === "loading" ? (
+      <span aria-hidden className="hidden size-10 place-items-center rounded-full bg-foreground/[0.07] text-foreground [html[data-account=in]_&]:grid">
+        <Plus className="size-5" strokeWidth={2.4} />
+      </span>
+    ) : null;
   return (
     <div ref={box} className="relative">
       <button
