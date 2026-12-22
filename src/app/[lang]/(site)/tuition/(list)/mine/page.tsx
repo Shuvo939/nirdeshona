@@ -25,7 +25,8 @@ export default async function MyTuitionPage({ params }: PageProps<"/[lang]/tuiti
   const [{ posts, apps }, names, tutor] = await Promise.all([myTuition(user.id), levelNames(lang), getMyTutor(user.id)]);
   const fits = tutor?.status === "verified" ? await tuitionForTutor(user.id, 6) : [];
   const appliedIds = new Set(apps.map((a) => a.id));
-  const grid = "grid gap-4 md:grid-cols-2";
+  // LinkedIn style: rows in one card, hairlines between.
+  const grid = "flex flex-col divide-y divide-border overflow-hidden bg-card shadow-soft sm:rounded-2xl";
 
   return (
     <>

@@ -67,7 +67,7 @@ export function SocialSubnav({ locale, labels, tutors, write }: { locale: string
       </div>
     );
   if (!path.startsWith("/community")) return null;
-  const items = [...SOCIAL_TABS.filter((t) => t.key !== "blog").map((t) => ({ key: t.key as string, href: t.href, label: labels[t.key], on: t.match(path) })), { key: "tutors", href: "/tutors", label: tutors, on: false }];
+  const items = [...SOCIAL_TABS.filter((t) => t.key !== "blog").map((t) => ({ key: t.key as string, href: t.href, label: labels[t.key], on: t.match(path) })), { key: "tutors", href: "/tuition", label: tutors, on: false }];
   return (
     <nav aria-label={labels.feed} className="no-scrollbar flex gap-1 overflow-x-auto border-t border-border px-3 py-1.5 md:hidden">
       {items.map((x) => (

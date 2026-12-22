@@ -52,7 +52,7 @@ export function CommunityFrame({ locale, left, right, children, className }: { l
           <Link href={href(locale, "/study")} className={quiet}>
             <School className="size-4" /> {t.study.hub.title}
           </Link>
-          <Link href={href(locale, "/tutors")} className={quiet}>
+          <Link href={href(locale, "/tuition")} className={quiet}>
             <TutorIcon className="size-4" /> {t.custom.items.tutors}
           </Link>
           <Link href={href(locale, "/leaderboard")} className={quiet}>

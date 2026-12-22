@@ -55,7 +55,7 @@ export async function Footer({ locale }: { locale: Locale }) {
         { href: "/community", label: N.feedHome },
         { href: "/community/questions", label: t.social.qa },
         { href: "/community/groups", label: t.social.groups },
-        { href: "/tutors", label: t.tutors.title },
+        { href: "/tuition", label: t.tutors.title },
         { href: "/tuition", label: t.tuition.title },
         { href: "/tools", label: t.tools.title },
         { href: "/surveys", label: t.surveys.title },

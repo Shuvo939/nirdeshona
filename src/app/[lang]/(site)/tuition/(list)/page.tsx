@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
-import { ArrowRight, BadgeCheck, NotebookPen, SlidersHorizontal } from "lucide-react";
+import { ArrowRight, BadgeCheck, NotebookPen, SlidersHorizontal, Sparkles } from "lucide-react";
 import { notFound } from "next/navigation";
 
-import { TuitionCardView } from "@/components/tutors/tuition-card";
+import { TuitionCardView, TuitionList } from "@/components/tutors/tuition-card";
 import { TutorFrame } from "@/components/tutors/tutor-frame";
 import Link from "@/components/ui/link";
 import { Pagination } from "@/components/ui/pagination";
@@ -11,7 +11,7 @@ import { formatNumber, isLocale, type Locale } from "@/lib/i18n/config";
 import { getDict, type Dict } from "@/lib/i18n/dict";
 import { getMyTutor, levelNames, levelOptions } from "@/lib/tutors";
 import { DISTRICTS } from "@/lib/tutors/places";
-import { listTuition } from "@/lib/tutors/tuition";
+import { listTuition, tuitionFitFor } from "@/lib/tutors/tuition";
 import { TUITION_MODES } from "@/lib/tutors/tuition-rules";
 import { cn, href } from "@/lib/utils";
 
@@ -39,12 +39,15 @@ export default async function TuitionPage({ params, searchParams }: PageProps<"/
     mode: (TUITION_MODES as readonly string[]).includes(one(sp.mode) ?? "") ? one(sp.mode) : null,
     tutorGender: ["male", "female"].includes(one(sp.tutorGender) ?? "") ? one(sp.tutorGender) : null,
     minSalary: Math.max(0, Math.min(200000, Number(one(sp.minSalary)) || 0)) || null,
-    sort: one(sp.sort) === "salary" ? ("salary" as const) : ("new" as const),
+    sort: one(sp.sort) === "salary" ? ("salary" as const) : one(sp.sort) === "new" ? ("new" as const) : ("forYou" as const),
   };
   const page = Math.max(1, Math.min(50, Number(one(sp.page)) || 1));
   const user = await getSessionUser();
+  // "For you" (the default): posts that fit the viewer's tutor profile, or their district and class, come first.
+  const fit = user ? await tuitionFitFor(user.id).catch(() => null) : null;
+  if (f.sort === "forYou" && !fit) f.sort = "new" as never;
   const [{ rows, total }, names, levels, tutor] = await Promise.all([
-    listTuition({ ...f, limit: PER_PAGE, offset: (page - 1) * PER_PAGE }).catch(() => ({ rows: [], total: 0 })),
+    listTuition({ ...f, fit, limit: PER_PAGE, offset: (page - 1) * PER_PAGE }).catch(() => ({ rows: [], total: 0 })),
     levelNames(lang).catch(() => ({}) as Record<string, string>),
     levelOptions(lang).catch(() => []),
     user ? getMyTutor(user.id).catch(() => null) : Promise.resolve(null),
@@ -52,17 +55,17 @@ export default async function TuitionPage({ params, searchParams }: PageProps<"/
   const active = [f.level, f.district, f.subject, f.mode, f.tutorGender, f.minSalary].filter(Boolean).length;
   const qs = (extra: Record<string, string | number | null>) => {
     const u = new URLSearchParams();
-    for (const [k, v] of Object.entries({ ...f, ...extra })) if (v != null && v !== "" && !(k === "sort" && v === "new")) u.set(k, String(v));
+    for (const [k, v] of Object.entries({ ...f, ...extra })) if (v != null && v !== "" && !(k === "sort" && v === (fit ? "forYou" : "new"))) u.set(k, String(v));
     const s = u.toString();
     return href(lang, "/tuition") + (s ? `?${s}` : "");
   };
   const filters = <Filters lang={lang} L={L} f={f} levels={levels} />;
   const cta = (
-    <Link href={href(lang, "/tuition/new")} className="hero-pattern flex flex-col gap-2 overflow-hidden rounded-3xl p-5 text-white">
+    <Link href={href(lang, "/tuition/new")} className="flex flex-col gap-2 rounded-3xl bg-card p-5 shadow-soft transition hover:shadow-hover">
       <NotebookPen className="size-7" />
       <span className="text-lg font-bold">{L.post}</span>
-      <span className="text-sm text-white/75">{L.postText}</span>
-      <span className="mt-1 inline-flex items-center gap-1 text-sm font-semibold">
+      <span className="text-sm text-muted-foreground">{L.postText}</span>
+      <span className="mt-1 inline-flex h-9 w-fit items-center gap-1 rounded-full bg-primary px-4 text-sm font-semibold text-primary-foreground">
         {L.post} <ArrowRight className="size-4" />
       </span>
     </Link>
@@ -96,7 +99,6 @@ export default async function TuitionPage({ params, searchParams }: PageProps<"/
   return (
     <TutorFrame locale={lang} active="tuition" left={<div className="rounded-3xl bg-card p-4 shadow-soft">{filters}</div>} right={side}>
       <h1 className="sr-only">{L.title}</h1>
-      <p className="text-sm text-muted-foreground">{L.text}</p>
       <details className="rounded-3xl bg-card shadow-soft lg:hidden">
         <summary className="flex cursor-pointer list-none items-center gap-2 px-5 py-4 font-semibold">
           <SlidersHorizontal className="size-4" />
@@ -105,22 +107,40 @@ export default async function TuitionPage({ params, searchParams }: PageProps<"/
         </summary>
         <div className="border-t border-border px-5 py-4">{filters}</div>
       </details>
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 className="text-lg font-bold">{L.found.replace("{n}", formatNumber(total, lang))}</h2>
-        <nav className="flex gap-1 text-sm">
-          {(["new", "salary"] as const).map((s) => (
-            <Link key={s} href={qs({ sort: s, page: null })} aria-current={f.sort === s ? "page" : undefined} className={cn("rounded-full px-3 py-1.5 font-semibold transition", f.sort === s ? "bg-foreground text-background" : "text-muted-foreground hover:bg-muted")}>
-              {L.sorts[s]}
-            </Link>
-          ))}
-        </nav>
+      {/* LinkedIn-jobs style: a header card (count, why this order, sort), then the posts as rows in one card. */}
+      <div className="bg-card px-4 py-3.5 shadow-soft sm:rounded-2xl sm:px-5">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h2 className="text-lg font-bold">{L.found.replace("{n}", formatNumber(total, lang))}</h2>
+          <nav className="flex gap-1 text-sm">
+            {((fit ? ["forYou", "new", "salary"] : ["new", "salary"]) as ("forYou" | "new" | "salary")[]).map((s) => (
+              <Link key={s} href={qs({ sort: s, page: null })} aria-current={f.sort === s ? "page" : undefined} className={cn("rounded-full px-3 py-1.5 font-semibold transition", f.sort === s ? "bg-foreground text-background" : "text-muted-foreground hover:bg-muted")}>
+                {L.sorts[s]}
+              </Link>
+            ))}
+          </nav>
+        </div>
+        <p className="mt-1 flex flex-wrap items-center gap-x-2 text-[13px] text-muted-foreground">
+          {fit && f.sort === "forYou" ? (
+            <>
+              <Sparkles className="size-3.5" aria-hidden />
+              <span>{tutor ? L.fitTutor : L.fitMember}</span>
+              <Link href={href(lang, tutor ? "/tutors/join" : "/account#profile")} className="font-semibold text-foreground hover:underline">
+                {L.fitEdit}
+              </Link>
+            </>
+          ) : !user ? (
+            <span>{L.fitGuest}</span>
+          ) : (
+            <span>{L.text}</span>
+          )}
+        </p>
       </div>
       {rows.length ? (
-        <div className="grid gap-4 sm:grid-cols-2">
+        <TuitionList>
           {rows.map((p) => (
-            <TuitionCardView key={p.id} p={p} locale={lang} L={L} levelNames={names} />
+            <TuitionCardView key={p.id} p={p} locale={lang} L={L} levelNames={names} match={f.sort === "forYou" && (p.fit ?? 0) >= 4} />
           ))}
-        </div>
+        </TuitionList>
       ) : (
         <div className="rounded-3xl bg-card p-8 text-center shadow-soft">
           <p className="font-semibold">{active ? L.none : L.empty}</p>
@@ -156,7 +176,7 @@ function Filters({
   const row = "flex flex-col gap-1.5 text-sm font-semibold";
   return (
     <form action={href(lang, "/tuition")} className="flex flex-col gap-3.5">
-      {f.sort !== "new" && <input type="hidden" name="sort" value={f.sort} />}
+      {f.sort === "salary" && <input type="hidden" name="sort" value={f.sort} />}
       <label className={row}>
         {L.district}
         <select name="district" defaultValue={f.district ?? ""} className={field}>

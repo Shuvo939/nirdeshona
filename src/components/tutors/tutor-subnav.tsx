@@ -28,8 +28,9 @@ export function TutorSubnav({ locale, labels: L }: { locale: string; labels: Tut
   const area = tutorArea(path);
   if (!area) return null;
   const items = [
-    { key: "find", to: "/tutors", label: L.find, icon: Search },
+    // Tuition posts first: it's what most people come for (tutors looking for work, parents checking).
     { key: "tuition", to: "/tuition", label: L.tuition, icon: NotebookPen },
+    { key: "find", to: "/tutors", label: L.find, icon: Search },
     { key: "post", to: "/tuition/new", label: L.post, icon: SquarePen },
     { key: "mine", to: "/tuition/mine", label: L.mine, icon: ClipboardList },
     { key: "join", to: "/tutors/join", label: L.join, icon: UserRoundPlus },
@@ -37,7 +38,7 @@ export function TutorSubnav({ locale, labels: L }: { locale: string; labels: Tut
   return (
     <nav aria-label={L.title} className="border-t border-border">
       <div className="no-scrollbar mx-auto flex max-w-7xl items-center gap-1 overflow-x-auto px-3 py-1.5 sm:px-4 md:justify-center md:gap-2">
-        <span className="mr-1 hidden shrink-0 text-sm font-bold text-[color:var(--kind-tutor)] md:inline">{L.title}</span>
+        <span className="mr-1 hidden shrink-0 text-sm font-bold md:inline">{L.title}</span>
         {items.map((it) => {
           const on = area === it.key;
           return (
@@ -47,7 +48,7 @@ export function TutorSubnav({ locale, labels: L }: { locale: string; labels: Tut
               aria-current={on ? "page" : undefined}
               className={cn(
                 "inline-flex h-8 shrink-0 items-center gap-1.5 rounded-full px-3.5 text-sm font-semibold transition",
-                on ? "bg-[color:var(--kind-tutor)] text-white" : "text-muted-foreground hover:bg-muted hover:text-foreground",
+                on ? "bg-foreground text-background" : "text-muted-foreground hover:bg-muted hover:text-foreground",
               )}
             >
               <it.icon className="size-4" />

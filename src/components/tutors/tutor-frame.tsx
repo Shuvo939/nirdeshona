@@ -18,8 +18,8 @@ const navItem = "flex items-center gap-3 rounded-xl px-2.5 py-2 text-[15px] font
 export function TutorFrame({ locale, active, left, right, children }: { locale: Locale; active: TutorArea; left?: ReactNode; right?: ReactNode; children: ReactNode }) {
   const t = getDict(locale);
   const items: { key: TutorArea; href: string; label: string; icon: typeof Search; tint: string }[] = [
-    { key: "tutors", href: "/tutors", label: t.tutors.findTutors, icon: Search, tint: "tint-teal" },
     { key: "tuition", href: "/tuition", label: t.tuition.title, icon: NotebookPen, tint: "tint-amber" },
+    { key: "tutors", href: "/tutors", label: t.tutors.findTutors, icon: Search, tint: "tint-teal" },
     { key: "post", href: "/tuition/new", label: t.tuition.post, icon: SquarePen, tint: "tint-rose" },
     { key: "mine", href: "/tuition/mine", label: t.tuition.mine, icon: ClipboardList, tint: "tint-blue" },
     { key: "messages", href: "/messages", label: t.messages.title, icon: MessageCircle, tint: "tint-violet" },

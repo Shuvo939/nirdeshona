@@ -43,7 +43,7 @@ export const TAB_DEST: Record<TabKey, Dest> = {
   notes: { to: "/dashboard/notes", icon: NotebookPen, match: starts("/dashboard/notes") },
   leaderboard: { to: "/leaderboard", icon: Trophy, match: starts("/leaderboard") },
   qa: { to: "/community/questions", icon: MessageCircleQuestion, match: starts("/community/questions") },
-  tutors: { to: "/tutors", icon: TutorIcon, match: starts("/tutors", "/tuition") },
+  tutors: { to: "/tuition", icon: TutorIcon, match: starts("/tutors", "/tuition") },
   tools: { to: "/tools", icon: Wrench, match: starts("/tools") },
   dashboard: { to: "/dashboard", icon: LayoutDashboard, match: (p) => p === "/dashboard" },
 };
@@ -60,5 +60,5 @@ export const SHORTCUT_DEST: Record<ShortcutKey, Dest> = {
   notes: { to: "/dashboard/notes", icon: NotebookPen },
   leaderboard: { to: "/leaderboard", icon: Trophy },
   qa: { to: "/community/questions", icon: MessageCircleQuestion },
-  tutors: { to: "/tutors", icon: TutorIcon },
+  tutors: { to: "/tuition", icon: TutorIcon },
 };
