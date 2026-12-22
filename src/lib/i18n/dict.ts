@@ -789,6 +789,7 @@ const bn = {
       report: "রিপোর্ট করুন", pin: "উপরে রাখুন", unpin: "উপর থেকে সরান", hide: "ফিডে আর দেখাবেন না", options: "আরও অপশন", edited: "সম্পাদিত", views: "বার দেখা হয়েছে",
       answer: "উত্তর দিন", answers: "উত্তর", question: "প্রশ্ন", solved: "সমাধান হয়েছে", anonymous: "নাম গোপন", seeMore: "আরও দেখুন", likeOwn: "নিজের পোস্টে লাইক দেওয়া যায় না।",
       tutor: "যাচাই করা টিউটর", tutorPost: "টিউটরের পরামর্শ", groupPost: "গ্রুপে পোস্ট", memberPost: "সদস্যের পোস্ট", blog: "নির্দেশনা ব্লগ", failed: "হলো না, আবার চেষ্টা করুন", commentPh: "মন্তব্য লিখুন…", saveFirst: "সংরক্ষণ করতে লগইন করুন",
+      followPerson: "অনুসরণ করুন", followedToast: "অনুসরণ করছেন — তাঁর পোস্ট \"অনুসরণ করছি\" ট্যাবে পাবেন", likedBy: "যাঁরা লাইক দিয়েছেন", likersEmpty: "এখনো কেউ নেই।", close: "বন্ধ করুন",
     },
   },
   points: {
@@ -4411,6 +4412,7 @@ const en: Dict = {
       report: "Report", pin: "Pin to top", unpin: "Unpin", hide: "Don't show in my feed", options: "More options", edited: "Edited", views: "views",
       answer: "Answer", answers: "Answers", question: "Question", solved: "Solved", anonymous: "Anonymous", seeMore: "See more", likeOwn: "You can't like your own post.",
       tutor: "Verified tutor", tutorPost: "Tutor's tip", groupPost: "Posted in a group", memberPost: "Member's post", blog: "Nirdeshona blog", failed: "That didn't work, please try again", commentPh: "Write a comment…", saveFirst: "Sign in to save",
+      followPerson: "Follow", followedToast: "Following — their posts show under the Following tab", likedBy: "People who liked this", likersEmpty: "Nobody yet.", close: "Close",
     },
   },
   points: {

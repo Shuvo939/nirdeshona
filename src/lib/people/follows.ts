@@ -1,9 +1,9 @@
 import "server-only";
-import { and, count, eq, or } from "drizzle-orm";
+import { and, count, desc, eq, or, sql } from "drizzle-orm";
 
 import { notify } from "@/lib/community/notify";
 import { db } from "@/lib/db";
-import { userBlocks, userFollows, users } from "@/lib/db/schema";
+import { forumThreads, forumVotes, userBlocks, userFollows, users } from "@/lib/db/schema";
 
 /** How many follow this person, and how many they follow. */
 export async function followCounts(userId: string) {
@@ -69,4 +69,16 @@ export async function toggleFollowUser(
       { email: false },
     );
   return { ok: true, following: true };
+}
+
+/** People who liked a visible post or question (newest first, banned members left out). */
+export async function threadLikers(threadId: string, limit = 60) {
+  return db
+    .select({ id: users.id, name: users.name, username: users.username, image: users.image })
+    .from(forumVotes)
+    .innerJoin(users, eq(users.id, forumVotes.userId))
+    .innerJoin(forumThreads, eq(forumThreads.id, forumVotes.targetId))
+    .where(and(eq(forumVotes.targetType, "thread"), eq(forumVotes.targetId, threadId), sql`${forumVotes.value} > 0`, eq(users.banned, false), sql`${forumThreads.status} in ('open', 'closed')`))
+    .orderBy(desc(forumVotes.createdAt))
+    .limit(limit);
 }
