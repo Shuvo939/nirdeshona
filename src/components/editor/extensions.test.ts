@@ -1,7 +1,7 @@
 import { MarkdownManager } from "@tiptap/markdown";
 import { describe, expect, it } from "vitest";
 
-import { editorExtensions } from "./extensions";
+import { editorExtensions, tidyMarkdown } from "./extensions";
 
 const md = new MarkdownManager({ extensions: editorExtensions() });
 const roundTrip = (s: string) => md.serialize(md.parse(s)).trim();
@@ -64,5 +64,28 @@ describe("rich editor ↔ Markdown", () => {
     expect(out).toContain("$$v=u+at$$");
     expect(out).toContain("$$\n\\frac{a}{b}\n$$");
     expect(md.parse("$$\n\\ce{H2O}\n$$").content?.[0]?.type).toBe("mathBlock");
+  });
+
+  it("keeps line breaks and paragraphs inside table cells", () => {
+    const parsed = md.parse("| H |\n| --- |\n| এক<br>দুই |");
+    const cell = parsed.content?.[0]?.content?.[1]?.content?.[0]?.content?.[0]?.content;
+    expect(cell?.map((n) => n.type)).toEqual(["text", "hardBreak", "text"]);
+    expect(md.serialize(parsed)).toContain("| এক<br>দুই |");
+    // Two paragraphs in one cell are one row too.
+    const two = { type: "doc", content: [{ type: "table", content: [{ type: "tableRow", content: [{ type: "tableHeader", content: [{ type: "paragraph", content: [{ type: "text", text: "H" }] }] }] }, { type: "tableRow", content: [{ type: "tableCell", content: [{ type: "paragraph", content: [{ type: "text", text: "ক" }] }, { type: "paragraph", content: [{ type: "text", text: "খ" }] }] }] }] }] };
+    expect(md.serialize(two as never)).toContain("| ক<br>খ |");
+    // <br> outside a table is a line break too (it used to vanish with its line).
+    expect(roundTrip("এক<br>দুই")).toMatch(/এক\s*\n\s*দুই|এক<br>দুই/);
+  });
+
+  it("allows only text and pictures in table cells", () => {
+    const cell = editorExtensions().find((e) => e.name === "tableCell");
+    expect((cell?.config as { content?: string }).content).toBe("(paragraph | image)+");
+  });
+
+  it("always leaves an empty line around a table", () => {
+    expect(tidyMarkdown("আগে\n| A |\n| --- |\n| 1 |\nপরে")).toBe("আগে\n\n| A |\n| --- |\n| 1 |\n\nপরে");
+    expect(tidyMarkdown("```\nx\n| a |\n| - |\n```")).toBe("```\nx\n| a |\n| - |\n```"); // code untouched
+    expect(tidyMarkdown("a | b is not a table")).toBe("a | b is not a table");
   });
 });

@@ -18,6 +18,7 @@ import {
   Heading5,
   Heading6,
   ImagePlus,
+  ImageUp,
   IndentDecrease,
   IndentIncrease,
   Italic,
@@ -53,7 +54,7 @@ import { cn } from "@/lib/utils";
 
 import { MathTex } from "@/components/content/math";
 
-import { editorExtensions, MathBlock, MathInline } from "./extensions";
+import { editorExtensions, fitPastedTables, MathBlock, MathInline, tidyMarkdown } from "./extensions";
 
 const EquationDialog = dynamic(() => import("./equation-dialog").then((m) => m.EquationDialog), { ssr: false });
 
@@ -96,6 +97,8 @@ const L = {
     slashEmpty: "No matching block", slashHint: "Type / for blocks", math: "Equation",
     style: "Text style", color: "Colour", textColor: "Text colour", highlight: "Highlight", none: "None", clear: "Clear formatting", lists: "Lists", insert: "Insert",
     indent: "Indent", outdent: "Outdent",
+    alt: "Picture description", altPh: "What the picture shows (for readers who can't see it)", delImage: "Remove picture", replaceImage: "Change picture",
+    upType: "This kind of picture can't be used — choose a JPG, PNG or WebP.", upLarge: "The picture is too large (up to 5 MB).", upStore: "Pictures can't be saved right now. Please try again in a moment.", upFail: "The picture didn't upload. Please try again.",
     gray: "Grey", red: "Red", orange: "Orange", green: "Green", blue: "Blue", purple: "Purple", yellow: "Yellow", pink: "Pink",
   },
   bn: {
@@ -107,6 +110,8 @@ const L = {
     slashEmpty: "মেলে এমন কিছু নেই", slashHint: "ব্লক যোগ করতে / লিখুন", math: "সমীকরণ",
     style: "লেখার ধরন", color: "রং", textColor: "লেখার রং", highlight: "হাইলাইট", none: "কোনোটি না", clear: "ফরম্যাট মুছুন", lists: "তালিকা", insert: "যোগ করুন",
     indent: "ভেতরে সরান", outdent: "বাইরে সরান",
+    alt: "ছবির বর্ণনা", altPh: "ছবিতে কী আছে (যাঁরা দেখতে পান না তাঁদের জন্য)", delImage: "ছবি সরান", replaceImage: "ছবি বদলান",
+    upType: "এই ধরনের ছবি দেওয়া যায় না — JPG, PNG বা WebP দিন।", upLarge: "ছবিটা অনেক বড় (৫ MB পর্যন্ত)।", upStore: "এখন ছবি রাখা যাচ্ছে না, একটু পরে আবার চেষ্টা করুন।", upFail: "ছবি আপলোড হয়নি, আবার চেষ্টা করুন।",
     gray: "ধূসর", red: "লাল", orange: "কমলা", green: "সবুজ", blue: "নীল", purple: "বেগুনি", yellow: "হলুদ", pink: "গোলাপি",
   },
 };
@@ -321,26 +326,40 @@ export default function RichEditor({ name, defaultValue = "", folder = "articles
     setTimeout(() => setMsg(null), 4000);
   };
 
+  /** The server's upload error code, in words. */
+  const uploadError = (code: string) =>
+    /type|bad_type|mime|sniff/.test(code) ? t.upType : /large|size/.test(code) ? t.upLarge : /storage|unavailable|503/.test(code) ? t.upStore : t.upFail;
+
+  // Any picture the phone gives (camera photos too, e.g. HEIC on an iPhone): the browser turns it into
+  // WebP first (lib/upload-client); what still can't be used gets a clear message instead of nothing.
   const upload = useCallback(
-    async (editor: Editor, files: File[], pos?: number) => {
-      const images = files.filter((f) => /^image\/(jpeg|png|webp)$/.test(f.type));
+    async (editor: Editor, files: File[], pos?: number, replace?: number) => {
+      const images = files.filter((f) => f.type.startsWith("image/"));
       if (!images.length) return false;
       setBusy((b) => b + images.length);
       for (const f of images) {
         try {
+          if (f.type === "image/gif" || f.type === "image/svg+xml") throw new Error("type_not_allowed");
           const up = await uploadFile(f, folder);
-          const node = { type: "image", attrs: { src: up.key, alt: f.name.replace(/\.[a-z0-9]+$/i, "") } };
-          if (typeof pos === "number") editor.chain().focus().insertContentAt(pos, node).run();
+          const node = { type: "image", attrs: { src: up.key, alt: "" } };
+          if (typeof replace === "number") editor.chain().focus().command(({ tr }) => {
+            const old = tr.doc.nodeAt(replace);
+            if (old?.type.name === "image") tr.setNodeMarkup(replace, undefined, { ...old.attrs, src: up.key });
+            return true;
+          }).run();
+          else if (typeof pos === "number") editor.chain().focus().insertContentAt(pos, node).run();
           else editor.chain().focus().insertContent(node).run();
         } catch (err) {
-          flash(err instanceof Error ? err.message : "upload failed");
+          flash(uploadError(err instanceof Error ? err.message : ""));
         }
         setBusy((b) => b - 1);
       }
       return true;
     },
-    [folder],
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [folder, locale],
   );
+  const replaceAt = useRef<number | null>(null);
 
   const filtered = useMemo(() => {
     if (!slash) return [];
@@ -368,6 +387,7 @@ export default function RichEditor({ name, defaultValue = "", folder = "articles
     contentType: "markdown",
     editorProps: {
       attributes: { class: "prose-nd nd-editor px-4 py-5 sm:px-7", style: `min-height:${Math.max(8, rows) * 1.6}rem`, spellcheck: "true" },
+      transformPastedHTML: fitPastedTables,
       handlePaste: (_view, event) => {
         const files = Array.from(event.clipboardData?.files ?? []);
         if (!files.length || !editorRef.current) return false;
@@ -404,7 +424,7 @@ export default function RichEditor({ name, defaultValue = "", folder = "articles
     onUpdate: ({ editor: e }) => {
       if (timer.current) clearTimeout(timer.current);
       timer.current = setTimeout(() => {
-        const md = e.getMarkdown();
+        const md = tidyMarkdown(e.getMarkdown());
         setMarkdown(md);
         onChangeRef.current?.(md);
       }, 150);
@@ -446,7 +466,7 @@ export default function RichEditor({ name, defaultValue = "", folder = "articles
     const form = hidden.current?.form;
     if (!form) return;
     const onData = (e: FormDataEvent) => {
-      if (editorRef.current && !source) e.formData.set(name, editorRef.current.getMarkdown());
+      if (editorRef.current && !source) e.formData.set(name, tidyMarkdown(editorRef.current.getMarkdown()));
     };
     form.addEventListener("formdata", onData);
     return () => form.removeEventListener("formdata", onData);
@@ -496,6 +516,8 @@ export default function RichEditor({ name, defaultValue = "", folder = "articles
             quote: e.isActive("blockquote"),
             codeBlock: e.isActive("codeBlock"),
             table: e.isActive("table"),
+            image: e.isActive("image"),
+            alt: e.isActive("image") ? ((e.getAttributes("image").alt as string | undefined) ?? "") : "",
             canUndo: e.can().undo(),
             canRedo: e.can().redo(),
             words: e.storage.characterCount.words() as number,
@@ -510,7 +532,7 @@ export default function RichEditor({ name, defaultValue = "", folder = "articles
       editor.commands.setContent(markdown, { contentType: "markdown" });
       setSource(false);
     } else {
-      setMarkdown(editor.getMarkdown());
+      setMarkdown(tidyMarkdown(editor.getMarkdown()));
       setSource(true);
     }
   }
@@ -546,10 +568,12 @@ export default function RichEditor({ name, defaultValue = "", folder = "articles
       )}
     >
       <input ref={hidden} type="hidden" name={name} value={markdown} readOnly />
-      <input ref={file} type="file" hidden multiple accept="image/jpeg,image/png,image/webp" onChange={(e) => {
+      <input ref={file} type="file" hidden multiple accept="image/*" onChange={(e) => {
         const files = Array.from(e.target.files ?? []);
         e.target.value = "";
-        if (ed) void upload(ed, files);
+        const at = replaceAt.current;
+        replaceAt.current = null;
+        if (ed) void upload(ed, at === null ? files : files.slice(0, 1), undefined, at ?? undefined);
       }} />
 
       {/* Toolbar: stays in view while writing. The middle scrolls sideways (wheel works too); both ends stay put. */}
@@ -663,7 +687,7 @@ export default function RichEditor({ name, defaultValue = "", folder = "articles
       )}
 
       {st?.table && !source && ed && (
-        <div className="flex items-center gap-0.5 overflow-x-auto border-b border-border bg-card px-1.5 py-1 text-xs no-scrollbar">
+        <div className="flex flex-wrap items-center gap-0.5 border-b border-border bg-card px-1.5 py-1 text-xs">
           {([
             [t.rowAbove, Rows3, () => ed.chain().focus().addRowBefore().run()],
             [t.rowBelow, Rows3, () => ed.chain().focus().addRowAfter().run()],
@@ -677,6 +701,41 @@ export default function RichEditor({ name, defaultValue = "", folder = "articles
               <Icon className="size-3.5" /> {label}
             </button>
           ))}
+        </div>
+      )}
+
+      {st?.image && !source && ed && (
+        <div className="flex flex-wrap items-center gap-1.5 border-b border-border bg-card px-2 py-1.5 text-xs">
+          <label className="flex min-w-0 flex-1 basis-56 items-center gap-1.5">
+            <span className="shrink-0 font-semibold text-muted-foreground">{t.alt}</span>
+            <input
+              key={`${ed.state.selection.from}`}
+              defaultValue={st.alt}
+              placeholder={t.altPh}
+              maxLength={200}
+              onChange={(e) => {
+                const pos = ed.state.selection.from;
+                const node = ed.state.doc.nodeAt(pos);
+                if (node?.type.name !== "image") return;
+                ed.view.dispatch(ed.state.tr.setNodeMarkup(pos, undefined, { ...node.attrs, alt: e.target.value }));
+              }}
+              className="h-8 min-w-0 flex-1 rounded-lg border border-border bg-background px-2 text-sm outline-none focus:border-foreground/40"
+            />
+          </label>
+          <button
+            type="button"
+            onMouseDown={(e) => e.preventDefault()}
+            onClick={() => {
+              replaceAt.current = ed.state.selection.from;
+              file.current?.click();
+            }}
+            className="inline-flex shrink-0 items-center gap-1 rounded-lg px-2 py-1.5 hover:bg-muted"
+          >
+            <ImageUp className="size-3.5" /> {t.replaceImage}
+          </button>
+          <button type="button" onMouseDown={(e) => e.preventDefault()} onClick={() => ed.chain().focus().deleteSelection().run()} className="inline-flex shrink-0 items-center gap-1 rounded-lg px-2 py-1.5 text-danger hover:bg-muted">
+            <Trash2 className="size-3.5" /> {t.delImage}
+          </button>
         </div>
       )}
 

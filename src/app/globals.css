@@ -559,7 +559,8 @@ html[lang="en"] :is(h1, h2, h3, .font-display) {
 .prose-nd.nd-editor td, .prose-nd.nd-editor th { position: relative; vertical-align: top; border-right: 1px solid var(--border); }
 .prose-nd.nd-editor td:last-child, .prose-nd.nd-editor th:last-child { border-right: 0; }
 .nd-editor .selectedCell::after { content: ""; position: absolute; inset: 0; background: color-mix(in srgb, var(--primary) 12%, transparent); pointer-events: none; }
-.nd-editor img { max-width: 100%; height: auto; }
+/* A picture that hasn't loaded (or whose file is gone) still has a size, so it can be tapped and removed. */
+.nd-editor img { max-width: 100%; height: auto; min-width: 6rem; min-height: 4rem; background: var(--muted); cursor: pointer; }
 .nd-editor img.ProseMirror-selectednode { outline: 3px solid var(--primary); }
 
 /* Hide scrollbars on horizontal chip rows. */
