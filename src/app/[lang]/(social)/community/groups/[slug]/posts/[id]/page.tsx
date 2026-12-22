@@ -4,7 +4,9 @@ import { notFound } from "next/navigation";
 import { z } from "zod";
 
 import { ViewBeacon } from "@/components/content/view-beacon";
-import { PostCard } from "@/components/forum/group-parts";
+import { ThreadCard } from "@/components/feed/thread-card";
+import { postToCard } from "@/lib/forum/groups";
+import { threadCardLabels } from "@/lib/feed/labels";
 import { MyGroupsRail } from "@/components/forum/my-groups-rail";
 import { RulesCard } from "@/components/social/composer";
 import { CommunityFrame } from "@/components/social/frame";
@@ -35,29 +37,16 @@ export async function generateMetadata({ params }: PageProps<"/[lang]/community/
 /** One group post with its comments open. */
 export default async function GroupPostPage({ params }: PageProps<"/[lang]/community/groups/[slug]/posts/[id]">) {
   const { lang, slug, id } = await params;
-  const { locale, staff, post } = await load(lang, slug, id);
+  const { locale, post } = await load(lang, slug, id);
   const t = getDict(locale);
   const base = href(locale, `/community/groups/${post.group.slug}`);
-  const self = `${base}/posts/${post.id}`;
   return (
     <CommunityFrame locale={locale} left={<MyGroupsRail locale={locale} />} right={<RulesCard locale={locale} />}>
       <ViewBeacon type="thread" id={post.id} />
       <Link href={base} className="mb-3 inline-flex items-center gap-1.5 text-sm font-semibold text-muted-foreground hover:text-foreground">
         <ArrowLeft className="size-4" /> {t.groups.back}: {locale === "en" ? post.group.nameEn : post.group.nameBn}
       </Link>
-      <PostCard
-        p={post}
-        locale={locale}
-        G={t.groups}
-        Q={t.qa}
-        community={t.community}
-        staff={staff}
-        showGroup
-        openComments
-        postHref={self}
-        groupHref={base}
-        loginHref={`${href(locale, "/login")}?next=${encodeURIComponent(self)}`}
-      />
+      <ThreadCard t={postToCard(post, locale)} locale={locale} L={threadCardLabels(t)} community={t.community} openComments />
     </CommunityFrame>
   );
 }

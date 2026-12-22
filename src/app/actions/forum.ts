@@ -1,13 +1,13 @@
 "use server";
 
-import { and, eq, inArray } from "drizzle-orm";
+import { and, eq, inArray, sql } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 
 import { logActivity } from "@/lib/audit";
 import { getSessionUser, roleAtLeast } from "@/lib/auth/session";
 import { db } from "@/lib/db";
-import { reports } from "@/lib/db/schema";
+import { forumThreads, reports, threadBookmarks } from "@/lib/db/schema";
 import { rateLimited } from "@/lib/edge";
 import { flagForReview, joinFields, screen } from "@/lib/moderation";
 import {
@@ -181,6 +181,19 @@ export async function followThread(threadId: string, locale: string): Promise<Re
   if (!u) return err("login", locale);
   if (!Id.safeParse(threadId).success) return err("invalid", locale);
   return { ok: true, value: await toggleFollow(u.id, threadId) };
+}
+
+/** Save a post or question for later (or take it out of Saved). Returns the new state. */
+export async function toggleThreadSave(threadId: string, locale: string): Promise<Result> {
+  const u = await me();
+  if (!u) return err("login", locale);
+  if (!Id.safeParse(threadId).success) return err("invalid", locale);
+  const gone = await db.delete(threadBookmarks).where(and(eq(threadBookmarks.userId, u.id), eq(threadBookmarks.threadId, threadId))).returning({ id: threadBookmarks.threadId });
+  if (gone.length) return { ok: true, value: false };
+  const [t] = await db.select({ id: forumThreads.id }).from(forumThreads).where(and(eq(forumThreads.id, threadId), sql`${forumThreads.status} in ('open', 'closed')`));
+  if (!t) return err("invalid", locale);
+  await db.insert(threadBookmarks).values({ userId: u.id, threadId }).onConflictDoNothing();
+  return { ok: true, value: true };
 }
 
 /** Staff: close / reopen / hide a thread, put it in the FAQ, pin it. */

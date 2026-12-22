@@ -278,7 +278,7 @@ export default async function PublicProfilePage({ params }: PageProps<"/[lang]/u
               {posts.length ? (
                 <div className="flex flex-col gap-3">
                   {posts.map((x) => (
-                    <ThreadCard key={x.id} t={x} locale={locale} L={threadCardLabels(t)} />
+                    <ThreadCard key={x.id} t={x} locale={locale} L={threadCardLabels(t)} community={t.community} />
                   ))}
                 </div>
               ) : (

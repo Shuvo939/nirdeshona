@@ -20,6 +20,7 @@ export function feedLabels(t: Dict): { labels: FeedLabels; community: CommunityL
       showLess: F.showLess,
       report: F.report,
       photos: F.photos,
+      blog: t.feed.card.blog,
       forYou: F.forYou,
       latest: F.latest,
       popular: F.popular,

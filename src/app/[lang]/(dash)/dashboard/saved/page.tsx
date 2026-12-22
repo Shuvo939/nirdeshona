@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { BookMarked, FileText, GraduationCap, WifiOff } from "lucide-react";
+import { BookMarked, FileText, GraduationCap, MessageSquareText, WifiOff } from "lucide-react";
 import Link from "@/components/ui/link";
 import { notFound } from "next/navigation";
 
@@ -7,6 +7,9 @@ import { articleHref } from "@/components/content/article-card";
 import { SavedList } from "@/components/dashboard/saved-list";
 import { SavedQuestions } from "@/components/exam/saved-questions";
 import { EmptyArt } from "@/components/illustrations/art";
+import { ThreadCard } from "@/components/feed/thread-card";
+import { threadCardLabels } from "@/lib/feed/labels";
+import { savedThreads } from "@/lib/feed/mixed";
 import { OfflineList } from "@/components/offline/offline-list";
 import { PageHero } from "@/components/ui/page-hero";
 import { requireUser } from "@/lib/auth/session";
@@ -20,7 +23,7 @@ import { cn, href } from "@/lib/utils";
 
 export const metadata: Metadata = { robots: { index: false } };
 
-const TABS = ["articles", "questions", "courses", "offline"] as const;
+const TABS = ["articles", "posts", "questions", "courses", "offline"] as const;
 type Tab = (typeof TABS)[number];
 
 /**
@@ -39,8 +42,13 @@ export default async function SavedPage({ params, searchParams }: PageProps<"/[l
   const asked = typeof sp.tab === "string" && (TABS as readonly string[]).includes(sp.tab) ? (sp.tab as Tab) : null;
 
   // Both lists are read: the tab chips show their sizes, and an empty first tab opens the other one.
-  const [articles, questions, courses] = await Promise.all([savedArticles(user.id, 300).catch(() => []), savedQuestions(user.id).catch(() => []), myWishlist(user.id).catch(() => [])]);
-  const tab: Tab = asked ?? (articles.length === 0 && questions.length > 0 ? "questions" : "articles");
+  const [articles, questions, courses, posts] = await Promise.all([
+    savedArticles(user.id, 300).catch(() => []),
+    savedQuestions(user.id).catch(() => []),
+    myWishlist(user.id).catch(() => []),
+    savedThreads(user.id, lang).catch(() => []),
+  ]);
+  const tab: Tab = asked ?? (articles.length === 0 && posts.length > 0 ? "posts" : articles.length === 0 && questions.length > 0 ? "questions" : "articles");
   const sections = tab === "articles" ? await getSections().catch(() => []) : [];
   const sectionName = (slug: string) => {
     const s = sections.find((x) => x.slug === slug);
@@ -48,6 +56,7 @@ export default async function SavedPage({ params, searchParams }: PageProps<"/[l
   };
   const tabs: [Tab, typeof FileText, string, number | null][] = [
     ["articles", FileText, P.savedTabs.articles, articles.length],
+    ["posts", MessageSquareText, P.savedTabs.posts, posts.length],
     ["questions", BookMarked, P.savedTabs.questions, questions.length],
     ["courses", GraduationCap, P.savedTabs.courses, courses.length],
     ["offline", WifiOff, P.savedTabs.offline, null],
@@ -111,6 +120,16 @@ export default async function SavedPage({ params, searchParams }: PageProps<"/[l
           />
         )}
 
+        {tab === "posts" &&
+          (posts.length === 0 ? (
+            <EmptyArt title={P.savedTabs.posts} text={P.postsEmpty} />
+          ) : (
+            <div className="mx-auto flex w-full max-w-2xl flex-col gap-3">
+              {posts.map((x) => (
+                <ThreadCard key={x.id} t={x} locale={lang} L={threadCardLabels(t)} community={t.community} />
+              ))}
+            </div>
+          ))}
         {tab === "questions" &&
           (questions.length === 0 ? (
             <EmptyArt title={t.exams.savedQuestions} text={P.questionsEmpty} />

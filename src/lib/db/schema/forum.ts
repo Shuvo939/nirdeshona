@@ -130,6 +130,21 @@ export const forumVotes = pgTable(
   (t) => [primaryKey({ columns: [t.userId, t.targetType, t.targetId] }), index().on(t.targetType, t.targetId)],
 );
 
+/** Posts and questions a member saved ("Save" on a card), shown under Saved in the dashboard. */
+export const threadBookmarks = pgTable(
+  "thread_bookmarks",
+  {
+    userId: text()
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    threadId: uuid()
+      .notNull()
+      .references(() => forumThreads.id, { onDelete: "cascade" }),
+    createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [primaryKey({ columns: [t.userId, t.threadId] }), index().on(t.userId, t.createdAt)],
+);
+
 /** Following a thread: new answers and the best answer are notified. */
 export const threadFollows = pgTable(
   "thread_follows",

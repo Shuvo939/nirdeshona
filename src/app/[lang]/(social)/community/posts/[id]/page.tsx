@@ -4,7 +4,9 @@ import { notFound, permanentRedirect } from "next/navigation";
 import { z } from "zod";
 
 import { ViewBeacon } from "@/components/content/view-beacon";
-import { PostCard } from "@/components/forum/group-parts";
+import { ThreadCard } from "@/components/feed/thread-card";
+import { postToCard } from "@/lib/forum/groups";
+import { threadCardLabels } from "@/lib/feed/labels";
 import { MyGroupsRail } from "@/components/forum/my-groups-rail";
 import { RulesCard } from "@/components/social/composer";
 import { CommunityFrame } from "@/components/social/frame";
@@ -37,27 +39,15 @@ export async function generateMetadata({ params }: PageProps<"/[lang]/community/
 /** A member's own post (not in a group), with its comments open. */
 export default async function MemberPostPage({ params }: PageProps<"/[lang]/community/posts/[id]">) {
   const { lang, id } = await params;
-  const { locale, staff, post } = await load(lang, id);
+  const { locale, post } = await load(lang, id);
   const t = getDict(locale);
-  const self = href(locale, `/community/posts/${post.id}`);
   return (
     <CommunityFrame locale={locale} left={<MyGroupsRail locale={locale} />} right={<RulesCard locale={locale} />}>
       <ViewBeacon type="thread" id={post.id} />
       <Link href={href(locale, "/community")} className="mb-3 inline-flex items-center gap-1.5 text-sm font-semibold text-muted-foreground hover:text-foreground">
         <ArrowLeft className="size-4" /> {t.social.feed}
       </Link>
-      <PostCard
-        p={post}
-        locale={locale}
-        G={t.groups}
-        Q={t.qa}
-        community={t.community}
-        staff={staff}
-        openComments
-        postHref={self}
-        groupHref={href(locale, "/community/groups")}
-        loginHref={`${href(locale, "/login")}?next=${encodeURIComponent(self)}`}
-      />
+      <ThreadCard t={postToCard(post, locale)} locale={locale} L={threadCardLabels(t)} community={t.community} openComments />
     </CommunityFrame>
   );
 }
