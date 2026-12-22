@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 
 import { useAccount } from "@/components/account/account-provider";
 import { useLive } from "@/components/live/live-provider";
+import { TabIcon } from "@/components/layout/tab-icon";
 import Link from "@/components/ui/link";
 import { formatNumber, type Locale } from "@/lib/i18n/config";
 import { cn } from "@/lib/utils";
@@ -60,25 +61,24 @@ export function MessagesTab({ locale, label }: { locale: Locale; label: string }
   const onPage = usePathname()?.startsWith(`/${locale}/messages`) ?? false;
   if (!user) return null;
   const on = onPage || !!chat?.listOpen;
-  const cls = cn("relative flex flex-col items-center justify-center gap-0.5 text-[11px] font-semibold", on ? "text-foreground" : "text-muted-foreground");
+  const cls = cn("group relative flex items-center justify-center", on ? "text-foreground" : "text-muted-foreground");
   const body = (
     <>
-      {on && <span className="absolute inset-x-5 top-0 h-[3px] rounded-b-full bg-foreground" />}
       <span className="relative">
-        <MessageCircle className="size-[23px]" strokeWidth={on ? 2.3 : 1.9} />
-        <Badge n={dm} locale={locale} className="-right-2.5 -top-1.5" />
+        <TabIcon icon={MessageCircle} on={on} />
+        <Badge n={dm} locale={locale} className="right-0.5 top-0" />
       </span>
-      {label}
+      <span className="sr-only">{label}</span>
     </>
   );
   if (chat && !onPage)
     return (
-      <button type="button" onClick={chat.toggleList} data-tour="tab-messages" aria-haspopup="dialog" aria-expanded={chat.listOpen} className={cls}>
+      <button type="button" onClick={chat.toggleList} data-tour="tab-messages" title={label} aria-haspopup="dialog" aria-expanded={chat.listOpen} className={cls}>
         {body}
       </button>
     );
   return (
-    <Link href={`/${locale}/messages`} data-tour="tab-messages" aria-current={onPage ? "page" : undefined} className={cls}>
+    <Link href={`/${locale}/messages`} data-tour="tab-messages" title={label} aria-current={onPage ? "page" : undefined} className={cls}>
       {body}
     </Link>
   );
