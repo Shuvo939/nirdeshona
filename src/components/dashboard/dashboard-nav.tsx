@@ -1,5 +1,7 @@
 "use client";
 
+import { HEADER_BTN, HEADER_ICON } from "@/components/layout/header-btn";
+import { ProfileIcon } from "@/components/icons/nd-icons";
 import {
   Award,
   Bell,
@@ -22,7 +24,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { usePathname } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
+import { useState } from "react";
 
 import { useAccount } from "@/components/account/account-provider";
 import { TINTS } from "@/lib/content/tint";
@@ -33,6 +35,7 @@ import { cn } from "@/lib/utils";
 
 export type DashboardNavLabels = {
   overview: string;
+  profile?: string;
   points: string;
   courses: string;
   results: string;
@@ -61,7 +64,7 @@ function groupsFor(base: string, L: DashboardNavLabels, G: DashboardGroupLabels,
     ...(creator && L.studio ? [{ href: `${base}/studio`, label: L.studio, icon: Sparkles }] : []),
   ];
   return [
-    { items: [{ href: base, label: L.overview, icon: Gauge }] },
+    { items: [{ href: base, label: L.overview, icon: Gauge }, ...(L.profile ? [{ href: `${base}/profile`, label: L.profile, icon: ProfileIcon }] : [])] },
     ...(make.length ? [{ title: G.create, items: make }] : []),
     {
       title: G.learn,
@@ -87,9 +90,10 @@ function groupsFor(base: string, L: DashboardNavLabels, G: DashboardGroupLabels,
         { href: `${base}/plan`, label: L.plan, icon: Gem },
         { href: `${base}/notifications`, label: L.notifications, icon: Bell },
         ...(L.customize ? [{ href: `${base}/customize`, label: L.customize, icon: SlidersHorizontal }] : []),
-        { href: `${base}/trash`, label: L.trash, icon: Trash2 },
       ],
     },
+    // The bin is always last.
+    { items: [{ href: `${base}/trash`, label: L.trash, icon: Trash2 }] },
   ];
 }
 
@@ -176,97 +180,53 @@ export function DashboardSidebar({ base, lang, labels, groups: G, user }: { base
 }
 
 /**
- * Phones and tablets: the dashboard header's second row — every page as a chip you can swipe
- * through (the current one scrolled into view), and a button that opens them all as tiles.
+ * Phones and tablets: a dashboard button at the far right of the header that opens every dashboard
+ * page as a categorised menu (overview and profile first, the bin last, settings and help below).
  */
 export function DashboardMobileBar({ base, lang, labels, groups: G, allLabel }: { base: string; lang: string; labels: DashboardNavLabels; groups: DashboardGroupLabels; allLabel: string }) {
   const me = useAccount().user;
   const groups = groupsFor(base, labels, G, !!me?.roles?.length, !!me && ["teacher", "editor", "admin", "super_admin"].includes(me.role));
   const active = useActive(base, groups);
   const [open, setOpen] = useState(false);
-  const row = useRef<HTMLUListElement>(null);
-  const all = groups.flatMap((g) => g.items);
-  const settingsOn = (usePathname() ?? "").startsWith(`/${lang}/account`);
-
-  useEffect(() => {
-    const el = row.current?.querySelector<HTMLElement>('[aria-current="page"]');
-    el?.scrollIntoView({ block: "nearest", inline: "center" });
-  }, [active]);
-
-  const chip = (on: boolean) =>
-    cn(
-      "inline-flex h-9 items-center gap-1.5 whitespace-nowrap rounded-full px-3.5 text-[13.5px] font-semibold transition active:scale-[0.97]",
-      on ? "bg-foreground text-background" : "text-foreground/75 hover:bg-muted hover:text-foreground",
-    );
+  let n = 0;
   return (
     <div className="lg:hidden print:hidden">
-      <div className="mx-auto flex max-w-5xl items-center gap-1 pb-2 pl-2 pr-3">
-        <button type="button" onClick={() => setOpen(true)} aria-expanded={open} aria-haspopup="dialog" aria-label={allLabel} className="grid size-9 shrink-0 place-items-center rounded-full bg-muted text-foreground">
-          <LayoutGrid className="size-[18px]" />
-        </button>
-        <ul ref={row} className="flex min-w-0 flex-1 snap-x gap-0.5 overflow-x-auto scroll-px-4 pl-2.5 pr-4 [mask-image:linear-gradient(90deg,transparent,#000_10px,#000_calc(100%-16px),transparent)] [scrollbar-width:none]">
-          {all.map((q) => {
-            const on = q === active && !settingsOn;
-            return (
-              <li key={q.href} className="shrink-0 snap-start first:pl-1.5">
-                <Link href={q.href} aria-current={on ? "page" : undefined} className={chip(on)}>
-                  <q.icon className="size-4" /> {q.label}
-                </Link>
-              </li>
-            );
-          })}
-          <li className="shrink-0 pr-2">
-            <Link href={`/${lang}/account`} aria-current={settingsOn ? "page" : undefined} className={chip(settingsOn)}>
-              <Settings className="size-4" /> {G.settings}
-            </Link>
-          </li>
-        </ul>
-      </div>
+      <button type="button" onClick={() => setOpen(true)} aria-expanded={open} aria-haspopup="dialog" aria-label={allLabel} title={allLabel} className={cn(HEADER_BTN, open && "bg-foreground text-background")}>
+        <LayoutGrid className={HEADER_ICON} />
+      </button>
 
-      <Overlay open={open} onClose={() => setOpen(false)} side="bottom" title={G.sections} hideFrom="lg">
-        <div className="flex flex-col gap-5 p-4">
-          {/* The overview is one wide button; the groups below are four tiles a row. */}
-          <Link
-            href={groups[0].items[0].href}
-            onClick={() => setOpen(false)}
-            aria-current={groups[0].items[0] === active ? "page" : undefined}
-            className={cn(
-              "flex items-center gap-3 rounded-2xl px-4 py-3 text-sm font-semibold transition",
-              groups[0].items[0] === active ? "bg-foreground text-background" : "bg-muted/70 hover:bg-muted",
-            )}
-          >
-            <Gauge className="size-5" /> {labels.overview}
-          </Link>
-          {groups.slice(1).map((g, gi) => (
-            <section key={gi}>
-              {g.title && <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-muted-foreground">{g.title}</p>}
-              <div className="grid grid-cols-4 gap-2">
+      <Overlay open={open} onClose={() => setOpen(false)} side="right" title={G.sections} hideFrom="lg" bodyClassName="bg-(--canvas)">
+        <div className="flex flex-col gap-4 p-3">
+          {groups.map((g, gi) => (
+            <section key={gi} className="rounded-2xl bg-card p-2 shadow-soft">
+              {g.title && <p className="px-2 pb-1 pt-1.5 text-xs font-semibold uppercase tracking-wider text-muted-foreground">{g.title}</p>}
+              <div className="grid grid-cols-2 gap-1">
                 {g.items.map((i) => {
                   const on = i === active;
+                  const tint = TINTS[n++ % TINTS.length];
                   return (
                     <Link
                       key={i.href}
                       href={i.href}
                       onClick={() => setOpen(false)}
                       aria-current={on ? "page" : undefined}
-                      className={cn(
-                        "flex flex-col items-center gap-1.5 rounded-2xl px-0.5 py-3 text-center text-[11px] font-semibold leading-tight transition",
-                        on ? "bg-foreground text-background" : "bg-muted/70 hover:bg-muted",
-                      )}
+                      className={cn("flex items-center gap-2.5 rounded-xl px-2 py-2.5 text-[14px] font-semibold leading-tight transition", on ? "bg-foreground/[0.08]" : "hover:bg-foreground/[0.05]")}
                     >
-                      <i.icon className="size-5" />
-                      {i.label}
+                      <span className={cn("grid size-9 shrink-0 place-items-center rounded-xl", tint)}>
+                        <i.icon className="size-[18px]" />
+                      </span>
+                      <span className="min-w-0 flex-1">{i.label}</span>
                     </Link>
                   );
                 })}
               </div>
             </section>
           ))}
-          <div className="grid grid-cols-2 gap-2 border-t border-border pt-4 text-sm font-semibold">
-            <Link href={`/${lang}/account`} onClick={() => setOpen(false)} className="flex items-center justify-center gap-2 rounded-2xl border border-border py-3">
+          <div className="grid grid-cols-2 gap-2 text-sm font-semibold">
+            <Link href={`/${lang}/account`} onClick={() => setOpen(false)} className="flex items-center justify-center gap-2 rounded-2xl bg-card py-3 shadow-soft">
               <Settings className="size-4" /> {G.settings}
             </Link>
-            <Link href={`/${lang}/help`} onClick={() => setOpen(false)} className="flex items-center justify-center gap-2 rounded-2xl border border-border py-3">
+            <Link href={`/${lang}/help`} onClick={() => setOpen(false)} className="flex items-center justify-center gap-2 rounded-2xl bg-card py-3 shadow-soft">
               <LifeBuoy className="size-4" /> {G.help}
             </Link>
           </div>

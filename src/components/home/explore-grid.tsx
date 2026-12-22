@@ -19,6 +19,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 
+import { ExploreMore } from "@/components/home/explore-more";
 import { CommunityIcon, TutorIcon } from "@/components/icons/nd-icons";
 import Link from "@/components/ui/link";
 import type { Locale } from "@/lib/i18n/config";
@@ -72,13 +73,9 @@ export function ExploreGrid({ locale, t, className }: { locale: Locale; t: Dict;
         {t.me.explore}
       </h2>
       <ul className={cn(grid, "mt-2")}>{items.slice(0, 8).map(tile)}</ul>
-      <details className="group">
-        <summary className="mx-auto mt-1 flex w-fit cursor-pointer list-none items-center gap-1 rounded-full px-4 py-1.5 text-sm font-semibold text-muted-foreground hover:bg-muted hover:text-foreground [&::-webkit-details-marker]:hidden">
-          <span className="group-open:hidden">{t.me.exploreMore}</span>
-          <span className="hidden group-open:inline">{t.me.exploreLess}</span>
-        </summary>
+      <ExploreMore more={t.me.exploreMore} less={t.me.exploreLess}>
         <ul className={cn(grid, "mt-1")}>{items.slice(8).map(tile)}</ul>
-      </details>
+      </ExploreMore>
     </section>
   );
 }

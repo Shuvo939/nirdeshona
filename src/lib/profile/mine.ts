@@ -1,0 +1,20 @@
+import "server-only";
+
+import { and, count, eq, isNull } from "drizzle-orm";
+
+import { db } from "@/lib/db";
+import { forumThreads, profiles, users } from "@/lib/db/schema";
+import { followCounts } from "@/lib/people/follows";
+import { listExperiences } from "@/lib/profile/experience";
+
+/** Everything the member's own profile page shows at the top: their profile row, counts and what's still missing. */
+export async function myProfileOverview(userId: string) {
+  const [[profile], [me], follows, [{ posts }], experiences] = await Promise.all([
+    db.select().from(profiles).where(eq(profiles.userId, userId)),
+    db.select({ username: users.username, image: users.image, name: users.name, createdAt: users.createdAt }).from(users).where(eq(users.id, userId)),
+    followCounts(userId).catch(() => ({ followers: 0, following: 0 })),
+    db.select({ posts: count() }).from(forumThreads).where(and(eq(forumThreads.authorId, userId), eq(forumThreads.kind, "post"), isNull(forumThreads.deletedAt))),
+    listExperiences(userId).catch(() => []),
+  ]);
+  return { profile: profile ?? null, me: me ?? null, follows, posts, experiences };
+}

@@ -104,3 +104,16 @@ export async function suggestPeople(forUserId: string, viewerId: string | null, 
     limit ${limit}`);
   return rows.map((r) => ({ id: r.id, name: r.name, username: r.username, image: r.image, institution: r.institution, levelBn: r.level_bn, levelEn: r.level_en }));
 }
+
+/** Who follows this person ("followers") or whom they follow ("following"), newest first, banned left out. */
+export async function followList(userId: string, which: "followers" | "following", limit = 60) {
+  const other = which === "followers" ? userFollows.followerId : userFollows.followingId;
+  const mine = which === "followers" ? userFollows.followingId : userFollows.followerId;
+  return db
+    .select({ id: users.id, name: users.name, username: users.username, image: users.image })
+    .from(userFollows)
+    .innerJoin(users, eq(users.id, other))
+    .where(and(eq(mine, userId), eq(users.banned, false)))
+    .orderBy(desc(userFollows.createdAt))
+    .limit(limit);
+}
