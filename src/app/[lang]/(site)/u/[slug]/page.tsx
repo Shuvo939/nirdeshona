@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Award, BadgeCheck, Building2, CalendarDays, ClipboardCheck, Eye, Flame, GraduationCap, Heart, MapPin, Medal, MessageSquare, PenLine, Sparkles, Trophy } from "lucide-react";
+import { Award, BadgeCheck, CalendarDays, ClipboardCheck, Eye, Flame, GraduationCap, Heart, MapPin, Medal, MessageSquare, PenLine, Sparkles, Trophy } from "lucide-react";
 import Link from "@/components/ui/link";
 import { notFound, permanentRedirect } from "next/navigation";
 import type { ReactNode } from "react";
@@ -8,7 +8,6 @@ import { BlogFeed } from "@/components/blog/feed";
 import { ThreadCard } from "@/components/feed/thread-card";
 import { threadCardLabels } from "@/lib/feed/labels";
 import { memberPosts } from "@/lib/feed/mixed";
-import { StatCard } from "@/components/dashboard/parts";
 import { feedLabels } from "@/components/blog/feed-labels";
 import { MessageButton } from "@/components/messages/message-ui";
 import { FollowPerson } from "@/components/people/follow-person";
@@ -122,10 +121,11 @@ export default async function PublicProfilePage({ params }: PageProps<"/[lang]/u
   ];
 
   const facts = [
-    p.institution && { icon: <Building2 className="size-4" />, label: P.institution, value: p.institution },
-    (locale === "bn" ? p.levelBn : p.levelEn) && { icon: <GraduationCap className="size-4" />, label: P.level, value: (locale === "bn" ? p.levelBn : p.levelEn)! },
     p.district && { icon: <MapPin className="size-4" />, label: P.district, value: p.district },
   ].filter(Boolean) as { icon: ReactNode; label: string; value: string }[];
+
+  const levelName = locale === "bn" ? p.levelBn : p.levelEn;
+  const headline = [levelName, p.institution].filter(Boolean).join(" · ");
 
   const statCards: { icon: ReactNode; value: number; label: string }[] = [
     { icon: <PenLine className="size-4" />, value: stats.articles, label: P.stats.articles },
@@ -147,17 +147,10 @@ export default async function PublicProfilePage({ params }: PageProps<"/[lang]/u
         title={p.name}
         titleAfter={p.emailVerified ? <VerifiedBadge label={P.badges.verified} className="ml-2 size-[0.8em] -translate-y-[0.08em]" /> : null}
         crumbs={[{ label: t.nav.home, href: href(locale, "/") }, { label: P.members }, { label: p.name }]}
-        eyebrow={
-          <div className="flex items-end justify-between gap-3">
-            <UserAvatar name={p.name} image={p.image} className="size-24 text-3xl ring-4 ring-background shadow-soft sm:size-28" />
-            <div className="flex flex-wrap items-center justify-end gap-2">
-              {!self && <FollowPerson userId={p.id} locale={locale} loginHref={loginHref} labels={t.people} />}
-              {dm && (dm.ok || dm.conversationId) && <MessageButton to={p.id} locale={locale} L={t.messages} signedIn compact />}
-              <ProfileActions userId={p.id} name={p.name} labels={{ share: P.share, report: P.report, copied: P.copied }} canReport={!self && !staff} signedIn={!!viewer} />
-            </div>
-          </div>
-        }
+        eyebrow={<UserAvatar name={p.name} image={p.image} className="size-24 text-3xl ring-4 ring-background shadow-soft sm:size-28" />}
       >
+        {/* LinkedIn-style headline: what they study and where, under the name. */}
+        {headline && <p className="mt-1.5 text-[1.02rem] font-medium text-foreground/85">{headline}</p>}
         <p className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-muted-foreground">
           {p.username && <span className="font-semibold text-foreground/85">@{p.username}</span>}
           {p.username && <span aria-hidden>·</span>}
@@ -173,6 +166,14 @@ export default async function PublicProfilePage({ params }: PageProps<"/[lang]/u
             <b className="font-semibold text-foreground">{formatNumber(follows.following, locale)}</b> {t.people.followingCount}
           </span>
         </p>
+        {/* The actions under the introduction, as on profile pages people know (follow first). */}
+        {!self && (
+          <div className="mt-4 flex flex-wrap items-center gap-2">
+            <FollowPerson userId={p.id} locale={locale} loginHref={loginHref} labels={t.people} />
+            {dm && (dm.ok || dm.conversationId) && <MessageButton to={p.id} locale={locale} L={t.messages} signedIn compact />}
+            <ProfileActions userId={p.id} name={p.name} labels={{ share: P.share, report: P.report, copied: P.copied }} canReport={!staff} signedIn={!!viewer} />
+          </div>
+        )}
         {badges.length > 0 && (
           <ul className="mt-4 flex flex-wrap gap-2">
             {badges.map((b) => (
@@ -193,6 +194,11 @@ export default async function PublicProfilePage({ params }: PageProps<"/[lang]/u
           </ul>
         )}
         {self && (
+          <div className="mt-4 flex flex-wrap items-center gap-2">
+            <ProfileActions userId={p.id} name={p.name} labels={{ share: P.share, report: P.report, copied: P.copied }} canReport={false} signedIn={!!viewer} />
+          </div>
+        )}
+        {self && (
           <p className="mt-5 flex flex-wrap items-center gap-x-3 gap-y-2 rounded-2xl bg-card px-4 py-3 text-sm shadow-soft">
             <Sparkles className="size-4 shrink-0" /> <span className="flex-1">{P.you}</span>
             <Link href={href(locale, "/account")} className="font-semibold underline underline-offset-4">
@@ -203,14 +209,21 @@ export default async function PublicProfilePage({ params }: PageProps<"/[lang]/u
       </PageHero>
 
       <div className="feed-canvas mx-auto flex max-w-6xl flex-col gap-6 px-4 pb-6">
-        <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-          {statCards.map((s, i) => (
-            <StatCard key={s.label} icon={s.icon} label={s.label} value={n(s.value)} tint={STAT_TINTS[i % STAT_TINTS.length]} />
-          ))}
-        </div>
+        {/* The numbers in one compact card (four across, even on phones) instead of eight big tiles. */}
+        <section aria-label={t.dashboard.home.glance} className="rounded-3xl border border-border bg-card p-2 shadow-soft">
+          <dl className="grid grid-cols-4 gap-1 lg:grid-cols-8">
+            {statCards.map((s, i) => (
+              <div key={s.label} className="flex flex-col items-center gap-1 rounded-2xl px-1 py-3 text-center">
+                <span className={cn("grid size-9 place-items-center rounded-xl", STAT_TINTS[i % STAT_TINTS.length])}>{s.icon}</span>
+                <dt className="order-last line-clamp-2 text-[11px] leading-tight text-muted-foreground sm:text-xs">{s.label}</dt>
+                <dd className="text-lg font-bold tabular-nums leading-none">{n(s.value)}</dd>
+              </div>
+            ))}
+          </dl>
+        </section>
 
         <div className="grid items-start gap-6 lg:grid-cols-[22rem_minmax(0,1fr)]">
-          <aside className="flex min-w-0 flex-col gap-6">
+          <aside className="order-2 flex min-w-0 flex-col gap-6 lg:order-1">
             <section className="rounded-3xl border border-border bg-card p-5 shadow-soft sm:p-6">
               <div className="flex flex-wrap items-end justify-between gap-2">
                 <div>
@@ -285,7 +298,8 @@ export default async function PublicProfilePage({ params }: PageProps<"/[lang]/u
             </section>
           </aside>
 
-          <section className="flex min-w-0 flex-col gap-8">
+          {/* Phones: their posts come right after the introduction; activity, topics and certificates follow. */}
+          <section className="order-1 flex min-w-0 flex-col gap-8 lg:order-2">
             {/* Their own posts and group posts first (the feed's cards); blog posts if they write for the blog. */}
             <div>
               <h2 className="mb-4 text-2xl">{t.feed.posts}</h2>
