@@ -95,7 +95,7 @@ export function GroupComposer({ groupId, member, locale, G }: { groupId: string;
   return (
     <div className="rounded-2xl border border-border bg-card p-3 shadow-soft sm:p-4">
       <div className="flex gap-3">
-        <UserAvatar name={user?.name ?? "?"} image={user?.image ?? null} className="size-10 text-sm" />
+        {user ? <UserAvatar name={user.name} image={user.image ?? null} className="size-10 text-sm" /> : <span aria-hidden className="size-10 shrink-0 animate-pulse rounded-full bg-muted" />}
         {open ? (
           // The same live editor as questions and answers: headings, lists, quotes, links, code, tables and maths.
           <LiveField post value={body} onChange={(v) => setBody(v.slice(0, 8000))} lang={locale === "en" ? "en" : "bn"} rows={4} images={false} placeholder={G.composer} className="min-w-0 flex-1" />

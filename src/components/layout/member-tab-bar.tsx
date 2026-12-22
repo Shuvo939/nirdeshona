@@ -73,8 +73,9 @@ export function MemberTabBar({ locale, labels }: { locale: string; labels: Label
           })}
           {user && <MessagesTab locale={locale === "en" ? "en" : "bn"} label={labels.messages} />}
           {guessing && (
-            <span aria-hidden className="hidden flex-col items-center justify-center gap-0.5 text-[11px] font-semibold text-muted-foreground [html[data-account=in]_&]:flex">
-              <MessageCircle className="size-[23px]" strokeWidth={1.9} />
+            <span aria-hidden className={cn("relative hidden flex-col items-center justify-center gap-0.5 text-[11px] font-semibold [html[data-account=in]_&]:flex", path.startsWith("/messages") ? "text-foreground" : "text-muted-foreground")}>
+              {path.startsWith("/messages") && <span className="absolute inset-x-5 top-0 h-[3px] rounded-b-full bg-foreground" />}
+              <MessageCircle className="size-[23px]" strokeWidth={path.startsWith("/messages") ? 2.3 : 1.9} />
               {labels.messages}
             </span>
           )}

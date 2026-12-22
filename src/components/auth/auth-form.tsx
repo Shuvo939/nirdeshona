@@ -1,4 +1,5 @@
 "use client";
+import { keepMe, type Me } from "@/components/account/account-provider";
 
 import { useParams } from "next/navigation";
 
@@ -133,10 +134,11 @@ async function afterSignIn(locale: string, target: string) {
     .then(
       (r) =>
         r.json() as Promise<{
-          user: { needsCode?: boolean; onboard?: boolean } | null;
+          user: (Me & { onboard?: boolean }) | null;
         }>,
     )
     .catch(() => ({ user: null }));
+  if (me.user) keepMe(me.user);
   const dest = me.user?.onboard ? welcomeUrl(locale, target) : target;
   const url = me.user?.needsCode ? `/${locale}/verify-login?next=${encodeURIComponent(dest)}` : dest;
   // Signing in from the popup returns to the same page: reload it (a hash-only change wouldn't).
