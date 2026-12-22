@@ -82,3 +82,25 @@ export async function threadLikers(threadId: string, limit = 60) {
     .orderBy(desc(forumVotes.createdAt))
     .limit(limit);
 }
+
+/**
+ * "More people" on a profile: active members from the same school or class first, then other recent
+ * ones. Never the profile itself, the viewer, banned members or people the viewer already follows.
+ */
+export async function suggestPeople(forUserId: string, viewerId: string | null, limit = 5) {
+  const rows = await db.execute<{ id: string; name: string; username: string | null; image: string | null; institution: string | null; level_bn: string | null; level_en: string | null }>(sql`
+    with me as (select institution, level_slug from profiles where user_id = ${forUserId})
+    select u.id, u.name, u.username, u.image, p.institution, l.name_bn as level_bn, l.name_en as level_en
+    from users u
+    left join profiles p on p.user_id = u.id
+    left join levels l on l.slug = p.level_slug
+    where not u.banned
+      and u.id <> ${forUserId} and u.id <> ${viewerId ?? ""}
+      and not exists (select 1 from user_follows f where f.follower_id = ${viewerId ?? ""} and f.following_id = u.id)
+    order by
+      (case when p.institution is not null and p.institution = (select institution from me) then 3 else 0 end
+       + case when p.level_slug is not null and p.level_slug = (select level_slug from me) then 2 else 0 end) desc,
+      u.created_at desc
+    limit ${limit}`);
+  return rows.map((r) => ({ id: r.id, name: r.name, username: r.username, image: r.image, institution: r.institution, levelBn: r.level_bn, levelEn: r.level_en }));
+}

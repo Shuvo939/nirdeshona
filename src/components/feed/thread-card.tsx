@@ -110,6 +110,7 @@ export function ThreadCard({
   onHide,
   openComments = false,
   showGroup = true,
+  noFollow = false,
 }: {
   t: CardThread;
   locale: Locale;
@@ -122,6 +123,8 @@ export function ThreadCard({
   openComments?: boolean;
   /** Inside the group's own page the group's name isn't repeated. */
   showGroup?: boolean;
+  /** On the author's own profile, the page already has a Follow button. */
+  noFollow?: boolean;
 }) {
   const router = useRouter();
   const { user } = useAccount();
@@ -240,7 +243,7 @@ export function ThreadCard({
     <span className="font-semibold">{L.anonymous}</span>
   );
   // LinkedIn/Facebook style: "· Follow" beside the name of someone the reader doesn't follow yet.
-  const canFollow = !!user && !!t.author && !t.anonymous && !t.mine && t.author.id !== user.id && !!followSet && !followSet.has(t.author.id);
+  const canFollow = !noFollow && !!user && !!t.author && !t.anonymous && !t.mine && t.author.id !== user.id && !!followSet && !followSet.has(t.author.id);
   const followLink = canFollow ? (
     <>
       <span aria-hidden className="text-muted-foreground">

@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Award, BadgeCheck, CalendarDays, ClipboardCheck, Eye, Flame, GraduationCap, Heart, MapPin, Medal, MessageSquare, PenLine, Sparkles, Trophy } from "lucide-react";
+import { Award, BadgeCheck, ExternalLink, CalendarDays, ClipboardCheck, Eye, Flame, GraduationCap, Heart, MapPin, Medal, MessageSquare, PenLine, Sparkles, Trophy } from "lucide-react";
 import Link from "@/components/ui/link";
 import { notFound, permanentRedirect } from "next/navigation";
 import type { ReactNode } from "react";
@@ -11,8 +11,9 @@ import { memberPosts } from "@/lib/feed/mixed";
 import { feedLabels } from "@/components/blog/feed-labels";
 import { MessageButton } from "@/components/messages/message-ui";
 import { FollowPerson } from "@/components/people/follow-person";
-import { followCounts } from "@/lib/people/follows";
-import { ProfileActions } from "@/components/profile/profile-actions";
+import { followCounts, suggestPeople } from "@/lib/people/follows";
+import { ProfileMore } from "@/components/profile/profile-more";
+import { ProfileTabs, ShowMore } from "@/components/profile/profile-tabs";
 import { PageHero } from "@/components/ui/page-hero";
 import { VerifiedBadge } from "@/components/ui/verified-badge";
 import { UserAvatar } from "@/components/ui/user-avatar";
@@ -120,9 +121,6 @@ export default async function PublicProfilePage({ params }: PageProps<"/[lang]/u
     ...awarded.map((b) => ({ label: locale === "en" ? b.labelEn : b.labelBn, icon: <Medal className="size-4" />, tone: "border-warning/30 bg-accent-soft text-warning" })),
   ];
 
-  const facts = [
-    p.district && { icon: <MapPin className="size-4" />, label: P.district, value: p.district },
-  ].filter(Boolean) as { icon: ReactNode; label: string; value: string }[];
 
   const levelName = locale === "bn" ? p.levelBn : p.levelEn;
   const headline = [levelName, p.institution].filter(Boolean).join(" · ");
@@ -140,195 +138,265 @@ export default async function PublicProfilePage({ params }: PageProps<"/[lang]/u
   // Points lead the stats (eight cards stay: the views card makes way on the profile).
   statCards.splice(6, 1, { icon: <Trophy className="size-4" />, value: points?.total ?? 0, label: t.points.nav });
 
+  const viewerFollows = !self;
+  const people = await suggestPeople(p.id, viewer?.id ?? null, 5).catch(() => []);
+  const editHref = href(locale, "/account");
+  // LinkedIn-like page: white sections on the grey canvas, edge to edge on phones, cards from sm up.
+  const sec = "bg-card px-4 py-5 sm:rounded-2xl sm:border sm:border-border sm:px-6 sm:shadow-soft";
+  const h2 = "text-xl font-bold";
+  const tile = "grid size-12 shrink-0 place-items-center rounded-lg bg-muted text-muted-foreground";
+
+  const postItems = posts.map((x) => <ThreadCard key={x.id} t={x} locale={locale} L={threadCardLabels(t)} community={t.community} noFollow />);
+  const commentItems = comments.map((c) => (
+    <Link key={c.id} href={href(locale, `/${c.section}/${c.category ?? "general"}/${c.slug}#comment-${c.id}`)} className="block border-b border-border py-3 last:border-b-0 hover:bg-muted/40">
+      <p className="line-clamp-3 text-[0.95rem] leading-relaxed">{c.body}</p>
+      <p className="mt-1.5 truncate text-xs text-muted-foreground">
+        {formatDate(c.created_at, locale)} · {P.on} <span className="font-medium text-foreground/80">{c.title}</span>
+      </p>
+    </Link>
+  ));
+
   return (
     <>
       {p.username && <JsonLd data={profileLd({ url: profileHref(locale, p), name: p.name, username: p.username, bio: p.bio, image: p.image, joined: p.createdAt })} />}
-      <PageHero
-        title={p.name}
-        titleAfter={p.emailVerified ? <VerifiedBadge label={P.badges.verified} className="ml-2 size-[0.8em] -translate-y-[0.08em]" /> : null}
-        crumbs={[{ label: t.nav.home, href: href(locale, "/") }, { label: P.members }, { label: p.name }]}
-        eyebrow={<UserAvatar name={p.name} image={p.image} className="size-24 text-3xl ring-4 ring-background shadow-soft sm:size-28" />}
-      >
-        {/* LinkedIn-style headline: what they study and where, under the name. */}
-        {headline && <p className="mt-1.5 text-[1.02rem] font-medium text-foreground/85">{headline}</p>}
-        <p className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-muted-foreground">
-          {p.username && <span className="font-semibold text-foreground/85">@{p.username}</span>}
-          {p.username && <span aria-hidden>·</span>}
-          <span className="inline-flex items-center gap-1.5">
-            <CalendarDays className="size-4" /> {P.joined} {formatDate(p.createdAt, locale)}
-          </span>
-        </p>
-        <p className="mt-2 flex flex-wrap gap-x-4 text-sm text-muted-foreground">
-          <span>
-            <b className="font-semibold text-foreground">{formatNumber(follows.followers, locale)}</b> {t.people.followers}
-          </span>
-          <span>
-            <b className="font-semibold text-foreground">{formatNumber(follows.following, locale)}</b> {t.people.followingCount}
-          </span>
-        </p>
-        {/* The actions under the introduction, as on profile pages people know (follow first). */}
-        {!self && (
-          <div className="mt-4 flex flex-wrap items-center gap-2">
-            <FollowPerson userId={p.id} locale={locale} loginHref={loginHref} labels={t.people} />
-            {dm && (dm.ok || dm.conversationId) && <MessageButton to={p.id} locale={locale} L={t.messages} signedIn compact />}
-            <ProfileActions userId={p.id} name={p.name} labels={{ share: P.share, report: P.report, copied: P.copied }} canReport={!staff} signedIn={!!viewer} />
-          </div>
-        )}
-        {badges.length > 0 && (
-          <ul className="mt-4 flex flex-wrap gap-2">
-            {badges.map((b) => (
-              <li key={b.label} className={cn("inline-flex h-8 items-center gap-1.5 rounded-full border px-3 text-sm font-semibold", b.tone)}>
-                {b.icon} {b.label}
-              </li>
-            ))}
-          </ul>
-        )}
-        <p className={cn("mt-4 max-w-2xl whitespace-pre-line text-[1.02rem] leading-relaxed", !p.bio && "text-muted-foreground")}>{p.bio || P.noBio}</p>
-        {facts.length > 0 && (
-          <ul className="mt-4 flex flex-wrap gap-x-5 gap-y-2 text-sm text-muted-foreground">
-            {facts.map((f) => (
-              <li key={f.label} className="inline-flex items-center gap-1.5" title={f.label}>
-                {f.icon} <span className="text-foreground/85">{f.value}</span>
-              </li>
-            ))}
-          </ul>
-        )}
-        {self && (
-          <div className="mt-4 flex flex-wrap items-center gap-2">
-            <ProfileActions userId={p.id} name={p.name} labels={{ share: P.share, report: P.report, copied: P.copied }} canReport={false} signedIn={!!viewer} />
-          </div>
-        )}
-        {self && (
-          <p className="mt-5 flex flex-wrap items-center gap-x-3 gap-y-2 rounded-2xl bg-card px-4 py-3 text-sm shadow-soft">
-            <Sparkles className="size-4 shrink-0" /> <span className="flex-1">{P.you}</span>
-            <Link href={href(locale, "/account")} className="font-semibold underline underline-offset-4">
-              {P.edit}
-            </Link>
-          </p>
-        )}
-      </PageHero>
-
-      <div className="feed-canvas mx-auto flex max-w-6xl flex-col gap-6 px-4 pb-6">
-        {/* The numbers in one compact card (four across, even on phones) instead of eight big tiles. */}
-        <section aria-label={t.dashboard.home.glance} className="rounded-3xl border border-border bg-card p-2 shadow-soft">
-          <dl className="grid grid-cols-4 gap-1 lg:grid-cols-8">
-            {statCards.map((s, i) => (
-              <div key={s.label} className="flex flex-col items-center gap-1 rounded-2xl px-1 py-3 text-center">
-                <span className={cn("grid size-9 place-items-center rounded-xl", STAT_TINTS[i % STAT_TINTS.length])}>{s.icon}</span>
-                <dt className="order-last line-clamp-2 text-[11px] leading-tight text-muted-foreground sm:text-xs">{s.label}</dt>
-                <dd className="text-lg font-bold tabular-nums leading-none">{n(s.value)}</dd>
+      <div className={cn("mx-auto grid gap-2 pb-6 sm:gap-4 sm:px-4 sm:pt-4", people.length ? "max-w-6xl lg:grid-cols-[minmax(0,1fr)_20rem] lg:items-start" : "max-w-3xl")}>
+        <div className="flex min-w-0 flex-col gap-2 sm:gap-4">
+          {/* ── Introduction: cover, photo, name, headline, place, followers, actions. */}
+          <section className="overflow-hidden bg-card sm:rounded-2xl sm:border sm:border-border sm:shadow-soft">
+            {/* A quiet cover, like the default one on profile sites: two soft shapes on a grey-blue wash. */}
+            <div aria-hidden className="relative h-24 overflow-hidden bg-[color-mix(in_oklab,var(--foreground)_12%,var(--card))] sm:h-36">
+              <span className="absolute -left-16 -top-24 size-72 rounded-full bg-[color-mix(in_oklab,var(--foreground)_7%,var(--card))]" />
+              <span className="absolute right-0 top-0 h-full w-1/3 bg-[color-mix(in_oklab,var(--foreground)_5%,var(--card))]" />
+            </div>
+            <div className="px-4 pb-5 sm:px-6">
+              <div className="relative z-10 -mt-12 flex items-end justify-between sm:-mt-16">
+                <UserAvatar name={p.name} image={p.image} className="size-24 text-3xl ring-4 ring-card sm:size-32 sm:text-4xl" />
               </div>
-            ))}
-          </dl>
-        </section>
-
-        <div className="grid items-start gap-6 lg:grid-cols-[22rem_minmax(0,1fr)]">
-          <aside className="order-2 flex min-w-0 flex-col gap-6 lg:order-1">
-            <section className="rounded-3xl border border-border bg-card p-5 shadow-soft sm:p-6">
-              <div className="flex flex-wrap items-end justify-between gap-2">
-                <div>
-                  <h2 className="text-xl">{P.activity}</h2>
-                  <p className="text-sm text-muted-foreground">{P.activityText}</p>
+              <h1 className="mt-3 flex flex-wrap items-center text-[1.6rem] font-bold leading-tight sm:text-3xl">
+                {p.name}
+                {p.emailVerified && <VerifiedBadge label={P.badges.verified} className="ml-2 size-[0.7em]" />}
+              </h1>
+              {headline && <p className="mt-1 text-[1.05rem] leading-snug text-foreground/90">{headline}</p>}
+              <p className="mt-1 flex flex-wrap items-center gap-x-2 text-sm text-muted-foreground">
+                {p.district && (
+                  <span className="inline-flex items-center gap-1">
+                    <MapPin className="size-3.5" /> {p.district}
+                  </span>
+                )}
+                {p.district && <span aria-hidden>·</span>}
+                {p.username && <span>@{p.username}</span>}
+                {p.username && <span aria-hidden>·</span>}
+                <span className="inline-flex items-center gap-1">
+                  <CalendarDays className="size-3.5" /> {P.joined} {formatDate(p.createdAt, locale)}
+                </span>
+              </p>
+              <p className="mt-2 text-sm text-muted-foreground">
+                <b className="font-semibold text-foreground">{n(follows.followers)}</b> {t.people.followers} · <b className="font-semibold text-foreground">{n(follows.following)}</b> {t.people.followingCount}
+              </p>
+              {viewerFollows ? (
+                <div className="mt-4 grid grid-cols-[1fr_1fr_auto] gap-2">
+                  <FollowPerson block userId={p.id} locale={locale} loginHref={loginHref} labels={t.people} />
+                  {dm && (dm.ok || dm.conversationId) ? <MessageButton to={p.id} locale={locale} L={t.messages} signedIn className="w-full border-foreground/70" /> : <span />}
+                  <ProfileMore userId={p.id} name={p.name} labels={{ more: P.moreActions, share: P.share, report: P.report, copied: P.copied }} canReport={!staff} signedIn={!!viewer} />
                 </div>
+              ) : (
+                <div className="mt-4 grid grid-cols-[1fr_auto] gap-2">
+                  <Link href={editHref} className="inline-flex h-11 items-center justify-center gap-2 rounded-full bg-primary px-5 text-sm font-semibold text-primary-foreground hover:opacity-90">
+                    <PenLine className="size-4" /> {P.edit}
+                  </Link>
+                  <ProfileMore userId={p.id} name={p.name} labels={{ more: P.moreActions, share: P.share, report: P.report, copied: P.copied }} canReport={false} signedIn={!!viewer} />
+                </div>
+              )}
+              {self && <p className="mt-3 flex items-center gap-2 text-xs text-muted-foreground"><Sparkles className="size-3.5" /> {P.you}</p>}
+            </div>
+          </section>
+
+          {/* ── About. */}
+          {(p.bio || self) && (
+            <section className={sec}>
+              <h2 className={h2}>{P.about}</h2>
+              {p.bio ? (
+                <p className="mt-3 whitespace-pre-line text-[1.02rem] leading-relaxed">{p.bio}</p>
+              ) : (
+                <Link href={editHref} className="mt-3 inline-flex h-10 items-center rounded-full border border-foreground/70 px-4 text-sm font-semibold hover:bg-muted">
+                  + {P.addAbout}
+                </Link>
+              )}
+            </section>
+          )}
+
+          {/* ── Activity: followers and the posts / writing / comments tabs. */}
+          <section className={sec}>
+            <div className="flex items-start justify-between gap-3">
+              <div>
+                <h2 className={h2}>{P.activity}</h2>
                 <p className="text-sm text-muted-foreground">
-                  <b className="text-foreground">{n(activeDays)}</b> {P.activeDays}
+                  {n(follows.followers)} {t.people.followers}
                 </p>
               </div>
-              <Heatmap activity={activity} now={now} labels={{ less: P.less, more: P.more }} locale={locale} />
-            </section>
+              {viewerFollows && <FollowPerson variant="outline" userId={p.id} locale={locale} loginHref={loginHref} labels={t.people} />}
+            </div>
+            <div className="mt-4">
+              <ProfileTabs
+                tabs={[
+                  { key: "posts", label: P.tabPosts, count: posts.length, body: posts.length ? <div className="-mx-4 flex flex-col gap-2 sm:mx-0 sm:gap-3"><ShowMore items={postItems} n={2} more={P.showAll} less={P.showLess} /></div> : <p className="text-sm text-muted-foreground">{self ? t.feed.noPostsSelf : t.feed.noPosts}</p> },
+                  { key: "articles", label: P.tabArticles, count: articles.length, body: <BlogFeed stateKey={`profile-${p.id}-${locale}`} author={p.id} locale={locale} initial={articles.slice(0, 10).map((a) => toFeedPost(a, locale))} initialMore={articles.length > 10} topics={[]} {...feedLabels(t)} loginHref={loginHref} signupHref={href(locale, "/signup")} /> },
+                  { key: "comments", label: P.tabComments, count: comments.length, body: <div><ShowMore items={commentItems} n={3} more={P.showAll} less={P.showLess} /></div> },
+                ]}
+              />
+            </div>
+          </section>
 
-            <section className="rounded-3xl border border-border bg-card p-5 shadow-soft sm:p-6">
-              <h2 className="text-xl">{P.writesAbout}</h2>
-              {topics.length ? (
-                <ul className="mt-4 flex flex-wrap gap-2">
-                  {topics.map((s) => (
-                    <li key={s.slug}>
-                      <Link href={href(locale, `/${s.slug}`)} className="inline-flex h-9 items-center gap-2 rounded-full border border-border px-3.5 text-sm font-medium">
-                        {locale === "bn" ? s.nameBn : s.nameEn} <span className="text-muted-foreground">{n(s.n)}</span>
-                      </Link>
-                    </li>
-                  ))}
-                </ul>
-              ) : (
-                <p className="mt-3 text-sm text-muted-foreground">{P.noArticles}</p>
-              )}
-            </section>
-            <section>
-              <h2 className="mb-3 text-xl">{P.certificates}</h2>
-              {certs.length ? (
-                <ul className="flex flex-col gap-3">
-                  {certs.map((c) => (
-                    <li key={c.serial}>
-                      <Link href={href(locale, `/certificates/${c.serial}`)} className="flex items-center gap-3 rounded-2xl border border-border bg-card p-4 shadow-soft hover:shadow-hover transition">
-                        <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-accent-soft text-warning">
-                          <Award className="size-5" />
-                        </span>
-                        <span className="min-w-0 flex-1">
-                          <span className="block truncate font-semibold">{c.courseTitle}</span>
-                          <span className="text-xs text-muted-foreground">
-                            {formatDate(c.issuedAt, locale)} · #{c.serial}
-                          </span>
-                        </span>
-                      </Link>
-                    </li>
-                  ))}
-                </ul>
-              ) : (
-                <Empty>{P.noCerts}</Empty>
-              )}
-            </section>
-            <section>
-              <h2 className="mb-3 text-xl">{P.recentComments}</h2>
-              {comments.length ? (
-                <ul className="flex flex-col divide-y divide-border rounded-3xl border border-border bg-card shadow-soft">
-                  {comments.map((c) => (
-                    <li key={c.id}>
-                      <Link href={href(locale, `/${c.section}/${c.category ?? "general"}/${c.slug}#comment-${c.id}`)} className="block px-5 py-4 transition hover:bg-muted/50">
-                        <p className="line-clamp-3 text-[0.95rem] leading-relaxed">{c.body}</p>
-                        <p className="mt-1.5 truncate text-xs text-muted-foreground">
-                          {formatDate(c.created_at, locale)} · {P.on} <span className="font-medium text-foreground/80">{c.title}</span>
-                        </p>
-                      </Link>
-                    </li>
-                  ))}
-                </ul>
-              ) : (
-                <Empty>{P.noComments}</Empty>
-              )}
-            </section>
-          </aside>
+          {/* ── Numbers. */}
+          <section className={sec}>
+            <h2 className={h2}>{P.glance}</h2>
+            <dl className="mt-3 grid grid-cols-4 gap-y-4">
+              {statCards.map((s, i) => (
+                <div key={s.label} className="flex flex-col items-center gap-1 text-center">
+                  <span className={cn("grid size-9 place-items-center rounded-xl", STAT_TINTS[i % STAT_TINTS.length])}>{s.icon}</span>
+                  <dt className="order-last line-clamp-2 px-0.5 text-[11px] leading-tight text-muted-foreground sm:text-xs">{s.label}</dt>
+                  <dd className="text-lg font-bold tabular-nums leading-none">{n(s.value)}</dd>
+                </div>
+              ))}
+            </dl>
+          </section>
 
-          {/* Phones: their posts come right after the introduction; activity, topics and certificates follow. */}
-          <section className="order-1 flex min-w-0 flex-col gap-8 lg:order-2">
-            {/* Their own posts and group posts first (the feed's cards); blog posts if they write for the blog. */}
-            <div>
-              <h2 className="mb-4 text-2xl">{t.feed.posts}</h2>
-              {posts.length ? (
-                <div className="flex flex-col gap-3">
-                  {posts.map((x) => (
-                    <ThreadCard key={x.id} t={x} locale={locale} L={threadCardLabels(t)} community={t.community} />
-                  ))}
+          {/* ── Education. */}
+          {(p.institution || levelName || self) && (
+            <section className={sec}>
+              <h2 className={h2}>{P.education}</h2>
+              {p.institution || levelName ? (
+                <div className="mt-4 flex gap-3">
+                  <span className={tile}>
+                    <GraduationCap className="size-6" />
+                  </span>
+                  <div className="min-w-0">
+                    <p className="text-[1.05rem] font-semibold leading-snug">{p.institution || levelName}</p>
+                    {p.institution && levelName && <p className="text-[0.95rem] text-foreground/85">{levelName}</p>}
+                    {p.district && <p className="text-sm text-muted-foreground">{p.district}</p>}
+                  </div>
                 </div>
               ) : (
-                <Empty>{self ? t.feed.noPostsSelf : t.feed.noPosts}</Empty>
+                <Link href={editHref} className="mt-3 inline-flex h-10 items-center rounded-full border border-foreground/70 px-4 text-sm font-semibold hover:bg-muted">
+                  + {P.addEducation}
+                </Link>
               )}
-            </div>
-            {articles.length > 0 && (
-              <div>
-                <h2 className="mb-4 text-2xl">{P.latestArticles}</h2>
-                <BlogFeed stateKey={`profile-${p.id}-${locale}`} author={p.id} locale={locale} initial={articles.slice(0, 10).map((a) => toFeedPost(a, locale))} initialMore={articles.length > 10} topics={[]} {...feedLabels(t)} loginHref={loginHref} signupHref={href(locale, "/signup")} />
+            </section>
+          )}
+
+          {/* ── Certificates. */}
+          {certs.length > 0 && (
+            <section className={sec}>
+              <h2 className={h2}>
+                {P.certificates} <span className="font-normal text-muted-foreground">({n(certs.length)})</span>
+              </h2>
+              <div className="mt-2">
+                <ShowMore
+                  n={2}
+                  more={P.showAll}
+                  less={P.showLess}
+                  items={certs.map((c) => (
+                    <div key={c.serial} className="flex gap-3 border-b border-border py-4 last:border-b-0">
+                      <span className={cn(tile, "bg-accent-soft text-warning")}>
+                        <Award className="size-6" />
+                      </span>
+                      <div className="min-w-0">
+                        <p className="text-[1.05rem] font-semibold leading-snug">{c.courseTitle}</p>
+                        <p className="text-[0.95rem] text-foreground/85">{t.brand}</p>
+                        <p className="text-sm text-muted-foreground">
+                          {P.issuedOn} {formatDate(c.issuedAt, locale)}
+                        </p>
+                        <p className="text-sm text-muted-foreground">
+                          {P.certId} {c.serial}
+                        </p>
+                        <Link href={href(locale, `/certificates/${c.serial}`)} className="mt-2 inline-flex h-9 items-center gap-1.5 rounded-full border border-foreground/70 px-4 text-sm font-semibold hover:bg-muted">
+                          {P.viewCert} <ExternalLink className="size-3.5" />
+                        </Link>
+                      </div>
+                    </div>
+                  ))}
+                />
               </div>
-            )}
+            </section>
+          )}
+
+          {/* ── Achievements and badges (LinkedIn's skills list). */}
+          {badges.length > 0 && (
+            <section className={sec}>
+              <h2 className={h2}>
+                {P.achievements} <span className="font-normal text-muted-foreground">({n(badges.length)})</span>
+              </h2>
+              <ul className="mt-2">
+                {badges.map((b) => (
+                  <li key={b.label} className="flex items-center gap-3 border-b border-border py-3 text-[1.02rem] font-semibold last:border-b-0">
+                    <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-muted">{b.icon}</span> {b.label}
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
+
+          {/* ── Topics written about, and the activity calendar. */}
+          {topics.length > 0 && (
+            <section className={sec}>
+              <h2 className={h2}>{P.writesAbout}</h2>
+              <ul className="mt-4 flex flex-wrap gap-2">
+                {topics.map((s) => (
+                  <li key={s.slug}>
+                    <Link href={href(locale, `/${s.slug}`)} className="inline-flex h-9 items-center gap-2 rounded-full border border-border px-3.5 text-sm font-medium hover:bg-muted">
+                      {locale === "bn" ? s.nameBn : s.nameEn} <span className="text-muted-foreground">{n(s.n)}</span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
+          <section className={sec}>
+            <div className="flex flex-wrap items-end justify-between gap-2">
+              <div>
+                <h2 className={h2}>{P.activeDays}</h2>
+                <p className="text-sm text-muted-foreground">{P.activityText}</p>
+              </div>
+              <p className="text-sm text-muted-foreground">
+                <b className="text-foreground">{n(activeDays)}</b> {P.activeDays}
+              </p>
+            </div>
+            <Heatmap activity={activity} now={now} labels={{ less: P.less, more: P.more }} locale={locale} />
           </section>
         </div>
+
+        {/* ── More people (right rail on computers, the end of the page on phones). */}
+        {people.length > 0 && (
+          <aside className={cn(sec, "lg:sticky lg:top-24")}>
+            <h2 className="text-lg font-bold">{P.morePeople}</h2>
+            <p className="text-sm text-muted-foreground">{P.morePeopleText}</p>
+            <ul className="mt-2">
+              {people.map((m) => {
+                const line = [locale === "bn" ? m.levelBn : m.levelEn, m.institution].filter(Boolean).join(" · ");
+                const to = profileHref(locale, m);
+                return (
+                  <li key={m.id} className="flex gap-3 border-b border-border py-3 last:border-b-0">
+                    <Link href={to} className="shrink-0">
+                      <UserAvatar name={m.name} image={m.image} className="size-12 text-base" />
+                    </Link>
+                    <div className="min-w-0 flex-1">
+                      <Link href={to} className="block truncate font-semibold hover:underline">
+                        {m.name}
+                      </Link>
+                      {line && <p className="line-clamp-2 text-sm text-muted-foreground">{line}</p>}
+                      <FollowPerson className="mt-2" variant="outline" userId={m.id} locale={locale} loginHref={loginHref} labels={t.people} />
+                    </div>
+                  </li>
+                );
+              })}
+            </ul>
+          </aside>
+        )}
       </div>
     </>
   );
 }
 
-function Empty({ children }: { children: ReactNode }) {
-  return <p className="rounded-3xl bg-card px-5 py-8 text-center text-sm text-muted-foreground shadow-soft">{children}</p>;
-}
 
 /** 12 weeks × 7 days, newest on the right; darker = more activity that day. */
 function Heatmap({ activity, now, labels, locale }: { activity: Record<string, number>; now: number; labels: { less: string; more: string }; locale: Locale }) {

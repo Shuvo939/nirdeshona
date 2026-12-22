@@ -1,6 +1,6 @@
 "use client";
 
-import { Check, Loader2, UserPlus } from "lucide-react";
+import { Check, Loader2, Plus, UserPlus } from "lucide-react";
 import { useEffect, useState, useTransition } from "react";
 
 import { followState, followUser } from "@/app/actions/people";
@@ -15,7 +15,27 @@ export type FollowLabels = { follow: string; following: string; followers: strin
  * Follow a person (article author, profile, instructor). The state is read in the browser, so it works on
  * cached pages; guests are asked to log in. Hidden on your own name. `showCount` adds "N followers".
  */
-export function FollowPerson({ userId, locale, labels, loginHref, showCount = false, className }: { userId: string; locale: string; labels: FollowLabels; loginHref: string; showCount?: boolean; className?: string }) {
+export function FollowPerson({
+  userId,
+  locale,
+  labels,
+  loginHref,
+  showCount = false,
+  className,
+  variant = "solid",
+  block = false,
+}: {
+  userId: string;
+  locale: string;
+  labels: FollowLabels;
+  loginHref: string;
+  showCount?: boolean;
+  className?: string;
+  /** "outline": the "+ Follow" pill of people lists. */
+  variant?: "solid" | "outline";
+  /** Fill the width (profile header buttons). */
+  block?: boolean;
+}) {
   const { user, status } = useAccount();
   const [state, setState] = useState<{ following: boolean; followers: number; me: boolean } | null>(null);
   const [pending, start] = useTransition();
@@ -34,7 +54,7 @@ export function FollowPerson({ userId, locale, labels, loginHref, showCount = fa
   if (state?.me || (user && user.id === userId)) return showCount && state ? <Count n={state.followers} locale={locale} label={labels.followers} /> : null;
   const on = !!state?.following;
   return (
-    <div className={cn("flex flex-wrap items-center gap-3", className)}>
+    <div className={cn("flex flex-wrap items-center gap-3", block && "w-full", className)}>
       <button
         type="button"
         aria-pressed={on}
@@ -50,11 +70,16 @@ export function FollowPerson({ userId, locale, labels, loginHref, showCount = fa
           });
         }}
         className={cn(
-          "inline-flex h-10 items-center justify-center gap-1.5 rounded-full px-4 text-sm font-semibold transition disabled:opacity-60",
-          on ? "border border-border bg-card text-foreground hover:bg-muted" : "bg-primary text-primary-foreground hover:opacity-90",
+          "inline-flex items-center justify-center gap-1.5 rounded-full px-4 text-sm font-semibold transition disabled:opacity-60",
+          block ? "h-11 w-full" : "h-10",
+          on
+            ? "border border-border bg-card text-foreground hover:bg-muted"
+            : variant === "outline"
+              ? "border border-foreground/70 bg-card text-foreground hover:bg-muted"
+              : "bg-primary text-primary-foreground hover:opacity-90",
         )}
       >
-        {pending ? <Loader2 className="size-4 animate-spin" /> : on ? <Check className="size-4" /> : <UserPlus className="size-4" />}
+        {pending ? <Loader2 className="size-4 animate-spin" /> : on ? <Check className="size-4" /> : variant === "outline" ? <Plus className="size-4" /> : <UserPlus className="size-4" />}
         {on ? labels.following : labels.follow}
       </button>
       {showCount && state && <Count n={state.followers} locale={locale} label={labels.followers} />}
