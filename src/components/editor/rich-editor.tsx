@@ -49,7 +49,7 @@ import { createPortal } from "react-dom";
 
 import { ExercisePicker } from "@/components/admin/exercise-picker";
 import { colorClass, HIGHLIGHTS, TEXT_COLORS } from "@/lib/content/colors";
-import { uploadFile } from "@/lib/upload-client";
+import { holdSubmit, onFlush, pendingIn, stagePicture, uploadPending } from "@/lib/upload-pending";
 import { cn } from "@/lib/utils";
 
 import { MathTex } from "@/components/content/math";
@@ -97,6 +97,7 @@ const L = {
     slashEmpty: "No matching block", slashHint: "Type / for blocks", math: "Equation",
     style: "Text style", color: "Colour", textColor: "Text colour", highlight: "Highlight", none: "None", clear: "Clear formatting", lists: "Lists", insert: "Insert",
     indent: "Indent", outdent: "Outdent",
+    pending: "Pictures upload when you save",
     alt: "Picture description", altPh: "What the picture shows (for readers who can't see it)", delImage: "Remove picture", replaceImage: "Change picture",
     upType: "This kind of picture can't be used — choose a JPG, PNG or WebP.", upLarge: "The picture is too large (up to 5 MB).", upStore: "Pictures can't be saved right now. Please try again in a moment.", upFail: "The picture didn't upload. Please try again.",
     gray: "Grey", red: "Red", orange: "Orange", green: "Green", blue: "Blue", purple: "Purple", yellow: "Yellow", pink: "Pink",
@@ -110,6 +111,7 @@ const L = {
     slashEmpty: "মেলে এমন কিছু নেই", slashHint: "ব্লক যোগ করতে / লিখুন", math: "সমীকরণ",
     style: "লেখার ধরন", color: "রং", textColor: "লেখার রং", highlight: "হাইলাইট", none: "কোনোটি না", clear: "ফরম্যাট মুছুন", lists: "তালিকা", insert: "যোগ করুন",
     indent: "ভেতরে সরান", outdent: "বাইরে সরান",
+    pending: "সেভ বা জমা দিলে ছবি আপলোড হবে",
     alt: "ছবির বর্ণনা", altPh: "ছবিতে কী আছে (যাঁরা দেখতে পান না তাঁদের জন্য)", delImage: "ছবি সরান", replaceImage: "ছবি বদলান",
     upType: "এই ধরনের ছবি দেওয়া যায় না — JPG, PNG বা WebP দিন।", upLarge: "ছবিটা অনেক বড় (৫ MB পর্যন্ত)।", upStore: "এখন ছবি রাখা যাচ্ছে না, একটু পরে আবার চেষ্টা করুন।", upFail: "ছবি আপলোড হয়নি, আবার চেষ্টা করুন।",
     gray: "ধূসর", red: "লাল", orange: "কমলা", green: "সবুজ", blue: "নীল", purple: "বেগুনি", yellow: "হলুদ", pink: "গোলাপি",
@@ -330,35 +332,65 @@ export default function RichEditor({ name, defaultValue = "", folder = "articles
   const uploadError = (code: string) =>
     /type|bad_type|mime|sniff/.test(code) ? t.upType : /large|size/.test(code) ? t.upLarge : /storage|unavailable|503/.test(code) ? t.upStore : t.upFail;
 
-  // Any picture the phone gives (camera photos too, e.g. HEIC on an iPhone): the browser turns it into
-  // WebP first (lib/upload-client); what still can't be used gets a clear message instead of nothing.
+  // Any picture the phone gives (camera photos too, e.g. HEIC on an iPhone) goes into the text as a
+  // preview on this device; it is uploaded (and turned into WebP) only when the form is sent.
   const upload = useCallback(
     async (editor: Editor, files: File[], pos?: number, replace?: number) => {
       const images = files.filter((f) => f.type.startsWith("image/"));
       if (!images.length) return false;
-      setBusy((b) => b + images.length);
       for (const f of images) {
-        try {
-          if (f.type === "image/gif" || f.type === "image/svg+xml") throw new Error("type_not_allowed");
-          const up = await uploadFile(f, folder);
-          const node = { type: "image", attrs: { src: up.key, alt: "" } };
-          if (typeof replace === "number") editor.chain().focus().command(({ tr }) => {
+        if (f.type === "image/gif" || f.type === "image/svg+xml") {
+          flash(uploadError("type_not_allowed"));
+          continue;
+        }
+        if (f.size > 25 * 1024 * 1024) {
+          flash(uploadError("too_large"));
+          continue;
+        }
+        const src = stagePicture(f);
+        const node = { type: "image", attrs: { src, alt: "" } };
+        if (typeof replace === "number")
+          editor.chain().focus().command(({ tr }) => {
             const old = tr.doc.nodeAt(replace);
-            if (old?.type.name === "image") tr.setNodeMarkup(replace, undefined, { ...old.attrs, src: up.key });
+            if (old?.type.name === "image") tr.setNodeMarkup(replace, undefined, { ...old.attrs, src });
             return true;
           }).run();
-          else if (typeof pos === "number") editor.chain().focus().insertContentAt(pos, node).run();
-          else editor.chain().focus().insertContent(node).run();
-        } catch (err) {
-          flash(uploadError(err instanceof Error ? err.message : ""));
-        }
-        setBusy((b) => b - 1);
+        else if (typeof pos === "number") editor.chain().focus().insertContentAt(pos, node).run();
+        else editor.chain().focus().insertContent(node).run();
       }
       return true;
     },
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [folder, locale],
+    [locale],
   );
+
+  /** Upload the pictures still on this device and put their stored keys into the document. */
+  const flushPictures = async () => {
+    const e = editorRef.current;
+    if (!e) return;
+    const md = source ? markdown : e.getMarkdown();
+    if (!pendingIn(md).length) return;
+    setBusy((b) => b + 1);
+    try {
+      const { text, keys } = await uploadPending(md, folder);
+      if (source) setMarkdown(text);
+      else {
+        const tr = e.state.tr;
+        e.state.doc.descendants((node, pos) => {
+          const key = node.type.name === "image" ? keys.get(node.attrs.src as string) : undefined;
+          if (key) tr.setNodeMarkup(pos, undefined, { ...node.attrs, src: key });
+        });
+        if (tr.docChanged) e.view.dispatch(tr);
+      }
+      const next = tidyMarkdown(source ? text : e.getMarkdown());
+      setMarkdown(next);
+      if (hidden.current) hidden.current.value = next;
+      onChangeRef.current?.(next);
+    } finally {
+      setBusy((b) => b - 1);
+    }
+  };
+
   const replaceAt = useRef<number | null>(null);
 
   const filtered = useMemo(() => {
@@ -472,6 +504,29 @@ export default function RichEditor({ name, defaultValue = "", folder = "articles
     return () => form.removeEventListener("formdata", onData);
   }, [name, source]);
 
+  // Pictures go up only when the form is sent: a real submit waits for them, and forms that send
+  // with fetch (the blog editor) call flushPictures(form) first.
+  const flushRef = useRef(flushPictures);
+  useLayoutEffect(() => {
+    flushRef.current = flushPictures;
+  });
+  useEffect(() => {
+    const form = hidden.current?.form;
+    if (!form) return;
+    const off1 = onFlush(form, () => flushRef.current());
+    const off2 = holdSubmit(
+      form,
+      () => !!editorRef.current && pendingIn(editorRef.current.getMarkdown()).length > 0,
+      () => flushRef.current(),
+      (code) => flash(uploadError(code)),
+    );
+    return () => {
+      off1();
+      off2();
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   // A mouse wheel scrolls the toolbar sideways when it doesn't fit (desktop has no touch swipe).
   useEffect(() => {
     const el = bar.current;
@@ -517,6 +572,13 @@ export default function RichEditor({ name, defaultValue = "", folder = "articles
             codeBlock: e.isActive("codeBlock"),
             table: e.isActive("table"),
             image: e.isActive("image"),
+            pending: (() => {
+              let n = 0;
+              e.state.doc.descendants((node) => {
+                if (node.type.name === "image" && String(node.attrs.src).startsWith("blob:")) n++;
+              });
+              return n;
+            })(),
             alt: e.isActive("image") ? ((e.getAttributes("image").alt as string | undefined) ?? "") : "",
             canUndo: e.can().undo(),
             canRedo: e.can().redo(),
@@ -635,6 +697,7 @@ export default function RichEditor({ name, defaultValue = "", folder = "articles
           </Drop>
           {exercises && !source && ed && <ExercisePicker onPick={(slug) => ed.chain().focus().insertContent({ type: "exerciseEmbed", attrs: { slug } }).run()} />}
           {busy > 0 && <span className="shrink-0 px-1 text-xs text-muted-foreground">{t.uploading}</span>}
+          {busy === 0 && st?.pending ? <span className="shrink-0 px-1 text-xs text-muted-foreground">{t.pending}</span> : null}
           {msg && <span className="shrink-0 px-1 text-xs text-danger">{msg}</span>}
         </div>
         <div className="flex shrink-0 items-center gap-0.5 border-l border-border p-1.5">

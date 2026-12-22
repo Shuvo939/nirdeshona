@@ -45,7 +45,7 @@ import { Popover } from "@/components/ui/popover";
 import { gapLabel } from "@/lib/exam/blanks";
 import { colorClass, HIGHLIGHTS, TEXT_COLORS } from "@/lib/content/colors";
 import { QUICK_SYMBOLS } from "@/lib/math/templates";
-import { uploadFile } from "@/lib/upload-client";
+import { holdSubmit, onFlush, pendingIn, stagePicture, uploadPending } from "@/lib/upload-pending";
 import { cn } from "@/lib/utils";
 
 import { fitPastedTables, GapNode, MathBlock, MathInline, QuestionMathInline, questionExtensions } from "./extensions";
@@ -294,25 +294,62 @@ export function LiveField({
       editor.chain().focus().insertContentAt({ from: eq.pos, to: eq.pos + (old?.nodeSize ?? 0) }, node).run();
     }
   };
-  const pickImage = async (f: File | undefined) => {
+  // A picture stays on this device as a preview until the form is sent (lib/upload-pending.ts).
+  const pickImage = (f: File | undefined) => {
     if (!f || !editor) return;
+    if (!f.type.startsWith("image/") || f.type === "image/gif" || f.type === "image/svg+xml") {
+      setBusy(t.badType);
+      setTimeout(() => setBusy(null), 4000);
+      return;
+    }
+    editor.chain().focus().insertContent({ type: "image", attrs: { src: stagePicture(f), alt: "" } }).run();
+  };
+
+  /** Upload this field's waiting pictures and put their keys into its text (before the form is sent). */
+  const flush = async () => {
+    if (!editor || compact) return;
+    const md = editor.getMarkdown();
+    if (!pendingIn(md).length) return;
     setBusy(t.uploading);
     try {
-      // Camera photos (HEIC on an iPhone too) become WebP in the browser; GIF and SVG can't be used.
-      if (!f.type.startsWith("image/") || f.type === "image/gif" || f.type === "image/svg+xml") throw new Error("type_not_allowed");
-      const up = await uploadFile(f, folder);
-      editor.chain().focus().insertContent({ type: "image", attrs: { src: up.key, alt: "" } }).run();
+      const { keys } = await uploadPending(md, folder);
+      const tr = editor.state.tr;
+      editor.state.doc.descendants((node, pos) => {
+        const key = node.type.name === "image" ? keys.get(node.attrs.src as string) : undefined;
+        if (key) tr.setNodeMarkup(pos, undefined, { ...node.attrs, src: key });
+      });
+      if (tr.docChanged) editor.view.dispatch(tr);
+      const v = cleanMd(tidyMarkdown(editor.getMarkdown()));
+      last.current = v;
+      onChangeRef.current(v);
       setBusy(null);
     } catch (err) {
       const code = err instanceof Error ? err.message : "";
       setBusy(/type/.test(code) ? t.badType : /large/.test(code) ? t.tooLarge : t.failed);
       setTimeout(() => setBusy(null), 4000);
+      throw err;
     }
   };
+  const flushRef = useRef(flush);
+  useEffect(() => {
+    flushRef.current = flush;
+  });
+  const boxRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const form = boxRef.current?.closest("form");
+    if (!form || !images || compact) return;
+    const off1 = onFlush(form, () => flushRef.current());
+    const off2 = holdSubmit(form, () => !!editor && pendingIn(editor.getMarkdown()).length > 0, () => flushRef.current(), () => {});
+    return () => {
+      off1();
+      off2();
+    };
+  }, [editor, images, compact]);
+
   const c = () => editor!.chain().focus();
 
   return (
-    <div className={cn("flex min-w-0 flex-col gap-1.5", full && "fixed inset-0 z-[65] overflow-y-auto bg-card p-3 sm:p-6", className)}>
+    <div ref={boxRef} className={cn("flex min-w-0 flex-col gap-1.5", full && "fixed inset-0 z-[65] overflow-y-auto bg-card p-3 sm:p-6", className)}>
       {label}
       <div className={cn("flex min-w-0 flex-col rounded-2xl bg-muted ring-1 ring-transparent transition focus-within:bg-card focus-within:ring-foreground/20", invalid && "ring-2 ring-danger", full && "flex-1")}>
         {!compact && (
