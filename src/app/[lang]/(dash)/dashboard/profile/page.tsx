@@ -192,26 +192,29 @@ export default async function MyProfilePage({ params }: PageProps<"/[lang]/dashb
       <CommunityComposer locale={lang} />
 
       {/* ── Posts, about, followers, following. */}
-      <section className={sec}>
+      <section>
         <ProfileTabs
+          feed
           tabs={[
             {
               key: "posts",
               label: t.profile.tabPosts,
               count: o.posts,
+              always: true,
               body: posts.length ? (
-                <div className="-mx-4 flex flex-col gap-2 sm:mx-0 sm:gap-3">
+                // Post cards exactly as in the feed: separate white cards on the grey page.
+                <div className="flex flex-col gap-2 sm:gap-3">
                   {posts.map((x) => (
                     <ThreadCard key={x.id} t={x} locale={lang} L={threadCardLabels(t)} community={t.community} noFollow />
                   ))}
                 </div>
               ) : (
-                <p className="text-sm text-muted-foreground">{t.feed.noPostsSelf}</p>
+                <p className={`${sec} text-sm text-muted-foreground`}>{t.feed.noPostsSelf}</p>
               ),
             },
-            { key: "about", label: P.about, count: 0, body: about },
-            { key: "followers", label: P.followersTab, count: o.follows.followers, body: people(followers, P.noFollowers) },
-            { key: "following", label: P.followingTab, count: o.follows.following, body: people(following, P.noFollowing) },
+            { key: "about", label: P.about, count: 0, always: true, body: <div className={sec}>{about}</div> },
+            { key: "followers", label: P.followersTab, count: o.follows.followers, always: true, body: <div className={sec}>{people(followers, P.noFollowers)}</div> },
+            { key: "following", label: P.followingTab, count: o.follows.following, always: true, body: <div className={sec}>{people(following, P.noFollowing)}</div> },
           ]}
         />
       </section>

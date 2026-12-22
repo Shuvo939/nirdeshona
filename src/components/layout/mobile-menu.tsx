@@ -1,7 +1,7 @@
 "use client";
 
 import { HEADER_BTN, HEADER_ICON } from "@/components/layout/header-btn";
-import { ChevronDown, ChevronRight, ClipboardCheck, Flag, Info, LayoutDashboard, LifeBuoy, Mail, Menu, ShieldCheck, X, Sparkles } from "lucide-react";
+import { ChevronDown, GraduationCap, ChevronRight, ClipboardCheck, Flag, Info, LayoutDashboard, LifeBuoy, Mail, Menu, ShieldCheck, X, Sparkles } from "lucide-react";
 import Link from "@/components/ui/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState, useSyncExternalStore } from "react";
@@ -330,10 +330,13 @@ export function MobileMenu({
                   {levels.length > 0 && (
                     <>
                       <GroupTitle>{T.byLevel}</GroupTitle>
-                      <div className="flex flex-wrap gap-1.5 px-2 pb-1">
-                        {levels.map((l) => (
-                          <Link key={l.href} href={l.href} onClick={close} className="rounded-full bg-muted px-3 py-1.5 text-sm font-medium transition hover:bg-foreground/10">
-                            {l.label}
+                      <div className="grid grid-cols-2 gap-1">
+                        {levels.map((l, i) => (
+                          <Link key={l.href} href={l.href} onClick={close} className={tileCls(isActive(l.href))}>
+                            <span className={cn("grid size-9 shrink-0 place-items-center rounded-xl", LEVEL_TINTS[i % LEVEL_TINTS.length])}>
+                              <GraduationCap className="size-[18px]" />
+                            </span>
+                            <span className="min-w-0">{l.label}</span>
                           </Link>
                         ))}
                       </div>
@@ -393,9 +396,10 @@ export function MobileMenu({
                 <ChevronRight className="size-4 text-muted-foreground/60" />
               </Link>
             ))}
-            <div className="mt-1 flex flex-col gap-2 border-t border-border px-1 pb-1 pt-3">
-              <LangPills locale={locale} label={labels.language} className="flex w-full [&>a]:flex-1 [&>a]:text-center" />
-              <ThemePills labels={{ theme: labels.theme, light: labels.light, dark: labels.dark, system: labels.system }} className="flex w-full [&>button]:flex-1" />
+            {/* Language on the left, theme on the right: one compact row of segmented pills. */}
+            <div className="mt-1 flex items-center justify-between gap-2 border-t border-border px-1 pb-1 pt-3">
+              <LangPills locale={locale} label={labels.language} className="rounded-full border-0 bg-muted p-1 [&>a]:rounded-full [&>a]:px-3 [&>a]:py-1.5 [&>a]:text-[13px] [&>svg]:mx-1.5" />
+              <ThemePills labels={{ theme: labels.theme, light: labels.light, dark: labels.dark, system: labels.system }} className="rounded-full border-0 bg-muted p-1 [&>button]:size-8 [&>button]:rounded-full" />
             </div>
           </section>
 
@@ -473,4 +477,5 @@ function Row({
   );
 }
 
+const LEVEL_TINTS = ["tint-blue", "tint-violet", "tint-green", "tint-amber", "tint-rose", "tint-teal"];
 const staffish = (role: string) => ["teacher", "editor", "admin", "super_admin"].includes(role);

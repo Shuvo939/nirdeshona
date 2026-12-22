@@ -5,11 +5,40 @@ import { useState, type ReactNode } from "react";
 import { cn } from "@/lib/utils";
 
 /** The profile's activity: posts / writing / comments as pill tabs (LinkedIn's "Activity"). Empty tabs are left out. */
-export function ProfileTabs({ tabs }: { tabs: { key: string; label: string; count: number; body: ReactNode }[] }) {
-  const shown = tabs.filter((t) => t.count > 0);
+export function ProfileTabs({
+  tabs,
+  feed = false,
+}: {
+  /** `always`: shown even when empty (e.g. About). */
+  tabs: { key: string; label: string; count: number; body: ReactNode; always?: boolean }[];
+  /** Facebook profile look: the tabs as an underlined row in their own white card, the panel on the page canvas (post cards like the feed). */
+  feed?: boolean;
+}) {
+  const shown = tabs.filter((t) => t.count > 0 || t.always);
   const list = shown.length ? shown : tabs.slice(0, 1);
   const [on, setOn] = useState(list[0]?.key);
   const cur = list.find((t) => t.key === on) ?? list[0];
+  if (feed)
+    return (
+      <div className="flex flex-col gap-2 sm:gap-3">
+        <div role="tablist" className="no-scrollbar flex overflow-x-auto bg-card px-2 shadow-soft sm:rounded-2xl">
+          {list.map((t) => (
+            <button
+              key={t.key}
+              type="button"
+              role="tab"
+              aria-selected={t.key === cur?.key}
+              onClick={() => setOn(t.key)}
+              className={cn("relative shrink-0 px-4 py-3.5 text-[15px] font-semibold transition", t.key === cur?.key ? "text-foreground" : "text-muted-foreground hover:text-foreground")}
+            >
+              {t.label}
+              {t.key === cur?.key && <span aria-hidden className="absolute inset-x-3 bottom-0 h-[3px] rounded-t-full bg-foreground" />}
+            </button>
+          ))}
+        </div>
+        <div role="tabpanel">{cur?.body}</div>
+      </div>
+    );
   return (
     <div>
       {list.length > 1 && (
