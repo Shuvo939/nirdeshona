@@ -19,7 +19,7 @@ export default async function AskPage({ params, searchParams }: PageProps<"/[lan
   const q = typeof sp.q === "string" ? sp.q.trim().slice(0, 600) : "";
   return (
     <>
-      <style>{"[data-help-footer]{display:none}"}</style>
+      <style>{"[data-help-footer],[data-tabbar]{display:none}"}</style>
       <SupportChat key={q} locale={lang} labels={getDict(lang).help.agent} initial={q || undefined} />
     </>
   );

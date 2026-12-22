@@ -363,7 +363,8 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
             </div>
           </div>
 
-          <nav aria-label={t.home.quick} className="mx-auto mt-5 grid max-w-4xl grid-cols-4 gap-2 sm:mt-10 sm:gap-3 lg:grid-cols-8">
+          {/* A centred wrap (four a row on phones, eight on computers), so a short last row never leaves one tile alone at the left. */}
+          <nav aria-label={t.home.quick} className="mx-auto mt-5 flex max-w-4xl flex-wrap justify-center gap-2 sm:mt-10 sm:gap-3 [&>a]:w-[calc((100%-1.5rem)/4)] sm:[&>a]:w-[calc((100%-2.25rem)/4)] lg:[&>a]:w-[calc((100%-5.25rem)/8)]">
             {quick.map((q) => (
               <Link
                 key={q.href}

@@ -696,7 +696,8 @@ export function ExamRunner(p: Props) {
       </Overlay>
 
       {toast && (
-        <div role="status" className="animate-menu-in fixed inset-x-4 top-20 z-[65] mx-auto max-w-sm rounded-2xl bg-foreground px-4 py-3 text-center text-sm font-semibold text-background shadow-float">
+        // Above the bottom bar (phones) or at the bottom (computers): never over the timer at the top.
+        <div role="status" className="animate-menu-in fixed inset-x-4 bottom-[calc(5.25rem+env(safe-area-inset-bottom))] z-[65] mx-auto max-w-sm rounded-2xl bg-foreground px-4 py-3 text-center text-sm font-semibold text-background shadow-float lg:bottom-6">
           {toast}
         </div>
       )}

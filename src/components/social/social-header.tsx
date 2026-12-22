@@ -60,7 +60,7 @@ export async function SocialHeader({ locale }: { locale: Locale }) {
             <HeaderAccount locale={locale} labels={accountLabels} />
           </div>
         </div>
-        <SocialSubnav locale={locale} labels={tabs} tutors={t.custom.items.tutors} />
+        <SocialSubnav locale={locale} labels={tabs} tutors={t.custom.items.tutors} write={t.nav.write} />
       </header>
       <SearchDialog locale={locale} labels={searchLabels} quick={quickLinks} />
       <AskDialog locale={locale} L={t.qa} loginLabel={t.nav.login} />

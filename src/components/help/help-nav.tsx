@@ -9,10 +9,9 @@ import { cn } from "@/lib/utils";
 type Labels = { home: string; topics: string; ask: string; contact: string };
 
 /**
- * The help centre's sections: across the top on computers, as a bottom bar on phones (for
- * everyone, signed in or not). The chat page hides the bottom bar; it has its own composer there.
+ * The help centre's sections: across the top on computers, as a chip row under the header on phones.
  */
-export function HelpNav({ locale, labels, variant }: { locale: string; labels: Labels; variant: "top" | "bottom" }) {
+export function HelpNav({ locale, labels, variant }: { locale: string; labels: Labels; variant: "top" | "row" }) {
   const path = (usePathname() ?? "").replace(/^\/(bn|en)(?=\/|$)/, "");
   const items = [
     { key: "home", to: "/help", icon: House, on: path === "/help" },
@@ -41,36 +40,27 @@ export function HelpNav({ locale, labels, variant }: { locale: string; labels: L
     );
   }
 
-  if (path.startsWith("/help/ask")) return null;
+  // Phones: a chip row under the header, like the community's sections; the bottom bar is the site's.
   return (
-    <>
-      <div aria-hidden className="h-[calc(3.75rem+env(safe-area-inset-bottom))] md:hidden" />
-      <nav aria-label={labels.home} className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-background/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-md print:hidden md:hidden">
-        <div className="mx-auto grid h-[3.75rem] max-w-md grid-cols-4">
-          {items.map((i) => {
-            const Ico = i.icon;
-            const ask = i.key === "ask";
-            return (
-              <Link
-                key={i.key}
-                href={`/${locale}${i.to}`}
-                aria-current={i.on ? "page" : undefined}
-                className={cn("relative flex flex-col items-center justify-center gap-0.5 text-[11px] font-semibold", i.on || ask ? "text-foreground" : "text-muted-foreground")}
-              >
-                {i.on && <span className="absolute inset-x-6 top-0 h-[3px] rounded-b-full bg-foreground" />}
-                {ask ? (
-                  <span className="grid size-8 place-items-center rounded-full bg-primary text-primary-foreground">
-                    <Ico className="size-[18px]" />
-                  </span>
-                ) : (
-                  <Ico className="size-[23px]" strokeWidth={i.on ? 2.3 : 1.9} />
-                )}
-                {labels[i.key]}
-              </Link>
-            );
-          })}
-        </div>
-      </nav>
-    </>
+    <nav aria-label={labels.home} className="border-b border-border bg-background/95 md:hidden print:hidden">
+      <div className="flex gap-1.5 overflow-x-auto px-4 py-2 [scrollbar-width:none]">
+        {items.map((i) => {
+          const Ico = i.icon;
+          return (
+            <Link
+              key={i.key}
+              href={`/${locale}${i.to}`}
+              aria-current={i.on ? "page" : undefined}
+              className={cn(
+                "inline-flex shrink-0 items-center gap-1.5 rounded-full px-3.5 py-1.5 text-sm font-semibold transition",
+                i.on ? "bg-primary text-primary-foreground" : i.key === "ask" ? "bg-muted text-foreground" : "text-muted-foreground hover:bg-muted hover:text-foreground",
+              )}
+            >
+              <Ico className="size-4" /> {labels[i.key]}
+            </Link>
+          );
+        })}
+      </div>
+    </nav>
   );
 }

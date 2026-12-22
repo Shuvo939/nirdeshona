@@ -1123,6 +1123,10 @@ body { --page: var(--canvas); background: var(--page); }
 html[data-focus] [data-tabbar] {
   display: none;
 }
+/* During an exam the site footer goes too: only the questions, the timer and the submit bar. */
+html[data-focus="exam"] footer.dark {
+  display: none;
+}
 
 /* On phones the footer itself makes the room for the tab bar, so the page ends dark, not with a
    grey strip under the footer. */
