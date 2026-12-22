@@ -77,3 +77,11 @@ describe("Sathi's conversation data", () => {
     expect(isRemark("ভালো চলছে?")).toBe(false);
   });
 });
+
+describe("questions about Sathi's own life", () => {
+  it("answers them kindly", () => {
+    for (const m of ["তোমার বিয়ে হয়েছে?", "তোমার বাবা মা কোথায়", "তোমার ধর্ম কী", "তোমার বেতন কত", "তুমি কোন দেশের"]) expect(talk(m, "bn"), m).not.toBeNull();
+    // A question about marriage itself goes to the knowledge (not Sathi's life).
+    expect(talk("বিয়ে বিষয়ে কিছু জানো?", "bn")).toBeNull();
+  });
+});
