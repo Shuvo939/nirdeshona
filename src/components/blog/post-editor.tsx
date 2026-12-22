@@ -11,6 +11,7 @@ import { MarkdownEditor } from "@/components/admin/markdown-editor";
 import { fieldClass } from "@/components/auth/auth-form";
 import { TextHint } from "@/components/moderation/text-hint";
 import Link from "@/components/ui/link";
+import { flushPictures, pendingIn, withoutPending } from "@/lib/upload-pending";
 import type { ActionState } from "@/lib/auth/action";
 import type { Dict } from "@/lib/i18n/dict";
 import { readingMinutes } from "@/lib/slug";
@@ -155,7 +156,7 @@ export function PostEditor({
     if (!dirty) return;
     const timer = setTimeout(() => {
       try {
-        localStorage.setItem(storeKey, JSON.stringify({ title, excerpt, body, ts: Date.now() } satisfies Draft));
+        localStorage.setItem(storeKey, JSON.stringify({ title, excerpt, body: withoutPending(body), ts: Date.now() } satisfies Draft));
       } catch {
         /* storage full or blocked */
       }
@@ -167,7 +168,20 @@ export function PostEditor({
     async (intent: "autosave" | "draft" | "submit") => {
       if (!form.current || saving) return;
       if (intent === "autosave" && title.trim().length < 3) return;
+      // Pictures go up only on a real save; autosave keeps the draft without the ones not yet sent.
+      if (intent !== "autosave") {
+        try {
+          await flushPictures(form.current);
+        } catch {
+          setState({ error: uiLocale === "en" ? "The pictures didn't upload. Check your connection and try again." : "ছবি আপলোড হয়নি। ইন্টারনেট দেখে আবার চেষ্টা করুন।" });
+          return;
+        }
+      }
       const fd = new FormData(form.current);
+      if (intent === "autosave") {
+        const b = fd.get("body");
+        if (typeof b === "string" && pendingIn(b).length) fd.set("body", withoutPending(b));
+      }
       fd.set("intent", intent);
       fd.set("id", id ?? "");
       const at = rev.current;
@@ -195,7 +209,7 @@ export function PostEditor({
         router.refresh();
       }
     },
-    [saving, title, id, storeKey, base, canPublish, router],
+    [saving, title, id, storeKey, base, canPublish, router, uiLocale],
   );
 
   // Autosave 20 s after the first unsaved change (not after the last keystroke), and when the tab is hidden.

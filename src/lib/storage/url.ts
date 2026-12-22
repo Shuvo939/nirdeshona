@@ -5,7 +5,8 @@
  */
 export function publicUrl(key: string | null | undefined): string | null {
   if (!key) return null;
-  if (/^https?:\/\//.test(key) || key.startsWith("/")) return key;
+  // blob: is a picture still on the device (lib/upload-pending.ts), shown until the form is sent.
+  if (/^(https?:\/\/|blob:)/.test(key) || key.startsWith("/")) return key;
   const base = process.env.R2_PUBLIC_URL || process.env.NEXT_PUBLIC_R2_PUBLIC_URL || "/api/media";
   return `${base.replace(/\/$/, "")}/${key}`;
 }

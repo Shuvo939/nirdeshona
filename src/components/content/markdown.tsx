@@ -18,7 +18,8 @@ import { QUIZ_LINE, type QuizPayload } from "@/lib/quiz/syntax";
 import { publicUrl } from "@/lib/storage/url";
 
 /** Text colours are stored as `[text](color:red)`; keep those hrefs, sanitise every other URL as usual. */
-const keepTints = (url: string) => (parseColorHref(url) ? url : defaultUrlTransform(url));
+// Tints, and pictures still on the device (blob:, the editor's preview before the form is sent).
+const keepTints = (url: string) => (parseColorHref(url) || url.startsWith("blob:") ? url : defaultUrlTransform(url));
 
 function textOf(node: ReactNode): string {
   return Children.toArray(node)
