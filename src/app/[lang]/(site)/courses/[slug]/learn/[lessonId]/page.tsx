@@ -312,6 +312,19 @@ export default async function LessonPage({ params }: PageProps<"/[lang]/courses/
                 />
               )}
 
+              {/* A free preview read by someone not enrolled: the way on, right where the lesson ends. */}
+              {!enrollment && !staff && (
+                <div className="flex flex-col gap-4 rounded-3xl bg-primary p-5 text-primary-foreground shadow-soft sm:flex-row sm:items-center sm:p-6">
+                  <div className="min-w-0 flex-1">
+                    <p className="text-lg font-bold">{t.courses.previewTitle}</p>
+                    <p className="mt-1 text-sm opacity-80">{t.courses.previewText}</p>
+                  </div>
+                  <div className="w-full sm:w-56">
+                    <EnrollButton className="bg-primary-foreground text-primary hover:bg-primary-foreground/90 dark:hover:bg-primary-foreground/90" courseId={course.id} label={t.courses.enroll} busyLabel={t.courses.enrolling} firstLessonHref={self} loginHref={href(locale, `/login?next=${encodeURIComponent(self)}`)} />
+                  </div>
+                </div>
+              )}
+
               <div className="flex items-center justify-between gap-3">
                 {prev ? (
                   <Link href={learn(prev.id)} className="inline-flex items-center gap-1.5 rounded-full border border-border bg-card px-4 py-2.5 text-sm font-semibold">

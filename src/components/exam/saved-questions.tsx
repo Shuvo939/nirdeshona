@@ -167,6 +167,7 @@ export function SavedQuestions({ items: initial, locale, t, q }: { items: SavedI
             </button>
           </div>
         </div>
+        {shown.length > 0 && shown.length < 3 && <p className="text-center text-xs text-muted-foreground sm:text-right">{q.quizNeedThree}</p>}
       </div>
 
       {shown.length === 0 ? (

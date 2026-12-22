@@ -1,6 +1,6 @@
 "use client";
 
-import { BookOpenText, Home, MessageCircleQuestion, UsersRound } from "lucide-react";
+import { BookOpenText, Home, MessageCircleQuestion, PenLine, UsersRound } from "lucide-react";
 import { usePathname } from "next/navigation";
 
 import Link from "@/components/ui/link";
@@ -47,10 +47,24 @@ export function SocialTabs({ locale, labels }: { locale: string; labels: Labels 
 
 /**
  * Phones, inside the community (not the blog): its sections as a slim row under the header — feed,
- * Q&A, groups and tutors. The bottom bar is the site's own (home · study · community · blog · messages).
+ * Q&A, groups and tutors; on the blog, its name and a write button. The bottom bar is the site's own (home · study · community · blog · messages).
  */
-export function SocialSubnav({ locale, labels, tutors }: { locale: string; labels: Labels; tutors: string }) {
+export function SocialSubnav({ locale, labels, tutors, write }: { locale: string; labels: Labels; tutors: string; write?: string }) {
   const path = stripLocale(usePathname());
+  // The blog: its name and a write button, so a phone visitor knows where they are.
+  if (path === "/blog" || path.startsWith("/blog/"))
+    return (
+      <div className="flex items-center justify-between gap-3 border-t border-border px-4 py-1.5 md:hidden">
+        <Link href={href(locale, "/blog")} className="inline-flex items-center gap-1.5 text-[15px] font-bold">
+          <BookOpenText className="size-[18px]" /> {labels.blog}
+        </Link>
+        {write && (
+          <Link href={href(locale, "/write")} className="inline-flex h-8 items-center gap-1.5 rounded-full bg-muted px-3.5 text-sm font-semibold hover:bg-foreground/10">
+            <PenLine className="size-4" /> {write}
+          </Link>
+        )}
+      </div>
+    );
   if (!path.startsWith("/community")) return null;
   const items = [...SOCIAL_TABS.filter((t) => t.key !== "blog").map((t) => ({ key: t.key as string, href: t.href, label: labels[t.key], on: t.match(path) })), { key: "tutors", href: "/tutors", label: tutors, on: false }];
   return (

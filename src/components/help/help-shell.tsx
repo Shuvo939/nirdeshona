@@ -32,9 +32,10 @@ export async function HelpHeader({ locale }: { locale: Locale }) {
             <MobileMenu {...menuData} />
           </div>
           <Link href={href(locale, "/help")} className="flex min-w-0 items-center gap-2.5" aria-label={`${t.brand} — ${S.centre}`}>
-            <AppMark className="size-9 sm:size-10" alt={t.brand} />
-            <span className="h-7 w-px bg-border" aria-hidden />
-            <span className="flex items-center gap-1.5 truncate text-[15px] font-bold sm:text-base">
+            <AppMark priority className="size-9 sm:size-10" alt={t.brand} />
+            {/* Narrow phones: the chip row under the header already says where you are. */}
+            <span className="hidden h-7 w-px bg-border min-[420px]:block" aria-hidden />
+            <span className="hidden items-center gap-1.5 truncate text-[15px] font-bold min-[420px]:flex sm:text-base">
               <LifeBuoy className="size-[18px] shrink-0 text-accent" /> <span className="hidden truncate min-[420px]:inline">{S.centre}</span>
             </span>
           </Link>
