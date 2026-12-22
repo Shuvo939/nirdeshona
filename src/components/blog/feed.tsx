@@ -340,7 +340,7 @@ export function BlogFeed({
               </button>
             </div>
           ) : p.thread && threadLabels ? (
-            <ThreadCard key={p.id} t={p.thread} locale={locale} L={threadLabels} />
+            <ThreadCard key={p.id} t={p.thread} locale={locale} L={threadLabels} community={community} onHide={() => hide(p, true)} />
           ) : (
             <FeedCard key={p.id} p={p} locale={locale} labels={labels} community={community} loginHref={loginHref} signupHref={signupHref} onHide={(less) => hide(p, less)} />
           ),

@@ -16,6 +16,7 @@ import { REACTIONS, type Reaction } from "@/lib/community/reaction-kinds";
 import { formatNumber, type Locale } from "@/lib/i18n/config";
 import { profileHref } from "@/lib/profile/link";
 import { track } from "@/lib/attention";
+import { AppMark } from "@/components/layout/brand";
 import { useAccount } from "@/components/account/account-provider";
 import { queueView } from "@/lib/view-client";
 import { cn, href } from "@/lib/utils";
@@ -77,6 +78,8 @@ export type FeedCardLabels = {
   showLess: string;
   report: string;
   photos: string;
+  /** "Nirdeshona blog": blog posts lead with the blog, like a page's posts. */
+  blog: string;
 };
 
 export type CommunityLabels = PostReactionLabels &
@@ -276,24 +279,26 @@ export function FeedCard({
 
   return (
     // No overflow-hidden: a comment's ⋯ menu near the bottom of the card must not be cut off.
-    <article ref={self} data-post={p.id} className="rounded-2xl border border-border bg-card shadow-soft">
+    <article ref={self} data-post={p.id} data-kind="blog" className="nd-kind-blog rounded-2xl border border-border bg-card shadow-soft">
       <header className="flex items-center gap-2.5 px-4 pt-3 sm:px-4">
-        {p.author ? (
-          <Link href={profileHref(locale, p.author)} className="shrink-0" aria-label={p.author.name}>
-            <UserAvatar name={p.author.name} image={p.author.image} className="size-10 text-sm" />
-          </Link>
-        ) : (
-          <UserAvatar name={labels.team} className="size-10 text-sm" />
-        )}
+        {/* The blog's mark first (like a page), the writer's face on its corner. */}
+        <Link href={href(locale, "/blog")} className="relative shrink-0" aria-label={labels.blog}>
+          <AppMark className="size-11 rounded-xl" alt={labels.blog} />
+          {p.author && <UserAvatar name={p.author.name} image={p.author.image} className="absolute -bottom-1 -right-1 size-6 text-[10px] ring-2 ring-card" />}
+        </Link>
         <div className="min-w-0 flex-1">
-          {p.author ? (
-            <Link href={profileHref(locale, p.author)} className="block truncate text-[15px] font-semibold leading-tight hover:underline">
-              {p.author.name}
-            </Link>
-          ) : (
-            <span className="block truncate text-[15px] font-semibold leading-tight">{labels.team}</span>
-          )}
+          <Link href={href(locale, "/blog")} className="block truncate text-[15px] font-bold leading-tight hover:underline">
+            {labels.blog}
+          </Link>
           <span className="mt-0.5 flex min-w-0 items-center gap-1.5 text-[13px] text-muted-foreground">
+            {p.author ? (
+              <Link href={profileHref(locale, p.author)} className="max-w-[45%] truncate text-foreground/80 hover:underline">
+                {p.author.name}
+              </Link>
+            ) : (
+              <span className="truncate text-foreground/80">{labels.team}</span>
+            )}
+            <span aria-hidden>·</span>
             {p.publishedAt && (
               <Link href={url} className="shrink-0 hover:underline">
                 <FeedTime date={p.publishedAt} locale={locale} />

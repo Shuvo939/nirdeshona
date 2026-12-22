@@ -3,7 +3,10 @@ import { ScrollText } from "lucide-react";
 import { notFound } from "next/navigation";
 
 import { GroupIcon } from "@/components/forum/group-icon";
-import { GroupComposer, JoinButton, PostCard } from "@/components/forum/group-parts";
+import { GroupComposer, JoinButton } from "@/components/forum/group-parts";
+import { ThreadCard } from "@/components/feed/thread-card";
+import { postToCard } from "@/lib/forum/groups";
+import { threadCardLabels } from "@/lib/feed/labels";
 import { MyGroupsRail } from "@/components/forum/my-groups-rail";
 import { RulesCard } from "@/components/social/composer";
 import { CommunityFrame } from "@/components/social/frame";
@@ -47,7 +50,6 @@ export default async function GroupPage({ params, searchParams }: PageProps<"/[l
   const viewer = user ? { id: user.id, staff } : null;
   const posts = await groupPosts(group.id, viewer, PAGE + 1, (page - 1) * PAGE).catch(() => []);
   const base = href(locale, `/community/groups/${group.slug}`);
-  const loginHref = `${href(locale, "/login")}?next=${encodeURIComponent(base)}`;
   const rules = ((locale === "en" ? group.rulesEn : group.rulesBn) ?? "").split("\n").filter(Boolean);
   const member = !!membership && !membership.banned;
 
@@ -88,18 +90,7 @@ export default async function GroupPage({ params, searchParams }: PageProps<"/[l
       <div className="mt-3 flex flex-col gap-3">
         {posts.length === 0 && <p className="rounded-2xl border border-border bg-card p-8 text-center text-muted-foreground shadow-soft">{G.empty}</p>}
         {posts.slice(0, PAGE).map((p) => (
-          <PostCard
-            key={p.id}
-            p={p}
-            locale={locale}
-            G={G}
-            Q={t.qa}
-            community={t.community}
-            staff={staff}
-            postHref={href(locale, `/community/groups/${group.slug}/posts/${p.id}`)}
-            groupHref={base}
-            loginHref={loginHref}
-          />
+          <ThreadCard key={p.id} t={postToCard(p, locale)} locale={locale} L={threadCardLabels(t)} community={t.community} showGroup={false} />
         ))}
         {posts.length > PAGE && (
           <Link href={`${base}?page=${page + 1}`} className="mx-auto inline-flex h-11 items-center rounded-full border border-border bg-card px-6 text-sm font-semibold shadow-soft">

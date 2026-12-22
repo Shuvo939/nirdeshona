@@ -996,6 +996,29 @@ html[data-motion="reduce"] *::after {
 .dark .tint-teal   { background: rgb(20 184 166 / 0.14); color: #5eead4; }
 .dark .tint-rose   { background: rgb(244 63 94 / 0.14); color: #fda4af; }
 
+/* Kinds of post (components/feed/thread-card.tsx, blog/feed-card.tsx): each has its own colour, so
+   a tutor's tip, a group post, a question and a blog post are told apart at a glance. */
+:root {
+  --kind-tutor: #0f766e; --kind-tutor-soft: #ccfbf1;
+  --kind-group: #1d4ed8; --kind-group-soft: #dbeafe;
+  --kind-question: #6d28d9; --kind-question-soft: #ede9fe;
+  --kind-blog: var(--accent); --kind-blog-soft: color-mix(in srgb, var(--accent) 12%, transparent);
+}
+.dark {
+  --kind-tutor: #5eead4; --kind-tutor-soft: rgb(20 184 166 / 0.16);
+  --kind-group: #93c5fd; --kind-group-soft: rgb(59 130 246 / 0.18);
+  --kind-question: #c4b5fd; --kind-question-soft: rgb(139 92 246 / 0.18);
+}
+/* A coloured top edge on the kinds that aren't a plain member's post. */
+.nd-kind-tutor, .nd-kind-question, .nd-kind-group, .nd-kind-blog { position: relative; }
+.nd-kind-tutor::before, .nd-kind-question::before, .nd-kind-group::before, .nd-kind-blog::before {
+  content: ""; position: absolute; inset: 0 0 auto 0; height: 3px; border-radius: inherit; border-bottom-left-radius: 0; border-bottom-right-radius: 0; pointer-events: none;
+}
+.nd-kind-tutor::before { background: var(--kind-tutor); }
+.nd-kind-question::before { background: var(--kind-question); }
+.nd-kind-group::before { background: var(--kind-group); }
+.nd-kind-blog::before { background: var(--kind-blog); }
+
 /* A section card that runs edge to edge on phones (no side gap, square corners) and is a rounded
    card from sm up. Every section of a page uses it, so a page never mixes full-width and inset cards. */
 @media (max-width: 639.98px) {

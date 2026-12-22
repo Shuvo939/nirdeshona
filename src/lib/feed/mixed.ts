@@ -6,8 +6,9 @@ import { feedByIds, feedCandidates, toFeedPost, viewerSignals } from "@/lib/blog
 import { postPreview } from "@/lib/blog/media";
 import { rankFeed, type RankCandidate, type RankSignals } from "@/lib/blog/rank";
 import { db } from "@/lib/db";
-import { comments, forumAnswers, forumGroups, forumThreads, forumVotes, groupMembers, tutorProfiles, users } from "@/lib/db/schema";
-import { postsByIds } from "@/lib/forum/groups";
+import { comments, forumAnswers, forumGroups, forumThreads, forumVotes, groupMembers, threadBookmarks, tutorProfiles, users } from "@/lib/db/schema";
+import { postToCard, postsByIds, verifiedTutors, viewerMarks } from "@/lib/forum/groups";
+import type { CardThread } from "@/lib/feed/card";
 import type { Locale } from "@/lib/i18n/config";
 
 /*
@@ -108,23 +109,8 @@ const merge = (...all: (Record<string, number> | undefined)[]) => {
   return out;
 };
 
-export type FeedThread = {
-  kind: "post" | "question";
-  id: string;
-  title: string | null;
-  preview: string;
-  anonymous: boolean;
-  author: { id: string; name: string; image: string | null; username: string | null; tutor?: boolean } | null;
-  group: { slug: string; name: string } | null;
-  likes: number;
-  liked: boolean;
-  comments: number;
-  answers: number;
-  solved: boolean;
-  views: number;
-  createdAt: string;
-  mine: boolean;
-};
+/** A post or question card in the feed (the shared card shape, lib/feed/card.ts). */
+export type FeedThread = CardThread;
 
 /** Cards for thread ids (posts with the viewer's like; questions with their answer count). */
 export async function threadsByIds(ids: string[], viewer: { id: string; staff: boolean } | null, locale: Locale): Promise<Map<string, FeedThread>> {
@@ -138,55 +124,48 @@ export async function threadsByIds(ids: string[], viewer: { id: string; staff: b
       .innerJoin(users, eq(users.id, forumThreads.authorId))
       .where(and(inArray(forumThreads.id, ids), eq(forumThreads.kind, "question"), sql`${forumThreads.status} in ('open', 'closed')`)),
   ]);
-  const meta = new Map(
-    (await db.select({ id: forumThreads.id, views: forumThreads.viewCount }).from(forumThreads).where(inArray(forumThreads.id, ids))).map((r) => [r.id, r.views]),
-  );
-  // Verified tutors get a badge on their posts and questions.
-  const authorIds = [...new Set([...posts.map((p) => p.author?.id), ...questions.map((q) => q.a.id)].filter((x): x is string => !!x))];
-  const tutors = new Set(
-    authorIds.length
-      ? (await db.select({ id: tutorProfiles.userId }).from(tutorProfiles).where(and(inArray(tutorProfiles.userId, authorIds), eq(tutorProfiles.status, "verified")))).map((r) => r.id)
-      : [],
-  );
-  for (const p of posts) {
-    out.set(p.id, {
-      kind: "post",
-      id: p.id,
-      title: null,
-      preview: postPreview(p.body, 600),
-      anonymous: p.anonymous,
-      author: p.author ? { id: p.author.id, name: p.author.name, image: p.author.image, username: p.author.username, tutor: tutors.has(p.author.id) } : null,
-      group: p.group ? { slug: p.group.slug, name: locale === "en" ? p.group.nameEn : p.group.nameBn } : null,
-      likes: p.likes,
-      liked: p.liked,
-      comments: p.commentCount,
-      answers: 0,
-      solved: false,
-      views: meta.get(p.id) ?? 0,
-      createdAt: p.createdAt,
-      mine: p.mine,
-    });
-  }
+  const [tutors, marks] = await Promise.all([
+    verifiedTutors(questions.filter(({ t }) => !t.anonymous).map(({ a }) => a.id)),
+    viewerMarks(viewer?.id ?? null, questions.map(({ t }) => t.id)),
+  ]);
+  for (const p of posts) out.set(p.id, postToCard(p, locale));
   for (const { t, a } of questions) {
     out.set(t.id, {
       kind: "question",
       id: t.id,
       title: t.title,
-      preview: postPreview(t.body, 300),
+      body: t.body,
       anonymous: t.anonymous,
-      author: t.anonymous && !viewer?.staff ? null : { ...a, tutor: tutors.has(a.id) },
+      author: t.anonymous && !viewer?.staff ? null : { ...a, tutor: !t.anonymous && tutors.has(a.id) },
       group: null,
       likes: t.score,
-      liked: false,
+      liked: marks.liked.has(t.id),
       comments: t.commentCount,
       answers: t.answerCount,
       solved: !!t.acceptedAnswerId,
       views: t.viewCount,
       createdAt: t.createdAt.toISOString(),
+      editedAt: t.editedAt?.toISOString() ?? null,
+      pinned: t.pinned,
       mine: viewer?.id === t.authorId,
+      saved: marks.saved.has(t.id),
+      following: marks.following.has(t.id),
     });
   }
   return out;
+}
+
+/** Posts and questions the member saved, last saved first, as cards (dashboard → Saved → Posts). */
+export async function savedThreads(userId: string, locale: Locale, limit = 100): Promise<FeedThread[]> {
+  const rows = await db
+    .select({ id: threadBookmarks.threadId })
+    .from(threadBookmarks)
+    .where(eq(threadBookmarks.userId, userId))
+    .orderBy(desc(threadBookmarks.createdAt))
+    .limit(limit);
+  const ids = rows.map((r) => r.id);
+  const by = await threadsByIds(ids, { id: userId, staff: false }, locale);
+  return ids.map((id) => by.get(id)).filter((x): x is FeedThread => !!x);
 }
 
 /** A member's own posts (their own and in groups; not the anonymous ones), newest first, as feed cards. */
@@ -228,7 +207,7 @@ function threadItem(th: FeedThread): MixedItem {
     id: THREAD + th.id,
     slug: th.id,
     title: th.title ?? "",
-    excerpt: th.preview,
+    excerpt: postPreview(th.body, 300),
     coverKey: null,
     readingMinutes: 1,
     publishedAt: th.createdAt,
@@ -242,7 +221,7 @@ function threadItem(th: FeedThread): MixedItem {
     comments: th.comments + th.answers,
     saves: 0,
     images: [],
-    preview: th.preview,
+    preview: postPreview(th.body, 600),
     thread: th,
   };
 }

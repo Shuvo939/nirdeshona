@@ -505,6 +505,13 @@
       "when": 1797764715122,
       "tag": "0071_absurd_veda",
       "breakpoints": true
+    },
+    {
+      "idx": 72,
+      "version": "7",
+      "when": 1797901134903,
+      "tag": "0072_romantic_speed_demon",
+      "breakpoints": true
     }
   ]
 }

@@ -9,7 +9,7 @@ describe.runIf(process.env.ITEST)("mixed community feed (local Postgres)", () =>
     const s = await import("@/lib/db/schema");
     const { eq, inArray } = await import("drizzle-orm");
     const { createThread } = await import("@/lib/forum");
-    const { mixedByIds, mixedOrder, THREAD } = await import("./mixed");
+    const { mixedByIds, mixedOrder, savedThreads, THREAD } = await import("./mixed");
 
     const t = Date.now();
     const [a, b] = [`itest-mix-a-${t}`, `itest-mix-b-${t}`];
@@ -44,6 +44,13 @@ describe.runIf(process.env.ITEST)("mixed community feed (local Postgres)", () =>
       // For you: a member of the group sees its post ranked (it's there, and nothing breaks).
       const forA = await mixedOrder({ locale: "bn", blogSectionId: blog.id, sort: "foryou", viewer: { id: a }, seed: "abc" });
       expect(forA).toContain(THREAD + inGroup.id);
+
+      // Saved: b saves a's post and the question; newest save first, marked as saved.
+      await db.insert(s.threadBookmarks).values([{ userId: b, threadId: own.id, createdAt: new Date(Date.now() - 1000) }, { userId: b, threadId: q.id }]);
+      const saved = await savedThreads(b, "bn");
+      expect(saved.map((x) => x.id)).toEqual([q.id, own.id]);
+      expect(saved.every((x) => x.saved)).toBe(true);
+      expect(saved[1].body).toContain("আমার নিজের পোস্ট");
 
       // Tabs: each kind holds only its own.
       const tab = async (kind: "posts" | "groups" | "tutors" | "qa" | "blog") =>
