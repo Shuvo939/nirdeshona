@@ -43,6 +43,7 @@ export const getPublicProfile = cache(async (slug: string) => {
       emailVerified: users.emailVerified,
       createdAt: users.createdAt,
       bio: profiles.bio,
+      coverKey: profiles.coverKey,
       institution: profiles.institution,
       district: profiles.district,
       accountType: profiles.accountType,

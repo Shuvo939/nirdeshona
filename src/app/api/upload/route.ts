@@ -34,7 +34,8 @@ export async function POST(req: Request) {
   const kind: BucketKind = isTutorDoc || form?.get("bucket") === "private" ? "private" : "public";
   if (!(file instanceof File)) return json({ error: "no_file" }, 400);
 
-  const isAvatar = folder === "avatars";
+  // A member's own profile pictures: the avatar and the cover (same rules: images only, checked).
+  const isAvatar = folder === "avatars" || folder === "covers";
   // Approved blog writers may upload cover and inline images for their posts.
   const blogWriter = folder === BLOG_UPLOAD_FOLDER && canWrite({ role: user.role, writerSince: (await getWriter(user.id))?.writerSince ?? null });
   // Ad images and videos: owners only (they run the ads). Video goes nowhere else.

@@ -6,6 +6,9 @@ import { BellRing } from "lucide-react";
 
 import { AccountView } from "@/components/account/account-view";
 import { SecurityPanel } from "@/components/account/security-panel";
+import { ExperienceEditor } from "@/components/account/experience-editor";
+import { CoverEditor } from "@/components/account/cover-editor";
+import { listExperiences } from "@/lib/profile/experience";
 import { HeroAction, PageHero } from "@/components/ui/page-hero";
 import { listDevices } from "@/lib/account/security";
 import { requireUser, roleAtLeast } from "@/lib/auth/session";
@@ -38,6 +41,7 @@ export default async function AccountPage({ params }: PageProps<"/[lang]/account
     slug === "exams" ? t.onboarding.exams : slug === "courses" ? t.onboarding.courses : (sections.find((x) => x.slug === slug) ? pick(sections.find((x) => x.slug === slug)!, "name", lang) : slug);
   const type = profile?.accountType as keyof typeof t.onboarding.types | null | undefined;
   const J = t.account.jump;
+  const experiences = await listExperiences(user.id).catch(() => []);
   const hasPassword = accs.some((a) => a.providerId === "credential");
   const student = !profile?.accountType || profile.accountType === "student";
 
@@ -56,6 +60,8 @@ export default async function AccountPage({ params }: PageProps<"/[lang]/account
           [
             ["profile", J.profile],
             ["about", J.about],
+            ["cover", t.profile.cover.title],
+            ["experience", t.profile.experience.title],
             ["devices", J.devices],
             ...(hasPassword ? [["password", J.password]] : []),
             ...(student ? [["guardian", J.guardian]] : []),
@@ -89,6 +95,12 @@ export default async function AccountPage({ params }: PageProps<"/[lang]/account
           hasPassword={hasPassword}
           editorLabels={t.imageEditor}
         />
+        <div className="mt-5">
+          <CoverEditor cover={publicUrl(profile?.coverKey)} L={t.profile.cover} />
+        </div>
+        <div className="mt-5">
+          <ExperienceEditor items={experiences} locale={lang} L={t.profile.experience} />
+        </div>
         </div>
         <div>
           <SecurityPanel

@@ -112,6 +112,30 @@ export const userFollows = pgTable(
   (t) => [primaryKey({ columns: [t.followerId, t.followingId] }), index().on(t.followingId)],
 );
 
+/** A member's experience on their profile (LinkedIn-style): jobs, tutoring, volunteering, leadership… */
+export const profileExperiences = pgTable(
+  "profile_experiences",
+  {
+    id: uuid().primaryKey().defaultRandom(),
+    userId: text()
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    title: text().notNull(),
+    org: text().notNull(),
+    /** job | tutoring | volunteer | internship | leadership | other */
+    kind: text().notNull().default("job"),
+    location: text(),
+    /** "YYYY-MM" */
+    startsOn: text().notNull(),
+    /** "YYYY-MM"; null = still doing it */
+    endsOn: text(),
+    description: text(),
+    createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index().on(t.userId)],
+);
+
 export const profiles = pgTable("profiles", {
   userId: text()
     .primaryKey()
@@ -122,6 +146,8 @@ export const profiles = pgTable("profiles", {
   levelSlug: text(), // e.g. "class-9", "hsc", "admission"
   district: text(),
   avatarKey: text(), // R2 object key
+  /** Profile cover picture (R2 key under covers/), LinkedIn-style; none = the quiet default cover. */
+  coverKey: text(),
   // Onboarding: who they are and what they came for (shapes the dashboard).
   accountType: text(), // "general" | "student" | "teacher"
   groupSlug: text(), // "science" | "commerce" | "humanities" (students, class 9+)

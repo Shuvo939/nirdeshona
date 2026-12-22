@@ -519,6 +519,13 @@
       "when": 1797945096125,
       "tag": "0073_fair_wallop",
       "breakpoints": true
+    },
+    {
+      "idx": 74,
+      "version": "7",
+      "when": 1797955972650,
+      "tag": "0074_glorious_lucky_pierre",
+      "breakpoints": true
     }
   ]
 }

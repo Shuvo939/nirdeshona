@@ -364,12 +364,20 @@ export async function acceptAnswer(user: { id: string; name: string; staff: bool
   return { ok: true as const };
 }
 
-/** Vote on a question or answer (−1, 0, 1); posts take likes (1 or 0). Own items can't be voted on. */
+/**
+ * Vote on a question or answer (−1, 0, 1); posts take likes (1 or 0). A member may like their own post
+ * (as on Facebook; it earns no points — lib/points leaves self-votes out), but not vote on their own
+ * question or answer, where the score orders the answers.
+ */
 export async function vote(userId: string, type: "thread" | "answer", id: string, value: -1 | 0 | 1) {
   const table = type === "thread" ? forumThreads : forumAnswers;
   const [target] = await db.select({ authorId: table.authorId }).from(table).where(eq(table.id, id));
   if (!target) return { ok: false as const, error: "not_found" as ForumError };
-  if (target.authorId === userId) return { ok: false as const, error: "own" as ForumError };
+  if (target.authorId === userId) {
+    const [t] = type === "thread" ? await db.select({ kind: forumThreads.kind }).from(forumThreads).where(eq(forumThreads.id, id)) : [];
+    if (t?.kind !== "post") return { ok: false as const, error: "own" as ForumError };
+    if (value < 0) return { ok: false as const, error: "own" as ForumError };
+  }
   const [cur] = await db
     .select({ value: forumVotes.value })
     .from(forumVotes)

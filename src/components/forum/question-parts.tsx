@@ -91,7 +91,7 @@ const item = "flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-left te
 
 function Confirm({ open, onClose, onYes, L, busy }: { open: boolean; onClose: () => void; onYes: () => void; L: L; busy: boolean }) {
   return (
-    <Overlay open={open} onClose={onClose} side="center" title={L.removeTitle} closeLabel={L.cancel} z={95}>
+    <Overlay open={open} onClose={onClose} side="center" bodyClassName="p-4 sm:p-5" title={L.removeTitle} closeLabel={L.cancel} z={95}>
       <p className="text-[15px] text-muted-foreground">{L.removeText}</p>
       <div className="mt-5 flex justify-end gap-2">
         <button type="button" onClick={onClose} className="h-10 rounded-full border border-border px-4 text-sm font-semibold">
@@ -238,7 +238,7 @@ export function QuestionActions({
           )}
         </Menu>
       </div>
-      <Overlay open={editing} onClose={() => setEditing(false)} side="center" title={L.edit} closeLabel={L.cancel} z={95} className="max-w-2xl">
+      <Overlay open={editing} onClose={() => setEditing(false)} side="center" bodyClassName="p-4 sm:p-5" title={L.edit} closeLabel={L.cancel} z={95} className="max-w-2xl">
         <div className="flex flex-col gap-3">
           <input value={draft.title} onChange={(e) => setDraft({ ...draft, title: e.target.value })} className={field} maxLength={160} />
           <LiveField post value={draft.body} onChange={(v) => setDraft({ ...draft, body: v.slice(0, 8000) })} lang={locale === "en" ? "en" : "bn"} rows={8} images={false} />
@@ -318,7 +318,7 @@ export function AnswerActions({ id, threadId, locale, L, accepted, canAccept, mi
           )}
         </Menu>
       </div>
-      <Overlay open={editing} onClose={() => setEditing(false)} side="center" title={L.edit} closeLabel={L.cancel} z={95} className="max-w-2xl">
+      <Overlay open={editing} onClose={() => setEditing(false)} side="center" bodyClassName="p-4 sm:p-5" title={L.edit} closeLabel={L.cancel} z={95} className="max-w-2xl">
         <LiveField post value={draft} onChange={(v) => setDraft(v.slice(0, 8000))} lang={locale === "en" ? "en" : "bn"} rows={10} images={false} />
         <TextHint text={draft} surface="answer" />
         <div className="mt-3 flex justify-end gap-2">

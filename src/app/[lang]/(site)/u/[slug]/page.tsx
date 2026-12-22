@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Award, BadgeCheck, ExternalLink, CalendarDays, ClipboardCheck, Eye, Flame, GraduationCap, Heart, MapPin, Medal, MessageSquare, PenLine, Sparkles, Trophy } from "lucide-react";
+import { Award, BadgeCheck, BriefcaseBusiness, Camera, Building2, ExternalLink, HandHeart, Users, CalendarDays, ClipboardCheck, Eye, Flame, GraduationCap, Heart, MapPin, Medal, MessageSquare, PenLine, Sparkles, Trophy } from "lucide-react";
 import Link from "@/components/ui/link";
 import { notFound, permanentRedirect } from "next/navigation";
 import type { ReactNode } from "react";
@@ -10,8 +10,10 @@ import { threadCardLabels } from "@/lib/feed/labels";
 import { memberPosts } from "@/lib/feed/mixed";
 import { feedLabels } from "@/components/blog/feed-labels";
 import { MessageButton } from "@/components/messages/message-ui";
-import { FollowPerson } from "@/components/people/follow-person";
+import { FollowerCount, FollowPerson } from "@/components/people/follow-person";
 import { followCounts, suggestPeople } from "@/lib/people/follows";
+import { listExperiences } from "@/lib/profile/experience";
+import { periodLabel } from "@/lib/profile/experience-time";
 import { ProfileMore } from "@/components/profile/profile-more";
 import { ProfileTabs, ShowMore } from "@/components/profile/profile-tabs";
 import { PageHero } from "@/components/ui/page-hero";
@@ -28,6 +30,7 @@ import { ruleBadges, type RuleBadge } from "@/lib/points/badges";
 import { badgeRules, getSettings } from "@/lib/settings";
 import { groupTotals, levelOf, POINT_GROUPS } from "@/lib/points/rules";
 import { profileHref } from "@/lib/profile/link";
+import { publicUrl } from "@/lib/storage/url";
 import { cn, href } from "@/lib/utils";
 import { JsonLd } from "@/components/seo/json-ld";
 import { profileLd } from "@/lib/seo/json-ld";
@@ -139,7 +142,10 @@ export default async function PublicProfilePage({ params }: PageProps<"/[lang]/u
   statCards.splice(6, 1, { icon: <Trophy className="size-4" />, value: points?.total ?? 0, label: t.points.nav });
 
   const viewerFollows = !self;
-  const people = await suggestPeople(p.id, viewer?.id ?? null, 5).catch(() => []);
+  const [people, experiences] = await Promise.all([suggestPeople(p.id, viewer?.id ?? null, 5).catch(() => []), listExperiences(p.id).catch(() => [])]);
+  const X = P.experience;
+  const cover = publicUrl(p.coverKey);
+  const kindIcon = { job: BriefcaseBusiness, tutoring: GraduationCap, volunteer: HandHeart, internship: Building2, leadership: Users, other: Sparkles } as const;
   const editHref = href(locale, "/account");
   // LinkedIn-like page: white sections on the grey canvas, edge to edge on phones, cards from sm up.
   const sec = "bg-card px-4 py-5 sm:rounded-2xl sm:border sm:border-border sm:px-6 sm:shadow-soft";
@@ -162,11 +168,26 @@ export default async function PublicProfilePage({ params }: PageProps<"/[lang]/u
       <div className={cn("mx-auto grid gap-2 pb-6 sm:gap-4 sm:px-4 sm:pt-4", people.length ? "max-w-6xl lg:grid-cols-[minmax(0,1fr)_20rem] lg:items-start" : "max-w-3xl")}>
         <div className="flex min-w-0 flex-col gap-2 sm:gap-4">
           {/* ── Introduction: cover, photo, name, headline, place, followers, actions. */}
-          <section className="overflow-hidden bg-card sm:rounded-2xl sm:border sm:border-border sm:shadow-soft">
+          {/* No overflow-hidden here: the ⋯ menu must be able to open past the card. */}
+          <section className="bg-card sm:rounded-2xl sm:border sm:border-border sm:shadow-soft">
             {/* A quiet cover, like the default one on profile sites: two soft shapes on a grey-blue wash. */}
-            <div aria-hidden className="relative h-24 overflow-hidden bg-[color-mix(in_oklab,var(--foreground)_12%,var(--card))] sm:h-36">
-              <span className="absolute -left-16 -top-24 size-72 rounded-full bg-[color-mix(in_oklab,var(--foreground)_7%,var(--card))]" />
-              <span className="absolute right-0 top-0 h-full w-1/3 bg-[color-mix(in_oklab,var(--foreground)_5%,var(--card))]" />
+            <div className="relative">
+            <div aria-hidden className="relative h-24 overflow-hidden bg-[color-mix(in_oklab,var(--foreground)_12%,var(--card))] sm:h-36 sm:rounded-t-2xl">
+              {cover ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img src={cover} alt="" className="size-full object-cover" />
+              ) : (
+                <>
+                  <span className="absolute -left-16 -top-24 size-72 rounded-full bg-[color-mix(in_oklab,var(--foreground)_7%,var(--card))]" />
+                  <span className="absolute right-0 top-0 h-full w-1/3 bg-[color-mix(in_oklab,var(--foreground)_5%,var(--card))]" />
+                </>
+              )}
+            </div>
+            {self && (
+              <Link href={`${editHref}#cover`} aria-label={P.cover.edit} title={P.cover.edit} className="absolute right-3 top-3 grid size-9 place-items-center rounded-full bg-card/90 shadow-soft hover:bg-card">
+                <Camera className="size-4" />
+              </Link>
+            )}
             </div>
             <div className="px-4 pb-5 sm:px-6">
               <div className="relative z-10 -mt-12 flex items-end justify-between sm:-mt-16">
@@ -191,7 +212,7 @@ export default async function PublicProfilePage({ params }: PageProps<"/[lang]/u
                 </span>
               </p>
               <p className="mt-2 text-sm text-muted-foreground">
-                <b className="font-semibold text-foreground">{n(follows.followers)}</b> {t.people.followers} · <b className="font-semibold text-foreground">{n(follows.following)}</b> {t.people.followingCount}
+                <FollowerCount userId={p.id} initial={follows.followers} locale={locale} label={t.people.followers} /> · <b className="font-semibold text-foreground">{n(follows.following)}</b> {t.people.followingCount}
               </p>
               {viewerFollows ? (
                 <div className="mt-4 grid grid-cols-[1fr_1fr_auto] gap-2">
@@ -225,14 +246,54 @@ export default async function PublicProfilePage({ params }: PageProps<"/[lang]/u
             </section>
           )}
 
+          {/* ── Experience (LinkedIn-style): current ones first, with how long. */}
+          {(experiences.length > 0 || self) && (
+            <section className={sec}>
+              <h2 className={h2}>{X.title}</h2>
+              {experiences.length ? (
+                <div className="mt-2">
+                  <ShowMore
+                    n={3}
+                    more={P.showAll}
+                    less={P.showLess}
+                    items={experiences.map((x) => {
+                      const Ico = kindIcon[x.kind];
+                      return (
+                        <div key={x.id} className="flex gap-3 border-b border-border py-4 last:border-b-0">
+                          <span className={tile}>
+                            <Ico className="size-6" />
+                          </span>
+                          <div className="min-w-0 flex-1">
+                            <div className="flex items-start justify-between gap-2">
+                              <p className="text-[1.05rem] font-semibold leading-snug">{x.title}</p>
+                              {!x.endsOn && <span className="shrink-0 rounded-md bg-success-soft px-2 py-0.5 text-xs font-semibold text-success">{X.present}</span>}
+                            </div>
+                            <p className="text-[0.95rem] text-foreground/85">
+                              {x.org} · {X.kinds[x.kind]}
+                            </p>
+                            <p className="text-sm text-muted-foreground">{periodLabel(x.startsOn, x.endsOn, locale, X)}</p>
+                            {x.location && <p className="text-sm text-muted-foreground">{x.location}</p>}
+                            {x.description && <p className="mt-2 line-clamp-4 whitespace-pre-line text-[0.95rem] leading-relaxed">{x.description}</p>}
+                          </div>
+                        </div>
+                      );
+                    })}
+                  />
+                </div>
+              ) : (
+                <Link href={`${editHref}#experience`} className="mt-3 inline-flex h-10 items-center rounded-full border border-foreground/70 px-4 text-sm font-semibold hover:bg-muted">
+                  + {X.add}
+                </Link>
+              )}
+            </section>
+          )}
+
           {/* ── Activity: followers and the posts / writing / comments tabs. */}
           <section className={sec}>
             <div className="flex items-start justify-between gap-3">
               <div>
                 <h2 className={h2}>{P.activity}</h2>
-                <p className="text-sm text-muted-foreground">
-                  {n(follows.followers)} {t.people.followers}
-                </p>
+                <FollowerCount userId={p.id} initial={follows.followers} locale={locale} label={t.people.followers} />
               </div>
               {viewerFollows && <FollowPerson variant="outline" userId={p.id} locale={locale} loginHref={loginHref} labels={t.people} />}
             </div>
