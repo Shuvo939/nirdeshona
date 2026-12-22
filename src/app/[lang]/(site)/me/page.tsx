@@ -236,26 +236,26 @@ export default async function MemberHome(props: PageProps<"/[lang]/me">) {
       : [<Target key="m" className="size-4" />, n(stats?.mastered ?? 0), H.mastered],
   ];
   const greeting = (
-    <section className="hero-pattern overflow-hidden rounded-3xl p-4 text-white sm:p-6">
+    <section className="rounded-3xl bg-card p-4 shadow-soft sm:p-6">
       <div className="flex items-start gap-4">
         <div className="min-w-0 flex-1">
-          <p className="text-sm text-white/70">{greet(M, now)}</p>
-          <h1 className="mt-0.5 truncate font-display text-2xl leading-snug sm:text-3xl">{user.name}</h1>
-          <p className="mt-1 text-sm text-white/75">{today >= DAILY_GOAL ? H.goalDone : (stats?.streak ?? 0) === 0 ? H.startStreak : M.lead}</p>
+          <p className="text-sm text-muted-foreground">{greet(M, now)}</p>
+          <h1 className="mt-0.5 truncate text-2xl font-bold leading-snug sm:text-3xl">{user.name}</h1>
+          <p className="mt-1 text-sm text-muted-foreground">{today >= DAILY_GOAL ? H.goalDone : (stats?.streak ?? 0) === 0 ? H.startStreak : M.lead}</p>
         </div>
         {/* Today's questions against the daily goal. */}
         <div className="relative size-[5.25rem] shrink-0" role="img" aria-label={`${H.goal}: ${n(today)}/${n(DAILY_GOAL)}`}>
           <svg viewBox="0 0 80 80" className="size-full -rotate-90" aria-hidden>
-            <circle cx="40" cy="40" r="34" fill="none" stroke="rgb(255 255 255 / 0.15)" strokeWidth="8" />
-            <circle cx="40" cy="40" r="34" fill="none" stroke={goalPct >= 100 ? "var(--success)" : "white"} strokeWidth="8" strokeLinecap="round" strokeDasharray={`${(goalPct / 100) * ring} ${ring}`} />
+            <circle cx="40" cy="40" r="34" fill="none" stroke="var(--muted)" strokeWidth="8" />
+            <circle cx="40" cy="40" r="34" fill="none" stroke={goalPct >= 100 ? "var(--success)" : "var(--foreground)"} strokeWidth="8" strokeLinecap="round" strokeDasharray={`${(goalPct / 100) * ring} ${ring}`} />
           </svg>
           <div className="absolute inset-0 grid place-items-center text-center leading-none">
             <span>
               <span className="block text-lg font-bold tabular-nums">
                 {n(today)}
-                <span className="text-xs font-normal text-white/60">/{n(DAILY_GOAL)}</span>
+                <span className="text-xs font-normal text-muted-foreground">/{n(DAILY_GOAL)}</span>
               </span>
-              <span className="mt-0.5 block text-[10px] text-white/70">{H.goal}</span>
+              <span className="mt-0.5 block text-[10px] text-muted-foreground">{H.goal}</span>
             </span>
           </div>
         </div>
@@ -263,23 +263,23 @@ export default async function MemberHome(props: PageProps<"/[lang]/me">) {
 
       <dl className="mt-4 grid grid-cols-3 gap-2">
         {tiles.map(([icon, v, label]) => (
-          <div key={label} className="rounded-2xl bg-white/10 px-2.5 py-2">
+          <div key={label} className="rounded-2xl bg-muted px-2.5 py-2">
             <dd className="flex items-center gap-1.5 text-lg font-bold tabular-nums">
               {icon} {v}
             </dd>
-            <dt className="truncate text-[11px] text-white/70">{label}</dt>
+            <dt className="truncate text-[11px] text-muted-foreground">{label}</dt>
           </div>
         ))}
       </dl>
 
       <div className="mt-4 flex flex-col gap-2 sm:flex-row sm:items-center">
-        <Link href={href(locale, next.href)} className={cn("inline-flex h-11 items-center justify-center gap-2 rounded-full px-5 text-sm font-semibold", openExam ? "bg-accent text-on-accent" : "bg-white text-black")}>
+        <Link href={href(locale, next.href)} className={cn("inline-flex h-11 items-center justify-center gap-2 rounded-full px-5 text-sm font-semibold", openExam ? "bg-accent text-on-accent" : "bg-primary text-primary-foreground")}>
           {next.icon} {next.label}
         </Link>
-        <span className="truncate text-center text-xs text-white/75 sm:text-left sm:text-sm">{next.note}</span>
+        <span className="truncate text-center text-xs text-muted-foreground sm:text-left sm:text-sm">{next.note}</span>
       </div>
 
-      <nav className="mt-3 grid grid-cols-3 gap-2 border-t border-white/10 pt-3 text-xs font-semibold">
+      <nav className="mt-3 grid grid-cols-3 gap-2 border-t border-border pt-3 text-xs font-semibold">
         {(
           [
             [<Shuffle key="q" className="size-4" />, H.quiz, "/exams/practice"],
@@ -287,7 +287,7 @@ export default async function MemberHome(props: PageProps<"/[lang]/me">) {
             [<ChartNoAxesColumn key="r" className="size-4" />, H.results, "/dashboard/results"],
           ] as const
         ).map(([icon, label, to]) => (
-          <Link key={to} href={href(locale, to)} className="flex items-center justify-center gap-1.5 rounded-full py-1.5 text-white/85 hover:bg-white/10">
+          <Link key={to} href={href(locale, to)} className="flex items-center justify-center gap-1.5 rounded-full py-1.5 text-foreground/80 hover:bg-muted">
             {icon} {label}
           </Link>
         ))}
