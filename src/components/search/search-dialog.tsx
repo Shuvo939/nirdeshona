@@ -1,15 +1,15 @@
 "use client";
 
-import { ArrowRight, BookOpen, ClipboardCheck, Clock, Compass, CornerDownLeft, FileText, FolderOpen, GraduationCap, Hash, LifeBuoy, Loader2, MessageCircleQuestion, Search, X } from "lucide-react";
+import { ArrowRight, BookOpen, ClipboardCheck, Clock, Compass, CornerDownLeft, FileText, FolderOpen, GraduationCap, Hash, LifeBuoy, Loader2, Megaphone, MessageCircleQuestion, MessageSquareText, NotebookPen, Search, UserRound, UserRoundSearch, UsersRound, X } from "lucide-react";
 import Link from "@/components/ui/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
 
-import { cn } from "@/lib/utils";
+import { cn, href } from "@/lib/utils";
 
 type Hit = {
-  kind: "article" | "exam" | "document" | "category" | "course" | "question" | "guide" | "help";
+  kind: "article" | "exam" | "document" | "category" | "course" | "question" | "post" | "group" | "tutor" | "tuition" | "circular" | "person" | "guide" | "help";
   lang: "bn" | "en";
   id: string;
   title: string;
@@ -51,10 +51,16 @@ const KIND_ICON: Record<Hit["kind"], typeof FileText> = {
   question: MessageCircleQuestion,
   guide: BookOpen,
   help: LifeBuoy,
+  post: MessageSquareText,
+  group: UsersRound,
+  tutor: UserRoundSearch,
+  tuition: NotebookPen,
+  circular: Megaphone,
+  person: UserRound,
 };
 const QUICK_ICON: Record<QuickLink["icon"], typeof FileText> = { section: Compass, exam: ClipboardCheck, course: GraduationCap };
 // Mirrors SEARCH_KINDS in lib/search (server-only module).
-const ORDER: Hit["kind"][] = ["category", "exam", "course", "article", "question", "document", "help", "guide"];
+const ORDER: Hit["kind"][] = ["category", "exam", "course", "article", "post", "question", "group", "tutor", "tuition", "circular", "document", "person", "help", "guide"];
 const RECENT_KEY = "nd-recent-searches";
 
 function readRecent(): string[] {
@@ -194,7 +200,7 @@ export function SearchDialog({ locale, labels, quick = [] }: { locale: string; l
       label: labels.kinds[kind],
       rows: (hits ?? [])
         .filter((h) => h.kind === kind)
-        .map((h) => ({ key: `${h.kind}-${h.id}`, href: `/${h.lang}${h.path}`, title: h.title, desc: h.snippet, Icon: KIND_ICON[h.kind], meta: h.lang !== locale ? (h.lang === "en" ? "English" : "বাংলা") : undefined })),
+        .map((h) => ({ key: `${h.kind}-${h.id}`, href: href(h.lang, h.path), title: h.title, desc: h.snippet, Icon: KIND_ICON[h.kind], meta: h.lang !== locale ? (h.lang === "en" ? "English" : "বাংলা") : undefined })),
     }));
     return groups.filter((g) => g.rows.length);
   }, [searching, hits, quick, labels, locale]);
