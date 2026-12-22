@@ -1,6 +1,6 @@
 "use client";
 
-import { CircleUserRound, House, MessageCircle } from "lucide-react";
+import { House, MessageCircle } from "lucide-react";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 
@@ -8,7 +8,8 @@ import { useAccount } from "@/components/account/account-provider";
 import { TAB_DEST } from "@/components/account/catalog";
 import { usePrefs } from "@/components/account/prefs-provider";
 import { MessagesTab } from "@/components/messages/messages-button";
-import { UserAvatar } from "@/components/ui/user-avatar";
+
+import { ProfileIcon } from "@/components/icons/nd-icons";
 import { TabIcon } from "@/components/layout/tab-icon";
 import Link from "@/components/ui/link";
 import { cn, href } from "@/lib/utils";
@@ -31,12 +32,11 @@ function GuestTail({ locale, path, labels }: { locale: string; path: string; lab
         <TabIcon icon={QA.icon} on={qaOn} />
       </Link>
       <Link href={href(l, "/login")} aria-label={labels.login} title={labels.login} className="group relative flex items-center justify-center text-muted-foreground">
-        <TabIcon icon={CircleUserRound} on={path.startsWith("/login")} />
+        <TabIcon icon={ProfileIcon} on={path.startsWith("/login")} />
       </Link>
     </>
   );
 }
-
 
 /**
  * Phones: an app-style tab bar at the bottom of the main site, for everyone: home, study, community
@@ -86,11 +86,8 @@ export function MemberTabBar({ locale, labels }: { locale: string; labels: Label
           {user ? (
             <>
               <MessagesTab locale={locale === "en" ? "en" : "bn"} label={labels.messages} />
-              <Link href={href(locale === "en" ? "en" : "bn", "/account")} data-tour="tab-profile" aria-label={labels.profile} title={labels.profile} aria-current={profileOn ? "page" : undefined} className="group relative flex items-center justify-center">
-                {profileOn && <span aria-hidden className="absolute inset-x-3 top-0 h-[3px] rounded-b-full bg-foreground" />}
-                <span className={cn("grid size-9 place-items-center rounded-full ring-2 transition", profileOn ? "ring-foreground" : "ring-transparent")}>
-                  <UserAvatar name={user.name} image={user.image ?? null} className="size-[30px] rounded-full text-xs" />
-                </span>
+              <Link href={href(locale === "en" ? "en" : "bn", "/account")} data-tour="tab-profile" aria-label={labels.profile} title={labels.profile} aria-current={profileOn ? "page" : undefined} className={cn("group relative flex items-center justify-center", profileOn ? "text-foreground" : "text-muted-foreground")}>
+                <TabIcon icon={ProfileIcon} on={profileOn} />
               </Link>
             </>
           ) : guessing ? (
@@ -98,8 +95,8 @@ export function MemberTabBar({ locale, labels }: { locale: string; labels: Label
               <span aria-hidden className="relative hidden items-center justify-center text-muted-foreground [html[data-account=in]_&]:flex">
                 <TabIcon icon={MessageCircle} on={false} />
               </span>
-              <span aria-hidden className="hidden items-center justify-center [html[data-account=in]_&]:flex">
-                <span className="size-[30px] animate-pulse rounded-full bg-muted" />
+              <span aria-hidden className="hidden items-center justify-center text-muted-foreground [html[data-account=in]_&]:flex">
+                <TabIcon icon={ProfileIcon} on={false} />
               </span>
               <span className="contents [html[data-account=in]_&]:hidden">
                 <GuestTail locale={locale} path={path} labels={labels} />

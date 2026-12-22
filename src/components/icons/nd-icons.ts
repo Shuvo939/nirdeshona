@@ -32,3 +32,9 @@ export const TutorIcon = createLucideIcon("nd-tutor", [
   ["path", { d: "M5.5 15.8c1.2-.6 2.3-.6 3.5 0 1.2-.6 2.3-.6 3.5 0v4.7c-1.2-.6-2.3-.6-3.5 0-1.2-.6-2.3-.6-3.5 0z", key: "e" }],
   ["path", { d: "M9 15.8v4.7", key: "f" }],
 ]);
+
+/** Profile: one person, a round head over open shoulders (the phone bar's profile tab). */
+export const ProfileIcon = createLucideIcon("nd-profile", [
+  ["circle", { cx: "12", cy: "8", r: "4.2", key: "a" }],
+  ["path", { d: "M4 21a8 8 0 0 1 16 0", key: "b" }],
+]);

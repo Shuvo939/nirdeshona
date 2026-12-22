@@ -110,10 +110,14 @@ export function SecurityPanel({
             );
           })}
         </ul>
-        {devices.length > shown.length && (
-          <button type="button" data-more-devices onClick={() => setAll(true)} className="mt-1 text-sm font-semibold underline underline-offset-2">
+        {/* "Show more" on the left, "log out everywhere else" on the right. */}
+        <div className="mt-3 flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
+        {devices.length > shown.length ? (
+          <button type="button" data-more-devices onClick={() => setAll(true)} className="text-sm font-semibold underline underline-offset-2">
             {t.moreDevices.replace("{n}", (devices.length - shown.length).toLocaleString(locale === "bn" ? "bn-BD" : "en-US"))}
           </button>
+        ) : (
+          <span />
         )}
         {others.length > 0 ? (
           <button
@@ -128,13 +132,14 @@ export function SecurityPanel({
                 }
               })
             }
-            className="mt-3 inline-flex items-center gap-2 rounded-full bg-danger-soft px-4 py-2.5 text-sm font-semibold text-danger hover:brightness-95"
+            className="ml-auto inline-flex items-center gap-2 rounded-full bg-danger-soft px-4 py-2.5 text-sm font-semibold text-danger hover:brightness-95"
           >
             <LogOut className="size-4" /> {t.signOutOthers}
           </button>
         ) : (
-          <p className="mt-3 text-sm text-muted-foreground">{msg ?? t.noOthers}</p>
+          <p className="text-sm text-muted-foreground">{msg ?? t.noOthers}</p>
         )}
+        </div>
       </section>
 
       {student && <GuardianForm t={t} initial={guardianEmail} />}
