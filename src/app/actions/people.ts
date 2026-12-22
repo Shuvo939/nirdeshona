@@ -4,7 +4,7 @@ import { z } from "zod";
 
 import { getSessionUser } from "@/lib/auth/session";
 import { rateLimited } from "@/lib/edge";
-import { followCounts, isFollowingUser, toggleFollowUser } from "@/lib/people/follows";
+import { followCounts, followedIds, isFollowingUser, toggleFollowUser, threadLikers } from "@/lib/people/follows";
 
 const Id = z.string().min(1).max(64);
 
@@ -24,4 +24,16 @@ export async function followUser(userId: string): Promise<{ ok: boolean; followi
   if (await rateLimited("normal", `follow:${u.id}`)) return { ok: false, error: "rate" };
   const r = await toggleFollowUser({ id: u.id, name: u.name, username: u.username }, userId);
   return r.ok ? { ok: true, following: r.following } : { ok: false, error: r.error };
+}
+
+/** Everyone the signed-in reader follows (one call per page; cards use it for their "Follow" link). */
+export async function myFollowing(): Promise<string[]> {
+  const u = await getSessionUser();
+  return u ? followedIds(u.id) : [];
+}
+
+/** Who liked a post (the like count on a card opens this list). */
+export async function postLikers(threadId: string) {
+  if (!z.string().uuid().safeParse(threadId).success) return [];
+  return threadLikers(threadId);
 }

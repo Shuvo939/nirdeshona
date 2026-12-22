@@ -34,6 +34,8 @@ import { LiveField } from "@/components/editor/live-field";
 import { openReport } from "@/components/report/report-dialog";
 import { FeedTime } from "@/components/ui/feed-time";
 import Link from "@/components/ui/link";
+import { follow, useFollowing } from "@/components/people/following-store";
+import { postLikers } from "@/app/actions/people";
 import { Overlay } from "@/components/ui/sheet";
 import { UserAvatar } from "@/components/ui/user-avatar";
 import { track } from "@/lib/attention";
@@ -123,6 +125,9 @@ export function ThreadCard({
 }) {
   const router = useRouter();
   const { user } = useAccount();
+  const followSet = useFollowing(user?.id);
+  const [likers, setLikers] = useState<{ id: string; name: string; username: string | null; image: string | null }[] | null>(null);
+  const [likersOpen, setLikersOpen] = useState(false);
   // Platform staff only (an instructor is "teacher" by level but moderates nothing here; the server checks too).
   const staff = !!user?.staff;
   const [like, setLike] = useState({ on: t.liked, n: t.likes });
@@ -234,6 +239,32 @@ export function ThreadCard({
   ) : (
     <span className="font-semibold">{L.anonymous}</span>
   );
+  // LinkedIn/Facebook style: "· Follow" beside the name of someone the reader doesn't follow yet.
+  const canFollow = !!user && !!t.author && !t.anonymous && !t.mine && t.author.id !== user.id && !!followSet && !followSet.has(t.author.id);
+  const followLink = canFollow ? (
+    <>
+      <span aria-hidden className="text-muted-foreground">
+        ·
+      </span>
+      <button
+        type="button"
+        onClick={async () => {
+          if (await follow(t.author!.id)) toast(L.followedToast, 3200);
+          else toast(L.failed);
+        }}
+        className="shrink-0 text-[14px] font-semibold text-primary hover:underline"
+      >
+        {L.followPerson}
+      </button>
+    </>
+  ) : null;
+  const openLikers = () => {
+    setLikersOpen(true);
+    if (!likers)
+      postLikers(t.id)
+        .then(setLikers)
+        .catch(() => setLikers([]));
+  };
   const time = (
     <Link href={link} className="hover:underline">
       <FeedTime date={t.createdAt} locale={locale} />
@@ -268,6 +299,7 @@ export function ThreadCard({
           <p className="mt-0.5 flex min-w-0 items-center gap-1.5 truncate text-[13px] text-muted-foreground">
             <span className="truncate text-foreground/80">{name}</span>
             {t.author?.tutor && <GraduationCap className="size-3.5 shrink-0 text-[color:var(--kind-tutor)]" aria-label={L.tutor} />}
+            {followLink}
             <span aria-hidden>·</span>
             {meta}
           </p>
@@ -284,9 +316,10 @@ export function ThreadCard({
           </span>
         </span>
         <div className="min-w-0 flex-1">
-          <p className="truncate text-[15px] leading-tight">
-            {name}
-            {t.author?.tutor && <GraduationCap className="ml-1 inline size-3.5 align-[-2px] text-[color:var(--kind-tutor)]" aria-label={L.tutor} />}
+          <p className="flex min-w-0 items-center gap-1.5 text-[15px] leading-tight">
+            <span className="truncate">{name}</span>
+            {t.author?.tutor && <GraduationCap className="inline size-3.5 shrink-0 text-[color:var(--kind-tutor)]" aria-label={L.tutor} />}
+            {followLink}
           </p>
           <p className="mt-0.5 flex items-center gap-1.5 text-[13px] text-muted-foreground">
             <span className="font-semibold text-[color:var(--kind-question)]">{L.question}</span>
@@ -319,6 +352,7 @@ export function ThreadCard({
                 <GraduationCap className="size-3" /> {L.tutor}
               </span>
             )}
+            {followLink}
           </p>
           <p className="mt-0.5 flex items-center gap-1.5 text-[13px] text-muted-foreground">
             {kind === "tutor" && (
@@ -440,12 +474,12 @@ export function ThreadCard({
         <div className="flex items-center justify-between gap-3 px-4 pb-2 text-[13px] text-muted-foreground">
           <span className="inline-flex items-center gap-1.5">
             {like.n > 0 && (
-              <>
+              <button type="button" onClick={openLikers} className="inline-flex items-center gap-1.5 hover:underline" aria-label={`${L.likedBy}: ${n(like.n)}`}>
                 <span className="grid size-[18px] place-items-center rounded-full bg-foreground text-background">
                   <ThumbsUp className="size-2.5" />
                 </span>
                 {n(like.n)}
-              </>
+              </button>
             )}
           </span>
           <span className="flex items-center gap-3">
@@ -515,6 +549,28 @@ export function ThreadCard({
           />
         </div>
       )}
+
+      <Overlay open={likersOpen} onClose={() => setLikersOpen(false)} side="center" title={L.likedBy} closeLabel={L.close} z={95}>
+        {likers === null ? (
+          <div className="flex justify-center py-6">
+            <Loader2 className="size-5 animate-spin text-muted-foreground" />
+          </div>
+        ) : likers.length === 0 ? (
+          <p className="py-4 text-center text-sm text-muted-foreground">{L.likersEmpty}</p>
+        ) : (
+          <ul className="-mx-2 flex max-h-[60vh] flex-col overflow-y-auto">
+            {likers.map((p) => (
+              <li key={p.id}>
+                <Link href={href(locale, `/u/${encodeURIComponent(p.username ?? p.id)}`)} className="flex items-center gap-3 rounded-xl px-2 py-2 hover:bg-muted">
+                  <UserAvatar name={p.name} image={p.image} className="size-10 text-sm" />
+                  <span className="min-w-0 flex-1 truncate font-semibold">{p.name}</span>
+                  <ThumbsUp className="size-4 text-muted-foreground" />
+                </Link>
+              </li>
+            ))}
+          </ul>
+        )}
+      </Overlay>
 
       <Overlay open={confirm} onClose={() => setConfirm(false)} side="center" title={L.deleteTitle} closeLabel={L.cancel} z={95}>
         <p className="text-[15px] text-muted-foreground">{L.deleteText}</p>
