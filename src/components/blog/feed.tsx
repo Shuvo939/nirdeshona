@@ -7,6 +7,7 @@ import { feedHistory } from "@/lib/blog/history";
 import type { Locale } from "@/lib/i18n/config";
 import { cn } from "@/lib/utils";
 
+import { useAccount } from "@/components/account/account-provider";
 import { ThreadCard, type ThreadCardLabels } from "@/components/feed/thread-card";
 
 import { FeedCard, type CommunityLabels, type FeedCardLabels, type FeedPost } from "./feed-card";
@@ -19,6 +20,9 @@ export type FeedLabels = FeedCardLabels & {
   loadMore: string;
   loading: string;
   empty: string;
+  /** The "following" tab when it has nothing, signed in or not. */
+  followingEmpty: string;
+  followingLogin: string;
   error: string;
   hidden: string;
   undo: string;
@@ -103,6 +107,7 @@ export function BlogFeed({
   const decided = useRef(false);
   const [sort, setSort] = useState<Sort>(restored?.sort ?? (author ? "latest" : "foryou"));
   const [cat, setCat] = useState<string | null>(restored?.cat ?? null);
+  const account = useAccount();
   const [items, setItems] = useState(restored?.items ?? initial);
   const [more, setMore] = useState(restored?.more ?? initialMore);
   const [busy, setBusy] = useState(false);
@@ -345,7 +350,11 @@ export function BlogFeed({
             <FeedCard key={p.id} p={p} locale={locale} labels={labels} community={community} loginHref={loginHref} signupHref={signupHref} onHide={(less) => hide(p, less)} />
           ),
         )}
-        {!busy && items.length === 0 && !failed && <p className="rounded-2xl border border-dashed border-border bg-card p-8 text-center text-muted-foreground">{labels.empty}</p>}
+        {!busy && items.length === 0 && !failed && (
+          <p className="rounded-2xl border border-dashed border-border bg-card p-8 text-center text-muted-foreground">
+            {cat === "k:following" ? (account.user ? labels.followingEmpty : labels.followingLogin) : labels.empty}
+          </p>
+        )}
       </div>
 
       <div ref={end} className="flex justify-center py-2">

@@ -10,6 +10,7 @@ import { comments, forumAnswers, forumGroups, forumThreads, forumVotes, groupMem
 import { postToCard, postsByIds, verifiedTutors, viewerMarks } from "@/lib/forum/groups";
 import type { CardThread } from "@/lib/feed/card";
 import type { Locale } from "@/lib/i18n/config";
+import { followedIds } from "@/lib/people/follows";
 
 /*
  * The community feed: the team's blog posts, members' own posts, group posts and questions in
@@ -22,10 +23,10 @@ export const THREAD = "t:";
 const isThread = (id: string) => id.startsWith(THREAD);
 
 /**
- * Tabs of the community feed (besides "all"): members' own posts, group posts, posts and questions by
- * verified tutors, questions, and the team's blog posts.
+ * Tabs of the community feed (besides "all"): people the reader follows, members' own posts, group posts,
+ * posts and questions by verified tutors, questions, and the team's blog posts.
  */
-export const FEED_KINDS = ["posts", "groups", "tutors", "qa", "blog"] as const;
+export const FEED_KINDS = ["following", "posts", "groups", "tutors", "qa", "blog"] as const;
 export type FeedKind = (typeof FEED_KINDS)[number];
 export const KIND_PREFIX = "k:";
 /** "k:groups" → "groups"; anything else → null. */
@@ -78,7 +79,7 @@ async function threadCandidates(): Promise<ThreadCandidate[]> {
 
 /** What a signed-in member engaged with outside the blog: their groups, likes, answers, comments. */
 async function threadSignals(userId: string): Promise<RankSignals> {
-  const [groups, touched] = await Promise.all([
+  const [groups, touched, follows] = await Promise.all([
     db
       .select({ slug: forumGroups.slug })
       .from(groupMembers)
@@ -93,9 +94,12 @@ async function threadSignals(userId: string): Promise<RankSignals> {
       ) x join ${forumThreads} t on t.id = x.id
       group by t.id, t.anonymous, t.author_id
       limit 500`),
+    followedIds(userId).catch(() => [] as string[]),
   ]);
   const s: Required<Pick<RankSignals, "read" | "cats" | "authors">> = { read: {}, cats: {}, authors: {} };
   for (const g of groups) s.cats[g.slug] = (s.cats[g.slug] ?? 0) + 6;
+  // People the reader follows rank higher, as on any social site.
+  for (const a of follows) s.authors[a] = (s.authors[a] ?? 0) + 10;
   for (const r of touched) {
     s.read[THREAD + r.id] = 1;
     if (r.author && r.author !== userId) s.authors[r.author] = (s.authors[r.author] ?? 0) + r.w;
@@ -239,8 +243,22 @@ export async function mixedOrder(opts: {
   seed?: string;
   /** One tab of the feed; none = everything. */
   kind?: FeedKind | null;
+  /** The signed-in reader, for the "following" tab (the order itself stays the same for everyone else). */
+  follower?: string | null;
 }): Promise<string[]> {
   const kind = opts.kind ?? null;
+  if (kind === "following") {
+    // Newest first from the people this reader follows: their posts, questions (not anonymous) and blog posts.
+    if (!opts.follower) return [];
+    const ids = new Set(await followedIds(opts.follower).catch(() => [] as string[]));
+    if (!ids.size) return [];
+    const [blog, threads] = await Promise.all([feedCandidates(opts.locale, opts.blogSectionId), threadCandidates()]);
+    const time = (c: RankCandidate) => (c.publishedAt ? new Date(c.publishedAt).getTime() : 0);
+    return [...blog, ...threads]
+      .filter((c) => c.authorId && ids.has(c.authorId))
+      .sort((a, b) => time(b) - time(a))
+      .map((c) => c.id);
+  }
   const [blog, threads, mineBlog, mineThreads] = await Promise.all([
     kind && kind !== "blog" ? Promise.resolve([] as RankCandidate[]) : feedCandidates(opts.locale, opts.blogSectionId),
     kind === "blog" ? Promise.resolve([] as ThreadCandidate[]) : threadCandidates().then((rows) => (kind ? rows.filter((r) => r.kinds.includes(kind)) : rows)),

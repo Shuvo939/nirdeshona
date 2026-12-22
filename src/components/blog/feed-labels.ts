@@ -28,6 +28,8 @@ export function feedLabels(t: Dict): { labels: FeedLabels; community: CommunityL
       loadMore: F.loadMore,
       loading: F.loading,
       empty: F.empty,
+      followingEmpty: t.feed.followingEmpty,
+      followingLogin: t.feed.followingLogin,
       error: F.error,
       hidden: F.hidden,
       undo: F.undo,
