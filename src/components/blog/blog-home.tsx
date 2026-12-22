@@ -1,5 +1,5 @@
 import type React from "react";
-import { ChevronDown, Flame, Rss } from "lucide-react";
+import { Flame, Rss } from "lucide-react";
 
 import { CommunityComposer, RulesCard } from "@/components/social/composer";
 import { CommunityFrame } from "@/components/social/frame";
@@ -200,16 +200,6 @@ export async function BlogHome({
           <>
             {composer}
             {extra}
-            {popular.length > 0 && (
-              <details className={`group ${side} xl:hidden`}>
-                <summary className="flex cursor-pointer list-none items-center gap-2 font-semibold [&::-webkit-details-marker]:hidden">
-                  <Flame className="size-4 text-warning" />{" "}
-                  <span className="flex-1">{F.popularPosts}</span>
-                  <ChevronDown className="size-4 text-muted-foreground transition group-open:rotate-180" />
-                </summary>
-                <div className="mt-2">{popularList}</div>
-              </details>
-            )}
           </>
         }
       />

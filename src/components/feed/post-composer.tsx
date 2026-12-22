@@ -1,6 +1,6 @@
 "use client";
 
-import { EyeOff, Loader2, MessageCircleQuestion, UsersRound } from "lucide-react";
+import { MessageCircleQuestion, UsersRound } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 
@@ -8,15 +8,14 @@ import { createGroupPost } from "@/app/actions/forum";
 import { useAccount } from "@/components/account/account-provider";
 import { openLogin } from "@/components/auth/login-dialog";
 import { toast } from "@/components/community/toast";
-import { LiveField } from "@/components/editor/live-field";
 import { AskLink } from "@/components/forum/ask-dialog";
-import { TextHint } from "@/components/moderation/text-hint";
+import { PostDialog } from "@/components/feed/post-dialog";
 import Link from "@/components/ui/link";
 import { UserAvatar } from "@/components/ui/user-avatar";
 import type { Locale } from "@/lib/i18n/config";
 import { href } from "@/lib/utils";
 
-export type PostComposerLabels = { composer: string; post: string; posted: string; anon: string; ask: string; groupPost: string; failed: string };
+export type PostComposerLabels = { composer: string; post: string; posted: string; anon: string; ask: string; groupPost: string; failed: string; createPost: string; close: string };
 
 /**
  * The top of the feed: a member writes their own post (it shows in the feed and on their profile),
@@ -46,26 +45,22 @@ export function PostComposer({ locale, L }: { locale: Locale; L: PostComposerLab
     <div className="rounded-3xl bg-card p-3 shadow-soft sm:p-4">
       <div className="flex gap-3">
         {user ? <UserAvatar name={user.name} image={user.image ?? null} className="size-10 text-sm" /> : <span aria-hidden className="size-10 shrink-0 animate-pulse rounded-full bg-muted" />}
-        {open ? (
-          <LiveField post value={body} onChange={(v) => setBody(v.slice(0, 8000))} lang={locale === "en" ? "en" : "bn"} rows={4} images={false} placeholder={L.composer} className="min-w-0 flex-1" />
-        ) : (
-          <button type="button" onClick={begin} className="min-h-10 flex-1 rounded-full bg-muted px-4 py-2.5 text-left text-[15px] text-muted-foreground transition hover:bg-foreground/[0.06]">
-            {L.composer}
-          </button>
-        )}
+        <button type="button" onClick={begin} className="min-h-10 flex-1 truncate rounded-full bg-muted px-4 py-2.5 text-left text-[15px] text-muted-foreground transition hover:bg-foreground/[0.06]">
+          {body.trim() ? body : L.composer}
+        </button>
       </div>
-      {open && <TextHint text={body} surface="post" className="mt-2" />}
-      {open ? (
-        <div className="mt-3 flex items-center justify-between gap-3 border-t border-border pt-3">
-          <label className="flex cursor-pointer items-center gap-2 text-sm font-medium">
-            <input type="checkbox" checked={anonymous} onChange={(e) => setAnonymous(e.target.checked)} className="size-4 accent-foreground" />
-            <EyeOff className="size-4" /> {L.anon}
-          </label>
-          <button type="button" onClick={submit} disabled={busy || body.trim().length < 2} className="inline-flex h-10 items-center gap-2 rounded-full bg-foreground px-5 text-sm font-semibold text-background disabled:opacity-50">
-            {busy && <Loader2 className="size-4 animate-spin" />} {L.post}
-          </button>
-        </div>
-      ) : (
+      <PostDialog
+        open={open}
+        onClose={() => setOpen(false)}
+        body={body}
+        setBody={setBody}
+        anonymous={anonymous}
+        setAnonymous={setAnonymous}
+        busy={busy}
+        onSubmit={submit}
+        locale={locale}
+        L={{ title: L.createPost, close: L.close, placeholder: L.composer, post: L.post, anon: L.anon }}
+      />
         <div className="mt-3 grid grid-cols-2 gap-1 border-t border-border pt-2">
           <AskLink href={href(locale, "/community/questions/ask")} className="flex items-center justify-center gap-2 rounded-xl px-2 py-2 text-sm font-semibold text-foreground/80 transition hover:bg-foreground/[0.05]">
             <span className="grid size-7 place-items-center rounded-full tint-blue">
@@ -80,7 +75,6 @@ export function PostComposer({ locale, L }: { locale: Locale; L: PostComposerLab
             {L.groupPost}
           </Link>
         </div>
-      )}
     </div>
   );
 }

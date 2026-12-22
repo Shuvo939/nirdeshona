@@ -84,7 +84,7 @@ export default async function GroupPage({ params, searchParams }: PageProps<"/[l
       )}
 
       <div className="mt-3">
-        <GroupComposer groupId={group.id} member={member} locale={locale} G={G} />
+        <GroupComposer groupId={group.id} groupName={locale === "en" ? group.nameEn : group.nameBn} member={member} locale={locale} G={G} />
       </div>
 
       <div className="mt-3 flex flex-col gap-3">

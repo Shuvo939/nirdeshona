@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import { ArrowLeft } from "lucide-react";
 import { notFound, permanentRedirect } from "next/navigation";
 import { z } from "zod";
 
@@ -10,7 +9,7 @@ import { threadCardLabels } from "@/lib/feed/labels";
 import { MyGroupsRail } from "@/components/forum/my-groups-rail";
 import { RulesCard } from "@/components/social/composer";
 import { CommunityFrame } from "@/components/social/frame";
-import Link from "@/components/ui/link";
+import { PostPageBar } from "@/components/feed/post-page-bar";
 import { getSessionUser, roleAtLeast } from "@/lib/auth/session";
 import { getPost } from "@/lib/forum/groups";
 import { excerpt } from "@/lib/forum/rules";
@@ -44,9 +43,7 @@ export default async function MemberPostPage({ params }: PageProps<"/[lang]/comm
   return (
     <CommunityFrame locale={locale} left={<MyGroupsRail locale={locale} />} right={<RulesCard locale={locale} />}>
       <ViewBeacon type="thread" id={post.id} />
-      <Link href={href(locale, "/community")} className="mb-3 inline-flex items-center gap-1.5 text-sm font-semibold text-muted-foreground hover:text-foreground">
-        <ArrowLeft className="size-4" /> {t.social.feed}
-      </Link>
+      <PostPageBar back={href(locale, "/community")} backLabel={t.social.feed} title={post.author?.name && !post.anonymous ? t.feed.postOf.replace("{name}", post.author.name) : t.feed.aPost} sub={t.social.feed} />
       <ThreadCard t={postToCard(post, locale)} locale={locale} L={threadCardLabels(t)} community={t.community} openComments />
     </CommunityFrame>
   );

@@ -1,6 +1,6 @@
 "use client";
 
-import { Check, EyeOff, Loader2 } from "lucide-react";
+import { Check } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 
@@ -15,9 +15,8 @@ import type { Dict } from "@/lib/i18n/dict";
 
 import { cn } from "@/lib/utils";
 
-import { TextHint } from "@/components/moderation/text-hint";
 
-import { LiveField } from "@/components/editor/live-field";
+import { PostDialog } from "@/components/feed/post-dialog";
 
 type G = Dict["groups"];
 type R = { ok?: boolean; error?: string; value?: number | boolean };
@@ -69,7 +68,7 @@ export function JoinButton({ groupId, joined, locale, G, className }: { groupId:
 }
 
 /** "Write something to the group" — only for members. */
-export function GroupComposer({ groupId, member, locale, G }: { groupId: string; member: boolean; locale: string; G: G }) {
+export function GroupComposer({ groupId, groupName, member, locale, G }: { groupId: string; groupName?: string; member: boolean; locale: string; G: G }) {
   const router = useRouter();
   const { user, status } = useAccount();
   const [body, setBody] = useState("");
@@ -96,27 +95,23 @@ export function GroupComposer({ groupId, member, locale, G }: { groupId: string;
     <div className="rounded-2xl border border-border bg-card p-3 shadow-soft sm:p-4">
       <div className="flex gap-3">
         {user ? <UserAvatar name={user.name} image={user.image ?? null} className="size-10 text-sm" /> : <span aria-hidden className="size-10 shrink-0 animate-pulse rounded-full bg-muted" />}
-        {open ? (
-          // The same live editor as questions and answers: headings, lists, quotes, links, code, tables and maths.
-          <LiveField post value={body} onChange={(v) => setBody(v.slice(0, 8000))} lang={locale === "en" ? "en" : "bn"} rows={4} images={false} placeholder={G.composer} className="min-w-0 flex-1" />
-        ) : (
-          <button type="button" onClick={() => setOpen(true)} className="min-h-10 flex-1 rounded-2xl bg-muted px-4 py-2.5 text-left text-[15px] text-muted-foreground transition hover:bg-foreground/[0.06]" data-group-composer>
-            {G.composer}
-          </button>
-        )}
+        <button type="button" onClick={() => setOpen(true)} className="min-h-10 flex-1 truncate rounded-full bg-muted px-4 py-2.5 text-left text-[15px] text-muted-foreground transition hover:bg-foreground/[0.06]" data-group-composer>
+          {body.trim() ? body : G.composer}
+        </button>
       </div>
-      {open && <TextHint text={body} surface="post" className="mt-2" />}
-      {open && (
-        <div className="mt-3 flex items-center justify-between gap-3 border-t border-border pt-3">
-          <label className="flex cursor-pointer items-center gap-2 text-sm font-medium">
-            <input type="checkbox" checked={anonymous} onChange={(e) => setAnonymous(e.target.checked)} className="size-4 accent-foreground" />
-            <EyeOff className="size-4" /> {G.anon}
-          </label>
-          <button type="button" onClick={submit} disabled={busy || body.trim().length < 2} className="inline-flex h-10 items-center gap-2 rounded-full bg-foreground px-5 text-sm font-semibold text-background disabled:opacity-50">
-            {busy && <Loader2 className="size-4 animate-spin" />} {G.post}
-          </button>
-        </div>
-      )}
+      <PostDialog
+        open={open}
+        onClose={() => setOpen(false)}
+        body={body}
+        setBody={setBody}
+        anonymous={anonymous}
+        setAnonymous={setAnonymous}
+        busy={busy}
+        onSubmit={submit}
+        locale={locale}
+        context={groupName}
+        L={{ title: G.createPost, close: G.close, placeholder: G.composer, post: G.post, anon: G.anon }}
+      />
     </div>
   );
 }
