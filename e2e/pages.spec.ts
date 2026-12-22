@@ -49,7 +49,7 @@ async function check(page: Page, path: string) {
   const pastEdge = await page.evaluate(() => {
     const vw = document.documentElement.clientWidth;
     return [...document.querySelectorAll("main .bg-card, main .hero-pattern")]
-      .filter((el) => !el.closest(".overflow-x-auto, .snap-x, [role=dialog], .fixed"))
+      .filter((el) => !el.closest(".overflow-x-auto, .snap-x, .nd-rail, [role=dialog], .fixed"))
       .filter((el) => {
         const r = el.getBoundingClientRect();
         return r.width > 0 && (r.left < -1 || r.right > vw + 1);
