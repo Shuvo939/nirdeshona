@@ -124,7 +124,8 @@ export function ResultsList({ items: initial, locale, labels: T }: { items: Resu
               return (
                 <Link key={r.id} href={href(locale, `/exams/attempt/${r.id}`)} title={`${r.title} · ${n(p)}%`} className="group flex h-full min-w-0 flex-1 flex-col items-center justify-end gap-1">
                   <span className="text-[10px] font-semibold tabular-nums text-muted-foreground group-hover:text-foreground">{n(p)}</span>
-                  <span className="w-full max-w-10 rounded-t-lg transition group-hover:opacity-80" style={{ height: `calc(${Math.max(4, p)}% * 0.8)`, background: tone(p).ring }} />
+                  {/* Neutral bars (dark when passed, light grey when not): the number above says the rest. */}
+                  <span className={cn("w-full max-w-10 rounded-t-lg transition group-hover:opacity-80", p >= 50 ? "bg-foreground/80" : "bg-foreground/20")} style={{ height: `calc(${Math.max(4, p)}% * 0.8)` }} />
                 </Link>
               );
             })}

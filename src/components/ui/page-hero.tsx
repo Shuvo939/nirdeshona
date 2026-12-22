@@ -20,7 +20,10 @@ export function Blueprint() {
   );
 }
 
-/** Light page header on every page: breadcrumb, eyebrow, title, intro, optional actions. */
+/**
+ * The page header on every page: breadcrumb, eyebrow, title, intro, optional actions. A plain white band
+ * over the grey canvas (LinkedIn / Facebook style) — no backdrop pattern, a bold title, a hairline under it.
+ */
 export function PageHero({
   title,
   text,
@@ -56,12 +59,11 @@ export function PageHero({
   compact?: boolean;
 }) {
   return (
-    <section className={cn("relative isolate overflow-hidden", className)}>
-      <Blueprint />
+    <section className={cn("relative isolate mb-2 border-b border-border bg-card sm:mb-4", className)}>
       <div
         className={cn(
           "relative mx-auto px-4 pt-4 sm:pt-8",
-          compact ? "pb-2 sm:pb-5" : "pb-5 sm:pb-9",
+          compact ? "pb-3 sm:pb-5" : "pb-5 sm:pb-7",
           narrow ? "max-w-3xl" : "max-w-6xl",
           innerClassName,
         )}
@@ -72,7 +74,7 @@ export function PageHero({
           <div className="min-w-0">
             {eyebrow && <div className="mb-2">{eyebrow}</div>}
             <div className="flex items-start justify-between gap-3">
-              <h1 lang={lang} className="min-w-0 max-w-4xl text-[1.45rem] leading-[1.35] text-brand-deep sm:text-[2.1rem]">
+              <h1 lang={lang} className="min-w-0 max-w-4xl text-[1.5rem] font-bold leading-[1.3] text-foreground sm:text-[2rem]">
                 {title}
                 {titleAfter}
               </h1>
@@ -101,7 +103,7 @@ export function HeroAction({ href, icon, label, primary }: { href: string; icon:
       aria-label={label}
       className={cn(
         "inline-flex h-10 min-w-10 items-center justify-center gap-1.5 rounded-full text-sm font-semibold transition sm:px-4",
-        primary ? "bg-primary text-primary-foreground hover:opacity-90" : "bg-card shadow-soft hover:bg-muted",
+        primary ? "bg-primary text-primary-foreground hover:opacity-90" : "border border-border bg-card hover:bg-muted",
       )}
     >
       {icon}
@@ -113,7 +115,7 @@ export function HeroAction({ href, icon, label, primary }: { href: string; icon:
 /** Small pill shown above a hero title. */
 export function Eyebrow({ children }: { children: ReactNode }) {
   return (
-    <span className="glass inline-flex items-center gap-1.5 rounded-full border border-primary/15 px-3 py-1 text-sm font-medium text-primary shadow-soft">
+    <span className="inline-flex items-center gap-1.5 rounded-full bg-muted px-3 py-1 text-sm font-medium text-foreground/80">
       {children}
     </span>
   );
@@ -130,9 +132,9 @@ export function HeroStats({
       {items.map((i) => (
         <span
           key={i.label}
-          className="inline-flex items-center gap-1.5 rounded-full border border-border bg-card/90 px-2.5 py-1 text-xs text-foreground/80 shadow-soft sm:text-sm"
+          className="inline-flex items-center gap-1.5 rounded-full bg-muted px-2.5 py-1 text-xs text-foreground/80 sm:text-sm"
         >
-          <span className="text-primary">{i.icon}</span> {i.label}
+          <span className="text-muted-foreground">{i.icon}</span> {i.label}
         </span>
       ))}
     </div>
