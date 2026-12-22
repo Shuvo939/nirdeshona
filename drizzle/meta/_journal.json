@@ -512,6 +512,13 @@
       "when": 1797901134903,
       "tag": "0072_romantic_speed_demon",
       "breakpoints": true
+    },
+    {
+      "idx": 73,
+      "version": "7",
+      "when": 1797945096125,
+      "tag": "0073_fair_wallop",
+      "breakpoints": true
     }
   ]
 }

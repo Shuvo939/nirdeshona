@@ -18,6 +18,7 @@ import { SaveOffline } from "@/components/offline/save-offline";
 import { RichMarkdown } from "@/components/content/rich-markdown";
 import { QuotePage, quoteMetadata } from "@/components/quotes/quote-page";
 import { Icon } from "@/components/ui/icon";
+import { FollowPerson } from "@/components/people/follow-person";
 import { UserAvatar } from "@/components/ui/user-avatar";
 import { Crumbs, Eyebrow } from "@/components/ui/page-hero";
 import { SideFrame } from "@/components/ui/side-frame";
@@ -421,6 +422,31 @@ export default async function ArticlePage({ params }: PageProps<"/[lang]/[sectio
             views={article.views}
           />
         </div>
+
+        {/* Medium-style: who wrote it, a follow button, and more of their writing — at the end, on every screen. */}
+        {article.authorId && authorName && authorHref && (
+          <section className="mt-6 border-t border-border pt-6 sm:pb-5">
+            <div className="flex items-start gap-4">
+              <Link href={authorHref} className="shrink-0">
+                <UserAvatar name={authorName} image={authorImage} className="size-14 text-lg" />
+              </Link>
+              <div className="min-w-0 flex-1">
+                <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">{t.people.writtenBy}</p>
+                <Link href={authorHref} className="text-lg font-bold hover:underline">
+                  {authorName}
+                </Link>
+                {authorBio && <p className="mt-1 line-clamp-3 text-sm leading-relaxed text-muted-foreground">{authorBio}</p>}
+                <FollowPerson className="mt-3" userId={article.authorId} locale={locale} loginHref={loginHref} labels={t.people} showCount />
+              </div>
+            </div>
+            {byAuthor.length > 0 && (
+              <div className="mt-5">
+                <h2 className="mb-1 text-sm font-semibold">{t.people.moreFrom.replace("{name}", authorName)}</h2>
+                {linkList(byAuthor, false)}
+              </div>
+            )}
+          </section>
+        )}
       </div>
 
       <AdSlot slot="article-end" className="mt-6" />

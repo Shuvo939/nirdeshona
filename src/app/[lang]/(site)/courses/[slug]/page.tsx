@@ -13,6 +13,7 @@ import { JsonLd } from "@/components/seo/json-ld";
 import { publicUrl } from "@/lib/storage/url";
 import { courseLd } from "@/lib/seo/json-ld";
 import { UserAvatar } from "@/components/ui/user-avatar";
+import { FollowPerson } from "@/components/people/follow-person";
 import { getSessionUser, roleAtLeast } from "@/lib/auth/session";
 import { completedLessonIds, courseNumbers, getCourse, getCurriculum, getEnrollment, instructorStats, isWishlisted, listReviews } from "@/lib/courses";
 import { formatNumber, isLocale, type Locale } from "@/lib/i18n/config";
@@ -314,12 +315,15 @@ export default async function CoursePage({ params }: PageProps<"/[lang]/courses/
                 </div>
               </div>
               {teacher.bio && <p className="mt-4 whitespace-pre-line text-[0.95rem] leading-relaxed text-foreground/85">{teacher.bio}</p>}
-              <Link
-                href={profileHref(locale, { id: course.instructorId, username: row.instructorUsername })}
-                className="mt-4 inline-flex min-h-10 items-center rounded-full border border-border px-4 text-sm font-semibold hover:bg-muted"
-              >
-                {t.courses.instructorProfile}
-              </Link>
+              <div className="mt-4 flex flex-wrap items-center gap-2">
+                <FollowPerson userId={course.instructorId} locale={locale} loginHref={href(locale, `/login?next=${encodeURIComponent(self)}`)} labels={t.people} />
+                <Link
+                  href={profileHref(locale, { id: course.instructorId, username: row.instructorUsername })}
+                  className="inline-flex min-h-10 items-center rounded-full border border-border px-4 text-sm font-semibold hover:bg-muted"
+                >
+                  {t.courses.instructorProfile}
+                </Link>
+              </div>
             </section>
           )}
 

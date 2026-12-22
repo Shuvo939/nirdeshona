@@ -25,14 +25,14 @@ function later(fn: () => Promise<unknown>) {
  * Best-effort: a failed notification never breaks the action that caused it.
  * Follows the person's preferences (lib/notifications): the bell, an e-mail, both or neither.
  * The bell updates live in open tabs; when no tab is open, a browser push goes out instead.
- * Messages never e-mail (push and the bell are enough, and cost nothing).
+ * Messages never e-mail (push and the bell are enough, and cost nothing); `email: false` does the same for others.
  * `href` is locale-free ("/messages/…"): the bell and the e-mail add the language.
  * E-mails are English only: `email` carries the English title (and body) when `title` is Bengali.
  */
 export async function notify(
   userId: string,
   n: { kind: NotificationKind; title: string; body?: string | null; href?: string | null; email?: { title: string; body?: string | null } },
-  opts: { push?: boolean } = {},
+  opts: { push?: boolean; email?: boolean } = {},
 ) {
   try {
     const prefs = await getPrefs(userId).catch(() => resolvePrefs(null));
@@ -46,7 +46,7 @@ export async function notify(
       const tabs = await addUnread(userId, 1, { title: n.title, body: n.body ?? null, href: n.href ?? null });
       if (opts.push !== false && !tabs) later(() => sendPush(userId, { title: n.title, body: n.body, url: n.href ?? "/", tag: n.kind }));
     }
-    if (n.kind === "message") return;
+    if (n.kind === "message" || opts.email === false) return;
     await emailNotification(userId, prefs, { ...n, id }).catch((err: unknown) => console.warn("[notify:email]", err instanceof Error ? err.message : err));
   } catch (err) {
     console.warn("[notify]", err instanceof Error ? err.message : err);
