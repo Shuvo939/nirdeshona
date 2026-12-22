@@ -48,7 +48,8 @@ import { QUICK_SYMBOLS } from "@/lib/math/templates";
 import { uploadFile } from "@/lib/upload-client";
 import { cn } from "@/lib/utils";
 
-import { GapNode, MathBlock, MathInline, QuestionMathInline, questionExtensions } from "./extensions";
+import { fitPastedTables, GapNode, MathBlock, MathInline, QuestionMathInline, questionExtensions } from "./extensions";
+import { tidyMarkdown } from "@/lib/content/tidy-md";
 
 const EquationDialog = dynamic(() => import("./equation-dialog").then((m) => m.EquationDialog), { ssr: false });
 
@@ -58,13 +59,13 @@ const T = {
     heading: "শিরোনাম", style: "লেখার ধরন", lists: "তালিকা", task: "চেকলিস্ট", quote: "উক্তি", code: "কোড", codeBlock: "কোড ব্লক", rule: "বিভাজক রেখা", link: "লিংক", urlPh: "লিংক পেস্ট করুন বা লিখুন", apply: "বসান", clear: "ফরম্যাট মুছুন",
     eq: "সমীকরণ", chem: "রসায়ন", sym: "প্রতীক", bold: "গাঢ়", italic: "বাঁকা", strike: "কেটে দেওয়া", color: "রং", none: "কোনোটি না", text: "সাধারণ লেখা", h2: "শিরোনাম", h3: "উপশিরোনাম",
     bullet: "বুলেট তালিকা", ordered: "নম্বর তালিকা", table: "টেবিল", image: "ছবি", undo: "আগের অবস্থা", redo: "আবার করুন", full: "বড় করে", small: "ছোট করুন",
-    uploading: "ছবি যাচ্ছে…", failed: "ছবি যায়নি", rowAbove: "উপরে সারি", rowBelow: "নিচে সারি", colLeft: "বাঁয়ে কলাম", colRight: "ডানে কলাম", delRow: "সারি মুছুন", delCol: "কলাম মুছুন", delTable: "টেবিল মুছুন", header: "শিরোনাম সারি",
+    uploading: "ছবি যাচ্ছে…", failed: "ছবি যায়নি, আবার চেষ্টা করুন", badType: "JPG, PNG বা WebP ছবি দিন", tooLarge: "ছবিটা ৫ MB-এর বেশি", rowAbove: "উপরে সারি", rowBelow: "নিচে সারি", colLeft: "বাঁয়ে কলাম", colRight: "ডানে কলাম", delRow: "সারি মুছুন", delCol: "কলাম মুছুন", delTable: "টেবিল মুছুন", header: "শিরোনাম সারি",
   },
   en: {
     heading: "Heading", style: "Text style", lists: "Lists", task: "Checklist", quote: "Quote", code: "Code", codeBlock: "Code block", rule: "Divider", link: "Link", urlPh: "Paste or type a link", apply: "Apply", clear: "Clear formatting",
     eq: "Equation", chem: "Chemistry", sym: "Symbols", bold: "Bold", italic: "Italic", strike: "Strikethrough", color: "Colour", none: "None", text: "Text", h2: "Heading", h3: "Subheading",
     bullet: "Bulleted list", ordered: "Numbered list", table: "Table", image: "Image", undo: "Undo", redo: "Redo", full: "Full screen", small: "Exit full screen",
-    uploading: "Uploading…", failed: "Upload failed", rowAbove: "Row above", rowBelow: "Row below", colLeft: "Column left", colRight: "Column right", delRow: "Delete row", delCol: "Delete column", delTable: "Delete table", header: "Header row",
+    uploading: "Uploading…", failed: "Upload failed, try again", badType: "Use a JPG, PNG or WebP picture", tooLarge: "The picture is over 5 MB", rowAbove: "Row above", rowBelow: "Row below", colLeft: "Column left", colRight: "Column right", delRow: "Delete row", delCol: "Delete column", delTable: "Delete table", header: "Header row",
   },
 };
 
@@ -208,6 +209,7 @@ export function LiveField({
         spellcheck: "true",
         ...(invalid ? { "aria-invalid": "true" } : {}),
       },
+      transformPastedHTML: fitPastedTables,
       handleKeyDown: (_v, e) => compact && e.key === "Enter",
       handleClickOn: (_v, _pos, node) => {
         if (node.type.name === GapNode.name) {
@@ -218,7 +220,7 @@ export function LiveField({
       },
     },
     onUpdate: ({ editor: e }) => {
-      const v = compact ? docToLine(e) : cleanMd(e.getMarkdown());
+      const v = compact ? docToLine(e) : cleanMd(tidyMarkdown(e.getMarkdown()));
       last.current = v;
       onChangeRef.current(v);
     },
@@ -296,12 +298,15 @@ export function LiveField({
     if (!f || !editor) return;
     setBusy(t.uploading);
     try {
+      // Camera photos (HEIC on an iPhone too) become WebP in the browser; GIF and SVG can't be used.
+      if (!f.type.startsWith("image/") || f.type === "image/gif" || f.type === "image/svg+xml") throw new Error("type_not_allowed");
       const up = await uploadFile(f, folder);
-      editor.chain().focus().insertContent({ type: "image", attrs: { src: up.key, alt: f.name.replace(/\.[a-z0-9]+$/i, "") } }).run();
+      editor.chain().focus().insertContent({ type: "image", attrs: { src: up.key, alt: "" } }).run();
       setBusy(null);
-    } catch {
-      setBusy(t.failed);
-      setTimeout(() => setBusy(null), 2500);
+    } catch (err) {
+      const code = err instanceof Error ? err.message : "";
+      setBusy(/type/.test(code) ? t.badType : /large/.test(code) ? t.tooLarge : t.failed);
+      setTimeout(() => setBusy(null), 4000);
     }
   };
   const c = () => editor!.chain().focus();
@@ -379,20 +384,19 @@ export function LiveField({
         )}
         {/* Inside a table: rows and columns, one tap each. */}
         {!compact && st?.table && (
-          <div className="no-scrollbar flex items-center gap-1 overflow-x-auto border-b border-border/60 bg-card/60 px-1.5 py-1 text-xs font-semibold">
+          <div className="flex flex-wrap items-center gap-1 border-b border-border/60 bg-card/60 px-1.5 py-1 text-xs font-semibold">
             {(
               [
                 [t.rowAbove, Rows3, () => c().addRowBefore().run()],
                 [t.rowBelow, Rows3, () => c().addRowAfter().run()],
                 [t.colLeft, Columns3, () => c().addColumnBefore().run()],
                 [t.colRight, Columns3, () => c().addColumnAfter().run()],
-                [t.header, Rows3, () => c().toggleHeaderRow().run()],
                 [t.delRow, Trash2, () => c().deleteRow().run()],
                 [t.delCol, Trash2, () => c().deleteColumn().run()],
                 [t.delTable, Trash2, () => c().deleteTable().run()],
               ] as const
             ).map(([label, Icon, run], i) => (
-              <button key={label} type="button" onMouseDown={keep} onClick={run} className={cn("inline-flex h-8 shrink-0 items-center gap-1 rounded-full px-2.5 hover:bg-muted", i >= 5 && "text-danger")}>
+              <button key={label} type="button" onMouseDown={keep} onClick={run} className={cn("inline-flex h-8 shrink-0 items-center gap-1 rounded-full px-2.5 hover:bg-muted", i >= 4 && "text-danger")}>
                 <Icon className="size-3.5" /> {label}
               </button>
             ))}
@@ -432,7 +436,7 @@ export function LiveField({
         </div>
       </div>
       {busy && <p className="px-1 text-xs text-muted-foreground">{busy}</p>}
-      {images && !compact && <input ref={file} type="file" accept="image/png,image/jpeg,image/webp" hidden onChange={(e) => pickImage(e.target.files?.[0])} />}
+      {images && !compact && <input ref={file} type="file" accept="image/*" hidden onChange={(e) => pickImage(e.target.files?.[0])} />}
       {eq && <EquationDialog lang={lang} initial={eq.tex || undefined} display={eq.display} chemistry={eq.chem} onInsert={insertEq} onClose={() => setEq(null)} />}
     </div>
   );

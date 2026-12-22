@@ -1,11 +1,14 @@
-import { Mark, mergeAttributes, Node, type AnyExtension } from "@tiptap/core";
+import { Extension, Mark, mergeAttributes, Node, type AnyExtension } from "@tiptap/core";
 import { Image } from "@tiptap/extension-image";
 import { TaskItem, TaskList } from "@tiptap/extension-list";
-import { TableKit } from "@tiptap/extension-table";
+import { Table, TableCell, TableHeader, TableKit } from "@tiptap/extension-table";
+import { Plugin } from "@tiptap/pm/state";
 import { StarterKit } from "@tiptap/starter-kit";
 
 import { colorClass, HIGHLIGHTS, TEXT_COLORS } from "@/lib/content/colors";
 import { publicUrl } from "@/lib/storage/url";
+
+export { tidyMarkdown } from "@/lib/content/tidy-md";
 
 /*
  * Editor schema shared by the rich editor and its tests. Everything here round-trips to the
@@ -184,6 +187,90 @@ export const R2Image = Image.extend({
   },
 }).configure({ allowBase64: false });
 
+/*
+ * Tables are GFM: one line per row. So a cell holds text (any number of lines and paragraphs, which
+ * are written as `<br>`) and pictures, never lists, headings, code or display maths, which a
+ * one-line row can't hold. Pasted tables (Word, Sheets) are fitted into that when they arrive.
+ */
+const CELL = "(paragraph | image)+";
+export const NdTableCell = TableCell.extend({ content: CELL });
+
+/**
+ * Pasted HTML (Word, Google Docs, Sheets, web pages): what a table cell can't hold is turned into
+ * lines inside the cell instead of being pushed out of the table — list items become "• …" or
+ * "1. …" lines, headings and code become plain lines. Browser only (DOMParser).
+ */
+export function fitPastedTables(html: string): string {
+  if (!/<t[dh][\s>]/i.test(html) || typeof DOMParser === "undefined") return html;
+  const doc = new DOMParser().parseFromString(html, "text/html");
+  for (const cell of Array.from(doc.querySelectorAll("td, th"))) {
+    for (const list of Array.from(cell.querySelectorAll("ul, ol")).reverse()) {
+      const ordered = list.tagName === "OL";
+      const lines = Array.from(list.children).filter((c) => c.tagName === "LI").map((li, i) => {
+        const p = doc.createElement("p");
+        p.textContent = `${ordered ? `${i + 1}.` : "•"} ${li.textContent?.trim() ?? ""}`;
+        return p;
+      });
+      list.replaceWith(...lines);
+    }
+    for (const el of Array.from(cell.querySelectorAll("h1, h2, h3, h4, h5, h6, pre, blockquote"))) {
+      const p = doc.createElement("p");
+      p.innerHTML = el.tagName === "PRE" ? (el.textContent ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/\n/g, "<br>") : el.innerHTML;
+      el.replaceWith(p);
+    }
+  }
+  return doc.body.innerHTML;
+}
+
+/**
+ * A GFM table always has a header row. Tables pasted from Google Sheets or Excel come without one
+ * (all plain cells), which would show an empty first row on the page: their first row becomes it.
+ */
+export const NdTable = Table.extend({
+  addProseMirrorPlugins() {
+    return [
+      ...(this.parent?.() ?? []),
+      new Plugin({
+        appendTransaction: (trs, _old, state) => {
+          if (!trs.some((tr) => tr.docChanged)) return null;
+          const header = state.schema.nodes.tableHeader;
+          let tr: ReturnType<typeof state.tr.setNodeMarkup> | null = null;
+          state.doc.descendants((node, pos) => {
+            if (node.type.name !== "table") return true;
+            const first = node.firstChild;
+            if (first && first.childCount && !first.content.content.some((c) => c.type === header)) {
+              let at = pos + 2; // inside the table, inside its first row
+              first.forEach((cell) => {
+                tr = (tr ?? state.tr).setNodeMarkup(at, header, cell.attrs);
+                at += cell.nodeSize;
+              });
+            }
+            return false;
+          });
+          return tr;
+        },
+      }),
+    ];
+  },
+}).configure({ resizable: false });
+export const NdTableHeader = TableHeader.extend({ content: CELL });
+
+/** `<br>` (the line break of a table cell, and of older content) is a line break, not text. */
+export const HtmlBreak = Extension.create({
+  name: "htmlBreak",
+  markdownTokenName: "ndBr",
+  markdownTokenizer: {
+    name: "ndBr",
+    level: "inline",
+    start: (src: string) => src.search(/<br\s*\/?>/i),
+    tokenize(src: string) {
+      const m = src.match(/^<br\s*\/?>/i);
+      return m ? { type: "ndBr", raw: m[0] } : undefined;
+    },
+  },
+  parseMarkdown: () => ({ type: "hardBreak" }),
+});
+
 export function editorExtensions(): AnyExtension[] {
   return [
     StarterKit.configure({
@@ -193,7 +280,11 @@ export function editorExtensions(): AnyExtension[] {
     }),
     TaskList,
     TaskItem.configure({ nested: true }),
-    TableKit.configure({ table: { resizable: false } }),
+    TableKit.configure({ table: false, tableCell: false, tableHeader: false }),
+    NdTable,
+    NdTableCell,
+    NdTableHeader,
+    HtmlBreak,
     R2Image,
     ExerciseEmbed,
     QuizEmbed,

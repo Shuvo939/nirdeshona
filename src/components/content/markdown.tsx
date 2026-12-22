@@ -10,6 +10,7 @@ import { ExerciseEmbed } from "@/components/exercises/embed";
 import type { ExerciseLabels } from "@/components/exercises/types";
 import { colorClass, parseColorHref } from "@/lib/content/colors";
 import { remarkGaps } from "@/lib/content/remark-gaps";
+import { remarkBr, tidyMarkdown } from "@/lib/content/tidy-md";
 import { slugger } from "@/lib/content/toc";
 import { EMBED_LINE } from "@/lib/exercises/embed";
 import type { ExercisePayload, Kind } from "@/lib/exercises/model";
@@ -113,8 +114,8 @@ export function Markdown({ children, className, embeds, math = false }: { childr
 
   return (
     <div className={className}>
-      <ReactMarkdown remarkPlugins={[remarkGfm, [remarkMath, { singleDollarTextMath: math }], remarkGaps]} components={components} urlTransform={keepTints}>
-        {children}
+      <ReactMarkdown remarkPlugins={[remarkGfm, [remarkMath, { singleDollarTextMath: math }], remarkGaps, remarkBr]} components={components} urlTransform={keepTints}>
+        {typeof children === "string" ? tidyMarkdown(children) : children}
       </ReactMarkdown>
     </div>
   );
