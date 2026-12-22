@@ -191,7 +191,6 @@ export async function BlogHome({
         initial={community ? mixedFirst.slice(0, 10) : first.slice(0, 10).map((p) => toFeedPost(p, locale))}
         initialMore={community ? mixedFirst.length > 10 : first.length > 10}
         mix={community}
-        story={!community}
         threadLabels={threadLabels}
         topics={topics}
         {...feedLabels(t)}

@@ -300,14 +300,12 @@ export function BlogFeed({
       aria-selected={sort === s}
       onClick={() => choose({ sort: s })}
       className={cn(
-        story
-          ? // Medium-style: plain words, the chosen one underlined.
-            "-mb-px inline-flex h-11 items-center border-b-2 px-1 text-[15px] font-semibold transition"
-          : "inline-flex h-9 items-center gap-1.5 rounded-full px-3.5 text-sm font-semibold transition sm:px-4",
-        story ? (sort === s ? "border-foreground text-foreground" : "border-transparent text-muted-foreground hover:text-foreground") : sort === s ? "bg-card text-foreground shadow-soft" : "text-muted-foreground hover:text-foreground",
+        // Plain words with the chosen one underlined (LinkedIn / Medium), on the blog and the community alike.
+        "-mb-px inline-flex h-11 items-center gap-1.5 border-b-2 px-1 text-[15px] font-semibold transition",
+        sort === s ? "border-foreground text-foreground" : "border-transparent text-muted-foreground hover:text-foreground",
       )}
     >
-      {!story && <Icon className="size-4" />} {label}
+      <Icon className="size-4" /> {label}
     </button>
   );
   const chip = (slug: string | null, name: string) => (
@@ -330,7 +328,7 @@ export function BlogFeed({
       {top}
       {!author && (
       <div className="flex flex-col gap-3">
-        <div role="tablist" className={cn(story ? "flex gap-6 border-b border-border" : "inline-flex w-fit gap-1 rounded-full bg-foreground/[0.05] p-1")}>
+        <div role="tablist" className="flex gap-5 border-b border-border">
           {tab("foryou", Wand2, labels.forYou)}
           {tab("latest", Sparkles, labels.latest)}
           {tab("popular", Flame, labels.popular)}
