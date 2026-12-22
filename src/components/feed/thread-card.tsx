@@ -37,6 +37,8 @@ import Link from "@/components/ui/link";
 import { follow, useFollowing } from "@/components/people/following-store";
 import { postLikers } from "@/app/actions/people";
 import { Overlay } from "@/components/ui/sheet";
+import { PostReactions, type PostReactionLabels } from "@/components/community/post-reactions";
+import { REACTIONS } from "@/lib/community/reaction-kinds";
 import { UserAvatar } from "@/components/ui/user-avatar";
 import { track } from "@/lib/attention";
 import { softBreaks } from "@/lib/content/soft-breaks";
@@ -49,6 +51,7 @@ import { queueView } from "@/lib/view-client";
 /** A post or question as a card (lib/feed/card.ts). */
 export type FeedThreadView = CardThread;
 export type ThreadCardLabels = Dict["feed"]["card"];
+const ZERO = Object.fromEntries(REACTIONS.map((r) => [r, 0])) as Record<(typeof REACTIONS)[number], number>;
 type R = { ok?: boolean; error?: string; value?: number | boolean };
 
 export const threadHref = (locale: Locale, t: Pick<CardThread, "kind" | "id" | "group">) => href(locale, threadPath(t));
@@ -474,6 +477,27 @@ export function ThreadCard({
         </div>
       )}
 
+      {t.kind === "post" && community ? (
+        // Posts (feed, groups, profiles): the blog's reaction bar — six reactions on a long press or
+        // hover, who reacted, comment, share, save — so every post looks and works the same.
+        <div className="px-4">
+          <PostReactions
+            thread
+            articleId={t.id}
+            initial={{ counts: { ...ZERO, like: Math.max(0, like.n) }, mine: like.on ? "like" : null }}
+            commentTotal={t.comments}
+            locale={locale}
+            loginHref={href(locale, "/login")}
+            labels={{ ...(community as unknown as PostReactionLabels), save: L.save, saved: L.saved, views: L.views, ownReact: L.likeOwn }}
+            shareUrl={link}
+            lazy
+            withSave
+            onComment={() => setComments((v) => !v)}
+            views={t.views}
+          />
+        </div>
+      ) : (
+        <>
       {counts && (
         <div className="flex items-center justify-between gap-3 px-4 pb-2 text-[13px] text-muted-foreground">
           <span className="inline-flex items-center gap-1.5">
@@ -536,6 +560,8 @@ export function ThreadCard({
           <Bookmark className="size-5" fill={saved ? "currentColor" : "none"} /> <span className="hidden min-[400px]:inline">{saved ? L.saved : L.save}</span>
         </button>
       </div>
+        </>
+      )}
 
       {comments && community && t.kind === "post" && (
         <div className="border-t border-border px-4 pb-4 pt-2">

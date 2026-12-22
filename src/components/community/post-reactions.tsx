@@ -6,6 +6,7 @@ import { useEffect, useRef, useState } from "react";
 import { useAccount } from "@/components/account/account-provider";
 
 import { bookmark, react } from "@/app/actions/community";
+import { reactThread, threadCommunity, toggleThreadSave } from "@/app/actions/forum";
 import { REACTIONS, REACTION_TEXT, topReactions, type Reaction } from "@/lib/community/reaction-kinds";
 import { formatNumber, type Locale } from "@/lib/i18n/config";
 import { cn } from "@/lib/utils";
@@ -33,7 +34,21 @@ export type PostReactionLabels = ReactorLabels & {
   saved?: string;
   /** "views", for screen readers next to the view count. */
   views?: string;
+  /** Said when someone reacts to their own question. */
+  ownReact?: string;
 };
+
+/** One request per post for its live reactions, saved state and comment count (like loadCommunity). */
+const threadMemo = new Map<string, Promise<{ total: number; reactions: { counts: Counts; mine: Reaction | null; saved: boolean } } | null>>();
+function loadThread(id: string, fresh = false) {
+  if (fresh) threadMemo.delete(id);
+  let p = threadMemo.get(id);
+  if (!p) {
+    p = threadCommunity(id).catch(() => null);
+    threadMemo.set(id, p);
+  }
+  return p;
+}
 
 /** 1.2K / ১.২K style for the view count; small numbers stay whole. */
 function compact(v: number, locale: Locale): string {
@@ -61,7 +76,10 @@ export function PostReactions({
   onSave,
   withSave,
   views,
+  thread = false,
 }: {
+  /** A community post or question (forum_votes) instead of a blog post: same bar, same reactions. */
+  thread?: boolean;
   /** Show the Save button without a callback (server pages can't pass functions). */
   withSave?: boolean;
   /** View count, shown at the right end of the bar. */
@@ -104,7 +122,7 @@ export function PostReactions({
     if (status !== "ready") return;
     let alive = true;
     const go = () =>
-      loadCommunity(articleId).then((d) => {
+      (thread ? loadThread(articleId) : loadCommunity(articleId)).then((d) => {
         if (!alive || !d) return;
         setCounts(d.reactions.counts);
         setMine(d.reactions.mine);
@@ -129,7 +147,7 @@ export function PostReactions({
       alive = false;
       io.disconnect();
     };
-  }, [articleId, status, user, lazy]);
+  }, [articleId, status, user, lazy, thread]);
 
   // A comment posted below updates the count here.
   useEffect(() => {
@@ -156,15 +174,21 @@ export function PostReactions({
   async function flush() {
     busy.current = true;
     const target = wanted.current ?? null;
-    const res = await react(articleId, target).catch(() => ({ error: "network" }) as const);
+    const res = await (thread ? reactThread(articleId, target) : react(articleId, target)).catch(() => ({ error: "network" }) as const);
     busy.current = false;
     if (wanted.current !== target) return void flush();
     wanted.current = undefined;
     if ("summary" in res && res.summary) {
       setCounts(res.summary.counts);
       setMine(res.summary.mine);
-      loadCommunity(articleId, true);
+      if (thread) loadThread(articleId, true);
+      else loadCommunity(articleId, true);
     } else if (res.error === "unauthorized") openLogin(loginHref);
+    else if (res.error === "own") {
+      setCounts(initial.counts);
+      setMine(null);
+      toast(labels.ownReact ?? labels.loadError);
+    }
     else toast(labels.loadError);
   }
 
@@ -197,7 +221,11 @@ export function PostReactions({
   async function toggleSave() {
     if (status === "ready" && !user) return openLogin(loginHref);
     setSaved((v) => !v);
-    const res = await bookmark(articleId).catch(() => ({ error: "network" }) as { error?: string; saved?: boolean });
+    const res = thread
+      ? await toggleThreadSave(articleId, locale)
+          .then((r) => ("error" in r ? { error: r.error } : { saved: !!r.value }))
+          .catch(() => ({ error: "network" }) as { error?: string; saved?: boolean })
+      : await bookmark(articleId).catch(() => ({ error: "network" }) as { error?: string; saved?: boolean });
     if (res.error === "unauthorized") return openLogin(loginHref);
     if (typeof res.saved !== "boolean") {
       setSaved((v) => !v);
@@ -206,7 +234,8 @@ export function PostReactions({
     setSaved(res.saved);
     toast(res.saved ? (labels.saved ?? "") : (labels.save ?? ""));
     if (res.saved) onSave?.();
-    loadCommunity(articleId, true);
+    if (thread) loadThread(articleId, true);
+    else loadCommunity(articleId, true);
   }
 
   async function share() {
@@ -341,7 +370,7 @@ export function PostReactions({
       <ReactorsSheet
         open={sheet}
         onClose={() => setSheet(false)}
-        url={`/api/reactions?target=article&id=${articleId}`}
+        url={`/api/reactions?target=${thread ? "thread" : "article"}&id=${articleId}`}
         counts={counts}
         locale={locale}
         labels={labels}
