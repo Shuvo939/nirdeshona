@@ -29,7 +29,7 @@ export function TutorFrame({ locale, active, left, right, children }: { locale: 
   return (
     <div
       className={cn(
-        "feed-canvas mx-auto grid max-w-7xl items-start gap-6 px-4 pb-6 pt-4 sm:pt-6 md:pb-10 lg:grid-cols-[15.5rem_minmax(0,1fr)]",
+        "feed-canvas mx-auto grid max-w-7xl items-start gap-6 px-4 pb-6 pt-0 sm:pt-6 md:pb-10 lg:grid-cols-[15.5rem_minmax(0,1fr)]",
         right && "xl:grid-cols-[15.5rem_minmax(0,1fr)_19rem]",
       )}
     >
