@@ -1,5 +1,6 @@
 "use client";
 
+import { HEADER_BTN, HEADER_ICON } from "@/components/layout/header-btn";
 import { ArrowRight, BookOpen, ClipboardCheck, Clock, Compass, CornerDownLeft, FileText, FolderOpen, GraduationCap, Hash, LifeBuoy, Loader2, Megaphone, MessageCircleQuestion, MessageSquareText, NotebookPen, Search, UserRound, UserRoundSearch, UsersRound, X } from "lucide-react";
 import Link from "@/components/ui/link";
 import { useRouter } from "next/navigation";
@@ -398,11 +399,11 @@ export function SearchButton({
       aria-label={label}
       title={`${label} (Ctrl K)`}
       className={cn(
-        "grid size-9 place-items-center rounded-xl sm:size-10 text-foreground/75 transition hover:bg-muted hover:text-primary",
+        HEADER_BTN,
         className,
       )}
     >
-      <Search className="size-[1.15rem]" />
+      <Search className={HEADER_ICON} />
     </button>
   );
 }

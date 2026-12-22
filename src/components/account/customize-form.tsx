@@ -1,6 +1,6 @@
 "use client";
 
-import { Check, House, MessageCircle, Monitor, Moon, RotateCcw, Sun, UserRoundPen } from "lucide-react";
+import { Check, House, CircleUserRound, Monitor, Moon, RotateCcw, Sun, UserRoundPen } from "lucide-react";
 import { useState, type ReactNode } from "react";
 
 import { resetPrefs } from "@/app/actions/prefs";
@@ -129,7 +129,7 @@ export function CustomizeForm({
               </button>
             );
           })}
-          <PreviewTab icon={<MessageCircle className="size-5" />} label={labels.messages} fixed />
+          <PreviewTab icon={<CircleUserRound className="size-5" />} label={labels.messages} fixed />
         </div>
         <p className="mb-2 text-center text-xs font-semibold text-muted-foreground">{t.tabSlot.replace("{n}", nf(slot + 1))}</p>
         <div className="grid grid-cols-4 gap-1.5 sm:grid-cols-7">

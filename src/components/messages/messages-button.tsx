@@ -1,5 +1,6 @@
 "use client";
 
+import { HEADER_BTN, HEADER_ICON } from "@/components/layout/header-btn";
 import { MessageCircle } from "lucide-react";
 import { usePathname } from "next/navigation";
 
@@ -30,13 +31,13 @@ export function MessagesButton({ locale, label }: { locale: Locale; label: strin
   const chat = useChat();
   const active = usePathname()?.startsWith(`/${locale}/messages`) || chat?.listOpen;
   const cls = cn(
-    "relative hidden size-9 place-items-center rounded-xl text-foreground/75 transition hover:bg-muted hover:text-primary sm:size-10 md:grid",
-    active && "bg-muted text-foreground",
+    HEADER_BTN,
+    active && "bg-foreground/[0.14]",
   );
   const body = (
     <>
-      <MessageCircle className="size-[1.15rem]" />
-      <Badge n={dm} locale={locale} className="right-1 top-1" />
+      <MessageCircle className={HEADER_ICON} />
+      <Badge n={dm} locale={locale} className="-right-0.5 -top-0.5 ring-2 ring-background" />
     </>
   );
   const aria = dm ? `${label} (${dm})` : label;

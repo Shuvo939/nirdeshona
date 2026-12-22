@@ -14,13 +14,12 @@ import {
   School,
   Shuffle,
   Trophy,
-  UserRoundSearch,
-  Users,
   UsersRound,
   Wrench,
   type LucideIcon,
 } from "lucide-react";
 
+import { CommunityIcon, TutorIcon } from "@/components/icons/nd-icons";
 import Link from "@/components/ui/link";
 import type { Locale } from "@/lib/i18n/config";
 import type { Dict } from "@/lib/i18n/dict";
@@ -39,8 +38,8 @@ export function ExploreGrid({ locale, t, className }: { locale: Locale; t: Dict;
     { to: "/study", icon: School, label: I.study, tint: "tint-blue" },
     { to: "/exams", icon: ClipboardCheck, label: I.exams, tint: "tint-violet" },
     { to: "/courses", icon: GraduationCap, label: I.courses, tint: "tint-green" },
-    { to: "/community", icon: Users, label: I.feed, tint: "tint-rose" },
-    { to: "/tutors", icon: UserRoundSearch, label: I.tutors, tint: "tint-teal" },
+    { to: "/community", icon: CommunityIcon, label: I.feed, tint: "tint-rose" },
+    { to: "/tutors", icon: TutorIcon, label: I.tutors, tint: "tint-teal" },
     { to: "/blog", icon: Newspaper, label: I.blog, tint: "tint-amber" },
     { to: "/exams/practice", icon: Shuffle, label: I.practice, tint: "tint-violet" },
     { to: "/dashboard/review", icon: Repeat, label: I.review, tint: "tint-blue" },

@@ -1,4 +1,5 @@
-import { Bookmark, ClipboardCheck, GraduationCap, LayoutDashboard, School, Trophy, UserRoundSearch } from "lucide-react";
+import { Bookmark, ClipboardCheck, GraduationCap, LayoutDashboard, School, Trophy } from "lucide-react";
+import { TutorIcon } from "@/components/icons/nd-icons";
 import type { ReactNode } from "react";
 
 import Link from "@/components/ui/link";
@@ -52,7 +53,7 @@ export function CommunityFrame({ locale, left, right, children, className }: { l
             <School className="size-4" /> {t.study.hub.title}
           </Link>
           <Link href={href(locale, "/tutors")} className={quiet}>
-            <UserRoundSearch className="size-4" /> {t.custom.items.tutors}
+            <TutorIcon className="size-4" /> {t.custom.items.tutors}
           </Link>
           <Link href={href(locale, "/leaderboard")} className={quiet}>
             <Trophy className="size-4" /> {S.leaderboard}

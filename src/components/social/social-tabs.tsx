@@ -1,14 +1,15 @@
 "use client";
 
-import { BookOpenText, Home, MessageCircleQuestion, PenLine, UsersRound } from "lucide-react";
+import { BookOpenText, type LucideIcon, MessageCircleQuestion, PenLine } from "lucide-react";
 import { usePathname } from "next/navigation";
 
+import { CommunityIcon, FeedIcon } from "@/components/icons/nd-icons";
 import Link from "@/components/ui/link";
 import { cn, href } from "@/lib/utils";
 
 import { SOCIAL_TABS, stripLocale, type SocialTabKey } from "./nav";
 
-export const TAB_ICONS: Record<SocialTabKey, typeof Home> = { feed: Home, qa: MessageCircleQuestion, groups: UsersRound, blog: BookOpenText };
+export const TAB_ICONS: Record<SocialTabKey, LucideIcon> = { feed: FeedIcon, qa: MessageCircleQuestion, groups: CommunityIcon, blog: BookOpenText };
 
 type Labels = Record<SocialTabKey, string>;
 

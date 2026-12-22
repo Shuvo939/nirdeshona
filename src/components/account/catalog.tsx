@@ -13,12 +13,11 @@ import {
   Repeat,
   Shuffle,
   Trophy,
-  UserRoundSearch,
-  Users,
   Wrench,
   type LucideIcon,
 } from "lucide-react";
 
+import { CommunityIcon, TutorIcon } from "@/components/icons/nd-icons";
 import type { ShortcutKey, TabKey } from "@/lib/prefs/defs";
 
 /*
@@ -36,7 +35,7 @@ export const TAB_DEST: Record<TabKey, Dest> = {
   blog: { to: "/blog", icon: Newspaper, match: starts("/blog") },
   exams: { to: "/exams", icon: ClipboardCheck, match: (p) => p.startsWith("/exams") && !p.startsWith("/exams/practice") },
   review: { to: "/dashboard/review", icon: Repeat, match: starts("/dashboard/review", "/study") },
-  feed: { to: "/community", icon: Users, match: (p) => p === "/community" || (p.startsWith("/community/") && !p.startsWith("/community/questions")) },
+  feed: { to: "/community", icon: CommunityIcon, match: (p) => p === "/community" || (p.startsWith("/community/") && !p.startsWith("/community/questions")) },
   courses: { to: "/courses", icon: GraduationCap, match: starts("/courses", "/dashboard/courses") },
   practice: { to: "/exams/practice", icon: Shuffle, match: starts("/exams/practice") },
   results: { to: "/dashboard/results", icon: ChartNoAxesColumn, match: starts("/dashboard/results") },
@@ -44,7 +43,7 @@ export const TAB_DEST: Record<TabKey, Dest> = {
   notes: { to: "/dashboard/notes", icon: NotebookPen, match: starts("/dashboard/notes") },
   leaderboard: { to: "/leaderboard", icon: Trophy, match: starts("/leaderboard") },
   qa: { to: "/community/questions", icon: MessageCircleQuestion, match: starts("/community/questions") },
-  tutors: { to: "/tutors", icon: UserRoundSearch, match: starts("/tutors", "/tuition") },
+  tutors: { to: "/tutors", icon: TutorIcon, match: starts("/tutors", "/tuition") },
   tools: { to: "/tools", icon: Wrench, match: starts("/tools") },
   dashboard: { to: "/dashboard", icon: LayoutDashboard, match: (p) => p === "/dashboard" },
 };
@@ -61,5 +60,5 @@ export const SHORTCUT_DEST: Record<ShortcutKey, Dest> = {
   notes: { to: "/dashboard/notes", icon: NotebookPen },
   leaderboard: { to: "/leaderboard", icon: Trophy },
   qa: { to: "/community/questions", icon: MessageCircleQuestion },
-  tutors: { to: "/tutors", icon: UserRoundSearch },
+  tutors: { to: "/tutors", icon: TutorIcon },
 };

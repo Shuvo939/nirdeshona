@@ -1,5 +1,6 @@
 "use client";
 
+import { HEADER_BTN, HEADER_ICON } from "@/components/layout/header-btn";
 import { ArrowRight, ArrowUpRight, ChevronDown, ChevronRight, ClipboardCheck, Flag, Info, LayoutDashboard, LifeBuoy, Mail, Menu, Search, ShieldCheck, SlidersHorizontal, UserRound, X, Sparkles } from "lucide-react";
 import Link from "@/components/ui/link";
 import { usePathname } from "next/navigation";
@@ -462,9 +463,9 @@ export function MobileMenu({
         onClick={openMenu}
         aria-label={labels.menu}
         aria-expanded={open}
-        className={trigger?.className ?? "grid size-10 place-items-center rounded-xl border border-border bg-card text-foreground/80 shadow-sm transition hover:bg-muted active:scale-95"}
+        className={trigger?.className ?? HEADER_BTN}
       >
-        {trigger?.content ?? <Menu className="size-[19px]" />}
+        {trigger?.content ?? <Menu className={HEADER_ICON} />}
       </button>
       {mounted && open && createPortal(panel, document.body)}
     </>

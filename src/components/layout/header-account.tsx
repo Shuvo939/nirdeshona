@@ -1,5 +1,6 @@
 "use client";
 
+import { HEADER_BTN, HEADER_ICON } from "@/components/layout/header-btn";
 import { Bell, LogIn, MessageCircle } from "lucide-react";
 import Link from "@/components/ui/link";
 
@@ -29,9 +30,12 @@ export function HeaderAccount({ locale, labels }: { locale: Locale; labels: Labe
   if (status === "ready" && user) {
     return (
       <>
-        <MessagesButton locale={locale} label={labels.messages} />
         <NotificationBell key={user.id} locale={locale} unread={user.unread} labels={labels.notifications} />
-        <UserMenu user={user} locale={locale} labels={labels.menu} />
+        <MessagesButton locale={locale} label={labels.messages} />
+        {/* Phones: the account lives in the bottom bar's last tab; the header ends with messages. */}
+        <div className="hidden md:block">
+          <UserMenu user={user} locale={locale} labels={labels.menu} />
+        </div>
       </>
     );
   }
@@ -41,13 +45,15 @@ export function HeaderAccount({ locale, labels }: { locale: Locale; labels: Labe
       {status === "loading" && (
         <>
           {/* A member's messages and bell icons stand in place at once (same size as the real ones), so nothing pops in. */}
-          <span aria-hidden className="hidden size-10 place-items-center rounded-xl text-foreground/75 md:[html[data-account=in]_&]:grid">
-            <MessageCircle className="size-[1.15rem]" />
+          <span aria-hidden className={`${HEADER_BTN} hidden [html[data-account=in]_&]:grid`}>
+            <Bell className={HEADER_ICON} />
           </span>
-          <span aria-hidden className="hidden size-9 place-items-center rounded-xl text-foreground/75 sm:size-10 [html[data-account=in]_&]:grid">
-            <Bell className="size-[1.15rem]" />
+          <span aria-hidden className={`${HEADER_BTN} hidden [html[data-account=in]_&]:grid`}>
+            <MessageCircle className={HEADER_ICON} />
           </span>
-          <span aria-hidden className="acct-skel ml-0.5 size-10 animate-pulse rounded-xl bg-muted" />
+          <span className="hidden md:contents">
+            <span aria-hidden className="acct-skel ml-0.5 size-10 animate-pulse rounded-xl bg-muted" />
+          </span>
         </>
       )}
       <Link

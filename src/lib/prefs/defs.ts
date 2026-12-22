@@ -13,7 +13,7 @@
 export const TAB_KEYS = ["study", "feed", "blog", "exams", "review", "courses", "practice", "results", "saved", "notes", "leaderboard", "qa", "tutors", "tools", "dashboard"] as const;
 export type TabKey = (typeof TAB_KEYS)[number];
 export const TAB_COUNT = 4;
-export const DEFAULT_TABS: TabKey[] = ["study", "feed", "blog", "tutors"];
+export const DEFAULT_TABS: TabKey[] = ["study", "feed", "blog", "qa"];
 /** The default before the study hub and the blog had tabs: kept by anyone who never chose, so it moves to the new default. */
 const OLD_DEFAULT_TABS = ["exams", "review", "feed"];
 

@@ -41,7 +41,7 @@ export async function HelpHeader({ locale }: { locale: Locale }) {
           </Link>
           </div>
           <HelpNav locale={locale} labels={{ home: S.home, topics: S.topics, ask: S.ask, contact: S.contact }} variant="top" />
-          <div className="flex shrink-0 items-center gap-0.5 sm:gap-1">
+          <div className="flex shrink-0 items-center gap-1.5">
             <ThemeMenu className="hidden sm:block" labels={{ theme: t.ui.theme, light: t.ui.light, dark: t.ui.dark, system: t.ui.system }} />
             <LangSwitch locale={locale} label={t.ui.language} />
             <HeaderAccount locale={locale} labels={accountLabels} />

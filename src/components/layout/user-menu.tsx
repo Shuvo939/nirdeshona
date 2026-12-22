@@ -68,7 +68,7 @@ export type UserMenuLabels = {
 type MenuTab = "learn" | "account" | "more";
 
 /** Avatar button → account card (web.nirdeshona.com style): shortcuts, settings, preferences, confirm-before-logout. */
-export function UserMenu({ user, locale, labels }: { user: Me; locale: string; labels: UserMenuLabels }) {
+export function UserMenu({ user, locale, labels, placement = "header", active = false }: { user: Me; locale: string; labels: UserMenuLabels; placement?: "header" | "tab"; active?: boolean }) {
   const [open, setOpen] = useState(false);
   const [confirm, setConfirm] = useState(false);
   const [tab, setTab] = useState<MenuTab>("learn");
@@ -133,23 +133,47 @@ export function UserMenu({ user, locale, labels }: { user: Me; locale: string; l
   const close = () => setOpen(false);
 
   return (
-    <div className="relative" ref={ref}>
-      <button
-        type="button"
-        onClick={() => setOpen((v) => !v)}
-        aria-expanded={open}
-        aria-haspopup="menu"
-        data-tour="account"
-        aria-label={user.name}
-        className="ml-0.5 grid size-10 place-items-center rounded-xl border border-border bg-card p-0.5 transition"
-      >
-        <UserAvatar name={user.name} image={user.image} className="size-full rounded-[7px]" />
-      </button>
+    <div className={placement === "tab" ? "relative flex" : "relative"} ref={ref}>
+      {placement === "tab" ? (
+        // Phones: the last tab of the bottom bar is the account (like Facebook's menu tab).
+        <button
+          type="button"
+          onClick={() => setOpen((v) => !v)}
+          aria-expanded={open}
+          aria-haspopup="menu"
+          data-tour="account"
+          aria-label={user.name}
+          title={user.name}
+          className="relative flex flex-1 items-center justify-center"
+        >
+          {(open || active) && <span aria-hidden className="absolute inset-x-3 top-0 h-[3px] rounded-b-full bg-foreground" />}
+          <span className={cn("grid size-9 place-items-center rounded-full ring-2 transition", open || active ? "ring-foreground" : "ring-transparent")}>
+            <UserAvatar name={user.name} image={user.image} className="size-[30px] rounded-full text-xs" />
+          </span>
+        </button>
+      ) : (
+        <button
+          type="button"
+          onClick={() => setOpen((v) => !v)}
+          aria-expanded={open}
+          aria-haspopup="menu"
+          data-tour="account"
+          aria-label={user.name}
+          className="ml-0.5 grid size-10 place-items-center rounded-xl border border-border bg-card p-0.5 transition"
+        >
+          <UserAvatar name={user.name} image={user.image} className="size-full rounded-[7px]" />
+        </button>
+      )}
 
       {open && (
         <div
           role="menu"
-          className="animate-menu-in absolute right-0 top-full z-50 mt-2 flex max-h-[calc(100dvh-5.5rem)] w-[min(21rem,calc(100vw-1.5rem))] flex-col overflow-hidden rounded-3xl border border-border bg-card shadow-float"
+          className={cn(
+            "animate-menu-in z-50 flex flex-col overflow-hidden rounded-3xl border border-border bg-card shadow-float",
+            placement === "tab"
+              ? "fixed inset-x-2 bottom-[calc(4.25rem+env(safe-area-inset-bottom))] max-h-[calc(100dvh-9rem)]"
+              : "absolute right-0 top-full mt-2 max-h-[calc(100dvh-5.5rem)] w-[min(21rem,calc(100vw-1.5rem))]",
+          )}
         >
           <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-2">
             <div className="relative overflow-hidden rounded-2xl bg-muted/70 p-3.5">
