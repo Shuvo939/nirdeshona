@@ -1,6 +1,6 @@
 "use client";
 
-import { Bookmark, Eye, Forward, MessageCircle, ThumbsUp } from "lucide-react";
+import { Bookmark, Eye, MessageCircle, Share2, ThumbsUp } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 
 import { useAccount } from "@/components/account/account-provider";
@@ -233,14 +233,39 @@ export function PostReactions({
   const top = topReactions(counts);
   const n = (v: number) => formatNumber(v, locale);
 
-  const action = "flex h-10 shrink-0 select-none items-center gap-1.5 rounded-full px-2.5 text-[15px] font-semibold tabular-nums transition hover:bg-muted";
+  // Facebook-style, the same as the post cards (components/feed/thread-card.tsx): a summary line —
+  // reactions on the left, comments and views on the right — then four labelled buttons.
+  const btn = "flex h-10 flex-1 select-none items-center justify-center gap-1.5 rounded-xl text-[14px] font-semibold text-muted-foreground transition hover:bg-foreground/[0.05] sm:text-[15px]";
+  const hasCounts = total > 0 || comments > 0 || (views ?? 0) > 0;
 
   return (
     <div ref={root} role="group" id={onComment ? undefined : "reactions"} aria-label={labels.reactionsTitle} className="scroll-mt-24">
-      {/* One compact row, like social feeds: icons with their counts from the left edge, then views on the right. */}
-      <div className="border-t border-border pt-1">
-      <div className="-ml-2.5 flex min-h-11 items-center gap-0.5 sm:gap-1">
-        <div ref={wrap} className="relative" onPointerEnter={openSoon} onPointerLeave={closeSoon}>
+      {hasCounts && (
+        <div className="flex items-center justify-between gap-3 py-2 text-[13px] text-muted-foreground">
+          <span className="inline-flex items-center gap-1.5">
+            {total > 0 && (
+              <button type="button" onClick={() => setSheet(true)} aria-label={labels.whoReacted} title={labels.whoReacted} className="inline-flex items-center gap-1.5 hover:underline">
+                <ReactionStack kinds={top} size={18} /> {n(total)}
+              </button>
+            )}
+          </span>
+          <span className="flex items-center gap-3">
+            {comments > 0 && (
+              <button type="button" onClick={goComment} className="hover:underline">
+                {n(comments)} {labels.commentAction}
+              </button>
+            )}
+            {views !== undefined && views > 0 && (
+              <span className="inline-flex items-center gap-1" title={`${n(views)} ${labels.views ?? ""}`.trim()}>
+                <Eye className="size-4" aria-hidden /> {compact(views, locale)}
+                <span className="sr-only">{labels.views}</span>
+              </span>
+            )}
+          </span>
+        </div>
+      )}
+      <div className="flex border-t border-border py-1">
+        <div ref={wrap} className="relative flex-1" onPointerEnter={openSoon} onPointerLeave={closeSoon}>
           {picker && (
             <div
               role="menu"
@@ -294,47 +319,23 @@ export function PostReactions({
             onTouchEnd={() => press.current && window.clearTimeout(press.current)}
             onTouchMove={() => press.current && window.clearTimeout(press.current)}
             onContextMenu={(e) => e.preventDefault()}
-            className={cn(action, "[-webkit-touch-callout:none]", mine ? REACTION_TEXT[mine] : "text-muted-foreground")}
+            className={cn(btn, "w-full [-webkit-touch-callout:none]", mine ? REACTION_TEXT[mine] : "text-muted-foreground")}
           >
-            {mine ? <ReactionIcon type={mine} size={22} /> : <ThumbsUp className="size-[22px]" strokeWidth={1.8} />}
-            {total > 0 && <span>{n(total)}</span>}
+            {mine ? <ReactionIcon type={mine} size={20} /> : <ThumbsUp className="size-5" strokeWidth={1.9} />}
+            <span>{mine ? labels.reactions[mine] : labels.reactions.like}</span>
           </button>
         </div>
-        <button type="button" onClick={goComment} aria-label={labels.commentAction} title={labels.commentAction} className={cn(action, "text-muted-foreground")}>
-          <MessageCircle className="size-[22px]" strokeWidth={1.8} />
-          {comments > 0 && <span>{n(comments)}</span>}
+        <button type="button" onClick={goComment} className={btn}>
+          <MessageCircle className="size-5" strokeWidth={1.9} /> {labels.commentAction}
         </button>
-        <button type="button" onClick={share} aria-label={labels.shareAction} title={labels.shareAction} className={cn(action, "text-muted-foreground")}>
-          <Forward className="size-[22px]" strokeWidth={1.8} />
+        <button type="button" onClick={share} className={btn}>
+          <Share2 className="size-5" strokeWidth={1.9} /> {labels.shareAction}
         </button>
         {(onSave || withSave) && (
-          <button
-            type="button"
-            onClick={() => void toggleSave()}
-            aria-pressed={saved}
-            aria-label={saved ? labels.saved : labels.save}
-            title={saved ? labels.saved : labels.save}
-            className={cn(action, saved ? "text-foreground" : "text-muted-foreground")}
-          >
-            <Bookmark className={cn("size-[22px]", saved && "fill-current")} strokeWidth={1.8} />
+          <button type="button" onClick={() => void toggleSave()} aria-pressed={saved} aria-label={saved ? labels.saved : labels.save} className={cn(btn, saved && "text-foreground")}>
+            <Bookmark className={cn("size-5", saved && "fill-current")} strokeWidth={1.9} /> <span className="hidden min-[400px]:inline">{saved ? labels.saved : labels.save}</span>
           </button>
         )}
-
-        <div className="ml-auto flex min-w-0 items-center gap-2 pl-2 text-[15px] font-semibold text-muted-foreground">
-          {total > 0 && (
-            <button type="button" onClick={() => setSheet(true)} aria-label={labels.whoReacted} title={labels.whoReacted} className="shrink-0 rounded-full p-0.5 transition hover:opacity-80">
-              <ReactionStack kinds={top} size={20} />
-            </button>
-          )}
-          {views !== undefined && (
-            <span className="flex shrink-0 items-center gap-1.5 tabular-nums" title={`${n(views)} ${labels.views ?? ""}`.trim()}>
-              <Eye className="size-[22px]" strokeWidth={1.8} aria-hidden />
-              {compact(views, locale)}
-              <span className="sr-only">{labels.views}</span>
-            </span>
-          )}
-        </div>
-      </div>
       </div>
 
       <ReactorsSheet
