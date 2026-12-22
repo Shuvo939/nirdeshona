@@ -47,7 +47,7 @@ export async function GET(req: Request) {
   if (q.data.mix && (!cat || kind)) {
     // Same for everyone (no viewer state in the order); likes are filled in per viewer, so not cached.
     const user = await getSessionUser().catch(() => null);
-    const order = await mixedOrder({ locale, blogSectionId: sc.section.id, sort, viewer: null, kind });
+    const order = await mixedOrder({ locale, blogSectionId: sc.section.id, sort, viewer: null, kind, follower: kind === "following" ? user?.id : null });
     const viewer = user ? { id: user.id, staff: roleAtLeast(user.role, "teacher") } : null;
     const items = await mixedByIds(order.slice(offset, offset + PAGE), viewer, locale);
     return NextResponse.json({ items, more: order.length > offset + PAGE }, { headers: { "Cache-Control": "private, no-store" } });
@@ -107,7 +107,7 @@ export async function POST(req: Request) {
 
   const user = await getSessionUser().catch(() => null);
   if (b.data.mix && (!cat || kind)) {
-    const order = await mixedOrder({ locale, blogSectionId: sc.section.id, sort: "foryou", viewer: user ? { id: user.id } : null, signals: b.data.signals, seed, kind });
+    const order = await mixedOrder({ locale, blogSectionId: sc.section.id, sort: "foryou", viewer: user ? { id: user.id } : null, signals: b.data.signals, seed, kind, follower: user?.id ?? null });
     const viewer = user ? { id: user.id, staff: roleAtLeast(user.role, "teacher") } : null;
     const items = await mixedByIds(order.slice(offset, offset + PAGE), viewer, locale);
     return NextResponse.json({ items, more: order.length > offset + PAGE }, { headers: { "Cache-Control": "private, no-store" } });

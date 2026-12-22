@@ -14,6 +14,12 @@ export async function followCounts(userId: string) {
   return { followers: a?.n ?? 0, following: b?.n ?? 0 };
 }
 
+/** Everyone this person follows (for the feed's "following" tab and ranking). */
+export async function followedIds(userId: string): Promise<string[]> {
+  const rows = await db.select({ id: userFollows.followingId }).from(userFollows).where(eq(userFollows.followerId, userId)).limit(2000);
+  return rows.map((r) => r.id);
+}
+
 export async function isFollowingUser(followerId: string, followingId: string) {
   const [r] = await db
     .select({ id: userFollows.followerId })

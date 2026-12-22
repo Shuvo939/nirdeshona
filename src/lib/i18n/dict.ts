@@ -779,7 +779,9 @@ const bn = {
     blogClosedText: "আপনার অভিজ্ঞতা, টিপস বা প্রশ্ন কমিউনিটির ফিডে পোস্ট করুন। সবাই দেখতে পাবে, আর অন্যদের কাজে লাগলে পয়েন্টও পাবেন।",
     toFeed: "ফিডে পোস্ট করুন",
     posts: "পোস্ট", noPosts: "এখনো কোনো পোস্ট নেই।", noPostsSelf: "আপনি এখনো কিছু পোস্ট করেননি। কমিউনিটির ফিডে প্রথম পোস্টটি করুন।", tutor: "টিউটর",
-    kinds: { posts: "সদস্যদের পোস্ট", groups: "গ্রুপ", tutors: "টিউটর", qa: "প্রশ্নোত্তর", blog: "ব্লগ" },
+    kinds: { following: "অনুসরণ করছি", posts: "সদস্যদের পোস্ট", groups: "গ্রুপ", tutors: "টিউটর", qa: "প্রশ্নোত্তর", blog: "ব্লগ" },
+    followingEmpty: "আপনি যাদের অনুসরণ করেন, তাদের পোস্ট আর লেখা এখানে আসবে। লেখক, শিক্ষক বা সদস্যের প্রোফাইল থেকে \"অনুসরণ করুন\" চাপুন।",
+    followingLogin: "যাদের অনুসরণ করেন তাদের পোস্ট দেখতে লগইন করুন।",
     card: {
       like: "লাইক", comment: "মন্তব্য", share: "শেয়ার", save: "সংরক্ষণ", saved: "সংরক্ষিত", savedToast: "সংরক্ষণ করা হলো — ড্যাশবোর্ডের \"সংরক্ষিত\" পাতায় পাবেন", unsavedToast: "সংরক্ষিত থেকে সরানো হলো",
       copyLink: "লিংক কপি করুন", copied: "লিংক কপি হয়েছে", follow: "নোটিফিকেশন চালু করুন", unfollow: "নোটিফিকেশন বন্ধ করুন", followOn: "নতুন মন্তব্য বা উত্তর এলে জানাব", followOff: "এই পোস্টের নোটিফিকেশন বন্ধ",
@@ -4399,7 +4401,9 @@ const en: Dict = {
     blogClosedText: "Post your experience, tips or questions in the community feed. Everyone can see them, and you earn points when they help others.",
     toFeed: "Post in the feed",
     posts: "Posts", noPosts: "No posts yet.", noPostsSelf: "You haven't posted yet. Make your first post in the community feed.", tutor: "Tutor",
-    kinds: { posts: "Members' posts", groups: "Groups", tutors: "Tutors", qa: "Q&A", blog: "Blog" },
+    kinds: { following: "Following", posts: "Members' posts", groups: "Groups", tutors: "Tutors", qa: "Q&A", blog: "Blog" },
+    followingEmpty: "Posts and writing from people you follow come here. Tap \"Follow\" on a writer's, teacher's or member's profile.",
+    followingLogin: "Log in to see posts from people you follow.",
     card: {
       like: "Like", comment: "Comment", share: "Share", save: "Save", saved: "Saved", savedToast: "Saved — find it under Saved in your dashboard", unsavedToast: "Removed from Saved",
       copyLink: "Copy link", copied: "Link copied", follow: "Turn on notifications", unfollow: "Turn off notifications", followOn: "I'll tell you about new comments and answers", followOff: "Notifications off for this post",
