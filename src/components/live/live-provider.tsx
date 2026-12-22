@@ -30,13 +30,14 @@ async function background(title: string, body: string, url: string, tag: string)
 }
 
 export function LiveProvider({ children }: { children: React.ReactNode }) {
-  const { user } = useAccount();
+  const { user, cached } = useAccount();
   const [connected, setConnected] = useState(false);
   const [dm, setDm] = useState(0);
   const [unread, setUnread] = useState(0);
   const listeners = useRef(new Set<Listener>());
   const socket = useRef<WebSocket | null>(null);
-  const uid = user?.id ?? null;
+  // Not on the browser's kept copy of the account: the socket waits for /api/me (and its ticket).
+  const uid = cached ? null : (user?.id ?? null);
   // The first ticket comes with /api/me; read through a ref so an account refresh doesn't reconnect.
   const firstTicket = useRef<string | null>(null);
   useEffect(() => {
@@ -45,12 +46,12 @@ export function LiveProvider({ children }: { children: React.ReactNode }) {
 
   // Start from /api/me's numbers whenever the account (re)loads.
   useEffect(() => {
-    if (!user) return;
+    if (!user || cached) return;
     queueMicrotask(() => {
       setDm(user.dm ?? 0);
       setUnread(user.unread ?? 0);
     });
-  }, [user]);
+  }, [user, cached]);
 
   useEffect(() => {
     if (!uid || typeof WebSocket === "undefined") return;
