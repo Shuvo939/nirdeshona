@@ -5,9 +5,9 @@ import { and, count, desc, eq, gt, gte, inArray, sql, type SQL } from "drizzle-o
 import { notify } from "@/lib/community/notify";
 import { setting } from "@/lib/settings";
 import { db } from "@/lib/db";
-import { tuitionApplications, tuitionPosts, tutorProfiles, users } from "@/lib/db/schema";
+import { profiles, tuitionApplications, tuitionPosts, tutorProfiles, users } from "@/lib/db/schema";
 
-import { districtName } from "./places";
+import { DISTRICTS, districtName } from "./places";
 import {
   applyProblem,
   canSetApplication,
@@ -43,7 +43,7 @@ const publicCols = {
   expiresAt: tuitionPosts.expiresAt,
   createdAt: tuitionPosts.createdAt,
 };
-export type TuitionCard = Awaited<ReturnType<typeof listTuition>>["rows"][number];
+export type TuitionCard = Omit<Awaited<ReturnType<typeof listTuition>>["rows"][number], "fit"> & { fit?: number };
 
 const listed = () => and(eq(tuitionPosts.status, "open"), gt(tuitionPosts.expiresAt, new Date()));
 
@@ -54,10 +54,47 @@ export type TuitionFilters = {
   mode?: string | null;
   tutorGender?: string | null;
   minSalary?: number | null;
-  sort?: "new" | "salary";
+  sort?: "new" | "salary" | "forYou";
+  /** For "forYou": what the viewer is looking for (their tutor profile, or their own district and class). */
+  fit?: TuitionFit | null;
   limit?: number;
   offset?: number;
 };
+
+/** What makes a post fit someone: their districts, whether they teach online, classes and subjects. */
+export type TuitionFit = { district: string | null; online: boolean; levels: string[]; subjects: string[]; gender: string | null; exceptAuthor?: string | null };
+
+/** How well a post fits (0 = not at all): place 4 (online 3), class 3, a shared subject 2, tutor gender 1. */
+function fitScore(fit: TuitionFit) {
+  const place = fit.district
+    ? fit.online
+      ? sql`case when ${tuitionPosts.district} = ${fit.district} then 4 when ${tuitionPosts.mode} = 'online' then 3 else 0 end`
+      : sql`case when ${tuitionPosts.district} = ${fit.district} then 4 else 0 end`
+    : fit.online
+      ? sql`case when ${tuitionPosts.mode} = 'online' then 3 else 0 end`
+      : sql`0`;
+  const level = fit.levels.length ? sql`case when ${tuitionPosts.levelSlug} in (${sql.join(fit.levels.map((l) => sql`${l}`), sql`, `)}) then 3 else 0 end` : sql`0`;
+  const subj = fit.subjects.length
+    ? sql`case when exists (select 1 from unnest(${tuitionPosts.subjects}) s, unnest(${sql`array[${sql.join(fit.subjects.slice(0, 20).map((x) => sql`${x.toLowerCase()}`), sql`, `)}]::text[]`}) m where lower(s) like '%' || m || '%') then 2 else 0 end`
+    : sql`0`;
+  const gender = fit.gender ? sql`case when ${tuitionPosts.tutorGender} in ('any', ${fit.gender}) then 1 else -3 end` : sql`0`;
+  return sql<number>`(${place} + ${level} + ${subj} + ${gender})`;
+}
+
+/** The viewer's needs for "for you": a tutor's own profile, else the district and class on their study profile. */
+export async function tuitionFitFor(userId: string): Promise<TuitionFit | null> {
+  const [t] = await db
+    .select({ district: tutorProfiles.district, levels: tutorProfiles.levels, modes: tutorProfiles.modes, subjects: tutorProfiles.subjects, gender: tutorProfiles.gender })
+    .from(tutorProfiles)
+    .where(eq(tutorProfiles.userId, userId));
+  if (t) return { district: t.district, online: t.modes.includes("online"), levels: t.levels, subjects: t.subjects, gender: t.gender, exceptAuthor: userId };
+  const [p] = await db.select({ district: profiles.district, level: profiles.levelSlug }).from(profiles).where(eq(profiles.userId, userId));
+  // The study profile's district is typed by hand ("ঢাকা", "Dhaka"): match it to a district slug.
+  const raw = (p?.district ?? "").trim().toLowerCase();
+  const district = raw ? (DISTRICTS.find(([slug, bn, en]) => slug === raw || bn === raw || en.toLowerCase() === raw)?.[0] ?? null) : null;
+  if (!district && !p?.level) return null;
+  return { district, online: false, levels: p.level ? [p.level] : [], subjects: [], gender: null, exceptAuthor: userId };
+}
 
 export async function listTuition(f: TuitionFilters = {}) {
   const where: SQL[] = [listed()!];
@@ -67,13 +104,21 @@ export async function listTuition(f: TuitionFilters = {}) {
   if (f.tutorGender) where.push(inArray(tuitionPosts.tutorGender, ["any", f.tutorGender]));
   if (f.minSalary) where.push(gte(tuitionPosts.salary, f.minSalary));
   if (f.subject) where.push(sql`exists (select 1 from unnest(${tuitionPosts.subjects}) s where s ilike ${"%" + f.subject.slice(0, 40) + "%"})`);
+  if (f.fit?.exceptAuthor && f.sort === "forYou") where.push(sql`${tuitionPosts.authorId} <> ${f.fit.exceptAuthor}`);
   const cond = and(...where);
+  const score = f.sort === "forYou" && f.fit ? fitScore(f.fit) : sql<number>`0`;
   const [rows, [{ n }]] = await Promise.all([
     db
-      .select(publicCols)
+      .select({ ...publicCols, fit: score })
       .from(tuitionPosts)
       .where(cond)
-      .orderBy(...(f.sort === "salary" ? [desc(tuitionPosts.salary), desc(tuitionPosts.createdAt)] : [desc(tuitionPosts.createdAt)]))
+      .orderBy(
+        ...(f.sort === "salary"
+          ? [desc(tuitionPosts.salary), desc(tuitionPosts.createdAt)]
+          : f.sort === "forYou" && f.fit
+            ? [desc(score), desc(tuitionPosts.createdAt)]
+            : [desc(tuitionPosts.createdAt)]),
+      )
       .limit(f.limit ?? 20)
       .offset(f.offset ?? 0),
     db.select({ n: count() }).from(tuitionPosts).where(cond),

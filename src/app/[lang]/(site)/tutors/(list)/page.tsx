@@ -75,11 +75,11 @@ export default async function TutorsPage({ params, searchParams }: PageProps<"/[
       </span>
     </Link>
   ) : (
-    <Link href={href(lang, "/tutors/join")} className="hero-pattern flex flex-col gap-2 overflow-hidden rounded-3xl p-5 text-white">
+    <Link href={href(lang, "/tutors/join")} className="flex flex-col gap-2 rounded-3xl bg-card p-5 shadow-soft transition hover:shadow-hover">
       <UserRoundPlus className="size-7" />
       <span className="text-lg font-bold">{L.become}</span>
-      <span className="text-sm text-white/75">{L.becomeText}</span>
-      <span className="mt-1 inline-flex items-center gap-1 text-sm font-semibold">
+      <span className="text-sm text-muted-foreground">{L.becomeText}</span>
+      <span className="mt-1 inline-flex h-9 w-fit items-center gap-1 rounded-full border border-foreground px-4 text-sm font-semibold">
         {L.become} <ArrowRight className="size-4" />
       </span>
     </Link>
@@ -145,7 +145,7 @@ export default async function TutorsPage({ params, searchParams }: PageProps<"/[
       </div>
 
       {rows.length ? (
-        <div className="grid gap-4 sm:grid-cols-2">
+        <div className="flex flex-col divide-y divide-border overflow-hidden bg-card shadow-soft sm:rounded-2xl">
           {rows.map((r) => (
             <TutorCardView key={r.userId} t={r} locale={lang} L={L} levelNames={names} />
           ))}

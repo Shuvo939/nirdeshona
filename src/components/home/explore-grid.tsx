@@ -39,7 +39,7 @@ export function ExploreGrid({ locale, t, className }: { locale: Locale; t: Dict;
     { to: "/exams", icon: ClipboardCheck, label: I.exams, tint: "tint-violet" },
     { to: "/courses", icon: GraduationCap, label: I.courses, tint: "tint-green" },
     { to: "/community", icon: CommunityIcon, label: I.feed, tint: "tint-rose" },
-    { to: "/tutors", icon: TutorIcon, label: I.tutors, tint: "tint-teal" },
+    { to: "/tuition", icon: TutorIcon, label: I.tutors, tint: "tint-teal" },
     { to: "/blog", icon: Newspaper, label: I.blog, tint: "tint-amber" },
     { to: "/exams/practice", icon: Shuffle, label: I.practice, tint: "tint-violet" },
     { to: "/dashboard/review", icon: Repeat, label: I.review, tint: "tint-blue" },

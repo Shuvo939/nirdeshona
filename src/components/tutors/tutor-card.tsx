@@ -1,4 +1,4 @@
-import { MapPin, Wallet } from "lucide-react";
+import { MapPin } from "lucide-react";
 
 import Link from "@/components/ui/link";
 import { UserAvatar } from "@/components/ui/user-avatar";
@@ -19,57 +19,52 @@ export function feeText(min: number | null, max: number | null, locale: Locale, 
   return `${n((min ?? max)!)}${L.perMonth}`;
 }
 
-/** One tutor in the directory: photo, name, headline, rating, subjects, place and fee. */
+/**
+ * One tutor in the directory, LinkedIn-people style: photo, name with the verified tick, headline,
+ * place and fee on one line, rating or experience, then up to four subjects. Rows sit in one card.
+ */
 export function TutorCardView({ t, locale, L, levelNames }: { t: TutorCard; locale: Locale; L: Dict["tutors"]; levelNames: Record<string, string> }) {
   const avg = averageRating(t.ratingSum, t.ratingCount);
+  const tags = [...t.subjects.slice(0, 3), ...t.levels.slice(0, 2).map((l) => levelNames[l] ?? l)];
   return (
-    <Link href={href(locale, `/tutors/${t.code}`)} className="group flex flex-col gap-3 rounded-3xl bg-card p-4 shadow-soft transition hover:shadow-hover sm:p-5">
-      <div className="flex items-start gap-3">
-        <UserAvatar name={t.name} image={t.image} className="size-14 text-lg" />
-        <div className="min-w-0 flex-1">
-          <p className="flex items-center gap-1.5 font-bold leading-snug">
-            <span className="truncate group-hover:underline">{t.name}</span>
-            <VerifiedBadge label={L.verified} className="size-4" />
-          </p>
-          <p className="mt-0.5 line-clamp-2 text-sm text-muted-foreground">{t.headline}</p>
-          <p className="mt-1 flex items-center gap-1.5 text-sm">
-            {avg != null ? (
-              <>
-                <Stars value={avg} className="text-[13px]" label={L.review.stars.replace("{n}", formatNumber(avg, locale))} />
-                <span className="font-semibold tabular-nums">{formatNumber(avg, locale)}</span>
-                <span className="text-muted-foreground">({formatNumber(t.ratingCount, locale)})</span>
-              </>
-            ) : (
-              <span className="text-muted-foreground">{t.experienceYears > 0 ? L.years.replace("{n}", formatNumber(t.experienceYears, locale)) : L.fresh}</span>
-            )}
-          </p>
-        </div>
-      </div>
-      <div className="flex flex-wrap gap-1.5">
-        {t.subjects.slice(0, 4).map((s) => (
-          <span key={s} className="rounded-full bg-muted px-2.5 py-1 text-xs font-semibold">
-            {s}
-          </span>
-        ))}
-        {t.levels.slice(0, 3).map((l) => (
-          <span key={l} className="rounded-full border border-border px-2.5 py-1 text-xs text-muted-foreground">
-            {levelNames[l] ?? l}
-          </span>
-        ))}
-      </div>
-      <div className="mt-auto flex flex-wrap items-center justify-between gap-x-4 gap-y-1 border-t border-border pt-3 text-sm">
-        <span className="flex min-w-0 items-center gap-1.5 text-muted-foreground">
-          <MapPin className="size-4 shrink-0" />
-          <span className="truncate">
+    <Link href={href(locale, `/tutors/${t.code}`)} className="group flex gap-3 px-4 py-4 transition hover:bg-foreground/[0.03] sm:px-5">
+      <UserAvatar name={t.name} image={t.image} className="size-14 shrink-0 rounded-full text-lg" />
+      <span className="min-w-0 flex-1">
+        <span className="flex items-center gap-1.5 text-[16px] font-semibold leading-snug">
+          <span className="truncate group-hover:underline">{t.name}</span>
+          <VerifiedBadge label={L.verified} className="size-4 shrink-0" />
+        </span>
+        <span className="mt-0.5 line-clamp-2 block text-sm text-foreground/80">{t.headline}</span>
+        <span className="mt-0.5 flex min-w-0 flex-wrap items-center gap-x-1.5 text-sm text-muted-foreground">
+          <MapPin className="size-3.5 shrink-0" />
+          <span>
             {districtName(t.district, locale)}
             {t.modes.includes("online") && ` · ${L.modes.online}`}
           </span>
+          <span aria-hidden>·</span>
+          <span className="font-semibold text-foreground">{feeText(t.feeMin, t.feeMax, locale, L)}</span>
         </span>
-        <span className="flex items-center gap-1.5 font-semibold">
-          <Wallet className="size-4 text-muted-foreground" />
-          {feeText(t.feeMin, t.feeMax, locale, L)}
+        <span className="mt-1 flex items-center gap-1.5 text-xs">
+          {avg != null ? (
+            <>
+              <Stars value={avg} className="text-[12px]" label={L.review.stars.replace("{n}", formatNumber(avg, locale))} />
+              <span className="font-semibold tabular-nums">{formatNumber(avg, locale)}</span>
+              <span className="text-muted-foreground">({formatNumber(t.ratingCount, locale)})</span>
+            </>
+          ) : (
+            <span className="text-muted-foreground">{t.experienceYears > 0 ? L.years.replace("{n}", formatNumber(t.experienceYears, locale)) : L.fresh}</span>
+          )}
         </span>
-      </div>
+        {tags.length > 0 && (
+          <span className="mt-2 flex flex-wrap gap-1.5">
+            {tags.map((x) => (
+              <span key={x} className="rounded-full border border-border px-2.5 py-0.5 text-xs font-medium text-foreground/80">
+                {x}
+              </span>
+            ))}
+          </span>
+        )}
+      </span>
     </Link>
   );
 }
