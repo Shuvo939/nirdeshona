@@ -1,5 +1,6 @@
 "use client";
 
+import { HEADER_BTN, HEADER_ICON } from "@/components/layout/header-btn";
 import { Check, Globe, Languages } from "lucide-react";
 import { usePathname, useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useRef, useState } from "react";
@@ -63,9 +64,9 @@ function MenuInner({ locale, label, className, up, buttonClassName }: MenuProps)
         aria-label={label}
         aria-expanded={open}
         aria-haspopup="menu"
-        className={buttonClassName ?? "grid size-9 place-items-center rounded-xl text-foreground/75 transition hover:bg-muted hover:text-primary sm:size-10"}
+        className={buttonClassName ?? HEADER_BTN}
       >
-        <Globe className="size-[1.1rem]" />
+        <Globe className={buttonClassName ? "size-[1.1rem]" : HEADER_ICON} />
       </button>
       {open && (
         <div role="menu" className={cn("animate-menu-in absolute z-50 w-48 overflow-hidden rounded-2xl border border-border bg-card p-1.5 shadow-float", up ? "bottom-full left-0 mb-2" : "right-0 top-full mt-2")}>

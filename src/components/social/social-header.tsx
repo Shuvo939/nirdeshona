@@ -1,7 +1,7 @@
 import { AppMark } from "@/components/layout/brand";
 import { HeaderAccount } from "@/components/layout/header-account";
 import { createItems, headerKit } from "@/components/layout/header";
-import { LangSwitch } from "@/components/layout/lang-switch";
+
 import { MobileMenu } from "@/components/layout/mobile-menu";
 import { NavProgress } from "@/components/layout/nav-progress";
 import { SearchButton, SearchDialog } from "@/components/search/search-dialog";
@@ -50,13 +50,12 @@ export async function SocialHeader({ locale }: { locale: Locale }) {
             <SocialTabs locale={locale} labels={tabs} />
           </div>
 
-          <div className="flex shrink-0 items-center justify-end gap-0.5 sm:gap-1">
+          <div className="flex shrink-0 items-center justify-end gap-1.5">
+            <CreateMenu label={S.create} items={createItems(locale)} />
             <SearchButton label={t.ui.search} />
             <div className="hidden sm:block">
               <ThemeMenu labels={{ theme: t.ui.theme, light: t.ui.light, dark: t.ui.dark, system: t.ui.system }} />
             </div>
-            <LangSwitch locale={locale} label={t.ui.language} />
-            <CreateMenu label={S.create} items={createItems(locale)} />
             <HeaderAccount locale={locale} labels={accountLabels} />
           </div>
         </div>

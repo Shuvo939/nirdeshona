@@ -1,5 +1,6 @@
 "use client";
 
+import { HEADER_BTN, HEADER_ICON } from "@/components/layout/header-btn";
 import { Bell, CheckCheck, ClipboardCheck, Info, Mail, MessageSquare } from "lucide-react";
 import Link from "@/components/ui/link";
 import { useEffect, useRef, useState } from "react";
@@ -70,11 +71,11 @@ export function NotificationBell({ locale, unread, labels }: { locale: Locale; u
         data-tour="bell"
         aria-label={labels.title}
         aria-expanded={open}
-        className="relative grid size-9 place-items-center rounded-xl sm:size-10 text-foreground/75 transition hover:bg-muted hover:text-primary"
+        className={cn(HEADER_BTN, open && "bg-foreground/[0.14]")}
       >
-        <Bell className="size-[1.15rem]" />
+        <Bell className={HEADER_ICON} />
         {count > 0 && (
-          <span className="absolute right-1 top-1 grid min-w-4 place-items-center rounded-full bg-danger px-1 text-[0.62rem] font-bold leading-4 text-white">
+          <span className="absolute -right-0.5 -top-0.5 ring-2 ring-background grid min-w-4 place-items-center rounded-full bg-danger px-1 text-[0.62rem] font-bold leading-4 text-white">
             {count > 9 ? "9+" : count}
           </span>
         )}

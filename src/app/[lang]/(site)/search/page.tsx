@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
-import { ArrowRight, BookOpen, ClipboardCheck, FileText, FolderOpen, GraduationCap, LifeBuoy, Megaphone, MessageCircleQuestion, MessageSquareText, NotebookPen, Search, Sparkles, UserRound, UserRoundSearch, UsersRound } from "lucide-react";
+import { TutorIcon } from "@/components/icons/nd-icons";
+import { ArrowRight, BookOpen, ClipboardCheck, FileText, FolderOpen, GraduationCap, LifeBuoy, Megaphone, MessageCircleQuestion, MessageSquareText, NotebookPen, Search, Sparkles, UserRound, UsersRound } from "lucide-react";
 import Link from "@/components/ui/link";
 import { tintOf } from "@/lib/content/tint";
 import { notFound } from "next/navigation";
@@ -30,7 +31,7 @@ const icons: Record<SearchKind, ReactNode> = {
   help: <LifeBuoy className="size-5" />,
   post: <MessageSquareText className="size-5" />,
   group: <UsersRound className="size-5" />,
-  tutor: <UserRoundSearch className="size-5" />,
+  tutor: <TutorIcon className="size-5" />,
   tuition: <NotebookPen className="size-5" />,
   circular: <Megaphone className="size-5" />,
   person: <UserRound className="size-5" />,

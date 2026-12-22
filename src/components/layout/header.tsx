@@ -14,7 +14,7 @@ import { SiteLogo } from "./brand";
 import { DesktopNav, type LevelLink, type LinkItem, type NavItem } from "./desktop-nav";
 import { CreateMenu } from "@/components/social/create-menu";
 import { HeaderAccount } from "./header-account";
-import { LangSwitch } from "./lang-switch";
+
 import { MemberTabBar } from "./member-tab-bar";
 import { TutorSubnav } from "@/components/tutors/tutor-subnav";
 import { MobileMenu, type DrawerSection, type MobileMenuData } from "./mobile-menu";
@@ -175,6 +175,7 @@ export async function headerKit(locale: Locale) {
   };
   const accountLabels = {
     login: t.nav.login,
+    language: t.ui.language,
     menu: {
       myAccount: t.shell.myAccount,
       dashboard: t.nav.dashboard,
@@ -259,11 +260,10 @@ export async function Header({ locale }: { locale: Locale }) {
           />
 
           {/* Phones and small laptops: search, language and account only — the theme lives in the menu, the account card and the footer. */}
-          <div className="flex shrink-0 items-center gap-0.5 sm:gap-1">
+          <div className="flex shrink-0 items-center gap-1.5">
+            <CreateMenu label={t.social.create} items={createItems(locale)} membersOnly />
             <SearchButton label={t.ui.search} />
             <ThemeMenu className="hidden xl:block" labels={{ theme: t.ui.theme, light: t.ui.light, dark: t.ui.dark, system: t.ui.system }} />
-            <LangSwitch locale={locale} label={t.ui.language} />
-            <CreateMenu label={t.social.create} items={createItems(locale)} membersOnly />
             <HeaderAccount locale={locale} labels={accountLabels} />
           </div>
         </div>
@@ -283,7 +283,7 @@ export async function SiteTabBar({ locale }: { locale: Locale }) {
   return (
     <MemberTabBar
       locale={locale}
-      labels={{ home: M.home, guestHome: t.navx.home, feed: M.feed, messages: t.messages.title, items: t.custom.items }}
+      labels={{ home: M.home, guestHome: t.navx.home, feed: M.feed, messages: t.messages.title, login: t.nav.login, profile: t.nav.profile, items: t.custom.items }}
     />
   );
 }

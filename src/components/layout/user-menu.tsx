@@ -5,6 +5,7 @@ import Link from "@/components/ui/link";
 import { useEffect, useRef, useState } from "react";
 
 import type { Me } from "@/components/account/account-provider";
+import { LangPills } from "@/components/layout/lang-switch";
 import { ThemeSegmented, type ThemeLabels } from "@/components/theme/theme";
 import { Overlay } from "@/components/ui/sheet";
 import { UserAvatar } from "@/components/ui/user-avatar";
@@ -74,7 +75,6 @@ export function UserMenu({ user, locale, labels }: { user: Me; locale: string; l
   const [tab, setTab] = useState<MenuTab>("learn");
   const ref = useRef<HTMLDivElement>(null);
   const base = `/${locale}`;
-  const role = user.actualRole ?? user.role;
   const M = labels.more;
 
   useEffect(() => {
@@ -141,9 +141,9 @@ export function UserMenu({ user, locale, labels }: { user: Me; locale: string; l
         aria-haspopup="menu"
         data-tour="account"
         aria-label={user.name}
-        className="ml-0.5 grid size-10 place-items-center rounded-xl border border-border bg-card p-0.5 transition"
+        className="ml-0.5 grid size-10 place-items-center rounded-full bg-foreground/[0.07] p-0.5 transition hover:bg-foreground/[0.12]"
       >
-        <UserAvatar name={user.name} image={user.image} className="size-full rounded-[7px]" />
+        <UserAvatar name={user.name} image={user.image} className="size-full rounded-full" />
       </button>
 
       {open && (
@@ -152,34 +152,15 @@ export function UserMenu({ user, locale, labels }: { user: Me; locale: string; l
           className="animate-menu-in absolute right-0 top-full z-50 mt-2 flex max-h-[calc(100dvh-5.5rem)] w-[min(21rem,calc(100vw-1.5rem))] flex-col overflow-hidden rounded-3xl border border-border bg-card shadow-float"
         >
           <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-2">
-            <div className="relative overflow-hidden rounded-2xl bg-muted/70 p-3.5">
-              <div aria-hidden className="orbit -right-10 -top-12 size-32" />
-              <div className="relative flex items-center gap-3">
-                <UserAvatar name={user.name} image={user.image} className="size-12 rounded-2xl text-lg" />
-                <div className="min-w-0">
-                  <p className="truncate font-semibold">{user.name}</p>
-                  {user.email && <p className="truncate text-sm text-muted-foreground">{user.email}</p>}
-                </div>
-              </div>
-              <div className="relative mt-3 flex items-center justify-between gap-2">
-                {/* Staff level (when there is one) and every member role, side by side. */}
-                <span className="flex min-w-0 flex-wrap gap-1">
-                  {(role !== "student" || !user.roles?.length) && (
-                    <span className="rounded-full border border-border bg-card px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-[0.12em] text-muted-foreground">{labels.roles[role] ?? role}</span>
-                  )}
-                  {(user.roles ?? [])
-                    .filter((r) => !(r === "teacher" && role === "teacher"))
-                    .map((r) => (
-                      <span key={r} className="rounded-full bg-card px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-[0.12em] text-foreground ring-1 ring-border">
-                        {M.memberRoles[r] ?? r}
-                      </span>
-                    ))}
-                </span>
-                <Link href={`${base}/account`} onClick={close} className="inline-flex items-center gap-1 text-sm font-medium text-muted-foreground hover:text-foreground">
-                  {labels.myAccount} <ArrowUpRight className="size-3.5" />
-                </Link>
-              </div>
-            </div>
+            {/* Who you are, and one tap to your profile (like Facebook's menu card). */}
+            <Link href={profileHref(locale, user)} onClick={close} role="menuitem" className="group flex items-center gap-3 rounded-2xl bg-muted/70 p-3 transition hover:bg-muted">
+              <UserAvatar name={user.name} image={user.image} className="size-11 rounded-full text-base" />
+              <span className="min-w-0 flex-1">
+                <span className="block truncate font-semibold">{user.name}</span>
+                <span className="block truncate text-[13px] text-muted-foreground">{M.publicProfile}</span>
+              </span>
+              <ChevronRight className="size-4 text-muted-foreground transition group-hover:translate-x-0.5 group-hover:text-foreground" />
+            </Link>
 
             <div className="mt-2 grid grid-cols-4 gap-1">
               {tiles.map((it) => (
@@ -287,6 +268,10 @@ export function UserMenu({ user, locale, labels }: { user: Me; locale: string; l
           </div>
 
           <div className="shrink-0 border-t border-border p-2">
+            {/* Language lives here (not in the header): one tap between বাংলা and English. */}
+            <div className="mb-1.5">
+              <LangPills locale={locale} label={labels.language} className="flex w-full [&>a]:flex-1 [&>a]:text-center" />
+            </div>
             <button
               type="button"
               role="menuitem"

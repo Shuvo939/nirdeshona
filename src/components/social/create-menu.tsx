@@ -1,5 +1,6 @@
 "use client";
 
+import { HEADER_BTN, HEADER_ICON } from "@/components/layout/header-btn";
 import { ClipboardCheck, ClipboardPen, FilePlus2, MessageCircleQuestion, PenLine, Plus, Shuffle, SquarePen, UsersRound } from "lucide-react";
 
 import { useAccount } from "@/components/account/account-provider";
@@ -40,8 +41,8 @@ export function CreateMenu({ label, items: all, membersOnly = false }: { label: 
   // Until the account arrives, a member (hint cookie → html[data-account]) already sees the button's shape.
   if (membersOnly && !user)
     return status === "loading" ? (
-      <span aria-hidden className="hidden size-10 place-items-center rounded-full bg-foreground/[0.07] text-foreground [html[data-account=in]_&]:grid">
-        <Plus className="size-5" strokeWidth={2.4} />
+      <span aria-hidden className={`${HEADER_BTN} hidden [html[data-account=in]_&]:grid`}>
+        <Plus className={HEADER_ICON} strokeWidth={2.4} />
       </span>
     ) : null;
   return (
@@ -52,12 +53,12 @@ export function CreateMenu({ label, items: all, membersOnly = false }: { label: 
         aria-label={label}
         aria-expanded={open}
         title={label}
-        className={cn("grid size-10 place-items-center rounded-full bg-foreground/[0.07] text-foreground transition hover:bg-foreground/[0.12] active:scale-95", open && "bg-foreground text-background hover:bg-foreground")}
+        className={cn(HEADER_BTN, open && "bg-foreground text-background hover:bg-foreground")}
       >
-        <Plus className="size-5" strokeWidth={2.4} />
+        <Plus className={HEADER_ICON} strokeWidth={2.4} />
       </button>
       {open && (
-        <div role="menu" className="animate-fade-in absolute right-0 top-12 z-50 w-[min(20rem,calc(100vw-1.5rem))] rounded-2xl border border-border bg-card p-2 shadow-hover">
+        <div role="menu" className="animate-fade-in fixed inset-x-3 top-[4.25rem] z-50 sm:absolute sm:inset-x-auto sm:right-0 sm:top-12 sm:w-80 rounded-2xl border border-border bg-card p-2 shadow-hover">
           <p className="px-2.5 pb-1 pt-1.5 text-sm font-bold">{label}</p>
           {items.map((it) => {
             const Ico = ICON[it.kind];
