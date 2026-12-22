@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { ArrowRight, BookOpen, ClipboardCheck, FileText, FolderOpen, GraduationCap, LifeBuoy, MessageCircleQuestion, Search, Sparkles } from "lucide-react";
+import { ArrowRight, BookOpen, ClipboardCheck, FileText, FolderOpen, GraduationCap, LifeBuoy, Megaphone, MessageCircleQuestion, MessageSquareText, NotebookPen, Search, Sparkles, UserRound, UserRoundSearch, UsersRound } from "lucide-react";
 import Link from "@/components/ui/link";
 import { tintOf } from "@/lib/content/tint";
 import { notFound } from "next/navigation";
@@ -28,6 +28,12 @@ const icons: Record<SearchKind, ReactNode> = {
   question: <MessageCircleQuestion className="size-5" />,
   guide: <BookOpen className="size-5" />,
   help: <LifeBuoy className="size-5" />,
+  post: <MessageSquareText className="size-5" />,
+  group: <UsersRound className="size-5" />,
+  tutor: <UserRoundSearch className="size-5" />,
+  tuition: <NotebookPen className="size-5" />,
+  circular: <Megaphone className="size-5" />,
+  person: <UserRound className="size-5" />,
 };
 
 export default async function SearchPage({ params, searchParams }: PageProps<"/[lang]/search">) {
