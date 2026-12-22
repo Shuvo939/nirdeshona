@@ -111,7 +111,7 @@ export function CustomizeForm({
 
       {/* Bottom bar */}
       <Card id="tabs" title={t.tabsTitle} text={t.tabsText}>
-        <div className="mx-auto mb-4 grid max-w-sm grid-cols-5 rounded-2xl bg-background p-1 shadow-soft ring-1 ring-border">
+        <div className="mx-auto mb-4 grid max-w-sm grid-cols-6 rounded-2xl bg-background p-1 shadow-soft ring-1 ring-border">
           <PreviewTab icon={<House className="size-5" />} label={labels.home} fixed />
           {p.tabs.map((k, i) => {
             const D = TAB_DEST[k];
@@ -122,10 +122,10 @@ export function CustomizeForm({
                 onClick={() => setSlot(i)}
                 aria-pressed={slot === i}
                 aria-label={t.tabSlot.replace("{n}", nf(i + 1))}
-                className={cn("flex flex-col items-center gap-0.5 rounded-xl py-2 text-[10.5px] font-semibold transition", slot === i ? "bg-foreground text-background" : "text-foreground/80")}
+                title={t.items[k]}
+                className={cn("grid place-items-center rounded-xl py-2.5 transition", slot === i ? "bg-foreground text-background" : "text-foreground/80")}
               >
-                <D.icon className="size-5" />
-                <span className="w-full truncate px-0.5 text-center">{t.items[k]}</span>
+                <D.icon className="size-[22px]" />
               </button>
             );
           })}
@@ -275,9 +275,9 @@ function Segmented<V extends string>({ value, options, onChange }: { value: V; o
 
 function PreviewTab({ icon, label, fixed }: { icon: ReactNode; label: string; fixed?: boolean }) {
   return (
-    <span className={cn("flex flex-col items-center gap-0.5 py-2 text-[10.5px] font-semibold", fixed && "text-muted-foreground")}>
+    <span title={label} className={cn("grid place-items-center py-2.5 [&_svg]:size-[22px]", fixed && "text-muted-foreground")}>
       {icon}
-      <span className="w-full truncate px-0.5 text-center">{label}</span>
+      <span className="sr-only">{label}</span>
     </span>
   );
 }
