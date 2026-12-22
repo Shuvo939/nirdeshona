@@ -137,6 +137,18 @@ export async function courseNumbers(courseId: string) {
   return { students: r?.students ?? 0, rating: r?.rating ?? null, reviews: r?.reviews ?? 0, completed: r?.completed ?? 0 };
 }
 
+/** The instructor card on a course page: their bio and what they teach here (published courses only). */
+export async function instructorStats(userId: string) {
+  const [r] = await db.execute<{ bio: string | null; courses: number; students: number; rating: number | null; reviews: number }>(sql`
+    with mine as (select id from courses where instructor_id = ${userId} and status = 'published')
+    select (select bio from profiles where user_id = ${userId}) as bio,
+           (select count(*)::int from mine) as courses,
+           (select count(distinct user_id)::int from enrollments where course_id in (select id from mine)) as students,
+           (select round(avg(rating)::numeric, 1)::float from course_reviews where course_id in (select id from mine) and not hidden and deleted_at is null) as rating,
+           (select count(*)::int from course_reviews where course_id in (select id from mine) and not hidden and deleted_at is null) as reviews`);
+  return { bio: r?.bio?.trim() || null, courses: r?.courses ?? 0, students: r?.students ?? 0, rating: r?.rating ?? null, reviews: r?.reviews ?? 0 };
+}
+
 export async function getEnrollment(userId: string, courseId: string) {
   const [e] = await db.select().from(enrollments).where(and(eq(enrollments.userId, userId), eq(enrollments.courseId, courseId)));
   return e ?? null;
