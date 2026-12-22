@@ -11,7 +11,7 @@ export default async function SocialLayout({ children, params }: LayoutProps<"/[
     <>
       <TopStrip locale={locale} />
       <SocialHeader locale={locale} />
-      <main id="main" className="flex-1">
+      <main id="main" className="nd-phone-edge flex-1">
         {children}
       </main>
       <SiteTabBar locale={locale} />

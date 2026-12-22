@@ -1025,7 +1025,18 @@ html[data-motion="reduce"] *::after {
   .nd-panel { margin-inline: -1rem; border-radius: 0 !important; }
   /* Feed-style pages (CommunityFrame, SideFrame: the community, the blog, the members' home): every
      card of the page runs edge to edge, like a social feed; a card inside a card keeps its shape. */
-  .feed-canvas :is(article, section, details, form, div, a):is(.bg-card, .hero-pattern):not(.absolute, .fixed, .sticky):not(:is(.bg-card, .hero-pattern) *) { margin-inline: -1rem; border-radius: 0 !important; }
+  .feed-canvas :is(article, section, details, form, div, a, header, li):is(.bg-card, .hero-pattern):not(.absolute, .fixed, .sticky):not(:is(.bg-card, .hero-pattern) *) { margin-inline: -1rem; border-radius: 0 !important; }
+  /* Every other main-site page (site, social, dashboard, help layouts): every top-level card in the
+     page's px-4/px-3 column runs edge to edge too, so no page mixes full-width and inset cards.
+     Cards side by side (a fixed-column grid, a row, a sideways scroller), cards inside a padded box
+     or a narrow box (search fields, max-w-xl…), and anything in a dialog keep their shape. */
+  .nd-phone-edge :is(.px-4, .px-3) :is(article, section, details, form, div, a, li, ul, ol, p, header, nav, aside):is(.bg-card, .hero-pattern):not(.absolute, .fixed, .sticky, .rounded-full, [class*="max-w-"], [class*="w-fit"]):not(:is(.bg-card, .hero-pattern, .fixed, .absolute, [role="dialog"], .feed-canvas, .overflow-x-auto, .snap-x, .grid-cols-2, .grid-cols-3, .grid-cols-4, .grid-cols-5, .grid-cols-6, .flex:not(.flex-col), .inline-flex, :is([class^="p-"], [class*=" p-"], [class^="px-"], [class*=" px-"]):not(.px-4, .px-3), [class*="max-w-xs"], [class*="max-w-sm"], [class*="max-w-md"], [class*="max-w-lg"], [class*="max-w-xl"]) *) {
+    margin-inline: calc(-1 * var(--nd-gutter, 1rem));
+    border-radius: 0 !important;
+  }
+  .nd-phone-edge .px-3 { --nd-gutter: 0.75rem; }
+  .nd-phone-edge .px-4 { --nd-gutter: 1rem; }
+
 }
 
 /* Card lists that become a swipeable row on phones (grid again from sm up). */
