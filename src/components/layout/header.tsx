@@ -14,7 +14,7 @@ import { SiteLogo } from "./brand";
 import { DesktopNav, type LevelLink, type LinkItem, type NavItem } from "./desktop-nav";
 import { CreateMenu } from "@/components/social/create-menu";
 import { HeaderAccount } from "./header-account";
-import { LangSwitch } from "./lang-switch";
+
 import { MemberTabBar } from "./member-tab-bar";
 import { TutorSubnav } from "@/components/tutors/tutor-subnav";
 import { MobileMenu, type DrawerSection, type MobileMenuData } from "./mobile-menu";
@@ -175,6 +175,7 @@ export async function headerKit(locale: Locale) {
   };
   const accountLabels = {
     login: t.nav.login,
+    language: t.ui.language,
     menu: {
       myAccount: t.shell.myAccount,
       dashboard: t.nav.dashboard,
@@ -263,7 +264,6 @@ export async function Header({ locale }: { locale: Locale }) {
             <CreateMenu label={t.social.create} items={createItems(locale)} membersOnly />
             <SearchButton label={t.ui.search} />
             <ThemeMenu className="hidden xl:block" labels={{ theme: t.ui.theme, light: t.ui.light, dark: t.ui.dark, system: t.ui.system }} />
-            <LangSwitch locale={locale} label={t.ui.language} />
             <HeaderAccount locale={locale} labels={accountLabels} />
           </div>
         </div>
@@ -278,12 +278,12 @@ export async function Header({ locale }: { locale: Locale }) {
 
 /** Phones: the bottom tab bar of the main site, for guests and members (rendered after the footer). */
 export async function SiteTabBar({ locale }: { locale: Locale }) {
-  const { t, accountLabels } = await headerKit(locale);
+  const { t } = await headerKit(locale);
   const M = t.me.nav;
   return (
     <MemberTabBar
       locale={locale}
-      labels={{ home: M.home, guestHome: t.navx.home, feed: M.feed, messages: t.messages.title, login: t.nav.login, items: t.custom.items, menu: accountLabels.menu }}
+      labels={{ home: M.home, guestHome: t.navx.home, feed: M.feed, messages: t.messages.title, login: t.nav.login, profile: t.nav.profile, items: t.custom.items }}
     />
   );
 }

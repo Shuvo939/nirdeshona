@@ -1,7 +1,7 @@
 import { AppMark } from "@/components/layout/brand";
 import { HeaderAccount } from "@/components/layout/header-account";
 import { createItems, headerKit } from "@/components/layout/header";
-import { LangSwitch } from "@/components/layout/lang-switch";
+
 import { MobileMenu } from "@/components/layout/mobile-menu";
 import { NavProgress } from "@/components/layout/nav-progress";
 import { SearchButton, SearchDialog } from "@/components/search/search-dialog";
@@ -56,7 +56,6 @@ export async function SocialHeader({ locale }: { locale: Locale }) {
             <div className="hidden sm:block">
               <ThemeMenu labels={{ theme: t.ui.theme, light: t.ui.light, dark: t.ui.dark, system: t.ui.system }} />
             </div>
-            <LangSwitch locale={locale} label={t.ui.language} />
             <HeaderAccount locale={locale} labels={accountLabels} />
           </div>
         </div>

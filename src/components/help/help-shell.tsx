@@ -3,7 +3,7 @@ import { ArrowLeft, LifeBuoy } from "lucide-react";
 import { ThemeMenu } from "@/components/theme/theme";
 import { AppMark } from "@/components/layout/brand";
 import { HeaderAccount } from "@/components/layout/header-account";
-import { LangSwitch } from "@/components/layout/lang-switch";
+
 import { MobileMenu } from "@/components/layout/mobile-menu";
 import { NavProgress } from "@/components/layout/nav-progress";
 import Link from "@/components/ui/link";
@@ -43,7 +43,6 @@ export async function HelpHeader({ locale }: { locale: Locale }) {
           <HelpNav locale={locale} labels={{ home: S.home, topics: S.topics, ask: S.ask, contact: S.contact }} variant="top" />
           <div className="flex shrink-0 items-center gap-1.5">
             <ThemeMenu className="hidden sm:block" labels={{ theme: t.ui.theme, light: t.ui.light, dark: t.ui.dark, system: t.ui.system }} />
-            <LangSwitch locale={locale} label={t.ui.language} />
             <HeaderAccount locale={locale} labels={accountLabels} />
             <Link
               href={href(locale, "/")}

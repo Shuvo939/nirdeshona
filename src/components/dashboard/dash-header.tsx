@@ -1,7 +1,7 @@
 import { AppMark } from "@/components/layout/brand";
 import { headerKit } from "@/components/layout/header";
 import { HeaderAccount } from "@/components/layout/header-account";
-import { LangSwitch } from "@/components/layout/lang-switch";
+
 import { NavProgress } from "@/components/layout/nav-progress";
 import { SearchButton, SearchDialog } from "@/components/search/search-dialog";
 import { ThemeMenu } from "@/components/theme/theme";
@@ -48,9 +48,6 @@ export async function DashHeader({ locale }: { locale: Locale }) {
           <div className="ml-auto flex shrink-0 items-center gap-1.5">
             <SearchButton label={t.ui.search} />
             <ThemeMenu className="hidden lg:block" labels={{ theme: t.ui.theme, light: t.ui.light, dark: t.ui.dark, system: t.ui.system }} />
-            <span className="hidden sm:block">
-              <LangSwitch locale={locale} label={t.ui.language} />
-            </span>
             <HeaderAccount locale={locale} labels={accountLabels} />
           </div>
         </div>

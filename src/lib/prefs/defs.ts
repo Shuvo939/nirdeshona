@@ -7,13 +7,13 @@
  */
 
 /**
- * Bottom tab bar on phones: home is always first and messages always last; the middle four are theirs.
+ * Bottom tab bar on phones: home is always first and messages always last; the middle three are theirs (then messages and the profile).
  * The default is the site's own shape: home · study · community · blog · messages.
  */
 export const TAB_KEYS = ["study", "feed", "blog", "exams", "review", "courses", "practice", "results", "saved", "notes", "leaderboard", "qa", "tutors", "tools", "dashboard"] as const;
 export type TabKey = (typeof TAB_KEYS)[number];
-export const TAB_COUNT = 4;
-export const DEFAULT_TABS: TabKey[] = ["study", "feed", "blog", "qa"];
+export const TAB_COUNT = 3;
+export const DEFAULT_TABS: TabKey[] = ["study", "feed", "blog"];
 /** The default before the study hub and the blog had tabs: kept by anyone who never chose, so it moves to the new default. */
 const OLD_DEFAULT_TABS = ["exams", "review", "feed"];
 

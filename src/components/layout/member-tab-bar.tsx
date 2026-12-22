@@ -1,23 +1,41 @@
 "use client";
 
-import { CircleUserRound, House } from "lucide-react";
+import { CircleUserRound, House, MessageCircle } from "lucide-react";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 
 import { useAccount } from "@/components/account/account-provider";
 import { TAB_DEST } from "@/components/account/catalog";
 import { usePrefs } from "@/components/account/prefs-provider";
-import { UserMenu, type UserMenuLabels } from "@/components/layout/user-menu";
+import { MessagesTab } from "@/components/messages/messages-button";
+import { UserAvatar } from "@/components/ui/user-avatar";
 import { TabIcon } from "@/components/layout/tab-icon";
 import Link from "@/components/ui/link";
 import { cn, href } from "@/lib/utils";
 
-type Labels = { home: string; guestHome: string; feed: string; messages: string; login: string; items: Record<string, string>; menu: UserMenuLabels };
+type Labels = { home: string; guestHome: string; feed: string; messages: string; login: string; profile: string; items: Record<string, string> };
 
 const HOME = { key: "home", to: "", icon: House, match: (p: string) => p === "" || p === "/me" } as const;
 const tab = (k: "study" | "feed" | "blog" | "qa") => ({ key: k, to: TAB_DEST[k].to, icon: TAB_DEST[k].icon, match: TAB_DEST[k].match! });
-/** Everyone: home · study · community · blog · Q&A, then the account (members can swap the middle four in Customise). */
-const DEFAULT = [HOME, tab("study"), tab("feed"), tab("blog"), tab("qa")];
+/** Everyone: home · study · community · blog; members then get messages and their profile (the middle three are theirs to swap in Customise), guests Q&A and sign in. */
+const DEFAULT = [HOME, tab("study"), tab("feed"), tab("blog")];
+const QA = tab("qa");
+
+/** A guest's last two tabs: Q&A and sign in. */
+function GuestTail({ locale, path, labels }: { locale: string; path: string; labels: Labels }) {
+  const l = locale === "en" ? "en" : "bn";
+  const qaOn = QA.match(path);
+  return (
+    <>
+      <Link href={href(l, QA.to)} aria-label={labels.items.qa} title={labels.items.qa} aria-current={qaOn ? "page" : undefined} className={cn("group relative flex items-center justify-center", qaOn ? "text-foreground" : "text-muted-foreground")}>
+        <TabIcon icon={QA.icon} on={qaOn} />
+      </Link>
+      <Link href={href(l, "/login")} aria-label={labels.login} title={labels.login} className="group relative flex items-center justify-center text-muted-foreground">
+        <TabIcon icon={CircleUserRound} on={path.startsWith("/login")} />
+      </Link>
+    </>
+  );
+}
 
 
 /**
@@ -35,10 +53,11 @@ export function MemberTabBar({ locale, labels }: { locale: string; labels: Label
   const [blogHost, setBlogHost] = useState(false);
   useEffect(() => queueMicrotask(() => setBlogHost(window.location.hostname.startsWith("blog."))), []);
   const path = blogHost ? `/blog${raw}` : raw;
-  // Members: home, their three chosen tabs (Customise), messages. Until their choice loads, the defaults.
+  // Members: home, their three chosen tabs (Customise), messages, profile. Until their choice loads, the defaults.
   const mine = ready
     ? [HOME, ...prefs.tabs.map((k) => ({ key: k, to: TAB_DEST[k].to, icon: TAB_DEST[k].icon, match: TAB_DEST[k].match ?? ((p: string) => p === TAB_DEST[k].to) }))]
     : DEFAULT;
+  const profileOn = path.startsWith("/account") || path.startsWith("/u/");
   const tabs: readonly { key: string; to: string; icon: typeof House; match: (p: string) => boolean }[] = user ? mine : DEFAULT;
   return (
     <>
@@ -63,17 +82,31 @@ export function MemberTabBar({ locale, labels }: { locale: string; labels: Label
               </Link>
             );
           })}
-          {/* Last tab: the account (members: avatar menu; guests: sign in). Messages are in the top header. */}
+          {/* The last two: messages, then your profile (avatar, like Facebook) — guests get Q&A and sign in. */}
           {user ? (
-            <UserMenu user={user} locale={locale} labels={labels.menu} placement="tab" active={path.startsWith("/account") || path.startsWith("/u/")} />
+            <>
+              <MessagesTab locale={locale === "en" ? "en" : "bn"} label={labels.messages} />
+              <Link href={href(locale === "en" ? "en" : "bn", "/account")} data-tour="tab-profile" aria-label={labels.profile} title={labels.profile} aria-current={profileOn ? "page" : undefined} className="group relative flex items-center justify-center">
+                {profileOn && <span aria-hidden className="absolute inset-x-3 top-0 h-[3px] rounded-b-full bg-foreground" />}
+                <span className={cn("grid size-9 place-items-center rounded-full ring-2 transition", profileOn ? "ring-foreground" : "ring-transparent")}>
+                  <UserAvatar name={user.name} image={user.image ?? null} className="size-[30px] rounded-full text-xs" />
+                </span>
+              </Link>
+            </>
           ) : guessing ? (
-            <span aria-hidden className="flex items-center justify-center">
-              <span className="size-[30px] animate-pulse rounded-full bg-muted" />
-            </span>
+            <>
+              <span aria-hidden className="relative hidden items-center justify-center text-muted-foreground [html[data-account=in]_&]:flex">
+                <TabIcon icon={MessageCircle} on={false} />
+              </span>
+              <span aria-hidden className="hidden items-center justify-center [html[data-account=in]_&]:flex">
+                <span className="size-[30px] animate-pulse rounded-full bg-muted" />
+              </span>
+              <span className="contents [html[data-account=in]_&]:hidden">
+                <GuestTail locale={locale} path={path} labels={labels} />
+              </span>
+            </>
           ) : (
-            <Link href={href(locale === "en" ? "en" : "bn", "/login")} aria-label={labels.login} title={labels.login} className="group relative flex items-center justify-center text-muted-foreground">
-              <TabIcon icon={CircleUserRound} on={path.startsWith("/login")} />
-            </Link>
+            <GuestTail locale={locale} path={path} labels={labels} />
           )}
         </div>
       </nav>

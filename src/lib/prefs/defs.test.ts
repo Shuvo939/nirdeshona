@@ -7,11 +7,11 @@ describe("normalizePrefs", () => {
     expect(normalizePrefs(null)).toEqual(DEFAULT_PREFS);
     expect(normalizePrefs({ text: "huge", sathi: 3, chatHeads: "no" })).toEqual(DEFAULT_PREFS);
   });
-  it("keeps four known tabs, filling holes from the defaults", () => {
-    expect(normalizePrefs({ tabs: ["courses"] }).tabs).toEqual(["courses", "study", "feed", "blog"]);
-    expect(normalizePrefs({ tabs: ["exams", "review", "feed"] }).tabs).toEqual(["study", "feed", "blog", "qa"]); // the old default moves to the new one
-    expect(normalizePrefs({ tabs: ["study", "feed", "blog"] }).tabs).toEqual(["study", "feed", "blog", "qa"]); // a three-tab choice gains the fourth
-    expect(normalizePrefs({ tabs: ["notes", "notes", "x", "tools", "qa", "feed", "blog"] }).tabs).toEqual(["notes", "tools", "qa", "feed"]);
+  it("keeps three known tabs, filling holes from the defaults", () => {
+    expect(normalizePrefs({ tabs: ["courses"] }).tabs).toEqual(["courses", "study", "feed"]);
+    expect(normalizePrefs({ tabs: ["exams", "review", "feed"] }).tabs).toEqual(["study", "feed", "blog"]); // the old default moves to the new one
+    expect(normalizePrefs({ tabs: ["study", "feed", "blog", "tutors"] }).tabs).toEqual(["study", "feed", "blog"]); // a four-tab choice keeps three
+    expect(normalizePrefs({ tabs: ["notes", "notes", "x", "tools", "qa", "feed"] }).tabs).toEqual(["notes", "tools", "qa"]);
   });
   it("caps shortcuts and allows none", () => {
     expect(normalizePrefs({ shortcuts: Array(20).fill(0).map((_, i) => ["exams", "practice", "review", "join", "courses", "qa", "results", "certificates", "saved", "notes"][i % 10]) }).shortcuts).toHaveLength(SHORTCUT_MAX);

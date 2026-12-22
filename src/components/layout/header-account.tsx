@@ -7,12 +7,14 @@ import Link from "@/components/ui/link";
 import { useAccount } from "@/components/account/account-provider";
 import { NotificationBell } from "@/components/community/notification-bell";
 import { MessagesButton } from "@/components/messages/messages-button";
+import { LangSwitch } from "@/components/layout/lang-switch";
 import type { Locale } from "@/lib/i18n/config";
 
 import { UserMenu, type UserMenuLabels } from "./user-menu";
 
 type Labels = {
   login: string;
+  language: string;
   menu: UserMenuLabels;
   messages: string;
   notifications: { title: string; empty: string; markAll: string; viewAll?: string };
@@ -31,11 +33,11 @@ export function HeaderAccount({ locale, labels }: { locale: Locale; labels: Labe
     return (
       <>
         <NotificationBell key={user.id} locale={locale} unread={user.unread} labels={labels.notifications} />
-        <MessagesButton locale={locale} label={labels.messages} />
-        {/* Phones: the account lives in the bottom bar's last tab; the header ends with messages. */}
-        <div className="hidden md:block">
-          <UserMenu user={user} locale={locale} labels={labels.menu} />
-        </div>
+        {/* Phones have messages in the bottom bar; the language switch is inside the avatar menu. */}
+        <span className="hidden md:contents">
+          <MessagesButton locale={locale} label={labels.messages} />
+        </span>
+        <UserMenu user={user} locale={locale} labels={labels.menu} />
       </>
     );
   }
@@ -48,14 +50,16 @@ export function HeaderAccount({ locale, labels }: { locale: Locale; labels: Labe
           <span aria-hidden className={`${HEADER_BTN} hidden [html[data-account=in]_&]:grid`}>
             <Bell className={HEADER_ICON} />
           </span>
-          <span aria-hidden className={`${HEADER_BTN} hidden [html[data-account=in]_&]:grid`}>
+          <span aria-hidden className={`${HEADER_BTN} hidden md:[html[data-account=in]_&]:grid`}>
             <MessageCircle className={HEADER_ICON} />
           </span>
-          <span className="hidden md:contents">
-            <span aria-hidden className="acct-skel ml-0.5 size-10 animate-pulse rounded-xl bg-muted" />
-          </span>
+          <span aria-hidden className="acct-skel ml-0.5 size-10 animate-pulse rounded-full bg-muted" />
         </>
       )}
+      {/* Guests: the language switch (members find it in their avatar menu). */}
+      <span className={status === "loading" ? "acct-out contents" : "contents"}>
+        <LangSwitch locale={locale} label={labels.language} />
+      </span>
       <Link
         href={`${base}/login`}
         aria-label={labels.login}
