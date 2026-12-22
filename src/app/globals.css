@@ -1124,6 +1124,13 @@ html[data-focus] [data-tabbar] {
   display: none;
 }
 
+/* On phones the footer itself makes the room for the tab bar, so the page ends dark, not with a
+   grey strip under the footer. */
+@media (max-width: 767.98px) {
+  footer.dark + div[data-tabbar] { display: none; }
+  html:not([data-focus]) footer.dark:has(+ div[data-tabbar]) { padding-bottom: calc(3.75rem + env(safe-area-inset-bottom)); }
+}
+
 /* The visual equation box (MathLive) inside the equation editor. */
 .nd-mathfield { display: block; width: 100%; min-height: 3rem; background: transparent; border: 0; outline: none; font-size: 1.5rem; color: var(--foreground); --caret-color: var(--foreground); --selection-background-color: color-mix(in srgb, var(--foreground) 15%, transparent); --contains-highlight-background-color: transparent; }
 .nd-mathfield::part(menu-toggle) { display: none; }

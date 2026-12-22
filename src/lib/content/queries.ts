@@ -247,7 +247,8 @@ export function listQuotes(locale: Locale, categoryId?: string) {
 
 /* ---------------------------------------------------------------- exams */
 
-export type ExamFilter = { levelId?: string; levelIds?: string[]; subjectId?: string; mode?: "live" | "practice"; q?: string };
+/** `newest` with `limit`: the latest few exams (the /exams start state), not the browsing order. */
+export type ExamFilter = { levelId?: string; levelIds?: string[]; subjectId?: string; mode?: "live" | "practice"; q?: string; newest?: boolean; limit?: number };
 
 export function listOpenExams(locale: Locale, f: ExamFilter = {}) {
   return safe([] as Awaited<ReturnType<typeof examListQuery>>, () => examListQuery(locale, f));
@@ -282,8 +283,8 @@ function examListQuery(locale: Locale, f: ExamFilter = {}) {
       ),
     )
     // Every public exam in both languages; the reader's own language first.
-    .orderBy(desc(sql`${exams.locale} = ${locale}`), desc(exams.mode), asc(exams.startsAt), desc(exams.createdAt))
-    .limit(120);
+    .orderBy(...(f.newest ? [desc(sql`${exams.locale} = ${locale}`), desc(exams.createdAt)] : [desc(sql`${exams.locale} = ${locale}`), desc(exams.mode), asc(exams.startsAt), desc(exams.createdAt)]))
+    .limit(Math.min(f.limit ?? 120, 120));
 }
 
 /** Every visible level with its parent (family → exam), for the class and sub-class menus on /exams. */
