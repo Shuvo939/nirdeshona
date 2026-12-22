@@ -1025,7 +1025,7 @@ html[data-motion="reduce"] *::after {
   .nd-panel { margin-inline: -1rem; border-radius: 0 !important; }
   /* Feed-style pages (CommunityFrame, SideFrame: the community, the blog, the members' home): every
      card of the page runs edge to edge, like a social feed; a card inside a card keeps its shape. */
-  .feed-canvas :is(article, section, details, form, div):is(.bg-card, .hero-pattern):not(.absolute, .fixed, .sticky):not(:is(.bg-card, .hero-pattern) *) { margin-inline: -1rem; border-radius: 0 !important; }
+  .feed-canvas :is(article, section, details, form, div, a):is(.bg-card, .hero-pattern):not(.absolute, .fixed, .sticky):not(:is(.bg-card, .hero-pattern) *) { margin-inline: -1rem; border-radius: 0 !important; }
 }
 
 /* Card lists that become a swipeable row on phones (grid again from sm up). */

@@ -9,7 +9,7 @@ import { useEffect, useId, useRef, useState, type InputHTMLAttributes } from "re
 import { authClient } from "@/lib/auth/client";
 import { safeNextPath } from "@/lib/auth/cookies";
 import { passwordScore } from "@/lib/auth/password-strength";
-import { normalizePrefs, startPath } from "@/lib/prefs/defs";
+
 import { cn } from "@/lib/utils";
 import type { Dict } from "@/lib/i18n/dict";
 
@@ -137,13 +137,6 @@ async function afterSignIn(locale: string, target: string) {
         }>,
     )
     .catch(() => ({ user: null }));
-  // No particular destination (the plain home): the member's chosen first page (Customise).
-  if (me.user && !me.user.onboard && (target === `/${locale}` || target === `/${locale}/`)) {
-    const p = await fetch("/api/me/prefs", { cache: "no-store" })
-      .then((r) => r.json() as Promise<{ prefs?: { startPage?: string } }>)
-      .catch(() => null);
-    if (p?.prefs?.startPage) target = `/${locale}${startPath(normalizePrefs(p.prefs).startPage)}`;
-  }
   const dest = me.user?.onboard ? welcomeUrl(locale, target) : target;
   const url = me.user?.needsCode ? `/${locale}/verify-login?next=${encodeURIComponent(dest)}` : dest;
   // Signing in from the popup returns to the same page: reload it (a hash-only change wouldn't).

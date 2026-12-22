@@ -25,7 +25,7 @@ import { myPractice } from "@/lib/exam/stats";
 import { listMyAttempts } from "@/lib/exam/view";
 import { formatDate, formatNumber, isLocale, pick, type Locale } from "@/lib/i18n/config";
 import { getDict } from "@/lib/i18n/dict";
-import { arrange, DEFAULT_DASH, normalizePrefs, type DashBlock } from "@/lib/prefs/defs";
+import { arrange, DEFAULT_DASH, type DashBlock } from "@/lib/prefs/defs";
 import { cn, href } from "@/lib/utils";
 
 export const metadata: Metadata = { robots: { index: false } };
@@ -63,7 +63,6 @@ export default async function Dashboard({ params }: PageProps<"/[lang]/dashboard
     countMyComments(user.id).catch(() => 0),
   ]);
   const savedQ = await savedQuotes(user.id, 6).catch(() => []);
-  const prefs = normalizePrefs(profile?.prefs);
   const now = requestTime();
   const D = t.dashboard;
   const certs = courses.filter((c) => c.serial);
@@ -101,7 +100,6 @@ export default async function Dashboard({ params }: PageProps<"/[lang]/dashboard
       {D.pages.seeAll} →
     </Link>
   );
-
 
   // The member arranges these (Customise → Dashboard): their order first, hidden ones left out.
   const blocks: Record<DashBlock, ReactNode> = {
@@ -524,7 +522,7 @@ export default async function Dashboard({ params }: PageProps<"/[lang]/dashboard
       </section>
     ),
   };
-  const order = arrange(DEFAULT_DASH, prefs.dash);
+  const order = arrange(DEFAULT_DASH, { order: [], hidden: [] });
 
   return (
     <>

@@ -1,35 +1,7 @@
 import { greet } from "@/lib/home/greet";
 import type { Metadata } from "next";
 import { and, asc, eq } from "drizzle-orm";
-import {
-  ArrowRight,
-  ChartNoAxesColumn,
-  Bookmark,
-  CalendarClock,
-  BookOpenText,
-  Calculator,
-  ChevronRight,
-  ClipboardCheck,
-  ClipboardPen,
-  Flame,
-  GraduationCap,
-  Hourglass,
-  House,
-  LayoutDashboard,
-  ListChecks,
-  MessageCircleQuestion,
-  PlayCircle,
-  Plus,
-  Radio,
-  Repeat,
-  Shuffle,
-  Sparkles,
-  Target,
-  Timer,
-  FileText,
-  Trophy,
-  Wrench,
-} from "lucide-react";
+import { ArrowRight, ChartNoAxesColumn, Bookmark, CalendarClock, BookOpenText, Calculator, ChevronRight, ClipboardCheck, ClipboardPen, Flame, GraduationCap, Hourglass, House, LayoutDashboard, ListChecks, MessageCircleQuestion, PlayCircle, Plus, Radio, Repeat, Shuffle, Sparkles, Target, Timer, FileText, Trophy, Wrench } from "lucide-react";
 import { notFound } from "next/navigation";
 import { Fragment, type ReactNode } from "react";
 
@@ -40,6 +12,7 @@ import { ArticleRow } from "@/components/content/article-card";
 import { ExamCard } from "@/components/exam/exam-card";
 import { GuidedTour } from "@/components/help/guided-tour";
 import { QodCard } from "@/components/study/qod-card";
+import { ExploreGrid } from "@/components/home/explore-grid";
 import Link from "@/components/ui/link";
 import { SideFrame } from "@/components/ui/side-frame";
 import { getSessionUser, roleAtLeast } from "@/lib/auth/session";
@@ -55,7 +28,7 @@ import { listMyAttempts } from "@/lib/exam/view";
 import { listQuestions } from "@/lib/forum";
 import { formatNumber, isLocale, pick, type Locale } from "@/lib/i18n/config";
 import { getDict } from "@/lib/i18n/dict";
-import { arrange, defaultHomeOrder, normalizePrefs, type HomeBlock } from "@/lib/prefs/defs";
+import { arrange, defaultHomeOrder, type HomeBlock } from "@/lib/prefs/defs";
 import { questionOfTheDay, reviewStats, syncCards } from "@/lib/study";
 import { DAILY_GOAL } from "@/lib/study/srs";
 import { cn, href } from "@/lib/utils";
@@ -561,7 +534,6 @@ export default async function MemberHome(props: PageProps<"/[lang]/me">) {
   // Each member arranges their home (Customise → My home); the default order suits who they are:
   // students their goal and space first, readers reading first, teachers their tools first.
   const kind = type === "general" ? "general" : type === "teacher" || teacher ? "teacher" : "student";
-  const prefs = normalizePrefs(profile?.prefs);
   const parts: Record<HomeBlock, ReactNode> = {
     goal: goalBlock,
     shortcuts: shortcutsBlock,
@@ -572,7 +544,7 @@ export default async function MemberHome(props: PageProps<"/[lang]/me">) {
     reading: readingBlock,
     teacher: teacherBlock,
   };
-  const blocks = arrange(defaultHomeOrder(kind), prefs.home).map((k) => (parts[k] ? <Fragment key={k}>{parts[k]}</Fragment> : null));
+  const blocks = arrange(defaultHomeOrder(kind), { order: [], hidden: [] }).map((k) => (parts[k] ? <Fragment key={k}>{parts[k]}</Fragment> : null));
 
   return (
     <SideFrame left={left} right={right}>
@@ -581,6 +553,8 @@ export default async function MemberHome(props: PageProps<"/[lang]/me">) {
         {greeting}
         {setup}
         {resume}
+        {/* Every section, one tap each: nothing to set up to reach any of them. */}
+        <ExploreGrid locale={locale} t={t} />
         <AdSlot slot="home-top" />
         {blocks}
       </div>
