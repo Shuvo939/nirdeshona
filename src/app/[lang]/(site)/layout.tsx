@@ -12,7 +12,7 @@ export default async function SiteLayout({ children, params }: LayoutProps<"/[la
     <>
       <TopStrip locale={locale} />
       <Header locale={locale} />
-      <main id="main" className="flex-1">
+      <main id="main" className="nd-phone-edge flex-1">
         {children}
       </main>
       <AdSlot slot="footer" className="px-4 pb-8 pt-2" />

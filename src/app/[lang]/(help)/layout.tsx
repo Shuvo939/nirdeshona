@@ -11,7 +11,7 @@ export default async function HelpLayout({ children, params }: LayoutProps<"/[la
   return (
     <>
       <HelpHeader locale={locale} />
-      <main id="main" className="flex-1">
+      <main id="main" className="nd-phone-edge flex-1">
         {children}
       </main>
       <HelpFooter locale={locale} />
