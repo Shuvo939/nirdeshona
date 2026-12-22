@@ -53,7 +53,8 @@ function readCachedMe(): Me | null {
   }
 }
 
-function keepMe(user: Me | null) {
+/** Also called right after signing in, so the very first page already paints the member's header. */
+export function keepMe(user: Me | null) {
   try {
     if (!user) return localStorage.removeItem(ME_CACHE);
     const { id, name, username, image, role, teacher, staff, roles, needsCode, actualRole } = user;

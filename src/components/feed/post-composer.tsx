@@ -45,7 +45,7 @@ export function PostComposer({ locale, L }: { locale: Locale; L: PostComposerLab
   return (
     <div className="rounded-3xl bg-card p-3 shadow-soft sm:p-4">
       <div className="flex gap-3">
-        <UserAvatar name={user?.name ?? "?"} image={user?.image ?? null} className="size-10 text-sm" />
+        {user ? <UserAvatar name={user.name} image={user.image ?? null} className="size-10 text-sm" /> : <span aria-hidden className="size-10 shrink-0 animate-pulse rounded-full bg-muted" />}
         {open ? (
           <LiveField post value={body} onChange={(v) => setBody(v.slice(0, 8000))} lang={locale === "en" ? "en" : "bn"} rows={4} images={false} placeholder={L.composer} className="min-w-0 flex-1" />
         ) : (
