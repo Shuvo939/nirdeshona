@@ -92,28 +92,28 @@ export default async function ReviewPage({ params }: PageProps<"/[lang]/dashboar
       {hero}
       <div className="mx-auto flex max-w-5xl flex-col gap-5 px-4 pb-8">
         {/* Due now and how to start. */}
-        <section className="hero-pattern overflow-hidden rounded-3xl p-4 text-white sm:p-6" data-review-hero>
+        <section className="overflow-hidden rounded-3xl bg-card shadow-soft p-4 text-foreground sm:p-6" data-review-hero>
           <div className="flex items-start gap-4">
             <div className="min-w-0 flex-1">
-              <p className="text-sm text-white/70">{stats.due > 0 ? s.due : s.dueNone}</p>
+              <p className="text-sm text-muted-foreground">{stats.due > 0 ? s.due : s.dueNone}</p>
               {stats.due > 0 ? (
                 <p className="mt-0.5 font-display text-5xl font-bold leading-none tabular-nums">{n(stats.due)}</p>
               ) : (
                 <>
                   <p className="mt-1 font-display text-2xl leading-snug">{s.allDone}</p>
-                  <p className="mt-1 text-sm text-white/75">{stats.nextDue ? s.nextAt.replace("{t}", formatDate(stats.nextDue, lang, true)) : s.allDoneText}</p>
+                  <p className="mt-1 text-sm text-muted-foreground">{stats.nextDue ? s.nextAt.replace("{t}", formatDate(stats.nextDue, lang, true)) : s.allDoneText}</p>
                 </>
               )}
             </div>
             <div className="relative size-[5.25rem] shrink-0" role="img" aria-label={`${s.goal.replace("{n}", n(DAILY_GOAL))}: ${n(stats.today)}`}>
               <svg viewBox="0 0 80 80" className="size-full -rotate-90" aria-hidden>
-                <circle cx="40" cy="40" r="34" fill="none" stroke="rgb(255 255 255 / 0.15)" strokeWidth="8" />
+                <circle cx="40" cy="40" r="34" fill="none" stroke="var(--muted)" strokeWidth="8" />
                 <circle
                   cx="40"
                   cy="40"
                   r="34"
                   fill="none"
-                  stroke={goalPct >= 100 ? "var(--success)" : "white"}
+                  stroke={goalPct >= 100 ? "var(--success)" : "var(--foreground)"}
                   strokeWidth="8"
                   strokeLinecap="round"
                   strokeDasharray={`${(goalPct / 100) * RING} ${RING}`}
@@ -123,9 +123,9 @@ export default async function ReviewPage({ params }: PageProps<"/[lang]/dashboar
                 <span>
                   <span className="block text-lg font-bold tabular-nums">
                     {n(stats.today)}
-                    <span className="text-xs font-normal text-white/60">/{n(DAILY_GOAL)}</span>
+                    <span className="text-xs font-normal text-muted-foreground">/{n(DAILY_GOAL)}</span>
                   </span>
-                  <span className="mt-0.5 block text-[10px] text-white/70">{s.today}</span>
+                  <span className="mt-0.5 block text-[10px] text-muted-foreground">{s.today}</span>
                 </span>
               </div>
             </div>
@@ -139,11 +139,11 @@ export default async function ReviewPage({ params }: PageProps<"/[lang]/dashboar
                 [Trophy, stats.mastered, s.mastered],
               ] as const
             ).map(([Icon, v, label]) => (
-              <div key={label} className="rounded-2xl bg-white/10 px-2.5 py-2">
+              <div key={label} className="rounded-2xl bg-muted px-2.5 py-2">
                 <dd className="flex items-center gap-1.5 text-lg font-bold tabular-nums">
                   <Icon className="size-4" /> {n(v)}
                 </dd>
-                <dt className="truncate text-[11px] text-white/70">{label}</dt>
+                <dt className="truncate text-[11px] text-muted-foreground">{label}</dt>
               </div>
             ))}
           </dl>
@@ -152,23 +152,23 @@ export default async function ReviewPage({ params }: PageProps<"/[lang]/dashboar
             <div className="mt-4 flex flex-wrap items-center gap-2">
               <Link
                 href={session("?n=10")}
-                className="inline-flex h-11 flex-1 items-center justify-center gap-2 rounded-full bg-white px-5 text-sm font-semibold text-black sm:flex-none"
+                className="inline-flex h-11 flex-1 items-center justify-center gap-2 rounded-full bg-primary px-5 text-sm font-semibold text-primary-foreground sm:flex-none"
               >
                 <Repeat className="size-4" /> {s.start}
               </Link>
-              <span className="text-xs text-white/70">{D.size}</span>
+              <span className="text-xs text-muted-foreground">{D.size}</span>
               {SIZES.filter((k) => k <= Math.max(5, stats.due)).map((k) => (
                 <Link
                   key={k}
                   href={session(`?n=${k}`)}
-                  className="inline-flex h-9 items-center rounded-full bg-white/10 px-3.5 text-sm font-semibold tabular-nums hover:bg-white/20"
+                  className="inline-flex h-9 items-center rounded-full bg-muted px-3.5 text-sm font-semibold tabular-nums hover:bg-muted"
                 >
                   {D.sizeN.replace("{n}", n(k))}
                 </Link>
               ))}
             </div>
           ) : (
-            <Link href={href(lang, "/exams/practice")} className="mt-4 inline-flex h-11 items-center gap-2 rounded-full bg-white px-5 text-sm font-semibold text-black">
+            <Link href={href(lang, "/exams/practice")} className="mt-4 inline-flex h-11 items-center gap-2 rounded-full bg-primary px-5 text-sm font-semibold text-primary-foreground">
               <Shuffle className="size-4" /> {s.practice}
             </Link>
           )}

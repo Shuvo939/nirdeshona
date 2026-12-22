@@ -79,7 +79,7 @@ export default async function MyPointsPage({ params }: PageProps<"/[lang]/dashbo
       </PageHero>
       <div className="mx-auto flex max-w-5xl flex-col gap-5 px-4 pb-8">
         <div className="grid gap-3 lg:grid-cols-[minmax(0,1fr)_17rem]">
-          <section className="relative overflow-hidden rounded-3xl bg-foreground p-5 text-background shadow-soft sm:p-6">
+          <section className="relative overflow-hidden rounded-3xl bg-card p-5 text-foreground shadow-soft sm:p-6">
             <div className="orbit -right-16 -top-20 size-56 opacity-20" aria-hidden />
             <div className="relative flex items-center gap-4">
               <LevelRing pct={pct} level={n(lv.level)} />
@@ -92,8 +92,8 @@ export default async function MyPointsPage({ params }: PageProps<"/[lang]/dashbo
                 </p>
               </div>
             </div>
-            <div className="relative mt-5 h-2 overflow-hidden rounded-full bg-background/15" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={pct}>
-              <div className="h-full rounded-full bg-background" style={{ width: `${Math.max(2, pct)}%` }} />
+            <div className="relative mt-5 h-2 overflow-hidden rounded-full bg-muted" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={pct}>
+              <div className="h-full rounded-full bg-foreground" style={{ width: `${Math.max(2, pct)}%` }} />
             </div>
             <p className="relative mt-2 text-sm opacity-70">
               {lv.next === null ? T.maxLevel : T.toNext.replace("{n}", n(lv.next - pts.total)).replace("{name}", nextName ?? "")}
