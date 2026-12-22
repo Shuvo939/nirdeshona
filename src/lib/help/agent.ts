@@ -12,7 +12,8 @@ import { search as siteSearch } from "@/lib/search";
 
 import { bestPassage, detectLang, isFollowUp, localiseLinks, meaningfulTerms, pick, smallTalk, stripPersonal, taka, type Lang } from "./agent-core";
 import { chatIntent, chatReply, vary } from "./chat";
-import { isRemark, keepTalking, talk } from "./talk";
+import { knowledgeAnswer } from "./knowledge";
+import { clean, isRemark, keepTalking, talk } from "./talk";
 import { publishedHelp } from "./index";
 import { KB, type KbEntry } from "./kb";
 import { intentOf, normalize, search, terms, type HelpDoc } from "./search";
@@ -302,6 +303,24 @@ async function siteAnswer(message: string, lang: Lang): Promise<AgentCard[]> {
   return [];
 }
 
+/** Words that make a question about Nirdeshona itself (its account, exams, courses, plans…). */
+const SITE_WORDS = /(নির্দেশনা|nirdeshona|সাইট|ওয়েবসাইট|website|অ্যাকাউন্ট|একাউন্ট|account|লগইন|login|সাইন ?ইন|sign ?in|পাসওয়ার্ড|password|প্ল্যান|plan|প্রো|\bpro\b|পেমেন্ট|payment|বিকাশ|নগদ|সার্টিফিকেট|certificate|সনদ|কোর্স|course|পরীক্ষা দেব|পরীক্ষা দিব|মডেল টেস্ট|exam|প্র্যাকটিস|practice|রিভিশন|revision|পয়েন্ট|point|ব্যাজ|badge|টিউটর|tutor|গ্রুপ|group|কমিউনিটি|community|পোস্ট|post|প্রোফাইল|profile|নোটিফিকেশন|notification|ড্যাশবোর্ড|dashboard|ফলাফল|result|রেজাল্ট|ব্লগ|blog|অ্যাপ|app|ডার্ক মোড|dark mode|ভাষা বদল|রিপোর্ট|report|ট্র্যাশ|trash|মুছ|delete|সাথী|sathi|বিজ্ঞাপন|\bad\b|ads)/i;
+
+const CARD_STOP = new Set("সম্পর্কে নিয়ে বিষয়ে বলো বলুন বলেন জানাও কিছু তথ্য দাও দিন একটু আমাকে কী কি কেন কীভাবে কিভাবে কোথায় কবে কত কোন জানো জানেন হয় হবে করে করব করবো আছে নেই about tell what how why where when which the and with from your for".split(" "));
+
+/** Site cards that share a real word (not "about", "tell"…) with the question; the rest are noise. */
+function relevantCards(message: string, cards: AgentCard[]): AgentCard[] {
+  const words = clean(message)
+    .split(" ")
+    .map((w) => w.replace(/(ের|এর|র|য়ে|তে|কে|দের|গুলো|টি|টা)$/u, ""))
+    .filter((w) => w.length >= 3 && !CARD_STOP.has(w));
+  if (!words.length) return [];
+  return cards.filter((c) => {
+    const hay = `${c.title} ${c.sub ?? ""}`.toLowerCase();
+    return words.some((w) => hay.includes(w));
+  });
+}
+
 /* -------------------------------------------------------------- AI (rare) */
 
 async function aiAnswer(message: string, lang: Lang, context: Doc[]): Promise<string | null> {
@@ -422,8 +441,26 @@ export async function agentReply(input: { message: string; history: AgentTurn[];
     return { lang, text: `${opener}${opener && body.startsWith("1.") ? "\n\n" : ""}${body}${link}`, suggestions: suggestionsFrom(lang, d, rest), source: d.kind };
   }
 
-  // 4. The site's own content on the topic (for real questions and topics, not chat).
-  const cards = remark ? [] : await siteAnswer(message, lang);
+  // 4. General knowledge (knowledge-data.ts): Bangladesh, history, science, maths, grammar, study…
+  const known = remark ? null : knowledgeAnswer(message, lang);
+  if (known) {
+    await log(lang, message, 1);
+    return { lang, text: known.text, suggestions: lang === "bn" ? ["আরও সহজ করে বলো", "একটা উদাহরণ দাও", "পড়ার টিপস দাও"] : ["Explain it more simply", "Give an example", "Study tips"], source: "kb" };
+  }
+
+  // A question about the world, not about Nirdeshona: the study companion answers before any site
+  // cards, and cards are shown only when they share a real word with the question.
+  const aboutSite = SITE_WORDS.test(clean(message));
+  if (!remark && !aboutSite) {
+    const chat = await aiChat(message, lang, history);
+    if (chat) {
+      await log(lang, message, 1);
+      return { lang, text: localiseLinks(chat, lang), suggestions: lang === "bn" ? ["আরও সহজ করে বলো", "একটা উদাহরণ দাও", "পড়ার টিপস"] : ["Explain it more simply", "Give an example", "Study tips"], source: "ai" };
+    }
+  }
+
+  // 5. The site's own content on the topic (for real questions and topics, not chat).
+  const cards = remark ? [] : relevantCards(message, await siteAnswer(message, lang));
   if (cards.length) {
     await log(lang, message, cards.length);
     return { lang, text: T.site, cards, suggestions: hits.slice(0, 2).map((h) => h.doc.title), source: "site" };
@@ -446,5 +483,15 @@ export async function agentReply(input: { message: string; history: AgentTurn[];
   }
   await log(lang, message, 0);
   if (remark) return { lang, ...keepTalking(lang, seed), source: "chat" };
+  if (!aboutSite)
+    return {
+      lang,
+      text:
+        lang === "bn"
+          ? "এ বিষয়ে এখন নিশ্চিত করে বলতে পারছি না, ভুল কিছু বলতে চাই না। 🙏 প্রশ্নটা একটু অন্যভাবে লিখে দেখবেন? বাংলাদেশ, ইতিহাস, বিজ্ঞান, গণিত, ব্যাকরণ বা পড়ার কৌশল নিয়ে জিজ্ঞেস করতে পারেন।"
+          : "I can't say that for sure right now, and I don't want to guess. 🙏 Could you put it another way? You can ask about Bangladesh, history, science, maths, grammar or study skills.",
+      suggestions: lang === "bn" ? ["বাংলাদেশ সম্পর্কে বলো", "নিউটনের গতির সূত্র", "মনে রাখার কৌশল"] : ["Tell me about Bangladesh", "Newton's laws", "How to remember what I study"],
+      source: "fallback",
+    };
   return { lang, text: T.unsure, handoff: true, suggestions: SUGGEST[lang].slice(0, 3), source: "fallback" };
 }

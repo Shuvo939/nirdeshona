@@ -1,0 +1,103 @@
+/*
+ * Sathi's general-knowledge lookup over knowledge-data.ts: no database, no network, no AI.
+ * See that file for the key syntax. Pure: tested in knowledge.test.ts.
+ */
+
+import type { Lang } from "./agent-core";
+import { KNOWLEDGE, type KnowledgeRow } from "./knowledge-data";
+import { ABBREVIATIONS, CAPITALS, DISTRICTS, ELEMENTS, INVENTIONS, OPPOSITES } from "./knowledge-tables";
+import { clean } from "./talk";
+
+type Entry = { id: string; groups: RegExp[]; overview: boolean; bn: string; en?: string };
+
+const DIV_EN: Record<string, string> = { ঢাকা: "Dhaka", চট্টগ্রাম: "Chattogram", রাজশাহী: "Rajshahi", খুলনা: "Khulna", বরিশাল: "Barishal", সিলেট: "Sylhet", রংপুর: "Rangpur", ময়মনসিংহ: "Mymensingh" };
+const plain = (s: string) => s.replace(/\s*\(.*\)$/, "");
+const title = (s: string) => s.split("|")[0].replace(/\\b|\?|'/g, "").replace(/\b\w/g, (c) => c.toUpperCase());
+
+/** Rows made from the fact tables (knowledge-tables.ts). */
+function tableRows(): KnowledgeRow[] {
+  const rows: KnowledgeRow[] = [];
+  for (const [bn, en, div] of DISTRICTS)
+    rows.push([`district_${en.split("|")[0]}`, `${bn}|${en}; বিভাগ|division|কোথায়|অবস্থিত|where`, `${bn} জেলা ${div} বিভাগে।`, `${title(en)} district is in ${DIV_EN[div]} division.`]);
+  for (const div of Object.keys(DIV_EN)) {
+    const list = DISTRICTS.filter((d) => d[2] === div);
+    rows.push([`division_${DIV_EN[div]}`, `${div}|${DIV_EN[div].toLowerCase()}; বিভাগ|division; জেলা|district`, `${div} বিভাগে জেলা ${list.length.toLocaleString("bn-BD")}টি: ${list.map((d) => d[0]).join(", ")}।`, `${DIV_EN[div]} division has ${list.length} districts: ${list.map((d) => title(d[1])).join(", ")}.`]);
+  }
+  for (const [bn, en, capBn, capEn] of CAPITALS)
+    rows.push([`capital_${en.split("|")[0]}`, `${bn}|${en}; রাজধানী|capital`, `${bn}-এর রাজধানী ${capBn}।`, `The capital of ${title(en)} is ${capEn}.`]);
+  for (const [n, sym, bn, en] of ELEMENTS)
+    rows.push([`element_${sym}`, `${plain(bn)}|${en}|\\b${sym.toLowerCase()}\\b মৌল; প্রতীক|সংকেত|symbol|পারমাণবিক সংখ্যা|atomic number`, `${bn}: প্রতীক ${sym}, পারমাণবিক সংখ্যা ${n.toLocaleString("bn-BD")}।`, `${title(en)}: symbol ${sym}, atomic number ${n}.`]);
+  for (const [id, bnKeys, enKeys, bn, en] of INVENTIONS)
+    rows.push([`invention_${id}`, `${bnKeys}|${enKeys}; আবিষ্কার|উদ্ভাবন|জনক|কে|কবে|invent|discover|who|father`, bn, en]);
+  for (const [bnKeys, enKeys, bn, en] of ABBREVIATIONS)
+    rows.push([`abbr_${enKeys.replace(/[^a-z]/g, "").slice(0, 12)}`, `${bnKeys}|${enKeys}; পূর্ণরূপ|পূর্ণ রূপ|মানে|কী|কি|full form|stand|meaning|what|কাজ`, bn, en]);
+  OPPOSITES.forEach(([a, b], i) => {
+    rows.push([`opp_${i}`, `${a}; বিপরীত|উল্টো|opposite`, `"${a}"-এর বিপরীত শব্দ "${b}"।`]);
+    rows.push([`opp_${i}r`, `${b}; বিপরীত|উল্টো|opposite`, `"${b}"-এর বিপরীত শব্দ "${a}"।`]);
+  });
+  return rows;
+}
+
+let compiled: Entry[] | null = null;
+function entries(): Entry[] {
+  if (compiled) return compiled;
+  compiled = [...KNOWLEDGE, ...tableRows()].map(([id, keys, bn, en]) => {
+    const overview = keys.trimStart().startsWith("*");
+    const groups = keys
+      .replace(/^\s*\*/, "")
+      .split(";")
+      .map((g) => g.trim())
+      .filter(Boolean)
+      .map((g) => new RegExp(g, "iu"));
+    return { id, groups, overview, bn, en };
+  });
+  return compiled;
+}
+
+/** Words that only ask for something ("tell me about…"), so "বাংলাদেশ সম্পর্কে বলো" is an overview question. */
+const ABOUT = new Set(
+  "সম্পর্কে নিয়ে বিষয়ে বলো বলুন বলেন বল বলতো বলো তো জানাও জানান জানতে চাই কী কি কিছু তথ্য দাও দিন একটু আমাকে আমায় সংক্ষেপে বিস্তারিত ব্যাখ্যা করো কর করুন পরিচিতি পরিচয় কেমন জানো জানেন জানিস এর আর ও তো সাথী ভাই আপু plz please about tell me what is are the a an explain info information on of describe know you do".split(" "),
+);
+
+function isOverviewAsk(text: string, matched: RegExpExecArray): boolean {
+  const rest = (text.slice(0, matched.index) + " " + text.slice(matched.index + matched[0].length)).trim();
+  if (!rest) return true;
+  // Leftover case endings of the matched word ("বাংলাদেশের" → "ের") and short bits don't count.
+  return rest.split(" ").every((w) => !w || w.length <= 2 || /^[\u09BE-\u09D7্ের]+/.test(w) || ABOUT.has(w));
+}
+
+export type KnowledgeHit = { id: string; text: string };
+
+/** The best entry for this question, or null. Most groups wins; then the longest match. */
+export function knowledgeAnswer(message: string, lang: Lang): KnowledgeHit | null {
+  const text = clean(message);
+  if (!text) return null;
+  let best: { e: Entry; score: number } | null = null;
+  for (const e of entries()) {
+    if (lang === "en" && !e.en) continue;
+    let len = 0;
+    let ok = true;
+    for (const re of e.groups) {
+      const m = re.exec(text);
+      if (!m) {
+        ok = false;
+        break;
+      }
+      if (e.overview && !isOverviewAsk(text, m)) {
+        ok = false;
+        break;
+      }
+      len += m[0].length;
+    }
+    if (!ok) continue;
+    const score = e.groups.length * 1000 + len;
+    if (!best || score > best.score) best = { e, score };
+  }
+  if (!best) return null;
+  return { id: best.e.id, text: lang === "en" ? best.e.en! : best.e.bn };
+}
+
+/** How many answers Sathi knows without AI (tests and docs). */
+export function knowledgeSize(): number {
+  return entries().length;
+}
