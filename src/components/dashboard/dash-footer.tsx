@@ -1,4 +1,6 @@
-import { Bell, ExternalLink, LifeBuoy, MessageCircleHeart, Settings, SlidersHorizontal } from "lucide-react";
+import { ExternalLink, LifeBuoy, MessageCircleHeart, Settings } from "lucide-react";
+
+import { AppMark } from "@/components/layout/brand";
 
 import { LangSwitch } from "@/components/layout/lang-switch";
 import { ThemeMenu } from "@/components/theme/theme";
@@ -17,40 +19,39 @@ import { SathiLink } from "./sathi-link";
 export function DashFooter({ locale }: { locale: Locale }) {
   const t = getDict(locale);
   const S = t.dshell;
-  const row = "flex items-center gap-2.5 rounded-2xl px-3 py-2.5 text-left text-sm font-semibold leading-snug transition hover:bg-muted";
+  const tile = "flex items-center gap-3 rounded-2xl bg-muted/60 px-3.5 py-3 text-sm font-semibold transition hover:bg-muted";
+  const ico = "grid size-9 shrink-0 place-items-center rounded-full bg-card shadow-soft";
+  const small = "hover:text-foreground hover:underline";
   return (
     <footer data-dash-footer className="mt-10 border-t border-border bg-card print:hidden">
       <div className="mx-auto flex max-w-5xl flex-col gap-6 px-4 py-6 sm:py-8">
         <DashShortcuts locale={locale} labels={t.custom.items} title={S.shortcuts} edit={S.editShortcuts} empty={S.noShortcuts} />
-        <nav aria-label={S.settings} className="grid grid-cols-2 gap-1 border-t border-border pt-4 sm:grid-cols-3 lg:grid-cols-6">
-          <Link href={`${href(locale, "/account")}?tab=customize`} className={row}>
-            <SlidersHorizontal className="size-4 shrink-0" /> {S.customize}
+        {/* The few ways on: settings, help, Sathi and the main site — as tiles, like LinkedIn's / Facebook's menu. */}
+        <nav aria-label={S.settings} className="grid grid-cols-2 gap-2 border-t border-border pt-5 lg:grid-cols-4">
+          <Link href={href(locale, "/account")} className={tile}>
+            <span className={ico}><Settings className="size-4" /></span> {S.settings}
           </Link>
-          <Link href={href(locale, "/account")} className={row}>
-            <Settings className="size-4 shrink-0" /> {S.settings}
+          <Link href={href(locale, "/help")} className={tile}>
+            <span className={ico}><LifeBuoy className="size-4" /></span> {S.help}
           </Link>
-          <Link href={`${href(locale, "/account")}?tab=alerts`} className={row}>
-            <Bell className="size-4 shrink-0" /> <span className="leading-snug">{S.notifySettings}</span>
-          </Link>
-          <Link href={href(locale, "/help")} className={row}>
-            <LifeBuoy className="size-4 shrink-0" /> {S.help}
-          </Link>
-          <SathiLink className={row} label={S.askSathi} icon={<MessageCircleHeart className="size-4 shrink-0" />} />
-          <Link href={href(locale, "/")} className={row}>
-            <ExternalLink className="size-4 shrink-0" /> {S.backToSite}
+          <SathiLink className={tile} label={S.askSathi} icon={<span className={ico}><MessageCircleHeart className="size-4" /></span>} />
+          <Link href={href(locale, "/")} className={tile}>
+            <span className={ico}><ExternalLink className="size-4" /></span> {S.backToSite}
           </Link>
         </nav>
-        <div className="flex flex-col gap-3 border-t border-border pt-4 text-xs text-muted-foreground sm:flex-row sm:items-center sm:justify-between">
-          <p>
-            {S.footerNote} © {formatNumber(new Date().getFullYear(), locale)} {t.brand} ·{" "}
-            <Link href={href(locale, "/privacy")} className="hover:text-foreground hover:underline">
-              {S.privacy}
-            </Link>{" "}
-            ·{" "}
-            <Link href={href(locale, "/terms")} className="hover:text-foreground hover:underline">
-              {S.terms}
-            </Link>
+        {/* Small print, centred (LinkedIn-style), then the brand and language / theme. */}
+        <div className="flex flex-col items-center gap-3 border-t border-border pt-5 text-center text-xs text-muted-foreground">
+          <p className="flex flex-wrap justify-center gap-x-3 gap-y-1">
+            <Link href={href(locale, "/about")} className={small}>{t.footer.about}</Link>
+            <Link href={href(locale, "/privacy")} className={small}>{S.privacy}</Link>
+            <Link href={href(locale, "/terms")} className={small}>{S.terms}</Link>
+            <Link href={href(locale, "/contact")} className={small}>{t.footer.contact}</Link>
+            <Link href={href(locale, "/pricing")} className={small}>{t.footer.pricing}</Link>
           </p>
+          <p className="flex items-center gap-2">
+            <AppMark className="size-5" alt="" /> <span className="font-semibold text-foreground/80">{t.brand}</span> © {formatNumber(new Date().getFullYear(), locale)}
+          </p>
+          <p>{S.footerNote}</p>
           <div className="flex items-center gap-1">
             <ThemeMenu up labels={{ theme: t.ui.theme, light: t.ui.light, dark: t.ui.dark, system: t.ui.system }} />
             <LangSwitch locale={locale} label={t.ui.language} />

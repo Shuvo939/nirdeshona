@@ -374,7 +374,7 @@ export function ChatDock({ locale, L, agent, children }: { locale: Locale; L: L;
   // Sathi's bubble stacks above the chat heads instead of on top of them (SathiDock reads this).
   const [headMoved, setHeadMoved] = useState(false);
   // One spot on screen whatever the number (one bubble, or the group); a dragged single bubble frees the corner.
-  const headsOnScreen = user && !onPage && !quiet && !sheetUp && prefs.chatHeads && heads.length > 0 && !headMoved ? 1 : 0;
+  const headsOnScreen = user && !onPage && !quiet && !sheetUp && heads.length > 0 && !headMoved ? 1 : 0;
   useEffect(() => {
     document.documentElement.dataset.heads = String(headsOnScreen);
     window.dispatchEvent(new CustomEvent("nd:heads", { detail: headsOnScreen }));
@@ -490,7 +490,7 @@ export function ChatDock({ locale, L, agent, children }: { locale: Locale; L: L;
           )}
 
           {/* Everywhere: chat bubbles */}
-          {heads.length > 0 && !sheetUp && prefs.chatHeads &&
+          {heads.length > 0 && !sheetUp &&
             (heads.length === 1 ? (
               <SingleHead key={heads[0]!.id} w={heads[0]!} locale={locale} L={L} onOpen={() => openChat(heads[0]!.id, true)} onClose={() => remove(heads[0]!.id)} onMoved={setHeadMoved} />
             ) : (

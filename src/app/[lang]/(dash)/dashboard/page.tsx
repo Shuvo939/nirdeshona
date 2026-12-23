@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { UserAvatar } from "@/components/ui/user-avatar";
 import { publicUrl } from "@/lib/storage/url";
-import { Award, Bell, Bookmark, ChevronRight, GraduationCap, ClipboardCheck, Flame, Hourglass, Medal, MessageSquare, Percent, PlayCircle, Quote, Shuffle, SlidersHorizontal, Sparkles, Target, Timer } from "lucide-react";
+import { Award, Bell, Bookmark, ChevronRight, GraduationCap, ClipboardCheck, Flame, Hourglass, Medal, MessageSquare, Percent, PlayCircle, Quote, Shuffle, SlidersHorizontal, Sparkles, Target, Timer, UserRound, Settings } from "lucide-react";
 import { eq } from "drizzle-orm";
 import Link from "@/components/ui/link";
 import { notFound } from "next/navigation";
@@ -531,32 +531,35 @@ export default async function Dashboard({ params }: PageProps<"/[lang]/dashboard
       {/* Facebook / LinkedIn style top: cover, photo, greeting, then quick chips. */}
       <section className="mx-auto mb-2 max-w-6xl sm:mb-4 sm:px-4 sm:pt-4">
         <div className="overflow-hidden bg-card shadow-soft sm:rounded-3xl">
-          <div className="relative h-24 bg-[color-mix(in_oklab,var(--foreground)_9%,var(--card))] sm:h-36">
+          {/* The same cover shape as the profile (3:1), the photo over its edge. */}
+          <div className="nd-cover relative aspect-[3/1] max-h-56 w-full">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             {publicUrl(profile?.coverKey) && <img src={publicUrl(profile?.coverKey)!} alt="" className="size-full object-cover" />}
           </div>
           <div className="px-4 pb-4 sm:px-6 sm:pb-5">
-            <div className="-mt-10 flex items-end justify-between gap-3 sm:-mt-12">
-              <Link href={href(locale, "/dashboard/profile")} className="relative z-10 rounded-full ring-4 ring-card">
-                <UserAvatar name={user.name} image={publicUrl(profile?.avatarKey) ?? user.image} className="size-20 rounded-full text-2xl sm:size-24" />
-              </Link>
-              <Link href={href(locale, "/dashboard/profile")} className="mb-1 inline-flex h-9 items-center rounded-full border border-border px-4 text-sm font-semibold hover:bg-muted">
-                {t.dashboard.nav.profile}
-              </Link>
-            </div>
-            <h1 className="mt-2 text-xl font-bold leading-tight sm:text-2xl">
+            <Link href={href(locale, "/dashboard/profile")} className="relative z-10 -mt-11 inline-block rounded-full ring-4 ring-card sm:-mt-14">
+              <UserAvatar name={user.name} image={publicUrl(profile?.avatarKey) ?? user.image} className="size-22 rounded-full text-2xl sm:size-28" />
+            </Link>
+            <h1 className="mt-2 flex flex-wrap items-center gap-x-2 text-xl font-bold leading-tight sm:text-2xl">
               {t.dashboard.hello}, {user.name}
-            </h1>
-            <p className="text-sm text-muted-foreground">{t.dashboard.title}</p>
-            <div className="no-scrollbar -mx-4 mt-3 flex items-center gap-2 overflow-x-auto px-4 sm:mx-0 sm:flex-wrap sm:px-0 [&>*]:shrink-0">
-              <Link href={`${href(locale, "/account")}?tab=customize`} className="inline-flex items-center gap-2 rounded-full bg-muted px-4 py-2 text-sm font-semibold hover:bg-foreground/10">
-                <SlidersHorizontal className="size-4" /> {t.custom.open}
-              </Link>
               {(practice?.streak ?? 0) > 0 && (
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-accent-soft px-3 py-2 text-sm font-semibold text-accent">
-                  <Flame className="size-4" /> {formatNumber(practice?.streak ?? 0, locale)} {H.streakDays}
+                <span className="inline-flex items-center gap-1 rounded-full bg-accent-soft px-2.5 py-0.5 text-xs font-semibold text-accent">
+                  <Flame className="size-3.5" /> {formatNumber(practice?.streak ?? 0, locale)} {H.streakDays}
                 </span>
               )}
+            </h1>
+            <p className="text-sm text-muted-foreground">{t.dashboard.title}</p>
+            {/* Actions in one row: my profile, customise, settings. */}
+            <div className="mt-3 grid grid-cols-[1fr_1fr_auto] gap-2">
+              <Link href={href(locale, "/dashboard/profile")} className="inline-flex h-10 items-center justify-center gap-1.5 rounded-xl bg-primary px-3 text-sm font-semibold text-primary-foreground hover:opacity-90">
+                <UserRound className="size-4" /> <span className="truncate">{t.dashboard.nav.profile}</span>
+              </Link>
+              <Link href={`${href(locale, "/account")}?tab=customize`} className="inline-flex h-10 items-center justify-center gap-1.5 rounded-xl bg-muted px-3 text-sm font-semibold hover:bg-foreground/10">
+                <SlidersHorizontal className="size-4" /> <span className="truncate">{t.custom.open}</span>
+              </Link>
+              <Link href={href(locale, "/account")} aria-label={t.account.title} title={t.account.title} className="grid size-10 place-items-center rounded-xl bg-muted hover:bg-foreground/10">
+                <Settings className="size-4" />
+              </Link>
             </div>
           </div>
         </div>

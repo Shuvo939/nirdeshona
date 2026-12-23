@@ -226,11 +226,10 @@ export function ImageEditor({
     <Overlay
       open={!!file}
       onClose={() => !busy && onCancel()}
-      side="center"
+      side="full"
       title={L.title}
       closeLabel={L.cancel}
       z={95}
-      className="sm:max-w-[440px]"
       footer={
         <div className="flex items-center gap-2">
           <button type="button" onClick={() => setS(START)} className="inline-flex items-center gap-1.5 rounded-full px-3 py-2 text-sm font-semibold text-muted-foreground transition hover:bg-muted">
@@ -246,8 +245,9 @@ export function ImageEditor({
         </div>
       }
     >
-      <div className="flex flex-col gap-3.5 p-4">
-        <div style={{ aspectRatio: String(aspect) }} className={cn("relative mx-auto w-full touch-none", aspect > 1 ? "max-w-[min(560px,92vw)]" : "max-w-[min(340px,36svh)]", "select-none overflow-hidden rounded-2xl bg-[repeating-conic-gradient(var(--muted)_0_25%,var(--card)_0_50%)] bg-[length:20px_20px]")}>
+      {/* Full screen: the crop keeps the real shape — a circle for the photo, the wide 3:1 for a cover. */}
+      <div className="mx-auto flex w-full max-w-2xl flex-col gap-3.5 p-4">
+        <div style={{ aspectRatio: String(aspect) }} className={cn("relative mx-auto w-full touch-none", aspect > 1 ? "" : "max-w-[min(440px,52svh)]", "select-none overflow-hidden rounded-2xl bg-[repeating-conic-gradient(var(--muted)_0_25%,var(--card)_0_50%)] bg-[length:20px_20px]")}>
           <canvas
             ref={canvas}
             className="size-full cursor-grab active:cursor-grabbing"

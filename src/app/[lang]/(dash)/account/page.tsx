@@ -142,7 +142,7 @@ export default async function AccountPage({ params, searchParams }: PageProps<"/
                   teacher={kind === "teacher"}
                   editHref={`/${lang}/welcome?edit&next=${encodeURIComponent(`/${lang}/account?tab=customize`)}`}
                   study={study}
-                  labels={{ messages: t.messages.title, home: t.me.nav.home }}
+                  labels={{ messages: t.messages.title, home: t.me.nav.home, language: t.ui.language }}
                 />
               ),
             },
