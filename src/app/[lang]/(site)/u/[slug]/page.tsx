@@ -6,7 +6,7 @@ import type { ReactNode } from "react";
 
 import { BlogFeed } from "@/components/blog/feed";
 import { NoFooter } from "@/components/layout/no-footer";
-import { AvatarMenu, CoverMenu } from "@/components/profile/photo-menu";
+import { AvatarMenu, CoverMenu, ViewablePhoto } from "@/components/profile/photo-menu";
 import { JoinedCard } from "@/components/profile/joined-card";
 import { ProfileBar } from "@/components/profile/profile-bar";
 import { PostStream } from "@/components/profile/post-stream";
@@ -428,12 +428,12 @@ export default async function PublicProfilePage({ params, searchParams }: PagePr
           {/* No overflow-hidden here: the ⋯ menu must be able to open past the card. */}
           <section className="bg-card sm:rounded-2xl sm:border sm:border-border sm:shadow-soft">
             <div className="relative">
-              <div aria-hidden className="nd-cover relative aspect-[3/1] max-h-64 w-full overflow-hidden sm:rounded-t-2xl">
+              <ViewablePhoto src={self ? null : cover} label={P.coverMenu.view} className="nd-cover relative aspect-[3/1] max-h-64 w-full overflow-hidden sm:rounded-t-2xl">
                 {cover ? (
                   // eslint-disable-next-line @next/next/no-img-element
                   <img src={cover} alt="" className="size-full object-cover" />
                 ) : null}
-              </div>
+              </ViewablePhoto>
               {/* Above the photo row (z-10), which overlaps the cover's bottom edge. */}
               {self && (
                 <div className="absolute right-3 top-3 z-20">
@@ -448,7 +448,9 @@ export default async function PublicProfilePage({ params, searchParams }: PagePr
                     <UserAvatar name={p.name} image={p.image} className="size-28 text-3xl ring-4 ring-card sm:size-32 sm:text-4xl" />
                   </AvatarMenu>
                 ) : (
-                  <UserAvatar name={p.name} image={p.image} className="size-28 text-3xl ring-4 ring-card sm:size-32 sm:text-4xl" />
+                  <ViewablePhoto src={p.image} label={P.photo.view} className="rounded-full">
+                    <UserAvatar name={p.name} image={p.image} className="size-28 text-3xl ring-4 ring-card sm:size-32 sm:text-4xl" />
+                  </ViewablePhoto>
                 )}
               </div>
               <h1 className="mt-3 flex flex-wrap items-center text-[1.6rem] font-bold leading-tight sm:text-3xl">

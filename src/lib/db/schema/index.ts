@@ -19,3 +19,4 @@ export * from "./work";
 export * from "./surveys";
 export * from "./ads";
 export * from "./roles";
+export * from "./feed";

@@ -13,7 +13,7 @@ export function toast(message: string, ms = 2400) {
     el = document.createElement("div");
     el.setAttribute("role", "status");
     el.className =
-      "pointer-events-none fixed bottom-[max(1.25rem,env(safe-area-inset-bottom))] left-1/2 z-[120] -translate-x-1/2 rounded-full bg-foreground px-5 py-2.5 text-sm font-medium text-background shadow-float transition-opacity duration-200 opacity-0";
+      "pointer-events-none fixed bottom-[calc(4.75rem+env(safe-area-inset-bottom))] left-1/2 z-[120] w-max max-w-[calc(100vw-2rem)] -translate-x-1/2 rounded-2xl bg-foreground px-5 py-2.5 text-center text-sm font-medium leading-snug text-background shadow-float transition-opacity duration-200 opacity-0 sm:bottom-6 sm:max-w-md";
     document.body.appendChild(el);
   }
   el.textContent = message;

@@ -1,10 +1,14 @@
+import type { Profile, Why } from "@/lib/feed/learn-rules";
+
 /*
  * The "for you" order of the blog feed. Pure and deterministic (given a seed), so it is tested
  * and runs the same on any server.
  *
  * score = quality × freshness × affinity × social × novelty × jitter, then a diversity pass so the same
  * topic or writer does not fill the screen. Signals come from the reader's own history (kept in
- * their browser) plus, when signed in, their reactions, saves and comments.
+ * their browser) plus, when signed in, what the feed learned about them on every device
+ * (lib/feed/learn.ts: time on posts, opens, likes, comments, saves, shares, hides, "more / less
+ * like this") and what readers like them engaged with.
  */
 
 export type RankCandidate = {
@@ -20,6 +24,9 @@ export type RankCandidate = {
   member?: boolean;
   /** Who wrote it, even when posted anonymously (only to keep the reader's own posts from filling their feed). */
   ownerId?: string | null;
+  /** Every topic of the post (blog topic or group first, then "qa", "#tags"); categorySlug when absent. */
+  topics?: string[];
+  kind?: "article" | "post" | "question";
 };
 
 export type RankSignals = {
@@ -38,8 +45,12 @@ export type RankSignals = {
   me?: string | null;
   following?: string[];
   groups?: string[];
-  /** The reader's own feed settings (the ⚙ on the feed), kept in their browser. */
+  /** The reader's own feed settings (older browsers; kept for "mute this writer" without an account). */
   prefs?: FeedPrefs;
+  /** Learned on the server for a signed-in member (topics, writers, kinds; blocked topics, muted writers). */
+  profile?: Profile;
+  /** "Readers like you also engaged with": post id → strength. */
+  peers?: Record<string, number>;
 };
 
 export type FeedPrefs = {
@@ -74,7 +85,38 @@ export function unit(s: string): number {
 
 const maxOf = (r: Record<string, number> | undefined) => Math.max(0, ...Object.values(r ?? {}));
 
-export function scorePost(c: RankCandidate, s: RankSignals, now: number, seed: string): number {
+const topicsOf = (c: RankCandidate) => (c.topics?.length ? c.topics : c.categorySlug ? [c.categorySlug] : []);
+
+/** Interest in a post's topics, writer and kind, each roughly −3…1 (1 = the reader's favourite). */
+type Ctx = { topics: Record<string, number>; tMax: number; authors: Record<string, number>; aMax: number; kinds: Record<string, number>; kMax: number; pMax: number; learned: boolean };
+
+function context(s: RankSignals): Ctx {
+  const topics: Record<string, number> = { ...(s.profile?.topics ?? {}) };
+  // The browser's own history counts too (all a visitor has; a member's first days on a device).
+  for (const [k, v] of Object.entries(s.cats ?? {})) topics[k] = (topics[k] ?? 0) + v * 0.6;
+  for (const k of s.prefs?.more ?? []) topics[k] = (topics[k] ?? 0) + 10;
+  const authors: Record<string, number> = { ...(s.profile?.authors ?? {}) };
+  for (const [k, v] of Object.entries(s.authors ?? {})) authors[k] = (authors[k] ?? 0) + v * 0.6;
+  const kinds = s.profile?.kinds ?? {};
+  return { topics, tMax: maxOf(topics), authors, aMax: maxOf(authors), kinds, kMax: maxOf(kinds), pMax: maxOf(s.peers), learned: maxOf(topics) > 0 };
+}
+
+const rel = (v: number, max: number) => (max > 0 ? Math.max(-3, Math.min(1, v / max)) : 0);
+
+function interest(c: RankCandidate, s: RankSignals, x: Ctx) {
+  const ts = topicsOf(c);
+  // The strongest topic leads; the rest add a little (a post in two of your topics beats one in one).
+  const vals = ts.map((t) => rel(x.topics[t] ?? 0, x.tMax)).sort((a, b) => b - a);
+  const neg = Math.min(0, ...vals);
+  const topic = (vals[0] ?? 0) > 0 ? vals[0] + 0.25 * vals.slice(1).filter((v) => v > 0).reduce((a, b) => a + b, 0) : 0;
+  const writer = c.authorId ? rel(x.authors[c.authorId] ?? 0, x.aMax) : 0;
+  const kind = c.kind ? rel(x.kinds[c.kind] ?? 0, x.kMax) : 0;
+  const peer = x.pMax > 0 ? Math.min(1, (s.peers?.[c.id] ?? 0) / x.pMax) : 0;
+  const unknown = ts.length > 0 && ts.every((t) => !(t in x.topics));
+  return { topic, neg, writer, kind, peer, unknown };
+}
+
+export function scorePost(c: RankCandidate, s: RankSignals, now: number, seed: string, x: Ctx = context(s)): number {
   const published = c.publishedAt ? new Date(c.publishedAt).getTime() : now - 365 * DAY;
   const ageDays = Math.max(0, (now - published) / DAY);
   // Engagement, with comments and saves worth more than a passing view.
@@ -84,15 +126,19 @@ export function scorePost(c: RankCandidate, s: RankSignals, now: number, seed: s
   // Gravity: new posts get a lift that fades over days, never to zero (faster when the reader wants new).
   const freshness = Math.pow(ageDays + 1.5, timing === "new" ? -1.15 : timing === "popular" ? -0.4 : -0.7);
 
-  const catMax = maxOf(s.cats);
-  const authMax = maxOf(s.authors);
   const cat = c.categorySlug ?? "";
-  let affinity = 1;
-  if (catMax > 0) affinity += 0.9 * ((s.cats?.[cat] ?? 0) / catMax);
-  if (authMax > 0 && c.authorId) affinity += 0.5 * ((s.authors?.[c.authorId] ?? 0) / authMax);
+  const i = interest(c, s, x);
+  let affinity = 1 + 1.1 * Math.max(0, i.topic) + 0.6 * Math.max(0, i.writer) + 0.25 * Math.max(0, i.kind);
+  // Below zero ("less like this", hidden, skipped): a steep drop, so it really goes away.
+  if (i.neg < 0) affinity *= Math.exp(1.6 * i.neg);
+  if (i.writer < 0) affinity *= Math.exp(1.2 * i.writer);
+  if (i.kind < 0) affinity *= Math.exp(0.5 * i.kind);
   affinity *= Math.pow(0.55, Math.min(4, s.less?.[cat] ?? 0));
-  if (cat && P.more?.includes(cat)) affinity *= 1.9;
   if (cat && P.fewer?.includes(cat)) affinity *= 0.3;
+  // A little room to discover: topics the reader hasn't met yet aren't buried under known ones.
+  if (x.learned && i.unknown) affinity *= 1.15;
+  // Readers with the same taste liked it.
+  affinity *= 1 + 0.7 * i.peer;
 
   // People first (Facebook-style): others' posts beat publisher articles, friends and own groups beat
   // strangers; the reader's own posts only stay on top for a couple of hours after posting.
@@ -106,18 +152,40 @@ export function scorePost(c: RankCandidate, s: RankSignals, now: number, seed: s
   if (s.read?.[c.id]) novelty = 0.08;
   else if (s.seen?.[c.id]) novelty = Math.pow(0.85, Math.min(4, s.seen[c.id]));
 
-  // A new seed on every refresh: a fresh mix like Facebook's, more or less as the reader asked.
+  // A new seed on every refresh: a fresh mix like Facebook's.
   const amp = JITTER[P.variety ?? "normal"];
   const jitter = 1 - amp / 2 + amp * unit(`${seed}:${c.id}`);
   return quality * freshness * affinity * social * novelty * jitter;
 }
 
+/** Why this post is in the reader's feed: the strongest reason that holds. */
+export function whyOf(c: RankCandidate, s: RankSignals, now: number, x: Ctx = context(s)): Why {
+  if (c.authorId && s.following?.includes(c.authorId)) return { code: "following" };
+  if (c.member && c.categorySlug && s.groups?.includes(c.categorySlug)) return { code: "group", topic: c.categorySlug };
+  const i = interest(c, s, x);
+  if (i.topic >= 0.25) {
+    const ts = topicsOf(c);
+    const best = ts.reduce((a, b) => ((x.topics[b] ?? 0) > (x.topics[a] ?? 0) ? b : a), ts[0]);
+    return { code: "topic", topic: best };
+  }
+  if (i.writer >= 0.3) return { code: "writer" };
+  if (i.peer >= 0.2) return { code: "peers" };
+  const age = c.publishedAt ? (now - new Date(c.publishedAt).getTime()) / DAY : 99;
+  if (age < 2) return { code: "new" };
+  if (c.reactions + c.comments + c.saves >= 3) return { code: "popular" };
+  return { code: "explore" };
+}
+
 /** Ranked ids, hidden posts removed. */
-export function rankFeed(cands: RankCandidate[], s: RankSignals, opts: { now: number; seed: string }): string[] {
+export function rankFeed(cands: RankCandidate[], s: RankSignals, opts: { now: number; seed: string; why?: Record<string, Why> }): string[] {
   const hidden = new Set(s.hidden ?? []);
-  const muted = new Set(s.prefs?.muted ?? []);
+  const muted = new Set([...(s.prefs?.muted ?? []), ...(s.profile?.muted ?? [])]);
+  const blocked = new Set(s.profile?.blocked ?? []);
   const skipRead = !!s.prefs?.skipRead;
-  const pool = cands.filter((c) => !hidden.has(c.id) && !(c.authorId && muted.has(c.authorId)) && !(skipRead && s.read?.[c.id])).map((c) => ({ c, score: scorePost(c, s, opts.now, opts.seed) }));
+  const x = context(s);
+  const pool = cands
+    .filter((c) => !hidden.has(c.id) && !(c.authorId && muted.has(c.authorId)) && !(skipRead && s.read?.[c.id]) && !topicsOf(c).some((t) => blocked.has(t)))
+    .map((c) => ({ c, score: scorePost(c, s, opts.now, opts.seed, x) }));
   pool.sort((a, b) => b.score - a.score);
   // Diversity: pick greedily, damping posts that repeat the last two topics or the last writer.
   const out: string[] = [];
@@ -138,6 +206,7 @@ export function rankFeed(cands: RankCandidate[], s: RankSignals, opts: { now: nu
     }
     const [pick] = pool.splice(best, 1);
     out.push(pick.c.id);
+    if (opts.why && out.length <= 400) opts.why[pick.c.id] = whyOf(pick.c, s, opts.now, x);
     recent.push(pick.c);
     if (recent.length > 2) recent.shift();
   }

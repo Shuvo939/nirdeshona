@@ -1,5 +1,8 @@
 "use client";
 
+import { TuneItems, type TuneLabels, type TunePost } from "@/components/blog/feed-tune";
+import { feedSignal, watchCard } from "@/lib/feed/signals";
+
 import {
   Bell,
   BellOff,
@@ -115,14 +118,17 @@ export function ThreadCard({
   openComments = false,
   showGroup = true,
   noFollow = false,
+  feed,
 }: {
   t: CardThread;
   locale: Locale;
   L: ThreadCardLabels;
   /** The comment thread's labels; without them "Comment" opens the post's page. */
   community?: React.ComponentProps<typeof CommentThread>["labels"];
-  /** In the feed: hide this card (and see less like it). */
-  onHide?: () => void;
+  /** In the feed: hide this card (less = and see less like it). */
+  onHide?: (less: boolean) => void;
+  /** In a "for you" feed: the post as the feed knows it (topic, why it's here) and the tune labels. */
+  feed?: { post: TunePost; tune?: TuneLabels };
   /** A post's own page: comments start open and the view is counted by the page. */
   openComments?: boolean;
   /** Inside the group's own page the group's name isn't repeated. */
@@ -153,12 +159,27 @@ export function ThreadCard({
   const n = (v: number) => v.toLocaleString(locale === "en" ? "en-US" : "bn-BD");
   const [views, setViews] = useState(t.views);
 
+  const sig = feed ? { id: feed.post.id, cat: t.group?.slug ?? null, author: t.author?.id ?? null } : undefined;
   // Counted as viewed only when really read on screen (lib/attention.ts); never the author's own.
   useEffect(() => {
     if (openComments || !self.current || t.mine) return;
     // Like the blog's cards: a counted view shows at once (+1), the server keeps the real number.
-    return track(self.current, { chars: Math.min(body.length, 600), onSeen: () => void (queueView({ type: "thread", id: t.id }) && setViews((v) => v + 1)) });
+    return track(self.current, {
+      chars: Math.min(body.length, 600),
+      onSeen: () => {
+        if (feed) feedSignal({ type: "impression", item: feed.post.id }, sig);
+        if (queueView({ type: "thread", id: t.id })) setViews((v) => v + 1);
+      },
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [t.id, body.length, t.mine, openComments]);
+  // Time on the card and taps on its links teach the feed (lib/feed/signals.ts).
+  const feedId = feed?.post.id;
+  useEffect(() => {
+    if (!feedId || !self.current || t.mine) return;
+    return watchCard(self.current, { id: feedId, cat: t.group?.slug ?? null, author: t.author?.id ?? null });
+  }, [feedId, t.mine, t.group?.slug, t.author?.id]);
+  const learn = (type: "like" | "save" | "open" | "share") => feed && sig && feedSignal({ type, item: sig.id }, sig);
 
   const needLogin = () => {
     if (user) return false;
@@ -182,12 +203,14 @@ export function ThreadCard({
     const next = !like.on;
     const before = like;
     setLike({ on: next, n: like.n + (next ? 1 : -1) });
+    if (next) learn("like");
     run(() => castVote("thread", t.id, next ? 1 : 0, locale), () => {}, () => setLike(before));
   };
   const toggleSave = () => {
     if (needLogin()) return;
     const next = !saved;
     setSaved(next);
+    if (next) learn("save");
     run(() => toggleThreadSave(t.id, locale), (r) => {
       setSaved(!!r.value);
       toast(r.value ? L.savedToast : L.unsavedToast);
@@ -427,10 +450,18 @@ export function ThreadCard({
                     <Pin className="size-4" /> {pinned ? L.unpin : L.pin}
                   </button>
                 )}
-                {onHide && !t.mine && (
-                  <button type="button" role="menuitem" className={item} onClick={() => (close(), onHide())}>
-                    <EyeOff className="size-4" /> {L.hide}
-                  </button>
+                {feed?.tune && !t.mine ? (
+                  <>
+                    <div className="my-1 h-px bg-border" />
+                    <TuneItems p={feed.post} L={feed.tune} close={close} onHide={onHide} item={item} />
+                  </>
+                ) : (
+                  onHide &&
+                  !t.mine && (
+                    <button type="button" role="menuitem" className={item} onClick={() => (close(), onHide(true))}>
+                      <EyeOff className="size-4" /> {L.hide}
+                    </button>
+                  )
                 )}
                 {!t.mine && (
                   <button type="button" role="menuitem" className={item} onClick={() => (close(), openReport({ type: "thread", id: t.id, signedIn: !!user }))}>
@@ -489,7 +520,7 @@ export function ThreadCard({
             shareUrl={link}
             lazy
             withSave
-            onComment={() => setComments((v) => !v)}
+            onComment={() => (setComments((v) => !v), learn("open"))}
             views={views}
           />
         </div>

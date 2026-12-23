@@ -540,6 +540,13 @@
       "when": 1798020373993,
       "tag": "0076_massive_siren",
       "breakpoints": true
+    },
+    {
+      "idx": 77,
+      "version": "7",
+      "when": 1798022347787,
+      "tag": "0077_superb_blindfold",
+      "breakpoints": true
     }
   ]
 }

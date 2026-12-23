@@ -4,13 +4,14 @@ import { ChevronDown, Flame, Loader2, Sparkles, Wand2 } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 
 import { feedHistory } from "@/lib/blog/history";
+import { feedSignal } from "@/lib/feed/signals";
 import type { Locale } from "@/lib/i18n/config";
 import { cn } from "@/lib/utils";
 
 import { useAccount } from "@/components/account/account-provider";
 import { ThreadCard, type ThreadCardLabels } from "@/components/feed/thread-card";
 
-import { FeedSettings, type FeedSettingsLabels } from "./feed-settings";
+import { FeedSettings, FeedStart, type FeedSettingsLabels } from "./feed-settings";
 import { FeedCard, StoryCard, type CommunityLabels, type FeedCardLabels, type FeedPost } from "./feed-card";
 
 export type FeedLabels = FeedCardLabels & {
@@ -34,6 +35,14 @@ type Sort = "foryou" | "latest" | "popular";
 type Signals = ReturnType<typeof feedHistory.signals>;
 
 const newSeed = () => Math.random().toString(36).slice(2, 10);
+const SKIP = "nd.feed.startSkipped";
+const skippedStart = () => {
+  try {
+    return Date.now() - Number(localStorage.getItem(SKIP) ?? 0) < 14 * 86_400_000;
+  } catch {
+    return false;
+  }
+};
 
 /*
  * Like a social app: coming back to a feed — by Back, a tab, the logo or any link — shows it
@@ -125,6 +134,8 @@ export function BlogFeed({
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState(false);
   const [hidden, setHidden] = useState<Record<string, boolean>>(restored?.hidden ?? {});
+  // A member the feed knows almost nothing about: topics to start from, above the list.
+  const [start, setStart] = useState<{ key: string; name: string }[] | null>(null);
   const req = useRef(0);
   const seed = useRef(restored?.seed ?? newSeed());
   // Signals are frozen when a list starts, so later pages come from the same ranking (no skipped posts).
@@ -153,8 +164,9 @@ export function BlogFeed({
           res = await fetch(`/api/blog/feed?${qs}`);
         }
         if (!res.ok) throw new Error(String(res.status));
-        const data = (await res.json()) as { items: FeedPost[]; more: boolean };
+        const data = (await res.json()) as { items: FeedPost[]; more: boolean; thin?: boolean; choices?: { key: string; name: string }[] };
         if (id !== req.current) return; // a newer tab/topic click won
+        if (opts.replace) setStart(data.thin && data.choices?.length && !skippedStart() ? data.choices : null);
         // The first swap after a page load keeps the cards already on screen where they are, so the
         // reader's own order doesn't make the page jump under them (layout shift); it starts below them.
         const onScreen = opts.keepVisible ? visibleIds() : [];
@@ -270,12 +282,13 @@ export function BlogFeed({
     return () => document.removeEventListener("click", onClick, true);
   }, [load]);
 
-  // Settings saved (⚙ or "mute this writer"): a fresh "for you" list with them.
-  const retune = (s: Sort) => {
+  // The feed was tuned (⚙, the start card): a fresh "for you" list from what it now knows.
+  const retune = () => {
     seed.current = newSeed();
     frozen.current = null;
-    setSort(s);
-    void load({ sort: s, cat, offset: 0, replace: true });
+    setSort("foryou");
+    window.scrollTo({ top: 0 });
+    void load({ sort: "foryou", cat, offset: 0, replace: true });
   };
   useEffect(() => {
     const on = () => {
@@ -285,12 +298,7 @@ export function BlogFeed({
     window.addEventListener("nd:feed-prefs", on);
     return () => window.removeEventListener("nd:feed-prefs", on);
   }, []);
-  const tuneTopics = topics.length
-    ? topics
-    : [...new Map(items.filter((x) => x.categorySlug && x.categoryName).map((x) => [x.categorySlug!, { slug: x.categorySlug!, name: x.categoryName! }])).values()];
-  const gear = labels.settings ? (
-    <FeedSettings L={labels.settings} locale={locale} sort={sort} sorts={[["foryou", labels.forYou], ["latest", labels.latest], ["popular", labels.popular]]} topics={tuneTopics} onDone={retune} />
-  ) : null;
+  const gear = labels.settings ? <FeedSettings L={labels.settings} locale={locale} loginHref={loginHref} onDone={retune} /> : null;
   const choose = (next: { sort?: Sort; cat?: string | null }) => {
     const s = next.sort ?? sort;
     const c = next.cat === undefined ? cat : next.cat;
@@ -312,10 +320,12 @@ export function BlogFeed({
 
   const hide = (p: FeedPost, less: boolean) => {
     feedHistory.hide({ id: p.id, cat: p.categorySlug }, less);
+    feedSignal({ type: less ? "less" : "hide", item: p.id });
     setHidden((h) => ({ ...h, [p.id]: less }));
   };
   const unhide = (p: FeedPost) => {
     feedHistory.unhide({ id: p.id, cat: p.categorySlug }, !!hidden[p.id]);
+    feedSignal({ type: "unhide", item: p.id });
     setHidden((h) => {
       const n = { ...h };
       delete n[p.id];
@@ -394,6 +404,21 @@ export function BlogFeed({
       </div>
       )}
       {nav && top}
+      {start && sort === "foryou" && labels.settings && (
+        <FeedStart
+          L={labels.settings}
+          locale={locale}
+          choices={start}
+          onDone={(picked) => {
+            setStart(null);
+            if (picked) retune();
+            else
+              try {
+                localStorage.setItem(SKIP, String(Date.now()));
+              } catch {}
+          }}
+        />
+      )}
 
       <div className={cn("flex flex-col transition-opacity", story ? "overflow-hidden bg-card sm:rounded-2xl sm:border sm:border-border sm:shadow-soft" : "gap-4", busy && items.length > 0 && "opacity-70")} aria-busy={busy}>
         {items.map((p) =>
@@ -405,7 +430,7 @@ export function BlogFeed({
               </button>
             </div>
           ) : p.thread && threadLabels ? (
-            <ThreadCard key={p.id} t={p.thread} locale={locale} L={threadLabels} community={community} onHide={() => hide(p, true)} />
+            <ThreadCard key={p.id} t={p.thread} locale={locale} L={threadLabels} community={community} onHide={(less) => hide(p, less)} feed={{ post: p, tune: labels.tune }} />
           ) : (
             story ? (
               <StoryCard key={p.id} p={p} locale={locale} labels={labels} community={community} loginHref={loginHref} onHide={(less) => hide(p, less)} />

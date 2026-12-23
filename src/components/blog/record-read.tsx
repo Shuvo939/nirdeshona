@@ -2,17 +2,28 @@
 
 import { useEffect } from "react";
 
-import { feedHistory } from "@/lib/blog/history";
+import { feedSignal } from "@/lib/feed/signals";
 
 /**
- * Blog post pages: note in the reader's own browser that they opened this post (and, if they
- * stay to read, a bit more interest in its topic and writer). Feeds the "For you" order.
+ * A post's own page (blog post, member's post, question): tells the feed the reader opened it and,
+ * if they stay to read (30 s on a visible page), that they really read it. Feeds "For you".
  */
 export function RecordRead({ id, cat, author }: { id: string; cat: string | null; author: string | null }) {
   useEffect(() => {
-    feedHistory.read({ id, cat, author }, 1);
-    const t = window.setTimeout(() => feedHistory.read({ id, cat, author }, 1.5), 45_000);
-    return () => window.clearTimeout(t);
+    const post = { id, cat, author };
+    feedSignal({ type: "open", item: id }, post);
+    let spent = 0;
+    let last = performance.now();
+    const t = window.setInterval(() => {
+      const now = performance.now();
+      if (document.visibilityState === "visible") spent += now - last;
+      last = now;
+      if (spent >= 30_000) {
+        window.clearInterval(t);
+        feedSignal({ type: "read", item: id }, post);
+      }
+    }, 1000);
+    return () => window.clearInterval(t);
   }, [id, cat, author]);
   return null;
 }

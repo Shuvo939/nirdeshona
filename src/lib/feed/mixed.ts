@@ -11,6 +11,8 @@ import { postToCard, postsByIds, verifiedTutors, viewerMarks } from "@/lib/forum
 import type { CardThread } from "@/lib/feed/card";
 import type { Locale } from "@/lib/i18n/config";
 import { followedIds } from "@/lib/people/follows";
+import { learned, peerItems } from "@/lib/feed/learn";
+import { tagTopic, type Why } from "@/lib/feed/learn-rules";
 
 /*
  * The community feed: the team's blog posts, members' own posts, group posts and questions in
@@ -52,6 +54,7 @@ async function threadCandidates(): Promise<ThreadCandidate[]> {
       score: forumThreads.score,
       answers: forumThreads.answerCount,
       comments: forumThreads.commentCount,
+      tags: forumThreads.tags,
       tutor: sql<boolean>`exists (select 1 from ${tutorProfiles} tp where tp.user_id = ${forumThreads.authorId} and tp.status = 'verified')`,
     })
     .from(forumThreads)
@@ -63,6 +66,9 @@ async function threadCandidates(): Promise<ThreadCandidate[]> {
     id: THREAD + r.id,
     // Topic for interest and diversity: the group, or "qa" for questions, "me" for members' own posts.
     categorySlug: r.kind === "question" ? "qa" : (r.group ?? "me"),
+    // What the feed learns from (lib/feed/learn.ts uses the same list): group, "qa", "#tags".
+    topics: [r.group, r.kind === "question" ? "qa" : null, ...r.tags.map(tagTopic)].filter((x): x is string => !!x),
+    kind: r.kind === "question" ? ("question" as const) : ("post" as const),
     authorId: r.anonymous ? null : r.authorId,
     ownerId: r.authorId,
     member: true,
@@ -268,6 +274,8 @@ export async function mixedOrder(opts: {
   kind?: FeedKind | null;
   /** The signed-in reader, for the "following" tab (the order itself stays the same for everyone else). */
   follower?: string | null;
+  /** Filled with why each post is in a "for you" list. */
+  why?: Record<string, Why>;
 }): Promise<string[]> {
   const kind = opts.kind ?? null;
   if (kind === "following") {
@@ -283,6 +291,9 @@ export async function mixedOrder(opts: {
       .map((c) => c.id);
   }
   const social = opts.sort === "foryou" && opts.viewer ? viewerGraph(opts.viewer.id).catch(() => ({ following: [] as string[], groups: [] as string[] })) : Promise.resolve({ following: [] as string[], groups: [] as string[] });
+  const personal = opts.sort === "foryou" && opts.viewer;
+  const memory = personal ? learned(opts.viewer!.id).catch(() => null) : Promise.resolve(null);
+  const peers = personal ? peerItems(opts.viewer!.id).catch(() => ({}) as Record<string, number>) : Promise.resolve({} as Record<string, number>);
   const [blog, threads, mineBlog, mineThreads] = await Promise.all([
     kind && kind !== "blog" ? Promise.resolve([] as RankCandidate[]) : feedCandidates(opts.locale, opts.blogSectionId),
     kind === "blog" ? Promise.resolve([] as ThreadCandidate[]) : threadCandidates().then((rows) => (kind ? rows.filter((r) => r.kinds.includes(kind)) : rows)),
@@ -302,16 +313,23 @@ export async function mixedOrder(opts: {
       .map((c) => c.id);
   }
   const s = opts.signals ?? {};
+  const [mem, peer] = await Promise.all([memory, peers]);
+  // Once the feed has learned about this member, likes / saves / comments already went into it
+  // (as events); the older tallies only fill in the start.
+  const tally = mem && Object.keys(mem.profile.topics).length ? 0.3 : 1;
+  const scale = (r: Record<string, number> | undefined) => Object.fromEntries(Object.entries(r ?? {}).map(([k, v]) => [k, v * tally]));
   const signals: RankSignals = {
-    read: merge(s.read, mineBlog.read, mineThreads.read),
-    seen: s.seen,
-    hidden: s.hidden,
-    cats: merge(s.cats, mineBlog.cats, mineThreads.cats),
-    authors: merge(s.authors, mineBlog.authors, mineThreads.authors),
+    read: merge(s.read, mineBlog.read, mineThreads.read, mem?.state.read),
+    seen: merge(s.seen, mem?.state.seen),
+    hidden: [...(s.hidden ?? []), ...(mem?.state.hidden ?? [])],
+    cats: merge(s.cats, scale(mineBlog.cats), scale(mineThreads.cats)),
+    authors: merge(s.authors, scale(mineBlog.authors), scale(mineThreads.authors)),
     less: s.less,
     prefs: s.prefs,
+    profile: mem?.profile,
+    peers: peer,
     me: opts.viewer?.id ?? null,
     ...(await social),
   };
-  return rankFeed(all, signals, { now: Date.now(), seed: opts.seed ?? "x" });
+  return rankFeed(all, signals, { now: Date.now(), seed: opts.seed ?? "x", why: opts.why });
 }

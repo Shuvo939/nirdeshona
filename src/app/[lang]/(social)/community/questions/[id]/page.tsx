@@ -6,6 +6,7 @@ import { z } from "zod";
 import { CommentThread } from "@/components/community/comment-thread";
 import { Markdown } from "@/components/content/markdown";
 import { ViewBeacon } from "@/components/content/view-beacon";
+import { RecordRead } from "@/components/blog/record-read";
 import { AnswerActions, AnswerComposer, QuestionActions, VoteBox } from "@/components/forum/question-parts";
 import { QaRail } from "@/components/forum/rails";
 import { CommunityFrame } from "@/components/social/frame";
@@ -128,6 +129,7 @@ export default async function QuestionPage({ params }: PageProps<"/[lang]/commun
     <CommunityFrame locale={locale} right={rail}>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
       <ViewBeacon type="thread" id={q.id} />
+      <RecordRead id={`t:${q.id}`} cat={"qa"} author={q.anonymous ? null : (q.author?.id ?? null)} />
       <nav className="mb-3 flex items-center gap-1.5 text-sm text-muted-foreground">
         <MessageCircleQuestion className="size-4" />
         <Link href={listHref} className="hover:text-foreground hover:underline">

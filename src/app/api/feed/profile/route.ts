@@ -1,0 +1,52 @@
+import { NextResponse } from "next/server";
+import { z } from "zod";
+
+import { getSessionUser } from "@/lib/auth/session";
+import { BLOG_SECTION } from "@/lib/blog/rules";
+import { getSection } from "@/lib/content/queries";
+import { forgetAll, learned, peopleByIds, topicChoices, topicNames } from "@/lib/feed/learn";
+import { getDict } from "@/lib/i18n/dict";
+import { sameOrigin } from "@/lib/http";
+
+const Q = z.object({ locale: z.enum(["bn", "en"]) });
+const noStore = { "Cache-Control": "private, no-store" };
+
+/**
+ * The reader's own "your feed" sheet: what the feed learned (strongest topics first), topics they
+ * turned off, writers they muted, and more topics to add.
+ */
+export async function GET(req: Request) {
+  const q = Q.safeParse(Object.fromEntries(new URL(req.url).searchParams));
+  if (!q.success) return NextResponse.json({ error: "bad_request" }, { status: 400 });
+  const user = await getSessionUser().catch(() => null);
+  if (!user) return NextResponse.json({ signedIn: false }, { headers: noStore });
+  const { locale } = q.data;
+  const section = await getSection(BLOG_SECTION).catch(() => null);
+  const [{ profile }, choices] = await Promise.all([learned(user.id), topicChoices(locale, section?.id ?? null).catch(() => [])]);
+  const top = Object.entries(profile.topics)
+    .filter(([, v]) => v > 0.5)
+    .sort((a, b) => b[1] - a[1])
+    .slice(0, 24);
+  const keys = [...top.map(([k]) => k), ...profile.blocked];
+  const [names, muted] = await Promise.all([topicNames(keys, locale, getDict(locale).social.qa).catch(() => ({}) as Record<string, string>), peopleByIds(profile.muted)]);
+  const max = top[0]?.[1] ?? 1;
+  return NextResponse.json(
+    {
+      signedIn: true,
+      interests: top.map(([key, v]) => ({ key, name: names[key] ?? key, level: Math.max(1, Math.min(3, Math.ceil((v / max) * 3))) })),
+      blocked: profile.blocked.map((key) => ({ key, name: names[key] ?? key })),
+      muted,
+      choices: choices.filter((c) => !top.some(([k]) => k === c.key) && !profile.blocked.includes(c.key)),
+    },
+    { headers: noStore },
+  );
+}
+
+/** "Start over": forget everything the feed learned about this member. */
+export async function DELETE(req: Request) {
+  if (!sameOrigin(req)) return NextResponse.json({ error: "forbidden" }, { status: 403 });
+  const user = await getSessionUser().catch(() => null);
+  if (!user) return new NextResponse(null, { status: 204 });
+  await forgetAll(user.id);
+  return new NextResponse(null, { status: 204 });
+}

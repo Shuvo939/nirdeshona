@@ -1,61 +1,119 @@
 "use client";
 
-import { RotateCcw, SlidersHorizontal } from "lucide-react";
-import { useState } from "react";
+import { Check, Loader2, Plus, RotateCcw, SlidersHorizontal, X } from "lucide-react";
+import { useCallback, useState } from "react";
 
+import { useAccount } from "@/components/account/account-provider";
 import { useConfirm } from "@/components/ui/confirm";
+import Link from "@/components/ui/link";
 import { Overlay } from "@/components/ui/sheet";
-import { feedHistory, feedPrefs, type StoredPrefs } from "@/lib/blog/history";
+import { UserAvatar } from "@/components/ui/user-avatar";
+import { feedHistory, feedPrefs } from "@/lib/blog/history";
+import { feedSignal, sendNow } from "@/lib/feed/signals";
 import type { Locale } from "@/lib/i18n/config";
 import type { Dict } from "@/lib/i18n/dict";
 import { cn } from "@/lib/utils";
 
 export type FeedSettingsLabels = Dict["blog"]["feed"]["settings"];
-type Sort = "foryou" | "latest" | "popular";
 
-/** Segmented choice (a row of pills, one on). */
-function Choice<T extends string | number>({ value, options, onPick }: { value: T; options: [T, string][]; onPick: (v: T) => void }) {
+type Topic = { key: string; name: string; level?: number };
+type Data = { signedIn: boolean; interests?: Topic[]; blocked?: Topic[]; muted?: { id: string; name: string; image: string | null }[]; choices?: Topic[] };
+
+const fill = (s: string, v: Record<string, string | number>) => s.replace(/\{(\w+)\}/g, (_, k) => String(v[k] ?? ""));
+
+/** A topic chip: tap × to drop (or + to add); dots show how strong the interest is. */
+function Chip({ t, action, label, onClick, busy }: { t: Topic; action: "remove" | "add" | "restore"; label: string; onClick: () => void; busy?: boolean }) {
+  const Icon = action === "remove" ? X : action === "add" ? Plus : RotateCcw;
   return (
-    <div className="grid gap-1 rounded-2xl bg-muted p-1" style={{ gridTemplateColumns: `repeat(${options.length}, minmax(0, 1fr))` }}>
-      {options.map(([v, label]) => (
-        <button key={String(v)} type="button" aria-pressed={v === value} onClick={() => onPick(v)} className={cn("h-10 rounded-xl px-2 text-sm font-semibold transition", v === value ? "bg-card shadow-soft" : "text-muted-foreground hover:text-foreground")}>
-          {label}
-        </button>
-      ))}
-    </div>
+    <button
+      type="button"
+      onClick={onClick}
+      aria-label={label}
+      disabled={busy}
+      className={cn(
+        "inline-flex h-9 max-w-full items-center gap-2 rounded-full pl-3.5 pr-2 text-sm font-semibold transition active:scale-[.97]",
+        action === "add" ? "bg-card text-foreground ring-1 ring-border hover:bg-muted" : "bg-muted hover:bg-foreground/10",
+      )}
+    >
+      <span className="truncate">{t.name}</span>
+      {t.level ? (
+        <span aria-hidden className="flex gap-0.5">
+          {[1, 2, 3].map((n) => (
+            <span key={n} className={cn("size-1.5 rounded-full", n <= t.level! ? "bg-foreground" : "bg-foreground/20")} />
+          ))}
+        </span>
+      ) : null}
+      <span className="grid size-6 place-items-center rounded-full bg-foreground/[0.07]">{busy ? <Loader2 className="size-3.5 animate-spin" /> : <Icon className="size-3.5" />}</span>
+    </button>
   );
 }
 
 /**
- * The ⚙ in the feed's corner: a full-screen sheet to tune the "for you" feed — what to show first,
- * new vs popular, people vs articles, how much each refresh reshuffles, topics more/fewer, muted
- * writers, skipping read posts, and a fresh start. Saved in this browser; the feed reloads on Done.
+ * The ⚙ on the feed: what the feed has learned on its own (Medium's "Refine recommendations",
+ * Quora's interests) — topics strongest first, topics turned off, muted writers — with a tap to
+ * drop, add or bring back, and a fresh start. No knobs: the order itself is learned from reading.
  */
-export function FeedSettings({ L, locale, sort, sorts, topics, onDone }: { L: FeedSettingsLabels; locale: Locale; sort: Sort; sorts: [Sort, string][]; topics: { slug: string; name: string }[]; onDone: (sort: Sort) => void }) {
+export function FeedSettings({ L, locale, loginHref, onDone }: { L: FeedSettingsLabels; locale: Locale; loginHref: string; onDone: () => void }) {
   const [open, setOpen] = useState(false);
-  const [p, setP] = useState<StoredPrefs>({});
-  const [s, setS] = useState<Sort>(sort);
+  const [data, setData] = useState<Data | null>(null);
+  const [busy, setBusy] = useState<string | null>(null);
+  const [changed, setChanged] = useState(false);
+  const [allChoices, setAllChoices] = useState(false);
   const [confirm, dialog] = useConfirm(locale);
-  const up = (x: Partial<StoredPrefs>) => setP((v) => ({ ...v, ...x }));
-  const toggleTopic = (slug: string, side: "more" | "fewer") => {
-    const other = side === "more" ? "fewer" : "more";
-    const has = (p[side] ?? []).includes(slug);
-    up({ [side]: has ? (p[side] ?? []).filter((x) => x !== slug) : [...(p[side] ?? []), slug], [other]: (p[other] ?? []).filter((x) => x !== slug) });
+  const { user } = useAccount();
+
+  const load = useCallback(async () => {
+    try {
+      const r = await fetch(`/api/feed/profile?locale=${locale}`, { cache: "no-store" });
+      setData(r.ok ? ((await r.json()) as Data) : { signedIn: false });
+    } catch {
+      setData({ signedIn: false });
+    }
+  }, [locale]);
+
+  const act = async (id: string, ev: Parameters<typeof sendNow>[0], patch: (d: Data) => Data) => {
+    setBusy(id);
+    await sendNow(ev);
+    setData((d) => (d ? patch(d) : d));
+    setChanged(true);
+    setBusy(null);
   };
+  const drop = (t: Topic) =>
+    act(t.key, [{ type: "not_topic", topic: t.key }], (d) => ({ ...d, interests: d.interests?.filter((x) => x.key !== t.key), blocked: [...(d.blocked ?? []), { key: t.key, name: t.name }] }));
+  const add = (t: Topic) =>
+    act(t.key, [{ type: "follow_topic", topic: t.key }], (d) => ({ ...d, choices: d.choices?.filter((x) => x.key !== t.key), interests: [...(d.interests ?? []), { ...t, level: 3 }] }));
+  const restore = (t: Topic) => act(t.key, [{ type: "unfollow_topic", topic: t.key }], (d) => ({ ...d, blocked: d.blocked?.filter((x) => x.key !== t.key), choices: [...(d.choices ?? []), t] }));
+  const unmute = (id: string) => {
+    const p = feedPrefs.get();
+    feedPrefs.set({ ...p, muted: (p.muted ?? []).filter((x) => x !== id) });
+    return act(id, [{ type: "unmute", author: id }], (d) => ({ ...d, muted: d.muted?.filter((x) => x.id !== id) }));
+  };
+
   const close = () => {
-    feedPrefs.set(p);
     setOpen(false);
-    onDone(s);
+    if (changed) onDone();
+    setChanged(false);
   };
+  const reset = async () => {
+    if (!(await confirm({ title: L.resetTitle, text: L.resetText, confirmLabel: L.resetYes, icon: <RotateCcw className="size-5" /> }))) return;
+    feedHistory.reset();
+    feedPrefs.set({});
+    if (user) await fetch("/api/feed/profile", { method: "DELETE" }).catch(() => {});
+    setChanged(true);
+    await load();
+  };
+
   const h3 = "text-[15px] font-bold";
+  const localMuted = typeof window === "undefined" ? [] : (feedPrefs.get().muted ?? []);
+  const names = typeof window === "undefined" ? {} : (feedPrefs.get().names ?? {});
   return (
     <>
       <button
         type="button"
         onClick={() => {
-          setP(feedPrefs.get());
-          setS(sort);
+          setData(null);
           setOpen(true);
+          void load();
         }}
         aria-label={L.open}
         title={L.open}
@@ -64,81 +122,91 @@ export function FeedSettings({ L, locale, sort, sorts, topics, onDone }: { L: Fe
         <SlidersHorizontal className="size-[18px]" />
       </button>
       <Overlay open={open} onClose={close} side="full" title={L.title} closeLabel={L.done} z={85}>
-        <div className="mx-auto flex w-full max-w-xl flex-col gap-6 px-4 pb-24 pt-2">
-          <p className="text-sm text-muted-foreground">{L.lead}</p>
-          <section className="flex flex-col gap-2">
-            <h3 className={h3}>{L.sort}</h3>
-            <Choice value={s} options={sorts} onPick={setS} />
-          </section>
-          <section className="flex flex-col gap-2">
-            <h3 className={h3}>{L.timing}</h3>
-            <Choice value={p.timing ?? "balanced"} options={[["new", L.timingNew], ["balanced", L.timingBalanced], ["popular", L.timingPopular]]} onPick={(v) => up({ timing: v })} />
-          </section>
-          <section className="flex flex-col gap-2">
-            <h3 className={h3}>{L.people}</h3>
-            <Choice value={p.people ?? 1} options={[[0.4, L.peopleLow], [1, L.peopleMid], [1.8, L.peopleHigh]]} onPick={(v) => up({ people: v })} />
-          </section>
-          <section className="flex flex-col gap-2">
-            <h3 className={h3}>{L.variety}</h3>
-            <Choice value={p.variety ?? "normal"} options={[["low", L.varietyLow], ["normal", L.varietyNormal], ["high", L.varietyHigh]]} onPick={(v) => up({ variety: v })} />
-          </section>
-          <label className="flex items-start justify-between gap-4 rounded-2xl bg-muted/60 p-4">
-            <span>
-              <span className="block text-[15px] font-semibold">{L.skipRead}</span>
-              <span className="block text-sm text-muted-foreground">{L.skipReadText}</span>
-            </span>
-            <input type="checkbox" checked={!!p.skipRead} onChange={(e) => up({ skipRead: e.target.checked })} className="mt-1 size-5 shrink-0 accent-foreground" />
-          </label>
-          <section className="flex flex-col gap-2">
-            <h3 className={h3}>{L.topics}</h3>
-            <p className="text-sm text-muted-foreground">{topics.length ? L.topicsText : L.noTopics}</p>
-            <ul className="flex flex-col divide-y divide-border">
-              {topics.map((t) => {
-                const more = (p.more ?? []).includes(t.slug);
-                const fewer = (p.fewer ?? []).includes(t.slug);
-                const pill = (on: boolean) => cn("h-8 rounded-full px-3 text-sm font-semibold transition", on ? "bg-foreground text-background" : "bg-muted text-foreground/80 hover:bg-foreground/10");
-                return (
-                  <li key={t.slug} className="flex items-center gap-2 py-2.5">
-                    <span className="min-w-0 flex-1 truncate text-[15px]">{t.name}</span>
-                    <button type="button" aria-pressed={more} onClick={() => toggleTopic(t.slug, "more")} className={pill(more)}>
-                      {L.more}
-                    </button>
-                    <button type="button" aria-pressed={fewer} onClick={() => toggleTopic(t.slug, "fewer")} className={pill(fewer)}>
-                      {L.fewer}
-                    </button>
-                  </li>
-                );
-              })}
-            </ul>
-          </section>
-          {(p.muted ?? []).length > 0 && (
-            <section className="flex flex-col gap-2">
-              <h3 className={h3}>{L.muted}</h3>
-              <ul className="flex flex-col divide-y divide-border">
-                {(p.muted ?? []).map((id) => (
-                  <li key={id} className="flex items-center gap-2 py-2.5">
-                    <span className="min-w-0 flex-1 truncate text-[15px]">{p.names?.[id] ?? id}</span>
-                    <button type="button" onClick={() => up({ muted: (p.muted ?? []).filter((x) => x !== id) })} className="h-8 rounded-full bg-muted px-3 text-sm font-semibold hover:bg-foreground/10">
-                      {L.unmute}
-                    </button>
-                  </li>
-                ))}
-              </ul>
-            </section>
+        <div className="mx-auto flex w-full max-w-xl flex-col gap-6 px-4 py-5">
+          <p className="text-[15px] leading-relaxed text-muted-foreground">{L.lead}</p>
+          {!data ? (
+            <p className="flex items-center gap-2 text-sm text-muted-foreground">
+              <Loader2 className="size-4 animate-spin" /> {L.loading}
+            </p>
+          ) : !data.signedIn ? (
+            <div className="rounded-2xl bg-muted p-4">
+              <p className="text-[15px] leading-relaxed">{L.guest}</p>
+              <Link href={loginHref} className="mt-3 inline-flex h-10 items-center rounded-full bg-primary px-5 text-sm font-semibold text-primary-foreground">
+                {L.login}
+              </Link>
+            </div>
+          ) : (
+            <>
+              <section className="flex flex-col gap-2.5">
+                <h3 className={h3}>{L.learnedTitle}</h3>
+                <p className="text-sm text-muted-foreground">{data.interests?.length ? L.learnedText : L.learnedEmpty}</p>
+                {!!data.interests?.length && (
+                  <div className="flex flex-wrap gap-2">
+                    {data.interests.map((t) => (
+                      <Chip key={t.key} t={t} action="remove" label={fill(L.remove, { name: t.name })} busy={busy === t.key} onClick={() => void drop(t)} />
+                    ))}
+                  </div>
+                )}
+              </section>
+              {!!data.choices?.length && (
+                <section className="flex flex-col gap-2.5">
+                  <h3 className={h3}>{L.addTitle}</h3>
+                  <div className="flex flex-wrap gap-2">
+                    {(allChoices ? data.choices : data.choices.slice(0, 10)).map((t) => (
+                      <Chip key={t.key} t={t} action="add" label={fill(L.add, { name: t.name })} busy={busy === t.key} onClick={() => void add(t)} />
+                    ))}
+                    {!allChoices && data.choices.length > 10 && (
+                      <button type="button" onClick={() => setAllChoices(true)} className="inline-flex h-9 items-center rounded-full px-3.5 text-sm font-semibold text-muted-foreground underline-offset-4 hover:underline">
+                        {fill(L.moreTopics, { n: (data.choices.length - 10).toLocaleString(locale === "en" ? "en-US" : "bn-BD") })}
+                      </button>
+                    )}
+                  </div>
+                </section>
+              )}
+              {!!data.blocked?.length && (
+                <section className="flex flex-col gap-2.5">
+                  <h3 className={h3}>{L.blockedTitle}</h3>
+                  <div className="flex flex-wrap gap-2">
+                    {data.blocked.map((t) => (
+                      <Chip key={t.key} t={t} action="restore" label={L.restore} busy={busy === t.key} onClick={() => void restore(t)} />
+                    ))}
+                  </div>
+                </section>
+              )}
+            </>
           )}
-          <button
-            type="button"
-            onClick={async () => {
-              if (!(await confirm({ title: L.resetTitle, text: L.resetText, confirmLabel: L.resetYes, icon: <RotateCcw className="size-5" /> }))) return;
-              feedHistory.reset();
-            }}
-            className="inline-flex h-11 items-center justify-center gap-2 rounded-full bg-danger-soft px-5 text-sm font-semibold text-danger"
-          >
-            <RotateCcw className="size-4" /> {L.reset}
-          </button>
-          <button type="button" onClick={close} className="h-12 rounded-full bg-primary text-[15px] font-semibold text-primary-foreground">
-            {L.done}
-          </button>
+          {(() => {
+            const people = data?.signedIn ? (data.muted ?? []) : localMuted.map((id) => ({ id, name: names[id] ?? id, image: null }));
+            return people.length ? (
+              <section className="flex flex-col gap-1">
+                <h3 className={cn(h3, "mb-1.5")}>{L.mutedTitle}</h3>
+                <ul className="flex flex-col">
+                  {people.map((m) => (
+                    <li key={m.id} className="flex items-center gap-3 py-2">
+                      <UserAvatar name={m.name} image={m.image} className="size-10 text-sm" />
+                      <span className="min-w-0 flex-1 truncate text-[15px] font-medium">{m.name}</span>
+                      <button
+                        type="button"
+                        disabled={busy === m.id}
+                        onClick={() => (data?.signedIn ? void unmute(m.id) : (feedPrefs.set({ ...feedPrefs.get(), muted: localMuted.filter((x) => x !== m.id) }), setChanged(true), setData((d) => (d ? { ...d } : d))))}
+                        className="h-9 rounded-full bg-muted px-4 text-sm font-semibold hover:bg-foreground/10"
+                      >
+                        {L.unmute}
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            ) : null;
+          })()}
+          <div className="flex flex-col gap-2 border-t border-border pt-5">
+            <button type="button" onClick={() => void reset()} className="inline-flex h-11 items-center justify-center gap-2 rounded-full bg-danger-soft px-5 text-sm font-semibold text-danger">
+              <RotateCcw className="size-4" /> {L.reset}
+            </button>
+            <button type="button" onClick={close} className="h-12 rounded-full bg-primary text-[15px] font-semibold text-primary-foreground">
+              {L.done}
+            </button>
+          </div>
         </div>
       </Overlay>
       {dialog}
@@ -146,9 +214,60 @@ export function FeedSettings({ L, locale, sort, sorts, topics, onDone }: { L: Fe
   );
 }
 
-/** Mute a writer from a post's menu (kept with the other feed settings). */
+/** Mute a writer from a post's menu: gone from this browser's feed at once, and (signed in) everywhere. */
 export function muteWriter(id: string, name: string) {
   const p = feedPrefs.get();
-  if ((p.muted ?? []).includes(id)) return;
-  feedPrefs.set({ ...p, muted: [...(p.muted ?? []), id], names: { ...(p.names ?? {}), [id]: name } });
+  if (!(p.muted ?? []).includes(id)) feedPrefs.set({ ...p, muted: [...(p.muted ?? []), id], names: { ...(p.names ?? {}), [id]: name } });
+  feedSignal({ type: "mute", author: id });
+}
+
+/**
+ * The first time (or while the feed knows almost nothing): a card at the top of "For you" with
+ * topics to pick, like Medium's and Quora's start. Picks go to the feed at once; it then learns.
+ */
+export function FeedStart({ L, locale, choices, onDone }: { L: FeedSettingsLabels; locale: Locale; choices: Topic[]; onDone: (picked: boolean) => void }) {
+  const [picked, setPicked] = useState<string[]>([]);
+  const [busy, setBusy] = useState(false);
+  if (!choices.length) return null;
+  const toggle = (k: string) => setPicked((p) => (p.includes(k) ? p.filter((x) => x !== k) : [...p, k]));
+  return (
+    <section className="bg-card p-4 shadow-soft sm:rounded-2xl sm:p-5">
+      <h2 className="text-lg font-bold">{L.startTitle}</h2>
+      <p className="mt-1 text-sm leading-relaxed text-muted-foreground">{L.startText}</p>
+      <div className="mt-3.5 flex flex-wrap gap-2">
+        {choices.slice(0, 12).map((t) => {
+          const on = picked.includes(t.key);
+          return (
+            <button
+              key={t.key}
+              type="button"
+              aria-pressed={on}
+              onClick={() => toggle(t.key)}
+              className={cn("inline-flex h-9 items-center gap-1.5 rounded-full px-3.5 text-sm font-semibold transition active:scale-[.97]", on ? "bg-primary text-primary-foreground" : "bg-muted hover:bg-foreground/10")}
+            >
+              {on ? <Check className="size-4" /> : <Plus className="size-4" />} {t.name}
+            </button>
+          );
+        })}
+      </div>
+      <div className="mt-4 flex items-center gap-2">
+        <button
+          type="button"
+          disabled={!picked.length || busy}
+          onClick={async () => {
+            setBusy(true);
+            await sendNow(picked.map((topic) => ({ type: "follow_topic" as const, topic })));
+            onDone(true);
+          }}
+          className="inline-flex h-10 items-center gap-2 rounded-full bg-primary px-5 text-sm font-semibold text-primary-foreground disabled:opacity-40"
+        >
+          {busy && <Loader2 className="size-4 animate-spin" />} {L.startDone}
+        </button>
+        <button type="button" onClick={() => onDone(false)} className="h-10 rounded-full px-4 text-sm font-semibold text-muted-foreground hover:bg-muted">
+          {L.startSkip}
+        </button>
+        {picked.length > 0 && <span className="ml-auto text-sm text-muted-foreground">{fill(L.startPicked, { n: picked.length.toLocaleString(locale === "en" ? "en-US" : "bn-BD") })}</span>}
+      </div>
+    </section>
+  );
 }
