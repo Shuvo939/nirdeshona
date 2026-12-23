@@ -3,7 +3,6 @@ import { and, asc, eq, isNull } from "drizzle-orm";
 import { notFound } from "next/navigation";
 
 import { BellRing, ShieldUser } from "lucide-react";
-import Link from "@/components/ui/link";
 import { ChangePassword } from "@/components/account/account-view";
 import { ProfileTabs } from "@/components/profile/profile-tabs";
 import { CustomizeForm } from "@/components/account/customize-form";
@@ -17,7 +16,7 @@ import { customizeData } from "@/lib/profile/mine";
 
 import { SecurityPanel } from "@/components/account/security-panel";
 
-import { HeroAction, PageHero } from "@/components/ui/page-hero";
+import { PageHero } from "@/components/ui/page-hero";
 import { listDevices } from "@/lib/account/security";
 import { requireUser, roleAtLeast } from "@/lib/auth/session";
 import { getReadingTopics } from "@/lib/content/queries";
@@ -79,7 +78,6 @@ export default async function AccountPage({ params, searchParams }: PageProps<"/
         compact
         title={t.account.title}
         crumbs={[{ label: t.nav.dashboard, href: href(lang, "/dashboard") }, { label: t.account.title }]}
-        actions={<HeroAction href={`${href(lang, "/account")}?tab=alerts`} icon={<BellRing className="size-[18px]" />} label={t.notifyPrefs.title} />}
       />
       {/* Settings in tabs (the profile itself is edited on the profile page). */}
       <div className="mx-auto max-w-3xl px-4 pb-10">

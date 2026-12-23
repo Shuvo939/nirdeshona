@@ -23,7 +23,7 @@ export function DashFooter({ locale }: { locale: Locale }) {
   const ico = "grid size-9 shrink-0 place-items-center rounded-full bg-card shadow-soft";
   const small = "hover:text-foreground hover:underline";
   return (
-    <footer data-dash-footer className="mt-10 border-t border-border bg-card print:hidden">
+    <footer data-dash-footer className="mt-2 border-t sm:mt-8 border-border bg-card print:hidden">
       <div className="mx-auto flex max-w-5xl flex-col gap-6 px-4 py-6 sm:py-8">
         <DashShortcuts locale={locale} labels={t.custom.items} title={S.shortcuts} edit={S.editShortcuts} empty={S.noShortcuts} />
         {/* The few ways on: settings, help, Sathi and the main site — as tiles, like LinkedIn's / Facebook's menu. */}

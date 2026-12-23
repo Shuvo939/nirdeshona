@@ -4,7 +4,6 @@ import { Loader2, X } from "lucide-react";
 import dynamic from "next/dynamic";
 import { usePathname, useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { usePrefs } from "@/components/account/prefs-provider";
 
 import type { Locale } from "@/lib/i18n/config";
 import type { Dict } from "@/lib/i18n/dict";
@@ -46,10 +45,10 @@ type Pos = { x: number; y: number };
  */
 export function SathiDock({ locale, labels: L }: { locale: Locale; labels: A }) {
   const pathname = usePathname() ?? "";
-  const { prefs, ready } = usePrefs();
   // Customise → Sathi bubble: only once opened (default, stored as "help"), waiting on every page, or off.
   // Like the chat bubbles, nothing floats over the page until the reader opens Sathi.
-  const mode = ready ? prefs.sathi : "help";
+  // No setting any more: Sathi behaves like any chat — it appears once opened (from the chat list or "ask Sathi").
+  const mode: string = "help";
   const home = mode === "everywhere";
   // Elsewhere Sathi is a chat in the chat dock (components/messages/chat-dock.tsx).
   const inHelp = pathname.startsWith(`/${locale}/help`) || pathname.startsWith(`/${locale}/docs`);

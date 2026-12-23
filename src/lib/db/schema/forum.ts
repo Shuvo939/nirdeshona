@@ -26,7 +26,9 @@ export const forumGroups = pgTable(
     rulesBn: text(), // one rule per line, pinned at the top of the group
     rulesEn: text(),
     icon: text(), // lucide icon name
-    cover: text(), // image URL
+    cover: text(), // image URL (old; coverKey wins)
+    coverKey: text(), // R2 key of the cover (covers/…), set by an admin on the group page
+    avatarKey: text(), // R2 key of the group's picture (avatars/…)
     category: text().notNull().default("general"), // ssc | hsc | admission | job | general
     memberCount: integer().notNull().default(0),
     postCount: integer().notNull().default(0),

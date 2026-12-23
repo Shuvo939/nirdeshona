@@ -532,7 +532,7 @@ export default async function Dashboard({ params }: PageProps<"/[lang]/dashboard
       <section className="mx-auto mb-2 max-w-6xl sm:mb-4 sm:px-4 sm:pt-4">
         <div className="overflow-hidden bg-card shadow-soft sm:rounded-3xl">
           {/* The same cover shape as the profile (3:1), the photo over its edge. */}
-          <div className="nd-cover relative aspect-[3/1] max-h-56 w-full">
+          <div className="nd-cover relative aspect-[3/1] max-h-64 w-full">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             {publicUrl(profile?.coverKey) && <img src={publicUrl(profile?.coverKey)!} alt="" className="size-full object-cover" />}
           </div>

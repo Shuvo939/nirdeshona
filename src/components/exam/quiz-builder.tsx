@@ -1,6 +1,6 @@
 "use client";
 
-import { Bookmark, Check, Clock, Dumbbell, Layers, Loader2, RotateCcw, Shuffle, Sparkles, Target, Timer, XCircle, Zap } from "lucide-react";
+import { Check, Dumbbell, Loader2, RotateCcw, Shuffle, Sparkles, Target, Timer, Zap, ChevronDown } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
 
@@ -41,16 +41,6 @@ const TOTAL_MAX = 240;
 const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, Math.round(v)));
 const TYPES = ["mcq_single", "mcq_multi", "true_false", "fill_blank", "numeric"] as const;
 const DIFFS = ["easy", "medium", "hard"] as const;
-
-function Section({ title, hint, children }: { title: string; hint?: string; children: React.ReactNode }) {
-  return (
-    <fieldset className="border-t border-border pt-5 first:border-0 first:pt-0">
-      <legend className="mb-2.5 text-sm font-semibold">{title}</legend>
-      {hint && <p className="-mt-1.5 mb-2.5 text-xs text-muted-foreground">{hint}</p>}
-      {children}
-    </fieldset>
-  );
-}
 
 const toggle = <T,>(list: T[], v: T) => (list.includes(v) ? list.filter((x) => x !== v) : [...list, v]);
 
@@ -250,119 +240,71 @@ export function QuizBuilder({
 
   return (
     <div className="flex flex-col gap-5">
-      <section>
-        <h2 className="mb-2.5 text-sm font-semibold text-muted-foreground">{q.mode}</h2>
-        <div role="radiogroup" aria-label={q.mode} className="grid gap-2 sm:grid-cols-2">
-          {(
-            [
-              ["quiz", Timer, q.modeQuiz, q.modeQuizHint],
-              ["free", Dumbbell, q.modeFree, q.modeFreeHint],
-            ] as const
-          ).map(([m, Ico, label, hint]) => (
-            <button
-              key={m}
-              type="button"
-              role="radio"
-              aria-checked={mode === m}
-              data-mode={m}
-              onClick={() => setMode(m)}
-              className={cn(
-                "flex items-start gap-3 rounded-2xl border p-3.5 text-left transition",
-                mode === m ? "border-foreground bg-foreground text-background" : "border-border bg-card",
-              )}
-            >
-              <span className={cn("grid size-9 shrink-0 place-items-center rounded-xl", mode === m ? "bg-background/15" : "bg-muted")}>
-                <Ico className="size-4" />
-              </span>
-              <span className="min-w-0">
-                <span className="block text-sm font-semibold">{label}</span>
-                <span className={cn("mt-0.5 block text-xs leading-relaxed", mode === m ? "text-background/75" : "text-muted-foreground")}>{hint}</span>
-              </span>
-            </button>
-          ))}
-        </div>
-      </section>
-
-      <section>
-        <h2 className="mb-2.5 text-sm font-semibold text-muted-foreground">{q.presets}</h2>
-        <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-          {presets.map((p) => (
-            <button
-              key={p.label}
-              type="button"
-              disabled={busy || p.n < 3}
-              onClick={p.run}
-              className="flex flex-col items-start gap-2 rounded-2xl border border-border bg-card p-3.5 text-left text-sm font-semibold transition hover:bg-muted disabled:opacity-40"
-            >
-              <span className="grid size-9 place-items-center rounded-xl bg-muted">
-                <p.icon className="size-4" />
-              </span>
-              <span className="leading-snug">{p.label}</span>
-              <span className="text-xs font-normal text-muted-foreground">
-                {n(p.n)} {t.available}
-              </span>
-            </button>
-          ))}
-        </div>
-      </section>
-
-      <div className="flex flex-col gap-5 rounded-3xl border border-border bg-card p-4 shadow-soft sm:p-6">
-        <Section title={q.source}>
-          <div className="grid grid-cols-2 gap-2">
+      {/* LinkedIn-style: one card, a few dropdowns, the rarely changed parts folded away. */}
+      <div className="flex flex-col gap-4 bg-card p-4 shadow-soft sm:rounded-2xl sm:p-5">
+        {/* Mode: two segments in one line, the hint under it. */}
+        <div>
+          <div role="radiogroup" aria-label={q.mode} className="grid grid-cols-2 gap-1 rounded-full bg-muted p-1">
             {(
               [
-                ["all", Layers],
-                ["unseen", Sparkles],
-                ["mistakes", XCircle],
-                ["saved", Bookmark],
+                ["quiz", Timer, q.modeQuiz],
+                ["free", Dumbbell, q.modeFree],
               ] as const
-            ).map(([s, Ico]) => {
-              const c = sourceCount(s);
-              return (
-                <button
-                  key={s}
-                  type="button"
-                  onClick={() => (setSource(s), setChapters([]))}
-                  className={cn(
-                    "flex items-center gap-2.5 rounded-2xl border px-3 py-2.5 text-left text-sm transition",
-                    source === s ? "border-foreground bg-foreground text-background" : "border-border",
-                    !c && source !== s && "opacity-50",
-                  )}
-                >
-                  <Ico className="size-4 shrink-0" />
-                  <span className="min-w-0 flex-1 font-medium leading-tight">{q.sources[s]}</span>
-                  <span className={muted(source === s)}>{n(c)}</span>
-                </button>
-              );
-            })}
-          </div>
-        </Section>
-
-        <Section title={t.quizLevel}>
-          {mineLevel && (
-            <p className="-mt-1.5 mb-2.5 text-xs text-muted-foreground">
-              {q.forYou}{" "}
-              <Link href={`/${locale}/welcome`} className="font-semibold text-foreground underline underline-offset-2">
-                {q.changeClass}
-              </Link>
-            </p>
-          )}
-          <div className="flex flex-wrap gap-2">
-            {levels.map((l) => (
-              <button key={l.id} type="button" onClick={() => (setLevel(l.id), setSubjects([]), setChapters([]))} className={chip(level === l.id)}>
-                {l.name} <span className={muted(level === l.id)}>{n(l.n)}</span>
-                {l.id === mineLevel && (
-                  <span data-mine className={cn("rounded-full px-1.5 py-px text-[0.7rem] font-semibold", level === l.id ? "bg-background/20" : "bg-muted text-muted-foreground")}>
-                    {q.mineLevel}
-                  </span>
-                )}
+            ).map(([m, Ico, label]) => (
+              <button key={m} type="button" role="radio" aria-checked={mode === m} data-mode={m} onClick={() => setMode(m)} className={cn("flex h-10 items-center justify-center gap-1.5 rounded-full text-sm font-semibold transition", mode === m ? "bg-card shadow-soft" : "text-muted-foreground")}>
+                <Ico className="size-4" /> {label}
               </button>
             ))}
           </div>
-        </Section>
+          <p className="mt-1.5 px-1 text-xs text-muted-foreground">{mode === "free" ? q.modeFreeHint : q.modeQuizHint}</p>
+        </div>
+
+        {/* One-tap starts as a scrolling row of chips. */}
+        <div>
+          <p className="mb-2 text-sm font-semibold">{q.presets}</p>
+          <div className="no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4 sm:mx-0 sm:flex-wrap sm:px-0">
+            {presets.map((p) => (
+              <button key={p.label} type="button" disabled={busy || p.n < 3} onClick={p.run} className="inline-flex h-10 shrink-0 items-center gap-2 rounded-full border border-border px-3.5 text-sm font-semibold transition hover:bg-muted disabled:opacity-40">
+                <p.icon className="size-4" /> {p.label}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <div className="grid gap-3 border-t border-border pt-4 sm:grid-cols-2">
+          <label className="flex flex-col gap-1.5 text-sm font-semibold">
+            {q.source}
+            <select value={source} onChange={(e) => (setSource(e.target.value as typeof source), setChapters([]))} className="h-11 w-full rounded-xl bg-muted px-3 text-[15px] font-medium outline-none focus:ring-2 focus:ring-foreground/15">
+              {(["all", "unseen", "mistakes", "saved"] as const).map((s) => (
+                <option key={s} value={s}>
+                  {q.sources[s]} ({n(sourceCount(s))})
+                </option>
+              ))}
+            </select>
+          </label>
+          <label className="flex flex-col gap-1.5 text-sm font-semibold">
+            {t.quizLevel}
+            <select value={level} onChange={(e) => (setLevel(e.target.value), setSubjects([]), setChapters([]))} className="h-11 w-full rounded-xl bg-muted px-3 text-[15px] font-medium outline-none focus:ring-2 focus:ring-foreground/15">
+              {levels.map((l) => (
+                <option key={l.id} value={l.id}>
+                  {l.name} ({n(l.n)}){l.id === mineLevel ? ` · ${q.mineLevel}` : ""}
+                </option>
+              ))}
+            </select>
+            {mineLevel && (
+              <span className="text-xs font-normal text-muted-foreground">
+                {q.forYou}{" "}
+                <Link href={`/${locale}/welcome`} className="font-semibold text-foreground underline underline-offset-2">
+                  {q.changeClass}
+                </Link>
+              </span>
+            )}
+          </label>
+        </div>
 
         {subjectList.length > 0 && (
-          <Section title={t.quizSubject}>
+          <div>
+            <p className="mb-2 text-sm font-semibold">{t.quizSubject}</p>
             <div className="flex flex-wrap gap-2">
               <button type="button" onClick={() => (setSubjects([]), setChapters([]))} className={chip(subjects.length === 0)}>
                 {q.any}
@@ -374,135 +316,89 @@ export function QuizBuilder({
                 </button>
               ))}
               {grouped.other.length > 0 && (
-                <button
-                  type="button"
-                  data-more-subjects
-                  onClick={() => setAllSubjects((v) => !v)}
-                  className="inline-flex items-center gap-1.5 rounded-full border border-dashed border-border px-3.5 py-2 text-sm font-medium text-muted-foreground"
-                >
+                <button type="button" data-more-subjects onClick={() => setAllSubjects((v) => !v)} className="inline-flex items-center gap-1.5 rounded-full border border-dashed border-border px-3.5 py-2 text-sm font-medium text-muted-foreground">
                   {allSubjects ? q.fewerSubjects : `${q.moreSubjects} (${n(hiddenCount)})`}
                 </button>
               )}
             </div>
-          </Section>
+          </div>
         )}
 
-        <Section title={q.chapters} hint={subjects.length !== 1 ? q.chaptersHint : undefined}>
-          {chapterList.length > 0 && (
-            <div className="flex max-h-56 flex-wrap gap-2 overflow-y-auto">
-              <button type="button" onClick={() => setChapters([])} className={chip(chapters.length === 0)}>
-                {q.any}
-              </button>
-              {chapterList.map((c) => (
-                <button key={c.id} type="button" onClick={() => setChapters(toggle(chapters, c.id))} className={chip(chapters.includes(c.id), !c.n)}>
-                  {chapters.includes(c.id) && <Check className="size-3.5" />}
-                  {c.name} <span className={muted(chapters.includes(c.id))}>{n(c.n)}</span>
+        {/* Chapters folded: a dropdown-like row that opens the list. */}
+        <details className="group rounded-2xl bg-muted/60">
+          <summary className="flex cursor-pointer list-none items-center justify-between gap-2 px-4 py-3 text-sm font-semibold [&::-webkit-details-marker]:hidden">
+            <span>
+              {q.pickChapters}
+              <span className="ml-2 font-normal text-muted-foreground">{chapters.length ? q.selectedN.replace("{n}", n(chapters.length)) : q.any}</span>
+            </span>
+            <ChevronDown className="size-4 transition group-open:rotate-180" />
+          </summary>
+          <div className="px-4 pb-4">
+            {subjects.length !== 1 && <p className="mb-2 text-xs text-muted-foreground">{q.chaptersHint}</p>}
+            {chapterList.length > 0 && (
+              <div className="flex max-h-56 flex-wrap gap-2 overflow-y-auto">
+                <button type="button" onClick={() => setChapters([])} className={chip(chapters.length === 0)}>
+                  {q.any}
                 </button>
-              ))}
-            </div>
-          )}
-        </Section>
-
-        <div className="grid gap-5 border-t border-border pt-5 sm:grid-cols-2">
-          <fieldset>
-            <legend className="mb-2.5 text-sm font-semibold">{q.types}</legend>
-            <div className="flex flex-wrap gap-2">
-              {TYPES.map((ty) => {
-                const c = countFor((r) => r.type === ty);
-                return (
-                  <button key={ty} type="button" onClick={() => setTypes(toggle(types, ty))} className={chip(types.includes(ty), !c)}>
-                    {q.typeNames[ty]} <span className={muted(types.includes(ty))}>{n(c)}</span>
+                {chapterList.map((c) => (
+                  <button key={c.id} type="button" onClick={() => setChapters(toggle(chapters, c.id))} className={chip(chapters.includes(c.id), !c.n)}>
+                    {chapters.includes(c.id) && <Check className="size-3.5" />}
+                    {c.name} <span className={muted(chapters.includes(c.id))}>{n(c.n)}</span>
                   </button>
-                );
-              })}
-            </div>
-          </fieldset>
-          <fieldset>
-            <legend className="mb-2.5 text-sm font-semibold">{q.difficulty}</legend>
-            <div className="flex flex-wrap gap-2">
-              {DIFFS.map((d) => {
-                const c = countFor((r) => r.difficulty === d);
-                return (
-                  <button key={d} type="button" onClick={() => setDiffs(toggle(diffs, d))} className={chip(diffs.includes(d), !c)}>
-                    {q.levels[d]} <span className={muted(diffs.includes(d))}>{n(c)}</span>
-                  </button>
-                );
-              })}
-            </div>
-          </fieldset>
-        </div>
-
-        <div className="grid gap-5 border-t border-border pt-5 sm:grid-cols-2">
-          <fieldset>
-            <legend className="mb-2.5 text-sm font-semibold">{t.quizCount}</legend>
-            <div className="flex flex-wrap gap-2">
-              {SIZES.map((s) => (
-                <button
-                  key={s}
-                  type="button"
-                  onClick={() => {
-                    setCount(s);
-                    setCustomCount(null);
-                  }}
-                  className={cn(chip(customCount === null && count === s, s > available && s !== SIZES[0]), "min-w-12 justify-center")}
-                >
-                  {n(s)}
-                </button>
-              ))}
-              <button type="button" onClick={() => setCustomCount(customCount ?? String(count))} className={chip(customCount !== null)}>
-                {q.custom}
-              </button>
-            </div>
-            {customCount !== null && (
-              <label className="mt-3 flex items-center gap-2 text-sm">
-                <input
-                  type="number"
-                  inputMode="numeric"
-                  min={COUNT_MIN}
-                  max={COUNT_MAX}
-                  autoFocus
-                  value={customCount}
-                  onChange={(e) => setCustomCount(e.target.value)}
-                  onBlur={() => setCustomCount(String(typedCount ?? count))}
-                  className="h-10 w-24 rounded-xl border border-border bg-card px-3 text-center font-semibold outline-none focus:border-foreground/40"
-                  aria-label={q.customCount.replace("{min}", n(COUNT_MIN)).replace("{max}", n(COUNT_MAX))}
-                />
-                <span className="text-xs text-muted-foreground">{q.customCount.replace("{min}", n(COUNT_MIN)).replace("{max}", n(COUNT_MAX))}</span>
-              </label>
+                ))}
+              </div>
             )}
-          </fieldset>
-          <fieldset hidden={mode === "free"}>
-            <legend className="mb-2.5 text-sm font-semibold">{t.quizPace}</legend>
-            <div className="flex flex-wrap gap-2">
-              {PACES.map((s) => (
-                <button
-                  key={s}
-                  type="button"
-                  onClick={() => {
-                    setPace(s);
-                    setCustomMinutes(null);
-                  }}
-                  className={chip(customMinutes === null && pace === s)}
-                >
-                  {s ? (
-                    <>
-                      <Timer className="size-3.5" /> {n(s)} {t.seconds}
-                    </>
-                  ) : (
-                    <>
-                      <Clock className="size-3.5" /> {q.noTimer}
-                    </>
-                  )}
-                </button>
+          </div>
+        </details>
+
+        {/* How many and how fast: two dropdowns side by side ("custom" opens a number box). */}
+        <div className="grid grid-cols-2 gap-3">
+          <label className="flex flex-col gap-1.5 text-sm font-semibold">
+            {t.quizCount}
+            <select
+              value={customCount !== null ? "custom" : String(count)}
+              onChange={(e) => (e.target.value === "custom" ? setCustomCount(String(count)) : (setCount(Number(e.target.value)), setCustomCount(null)))}
+              className="h-11 w-full rounded-xl bg-muted px-3 text-[15px] font-medium outline-none focus:ring-2 focus:ring-foreground/15"
+            >
+              {SIZES.map((s) => (
+                <option key={s} value={s} disabled={s > available && s !== SIZES[0]}>
+                  {n(s)}
+                </option>
               ))}
-              <button type="button" onClick={() => setCustomMinutes(customMinutes ?? String(minutes || 10))} className={chip(customMinutes !== null)}>
-                {q.custom}
-              </button>
-            </div>
-            {customMinutes !== null && (
-              <div className="mt-3">
-                <label className="flex items-center gap-2 text-sm">
-                  <span className="font-medium">{q.customTime}</span>
+              <option value="custom">{q.custom}</option>
+            </select>
+            {customCount !== null && (
+              <input
+                type="number"
+                inputMode="numeric"
+                min={COUNT_MIN}
+                max={COUNT_MAX}
+                autoFocus
+                value={customCount}
+                onChange={(e) => setCustomCount(e.target.value)}
+                onBlur={() => setCustomCount(String(typedCount ?? count))}
+                className="h-10 rounded-xl border border-border bg-card px-3 text-center font-semibold outline-none focus:border-foreground/40"
+                aria-label={q.customCount.replace("{min}", n(COUNT_MIN)).replace("{max}", n(COUNT_MAX))}
+              />
+            )}
+          </label>
+          {mode !== "free" ? (
+            <label className="flex flex-col gap-1.5 text-sm font-semibold">
+              {t.quizPace}
+              <select
+                value={customMinutes !== null ? "custom" : String(pace)}
+                onChange={(e) => (e.target.value === "custom" ? setCustomMinutes(String(minutes || 10)) : (setPace(Number(e.target.value) as typeof pace), setCustomMinutes(null)))}
+                className="h-11 w-full rounded-xl bg-muted px-3 text-[15px] font-medium outline-none focus:ring-2 focus:ring-foreground/15"
+              >
+                {PACES.map((s) => (
+                  <option key={s} value={s}>
+                    {s ? `${n(s)} ${t.seconds}` : q.noTimer}
+                  </option>
+                ))}
+                <option value="custom">{q.custom}</option>
+              </select>
+              {customMinutes !== null && (
+                <span className="flex items-center gap-2">
                   <input
                     type="number"
                     inputMode="numeric"
@@ -512,22 +408,58 @@ export function QuizBuilder({
                     value={customMinutes}
                     onChange={(e) => setCustomMinutes(e.target.value)}
                     onBlur={() => setCustomMinutes(String(typedMinutes ?? 10))}
-                    className="h-10 w-24 rounded-xl border border-border bg-card px-3 text-center font-semibold outline-none focus:border-foreground/40"
+                    className="h-10 w-full rounded-xl border border-border bg-card px-3 text-center font-semibold outline-none focus:border-foreground/40"
                   />
-                  <span>{q.minutes}</span>
-                </label>
-                <p className="mt-1.5 text-xs text-muted-foreground">{q.customTimeHint.replace("{max}", n(TOTAL_MAX))}</p>
-              </div>
-            )}
-          </fieldset>
+                  <span className="shrink-0 font-normal">{q.minutes}</span>
+                </span>
+              )}
+            </label>
+          ) : (
+            <span />
+          )}
         </div>
 
-        <label className="flex cursor-pointer items-center justify-between gap-3 border-t border-border pt-5 text-sm font-medium">
-          <span className="flex items-center gap-2">
-            <Shuffle className="size-4" /> {q.shuffle}
-          </span>
-          <input type="checkbox" checked={shuffle} onChange={(e) => setShuffle(e.target.checked)} className="size-5 accent-[var(--primary)]" />
-        </label>
+        {/* Rarely changed: folded. */}
+        <details className="group rounded-2xl bg-muted/60">
+          <summary className="flex cursor-pointer list-none items-center justify-between gap-2 px-4 py-3 text-sm font-semibold [&::-webkit-details-marker]:hidden">
+            {q.moreOptions}
+            <ChevronDown className="size-4 transition group-open:rotate-180" />
+          </summary>
+          <div className="flex flex-col gap-4 px-4 pb-4">
+            <fieldset>
+              <legend className="mb-2 text-sm font-semibold">{q.types}</legend>
+              <div className="flex flex-wrap gap-2">
+                {TYPES.map((ty) => {
+                  const c = countFor((r) => r.type === ty);
+                  return (
+                    <button key={ty} type="button" onClick={() => setTypes(toggle(types, ty))} className={chip(types.includes(ty), !c)}>
+                      {q.typeNames[ty]} <span className={muted(types.includes(ty))}>{n(c)}</span>
+                    </button>
+                  );
+                })}
+              </div>
+            </fieldset>
+            <fieldset>
+              <legend className="mb-2 text-sm font-semibold">{q.difficulty}</legend>
+              <div className="flex flex-wrap gap-2">
+                {DIFFS.map((d) => {
+                  const c = countFor((r) => r.difficulty === d);
+                  return (
+                    <button key={d} type="button" onClick={() => setDiffs(toggle(diffs, d))} className={chip(diffs.includes(d), !c)}>
+                      {q.levels[d]} <span className={muted(diffs.includes(d))}>{n(c)}</span>
+                    </button>
+                  );
+                })}
+              </div>
+            </fieldset>
+            <label className="flex cursor-pointer items-center justify-between gap-3 text-sm font-medium">
+              <span className="flex items-center gap-2">
+                <Shuffle className="size-4" /> {q.shuffle}
+              </span>
+              <input type="checkbox" checked={shuffle} onChange={(e) => setShuffle(e.target.checked)} className="size-5 accent-[var(--primary)]" />
+            </label>
+          </div>
+        </details>
       </div>
 
       <div className="sticky bottom-[calc(4.75rem+env(safe-area-inset-bottom))] z-10 flex flex-col gap-3 rounded-3xl border border-border bg-card/95 p-4 shadow-float backdrop-blur sm:flex-row sm:items-center sm:justify-between md:bottom-3">

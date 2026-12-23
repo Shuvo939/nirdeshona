@@ -1192,4 +1192,9 @@ html.nd-going .nd-going-bar { opacity: 1; }
 @media (prefers-reduced-motion: reduce) { .nd-going-bar::before { animation: none; width: 100%; opacity: 0.5; } }
 
 /* A tab whose feed carries the community's tab row itself (the Q&A feed): no second row in the header. */
-body:has([data-feed^="community-qa"]) [data-header-subnav] { display: none; }
+body:has([data-feed^="community-"]) [data-header-subnav] { display: none; }
+
+/* Phones: one even gap before the footer on every page (pages added their own big bottom padding). */
+@media (max-width: 639.98px) {
+  main#main > :last-child:not(.fixed) { padding-bottom: 0.5rem; margin-bottom: 0; }
+}

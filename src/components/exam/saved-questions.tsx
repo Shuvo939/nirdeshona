@@ -1,12 +1,13 @@
 "use client";
 
-import { BookmarkX, CheckCircle2, Eye, EyeOff, Loader2, NotebookPen, Printer, Search, Shuffle, XCircle } from "lucide-react";
+import { BookmarkX, CheckCircle2, Eye, EyeOff, Loader2, NotebookPen, Printer, Search, Shuffle, SlidersHorizontal, XCircle } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
 
 import { saveQuestionNote, unsaveQuestion } from "@/app/actions/practice";
 import { toast } from "@/components/community/toast";
 import { useConfirm } from "@/components/ui/confirm";
+import { Overlay } from "@/components/ui/sheet";
 import { DELETE_UI } from "@/lib/i18n/delete-strings";
 import { Markdown } from "@/components/content/markdown";
 import { optionLetter } from "@/lib/exam/labels";
@@ -50,6 +51,7 @@ export function SavedQuestions({ items: initial, locale, t, q }: { items: SavedI
   const [sort, setSort] = useState<Sort>("newest");
   const [mode, setMode] = useState<"review" | "practice">("review");
   const [busy, setBusy] = useState(false);
+  const [sheet, setSheet] = useState(false);
   const [confirm, dialog] = useConfirm(locale);
   const n = (v: number) => formatNumber(v, locale);
 
@@ -98,8 +100,8 @@ export function SavedQuestions({ items: initial, locale, t, q }: { items: SavedI
     toast(data.error === "max_attempts" ? t.quizLimit : q.tooFew);
   };
 
-  const chip = (on: boolean) =>
-    cn("inline-flex h-9 shrink-0 items-center gap-1 rounded-full px-3.5 text-[13px] font-medium transition", on ? "bg-foreground text-background" : "bg-card shadow-soft hover:bg-muted");
+  // How many filters are on (shown on the Filters button).
+  const active = [!!subject, onlyWrong, onlyNotes, sort !== "newest"].filter(Boolean).length;
   const stats: [string, number][] = [
     [q.total, items.length],
     [q.mistakesCount, items.filter((i) => i.wrong).length],
@@ -110,65 +112,95 @@ export function SavedQuestions({ items: initial, locale, t, q }: { items: SavedI
   return (
     <div className="flex flex-col gap-3">
       {dialog}
-      {/* Numbers in one line, not four boxes. */}
-      <dl className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm print:hidden">
-        {stats.map(([label, v]) => (
-          <div key={label} className="flex items-baseline gap-1.5">
-            <dd className="font-bold tabular-nums">{n(v)}</dd>
-            <dt className="text-muted-foreground">{label}</dt>
-          </div>
-        ))}
-      </dl>
-
-      <div className="flex flex-col gap-2.5 print:hidden">
+      {/* One tidy toolbar (LinkedIn-style): search + filters, a one-line summary, the quiz. Filters and the
+          view live in a sheet instead of rows of chips. */}
+      <section className="flex flex-col gap-2.5 bg-card p-3 shadow-soft print:hidden sm:rounded-2xl sm:p-4">
         <div className="flex gap-2">
           <label className="relative min-w-0 flex-1">
             <Search className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
-            <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder={q.search} className="h-11 w-full rounded-full bg-card pl-10 pr-4 text-[15px] shadow-soft outline-none focus:ring-2 focus:ring-foreground/15" />
+            <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder={q.search} className="h-10 w-full rounded-full bg-muted pl-10 pr-4 text-[15px] outline-none focus:ring-2 focus:ring-foreground/15" />
           </label>
-          <select value={sort} onChange={(e) => setSort(e.target.value as Sort)} className="h-11 w-28 shrink-0 rounded-full bg-card px-3 text-sm shadow-soft sm:w-auto" aria-label={q.sortNewest}>
-            <option value="newest">{q.sortNewest}</option>
-            <option value="oldest">{q.sortOldest}</option>
-            <option value="subject">{q.sortSubject}</option>
-          </select>
-        </div>
-        <div className="no-scrollbar -mx-4 flex items-center gap-2 overflow-x-auto px-4 py-0.5">
-          <button type="button" className={chip(!subject)} onClick={() => setSubject("")}>
-            {q.allSubjects}
+          <button type="button" onClick={() => setSheet(true)} className={cn("relative inline-flex h-10 shrink-0 items-center gap-1.5 rounded-full px-3.5 text-sm font-semibold transition", active ? "bg-foreground text-background" : "bg-muted hover:bg-foreground/10")}>
+            <SlidersHorizontal className="size-4" /> {q.filterBtn}
+            {active > 0 && <span className="grid h-5 min-w-5 place-items-center rounded-full bg-background px-1 text-[11px] font-bold text-foreground">{n(active)}</span>}
           </button>
-          {subjects.map((s) => (
-            <button key={s.id} type="button" className={chip(subject === s.id)} onClick={() => setSubject(subject === s.id ? "" : s.id)}>
-              {s.name} <span className="opacity-60">{n(s.n)}</span>
-            </button>
+        </div>
+        <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[13px] text-muted-foreground">
+          {stats.map(([label, v]) => (
+            <span key={label}>
+              <b className="font-semibold text-foreground">{n(v)}</b> {label}
+            </span>
           ))}
-          <span aria-hidden className="h-5 w-px shrink-0 bg-border" />
-          <button type="button" aria-pressed={onlyWrong} className={chip(onlyWrong)} onClick={() => setOnlyWrong((v) => !v)}>
-            {q.onlyMistakes}
+          <span className="ml-auto inline-flex items-center gap-1 font-medium text-foreground/80">
+            {mode === "review" ? <Eye className="size-3.5" /> : <EyeOff className="size-3.5" />} {mode === "review" ? q.modeReview : q.modePractice}
+          </span>
+        </p>
+        <div className="flex gap-2">
+          <button type="button" onClick={quiz} disabled={busy || shown.length < 3} className="inline-flex h-10 flex-1 items-center justify-center gap-2 rounded-full bg-primary px-5 text-sm font-semibold text-primary-foreground disabled:opacity-50">
+            {busy ? <Loader2 className="size-4 animate-spin" /> : <Shuffle className="size-4" />} {q.quizFromSaved}
           </button>
-          <button type="button" aria-pressed={onlyNotes} className={chip(onlyNotes)} onClick={() => setOnlyNotes((v) => !v)}>
-            {q.withNotes}
+          <button type="button" onClick={() => window.print()} title={q.print} aria-label={q.print} className="grid size-10 shrink-0 place-items-center rounded-full bg-muted hover:bg-foreground/10">
+            <Printer className="size-4" />
           </button>
         </div>
-        <div className="flex flex-col gap-2 sm:flex-row">
-          <div className="grid flex-1 grid-cols-2 gap-1 rounded-full bg-muted p-1 text-sm font-semibold">
-            {(["review", "practice"] as const).map((m) => (
-              <button key={m} type="button" onClick={() => setMode(m)} className={cn("flex h-9 items-center justify-center gap-1.5 rounded-full transition", mode === m ? "bg-card shadow-soft" : "text-muted-foreground")}>
-                {m === "review" ? <Eye className="size-4" /> : <EyeOff className="size-4" />}
-                {m === "review" ? q.modeReview : q.modePractice}
-              </button>
+        {shown.length > 0 && shown.length < 3 && <p className="text-center text-xs text-muted-foreground">{q.quizNeedThree}</p>}
+      </section>
+
+      <Overlay open={sheet} onClose={() => setSheet(false)} side="bottom" title={q.filterTitle} closeLabel={q.showResults.replace("{n}", n(shown.length))} z={80} className="sm:max-w-md">
+        <div className="flex flex-col gap-5 p-4 pb-6">
+          <label className="flex flex-col gap-1.5 text-sm font-semibold">
+            {q.subjectLabel}
+            <select value={subject} onChange={(e) => setSubject(e.target.value)} className="h-11 rounded-xl bg-muted px-3 text-[15px] font-normal">
+              <option value="">{q.allSubjects}</option>
+              {subjects.map((s) => (
+                <option key={s.id} value={s.id}>
+                  {s.name} ({n(s.n)})
+                </option>
+              ))}
+            </select>
+          </label>
+          <label className="flex flex-col gap-1.5 text-sm font-semibold">
+            {q.sortLabel}
+            <select value={sort} onChange={(e) => setSort(e.target.value as Sort)} className="h-11 rounded-xl bg-muted px-3 text-[15px] font-normal">
+              <option value="newest">{q.sortNewest}</option>
+              <option value="oldest">{q.sortOldest}</option>
+              <option value="subject">{q.sortSubject}</option>
+            </select>
+          </label>
+          <div className="flex flex-col divide-y divide-border rounded-2xl bg-muted/60">
+            {(
+              [
+                [q.onlyMistakes, onlyWrong, setOnlyWrong],
+                [q.withNotes, onlyNotes, setOnlyNotes],
+              ] as const
+            ).map(([label, on, set]) => (
+              <label key={label} className="flex items-center justify-between gap-3 px-4 py-3 text-[15px] font-medium">
+                {label}
+                <input type="checkbox" checked={on} onChange={(e) => set(e.target.checked)} className="size-5 accent-foreground" />
+              </label>
             ))}
           </div>
-          <div className="flex gap-2">
-            <button type="button" onClick={quiz} disabled={busy || shown.length < 3} className="inline-flex h-11 flex-1 items-center justify-center gap-2 rounded-full bg-primary px-5 text-sm font-semibold text-primary-foreground disabled:opacity-50">
-              {busy ? <Loader2 className="size-4 animate-spin" /> : <Shuffle className="size-4" />} {q.quizFromSaved}
+          <div className="flex flex-col gap-1.5">
+            <span className="text-sm font-semibold">{q.viewLabel}</span>
+            <div className="grid grid-cols-2 gap-1 rounded-full bg-muted p-1 text-sm font-semibold">
+              {(["review", "practice"] as const).map((m) => (
+                <button key={m} type="button" onClick={() => setMode(m)} className={cn("flex h-9 items-center justify-center gap-1.5 rounded-full transition", mode === m ? "bg-card shadow-soft" : "text-muted-foreground")}>
+                  {m === "review" ? <Eye className="size-4" /> : <EyeOff className="size-4" />}
+                  {m === "review" ? q.modeReview : q.modePractice}
+                </button>
+              ))}
+            </div>
+          </div>
+          <div className="grid grid-cols-2 gap-2">
+            <button type="button" onClick={() => (setSubject(""), setOnlyWrong(false), setOnlyNotes(false), setSort("newest"))} className="h-11 rounded-full bg-muted text-sm font-semibold">
+              {q.clearFilters}
             </button>
-            <button type="button" onClick={() => window.print()} title={q.print} aria-label={q.print} className="grid size-11 shrink-0 place-items-center rounded-full bg-card shadow-soft hover:bg-muted">
-              <Printer className="size-4" />
+            <button type="button" onClick={() => setSheet(false)} className="h-11 rounded-full bg-primary text-sm font-semibold text-primary-foreground">
+              {q.showResults.replace("{n}", n(shown.length))}
             </button>
           </div>
         </div>
-        {shown.length > 0 && shown.length < 3 && <p className="text-center text-xs text-muted-foreground sm:text-right">{q.quizNeedThree}</p>}
-      </div>
+      </Overlay>
 
       {shown.length === 0 ? (
         <p className="rounded-3xl border border-dashed border-border p-8 text-center text-sm text-muted-foreground">{q.nothingMatches}</p>

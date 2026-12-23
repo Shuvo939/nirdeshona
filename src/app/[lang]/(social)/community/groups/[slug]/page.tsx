@@ -3,6 +3,9 @@ import { ScrollText } from "lucide-react";
 import { notFound } from "next/navigation";
 
 import { GroupIcon } from "@/components/forum/group-icon";
+import { AvatarMenu, CoverMenu } from "@/components/profile/photo-menu";
+import { setGroupImage } from "@/app/actions/forum";
+import { publicUrl } from "@/lib/storage/url";
 import { GroupComposer, JoinButton } from "@/components/forum/group-parts";
 import { ThreadCard } from "@/components/feed/thread-card";
 import { postToCard } from "@/lib/forum/groups";
@@ -54,13 +57,39 @@ export default async function GroupPage({ params, searchParams }: PageProps<"/[l
   const base = href(locale, `/community/groups/${group.slug}`);
   const rules = ((locale === "en" ? group.rulesEn : group.rulesBn) ?? "").split("\n").filter(Boolean);
   const member = !!membership && !membership.banned;
+  const canEdit = !!user && roleAtLeast(user.role, "admin");
+  const cover = publicUrl(group.coverKey) ?? group.cover ?? null;
+  const avatar = publicUrl(group.avatarKey);
 
   return (
     <CommunityFrame locale={locale} left={<MyGroupsRail locale={locale} />} right={<RulesCard locale={locale} />}>
+      {/* Facebook-style group top: a 3:1 cover and the group's picture; admins change both right here. */}
       <header className="overflow-hidden rounded-2xl border border-border bg-card shadow-soft">
-        <div className="hero-pattern h-24 sm:h-32" />
-        <div className="-mt-10 flex flex-col gap-3 p-4 pt-0 sm:-mt-12 sm:flex-row sm:items-end sm:p-5 sm:pt-0">
-          <GroupIcon slug={group.slug} category={group.category} className="size-20 border-4 border-card bg-card sm:size-24" />
+        <div className="hero-pattern relative aspect-[3/1] max-h-64 w-full">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          {cover && <img src={cover} alt="" className="absolute inset-0 size-full object-cover" />}
+          {canEdit && (
+            <div className="absolute right-3 top-3 z-20">
+              <CoverMenu url={cover} locale={locale} L={{ ...t.profile.coverMenu, removeTitle: G.coverRemove }} editor={t.imageEditor} onSet={setGroupImage.bind(null, group.id, "cover")} />
+            </div>
+          )}
+        </div>
+        <div className="relative z-10 -mt-10 flex flex-col gap-3 p-4 pt-0 sm:-mt-12 sm:flex-row sm:items-end sm:p-5 sm:pt-0">
+          {canEdit ? (
+            <AvatarMenu url={avatar} locale={locale} L={{ ...t.profile.photo, removeTitle: G.photoRemove }} editor={t.imageEditor} onSet={setGroupImage.bind(null, group.id, "avatar")} round={false} className="w-fit">
+              {avatar ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img src={avatar} alt="" className="size-20 rounded-2xl border-4 border-card bg-card object-cover sm:size-24" />
+              ) : (
+                <GroupIcon slug={group.slug} category={group.category} className="size-20 border-4 border-card bg-card sm:size-24" />
+              )}
+            </AvatarMenu>
+          ) : avatar ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={avatar} alt="" className="size-20 rounded-2xl border-4 border-card bg-card object-cover sm:size-24" />
+          ) : (
+            <GroupIcon slug={group.slug} category={group.category} className="size-20 border-4 border-card bg-card sm:size-24" />
+          )}
           <div className="min-w-0 flex-1">
             <h1 className="text-xl font-bold leading-snug sm:text-2xl">{locale === "en" ? group.nameEn : group.nameBn}</h1>
             <p className="mt-0.5 text-sm text-muted-foreground">
