@@ -292,7 +292,7 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
             <SectionHead title={t.home.services} text={t.home.servicesText} />
             <div className="grid gap-4 sm:grid-cols-3">
               {services.map((s) => (
-                <a
+                <Link
                   key={s.key}
                   href={s.href.startsWith("/") ? `/${locale}${s.href}` : s.href}
                   className={cn(
@@ -309,7 +309,7 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
                   ) : (
                     <span className="shrink-0 rounded-full bg-accent-soft px-2.5 py-0.5 text-xs font-medium text-warning">{t.home.soon}</span>
                   )}
-                </a>
+                </Link>
               ))}
             </div>
           </section>

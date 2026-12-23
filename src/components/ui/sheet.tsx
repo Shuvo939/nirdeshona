@@ -121,7 +121,7 @@ export function Overlay({
         {side === "bottom" && <span aria-hidden className="mx-auto mt-2.5 h-1.5 w-10 shrink-0 rounded-full bg-border" />}
         {title !== undefined && (
           <div className="flex min-h-14 shrink-0 items-center justify-between gap-3 border-b border-border px-4 py-2">
-            <h2 id={id} className="min-w-0 truncate font-sans text-base font-semibold">
+            <h2 id={id} className="min-w-0 flex-1 truncate font-sans text-base font-semibold">
               {title}
             </h2>
             <button type="button" onClick={onClose} aria-label={closeLabel} className="grid size-10 shrink-0 place-items-center rounded-full text-muted-foreground hover:bg-muted hover:text-foreground">

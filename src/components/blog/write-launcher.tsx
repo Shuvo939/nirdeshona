@@ -2,6 +2,7 @@
 
 import { Loader2, PenLine } from "lucide-react";
 import dynamic from "next/dynamic";
+import { useRouter } from "next/navigation";
 import { useState } from "react";
 
 import { writeAccess } from "@/app/actions/blog";
@@ -23,10 +24,13 @@ type Access = Awaited<ReturnType<typeof writeAccess>>;
 export function WriteLauncher({ lang, label, B, closed, className }: { lang: "bn" | "en"; label: string; B: Dict["blog"]; closed: { title: string; text: string; toFeed: string }; className: string }) {
   const [open, setOpen] = useState(false);
   const [access, setAccess] = useState<Access | null>(null);
+  // The popup's header holds the editor's actions (preview, save, publish).
+  const [bar, setBar] = useState<HTMLElement | null>(null);
   const { user } = useAccount();
+  const router = useRouter();
   const start = async () => {
     const a = access ?? (await writeAccess(lang).catch((): Access => ({ state: "closed" })));
-    if (a.state === "code") return void (window.location.href = href(lang, "/dashboard/studio/writing/new"));
+    if (a.state === "code") return router.push(href(lang, "/dashboard/studio/writing/new"));
     setAccess(a);
     setOpen(true);
   };
@@ -37,10 +41,10 @@ export function WriteLauncher({ lang, label, B, closed, className }: { lang: "bn
       <button type="button" onClick={() => void start()} className={className}>
         <PenLine className="size-4" /> {label}
       </button>
-      <Overlay open={open} onClose={() => setOpen(false)} side="full" title={B.editor.newTitle} closeLabel={B.editor.newTitle} z={90} bodyClassName="px-4 pb-6 pt-2 sm:px-6">
+      <Overlay open={open} onClose={() => setOpen(false)} side="full" title={<span className="flex items-center gap-2"><span className="min-w-0 flex-1 truncate">{B.editor.newTitle}</span><span ref={setBar} className="shrink-0 font-normal" /></span>} closeLabel={B.editor.newTitle} z={90} bodyClassName="px-4 pb-6 pt-2 sm:px-6">
         {access?.state === "ok" ? (
           <div className="mx-auto w-full max-w-5xl">
-            <PostEditor post={null} categories={access.categories ?? []} uiLocale={lang} base={href(lang, "/dashboard/studio/writing")} canPublish={!!access.canPublish} t={B} />
+            <PostEditor post={null} categories={access.categories ?? []} uiLocale={lang} base={href(lang, "/dashboard/studio/writing")} canPublish={!!access.canPublish} t={B} bar={bar} />
           </div>
         ) : (
           <div className="mx-auto max-w-lg py-8 text-center">

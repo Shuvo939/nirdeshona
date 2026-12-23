@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "@/components/ui/link";
 import { MessageCircleQuestion, Newspaper, UsersRound } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
@@ -89,9 +90,9 @@ export function PostComposer({ locale, L }: { locale: Locale; L: PostComposerLab
           {chip("qa", <><MessageCircleQuestion className="size-4" /> {L.toQa}</>)}
           {(groups ?? []).map((g) => chip(g.id, <><UsersRound className="size-4" /> {g.name}</>))}
           {groups && !groups.length && (
-            <a href={href(locale, "/community/groups?all=1")} className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full px-3 text-sm font-semibold text-muted-foreground underline-offset-4 hover:underline">
+            <Link href={href(locale, "/community/groups?all=1")} className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full px-3 text-sm font-semibold text-muted-foreground underline-offset-4 hover:underline">
               <UsersRound className="size-4" /> {L.findGroups}
-            </a>
+            </Link>
           )}
         </div>
       </div>

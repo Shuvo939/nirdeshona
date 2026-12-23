@@ -361,9 +361,7 @@ export function LiveField({
             </div>
             <div className="no-scrollbar flex min-w-0 flex-1 items-center gap-0.5 overflow-x-auto px-1">
               {tools}
-              <button type="button" onMouseDown={keep} onClick={() => openEq(false)} title={t.eq} aria-label={t.eq} className="grid size-9 shrink-0 place-items-center rounded-full bg-foreground text-background">
-                <Sigma className="size-4" />
-              </button>
+              <Tool title={t.eq} onClick={() => openEq(false)}><Sigma className="size-4" /></Tool>
               <Tool title={t.sym} on={sym} onClick={() => setSym((x) => !x)}><Omega className="size-4" /></Tool>
               <Sep />
               <Tool title={t.bold} on={st?.bold} onClick={() => c().toggleBold().run()}><Bold className="size-4" /></Tool>

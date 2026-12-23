@@ -1,7 +1,8 @@
 "use client";
 
 import { Trash2 } from "lucide-react";
-import { useCallback, useRef, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
+import { createRoot } from "react-dom/client";
 
 import { Overlay } from "@/components/ui/sheet";
 import { formatNumber, type Locale } from "@/lib/i18n/config";
@@ -74,6 +75,34 @@ export function useConfirm(locale: Locale) {
   );
 
   return [confirm, dialog] as const;
+}
+
+/**
+ * The same popup from anywhere, without a hook — for menus that close before the answer comes
+ * (a card's ⋯). Mounts itself, answers, and goes away.
+ */
+export function confirmNow(o: ConfirmOptions, locale?: Locale): Promise<boolean> {
+  if (typeof document === "undefined") return Promise.resolve(false);
+  const lang: Locale = locale ?? (document.documentElement.lang === "en" ? "en" : "bn");
+  return new Promise((resolve) => {
+    const host = document.createElement("div");
+    document.body.appendChild(host);
+    const root = createRoot(host);
+    function Box() {
+      const [confirm, dialog] = useConfirm(lang);
+      useEffect(() => {
+        void confirm(o).then((ok) => {
+          resolve(ok);
+          window.setTimeout(() => {
+            root.unmount();
+            host.remove();
+          }, 0);
+        });
+      }, [confirm]);
+      return dialog;
+    }
+    root.render(<Box />);
+  });
 }
 
 /** Selected ids for a list's select mode. */

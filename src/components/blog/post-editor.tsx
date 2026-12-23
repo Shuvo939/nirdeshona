@@ -1,5 +1,7 @@
 "use client";
 
+import { createPortal } from "react-dom";
+
 import { ArrowLeft, Check, CheckCircle2, Circle, CloudOff, Eye, Keyboard, ListTree, Loader2, Maximize2, Minimize2, Save, Search, Send, X } from "lucide-react";
 import dynamic from "next/dynamic";
 import { useRouter } from "next/navigation";
@@ -92,7 +94,10 @@ export function PostEditor({
   base,
   canPublish,
   t,
+  bar,
 }: {
+  /** In a popup: its header takes the actions (preview, save, publish) and there is no back arrow. */
+  bar?: HTMLElement | null;
   post: EditablePost | null;
   categories: Category[];
   uiLocale: string;
@@ -305,10 +310,30 @@ export function PostEditor({
 
   const barBtn = "inline-flex h-9 shrink-0 items-center justify-center gap-1.5 rounded-full px-3 text-sm font-semibold transition disabled:opacity-60";
 
+  const barActions = (
+    <>
+        <button type="button" onClick={() => setPreview(true)} className={cn(barBtn, "text-foreground/80 hover:bg-muted")} title={E.preview}>
+          <Eye className="size-4" /> <span className="hidden sm:inline">{E.preview}</span>
+        </button>
+        <button type="button" onClick={() => setFocus((v) => !v)} aria-pressed={focus} className={cn(barBtn, "hidden text-foreground/80 hover:bg-muted lg:inline-flex")} title={focus ? E.exitFocus : E.focus}>
+          {focus ? <Minimize2 className="size-4" /> : <Maximize2 className="size-4" />} {focus ? E.exitFocus : E.focus}
+        </button>
+        <button type="button" onClick={() => void save("draft")} disabled={saving} className={cn(barBtn, "border border-border bg-card hover:bg-muted")} title={E.saveDraft}>
+          <Save className="size-4" /> <span className="hidden sm:inline">{E.saveDraft}</span>
+        </button>
+        <button type="button" onClick={() => void save("submit")} disabled={saving} className={cn(barBtn, "bg-primary px-4 text-primary-foreground hover:opacity-90")}>
+          <Send className="size-4" /> {canPublish ? E.publish : E.submit}
+        </button>
+    </>
+  );
+
   return (
     <form ref={form} onSubmit={(e) => e.preventDefault()} onChange={touch} className="flex flex-col gap-5">
-      {/* The writing bar: always in reach while scrolling a long post. */}
-      <div className="sticky top-[4.5rem] z-30 flex [[role=dialog]_&]:top-0 items-center gap-1.5 rounded-2xl bg-card/95 px-2 py-1.5 shadow-soft backdrop-blur-md lg:top-[5rem]">
+      {/* The writing bar: always in reach while scrolling a long post (in a popup, its header holds it). */}
+      {bar ? (
+        createPortal(<div className="flex items-center gap-1.5">{barActions}</div>, bar)
+      ) : (
+        <div className="sticky top-[4.5rem] z-30 flex [[role=dialog]_&]:top-0 items-center gap-1.5 rounded-2xl bg-card/95 px-2 py-1.5 shadow-soft backdrop-blur-md lg:top-[5rem]">
         <Link href={base} aria-label={E.back} title={E.back} className={cn(barBtn, "w-9 px-0 text-muted-foreground hover:bg-muted hover:text-foreground")}>
           <ArrowLeft className="size-4" />
         </Link>
@@ -322,20 +347,9 @@ export function PostEditor({
             {num(words)} {E.words} · {num(minutes)} {E.minRead}
           </span>
         </p>
-        <button type="button" onClick={() => setPreview(true)} className={cn(barBtn, "text-foreground/80 hover:bg-muted")} title={E.preview}>
-          <Eye className="size-4" /> <span className="hidden sm:inline">{E.preview}</span>
-        </button>
-        <button type="button" onClick={() => setFocus((v) => !v)} aria-pressed={focus} className={cn(barBtn, "hidden text-foreground/80 hover:bg-muted lg:inline-flex")} title={focus ? E.exitFocus : E.focus}>
-          {focus ? <Minimize2 className="size-4" /> : <Maximize2 className="size-4" />} {focus ? E.exitFocus : E.focus}
-        </button>
-        <button type="button" onClick={() => void save("draft")} disabled={saving} className={cn(barBtn, "border border-border bg-card hover:bg-muted")} title={E.saveDraft}>
-          <Save className="size-4" /> <span className="hidden sm:inline">{E.saveDraft}</span>
-        </button>
-        <button type="button" onClick={() => void save("submit")} disabled={saving} className={cn(barBtn, "bg-primary px-4 text-primary-foreground hover:opacity-90")}>
-          <Send className="size-4" /> {canPublish ? E.publish : E.submit}
-        </button>
+        {barActions}
       </div>
-
+      )}
       {(state?.error || (Object.values(fe).some(Boolean) && !fe.title && !fe.body)) && (
         <p className="rounded-2xl bg-danger-soft p-3 text-sm text-danger" role="alert">
           {state?.error ? err(state.error) : fe.categoryId === "required" ? E.needCategory : Object.values(fe).filter(Boolean).map(err).join(" ")}

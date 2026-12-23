@@ -4,6 +4,7 @@ import { Ban, Info, Sparkles, ThumbsDown, UserX } from "lucide-react";
 
 import { useAccount } from "@/components/account/account-provider";
 import { toast } from "@/components/community/toast";
+import { confirmNow } from "@/components/ui/confirm";
 import { feedSignal } from "@/lib/feed/signals";
 import type { Dict } from "@/lib/i18n/dict";
 import { cn } from "@/lib/utils";
@@ -50,8 +51,10 @@ export function TuneItems({ p, L, close, onHide, item, mine = false }: { p: Tune
           role="menuitem"
           data-no-view
           className={item}
-          onClick={() => {
+          onClick={async () => {
             close();
+            // A "never" asks first.
+            if (!(await confirmNow({ title: fill(L.notTopic, { topic: topic.name }), text: fill(L.topicDone, { topic: topic.name }), confirmLabel: L.confirmYes, icon: <Ban className="size-5" /> }))) return;
             feedSignal({ type: "not_topic", topic: topic.key });
             onHide(false);
             toast(fill(L.topicDone, { topic: topic.name }));
@@ -66,10 +69,12 @@ export function TuneItems({ p, L, close, onHide, item, mine = false }: { p: Tune
           role="menuitem"
           data-no-view
           className={item}
-          onClick={() => {
+          onClick={async () => {
             close();
-            muteWriter(p.author!.id, p.author!.name);
-            toast(fill(L.muteDone, { name: p.author!.name }));
+            const name = p.author!.name;
+            if (!(await confirmNow({ title: fill(L.mute, { name }), text: fill(L.muteDone, { name }), confirmLabel: L.confirmYes, icon: <UserX className="size-5" /> }))) return;
+            muteWriter(p.author!.id, name);
+            toast(fill(L.muteDone, { name }));
           }}
         >
           <UserX className="size-4 shrink-0" /> <span className="min-w-0 leading-snug">{fill(L.mute, { name: p.author.name })}</span>

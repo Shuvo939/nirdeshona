@@ -46,6 +46,7 @@ export const getPublicProfile = cache(async (slug: string) => {
       coverKey: profiles.coverKey,
       institution: profiles.institution,
       district: profiles.district,
+      stream: profiles.groupSlug,
       accountType: profiles.accountType,
       levelBn: levels.nameBn,
       levelEn: levels.nameEn,

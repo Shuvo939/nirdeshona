@@ -83,12 +83,15 @@ export function FeedSettings({ L, locale, loginHref, onDone }: { L: FeedSettings
   const level = (t: Topic, by: number) => (d: Data) => ({ ...d, interests: d.interests?.map((x) => (x.key === t.key ? { ...x, level: Math.max(1, Math.min(3, (x.level ?? 1) + by)) } : x)) });
   const boost = (t: Topic) => act(t.key, [{ type: "boost_topic", topic: t.key }], level(t, 1));
   const lower = (t: Topic) => act(t.key, [{ type: "lower_topic", topic: t.key }], level(t, -1));
-  const drop = (t: Topic) =>
+  const drop = async (t: Topic) =>
+    (await confirm({ title: fill(L.notInterested, { name: t.name }), text: fill(L.topicText, { name: t.name }), confirmLabel: L.confirmYes, icon: <Ban className="size-5" /> })) &&
     act(t.key, [{ type: "not_topic", topic: t.key }], (d) => ({ ...d, interests: d.interests?.filter((x) => x.key !== t.key), blocked: [...(d.blocked ?? []), t] }));
   const add = (t: Topic) =>
     act(t.key, [{ type: "follow_topic", topic: t.key }], (d) => ({ ...d, choices: d.choices?.filter((x) => x.key !== t.key), interests: [{ ...t, level: 3 }, ...(d.interests ?? [])] }));
+  // Back among the topics to pick from (its old score was cleared by "never").
   const restore = (t: Topic) => act(t.key, [{ type: "unfollow_topic", topic: t.key }], (d) => ({ ...d, blocked: d.blocked?.filter((x) => x.key !== t.key), choices: [t, ...(d.choices ?? [])] }));
-  const mute = (p: Person) => {
+  const mute = async (p: Person) => {
+    if (!(await confirm({ title: fill(L.notInterested, { name: p.name }), text: fill(L.muteText, { name: p.name }), confirmLabel: L.confirmYes, icon: <Ban className="size-5" /> }))) return;
     const pr = feedPrefs.get();
     feedPrefs.set({ ...pr, muted: [...new Set([...(pr.muted ?? []), p.id])], names: { ...(pr.names ?? {}), [p.id]: p.name } });
     return act(p.id, [{ type: "mute", author: p.id }], (d) => ({ ...d, authors: d.authors?.filter((x) => x.id !== p.id), muted: [...(d.muted ?? []), p] }));
@@ -96,7 +99,11 @@ export function FeedSettings({ L, locale, loginHref, onDone }: { L: FeedSettings
   const unmute = (id: string) => {
     const p = feedPrefs.get();
     feedPrefs.set({ ...p, muted: (p.muted ?? []).filter((x) => x !== id) });
-    return act(id, [{ type: "unmute", author: id }], (d) => ({ ...d, muted: d.muted?.filter((x) => x.id !== id) }));
+    // Back where they were: among the writers you read.
+    return act(id, [{ type: "unmute", author: id }], (d) => {
+      const p = d.muted?.find((x) => x.id === id);
+      return { ...d, muted: d.muted?.filter((x) => x.id !== id), authors: p && !d.authors?.some((x) => x.id === id) ? [p, ...(d.authors ?? [])] : d.authors };
+    });
   };
 
   const close = () => {

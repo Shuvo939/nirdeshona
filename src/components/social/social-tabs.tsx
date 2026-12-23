@@ -1,8 +1,7 @@
 "use client";
 
-import { useAccount } from "@/components/account/account-provider";
 
-import { BookOpenText, type LucideIcon, MessageCircleQuestion, PenLine } from "lucide-react";
+import { BookOpenText, type LucideIcon, MessageCircleQuestion } from "lucide-react";
 import { usePathname } from "next/navigation";
 
 import { CommunityIcon, FeedIcon } from "@/components/icons/nd-icons";
@@ -50,29 +49,12 @@ export function SocialTabs({ locale, labels }: { locale: string; labels: Labels 
 
 /**
  * Phones, inside the community (not the blog): its sections as a slim row under the header — feed,
- * Q&A, groups and tutors; on the blog, its name and a write button. The bottom bar is the site's own (home · study · community · blog · messages).
+ * Q&A, groups and tutors (none on the blog). The bottom bar is the site's own (home · study · community · blog · messages).
  */
 export function SocialSubnav({ locale, labels, tutors, write, inline = false }: { locale: string; labels: Labels; tutors: string; write?: string; inline?: boolean }) {
   const path = stripLocale(usePathname());
-  // Only writers get the blog's Write (the blog isn't open to everyone).
-  const writer = !!useAccount().user?.roles?.includes("writer");
   // On the community home the row sits under the composer (rendered there with `inline`), not in the header.
   if (path === "/community" && !inline) return null;
-  // The blog: its name and a write button, so a phone visitor knows where they are.
-  if (path === "/blog" || path.startsWith("/blog/"))
-    return (
-      <div className="flex items-center justify-between gap-3 border-t border-border px-4 py-1.5 md:hidden">
-        <Link href={href(locale, "/blog")} className="inline-flex items-center gap-1.5 text-[15px] font-bold">
-          <BookOpenText className="size-[18px]" /> {labels.blog}
-        </Link>
-        {/* The blog home has its own Write in the page header (it opens the editor in place). */}
-        {write && writer && path !== "/blog" && (
-          <Link href={href(locale, "/dashboard/studio/writing")} className="inline-flex h-8 items-center gap-1.5 rounded-full bg-muted px-3.5 text-sm font-semibold hover:bg-foreground/10">
-            <PenLine className="size-4" /> {write}
-          </Link>
-        )}
-      </div>
-    );
   if (!path.startsWith("/community")) return null;
   const items = [...SOCIAL_TABS.filter((t) => t.key !== "blog").map((t) => ({ key: t.key as string, href: t.href, label: labels[t.key], on: t.match(path) })), { key: "tutors", href: "/community/tutors", label: tutors, on: path.startsWith("/community/tutors") }];
   return (
