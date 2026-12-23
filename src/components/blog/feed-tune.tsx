@@ -24,7 +24,7 @@ export type TunePost = { id: string; categorySlug: string | null; author: { id: 
  * like this, not interested in this topic, don't show this writer, and why the post is here.
  * Everything takes effect at once (the card goes away where it should) and is learned for next time.
  */
-export function TuneItems({ p, L, close, onHide, item, mine = false }: { p: TunePost; L: TuneLabels; close: () => void; onHide?: (less: boolean) => void; item: string; mine?: boolean }) {
+export function TuneItems({ p, L, close, onHide, item, mine = false }: { p: TunePost; L: TuneLabels; close: () => void; onHide?: (less: boolean, confirmed?: boolean) => void; item: string; mine?: boolean }) {
   const { user } = useAccount();
   const post = { id: p.id, cat: p.categorySlug, author: p.author?.id ?? null };
   const topic = p.tune?.topic && p.tune.topicName ? { key: p.tune.topic, name: p.tune.topicName } : null;
@@ -56,7 +56,7 @@ export function TuneItems({ p, L, close, onHide, item, mine = false }: { p: Tune
             // A "never" asks first.
             if (!(await confirmNow({ title: fill(L.notTopic, { topic: topic.name }), text: fill(L.topicDone, { topic: topic.name }), confirmLabel: L.confirmYes, icon: <Ban className="size-5" /> }))) return;
             feedSignal({ type: "not_topic", topic: topic.key });
-            onHide(false);
+            onHide(false, true);
             toast(fill(L.topicDone, { topic: topic.name }));
           }}
         >

@@ -115,7 +115,12 @@ export function FeedSettings({ L, locale, loginHref, onDone }: { L: FeedSettings
   };
   const level = (t: Topic, by: number) => (d: Data) => ({ ...d, interests: d.interests?.map((x) => (x.key === t.key ? { ...x, level: Math.max(1, Math.min(3, (x.level ?? 1) + by)) } : x)) });
   const boost = (t: Topic) => act(t.key, [{ type: "boost_topic", topic: t.key }], level(t, 1));
-  const lower = (t: Topic) => act(t.key, [{ type: "lower_topic", topic: t.key }], level(t, -1));
+  // − steps down; from the lowest step it would take the topic away, so only then it asks first.
+  const lower = async (t: Topic) => {
+    if ((t.level ?? 1) > 1) return act(t.key, [{ type: "lower_topic", topic: t.key }], level(t, -1));
+    if (!(await confirm({ title: fill(L.removeTopic, { name: t.name }), text: L.removeText, confirmLabel: L.removeYes, icon: <Minus className="size-5" /> }))) return;
+    return act(t.key, [{ type: "unfollow_topic", topic: t.key }], (d) => ({ ...d, interests: d.interests?.filter((x) => x.key !== t.key), choices: [t, ...(d.choices ?? [])] }));
+  };
   const drop = async (t: Topic) =>
     (await confirm({ title: fill(L.notInterested, { name: t.name }), text: fill(L.topicText, { name: t.name }), confirmLabel: L.confirmYes, icon: <Ban className="size-5" /> })) &&
     act(t.key, [{ type: "not_topic", topic: t.key }], (d) => ({ ...d, interests: d.interests?.filter((x) => x.key !== t.key), blocked: [...(d.blocked ?? []), t] }));
@@ -297,7 +302,7 @@ export function FeedSettings({ L, locale, loginHref, onDone }: { L: FeedSettings
                         <li key={t.key} className="flex items-center gap-3 py-2.5">
                           <Strength level={t.level ?? 1} />
                           <span className="min-w-0 flex-1 truncate text-[15px] font-semibold">{t.name}</span>
-                          <button type="button" disabled={busy === t.key || (t.level ?? 1) <= 1} onClick={() => void lower(t)} aria-label={fill(L.lower, { name: t.name })} title={fill(L.lower, { name: t.name })} className={round}>
+                          <button type="button" disabled={busy === t.key} onClick={() => void lower(t)} aria-label={fill(L.lower, { name: t.name })} title={fill(L.lower, { name: t.name })} className={round}>
                             <Minus className="size-4" />
                           </button>
                           <button type="button" disabled={busy === t.key || (t.level ?? 1) >= 3} onClick={() => void boost(t)} aria-label={fill(L.boost, { name: t.name })} title={fill(L.boost, { name: t.name })} className={round}>
