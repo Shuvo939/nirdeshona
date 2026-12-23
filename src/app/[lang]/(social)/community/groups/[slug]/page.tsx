@@ -119,7 +119,7 @@ export default async function GroupPage({ params, searchParams }: PageProps<"/[l
       </div>
 
       {/* Sort the group's posts: newest, most reacted, or where the talk is now. */}
-      <nav aria-label={G.posts} className="mt-3 flex gap-1 bg-card px-2 shadow-soft sm:rounded-2xl">
+      <nav aria-label={G.posts} className="mt-3 flex gap-1 border-b border-border px-2">
         {(["new", "top", "active"] as const).map((k) => (
           <Link
             key={k}
