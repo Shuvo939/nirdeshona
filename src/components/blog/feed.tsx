@@ -1,6 +1,6 @@
 "use client";
 
-import { Flame, Loader2, Sparkles, Wand2 } from "lucide-react";
+import { ChevronDown, Flame, Loader2, Sparkles, Wand2 } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 
 import { feedHistory } from "@/lib/blog/history";
@@ -83,7 +83,10 @@ export function BlogFeed({
   mix = false,
   threadLabels,
   story = false,
+  nav,
 }: {
+  /** The community home: its sections on the left and the order as a dropdown on the right, in one row. */
+  nav?: React.ReactNode;
   /** The blog's own list (and a writer's): Medium-style stories in one white list, not boxed cards. */
   story?: boolean;
   /** The community feed: members' posts, group posts and questions mixed in (lib/feed/mixed.ts). */
@@ -328,11 +331,30 @@ export function BlogFeed({
       {top}
       {!author && (
       <div className="flex flex-col gap-3">
-        <div role="tablist" className="flex gap-5 border-b border-border">
-          {tab("foryou", Wand2, labels.forYou)}
-          {tab("latest", Sparkles, labels.latest)}
-          {tab("popular", Flame, labels.popular)}
-        </div>
+        {nav ? (
+          <div className="flex items-center gap-2 bg-card py-1.5 pl-1 pr-2 shadow-soft sm:rounded-2xl sm:pl-3">
+            <div className="min-w-0 flex-1">{nav}</div>
+            <label className="relative ml-auto shrink-0">
+              <span className="sr-only">{labels.forYou}</span>
+              <select
+                value={sort}
+                onChange={(e) => choose({ sort: e.target.value as Sort })}
+                className="h-9 appearance-none rounded-full bg-muted py-0 pl-3.5 pr-8 text-sm font-semibold outline-none focus-visible:ring-2 focus-visible:ring-foreground/20"
+              >
+                <option value="foryou">{labels.forYou}</option>
+                <option value="latest">{labels.latest}</option>
+                <option value="popular">{labels.popular}</option>
+              </select>
+              <ChevronDown aria-hidden className="pointer-events-none absolute right-2.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
+            </label>
+          </div>
+        ) : (
+          <div role="tablist" className="flex gap-5 border-b border-border">
+            {tab("foryou", Wand2, labels.forYou)}
+            {tab("latest", Sparkles, labels.latest)}
+            {tab("popular", Flame, labels.popular)}
+          </div>
+        )}
         {topics.length > 0 && (
           <div className="no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4 sm:mx-0 sm:flex-wrap sm:px-0">
             {chip(null, labels.all)}

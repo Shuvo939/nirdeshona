@@ -12,7 +12,7 @@ import type { Locale } from "@/lib/i18n/config";
 import { href } from "@/lib/utils";
 
 import { CreateMenu } from "./create-menu";
-import { SocialSubnav, SocialTabs } from "./social-tabs";
+import { SocialName, SocialSubnav, SocialTabs } from "./social-tabs";
 
 /**
  * The community's own header: logo and name on the left, the four sections as icon tabs in the
@@ -38,12 +38,7 @@ export async function SocialHeader({ locale }: { locale: Locale }) {
             <Link href={href(locale, "/")} className="flex shrink-0 items-center" aria-label={t.brand}>
               <AppMark priority className="size-9 md:size-10" alt={t.brand} />
             </Link>
-            <Link
-              href={href(locale, "/community")}
-              className="hidden h-7 translate-y-[2px] items-center border-l border-border pl-2.5 text-[13px] font-bold tracking-wide text-foreground/80 hover:text-foreground min-[400px]:flex"
-            >
-              {S.name}
-            </Link>
+            <SocialName locale={locale} community={S.name} blog={S.blog} />
           </div>
 
           <div className="hidden h-full md:block">

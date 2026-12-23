@@ -25,7 +25,7 @@ export function CommunityFrame({ locale, left, right, children, className }: { l
   return (
     <div
       className={cn(
-        "feed-canvas mx-auto grid max-w-7xl items-start gap-6 px-4 pb-6 pt-0 sm:pt-6 md:pb-10 lg:grid-cols-[14.5rem_minmax(0,1fr)]",
+        "feed-canvas mx-auto grid max-w-7xl items-start gap-6 px-4 pb-6 pt-2 sm:pt-6 md:pb-10 lg:grid-cols-[14.5rem_minmax(0,1fr)]",
         right && "xl:grid-cols-[14.5rem_minmax(0,1fr)_19rem]",
         className,
       )}

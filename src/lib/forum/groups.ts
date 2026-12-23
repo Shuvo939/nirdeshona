@@ -160,10 +160,19 @@ function postQuery() {
 const visible = (staff: boolean) => (staff ? sql`${forumThreads.status} <> 'deleted'` : sql`${forumThreads.status} in ('open', 'closed')`);
 
 /** A group's posts, pinned first, newest next. */
-export async function groupPosts(groupId: string, viewer: { id: string; staff: boolean } | null, limit = 20, offset = 0) {
+export type GroupSort = "new" | "top" | "active";
+
+/** A group's posts, pinned first, then newest / most reacted / most recently active. */
+export async function groupPosts(groupId: string, viewer: { id: string; staff: boolean } | null, limit = 20, offset = 0, sort: GroupSort = "new") {
+  const order =
+    sort === "top"
+      ? [desc(forumThreads.score), desc(forumThreads.commentCount), desc(forumThreads.createdAt)]
+      : sort === "active"
+        ? [desc(forumThreads.lastActivityAt)]
+        : [desc(forumThreads.createdAt)];
   const rows = await postQuery()
     .where(and(eq(forumThreads.groupId, groupId), eq(forumThreads.kind, "post"), visible(!!viewer?.staff)))
-    .orderBy(desc(forumThreads.pinned), desc(forumThreads.createdAt))
+    .orderBy(desc(forumThreads.pinned), ...order)
     .limit(limit)
     .offset(offset);
   return toPosts(rows, viewer);

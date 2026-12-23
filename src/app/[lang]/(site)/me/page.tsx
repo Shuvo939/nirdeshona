@@ -1,4 +1,6 @@
 import { greet } from "@/lib/home/greet";
+import { UserAvatar } from "@/components/ui/user-avatar";
+import { publicUrl } from "@/lib/storage/url";
 import type { Metadata } from "next";
 import { and, asc, eq } from "drizzle-orm";
 import { ArrowRight, ChartNoAxesColumn, Bookmark, CalendarClock, BookOpenText, Calculator, ChevronRight, ClipboardCheck, ClipboardPen, Flame, GraduationCap, Hourglass, House, LayoutDashboard, ListChecks, MessageCircleQuestion, PlayCircle, Plus, Radio, Repeat, Shuffle, Sparkles, Target, Timer, FileText, Trophy, Wrench } from "lucide-react";
@@ -237,7 +239,11 @@ export default async function MemberHome(props: PageProps<"/[lang]/me">) {
   ];
   const greeting = (
     <section className="rounded-3xl bg-card p-4 shadow-soft sm:p-6">
-      <div className="flex items-start gap-4">
+      <div className="flex items-center gap-3 sm:gap-4">
+        {/* The member's photo on the left (to their profile), the words beside it, the goal ring on the right. */}
+        <Link href={href(locale, "/dashboard/profile")} className="shrink-0 rounded-full">
+          <UserAvatar name={user.name} image={publicUrl(profile?.avatarKey) ?? user.image} className="size-14 rounded-full text-xl sm:size-16" />
+        </Link>
         <div className="min-w-0 flex-1">
           <p className="text-sm text-muted-foreground">{greet(M, now)}</p>
           <h1 className="mt-0.5 truncate text-2xl font-bold leading-snug sm:text-3xl">{user.name}</h1>
@@ -549,7 +555,7 @@ export default async function MemberHome(props: PageProps<"/[lang]/me">) {
   return (
     <SideFrame left={left} right={right}>
       <GuidedTour locale={locale} helpHref={href(locale, "/help")} labels={t.tour} />
-      <div className="flex flex-col gap-5">
+      <div className="flex flex-col gap-2 sm:gap-5">
         {greeting}
         {setup}
         {resume}

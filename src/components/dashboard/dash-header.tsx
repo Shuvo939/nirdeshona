@@ -38,7 +38,8 @@ export async function DashHeader({ locale }: { locale: Locale }) {
           <Link href={href(locale, "/")} aria-label={S.mySpace} className="flex shrink-0 items-center rounded-xl transition active:scale-95">
             <AppMark priority className="size-9 lg:size-10" alt={t.brand} />
           </Link>
-          <Link href={base} className="min-w-0 truncate pl-1 text-[17px] font-bold tracking-tight lg:text-lg">
+          {/* Same as the community header: a hairline, then the section name in small bold letters. */}
+          <Link href={base} className="flex h-7 min-w-0 translate-y-[2px] items-center truncate border-l border-border pl-2.5 text-[13px] font-bold tracking-wide text-foreground/80 hover:text-foreground lg:text-[15px]">
             {S.title}
           </Link>
           <DashTopLinks

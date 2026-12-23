@@ -1,6 +1,7 @@
 "use client";
 
-import { Check } from "lucide-react";
+import { useConfirm } from "@/components/ui/confirm";
+import { Check, LogOut } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 
@@ -27,9 +28,12 @@ export function JoinButton({ groupId, joined, locale, G, className }: { groupId:
   const { user } = useAccount();
   const [on, setOn] = useState(joined);
   const [busy, start] = useTransition();
-  const click = () => {
+  const [confirm, dialog] = useConfirm(locale === "en" ? "en" : "bn");
+  const click = async () => {
     if (!user) return openLogin();
     const next = !on;
+    // Joining is one tap; leaving asks first.
+    if (!next && !(await confirm({ title: G.leaveTitle, text: G.leaveText, confirmLabel: G.leave, icon: <LogOut className="size-5" /> }))) return;
     setOn(next);
     start(async () => {
       const r: R = await joinGroup(groupId, next, locale).catch(() => ({ error: "x" }));
@@ -43,6 +47,8 @@ export function JoinButton({ groupId, joined, locale, G, className }: { groupId:
     });
   };
   return (
+    <>
+    {dialog}
     <button
       type="button"
       onClick={click}
@@ -64,6 +70,7 @@ export function JoinButton({ groupId, joined, locale, G, className }: { groupId:
         G.join
       )}
     </button>
+    </>
   );
 }
 

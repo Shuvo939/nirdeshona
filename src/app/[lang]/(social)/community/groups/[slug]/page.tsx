@@ -12,10 +12,10 @@ import { RulesCard } from "@/components/social/composer";
 import { CommunityFrame } from "@/components/social/frame";
 import Link from "@/components/ui/link";
 import { getSessionUser, roleAtLeast } from "@/lib/auth/session";
-import { getGroup, groupPosts } from "@/lib/forum/groups";
+import { getGroup, groupPosts, type GroupSort } from "@/lib/forum/groups";
 import { formatNumber, isLocale, type Locale } from "@/lib/i18n/config";
 import { getDict } from "@/lib/i18n/dict";
-import { href } from "@/lib/utils";
+import { cn, href } from "@/lib/utils";
 
 const PAGE = 15;
 
@@ -43,12 +43,14 @@ export default async function GroupPage({ params, searchParams }: PageProps<"/[l
   const { locale, user, group, membership } = await load(lang, slug);
   const sp = await searchParams;
   const page = Math.max(1, Math.min(50, Number(Array.isArray(sp.page) ? sp.page[0] : sp.page) || 1));
+  const rawSort = Array.isArray(sp.sort) ? sp.sort[0] : sp.sort;
+  const sort: GroupSort = rawSort === "top" || rawSort === "active" ? rawSort : "new";
   const t = getDict(locale);
   const G = t.groups;
   const n = (v: number) => formatNumber(v, locale);
   const staff = !!user && roleAtLeast(user.role, "teacher");
   const viewer = user ? { id: user.id, staff } : null;
-  const posts = await groupPosts(group.id, viewer, PAGE + 1, (page - 1) * PAGE).catch(() => []);
+  const posts = await groupPosts(group.id, viewer, PAGE + 1, (page - 1) * PAGE, sort).catch(() => []);
   const base = href(locale, `/community/groups/${group.slug}`);
   const rules = ((locale === "en" ? group.rulesEn : group.rulesBn) ?? "").split("\n").filter(Boolean);
   const member = !!membership && !membership.banned;
@@ -87,13 +89,28 @@ export default async function GroupPage({ params, searchParams }: PageProps<"/[l
         <GroupComposer groupId={group.id} groupName={locale === "en" ? group.nameEn : group.nameBn} member={member} locale={locale} G={G} />
       </div>
 
+      {/* Sort the group's posts: newest, most reacted, or where the talk is now. */}
+      <nav aria-label={G.posts} className="mt-3 flex gap-1 bg-card px-2 shadow-soft sm:rounded-2xl">
+        {(["new", "top", "active"] as const).map((k) => (
+          <Link
+            key={k}
+            href={k === "new" ? base : `${base}?sort=${k}`}
+            aria-current={sort === k ? "page" : undefined}
+            className={cn("relative px-3 py-3 text-sm font-semibold transition", sort === k ? "text-foreground" : "text-muted-foreground hover:text-foreground")}
+          >
+            {G.sorts[k]}
+            {sort === k && <span aria-hidden className="absolute inset-x-2 bottom-0 h-[3px] rounded-t-full bg-foreground" />}
+          </Link>
+        ))}
+      </nav>
+
       <div className="mt-3 flex flex-col gap-3">
         {posts.length === 0 && <p className="rounded-2xl border border-border bg-card p-8 text-center text-muted-foreground shadow-soft">{G.empty}</p>}
         {posts.slice(0, PAGE).map((p) => (
           <ThreadCard key={p.id} t={postToCard(p, locale)} locale={locale} L={threadCardLabels(t)} community={t.community} showGroup={false} />
         ))}
         {posts.length > PAGE && (
-          <Link href={`${base}?page=${page + 1}`} className="mx-auto inline-flex h-11 items-center rounded-full border border-border bg-card px-6 text-sm font-semibold shadow-soft">
+          <Link href={`${base}?${sort !== "new" ? `sort=${sort}&` : ""}page=${page + 1}`} className="mx-auto inline-flex h-11 items-center rounded-full border border-border bg-card px-6 text-sm font-semibold shadow-soft">
             {G.more}
           </Link>
         )}

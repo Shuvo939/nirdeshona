@@ -1115,6 +1115,8 @@ html[data-focus] [data-tabbar] {
   display: none;
 }
 /* During an exam the site footer goes too: only the questions, the timer and the submit bar. */
+/* Phones: nothing may push the page sideways (no horizontal scroll bar). */
+@media (max-width: 1023px) { html, body { overflow-x: clip; } }
 /* Endless lists (NoFooter) have no footer to scroll to. */
 html[data-nofooter] footer.dark { display: none; }
 html[data-focus="exam"] footer.dark {

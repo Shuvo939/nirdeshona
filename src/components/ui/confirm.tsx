@@ -17,6 +17,8 @@ export type ConfirmOptions = {
   /** How many items, for the default sentence. */
   count?: number;
   confirmLabel?: string;
+  /** Icon in the circle (default: a bin). For leave / unfollow pass e.g. <UserMinus />. */
+  icon?: ReactNode;
 };
 
 /**
@@ -51,7 +53,7 @@ export function useConfirm(locale: Locale) {
     <Overlay open={!!opts} onClose={() => close(false)} side="center" closeLabel={T.cancel} z={95} className="max-w-sm">
       <div className="flex flex-col items-center gap-3 px-6 pb-5 pt-6 text-center">
         <span className={cn("grid size-12 place-items-center rounded-full", forever ? "bg-danger/10 text-danger" : "bg-muted text-foreground")}>
-          <Trash2 className="size-5" />
+          {opts?.icon ?? <Trash2 className="size-5" />}
         </span>
         <h2 className="text-lg font-semibold leading-snug">{opts?.title}</h2>
         <p className="text-sm leading-relaxed text-muted-foreground">{text}</p>

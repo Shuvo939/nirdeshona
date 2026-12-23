@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { AskComposer } from "@/components/forum/ask-composer";
+import { AskLink } from "@/components/forum/ask-dialog";
 import { MessageCircleQuestion, Search, X } from "lucide-react";
 import { notFound } from "next/navigation";
 
@@ -48,6 +50,7 @@ export default async function QuestionsPage({ params, searchParams }: PageProps<
   return (
     <CommunityFrame locale={lang} right={<QaRail locale={lang} />}>
       <div className="flex flex-col gap-4">
+        <AskComposer href={href(lang, "/community/questions/ask")} prompt={L.askPrompt} />
         <header className="rounded-2xl border border-border bg-card p-4 shadow-soft sm:p-5">
           <div className="flex items-start justify-between gap-3">
             <div className="min-w-0">
@@ -56,9 +59,9 @@ export default async function QuestionsPage({ params, searchParams }: PageProps<
               </h1>
               <p className="mt-1 text-sm text-muted-foreground">{L.text}</p>
             </div>
-            <Link href={href(lang, "/community/questions/ask")} className="hidden h-10 shrink-0 items-center rounded-full bg-foreground px-4 text-sm font-semibold text-background transition hover:opacity-90 sm:inline-flex">
+            <AskLink href={href(lang, "/community/questions/ask")} className="inline-flex h-10 shrink-0 items-center rounded-full bg-primary px-4 text-sm font-semibold text-primary-foreground transition hover:opacity-90">
               {L.ask}
-            </Link>
+            </AskLink>
           </div>
           <form action={base} className="mt-4 flex gap-2">
             {sort !== "active" && <input type="hidden" name="sort" value={sort} />}
