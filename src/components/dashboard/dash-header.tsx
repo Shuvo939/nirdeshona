@@ -1,5 +1,6 @@
 import { AppMark } from "@/components/layout/brand";
-import { headerKit } from "@/components/layout/header";
+import { createItems, headerKit } from "@/components/layout/header";
+import { CreateMenu } from "@/components/social/create-menu";
 import { HeaderAccount } from "@/components/layout/header-account";
 
 import { MobileMenu } from "@/components/layout/mobile-menu";
@@ -39,7 +40,7 @@ export async function DashHeader({ locale }: { locale: Locale }) {
             <AppMark priority className="size-9 lg:size-10" alt={t.brand} />
           </Link>
           {/* Same as the community header: a hairline, then the section name in small bold letters. */}
-          <Link href={base} className="flex h-7 min-w-0 translate-y-[2px] items-center truncate border-l border-border pl-2.5 text-[13px] font-bold tracking-wide text-foreground/80 hover:text-foreground lg:text-[15px]">
+          <Link href={base} className="flex h-7 min-w-0 translate-y-[2px] items-center truncate border-l max-[399px]:hidden border-border pl-2.5 text-[13px] font-bold tracking-wide text-foreground/80 hover:text-foreground lg:text-[15px]">
             {S.title}
           </Link>
           <DashTopLinks
@@ -52,6 +53,7 @@ export async function DashHeader({ locale }: { locale: Locale }) {
             ]}
           />
           <div className="ml-auto flex shrink-0 items-center gap-1.5">
+            <CreateMenu label={t.social.create} items={createItems(locale)} membersOnly />
             <SearchButton label={t.ui.search} />
             <ThemeMenu className="hidden lg:block" labels={{ theme: t.ui.theme, light: t.ui.light, dark: t.ui.dark, system: t.ui.system }} />
             <HeaderAccount locale={locale} labels={accountLabels} />

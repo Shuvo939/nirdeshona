@@ -123,10 +123,14 @@ export function SecurityPanel({
           })}
         </ul>
         {/* "Show more" on the left, "log out everywhere else" on the right. */}
-        <div className="mt-3 flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
+        <div className="mt-3 flex flex-nowrap items-center justify-between gap-2">
         {devices.length > shown.length ? (
-          <button type="button" data-more-devices onClick={() => setAll(true)} className="text-sm font-semibold underline underline-offset-2">
-            {t.moreDevices.replace("{n}", (devices.length - shown.length).toLocaleString(locale === "bn" ? "bn-BD" : "en-US"))}
+          <button type="button" data-more-devices onClick={() => setAll(true)} className="relative inline-flex h-10 shrink-0 items-center rounded-full bg-muted px-4 text-sm font-semibold hover:bg-foreground/10">
+            {t.moreShort}
+            {/* How many more, as a small floating badge. */}
+            <span className="absolute -right-1.5 -top-1.5 grid h-5 min-w-5 place-items-center rounded-full bg-foreground px-1 text-[11px] font-bold leading-none text-background">
+              {(devices.length - shown.length).toLocaleString(locale === "bn" ? "bn-BD" : "en-US")}
+            </span>
           </button>
         ) : (
           <span />
@@ -145,9 +149,9 @@ export function SecurityPanel({
                 }
               });
             }}
-            className="ml-auto inline-flex items-center gap-2 rounded-full bg-danger-soft px-4 py-2.5 text-sm font-semibold text-danger hover:brightness-95"
+            className="ml-auto inline-flex h-10 min-w-0 items-center gap-2 rounded-full bg-danger-soft px-4 text-sm font-semibold text-danger hover:brightness-95"
           >
-            <LogOut className="size-4" /> {t.signOutOthers}
+            <LogOut className="size-4 shrink-0" /> <span className="truncate">{t.signOutAll}</span>
           </button>
         ) : (
           <p className="text-sm text-muted-foreground">{msg ?? t.noOthers}</p>

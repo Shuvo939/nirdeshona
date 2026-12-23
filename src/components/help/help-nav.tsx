@@ -1,24 +1,40 @@
 "use client";
 
-import { House, LayoutGrid, Mail, MessageCircleQuestion } from "lucide-react";
+import { CircleHelp, House, LayoutGrid, Mail, MessageCircleQuestion } from "lucide-react";
 import { usePathname } from "next/navigation";
+import { useEffect, useState, type MouseEvent } from "react";
+
+import { HELP_TAB_EVENT, openHelpTab } from "./help-tabs";
 
 import Link from "@/components/ui/link";
 import { cn } from "@/lib/utils";
 
-type Labels = { home: string; topics: string; ask: string; contact: string };
+type Labels = { home: string; topics: string; ask: string; contact: string; faq: string };
 
 /**
  * The help centre's sections: across the top on computers, as a chip row under the header on phones.
  */
 export function HelpNav({ locale, labels, variant }: { locale: string; labels: Labels; variant: "top" | "row" }) {
   const path = (usePathname() ?? "").replace(/^\/(bn|en)(?=\/|$)/, "");
+  // On /help these are tabs (switched in place, the address stays); elsewhere they open /help on that tab.
+  const [tab, setTab] = useState("home");
+  useEffect(() => {
+    const on = (e: Event) => setTab((e as CustomEvent<string>).detail);
+    window.addEventListener(HELP_TAB_EVENT, on);
+    return () => window.removeEventListener(HELP_TAB_EVENT, on);
+  }, []);
+  const atHome = path === "/help";
   const items = [
-    { key: "home", to: "/help", icon: House, on: path === "/help" },
-    { key: "topics", to: "/help#topics", icon: LayoutGrid, on: /^\/help\/(?!ask)/.test(path) },
-    { key: "ask", to: "/help/ask", icon: MessageCircleQuestion, on: path.startsWith("/help/ask") },
-    { key: "contact", to: "/contact?topic=support", icon: Mail, on: false },
+    { key: "home", to: "/help", icon: House, on: atHome && tab === "home" },
+    { key: "topics", to: "/help", icon: LayoutGrid, on: (atHome && tab === "topics") || /^\/help\/(?!ask)/.test(path) },
+    { key: "faq", to: "/help", icon: CircleHelp, on: atHome && tab === "faq" },
+    { key: "ask", to: "/help", icon: MessageCircleQuestion, on: (atHome && tab === "ask") || path.startsWith("/help/ask") },
+    { key: "contact", to: "/help", icon: Mail, on: atHome && tab === "contact" },
   ] as const;
+  const go = (key: string) => (e: MouseEvent) => {
+    if (atHome) e.preventDefault();
+    openHelpTab(key);
+  };
 
   if (variant === "top") {
     return (
@@ -27,10 +43,11 @@ export function HelpNav({ locale, labels, variant }: { locale: string; labels: L
           <Link
             key={i.key}
             href={`/${locale}${i.to}`}
+            onClick={go(i.key)}
             aria-current={i.on ? "page" : undefined}
             className={cn(
               "rounded-full px-3.5 py-2 text-sm font-semibold transition",
-              i.key === "ask" ? "bg-primary text-primary-foreground hover:opacity-90" : i.on ? "bg-muted text-foreground" : "text-muted-foreground hover:bg-muted hover:text-foreground",
+              i.on ? "bg-muted text-foreground" : "text-muted-foreground hover:bg-muted hover:text-foreground",
             )}
           >
             {labels[i.key]}
@@ -50,6 +67,7 @@ export function HelpNav({ locale, labels, variant }: { locale: string; labels: L
             <Link
               key={i.key}
               href={`/${locale}${i.to}`}
+              onClick={go(i.key)}
               aria-current={i.on ? "page" : undefined}
               className={cn(
                 "inline-flex shrink-0 items-center gap-1.5 rounded-full px-3.5 py-1.5 text-sm font-semibold transition",

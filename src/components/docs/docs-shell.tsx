@@ -1,9 +1,6 @@
-import { ArrowLeft, LifeBuoy } from "lucide-react";
-
 import { AppMark } from "@/components/layout/brand";
-import { LangSwitch } from "@/components/layout/lang-switch";
+import { HeaderAccount } from "@/components/layout/header-account";
 import { NavProgress } from "@/components/layout/nav-progress";
-import { ThemeMenu } from "@/components/theme/theme";
 import Link from "@/components/ui/link";
 import { docHref, navFor } from "@/lib/docs";
 import type { Locale } from "@/lib/i18n/config";
@@ -33,7 +30,10 @@ export function popularDocs(locale: Locale) {
 }
 
 /** The docs' own header: menu (phones), name, search, help centre, theme, language and the way back. */
-export function DocsHeader({ locale }: { locale: Locale }) {
+export async function DocsHeader({ locale }: { locale: Locale }) {
+  // Lazy, like the help centre (a top-level import of the site header broke the build worker).
+  const { headerKit } = await import("@/components/layout/header");
+  const { accountLabels } = await headerKit(locale);
   const t = getDict(locale);
   const D = t.docs;
   const nav = navFor(locale);
@@ -46,7 +46,7 @@ export function DocsHeader({ locale }: { locale: Locale }) {
         {t.ui.skip}
       </a>
       <NavProgress />
-      <header className="sticky top-0 z-40 border-b border-border bg-background/90 backdrop-blur-md print:hidden supports-[backdrop-filter]:bg-background/80">
+      <header data-site-header className="sticky top-0 z-40 border-b border-border bg-background/90 backdrop-blur-md print:hidden supports-[backdrop-filter]:bg-background/80">
         <div className="mx-auto flex h-16 max-w-[90rem] items-center gap-2 px-2 sm:px-4 lg:h-[4.5rem]">
           <DocsMobileMenu
             nav={nav}
@@ -57,12 +57,10 @@ export function DocsHeader({ locale }: { locale: Locale }) {
               title: D.title,
             }}
           />
-          <Link
-            href={href(locale, "/docs")}
-            className="flex min-w-0 items-center gap-2.5"
-            aria-label={`${t.brand} — ${D.title}`}
-          >
+          <Link href={href(locale, "/")} aria-label={t.brand} className="flex shrink-0 items-center">
             <AppMark className="size-9 sm:size-10" alt={t.brand} />
+          </Link>
+          <Link href={href(locale, "/docs")} className="flex min-w-0 items-center gap-2.5" aria-label={D.title}>
             <span className="hidden h-7 w-px bg-border sm:block" aria-hidden />
             <span className="hidden items-center gap-1.5 truncate text-base font-bold sm:flex">
               <DocsMark className="size-[18px] shrink-0 text-accent" />{" "}
@@ -76,32 +74,9 @@ export function DocsHeader({ locale }: { locale: Locale }) {
               popular={popularDocs(locale)}
             />
           </div>
-          <div className="flex shrink-0 items-center gap-0.5 sm:gap-1">
-            <Link
-              href={href(locale, "/help")}
-              title={D.helpCentre}
-              aria-label={D.helpCentre}
-              className="hidden size-10 place-items-center rounded-full text-muted-foreground transition hover:bg-muted hover:text-foreground sm:grid"
-            >
-              <LifeBuoy className="size-[18px]" />
-            </Link>
-            <ThemeMenu
-              labels={{
-                theme: t.ui.theme,
-                light: t.ui.light,
-                dark: t.ui.dark,
-                system: t.ui.system,
-              }}
-            />
-            <LangSwitch locale={locale} label={t.ui.language} />
-            <Link
-              href={href(locale, "/")}
-              aria-label={D.back}
-              title={D.back}
-              className="ml-1 inline-flex h-9 items-center gap-1.5 rounded-full border border-border px-2.5 text-sm font-semibold transition hover:bg-muted sm:px-3.5"
-            >
-              <ArrowLeft className="size-4" /> <span className="hidden sm:inline">{D.back}</span>
-            </Link>
+          {/* Same right side as every header (no "create" here): the account. */}
+          <div className="flex shrink-0 items-center gap-1.5">
+            <HeaderAccount locale={locale} labels={accountLabels} />
           </div>
         </div>
       </header>
