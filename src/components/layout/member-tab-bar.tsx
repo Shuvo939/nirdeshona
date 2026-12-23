@@ -57,9 +57,10 @@ export function MemberTabBar({ locale, labels }: { locale: string; labels: Label
   const mine = ready
     ? [HOME, ...prefs.tabs.map((k) => ({ key: k, to: TAB_DEST[k].to, icon: TAB_DEST[k].icon, match: TAB_DEST[k].match ?? ((p: string) => p === TAB_DEST[k].to) }))]
     : DEFAULT;
-  const profileOn = path.startsWith("/dashboard/profile");
   const tabs: readonly { key: string; to: string; icon: typeof House; match: (p: string) => boolean }[] = user ? mine : DEFAULT;
   const activeKey = !user && QA.match(path) ? undefined : tabs.filter((t) => t.match(path)).sort((a, b) => b.to.length - a.to.length)[0]?.key;
+  // Profile covers the rest of the dashboard and the settings; a dashboard page that belongs to a tab (results → Study) lights that tab.
+  const profileOn = (path.startsWith("/dashboard") || path.startsWith("/account")) && !activeKey;
   return (
     <>
       <div aria-hidden data-tabbar className="h-[calc(3.75rem+env(safe-area-inset-bottom))] md:hidden" />

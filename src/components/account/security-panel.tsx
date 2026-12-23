@@ -1,5 +1,7 @@
 "use client";
 
+import { useConfirm } from "@/components/ui/confirm";
+import { DELETE_UI } from "@/lib/i18n/delete-strings";
 import { Download, Laptop, LogOut, Pencil, ShieldCheck, Smartphone, Trash2, UserRound, Users } from "lucide-react";
 import Link from "@/components/ui/link";
 import { useActionState, useState, useTransition } from "react";
@@ -28,7 +30,10 @@ export function SecurityPanel({
   staff,
   hasPassword,
   about,
+  only,
 }: {
+  /** Show just these parts (the settings page puts each in its own tab). */
+  only?: ("about" | "devices" | "guardian" | "data")[];
   t: T;
   locale: Locale;
   devices: Device[];
@@ -38,7 +43,10 @@ export function SecurityPanel({
   hasPassword: boolean;
   about: { type: string | null; interests: string[]; editHref: string };
 }) {
+  const show = (k: "about" | "devices" | "guardian" | "data") => !only || only.includes(k);
   const now = useNow();
+  const [confirm, dialog] = useConfirm(locale);
+  const D = DELETE_UI[locale];
   const [devices, setDevices] = useState(initial);
   const [msg, setMsg] = useState<string | null>(null);
   const [pending, start] = useTransition();
@@ -48,6 +56,7 @@ export function SecurityPanel({
 
   return (
     <div id="security" className="flex scroll-mt-24 flex-col gap-5">
+      {show("about") && (
       <section id="about" className={box}>
         <div className="flex items-start justify-between gap-3">
           <h2 className="flex items-center gap-2 text-lg font-semibold text-brand-deep">
@@ -68,7 +77,9 @@ export function SecurityPanel({
           </div>
         )}
       </section>
+      )}
 
+      {show("devices") && (
       <section id="devices" className={box}>
         <h2 className="flex items-center gap-2 text-lg font-semibold text-brand-deep">
           <span className="tint-green grid size-9 shrink-0 place-items-center rounded-xl"><ShieldCheck className="size-[18px]" /></span> {t.title}
@@ -95,12 +106,13 @@ export function SecurityPanel({
                   <button
                     type="button"
                     disabled={pending}
-                    onClick={() =>
+                    onClick={async () => {
+                      if (!(await confirm({ title: D.signOutTitle, text: D.signOutText, confirmLabel: D.signOutYes, icon: <LogOut className="size-5" /> }))) return;
                       start(async () => {
                         const r = await signOutDevice(d.id);
                         if (r?.ok) setDevices((list) => list.filter((x) => x.id !== d.id));
-                      })
-                    }
+                      });
+                    }}
                     className="shrink-0 rounded-full border border-border px-3 py-1.5 text-sm font-semibold hover:text-danger"
                   >
                     {t.signOut}
@@ -123,15 +135,16 @@ export function SecurityPanel({
           <button
             type="button"
             disabled={pending}
-            onClick={() =>
+            onClick={async () => {
+              if (!(await confirm({ title: D.signOutOthersTitle, text: D.signOutText, confirmLabel: D.signOutYes, icon: <LogOut className="size-5" /> }))) return;
               start(async () => {
                 const r = await signOutEverywhereElse();
                 if (r?.ok) {
                   setDevices((list) => list.filter((x) => x.current));
                   setMsg(t.signedOutOthers.replace("{n}", (r.count ?? 0).toLocaleString(locale === "bn" ? "bn-BD" : "en-US")));
                 }
-              })
-            }
+              });
+            }}
             className="ml-auto inline-flex items-center gap-2 rounded-full bg-danger-soft px-4 py-2.5 text-sm font-semibold text-danger hover:brightness-95"
           >
             <LogOut className="size-4" /> {t.signOutOthers}
@@ -142,8 +155,11 @@ export function SecurityPanel({
         </div>
       </section>
 
-      {student && <GuardianForm t={t} initial={guardianEmail} />}
+      )}
 
+      {show("guardian") && student && <GuardianForm t={t} initial={guardianEmail} />}
+
+      {show("data") && (
       <section id="data" className={box}>
         <h2 className="flex items-center gap-2 text-lg font-semibold text-brand-deep">
           <span className="tint-teal grid size-9 shrink-0 place-items-center rounded-xl"><Download className="size-[18px]" /></span> {t.dataTitle}
@@ -154,7 +170,10 @@ export function SecurityPanel({
         </a>
       </section>
 
-      {!staff && <DeleteAccount t={t} locale={locale} hasPassword={hasPassword} />}
+      )}
+
+      {show("data") && !staff && <DeleteAccount t={t} locale={locale} hasPassword={hasPassword} />}
+      {dialog}
     </div>
   );
 }

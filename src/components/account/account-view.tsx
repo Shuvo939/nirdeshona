@@ -1,17 +1,14 @@
 "use client";
 
-import { Camera, Copy, ExternalLink, Pencil, Plus, Trash2 } from "lucide-react";
-import Link from "@/components/ui/link";
+import { Pencil, Plus } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { useCallback, useRef, useState, useTransition } from "react";
+import { useState, useTransition } from "react";
 
-import { saveProfile, setAvatar } from "@/app/actions/account";
+import { saveProfile } from "@/app/actions/account";
 import type { ActionState } from "@/lib/auth/action";
 import { fieldClass, PasswordInput } from "@/components/auth/auth-form";
 import { authClient } from "@/lib/auth/client";
 import type { Dict } from "@/lib/i18n/dict";
-import { ImageEditor } from "@/components/ui/image-editor";
-import { uploadFile } from "@/lib/upload-client";
 
 import { UsernameField } from "./username-field";
 
@@ -36,40 +33,8 @@ export function AccountView(p: {
   const router = useRouter();
   const [state, setState] = useState<ActionState>(null);
   const [saving, startSave] = useTransition();
-  const [avatar, setAvatarUrl] = useState(p.avatar);
-  const [avatarBusy, startAvatar] = useTransition();
-  const [avatarError, setAvatarError] = useState<string | null>(null);
-  const fileRef = useRef<HTMLInputElement>(null);
-  const [picked, setPicked] = useState<File | null>(null);
+  const avatar = p.avatar;
   const levelLabel = p.levels.find((l) => l.value === p.profile.levelSlug)?.label;
-  const [copied, setCopied] = useState(false);
-  const checks = [!!avatar, !!p.user.username, !!p.profile.bio, !!p.profile.institution, !!p.profile.district];
-  const complete = Math.round((checks.filter(Boolean).length / checks.length) * 100);
-
-  function onPick(e: React.ChangeEvent<HTMLInputElement>) {
-    const file = e.target.files?.[0];
-    e.target.value = "";
-    if (!file) return;
-    setAvatarError(null);
-    // Every new photo opens the editor first (crop, zoom, rotate, light, filters).
-    setPicked(file);
-  }
-
-  const closeEditor = useCallback(() => setPicked(null), []);
-
-  async function saveEdited(file: File) {
-    try {
-      const up = await uploadFile(file, "avatars", { maxSide: 512 });
-      const r = await setAvatar(up.id);
-      if (r?.error) throw new Error(r.error);
-      setAvatarUrl(up.url);
-      setPicked(null);
-      router.refresh();
-    } catch (err) {
-      setAvatarError(err instanceof Error ? err.message : "error");
-      setPicked(null);
-    }
-  }
 
   const rows: [string, string][] = [
     [p.pt.username, p.user.username ? `@${p.user.username}` : ""],
@@ -88,82 +53,22 @@ export function AccountView(p: {
     <div id="profile" className="flex scroll-mt-24 flex-col gap-5">
       <section className="rounded-3xl bg-card p-5 shadow-soft sm:p-6">
         <div className="flex flex-wrap items-center gap-5">
-          <div className="relative">
-            {avatar ? (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img src={avatar} alt="" className="size-24 rounded-full object-cover ring-4 ring-accent-soft" />
-            ) : (
-              <span className="grid size-24 place-items-center rounded-full bg-accent-soft text-3xl font-bold text-brand-deep">{p.user.name.charAt(0).toUpperCase()}</span>
-            )}
-            <button
-              type="button"
-              onClick={() => fileRef.current?.click()}
-              disabled={avatarBusy}
-              aria-label={t.avatar}
-              className="absolute -bottom-1 -right-1 grid size-9 place-items-center rounded-full bg-primary text-primary-foreground shadow disabled:opacity-60"
-            >
-              <Camera className="size-4" />
-            </button>
-            <input ref={fileRef} type="file" accept="image/jpeg,image/png,image/webp" hidden onChange={onPick} />
-            <ImageEditor file={picked} onCancel={closeEditor} onSave={saveEdited} labels={p.editorLabels} />
-          </div>
+          {avatar ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={avatar} alt="" className="size-16 rounded-full object-cover" />
+          ) : (
+            <span className="grid size-16 place-items-center rounded-full bg-accent-soft text-2xl font-bold text-brand-deep">{p.user.name.charAt(0).toUpperCase()}</span>
+          )}
           <div className="min-w-0 flex-1 basis-40">
             <p className="text-xl font-bold">{p.user.name}</p>
             {p.user.username && <p className="text-sm font-medium text-foreground/80">@{p.user.username}</p>}
             <p className="truncate text-sm text-muted-foreground">{p.user.email}</p>
-            {avatar && (
-              <button
-                type="button"
-                className="mt-2 inline-flex items-center gap-1 text-sm text-danger"
-                onClick={() =>
-                  startAvatar(async () => {
-                    await setAvatar(null);
-                    setAvatarUrl(null);
-                  })
-                }
-              >
-                <Trash2 className="size-4" /> {t.removeAvatar}
-              </button>
-            )}
-            {avatarBusy && <p className="mt-1 text-sm text-muted-foreground">…</p>}
-            {avatarError && <p className="mt-1 text-sm text-danger">{avatarError}</p>}
           </div>
           {!editing && (
             <button type="button" onClick={() => setEditing(true)} className="inline-flex w-full items-center justify-center gap-1.5 rounded-full border border-border px-4 py-2 text-sm font-semibold sm:w-auto">
               <Pencil className="size-4" /> {t.edit}
             </button>
           )}
-        </div>
-
-        {/* Public profile: link, copy, and how complete it is. */}
-        <div className="mt-5 flex flex-col gap-3 rounded-2xl bg-muted/60 p-4">
-          <div className="flex flex-wrap items-center gap-2">
-            <Link href={p.publicHref} className="inline-flex min-h-9 items-center gap-1.5 rounded-full bg-foreground px-4 text-sm font-semibold text-background">
-              <ExternalLink className="size-4" /> {p.pt.viewPublic}
-            </Link>
-            <button
-              type="button"
-              onClick={() => {
-                void navigator.clipboard?.writeText(p.origin + p.publicHref).then(() => {
-                  setCopied(true);
-                  setTimeout(() => setCopied(false), 1800);
-                });
-              }}
-              className="inline-flex min-h-9 items-center gap-1.5 rounded-full border border-border bg-card px-4 text-sm font-semibold"
-            >
-              <Copy className="size-4" /> {copied ? p.pt.copied : p.pt.copyLink}
-            </button>
-          </div>
-          <div>
-            <div className="mb-1 flex justify-between text-xs font-medium">
-              <span>{p.pt.completeness}</span>
-              <span className="tabular-nums">{complete}%</span>
-            </div>
-            <div className="h-2 overflow-hidden rounded-full bg-background">
-              <div className="h-full rounded-full bg-success transition-all" style={{ width: `${complete}%` }} />
-            </div>
-            {complete < 100 && <p className="mt-1.5 text-xs text-muted-foreground">{p.pt.completeTip}</p>}
-          </div>
         </div>
 
         {editing ? (
@@ -221,13 +126,8 @@ export function AccountView(p: {
                 ))}
               </dl>
             )}
-            {(missing.length > 0 || !avatar) && (
+            {missing.length > 0 && (
               <div className="mt-5 flex flex-wrap gap-2" data-missing>
-                {!avatar && (
-                  <button type="button" onClick={() => fileRef.current?.click()} className="inline-flex items-center gap-1 rounded-full border border-dashed border-border px-3 py-1.5 text-xs font-semibold text-muted-foreground hover:text-foreground">
-                    <Plus className="size-3.5" /> {t.photo}
-                  </button>
-                )}
                 {missing.map((k) => (
                   <button key={k} type="button" onClick={() => setEditing(true)} className="inline-flex items-center gap-1 rounded-full border border-dashed border-border px-3 py-1.5 text-xs font-semibold text-muted-foreground hover:text-foreground">
                     <Plus className="size-3.5" /> {k}
@@ -240,7 +140,6 @@ export function AccountView(p: {
         {state?.ok && !editing && <p className="mt-4 text-sm text-success">{t.saved}</p>}
       </section>
 
-      {p.hasPassword && <ChangePassword t={t} authT={p.authT} />}
     </div>
   );
 }
@@ -255,7 +154,7 @@ function Field({ label, name, defaultValue, error, required }: { label: string; 
   );
 }
 
-function ChangePassword({ t, authT }: { t: Dict["account"]; authT: Dict["auth"] }) {
+export function ChangePassword({ t, authT }: { t: Dict["account"]; authT: Dict["auth"] }) {
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
   const [busy, setBusy] = useState(false);
   return (

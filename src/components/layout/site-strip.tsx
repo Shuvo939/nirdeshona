@@ -50,7 +50,7 @@ export function SiteStrip({ strip, locale, labels }: { strip: Strip; locale: Loc
 
   const btn = "grid size-8 shrink-0 place-items-center rounded-full transition";
   return (
-    <div className="print:hidden">
+    <div data-site-strip className="print:hidden">
       {showDay && day && (
         <div className="bg-foreground text-background">
           <div className="mx-auto flex max-w-6xl items-center gap-3 px-4 py-2">

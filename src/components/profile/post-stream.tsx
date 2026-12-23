@@ -1,7 +1,7 @@
 "use client";
 
 import { Loader2 } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 
 import { moreMemberPosts } from "@/app/actions/people";
 import { ThreadCard, type ThreadCardLabels } from "@/components/feed/thread-card";
@@ -10,7 +10,7 @@ import type { Dict } from "@/lib/i18n/dict";
 import type { FeedThread } from "@/lib/feed/mixed";
 
 /** Every post of one member, ten more each time the end comes into view (Facebook's profile timeline). */
-export function PostStream({ userId, initial, locale, L, community, end }: { userId: string; initial: FeedThread[]; locale: Locale; L: ThreadCardLabels; community: Dict["community"]; end: string }) {
+export function PostStream({ userId, initial, locale, L, community, end }: { userId: string; initial: FeedThread[]; locale: Locale; L: ThreadCardLabels; community: Dict["community"]; end: ReactNode }) {
   const [items, setItems] = useState(initial);
   const [done, setDone] = useState(initial.length < 10);
   const [busy, setBusy] = useState(false);
@@ -37,13 +37,15 @@ export function PostStream({ userId, initial, locale, L, community, end }: { use
   }, [items, done, busy, userId, locale]);
 
   return (
-    <div className="flex flex-col gap-2 sm:gap-3 max-sm:[&_article]:rounded-none">
+    <div className="flex flex-col gap-2 sm:gap-3 max-sm:[&_article]:rounded-none max-sm:[&_article]:border-x-0">
       {items.map((x) => (
         <ThreadCard key={x.id} t={x} locale={locale} L={L} community={community} noFollow />
       ))}
-      <div ref={sentinel} className="grid place-items-center py-6 text-sm text-muted-foreground">
-        {done ? end : <Loader2 className="size-5 animate-spin" aria-hidden />}
-      </div>
+      {done ? end : (
+        <div ref={sentinel} className="grid place-items-center py-6 text-muted-foreground">
+          <Loader2 className="size-5 animate-spin" aria-hidden />
+        </div>
+      )}
     </div>
   );
 }

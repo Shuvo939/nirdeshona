@@ -1118,7 +1118,13 @@ html[data-focus] [data-tabbar] {
 /* Phones: nothing may push the page sideways (no horizontal scroll bar). */
 @media (max-width: 1023px) { html, body { overflow-x: clip; } }
 /* Endless lists (NoFooter) have no footer to scroll to. */
-html[data-nofooter] footer.dark { display: none; }
+html[data-nofooter] :is(footer.dark, [data-dash-footer]) { display: none; }
+/* A page with its own top bar on phones (a member's profile, Facebook-style): no site header, strip, footer or tab bar. */
+@media (max-width: 639px) {
+  html[data-bare] :is([data-site-header], [data-site-strip], [data-tabbar], footer.dark, [data-dash-footer]) { display: none; }
+}
+/* A full-screen editor (edit profile): it covers the whole app on every screen, like a popup page. */
+html[data-sheet] :is([data-site-header], [data-site-strip], [data-tabbar], footer.dark, [data-dash-footer]) { display: none; }
 html[data-focus="exam"] footer.dark {
   display: none;
 }
@@ -1168,3 +1174,10 @@ html[data-focus="exam"] footer.dark {
 
 /* Dashboard: the tab strip and the sidebar already say where you are, so pages there show no breadcrumb. */
 [data-shell="dash"] .page-crumbs { display: none; }
+
+/* A member's default cover (no picture yet): a soft wash with a dot grid, edge to edge. */
+.nd-cover {
+  background:
+    radial-gradient(color-mix(in oklab, var(--foreground) 11%, transparent) 1px, transparent 1.6px) 0 0 / 18px 18px,
+    linear-gradient(135deg, color-mix(in oklab, var(--foreground) 5%, var(--card)), color-mix(in oklab, var(--foreground) 15%, var(--card)));
+}

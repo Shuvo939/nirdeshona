@@ -1,9 +1,9 @@
 import "server-only";
 
-import { and, count, eq, isNull } from "drizzle-orm";
+import { and, asc, count, eq, isNull } from "drizzle-orm";
 
 import { db } from "@/lib/db";
-import { forumThreads, profiles, users } from "@/lib/db/schema";
+import { forumThreads, levels, profiles, users } from "@/lib/db/schema";
 import { followCounts } from "@/lib/people/follows";
 import { listExperiences } from "@/lib/profile/experience";
 
@@ -17,4 +17,15 @@ export async function myProfileOverview(userId: string) {
     listExperiences(userId).catch(() => []),
   ]);
   return { profile: profile ?? null, me: me ?? null, follows, posts, experiences };
+}
+
+/** What the profile editor needs: the profile row, username, the level choices and the experience list. */
+export async function profileEditData(userId: string) {
+  const [[profile], [me], lvls, experiences] = await Promise.all([
+    db.select().from(profiles).where(eq(profiles.userId, userId)),
+    db.select({ username: users.username }).from(users).where(eq(users.id, userId)),
+    db.select({ slug: levels.slug, nameBn: levels.nameBn, nameEn: levels.nameEn }).from(levels).where(and(isNull(levels.parentId), eq(levels.hidden, false))).orderBy(asc(levels.sort)),
+    listExperiences(userId).catch(() => []),
+  ]);
+  return { profile: profile ?? null, username: me?.username ?? null, levels: lvls, experiences };
 }

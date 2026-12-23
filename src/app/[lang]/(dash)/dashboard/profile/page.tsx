@@ -1,8 +1,11 @@
 import type { Metadata } from "next";
-import { ArrowUpRight, BriefcaseBusiness, Building2, CalendarDays, Camera, CircleCheck, GraduationCap, MapPin, Pencil, Plus, Settings } from "lucide-react";
+import { ArrowUpRight, BriefcaseBusiness, Building2, CalendarDays, CircleCheck, GraduationCap, MapPin, Pencil, Plus, Settings } from "lucide-react";
 import { notFound } from "next/navigation";
 
-import { ThreadCard } from "@/components/feed/thread-card";
+import { NoFooter } from "@/components/layout/no-footer";
+import { AvatarMenu, CoverMenu } from "@/components/profile/photo-menu";
+import { JoinedCard } from "@/components/profile/joined-card";
+import { PostStream } from "@/components/profile/post-stream";
 import { ProfileTabs } from "@/components/profile/profile-tabs";
 import { CommunityComposer } from "@/components/social/composer";
 import Link from "@/components/ui/link";
@@ -45,6 +48,7 @@ export default async function MyProfilePage({ params }: PageProps<"/[lang]/dashb
   const cover = publicUrl(profile?.coverKey);
   const publicLink = profileHref(lang, { id: user.id, username: o.me?.username });
   const settings = href(lang, "/account");
+  const edit = href(lang, "/dashboard/profile/edit");
   const missing = (
     [
       [!avatar, P.addPhoto, "#profile"],
@@ -112,7 +116,7 @@ export default async function MyProfilePage({ params }: PageProps<"/[lang]/dashb
           ))}
         </ul>
       )}
-      <Link href={`${settings}#about`} className="mt-1 inline-flex w-fit items-center gap-1.5 text-sm font-semibold text-muted-foreground hover:text-foreground">
+      <Link href={edit} className="mt-1 inline-flex w-fit items-center gap-1.5 text-sm font-semibold text-muted-foreground hover:text-foreground">
         <Pencil className="size-4" /> {P.editProfile}
       </Link>
     </div>
@@ -126,18 +130,15 @@ export default async function MyProfilePage({ params }: PageProps<"/[lang]/dashb
         <div className="relative h-28 bg-[color-mix(in_oklab,var(--foreground)_10%,var(--card))] sm:h-44">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           {cover && <img src={cover} alt="" className="size-full object-cover" />}
-          <Link href={`${settings}#cover`} aria-label={t.profile.cover.edit} title={t.profile.cover.edit} className="absolute bottom-3 right-3 inline-flex h-9 items-center gap-1.5 rounded-full bg-card/95 px-3 text-sm font-semibold shadow-soft hover:bg-card">
-            <Camera className="size-4" /> <span className="hidden sm:inline">{t.profile.cover.edit}</span>
-          </Link>
+          <div className="absolute bottom-3 right-3">
+            <CoverMenu url={cover} locale={lang} L={t.profile.coverMenu} />
+          </div>
         </div>
         <div className="px-4 pb-5 sm:px-6">
           <div className="-mt-14 flex items-end gap-3 sm:-mt-16">
-            <span className="relative z-10">
+            <AvatarMenu url={avatar} locale={lang} L={t.profile.photo} editor={t.imageEditor} className="relative z-10">
               <UserAvatar name={user.name} image={avatar} className="size-28 rounded-full text-4xl ring-4 ring-card sm:size-36" />
-              <Link href={`${settings}#profile`} aria-label={P.addPhoto} title={P.addPhoto} className="absolute bottom-1 right-1 grid size-9 place-items-center rounded-full bg-muted ring-2 ring-card hover:bg-foreground/10">
-                <Camera className="size-4" />
-              </Link>
-            </span>
+            </AvatarMenu>
           </div>
           <h2 className="mt-3 text-2xl font-bold leading-tight sm:text-[1.75rem]">{user.name}</h2>
           {o.me?.username && <p className="text-sm text-muted-foreground">@{o.me.username}</p>}
@@ -154,7 +155,7 @@ export default async function MyProfilePage({ params }: PageProps<"/[lang]/dashb
             </span>
           </p>
           <div className="mt-4 grid grid-cols-[1fr_1fr_auto] gap-2">
-            <Link href={`${settings}#profile`} className="inline-flex h-10 items-center justify-center gap-1.5 rounded-xl bg-primary px-3 text-sm font-semibold text-primary-foreground">
+            <Link href={edit} className="inline-flex h-10 items-center justify-center gap-1.5 rounded-xl bg-primary px-3 text-sm font-semibold text-primary-foreground">
               <Pencil className="size-4" /> {P.editProfile}
             </Link>
             <Link href={publicLink} className="inline-flex h-10 items-center justify-center gap-1.5 rounded-xl bg-muted px-3 text-sm font-semibold hover:bg-foreground/10">
@@ -180,7 +181,7 @@ export default async function MyProfilePage({ params }: PageProps<"/[lang]/dashb
           <p className="mt-3 text-sm text-muted-foreground">{P.missing}</p>
           <div className="mt-2 flex flex-wrap gap-2">
             {missing.map(([, label, at]) => (
-              <Link key={label} href={`${settings}${at}`} className="inline-flex h-8 items-center gap-1 rounded-full border border-border px-3 text-sm font-semibold hover:bg-muted">
+              <Link key={label} href={`${edit}${at}`} className="inline-flex h-8 items-center gap-1 rounded-full border border-border px-3 text-sm font-semibold hover:bg-muted">
                 <Plus className="size-3.5" /> {label}
               </Link>
             ))}
@@ -188,6 +189,7 @@ export default async function MyProfilePage({ params }: PageProps<"/[lang]/dashb
         </section>
       )}
 
+      <NoFooter />
       {/* ── Write something (posts land on the profile and in the feed). */}
       <CommunityComposer locale={lang} />
 
@@ -202,17 +204,8 @@ export default async function MyProfilePage({ params }: PageProps<"/[lang]/dashb
               count: o.posts,
               always: true,
               body: posts.length ? (
-                // Post cards exactly as in the feed: separate white cards on the grey page, square on phones.
-                <div className="flex flex-col gap-2 sm:gap-3 max-sm:[&_article]:rounded-none">
-                  {posts.slice(0, 5).map((x) => (
-                    <ThreadCard key={x.id} t={x} locale={lang} L={threadCardLabels(t)} community={t.community} noFollow />
-                  ))}
-                  {posts.length > 5 && (
-                    <Link href={`${publicLink}/posts`} className="inline-flex h-11 items-center justify-center bg-card text-sm font-semibold shadow-soft hover:bg-muted sm:rounded-2xl">
-                      {t.profile.allPosts}
-                    </Link>
-                  )}
-                </div>
+                // Post cards exactly as in the feed; more load as you scroll, ending with when you joined.
+                <PostStream userId={user.id} initial={posts} locale={lang} L={threadCardLabels(t)} community={t.community} end={o.me?.createdAt ? <JoinedCard date={o.me.createdAt} locale={lang} title={t.profile.joinedHere} line={t.profile.joinedOn} /> : null} />
               ) : (
                 <p className={`${sec} text-sm text-muted-foreground`}>{t.feed.noPostsSelf}</p>
               ),

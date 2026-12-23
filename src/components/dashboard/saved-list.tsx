@@ -1,5 +1,7 @@
 "use client";
 
+import { useConfirm } from "@/components/ui/confirm";
+import { DELETE_UI } from "@/lib/i18n/delete-strings";
 import { Bookmark, BookmarkX, Clock, Search } from "lucide-react";
 import Link from "@/components/ui/link";
 import { useMemo, useState } from "react";
@@ -15,6 +17,8 @@ type Sort = "saved" | "new" | "title";
 /** Saved articles: search, section filter, sort, and remove (with undo). */
 export function SavedList({ items: initial, locale, labels }: { items: SavedItem[]; locale: Locale; labels: { search: string; allSections: string; sortSaved: string; sortNew: string; sortTitle: string; removed: string; undo: string; unsave: string; noMatch: string; readMin: string; empty: string } }) {
   const [items, setItems] = useState(initial);
+  const [confirm, dialog] = useConfirm(locale);
+  const D = DELETE_UI[locale === "en" ? "en" : "bn"];
   const [q, setQ] = useState("");
   const [section, setSection] = useState("");
   const [sort, setSort] = useState<Sort>("saved");
@@ -29,6 +33,7 @@ export function SavedList({ items: initial, locale, labels }: { items: SavedItem
   }, [items, q, section, sort, locale]);
 
   const remove = async (item: SavedItem) => {
+    if (!(await confirm({ title: D.unsaveArticleTitle, text: D.unsaveArticleText, confirmLabel: D.remove }))) return;
     setItems((xs) => xs.filter((x) => x.id !== item.id));
     const r = await bookmark(item.id);
     if (r.saved) await bookmark(item.id); // it was already gone elsewhere; keep it removed
@@ -102,6 +107,7 @@ export function SavedList({ items: initial, locale, labels }: { items: SavedItem
           ))}
         </ul>
       )}
+      {dialog}
     </div>
   );
 }
