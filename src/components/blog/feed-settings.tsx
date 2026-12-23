@@ -1,6 +1,6 @@
 "use client";
 
-import { Ban, Check, Loader2, Minus, MoreHorizontal, Plus, RotateCcw, Search, SlidersHorizontal, X } from "lucide-react";
+import { Ban, Check, Loader2, Minus, Plus, RotateCcw, Search, Settings, SlidersHorizontal, X } from "lucide-react";
 import { useCallback, useRef, useState } from "react";
 
 import { useAccount } from "@/components/account/account-provider";
@@ -29,6 +29,27 @@ type Data = {
   stats?: { topics: number; writers: number; read: number; hidden: number };
 };
 type Tab = "interests" | "explore" | "writers" | "hidden";
+
+/*
+ * The sheet's data is kept in this tab (sessionStorage) and shown at once on the next open; it is
+ * read again only when older than two minutes. Changes made here update the kept copy, so nothing
+ * is loaded twice for the same answer.
+ */
+const KEEP_MS = 2 * 60_000;
+const keyOf = (l: string) => `nd.feedSheet.${l}`;
+function kept(l: string): { at: number; data: Data } | null {
+  try {
+    return JSON.parse(sessionStorage.getItem(keyOf(l)) ?? "null");
+  } catch {
+    return null;
+  }
+}
+function keep(l: string, data: Data | null) {
+  try {
+    if (data) sessionStorage.setItem(keyOf(l), JSON.stringify({ at: Date.now(), data }));
+    else sessionStorage.removeItem(keyOf(l));
+  } catch {}
+}
 
 const fill = (s: string, v: Record<string, string | number>) => s.replace(/\{(\w+)\}/g, (_, k) => String(v[k] ?? ""));
 
@@ -64,19 +85,31 @@ export function FeedSettings({ L, locale, loginHref, onDone }: { L: FeedSettings
   const { user } = useAccount();
   const nf = (n: number) => n.toLocaleString(locale === "en" ? "en-US" : "bn-BD");
 
-  const load = useCallback(async () => {
-    try {
-      const r = await fetch(`/api/feed/profile?locale=${locale}`, { cache: "no-store" });
-      setData(r.ok ? ((await r.json()) as Data) : { signedIn: false });
-    } catch {
-      setData({ signedIn: false });
-    }
-  }, [locale]);
+  const load = useCallback(
+    async (force = false) => {
+      const k = kept(locale);
+      if (k) setData(k.data);
+      if (k && !force && Date.now() - k.at < KEEP_MS) return;
+      try {
+        const r = await fetch(`/api/feed/profile?locale=${locale}`, { cache: "no-store" });
+        const d = r.ok ? ((await r.json()) as Data) : { signedIn: false };
+        setData(d);
+        if (d.signedIn) keep(locale, d);
+      } catch {
+        if (!k) setData({ signedIn: false });
+      }
+    },
+    [locale],
+  );
 
   const act = async (id: string, ev: Parameters<typeof sendNow>[0], patch: (d: Data) => Data) => {
     setBusy(id);
     await sendNow(ev);
-    setData((d) => (d ? patch(d) : d));
+    setData((d) => {
+      const next = d ? patch(d) : d;
+      if (next?.signedIn) keep(locale, next);
+      return next;
+    });
     setChanged(true);
     setBusy(null);
   };
@@ -119,7 +152,8 @@ export function FeedSettings({ L, locale, loginHref, onDone }: { L: FeedSettings
     feedPrefs.set({});
     if (user) await fetch("/api/feed/profile", { method: "DELETE" }).catch(() => {});
     setChanged(true);
-    await load();
+    keep(locale, null);
+    await load(true);
   };
 
   const localMuted = typeof window === "undefined" ? [] : (feedPrefs.get().muted ?? []);
@@ -139,13 +173,14 @@ export function FeedSettings({ L, locale, loginHref, onDone }: { L: FeedSettings
   );
   const pill = "h-9 shrink-0 rounded-full bg-muted px-4 text-sm font-semibold hover:bg-foreground/10 disabled:opacity-40";
 
+  // Title on the left; a settings button by the close button holds the rare "start over".
   const header = (
-    <div className="flex items-center gap-1">
+    <div className="flex w-full items-center gap-1">
       <span className="min-w-0 flex-1 truncate">{L.title}</span>
       {data?.signedIn !== false && (
         <>
           <button ref={menuBtn} type="button" aria-label={L.options} aria-expanded={menu} onClick={() => setMenu((v) => !v)} className="grid size-10 place-items-center rounded-full text-muted-foreground hover:bg-muted hover:text-foreground">
-            <MoreHorizontal className="size-5" />
+            <Settings className="size-5" />
           </button>
           {/* In <body>, above the sheet: "start over" is a rare, careful step, so it hides here. */}
           <Popover open={menu} onClose={() => setMenu(false)} anchor={menuBtn} width={240} label={L.options} className="z-[95] p-1.5">
@@ -163,7 +198,7 @@ export function FeedSettings({ L, locale, loginHref, onDone }: { L: FeedSettings
       <button
         type="button"
         onClick={() => {
-          setData(null);
+          setData(kept(locale)?.data ?? null);
           setTab("interests");
           setQ("");
           setOpen(true);

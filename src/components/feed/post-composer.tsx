@@ -39,6 +39,9 @@ export type PostComposerLabels = {
  * goes — the feed (their own post, also on their profile), Q&A (a question, with a title) or one of
  * their groups — then writes. Same editor everywhere (maths, lists, links…).
  */
+// The member's groups for "where to post", read once per visit (they rarely change mid-visit).
+let groupsOnce: Promise<{ id: string; name: string }[]> | null = null;
+
 export function PostComposer({ locale, L }: { locale: Locale; L: PostComposerLabels }) {
   const router = useRouter();
   const { user } = useAccount();
@@ -54,7 +57,10 @@ export function PostComposer({ locale, L }: { locale: Locale; L: PostComposerLab
   const begin = () => {
     if (!user) return openLogin();
     setOpen(true);
-    if (!groups) void composerGroups(locale).then(setGroups).catch(() => setGroups([]));
+    if (!groups) {
+      groupsOnce ??= composerGroups(locale).catch(() => ((groupsOnce = null), []));
+      void groupsOnce.then(setGroups);
+    }
   };
   const asking = to === "qa";
   const submit = () =>
