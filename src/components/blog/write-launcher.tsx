@@ -5,7 +5,7 @@ import dynamic from "next/dynamic";
 import { useState } from "react";
 
 import { writeAccess } from "@/app/actions/blog";
-import { openLogin } from "@/components/auth/login-dialog";
+import { useAccount } from "@/components/account/account-provider";
 import Link from "@/components/ui/link";
 import { Overlay } from "@/components/ui/sheet";
 import type { Dict } from "@/lib/i18n/dict";
@@ -18,18 +18,20 @@ type Access = Awaited<ReturnType<typeof writeAccess>>;
 
 /**
  * The blog's "Write": opens the post editor in a full-screen popup right where the reader is
- * (no trip to /write). Members who aren't writers see why, with a way to the community instead.
+ * (no trip to the writing page). Shown only to writers (the team and members an admin made writers).
  */
 export function WriteLauncher({ lang, label, B, closed, className }: { lang: "bn" | "en"; label: string; B: Dict["blog"]; closed: { title: string; text: string; toFeed: string }; className: string }) {
   const [open, setOpen] = useState(false);
   const [access, setAccess] = useState<Access | null>(null);
+  const { user } = useAccount();
   const start = async () => {
     const a = access ?? (await writeAccess(lang).catch((): Access => ({ state: "closed" })));
-    if (a.state === "guest") return openLogin();
     if (a.state === "code") return void (window.location.href = href(lang, "/dashboard/studio/writing/new"));
     setAccess(a);
     setOpen(true);
   };
+  // The blog is written by the team and members made writers; nobody else sees a Write button.
+  if (!user?.roles?.includes("writer")) return null;
   return (
     <>
       <button type="button" onClick={() => void start()} className={className}>

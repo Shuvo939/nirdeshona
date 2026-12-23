@@ -87,7 +87,8 @@ export function PostDialog({
       </div>
       {top}
       <div ref={box}>
-        <LiveField post value={body} onChange={(v) => setBody(v.slice(0, 8000))} lang={locale === "en" ? "en" : "bn"} rows={8} images={false} placeholder={L.placeholder} className="min-w-0" />
+        {/* Keyed by the prompt, so switching Feed ↔ Q&A shows the right hint. */}
+        <LiveField key={L.placeholder} post value={body} onChange={(v) => setBody(v.slice(0, 8000))} lang={locale === "en" ? "en" : "bn"} rows={8} images={false} placeholder={L.placeholder} className="min-w-0" />
       </div>
       <TextHint text={body} surface="post" className="mt-2" />
     </Overlay>
