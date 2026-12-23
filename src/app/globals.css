@@ -1191,11 +1191,14 @@ html[data-focus="exam"] footer.dark {
 /* A tapped link is opening (components/layout/nav-progress.tsx): the link dims at once; after a
    moment a thin moving line at the very top. Hidden for back/forward and quick pages. */
 a[data-going] { opacity: 0.55; transition: opacity 120ms; }
-.nd-going-bar { position: fixed; inset: 0 0 auto 0; height: 2px; z-index: 90; pointer-events: none; overflow: hidden; opacity: 0; transition: opacity 150ms; }
-html.nd-going .nd-going-bar { opacity: 1; }
-.nd-going-bar::before { content: ""; position: absolute; inset: 0; width: 35%; background: var(--foreground); border-radius: 2px; animation: nd-going 1s ease-in-out infinite; }
-@keyframes nd-going { from { transform: translateX(-100%); } to { transform: translateX(300%); } }
-@media (prefers-reduced-motion: reduce) { .nd-going-bar::before { animation: none; width: 100%; opacity: 0.5; } }
+/* Facebook-style: a 2px line fills from the left while the next page loads (fast at first, then
+   slowing so it never "finishes" early), snaps to full width when the page arrives, then fades. */
+.nd-going-bar { position: fixed; top: 0; left: 0; height: 2px; width: 0; z-index: 90; pointer-events: none; opacity: 0; background: var(--foreground); border-radius: 0 2px 2px 0; box-shadow: 0 0 6px color-mix(in oklab, var(--foreground) 35%, transparent); }
+html.nd-going .nd-going-bar { opacity: 1; width: 88%; transition: width 7s cubic-bezier(0.08, 0.75, 0.2, 1), opacity 120ms; }
+html.nd-going-done .nd-going-bar { opacity: 0; width: 100%; transition: width 180ms ease-out, opacity 260ms ease 180ms; }
+@media (prefers-reduced-motion: reduce) {
+  html.nd-going .nd-going-bar, html.nd-going-done .nd-going-bar { width: 100%; transition: opacity 150ms; }
+}
 
 /* A tab whose feed carries the community's tab row itself (the Q&A feed): no second row in the header. */
 body:has([data-feed^="community-"]) [data-header-subnav] { display: none; }
