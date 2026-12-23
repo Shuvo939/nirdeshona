@@ -1,5 +1,7 @@
 "use client";
 
+import { useAccount } from "@/components/account/account-provider";
+
 import { BookOpenText, type LucideIcon, MessageCircleQuestion, PenLine } from "lucide-react";
 import { usePathname } from "next/navigation";
 
@@ -52,6 +54,8 @@ export function SocialTabs({ locale, labels }: { locale: string; labels: Labels 
  */
 export function SocialSubnav({ locale, labels, tutors, write, inline = false }: { locale: string; labels: Labels; tutors: string; write?: string; inline?: boolean }) {
   const path = stripLocale(usePathname());
+  // Only writers get the blog's Write (the blog isn't open to everyone).
+  const writer = !!useAccount().user?.roles?.includes("writer");
   // On the community home the row sits under the composer (rendered there with `inline`), not in the header.
   if (path === "/community" && !inline) return null;
   // The blog: its name and a write button, so a phone visitor knows where they are.
@@ -62,7 +66,7 @@ export function SocialSubnav({ locale, labels, tutors, write, inline = false }: 
           <BookOpenText className="size-[18px]" /> {labels.blog}
         </Link>
         {/* The blog home has its own Write in the page header (it opens the editor in place). */}
-        {write && path !== "/blog" && (
+        {write && writer && path !== "/blog" && (
           <Link href={href(locale, "/dashboard/studio/writing")} className="inline-flex h-8 items-center gap-1.5 rounded-full bg-muted px-3.5 text-sm font-semibold hover:bg-foreground/10">
             <PenLine className="size-4" /> {write}
           </Link>

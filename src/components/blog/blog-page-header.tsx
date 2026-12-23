@@ -17,7 +17,7 @@ export function BlogPageHeader({ name, lead, stats, write, shareLabel, copiedLab
         </h1>
         <p className="mt-1 text-[15px] leading-relaxed text-foreground/85">{lead}</p>
         <p className="mt-1.5 text-sm text-muted-foreground">{stats.join(" · ")}</p>
-        <div className="mt-3 grid grid-cols-2 gap-2">
+        <div className="mt-3 grid auto-cols-fr grid-flow-col gap-2">
           {write("inline-flex h-10 items-center justify-center gap-1.5 rounded-xl bg-primary text-sm font-semibold text-primary-foreground hover:opacity-90")}
           <CopyLink url={url} label={shareLabel} copied={copiedLabel} className="inline-flex h-10 items-center justify-center gap-1.5 rounded-xl bg-muted text-sm font-semibold hover:bg-foreground/10" />
         </div>
