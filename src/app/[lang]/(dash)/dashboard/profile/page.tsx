@@ -204,9 +204,14 @@ export default async function MyProfilePage({ params }: PageProps<"/[lang]/dashb
               body: posts.length ? (
                 // Post cards exactly as in the feed: separate white cards on the grey page, square on phones.
                 <div className="flex flex-col gap-2 sm:gap-3 max-sm:[&_article]:rounded-none">
-                  {posts.map((x) => (
+                  {posts.slice(0, 5).map((x) => (
                     <ThreadCard key={x.id} t={x} locale={lang} L={threadCardLabels(t)} community={t.community} noFollow />
                   ))}
+                  {posts.length > 5 && (
+                    <Link href={`${publicLink}/posts`} className="inline-flex h-11 items-center justify-center bg-card text-sm font-semibold shadow-soft hover:bg-muted sm:rounded-2xl">
+                      {t.profile.allPosts}
+                    </Link>
+                  )}
                 </div>
               ) : (
                 <p className={`${sec} text-sm text-muted-foreground`}>{t.feed.noPostsSelf}</p>

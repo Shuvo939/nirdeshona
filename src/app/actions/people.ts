@@ -2,7 +2,8 @@
 
 import { z } from "zod";
 
-import { getSessionUser } from "@/lib/auth/session";
+import { getSessionUser, roleAtLeast } from "@/lib/auth/session";
+import { memberPosts } from "@/lib/feed/mixed";
 import { rateLimited } from "@/lib/edge";
 import { followCounts, followedIds, isFollowingUser, toggleFollowUser, threadLikers } from "@/lib/people/follows";
 
@@ -36,4 +37,13 @@ export async function myFollowing(): Promise<string[]> {
 export async function postLikers(threadId: string) {
   if (!z.string().uuid().safeParse(threadId).success) return [];
   return threadLikers(threadId);
+}
+
+/** The next page of a member's posts (infinite scroll on /u/<name>/posts), older than `before`. */
+export async function moreMemberPosts(userId: string, before: string, locale: string) {
+  if (!z.string().min(1).max(64).safeParse(userId).success) return [];
+  const t = new Date(before);
+  if (Number.isNaN(t.getTime())) return [];
+  const viewer = await getSessionUser();
+  return memberPosts(userId, viewer ? { id: viewer.id, staff: roleAtLeast(viewer.role, "teacher") } : null, locale === "en" ? "en" : "bn", 10, t).catch(() => []);
 }

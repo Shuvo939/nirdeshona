@@ -300,7 +300,24 @@ export default async function PublicProfilePage({ params }: PageProps<"/[lang]/u
             <div className="mt-4">
               <ProfileTabs
                 tabs={[
-                  { key: "posts", label: P.tabPosts, count: posts.length, body: posts.length ? <div className="-mx-4 flex flex-col gap-2 sm:mx-0 sm:gap-3"><ShowMore items={postItems} n={2} more={P.showAll} less={P.showLess} /></div> : <p className="text-sm text-muted-foreground">{self ? t.feed.noPostsSelf : t.feed.noPosts}</p> },
+                  {
+                    key: "posts",
+                    label: P.tabPosts,
+                    count: posts.length,
+                    // A few here; "See all posts" opens the endless timeline (/u/<name>/posts).
+                    body: posts.length ? (
+                      <div className="-mx-4 flex flex-col gap-2 sm:mx-0 sm:gap-3">
+                        {postItems.slice(0, 3)}
+                        {posts.length > 3 && (
+                          <Link href={`${profileHref(locale, p)}/posts`} className="mx-4 inline-flex h-10 items-center justify-center rounded-xl bg-muted text-sm font-semibold hover:bg-foreground/10 sm:mx-0">
+                            {P.allPosts}
+                          </Link>
+                        )}
+                      </div>
+                    ) : (
+                      <p className="text-sm text-muted-foreground">{self ? t.feed.noPostsSelf : t.feed.noPosts}</p>
+                    ),
+                  },
                   { key: "articles", label: P.tabArticles, count: articles.length, body: <BlogFeed stateKey={`profile-${p.id}-${locale}`} author={p.id} locale={locale} initial={articles.slice(0, 10).map((a) => toFeedPost(a, locale))} initialMore={articles.length > 10} topics={[]} {...feedLabels(t)} loginHref={loginHref} signupHref={href(locale, "/signup")} /> },
                   { key: "comments", label: P.tabComments, count: comments.length, body: <div><ShowMore items={commentItems} n={3} more={P.showAll} less={P.showLess} /></div> },
                 ]}

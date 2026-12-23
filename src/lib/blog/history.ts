@@ -9,7 +9,7 @@ import type { RankSignals } from "./rank";
 const KEY = "nd.feed.v1";
 const CAP = 300;
 
-type Store = Required<RankSignals>;
+type Store = Required<Omit<RankSignals, "me" | "following" | "groups">>;
 
 const empty = (): Store => ({ read: {}, seen: {}, hidden: [], cats: {}, authors: {}, less: {} });
 
