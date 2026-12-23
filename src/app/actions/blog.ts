@@ -45,6 +45,30 @@ async function authorLocale(userId: string): Promise<"bn" | "en"> {
 
 
 /** Applications to write for the blog are closed: the team writes it; members post in the feed. */
+/**
+ * What the blog's "Write" popup needs: whether this member may write (the team and members an
+ * admin made writers), the blog's topics, and whether their posts go out without review.
+ * Staff who must confirm a sign-in code are sent to the page, which asks for it.
+ */
+export async function writeAccess(lang: "bn" | "en"): Promise<{ state: "guest" | "closed" | "code" | "ok"; categories?: { id: string; name: string }[]; canPublish?: boolean }> {
+  const { getSessionUser } = await import("@/lib/auth/session");
+  const { pick } = await import("@/lib/i18n/config");
+  const { publishesDirectly } = await import("@/lib/blog/rules");
+  const user = await getSessionUser().catch(() => null);
+  if (!user) return { state: "guest" };
+  if (user.needsCode && roleAtLeast(user.actualRole, "editor")) return { state: "code" };
+  const writer = { id: user.id, role: user.role, writerSince: (await getWriter(user.id))?.writerSince ?? null };
+  if (!canWrite(writer)) return { state: "closed" };
+  const blog = await blogSection();
+  if (!blog) return { state: "closed" };
+  const byId = new Map(blog.categories.map((c) => [c.id, c]));
+  const categories = blog.categories.map((c) => {
+    const parent = c.parentId ? byId.get(c.parentId) : null;
+    return { id: c.id, name: parent ? `${pick(parent, "name", lang)} › ${pick(c, "name", lang)}` : pick(c, "name", lang) };
+  });
+  return { state: "ok", categories, canPublish: publishesDirectly(writer) };
+}
+
 export async function applyToWrite(_p: ActionState, _form: FormData): Promise<ActionState> {
   void _p;
   void _form;

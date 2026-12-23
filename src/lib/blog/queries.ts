@@ -50,6 +50,11 @@ export async function myPosts(userId: string) {
       updatedAt: articles.updatedAt,
       views: articles.views,
       categorySlug: categories.slug,
+      categoryBn: categories.nameBn,
+      categoryEn: categories.nameEn,
+      coverKey: articles.coverKey,
+      excerpt: articles.excerpt,
+      readingMinutes: articles.readingMinutes,
     })
     .from(articles)
     .innerJoin(sections, eq(sections.id, articles.sectionId))

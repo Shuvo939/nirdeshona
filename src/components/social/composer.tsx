@@ -6,7 +6,7 @@ import { getDict } from "@/lib/i18n/dict";
 export function CommunityComposer({ locale }: { locale: Locale }) {
   const t = getDict(locale);
   const F = t.feed;
-  return <PostComposer locale={locale} L={{ composer: F.composer, post: F.post, posted: F.posted, createPost: F.createPost, close: F.close, anon: t.groups.anon, ask: t.social.ask, groupPost: t.social.groupPost, failed: t.qa.failed }} />;
+  return <PostComposer locale={locale} L={{ composer: F.composer, post: F.post, posted: F.posted, createPost: F.createPost, close: F.close, anon: t.groups.anon, ask: t.social.ask, groupPost: t.social.groupPost, failed: t.qa.failed, ...F.where }} />;
 }
 
 /** Short community rules for the right rail. */

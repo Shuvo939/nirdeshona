@@ -24,6 +24,7 @@ import { threadCardLabels } from "@/lib/feed/labels";
 import { mixedByIds, mixedOrder } from "@/lib/feed/mixed";
 import { feedLabels } from "./feed-labels";
 import { postHref } from "@/components/blog/feed-post";
+import { WriteLauncher } from "./write-launcher";
 import { BlogPageHeader } from "@/components/blog/blog-page-header";
 
 type Category = { id: string; slug: string; nameBn: string; nameEn: string };
@@ -98,8 +99,7 @@ export async function BlogHome({
         name={BP.name}
         lead={BP.lead}
         stats={[BP.posts.replace("{n}", n(totalPosts)), BP.topics.replace("{n}", n(categories.length)), ...(writers.length ? [BP.writers.replace("{n}", n(writers.length))] : [])]}
-        writeHref={href(locale, "/write")}
-        writeLabel={BP.write}
+        write={(cls) => <WriteLauncher lang={locale} label={BP.write} B={t.blog} closed={{ title: t.feed.blogClosedTitle, text: t.feed.blogClosedText, toFeed: t.feed.toFeed }} className={cls} />}
         shareLabel={BP.share}
         copiedLabel={BP.copied}
         url={href(locale, "/blog")}

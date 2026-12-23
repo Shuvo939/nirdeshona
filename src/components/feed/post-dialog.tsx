@@ -28,6 +28,8 @@ export function PostDialog({
   locale,
   L,
   context,
+  top,
+  valid = true,
 }: {
   open: boolean;
   onClose: () => void;
@@ -41,9 +43,13 @@ export function PostDialog({
   L: PostDialogLabels;
   /** Where it goes, under the name (a group's name). */
   context?: string;
+  /** Above the editor: the feed composer's "where to post" choice (and a question's title). */
+  top?: React.ReactNode;
+  /** More that must be filled in before Post works (a question's title). */
+  valid?: boolean;
 }) {
   const { user } = useAccount();
-  const ready = !busy && body.trim().length >= 2;
+  const ready = !busy && valid && (body.trim().length >= 2 || (!!top && valid));
   const box = useRef<HTMLDivElement>(null);
   // Straight into writing, as on Facebook: the cursor waits in the editor when the layer opens.
   useEffect(() => {
@@ -79,6 +85,7 @@ export function PostDialog({
           {context && <p className="truncate text-xs text-muted-foreground">{context}</p>}
         </div>
       </div>
+      {top}
       <div ref={box}>
         <LiveField post value={body} onChange={(v) => setBody(v.slice(0, 8000))} lang={locale === "en" ? "en" : "bn"} rows={8} images={false} placeholder={L.placeholder} className="min-w-0" />
       </div>

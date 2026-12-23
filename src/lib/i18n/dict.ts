@@ -773,7 +773,7 @@ const bn = {
     scopes: { comment_reply: "মন্তব্যের উত্তরের ই-মেইল", result_ready: "ফলাফলের ই-মেইল", message: "বার্তার ই-মেইল", system: "সাইটের খবরের ই-মেইল", digest: "সারসংক্ষেপ ই-মেইল", reminders: "পড়ার রিমাইন্ডার", all: "সব ই-মেইল (জরুরি ছাড়া)" },
   },
   feed: {
-    composer: "কী ভাবছেন? সবার সাথে শেয়ার করুন…", post: "পোস্ট করুন", posted: "পোস্ট হয়েছে", createPost: "পোস্ট তৈরি করুন", close: "বন্ধ করুন", postOf: "{name}-এর পোস্ট", aPost: "পোস্ট",
+    composer: "কী ভাবছেন? সবার সাথে শেয়ার করুন…", where: { where: "কোথায় পোস্ট করবেন", toFeed: "ফিডে", toQa: "প্রশ্নোত্তরে", titlePh: "আপনার প্রশ্নটি এক লাইনে লিখুন", questionPh: "বিস্তারিত লিখুন (ঐচ্ছিক) — কী জানেন, কোথায় আটকেছেন…", noGroups: "আপনি এখনো কোনো গ্রুপে নেই", findGroups: "গ্রুপে যোগ দিন" }, post: "পোস্ট করুন", posted: "পোস্ট হয়েছে", createPost: "পোস্ট তৈরি করুন", close: "বন্ধ করুন", postOf: "{name}-এর পোস্ট", aPost: "পোস্ট",
     like: "লাইক", comments: "মন্তব্য", answers: "উত্তর", answer: "উত্তর দিন", question: "প্রশ্ন", solved: "সমাধান হয়েছে",
     anonymous: "নাম গোপন", seeMore: "আরও পড়ুন", likeOwn: "নিজের প্রশ্নে প্রতিক্রিয়া দেওয়া যায় না।",
     blogClosedTitle: "ব্লগে লেখে নির্দেশনা টিম",
@@ -4417,7 +4417,7 @@ const en: Dict = {
     scopes: { comment_reply: "reply e-mails", result_ready: "result e-mails", message: "message e-mails", system: "site news e-mails", digest: "summary e-mails", reminders: "study reminders", all: "all e-mail (except urgent)" },
   },
   feed: {
-    composer: "What's on your mind? Share it with everyone…", post: "Post", posted: "Posted", createPost: "Create post", close: "Close", postOf: "{name}'s post", aPost: "Post",
+    composer: "What's on your mind? Share it with everyone…", where: { where: "Where to post", toFeed: "Feed", toQa: "Q&A", titlePh: "Write your question in one line", questionPh: "Add details (optional) — what you know, where you're stuck…", noGroups: "You're not in any group yet", findGroups: "Join a group" }, post: "Post", posted: "Posted", createPost: "Create post", close: "Close", postOf: "{name}'s post", aPost: "Post",
     like: "Like", comments: "Comments", answers: "Answers", answer: "Answer", question: "Question", solved: "Solved",
     anonymous: "Anonymous", seeMore: "Read more", likeOwn: "You can't react to your own question.",
     blogClosedTitle: "The blog is written by the Nirdeshona team",

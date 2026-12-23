@@ -88,6 +88,17 @@ export async function askQuestion(input: z.input<typeof Ask>, locale: string): P
   return r.ok ? { ok: true, id: r.id } : err(r.error, locale);
 }
 
+/** The member's groups for the feed composer's "where to post" choice, in their own order. */
+export async function composerGroups(locale: string): Promise<{ id: string; name: string }[]> {
+  const u = await me();
+  if (!u) return [];
+  const { myGroups } = await import("@/lib/forum/groups");
+  const { personalGroups } = await import("@/lib/feed/learn");
+  const rows = await myGroups(u.id).catch(() => []);
+  const ordered = await personalGroups(u.id, rows.map((r) => ({ ...r, memberCount: 0, postCount: 0, joined: true }))).catch(() => rows);
+  return ordered.map((g) => ({ id: g.id, name: locale === "en" ? g.nameEn : g.nameBn }));
+}
+
 const Post = z.object({ groupId: z.uuid().nullish(), body: z.string().trim().min(2).max(BODY_MAX), anonymous: z.boolean().default(false) });
 
 export async function createGroupPost(input: z.input<typeof Post>, locale: string): Promise<Result> {
