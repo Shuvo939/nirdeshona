@@ -8,7 +8,16 @@ import { cn } from "@/lib/utils";
 export function ProfileTabs({
   tabs,
   feed = false,
+  initial,
+  param,
+  sticky = false,
 }: {
+  /** The tab to open first (e.g. from ?tab= in the address). */
+  initial?: string;
+  /** Keep the chosen tab in the address under this name, so "back" to this page reopens it. */
+  param?: string;
+  /** Feed look: the tab row stays under the phone top bar while scrolling. */
+  sticky?: boolean;
   /** `always`: shown even when empty (e.g. About). */
   tabs: { key: string; label: string; count: number; body: ReactNode; always?: boolean }[];
   /** Facebook profile look: the tabs as an underlined row in their own white card, the panel on the page canvas (post cards like the feed). */
@@ -16,19 +25,27 @@ export function ProfileTabs({
 }) {
   const shown = tabs.filter((t) => t.count > 0 || t.always);
   const list = shown.length ? shown : tabs.slice(0, 1);
-  const [on, setOn] = useState(list[0]?.key);
+  const [on, setOn] = useState(list.some((t) => t.key === initial) ? initial : list[0]?.key);
   const cur = list.find((t) => t.key === on) ?? list[0];
+  const pick = (key: string) => {
+    setOn(key);
+    if (!param) return;
+    const u = new URL(window.location.href);
+    if (key === list[0]?.key) u.searchParams.delete(param);
+    else u.searchParams.set(param, key);
+    window.history.replaceState(window.history.state, "", u);
+  };
   if (feed)
     return (
       <div className="flex flex-col gap-2 sm:gap-3">
-        <div role="tablist" className="no-scrollbar flex overflow-x-auto bg-card px-2 shadow-soft sm:rounded-2xl">
+        <div role="tablist" className={cn("no-scrollbar flex overflow-x-auto bg-card px-2 shadow-soft sm:rounded-2xl", sticky && "max-sm:sticky max-sm:top-14 max-sm:z-30 max-sm:border-b max-sm:border-border max-sm:shadow-none")}>
           {list.map((t) => (
             <button
               key={t.key}
               type="button"
               role="tab"
               aria-selected={t.key === cur?.key}
-              onClick={() => setOn(t.key)}
+              onClick={() => pick(t.key)}
               className={cn("relative shrink-0 px-4 py-3.5 text-[15px] font-semibold transition", t.key === cur?.key ? "text-foreground" : "text-muted-foreground hover:text-foreground")}
             >
               {t.label}
@@ -36,7 +53,11 @@ export function ProfileTabs({
             </button>
           ))}
         </div>
-        <div role="tabpanel">{cur?.body}</div>
+        {list.map((t) => (
+          <div key={t.key} role="tabpanel" hidden={t.key !== cur?.key}>
+            {t.body}
+          </div>
+        ))}
       </div>
     );
   return (
@@ -49,7 +70,7 @@ export function ProfileTabs({
               type="button"
               role="tab"
               aria-selected={t.key === cur?.key}
-              onClick={() => setOn(t.key)}
+              onClick={() => pick(t.key)}
               className={cn(
                 "inline-flex h-9 shrink-0 items-center rounded-full border px-4 text-sm font-semibold transition",
                 t.key === cur?.key ? "border-transparent bg-foreground text-background" : "border-border text-foreground/80 hover:bg-muted",

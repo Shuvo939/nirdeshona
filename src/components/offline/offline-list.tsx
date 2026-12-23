@@ -1,5 +1,7 @@
 "use client";
 
+import { useConfirm } from "@/components/ui/confirm";
+import { DELETE_UI } from "@/lib/i18n/delete-strings";
 import { CloudOff, Trash2, WifiOff } from "lucide-react";
 import { useEffect, useState } from "react";
 
@@ -9,6 +11,8 @@ export type OfflineListLabels = { listTitle: string; listText: string; empty: st
 
 /** Pages this device keeps for offline reading (they live in the browser, not on the server). */
 export function OfflineList({ labels, locale }: { labels: OfflineListLabels; locale: string }) {
+  const [confirm, dialog] = useConfirm((locale === "en" ? "en" : "bn"));
+  const D = DELETE_UI[(locale === "en" ? "en" : "bn") === "en" ? "en" : "bn"];
   const [pages, setPages] = useState<OfflinePage[] | null>(null);
   useEffect(() => {
     if (!offlineSupported()) return;
@@ -40,6 +44,7 @@ export function OfflineList({ labels, locale }: { labels: OfflineListLabels; loc
                 aria-label={`${labels.remove}: ${p.title}`}
                 title={labels.remove}
                 onClick={async () => {
+                  if (!(await confirm({ title: D.offlineTitle, text: D.offlineText, confirmLabel: D.delete }))) return;
                   await removeOffline(p.path);
                   setPages(await listOffline());
                 }}
@@ -51,6 +56,7 @@ export function OfflineList({ labels, locale }: { labels: OfflineListLabels; loc
           ))}
         </ul>
       )}
+      {dialog}
     </section>
   );
 }

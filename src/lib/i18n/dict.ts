@@ -1043,6 +1043,8 @@ const bn = {
   account: {
     photo: "ছবি",
     jump: { profile: "প্রোফাইল", about: "পরিচয়", devices: "ডিভাইস", password: "পাসওয়ার্ড", guardian: "অভিভাবক", data: "তথ্য" },
+    tabs: { security: "নিরাপত্তা", password: "পাসওয়ার্ড", interests: "আগ্রহ", guardian: "অভিভাবক", alerts: "নোটিফিকেশন", privacy: "গোপনীয়তা", data: "তথ্য ও অ্যাকাউন্ট" },
+    alertsLead: "কোন খবর কোথায় পাবেন — সাইটে, ফোনে বা ই-মেইলে।", alertsOpen: "নোটিফিকেশন সেটিংস খুলুন", privacyLead: "কে আপনাকে বার্তা পাঠাতে পারবে আর কাকে ব্লক করেছেন।", privacyOpen: "বার্তার সেটিংস খুলুন", editProfileCard: "নাম, ছবি, কভার আর পরিচিতি এখন প্রোফাইল পেজে বদলান।", editProfileOpen: "প্রোফাইল সম্পাদনা",
     security: {
       title: "নিরাপত্তা ও ডিভাইস",
       text: "যেসব ডিভাইসে আপনার অ্যাকাউন্টে লগইন করা আছে। অচেনা কিছু দেখলে লগআউট করে পাসওয়ার্ড বদলান।",
@@ -3365,7 +3367,7 @@ const bn = {
       errors: { invalid: "সব ঘর ঠিকমতো পূরণ করুন।", order: "শেষের মাস শুরুর আগে হতে পারে না।", limit: "সর্বোচ্চ ২০টি অভিজ্ঞতা রাখা যায়।", login: "আবার লগইন করুন।", screen: "এই লেখাটি রাখা গেল না।" },
       saved: "সেভ হয়েছে", deleted: "মুছে ফেলা হয়েছে",
     },
-    education: "শিক্ষা", achievements: "অর্জন ও ব্যাজ", glance: "এক নজরে", morePeople: "আরও মানুষ", morePeopleText: "একই প্রতিষ্ঠান বা শ্রেণির সক্রিয় সদস্যরা", showAll: "সব দেখুন", showLess: "কম দেখুন", allPosts: "সব পোস্ট দেখুন", allPostsSeen: "এখানেই সব পোস্ট শেষ", viewCert: "সার্টিফিকেট দেখুন", certId: "সার্টিফিকেট আইডি", issuedOn: "প্রদান", moreActions: "আরও", tabPosts: "পোস্ট", tabArticles: "লেখা", tabComments: "মন্তব্য", addAbout: "নিজের সম্পর্কে কয়েক লাইন লিখুন", addEducation: "প্রতিষ্ঠান আর শ্রেণি যোগ করুন",
+    education: "শিক্ষা", achievements: "অর্জন ও ব্যাজ", glance: "এক নজরে", morePeople: "আরও মানুষ", morePeopleText: "একই প্রতিষ্ঠান বা শ্রেণির সক্রিয় সদস্যরা", showAll: "সব দেখুন", showLess: "কম দেখুন", photo: { view: "ছবি দেখুন", upload: "ছবি যোগ করুন", change: "ছবি বদলান", remove: "ছবি সরান", removeTitle: "প্রোফাইল ছবি সরাবেন?", removeText: "ছবিটি প্রোফাইল থেকে সরে যাবে। পরে আবার নতুন ছবি দিতে পারবেন।", busy: "আপলোড হচ্ছে…", failed: "আপলোড হলো না, আবার চেষ্টা করুন।", close: "বন্ধ" }, coverMenu: { view: "কভার দেখুন", upload: "কভার যোগ করুন", change: "কভার বদলান", remove: "কভার সরান", removeTitle: "কভার ছবি সরাবেন?", removeText: "কভারটি প্রোফাইল থেকে সরে যাবে। পরে আবার নতুন কভার দিতে পারবেন।", busy: "আপলোড হচ্ছে…", failed: "আপলোড হলো না, আবার চেষ্টা করুন।", close: "বন্ধ" }, editTitle: "প্রোফাইল সম্পাদনা", editLead: "নাম, ইউজারনেম, পরিচিতি, প্রতিষ্ঠান আর অভিজ্ঞতা — প্রোফাইলে যা দেখাবে।", tabPhotos: "ছবি", tabAbout: "পরিচিতি", details: "বিস্তারিত", joinedOn: "{date}", joinedHere: "নির্দেশনায় যোগ দিয়েছেন", back: "ফিরে যান", followersLine: "{n} জন অনুসরণ করছেন", viewCert: "সার্টিফিকেট দেখুন", certId: "সার্টিফিকেট আইডি", issuedOn: "প্রদান", moreActions: "আরও", tabPosts: "পোস্ট", tabArticles: "লেখা", tabComments: "মন্তব্য", addAbout: "নিজের সম্পর্কে কয়েক লাইন লিখুন", addEducation: "প্রতিষ্ঠান আর শ্রেণি যোগ করুন",
     about: "পরিচিতি",
     noBio: "এখনো পরিচিতি লেখা হয়নি।",
     institution: "প্রতিষ্ঠান",
@@ -4679,6 +4681,8 @@ const en: Dict = {
   account: {
     photo: "Photo",
     jump: { profile: "Profile", about: "About you", devices: "Devices", password: "Password", guardian: "Guardian", data: "Your data" },
+    tabs: { security: "Security", password: "Password", interests: "Interests", guardian: "Guardian", alerts: "Notifications", privacy: "Privacy", data: "Data and account" },
+    alertsLead: "Which news reaches you where — on the site, your phone or e-mail.", alertsOpen: "Open notification settings", privacyLead: "Who can message you and who you have blocked.", privacyOpen: "Open message settings", editProfileCard: "Name, photo, cover and about are now edited on your profile.", editProfileOpen: "Edit profile",
     security: {
       title: "Security & devices",
       text: "Devices signed in to your account. If you see one you don't recognise, sign it out and change your password.",
@@ -7000,7 +7004,7 @@ const en: Dict = {
       errors: { invalid: "Please fill in every field properly.", order: "The end can't be before the start.", limit: "You can keep up to 20.", login: "Please log in again.", screen: "That text can't be kept." },
       saved: "Saved", deleted: "Deleted",
     },
-    education: "Education", achievements: "Achievements and badges", glance: "At a glance", morePeople: "More people", morePeopleText: "Active members from the same school or class", showAll: "Show all", showLess: "Show less", allPosts: "See all posts", allPostsSeen: "That's every post", viewCert: "Show certificate", certId: "Certificate ID", issuedOn: "Issued", moreActions: "More", tabPosts: "Posts", tabArticles: "Writing", tabComments: "Comments", addAbout: "Write a few lines about yourself", addEducation: "Add your school and class",
+    education: "Education", achievements: "Achievements and badges", glance: "At a glance", morePeople: "More people", morePeopleText: "Active members from the same school or class", showAll: "Show all", showLess: "Show less", photo: { view: "See photo", upload: "Add a photo", change: "Change photo", remove: "Remove photo", removeTitle: "Remove your profile photo?", removeText: "The photo comes off your profile. You can add a new one any time.", busy: "Uploading…", failed: "Upload failed, please try again.", close: "Close" }, coverMenu: { view: "See cover", upload: "Add a cover", change: "Change cover", remove: "Remove cover", removeTitle: "Remove your cover picture?", removeText: "The cover comes off your profile. You can add a new one any time.", busy: "Uploading…", failed: "Upload failed, please try again.", close: "Close" }, editTitle: "Edit profile", editLead: "Name, username, about, school and experience — what your profile shows.", tabPhotos: "Photos", tabAbout: "About", details: "Details", joinedOn: "{date}", joinedHere: "Joined Nirdeshona", back: "Back", followersLine: "Followed by {n} people", viewCert: "Show certificate", certId: "Certificate ID", issuedOn: "Issued", moreActions: "More", tabPosts: "Posts", tabArticles: "Writing", tabComments: "Comments", addAbout: "Write a few lines about yourself", addEducation: "Add your school and class",
     about: "About",
     noBio: "No bio yet.",
     institution: "Institution",

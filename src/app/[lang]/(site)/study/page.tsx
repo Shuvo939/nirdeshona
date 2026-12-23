@@ -76,15 +76,19 @@ export default async function StudyHub({ params }: PageProps<"/[lang]/study">) {
           <h2 id="study-start" className="px-1 text-base font-semibold">
             {H.start}
           </h2>
-          <ul className="mt-3 grid grid-cols-2 gap-2 sm:gap-3 lg:grid-cols-4">
+          {/* One line each, like the "More practice" list (two columns on computers). */}
+          <ul className="mt-2 grid lg:grid-cols-2 lg:gap-x-3">
             {starts.map((x) => (
               <li key={x.href}>
-                <Link href={href(lang, x.href)} className="flex h-full flex-col gap-2 rounded-2xl bg-muted/60 p-3 transition hover:bg-muted sm:p-4">
-                  <span className="grid size-10 place-items-center rounded-xl bg-card shadow-soft">
-                    <x.icon className="size-5" />
+                <Link href={href(lang, x.href)} className="flex items-center gap-3 rounded-2xl p-3 hover:bg-muted">
+                  <span className="grid size-10 shrink-0 place-items-center rounded-2xl bg-muted">
+                    <x.icon className="size-4" />
                   </span>
-                  <span className="text-[15px] font-semibold leading-snug">{x.title}</span>
-                  <span className="line-clamp-2 text-xs leading-snug text-muted-foreground">{x.text}</span>
+                  <span className="min-w-0 flex-1">
+                    <span className="block text-sm font-semibold">{x.title}</span>
+                    <span className="block truncate text-xs text-muted-foreground">{x.text}</span>
+                  </span>
+                  <ArrowRight className="size-4 shrink-0 text-muted-foreground" />
                 </Link>
               </li>
             ))}

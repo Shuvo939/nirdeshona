@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowLeft, Ban, CheckCheck, MoreHorizontal, Search, Settings, Trash2 } from "lucide-react";
+import { ArrowLeft, Ban, CheckCheck, MoreVertical, Search, Settings, Trash2 } from "lucide-react";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 
@@ -233,7 +233,7 @@ export function ChatList({
         )}
         {shown.map((c) => {
           const isTyping = !!typing[c.id];
-          const rowClass = cn("flex w-full items-center gap-3 rounded-2xl px-2.5 py-2.5 text-left transition hover:bg-muted", open === c.id && "bg-muted");
+          const rowClass = cn("flex min-w-0 flex-1 items-center gap-3 rounded-2xl px-2.5 py-2.5 text-left transition hover:bg-muted", open === c.id && "bg-muted");
           const inner = (
             <>
                 <UserAvatar name={c.name} image={c.image} className="size-12 text-base" />
@@ -252,7 +252,7 @@ export function ChatList({
             </>
           );
           return (
-            <li key={c.id} className="group relative">
+            <li key={c.id} className="group relative flex items-center gap-0.5">
               {onOpen ? (
                 <button
                   type="button"
@@ -275,9 +275,9 @@ export function ChatList({
                 onClick={() => setMenu((m) => (m === c.id ? null : c.id))}
                 aria-label={L.chatMenu}
                 aria-expanded={menu === c.id}
-                className={cn("absolute right-2 top-1/2 grid size-8 -translate-y-1/2 place-items-center rounded-full border border-border bg-card shadow-soft transition", menu === c.id ? "opacity-100" : "opacity-0 group-hover:opacity-100 focus:opacity-100 max-md:opacity-100 max-md:border-0 max-md:bg-transparent max-md:shadow-none")}
+                className={cn("grid h-10 w-7 shrink-0 place-items-center rounded-full text-muted-foreground transition hover:text-foreground", menu === c.id && "text-foreground")}
               >
-                <MoreHorizontal className="size-4" />
+                <MoreVertical className="size-5" />
               </button>
               {menu === c.id && (
                 <div role="menu" className="animate-menu-in absolute right-2 top-full z-20 -mt-2 w-48 overflow-hidden rounded-2xl border border-border bg-card p-1 shadow-float">

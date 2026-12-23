@@ -29,7 +29,7 @@ export async function DashHeader({ locale }: { locale: Locale }) {
         {t.ui.skip}
       </a>
       <NavProgress />
-      <header className="sticky top-0 z-40 border-b border-border bg-background/90 backdrop-blur-md print:hidden supports-[backdrop-filter]:bg-background/80">
+      <header data-site-header className="sticky top-0 z-40 border-b border-border bg-background/90 backdrop-blur-md print:hidden supports-[backdrop-filter]:bg-background/80">
         <div className="mx-auto flex h-16 max-w-7xl items-center gap-2 px-3 sm:px-4 lg:h-[4.5rem]">
           {/* The site menu on the left, as on every other page. */}
           <div className="lg:hidden">

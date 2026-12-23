@@ -7,7 +7,7 @@ import { toast } from "@/components/community/toast";
 import { openReport } from "@/components/report/report-dialog";
 
 /** The ⋯ beside Follow and Message: share the profile, report it. */
-export function ProfileMore({ userId, name, labels, canReport, signedIn }: { userId: string; name: string; labels: { more: string; share: string; report: string; copied: string }; canReport: boolean; signedIn: boolean }) {
+export function ProfileMore({ userId, name, labels, canReport, signedIn, plain }: { plain?: boolean; userId: string; name: string; labels: { more: string; share: string; report: string; copied: string }; canReport: boolean; signedIn: boolean }) {
   const [open, setOpen] = useState(false);
   const box = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -24,7 +24,7 @@ export function ProfileMore({ userId, name, labels, canReport, signedIn }: { use
   const item = "flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-[15px] font-medium hover:bg-muted";
   return (
     <div ref={box} className="relative">
-      <button type="button" aria-label={labels.more} aria-expanded={open} onClick={() => setOpen((v) => !v)} className="grid size-11 place-items-center rounded-full border border-foreground/70 bg-card transition hover:bg-muted">
+      <button type="button" aria-label={labels.more} aria-expanded={open} onClick={() => setOpen((v) => !v)} className={plain ? "grid size-10 place-items-center rounded-full transition hover:bg-muted active:scale-95" : "grid size-11 place-items-center rounded-full border border-foreground/70 bg-card transition hover:bg-muted"}>
         <MoreHorizontal className="size-5" />
       </button>
       {open && (

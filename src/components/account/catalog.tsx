@@ -31,8 +31,8 @@ const starts = (...xs: string[]) => (p: string) => xs.some((x) => p === x || p.s
 
 export const TAB_DEST: Record<TabKey, Dest> = {
   // The study hub gathers exams, courses, practice, revision and the study tools.
-  study: { to: "/study", icon: BookOpenText, match: starts("/study", "/exams", "/courses", "/documents", "/syllabus") },
-  blog: { to: "/blog", icon: Newspaper, match: starts("/blog") },
+  study: { to: "/study", icon: BookOpenText, match: starts("/study", "/exams", "/courses", "/documents", "/syllabus", "/circulars", "/leaderboard", "/dashboard/results", "/dashboard/courses", "/dashboard/review", "/dashboard/saved", "/dashboard/notes", "/dashboard/certificates") },
+  blog: { to: "/blog", icon: Newspaper, match: starts("/blog", "/write") },
   exams: { to: "/exams", icon: ClipboardCheck, match: (p) => p.startsWith("/exams") && !p.startsWith("/exams/practice") },
   review: { to: "/dashboard/review", icon: Repeat, match: starts("/dashboard/review", "/study") },
   feed: { to: "/community", icon: CommunityIcon, match: starts("/community") },
