@@ -1181,3 +1181,15 @@ html[data-focus="exam"] footer.dark {
     radial-gradient(color-mix(in oklab, var(--foreground) 11%, transparent) 1px, transparent 1.6px) 0 0 / 18px 18px,
     linear-gradient(135deg, color-mix(in oklab, var(--foreground) 5%, var(--card)), color-mix(in oklab, var(--foreground) 15%, var(--card)));
 }
+
+/* A tapped link is opening (components/layout/nav-progress.tsx): the link dims at once; after a
+   moment a thin moving line at the very top. Hidden for back/forward and quick pages. */
+a[data-going] { opacity: 0.55; transition: opacity 120ms; }
+.nd-going-bar { position: fixed; inset: 0 0 auto 0; height: 2px; z-index: 90; pointer-events: none; overflow: hidden; opacity: 0; transition: opacity 150ms; }
+html.nd-going .nd-going-bar { opacity: 1; }
+.nd-going-bar::before { content: ""; position: absolute; inset: 0; width: 35%; background: var(--foreground); border-radius: 2px; animation: nd-going 1s ease-in-out infinite; }
+@keyframes nd-going { from { transform: translateX(-100%); } to { transform: translateX(300%); } }
+@media (prefers-reduced-motion: reduce) { .nd-going-bar::before { animation: none; width: 100%; opacity: 0.5; } }
+
+/* A tab whose feed carries the community's tab row itself (the Q&A feed): no second row in the header. */
+body:has([data-feed^="community-qa"]) [data-header-subnav] { display: none; }

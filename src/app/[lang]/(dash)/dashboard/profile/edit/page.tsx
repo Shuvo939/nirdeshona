@@ -39,7 +39,7 @@ export default async function EditProfilePage({ params }: PageProps<"/[lang]/das
             {/* eslint-disable-next-line @next/next/no-img-element */}
             {cover && <img src={cover} alt="" className="size-full object-cover" />}
             <div className="absolute bottom-3 right-3">
-              <CoverMenu url={cover} locale={lang} L={P.coverMenu} />
+              <CoverMenu url={cover} locale={lang} L={P.coverMenu} editor={t.imageEditor} />
             </div>
           </div>
           <div className="-mt-12 px-5 pb-5">

@@ -430,7 +430,7 @@ export default async function PublicProfilePage({ params, searchParams }: PagePr
               </div>
               {self && (
                 <div className="absolute bottom-3 right-3">
-                  <CoverMenu url={cover} locale={locale} L={P.coverMenu} />
+                  <CoverMenu url={cover} locale={locale} L={P.coverMenu} editor={t.imageEditor} />
                 </div>
               )}
             </div>

@@ -1,6 +1,7 @@
 "use client";
 
-import { Bookmark, EyeOff, Flag, Link2, MessageCircle, MoreHorizontal, Share2, ThumbsDown, ThumbsUp, Trash2, X } from "lucide-react";
+import { muteWriter } from "./feed-settings";
+import { Bookmark, EyeOff, Flag, Link2, MessageCircle, MoreHorizontal, Share2, ThumbsDown, ThumbsUp, Trash2, X, UserX } from "lucide-react";
 import { useEffect, useRef, useState, type ComponentProps } from "react";
 import { createPortal } from "react-dom";
 
@@ -83,6 +84,8 @@ export type FeedCardLabels = {
   photos: string;
   /** "Nirdeshona blog": blog posts lead with the blog, like a page's posts. */
   blog: string;
+  /** "Don't show posts from this writer" (feed settings). */
+  mute?: string;
 };
 
 export type CommunityLabels = PostReactionLabels &
@@ -205,6 +208,11 @@ function CardMenu({
             <button type="button" role="menuitem" onClick={() => (setPos(null), onHide(false))} className={item}>
               <EyeOff className="size-[18px]" /> {labels.hide}
             </button>
+            {labels.mute && p.author && (
+              <button type="button" role="menuitem" onClick={() => (setPos(null), muteWriter(p.author!.id, p.author!.name))} className={item}>
+                <UserX className="size-[18px]" /> {labels.mute}
+              </button>
+            )}
             <Link href={report} role="menuitem" onClick={() => setPos(null)} className={item}>
               <Flag className="size-[18px]" /> {labels.report}
             </Link>

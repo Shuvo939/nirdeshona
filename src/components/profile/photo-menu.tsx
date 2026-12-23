@@ -121,14 +121,16 @@ export function AvatarMenu({ children, url, locale, L, editor, className }: { ch
 }
 
 /** Your own cover: the camera button on it opens the same options. */
-export function CoverMenu({ url, locale, L, className }: { url: string | null; locale: Locale; L: PhotoMenuLabels; className?: string }) {
+export function CoverMenu({ url, locale, L, editor, className }: { url: string | null; locale: Locale; L: PhotoMenuLabels; editor: Dict["imageEditor"]; className?: string }) {
   const input = useRef<HTMLInputElement>(null);
+  const [picked, setPicked] = useState<File | null>(null);
+  const closeEditor = useCallback(() => setPicked(null), []);
   const s = useSheet({ kind: "cover", url, locale, L, onPick: () => input.current?.click() });
   const pick = (file: File | undefined) =>
     file &&
     s.start(async () => {
       try {
-        const up = await uploadFile(file, "covers", { maxSide: 1600 });
+        const up = await uploadFile(file, "covers", { maxSide: 1800 });
         const r = await setCover(up.id);
         if (r?.error) throw new Error(r.error);
         s.setCurrent(up.url);
@@ -145,8 +147,10 @@ export function CoverMenu({ url, locale, L, className }: { url: string | null; l
       <input ref={input} type="file" accept="image/jpeg,image/png,image/webp" hidden onChange={(e) => {
         const f = e.target.files?.[0];
         e.target.value = "";
-        pick(f);
+        // The same editor as the profile photo, cropped wide (3:1) for the cover.
+        if (f) setPicked(f);
       }} />
+      <ImageEditor file={picked} onCancel={closeEditor} onSave={(f) => (setPicked(null), pick(f))} labels={editor} round={false} aspect={3} size={1800} />
       {s.sheet}
     </>
   );

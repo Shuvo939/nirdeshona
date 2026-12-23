@@ -4,8 +4,8 @@ import { usePathname, useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useRef } from "react";
 
 /*
- * No loading bar any more (it flashed badly on back navigation). This only notes that the
- * visitor has moved between our pages, so in-app "back" buttons know there is somewhere to go.
+ * Notes moves between our pages (for in-app "back" buttons and scroll restoring) and shows that a
+ * tapped link is opening (see going()).
  */
 // Shared by every shell's copy of this component: set on back/forward, used once by the page that opens.
 let popped = false;
@@ -30,6 +30,31 @@ function restoreAfterPop() {
   };
 }
 
+/*
+ * "It's going": a tap on a link to another page dims that link at once, and if the page takes more
+ * than a moment a thin moving line shows at the top. Never on back/forward (those are instant from
+ * the cache) and never for the same page. Plain DOM, shared by every shell.
+ */
+let goingTimer: ReturnType<typeof setTimeout> | undefined;
+let safety: ReturnType<typeof setTimeout> | undefined;
+let goingLink: HTMLElement | null = null;
+
+function going(a: HTMLElement) {
+  stopGoing();
+  goingLink = a;
+  a.dataset.going = "";
+  goingTimer = setTimeout(() => document.documentElement.classList.add("nd-going"), 160);
+  safety = setTimeout(stopGoing, 12_000);
+}
+
+function stopGoing() {
+  clearTimeout(goingTimer);
+  clearTimeout(safety);
+  document.documentElement.classList.remove("nd-going");
+  if (goingLink) delete goingLink.dataset.going;
+  goingLink = null;
+}
+
 function Bar() {
   const pathname = usePathname();
   const search = useSearchParams();
@@ -41,7 +66,10 @@ function Bar() {
       const a = (e.target as HTMLElement).closest?.("a");
       if (!a || a.target === "_blank") return;
       try {
-        if (new URL(a.href, location.href).origin !== location.origin) return;
+        const to = new URL(a.href, location.href);
+        if (to.origin !== location.origin) return;
+        const other = to.pathname !== location.pathname || to.search !== location.search;
+        if (other && !e.defaultPrevented && e.button === 0 && !e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey && !a.hasAttribute("download")) going(a);
         sessionStorage.setItem("nd.inapp", "1");
         // Where this page was scrolled to, for coming back to it (feeds load late, so the browser alone often misses).
         sessionStorage.setItem(`nd.y:${location.pathname}${location.search}`, String(Math.round(window.scrollY)));
@@ -49,6 +77,7 @@ function Bar() {
     };
     const onPop = () => {
       popped = true;
+      stopGoing();
     };
     document.addEventListener("click", onClick, true);
     window.addEventListener("popstate", onPop);
@@ -58,17 +87,21 @@ function Bar() {
     };
   }, []);
   // Back into another shell (community ↔ profile): this bar is new, so restore on mount too.
-  useEffect(() => restoreAfterPop(), []);
+  useEffect(() => {
+    stopGoing();
+    return restoreAfterPop();
+  }, []);
   useEffect(() => {
     if (last.current === url) return;
     last.current = url;
+    stopGoing();
     // Remembered for "back" buttons (a profile's top bar): there is a page of ours to go back to.
     try {
       sessionStorage.setItem("nd.inapp", "1");
     } catch {}
     return restoreAfterPop();
   }, [url]);
-  return null;
+  return <div aria-hidden className="nd-going-bar" />;
 }
 
 export function NavProgress() {

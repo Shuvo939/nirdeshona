@@ -21,7 +21,7 @@ import { href } from "@/lib/utils";
 
 import { BlogFeed } from "./feed";
 import { threadCardLabels } from "@/lib/feed/labels";
-import { FEED_KINDS, KIND_PREFIX, mixedByIds, mixedOrder } from "@/lib/feed/mixed";
+import { mixedByIds, mixedOrder } from "@/lib/feed/mixed";
 import { feedLabels } from "./feed-labels";
 import { postHref } from "@/components/blog/feed-post";
 
@@ -38,7 +38,14 @@ export async function BlogHome({
   counts,
   community = false,
   extra,
+  kind,
+  composerOverride,
+  right,
 }: {
+  /** One section of the community feed only (Q&A): the same personalised feed, just that kind. */
+  kind?: "qa" | "groups" | "posts";
+  composerOverride?: React.ReactNode;
+  right?: React.ReactNode;
   locale: Locale;
   sectionId: string;
   categories: Category[];
@@ -56,16 +63,16 @@ export async function BlogHome({
     activeWriters(sectionId, 5).catch(() => []),
     // The community home starts with the newest of everything (the same for all; likes load per reader).
     community
-      ? mixedOrder({ locale, blogSectionId: sectionId, sort: "latest", viewer: null })
+      ? mixedOrder({ locale, blogSectionId: sectionId, sort: "latest", viewer: null, kind: kind ?? null })
           .then((ids) => mixedByIds(ids.slice(0, 11), null, locale))
           .catch(() => [])
       : Promise.resolve([]),
   ]);
   const threadLabels = threadCardLabels(t);
   const n = (v: number) => formatNumber(v, locale);
-  // The community feed's chips are its tabs (members' posts, groups, tutors, Q&A, blog); the blog's are its topics.
+  // The community feed is one personalised mix (no kind chips; ⚙ tunes it); the blog's chips are its topics.
   const topics = community
-    ? FEED_KINDS.map((k) => ({ slug: KIND_PREFIX + k, name: t.feed.kinds[k] }))
+    ? []
     : categories.map((c) => ({
         slug: c.slug,
         name: pick(c, "name", locale),
@@ -78,7 +85,7 @@ export async function BlogHome({
     "flex items-center gap-3 rounded-xl px-2.5 py-2 text-[15px] font-medium transition hover:bg-foreground/[0.05]";
 
   // The blog is written by the team (in the console); members post in the community feed.
-  const composer = community ? <CommunityComposer locale={locale} /> : null;
+  const composer = composerOverride ?? (community ? <CommunityComposer locale={locale} /> : null);
 
   const popularList = (
     <ol className="flex flex-col gap-1">
@@ -185,9 +192,10 @@ export async function BlogHome({
   );
 
   return (
-    <CommunityFrame locale={locale} left={community ? undefined : topicsRail} right={rail}>
+    <CommunityFrame locale={locale} left={community ? undefined : topicsRail} right={right ?? rail}>
       <BlogFeed
-        stateKey={`${community ? "community" : "blog"}-${locale}`}
+        stateKey={`${community ? "community" : "blog"}${kind ? `-${kind}` : ""}-${locale}`}
+        fixedCat={kind ? `k:${kind}` : undefined}
         locale={locale}
         initial={community ? mixedFirst.slice(0, 10) : first.slice(0, 10).map((p) => toFeedPost(p, locale))}
         initialMore={community ? mixedFirst.length > 10 : first.length > 10}

@@ -5,6 +5,7 @@ import {
   BellOff,
   Bookmark,
   CheckCircle2,
+  Eye,
   EyeOff,
   Flag,
   GraduationCap,
@@ -150,11 +151,13 @@ export function ThreadCard({
   const link = threadHref(locale, t);
   const kind = cardKind(t);
   const n = (v: number) => v.toLocaleString(locale === "en" ? "en-US" : "bn-BD");
+  const [views, setViews] = useState(t.views);
 
   // Counted as viewed only when really read on screen (lib/attention.ts); never the author's own.
   useEffect(() => {
     if (openComments || !self.current || t.mine) return;
-    return track(self.current, { chars: Math.min(body.length, 600), onSeen: () => void queueView({ type: "thread", id: t.id }) });
+    // Like the blog's cards: a counted view shows at once (+1), the server keeps the real number.
+    return track(self.current, { chars: Math.min(body.length, 600), onSeen: () => void (queueView({ type: "thread", id: t.id }) && setViews((v) => v + 1)) });
   }, [t.id, body.length, t.mine, openComments]);
 
   const needLogin = () => {
@@ -375,7 +378,7 @@ export function ThreadCard({
   }
 
   const btn = "flex h-10 flex-1 items-center justify-center gap-1.5 rounded-xl text-[14px] font-semibold text-muted-foreground transition hover:bg-foreground/[0.05] disabled:opacity-60 sm:text-[15px]";
-  const counts = like.n > 0 || t.comments > 0 || t.answers > 0 || t.views > 0;
+  const counts = like.n > 0 || t.comments > 0 || t.answers > 0 || views > 0;
 
   return (
     <article
@@ -487,7 +490,7 @@ export function ThreadCard({
             lazy
             withSave
             onComment={() => setComments((v) => !v)}
-            views={t.views}
+            views={views}
           />
         </div>
       ) : (
@@ -518,9 +521,9 @@ export function ThreadCard({
                 </button>
               )
             )}
-            {t.views > 0 && (
-              <span>
-                {n(t.views)} {L.views}
+            {views > 0 && (
+              <span className="inline-flex items-center gap-1" title={`${n(views)} ${L.views}`}>
+                <Eye className="size-4" aria-hidden /> {n(views)}
               </span>
             )}
           </span>

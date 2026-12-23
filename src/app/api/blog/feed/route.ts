@@ -75,6 +75,17 @@ const Body = z.object({
       cats: weights.optional(),
       authors: weights.optional(),
       less: weights.optional(),
+      prefs: z
+        .object({
+          more: z.array(z.string().max(120)).max(60).optional(),
+          fewer: z.array(z.string().max(120)).max(60).optional(),
+          muted: z.array(z.string().max(64)).max(200).optional(),
+          people: z.number().min(0).max(2).optional(),
+          timing: z.enum(["new", "balanced", "popular"]).optional(),
+          skipRead: z.boolean().optional(),
+          variety: z.enum(["low", "normal", "high"]).optional(),
+        })
+        .optional(),
     })
     .default({}),
 });
@@ -121,6 +132,7 @@ export async function POST(req: Request) {
     cats: merge(s.cats, mine.cats),
     authors: merge(s.authors, mine.authors),
     less: s.less,
+    prefs: s.prefs,
   };
   const order = rankFeed(cands, signals, { now: Date.now(), seed });
   const page = await feedByIds(order.slice(offset, offset + PAGE));

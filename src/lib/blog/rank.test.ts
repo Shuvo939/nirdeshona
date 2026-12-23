@@ -71,3 +71,18 @@ describe("social ranking (Facebook-style)", () => {
     expect(rankFeed(cands, { me: "me" }, { now, seed: "x" })[0]).toBe("other");
   });
 });
+
+describe("reader's feed settings", () => {
+  const now = Date.parse("2026-12-20T00:00:00Z");
+  const base = { views: 10, reactions: 1, comments: 0, saves: 0, publishedAt: new Date(now - 86_400_000) };
+  const a = { ...base, id: "a", categorySlug: "ssc", authorId: "u1" };
+  const b = { ...base, id: "b", categorySlug: "hsc", authorId: "u2" };
+  it("muted writers and read posts (when asked) are left out", () => {
+    expect(rankFeed([a, b], { prefs: { muted: ["u1"] } }, { now, seed: "s" })).toEqual(["b"]);
+    expect(rankFeed([a, b], { read: { a: now }, prefs: { skipRead: true } }, { now, seed: "s" })).toEqual(["b"]);
+  });
+  it("more / fewer topics move posts", () => {
+    expect(rankFeed([a, b], { prefs: { more: ["hsc"], variety: "low" } }, { now, seed: "s" })[0]).toBe("b");
+    expect(rankFeed([a, b], { prefs: { fewer: ["hsc"], variety: "low" } }, { now, seed: "s" })[0]).toBe("a");
+  });
+});

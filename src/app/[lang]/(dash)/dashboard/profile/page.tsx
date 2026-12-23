@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 
 import { NoFooter } from "@/components/layout/no-footer";
 import { AvatarMenu, CoverMenu } from "@/components/profile/photo-menu";
+import { FollowPerson } from "@/components/people/follow-person";
 import { JoinedCard } from "@/components/profile/joined-card";
 import { PostStream } from "@/components/profile/post-stream";
 import { ProfileTabs } from "@/components/profile/profile-tabs";
@@ -63,20 +64,38 @@ export default async function MyProfilePage({ params }: PageProps<"/[lang]/dashb
   const complete = Math.round(((7 - missing.length) / 7) * 100);
 
   const sec = "bg-card px-4 py-5 sm:rounded-2xl sm:px-6 sm:shadow-soft";
+  // Followers / following as cards: who they are, how many follow them, mutual, and quick actions.
   const people = (list: typeof followers, empty: string) =>
     list.length ? (
       <ul className="flex flex-col divide-y divide-border">
-        {list.map((u) => (
-          <li key={u.id}>
-            <Link href={profileHref(lang, u)} className="flex items-center gap-3 py-3 hover:underline">
-              <UserAvatar name={u.name} image={u.image} className="size-11 rounded-full text-sm" />
-              <span className="min-w-0">
-                <span className="block truncate font-semibold">{u.name}</span>
-                {u.username && <span className="block truncate text-sm text-muted-foreground">@{u.username}</span>}
-              </span>
-            </Link>
-          </li>
-        ))}
+        {list.map((u) => {
+          const to = profileHref(lang, u);
+          const line = [lang === "bn" ? u.levelBn : u.levelEn, u.institution, u.district].filter(Boolean).join(" · ");
+          return (
+            <li key={u.id} className="flex items-center gap-3 py-3.5">
+              <Link href={to} className="shrink-0">
+                <UserAvatar name={u.name} image={u.image} className="size-14 rounded-full text-base" />
+              </Link>
+              <div className="min-w-0 flex-1">
+                <Link href={to} className="block truncate text-[15px] font-semibold hover:underline">
+                  {u.name}
+                </Link>
+                {line && <p className="truncate text-sm text-foreground/80">{line}</p>}
+                <p className="truncate text-xs text-muted-foreground">
+                  {u.username && <span>@{u.username} · </span>}
+                  <b className="font-semibold text-foreground/80">{nf(u.followers)}</b> {P.followers}
+                  {u.mutual && <span className="ml-1.5 rounded-full bg-muted px-2 py-0.5 font-semibold text-foreground/80">{P.mutual}</span>}
+                </p>
+                <div className="mt-2 flex gap-2">
+                  <Link href={to} className="inline-flex h-8 items-center rounded-full bg-muted px-3.5 text-sm font-semibold hover:bg-foreground/10">
+                    {P.view}
+                  </Link>
+                  <FollowPerson userId={u.id} locale={lang} loginHref={href(lang, "/login")} labels={t.people} variant="outline" />
+                </div>
+              </div>
+            </li>
+          );
+        })}
       </ul>
     ) : (
       <p className="text-sm text-muted-foreground">{empty}</p>
@@ -131,7 +150,7 @@ export default async function MyProfilePage({ params }: PageProps<"/[lang]/dashb
           {/* eslint-disable-next-line @next/next/no-img-element */}
           {cover && <img src={cover} alt="" className="size-full object-cover" />}
           <div className="absolute bottom-3 right-3">
-            <CoverMenu url={cover} locale={lang} L={t.profile.coverMenu} />
+            <CoverMenu url={cover} locale={lang} L={t.profile.coverMenu} editor={t.imageEditor} />
           </div>
         </div>
         <div className="px-4 pb-5 sm:px-6">
