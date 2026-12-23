@@ -8,17 +8,57 @@ import { createPortal } from "react-dom";
 
 import { deleteNotifications, readAllNotifications, updateNotification } from "@/app/actions/community";
 import { useLiveEvent } from "@/components/live/live-provider";
-import { timeAgo, type Locale } from "@/lib/i18n/config";
+import { formatNumber, timeAgo, type Locale } from "@/lib/i18n/config";
+import { DELETE_UI } from "@/lib/i18n/delete-strings";
+import { SelectBox, useConfirm } from "@/components/ui/confirm";
 import { cn } from "@/lib/utils";
 
 type Item = { id: string; kind: string; title: string; body: string | null; href: string | null; read: boolean; createdAt: string };
+/** The long-press timer (one bell is open at a time; only the pointer handlers touch it). */
+const hold: { timer: ReturnType<typeof setTimeout> | null; long: boolean } = { timer: null, long: false };
+
+function startHold(onLong: () => void) {
+  hold.long = false;
+  hold.timer = setTimeout(() => {
+    hold.long = true;
+    onLong();
+  }, 450);
+}
+function endHold() {
+  if (hold.timer) clearTimeout(hold.timer);
+}
+/** After a long press the following click only ends it (true once). */
+function takeLong() {
+  const was = hold.long;
+  hold.long = false;
+  return was;
+}
+
 const icons: Record<string, typeof Bell> = { comment_reply: MessageSquare, result_ready: ClipboardCheck, message: Mail };
 
-type BellLabels = { title: string; empty: string; markAll: string; viewAll?: string; all?: string; unreadTab?: string; newer?: string; earlier?: string; settings?: string; remove?: string; markRead?: string; close?: string; noUnread?: string };
+type BellLabels = { markAllText?: string; title: string; empty: string; markAll: string; viewAll?: string; all?: string; unreadTab?: string; newer?: string; earlier?: string; settings?: string; remove?: string; markRead?: string; close?: string; noUnread?: string };
 
 export function NotificationBell({ locale, unread, labels }: { locale: Locale; unread: number; labels: BellLabels }) {
   const [only, setOnly] = useState(false);
   const [phone, setPhone] = useState(false);
+  // Select mode (a long press on an item or its bin): tick one or several, then act. No "delete all".
+  const [sel, setSel] = useState<Set<string> | null>(null);
+  const [confirm, dialog] = useConfirm(locale);
+  const D = DELETE_UI[locale];
+
+  const holdStart = (id: string) =>
+    startHold(() => {
+      setSel(new Set([id]));
+      navigator.vibrate?.(20);
+    });
+  const holdEnd = endHold;
+  const toggleSel = (id: string) =>
+    setSel((s0) => {
+      const n = new Set(s0 ?? []);
+      if (n.has(id)) n.delete(id);
+      else n.add(id);
+      return n.size ? n : null;
+    });
   const [open, setOpen] = useState(false);
   const [items, setItems] = useState<Item[] | null>(null);
   const [count, setCount] = useState(unread);
@@ -50,10 +90,20 @@ export function NotificationBell({ locale, unread, labels }: { locale: Locale; u
   // Phones: the panel goes to <body> so the header's blur can't trap the full screen inside the header.
   const portal = (node: React.ReactNode) => (phone && typeof document !== "undefined" ? createPortal(node, document.body) : node);
 
-  const remove = (n: Item) => {
-    if (!n.read) setCount((c) => Math.max(0, c - 1));
-    setItems((v) => v?.filter((i) => i.id !== n.id) ?? v);
-    void deleteNotifications([n.id]).catch(() => {});
+  const removeIds = async (ids: string[]) => {
+    if (!ids.length || !(await confirm({ title: ids.length > 1 ? D.deleteSelected : (labels.remove ?? D.delete), count: ids.length }))) return;
+    const gone = new Set(ids);
+    setCount((c) => Math.max(0, c - (items ?? []).filter((i) => gone.has(i.id) && !i.read).length));
+    setItems((v) => v?.filter((i) => !gone.has(i.id)) ?? v);
+    setSel(null);
+    void deleteNotifications(ids).catch(() => {});
+  };
+  const readIds = (ids: string[]) => {
+    const unreadIds = (items ?? []).filter((i) => ids.includes(i.id) && !i.read).map((i) => i.id);
+    setCount((c) => Math.max(0, c - unreadIds.length));
+    setItems((v) => v?.map((i) => (ids.includes(i.id) ? { ...i, read: true } : i)) ?? v);
+    setSel(null);
+    for (const id of unreadIds) void updateNotification("read", id).catch(() => {});
   };
   const markOne = (n: Item) => {
     if (n.read) return;
@@ -83,10 +133,18 @@ export function NotificationBell({ locale, unread, labels }: { locale: Locale; u
   };
 
   const markAll = async () => {
+    if (!(await confirm({ title: labels.markAll, text: labels.markAllText ?? "", confirmLabel: labels.markAll, icon: <CheckCheck className="size-5" /> }))) return;
     setCount(0);
     setItems((v) => v?.map((i) => ({ ...i, read: true })) ?? v);
     await readAllNotifications();
   };
+
+  const shown = (items ?? []).filter((i) => !only || !i.read);
+  const dayAgo = now - 86_400_000;
+  const groups: [string | undefined, Item[]][] = [
+    [labels.newer, shown.filter((i) => Date.parse(i.createdAt) >= dayAgo)],
+    [labels.earlier, shown.filter((i) => Date.parse(i.createdAt) < dayAgo)],
+  ];
 
   return (
     <div ref={box} className="relative">
@@ -111,7 +169,21 @@ export function NotificationBell({ locale, unread, labels }: { locale: Locale; u
           aria-label={labels.title}
           className="animate-menu-in fixed inset-0 z-[80] flex flex-col bg-card sm:absolute sm:inset-auto sm:right-0 sm:top-12 sm:max-h-[min(36rem,calc(100dvh-5rem))] sm:w-[26rem] sm:rounded-3xl sm:border sm:border-border sm:shadow-float"
         >
-          {/* Title, mark all read, settings, close (phones). */}
+          {sel ? (
+            // Select mode: how many, mark read, move to Trash, done.
+            <div className="flex shrink-0 items-center gap-1 px-3 pb-2 pt-3">
+              <button type="button" onClick={() => setSel(null)} aria-label={D.cancel} className="grid size-9 place-items-center rounded-full hover:bg-muted">
+                <X className="size-5" />
+              </button>
+              <p className="flex-1 font-bold">{D.selected(formatNumber(sel.size, locale))}</p>
+              <button type="button" onClick={() => readIds([...sel])} aria-label={labels.markRead} title={labels.markRead} className="grid size-9 place-items-center rounded-full hover:bg-muted">
+                <CheckCheck className="size-[18px]" />
+              </button>
+              <button type="button" onClick={() => void removeIds([...sel])} className="inline-flex h-9 items-center gap-1.5 rounded-full bg-danger-soft px-3.5 text-sm font-semibold text-danger">
+                <Trash2 className="size-4" /> {D.deleteSelected}
+              </button>
+            </div>
+          ) : (
           <div className="flex shrink-0 items-center gap-1 px-4 pb-2 pt-3">
             <p className="flex-1 text-xl font-bold">{labels.title}</p>
             {count > 0 && (
@@ -128,6 +200,7 @@ export function NotificationBell({ locale, unread, labels }: { locale: Locale; u
               <X className="size-5" />
             </button>
           </div>
+          )}
           {/* All / Unread, like Facebook. */}
           <div className="flex shrink-0 gap-2 px-4 pb-2">
             {[
@@ -157,15 +230,10 @@ export function NotificationBell({ locale, unread, labels }: { locale: Locale; u
                 ))}
               </div>
             ) : (
-              (() => {
-                const shown = items.filter((i) => !only || !i.read);
-                if (!shown.length) return <p className="px-4 py-12 text-center text-sm text-muted-foreground">{only ? (labels.noUnread ?? labels.empty) : labels.empty}</p>;
-                const dayAgo = now - 86_400_000;
-                const groups: [string | undefined, Item[]][] = [
-                  [labels.newer, shown.filter((i) => Date.parse(i.createdAt) >= dayAgo)],
-                  [labels.earlier, shown.filter((i) => Date.parse(i.createdAt) < dayAgo)],
-                ];
-                return groups
+              !shown.length ? (
+                <p className="px-4 py-12 text-center text-sm text-muted-foreground">{only ? (labels.noUnread ?? labels.empty) : labels.empty}</p>
+              ) : (
+                groups
                   .filter(([, g]) => g.length)
                   .map(([title, g]) => (
                     <section key={title ?? "x"}>
@@ -186,7 +254,29 @@ export function NotificationBell({ locale, unread, labels }: { locale: Locale; u
                             </>
                           );
                           return (
-                            <li key={n.id} className="group relative flex items-start gap-1 rounded-xl hover:bg-muted/70">
+                            <li
+                              key={n.id}
+                              className={cn("group relative flex items-start gap-1 rounded-xl hover:bg-muted/70", sel?.has(n.id) && "bg-foreground/[0.06]")}
+                              onPointerDown={() => holdStart(n.id)}
+                              onPointerUp={() => holdEnd()}
+                              onPointerLeave={() => holdEnd()}
+                              onPointerCancel={() => holdEnd()}
+                              onContextMenu={(e) => e.preventDefault()}
+                              onClickCapture={(e) => {
+                                // In select mode (or right after a long press) a tap ticks the row instead of opening it.
+                                const long = takeLong();
+                                if (sel || long) {
+                                  e.preventDefault();
+                                  e.stopPropagation();
+                                  if (!long) toggleSel(n.id);
+                                }
+                              }}
+                            >
+                              {sel && (
+                                <span className="py-3.5 pl-1">
+                                  <SelectBox checked={sel.has(n.id)} onChange={() => toggleSel(n.id)} label={n.title} />
+                                </span>
+                              )}
                               {n.href ? (
                                 <Link href={`/${locale}${n.href}`} onClick={() => openOne(n)} className="flex min-w-0 flex-1 gap-3 px-2 py-2.5">
                                   {inner}
@@ -196,8 +286,8 @@ export function NotificationBell({ locale, unread, labels }: { locale: Locale; u
                                   {inner}
                                 </button>
                               )}
-                              {/* Quick actions: mark read, remove (to Trash). */}
-                              <span className="flex shrink-0 flex-col items-center gap-1 py-2.5 pr-1">
+                              {/* Quick actions: mark read, remove (to Trash; hold it to start selecting). */}
+                              {!sel && <span className="flex shrink-0 flex-col items-center gap-1 py-2.5 pr-1">
                                 {!n.read ? (
                                   <button type="button" onClick={() => markOne(n)} aria-label={labels.markRead ?? labels.markAll} title={labels.markRead ?? labels.markAll} className="grid size-8 place-items-center rounded-full hover:bg-foreground/10">
                                     <span className="size-2.5 rounded-full bg-primary" />
@@ -206,18 +296,18 @@ export function NotificationBell({ locale, unread, labels }: { locale: Locale; u
                                   <span className="size-8" />
                                 )}
                                 {labels.remove && (
-                                  <button type="button" onClick={() => remove(n)} aria-label={labels.remove} title={labels.remove} className="grid size-8 place-items-center rounded-full text-muted-foreground opacity-100 hover:bg-foreground/10 hover:text-foreground sm:opacity-0 sm:group-hover:opacity-100">
+                                  <button type="button" onClick={() => void removeIds([n.id])} aria-label={labels.remove} title={labels.remove} className="grid size-8 place-items-center rounded-full text-muted-foreground opacity-100 hover:bg-foreground/10 hover:text-foreground sm:opacity-0 sm:group-hover:opacity-100">
                                     <Trash2 className="size-4" />
                                   </button>
                                 )}
-                              </span>
+                              </span>}
                             </li>
                           );
                         })}
                       </ul>
                     </section>
-                  ));
-              })()
+                  ))
+              )
             )}
           </div>
           {labels.viewAll && (
@@ -227,6 +317,7 @@ export function NotificationBell({ locale, unread, labels }: { locale: Locale; u
           )}
         </div>,
       )}
+      {dialog}
     </div>
   );
 }

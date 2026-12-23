@@ -16,6 +16,7 @@ type Labels = {
   all: string;
   unread: string;
   markAll: string;
+  markAllText?: string;
   empty: string;
   markRead: string;
   remove: string;
@@ -91,6 +92,8 @@ export function NotificationList({ items: initial, locale, labels, today }: { it
           <button
             type="button"
             onClick={async () => {
+              // Marking everything read asks first.
+              if (!(await confirm({ title: labels.markAll, text: labels.markAllText ?? "", confirmLabel: labels.markAll, icon: <CheckCheck className="size-5" /> }))) return;
               setItems((xs) => xs.map((x) => ({ ...x, read: true })));
               await readAllNotifications();
             }}
@@ -185,7 +188,7 @@ export function NotificationList({ items: initial, locale, labels, today }: { it
       )}
 
       {sel.on && (
-        <SelectBar locale={locale} count={sel.ids.size} total={list.length} onAll={() => sel.setAll(list.map((n) => n.id))} onDone={sel.stop}>
+        <SelectBar locale={locale} count={sel.ids.size} total={list.length} onDone={sel.stop}>
           <button type="button" disabled={!sel.ids.size} onClick={() => void remove([...sel.ids])} className={selectBarBtn}>
             <Trash2 className="size-4" /> {D.deleteSelected}
           </button>

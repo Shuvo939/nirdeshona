@@ -129,7 +129,8 @@ export function SelectBar({
   locale: Locale;
   count: number;
   total: number;
-  onAll: () => void;
+  /** Leave out where "select all" shouldn't exist (notifications: pick them one by one). */
+  onAll?: () => void;
   onDone: () => void;
   children: ReactNode;
 }) {
@@ -138,9 +139,11 @@ export function SelectBar({
   return (
     <div className="sticky bottom-[calc(env(safe-area-inset-bottom)+4.5rem)] z-30 mx-auto md:bottom-[calc(env(safe-area-inset-bottom)+0.75rem)] flex w-full max-w-xl flex-wrap items-center gap-1 rounded-3xl bg-foreground p-1.5 text-background shadow-float">
       <span className="px-3 text-sm font-semibold">{T.selected(formatNumber(count, locale))}</span>
-      <button type="button" onClick={onAll} className="h-9 rounded-full px-3 text-sm font-medium opacity-80 hover:bg-background/10 hover:opacity-100">
-        {all ? T.selectNone : T.selectAll}
-      </button>
+      {onAll && (
+        <button type="button" onClick={onAll} className="h-9 rounded-full px-3 text-sm font-medium opacity-80 hover:bg-background/10 hover:opacity-100">
+          {all ? T.selectNone : T.selectAll}
+        </button>
+      )}
       <span className="ml-auto flex flex-wrap items-center gap-1">
         {children}
         <button type="button" onClick={onDone} className="h-9 rounded-full px-3 text-sm font-medium opacity-80 hover:bg-background/10 hover:opacity-100">
