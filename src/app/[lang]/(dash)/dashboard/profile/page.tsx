@@ -206,7 +206,12 @@ export default async function MyProfilePage({ params, searchParams }: PageProps<
               <UserAvatar name={user.name} image={avatar} className="size-28 rounded-full text-4xl ring-4 ring-card sm:size-36" />
             </AvatarMenu>
           </div>
-          <h2 className="mt-3 text-2xl font-bold leading-tight sm:text-[1.75rem]">{user.name}</h2>
+          <div className="mt-3 flex items-start gap-2">
+            <h2 className="min-w-0 flex-1 text-2xl font-bold leading-tight sm:text-[1.75rem]">{user.name}</h2>
+            <Link href={edit} aria-label={P.editProfile} title={P.editProfile} className="grid size-10 shrink-0 place-items-center rounded-full bg-muted transition hover:bg-foreground/10 active:scale-95">
+              <Pencil className="size-[18px]" />
+            </Link>
+          </div>
           {o.me?.username && <p className="text-sm text-muted-foreground">@{o.me.username}</p>}
           {profile?.bio && <p className="mt-1.5 line-clamp-3 text-[15px] leading-relaxed text-foreground/85">{profile.bio}</p>}
           <p className="mt-2.5 flex flex-wrap gap-x-4 gap-y-1 text-[15px]">
@@ -220,10 +225,7 @@ export default async function MyProfilePage({ params, searchParams }: PageProps<
               <b>{nf(o.posts)}</b> <span className="text-muted-foreground">{P.posts}</span>
             </span>
           </p>
-          <div className="mt-4 grid grid-cols-[1fr_1fr_auto] gap-2">
-            <Link href={edit} className="inline-flex h-10 items-center justify-center gap-1.5 rounded-xl bg-primary px-3 text-sm font-semibold text-primary-foreground">
-              <Pencil className="size-4" /> {P.editProfile}
-            </Link>
+          <div className="mt-4 grid grid-cols-[1fr_auto] gap-2">
             <Link href={publicLink} className="inline-flex h-10 items-center justify-center gap-1.5 rounded-xl bg-muted px-3 text-sm font-semibold hover:bg-foreground/10">
               <ArrowUpRight className="size-4" /> <span className="truncate">{P.viewPublic}</span>
             </Link>

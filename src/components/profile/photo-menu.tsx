@@ -68,7 +68,7 @@ function useSheet({ kind, url, locale, L, onPick, onSet }: { kind: "avatar" | "c
           )}
         </div>
       </Overlay>
-      {viewing && current && <PhotoViewer src={current} close={() => setViewing(false)} label={L.close} />}
+      {viewing && current && <PhotoViewer src={current} close={() => setViewing(false)} label={L.close} wide={kind === "cover"} />}
       {dialog}
       {error && <p className="sr-only" role="alert">{error}</p>}
     </>
@@ -78,9 +78,10 @@ function useSheet({ kind, url, locale, L, onPick, onSet }: { kind: "avatar" | "c
 
 /**
  * The full-size look at a photo or cover: drawn into <body> above everything (headers, sticky
- * tabs, camera buttons), edge to edge with square corners, a close button in the corner.
+ * tabs, camera buttons). On a phone edge to edge with square corners; on a larger screen centred
+ * with room around it (a profile photo at most 36rem, a cover at most 72rem wide).
  */
-export function PhotoViewer({ src, close, label }: { src: string; close: () => void; label: string }) {
+export function PhotoViewer({ src, close, label, wide = false }: { src: string; close: () => void; label: string; wide?: boolean }) {
   useEffect(() => {
     const esc = (e: KeyboardEvent) => e.key === "Escape" && close();
     const html = document.documentElement;
@@ -94,9 +95,9 @@ export function PhotoViewer({ src, close, label }: { src: string; close: () => v
   }, [close]);
   if (typeof document === "undefined") return null;
   return createPortal(
-    <div role="dialog" aria-modal aria-label={label} className="animate-fade-in fixed inset-0 z-[120] flex items-center justify-center bg-black" onClick={close}>
+    <div role="dialog" aria-modal aria-label={label} className="animate-fade-in fixed inset-0 z-[120] flex items-center justify-center bg-black sm:bg-black/90 sm:p-10 sm:backdrop-blur-sm" onClick={close}>
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src={src} alt="" className="max-h-dvh w-full object-contain" onClick={(e) => e.stopPropagation()} />
+      <img src={src} alt="" className={cn("max-h-dvh w-full object-contain sm:max-h-[calc(100dvh-5rem)] sm:max-w-full sm:rounded-xl sm:shadow-float", wide ? "sm:w-[min(72rem,100%)]" : "sm:w-[min(36rem,calc(100dvh-5rem))]")} onClick={(e) => e.stopPropagation()} />
       <button type="button" aria-label={label} onClick={close} className="absolute right-3 top-[max(.75rem,env(safe-area-inset-top))] grid size-11 place-items-center rounded-full bg-white/15 text-white backdrop-blur hover:bg-white/25">
         <X className="size-6" />
       </button>
@@ -181,7 +182,7 @@ export function CoverMenu({ url, locale, L, editor, className, onSet }: { url: s
 }
 
 /** Someone else's photo or cover: tap to see it full size (nothing to change). */
-export function ViewablePhoto({ src, label, className, children }: { src: string | null; label: string; className?: string; children: ReactNode }) {
+export function ViewablePhoto({ src, label, className, children, wide = false }: { src: string | null; label: string; className?: string; children: ReactNode; wide?: boolean }) {
   const [open, setOpen] = useState(false);
   const close = useCallback(() => setOpen(false), []);
   if (!src) return <div className={className}>{children}</div>;
@@ -190,7 +191,7 @@ export function ViewablePhoto({ src, label, className, children }: { src: string
       <button type="button" onClick={() => setOpen(true)} aria-label={label} className={cn("block cursor-zoom-in", className)}>
         {children}
       </button>
-      {open && <PhotoViewer src={src} close={close} label={label} />}
+      {open && <PhotoViewer src={src} close={close} label={label} wide={wide} />}
     </>
   );
 }

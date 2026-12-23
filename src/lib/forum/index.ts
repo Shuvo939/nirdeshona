@@ -71,7 +71,7 @@ function toCard(
 
 function cardQuery() {
   return db
-    .select({ t: forumThreads, a: authorCols, g: { slug: forumGroups.slug, nameBn: forumGroups.nameBn, nameEn: forumGroups.nameEn } })
+    .select({ t: forumThreads, a: authorCols, g: { slug: forumGroups.slug, nameBn: forumGroups.nameBn, nameEn: forumGroups.nameEn, avatarKey: forumGroups.avatarKey } })
     .from(forumThreads)
     .innerJoin(users, eq(users.id, forumThreads.authorId))
     .leftJoin(forumGroups, eq(forumGroups.id, forumThreads.groupId));

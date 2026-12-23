@@ -134,3 +134,43 @@ export function isThin(p: Profile): boolean {
 
 /** Why a post is in this reader's feed — the first that applies, as on Facebook's "Why am I seeing this?". */
 export type Why = { code: "following" | "group" | "topic" | "writer" | "peers" | "popular" | "new" | "explore"; topic?: string };
+
+/** The group category that fits a member's level ("class-9" → "ssc", "du-admission" → "admission"). */
+export function levelCategory(level: string | null | undefined): string | null {
+  if (!level) return null;
+  if (/^class-(9|10)$/.test(level) || level === "ssc") return "ssc";
+  if (/^class-(11|12)$/.test(level) || level === "hsc") return "hsc";
+  if (level.includes("admission")) return "admission";
+  if (["job", "bcs", "bank-job", "primary-teacher"].includes(level)) return "job";
+  return null;
+}
+
+const STREAM: Record<string, string> = { science: "science", commerce: "commerce", humanities: "arts", arts: "arts" };
+
+export type GroupLike = { slug: string; category: string; memberCount: number; postCount: number; joined?: boolean };
+
+/**
+ * Groups in the order that fits this member: the ones they joined first, then by what the feed
+ * learned (time spent on a group's posts, likes, "more like this"), their level and stream, and a
+ * little by how lively a group is. A visitor gets the liveliest first.
+ */
+export function rankGroups<G extends GroupLike>(groups: G[], ctx: { topics?: Record<string, number>; level?: string | null; stream?: string | null }): G[] {
+  const max = Math.max(0, ...Object.values(ctx.topics ?? {}));
+  const cat = levelCategory(ctx.level);
+  const stream = ctx.stream ? STREAM[ctx.stream] : null;
+  const score = (g: G) => {
+    let s = 0.3 * Math.log1p(g.memberCount) + 0.2 * Math.log1p(g.postCount);
+    const learned = ctx.topics?.[g.slug] ?? 0;
+    if (max > 0) s += 3 * Math.max(-1, Math.min(1, learned / max));
+    if (cat && g.category === cat) {
+      s += 2;
+      if (stream && g.slug.endsWith(`-${stream}`)) s += 1.2;
+      else if (g.slug.endsWith("-general")) s += 0.6;
+    }
+    return s;
+  };
+  return groups
+    .map((g, i) => ({ g, s: score(g), i }))
+    .sort((a, b) => Number(!!b.g.joined) - Number(!!a.g.joined) || b.s - a.s || a.i - b.i)
+    .map((x) => x.g);
+}

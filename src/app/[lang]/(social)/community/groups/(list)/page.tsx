@@ -10,6 +10,7 @@ import { CommunityFrame } from "@/components/social/frame";
 import Link from "@/components/ui/link";
 import { getSessionUser } from "@/lib/auth/session";
 import { GROUP_CATEGORIES, listGroups } from "@/lib/forum/groups";
+import { personalGroups } from "@/lib/feed/learn";
 import { formatNumber, isLocale } from "@/lib/i18n/config";
 import { getDict } from "@/lib/i18n/dict";
 import { href } from "@/lib/utils";
@@ -31,7 +32,12 @@ export default async function GroupsPage({ params, searchParams }: PageProps<"/[
   const user = await getSessionUser();
   const G = getDict(lang).groups;
   const n = (v: number) => formatNumber(v, lang);
-  const groups = await listGroups(user?.id ?? null).catch(() => []);
+  // In this member's own order: joined first, then what fits their level, stream and reading (lib/feed/learn.ts).
+  const firstAt = (cat: string) => {
+    const i = groups.findIndex((g) => !g.joined && g.category === cat);
+    return i < 0 ? 999 : i;
+  };
+  const groups = await personalGroups(user?.id ?? null, await listGroups(user?.id ?? null).catch(() => []));
   // The Groups tab: posts from groups as a personal feed (⚙ tunes it), the groups as a row on top;
   // ?all shows every group to join.
   if (!(await searchParams).all) {
@@ -39,7 +45,8 @@ export default async function GroupsPage({ params, searchParams }: PageProps<"/[
     if (!section) notFound();
     const [categories, counts] = await Promise.all([getCategories(section.id), categoryCounts(section.id, section.kind, lang)]);
     const mine = groups.filter((g) => g.joined);
-    const strip = (mine.length ? mine : groups).slice(0, 12);
+    // Their groups first, then suggestions for them, in one row.
+    const strip = groups.slice(0, Math.max(12, mine.length));
     return (
       <>
         <h1 className="sr-only">{G.title}</h1>
@@ -93,7 +100,8 @@ export default async function GroupsPage({ params, searchParams }: PageProps<"/[
         <p className="mt-1 text-sm text-muted-foreground">{G.text}</p>
       </header>
       <div className="flex flex-col gap-6">
-        {GROUP_CATEGORIES.map((cat) => {
+        {/* The sections that fit this member come first (the order of their first group). */}
+        {[...GROUP_CATEGORIES].sort((a, b) => firstAt(a) - firstAt(b)).map((cat) => {
           const list = groups.filter((g) => g.category === cat);
           if (!list.length) return null;
           return (

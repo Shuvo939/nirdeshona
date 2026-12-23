@@ -44,7 +44,7 @@ export async function BlogHome({
   right,
 }: {
   /** One section of the community feed only (Q&A): the same personalised feed, just that kind. */
-  kind?: "qa" | "groups" | "posts";
+  kind?: "qa" | "groups" | "posts" | "tutors";
   composerOverride?: React.ReactNode;
   right?: React.ReactNode;
   locale: Locale;

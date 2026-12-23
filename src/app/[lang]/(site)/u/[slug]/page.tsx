@@ -428,7 +428,7 @@ export default async function PublicProfilePage({ params, searchParams }: PagePr
           {/* No overflow-hidden here: the ⋯ menu must be able to open past the card. */}
           <section className="bg-card sm:rounded-2xl sm:border sm:border-border sm:shadow-soft">
             <div className="relative">
-              <ViewablePhoto src={self ? null : cover} label={P.coverMenu.view} className="nd-cover relative aspect-[3/1] max-h-64 w-full overflow-hidden sm:rounded-t-2xl">
+              <ViewablePhoto wide src={self ? null : cover} label={P.coverMenu.view} className="nd-cover relative aspect-[3/1] max-h-64 w-full overflow-hidden sm:rounded-t-2xl">
                 {cover ? (
                   // eslint-disable-next-line @next/next/no-img-element
                   <img src={cover} alt="" className="size-full object-cover" />
@@ -453,29 +453,34 @@ export default async function PublicProfilePage({ params, searchParams }: PagePr
                   </ViewablePhoto>
                 )}
               </div>
-              <h1 className="mt-3 flex flex-wrap items-center text-[1.6rem] font-bold leading-tight sm:text-3xl">
-                {p.name}
-                {p.emailVerified && <VerifiedBadge label={P.badges.verified} className="ml-2 size-[0.7em]" />}
-              </h1>
+              <div className="mt-3 flex items-start gap-2">
+                <h1 className="flex min-w-0 flex-1 flex-wrap items-center text-[1.6rem] font-bold leading-tight sm:text-3xl">
+                  {p.name}
+                  {p.emailVerified && <VerifiedBadge label={P.badges.verified} className="ml-2 size-[0.7em]" />}
+                </h1>
+                {/* Your own profile: a small pencil beside the name (and the ⋯ on larger screens), not a big button. */}
+                {!viewerFollows && (
+                  <div className="flex shrink-0 items-center gap-1.5">
+                    <Link href={editHref} aria-label={P.edit} title={P.edit} className="grid size-10 place-items-center rounded-full bg-muted transition hover:bg-foreground/10 active:scale-95">
+                      <PenLine className="size-[18px]" />
+                    </Link>
+                    <div className="hidden sm:block">{moreMenu()}</div>
+                  </div>
+                )}
+              </div>
               {headline && <p className="mt-1 text-[1.05rem] leading-snug text-foreground/90">{headline}</p>}
               {p.username && <p className="mt-0.5 text-sm text-muted-foreground">@{p.username}</p>}
               <p className="mt-2 text-[15px] text-muted-foreground">
                 <FollowerCount userId={p.id} initial={follows.followers} locale={locale} label={t.people.followers} /> · <b className="font-semibold text-foreground">{n(follows.following)}</b> {t.people.followingCount}
               </p>
               {viewerFollows ? (
-                <div className={cn("mt-4 grid gap-2", dm && (dm.ok || dm.conversationId) ? "grid-cols-[1fr_1fr_auto]" : "grid-cols-[1fr_auto]")}>
+                <div className={cn("mt-4 grid gap-2", dm && (dm.ok || dm.conversationId) ? "grid-cols-2 sm:grid-cols-[1fr_1fr_auto]" : "grid-cols-1 sm:grid-cols-[1fr_auto]")}>
                   <FollowPerson block userId={p.id} locale={locale} loginHref={loginHref} labels={t.people} />
                   {dm && (dm.ok || dm.conversationId) && <MessageButton to={p.id} locale={locale} L={t.messages} signedIn className="w-full border-foreground/70" />}
-                  {moreMenu()}
+                  {/* On phones the same ⋯ is in the top bar; one place is enough. */}
+                  <div className="hidden sm:block">{moreMenu()}</div>
                 </div>
-              ) : (
-                <div className="mt-4 grid grid-cols-[1fr_auto] gap-2">
-                  <Link href={editHref} className="inline-flex h-11 items-center justify-center gap-2 rounded-full bg-primary px-5 text-sm font-semibold text-primary-foreground hover:opacity-90">
-                    <PenLine className="size-4" /> {P.edit}
-                  </Link>
-                  {moreMenu()}
-                </div>
-              )}
+              ) : null}
             </div>
           </section>
 

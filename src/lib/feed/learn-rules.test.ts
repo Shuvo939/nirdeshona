@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import { rankFeed, type RankCandidate } from "@/lib/blog/rank";
 
-import { decayed, deltasFor, isThin, tagTopic, toProfile } from "./learn-rules";
+import { decayed, deltasFor, isThin, rankGroups, tagTopic, toProfile } from "./learn-rules";
 
 const NOW = Date.parse("2026-12-20T12:00:00Z");
 const c = (id: string, topics: string[], extra: Partial<RankCandidate> = {}): RankCandidate => ({
@@ -81,5 +81,20 @@ describe("ranking with what was learned", () => {
     const why: Record<string, { code: string; topic?: string }> = {};
     rank([c("a", ["hsc"])], { profile: toProfile([{ key: "t:hsc", score: 9 }]) }, why);
     expect(why.a).toEqual({ code: "topic", topic: "hsc" });
+  });
+});
+
+describe("groups in a personal order", () => {
+  const g = (slug: string, category: string, extra: Partial<{ memberCount: number; postCount: number; joined: boolean }> = {}) => ({ slug, category, memberCount: 5, postCount: 5, ...extra });
+  const all = [g("ssc-science", "ssc"), g("hsc-general", "hsc"), g("hsc-science", "hsc"), g("jobs", "job", { memberCount: 900 })];
+  it("puts joined groups first, then the member's level and stream", () => {
+    const out = rankGroups([...all, g("general-chat", "general", { joined: true })], { level: "hsc", stream: "science" }).map((x) => x.slug);
+    expect(out.slice(0, 3)).toEqual(["general-chat", "hsc-science", "hsc-general"]);
+  });
+  it("follows what the feed learned", () => {
+    expect(rankGroups(all, { topics: { "ssc-science": 9 } })[0].slug).toBe("ssc-science");
+  });
+  it("shows a visitor the liveliest first", () => {
+    expect(rankGroups(all, {})[0].slug).toBe("jobs");
   });
 });

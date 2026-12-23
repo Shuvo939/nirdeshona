@@ -1292,7 +1292,7 @@ const bn = {
   },
   tutors: {
     title: "নির্দেশনা টিউটর",
-    findTutors: "টিউটর খুঁজুন", feedTitle: "টিউটর ও টিউশনি", feedTutor: "আপনার প্রোফাইলের সঙ্গে মেলে এমন টিউশনি আগে", feedSeeker: "আপনার এলাকা আর শ্রেণির টিউটর আগে", feedGuest: "লগইন করলে আপনার চাহিদা মিলিয়ে সাজানো হবে", tuitionPosts: "টিউশনি পোস্ট", feedEmpty: "এখনো কোনো টিউটর বা টিউশনি পোস্ট নেই।",
+    findTutors: "টিউটর খুঁজুন", feedTitle: "টিউটর ও টিউশনি", feedTutor: "আপনার প্রোফাইলের সঙ্গে মেলে এমন টিউশনি আগে", feedSeeker: "আপনার এলাকা আর শ্রেণির টিউটর আগে", feedGuest: "লগইন করলে আপনার চাহিদা মিলিয়ে সাজানো হবে", tuitionPosts: "টিউশনি পোস্ট", feedEmpty: "এখনো কোনো টিউটর বা টিউশনি পোস্ট নেই।", matchTitle: "আপনার জন্য টিউটর ও টিউশনি", seeAllMatches: "সব দেখুন", postsTitle: "টিউটরদের পোস্ট ও পরামর্শ",
     text: "যাচাই করা শিক্ষক খুঁজুন — বিষয়, শ্রেণি, এলাকা আর বেতন মিলিয়ে।",
     navDesc: "যাচাই করা হোম ও অনলাইন টিউটর",
     searchPh: "নাম, বিষয় বা এলাকা — বা টিউটর কোড (NT48213)",
@@ -4936,7 +4936,7 @@ const en: Dict = {
   },
   tutors: {
     title: "Nirdeshona Tutors",
-    findTutors: "Find tutors", feedTitle: "Tutors & tuition", feedTutor: "Tuition that fits your profile first", feedSeeker: "Tutors near you and for your class first", feedGuest: "Log in and this is sorted by your needs", tuitionPosts: "Tuition posts", feedEmpty: "No tutors or tuition posts yet.",
+    findTutors: "Find tutors", feedTitle: "Tutors & tuition", feedTutor: "Tuition that fits your profile first", feedSeeker: "Tutors near you and for your class first", feedGuest: "Log in and this is sorted by your needs", tuitionPosts: "Tuition posts", feedEmpty: "No tutors or tuition posts yet.", matchTitle: "Tutors and tuition for you", seeAllMatches: "See all", postsTitle: "Posts and tips from tutors",
     text: "Find verified teachers by subject, class, area and fee.",
     navDesc: "Verified home and online tutors",
     searchPh: "Name, subject or area — or a tutor code (NT48213)",

@@ -143,7 +143,7 @@ export async function POST(req: Request) {
     if (!user || offset > 0) return {};
     const mem = await learned(user.id).catch(() => null);
     if (mem && !isThin(mem.profile)) return {};
-    return { thin: true, choices: await topicChoices(locale, sc.section.id).catch(() => []) };
+    return { thin: true, choices: await topicChoices(locale, sc.section.id, user.id).catch(() => []) };
   };
   if (b.data.mix && (!cat || kind)) {
     const [order, extra] = await Promise.all([

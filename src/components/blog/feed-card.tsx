@@ -144,7 +144,7 @@ function CardMenu({
   locale: Locale;
   labels: FeedCardLabels;
   community: CommunityLabels;
-  onHide: (less: boolean) => void;
+  onHide?: (less: boolean) => void;
   /** Author, admin or super admin: "Delete post" (opens the confirm dialog in the card). */
   onRemove?: () => void;
 }) {
@@ -212,7 +212,7 @@ function CardMenu({
             {labels.tune ? (
               <TuneItems p={p} L={labels.tune} close={() => setPos(null)} onHide={onHide} item={item} />
             ) : (
-              <button type="button" role="menuitem" onClick={() => (setPos(null), onHide(true))} className={item}>
+              onHide && <button type="button" role="menuitem" onClick={() => (setPos(null), onHide(true))} className={item}>
                 <ThumbsDown className="size-[18px]" /> {labels.showLess}
               </button>
             )}
@@ -253,7 +253,8 @@ export function FeedCard({
   community: CommunityLabels;
   loginHref: string;
   signupHref: string;
-  onHide: (less: boolean) => void;
+  /** Left out where hiding makes no sense (a writer's own list). */
+  onHide?: (less: boolean) => void;
 }) {
   const url = postHref(locale, p);
   const [open, setOpen] = useState(false);
@@ -340,9 +341,10 @@ export function FeedCard({
         </div>
         <div className="-mr-1.5 flex shrink-0 items-center">
           <CardMenu p={p} url={url} locale={locale} labels={labels} community={community} onHide={onHide} onRemove={canRemove ? () => setAsking(true) : undefined} />
-          <button type="button" data-no-view onClick={() => onHide(false)} aria-label={labels.hide} title={labels.hide} className="grid size-9 place-items-center rounded-full text-muted-foreground transition hover:bg-foreground/[0.06] hover:text-foreground">
+          {/* No "hide" on one's own post, or on a writer's own list (their profile). */}
+          {onHide && !ownPost && <button type="button" data-no-view onClick={() => onHide(false)} aria-label={labels.hide} title={labels.hide} className="grid size-9 place-items-center rounded-full text-muted-foreground transition hover:bg-foreground/[0.06] hover:text-foreground">
             <X className="size-5" />
-          </button>
+          </button>}
         </div>
       </header>
 
@@ -414,7 +416,7 @@ export function FeedCard({
  * top, a bold title and two lines of the opening, the picture as a small square on the right, then the
  * reading time, likes, comments, a bookmark and the ⋯ menu.
  */
-export function StoryCard({ p, locale, labels, community, loginHref, onHide }: { p: FeedPost; locale: Locale; labels: FeedCardLabels; community: CommunityLabels; loginHref: string; onHide: (less: boolean) => void }) {
+export function StoryCard({ p, locale, labels, community, loginHref, onHide }: { p: FeedPost; locale: Locale; labels: FeedCardLabels; community: CommunityLabels; loginHref: string; onHide?: (less: boolean) => void }) {
   const url = postHref(locale, p);
   const { user: viewer } = useAccount();
   const ownPost = !!viewer && viewer.id === p.author?.id;
