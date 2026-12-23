@@ -2,7 +2,8 @@
 
 import { Camera, Eye, ImageUp, Loader2, Trash2, X } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { useCallback, useRef, useState, useTransition, type ReactNode } from "react";
+import { useCallback, useEffect, useRef, useState, useTransition, type ReactNode } from "react";
+import { createPortal } from "react-dom";
 
 import { setAvatar, setCover } from "@/app/actions/account";
 import { useConfirm } from "@/components/ui/confirm";
@@ -67,20 +68,41 @@ function useSheet({ kind, url, locale, L, onPick, onSet }: { kind: "avatar" | "c
           )}
         </div>
       </Overlay>
-      {viewing && current && (
-        <div role="dialog" aria-modal className="fixed inset-0 z-[96] grid place-items-center bg-black/90 p-4" onClick={() => setViewing(false)}>
-          <button type="button" aria-label={L.close} onClick={() => setViewing(false)} className="absolute right-3 top-3 grid size-10 place-items-center rounded-full bg-white/15 text-white hover:bg-white/25">
-            <X className="size-5" />
-          </button>
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={current} alt="" className={cn("max-h-[85vh] max-w-full object-contain", kind === "avatar" && "rounded-2xl")} />
-        </div>
-      )}
+      {viewing && current && <PhotoViewer src={current} close={() => setViewing(false)} label={L.close} />}
       {dialog}
       {error && <p className="sr-only" role="alert">{error}</p>}
     </>
   );
   return { open: () => setOpen(true), sheet, current, setCurrent, pending, start, setError, router };
+}
+
+/**
+ * The full-size look at a photo or cover: drawn into <body> above everything (headers, sticky
+ * tabs, camera buttons), edge to edge with square corners, a close button in the corner.
+ */
+export function PhotoViewer({ src, close, label }: { src: string; close: () => void; label: string }) {
+  useEffect(() => {
+    const esc = (e: KeyboardEvent) => e.key === "Escape" && close();
+    const html = document.documentElement;
+    const prev = html.style.overflow;
+    html.style.overflow = "hidden";
+    document.addEventListener("keydown", esc);
+    return () => {
+      html.style.overflow = prev;
+      document.removeEventListener("keydown", esc);
+    };
+  }, [close]);
+  if (typeof document === "undefined") return null;
+  return createPortal(
+    <div role="dialog" aria-modal aria-label={label} className="animate-fade-in fixed inset-0 z-[120] flex items-center justify-center bg-black" onClick={close}>
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src={src} alt="" className="max-h-dvh w-full object-contain" onClick={(e) => e.stopPropagation()} />
+      <button type="button" aria-label={label} onClick={close} className="absolute right-3 top-[max(.75rem,env(safe-area-inset-top))] grid size-11 place-items-center rounded-full bg-white/15 text-white backdrop-blur hover:bg-white/25">
+        <X className="size-6" />
+      </button>
+    </div>,
+    document.body,
+  );
 }
 
 /** Your own profile photo: tap it for view / change / remove (remove asks first). */
@@ -154,6 +176,21 @@ export function CoverMenu({ url, locale, L, editor, className, onSet }: { url: s
       }} />
       <ImageEditor file={picked} onCancel={closeEditor} onSave={(f) => (setPicked(null), pick(f))} labels={editor} round={false} aspect={3} size={1800} />
       {s.sheet}
+    </>
+  );
+}
+
+/** Someone else's photo or cover: tap to see it full size (nothing to change). */
+export function ViewablePhoto({ src, label, className, children }: { src: string | null; label: string; className?: string; children: ReactNode }) {
+  const [open, setOpen] = useState(false);
+  const close = useCallback(() => setOpen(false), []);
+  if (!src) return <div className={className}>{children}</div>;
+  return (
+    <>
+      <button type="button" onClick={() => setOpen(true)} aria-label={label} className={cn("block cursor-zoom-in", className)}>
+        {children}
+      </button>
+      {open && <PhotoViewer src={src} close={close} label={label} />}
     </>
   );
 }

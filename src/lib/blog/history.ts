@@ -9,7 +9,7 @@ import type { FeedPrefs, RankSignals } from "./rank";
 const KEY = "nd.feed.v1";
 const CAP = 300;
 
-type Store = Required<Omit<RankSignals, "me" | "following" | "groups" | "prefs">>;
+type Store = Required<Omit<RankSignals, "me" | "following" | "groups" | "prefs" | "profile" | "peers">>;
 
 const empty = (): Store => ({ read: {}, seen: {}, hidden: [], cats: {}, authors: {}, less: {} });
 
@@ -94,6 +94,14 @@ export const feedHistory = {
     const s = load();
     bump(s.cats, p.cat, 2);
     bump(s.authors, p.author, 1.5);
+    save(s);
+  },
+  /** "Show more like this" (+) or "not interested in this topic" (strongly −). */
+  tune(cat: string | null | undefined, by: number) {
+    if (!cat) return;
+    const s = load();
+    if (by > 0) bump(s.cats, cat, by);
+    else s.less[cat] = Math.min(6, (s.less[cat] ?? 0) + -by);
     save(s);
   },
   hide(p: { id: string; cat: string | null }, less: boolean) {

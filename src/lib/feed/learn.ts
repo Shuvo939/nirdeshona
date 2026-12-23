@@ -1,0 +1,213 @@
+import "server-only";
+
+import { and, eq, inArray, isNull, sql } from "drizzle-orm";
+
+import { db } from "@/lib/db";
+import { articleTags, articles, categories, feedInterests, feedItemState, forumGroups, forumThreads, tags, users } from "@/lib/db/schema";
+import type { Locale } from "@/lib/i18n/config";
+
+import { deltasFor, HALF_LIFE_DAYS, MUTED, tagTopic, toProfile, type FeedEvent, type ItemKind, type ItemMeta, type Profile } from "./learn-rules";
+
+/*
+ * The feed's memory of a signed-in member (tables feed_interests, feed_item_state). The browser
+ * reports what the reader did (lib/feed/signals.ts → /api/feed/events); here each post's topics,
+ * writer and kind are looked up — never taken from the browser — and the interest scores move.
+ * Nothing personal is stored beyond ids and numbers, and nothing leaves the database.
+ */
+
+const T = "t:";
+const FADE = sql.raw(`power(0.5, extract(epoch from (now() - feed_interests.updated_at)) / ${HALF_LIFE_DAYS * 86400})`);
+
+/** Topics, writer and kind of feed items ("<article id>" or "t:<thread id>"). */
+export async function itemMeta(ids: string[]): Promise<Map<string, ItemMeta>> {
+  const out = new Map<string, ItemMeta>();
+  const uuid = /^[0-9a-f-]{36}$/i;
+  const tIds = ids.filter((x) => x.startsWith(T)).map((x) => x.slice(2)).filter((x) => uuid.test(x));
+  const aIds = ids.filter((x) => !x.startsWith(T) && uuid.test(x));
+  const [threads, arts, artTags] = await Promise.all([
+    tIds.length
+      ? db
+          .select({ id: forumThreads.id, kind: forumThreads.kind, group: forumGroups.slug, tags: forumThreads.tags, author: forumThreads.authorId, anonymous: forumThreads.anonymous })
+          .from(forumThreads)
+          .leftJoin(forumGroups, eq(forumGroups.id, forumThreads.groupId))
+          .where(inArray(forumThreads.id, tIds))
+      : [],
+    aIds.length
+      ? db.select({ id: articles.id, cat: categories.slug, author: articles.authorId }).from(articles).leftJoin(categories, eq(categories.id, articles.categoryId)).where(inArray(articles.id, aIds))
+      : [],
+    aIds.length ? db.select({ id: articleTags.articleId, slug: tags.slug }).from(articleTags).innerJoin(tags, eq(tags.id, articleTags.tagId)).where(inArray(articleTags.articleId, aIds)) : [],
+  ]);
+  for (const t of threads) {
+    const kind: ItemKind = t.kind === "question" ? "question" : "post";
+    const topics = [t.group, t.kind === "question" ? "qa" : null, ...t.tags.map(tagTopic)].filter((x): x is string => !!x);
+    // An anonymous question still teaches its topic, never who asked.
+    out.set(T + t.id, { topics, author: t.anonymous ? null : t.author, kind });
+  }
+  for (const a of arts) out.set(a.id, { topics: [a.cat, ...artTags.filter((x) => x.id === a.id).map((x) => `#${x.slug}`)].filter((x): x is string => !!x), author: a.author, kind: "article" });
+  return out;
+}
+
+export type EventIn = { type: FeedEvent; item?: string; ms?: number; topic?: string; author?: string };
+
+const valuesOf = (rows: ReturnType<typeof sql>[]) => sql.join(rows, sql`, `);
+
+/** Stores a batch of what the reader did. Unknown posts are skipped; the reader's own posts teach nothing. */
+export async function recordEvents(userId: string, events: EventIn[]): Promise<void> {
+  const items = [...new Set(events.map((e) => e.item).filter((x): x is string => !!x))];
+  const meta = items.length ? await itemMeta(items) : new Map<string, ItemMeta>();
+
+  const add: Record<string, number> = {};
+  const state = new Map<string, { seen: number; dwell: number; opened: boolean; hidden?: boolean }>();
+  const set: { key: string; score: number | null; floor?: boolean }[] = [];
+  for (const e of events) {
+    if (e.item) {
+      const m = meta.get(e.item);
+      if (!m || m.author === userId) continue;
+      const s = state.get(e.item) ?? { seen: 0, dwell: 0, opened: false };
+      if (e.type === "impression") s.seen += 1;
+      if (e.type === "dwell") s.dwell += Math.min(10 * 60_000, Math.max(0, e.ms ?? 0));
+      if (e.type === "open" || e.type === "read") s.opened = true;
+      if (e.type === "hide" || e.type === "less") s.hidden = true;
+      if (e.type === "unhide") s.hidden = false;
+      state.set(e.item, s);
+      for (const [k, v] of Object.entries(deltasFor(e.type, m, e.ms))) add[k] = (add[k] ?? 0) + v;
+    }
+    if (e.topic) {
+      const key = T + e.topic;
+      if (e.type === "not_topic") set.push({ key, score: -60 });
+      if (e.type === "follow_topic") set.push({ key, score: 25, floor: true });
+      if (e.type === "unfollow_topic") set.push({ key, score: null });
+    }
+    if (e.author && e.author !== userId) {
+      if (e.type === "mute") set.push({ key: `a:${e.author}`, score: MUTED * 2 });
+      if (e.type === "unmute") set.push({ key: `a:${e.author}`, score: null });
+    }
+  }
+
+  const deltas = Object.entries(add).filter(([, v]) => Math.abs(v) > 0.001);
+  if (deltas.length) {
+    await db.execute(sql`
+      insert into ${feedInterests} (user_id, key, score, updated_at)
+      values ${valuesOf(deltas.map(([k, v]) => sql`(${userId}, ${k}, ${v}, now())`))}
+      on conflict (user_id, key) do update set
+        score = greatest(-2000, least(400, ${feedInterests.score} * ${FADE} + excluded.score)),
+        updated_at = now()`);
+  }
+  for (const s of set) {
+    if (s.score === null) await db.delete(feedInterests).where(and(eq(feedInterests.userId, userId), eq(feedInterests.key, s.key)));
+    else
+      await db.execute(sql`
+        insert into ${feedInterests} (user_id, key, score, updated_at) values (${userId}, ${s.key}, ${s.score}, now())
+        on conflict (user_id, key) do update set
+          score = ${s.floor ? sql`greatest(${feedInterests.score} * ${FADE}, excluded.score)` : sql`excluded.score`},
+          updated_at = now()`);
+  }
+
+  const rows = [...state.entries()];
+  if (rows.length) {
+    await db.execute(sql`
+      insert into ${feedItemState} (user_id, item_id, seen, dwell_ms, opened_at, hidden, updated_at)
+      values ${valuesOf(rows.map(([id, s]) => sql`(${userId}, ${id}, ${s.seen}, ${s.dwell}, ${s.opened ? sql`now()` : sql`null`}::timestamptz, ${s.hidden ?? false}, now())`))}
+      on conflict (user_id, item_id) do update set
+        seen = least(1000, ${feedItemState.seen} + excluded.seen),
+        dwell_ms = least(2000000000, ${feedItemState.dwellMs} + excluded.dwell_ms),
+        opened_at = coalesce(excluded.opened_at, ${feedItemState.openedAt}),
+        updated_at = now()`);
+    const hides = rows.filter(([, s]) => s.hidden !== undefined);
+    for (const [id, s] of hides) await db.update(feedItemState).set({ hidden: s.hidden! }).where(and(eq(feedItemState.userId, userId), eq(feedItemState.itemId, id)));
+  }
+  // Now and then, drop what is too old to matter.
+  if (Math.random() < 0.02) await db.execute(sql`delete from ${feedItemState} where user_id = ${userId} and updated_at < now() - interval '180 days'`);
+}
+
+export type ItemState = { read: Record<string, number>; seen: Record<string, number>; hidden: string[]; dwell: Record<string, number> };
+
+/** What the feed has learned about this member: interests (faded to today) and which posts they already met. */
+export async function learned(userId: string): Promise<{ profile: Profile; state: ItemState }> {
+  const [rows, st] = await Promise.all([
+    db.execute<{ key: string; score: number }>(sql`
+      select key, (score * ${FADE})::float8 as score from ${feedInterests}
+      where user_id = ${userId} order by abs(score) desc limit 500`),
+    db.execute<{ id: string; seen: number; dwell: number; opened: boolean; hidden: boolean }>(sql`
+      select item_id as id, seen, dwell_ms as dwell, opened_at is not null as opened, hidden from ${feedItemState}
+      where user_id = ${userId} and updated_at > now() - interval '120 days'
+      order by updated_at desc limit 2000`),
+  ]);
+  const state: ItemState = { read: {}, seen: {}, hidden: [], dwell: {} };
+  for (const r of st) {
+    if (r.opened) state.read[r.id] = 1;
+    if (r.seen) state.seen[r.id] = r.seen;
+    if (r.dwell) state.dwell[r.id] = r.dwell;
+    if (r.hidden) state.hidden.push(r.id);
+  }
+  return { profile: toProfile(rows.map((r) => ({ key: r.key, score: Number(r.score) }))), state };
+}
+
+/**
+ * "Readers like you also liked": members who engaged with the same posts as this reader (liked,
+ * saved, opened or read a while), and what else they engaged with. Item id → how strongly.
+ */
+export async function peerItems(userId: string): Promise<Record<string, number>> {
+  const rows = await db.execute<{ id: string; w: number }>(sql`
+    with eng as (
+      select user_id as u, article_id::text as item from article_reactions
+      union all select user_id, article_id::text from bookmarks
+      union all select user_id, 't:' || target_id::text from forum_votes where target_type = 'thread' and value > 0
+      union all select user_id, 't:' || thread_id::text from thread_bookmarks
+      union all select user_id, item_id from feed_item_state where (opened_at is not null or dwell_ms >= 8000) and updated_at > now() - interval '120 days'
+    ),
+    mine as (select distinct item from eng where u = ${userId} limit 400),
+    peers as (
+      select e.u, count(distinct e.item)::int as c from eng e join mine m on m.item = e.item
+      where e.u <> ${userId} group by e.u order by c desc limit 60
+    )
+    select e.item as id, sum(p.c)::int as w from eng e join peers p on p.u = e.u
+    where e.item not in (select item from mine)
+    group by e.item order by w desc limit 300`);
+  return Object.fromEntries(rows.map((r) => [r.id, Number(r.w)]));
+}
+
+/** Display names for topics ("ssc-science", "#physics", "qa") and writers, for the reader's own lists. */
+export async function topicNames(topics: string[], locale: Locale, qa: string): Promise<Record<string, string>> {
+  const out: Record<string, string> = {};
+  const plain = topics.filter((t) => !t.startsWith("#") && t !== "qa");
+  const tagSlugs = topics.filter((t) => t.startsWith("#")).map((t) => t.slice(1));
+  const [groups, cats, tg] = await Promise.all([
+    plain.length ? db.select({ slug: forumGroups.slug, bn: forumGroups.nameBn, en: forumGroups.nameEn }).from(forumGroups).where(inArray(forumGroups.slug, plain)) : [],
+    plain.length ? db.select({ slug: categories.slug, bn: categories.nameBn, en: categories.nameEn }).from(categories).where(inArray(categories.slug, plain)) : [],
+    tagSlugs.length ? db.select({ slug: tags.slug, bn: tags.nameBn, en: tags.nameEn }).from(tags).where(inArray(tags.slug, tagSlugs)) : [],
+  ]);
+  for (const r of [...cats, ...groups]) out[r.slug] = locale === "en" ? r.en : r.bn;
+  for (const r of tg) out[`#${r.slug}`] = locale === "en" ? r.en : r.bn;
+  for (const t of topics) {
+    if (t === "qa") out[t] = qa;
+    else if (!out[t] && t.startsWith("#")) out[t] = t.slice(1).replace(/-/g, " ");
+  }
+  return out;
+}
+
+/** Topics a reader can pick from to start (groups and blog topics). */
+export async function topicChoices(locale: Locale, blogSectionId: string | null): Promise<{ key: string; name: string }[]> {
+  const [groups, cats] = await Promise.all([
+    db.select({ slug: forumGroups.slug, bn: forumGroups.nameBn, en: forumGroups.nameEn }).from(forumGroups).where(eq(forumGroups.active, true)).orderBy(forumGroups.sort).limit(30),
+    blogSectionId
+      ? db.select({ slug: categories.slug, bn: categories.nameBn, en: categories.nameEn }).from(categories).where(and(eq(categories.sectionId, blogSectionId), eq(categories.isActive, true), isNull(categories.parentId))).limit(30)
+      : [],
+  ]);
+  // Groups first (what students come for), then the blog's main topics; one chip per name.
+  const seen = new Set<string>();
+  return [...groups, ...cats]
+    .map((r) => ({ key: r.slug, name: locale === "en" ? r.en : r.bn }))
+    .filter((r) => !seen.has(r.key) && !seen.has(r.name) && (seen.add(r.key), seen.add(r.name)));
+}
+
+/** Names and photos of muted writers. */
+export async function peopleByIds(ids: string[]) {
+  if (!ids.length) return [];
+  return db.select({ id: users.id, name: users.name, image: users.image }).from(users).where(inArray(users.id, ids.slice(0, 200)));
+}
+
+/** Start over: forget everything the feed learned about this member. */
+export async function forgetAll(userId: string): Promise<void> {
+  await Promise.all([db.delete(feedInterests).where(eq(feedInterests.userId, userId)), db.delete(feedItemState).where(eq(feedItemState.userId, userId))]);
+}

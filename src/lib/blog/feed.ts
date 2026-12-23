@@ -168,12 +168,16 @@ export async function feedCandidates(locale: Locale, sectionId: string, category
       reactions: reactionsOf,
       comments: commentsOf,
       saves: savesOf,
+      tags: sql<string[]>`coalesce((select array_agg(tg.slug) from article_tags atg join tags tg on tg.id = atg.tag_id where atg.article_id = ${articles.id}), '{}')`,
     })
     .from(articles)
     .leftJoin(categories, eq(categories.id, articles.categoryId))
     .where(and(eq(articles.sectionId, sectionId), eq(articles.status, "published"), shownIn(locale), categoryId ? inCategoryTree(categoryId) : undefined))
     .orderBy(desc(articles.publishedAt))
-    .limit(400);
+    .limit(400)
+    .then((rows) =>
+      rows.map(({ tags, ...r }) => ({ ...r, kind: "article" as const, topics: [r.categorySlug, ...(tags ?? []).map((t) => `#${t}`)].filter((x): x is string => !!x) })),
+    );
 }
 
 /** Full feed cards for these ids, in the given order. */

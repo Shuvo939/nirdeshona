@@ -1,6 +1,5 @@
 "use client";
 
-import { muteWriter } from "./feed-settings";
 import { Bookmark, EyeOff, Flag, Link2, MessageCircle, MoreHorizontal, Share2, ThumbsDown, ThumbsUp, Trash2, X, UserX } from "lucide-react";
 import { useEffect, useRef, useState, type ComponentProps } from "react";
 import { createPortal } from "react-dom";
@@ -12,7 +11,6 @@ import { toast } from "@/components/community/toast";
 import { FeedTime } from "@/components/ui/feed-time";
 import Link from "@/components/ui/link";
 import { UserAvatar } from "@/components/ui/user-avatar";
-import { feedHistory } from "@/lib/blog/history";
 import { REACTIONS, type Reaction } from "@/lib/community/reaction-kinds";
 import { formatNumber, type Locale } from "@/lib/i18n/config";
 import { profileHref } from "@/lib/profile/link";
@@ -26,6 +24,8 @@ import { openLogin } from "@/components/auth/login-dialog";
 import { cn, href } from "@/lib/utils";
 
 import { postHref } from "./feed-post";
+import { TuneItems, type TuneLabels } from "./feed-tune";
+import { feedSignal, watchCard } from "@/lib/feed/signals";
 
 /** The collapsed text: about four short lines, cut at a word, like social feeds' "… See more". */
 function clip(text: string, max = 230, lines = 4): string {
@@ -69,7 +69,12 @@ export type FeedPost = {
   preview?: string;
   /** In the community feed: a member's post, a group post or a question (not a blog post). */
   thread?: import("@/components/feed/thread-card").FeedThreadView;
+  /** "For you" only: the post's main topic (for "not interested in …") and why it is here. */
+  tune?: FeedTune;
 };
+
+/** What the ⋯ menu needs to tune the feed from a card (filled in by /api/blog/feed). */
+export type FeedTune = { topic: string | null; topicName: string | null; why: { code: string; name?: string | null } };
 
 export type FeedCardLabels = {
   read: string;
@@ -86,6 +91,8 @@ export type FeedCardLabels = {
   blog: string;
   /** "Don't show posts from this writer" (feed settings). */
   mute?: string;
+  /** The ⋯ items that teach the feed (more / less like this, not this topic, mute, why). */
+  tune?: TuneLabels;
 };
 
 export type CommunityLabels = PostReactionLabels &
@@ -202,15 +209,11 @@ function CardMenu({
               <Share2 className="size-[18px]" /> {community.shareAction}
             </button>
             <div className="my-1 h-px bg-border" />
-            <button type="button" role="menuitem" onClick={() => (setPos(null), onHide(true))} className={item}>
-              <ThumbsDown className="size-[18px]" /> {labels.showLess}
-            </button>
-            <button type="button" role="menuitem" onClick={() => (setPos(null), onHide(false))} className={item}>
-              <EyeOff className="size-[18px]" /> {labels.hide}
-            </button>
-            {labels.mute && p.author && (
-              <button type="button" role="menuitem" onClick={() => (setPos(null), muteWriter(p.author!.id, p.author!.name))} className={item}>
-                <UserX className="size-[18px]" /> {labels.mute}
+            {labels.tune ? (
+              <TuneItems p={p} L={labels.tune} close={() => setPos(null)} onHide={onHide} item={item} />
+            ) : (
+              <button type="button" role="menuitem" onClick={() => (setPos(null), onHide(true))} className={item}>
+                <ThumbsDown className="size-[18px]" /> {labels.showLess}
               </button>
             )}
             <Link href={report} role="menuitem" onClick={() => setPos(null)} className={item}>
@@ -279,12 +282,18 @@ export function FeedCard({
     return track(el, {
       chars,
       onSeen: () => {
-        feedHistory.seen(p.id);
+        feedSignal({ type: "impression", item: p.id }, { id: p.id, cat: p.categorySlug, author: p.author?.id ?? null });
         // The author's own reading is not a view (the server checks co-authors too).
         if (!ownPost && queueView({ type: "article", id: p.id })) setViews((v) => v + 1);
       },
     });
   }, [p.id, chars, ownPost]);
+  // How long the card stays in view, and taps on its links: what the feed learns from (lib/feed/signals.ts).
+  useEffect(() => {
+    const el = self.current;
+    if (!el || ownPost) return;
+    return watchCard(el, { id: p.id, cat: p.categorySlug, author: p.author?.id ?? null });
+  }, [p.id, p.categorySlug, p.author?.id, ownPost]);
 
   if (gone) return null;
 
@@ -384,8 +393,8 @@ export function FeedCard({
           shareUrl={url}
           lazy
           onComment={() => setComments((v) => !v)}
-          onEngage={() => feedHistory.engaged(who)}
-          onSave={() => feedHistory.engaged(who)}
+          onEngage={() => feedSignal({ type: "like", item: p.id }, who)}
+          onSave={() => feedSignal({ type: "save", item: p.id }, who)}
           views={views}
         />
       </div>
@@ -421,11 +430,17 @@ export function StoryCard({ p, locale, labels, community, loginHref, onHide }: {
     return track(el, {
       chars,
       onSeen: () => {
-        feedHistory.seen(p.id);
+        feedSignal({ type: "impression", item: p.id }, { id: p.id, cat: p.categorySlug, author: p.author?.id ?? null });
         if (!ownPost) queueView({ type: "article", id: p.id });
       },
     });
   }, [p.id, chars, ownPost]);
+  // How long the card stays in view, and taps on its links: what the feed learns from (lib/feed/signals.ts).
+  useEffect(() => {
+    const el = self.current;
+    if (!el || ownPost) return;
+    return watchCard(el, { id: p.id, cat: p.categorySlug, author: p.author?.id ?? null });
+  }, [p.id, p.categorySlug, p.author?.id, ownPost]);
 
   const save = async () => {
     if (!viewer) return openLogin(loginHref);
@@ -437,6 +452,7 @@ export function StoryCard({ p, locale, labels, community, loginHref, onHide }: {
       return toast(community.loadError);
     }
     setSaved(r.saved);
+    if (r.saved) feedSignal({ type: "save", item: p.id }, { id: p.id, cat: p.categorySlug, author: p.author?.id ?? null });
     toast(r.saved ? community.saved : community.save);
   };
 
