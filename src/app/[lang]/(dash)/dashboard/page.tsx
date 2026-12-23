@@ -549,7 +549,7 @@ export default async function Dashboard({ params }: PageProps<"/[lang]/dashboard
             </h1>
             <p className="text-sm text-muted-foreground">{t.dashboard.title}</p>
             <div className="no-scrollbar -mx-4 mt-3 flex items-center gap-2 overflow-x-auto px-4 sm:mx-0 sm:flex-wrap sm:px-0 [&>*]:shrink-0">
-              <Link href={href(locale, "/dashboard/customize")} className="inline-flex items-center gap-2 rounded-full bg-muted px-4 py-2 text-sm font-semibold hover:bg-foreground/10">
+              <Link href={`${href(locale, "/account")}?tab=customize`} className="inline-flex items-center gap-2 rounded-full bg-muted px-4 py-2 text-sm font-semibold hover:bg-foreground/10">
                 <SlidersHorizontal className="size-4" /> {t.custom.open}
               </Link>
               {(practice?.streak ?? 0) > 0 && (

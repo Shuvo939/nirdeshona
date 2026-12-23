@@ -2,11 +2,18 @@ import type { Metadata } from "next";
 import { and, asc, eq, isNull } from "drizzle-orm";
 import { notFound } from "next/navigation";
 
-import { BellRing, ShieldUser, UserPen } from "lucide-react";
-import type { ReactNode } from "react";
+import { BellRing, ShieldUser } from "lucide-react";
 import Link from "@/components/ui/link";
 import { ChangePassword } from "@/components/account/account-view";
 import { ProfileTabs } from "@/components/profile/profile-tabs";
+import { CustomizeForm } from "@/components/account/customize-form";
+import { NotifyPrefsForm } from "@/components/dashboard/notify-prefs-form";
+import { MessageSettings } from "@/components/messages/message-ui";
+import { PushSwitch } from "@/components/messages/push-prompt";
+import { getMessagesFrom, listBlocked } from "@/lib/messages";
+import { getPrefs } from "@/lib/notifications";
+import { defaultHomeOrder, normalizePrefs } from "@/lib/prefs/defs";
+import { customizeData } from "@/lib/profile/mine";
 
 import { SecurityPanel } from "@/components/account/security-panel";
 
@@ -44,6 +51,12 @@ export default async function AccountPage({ params, searchParams }: PageProps<"/
   const hasPassword = accs.some((a) => a.providerId === "credential");
   const student = !profile?.accountType || profile.accountType === "student";
   const A = t.account;
+  const N = t.notifyPrefs;
+  const [notifyPrefs, msgFrom, blocked, cz] = await Promise.all([getPrefs(user.id), getMessagesFrom(user.id), listBlocked(user.id), customizeData(user.id)]);
+  const groups = t.onboarding.groups as Record<string, string>;
+  const czLevel = lang === "bn" ? cz?.levelBn : (cz?.levelEn ?? cz?.levelBn);
+  const study = czLevel ? [czLevel, cz?.group ? groups[cz.group] : null].filter(Boolean).join(" · ") : null;
+  const kind = cz?.accountType === "teacher" || roleAtLeast(user.role, "teacher") ? "teacher" : cz?.accountType === "general" ? "general" : "student";
   const panel = {
     t: t.account.security,
     locale: lang,
@@ -66,24 +79,73 @@ export default async function AccountPage({ params, searchParams }: PageProps<"/
         compact
         title={t.account.title}
         crumbs={[{ label: t.nav.dashboard, href: href(lang, "/dashboard") }, { label: t.account.title }]}
-        actions={<HeroAction href={href(lang, "/dashboard/notifications/settings")} icon={<BellRing className="size-[18px]" />} label={t.notifyPrefs.title} />}
+        actions={<HeroAction href={`${href(lang, "/account")}?tab=alerts`} icon={<BellRing className="size-[18px]" />} label={t.notifyPrefs.title} />}
       />
-      {/* Settings in tabs; the profile itself (photo, cover, name, about, experience) is edited on the profile page. */}
+      {/* Settings in tabs (the profile itself is edited on the profile page). */}
       <div className="mx-auto max-w-3xl px-4 pb-10">
-        <Link href={href(lang, "/dashboard/profile/edit")} className="mb-4 flex items-center gap-3 rounded-2xl bg-card p-4 shadow-soft hover:bg-muted/40">
-          <span className="grid size-10 shrink-0 place-items-center rounded-full bg-muted"><UserPen className="size-5" /></span>
-          <span className="min-w-0 flex-1 text-sm text-muted-foreground">{A.editProfileCard}</span>
-          <span className="shrink-0 text-sm font-semibold">{A.editProfileOpen} →</span>
-        </Link>
         <ProfileTabs
           param="tab"
           initial={tab}
           tabs={[
-            { key: "security", label: A.tabs.security, count: 0, always: true, body: <SecurityPanel {...panel} only={["devices"]} /> },
-            ...(hasPassword ? [{ key: "password", label: A.tabs.password, count: 0, always: true, body: <ChangePassword t={t.account} authT={t.auth} /> }] : []),
-            { key: "alerts", label: A.tabs.alerts, count: 0, always: true, body: <LinkCard icon={<BellRing className="size-5" />} title={t.notifyPrefs.title} text={A.alertsLead} cta={A.alertsOpen} to={href(lang, "/dashboard/notifications/settings")} /> },
-            { key: "privacy", label: A.tabs.privacy, count: 0, always: true, body: <LinkCard icon={<ShieldUser className="size-5" />} title={A.tabs.privacy} text={A.privacyLead} cta={A.privacyOpen} to={href(lang, "/messages/settings")} /> },
-            { key: "interests", label: A.tabs.interests, count: 0, always: true, body: <SecurityPanel {...panel} only={["about"]} /> },
+            {
+              // Everything about keeping the account safe in one place: devices, password, who can message you.
+              key: "security",
+              label: A.tabs.security,
+              count: 0,
+              always: true,
+              body: (
+                <div className="flex flex-col gap-5">
+                  <SecurityPanel {...panel} only={["devices"]} />
+                  {hasPassword && <ChangePassword t={t.account} authT={t.auth} />}
+                  <section id="privacy" className="scroll-mt-24 rounded-3xl bg-card p-5 shadow-soft sm:p-6">
+                    <h2 className="mb-1 flex items-center gap-2 text-lg font-semibold">
+                      <span className="grid size-9 place-items-center rounded-xl bg-muted"><ShieldUser className="size-[18px]" /></span> {A.tabs.privacy}
+                    </h2>
+                    <p className="mb-4 text-sm text-muted-foreground">{A.privacyLead}</p>
+                    {/* The same settings as the chat popup's (one place on the server, so both stay in step). */}
+                    <MessageSettings value={msgFrom} blocked={blocked.map((b) => ({ id: b.id, name: b.name }))} locale={lang} L={t.messages} noPush />
+                  </section>
+                </div>
+              ),
+            },
+            {
+              key: "alerts",
+              label: A.tabs.alerts,
+              count: 0,
+              always: true,
+              body: (
+                <section className="rounded-3xl bg-card p-5 shadow-soft sm:p-6">
+                  <h2 className="mb-1 flex items-center gap-2 text-lg font-semibold">
+                    <span className="grid size-9 place-items-center rounded-xl bg-muted"><BellRing className="size-[18px]" /></span> {N.title}
+                  </h2>
+                  <p className="mb-4 text-sm text-muted-foreground">{N.text}</p>
+                  {/* Phone / computer notifications for this browser, then what comes where. */}
+                  <div className="mb-5">
+                    <PushSwitch L={t.messages.push} />
+                  </div>
+                  <NotifyPrefsForm prefs={notifyPrefs} labels={{ kindsTitle: N.kindsTitle, app: N.app, email: N.email, kinds: N.kinds, digestTitle: N.digestTitle, digestText: N.digestText, digest: N.digest, remindTitle: N.remindTitle, remindText: N.remindText, remind: N.remind, emailOff: N.emailOff, emailOffText: N.emailOffText, save: N.save, saved: N.saved }} />
+                </section>
+              ),
+            },
+            {
+              key: "customize",
+              label: t.custom.title,
+              count: 0,
+              always: true,
+              body: (
+                <CustomizeForm
+                  locale={lang}
+                  t={t.custom}
+                  theme={{ theme: t.ui.theme, light: t.ui.light, dark: t.ui.dark, system: t.ui.system }}
+                  initial={normalizePrefs(cz?.prefs)}
+                  homeDefaults={defaultHomeOrder(kind)}
+                  teacher={kind === "teacher"}
+                  editHref={`/${lang}/welcome?edit&next=${encodeURIComponent(`/${lang}/account?tab=customize`)}`}
+                  study={study}
+                  labels={{ messages: t.messages.title, home: t.me.nav.home }}
+                />
+              ),
+            },
             ...(student ? [{ key: "guardian", label: A.tabs.guardian, count: 0, always: true, body: <SecurityPanel {...panel} only={["guardian"]} /> }] : []),
             { key: "data", label: A.tabs.data, count: 0, always: true, body: <SecurityPanel {...panel} only={["data"]} /> },
           ]}
@@ -93,17 +155,3 @@ export default async function AccountPage({ params, searchParams }: PageProps<"/
   );
 }
 
-/** A tab whose settings live on their own page: what's there and the way in. */
-function LinkCard({ icon, title, text, cta, to }: { icon: ReactNode; title: string; text: string; cta: string; to: string }) {
-  return (
-    <section className="rounded-3xl bg-card p-5 shadow-soft sm:p-6">
-      <h2 className="flex items-center gap-2 text-lg font-semibold">
-        <span className="grid size-9 place-items-center rounded-xl bg-muted">{icon}</span> {title}
-      </h2>
-      <p className="mt-1 text-sm text-muted-foreground">{text}</p>
-      <Link href={to} className="mt-4 inline-flex h-10 items-center rounded-full bg-primary px-5 text-sm font-semibold text-primary-foreground">
-        {cta}
-      </Link>
-    </section>
-  );
-}

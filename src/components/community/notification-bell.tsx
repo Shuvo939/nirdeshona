@@ -192,7 +192,7 @@ export function NotificationBell({ locale, unread, labels }: { locale: Locale; u
               </button>
             )}
             {labels.settings && (
-              <Link href={`/${locale}/dashboard/notifications/settings`} onClick={() => setOpen(false)} aria-label={labels.settings} title={labels.settings} className="grid size-9 place-items-center rounded-full hover:bg-muted">
+              <Link href={`/${locale}/account?tab=alerts`} onClick={() => setOpen(false)} aria-label={labels.settings} title={labels.settings} className="grid size-9 place-items-center rounded-full hover:bg-muted">
                 <Settings className="size-[18px]" />
               </Link>
             )}

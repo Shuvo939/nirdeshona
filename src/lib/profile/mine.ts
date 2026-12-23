@@ -29,3 +29,13 @@ export async function profileEditData(userId: string) {
   ]);
   return { profile: profile ?? null, username: me?.username ?? null, levels: lvls, experiences };
 }
+
+/** What Settings → Customise needs: saved preferences and a one-line "what I study". */
+export async function customizeData(userId: string) {
+  const [row] = await db
+    .select({ prefs: profiles.prefs, accountType: profiles.accountType, group: profiles.groupSlug, levelBn: levels.nameBn, levelEn: levels.nameEn })
+    .from(profiles)
+    .leftJoin(levels, eq(levels.slug, profiles.levelSlug))
+    .where(eq(profiles.userId, userId));
+  return row ?? null;
+}

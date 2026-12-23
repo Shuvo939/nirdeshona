@@ -52,7 +52,7 @@ export default async function UnsubscribePage({ params, searchParams }: PageProp
             <p className="text-muted-foreground">{n.unsubBad}</p>
           )}
           <p className="mt-6 text-sm">
-            <Link href={href(lang, "/dashboard/notifications/settings")} className="underline">
+            <Link href={`${href(lang, "/account")}?tab=alerts`} className="underline">
               {n.title}
             </Link>
           </p>
