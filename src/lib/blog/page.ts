@@ -14,7 +14,7 @@ export async function writerPage(lang: Locale, path: string) {
   const user = await requireUser(lang, path);
   if (user.needsCode && roleAtLeast(user.actualRole, "editor")) redirect(`/${lang}/verify-login?next=${encodeURIComponent(path)}`);
   const writer = { id: user.id, role: user.role, writerSince: (await getWriter(user.id))?.writerSince ?? null };
-  if (!canWrite(writer)) redirect(`/${lang}/write`);
+  if (!canWrite(writer)) redirect(`/${lang}/dashboard/studio/writing`);
   const blog = await blogSection();
   if (!blog) notFound();
   // Sub-categories are shown under their parent ("Career › Interviews").

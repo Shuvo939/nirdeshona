@@ -6,7 +6,10 @@ import { db } from "@/lib/db";
 import { articleTags, articles, categories, feedInterests, feedItemState, forumGroups, forumThreads, profiles, tags, users } from "@/lib/db/schema";
 import type { Locale } from "@/lib/i18n/config";
 
-import { deltasFor, HALF_LIFE_DAYS, MUTED, rankGroups, tagTopic, toProfile, type GroupLike, type FeedEvent, type ItemKind, type ItemMeta, type Profile } from "./learn-rules";
+import { autoTopics } from "./auto-topics";
+import { autoTopicNames, topicVocab } from "./topics";
+
+import { deltasFor, HALF_LIFE_DAYS, levelCategory, MUTED, rankGroups, tagTopic, toProfile, type GroupLike, type FeedEvent, type ItemKind, type ItemMeta, type Profile } from "./learn-rules";
 
 /*
  * The feed's memory of a signed-in member (tables feed_interests, feed_item_state). The browser
@@ -27,7 +30,7 @@ export async function itemMeta(ids: string[]): Promise<Map<string, ItemMeta>> {
   const [threads, arts, artTags] = await Promise.all([
     tIds.length
       ? db
-          .select({ id: forumThreads.id, kind: forumThreads.kind, group: forumGroups.slug, tags: forumThreads.tags, author: forumThreads.authorId, anonymous: forumThreads.anonymous })
+          .select({ id: forumThreads.id, kind: forumThreads.kind, group: forumGroups.slug, tags: forumThreads.tags, author: forumThreads.authorId, anonymous: forumThreads.anonymous, title: forumThreads.title, text: sql<string>`left(${forumThreads.body}, 700)` })
           .from(forumThreads)
           .leftJoin(forumGroups, eq(forumGroups.id, forumThreads.groupId))
           .where(inArray(forumThreads.id, tIds))
@@ -37,9 +40,10 @@ export async function itemMeta(ids: string[]): Promise<Map<string, ItemMeta>> {
       : [],
     aIds.length ? db.select({ id: articleTags.articleId, slug: tags.slug }).from(articleTags).innerJoin(tags, eq(tags.id, articleTags.tagId)).where(inArray(articleTags.articleId, aIds)) : [],
   ]);
+  const vocab = threads.length ? await topicVocab() : [];
   for (const t of threads) {
     const kind: ItemKind = t.kind === "question" ? "question" : "post";
-    const topics = [t.group, t.kind === "question" ? "qa" : null, ...t.tags.map(tagTopic)].filter((x): x is string => !!x);
+    const topics = [t.group, t.kind === "question" ? "qa" : null, ...t.tags.map(tagTopic), ...autoTopics(t.text ?? "", vocab, t.title ?? "")].filter((x): x is string => !!x);
     // An anonymous question still teaches its topic, never who asked.
     out.set(T + t.id, { topics, author: t.anonymous ? null : t.author, kind });
   }
@@ -77,6 +81,8 @@ export async function recordEvents(userId: string, events: EventIn[]): Promise<v
       if (e.type === "not_topic") set.push({ key, score: -60 });
       if (e.type === "follow_topic") set.push({ key, score: 25, floor: true });
       if (e.type === "unfollow_topic") set.push({ key, score: null });
+      if (e.type === "boost_topic") add[key] = (add[key] ?? 0) + 8;
+      if (e.type === "lower_topic") add[key] = (add[key] ?? 0) - 8;
     }
     if (e.author && e.author !== userId) {
       if (e.type === "mute") set.push({ key: `a:${e.author}`, score: MUTED * 2 });
@@ -170,7 +176,7 @@ export async function peerItems(userId: string): Promise<Record<string, number>>
 /** Display names for topics ("ssc-science", "#physics", "qa") and writers, for the reader's own lists. */
 export async function topicNames(topics: string[], locale: Locale, qa: string): Promise<Record<string, string>> {
   const out: Record<string, string> = {};
-  const plain = topics.filter((t) => !t.startsWith("#") && t !== "qa");
+  const plain = topics.filter((t) => !t.startsWith("#") && t !== "qa" && !t.includes(":"));
   const tagSlugs = topics.filter((t) => t.startsWith("#")).map((t) => t.slice(1));
   const [groups, cats, tg] = await Promise.all([
     plain.length ? db.select({ slug: forumGroups.slug, bn: forumGroups.nameBn, en: forumGroups.nameEn }).from(forumGroups).where(inArray(forumGroups.slug, plain)) : [],
@@ -179,6 +185,7 @@ export async function topicNames(topics: string[], locale: Locale, qa: string): 
   ]);
   for (const r of [...cats, ...groups]) out[r.slug] = locale === "en" ? r.en : r.bn;
   for (const r of tg) out[`#${r.slug}`] = locale === "en" ? r.en : r.bn;
+  Object.assign(out, await autoTopicNames(topics.filter((t) => t.startsWith("sub:") || t.startsWith("lvl:")), locale).catch(() => ({})));
   for (const t of topics) {
     if (t === "qa") out[t] = qa;
     else if (!out[t] && t.startsWith("#")) out[t] = t.slice(1).replace(/-/g, " ");
@@ -196,13 +203,28 @@ export async function groupContext(userId: string | null) {
   return { topics: mem?.profile.topics ?? {}, level: prof[0]?.level ?? null, stream: prof[0]?.stream ?? null };
 }
 
+/**
+ * Where a member's feed starts before it has learned much: their exam level and chosen subjects
+ * from their profile, as topics ("lvl:hsc", "sub:physics"). Small, so reading soon outweighs it.
+ */
+export async function seedTopics(userId: string): Promise<Record<string, number>> {
+  const [p] = await db.select({ level: profiles.levelSlug, subjects: profiles.subjectSlugs }).from(profiles).where(eq(profiles.userId, userId)).limit(1);
+  const out: Record<string, number> = {};
+  const cat = levelCategory(p?.level);
+  if (cat) out[`lvl:${cat}`] = 3;
+  for (const s of p?.subjects ?? []) out[`sub:${s.replace(/\d+$/, "")}`] = 2.5;
+  return out;
+}
+
 /** Any list of groups in this member's own order (rankGroups). */
 export async function personalGroups<G extends GroupLike>(userId: string | null, groups: G[]): Promise<G[]> {
   return rankGroups(groups, await groupContext(userId).catch(() => ({})));
 }
 
 /** Topics a reader can pick from to start (groups in their own order, then blog topics). */
-export async function topicChoices(locale: Locale, blogSectionId: string | null, userId: string | null = null): Promise<{ key: string; name: string }[]> {
+export type TopicChoice = { key: string; name: string; kind: "group" | "subject" | "level" | "blog" };
+
+export async function topicChoices(locale: Locale, blogSectionId: string | null, userId: string | null = null): Promise<TopicChoice[]> {
   const [groupRows, cats] = await Promise.all([
     db
       .select({ slug: forumGroups.slug, bn: forumGroups.nameBn, en: forumGroups.nameEn, category: forumGroups.category, memberCount: forumGroups.memberCount, postCount: forumGroups.postCount })
@@ -214,12 +236,15 @@ export async function topicChoices(locale: Locale, blogSectionId: string | null,
       ? db.select({ slug: categories.slug, bn: categories.nameBn, en: categories.nameEn }).from(categories).where(and(eq(categories.sectionId, blogSectionId), eq(categories.isActive, true), isNull(categories.parentId))).limit(30)
       : [],
   ]);
-  const groups = await personalGroups(userId, groupRows);
+  const [groups, vocab] = await Promise.all([personalGroups(userId, groupRows), topicVocab()]);
+  // Subjects and exam levels too (what Q&A and members' posts are ranked by, found in their words).
+  const autoKeys = vocab.map((v) => v.key);
+  const autoNames = await autoTopicNames(autoKeys, locale).catch(() => ({}) as Record<string, string>);
   // Groups first (what students come for), then the blog's main topics; one chip per name.
   const seen = new Set<string>();
-  return [...groups, ...cats]
-    .map((r) => ({ key: r.slug, name: locale === "en" ? r.en : r.bn }))
-    .filter((r) => !seen.has(r.key) && !seen.has(r.name) && (seen.add(r.key), seen.add(r.name)));
+  return [...groups.map((r) => ({ key: r.slug, name: locale === "en" ? r.en : r.bn, kind: "group" as const })), ...autoKeys.filter((k) => autoNames[k]).map((k) => ({ key: k, name: autoNames[k], kind: k.startsWith("lvl:") ? ("level" as const) : ("subject" as const) })), ...cats.map((r) => ({ key: r.slug, name: locale === "en" ? r.en : r.bn, kind: "blog" as const }))]
+    .filter((r) => !seen.has(r.key) && !seen.has(r.name) && (seen.add(r.key), seen.add(r.name)))
+    .map((r) => r);
 }
 
 /** Names and photos of muted writers. */

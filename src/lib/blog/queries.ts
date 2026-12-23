@@ -8,7 +8,7 @@ import { articleAuthors, articles, categories, sections, users, writerApplicatio
 import { BLOG_SECTION } from "./rules";
 
 /*
- * Reads for the writing pages (/write), the blog review pages in admin and the RSS feed.
+ * Reads for the writing pages (/dashboard/studio/writing), the blog review pages in admin and the RSS feed.
  * Public post pages use lib/content/queries like every other article.
  */
 

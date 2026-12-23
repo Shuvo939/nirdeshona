@@ -29,7 +29,7 @@ export default async function BlogAdmin({ params, searchParams }: PageProps<"/[l
         title="Blog review"
         text="Read each submitted post, file it under the right category, then publish it or send it back with a note."
         action={
-          <Link href={`/${lang}/write/new`} className="rounded-full bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground">
+          <Link href={`/${lang}/dashboard/studio/writing/new`} className="rounded-full bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground">
             + Write a post
           </Link>
         }

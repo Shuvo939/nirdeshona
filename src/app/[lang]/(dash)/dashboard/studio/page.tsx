@@ -16,7 +16,7 @@ import { cn, href } from "@/lib/utils";
 
 export const metadata: Metadata = { robots: { index: false } };
 
-const APPLY: Record<(typeof MEMBER_ROLES)[number], string> = { teacher: "/work-with-us", writer: "/write", tutor: "/study/tutor" };
+const APPLY: Record<(typeof MEMBER_ROLES)[number], string> = { teacher: "/work-with-us", writer: "/dashboard/studio/writing", tutor: "/study/tutor" };
 
 /**
  * Studio: the maker's side of the normal panel (Udemy's instructor view, Medium's stories). One
@@ -151,16 +151,16 @@ export default async function StudioPage({ params }: PageProps<"/[lang]/dashboar
               <Tile icon={<Eye className="size-5" />} label={S.views} value={n(posts.reduce((a, p) => a + (p.views ?? 0), 0))} tint={TINTS[0]!} />
             </div>
             <div className="flex flex-wrap gap-2">
-              <Action href={href(lang, "/write/new")} icon={<Plus className="size-4" />} primary>
+              <Action href={href(lang, "/dashboard/studio/writing/new")} icon={<Plus className="size-4" />} primary>
                 {S.newPost}
               </Action>
-              <Action href={href(lang, "/write")} icon={<ArrowUpRight className="size-4" />}>
+              <Action href={href(lang, "/dashboard/studio/writing")} icon={<ArrowUpRight className="size-4" />}>
                 {S.allPosts}
               </Action>
             </div>
             <List empty={S.noPosts}>
               {posts.slice(0, 5).map((p) => (
-                <Row key={p.id} href={href(lang, `/write/${p.id}`)} title={p.title} chips={[S.status[p.status as keyof typeof S.status] ?? (p.status === "review" ? S.inReview : p.status)]}>
+                <Row key={p.id} href={href(lang, `/dashboard/studio/writing/${p.id}`)} title={p.title} chips={[S.status[p.status as keyof typeof S.status] ?? (p.status === "review" ? S.inReview : p.status)]}>
                   <span>
                     {n(p.views ?? 0)} {S.views}
                   </span>

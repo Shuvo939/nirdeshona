@@ -63,7 +63,7 @@ export function SocialSubnav({ locale, labels, tutors, write, inline = false }: 
         </Link>
         {/* The blog home has its own Write in the page header (it opens the editor in place). */}
         {write && path !== "/blog" && (
-          <Link href={href(locale, "/write")} className="inline-flex h-8 items-center gap-1.5 rounded-full bg-muted px-3.5 text-sm font-semibold hover:bg-foreground/10">
+          <Link href={href(locale, "/dashboard/studio/writing")} className="inline-flex h-8 items-center gap-1.5 rounded-full bg-muted px-3.5 text-sm font-semibold hover:bg-foreground/10">
             <PenLine className="size-4" /> {write}
           </Link>
         )}

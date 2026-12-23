@@ -30,7 +30,7 @@ export function createItems(locale: Locale) {
   return [
     { kind: "ask" as const, href: href(locale, "/community/questions/ask"), label: S.ask, desc: S.askDesc, need: "member" as const },
     { kind: "post" as const, href: href(locale, "/community"), label: S.newPost, desc: S.newPostDesc, need: "member" as const },
-    { kind: "write" as const, href: href(locale, "/write/new"), label: S.write, desc: S.writeDesc, need: "writer" as const },
+    { kind: "write" as const, href: href(locale, "/dashboard/studio/writing/new"), label: S.write, desc: S.writeDesc, need: "writer" as const },
     { kind: "group" as const, href: href(locale, "/community/groups"), label: S.groupPost, desc: S.groupPostDesc, need: "member" as const },
     { kind: "quiz" as const, href: href(locale, "/exams/practice"), label: S.quiz, desc: S.quizDesc, need: "member" as const },
     { kind: "question" as const, href: href(locale, "/dashboard/studio/questions/new"), label: S.newQuestion, desc: S.newQuestionDesc, need: "teacher" as const },
