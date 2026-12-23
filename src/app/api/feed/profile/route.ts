@@ -22,13 +22,21 @@ export async function GET(req: Request) {
   if (!user) return NextResponse.json({ signedIn: false }, { headers: noStore });
   const { locale } = q.data;
   const section = await getSection(BLOG_SECTION).catch(() => null);
-  const [{ profile }, choices] = await Promise.all([learned(user.id), topicChoices(locale, section?.id ?? null, user.id).catch(() => [])]);
+  const [{ profile, state }, choices] = await Promise.all([learned(user.id), topicChoices(locale, section?.id ?? null, user.id).catch(() => [])]);
   const top = Object.entries(profile.topics)
     .filter(([, v]) => v > 0.5)
     .sort((a, b) => b[1] - a[1])
     .slice(0, 24);
   const keys = [...top.map(([k]) => k), ...profile.blocked];
-  const [names, muted] = await Promise.all([topicNames(keys, locale, getDict(locale).social.qa).catch(() => ({}) as Record<string, string>), peopleByIds(profile.muted)]);
+  const topAuthors = Object.entries(profile.authors)
+    .filter(([id, v]) => v > 1 && id !== user.id)
+    .sort((a, b) => b[1] - a[1])
+    .slice(0, 8);
+  const [names, muted, people] = await Promise.all([
+    topicNames(keys, locale, getDict(locale).social.qa).catch(() => ({}) as Record<string, string>),
+    peopleByIds(profile.muted),
+    peopleByIds(topAuthors.map(([id]) => id)),
+  ]);
   const max = top[0]?.[1] ?? 1;
   return NextResponse.json(
     {
@@ -36,6 +44,9 @@ export async function GET(req: Request) {
       interests: top.map(([key, v]) => ({ key, name: names[key] ?? key, level: Math.max(1, Math.min(3, Math.ceil((v / max) * 3))) })),
       blocked: profile.blocked.map((key) => ({ key, name: names[key] ?? key })),
       muted,
+      // Writers the feed learned they read most (strongest first).
+      authors: topAuthors.map(([id]) => people.find((p) => p.id === id)).filter(Boolean),
+      stats: { topics: top.length, writers: topAuthors.length, read: Object.keys(state.read).length, hidden: state.hidden.length },
       choices: choices.filter((c) => !top.some(([k]) => k === c.key) && !profile.blocked.includes(c.key)),
     },
     { headers: noStore },

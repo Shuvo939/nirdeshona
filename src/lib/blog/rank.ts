@@ -27,6 +27,8 @@ export type RankCandidate = {
   /** Every topic of the post (blog topic or group first, then "qa", "#tags"); categorySlug when absent. */
   topics?: string[];
   kind?: "article" | "post" | "question";
+  /** A question nobody has answered yet. */
+  unanswered?: boolean;
 };
 
 export type RankSignals = {
@@ -51,6 +53,8 @@ export type RankSignals = {
   profile?: Profile;
   /** "Readers like you also engaged with": post id → strength. */
   peers?: Record<string, number>;
+  /** The reader answers questions (Quora's "questions for you"): unanswered ones in their topics come up. */
+  answerer?: boolean;
 };
 
 export type FeedPrefs = {
@@ -139,6 +143,8 @@ export function scorePost(c: RankCandidate, s: RankSignals, now: number, seed: s
   if (x.learned && i.unknown) affinity *= 1.15;
   // Readers with the same taste liked it.
   affinity *= 1 + 0.7 * i.peer;
+  // Someone who answers sees open questions in their own topics first.
+  if (s.answerer && c.unanswered && i.topic > 0.15) affinity *= 1.45;
 
   // People first (Facebook-style): others' posts beat publisher articles, friends and own groups beat
   // strangers; the reader's own posts only stay on top for a couple of hours after posting.

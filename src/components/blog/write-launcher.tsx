@@ -26,7 +26,7 @@ export function WriteLauncher({ lang, label, B, closed, className }: { lang: "bn
   const start = async () => {
     const a = access ?? (await writeAccess(lang).catch((): Access => ({ state: "closed" })));
     if (a.state === "guest") return openLogin();
-    if (a.state === "code") return void (window.location.href = href(lang, "/write/new"));
+    if (a.state === "code") return void (window.location.href = href(lang, "/dashboard/studio/writing/new"));
     setAccess(a);
     setOpen(true);
   };
@@ -38,7 +38,7 @@ export function WriteLauncher({ lang, label, B, closed, className }: { lang: "bn
       <Overlay open={open} onClose={() => setOpen(false)} side="full" title={B.editor.newTitle} closeLabel={B.editor.newTitle} z={90} bodyClassName="px-4 pb-6 pt-2 sm:px-6">
         {access?.state === "ok" ? (
           <div className="mx-auto w-full max-w-5xl">
-            <PostEditor post={null} categories={access.categories ?? []} uiLocale={lang} base={href(lang, "/write")} canPublish={!!access.canPublish} t={B} />
+            <PostEditor post={null} categories={access.categories ?? []} uiLocale={lang} base={href(lang, "/dashboard/studio/writing")} canPublish={!!access.canPublish} t={B} />
           </div>
         ) : (
           <div className="mx-auto max-w-lg py-8 text-center">

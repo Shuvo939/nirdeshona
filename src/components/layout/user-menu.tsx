@@ -123,7 +123,7 @@ export function UserMenu({ user, locale, labels }: { user: Me; locale: string; l
       id: "more",
       label: M.tabMore,
       rows: [
-        { href: `${base}/write`, icon: PenLine, label: M.writing },
+        { href: `${base}/dashboard/studio/writing`, icon: PenLine, label: M.writing },
         { href: `${base}/help`, icon: LifeBuoy, label: M.help },
         { href: `${base}/contact?topic=report`, icon: Flag, label: M.report },
       ],

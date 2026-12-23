@@ -256,7 +256,7 @@ export async function reviewWriterApplication(_p: ActionState, form: FormData): 
       title: decision === "approve" ? "You're now a Nirdeshona writer — start writing!" : "Your writer application was answered",
       body: note || (decision === "approve" ? "Your application was approved. You can now write and submit posts for review." : "An editor reviewed your writer application."),
     },
-    href: "/write",
+    href: "/dashboard/studio/writing",
   });
   await logActivity(user.id, decision === "approve" ? "writer.approve" : "writer.reject", { type: "user", id: app.userId }, { application: id });
   return { ok: true };
@@ -321,7 +321,7 @@ export async function reviewBlogPost(_p: ActionState, form: FormData): Promise<A
         title: decision === "publish" ? `Your post is live: ${post.article.title}` : `An editor asked for changes: ${post.article.title}`,
         body: note || (decision === "publish" ? "Your post has been published. Share it with your readers." : "Open the post to see what to change, then submit it again."),
       },
-      href: decision === "publish" ? `/blog/${catSlug}/${post.article.slug}` : `/write/${id}`,
+      href: decision === "publish" ? `/blog/${catSlug}/${post.article.slug}` : `/dashboard/studio/writing/${id}`,
     });
   }
   await logActivity(user.id, decision === "publish" ? "blog.approve" : "blog.return", { type: "article", id }, { title: post.article.title });

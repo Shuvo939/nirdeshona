@@ -84,7 +84,6 @@ export function BlogFeed({
   locale,
   initial,
   initialMore,
-  topics,
   labels,
   community,
   loginHref,
@@ -136,14 +135,6 @@ export function BlogFeed({
   const [swapping, setSwapping] = useState(false);
   const [failed, setFailed] = useState(false);
   const [hidden, setHidden] = useState<Record<string, boolean>>(restored?.hidden ?? {});
-  // The topic chips in the reader's own order (what they read most first), after the page is up.
-  const [chips, setChips] = useState(topics);
-  useEffect(() => {
-    if (topics.length < 2) return;
-    const cats = feedHistory.signals().cats ?? {};
-    const sorted = topics.map((t, i) => ({ t, i, w: cats[t.slug] ?? 0 })).sort((a, b) => b.w - a.w || a.i - b.i).map((x) => x.t);
-    if (sorted.some((t, i) => t !== topics[i])) queueMicrotask(() => setChips(sorted));
-  }, [topics]);
   // A member the feed knows almost nothing about: topics to start from, above the list.
   const [start, setStart] = useState<{ key: string; name: string }[] | null>(null);
   const req = useRef(0);
@@ -359,20 +350,6 @@ export function BlogFeed({
       <Icon className="size-4" /> {label}
     </button>
   );
-  const chip = (slug: string | null, name: string) => (
-    <button
-      key={slug ?? "all"}
-      type="button"
-      aria-pressed={cat === slug}
-      onClick={() => choose({ cat: slug })}
-      className={cn(
-        "inline-flex h-8 shrink-0 items-center rounded-full border px-3.5 text-sm font-medium transition",
-        cat === slug ? "border-transparent bg-primary text-primary-foreground" : "border-border bg-card text-foreground/80 hover:bg-muted",
-      )}
-    >
-      {name}
-    </button>
-  );
 
   return (
     <div data-feed={stateKey} className="flex min-w-0 flex-col gap-4">
@@ -406,12 +383,7 @@ export function BlogFeed({
             {gear && <div className="ml-auto self-center pb-1">{gear}</div>}
           </div>
         )}
-        {topics.length > 0 && (
-          <div className="no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4 sm:mx-0 sm:flex-wrap sm:px-0">
-            {chip(null, labels.all)}
-            {chips.map((t) => chip(t.slug, t.name))}
-          </div>
-        )}
+        {/* No topic chips: the feed picks topics for the reader; ⚙ is where they steer it. */}
       </div>
       )}
       {nav && top}

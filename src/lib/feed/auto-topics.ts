@@ -1,0 +1,71 @@
+/*
+ * Topics found in a post's own words, so questions and posts without a group or tags still have
+ * topics to learn from and rank by (Quora-style: nobody picks a category). The vocabulary is the
+ * site's own subjects (from the syllabus, so new subjects work by themselves) plus exam levels and
+ * a few everyday synonyms. Pure: lib/feed/topics.ts loads the subjects; this matches.
+ *
+ * Keys: "sub:<subject slug>" and "lvl:<ssc | hsc | admission | job>".
+ */
+
+export type Vocab = { key: string; terms: string[] }[];
+
+/** Exam levels and how people write them. */
+export const LEVEL_TERMS: Vocab = [
+  { key: "lvl:ssc", terms: ["এসএসসি", "ssc", "নবম", "দশম", "class 9", "class 10", "class-9", "class-10", "মাধ্যমিক"] },
+  { key: "lvl:hsc", terms: ["এইচএসসি", "hsc", "একাদশ", "দ্বাদশ", "class 11", "class 12", "উচ্চ মাধ্যমিক", "ইন্টার"] },
+  { key: "lvl:admission", terms: ["ভর্তি", "admission", "বিশ্ববিদ্যালয়", "মেডিকেল", "বুয়েট", "ঢাবি", "গুচ্ছ", "university"] },
+  { key: "lvl:job", terms: ["বিসিএস", "bcs", "চাকরি", "job", "ব্যাংক", "bank", "প্রাইমারি", "নিয়োগ"] },
+];
+
+/** Everyday words for subjects whose syllabus name people rarely type. */
+export const SYNONYMS: Record<string, string[]> = {
+  math: ["অঙ্ক", "অংক", "গণিত", "math", "maths", "ক্যালকুলাস", "বীজগণিত", "জ্যামিতি", "ত্রিকোণমিতি"],
+  physics: ["পদার্থ", "physics", "নিউটন", "ত্বরণ"],
+  chemistry: ["রসায়ন", "chemistry", "বিক্রিয়া", "মৌল"],
+  biology: ["জীববিজ্ঞান", "biology", "কোষ", "উদ্ভিদ", "প্রাণী"],
+  english: ["ইংরেজি", "english", "grammar", "গ্রামার", "vocabulary", "essay"],
+  bangla: ["বাংলা", "ব্যাকরণ", "সাহিত্য", "কবিতা"],
+  ict: ["আইসিটি", "ict", "প্রোগ্রামিং", "programming", "কম্পিউটার", "সি প্রোগ্রাম", "html"],
+  gk: ["সাধারণ জ্ঞান", "gk", "general knowledge", "সাম্প্রতিক"],
+  history: ["ইতিহাস", "history"],
+};
+
+/** The full vocabulary from the subjects the site has (slug + names), levels and synonyms. */
+export function buildVocab(subjects: { slug: string; nameBn: string; nameEn: string }[]): Vocab {
+  const by = new Map<string, Set<string>>();
+  const add = (slug: string, term: string) => {
+    const t = term.trim().toLowerCase();
+    if (t.length < 2) return;
+    (by.get(slug) ?? by.set(slug, new Set()).get(slug)!).add(t);
+  };
+  for (const s of subjects) {
+    // "gk8" and friends are the same subject for a reader.
+    const slug = s.slug.replace(/\d+$/, "");
+    add(slug, s.nameBn.replace(/\s*[০-৯0-9]+$/, ""));
+    add(slug, s.nameEn.replace(/\s*\d+$/, ""));
+  }
+  for (const [slug, terms] of Object.entries(SYNONYMS)) if (by.has(slug)) terms.forEach((t) => add(slug, t));
+  return [...[...by].map(([slug, terms]) => ({ key: `sub:${slug}`, terms: [...terms] })), ...LEVEL_TERMS];
+}
+
+const isWordChar = (c: string | undefined) => !!c && /[\p{L}\p{N}\p{M}]/u.test(c);
+
+/** Topics whose words appear in the text (whole words; the title counts double). At most four. */
+export function autoTopics(text: string, vocab: Vocab, title = ""): string[] {
+  const hay = ` ${title.toLowerCase()} ${title.toLowerCase()} ${text.toLowerCase()} `;
+  const hits: { key: string; n: number }[] = [];
+  for (const v of vocab) {
+    let n = 0;
+    for (const t of v.terms) {
+      let i = hay.indexOf(t);
+      while (i !== -1 && n < 6) {
+        // A whole word on the Latin side; Bangla words may carry endings (গণিতের, অঙ্কে), so only the start must be clean.
+        const latin = /^[a-z0-9 ]+$/.test(t);
+        if (!isWordChar(hay[i - 1]) && (!latin || !isWordChar(hay[i + t.length]))) n++;
+        i = hay.indexOf(t, i + t.length);
+      }
+    }
+    if (n) hits.push({ key: v.key, n });
+  }
+  return hits.sort((a, b) => b.n - a.n).slice(0, 4).map((h) => h.key);
+}

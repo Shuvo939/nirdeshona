@@ -17,7 +17,7 @@ const ALLOWED = [
   "(site)/courses/[slug]/learn/",
   "(site)/courses/[slug]/progress",
   "(site)/exams/attempt/",
-  "(site)/write/[id]",
+  "(dash)/dashboard/studio/writing/[id]",
   "(site)/[section]",
   "(social)/blog/[category]",
   "(site)/tools/[tool]",

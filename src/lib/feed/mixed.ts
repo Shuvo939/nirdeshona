@@ -11,8 +11,10 @@ import { postToCard, postsByIds, verifiedTutors, viewerMarks } from "@/lib/forum
 import type { CardThread } from "@/lib/feed/card";
 import type { Locale } from "@/lib/i18n/config";
 import { followedIds } from "@/lib/people/follows";
-import { learned, peerItems } from "@/lib/feed/learn";
+import { learned, peerItems, seedTopics } from "@/lib/feed/learn";
 import { tagTopic, type Why } from "@/lib/feed/learn-rules";
+import { autoTopics } from "@/lib/feed/auto-topics";
+import { topicVocab } from "@/lib/feed/topics";
 
 /*
  * The community feed: the team's blog posts, members' own posts, group posts and questions in
@@ -42,6 +44,7 @@ type ThreadCandidate = RankCandidate & { kinds: FeedKind[] };
 
 /** Visible posts and questions from the last few months, with what ranking needs. */
 async function threadCandidates(): Promise<ThreadCandidate[]> {
+  const vocab = await topicVocab();
   const rows = await db
     .select({
       id: forumThreads.id,
@@ -55,6 +58,8 @@ async function threadCandidates(): Promise<ThreadCandidate[]> {
       answers: forumThreads.answerCount,
       comments: forumThreads.commentCount,
       tags: forumThreads.tags,
+      title: forumThreads.title,
+      text: sql<string>`left(${forumThreads.body}, 700)`,
       tutor: sql<boolean>`exists (select 1 from ${tutorProfiles} tp where tp.user_id = ${forumThreads.authorId} and tp.status = 'verified')`,
     })
     .from(forumThreads)
@@ -67,7 +72,9 @@ async function threadCandidates(): Promise<ThreadCandidate[]> {
     // Topic for interest and diversity: the group, or "qa" for questions, "me" for members' own posts.
     categorySlug: r.kind === "question" ? "qa" : (r.group ?? "me"),
     // What the feed learns from (lib/feed/learn.ts uses the same list): group, "qa", "#tags".
-    topics: [r.group, r.kind === "question" ? "qa" : null, ...r.tags.map(tagTopic)].filter((x): x is string => !!x),
+    // Plus topics found in its own words (subject, exam level), so an untagged question still has some.
+    topics: [r.group, r.kind === "question" ? "qa" : null, ...r.tags.map(tagTopic), ...autoTopics(r.text ?? "", vocab, r.title ?? "")].filter((x): x is string => !!x),
+    unanswered: r.kind === "question" && r.answers === 0,
     kind: r.kind === "question" ? ("question" as const) : ("post" as const),
     authorId: r.anonymous ? null : r.authorId,
     ownerId: r.authorId,
@@ -104,12 +111,13 @@ async function threadSignals(userId: string): Promise<RankSignals> {
       limit 500`),
     followedIds(userId).catch(() => [] as string[]),
   ]);
-  const s: Required<Pick<RankSignals, "read" | "cats" | "authors">> = { read: {}, cats: {}, authors: {} };
+  const s: Required<Pick<RankSignals, "read" | "cats" | "authors" | "answerer">> = { read: {}, cats: {}, authors: {}, answerer: false };
   for (const g of groups) s.cats[g.slug] = (s.cats[g.slug] ?? 0) + 6;
   // People the reader follows rank higher, as on any social site.
   for (const a of follows) s.authors[a] = (s.authors[a] ?? 0) + 10;
   for (const r of touched) {
     s.read[THREAD + r.id] = 1;
+    if (r.w >= 4) s.answerer = true;
     if (r.author && r.author !== userId) s.authors[r.author] = (s.authors[r.author] ?? 0) + r.w;
   }
   return s;
@@ -313,7 +321,7 @@ export async function mixedOrder(opts: {
       .map((c) => c.id);
   }
   const s = opts.signals ?? {};
-  const [mem, peer] = await Promise.all([memory, peers]);
+  const [mem, peer, seed] = await Promise.all([memory, peers, personal ? seedTopics(opts.viewer!.id).catch(() => ({})) : Promise.resolve({})]);
   // Once the feed has learned about this member, likes / saves / comments already went into it
   // (as events); the older tallies only fill in the start.
   const tally = mem && Object.keys(mem.profile.topics).length ? 0.3 : 1;
@@ -322,12 +330,14 @@ export async function mixedOrder(opts: {
     read: merge(s.read, mineBlog.read, mineThreads.read, mem?.state.read),
     seen: merge(s.seen, mem?.state.seen),
     hidden: [...(s.hidden ?? []), ...(mem?.state.hidden ?? [])],
-    cats: merge(s.cats, scale(mineBlog.cats), scale(mineThreads.cats)),
+    // A new member's class and subjects start their topics (lib/feed/learn.ts seedTopics).
+    cats: merge(s.cats, scale(mineBlog.cats), scale(mineThreads.cats), seed),
     authors: merge(s.authors, scale(mineBlog.authors), scale(mineThreads.authors)),
     less: s.less,
     prefs: s.prefs,
     profile: mem?.profile,
     peers: peer,
+    answerer: !!mineThreads.answerer,
     me: opts.viewer?.id ?? null,
     ...(await social),
   };

@@ -5,7 +5,7 @@ import { roleAtLeast, type Role } from "./roles";
  * instructor in one account). The staff level (`users.role`) is separate and only opens the admin
  * console. Pure, so rules, menus and tests share it.
  *  - teacher: builds exams, questions and courses (Studio; the editors open in the console)
- *  - writer:  writes for the blog (/write)
+ *  - writer:  writes for the blog (/dashboard/studio/writing)
  *  - tutor:   a verified Ni Tutor profile (/study/tutor)
  */
 export const MEMBER_ROLES = ["teacher", "writer", "tutor"] as const;

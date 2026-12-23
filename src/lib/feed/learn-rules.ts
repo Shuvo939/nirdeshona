@@ -23,6 +23,8 @@ export const FEED_EVENTS = [
   "less", // "show less like this"
   "not_topic", // "not interested in <topic>"
   "follow_topic",
+  "boost_topic", // the feed sheet's "more" on a topic
+  "lower_topic", // … and "less"
   "unfollow_topic", // forget a topic either way (also undoes "not interested")
   "mute", // never show this writer
   "unmute",
