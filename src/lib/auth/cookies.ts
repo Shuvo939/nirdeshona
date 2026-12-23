@@ -14,7 +14,9 @@ export function hasSessionCookie(get: (name: string) => string | undefined): boo
 }
 
 /** Runs before paint: marks <html> when a session hint exists, so CSS can hide the login button (no flash). */
-export const accountInitScript = `try{if(document.cookie.split("; ").some(function(c){return c.indexOf("${ACCOUNT_HINT_COOKIE}=")===0}))document.documentElement.dataset.account="in"}catch(e){}`;
+// It also paints the member's last-known photo into --me-img (from the "nd.me" copy the account
+// provider keeps), so avatar placeholders show the face at once on a reload instead of a grey circle.
+export const accountInitScript = `try{if(document.cookie.split("; ").some(function(c){return c.indexOf("${ACCOUNT_HINT_COOKIE}=")===0})){var h=document.documentElement;h.dataset.account="in";var m=JSON.parse(localStorage.getItem("nd.me")||"null");if(m&&typeof m.image==="string"&&m.image)h.style.setProperty("--me-img","url("+JSON.stringify(m.image)+")");if(m&&m.roles&&m.roles.indexOf("writer")>-1)h.dataset.writer="1"}}catch(e){}`;
 
 /**
  * Only same-site paths are allowed as a destination after signing in. Parsed the way the browser

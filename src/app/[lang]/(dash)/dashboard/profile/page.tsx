@@ -189,7 +189,7 @@ export default async function MyProfilePage({ params, searchParams }: PageProps<
   );
 
   return (
-    <div className="mx-auto flex max-w-3xl flex-col gap-2 pb-8 sm:gap-4 sm:px-4 sm:pt-4">
+    <div className="mx-auto flex max-w-3xl flex-col gap-2 sm:gap-4 sm:px-4 sm:pb-8 sm:pt-4">
       <h1 className="sr-only">{t.dashboard.nav.profile}</h1>
       {/* ── Cover, photo, name, numbers, actions. */}
       <section className="overflow-hidden bg-card sm:rounded-2xl sm:shadow-soft">

@@ -10,7 +10,7 @@ import { useAccount } from "@/components/account/account-provider";
 import Link from "@/components/ui/link";
 import { Overlay } from "@/components/ui/sheet";
 import type { Dict } from "@/lib/i18n/dict";
-import { href } from "@/lib/utils";
+import { cn, href } from "@/lib/utils";
 
 // The editor loads only when someone opens the popup.
 const PostEditor = dynamic(() => import("./post-editor").then((m) => m.PostEditor), { ssr: false, loading: () => <Loader2 className="mx-auto my-10 size-6 animate-spin text-muted-foreground" /> });
@@ -26,7 +26,7 @@ export function WriteLauncher({ lang, label, B, closed, className }: { lang: "bn
   const [access, setAccess] = useState<Access | null>(null);
   // The popup's header holds the editor's actions (preview, save, publish).
   const [bar, setBar] = useState<HTMLElement | null>(null);
-  const { user } = useAccount();
+  const { user, status } = useAccount();
   const router = useRouter();
   const start = async () => {
     const a = access ?? (await writeAccess(lang).catch((): Access => ({ state: "closed" })));
@@ -35,6 +35,14 @@ export function WriteLauncher({ lang, label, B, closed, className }: { lang: "bn
     setOpen(true);
   };
   // The blog is written by the team and members made writers; nobody else sees a Write button.
+  // Until the account arrives, a writer's last-known role (html[data-writer], set before paint)
+  // keeps the button's place, so the header row doesn't jump on reload.
+  if (status === "loading")
+    return (
+      <span aria-hidden className={cn(className, "pointer-events-none hidden [html[data-writer]_&]:inline-flex")}>
+        <PenLine className="size-4" /> {label}
+      </span>
+    );
   if (!user?.roles?.includes("writer")) return null;
   return (
     <>

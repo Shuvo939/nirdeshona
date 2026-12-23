@@ -433,7 +433,7 @@ export function BlogFeed({
         )}
       </div>
 
-      <div ref={end} className="flex justify-center py-2">
+      <div ref={end} className="flex justify-center py-2 empty:-mt-4 empty:py-0">
         {failed ? (
           <button type="button" onClick={() => void load({ sort, cat, offset: items.length, replace: false })} className="rounded-full border border-border bg-card px-4 py-2 text-sm font-semibold hover:bg-muted">
             {labels.error}

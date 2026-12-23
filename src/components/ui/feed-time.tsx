@@ -26,15 +26,21 @@ function subscribe(fn: () => void) {
   };
 }
 
-/**
- * "5m", "3h", "2d", "8 December" — like social feeds. Cached server HTML can't know the reader's
- * clock, so it carries the plain date and the browser switches to the relative form.
- */
+// The page may come from a cache, so the server's label can be old. Hydration reads this
+// "server" value (-1) in the browser too, and React then re-renders at once with the reader's
+// clock — a label is never left stale until the next minute's tick.
+const SERVER = -1;
+const serverNow = () => SERVER;
+// The server (and the hydration pass) label with the current time.
+const clockNow = () => Date.now();
+
+/** "5m", "3h", "2d", "8 December" — like social feeds; refreshed every minute in the browser. */
 export function FeedTime({ date, locale }: { date: string; locale: Locale }) {
-  const t = useSyncExternalStore(subscribe, () => now, () => null);
+  const t = useSyncExternalStore(subscribe, () => now, serverNow);
   return (
-    <time dateTime={date} title={formatDate(date, locale, true)}>
-      {t === null ? formatDate(date, locale) : feedTime(date, locale, t)}
+    // A cached page may be a minute or two old: the label is corrected right after hydration.
+    <time dateTime={date} title={formatDate(date, locale, true)} suppressHydrationWarning>
+      {feedTime(date, locale, t === SERVER ? clockNow() : t)}
     </time>
   );
 }

@@ -50,7 +50,8 @@ type Draft = { title: string; excerpt: string; body: string; ts: number };
 
 const AUTOSAVE_MS = 20_000;
 const MIN_BODY = 200; // the server's rule for sending a post for review
-const card = "rounded-3xl bg-card p-5 shadow-soft";
+// In the write popup on a phone the cards go flat, so everything lines up with the popup title.
+const card = "rounded-3xl bg-card p-5 shadow-soft max-sm:[[role=dialog]_&]:rounded-none max-sm:[[role=dialog]_&]:bg-transparent max-sm:[[role=dialog]_&]:px-0 max-sm:[[role=dialog]_&]:shadow-none";
 const label = "flex flex-col gap-1.5 text-sm font-medium";
 const hint = "text-xs font-normal text-muted-foreground";
 const area = cn(fieldClass, "h-auto py-3");
@@ -396,7 +397,7 @@ export function PostEditor({
           {status === "review" && <p className="rounded-2xl bg-secondary p-4 text-sm">{E.inReview}</p>}
 
           {/* The writing canvas: title and summary read like the published page. */}
-          <div className="rounded-3xl bg-card px-5 pb-5 pt-6 shadow-soft sm:px-8 sm:pt-8">
+          <div className="rounded-3xl bg-card px-5 pb-5 pt-6 shadow-soft sm:px-8 sm:pt-8 max-sm:[[role=dialog]_&]:rounded-none max-sm:[[role=dialog]_&]:bg-transparent max-sm:[[role=dialog]_&]:px-0 max-sm:[[role=dialog]_&]:shadow-none max-sm:[[role=dialog]_&]:pt-2">
             <label className="sr-only" htmlFor="post-title">
               {E.title}
             </label>
@@ -450,7 +451,7 @@ export function PostEditor({
                 setBody(v);
                 touch();
               }}
-              rows={22}
+              rows={10}
             />
             {fe.body && <p className="mt-2 text-xs text-danger">{fe.body === "too_short" ? E.needBody : err(fe.body)}</p>}
             <TextHint text={`${title}\n${excerpt}\n${body}`} surface="post" />

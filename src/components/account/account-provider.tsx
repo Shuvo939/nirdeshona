@@ -110,6 +110,8 @@ export function AccountProvider({ children }: { children: React.ReactNode }) {
     if (state.status !== "ready" || state.cached) return;
     if (state.user) document.documentElement.dataset.account = "in";
     else delete document.documentElement.dataset.account;
+    if (state.user?.roles?.includes("writer")) document.documentElement.dataset.writer = "1";
+    else delete document.documentElement.dataset.writer;
     // Another account in this browser since last time: drop the previous person's local data.
     noteAccount(state.user?.id ?? null);
   }, [state]);

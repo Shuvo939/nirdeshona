@@ -117,7 +117,7 @@ export function PostComposer({ locale, L }: { locale: Locale; L: PostComposerLab
   return (
     <div className="bg-card p-3 shadow-soft sm:rounded-3xl sm:p-4">
       <div className="flex gap-3">
-        {user ? <UserAvatar name={user.name} image={user.image ?? null} className="size-10 text-sm" /> : <span aria-hidden className="size-10 shrink-0 animate-pulse rounded-full bg-muted" />}
+        {user ? <UserAvatar name={user.name} image={user.image ?? null} className="size-10 text-sm" /> : <span aria-hidden className="me-skel size-10 shrink-0 rounded-full bg-muted" />}
         <button type="button" onClick={begin} className="min-h-10 flex-1 truncate rounded-full bg-muted px-4 py-2.5 text-left text-[15px] text-muted-foreground transition hover:bg-foreground/[0.06]">
           {body.trim() ? body : L.composer}
         </button>
