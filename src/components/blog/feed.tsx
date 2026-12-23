@@ -132,6 +132,8 @@ export function BlogFeed({
   const [items, setItems] = useState(restored?.items ?? initial);
   const [more, setMore] = useState(restored?.more ?? initialMore);
   const [busy, setBusy] = useState(false);
+  // Only a new list (tab, topic, refresh) dims the old one; loading more while scrolling never does.
+  const [swapping, setSwapping] = useState(false);
   const [failed, setFailed] = useState(false);
   const [hidden, setHidden] = useState<Record<string, boolean>>(restored?.hidden ?? {});
   // The topic chips in the reader's own order (what they read most first), after the page is up.
@@ -154,6 +156,7 @@ export function BlogFeed({
     async (opts: { sort: Sort; cat: string | null; offset: number; replace: boolean; keepVisible?: boolean }) => {
       const id = ++req.current;
       setBusy(true);
+      setSwapping(opts.replace && !opts.keepVisible);
       setFailed(false);
       try {
         let res: Response;
@@ -428,7 +431,7 @@ export function BlogFeed({
         />
       )}
 
-      <div className={cn("flex flex-col transition-opacity", story ? "overflow-hidden bg-card sm:rounded-2xl sm:border sm:border-border sm:shadow-soft" : "gap-4", busy && items.length > 0 && "opacity-70")} aria-busy={busy}>
+      <div className={cn("flex flex-col transition-opacity", story ? "overflow-hidden bg-card sm:rounded-2xl sm:border sm:border-border sm:shadow-soft" : "gap-4", busy && swapping && items.length > 0 && "opacity-70")} aria-busy={busy}>
         {items.map((p) =>
           p.id in hidden ? (
             <div key={p.id} className="flex items-center justify-between gap-3 rounded-2xl border border-border bg-card px-4 py-3 text-sm shadow-soft">

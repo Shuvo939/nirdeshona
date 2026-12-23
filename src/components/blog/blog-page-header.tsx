@@ -1,12 +1,10 @@
-import { PenLine } from "lucide-react";
-
 import { AppMark } from "@/components/layout/brand";
 import { CopyLink } from "@/components/blog/copy-link";
-import Link from "@/components/ui/link";
+import type { ReactNode } from "react";
 import { VerifiedBadge } from "@/components/ui/verified-badge";
 
 /** The blog's top, like a Facebook page: cover, the Nirdeshona mark, name, numbers, write and share. */
-export function BlogPageHeader({ name, lead, stats, writeHref, writeLabel, shareLabel, copiedLabel, url }: { name: string; lead: string; stats: string[]; writeHref: string; writeLabel: string; shareLabel: string; copiedLabel: string; url: string }) {
+export function BlogPageHeader({ name, lead, stats, write, shareLabel, copiedLabel, url }: { name: string; lead: string; stats: string[]; write: (className: string) => ReactNode; shareLabel: string; copiedLabel: string; url: string }) {
   return (
     <section className="overflow-hidden bg-card shadow-soft sm:rounded-2xl">
       <div className="hero-pattern relative aspect-[3/1] max-h-56 w-full" aria-hidden />
@@ -20,9 +18,7 @@ export function BlogPageHeader({ name, lead, stats, writeHref, writeLabel, share
         <p className="mt-1 text-[15px] leading-relaxed text-foreground/85">{lead}</p>
         <p className="mt-1.5 text-sm text-muted-foreground">{stats.join(" · ")}</p>
         <div className="mt-3 grid grid-cols-2 gap-2">
-          <Link href={writeHref} className="inline-flex h-10 items-center justify-center gap-1.5 rounded-xl bg-primary text-sm font-semibold text-primary-foreground hover:opacity-90">
-            <PenLine className="size-4" /> {writeLabel}
-          </Link>
+          {write("inline-flex h-10 items-center justify-center gap-1.5 rounded-xl bg-primary text-sm font-semibold text-primary-foreground hover:opacity-90")}
           <CopyLink url={url} label={shareLabel} copied={copiedLabel} className="inline-flex h-10 items-center justify-center gap-1.5 rounded-xl bg-muted text-sm font-semibold hover:bg-foreground/10" />
         </div>
       </div>

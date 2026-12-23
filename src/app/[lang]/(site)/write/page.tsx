@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { BookOpenCheck, Clock, Eye, FilePen, Files, Hourglass, Lightbulb, Plus, Send } from "lucide-react";
+import { BookOpenCheck, Clock, Eye, FilePen, Files, Hourglass, Lightbulb, PenLine, Plus, Send } from "lucide-react";
 import { notFound, redirect } from "next/navigation";
 
 import { StatCard } from "@/components/dashboard/parts";
@@ -10,6 +10,7 @@ import { getWriter, myPosts } from "@/lib/blog/queries";
 import { canWrite } from "@/lib/blog/rules";
 import { formatDate, formatNumber, isLocale } from "@/lib/i18n/config";
 import { getDict } from "@/lib/i18n/dict";
+import { publicUrl } from "@/lib/storage/url";
 import { cn, href } from "@/lib/utils";
 
 export const metadata: Metadata = { robots: { index: false } };
@@ -87,67 +88,81 @@ export default async function WritePage({ params, searchParams }: PageProps<"/[l
               {newBtn}
             </div>
           ) : (
-            <section className="rounded-3xl bg-card p-3 shadow-soft sm:p-4">
-              <nav className="flex gap-1 overflow-x-auto rounded-full bg-muted p-1" aria-label={B.myWriting}>
+            <section className="overflow-hidden rounded-3xl bg-card shadow-soft max-sm:-mx-4 max-sm:rounded-none">
+              {/* Tabs as an underlined row (LinkedIn), counts beside each. */}
+              <nav className="no-scrollbar flex gap-5 overflow-x-auto border-b border-border px-4" aria-label={B.myWriting}>
                 {TABS.map((k) => (
                   <Link
                     key={k}
                     href={href(lang, k === "all" ? "/write" : `/write?tab=${k}`)}
                     aria-current={tab === k ? "page" : undefined}
-                    className={cn("inline-flex shrink-0 items-center gap-1.5 rounded-full px-3.5 py-1.5 text-sm font-semibold transition", tab === k ? "bg-card text-foreground shadow-soft" : "text-muted-foreground hover:text-foreground")}
+                    className={cn("-mb-px inline-flex h-12 shrink-0 items-center gap-1.5 border-b-2 text-[15px] font-semibold transition", tab === k ? "border-foreground text-foreground" : "border-transparent text-muted-foreground hover:text-foreground")}
                   >
                     {k === "all" ? B.list.all : B.status[k]}
-                    <span className="text-xs font-normal tabular-nums opacity-70">{formatNumber(count(k), lang)}</span>
+                    <span className="rounded-full bg-muted px-1.5 text-xs font-medium tabular-nums">{formatNumber(count(k), lang)}</span>
                   </Link>
                 ))}
               </nav>
               {shown.length === 0 ? (
-                <p className="px-2 py-10 text-center text-sm text-muted-foreground">{B.list.none}</p>
+                <p className="px-4 py-10 text-center text-sm text-muted-foreground">{B.list.none}</p>
               ) : (
-                <ul className="mt-2 flex flex-col">
+                <ul className="flex flex-col divide-y divide-border">
                   {shown.map((p) => {
                     const state = stateOf(p);
                     const live = p.status === "published" ? href(p.locale, `/blog/${p.categorySlug ?? "general"}/${p.slug}`) : null;
                     const editable = p.status === "draft" || p.status === "review" || roleAtLeast(user.role, "editor");
+                    const to = editable ? href(lang, `/write/${p.id}`) : (live ?? href(lang, "/write"));
+                    const cover = publicUrl(p.coverKey);
+                    const cat = lang === "en" ? p.categoryEn : p.categoryBn;
+                    const dot = state === "published" ? "bg-success" : state === "review" ? "bg-warning" : state === "returned" ? "bg-danger" : "bg-muted-foreground";
                     return (
-                      <li key={p.id} className="flex flex-col gap-3 rounded-2xl p-3 transition hover:bg-muted/50 sm:flex-row sm:items-center">
-                        <span className={cn("hidden size-11 shrink-0 place-items-center rounded-2xl sm:grid", state === "published" ? "tint-green" : state === "review" ? "tint-amber" : state === "returned" ? "tint-rose" : "tint-blue")}>
-                          {state === "published" ? <BookOpenCheck className="size-5" /> : state === "review" ? <Send className="size-5" /> : <FilePen className="size-5" />}
-                        </span>
+                      <li key={p.id} className="group relative flex gap-3.5 px-4 py-4 transition hover:bg-muted/40">
+                        {/* The whole card opens the post; the small buttons sit above this link. */}
+                        <Link href={to} aria-label={p.title} className="absolute inset-0" />
                         <div className="min-w-0 flex-1">
-                          <div className="flex flex-wrap items-center gap-2">
-                            <span className={cn("rounded-full px-2.5 py-0.5 text-xs font-semibold", tone[state])}>{B.status[state as keyof typeof B.status]}</span>
-                            {p.locale !== lang && <span className="rounded-full bg-muted px-2 py-0.5 text-xs">{p.locale === "en" ? "English" : "বাংলা"}</span>}
-                          </div>
-                          {editable ? (
-                            <Link href={href(lang, `/write/${p.id}`)} className="mt-1.5 block truncate font-semibold hover:underline">
-                              {p.title}
-                            </Link>
-                          ) : (
-                            <p className="mt-1.5 truncate font-semibold">{p.title}</p>
-                          )}
-                          <p className="mt-1 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted-foreground">
+                          <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted-foreground">
+                            <span className={cn("inline-flex items-center gap-1.5 rounded-full px-2 py-0.5 font-semibold", tone[state])}>
+                              <span className={cn("size-1.5 rounded-full", dot)} aria-hidden /> {B.status[state as keyof typeof B.status]}
+                            </span>
+                            {cat && <span className="font-medium text-foreground/70">{cat}</span>}
+                            {p.locale !== lang && <span className="rounded-full bg-muted px-2 py-0.5">{p.locale === "en" ? "English" : "বাংলা"}</span>}
+                          </p>
+                          <h3 className="mt-1.5 line-clamp-2 text-[16px] font-bold leading-snug group-hover:underline sm:text-[17px]">{p.title || B.editor.newTitle}</h3>
+                          {p.excerpt && <p className="mt-1 line-clamp-1 text-sm text-muted-foreground">{p.excerpt}</p>}
+                          <p className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">
                             <span className="inline-flex items-center gap-1">
-                              <Clock className="size-3.5" /> {B.list.updated}: {formatDate(p.updatedAt, lang)}
+                              <Clock className="size-3.5" /> {formatDate(p.updatedAt, lang)}
                             </span>
                             {p.status === "published" && (
                               <span className="inline-flex items-center gap-1">
-                                <Eye className="size-3.5" /> {formatNumber(p.views, lang)} {B.list.views}
+                                <Eye className="size-3.5" /> {formatNumber(p.views, lang)}
                               </span>
                             )}
+                            {!!p.readingMinutes && <span>{formatNumber(p.readingMinutes, lang)} {t.section.minutes}</span>}
                           </p>
+                          {state === "returned" && p.reviewNote && <p className="mt-2 line-clamp-2 rounded-xl bg-danger-soft px-3 py-2 text-xs text-danger">{p.reviewNote}</p>}
                         </div>
-                        <div className="flex shrink-0 gap-2">
-                          {live && (
-                            <Link href={live} className="rounded-full bg-muted px-4 py-2 text-sm font-semibold hover:bg-muted/70">
-                              {B.list.view}
-                            </Link>
+                        <div className="relative flex shrink-0 flex-col items-end justify-between gap-2">
+                          {cover ? (
+                            // eslint-disable-next-line @next/next/no-img-element
+                            <img src={cover} alt="" loading="lazy" className="size-20 rounded-xl object-cover sm:h-20 sm:w-28" />
+                          ) : (
+                            <span aria-hidden className={cn("grid size-20 place-items-center rounded-xl sm:h-20 sm:w-28", state === "published" ? "tint-green" : state === "review" ? "tint-amber" : "tint-blue")}>
+                              {state === "published" ? <BookOpenCheck className="size-6" /> : state === "review" ? <Send className="size-6" /> : <FilePen className="size-6" />}
+                            </span>
                           )}
-                          {editable && (
-                            <Link href={href(lang, `/write/${p.id}`)} className="rounded-full bg-foreground px-4 py-2 text-sm font-semibold text-background">
-                              {B.list.open}
-                            </Link>
-                          )}
+                          <div className="relative z-10 flex gap-1">
+                            {live && (
+                              <Link href={live} aria-label={B.list.view} title={B.list.view} className="grid size-9 place-items-center rounded-full bg-muted hover:bg-foreground/10">
+                                <Eye className="size-4" />
+                              </Link>
+                            )}
+                            {editable && (
+                              <Link href={href(lang, `/write/${p.id}`)} aria-label={B.list.open} title={B.list.open} className="grid size-9 place-items-center rounded-full bg-muted hover:bg-foreground/10">
+                                <PenLine className="size-4" />
+                              </Link>
+                            )}
+                          </div>
                         </div>
                       </li>
                     );

@@ -338,7 +338,7 @@ export default async function MemberHome(props: PageProps<"/[lang]/me">) {
   );
 
   const head = (title: string, to: string, all: string) => (
-    <div className="mb-3 flex items-center justify-between gap-3 px-1">
+    <div className="mb-2 mt-3 flex items-center justify-between gap-3 px-1 sm:mb-3 sm:mt-2">
       <h2 className="text-lg font-bold">{title}</h2>
       <Link href={href(locale, to)} className="inline-flex shrink-0 items-center gap-1 text-sm font-semibold text-muted-foreground hover:text-foreground">
         {all} <ArrowRight className="size-3.5" />
