@@ -24,8 +24,14 @@ import { threadCardLabels } from "@/lib/feed/labels";
 import { mixedByIds, mixedOrder } from "@/lib/feed/mixed";
 import { feedLabels } from "./feed-labels";
 import { postHref } from "@/components/blog/feed-post";
+import type { FeedPost } from "@/components/blog/feed-card";
 import { WriteLauncher } from "./write-launcher";
+import type { SessionUser } from "@/lib/auth/session";
+import { forYouPage } from "@/lib/blog/for-you";
 import { BlogPageHeader } from "@/components/blog/blog-page-header";
+
+// A fresh ranking seed per page render (the browser keeps it for the next pages).
+const newSeed = () => Math.random().toString(36).slice(2, 10);
 
 type Category = { id: string; slug: string; nameBn: string; nameEn: string };
 
@@ -43,7 +49,10 @@ export async function BlogHome({
   kind,
   composerOverride,
   right,
+  viewer,
 }: {
+  /** A signed-in reader: their own "for you" first page is ranked here, so nothing swaps after load. */
+  viewer?: SessionUser | null;
   /** One section of the community feed only (Q&A): the same personalised feed, just that kind. */
   kind?: "qa" | "groups" | "posts" | "tutors";
   composerOverride?: React.ReactNode;
@@ -59,12 +68,14 @@ export async function BlogHome({
 }) {
   const t = getDict(locale);
   const F = t.blog.feed;
+  const seed = newSeed();
+  const own = viewer ? await forYouPage({ locale, offset: 0, seed, mix: community, cat: kind ? `k:${kind}` : undefined, signals: {} }, viewer).catch(() => null) : null;
   const [first, popular, writers, mixedFirst] = await Promise.all([
-    community ? Promise.resolve([]) : feedPosts({ locale, sectionId, sort: "latest", limit: 11 }).catch(() => []),
+    community || own ? Promise.resolve([]) : feedPosts({ locale, sectionId, sort: "latest", limit: 11 }).catch(() => []),
     popularPosts(locale, sectionId, 5).catch(() => []),
     activeWriters(sectionId, 5).catch(() => []),
     // The community home starts with the newest of everything (the same for all; likes load per reader).
-    community
+    community && !own
       ? mixedOrder({ locale, blogSectionId: sectionId, sort: "latest", viewer: null, kind: kind ?? null })
           .then((ids) => mixedByIds(ids.slice(0, 11), null, locale))
           .catch(() => [])
@@ -216,8 +227,9 @@ export async function BlogHome({
         stateKey={`${community ? "community" : "blog"}${kind ? `-${kind}` : ""}-${locale}`}
         fixedCat={kind ? `k:${kind}` : undefined}
         locale={locale}
-        initial={community ? mixedFirst.slice(0, 10) : first.slice(0, 10).map((p) => toFeedPost(p, locale))}
-        initialMore={community ? mixedFirst.length > 10 : first.length > 10}
+        initial={own ? (own.items as FeedPost[]) : community ? mixedFirst.slice(0, 10) : first.slice(0, 10).map((p) => toFeedPost(p, locale))}
+        initialMore={own ? own.more : community ? mixedFirst.length > 10 : first.length > 10}
+        personal={own ? { seed, start: "choices" in own ? own.choices : null } : undefined}
         mix={community}
         nav={community ? <SocialSubnav inline locale={locale} labels={{ feed: t.social.feed, qa: t.social.qa, groups: t.social.groups, blog: t.social.blog }} tutors={t.custom.items.tutors} /> : undefined}
         threadLabels={threadLabels}

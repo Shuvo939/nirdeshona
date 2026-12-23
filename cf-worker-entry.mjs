@@ -611,7 +611,7 @@ const SHARED_EDGE = /^\/(?:bn|en)\/(?:exams|courses)\/?$/;
 // Also pages that read the session on the server but are the same for everyone signed out: a
 // course page, the community question list and a question, and the circulars (none sets cookies or
 // shows a form with a captcha; the storable check below refuses any other cookie anyway).
-const ANON_EDGE = /^\/(?:bn|en)(?:(?:\/u\/[^/]+)?|\/courses\/[^/]+|\/community\/questions(?:\/[0-9a-f-]{36})?|\/circulars(?:\/[^/]+)?)\/?$/;
+const ANON_EDGE = /^\/(?:bn|en)(?:(?:\/u\/[^/]+)?|\/courses\/[^/]+|\/community|\/blog|\/community\/questions(?:\/[0-9a-f-]{36})?|\/circulars(?:\/[^/]+)?)\/?$/;
 // The only cookies such a page may set: src/proxy.ts's, which proxyCookies() recreates on a hit.
 const PROXY_COOKIE = /^(?:nd_locale|nd\.in)=/;
 const SESSION_COOKIES = ["nd.session_token", "__Secure-nd.session_token"]; // lib/auth/cookies.ts

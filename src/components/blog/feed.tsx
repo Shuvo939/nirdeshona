@@ -98,7 +98,10 @@ export function BlogFeed({
   story = false,
   nav,
   fixedCat,
+  personal,
 }: {
+  /** A signed-in reader's page: the server already ranked the first page "for you" with this seed. */
+  personal?: { seed: string; start?: { key: string; name: string }[] | null };
   /** The community home: its sections on the left and the order as a dropdown on the right, in one row. */
   nav?: React.ReactNode;
   /** A feed of one kind only (the Q&A tab: "k:qa"); its ranking and ⚙ stay the same. */
@@ -138,11 +141,16 @@ export function BlogFeed({
   const [failed, setFailed] = useState(false);
   const [hidden, setHidden] = useState<Record<string, boolean>>(restored?.hidden ?? {});
   // A member the feed knows almost nothing about: topics to start from, above the list.
-  const [start, setStart] = useState<{ key: string; name: string }[] | null>(null);
+  const [start, setStart] = useState<{ key: string; name: string }[] | null>(personal?.start?.length ? personal.start : null);
+  // The reader said "later" to the topic picker on this device: drop the server's copy after hydration.
+  useEffect(() => {
+    if (personal?.start?.length && skippedStart()) queueMicrotask(() => setStart(null));
+  }, [personal]);
   const req = useRef(0);
-  const seed = useRef(restored?.seed ?? newSeed());
+  const seed = useRef(restored?.seed ?? personal?.seed ?? newSeed());
   // Signals are frozen when a list starts, so later pages come from the same ranking (no skipped posts).
-  const frozen = useRef<Signals | null>(restored?.frozen ?? null);
+  // The server ranked a personal first page from what it knows alone, so its later pages send none.
+  const frozen = useRef<Signals | null>(restored?.frozen ?? (personal ? ({} as Signals) : null));
   const end = useRef<HTMLDivElement>(null);
 
   const load = useCallback(
@@ -232,8 +240,9 @@ export function BlogFeed({
       });
       return;
     }
-    if (!author) queueMicrotask(() => void load({ sort: "foryou", cat: null, offset: 0, replace: true, keepVisible: true }));
-  }, [load, restored, author, hydrated, stateKey]);
+    // Already this reader's own order (rendered on the server for a signed-in member): nothing to swap.
+    if (!author && !personal) queueMicrotask(() => void load({ sort: "foryou", cat: null, offset: 0, replace: true, keepVisible: true }));
+  }, [load, restored, author, hydrated, stateKey, personal]);
 
 
   // Keep the state for Back: on every change and, lightly, while scrolling.
