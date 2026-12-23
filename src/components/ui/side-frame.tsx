@@ -13,7 +13,7 @@ export function SideFrame({ left, right, children, className }: { left?: ReactNo
   return (
     <div
       className={cn(
-        "feed-canvas feed-canvas--sm mx-auto grid max-w-7xl items-start gap-6 px-4 pb-10 pt-0 sm:pt-6 lg:grid-cols-[14.5rem_minmax(0,1fr)] xl:grid-cols-[14.5rem_minmax(0,1fr)_19rem]",
+        "feed-canvas feed-canvas--sm mx-auto grid max-w-7xl items-start gap-6 px-4 pb-10 pt-2 sm:pt-6 lg:grid-cols-[14.5rem_minmax(0,1fr)] xl:grid-cols-[14.5rem_minmax(0,1fr)_19rem]",
         className,
       )}
     >

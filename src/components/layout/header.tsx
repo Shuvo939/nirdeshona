@@ -204,6 +204,15 @@ export async function headerKit(locale: Locale) {
       empty: t.community.noNotifications,
       markAll: t.community.markAllRead,
       viewAll: t.community.viewAll,
+      all: t.community.bellAll,
+      unreadTab: t.community.bellUnread,
+      newer: t.community.bellNew,
+      earlier: t.community.bellEarlier,
+      settings: t.community.bellSettings,
+      remove: t.community.bellRemove,
+      markRead: t.community.bellMarkRead,
+      close: t.community.bellClose,
+      noUnread: t.community.bellNoUnread,
     },
   };
   return { t, drawer, learn, levels, topics, resources, feed, tools, searchLabels, quickLinks, menuData, accountLabels };

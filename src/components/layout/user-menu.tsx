@@ -267,11 +267,8 @@ export function UserMenu({ user, locale, labels }: { user: Me; locale: string; l
             </div>
           </div>
 
-          <div className="shrink-0 border-t border-border p-2">
-            {/* Language lives here (not in the header): one tap between বাংলা and English. */}
-            <div className="mb-1.5">
-              <LangPills locale={locale} label={labels.language} className="flex w-full [&>a]:flex-1 [&>a]:text-center" />
-            </div>
+          {/* Log out on the left, the language pills (as in the site menu) on the right, one row. */}
+          <div className="flex shrink-0 items-center justify-between gap-2 border-t border-border p-2">
             <button
               type="button"
               role="menuitem"
@@ -279,10 +276,11 @@ export function UserMenu({ user, locale, labels }: { user: Me; locale: string; l
                 setOpen(false);
                 setConfirm(true);
               }}
-              className="flex w-full items-center gap-3 rounded-2xl px-3 py-3 text-left text-sm font-semibold text-danger transition hover:bg-danger-soft"
+              className="flex items-center gap-2.5 rounded-2xl px-3 py-2.5 text-left text-sm font-semibold text-danger transition hover:bg-danger-soft"
             >
               <LogOut className="size-[18px]" /> {labels.logout}
             </button>
+            <LangPills locale={locale} label={labels.language} className="rounded-full border-0 bg-muted p-1 [&>a]:rounded-full [&>a]:px-3 [&>a]:py-1.5 [&>a]:text-[13px] [&>svg]:mx-1.5" />
           </div>
         </div>
       )}

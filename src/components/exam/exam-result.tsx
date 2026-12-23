@@ -193,7 +193,7 @@ export function ExamResult({ locale, view, stems, parents, extras }: { locale: L
   );
 
   return (
-    <div className="mx-auto flex max-w-5xl flex-col gap-5 px-3 pb-4 pt-0 sm:gap-8 sm:px-4 sm:py-8">
+    <div className="mx-auto flex max-w-5xl flex-col gap-5 px-3 pb-4 pt-2 sm:gap-8 sm:px-4 sm:py-8">
       {/* -------- score hero */}
       <section data-result-card className="hero-pattern overflow-hidden rounded-3xl p-4 text-white sm:p-8">
         {/* Phones: ring and title side by side; facts as a compact row of tiles; actions in one row. */}

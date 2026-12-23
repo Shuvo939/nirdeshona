@@ -1,17 +1,18 @@
 "use client";
 
-import { Check, Loader2, Plus, UserPlus } from "lucide-react";
+import { Check, Loader2, Plus, UserMinus, UserPlus } from "lucide-react";
 import { useEffect, useState, useTransition } from "react";
 
 import { followState } from "@/app/actions/people";
 import { useAccount } from "@/components/account/account-provider";
 import { openLogin } from "@/components/auth/login-dialog";
+import { useConfirm } from "@/components/ui/confirm";
 import { formatNumber } from "@/lib/i18n/config";
 import { cn } from "@/lib/utils";
 
 import { follow, useFollowerCount, useFollowing } from "./following-store";
 
-export type FollowLabels = { follow: string; following: string; followers: string };
+export type FollowLabels = { follow: string; following: string; followers: string; unfollowTitle?: string; unfollowText?: string; unfollow?: string };
 
 /**
  * Follow a person (article author, profile, instructor, people lists). Every button and count on the
@@ -43,6 +44,7 @@ export function FollowPerson({
   const set = useFollowing(user?.id);
   const [base, setBase] = useState<number | null>(null);
   const [pending, start] = useTransition();
+  const [confirm, dialog] = useConfirm(locale === "en" ? "en" : "bn");
 
   // The follower count, once (the page may be cached for everyone).
   useEffect(() => {
@@ -66,8 +68,10 @@ export function FollowPerson({
         type="button"
         aria-pressed={on}
         disabled={pending || !ready}
-        onClick={() => {
+        onClick={async () => {
           if (!user) return openLogin(loginHref);
+          // Following is one tap; unfollowing asks first.
+          if (on && !(await confirm({ title: labels.unfollowTitle ?? labels.following, text: labels.unfollowText ?? "", confirmLabel: labels.unfollow ?? labels.following, icon: <UserMinus className="size-5" /> }))) return;
           start(async () => {
             await follow(userId);
           });
@@ -86,6 +90,7 @@ export function FollowPerson({
         {on ? labels.following : labels.follow}
       </button>
       {showCount && base !== null && <Count n={count} locale={locale} label={labels.followers} />}
+      {dialog}
     </div>
   );
 }

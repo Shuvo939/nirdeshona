@@ -59,13 +59,15 @@ export function MemberTabBar({ locale, labels }: { locale: string; labels: Label
     : DEFAULT;
   const profileOn = path.startsWith("/dashboard/profile");
   const tabs: readonly { key: string; to: string; icon: typeof House; match: (p: string) => boolean }[] = user ? mine : DEFAULT;
+  const activeKey = !user && QA.match(path) ? undefined : tabs.filter((t) => t.match(path)).sort((a, b) => b.to.length - a.to.length)[0]?.key;
   return (
     <>
       <div aria-hidden data-tabbar className="h-[calc(3.75rem+env(safe-area-inset-bottom))] md:hidden" />
       <nav data-tabbar aria-label={labels.home} className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-background/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-md print:hidden md:hidden">
         <div className={cn("mx-auto grid h-[3.75rem] max-w-lg", "grid-cols-6")}>
           {tabs.map((t) => {
-            const on = t.match(path);
+            // When two tabs match (Community and Q&A on /community/questions), the more specific one wins.
+            const on = t.key === activeKey;
             // No words under the icons (like Facebook); the name stays for screen readers and as a tooltip.
             const name = t.key === "home" ? (user ? labels.home : labels.guestHome) : t.key === "feed" ? labels.feed : labels.items[t.key];
             return (

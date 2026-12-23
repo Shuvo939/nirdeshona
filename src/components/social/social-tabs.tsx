@@ -50,8 +50,10 @@ export function SocialTabs({ locale, labels }: { locale: string; labels: Labels 
  * Phones, inside the community (not the blog): its sections as a slim row under the header — feed,
  * Q&A, groups and tutors; on the blog, its name and a write button. The bottom bar is the site's own (home · study · community · blog · messages).
  */
-export function SocialSubnav({ locale, labels, tutors, write }: { locale: string; labels: Labels; tutors: string; write?: string }) {
+export function SocialSubnav({ locale, labels, tutors, write, inline = false }: { locale: string; labels: Labels; tutors: string; write?: string; inline?: boolean }) {
   const path = stripLocale(usePathname());
+  // On the community home the row sits under the composer (rendered there with `inline`), not in the header.
+  if (path === "/community" && !inline) return null;
   // The blog: its name and a write button, so a phone visitor knows where they are.
   if (path === "/blog" || path.startsWith("/blog/"))
     return (
@@ -67,9 +69,9 @@ export function SocialSubnav({ locale, labels, tutors, write }: { locale: string
       </div>
     );
   if (!path.startsWith("/community")) return null;
-  const items = [...SOCIAL_TABS.filter((t) => t.key !== "blog").map((t) => ({ key: t.key as string, href: t.href, label: labels[t.key], on: t.match(path) })), { key: "tutors", href: "/tuition", label: tutors, on: false }];
+  const items = [...SOCIAL_TABS.filter((t) => t.key !== "blog").map((t) => ({ key: t.key as string, href: t.href, label: labels[t.key], on: t.match(path) })), { key: "tutors", href: "/community/tutors", label: tutors, on: path.startsWith("/community/tutors") }];
   return (
-    <nav aria-label={labels.feed} className="no-scrollbar flex gap-1 overflow-x-auto border-t border-border px-3 py-1.5 md:hidden">
+    <nav aria-label={labels.feed} className={cn("no-scrollbar flex gap-1 overflow-x-auto md:hidden", inline ? "" : "border-t border-border px-3 py-1.5")}>
       {items.map((x) => (
         <Link
           key={x.key}
@@ -107,5 +109,19 @@ export function SocialSideLinks({ locale, labels, chips }: { locale: string; lab
         );
       })}
     </>
+  );
+}
+
+/** The section name beside the logo: "Blog" on the blog, "Community" elsewhere. */
+export function SocialName({ locale, community, blog }: { locale: string; community: string; blog: string }) {
+  const path = stripLocale(usePathname());
+  const onBlog = path === "/blog" || path.startsWith("/blog/");
+  return (
+    <Link
+      href={href(locale, onBlog ? "/blog" : "/community")}
+      className="hidden h-7 translate-y-[2px] items-center border-l border-border pl-2.5 text-[13px] font-bold tracking-wide text-foreground/80 hover:text-foreground min-[360px]:flex"
+    >
+      {onBlog ? blog : community}
+    </Link>
   );
 }

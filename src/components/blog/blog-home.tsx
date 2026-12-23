@@ -1,4 +1,5 @@
 import type React from "react";
+import { SocialSubnav } from "@/components/social/social-tabs";
 import { Flame, Rss } from "lucide-react";
 
 import { CommunityComposer, RulesCard } from "@/components/social/composer";
@@ -191,6 +192,7 @@ export async function BlogHome({
         initial={community ? mixedFirst.slice(0, 10) : first.slice(0, 10).map((p) => toFeedPost(p, locale))}
         initialMore={community ? mixedFirst.length > 10 : first.length > 10}
         mix={community}
+        nav={community ? <SocialSubnav inline locale={locale} labels={{ feed: t.social.feed, qa: t.social.qa, groups: t.social.groups, blog: t.social.blog }} tutors={t.custom.items.tutors} /> : undefined}
         threadLabels={threadLabels}
         topics={topics}
         {...feedLabels(t)}

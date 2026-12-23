@@ -35,7 +35,7 @@ export const TAB_DEST: Record<TabKey, Dest> = {
   blog: { to: "/blog", icon: Newspaper, match: starts("/blog") },
   exams: { to: "/exams", icon: ClipboardCheck, match: (p) => p.startsWith("/exams") && !p.startsWith("/exams/practice") },
   review: { to: "/dashboard/review", icon: Repeat, match: starts("/dashboard/review", "/study") },
-  feed: { to: "/community", icon: CommunityIcon, match: (p) => p === "/community" || (p.startsWith("/community/") && !p.startsWith("/community/questions")) },
+  feed: { to: "/community", icon: CommunityIcon, match: starts("/community") },
   courses: { to: "/courses", icon: GraduationCap, match: starts("/courses", "/dashboard/courses") },
   practice: { to: "/exams/practice", icon: Shuffle, match: starts("/exams/practice") },
   results: { to: "/dashboard/results", icon: ChartNoAxesColumn, match: starts("/dashboard/results") },

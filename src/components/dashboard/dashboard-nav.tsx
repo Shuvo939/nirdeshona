@@ -238,9 +238,9 @@ export function DashboardMobileBar({ base, lang, labels, groups: G, allLabel }: 
                       href={i.href}
                       onClick={() => setOpen(false)}
                       aria-current={on ? "page" : undefined}
-                      className={cn("flex flex-col gap-2 rounded-2xl bg-card p-3 text-[14px] font-semibold leading-snug shadow-soft transition active:scale-[0.98]", on && "ring-2 ring-foreground")}
+                      className={cn("flex items-center gap-2.5 rounded-2xl bg-card p-2.5 text-[14px] font-semibold leading-snug shadow-soft transition active:scale-[0.98]", on && "ring-2 ring-foreground")}
                     >
-                      <span className={cn("grid size-9 place-items-center rounded-xl", tint)}>
+                      <span className={cn("grid size-9 shrink-0 place-items-center rounded-xl", tint)}>
                         <i.icon className="size-[18px]" />
                       </span>
                       <span className="min-w-0">{i.label}</span>
