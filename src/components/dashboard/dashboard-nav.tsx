@@ -3,6 +3,7 @@
 import { HEADER_BTN, HEADER_ICON } from "@/components/layout/header-btn";
 import { ProfileIcon } from "@/components/icons/nd-icons";
 import {
+  ChevronRight,
   Award,
   Bell,
   Bookmark,
@@ -195,12 +196,39 @@ export function DashboardMobileBar({ base, lang, labels, groups: G, allLabel }: 
         <LayoutGrid className={HEADER_ICON} />
       </button>
 
-      <Overlay open={open} onClose={() => setOpen(false)} side="right" title={G.sections} hideFrom="lg" bodyClassName="bg-(--canvas)">
-        <div className="flex flex-col gap-4 p-3">
-          {groups.map((g, gi) => (
-            <section key={gi} className="rounded-2xl bg-card p-2 shadow-soft">
-              {g.title && <p className="px-2 pb-1 pt-1.5 text-xs font-semibold uppercase tracking-wider text-muted-foreground">{g.title}</p>}
-              <div className="grid grid-cols-2 gap-1">
+      <Overlay open={open} onClose={() => setOpen(false)} side="full" title={G.sections} hideFrom="lg" bodyClassName="bg-(--canvas)">
+        <div className="mx-auto flex max-w-xl flex-col gap-5 px-3 pb-10 pt-3">
+          {/* Who you are: the profile card (profile + overview), like the top of Facebook's menu. */}
+          {me && (
+            <section className="rounded-2xl bg-card p-2 shadow-soft">
+              <Link href={`${base}/profile`} onClick={() => setOpen(false)} className="flex items-center gap-3 rounded-xl p-2 transition hover:bg-foreground/[0.05]">
+                <UserAvatar name={me.name} image={me.image} className="size-12 rounded-full" />
+                <span className="min-w-0 flex-1">
+                  <span className="block truncate text-[16px] font-semibold">{me.name}</span>
+                  <span className="block truncate text-[13px] text-muted-foreground">{labels.profile}</span>
+                </span>
+                <ChevronRight className="size-4 text-muted-foreground" />
+              </Link>
+              <Link
+                href={base}
+                onClick={() => setOpen(false)}
+                aria-current={groups[0]?.items[0] === active ? "page" : undefined}
+                className={cn("mt-1 flex items-center gap-3 rounded-xl border-t border-border p-2 pt-3 text-[15px] font-semibold transition hover:bg-foreground/[0.05]")}
+              >
+                <span className="grid size-9 place-items-center rounded-full tint-blue">
+                  <Gauge className="size-[18px]" />
+                </span>
+                <span className="min-w-0 flex-1">{labels.overview}</span>
+                <ChevronRight className="size-4 text-muted-foreground" />
+              </Link>
+            </section>
+          )}
+
+          {/* Every other group: a title and Facebook-style tiles (each its own small card). The bin is in the last list. */}
+          {groups.slice(1).filter((g) => !g.items.every((i) => i.href.endsWith("/trash"))).map((g, gi) => (
+            <section key={gi}>
+              {g.title && <h3 className="mb-2 px-1 text-[15px] font-bold">{g.title}</h3>}
+              <div className="grid grid-cols-2 gap-2">
                 {g.items.map((i) => {
                   const on = i === active;
                   const tint = TINTS[n++ % TINTS.length];
@@ -210,26 +238,35 @@ export function DashboardMobileBar({ base, lang, labels, groups: G, allLabel }: 
                       href={i.href}
                       onClick={() => setOpen(false)}
                       aria-current={on ? "page" : undefined}
-                      className={cn("flex items-center gap-2.5 rounded-xl px-2 py-2.5 text-[14px] font-semibold leading-tight transition", on ? "bg-foreground/[0.08]" : "hover:bg-foreground/[0.05]")}
+                      className={cn("flex flex-col gap-2 rounded-2xl bg-card p-3 text-[14px] font-semibold leading-snug shadow-soft transition active:scale-[0.98]", on && "ring-2 ring-foreground")}
                     >
-                      <span className={cn("grid size-9 shrink-0 place-items-center rounded-xl", tint)}>
+                      <span className={cn("grid size-9 place-items-center rounded-xl", tint)}>
                         <i.icon className="size-[18px]" />
                       </span>
-                      <span className="min-w-0 flex-1">{i.label}</span>
+                      <span className="min-w-0">{i.label}</span>
                     </Link>
                   );
                 })}
               </div>
             </section>
           ))}
-          <div className="grid grid-cols-2 gap-2 text-sm font-semibold">
-            <Link href={`/${lang}/account`} onClick={() => setOpen(false)} className="flex items-center justify-center gap-2 rounded-2xl bg-card py-3 shadow-soft">
-              <Settings className="size-4" /> {G.settings}
-            </Link>
-            <Link href={`/${lang}/help`} onClick={() => setOpen(false)} className="flex items-center justify-center gap-2 rounded-2xl bg-card py-3 shadow-soft">
-              <LifeBuoy className="size-4" /> {G.help}
-            </Link>
-          </div>
+
+          {/* Settings, help and the bin (always last). */}
+          <section className="flex flex-col rounded-2xl bg-card p-2 shadow-soft">
+            {[
+              { href: `/${lang}/account`, label: G.settings, icon: Settings },
+              { href: `/${lang}/help`, label: G.help, icon: LifeBuoy },
+              { href: `${base}/trash`, label: labels.trash, icon: Trash2 },
+            ].map((r) => (
+              <Link key={r.href} href={r.href} onClick={() => setOpen(false)} className="flex items-center gap-3 rounded-xl px-2 py-2.5 text-[15px] font-semibold transition hover:bg-foreground/[0.05]">
+                <span className="grid size-9 place-items-center rounded-full bg-muted">
+                  <r.icon className="size-[18px]" />
+                </span>
+                <span className="min-w-0 flex-1">{r.label}</span>
+                <ChevronRight className="size-4 text-muted-foreground/70" />
+              </Link>
+            ))}
+          </section>
         </div>
       </Overlay>
     </div>

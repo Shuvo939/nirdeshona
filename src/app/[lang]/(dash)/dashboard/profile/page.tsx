@@ -202,8 +202,8 @@ export default async function MyProfilePage({ params }: PageProps<"/[lang]/dashb
               count: o.posts,
               always: true,
               body: posts.length ? (
-                // Post cards exactly as in the feed: separate white cards on the grey page.
-                <div className="flex flex-col gap-2 sm:gap-3">
+                // Post cards exactly as in the feed: separate white cards on the grey page, square on phones.
+                <div className="flex flex-col gap-2 sm:gap-3 max-sm:[&_article]:rounded-none">
                   {posts.map((x) => (
                     <ThreadCard key={x.id} t={x} locale={lang} L={threadCardLabels(t)} community={t.community} noFollow />
                   ))}
