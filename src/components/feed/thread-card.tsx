@@ -149,6 +149,9 @@ export function ThreadCard({
   const [saved, setSaved] = useState(t.saved);
   const [following, setFollowing] = useState(t.following);
   const [pinned, setPinned] = useState(t.pinned);
+  // Pinning only means something on the group's own page (pinned posts open the group), so
+  // the feed, profiles and saved lists neither show the pin nor offer it.
+  const pinnable = !showGroup && !!t.group;
   const [body, setBody] = useState(t.body);
   const [editing, setEditing] = useState<string | null>(null);
   const [comments, setComments] = useState(openComments);
@@ -305,7 +308,6 @@ export function ThreadCard({
   );
   const meta = (
     <>
-      {pinned && <Pin className="size-3" aria-label={L.pin} />}
       {time}
       {t.editedAt && (
         <>
@@ -417,6 +419,11 @@ export function ThreadCard({
         kind === "group" && "nd-kind-group",
       )}
     >
+      {pinnable && pinned && (
+        <p className="flex items-center gap-1.5 px-4 pt-3 text-xs font-semibold text-muted-foreground">
+          <Pin className="size-3.5" /> {L.pinned}
+        </p>
+      )}
       <header className="flex items-center gap-3 px-4 pb-1 pt-3.5">
         {head}
         {t.solved && (
@@ -447,7 +454,7 @@ export function ThreadCard({
                     <Pencil className="size-4" /> {L.edit}
                   </Link>
                 )}
-                {staff && t.group && (
+                {staff && pinnable && (
                   <button type="button" role="menuitem" className={item} onClick={() => (close(), togglePin())}>
                     <Pin className="size-4" /> {pinned ? L.unpin : L.pin}
                   </button>
