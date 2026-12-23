@@ -144,7 +144,7 @@ function CardMenu({
   locale: Locale;
   labels: FeedCardLabels;
   community: CommunityLabels;
-  onHide?: (less: boolean) => void;
+  onHide?: (less: boolean, confirmed?: boolean) => void;
   /** Author, admin or super admin: "Delete post" (opens the confirm dialog in the card). */
   onRemove?: () => void;
 }) {
@@ -254,7 +254,7 @@ export function FeedCard({
   loginHref: string;
   signupHref: string;
   /** Left out where hiding makes no sense (a writer's own list). */
-  onHide?: (less: boolean) => void;
+  onHide?: (less: boolean, confirmed?: boolean) => void;
 }) {
   const url = postHref(locale, p);
   const [open, setOpen] = useState(false);
@@ -416,7 +416,7 @@ export function FeedCard({
  * top, a bold title and two lines of the opening, the picture as a small square on the right, then the
  * reading time, likes, comments, a bookmark and the ⋯ menu.
  */
-export function StoryCard({ p, locale, labels, community, loginHref, onHide }: { p: FeedPost; locale: Locale; labels: FeedCardLabels; community: CommunityLabels; loginHref: string; onHide?: (less: boolean) => void }) {
+export function StoryCard({ p, locale, labels, community, loginHref, onHide }: { p: FeedPost; locale: Locale; labels: FeedCardLabels; community: CommunityLabels; loginHref: string; onHide?: (less: boolean, confirmed?: boolean) => void }) {
   const url = postHref(locale, p);
   const { user: viewer } = useAccount();
   const ownPost = !!viewer && viewer.id === p.author?.id;

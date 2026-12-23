@@ -11,6 +11,7 @@ import { getDict } from "@/lib/i18n/dict";
 import { href } from "@/lib/utils";
 
 import { SiteLogo } from "./brand";
+import { StudyName } from "@/components/social/social-tabs";
 import { DesktopNav, type LevelLink, type LinkItem, type NavItem } from "./desktop-nav";
 import { CreateMenu } from "@/components/social/create-menu";
 import { HeaderAccount } from "./header-account";
@@ -242,6 +243,7 @@ export async function Header({ locale }: { locale: Locale }) {
             <Link href={href(locale, "/")} className="flex shrink-0 items-center" aria-label={t.brand}>
               <SiteLogo className="h-12 -translate-y-1" alt={t.brand} />
             </Link>
+            <StudyName locale={locale} label={t.custom.items.study} />
           </div>
 
           <DesktopNav

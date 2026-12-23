@@ -128,7 +128,7 @@ export function ThreadCard({
   /** The comment thread's labels; without them "Comment" opens the post's page. */
   community?: React.ComponentProps<typeof CommentThread>["labels"];
   /** In the feed: hide this card (less = and see less like it). */
-  onHide?: (less: boolean) => void;
+  onHide?: (less: boolean, confirmed?: boolean) => void;
   /** In a "for you" feed: the post as the feed knows it (topic, why it's here) and the tune labels. */
   feed?: { post: TunePost; tune?: TuneLabels };
   /** A post's own page: comments start open and the view is counted by the page. */

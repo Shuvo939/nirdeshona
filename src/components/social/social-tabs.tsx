@@ -1,5 +1,7 @@
 "use client";
 
+import { TAB_DEST } from "@/components/account/catalog";
+
 
 import { BookOpenText, type LucideIcon, MessageCircleQuestion } from "lucide-react";
 import { usePathname } from "next/navigation";
@@ -109,6 +111,20 @@ export function SocialName({ locale, community, blog }: { locale: string; commun
       className="hidden h-7 translate-y-[2px] items-center border-l border-border pl-2.5 text-[13px] font-bold tracking-wide text-foreground/80 hover:text-foreground min-[360px]:flex"
     >
       {onBlog ? blog : community}
+    </Link>
+  );
+}
+
+/** The main site's header on study pages: "Study" beside the logo, like Community and Blog (phones). */
+export function StudyName({ locale, label }: { locale: string; label: string }) {
+  const path = stripLocale(usePathname());
+  if (!TAB_DEST.study.match!(path)) return null;
+  return (
+    <Link
+      href={href(locale, TAB_DEST.study.to)}
+      className="hidden h-7 translate-y-[2px] items-center border-l border-border pl-2.5 text-[13px] font-bold tracking-wide text-foreground/80 hover:text-foreground min-[360px]:flex lg:hidden"
+    >
+      {label}
     </Link>
   );
 }

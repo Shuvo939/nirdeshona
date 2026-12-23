@@ -1,6 +1,8 @@
 "use client";
 
-import { ChevronDown, Flame, Loader2, Sparkles, Wand2 } from "lucide-react";
+import { ChevronDown, EyeOff, Flame, Loader2, Sparkles, ThumbsDown, Wand2 } from "lucide-react";
+
+import { confirmNow } from "@/components/ui/confirm";
 import { useCallback, useEffect, useRef, useState } from "react";
 
 import { feedHistory } from "@/lib/blog/history";
@@ -320,7 +322,9 @@ export function BlogFeed({
     return () => io.disconnect();
   }, [more, busy, failed, sort, cat, items.length, load]);
 
-  const hide = (p: FeedPost, less: boolean) => {
+  // Hiding or "less like this" is a step back, so it asks first (unless the menu already asked).
+  const hide = async (p: FeedPost, less: boolean, confirmed = false) => {
+    if (!confirmed && labels.tune && !(await confirmNow({ title: less ? labels.tune.less : labels.hide, text: labels.tune.hideText, confirmLabel: less ? labels.tune.lessYes : labels.tune.hideYes, icon: less ? <ThumbsDown className="size-5" /> : <EyeOff className="size-5" /> }))) return;
     feedHistory.hide({ id: p.id, cat: p.categorySlug }, less);
     feedSignal({ type: less ? "less" : "hide", item: p.id });
     setHidden((h) => ({ ...h, [p.id]: less }));
@@ -413,12 +417,12 @@ export function BlogFeed({
               </button>
             </div>
           ) : p.thread && threadLabels ? (
-            <ThreadCard key={p.id} t={p.thread} locale={locale} L={threadLabels} community={community} onHide={(less) => hide(p, less)} feed={{ post: p, tune: labels.tune }} />
+            <ThreadCard key={p.id} t={p.thread} locale={locale} L={threadLabels} community={community} onHide={(less, ok) => void hide(p, less, ok)} feed={{ post: p, tune: labels.tune }} />
           ) : (
             story ? (
-              <StoryCard key={p.id} p={p} locale={locale} labels={labels} community={community} loginHref={loginHref} onHide={author ? undefined : (less) => hide(p, less)} />
+              <StoryCard key={p.id} p={p} locale={locale} labels={labels} community={community} loginHref={loginHref} onHide={author ? undefined : (less, ok) => void hide(p, less, ok)} />
             ) : (
-              <FeedCard key={p.id} p={p} locale={locale} labels={labels} community={community} loginHref={loginHref} signupHref={signupHref} onHide={author ? undefined : (less) => hide(p, less)} />
+              <FeedCard key={p.id} p={p} locale={locale} labels={labels} community={community} loginHref={loginHref} signupHref={signupHref} onHide={author ? undefined : (less, ok) => void hide(p, less, ok)} />
             )
           ),
         )}
