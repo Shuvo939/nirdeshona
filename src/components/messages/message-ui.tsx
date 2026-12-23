@@ -60,7 +60,7 @@ export function MessageButton({ to, locale, L, signedIn, className, compact, pri
 }
 
 /** "Who can message me" and the blocked list. */
-export function MessageSettings({ value, blocked, locale, L }: { value: string; blocked: { id: string; name: string }[]; locale: Locale; L: L }) {
+export function MessageSettings({ value, blocked, locale, L, onChange }: { value: string; blocked: { id: string; name: string }[]; locale: Locale; L: L; onChange?: () => void }) {
   const router = useRouter();
   const [v, setV] = useState(value);
   const [note, setNote] = useState<string | null>(null);
@@ -108,7 +108,8 @@ export function MessageSettings({ value, blocked, locale, L }: { value: string; 
                     setBusy(b.id);
                     await blockMember(b.id, false, locale).catch(() => null);
                     setBusy(null);
-                    router.refresh();
+                    if (onChange) onChange();
+                    else router.refresh();
                   }}
                   className="rounded-full px-3 py-1.5 text-sm font-semibold text-muted-foreground hover:bg-muted hover:text-foreground"
                 >

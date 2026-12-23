@@ -1,10 +1,12 @@
 "use client";
 
-import { Search, Settings } from "lucide-react";
+import { ArrowLeft, Ban, CheckCheck, MoreHorizontal, Search, Settings, Trash2 } from "lucide-react";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 
+import { blockMember, hideDirectConversation, markConversationRead, messageSettingsState } from "@/app/actions/messages";
 import { useAccount } from "@/components/account/account-provider";
+import { useConfirm } from "@/components/ui/confirm";
 import { useLive, useLiveEvent } from "@/components/live/live-provider";
 import Link from "@/components/ui/link";
 import { UserAvatar } from "@/components/ui/user-avatar";
@@ -14,6 +16,7 @@ import { cn } from "@/lib/utils";
 
 import { openSathi } from "@/components/help/sathi-dock";
 
+import { MessageSettings } from "./message-ui";
 import { PushPrompt } from "./push-prompt";
 import { shortTime } from "./time";
 
@@ -54,6 +57,17 @@ export function ChatList({
   const { user: me } = useAccount();
   const [items, setItems] = useState(initial);
   const [q, setQ] = useState("");
+  const [only, setOnly] = useState(false);
+  // The popup keeps its settings inside (no page change): who may write, notifications, blocked people.
+  const [settings, setSettings] = useState<null | { value: string; blocked: { id: string; name: string }[] } | "loading">(null);
+  const [menu, setMenu] = useState<string | null>(null);
+  const [confirm, dialog] = useConfirm(locale);
+  const loadSettings = () => {
+    setSettings("loading");
+    void messageSettingsState()
+      .then((r) => setSettings(r ?? null))
+      .catch(() => setSettings(null));
+  };
   const [typing, setTyping] = useState<Record<string, boolean>>({});
   const timers = useRef<Record<string, ReturnType<typeof setTimeout>>>({});
   const showTyping = (c: string, on: boolean) => {
@@ -113,30 +127,96 @@ export function ChatList({
 
   const shown = useMemo(() => {
     const k = q.trim().toLowerCase();
-    return k ? items.filter((i) => i.name.toLowerCase().includes(k)) : items;
-  }, [items, q]);
+    return items.filter((i) => (!k || i.name.toLowerCase().includes(k)) && (!only || i.unread));
+  }, [items, q, only]);
+  const unreadCount = items.filter((i) => i.unread).length;
+
+  const markRead = (c: ChatItem) => {
+    setMenu(null);
+    bump(c.id, { unread: false });
+    void markConversationRead(c.id).catch(() => {});
+  };
+  const del = async (c: ChatItem) => {
+    setMenu(null);
+    if (!(await confirm({ title: L.deleteChatTitle, text: L.deleteChatText, confirmLabel: L.deleteChat }))) return;
+    setItems((v) => v.filter((x) => x.id !== c.id));
+    void hideDirectConversation(c.id, locale).catch(() => {});
+  };
+  const block = async (c: ChatItem) => {
+    setMenu(null);
+    if (!(await confirm({ title: L.blockTitle.replace("{name}", c.name), text: L.blockText, confirmLabel: L.blockChat, icon: <Ban className="size-5" /> }))) return;
+    void blockMember(c.otherId, true, locale).catch(() => {});
+  };
+
+  if (settings !== null && onOpen)
+    return (
+      <div className="flex min-h-0 flex-1 flex-col">
+        <div className={cn("flex items-center gap-1 px-2 pb-2", compact ? "pt-2" : "pt-3")}>
+          <button type="button" onClick={() => setSettings(null)} aria-label={L.back} className="grid size-10 place-items-center rounded-full hover:bg-muted">
+            <ArrowLeft className="size-5" />
+          </button>
+          <h2 className="mr-auto text-lg font-bold">{L.settingsTitle}</h2>
+          {actions}
+        </div>
+        <div className="nd-scroll-thin min-h-0 flex-1 overflow-y-auto px-4 pb-4">
+          {settings === "loading" ? (
+            <div className="flex flex-col gap-3 pt-2">
+              {[0, 1, 2].map((i) => (
+                <div key={i} className="h-12 animate-pulse rounded-2xl bg-muted" />
+              ))}
+            </div>
+          ) : (
+            <MessageSettings value={settings.value} blocked={settings.blocked} locale={locale} L={L} onChange={loadSettings} />
+          )}
+        </div>
+      </div>
+    );
 
   return (
     <div className="flex min-h-0 flex-1 flex-col">
       <div className={cn("flex items-center justify-between gap-1 px-4 pb-2", compact ? "pt-3" : "pt-4")}>
         <h1 className={cn("mr-auto font-bold", compact ? "text-xl" : "text-2xl")}>{L.title}</h1>
-        <Link
-          href={`/${locale}/messages/settings`}
-          aria-label={L.settings}
-          title={L.settings}
-          className={cn("grid size-10 place-items-center rounded-full transition hover:bg-muted", pathname?.endsWith("/messages/settings") && "bg-muted")}
-        >
-          <Settings className="size-5" />
-        </Link>
+        {onOpen ? (
+          <button type="button" onClick={loadSettings} aria-label={L.settingsTitle} title={L.settingsTitle} className="grid size-10 place-items-center rounded-full transition hover:bg-muted">
+            <Settings className="size-5" />
+          </button>
+        ) : (
+          <Link
+            href={`/${locale}/messages/settings`}
+            aria-label={L.settings}
+            title={L.settings}
+            className={cn("grid size-10 place-items-center rounded-full transition hover:bg-muted", pathname?.endsWith("/messages/settings") && "bg-muted")}
+          >
+            <Settings className="size-5" />
+          </Link>
+        )}
         {actions}
       </div>
       <label className="mx-4 mb-2 flex h-10 items-center gap-2 rounded-full bg-muted px-3.5">
         <Search className="size-4 shrink-0 text-muted-foreground" />
         <input value={q} onChange={(e) => setQ(e.target.value)} placeholder={L.search} aria-label={L.search} className="min-w-0 flex-1 bg-transparent text-sm outline-none" />
       </label>
+      {/* All / Unread, like Messenger. */}
+      <div className="flex gap-2 px-4 pb-2">
+        {[
+          [false, L.listAll],
+          [true, L.listUnread],
+        ].map(([v, l]) => (
+          <button
+            key={String(v)}
+            type="button"
+            onClick={() => setOnly(v as boolean)}
+            aria-pressed={only === v}
+            className={cn("h-8 rounded-full px-3.5 text-sm font-semibold transition", only === v ? "bg-foreground text-background" : "bg-muted hover:bg-foreground/10")}
+          >
+            {l as string}
+            {v === true && unreadCount > 0 && <span className="ml-1.5 tabular-nums">{unreadCount}</span>}
+          </button>
+        ))}
+      </div>
       <PushPrompt L={L.push} userId={me?.id ?? null} />
       <ul className="nd-scroll-thin min-h-0 flex-1 overflow-y-auto px-2 pb-3">
-        {!q.trim() && (
+        {!q.trim() && !only && (
           <li>
             {/* Sathi is always first: help, study questions or a chat, from wherever the list is. */}
             <button type="button" onClick={() => openSathi()} className="flex w-full items-center gap-3 rounded-2xl px-2.5 py-2.5 text-left transition hover:bg-muted">
@@ -172,7 +252,7 @@ export function ChatList({
             </>
           );
           return (
-            <li key={c.id}>
+            <li key={c.id} className="group relative">
               {onOpen ? (
                 <button
                   type="button"
@@ -189,10 +269,35 @@ export function ChatList({
                   {inner}
                 </Link>
               )}
+              {/* ⋯ per chat (Messenger): mark read, delete, block. */}
+              <button
+                type="button"
+                onClick={() => setMenu((m) => (m === c.id ? null : c.id))}
+                aria-label={L.chatMenu}
+                aria-expanded={menu === c.id}
+                className={cn("absolute right-2 top-1/2 grid size-8 -translate-y-1/2 place-items-center rounded-full border border-border bg-card shadow-soft transition", menu === c.id ? "opacity-100" : "opacity-0 group-hover:opacity-100 focus:opacity-100 max-md:opacity-100 max-md:border-0 max-md:bg-transparent max-md:shadow-none")}
+              >
+                <MoreHorizontal className="size-4" />
+              </button>
+              {menu === c.id && (
+                <div role="menu" className="animate-menu-in absolute right-2 top-full z-20 -mt-2 w-48 overflow-hidden rounded-2xl border border-border bg-card p-1 shadow-float">
+                  {c.unread && (
+                    <button type="button" role="menuitem" onClick={() => markRead(c)} className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-left text-sm font-medium hover:bg-muted">
+                      <CheckCheck className="size-4" /> {L.markReadChat}
+                    </button>
+                  )}
+                  <button type="button" role="menuitem" onClick={() => void del(c)} className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-left text-sm font-medium hover:bg-muted">
+                    <Trash2 className="size-4" /> {L.deleteChat}
+                  </button>
+                  <button type="button" role="menuitem" onClick={() => void block(c)} className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-left text-sm font-medium text-danger hover:bg-danger-soft">
+                    <Ban className="size-4" /> {L.blockChat}
+                  </button>
+                </div>
+              )}
             </li>
           );
         })}
-        {items.length > 0 && shown.length === 0 && <li className="px-4 py-6 text-center text-sm text-muted-foreground">{L.noResults}</li>}
+        {items.length > 0 && shown.length === 0 && <li className="px-4 py-6 text-center text-sm text-muted-foreground">{only && !q.trim() ? L.noUnreadChats : L.noResults}</li>}
         {items.length === 0 && (
           <li className="px-4 py-10 text-center">
             <p className="text-sm leading-relaxed text-muted-foreground">{L.empty}</p>
@@ -202,6 +307,7 @@ export function ChatList({
           </li>
         )}
       </ul>
+      {dialog}
     </div>
   );
 }
