@@ -64,6 +64,8 @@ async function threadCandidates(): Promise<ThreadCandidate[]> {
     // Topic for interest and diversity: the group, or "qa" for questions, "me" for members' own posts.
     categorySlug: r.kind === "question" ? "qa" : (r.group ?? "me"),
     authorId: r.anonymous ? null : r.authorId,
+    ownerId: r.authorId,
+    member: true,
     publishedAt: r.createdAt,
     views: r.views,
     reactions: Math.max(0, r.score),
@@ -173,11 +175,19 @@ export async function savedThreads(userId: string, locale: Locale, limit = 100):
 }
 
 /** A member's own posts (their own and in groups; not the anonymous ones), newest first, as feed cards. */
-export async function memberPosts(userId: string, viewer: { id: string; staff: boolean } | null, locale: Locale, limit = 20): Promise<FeedThread[]> {
+export async function memberPosts(userId: string, viewer: { id: string; staff: boolean } | null, locale: Locale, limit = 20, before?: Date | null): Promise<FeedThread[]> {
   const rows = await db
     .select({ id: forumThreads.id })
     .from(forumThreads)
-    .where(and(eq(forumThreads.authorId, userId), eq(forumThreads.kind, "post"), eq(forumThreads.anonymous, false), sql`${forumThreads.status} in ('open', 'closed')`))
+    .where(
+      and(
+        eq(forumThreads.authorId, userId),
+        eq(forumThreads.kind, "post"),
+        eq(forumThreads.anonymous, false),
+        sql`${forumThreads.status} in ('open', 'closed')`,
+        before ? sql`${forumThreads.createdAt} < ${before}` : undefined,
+      ),
+    )
     .orderBy(desc(forumThreads.createdAt))
     .limit(limit);
   const ids = rows.map((r) => r.id);
@@ -230,6 +240,19 @@ function threadItem(th: FeedThread): MixedItem {
   };
 }
 
+/** Whom the reader follows and which groups (slugs) they joined. */
+async function viewerGraph(userId: string) {
+  const [following, groups] = await Promise.all([
+    followedIds(userId).catch(() => [] as string[]),
+    db
+      .select({ slug: forumGroups.slug })
+      .from(groupMembers)
+      .innerJoin(forumGroups, eq(forumGroups.id, groupMembers.groupId))
+      .where(and(eq(groupMembers.userId, userId), eq(groupMembers.banned, false))),
+  ]);
+  return { following, groups: groups.map((g) => g.slug) };
+}
+
 /**
  * Ordered ids for the mixed feed. "foryou": ranked for this reader; "latest": newest first;
  * "popular": most engaged in the last two weeks first.
@@ -259,6 +282,7 @@ export async function mixedOrder(opts: {
       .sort((a, b) => time(b) - time(a))
       .map((c) => c.id);
   }
+  const social = opts.sort === "foryou" && opts.viewer ? viewerGraph(opts.viewer.id).catch(() => ({ following: [] as string[], groups: [] as string[] })) : Promise.resolve({ following: [] as string[], groups: [] as string[] });
   const [blog, threads, mineBlog, mineThreads] = await Promise.all([
     kind && kind !== "blog" ? Promise.resolve([] as RankCandidate[]) : feedCandidates(opts.locale, opts.blogSectionId),
     kind === "blog" ? Promise.resolve([] as ThreadCandidate[]) : threadCandidates().then((rows) => (kind ? rows.filter((r) => r.kinds.includes(kind)) : rows)),
@@ -285,6 +309,8 @@ export async function mixedOrder(opts: {
     cats: merge(s.cats, mineBlog.cats, mineThreads.cats),
     authors: merge(s.authors, mineBlog.authors, mineThreads.authors),
     less: s.less,
+    me: opts.viewer?.id ?? null,
+    ...(await social),
   };
   return rankFeed(all, signals, { now: Date.now(), seed: opts.seed ?? "x" });
 }

@@ -51,3 +51,23 @@ describe("post media", () => {
     expect(p.length).toBeLessThanOrEqual(51);
   });
 });
+
+describe("social ranking (Facebook-style)", () => {
+  const now = Date.parse("2026-12-20T12:00:00Z");
+  const base = { categorySlug: "me", views: 5, reactions: 1, comments: 0, saves: 0, publishedAt: new Date(now - 6 * 3_600_000) };
+  it("puts a followed person's post above a stranger's, and both above a publisher article", () => {
+    const cands = [
+      { ...base, id: "article", authorId: "pub", member: false },
+      { ...base, id: "stranger", authorId: "s", member: true },
+      { ...base, id: "friend", authorId: "f", member: true },
+    ];
+    expect(rankFeed(cands, { me: "me", following: ["f"] }, { now, seed: "x" })).toEqual(["friend", "stranger", "article"]);
+  });
+  it("keeps the reader's own older post below others", () => {
+    const cands = [
+      { ...base, id: "mine", authorId: "me", member: true },
+      { ...base, id: "other", authorId: "o", member: true },
+    ];
+    expect(rankFeed(cands, { me: "me" }, { now, seed: "x" })[0]).toBe("other");
+  });
+});

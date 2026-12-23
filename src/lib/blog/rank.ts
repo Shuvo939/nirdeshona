@@ -2,7 +2,7 @@
  * The "for you" order of the blog feed. Pure and deterministic (given a seed), so it is tested
  * and runs the same on any server.
  *
- * score = quality × freshness × affinity × novelty × jitter, then a diversity pass so the same
+ * score = quality × freshness × affinity × social × novelty × jitter, then a diversity pass so the same
  * topic or writer does not fill the screen. Signals come from the reader's own history (kept in
  * their browser) plus, when signed in, their reactions, saves and comments.
  */
@@ -16,6 +16,10 @@ export type RankCandidate = {
   reactions: number;
   comments: number;
   saves: number;
+  /** A member's post or question (community), not a blog article. */
+  member?: boolean;
+  /** Who wrote it, even when posted anonymously (only to keep the reader's own posts from filling their feed). */
+  ownerId?: string | null;
 };
 
 export type RankSignals = {
@@ -30,6 +34,10 @@ export type RankSignals = {
   authors?: Record<string, number>;
   /** "Show fewer like this" per topic. */
   less?: Record<string, number>;
+  /** The signed-in reader, the people they follow and the groups they joined (slugs): the social graph, as on Facebook. */
+  me?: string | null;
+  following?: string[];
+  groups?: string[];
 };
 
 const DAY = 86_400_000;
@@ -62,12 +70,20 @@ export function scorePost(c: RankCandidate, s: RankSignals, now: number, seed: s
   if (authMax > 0 && c.authorId) affinity += 0.5 * ((s.authors?.[c.authorId] ?? 0) / authMax);
   affinity *= Math.pow(0.55, Math.min(4, s.less?.[cat] ?? 0));
 
+  // People first (Facebook-style): others' posts beat publisher articles, friends and own groups beat
+  // strangers; the reader's own posts only stay on top for a couple of hours after posting.
+  let social = 1;
+  if (c.member) social *= 1.35;
+  if (c.authorId && s.following?.includes(c.authorId)) social *= 1.7;
+  if (c.member && c.categorySlug && s.groups?.includes(c.categorySlug)) social *= 1.3;
+  if (s.me && (c.ownerId ?? c.authorId) === s.me) social *= ageDays < 2 / 24 ? 2 : 0.3;
+
   let novelty = 1;
   if (s.read?.[c.id]) novelty = 0.08;
   else if (s.seen?.[c.id]) novelty = Math.pow(0.85, Math.min(4, s.seen[c.id]));
 
   const jitter = 0.9 + 0.2 * unit(`${seed}:${c.id}`);
-  return quality * freshness * affinity * novelty * jitter;
+  return quality * freshness * affinity * social * novelty * jitter;
 }
 
 /** Ranked ids, hidden posts removed. */
@@ -85,7 +101,8 @@ export function rankFeed(cands: RankCandidate[], s: RankSignals, opts: { now: nu
       const { c, score } = pool[i];
       let adj = score;
       if (c.categorySlug && recent.some((r) => r.categorySlug === c.categorySlug)) adj *= 0.7;
-      if (c.authorId && recent[recent.length - 1]?.authorId === c.authorId) adj *= 0.9;
+      // The same writer twice in a row is damped hard, so one busy account can't fill the screen.
+      if (c.authorId && recent.some((r) => r.authorId === c.authorId)) adj *= recent[recent.length - 1]?.authorId === c.authorId ? 0.55 : 0.8;
       if (adj > bestScore) {
         bestScore = adj;
         best = i;
