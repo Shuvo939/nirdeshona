@@ -71,7 +71,7 @@ export function SocialSubnav({ locale, labels, tutors, write, inline = false }: 
   if (!path.startsWith("/community")) return null;
   const items = [...SOCIAL_TABS.filter((t) => t.key !== "blog").map((t) => ({ key: t.key as string, href: t.href, label: labels[t.key], on: t.match(path) })), { key: "tutors", href: "/community/tutors", label: tutors, on: path.startsWith("/community/tutors") }];
   return (
-    <nav aria-label={labels.feed} className={cn("no-scrollbar flex gap-1 overflow-x-auto md:hidden", inline ? "" : "border-t border-border px-3 py-1.5")}>
+    <nav aria-label={labels.feed} data-header-subnav={inline ? undefined : ""} className={cn("no-scrollbar flex gap-1 overflow-x-auto md:hidden", inline ? "" : "border-t border-border px-3 py-1.5")}>
       {items.map((x) => (
         <Link
           key={x.key}

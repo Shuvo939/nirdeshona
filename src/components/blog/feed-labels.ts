@@ -33,6 +33,8 @@ export function feedLabels(t: Dict): { labels: FeedLabels; community: CommunityL
       error: F.error,
       hidden: F.hidden,
       undo: F.undo,
+      settings: F.settings,
+      mute: F.settings.mute,
     },
     community: { ...t.community, copyLink: t.ui.copyLink },
   };

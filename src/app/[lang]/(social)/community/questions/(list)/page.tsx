@@ -1,5 +1,8 @@
 import type { Metadata } from "next";
 import { AskComposer } from "@/components/forum/ask-composer";
+import { BlogHome } from "@/components/blog/blog-home";
+import { BLOG_SECTION } from "@/lib/blog/rules";
+import { categoryCounts, getCategories, getSection } from "@/lib/content/queries";
 import { AskLink } from "@/components/forum/ask-dialog";
 import { MessageCircleQuestion, Search, X } from "lucide-react";
 import { notFound } from "next/navigation";
@@ -36,6 +39,39 @@ export default async function QuestionsPage({ params, searchParams }: PageProps<
   const q = one(sp.q).slice(0, 120) || null;
   const page = Math.max(1, Math.min(50, Number(one(sp.page)) || 1));
   const L = getDict(lang).qa;
+  // The Q&A tab itself (no search, tag, sort or page): the community's personalised feed, questions only, with ⚙.
+  if (!q && !tag && sort === "active" && page === 1) {
+    const section = await getSection(BLOG_SECTION);
+    if (!section) notFound();
+    const [categories, counts] = await Promise.all([getCategories(section.id), categoryCounts(section.id, section.kind, lang)]);
+    const base0 = href(lang, "/community/questions");
+    return (
+      <>
+        <h1 className="sr-only">{L.title}</h1>
+        <BlogHome
+          locale={lang}
+          sectionId={section.id}
+          categories={categories}
+          counts={counts}
+          community
+          kind="qa"
+          right={<QaRail locale={lang} />}
+          composerOverride={<AskComposer href={href(lang, "/community/questions/ask")} prompt={L.askPrompt} />}
+          extra={
+            <form action={base0} className="flex gap-2 bg-card p-3 shadow-soft sm:rounded-2xl">
+              <label className="flex h-10 min-w-0 flex-1 items-center gap-2 rounded-full bg-muted px-4 focus-within:ring-2 focus-within:ring-foreground/20">
+                <Search className="size-4 shrink-0 text-muted-foreground" />
+                <input name="q" placeholder={L.search} className="min-w-0 flex-1 bg-transparent text-[15px] outline-none" />
+              </label>
+              <Link href={`${base0}?sort=unanswered`} className="inline-flex h-10 shrink-0 items-center rounded-full bg-muted px-4 text-sm font-semibold hover:bg-foreground/10">
+                {L.sorts.unanswered}
+              </Link>
+            </form>
+          }
+        />
+      </>
+    );
+  }
   const list = await listQuestions({ sort, tag, q, limit: PAGE + 1, offset: (page - 1) * PAGE }).catch(() => []);
   const more = list.length > PAGE;
   const base = href(lang, "/community/questions");

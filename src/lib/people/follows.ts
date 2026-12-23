@@ -107,13 +107,21 @@ export async function suggestPeople(forUserId: string, viewerId: string | null, 
 
 /** Who follows this person ("followers") or whom they follow ("following"), newest first, banned left out. */
 export async function followList(userId: string, which: "followers" | "following", limit = 60) {
-  const other = which === "followers" ? userFollows.followerId : userFollows.followingId;
-  const mine = which === "followers" ? userFollows.followingId : userFollows.followerId;
-  return db
-    .select({ id: users.id, name: users.name, username: users.username, image: users.image })
-    .from(userFollows)
-    .innerJoin(users, eq(users.id, other))
-    .where(and(eq(mine, userId), eq(users.banned, false)))
-    .orderBy(desc(userFollows.createdAt))
-    .limit(limit);
+  const other = which === "followers" ? sql`f.follower_id` : sql`f.following_id`;
+  const mine = which === "followers" ? sql`f.following_id` : sql`f.follower_id`;
+  // With what a card needs: their class and school, district, how many follow them, and whether they follow back.
+  const rows = await db.execute<{ id: string; name: string; username: string | null; image: string | null; institution: string | null; district: string | null; level_bn: string | null; level_en: string | null; followers: number; mutual: boolean; since: string }>(sql`
+    select u.id, u.name, u.username, u.image, p.institution, p.district, l.name_bn as level_bn, l.name_en as level_en,
+      (select count(*)::int from user_follows x where x.following_id = u.id) as followers,
+      exists(select 1 from user_follows y where y.follower_id = u.id and y.following_id = ${userId}) and exists(select 1 from user_follows z where z.follower_id = ${userId} and z.following_id = u.id) as mutual,
+      f.created_at as since
+    from user_follows f
+    join users u on u.id = ${other}
+    left join profiles p on p.user_id = u.id
+    left join levels l on l.slug = p.level_slug
+    where ${mine} = ${userId} and u.banned = false
+    order by f.created_at desc
+    limit ${limit}
+  `);
+  return rows.map((r) => ({ id: r.id, name: r.name, username: r.username, image: r.image, institution: r.institution, district: r.district, levelBn: r.level_bn, levelEn: r.level_en, followers: Number(r.followers), mutual: !!r.mutual, since: r.since }));
 }

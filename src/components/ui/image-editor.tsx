@@ -47,19 +47,19 @@ const filterOf = (s: State) => `brightness(${s.bright}%) contrast(${s.contrast}%
  * image centre in crop widths (so the same state renders at any size: the preview and the
  * 512 px output come out identical).
  */
-function draw(ctx: CanvasRenderingContext2D, img: CanvasImageSource & { width: number; height: number }, s: State, S: number) {
+function draw(ctx: CanvasRenderingContext2D, img: CanvasImageSource & { width: number; height: number }, s: State, S: number, H = S) {
   const quarter = s.turn % 2 !== 0;
   const w = quarter ? img.height : img.width;
   const h = quarter ? img.width : img.height;
   const rad = (s.angle * Math.PI) / 180;
-  // Cover the square, and grow enough that a straightened (tilted) image still covers it.
-  const cover = Math.max(S / w, S / h) * (Math.abs(Math.cos(rad)) + Math.abs(Math.sin(rad)));
+  // Cover the crop, and grow enough that a straightened (tilted) image still covers it.
+  const cover = Math.max(S / w, H / h) * (Math.abs(Math.cos(rad)) + Math.abs(Math.sin(rad)));
   ctx.save();
-  ctx.clearRect(0, 0, S, S);
+  ctx.clearRect(0, 0, S, H);
   ctx.fillStyle = "#fff";
-  ctx.fillRect(0, 0, S, S);
+  ctx.fillRect(0, 0, S, H);
   ctx.filter = filterOf(s);
-  ctx.translate(S / 2 + s.x * S, S / 2 + s.y * S);
+  ctx.translate(S / 2 + s.x * S, H / 2 + s.y * H);
   ctx.rotate(rad + (s.turn * Math.PI) / 2);
   const k = cover * s.zoom;
   ctx.scale(s.flip ? -k : k, k);
@@ -67,18 +67,19 @@ function draw(ctx: CanvasRenderingContext2D, img: CanvasImageSource & { width: n
   ctx.restore();
 }
 
-/** How far (in crop widths) the image may move before an edge shows. */
-function limits(img: { width: number; height: number } | null, s: State) {
+/** How far (in crop widths / heights) the image may move before an edge shows. `a` = width ÷ height of the crop. */
+function limits(img: { width: number; height: number } | null, s: State, a = 1) {
   if (!img) return { x: 0, y: 0 };
   const quarter = s.turn % 2 !== 0;
   const w = quarter ? img.height : img.width;
   const h = quarter ? img.width : img.height;
-  const base = Math.max(1 / w, 1 / h) * s.zoom;
-  return { x: Math.max(0, (w * base - 1) / 2), y: Math.max(0, (h * base - 1) / 2) };
+  // Crop is 1 wide and 1/a tall.
+  const base = Math.max(1 / w, 1 / a / h) * s.zoom;
+  return { x: Math.max(0, (w * base - 1) / 2), y: Math.max(0, ((h * base) * a - 1) / 2) };
 }
 
-function clampState(img: { width: number; height: number } | null, s: State): State {
-  const l = limits(img, s);
+function clampState(img: { width: number; height: number } | null, s: State, a = 1): State {
+  const l = limits(img, s, a);
   return { ...s, x: Math.max(-l.x, Math.min(l.x, s.x)), y: Math.max(-l.y, Math.min(l.y, s.y)) };
 }
 
@@ -94,7 +95,10 @@ export function ImageEditor({
   labels: L,
   round = true,
   size = 512,
+  aspect = 1,
 }: {
+  /** Crop width ÷ height (a cover is 3). `size` is then the width. */
+  aspect?: number;
   file: File | null;
   onCancel: () => void;
   onSave: (out: File) => Promise<void> | void;
@@ -128,7 +132,7 @@ export function ImageEditor({
   }, [file, onCancel]);
   useEffect(() => () => img?.close(), [img]);
 
-  const set = useCallback((patch: Partial<State>) => setS((v) => clampState(img, { ...v, ...patch })), [img]);
+  const set = useCallback((patch: Partial<State>) => setS((v) => clampState(img, { ...v, ...patch }, aspect)), [img, aspect]);
 
   // Preview: redraw on every change, at device pixel ratio for a sharp image.
   useEffect(() => {
@@ -136,10 +140,14 @@ export function ImageEditor({
     if (!c || !img) return;
     const css = c.clientWidth;
     const px = Math.round(css * Math.min(2, window.devicePixelRatio || 1));
-    if (c.width !== px) c.width = c.height = px;
-    const id = requestAnimationFrame(() => draw(c.getContext("2d")!, img, s, px));
+    const ph = Math.round(px / aspect);
+    if (c.width !== px || c.height !== ph) {
+      c.width = px;
+      c.height = ph;
+    }
+    const id = requestAnimationFrame(() => draw(c.getContext("2d")!, img, s, px, ph));
     return () => cancelAnimationFrame(id);
-  }, [img, s]);
+  }, [img, s, aspect]);
 
   // Filter thumbnails (only while that tab is open).
   useEffect(() => {
@@ -172,7 +180,8 @@ export function ImageEditor({
       return;
     }
     const w = e.currentTarget.clientWidth;
-    setS((v) => clampState(img, { ...v, x: v.x + (now.x - prev.x) / w, y: v.y + (now.y - prev.y) / w }));
+    const hh = e.currentTarget.clientHeight || w;
+    setS((v) => clampState(img, { ...v, x: v.x + (now.x - prev.x) / w, y: v.y + (now.y - prev.y) / hh }, aspect));
   }
   function up(e: RPointerEvent<HTMLCanvasElement>) {
     pointers.current.delete(e.pointerId);
@@ -184,8 +193,9 @@ export function ImageEditor({
     setBusy(true);
     try {
       const out = document.createElement("canvas");
-      out.width = out.height = size;
-      draw(out.getContext("2d")!, img, s, size);
+      out.width = size;
+      out.height = Math.round(size / aspect);
+      draw(out.getContext("2d")!, img, s, out.width, out.height);
       const blob =
         (await new Promise<Blob | null>((r) => out.toBlob(r, "image/webp", 0.9))) ?? (await new Promise<Blob | null>((r) => out.toBlob(r, "image/png")));
       if (!blob) throw new Error("encode");
@@ -237,7 +247,7 @@ export function ImageEditor({
       }
     >
       <div className="flex flex-col gap-3.5 p-4">
-        <div className="relative mx-auto aspect-square w-full max-w-[min(340px,36svh)] touch-none select-none overflow-hidden rounded-2xl bg-[repeating-conic-gradient(var(--muted)_0_25%,var(--card)_0_50%)] bg-[length:20px_20px]">
+        <div style={{ aspectRatio: String(aspect) }} className={cn("relative mx-auto w-full touch-none", aspect > 1 ? "max-w-[min(560px,92vw)]" : "max-w-[min(340px,36svh)]", "select-none overflow-hidden rounded-2xl bg-[repeating-conic-gradient(var(--muted)_0_25%,var(--card)_0_50%)] bg-[length:20px_20px]")}>
           <canvas
             ref={canvas}
             className="size-full cursor-grab active:cursor-grabbing"

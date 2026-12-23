@@ -10,6 +10,7 @@ import { cn } from "@/lib/utils";
 import { useAccount } from "@/components/account/account-provider";
 import { ThreadCard, type ThreadCardLabels } from "@/components/feed/thread-card";
 
+import { FeedSettings, type FeedSettingsLabels } from "./feed-settings";
 import { FeedCard, StoryCard, type CommunityLabels, type FeedCardLabels, type FeedPost } from "./feed-card";
 
 export type FeedLabels = FeedCardLabels & {
@@ -26,6 +27,8 @@ export type FeedLabels = FeedCardLabels & {
   error: string;
   hidden: string;
   undo: string;
+  /** The ⚙ feed settings sheet (left out where the feed can't be tuned). */
+  settings?: FeedSettingsLabels;
 };
 type Sort = "foryou" | "latest" | "popular";
 type Signals = ReturnType<typeof feedHistory.signals>;
@@ -84,9 +87,12 @@ export function BlogFeed({
   threadLabels,
   story = false,
   nav,
+  fixedCat,
 }: {
   /** The community home: its sections on the left and the order as a dropdown on the right, in one row. */
   nav?: React.ReactNode;
+  /** A feed of one kind only (the Q&A tab: "k:qa"); its ranking and ⚙ stay the same. */
+  fixedCat?: string;
   /** The blog's own list (and a writer's): Medium-style stories in one white list, not boxed cards. */
   story?: boolean;
   /** The community feed: members' posts, group posts and questions mixed in (lib/feed/mixed.ts). */
@@ -112,7 +118,7 @@ export function BlogFeed({
   const [restored, setRestored] = useState(() => (hydrated ? null : readSaved(stateKey)));
   const decided = useRef(false);
   const [sort, setSort] = useState<Sort>(restored?.sort ?? (author ? "latest" : "foryou"));
-  const [cat, setCat] = useState<string | null>(restored?.cat ?? null);
+  const [cat, setCat] = useState<string | null>(fixedCat ?? restored?.cat ?? null);
   const account = useAccount();
   const [items, setItems] = useState(restored?.items ?? initial);
   const [more, setMore] = useState(restored?.more ?? initialMore);
@@ -264,6 +270,27 @@ export function BlogFeed({
     return () => document.removeEventListener("click", onClick, true);
   }, [load]);
 
+  // Settings saved (⚙ or "mute this writer"): a fresh "for you" list with them.
+  const retune = (s: Sort) => {
+    seed.current = newSeed();
+    frozen.current = null;
+    setSort(s);
+    void load({ sort: s, cat, offset: 0, replace: true });
+  };
+  useEffect(() => {
+    const on = () => {
+      const muted = new Set(feedHistory.signals().prefs?.muted ?? []);
+      setItems((xs) => xs.filter((x) => !(x.author?.id && muted.has(x.author.id))));
+    };
+    window.addEventListener("nd:feed-prefs", on);
+    return () => window.removeEventListener("nd:feed-prefs", on);
+  }, []);
+  const tuneTopics = topics.length
+    ? topics
+    : [...new Map(items.filter((x) => x.categorySlug && x.categoryName).map((x) => [x.categorySlug!, { slug: x.categorySlug!, name: x.categoryName! }])).values()];
+  const gear = labels.settings ? (
+    <FeedSettings L={labels.settings} locale={locale} sort={sort} sorts={[["foryou", labels.forYou], ["latest", labels.latest], ["popular", labels.popular]]} topics={tuneTopics} onDone={retune} />
+  ) : null;
   const choose = (next: { sort?: Sort; cat?: string | null }) => {
     const s = next.sort ?? sort;
     const c = next.cat === undefined ? cat : next.cat;
@@ -328,7 +355,8 @@ export function BlogFeed({
 
   return (
     <div data-feed={stateKey} className="flex min-w-0 flex-col gap-4">
-      {top}
+      {/* Tabs above the composer (Facebook-style) when the feed has its own nav. */}
+      {!nav && top}
       {!author && (
       <div className="flex flex-col gap-3">
         {nav ? (
@@ -347,12 +375,14 @@ export function BlogFeed({
               </select>
               <ChevronDown aria-hidden className="pointer-events-none absolute right-2.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
             </label>
+            {gear}
           </div>
         ) : (
           <div role="tablist" className="flex gap-5 border-b border-border">
             {tab("foryou", Wand2, labels.forYou)}
             {tab("latest", Sparkles, labels.latest)}
             {tab("popular", Flame, labels.popular)}
+            {gear && <div className="ml-auto self-center pb-1">{gear}</div>}
           </div>
         )}
         {topics.length > 0 && (
@@ -363,6 +393,7 @@ export function BlogFeed({
         )}
       </div>
       )}
+      {nav && top}
 
       <div className={cn("flex flex-col transition-opacity", story ? "overflow-hidden bg-card sm:rounded-2xl sm:border sm:border-border sm:shadow-soft" : "gap-4", busy && items.length > 0 && "opacity-70")} aria-busy={busy}>
         {items.map((p) =>

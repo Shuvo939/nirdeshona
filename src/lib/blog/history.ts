@@ -1,6 +1,6 @@
 "use client";
 
-import type { RankSignals } from "./rank";
+import type { FeedPrefs, RankSignals } from "./rank";
 
 /*
  * The reader's blog history, kept only in their own browser (no account needed, nothing sent
@@ -9,7 +9,7 @@ import type { RankSignals } from "./rank";
 const KEY = "nd.feed.v1";
 const CAP = 300;
 
-type Store = Required<Omit<RankSignals, "me" | "following" | "groups">>;
+type Store = Required<Omit<RankSignals, "me" | "following" | "groups" | "prefs">>;
 
 const empty = (): Store => ({ read: {}, seen: {}, hidden: [], cats: {}, authors: {}, less: {} });
 
@@ -43,8 +43,37 @@ const bump = (r: Record<string, number>, k: string | null | undefined, by: numbe
   if (k) r[k] = Math.round(((r[k] ?? 0) * 0.97 + by) * 100) / 100;
 };
 
+const PREFS = "nd.feed.prefs.v1";
+
+/** The reader's feed settings (⚙ on the feed): topics more/fewer, muted writers, timing, variety. */
+export type StoredPrefs = FeedPrefs & { names?: Record<string, string> };
+
+export const feedPrefs = {
+  get(): StoredPrefs {
+    try {
+      return JSON.parse(localStorage.getItem(PREFS) ?? "{}") as StoredPrefs;
+    } catch {
+      return {};
+    }
+  },
+  set(p: StoredPrefs) {
+    try {
+      localStorage.setItem(PREFS, JSON.stringify(p));
+    } catch {}
+    window.dispatchEvent(new Event("nd:feed-prefs"));
+  },
+};
+
 export const feedHistory = {
-  signals: (): RankSignals => load(),
+  signals: (): RankSignals => {
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
+    const { names, ...prefs } = feedPrefs.get();
+    return { ...load(), prefs };
+  },
+  /** Start over: forget what was read, seen, hidden and liked (the settings stay). */
+  reset() {
+    save(empty());
+  },
   /** Opened a post: +interest in its topic and writer. `weight` grows when they stay to read. */
   read(p: { id: string; cat: string | null; author: string | null }, weight = 1) {
     const s = load();

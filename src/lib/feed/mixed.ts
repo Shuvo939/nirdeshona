@@ -309,6 +309,7 @@ export async function mixedOrder(opts: {
     cats: merge(s.cats, mineBlog.cats, mineThreads.cats),
     authors: merge(s.authors, mineBlog.authors, mineThreads.authors),
     less: s.less,
+    prefs: s.prefs,
     me: opts.viewer?.id ?? null,
     ...(await social),
   };

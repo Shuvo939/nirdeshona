@@ -38,7 +38,27 @@ export type RankSignals = {
   me?: string | null;
   following?: string[];
   groups?: string[];
+  /** The reader's own feed settings (the ⚙ on the feed), kept in their browser. */
+  prefs?: FeedPrefs;
 };
+
+export type FeedPrefs = {
+  /** Topics to see more of, and fewer of. */
+  more?: string[];
+  fewer?: string[];
+  /** Writers the reader muted: never in their feed. */
+  muted?: string[];
+  /** People's posts vs articles: 0 articles mostly … 2 people mostly (1 = as it is). */
+  people?: number;
+  /** "new" newest first-ish, "popular" proven posts, "balanced" both. */
+  timing?: "new" | "balanced" | "popular";
+  /** Leave out posts already read. */
+  skipRead?: boolean;
+  /** How much the order changes on every refresh. */
+  variety?: "low" | "normal" | "high";
+};
+
+const JITTER = { low: 0.12, normal: 0.35, high: 0.8 } as const;
 
 const DAY = 86_400_000;
 
@@ -58,9 +78,11 @@ export function scorePost(c: RankCandidate, s: RankSignals, now: number, seed: s
   const published = c.publishedAt ? new Date(c.publishedAt).getTime() : now - 365 * DAY;
   const ageDays = Math.max(0, (now - published) / DAY);
   // Engagement, with comments and saves worth more than a passing view.
-  const quality = 1 + Math.log1p(0.15 * c.views + 3 * c.reactions + 5 * c.comments + 4 * c.saves);
-  // Gravity: new posts get a lift that fades over days, never to zero.
-  const freshness = Math.pow(ageDays + 1.5, -0.7);
+  const P = s.prefs ?? {};
+  const timing = P.timing ?? "balanced";
+  const quality = Math.pow(1 + Math.log1p(0.15 * c.views + 3 * c.reactions + 5 * c.comments + 4 * c.saves), timing === "popular" ? 1.5 : 1);
+  // Gravity: new posts get a lift that fades over days, never to zero (faster when the reader wants new).
+  const freshness = Math.pow(ageDays + 1.5, timing === "new" ? -1.15 : timing === "popular" ? -0.4 : -0.7);
 
   const catMax = maxOf(s.cats);
   const authMax = maxOf(s.authors);
@@ -69,11 +91,13 @@ export function scorePost(c: RankCandidate, s: RankSignals, now: number, seed: s
   if (catMax > 0) affinity += 0.9 * ((s.cats?.[cat] ?? 0) / catMax);
   if (authMax > 0 && c.authorId) affinity += 0.5 * ((s.authors?.[c.authorId] ?? 0) / authMax);
   affinity *= Math.pow(0.55, Math.min(4, s.less?.[cat] ?? 0));
+  if (cat && P.more?.includes(cat)) affinity *= 1.9;
+  if (cat && P.fewer?.includes(cat)) affinity *= 0.3;
 
   // People first (Facebook-style): others' posts beat publisher articles, friends and own groups beat
   // strangers; the reader's own posts only stay on top for a couple of hours after posting.
   let social = 1;
-  if (c.member) social *= 1.35;
+  if (c.member) social *= 1.35 * Math.pow(Math.min(2, Math.max(0, P.people ?? 1)) || 0.15, 1.2);
   if (c.authorId && s.following?.includes(c.authorId)) social *= 1.7;
   if (c.member && c.categorySlug && s.groups?.includes(c.categorySlug)) social *= 1.3;
   if (s.me && (c.ownerId ?? c.authorId) === s.me) social *= ageDays < 2 / 24 ? 2 : 0.3;
@@ -82,14 +106,18 @@ export function scorePost(c: RankCandidate, s: RankSignals, now: number, seed: s
   if (s.read?.[c.id]) novelty = 0.08;
   else if (s.seen?.[c.id]) novelty = Math.pow(0.85, Math.min(4, s.seen[c.id]));
 
-  const jitter = 0.9 + 0.2 * unit(`${seed}:${c.id}`);
+  // A new seed on every refresh: a fresh mix like Facebook's, more or less as the reader asked.
+  const amp = JITTER[P.variety ?? "normal"];
+  const jitter = 1 - amp / 2 + amp * unit(`${seed}:${c.id}`);
   return quality * freshness * affinity * social * novelty * jitter;
 }
 
 /** Ranked ids, hidden posts removed. */
 export function rankFeed(cands: RankCandidate[], s: RankSignals, opts: { now: number; seed: string }): string[] {
   const hidden = new Set(s.hidden ?? []);
-  const pool = cands.filter((c) => !hidden.has(c.id)).map((c) => ({ c, score: scorePost(c, s, opts.now, opts.seed) }));
+  const muted = new Set(s.prefs?.muted ?? []);
+  const skipRead = !!s.prefs?.skipRead;
+  const pool = cands.filter((c) => !hidden.has(c.id) && !(c.authorId && muted.has(c.authorId)) && !(skipRead && s.read?.[c.id])).map((c) => ({ c, score: scorePost(c, s, opts.now, opts.seed) }));
   pool.sort((a, b) => b.score - a.score);
   // Diversity: pick greedily, damping posts that repeat the last two topics or the last writer.
   const out: string[] = [];
