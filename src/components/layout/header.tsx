@@ -213,6 +213,7 @@ export async function headerKit(locale: Locale) {
       markRead: t.community.bellMarkRead,
       close: t.community.bellClose,
       noUnread: t.community.bellNoUnread,
+      markAllText: t.community.bellAllText,
     },
   };
   return { t, drawer, learn, levels, topics, resources, feed, tools, searchLabels, quickLinks, menuData, accountLabels };

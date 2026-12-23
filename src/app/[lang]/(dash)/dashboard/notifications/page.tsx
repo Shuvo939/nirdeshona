@@ -34,6 +34,7 @@ export default async function NotificationsPage({ params }: PageProps<"/[lang]/d
             all: t.dashboard.pages.all,
             unread: t.dashboard.pages.unread,
             markAll: t.community.markAllRead,
+            markAllText: t.community.bellAllText,
             empty: t.dashboard.noNotifications,
             markRead: t.dashboard.pages.markRead,
             remove: t.dashboard.pages.remove,
