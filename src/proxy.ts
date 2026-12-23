@@ -63,7 +63,14 @@ export function proxy(request: NextRequest) {
       return NextResponse.redirect(to, 308);
     }
     const home = signedIn && /^\/(?:bn|en)\/?$/.test(pathname) && request.nextUrl.searchParams.get("view") !== "public";
-    const response = home ? NextResponse.rewrite(new URL(`/${first}/me`, request.url)) : NextResponse.next();
+    // A member's community and blog feeds are ranked for them on the server (…/mine; the URL stays),
+    // so the first paint is already their own order. Guests keep the cached shared page.
+    const feed = signedIn ? /^\/(?:bn|en)\/(community|blog)\/?$/.exec(pathname)?.[1] : undefined;
+    const response = home
+      ? NextResponse.rewrite(new URL(`/${first}/me`, request.url))
+      : feed
+        ? NextResponse.rewrite(new URL(`/${first}/${feed}/mine${request.nextUrl.search}`, request.url))
+        : NextResponse.next();
     if (request.cookies.get(LOCALE_COOKIE)?.value !== first) {
       response.cookies.set(LOCALE_COOKIE, first, { path: "/", sameSite: "lax", maxAge: 60 * 60 * 24 * 365 });
     }
