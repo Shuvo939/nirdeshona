@@ -610,6 +610,7 @@ const bn = {
     faqSection: "কমিউনিটি থেকে বাছাই করা প্রশ্ন", faqOpen: "পুরো আলোচনা দেখুন →", faqAsk: "আপনার প্রশ্ন নেই? জিজ্ঞেস করুন",
   },
   groups: {
+    coverRemove: "গ্রুপের কভার সরাবেন?", photoRemove: "গ্রুপের ছবি সরাবেন?", seeAll: "সব গ্রুপ",
     title: "গ্রুপ", text: "নিজের ক্লাস, বিভাগ বা প্রস্তুতির গ্রুপে যোগ দিন — একসাথে পড়ুন, প্রশ্ন করুন, একে অপরকে সাহায্য করুন।",
     cats: { ssc: "এসএসসি", hsc: "এইচএসসি", admission: "ভর্তি", job: "চাকরি", general: "সাধারণ" },
     members: "সদস্য", posts: "পোস্ট", join: "যোগ দিন", joined: "যুক্ত আছেন", leave: "গ্রুপ ছাড়ুন", sorts: { new: "নতুন", top: "জনপ্রিয়", active: "সক্রিয়" }, leaveTitle: "গ্রুপ ছাড়বেন?", leaveText: "গ্রুপের পোস্ট আর আপনার ফিডে আগে আসবে না, আর গ্রুপে লিখতে পারবেন না। চাইলে আবার যোগ দিতে পারবেন।", joinedToast: "গ্রুপে যোগ দিয়েছেন", leftToast: "গ্রুপ ছেড়েছেন",
@@ -2475,6 +2476,7 @@ const bn = {
   },
   quiz: {
     presets: "ঝটপট শুরু",
+    moreOptions: "আরও অপশন (ধরন, কঠিনতা, এলোমেলো)", pickChapters: "অধ্যায় বাছুন", selectedN: "{n}টি বাছাই",
     presetQuick: "৫ প্রশ্নের ঝটপট কুইজ",
     mineLevel: "আপনার শ্রেণি",
     moreSubjects: "অন্য বিভাগের বিষয়",
@@ -2508,6 +2510,7 @@ const bn = {
     tooFew: "এই বাছাইয়ে প্রশ্ন খুব কম। কিছু ফিল্টার সরিয়ে দিন।",
     // saved questions
     search: "সংরক্ষিত প্রশ্নে খুঁজুন…",
+    filterBtn: "ফিল্টার", filterTitle: "ফিল্টার ও দেখার ধরন", subjectLabel: "বিষয়", sortLabel: "সাজানো", viewLabel: "দেখার ধরন", showResults: "{n}টি দেখুন", clearFilters: "সব মুছুন",
     modeReview: "উত্তরসহ রিভিশন",
     modePractice: "নিজে যাচাই",
     showAnswer: "উত্তর দেখুন",
@@ -3476,6 +3479,7 @@ const bn = {
       read: "পড়ুন", reactions: "প্রতিক্রিয়া", comments: "মন্তব্য", views: "পাঠ", composer: "কী নিয়ে লিখতে চান? আপনার লেখা শুরু করুন…",
       topics: "বিষয়", popularPosts: "জনপ্রিয় লেখা", writers: "সক্রিয় লেখক", posts: "টি লেখা", saved: "সংরক্ষিত", feedHome: "ব্লগ ফিড",
       aboutAuthor: "লেখক সম্পর্কে", moreByAuthor: "এই লেখকের আরও লেখা", viewProfile: "প্রোফাইল দেখুন", team: "নির্দেশনা টিম",
+      page: { name: "নির্দেশনা ব্লগ", lead: "পড়াশোনা, ভর্তি, ক্যারিয়ার আর জীবনের দরকারি বিষয়ে গোছানো লেখা — নির্দেশনা টিমের।", posts: "{n}টি লেখা", topics: "{n}টি বিষয়", writers: "{n} জন লেখক", write: "লিখুন", share: "শেয়ার", copied: "লিংক কপি হয়েছে" },
       settings: { open: "ফিড সাজান", title: "আপনার ফিড", lead: "ফিডে কী বেশি আসবে, কী কম — আপনার মতো করে। সব এই ডিভাইসেই থাকে।", sort: "প্রথমে কী দেখাবে", timing: "নতুন না জনপ্রিয়", timingNew: "নতুন আগে", timingBalanced: "দুটোই মিলিয়ে", timingPopular: "জনপ্রিয় আগে", people: "মানুষের পোস্ট না লেখা", peopleLow: "লেখা বেশি", peopleMid: "সমান", peopleHigh: "মানুষের পোস্ট বেশি", variety: "রিফ্রেশে কতটা বদলাবে", varietyLow: "কম", varietyNormal: "স্বাভাবিক", varietyHigh: "অনেক", skipRead: "পড়া পোস্ট আর দেখাবেন না", skipReadText: "যেগুলো খুলে পড়েছেন সেগুলো ফিডে আসবে না।", topics: "বিষয়", topicsText: "প্রতিটি বিষয়ে বেশি বা কম বেছে নিন।", more: "বেশি", fewer: "কম", muted: "যাদের পোস্ট দেখাচ্ছেন না", unmute: "আবার দেখান", resetTitle: "ফিডের ইতিহাস মুছবেন?", resetText: "কী পড়েছেন, কী লুকিয়েছেন আর কোন বিষয় ভালো লাগে — সব নতুন করে শুরু হবে।", reset: "ইতিহাস মুছে নতুন করে শুরু", resetYes: "মুছুন", done: "ঠিক আছে", noTopics: "আরও কিছু পোস্ট পড়লে এখানে বিষয় আসবে।", mute: "এই লেখকের পোস্ট দেখাবেন না" },
       forYou: "আপনার জন্য", seeMore: "আরও দেখুন", readFull: "পুরো লেখা পড়ুন", options: "আরও অপশন", hide: "পোস্টটি লুকান", showLess: "এমন পোস্ট কম দেখান", hidden: "পোস্টটি লুকানো হয়েছে। এমন লেখা আপনার ফিডে কম আসবে।", undo: "ফিরিয়ে আনুন", report: "পোস্ট রিপোর্ট করুন", photos: "{n}টি ছবি",
     },
@@ -4249,6 +4253,7 @@ const en: Dict = {
     faqSection: "Picked from the community", faqOpen: "See the full discussion →", faqAsk: "Not here? Ask your question",
   },
   groups: {
+    coverRemove: "Remove the group cover?", photoRemove: "Remove the group picture?", seeAll: "All groups",
     title: "Groups", text: "Join the group for your class, stream or exam — study together, ask questions, help each other.",
     cats: { ssc: "SSC", hsc: "HSC", admission: "Admission", job: "Jobs", general: "General" },
     members: "members", posts: "posts", join: "Join", joined: "Joined", leave: "Leave group", sorts: { new: "Newest", top: "Popular", active: "Active" }, leaveTitle: "Leave the group?", leaveText: "Its posts won't come first in your feed and you can't post there. You can join again any time.", joinedToast: "You joined the group", leftToast: "You left the group",
@@ -6114,6 +6119,7 @@ const en: Dict = {
   },
   quiz: {
     presets: "Quick start",
+    moreOptions: "More options (type, difficulty, shuffle)", pickChapters: "Pick chapters", selectedN: "{n} picked",
     presetQuick: "Quick 5-question quiz",
     mineLevel: "Your class",
     moreSubjects: "Other groups' subjects",
@@ -6146,6 +6152,7 @@ const en: Dict = {
     summaryUntimed: "relaxed time limit",
     tooFew: "Too few questions match. Remove a filter or two.",
     search: "Search saved questions…",
+    filterBtn: "Filters", filterTitle: "Filters and view", subjectLabel: "Subject", sortLabel: "Sort", viewLabel: "View", showResults: "Show {n}", clearFilters: "Clear all",
     modeReview: "Review with answers",
     modePractice: "Test myself",
     showAnswer: "Show answer",
@@ -7115,6 +7122,7 @@ const en: Dict = {
       topics: "Topics", popularPosts: "Popular posts", writers: "Active writers", posts: "posts", saved: "Saved", feedHome: "Blog feed",
       aboutAuthor: "About the author", moreByAuthor: "More from this writer", viewProfile: "View profile", team: "Nirdeshona Team",
 
+      page: { name: "Nirdeshona Blog", lead: "Clear writing on study, admissions, careers and everyday life — from the Nirdeshona team.", posts: "{n} posts", topics: "{n} topics", writers: "{n} writers", write: "Write", share: "Share", copied: "Link copied" },
       settings: { open: "Tune your feed", title: "Your feed", lead: "What shows up more, what less — your way. Everything stays on this device.", sort: "Show first", timing: "New or popular", timingNew: "Newest first", timingBalanced: "A mix of both", timingPopular: "Popular first", people: "People or articles", peopleLow: "More articles", peopleMid: "Even", peopleHigh: "More from people", variety: "How much it changes on refresh", varietyLow: "Little", varietyNormal: "Normal", varietyHigh: "A lot", skipRead: "Don't show posts I've read", skipReadText: "Posts you opened won't come back to the feed.", topics: "Topics", topicsText: "Pick more or fewer for each topic.", more: "More", fewer: "Fewer", muted: "People you muted", unmute: "Show again", resetTitle: "Clear your feed history?", resetText: "What you read, hid and liked starts over.", reset: "Clear history and start over", resetYes: "Clear", done: "Done", noTopics: "Read a few more posts and topics show up here.", mute: "Don't show posts from this writer" },
       forYou: "For you", seeMore: "See more", readFull: "Read the full post", options: "More options", hide: "Hide post", showLess: "Show fewer posts like this", hidden: "Post hidden. You'll see fewer posts like this.", undo: "Undo", report: "Report post", photos: "{n} photos",
     },

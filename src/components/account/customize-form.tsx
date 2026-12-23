@@ -9,7 +9,7 @@ import { LangPills } from "@/components/layout/lang-switch";
 import { useTheme, type ThemeChoice, type ThemeLabels } from "@/components/theme/theme";
 import Link from "@/components/ui/link";
 import type { Dict } from "@/lib/i18n/dict";
-import { SATHI_MODES, SHORTCUT_KEYS, SHORTCUT_MAX, TAB_KEYS, TEXT_SIZES, type HomeBlock, type Prefs, type TabKey } from "@/lib/prefs/defs";
+import { SHORTCUT_KEYS, SHORTCUT_MAX, TAB_KEYS, TEXT_SIZES, type HomeBlock, type Prefs, type TabKey } from "@/lib/prefs/defs";
 import { cn } from "@/lib/utils";
 
 import { SHORTCUT_DEST, TAB_DEST } from "./catalog";
@@ -94,22 +94,6 @@ export function CustomizeForm({
         </span>
         <span className="hidden shrink-0 rounded-full bg-muted px-3.5 py-2 text-sm font-semibold sm:inline">{t.personalCta}</span>
       </Link>
-
-      {/* Jump to a part: the page is long on phones. Sticks under the dashboard header. */}
-      <nav aria-label={t.title} className="nd-scroll-x sticky top-16 z-10 -mx-4 flex gap-2 overflow-x-auto border-b border-border bg-card/95 px-4 py-2 backdrop-blur sm:mx-0 sm:rounded-2xl sm:border-0 lg:top-[4.5rem]" data-jump>
-        {(
-          [
-            ["tabs", t.jump.tabs],
-            ["shortcuts", t.jump.shortcuts],
-            ["display", t.jump.display],
-            ["helpers", t.jump.helpers],
-          ] as const
-        ).map(([id, label]) => (
-          <a key={id} href={`#${id}`} className="shrink-0 rounded-full bg-card px-3.5 py-1.5 text-sm font-semibold shadow-soft hover:bg-muted">
-            {label}
-          </a>
-        ))}
-      </nav>
 
       {/* Bottom bar */}
       <Card id="tabs" title={t.tabsTitle} text={t.tabsText}>
@@ -200,19 +184,6 @@ export function CustomizeForm({
         )}
       </Card>
 
-      {/* Helpers */}
-      <Card id="helpers" title={t.helpersTitle}>
-        <Row label={t.sathi} last>
-          <div className="flex flex-wrap gap-1.5">
-            {SATHI_MODES.map((v) => (
-              <button key={v} type="button" aria-pressed={p.sathi === v} onClick={() => void change({ sathi: v })} className={chip(p.sathi === v)}>
-                {t.sathis[v]}
-              </button>
-            ))}
-          </div>
-        </Row>
-      </Card>
-
       <button
         type="button"
         onClick={async () => {
@@ -231,8 +202,6 @@ export function CustomizeForm({
     </div>
   );
 }
-
-const chip = (on: boolean) => cn("inline-flex min-h-10 items-center rounded-full px-3.5 text-sm font-semibold transition active:scale-[0.97]", on ? "bg-foreground text-background" : "bg-muted/70 hover:bg-muted");
 
 function Card({ id, title, text, aside, children }: { id?: string; title: string; text?: string; aside?: ReactNode; children: ReactNode }) {
   return (

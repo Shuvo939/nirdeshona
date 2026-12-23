@@ -34,7 +34,7 @@ export async function HelpHeader({ locale }: { locale: Locale }) {
           </div>
           {/* The logo always goes to the site's home; the name next to it to the help centre's. */}
           <Link href={href(locale, "/")} aria-label={t.brand} className="flex shrink-0 items-center">
-            <AppMark priority className="size-9 sm:size-10" alt={t.brand} />
+            <AppMark priority className="size-9 lg:size-10" alt={t.brand} />
           </Link>
           <Link href={href(locale, "/help")} className="flex min-w-0 items-center gap-2.5" aria-label={S.centre}>
             {/* Narrow phones: the chip row under the header already says where you are. */}

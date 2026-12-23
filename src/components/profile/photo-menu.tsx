@@ -26,7 +26,9 @@ export type PhotoMenuLabels = {
 };
 
 /** The options sheet (Facebook: tap the photo → see, change, remove) and the full-size viewer. */
-function useSheet({ kind, url, locale, L, onPick }: { kind: "avatar" | "cover"; url: string | null; locale: Locale; L: PhotoMenuLabels; onPick: () => void }) {
+type Setter = (mediaId: string | null) => Promise<{ error?: string } | void | null | undefined>;
+
+function useSheet({ kind, url, locale, L, onPick, onSet }: { kind: "avatar" | "cover"; url: string | null; locale: Locale; L: PhotoMenuLabels; onPick: () => void; onSet?: Setter }) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const [viewing, setViewing] = useState(false);
@@ -40,7 +42,7 @@ function useSheet({ kind, url, locale, L, onPick }: { kind: "avatar" | "cover"; 
     setOpen(false);
     if (!(await confirm({ title: L.removeTitle, text: L.removeText, confirmLabel: L.remove, icon: <Trash2 className="size-5" /> }))) return;
     start(async () => {
-      await (kind === "avatar" ? setAvatar(null) : setCover(null));
+      await (onSet ? onSet(null) : kind === "avatar" ? setAvatar(null) : setCover(null));
       setCurrent(null);
       router.refresh();
     });
@@ -82,17 +84,17 @@ function useSheet({ kind, url, locale, L, onPick }: { kind: "avatar" | "cover"; 
 }
 
 /** Your own profile photo: tap it for view / change / remove (remove asks first). */
-export function AvatarMenu({ children, url, locale, L, editor, className }: { children: ReactNode; url: string | null; locale: Locale; L: PhotoMenuLabels; editor: Dict["imageEditor"]; className?: string }) {
+export function AvatarMenu({ children, url, locale, L, editor, className, onSet, round = true }: { children: ReactNode; url: string | null; locale: Locale; L: PhotoMenuLabels; editor: Dict["imageEditor"]; className?: string; onSet?: Setter; round?: boolean }) {
   const input = useRef<HTMLInputElement>(null);
   const [picked, setPicked] = useState<File | null>(null);
-  const s = useSheet({ kind: "avatar", url, locale, L, onPick: () => input.current?.click() });
+  const s = useSheet({ kind: "avatar", url, locale, L, onPick: () => input.current?.click(), onSet });
   const close = useCallback(() => setPicked(null), []);
   const save = async (file: File) => {
     setPicked(null);
     s.start(async () => {
       try {
         const up = await uploadFile(file, "avatars", { maxSide: 512 });
-        const r = await setAvatar(up.id);
+        const r = await (onSet ? onSet(up.id) : setAvatar(up.id));
         if (r?.error) throw new Error(r.error);
         s.setCurrent(up.url);
         s.router.refresh();
@@ -103,7 +105,7 @@ export function AvatarMenu({ children, url, locale, L, editor, className }: { ch
   };
   return (
     <>
-      <button type="button" onClick={s.open} aria-label={s.current ? L.change : L.upload} className={cn("relative block rounded-full", className)}>
+      <button type="button" onClick={s.open} aria-label={s.current ? L.change : L.upload} className={cn("relative block", round ? "rounded-full" : "rounded-2xl", className)}>
         {children}
         <span className="absolute bottom-1 right-1 grid size-9 place-items-center rounded-full bg-muted ring-2 ring-card">
           {s.pending ? <Loader2 className="size-4 animate-spin" /> : <Camera className="size-4" />}
@@ -114,24 +116,24 @@ export function AvatarMenu({ children, url, locale, L, editor, className }: { ch
         e.target.value = "";
         if (f) setPicked(f);
       }} />
-      <ImageEditor file={picked} onCancel={close} onSave={save} labels={editor} />
+      <ImageEditor file={picked} onCancel={close} onSave={save} labels={editor} round={round} />
       {s.sheet}
     </>
   );
 }
 
 /** Your own cover: the camera button on it opens the same options. */
-export function CoverMenu({ url, locale, L, editor, className }: { url: string | null; locale: Locale; L: PhotoMenuLabels; editor: Dict["imageEditor"]; className?: string }) {
+export function CoverMenu({ url, locale, L, editor, className, onSet }: { url: string | null; locale: Locale; L: PhotoMenuLabels; editor: Dict["imageEditor"]; className?: string; onSet?: Setter }) {
   const input = useRef<HTMLInputElement>(null);
   const [picked, setPicked] = useState<File | null>(null);
   const closeEditor = useCallback(() => setPicked(null), []);
-  const s = useSheet({ kind: "cover", url, locale, L, onPick: () => input.current?.click() });
+  const s = useSheet({ kind: "cover", url, locale, L, onPick: () => input.current?.click(), onSet });
   const pick = (file: File | undefined) =>
     file &&
     s.start(async () => {
       try {
         const up = await uploadFile(file, "covers", { maxSide: 1800 });
-        const r = await setCover(up.id);
+        const r = await (onSet ? onSet(up.id) : setCover(up.id));
         if (r?.error) throw new Error(r.error);
         s.setCurrent(up.url);
         s.router.refresh();

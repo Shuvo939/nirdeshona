@@ -1,6 +1,6 @@
 import "server-only";
 
-import { and, asc, count, eq, isNull } from "drizzle-orm";
+import { and, asc, count, eq, isNull, sql } from "drizzle-orm";
 
 import { db } from "@/lib/db";
 import { forumThreads, levels, profiles, users } from "@/lib/db/schema";
@@ -38,4 +38,21 @@ export async function customizeData(userId: string) {
     .leftJoin(levels, eq(levels.slug, profiles.levelSlug))
     .where(eq(profiles.userId, userId));
   return row ?? null;
+}
+
+/**
+ * Gives a member without a username one made from their name (jahidul.shuvo, then shuvo2…), so every
+ * profile has a readable address. Safe to call often: does nothing once a username exists.
+ */
+export async function ensureUsername(userId: string): Promise<string | null> {
+  const { usernameBase, pickUsername } = await import("./auto-username");
+  const [u] = await db.select({ username: users.username, name: users.name, email: users.email }).from(users).where(eq(users.id, userId));
+  if (!u) return null;
+  if (u.username) return u.username;
+  const base = usernameBase(u.name, u.email);
+  const rows = await db.select({ username: users.username }).from(users).where(sql`${users.username} = ${base} or ${users.username} like ${`${base}%`}`);
+  const name = pickUsername(base, new Set(rows.map((r) => r.username ?? "")));
+  // Only if still empty (a race with the member choosing one keeps theirs); a unique clash just tries later.
+  const done = await db.update(users).set({ username: name }).where(and(eq(users.id, userId), isNull(users.username))).returning({ username: users.username }).catch(() => []);
+  return done[0]?.username ?? null;
 }

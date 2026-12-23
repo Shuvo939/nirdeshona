@@ -24,6 +24,7 @@ import { threadCardLabels } from "@/lib/feed/labels";
 import { mixedByIds, mixedOrder } from "@/lib/feed/mixed";
 import { feedLabels } from "./feed-labels";
 import { postHref } from "@/components/blog/feed-post";
+import { BlogPageHeader } from "@/components/blog/blog-page-header";
 
 type Category = { id: string; slug: string; nameBn: string; nameEn: string };
 
@@ -85,7 +86,25 @@ export async function BlogHome({
     "flex items-center gap-3 rounded-xl px-2.5 py-2 text-[15px] font-medium transition hover:bg-foreground/[0.05]";
 
   // The blog is written by the team (in the console); members post in the community feed.
-  const composer = composerOverride ?? (community ? <CommunityComposer locale={locale} /> : null);
+  const BP = F.page;
+  const totalPosts = [...counts.values()].reduce((a, b) => a + b, 0);
+  // The blog itself opens like a Facebook page (the community keeps its composer instead).
+  const composer =
+    composerOverride ??
+    (community ? (
+      <CommunityComposer locale={locale} />
+    ) : (
+      <BlogPageHeader
+        name={BP.name}
+        lead={BP.lead}
+        stats={[BP.posts.replace("{n}", n(totalPosts)), BP.topics.replace("{n}", n(categories.length)), ...(writers.length ? [BP.writers.replace("{n}", n(writers.length))] : [])]}
+        writeHref={href(locale, "/write")}
+        writeLabel={BP.write}
+        shareLabel={BP.share}
+        copiedLabel={BP.copied}
+        url={href(locale, "/blog")}
+      />
+    ));
 
   const popularList = (
     <ol className="flex flex-col gap-1">

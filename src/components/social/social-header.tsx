@@ -36,7 +36,7 @@ export async function SocialHeader({ locale }: { locale: Locale }) {
               <MobileMenu {...menuData} />
             </div>
             <Link href={href(locale, "/")} className="flex shrink-0 items-center" aria-label={t.brand}>
-              <AppMark priority className="size-9 md:size-10" alt={t.brand} />
+              <AppMark priority className="size-9 lg:size-10" alt={t.brand} />
             </Link>
             <SocialName locale={locale} community={S.name} blog={S.blog} />
           </div>

@@ -193,10 +193,10 @@ export default async function MyProfilePage({ params, searchParams }: PageProps<
       <h1 className="sr-only">{t.dashboard.nav.profile}</h1>
       {/* ── Cover, photo, name, numbers, actions. */}
       <section className="overflow-hidden bg-card sm:rounded-2xl sm:shadow-soft">
-        <div className="relative h-28 bg-[color-mix(in_oklab,var(--foreground)_10%,var(--card))] sm:h-44">
+        <div className="nd-cover relative aspect-[3/1] max-h-64 w-full">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           {cover && <img src={cover} alt="" className="size-full object-cover" />}
-          <div className="absolute bottom-3 right-3">
+          <div className="absolute right-3 top-3 z-20">
             <CoverMenu url={cover} locale={lang} L={t.profile.coverMenu} editor={t.imageEditor} />
           </div>
         </div>

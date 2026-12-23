@@ -1,10 +1,11 @@
 import { DocsSidebar } from "@/components/docs/docs-nav";
 import { DocsFooter, DocsHeader } from "@/components/docs/docs-shell";
+import { SiteTabBar } from "@/components/layout/header";
 import { navFor } from "@/lib/docs";
 import { isLocale } from "@/lib/i18n/config";
 import { getDict } from "@/lib/i18n/dict";
 
-/** The documentation: its own header, a section tree on the left, and no site menu or chat bubbles. */
+/** The documentation: the same header and bottom bar as the help centre, a section tree on the left. */
 export default async function DocsLayout({
   children,
   params,
@@ -30,6 +31,7 @@ export default async function DocsLayout({
         </main>
       </div>
       <DocsFooter locale={locale} />
+      <SiteTabBar locale={locale} />
     </>
   );
 }

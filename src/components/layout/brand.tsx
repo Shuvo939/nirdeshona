@@ -38,7 +38,7 @@ export function SiteLogo({ className, markClassName, alt = "নির্দে�
     <>
       {/* Both load at once (a few KB, cached): whichever CSS shows is there with the first paint. */}
       <BrandLogo priority className={cn("guest-only", className)} alt={alt} />
-      <img src="/brand/app-icon.webp" alt={alt} width={40} height={40} loading="eager" fetchPriority="high" decoding="async" className={cn("member-only size-10 shrink-0 rounded-xl", markClassName)} />
+      <img src="/brand/app-icon.webp" alt={alt} width={40} height={40} loading="eager" fetchPriority="high" decoding="async" className={cn("member-only size-9 shrink-0 rounded-xl lg:size-10", markClassName)} />
     </>
   );
 }

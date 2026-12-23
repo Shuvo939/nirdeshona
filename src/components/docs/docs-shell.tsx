@@ -1,5 +1,6 @@
 import { AppMark } from "@/components/layout/brand";
 import { HeaderAccount } from "@/components/layout/header-account";
+import { MobileMenu } from "@/components/layout/mobile-menu";
 import { NavProgress } from "@/components/layout/nav-progress";
 import Link from "@/components/ui/link";
 import { docHref, navFor } from "@/lib/docs";
@@ -33,7 +34,7 @@ export function popularDocs(locale: Locale) {
 export async function DocsHeader({ locale }: { locale: Locale }) {
   // Lazy, like the help centre (a top-level import of the site header broke the build worker).
   const { headerKit } = await import("@/components/layout/header");
-  const { accountLabels } = await headerKit(locale);
+  const { accountLabels, menuData } = await headerKit(locale);
   const t = getDict(locale);
   const D = t.docs;
   const nav = navFor(locale);
@@ -48,17 +49,12 @@ export async function DocsHeader({ locale }: { locale: Locale }) {
       <NavProgress />
       <header data-site-header className="sticky top-0 z-40 border-b border-border bg-background/90 backdrop-blur-md print:hidden supports-[backdrop-filter]:bg-background/80">
         <div className="mx-auto flex h-16 max-w-[90rem] items-center gap-2 px-2 sm:px-4 lg:h-[4.5rem]">
-          <DocsMobileMenu
-            nav={nav}
-            labels={{
-              menu: D.menu,
-              close: D.close,
-              teamOnly: D.teamOnly,
-              title: D.title,
-            }}
-          />
+          {/* Same as the help centre: the site menu on the left, then the logo (home) and the section name. */}
+          <div className="lg:hidden">
+            <MobileMenu {...menuData} />
+          </div>
           <Link href={href(locale, "/")} aria-label={t.brand} className="flex shrink-0 items-center">
-            <AppMark className="size-9 sm:size-10" alt={t.brand} />
+            <AppMark priority className="size-9 lg:size-10" alt={t.brand} />
           </Link>
           <Link href={href(locale, "/docs")} className="flex min-w-0 items-center gap-2.5" aria-label={D.title}>
             <span className="hidden h-7 w-px bg-border sm:block" aria-hidden />
@@ -78,6 +74,19 @@ export async function DocsHeader({ locale }: { locale: Locale }) {
           <div className="flex shrink-0 items-center gap-1.5">
             <HeaderAccount locale={locale} labels={accountLabels} />
           </div>
+        </div>
+        {/* Phones: the docs' own contents as a row under the header, like the help centre's chip row. */}
+        <div className="flex items-center gap-2 border-t border-border px-3 py-1.5 lg:hidden">
+          <DocsMobileMenu
+            nav={nav}
+            labels={{
+              menu: D.menu,
+              close: D.close,
+              teamOnly: D.teamOnly,
+              title: D.title,
+            }}
+          />
+          <span className="text-sm font-semibold text-muted-foreground">{D.menu}</span>
         </div>
       </header>
     </>

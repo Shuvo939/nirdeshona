@@ -6,7 +6,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 
 import { useAccount } from "@/components/account/account-provider";
-import { usePrefs } from "@/components/account/prefs-provider";
+
 import { accountKey } from "@/lib/account-storage";
 import { useLiveEvent } from "@/components/live/live-provider";
 import Link from "@/components/ui/link";
@@ -14,7 +14,6 @@ import { UserAvatar } from "@/components/ui/user-avatar";
 import { formatNumber, type Locale } from "@/lib/i18n/config";
 import type { Dict } from "@/lib/i18n/dict";
 import { cn } from "@/lib/utils";
-
 
 import { ChatList, type ChatItem } from "./chat-list";
 import { ChatThread, type ThreadData } from "./chat-thread";
@@ -69,7 +68,6 @@ function useWide() {
 
 export function ChatDock({ locale, L, agent, children }: { locale: Locale; L: L; agent: A; children: ReactNode }) {
   const { user } = useAccount();
-  const { prefs } = usePrefs();
   const router = useRouter();
   const pathname = usePathname() ?? "";
   const onPage = pathname.startsWith(`/${locale}/messages`);
@@ -309,16 +307,6 @@ export function ChatDock({ locale, L, agent, children }: { locale: Locale; L: L;
     window.addEventListener("nd:sathi", on);
     return () => window.removeEventListener("nd:sathi", on);
   }, [sathiHere, onPage, router, locale, agent.name]);
-
-  // Customise → Sathi bubble "every page": Sathi waits as a bubble unless closed in this tab.
-  useEffect(() => {
-    if (!sathiHere || prefs.sathi !== "everywhere") return;
-    let closed = false;
-    try {
-      closed = sessionStorage.getItem(SATHI_HIDDEN) === "1";
-    } catch {}
-    if (!closed) queueMicrotask(() => setWins((w) => (w.some((x) => x.id === SATHI) ? w : [...w, { id: SATHI, name: agent.name, min: true }])));
-  }, [sathiHere, prefs.sathi, agent.name]);
 
   /** Sathi's chat in a window or the phone sheet. */
   const sathiChat = (sheet: boolean) => (

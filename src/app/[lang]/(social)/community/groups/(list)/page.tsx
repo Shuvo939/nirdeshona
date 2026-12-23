@@ -13,6 +13,10 @@ import { GROUP_CATEGORIES, listGroups } from "@/lib/forum/groups";
 import { formatNumber, isLocale } from "@/lib/i18n/config";
 import { getDict } from "@/lib/i18n/dict";
 import { href } from "@/lib/utils";
+import { BlogHome } from "@/components/blog/blog-home";
+import { BLOG_SECTION } from "@/lib/blog/rules";
+import { categoryCounts, getCategories, getSection } from "@/lib/content/queries";
+import { publicUrl } from "@/lib/storage/url";
 
 export async function generateMetadata({ params }: PageProps<"/[lang]/community/groups">): Promise<Metadata> {
   const { lang } = await params;
@@ -21,13 +25,64 @@ export async function generateMetadata({ params }: PageProps<"/[lang]/community/
 }
 
 /** Every group, by level (SSC, HSC, admission, jobs, general), with join buttons. */
-export default async function GroupsPage({ params }: PageProps<"/[lang]/community/groups">) {
+export default async function GroupsPage({ params, searchParams }: PageProps<"/[lang]/community/groups">) {
   const { lang } = await params;
   if (!isLocale(lang)) notFound();
   const user = await getSessionUser();
   const G = getDict(lang).groups;
   const n = (v: number) => formatNumber(v, lang);
   const groups = await listGroups(user?.id ?? null).catch(() => []);
+  // The Groups tab: posts from groups as a personal feed (⚙ tunes it), the groups as a row on top;
+  // ?all shows every group to join.
+  if (!(await searchParams).all) {
+    const section = await getSection(BLOG_SECTION);
+    if (!section) notFound();
+    const [categories, counts] = await Promise.all([getCategories(section.id), categoryCounts(section.id, section.kind, lang)]);
+    const mine = groups.filter((g) => g.joined);
+    const strip = (mine.length ? mine : groups).slice(0, 12);
+    return (
+      <>
+        <h1 className="sr-only">{G.title}</h1>
+        <BlogHome
+          locale={lang}
+          sectionId={section.id}
+          categories={categories}
+          counts={counts}
+          community
+          kind="groups"
+          right={<RulesCard locale={lang} />}
+          extra={
+            <section className="bg-card p-3 shadow-soft sm:rounded-2xl">
+              <div className="mb-2 flex items-center justify-between px-1">
+                <h2 className="text-[15px] font-bold">{G.title}</h2>
+                <Link href={`${href(lang, "/community/groups")}?all=1`} className="text-sm font-semibold text-muted-foreground hover:text-foreground">
+                  {G.seeAll}
+                </Link>
+              </div>
+              <ul className="no-scrollbar -mx-3 flex gap-3 overflow-x-auto px-3">
+                {strip.map((g) => {
+                  const pic = publicUrl(g.avatarKey);
+                  return (
+                    <li key={g.id} className="w-20 shrink-0">
+                      <Link href={href(lang, `/community/groups/${g.slug}`)} className="flex flex-col items-center gap-1.5 text-center">
+                        {pic ? (
+                          // eslint-disable-next-line @next/next/no-img-element
+                          <img src={pic} alt="" className="size-16 rounded-2xl object-cover" />
+                        ) : (
+                          <GroupIcon slug={g.slug} category={g.category} className="size-16" />
+                        )}
+                        <span className="line-clamp-2 text-xs font-medium leading-tight">{lang === "en" ? g.nameEn : g.nameBn}</span>
+                      </Link>
+                    </li>
+                  );
+                })}
+              </ul>
+            </section>
+          }
+        />
+      </>
+    );
+  }
 
   return (
     <CommunityFrame locale={lang} left={<MyGroupsRail locale={lang} />} right={<RulesCard locale={lang} />}>
@@ -48,7 +103,12 @@ export default async function GroupsPage({ params }: PageProps<"/[lang]/communit
                 {list.map((g) => (
                   <li key={g.id} className="flex flex-col rounded-2xl border border-border bg-card p-4 shadow-soft transition hover:shadow-hover">
                     <Link href={href(lang, `/community/groups/${g.slug}`)} className="flex items-start gap-3">
-                      <GroupIcon slug={g.slug} category={g.category} className="size-12" />
+                      {publicUrl(g.avatarKey) ? (
+                        // eslint-disable-next-line @next/next/no-img-element
+                        <img src={publicUrl(g.avatarKey)!} alt="" className="size-12 shrink-0 rounded-2xl object-cover" />
+                      ) : (
+                        <GroupIcon slug={g.slug} category={g.category} className="size-12" />
+                      )}
                       <span className="min-w-0">
                         <span className="block font-semibold leading-snug">{lang === "en" ? g.nameEn : g.nameBn}</span>
                         <span className="mt-0.5 block text-xs text-muted-foreground">

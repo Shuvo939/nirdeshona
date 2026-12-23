@@ -266,3 +266,29 @@ export async function moderateThreadsBulk(ids: string[], action: (typeof BULK)[n
   await logActivity(u.id, `forum.thread.${action}`, { type: "thread", id: valid[0] }, { count: valid.length });
   return { ok: true };
 }
+
+/** Admins set a group's cover or picture right on the group page (an upload from /api/upload, or null to remove). */
+export async function setGroupImage(groupId: string, kind: "cover" | "avatar", mediaId: string | null): Promise<{ ok?: boolean; error?: string }> {
+  const { actionUser } = await import("@/lib/auth/action");
+  const { forumGroups, media } = await import("@/lib/db/schema");
+  const { deleteObject } = await import("@/lib/storage/r2");
+  const user = await actionUser("admin");
+  if (!z.uuid().safeParse(groupId).success || (kind !== "cover" && kind !== "avatar")) return { error: "invalid" };
+  let key: string | null = null;
+  if (mediaId) {
+    const [m] = await db.select({ key: media.key }).from(media).where(and(eq(media.id, mediaId), eq(media.uploadedBy, user.id)));
+    if (!m || !m.key.startsWith(kind === "cover" ? "covers/" : "avatars/")) return { error: "invalid" };
+    key = m.key;
+  }
+  const [g] = await db.select({ slug: forumGroups.slug, coverKey: forumGroups.coverKey, avatarKey: forumGroups.avatarKey }).from(forumGroups).where(eq(forumGroups.id, groupId));
+  if (!g) return { error: "not_found" };
+  const old = kind === "cover" ? g.coverKey : g.avatarKey;
+  await db.update(forumGroups).set(kind === "cover" ? { coverKey: key } : { avatarKey: key }).where(eq(forumGroups.id, groupId));
+  if (old && old !== key) {
+    await deleteObject("public", old).catch(() => {});
+    await db.delete(media).where(eq(media.key, old)).catch(() => {});
+  }
+  await logActivity(user.id, `forum.group.${kind}`, { type: "group", id: groupId }, { removed: !key });
+  revalidatePath("/[lang]/community/groups/[slug]", "page");
+  return { ok: true };
+}

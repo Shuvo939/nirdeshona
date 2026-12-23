@@ -80,7 +80,7 @@ export async function Footer({ locale }: { locale: Locale }) {
   const iconBtn = "grid size-12 place-items-center rounded-2xl border border-border bg-card text-foreground/85 transition hover:bg-muted hover:text-foreground";
 
   return (
-    <footer className="dark mt-10 bg-background text-foreground sm:mt-12 print:hidden">
+    <footer className="dark mt-2 bg-background text-foreground sm:mt-12 print:hidden">
       {/* The sign-up card is for guests; members get a quieter footer. */}
       <div className="guest-only mx-auto max-w-7xl px-4 pt-12 sm:pt-16">
         <div className="relative overflow-hidden rounded-[1.4rem] border border-border bg-gradient-to-br from-card to-background p-7 sm:p-10">

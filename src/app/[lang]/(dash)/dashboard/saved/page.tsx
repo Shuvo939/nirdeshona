@@ -65,8 +65,9 @@ export default async function SavedPage({ params, searchParams }: PageProps<"/[l
   return (
     <>
       <PageHero title={t.dashboard.nav.saved} text={P.savedHub} crumbs={[{ label: t.nav.dashboard, href: href(lang, "/dashboard") }, { label: t.dashboard.nav.saved }]} compact />
-      <div className="mx-auto flex max-w-5xl flex-col gap-5 px-4 pb-8">
-        <nav aria-label={t.dashboard.nav.saved} className="nd-scroll-x -mx-4 flex gap-2 overflow-x-auto px-4 sm:mx-0 sm:px-0">
+      <div className="mx-auto flex max-w-5xl flex-col gap-2 px-4 pb-8 sm:gap-4">
+        {/* Underlined tabs in a white bar (like the profile's), not big pills. */}
+        <nav aria-label={t.dashboard.nav.saved} className="nd-scroll-x -mx-4 flex overflow-x-auto bg-card px-2 shadow-soft sm:mx-0 sm:rounded-2xl">
           {tabs.map(([id, Icon, label, count]) => (
             <Link
               key={id}
@@ -74,14 +75,15 @@ export default async function SavedPage({ params, searchParams }: PageProps<"/[l
               aria-current={tab === id ? "page" : undefined}
               data-tab={id}
               className={cn(
-                "inline-flex shrink-0 items-center gap-2 rounded-full px-4 py-2 text-sm font-semibold transition",
-                tab === id ? "bg-foreground text-background" : "bg-card shadow-soft hover:bg-muted",
+                "relative inline-flex shrink-0 items-center gap-1.5 px-3.5 py-3.5 text-sm font-semibold transition",
+                tab === id ? "text-foreground" : "text-muted-foreground hover:text-foreground",
               )}
             >
+              {tab === id && <span aria-hidden className="absolute inset-x-2.5 bottom-0 h-[3px] rounded-t-full bg-foreground" />}
               <Icon className="size-4" />
               {label}
               {count != null && (
-                <span className={cn("rounded-full px-1.5 text-xs tabular-nums", tab === id ? "bg-background/20" : "bg-muted text-muted-foreground")}>
+                <span className="rounded-full bg-muted px-1.5 text-xs tabular-nums text-muted-foreground">
                   {formatNumber(count, lang)}
                 </span>
               )}

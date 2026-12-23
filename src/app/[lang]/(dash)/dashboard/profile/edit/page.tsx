@@ -3,9 +3,9 @@ import { notFound } from "next/navigation";
 
 import { AccountView } from "@/components/account/account-view";
 import { ExperienceEditor } from "@/components/account/experience-editor";
-import { AvatarMenu, CoverMenu } from "@/components/profile/photo-menu";
+
 import { ProfileBar } from "@/components/profile/profile-bar";
-import { UserAvatar } from "@/components/ui/user-avatar";
+
 import { requireUser } from "@/lib/auth/session";
 import { env } from "@/lib/env";
 import { isLocale } from "@/lib/i18n/config";
@@ -26,28 +26,11 @@ export default async function EditProfilePage({ params }: PageProps<"/[lang]/das
   const P = t.profile;
   const d = await profileEditData(user.id);
   const avatar = publicUrl(d.profile?.avatarKey) ?? user.image;
-  const cover = publicUrl(d.profile?.coverKey);
   return (
     <>
       {/* A full-screen page that opens like a popup: ✕ goes back to where you were. */}
       <ProfileBar full close name={P.editTitle} home={href(lang, "/dashboard/profile")} backLabel={P.photo.close} />
-      <p className="mx-auto max-w-3xl px-4 pb-1 pt-4 text-sm text-muted-foreground">{P.editLead}</p>
-      <div className="mx-auto flex max-w-3xl flex-col gap-2 px-4 pb-10 pt-2 sm:gap-5">
-        {/* Photo and cover: tap for see / change / remove. */}
-        <section id="cover" className="scroll-mt-24 overflow-hidden rounded-3xl bg-card shadow-soft">
-          <div className="nd-cover relative aspect-[3/1] max-h-52 w-full">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            {cover && <img src={cover} alt="" className="size-full object-cover" />}
-            <div className="absolute bottom-3 right-3">
-              <CoverMenu url={cover} locale={lang} L={P.coverMenu} editor={t.imageEditor} />
-            </div>
-          </div>
-          <div className="-mt-12 px-5 pb-5">
-            <AvatarMenu url={avatar} locale={lang} L={P.photo} editor={t.imageEditor} className="w-fit">
-              <UserAvatar name={user.name} image={avatar} className="size-24 rounded-full text-3xl ring-4 ring-card" />
-            </AvatarMenu>
-          </div>
-        </section>
+      <div className="mx-auto flex max-w-3xl flex-col gap-2 px-4 pb-10 pt-3 sm:gap-5">
         <AccountView
           t={t.account}
           pt={t.profile}

@@ -36,6 +36,7 @@ import { ruleBadges, type RuleBadge } from "@/lib/points/badges";
 import { badgeRules, getSettings } from "@/lib/settings";
 import { groupTotals, levelOf, POINT_GROUPS } from "@/lib/points/rules";
 import { profileHref } from "@/lib/profile/link";
+import { ensureUsername } from "@/lib/profile/mine";
 import { publicUrl } from "@/lib/storage/url";
 import { cn, href } from "@/lib/utils";
 import { JsonLd } from "@/components/seo/json-ld";
@@ -68,6 +69,11 @@ export default async function PublicProfilePage({ params, searchParams }: PagePr
   const locale: Locale = lang;
   const p = await getPublicProfile(slug).catch(() => null);
   if (!p) notFound();
+  // No username yet: give one now (from the name), then this address moves to it.
+  if (!p.username && !p.banned) {
+    const name = await ensureUsername(p.id).catch(() => null);
+    if (name) permanentRedirect(profileHref(locale, { id: p.id, username: name }));
+  }
   // One canonical address: once a username exists, /u/<id> redirects to /u/<username>.
   if (p.username && decodeURIComponent(slug) !== p.username) permanentRedirect(profileHref(locale, p));
 
@@ -422,14 +428,15 @@ export default async function PublicProfilePage({ params, searchParams }: PagePr
           {/* No overflow-hidden here: the ⋯ menu must be able to open past the card. */}
           <section className="bg-card sm:rounded-2xl sm:border sm:border-border sm:shadow-soft">
             <div className="relative">
-              <div aria-hidden className="nd-cover relative aspect-[2.6/1] max-h-64 w-full overflow-hidden sm:rounded-t-2xl">
+              <div aria-hidden className="nd-cover relative aspect-[3/1] max-h-64 w-full overflow-hidden sm:rounded-t-2xl">
                 {cover ? (
                   // eslint-disable-next-line @next/next/no-img-element
                   <img src={cover} alt="" className="size-full object-cover" />
                 ) : null}
               </div>
+              {/* Above the photo row (z-10), which overlaps the cover's bottom edge. */}
               {self && (
-                <div className="absolute bottom-3 right-3">
+                <div className="absolute right-3 top-3 z-20">
                   <CoverMenu url={cover} locale={locale} L={P.coverMenu} editor={t.imageEditor} />
                 </div>
               )}
