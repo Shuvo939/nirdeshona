@@ -48,13 +48,15 @@ export function DashFooter({ locale }: { locale: Locale }) {
             <Link href={href(locale, "/contact")} className={small}>{t.footer.contact}</Link>
             <Link href={href(locale, "/pricing")} className={small}>{t.footer.pricing}</Link>
           </p>
-          <p className="flex items-center gap-2">
-            <AppMark className="size-5" alt="" /> <span className="font-semibold text-foreground/80">{t.brand}</span> © {formatNumber(new Date().getFullYear(), locale)}
-          </p>
-          <p>{S.footerNote}</p>
-          <div className="flex items-center gap-1">
-            <ThemeMenu up labels={{ theme: t.ui.theme, light: t.ui.light, dark: t.ui.dark, system: t.ui.system }} />
-            <LangSwitch locale={locale} label={t.ui.language} />
+          {/* Brand on the left, theme and language on the right — one row. */}
+          <div className="flex w-full items-center justify-between gap-3">
+            <p className="flex items-center gap-2">
+              <AppMark className="size-5" alt="" /> <span className="font-semibold text-foreground/80">{t.brand}</span> © {formatNumber(new Date().getFullYear(), locale)}
+            </p>
+            <div className="flex items-center gap-1">
+              <ThemeMenu up labels={{ theme: t.ui.theme, light: t.ui.light, dark: t.ui.dark, system: t.ui.system }} />
+              <LangSwitch locale={locale} label={t.ui.language} />
+            </div>
           </div>
         </div>
       </div>

@@ -787,7 +787,7 @@ const bn = {
       like: "লাইক", comment: "মন্তব্য", share: "শেয়ার", save: "সংরক্ষণ", saved: "সংরক্ষিত", savedToast: "সংরক্ষণ করা হলো — ড্যাশবোর্ডের \"সংরক্ষিত\" পাতায় পাবেন", unsavedToast: "সংরক্ষিত থেকে সরানো হলো",
       copyLink: "লিংক কপি করুন", copied: "লিংক কপি হয়েছে", follow: "নোটিফিকেশন চালু করুন", unfollow: "নোটিফিকেশন বন্ধ করুন", followOn: "নতুন মন্তব্য বা উত্তর এলে জানাব", followOff: "এই পোস্টের নোটিফিকেশন বন্ধ",
       edit: "সম্পাদনা", editSave: "সেভ করুন", cancel: "বাতিল", delete: "মুছে ফেলুন", deleteTitle: "পোস্টটি মুছবেন?", deleteText: "মুছে ফেললে এটি আপনার ট্র্যাশে যাবে; ৩০ দিনের মধ্যে সেখান থেকে ফিরিয়ে আনতে পারবেন।", deleted: "মুছে ফেলা হয়েছে",
-      report: "রিপোর্ট করুন", pin: "উপরে রাখুন", unpin: "উপর থেকে সরান", hide: "ফিডে আর দেখাবেন না", options: "আরও অপশন", edited: "সম্পাদিত", views: "বার দেখা হয়েছে",
+      report: "রিপোর্ট করুন", pin: "গ্রুপের উপরে পিন করুন", unpin: "পিন সরান", pinned: "পিন করা পোস্ট", hide: "ফিডে আর দেখাবেন না", options: "আরও অপশন", edited: "সম্পাদিত", views: "বার দেখা হয়েছে",
       answer: "উত্তর দিন", answers: "উত্তর", question: "প্রশ্ন", solved: "সমাধান হয়েছে", anonymous: "নাম গোপন", seeMore: "আরও দেখুন", likeOwn: "নিজের প্রশ্নে প্রতিক্রিয়া দেওয়া যায় না।",
       tutor: "যাচাই করা টিউটর", tutorPost: "টিউটরের পরামর্শ", groupPost: "গ্রুপে পোস্ট", memberPost: "সদস্যের পোস্ট", blog: "নির্দেশনা ব্লগ", failed: "হলো না, আবার চেষ্টা করুন", commentPh: "মন্তব্য লিখুন…", saveFirst: "সংরক্ষণ করতে লগইন করুন",
       followPerson: "অনুসরণ করুন", followedToast: "অনুসরণ করছেন — তাঁর পোস্ট \"অনুসরণ করছি\" ট্যাবে পাবেন", likedBy: "যাঁরা লাইক দিয়েছেন", likersEmpty: "এখনো কেউ নেই।", close: "বন্ধ করুন",
@@ -977,7 +977,6 @@ const bn = {
     backToSite: "মূল সাইট",
     privacy: "গোপনীয়তা",
     terms: "শর্তাবলি",
-    footerNote: "আপনার ড্যাশবোর্ড শুধু আপনিই দেখতে পান।",
   },
   ads: { label: "বিজ্ঞাপন", sponsored: "স্পনসরড", close: "বন্ধ করুন", learn: "বিস্তারিত" },
   onboarding: {
@@ -4431,7 +4430,7 @@ const en: Dict = {
       like: "Like", comment: "Comment", share: "Share", save: "Save", saved: "Saved", savedToast: "Saved — find it under Saved in your dashboard", unsavedToast: "Removed from Saved",
       copyLink: "Copy link", copied: "Link copied", follow: "Turn on notifications", unfollow: "Turn off notifications", followOn: "I'll tell you about new comments and answers", followOff: "Notifications off for this post",
       edit: "Edit", editSave: "Save", cancel: "Cancel", delete: "Delete", deleteTitle: "Delete this post?", deleteText: "It goes to your trash; you can bring it back from there within 30 days.", deleted: "Deleted",
-      report: "Report", pin: "Pin to top", unpin: "Unpin", hide: "Don't show in my feed", options: "More options", edited: "Edited", views: "views",
+      report: "Report", pin: "Pin to top of group", unpin: "Unpin", pinned: "Pinned post", hide: "Don't show in my feed", options: "More options", edited: "Edited", views: "views",
       answer: "Answer", answers: "Answers", question: "Question", solved: "Solved", anonymous: "Anonymous", seeMore: "See more", likeOwn: "You can't react to your own question.",
       tutor: "Verified tutor", tutorPost: "Tutor's tip", groupPost: "Posted in a group", memberPost: "Member's post", blog: "Nirdeshona blog", failed: "That didn't work, please try again", commentPh: "Write a comment…", saveFirst: "Sign in to save",
       followPerson: "Follow", followedToast: "Following — their posts show under the Following tab", likedBy: "People who liked this", likersEmpty: "Nobody yet.", close: "Close",
@@ -4621,7 +4620,6 @@ const en: Dict = {
     backToSite: "Main site",
     privacy: "Privacy",
     terms: "Terms",
-    footerNote: "Only you can see your dashboard.",
   },
   ads: { label: "Advertisement", sponsored: "Sponsored", close: "Close", learn: "Learn more" },
   onboarding: {
