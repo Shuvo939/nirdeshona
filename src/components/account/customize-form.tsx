@@ -5,6 +5,7 @@ import { Check, House, Monitor, Moon, RotateCcw, Sun, UserRoundPen } from "lucid
 import { useState, type ReactNode } from "react";
 
 import { resetPrefs } from "@/app/actions/prefs";
+import { LangPills } from "@/components/layout/lang-switch";
 import { useTheme, type ThemeChoice, type ThemeLabels } from "@/components/theme/theme";
 import Link from "@/components/ui/link";
 import type { Dict } from "@/lib/i18n/dict";
@@ -39,7 +40,7 @@ export function CustomizeForm({
   editHref: string;
   /** The member's class and group as words ("SSC · Science"), shown on the study-details link. */
   study?: string | null;
-  labels: { messages: string; home: string };
+  labels: { messages: string; home: string; language?: string };
 }) {
   const { save, ready } = usePrefs();
   const [p, setP] = useState<Prefs>(initial);
@@ -95,7 +96,7 @@ export function CustomizeForm({
       </Link>
 
       {/* Jump to a part: the page is long on phones. Sticks under the dashboard header. */}
-      <nav aria-label={t.title} className="nd-scroll-x sticky top-[6.65rem] z-10 flex gap-2 overflow-x-auto bg-(--page)/90 py-2 backdrop-blur lg:top-[4.5rem]" data-jump>
+      <nav aria-label={t.title} className="nd-scroll-x sticky top-16 z-10 -mx-4 flex gap-2 overflow-x-auto border-b border-border bg-card/95 px-4 py-2 backdrop-blur sm:mx-0 sm:rounded-2xl sm:border-0 lg:top-[4.5rem]" data-jump>
         {(
           [
             ["tabs", t.jump.tabs],
@@ -181,7 +182,7 @@ export function CustomizeForm({
         <Row label={t.motion}>
           <Segmented value={p.motion} options={(["auto", "reduce"] as const).map((v) => ({ v, label: t.motions[v] }))} onChange={(motion) => void change({ motion })} />
         </Row>
-        <Row label={t.theme} last>
+        <Row label={t.theme}>
           <Segmented<ThemeChoice>
             value={choice}
             options={[
@@ -192,11 +193,16 @@ export function CustomizeForm({
             onChange={setTheme}
           />
         </Row>
+        {labels.language && (
+          <Row label={labels.language} last>
+            <LangPills locale={locale} label={labels.language} />
+          </Row>
+        )}
       </Card>
 
       {/* Helpers */}
       <Card id="helpers" title={t.helpersTitle}>
-        <Row label={t.sathi}>
+        <Row label={t.sathi} last>
           <div className="flex flex-wrap gap-1.5">
             {SATHI_MODES.map((v) => (
               <button key={v} type="button" aria-pressed={p.sathi === v} onClick={() => void change({ sathi: v })} className={chip(p.sathi === v)}>
@@ -204,9 +210,6 @@ export function CustomizeForm({
               </button>
             ))}
           </div>
-        </Row>
-        <Row label={t.chatHeads} last>
-          <Segmented value={p.chatHeads ? "on" : "off"} options={(["on", "off"] as const).map((v) => ({ v, label: t[v] }))} onChange={(v) => void change({ chatHeads: v === "on" })} />
         </Row>
       </Card>
 
