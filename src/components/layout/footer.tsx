@@ -190,14 +190,14 @@ export async function Footer({ locale }: { locale: Locale }) {
         <div className="flex flex-wrap items-center gap-2 text-sm">
           <span className="mr-1 text-[11px] font-bold uppercase tracking-[0.2em] text-muted-foreground">{t.footer.services}</span>
           {services.map((s) => (
-            <a
+            <Link
               key={s.key}
               href={s.href.startsWith("/") ? href(locale, s.href) : s.href}
               className="inline-flex items-center gap-1.5 rounded-full border border-border px-3 py-1.5 text-foreground/75 transition hover:bg-muted hover:text-foreground"
             >
               {bn ? s.titleBn : s.titleEn}
               {s.href.startsWith("/") ? null : s.live ? <ArrowUpRight className="size-3.5" /> : <span className="text-[11px] text-muted-foreground">· {t.home.soon}</span>}
-            </a>
+            </Link>
           ))}
         </div>
       </div>

@@ -138,6 +138,8 @@ export default async function PublicProfilePage({ params, searchParams }: PagePr
   ];
 
   const levelName = locale === "bn" ? p.levelBn : p.levelEn;
+  const STREAMS: Record<string, { bn: string; en: string }> = { science: { bn: "বিজ্ঞান বিভাগ", en: "Science" }, commerce: { bn: "ব্যবসায় শিক্ষা", en: "Business studies" }, humanities: { bn: "মানবিক বিভাগ", en: "Humanities" } };
+  const stream = p.stream ? (STREAMS[p.stream]?.[locale] ?? null) : null;
   const headline = [levelName, p.institution].filter(Boolean).join(" · ");
 
   const statCards: { icon: ReactNode; value: number; label: string }[] = [
@@ -268,18 +270,44 @@ export default async function PublicProfilePage({ params, searchParams }: PagePr
 
       {(p.institution || levelName || self) && (
         <section className={sec}>
+          {/* (stream: science / commerce / humanities, for students) */}
           <h2 className={h2}>{P.education}</h2>
           {p.institution || levelName ? (
-            <div className="mt-4 flex gap-3">
-              <span className={tile}>
-                <GraduationCap className="size-6" />
-              </span>
-              <div className="min-w-0">
-                <p className="text-[1.05rem] font-semibold leading-snug">{p.institution || levelName}</p>
-                {p.institution && levelName && <p className="text-[0.95rem] text-foreground/85">{levelName}</p>}
-                {p.district && <p className="text-sm text-muted-foreground">{p.district}</p>}
-              </div>
-            </div>
+            <ul className="mt-4 flex flex-col gap-4">
+              {/* LinkedIn-style: the school first (with class and stream under it); a level on its own
+                  is what they're preparing for, not a school, and says so. */}
+              {p.institution && (
+                <li className="flex gap-3">
+                  <span className={tile}>
+                    <Building2 className="size-6" />
+                  </span>
+                  <div className="min-w-0">
+                    <p className="text-[1.05rem] font-semibold leading-snug">{p.institution}</p>
+                    {(levelName || stream) && <p className="text-[0.95rem] text-foreground/85">{[levelName, stream].filter(Boolean).join(" · ")}</p>}
+                    {p.district && <p className="text-sm text-muted-foreground">{p.district}</p>}
+                  </div>
+                </li>
+              )}
+              {!p.institution && levelName && (
+                <li className="flex gap-3">
+                  <span className={tile}>
+                    <GraduationCap className="size-6" />
+                  </span>
+                  <div className="min-w-0">
+                    <p className="text-sm text-muted-foreground">{P.preparing}</p>
+                    <p className="text-[1.05rem] font-semibold leading-snug">{levelName}</p>
+                    {stream && <p className="text-[0.95rem] text-foreground/85">{stream}</p>}
+                  </div>
+                </li>
+              )}
+              {self && !p.institution && (
+                <li>
+                  <Link href={editHref} className="inline-flex h-9 items-center rounded-full border border-foreground/70 px-4 text-sm font-semibold hover:bg-muted">
+                    + {P.addSchool}
+                  </Link>
+                </li>
+              )}
+            </ul>
           ) : (
             <Link href={editHref} className="mt-3 inline-flex h-10 items-center rounded-full border border-foreground/70 px-4 text-sm font-semibold hover:bg-muted">
               + {P.addEducation}

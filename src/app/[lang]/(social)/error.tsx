@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "@/components/ui/link";
 import { RefreshCw, TriangleAlert } from "lucide-react";
 import { useParams } from "next/navigation";
 import { useEffect } from "react";
@@ -22,9 +23,9 @@ export default function ErrorPage({ error, reset }: { error: Error & { digest?: 
         <button type="button" onClick={reset} className="inline-flex items-center gap-2 rounded-full bg-primary px-6 py-3 font-semibold text-primary-foreground">
           <RefreshCw className="size-4" /> {t.retry}
         </button>
-        <a href={`/${lang === "en" ? "en" : "bn"}`} className="rounded-full border border-border bg-card px-6 py-3 font-semibold">
+        <Link href={`/${lang === "en" ? "en" : "bn"}`} className="rounded-full border border-border bg-card px-6 py-3 font-semibold">
           {t.backHome}
-        </a>
+        </Link>
       </div>
     </div>
   );

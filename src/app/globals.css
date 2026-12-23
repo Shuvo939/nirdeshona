@@ -1016,7 +1016,7 @@ html[data-motion="reduce"] *::after {
   .nd-panel { margin-inline: -1rem; border-radius: 0 !important; }
   /* Feed-style pages (CommunityFrame, SideFrame: the community, the blog, the members' home): every
      card of the page runs edge to edge, like a social feed; a card inside a card keeps its shape. */
-  .feed-canvas :is(article, section, details, form, div, a, header, li):is(.bg-card, .hero-pattern):not(.absolute, .fixed, .sticky):not(:is(.bg-card, .hero-pattern) *) { margin-inline: -1rem; border-radius: 0 !important; }
+  .feed-canvas :is(article, section, details, form, div, a, header, li, nav):is(.bg-card, .hero-pattern):not(.absolute, .fixed, .sticky):not(:is(.bg-card, .hero-pattern) *) { margin-inline: -1rem; border-radius: 0 !important; }
   /* Every other main-site page (site, social, dashboard, help layouts): every top-level card in the
      page's px-4/px-3 column runs edge to edge too, so no page mixes full-width and inset cards.
      Cards side by side (a fixed-column grid, a row, a sideways scroller), cards inside a padded box
