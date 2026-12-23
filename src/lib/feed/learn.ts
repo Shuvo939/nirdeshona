@@ -1,3 +1,4 @@
+import { memo } from "@/lib/memo";
 import "server-only";
 
 import { and, eq, inArray, isNull, sql } from "drizzle-orm";
@@ -225,7 +226,7 @@ export async function personalGroups<G extends GroupLike>(userId: string | null,
 export type TopicChoice = { key: string; name: string; kind: "group" | "subject" | "level" | "blog" };
 
 export async function topicChoices(locale: Locale, blogSectionId: string | null, userId: string | null = null): Promise<TopicChoice[]> {
-  const [groupRows, cats] = await Promise.all([
+  const [groupRows, cats] = await memo(`topics:choices:${blogSectionId ?? ""}`, 5 * 60_000, () => Promise.all([
     db
       .select({ slug: forumGroups.slug, bn: forumGroups.nameBn, en: forumGroups.nameEn, category: forumGroups.category, memberCount: forumGroups.memberCount, postCount: forumGroups.postCount })
       .from(forumGroups)
@@ -235,7 +236,7 @@ export async function topicChoices(locale: Locale, blogSectionId: string | null,
     blogSectionId
       ? db.select({ slug: categories.slug, bn: categories.nameBn, en: categories.nameEn }).from(categories).where(and(eq(categories.sectionId, blogSectionId), eq(categories.isActive, true), isNull(categories.parentId))).limit(30)
       : [],
-  ]);
+  ]));
   const [groups, vocab] = await Promise.all([personalGroups(userId, groupRows), topicVocab()]);
   // Subjects and exam levels too (what Q&A and members' posts are ranked by, found in their words).
   const autoKeys = vocab.map((v) => v.key);

@@ -1,3 +1,4 @@
+import { memo } from "@/lib/memo";
 import "server-only";
 
 import { and, desc, eq, inArray, sql } from "drizzle-orm";
@@ -158,6 +159,11 @@ export async function moreByAuthor(locale: Locale, authorId: string, exceptId: s
 
 /** Every published post that can appear in the feed, with just what ranking needs (newest 400). */
 export async function feedCandidates(locale: Locale, sectionId: string, categoryId?: string | null): Promise<RankCandidate[]> {
+  // The same list for everyone; kept 30 s so scrolling page after page doesn't read it again.
+  return memo(`feed:blog:${locale}:${sectionId}:${categoryId ?? ""}`, 30_000, () => feedCandidatesNow(locale, sectionId, categoryId));
+}
+
+async function feedCandidatesNow(locale: Locale, sectionId: string, categoryId?: string | null): Promise<RankCandidate[]> {
   return db
     .select({
       id: articles.id,

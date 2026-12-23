@@ -1,3 +1,4 @@
+import { memo } from "@/lib/memo";
 import "server-only";
 
 import { eq } from "drizzle-orm";
@@ -37,7 +38,7 @@ export async function autoTopicNames(keys: string[], locale: "bn" | "en"): Promi
   const out: Record<string, string> = {};
   const subs = keys.filter((k) => k.startsWith("sub:"));
   if (subs.length) {
-    const rows = await db.select({ slug: subjects.slug, nameBn: subjects.nameBn, nameEn: subjects.nameEn }).from(subjects).catch(() => []);
+    const rows = await memo("topics:subjects", 10 * 60_000, () => db.select({ slug: subjects.slug, nameBn: subjects.nameBn, nameEn: subjects.nameEn }).from(subjects)).catch(() => []);
     for (const k of subs) {
       const r = rows.find((x) => x.slug === k.slice(4)) ?? rows.find((x) => x.slug.replace(/\d+$/, "") === k.slice(4));
       if (r) out[k] = (locale === "en" ? r.nameEn : r.nameBn).replace(/\s*[০-৯0-9]+$/, "");

@@ -1,3 +1,4 @@
+import { memo } from "@/lib/memo";
 import "server-only";
 
 import { and, asc, desc, eq, inArray, isNull, sql } from "drizzle-orm";
@@ -14,6 +15,10 @@ import { BLOG_SECTION } from "./rules";
 
 /** The blog section and all its active categories (children included), for pickers. */
 export async function blogSection() {
+  return memo("blog:section", 5 * 60_000, blogSectionNow);
+}
+
+async function blogSectionNow() {
   const [section] = await db.select().from(sections).where(eq(sections.slug, BLOG_SECTION));
   if (!section) return null;
   const cats = await db

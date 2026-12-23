@@ -1,3 +1,4 @@
+import { memo } from "@/lib/memo";
 import "server-only";
 
 import { and, desc, eq, inArray, sql } from "drizzle-orm";
@@ -44,6 +45,11 @@ type ThreadCandidate = RankCandidate & { kinds: FeedKind[] };
 
 /** Visible posts and questions from the last few months, with what ranking needs. */
 async function threadCandidates(): Promise<ThreadCandidate[]> {
+  // The same for everyone (personal parts are added later); kept 30 s across pages of a scroll.
+  return memo("feed:threads", 30_000, threadCandidatesNow);
+}
+
+async function threadCandidatesNow(): Promise<ThreadCandidate[]> {
   const vocab = await topicVocab();
   const rows = await db
     .select({

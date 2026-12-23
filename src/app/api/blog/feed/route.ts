@@ -1,4 +1,6 @@
 import { NextResponse } from "next/server";
+
+import { memo } from "@/lib/memo";
 import { z } from "zod";
 
 import { getSessionUser } from "@/lib/auth/session";
@@ -26,10 +28,11 @@ const Query = z.object({
   mix: z.enum(["1"]).optional(),
 });
 
+// The blog section and a topic barely ever change: kept 5 min per isolate instead of read on every page.
 async function sectionAndCat(cat?: string) {
-  const section = await getSection(BLOG_SECTION);
+  const section = await memo("blog:sectionRow", 5 * 60_000, () => getSection(BLOG_SECTION));
   if (!section) return null;
-  const found = cat ? await getCategory(section.id, cat) : null;
+  const found = cat ? await memo(`blog:cat:${section.id}:${cat}`, 5 * 60_000, () => getCategory(section.id, cat)) : null;
   const categoryId = found?.isActive ? found.id : null;
   if (cat && !categoryId) return null;
   return { section, categoryId };
