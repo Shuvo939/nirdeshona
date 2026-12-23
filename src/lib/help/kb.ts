@@ -150,11 +150,11 @@ export const KB: KbEntry[] = [
     keys: ["নোটিফিকেশন", "বিজ্ঞপ্তি", "পুশ", "ঘণ্টা", "অ্যালার্ট", "notification", "notifications", "push", "alert", "bell", "email notification"],
     bn: {
       q: "নোটিফিকেশন চালু/বন্ধ করব কীভাবে?",
-      a: "উপরের **ঘণ্টা** আইকনে সব নোটিফিকেশন দেখবেন। কোনগুলো পাবেন আর কোনগুলো ইমেইলে আসবে, তা ঠিক করুন [নোটিফিকেশন সেটিংস](/dashboard/notifications/settings)-এ।\n\nফোনে পুশ নোটিফিকেশন পেতে ব্রাউজার জিজ্ঞেস করলে **Allow** দিন। আইফোনে আগে সাইটটি হোম স্ক্রিনে যোগ করতে হয়।",
+      a: "উপরের **ঘণ্টা** আইকনে সব নোটিফিকেশন দেখবেন। কোনগুলো পাবেন আর কোনগুলো ইমেইলে আসবে, তা ঠিক করুন [নোটিফিকেশন সেটিংস](/account?tab=alerts)-এ।\n\nফোনে পুশ নোটিফিকেশন পেতে ব্রাউজার জিজ্ঞেস করলে **Allow** দিন। আইফোনে আগে সাইটটি হোম স্ক্রিনে যোগ করতে হয়।",
     },
     en: {
       q: "How do I turn notifications on or off?",
-      a: "The **bell** at the top shows all notifications. Choose what you get, and what also comes by e-mail, in [Notification settings](/dashboard/notifications/settings).\n\nFor phone push notifications, tap **Allow** when the browser asks. On iPhone, add the site to your home screen first.",
+      a: "The **bell** at the top shows all notifications. Choose what you get, and what also comes by e-mail, in [Notification settings](/account?tab=alerts).\n\nFor phone push notifications, tap **Allow** when the browser asks. On iPhone, add the site to your home screen first.",
     },
     next: ["install"],
   },
@@ -400,11 +400,11 @@ export const KB: KbEntry[] = [
     keys: ["সাজিয়ে নিন", "কাস্টমাইজ", "নিচের মেনু", "শর্টকাট", "লেখা বড়", "লেখার আকার", "হোম সাজাব", "ড্যাশবোর্ড সাজাব", "customize", "customise", "shortcut", "bottom bar", "tab bar", "text size", "font size", "start page", "sajiye nin", "shortcut", "lekha boro"],
     bn: {
       q: "হোম, মেনু আর শর্টকাট নিজের মতো সাজাব কীভাবে?",
-      a: "**[ড্যাশবোর্ড → সাজিয়ে নিন](/dashboard/customize)** পাতায়:\n\n- **নিচের মেনু (ফোনে):** হোম আর বার্তা বাদে মাঝের তিনটি ঘর আপনার পছন্দে।\n- **আমার শর্টকাট:** সর্বোচ্চ ৮টি; হোম, ড্যাশবোর্ড আর মেনুতে এক চাপে পাবেন।\n- **আমার হোম** আর **ড্যাশবোর্ড:** অংশগুলো ওপরে-নিচে সরান বা লুকান।\n- **দেখার ধরন:** লেখার আকার, কম অ্যানিমেশন, থিম, আর লগইনের পর কোন পাতা খুলবে।\n- **সাহায্যকারী বাবল:** আমার (সাথীর) বাবল কোথায় দেখাবে, আর চ্যাট বাবল চালু-বন্ধ।\n\nযা বদলাবেন সঙ্গে সঙ্গে সংরক্ষিত হয়, আর আপনার সব ডিভাইসে একই থাকে। **সব আগের মতো করুন** চাপলে শুরুর অবস্থায় ফিরবে।",
+      a: "**[ড্যাশবোর্ড → সাজিয়ে নিন](/account?tab=customize)** পাতায়:\n\n- **নিচের মেনু (ফোনে):** হোম আর বার্তা বাদে মাঝের তিনটি ঘর আপনার পছন্দে।\n- **আমার শর্টকাট:** সর্বোচ্চ ৮টি; হোম, ড্যাশবোর্ড আর মেনুতে এক চাপে পাবেন।\n- **আমার হোম** আর **ড্যাশবোর্ড:** অংশগুলো ওপরে-নিচে সরান বা লুকান।\n- **দেখার ধরন:** লেখার আকার, কম অ্যানিমেশন, থিম, আর লগইনের পর কোন পাতা খুলবে।\n- **সাহায্যকারী বাবল:** আমার (সাথীর) বাবল কোথায় দেখাবে, আর চ্যাট বাবল চালু-বন্ধ।\n\nযা বদলাবেন সঙ্গে সঙ্গে সংরক্ষিত হয়, আর আপনার সব ডিভাইসে একই থাকে। **সব আগের মতো করুন** চাপলে শুরুর অবস্থায় ফিরবে।",
     },
     en: {
       q: "How do I arrange my home, menu and shortcuts?",
-      a: "Open **[Dashboard → Customise](/dashboard/customize)**:\n\n- **Bottom bar (phones):** the three tabs between Home and Messages are yours.\n- **My shortcuts:** up to 8, one tap away on your home, dashboard and menu.\n- **My home** and **Dashboard:** move parts up or down, or hide them.\n- **Display:** text size, fewer animations, theme, and the first page after signing in.\n- **Helper bubbles:** where my (Sathi's) bubble shows, and chat bubbles on or off.\n\nChanges save at once and follow you to every device. **Reset everything** goes back to the defaults.",
+      a: "Open **[Dashboard → Customise](/account?tab=customize)**:\n\n- **Bottom bar (phones):** the three tabs between Home and Messages are yours.\n- **My shortcuts:** up to 8, one tap away on your home, dashboard and menu.\n- **My home** and **Dashboard:** move parts up or down, or hide them.\n- **Display:** text size, fewer animations, theme, and the first page after signing in.\n- **Helper bubbles:** where my (Sathi's) bubble shows, and chat bubbles on or off.\n\nChanges save at once and follow you to every device. **Reset everything** goes back to the defaults.",
     },
     next: ["study-setup", "theme-language"],
   },
@@ -478,11 +478,11 @@ export const KB: KbEntry[] = [
     keys: ["সাথী কে", "তুমি কী পারো", "তুমি কি করতে পারো", "সাথী কী", "বাবল বন্ধ", "সাথীর বাবল", "who are you", "what can you do", "sathi", "bubble", "hide bubble", "tumi ki paro", "tumi ke"],
     bn: {
       q: "সাথী কী কী পারে?",
-      a: "আমি নির্দেশনার সাহায্যকারী সাথী। আমি পারি:\n\n- সাইটের যেকোনো কিছু কোথায় আর কীভাবে, তা দেখিয়ে দিতে\n- আপনার ফলাফল, প্ল্যান, কোর্স আর সনদের খবর দিতে (লগইন থাকলে)\n- চলমান দাম আর আজকের লাইভ পরীক্ষা জানাতে\n- পড়ার প্রশ্নে সাহায্য, ছোট হিসাব, পড়ার টিপস, ধাঁধা আর গল্প\n- দরকার হলে মানুষের টিমের কাছে পৌঁছে দিতে\n\nআমার বাবল টেনে সরানো যায়, নিচের X-এ ছেড়ে দিলে বন্ধ হয়। কোথায় দেখাবে তা ঠিক করুন [সাজিয়ে নিন](/dashboard/customize) পাতায়।",
+      a: "আমি নির্দেশনার সাহায্যকারী সাথী। আমি পারি:\n\n- সাইটের যেকোনো কিছু কোথায় আর কীভাবে, তা দেখিয়ে দিতে\n- আপনার ফলাফল, প্ল্যান, কোর্স আর সনদের খবর দিতে (লগইন থাকলে)\n- চলমান দাম আর আজকের লাইভ পরীক্ষা জানাতে\n- পড়ার প্রশ্নে সাহায্য, ছোট হিসাব, পড়ার টিপস, ধাঁধা আর গল্প\n- দরকার হলে মানুষের টিমের কাছে পৌঁছে দিতে\n\nআমার বাবল টেনে সরানো যায়, নিচের X-এ ছেড়ে দিলে বন্ধ হয়। কোথায় দেখাবে তা ঠিক করুন [সাজিয়ে নিন](/account?tab=customize) পাতায়।",
     },
     en: {
       q: "What can Sathi do?",
-      a: "I'm Sathi, Nirdeshona's helper. I can:\n\n- show where anything on the site is and how it works\n- tell you about your results, plan, courses and certificates (when signed in)\n- give current prices and today's live exams\n- help with study questions, small sums, study tips, riddles and a chat\n- pass you to the human team when needed\n\nDrag my bubble anywhere; drop it on the X to close it. Choose where it shows in [Customise](/dashboard/customize).",
+      a: "I'm Sathi, Nirdeshona's helper. I can:\n\n- show where anything on the site is and how it works\n- tell you about your results, plan, courses and certificates (when signed in)\n- give current prices and today's live exams\n- help with study questions, small sums, study tips, riddles and a chat\n- pass you to the human team when needed\n\nDrag my bubble anywhere; drop it on the X to close it. Choose where it shows in [Customise](/account?tab=customize).",
     },
     next: ["customize", "contact"],
   },

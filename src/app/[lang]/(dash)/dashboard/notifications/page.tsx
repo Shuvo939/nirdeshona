@@ -24,7 +24,7 @@ export default async function NotificationsPage({ params }: PageProps<"/[lang]/d
         title={t.dashboard.notifications}
         text={t.dashboard.pages.notificationsText}
         crumbs={[{ label: t.nav.dashboard, href: href(lang, "/dashboard") }, { label: t.dashboard.nav.notifications }]}
-        actions={<HeroAction href={href(lang, "/dashboard/notifications/settings")} icon={<Settings2 className="size-[18px]" aria-hidden />} label={t.notifyPrefs.open} />}
+        actions={<HeroAction href={`${href(lang, "/account")}?tab=alerts`} icon={<Settings2 className="size-[18px]" aria-hidden />} label={t.notifyPrefs.open} />}
       />
       <div className="mx-auto max-w-3xl px-4 pb-6">
         <NotificationList

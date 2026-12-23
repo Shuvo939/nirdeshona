@@ -60,7 +60,7 @@ export function MessageButton({ to, locale, L, signedIn, className, compact, pri
 }
 
 /** "Who can message me" and the blocked list. */
-export function MessageSettings({ value, blocked, locale, L, onChange }: { value: string; blocked: { id: string; name: string }[]; locale: Locale; L: L; onChange?: () => void }) {
+export function MessageSettings({ value, blocked, locale, L, onChange, noPush = false }: { value: string; blocked: { id: string; name: string }[]; locale: Locale; L: L; onChange?: () => void; noPush?: boolean }) {
   const router = useRouter();
   const [v, setV] = useState(value);
   const [note, setNote] = useState<string | null>(null);
@@ -68,7 +68,7 @@ export function MessageSettings({ value, blocked, locale, L, onChange }: { value
   const keys = ["all", "tutors", "none"] as const;
   return (
     <div className="flex flex-col gap-6">
-      <PushSwitch L={L.push} />
+      {!noPush && <PushSwitch L={L.push} />}
       <fieldset className="flex flex-col gap-2">
         <legend className="mb-2 font-bold">{L.settings}</legend>
         {keys.map((k) => (

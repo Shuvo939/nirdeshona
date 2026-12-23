@@ -46,7 +46,7 @@ export async function applyUnsubscribe(userId: string, scope: UnsubScope): Promi
   await savePrefs(userId, p);
 }
 
-const settingsHref = (locale: string) => `${site()}/${locale === "en" ? "en" : "bn"}/dashboard/notifications/settings`;
+const settingsHref = (locale: string) => `${site()}/${locale === "en" ? "en" : "bn"}/account?tab=alerts`;
 
 /**
  * notify() → e-mail, when the person wants this kind by e-mail. Best-effort: queued, budget-guarded,

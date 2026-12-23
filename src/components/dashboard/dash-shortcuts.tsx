@@ -30,7 +30,7 @@ export function DashShortcuts({
 }) {
   const { prefs, ready } = usePrefs();
   const keys = ready ? prefs.shortcuts : DEFAULT_SHORTCUTS;
-  const editHref = `/${locale}/dashboard/customize#shortcuts`;
+  const editHref = `/${locale}/account?tab=customize#shortcuts`;
   return (
     <section className={cn(variant === "card" && "rounded-3xl bg-card p-4 shadow-soft sm:p-5")}>
       <div className="mb-3 flex items-center justify-between gap-3">

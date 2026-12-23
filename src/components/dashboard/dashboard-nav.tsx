@@ -5,7 +5,6 @@ import { ProfileIcon } from "@/components/icons/nd-icons";
 import {
   ChevronRight,
   Award,
-  Bell,
   Bookmark,
   ChartNoAxesColumn,
   ClipboardCheck,
@@ -18,7 +17,6 @@ import {
   NotebookPen,
   Repeat,
   Settings,
-  SlidersHorizontal,
   Sparkles,
   Trash2,
   Trophy,
@@ -89,8 +87,7 @@ function groupsFor(base: string, L: DashboardNavLabels, G: DashboardGroupLabels,
       items: [
         { href: `${base}/points`, label: L.points, icon: Trophy },
         { href: `${base}/plan`, label: L.plan, icon: Gem },
-        { href: `${base}/notifications`, label: L.notifications, icon: Bell },
-        ...(L.customize ? [{ href: `${base}/customize`, label: L.customize, icon: SlidersHorizontal }] : []),
+        // Notification settings and Customise are tabs of Settings now (the bell holds the notifications).
       ],
     },
     // The bin is always last.

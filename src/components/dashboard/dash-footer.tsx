@@ -23,13 +23,13 @@ export function DashFooter({ locale }: { locale: Locale }) {
       <div className="mx-auto flex max-w-5xl flex-col gap-6 px-4 py-6 sm:py-8">
         <DashShortcuts locale={locale} labels={t.custom.items} title={S.shortcuts} edit={S.editShortcuts} empty={S.noShortcuts} />
         <nav aria-label={S.settings} className="grid grid-cols-2 gap-1 border-t border-border pt-4 sm:grid-cols-3 lg:grid-cols-6">
-          <Link href={href(locale, "/dashboard/customize")} className={row}>
+          <Link href={`${href(locale, "/account")}?tab=customize`} className={row}>
             <SlidersHorizontal className="size-4 shrink-0" /> {S.customize}
           </Link>
           <Link href={href(locale, "/account")} className={row}>
             <Settings className="size-4 shrink-0" /> {S.settings}
           </Link>
-          <Link href={href(locale, "/dashboard/notifications/settings")} className={row}>
+          <Link href={`${href(locale, "/account")}?tab=alerts`} className={row}>
             <Bell className="size-4 shrink-0" /> <span className="leading-snug">{S.notifySettings}</span>
           </Link>
           <Link href={href(locale, "/help")} className={row}>
