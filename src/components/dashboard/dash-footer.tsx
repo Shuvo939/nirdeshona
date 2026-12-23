@@ -54,8 +54,8 @@ export function DashFooter({ locale }: { locale: Locale }) {
               <AppMark className="size-5" alt="" /> <span className="font-semibold text-foreground/80">{t.brand}</span> © {formatNumber(new Date().getFullYear(), locale)}
             </p>
             <div className="flex items-center gap-1">
-              <ThemeMenu up labels={{ theme: t.ui.theme, light: t.ui.light, dark: t.ui.dark, system: t.ui.system }} />
-              <LangSwitch locale={locale} label={t.ui.language} />
+              <ThemeMenu up end labels={{ theme: t.ui.theme, light: t.ui.light, dark: t.ui.dark, system: t.ui.system }} />
+              <LangSwitch up end locale={locale} label={t.ui.language} />
             </div>
           </div>
         </div>

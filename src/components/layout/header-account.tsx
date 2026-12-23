@@ -53,7 +53,7 @@ export function HeaderAccount({ locale, labels }: { locale: Locale; labels: Labe
           <span aria-hidden className={`${HEADER_BTN} hidden md:[html[data-account=in]_&]:grid`}>
             <MessageCircle className={HEADER_ICON} />
           </span>
-          <span aria-hidden className="acct-skel ml-0.5 size-10 animate-pulse rounded-full bg-muted" />
+          <span aria-hidden className="acct-skel me-skel ml-0.5 size-10 rounded-full bg-muted" />
         </>
       )}
       {/* Guests: the language switch (members find it in their avatar menu). */}

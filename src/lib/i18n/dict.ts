@@ -2621,13 +2621,12 @@ const bn = {
   },
   studio: {
     title: "স্টুডিও",
-    text: "আপনি যা বানান — পরীক্ষা, প্রশ্ন, কোর্স, লেখা আর টিউশন — সব এক জায়গায়। শেখার অংশ ড্যাশবোর্ডে, প্ল্যাটফর্ম চালানোর কাজ অ্যাডমিনে।",
+    text: "আপনার তৈরি পরীক্ষা, প্রশ্ন, কোর্স, লেখা আর টিউশন পোস্ট, সব এক জায়গায়।",
     myRoles: "আপনার ভূমিকা",
-    rolesNote: "একজনের একাধিক ভূমিকা থাকতে পারে। নতুন ভূমিকার জন্য আবেদন করুন।",
     staffLevel: "স্টাফ পর্যায়",
     apply: { teacher: "শিক্ষক হতে আবেদন", writer: "লেখক হতে আবেদন", tutor: "টিউটর হিসেবে নিবন্ধন" },
     teaching: "পড়ানো",
-    teachingText: "আপনার বানানো প্রশ্ন, পরীক্ষা আর কোর্স। সব এখানেই বানান আর বদলান।",
+    teachingText: "আপনার বানানো সকল প্রশ্ন, পরীক্ষা আর কোর্স।",
     cs: {
       title: "আমার কোর্স", text: "আপনার কোর্স, তার মডিউল আর লেসন। খসড়া রেখে সাজান, লেসন যোগ করে প্রকাশ করুন।",
       new: "নতুন কোর্স", newText: "আগে নাম আর মূল তথ্য দিন; খসড়া হিসেবে থাকবে। তারপর মডিউল আর লেসন যোগ করুন।",
@@ -6263,13 +6262,12 @@ const en: Dict = {
   },
   studio: {
     title: "Studio",
-    text: "Everything you make — exams, questions, courses, writing and tutoring — in one place. Learning lives in your dashboard, running the platform in the admin.",
+    text: "Your exams, questions, courses, writing and tutoring posts, all in one place.",
     myRoles: "Your roles",
-    rolesNote: "One person can have several roles. Apply for a new one below.",
     staffLevel: "Staff level",
     apply: { teacher: "Apply to teach", writer: "Apply to write", tutor: "Register as a tutor" },
     teaching: "Teaching",
-    teachingText: "Your questions, exams and courses. Make and change them all here.",
+    teachingText: "All the questions, exams and courses you have made.",
     cs: {
       title: "My courses", text: "Your courses, their modules and lessons. Build them as drafts, add lessons, then publish.",
       new: "New course", newText: "Give the name and the basics first; it stays a draft. Then add modules and lessons.",

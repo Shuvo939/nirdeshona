@@ -66,12 +66,15 @@ export function ThemeMenu({
   labels,
   className,
   up,
+  end,
   buttonClassName,
 }: {
   labels: ThemeLabels;
   className?: string;
   /** Open upwards and show the chosen option's icon (footer). */
   up?: boolean;
+  /** Line the menu up with the button's right edge (a button at the right of the screen). */
+  end?: boolean;
   buttonClassName?: string;
 }) {
   const { choice, set } = useTheme();
@@ -113,7 +116,7 @@ export function ThemeMenu({
         )}
       </button>
       {open && (
-        <div role="menu" className={cn("animate-menu-in absolute z-50 w-48 overflow-hidden rounded-2xl border border-border bg-card p-1.5 shadow-float", up ? "bottom-full left-0 mb-2" : "right-0 top-full mt-2")}>
+        <div role="menu" className={cn("animate-menu-in absolute z-50 w-48 overflow-hidden rounded-2xl border border-border bg-card p-1.5 shadow-float", up ? cn("bottom-full mb-2", end ? "right-0" : "left-0") : "right-0 top-full mt-2")}>
           {OPTIONS.map((o) => (
             <button
               key={o.id}

@@ -65,7 +65,6 @@ export default async function StudioPage({ params }: PageProps<"/[lang]/dashboar
           {!user.roles.length && <p className="mt-3 text-sm text-muted-foreground">{S.empty}</p>}
           {missing.length > 0 && (
             <>
-              {user.roles.length > 0 && <p className="mt-3 text-sm text-muted-foreground">{S.rolesNote}</p>}
               <div className="mt-3 flex flex-wrap gap-2">
                 {missing.map((r) => (
                   <Link key={r} href={href(lang, APPLY[r])} className="inline-flex items-center gap-1.5 rounded-full bg-muted px-3 py-1.5 text-sm font-medium hover:bg-muted/70">

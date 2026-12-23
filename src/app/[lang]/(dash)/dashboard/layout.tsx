@@ -21,7 +21,7 @@ export default async function DashboardLayout({ children, params }: LayoutProps<
     <>
       <div className="mx-auto w-full max-w-7xl lg:grid lg:grid-cols-[16rem_minmax(0,1fr)] lg:gap-6 lg:px-4 lg:pt-6">
         <DashboardSidebar base={base} lang={lang} labels={{ ...D.nav, customize: getDict(lang).custom.title }} groups={D.groups} user={{ name: user.name, image: user.image, profileHref: profileHref(lang, user) }} />
-        <div className="dash-main min-w-0 pb-10">{children}</div>
+        <div className="dash-main min-w-0 pb-2 sm:pb-10">{children}</div>
       </div>
     </>
   );

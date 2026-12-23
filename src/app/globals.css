@@ -614,6 +614,12 @@ html[lang="en"] :is(h1, h2, h3, .font-display) {
 html[data-account="in"] .acct-skel {
   display: inline-flex;
 }
+/* A member's avatar placeholder: their last-known photo (set before paint), else a soft grey. */
+.me-skel {
+  background-image: var(--me-img, none);
+  background-size: cover;
+  background-position: center;
+}
 html[data-account="in"] .guest-only {
   display: none;
 }

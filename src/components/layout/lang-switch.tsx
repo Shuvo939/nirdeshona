@@ -12,7 +12,7 @@ const LOCALES = [
   { id: "en", short: "EN", name: "English" },
 ] as const;
 
-type MenuProps = { locale: string; label: string; className?: string; /** Open upwards (footer). */ up?: boolean; buttonClassName?: string };
+type MenuProps = { locale: string; label: string; className?: string; /** Open upwards (footer). */ up?: boolean; /** Line up with the button's right edge. */ end?: boolean; buttonClassName?: string };
 
 // Plain <a>: switching language reloads the document so <html lang> and the layout re-render.
 function useHrefFor() {
@@ -39,7 +39,7 @@ function followAlternate(e: React.MouseEvent<HTMLAnchorElement>, target: string)
   location.assign(url.pathname + url.search);
 }
 
-function MenuInner({ locale, label, className, up, buttonClassName }: MenuProps) {
+function MenuInner({ locale, label, className, up, end, buttonClassName }: MenuProps) {
   const hrefFor = useHrefFor();
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
@@ -69,7 +69,7 @@ function MenuInner({ locale, label, className, up, buttonClassName }: MenuProps)
         <Globe className={buttonClassName ? "size-[1.1rem]" : HEADER_ICON} />
       </button>
       {open && (
-        <div role="menu" className={cn("animate-menu-in absolute z-50 w-48 overflow-hidden rounded-2xl border border-border bg-card p-1.5 shadow-float", up ? "bottom-full left-0 mb-2" : "right-0 top-full mt-2")}>
+        <div role="menu" className={cn("animate-menu-in absolute z-50 w-48 overflow-hidden rounded-2xl border border-border bg-card p-1.5 shadow-float", up ? cn("bottom-full mb-2", end ? "right-0" : "left-0") : "right-0 top-full mt-2")}>
           {LOCALES.map((l) => (
             <a
               key={l.id}
