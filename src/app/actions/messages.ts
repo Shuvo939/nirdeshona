@@ -6,7 +6,7 @@ import { z } from "zod";
 import { getSessionUser } from "@/lib/auth/session";
 import { rateLimited } from "@/lib/edge";
 import { getDict } from "@/lib/i18n/dict";
-import { hideConversation, markThreadRead, sendMessage, setBlock, setMessagesFrom, startConversation, type ThreadMessage } from "@/lib/messages";
+import { getMessagesFrom, hideConversation, listBlocked, markThreadRead, sendMessage, setBlock, setMessagesFrom, startConversation, type ThreadMessage } from "@/lib/messages";
 import { BodyInput, MESSAGES_FROM } from "@/lib/messages/rules";
 import { flagForReview, screenFor } from "@/lib/moderation";
 
@@ -76,4 +76,12 @@ export async function saveMessagesFrom(value: string, locale: string): Promise<{
   if (!v.success) return E(locale, "error");
   await setMessagesFrom(me.id, v.data);
   return { ok: true };
+}
+
+/** Settings for the chat popup (who may write, blocked people), read in the browser. */
+export async function messageSettingsState(): Promise<{ value: string; blocked: { id: string; name: string }[] } | null> {
+  const me = await getSessionUser();
+  if (!me) return null;
+  const [value, blocked] = await Promise.all([getMessagesFrom(me.id), listBlocked(me.id)]);
+  return { value, blocked: blocked.map((b) => ({ id: b.id, name: b.name })) };
 }
