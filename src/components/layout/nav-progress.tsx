@@ -38,19 +38,29 @@ function restoreAfterPop() {
 let goingTimer: ReturnType<typeof setTimeout> | undefined;
 let safety: ReturnType<typeof setTimeout> | undefined;
 let goingLink: HTMLElement | null = null;
+let doneTimer: ReturnType<typeof setTimeout> | undefined;
 
 function going(a: HTMLElement) {
-  stopGoing();
+  stopGoing(false);
   goingLink = a;
   a.dataset.going = "";
-  goingTimer = setTimeout(() => document.documentElement.classList.add("nd-going"), 160);
-  safety = setTimeout(stopGoing, 12_000);
+  // A quick page (cache, prefetch) opens before the line would show: no flash for those.
+  goingTimer = setTimeout(() => document.documentElement.classList.add("nd-going"), 120);
+  safety = setTimeout(() => stopGoing(), 12_000);
 }
 
-function stopGoing() {
+/** The page arrived: if the line is showing, it runs to the end and fades (`finish`), else nothing. */
+function stopGoing(finish = true) {
   clearTimeout(goingTimer);
   clearTimeout(safety);
-  document.documentElement.classList.remove("nd-going");
+  clearTimeout(doneTimer);
+  const html = document.documentElement;
+  const showing = html.classList.contains("nd-going");
+  html.classList.remove("nd-going");
+  if (finish && showing) {
+    html.classList.add("nd-going-done");
+    doneTimer = setTimeout(() => html.classList.remove("nd-going-done"), 480);
+  } else html.classList.remove("nd-going-done");
   if (goingLink) delete goingLink.dataset.going;
   goingLink = null;
 }
@@ -77,7 +87,7 @@ function Bar() {
     };
     const onPop = () => {
       popped = true;
-      stopGoing();
+      stopGoing(false);
     };
     document.addEventListener("click", onClick, true);
     window.addEventListener("popstate", onPop);
