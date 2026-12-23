@@ -84,12 +84,16 @@ export async function threadLikers(threadId: string, limit = 60) {
 }
 
 /**
- * "More people" on a profile: active members from the same school or class first, then other recent
- * ones. Never the profile itself, the viewer, banned members or people the viewer already follows.
+ * "More people" on a profile, in the viewer's own order: people the viewer's feed learned they read
+ * (feed_interests), people their follows follow, the same school or class (as the profile and as the
+ * viewer), then other recent ones. Never the profile itself, the viewer, banned members, muted
+ * writers or people the viewer already follows.
  */
 export async function suggestPeople(forUserId: string, viewerId: string | null, limit = 5) {
   const rows = await db.execute<{ id: string; name: string; username: string | null; image: string | null; institution: string | null; level_bn: string | null; level_en: string | null }>(sql`
-    with me as (select institution, level_slug from profiles where user_id = ${forUserId})
+    with me as (select institution, level_slug from profiles where user_id = ${forUserId}),
+    viewer as (select institution, level_slug from profiles where user_id = ${viewerId ?? ""}),
+    learned as (select substr(key, 3) as uid, score from feed_interests where user_id = ${viewerId ?? ""} and key like 'a:%')
     select u.id, u.name, u.username, u.image, p.institution, l.name_bn as level_bn, l.name_en as level_en
     from users u
     left join profiles p on p.user_id = u.id
@@ -97,9 +101,15 @@ export async function suggestPeople(forUserId: string, viewerId: string | null, 
     where not u.banned
       and u.id <> ${forUserId} and u.id <> ${viewerId ?? ""}
       and not exists (select 1 from user_follows f where f.follower_id = ${viewerId ?? ""} and f.following_id = u.id)
+      and not exists (select 1 from learned m where m.uid = u.id and m.score <= -500)
     order by
       (case when p.institution is not null and p.institution = (select institution from me) then 3 else 0 end
-       + case when p.level_slug is not null and p.level_slug = (select level_slug from me) then 2 else 0 end) desc,
+       + case when p.level_slug is not null and p.level_slug = (select level_slug from me) then 2 else 0 end
+       + case when p.institution is not null and p.institution = (select institution from viewer) then 2 else 0 end
+       + case when p.level_slug is not null and p.level_slug = (select level_slug from viewer) then 1.5 else 0 end
+       + least(4, coalesce((select greatest(0, score) from learned m where m.uid = u.id), 0) / 3)
+       + least(3, (select count(*) from user_follows a join user_follows b on b.follower_id = a.following_id
+                   where a.follower_id = ${viewerId ?? ""} and b.following_id = u.id))) desc,
       u.created_at desc
     limit ${limit}`);
   return rows.map((r) => ({ id: r.id, name: r.name, username: r.username, image: r.image, institution: r.institution, levelBn: r.level_bn, levelEn: r.level_en }));

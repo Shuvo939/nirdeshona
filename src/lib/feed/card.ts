@@ -12,7 +12,8 @@ export type CardThread = {
   body: string;
   anonymous: boolean;
   author: { id: string; name: string; image: string | null; username: string | null; tutor?: boolean } | null;
-  group: { slug: string; name: string } | null;
+  /** image: the group's picture, when its admins set one. */
+  group: { slug: string; name: string; image?: string | null } | null;
   likes: number;
   liked: boolean;
   comments: number;

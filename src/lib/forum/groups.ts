@@ -1,5 +1,7 @@
 import "server-only";
 
+import { publicUrl } from "@/lib/storage/url";
+
 import { and, asc, desc, eq, inArray, sql } from "drizzle-orm";
 
 import { db } from "@/lib/db";
@@ -72,7 +74,7 @@ export type PostItem = {
   createdAt: string;
   editedAt: string | null;
   /** null: a member's own post (not in a group), on their profile and in the feed. */
-  group: { slug: string; nameBn: string; nameEn: string } | null;
+  group: { slug: string; nameBn: string; nameEn: string; image?: string | null } | null;
   views: number;
   saved: boolean;
   following: boolean;
@@ -89,7 +91,7 @@ export function postToCard(p: PostItem, locale: "bn" | "en"): CardThread {
     body: p.body,
     anonymous: p.anonymous,
     author: p.author ? { id: p.author.id, name: p.author.name, image: p.author.image, username: p.author.username, tutor: p.tutor } : null,
-    group: p.group ? { slug: p.group.slug, name: locale === "en" ? p.group.nameEn : p.group.nameBn } : null,
+    group: p.group ? { slug: p.group.slug, name: locale === "en" ? p.group.nameEn : p.group.nameBn, image: p.group.image ?? null } : null,
     likes: p.likes,
     liked: p.liked,
     comments: p.commentCount,
@@ -126,7 +128,7 @@ export async function verifiedTutors(userIds: (string | null | undefined)[]): Pr
 
 const authorCols = { id: users.id, name: users.name, image: users.image, username: users.username, role: users.role };
 
-export async function toPosts(rows: { t: typeof forumThreads.$inferSelect; a: Author; g: { slug: string | null; nameBn: string | null; nameEn: string | null } | null }[], viewer: { id: string; staff: boolean } | null): Promise<PostItem[]> {
+export async function toPosts(rows: { t: typeof forumThreads.$inferSelect; a: Author; g: { slug: string | null; nameBn: string | null; nameEn: string | null; avatarKey?: string | null } | null }[], viewer: { id: string; staff: boolean } | null): Promise<PostItem[]> {
   const ids = rows.map((r) => r.t.id);
   const [marks, tutors] = await Promise.all([viewerMarks(viewer?.id ?? null, ids), verifiedTutors(rows.filter((r) => !r.t.anonymous).map((r) => r.t.authorId))]);
   return rows.map(({ t, a, g }) => ({
@@ -141,7 +143,7 @@ export async function toPosts(rows: { t: typeof forumThreads.$inferSelect; a: Au
     pinned: t.pinned,
     createdAt: t.createdAt.toISOString(),
     editedAt: t.editedAt?.toISOString() ?? null,
-    group: g?.slug ? { slug: g.slug, nameBn: g.nameBn ?? g.slug, nameEn: g.nameEn ?? g.slug } : null,
+    group: g?.slug ? { slug: g.slug, nameBn: g.nameBn ?? g.slug, nameEn: g.nameEn ?? g.slug, image: publicUrl(g.avatarKey) } : null,
     views: t.viewCount,
     saved: marks.saved.has(t.id),
     following: marks.following.has(t.id),
@@ -151,7 +153,7 @@ export async function toPosts(rows: { t: typeof forumThreads.$inferSelect; a: Au
 
 function postQuery() {
   return db
-    .select({ t: forumThreads, a: authorCols, g: { slug: forumGroups.slug, nameBn: forumGroups.nameBn, nameEn: forumGroups.nameEn } })
+    .select({ t: forumThreads, a: authorCols, g: { slug: forumGroups.slug, nameBn: forumGroups.nameBn, nameEn: forumGroups.nameEn, avatarKey: forumGroups.avatarKey } })
     .from(forumThreads)
     .innerJoin(users, eq(users.id, forumThreads.authorId))
     .leftJoin(forumGroups, eq(forumGroups.id, forumThreads.groupId));

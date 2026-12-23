@@ -61,7 +61,9 @@ type R = { ok?: boolean; error?: string; value?: number | boolean };
 export const threadHref = (locale: Locale, t: Pick<CardThread, "kind" | "id" | "group">) => href(locale, threadPath(t));
 
 /** The group's own mark: a rounded square with its first letter (groups have no picture). */
-function GroupMark({ name, className }: { name: string; className?: string }) {
+function GroupMark({ name, image, className }: { name: string; image?: string | null; className?: string }) {
+  // eslint-disable-next-line @next/next/no-img-element
+  if (image) return <img src={image} alt="" aria-hidden className={cn("shrink-0 rounded-xl object-cover", className)} />;
   return (
     <span aria-hidden className={cn("grid shrink-0 place-items-center rounded-xl bg-[color:var(--kind-group-soft)] font-bold text-[color:var(--kind-group)]", className)}>
       {name.trim().charAt(0) || "#"}
@@ -320,7 +322,7 @@ export function ThreadCard({
     head = (
       <>
         <Link href={href(locale, `/community/groups/${t.group.slug}`)} className="relative shrink-0" aria-label={t.group.name}>
-          <GroupMark name={t.group.name} className="size-11 text-lg" />
+          <GroupMark name={t.group.name} image={t.group.image} className="size-11 text-lg" />
           {t.author && <UserAvatar name={t.author.name} image={t.author.image} className="absolute -bottom-1 -right-1 size-6 text-[10px] ring-2 ring-card" />}
         </Link>
         <div className="min-w-0 flex-1">

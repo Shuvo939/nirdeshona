@@ -22,7 +22,7 @@ export async function GET(req: Request) {
   if (!user) return NextResponse.json({ signedIn: false }, { headers: noStore });
   const { locale } = q.data;
   const section = await getSection(BLOG_SECTION).catch(() => null);
-  const [{ profile }, choices] = await Promise.all([learned(user.id), topicChoices(locale, section?.id ?? null).catch(() => [])]);
+  const [{ profile }, choices] = await Promise.all([learned(user.id), topicChoices(locale, section?.id ?? null, user.id).catch(() => [])]);
   const top = Object.entries(profile.topics)
     .filter(([, v]) => v > 0.5)
     .sort((a, b) => b[1] - a[1])

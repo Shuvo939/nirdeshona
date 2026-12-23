@@ -134,6 +134,14 @@ export function BlogFeed({
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState(false);
   const [hidden, setHidden] = useState<Record<string, boolean>>(restored?.hidden ?? {});
+  // The topic chips in the reader's own order (what they read most first), after the page is up.
+  const [chips, setChips] = useState(topics);
+  useEffect(() => {
+    if (topics.length < 2) return;
+    const cats = feedHistory.signals().cats ?? {};
+    const sorted = topics.map((t, i) => ({ t, i, w: cats[t.slug] ?? 0 })).sort((a, b) => b.w - a.w || a.i - b.i).map((x) => x.t);
+    if (sorted.some((t, i) => t !== topics[i])) queueMicrotask(() => setChips(sorted));
+  }, [topics]);
   // A member the feed knows almost nothing about: topics to start from, above the list.
   const [start, setStart] = useState<{ key: string; name: string }[] | null>(null);
   const req = useRef(0);
@@ -398,7 +406,7 @@ export function BlogFeed({
         {topics.length > 0 && (
           <div className="no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4 sm:mx-0 sm:flex-wrap sm:px-0">
             {chip(null, labels.all)}
-            {topics.map((t) => chip(t.slug, t.name))}
+            {chips.map((t) => chip(t.slug, t.name))}
           </div>
         )}
       </div>
@@ -433,9 +441,9 @@ export function BlogFeed({
             <ThreadCard key={p.id} t={p.thread} locale={locale} L={threadLabels} community={community} onHide={(less) => hide(p, less)} feed={{ post: p, tune: labels.tune }} />
           ) : (
             story ? (
-              <StoryCard key={p.id} p={p} locale={locale} labels={labels} community={community} loginHref={loginHref} onHide={(less) => hide(p, less)} />
+              <StoryCard key={p.id} p={p} locale={locale} labels={labels} community={community} loginHref={loginHref} onHide={author ? undefined : (less) => hide(p, less)} />
             ) : (
-              <FeedCard key={p.id} p={p} locale={locale} labels={labels} community={community} loginHref={loginHref} signupHref={signupHref} onHide={(less) => hide(p, less)} />
+              <FeedCard key={p.id} p={p} locale={locale} labels={labels} community={community} loginHref={loginHref} signupHref={signupHref} onHide={author ? undefined : (less) => hide(p, less)} />
             )
           ),
         )}

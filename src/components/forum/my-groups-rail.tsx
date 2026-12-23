@@ -1,5 +1,6 @@
 import Link from "@/components/ui/link";
 import { getSessionUser } from "@/lib/auth/session";
+import { personalGroups } from "@/lib/feed/learn";
 import { myGroups } from "@/lib/forum/groups";
 import type { Locale } from "@/lib/i18n/config";
 import { getDict } from "@/lib/i18n/dict";
@@ -12,7 +13,9 @@ export async function MyGroupsRail({ locale }: { locale: Locale }) {
   const user = await getSessionUser();
   if (!user) return null;
   const G = getDict(locale).groups;
-  const list = await myGroups(user.id).catch(() => []);
+  const list = await myGroups(user.id)
+    .then((rows) => personalGroups(user.id, rows.map((r) => ({ ...r, memberCount: 0, postCount: 0, joined: true }))))
+    .catch(() => []);
   return (
     <div className="border-t border-border pt-3">
       <p className="mb-1 px-2.5 text-xs font-semibold uppercase tracking-wide text-muted-foreground">{G.mine}</p>

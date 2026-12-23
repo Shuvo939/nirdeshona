@@ -3,10 +3,10 @@ import "server-only";
 import { and, eq, inArray, isNull, sql } from "drizzle-orm";
 
 import { db } from "@/lib/db";
-import { articleTags, articles, categories, feedInterests, feedItemState, forumGroups, forumThreads, tags, users } from "@/lib/db/schema";
+import { articleTags, articles, categories, feedInterests, feedItemState, forumGroups, forumThreads, profiles, tags, users } from "@/lib/db/schema";
 import type { Locale } from "@/lib/i18n/config";
 
-import { deltasFor, HALF_LIFE_DAYS, MUTED, tagTopic, toProfile, type FeedEvent, type ItemKind, type ItemMeta, type Profile } from "./learn-rules";
+import { deltasFor, HALF_LIFE_DAYS, MUTED, rankGroups, tagTopic, toProfile, type GroupLike, type FeedEvent, type ItemKind, type ItemMeta, type Profile } from "./learn-rules";
 
 /*
  * The feed's memory of a signed-in member (tables feed_interests, feed_item_state). The browser
@@ -186,14 +186,35 @@ export async function topicNames(topics: string[], locale: Locale, qa: string): 
   return out;
 }
 
-/** Topics a reader can pick from to start (groups and blog topics). */
-export async function topicChoices(locale: Locale, blogSectionId: string | null): Promise<{ key: string; name: string }[]> {
-  const [groups, cats] = await Promise.all([
-    db.select({ slug: forumGroups.slug, bn: forumGroups.nameBn, en: forumGroups.nameEn }).from(forumGroups).where(eq(forumGroups.active, true)).orderBy(forumGroups.sort).limit(30),
+/** What orders lists of groups for this member: learned group interest, their level and stream. */
+export async function groupContext(userId: string | null) {
+  if (!userId) return {};
+  const [mem, prof] = await Promise.all([
+    learned(userId).catch(() => null),
+    db.select({ level: profiles.levelSlug, stream: profiles.groupSlug }).from(profiles).where(eq(profiles.userId, userId)).limit(1),
+  ]);
+  return { topics: mem?.profile.topics ?? {}, level: prof[0]?.level ?? null, stream: prof[0]?.stream ?? null };
+}
+
+/** Any list of groups in this member's own order (rankGroups). */
+export async function personalGroups<G extends GroupLike>(userId: string | null, groups: G[]): Promise<G[]> {
+  return rankGroups(groups, await groupContext(userId).catch(() => ({})));
+}
+
+/** Topics a reader can pick from to start (groups in their own order, then blog topics). */
+export async function topicChoices(locale: Locale, blogSectionId: string | null, userId: string | null = null): Promise<{ key: string; name: string }[]> {
+  const [groupRows, cats] = await Promise.all([
+    db
+      .select({ slug: forumGroups.slug, bn: forumGroups.nameBn, en: forumGroups.nameEn, category: forumGroups.category, memberCount: forumGroups.memberCount, postCount: forumGroups.postCount })
+      .from(forumGroups)
+      .where(eq(forumGroups.active, true))
+      .orderBy(forumGroups.sort)
+      .limit(30),
     blogSectionId
       ? db.select({ slug: categories.slug, bn: categories.nameBn, en: categories.nameEn }).from(categories).where(and(eq(categories.sectionId, blogSectionId), eq(categories.isActive, true), isNull(categories.parentId))).limit(30)
       : [],
   ]);
+  const groups = await personalGroups(userId, groupRows);
   // Groups first (what students come for), then the blog's main topics; one chip per name.
   const seen = new Set<string>();
   return [...groups, ...cats]
