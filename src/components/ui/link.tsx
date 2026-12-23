@@ -14,7 +14,11 @@ import { type ComponentProps, useCallback, useRef } from "react";
  */
 type Props = ComponentProps<typeof NextLink>;
 
-export default function Link({ prefetch, href, onMouseEnter, onTouchStart, onFocus, ...rest }: Props) {
+const SITE = (process.env.NEXT_PUBLIC_SITE_URL ?? "https://nirdeshona.com").replace(/\/$/, "");
+
+export default function Link({ prefetch, href: raw, onMouseEnter, onTouchStart, onFocus, ...rest }: Props) {
+  // A full address on our own site is still our page: open it in place (no reload).
+  const href = typeof raw === "string" && (raw === SITE || raw.startsWith(`${SITE}/`)) ? raw.slice(SITE.length) || "/" : raw;
   const router = useRouter();
   const done = useRef(false);
   const warm = useCallback(() => {

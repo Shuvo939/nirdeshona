@@ -5,8 +5,7 @@
  * served without "/blog":  blog.nirdeshona.com/bn/education  →  internally /bn/blog/education.
  *   - On the blog host: files, /_next and /api pass through; /<lang>/<a main-site page>
  *     (exams, login, dashboard…) goes to the main site; everything else is a blog address.
- *   - On the main site: /<lang>/blog and below move to the blog host (301). A page re-render
- *     the Worker asks for itself (x-prerender-revalidate) is left alone.
+ *   - On the main site: /<lang>/blog stays (same origin, no reloads between blog and site).
  */
 
 export const BLOG_HOST = "blog.nirdeshona.com";
@@ -40,8 +39,8 @@ export function blogRoute(hostname, pathname, search, { siteOrigin, revalidate =
     if (MAIN_HEADS.has(head)) return { redirect: `${siteOrigin}${pathname}${search}` };
     return { path: `/${lang}/blog${rest === "/" ? "" : rest}` };
   }
-  if (revalidate) return null;
-  const m = /^\/(bn|en)\/blog(\/.*)?$/.exec(pathname);
-  if (m) return { redirect: `https://${BLOG_HOST}/${m[1]}${m[2] && m[2] !== "/" ? m[2] : ""}${search}`, permanent: true };
+  // The main site keeps its own /<lang>/blog: moving between the blog and the rest of the site is
+  // then one app (no full page load at every hop). blog.nirdeshona.com still serves every old link.
+  void revalidate;
   return null;
 }

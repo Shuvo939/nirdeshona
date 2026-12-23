@@ -39,9 +39,9 @@ describe("blog.nirdeshona.com routing", () => {
     expect(blogRoute("blog.nirdeshona.com", "/xyz", "", o)).toEqual({ redirect: "https://nirdeshona.com/xyz" });
   });
 
-  it("moves the main site's /blog to the blog host, except the Worker's own re-renders", () => {
-    expect(blogRoute("nirdeshona.com", "/bn/blog", "", o)).toEqual({ redirect: "https://blog.nirdeshona.com/bn", permanent: true });
-    expect(blogRoute("nirdeshona.com", "/en/blog/ssc/p", "?a=1", o)).toEqual({ redirect: "https://blog.nirdeshona.com/en/ssc/p?a=1", permanent: true });
+  it("leaves the main site's /blog on the main site (one origin, no reloads)", () => {
+    expect(blogRoute("nirdeshona.com", "/bn/blog", "", o)).toBeNull();
+    expect(blogRoute("nirdeshona.com", "/en/blog/ssc/p", "?a=1", o)).toBeNull();
     expect(blogRoute("nirdeshona.com", "/bn/blogger", "", o)).toBeNull();
     expect(blogRoute("nirdeshona.com", "/bn/exams", "", o)).toBeNull();
     expect(blogRoute("nirdeshona.com", "/bn/blog/x", "", { ...o, revalidate: true })).toBeNull();

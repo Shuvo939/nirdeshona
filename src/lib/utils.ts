@@ -6,11 +6,11 @@ export function cn(...inputs: ClassValue[]) {
 }
 
 /**
- * The blog's own address (blog.nirdeshona.com) on the live site; empty elsewhere (local, tests,
- * staging), where the blog stays at /<lang>/blog. cf-worker-entry.mjs serves it.
+ * A separate address for the blog, only if NEXT_PUBLIC_BLOG_URL asks for one. By default the blog
+ * is /<lang>/blog on the main site; blog.nirdeshona.com still serves its old links.
  */
 export const BLOG_ORIGIN =
-  process.env.NEXT_PUBLIC_BLOG_URL ?? ((process.env.NEXT_PUBLIC_SITE_URL ?? "https://nirdeshona.com") === "https://nirdeshona.com" ? "https://blog.nirdeshona.com" : "");
+  process.env.NEXT_PUBLIC_BLOG_URL ?? "";
 
 /** "/blog/…" → the blog's own address when it has one (blog.nirdeshona.com/<lang>/…). */
 export function blogUrl(locale: string, path: string): string | null {

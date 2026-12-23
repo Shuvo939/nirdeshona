@@ -1,4 +1,5 @@
 import { HelpFooter, HelpHeader } from "@/components/help/help-shell";
+import { faq } from "@/content/pages";
 import { HelpNav } from "@/components/help/help-nav";
 import { SiteTabBar } from "@/components/layout/header";
 import { isLocale } from "@/lib/i18n/config";
@@ -15,7 +16,7 @@ export default async function HelpLayout({ children, params }: LayoutProps<"/[la
   return (
     <>
       <HelpHeader locale={locale} />
-      <HelpNav locale={locale} labels={{ home: S.home, topics: S.topics, ask: S.ask, contact: S.contact }} variant="row" />
+      <HelpNav locale={locale} labels={{ home: S.home, topics: S.topics, ask: S.ask, contact: S.contact, faq: faq[locale].title }} variant="row" />
       <main id="main" className="nd-phone-edge flex-1">
         {children}
       </main>
