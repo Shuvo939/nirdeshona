@@ -177,11 +177,16 @@ async function cfUp() {
     user: decodeURIComponent(u.username),
     password: decodeURIComponent(u.password),
   };
+  // Hyperdrive's default pool is 60 connections: both 20k runs stalled there (peak 71–75) while the
+  // database had room for far more. Size the pool for the branch's smallest size (decide.ts → poolFor).
+  const { examSize, poolFor } = await import("../../src/lib/autopilot/decide.ts");
+  const origin_connection_limit = poolFor(examSize(Number(process.env.STUDENTS || 0)).minCu);
   const configs = (await cf(`/accounts/${acc}/hyperdrive/configs`)) ?? [];
   let hd = configs.find((c) => c.name === HYPERDRIVE);
-  if (hd) hd = await cf(`/accounts/${acc}/hyperdrive/configs/${hd.id}`, { method: "PUT", body: JSON.stringify({ name: HYPERDRIVE, origin }) });
-  else hd = await cf(`/accounts/${acc}/hyperdrive/configs`, { method: "POST", body: JSON.stringify({ name: HYPERDRIVE, origin }) });
-  console.log(`cloudflare: hyperdrive ${HYPERDRIVE} → ${origin.host}`);
+  const body = JSON.stringify({ name: HYPERDRIVE, origin, origin_connection_limit });
+  if (hd) hd = await cf(`/accounts/${acc}/hyperdrive/configs/${hd.id}`, { method: "PUT", body });
+  else hd = await cf(`/accounts/${acc}/hyperdrive/configs`, { method: "POST", body });
+  console.log(`cloudflare: hyperdrive ${HYPERDRIVE} → ${origin.host}, pool ${hd?.origin_connection_limit ?? origin_connection_limit} connections`);
 
   const dbs = (await cf(`/accounts/${acc}/d1/database?name=${TAG_DB}`)) ?? [];
   const tag = dbs.find((d) => d.name === TAG_DB) ?? (await cf(`/accounts/${acc}/d1/database`, { method: "POST", body: JSON.stringify({ name: TAG_DB }) }));
