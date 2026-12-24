@@ -102,7 +102,7 @@ jobs:
       - name: Warm up staging
         run: |
           for i in $(seq 1 30); do
-            code=$(curl -s -o /dev/null -w '%{http_code}' "$STAGING_URL/bn") && [ "$code" = "200" ] && exit 0
+            code=$(curl -s -A 'Mozilla/5.0 (compatible; NirdeshonaSmoke/1.0; loadtest)' -o /dev/null -w '%{http_code}' "$STAGING_URL/bn") && [ "$code" = "200" ] && exit 0
             sleep 5
           done
           echo "::error::staging did not answer"; exit 1
