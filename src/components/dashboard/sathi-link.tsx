@@ -2,7 +2,7 @@
 
 import { useEffect, type ReactNode } from "react";
 
-import { openSathi } from "@/components/help/sathi-dock";
+import { openSathi } from "@/components/help/open-sathi";
 
 /**
  * Opens Sathi's chat popup from anywhere (no page change; Sathi has no page of its own). With a

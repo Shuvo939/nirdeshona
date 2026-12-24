@@ -16,6 +16,7 @@ import { knowledgeAnswer } from "./knowledge";
 import { clean, isRemark, keepTalking, talk } from "./talk";
 import { publishedHelp } from "./index";
 import { KB, type KbEntry } from "./kb";
+import { learnedAnswer, pickVersion, rememberAnswer } from "./learned";
 import { intentOf, normalize, search, terms, type HelpDoc } from "./search";
 
 /*
@@ -25,7 +26,11 @@ import { intentOf, normalize, search, terms, type HelpDoc } from "./search";
  * articles → the site's own articles, courses, exams and documents. Only when none of that fits a
  * real question does it ask an AI model, with the matching help text as its only source, the
  * reader's personal details removed and a daily cap (Admin → Settings → AI budget → support).
+ * Before any AI call it looks in its learned answers (learned.ts): a question answered once by AI
+ * — or written by an editor — is answered from there, in one of several versions, with no AI call.
  */
+type AiOut = { versions: string[]; provider: string; model: string };
+const VERSIONS = 3;
 
 export type AgentTurn = { role: "user" | "agent"; text: string };
 export type AgentCard = { title: string; href: string; sub?: string | null };
@@ -38,7 +43,7 @@ export type AgentReply = {
   handoff?: boolean;
   /** Ask the reader to sign in for this (the chat shows a login button). */
   login?: boolean;
-  source: "smalltalk" | "chat" | "handoff" | "account" | "data" | "kb" | "help" | "site" | "ai" | "fallback";
+  source: "smalltalk" | "chat" | "handoff" | "account" | "data" | "kb" | "help" | "learned" | "site" | "ai" | "fallback";
 };
 
 export const AGENT_NAME = { bn: "সাথী", en: "Sathi" } as const;
@@ -323,7 +328,7 @@ function relevantCards(message: string, cards: AgentCard[]): AgentCard[] {
 
 /* -------------------------------------------------------------- AI (rare) */
 
-async function aiAnswer(message: string, lang: Lang, context: Doc[]): Promise<string | null> {
+async function aiAnswer(message: string, lang: Lang, context: Doc[]): Promise<AiOut | null> {
   if (configuredProviders().length === 0) return null;
   const facts = context
     .slice(0, 4)
@@ -332,15 +337,17 @@ async function aiAnswer(message: string, lang: Lang, context: Doc[]): Promise<st
   const system = [
     `You are Sathi, the support assistant of Nirdeshona (nirdeshona.com), a Bangladeshi learning site with articles, exams, courses, tutors and tools.`,
     `Answer in ${lang === "bn" ? "natural, warm Bangla" : "clear, friendly English"}, in at most 120 words of Markdown.`,
+    `Write ${VERSIONS} versions of the answer with the same facts but different wording and openings, so a repeat question doesn't get the same words.`,
     `Use ONLY the facts below. If they don't answer the question, set "found" to false — never invent features, prices, dates or policies.`,
     `Never claim to be a human. Don't ask for passwords or personal details. Links must be site paths from the facts.`,
-    `Reply as JSON: {"found": boolean, "answer": string}.`,
+    `Reply as JSON: {"found": boolean, "answers": string[]}.`,
     `FACTS:\n${facts || "(none)"}`,
   ].join("\n");
   try {
-    const r = await completeJson({ system, user: stripPersonal(message).slice(0, 500), maxOutputTokens: 500, temperature: 0.3, feature: "support" });
-    const parsed = JSON.parse(r.text.replace(/^```(?:json)?|```$/g, "").trim()) as { found?: boolean; answer?: string };
-    return parsed.found && parsed.answer && parsed.answer.trim().length > 10 ? parsed.answer.trim() : null;
+    const r = await completeJson({ system, user: stripPersonal(message).slice(0, 500), maxOutputTokens: 1300, temperature: 0.5, feature: "support" });
+    const parsed = JSON.parse(r.text.replace(/^```(?:json)?|```$/g, "").trim()) as { found?: boolean; answers?: unknown; answer?: unknown };
+    const versions = toVersions(parsed.answers ?? parsed.answer, 10);
+    return parsed.found && versions.length ? { versions, provider: r.provider, model: r.model } : null;
   } catch (err) {
     if (!(err instanceof AiBudgetError)) console.warn("[help agent] ai", err instanceof Error ? err.message : err);
     return null;
@@ -353,7 +360,7 @@ async function aiAnswer(message: string, lang: Lang, context: Doc[]): Promise<st
  * rules, dates) — those come only from the site's own data above. Personal details removed; the
  * same daily AI cap as every support answer.
  */
-async function aiChat(message: string, lang: Lang, history: AgentTurn[]): Promise<string | null> {
+async function aiChat(message: string, lang: Lang, history: AgentTurn[]): Promise<AiOut | null> {
   if (configuredProviders().length === 0) return null;
   const words = message.trim().split(/\s+/).length;
   if (words < 2) return null;
@@ -368,19 +375,37 @@ async function aiChat(message: string, lang: Lang, history: AgentTurn[]): Promis
     `Never state facts about Nirdeshona itself (prices, plans, rules, dates, features) — say the support chat can check those. Never claim to be human.`,
     `Don't ask for personal details. Refuse anything harmful, sexual or hateful politely. If the student seems in distress, be caring and suggest talking to someone they trust or calling 999 in an emergency.`,
     `If you are not sure of a fact, say so instead of guessing.`,
-    `Reply as JSON: {"answer": string}.`,
+    `Write ${VERSIONS} versions of the reply, each correct and complete, with different wording and openings.`,
+    `Reply as JSON: {"answers": string[]}.`,
     recent ? `RECENT CHAT:\n${recent}` : "",
   ]
     .filter(Boolean)
     .join("\n");
   try {
-    const r = await completeJson({ system, user: stripPersonal(message).slice(0, 500), maxOutputTokens: 450, temperature: 0.85, feature: "support" });
-    const parsed = JSON.parse(r.text.replace(/^```(?:json)?|```$/g, "").trim()) as { answer?: string };
-    return parsed.answer && parsed.answer.trim().length > 4 ? parsed.answer.trim() : null;
+    const r = await completeJson({ system, user: stripPersonal(message).slice(0, 500), maxOutputTokens: 1200, temperature: 0.85, feature: "support" });
+    const parsed = JSON.parse(r.text.replace(/^```(?:json)?|```$/g, "").trim()) as { answers?: unknown; answer?: unknown };
+    const versions = toVersions(parsed.answers ?? parsed.answer, 4);
+    return versions.length ? { versions, provider: r.provider, model: r.model } : null;
   } catch (err) {
     if (!(err instanceof AiBudgetError)) console.warn("[help agent] chat", err instanceof Error ? err.message : err);
     return null;
   }
+}
+
+/** The model's versions as clean strings (an old single "answer" still works). */
+function toVersions(v: unknown, min: number): string[] {
+  const list = Array.isArray(v) ? v : typeof v === "string" ? [v] : [];
+  return [...new Set(list.filter((x): x is string => typeof x === "string").map((x) => x.trim()).filter((x) => x.length > min))].slice(0, 5);
+}
+
+/**
+ * Show one version of a fresh AI answer and keep them all, so the question is never sent to the AI
+ * again. Only a question that stands on its own is kept (a follow-up depends on the chat before it).
+ */
+async function fromAi(out: AiOut, ctx: { message: string; lang: Lang; standalone: boolean; kind: "help" | "study" }): Promise<string> {
+  const text = pickVersion(out.versions) ?? out.versions[0]!;
+  if (ctx.standalone) await rememberAnswer({ lang: ctx.lang, question: ctx.message, answers: out.versions, kind: ctx.kind, provider: out.provider, model: out.model }).catch(() => {});
+  return text;
 }
 
 /* -------------------------------------------------------------- main */
@@ -448,6 +473,15 @@ export async function agentReply(input: { message: string; history: AgentTurn[];
     return { lang, text: known.text, suggestions: lang === "bn" ? ["আরও সহজ করে বলো", "একটা উদাহরণ দাও", "পড়ার টিপস দাও"] : ["Explain it more simply", "Give an example", "Study tips"], source: "kb" };
   }
 
+  // 4b. Learned answers (learned.ts): asked before — by AI once, or written by an editor. Never
+  //     an AI call for a question Sathi already knows.
+  const learned = remark ? null : await learnedAnswer(message, lang);
+  if (learned) {
+    await log(lang, message, 1);
+    return { lang, text: localiseLinks(learned.text, lang), suggestions: hits.slice(0, 2).map((h) => h.doc.title), source: "learned" };
+  }
+  const standalone = !lastUser || !isFollowUp(message);
+
   // A question about the world, not about Nirdeshona: the study companion answers before any site
   // cards, and cards are shown only when they share a real word with the question.
   const aboutSite = SITE_WORDS.test(clean(message));
@@ -455,7 +489,8 @@ export async function agentReply(input: { message: string; history: AgentTurn[];
     const chat = await aiChat(message, lang, history);
     if (chat) {
       await log(lang, message, 1);
-      return { lang, text: localiseLinks(chat, lang), suggestions: lang === "bn" ? ["আরও সহজ করে বলো", "একটা উদাহরণ দাও", "পড়ার টিপস"] : ["Explain it more simply", "Give an example", "Study tips"], source: "ai" };
+      const text = await fromAi(chat, { message, lang, standalone, kind: "study" });
+      return { lang, text: localiseLinks(text, lang), suggestions: lang === "bn" ? ["আরও সহজ করে বলো", "একটা উদাহরণ দাও", "পড়ার টিপস"] : ["Explain it more simply", "Give an example", "Study tips"], source: "ai" };
     }
   }
 
@@ -471,7 +506,8 @@ export async function agentReply(input: { message: string; history: AgentTurn[];
     const ai = await aiAnswer(message, lang, hits.length ? hits.map((h) => h.doc) : docs.filter((d) => d.kind === "help").slice(0, 4));
     if (ai) {
       await log(lang, message, 1);
-      return { lang, text: localiseLinks(ai, lang), suggestions: hits.slice(0, 2).map((h) => h.doc.title), source: "ai" };
+      const text = await fromAi(ai, { message, lang, standalone, kind: "help" });
+      return { lang, text: localiseLinks(text, lang), suggestions: hits.slice(0, 2).map((h) => h.doc.title), source: "ai" };
     }
   }
   // 6. A friendly general answer (study questions, everyday chat): the AI as a study companion,
@@ -479,7 +515,8 @@ export async function agentReply(input: { message: string; history: AgentTurn[];
   const chat = await aiChat(message, lang, history);
   if (chat) {
     await log(lang, message, 1);
-    return { lang, text: localiseLinks(chat, lang), suggestions: lang === "bn" ? ["আরও সহজ করে বলো", "একটা উদাহরণ দাও", "পড়ার টিপস"] : ["Explain it more simply", "Give an example", "Study tips"], source: "ai" };
+    const text = await fromAi(chat, { message, lang, standalone, kind: "study" });
+    return { lang, text: localiseLinks(text, lang), suggestions: lang === "bn" ? ["আরও সহজ করে বলো", "একটা উদাহরণ দাও", "পড়ার টিপস"] : ["Explain it more simply", "Give an example", "Study tips"], source: "ai" };
   }
   await log(lang, message, 0);
   if (remark) return { lang, ...keepTalking(lang, seed), source: "chat" };

@@ -14,7 +14,7 @@ import type { Locale } from "@/lib/i18n/config";
 import type { Dict } from "@/lib/i18n/dict";
 import { cn } from "@/lib/utils";
 
-import { openSathi } from "@/components/help/sathi-dock";
+import { openSathi } from "@/components/help/open-sathi";
 
 import { MessageSettings } from "./message-ui";
 import { PushPrompt } from "./push-prompt";
