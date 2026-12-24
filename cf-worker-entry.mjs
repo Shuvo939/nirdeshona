@@ -828,7 +828,7 @@ const SEARCH_BOTS = /googlebot|google-inspectiontool|bingbot|duckduckbot|yandexb
 // Link previews for shared links (they read the page's title and image, nothing else).
 const PREVIEW_BOTS = /facebookexternalhit|twitterbot|linkedinbot|whatsapp|telegrambot|slackbot|discordbot|skypeuripreview/i;
 const ANY_BOT = /bot\b|bot\/|crawler|spider|crawl|slurp|facebookexternalhit|meta-externalagent|bytespider|gptbot|claudebot|ccbot|semrush|ahrefs|petalbot|python-requests|curl\/|wget|go-http-client|headlesschrome/i;
-const OWN_CLIENTS = /NirdeshonaSmoke/;
+const OWN_CLIENTS = /NirdeshonaSmoke|nirdeshona-loadtest/;
 // Always turned away (any site mode): SEO and backlink crawlers, internet scanners and AI training
 // crawlers. They bring no readers, and each visit to a page the edge doesn't hold can render it and
 // wake the database. Search engines, link previews and AI *search* bots are not on this list.
