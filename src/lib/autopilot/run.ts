@@ -174,7 +174,8 @@ export async function runAutopilot(trigger: "cron" | "manual"): Promise<{ ok: bo
   let bill = billFresh ? state.bill! : null;
   if (!bill && neon.data.billed) {
     const b = neonBillOf(neon.data, new Date());
-    const full = neon.data.billed.hours.filter((h) => new Date(h.at).getTime() + 3_600_000 <= Date.now());
+    // Production's own hours when Neon can give them (a load-test branch is in the same project).
+    const full = (neon.data.billed.prodHours ?? neon.data.billed.hours).filter((h) => new Date(h.at).getTime() + 3_600_000 <= Date.now());
     bill = { at: nowIso, cuHourly: full.slice(-3).map((h) => Math.round(h.cuHours * 1000) / 1000), spentUsd: b.soFar, projectedUsd: b.projected };
   }
 

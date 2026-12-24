@@ -214,7 +214,7 @@ export type NeonUsage = {
   transferBytes: number;
   storageBytes: number;
   /** Paid plans: billed metrics for this period, per day, and the last 24 hours' compute pace. */
-  billed: (NeonMetrics & { days: { date: string; cuHours: number }[]; hours: { at: string; cuHours: number }[]; cuHoursLast24h: number; hoursCovered: number }) | null;
+  billed: (NeonMetrics & { days: { date: string; cuHours: number }[]; hours: { at: string; cuHours: number }[]; cuHoursLast24h: number; hoursCovered: number; prodHours: { at: string; cuHours: number }[] | null }) | null;
   /** Why the billed metrics couldn't be read (the bill is then estimated from the project counters). */
   billedError: string | null;
   defaults: { minCu: number; maxCu: number };
@@ -224,7 +224,7 @@ export type NeonUsage = {
 const METRICS = ["compute_unit_seconds", "root_branch_bytes_month", "child_branch_bytes_month", "instant_restore_bytes_month", "public_network_transfer_bytes"];
 type Consumption = { projects?: { periods?: { period_start: string; consumption: { timeframe_start: string; metrics: { metric_name: string; value: number }[] }[] }[] }[] };
 
-async function neonBilled(key: string, org: string, project: string, periodStart: string): Promise<NeonUsage["billed"]> {
+async function neonBilled(key: string, org: string, project: string, periodStart: string, prodBranch?: string): Promise<NeonUsage["billed"]> {
   const init = { headers: { authorization: `Bearer ${key}`, accept: "application/json" } };
   const q = (from: Date, to: Date, granularity: "daily" | "hourly") =>
     getJson(
@@ -235,7 +235,16 @@ async function neonBilled(key: string, org: string, project: string, periodStart
   const dayStart = new Date(Date.UTC(new Date(periodStart).getUTCFullYear(), new Date(periodStart).getUTCMonth(), new Date(periodStart).getUTCDate()));
   const tomorrow = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() + 1));
   const hourEnd = new Date(Math.ceil(now.getTime() / 3_600_000) * 3_600_000);
-  const [daily, hourly] = await Promise.all([q(dayStart, tomorrow, "daily"), q(new Date(hourEnd.getTime() - 24 * 3_600_000), hourEnd, "hourly")]);
+  const iso = (x: Date) => x.toISOString().replace(/\.\d+Z$/, "Z");
+  // The production branch alone (the bill counts every branch, but a load-test branch must not
+  // look like production being busy to the autopilot). Null when the branch endpoint can't answer.
+  const prodHourly = prodBranch
+    ? (getJson(
+        `https://console.neon.tech/api/v2/consumption_history/v2/branches?${new URLSearchParams({ org_id: org, project_ids: project, branch_ids: prodBranch, granularity: "hourly", metrics: "compute_unit_seconds", from: iso(new Date(hourEnd.getTime() - 24 * 3_600_000)), to: iso(hourEnd) })}`,
+        init,
+      ).catch(() => null) as Promise<{ branches?: { branch_id: string; periods?: { consumption: { timeframe_start: string; metrics: { metric_name: string; value: number }[] }[] }[] }[] } | null>)
+    : Promise.resolve(null);
+  const [daily, hourly, prodRaw] = await Promise.all([q(dayStart, tomorrow, "daily"), q(new Date(hourEnd.getTime() - 24 * 3_600_000), hourEnd, "hourly"), prodHourly]);
   // Only the current period counts (an earlier free period on the same days is not billed).
   const frames = (c: Consumption) => (c.projects?.[0]?.periods ?? []).filter((p) => p.period_start === periodStart).flatMap((p) => p.consumption);
   const val = (f: { metrics: { metric_name: string; value: number }[] }, name: string) => f.metrics.find((m) => m.metric_name === name)?.value ?? 0;
@@ -251,6 +260,13 @@ async function neonBilled(key: string, org: string, project: string, periodStart
     days: d.map((f) => ({ date: f.timeframe_start.slice(0, 10), cuHours: val(f, "compute_unit_seconds") / 3600 })),
     hours: h.map((f) => ({ at: f.timeframe_start, cuHours: val(f, "compute_unit_seconds") / 3600 })).sort((a, b) => a.at.localeCompare(b.at)),
     cuHoursLast24h: h.reduce((s, f) => s + val(f, "compute_unit_seconds"), 0) / 3600,
+    prodHours: prodRaw?.branches
+      ? prodRaw.branches
+          .filter((x) => x.branch_id === prodBranch)
+          .flatMap((x) => (x.periods ?? []).flatMap((p) => p.consumption))
+          .map((f) => ({ at: f.timeframe_start, cuHours: val(f, "compute_unit_seconds") / 3600 }))
+          .sort((a, b) => a.at.localeCompare(b.at))
+      : null,
     hoursCovered: Math.min(24, Math.max(1, (now.getTime() - new Date(periodStart).getTime()) / 3_600_000)),
   };
 }
@@ -280,7 +296,7 @@ export async function neonUsage(opts: { billed?: boolean } = {}): Promise<Source
     let billedError: string | null = null;
     const billed =
       plan !== "free" && pr.org_id && opts.billed !== false
-        ? await neonBilled(key!, String(pr.org_id), project!, period.start).catch((err) => {
+        ? await neonBilled(key!, String(pr.org_id), project!, period.start, (b.branches.find((x) => (x as { default?: boolean }).default) ?? b.branches.find((x) => x.name === "production"))?.id).catch((err) => {
             billedError = err instanceof Error ? err.message : String(err);
             console.warn("[usage] neon consumption:", billedError);
             return null;
