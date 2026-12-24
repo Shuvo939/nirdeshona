@@ -1,25 +1,22 @@
-import { HelpFooter, HelpHeader } from "@/components/help/help-shell";
-import { faq } from "@/content/pages";
-import { HelpNav } from "@/components/help/help-nav";
+import { HelpSidebar } from "@/components/help/help-menu";
+import { HelpFooter, HelpHeader, helpMenuLabels, helpNav } from "@/components/help/help-shell";
 import { SiteTabBar } from "@/components/layout/header";
 import { isLocale } from "@/lib/i18n/config";
-import { getDict } from "@/lib/i18n/dict";
 
-/**
- * The help centre: its own header (with the site menu on phones) and footer, its sections as a chip row
- * on phones, and the same bottom tab bar as the rest of the site (no chat bubbles).
- */
+/** The help centre, laid out like the docs: the same header and footer, topics and articles on the left. */
 export default async function HelpLayout({ children, params }: LayoutProps<"/[lang]">) {
   const { lang } = await params;
   const locale = isLocale(lang) ? lang : "bn";
-  const S = getDict(locale).help.shell;
+  const topics = await helpNav(locale);
   return (
     <>
       <HelpHeader locale={locale} />
-      <HelpNav locale={locale} labels={{ home: S.home, topics: S.topics, ask: S.ask, contact: S.contact, faq: faq[locale].title }} variant="row" />
-      <main id="main" className="nd-phone-edge flex-1">
-        {children}
-      </main>
+      <div className="mx-auto flex w-full max-w-[90rem] flex-1 gap-6 lg:px-4 xl:gap-10">
+        <HelpSidebar topics={topics} labels={helpMenuLabels(locale)} />
+        <main id="main" className="nd-phone-edge min-w-0 flex-1">
+          {children}
+        </main>
+      </div>
       <HelpFooter locale={locale} />
       <SiteTabBar locale={locale} />
     </>

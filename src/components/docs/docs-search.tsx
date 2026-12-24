@@ -61,12 +61,17 @@ export function DocsSearch({
   labels: L,
   popular,
   variant = "header",
+  source = "docs",
 }: {
   locale: string;
   labels: Labels;
   popular: Quick[];
   variant?: "header" | "hero";
+  /** Which index to search: the docs, or the help centre's articles (same palette, own recent list). */
+  source?: "docs" | "help";
 }) {
+  const recentKey = source === "help" ? "nd.help.recent.v1" : RECENT;
+  const openEvent = `nd:${source}-search`;
   const [open, setOpen] = useState(false);
   const [mounted, setMounted] = useState(false);
   const [q, setQ] = useState("");
@@ -82,9 +87,9 @@ export function DocsSearch({
   const show = useCallback(() => {
     setOpen(true);
     try {
-      setRecent(JSON.parse(localStorage.getItem(RECENT) ?? "[]") as Quick[]);
+      setRecent(JSON.parse(localStorage.getItem(recentKey) ?? "[]") as Quick[]);
     } catch {}
-  }, []);
+  }, [recentKey]);
 
   // Keyboard: Ctrl/⌘ K anywhere, "/" when not typing. The hero copy doesn't listen (the header one does).
   useEffect(() => {
@@ -104,26 +109,26 @@ export function DocsSearch({
     };
     const fromHero = () => show();
     document.addEventListener("keydown", k);
-    window.addEventListener("nd:docs-search", fromHero);
+    window.addEventListener(openEvent, fromHero);
     return () => {
       document.removeEventListener("keydown", k);
-      window.removeEventListener("nd:docs-search", fromHero);
+      window.removeEventListener(openEvent, fromHero);
     };
-  }, [variant, show]);
+  }, [variant, show, openEvent]);
 
   useEffect(() => {
     if (!open) return;
     document.documentElement.style.overflow = "hidden";
     queueMicrotask(() => input.current?.focus());
     if (!index)
-      fetch(`/api/docs/index?lang=${locale}`, { credentials: "same-origin" })
+      fetch(`/api/${source}/index?lang=${locale}`, { credentials: "same-origin" })
         .then((r) => (r.ok ? (r.json() as Promise<SearchEntry[]>) : []))
         .then(setIndex)
         .catch(() => setIndex([]));
     return () => {
       document.documentElement.style.overflow = "";
     };
-  }, [open, index, locale]);
+  }, [open, index, locale, source]);
 
   const results = useMemo(
     () => (index && q.trim() ? searchDocs(index, q, 10) : []),
@@ -141,7 +146,7 @@ export function DocsSearch({
   const go = (it: Quick) => {
     const next = [it, ...recent.filter((r) => r.href !== it.href)].slice(0, 6);
     try {
-      localStorage.setItem(RECENT, JSON.stringify(next));
+      localStorage.setItem(recentKey, JSON.stringify(next));
     } catch {}
     setOpen(false);
     setQ("");
@@ -158,7 +163,7 @@ export function DocsSearch({
     return (
       <button
         type="button"
-        onClick={() => window.dispatchEvent(new Event("nd:docs-search"))}
+        onClick={() => window.dispatchEvent(new Event(openEvent))}
         className="search-field mt-6 flex w-full max-w-xl items-center gap-3 bg-card p-1.5 pl-4 text-left text-muted-foreground transition hover:shadow-hover"
       >
         <Search className="size-[18px] shrink-0" />

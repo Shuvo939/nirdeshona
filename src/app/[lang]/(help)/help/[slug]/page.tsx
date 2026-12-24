@@ -1,18 +1,24 @@
 import type { Metadata } from "next";
-import { ArrowRight, Lightbulb, LifeBuoy } from "lucide-react";
+import { ArrowLeft, ArrowRight, CalendarDays, Clock, Lightbulb, LifeBuoy, MessageCircle } from "lucide-react";
 import { notFound } from "next/navigation";
 
-import { Markdown } from "@/components/content/markdown";
+import { ReadingSize } from "@/components/content/reading-size";
+import { ViewBeacon } from "@/components/content/view-beacon";
+import { SathiLink } from "@/components/dashboard/sathi-link";
+import { DocArticle } from "@/components/docs/doc-article";
+import { DocToc, DocTocInline, ReadProgress } from "@/components/docs/doc-toc";
+import { DocActions, PageKeys } from "@/components/docs/doc-tools";
 import { HelpFeedback } from "@/components/help/feedback";
 import Link from "@/components/ui/link";
 import { Crumbs } from "@/components/ui/page-hero";
+import { headingsOf } from "@/lib/docs/headings";
+import { plainText } from "@/lib/docs/plain-text";
 import { getHelpArticle, publishedHelp } from "@/lib/help";
-import { formatDate, isLocale, type Locale } from "@/lib/i18n/config";
+import { formatDate, formatNumber, isLocale, type Locale } from "@/lib/i18n/config";
 import { getDict } from "@/lib/i18n/dict";
 import { href } from "@/lib/utils";
 
 import { TOPIC_ICON } from "../topic-icons";
-import { ViewBeacon } from "@/components/content/view-beacon";
 
 async function load(lang: string, slug: string) {
   if (!isLocale(lang)) notFound();
@@ -30,73 +36,100 @@ export async function generateMetadata({ params }: PageProps<"/[lang]/help/[slug
 /** Site-relative links in help text ("/contact") get the reader's language. */
 const localize = (md: string, locale: string) => md.replace(/\]\(\/(?!bn\/|en\/)/g, `](/${locale}/`);
 
+/** One help article, laid out like a docs page: title, meta, outline, body, feedback, previous / next. */
 export default async function HelpArticlePage({ params }: PageProps<"/[lang]/help/[slug]">) {
   const { lang, slug } = await params;
   const { locale, a } = await load(lang, slug);
   const t = getDict(locale);
   const H = t.help;
-  const related = (await publishedHelp(locale).catch(() => [])).filter((x) => x.topic === a.topic && x.id !== a.id).slice(0, 5);
-  const T = TOPIC_ICON[a.topic] ?? TOPIC_ICON.start;
+  const S = H.shell;
+  const D = t.docs;
+  const siblings = (await publishedHelp(locale).catch(() => [])).filter((x) => x.topic === a.topic);
+  const at = siblings.findIndex((x) => x.id === a.id);
+  const prev = at > 0 ? siblings[at - 1] : null;
+  const next = at >= 0 && at < siblings.length - 1 ? siblings[at + 1] : null;
+  const art = (s: string) => href(locale, `/help/${s}`);
+  const T = TOPIC_ICON[a.topic] ?? TOPIC_ICON.start!;
   const topicName = H.topics[a.topic as keyof typeof H.topics] ?? a.topic;
+  const body = localize(a.body, locale);
+  const headings = headingsOf(body);
+  const minutes = Math.max(1, Math.round(plainText(body).split(/\s+/).length / 180));
   const jsonLd = { "@context": "https://schema.org", "@type": "TechArticle", headline: a.title, description: a.summary, dateModified: a.updatedAt.toISOString(), inLanguage: locale };
 
   return (
-    <div className="feed-canvas--sm mx-auto grid max-w-6xl gap-8 px-4 pb-6 pt-4 sm:pt-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
+    <div className="flex gap-10 px-4 py-6 sm:py-8 lg:px-0">
       <ViewBeacon type="help" id={a.id} />
+      <ReadProgress />
+      <PageKeys prev={prev ? art(prev.slug) : undefined} next={next ? art(next.slug) : undefined} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
-      <article className="min-w-0 sm:rounded-3xl sm:bg-card sm:p-8 sm:shadow-soft">
-        <Crumbs items={[{ label: t.nav.home, href: href(locale, "/") }, { label: H.title, href: href(locale, "/help") }, { label: topicName, href: `${href(locale, "/help")}#${a.topic}` }]} className="mb-4" />
-        <span className={`mb-3 inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold ${T.tint}`}>
-          <T.icon className="size-3.5" /> {topicName}
-        </span>
-        <h1 className="text-[1.7rem] leading-snug text-brand-deep sm:text-[2rem]">{a.title}</h1>
-        {a.summary && <p className="mt-2 text-base leading-relaxed text-muted-foreground sm:text-lg">{a.summary}</p>}
-        <Markdown className="prose-nd mt-6 max-w-none [&>*+*]:!mt-4">{localize(a.body, locale)}</Markdown>
-        <p className="mt-6 text-xs text-muted-foreground">
-          {H.updated}: <time dateTime={a.updatedAt.toISOString()}>{formatDate(a.updatedAt, locale)}</time>
-        </p>
-        <div className="mt-4">
-          <HelpFeedback id={a.id} labels={H} />
+      <article className="min-w-0 max-w-3xl flex-1" lang={locale}>
+        <Crumbs items={[{ label: H.title, href: href(locale, "/help") }, { label: topicName, href: `${href(locale, "/help")}#${a.topic}` }, { label: a.title }]} className="print:hidden" />
+        <div className="mt-4 flex items-start gap-3">
+          <span className={`mt-1 hidden size-11 shrink-0 place-items-center rounded-2xl sm:grid ${T.tint}`}>
+            <T.icon className="size-5" />
+          </span>
+          <div className="min-w-0">
+            <h1 className="font-display text-[1.75rem] font-bold leading-tight tracking-tight sm:text-4xl">{a.title}</h1>
+            {a.summary && <p className="mt-2 text-[17px] leading-relaxed text-muted-foreground">{a.summary}</p>}
+          </div>
         </div>
-      </article>
+        <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-muted-foreground">
+          <span className="inline-flex items-center gap-1.5">
+            <Clock className="size-4" /> {S.read.replace("{n}", formatNumber(minutes, locale))}
+          </span>
+          <span className="inline-flex items-center gap-1.5">
+            <CalendarDays className="size-4" /> {H.updated}: <time dateTime={a.updatedAt.toISOString()}>{formatDate(a.updatedAt, locale)}</time>
+          </span>
+          <span className="ml-auto flex items-center gap-2">
+            <ReadingSize labels={t.ui.readSize} />
+            <DocActions labels={D} />
+          </span>
+        </div>
+        <DocTocInline headings={headings} labels={D} />
+        <div className="mt-6">
+          <DocArticle body={body} headings={headings} locale={locale} labels={D} />
+        </div>
 
-      <aside className="flex min-w-0 flex-col gap-4 lg:sticky lg:top-24 lg:self-start">
-        {related.length > 0 && (
-          <section className="rounded-2xl bg-card p-4 shadow-soft">
-            <h2 className="mb-1 text-sm font-semibold">{H.related}</h2>
-            <ul className="flex flex-col">
-              {related.map((r) => (
-                <li key={r.id}>
-                  <Link href={href(locale, `/help/${r.slug}`)} className="group flex items-center gap-2 rounded-xl p-2 text-sm font-medium leading-snug transition hover:bg-muted">
-                    <span className="min-w-0 flex-1">{r.title}</span>
-                    <ArrowRight className="size-3.5 shrink-0 text-muted-foreground" />
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </section>
+        <div className="mt-10 rounded-3xl bg-muted/60 p-5 print:hidden">
+          <HelpFeedback id={a.id} labels={H} />
+          <div className="mt-4 flex flex-wrap gap-2">
+            <SathiLink className="inline-flex items-center gap-1.5 rounded-full bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground">
+              <MessageCircle className="size-4" /> {H.agent.askCta}
+            </SathiLink>
+            <Link href={`${href(locale, "/contact")}?topic=support&page=${encodeURIComponent(`/${locale}/help/${a.slug}`)}`} className="inline-flex items-center gap-1.5 rounded-full border border-border bg-card px-4 py-2 text-sm font-semibold transition hover:bg-muted">
+              <LifeBuoy className="size-4" /> {H.contact}
+            </Link>
+            <Link href={`${href(locale, "/contact")}?topic=feature`} className="inline-flex items-center gap-1.5 rounded-full border border-border bg-card px-4 py-2 text-sm font-semibold transition hover:bg-muted">
+              <Lightbulb className="size-4 text-warning" /> {H.suggest}
+            </Link>
+          </div>
+        </div>
+
+        {(prev || next) && (
+          <nav aria-label={`${S.prev} / ${S.next}`} className="mt-6 grid gap-3 sm:grid-cols-2 print:hidden">
+            {prev ? (
+              <Link href={art(prev.slug)} className="group rounded-3xl bg-card p-4 shadow-soft transition hover:shadow-hover">
+                <span className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+                  <ArrowLeft className="size-3.5 transition group-hover:-translate-x-0.5" /> {S.prev}
+                </span>
+                <span className="mt-1 block font-semibold">{prev.title}</span>
+              </Link>
+            ) : (
+              <span />
+            )}
+            {next && (
+              <Link href={art(next.slug)} className="group rounded-3xl bg-card p-4 text-right shadow-soft transition hover:shadow-hover">
+                <span className="flex items-center justify-end gap-1.5 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+                  {S.next} <ArrowRight className="size-3.5 transition group-hover:translate-x-0.5" />
+                </span>
+                <span className="mt-1 block font-semibold">{next.title}</span>
+              </Link>
+            )}
+          </nav>
         )}
-        <Link href={`${href(locale, "/help")}#assistant`} className="flex items-start gap-3 rounded-2xl bg-card p-4 shadow-soft transition hover:shadow-hover">
-          <LifeBuoy className="mt-0.5 size-5 shrink-0" />
-          <span>
-            <span className="block font-semibold">{H.stillNeed}</span>
-            <span className="mt-0.5 block text-sm text-muted-foreground">{H.assistant.title}</span>
-          </span>
-        </Link>
-        <Link href={`${href(locale, "/contact")}?topic=support&page=${encodeURIComponent(`/${locale}/help/${a.slug}`)}`} className="flex items-start gap-3 rounded-2xl bg-card p-4 shadow-soft transition hover:shadow-hover">
-          <LifeBuoy className="mt-0.5 size-5 shrink-0 text-muted-foreground" />
-          <span>
-            <span className="block font-semibold">{H.contact}</span>
-            <span className="mt-0.5 block text-sm text-muted-foreground">{H.stillText}</span>
-          </span>
-        </Link>
-        <Link href={`${href(locale, "/contact")}?topic=feature`} className="flex items-start gap-3 rounded-2xl bg-card p-4 shadow-soft transition hover:shadow-hover">
-          <Lightbulb className="mt-0.5 size-5 shrink-0 text-warning" />
-          <span>
-            <span className="block font-semibold">{H.suggest}</span>
-            <span className="mt-0.5 block text-sm text-muted-foreground">{H.suggestText}</span>
-          </span>
-        </Link>
+      </article>
+      <aside className="hidden w-56 shrink-0 xl:block print:hidden">
+        <DocToc headings={headings} labels={D} />
       </aside>
     </div>
   );
