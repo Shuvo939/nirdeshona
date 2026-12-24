@@ -109,7 +109,7 @@
       { "binding": "QGEN_QUEUE", "queue": "nirdeshona-qgen" }
     ],
     "consumers": [
-      { "queue": "nirdeshona-submit", "max_batch_size": 50, "max_batch_timeout": 2, "max_retries": 10, "max_concurrency": 10, "dead_letter_queue": "nirdeshona-dlq" },
+      { "queue": "nirdeshona-submit", "max_batch_size": 100, "max_batch_timeout": 2, "max_retries": 10, "max_concurrency": 25, "dead_letter_queue": "nirdeshona-dlq" },
       { "queue": "nirdeshona-grading", "max_batch_size": 5, "max_batch_timeout": 5, "max_retries": 5, "max_concurrency": 2, "dead_letter_queue": "nirdeshona-dlq" },
       { "queue": "nirdeshona-email", "max_batch_size": 10, "max_batch_timeout": 5, "max_retries": 5, "dead_letter_queue": "nirdeshona-dlq" },
       // AI drafts of articles: one at a time (long AI calls; failures are recorded on the job, not retried).

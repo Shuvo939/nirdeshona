@@ -169,7 +169,7 @@ Workers (`next dev`, `next start`, tests) the same functions fall back to the da
    (started before this existed) is copied in from Postgres on first use (`hydrate`).
 3. **Submit** — the object closes (no more saves) and sends the attempt to the `nirdeshona-submit` queue; the page shows
    "preparing your result" and refreshes itself. If the browser is gone, the **alarm** closes the attempt at the deadline
-   and sends it. The consumer (`/api/internal/finalize`, up to 50 attempts per batch, 10 batches at a time) drains each
+   and sends it. The consumer (`/api/internal/finalize`, up to 100 attempts per batch, 10 at a time inside it, 25 batches at a time) drains each
    object, grades objective answers in memory (`lib/exam/grade-attempt.ts`) and writes the attempt in one transaction:
    claim `in_progress →` graded/grading, one `insert … on conflict` for all answers, grading jobs. Then the object deletes
    its storage. Repeats are harmless; the object re-sends every 10 min until it is written.
@@ -212,7 +212,7 @@ send no personal data (we send only question, rubric and answer text).
   skips its shared copy for them. `?pick=1` shows the chooser without the redirect.
 - Views go to 16 `ViewBuffer` shards (by visitor hash, so the once-a-day rule holds; shard 0 keeps the old "global" name).
 - `ExamAttempt.save` upserts each answer row in place and skips unchanged ones (fewer billed DO rows written).
-- Submit queue: 10 batches at a time. Workers Logs: 10% head sampling (status and error counts stay complete in Analytics Engine).
+- Submit queue: 25 batches of up to 100 at a time. Workers Logs: 10% head sampling (status and error counts stay complete in Analytics Engine).
 - Autopilot: the CU ladder goes to 16 (Launch's maximum); above 8 CU the minimum rises with it, because Neon allows a
   range of at most 8 CU. During a scheduled live exam's window it wakes a sleeping database through the Neon API.
 

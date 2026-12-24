@@ -396,12 +396,13 @@ export async function finalizeAttempts(attemptIds: string[]): Promise<{ done: st
     await store?.done().catch(() => {});
   };
 
-  // A few at a time: steady pressure on the database instead of a spike.
+  // Several at a time (each is a Durable Object read plus one short transaction): enough to drain
+  // a 20,000-student exam in minutes, still steady pressure on the database instead of a spike.
   const queue = [...attempts];
   const missing = ids.filter((id) => !attempts.some((a) => a.id === id));
   done.push(...missing);
   await Promise.all(
-    Array.from({ length: Math.min(4, queue.length) }, async () => {
+    Array.from({ length: Math.min(10, queue.length) }, async () => {
       for (let a = queue.shift(); a; a = queue.shift()) {
         try {
           await one(a);

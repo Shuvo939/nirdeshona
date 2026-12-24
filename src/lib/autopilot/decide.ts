@@ -94,6 +94,35 @@ const snap = (cu: number): number => CU_LADDER[idx(cu)];
 /** Hour of the day in Dhaka (UTC+6, no DST). */
 const dhakaHour = (d: Date) => (d.getUTCHours() + 6) % 24;
 
+/**
+ * The size a live exam needs for this many students at once. Each running attempt saves to its
+ * Durable Object; Postgres sees a student at start and at submission, so the database load grows
+ * slowly with the crowd (the 20,000-student load test of 11 Dec used about 0.5 CU on average).
+ * The minimum is raised too, so the first wave doesn't wait for autoscaling.
+ */
+export function examSize(students: number): { minCu: number; maxCu: number } {
+  if (students >= 50_000) return { minCu: 3, maxCu: 8 };
+  if (students >= 30_000) return { minCu: 2, maxCu: 6 };
+  if (students >= 15_000) return { minCu: 2, maxCu: 4 };
+  if (students >= 5_000) return { minCu: 1, maxCu: 4 };
+  if (students >= 2_000) return { minCu: 1, maxCu: 2 };
+  if (students >= 300) return { minCu: 0.5, maxCu: 2 };
+  return { minCu: 0.5, maxCu: 1 };
+}
+
+/** Students taking an exam right now, read from the autosaves (each one syncs every 2.5 s). */
+export const liveStudents = (doRpm: number | null) => (doRpm == null ? 0 : Math.round(doRpm / 24));
+
+/** Every scheduled live exam whose window (with lead and tail) contains `now`. */
+export function examsNow(exams: ScheduledExam[], now: Date) {
+  const t = now.getTime();
+  return exams.filter((e) => {
+    const start = new Date(e.startsAt).getTime();
+    const end = (e.endsAt ? new Date(e.endsAt).getTime() : start) + e.durationMinutes * 60_000;
+    return t >= start - RULES.examLeadMin * 60_000 && t <= end + RULES.examTailMin * 60_000;
+  });
+}
+
 export function examWindow(exams: ScheduledExam[], now: Date) {
   const t = now.getTime();
   return exams.find((e) => {
@@ -116,18 +145,28 @@ export function decide(s: Signals, set: AutopilotSettings): Decision {
   let min = floor;
   let max = base;
 
-  // 1. Live exams: be big enough before the first student arrives.
-  const exam = examWindow(s.exams, now);
-  if (exam) {
-    min = Math.max(min, snap(set.examMinCu));
-    const big = (exam.expected ?? 0) >= 300;
-    max = Math.max(max, big ? ceiling : Math.min(ceiling, stepUp(base)));
-    const starts = new Date(exam.startsAt).getTime() - now.getTime();
+  // 1. Live exams: big enough before the first student arrives, sized for the expected crowd
+  //    (all exams in their window together), or for the crowd actually saving answers now.
+  const running = examsNow(s.exams, now);
+  const exam = running[0] ?? null;
+  const expected = running.reduce((n, e) => n + (e.expected ?? 0), 0);
+  const live = liveStudents(s.doRpm);
+  const crowd = Math.max(expected, live);
+  const examOn = running.length > 0 || live >= 300;
+  if (examOn) {
+    const need = examSize(crowd);
+    min = Math.max(min, snap(set.examMinCu), Math.min(ceiling, need.minCu));
+    max = Math.max(max, Math.min(ceiling, need.maxCu));
+    const starts = exam ? new Date(exam.startsAt).getTime() - now.getTime() : 0;
+    const who = crowd ? ` (about ${crowd.toLocaleString("en")} students)` : "";
     reasons.push(
-      starts > 0
-        ? `A live exam starts in ${Math.round(starts / 60_000)} min${exam.expected ? ` (about ${exam.expected} students expected)` : ""}: warming up early.`
-        : `A live exam is running${exam.expected ? ` (about ${exam.expected} students expected)` : ""}.`,
+      exam && starts > 0
+        ? `A live exam starts in ${Math.round(starts / 60_000)} min${who}: warming up to ${min}–${max} CU.`
+        : exam
+          ? `A live exam is running${who}: ${min}–${max} CU.`
+          : `About ${live.toLocaleString("en")} students are taking exams right now: ${min}–${max} CU.`,
     );
+    if (need.maxCu > ceiling) reasons.push(`This crowd would need up to ${need.maxCu} CU, but the ceiling is ${ceiling} CU.`);
   }
 
   // 2. Measured load: how much of the current maximum the database used in the last hour.
@@ -142,7 +181,7 @@ export function decide(s: Signals, set: AutopilotSettings): Decision {
   }
 
   // 3. Traffic right now (the hourly figures lag about an hour).
-  if (s.doRpm != null && s.doRpm >= RULES.liveDoRpm) {
+  if (s.doRpm != null && s.doRpm >= RULES.liveDoRpm && live < 300) {
     min = Math.max(min, snap(set.examMinCu));
     max = Math.max(max, Math.min(ceiling, stepUp(base)));
     reasons.push(`Many exam answers are being saved (${Math.round(s.doRpm)}/min).`);
@@ -158,7 +197,7 @@ export function decide(s: Signals, set: AutopilotSettings): Decision {
 
   // 5. Budget.
   if (set.budgetUsd != null && s.projectedUsd != null && s.projectedUsd > set.budgetUsd) {
-    if (exam && set.examProtection) reasons.push(`The bill is heading for $${s.projectedUsd.toFixed(2)} (budget $${set.budgetUsd}), but a live exam comes first.`);
+    if (examOn && set.examProtection) reasons.push(`The bill is heading for $${s.projectedUsd.toFixed(2)} (budget $${set.budgetUsd}), but a live exam comes first.`);
     else if (max > base) {
       max = base;
       min = Math.min(min, max);
@@ -167,7 +206,7 @@ export function decide(s: Signals, set: AutopilotSettings): Decision {
   }
 
   // 6. Night.
-  const night = set.quietHours && !exam && dhakaHour(now) >= 1 && dhakaHour(now) < 7;
+  const night = set.quietHours && !examOn && dhakaHour(now) >= 1 && dhakaHour(now) < 7;
   if (night && (util == null || util < RULES.keepUtil) && (s.rpm == null || s.rpm < RULES.busyRpm)) {
     if (max > base) reasons.push("Quiet hours in Dhaka: back to the everyday size.");
     max = Math.min(max, base);
@@ -183,7 +222,7 @@ export function decide(s: Signals, set: AutopilotSettings): Decision {
       reasons.push(recent ? "Changed less than an hour ago: not scaling down yet." : "Not quiet enough yet to scale down.");
     } else max = Math.max(max, stepDown(cur.maxCu));
   }
-  if (min < cur.minCu && (recent || exam)) min = cur.minCu;
+  if (min < cur.minCu && (recent || examOn)) min = cur.minCu;
   if (min < cur.minCu) min = Math.max(min, stepDown(cur.minCu));
   min = Math.min(min, max);
 
@@ -212,7 +251,8 @@ export function decide(s: Signals, set: AutopilotSettings): Decision {
 
   // What the AI may choose instead: keep as is, or the rule's answer one step softer.
   const options = [{ minCu: min, maxCu: max }];
-  if (change) {
+  // Before or during a live exam, growing is not up for review: the students come first.
+  if (change && !(examOn && up)) {
     options.push({ minCu: cur.minCu, maxCu: cur.maxCu });
     if (up && max > cur.maxCu && stepDown(max) > cur.maxCu) options.push({ minCu: min, maxCu: stepDown(max) });
     if (down && max < cur.maxCu) options.push({ minCu: Math.min(min, cur.maxCu), maxCu: cur.maxCu });

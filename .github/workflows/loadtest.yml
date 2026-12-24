@@ -77,8 +77,10 @@ jobs:
         run: node scripts/loadtest/staging.mjs cf-up
 
       - name: Build and deploy staging
+        # The same post-build steps as production (package.json cf:build): without lazy-handler the
+        # unbundled Next.js server has no `require` and every request fails with 1101.
         run: |
-          npx opennextjs-cloudflare build --config wrangler.staging.jsonc && cp cf-worker-entry.mjs .open-next/worker-entry.js && cp src/lib/edge/shared-cookies.mjs src/lib/edge/blog-host.mjs .open-next/
+          npx opennextjs-cloudflare build --config wrangler.staging.jsonc && npx tsx scripts/cf/compact-bundle.ts && npx tsx scripts/cf/lazy-handler.ts && cp cf-worker-entry.mjs .open-next/worker-entry.js && cp src/lib/edge/shared-cookies.mjs src/lib/edge/blog-host.mjs .open-next/
           npx opennextjs-cloudflare deploy --config wrangler.staging.jsonc
           node scripts/loadtest/staging.mjs secrets
         env:
