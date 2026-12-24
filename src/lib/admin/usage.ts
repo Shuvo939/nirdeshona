@@ -187,9 +187,11 @@ export async function cloudflareRecent(minutes = 15): Promise<{ rpm: number | nu
   if (!token || !account) return { rpm: null, doRpm: null };
   const end = new Date();
   const start = new Date(end.getTime() - minutes * 60_000);
+  // Only the production Worker: the load test's staging Worker (nirdeshona-staging) shares the account,
+  // and counting its exam saves once sized the real database up for an exam nobody was taking (24 Dec).
   const q = `query($a: string!, $s: Time!, $e: Time!) { viewer { accounts(filter: { accountTag: $a }) {
     w: workersInvocationsAdaptive(limit: 100, filter: { scriptName: "nirdeshona", datetime_geq: $s, datetime_leq: $e }) { sum { requests } }
-    d: durableObjectsInvocationsAdaptiveGroups(limit: 100, filter: { datetime_geq: $s, datetime_leq: $e }) { sum { requests } }
+    d: durableObjectsInvocationsAdaptiveGroups(limit: 100, filter: { scriptName: "nirdeshona", datetime_geq: $s, datetime_leq: $e }) { sum { requests } }
   } } }`;
   try {
     const acc = (await cfGraphql(token, q, { a: account, s: start.toISOString(), e: end.toISOString() })) as Record<string, { sum: { requests: number } }[]>;
