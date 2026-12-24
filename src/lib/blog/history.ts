@@ -70,6 +70,14 @@ export const feedHistory = {
     const { names, ...prefs } = feedPrefs.get();
     return { ...load(), prefs };
   },
+  /** Nothing learned on this device yet (a first visit, or a crawler that runs scripts). */
+  isEmpty(): boolean {
+    const s = load();
+    const { names, ...prefs } = feedPrefs.get();
+    void names;
+    const none = (o: object | undefined) => !o || Object.keys(o).length === 0;
+    return none(s.read) && none(s.seen) && none(s.cats) && none(s.authors) && !(s.hidden?.length) && Object.values(prefs).every((v) => (Array.isArray(v) ? v.length === 0 : !v || (typeof v === "object" && none(v))));
+  },
   /** Start over: forget what was read, seen, hidden and liked (the settings stay). */
   reset() {
     save(empty());

@@ -241,7 +241,10 @@ export function BlogFeed({
       return;
     }
     // Already this reader's own order (rendered on the server for a signed-in member): nothing to swap.
-    if (!author && !personal) queueMicrotask(() => void load({ sort: "foryou", cat: null, offset: 0, replace: true, keepVisible: true }));
+    // A guest with nothing learned yet (first visit, crawlers) would get the same order back:
+    // keep the cached page and skip the request (it would wake the database for nothing).
+    const freshGuest = document.documentElement.dataset.account !== "in" && feedHistory.isEmpty();
+    if (!author && !personal && !freshGuest) queueMicrotask(() => void load({ sort: "foryou", cat: null, offset: 0, replace: true, keepVisible: true }));
   }, [load, restored, author, hydrated, stateKey, personal]);
 
 

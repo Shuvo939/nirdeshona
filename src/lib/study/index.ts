@@ -3,6 +3,7 @@ import "server-only";
 import { and, asc, eq, inArray, isNull, lte, sql } from "drizzle-orm";
 
 import { db } from "@/lib/db";
+import { SHARED, shared } from "@/lib/shared-cache";
 import { questionOptions, questions, reviewCards, reviewLog, subjects } from "@/lib/db/schema";
 import { CUSTOM_TYPES, liveIds } from "@/lib/exam/custom";
 import { checkPractice, type PracticeCheck, type PracticeQuestion } from "@/lib/exam/practice";
@@ -161,8 +162,17 @@ export async function addCard(userId: string, questionId: string) {
   await db.insert(reviewCards).values({ userId, questionId, source: "saved" }).onConflictDoNothing();
 }
 
+type DailyQuestion = (PracticeQuestion & { subject: { bn: string; en: string } | null }) | null;
+
 /** Today's question: one practisable single-answer MCQ, the same for everyone all day. */
-export async function questionOfTheDay(): Promise<(PracticeQuestion & { subject: { bn: string; en: string } | null }) | null> {
+export function questionOfTheDay(): Promise<DailyQuestion> {
+  // Keyed by the Dhaka date: read once a day for all visitors instead of on every Study visit.
+  return sharedDaily(dhakaDay(Date.now()));
+}
+const sharedDaily = shared("study:daily", [SHARED.syllabus], 86_400, (day: string) => questionOfTheDayNow(day));
+
+async function questionOfTheDayNow(day: string): Promise<DailyQuestion> {
+  void day; // the cache key; dailyIndex picks by today's date too
   const pool = await db
     .select({ id: questions.id })
     .from(questions)
