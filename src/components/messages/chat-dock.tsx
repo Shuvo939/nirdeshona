@@ -33,7 +33,7 @@ const SupportChat = dynamic(() => import("@/components/help/support-chat").then(
  *    (only id, name and picture are kept in this browser, never message text).
  * /messages stays as the full page (and the target of push notifications); there the popup steps aside.
  * Sathi is one more chat here (id "sathi"): a window or the phone sheet, a bubble when minimised, one of
- * the faces in the group bubble. Only the help centre and the docs keep Sathi's own dock (SathiDock).
+ * the faces in the group bubble. The same on every page (the help centre and the docs too).
  * Data comes from /api/messages (list) and /api/messages/<id>?full=1 (one conversation).
  */
 
@@ -41,7 +41,7 @@ type L = Dict["messages"];
 type A = Dict["help"]["agent"];
 /** Sathi's place in the dock: a chat like any other, without a server thread. */
 export const SATHI = "sathi";
-const SATHI_HIDDEN = "nd.sathi.hidden"; // closed by the reader for this tab (shared with SathiDock)
+const SATHI_HIDDEN = "nd.sathi.hidden"; // closed by the reader for this tab
 type Win = { id: string; min: boolean; name?: string; image?: string | null; unread?: number; preview?: string; nudge?: number };
 type Ctx = { openList: () => void; toggleList: () => void; openChat: (id: string) => void; listOpen: boolean; onPage: boolean };
 
@@ -71,10 +71,10 @@ export function ChatDock({ locale, L, agent, children }: { locale: Locale; L: L;
   const router = useRouter();
   const pathname = usePathname() ?? "";
   const onPage = pathname.startsWith(`/${locale}/messages`);
-  // The help centre is its own space with its own support agent: no chat bubbles or popups there.
-  // A running exam is also quiet: no bubbles over its bottom bar (the exam's own palette and submit).
+  // One chat system on every page, the help centre and the docs included. Only a running exam is
+  // quiet: no bubbles over its bottom bar (the exam's own palette and submit).
   const inExam = /\/exams\/attempt\/|\/learn\/[^/]+\/quiz\//.test(pathname);
-  const quiet = pathname.startsWith(`/${locale}/help`) || pathname.startsWith(`/${locale}/docs`) || inExam;
+  const quiet = inExam;
   const wide = useWide();
   const [listOpen, setListOpen] = useState(false);
   const [items, setItems] = useState<ChatItem[] | null>(null);
@@ -137,7 +137,8 @@ export function ChatDock({ locale, L, agent, children }: { locale: Locale; L: L;
   // Sathi: a question to send once (openSathi("…")). `ask.n` changes only for a new question, so
   // minimising and opening again never sends anything by itself.
   const [ask, setAsk] = useState<{ q?: string; n: number }>({ n: 0 });
-  const sathiHere = !quiet && !onPage && !/\/admin(\/|$)|\/embed\//.test(pathname);
+  // Sathi opens here everywhere, the full messages page included (as a popup over it).
+  const sathiHere = !quiet && !/\/admin(\/|$)|\/embed\//.test(pathname);
   const goTo = useRef<string | null>(null); // a link tapped inside Sathi on a phone: followed once the sheet closed
   useEffect(() => {
     if (ask.q) queueMicrotask(() => setAsk((a) => ({ n: a.n })));
@@ -234,7 +235,7 @@ export function ChatDock({ locale, L, agent, children }: { locale: Locale; L: L;
 
   /** Show a conversation: a docked window on computers, the sheet on phones. */
   const openChat = (id: string, fromHead = false) => {
-    if (onPage) return router.push(`/${locale}/messages/${id}`);
+    if (onPage && id !== SATHI) return router.push(`/${locale}/messages/${id}`);
     if (id !== SATHI && (!threads[id] || fromHead)) void loadThread(id);
     if (wide) {
       setListOpen(false);
@@ -282,7 +283,7 @@ export function ChatDock({ locale, L, agent, children }: { locale: Locale; L: L;
   };
 
   // Open Sathi from anywhere (chat list, a button): a chat like the others. In the help centre and the
-  // docs and on the full /messages page, SathiDock answers instead.
+  // (help centre, docs and the full messages page included).
   const openRef = useRef(openChat);
   const listRef = useRef(listOpen);
   useEffect(() => {
@@ -291,10 +292,7 @@ export function ChatDock({ locale, L, agent, children }: { locale: Locale; L: L;
   });
   useEffect(() => {
     const on = (e: Event) => {
-      if (!sathiHere) {
-        // The full messages page and the help centre/docs: SathiDock shows the popup there.
-        return;
-      }
+      if (!sathiHere) return;
       const q = (e as CustomEvent<{ question?: string }>).detail?.question;
       if (q) setAsk((a) => ({ q, n: a.n + 1 }));
       try {
@@ -356,13 +354,16 @@ export function ChatDock({ locale, L, agent, children }: { locale: Locale; L: L;
     <ThreadSlot key={id} th={threads[id]} id={id} locale={locale} L={L} variant={variant} onChanged={() => refreshAll(id)} {...extra} />
   );
   const iconBtn = "grid size-9 shrink-0 place-items-center rounded-full text-muted-foreground transition hover:bg-muted hover:text-foreground";
-  const openWins = wide ? wins.filter((w) => !w.min) : [];
-  const heads = wins.filter((w) => w.min);
-  const sheetUp = listOpen && !wide;
+  // The full messages page lists every chat itself: only Sathi floats over it.
+  const shown = onPage ? wins.filter((w) => w.id === SATHI) : wins;
+  const openWins = wide ? shown.filter((w) => !w.min) : [];
+  const heads = shown.filter((w) => w.min);
+  // On the full messages page the sheet only ever holds Sathi (the page itself is the list).
+  const sheetUp = listOpen && !wide && (!onPage || sheetChat === SATHI);
   // Sathi's bubble stacks above the chat heads instead of on top of them (SathiDock reads this).
   const [headMoved, setHeadMoved] = useState(false);
   // One spot on screen whatever the number (one bubble, or the group); a dragged single bubble frees the corner.
-  const headsOnScreen = user && !onPage && !quiet && !sheetUp && heads.length > 0 && !headMoved ? 1 : 0;
+  const headsOnScreen = !quiet && !sheetUp && heads.length > 0 && !headMoved ? 1 : 0;
   useEffect(() => {
     document.documentElement.dataset.heads = String(headsOnScreen);
     window.dispatchEvent(new CustomEvent("nd:heads", { detail: headsOnScreen }));
@@ -371,7 +372,7 @@ export function ChatDock({ locale, L, agent, children }: { locale: Locale; L: L;
   return (
     <ChatCtx.Provider value={ctx}>
       {children}
-      {(user || wins.length > 0) && !onPage && !quiet && (
+      {(user || shown.length > 0) && !quiet && (!onPage || shown.length > 0) && (
         <>
           {/* Computers: the list under the header icon */}
           {listOpen && wide && (

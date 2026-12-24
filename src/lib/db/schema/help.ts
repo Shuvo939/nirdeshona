@@ -1,4 +1,4 @@
-import { boolean, index, integer, pgTable, text, timestamp, uniqueIndex, uuid } from "drizzle-orm/pg-core";
+import { boolean, index, integer, jsonb, pgTable, text, timestamp, uniqueIndex, uuid } from "drizzle-orm/pg-core";
 
 import { users } from "./auth";
 
@@ -92,4 +92,32 @@ export const helpSearches = pgTable(
     createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
   },
   (t) => [index().on(t.createdAt), index().on(t.results, t.createdAt)],
+);
+
+/*
+ * Sathi's learned answers: questions its knowledge and the help articles didn't answer. The first
+ * time, an AI model writes a few versions of the answer; after that the same (or a close) question
+ * is answered from here, rotating the versions, with no AI call. Editors can correct, add, hide or
+ * delete them in Admin → Sathi answers; a hand-written or edited entry is source "admin".
+ */
+export const sathiAnswers = pgTable(
+  "sathi_answers",
+  {
+    id: uuid().primaryKey().defaultRandom(),
+    locale: text().notNull(), // bn | en
+    question: text().notNull(), // as asked (personal details removed)
+    norm: text().notNull(), // normalised question, for exact matches
+    keywords: text().array().notNull().default([]), // extra words that should find it
+    answers: jsonb().$type<string[]>().notNull(), // versions of the answer (Markdown), shown in turn
+    kind: text().notNull().default("help"), // help (about Nirdeshona) | study (general knowledge)
+    source: text().notNull().default("ai"), // ai | admin
+    status: text().notNull().default("live"), // live | hidden
+    provider: text(),
+    model: text(),
+    uses: integer().notNull().default(0),
+    editedBy: text().references(() => users.id, { onDelete: "set null" }),
+    createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [uniqueIndex().on(t.locale, t.norm), index().on(t.status, t.updatedAt)],
 );

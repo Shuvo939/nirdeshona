@@ -6,7 +6,7 @@ import { useEffect, useState, type MouseEvent } from "react";
 
 import { HELP_TAB_EVENT, openHelpTab } from "./help-tabs";
 
-import { openSathi } from "@/components/help/sathi-dock";
+import { openSathi } from "@/components/help/open-sathi";
 import Link from "@/components/ui/link";
 import { cn } from "@/lib/utils";
 

@@ -1,5 +1,6 @@
 import {
   Activity,
+  Bot,
   BellRing,
   Briefcase,
   Vote,
@@ -134,6 +135,7 @@ export const ADMIN_GROUPS: AdminGroup[] = [
     title: "Moderation & support",
     links: [
       { href: "/inbox", label: "Inbox", icon: Inbox, need: "editor", keywords: "contact messages" },
+      { href: "/sathi", label: "Sathi answers", icon: Bot, need: "editor", keywords: "assistant chatbot ai learned answers unanswered questions knowledge" },
       { href: "/reports", label: "Reports", icon: Flag, need: "editor", keywords: "flags abuse" },
       { href: "/comments", label: "Comments", icon: MessageSquare, need: "editor" },
       { href: "/moderation", label: "Content filter", icon: ShieldCheck, need: "editor", keywords: "words spam" },
