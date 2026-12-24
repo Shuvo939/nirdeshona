@@ -16,6 +16,7 @@ import { addLessonNote, editLessonNote, removeLessonNote } from "@/app/actions/c
 import { formatDate, formatNumber, type Locale } from "@/lib/i18n/config";
 import type { Dict } from "@/lib/i18n/dict";
 import { cn } from "@/lib/utils";
+import { VoiceButton } from "@/components/ui/voice-button";
 
 type Color = "yellow" | "green" | "blue" | "red";
 const COLORS: Color[] = ["yellow", "green", "blue", "red"];
@@ -442,7 +443,8 @@ export function NotesBrowser({
         <div className="flex gap-2">
           <label className="relative min-w-0 flex-1">
             <Search className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
-            <input value={q} onChange={(e) => setQ(e.target.value)} placeholder={labels.search} className={cn(field, "w-full pl-10 text-[15px]")} />
+            <input value={q} onChange={(e) => setQ(e.target.value)} placeholder={labels.search} className={cn(field, "pr-11 w-full pl-10 text-[15px]")} />
+            <VoiceButton onText={setQ} className="absolute right-0.5 top-1/2 -translate-y-1/2" />
           </label>
         </div>
         <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">

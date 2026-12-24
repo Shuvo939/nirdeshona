@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { TutorIcon } from "@/components/icons/nd-icons";
 import { ArrowRight, BookOpen, ClipboardCheck, FileText, FolderOpen, GraduationCap, LifeBuoy, Megaphone, MessageCircleQuestion, MessageSquareText, NotebookPen, Search, Sparkles, UserRound, UsersRound } from "lucide-react";
+import { SathiLink } from "@/components/dashboard/sathi-link";
 import Link from "@/components/ui/link";
 import { tintOf } from "@/lib/content/tint";
 import { notFound } from "next/navigation";
@@ -12,6 +13,7 @@ import { formatNumber, isLocale } from "@/lib/i18n/config";
 import { getDict } from "@/lib/i18n/dict";
 import { search, SEARCH_KINDS, type SearchKind } from "@/lib/search";
 import { cn, href } from "@/lib/utils";
+import { VoiceButton } from "@/components/ui/voice-button";
 
 export async function generateMetadata({ params, searchParams }: PageProps<"/[lang]/search">): Promise<Metadata> {
   const { lang } = await params;
@@ -57,6 +59,7 @@ export default async function SearchPage({ params, searchParams }: PageProps<"/[
         <form action={href(lang, "/search")} method="get" className="mt-6 flex items-center gap-2 search-field p-1.5 pl-5">
           <Search className="size-5 shrink-0 text-primary" />
           <input name="q" defaultValue={q} placeholder={t.ui.searchPlaceholder} aria-label={t.ui.search} className="h-11 min-w-0 flex-1 bg-transparent outline-none" enterKeyHint="search" />
+          <VoiceButton />
           <button type="submit" className="rounded-full bg-primary px-5 py-2.5 font-semibold text-primary-foreground">
             {t.ui.search}
           </button>
@@ -106,9 +109,9 @@ export default async function SearchPage({ params, searchParams }: PageProps<"/[
                 ))}
               </ul>
             )}
-            <Link href={href(lang, `/help/ask?q=${encodeURIComponent(q)}`)} className="mt-4 inline-flex items-center gap-2 rounded-full bg-card px-4 py-2.5 text-sm font-semibold shadow-soft hover:bg-muted" data-ask>
+            <SathiLink question={q} className="mt-4 inline-flex items-center gap-2 rounded-full bg-card px-4 py-2.5 text-sm font-semibold shadow-soft hover:bg-muted">
               <Sparkles className="size-4" /> {t.ui.searchAsk}
-            </Link>
+            </SathiLink>
           </>
         ) : (
           <div className="flex flex-wrap gap-2">

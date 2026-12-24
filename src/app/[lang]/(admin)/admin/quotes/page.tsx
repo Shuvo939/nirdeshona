@@ -10,6 +10,7 @@ import { db } from "@/lib/db";
 import { quotes } from "@/lib/db/schema";
 import { eq } from "drizzle-orm";
 import { isLocale } from "@/lib/i18n/config";
+import { VoiceButton } from "@/components/ui/voice-button";
 
 export const metadata = { title: "Quotes" };
 
@@ -35,7 +36,8 @@ export default async function QuotesAdmin({ params, searchParams }: PageProps<"/
         <h2 className="mb-3 font-semibold">{editing ? "Edit quote" : "Add a quote"}</h2>
         <QuoteForm key={editing?.id ?? "new"} categories={cats} quote={editing} base={base} />
       </Card>
-      <form method="get" className="mb-4 flex gap-2"><input name="q" defaultValue={q} placeholder="Search text or author" className={input} /><button className={btnGhost}>Search</button></form>
+      <form method="get" className="mb-4 flex gap-2"><input name="q" defaultValue={q} placeholder="Search text or author" className={input} />
+      <VoiceButton /><button className={btnGhost}>Search</button></form>
       {rows.length === 0 ? <Empty>No quotes yet.</Empty> : (
         <ul className="grid gap-3 md:grid-cols-2">
           {rows.map((r) => (

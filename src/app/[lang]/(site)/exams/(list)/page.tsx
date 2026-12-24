@@ -14,6 +14,7 @@ import { formatNumber, isLocale, type Locale } from "@/lib/i18n/config";
 import { getDict } from "@/lib/i18n/dict";
 import { GROUP_LEVELS, groupRank, subjectForGroup } from "@/lib/syllabus/groups";
 import { cn, href } from "@/lib/utils";
+import { VoiceButton } from "@/components/ui/voice-button";
 
 export async function generateMetadata({ params }: PageProps<"/[lang]/exams">): Promise<Metadata> {
   const { lang } = await params;
@@ -125,6 +126,7 @@ export default async function ExamsPage({ params, searchParams }: PageProps<"/[l
           {activeGroup && <input type="hidden" name="group" value={activeGroup} />}
           <Search className="size-4 shrink-0 text-muted-foreground" aria-hidden />
           <input name="q" defaultValue={q} placeholder={t.exams.searchExams} aria-label={t.exams.searchExams} className="h-full min-w-0 flex-1 bg-transparent text-[15px] outline-none" />
+          <VoiceButton />
           <button className="h-9 shrink-0 rounded-full bg-primary px-4 text-sm font-semibold text-primary-foreground">{B.search}</button>
         </form>
       </PageHero>

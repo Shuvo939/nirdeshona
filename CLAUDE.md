@@ -51,7 +51,7 @@ email via **Resend** (one provider; a second, e.g. AWS SES, can be added later) 
   Signed-in people see the app icon (`/apple-icon.png`) instead of the wordmark in every header and menu (`SiteLogo`, CSS on `html[data-account]`).
 
 ## Admin
-- Pages in `src/app/[lang]/(admin)/admin/*` (English UI, own shell: console header, a second row with breadcrumb + waiting-work chips (`adminTodo()`),
+- Pages in `src/app/[lang]/(admin)/admin/*` (English UI, own shell: one console header (dashboard-style; waiting work is on the admin dashboard),
   its own account menu (`admin-user-menu.tsx`), grouped sidebar, footer — not the public header/footer;
   add a page to `components/admin/admin-sections.ts` so it appears in the sidebar, drawer and Ctrl+K); mutations in `src/app/actions/*.ts` guarded by `actionUser(minRole)`,
   reads in `src/lib/admin/queries.ts`. Areas: teacher → questions (incl. CSV import, bulk)/exams/review/courses; editor → + articles/categories/documents/quotes/inbox/comments;

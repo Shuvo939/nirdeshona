@@ -58,7 +58,7 @@ export function CreateMenu({ label, items: all, membersOnly = false }: { label: 
         <Plus className={HEADER_ICON} strokeWidth={2.4} />
       </button>
       {open && (
-        <div role="menu" className="animate-fade-in fixed inset-x-3 top-[4.25rem] z-50 sm:absolute sm:inset-x-auto sm:right-0 sm:top-12 sm:w-80 rounded-2xl border border-border bg-card p-2 shadow-hover">
+        <div role="menu" className="animate-fade-in fixed inset-x-3 top-[4.25rem] z-50 sm:absolute sm:inset-x-auto sm:right-0 sm:top-full sm:mt-4 sm:w-80 lg:mt-5 rounded-2xl border border-border bg-card p-2 shadow-hover">
           <p className="px-2.5 pb-1 pt-1.5 text-sm font-bold">{label}</p>
           {items.map((it) => {
             const Ico = ICON[it.kind];

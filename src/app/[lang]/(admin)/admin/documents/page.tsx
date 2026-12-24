@@ -6,6 +6,7 @@ import { pageOf, qs, sp } from "@/lib/admin/params";
 import { listDocumentsAdmin } from "@/lib/admin/queries";
 import { requireRole } from "@/lib/auth/session";
 import { formatDate, isLocale } from "@/lib/i18n/config";
+import { VoiceButton } from "@/components/ui/voice-button";
 
 export const metadata = { title: "Documents" };
 
@@ -21,7 +22,8 @@ export default async function DocumentsAdmin({ params, searchParams }: PageProps
   return (
     <>
       <AdminHeader title="Documents" text="Forms, templates and papers for /documents." action={<Link className={btnPrimary} href={`${base}/new`}>+ New document</Link>} />
-      <form method="get" className="mb-4 flex gap-2"><input name="q" defaultValue={q} placeholder="Search" className={input} /><button className={btnGhost}>Search</button></form>
+      <form method="get" className="mb-4 flex gap-2"><input name="q" defaultValue={q} placeholder="Search" className={input} />
+      <VoiceButton /><button className={btnGhost}>Search</button></form>
       {rows.length === 0 ? <Empty>No documents yet.</Empty> : (
         <Table head={["Title", "Category", "File", "Status", "Downloads", "Updated"]}>
           {rows.map(({ doc, categoryName }) => (

@@ -10,6 +10,7 @@ import { Overlay } from "@/components/ui/sheet";
 import { formatDate, formatNumber, type Locale } from "@/lib/i18n/config";
 import type { Dict } from "@/lib/i18n/dict";
 import { cn, href } from "@/lib/utils";
+import { VoiceButton } from "@/components/ui/voice-button";
 
 export type ResultItem = {
   id: string;
@@ -152,7 +153,8 @@ export function ResultsList({ items: initial, locale, labels: T }: { items: Resu
         <div className="flex min-w-0 flex-1 gap-2">
           <label className="relative min-w-0 flex-1">
             <Search className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
-            <input value={q} onChange={(e) => setQ(e.target.value)} placeholder={T.search} className="h-10 w-full rounded-full bg-muted pl-10 pr-3 text-[15px] outline-none focus:ring-2 focus:ring-foreground/15" />
+            <input value={q} onChange={(e) => setQ(e.target.value)} placeholder={T.search} className="h-10 w-full rounded-full bg-muted pl-10 pr-11 text-[15px] outline-none focus:ring-2 focus:ring-foreground/15" />
+            <VoiceButton onText={setQ} className="absolute right-0.5 top-1/2 -translate-y-1/2" />
           </label>
           <select value={sort} onChange={(e) => setSort(e.target.value as Sort)} aria-label={T.sortNew} className="h-10 w-32 shrink-0 rounded-full bg-muted px-3 text-sm sm:w-40">
             <option value="new">{T.sortNew}</option>

@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowUp, ChevronRight, LifeBuoy, Loader2, LogIn, Maximize2, Minus, RotateCcw, Send, X } from "lucide-react";
+import { ArrowUp, ChevronRight, LifeBuoy, Loader2, LogIn, Minus, RotateCcw, Send, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import ReactMarkdown from "react-markdown";
 
@@ -148,9 +148,6 @@ export function SupportChat({
         )}
         {variant === "popup" && (
           <>
-            <Link href={`/${locale}/help/ask`} onClick={onMinimize} title={L.fullPage} aria-label={L.fullPage} className="hidden size-9 place-items-center rounded-full text-muted-foreground hover:bg-muted hover:text-foreground sm:grid">
-              <Maximize2 className="size-[17px]" />
-            </Link>
             {onMinimize && (
               <button type="button" onClick={onMinimize} title={L.minimize} aria-label={L.minimize} className="grid size-9 place-items-center rounded-full text-muted-foreground hover:bg-muted hover:text-foreground">
                 <Minus className="size-[18px]" />
@@ -192,7 +189,7 @@ export function SupportChat({
                   </ul>
                 )}
                 {m.login && !user && (
-                  <Link href={`/${locale}/login?next=${encodeURIComponent(`/${locale}/help/ask`)}`} className="mt-2 inline-flex items-center gap-1.5 rounded-full bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground">
+                  <Link href={`/${locale}/login?next=${encodeURIComponent(`/${locale}/help?sathi=1`)}`} className="mt-2 inline-flex items-center gap-1.5 rounded-full bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground">
                     <LogIn className="size-4" /> {L.login}
                   </Link>
                 )}

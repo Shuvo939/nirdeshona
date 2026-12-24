@@ -11,6 +11,7 @@ import {
 } from "lucide-react";
 import { notFound } from "next/navigation";
 
+import { SathiLink } from "@/components/dashboard/sathi-link";
 import { TeamOnly } from "@/components/docs/docs-nav";
 import { DocsSearch } from "@/components/docs/docs-search";
 import { popularDocs } from "@/components/docs/docs-shell";
@@ -135,27 +136,38 @@ export default async function DocsHome({ params }: PageProps<"/[lang]/docs">) {
         />
       </PageHero>
 
-      <div className="mx-auto flex max-w-5xl flex-col gap-10 px-4 pb-12 pt-2">
+      <div className="mx-auto flex max-w-5xl flex-col gap-6 px-4 pb-12 pt-2 sm:gap-10">
+        {/* Sathi first: the quickest answer, opened as a chat popup right here. */}
+        <SathiLink className="flex w-full items-center gap-3 rounded-3xl bg-card p-4 text-left shadow-soft transition hover:shadow-hover sm:p-5">
+          <span aria-hidden className="relative grid size-11 shrink-0 place-items-center rounded-full bg-primary text-primary-foreground">
+            <MessageCircle className="size-5" />
+            <span className="absolute bottom-0 right-0 size-3 rounded-full border-2 border-card bg-success" />
+          </span>
+          <span className="min-w-0 flex-1">
+            <span className="block font-bold leading-tight">{t.help.agent.askCta}</span>
+            <span className="mt-0.5 block text-sm text-muted-foreground">{t.help.agent.askText}</span>
+          </span>
+          <ArrowRight className="size-4 shrink-0 text-muted-foreground" />
+        </SathiLink>
+
         {start.length > 0 && (
           <section>
             <h2 className="mb-3 flex items-center gap-2 px-1 text-lg font-bold">
               <Sparkles className="size-5 text-accent" /> {D.start}
             </h2>
-            <ol className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+            <ol className="flex flex-col gap-2 sm:grid sm:grid-cols-2 sm:gap-3 lg:grid-cols-4">
               {start.map((p, i) => (
                 <li key={p.slug}>
                   <Link
                     href={docHref(lang, p)}
-                    className="group flex h-full flex-col rounded-3xl bg-card p-4 shadow-soft transition hover:-translate-y-0.5 hover:shadow-hover"
+                    className="group flex h-full items-start gap-3 rounded-3xl bg-card p-4 shadow-soft transition hover:-translate-y-0.5 hover:shadow-hover sm:flex-col sm:gap-0"
                   >
-                    <span className="grid size-8 place-items-center rounded-full bg-primary text-sm font-bold text-primary-foreground">
+                    <span className="grid size-8 shrink-0 place-items-center rounded-full bg-primary text-sm font-bold text-primary-foreground">
                       {formatNumber(i + 1, lang)}
                     </span>
-                    <span className="mt-3 font-semibold leading-snug">
-                      {p.title}
-                    </span>
-                    <span className="mt-1 line-clamp-2 text-sm text-muted-foreground">
-                      {p.description}
+                    <span className="min-w-0">
+                      <span className="block font-semibold leading-snug sm:mt-3">{p.title}</span>
+                      <span className="mt-1 line-clamp-2 block text-sm text-muted-foreground">{p.description}</span>
                     </span>
                   </Link>
                 </li>
@@ -212,7 +224,7 @@ export default async function DocsHome({ params }: PageProps<"/[lang]/docs">) {
               ))}
             </ul>
           </section>
-          <div className="flex flex-col gap-4">
+          <div className="hidden flex-col gap-4 lg:flex">
             <section className="rounded-3xl bg-card p-5 shadow-soft">
               <h2 className="mb-3 flex items-center gap-2 font-bold">
                 <Keyboard className="size-4" /> {D.shortcuts}
@@ -234,18 +246,6 @@ export default async function DocsHome({ params }: PageProps<"/[lang]/docs">) {
                 </dd>
               </dl>
             </section>
-            <Link
-              href={href(lang, "/help/ask")}
-              className="flex items-start gap-3 rounded-3xl bg-primary p-5 text-primary-foreground shadow-soft transition hover:opacity-95"
-            >
-              <MessageCircle className="mt-0.5 size-5 shrink-0" />
-              <span>
-                <span className="block font-bold">{t.help.agent.askCta}</span>
-                <span className="mt-0.5 block text-sm opacity-80">
-                  {t.help.agent.askText}
-                </span>
-              </span>
-            </Link>
           </div>
         </div>
       </div>

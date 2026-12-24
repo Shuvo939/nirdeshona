@@ -194,7 +194,7 @@ export function DashboardMobileBar({ base, lang, labels, groups: G, allLabel }: 
       </button>
 
       <Overlay open={open} onClose={() => setOpen(false)} side="full" title={G.sections} hideFrom="lg" bodyClassName="bg-(--canvas)">
-        <div className="mx-auto flex max-w-xl flex-col gap-5 px-3 pb-10 pt-3">
+        <div className="mx-auto flex max-w-xl flex-col gap-3 px-3 pb-10 pt-3">
           {/* Who you are: the profile card (profile + overview), like the top of Facebook's menu. */}
           {me && (
             <section className="rounded-2xl bg-card p-2 shadow-soft">
@@ -221,11 +221,12 @@ export function DashboardMobileBar({ base, lang, labels, groups: G, allLabel }: 
             </section>
           )}
 
-          {/* Every other group: a title and Facebook-style tiles (each its own small card). The bin is in the last list. */}
+          {/* Like the main menu: each group one card, a small title, then its pages as two columns of
+              icon tiles (no card per tile). The bin is in the last list. */}
           {groups.slice(1).filter((g) => !g.items.every((i) => i.href.endsWith("/trash"))).map((g, gi) => (
-            <section key={gi}>
-              {g.title && <h3 className="mb-2 px-1 text-[15px] font-bold">{g.title}</h3>}
-              <div className="grid grid-cols-2 gap-2">
+            <section key={gi} className="rounded-2xl bg-card p-2 shadow-soft">
+              {g.title && <p className="mb-1 mt-1 px-2.5 text-[11px] font-bold uppercase tracking-[0.18em] text-muted-foreground">{g.title}</p>}
+              <div className="grid grid-cols-2 gap-1">
                 {g.items.map((i) => {
                   const on = i === active;
                   const tint = TINTS[n++ % TINTS.length];
@@ -235,7 +236,7 @@ export function DashboardMobileBar({ base, lang, labels, groups: G, allLabel }: 
                       href={i.href}
                       onClick={() => setOpen(false)}
                       aria-current={on ? "page" : undefined}
-                      className={cn("flex items-center gap-2.5 rounded-2xl p-2.5 text-[14px] font-semibold leading-snug transition active:scale-[0.98]", on ? "bg-foreground/[0.07] dark:bg-foreground/10" : "bg-card shadow-soft")}
+                      className={cn("flex items-center gap-2.5 rounded-xl px-2.5 py-2.5 text-[14px] font-semibold leading-snug transition", on ? "bg-foreground/[0.07]" : "hover:bg-foreground/[0.05]")}
                     >
                       <span className={cn("grid size-9 shrink-0 place-items-center rounded-xl", tint)}>
                         <i.icon className="size-[18px]" />

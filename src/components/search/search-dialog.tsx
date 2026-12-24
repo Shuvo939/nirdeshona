@@ -8,6 +8,7 @@ import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "reac
 import { createPortal } from "react-dom";
 
 import { cn, href } from "@/lib/utils";
+import { VoiceButton } from "@/components/ui/voice-button";
 
 type Hit = {
   kind: "article" | "exam" | "document" | "category" | "course" | "question" | "post" | "group" | "tutor" | "tuition" | "circular" | "person" | "guide" | "help";
@@ -260,6 +261,7 @@ export function SearchDialog({ locale, labels, quick = [] }: { locale: string; l
               aria-label={labels.search}
               className="h-16 min-w-0 flex-1 appearance-none border-0 bg-transparent text-base shadow-none outline-none ring-0 placeholder:text-muted-foreground focus:outline-none focus:ring-0 [&::-webkit-search-cancel-button]:hidden"
             />
+            <VoiceButton onText={setQ} />
             {q && (
               <button type="button" onClick={() => (setQ(""), setHits(null), input.current?.focus())} aria-label={labels.clear} className="rounded-lg p-1.5 text-muted-foreground hover:bg-muted hover:text-foreground">
                 <X className="size-4" />

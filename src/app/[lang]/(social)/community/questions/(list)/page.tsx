@@ -16,6 +16,7 @@ import { listQuestions, type QuestionSort } from "@/lib/forum";
 import { isLocale } from "@/lib/i18n/config";
 import { getDict } from "@/lib/i18n/dict";
 import { cn, href } from "@/lib/utils";
+import { VoiceButton } from "@/components/ui/voice-button";
 
 const SORTS: QuestionSort[] = ["active", "new", "top", "unanswered", "solved"];
 const PAGE = 20;
@@ -62,6 +63,7 @@ export default async function QuestionsPage({ params, searchParams }: PageProps<
               <label className="flex h-10 min-w-0 flex-1 items-center gap-2 rounded-full bg-muted px-4 focus-within:ring-2 focus-within:ring-foreground/20">
                 <Search className="size-4 shrink-0 text-muted-foreground" />
                 <input name="q" placeholder={L.search} className="min-w-0 flex-1 bg-transparent text-[15px] outline-none" />
+                <VoiceButton />
               </label>
               <Link href={`${base0}?sort=unanswered`} className="inline-flex h-10 shrink-0 items-center rounded-full bg-muted px-4 text-sm font-semibold hover:bg-foreground/10">
                 {L.sorts.unanswered}
@@ -105,6 +107,7 @@ export default async function QuestionsPage({ params, searchParams }: PageProps<
             <label className="flex h-11 min-w-0 flex-1 items-center gap-2 rounded-full bg-muted px-4 focus-within:ring-2 focus-within:ring-foreground/20">
               <Search className="size-4 shrink-0 text-muted-foreground" />
               <input name="q" defaultValue={q ?? ""} placeholder={L.search} className="min-w-0 flex-1 bg-transparent text-[15px] outline-none" />
+              <VoiceButton />
             </label>
             <button className="h-11 shrink-0 rounded-full border border-border px-4 text-sm font-semibold transition hover:bg-foreground/[0.05]">{L.searchBtn}</button>
           </form>

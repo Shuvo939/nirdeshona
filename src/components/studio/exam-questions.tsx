@@ -10,6 +10,7 @@ import { formatNumber, type Locale } from "@/lib/i18n/config";
 import { cn } from "@/lib/utils";
 
 import { field, studioError, type StudioEd } from "./exam-editor";
+import { VoiceButton } from "@/components/ui/voice-button";
 
 type Item = { questionId: string; type: string; stem: string; marks: number; marksOverride: number | null };
 type Hit = Awaited<ReturnType<typeof studioSearchQuestions>>[number];
@@ -141,6 +142,7 @@ export function StudioExamQuestions({ L, locale, examId, initial, locked, subjec
             }}
           >
             <input value={q} onChange={(e) => setQ(e.target.value)} placeholder={L.search} className={field} />
+            <VoiceButton onText={setQ} className="size-12 bg-card shadow-soft" />
             <button aria-label={L.search} className="grid size-12 shrink-0 place-items-center rounded-full bg-primary text-primary-foreground">
               <Search className="size-5" />
             </button>

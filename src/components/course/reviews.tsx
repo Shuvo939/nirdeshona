@@ -16,6 +16,7 @@ import type { Dict } from "@/lib/i18n/dict";
 import { profileHref } from "@/lib/profile/link";
 import { cn } from "@/lib/utils";
 import { TextHint } from "@/components/moderation/text-hint";
+import { VoiceButton } from "@/components/ui/voice-button";
 
 export type ReviewView = {
   userId: string;
@@ -144,7 +145,8 @@ export function CourseReviews({
         <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:items-center">
           <label className="relative col-span-2 sm:min-w-52 sm:flex-1">
             <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
-            <input value={q} onChange={(e) => setQ(e.target.value)} placeholder={L.search} className="h-10 w-full rounded-xl border border-border bg-card pl-9 pr-3 text-sm" />
+            <input value={q} onChange={(e) => setQ(e.target.value)} placeholder={L.search} className="h-10 w-full rounded-xl border border-border bg-card pl-9 pr-11 text-sm" />
+            <VoiceButton onText={setQ} className="absolute right-0.5 top-1/2 -translate-y-1/2" />
           </label>
           <select value={sort} onChange={(e) => setSort(e.target.value as Sort)} className="h-10 rounded-xl border border-border bg-card px-3 text-sm">
             {(Object.keys(L.sort) as Sort[]).map((k) => (

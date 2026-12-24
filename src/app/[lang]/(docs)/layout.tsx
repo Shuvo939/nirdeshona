@@ -16,7 +16,7 @@ export default async function DocsLayout({
   return (
     <>
       <DocsHeader locale={locale} />
-      <div className="mx-auto flex w-full max-w-[90rem] flex-1 gap-6 px-4 xl:gap-10">
+      <div className="mx-auto flex w-full max-w-[90rem] flex-1 gap-6 lg:px-4 xl:gap-10">
         <DocsSidebar
           nav={navFor(locale)}
           labels={{
@@ -26,7 +26,7 @@ export default async function DocsLayout({
             title: D.title,
           }}
         />
-        <main id="main" className="min-w-0 flex-1">
+        <main id="main" className="nd-phone-edge min-w-0 flex-1">
           {children}
         </main>
       </div>

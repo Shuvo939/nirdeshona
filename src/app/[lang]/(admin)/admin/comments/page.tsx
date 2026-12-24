@@ -8,6 +8,7 @@ import { listCommentsAdmin } from "@/lib/admin/queries";
 import { requireRole } from "@/lib/auth/session";
 import { isLocale } from "@/lib/i18n/config";
 import { cn } from "@/lib/utils";
+import { VoiceButton } from "@/components/ui/voice-button";
 
 export const metadata = { title: "Comments" };
 
@@ -36,6 +37,7 @@ export default async function CommentsAdmin({ params, searchParams }: PageProps<
         <form method="get" className="ml-auto flex gap-2">
           <input type="hidden" name="status" value={status} />
           <input name="q" defaultValue={q} placeholder="Search text" className={cn(input, "w-48")} />
+          <VoiceButton />
           <button className={btnGhost}>Search</button>
         </form>
       </div>

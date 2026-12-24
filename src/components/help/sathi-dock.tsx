@@ -51,8 +51,9 @@ export function SathiDock({ locale, labels: L }: { locale: Locale; labels: A }) 
   const mode: string = "help";
   const home = mode === "everywhere";
   // Elsewhere Sathi is a chat in the chat dock (components/messages/chat-dock.tsx).
-  const inHelp = pathname.startsWith(`/${locale}/help`) || pathname.startsWith(`/${locale}/docs`);
-  const off = !inHelp || pathname.startsWith(`/${locale}/help/ask`) || /\/exams\/attempt\/|\/learn\/[^/]+\/quiz\/|\/admin(\/|$)|\/embed\//.test(pathname);
+  // The help centre, the docs and the full messages page (where the chat dock is off).
+  const inHelp = pathname.startsWith(`/${locale}/help`) || pathname.startsWith(`/${locale}/docs`) || pathname.startsWith(`/${locale}/messages`);
+  const off = !inHelp || /\/exams\/attempt\/|\/learn\/[^/]+\/quiz\/|\/admin(\/|$)|\/embed\//.test(pathname);
   const [open, setOpen] = useState(false);
   // A question to send once (from openSathi("…")); `ask` changes only for a new one, so minimising and
   // opening again never sends anything by itself.

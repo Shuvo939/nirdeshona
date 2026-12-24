@@ -12,6 +12,7 @@ import { dhakaToday, VIEWS, type View } from "@/lib/circulars/rules";
 import { formatNumber, isLocale } from "@/lib/i18n/config";
 import { getDict } from "@/lib/i18n/dict";
 import { cn, href } from "@/lib/utils";
+import { VoiceButton } from "@/components/ui/voice-button";
 
 const PER_PAGE = 20;
 const one = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v)?.trim() || null;
@@ -58,7 +59,8 @@ export default async function CircularsPage({ params, searchParams }: PageProps<
           <label className="relative flex-1">
             <span className="sr-only">{L.search}</span>
             <Search className="pointer-events-none absolute left-4 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
-            <input name="q" defaultValue={q ?? ""} maxLength={60} placeholder={L.search} className="h-12 w-full rounded-full bg-card pl-11 pr-4 text-sm shadow-soft outline-none focus:ring-2 focus:ring-foreground/25" />
+            <input name="q" defaultValue={q ?? ""} maxLength={60} placeholder={L.search} className="h-12 w-full rounded-full bg-card pl-11 pr-12 text-sm shadow-soft outline-none focus:ring-2 focus:ring-foreground/25" />
+            <VoiceButton className="absolute right-1.5 top-1/2 -translate-y-1/2" />
           </label>
         </form>
 

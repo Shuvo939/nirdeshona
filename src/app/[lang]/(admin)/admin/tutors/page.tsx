@@ -8,6 +8,7 @@ import { listTutorsAdmin } from "@/lib/tutors";
 import { districtName } from "@/lib/tutors/places";
 import { TUTOR_STATUSES, type TutorStatus } from "@/lib/tutors/rules";
 import { cn } from "@/lib/utils";
+import { VoiceButton } from "@/components/ui/voice-button";
 
 export const metadata = { title: "Tutors" };
 
@@ -39,6 +40,7 @@ export default async function AdminTutors({ params, searchParams }: PageProps<"/
         <form className="ml-auto">
           <input type="hidden" name="status" value={status} />
           <input name="q" defaultValue={q ?? ""} placeholder="Name, email or code" className="h-9 rounded-full bg-card px-4 text-sm" />
+          <VoiceButton />
         </form>
       </div>
       {rows.length ? (

@@ -167,7 +167,7 @@ export function NotificationBell({ locale, unread, labels }: { locale: Locale; u
         <div
           role="dialog"
           aria-label={labels.title}
-          className="animate-menu-in fixed inset-0 z-[80] flex flex-col bg-card sm:absolute sm:inset-auto sm:right-0 sm:top-12 sm:max-h-[min(36rem,calc(100dvh-5rem))] sm:w-[26rem] sm:rounded-3xl sm:border sm:border-border sm:shadow-float"
+          className="animate-menu-in fixed inset-0 z-[80] flex flex-col bg-card sm:absolute sm:inset-auto sm:right-0 sm:top-full sm:mt-4 lg:mt-5 sm:max-h-[min(36rem,calc(100dvh-5rem))] sm:w-[26rem] sm:rounded-3xl sm:border sm:border-border sm:shadow-float"
         >
           {sel ? (
             // Select mode: how many, mark read, move to Trash, done.
