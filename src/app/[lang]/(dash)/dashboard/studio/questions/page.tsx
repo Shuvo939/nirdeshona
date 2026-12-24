@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 
 import Link from "@/components/ui/link";
 import { PageHero } from "@/components/ui/page-hero";
+import { Pagination } from "@/components/ui/pagination";
 import { MathText } from "@/components/content/math";
 import { plainStem } from "@/lib/content/plain-stem";
 import { formatNumber, isLocale } from "@/lib/i18n/config";
@@ -80,12 +81,7 @@ export default async function StudioQuestions({ params, searchParams }: PageProp
             ))}
           </ul>
         )}
-        {(page > 1 || hasNext) && (
-          <div className="flex justify-between">
-            {page > 1 ? <Link href={`${base}${qs({ page: page - 1 })}`} className="rounded-full bg-card px-4 py-2 text-sm font-semibold shadow-soft">←</Link> : <span />}
-            {hasNext && <Link href={`${base}${qs({ page: page + 1 })}`} className="rounded-full bg-card px-4 py-2 text-sm font-semibold shadow-soft">→</Link>}
-          </div>
-        )}
+        <Pagination page={page} hasNext={hasNext} hrefFor={(p) => `${base}${qs({ page: p })}`} locale={lang} />
       </div>
     </>
   );
