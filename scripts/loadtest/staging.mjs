@@ -96,7 +96,15 @@ async function waitOps(pid) {
 async function neonUp() {
   const pid = projectId();
   const { role, database } = prodParts();
-  const maxCu = Number(process.env.STAGING_MAX_CU || 2);
+  // Size the branch the way production's autopilot sizes the database for an exam of this many
+  // students (src/lib/autopilot/decide.ts → examSize), so the test sees what a real exam gets.
+  // Starting at 0.25 CU (11 Dec run) left ~100 connections and slow start/api/me for the whole burst.
+  // STAGING_MAX_CU only caps the ceiling (cost guard).
+  const { examSize } = await import("../../src/lib/autopilot/decide.ts");
+  const size = examSize(Number(process.env.STUDENTS || 0));
+  const cap = Number(process.env.STAGING_MAX_CU || size.maxCu);
+  const maxCu = Math.max(size.minCu, Math.min(size.maxCu, cap));
+  const minCu = size.minCu;
   const { branches } = await neon(`/projects/${pid}/branches`);
   const old = branches.find((b) => b.name === BRANCH);
   if (old) {
@@ -110,11 +118,11 @@ async function neonUp() {
     method: "POST",
     body: JSON.stringify({
       branch: { name: BRANCH, parent_id: parent.id, init_source: "schema-only", expires_at: new Date(Date.now() + 8 * 3_600_000).toISOString() },
-      endpoints: [{ type: "read_write", autoscaling_limit_min_cu: 0.25, autoscaling_limit_max_cu: maxCu, suspend_timeout_seconds: 300 }],
+      endpoints: [{ type: "read_write", autoscaling_limit_min_cu: minCu, autoscaling_limit_max_cu: maxCu, suspend_timeout_seconds: 300 }],
     }),
   });
   const branchId = made.branch.id;
-  console.log(`neon: branch ${BRANCH} (${branchId}) created, schema only, 0.25–${maxCu} CU, expires in 8 h`);
+  console.log(`neon: branch ${BRANCH} (${branchId}) created, schema only, ${minCu}–${maxCu} CU (autopilot's exam size), expires in 8 h`);
   await waitOps(pid);
   const { uri } = await neon(`/projects/${pid}/connection_uri?${new URLSearchParams({ branch_id: branchId, database_name: database, role_name: role })}`);
   mask(uri);
