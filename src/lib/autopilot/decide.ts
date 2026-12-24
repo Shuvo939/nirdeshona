@@ -110,6 +110,13 @@ export function examSize(students: number): { minCu: number; maxCu: number } {
   return { minCu: 0.5, maxCu: 1 };
 }
 
+/**
+ * Connections Hyperdrive may open to the database at this size: Neon allows about 450 per CU
+ * (0.25 CU → ~104), and we keep a fifth free for jobs, migrations and the console.
+ * Between 5 and 1,500 (Hyperdrive's range on Workers Paid; its default is 60).
+ */
+export const poolFor = (cu: number) => Math.max(5, Math.min(1500, Math.floor(cu * 450 * 0.8)));
+
 /** Students taking an exam right now, read from the autosaves (each one syncs every 2.5 s). */
 export const liveStudents = (doRpm: number | null) => (doRpm == null ? 0 : Math.round(doRpm / 24));
 

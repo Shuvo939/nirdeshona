@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { cleanSettings, decide, DEFAULT_SETTINGS, type Signals } from "./decide";
+import { cleanSettings, decide, DEFAULT_SETTINGS, poolFor, type Signals } from "./decide";
 
 const set = { ...DEFAULT_SETTINGS, mode: "auto" as const };
 // 14:00 Dhaka
@@ -134,5 +134,14 @@ describe("cleanSettings", () => {
     expect(s.baseMaxCu).toBe(0.5);
     expect(s.mode).toBe("suggest");
     expect(s.budgetUsd).toBeNull();
+  });
+});
+
+describe("poolFor", () => {
+  it("leaves room in the database and stays inside Hyperdrive's range", () => {
+    expect(poolFor(0.25)).toBe(90);
+    expect(poolFor(2)).toBe(720);
+    expect(poolFor(8)).toBe(1500);
+    expect(poolFor(0)).toBe(5);
   });
 });
