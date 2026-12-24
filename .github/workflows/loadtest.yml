@@ -20,8 +20,8 @@ on:
         description: Exam length (minutes)
         default: "20"
       max_cu:
-        description: Largest database size for the test branch (CU)
-        default: "2"
+        description: Ceiling for the test branch (CU). The floor and normal ceiling come from the autopilot's exam size for this many students.
+        default: "4"
       keep:
         description: Keep the staging copy afterwards (delete it later by running again with a small number, or in the dashboards)
         type: boolean
