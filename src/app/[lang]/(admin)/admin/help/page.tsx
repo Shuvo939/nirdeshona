@@ -6,6 +6,8 @@ import { requireRole } from "@/lib/auth/session";
 import { docFeedbackSummary, helpSearchStats, listHelpAdmin } from "@/lib/help";
 import { isLocale } from "@/lib/i18n/config";
 
+export const metadata = { title: "Help centre" };
+
 /** Help centre articles, how helpful each one is, and what people search for (and don't find). */
 export default async function AdminHelp({ params }: PageProps<"/[lang]/admin/help">) {
   const { lang } = await params;

@@ -7,6 +7,8 @@ import { blogPostsAdmin } from "@/lib/blog/queries";
 import { formatDate, isLocale } from "@/lib/i18n/config";
 import { cn } from "@/lib/utils";
 
+export const metadata = { title: "Blog review" };
+
 const TABS = [
   ["review", "Waiting for review"],
   ["published", "Published"],

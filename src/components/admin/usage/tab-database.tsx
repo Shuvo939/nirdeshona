@@ -26,7 +26,7 @@ export async function DatabaseTab() {
   const neonBill = neon.ok ? neonBillOf(neon.data, now) : null;
   return (
     <div className="grid gap-4 lg:grid-cols-2">
-      <section className="rounded-3xl border border-border bg-card p-4 sm:p-5 lg:col-span-2">
+      <section className="rounded-3xl bg-card p-4 sm:p-5 lg:col-span-2">
         <header className="mb-3 flex flex-wrap items-center justify-between gap-2">
           <div>
             <h2 className="flex items-center gap-2 text-base font-semibold">
@@ -121,7 +121,7 @@ export async function DatabaseTab() {
           )}
         </Card>
 
-        <section className="rounded-3xl border border-border bg-card p-4 sm:p-5 lg:col-span-2">
+        <section className="rounded-3xl bg-card p-4 sm:p-5 lg:col-span-2">
           <header className="mb-3">
             <h2 className="flex items-center gap-2 text-base font-semibold">
               <Archive className="size-4" /> Attempt archive

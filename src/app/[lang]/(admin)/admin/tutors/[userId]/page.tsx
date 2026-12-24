@@ -10,6 +10,8 @@ import { getTutorAdmin, levelNames } from "@/lib/tutors";
 import { districtName } from "@/lib/tutors/places";
 import type { TutorStatus } from "@/lib/tutors/rules";
 
+export const metadata = { title: "Tutors — details" };
+
 /** One tutor: everything they entered, their private document, the decision, and their reviews. */
 export default async function AdminTutor({ params }: PageProps<"/[lang]/admin/tutors/[userId]">) {
   const { lang, userId } = await params;

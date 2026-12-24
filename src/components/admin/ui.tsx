@@ -10,22 +10,54 @@ import { cn } from "@/lib/utils";
 export const input = "w-full rounded-xl border border-border bg-background px-3 py-2 text-sm focus:border-primary";
 export const btn = "inline-flex items-center justify-center gap-1.5 rounded-full px-4 py-2 text-sm font-semibold disabled:opacity-60";
 export const btnPrimary = cn(btn, "bg-primary text-primary-foreground hover:bg-brand-deep");
-export const btnGhost = cn(btn, "border border-border bg-card shadow-soft hover:bg-muted");
+export const btnGhost = cn(btn, "bg-card shadow-soft hover:bg-muted");
 export const btnDanger = cn(btn, "border border-danger/30 bg-danger-soft text-danger hover:bg-danger-soft");
 
-/** Every admin page's title card: the page's sidebar icon, title, one line of help, actions on the right. */
-export function AdminHeader({ title, text, action }: { title: string; text?: string; action?: ReactNode }) {
+/**
+ * Every admin page's title card: the page's sidebar icon, title, one line of help, actions on the right.
+ * `tabs` (an <AdminTabs>) sit along the card's bottom edge, like the tabs under a profile header.
+ */
+export function AdminHeader({ title, text, action, tabs }: { title: string; text?: string; action?: ReactNode; tabs?: ReactNode }) {
   return (
-    <div className="mb-5 flex flex-wrap items-center justify-between gap-x-4 gap-y-3 rounded-3xl bg-card p-4 shadow-soft sm:p-5">
-      <div className="flex min-w-0 items-center gap-3.5">
-        <AdminPageIcon />
-        <div className="min-w-0">
-          <h1 className="text-xl font-bold leading-tight sm:text-2xl">{title}</h1>
-          {text && <p className="mt-0.5 text-sm text-muted-foreground">{text}</p>}
+    <div className="mb-5 rounded-3xl bg-card shadow-soft">
+      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3 p-4 sm:p-5">
+        <div className="flex min-w-0 items-center gap-3.5">
+          <AdminPageIcon />
+          <div className="min-w-0">
+            <h1 className="text-xl font-bold leading-tight sm:text-2xl">{title}</h1>
+            {text && <p className="mt-0.5 text-sm text-muted-foreground">{text}</p>}
+          </div>
         </div>
+        {action}
       </div>
-      {action}
+      {tabs}
     </div>
+  );
+}
+
+/** Link tabs for the bottom of an AdminHeader: one row, swipes sideways on phones, the active one underlined. */
+export function AdminTabs({ label, items }: { label: string; items: { href: string; label: string; icon?: ReactNode; active: boolean }[] }) {
+  return (
+    <nav aria-label={label} className="border-t border-border px-2 sm:px-3">
+      <ul className="no-scrollbar flex overflow-x-auto">
+        {items.map((t) => (
+          <li key={t.href} className="shrink-0">
+            <Link
+              href={t.href}
+              scroll={false}
+              aria-current={t.active ? "page" : undefined}
+              className={cn(
+                "flex h-12 items-center gap-1.5 border-b-[3px] px-3 text-sm font-semibold transition",
+                t.active ? "border-foreground text-foreground" : "border-transparent text-muted-foreground hover:text-foreground",
+              )}
+            >
+              {t.icon}
+              {t.label}
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </nav>
   );
 }
 

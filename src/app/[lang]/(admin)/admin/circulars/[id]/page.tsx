@@ -7,6 +7,8 @@ import { requireRole } from "@/lib/auth/session";
 import { circularFormOptions, followerCount, getCircularAdmin } from "@/lib/circulars";
 import { isLocale } from "@/lib/i18n/config";
 
+export const metadata = { title: "Edit circular" };
+
 /** New (`/new`) or edit one circular. */
 export default async function CircularEdit({ params }: PageProps<"/[lang]/admin/circulars/[id]">) {
   const { lang, id } = await params;

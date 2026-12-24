@@ -11,6 +11,8 @@ import { openReportsOf, revisionsOf, sourcesOf } from "@/lib/exam/bank";
 import { isLocale } from "@/lib/i18n/config";
 import { aiMetaOf } from "@/lib/qgen";
 
+export const metadata = { title: "Edit question" };
+
 const VERDICT: Record<string, string> = {
   agree: "The second model got the same answer and found no issues.",
   unsure: "The second model got the same answer but was unsure or noted issues.",

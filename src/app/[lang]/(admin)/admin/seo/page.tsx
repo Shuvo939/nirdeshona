@@ -12,6 +12,8 @@ import { SEO_ISSUE_LABEL, SEO_ISSUES, type SeoIssue } from "@/lib/seo/audit";
 import { seoReport } from "@/lib/seo/report";
 import { cn } from "@/lib/utils";
 
+export const metadata = { title: "SEO" };
+
 const PER = 30;
 const nf = new Intl.NumberFormat("en");
 
@@ -70,7 +72,7 @@ export default async function SeoAdmin({ params, searchParams }: PageProps<"/[la
       ) : (
         <ul className="flex flex-col gap-2">
           {shown.map((r) => (
-            <li key={r.id} className="flex flex-col gap-2 rounded-2xl border border-border bg-card p-4 text-sm shadow-soft sm:flex-row sm:items-start sm:justify-between">
+            <li key={r.id} className="flex flex-col gap-2 rounded-2xl bg-card p-4 text-sm shadow-soft sm:flex-row sm:items-start sm:justify-between">
               <div className="min-w-0">
                 <p className="font-semibold">
                   {r.title} <span className="font-normal text-muted-foreground">· {r.locale}</span>

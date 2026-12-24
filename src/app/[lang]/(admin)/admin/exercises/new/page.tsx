@@ -6,6 +6,8 @@ import { requireRole } from "@/lib/auth/session";
 import { isLocale } from "@/lib/i18n/config";
 import { getDict } from "@/lib/i18n/dict";
 
+export const metadata = { title: "New exercise" };
+
 export default async function NewExercise({ params }: PageProps<"/[lang]/admin/exercises/new">) {
   const { lang } = await params;
   if (!isLocale(lang)) notFound();

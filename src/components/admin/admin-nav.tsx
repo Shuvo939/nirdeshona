@@ -10,41 +10,81 @@ import { cn } from "@/lib/utils";
 
 import { activeAdminLink, adminCreateFor, adminGroupsFor, adminTint, type AdminAccess, type AdminGroup } from "./admin-sections";
 
-/** The grouped list of admin pages (desktop sidebar and phone drawer). */
+const CLOSED_KEY = "nd.adminNav.closed";
+
+/** Groups the person folded away (kept on this device); the group of the open page always shows. */
+function useClosedGroups() {
+  const [closed, setClosed] = useState<string[]>([]);
+  useEffect(() => {
+    try {
+      const v = JSON.parse(localStorage.getItem(CLOSED_KEY) ?? "[]");
+      if (Array.isArray(v)) queueMicrotask(() => setClosed(v.filter((x) => typeof x === "string")));
+    } catch {}
+  }, []);
+  const toggle = (title: string) =>
+    setClosed((c) => {
+      const next = c.includes(title) ? c.filter((t) => t !== title) : [...c, title];
+      try {
+        localStorage.setItem(CLOSED_KEY, JSON.stringify(next));
+      } catch {}
+      return next;
+    });
+  return { closed, toggle };
+}
+
+/** The grouped list of admin pages (desktop sidebar and phone drawer). A group's title folds it. */
 function GroupList({ groups, base, onNavigate }: { groups: AdminGroup[]; base: string; onNavigate?: () => void }) {
   const pathname = usePathname();
   const active = activeAdminLink(groups, base, pathname);
+  const { closed, toggle } = useClosedGroups();
   return (
-    <div className="flex flex-col gap-4">
-      {groups.map((g) => (
-        <div key={g.title}>
-          <p className="mb-1 px-2 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">{g.title}</p>
-          <ul className="flex flex-col gap-0.5">
-            {g.links.map((l) => {
-              const on = l === active;
-              return (
-                <li key={l.href}>
-                  <Link
-                    href={base + l.href}
-                    onClick={onNavigate}
-                    aria-current={on ? "page" : undefined}
-                    className={cn(
-                      "flex items-center gap-2.5 rounded-xl px-2 py-1.5 text-sm font-medium transition",
-                      on ? "bg-foreground/[0.07] text-foreground" : "text-foreground/80 hover:bg-foreground/[0.05] hover:text-foreground",
-                    )}
-                  >
-                    <span className={cn("grid size-7 shrink-0 place-items-center rounded-lg", adminTint(l.href))}>
-                      <l.icon className="size-4" />
-                    </span>
-                    <span className="min-w-0 flex-1 truncate">{l.label}</span>
-                    {on && <span aria-hidden className="size-1.5 shrink-0 rounded-full bg-foreground" />}
-                  </Link>
-                </li>
-              );
-            })}
-          </ul>
-        </div>
-      ))}
+    <div className="flex flex-col gap-3">
+      {groups.map((g) => {
+        const here = !!active && g.links.includes(active);
+        const open = here || !closed.includes(g.title);
+        return (
+          <div key={g.title}>
+            <button
+              type="button"
+              onClick={() => !here && toggle(g.title)}
+              aria-expanded={open}
+              className={cn(
+                "mb-1 flex w-full items-center gap-1 rounded-lg px-2 py-0.5 text-left text-[11px] font-semibold uppercase tracking-wider text-muted-foreground transition",
+                !here && "hover:text-foreground",
+              )}
+            >
+              <span className="min-w-0 flex-1 truncate">{g.title}</span>
+              {!here && <ChevronDown aria-hidden className={cn("size-3.5 shrink-0 transition-transform", !open && "-rotate-90")} />}
+            </button>
+            {open && (
+              <ul className="flex flex-col gap-0.5">
+                {g.links.map((l) => {
+                  const on = l === active;
+                  return (
+                    <li key={l.href}>
+                      <Link
+                        href={base + l.href}
+                        onClick={onNavigate}
+                        aria-current={on ? "page" : undefined}
+                        className={cn(
+                          "flex items-center gap-2.5 rounded-xl px-2 py-1.5 text-sm font-medium transition",
+                          on ? "bg-foreground/[0.07] text-foreground" : "text-foreground/80 hover:bg-foreground/[0.05] hover:text-foreground",
+                        )}
+                      >
+                        <span className={cn("grid size-7 shrink-0 place-items-center rounded-lg", adminTint(l.href))}>
+                          <l.icon className="size-4" />
+                        </span>
+                        <span className="min-w-0 flex-1 truncate">{l.label}</span>
+                        {on && <span aria-hidden className="size-1.5 shrink-0 rounded-full bg-foreground" />}
+                      </Link>
+                    </li>
+                  );
+                })}
+              </ul>
+            )}
+          </div>
+        );
+      })}
     </div>
   );
 }
@@ -54,7 +94,7 @@ export function AdminSidebar({ base, access }: { base: string; access: AdminAcce
   const groups = adminGroupsFor(access);
   return (
     <nav aria-label="Admin sections" className="hidden w-60 shrink-0 lg:block">
-      <div className="sticky top-[7.25rem] max-h-[calc(100dvh-8.25rem)] overflow-y-auto rounded-3xl border border-border bg-card p-3 shadow-soft [scrollbar-width:thin]">
+      <div className="sticky top-[7.25rem] max-h-[calc(100dvh-8.25rem)] overflow-y-auto rounded-3xl bg-card p-3 shadow-soft [scrollbar-width:thin]">
         <GroupList groups={groups} base={base} />
       </div>
     </nav>
@@ -103,7 +143,7 @@ export function AdminSubBar({ base, access, todo }: { base: string; access: Admi
                 <Link
                   key={t.key}
                   href={base + t.href}
-                  className="flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border border-border bg-card px-2.5 py-1 text-xs font-medium transition hover:bg-muted"
+                  className="flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full bg-card px-2.5 py-1 text-xs font-medium transition hover:bg-muted"
                 >
                   <span className="grid min-w-5 place-items-center rounded-full bg-accent px-1 text-[11px] font-bold leading-5 text-white">{t.n > 99 ? "99+" : t.n}</span>
                   {t.label}
@@ -140,7 +180,7 @@ export function AdminTopBar({ base, access, siteHref, brand }: { base: string; a
 
   return (
     <div className="flex min-w-0 flex-1 items-center gap-1.5 sm:gap-2">
-      <button type="button" onClick={() => setDrawer(true)} aria-label="Admin menu" aria-expanded={drawer} className="grid size-10 shrink-0 place-items-center rounded-xl border border-border bg-card text-foreground/80 lg:hidden">
+      <button type="button" onClick={() => setDrawer(true)} aria-label="Admin menu" aria-expanded={drawer} className="grid size-10 shrink-0 place-items-center rounded-xl bg-card text-foreground/80 lg:hidden">
         <Menu className="size-[19px]" />
       </button>
       <Link href={base} className="flex shrink-0 items-center gap-2" aria-label="Admin dashboard">
@@ -151,7 +191,7 @@ export function AdminTopBar({ base, access, siteHref, brand }: { base: string; a
       <button
         type="button"
         onClick={() => setJump(true)}
-        className="ml-auto flex h-10 items-center gap-2 rounded-xl border border-border bg-card px-3 text-sm text-muted-foreground transition hover:bg-muted lg:ml-6 lg:w-72"
+        className="ml-auto flex h-10 items-center gap-2 rounded-xl bg-card px-3 text-sm text-muted-foreground transition hover:bg-muted lg:ml-6 lg:w-72"
         aria-label="Jump to an admin page"
       >
         <Search className="size-4 shrink-0" />

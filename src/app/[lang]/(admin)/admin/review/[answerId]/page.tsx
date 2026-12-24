@@ -7,6 +7,8 @@ import { getAnswerForReview } from "@/lib/admin/queries";
 import { requireRole } from "@/lib/auth/session";
 import { isLocale } from "@/lib/i18n/config";
 
+export const metadata = { title: "Grading — details" };
+
 export default async function ReviewAnswer({ params }: PageProps<"/[lang]/admin/review/[answerId]">) {
   const { lang, answerId } = await params;
   if (!isLocale(lang) || !/^[0-9a-f-]{36}$/.test(answerId)) notFound();

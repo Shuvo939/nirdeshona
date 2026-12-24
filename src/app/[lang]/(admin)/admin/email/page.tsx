@@ -11,6 +11,8 @@ import { requireRole } from "@/lib/auth/session";
 import { isLocale } from "@/lib/i18n/config";
 import { cn } from "@/lib/utils";
 
+export const metadata = { title: "E-mail" };
+
 const pct = (v: number | null, digits = 0) => (v === null ? "—" : `${(v * 100).toFixed(digits)}%`);
 const TONE: Record<string, "ok" | "warn" | "danger" | "muted"> = { delivered: "ok", sent: "muted", queued: "muted", skipped: "warn", bounced: "danger", complained: "danger", failed: "danger" };
 const problems = (c: StatusCounts) => c.bounced + c.complained + c.failed;

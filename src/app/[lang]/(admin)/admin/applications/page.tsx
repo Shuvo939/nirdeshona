@@ -10,6 +10,8 @@ import { cn } from "@/lib/utils";
 import { listApplications } from "@/lib/work";
 import { APPLICATION_STATUSES, areaLabelEn } from "@/lib/work/rules";
 
+export const metadata = { title: "Applications" };
+
 const PER = 30;
 
 /** "Work with us" applications (admin only: they hold personal data). */

@@ -8,6 +8,8 @@ import { formatDate, isLocale } from "@/lib/i18n/config";
 import { listOpeningsAdmin } from "@/lib/work";
 import { acceptsApplications, areaLabelEn } from "@/lib/work/rules";
 
+export const metadata = { title: "Openings" };
+
 /** Roles listed on /work-with-us (admin). */
 export default async function OpeningsAdmin({ params }: PageProps<"/[lang]/admin/openings">) {
   const { lang } = await params;

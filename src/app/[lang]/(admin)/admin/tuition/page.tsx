@@ -10,6 +10,8 @@ import { listTuitionAdmin } from "@/lib/tutors/tuition";
 import { POST_STATUSES, type PostStatus } from "@/lib/tutors/tuition-rules";
 import { cn } from "@/lib/utils";
 
+export const metadata = { title: "Tuition posts" };
+
 /** Tuition posts: look over new ones and hide anything that breaks the rules (the poster is told). */
 export default async function AdminTuition({ params, searchParams }: PageProps<"/[lang]/admin/tuition">) {
   const { lang } = await params;

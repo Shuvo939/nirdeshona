@@ -30,14 +30,14 @@ export function AdminFooter({ base, lang, role, access }: { base: string; lang: 
           <span aria-hidden>·</span>
           <span>Times in Bangladesh time (UTC+6)</span>
         </div>
-        <nav aria-label="Admin footer" className="flex flex-wrap items-center gap-x-1 gap-y-1 lg:flex-nowrap">
+        <nav aria-label="Admin footer" className="flex flex-wrap items-center gap-x-1 gap-y-1">
           {links.map((l) => (
-            <Link key={l.href} href={l.href} className="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 hover:bg-muted hover:text-foreground">
+            <Link key={l.href} href={l.href} className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg px-2.5 py-1.5 hover:bg-muted hover:text-foreground">
               {l.icon && <l.icon className="size-3.5" />}
               {l.label}
             </Link>
           ))}
-          <Link href={`${siteConfig.url}/${lang}`} className="inline-flex items-center gap-1 rounded-lg px-2.5 py-1.5 font-medium text-foreground hover:bg-muted">
+          <Link href={`${siteConfig.url}/${lang}`} className="inline-flex items-center gap-1 whitespace-nowrap rounded-lg px-2.5 py-1.5 font-medium text-foreground hover:bg-muted">
             Back to site <ArrowUpRight className="size-3.5" />
           </Link>
           <ThemeMenu up labels={{ theme: "Theme", light: "Light", dark: "Dark", system: "System" }} />

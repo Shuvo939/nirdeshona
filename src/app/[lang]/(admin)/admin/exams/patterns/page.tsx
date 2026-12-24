@@ -9,6 +9,8 @@ import { listPatterns } from "@/lib/exam/patterns";
 import { TEMPLATES, totals } from "@/lib/exam/patterns/rules";
 import { isLocale } from "@/lib/i18n/config";
 
+export const metadata = { title: "Exam patterns" };
+
 /** Exam patterns (P6): saved blueprints, built-in templates and chapter-wise model tests. */
 export default async function Patterns({ params }: PageProps<"/[lang]/admin/exams/patterns">) {
   const { lang } = await params;

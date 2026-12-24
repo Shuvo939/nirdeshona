@@ -3,11 +3,14 @@ import { notFound } from "next/navigation";
 import { ADMIN_GROUPS } from "@/components/admin/admin-sections";
 import { RoleCapsForm, type CapGroup } from "@/components/admin/role-caps-form";
 import { AdminHeader, Card } from "@/components/admin/ui";
+import Link from "@/components/ui/link";
 import { memberRoleCounts, staffLevelCounts } from "@/lib/admin/users";
 import { requireRole } from "@/lib/auth/session";
 import { isLocale } from "@/lib/i18n/config";
 import { getSettings, SETTING_KEYS, SETTINGS, type SettingKey } from "@/lib/settings";
 import { ROLE_SHARED } from "@/lib/settings/defs";
+
+export const metadata = { title: "Roles & capacities" };
 
 const LEVELS = [
   { id: "teacher", label: "Teacher (staff)", needs: ["teacher", "staff"] },
@@ -53,9 +56,9 @@ export default async function RolesPage({ params }: PageProps<"/[lang]/admin/rol
               <div key={l.id} className="rounded-2xl border border-border p-3">
                 <p className="flex items-center justify-between font-semibold">
                   {l.label}
-                  <a href={`${users}?role=${l.id}`} className="text-xs font-semibold text-muted-foreground hover:text-foreground">
+                  <Link href={`${users}?role=${l.id}`} className="text-xs font-semibold text-muted-foreground hover:text-foreground">
                     {staff[l.id] ?? 0} →
-                  </a>
+                  </Link>
                 </p>
                 <p className="mt-1 text-xs text-muted-foreground">{links.length} pages</p>
                 <ul className="mt-2 flex flex-wrap gap-1">

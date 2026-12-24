@@ -29,7 +29,7 @@ const KIND_NAME: Record<CustomKind, string> = { notice: "Notice", links: "Links"
 const blankTestimonial = () => ({ name: "", roleBn: "", roleEn: "", textBn: "", textEn: "" });
 
 const newId = () => `b-${Date.now().toString(36)}${Math.random().toString(36).slice(2, 5)}`;
-const iconBtn = "grid size-9 place-items-center rounded-full border border-border bg-card text-foreground/80 hover:bg-muted disabled:opacity-40";
+const iconBtn = "grid size-9 place-items-center rounded-full bg-card text-foreground/80 hover:bg-muted disabled:opacity-40";
 
 /** Order, hide and add homepage blocks; the whole list is saved at once. */
 export function HomeBlocksEditor({ initial, lang }: { initial: Block[]; lang: string }) {

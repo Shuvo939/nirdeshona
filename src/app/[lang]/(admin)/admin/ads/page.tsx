@@ -10,6 +10,8 @@ import { AD_SLOTS, isAdSlot } from "@/lib/ads/core";
 import { requireRole } from "@/lib/auth/session";
 import { isLocale } from "@/lib/i18n/config";
 
+export const metadata = { title: "Ads" };
+
 const pct = (c: number, i: number) => (i > 0 ? `${((c / i) * 100).toFixed(2)}%` : "—");
 const num = (n: number) => n.toLocaleString("en-US");
 

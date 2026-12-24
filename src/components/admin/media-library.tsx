@@ -199,7 +199,7 @@ function Details({ m, lang, onClose }: { m: MediaItem; lang: string; onClose: ()
       <div
         role="dialog"
         aria-modal
-        className="max-h-[92dvh] w-full max-w-2xl overflow-y-auto rounded-t-3xl border border-border bg-card shadow-float sm:rounded-3xl"
+        className="max-h-[92dvh] w-full max-w-2xl overflow-y-auto rounded-t-3xl bg-card shadow-float sm:rounded-3xl"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="sticky top-0 z-10 flex items-center justify-between gap-2 border-b border-border bg-card/95 px-4 py-3 backdrop-blur">

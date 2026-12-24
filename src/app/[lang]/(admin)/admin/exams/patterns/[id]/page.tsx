@@ -8,6 +8,8 @@ import { requireRole } from "@/lib/auth/session";
 import { getPattern, sectionSupply } from "@/lib/exam/patterns";
 import { isLocale } from "@/lib/i18n/config";
 
+export const metadata = { title: "Edit exam pattern" };
+
 /** Edit a pattern (or start a blank one at /new) and make exams from it. */
 export default async function PatternPage({ params }: PageProps<"/[lang]/admin/exams/patterns/[id]">) {
   const { lang, id } = await params;

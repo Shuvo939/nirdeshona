@@ -9,6 +9,8 @@ import { db } from "@/lib/db";
 import { isLocale } from "@/lib/i18n/config";
 import { recentPacks } from "@/lib/packs/write";
 
+export const metadata = { title: "Import questions (CSV)" };
+
 export default async function ImportQuestions({ params }: PageProps<"/[lang]/admin/questions/import">) {
   const { lang } = await params;
   if (!isLocale(lang)) notFound();

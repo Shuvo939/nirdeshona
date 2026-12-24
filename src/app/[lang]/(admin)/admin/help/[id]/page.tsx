@@ -8,6 +8,8 @@ import { requireRole, roleAtLeast } from "@/lib/auth/session";
 import { getHelpById, HELP_TOPICS } from "@/lib/help";
 import { formatDate, isLocale } from "@/lib/i18n/config";
 
+export const metadata = { title: "Edit help article" };
+
 /** Create (id = "new") or edit a help article, with its versions and "not helpful" notes. */
 export default async function AdminHelpEdit({ params }: PageProps<"/[lang]/admin/help/[id]">) {
   const { lang, id } = await params;

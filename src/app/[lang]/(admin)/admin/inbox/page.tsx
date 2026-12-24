@@ -10,6 +10,8 @@ import { requireRole, roleAtLeast } from "@/lib/auth/session";
 import { formatDate, isLocale } from "@/lib/i18n/config";
 import { cn } from "@/lib/utils";
 
+export const metadata = { title: "Inbox" };
+
 function safeDecode(s: string) {
   try {
     return decodeURIComponent(s);
@@ -43,7 +45,7 @@ export default async function InboxAdmin({ params, searchParams }: PageProps<"/[
           <Link
             key={t.v}
             href={qs(base, { status: t.v })}
-            className={cn("rounded-full px-4 py-1.5 text-sm font-medium", status === t.v ? "bg-primary text-primary-foreground" : "border border-border bg-card")}
+            className={cn("rounded-full px-4 py-1.5 text-sm font-medium", status === t.v ? "bg-primary text-primary-foreground" : "bg-card")}
           >
             {t.label}
           </Link>

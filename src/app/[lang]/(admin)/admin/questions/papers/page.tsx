@@ -10,6 +10,8 @@ import { requireRole } from "@/lib/auth/session";
 import { isLocale } from "@/lib/i18n/config";
 import { importConfigured, listImports } from "@/lib/papers";
 
+export const metadata = { title: "Past papers" };
+
 const usd = (v: number) => (v < 0.01 ? `$${v.toFixed(4)}` : `$${v.toFixed(2)}`);
 
 /** Past-paper importer (P5): upload a paper, the AI reads its MCQs, a person checks each against the page. */

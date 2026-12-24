@@ -7,6 +7,8 @@ import { listCoursesAdmin } from "@/lib/admin/queries";
 import { requireStaff } from "@/lib/auth/session";
 import { formatDate, isLocale } from "@/lib/i18n/config";
 
+export const metadata = { title: "Courses" };
+
 export default async function CoursesAdmin({ params, searchParams }: PageProps<"/[lang]/admin/courses">) {
   const { lang } = await params;
   if (!isLocale(lang)) notFound();

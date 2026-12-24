@@ -73,7 +73,7 @@ export default async function MediaAdmin({ params, searchParams }: PageProps<"/[
 
       <div className="mb-4 grid grid-cols-2 gap-2 sm:grid-cols-3 xl:grid-cols-5">
         {tiles.map(([label, value, sub], i) => (
-          <div key={label} className={cn("min-w-0 rounded-2xl border border-border bg-card p-3", i === tiles.length - 1 && "col-span-2 sm:col-span-1")}>
+          <div key={label} className={cn("min-w-0 rounded-2xl bg-card p-3", i === tiles.length - 1 && "col-span-2 sm:col-span-1")}>
             <span className="block truncate text-2xl font-bold tabular-nums">{value}</span>
             <span className="block truncate text-sm font-medium">{label}</span>
             <span className="block truncate text-[11px] text-muted-foreground">{sub}</span>

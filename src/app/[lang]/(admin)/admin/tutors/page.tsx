@@ -9,6 +9,8 @@ import { districtName } from "@/lib/tutors/places";
 import { TUTOR_STATUSES, type TutorStatus } from "@/lib/tutors/rules";
 import { cn } from "@/lib/utils";
 
+export const metadata = { title: "Tutors" };
+
 /** Tutor verification queue: pending first (oldest first), then every other status. */
 export default async function AdminTutors({ params, searchParams }: PageProps<"/[lang]/admin/tutors">) {
   const { lang } = await params;
@@ -36,7 +38,7 @@ export default async function AdminTutors({ params, searchParams }: PageProps<"/
         ))}
         <form className="ml-auto">
           <input type="hidden" name="status" value={status} />
-          <input name="q" defaultValue={q ?? ""} placeholder="Name, email or code" className="h-9 rounded-full border border-border bg-card px-4 text-sm" />
+          <input name="q" defaultValue={q ?? ""} placeholder="Name, email or code" className="h-9 rounded-full bg-card px-4 text-sm" />
         </form>
       </div>
       {rows.length ? (

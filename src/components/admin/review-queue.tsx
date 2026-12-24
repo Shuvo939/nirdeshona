@@ -120,7 +120,7 @@ export function ReviewQueue({ items, base, decideAction = reviewQuestions, file,
   const page = list[focus]?.paperPage ?? 1;
   const queue = (
     <div className="flex flex-col gap-3">
-      <div className="sticky top-16 z-10 flex flex-wrap items-center gap-2 rounded-2xl border border-border bg-card/95 px-3 py-2 shadow-soft backdrop-blur">
+      <div className="sticky top-16 z-10 flex flex-wrap items-center gap-2 rounded-2xl bg-card/95 px-3 py-2 shadow-soft backdrop-blur">
         <span className="text-sm font-medium">{selected.size ? `${selected.size} selected` : `${list.length} on this page`}</span>
         <button type="button" className={btnPrimary} disabled={pending || !selected.size} onClick={() => decide([...selected], "approve")}>
           Publish selected

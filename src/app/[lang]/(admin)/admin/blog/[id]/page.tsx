@@ -11,6 +11,8 @@ import { sourceLabel } from "@/lib/blog/rules";
 import { formatDate, isLocale, type Locale } from "@/lib/i18n/config";
 import { publicUrl } from "@/lib/storage/url";
 
+export const metadata = { title: "Blog review — details" };
+
 /** One blog post as readers will see it, with the editor's decision. */
 export default async function BlogReview({ params }: PageProps<"/[lang]/admin/blog/[id]">) {
   const { lang, id } = await params;

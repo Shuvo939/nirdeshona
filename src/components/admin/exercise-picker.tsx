@@ -44,7 +44,7 @@ export function ExercisePicker({ onPick, disabled }: { onPick: (slug: string) =>
         <Puzzle className="size-4" />
       </button>
       {open && (
-        <div style={at} className="fixed z-[70] w-80 max-w-[85vw] overflow-hidden rounded-2xl border border-border bg-card shadow-float">
+        <div style={at} className="fixed z-[70] w-80 max-w-[85vw] overflow-hidden rounded-2xl bg-card shadow-float">
           <div className="flex items-center gap-2 border-b border-border px-3 py-2">
             <Search className="size-4 text-muted-foreground" />
             <input autoFocus value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search exercises" className="min-w-0 flex-1 bg-transparent text-sm outline-none" />

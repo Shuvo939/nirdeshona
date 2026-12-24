@@ -12,6 +12,8 @@ import { requireRole } from "@/lib/auth/session";
 import { courseAnalytics } from "@/lib/courses";
 import { formatDate, isLocale } from "@/lib/i18n/config";
 
+export const metadata = { title: "Edit course" };
+
 export default async function EditCourse({ params }: PageProps<"/[lang]/admin/courses/[id]">) {
   const { lang, id } = await params;
   if (!isLocale(lang)) notFound();

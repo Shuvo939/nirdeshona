@@ -11,6 +11,8 @@ import { quotes } from "@/lib/db/schema";
 import { eq } from "drizzle-orm";
 import { isLocale } from "@/lib/i18n/config";
 
+export const metadata = { title: "Quotes" };
+
 export default async function QuotesAdmin({ params, searchParams }: PageProps<"/[lang]/admin/quotes">) {
   const { lang } = await params;
   if (!isLocale(lang)) notFound();
@@ -37,7 +39,7 @@ export default async function QuotesAdmin({ params, searchParams }: PageProps<"/
       {rows.length === 0 ? <Empty>No quotes yet.</Empty> : (
         <ul className="grid gap-3 md:grid-cols-2">
           {rows.map((r) => (
-            <li key={r.id} className="rounded-2xl border border-border bg-card p-4 text-sm shadow-soft">
+            <li key={r.id} className="rounded-2xl bg-card p-4 text-sm shadow-soft">
               <p>“{r.text}”</p>
               <p className="mt-2 flex items-center justify-between text-muted-foreground">
                 <span>— {r.author} <Badge value={r.status} /></span>

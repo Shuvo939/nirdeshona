@@ -7,6 +7,8 @@ import { listExamsAdmin } from "@/lib/admin/queries";
 import { requireStaff } from "@/lib/auth/session";
 import { formatDate, isLocale } from "@/lib/i18n/config";
 
+export const metadata = { title: "Exams" };
+
 export default async function ExamsAdmin({ params, searchParams }: PageProps<"/[lang]/admin/exams">) {
   const { lang } = await params;
   if (!isLocale(lang)) notFound();

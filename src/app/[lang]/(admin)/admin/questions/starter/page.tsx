@@ -8,6 +8,8 @@ import { isLocale } from "@/lib/i18n/config";
 import { starterOverview, type UnitRow } from "@/lib/qgen/starter";
 import { callsFor, PILOT_MIN_DECIDED, STARTER_ORDER } from "@/lib/qgen/starter-plan";
 
+export const metadata = { title: "Starter bank" };
+
 const usd = (v: number | null) => (v === null ? "—" : v < 0.01 ? `$${v.toFixed(4)}` : `$${v.toFixed(2)}`);
 const n = (v: number) => (Number.isFinite(v) ? v.toLocaleString("en-US") : "no cap");
 const LEVEL_NAME: Record<(typeof STARTER_ORDER)[number], string> = { ssc: "SSC", hsc: "HSC", admission: "Admission", job: "Job exams" };

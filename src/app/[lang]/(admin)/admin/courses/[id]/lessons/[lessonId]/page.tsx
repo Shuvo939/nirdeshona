@@ -8,6 +8,8 @@ import { canEditCourse } from "@/lib/auth/ownership";
 import { requireRole } from "@/lib/auth/session";
 import { isLocale } from "@/lib/i18n/config";
 
+export const metadata = { title: "Lesson" };
+
 const UUID = /^[0-9a-f-]{36}$/;
 
 export default async function EditLesson({ params }: PageProps<"/[lang]/admin/courses/[id]/lessons/[lessonId]">) {

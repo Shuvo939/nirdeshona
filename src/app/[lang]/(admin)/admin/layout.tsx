@@ -60,11 +60,14 @@ export default async function AdminLayout({ children, params }: LayoutProps<"/[l
         </div>
         <AdminSubBar base={base} access={access} todo={todo} />
       </header>
-      <div className="admin-ui mx-auto flex w-full max-w-[90rem] flex-1 gap-6 overflow-x-clip px-4 pb-10 pt-4 sm:pt-6">
-        <AdminSidebar base={base} access={access} />
-        <main id="main" className="min-w-0 flex-1">
-          {children}
-        </main>
+      {/* nd-phone-edge: on phones every card runs edge to edge, as on the main site (globals.css). */}
+      <div className="nd-phone-edge flex-1">
+        <div className="admin-ui mx-auto flex w-full max-w-[90rem] flex-1 flex-col gap-6 overflow-x-clip px-4 pb-10 pt-4 sm:pt-6 lg:flex-row">
+          <AdminSidebar base={base} access={access} />
+          <main id="main" className="min-w-0 flex-1">
+            {children}
+          </main>
+        </div>
       </div>
       <AdminFooter base={base} lang={lang} role={user.role} access={access} />
     </>
