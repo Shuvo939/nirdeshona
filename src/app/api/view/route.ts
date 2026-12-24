@@ -5,7 +5,8 @@ import { sameOrigin } from "@/lib/http";
 import { getAuth } from "@/lib/auth/server";
 import { ownItems, recordView, VIEW_TYPES } from "@/lib/views";
 
-const Item = z.object({ type: z.enum(VIEW_TYPES), id: z.uuid() });
+// Ids are uuids, except tutor profiles (a user id: letters, digits, - and _).
+const Item = z.object({ type: z.enum(VIEW_TYPES), id: z.string().min(1).max(64).regex(/^[A-Za-z0-9_-]+$/) }).refine((i) => i.type === "tutor" || z.uuid().safeParse(i.id).success);
 // One item (old pages) or a batch from the feed (lib/view-client.ts). Sent as text/plain so
 // navigator.sendBeacon works without a preflight.
 const Body = z.union([Item.transform((i) => [i]), z.object({ items: z.array(Item).min(1).max(20) }).transform((b) => b.items)]);

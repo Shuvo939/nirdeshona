@@ -10,11 +10,11 @@
  *   - the reader was active recently (scroll, touch, key, mouse in the last 45 s): a phone left
  *     on the table does not keep counting.
  * Time adds up across short pauses, so stopping on a card twice for a second counts.
- * The time needed grows with the text: a two-line post needs 2 s, a long preview up to 5 s.
+ * The time needed grows with the text, like real reading: at least 5 s, a long post up to 15 s
+ * (Shuvo's rule, Dec 2026: a few seconds in the feed is not a view).
  * A deliberate action on the card itself (a real click or tap on a button: like, comment, see more)
  * counts at once, except on controls marked data-no-view (hide, report). Following a link does not:
- * the page it opens counts the view only if the reader stays there (ViewBeacon), so opening a post
- * and leaving at once is never a view.
+ * opening the post counts it on its own page (ViewBeacon), once the page is really on screen.
  */
 
 export type Box = { top: number; bottom: number; height: number };
@@ -41,9 +41,9 @@ export function isFlinging(dy: number, dtMs: number, viewport: number): boolean 
   return Math.abs(dy) / dtMs > (viewport * 1.1) / 1000;
 }
 
-/** Seen-time needed for a text of this many characters: 2 s to 5 s. */
+/** Seen-time needed for a text of this many characters: 5 s to 15 s (about 40 characters a second after 3 s). */
 export function requiredMs(chars: number): number {
-  return Math.round(Math.min(5000, Math.max(2000, 1000 + chars * 6)));
+  return Math.round(Math.min(15_000, Math.max(5000, 3000 + chars * 25)));
 }
 
 export const ACTIVE_WINDOW_MS = 45_000;

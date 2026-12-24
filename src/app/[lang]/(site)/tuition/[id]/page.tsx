@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import { eq } from "drizzle-orm";
 import { BookOpen, CalendarClock, CalendarDays, Lock, MapPin, Phone, UserRound, Users, Wallet } from "lucide-react";
-import { after } from "next/server";
 import { notFound } from "next/navigation";
 
 import { MessageButton } from "@/components/messages/message-ui";
@@ -20,9 +19,10 @@ import { getDict } from "@/lib/i18n/dict";
 import { levelNames } from "@/lib/tutors";
 import { districtName } from "@/lib/tutors/places";
 import { averageRating } from "@/lib/tutors/rules";
-import { addTuitionView, getTuition } from "@/lib/tutors/tuition";
+import { getTuition } from "@/lib/tutors/tuition";
 import { isListed } from "@/lib/tutors/tuition-rules";
 import { cn, href } from "@/lib/utils";
+import { ViewBeacon } from "@/components/content/view-beacon";
 
 async function load(lang: string, id: string) {
   if (!isLocale(lang) || !/^[0-9a-f-]{36}$/.test(id)) notFound();
@@ -54,7 +54,6 @@ export default async function TuitionPostPage({ params }: PageProps<"/[lang]/tui
   const n = (x: number) => formatNumber(x, locale);
   const expired = P.status === "open" && !isListed(P);
   const statusText = expired ? L.status.expired : L.status[P.status as keyof typeof L.status];
-  if (!data.own) after(() => addTuitionView(P.id).catch(() => {}));
   const myPhone =
     user && data.tutor?.status === "verified" && !data.mine
       ? ((await db.select({ phone: profiles.phone }).from(profiles).where(eq(profiles.userId, user.id)))[0]?.phone ?? "")
@@ -110,6 +109,7 @@ export default async function TuitionPostPage({ params }: PageProps<"/[lang]/tui
 
   return (
     <>
+      {!data.own && <ViewBeacon type="tuition" id={P.id} />}
       <PageHero
         title={tuitionHeading(P, names)}
         crumbs={[{ label: t.nav.home, href: href(locale, "/") }, { label: L.title, href: href(locale, "/tuition") }, { label: names[P.levelSlug] ?? P.levelSlug }]}

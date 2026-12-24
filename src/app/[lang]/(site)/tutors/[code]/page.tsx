@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import { BookOpen, Briefcase, CalendarClock, GraduationCap, MapPin, PencilLine, ShieldAlert, Wallet } from "lucide-react";
-import { after } from "next/server";
 import { notFound } from "next/navigation";
 
 import { ReviewBox } from "@/components/tutors/review-box";
@@ -16,10 +15,11 @@ import { getSessionUser, roleAtLeast } from "@/lib/auth/session";
 import { formatDate, formatNumber, isLocale } from "@/lib/i18n/config";
 import { getDict } from "@/lib/i18n/dict";
 import { profileHref } from "@/lib/profile/link";
-import { addTutorView, getTutor, levelNames, listReviews } from "@/lib/tutors";
+import { getTutor, levelNames, listReviews } from "@/lib/tutors";
 import { districtName } from "@/lib/tutors/places";
 import { averageRating, normalizeCode } from "@/lib/tutors/rules";
 import { cn, href } from "@/lib/utils";
+import { ViewBeacon } from "@/components/content/view-beacon";
 
 async function load(lang: string, raw: string) {
   if (!isLocale(lang)) notFound();
@@ -48,7 +48,6 @@ export default async function TutorPage({ params }: PageProps<"/[lang]/tutors/[c
   const t = getDict(locale);
   const L = t.tutors;
   const [names, reviews] = await Promise.all([levelNames(locale).catch(() => ({}) as Record<string, string>), listReviews(T.userId, user?.id ?? null)]);
-  if (!T.own) after(() => addTutorView(T.userId).catch(() => {}));
   const avg = averageRating(T.ratingSum, T.ratingCount);
   const n = (x: number) => formatNumber(x, locale);
 
@@ -62,6 +61,7 @@ export default async function TutorPage({ params }: PageProps<"/[lang]/tutors/[c
 
   return (
     <>
+      {!T.own && <ViewBeacon type="tutor" id={T.userId} />}
       <PageHero
         title={T.name}
         text={T.headline}

@@ -1,18 +1,18 @@
 import type { Metadata } from "next";
 import { ArrowRight, Lightbulb, LifeBuoy } from "lucide-react";
-import { after } from "next/server";
 import { notFound } from "next/navigation";
 
 import { Markdown } from "@/components/content/markdown";
 import { HelpFeedback } from "@/components/help/feedback";
 import Link from "@/components/ui/link";
 import { Crumbs } from "@/components/ui/page-hero";
-import { addHelpView, getHelpArticle, publishedHelp } from "@/lib/help";
+import { getHelpArticle, publishedHelp } from "@/lib/help";
 import { formatDate, isLocale, type Locale } from "@/lib/i18n/config";
 import { getDict } from "@/lib/i18n/dict";
 import { href } from "@/lib/utils";
 
 import { TOPIC_ICON } from "../topic-icons";
+import { ViewBeacon } from "@/components/content/view-beacon";
 
 async function load(lang: string, slug: string) {
   if (!isLocale(lang)) notFound();
@@ -35,7 +35,6 @@ export default async function HelpArticlePage({ params }: PageProps<"/[lang]/hel
   const { locale, a } = await load(lang, slug);
   const t = getDict(locale);
   const H = t.help;
-  after(() => addHelpView(a.id).catch(() => {}));
   const related = (await publishedHelp(locale).catch(() => [])).filter((x) => x.topic === a.topic && x.id !== a.id).slice(0, 5);
   const T = TOPIC_ICON[a.topic] ?? TOPIC_ICON.start;
   const topicName = H.topics[a.topic as keyof typeof H.topics] ?? a.topic;
@@ -43,6 +42,7 @@ export default async function HelpArticlePage({ params }: PageProps<"/[lang]/hel
 
   return (
     <div className="feed-canvas--sm mx-auto grid max-w-6xl gap-8 px-4 pb-6 pt-4 sm:pt-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
+      <ViewBeacon type="help" id={a.id} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
       <article className="min-w-0 sm:rounded-3xl sm:bg-card sm:p-8 sm:shadow-soft">
         <Crumbs items={[{ label: t.nav.home, href: href(locale, "/") }, { label: H.title, href: href(locale, "/help") }, { label: topicName, href: `${href(locale, "/help")}#${a.topic}` }]} className="mb-4" />

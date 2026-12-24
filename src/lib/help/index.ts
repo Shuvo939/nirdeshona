@@ -58,12 +58,6 @@ export async function searchHelp(locale: Locale, q: string, source: "search" | "
   return hits;
 }
 
-export async function addHelpView(id: string) {
-  await db
-    .update(helpArticles)
-    .set({ views: sql`${helpArticles.views} + 1` })
-    .where(eq(helpArticles.id, id));
-}
 
 export async function recordHelpFeedback(id: string, helpful: boolean, note: string | null) {
   const [row] = await db

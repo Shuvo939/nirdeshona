@@ -26,8 +26,8 @@ describe("attention", () => {
   });
 
   it("longer text needs longer, within 1.5–4 s", () => {
-    expect(requiredMs(0)).toBe(2000);
-    expect(requiredMs(200)).toBe(2200);
-    expect(requiredMs(5000)).toBe(5000);
+    expect(requiredMs(0)).toBe(5000);
+    expect(requiredMs(200)).toBe(8000);
+    expect(requiredMs(5000)).toBe(15_000);
   });
 });

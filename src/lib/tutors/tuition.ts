@@ -225,9 +225,6 @@ export async function getTuition(id: string, viewer: { id: string; staff: boolea
   };
 }
 
-export async function addTuitionView(id: string) {
-  await db.update(tuitionPosts).set({ views: sql`${tuitionPosts.views} + 1` }).where(eq(tuitionPosts.id, id));
-}
 
 async function syncApplications(postId: string) {
   await db

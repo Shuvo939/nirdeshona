@@ -547,6 +547,13 @@
       "when": 1798022347787,
       "tag": "0077_superb_blindfold",
       "breakpoints": true
+    },
+    {
+      "idx": 78,
+      "version": "7",
+      "when": 1798149539527,
+      "tag": "0078_heavy_skaar",
+      "breakpoints": true
     }
   ]
 }

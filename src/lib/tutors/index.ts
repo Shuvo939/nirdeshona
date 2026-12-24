@@ -113,9 +113,6 @@ export async function getTutor(code: string, viewer: { id: string; staff: boolea
   return { ...row, own };
 }
 
-export async function addTutorView(userId: string) {
-  await db.update(tutorProfiles).set({ views: sql`${tutorProfiles.views} + 1` }).where(eq(tutorProfiles.userId, userId));
-}
 
 export async function getMyTutor(userId: string) {
   const [row] = await db.select().from(tutorProfiles).where(eq(tutorProfiles.userId, userId));
