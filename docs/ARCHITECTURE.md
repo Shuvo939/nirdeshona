@@ -306,6 +306,13 @@ proposes a size inside the owner's limits; with AI review on, a model may only p
 safer options and explains the choice (aggregate numbers only). Modes: off / suggest / automatic. A size set by
 hand on /admin/usage pauses it for two hours. Settings, state and the decision log live in `OpsStore`.
 
+The Hyperdrive pool moves with the size: Neon sets `max_connections` by the compute's *minimum* size (≈450 per CU),
+so `poolFor(minCu)` keeps 80% of that (0.25 CU → 90, 2 CU → 720, at most 1,500). `resize()` grows the database
+before the pool and shrinks the pool before the database, so the pool never asks for more than Postgres allows;
+every run also re-syncs the pool to the current size. Needs `CF_HYPERDRIVE_TOKEN` (Hyperdrive → Edit); without it
+the database still resizes and the Autopilot tab says the pool isn't managed. Why: the 20k load tests stalled at
+Hyperdrive's default pool (60) with the database half idle — start p95 10 s.
+
 Every AI call attempt is logged in `ai_calls` (provider, model, latency, tokens, errors; no prompt text) for
 /admin/usage → AI; callers that must not wake the database pass `log: false`.
 

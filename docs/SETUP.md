@@ -89,6 +89,7 @@ Read-only keys. Add them as GitHub Actions secrets; the deploy copies them into 
 | Secret | Where to create it | Permissions |
 |---|---|---|
 | `CF_ANALYTICS_TOKEN` | Cloudflare → My Profile → API Tokens → Create Token → Custom token | Account → **Account Analytics → Read**, plus optional **Billing → Read** so the Workers plan is detected (without it the page assumes Workers Paid; override with the plain var `CF_WORKERS_PLAN=free`) |
+| `CF_HYPERDRIVE_TOKEN` | Cloudflare → My Profile → API Tokens → Create Token → Custom token | Account → **Hyperdrive → Edit**. Lets the database autopilot size Hyperdrive's connection pool with the database (`poolFor()` in `lib/autopilot/decide.ts`: 0.25 CU → 90, 2 CU → 720). Without it the pool stays as set in the dashboard and Admin → Usage → Autopilot says so. |
 | `NEON_API_KEY` | Neon console → Account settings → API keys → Create | Personal API key (Neon keys are not scoped; keep it secret) |
 
 `CLOUDFLARE_ACCOUNT_ID` is filled in by the deploy and `NEON_PROJECT_ID` is in `wrangler.jsonc`. Without the keys the page

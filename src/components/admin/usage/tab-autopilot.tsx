@@ -38,6 +38,7 @@ export async function AutopilotTab() {
             <p className="mt-2 text-4xl font-bold tabular-nums sm:text-5xl">{prod ? `${prod.minCu}–${prod.maxCu} CU` : "—"}</p>
             <p className="mt-1 text-sm opacity-75">
               {prod ? `${prod.state === "active" ? "Awake" : "Sleeping"} now · ` : ""}
+              {state.pool ? `pool ${nf.format(state.pool)} connections · ` : ""}
               last check {ago(state.lastRunAt)}
               {settings.mode !== "off" && nextRun != null ? ` · next in about ${nextRun || 1} min` : ""}
             </p>
@@ -48,6 +49,11 @@ export async function AutopilotTab() {
             )}
             {holding && <p className="mt-3 text-sm opacity-80">Changed by hand — the autopilot waits until {when(state.holdUntil!)}.</p>}
             {state.lastError && <p className="mt-3 rounded-2xl bg-danger px-3 py-2 text-sm text-white">{state.lastError}</p>}
+            {state.poolError && (
+              <p className="mt-3 max-w-xl rounded-2xl bg-background/10 px-3 py-2 text-sm">
+                <b>Connection pool not managed:</b> <span className="opacity-80">{state.poolError}. The database still resizes; the pool stays as it is.</span>
+              </p>
+            )}
           </div>
           <AutopilotButtons canAccept={!!state.pending} />
         </div>
