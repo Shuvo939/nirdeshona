@@ -4,6 +4,7 @@ import "server-only";
 import { and, desc, eq, inArray, sql } from "drizzle-orm";
 
 import { inCategoryTree, shownIn } from "@/lib/content/queries";
+import { SHARED, shared } from "@/lib/shared-cache";
 import { db } from "@/lib/db";
 import { articleReactions, articles, bookmarks, categories, comments, sections, users } from "@/lib/db/schema";
 import { publicUrl } from "@/lib/storage/url";
@@ -132,8 +133,13 @@ export async function popularBlogPosts(locale: Locale, limit = 3): Promise<FeedI
 
 export type Writer = { id: string; name: string; image: string | null; username: string | null; posts: number };
 
-/** Writers with the most published posts in the section (sidebar). */
-export async function activeWriters(sectionId: string, limit = 5): Promise<Writer[]> {
+/** Writers with the most published posts in the section (sidebar). Shared by everyone for an hour. */
+export function activeWriters(sectionId: string, limit = 5): Promise<Writer[]> {
+  return sharedWriters(sectionId, limit);
+}
+const sharedWriters = shared("blog:writers", [SHARED.content], 3600, (sectionId: string, limit: number) => activeWritersNow(sectionId, limit));
+
+async function activeWritersNow(sectionId: string, limit: number): Promise<Writer[]> {
   return db
     .select({ id: users.id, name: users.name, image: users.image, username: users.username, posts: sql<number>`count(*)::int` })
     .from(articles)

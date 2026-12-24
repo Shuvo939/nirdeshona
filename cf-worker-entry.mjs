@@ -829,6 +829,21 @@ const SEARCH_BOTS = /googlebot|google-inspectiontool|bingbot|duckduckbot|yandexb
 const PREVIEW_BOTS = /facebookexternalhit|twitterbot|linkedinbot|whatsapp|telegrambot|slackbot|discordbot|skypeuripreview/i;
 const ANY_BOT = /bot\b|bot\/|crawler|spider|crawl|slurp|facebookexternalhit|meta-externalagent|bytespider|gptbot|claudebot|ccbot|semrush|ahrefs|petalbot|python-requests|curl\/|wget|go-http-client|headlesschrome/i;
 const OWN_CLIENTS = /NirdeshonaSmoke/;
+// Always turned away (any site mode): SEO and backlink crawlers, internet scanners and AI training
+// crawlers. They bring no readers, and each visit to a page the edge doesn't hold can render it and
+// wake the database. Search engines, link previews and AI *search* bots are not on this list.
+const JUNK_BOTS = /seranking|mirendil|censys|semrush|ahrefs|mj12bot|dotbot|petalbot|blexbot|barkrowler|dataforseo|serpstat|megaindex|zoominfo|bytespider|gptbot|ccbot|claudebot|anthropic-ai|meta-externalagent|amazonbot|imagesiftbot|omgili|diffbot|cohere-ai|timpibot|velenpublicwebcrawler|expanse|internet-measurement|zgrab|masscan|nuclei/i;
+// A page asked for with no browser name at all, or by a bare command-line tool, is a script.
+const SCRIPT_UA = /^$|^curl\/|^wget\/|^python-requests|^go-http-client|^okhttp|^java\//i;
+
+/** A request we answer with a tiny 403 at once, before any page is rendered. */
+function junkVisit(request) {
+  const ua = request.headers.get("user-agent") ?? "";
+  if (OWN_CLIENTS.test(ua)) return false;
+  if (JUNK_BOTS.test(ua)) return true;
+  const path = new URL(request.url).pathname;
+  return !path.startsWith("/api/") && SCRIPT_UA.test(ua.trim());
+}
 const SIGN_IN = /^\/(bn|en)\/(login|verify-login|forgot-password|reset-password)\/?$|^\/api\/(auth\/|me$|captcha$|login-config$|site\/pass$)|^\/_next\//;
 
 async function siteState(env) {
@@ -1041,6 +1056,7 @@ async function vitals(request, env) {
 }
 
 async function edgeFetchSite(request, env, ctx) {
+  if (junkVisit(request)) return new Response("Forbidden", { status: 403, headers: { "content-type": "text/plain", "cache-control": "public, max-age=3600" } });
   const gate = await siteGate(env, request);
   if (gate !== "open") return closedResponse(request, gate);
   if (request.url.includes("/api/vitals") && new URL(request.url).pathname === "/api/vitals") return vitals(request, env);

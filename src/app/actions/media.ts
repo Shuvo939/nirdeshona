@@ -2,6 +2,7 @@
 
 import { eq, inArray, sql } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
+import { clearShared, SHARED } from "@/lib/shared-cache";
 import { z } from "zod";
 
 import { mediaUsage, mediaWhere, type MediaUse } from "@/lib/admin/media";
@@ -137,5 +138,6 @@ export async function replaceMedia(oldId: string, newId: string): Promise<Action
   await logActivity(me.id, "media.replace", { type: "media", id: prev.id }, { from, to, size: next.size });
   refresh();
   revalidatePath("/[lang]", "layout");
+  clearShared(SHARED.content);
   return { ok: true, key: to };
 }

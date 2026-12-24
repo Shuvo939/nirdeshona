@@ -2,6 +2,7 @@
 
 import { and, eq, ne } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
+import { clearShared, SHARED } from "@/lib/shared-cache";
 import { z } from "zod";
 
 import { logActivity } from "@/lib/audit";
@@ -27,6 +28,7 @@ const uuid = z.union([z.uuid(), z.literal("")]).transform((v) => v || null);
 function refresh() {
   forgetStrip();
   revalidatePath("/[lang]", "layout");
+  clearShared(SHARED.content);
 }
 
 const NoticeInput = z.object({

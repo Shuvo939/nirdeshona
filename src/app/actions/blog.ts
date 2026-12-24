@@ -2,6 +2,7 @@
 
 import { and, eq, like, ne, or } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
+import { clearShared, SHARED } from "@/lib/shared-cache";
 import { z } from "zod";
 
 import { logActivity } from "@/lib/audit";
@@ -26,6 +27,7 @@ import { readingMinutes, slugify } from "@/lib/slug";
 
 function refresh() {
   revalidatePath("/[lang]", "layout");
+  clearShared(SHARED.content);
 }
 
 const opt = (max: number) =>

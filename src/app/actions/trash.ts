@@ -2,6 +2,7 @@
 
 import { and, eq, isNotNull } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
+import { clearShared, SHARED } from "@/lib/shared-cache";
 import { z } from "zod";
 
 import { logActivity } from "@/lib/audit";
@@ -21,6 +22,7 @@ type Picked = { kind: string; id: string }[];
 
 function refresh() {
   revalidatePath("/[lang]", "layout");
+  clearShared(SHARED.content);
 }
 
 /** Is this binned post the writer's own, binned by them (not by an editor)? */
