@@ -3,12 +3,17 @@
 export type PageItem = number | "gap";
 
 /**
- * Pages to show around `page`: always the first and last, `around` on each side, gaps as "gap".
+ * Pages to show: the first and last `edges` pages, `around` on each side of `page`, gaps as "gap"
+ * (edges 2, around 0 on page 5 of 10 → 1 2 … 5 … 9 10).
  * With an unknown total (`pages` null, only `hasNext`), the list ends at page + 1 followed by a gap.
  */
-export function pageItems(page: number, pages: number | null, hasNext = false, around = 1): PageItem[] {
+export function pageItems(page: number, pages: number | null, hasNext = false, around = 1, edges = 1): PageItem[] {
   const last = pages ?? (hasNext ? page + 1 : page);
-  const want = new Set<number>([1, last]);
+  const want = new Set<number>();
+  for (let i = 0; i < edges; i++) {
+    if (1 + i <= last) want.add(1 + i);
+    if (last - i >= 1) want.add(last - i);
+  }
   for (let p = page - around; p <= page + around; p++) if (p >= 1 && p <= last) want.add(p);
   // Avoid a gap that hides a single page: show it instead.
   const sorted = [...want].sort((a, b) => a - b);
