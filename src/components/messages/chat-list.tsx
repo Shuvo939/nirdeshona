@@ -19,6 +19,7 @@ import { openSathi } from "@/components/help/sathi-dock";
 import { MessageSettings } from "./message-ui";
 import { PushPrompt } from "./push-prompt";
 import { shortTime } from "./time";
+import { VoiceButton } from "@/components/ui/voice-button";
 
 type L = Dict["messages"];
 export type ChatItem = { id: string; otherId: string; name: string; image: string | null; lastBody: string; lastAt: string; mine: boolean; empty: boolean; unread: boolean };
@@ -195,6 +196,7 @@ export function ChatList({
       <label className="mx-4 mb-2 flex h-10 items-center gap-2 rounded-full bg-muted px-3.5">
         <Search className="size-4 shrink-0 text-muted-foreground" />
         <input value={q} onChange={(e) => setQ(e.target.value)} placeholder={L.search} aria-label={L.search} className="min-w-0 flex-1 bg-transparent text-sm outline-none" />
+        <VoiceButton onText={setQ} className="size-8" />
       </label>
       {/* All / Unread, like Messenger. */}
       <div className="flex gap-2 px-4 pb-2">

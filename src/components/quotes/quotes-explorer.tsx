@@ -8,6 +8,7 @@ import { cn } from "@/lib/utils";
 
 import { QuoteCard } from "./quote-card";
 import type { QuoteLabels, QuoteView } from "./quote-item";
+import { VoiceButton } from "@/components/ui/voice-button";
 
 type Sort = "latest" | "popular" | "random";
 type Filters = { sort: Sort; cat: string | null; author: string | null; q: string };
@@ -152,8 +153,9 @@ export function QuotesExplorer({
             onChange={(e) => setTyped(e.target.value)}
             placeholder={labels.search}
             maxLength={80}
-            className="h-12 w-full rounded-full border border-border bg-card pl-11 pr-11 text-[15px] shadow-soft outline-none transition placeholder:text-muted-foreground focus:border-transparent focus:ring-2 focus:ring-foreground/20 [&::-webkit-search-cancel-button]:hidden"
+            className="h-12 w-full rounded-full border border-border bg-card pl-11 pr-20 text-[15px] shadow-soft outline-none transition placeholder:text-muted-foreground focus:border-transparent focus:ring-2 focus:ring-foreground/20 [&::-webkit-search-cancel-button]:hidden"
           />
+          <VoiceButton onText={setTyped} className={cn("absolute top-1/2 -translate-y-1/2", typed ? "right-10" : "right-2")} />
           {typed && (
             <button type="button" onClick={() => setTyped("")} aria-label={labels.clear} className="absolute right-2 top-1/2 grid size-8 -translate-y-1/2 place-items-center rounded-full text-muted-foreground hover:bg-muted hover:text-foreground">
               <X className="size-4" />

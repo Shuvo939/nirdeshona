@@ -12,6 +12,7 @@ import { Overlay } from "@/components/ui/sheet";
 import type { MyComment } from "@/lib/community/comments";
 import { formatDate, formatNumber, type Locale } from "@/lib/i18n/config";
 import { cn, href } from "@/lib/utils";
+import { VoiceButton } from "@/components/ui/voice-button";
 
 export type MyCommentLabels = {
   total: string;
@@ -164,7 +165,8 @@ export function MyComments({ items: initial, locale, labels: L }: { items: MyCom
       <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
         <label className="relative flex-1">
           <Search className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
-          <input value={q} onChange={(e) => setQ(e.target.value)} placeholder={L.search} className="h-10 w-full rounded-full bg-muted pl-10 pr-3 text-[15px] outline-none focus:ring-2 focus:ring-foreground/15" />
+          <input value={q} onChange={(e) => setQ(e.target.value)} placeholder={L.search} className="h-10 w-full rounded-full bg-muted pl-10 pr-11 text-[15px] outline-none focus:ring-2 focus:ring-foreground/15" />
+          <VoiceButton onText={setQ} className="absolute right-0.5 top-1/2 -translate-y-1/2" />
         </label>
         <div className="flex gap-2">
           <select value={sort} onChange={(e) => setSort(e.target.value as Sort)} aria-label={L.sortNew} className="h-10 min-w-0 flex-1 rounded-full bg-muted px-3 text-sm sm:flex-none">

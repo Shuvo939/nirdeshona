@@ -217,11 +217,12 @@ export function MobileMenu({
   const panel = (
     <div role="dialog" aria-modal="true" aria-label={labels.menuTitle} className="animate-fade-in fixed inset-0 z-[70] flex h-dvh w-screen flex-col bg-(--canvas) text-foreground lg:hidden">
       {/* Facebook-style: "Menu" and a close button; search is in the header, so it isn't repeated here. */}
-      <header className="shrink-0 bg-background">
-        <div className="flex h-16 items-center justify-between px-4">
-          <h2 className="text-2xl font-bold">{labels.menuTitle}</h2>
-          <button type="button" onClick={close} aria-label={labels.close} className={HEADER_BTN}>
-            <X className={HEADER_ICON} />
+      {/* The same title bar as the dashboard's menu (components/ui/sheet.tsx Overlay). */}
+      <header className="shrink-0 border-b border-border bg-card">
+        <div className="flex min-h-14 items-center justify-between gap-3 px-4 py-2">
+          <h2 className="min-w-0 flex-1 truncate font-sans text-base font-semibold">{labels.menuTitle}</h2>
+          <button type="button" onClick={close} aria-label={labels.close} className="grid size-10 shrink-0 place-items-center rounded-full text-muted-foreground hover:bg-muted hover:text-foreground">
+            <X className="size-5" />
           </button>
         </div>
       </header>

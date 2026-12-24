@@ -11,6 +11,7 @@ import { listUsers, USER_SORTS, USER_STATUSES, userStats, type UserSort, type Us
 import { requireRole, ROLES } from "@/lib/auth/session";
 import { formatNumber, isLocale } from "@/lib/i18n/config";
 import { cn } from "@/lib/utils";
+import { VoiceButton } from "@/components/ui/voice-button";
 
 export const metadata: Metadata = { robots: { index: false }, title: "Users" };
 
@@ -82,7 +83,8 @@ export default async function UsersAdmin({ params, searchParams }: PageProps<"/[
       <form method="get" className="mb-3 grid grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:items-center">
         <label className="relative col-span-2 sm:min-w-64 sm:flex-1">
           <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
-          <input name="q" defaultValue={q} placeholder="Name, e-mail or ID" className={cn(input, "h-10 pl-9")} />
+          <input name="q" defaultValue={q} placeholder="Name, e-mail or ID" className={cn(input, "h-10 pl-9 pr-11")} />
+          <VoiceButton className="absolute right-0.5 top-1/2 -translate-y-1/2" />
         </label>
         <select name="role" defaultValue={role ?? ""} className={cn(input, "h-10 sm:w-36")} aria-label="Role">
           <option value="">All roles</option>

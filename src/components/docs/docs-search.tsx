@@ -15,9 +15,10 @@ import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 
-import Link from "@/components/ui/link";
+import { SathiLink } from "@/components/dashboard/sathi-link";
 import { searchDocs, snippet, type SearchEntry } from "@/lib/docs/search";
 import { cn } from "@/lib/utils";
+import { VoiceButton } from "@/components/ui/voice-button";
 
 type Labels = {
   search: string;
@@ -236,6 +237,7 @@ export function DocsSearch({
                   }
                   className="h-14 min-w-0 flex-1 bg-transparent text-base outline-none"
                 />
+                <VoiceButton onText={(t) => (setQ(t), setActive(0))} />
                 {index === null && (
                   <Loader2 className="size-4 animate-spin text-muted-foreground" />
                 )}
@@ -263,13 +265,13 @@ export function DocsSearch({
                     <p className="text-muted-foreground">
                       {L.noResults.replace("{q}", q.trim())}
                     </p>
-                    <Link
-                      href={`/${locale}/help/ask?q=${encodeURIComponent(q.trim())}`}
-                      onClick={() => setOpen(false)}
+                    <SathiLink
+                      question={q.trim()}
+                      onOpen={() => setOpen(false)}
                       className="mt-4 inline-flex items-center gap-2 rounded-full bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground"
                     >
                       <MessageCircle className="size-4" /> {L.tryAsk}
-                    </Link>
+                    </SathiLink>
                   </div>
                 ) : (
                   <ul

@@ -13,6 +13,7 @@ import { getMyTutor, getTutor, levelNames, levelOptions, listTutors, tutorCounts
 import { DISTRICTS } from "@/lib/tutors/places";
 import { GENDERS, MEDIUMS, MODES, normalizeCode } from "@/lib/tutors/rules";
 import { cn, href } from "@/lib/utils";
+import { VoiceButton } from "@/components/ui/voice-button";
 
 const PER_PAGE = 24;
 
@@ -114,6 +115,7 @@ export default async function TutorsPage({ params, searchParams }: PageProps<"/[
       <form action={href(lang, "/tutors")} className="search-field flex items-center gap-2 bg-card p-1.5 pl-4 shadow-soft">
         <Search className="size-5 shrink-0 text-muted-foreground" />
         <input name="q" defaultValue={q ?? ""} placeholder={L.searchPh} aria-label={L.searchPh} maxLength={80} className="h-10 min-w-0 flex-1 bg-transparent text-[15px] outline-none" />
+        <VoiceButton />
         <button className="h-10 shrink-0 rounded-full bg-primary px-5 text-sm font-semibold text-primary-foreground">{L.search}</button>
       </form>
 

@@ -14,6 +14,7 @@ import { optionLetter } from "@/lib/exam/labels";
 import { formatDate, formatNumber, type Locale } from "@/lib/i18n/config";
 import type { Dict } from "@/lib/i18n/dict";
 import { cn } from "@/lib/utils";
+import { VoiceButton } from "@/components/ui/voice-button";
 
 export type SavedItem = {
   id: string;
@@ -118,7 +119,8 @@ export function SavedQuestions({ items: initial, locale, t, q }: { items: SavedI
         <div className="flex gap-2">
           <label className="relative min-w-0 flex-1">
             <Search className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
-            <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder={q.search} className="h-10 w-full rounded-full bg-muted pl-10 pr-4 text-[15px] outline-none focus:ring-2 focus:ring-foreground/15" />
+            <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder={q.search} className="h-10 w-full rounded-full bg-muted pl-10 pr-11 text-[15px] outline-none focus:ring-2 focus:ring-foreground/15" />
+            <VoiceButton onText={setQuery} className="absolute right-0.5 top-1/2 -translate-y-1/2" />
           </label>
           <button type="button" onClick={() => setSheet(true)} className={cn("relative inline-flex h-10 shrink-0 items-center gap-1.5 rounded-full px-3.5 text-sm font-semibold transition", active ? "bg-foreground text-background" : "bg-muted hover:bg-foreground/10")}>
             <SlidersHorizontal className="size-4" /> {q.filterBtn}

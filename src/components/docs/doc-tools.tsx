@@ -12,6 +12,7 @@ import {
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 
+import { SathiLink } from "@/components/dashboard/sathi-link";
 import Link from "@/components/ui/link";
 
 /** Copy link and print, beside the page title. */
@@ -117,9 +118,9 @@ export function DocFeedback({
             <p className="text-xs text-muted-foreground">{labels.fbWhy}</p>
           </form>
           <div className="flex flex-wrap gap-2">
-            <Link href={`/${locale}/help/ask?q=${encodeURIComponent(title)}`} className="inline-flex h-9 items-center gap-1.5 rounded-full bg-primary px-4 text-sm font-semibold text-primary-foreground">
+            <SathiLink question={title} className="inline-flex h-9 items-center gap-1.5 rounded-full bg-primary px-4 text-sm font-semibold text-primary-foreground">
               <MessageCircle className="size-4" /> {labels.tryAsk}
-            </Link>
+            </SathiLink>
             <Link href={`/${locale}/contact?topic=support`} className={btn}>
               <LifeBuoy className="size-4" /> {labels.report}
             </Link>

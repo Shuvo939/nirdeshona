@@ -1,14 +1,43 @@
 "use client";
 
-import type { ReactNode } from "react";
+import { useEffect, type ReactNode } from "react";
 
 import { openSathi } from "@/components/help/sathi-dock";
 
-/** Opens Sathi's popup from anywhere (no page change). */
-export function SathiLink({ className, label, icon }: { className?: string; label: string; icon?: ReactNode }) {
+/**
+ * Opens Sathi's chat popup from anywhere (no page change; Sathi has no page of its own). With a
+ * `question`, it is sent as the first message. `onOpen` runs too (e.g. to close a search dialog).
+ */
+export function SathiLink({ className, label, icon, question, onOpen, children }: { className?: string; label?: string; icon?: ReactNode; question?: string; onOpen?: () => void; children?: ReactNode }) {
   return (
-    <button type="button" onClick={() => openSathi()} className={className}>
-      {icon} {label}
+    <button
+      type="button"
+      onClick={() => {
+        onOpen?.();
+        openSathi(question);
+      }}
+      className={className}
+    >
+      {children ?? (
+        <>
+          {icon} {label}
+        </>
+      )}
     </button>
   );
+}
+
+/** Old /help/ask links land on /help?sathi=…: open the popup once, then tidy the address. */
+export function SathiFromQuery() {
+  useEffect(() => {
+    const u = new URL(window.location.href);
+    const v = u.searchParams.get("sathi");
+    if (v === null) return;
+    u.searchParams.delete("sathi");
+    window.history.replaceState(window.history.state, "", u.pathname + (u.search || "") + u.hash);
+    // After the docks have mounted their listeners.
+    const t = setTimeout(() => openSathi(v && v !== "1" ? v : undefined), 300);
+    return () => clearTimeout(t);
+  }, []);
+  return null;
 }

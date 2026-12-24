@@ -11,6 +11,7 @@ import { FeedTime } from "@/components/ui/feed-time";
 import { formatNumber, type Locale } from "@/lib/i18n/config";
 import { DELETE_UI } from "@/lib/i18n/delete-strings";
 import { cn } from "@/lib/utils";
+import { VoiceButton } from "@/components/ui/voice-button";
 
 const KINDS = ["article", "thread", "answer", "comment", "note", "review", "notification", "result", "document", "quote"] as const;
 type Kind = (typeof KINDS)[number];
@@ -150,7 +151,8 @@ export function TrashList({ items, locale, L, staff = false, canPurge = true }: 
         <div className="flex flex-wrap items-center gap-2">
           <label className="relative min-w-0 flex-1 basis-56">
             <Search className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
-            <input value={q} onChange={(e) => setQ(e.target.value)} placeholder={L.search} className="h-10 w-full rounded-full bg-muted pl-10 pr-4 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring" />
+            <input value={q} onChange={(e) => setQ(e.target.value)} placeholder={L.search} className="h-10 w-full rounded-full bg-muted pl-10 pr-11 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring" />
+            <VoiceButton onText={setQ} className="absolute right-0.5 top-1/2 -translate-y-1/2" />
           </label>
           {!sel.on && (
             <button type="button" onClick={sel.start} className="inline-flex h-10 items-center gap-1.5 rounded-full bg-muted px-4 text-sm font-semibold transition hover:bg-muted/70">

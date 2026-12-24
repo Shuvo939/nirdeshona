@@ -10,6 +10,7 @@ import { bookmark } from "@/app/actions/community";
 import { toast } from "@/components/community/toast";
 import { formatDate, formatNumber, type Locale } from "@/lib/i18n/config";
 import { cn } from "@/lib/utils";
+import { VoiceButton } from "@/components/ui/voice-button";
 
 export type SavedItem = { id: string; title: string; excerpt: string | null; href: string; cover: string | null; section: string; sectionName: string; publishedAt: string | null; minutes: number; order: number };
 type Sort = "saved" | "new" | "title";
@@ -57,7 +58,8 @@ export function SavedList({ items: initial, locale, labels }: { items: SavedItem
       <div className="grid grid-cols-2 gap-2 rounded-3xl bg-card p-3 shadow-soft sm:flex sm:flex-wrap">
         <label className="relative col-span-2 sm:min-w-60 sm:flex-1">
           <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
-          <input value={q} onChange={(e) => setQ(e.target.value)} placeholder={labels.search} className={cn(field, "w-full pl-9")} />
+          <input value={q} onChange={(e) => setQ(e.target.value)} placeholder={labels.search} className={cn(field, "pr-11 w-full pl-9")} />
+          <VoiceButton onText={setQ} className="absolute right-0.5 top-1/2 -translate-y-1/2" />
         </label>
         <select value={section} onChange={(e) => setSection(e.target.value)} className={cn(field, "min-w-0")}>
           <option value="">{labels.allSections}</option>

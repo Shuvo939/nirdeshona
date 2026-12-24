@@ -282,7 +282,7 @@ export function ChatDock({ locale, L, agent, children }: { locale: Locale; L: L;
   };
 
   // Open Sathi from anywhere (chat list, a button): a chat like the others. In the help centre and the
-  // docs (quiet here) SathiDock answers instead; the full /messages page opens Sathi's own page.
+  // docs and on the full /messages page, SathiDock answers instead.
   const openRef = useRef(openChat);
   const listRef = useRef(listOpen);
   useEffect(() => {
@@ -292,7 +292,7 @@ export function ChatDock({ locale, L, agent, children }: { locale: Locale; L: L;
   useEffect(() => {
     const on = (e: Event) => {
       if (!sathiHere) {
-        if (onPage) router.push(`/${locale}/help/ask`);
+        // The full messages page and the help centre/docs: SathiDock shows the popup there.
         return;
       }
       const q = (e as CustomEvent<{ question?: string }>).detail?.question;

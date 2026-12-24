@@ -9,6 +9,7 @@ import { cn } from "@/lib/utils";
 
 import { TOOL_CATALOG, TOOL_CATS, type ToolCat, type ToolInfo } from "./catalog";
 import { favourites, onPrefs, recents, toggleFavourite } from "./prefs";
+import { VoiceButton } from "@/components/ui/voice-button";
 
 export type HubItem = { slug: string; short: string; text: string; href: string };
 export type HubLabels = {
@@ -98,8 +99,9 @@ export function ToolsHub({ items, labels: L, bn }: { items: HubItem[]; labels: H
             value={q}
             onChange={(e) => setQ(e.target.value)}
             placeholder={L.searchPh}
-            className="h-14 w-full rounded-2xl border border-border bg-card pl-12 pr-12 text-base shadow-soft outline-none transition focus:border-foreground"
+            className="h-14 w-full rounded-2xl border border-border bg-card pl-12 pr-24 text-base shadow-soft outline-none transition focus:border-foreground"
           />
+          <VoiceButton onText={setQ} className={cn("absolute top-1/2 -translate-y-1/2", q ? "right-12" : "right-3")} />
           {q ? (
             <button type="button" onClick={() => setQ("")} aria-label="×" className="absolute right-3 top-1/2 grid size-9 -translate-y-1/2 place-items-center rounded-full hover:bg-muted">
               <X className="size-4" />

@@ -10,6 +10,7 @@ import { KINDS } from "@/lib/exercises/model";
 import { readSettings } from "@/lib/exercises/settings";
 import { KIND_INFO } from "@/lib/exercises/syntax";
 import { formatDate, isLocale } from "@/lib/i18n/config";
+import { VoiceButton } from "@/components/ui/voice-button";
 
 export const metadata = { title: "Exercises" };
 
@@ -34,6 +35,7 @@ export default async function ExercisesAdmin({ params, searchParams }: PageProps
       {sp(s, "archived") && <p className="mb-4 rounded-xl bg-warning-soft p-3 text-sm text-warning">Readers have tried that exercise, so it was archived instead of deleted.</p>}
       <form method="get" className="mb-4 flex flex-wrap gap-2">
         <input name="q" defaultValue={q} placeholder="Search title or slug" className={`${input} max-w-xs`} />
+        <VoiceButton />
         <select name="kind" defaultValue={kind ?? ""} className={`${input} w-auto`}>
           <option value="">All types</option>
           {KINDS.map((k) => (

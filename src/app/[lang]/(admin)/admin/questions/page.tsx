@@ -9,6 +9,7 @@ import { requireRole } from "@/lib/auth/session";
 import { QUESTION_STATUSES, QUESTION_TYPES, TYPE_LABELS } from "@/lib/exam/question-input";
 import { isLocale } from "@/lib/i18n/config";
 import { cn } from "@/lib/utils";
+import { VoiceButton } from "@/components/ui/voice-button";
 
 export const metadata = { title: "Question bank" };
 
@@ -31,6 +32,7 @@ export default async function QuestionsAdmin({ params, searchParams }: PageProps
       )}
       <form method="get" className="mb-4 grid gap-2 sm:grid-cols-6">
         <input name="q" defaultValue={f.q} placeholder="Search question text" className={cn(input, "sm:col-span-2")} />
+        <VoiceButton />
         <select name="level" defaultValue={f.levelId ?? ""} className={input}>
           <option value="">All levels</option>
           {levels.map((l) => <option key={l.id} value={l.id}>{l.nameEn}</option>)}

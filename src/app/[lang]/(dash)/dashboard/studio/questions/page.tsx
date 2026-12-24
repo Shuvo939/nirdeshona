@@ -12,6 +12,7 @@ import { getDict } from "@/lib/i18n/dict";
 import { myQuestions } from "@/lib/studio";
 import { requireTeacher } from "@/lib/studio/guard";
 import { cn, href } from "@/lib/utils";
+import { VoiceButton } from "@/components/ui/voice-button";
 
 export const metadata: Metadata = { robots: { index: false } };
 
@@ -46,7 +47,8 @@ export default async function StudioQuestions({ params, searchParams }: PageProp
       <div className="flex flex-col gap-3 px-4 lg:px-0">
         <form className="flex gap-2">
           {status && <input type="hidden" name="status" value={status} />}
-          <input name="q" defaultValue={q} placeholder={Q.search} className="h-12 w-full rounded-2xl bg-card px-4 text-[15px] shadow-soft outline-none" />
+          <input name="q" defaultValue={q} placeholder={Q.search} className="h-12 w-full min-w-0 rounded-2xl bg-card px-4 text-[15px] shadow-soft outline-none" />
+          <VoiceButton className="size-12 bg-card shadow-soft" />
           <button aria-label={Q.search} className="grid size-12 shrink-0 place-items-center rounded-full bg-primary text-primary-foreground">
             <Search className="size-5" />
           </button>

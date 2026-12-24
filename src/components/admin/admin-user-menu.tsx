@@ -115,7 +115,7 @@ export function AdminUserMenu({
       {open && (
         <div
           role="menu"
-          className="animate-menu-in absolute right-0 top-full z-50 mt-2 flex max-h-[calc(100dvh-5.5rem)] w-[min(19rem,calc(100vw-1.5rem))] flex-col overflow-hidden rounded-3xl bg-card shadow-float"
+          className="animate-menu-in absolute right-0 top-full z-50 mt-4 flex max-h-[calc(100dvh-5.5rem)] lg:mt-5 w-[min(19rem,calc(100vw-1.5rem))] flex-col overflow-hidden rounded-3xl bg-card shadow-float"
         >
           <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-2">
             <div className="flex items-center gap-3 rounded-2xl bg-muted/70 p-3">

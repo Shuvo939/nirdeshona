@@ -6,6 +6,7 @@ import { useEffect, useState, type MouseEvent } from "react";
 
 import { HELP_TAB_EVENT, openHelpTab } from "./help-tabs";
 
+import { openSathi } from "@/components/help/sathi-dock";
 import Link from "@/components/ui/link";
 import { cn } from "@/lib/utils";
 
@@ -26,12 +27,18 @@ export function HelpNav({ locale, labels, variant }: { locale: string; labels: L
   const atHome = path === "/help";
   const items = [
     { key: "home", to: "/help", icon: House, on: atHome && tab === "home" },
-    { key: "topics", to: "/help", icon: LayoutGrid, on: (atHome && tab === "topics") || /^\/help\/(?!ask)/.test(path) },
+    { key: "topics", to: "/help", icon: LayoutGrid, on: (atHome && tab === "topics") || /^\/help\/./.test(path) },
     { key: "faq", to: "/help", icon: CircleHelp, on: atHome && tab === "faq" },
-    { key: "ask", to: "/help", icon: MessageCircleQuestion, on: (atHome && tab === "ask") || path.startsWith("/help/ask") },
+    // Sathi opens as a chat popup (it has no page or tab of its own).
+    { key: "ask", to: "/help", icon: MessageCircleQuestion, on: false },
     { key: "contact", to: "/help", icon: Mail, on: atHome && tab === "contact" },
   ] as const;
   const go = (key: string) => (e: MouseEvent) => {
+    if (key === "ask") {
+      e.preventDefault();
+      openSathi();
+      return;
+    }
     if (atHome) e.preventDefault();
     openHelpTab(key);
   };

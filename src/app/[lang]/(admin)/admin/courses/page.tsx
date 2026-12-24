@@ -6,6 +6,7 @@ import { pageOf, qs, sp } from "@/lib/admin/params";
 import { listCoursesAdmin } from "@/lib/admin/queries";
 import { requireStaff } from "@/lib/auth/session";
 import { formatDate, isLocale } from "@/lib/i18n/config";
+import { VoiceButton } from "@/components/ui/voice-button";
 
 export const metadata = { title: "Courses" };
 
@@ -24,6 +25,7 @@ export default async function CoursesAdmin({ params, searchParams }: PageProps<"
       {sp(s, "archived") && <p className="mb-4 rounded-xl bg-warning-soft p-3 text-sm text-warning">Students are enrolled in that course, so it was archived instead of deleted.</p>}
       <form method="get" className="mb-4 flex gap-2">
         <input name="q" defaultValue={q} placeholder="Search" className={input} />
+        <VoiceButton />
         <button className={btnGhost}>Search</button>
       </form>
       {rows.length === 0 ? (

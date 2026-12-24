@@ -10,6 +10,7 @@ import { COURSE_CATEGORIES, listCourses } from "@/lib/courses";
 import { formatNumber, isLocale, type Locale } from "@/lib/i18n/config";
 import { getDict } from "@/lib/i18n/dict";
 import { cn, href } from "@/lib/utils";
+import { VoiceButton } from "@/components/ui/voice-button";
 
 export async function generateMetadata({ params }: PageProps<"/[lang]/courses">): Promise<Metadata> {
   const { lang } = await params;
@@ -63,6 +64,7 @@ export default async function CoursesPage({ params, searchParams }: PageProps<"/
           {category && <input type="hidden" name="cat" value={category} />}
           <Search className="size-4 shrink-0 text-primary" />
           <input name="q" defaultValue={q} placeholder={t.courses.search} aria-label={t.courses.search} className="h-10 min-w-0 flex-1 bg-transparent outline-none" />
+          <VoiceButton />
           <button className="rounded-full bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground">{t.ui.search}</button>
         </form>
       </PageHero>

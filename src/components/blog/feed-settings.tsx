@@ -14,6 +14,7 @@ import { feedSignal, sendNow } from "@/lib/feed/signals";
 import type { Locale } from "@/lib/i18n/config";
 import type { Dict } from "@/lib/i18n/dict";
 import { cn } from "@/lib/utils";
+import { VoiceButton } from "@/components/ui/voice-button";
 
 export type FeedSettingsLabels = Dict["blog"]["feed"]["settings"];
 
@@ -327,6 +328,7 @@ export function FeedSettings({ L, locale, loginHref, onDone }: { L: FeedSettings
                   <label className="flex h-11 items-center gap-2 rounded-full bg-muted px-4 focus-within:ring-2 focus-within:ring-foreground/20">
                     <Search className="size-4 shrink-0 text-muted-foreground" />
                     <input value={q} onChange={(e) => setQ(e.target.value)} placeholder={L.search} className="min-w-0 flex-1 bg-transparent text-[15px] outline-none" />
+                    <VoiceButton onText={setQ} className="size-8" />
                     {q && (
                       <button type="button" onClick={() => setQ("")} aria-label={L.done} className="text-muted-foreground">
                         <X className="size-4" />

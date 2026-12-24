@@ -10,11 +10,11 @@ import {
   LifeBuoy,
   Mail,
   MessageCircle,
-  MessageCircleQuestion,
   Search,
 } from "lucide-react";
 
 import { HelpTabs } from "@/components/help/help-tabs";
+import { SathiFromQuery, SathiLink } from "@/components/dashboard/sathi-link";
 import { faq } from "@/content/pages";
 import { notFound } from "next/navigation";
 
@@ -26,6 +26,7 @@ import { getDict } from "@/lib/i18n/dict";
 import { href } from "@/lib/utils";
 
 import { TOPIC_ICON } from "../topic-icons";
+import { VoiceButton } from "@/components/ui/voice-button";
 
 export async function generateMetadata({
   params,
@@ -94,6 +95,7 @@ export default async function HelpPage({
             aria-label={H.searchPh}
             className="h-10 min-w-0 flex-1 bg-transparent text-[15px] outline-none"
           />
+          <VoiceButton />
           <button
             type="submit"
             className="rounded-full bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground"
@@ -103,6 +105,7 @@ export default async function HelpPage({
         </form>
       </PageHero>
 
+      <SathiFromQuery />
       <div className="mx-auto max-w-4xl px-4 pb-8">
         <HelpTabs
           tabs={[
@@ -178,7 +181,8 @@ export default async function HelpPage({
                       </section>
                     )}
                   </div>
-                  <div className="flex flex-col gap-4">
+                  {/* Sathi first on phones: the quickest help, so it isn't at the bottom. */}
+                  <div className="order-first flex flex-col gap-4 lg:order-none">
                     <section className="rounded-3xl bg-card p-5 shadow-soft">
                       <div className="flex items-center gap-3">
                         <span
@@ -202,21 +206,15 @@ export default async function HelpPage({
                       </p>
                       <div className="mt-3 flex flex-wrap gap-1.5">
                         {quick.map((s) => (
-                          <Link
-                            key={s}
-                            href={`${href(lang, "/help/ask")}?q=${encodeURIComponent(s)}`}
-                            className="rounded-full border border-border px-3 py-1 text-xs font-medium transition hover:bg-muted"
+                          <SathiLink key={s} question={s} className="rounded-full border border-border px-3 py-1 text-xs font-medium transition hover:bg-muted"
                           >
                             {s}
-                          </Link>
+                          </SathiLink>
                         ))}
                       </div>
-                      <Link
-                        href={href(lang, "/help/ask")}
-                        className="mt-4 flex items-center justify-center gap-2 rounded-full bg-primary px-4 py-2.5 text-sm font-semibold text-primary-foreground"
-                      >
+                      <SathiLink className="mt-4 flex w-full items-center justify-center gap-2 rounded-full bg-primary px-4 py-2.5 text-sm font-semibold text-primary-foreground">
                         <MessageCircle className="size-4" /> {A.askCta}
-                      </Link>
+                      </SathiLink>
                     </section>
                   </div>
                 </div>
@@ -298,54 +296,6 @@ export default async function HelpPage({
                       </div>
                     </section>
                   ))}
-                </div>
-              ),
-            },
-            {
-              key: "ask",
-              label: S.ask,
-              icon: <MessageCircleQuestion className="size-4" />,
-              body: (
-                <div className="max-w-xl">
-                  <section className="rounded-3xl bg-card p-5 shadow-soft">
-                    <div className="flex items-center gap-3">
-                      <span
-                        aria-hidden
-                        className="relative grid size-11 shrink-0 place-items-center rounded-full bg-primary text-lg font-bold text-primary-foreground"
-                      >
-                        {A.name.slice(0, 1)}
-                        <span className="absolute bottom-0 right-0 size-3 rounded-full border-2 border-card bg-success" />
-                      </span>
-                      <span className="min-w-0">
-                        <span className="block font-bold leading-tight">
-                          {A.name}
-                        </span>
-                        <span className="block text-xs text-success">
-                          {A.status}
-                        </span>
-                      </span>
-                    </div>
-                    <p className="mt-3 text-sm text-muted-foreground">
-                      {A.askText}
-                    </p>
-                    <div className="mt-3 flex flex-wrap gap-1.5">
-                      {quick.map((s) => (
-                        <Link
-                          key={s}
-                          href={`${href(lang, "/help/ask")}?q=${encodeURIComponent(s)}`}
-                          className="rounded-full border border-border px-3 py-1 text-xs font-medium transition hover:bg-muted"
-                        >
-                          {s}
-                        </Link>
-                      ))}
-                    </div>
-                    <Link
-                      href={href(lang, "/help/ask")}
-                      className="mt-4 flex items-center justify-center gap-2 rounded-full bg-primary px-4 py-2.5 text-sm font-semibold text-primary-foreground"
-                    >
-                      <MessageCircle className="size-4" /> {A.askCta}
-                    </Link>
-                  </section>
                 </div>
               ),
             },

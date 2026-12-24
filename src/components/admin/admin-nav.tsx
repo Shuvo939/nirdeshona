@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowUpRight, CheckCircle2, ChevronDown, ChevronRight, CornerDownLeft, Menu, Plus, Search } from "lucide-react";
+import { ArrowUpRight, CheckCircle2, ChevronDown, ChevronRight, CornerDownLeft, Menu, Plus, Search, X } from "lucide-react";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
 
@@ -10,6 +10,7 @@ import { Overlay } from "@/components/ui/sheet";
 import { cn } from "@/lib/utils";
 
 import { activeAdminLink, adminCreateFor, adminGroupsFor, adminTint, type AdminAccess, type AdminGroup } from "./admin-sections";
+import { VoiceButton } from "@/components/ui/voice-button";
 
 const CLOSED_KEY = "nd.adminNav.closed";
 
@@ -95,17 +96,13 @@ export function AdminSidebar({ base, access }: { base: string; access: AdminAcce
   const groups = adminGroupsFor(access);
   return (
     <nav aria-label="Admin sections" className="hidden w-60 shrink-0 lg:block">
-      <div className="sticky top-[8.25rem] max-h-[calc(100dvh-9.25rem)] overflow-y-auto rounded-3xl bg-card p-3 shadow-soft [scrollbar-width:thin]">
+      <div className="sticky top-[5.5rem] max-h-[calc(100dvh-6.5rem)] overflow-y-auto rounded-3xl bg-card p-3 shadow-soft [scrollbar-width:thin]">
         <GroupList groups={groups} base={base} />
       </div>
     </nav>
   );
 }
 
-/**
- * The admin header's second row: where you are (Admin › group › page) and what is waiting for staff
- * (answers to grade, posts to review, new messages…) as count chips, one tap from the queue.
- */
 export function AdminSubBar({ base, access, todo }: { base: string; access: AdminAccess; todo: { key: string; label: string; href: string; n: number }[] }) {
   const groups = useMemo(() => adminGroupsFor(access), [access]);
   const pathname = usePathname();
@@ -246,7 +243,7 @@ function CreateMenu({ base, items }: { base: string; items: { href: string; labe
         <Plus className={cn(HEADER_ICON, "lg:size-4")} /> <span className="hidden lg:inline">New</span> <ChevronDown className="hidden size-3.5 opacity-70 lg:block" />
       </button>
       {open && (
-        <div role="menu" className="animate-menu-in absolute right-0 top-full z-50 mt-2 w-60 overflow-hidden rounded-2xl bg-card p-1.5 shadow-float">
+        <div role="menu" className="animate-menu-in absolute right-0 top-full z-50 mt-4 w-60 lg:mt-5 overflow-hidden rounded-2xl bg-card p-1.5 shadow-float">
           {items.map((i) => (
             <Link key={i.href} role="menuitem" href={base + i.href} className="flex items-center gap-2 rounded-xl px-3 py-2.5 text-sm font-medium hover:bg-muted">
               <Plus className="size-3.5 text-muted-foreground" /> {i.label}
@@ -285,8 +282,9 @@ function JumpDialog({ open, onClose, groups, create, base }: { open: boolean; on
     router.push(href);
   };
   return (
-    <Overlay open={open} onClose={onClose} side="center" className="sm:max-w-lg" bodyClassName="p-0">
-      <div className="flex items-center gap-2 border-b border-border px-4">
+        // Full screen on phones (like the main site's search); a centred window from md up.
+    <Overlay open={open} onClose={onClose} side="full" className="md:h-auto md:max-h-[80dvh] md:w-[min(36rem,calc(100%-2rem))]" bodyClassName="p-0">
+      <div className="sticky top-0 z-10 flex items-center gap-2 border-b border-border bg-card px-4 pt-[env(safe-area-inset-top)]">
         <Search className="size-4 text-muted-foreground" />
         <input
           ref={input}
@@ -310,6 +308,10 @@ function JumpDialog({ open, onClose, groups, create, base }: { open: boolean; on
           aria-label="Jump to an admin page"
           className="h-14 min-w-0 flex-1 bg-transparent text-base outline-none placeholder:text-muted-foreground"
         />
+        <VoiceButton label="Search by voice" onText={(t) => (setQ(t), setSel(0))} />
+        <button type="button" onClick={onClose} aria-label="Close" className="grid size-9 shrink-0 place-items-center rounded-full text-muted-foreground hover:bg-muted md:hidden">
+          <X className="size-5" />
+        </button>
       </div>
       <ul className="max-h-[60dvh] overflow-y-auto p-2">
         {hits.length === 0 && <li className="px-3 py-6 text-center text-sm text-muted-foreground">Nothing matches “{q}”.</li>}

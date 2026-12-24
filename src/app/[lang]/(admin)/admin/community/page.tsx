@@ -8,6 +8,7 @@ import { listThreadsAdmin } from "@/lib/admin/queries";
 import { requireRole } from "@/lib/auth/session";
 import { isLocale } from "@/lib/i18n/config";
 import { cn } from "@/lib/utils";
+import { VoiceButton } from "@/components/ui/voice-button";
 
 export const metadata = { title: "Community" };
 
@@ -53,6 +54,7 @@ export default async function CommunityAdmin({ params, searchParams }: PageProps
           <input type="hidden" name="tab" value={tab} />
           {kind && <input type="hidden" name="kind" value={kind} />}
           <input name="q" defaultValue={q} placeholder="Search title or text" className={cn(input, "w-56")} />
+          <VoiceButton />
           <button className={btnGhost}>Search</button>
         </form>
       </div>

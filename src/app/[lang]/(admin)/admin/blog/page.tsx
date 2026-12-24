@@ -10,6 +10,7 @@ import { requireRole, roleAtLeast } from "@/lib/auth/session";
 import { blogPostsAdmin, blogStatusCounts, type BlogAdminTab } from "@/lib/blog/queries";
 import { formatDate, formatNumber, isLocale } from "@/lib/i18n/config";
 import { cn } from "@/lib/utils";
+import { VoiceButton } from "@/components/ui/voice-button";
 
 export const metadata = { title: "Blog posts" };
 
@@ -62,6 +63,7 @@ export default async function BlogAdmin({ params, searchParams }: PageProps<"/[l
       <Form action={base} className="mb-4 flex flex-col gap-2 sm:flex-row">
         {tab !== "review" && <input type="hidden" name="tab" value={tab} />}
         <input name="q" defaultValue={f.q} placeholder="Search title or slug" className={cn(input, "sm:flex-1")} />
+        <VoiceButton />
         <div className="flex gap-2">
           <select name="locale" defaultValue={f.locale ?? ""} className={cn(input, "sm:w-36")} aria-label="Language">
             <option value="">Both languages</option>
