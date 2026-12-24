@@ -179,7 +179,7 @@ export function DocsSearch({
         type="button"
         onClick={show}
         aria-label={L.search}
-        className="flex h-10 items-center gap-2 rounded-full text-muted-foreground transition hover:text-foreground max-md:w-10 max-md:justify-center max-md:hover:bg-muted md:w-72 md:border md:border-border md:bg-card md:pl-3.5 md:pr-1.5 md:hover:border-foreground/30 lg:w-80"
+        className="flex h-10 items-center gap-2 rounded-full transition max-md:w-10 max-md:justify-center max-md:bg-foreground/[0.07] max-md:text-foreground max-md:hover:bg-foreground/[0.12] max-md:active:scale-95 md:w-72 md:text-muted-foreground md:hover:text-foreground md:border md:border-border md:bg-card md:pl-3.5 md:pr-1.5 md:hover:border-foreground/30 lg:w-80"
       >
         <Search className="size-[18px] shrink-0" />
         <span className="hidden flex-1 truncate text-left text-sm md:block">

@@ -38,7 +38,7 @@ export default async function AdminLayout({ children, params }: LayoutProps<"/[l
       <NavProgress />
       {access.owner && <SitePassClaim />}
       <header className="sticky top-0 z-40 border-b border-border bg-background/90 backdrop-blur-md print:hidden supports-[backdrop-filter]:bg-background/80">
-        <div className="mx-auto flex h-14 max-w-[90rem] items-center gap-2 px-3 sm:px-4">
+        <div className="mx-auto flex h-16 max-w-[90rem] items-center gap-1.5 px-3 sm:px-4 lg:h-[4.5rem]">
           <AdminTopBar
             base={base}
             access={access}
@@ -46,10 +46,10 @@ export default async function AdminLayout({ children, params }: LayoutProps<"/[l
             brand={
               // The app icon (same as the favicon): the logo signed-in people see everywhere.
               // eslint-disable-next-line @next/next/no-img-element
-              <img src="/apple-icon.png" alt="Nirdeshona" width={36} height={36} className="size-9 rounded-xl" />
+              <img src="/apple-icon.png" alt="Nirdeshona" width={40} height={40} className="size-9 rounded-xl lg:size-10" />
             }
           />
-          <div className="flex shrink-0 items-center gap-0.5 sm:gap-1">
+          <div className="flex shrink-0 items-center gap-1.5">
             <AdminAccount
               user={{ name: user.name, email: user.email, image: user.image, role: user.role }}
               lang={lang}

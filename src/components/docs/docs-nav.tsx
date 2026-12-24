@@ -1,11 +1,12 @@
 "use client";
 
-import { ChevronDown, Lock, Menu, X } from "lucide-react";
+import { ChevronDown, ChevronRight, Lock } from "lucide-react";
 import { usePathname } from "next/navigation";
-import { useEffect, useState } from "react";
-import { createPortal } from "react-dom";
+import { useState } from "react";
 
 import { useAccount } from "@/components/account/account-provider";
+import { HEADER_BTN, HEADER_ICON } from "@/components/layout/header-btn";
+import { Overlay } from "@/components/ui/sheet";
 import Link from "@/components/ui/link";
 import { roleAtLeast, type Role } from "@/lib/auth/roles";
 import type { NavSection } from "@/lib/docs";
@@ -118,76 +119,92 @@ export function DocsSidebar({
   );
 }
 
-/** Phones and tablets: the same tree in a sheet from the left. */
-export function DocsMobileMenu({
-  nav,
-  labels,
-}: {
-  nav: NavSection[];
-  labels: Labels;
-}) {
+/**
+ * Phones and tablets: the docs' contents behind a list button at the far right of the header (like the
+ * dashboard's menu). A full-screen sheet on the grey canvas: each section a card with its coloured
+ * icon, its pages as rows, the open page marked; team sections under their own label.
+ */
+export function DocsMobileMenu({ nav, labels }: { nav: NavSection[]; labels: Labels }) {
   const [open, setOpen] = useState(false);
-  const pathname = usePathname();
-  useEffect(() => {
-    queueMicrotask(() => setOpen(false));
-  }, [pathname]);
-  useEffect(() => {
-    if (!open) return;
-    const k = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
-    document.addEventListener("keydown", k);
-    document.documentElement.style.overflow = "hidden";
-    return () => {
-      document.removeEventListener("keydown", k);
-      document.documentElement.style.overflow = "";
-    };
-  }, [open]);
+  const pathname = usePathname() ?? "";
+  const visible = useVisible(nav);
+  const close = () => setOpen(false);
   return (
-    <>
+    <div className="lg:hidden print:hidden">
       <button
         type="button"
         onClick={() => setOpen(true)}
         aria-label={labels.menu}
+        title={labels.menu}
         aria-expanded={open}
-        className="grid size-10 shrink-0 place-items-center rounded-full transition hover:bg-muted lg:hidden"
+        aria-haspopup="dialog"
+        className={cn(HEADER_BTN, open && "bg-foreground text-background")}
       >
-        <Menu className="size-5" />
+        <ListIcon className={HEADER_ICON} />
       </button>
-      {open &&
-        createPortal(
-          <div
-            className="fixed inset-0 z-[70] lg:hidden"
-            role="dialog"
-            aria-modal="true"
-            aria-label={labels.menu}
-          >
-            <button
-              type="button"
-              aria-label={labels.close}
-              className="absolute inset-0 bg-black/40 backdrop-blur-[2px]"
-              onClick={() => setOpen(false)}
-            />
-            <div className="nd-scroll-thin absolute inset-y-0 left-0 flex w-[86%] max-w-sm flex-col overflow-y-auto bg-background p-4 shadow-2xl">
-              <div className="mb-3 flex items-center justify-between">
-                <p className="font-bold">{labels.title}</p>
-                <button
-                  type="button"
-                  onClick={() => setOpen(false)}
-                  aria-label={labels.close}
-                  className="grid size-9 place-items-center rounded-full hover:bg-muted"
-                >
-                  <X className="size-5" />
-                </button>
+      <Overlay open={open} onClose={close} side="full" title={labels.title} closeLabel={labels.close} hideFrom="lg" bodyClassName="bg-(--canvas)">
+        <div className="mx-auto flex max-w-xl flex-col gap-3 px-3 pb-10 pt-3">
+          {visible.map((s, i) => {
+            const I = SECTION_ICON[s.icon];
+            const firstTeam = s.team && !visible[i - 1]?.team;
+            const here = s.pages.some((p) => p.href === pathname);
+            return (
+              <div key={s.id} className="flex flex-col gap-2">
+                {firstTeam && (
+                  <p className="mt-2 flex items-center gap-1.5 px-1 text-[12px] font-bold uppercase tracking-wider text-muted-foreground">
+                    <Lock className="size-3.5" /> {labels.teamOnly}
+                  </p>
+                )}
+                <section className="rounded-2xl bg-card p-2 shadow-soft">
+                  <h3 className="flex items-center gap-3 px-2 py-1.5">
+                    <span className={cn("grid size-9 shrink-0 place-items-center rounded-xl", I.tint)}>
+                      <I.icon className="size-[18px]" />
+                    </span>
+                    <span className="min-w-0 flex-1 text-[16px] font-bold">{s.title}</span>
+                    {here && <span className="size-2 rounded-full bg-foreground" aria-hidden />}
+                  </h3>
+                  <ul className="mt-1 flex flex-col">
+                    {s.pages.map((p) => {
+                      const active = pathname === p.href;
+                      return (
+                        <li key={p.href}>
+                          <Link
+                            href={p.href}
+                            onClick={close}
+                            aria-current={active ? "page" : undefined}
+                            className={cn(
+                              "flex items-center gap-2 rounded-xl px-3 py-2.5 text-[15px] leading-snug transition",
+                              active ? "bg-foreground/[0.07] font-semibold text-foreground" : "text-foreground/80 hover:bg-foreground/[0.04] hover:text-foreground",
+                            )}
+                          >
+                            <span className="min-w-0 flex-1">{p.title}</span>
+                            <ChevronRight className="size-4 shrink-0 text-muted-foreground" />
+                          </Link>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                </section>
               </div>
-              <Tree
-                nav={nav}
-                labels={labels}
-                onNavigate={() => setOpen(false)}
-              />
-            </div>
-          </div>,
-          document.body,
-        )}
-    </>
+            );
+          })}
+        </div>
+      </Overlay>
+    </div>
+  );
+}
+
+/** The list icon Shuvo chose: three dots, three bars. */
+function ListIcon({ className }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" className={className} fill="currentColor" aria-hidden>
+      <circle cx="4" cy="6" r="1.9" />
+      <circle cx="4" cy="12" r="1.9" />
+      <circle cx="4" cy="18" r="1.9" />
+      <rect x="8" y="4.3" width="14" height="3.4" rx="1.7" />
+      <rect x="8" y="10.3" width="14" height="3.4" rx="1.7" />
+      <rect x="8" y="16.3" width="14" height="3.4" rx="1.7" />
+    </svg>
   );
 }
 
