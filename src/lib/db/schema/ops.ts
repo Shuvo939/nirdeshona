@@ -88,7 +88,7 @@ export const viewHits = pgTable(
   "view_hits",
   {
     itemType: text().notNull(), // article (documents, courses, posts later)
-    itemId: uuid().notNull(),
+    itemId: text().notNull(), // a uuid, or a user id for tutor profiles
     visitor: text().notNull(),
     day: date().notNull(),
     createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),

@@ -1,0 +1,1 @@
+ALTER TABLE "view_hits" ALTER COLUMN "item_id" SET DATA TYPE text;

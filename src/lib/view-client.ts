@@ -5,7 +5,7 @@
  * the same item twice from one browser on one day.
  */
 
-type Item = { type: "article" | "thread"; id: string };
+type Item = { type: "article" | "thread" | "tuition" | "tutor" | "help"; id: string };
 
 const pending = new Map<string, Item>();
 let timer: number | undefined;
