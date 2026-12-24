@@ -108,7 +108,7 @@ export async function OverviewTab({ base }: { base: string }) {
         </Tile>
       </div>
 
-      <section className="rounded-3xl border border-border bg-card p-4 sm:p-5">
+      <section className="rounded-3xl bg-card p-4 sm:p-5">
         <h2 className="mb-3 flex items-center justify-between gap-2 text-base font-semibold">
           Health check
           {dangers.length === 0 ? <Badge tone="ok">All good</Badge> : <Badge tone="warn">{dangers.length} to look at</Badge>}
@@ -141,7 +141,7 @@ export async function OverviewTab({ base }: { base: string }) {
 
 function Tile({ href, icon, title, children }: { href: string; icon: ReactNode; title: string; children: ReactNode }) {
   return (
-    <Link href={href} scroll={false} className="group flex flex-col gap-1 rounded-3xl border border-border bg-card p-4 transition">
+    <Link href={href} scroll={false} className="group flex flex-col gap-1 rounded-3xl bg-card p-4 transition">
       <p className="flex items-center justify-between text-xs font-semibold uppercase tracking-wide text-muted-foreground">
         <span className="flex items-center gap-1.5">
           {icon} {title}

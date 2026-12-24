@@ -58,7 +58,10 @@ type Need = "teacher" | "staff" | "editor" | "admin" | "owner";
 export type AdminLink = { href: string; label: string; icon: LucideIcon; need: Need; keywords?: string };
 export type AdminGroup = { title: string; links: AdminLink[] };
 
-/** The admin area, grouped by job. The sidebar, the phone drawer and the "Jump to" dialog all read this. */
+/**
+ * The admin area, grouped by job (one kind of work per group, none longer than six). The sidebar,
+ * the phone drawer and the "Jump to" dialog all read this.
+ */
 export const ADMIN_GROUPS: AdminGroup[] = [
   {
     title: "Overview",
@@ -68,7 +71,7 @@ export const ADMIN_GROUPS: AdminGroup[] = [
     ],
   },
   {
-    title: "Exams & learning",
+    title: "Question bank",
     links: [
       { href: "/questions", label: "Question bank", icon: ListChecks, need: "teacher", keywords: "mcq import csv" },
       { href: "/questions/review", label: "Question review", icon: CheckCheck, need: "staff", keywords: "approve publish ai checked queue" },
@@ -76,61 +79,91 @@ export const ADMIN_GROUPS: AdminGroup[] = [
       { href: "/questions/factory", label: "AI question factory", icon: Sparkles, need: "editor", keywords: "generate ai mcq create pilot" },
       { href: "/questions/starter", label: "Starter bank", icon: Layers, need: "editor", keywords: "coverage targets gaps fill bank ssc hsc batch" },
       { href: "/questions/duplicates", label: "Duplicate questions", icon: Copy, need: "staff", keywords: "same similar copies clean up" },
+    ],
+  },
+  {
+    title: "Exams & courses",
+    links: [
       { href: "/syllabus", label: "Syllabus", icon: Network, need: "editor", keywords: "levels subjects chapters topics papers curriculum tree" },
       { href: "/exams", label: "Exams", icon: ClipboardList, need: "teacher", keywords: "quiz model test competition" },
       { href: "/exams/patterns", label: "Exam patterns", icon: LayoutTemplate, need: "staff", keywords: "bcs bank primary model test generator chapter blueprint" },
-      { href: "/review", label: "Teacher review", icon: ClipboardCheck, need: "teacher", keywords: "grading written answers ai" },
+      { href: "/review", label: "Grading", icon: ClipboardCheck, need: "teacher", keywords: "teacher review grading written answers ai marks" },
       { href: "/exercises", label: "Exercises", icon: Puzzle, need: "staff", keywords: "practice" },
       { href: "/courses", label: "Courses", icon: GraduationCap, need: "teacher", keywords: "lessons modules certificate" },
     ],
   },
   {
-    title: "Content",
+    title: "Blog & articles",
     links: [
       { href: "/articles", label: "Articles", icon: BookOpenText, need: "editor", keywords: "posts sections" },
       { href: "/blog", label: "Blog review", icon: NotebookPen, need: "editor", keywords: "submissions writers" },
       { href: "/writers", label: "Writers", icon: PenLine, need: "editor", keywords: "applications authors" },
       { href: "/categories", label: "Categories", icon: FolderTree, need: "editor", keywords: "sections topics" },
-      { href: "/circulars", label: "Circulars", icon: Megaphone, need: "editor", keywords: "job admission notice deadline bcs bank exam date" },
+    ],
+  },
+  {
+    title: "Announcements",
+    links: [
       { href: "/notices", label: "Notices", icon: BellRing, need: "editor", keywords: "announcement banner strip holiday result urgent" },
-      { href: "/surveys", label: "Surveys", icon: Vote, need: "editor", keywords: "poll questionnaire feedback form results csv" },
+      { href: "/circulars", label: "Circulars", icon: Megaphone, need: "editor", keywords: "job admission notice deadline bcs bank exam date" },
       { href: "/special-days", label: "Special days", icon: CalendarHeart, need: "editor", keywords: "victory day ekushey eid boishakh header quote" },
+      { href: "/surveys", label: "Surveys", icon: Vote, need: "editor", keywords: "poll questionnaire feedback form results csv" },
+    ],
+  },
+  {
+    title: "Library & site pages",
+    links: [
+      { href: "/home", label: "Homepage", icon: House, need: "admin", keywords: "blocks landing" },
+      { href: "/help", label: "Help centre", icon: LifeBuoy, need: "editor", keywords: "docs articles support" },
       { href: "/documents", label: "Documents", icon: FileText, need: "editor", keywords: "forms pdf downloads" },
       { href: "/quotes", label: "Quotes", icon: Quote, need: "editor" },
       { href: "/media", label: "Media", icon: Images, need: "editor", keywords: "images uploads files r2" },
       { href: "/seo", label: "SEO", icon: SearchCheck, need: "editor", keywords: "meta search google" },
-      { href: "/help", label: "Help centre", icon: LifeBuoy, need: "editor", keywords: "docs articles support" },
-      { href: "/home", label: "Homepage", icon: House, need: "admin", keywords: "blocks landing" },
     ],
   },
   {
-    title: "Community & support",
+    title: "Community & tutors",
     links: [
-      { href: "/inbox", label: "Inbox", icon: Inbox, need: "editor", keywords: "contact messages" },
       { href: "/community", label: "Community", icon: Users, need: "editor", keywords: "groups feed forum" },
-      { href: "/comments", label: "Comments", icon: MessageSquare, need: "editor" },
-      { href: "/reports", label: "Reports", icon: Flag, need: "editor", keywords: "flags abuse" },
-      { href: "/moderation", label: "Content filter", icon: ShieldCheck, need: "editor", keywords: "words spam" },
       { href: "/tutors", label: "Tutors", icon: School, need: "editor", keywords: "verification" },
       { href: "/tuition", label: "Tuition posts", icon: NotebookPen, need: "editor" },
+    ],
+  },
+  {
+    title: "Moderation & support",
+    links: [
+      { href: "/inbox", label: "Inbox", icon: Inbox, need: "editor", keywords: "contact messages" },
+      { href: "/reports", label: "Reports", icon: Flag, need: "editor", keywords: "flags abuse" },
+      { href: "/comments", label: "Comments", icon: MessageSquare, need: "editor" },
+      { href: "/moderation", label: "Content filter", icon: ShieldCheck, need: "editor", keywords: "words spam" },
       { href: "/trash", label: "Trash", icon: Trash2, need: "editor", keywords: "deleted restore" },
     ],
   },
   {
-    title: "System",
+    title: "People",
     links: [
       { href: "/users", label: "Users", icon: UserCog, need: "admin", keywords: "roles ban accounts" },
+      { href: "/roles", label: "Roles & capacities", icon: KeyRound, need: "owner", keywords: "permissions capabilities limits teacher writer tutor instructor member access" },
       { href: "/applications", label: "Applications", icon: UserRoundSearch, need: "admin", keywords: "work with us jobs volunteers cv hiring" },
       { href: "/openings", label: "Openings", icon: Briefcase, need: "admin", keywords: "work with us jobs roles volunteer hiring" },
+    ],
+  },
+  {
+    title: "Business",
+    links: [
       { href: "/plans", label: "Plans & limits", icon: Gem, need: "owner", keywords: "premium pricing quota" },
-      { href: "/launch", label: "Launch checklist", icon: Rocket, need: "owner", keywords: "launch ready go live checklist alerts budget load test" },
       { href: "/ads", label: "Ads", icon: Megaphone, need: "owner", keywords: "advertising adsense google ad manager banner sponsor campaign ads.txt" },
-      { href: "/email", label: "E-mail", icon: Mail, need: "owner", keywords: "resend bounces suppression" },
-      { href: "/roles", label: "Roles & capacities", icon: KeyRound, need: "owner", keywords: "permissions capabilities limits teacher writer tutor instructor member access" },
+    ],
+  },
+  {
+    title: "Platform",
+    links: [
       { href: "/settings", label: "Settings", icon: Settings, need: "owner", keywords: "config" },
-      { href: "/activity", label: "Activity log", icon: Activity, need: "owner", keywords: "audit staff" },
       { href: "/usage", label: "Usage & billing", icon: ChartNoAxesColumn, need: "owner", keywords: "costs cloudflare neon ai" },
-      { href: "/site", label: "Site & database", icon: Power, need: "owner", keywords: "turn off on close open switch maintenance database sleep" },
+      { href: "/site", label: "Site access", icon: Power, need: "owner", keywords: "turn off on close open switch maintenance database sleep site & database" },
+      { href: "/email", label: "E-mail", icon: Mail, need: "owner", keywords: "resend bounces suppression" },
+      { href: "/launch", label: "Launch checklist", icon: Rocket, need: "owner", keywords: "launch ready go live checklist alerts budget load test" },
+      { href: "/activity", label: "Activity log", icon: Activity, need: "owner", keywords: "audit staff" },
     ],
   },
 ];

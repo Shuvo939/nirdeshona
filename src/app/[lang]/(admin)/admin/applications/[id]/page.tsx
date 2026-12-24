@@ -9,6 +9,8 @@ import { formatDate, isLocale } from "@/lib/i18n/config";
 import { getApplication } from "@/lib/work";
 import { areaLabelEn } from "@/lib/work/rules";
 
+export const metadata = { title: "Applications — details" };
+
 /** One application: the applicant's words and links, status and private notes. */
 export default async function ApplicationPage({ params }: PageProps<"/[lang]/admin/applications/[id]">) {
   const { lang, id } = await params;

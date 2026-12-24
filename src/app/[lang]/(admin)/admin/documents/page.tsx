@@ -7,6 +7,8 @@ import { listDocumentsAdmin } from "@/lib/admin/queries";
 import { requireRole } from "@/lib/auth/session";
 import { formatDate, isLocale } from "@/lib/i18n/config";
 
+export const metadata = { title: "Documents" };
+
 export default async function DocumentsAdmin({ params, searchParams }: PageProps<"/[lang]/admin/documents">) {
   const { lang } = await params;
   if (!isLocale(lang)) notFound();

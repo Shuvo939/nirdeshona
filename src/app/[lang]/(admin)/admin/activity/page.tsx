@@ -7,6 +7,8 @@ import { requireRole } from "@/lib/auth/session";
 import { formatDate, isLocale } from "@/lib/i18n/config";
 import { cn } from "@/lib/utils";
 
+export const metadata = { title: "Activity log" };
+
 export default async function ActivityAdmin({ params, searchParams }: PageProps<"/[lang]/admin/activity">) {
   const { lang } = await params;
   if (!isLocale(lang)) notFound();

@@ -11,6 +11,8 @@ import { KIND_INFO } from "@/lib/exercises/syntax";
 import { isLocale } from "@/lib/i18n/config";
 import { getDict } from "@/lib/i18n/dict";
 
+export const metadata = { title: "Edit exercise" };
+
 export default async function EditExercise({ params }: PageProps<"/[lang]/admin/exercises/[id]">) {
   const { lang, id } = await params;
   if (!isLocale(lang)) notFound();

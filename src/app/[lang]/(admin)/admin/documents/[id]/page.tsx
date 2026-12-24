@@ -6,6 +6,8 @@ import { getDocumentAdmin, sectionsWithCategories } from "@/lib/admin/queries";
 import { requireRole } from "@/lib/auth/session";
 import { isLocale } from "@/lib/i18n/config";
 
+export const metadata = { title: "Edit document" };
+
 export default async function Page({ params }: PageProps<"/[lang]/admin/documents/[id]">) {
   const { lang, id } = await params;
   if (!isLocale(lang)) notFound();

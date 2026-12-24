@@ -57,11 +57,11 @@ export default async function ReportsAdmin({ params, searchParams }: PageProps<"
         ))}
       </div>
       <div className="mb-4 flex flex-wrap gap-1.5">
-        <Link href={qs(base, { status })} className={cn("rounded-full px-3.5 py-1.5 text-sm font-medium", !type ? "bg-foreground text-background" : "border border-border bg-card")}>
+        <Link href={qs(base, { status })} className={cn("rounded-full px-3.5 py-1.5 text-sm font-medium", !type ? "bg-foreground text-background" : "bg-card")}>
           All types
         </Link>
         {REPORT_TYPES.map((x) => (
-          <Link key={x} href={qs(base, { status, type: x })} className={cn("rounded-full px-3.5 py-1.5 text-sm font-medium", type === x ? "bg-foreground text-background" : "border border-border bg-card")}>
+          <Link key={x} href={qs(base, { status, type: x })} className={cn("rounded-full px-3.5 py-1.5 text-sm font-medium", type === x ? "bg-foreground text-background" : "bg-card")}>
             {TYPE_LABEL[x]}
           </Link>
         ))}

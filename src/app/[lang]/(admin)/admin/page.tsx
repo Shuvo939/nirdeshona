@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
 import { count, eq } from "drizzle-orm";
-import { Activity, ArrowRight, BookOpenText, ClipboardCheck, ClipboardList, Eye, FileClock, FilePlus2, Flag, GraduationCap, Inbox, ListChecks, MessageSquare, NotebookPen, PenLine, Plus, Upload, UserCog, UserPlus, Users, TriangleAlert, HardDrive } from "lucide-react";
+import { Activity, ArrowRight, CheckCircle2, BookOpenText, ClipboardCheck, ClipboardList, Eye, FileClock, FilePlus2, Flag, GraduationCap, Inbox, ListChecks, MessageSquare, NotebookPen, PenLine, Plus, Upload, UserCog, UserPlus, Users, TriangleAlert, HardDrive } from "lucide-react";
 import Link from "@/components/ui/link";
 import { notFound } from "next/navigation";
 
 import { ApproveButton } from "@/components/admin/approve-button";
-import { AdminHeader, Stat } from "@/components/admin/ui";
+import { AdminHeader } from "@/components/admin/ui";
 import { configuredProviders, workersAiAvailable } from "@/lib/ai";
 import { googleEnabled } from "@/lib/auth/google";
 import { emailConfigured } from "@/lib/email";
@@ -17,7 +17,7 @@ import { formatBytes, storageLevel } from "@/lib/admin/media-core";
 import { setting } from "@/lib/settings";
 import { requireStaff, roleAtLeast } from "@/lib/auth/session";
 import { db } from "@/lib/db";
-import { articles, attemptAnswers, examAttempts, exams, gradingJobs, questions, users } from "@/lib/db/schema";
+import { articles, attemptAnswers, examAttempts, exams, gradingJobs, questions } from "@/lib/db/schema";
 import { formatDate, formatNumber, isLocale } from "@/lib/i18n/config";
 import { cn } from "@/lib/utils";
 import { TINTS } from "@/lib/content/tint";
@@ -34,9 +34,7 @@ export default async function AdminPage({ params }: PageProps<"/[lang]/admin">) 
   const base = `/${lang}/admin`;
 
   const n = async (q: Promise<{ value: number }[]>) => (await q)[0]?.value ?? 0;
-  const [u, a, q, e, at, toGrade, failed, inbox, waiting, inReview, openReports, ov, applications, blogWaiting, storage] = await Promise.all([
-    n(db.select({ value: count() }).from(users)),
-    n(db.select({ value: count() }).from(articles)),
+  const [q, e, at, toGrade, failed, inbox, waiting, inReview, openReports, ov, applications, blogWaiting, storage] = await Promise.all([
     n(db.select({ value: count() }).from(questions)),
     n(db.select({ value: count() }).from(exams)),
     n(db.select({ value: count() }).from(examAttempts)),
@@ -62,13 +60,6 @@ export default async function AdminPage({ params }: PageProps<"/[lang]/admin">) 
     admin && { icon: TriangleAlert, label: "Failed AI grading jobs", value: failed, href: `${base}/review`, hint: "Retry or grade by hand" },
   ].filter(Boolean) as { icon: typeof Inbox; label: string; value: number; href: string; hint: string }[];
 
-  const stats = [
-    [Users, "Users", u, `${base}/users`],
-    [BookOpenText, "Articles", a, `${base}/articles`],
-    [ListChecks, "Questions", q, `${base}/questions`],
-    [ClipboardList, "Exams", e, `${base}/exams`],
-    [ClipboardCheck, "Exam attempts", at, undefined],
-  ] as const;
   const ai = configuredProviders();
   const allClear = tasks.every((t) => t.value === 0);
 
@@ -84,77 +75,88 @@ export default async function AdminPage({ params }: PageProps<"/[lang]/admin">) 
             </span>
           </Link>
         )}
-        <section className="grid grid-cols-2 gap-2.5 sm:gap-3 lg:grid-cols-4">
+        <section className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 sm:gap-3 xl:grid-cols-6">
           {(
             [
-              [Users, "Members", ov.usersTotal, `+${formatNumber(ov.usersWeek, "en")} this week`],
-              [BookOpenText, "Published posts", ov.published, `${formatNumber(ov.drafts, "en")} drafts / in review`],
-              [ClipboardList, "Exam attempts (7 days)", ov.attemptsWeek, `${formatNumber(at, "en")} all time`],
-              [MessageSquare, "Comments (7 days)", ov.commentsWeek, `${formatNumber(openReports, "en")} open reports`],
+              [Users, "Members", ov.usersTotal, `+${formatNumber(ov.usersWeek, "en")} this week`, admin ? `${base}/users` : undefined],
+              [BookOpenText, "Published posts", ov.published, `${formatNumber(ov.drafts, "en")} drafts / in review`, editor ? `${base}/articles` : undefined],
+              [ListChecks, "Questions", q, "in the bank", `${base}/questions`],
+              [ClipboardList, "Exams", e, "all kinds", `${base}/exams`],
+              [ClipboardCheck, "Attempts (7 days)", ov.attemptsWeek, `${formatNumber(at, "en")} all time`, undefined],
+              [MessageSquare, "Comments (7 days)", ov.commentsWeek, `${formatNumber(openReports, "en")} open reports`, editor ? `${base}/comments?status=all` : undefined],
             ] as const
-          ).map(([Ico, label, value, sub], i) => (
-            <div key={label} className="min-w-0 rounded-2xl border border-border bg-card p-3.5 shadow-soft sm:rounded-3xl sm:p-5">
-              <div className="flex items-center justify-between gap-2">
-                <p className="text-2xl font-bold tabular-nums sm:text-3xl">{formatNumber(value, "en")}</p>
-                <span className={cn("grid size-9 shrink-0 place-items-center rounded-xl sm:size-10", TINTS[i % TINTS.length])}>
-                  <Ico className="size-[18px]" />
-                </span>
+          ).map(([Ico, label, value, sub, to], i) => {
+            const body = (
+              <>
+                <div className="flex items-center justify-between gap-2">
+                  <p className="text-2xl font-bold tabular-nums sm:text-3xl">{formatNumber(value, "en")}</p>
+                  <span className={cn("grid size-9 shrink-0 place-items-center rounded-xl sm:size-10", TINTS[i % TINTS.length])}>
+                    <Ico className="size-[18px]" />
+                  </span>
+                </div>
+                <p className="mt-1 text-[13px] font-medium leading-tight sm:text-sm">{label}</p>
+                <p className="mt-0.5 text-xs text-muted-foreground">{sub}</p>
+              </>
+            );
+            const card = "min-w-0 rounded-2xl bg-card p-3.5 shadow-soft sm:rounded-3xl sm:p-4";
+            return to ? (
+              <Link key={label} href={to} className={cn(card, "transition hover:shadow-hover")}>
+                {body}
+              </Link>
+            ) : (
+              <div key={label} className={card}>
+                {body}
               </div>
-              <p className="mt-1 text-[13px] font-medium leading-tight sm:text-sm">{label}</p>
-              <p className="mt-0.5 text-xs text-muted-foreground">{sub}</p>
-            </div>
+            );
+          })}
+        </section>
+
+        <section aria-label="Quick actions" className="-mt-2 flex flex-wrap gap-2">
+          {(
+            [
+              editor && [FilePlus2, "New post", `${base}/articles/new`],
+              [Plus, "New question", `${base}/questions/new`],
+              [Upload, "Import questions", `${base}/questions/import`],
+              [ClipboardCheck, "New exam", `${base}/exams/new`],
+              [GraduationCap, "New course", `${base}/courses/new`],
+              admin ? [UserCog, "Manage users", `${base}/users`] : [ListChecks, "Grading", `${base}/review`],
+            ].filter(Boolean) as [typeof Plus, string, string][]
+          ).map(([Ico, label, to]) => (
+            <Link key={label} href={to} className="inline-flex min-h-10 items-center gap-1.5 rounded-full bg-card px-3.5 text-sm font-semibold shadow-soft transition hover:shadow-hover">
+              <Ico className="size-4 text-muted-foreground" /> {label}
+            </Link>
           ))}
         </section>
 
         <section>
-          <h2 className="mb-3 text-xl">Quick actions</h2>
-          <div className="grid grid-cols-3 gap-2 lg:grid-cols-6">
-            {(
-              [
-                editor && [FilePlus2, "New post", `${base}/articles/new`],
-                [Plus, "New question", `${base}/questions/new`],
-                [Upload, "Import questions", `${base}/questions/import`],
-                [ClipboardCheck, "New exam", `${base}/exams/new`],
-                [GraduationCap, "New course", `${base}/courses/new`],
-                admin ? [UserCog, "Manage users", `${base}/users`] : [ListChecks, "Teacher review", `${base}/review`],
-              ].filter(Boolean) as [typeof Plus, string, string][]
-            ).map(([Ico, label, to], i) => (
-              <Link key={label} href={to} className="group flex min-w-0 flex-col items-center gap-2 rounded-2xl border border-border bg-card px-1.5 py-3 text-center text-xs font-semibold leading-tight shadow-soft transition hover:shadow-hover sm:text-sm">
-                <span className={cn("grid size-9 place-items-center rounded-xl transition group-hover:scale-105", TINTS[(i + 2) % TINTS.length])}>
-                  <Ico className="size-4" />
-                </span>
-                {label}
-              </Link>
-            ))}
-          </div>
-        </section>
-
-        <section>
           <h2 className="mb-3 text-xl text-brand-deep">Waiting for you</h2>
-          {allClear && <p className="mb-3 rounded-2xl bg-success-soft p-4 text-sm font-semibold text-success">All clear — nothing is waiting.</p>}
-          <div className="grid gap-2.5 sm:grid-cols-2 [&>*]:min-w-0">
-            {tasks.map((t, i) => (
-              <Link
-                key={t.label}
-                href={t.href}
-                className={cn("group flex items-center gap-3 rounded-2xl border bg-card p-3.5 shadow-soft transition sm:gap-4 sm:rounded-3xl sm:p-4", t.value > 0 ? "border-warning/40" : "border-border")}
-              >
-                <span className={cn("grid size-11 shrink-0 place-items-center rounded-2xl", t.value > 0 ? "bg-warning-soft text-warning" : TINTS[i % TINTS.length])}>
-                  <t.icon className="size-5" />
-                </span>
-                <span className="min-w-0 flex-1">
-                  <span className="block font-semibold">{t.label}</span>
-                  <span className="block text-xs text-muted-foreground">{t.hint}</span>
-                </span>
-                <span className="text-2xl font-bold tabular-nums text-brand-deep">{formatNumber(t.value, "en")}</span>
-                <ArrowRight className="size-4 text-muted-foreground transition group-hover:translate-x-0.5 group-hover:text-primary" />
-              </Link>
-            ))}
-          </div>
+          {allClear ? (
+            <p className="flex items-center gap-2 rounded-2xl bg-success-soft p-4 text-sm font-semibold text-success">
+              <CheckCircle2 className="size-4 shrink-0" /> All clear — nothing is waiting. Reviews, reports, messages and grading show up here when they come in.
+            </p>
+          ) : (
+            <div className="grid gap-2.5 sm:grid-cols-2 [&>*]:min-w-0">
+              {tasks
+                .filter((t) => t.value > 0)
+                .map((t) => (
+                  <Link key={t.label} href={t.href} className="group flex items-center gap-3 rounded-2xl border border-warning/40 bg-card p-3.5 shadow-soft transition hover:shadow-hover sm:gap-4 sm:rounded-3xl sm:p-4">
+                    <span className="grid size-11 shrink-0 place-items-center rounded-2xl bg-warning-soft text-warning">
+                      <t.icon className="size-5" />
+                    </span>
+                    <span className="min-w-0 flex-1">
+                      <span className="block font-semibold">{t.label}</span>
+                      <span className="block text-xs text-muted-foreground">{t.hint}</span>
+                    </span>
+                    <span className="text-2xl font-bold tabular-nums text-brand-deep">{formatNumber(t.value, "en")}</span>
+                    <ArrowRight className="size-4 text-muted-foreground transition group-hover:translate-x-0.5 group-hover:text-primary" />
+                  </Link>
+                ))}
+            </div>
+          )}
         </section>
 
         {waiting.length > 0 && (
-          <section className="rounded-3xl border border-border bg-card p-5 shadow-soft">
+          <section className="rounded-3xl bg-card p-5 shadow-soft">
             <h2 className="text-lg text-brand-deep">Articles waiting for review</h2>
             <p className="mb-4 text-sm text-muted-foreground">
               Health and legal articles need an expert&rsquo;s approval. {admin ? "Read each one, then approve it — your name is recorded as the reviewer." : "An admin approves them."}
@@ -241,7 +243,7 @@ export default async function AdminPage({ params }: PageProps<"/[lang]/admin">) 
         </section>
 
         {admin && (
-          <section className="rounded-3xl border border-border bg-card p-5 shadow-soft">
+          <section className="rounded-3xl bg-card p-5 shadow-soft">
             <h2 className="text-lg">Members by role</h2>
             <div className="mt-3 flex flex-wrap gap-2">
               {ov.roles.map((r) => (
@@ -256,15 +258,10 @@ export default async function AdminPage({ params }: PageProps<"/[lang]/admin">) 
           </section>
         )}
 
-        <section>
-          <h2 className="mb-3 text-xl text-brand-deep">At a glance</h2>
-          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
-            {stats.map(([Ico, label, value, to], i) => (
-              <Stat key={label} icon={<Ico className="size-5" />} label={label} value={formatNumber(value, "en")} tint={TINTS[(i + 1) % TINTS.length]} href={admin || label !== "Users" ? to : undefined} />
-            ))}
-          </div>
-          {/* Which keys the live Worker can see (yes/no only — values are never shown). */}
-          <div className="mt-4 grid gap-2 rounded-2xl bg-muted p-4 text-sm sm:grid-cols-2">
+        {/* Which keys the live Worker can see (yes/no only — values are never shown). */}
+        <section className="rounded-3xl bg-card p-5 shadow-soft">
+          <h2 className="text-lg">Services</h2>
+          <div className="mt-3 grid gap-2 text-sm sm:grid-cols-2">
             {(
               [
                 ["Email (Resend) — sign-up, reset, codes", emailConfigured()],
@@ -290,7 +287,7 @@ function Trend({ title, days }: { title: string; days: { d: string; n: number }[
   const max = Math.max(1, ...days.map((x) => x.n));
   const total = days.reduce((x, y) => x + y.n, 0);
   return (
-    <div className="min-w-0 rounded-3xl border border-border bg-card p-4 shadow-soft sm:p-5">
+    <div className="min-w-0 rounded-3xl bg-card p-4 shadow-soft sm:p-5">
       <div className="flex items-baseline justify-between">
         <h3 className="font-semibold">{title}</h3>
         <span className="text-xs text-muted-foreground">last 14 days</span>
@@ -307,7 +304,7 @@ function Trend({ title, days }: { title: string; days: { d: string; n: number }[
 
 function Panel({ title, icon: Ico, more, children }: { title: string; icon: typeof Eye; more?: string; children: React.ReactNode }) {
   return (
-    <div className="min-w-0 rounded-3xl border border-border bg-card p-4 shadow-soft sm:p-5">
+    <div className="min-w-0 rounded-3xl bg-card p-4 shadow-soft sm:p-5">
       <div className="flex items-center gap-2">
         <Ico className="size-4 text-muted-foreground" />
         <h3 className="flex-1 font-semibold">{title}</h3>

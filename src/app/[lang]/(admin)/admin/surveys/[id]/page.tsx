@@ -7,6 +7,8 @@ import { requireRole } from "@/lib/auth/session";
 import { isLocale } from "@/lib/i18n/config";
 import { getSurveyAdmin, responseCount } from "@/lib/surveys";
 
+export const metadata = { title: "Edit survey" };
+
 /** New (`/new`) or edit one survey. */
 export default async function SurveyEdit({ params }: PageProps<"/[lang]/admin/surveys/[id]">) {
   const { lang, id } = await params;

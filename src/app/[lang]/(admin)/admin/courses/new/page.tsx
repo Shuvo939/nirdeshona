@@ -6,6 +6,8 @@ import { curriculum } from "@/lib/admin/queries";
 import { requireRole } from "@/lib/auth/session";
 import { isLocale } from "@/lib/i18n/config";
 
+export const metadata = { title: "New course" };
+
 export default async function NewCourse({ params }: PageProps<"/[lang]/admin/courses/new">) {
   const { lang } = await params;
   if (!isLocale(lang)) notFound();

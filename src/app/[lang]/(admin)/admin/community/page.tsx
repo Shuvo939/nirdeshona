@@ -9,6 +9,8 @@ import { requireRole } from "@/lib/auth/session";
 import { isLocale } from "@/lib/i18n/config";
 import { cn } from "@/lib/utils";
 
+export const metadata = { title: "Community" };
+
 const TABS = ["reported", "all", "open", "closed", "hidden", "pinned", "faq"];
 const KINDS = [
   { v: "", label: "Everything" },
@@ -36,7 +38,7 @@ export default async function CommunityAdmin({ params, searchParams }: PageProps
       />
       <div className="mb-3 flex flex-wrap items-center gap-2">
         {TABS.map((t) => (
-          <Link key={t} href={qs(base, { tab: t, kind, q })} className={cn("rounded-full px-4 py-1.5 text-sm font-medium capitalize", tab === t ? "bg-primary text-primary-foreground" : "border border-border bg-card")}>
+          <Link key={t} href={qs(base, { tab: t, kind, q })} className={cn("rounded-full px-4 py-1.5 text-sm font-medium capitalize", tab === t ? "bg-primary text-primary-foreground" : "bg-card")}>
             {t === "faq" ? "FAQ" : t}
           </Link>
         ))}

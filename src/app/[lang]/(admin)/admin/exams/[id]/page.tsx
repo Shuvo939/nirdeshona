@@ -19,6 +19,8 @@ import { formatDate, formatNumber, isLocale, type Locale } from "@/lib/i18n/conf
 import { getDict } from "@/lib/i18n/dict";
 import { sheetFileName } from "@/lib/exam/result-sheet";
 
+export const metadata = { title: "Edit exam" };
+
 export default async function EditExam({ params, searchParams }: PageProps<"/[lang]/admin/exams/[id]">) {
   const { lang, id } = await params;
   if (!isLocale(lang) || !/^[0-9a-f-]{36}$/.test(id)) notFound();

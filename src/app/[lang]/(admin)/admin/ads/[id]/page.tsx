@@ -8,6 +8,8 @@ import { AD_SLOTS } from "@/lib/ads/core";
 import { requireRole } from "@/lib/auth/session";
 import { isLocale } from "@/lib/i18n/config";
 
+export const metadata = { title: "Edit ad" };
+
 /** New campaign (/admin/ads/new) or edit one. */
 export default async function AdCampaignPage({ params }: PageProps<"/[lang]/admin/ads/[id]">) {
   const { lang, id } = await params;

@@ -10,6 +10,8 @@ import { isLocale } from "@/lib/i18n/config";
 import { listSpecialDays } from "@/lib/notices";
 import { specialDayOn } from "@/lib/notices/rules";
 
+export const metadata = { title: "Special days" };
+
 const MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
 /** Special days (editor+): on that Dhaka day the site shows its name and a quote above the header. */

@@ -14,7 +14,7 @@ describe("admin sections", () => {
     expect(h).toContain("/review");
     expect(h).not.toContain("/articles");
     expect(h).not.toContain("/users");
-    expect(adminGroupsFor(teacher).map((g) => g.title)).not.toContain("System");
+    expect(adminGroupsFor(teacher).map((g) => g.title)).not.toContain("Platform");
   });
 
   it("adds content for editors and everything for the owner", () => {
@@ -23,6 +23,10 @@ describe("admin sections", () => {
     expect(hrefs(owner)).toHaveLength(ADMIN_GROUPS.flatMap((g) => g.links).length);
     expect(adminCreateFor(teacher).map((c) => c.href)).not.toContain("/articles/new");
     expect(adminCreateFor(editor).map((c) => c.href)).toContain("/articles/new");
+  });
+
+  it("keeps every group short", () => {
+    for (const g of ADMIN_GROUPS) expect(g.links.length).toBeLessThanOrEqual(6);
   });
 
   it("has no duplicate pages", () => {

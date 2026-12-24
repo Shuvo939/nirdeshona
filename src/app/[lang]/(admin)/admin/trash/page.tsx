@@ -7,6 +7,8 @@ import { isLocale } from "@/lib/i18n/config";
 import { getDict } from "@/lib/i18n/dict";
 import { adminTrash } from "@/lib/trash";
 
+export const metadata = { title: "Trash" };
+
 export default async function AdminTrashPage({ params }: PageProps<"/[lang]/admin/trash">) {
   const { lang } = await params;
   if (!isLocale(lang)) notFound();

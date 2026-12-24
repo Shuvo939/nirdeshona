@@ -12,6 +12,8 @@ import { latestJobs, translationConfigured } from "@/lib/content/translate";
 import { requireRole, roleAtLeast } from "@/lib/auth/session";
 import { isLocale } from "@/lib/i18n/config";
 
+export const metadata = { title: "Edit article" };
+
 export default async function EditArticle({ params }: PageProps<"/[lang]/admin/articles/[id]">) {
   const { lang, id } = await params;
   if (!isLocale(lang) || !/^[0-9a-f-]{36}$/.test(id)) notFound();
@@ -45,7 +47,7 @@ export default async function EditArticle({ params }: PageProps<"/[lang]/admin/a
         </p>
       )}
       {original && (
-        <details className="mb-5 rounded-2xl border border-border bg-card p-4" open={article.translationStatus !== "human"}>
+        <details className="mb-5 rounded-2xl bg-card p-4" open={article.translationStatus !== "human"}>
           <summary className="cursor-pointer text-sm font-semibold">
             Original ({original.locale === "bn" ? "বাংলা" : "English"}): {original.title}
           </summary>
@@ -69,7 +71,7 @@ export default async function EditArticle({ params }: PageProps<"/[lang]/admin/a
 
 function VisibilityNote({ v, approve, live }: { v: ReturnType<typeof articleVisibility>; approve: string | null; live: string | null }) {
   return (
-    <div className="mb-5 flex flex-wrap items-center gap-3 rounded-2xl border border-border bg-card p-4">
+    <div className="mb-5 flex flex-wrap items-center gap-3 rounded-2xl bg-card p-4">
       <span className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${visibilityClass[v.tone]}`}>{v.label}</span>
       <p className="min-w-0 flex-1 text-sm text-muted-foreground">{v.detail}</p>
       {live && (

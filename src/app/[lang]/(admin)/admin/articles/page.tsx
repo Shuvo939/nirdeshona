@@ -10,6 +10,8 @@ import { requireRole, roleAtLeast } from "@/lib/auth/session";
 import { formatDate, isLocale } from "@/lib/i18n/config";
 import { cn } from "@/lib/utils";
 
+export const metadata = { title: "Articles" };
+
 export default async function ArticlesAdmin({ params, searchParams }: PageProps<"/[lang]/admin/articles">) {
   const { lang } = await params;
   if (!isLocale(lang)) notFound();

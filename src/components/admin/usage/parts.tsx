@@ -45,7 +45,7 @@ export function BillChip({ name, plan, detected, amount }: { name: string; plan:
 
 export function Card<T>({ icon, title, plan, detected, link, source, children }: { icon: ReactNode; title: string; plan?: string; detected: boolean; link?: string; source: Source<T>; children: (d: T) => ReactNode }) {
   return (
-    <section className="flex flex-col gap-3 rounded-3xl border border-border bg-card p-4 sm:p-5">
+    <section className="flex flex-col gap-3 rounded-3xl bg-card p-4 sm:p-5">
       <header className="flex flex-wrap items-center justify-between gap-2">
         <h2 className="flex items-center gap-2 text-lg font-semibold">
           <span className="grid size-9 place-items-center rounded-xl bg-muted">{icon}</span> {title}
@@ -172,7 +172,7 @@ export function State({ s }: { s: string }) {
 
 export function Kpi({ label, value, sub, tone, icon }: { label: string; value: string; sub?: string; tone?: "ok" | "warn" | "danger"; icon?: ReactNode }) {
   return (
-    <div className="min-w-0 rounded-2xl border border-border bg-card p-3.5">
+    <div className="min-w-0 rounded-2xl bg-card p-3.5">
       <p className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
         {icon}
         {label}
@@ -185,7 +185,7 @@ export function Kpi({ label, value, sub, tone, icon }: { label: string; value: s
 
 export function Panel({ title, icon, action, children, className }: { title: string; icon?: ReactNode; action?: ReactNode; children: ReactNode; className?: string }) {
   return (
-    <section className={cn("flex flex-col gap-3 rounded-3xl border border-border bg-card p-4 sm:p-5", className)}>
+    <section className={cn("flex flex-col gap-3 rounded-3xl bg-card p-4 sm:p-5", className)}>
       <header className="flex flex-wrap items-center justify-between gap-2">
         <h2 className="flex items-center gap-2 text-base font-semibold">
           {icon && <span className="grid size-8 place-items-center rounded-xl bg-muted">{icon}</span>}

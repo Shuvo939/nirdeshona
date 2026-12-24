@@ -104,7 +104,7 @@ estimate are in `src/lib/admin/pricing.ts`.
 Full guide: [content/docs/en/admins/site-switch.md](../content/docs/en/admins/site-switch.md) (also in the staff handbook).
 
 Before launch the site can be kept closed so nothing wakes the database (Neon bills compute while it is awake;
-with visitors and bots arriving all day it never suspends). Two places do the same thing: **Admin → System → Site & database**
+with visitors and bots arriving all day it never suspends). Two places do the same thing: **Admin → Platform → Site access**
 (`/admin/site`, super admin; also shows whether the database is asleep) and GitHub → Actions → **Site switch** → Run workflow:
 
 - **open for 2 / 6 / 24 hours** – open now, closed again by itself afterwards (the usual choice while working)

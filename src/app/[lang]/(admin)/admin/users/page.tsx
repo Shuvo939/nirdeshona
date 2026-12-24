@@ -110,7 +110,7 @@ export default async function UsersAdmin({ params, searchParams }: PageProps<"/[
           <Link
             key={x}
             href={qs(base, { ...keep, status: x })}
-            className={cn("shrink-0 rounded-full px-3 py-1.5 text-sm font-medium", status === x ? "bg-foreground text-background" : "border border-border bg-card")}
+            className={cn("shrink-0 rounded-full px-3 py-1.5 text-sm font-medium", status === x ? "bg-foreground text-background" : "bg-card")}
           >
             {STATUS_LABEL[x]}
           </Link>

@@ -6,6 +6,8 @@ import { requireRole } from "@/lib/auth/session";
 import { isLocale } from "@/lib/i18n/config";
 import { getSettings, SETTING_KEYS, SETTINGS } from "@/lib/settings";
 
+export const metadata = { title: "Settings" };
+
 export default async function SettingsAdmin({ params }: PageProps<"/[lang]/admin/settings">) {
   const { lang } = await params;
   if (!isLocale(lang)) notFound();
@@ -17,7 +19,7 @@ export default async function SettingsAdmin({ params }: PageProps<"/[lang]/admin
     <>
       <AdminHeader
         title="Settings"
-        text="Limits that keep the site calm, how many points each activity earns, and what earns the activity badges. Changes apply within a minute. Points totals on the leaderboard update at the next refresh (every few hours); a member's own page shows new weights at once."
+        text="Site limits, points and badges, AI budgets and question-bank targets. Changes apply within a minute; leaderboard totals follow at the next refresh (every few hours)."
       />
       <Card>
         <SettingsForm rows={rows} />

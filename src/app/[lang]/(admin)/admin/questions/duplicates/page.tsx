@@ -7,6 +7,8 @@ import { requireStaff } from "@/lib/auth/session";
 import { duplicateReport, fillMissingHashes, NEAR } from "@/lib/exam/bank";
 import { isLocale } from "@/lib/i18n/config";
 
+export const metadata = { title: "Duplicate questions" };
+
 const plain = (s: string) => s.replace(/[#*_>`]/g, "").trim();
 
 /** Exact copies (same text and options) and similar questions in the same subject, to clean up the bank. */

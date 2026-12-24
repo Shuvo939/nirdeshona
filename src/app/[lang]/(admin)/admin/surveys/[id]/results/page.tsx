@@ -9,6 +9,8 @@ import { isLocale } from "@/lib/i18n/config";
 import { getSurveyAdmin, surveyResults, textAnswers } from "@/lib/surveys";
 import { isText } from "@/lib/surveys/rules";
 
+export const metadata = { title: "Surveys — results" };
+
 const LABELS = { resultsTitle: "Results", resultsNote: "Total answers", average: "Average", textHidden: "" };
 
 /** Totals and the latest written answers of one survey (editor). */

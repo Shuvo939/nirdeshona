@@ -11,6 +11,8 @@ import { QUEUE_STATUSES, queueCounts, reviewQueue, SOURCE_KINDS, VERDICTS, type 
 import { isLocale } from "@/lib/i18n/config";
 import { cn } from "@/lib/utils";
 
+export const metadata = { title: "Question review" };
+
 const pick = <T extends string>(v: string | undefined, list: readonly T[]) => (list.includes(v as T) ? (v as T) : undefined);
 const uuid = (v: string | undefined) => (v && /^[0-9a-f-]{36}$/i.test(v) ? v : undefined);
 

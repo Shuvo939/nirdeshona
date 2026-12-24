@@ -7,6 +7,8 @@ import { requireRole } from "@/lib/auth/session";
 import { isLocale } from "@/lib/i18n/config";
 import { getOpeningAdmin, listApplications } from "@/lib/work";
 
+export const metadata = { title: "Edit opening" };
+
 /** New (`/new`) or edit one opening. */
 export default async function OpeningEdit({ params }: PageProps<"/[lang]/admin/openings/[id]">) {
   const { lang, id } = await params;

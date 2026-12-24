@@ -6,6 +6,8 @@ import { requireRole } from "@/lib/auth/session";
 import { getHomeBlocks } from "@/lib/home/layout";
 import { isLocale } from "@/lib/i18n/config";
 
+export const metadata = { title: "Homepage" };
+
 export default async function HomeBlocksAdmin({ params }: PageProps<"/[lang]/admin/home">) {
   const { lang } = await params;
   if (!isLocale(lang)) notFound();

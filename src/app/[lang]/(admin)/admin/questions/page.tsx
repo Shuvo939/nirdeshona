@@ -10,6 +10,8 @@ import { QUESTION_STATUSES, QUESTION_TYPES, TYPE_LABELS } from "@/lib/exam/quest
 import { isLocale } from "@/lib/i18n/config";
 import { cn } from "@/lib/utils";
 
+export const metadata = { title: "Question bank" };
+
 export default async function QuestionsAdmin({ params, searchParams }: PageProps<"/[lang]/admin/questions">) {
   const { lang } = await params;
   if (!isLocale(lang)) notFound();

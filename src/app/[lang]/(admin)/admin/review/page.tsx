@@ -7,6 +7,8 @@ import { reviewQueue } from "@/lib/admin/queries";
 import { requireRole } from "@/lib/auth/session";
 import { formatDate, isLocale } from "@/lib/i18n/config";
 
+export const metadata = { title: "Grading" };
+
 export default async function ReviewQueue({ params, searchParams }: PageProps<"/[lang]/admin/review">) {
   const { lang } = await params;
   if (!isLocale(lang)) notFound();
@@ -18,7 +20,7 @@ export default async function ReviewQueue({ params, searchParams }: PageProps<"/
   const base = `/${lang}/admin/review`;
   return (
     <>
-      <AdminHeader title="Teacher review" text="Answers the AI wasn't sure about, plus a spot-check list of AI-graded answers." />
+      <AdminHeader title="Grading" text="Written answers to mark: answers the AI wasn't sure about, plus a spot-check list of AI-graded answers." />
       <nav className="mb-4 flex gap-1">
         <Link href={base} className={`rounded-full px-4 py-1.5 text-sm font-semibold ${view === "needs_review" ? "bg-primary text-primary-foreground" : "bg-card"}`}>Needs review</Link>
         <Link href={`${base}?view=ai`} className={`rounded-full px-4 py-1.5 text-sm font-semibold ${view === "graded" ? "bg-primary text-primary-foreground" : "bg-card"}`}>AI-graded (spot check)</Link>

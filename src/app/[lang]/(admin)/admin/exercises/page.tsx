@@ -11,6 +11,8 @@ import { readSettings } from "@/lib/exercises/settings";
 import { KIND_INFO } from "@/lib/exercises/syntax";
 import { formatDate, isLocale } from "@/lib/i18n/config";
 
+export const metadata = { title: "Exercises" };
+
 export default async function ExercisesAdmin({ params, searchParams }: PageProps<"/[lang]/admin/exercises">) {
   const { lang } = await params;
   if (!isLocale(lang)) notFound();

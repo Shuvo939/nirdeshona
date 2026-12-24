@@ -87,7 +87,7 @@ export default async function ModerationAdmin({ params, searchParams }: PageProp
       <section className="mb-10">
         <div className="mb-3 flex flex-wrap items-center gap-2">
           {TABS.map(([key, label]) => (
-            <Link key={key} href={qs(base, { f: key })} className={cn("rounded-full px-3.5 py-1.5 text-sm font-medium", filter === key ? "bg-primary text-primary-foreground" : "border border-border bg-card")}>
+            <Link key={key} href={qs(base, { f: key })} className={cn("rounded-full px-3.5 py-1.5 text-sm font-medium", filter === key ? "bg-primary text-primary-foreground" : "bg-card")}>
               {label}
             </Link>
           ))}

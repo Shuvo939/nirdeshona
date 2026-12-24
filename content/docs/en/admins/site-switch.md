@@ -5,7 +5,7 @@ order: 5
 updated: 2026-12-13
 ---
 
-**Admin → System → Site & database** (super admin only) turns the public site off and on. It exists for the
+**Admin → Platform → Site access** (super admin only) turns the public site off and on. It exists for the
 time before launch: while the site is closed nothing reaches the database, so Neon's compute sleeps and costs
 almost nothing. It is not a maintenance mode for a running site — exams can't be taken while it is closed.
 
@@ -52,7 +52,7 @@ person signs in again.
 
 ## Checking it worked
 
-- The **Database** card on the same page shows whether the production database is **awake** or **asleep** and when it was last active. Opening this page wakes it, so check a few minutes later from the usage page or Neon's console.
+- The **Database** line on the same page (it links to Usage → Database) shows whether the production database is **awake** or **asleep** and when it was last active. Opening this page wakes it, so check a few minutes later from the usage page or Neon's console.
 - **Usage & billing → Database** shows compute hours per day: a closed site should show near zero.
 
 ## If you are locked out

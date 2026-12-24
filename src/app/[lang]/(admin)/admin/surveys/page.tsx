@@ -8,6 +8,8 @@ import { formatDate, isLocale } from "@/lib/i18n/config";
 import { listSurveysAdmin } from "@/lib/surveys";
 import { acceptsResponses } from "@/lib/surveys/rules";
 
+export const metadata = { title: "Surveys" };
+
 /** Surveys on /surveys (editor). */
 export default async function SurveysAdmin({ params }: PageProps<"/[lang]/admin/surveys">) {
   const { lang } = await params;

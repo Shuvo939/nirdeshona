@@ -9,6 +9,8 @@ import { requireRole } from "@/lib/auth/session";
 import { site } from "@/config/site";
 import { isLocale } from "@/lib/i18n/config";
 
+export const metadata = { title: "Ads — stats" };
+
 /** A campaign's own statistics, and the private link to share them with the advertiser. */
 export default async function AdStatsPage({ params, searchParams }: PageProps<"/[lang]/admin/ads/[id]/stats">) {
   const { lang, id } = await params;

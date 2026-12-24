@@ -11,6 +11,8 @@ import { listJobs, MAX_JOB, pilotReport, qgenConfigured } from "@/lib/qgen";
 import { EASY_VERIFY_RATE } from "@/lib/qgen/checks";
 import { setting } from "@/lib/settings";
 
+export const metadata = { title: "AI question factory" };
+
 const usd = (v: number | null) => (v === null ? "—" : v < 0.01 ? `$${v.toFixed(4)}` : `$${v.toFixed(2)}`);
 const pct = (a: number, b: number) => (b ? `${Math.round((a / b) * 100)}%` : "—");
 

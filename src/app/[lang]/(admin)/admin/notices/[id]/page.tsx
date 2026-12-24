@@ -7,6 +7,8 @@ import { requireRole } from "@/lib/auth/session";
 import { isLocale } from "@/lib/i18n/config";
 import { getNoticeAdmin } from "@/lib/notices";
 
+export const metadata = { title: "Edit notice" };
+
 /** New (`/new`) or edit one notice. */
 export default async function NoticeEdit({ params }: PageProps<"/[lang]/admin/notices/[id]">) {
   const { lang, id } = await params;

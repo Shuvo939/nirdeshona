@@ -25,6 +25,8 @@ import {
 } from "@/lib/syllabus/rules";
 import { cn } from "@/lib/utils";
 
+export const metadata = { title: "Syllabus" };
+
 const KIND_LABEL: Record<SyllabusKind, string> = {
   paper: "Paper",
   chapter: "Chapter",

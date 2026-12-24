@@ -12,6 +12,8 @@ import { isLocale } from "@/lib/i18n/config";
 import { getImport } from "@/lib/papers";
 import { publicUrl } from "@/lib/storage/url";
 
+export const metadata = { title: "Past papers — details" };
+
 /** Side-by-side check of one imported paper: each extracted question next to its page. */
 export default async function PaperCheck({ params, searchParams }: PageProps<"/[lang]/admin/questions/papers/[id]">) {
   const { lang, id } = await params;

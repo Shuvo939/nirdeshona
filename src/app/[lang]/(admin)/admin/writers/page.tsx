@@ -9,6 +9,8 @@ import { writerApplicationsAdmin } from "@/lib/blog/queries";
 import { formatDate, isLocale } from "@/lib/i18n/config";
 import { cn } from "@/lib/utils";
 
+export const metadata = { title: "Writers" };
+
 const TABS = ["pending", "approved", "rejected"] as const;
 
 /** Writer applications: approve (the member may then write blog posts) or decline with a note. */

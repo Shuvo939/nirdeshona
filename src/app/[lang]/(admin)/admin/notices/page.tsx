@@ -10,6 +10,8 @@ import { listNoticesAdmin } from "@/lib/notices";
 import { bannerShows } from "@/lib/notices/rules";
 import { cn } from "@/lib/utils";
 
+export const metadata = { title: "Notices" };
+
 const STATUSES = ["", "published", "draft", "archived"] as const;
 
 /** Site notices (editor+): /notices, and optionally the strip at the top of every page. */

@@ -9,6 +9,8 @@ import { dhakaToday, phaseOf } from "@/lib/circulars/rules";
 import { formatDate, isLocale } from "@/lib/i18n/config";
 import { cn } from "@/lib/utils";
 
+export const metadata = { title: "Circulars" };
+
 const STATUSES = ["", "published", "draft", "archived"] as const;
 
 /** Job and admission circulars (editor+): entered from the official notice, shown at /circulars. */

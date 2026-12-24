@@ -8,6 +8,8 @@ import { sp } from "@/lib/admin/params";
 import { requireRole, roleAtLeast } from "@/lib/auth/session";
 import { isLocale } from "@/lib/i18n/config";
 
+export const metadata = { title: "Categories" };
+
 export default async function CategoriesAdmin({ params, searchParams }: PageProps<"/[lang]/admin/categories">) {
   const { lang } = await params;
   if (!isLocale(lang)) notFound();

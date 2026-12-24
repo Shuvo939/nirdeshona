@@ -7,6 +7,8 @@ import { allSeries } from "@/lib/content/series";
 import { requireRole, roleAtLeast } from "@/lib/auth/session";
 import { isLocale } from "@/lib/i18n/config";
 
+export const metadata = { title: "New article" };
+
 export default async function NewArticle({ params, searchParams }: PageProps<"/[lang]/admin/articles/new">) {
   const { lang } = await params;
   if (!isLocale(lang)) notFound();
