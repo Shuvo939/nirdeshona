@@ -1,15 +1,15 @@
 ---
-title: Articles and translations
-description: Writing and publishing articles, series, scheduling, SEO, language versions and AI translation drafts.
+title: Blog posts and translations
+description: Writing and publishing blog posts, series, scheduling, SEO, language versions and AI translation drafts.
 order: 1
 updated: 2026-12-10
 ---
 
-Editors (and higher roles) manage all published writing under **Admin → Articles**.
+Every article is a blog post now (education, health, perspective and legal are blog categories). Editors (and higher roles) manage all of them under **Admin → Blog → Blog posts**: one tab per status (waiting for review, published, scheduled, drafts, archived), with search and a language filter.
 
 ## Writing an article
 
-1. **Articles → New**, choose **Section** and **Category**.
+1. **Blog posts → + New post**, choose the **Category**.
 2. Write the **Title**, **Excerpt** (one or two sentences for lists and sharing) and the body in the editor.
 3. Optional: **Series** and **Part number** to link a multi-part series; **Co-authors**.
 4. **SEO title** and **SEO description** — leave empty to use the title and excerpt.
@@ -18,7 +18,7 @@ Editors (and higher roles) manage all published writing under **Admin → Articl
 The editor supports headings, lists, tables, images from the media library, task lists and interactive exercises (`::exercise[slug]` on its own line) and quizzes from guest practice exams (`::quiz[slug]` on its own line).
 
 > [!WARNING]
-> Health and legal sections require expert review before publishing. The page then shows a disclaimer automatically. Don't bypass this — it is a promise we make to readers.
+> Health and legal categories require expert review before publishing. The page then shows a disclaimer automatically. Don't bypass this — it is a promise we make to readers.
 
 ## Interactive exercises
 
@@ -41,9 +41,9 @@ Editing an original marks older translations **needs review**, so a stale transl
 
 **Admin → SEO** lists issues per post — missing or long descriptions, title length, no cover, very short posts, duplicate titles — with an inline editor and a search-result preview.
 
-## Blog review and writers
+## Review and writers
 
-Member blog posts arrive in **Blog review**. Approve, or send back with notes. **Writers** lists approved writers and their applications.
+Member posts arrive under **Blog posts → Waiting for review**. Open one to approve it, or send it back with notes. **Writers** lists approved writers and their applications.
 
 ## Changes go live
 

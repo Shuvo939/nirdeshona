@@ -7,7 +7,7 @@ import { allSeries } from "@/lib/content/series";
 import { requireRole, roleAtLeast } from "@/lib/auth/session";
 import { isLocale } from "@/lib/i18n/config";
 
-export const metadata = { title: "New article" };
+export const metadata = { title: "New blog post" };
 
 export default async function NewArticle({ params, searchParams }: PageProps<"/[lang]/admin/articles/new">) {
   const { lang } = await params;
@@ -20,7 +20,7 @@ export default async function NewArticle({ params, searchParams }: PageProps<"/[
   const preset = of && locale && locale !== of.locale ? { sectionId: of.sectionId, categoryId: of.categoryId, coverKey: of.coverKey, locale, translationOf: of.translationOf ?? of.id } : undefined;
   return (
     <>
-      <AdminHeader title={preset ? `New ${locale === "en" ? "English" : "Bangla"} version of “${of!.title}”` : "New article"} />
+      <AdminHeader title={preset ? `New ${locale === "en" ? "English" : "Bangla"} version of “${of!.title}”` : "New blog post"} />
       <ArticleForm sections={await sectionsWithCategories()} seriesList={(await allSeries()).map((s) => s.title)} base={`/${lang}/admin/articles`} isAdmin={roleAtLeast(user.role, "admin")} preset={preset} />
     </>
   );

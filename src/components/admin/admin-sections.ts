@@ -5,7 +5,6 @@ import {
   Vote,
   UserRoundSearch,
   CalendarHeart,
-  BookOpenText,
   ChartNoAxesColumn,
   ClipboardCheck,
   Copy,
@@ -55,7 +54,8 @@ import { TINTS } from "@/lib/content/tint";
 export type AdminAccess = { content: boolean; admin: boolean; owner: boolean; staff?: boolean };
 type Need = "teacher" | "staff" | "editor" | "admin" | "owner";
 
-export type AdminLink = { href: string; label: string; icon: LucideIcon; need: Need; keywords?: string };
+/** `also`: other path prefixes that belong to this page (e.g. the post editor under /articles counts as Blog posts). */
+export type AdminLink = { href: string; label: string; icon: LucideIcon; need: Need; keywords?: string; also?: string[] };
 export type AdminGroup = { title: string; links: AdminLink[] };
 
 /**
@@ -93,10 +93,11 @@ export const ADMIN_GROUPS: AdminGroup[] = [
     ],
   },
   {
-    title: "Blog & articles",
+    title: "Blog",
     links: [
-      { href: "/articles", label: "Articles", icon: BookOpenText, need: "editor", keywords: "posts sections" },
-      { href: "/blog", label: "Blog review", icon: NotebookPen, need: "editor", keywords: "submissions writers" },
+      // Every article is a blog post (education, health, perspective and legal are blog categories now):
+      // one list for all of them, with review as its first tab. The editor still lives at /articles/<id>.
+      { href: "/blog", label: "Blog posts", icon: NotebookPen, need: "editor", keywords: "articles review submissions publish drafts", also: ["/articles"] },
       { href: "/writers", label: "Writers", icon: PenLine, need: "editor", keywords: "applications authors" },
       { href: "/categories", label: "Categories", icon: FolderTree, need: "editor", keywords: "sections topics" },
     ],
@@ -183,7 +184,7 @@ export function adminCreateFor(a: AdminAccess): { href: string; label: string }[
     { href: "/exams/new", label: "Exam", need: "teacher" as Need },
     { href: "/courses/new", label: "Course", need: "teacher" as Need },
     { href: "/exercises/new", label: "Exercise", need: "staff" as Need },
-    { href: "/articles/new", label: "Article", need: "editor" as Need },
+    { href: "/articles/new", label: "Blog post", need: "editor" as Need },
     { href: "/documents/new", label: "Document", need: "editor" as Need },
   ]
     .filter((c) => allowed(c.need, a))
@@ -195,9 +196,11 @@ export function activeAdminLink(groups: AdminGroup[], base: string, pathname: st
   let best: AdminLink | undefined;
   for (const g of groups)
     for (const l of g.links) {
-      const full = base + l.href;
-      const hit = l.href === "" ? pathname === base : pathname === full || pathname.startsWith(`${full}/`);
-      if (hit && (!best || l.href.length > best.href.length)) best = l;
+      for (const h of [l.href, ...(l.also ?? [])]) {
+        const full = base + h;
+        const hit = h === "" ? pathname === base : pathname === full || pathname.startsWith(`${full}/`);
+        if (hit && (!best || h.length > best.href.length)) best = l;
+      }
     }
   return best;
 }

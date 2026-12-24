@@ -12,17 +12,22 @@ describe("admin sections", () => {
     const h = hrefs(teacher);
     expect(h).toContain("/questions");
     expect(h).toContain("/review");
-    expect(h).not.toContain("/articles");
+    expect(h).not.toContain("/blog");
     expect(h).not.toContain("/users");
     expect(adminGroupsFor(teacher).map((g) => g.title)).not.toContain("Platform");
   });
 
   it("adds content for editors and everything for the owner", () => {
-    expect(hrefs(editor)).toContain("/articles");
+    expect(hrefs(editor)).toContain("/blog");
     expect(hrefs(editor)).not.toContain("/settings");
     expect(hrefs(owner)).toHaveLength(ADMIN_GROUPS.flatMap((g) => g.links).length);
     expect(adminCreateFor(teacher).map((c) => c.href)).not.toContain("/articles/new");
     expect(adminCreateFor(editor).map((c) => c.href)).toContain("/articles/new");
+  });
+
+  it("counts the post editor under /articles as Blog posts", () => {
+    expect(activeAdminLink(ADMIN_GROUPS, "/bn/admin", "/bn/admin/articles/abc")?.href).toBe("/blog");
+    expect(activeAdminLink(ADMIN_GROUPS, "/bn/admin", "/bn/admin/blog")?.href).toBe("/blog");
   });
 
   it("keeps every group short", () => {

@@ -1,7 +1,7 @@
 import { memo } from "@/lib/memo";
 import "server-only";
 
-import { and, asc, desc, eq, inArray, isNull, sql } from "drizzle-orm";
+import { and, asc, desc, eq, ilike, inArray, isNull, or, sql } from "drizzle-orm";
 
 import { db } from "@/lib/db";
 import { articleAuthors, articles, categories, sections, users, writerApplications } from "@/lib/db/schema";
@@ -113,14 +113,27 @@ export async function pendingApplicationCount() {
 }
 
 /** Blog posts for the editors: waiting ones first (oldest first), then the latest others. */
-export async function blogPostsAdmin(filter: "review" | "published" | "draft") {
-  return db
+export type BlogAdminTab = "review" | "published" | "scheduled" | "draft" | "archived";
+const ADMIN_PAGE = 30;
+const likeText = (q: string) => `%${q.replace(/[%_\\]/g, (c) => `\\${c}`)}%`;
+
+/**
+ * Admin → Blog posts: one status at a time, newest change first (review: oldest sent first, so
+ * nobody waits longest), with search and language filters. Binned posts live in Admin → Trash.
+ */
+export async function blogPostsAdmin(filter: BlogAdminTab, f: { q?: string; locale?: string; page?: number } = {}) {
+  const page = Math.max(1, f.page ?? 1);
+  const where = [eq(sections.slug, BLOG_SECTION), eq(articles.status, filter), isNull(articles.trashedAt)];
+  if (f.locale) where.push(eq(articles.locale, f.locale));
+  if (f.q) where.push(or(ilike(articles.title, likeText(f.q)), ilike(articles.slug, likeText(f.q)))!);
+  const rows = await db
     .select({
       id: articles.id,
       title: articles.title,
       slug: articles.slug,
       locale: articles.locale,
       status: articles.status,
+      views: articles.views,
       submittedAt: articles.submittedAt,
       publishedAt: articles.publishedAt,
       updatedAt: articles.updatedAt,
@@ -133,9 +146,24 @@ export async function blogPostsAdmin(filter: "review" | "published" | "draft") {
     .innerJoin(sections, eq(sections.id, articles.sectionId))
     .leftJoin(categories, eq(categories.id, articles.categoryId))
     .leftJoin(users, eq(users.id, articles.authorId))
-    .where(and(eq(sections.slug, BLOG_SECTION), eq(articles.status, filter)))
+    .where(and(...where))
     .orderBy(filter === "review" ? asc(articles.submittedAt) : desc(articles.updatedAt))
-    .limit(100);
+    .limit(ADMIN_PAGE + 1)
+    .offset((page - 1) * ADMIN_PAGE);
+  return { rows: rows.slice(0, ADMIN_PAGE), hasNext: rows.length > ADMIN_PAGE };
+}
+
+/** How many blog posts each status holds (the tab counts). One grouped query. */
+export async function blogStatusCounts(): Promise<Record<BlogAdminTab, number>> {
+  const rows = await db
+    .select({ status: articles.status, n: sql<number>`count(*)::int` })
+    .from(articles)
+    .innerJoin(sections, eq(sections.id, articles.sectionId))
+    .where(and(eq(sections.slug, BLOG_SECTION), isNull(articles.trashedAt)))
+    .groupBy(articles.status);
+  const out: Record<BlogAdminTab, number> = { review: 0, published: 0, scheduled: 0, draft: 0, archived: 0 };
+  for (const r of rows) out[r.status as BlogAdminTab] = r.n;
+  return out;
 }
 
 /* ------------------------------------------------------------------ authors */

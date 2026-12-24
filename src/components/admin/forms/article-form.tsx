@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "@/components/ui/link";
+import { useRouter } from "next/navigation";
 import { useState } from "react";
 
 import { deleteArticle, saveArticle } from "@/app/actions/content";
@@ -52,7 +53,9 @@ function localInput(d: Date | null) {
 export function ArticleForm({ sections: allSections, article, base, viewHref, isAdmin, preset, seriesList = [] }: { sections: Section[]; article?: Article; base: string; viewHref?: string; isAdmin: boolean; preset?: Preset; seriesList?: string[] }) {
   const init = article ?? preset;
   // Sections whose writing moved into the blog are switched off; an old post still shows its own.
-  const sections = allSections.filter((s) => s.isActive !== false || s.id === init?.sectionId);
+  const router = useRouter();
+  // Every article is a blog post now: only the blog section is offered (plus an old post's own section, so it still saves).
+  const sections = allSections.filter((s) => (s.slug === "blog" && s.isActive !== false) || s.id === init?.sectionId);
   const [sectionId, setSectionId] = useState(init?.sectionId ?? sections[0]?.id ?? "");
   const [categoryId, setCategoryId] = useState(init?.categoryId ?? "");
   const section = sections.find((s) => s.id === sectionId);
@@ -67,7 +70,7 @@ export function ArticleForm({ sections: allSections, article, base, viewHref, is
     <ActionForm
       action={saveArticle}
       redirectTo={`${base}/{id}`}
-      submitLabel={article ? "Save changes" : "Create article"}
+      submitLabel={article ? "Save changes" : "Create post"}
       className="grid gap-5 lg:grid-cols-[1fr_300px]"
       extraButtons={
         <>
@@ -182,7 +185,7 @@ export function ArticleForm({ sections: allSections, article, base, viewHref, is
               <Label text="SEO description"><textarea name="seoDescription" rows={3} defaultValue={article?.seoDescription ?? ""} className={input} /></Label>
             </Card>
             {article && (
-              <ConfirmButton onConfirm={async () => { await deleteArticle(article.id); window.location.assign(base); }}>Delete article</ConfirmButton>
+              <ConfirmButton onConfirm={async () => { await deleteArticle(article.id); router.push(base.replace(/\/articles$/, "/blog")); }}>Delete post</ConfirmButton>
             )}
           </div>
         </>
