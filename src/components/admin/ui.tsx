@@ -118,7 +118,8 @@ export function Badge({ children, value }: { children?: ReactNode; value: string
 
 export function Empty({ children }: { children: ReactNode }) {
   return (
-    <div className="flex flex-col items-center gap-3 rounded-3xl bg-card px-6 py-10 text-center shadow-soft">
+    // No shadow and no second card inside a card: a dashed outline marks the empty space.
+    <div className="flex flex-col items-center gap-3 rounded-2xl border border-dashed border-border px-6 py-10 text-center">
       <span className="grid size-12 place-items-center rounded-full bg-muted text-muted-foreground">
         <Inbox className="size-5" />
       </span>

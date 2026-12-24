@@ -15,7 +15,7 @@ const TEXT = {
 const MARK = 987654321;
 
 /**
- * Numbered pager: arrow buttons, first/last page, neighbours (two on desktop, one on phones) and gaps;
+ * Numbered pager: arrow buttons, the first and last pages (two on desktop, one on phones), the current page and gaps;
  * "Showing 21–40 of 312" and a go-to-page box when the total is known.
  * Pass `total` + `per` when the count is known, else `hasNext` (the list ends at the next page).
  */
@@ -43,13 +43,14 @@ export function Pagination({
   if (page <= 1 && !more) {
     return total !== undefined && per && total > 0 ? <p className={cn("mt-5 text-center text-xs text-muted-foreground", className)}>{T.showing.replace("{from}", n(1)).replace("{to}", n(total)).replace("{total}", n(total))}</p> : null;
   }
-  // Desktop: two pages each side (1 … 3 4 5 6 7 … 29); phones: one (1 … 4 5 6 … 29).
-  const wide = pageItems(page, pages, hasNext, 2);
-  const narrow = pageItems(page, pages, hasNext, 1);
+  // The first and last pages stay visible around the current one: desktop "1 2 … 5 … 9 10",
+  // phones "1 … 5 … 10".
+  const wide = pageItems(page, pages, hasNext, 0, 2);
+  const narrow = pageItems(page, pages, hasNext, 0, 1);
   const range = pages !== null && per ? rangeOf(page, per, total!) : null;
   // One look everywhere (main site and admin): arrow buttons in white boxes, plain page numbers,
-  // the current page in the logo red, "…" for skipped pages. First and last page always show.
-  const arrow = "grid size-10 shrink-0 place-items-center rounded-xl bg-card text-accent shadow-soft transition hover:bg-muted sm:size-11";
+  // the current page black (the site's dark & white), "…" for skipped pages.
+  const arrow = "grid size-10 shrink-0 place-items-center rounded-xl bg-card text-foreground shadow-soft transition hover:bg-muted sm:size-11";
   const num = "grid h-9 min-w-8 shrink-0 place-items-center rounded-lg px-1.5 text-[15px] tabular-nums transition";
   const list = (items: ReturnType<typeof pageItems>, cls: string) => (
     <ol className={cn("items-center gap-0.5 sm:gap-1", cls)}>
@@ -61,7 +62,7 @@ export function Pagination({
         ) : (
           <li key={it}>
             {it === page ? (
-              <span aria-current="page" className={cn(num, "bg-accent font-bold text-on-accent")}>
+              <span aria-current="page" className={cn(num, "bg-foreground font-bold text-background")}>
                 {n(it)}
               </span>
             ) : (

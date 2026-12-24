@@ -15,6 +15,12 @@ describe("pageItems", () => {
   it("fills a one-page gap instead of hiding it", () => {
     expect(pageItems(4, 16)).toEqual([1, 2, 3, 4, 5, "gap", 16]);
   });
+  it("first two and last two pages around the current one (Shuvo's layout)", () => {
+    expect(pageItems(5, 10, false, 0, 2)).toEqual([1, 2, "gap", 5, "gap", 9, 10]);
+    expect(pageItems(1, 10, false, 0, 2)).toEqual([1, 2, "gap", 9, 10]);
+    expect(pageItems(4, 10, false, 0, 2)).toEqual([1, 2, 3, 4, "gap", 9, 10]);
+    expect(pageItems(5, 10, false, 0, 1)).toEqual([1, "gap", 5, "gap", 10]);
+  });
   it("unknown total: up to the next page, then a gap", () => {
     expect(pageItems(1, null, true)).toEqual([1, 2, "gap"]);
     expect(pageItems(5, null, true)).toEqual([1, "gap", 4, 5, 6, "gap"]);
