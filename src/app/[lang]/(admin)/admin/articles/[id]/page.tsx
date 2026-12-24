@@ -12,7 +12,7 @@ import { latestJobs, translationConfigured } from "@/lib/content/translate";
 import { requireRole, roleAtLeast } from "@/lib/auth/session";
 import { isLocale } from "@/lib/i18n/config";
 
-export const metadata = { title: "Edit article" };
+export const metadata = { title: "Edit blog post" };
 
 export default async function EditArticle({ params }: PageProps<"/[lang]/admin/articles/[id]">) {
   const { lang, id } = await params;
@@ -26,7 +26,7 @@ export default async function EditArticle({ params }: PageProps<"/[lang]/admin/a
   const cat = sec?.categories.find((c) => c.id === article.categoryId);
   return (
     <>
-      <AdminHeader title="Edit article" action={<Badge value={article.status} />} />
+      <AdminHeader title="Edit blog post" action={<Badge value={article.status} />} />
       <VisibilityNote
         v={articleVisibility({ status: article.status, locale: article.locale, expertReview: !!sec?.requiresExpertReview || !!sec?.categories.find((c) => c.id === article.categoryId)?.expertReview, publishedAt: article.publishedAt })}
         approve={article.status === "review" && roleAtLeast(user.role, "admin") ? article.id : null}

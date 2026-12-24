@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { count, eq } from "drizzle-orm";
-import { Activity, ArrowRight, CheckCircle2, BookOpenText, ClipboardCheck, ClipboardList, Eye, FileClock, FilePlus2, Flag, GraduationCap, Inbox, ListChecks, MessageSquare, NotebookPen, PenLine, Plus, Upload, UserCog, UserPlus, Users, TriangleAlert, HardDrive } from "lucide-react";
+import { Activity, ArrowRight, CheckCircle2, BookOpenText, ClipboardCheck, ClipboardList, Eye, FilePlus2, Flag, GraduationCap, Inbox, ListChecks, MessageSquare, NotebookPen, PenLine, Plus, Upload, UserCog, UserPlus, Users, TriangleAlert, HardDrive } from "lucide-react";
 import Link from "@/components/ui/link";
 import { notFound } from "next/navigation";
 
@@ -10,14 +10,14 @@ import { configuredProviders, workersAiAvailable } from "@/lib/ai";
 import { googleEnabled } from "@/lib/auth/google";
 import { emailConfigured } from "@/lib/email";
 import { adminOverview, articlesAwaitingReview, countNewMessages } from "@/lib/admin/queries";
-import { blogPostsAdmin, pendingApplicationCount } from "@/lib/blog/queries";
+import { blogStatusCounts, pendingApplicationCount } from "@/lib/blog/queries";
 import { openReportTotal } from "@/lib/reports";
 import { storedBytes } from "@/lib/admin/media";
 import { formatBytes, storageLevel } from "@/lib/admin/media-core";
 import { setting } from "@/lib/settings";
 import { requireStaff, roleAtLeast } from "@/lib/auth/session";
 import { db } from "@/lib/db";
-import { articles, attemptAnswers, examAttempts, exams, gradingJobs, questions } from "@/lib/db/schema";
+import { attemptAnswers, examAttempts, exams, gradingJobs, questions } from "@/lib/db/schema";
 import { formatDate, formatNumber, isLocale } from "@/lib/i18n/config";
 import { cn } from "@/lib/utils";
 import { TINTS } from "@/lib/content/tint";
@@ -34,7 +34,7 @@ export default async function AdminPage({ params }: PageProps<"/[lang]/admin">) 
   const base = `/${lang}/admin`;
 
   const n = async (q: Promise<{ value: number }[]>) => (await q)[0]?.value ?? 0;
-  const [q, e, at, toGrade, failed, inbox, waiting, inReview, openReports, ov, applications, blogWaiting, storage] = await Promise.all([
+  const [q, e, at, toGrade, failed, inbox, waiting, openReports, ov, applications, blogWaiting, storage] = await Promise.all([
     n(db.select({ value: count() }).from(questions)),
     n(db.select({ value: count() }).from(exams)),
     n(db.select({ value: count() }).from(examAttempts)),
@@ -42,16 +42,14 @@ export default async function AdminPage({ params }: PageProps<"/[lang]/admin">) 
     n(db.select({ value: count() }).from(gradingJobs).where(eq(gradingJobs.status, "failed"))),
     editor ? countNewMessages() : Promise.resolve(0),
     editor ? articlesAwaitingReview(10) : Promise.resolve([]),
-    editor ? n(db.select({ value: count() }).from(articles).where(eq(articles.status, "review"))) : Promise.resolve(0),
     editor ? openReportTotal() : Promise.resolve(0),
     adminOverview(),
     editor ? pendingApplicationCount() : Promise.resolve(0),
-    editor ? blogPostsAdmin("review").then((r) => r.length) : Promise.resolve(0),
+    editor ? blogStatusCounts().then((c) => c.review) : Promise.resolve(0),
     editor ? Promise.all([storedBytes(), setting("media.alertMb")]).then(([b, mb]) => storageLevel(b, mb)) : Promise.resolve(null),
   ]);
 
   const tasks = [
-    editor && { icon: FileClock, label: "Articles waiting for review", value: inReview - blogWaiting, href: `${base}/articles?status=review`, hint: "Hidden from readers until approved" },
     editor && { icon: NotebookPen, label: "Blog posts to review", value: blogWaiting, href: `${base}/blog`, hint: "Writers are waiting for a decision" },
     editor && { icon: PenLine, label: "Writer applications", value: applications, href: `${base}/writers`, hint: "Members asking to write for the blog" },
     { icon: ClipboardCheck, label: "Written answers to grade", value: toGrade, href: `${base}/review`, hint: "Students are waiting for marks" },
@@ -79,7 +77,7 @@ export default async function AdminPage({ params }: PageProps<"/[lang]/admin">) 
           {(
             [
               [Users, "Members", ov.usersTotal, `+${formatNumber(ov.usersWeek, "en")} this week`, admin ? `${base}/users` : undefined],
-              [BookOpenText, "Published posts", ov.published, `${formatNumber(ov.drafts, "en")} drafts / in review`, editor ? `${base}/articles` : undefined],
+              [BookOpenText, "Published posts", ov.published, `${formatNumber(ov.drafts, "en")} drafts / in review`, editor ? `${base}/blog?tab=published` : undefined],
               [ListChecks, "Questions", q, "in the bank", `${base}/questions`],
               [ClipboardList, "Exams", e, "all kinds", `${base}/exams`],
               [ClipboardCheck, "Attempts (7 days)", ov.attemptsWeek, `${formatNumber(at, "en")} all time`, undefined],
@@ -157,15 +155,15 @@ export default async function AdminPage({ params }: PageProps<"/[lang]/admin">) 
 
         {waiting.length > 0 && (
           <section className="rounded-3xl bg-card p-5 shadow-soft">
-            <h2 className="text-lg text-brand-deep">Articles waiting for review</h2>
+            <h2 className="text-lg text-brand-deep">Posts waiting for review</h2>
             <p className="mb-4 text-sm text-muted-foreground">
-              Health and legal articles need an expert&rsquo;s approval. {admin ? "Read each one, then approve it — your name is recorded as the reviewer." : "An admin approves them."}
+              Health and legal posts need an expert&rsquo;s approval. {admin ? "Read each one, then approve it — your name is recorded as the reviewer." : "An admin approves them."}
             </p>
             <ul className="flex flex-col divide-y divide-border">
               {waiting.map((w) => (
                 <li key={w.id} className="flex flex-wrap items-center gap-3 py-3">
                   <span className="min-w-0 flex-1 basis-full sm:basis-auto">
-                    <Link href={`${base}/articles/${w.id}`} className="font-semibold hover:text-primary">
+                    <Link href={`${base}/blog/${w.id}`} className="font-semibold hover:text-primary">
                       {w.title}
                     </Link>
                     <span className="block text-xs text-muted-foreground">
@@ -190,7 +188,7 @@ export default async function AdminPage({ params }: PageProps<"/[lang]/admin">) 
         </section>
 
         <section className="grid gap-3 sm:gap-4 lg:grid-cols-2 [&>*]:min-w-0">
-          <Panel title="Most read posts" icon={Eye} more={editor ? `${base}/articles` : undefined}>
+          <Panel title="Most read posts" icon={Eye} more={editor ? `${base}/blog?tab=published` : undefined}>
             {ov.topArticles.map((r) => (
               <li key={r.id} className="flex items-center gap-3 py-2.5">
                 <Link href={`${base}/articles/${r.id}`} className="min-w-0 flex-1 truncate text-sm font-medium hover:underline">

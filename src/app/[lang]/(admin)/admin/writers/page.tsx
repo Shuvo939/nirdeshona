@@ -25,7 +25,7 @@ export default async function WritersAdmin({ params, searchParams }: PageProps<"
 
   return (
     <>
-      <AdminHeader title="Writers" text="Members apply to write for the blog. Approved writers send each post to an editor (Blog review)." />
+      <AdminHeader title="Writers" text="Members apply to write for the blog. Approved writers send each post to an editor (Blog posts → Waiting for review)." />
       <nav className="mb-4 flex gap-2">
         {TABS.map((t) => (
           <Link key={t} href={`${base}?tab=${t}`} className={cn("rounded-full px-4 py-1.5 text-sm font-semibold capitalize", t === tab ? "bg-foreground text-background" : "border border-border")}>

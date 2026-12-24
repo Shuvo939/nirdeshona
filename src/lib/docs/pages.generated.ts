@@ -1131,8 +1131,8 @@ export const DOC_PAGES: DocMeta[] = [
   "locale": "en",
   "section": "editors",
   "slug": "articles",
-  "title": "Articles and translations",
-  "description": "Writing and publishing articles, series, scheduling, SEO, language versions and AI translation drafts.",
+  "title": "Blog posts and translations",
+  "description": "Writing and publishing blog posts, series, scheduling, SEO, language versions and AI translation drafts.",
   "order": 1,
   "updated": "2026-12-10",
   "minutes": 3,
@@ -1159,8 +1159,8 @@ export const DOC_PAGES: DocMeta[] = [
    },
    {
     "depth": 2,
-    "id": "blog-review-and-writers",
-    "text": "Blog review and writers"
+    "id": "review-and-writers",
+    "text": "Review and writers"
    },
    {
     "depth": 2,
