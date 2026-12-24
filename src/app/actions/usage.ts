@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { clearShared, SHARED } from "@/lib/shared-cache";
 import { z } from "zod";
 
 import { CU_STEPS, isValidSuspend, updateNeonCompute } from "@/lib/admin/usage";
@@ -46,6 +47,7 @@ export async function setDatabaseCompute(input: z.input<typeof Compute>): Promis
 export async function refreshPublicPages(): Promise<ActionState> {
   const me = await actionUser("super_admin");
   revalidatePath("/[lang]", "layout");
+  clearShared(SHARED.content);
   await logActivity(me.id, "site.revalidate_all");
   return { ok: true };
 }

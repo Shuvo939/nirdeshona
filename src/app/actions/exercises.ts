@@ -2,6 +2,7 @@
 
 import { and, count, eq, ne } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
+import { clearShared, SHARED } from "@/lib/shared-cache";
 import { z } from "zod";
 
 import { logActivity } from "@/lib/audit";
@@ -77,6 +78,7 @@ function newSlug() {
 
 function refresh() {
   revalidatePath("/[lang]", "layout");
+  clearShared(SHARED.content);
 }
 
 export async function saveExercise(_prev: ActionState, form: FormData): Promise<ActionState> {

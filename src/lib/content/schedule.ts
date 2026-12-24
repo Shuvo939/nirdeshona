@@ -2,6 +2,7 @@ import "server-only";
 
 import { and, asc, eq, lte, sql } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
+import { clearShared, SHARED } from "@/lib/shared-cache";
 
 import { db } from "@/lib/db";
 import { articles } from "@/lib/db/schema";
@@ -37,6 +38,9 @@ export async function publishDue(now = new Date()): Promise<{ published: number;
     .set({ status: "published", updatedAt: sql`now()` })
     .where(and(eq(articles.status, "scheduled"), lte(articles.publishedAt, now)))
     .returning({ id: articles.id });
-  if (done.length) revalidatePath("/[lang]", "layout");
+  if (done.length) {
+    revalidatePath("/[lang]", "layout");
+    clearShared(SHARED.content);
+  }
   return { published: done.length, next: await refreshNextScheduled() };
 }

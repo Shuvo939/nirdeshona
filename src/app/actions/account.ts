@@ -2,6 +2,7 @@
 
 import { and, eq } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
+import { clearShared, SHARED } from "@/lib/shared-cache";
 import { cookies, headers } from "next/headers";
 import { z } from "zod";
 
@@ -109,6 +110,7 @@ export async function setAvatar(mediaId: string | null): Promise<ActionState> {
     await db.delete(media).where(eq(media.key, old.avatarKey));
   }
   revalidatePath("/[lang]", "layout");
+  clearShared(SHARED.content);
   return { ok: true };
 }
 

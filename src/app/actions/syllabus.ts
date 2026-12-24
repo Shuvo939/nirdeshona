@@ -3,6 +3,8 @@
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 
+import { clearShared, SHARED } from "@/lib/shared-cache";
+
 import { logActivity } from "@/lib/audit";
 import { actionUser, type ActionState } from "@/lib/auth/action";
 import {
@@ -31,7 +33,10 @@ const id = z.uuid();
 const optId = z.union([z.uuid(), z.literal("")]).optional().transform((v) => v || null);
 const dir = z.enum(["up", "down"]);
 
-const done = () => revalidatePath("/[lang]/admin/syllabus", "page");
+const done = () => {
+  revalidatePath("/[lang]/admin/syllabus", "page");
+  clearShared(SHARED.syllabus);
+};
 const bad = (e: z.ZodError): ActionState => ({ error: e.issues.map((i) => `${i.path.join(".") || "value"}: ${i.message}`).join("; ") });
 
 export async function addLevelAction(_: ActionState, fd: FormData): Promise<ActionState> {

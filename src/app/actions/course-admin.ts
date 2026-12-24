@@ -2,6 +2,7 @@
 
 import { and, asc, eq, ne, sql } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
+import { clearShared, SHARED } from "@/lib/shared-cache";
 import { z } from "zod";
 
 import { logActivity } from "@/lib/audit";
@@ -48,6 +49,7 @@ const checkbox = z
 
 function refresh() {
   revalidatePath("/[lang]", "layout");
+  clearShared(SHARED.content);
 }
 
 async function ownCourse(courseId: string) {

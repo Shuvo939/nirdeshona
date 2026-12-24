@@ -1,4 +1,5 @@
 import { memo } from "@/lib/memo";
+import { SHARED, shared } from "@/lib/shared-cache";
 import "server-only";
 
 import { eq } from "drizzle-orm";
@@ -33,12 +34,15 @@ const LEVEL_NAMES: Record<string, { bn: string; en: string }> = {
   "lvl:job": { bn: "চাকরির প্রস্তুতি", en: "Job prep" },
 };
 
+// Subject names change only in the syllabus editor: shared by every Worker for a day.
+const subjectNames = shared("topics:subjects", [SHARED.syllabus], 86_400, () => db.select({ slug: subjects.slug, nameBn: subjects.nameBn, nameEn: subjects.nameEn }).from(subjects));
+
 /** Names for "sub:" and "lvl:" topics. */
 export async function autoTopicNames(keys: string[], locale: "bn" | "en"): Promise<Record<string, string>> {
   const out: Record<string, string> = {};
   const subs = keys.filter((k) => k.startsWith("sub:"));
   if (subs.length) {
-    const rows = await memo("topics:subjects", 10 * 60_000, () => db.select({ slug: subjects.slug, nameBn: subjects.nameBn, nameEn: subjects.nameEn }).from(subjects)).catch(() => []);
+    const rows = await memo("topics:subjects", 10 * 60_000, () => subjectNames()).catch(() => []);
     for (const k of subs) {
       const r = rows.find((x) => x.slug === k.slice(4)) ?? rows.find((x) => x.slug.replace(/\d+$/, "") === k.slice(4));
       if (r) out[k] = (locale === "en" ? r.nameEn : r.nameBn).replace(/\s*[০-৯0-9]+$/, "");

@@ -2,6 +2,7 @@
 
 import { eq } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
+import { clearShared, SHARED } from "@/lib/shared-cache";
 import { z } from "zod";
 
 import { logActivity } from "@/lib/audit";
@@ -25,5 +26,6 @@ export async function saveSeo(_p: ActionState, form: FormData): Promise<ActionSt
   if (!row) return { error: "Post not found." };
   await logActivity(me.id, "article.seo", { type: "article", id }, { title: row.title });
   revalidatePath("/[lang]", "layout");
+  clearShared(SHARED.content);
   return { ok: true };
 }

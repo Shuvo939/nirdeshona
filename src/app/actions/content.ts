@@ -2,6 +2,7 @@
 
 import { and, eq, ne } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
+import { clearShared, SHARED } from "@/lib/shared-cache";
 import { z } from "zod";
 
 import { logActivity } from "@/lib/audit";
@@ -37,6 +38,7 @@ const uuidOrNull = z
 
 function refresh() {
   revalidatePath("/[lang]", "layout");
+  clearShared(SHARED.content);
 }
 
 /* ------------------------------------------------------------------ articles */
