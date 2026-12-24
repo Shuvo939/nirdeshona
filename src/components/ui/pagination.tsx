@@ -8,15 +8,15 @@ import { cn } from "@/lib/utils";
 import { PageJump } from "./page-jump";
 
 const TEXT = {
-  en: { nav: "Pages", back: "Back", forward: "Next", prev: "Previous page", next: "Next page", page: "Page", of: "of", showing: "Showing {from}–{to} of {total}", jump: "Go to", go: "Go" },
-  bn: { nav: "পাতা", back: "আগের", forward: "পরের", prev: "আগের পাতা", next: "পরের পাতা", page: "পাতা", of: "/", showing: "{total}টির মধ্যে {from}–{to}", jump: "পাতা নম্বর", go: "যান" },
+  en: { nav: "Pages", prev: "Previous page", next: "Next page", page: "Page", of: "of", showing: "Showing {from}–{to} of {total}", jump: "Go to", go: "Go" },
+  bn: { nav: "পাতা", prev: "আগের পাতা", next: "পরের পাতা", page: "পাতা", of: "/", showing: "{total}টির মধ্যে {from}–{to}", jump: "পাতা নম্বর", go: "যান" },
 };
 
 const MARK = 987654321;
 
 /**
- * Numbered pager: arrows, first/last page, neighbours and gaps; "Showing 21–40 of 312" and a
- * go-to-page box when the total is known; a compact "Page 3 / 16" between arrows on phones.
+ * Numbered pager: arrow buttons, first/last page, neighbours (two on desktop, one on phones) and gaps;
+ * "Showing 21–40 of 312" and a go-to-page box when the total is known.
  * Pass `total` + `per` when the count is known, else `hasNext` (the list ends at the next page).
  */
 export function Pagination({
@@ -43,60 +43,61 @@ export function Pagination({
   if (page <= 1 && !more) {
     return total !== undefined && per && total > 0 ? <p className={cn("mt-5 text-center text-xs text-muted-foreground", className)}>{T.showing.replace("{from}", n(1)).replace("{to}", n(total)).replace("{total}", n(total))}</p> : null;
   }
-  const items = pageItems(page, pages, hasNext);
+  // Desktop: two pages each side (1 … 3 4 5 6 7 … 29); phones: one (1 … 4 5 6 … 29).
+  const wide = pageItems(page, pages, hasNext, 2);
+  const narrow = pageItems(page, pages, hasNext, 1);
   const range = pages !== null && per ? rangeOf(page, per, total!) : null;
-  // One look everywhere (main site and admin): separate rounded boxes, "‹ Back" and "Next ›" in
-  // words, the current page filled black, "…" in its own box. On a narrow phone the row scrolls
-  // sideways instead of wrapping.
-  const box = "grid h-11 min-w-11 shrink-0 place-items-center rounded-xl border border-border bg-card px-3 text-[15px] tabular-nums transition";
-  const step = cn(box, "flex gap-1.5 px-4 font-medium");
+  // One look everywhere (main site and admin): arrow buttons in white boxes, plain page numbers,
+  // the current page in the logo red, "…" for skipped pages. First and last page always show.
+  const arrow = "grid size-10 shrink-0 place-items-center rounded-xl bg-card text-accent shadow-soft transition hover:bg-muted sm:size-11";
+  const num = "grid h-9 min-w-8 shrink-0 place-items-center rounded-lg px-1.5 text-[15px] tabular-nums transition";
+  const list = (items: ReturnType<typeof pageItems>, cls: string) => (
+    <ol className={cn("items-center gap-0.5 sm:gap-1", cls)}>
+      {items.map((it, i) =>
+        it === "gap" ? (
+          <li key={`g${i}`} aria-hidden className="grid h-9 w-5 place-items-center text-sm text-muted-foreground">
+            …
+          </li>
+        ) : (
+          <li key={it}>
+            {it === page ? (
+              <span aria-current="page" className={cn(num, "bg-accent font-bold text-on-accent")}>
+                {n(it)}
+              </span>
+            ) : (
+              <Link href={hrefFor(it)} className={cn(num, "text-foreground/85 hover:bg-muted hover:text-foreground")} aria-label={`${T.page} ${n(it)}`}>
+                {n(it)}
+              </Link>
+            )}
+          </li>
+        ),
+      )}
+    </ol>
+  );
 
   return (
     <nav aria-label={T.nav} className={cn("mt-6 flex flex-col items-center gap-3", className)}>
-      <div className="no-scrollbar -mx-4 max-w-[calc(100%+2rem)] overflow-x-auto px-4 sm:mx-0 sm:max-w-full sm:px-0">
-        <ol className="mx-auto flex w-max items-center gap-2 py-0.5">
-          <li>
-            {page > 1 ? (
-              <Link href={hrefFor(page - 1)} className={cn(step, "hover:bg-muted")} aria-label={T.prev} rel="prev">
-                <ChevronLeft className="size-4" /> {T.back}
-              </Link>
-            ) : (
-              <span className={cn(step, "text-muted-foreground/50")} aria-disabled="true">
-                <ChevronLeft className="size-4" /> {T.back}
-              </span>
-            )}
-          </li>
-          {items.map((it, i) =>
-            it === "gap" ? (
-              <li key={`g${i}`} aria-hidden className={cn(box, "text-muted-foreground")}>
-                …
-              </li>
-            ) : (
-              <li key={it}>
-                {it === page ? (
-                  <span aria-current="page" className={cn(box, "border-foreground bg-foreground font-bold text-background")}>
-                    {n(it)}
-                  </span>
-                ) : (
-                  <Link href={hrefFor(it)} className={cn(box, "text-foreground/85 hover:bg-muted hover:text-foreground")} aria-label={`${T.page} ${n(it)}`}>
-                    {n(it)}
-                  </Link>
-                )}
-              </li>
-            ),
-          )}
-          <li>
-            {more ? (
-              <Link href={hrefFor(page + 1)} className={cn(step, "hover:bg-muted")} aria-label={T.next} rel="next">
-                {T.forward} <ChevronRight className="size-4" />
-              </Link>
-            ) : (
-              <span className={cn(step, "text-muted-foreground/50")} aria-disabled="true">
-                {T.forward} <ChevronRight className="size-4" />
-              </span>
-            )}
-          </li>
-        </ol>
+      <div className="flex items-center gap-2 sm:gap-4">
+        {page > 1 ? (
+          <Link href={hrefFor(page - 1)} className={arrow} aria-label={T.prev} rel="prev">
+            <ChevronLeft className="size-5" />
+          </Link>
+        ) : (
+          <span className={cn(arrow, "pointer-events-none opacity-40")} aria-hidden>
+            <ChevronLeft className="size-5" />
+          </span>
+        )}
+        {list(narrow, "flex sm:hidden")}
+        {list(wide, "hidden sm:flex")}
+        {more ? (
+          <Link href={hrefFor(page + 1)} className={arrow} aria-label={T.next} rel="next">
+            <ChevronRight className="size-5" />
+          </Link>
+        ) : (
+          <span className={cn(arrow, "pointer-events-none opacity-40")} aria-hidden>
+            <ChevronRight className="size-5" />
+          </span>
+        )}
       </div>
 
       {(range || (pages !== null && pages > 5)) && (

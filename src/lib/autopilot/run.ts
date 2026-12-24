@@ -2,11 +2,11 @@ import "server-only";
 
 import { completeJson, configuredProviders } from "@/lib/ai";
 import { neonBillOf } from "@/lib/admin/bill";
-import { cloudflareRecent, type NeonUsage, neonUsage, startNeonCompute, updateNeonCompute } from "@/lib/admin/usage";
+import { cloudflareRecent, type NeonUsage, neonUsage, setHyperdrivePool, startNeonCompute, updateNeonCompute } from "@/lib/admin/usage";
 import { opsStore } from "@/lib/ops/store";
 
 import { getKeepAwake, tickKeepAwake } from "@/lib/ops/keep-awake";
-import { cleanSettings, decide, examWindow, type AutopilotSettings, type Decision, type Signals } from "./decide";
+import { cleanSettings, decide, examWindow, poolFor, type AutopilotSettings, type Decision, type Signals } from "./decide";
 import { readSchedule, refreshExamSchedule } from "./schedule";
 
 /*
@@ -36,6 +36,9 @@ export type AutopilotState = {
   bill?: { at: string; cuHourly: number[]; spentUsd: number; projectedUsd: number } | null;
   lastSummary?: string;
   lastError?: string | null;
+  /** Hyperdrive's pool as last set (connections), and why it couldn't be set. */
+  pool?: number | null;
+  poolError?: string | null;
 };
 export type AiReview = { provider: string; model: string; prompt: string; choice: Size; reason: string; agreed: boolean } | null;
 export type LogEntry = {
@@ -48,7 +51,31 @@ export type LogEntry = {
   ai: AiReview;
   signals: Pick<Signals, "cuHourly" | "rpm" | "doRpm" | "projectedUsd" | "spentUsd"> & { exams: number; state: string | null; woke?: boolean };
   error?: string | null;
+  /** The Hyperdrive pool, when it changed. */
+  pool?: { from: number | null; to: number } | null;
 };
+
+/**
+ * Resize the database and Hyperdrive's pool together, in the order that never lets the pool ask for
+ * more connections than the database allows (Neon sets max_connections by the minimum size):
+ * growing → database first, then the pool; shrinking → the pool first, then the database.
+ * A pool failure (e.g. no CF_HYPERDRIVE_TOKEN) never blocks the database change.
+ */
+export async function resize(computeId: string, from: Size, to: Size, suspendSeconds: number) {
+  const grow = to.minCu >= from.minCu;
+  const pool = () => setHyperdrivePool(poolFor(to.minCu));
+  let p: Awaited<ReturnType<typeof setHyperdrivePool>> | null = null;
+  if (!grow) p = await pool();
+  const db = await updateNeonCompute(computeId, { ...to, suspendSeconds });
+  if ("error" in db) return { error: db.error, pool: p };
+  if (grow) p = await pool();
+  return { ok: true as const, pool: p };
+}
+
+/** Keep the pool in step with the size the database has now (first run, or after a manual change). */
+async function syncPool(minCu: number) {
+  return setHyperdrivePool(poolFor(minCu));
+}
 
 export async function getAutopilot() {
   const store = opsStore();
@@ -182,13 +209,17 @@ export async function runAutopilot(trigger: "cron" | "manual"): Promise<{ ok: bo
 
   let applied = false;
   let error: string | null = null;
+  let poolRes: Awaited<ReturnType<typeof setHyperdrivePool>> | null = null;
+  let poolTo = compute ? poolFor(compute.minCu) : null;
   const next: AutopilotState = { ...state, lastRunAt: nowIso, bill, lastError: null };
   if (differs && compute) {
     if (settings.mode === "auto") {
-      const res = await updateNeonCompute(compute.id, { ...target, suspendSeconds: compute.suspendSeconds });
-      if ("error" in res) error = res.error;
+      const res = await resize(compute.id, from!, target, compute.suspendSeconds);
+      poolRes = res.pool;
+      if ("error" in res) error = res.error ?? "resize failed";
       else {
         applied = true;
+        poolTo = poolFor(target.minCu);
         next.lastChangeAt = nowIso;
         next.pending = null;
       }
@@ -196,6 +227,14 @@ export async function runAutopilot(trigger: "cron" | "manual"): Promise<{ ok: bo
       next.pending = { ...target, at: nowIso, reason: ai?.reason || d.reasons.join(" ") };
     }
   } else next.pending = null;
+  // No size change (or suggest mode): the pool still follows the database as it is now.
+  if (!applied && compute && poolTo !== null) poolRes = await syncPool(compute.minCu);
+  const poolChanged = !!poolRes && "ok" in poolRes && poolRes.changed;
+  if (poolRes && "error" in poolRes) next.poolError = poolRes.error;
+  else if (poolRes) {
+    next.poolError = null;
+    next.pool = poolTo;
+  }
 
   const summary = differs
     ? `${applied ? "Changed" : settings.mode === "auto" ? "Couldn't change" : "Suggests"} ${from!.minCu}–${from!.maxCu} → ${target.minCu}–${target.maxCu} CU`
@@ -214,10 +253,11 @@ export async function runAutopilot(trigger: "cron" | "manual"): Promise<{ ok: bo
     ai,
     signals: { cuHourly: signals.cuHourly, rpm: signals.rpm, doRpm: signals.doRpm, projectedUsd: signals.projectedUsd, spentUsd: signals.spentUsd, exams: signals.exams.length, state: compute?.state ?? null, woke },
     error,
+    pool: poolChanged && poolTo !== null ? { from: poolRes && "ok" in poolRes ? poolRes.from : null, to: poolTo } : null,
   };
   // Log every change or suggestion, every manual run, errors, and otherwise one entry an hour.
   const hourly = !state.lastRunAt || new Date(state.lastRunAt).getUTCHours() !== new Date(nowIso).getUTCHours();
-  if (differs || trigger === "manual" || error || hourly || woke) await store.append(LOG, entry);
+  if (differs || poolChanged || trigger === "manual" || error || hourly || woke) await store.append(LOG, entry);
   return { ok: !error, summary, entry };
 }
 
@@ -231,10 +271,11 @@ export async function applyPending(): Promise<{ ok: true; size: Size } | { error
   const compute = productionCompute(neon.data);
   if (!compute) return { error: "No database compute found." };
   const size = { minCu: state.pending.minCu, maxCu: state.pending.maxCu };
-  const res = await updateNeonCompute(compute.id, { ...size, suspendSeconds: compute.suspendSeconds });
-  if ("error" in res) return res;
+  const res = await resize(compute.id, { minCu: compute.minCu, maxCu: compute.maxCu }, size, compute.suspendSeconds);
+  if ("error" in res) return { error: res.error ?? "resize failed" };
   const now = new Date().toISOString();
-  await store.put(STATE, { ...state, pending: null, lastChangeAt: now, lastSummary: `Applied ${size.minCu}–${size.maxCu} CU` });
+  const pool = res.pool && "ok" in res.pool ? { pool: poolFor(size.minCu), poolError: null } : res.pool ? { poolError: res.pool.error } : {};
+  await store.put(STATE, { ...state, ...pool, pending: null, lastChangeAt: now, lastSummary: `Applied ${size.minCu}–${size.maxCu} CU` });
   await store.append(LOG, {
     trigger: "apply",
     mode: "suggest",

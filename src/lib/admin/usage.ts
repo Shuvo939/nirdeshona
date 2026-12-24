@@ -392,6 +392,48 @@ export const isValidSuspend = (v: number) => Number.isInteger(v) && (v === 0 || 
  * Change a compute's autoscaling range and sleep delay. Only computes of this site's Neon project
  * can be changed. Neon validates the range itself; its message is passed back.
  */
+/*
+ * Hyperdrive's pool (connections to the database). Neon allows connections by the compute's minimum
+ * size, so the autopilot sets the pool with the size (decide.ts → poolFor). Needs CF_HYPERDRIVE_TOKEN
+ * (Account → Hyperdrive → Edit); without it nothing changes and the autopilot says so.
+ */
+const HYPERDRIVE_NAME = () => env("HYPERDRIVE_NAME") ?? "nirdeshona-db";
+
+async function hyperdriveConfig(): Promise<{ base: string; headers: Record<string, string>; id: string; limit: number | null } | { error: string }> {
+  const token = env("CF_HYPERDRIVE_TOKEN");
+  const account = env("CLOUDFLARE_ACCOUNT_ID");
+  if (!token || !account) return { error: "CF_HYPERDRIVE_TOKEN / CLOUDFLARE_ACCOUNT_ID not set" };
+  const base = `https://api.cloudflare.com/client/v4/accounts/${account}/hyperdrive/configs`;
+  const headers = { authorization: `Bearer ${token}`, "content-type": "application/json" };
+  try {
+    const list = (await getJson(base, { headers })) as { result: { id: string; name: string; origin_connection_limit?: number }[] };
+    const c = list.result.find((x) => x.name === HYPERDRIVE_NAME());
+    if (!c) return { error: `Hyperdrive config ${HYPERDRIVE_NAME()} not found` };
+    return { base, headers, id: c.id, limit: c.origin_connection_limit ?? null };
+  } catch (err) {
+    return { error: err instanceof Error ? err.message : String(err) };
+  }
+}
+
+/** The pool size now (null: not readable, e.g. no token). */
+export async function hyperdrivePool(): Promise<number | null> {
+  const c = await hyperdriveConfig();
+  return "error" in c ? null : (c.limit ?? 60);
+}
+
+/** Set the pool size; a no-op when it already matches. */
+export async function setHyperdrivePool(limit: number): Promise<{ ok: true; from: number | null; changed: boolean } | { error: string }> {
+  const c = await hyperdriveConfig();
+  if ("error" in c) return c;
+  if (c.limit === limit) return { ok: true, from: c.limit, changed: false };
+  try {
+    await getJson(`${c.base}/${c.id}`, { method: "PATCH", headers: c.headers, body: JSON.stringify({ origin_connection_limit: limit }) });
+    return { ok: true, from: c.limit, changed: true };
+  } catch (err) {
+    return { error: err instanceof Error ? err.message : String(err) };
+  }
+}
+
 export async function updateNeonCompute(endpointId: string, s: { minCu: number; maxCu: number; suspendSeconds: number }): Promise<{ ok: true } | { error: string }> {
   const key = env("NEON_API_KEY");
   const project = env("NEON_PROJECT_ID");
