@@ -4,6 +4,7 @@ import { ArrowUpRight, CheckCircle2, ChevronDown, ChevronRight, CornerDownLeft, 
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
 
+import { HEADER_BTN, HEADER_ICON } from "@/components/layout/header-btn";
 import Link from "@/components/ui/link";
 import { Overlay } from "@/components/ui/sheet";
 import { cn } from "@/lib/utils";
@@ -94,7 +95,7 @@ export function AdminSidebar({ base, access }: { base: string; access: AdminAcce
   const groups = adminGroupsFor(access);
   return (
     <nav aria-label="Admin sections" className="hidden w-60 shrink-0 lg:block">
-      <div className="sticky top-[7.25rem] max-h-[calc(100dvh-8.25rem)] overflow-y-auto rounded-3xl bg-card p-3 shadow-soft [scrollbar-width:thin]">
+      <div className="sticky top-[8.25rem] max-h-[calc(100dvh-9.25rem)] overflow-y-auto rounded-3xl bg-card p-3 shadow-soft [scrollbar-width:thin]">
         <GroupList groups={groups} base={base} />
       </div>
     </nav>
@@ -180,25 +181,31 @@ export function AdminTopBar({ base, access, siteHref, brand }: { base: string; a
 
   return (
     <div className="flex min-w-0 flex-1 items-center gap-1.5 sm:gap-2">
-      <button type="button" onClick={() => setDrawer(true)} aria-label="Admin menu" aria-expanded={drawer} className="grid size-10 shrink-0 place-items-center rounded-xl bg-card text-foreground/80 lg:hidden">
-        <Menu className="size-[19px]" />
+      {/* Same look as the main site's dashboard header: round grey buttons, the logo, a hairline and the name. */}
+      <button type="button" onClick={() => setDrawer(true)} aria-label="Admin menu" aria-expanded={drawer} className={cn(HEADER_BTN, "lg:hidden")}>
+        <Menu className={HEADER_ICON} />
       </button>
-      <Link href={base} className="flex shrink-0 items-center gap-2" aria-label="Admin dashboard">
+      <Link href={base} className="flex shrink-0 items-center rounded-xl transition active:scale-95" aria-label="Admin dashboard">
         {brand}
-        <span className="rounded-md bg-primary px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wide text-primary-foreground sm:text-[11px]">Admin</span>
+      </Link>
+      <Link href={base} className="flex h-7 shrink-0 translate-y-[2px] items-center whitespace-nowrap border-l border-border pl-2.5 max-[399px]:hidden text-[13px] font-bold tracking-wide text-foreground/80 hover:text-foreground lg:text-[15px]">
+        Admin
       </Link>
 
-      <button
-        type="button"
-        onClick={() => setJump(true)}
-        className="ml-auto flex h-10 items-center gap-2 rounded-xl bg-card px-3 text-sm text-muted-foreground transition hover:bg-muted lg:ml-6 lg:w-72"
-        aria-label="Jump to an admin page"
-      >
-        <Search className="size-4 shrink-0" />
-        <span className="hidden lg:inline">Jump to…</span>
-        <kbd className="ml-auto hidden rounded-md border border-border px-1.5 py-0.5 font-sans text-[11px] lg:inline">Ctrl K</kbd>
-      </button>
-      {create.length > 0 && <CreateMenu base={base} items={create} />}
+      <div className="ml-auto flex shrink-0 items-center gap-1.5 lg:ml-6">
+        {create.length > 0 && <CreateMenu base={base} items={create} />}
+        {/* Phones: a round search button; computers: the "Jump to…" field with its shortcut. */}
+        <button
+          type="button"
+          onClick={() => setJump(true)}
+          className={cn(HEADER_BTN, "lg:flex lg:h-10 lg:w-72 lg:items-center lg:gap-2 lg:rounded-full lg:px-3.5 lg:text-sm lg:text-muted-foreground")}
+          aria-label="Jump to an admin page"
+        >
+          <Search className={cn(HEADER_ICON, "lg:size-4 lg:shrink-0")} />
+          <span className="hidden lg:inline">Jump to…</span>
+          <kbd className="ml-auto hidden rounded-md border border-border px-1.5 py-0.5 font-sans text-[11px] lg:inline">Ctrl K</kbd>
+        </button>
+      </div>
       <Link href={siteHref} className="hidden h-10 shrink-0 items-center gap-1.5 rounded-xl px-3 text-sm font-medium text-foreground/75 transition hover:bg-muted hover:text-foreground xl:flex">
         View site <ArrowUpRight className="size-3.5" />
       </Link>
@@ -235,8 +242,8 @@ function CreateMenu({ base, items }: { base: string; items: { href: string; labe
   }, [open]);
   return (
     <div ref={ref} className="relative shrink-0">
-      <button type="button" onClick={() => setOpen((o) => !o)} aria-expanded={open} aria-haspopup="menu" className="flex h-10 items-center gap-1 rounded-xl bg-primary px-3 text-sm font-semibold text-primary-foreground transition hover:opacity-90">
-        <Plus className="size-4" /> <span className="hidden sm:inline">New</span> <ChevronDown className="hidden size-3.5 opacity-70 sm:block" />
+      <button type="button" onClick={() => setOpen((o) => !o)} aria-expanded={open} aria-haspopup="menu" aria-label="New" className={cn(HEADER_BTN, open && "bg-foreground text-background", "lg:flex lg:w-auto lg:gap-1 lg:px-3.5 lg:text-sm lg:font-semibold")}>
+        <Plus className={cn(HEADER_ICON, "lg:size-4")} /> <span className="hidden lg:inline">New</span> <ChevronDown className="hidden size-3.5 opacity-70 lg:block" />
       </button>
       {open && (
         <div role="menu" className="animate-menu-in absolute right-0 top-full z-50 mt-2 w-60 overflow-hidden rounded-2xl bg-card p-1.5 shadow-float">

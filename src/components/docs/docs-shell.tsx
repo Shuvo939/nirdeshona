@@ -48,7 +48,7 @@ export async function DocsHeader({ locale }: { locale: Locale }) {
       </a>
       <NavProgress />
       <header data-site-header className="sticky top-0 z-40 border-b border-border bg-background/90 backdrop-blur-md print:hidden supports-[backdrop-filter]:bg-background/80">
-        <div className="mx-auto flex h-16 max-w-[90rem] items-center gap-2 px-2 sm:px-4 lg:h-[4.5rem]">
+        <div className="mx-auto flex h-16 max-w-[90rem] items-center gap-1.5 px-3 sm:gap-2 sm:px-4 lg:h-[4.5rem]">
           {/* Same as the help centre: the site menu on the left, then the logo (home) and the section name. */}
           <div className="lg:hidden">
             <MobileMenu {...menuData} />
@@ -56,37 +56,19 @@ export async function DocsHeader({ locale }: { locale: Locale }) {
           <Link href={href(locale, "/")} aria-label={t.brand} className="flex shrink-0 items-center">
             <AppMark priority className="size-9 lg:size-10" alt={t.brand} />
           </Link>
-          <Link href={href(locale, "/docs")} className="flex min-w-0 items-center gap-2.5" aria-label={D.title}>
-            <span className="hidden h-7 w-px bg-border sm:block" aria-hidden />
-            <span className="hidden items-center gap-1.5 truncate text-base font-bold sm:flex">
-              <DocsMark className="size-[18px] shrink-0 text-accent" />{" "}
-              {D.title}
-            </span>
+          {/* Same as the dashboard header: a hairline, then the section name in small bold letters. */}
+          <Link href={href(locale, "/docs")} className="flex h-7 shrink-0 translate-y-[2px] items-center gap-1.5 whitespace-nowrap border-l border-border pl-2 max-[399px]:hidden sm:pl-2.5 text-[13px] font-bold tracking-wide text-foreground/80 hover:text-foreground lg:text-[15px]">
+            <DocsMark className="hidden size-[18px] shrink-0 text-accent lg:block" />
+            {D.title}
           </Link>
-          <div className="flex flex-1 justify-end md:justify-center">
-            <DocsSearch
-              locale={locale}
-              labels={D}
-              popular={popularDocs(locale)}
-            />
+          <div className="flex min-w-0 flex-1 justify-end md:justify-center">
+            <DocsSearch locale={locale} labels={D} popular={popularDocs(locale)} />
           </div>
-          {/* Same right side as every header (no "create" here): the account. */}
-          <div className="flex shrink-0 items-center gap-1.5">
+          {/* The account, then (phones) the docs' contents at the far right, like the dashboard's menu. */}
+          <div className="flex shrink-0 items-center gap-1 sm:gap-1.5">
             <HeaderAccount locale={locale} labels={accountLabels} />
+            <DocsMobileMenu nav={nav} labels={{ menu: D.menu, close: D.close, teamOnly: D.teamOnly, title: D.title }} />
           </div>
-        </div>
-        {/* Phones: the docs' own contents as a row under the header, like the help centre's chip row. */}
-        <div className="flex items-center gap-2 border-t border-border px-3 py-1.5 lg:hidden">
-          <DocsMobileMenu
-            nav={nav}
-            labels={{
-              menu: D.menu,
-              close: D.close,
-              teamOnly: D.teamOnly,
-              title: D.title,
-            }}
-          />
-          <span className="text-sm font-semibold text-muted-foreground">{D.menu}</span>
         </div>
       </header>
     </>
