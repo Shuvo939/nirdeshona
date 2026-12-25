@@ -156,6 +156,12 @@ export function CourseTabBar({ items, icons, contents, more }: { items: NavItem[
   return (
     <nav className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-background/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-md sm:hidden print:hidden" aria-label="HSC ICT">
       <ul className="grid grid-cols-5">
+        <li>
+          <button type="button" onClick={() => window.dispatchEvent(new Event(CONTENTS_EVENT))} className="flex h-14 w-full flex-col items-center justify-center gap-0.5 text-[11px] font-semibold text-muted-foreground">
+            <span className="grid h-7 w-12 place-items-center rounded-full">{contents.icon}</span>
+            {contents.label}
+          </button>
+        </li>
         {[items[0]].map((i, k) => {
           const on = i.exact ? path === i.href : path.startsWith(i.href);
           return (
@@ -167,12 +173,6 @@ export function CourseTabBar({ items, icons, contents, more }: { items: NavItem[
             </li>
           );
         })}
-        <li>
-          <button type="button" onClick={() => window.dispatchEvent(new Event(CONTENTS_EVENT))} className="flex h-14 w-full flex-col items-center justify-center gap-0.5 text-[11px] font-semibold text-muted-foreground">
-            <span className="grid h-7 w-12 place-items-center rounded-full">{contents.icon}</span>
-            {contents.label}
-          </button>
-        </li>
         {items.slice(1).map((i, k) => {
           const on = path.startsWith(i.href);
           return (

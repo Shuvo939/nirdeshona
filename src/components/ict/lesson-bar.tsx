@@ -38,12 +38,12 @@ export function LessonBar({ lesson, prev, next, labels }: { lesson: string; prev
         aria-label={`${labels.prev} / ${labels.next}`}
       >
         <div className="flex items-center gap-1.5">
-          <Link href={prev} className="inline-flex h-11 min-w-0 flex-1 items-center justify-center gap-1 rounded-full bg-muted px-3 text-sm font-semibold">
-            <ChevronLeft className="size-4 shrink-0" /> <span className="truncate">{labels.prev}</span>
-          </Link>
           <button type="button" onClick={() => window.dispatchEvent(new Event(CONTENTS_EVENT))} aria-label={labels.contents} className="grid size-11 shrink-0 place-items-center rounded-full bg-muted">
             <ListTree className="size-5" />
           </button>
+          <Link href={prev} className="inline-flex h-11 min-w-0 flex-1 items-center justify-center gap-1 rounded-full bg-muted px-3 text-sm font-semibold">
+            <ChevronLeft className="size-4 shrink-0" /> <span className="truncate">{labels.prev}</span>
+          </Link>
           <button type="button" onClick={() => askTutor({ lesson })} aria-label={labels.tutor} className="grid size-11 shrink-0 place-items-center rounded-full bg-muted">
             <GraduationCap className="size-5" />
           </button>
