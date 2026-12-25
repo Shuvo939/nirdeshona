@@ -4,6 +4,7 @@ import { CheckCircle2, ChevronLeft, ChevronRight, Circle, LogIn, RotateCcw } fro
 import { useEffect, useState } from "react";
 
 import Link from "@/components/ui/link";
+import { formatNumber, type Locale } from "@/lib/i18n/config";
 import type { IctLabels } from "@/lib/i18n/ict";
 import type { Question } from "@/lib/ict/questions";
 import { cn } from "@/lib/utils";
@@ -16,6 +17,7 @@ import { QuestionCard } from "./question";
  * the first try of each counts for the score, saved for signed-in students (60 % marks the lesson done).
  */
 export function KnowledgeCheck({ checks, lesson, L, locale }: { checks: Question[]; lesson?: string; L: IctLabels; locale: string }) {
+  const num = (n: number) => formatNumber(n, locale as Locale);
   const { me, record } = useIctMe();
   const [results, setResults] = useState<(boolean | null)[]>(() => checks.map(() => null));
   const [sent, setSent] = useState(false);
@@ -44,16 +46,16 @@ export function KnowledgeCheck({ checks, lesson, L, locale }: { checks: Question
 
   return (
     <section className="not-prose rounded-3xl bg-card p-4 shadow-soft sm:p-6" aria-labelledby="ict-check">
-      <div className="flex flex-wrap items-end justify-between gap-2">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div className="min-w-0">
           <h2 id="ict-check" className="text-lg font-bold">
             {L.check}
           </h2>
           <p className="mt-1 text-sm text-muted-foreground">{L.checkText}</p>
         </div>
-        <div className="text-right">
-          <p className="text-xs font-semibold tabular-nums text-muted-foreground">{Q.progressN.replace("{a}", String(answered)).replace("{t}", String(checks.length))}</p>
-          <div className="mt-1 ml-auto flex w-32 gap-0.5" aria-hidden>
+        <div className="flex items-center gap-3 sm:block sm:text-right">
+          <p className="order-2 text-xs font-semibold tabular-nums text-muted-foreground sm:order-none">{Q.progressN.replace("{a}", num(answered)).replace("{t}", num(checks.length))}</p>
+          <div className="flex min-w-0 flex-1 gap-0.5 sm:ml-auto sm:mt-1 sm:w-32 sm:flex-none" aria-hidden>
             {results.map((r, i) => (
               <span key={i} className={cn("h-1.5 min-w-0 flex-1 rounded-full", r === null ? "bg-muted" : r ? "bg-success" : "bg-danger")} />
             ))}
@@ -62,12 +64,12 @@ export function KnowledgeCheck({ checks, lesson, L, locale }: { checks: Question
       </div>
       {saved && saved.total > 0 && (
         <p className="mt-2 text-xs font-semibold text-muted-foreground">
-          {L.scoreN.replace("{s}", String(saved.best)).replace("{t}", String(saved.total))} · {saved.tries}×
+          {L.scoreN.replace("{s}", num(saved.best)).replace("{t}", num(saved.total))} · {num(saved.tries)}×
         </p>
       )}
       {/* One question at a time, previous / next (all stay mounted, so answers are kept). */}
       <div className="mt-4" key={round}>
-        <nav className="nd-scroll-thin -mx-1 mb-3 flex gap-1.5 overflow-x-auto px-1 pb-1" aria-label={L.check}>
+        <nav className="nd-scroll-thin -mx-2 mb-2 flex gap-1.5 overflow-x-auto p-2" aria-label={L.check}>
           {checks.map((_, i) => (
             <button
               key={i}
@@ -81,13 +83,13 @@ export function KnowledgeCheck({ checks, lesson, L, locale }: { checks: Question
                 at === i && "ring-2 ring-foreground ring-offset-2 ring-offset-card",
               )}
             >
-              {i + 1}
+              {num(i + 1)}
             </button>
           ))}
         </nav>
         {checks.map((c, i) => (
           <div key={i} hidden={at !== i}>
-            <QuestionCard q={c} n={i + 1} seed={`${lesson ?? "x"}:${i}`} Q={Q} onResult={onResult(i)} />
+            <QuestionCard q={c} n={num(i + 1)} seed={`${lesson ?? "x"}:${i}`} Q={Q} onResult={onResult(i)} />
           </div>
         ))}
         <div className="mt-3 flex items-center justify-between gap-2">
@@ -95,7 +97,7 @@ export function KnowledgeCheck({ checks, lesson, L, locale }: { checks: Question
             <ChevronLeft className="size-4" /> {Q.prev}
           </button>
           <span className="text-sm font-semibold tabular-nums text-muted-foreground">
-            {at + 1}/{checks.length}
+            {num(at + 1)}/{num(checks.length)}
           </span>
           <button
             type="button"
@@ -110,7 +112,7 @@ export function KnowledgeCheck({ checks, lesson, L, locale }: { checks: Question
       <div className="mt-5 flex flex-wrap items-center gap-2">
         {all && (
           <p className="mr-auto text-lg font-bold">
-            {L.scoreN.replace("{s}", String(score)).replace("{t}", String(checks.length))}
+            {L.scoreN.replace("{s}", num(score)).replace("{t}", num(checks.length))}
             {sent && me && <span className="ml-2 text-sm font-semibold text-success">✓ {Q.saved}</span>}
           </p>
         )}

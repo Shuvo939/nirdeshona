@@ -72,7 +72,7 @@ export function InlineDeck({ qs, seed, Q }: { qs: Question[]; seed: string; Q: I
       </div>
       {qs.map((q, i) => (
         <div key={i} hidden={at !== i}>
-          <QuestionCard q={q} n={i + 1} seed={`${seed}:${i}`} Q={Q} compact onResult={(r) => setRes((x) => x.map((v, j) => (j === i ? r : v)))} />
+          <QuestionCard q={q} n={bn(i + 1)} seed={`${seed}:${i}`} Q={Q} compact onResult={(r) => setRes((x) => x.map((v, j) => (j === i ? r : v)))} />
         </div>
       ))}
       <div className="mt-2 flex items-center justify-between">
@@ -80,7 +80,7 @@ export function InlineDeck({ qs, seed, Q }: { qs: Question[]; seed: string; Q: I
           <ChevronLeft className="size-4" /> {Q.prev}
         </button>
         <span className="text-xs font-semibold tabular-nums text-muted-foreground">
-          {at + 1}/{qs.length}
+          {bn(at + 1)}/{bn(qs.length)}
         </span>
         <button type="button" onClick={() => setAt((x) => Math.min(qs.length - 1, x + 1))} disabled={at === qs.length - 1} className="inline-flex h-9 items-center gap-1 rounded-full bg-muted px-3.5 text-sm font-semibold disabled:opacity-40">
           {Q.next} <ChevronRight className="size-4" />
@@ -89,3 +89,5 @@ export function InlineDeck({ qs, seed, Q }: { qs: Question[]; seed: string; Q: I
     </div>
   );
 }
+
+const bn = (n: number) => String(n).replace(/\d/g, (d) => "০১২৩৪৫৬৭৮৯"[Number(d)]);
