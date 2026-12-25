@@ -1,6 +1,6 @@
 import type { ComponentType } from "react";
 
-import { CloudModels, NetDevices, Topologies } from "./net";
+import { CellNetwork, CloudModels, NetDevices, P2pCs, Topologies } from "./net";
 import { OpticalFiber, SyncAsync, TransmissionModes, WirelessRange } from "./comms";
 import { CompileFlow, HtmlTree, TableRelation } from "./code";
 import { HalfAdder, MemoryUnits, PositionalValue } from "./digital";
@@ -20,6 +20,8 @@ export const FIGURES: Record<string, ComponentType<any>> = {
   topologies: Topologies,
   "net-devices": NetDevices,
   "cloud-models": CloudModels,
+  "cell-network": CellNetwork,
+  "p2p-cs": P2pCs,
   positional: PositionalValue,
   "memory-units": MemoryUnits,
   "half-adder": HalfAdder,
