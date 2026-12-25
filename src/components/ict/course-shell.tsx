@@ -13,7 +13,7 @@ import type { Locale } from "@/lib/i18n/config";
 import { getDict } from "@/lib/i18n/dict";
 import { href } from "@/lib/utils";
 
-import { CourseContents, CourseMore, CourseNav, CourseProgress, CourseTabBar, HeaderToday, MoreButton, QaHeaderButton, TestsHeaderLink, type MoreItem, type Outline } from "./course-shell-client";
+import { CourseContents, CourseMore, CourseNav, CourseProgress, CourseTabBar, HeaderNext, MoreButton, NotesHeaderButton, QaHeaderButton, TestsHeaderLink, type MoreItem, type Outline } from "./course-shell-client";
 import { TutorButton } from "./tutor-panel";
 
 /** The chapters and lessons, slim (titles and keys only), for the contents drawer. */
@@ -48,7 +48,6 @@ export async function IctCourseHeader({ locale }: { locale: Locale }) {
     { href: "challenges", label: S.challenges, icon: <ChallengeIcon className={i} />, onlyOnLesson: true },
     { event: "tutor", label: L.tutor, icon: <TutorIcon className={i} />, notOnLesson: true },
     { href: "progress", label: S.progressPage, icon: <ProgressIcon className={i} /> },
-    { event: "notes", label: S.courseNotes, icon: <NotesIcon className={i} /> },
     { href: href(locale, "/certificates/{serial}"), label: S.certificateGet, icon: <CertificateIcon className={i} />, need: "serial" },
     { href: href(locale, "/courses/{course}#reviews"), label: S.reviews, icon: <ReviewIcon className={i} /> },
     { href: href(locale, `/courses/${ICT_COURSE_SLUG}`), label: S.courseInfo, icon: <InfoIcon className={i} /> },
@@ -73,14 +72,17 @@ export async function IctCourseHeader({ locale }: { locale: Locale }) {
           </Link>
           <CourseNav items={nav} />
           <div className="ml-auto pl-1 lg:ml-3">
-            <HeaderToday locale={locale} base={home} labels={{ streak: S.streak, xp: S.xp, next: S.continue }} />
+            <HeaderNext base={home} label={S.continue} />
           </div>
-          <div className="ml-auto flex shrink-0 items-center gap-2.5">
+          <div className="ml-auto flex shrink-0 items-center gap-2 sm:gap-2.5">
             <QaHeaderButton label={S.qa} />
             <TutorButton label={L.tutor} className="h-10 bg-muted px-3 text-foreground max-sm:hidden" />
             <MoreButton label={S.more} className="grid size-10 place-items-center rounded-full hover:bg-muted max-sm:hidden">
               <MoreIcon className="size-[26px]" />
             </MoreButton>
+            <NotesHeaderButton label={S.courseNotes}>
+              <NotesIcon className="size-[26px]" />
+            </NotesHeaderButton>
             {/* Tests sit beside the bell (computers have them in the course tabs). */}
             <TestsHeaderLink href={`${home}/tests`} label={S.tests}>
               <TestIcon className="size-[26px]" />

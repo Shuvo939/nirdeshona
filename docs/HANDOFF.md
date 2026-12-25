@@ -81,8 +81,8 @@ everything is written in our own words; never copy text from them. No invented b
 | 6 Database | old version (ch6.ts) — to rebuild |
 
 100 lessons live (26 Dec 2026). Recent course UI work: inline fill-in blanks typed inside the sentence,
-icon-only prev/next, contents popup without nav chips, AI tutor composer (Claude-style) with working voice
-input, AI tutor + notes as draggable chat-head bubbles (drag to bottom centre to close), header streak/XP chip
+text-only prev/next, contents popup without nav chips, AI tutor composer (Claude-style) with working voice
+input, AI tutor + notes as draggable chat-head bubbles (drag to bottom centre to close), notes and exams buttons in the header
 and "continue" link, 53 SVG pictures (`components/ict/pictures.tsx`) shown in `pics` galleries.
 
 ### Next, in order
