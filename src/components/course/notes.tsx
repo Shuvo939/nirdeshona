@@ -24,6 +24,10 @@ const COLORS: Color[] = ["yellow", "green", "blue", "red"];
 const DOT: Record<Color, string> = { yellow: "bg-warning", green: "bg-success", blue: "bg-primary", red: "bg-danger" };
 const EDGE: Record<Color, string> = { yellow: "border-l-warning", green: "border-l-success", blue: "border-l-primary", red: "border-l-danger" };
 
+/** Fired after a note is added, changed or removed, so open note lists refresh without a reload. */
+export const NOTES_CHANGED = "nd:notes-changed";
+const changed = () => window.dispatchEvent(new Event(NOTES_CHANGED));
+
 export type NoteItem = { id: string; body: string; color: Color | null; pinned: boolean; createdAt: string; updatedAt: string };
 export type PlacedNote = NoteItem & { lessonId: string; lessonTitle: string; moduleTitle: string; courseId: string; courseTitle: string; courseSlug: string };
 type L = Dict["notes"];
@@ -50,6 +54,7 @@ export function LessonNotes({ lessonId, initial, labels, locale, allHref }: { le
       setError(false);
       setDraft("");
       setNotes((n) => [...n, serialize(r.note!)].sort(sortNotes));
+      changed();
     });
   };
 
@@ -150,6 +155,7 @@ function NoteCard({ note, labels, locale, onChange, onDelete, download }: { note
     start(async () => {
       const r = await editLessonNote(note.id, p);
       if (r.note) onChange(serialize(r.note));
+      changed();
     });
 
   const icon = "grid size-8 place-items-center rounded-full text-muted-foreground transition hover:bg-muted hover:text-foreground";
@@ -230,6 +236,7 @@ function NoteCard({ note, labels, locale, onChange, onDelete, download }: { note
                   start(async () => {
                     await removeLessonNote(note.id);
                     onDelete();
+                    changed();
                   });
                 }}
               >
