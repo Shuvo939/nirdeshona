@@ -15,6 +15,7 @@ import { Blueprint } from "@/components/ui/page-hero";
 import { pillars, services } from "@/config/site";
 import { getNavTree, getSiteStats, listArticles, listDocuments, listOpenExams, quoteOfTheDay } from "@/lib/content/queries";
 import { listCourses } from "@/lib/courses";
+import { ictCourseCard } from "@/lib/ict/find";
 import { tintOf } from "@/lib/content/tint";
 import { isLocale, pick, type Locale } from "@/lib/i18n/config";
 import { getDict } from "@/lib/i18n/dict";
@@ -71,7 +72,7 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
     skip("exams", [], () => listOpenExams(locale)),
     skip("docs", [], () => listDocuments()),
     skip("docs", null, () => quoteOfTheDay(locale)),
-    skip("courses", [], () => listCourses(locale).catch(() => [])),
+    skip("courses", [], () => listCourses(locale).catch(() => []).then((r) => [ictCourseCard(locale), ...r])),
     skip("circulars", [], () => listCirculars({ view: "open", kind: null, q: null, limit: 3, offset: 0, today }).then((r) => r.rows.map((x) => x.c)).catch(() => [])),
     skip("community", [], () => listQuestions({ sort: "active", limit: 4 }).catch(() => [])),
     skip("community", [], () => popularBlogPosts(locale, 3).catch(() => [])),

@@ -33,7 +33,7 @@ export function CourseCard({ c, locale, heading: H = "h3" }: { c: Card; locale: 
   const t = getDict(locale).courses;
   return (
     <Link
-      href={href(locale, `/courses/${c.slug}`)}
+      href={href(locale, c.path ?? `/courses/${c.slug}`)}
       className="group flex flex-col overflow-hidden rounded-3xl border border-border bg-card shadow-soft transition duration-200 hover:-translate-y-0.5 hover:shadow-hover"
     >
       <CourseCover title={c.title} coverKey={c.coverKey} seed={c.slug} className="aspect-[16/9]" />
