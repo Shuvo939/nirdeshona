@@ -9,6 +9,7 @@ import { NotificationBell } from "@/components/community/notification-bell";
 import { MessagesButton } from "@/components/messages/messages-button";
 import { LangSwitch } from "@/components/layout/lang-switch";
 import type { Locale } from "@/lib/i18n/config";
+import type { ReactNode } from "react";
 
 import { UserMenu, type UserMenuLabels } from "./user-menu";
 
@@ -25,7 +26,7 @@ type Labels = {
  * The page itself is cached for everyone; the account arrives from /api/me.
  * Before that, CSS (html[data-account]) picks the login button or a placeholder, so nothing jumps.
  */
-export function HeaderAccount({ locale, labels }: { locale: Locale; labels: Labels }) {
+export function HeaderAccount({ locale, labels, beforeAvatar }: { locale: Locale; labels: Labels; beforeAvatar?: ReactNode }) {
   const { status, user } = useAccount();
   const base = `/${locale}`;
 
@@ -37,6 +38,8 @@ export function HeaderAccount({ locale, labels }: { locale: Locale; labels: Labe
         <span className="hidden md:contents">
           <MessagesButton locale={locale} label={labels.messages} />
         </span>
+        {/* A page's own menu (docs, help, dashboard) goes here, so the account always sits at the far right. */}
+        {beforeAvatar}
         <UserMenu user={user} locale={locale} labels={labels.menu} />
       </>
     );
@@ -53,13 +56,15 @@ export function HeaderAccount({ locale, labels }: { locale: Locale; labels: Labe
           <span aria-hidden className={`${HEADER_BTN} hidden md:[html[data-account=in]_&]:grid`}>
             <MessageCircle className={HEADER_ICON} />
           </span>
-          <span aria-hidden className="acct-skel me-skel ml-0.5 size-10 rounded-full bg-muted" />
         </>
       )}
       {/* Guests: the language switch (members find it in their avatar menu). */}
       <span className={status === "loading" ? "acct-out contents" : "contents"}>
         <LangSwitch locale={locale} label={labels.language} />
       </span>
+      {/* The page's menu: before the avatar placeholder for members, before the login button for guests. */}
+      {beforeAvatar}
+      {status === "loading" && <span aria-hidden className="acct-skel me-skel ml-0.5 size-10 rounded-full bg-muted" />}
       <Link
         href={`${base}/login`}
         aria-label={labels.login}

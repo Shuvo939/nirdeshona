@@ -66,8 +66,7 @@ export async function DocsHeader({ locale }: { locale: Locale }) {
           </div>
           {/* The account, then (phones) the docs' contents at the far right, like the dashboard's menu. */}
           <div className="flex shrink-0 items-center gap-1 sm:gap-1.5">
-            <HeaderAccount locale={locale} labels={accountLabels} />
-            <DocsMobileMenu nav={nav} labels={{ menu: D.menu, close: D.close, teamOnly: D.teamOnly, title: D.title }} />
+            <HeaderAccount locale={locale} labels={accountLabels} beforeAvatar={<DocsMobileMenu nav={nav} labels={{ menu: D.menu, close: D.close, teamOnly: D.teamOnly, title: D.title }} />} />
           </div>
         </div>
       </header>
