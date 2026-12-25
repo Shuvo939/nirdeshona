@@ -1,7 +1,7 @@
 "use client";
 
 import { useConfirm } from "@/components/ui/confirm";
-import { Check, LogOut } from "lucide-react";
+import { Check, LogOut } from "@/components/icons";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 

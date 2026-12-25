@@ -1,6 +1,6 @@
 "use client";
 
-import { Check, CloudOff, FilePlus2, HardDrive, Loader2, Pencil, Save, Trash2, X } from "lucide-react";
+import { Check, CloudOff, FilePlus2, HardDrive, Loader2, Pencil, Save, Trash2, X } from "@/components/icons";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 

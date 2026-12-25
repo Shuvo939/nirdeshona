@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Check, ChevronDown, Gift, ShieldCheck, Sparkles, X } from "lucide-react";
+import { Check, ChevronDown, Gift, ShieldCheck, Sparkles, X } from "@/components/icons";
 import { notFound } from "next/navigation";
 
 import { TrialButton } from "@/components/pricing/trial-button";

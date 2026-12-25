@@ -1,6 +1,6 @@
 "use client";
 
-import { Loader2, LogIn } from "lucide-react";
+import { Loader2, LogIn } from "@/components/icons";
 import dynamic from "next/dynamic";
 import { useEffect, useState } from "react";
 

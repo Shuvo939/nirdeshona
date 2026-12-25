@@ -1,6 +1,6 @@
 "use client";
 
-import { Check, Copy, Trash2 } from "lucide-react";
+import { Check, Copy, Trash2 } from "@/components/icons";
 import { useEffect, useMemo, useState } from "react";
 
 import { PdfButton } from "@/components/pdf/pdf";

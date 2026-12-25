@@ -1,6 +1,6 @@
 "use client";
 
-import { CalendarCheck, CalendarClock, Check, Loader2, Users } from "lucide-react";
+import { CalendarCheck, CalendarClock, Check, Loader2, Users } from "@/components/icons";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 

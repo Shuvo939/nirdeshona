@@ -1,6 +1,6 @@
 "use client";
 
-import { BadgeCheck, ChevronDown, Flag, Languages, Link2, Loader2, MessageCircle, MoreHorizontal, Pencil, SendHorizontal, ThumbsUp, Trash2 } from "lucide-react";
+import { BadgeCheck, ChevronDown, Flag, Languages, Link2, Loader2, MessageCircle, MoreHorizontal, Pencil, SendHorizontal, ThumbsUp, Trash2 } from "@/components/icons";
 import Link from "@/components/ui/link";
 import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from "react";
 

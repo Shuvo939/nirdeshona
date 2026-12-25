@@ -1,6 +1,6 @@
 "use client";
 
-import { Check, CheckSquare, Copy, ExternalLink, FileText, GraduationCap, MessageCircle, MessageSquareText, Pencil, Reply, Search, Square, ThumbsUp, Trash2 } from "lucide-react";
+import { Check, CheckSquare, Copy, ExternalLink, FileText, GraduationCap, MessageCircle, MessageSquareText, Pencil, Reply, Search, Square, ThumbsUp, Trash2 } from "@/components/icons";
 import { useMemo, useState, useTransition } from "react";
 
 import { deleteComment, updateComment } from "@/app/actions/community";

@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState } from "react";
-import { Bell, Check, Mail } from "lucide-react";
+import { Bell, Check, Mail } from "@/components/icons";
 
 import { saveNotifyPrefs } from "@/app/actions/notify-prefs";
 import type { Prefs } from "@/lib/notifications/prefs";

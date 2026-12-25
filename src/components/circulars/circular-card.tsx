@@ -1,4 +1,4 @@
-import { Briefcase, CalendarClock, GraduationCap, Users } from "lucide-react";
+import { Briefcase, CalendarClock, GraduationCap, Users } from "@/components/icons";
 
 import Link from "@/components/ui/link";
 import { daysLeft, phaseOf, type Phase } from "@/lib/circulars/rules";

@@ -6,7 +6,7 @@ import { Popover } from "@/components/ui/popover";
 
 const NoteText = dynamic(() => import("@/components/content/markdown").then((m) => m.Markdown), { ssr: false });
 
-import { ArrowDown, ArrowRight, ChevronDown, ChevronUp, GripVertical, X } from "lucide-react";
+import { ArrowDown, ArrowRight, ChevronDown, ChevronUp, GripVertical, X } from "@/components/icons";
 import { createContext, useContext, useMemo, useRef, useState, type DragEvent, type ReactNode } from "react";
 
 import { MathText } from "@/components/content/math";

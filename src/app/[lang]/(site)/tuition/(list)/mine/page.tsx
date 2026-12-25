@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { NotebookPen } from "lucide-react";
+import { NotebookPen } from "@/components/icons";
 import { notFound } from "next/navigation";
 
 import { TuitionCardView } from "@/components/tutors/tuition-card";

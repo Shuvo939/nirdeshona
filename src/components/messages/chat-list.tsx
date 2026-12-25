@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowLeft, Ban, CheckCheck, MoreVertical, Search, Settings, Trash2 } from "lucide-react";
+import { ArrowLeft, Ban, CheckCheck, MoreVertical, Search, Settings, Trash2 } from "@/components/icons";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 

@@ -1,6 +1,6 @@
 "use client";
 
-import { Dices, Loader2, Quote, Sun } from "lucide-react";
+import { Dices, Loader2, Quote, Sun } from "@/components/icons";
 import { useEffect, useState } from "react";
 
 import Link from "@/components/ui/link";

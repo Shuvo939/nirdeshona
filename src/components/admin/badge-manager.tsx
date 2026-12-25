@@ -1,6 +1,6 @@
 "use client";
 
-import { Medal } from "lucide-react";
+import { Medal } from "@/components/icons";
 
 import { awardBadge, removeBadge } from "@/app/actions/badges";
 import { ActionForm } from "@/components/admin/action-form";

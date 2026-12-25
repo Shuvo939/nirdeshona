@@ -1,6 +1,6 @@
 "use client";
 
-import { MessageCircleQuestion, NotebookPen } from "lucide-react";
+import { MessageCircleQuestion, NotebookPen } from "@/components/icons";
 import { useEffect, useState } from "react";
 
 import { enrollCourse, myLessonNotes } from "@/app/actions/courses";

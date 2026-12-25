@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowDown, ArrowUp, Check, CircleHelp, Lightbulb, Loader2, Play, RotateCcw, X } from "lucide-react";
+import { ArrowDown, ArrowUp, Check, CircleHelp, Lightbulb, Loader2, Play, RotateCcw, X } from "@/components/icons";
 import { useEffect, useMemo, useState } from "react";
 
 import type { IctLabels } from "@/lib/i18n/ict";

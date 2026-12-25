@@ -1,6 +1,6 @@
 "use client";
 
-import { ChevronDown, EyeOff, Flame, Loader2, Sparkles, ThumbsDown, Wand2 } from "lucide-react";
+import { ChevronDown, EyeOff, Flame, Loader2, Sparkles, ThumbsDown, Wand2 } from "@/components/icons";
 
 import { confirmNow } from "@/components/ui/confirm";
 import { useCallback, useEffect, useRef, useState } from "react";

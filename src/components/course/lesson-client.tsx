@@ -1,6 +1,6 @@
 "use client";
 
-import { Award, CheckCircle2, Circle, ListTree, Loader2 } from "lucide-react";
+import { Award, CheckCircle2, Circle, ListTree, Loader2 } from "@/components/icons";
 import Link from "@/components/ui/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useState, useTransition, type ReactNode } from "react";

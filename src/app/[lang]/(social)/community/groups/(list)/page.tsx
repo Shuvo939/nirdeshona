@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { UsersRound } from "lucide-react";
+import { UsersRound } from "@/components/icons";
 import { notFound } from "next/navigation";
 
 import { GroupIcon } from "@/components/forum/group-icon";

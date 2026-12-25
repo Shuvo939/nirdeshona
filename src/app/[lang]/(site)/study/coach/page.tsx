@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { ArrowRight, CalendarClock, Gauge, Hourglass, Layers, LogIn, Repeat, Scale, Shuffle, Target, TrendingDown, TrendingUp, Zap } from "lucide-react";
+import { ArrowRight, CalendarClock, Gauge, Hourglass, Layers, LogIn, Repeat, Scale, Shuffle, Target, TrendingDown, TrendingUp, Zap } from "@/components/icons";
 import type { ReactNode } from "react";
 import { notFound } from "next/navigation";
 

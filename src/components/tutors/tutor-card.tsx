@@ -1,4 +1,4 @@
-import { MapPin } from "lucide-react";
+import { MapPin } from "@/components/icons";
 
 import Link from "@/components/ui/link";
 import { UserAvatar } from "@/components/ui/user-avatar";

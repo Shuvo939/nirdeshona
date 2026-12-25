@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { CheckCircle2, MailX } from "lucide-react";
+import { CheckCircle2, MailX } from "@/components/icons";
 import { notFound } from "next/navigation";
 
 import Link from "@/components/ui/link";

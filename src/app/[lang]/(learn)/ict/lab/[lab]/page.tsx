@@ -1,6 +1,6 @@
 import { ToolGate } from "@/components/ict/pro-gate";
 import type { Metadata } from "next";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight } from "@/components/icons";
 import { notFound } from "next/navigation";
 
 import { Lab } from "@/components/ict/lab";

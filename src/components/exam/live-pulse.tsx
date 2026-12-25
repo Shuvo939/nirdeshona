@@ -1,6 +1,6 @@
 "use client";
 
-import { Radio } from "lucide-react";
+import { Radio } from "@/components/icons";
 import { useEffect, useState } from "react";
 
 import { UserAvatar } from "@/components/ui/user-avatar";

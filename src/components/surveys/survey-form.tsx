@@ -1,6 +1,6 @@
 "use client";
 
-import { CheckCircle2, Loader2, Send } from "lucide-react";
+import { CheckCircle2, Loader2, Send } from "@/components/icons";
 import { useEffect, useRef, useState } from "react";
 
 import { Captcha, type CaptchaHandle } from "@/components/auth/captcha";

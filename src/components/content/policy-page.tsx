@@ -1,4 +1,4 @@
-import { CalendarDays, CheckCircle2, List } from "lucide-react";
+import { CalendarDays, CheckCircle2, List } from "@/components/icons";
 
 import { PageHero } from "@/components/ui/page-hero";
 import type { PolicyDoc } from "@/content/pages";

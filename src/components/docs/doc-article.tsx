@@ -4,7 +4,7 @@ import {
   Lightbulb,
   OctagonAlert,
   type LucideIcon,
-} from "lucide-react";
+} from "@/components/icons";
 import type { ReactNode } from "react";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";

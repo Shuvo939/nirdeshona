@@ -1,6 +1,6 @@
 "use client";
 
-import { Code2, Eye, Monitor, MousePointerClick, RotateCcw, Smartphone, Tablet, Terminal } from "lucide-react";
+import { Code2, Eye, Monitor, MousePointerClick, RotateCcw, Smartphone, Tablet, Terminal } from "@/components/icons";
 import { useEffect, useMemo, useRef, useState } from "react";
 
 import { useConfirm } from "@/components/ui/confirm";

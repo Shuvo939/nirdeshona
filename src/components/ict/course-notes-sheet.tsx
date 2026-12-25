@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowUpRight, Loader2, NotebookPen, Pin } from "lucide-react";
+import { ArrowUpRight, Loader2, NotebookPen, Pin } from "@/components/icons";
 import { useCallback, useEffect, useRef, useState } from "react";
 
 import { myCourseNotes } from "@/app/actions/courses";

@@ -2,7 +2,7 @@
 
 import { useConfirm } from "@/components/ui/confirm";
 import { DELETE_UI } from "@/lib/i18n/delete-strings";
-import { Bookmark, BookmarkX, Clock, Search } from "lucide-react";
+import { Bookmark, BookmarkX, Clock, Search } from "@/components/icons";
 import Link from "@/components/ui/link";
 import { useMemo, useState } from "react";
 

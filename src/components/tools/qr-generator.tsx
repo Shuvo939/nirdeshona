@@ -1,6 +1,6 @@
 "use client";
 
-import { Download, QrCode } from "lucide-react";
+import { Download, QrCode } from "@/components/icons";
 import { useEffect, useState } from "react";
 
 import type { Locale } from "@/lib/i18n/config";

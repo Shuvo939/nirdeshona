@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { ArrowRight, BookOpen, ClipboardList, FlaskConical, Target, Timer } from "lucide-react";
+import { ArrowRight, BookOpen, ClipboardList, FlaskConical, Target, Timer } from "@/components/icons";
 import { notFound } from "next/navigation";
 
 import { KnowledgeCheck, LessonTick } from "@/components/ict/lesson-client";

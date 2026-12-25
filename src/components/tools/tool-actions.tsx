@@ -1,6 +1,6 @@
 "use client";
 
-import { Share2, Star } from "lucide-react";
+import { Share2, Star } from "@/components/icons";
 import { useEffect, useState } from "react";
 
 import { toast } from "@/components/community/toast";

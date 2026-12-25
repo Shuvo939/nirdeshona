@@ -1,6 +1,6 @@
 "use client";
 
-import { CheckCircle2, Download, FileUp, Loader2, XCircle } from "lucide-react";
+import { CheckCircle2, Download, FileUp, Loader2, XCircle } from "@/components/icons";
 import Link from "@/components/ui/link";
 import { useState, useTransition } from "react";
 

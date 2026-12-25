@@ -21,7 +21,7 @@ import {
   Trash2,
   Trophy,
   type LucideIcon,
-} from "lucide-react";
+} from "@/components/icons";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
 

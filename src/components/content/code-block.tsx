@@ -1,6 +1,6 @@
 "use client";
 
-import { Check, Copy, Play } from "lucide-react";
+import { Check, Copy, Play } from "@/components/icons";
 import dynamic from "next/dynamic";
 import { useState, useSyncExternalStore } from "react";
 

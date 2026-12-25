@@ -1,6 +1,6 @@
 "use client";
 
-import { Building2, Check, GraduationCap, KeyRound, Loader2, Lock, Pencil, Phone, Trophy, User } from "lucide-react";
+import { Building2, Check, GraduationCap, KeyRound, Loader2, Lock, Pencil, Phone, Trophy, User } from "@/components/icons";
 import { useRouter } from "next/navigation";
 import { useState, type ReactNode } from "react";
 

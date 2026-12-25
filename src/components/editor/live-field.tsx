@@ -36,7 +36,7 @@ import {
   Table2,
   Trash2,
   Undo2,
-} from "lucide-react";
+} from "@/components/icons";
 import dynamic from "next/dynamic";
 import { useEffect, useImperativeHandle, useRef, useState, type ReactNode } from "react";
 

@@ -1,4 +1,4 @@
-import { Star } from "lucide-react";
+import { Star } from "@/components/icons";
 
 import type { QuestionResult, SurveyQuestion } from "@/lib/surveys/rules";
 import { RATING_MAX } from "@/lib/surveys/rules";

@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowLeft, ArrowRight, Check, Flag, X } from "lucide-react";
+import { ArrowLeft, ArrowRight, Check, Flag, X } from "@/components/icons";
 import { Suspense, useState } from "react";
 
 import { check } from "@/lib/exercises/check";

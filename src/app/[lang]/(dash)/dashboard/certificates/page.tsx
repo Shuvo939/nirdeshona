@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import { CertificatesView } from "@/components/dashboard/certificates-view";
 import { PageHero } from "@/components/ui/page-hero";
 import { requireUser } from "@/lib/auth/session";
-import { Award, ChevronRight, ClipboardCheck, Compass } from "lucide-react";
+import { Award, ChevronRight, ClipboardCheck, Compass } from "@/components/icons";
 
 import Link from "@/components/ui/link";
 import { myCertificates } from "@/lib/courses";

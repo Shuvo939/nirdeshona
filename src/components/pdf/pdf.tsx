@@ -1,6 +1,6 @@
 "use client";
 
-import { FileDown, Loader2 } from "lucide-react";
+import { FileDown, Loader2 } from "@/components/icons";
 import { useEffect, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 

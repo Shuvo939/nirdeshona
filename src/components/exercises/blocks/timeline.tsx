@@ -1,6 +1,6 @@
 "use client";
 
-import { Check } from "lucide-react";
+import { Check } from "@/components/icons";
 
 import type { BlockProps } from "../types";
 import { Plain } from "../ui";

@@ -1,6 +1,6 @@
 "use client";
 
-import { Ban, Check, Loader2, Minus, Plus, RotateCcw, Search, Settings, SlidersHorizontal, X } from "lucide-react";
+import { Ban, Check, Loader2, Minus, Plus, RotateCcw, Search, Settings, SlidersHorizontal, X } from "@/components/icons";
 import { useCallback, useRef, useState } from "react";
 
 import { useAccount } from "@/components/account/account-provider";

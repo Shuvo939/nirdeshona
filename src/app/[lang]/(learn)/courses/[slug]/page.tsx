@@ -1,6 +1,6 @@
 import { AdSlot } from "@/components/ads/ad-slot";
 import type { Metadata } from "next";
-import { Award, BookOpen, ChartNoAxesColumn, CheckCircle2, ChevronDown, ClipboardCheck, Clock, Code2, FlaskConical, GraduationCap, Infinity as InfinityIcon, ListChecks, Lock, MessageSquareText, Smartphone, Star, Users } from "lucide-react";
+import { Award, BookOpen, ChartNoAxesColumn, CheckCircle2, ChevronDown, ClipboardCheck, Clock, Code2, FlaskConical, GraduationCap, Infinity as InfinityIcon, ListChecks, Lock, MessageSquareText, Smartphone, Star, Users } from "@/components/icons";
 import Link from "@/components/ui/link";
 import { notFound } from "next/navigation";
 

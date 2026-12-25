@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowRight, Code2, Database, FileCode2, Globe, Loader2 } from "lucide-react";
+import { ArrowRight, Code2, Database, FileCode2, Globe, Loader2 } from "@/components/icons";
 import { useEffect, useState } from "react";
 
 import { useAccount } from "@/components/account/account-provider";

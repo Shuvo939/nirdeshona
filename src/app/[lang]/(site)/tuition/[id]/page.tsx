@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { eq } from "drizzle-orm";
-import { BookOpen, CalendarClock, CalendarDays, Lock, MapPin, Phone, UserRound, Users, Wallet } from "lucide-react";
+import { BookOpen, CalendarClock, CalendarDays, Lock, MapPin, Phone, UserRound, Users, Wallet } from "@/components/icons";
 import { notFound } from "next/navigation";
 
 import { MessageButton } from "@/components/messages/message-ui";

@@ -1,6 +1,6 @@
 "use client";
 
-import { ExternalLink, Flag, HelpCircle, MessageSquare, Pin, Star } from "lucide-react";
+import { ExternalLink, Flag, HelpCircle, MessageSquare, Pin, Star } from "@/components/icons";
 
 import { moderateThreadsBulk } from "@/app/actions/forum";
 import { formatDate } from "@/lib/i18n/config";

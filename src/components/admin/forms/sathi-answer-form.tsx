@@ -1,6 +1,6 @@
 "use client";
 
-import { Plus, X } from "lucide-react";
+import { Plus, X } from "@/components/icons";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 

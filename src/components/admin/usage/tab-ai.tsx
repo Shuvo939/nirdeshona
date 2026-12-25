@@ -1,4 +1,4 @@
-import { AlertTriangle, Bot, CircleDollarSign, Gauge, Layers, Link2, ShieldCheck, Timer, Zap } from "lucide-react";
+import { AlertTriangle, Bot, CircleDollarSign, Gauge, Layers, Link2, ShieldCheck, Timer, Zap } from "@/components/icons";
 
 import { aiUsage } from "@/lib/admin/ai-usage";
 import { aiCost, AI_PRICES } from "@/lib/admin/pricing";

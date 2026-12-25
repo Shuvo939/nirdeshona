@@ -1,6 +1,6 @@
 "use client";
 
-import { Bookmark, Eye, MessageCircle, Share2, ThumbsUp } from "lucide-react";
+import { Bookmark, Eye, MessageCircle, Share2, ThumbsUp } from "@/components/icons";
 import { useEffect, useRef, useState } from "react";
 
 import { useAccount } from "@/components/account/account-provider";

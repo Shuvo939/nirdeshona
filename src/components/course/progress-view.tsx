@@ -1,4 +1,4 @@
-import { Award, BookOpen, CheckCircle2, Circle, ClipboardCheck, Clock, NotebookPen, Repeat } from "lucide-react";
+import { Award, BookOpen, CheckCircle2, Circle, ClipboardCheck, Clock, NotebookPen, Repeat } from "@/components/icons";
 import Link from "@/components/ui/link";
 
 import { KIND_ICON, minutesLabel } from "@/components/course/course-card";

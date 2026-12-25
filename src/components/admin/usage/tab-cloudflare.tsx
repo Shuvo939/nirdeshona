@@ -1,4 +1,4 @@
-import { Cloud, Layers } from "lucide-react";
+import { Cloud, Layers } from "@/components/icons";
 
 import { cloudflareBillOf } from "@/lib/admin/bill";
 import { CLOUDFLARE } from "@/lib/admin/pricing";

@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowLeft, Ban, BadgeCheck, Check, CheckCheck, EyeOff, Flag, Loader2, MoreVertical, SendHorizontal, ShieldCheck, UserRound } from "lucide-react";
+import { ArrowLeft, Ban, BadgeCheck, Check, CheckCheck, EyeOff, Flag, Loader2, MoreVertical, SendHorizontal, ShieldCheck, UserRound } from "@/components/icons";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 

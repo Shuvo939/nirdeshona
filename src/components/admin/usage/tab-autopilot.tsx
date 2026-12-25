@@ -1,4 +1,4 @@
-import { Activity, BrainCircuit, CalendarClock, Gauge, History, ListChecks, Settings2, Sparkles } from "lucide-react";
+import { Activity, BrainCircuit, CalendarClock, Gauge, History, ListChecks, Settings2, Sparkles } from "@/components/icons";
 
 import { AutopilotButtons, AutopilotSettingsForm } from "@/components/admin/autopilot-controls";
 import { NEON } from "@/lib/admin/pricing";

@@ -4,7 +4,7 @@ import { useIctMe } from "@/components/ict/me";
 import { ProWall } from "@/components/ict/pro-gate";
 import type { Locale } from "@/lib/i18n/config";
 
-import { GraduationCap, Loader2, Paperclip, Send, X } from "lucide-react";
+import { GraduationCap, Loader2, Paperclip, Send, X } from "@/components/icons";
 import { useEffect, useRef, useState } from "react";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";

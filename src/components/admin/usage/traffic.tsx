@@ -1,4 +1,4 @@
-import { Activity, Globe2, Timer, Zap } from "lucide-react";
+import { Activity, Globe2, Timer, Zap } from "@/components/icons";
 
 import { trafficInsights } from "@/lib/admin/usage";
 import { cn } from "@/lib/utils";

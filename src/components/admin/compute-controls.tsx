@@ -1,6 +1,6 @@
 "use client";
 
-import { AlarmClock, Gauge, Loader2, RefreshCcw } from "lucide-react";
+import { AlarmClock, Gauge, Loader2, RefreshCcw } from "@/components/icons";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 

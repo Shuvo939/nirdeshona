@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { ArrowRight, LayoutGrid, ShieldCheck } from "lucide-react";
+import { ArrowRight, LayoutGrid, ShieldCheck } from "@/components/icons";
 import { notFound } from "next/navigation";
 
 import { IconArt } from "@/components/illustrations/art";

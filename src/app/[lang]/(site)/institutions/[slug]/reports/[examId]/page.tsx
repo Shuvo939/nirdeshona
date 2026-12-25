@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { ArrowLeft, Download, Trophy } from "lucide-react";
+import { ArrowLeft, Download, Trophy } from "@/components/icons";
 import { notFound, redirect } from "next/navigation";
 
 import { ResultPdfButton } from "@/components/exam/result-pdf";

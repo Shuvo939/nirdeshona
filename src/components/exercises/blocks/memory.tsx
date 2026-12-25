@@ -1,6 +1,6 @@
 "use client";
 
-import { Sparkles } from "lucide-react";
+import { Sparkles } from "@/components/icons";
 import { useEffect, useState } from "react";
 
 import { formatNumber } from "@/lib/i18n/config";

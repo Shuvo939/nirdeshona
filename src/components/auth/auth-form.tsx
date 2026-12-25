@@ -3,7 +3,7 @@ import { keepMe, type Me } from "@/components/account/account-provider";
 
 import { useParams } from "next/navigation";
 
-import { Eye, EyeOff, KeyRound, Loader2, Mail } from "lucide-react";
+import { Eye, EyeOff, KeyRound, Loader2, Mail } from "@/components/icons";
 import Link from "@/components/ui/link";
 import { useEffect, useId, useRef, useState, type InputHTMLAttributes } from "react";
 

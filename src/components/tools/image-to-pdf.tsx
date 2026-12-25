@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowDown, ArrowUp, FileDown, ImagePlus, Loader2, X } from "lucide-react";
+import { ArrowDown, ArrowUp, FileDown, ImagePlus, Loader2, X } from "@/components/icons";
 import { useEffect, useRef, useState } from "react";
 
 import { loadJsPdf } from "@/lib/browser/libs";

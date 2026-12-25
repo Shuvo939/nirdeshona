@@ -1,4 +1,4 @@
-import { Gauge } from "lucide-react";
+import { Gauge } from "@/components/icons";
 
 import { webVitals, type VitalName } from "@/lib/admin/usage";
 import { cn } from "@/lib/utils";

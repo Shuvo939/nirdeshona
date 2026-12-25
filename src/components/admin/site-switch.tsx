@@ -1,6 +1,6 @@
 "use client";
 
-import { Bot, Clock, Loader2, Power, UserPlus, X } from "lucide-react";
+import { Bot, Clock, Loader2, Power, UserPlus, X } from "@/components/icons";
 import { useRouter } from "next/navigation";
 import { useEffect, useState, useTransition } from "react";
 

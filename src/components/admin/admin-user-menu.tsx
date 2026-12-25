@@ -13,7 +13,7 @@ import {
   MessageCircle,
   Settings,
   UserRound,
-  type LucideIcon, Sparkles } from "lucide-react";
+  type LucideIcon, Sparkles } from "@/components/icons";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 

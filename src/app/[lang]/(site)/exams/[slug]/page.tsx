@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { AlertTriangle, Award, CalendarClock, Lock, CheckCircle2, ChevronDown, ChevronRight, ClipboardCheck, Clock, Crown, Gauge, ListChecks, Medal, Radio, ShieldCheck, Shuffle, Trophy, Users } from "lucide-react";
+import { AlertTriangle, Award, CalendarClock, Lock, CheckCircle2, ChevronDown, ChevronRight, ClipboardCheck, Clock, Crown, Gauge, ListChecks, Medal, Radio, ShieldCheck, Shuffle, Trophy, Users } from "@/components/icons";
 import Link from "@/components/ui/link";
 import { notFound } from "next/navigation";
 

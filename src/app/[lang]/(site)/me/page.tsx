@@ -3,7 +3,7 @@ import { UserAvatar } from "@/components/ui/user-avatar";
 import { publicUrl } from "@/lib/storage/url";
 import type { Metadata } from "next";
 import { and, asc, eq } from "drizzle-orm";
-import { ArrowRight, ChartNoAxesColumn, Bookmark, CalendarClock, BookOpenText, Calculator, ChevronRight, ClipboardCheck, ClipboardPen, Flame, GraduationCap, Hourglass, House, LayoutDashboard, ListChecks, MessageCircleQuestion, PlayCircle, Plus, Radio, Repeat, Shuffle, Sparkles, Target, Timer, FileText, Trophy, Wrench } from "lucide-react";
+import { ArrowRight, ChartNoAxesColumn, Bookmark, CalendarClock, BookOpenText, Calculator, ChevronRight, ClipboardCheck, ClipboardPen, Flame, GraduationCap, Hourglass, House, LayoutDashboard, ListChecks, MessageCircleQuestion, PlayCircle, Plus, Radio, Repeat, Shuffle, Sparkles, Target, Timer, FileText, Trophy, Wrench } from "@/components/icons";
 import { notFound } from "next/navigation";
 import { Fragment, type ReactNode } from "react";
 

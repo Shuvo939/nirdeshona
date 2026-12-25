@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { ArrowBigUp, Award, BadgeCheck, CheckCheck, HeartHandshake, MessageSquareReply, SmilePlus, BookOpen, CalendarCheck, ClipboardCheck, FileQuestion, GraduationCap, HandHeart, Heart, Lightbulb, Medal, MessageCircleQuestion, PenLine, Puzzle, Repeat, Sparkles, Star, ThumbsUp, TrendingUp, Trophy } from "lucide-react";
+import { ArrowBigUp, Award, BadgeCheck, CheckCheck, HeartHandshake, MessageSquareReply, SmilePlus, BookOpen, CalendarCheck, ClipboardCheck, FileQuestion, GraduationCap, HandHeart, Heart, Lightbulb, Medal, MessageCircleQuestion, PenLine, Puzzle, Repeat, Sparkles, Star, ThumbsUp, TrendingUp, Trophy } from "@/components/icons";
 import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
 

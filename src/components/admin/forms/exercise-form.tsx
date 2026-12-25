@@ -1,6 +1,6 @@
 "use client";
 
-import { Check, Copy, Download, PackageOpen, Upload } from "lucide-react";
+import { Check, Copy, Download, PackageOpen, Upload } from "@/components/icons";
 import { useMemo, useRef, useState } from "react";
 
 import { deleteExercise, saveExercise } from "@/app/actions/exercises";

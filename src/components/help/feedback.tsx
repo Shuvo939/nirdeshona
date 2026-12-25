@@ -1,6 +1,6 @@
 "use client";
 
-import { Check, ThumbsDown, ThumbsUp } from "lucide-react";
+import { Check, ThumbsDown, ThumbsUp } from "@/components/icons";
 import { useEffect, useState } from "react";
 
 import type { Dict } from "@/lib/i18n/dict";

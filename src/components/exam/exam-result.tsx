@@ -1,5 +1,5 @@
 import { normalizeText } from "@/lib/grading/normalize";
-import { Award, BarChart3, CheckCircle2, CircleDashed, Clock, Crown, Gauge, Hourglass, Medal, MinusCircle, Target, TrendingUp, Trophy, XCircle } from "lucide-react";
+import { Award, BarChart3, CheckCircle2, CircleDashed, Clock, Crown, Gauge, Hourglass, Medal, MinusCircle, Target, TrendingUp, Trophy, XCircle } from "@/components/icons";
 import type { ReactNode } from "react";
 
 import { UserAvatar } from "@/components/ui/user-avatar";

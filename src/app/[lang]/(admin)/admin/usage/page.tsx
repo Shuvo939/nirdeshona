@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Bot, Cloud, Database, LayoutDashboard, Mail, Sparkles } from "lucide-react";
+import { Bot, Cloud, Database, LayoutDashboard, Mail, Sparkles } from "@/components/icons";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 

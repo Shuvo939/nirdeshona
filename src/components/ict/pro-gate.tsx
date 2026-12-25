@@ -1,6 +1,6 @@
 "use client";
 
-import { Lock, Sparkles } from "lucide-react";
+import { Lock, Sparkles } from "@/components/icons";
 import { useEffect, useState, type ReactNode } from "react";
 
 import { loadProLesson } from "@/app/actions/ict-lesson";

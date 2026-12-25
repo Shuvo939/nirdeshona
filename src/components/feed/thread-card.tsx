@@ -23,7 +23,7 @@ import {
   ThumbsUp,
   Trash2,
   UsersRound,
-} from "lucide-react";
+} from "@/components/icons";
 import { useRouter } from "next/navigation";
 import type React from "react";
 import { useEffect, useRef, useState, useTransition, type ReactNode } from "react";

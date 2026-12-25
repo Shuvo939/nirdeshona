@@ -1,6 +1,6 @@
 "use client";
 
-import { ExternalLink, Flag } from "lucide-react";
+import { ExternalLink, Flag } from "@/components/icons";
 
 import { moderateComments } from "@/app/actions/community";
 import { formatDate } from "@/lib/i18n/config";

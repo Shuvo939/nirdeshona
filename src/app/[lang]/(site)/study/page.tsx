@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { ArrowRight, Bookmark, CalendarCheck, ChartNoAxesColumn, ClipboardCheck, FileText, FolderOpen, GraduationCap, KeyRound, Flame, ListChecks, LogIn, Megaphone, PenLine, Repeat, School, Shuffle, Sparkles, Target, Trophy } from "lucide-react";
+import { ArrowRight, Bookmark, CalendarCheck, ChartNoAxesColumn, ClipboardCheck, FileText, FolderOpen, GraduationCap, KeyRound, Flame, ListChecks, LogIn, Megaphone, PenLine, Repeat, School, Shuffle, Sparkles, Target, Trophy } from "@/components/icons";
 import { notFound } from "next/navigation";
 
 import { IconArt } from "@/components/illustrations/art";

@@ -1,6 +1,6 @@
 "use client";
 
-import { Link2, Plus, Trash2, Upload } from "lucide-react";
+import { Link2, Plus, Trash2, Upload } from "@/components/icons";
 import { useState } from "react";
 
 import { input } from "./ui";

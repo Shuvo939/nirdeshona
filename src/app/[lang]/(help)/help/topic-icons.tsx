@@ -1,4 +1,4 @@
-import { CreditCard, GraduationCap, ClipboardCheck, Rocket, UserRound, UsersRound, Wrench, type LucideIcon } from "lucide-react";
+import { CreditCard, GraduationCap, ClipboardCheck, Rocket, UserRound, UsersRound, Wrench, type LucideIcon } from "@/components/icons";
 
 /** One icon and tint per help topic (lib/help HELP_TOPICS). */
 export const TOPIC_ICON: Record<string, { icon: LucideIcon; tint: string }> = {

@@ -1,6 +1,6 @@
 "use client";
 
-import { FileText, RotateCcw, SendHorizontal, Sparkles, Upload } from "lucide-react";
+import { FileText, RotateCcw, SendHorizontal, Sparkles, Upload } from "@/components/icons";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import ReactMarkdown from "react-markdown";
 

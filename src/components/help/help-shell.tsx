@@ -1,4 +1,4 @@
-import { LifeBuoy } from "lucide-react";
+import { LifeBuoy } from "@/components/icons";
 
 import { DocsSearch } from "@/components/docs/docs-search";
 import { AppMark } from "@/components/layout/brand";

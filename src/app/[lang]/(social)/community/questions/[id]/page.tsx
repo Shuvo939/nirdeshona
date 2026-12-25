@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { CheckCircle2, Eye, MessageCircleQuestion } from "lucide-react";
+import { CheckCircle2, Eye, MessageCircleQuestion } from "@/components/icons";
 import { notFound } from "next/navigation";
 import { z } from "zod";
 

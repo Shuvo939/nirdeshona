@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Award, BadgeCheck, BriefcaseBusiness, Building2, ExternalLink, HandHeart, Users, CalendarDays, ClipboardCheck, Eye, Flame, GraduationCap, Heart, MapPin, Medal, MessageSquare, PenLine, Sparkles, Trophy } from "lucide-react";
+import { Award, BadgeCheck, BriefcaseBusiness, Building2, ExternalLink, HandHeart, Users, CalendarDays, ClipboardCheck, Eye, Flame, GraduationCap, Heart, MapPin, Medal, MessageSquare, PenLine, Sparkles, Trophy } from "@/components/icons";
 import Link from "@/components/ui/link";
 import { notFound, permanentRedirect } from "next/navigation";
 import type { ReactNode } from "react";

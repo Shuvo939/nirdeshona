@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowUp, ChevronRight, LifeBuoy, Loader2, LogIn, Minus, RotateCcw, Send, X } from "lucide-react";
+import { ArrowUp, ChevronRight, LifeBuoy, Loader2, LogIn, Minus, RotateCcw, Send, X } from "@/components/icons";
 import { useEffect, useRef, useState } from "react";
 import ReactMarkdown from "react-markdown";
 

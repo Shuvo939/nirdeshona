@@ -4,7 +4,7 @@ import { BlogHome } from "@/components/blog/blog-home";
 import { BLOG_SECTION } from "@/lib/blog/rules";
 import { categoryCounts, getCategories, getSection } from "@/lib/content/queries";
 import { AskLink } from "@/components/forum/ask-dialog";
-import { MessageCircleQuestion, Search, X } from "lucide-react";
+import { MessageCircleQuestion, Search, X } from "@/components/icons";
 import { notFound } from "next/navigation";
 
 import { QuestionCard } from "@/components/forum/question-card";

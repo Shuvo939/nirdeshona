@@ -1,6 +1,6 @@
 "use client";
 
-import { Check, Flag, Play, X } from "lucide-react";
+import { Check, Flag, Play, X } from "@/components/icons";
 import { Suspense, useEffect, useRef, useState } from "react";
 
 import { check } from "@/lib/exercises/check";

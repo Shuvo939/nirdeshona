@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { BookMarked, Clock, Target } from "lucide-react";
+import { BookMarked, Clock, Target } from "@/components/icons";
 import { notFound } from "next/navigation";
 
 import { ReadingSize } from "@/components/content/reading-size";

@@ -1,7 +1,7 @@
 "use client";
 
 import { HEADER_BTN, HEADER_ICON } from "@/components/layout/header-btn";
-import { Bell, CheckCheck, ClipboardCheck, Info, Mail, MessageSquare, Settings, Trash2, X } from "lucide-react";
+import { Bell, CheckCheck, ClipboardCheck, Info, Mail, MessageSquare, Settings, Trash2, X } from "@/components/icons";
 import Link from "@/components/ui/link";
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";

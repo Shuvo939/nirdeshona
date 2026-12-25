@@ -1,6 +1,6 @@
 "use client";
 
-import { Bookmark, ChartNoAxesColumn, ChevronDown, Flame, KeyRound, Shuffle } from "lucide-react";
+import { Bookmark, ChartNoAxesColumn, ChevronDown, Flame, KeyRound, Shuffle } from "@/components/icons";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 

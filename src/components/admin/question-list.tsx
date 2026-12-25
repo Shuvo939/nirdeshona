@@ -1,6 +1,6 @@
 "use client";
 
-import { BadgeCheck, Flag } from "lucide-react";
+import { BadgeCheck, Flag } from "@/components/icons";
 
 import Link from "@/components/ui/link";
 import { useState } from "react";

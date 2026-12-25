@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { CalendarClock, ChevronRight, FileBarChart, KeyRound, Trophy } from "lucide-react";
+import { CalendarClock, ChevronRight, FileBarChart, KeyRound, Trophy } from "@/components/icons";
 import { notFound, redirect } from "next/navigation";
 import type { ReactNode } from "react";
 

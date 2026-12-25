@@ -1,6 +1,6 @@
 "use client";
 
-import { Check, ChevronDown, Lock, Search } from "lucide-react";
+import { Check, ChevronDown, Lock, Search } from "@/components/icons";
 import { QaIcon } from "@/components/ict/course-icons";
 import { usePathname } from "next/navigation";
 import { useEffect, useMemo, useState, type ReactNode } from "react";

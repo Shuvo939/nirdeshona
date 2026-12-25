@@ -1,6 +1,6 @@
 "use client";
 
-import { Puzzle, Search, X } from "lucide-react";
+import { Puzzle, Search, X } from "@/components/icons";
 import { useEffect, useRef, useState } from "react";
 
 import { KIND_INFO } from "@/lib/exercises/syntax";

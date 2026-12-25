@@ -1,6 +1,6 @@
 "use client";
 
-import { Check, Loader2, ShieldCheck } from "lucide-react";
+import { Check, Loader2, ShieldCheck } from "@/components/icons";
 import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
 

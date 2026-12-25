@@ -1,6 +1,6 @@
 "use client";
 
-import { Flag, Link2, MoreHorizontal } from "lucide-react";
+import { Flag, Link2, MoreHorizontal } from "@/components/icons";
 import { useRef, useState } from "react";
 
 import { toast } from "@/components/community/toast";

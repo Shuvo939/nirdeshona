@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { ArrowUpRight, Sparkles, BriefcaseBusiness, Building2, CalendarDays, CircleCheck, GraduationCap, MapPin, Pencil, Plus, Settings } from "lucide-react";
+import { ArrowUpRight, Sparkles, BriefcaseBusiness, Building2, CalendarDays, CircleCheck, GraduationCap, MapPin, Pencil, Plus, Settings } from "@/components/icons";
 import { notFound } from "next/navigation";
 
 import { NoFooter } from "@/components/layout/no-footer";

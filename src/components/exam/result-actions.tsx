@@ -1,6 +1,6 @@
 "use client";
 
-import { Check, Download, FileText, ImageDown, Loader2, Printer, RotateCcw, Share2 } from "lucide-react";
+import { Check, Download, FileText, ImageDown, Loader2, Printer, RotateCcw, Share2 } from "@/components/icons";
 import { useRef, useState, type ReactNode } from "react";
 
 import { PdfDocument } from "@/components/pdf/pdf";

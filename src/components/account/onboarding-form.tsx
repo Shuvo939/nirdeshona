@@ -15,7 +15,7 @@ import {
   Sparkles,
   Target,
   type LucideIcon,
-} from "lucide-react";
+} from "@/components/icons";
 import { useEffect, useMemo, useState } from "react";
 
 import { saveOnboarding, skipOnboarding } from "@/app/actions/account";

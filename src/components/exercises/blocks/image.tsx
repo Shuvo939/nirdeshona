@@ -1,6 +1,6 @@
 "use client";
 
-import { ChevronDown, Crosshair } from "lucide-react";
+import { ChevronDown, Crosshair } from "@/components/icons";
 import type { MouseEvent } from "react";
 
 import { formatNumber } from "@/lib/i18n/config";

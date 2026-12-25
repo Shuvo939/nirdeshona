@@ -1,6 +1,6 @@
 "use client";
 
-import { Download, LoaderCircle } from "lucide-react";
+import { Download, LoaderCircle } from "@/components/icons";
 import { useEffect, useRef, useState } from "react";
 
 import { loadHtmlToImage, loadJsPdf } from "@/lib/browser/libs";

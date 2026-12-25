@@ -1,6 +1,6 @@
 "use client";
 
-import { KeyRound, Loader2, LogOut, MailCheck, ShieldBan, ShieldCheck, Trash2, UserPen } from "lucide-react";
+import { KeyRound, Loader2, LogOut, MailCheck, ShieldBan, ShieldCheck, Trash2, UserPen } from "@/components/icons";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 

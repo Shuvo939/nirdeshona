@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { ArrowRight, BookOpenText, ChevronDown, CircleHelp, Compass, Layers, Lightbulb, LifeBuoy, Mail, MessageCircle, Sparkles } from "lucide-react";
+import { ArrowRight, BookOpenText, ChevronDown, CircleHelp, Compass, Layers, Lightbulb, LifeBuoy, Mail, MessageCircle, Sparkles } from "@/components/icons";
 import { notFound } from "next/navigation";
 
 import { SathiFromQuery, SathiLink } from "@/components/dashboard/sathi-link";

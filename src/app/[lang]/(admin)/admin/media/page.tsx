@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { HardDrive, Search } from "lucide-react";
+import { HardDrive, Search } from "@/components/icons";
 import Link from "@/components/ui/link";
 import { notFound } from "next/navigation";
 

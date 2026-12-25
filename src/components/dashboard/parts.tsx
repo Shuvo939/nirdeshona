@@ -1,4 +1,4 @@
-import { Award, ChevronRight, Hourglass } from "lucide-react";
+import { Award, ChevronRight, Hourglass } from "@/components/icons";
 import Link from "@/components/ui/link";
 import type { ReactNode } from "react";
 

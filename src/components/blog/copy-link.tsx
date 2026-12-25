@@ -1,6 +1,6 @@
 "use client";
 
-import { Share2 } from "lucide-react";
+import { Share2 } from "@/components/icons";
 
 import { toast } from "@/components/community/toast";
 

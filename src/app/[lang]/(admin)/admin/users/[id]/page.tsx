@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { ArrowLeft, Award, ExternalLink, BookOpen, Bookmark, ClipboardList, Flag, Laptop, MessageSquare, Percent, ShieldBan } from "lucide-react";
+import { ArrowLeft, Award, ExternalLink, BookOpen, Bookmark, ClipboardList, Flag, Laptop, MessageSquare, Percent, ShieldBan } from "@/components/icons";
 import Link from "@/components/ui/link";
 import { notFound } from "next/navigation";
 import type { ReactNode } from "react";

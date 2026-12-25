@@ -1,6 +1,6 @@
 "use client";
 
-import { AtSign, CheckCircle2, Loader2, XCircle } from "lucide-react";
+import { AtSign, CheckCircle2, Loader2, XCircle } from "@/components/icons";
 import { useEffect, useState } from "react";
 
 import { fieldClass } from "@/components/auth/auth-form";

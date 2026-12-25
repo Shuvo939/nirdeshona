@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { UserAvatar } from "@/components/ui/user-avatar";
 import { publicUrl } from "@/lib/storage/url";
-import { Award, Bell, Bookmark, ChevronRight, GraduationCap, ClipboardCheck, Flame, Hourglass, Medal, MessageSquare, Percent, PlayCircle, Quote, Shuffle, SlidersHorizontal, Sparkles, Target, Timer, UserRound, Settings } from "lucide-react";
+import { Award, Bell, Bookmark, ChevronRight, GraduationCap, ClipboardCheck, Flame, Hourglass, Medal, MessageSquare, Percent, PlayCircle, Quote, Shuffle, SlidersHorizontal, Sparkles, Target, Timer, UserRound, Settings } from "@/components/icons";
 import { eq } from "drizzle-orm";
 import Link from "@/components/ui/link";
 import { notFound } from "next/navigation";

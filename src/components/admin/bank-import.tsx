@@ -1,6 +1,6 @@
 "use client";
 
-import { Database, Loader2, Plus, Search, X } from "lucide-react";
+import { Database, Loader2, Plus, Search, X } from "@/components/icons";
 import { useState } from "react";
 
 import { bankQuestionsAsSource, findBankQuestions } from "@/app/actions/exercises";

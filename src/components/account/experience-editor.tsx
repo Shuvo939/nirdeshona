@@ -1,6 +1,6 @@
 "use client";
 
-import { BriefcaseBusiness, Loader2, Pencil, Plus, Trash2 } from "lucide-react";
+import { BriefcaseBusiness, Loader2, Pencil, Plus, Trash2 } from "@/components/icons";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 

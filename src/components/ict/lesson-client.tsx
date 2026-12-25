@@ -1,6 +1,6 @@
 "use client";
 
-import { CheckCircle2, ChevronLeft, ChevronRight, Circle, LogIn, RotateCcw } from "lucide-react";
+import { CheckCircle2, ChevronLeft, ChevronRight, Circle, LogIn, RotateCcw } from "@/components/icons";
 import { useEffect, useState } from "react";
 
 import Link from "@/components/ui/link";

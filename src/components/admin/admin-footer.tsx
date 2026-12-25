@@ -1,4 +1,4 @@
-import { ArrowUpRight, BookOpen, Bug, ShieldCheck } from "lucide-react";
+import { ArrowUpRight, BookOpen, Bug, ShieldCheck } from "@/components/icons";
 
 import { site as siteConfig } from "@/config/site";
 import Link from "@/components/ui/link";

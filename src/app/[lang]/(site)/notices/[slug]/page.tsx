@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { ArrowLeft, ExternalLink, Paperclip, Pin } from "lucide-react";
+import { ArrowLeft, ExternalLink, Paperclip, Pin } from "@/components/icons";
 import { notFound } from "next/navigation";
 
 import { Markdown } from "@/components/content/markdown";

@@ -1,6 +1,6 @@
 "use client";
 
-import { History, ListChecks, PenLine, RotateCcw, Shuffle, Trash2, Trophy } from "lucide-react";
+import { History, ListChecks, PenLine, RotateCcw, Shuffle, Trash2, Trophy } from "@/components/icons";
 
 import { SelectBar, SelectBox, selectBarBtn, useConfirm, useSelection } from "@/components/ui/confirm";
 import { DELETE_UI } from "@/lib/i18n/delete-strings";

@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { LogIn, Sparkles } from "lucide-react";
+import { LogIn, Sparkles } from "@/components/icons";
 import { notFound } from "next/navigation";
 
 import { IconArt } from "@/components/illustrations/art";

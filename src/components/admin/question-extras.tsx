@@ -1,6 +1,6 @@
 "use client";
 
-import { CheckCircle2, Flag, History, XCircle } from "lucide-react";
+import { CheckCircle2, Flag, History, XCircle } from "@/components/icons";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 

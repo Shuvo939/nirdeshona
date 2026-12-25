@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { BookOpenText, ClipboardList, GraduationCap, ListChecks } from "lucide-react";
+import { BookOpenText, ClipboardList, GraduationCap, ListChecks } from "@/components/icons";
 import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
 

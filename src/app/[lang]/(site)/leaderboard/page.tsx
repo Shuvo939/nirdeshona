@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Trophy } from "lucide-react";
+import { Trophy } from "@/components/icons";
 import { notFound } from "next/navigation";
 
 import Link from "@/components/ui/link";

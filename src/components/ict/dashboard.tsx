@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowRight, Award, BookOpenCheck, Code2, Flame, FlaskConical, Sparkles, Target } from "lucide-react";
+import { ArrowRight, Award, BookOpenCheck, Code2, Flame, FlaskConical, Sparkles, Target } from "@/components/icons";
 
 import Link from "@/components/ui/link";
 import type { IctLabels } from "@/lib/i18n/ict";

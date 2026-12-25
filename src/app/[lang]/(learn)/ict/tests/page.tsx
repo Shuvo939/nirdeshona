@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { CheckCircle2, ClipboardList, Repeat2, Sparkles, Timer, Trophy } from "lucide-react";
+import { CheckCircle2, ClipboardList, Repeat2, Sparkles, Timer, Trophy } from "@/components/icons";
 import { notFound } from "next/navigation";
 
 import { ToolGate } from "@/components/ict/pro-gate";

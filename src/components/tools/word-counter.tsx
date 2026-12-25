@@ -1,6 +1,6 @@
 "use client";
 
-import { Copy, Download, Eraser, Undo2 } from "lucide-react";
+import { Copy, Download, Eraser, Undo2 } from "@/components/icons";
 import { useDeferredValue, useMemo, useState } from "react";
 
 import { toast } from "@/components/community/toast";

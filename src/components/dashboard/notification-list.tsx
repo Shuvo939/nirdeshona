@@ -1,6 +1,6 @@
 "use client";
 
-import { Bell, CheckCheck, ClipboardCheck, Info, ListChecks, Mail, MessageSquare, Trash2 } from "lucide-react";
+import { Bell, CheckCheck, ClipboardCheck, Info, ListChecks, Mail, MessageSquare, Trash2 } from "@/components/icons";
 import Link from "@/components/ui/link";
 import { useMemo, useState } from "react";
 

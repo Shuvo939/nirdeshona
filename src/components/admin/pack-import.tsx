@@ -1,6 +1,6 @@
 "use client";
 
-import { CheckCircle2, FileJson, Loader2, Upload } from "lucide-react";
+import { CheckCircle2, FileJson, Loader2, Upload } from "@/components/icons";
 import { useState, useTransition } from "react";
 
 import { checkOrImportPack, type PackPreview } from "@/app/actions/packs";

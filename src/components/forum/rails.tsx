@@ -1,4 +1,4 @@
-import { Award, Hash, MessageCircleQuestion } from "lucide-react";
+import { Award, Hash, MessageCircleQuestion } from "@/components/icons";
 
 import { RulesCard } from "@/components/social/composer";
 import Link from "@/components/ui/link";

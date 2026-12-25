@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowUp, ChevronDown, ListTree } from "lucide-react";
+import { ArrowUp, ChevronDown, ListTree } from "@/components/icons";
 import { useEffect, useState } from "react";
 
 import type { DocHeading } from "@/lib/docs/types";

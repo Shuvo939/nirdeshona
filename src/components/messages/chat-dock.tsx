@@ -1,6 +1,6 @@
 "use client";
 
-import { Loader2, Maximize2, MessageCircle, Minus, X } from "lucide-react";
+import { Loader2, Maximize2, MessageCircle, Minus, X } from "@/components/icons";
 import dynamic from "next/dynamic";
 import { usePathname, useRouter } from "next/navigation";
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from "react";

@@ -1,6 +1,6 @@
 "use client";
 
-import { AlertTriangle, HeartHandshake, Lightbulb, ShieldAlert } from "lucide-react";
+import { AlertTriangle, HeartHandshake, Lightbulb, ShieldAlert } from "@/components/icons";
 import { createContext, useContext, useDeferredValue, useMemo, type ReactNode } from "react";
 
 import type { Dict } from "@/lib/i18n/dict";

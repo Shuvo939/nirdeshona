@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowRight, Megaphone, Sparkles, X } from "lucide-react";
+import { ArrowRight, Megaphone, Sparkles, X } from "@/components/icons";
 import { useEffect, useState } from "react";
 
 import Link from "@/components/ui/link";

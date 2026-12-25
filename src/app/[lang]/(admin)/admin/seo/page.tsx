@@ -1,4 +1,4 @@
-import { ExternalLink } from "lucide-react";
+import { ExternalLink } from "@/components/icons";
 import { notFound } from "next/navigation";
 
 import { SeoEditor } from "@/components/admin/seo-editor";

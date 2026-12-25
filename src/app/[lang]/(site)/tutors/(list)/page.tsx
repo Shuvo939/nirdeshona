@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { ArrowRight, BadgeCheck, Search, SlidersHorizontal, UserRoundPlus } from "lucide-react";
+import { ArrowRight, BadgeCheck, Search, SlidersHorizontal, UserRoundPlus } from "@/components/icons";
 import { notFound, redirect } from "next/navigation";
 
 import { TutorCardView } from "@/components/tutors/tutor-card";

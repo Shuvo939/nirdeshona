@@ -1,6 +1,6 @@
 import { CourseAd } from "@/components/ict/course-ad";
 import type { Metadata } from "next";
-import { ArrowRight, ChevronDown, ClipboardList, Code2, FlaskConical, GraduationCap, Trophy } from "lucide-react";
+import { ArrowRight, ChevronDown, ClipboardList, Code2, FlaskConical, GraduationCap, Trophy } from "@/components/icons";
 import { notFound } from "next/navigation";
 
 import { IctDashboard } from "@/components/ict/dashboard";

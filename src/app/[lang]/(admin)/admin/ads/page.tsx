@@ -1,4 +1,4 @@
-import { MousePointerClick, Eye, Megaphone, Percent } from "lucide-react";
+import { MousePointerClick, Eye, Megaphone, Percent } from "@/components/icons";
 import { notFound } from "next/navigation";
 
 import { AdRowActions } from "@/components/admin/ads/ad-row-actions";

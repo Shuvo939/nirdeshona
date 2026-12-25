@@ -1,6 +1,6 @@
 "use client";
 
-import { Check, ImagePlus, Images, Loader2, X } from "lucide-react";
+import { Check, ImagePlus, Images, Loader2, X } from "@/components/icons";
 import { useRef, useState } from "react";
 
 import { publicUrl } from "@/lib/storage/url";

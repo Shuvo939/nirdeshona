@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { FileText } from "lucide-react";
+import { FileText } from "@/components/icons";
 import Link from "@/components/ui/link";
 import { notFound, permanentRedirect } from "next/navigation";
 

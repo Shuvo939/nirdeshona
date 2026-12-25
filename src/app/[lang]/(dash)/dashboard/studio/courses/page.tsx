@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { GraduationCap, Plus } from "lucide-react";
+import { GraduationCap, Plus } from "@/components/icons";
 import { notFound } from "next/navigation";
 
 import Link from "@/components/ui/link";

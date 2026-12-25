@@ -1,6 +1,6 @@
 "use client";
 
-import { TrendingDown, TrendingUp } from "lucide-react";
+import { TrendingDown, TrendingUp } from "@/components/icons";
 import { useState } from "react";
 
 import { toBanglaDigits, toLatinDigits } from "@/lib/tools/amount-words";

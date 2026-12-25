@@ -1,4 +1,4 @@
-import { CheckCircle2, Eye, MessageCircle, Pin } from "lucide-react";
+import { CheckCircle2, Eye, MessageCircle, Pin } from "@/components/icons";
 
 import { FeedTime } from "@/components/ui/feed-time";
 import Link from "@/components/ui/link";

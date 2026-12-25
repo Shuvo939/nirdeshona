@@ -1,6 +1,6 @@
 "use client";
 
-import { Dices, Flame, Loader2, Search, Sparkles, X } from "lucide-react";
+import { Dices, Flame, Loader2, Search, Sparkles, X } from "@/components/icons";
 import { useCallback, useEffect, useRef, useState } from "react";
 
 import { formatNumber, type Locale } from "@/lib/i18n/config";

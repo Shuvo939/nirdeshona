@@ -1,4 +1,4 @@
-import { AlertTriangle, ArrowRight, BookOpenCheck, Brain, ChevronDown, Info, Lightbulb, ListChecks, Sigma } from "lucide-react";
+import { AlertTriangle, ArrowRight, BookOpenCheck, Brain, ChevronDown, Info, Lightbulb, ListChecks, Sigma } from "@/components/icons";
 
 import { Markdown } from "@/components/content/markdown";
 import type { IctLabels } from "@/lib/i18n/ict";

@@ -1,6 +1,6 @@
 "use client";
 
-import { Copy, ListChecks, Plus, Printer, RotateCcw, X } from "lucide-react";
+import { Copy, ListChecks, Plus, Printer, RotateCcw, X } from "@/components/icons";
 import { useMemo } from "react";
 
 import { toast } from "@/components/community/toast";

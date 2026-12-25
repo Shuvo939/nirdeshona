@@ -1,4 +1,4 @@
-import { AlertTriangle, ArrowRight, Bot, CheckCircle2, Cloud, Database, Info, Mail, Receipt, Sparkles } from "lucide-react";
+import { AlertTriangle, ArrowRight, Bot, CheckCircle2, Cloud, Database, Info, Mail, Receipt, Sparkles } from "@/components/icons";
 import type { ReactNode } from "react";
 
 import Link from "@/components/ui/link";

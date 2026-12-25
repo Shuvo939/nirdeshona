@@ -1,4 +1,4 @@
-import { ExternalLink, LifeBuoy, MessageCircleHeart, Settings } from "lucide-react";
+import { ExternalLink, LifeBuoy, MessageCircleHeart, Settings } from "@/components/icons";
 
 import { AppMark } from "@/components/layout/brand";
 

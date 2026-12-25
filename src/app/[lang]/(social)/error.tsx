@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "@/components/ui/link";
-import { RefreshCw, TriangleAlert } from "lucide-react";
+import { RefreshCw, TriangleAlert } from "@/components/icons";
 import { useParams } from "next/navigation";
 import { useEffect } from "react";
 

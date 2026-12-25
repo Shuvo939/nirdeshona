@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { ChevronRight, Database, Globe, Info, ShieldCheck, UserCheck } from "lucide-react";
+import { ChevronRight, Database, Globe, Info, ShieldCheck, UserCheck } from "@/components/icons";
 import { notFound } from "next/navigation";
 
 import { SiteAccessForm, SiteSwitch } from "@/components/admin/site-switch";

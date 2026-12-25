@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { BookOpenCheck, Clock, Eye, FilePen, Files, Hourglass, Lightbulb, PenLine, Plus, Send } from "lucide-react";
+import { BookOpenCheck, Clock, Eye, FilePen, Files, Hourglass, Lightbulb, PenLine, Plus, Send } from "@/components/icons";
 import { notFound, redirect } from "next/navigation";
 
 import { StatCard } from "@/components/dashboard/parts";

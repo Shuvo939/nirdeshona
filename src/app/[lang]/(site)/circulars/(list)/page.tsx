@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Search } from "lucide-react";
+import { Search } from "@/components/icons";
 import { notFound } from "next/navigation";
 
 import { CircularCard } from "@/components/circulars/circular-card";

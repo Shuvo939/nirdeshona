@@ -1,4 +1,4 @@
-import { Inbox } from "lucide-react";
+import { Inbox } from "@/components/icons";
 
 import { AdminPageIcon } from "@/components/admin/admin-page-icon";
 import Link from "@/components/ui/link";

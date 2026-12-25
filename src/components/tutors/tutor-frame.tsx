@@ -1,4 +1,4 @@
-import { ClipboardList, MessageCircle, NotebookPen, Search, SquarePen, UserRoundPlus } from "lucide-react";
+import { ClipboardList, MessageCircle, NotebookPen, Search, SquarePen, UserRoundPlus } from "@/components/icons";
 import type { ReactNode } from "react";
 
 import Link from "@/components/ui/link";

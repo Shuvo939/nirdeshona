@@ -1,4 +1,4 @@
-import { ArrowRight, BookOpen, CheckCircle2, ChevronDown, Eye, MessageCircleQuestion, MessageSquare } from "lucide-react";
+import { ArrowRight, BookOpen, CheckCircle2, ChevronDown, Eye, MessageCircleQuestion, MessageSquare } from "@/components/icons";
 
 import { CircularCard, type CardCircular } from "@/components/circulars/circular-card";
 import { articleHref } from "@/components/content/article-card";

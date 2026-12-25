@@ -1,7 +1,7 @@
 "use client";
 
 import { HEADER_BTN, HEADER_ICON } from "@/components/layout/header-btn";
-import { ClipboardCheck, ClipboardPen, FilePlus2, MessageCircleQuestion, PenLine, Plus, Shuffle, SquarePen, UsersRound } from "lucide-react";
+import { ClipboardCheck, ClipboardPen, FilePlus2, MessageCircleQuestion, PenLine, Plus, Shuffle, SquarePen, UsersRound } from "@/components/icons";
 
 import { useAccount } from "@/components/account/account-provider";
 import { openAsk } from "@/components/forum/ask-dialog";

@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowLeft, Search, X } from "lucide-react";
+import { ArrowLeft, Search, X } from "@/components/icons";
 import { useRouter } from "next/navigation";
 import { useEffect, type ReactNode } from "react";
 

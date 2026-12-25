@@ -2,7 +2,7 @@
 
 import { LiveField } from "@/components/editor/live-field";
 
-import { ArrowBigDown, ArrowBigUp, Bell, BellRing, Check, CheckCircle2, EyeOff, Flag, Link2, Loader2, MoreHorizontal, Pencil, Pin, Shield, Trash2 } from "lucide-react";
+import { ArrowBigDown, ArrowBigUp, Bell, BellRing, Check, CheckCircle2, EyeOff, Flag, Link2, Loader2, MoreHorizontal, Pencil, Pin, Shield, Trash2 } from "@/components/icons";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, useTransition, type ReactNode } from "react";
 

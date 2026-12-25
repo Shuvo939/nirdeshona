@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowRight, BarChart3, CalendarDays, CheckCircle2, ClipboardList, Hourglass, RotateCcw, Search, Timer, Trash2, XCircle } from "lucide-react";
+import { ArrowRight, BarChart3, CalendarDays, CheckCircle2, ClipboardList, Hourglass, RotateCcw, Search, Timer, Trash2, XCircle } from "@/components/icons";
 import { useMemo, useState, useTransition } from "react";
 
 import { removeMyResult } from "@/app/actions/results";

@@ -1,6 +1,6 @@
 "use client";
 
-import { ChevronLeft, ChevronRight, Eye, EyeOff, HelpCircle } from "lucide-react";
+import { ChevronLeft, ChevronRight, Eye, EyeOff, HelpCircle } from "@/components/icons";
 import { useState, type ReactNode } from "react";
 
 import type { IctLabels } from "@/lib/i18n/ict";

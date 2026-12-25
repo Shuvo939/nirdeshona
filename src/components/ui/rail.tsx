@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowRight, ChevronLeft, ChevronRight } from "lucide-react";
+import { ArrowRight, ChevronLeft, ChevronRight } from "@/components/icons";
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 
 import Link from "@/components/ui/link";

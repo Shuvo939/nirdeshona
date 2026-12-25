@@ -1,6 +1,6 @@
 "use client";
 
-import { Check, X } from "lucide-react";
+import { Check, X } from "@/components/icons";
 import { useState } from "react";
 
 import type { SummaryData } from "@/lib/exercises/model";

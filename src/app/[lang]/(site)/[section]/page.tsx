@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { ArrowRight, ArrowUpRight, ClipboardCheck, FileText, Layers } from "lucide-react";
+import { ArrowRight, ArrowUpRight, ClipboardCheck, FileText, Layers } from "@/components/icons";
 import Link from "@/components/ui/link";
 import { notFound, permanentRedirect } from "next/navigation";
 

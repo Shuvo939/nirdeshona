@@ -1,6 +1,6 @@
 "use client";
 
-import { Copy, Plus, RotateCcw, Target, X } from "lucide-react";
+import { Copy, Plus, RotateCcw, Target, X } from "@/components/icons";
 import { useMemo } from "react";
 
 import { toast } from "@/components/community/toast";

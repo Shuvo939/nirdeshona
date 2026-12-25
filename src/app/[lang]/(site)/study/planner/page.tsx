@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { CalendarCheck, LogIn } from "lucide-react";
+import { CalendarCheck, LogIn } from "@/components/icons";
 import { notFound } from "next/navigation";
 
 import { IconArt } from "@/components/illustrations/art";

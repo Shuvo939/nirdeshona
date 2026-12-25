@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowDown, ArrowUp, Eye, EyeOff, Link2, Megaphone, MessageSquareQuote, Plus, Trash2, Video } from "lucide-react";
+import { ArrowDown, ArrowUp, Eye, EyeOff, Link2, Megaphone, MessageSquareQuote, Plus, Trash2, Video } from "@/components/icons";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 

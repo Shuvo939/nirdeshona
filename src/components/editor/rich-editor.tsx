@@ -43,7 +43,7 @@ import {
   Unlink,
   type LucideIcon,
   Sigma,
-} from "lucide-react";
+} from "@/components/icons";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 
