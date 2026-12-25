@@ -2,6 +2,7 @@ import { FlaskConical, Hammer, TriangleAlert } from "@/components/icons";
 
 import { Blocks } from "@/components/ict/blocks";
 import { KnowledgeCheck, LessonDone } from "@/components/ict/lesson-client";
+import { M } from "@/components/ict/maths-text";
 import { TutorButton } from "@/components/ict/tutor-panel";
 import Link from "@/components/ui/link";
 import { findLesson, lessonKey } from "@/lib/ict/content";
@@ -29,7 +30,9 @@ export function LessonBody({ chapterSlug, lessonSlug, locale }: { chapterSlug: s
               </h2>
               <ul className="mt-2 flex list-disc flex-col gap-1 pl-5 text-[15px]">
                 {l.mistakes.map((m) => (
-                  <li key={m}>{m}</li>
+                  <li key={m}>
+                    <M>{m}</M>
+                  </li>
                 ))}
               </ul>
             </section>
@@ -40,7 +43,9 @@ export function LessonBody({ chapterSlug, lessonSlug, locale }: { chapterSlug: s
               <h2 className="flex items-center gap-2 font-bold">
                 <Hammer className="size-4" /> {L.task}: {l.task.title}
               </h2>
-              <p className="mt-1 text-[15px] leading-relaxed opacity-90">{l.task.md}</p>
+              <p className="mt-1 text-[15px] leading-relaxed opacity-90">
+                <M>{l.task.md}</M>
+              </p>
               {l.task.lab && (
                 <Link href={`${base}/lab/${l.task.lab}`} className="mt-3 inline-flex h-10 items-center gap-1.5 rounded-full bg-background px-4 text-sm font-semibold text-foreground">
                   <FlaskConical className="size-4" /> {L.openLab}: {L.labNames[l.task.lab]}

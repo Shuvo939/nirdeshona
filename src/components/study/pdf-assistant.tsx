@@ -4,6 +4,7 @@ import { FileText, RotateCcw, SendHorizontal, Sparkles, Upload } from "@/compone
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import ReactMarkdown from "react-markdown";
 
+import { MATH_PARTS, MD_MATH, tidyTex } from "@/components/content/md-math";
 import { loadChats, newChatId, saveChats, type StoredChat } from "@/lib/browser/chat-store";
 import { loadPdfJs } from "@/lib/browser/libs";
 import type { Dict } from "@/lib/i18n/dict";
@@ -275,7 +276,7 @@ export function PdfAssistant({
                   <p className="whitespace-pre-wrap break-words">{m.text}</p>
                 ) : (
                   <div className="break-words [&_li]:ml-5 [&_ol]:my-2 [&_ol]:list-decimal [&_p+p]:mt-2 [&_strong]:font-semibold [&_ul]:my-2 [&_ul]:list-disc">
-                    <ReactMarkdown components={{ a: ({ children }) => <span>{children}</span>, img: () => null }}>{m.text}</ReactMarkdown>
+                    <ReactMarkdown remarkPlugins={MD_MATH} components={{ ...MATH_PARTS, a: ({ children }) => <span>{children}</span>, img: () => null }}>{tidyTex(m.text)}</ReactMarkdown>
                   </div>
                 )}
                 {m.pages && m.pages.length > 0 && (

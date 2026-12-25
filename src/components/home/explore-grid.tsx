@@ -8,7 +8,6 @@ import {
   LifeBuoy,
   Megaphone,
   MessageCircleQuestion,
-  Newspaper,
   NotebookPen,
   Repeat,
   School,
@@ -20,7 +19,7 @@ import {
 } from "@/components/icons";
 
 import { ExploreMore } from "@/components/home/explore-more";
-import { CommunityIcon, TutorIcon } from "@/components/icons/nd-icons";
+import { CommunityIcon, FeedIcon, TutorIcon } from "@/components/icons/nd-icons";
 import Link from "@/components/ui/link";
 import type { Locale } from "@/lib/i18n/config";
 import type { Dict } from "@/lib/i18n/dict";
@@ -41,7 +40,7 @@ export function ExploreGrid({ locale, t, className }: { locale: Locale; t: Dict;
     { to: "/courses", icon: GraduationCap, label: I.courses, tint: "tint-green" },
     { to: "/community", icon: CommunityIcon, label: I.feed, tint: "tint-rose" },
     { to: "/tuition", icon: TutorIcon, label: I.tutors, tint: "tint-teal" },
-    { to: "/blog", icon: Newspaper, label: I.blog, tint: "tint-amber" },
+    { to: "/blog", icon: FeedIcon, label: I.blog, tint: "tint-amber" },
     { to: "/exams/practice", icon: Shuffle, label: I.practice, tint: "tint-violet" },
     { to: "/dashboard/review", icon: Repeat, label: I.review, tint: "tint-blue" },
     { to: "/community/questions", icon: MessageCircleQuestion, label: I.qa, tint: "tint-violet" },

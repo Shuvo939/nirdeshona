@@ -9,13 +9,14 @@ import { useEffect, useRef, useState } from "react";
 
 import { pinBubble } from "./bubbles";
 import ReactMarkdown from "react-markdown";
-import remarkGfm from "remark-gfm";
 
+import { MATH_PARTS, MD_MATH, tidyTex } from "@/components/content/md-math";
 import { useAccount } from "@/components/account/account-provider";
 import Link from "@/components/ui/link";
 import { Overlay } from "@/components/ui/sheet";
 import { VoiceButton } from "@/components/ui/voice-button";
 import type { IctLabels } from "@/lib/i18n/ict";
+import { mathMd } from "@/lib/ict/tex";
 import type { TutorMode } from "@/lib/ict/tutor-rules";
 import { cn } from "@/lib/utils";
 
@@ -126,7 +127,9 @@ export function TutorPanel({ locale, L, lesson: pageLesson }: { locale: string; 
                 {turns.map((t, i) => (
                   <li key={i} className={cn("max-w-[92%] rounded-2xl px-3.5 py-2.5 text-sm", t.who === "me" ? "ml-auto bg-primary text-primary-foreground" : t.err ? "bg-danger-soft" : "bg-muted/70")}>
                     <div className="prose-nd prose-sm max-w-none [&_pre]:overflow-x-auto [&_pre]:rounded-xl [&_pre]:bg-[#0f1115] [&_pre]:p-3 [&_pre]:text-[#e6e6e6]">
-                      <ReactMarkdown remarkPlugins={[remarkGfm]}>{t.text}</ReactMarkdown>
+                      <ReactMarkdown remarkPlugins={MD_MATH} components={MATH_PARTS}>
+                        {t.who === "ai" ? mathMd(tidyTex(t.text)) : t.text}
+                      </ReactMarkdown>
                     </div>
                   </li>
                 ))}

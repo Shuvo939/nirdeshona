@@ -3,11 +3,12 @@
 import { ChevronLeft, ChevronRight, Eye, EyeOff } from "@/components/icons";
 import { useState } from "react";
 
-import { Markdown } from "@/components/content/markdown";
 import { formatNumber, type Locale } from "@/lib/i18n/config";
 import type { IctLabels } from "@/lib/i18n/ict";
 import type { Cq, ShortQ } from "@/lib/ict/types";
 import { cn } from "@/lib/utils";
+
+import { IctMarkdown, M } from "./maths";
 
 /** A chapter's creative questions, one at a time, each part with its model answer behind a tap. */
 export function CqDeck({ items, L, locale }: { items: Cq[]; L: IctLabels; locale: Locale }) {
@@ -39,7 +40,7 @@ export function CqDeck({ items, L, locale }: { items: Cq[]; L: IctLabels; locale
         <p className="text-xs font-bold uppercase tracking-wide text-muted-foreground">
           {B.stem} {n(i + 1)}
         </p>
-        <p className="mt-1 text-[15px] leading-relaxed">{q.stem}</p>
+        <p className="mt-1 text-[15px] leading-relaxed"><M>{q.stem}</M></p>
       </div>
 
       <ol className="mt-3 flex flex-col gap-2">
@@ -47,7 +48,7 @@ export function CqDeck({ items, L, locale }: { items: Cq[]; L: IctLabels; locale
           <li key={k} className="overflow-hidden rounded-2xl border border-border">
             <div className="p-3.5">
               <p className="text-[15px] leading-relaxed">
-                <span className="font-bold">{L.cqParts[k]}</span> — {p}
+                <span className="font-bold">{L.cqParts[k]}</span> — <M>{p}</M>
               </p>
               {q.answers ? (
                 <button type="button" onClick={() => setOpen((o) => o.map((v, j) => (j === k ? !v : v)))} aria-expanded={open[k]} className="mt-2 inline-flex h-9 items-center gap-1.5 rounded-full bg-muted px-3.5 text-sm font-semibold">
@@ -59,7 +60,7 @@ export function CqDeck({ items, L, locale }: { items: Cq[]; L: IctLabels; locale
             </div>
             {q.answers && open[k] && (
               <div className="prose-sm border-t border-border bg-success-soft/60 px-3.5 py-3 text-[15px] leading-relaxed [&_p]:my-1.5">
-                <Markdown>{q.answers[k]}</Markdown>
+                <IctMarkdown>{q.answers[k]}</IctMarkdown>
               </div>
             )}
           </li>
@@ -120,10 +121,10 @@ export function ShortQa({ items, L, locale }: { items: ShortQ[]; L: IctLabels; l
                 className="flex w-full items-start gap-3 p-3.5 text-left"
               >
                 <span className={cn("mt-0.5 shrink-0 rounded-full px-2 py-0.5 text-[11px] font-bold", x.level === 1 ? "bg-muted" : "bg-foreground text-background")}>{B.marks[x.level]}</span>
-                <span className="min-w-0 flex-1 text-[15px] font-semibold leading-relaxed">{x.q}</span>
+                <span className="min-w-0 flex-1 text-[15px] font-semibold leading-relaxed"><M>{x.q}</M></span>
                 {on ? <EyeOff className="mt-1 size-4 shrink-0 text-muted-foreground" /> : <Eye className="mt-1 size-4 shrink-0 text-muted-foreground" />}
               </button>
-              {on && <p className="border-t border-border bg-success-soft/60 px-3.5 py-3 text-[15px] leading-relaxed">{x.a}</p>}
+              {on && <p className="border-t border-border bg-success-soft/60 px-3.5 py-3 text-[15px] leading-relaxed"><M>{x.a}</M></p>}
             </li>
           );
         })}

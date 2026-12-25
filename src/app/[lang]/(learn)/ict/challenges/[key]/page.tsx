@@ -2,7 +2,7 @@ import { ToolGate } from "@/components/ict/pro-gate";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
-import { Markdown } from "@/components/content/markdown";
+import { IctMarkdown } from "@/components/ict/maths";
 import { ChallengeRunner } from "@/components/ict/challenge-runner";
 import { PageHero } from "@/components/ui/page-hero";
 import { challengeByKey, CHALLENGES } from "@/lib/ict/challenges";
@@ -28,7 +28,7 @@ export default async function ChallengePage({ params }: PageProps<"/[lang]/ict/c
   return (
     <>
       <PageHero compact title={c.title} eyebrow={<span className="text-xs font-bold text-muted-foreground">{L.level[c.level]} · {c.lang.toUpperCase()}</span>} crumbs={[{ label: L.title, href: base }, { label: L.challenges, href: `${base}/challenges` }, { label: c.title }]}>
-        <Markdown className="prose-nd mt-2 max-w-none">{c.md}</Markdown>
+        <IctMarkdown className="prose-nd mt-2 max-w-none">{c.md}</IctMarkdown>
       </PageHero>
       <div className="mx-auto max-w-5xl px-4 pb-12 pt-2">
         <ToolGate tool="challenges" locale={lang}>

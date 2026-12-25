@@ -299,7 +299,7 @@ export async function SiteTabBar({ locale }: { locale: Locale }) {
   return (
     <MemberTabBar
       locale={locale}
-      labels={{ home: M.home, guestHome: t.navx.home, feed: M.feed, messages: t.messages.title, login: t.nav.login, profile: t.nav.profile, items: t.custom.items }}
+      labels={{ home: M.home, guestHome: t.navx.home, feed: M.feed, messages: t.messages.tab, login: t.nav.login, profile: t.nav.profile, items: t.custom.items }}
     />
   );
 }

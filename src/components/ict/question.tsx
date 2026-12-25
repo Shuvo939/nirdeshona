@@ -7,6 +7,8 @@ import type { IctLabels } from "@/lib/i18n/ict";
 import { isRight, kindOf, rightAnswerText, seededOrder, type Answer, type Question } from "@/lib/ict/questions";
 import { cn } from "@/lib/utils";
 
+import { M } from "./maths-text";
+
 const LETTERS = ["ক", "খ", "গ", "ঘ", "ঙ", "চ"];
 type Q = IctLabels["qs"];
 
@@ -61,7 +63,7 @@ export function QuestionCard({ q, n, seed, Q, onResult, compact, initial }: { q:
           <p className="mb-0.5 text-[11px] font-bold uppercase tracking-wide text-muted-foreground">{Q.kinds[kind]}</p>
           {inlineBlank ? (
             <p className="whitespace-pre-line font-semibold leading-[2.2]">
-              {before}
+              <M>{before}</M>
               <input
                 value={answer && "text" in answer ? answer.text : ""}
                 disabled={done}
@@ -80,10 +82,10 @@ export function QuestionCard({ q, n, seed, Q, onResult, compact, initial }: { q:
                   done ? (result ? "border-success bg-success-soft text-success" : "border-danger bg-danger-soft text-danger") : "border-foreground/40 focus:border-foreground",
                 )}
               />
-              {after}
+              <M>{after}</M>
             </p>
           ) : (
-            <p className="whitespace-pre-line font-semibold leading-relaxed">{q.q.replace(/___/g, "______")}</p>
+            <p className="whitespace-pre-line font-semibold leading-relaxed"><M>{q.q.replace(/___/g, "______")}</M></p>
           )}
         </div>
       </div>
@@ -97,10 +99,10 @@ export function QuestionCard({ q, n, seed, Q, onResult, compact, initial }: { q:
           <p className="font-bold">{result ? Q.right : Q.notQuite}</p>
           {!result && (
             <p className="mt-1">
-              <b>{Q.answerIs}:</b> <span className="whitespace-pre-line">{rightAnswerText(q)}</span>
+              <b>{Q.answerIs}:</b> <span className="whitespace-pre-line"><M>{rightAnswerText(q)}</M></span>
             </p>
           )}
-          <p className="mt-1 leading-relaxed">{q.why}</p>
+          <p className="mt-1 leading-relaxed"><M>{q.why}</M></p>
         </div>
       )}
 
@@ -121,7 +123,7 @@ export function QuestionCard({ q, n, seed, Q, onResult, compact, initial }: { q:
             <Lightbulb className="size-4" /> {Q.hint}
           </button>
         )}
-        {hint && !done && q.hint && <p className="w-full rounded-xl bg-warning-soft px-3 py-2 text-sm">{q.hint}</p>}
+        {hint && !done && q.hint && <p className="w-full rounded-xl bg-warning-soft px-3 py-2 text-sm"><M>{q.hint}</M></p>}
       </div>
     </div>
   );
@@ -160,7 +162,7 @@ function Body({ q, Q, seed, answer, setAnswer, done, initial }: { q: Question; Q
                 className={optionBtn(on, done ? rightSet.has(k) || (on ? false : null) : null)}
               >
                 <span className={cn("grid size-6 shrink-0 place-items-center text-xs font-bold", multi ? "rounded-md border border-border" : "rounded-full bg-muted")}>{multi && on ? <Check className="size-3.5" /> : LETTERS[k]}</span>
-                <span className="flex-1">{o}</span>
+                <span className="min-w-0 flex-1"><M>{o}</M></span>
               </button>
             );
           })}
@@ -213,7 +215,7 @@ function Order({ q, Q, seed, setAnswer, done, initial }: { q: Extract<Question, 
         {order.map((item, i) => (
           <li key={item} className={cn("flex items-center gap-2 rounded-xl border bg-background px-2 py-1.5", done ? (item === i ? "border-success bg-success-soft" : "border-danger bg-danger-soft") : "border-border")}>
             <span className="grid size-7 shrink-0 place-items-center rounded-lg bg-muted text-xs font-bold tabular-nums">{bnNum(i + 1)}</span>
-            <span className="min-w-0 flex-1 text-sm">{q.items[item]}</span>
+            <span className="min-w-0 flex-1 text-sm"><M>{q.items[item]}</M></span>
             <span className="flex shrink-0">
               <button type="button" disabled={done || i === 0} onClick={() => move(i, -1)} aria-label={Q.up} className="grid size-9 place-items-center rounded-lg hover:bg-muted disabled:opacity-25">
                 <ArrowUp className="size-4" />
@@ -236,7 +238,7 @@ function Match({ q, Q, seed, answer, setAnswer, done }: { q: Extract<Question, {
     <div className="flex flex-col gap-2">
       {q.pairs.map(([left], i) => (
         <div key={i} className={cn("grid items-center gap-2 rounded-xl border p-2 sm:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)]", done ? (map[i] === i ? "border-success bg-success-soft" : "border-danger bg-danger-soft") : "border-border")}>
-          <span className="px-1 text-sm font-semibold">{left}</span>
+          <span className="px-1 text-sm font-semibold"><M>{left}</M></span>
           <select
             value={map[i]}
             disabled={done}

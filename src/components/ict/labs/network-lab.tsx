@@ -3,6 +3,7 @@
 import { Monitor, Send } from "@/components/icons";
 import { useEffect, useMemo, useState } from "react";
 
+import { MathTex } from "@/components/content/math";
 import { build, linksNeeded, reachablePairs, TOPOLOGIES, TOPOLOGY_INFO, type Topology } from "@/lib/ict/net";
 import { cn } from "@/lib/utils";
 
@@ -168,7 +169,7 @@ export function NetworkLab({ topology: t0 = "star", n: n0 = 5 }: { topology?: To
         <div className="rounded-2xl bg-muted/60 p-3">
           <span className="block text-xs font-semibold text-muted-foreground">সংযোগ (তার) লাগে</span>
           <span className="font-mono text-lg font-bold">{t === "bus" ? `১টি ব্যাকবোন + ${n}টি সংযোগ` : linksNeeded(t, n)}</span>
-          {t === "mesh" && <span className="block font-mono text-xs">n(n−1)/2 = {n}×{n - 1}/2</span>}
+          {t === "mesh" && <span className="block text-sm"><MathTex tex={`\\frac{n(n-1)}{2} = \\frac{${n} \\times ${n - 1}}{2}`} /></span>}
         </div>
         <div className="flex flex-wrap items-end gap-1.5 rounded-2xl bg-muted/60 p-3">
           <Monitor className="mb-2 size-4 text-muted-foreground" />

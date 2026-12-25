@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 
+import { M } from "@/components/ict/maths-text";
 import { gate, GATE_INFO, GATES, type GateKind } from "@/lib/ict/logic";
 
 import { Bit, chip, chipRow, LabFrame, TruthTable, useLabUse } from "./shared";
@@ -59,7 +60,7 @@ export function GatesLab({ gate: g0 = "AND" }: { gate?: GateKind }) {
         </div>
         <div className="rounded-2xl bg-muted/50 p-3 text-sm">
           <p className="font-bold">
-            {GATE_INFO[g].bn} · <span className="font-mono">{GATE_INFO[g].expr}</span>
+            {GATE_INFO[g].bn} · <M>{GATE_INFO[g].expr}</M>
           </p>
           <p className="mt-1 text-muted-foreground">{GATE_INFO[g].rule}</p>
         </div>

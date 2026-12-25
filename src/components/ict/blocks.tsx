@@ -1,6 +1,5 @@
 import { AlertTriangle, ArrowRight, BookOpenCheck, Brain, ChevronDown, Info, Lightbulb, ListChecks, Sigma } from "@/components/icons";
 
-import { Markdown } from "@/components/content/markdown";
 import type { IctLabels } from "@/lib/i18n/ict";
 import type { Locale } from "@/lib/i18n/config";
 import type { Block } from "@/lib/ict/types";
@@ -12,6 +11,7 @@ import { InlineDeck, InlineQuestion, LessonTabs, Reveal } from "./blocks-client"
 import { Figure } from "./figures";
 import { Picture } from "./pictures";
 import { Lab, LessonCode } from "./lab";
+import { IctMarkdown, M } from "./maths";
 
 const CALLOUT = {
   note: { icon: Info, box: "bg-primary/5 border-primary/20" },
@@ -23,7 +23,7 @@ const CALLOUT = {
 export function Blocks({ blocks, locale, L, lesson }: { blocks: Block[]; locale: Locale; L: IctLabels; lesson: string }) {
   let codeN = 0;
   const Q = L.qs;
-  const md = (text: string, cls = "") => <Markdown className={cn("prose-nd max-w-none text-[15px] [&>*:first-child]:mt-0 [&>*:last-child]:mb-0", cls)}>{text}</Markdown>;
+  const md = (text: string, cls = "") => <IctMarkdown className={cn("prose-nd max-w-none text-[15px] [&>*:first-child]:mt-0 [&>*:last-child]:mb-0", cls)}>{text}</IctMarkdown>;
   // Practice questions that follow each other become one deck (previous / next).
   const items: (Block | { t: "deck"; qs: Question[] })[] = [];
   for (const b of blocks) {
@@ -37,7 +37,7 @@ export function Blocks({ blocks, locale, L, lesson }: { blocks: Block[]; locale:
         if (b.t === "deck") return <InlineDeck key={i} qs={b.qs} seed={`${lesson}:deck:${i}`} Q={Q} />;
         switch (b.t) {
           case "md":
-            return <Markdown key={i} className="prose-nd max-w-none">{b.md}</Markdown>;
+            return <IctMarkdown key={i} className="prose-nd max-w-none">{b.md}</IctMarkdown>;
           case "note":
           case "tip":
           case "warn": {
@@ -45,7 +45,7 @@ export function Blocks({ blocks, locale, L, lesson }: { blocks: Block[]; locale:
             return (
               <aside key={i} className={cn("flex gap-3 rounded-2xl border px-4 py-3", C.box)}>
                 <C.icon className="mt-0.5 size-5 shrink-0" />
-                <Markdown className="prose-nd max-w-none text-[15px] [&>*:first-child]:mt-0">{b.md}</Markdown>
+                <IctMarkdown className="prose-nd max-w-none text-[15px] [&>*:first-child]:mt-0">{b.md}</IctMarkdown>
               </aside>
             );
           }
@@ -61,7 +61,7 @@ export function Blocks({ blocks, locale, L, lesson }: { blocks: Block[]; locale:
                 ).map(([h, md, cls]) => (
                   <div key={h} className={cn("rounded-2xl p-4", cls)}>
                     <p className="mb-1 text-xs font-bold uppercase tracking-wide opacity-70">{h}</p>
-                    <Markdown className="prose-nd max-w-none text-[15px] [&>*:first-child]:mt-0">{md}</Markdown>
+                    <IctMarkdown className="prose-nd max-w-none text-[15px] [&>*:first-child]:mt-0">{md}</IctMarkdown>
                   </div>
                 ))}
               </div>
@@ -69,14 +69,14 @@ export function Blocks({ blocks, locale, L, lesson }: { blocks: Block[]; locale:
           case "table":
             return (
               <figure key={i} className="not-prose">
-                {b.caption && <figcaption className="mb-2 text-sm font-bold">{b.caption}</figcaption>}
+                {b.caption && <figcaption className="mb-2 text-sm font-bold"><M>{b.caption}</M></figcaption>}
                 <div className="nd-scroll-thin overflow-x-auto rounded-2xl border border-border">
                   <table className="w-full min-w-max text-sm">
                     <thead className="bg-muted/60">
                       <tr>
                         {b.rows[0].map((h, k) => (
                           <th key={k} className="px-3 py-2 text-left font-bold">
-                            {h}
+                            <M>{h}</M>
                           </th>
                         ))}
                       </tr>
@@ -86,7 +86,7 @@ export function Blocks({ blocks, locale, L, lesson }: { blocks: Block[]; locale:
                         <tr key={k} className="border-t border-border/70 align-top">
                           {r.map((c, j) => (
                             <td key={j} className={cn("px-3 py-2", j === 0 && "font-semibold")}>
-                              {c}
+                              <M>{c}</M>
                             </td>
                           ))}
                         </tr>
@@ -101,8 +101,8 @@ export function Blocks({ blocks, locale, L, lesson }: { blocks: Block[]; locale:
               <div key={i} className="grid gap-2 sm:grid-cols-2">
                 {[b.left, b.right].map((s, k) => (
                   <div key={k} className={cn("rounded-2xl p-4", k ? "bg-muted/60" : "bg-success-soft/70")}>
-                    <p className="mb-1 font-bold">{s.title}</p>
-                    <p className="text-[15px] leading-relaxed">{s.md}</p>
+                    <p className="mb-1 font-bold"><M>{s.title}</M></p>
+                    <p className="text-[15px] leading-relaxed"><M>{s.md}</M></p>
                   </div>
                 ))}
               </div>
@@ -110,17 +110,17 @@ export function Blocks({ blocks, locale, L, lesson }: { blocks: Block[]; locale:
           case "steps":
             return (
               <div key={i} className="not-prose rounded-3xl bg-card p-4 shadow-soft">
-                <p className="mb-2 font-bold">{b.title}</p>
+                <p className="mb-2 font-bold"><M>{b.title}</M></p>
                 <ol className="flex flex-col gap-1.5">
                   {b.items.map((s, k) => (
                     <li key={k}>
                       <details className="group rounded-2xl bg-muted/50" open={k === 0}>
                         <summary className="flex cursor-pointer list-none items-center gap-2 px-3 py-2 text-sm font-semibold [&::-webkit-details-marker]:hidden">
                           <span className="grid size-6 place-items-center rounded-full bg-foreground text-xs text-background">{k + 1}</span>
-                          <span className="flex-1">{s.title}</span>
+                          <span className="flex-1"><M>{s.title}</M></span>
                           <ChevronDown className="size-4 transition group-open:rotate-180" />
                         </summary>
-                        <p className="break-words px-3 pb-3 pl-11 font-mono text-sm">{s.md}</p>
+                        <p className="break-words px-3 pb-3 pl-11 text-[15px] leading-relaxed"><M>{s.md}</M></p>
                       </details>
                     </li>
                   ))}
@@ -156,7 +156,7 @@ export function Blocks({ blocks, locale, L, lesson }: { blocks: Block[]; locale:
                   {b.items.map((x, k) => (
                     <li key={k} className="flex gap-2.5 rounded-2xl bg-muted/50 px-3 py-2.5 text-[15px] leading-snug">
                       <span className="mt-0.5 grid size-5 shrink-0 place-items-center rounded-full bg-success text-[11px] font-bold text-white">✓</span>
-                      <span>{x}</span>
+                      <span><M>{x}</M></span>
                     </li>
                   ))}
                 </ul>
@@ -168,13 +168,13 @@ export function Blocks({ blocks, locale, L, lesson }: { blocks: Block[]; locale:
                 <p className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wide opacity-70">
                   <Sigma className="size-4" /> {b.title}
                 </p>
-                <p className="mt-2 overflow-x-auto whitespace-nowrap font-mono text-xl font-semibold tracking-tight sm:text-2xl">{b.expr}</p>
+                <p className="mt-2 nd-scroll-thin overflow-x-auto whitespace-nowrap py-1 text-xl font-semibold sm:text-2xl"><M>{b.expr}</M></p>
                 {b.parts && (
                   <dl className="mt-3 grid gap-x-4 gap-y-1 text-sm sm:grid-cols-2">
                     {b.parts.map(([k, v]) => (
                       <div key={k} className="flex gap-2">
-                        <dt className="font-mono font-bold">{k}</dt>
-                        <dd className="opacity-80">= {v}</dd>
+                        <dt className="font-bold"><M>{k}</M></dt>
+                        <dd className="opacity-80">= <M>{v}</M></dd>
                       </div>
                     ))}
                   </dl>
@@ -191,8 +191,8 @@ export function Blocks({ blocks, locale, L, lesson }: { blocks: Block[]; locale:
                   {b.steps.map((st, k) => (
                     <li key={k} className="relative">
                       <span className="absolute -left-[2.05rem] top-0 grid size-7 place-items-center rounded-full bg-foreground text-xs font-bold text-background ring-4 ring-card">{k + 1}</span>
-                      <p className="text-[15px] font-bold leading-snug">{st.title}</p>
-                      {st.md && <p className="text-sm leading-snug text-muted-foreground">{st.md}</p>}
+                      <p className="text-[15px] font-bold leading-snug"><M>{st.title}</M></p>
+                      {st.md && <p className="text-sm leading-snug text-muted-foreground"><M>{st.md}</M></p>}
                     </li>
                   ))}
                 </ol>
@@ -201,8 +201,8 @@ export function Blocks({ blocks, locale, L, lesson }: { blocks: Block[]; locale:
                     <li key={k} className="flex flex-1 items-center gap-2">
                       <div className="h-full w-full flex-1 rounded-2xl border border-border bg-background p-3 text-center">
                         <span className="mx-auto mb-1 grid size-7 place-items-center rounded-full bg-foreground text-xs font-bold text-background">{k + 1}</span>
-                        <p className="text-sm font-bold leading-snug">{st.title}</p>
-                        {st.md && <p className="mt-1 text-xs leading-relaxed text-muted-foreground">{st.md}</p>}
+                        <p className="text-sm font-bold leading-snug"><M>{st.title}</M></p>
+                        {st.md && <p className="mt-1 text-xs leading-relaxed text-muted-foreground"><M>{st.md}</M></p>}
                       </div>
                       {k < b.steps.length - 1 && <ArrowRight className="size-5 shrink-0 text-muted-foreground" aria-hidden />}
                     </li>
@@ -213,7 +213,7 @@ export function Blocks({ blocks, locale, L, lesson }: { blocks: Block[]; locale:
           case "tabs":
             return <LessonTabs key={i} titles={b.tabs.map((x) => x.title)} panels={b.tabs.map((x) => md(x.md))} />;
           case "reveal":
-            return <Reveal key={i} q={b.q} answer={md(b.a)} Q={Q} />;
+            return <Reveal key={i} q={<M>{b.q}</M>} answer={md(b.a)} Q={Q} />;
           case "cards":
             return (
               <div key={i} className="not-prose">
@@ -222,7 +222,7 @@ export function Blocks({ blocks, locale, L, lesson }: { blocks: Block[]; locale:
                   {b.items.map((c, k) => (
                     <div key={k} className="flex flex-col rounded-2xl bg-card p-4 shadow-soft">
                       {c.tag && <span className="mb-2 self-start rounded-full bg-muted px-2 py-0.5 text-[11px] font-bold">{c.tag}</span>}
-                      <p className="font-bold leading-snug">{c.title}</p>
+                      <p className="font-bold leading-snug"><M>{c.title}</M></p>
                       <div className="mt-1 text-muted-foreground">{md(c.md, "text-sm")}</div>
                     </div>
                   ))}
@@ -232,11 +232,11 @@ export function Blocks({ blocks, locale, L, lesson }: { blocks: Block[]; locale:
           case "example":
             return (
               <div key={i} className="not-prose overflow-hidden rounded-3xl bg-card shadow-soft">
-                <p className="border-b border-border bg-muted/40 px-4 py-3 font-bold sm:px-5">{b.title}</p>
+                <p className="border-b border-border bg-muted/40 px-4 py-3 font-bold sm:px-5"><M>{b.title}</M></p>
                 <div className="grid gap-4 p-4 sm:p-5">
                   <div>
                     <p className="text-[11px] font-bold uppercase tracking-wide text-muted-foreground">{Q.given}</p>
-                    <p className="mt-1 font-mono text-[15px]">{b.given}</p>
+                    <p className="mt-1 text-base font-semibold"><M>{b.given}</M></p>
                   </div>
                   <div>
                     <p className="text-[11px] font-bold uppercase tracking-wide text-muted-foreground">{Q.solution}</p>
@@ -244,14 +244,14 @@ export function Blocks({ blocks, locale, L, lesson }: { blocks: Block[]; locale:
                       {b.steps.map((st, k) => (
                         <li key={k} className="flex gap-2.5">
                           <span className="mt-0.5 grid size-5 shrink-0 place-items-center rounded-full bg-muted text-[11px] font-bold">{k + 1}</span>
-                          <span className="min-w-0 break-words font-mono text-sm leading-relaxed">{st}</span>
+                          <span className="min-w-0 break-words text-[15px] leading-relaxed"><M>{st}</M></span>
                         </li>
                       ))}
                     </ol>
                   </div>
                   <p className="rounded-2xl bg-success-soft px-3.5 py-2.5">
                     <span className="text-[11px] font-bold uppercase tracking-wide text-success">{Q.answer}</span>
-                    <span className="mt-0.5 block font-mono text-base font-bold">{b.answer}</span>
+                    <span className="mt-0.5 block text-lg font-bold"><M>{b.answer}</M></span>
                   </p>
                 </div>
               </div>
@@ -265,7 +265,7 @@ export function Blocks({ blocks, locale, L, lesson }: { blocks: Block[]; locale:
                     <li key={k} className="relative pb-4 pl-5 last:pb-0">
                       <span className="absolute -left-[7px] top-1 size-3 rounded-full border-2 border-background bg-foreground" aria-hidden />
                       <p className="text-xs font-bold tabular-nums text-muted-foreground">{x.when}</p>
-                      <p className="text-[15px] leading-snug">{x.what}</p>
+                      <p className="text-[15px] leading-snug"><M>{x.what}</M></p>
                     </li>
                   ))}
                 </ol>

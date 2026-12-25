@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 
+import { M } from "@/components/ict/maths-text";
 import { cn } from "@/lib/utils";
 
 /** A figure's card: the drawing, its caption and an optional legend under it. */
@@ -9,7 +10,7 @@ export function FigFrame({ children, caption, legend, className }: { children: R
       <div className="nd-figure nd-scroll-thin overflow-x-auto bg-[radial-gradient(circle_at_1px_1px,var(--border)_1px,transparent_0)] [background-size:18px_18px] p-3 sm:p-5">{children}</div>
       {(caption || legend) && (
         <figcaption className="border-t border-border px-4 py-3 text-sm">
-          {caption && <p className="font-semibold">{caption}</p>}
+          {caption && <p className="font-semibold"><M>{caption}</M></p>}
           {legend && (
             <ul className="mt-1.5 flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted-foreground">
               {legend.map(([k, v]) => (
