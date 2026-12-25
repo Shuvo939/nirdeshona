@@ -80,10 +80,10 @@ export function CourseContents({ outline, locale, labels: S, base, nav, title }:
     .filter((c) => !query || c.lessons.length > 0);
   return (
     <>
-      <button type="button" onClick={() => setOpen(true)} className="grid size-10 shrink-0 place-items-center rounded-full hover:bg-muted" aria-haspopup="dialog" aria-label={S.contents} title={S.contents}>
+      <button type="button" onClick={() => setOpen(true)} className="grid size-10 shrink-0 place-items-center rounded-full text-muted-foreground transition hover:bg-muted hover:text-foreground" aria-haspopup="dialog" aria-label={S.contents} title={S.contents}>
         <ContentsIcon className="size-6" />
       </button>
-      <Overlay open={open} onClose={() => setOpen(false)} side="left" title={title} closeLabel={S.close} bodyClassName="flex flex-col">
+      <Overlay open={open} onClose={() => setOpen(false)} side="left" title={title} closeLabel={S.close} className="max-sm:w-full max-sm:max-w-none" bodyClassName="flex flex-col">
         <div className="flex min-h-0 flex-1 flex-col">
           <div className="nd-scroll-thin flex gap-1.5 overflow-x-auto px-4 pb-3 pt-3 lg:hidden">
             {nav.map((i) => (

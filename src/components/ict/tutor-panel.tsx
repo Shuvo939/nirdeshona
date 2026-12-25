@@ -4,7 +4,7 @@ import { useIctMe } from "@/components/ict/me";
 import { ProWall } from "@/components/ict/pro-gate";
 import type { Locale } from "@/lib/i18n/config";
 
-import { GraduationCap, Loader2, Paperclip, Send, X } from "@/components/icons";
+import { ArrowUp, Check, ChevronDown, GraduationCap, Loader2, Paperclip, X } from "@/components/icons";
 import { useEffect, useRef, useState } from "react";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
@@ -44,6 +44,7 @@ export function TutorPanel({ locale, L, lesson: pageLesson }: { locale: string; 
   const locked = toolLocked("tutor");
   const [open, setOpen] = useState(false);
   const [mode, setMode] = useState<TutorMode>("explain");
+  const [modeMenu, setModeMenu] = useState(false);
   const [q, setQ] = useState("");
   const [ctx, setCtx] = useState<Ask | null>(null);
   const [picked, setLesson] = useState<string | undefined>(undefined);
@@ -92,15 +93,8 @@ export function TutorPanel({ locale, L, lesson: pageLesson }: { locale: string; 
 
   return (
     <>
-      <Overlay open={open} onClose={() => setOpen(false)} side="right" title={T.title} closeLabel="×" bodyClassName="flex flex-col">
+      <Overlay open={open} onClose={() => setOpen(false)} side="right" title={T.title} closeLabel="×" className="max-sm:w-full max-sm:max-w-none" bodyClassName="flex flex-col">
         <div className="flex min-h-0 flex-1 flex-col">
-          <div className="nd-scroll-thin flex gap-1.5 overflow-x-auto px-4 pb-3 pt-1">
-            {MODES.map((m) => (
-              <button key={m} type="button" onClick={() => setMode(m)} className={cn("shrink-0 rounded-full px-3 py-1.5 text-xs font-semibold transition", m === mode ? "bg-foreground text-background" : "bg-muted hover:bg-muted/70")}>
-                {T.modes[m]}
-              </button>
-            ))}
-          </div>
           <div ref={scroller} className="nd-scroll-thin min-h-0 flex-1 overflow-y-auto px-4">
             {locked ? (
               <ProWall locale={locale as Locale} signedIn={!!user} compact />
@@ -140,10 +134,15 @@ export function TutorPanel({ locale, L, lesson: pageLesson }: { locale: string; 
                   </button>
                 </p>
               )}
-              <div className="flex items-end gap-2">
+              {/* The composer, shaped like a chat app's: the text on top, the mode pill left, voice and send right. */}
+              <div className="rounded-[1.75rem] border border-border bg-card p-2 shadow-soft focus-within:border-foreground/25">
                 <textarea
                   value={q}
-                  onChange={(e) => setQ(e.target.value)}
+                  onChange={(e) => {
+                    setQ(e.target.value);
+                    e.target.style.height = "auto";
+                    e.target.style.height = `${Math.min(e.target.scrollHeight, 160)}px`;
+                  }}
                   onKeyDown={(e) => {
                     if (e.key === "Enter" && !e.shiftKey) {
                       e.preventDefault();
@@ -153,12 +152,36 @@ export function TutorPanel({ locale, L, lesson: pageLesson }: { locale: string; 
                   rows={2}
                   maxLength={600}
                   placeholder={T.ph}
-                  className="min-h-11 flex-1 resize-none rounded-2xl border border-border bg-card px-3 py-2 text-sm outline-none focus:border-foreground/30"
+                  className="block max-h-40 min-h-12 w-full resize-none bg-transparent px-2.5 pt-1.5 text-[15px] leading-relaxed outline-none placeholder:text-muted-foreground"
                 />
-                <VoiceButton onText={(t) => setQ((x) => (x ? `${x} ${t}` : t))} />
-                <button type="button" onClick={send} disabled={busy} aria-label={T.send} className="grid size-11 shrink-0 place-items-center rounded-full bg-primary text-primary-foreground disabled:opacity-40">
-                  <Send className="size-4" />
-                </button>
+                <div className="mt-1 flex items-center gap-2">
+                  <div className="relative min-w-0">
+                    <button type="button" onClick={() => setModeMenu((v) => !v)} aria-haspopup="menu" aria-expanded={modeMenu} className="inline-flex h-10 max-w-full items-center gap-1.5 truncate rounded-full bg-muted px-4 text-sm font-semibold transition hover:bg-muted/70">
+                      <span className="truncate">{T.modes[mode]}</span> <ChevronDown className="size-4 shrink-0 text-muted-foreground" />
+                    </button>
+                    {modeMenu && (
+                      <ul role="menu" className="animate-menu-in absolute bottom-full left-0 z-10 mb-2 min-w-44 rounded-2xl border border-border bg-card p-1.5 shadow-float">
+                        {MODES.map((m) => (
+                          <li key={m}>
+                            <button
+                              type="button"
+                              role="menuitemradio"
+                              aria-checked={m === mode}
+                              onClick={() => (setMode(m), setModeMenu(false))}
+                              className={cn("flex w-full items-center justify-between gap-3 rounded-xl px-3 py-2 text-left text-sm", m === mode ? "bg-muted font-bold" : "hover:bg-muted/60")}
+                            >
+                              {T.modes[m]} {m === mode && <Check className="size-4" />}
+                            </button>
+                          </li>
+                        ))}
+                      </ul>
+                    )}
+                  </div>
+                  <VoiceButton className="ml-auto size-10 shrink-0 rounded-full bg-muted" onText={(t) => setQ((x) => (x ? `${x} ${t}` : t))} />
+                  <button type="button" onClick={send} disabled={busy || !q.trim()} aria-label={T.send} className="grid size-10 shrink-0 place-items-center rounded-full bg-foreground text-background transition active:scale-95 disabled:opacity-35">
+                    <ArrowUp className="size-5" />
+                  </button>
+                </div>
               </div>
               <p className="mt-2 text-[11px] leading-snug text-muted-foreground">
                 {T.disclaimer}
