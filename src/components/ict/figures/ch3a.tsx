@@ -309,7 +309,7 @@ export function SignedWheel() {
           return (
             <g key={k}>
               <circle cx={x} cy={y} r={19} className={neg ? "fill-danger/15 stroke-danger" : "fill-success/15 stroke-success"} strokeWidth={1.5} />
-              <text x={x} y={y - 2} textAnchor="middle" className={`${mono} text-[9.5px] font-bold fill-foreground`}>
+              <text x={x} y={y - 2} textAnchor="middle" className={`${mono} text-[10px] font-bold fill-foreground`}>
                 {k.toString(2).padStart(4, "0")}
               </text>
               <text x={x} y={y + 10} textAnchor="middle" className={`text-[10px] font-bold ${neg ? "fill-danger" : "fill-success"}`}>

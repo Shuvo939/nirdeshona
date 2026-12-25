@@ -10,6 +10,7 @@ import type { Question } from "@/lib/ict/questions";
 
 import { InlineDeck, InlineQuestion, LessonTabs, Reveal } from "./blocks-client";
 import { Figure } from "./figures";
+import { Picture } from "./pictures";
 import { Lab, LessonCode } from "./lab";
 
 const CALLOUT = {
@@ -31,7 +32,7 @@ export function Blocks({ blocks, locale, L, lesson }: { blocks: Block[]; locale:
     else items.push(b);
   }
   return (
-    <div className="flex flex-col gap-5">
+    <div className="ict-blocks flex flex-col gap-5">
       {items.map((b, i) => {
         if (b.t === "deck") return <InlineDeck key={i} qs={b.qs} seed={`${lesson}:deck:${i}`} Q={Q} />;
         switch (b.t) {
@@ -126,20 +127,25 @@ export function Blocks({ blocks, locale, L, lesson }: { blocks: Block[]; locale:
                 </ol>
               </div>
             );
-          case "def":
+          case "def": {
+            // The defined term is marked where the sentence names it ("… তাকে <term> বলে"), so the key words stand out.
+            const core = b.term.split(" (")[0].trim();
+            const at = core.length > 1 ? b.md.lastIndexOf(core) : -1;
+            const text = at >= 0 && !b.md.slice(Math.max(0, at - 2), at).includes("[") ? `${b.md.slice(0, at)}[${core}](mark:yellow)${b.md.slice(at + core.length)}` : b.md;
             return (
-              <div key={i} className="not-prose relative overflow-hidden rounded-3xl bg-card p-4 shadow-soft sm:p-5">
-                <span className="absolute inset-y-0 left-0 w-1 bg-foreground" aria-hidden />
-                <p className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wide text-muted-foreground">
+              <div key={i} className="not-prose relative overflow-hidden rounded-3xl border border-primary/15 bg-primary/[0.045] p-4 sm:p-5">
+                <span className="absolute inset-y-0 left-0 w-1.5 bg-primary" aria-hidden />
+                <p className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wide text-primary">
                   <BookOpenCheck className="size-3.5" /> {Q.definition}
                 </p>
                 <p className="mt-1 font-display text-xl font-bold leading-tight">
                   {b.term}
-                  {b.en && <span className="ml-2 text-sm font-semibold text-muted-foreground">({b.en})</span>}
+                  {b.en && <span className="ml-2 text-sm font-semibold italic text-muted-foreground">({b.en})</span>}
                 </p>
-                <div className="mt-2">{md(b.md)}</div>
+                <div className="mt-2">{md(text, "text-[15.5px] leading-[1.85]")}</div>
               </div>
             );
+          }
           case "keys":
             return (
               <div key={i} className="not-prose rounded-3xl bg-card p-4 shadow-soft sm:p-5">
@@ -267,13 +273,30 @@ export function Blocks({ blocks, locale, L, lesson }: { blocks: Block[]; locale:
             );
           case "memory":
             return (
-              <aside key={i} className="not-prose flex gap-3 rounded-3xl bg-accent-soft/60 p-4 sm:p-5">
-                <Brain className="mt-0.5 size-5 shrink-0" />
-                <div>
-                  <p className="text-[11px] font-bold uppercase tracking-wide opacity-70">{Q.remember}</p>
-                  {md(b.md)}
-                </div>
+              <aside key={i} className="not-prose relative overflow-hidden rounded-3xl bg-accent-soft/70 p-4 pl-5 sm:p-5 sm:pl-6">
+                <span aria-hidden className="pointer-events-none absolute -top-3 right-3 font-display text-[5.5rem] leading-none text-accent/20">”</span>
+                <p className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wide text-accent">
+                  <Brain className="size-4" /> {Q.remember}
+                </p>
+                <div className="relative mt-1 italic">{md(b.md, "text-[15.5px]")}</div>
               </aside>
+            );
+          case "pics":
+            return (
+              <figure key={i} className="not-prose">
+                {b.title && <figcaption className="mb-2 text-sm font-bold">{b.title}</figcaption>}
+                <ul className={cn("grid gap-2.5", b.items.length === 1 ? "grid-cols-1" : b.items.length === 2 || b.items.length === 4 ? "grid-cols-2 lg:grid-cols-4" : "grid-cols-2 sm:grid-cols-3")}>
+                  {b.items.map((it) => (
+                    <li key={it.pic + it.label} className="flex flex-col items-center gap-1.5 rounded-3xl bg-card p-3 text-center shadow-soft">
+                      <span className="grid size-24 place-items-center rounded-2xl bg-[radial-gradient(circle_at_50%_40%,var(--muted),transparent_70%)] sm:size-28">
+                        <Picture id={it.pic} className="size-[4.75rem] sm:size-[5.5rem]" />
+                      </span>
+                      <span className="text-[14px] font-bold leading-tight">{it.label}</span>
+                      {it.sub && <span className="text-xs leading-snug text-muted-foreground">{it.sub}</span>}
+                    </li>
+                  ))}
+                </ul>
+              </figure>
             );
           case "q":
             return <InlineQuestion key={i} q={b.q} seed={`${lesson}:in:${i}`} Q={Q} />;

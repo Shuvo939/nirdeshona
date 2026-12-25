@@ -6,7 +6,7 @@ import { cn } from "@/lib/utils";
 export function FigFrame({ children, caption, legend, className }: { children: ReactNode; caption?: string; legend?: [string, string][]; className?: string }) {
   return (
     <figure className={cn("not-prose overflow-hidden rounded-3xl bg-card shadow-soft", className)}>
-      <div className="nd-figure bg-[radial-gradient(circle_at_1px_1px,var(--border)_1px,transparent_0)] [background-size:18px_18px] p-3 sm:p-5">{children}</div>
+      <div className="nd-figure nd-scroll-thin overflow-x-auto bg-[radial-gradient(circle_at_1px_1px,var(--border)_1px,transparent_0)] [background-size:18px_18px] p-3 sm:p-5">{children}</div>
       {(caption || legend) && (
         <figcaption className="border-t border-border px-4 py-3 text-sm">
           {caption && <p className="font-semibold">{caption}</p>}

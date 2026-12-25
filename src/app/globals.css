@@ -553,6 +553,14 @@ html[lang="en"] :is(h1, h2, h3, .font-display) {
 .prose-nd ul[data-type="taskList"] li > label { margin-top: 0.15rem; user-select: none; }
 .prose-nd ul[data-type="taskList"] li > div { flex: 1; }
 
+/* HSC ICT lessons (components/ict/blocks): key words read like a highlighter on a textbook page. */
+.ict-blocks .prose-nd strong { background: linear-gradient(transparent 60%, color-mix(in srgb, var(--warning) 30%, transparent) 0); border-radius: 2px; padding: 0 0.1em; }
+.ict-blocks .prose-nd em { color: var(--primary); }
+.ict-blocks .prose-nd h2, .ict-blocks .prose-nd h3 { border-left: 4px solid var(--accent); padding-left: 0.7rem; line-height: 1.4; }
+.ict-blocks .prose-nd ul > li::marker { color: var(--accent); font-size: 1.1em; }
+.ict-blocks .prose-nd ol > li::marker { color: var(--accent); font-weight: 700; }
+.ict-blocks .prose-nd blockquote { font-style: italic; }
+
 /* Rich editor (components/editor): the content uses .prose-nd, so it looks like the published page. */
 .nd-editor, .nd-editor:focus, .nd-editor:focus-visible { outline: none; box-shadow: none; }
 .nd-editor p.is-editor-empty:first-child::before { content: attr(data-placeholder); float: left; height: 0; pointer-events: none; color: var(--muted-foreground); }

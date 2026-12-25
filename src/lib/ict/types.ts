@@ -42,7 +42,9 @@ export type Block =
   /** One practice question inside the text (checked at once, not saved). */
   | { t: "q"; q: Question }
   /** A drawn diagram from the figure set (components/ict/figures). */
-  | { t: "figure"; fig: string; caption?: string; props?: Record<string, unknown> };
+  | { t: "figure"; fig: string; caption?: string; props?: Record<string, unknown> }
+  /** Illustrated pictures of the real things the text names (components/ict/pictures). */
+  | { t: "pics"; title?: string; items: { pic: string; label: string; sub?: string }[] };
 
 /** A four-option MCQ (the first kind lessons had); any Question kind can be a check now. */
 export type Check = { q: string; options: [string, string, string, string]; a: 0 | 1 | 2 | 3; why: string };

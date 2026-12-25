@@ -37,7 +37,7 @@ export function BoolVenn() {
   );
   return (
     <FigFrame caption="ভেন চিত্রে বুলিয়ান অপারেশন — গাঢ় অংশটি ১ (সত্য)">
-      <svg viewBox="0 0 640 190" className="h-auto w-full" role="img" aria-label="AND, OR, NOT এর ভেন চিত্র">
+      <svg viewBox="0 0 640 190" className="h-auto w-full min-w-[600px]" role="img" aria-label="AND, OR, NOT এর ভেন চিত্র">
         {panel(0, "AND", "A · B", "and")}
         {panel(216, "OR", "A + B", "or")}
         {panel(432, "NOT", "A'", "not")}
