@@ -1,4 +1,4 @@
-import { CHAPTERS, lessonKey } from "./content";
+import { CHAPTERS, lessonKey, rowKey } from "./content";
 
 /*
  * HSC ICT as rows of the course system: the course, one module per chapter, one lesson per lesson.
@@ -45,7 +45,7 @@ export function ictLessonRows(): IctLessonRow[] {
   let sort = 0;
   return CHAPTERS.flatMap((c) =>
     c.lessons.map((l) => ({
-      builtinKey: lessonKey(c, l),
+      builtinKey: rowKey(c, l),
       moduleKey: `ch${c.n}`,
       title: l.title,
       minutes: l.minutes,
@@ -60,6 +60,15 @@ export function ictLessonRows(): IctLessonRow[] {
 export function ictLessonPath(builtinKey: string): string | null {
   const [ch, slug] = builtinKey.split("/");
   const chapter = CHAPTERS.find((c) => `ch${c.n}` === ch);
-  if (!chapter || !chapter.lessons.some((l) => l.slug === slug)) return null;
-  return `/ict/${chapter.slug}/${slug}`;
+  const lesson = chapter?.lessons.find((l) => (l.row ?? l.slug) === slug);
+  if (!chapter || !lesson) return null;
+  return `/ict/${chapter.slug}/${lesson.slug}`;
+}
+
+/** Course row key → the lesson key the HSC ICT code uses ("ch1/vr-ai-robotics" → "ch1/virtual-reality"). */
+export function lessonKeyOfRow(builtinKey: string): string {
+  const [ch, slug] = builtinKey.split("/");
+  const chapter = CHAPTERS.find((c) => `ch${c.n}` === ch);
+  const lesson = chapter?.lessons.find((l) => (l.row ?? l.slug) === slug);
+  return chapter && lesson ? lessonKey(chapter, lesson) : builtinKey;
 }

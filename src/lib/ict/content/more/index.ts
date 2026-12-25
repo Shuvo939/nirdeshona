@@ -12,12 +12,6 @@ const MORE: Record<number, ChapterMore> = { 1: more1, 2: more2, 3: more3, 4: mor
 
 /** Drawn figures placed in lessons (after the lesson's own lead blocks): chapter → lesson → figures. */
 const FIGS: Record<number, Record<string, Block[]>> = {
-  1: {
-    "global-village": [{ t: "figure", fig: "global-village" }],
-    "vr-ai-robotics": [{ t: "figure", fig: "vr-loop" }],
-    "modern-tech": [{ t: "figure", fig: "biometric" }],
-    "ethics-cyber": [{ t: "figure", fig: "phishing" }],
-  },
   2: { "ip-addressing": [{ t: "figure", fig: "ip-bits", props: { ip: "192.168.1.10", prefix: 24 } }] },
   3: {
     conversion: [{ t: "figure", fig: "division-ladder", props: { n: 25, base: 2 } }],

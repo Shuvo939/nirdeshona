@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { BookMarked, Clock, Target } from "@/components/icons";
-import { notFound } from "next/navigation";
+import { notFound, permanentRedirect } from "next/navigation";
 
 import { ReadingSize } from "@/components/content/reading-size";
 import { Blocks } from "@/components/ict/blocks";
@@ -12,7 +12,7 @@ import { ProGate } from "@/components/ict/pro-gate";
 import { ictCourse, ictLessonOpen } from "@/lib/ict/course";
 import Link from "@/components/ui/link";
 import { Crumbs } from "@/components/ui/page-hero";
-import { ALL_LESSONS, byKey, findLesson, lessonKey } from "@/lib/ict/content";
+import { ALL_LESSONS, byKey, findLesson, lessonByOldSlug, lessonKey } from "@/lib/ict/content";
 import { formatNumber, isLocale, LOCALES } from "@/lib/i18n/config";
 import { getDict } from "@/lib/i18n/dict";
 import { href } from "@/lib/utils";
@@ -20,7 +20,11 @@ import { href } from "@/lib/utils";
 export const dynamicParams = false;
 // Static, refreshed when staff change who may open a lesson (and every five minutes).
 export const revalidate = 300;
-export const generateStaticParams = () => LOCALES.flatMap((lang) => ALL_LESSONS.map((x) => ({ lang, chapter: x.chapter.slug, lesson: x.lesson.slug })));
+// Old addresses of lessons that were split or renamed (`row`) are built too, and redirect to the new page.
+export const generateStaticParams = () =>
+  LOCALES.flatMap((lang) =>
+    ALL_LESSONS.flatMap((x) => [{ lang, chapter: x.chapter.slug, lesson: x.lesson.slug }, ...(x.lesson.row && x.lesson.row !== x.lesson.slug ? [{ lang, chapter: x.chapter.slug, lesson: x.lesson.row }] : [])]),
+  );
 
 export async function generateMetadata({ params }: PageProps<"/[lang]/ict/[chapter]/[lesson]">): Promise<Metadata> {
   const { lang, chapter, lesson } = await params;
@@ -34,7 +38,11 @@ export default async function LessonPage({ params }: PageProps<"/[lang]/ict/[cha
   const { lang, chapter: cs, lesson: ls } = await params;
   if (!isLocale(lang)) notFound();
   const f = findLesson(cs, ls);
-  if (!f) notFound();
+  if (!f) {
+    const moved = lessonByOldSlug(cs, ls);
+    if (moved) permanentRedirect(href(lang, `/ict/${moved.chapter.slug}/${moved.lesson.slug}`));
+    notFound();
+  }
   const { chapter: c, lesson: l, index, prev, next } = f;
   const t = getDict(lang);
   const L = t.ict;

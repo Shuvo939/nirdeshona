@@ -7,7 +7,7 @@ import { courseTier, lessonOpen, toolOpen, type CourseAccess, type ProTool, type
 import { db } from "@/lib/db";
 import { certificates, courseLessons, courses } from "@/lib/db/schema";
 
-import { ICT_BUILTIN } from "./course-rows";
+import { ICT_BUILTIN, lessonKeyOfRow } from "./course-rows";
 
 /*
  * The HSC ICT course row (created by the content seed) and who may open what in it. The lesson
@@ -38,7 +38,7 @@ export async function ictCourse(): Promise<IctCourse | null> {
   let value: IctCourse | null = null;
   if (c) {
     const rows = await db.select({ id: courseLessons.id, key: courseLessons.builtinKey, pro: courseLessons.pro, preview: courseLessons.preview }).from(courseLessons).where(eq(courseLessons.courseId, c.id));
-    value = { ...c, lessons: new Map(rows.filter((r) => r.key).map((r) => [r.key!, { id: r.id, pro: r.pro, preview: r.preview }])) };
+    value = { ...c, lessons: new Map(rows.filter((r) => r.key).map((r) => [lessonKeyOfRow(r.key!), { id: r.id, pro: r.pro, preview: r.preview }])) };
   }
   cached = { at: Date.now(), value };
   return value;

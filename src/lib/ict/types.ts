@@ -49,6 +49,8 @@ export type Check = { q: string; options: [string, string, string, string]; a: 0
 
 export type Lesson = {
   slug: string;
+  /** The course row this lesson keeps from an earlier version (its old slug): progress stays, the old address redirects here. */
+  row?: string;
   title: string;
   /** The English term(s) beside the Bangla. */
   en: string;

@@ -13,6 +13,15 @@ export const RAW_CHAPTERS: Chapter[] = [ch1, ch2, ch3, ch4, ch5, ch6];
 export const CHAPTERS: Chapter[] = RAW_CHAPTERS.map(withMore);
 
 export const lessonKey = (c: Chapter, l: Lesson) => `ch${c.n}/${l.slug}`;
+/** The course row's key: the lesson's earlier slug when it kept one (`row`), so progress carries over. */
+export const rowKey = (c: Chapter, l: Lesson) => `ch${c.n}/${l.row ?? l.slug}`;
+
+/** A lesson reached by its old address (a `row` slug): the lesson that now lives there. */
+export function lessonByOldSlug(chapterSlug: string, oldSlug: string) {
+  const chapter = CHAPTERS.find((c) => c.slug === chapterSlug);
+  const lesson = chapter?.lessons.find((l) => l.row === oldSlug && l.slug !== oldSlug);
+  return chapter && lesson ? { chapter, lesson } : null;
+}
 
 export function chapterBySlug(slug: string) {
   return CHAPTERS.find((c) => c.slug === slug) ?? null;
