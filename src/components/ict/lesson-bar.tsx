@@ -27,15 +27,14 @@ export function LessonBar({ lesson, prev, next, labels }: { lesson: string; prev
   // The middle three look like the course's tab bar: icon over its name, and a soft pill while pressed.
   const cell = "group flex h-12 min-w-0 flex-1 items-center justify-center";
   const pill = "flex w-full max-w-[4.75rem] flex-col items-center gap-0.5 rounded-2xl py-1 text-[11px] font-semibold text-muted-foreground transition group-active:scale-95 group-active:bg-muted group-active:font-bold group-active:text-foreground";
-  const btn = "inline-flex h-11 items-center justify-center gap-1.5 rounded-full px-5 text-sm font-semibold transition active:scale-95";
   return (
     <>
       <nav className="hidden items-center justify-between gap-2 sm:flex" aria-label={`${labels.prev} / ${labels.next}`}>
-        <Link href={prev} className={`${btn} bg-card shadow-soft hover:bg-muted`}>
-          <ChevronLeft className="size-4" /> {labels.prev}
+        <Link href={prev} title={labels.prev} aria-label={labels.prev} className="grid size-12 place-items-center rounded-full bg-foreground text-background transition hover:opacity-90 active:scale-95">
+          <ChevronLeft className="size-6" strokeWidth={2.6} />
         </Link>
-        <Link href={next} className={`${btn} bg-foreground text-background`}>
-          {labels.next} <ChevronRight className="size-4" />
+        <Link href={next} title={labels.next} aria-label={labels.next} className="grid size-12 place-items-center rounded-full bg-foreground text-background transition hover:opacity-90 active:scale-95">
+          <ChevronRight className="size-6" strokeWidth={2.6} />
         </Link>
       </nav>
       <nav
@@ -43,8 +42,8 @@ export function LessonBar({ lesson, prev, next, labels }: { lesson: string; prev
         aria-label={`${labels.prev} / ${labels.next}`}
       >
         <div className="flex items-center gap-1">
-          <Link href={prev} title={labels.prev} aria-label={labels.prev} className="inline-flex h-11 w-[4.75rem] shrink-0 items-center justify-center gap-0.5 rounded-full bg-muted pl-1 pr-2 text-[13px] font-semibold transition active:scale-95">
-            <ChevronLeft className="size-5 shrink-0" /> <span className="truncate">{labels.prevShort}</span>
+          <Link href={prev} title={labels.prev} aria-label={labels.prev} className="grid size-12 shrink-0 place-items-center rounded-full bg-foreground text-background transition active:scale-95">
+            <ChevronLeft className="size-6" strokeWidth={2.6} />
           </Link>
           <button type="button" onClick={() => openLessonQa()} aria-label={labels.qa} title={labels.qa} className={cell}>
             <span className={pill}>
@@ -64,8 +63,8 @@ export function LessonBar({ lesson, prev, next, labels }: { lesson: string; prev
               <span className="max-w-full truncate px-1">{labels.more}</span>
             </span>
           </button>
-          <Link href={next} title={labels.next} aria-label={labels.next} className="inline-flex h-11 w-[4.75rem] shrink-0 items-center justify-center gap-0.5 rounded-full bg-foreground pl-2 pr-1 text-[13px] font-semibold text-background transition active:scale-95">
-            <span className="truncate">{labels.nextShort}</span> <ChevronRight className="size-5 shrink-0" />
+          <Link href={next} title={labels.next} aria-label={labels.next} className="grid size-12 shrink-0 place-items-center rounded-full bg-foreground text-background transition active:scale-95">
+            <ChevronRight className="size-6" strokeWidth={2.6} />
           </Link>
         </div>
       </nav>

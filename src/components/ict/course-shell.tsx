@@ -5,6 +5,7 @@ import { AppMark } from "@/components/layout/brand";
 import { HeaderAccount } from "@/components/layout/header-account";
 import { NavProgress } from "@/components/layout/nav-progress";
 import { CourseNotesSheet } from "@/components/ict/course-notes-sheet";
+import { CourseBubbles } from "@/components/ict/bubbles";
 import Link from "@/components/ui/link";
 import { CHAPTERS, lessonKey } from "@/lib/ict/content";
 import { ICT_COURSE_SLUG } from "@/lib/ict/course-rows";
@@ -12,7 +13,7 @@ import type { Locale } from "@/lib/i18n/config";
 import { getDict } from "@/lib/i18n/dict";
 import { href } from "@/lib/utils";
 
-import { CourseContents, CourseMore, CourseNav, CourseProgress, CourseTabBar, MoreButton, QaHeaderButton, TestsHeaderLink, type MoreItem, type Outline } from "./course-shell-client";
+import { CourseContents, CourseMore, CourseNav, CourseProgress, CourseTabBar, HeaderToday, MoreButton, QaHeaderButton, TestsHeaderLink, type MoreItem, type Outline } from "./course-shell-client";
 import { TutorButton } from "./tutor-panel";
 
 /** The chapters and lessons, slim (titles and keys only), for the contents drawer. */
@@ -63,7 +64,7 @@ export async function IctCourseHeader({ locale }: { locale: Locale }) {
           <Link href={href(locale, `/courses/${ICT_COURSE_SLUG}`)} aria-label={S.courseInfo} title={S.courseInfo} className="grid size-10 shrink-0 place-items-center rounded-full text-muted-foreground transition hover:bg-muted hover:text-foreground">
             <ArrowLeft className="size-[26px]" />
           </Link>
-          <CourseContents outline={ictOutline()} locale={locale} labels={S} base={home} nav={nav} title={L.name} />
+          <CourseContents outline={ictOutline()} locale={locale} labels={S} base={home} title={L.name} />
           <Link href={href(locale, "/")} aria-label={t.brand} className="flex shrink-0 items-center max-lg:hidden">
             <AppMark priority className="size-9" alt={t.brand} />
           </Link>
@@ -71,6 +72,9 @@ export async function IctCourseHeader({ locale }: { locale: Locale }) {
             <CourseProgress label={S.progressN} locale={locale} />
           </Link>
           <CourseNav items={nav} />
+          <div className="ml-auto pl-1 lg:ml-3">
+            <HeaderToday locale={locale} base={home} labels={{ streak: S.streak, xp: S.xp, next: S.continue }} />
+          </div>
           <div className="ml-auto flex shrink-0 items-center gap-1 sm:gap-1.5">
             <QaHeaderButton label={S.qa} />
             <TutorButton label={L.tutor} className="h-10 bg-muted px-3 text-foreground max-sm:hidden" />
@@ -92,6 +96,7 @@ export async function IctCourseHeader({ locale }: { locale: Locale }) {
       />
       <CourseMore title={S.more} close={S.close} base={home} items={more} />
       <CourseNotesSheet locale={locale} S={S} allHref={href(locale, "/dashboard/notes?course={courseId}")} />
+      <CourseBubbles labels={{ tutor: L.tutor, notes: S.courseNotes, close: S.close }} />
     </>
   );
 }

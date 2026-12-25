@@ -39,6 +39,16 @@ export function QuestionCard({ q, n, seed, Q, onResult, compact, initial }: { q:
     setResult(null);
     setRound((x) => x + 1);
   };
+  // Fill-in and number answers are typed into the sentence itself, like a gap on an exam paper.
+  const inlineBlank = kind === "fill" || kind === "number";
+  const [before, after] = (() => {
+    if (!inlineBlank) return ["", ""];
+    const at = q.q.indexOf("___");
+    if (at < 0) return [`${q.q.trimEnd()} `, ""];
+    return [q.q.slice(0, at), q.q.slice(at).replace(/^_+/, "").replace(/___/g, "______")];
+  })();
+  const expected = q.kind === "fill" ? (q.accept[0] ?? "") : q.kind === "number" ? q.a : "";
+  const blankWidth = Math.min(22, Math.max(7, [...expected].length + 3));
   const ready = answer !== null && (answer.kind !== "fill" && answer.kind !== "number" && answer.kind !== "predict" ? true : answer.text.trim().length > 0) && (answer.kind !== "multi" || answer.picks.length > 0) && (answer.kind !== "match" || answer.map.every((v) => v >= 0));
 
   return (
@@ -49,7 +59,32 @@ export function QuestionCard({ q, n, seed, Q, onResult, compact, initial }: { q:
         </span>
         <div className="min-w-0 flex-1">
           <p className="mb-0.5 text-[11px] font-bold uppercase tracking-wide text-muted-foreground">{Q.kinds[kind]}</p>
-          <p className="whitespace-pre-line font-semibold leading-relaxed">{q.q.replace(/___/g, "______")}</p>
+          {inlineBlank ? (
+            <p className="whitespace-pre-line font-semibold leading-[2.2]">
+              {before}
+              <input
+                value={answer && "text" in answer ? answer.text : ""}
+                disabled={done}
+                onChange={(e) => setAnswer({ kind: kind as "fill" | "number", text: e.target.value })}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter" && ready && !done) check();
+                }}
+                aria-label={Q.typeHere}
+                inputMode={kind === "number" ? "text" : undefined}
+                autoCapitalize="off"
+                autoCorrect="off"
+                spellCheck={false}
+                style={{ width: `${blankWidth}ch` }}
+                className={cn(
+                  "mx-1 inline-block h-9 max-w-full rounded-t-lg border-0 border-b-2 bg-muted/50 px-2 text-center align-baseline font-semibold text-primary outline-none transition focus:bg-muted",
+                  done ? (result ? "border-success bg-success-soft text-success" : "border-danger bg-danger-soft text-danger") : "border-foreground/40 focus:border-foreground",
+                )}
+              />
+              {after}
+            </p>
+          ) : (
+            <p className="whitespace-pre-line font-semibold leading-relaxed">{q.q.replace(/___/g, "______")}</p>
+          )}
         </div>
       </div>
 
@@ -148,23 +183,8 @@ function Body({ q, Q, seed, answer, setAnswer, done, initial }: { q: Question; Q
     );
   }
 
-  if (kind === "fill" || kind === "number") {
-    const text = answer && "text" in answer ? answer.text : "";
-    return (
-      <input
-        value={text}
-        disabled={done}
-        onChange={(e) => setAnswer({ kind, text: e.target.value })}
-        placeholder={Q.typeHere}
-        inputMode={kind === "number" ? "text" : undefined}
-        autoCapitalize="off"
-        autoCorrect="off"
-        spellCheck={false}
-        className={cn("h-11 w-full max-w-md rounded-xl border border-border bg-background px-3.5 font-mono text-[15px] outline-none focus:border-foreground", done && "opacity-80")}
-      />
-    );
-  }
-
+  // Typed into the sentence (QuestionCard), so no separate box here.
+  if (kind === "fill" || kind === "number") return null;
   if (kind === "predict") return <Predict q={q as Extract<Question, { kind: "predict" }>} Q={Q} answer={answer} setAnswer={setAnswer} done={done} />;
   if (kind === "order") return <Order q={q as Extract<Question, { kind: "order" }>} Q={Q} seed={seed} setAnswer={setAnswer} done={done} initial={initial?.kind === "order" ? initial.order : null} />;
   return <Match q={q as Extract<Question, { kind: "match" }>} Q={Q} seed={seed} answer={answer} setAnswer={setAnswer} done={done} />;

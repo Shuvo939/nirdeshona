@@ -1,6 +1,6 @@
 "use client";
 
-import { Check, ChevronDown, Lock, Search } from "@/components/icons";
+import { Check, ChevronDown, Flame, Lock, PlayCircle, Search } from "@/components/icons";
 import { QaIcon } from "@/components/ict/course-icons";
 import { usePathname } from "next/navigation";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
@@ -60,7 +60,7 @@ export function CourseNav({ items }: { items: NavItem[] }) {
 }
 
 /** Every chapter and lesson with done ticks and Pro locks, searchable; the current lesson is marked. */
-export function CourseContents({ outline, locale, labels: S, base, nav, title }: { outline: Outline; locale: Locale; labels: IctLabels["shell"]; base: string; nav: NavItem[]; title: string }) {
+export function CourseContents({ outline, locale, labels: S, base, title }: { outline: Outline; locale: Locale; labels: IctLabels["shell"]; base: string; title: string }) {
   const [open, setOpen] = useState(false);
   // Other parts of the player (the phone's bottom bar) open the contents with this event.
   useEffect(() => {
@@ -85,14 +85,7 @@ export function CourseContents({ outline, locale, labels: S, base, nav, title }:
       </button>
       <Overlay open={open} onClose={() => setOpen(false)} side="left" title={title} closeLabel={S.close} className="max-sm:w-full max-sm:max-w-none" bodyClassName="flex flex-col">
         <div className="flex min-h-0 flex-1 flex-col">
-          <div className="nd-scroll-thin flex gap-1.5 overflow-x-auto px-4 pb-3 pt-3 lg:hidden">
-            {nav.map((i) => (
-              <Link key={i.href} href={i.href} onClick={() => setOpen(false)} className="inline-flex h-9 shrink-0 items-center rounded-full border border-border px-3.5 text-sm font-semibold hover:bg-muted">
-                {i.label}
-              </Link>
-            ))}
-          </div>
-          <label className="mx-4 mb-3 mt-1 flex items-center gap-2 rounded-full bg-muted px-3.5 lg:mt-3">
+          <label className="mx-4 mb-3 mt-3 flex items-center gap-2 rounded-full bg-muted px-3.5">
             <Search className="size-4 text-muted-foreground" />
             <input value={q} onChange={(e) => setQ(e.target.value)} placeholder={S.searchLessons} className="h-10 min-w-0 flex-1 bg-transparent text-sm outline-none" />
           </label>
@@ -301,5 +294,40 @@ export function TestsHeaderLink({ href, label, children }: { href: string; label
     >
       {children}
     </Link>
+  );
+}
+
+/**
+ * The learner's day in the header: the streak (days in a row with practice) and today's XP, and on wide
+ * screens a "continue" link to the next lesson they should do. Signed-out learners see nothing here.
+ */
+export function HeaderToday({ locale, base, labels }: { locale: Locale; base: string; labels: { streak: string; xp: string; next: string } }) {
+  const { me } = useIctMe();
+  const path = usePathname();
+  if (!me) return null;
+  const streak = me.streak ?? 0;
+  const next = me.next && me.next.chapter ? me.next : null;
+  const nextHref = next ? `${base}/${next.chapter}/${next.lesson}` : null;
+  const streakText = labels.streak.replace("{n}", formatNumber(streak, locale));
+  return (
+    <div className="flex min-w-0 items-center gap-1.5">
+      <Link
+        href={base}
+        title={`${streakText} · ${labels.xp.replace("{n}", formatNumber(me.xp ?? 0, locale))}`}
+        aria-label={streakText}
+        className={cn("inline-flex h-9 shrink-0 items-center gap-1 rounded-full px-2.5 text-sm font-bold tabular-nums transition", streak > 0 ? "bg-warning-soft text-warning" : "bg-muted text-muted-foreground")}
+      >
+        <Flame className={cn("size-[18px]", streak > 0 ? "text-warning" : "")} />
+        {formatNumber(streak, locale)}
+        <span className="font-semibold max-xl:hidden">· {labels.xp.replace("{n}", formatNumber(me.xp ?? 0, locale))}</span>
+      </Link>
+      {next && nextHref && path !== nextHref && (
+        <Link href={nextHref} className="hidden h-9 min-w-0 max-w-[10rem] items-center gap-1.5 rounded-full border border-border px-3 text-sm font-semibold transition hover:bg-muted xl:inline-flex 2xl:max-w-[18rem]" title={next.title}>
+          <PlayCircle className="size-[18px] shrink-0 text-success" />
+          <span className="shrink-0 text-muted-foreground max-2xl:hidden">{labels.next}</span>
+          <span className="truncate">{next.title}</span>
+        </Link>
+      )}
+    </div>
   );
 }

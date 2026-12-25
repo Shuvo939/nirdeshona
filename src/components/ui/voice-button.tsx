@@ -49,7 +49,7 @@ function findInput(from: HTMLElement | null): HTMLInputElement | HTMLTextAreaEle
  * a plain search form (no `onText`) is sent, so the results come at once. Hidden where the browser
  * has no speech recognition.
  */
-export function VoiceButton({ className, label, onText, submit = true }: { className?: string; label?: string; onText?: (text: string) => void; submit?: boolean }) {
+export function VoiceButton({ className, label, onText, onStart, onError, submit = true }: { className?: string; label?: string; onText?: (text: string) => void; onStart?: () => void; onError?: (code: string) => void; submit?: boolean }) {
   const supported = useSyncExternalStore(noop, () => !!ctor(), () => false);
   const [on, setOn] = useState(false);
   const rec = useRef<Rec | null>(null);
@@ -76,7 +76,11 @@ export function VoiceButton({ className, label, onText, submit = true }: { class
       if (onText) onText(text);
       else if (input) fill(input, text);
     };
-    r.onerror = () => setOn(false);
+    r.onerror = (e) => {
+      setOn(false);
+      // "aborted" is our own stop; anything else is worth telling the learner.
+      if (e.error !== "aborted") onError?.(e.error);
+    };
     r.onend = () => {
       setOn(false);
       if (!text || onText || !submit) return;
@@ -85,11 +89,14 @@ export function VoiceButton({ className, label, onText, submit = true }: { class
       if (form) form.requestSubmit();
     };
     rec.current = r;
+    onStart?.();
+    onError?.("");
     setOn(true);
     try {
       r.start();
     } catch {
       setOn(false);
+      onError?.("start");
     }
   };
 

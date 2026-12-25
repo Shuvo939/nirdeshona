@@ -9,7 +9,6 @@ import type { ReactNode } from "react";
 
 const ink = "fill-foreground";
 const body = "fill-card stroke-foreground";
-const soft = "fill-muted";
 const glass = "fill-primary/15";
 const sw = { strokeWidth: 2.5, strokeLinejoin: "round" as const, strokeLinecap: "round" as const };
 
