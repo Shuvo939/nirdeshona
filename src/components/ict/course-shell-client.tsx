@@ -1,6 +1,7 @@
 "use client";
 
-import { Check, ChevronDown, Lock, MessageCircleQuestion, Search } from "lucide-react";
+import { Check, ChevronDown, Lock, Search } from "lucide-react";
+import { QaIcon } from "@/components/ict/course-icons";
 import { usePathname } from "next/navigation";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 
@@ -19,18 +20,23 @@ type NavItem = { href: string; label: string; exact?: boolean };
 export const CONTENTS_EVENT = "nd:ict-contents";
 
 /** "৪২% সম্পন্ন" under the course name, with a thin bar; nothing until the learner's progress is known. */
-export function CourseProgress({ label }: { label: string }) {
+export function CourseProgress({ label, locale }: { label: string; locale: Locale }) {
   const { me } = useIctMe();
   if (!me) return null;
   const total = me.total;
   const done = me.done;
   const pct = total ? Math.round((done / total) * 100) : 0;
+  const r = 15.5;
+  const c = 2 * Math.PI * r;
+  const text = label.replace("{p}", String(pct));
+  // A small ring with the percentage inside.
   return (
-    <span className="flex shrink-0 items-center gap-1.5">
-      <span className="h-1.5 w-14 overflow-hidden rounded-full bg-muted sm:w-24">
-        <span className="block h-full rounded-full bg-success transition-[width] duration-500" style={{ width: `${pct}%` }} />
-      </span>
-      <span className="whitespace-nowrap text-[11px] font-semibold tabular-nums text-muted-foreground">{label.replace("{p}", String(pct))}</span>
+    <span role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100} aria-label={text} title={text} className="relative grid size-10 shrink-0 place-items-center">
+      <svg viewBox="0 0 36 36" className="absolute inset-0 size-full -rotate-90" aria-hidden>
+        <circle cx="18" cy="18" r={r} fill="none" strokeWidth="3" className="stroke-muted" />
+        <circle cx="18" cy="18" r={r} fill="none" strokeWidth="3" strokeLinecap="round" strokeDasharray={c} strokeDashoffset={c * (1 - pct / 100)} className="stroke-success transition-[stroke-dashoffset] duration-700" />
+      </svg>
+      <span className="text-[10px] font-bold tabular-nums leading-none">{formatNumber(pct, locale)}%</span>
     </span>
   );
 }
@@ -267,7 +273,7 @@ export function QaHeaderButton({ label }: { label: string }) {
   if (!(rest.length === 2 && !TOOL_ROOTS.includes(rest[0]))) return null;
   return (
     <button type="button" onClick={() => openLessonQa()} className="inline-flex h-10 items-center gap-1.5 rounded-full bg-muted px-3 text-sm font-semibold max-sm:hidden">
-      <MessageCircleQuestion className="size-4" /> {label}
+      <QaIcon className="size-4" /> {label}
     </button>
   );
 }

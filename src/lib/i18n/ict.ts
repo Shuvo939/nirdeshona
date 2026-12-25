@@ -53,6 +53,10 @@ export const ictBn = {
   next: "পরের পাঠ",
   prev: "আগের পাঠ",
   backToChapter: "অধ্যায়ে ফিরে যাও",
+  prevShort: "আগের",
+  nextShort: "পরের",
+  chapterShort: "অধ্যায়",
+  assessShort: "যাচাই",
   loginToSave: "অগ্রগতি সংরক্ষণ করতে লগইন করো",
   login: "লগইন",
   ide: {
@@ -382,6 +386,10 @@ export const ictEn: typeof ictBn = {
   next: "Next lesson",
   prev: "Previous lesson",
   backToChapter: "Back to chapter",
+  prevShort: "Prev",
+  nextShort: "Next",
+  chapterShort: "Chapter",
+  assessShort: "Check",
   loginToSave: "Sign in to save your progress",
   login: "Sign in",
   ide: {
