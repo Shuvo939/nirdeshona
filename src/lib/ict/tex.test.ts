@@ -14,6 +14,8 @@ describe("course maths", () => {
     expect(mathMd("S = A ⊕ B ⊕ Cᵢₙ")).toBe("$S = A \\oplus B \\oplus C_{\\text{in}}$");
     expect(mathMd("১ nm = ১০⁻⁹ মিটার")).toBe("১ nm = $\\text{১০}^{-9}$ মিটার");
     expect(mathMd("n(n−1)/2")).toBe("$n(n - 1) / 2$");
+    expect(mathMd("**0 − 1** করতে")).toBe("**$0 - 1$** করতে");
+    expect(mathMd("→ 0; 0 − 1 → ধার")).toBe("→ 0; $0 - 1$ → ধার");
     expect(mathMd("√n পর্যন্ত")).toBe("$\\sqrt{n}$ পর্যন্ত");
   });
   it("leaves words, code, ranges and characters alone", () => {

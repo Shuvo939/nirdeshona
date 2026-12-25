@@ -186,7 +186,9 @@ function isMaths(s: string, start: number, h: Hit): boolean {
   if (h.strong) return true;
   if (!h.ops) return false;
   // Weak signs (= + −) alone: maths, unless the line is code.
-  const around = `${s.slice(0, start).trimEnd().slice(-1)}${s.slice(h.end).trimStart().slice(0, 1)}`;
+  const before = s.slice(0, start).replace(/(\*\*|;)?\s*$/, "").slice(-1);
+  const after = s.slice(h.end).replace(/^\s*(\*\*)?/, "").slice(0, 1);
+  const around = before + after;
   return !/[;{}<>*%"&|\\]/.test(around) && !/\b(int|char|float|double|for|if|while|printf)\b/.test(s);
 }
 

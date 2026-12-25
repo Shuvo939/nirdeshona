@@ -1261,3 +1261,6 @@ body:has([data-feed^="community-"]) [data-header-subnav] { display: none; }
 }
 .course-ui .ict-lesson :is(.bg-card.shadow-soft, .shadow-soft.border-border).hover\:shadow-hover:hover,
 .ict-lesson .hover\:shadow-hover:hover { box-shadow: none; }
+
+/* Bangla inside a formula: the site's own font at the size of the text around it (KaTeX has no Bangla letters). */
+.katex .brahmic_fallback { font-family: var(--font-sans); font-size: 0.82em; }
