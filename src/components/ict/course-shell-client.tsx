@@ -81,7 +81,7 @@ export function CourseContents({ outline, locale, labels: S, base, nav, title }:
   return (
     <>
       <button type="button" onClick={() => setOpen(true)} className="grid size-10 shrink-0 place-items-center rounded-full text-muted-foreground transition hover:bg-muted hover:text-foreground" aria-haspopup="dialog" aria-label={S.contents} title={S.contents}>
-        <ContentsIcon className="size-6" />
+        <ContentsIcon className="size-[26px]" />
       </button>
       <Overlay open={open} onClose={() => setOpen(false)} side="left" title={title} closeLabel={S.close} className="max-sm:w-full max-sm:max-w-none" bodyClassName="flex flex-col">
         <div className="flex min-h-0 flex-1 flex-col">
