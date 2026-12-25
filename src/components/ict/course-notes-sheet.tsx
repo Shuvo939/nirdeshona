@@ -1,12 +1,14 @@
 "use client";
 
-import { ArrowUpRight, Loader2, NotebookPen, Pin } from "@/components/icons";
+import { ArrowUpRight, Loader2, NotebookPen, PictureInPicture2, Pin } from "@/components/icons";
 import { useCallback, useEffect, useRef, useState } from "react";
 
 import { myCourseNotes } from "@/app/actions/courses";
 import { NOTES_CHANGED } from "@/components/course/notes";
 import Link from "@/components/ui/link";
 import { Overlay } from "@/components/ui/sheet";
+
+import { pinBubble } from "./bubbles";
 import { ictLessonPath } from "@/lib/ict/course-rows";
 import { formatDate, formatNumber, type Locale } from "@/lib/i18n/config";
 import type { IctLabels } from "@/lib/i18n/ict";
@@ -83,6 +85,9 @@ export function CourseNotesSheet({ locale, S, allHref }: { locale: Locale; S: Ic
         <span className="flex items-center gap-2">
           <NotebookPen className="size-4" /> {S.courseNotes}
           {notes && notes.length > 0 && <span className="rounded-full bg-muted px-2 py-0.5 text-xs font-semibold">{S.notesCount.replace("{n}", formatNumber(notes.length, locale))}</span>}
+          <button type="button" onClick={() => (pinBubble("notes"), setOpen(false))} aria-label={S.bubble} title={S.bubble} className="ml-auto grid size-9 shrink-0 place-items-center rounded-full text-muted-foreground hover:bg-muted hover:text-foreground">
+            <PictureInPicture2 className="size-5" />
+          </button>
         </span>
       }
       closeLabel={S.close}

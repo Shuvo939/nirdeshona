@@ -368,3 +368,9 @@ export const ThumbsDown = i(
     FLIP_Y,
   ),
 );
+/** Keep a panel floating as a bubble: a window with a small round bubble at its corner. */
+export const PictureInPicture2 = i("nd-bubble", [
+  ["path", { d: "M20.5 11V7a2.5 2.5 0 0 0-2.5-2.5H6A2.5 2.5 0 0 0 3.5 7v10A2.5 2.5 0 0 0 6 19.5h4.5", key: "a" }],
+  ["circle", { cx: 17, cy: 16.5, r: 4, ...T, key: "t" }],
+  ["circle", { cx: 17, cy: 16.5, r: 4, key: "b" }],
+]);

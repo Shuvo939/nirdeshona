@@ -4,8 +4,10 @@ import { useIctMe } from "@/components/ict/me";
 import { ProWall } from "@/components/ict/pro-gate";
 import type { Locale } from "@/lib/i18n/config";
 
-import { ArrowUp, Check, ChevronDown, GraduationCap, Loader2, Paperclip, X } from "@/components/icons";
+import { ArrowUp, Check, ChevronDown, GraduationCap, Loader2, Paperclip, PictureInPicture2, X } from "@/components/icons";
 import { useEffect, useRef, useState } from "react";
+
+import { pinBubble } from "./bubbles";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 
@@ -39,12 +41,16 @@ export function TutorButton({ label, lesson, className }: { label: string; lesso
 /** The HSC ICT tutor: a side panel on computers, a full sheet on phones. Mounted once by the course layout. */
 export function TutorPanel({ locale, L, lesson: pageLesson }: { locale: string; L: IctLabels; lesson?: string }) {
   const T = L.tutorPanel;
+  const bubbleLabel = L.shell.bubble;
+  // Voice typing adds to what was already written when the mic was tapped (not to each partial result).
+  const voiceBase = useRef("");
   const { user } = useAccount();
   const { toolLocked } = useIctMe();
   const locked = toolLocked("tutor");
   const [open, setOpen] = useState(false);
   const [mode, setMode] = useState<TutorMode>("explain");
   const [modeMenu, setModeMenu] = useState(false);
+  const [voiceErr, setVoiceErr] = useState<string | null>(null);
   const [q, setQ] = useState("");
   const [ctx, setCtx] = useState<Ask | null>(null);
   const [picked, setLesson] = useState<string | undefined>(undefined);
@@ -93,7 +99,15 @@ export function TutorPanel({ locale, L, lesson: pageLesson }: { locale: string; 
 
   return (
     <>
-      <Overlay open={open} onClose={() => setOpen(false)} side="right" title={T.title} closeLabel="×" className="max-sm:w-full max-sm:max-w-none" bodyClassName="flex flex-col">
+      <Overlay open={open} onClose={() => setOpen(false)} side="right" title={
+          <span className="flex items-center gap-2">
+            {T.title}
+            <button type="button" onClick={() => (pinBubble("tutor"), setOpen(false))} aria-label={bubbleLabel} title={bubbleLabel} className="ml-auto grid size-9 shrink-0 place-items-center rounded-full text-muted-foreground hover:bg-muted hover:text-foreground">
+              <PictureInPicture2 className="size-5" />
+            </button>
+          </span>
+        }
+        closeLabel="×" className="max-sm:w-full max-sm:max-w-none" bodyClassName="flex flex-col">
         <div className="flex min-h-0 flex-1 flex-col">
           <div ref={scroller} className="nd-scroll-thin min-h-0 flex-1 overflow-y-auto px-4 pt-4">
             {locked ? (
@@ -177,12 +191,17 @@ export function TutorPanel({ locale, L, lesson: pageLesson }: { locale: string; 
                       </ul>
                     )}
                   </div>
-                  <VoiceButton className="ml-auto size-10 shrink-0 rounded-full bg-muted" onText={(t) => setQ((x) => (x ? `${x} ${t}` : t))} />
+                  <VoiceButton className="ml-auto size-10 shrink-0 rounded-full bg-muted" label={T.voice} onStart={() => (voiceBase.current = q.trim())} onText={(t) => setQ(voiceBase.current ? `${voiceBase.current} ${t}` : t)} onError={(code) => setVoiceErr(code || null)} />
                   <button type="button" onClick={send} disabled={busy || !q.trim()} aria-label={T.send} className="grid size-10 shrink-0 place-items-center rounded-full bg-foreground text-background transition active:scale-95 disabled:opacity-35">
                     <ArrowUp className="size-5" />
                   </button>
                 </div>
               </div>
+              {voiceErr && (
+                <p role="status" className="mt-2 rounded-xl bg-danger-soft px-3 py-2 text-center text-xs">
+                  {voiceErr === "not-allowed" || voiceErr === "service-not-allowed" ? T.voiceDenied : voiceErr === "no-speech" ? T.voiceNoSpeech : T.voiceFailed}
+                </p>
+              )}
               <p className="mt-2 text-center text-[11px] leading-snug text-muted-foreground">
                 {T.disclaimer}
                 {left !== null && ` · ${T.remaining.replace("{n}", String(left))}`}
