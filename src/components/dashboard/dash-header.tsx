@@ -56,8 +56,7 @@ export async function DashHeader({ locale }: { locale: Locale }) {
             <CreateMenu label={t.social.create} items={createItems(locale)} membersOnly />
             <SearchButton label={t.ui.search} />
             <ThemeMenu className="hidden lg:block" labels={{ theme: t.ui.theme, light: t.ui.light, dark: t.ui.dark, system: t.ui.system }} />
-            <HeaderAccount locale={locale} labels={accountLabels} />
-            <DashboardMobileBar base={base} lang={locale} labels={{ ...D.nav, customize: t.custom.title }} groups={D.groups} allLabel={S.allPages} />
+            <HeaderAccount locale={locale} labels={accountLabels} beforeAvatar={<DashboardMobileBar base={base} lang={locale} labels={{ ...D.nav, customize: t.custom.title }} groups={D.groups} allLabel={S.allPages} />} />
           </div>
         </div>
       </header>

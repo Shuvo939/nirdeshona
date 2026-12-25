@@ -72,8 +72,7 @@ export async function HelpHeader({ locale }: { locale: Locale }) {
             <DocsSearch locale={locale} labels={helpSearchLabels(locale)} popular={popular} source="help" />
           </div>
           <div className="flex shrink-0 items-center gap-1 sm:gap-1.5">
-            <HeaderAccount locale={locale} labels={accountLabels} />
-            <HelpMobileMenu locale={locale} topics={topics} labels={helpMenuLabels(locale)} />
+            <HeaderAccount locale={locale} labels={accountLabels} beforeAvatar={<HelpMobileMenu locale={locale} topics={topics} labels={helpMenuLabels(locale)} />} />
           </div>
         </div>
       </header>
