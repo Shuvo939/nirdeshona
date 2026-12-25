@@ -1265,5 +1265,8 @@ body:has([data-feed^="community-"]) [data-header-subnav] { display: none; }
 /* Dark boxes in a lesson (formula, task): bold words follow the box's light text. */
 .ict-blocks .bg-foreground .prose-nd strong { color: inherit; }
 
+/* A formula in a table cell stays on one line; the table scrolls sideways instead. */
+.prose-nd :is(td, th) .katex { white-space: nowrap; }
+
 /* Bangla inside a formula: the site's own font at the size of the text around it (KaTeX has no Bangla letters). */
 .katex .brahmic_fallback { font-family: var(--font-sans); font-size: 0.82em; }
