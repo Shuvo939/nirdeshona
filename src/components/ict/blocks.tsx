@@ -180,15 +180,25 @@ export function Blocks({ blocks, locale, L, lesson }: { blocks: Block[]; locale:
             return (
               <figure key={i} className="not-prose rounded-3xl bg-card p-4 shadow-soft sm:p-5">
                 {b.title && <figcaption className="mb-3 font-bold">{b.title}</figcaption>}
-                <ol className="flex flex-col items-stretch gap-2 md:flex-row md:items-stretch">
+                {/* Phones: a compact vertical timeline; computers: connected cards in a row. */}
+                <ol className="relative ml-1 flex flex-col gap-3 border-l-2 border-dashed border-border pl-5 md:hidden">
                   {b.steps.map((st, k) => (
-                    <li key={k} className="flex flex-col items-center gap-2 md:flex-1 md:flex-row">
-                      <div className="w-full flex-1 rounded-2xl border border-border bg-background p-3 text-center">
+                    <li key={k} className="relative">
+                      <span className="absolute -left-[2.05rem] top-0 grid size-7 place-items-center rounded-full bg-foreground text-xs font-bold text-background ring-4 ring-card">{k + 1}</span>
+                      <p className="text-[15px] font-bold leading-snug">{st.title}</p>
+                      {st.md && <p className="text-sm leading-snug text-muted-foreground">{st.md}</p>}
+                    </li>
+                  ))}
+                </ol>
+                <ol className="hidden items-stretch gap-2 md:flex">
+                  {b.steps.map((st, k) => (
+                    <li key={k} className="flex flex-1 items-center gap-2">
+                      <div className="h-full w-full flex-1 rounded-2xl border border-border bg-background p-3 text-center">
                         <span className="mx-auto mb-1 grid size-7 place-items-center rounded-full bg-foreground text-xs font-bold text-background">{k + 1}</span>
                         <p className="text-sm font-bold leading-snug">{st.title}</p>
                         {st.md && <p className="mt-1 text-xs leading-relaxed text-muted-foreground">{st.md}</p>}
                       </div>
-                      {k < b.steps.length - 1 && <ArrowRight className="size-5 shrink-0 rotate-90 text-muted-foreground md:rotate-0" aria-hidden />}
+                      {k < b.steps.length - 1 && <ArrowRight className="size-5 shrink-0 text-muted-foreground" aria-hidden />}
                     </li>
                   ))}
                 </ol>

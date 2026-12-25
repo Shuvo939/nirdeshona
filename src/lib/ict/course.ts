@@ -53,7 +53,7 @@ export function publicCourse(c: IctCourse | null) {
     if (l.preview) preview.push(k);
     if (!lessonOpen(c.access, l, "free")) pro.push(k);
   }
-  return { slug: c.slug, access: c.access, proTools: c.access === "mixed" ? c.proTools : c.access === "pro" ? ["labs", "challenges", "playground", "tests", "tutor"] : [], proLessons: pro, previewLessons: preview, priceBdt: c.priceBdt, compareBdt: c.compareBdt };
+  return { id: c.id, slug: c.slug, access: c.access, proTools: c.access === "mixed" ? c.proTools : c.access === "pro" ? ["labs", "challenges", "playground", "tests", "tutor"] : [], proLessons: pro, previewLessons: preview, priceBdt: c.priceBdt, compareBdt: c.compareBdt };
 }
 
 export async function ictTier(userId: string | null | undefined, c: IctCourse | null): Promise<Tier> {
