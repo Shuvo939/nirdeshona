@@ -554,7 +554,15 @@ html[lang="en"] :is(h1, h2, h3, .font-display) {
 .prose-nd ul[data-type="taskList"] li > div { flex: 1; }
 
 /* HSC ICT lessons (components/ict/blocks): key words read like a highlighter on a textbook page. */
-.ict-blocks .prose-nd strong { background: linear-gradient(transparent 60%, color-mix(in srgb, var(--warning) 30%, transparent) 0); border-radius: 2px; padding: 0 0.1em; }
+/* Key words: a little heavier, with a thin line under the text (not a block behind it) — easy on the eyes in long reading. */
+.ict-blocks .prose-nd strong {
+  font-weight: 600;
+  text-decoration-line: underline;
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 0.42em;
+  text-decoration-skip-ink: none;
+  text-decoration-color: color-mix(in srgb, var(--warning) 55%, transparent);
+}
 .ict-blocks .prose-nd em { color: var(--primary); }
 .ict-blocks .prose-nd h2, .ict-blocks .prose-nd h3 { border-left: 4px solid var(--accent); padding-left: 0.7rem; line-height: 1.4; }
 .ict-blocks .prose-nd ul > li::marker { color: var(--accent); font-size: 1.1em; }
