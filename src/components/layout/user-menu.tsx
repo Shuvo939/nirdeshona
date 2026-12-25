@@ -5,8 +5,10 @@ import Link from "@/components/ui/link";
 import { useEffect, useRef, useState } from "react";
 
 import type { Me } from "@/components/account/account-provider";
-import { LangPills } from "@/components/layout/lang-switch";
-import { ThemeSegmented, type ThemeLabels } from "@/components/theme/theme";
+import { ThemeMenu, type ThemeLabels } from "@/components/theme/theme";
+import { LangSwitch } from "@/components/layout/lang-switch";
+
+const toggleBtn = "grid size-11 place-items-center rounded-2xl border border-border bg-card text-foreground/85 transition hover:bg-muted hover:text-foreground";
 import { Overlay } from "@/components/ui/sheet";
 import { UserAvatar } from "@/components/ui/user-avatar";
 import { authClient } from "@/lib/auth/client";
@@ -258,16 +260,11 @@ export function UserMenu({ user, locale, labels }: { user: Me; locale: string; l
                     <ChevronRight className="size-4 text-muted-foreground/40" />
                   </Link>
                 ))}
-                {current.id === "more" && (
-                  <div className="mt-2">
-                    <ThemeSegmented labels={labels.theme} />
-                  </div>
-                )}
               </div>
             </div>
           </div>
 
-          {/* Log out on the left, the language pills (as in the site menu) on the right, one row. */}
+          {/* Log out on the left; language and theme as two icon buttons on the right (as in the footer), always in view. */}
           <div className="flex shrink-0 items-center justify-between gap-2 border-t border-border p-2">
             <button
               type="button"
@@ -280,7 +277,10 @@ export function UserMenu({ user, locale, labels }: { user: Me; locale: string; l
             >
               <LogOut className="size-[18px]" /> {labels.logout}
             </button>
-            <LangPills locale={locale} label={labels.language} className="rounded-full border-0 bg-muted p-1 [&>a]:rounded-full [&>a]:px-3 [&>a]:py-1.5 [&>a]:text-[13px] [&>svg]:mx-1.5" />
+            <div className="flex items-center gap-2">
+              <LangSwitch locale={locale} label={labels.language} up end buttonClassName={toggleBtn} />
+              <ThemeMenu labels={labels.theme} up end buttonClassName={toggleBtn} />
+            </div>
           </div>
         </div>
       )}
