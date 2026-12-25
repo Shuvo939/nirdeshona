@@ -15,9 +15,9 @@ import { useIctMe } from "./me";
 
 export const QA_EVENT = "nd:ict-qa";
 
-/** Scroll to the lesson's Q&A (no #hash in the address) and open its tab. */
-export function openLessonQa() {
-  window.dispatchEvent(new Event(QA_EVENT));
+/** Scroll to the lesson's Q&A (no #hash in the address) and open its tab (or the notes tab). */
+export function openLessonQa(tab: "qa" | "notes" = "qa") {
+  window.dispatchEvent(new CustomEvent(QA_EVENT, { detail: { tab } }));
   document.getElementById("lesson-qa")?.scrollIntoView({ behavior: "smooth", block: "start" });
 }
 
@@ -36,7 +36,7 @@ export function LessonExtras({ lessonId, courseId, self, locale, labels, communi
   }, [tab, enrolled, mine, lessonId]);
   // The Q&A buttons in the player's bars open this tab.
   useEffect(() => {
-    const on = () => setTab("qa");
+    const on = (e: Event) => setTab((e as CustomEvent<{ tab?: "qa" | "notes" }>).detail?.tab === "notes" ? "notes" : "qa");
     window.addEventListener(QA_EVENT, on);
     return () => window.removeEventListener(QA_EVENT, on);
   }, []);

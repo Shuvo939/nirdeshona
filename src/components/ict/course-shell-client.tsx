@@ -192,7 +192,8 @@ export function CourseTabBar({ items, icons, more }: { items: NavItem[]; icons: 
 }
 
 export const MORE_EVENT = "nd:ict-more";
-export type MoreItem = { href?: string; event?: "contents" | "tutor"; label: string; icon: ReactNode; need?: "serial" };
+/** `notes` opens the lesson's own notes tab on a lesson page, else this course's notes (`href`). `exact` marks the item active only on that very page. */
+export type MoreItem = { href?: string; event?: "contents" | "tutor" | "notes"; label: string; icon: ReactNode; need?: "serial"; exact?: boolean };
 
 /** Every tool of the course in one sheet (phones' "more", the header's tools button). */
 export function CourseMore({ items, title, close, base }: { items: MoreItem[]; title: string; close: string; base: string }) {
@@ -203,6 +204,7 @@ export function CourseMore({ items, title, close, base }: { items: MoreItem[]; t
     window.addEventListener(MORE_EVENT, on);
     return () => window.removeEventListener(MORE_EVENT, on);
   }, []);
+  const path = usePathname();
   const resolve = (h: string) => h.replace("{course}", course?.slug ?? "hsc-ict").replace("{courseId}", course?.id ?? "").replace("{serial}", me?.serial ?? "");
   return (
     <Overlay open={open} onClose={() => setOpen(false)} side="bottom" title={title} closeLabel={close}>
@@ -210,17 +212,21 @@ export function CourseMore({ items, title, close, base }: { items: MoreItem[]; t
         {items
           .filter((i) => i.need !== "serial" || me?.serial)
           .map((i) => {
+            const to = i.href ? resolve(i.href.startsWith("/") ? i.href : `${base}/${i.href}`) : "";
+            const page = to.split(/[?#]/)[0];
+            const on = !!i.href && !i.event && (i.exact ? path === page : path === page || path.startsWith(`${page}/`));
             const body = (
               <>
-                <span className="grid size-11 place-items-center rounded-2xl bg-muted">{i.icon}</span>
-                <span className="text-center text-xs font-semibold leading-tight">{i.label}</span>
+                <span className={cn("grid size-11 place-items-center rounded-2xl transition", on ? "bg-foreground text-background" : "bg-muted")}>{i.icon}</span>
+                <span className={cn("text-center text-xs leading-tight", on ? "font-bold text-foreground" : "font-semibold")}>{i.label}</span>
               </>
             );
-            const cls = "flex h-full flex-col items-center gap-1.5 rounded-2xl p-2.5 transition hover:bg-muted/60 active:scale-95";
+            const cls = cn("flex h-full flex-col items-center gap-1.5 rounded-2xl p-2.5 transition hover:bg-muted/60 active:scale-95", on && "bg-muted/70");
+            const onLesson = i.event === "notes" && typeof document !== "undefined" && !!document.getElementById("lesson-qa");
             return (
               <li key={i.label}>
-                {i.href ? (
-                  <Link href={resolve(i.href.startsWith("/") ? i.href : `${base}/${i.href}`)} onClick={() => setOpen(false)} className={cls}>
+                {i.href && !onLesson ? (
+                  <Link href={to} aria-current={on ? "page" : undefined} onClick={() => setOpen(false)} className={cls}>
                     {body}
                   </Link>
                 ) : (
@@ -231,6 +237,7 @@ export function CourseMore({ items, title, close, base }: { items: MoreItem[]; t
                       setOpen(false);
                       if (i.event === "contents") window.dispatchEvent(new Event(CONTENTS_EVENT));
                       if (i.event === "tutor") window.dispatchEvent(new CustomEvent("nd:ict-tutor", { detail: {} }));
+                      if (i.event === "notes") openLessonQa("notes");
                     }}
                   >
                     {body}
@@ -259,7 +266,7 @@ export function QaHeaderButton({ label }: { label: string }) {
   const rest = path.replace(/^\/(bn|en)\/ict\/?/, "").split("/").filter(Boolean);
   if (!(rest.length === 2 && !TOOL_ROOTS.includes(rest[0]))) return null;
   return (
-    <button type="button" onClick={openLessonQa} className="inline-flex h-10 items-center gap-1.5 rounded-full bg-muted px-3 text-sm font-semibold max-sm:hidden">
+    <button type="button" onClick={() => openLessonQa()} className="inline-flex h-10 items-center gap-1.5 rounded-full bg-muted px-3 text-sm font-semibold max-sm:hidden">
       <MessageCircleQuestion className="size-4" /> {label}
     </button>
   );

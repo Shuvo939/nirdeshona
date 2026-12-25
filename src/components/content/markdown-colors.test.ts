@@ -2,7 +2,7 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 
-import { Markdown } from "./markdown";
+import { codeFence, Markdown } from "./markdown";
 
 const html = (md: string) => renderToStaticMarkup(createElement(Markdown, null, md));
 
@@ -18,5 +18,14 @@ describe("public Markdown colours", () => {
     const out = html("[x](color:neon) [y](javascript:alert(1))");
     expect(out).not.toContain("javascript:");
     expect(out).not.toContain("nd-c-");
+  });
+});
+
+describe("codeFence", () => {
+  it("reads language and run", () => {
+    expect(codeFence("language-c", "run")).toEqual({ lang: "c", run: true });
+    expect(codeFence("language-python-run", null)).toEqual({ lang: "python", run: true });
+    expect(codeFence("language-js", undefined)).toEqual({ lang: "js", run: false });
+    expect(codeFence(undefined, "running")).toEqual({ lang: undefined, run: false });
   });
 });
