@@ -1,4 +1,4 @@
-import { AlertTriangle, ChevronDown, Info, Lightbulb } from "lucide-react";
+import { AlertTriangle, ArrowRight, BookOpenCheck, Brain, ChevronDown, Info, Lightbulb, ListChecks, Sigma } from "lucide-react";
 
 import { Markdown } from "@/components/content/markdown";
 import type { IctLabels } from "@/lib/i18n/ict";
@@ -6,6 +6,8 @@ import type { Locale } from "@/lib/i18n/config";
 import type { Block } from "@/lib/ict/types";
 import { cn } from "@/lib/utils";
 
+import { InlineQuestion, LessonTabs, Reveal } from "./blocks-client";
+import { Figure } from "./figures";
 import { Lab, LessonCode } from "./lab";
 
 const CALLOUT = {
@@ -17,6 +19,8 @@ const CALLOUT = {
 /** A lesson's blocks: text, callouts, tables, worked steps, and the labs and runnable code inside it. */
 export function Blocks({ blocks, locale, L, lesson }: { blocks: Block[]; locale: Locale; L: IctLabels; lesson: string }) {
   let codeN = 0;
+  const Q = L.qs;
+  const md = (text: string, cls = "") => <Markdown className={cn("prose-nd max-w-none text-[15px] [&>*:first-child]:mt-0 [&>*:last-child]:mb-0", cls)}>{text}</Markdown>;
   return (
     <div className="flex flex-col gap-5">
       {blocks.map((b, i) => {
@@ -112,6 +116,149 @@ export function Blocks({ blocks, locale, L, lesson }: { blocks: Block[]; locale:
                 </ol>
               </div>
             );
+          case "def":
+            return (
+              <div key={i} className="not-prose relative overflow-hidden rounded-3xl bg-card p-4 shadow-soft sm:p-5">
+                <span className="absolute inset-y-0 left-0 w-1 bg-foreground" aria-hidden />
+                <p className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wide text-muted-foreground">
+                  <BookOpenCheck className="size-3.5" /> {Q.definition}
+                </p>
+                <p className="mt-1 font-display text-xl font-bold leading-tight">
+                  {b.term}
+                  {b.en && <span className="ml-2 text-sm font-semibold text-muted-foreground">({b.en})</span>}
+                </p>
+                <div className="mt-2">{md(b.md)}</div>
+              </div>
+            );
+          case "keys":
+            return (
+              <div key={i} className="not-prose rounded-3xl bg-card p-4 shadow-soft sm:p-5">
+                <p className="flex items-center gap-2 font-bold">
+                  <ListChecks className="size-5" /> {b.title ?? Q.keyPoints}
+                </p>
+                <ul className="mt-3 grid gap-2 sm:grid-cols-2">
+                  {b.items.map((x, k) => (
+                    <li key={k} className="flex gap-2.5 rounded-2xl bg-muted/50 px-3 py-2.5 text-[15px] leading-snug">
+                      <span className="mt-0.5 grid size-5 shrink-0 place-items-center rounded-full bg-success text-[11px] font-bold text-white">✓</span>
+                      <span>{x}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            );
+          case "formula":
+            return (
+              <div key={i} className="not-prose rounded-3xl bg-foreground p-5 text-background sm:p-6">
+                <p className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wide opacity-70">
+                  <Sigma className="size-4" /> {b.title}
+                </p>
+                <p className="mt-2 overflow-x-auto whitespace-nowrap font-mono text-xl font-semibold tracking-tight sm:text-2xl">{b.expr}</p>
+                {b.parts && (
+                  <dl className="mt-3 grid gap-x-4 gap-y-1 text-sm sm:grid-cols-2">
+                    {b.parts.map(([k, v]) => (
+                      <div key={k} className="flex gap-2">
+                        <dt className="font-mono font-bold">{k}</dt>
+                        <dd className="opacity-80">= {v}</dd>
+                      </div>
+                    ))}
+                  </dl>
+                )}
+                {b.md && <div className="mt-3 [&_*]:text-background">{md(b.md, "opacity-90")}</div>}
+              </div>
+            );
+          case "flow":
+            return (
+              <figure key={i} className="not-prose rounded-3xl bg-card p-4 shadow-soft sm:p-5">
+                {b.title && <figcaption className="mb-3 font-bold">{b.title}</figcaption>}
+                <ol className="flex flex-col items-stretch gap-2 md:flex-row md:items-stretch">
+                  {b.steps.map((st, k) => (
+                    <li key={k} className="flex flex-col items-center gap-2 md:flex-1 md:flex-row">
+                      <div className="w-full flex-1 rounded-2xl border border-border bg-background p-3 text-center">
+                        <span className="mx-auto mb-1 grid size-7 place-items-center rounded-full bg-foreground text-xs font-bold text-background">{k + 1}</span>
+                        <p className="text-sm font-bold leading-snug">{st.title}</p>
+                        {st.md && <p className="mt-1 text-xs leading-relaxed text-muted-foreground">{st.md}</p>}
+                      </div>
+                      {k < b.steps.length - 1 && <ArrowRight className="size-5 shrink-0 rotate-90 text-muted-foreground md:rotate-0" aria-hidden />}
+                    </li>
+                  ))}
+                </ol>
+              </figure>
+            );
+          case "tabs":
+            return <LessonTabs key={i} titles={b.tabs.map((x) => x.title)} panels={b.tabs.map((x) => md(x.md))} />;
+          case "reveal":
+            return <Reveal key={i} q={b.q} answer={md(b.a)} Q={Q} />;
+          case "cards":
+            return (
+              <div key={i} className="not-prose">
+                {b.title && <p className="mb-2 px-1 font-bold">{b.title}</p>}
+                <div className="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
+                  {b.items.map((c, k) => (
+                    <div key={k} className="flex flex-col rounded-2xl bg-card p-4 shadow-soft">
+                      {c.tag && <span className="mb-2 self-start rounded-full bg-muted px-2 py-0.5 text-[11px] font-bold">{c.tag}</span>}
+                      <p className="font-bold leading-snug">{c.title}</p>
+                      <div className="mt-1 text-muted-foreground">{md(c.md, "text-sm")}</div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            );
+          case "example":
+            return (
+              <div key={i} className="not-prose overflow-hidden rounded-3xl bg-card shadow-soft">
+                <p className="border-b border-border bg-muted/40 px-4 py-3 font-bold sm:px-5">{b.title}</p>
+                <div className="grid gap-4 p-4 sm:p-5">
+                  <div>
+                    <p className="text-[11px] font-bold uppercase tracking-wide text-muted-foreground">{Q.given}</p>
+                    <p className="mt-1 font-mono text-[15px]">{b.given}</p>
+                  </div>
+                  <div>
+                    <p className="text-[11px] font-bold uppercase tracking-wide text-muted-foreground">{Q.solution}</p>
+                    <ol className="mt-1.5 flex flex-col gap-1.5">
+                      {b.steps.map((st, k) => (
+                        <li key={k} className="flex gap-2.5">
+                          <span className="mt-0.5 grid size-5 shrink-0 place-items-center rounded-full bg-muted text-[11px] font-bold">{k + 1}</span>
+                          <span className="min-w-0 break-words font-mono text-sm leading-relaxed">{st}</span>
+                        </li>
+                      ))}
+                    </ol>
+                  </div>
+                  <p className="rounded-2xl bg-success-soft px-3.5 py-2.5">
+                    <span className="text-[11px] font-bold uppercase tracking-wide text-success">{Q.answer}</span>
+                    <span className="mt-0.5 block font-mono text-base font-bold">{b.answer}</span>
+                  </p>
+                </div>
+              </div>
+            );
+          case "timeline":
+            return (
+              <figure key={i} className="not-prose rounded-3xl bg-card p-4 shadow-soft sm:p-5">
+                {b.title && <figcaption className="mb-3 font-bold">{b.title}</figcaption>}
+                <ol className="relative ml-2 border-l-2 border-border">
+                  {b.items.map((x, k) => (
+                    <li key={k} className="relative pb-4 pl-5 last:pb-0">
+                      <span className="absolute -left-[7px] top-1 size-3 rounded-full border-2 border-background bg-foreground" aria-hidden />
+                      <p className="text-xs font-bold tabular-nums text-muted-foreground">{x.when}</p>
+                      <p className="text-[15px] leading-snug">{x.what}</p>
+                    </li>
+                  ))}
+                </ol>
+              </figure>
+            );
+          case "memory":
+            return (
+              <aside key={i} className="not-prose flex gap-3 rounded-3xl bg-accent-soft/60 p-4 sm:p-5">
+                <Brain className="mt-0.5 size-5 shrink-0" />
+                <div>
+                  <p className="text-[11px] font-bold uppercase tracking-wide opacity-70">{Q.remember}</p>
+                  {md(b.md)}
+                </div>
+              </aside>
+            );
+          case "q":
+            return <InlineQuestion key={i} q={b.q} seed={`${lesson}:in:${i}`} Q={Q} />;
+          case "figure":
+            return <Figure key={i} id={b.fig} caption={b.caption} props={b.props} />;
           case "lab":
             return (
               <figure key={i} className="not-prose flex flex-col gap-2">

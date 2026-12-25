@@ -1,96 +1,85 @@
 "use client";
 
-import { Check, CheckCircle2, Circle, LogIn, RotateCcw, X } from "lucide-react";
-import { useState } from "react";
+import { CheckCircle2, Circle, LogIn, RotateCcw } from "lucide-react";
+import { useEffect, useState } from "react";
 
 import Link from "@/components/ui/link";
 import type { IctLabels } from "@/lib/i18n/ict";
-import type { Check as CheckQ } from "@/lib/ict/types";
+import type { Question } from "@/lib/ict/questions";
 import { cn } from "@/lib/utils";
 
 import { useIctMe } from "./me";
+import { QuestionCard } from "./question";
 
-const LETTERS = ["ক", "খ", "গ", "ঘ"];
-
-/** The lesson's knowledge check: answers are explained at once, the score is saved for signed-in students. */
-export function KnowledgeCheck({ checks, lesson, L, locale }: { checks: CheckQ[]; lesson?: string; L: IctLabels; locale: string }) {
+/**
+ * The lesson's knowledge check: every kind of question, each checked at once with its explanation;
+ * the first try of each counts for the score, saved for signed-in students (60 % marks the lesson done).
+ */
+export function KnowledgeCheck({ checks, lesson, L, locale }: { checks: Question[]; lesson?: string; L: IctLabels; locale: string }) {
   const { me, record } = useIctMe();
-  const [picked, setPicked] = useState<(number | null)[]>(() => checks.map(() => null));
+  const [results, setResults] = useState<(boolean | null)[]>(() => checks.map(() => null));
   const [sent, setSent] = useState(false);
-  const answered = picked.every((p) => p !== null);
-  const score = picked.filter((p, i) => p === checks[i].a).length;
+  const [round, setRound] = useState(0);
+  const answered = results.filter((r) => r !== null).length;
+  const score = results.filter((r) => r === true).length;
+  const all = answered === checks.length;
   const saved = lesson ? me?.lessons[lesson] : undefined;
+  const Q = L.qs;
 
+  const onResult = (i: number) => (right: boolean) => {
+    setResults((x) => x.map((v, j) => (j === i ? right : v)));
+  };
   const submit = async () => {
     setSent(true);
     if (!lesson) return;
     await record(lesson, { score, total: checks.length, ...(score / checks.length >= 0.6 ? { done: true } : {}) });
   };
+  // Saved automatically once every question has a first answer.
+  const auto = all && !sent && !!me && !!lesson;
+  useEffect(() => {
+    if (auto) queueMicrotask(() => void submit());
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [auto]);
 
   return (
     <section className="not-prose rounded-3xl bg-card p-4 shadow-soft sm:p-6" aria-labelledby="ict-check">
-      <h2 id="ict-check" className="text-lg font-bold">
-        {L.check}
-      </h2>
-      <p className="mt-1 text-sm text-muted-foreground">{L.checkText}</p>
+      <div className="flex flex-wrap items-end justify-between gap-2">
+        <div>
+          <h2 id="ict-check" className="text-lg font-bold">
+            {L.check}
+          </h2>
+          <p className="mt-1 text-sm text-muted-foreground">{L.checkText}</p>
+        </div>
+        <div className="text-right">
+          <p className="text-xs font-semibold tabular-nums text-muted-foreground">{Q.progressN.replace("{a}", String(answered)).replace("{t}", String(checks.length))}</p>
+          <div className="mt-1 flex gap-1" aria-hidden>
+            {results.map((r, i) => (
+              <span key={i} className={cn("h-1.5 w-5 rounded-full", r === null ? "bg-muted" : r ? "bg-success" : "bg-danger")} />
+            ))}
+          </div>
+        </div>
+      </div>
       {saved && saved.total > 0 && (
         <p className="mt-2 text-xs font-semibold text-muted-foreground">
           {L.scoreN.replace("{s}", String(saved.best)).replace("{t}", String(saved.total))} · {saved.tries}×
         </p>
       )}
-      <ol className="mt-4 flex flex-col gap-4">
-        {checks.map((c, i) => {
-          const p = picked[i];
-          return (
-            <li key={i}>
-              <p className="font-semibold">
-                {i + 1}. {c.q}
-              </p>
-              <div className="mt-2 grid gap-1.5 sm:grid-cols-2">
-                {c.options.map((o, k) => {
-                  const chosen = p === k;
-                  const show = p !== null;
-                  const right = k === c.a;
-                  return (
-                    <button
-                      key={k}
-                      type="button"
-                      disabled={p !== null}
-                      onClick={() => setPicked((x) => x.map((v, j) => (j === i ? k : v)))}
-                      className={cn(
-                        "flex items-center gap-2 rounded-2xl border px-3 py-2.5 text-left text-sm transition",
-                        !show && "border-border hover:border-foreground/30",
-                        show && right && "border-success bg-success-soft",
-                        show && chosen && !right && "border-danger bg-danger-soft",
-                        show && !chosen && !right && "border-border opacity-60",
-                      )}
-                    >
-                      <span className="grid size-6 shrink-0 place-items-center rounded-full bg-muted text-xs font-bold">{LETTERS[k]}</span>
-                      <span className="flex-1">{o}</span>
-                      {show && right && <Check className="size-4 text-success" />}
-                      {show && chosen && !right && <X className="size-4 text-danger" />}
-                    </button>
-                  );
-                })}
-              </div>
-              {p !== null && <p className={cn("mt-2 rounded-xl px-3 py-2 text-sm", p === c.a ? "bg-success-soft" : "bg-muted")}>{c.why}</p>}
-            </li>
-          );
-        })}
+      <ol className="mt-4 flex flex-col gap-3" key={round}>
+        {checks.map((c, i) => (
+          <li key={i}>
+            <QuestionCard q={c} n={i + 1} seed={`${lesson ?? "x"}:${i}`} Q={Q} onResult={onResult(i)} />
+          </li>
+        ))}
       </ol>
       <div className="mt-5 flex flex-wrap items-center gap-2">
-        {answered && (
+        {all && (
           <p className="mr-auto text-lg font-bold">
             {L.scoreN.replace("{s}", String(score)).replace("{t}", String(checks.length))}
+            {sent && me && <span className="ml-2 text-sm font-semibold text-success">✓ {Q.saved}</span>}
           </p>
         )}
-        {answered && !sent && me && lesson && (
-          <button type="button" onClick={submit} className="h-10 rounded-full bg-primary px-5 text-sm font-semibold text-primary-foreground">
-            {L.submit}
-          </button>
-        )}
-        {answered && (
-          <button type="button" onClick={() => (setPicked(checks.map(() => null)), setSent(false))} className="inline-flex h-10 items-center gap-1.5 rounded-full bg-muted px-4 text-sm font-semibold">
+        {all && (
+          <button type="button" onClick={() => (setResults(checks.map(() => null)), setSent(false), setRound((r) => r + 1))} className="inline-flex h-10 items-center gap-1.5 rounded-full bg-muted px-4 text-sm font-semibold">
             <RotateCcw className="size-4" /> {L.retry}
           </button>
         )}
