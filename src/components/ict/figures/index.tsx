@@ -8,7 +8,7 @@ import { IndexPointer, QueryFilter, TableAnatomy } from "./data";
 import { AsciiBits, BinaryAdd, BoolVenn, DivisionLadder, GateSymbols } from "./logic";
 import { ArrayCells, ExprTree, FlowLarger, FunctionCall, LoopCycle, MemoryCells } from "./prog";
 import { BoxModel, DnsFlow, SiteStructures, TableSpan } from "./web";
-import { BiometricFlow, GlobalVillage, IpBits, PhishingUrl, VrLoop } from "./world";
+import { BiometricFlow, DataInfo, GlobalVillage, IpBits, NanoScale, PhishingUrl, Telemedicine, VrLoop } from "./world";
 
 /** Every drawn diagram a lesson can place with { t: "figure", fig: "<id>" }. */
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -27,6 +27,9 @@ export const FIGURES: Record<string, ComponentType<any>> = {
   "compile-flow": CompileFlow,
   "table-relation": TableRelation,
   "global-village": GlobalVillage,
+  "data-info": DataInfo,
+  telemedicine: Telemedicine,
+  "nano-scale": NanoScale,
   "vr-loop": VrLoop,
   biometric: BiometricFlow,
   phishing: PhishingUrl,
