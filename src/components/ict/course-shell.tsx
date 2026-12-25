@@ -55,9 +55,9 @@ export async function IctCourseHeader({ locale }: { locale: Locale }) {
       </a>
       <NavProgress />
       <header data-site-header className="sticky top-0 z-40 border-b border-border bg-background/90 backdrop-blur-md print:hidden supports-[backdrop-filter]:bg-background/80">
-        <div className="mx-auto flex h-16 max-w-[90rem] items-center gap-1.5 px-3 sm:gap-2 sm:px-4">
+        <div className="mx-auto flex h-16 max-w-[90rem] items-center gap-1.5 px-3 sm:gap-2 sm:px-4 [&_.nd-hdr-icon]:size-6">
           <Link href={href(locale, `/courses/${ICT_COURSE_SLUG}`)} aria-label={S.courseInfo} title={S.courseInfo} className="grid size-10 shrink-0 place-items-center rounded-full hover:bg-muted">
-            <ArrowLeft className="size-5" />
+            <ArrowLeft className="size-6" />
           </Link>
           <CourseContents outline={ictOutline()} locale={locale} labels={S} base={home} nav={nav} title={L.name} />
           <Link href={href(locale, "/")} aria-label={t.brand} className="flex shrink-0 items-center max-lg:hidden">
@@ -71,11 +71,11 @@ export async function IctCourseHeader({ locale }: { locale: Locale }) {
             <QaHeaderButton label={S.qa} />
             <TutorButton label={L.tutor} className="h-10 bg-muted px-3 text-foreground max-sm:hidden" />
             <MoreButton label={S.more} className="grid size-10 place-items-center rounded-full hover:bg-muted max-sm:hidden">
-              <MoreIcon className="size-5" />
+              <MoreIcon className="size-6" />
             </MoreButton>
             {/* Tests sit beside the bell (computers have them in the course tabs). */}
             <Link href={`${home}/tests`} aria-label={S.tests} title={S.tests} className="grid size-10 shrink-0 place-items-center rounded-full bg-muted transition hover:bg-muted/70 active:scale-95 lg:hidden">
-              <TestIcon className="size-5" />
+              <TestIcon className="size-6" />
             </Link>
             <HeaderAccount locale={locale} labels={accountLabels} />
           </div>
@@ -83,8 +83,8 @@ export async function IctCourseHeader({ locale }: { locale: Locale }) {
       </header>
       <CourseTabBar
         items={[nav[0], nav[1], nav[2], nav[3]]}
-        icons={[<HomeIcon key="h" className="size-5" />, <LabIcon key="l" className="size-5" />, <CodeIcon key="c" className="size-5" />, <ChallengeIcon key="x" className="size-5" />]}
-        more={{ label: S.more, icon: <MoreIcon className="size-5" /> }}
+        icons={[<HomeIcon key="h" className="size-6" />, <LabIcon key="l" className="size-6" />, <CodeIcon key="c" className="size-6" />, <ChallengeIcon key="x" className="size-6" />]}
+        more={{ label: S.more, icon: <MoreIcon className="size-6" /> }}
       />
       <CourseMore title={S.more} close={S.close} base={home} items={more} />
       <CourseNotesSheet locale={locale} S={S} allHref={href(locale, "/dashboard/notes?course={courseId}")} />

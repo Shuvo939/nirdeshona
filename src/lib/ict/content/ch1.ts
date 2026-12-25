@@ -1,7 +1,7 @@
 import type { Chapter } from "../types";
 import { cq1, short1 } from "./bank/ch1";
 import { globalVillage, ictConcept } from "./ch1/a-world";
-import { gvBusiness, gvCommunication, gvCulture, gvEducation, gvEmployment, gvEntertainment, gvNews, gvOffice, gvResearch, gvResidence, gvTreatment } from "./ch1/b-gv";
+import { gvBusiness, gvCommunication, gvCulture, gvEducation, gvEmployment, gvEntertainment, gvNews, gvOffice, gvResearch, gvResidence, gvTreatment, iot } from "./ch1/b-gv";
 import { artificialIntelligence, cryosurgery, defence, ictProduction, robotics, spaceExploration, virtualReality } from "./ch1/c-tech";
 import { bioinformatics, biometrics, geneticEngineering, nanotechnology } from "./ch1/d-bio";
 import { cyberCrime, ictEconomy, ictEthics, ictSociety } from "./ch1/e-society";
@@ -36,6 +36,7 @@ export const ch1: Chapter = {
     gvNews,
     gvEntertainment,
     gvCulture,
+    iot,
     virtualReality,
     artificialIntelligence,
     robotics,

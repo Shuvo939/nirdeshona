@@ -2,6 +2,7 @@ import type { ComponentType } from "react";
 
 import { CommThenNow, ELearning, EcommerceFlow, ExpertSystem, GvElements, IctComponents, OutsourceFreelance, RobotParts, SmartHome } from "./ch1a";
 import { BiometricTypes, CryoProbe, DigitalDivide, DnaProtein, HackerHats, MalwareTypes, RecombinantDna, SatelliteTypes, VrDevices } from "./ch1b";
+import { CultureExchange, DefenceNetwork, EOffice, EthicsRules, IctEconomy, IotArch, IotUses, MlLoop, NanoApproach, NewsFlow, ResearchNetwork, Streaming } from "./ch1c";
 import { CellNetwork, CloudModels, NetDevices, P2pCs, Topologies } from "./net";
 import { OpticalFiber, SyncAsync, TransmissionModes, WirelessRange } from "./comms";
 import { CompileFlow, HtmlTree, TableRelation } from "./code";
@@ -74,6 +75,18 @@ export const FIGURES: Record<string, ComponentType<any>> = {
   "hacker-hats": HackerHats,
   "malware-types": MalwareTypes,
   "digital-divide": DigitalDivide,
+  "iot-arch": IotArch,
+  "iot-uses": IotUses,
+  "research-network": ResearchNetwork,
+  "e-office": EOffice,
+  "news-flow": NewsFlow,
+  "streaming": Streaming,
+  "culture-exchange": CultureExchange,
+  "defence-network": DefenceNetwork,
+  "nano-approach": NanoApproach,
+  "ml-loop": MlLoop,
+  "ict-economy": IctEconomy,
+  "ethics-rules": EthicsRules,
 };
 
 export { FIGURE_IDS } from "./ids";

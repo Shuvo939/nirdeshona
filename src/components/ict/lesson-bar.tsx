@@ -42,19 +42,19 @@ export function LessonBar({ lesson, prev, next, labels }: { lesson: string; prev
       >
         <div className="flex items-center gap-1.5">
           <Link href={prev} title={labels.prev} aria-label={labels.prev} className="inline-flex h-11 w-[4.75rem] shrink-0 items-center justify-center gap-0.5 rounded-full bg-muted pl-1 pr-2 text-[13px] font-semibold transition active:scale-95">
-            <ChevronLeft className="size-4 shrink-0" /> <span className="truncate">{labels.prevShort}</span>
+            <ChevronLeft className="size-5 shrink-0" /> <span className="truncate">{labels.prevShort}</span>
           </Link>
           <button type="button" onClick={() => openLessonQa()} aria-label={labels.qa} title={labels.qa} className={cell}>
-            <QaIcon className="size-5" />
+            <QaIcon className="size-6" />
           </button>
           <button type="button" onClick={() => askTutor({ lesson })} aria-label={labels.tutor} title={labels.tutor} className={cell}>
-            <TutorIcon className="size-5" />
+            <TutorIcon className="size-6" />
           </button>
           <button type="button" onClick={() => window.dispatchEvent(new Event(MORE_EVENT))} aria-label={labels.more} title={labels.more} className={cell}>
-            <MoreIcon className="size-5" />
+            <MoreIcon className="size-6" />
           </button>
           <Link href={next} title={labels.next} aria-label={labels.next} className="inline-flex h-11 w-[4.75rem] shrink-0 items-center justify-center gap-0.5 rounded-full bg-foreground pl-2 pr-1 text-[13px] font-semibold text-background transition active:scale-95">
-            <span className="truncate">{labels.nextShort}</span> <ChevronRight className="size-4 shrink-0" />
+            <span className="truncate">{labels.nextShort}</span> <ChevronRight className="size-5 shrink-0" />
           </Link>
         </div>
       </nav>
