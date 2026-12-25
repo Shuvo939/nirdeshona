@@ -22,7 +22,7 @@ export function LessonBar({ lesson, prev, next, labels }: { lesson: string; prev
     if (!enrolled) return;
     void fetch("/api/ict/progress", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ seen: lesson }) }).catch(() => {});
   }, [enrolled, lesson]);
-  const cell = "grid h-11 place-items-center rounded-full bg-muted transition active:scale-95";
+  const cell = "grid size-11 shrink-0 place-items-center rounded-full bg-muted transition active:scale-95";
   const btn = "inline-flex h-11 items-center justify-center gap-1.5 rounded-full px-5 text-sm font-semibold transition active:scale-95";
   return (
     <>
@@ -38,9 +38,9 @@ export function LessonBar({ lesson, prev, next, labels }: { lesson: string; prev
         className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-background/95 px-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] pt-2 backdrop-blur-md sm:hidden print:hidden"
         aria-label={`${labels.prev} / ${labels.next}`}
       >
-        <div className="grid grid-cols-4 items-center gap-1.5">
-          <Link href={prev} aria-label={labels.prev} title={labels.prev} className={cell}>
-            <ChevronLeft className="size-6" />
+        <div className="flex items-center gap-1.5">
+          <Link href={prev} title={labels.prev} className="inline-flex h-11 min-w-0 flex-1 items-center justify-center gap-0.5 rounded-full bg-muted px-1.5 text-[13px] font-semibold transition active:scale-95">
+            <ChevronLeft className="size-4 shrink-0" /> <span className="truncate">{labels.prev}</span>
           </Link>
           <button type="button" onClick={() => askTutor({ lesson })} aria-label={labels.tutor} title={labels.tutor} className={cell}>
             <GraduationCap className="size-5" />
@@ -48,8 +48,8 @@ export function LessonBar({ lesson, prev, next, labels }: { lesson: string; prev
           <button type="button" onClick={() => window.dispatchEvent(new Event(MORE_EVENT))} aria-label={labels.more} title={labels.more} className={cell}>
             <LayoutGrid className="size-5" />
           </button>
-          <Link href={next} aria-label={labels.next} title={labels.next} className={`${cell} bg-foreground text-background`}>
-            <ChevronRight className="size-6" />
+          <Link href={next} title={labels.next} className="inline-flex h-11 min-w-0 flex-1 items-center justify-center gap-0.5 rounded-full bg-foreground px-1.5 text-[13px] font-semibold text-background transition active:scale-95">
+            <span className="truncate">{labels.next}</span> <ChevronRight className="size-4 shrink-0" />
           </Link>
         </div>
       </nav>
