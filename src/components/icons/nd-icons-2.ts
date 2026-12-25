@@ -22,7 +22,8 @@ const flip = (node: IconNode, by: Record<string, string>): IconNode => node.map(
 
 /* ---------------------------------------------------------------- close, back, chevrons, arrows */
 
-export const X = i("nd-x", [["path", { d: "M6.5 6.5l11 11M17.5 6.5l-11 11", ...BOLD, key: "a" }]]);
+/** Close: drawn heavier than the rest so it is easy to find; callers keep it in the muted text colour. */
+export const X = i("nd-x", [["path", { d: "M6.5 6.5l11 11M17.5 6.5l-11 11", strokeWidth: 2.6, key: "a" }]]);
 const chevL: IconNode = [["path", { d: "M14.5 5.5 8 12l6.5 6.5", ...BOLD, key: "a" }]];
 export const ChevronLeft = i("nd-chevron-left", chevL);
 export const ChevronRight = i("nd-chevron-right", flip(chevL, FLIP_X));

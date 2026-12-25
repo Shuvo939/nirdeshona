@@ -32,12 +32,12 @@ export function CourseTopBar({ title, fallback, labels, account }: { title: stri
     <header data-site-header className={cn("sticky top-0 z-40 border-b transition-colors print:hidden", scrolled ? "border-border bg-background/95 backdrop-blur-md" : "border-transparent bg-background")}>
       <div className="mx-auto flex h-14 max-w-6xl items-center gap-1 px-2 sm:h-16 sm:px-4">
         {/* Always the page above this one (a course goes back to the course list), never the browser history. */}
-        <Link href={fallback} aria-label={labels.back} title={labels.back} className={btn}>
-          <ArrowLeft className="size-6" />
+        <Link href={fallback} aria-label={labels.back} title={labels.back} className={`${btn} text-muted-foreground hover:text-foreground`}>
+          <ArrowLeft className="size-[26px]" />
         </Link>
         <p className={cn("min-w-0 flex-1 truncate px-1 text-[15px] font-bold transition-opacity sm:text-base", scrolled ? "opacity-100" : "opacity-0")}>{title}</p>
         <button type="button" onClick={share} aria-label={labels.share} title={copied ? labels.copied : labels.share} className={btn}>
-          {copied ? <Check className="size-6 text-success" /> : <Share2 className="size-6" />}
+          {copied ? <Check className="size-[26px] text-success" /> : <Share2 className="size-[26px]" />}
         </button>
         <div className="flex shrink-0 items-center gap-1">{account}</div>
       </div>

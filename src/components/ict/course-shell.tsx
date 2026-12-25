@@ -12,7 +12,7 @@ import type { Locale } from "@/lib/i18n/config";
 import { getDict } from "@/lib/i18n/dict";
 import { href } from "@/lib/utils";
 
-import { CourseContents, CourseMore, CourseNav, CourseProgress, CourseTabBar, MoreButton, QaHeaderButton, type MoreItem, type Outline } from "./course-shell-client";
+import { CourseContents, CourseMore, CourseNav, CourseProgress, CourseTabBar, MoreButton, QaHeaderButton, TestsHeaderLink, type MoreItem, type Outline } from "./course-shell-client";
 import { TutorButton } from "./tutor-panel";
 
 /** The chapters and lessons, slim (titles and keys only), for the contents drawer. */
@@ -59,9 +59,9 @@ export async function IctCourseHeader({ locale }: { locale: Locale }) {
       </a>
       <NavProgress />
       <header data-site-header className="sticky top-0 z-40 border-b border-border bg-background/90 backdrop-blur-md print:hidden supports-[backdrop-filter]:bg-background/80">
-        <div className="mx-auto flex h-16 max-w-[90rem] items-center gap-1.5 px-3 sm:gap-2 sm:px-4 [&_.nd-hdr-icon]:size-6">
-          <Link href={href(locale, `/courses/${ICT_COURSE_SLUG}`)} aria-label={S.courseInfo} title={S.courseInfo} className="grid size-10 shrink-0 place-items-center rounded-full hover:bg-muted">
-            <ArrowLeft className="size-6" />
+        <div className="mx-auto flex h-16 max-w-[90rem] items-center gap-1.5 px-3 sm:gap-2 sm:px-4 [&_.nd-hdr-icon]:size-[26px]">
+          <Link href={href(locale, `/courses/${ICT_COURSE_SLUG}`)} aria-label={S.courseInfo} title={S.courseInfo} className="grid size-10 shrink-0 place-items-center rounded-full text-muted-foreground transition hover:bg-muted hover:text-foreground">
+            <ArrowLeft className="size-[26px]" />
           </Link>
           <CourseContents outline={ictOutline()} locale={locale} labels={S} base={home} nav={nav} title={L.name} />
           <Link href={href(locale, "/")} aria-label={t.brand} className="flex shrink-0 items-center max-lg:hidden">
@@ -75,12 +75,12 @@ export async function IctCourseHeader({ locale }: { locale: Locale }) {
             <QaHeaderButton label={S.qa} />
             <TutorButton label={L.tutor} className="h-10 bg-muted px-3 text-foreground max-sm:hidden" />
             <MoreButton label={S.more} className="grid size-10 place-items-center rounded-full hover:bg-muted max-sm:hidden">
-              <MoreIcon className="size-6" />
+              <MoreIcon className="size-[26px]" />
             </MoreButton>
             {/* Tests sit beside the bell (computers have them in the course tabs). */}
-            <Link href={`${home}/tests`} aria-label={S.tests} title={S.tests} className="grid size-10 shrink-0 place-items-center rounded-full bg-muted transition hover:bg-muted/70 active:scale-95 lg:hidden">
-              <TestIcon className="size-6" />
-            </Link>
+            <TestsHeaderLink href={`${home}/tests`} label={S.tests}>
+              <TestIcon className="size-[26px]" />
+            </TestsHeaderLink>
             <HeaderAccount locale={locale} labels={accountLabels} />
           </div>
         </div>

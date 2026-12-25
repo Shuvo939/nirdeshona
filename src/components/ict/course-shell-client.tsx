@@ -80,10 +80,10 @@ export function CourseContents({ outline, locale, labels: S, base, nav, title }:
     .filter((c) => !query || c.lessons.length > 0);
   return (
     <>
-      <button type="button" onClick={() => setOpen(true)} className="grid size-10 shrink-0 place-items-center rounded-full hover:bg-muted" aria-haspopup="dialog" aria-label={S.contents} title={S.contents}>
-        <ContentsIcon className="size-6" />
+      <button type="button" onClick={() => setOpen(true)} className="grid size-10 shrink-0 place-items-center rounded-full text-muted-foreground transition hover:bg-muted hover:text-foreground" aria-haspopup="dialog" aria-label={S.contents} title={S.contents}>
+        <ContentsIcon className="size-[26px]" />
       </button>
-      <Overlay open={open} onClose={() => setOpen(false)} side="left" title={title} closeLabel={S.close} bodyClassName="flex flex-col">
+      <Overlay open={open} onClose={() => setOpen(false)} side="left" title={title} closeLabel={S.close} className="max-sm:w-full max-sm:max-w-none" bodyClassName="flex flex-col">
         <div className="flex min-h-0 flex-1 flex-col">
           <div className="nd-scroll-thin flex gap-1.5 overflow-x-auto px-4 pb-3 pt-3 lg:hidden">
             {nav.map((i) => (
@@ -284,5 +284,22 @@ export function QaHeaderButton({ label }: { label: string }) {
     <button type="button" onClick={() => openLessonQa()} className="inline-flex h-10 items-center gap-1.5 rounded-full bg-muted px-3 text-sm font-semibold max-sm:hidden">
       <QaIcon className="size-5" /> {label}
     </button>
+  );
+}
+
+/** Phones: the tests button beside the bell; it shows as the open tab while the learner is on the tests pages. */
+export function TestsHeaderLink({ href, label, children }: { href: string; label: string; children: ReactNode }) {
+  const path = usePathname();
+  const on = path === href || path.startsWith(`${href}/`);
+  return (
+    <Link
+      href={href}
+      aria-label={label}
+      title={label}
+      aria-current={on ? "page" : undefined}
+      className={cn("grid size-10 shrink-0 place-items-center rounded-full transition active:scale-95 lg:hidden", on ? "bg-foreground text-background" : "bg-muted hover:bg-muted/70")}
+    >
+      {children}
+    </Link>
   );
 }
