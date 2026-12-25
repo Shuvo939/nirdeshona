@@ -156,7 +156,7 @@ export function CourseTabBar({ items, icons, more }: { items: NavItem[]; icons: 
   const rest = path.replace(/^\/(bn|en)\/ict\/?/, "").split("/").filter(Boolean);
   if (rest.length === 2 && !TOOL_ROOTS.includes(rest[0])) return null;
   return (
-    <nav className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-background/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-md sm:hidden print:hidden" aria-label="HSC ICT">
+    <nav data-bottom-bar className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-background/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-md sm:hidden print:hidden" aria-label="HSC ICT">
       <ul className="grid grid-cols-5">
         {[items[0]].map((i, k) => {
           const on = i.exact ? path === i.href : path.startsWith(i.href);
