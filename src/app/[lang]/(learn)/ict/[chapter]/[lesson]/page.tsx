@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
-import { ArrowLeft, ArrowRight, BookMarked, Clock, Target } from "lucide-react";
+import { BookMarked, Clock, Target } from "lucide-react";
 import { notFound } from "next/navigation";
 
 import { ReadingSize } from "@/components/content/reading-size";
 import { Blocks } from "@/components/ict/blocks";
 import { CourseAd } from "@/components/ict/course-ad";
+import { LessonBar } from "@/components/ict/lesson-bar";
 import { LessonBody } from "@/components/ict/lesson-body";
 import { ProGate } from "@/components/ict/pro-gate";
 import { ictCourse, ictLessonOpen } from "@/lib/ict/course";
@@ -43,7 +44,7 @@ export default async function LessonPage({ params }: PageProps<"/[lang]/ict/[cha
   const locked = !ictLessonOpen(course, key, "free");
   const jsonLd = { "@context": "https://schema.org", "@type": "LearningResource", name: l.title, inLanguage: "bn", educationalLevel: "HSC", learningResourceType: "Lesson", timeRequired: `PT${l.minutes}M`, teaches: l.objectives, isPartOf: { "@type": "Course", name: L.name } };
   return (
-    <div className="mx-auto max-w-3xl px-4 pb-16 pt-4 sm:pt-6">
+    <div className="mx-auto max-w-3xl px-4 pb-28 pt-4 sm:pb-16 sm:pt-6">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
       <Crumbs items={[{ label: L.title, href: base }, { label: `${L.chapter} ${formatNumber(c.n, lang)}`, href: `${base}/${c.slug}` }, { label: l.title }]} className="max-sm:hidden" />
       <article className="mt-3 flex flex-col gap-6">
@@ -95,34 +96,12 @@ export default async function LessonPage({ params }: PageProps<"/[lang]/ict/[cha
 
         <CourseAd slot="lesson-end" />
 
-        <nav className="grid gap-3 sm:grid-cols-2" aria-label={`${L.prev} / ${L.next}`}>
-          {prev ? (
-            <Link href={`${base}/${c.slug}/${prev.slug}`} className="group rounded-3xl bg-card p-4 shadow-soft transition hover:shadow-hover">
-              <span className="flex items-center gap-1.5 text-xs font-semibold text-muted-foreground">
-                <ArrowLeft className="size-3.5" /> {L.prev}
-              </span>
-              <span className="mt-1 block font-semibold">{prev.title}</span>
-            </Link>
-          ) : (
-            <Link href={`${base}/${c.slug}`} className="rounded-3xl bg-card p-4 shadow-soft">
-              <span className="text-xs font-semibold text-muted-foreground">{L.backToChapter}</span>
-              <span className="mt-1 block font-semibold">{c.title}</span>
-            </Link>
-          )}
-          {next ? (
-            <Link href={`${base}/${c.slug}/${next.slug}`} className="group rounded-3xl bg-card p-4 text-right shadow-soft transition hover:shadow-hover">
-              <span className="flex items-center justify-end gap-1.5 text-xs font-semibold text-muted-foreground">
-                {L.next} <ArrowRight className="size-3.5" />
-              </span>
-              <span className="mt-1 block font-semibold">{next.title}</span>
-            </Link>
-          ) : (
-            <Link href={`${base}/${c.slug}#assessment`} className="rounded-3xl bg-foreground p-4 text-right text-background">
-              <span className="text-xs font-semibold opacity-70">{L.assess}</span>
-              <span className="mt-1 block font-semibold">{c.title}</span>
-            </Link>
-          )}
-        </nav>
+        <LessonBar
+          lesson={key}
+          prev={prev ? `${base}/${c.slug}/${prev.slug}` : `${base}/${c.slug}`}
+          next={next ? `${base}/${c.slug}/${next.slug}` : `${base}/${c.slug}#assessment`}
+          labels={{ prev: prev ? L.prev : L.backToChapter, next: next ? L.next : L.assess, tutor: L.tutor, contents: L.shell.contents }}
+        />
       </article>
     </div>
   );

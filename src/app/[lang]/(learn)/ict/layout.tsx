@@ -14,7 +14,7 @@ export default async function IctLayout({ children, params }: LayoutProps<"/[lan
   return (
     <IctMeProvider>
       <IctCourseHeader locale={locale} />
-      <main id="main" className="course-ui nd-phone-edge flex-1">
+      <main id="main" className="course-ui nd-phone-edge flex-1 pb-20 sm:pb-0">
         {children}
       </main>
       <TutorPanel locale={locale} L={getDict(locale).ict} />

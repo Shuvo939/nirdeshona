@@ -2,7 +2,7 @@ import "server-only";
 
 import { and, eq } from "drizzle-orm";
 
-import { completeLesson, enroll, getEnrollment } from "@/lib/courses";
+import { completeLesson, enroll, getEnrollment, touchLesson } from "@/lib/courses";
 import { courseTier, lessonOpen, toolOpen, type CourseAccess, type ProTool, type Tier } from "@/lib/courses/access";
 import { db } from "@/lib/db";
 import { certificates, courseLessons, courses } from "@/lib/db/schema";
@@ -96,4 +96,11 @@ export async function ictToolLocked(userId: string, tool: ProTool): Promise<bool
   const c = await ictCourse().catch(() => null);
   if (!c || c.access === "free") return false;
   return !ictToolOpen(c, tool, await ictTier(userId, c));
+}
+
+/** Remember the lesson the learner opened (only for enrolled learners; enrolling is their choice). */
+export async function ictTouchLesson(userId: string, key: string) {
+  const c = await ictCourse();
+  const l = c?.lessons.get(key);
+  if (c && l) await touchLesson(userId, c.id, l.id);
 }

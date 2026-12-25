@@ -45,7 +45,7 @@ export function KnowledgeCheck({ checks, lesson, L, locale }: { checks: Question
   return (
     <section className="not-prose rounded-3xl bg-card p-4 shadow-soft sm:p-6" aria-labelledby="ict-check">
       <div className="flex flex-wrap items-end justify-between gap-2">
-        <div>
+        <div className="min-w-0">
           <h2 id="ict-check" className="text-lg font-bold">
             {L.check}
           </h2>
@@ -53,9 +53,9 @@ export function KnowledgeCheck({ checks, lesson, L, locale }: { checks: Question
         </div>
         <div className="text-right">
           <p className="text-xs font-semibold tabular-nums text-muted-foreground">{Q.progressN.replace("{a}", String(answered)).replace("{t}", String(checks.length))}</p>
-          <div className="mt-1 flex gap-1" aria-hidden>
+          <div className="mt-1 ml-auto flex w-32 gap-0.5" aria-hidden>
             {results.map((r, i) => (
-              <span key={i} className={cn("h-1.5 w-5 rounded-full", r === null ? "bg-muted" : r ? "bg-success" : "bg-danger")} />
+              <span key={i} className={cn("h-1.5 min-w-0 flex-1 rounded-full", r === null ? "bg-muted" : r ? "bg-success" : "bg-danger")} />
             ))}
           </div>
         </div>

@@ -1,6 +1,6 @@
 import { AdSlot } from "@/components/ads/ad-slot";
 import type { Metadata } from "next";
-import { Award, BookOpen, ChartNoAxesColumn, CheckCircle2, ChevronDown, ClipboardCheck, Clock, Infinity as InfinityIcon, Layers, Lock, MessageSquareText, Star, Users } from "lucide-react";
+import { Award, BookOpen, ChartNoAxesColumn, CheckCircle2, ChevronDown, ClipboardCheck, Clock, Code2, FlaskConical, GraduationCap, Infinity as InfinityIcon, ListChecks, Lock, MessageSquareText, Smartphone, Star, Users } from "lucide-react";
 import Link from "@/components/ui/link";
 import { notFound } from "next/navigation";
 
@@ -9,7 +9,8 @@ import { CourseCover } from "@/components/course/course-cover";
 import { KIND_ICON, minutesLabel, Stars } from "@/components/course/course-card";
 import { EnrollButton, StickyEnrollBar, WishlistButton } from "@/components/course/course-client";
 import { CourseReviews } from "@/components/course/reviews";
-import { Eyebrow, PageHero } from "@/components/ui/page-hero";
+import { CourseTopBar } from "@/components/course/course-top-bar";
+import { HeaderAccount } from "@/components/layout/header-account";
 import { JsonLd } from "@/components/seo/json-ld";
 import { publicUrl } from "@/lib/storage/url";
 import { courseLd } from "@/lib/seo/json-ld";
@@ -17,7 +18,7 @@ import { UserAvatar } from "@/components/ui/user-avatar";
 import { FollowPerson } from "@/components/people/follow-person";
 import { getSessionUser, roleAtLeast } from "@/lib/auth/session";
 import { courseTier, hasPro, lessonIsPro, lessonOpen } from "@/lib/courses/access";
-import { builtinLessonPath } from "@/lib/courses/builtin";
+import { builtinHome, builtinLessonPath } from "@/lib/courses/builtin";
 import { completedLessonIds, courseNumbers, getCourse, getCurriculum, getEnrollment, instructorStats, isWishlisted, listReviews } from "@/lib/courses";
 import { formatNumber, isLocale, type Locale } from "@/lib/i18n/config";
 import { getDict } from "@/lib/i18n/dict";
@@ -48,6 +49,9 @@ export default async function CoursePage({ params }: PageProps<"/[lang]/courses/
   if (course.status !== "published" && !staff) notFound();
 
   const t = getDict(locale);
+  const { headerKit } = await import("@/components/layout/header");
+  const { accountLabels } = await headerKit(locale);
+  const totalChecks = course.builtin === "ict" ? (await import("@/lib/ict/content")).totals.checks : null;
   const [curriculum, numbers, reviews, enrollment, saved, teacher, tier] = await Promise.all([
     getCurriculum(course.id),
     courseNumbers(course.id),
@@ -64,6 +68,9 @@ export default async function CoursePage({ params }: PageProps<"/[lang]/courses/
   const pct = lessons.length ? Math.round((done.size / lessons.length) * 100) : 0;
   const first = lessons[0];
   const resume = enrollment?.lastLessonId && lessons.some((l) => l.id === enrollment.lastLessonId) ? enrollment.lastLessonId : (lessons.find((l) => !done.has(l.id))?.id ?? first?.id);
+  // A built-in course has its own home: "start" goes there until a lesson has been opened.
+  const home = builtinHome(course.builtin);
+  const startHref = home && !enrollment?.lastLessonId ? href(locale, home) : null;
   const keyOf = new Map(lessons.map((l) => [l.id, l.builtinKey]));
   // A built-in course (HSC ICT) has its own lesson pages; the rest open in the course player.
   const learn = (id: string) => href(locale, builtinLessonPath(course.builtin, keyOf.get(id)) ?? `/courses/${course.slug}/learn/${id}`);
@@ -74,7 +81,7 @@ export default async function CoursePage({ params }: PageProps<"/[lang]/courses/
 
   const cta = (
     <div id="course-cta" className="flex flex-col gap-4 rounded-3xl border border-border bg-card p-5 shadow-soft">
-      <CourseCover title={course.title} coverKey={course.coverKey} seed={course.slug} className="aspect-[16/9] rounded-2xl" />
+      <CourseCover title={course.title} coverKey={course.coverKey} seed={course.slug} className="hidden" />
       {enrollment ? (
         <>
           <div>
@@ -87,7 +94,7 @@ export default async function CoursePage({ params }: PageProps<"/[lang]/courses/
             </div>
           </div>
           {resume && (
-            <Link href={learn(resume)} className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-primary px-6 py-3 font-semibold text-primary-foreground shadow-soft">
+            <Link href={startHref ?? learn(resume)} className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-primary px-6 py-3 font-semibold text-primary-foreground shadow-soft">
               {done.size === 0 ? t.courses.start : enrollment.completedAt ? t.courses.review : t.courses.continue}
             </Link>
           )}
@@ -96,7 +103,7 @@ export default async function CoursePage({ params }: PageProps<"/[lang]/courses/
           </Link>
         </>
       ) : user ? (
-        first && <EnrollButton courseId={course.id} label={t.courses.enroll} busyLabel={t.courses.enrolling} firstLessonHref={learn(first.id)} loginHref={href(locale, `/login?next=${encodeURIComponent(self)}`)} />
+        first && <EnrollButton courseId={course.id} label={t.courses.enroll} busyLabel={t.courses.enrolling} firstLessonHref={home ? href(locale, home) : learn(first.id)} loginHref={href(locale, `/login?next=${encodeURIComponent(self)}`)} />
       ) : (
         <Link href={href(locale, `/login?next=${encodeURIComponent(self)}`)} className="inline-flex w-full items-center justify-center rounded-full bg-primary px-6 py-3 font-semibold text-primary-foreground">
           {t.courses.loginToEnroll}
@@ -178,45 +185,67 @@ export default async function CoursePage({ params }: PageProps<"/[lang]/courses/
           })}
         />
       )}
-      <PageHero
-        title={course.title}
-        text={course.subtitle}
-        crumbs={[{ label: t.nav.home, href: href(locale, "/") }, { label: t.courses.title, href: href(locale, "/courses") }, { label: course.title }]}
-        eyebrow={
-          <Eyebrow>
-            <Layers className="size-3.5" /> {t.courses.difficulty[course.difficulty]} · {accessLabel}
-          </Eyebrow>
-        }
-      >
-        <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm">
-          {numbers.rating !== null && (
-            <span className="inline-flex items-center gap-1.5">
-              <b className="text-warning">{formatNumber(numbers.rating, locale)}</b> <Stars value={numbers.rating} />
-              <span className="text-muted-foreground">
-                ({formatNumber(numbers.reviews, locale)} {t.courses.reviews})
+      <CourseTopBar title={course.title} fallback={href(locale, "/courses")} labels={{ back: t.courses.back, share: t.courses.share, copied: t.courses.copied }} account={<HeaderAccount locale={locale} labels={accountLabels} />} />
+      <main id="main" className="course-ui flex-1 pb-28 lg:pb-12">
+      <section className="relative overflow-hidden bg-foreground text-background">
+        <div className="pointer-events-none absolute inset-0 bg-[linear-gradient(to_right,rgb(255_255_255/0.05)_1px,transparent_1px),linear-gradient(to_bottom,rgb(255_255_255/0.05)_1px,transparent_1px)] [background-size:32px_32px]" aria-hidden />
+        <div className="pointer-events-none absolute -left-24 bottom-[-6rem] size-72 rounded-full border-[36px] border-background/5" aria-hidden />
+        <div className="relative mx-auto grid max-w-6xl gap-8 px-4 py-8 sm:py-12 lg:grid-cols-[minmax(0,1fr)_22rem] lg:items-center">
+          <div className="min-w-0">
+          <nav className="mb-4 flex flex-wrap items-center gap-1.5 text-xs font-semibold opacity-70" aria-label="breadcrumb">
+            <Link href={href(locale, "/courses")} className="hover:underline">{t.courses.title}</Link>
+            {course.category && <><span>›</span><Link href={href(locale, `/courses?cat=${course.category}`)} className="hover:underline">{t.courses.shelves[course.category as keyof typeof t.courses.shelves]}</Link></>}
+          </nav>
+          <p className="flex flex-wrap gap-1.5 text-xs font-bold">
+            <span className="rounded-full bg-background/15 px-2.5 py-1">{t.courses.difficulty[course.difficulty]}</span>
+            <span className={cn("rounded-full px-2.5 py-1", course.access === "free" ? "bg-success text-white" : "bg-background text-foreground")}>{accessLabel}</span>
+            {course.featured && <span className="rounded-full bg-accent px-2.5 py-1 text-on-accent">{t.courses.featured}</span>}
+          </p>
+          <h1 className="mt-3 font-display text-3xl font-bold leading-tight tracking-tight sm:text-[2.6rem]">{course.title}</h1>
+          {course.subtitle && <p className="mt-3 max-w-2xl text-[15px] leading-relaxed opacity-85 sm:text-base">{course.subtitle}</p>}
+          <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm">
+            {numbers.rating !== null && (
+              <span className="inline-flex items-center gap-1.5">
+                <b className="text-warning">{formatNumber(numbers.rating, locale)}</b> <Stars value={numbers.rating} />
+                <span className="opacity-70">({formatNumber(numbers.reviews, locale)})</span>
               </span>
+            )}
+            <span className="inline-flex items-center gap-1.5 opacity-80">
+              <Users className="size-4" /> {formatNumber(numbers.students, locale)} {t.courses.students}
             </span>
-          )}
-          <span className="inline-flex items-center gap-1.5 text-muted-foreground">
-            <Users className="size-4" /> {formatNumber(numbers.students, locale)} {t.courses.students}
-          </span>
-          <span className="inline-flex items-center gap-1.5 text-muted-foreground">
-            <Clock className="size-4" /> {minutesLabel(minutes, locale)}
-          </span>
-          {instructor &&
-            (course.instructorId ? (
-              <Link href={profileHref(locale, { id: course.instructorId, username: row.instructorUsername })} className="inline-flex items-center gap-2 font-medium hover:underline">
-                <UserAvatar name={instructor} image={row.instructorImage} className="size-7 text-xs" /> {instructor}
-              </Link>
-            ) : (
-              <span className="inline-flex items-center gap-2 font-medium">
+            <span className="inline-flex items-center gap-1.5 opacity-80">
+              <Clock className="size-4" /> {minutesLabel(minutes, locale)}
+            </span>
+            {instructor && (
+              <span className="inline-flex items-center gap-2 font-semibold">
                 <UserAvatar name={instructor} image={row.instructorImage} className="size-7 text-xs" /> {instructor}
               </span>
+            )}
+          </div>
+          <dl className="mt-6 grid max-w-2xl grid-cols-3 gap-2 sm:grid-cols-6">
+            {(
+              [
+                [BookOpen, formatNumber(lessons.length, locale), t.courses.highlights.lessons],
+                [Clock, `${formatNumber(Math.max(1, Math.round(minutes / 60)), locale)} ${t.courses.hours}`, t.courses.highlights.hours],
+                [ClipboardCheck, course.builtin ? formatNumber(totalChecks ?? quizzes, locale) : formatNumber(quizzes, locale), t.courses.highlights.quizzes],
+                [Award, course.certificate ? "✓" : "—", t.courses.highlights.certificate],
+                [Smartphone, "✓", t.courses.highlights.mobile],
+                [InfinityIcon, "∞", t.courses.highlights.lifetime],
+              ] as const
+            ).map(([I, v, k]) => (
+              <div key={k} className="rounded-2xl bg-background/10 px-2 py-2.5 text-center">
+                <I className="mx-auto size-4 opacity-70" />
+                <dd className="mt-1 truncate text-sm font-bold">{v}</dd>
+                <dt className="truncate text-[10px] font-semibold opacity-70">{k}</dt>
+              </div>
             ))}
+          </dl>
+          </div>
+          <CourseCover title={course.title} coverKey={course.coverKey} seed={course.slug} className="aspect-[16/10] rounded-3xl shadow-2xl ring-1 ring-background/10 max-lg:hidden" />
         </div>
-      </PageHero>
+      </section>
 
-      <div className="mx-auto grid max-w-6xl gap-6 px-4 lg:grid-cols-[minmax(0,1fr)_22rem]">
+      <div className="mx-auto grid max-w-6xl gap-6 px-4 pt-6 lg:grid-cols-[minmax(0,1fr)_22rem]">
         <div className="order-2 flex min-w-0 flex-col gap-6 lg:order-1">
           {course.outcomes.length > 0 && (
             <section className="rounded-3xl border border-border bg-card p-5 shadow-soft sm:p-6">
@@ -228,6 +257,36 @@ export default async function CoursePage({ params }: PageProps<"/[lang]/courses/
                   </li>
                 ))}
               </ul>
+            </section>
+          )}
+
+          {course.builtin && (
+            <section>
+              <h2 className="mb-3 text-2xl text-brand-deep">{t.courses.insideTitle}</h2>
+              <div className="grid grid-cols-2 gap-2.5 sm:gap-3">
+                {(
+                  [
+                    [BookOpen, t.courses.inside.lessons],
+                    [ListChecks, t.courses.inside.practice],
+                    [FlaskConical, t.courses.inside.labs],
+                    [Code2, t.courses.inside.code],
+                    [ClipboardCheck, t.courses.inside.tests],
+                    [GraduationCap, t.courses.inside.tutor],
+                    [ChartNoAxesColumn, t.courses.inside.notes],
+                    [Award, t.courses.inside.certificate],
+                  ] as const
+                ).map(([I, [h, d]]) => (
+                  <div key={h} className="flex flex-col gap-2 rounded-3xl bg-card p-3.5 shadow-soft sm:flex-row sm:gap-3 sm:p-4">
+                    <span className="grid size-10 shrink-0 place-items-center rounded-2xl bg-foreground text-background sm:size-11">
+                      <I className="size-5" />
+                    </span>
+                    <span className="min-w-0">
+                      <span className="block text-[15px] font-bold leading-snug">{h}</span>
+                      <span className="mt-0.5 line-clamp-3 block text-[13px] leading-snug text-muted-foreground sm:text-sm">{d}</span>
+                    </span>
+                  </div>
+                ))}
+              </div>
             </section>
           )}
 
@@ -362,6 +421,21 @@ export default async function CoursePage({ params }: PageProps<"/[lang]/courses/
             </section>
           )}
 
+          <section>
+            <h2 className="mb-3 text-2xl text-brand-deep">{t.courses.faqTitle}</h2>
+            <div className="flex flex-col gap-2">
+              {t.courses.faq.map(([q, a]) => (
+                <details key={q} className="group rounded-3xl bg-card shadow-soft">
+                  <summary className="flex cursor-pointer list-none items-center gap-3 px-5 py-4 font-semibold [&::-webkit-details-marker]:hidden">
+                    <span className="flex-1">{q}</span>
+                    <ChevronDown className="size-5 shrink-0 text-muted-foreground transition group-open:rotate-180" />
+                  </summary>
+                  <p className="px-5 pb-4 text-[15px] leading-relaxed text-muted-foreground">{a}</p>
+                </details>
+              ))}
+            </div>
+          </section>
+
           <CourseReviews
             courseId={course.id}
             reviews={reviews.map((r) => ({
@@ -379,10 +453,11 @@ export default async function CoursePage({ params }: PageProps<"/[lang]/courses/
         </div>
 
         <aside className={cn("order-1 lg:order-2")}>
-          <div className="lg:sticky lg:top-24">{cta}</div>
+          <div className="lg:sticky lg:top-20">{cta}</div>
         </aside>
       </div>
 
+      </main>
       {/* Phones: once the enrol card has scrolled away, the main action stays at hand above the tab bar. */}
       <StickyEnrollBar
         watch="course-cta"
@@ -390,11 +465,11 @@ export default async function CoursePage({ params }: PageProps<"/[lang]/courses/
         action={
           enrollment
             ? resume
-              ? { kind: "link", href: learn(resume), label: done.size === 0 ? t.courses.start : enrollment.completedAt ? t.courses.review : t.courses.continue }
+              ? { kind: "link", href: startHref ?? learn(resume), label: done.size === 0 ? t.courses.start : enrollment.completedAt ? t.courses.review : t.courses.continue }
               : null
             : user
               ? first
-                ? { kind: "enroll", courseId: course.id, label: t.courses.enroll, busyLabel: t.courses.enrolling, firstLessonHref: learn(first.id), loginHref: href(locale, `/login?next=${encodeURIComponent(self)}`) }
+                ? { kind: "enroll", courseId: course.id, label: t.courses.enroll, busyLabel: t.courses.enrolling, firstLessonHref: home ? href(locale, home) : learn(first.id), loginHref: href(locale, `/login?next=${encodeURIComponent(self)}`) }
                 : null
               : { kind: "link", href: href(locale, `/login?next=${encodeURIComponent(self)}`), label: t.courses.enroll }
         }

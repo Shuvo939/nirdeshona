@@ -2,7 +2,7 @@
 
 import { Check, ChevronDown, ListTree, Lock, Search } from "lucide-react";
 import { usePathname } from "next/navigation";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState, type ReactNode } from "react";
 
 import { useIctMe } from "@/components/ict/me";
 import Link from "@/components/ui/link";
@@ -13,6 +13,8 @@ import { cn } from "@/lib/utils";
 
 export type Outline = { n: number; slug: string; title: string; lessons: { slug: string; title: string; minutes: number; key: string }[] }[];
 type NavItem = { href: string; label: string; exact?: boolean };
+
+export const CONTENTS_EVENT = "nd:ict-contents";
 
 /** "৪২% সম্পন্ন" under the course name, with a thin bar; nothing until the learner's progress is known. */
 export function CourseProgress({ label }: { label: string }) {
@@ -51,6 +53,12 @@ export function CourseNav({ items }: { items: NavItem[] }) {
 /** Every chapter and lesson with done ticks and Pro locks, searchable; the current lesson is marked. */
 export function CourseContents({ outline, locale, labels: S, base, nav }: { outline: Outline; locale: Locale; labels: IctLabels["shell"]; base: string; nav: NavItem[] }) {
   const [open, setOpen] = useState(false);
+  // Other parts of the player (the phone's bottom bar) open the contents with this event.
+  useEffect(() => {
+    const on = () => setOpen(true);
+    window.addEventListener(CONTENTS_EVENT, on);
+    return () => window.removeEventListener(CONTENTS_EVENT, on);
+  }, []);
   const [q, setQ] = useState("");
   const path = usePathname();
   const { me, lessonLocked } = useIctMe();
@@ -68,14 +76,14 @@ export function CourseContents({ outline, locale, labels: S, base, nav }: { outl
       </button>
       <Overlay open={open} onClose={() => setOpen(false)} side="right" title={S.contentsTitle} closeLabel={S.close} bodyClassName="flex flex-col">
         <div className="flex min-h-0 flex-1 flex-col">
-          <div className="flex gap-1.5 overflow-x-auto px-4 pb-3 lg:hidden">
+          <div className="nd-scroll-thin flex gap-1.5 overflow-x-auto px-4 pb-3 pt-3 lg:hidden">
             {nav.map((i) => (
-              <Link key={i.href} href={i.href} onClick={() => setOpen(false)} className="shrink-0 rounded-full bg-muted px-3 py-1.5 text-xs font-semibold">
+              <Link key={i.href} href={i.href} onClick={() => setOpen(false)} className="inline-flex h-9 shrink-0 items-center rounded-full border border-border px-3.5 text-sm font-semibold hover:bg-muted">
                 {i.label}
               </Link>
             ))}
           </div>
-          <label className="mx-4 mb-3 flex items-center gap-2 rounded-full bg-muted px-3.5">
+          <label className="mx-4 mb-3 mt-1 flex items-center gap-2 rounded-full bg-muted px-3.5 lg:mt-3">
             <Search className="size-4 text-muted-foreground" />
             <input value={q} onChange={(e) => setQ(e.target.value)} placeholder={S.searchLessons} className="h-10 min-w-0 flex-1 bg-transparent text-sm outline-none" />
           </label>
@@ -135,5 +143,31 @@ export function CourseContents({ outline, locale, labels: S, base, nav }: { outl
         </div>
       </Overlay>
     </>
+  );
+}
+
+const TOOL_ROOTS = ["lab", "code", "challenges", "tests"];
+
+/** Phones: the course's own bottom bar (home, labs, playground, challenges, tests); lessons show their own bar instead. */
+export function CourseTabBar({ items, icons }: { items: NavItem[]; icons: ReactNode[] }) {
+  const path = usePathname();
+  const rest = path.replace(/^\/(bn|en)\/ict\/?/, "").split("/").filter(Boolean);
+  if (rest.length === 2 && !TOOL_ROOTS.includes(rest[0])) return null;
+  return (
+    <nav className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-background/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-md sm:hidden print:hidden" aria-label="HSC ICT">
+      <ul className="grid grid-cols-5">
+        {items.map((i, k) => {
+          const on = i.exact ? path === i.href : path.startsWith(i.href);
+          return (
+            <li key={i.href}>
+              <Link href={i.href} aria-current={on ? "page" : undefined} className={cn("flex h-14 flex-col items-center justify-center gap-0.5 text-[11px] font-semibold", on ? "text-foreground" : "text-muted-foreground")}>
+                <span className={cn("grid h-7 w-12 place-items-center rounded-full transition", on && "bg-muted")}>{icons[k]}</span>
+                {i.label}
+              </Link>
+            </li>
+          );
+        })}
+      </ul>
+    </nav>
   );
 }

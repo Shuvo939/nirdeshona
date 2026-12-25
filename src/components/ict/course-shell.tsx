@@ -1,4 +1,4 @@
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, ClipboardCheck, Code2, FlaskConical, House, Trophy } from "lucide-react";
 
 import { AppMark } from "@/components/layout/brand";
 import { HeaderAccount } from "@/components/layout/header-account";
@@ -10,7 +10,7 @@ import type { Locale } from "@/lib/i18n/config";
 import { getDict } from "@/lib/i18n/dict";
 import { href } from "@/lib/utils";
 
-import { CourseContents, CourseNav, CourseProgress, type Outline } from "./course-shell-client";
+import { CourseContents, CourseNav, CourseProgress, CourseTabBar, type Outline } from "./course-shell-client";
 import { TutorButton } from "./tutor-panel";
 
 /** The chapters and lessons, slim (titles and keys only), for the contents drawer. */
@@ -63,6 +63,7 @@ export async function IctCourseHeader({ locale }: { locale: Locale }) {
           </div>
         </div>
       </header>
+      <CourseTabBar items={nav} icons={[<House key="h" className="size-5" />, <FlaskConical key="l" className="size-5" />, <Code2 key="c" className="size-5" />, <Trophy key="t" className="size-5" />, <ClipboardCheck key="x" className="size-5" />]} />
     </>
   );
 }
