@@ -11,7 +11,7 @@ export const mobileSystem: Lesson = {
   en: "Cellular network, BTS, MSC, handover, roaming, 1G–5G",
   minutes: 18,
   level: 2,
-  prereq: ["ch2/media-wireless"],
+  prereq: ["ch2/wireless-communication"],
   objectives: ["সেলুলার নেটওয়ার্কের গঠন ব্যাখ্যা করতে পারবে", "BTS, BSC ও MSC-এর কাজ বলতে পারবে", "হ্যান্ডওভার ও রোমিংয়ের পার্থক্য করতে পারবে", "1G থেকে 5G প্রজন্মের বৈশিষ্ট্যের তুলনা করতে পারবে"],
   blocks: [
     {
