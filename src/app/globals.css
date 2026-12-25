@@ -1242,3 +1242,12 @@ body:has([data-feed^="community-"]) [data-header-subnav] { display: none; }
 @media (max-width: 639.98px) {
   .course-ui :is(.bg-card.shadow-soft, .shadow-soft.border-border) { border-inline: 0; }
 }
+
+/* Inside a lesson, cards are outlined, never lifted: a calm page for long reading. Every shadow in the
+   lesson body becomes a hairline border (the floating bars and bubbles live outside the article). */
+.ict-lesson :is(.shadow-soft, .shadow-hover, .shadow-sm, .shadow-md, .glass-card),
+.ict-lesson .shadow-soft.border-border {
+  box-shadow: none;
+  border: 1px solid var(--border);
+}
+.ict-lesson .hover\:shadow-hover:hover { box-shadow: none; }
