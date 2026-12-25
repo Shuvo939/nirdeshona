@@ -4,6 +4,9 @@ import { and, eq } from "drizzle-orm";
 import { isMergedSection, MERGED_SECTIONS, SECTION_SLUGS, site } from "@/config/site";
 import { db } from "@/lib/db";
 import { DOC_SECTIONS, pagesOf } from "@/lib/docs";
+import { CHALLENGES } from "@/lib/ict/challenges";
+import { CHAPTERS } from "@/lib/ict/content";
+import { LAB_LIST } from "@/lib/ict/labs";
 import { TOOL_SLUGS } from "@/lib/tools/slugs";
 import { articles, categories, circulars, sections } from "@/lib/db/schema";
 import { noticeSitemap } from "@/lib/notices";
@@ -23,6 +26,13 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...MERGED_SECTIONS.map((s) => ({ url: absoluteUrl(l, `/blog/${s}`), changeFrequency: "weekly" as const })),
     ...["/study", "/pricing", "/community", "/community/questions", "/community/groups", "/tools", ...TOOL_SLUGS.map((t) => `/tools/${t}`)].map((p) => ({ url: `${base}/${l}${p}`, changeFrequency: "weekly" as const })),
     { url: `${base}/${l}/docs`, changeFrequency: "weekly" as const },
+    { url: `${base}/${l}/ict`, changeFrequency: "weekly" as const },
+    ...CHAPTERS.flatMap((c) => [{ url: `${base}/${l}/ict/${c.slug}` }, ...c.lessons.map((x) => ({ url: `${base}/${l}/ict/${c.slug}/${x.slug}`, changeFrequency: "monthly" as const }))]),
+    { url: `${base}/${l}/ict/lab` },
+    ...LAB_LIST.map((x) => ({ url: `${base}/${l}/ict/lab/${x.id}` })),
+    { url: `${base}/${l}/ict/code` },
+    { url: `${base}/${l}/ict/challenges` },
+    ...CHALLENGES.map((x) => ({ url: `${base}/${l}/ict/challenges/${x.key}` })),
     { url: `${base}/${l}/circulars`, changeFrequency: "daily" as const },
     { url: `${base}/${l}/notices`, changeFrequency: "daily" as const },
     { url: `${base}/${l}/work-with-us`, changeFrequency: "weekly" as const },

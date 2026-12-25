@@ -99,6 +99,7 @@ export async function headerKit(locale: Locale) {
     { href: href(locale, "/exams/practice"), label: X.practice, desc: X.practiceDesc, glyph: "practice" },
     { href: href(locale, "/circulars"), label: X.circulars, desc: X.circularsDesc, glyph: "circular" },
     { href: href(locale, "/courses"), label: t.nav.courses, desc: t.shell.coursesDesc, glyph: "course" },
+    { href: href(locale, "/ict"), label: t.ict.title, desc: t.ict.menuDesc, glyph: "practice" },
     { href: href(locale, "/study"), label: N.study, desc: N.studyDesc, glyph: "study" },
     { href: href(locale, "/exams/join"), label: X.join, desc: X.joinDesc, glyph: "join" },
     { href: href(locale, "/institutions"), label: X.institutions, desc: X.institutionsDesc, glyph: "institution" },
@@ -134,6 +135,7 @@ export async function headerKit(locale: Locale) {
     ...drawer.slice(0, 4).map((d) => ({ href: d.href, label: d.label, desc: d.desc, icon: "section" as const })),
     { href: href(locale, "/exams"), label: t.nav.exams, desc: t.shell.examsDesc, icon: "exam" as const },
     { href: href(locale, "/courses"), label: t.nav.courses, desc: t.shell.coursesDesc, icon: "course" as const },
+    { href: href(locale, "/ict"), label: t.ict.title, desc: t.ict.menuDesc, icon: "course" as const },
   ];
 
   const mobileLabels: MobileMenuData["labels"] = {

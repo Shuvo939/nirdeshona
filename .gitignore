@@ -59,3 +59,6 @@ scripts/loadtest/report.json
 /e2e/.auth/
 /playwright-report/
 /test-results/
+
+# HSC ICT runtimes (scripts/ict/build.mjs)
+/public/vendor/
