@@ -11,7 +11,7 @@ import { exams, levels, subjects } from "./exam";
 export const courseStatus = pgEnum("course_status", ["draft", "published", "archived"]);
 export const courseLevel = pgEnum("course_level", ["beginner", "intermediate", "advanced"]);
 /** Catalog shelves: Basic (Bangla, English, technology), Class 9–12, Admission, Jobs, Skills. */
-export const courseCategory = pgEnum("course_category", ["basic", "school", "admission", "jobs", "skills"]);
+export const courseCategory = pgEnum("course_category", ["basic", "school", "hsc", "admission", "jobs", "skills"]);
 export const lessonKind = pgEnum("lesson_kind", ["text", "video", "pdf", "quiz"]);
 
 export const courses = pgTable(

@@ -1,0 +1,1 @@
+ALTER TYPE "public"."course_category" ADD VALUE 'hsc' BEFORE 'admission';

@@ -104,7 +104,8 @@ export function CourseForm({ course, levels, base }: { course?: Course; levels: 
                 <select name="category" defaultValue={course?.category ?? "basic"} className={input}>
                   {[
                     ["basic", "Basic (Bangla, English, technology)"],
-                    ["school", "Class 9–12"],
+                    ["school", "SSC · Class 9–10"],
+                    ["hsc", "HSC · Class 11–12"],
                     ["admission", "Admission"],
                     ["jobs", "Job preparation"],
                     ["skills", "Skills"],
