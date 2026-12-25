@@ -35,8 +35,13 @@ export async function ProgressView({ locale, userId, course, enrollment, crumbs 
   const cards = [
     { icon: BookOpen, label: t.courses.statLessons, value: `${n(s.done.size)}/${n(s.total)}` },
     { icon: Clock, label: t.courses.statTime, value: `${minutesLabel(s.minutesDone, locale)}`, sub: `/ ${minutesLabel(s.minutesTotal, locale)}` },
-    { icon: ClipboardCheck, label: t.courses.statQuizzes, value: `${n(quizzesPassed)}/${n(quizLessons.length)}` },
-    { icon: Repeat, label: t.courses.statAttempts, value: n(s.quizAttempts) },
+    // Quiz numbers only where the course has quiz lessons.
+    ...(quizLessons.length
+      ? [
+          { icon: ClipboardCheck, label: t.courses.statQuizzes, value: `${n(quizzesPassed)}/${n(quizLessons.length)}` },
+          { icon: Repeat, label: t.courses.statAttempts, value: n(s.quizAttempts) },
+        ]
+      : []),
     { icon: NotebookPen, label: t.courses.statNotes, value: n(s.notes) },
   ];
 
@@ -89,9 +94,9 @@ export async function ProgressView({ locale, userId, course, enrollment, crumbs 
           </div>
         </section>
 
-        <section className="grid grid-cols-2 gap-3 sm:grid-cols-5">
+        <section className={cn("grid grid-cols-2 gap-3", cards.length === 5 ? "sm:grid-cols-5" : "sm:grid-cols-3")}>
           {cards.map((c, i) => (
-            <div key={c.label} className={cn("rounded-3xl border border-border bg-card p-4 shadow-soft", i === cards.length - 1 && "col-span-2 sm:col-span-1")}>
+            <div key={c.label} className={cn("rounded-3xl border border-border bg-card p-4 shadow-soft", i === cards.length - 1 && cards.length % 2 === 1 && "col-span-2 sm:col-span-1")}>
               <c.icon className="size-5 text-primary" />
               <p className="mt-2 text-xl font-bold tabular-nums text-brand-deep">{c.value}</p>
               {c.sub && <p className="text-xs text-muted-foreground">{c.sub}</p>}

@@ -9,6 +9,7 @@ import { CourseCover } from "@/components/course/course-cover";
 import { KIND_ICON, minutesLabel, Stars } from "@/components/course/course-card";
 import { EnrollButton, StickyEnrollBar, WishlistButton } from "@/components/course/course-client";
 import { CourseReviews } from "@/components/course/reviews";
+import { CoursePersonal } from "@/components/course/course-personal";
 import { CourseTopBar } from "@/components/course/course-top-bar";
 import { HeaderAccount } from "@/components/layout/header-account";
 import { JsonLd } from "@/components/seo/json-ld";
@@ -244,6 +245,8 @@ export default async function CoursePage({ params }: PageProps<"/[lang]/courses/
           <CourseCover title={course.title} coverKey={course.coverKey} seed={course.slug} className="aspect-[16/10] rounded-3xl shadow-2xl ring-1 ring-background/10 max-lg:hidden" />
         </div>
       </section>
+
+      {user && <CoursePersonal locale={locale} t={t} name={user.name} userId={user.id} course={course} curriculum={curriculum} enrollment={enrollment} startHref={startHref} />}
 
       <div className="mx-auto grid max-w-6xl gap-6 px-4 pt-6 lg:grid-cols-[minmax(0,1fr)_22rem]">
         <div className="order-2 flex min-w-0 flex-col gap-6 lg:order-1">
