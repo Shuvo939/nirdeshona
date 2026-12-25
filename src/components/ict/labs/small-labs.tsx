@@ -6,7 +6,7 @@ import { useState } from "react";
 import { subnet, transferSeconds } from "@/lib/ict/net";
 import { cn } from "@/lib/utils";
 
-import { chip, field, LabFrame, useLabUse } from "./shared";
+import { chip, chipRow, field, LabFrame, useLabUse } from "./shared";
 
 /** IPv4 address + prefix → network, broadcast, host range, class, private or not, in bits too. */
 export function SubnetLab() {
@@ -86,7 +86,7 @@ export function TransferLab() {
   const mark = useLabUse();
   return (
     <LabFrame>
-      <div className="flex flex-wrap gap-1.5">
+      <div className={chipRow}>
         {SIZES.map((s) => (
           <button key={s.label} type="button" onClick={() => (mark(), setSize(s.bytes))} className={chip(s.bytes === size)}>
             {s.label}
@@ -137,7 +137,7 @@ export function CipherLab() {
   const out = shift(plain, mode === "enc" ? key : -key);
   return (
     <LabFrame>
-      <div className="flex flex-wrap items-center gap-1.5">
+      <div className={chipRow}>
         <button type="button" onClick={() => setMode("enc")} className={chip(mode === "enc")}>
           এনক্রিপ্ট
         </button>

@@ -40,8 +40,7 @@ export async function IctCourseHeader({ locale }: { locale: Locale }) {
   ];
   const i = "size-5";
   const more: MoreItem[] = [
-    { href: home, label: S.home, icon: <HomeIcon className={i} />, exact: true },
-    { href: "code", label: S.code, icon: <CodeIcon className={i} /> },
+    // Course home and the playground are already in the bottom tab bar, so they stay out of here.
     { event: "tutor", label: L.tutor, icon: <TutorIcon className={i} />, notOnLesson: true },
     { href: "progress", label: S.progressPage, icon: <ProgressIcon className={i} /> },
     { event: "notes", label: S.courseNotes, icon: <NotesIcon className={i} /> },

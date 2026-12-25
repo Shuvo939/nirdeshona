@@ -6,7 +6,7 @@ import { useMemo, useState } from "react";
 import { BASE_NAME, BASES, convert, isValid, type Base } from "@/lib/ict/number";
 import { cn } from "@/lib/utils";
 
-import { chip, field, LabFrame, useLabUse } from "./shared";
+import { chip, chipRow, field, LabFrame, useLabUse } from "./shared";
 
 /** Number System Lab: one number in every base, the steps between any two, and practice. */
 export function NumberLab({ value: v0 = "25", from: f0 = 10, to: t0 = 2 }: { value?: string; from?: Base; to?: Base }) {
@@ -34,7 +34,7 @@ export function NumberLab({ value: v0 = "25", from: f0 = 10, to: t0 = 2 }: { val
         </label>
         <div>
           <span className="mb-1 block text-xs font-semibold text-muted-foreground">যে পদ্ধতিতে লেখা</span>
-          <div className="flex flex-wrap gap-1.5">
+          <div className={chipRow}>
             {BASES.map((b) => (
               <button key={b} type="button" onClick={() => (mark(), setFrom(b))} className={chip(b === from)}>
                 {b}
@@ -44,7 +44,7 @@ export function NumberLab({ value: v0 = "25", from: f0 = 10, to: t0 = 2 }: { val
         </div>
         <div>
           <span className="mb-1 block text-xs font-semibold text-muted-foreground">যে পদ্ধতিতে নিতে চাও</span>
-          <div className="flex flex-wrap gap-1.5">
+          <div className={chipRow}>
             {BASES.map((b) => (
               <button key={b} type="button" onClick={() => (mark(), setTo(b))} className={chip(b === to)}>
                 {b}

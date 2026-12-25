@@ -17,7 +17,9 @@ export function useLabUse() {
 }
 
 export const field = "h-11 w-full rounded-2xl border border-border bg-card px-3 text-[15px] outline-none focus:border-foreground/30";
-export const chip = (on: boolean) => cn("rounded-full px-3 py-1.5 text-sm font-semibold transition", on ? "bg-foreground text-background" : "bg-muted hover:bg-muted/70");
+/** A one-line row of choices: it scrolls sideways on a phone instead of wrapping into a jumble. */
+export const chipRow = "-mx-1 flex items-center gap-1.5 overflow-x-auto px-1 py-0.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden";
+export const chip = (on: boolean) => cn("shrink-0 whitespace-nowrap rounded-full px-3.5 py-1.5 text-sm font-semibold transition active:scale-95", on ? "bg-foreground text-background" : "bg-muted hover:bg-muted/70");
 
 export function LabFrame({ title, children, className }: { title?: string; children: ReactNode; className?: string }) {
   return (

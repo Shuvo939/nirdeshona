@@ -68,7 +68,7 @@ export function QuoteActions({ q, locale, labels, tone = "light", open = true, w
   return (
     <div className={cn("flex items-center gap-0.5", wide ? "flex-wrap" : "-ml-2.5")}>
       <button type="button" onClick={() => toggle(q.id, "like", q.likes)} aria-pressed={isLiked} aria-label={labels.like} title={labels.like} className={cn(btn, isLiked && "text-rose-500 hover:text-rose-500")}>
-        <Heart className={cn("size-[18px]", isLiked && "fill-current")} />
+        <Heart className={cn("size-[22px]", isLiked && "fill-current")} />
         {count > 0 && <span className="tabular-nums">{formatNumber(count, locale)}</span>}
         {wide && count === 0 && <span>{labels.like}</span>}
       </button>

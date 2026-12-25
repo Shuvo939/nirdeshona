@@ -9,7 +9,7 @@ import type { Locale } from "@/lib/i18n/config";
 import { cn } from "@/lib/utils";
 
 import { CodeEditor } from "../code-editor";
-import { chip, LabFrame, useLabUse } from "./shared";
+import { chip, chipRow, LabFrame, useLabUse } from "./shared";
 
 export const WEB_TEMPLATES: Record<string, { label: string; html: string; css: string; js: string }> = {
   start: {
@@ -105,7 +105,7 @@ export function WebLab({ locale, L, html, css, js, template, onChange, compact }
   return (
     <LabFrame className={compact ? "p-3 sm:p-4" : undefined}>
       {dialog}
-      <div className="flex flex-wrap items-center gap-1.5">
+      <div className={chipRow}>
         <span className="inline-flex rounded-full bg-muted p-0.5 lg:hidden">
           <button type="button" onClick={() => setView("code")} className={chip(view === "code")}>
             <Code2 className="mr-1 inline size-3.5" />

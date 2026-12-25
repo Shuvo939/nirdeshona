@@ -9,7 +9,7 @@ import { cn } from "@/lib/utils";
 
 import { CodeEditor } from "../code-editor";
 import { traceC, type TraceStep } from "../runner";
-import { chip, LabFrame, useLabUse } from "./shared";
+import { chip, chipRow, LabFrame, useLabUse } from "./shared";
 
 /**
  * Programming Logic Lab: runs a C program one line at a time (in the browser) and shows which
@@ -60,7 +60,7 @@ export function TraceLab({ L, preset: p0 = "sum-loop", code: c0 }: { L: IctLabel
 
   return (
     <LabFrame>
-      <div className="flex flex-wrap gap-1.5">
+      <div className={chipRow}>
         {Object.entries(TRACE_PRESETS).map(([k, v]) => (
           <button
             key={k}

@@ -19,18 +19,18 @@ export const House = i("nd-house", [
   ["path", { d: "M9.5 20.5V15a2.5 2.5 0 0 1 5 0v5.5", key: "b" }],
 ]);
 
-export const Menu = i("nd-menu", [
-  ["path", { d: "M4 7h16", key: "a" }],
-  ["path", { d: "M4 12h11", key: "b" }],
-  ["path", { d: "M4 17h16", key: "c" }],
-]);
+/** The menu: three equal bars, drawn a little heavier so it is easy to find. */
+export const Menu = i("nd-menu", [["path", { d: "M4 6.5h16M4 12h16M4 17.5h16", strokeWidth: 2.4, key: "a" }]]);
 
-/** The course contents: dots and bars. */
+/** The course contents: rounded bullets with a soft tint, bars of falling length. */
 export const List = i("nd-list", [
-  ["circle", { cx: 5, cy: 6.5, r: 1.4, ...DOT, key: "d1" }],
-  ["circle", { cx: 5, cy: 12, r: 1.4, ...DOT, key: "d2" }],
-  ["circle", { cx: 5, cy: 17.5, r: 1.4, ...DOT, key: "d3" }],
-  ["path", { d: "M9.5 6.5H20M9.5 12H20M9.5 17.5H16", key: "l" }],
+  ["rect", { x: 3, y: 4.5, width: 4, height: 4, rx: 1.3, ...T, key: "t1" }],
+  ["rect", { x: 3, y: 10, width: 4, height: 4, rx: 1.3, ...T, key: "t2" }],
+  ["rect", { x: 3, y: 15.5, width: 4, height: 4, rx: 1.3, ...T, key: "t3" }],
+  ["rect", { x: 3, y: 4.5, width: 4, height: 4, rx: 1.3, key: "a1" }],
+  ["rect", { x: 3, y: 10, width: 4, height: 4, rx: 1.3, key: "a2" }],
+  ["rect", { x: 3, y: 15.5, width: 4, height: 4, rx: 1.3, key: "a3" }],
+  ["path", { d: "M10.5 6.5h10M10.5 12h8M10.5 17.5h5.5", strokeWidth: 2.4, key: "l" }],
 ]);
 
 export const LayoutGrid = i("nd-grid", [
@@ -50,7 +50,8 @@ export const Search = i("nd-search", [
 
 export const Plus = i("nd-plus", [["path", { d: "M12 5v14M5 12h14", key: "a" }]]);
 
-export const ArrowLeft = i("nd-arrow-left", [["path", { d: "M19 12H5.5M11 5.5 4.5 12l6.5 6.5", key: "a" }]]);
+/** Back: drawn heavier than the rest, so it is easy to find and tap. */
+export const ArrowLeft = i("nd-arrow-left", [["path", { d: "M19.5 12H5M10.5 5.5 4 12l6.5 6.5", strokeWidth: 2.6, key: "a" }]]);
 export const ArrowRight = i("nd-arrow-right", [["path", { d: "M5 12h13.5M13 5.5l6.5 6.5-6.5 6.5", key: "a" }]]);
 
 export const Share2 = i("nd-share", [
@@ -143,11 +144,14 @@ export const Megaphone = i("nd-megaphone", [
   ["path", { d: "M7 15.5 8.5 20h2.5l-1.3-3.8M20 9.5a3.5 3.5 0 0 1 0 5", key: "b" }],
 ]);
 
-export const Newspaper = i("nd-news", [
-  ["rect", { x: 3.5, y: 4, width: 14, height: 16, rx: 2.5, ...T, key: "t" }],
-  ["path", { d: "M17.5 8H19a1.5 1.5 0 0 1 1.5 1.5V18a2 2 0 0 1-2 2H6A2.5 2.5 0 0 1 3.5 17.5v-11A2.5 2.5 0 0 1 6 4h9a2.5 2.5 0 0 1 2.5 2.5V18a2 2 0 0 0 1 1.7", key: "a" }],
-  ["rect", { x: 7, y: 7.5, width: 7, height: 4, rx: 1, key: "b" }],
-  ["path", { d: "M7 15h7M7 17.5h4.5", key: "c" }],
+/** The blog: a written page with a pen still on it. */
+export const Newspaper = i("nd-blog", [
+  ["path", { d: "M13 20.5H7a2 2 0 0 1-2-2v-13a2 2 0 0 1 2-2h7.5L19 8v3", ...T, key: "t" }],
+  ["path", { d: "M13 20.5H7a2 2 0 0 1-2-2v-13a2 2 0 0 1 2-2h7.5L19 8v3", key: "a" }],
+  ["path", { d: "M14.5 3.5V8H19", key: "b" }],
+  ["path", { d: "M8.5 11.5h6M8.5 15h3", key: "c" }],
+  ["path", { d: "M19.6 13.6a1.7 1.7 0 0 1 2.4 2.4l-5.2 5.2-3.2.8.8-3.2z", ...T, key: "pt" }],
+  ["path", { d: "M19.6 13.6a1.7 1.7 0 0 1 2.4 2.4l-5.2 5.2-3.2.8.8-3.2z", key: "p" }],
 ]);
 
 /* ---------------------------------------------------------------- study */

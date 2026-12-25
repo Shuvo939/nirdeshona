@@ -6,7 +6,7 @@ import { useEffect, useMemo, useState } from "react";
 import { FLOWS, type FBox } from "@/lib/ict/flowcharts";
 import { cn } from "@/lib/utils";
 
-import { chip, LabFrame, useLabUse } from "./shared";
+import { chip, chipRow, LabFrame, useLabUse } from "./shared";
 
 const BW = 130;
 const BH = 42;
@@ -66,7 +66,7 @@ export function FlowchartLab({ algo: a0 = "largest3" }: { algo?: string }) {
   };
   return (
     <LabFrame>
-      <div className="flex flex-wrap gap-1.5">
+      <div className={chipRow}>
         {Object.entries(FLOWS).map(([k, f]) => (
           <button key={k} type="button" onClick={() => choose(k)} className={chip(k === algo)}>
             {f.label}
