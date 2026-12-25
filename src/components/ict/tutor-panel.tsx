@@ -1,5 +1,9 @@
 "use client";
 
+import { useIctMe } from "@/components/ict/me";
+import { ProWall } from "@/components/ict/pro-gate";
+import type { Locale } from "@/lib/i18n/config";
+
 import { GraduationCap, Loader2, Paperclip, Send, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import ReactMarkdown from "react-markdown";
@@ -36,6 +40,8 @@ export function TutorButton({ label, lesson, className }: { label: string; lesso
 export function TutorPanel({ locale, L, lesson: pageLesson }: { locale: string; L: IctLabels; lesson?: string }) {
   const T = L.tutorPanel;
   const { user } = useAccount();
+  const { toolLocked } = useIctMe();
+  const locked = toolLocked("tutor");
   const [open, setOpen] = useState(false);
   const [mode, setMode] = useState<TutorMode>("explain");
   const [q, setQ] = useState("");
@@ -96,7 +102,9 @@ export function TutorPanel({ locale, L, lesson: pageLesson }: { locale: string; 
             ))}
           </div>
           <div ref={scroller} className="nd-scroll-thin min-h-0 flex-1 overflow-y-auto px-4">
-            {!user ? (
+            {locked ? (
+              <ProWall locale={locale as Locale} signedIn={!!user} compact />
+            ) : !user ? (
               <div className="rounded-2xl bg-muted/60 p-4 text-sm">
                 {T.login}{" "}
                 <Link href={`/${locale}/login?next=${encodeURIComponent(typeof location === "undefined" ? `/${locale}/ict` : location.pathname)}`} className="font-semibold underline">
@@ -122,7 +130,7 @@ export function TutorPanel({ locale, L, lesson: pageLesson }: { locale: string; 
                               </ul>
             )}
           </div>
-          {user && (
+          {user && !locked && (
             <div className="border-t border-border p-3">
               {ctx?.code && (
                 <p className="mb-2 flex items-center gap-1.5 rounded-xl bg-muted px-2.5 py-1.5 text-xs">

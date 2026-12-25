@@ -7,6 +7,7 @@ import { ActionForm } from "@/components/admin/action-form";
 import { ConfirmButton } from "@/components/admin/confirm-button";
 import { MarkdownEditor } from "@/components/admin/markdown-editor";
 import { Card, input, Label } from "@/components/admin/ui";
+import { PRO_TOOLS } from "@/lib/courses/access-rules";
 import { UploadField } from "@/components/admin/upload-field";
 
 type Course = {
@@ -29,6 +30,19 @@ type Course = {
   featured: boolean;
   sequential: boolean;
   passPercent: number;
+  access?: string;
+  priceBdt?: number | null;
+  compareBdt?: number | null;
+  builtin?: string | null;
+  proFeatures?: string[];
+};
+
+const TOOL_LABELS: Record<string, string> = {
+  labs: "Virtual labs",
+  challenges: "Coding challenges",
+  playground: "Playground (saved projects)",
+  tests: "Chapter and model tests",
+  tutor: "AI tutor",
 };
 type Level = { id: string; nameEn: string; subjects: { id: string; nameEn: string }[] };
 
@@ -65,8 +79,8 @@ export function CourseForm({ course, levels, base }: { course?: Course; levels: 
               <Label text="Subtitle" hint="One line under the title" className="sm:col-span-2">
                 <input name="subtitle" defaultValue={course?.subtitle ?? ""} className={input} />
               </Label>
-              <Label text="Slug" hint="English, used in the link. Empty = from the title." error={s?.fieldErrors?.slug}>
-                <input name="slug" defaultValue={course?.slug} className={input} />
+              <Label text="Slug" hint={course?.builtin ? "Fixed for a built-in course" : "English, used in the link. Empty = from the title."} error={s?.fieldErrors?.slug}>
+                <input name="slug" defaultValue={course?.slug} readOnly={!!course?.builtin} className={input} />
               </Label>
               <Label text="Language">
                 <select name="locale" defaultValue={course?.locale ?? "bn"} className={input}>
@@ -159,6 +173,35 @@ export function CourseForm({ course, levels, base }: { course?: Course; levels: 
                   <span className="block text-xs text-muted-foreground">Each lesson unlocks when the ones before it are finished. Free previews stay open.</span>
                 </span>
               </label>
+            </Card>
+            <Card className="flex flex-col gap-3">
+              <p className="text-sm font-medium">Access and price</p>
+              <Label text="Who can open it" hint="Mixed: free lessons with Pro ones (tick Pro on a lesson). Free previews always open.">
+                <select name="access" defaultValue={course?.access ?? "free"} className={input}>
+                  <option value="free">Free — everyone</option>
+                  <option value="mixed">Mixed — some lessons and tools Pro</option>
+                  <option value="pro">Pro — the whole course</option>
+                </select>
+              </Label>
+              <div className="grid grid-cols-2 gap-2">
+                <Label text="Price (৳)" hint="Pro for this course alone" error={s?.fieldErrors?.priceBdt}>
+                  <input name="priceBdt" type="number" min={0} defaultValue={course?.priceBdt ?? ""} className={input} />
+                </Label>
+                <Label text="Was (৳)" hint="Struck through" error={s?.fieldErrors?.compareBdt}>
+                  <input name="compareBdt" type="number" min={0} defaultValue={course?.compareBdt ?? ""} className={input} />
+                </Label>
+              </div>
+              {course?.builtin && (
+                <fieldset className="flex flex-col gap-1.5">
+                  <legend className="mb-1 text-sm font-medium">Pro tools (in a mixed course)</legend>
+                  {PRO_TOOLS.map((k) => (
+                    <label key={k} className="flex items-center gap-2 text-sm">
+                      <input type="checkbox" name="proTools" value={k} defaultChecked={course.proFeatures?.includes(k)} /> {TOOL_LABELS[k]}
+                    </label>
+                  ))}
+                </fieldset>
+              )}
+              <p className="text-xs text-muted-foreground">Pro opens with a plan that includes &ldquo;All Pro courses&rdquo;, or when you give a learner this course below.</p>
             </Card>
             <Card className="flex flex-col gap-2">
               <p className="text-sm font-medium">Cover image</p>

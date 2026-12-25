@@ -6,7 +6,9 @@ import { CourseReviewToggle } from "@/components/admin/forms/course-review-toggl
 import { CourseForm } from "@/components/admin/forms/course-form";
 import { CurriculumEditor } from "@/components/admin/forms/course-curriculum";
 import { AdminHeader, Badge, btnGhost, Card } from "@/components/admin/ui";
-import { curriculum, getCourseAdmin } from "@/lib/admin/queries";
+import { courseGrantsAdmin, curriculum, getCourseAdmin } from "@/lib/admin/queries";
+import { CourseGrants } from "@/components/admin/forms/course-grants";
+import { roleAtLeast } from "@/lib/auth/session";
 import { canEditCourse } from "@/lib/auth/ownership";
 import { requireRole } from "@/lib/auth/session";
 import { courseAnalytics } from "@/lib/courses";
@@ -22,7 +24,8 @@ export default async function EditCourse({ params }: PageProps<"/[lang]/admin/co
   const [data, levels] = await Promise.all([/^[0-9a-f-]{36}$/.test(id) ? getCourseAdmin(id) : null, curriculum()]);
   if (!data) notFound();
   const { course, modules, students, finished, reviews } = data;
-  const stats = await courseAnalytics(course.id, course.passPercent);
+  const isAdmin = roleAtLeast(user.role, "admin");
+  const [stats, grants] = await Promise.all([courseAnalytics(course.id, course.passPercent), isAdmin ? courseGrantsAdmin(course.id) : Promise.resolve([])]);
   const rate = (x: number) => (stats.enrolled ? Math.round((x / stats.enrolled) * 100) : 0);
   const base = `/${lang}/admin/courses`;
   return (
@@ -82,7 +85,34 @@ export default async function EditCourse({ params }: PageProps<"/[lang]/admin/co
           </div>
         )}
       </Card>
-      <CurriculumEditor courseId={course.id} modules={modules} lessonBase={`${base}/${course.id}/lessons`} />
+      {course.builtin ? (
+        <Card className="flex flex-col gap-3">
+          <div>
+            <h2 className="text-lg font-bold text-brand-deep">Curriculum</h2>
+            <p className="text-sm text-muted-foreground">Built in: chapters and lessons follow the code on every deploy. Open a lesson to make it a free preview or Pro.</p>
+          </div>
+          {modules.map((m) => (
+            <div key={m.id}>
+              <p className="mb-1 text-sm font-semibold">{m.title}</p>
+              <ul className="flex flex-col gap-1">
+                {m.lessons.map((l) => (
+                  <li key={l.id}>
+                    <Link href={`${base}/${course.id}/lessons/${l.id}`} className="flex items-center gap-2 rounded-xl px-2 py-1.5 text-sm hover:bg-muted">
+                      <span className="min-w-0 flex-1 truncate">{l.title}</span>
+                      {l.preview && <Badge value="preview">preview</Badge>}
+                      {l.pro && <Badge value="pro">Pro</Badge>}
+                      <span className="text-xs tabular-nums text-muted-foreground">{l.done} done</span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
+        </Card>
+      ) : (
+        <CurriculumEditor courseId={course.id} modules={modules} lessonBase={`${base}/${course.id}/lessons`} />
+      )}
+      {isAdmin && <CourseGrants courseId={course.id} grants={grants} />}
       <CourseForm course={course} levels={levels} base={base} />
       <Card className="flex flex-col gap-3">
         <h2 className="text-lg font-bold text-brand-deep">Reviews ({reviews.length})</h2>

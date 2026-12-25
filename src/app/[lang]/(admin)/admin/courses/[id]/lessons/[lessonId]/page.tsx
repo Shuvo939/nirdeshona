@@ -1,7 +1,7 @@
 import Link from "@/components/ui/link";
 import { notFound } from "next/navigation";
 
-import { LessonForm } from "@/components/admin/forms/lesson-form";
+import { BuiltinLessonForm, LessonForm } from "@/components/admin/forms/lesson-form";
 import { AdminHeader, btnGhost } from "@/components/admin/ui";
 import { getCourseAdmin, getLessonAdmin, quizExamOptions } from "@/lib/admin/queries";
 import { canEditCourse } from "@/lib/auth/ownership";
@@ -36,7 +36,7 @@ export default async function EditLesson({ params }: PageProps<"/[lang]/admin/co
           </span>
         }
       />
-      <LessonForm lesson={lesson} modules={data.modules.map((m) => ({ id: m.id, title: m.title }))} exams={exams} back={back} />
+      {lesson.builtinKey ? <BuiltinLessonForm lesson={lesson} back={back} /> : <LessonForm lesson={lesson} modules={data.modules.map((m) => ({ id: m.id, title: m.title }))} exams={exams} back={back} />}
     </>
   );
 }

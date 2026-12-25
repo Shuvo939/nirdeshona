@@ -15,6 +15,10 @@ export const AD_SLOTS = {
   dashboard: { label: "Dashboard", hint: "At the end of the dashboard overview." },
   result: { label: "Exam result page", hint: "Only after the exam is submitted, never while answering." },
   footer: { label: "Above the footer", hint: "On content pages, a slim banner before the footer." },
+  "course-page": { label: "Course page (before enrolling)", hint: "Under the curriculum on a course's page. Never for Pro learners of that course." },
+  "course-home": { label: "Course home (HSC ICT)", hint: "Between the chapters and the tools on the course home. Never for Pro learners." },
+  "lesson-end": { label: "End of a lesson", hint: "After the lesson and its questions, before previous/next. Never inside the text, labs, code or tests; never for Pro learners." },
+  "lesson-side": { label: "Lesson sidebar (laptops)", hint: "Under the contents beside a lesson on wide screens; not on phones. Never for Pro learners." },
 } as const;
 export type AdSlotKey = keyof typeof AD_SLOTS;
 export const AD_SLOT_KEYS = Object.keys(AD_SLOTS) as AdSlotKey[];
@@ -24,7 +28,7 @@ export const isAdSlot = (s: string): s is AdSlotKey => s in AD_SLOTS;
  * Pages that never show an ad, whatever a campaign says: answering an exam, signing in, paying,
  * the admin, embeds, account security. Paths without the language prefix.
  */
-const NEVER = [/^\/exams\/attempt\//, /^\/exams\/[^/]+\/(start|take|live)/, /^\/admin/, /^\/(login|signup|verify-login|forgot-password|reset-password|welcome)/, /^\/embed/, /^\/account/, /^\/pricing\/pay/, /^\/dashboard\/plan/, /^\/help\/ask/, /^\/sponsor\//];
+const NEVER = [/^\/exams\/attempt\//, /^\/exams\/[^/]+\/(start|take|live)/, /^\/admin/, /^\/(login|signup|verify-login|forgot-password|reset-password|welcome)/, /^\/embed/, /^\/account/, /^\/pricing\/pay/, /^\/dashboard\/plan/, /^\/help\/ask/, /^\/sponsor\//, /^\/ict\/(code|lab|challenges|tests)(\/|$)/, /^\/courses\/[^/]+\/learn\/[^/]+\/quiz/];
 export function adFreePath(path: string, slot?: string): boolean {
   const p = path.replace(/^\/(bn|en)(?=\/|$)/, "") || "/";
   // The result page shares the attempt address; its page renders the "result" slot only once submitted.

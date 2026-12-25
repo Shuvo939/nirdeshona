@@ -1,0 +1,42 @@
+import { z } from "zod";
+
+import { getSessionUser } from "@/lib/auth/session";
+import { rateLimited, tooMany } from "@/lib/edge";
+import { createCustomQuiz } from "@/lib/exam/custom";
+import { errorResponse, json, sameOrigin } from "@/lib/http";
+import { ictBank } from "@/lib/ict/bank";
+import { ictToolLocked } from "@/lib/ict/course";
+import { ICT_TESTS, isIctTestKind } from "@/lib/ict/tests";
+
+const Body = z.object({ kind: z.string().refine(isIctTestKind), chapter: z.number().int().min(1).max(6).optional(), locale: z.enum(["bn", "en"]) });
+
+/** Start an HSC ICT test (chapter, model, mistakes, unseen) from the question bank; returns the attempt. */
+export async function POST(req: Request) {
+  if (!sameOrigin(req)) return json({ error: "forbidden" }, 403);
+  const user = await getSessionUser();
+  if (!user) return json({ error: "unauthorized" }, 401);
+  if (await rateLimited("strict", `ict-test:${user.id}`)) return tooMany();
+  const p = Body.safeParse(await req.json().catch(() => null));
+  if (!p.success || !isIctTestKind(p.data.kind)) return json({ error: "invalid" }, 400);
+  if (await ictToolLocked(user.id, "tests")) return json({ error: "pro" }, 402);
+  const spec = ICT_TESTS[p.data.kind];
+  const bank = await ictBank();
+  if (!bank) return json({ error: "unavailable" }, 503);
+  const chapterId = spec.scope === "chapter" && p.data.chapter ? bank.chapters[p.data.chapter]?.id : undefined;
+  if (spec.scope === "chapter" && !chapterId) return json({ error: "invalid" }, 400);
+  try {
+    const attempt = await createCustomQuiz(user.id, {
+      subjectIds: [bank.subjectId],
+      chapterIds: chapterId ? [chapterId] : undefined,
+      source: spec.source,
+      count: spec.count,
+      secondsPerQuestion: spec.minutes ? 60 : 0,
+      totalMinutes: spec.minutes,
+      shuffleOptions: true,
+      locale: p.data.locale,
+    });
+    return json({ attemptId: attempt.id });
+  } catch (err) {
+    return errorResponse(err);
+  }
+}

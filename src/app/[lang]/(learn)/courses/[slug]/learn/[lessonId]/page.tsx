@@ -1,3 +1,4 @@
+import { AdSlot } from "@/components/ads/ad-slot";
 import type { Metadata } from "next";
 import { ArrowLeft, ChevronLeft, ChevronRight, ClipboardCheck, Clock, ExternalLink, FileDown, Lock, Paperclip } from "lucide-react";
 import Link from "@/components/ui/link";
@@ -18,6 +19,10 @@ import { getSessionUser, roleAtLeast } from "@/lib/auth/session";
 import { getExamById } from "@/lib/content/queries";
 import { quizState, completedLessonIds, getCourse, getCurriculum, getEnrollment, lessonNotesFor, touchLesson, type Curriculum } from "@/lib/courses";
 import { lockedLessons, nextToDo } from "@/lib/courses/gating";
+import { courseTier, lessonOpen } from "@/lib/courses/access";
+import { builtinLessonPath } from "@/lib/courses/builtin";
+import { AppMark } from "@/components/layout/brand";
+import { HeaderAccount } from "@/components/layout/header-account";
 import { videoEmbed } from "@/lib/courses/video";
 import { formatNumber, isLocale, type Locale } from "@/lib/i18n/config";
 import { getDict } from "@/lib/i18n/dict";
@@ -89,12 +94,18 @@ export default async function LessonPage({ params }: PageProps<"/[lang]/courses/
   const idx = lessons.findIndex((l) => l.id === lessonId);
   if (idx < 0) notFound();
   const lesson = lessons[idx];
-  const enrollment = user ? await getEnrollment(user.id, course.id) : null;
-  const canView = !!enrollment || lesson.preview || staff;
+  // A built-in course (HSC ICT) has its own lesson pages.
+  const own = builtinLessonPath(course.builtin, lesson.builtinKey);
+  if (own) redirect(href(locale, own));
+  const [enrollment, tier] = await Promise.all([user ? getEnrollment(user.id, course.id) : null, staff ? ("pro" as const) : courseTier(user?.id, course.id)]);
+  const proLocked = !staff && !lessonOpen(course.access, lesson, tier);
+  const canView = (!!enrollment || lesson.preview || staff) && !proLocked;
   const self = href(locale, `/courses/${course.slug}/learn/${lesson.id}`);
   if (!user && !lesson.preview) redirect(href(locale, `/login?next=${encodeURIComponent(self)}`));
 
   const t = getDict(locale);
+  const { headerKit } = await import("@/components/layout/header");
+  const { accountLabels } = await headerKit(locale);
   const [done, note, exam, quiz] = await Promise.all([
     user && enrollment ? completedLessonIds(user.id, course.id) : Promise.resolve(new Set<string>()),
     user && enrollment ? lessonNotesFor(user.id, lesson.id) : Promise.resolve([]),
@@ -122,12 +133,15 @@ export default async function LessonPage({ params }: PageProps<"/[lang]/courses/
   const quizBase = `${self}/quiz`;
 
   return (
-    <div className="bg-surface">
+    <div className="course-ui bg-surface">
       {/* Course bar */}
-      <div className="sticky top-16 z-30 border-b border-border bg-background/95 backdrop-blur">
+      <div className="sticky top-0 z-30 border-b border-border bg-background/95 backdrop-blur">
         <div className="mx-auto flex max-w-7xl items-center gap-3 px-4 py-2.5">
           <Link href={href(locale, `/courses/${course.slug}`)} className="grid size-9 shrink-0 place-items-center rounded-xl hover:bg-muted" aria-label={course.title}>
             <ArrowLeft className="size-4" />
+          </Link>
+          <Link href={href(locale, "/")} aria-label={t.brand} className="shrink-0 max-sm:hidden">
+            <AppMark className="size-9" alt={t.brand} />
           </Link>
           <div className="min-w-0 flex-1">
             <p className="truncate font-display text-base text-brand-deep">{course.title}</p>
@@ -145,15 +159,17 @@ export default async function LessonPage({ params }: PageProps<"/[lang]/courses/
           <CurriculumDrawer label={t.courses.contents} close={t.ui.close}>
             {sidebar}
           </CurriculumDrawer>
+          <HeaderAccount locale={locale} labels={accountLabels} />
         </div>
       </div>
 
       <div className="mx-auto grid max-w-7xl gap-6 px-4 py-6 lg:grid-cols-[19rem_minmax(0,1fr)]">
         <aside className="hidden lg:block">
-          <div className="sticky top-36 max-h-[calc(100dvh-10rem)] overflow-y-auto rounded-3xl border border-border bg-card shadow-soft">
+          <div className="sticky top-20 max-h-[calc(100dvh-6rem)] overflow-y-auto rounded-3xl border border-border bg-card shadow-soft">
             <p className="border-b border-border px-4 py-3 font-semibold">{t.courses.contents}</p>
             {sidebar}
           </div>
+          <AdSlot slot="lesson-side" wideOnly off={tier === "pro"} className="mt-4" />
         </aside>
 
         <main className="flex min-w-0 flex-col gap-5">
@@ -172,7 +188,18 @@ export default async function LessonPage({ params }: PageProps<"/[lang]/courses/
             </p>
           </header>
 
-          {!canView ? (
+          {proLocked ? (
+            <div className="flex flex-col items-center gap-4 rounded-3xl bg-foreground p-8 text-center text-background shadow-soft">
+              <span className="grid size-14 place-items-center rounded-2xl bg-background/15">
+                <Lock className="size-6" />
+              </span>
+              <p className="text-lg font-semibold">{t.courses.proLocked}</p>
+              <p className="max-w-sm opacity-80">{t.courses.proLockedText}</p>
+              <Link href={href(locale, `/pricing?course=${encodeURIComponent(course.slug)}`)} className="inline-flex min-h-11 items-center rounded-full bg-background px-6 text-sm font-semibold text-foreground">
+                {t.courses.getPro}
+              </Link>
+            </div>
+          ) : !canView ? (
             <div className="flex flex-col items-center gap-4 rounded-3xl border border-border bg-card p-8 text-center shadow-soft">
               <span className="grid size-14 place-items-center rounded-2xl tint-green">
                 <Lock className="size-6" />
@@ -324,6 +351,8 @@ export default async function LessonPage({ params }: PageProps<"/[lang]/courses/
                   </div>
                 </div>
               )}
+
+              {lesson.kind !== "quiz" && <AdSlot slot="lesson-end" off={tier === "pro"} />}
 
               <div className="flex items-center justify-between gap-3">
                 {prev ? (

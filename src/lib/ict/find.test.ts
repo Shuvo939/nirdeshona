@@ -14,7 +14,7 @@ describe("namesIct", () => {
 describe("findIct", () => {
   it("puts the course first", () => {
     const hits = findIct("এইচএসসি আইসিটি", "bn");
-    expect(hits[0]?.path).toBe("/ict");
+    expect(hits[0]?.path).toBe("/courses/hsc-ict");
   });
   it("finds lessons by title", () => {
     const hits = findIct("সংখ্যা পদ্ধতি", "bn");

@@ -17,6 +17,8 @@ export const FEATURES = {
   "ai.quizmaker": { period: "month", free: 10, live: true, bn: "নোট থেকে কুইজ", en: "Quizzes from your notes" },
   "ai.coach": { period: "month", free: 4, live: true, bn: "এআই কোচের পরামর্শ", en: "AI coach advice" },
   "ai.writing": { period: "month", free: 10, live: true, bn: "লিখিত উত্তর যাচাই", en: "Written-answer checking" },
+  // Any limit other than 0 opens every Pro course and every Pro lesson (one course can also be granted alone).
+  "courses.pro": { period: "total", free: 0, live: true, bn: "সব প্রো কোর্স", en: "All Pro courses" },
   // Any limit other than 0 ("off") makes the plan ad-free.
   "ads.free": { period: "total", free: 0, live: true, bn: "বিজ্ঞাপনমুক্ত", en: "Ad-free" },
 } satisfies Record<string, FeatureDef>;

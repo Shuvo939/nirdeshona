@@ -13,6 +13,8 @@ export const courseLevel = pgEnum("course_level", ["beginner", "intermediate", "
 /** Catalog shelves: Basic (Bangla, English, technology), Class 9–12, Admission, Jobs, Skills. */
 export const courseCategory = pgEnum("course_category", ["basic", "school", "hsc", "admission", "jobs", "skills"]);
 export const lessonKind = pgEnum("lesson_kind", ["text", "video", "pdf", "quiz"]);
+/** Who can open a course: everyone, Pro learners only, or free lessons with Pro ones mixed in. */
+export const courseAccess = pgEnum("course_access", ["free", "pro", "mixed"]);
 
 export const courses = pgTable(
   "courses",
@@ -39,6 +41,14 @@ export const courses = pgTable(
     // Lessons open in order: each one unlocks when every earlier lesson is finished (lib/courses/gating.ts).
     sequential: boolean().notNull().default(false),
     featured: boolean().notNull().default(false),
+    access: courseAccess().notNull().default("free"),
+    /** Price of Pro access to this one course (taka); null = only through a Pro plan. */
+    priceBdt: integer(),
+    compareBdt: integer(),
+    /** A course whose lessons live in code ("ict" = HSC ICT, lib/ict); its rows are kept in step by the content seed. */
+    builtin: text().unique(),
+    /** Built-in courses: which of its tools are Pro ("labs", "challenges", "playground", "tests", "tutor"). */
+    proFeatures: jsonb().$type<string[]>().notNull().default([]),
     publishedAt: timestamp({ withTimezone: true }),
     createdBy: text().references(() => users.id, { onDelete: "set null" }),
     createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
@@ -56,8 +66,10 @@ export const courseModules = pgTable(
       .references(() => courses.id, { onDelete: "cascade" }),
     title: text().notNull(),
     sort: smallint().notNull().default(0),
+    /** Built-in courses: the chapter this module mirrors ("ch3"). */
+    builtinKey: text(),
   },
-  (t) => [index().on(t.courseId, t.sort)],
+  (t) => [index().on(t.courseId, t.sort), uniqueIndex().on(t.courseId, t.builtinKey)],
 );
 
 export const courseLessons = pgTable(
@@ -82,9 +94,13 @@ export const courseLessons = pgTable(
     resources: jsonb().$type<{ title: string; key?: string; url?: string }[]>().notNull().default([]),
     /** Completing the lesson needs a pass in every exercise embedded in its text. */
     requireExercises: boolean().notNull().default(false),
+    /** In a mixed course: opens only for Pro learners (preview still wins). */
+    pro: boolean().notNull().default(false),
+    /** Built-in courses: the lesson in code this row mirrors ("ch3/conversion"). */
+    builtinKey: text(),
     sort: smallint().notNull().default(0),
   },
-  (t) => [index().on(t.moduleId, t.sort), index().on(t.courseId)],
+  (t) => [index().on(t.moduleId, t.sort), index().on(t.courseId), uniqueIndex().on(t.courseId, t.builtinKey)],
 );
 
 export const enrollments = pgTable(
@@ -242,4 +258,23 @@ export const noteSummaries = pgTable(
     createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
   },
   (t) => [uniqueIndex().on(t.userId, t.courseId, t.lang)],
+);
+
+/** Pro access to one course given to one learner (by staff today; by payment later). */
+export const courseGrants = pgTable(
+  "course_grants",
+  {
+    userId: text()
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    courseId: uuid()
+      .notNull()
+      .references(() => courses.id, { onDelete: "cascade" }),
+    source: text().notNull().default("admin"), // admin | scholarship | payment
+    endsAt: timestamp({ withTimezone: true }), // null = no end
+    grantedBy: text().references(() => users.id, { onDelete: "set null" }),
+    note: text(),
+    createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [primaryKey({ columns: [t.userId, t.courseId] }), index().on(t.courseId)],
 );

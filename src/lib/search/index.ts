@@ -149,7 +149,9 @@ export async function search(rawQuery: string, locale: Locale, limitPerKind = 6)
       ...exs.map((e) => ({ kind: "exam" as const, id: e.id, title: e.title, snippet: e.description, path: `/exams/${e.slug}`, lang: e.lang as Locale })),
       ...docs.map((d) => ({ kind: "document" as const, id: d.id, title: bn ? d.titleBn : d.titleEn, snippet: (bn ? d.dBn : d.dEn) ?? null, path: d.category ? `/documents/${d.category}` : "/documents", lang: locale })),
       // The HSC ICT course is code-defined (no `courses` row): matched by name, chapter or lesson title.
-      ...findIct(q, locale, limitPerKind).map((h) => ({ kind: "course" as const, ...h, lang: locale })),
+      ...findIct(q, locale, limitPerKind)
+        .filter((h) => !crs.some((c) => `/courses/${c.slug}` === h.path))
+        .map((h) => ({ kind: "course" as const, ...h, lang: locale })),
       ...crs.map((c) => ({ kind: "course" as const, id: c.id, title: c.title, snippet: c.subtitle, path: `/courses/${c.slug}`, lang: c.lang as Locale })),
       ...posts.map((x) => ({
         kind: "post" as const,

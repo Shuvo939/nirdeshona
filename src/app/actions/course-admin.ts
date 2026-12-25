@@ -10,7 +10,8 @@ import { ActionError, actionUser, fieldErrors, type ActionState } from "@/lib/au
 import { courseCapacity } from "@/lib/auth/capacity";
 import { canEditCourse, courseOfLesson, courseOfModule, NOT_YOURS } from "@/lib/auth/ownership";
 import { db } from "@/lib/db";
-import { courseLessons, courseModules, courseReviews, courses, enrollments, exams, media } from "@/lib/db/schema";
+import { courseGrants, courseLessons, courseModules, courseReviews, courses, enrollments, exams, media, users } from "@/lib/db/schema";
+import { isProTool } from "@/lib/courses/access-rules";
 import { slugify } from "@/lib/slug";
 
 /*
@@ -57,6 +58,14 @@ async function ownCourse(courseId: string) {
   if (!c) throw new ActionError("Course not found");
   return c;
 }
+/** Built-in courses (HSC ICT): chapters and lessons follow the code; only access settings are edited here. */
+const BUILTIN = "This course's chapters and lessons come from the code (they follow every update). Only access, price and Pro settings can be changed here.";
+async function builtinOf(courseId: string | null): Promise<string | null> {
+  if (!courseId) return null;
+  const [c] = await db.select({ b: courses.builtin }).from(courses).where(eq(courses.id, courseId));
+  return c?.b ?? null;
+}
+
 async function touch(courseId: string) {
   await db.update(courses).set({ updatedAt: new Date() }).where(eq(courses.id, courseId));
 }
@@ -83,6 +92,17 @@ const CourseInput = z.object({
   featured: checkbox,
   sequential: checkbox,
   passPercent: z.coerce.number().int().min(0).max(100),
+  access: z.enum(["free", "pro", "mixed"]).default("free"),
+  priceBdt: z
+    .string()
+    .optional()
+    .transform((v) => (v && v.trim() ? Number(v) : null))
+    .pipe(z.number().int().min(0).max(1_000_000).nullable()),
+  compareBdt: z
+    .string()
+    .optional()
+    .transform((v) => (v && v.trim() ? Number(v) : null))
+    .pipe(z.number().int().min(0).max(1_000_000).nullable()),
 });
 
 export async function saveCourse(_p: ActionState, form: FormData): Promise<ActionState> {
@@ -91,9 +111,13 @@ export async function saveCourse(_p: ActionState, form: FormData): Promise<Actio
   if (!parsed.success) return { fieldErrors: fieldErrors(parsed.error.issues) };
   const d = parsed.data;
   if (d.id && !(await canEditCourse(user, d.id))) return { error: NOT_YOURS };
+  const builtin = await builtinOf(d.id);
+  const proFeatures = [...new Set(form.getAll("proTools").map(String).filter(isProTool))];
   const cap = await courseCapacity(user, { creating: !d.id, status: d.status });
   if (cap) return { error: cap };
-  const slug = slugify(d.slug || d.title);
+  const [current] = builtin && d.id ? await db.select({ slug: courses.slug }).from(courses).where(eq(courses.id, d.id)) : [];
+  // A built-in course keeps its address (the code links to it).
+  const slug = current?.slug ?? slugify(d.slug || d.title);
   if (!slug) return { fieldErrors: { slug: "Give an English slug" } };
   const clash = await db
     .select({ id: courses.id })
@@ -134,6 +158,10 @@ export async function saveCourse(_p: ActionState, form: FormData): Promise<Actio
     featured: d.featured,
     sequential: d.sequential,
     passPercent: d.passPercent,
+    access: d.access,
+    priceBdt: d.priceBdt,
+    compareBdt: d.compareBdt,
+    proFeatures,
     ...(publishedAt !== undefined ? { publishedAt } : {}),
     updatedAt: new Date(),
   };
@@ -149,6 +177,7 @@ export async function deleteCourse(id: string): Promise<ActionState> {
   const user = await actionUser("teacher");
   if (!(await canEditCourse(user, id))) return { error: NOT_YOURS };
   const c = await ownCourse(id);
+  if (await builtinOf(id)) return { error: "A built-in course can't be deleted; set it to draft or archived to hide it." };
   const [n] = await db.select({ n: sql<number>`count(*)::int` }).from(enrollments).where(eq(enrollments.courseId, id));
   if (n?.n) {
     await db.update(courses).set({ status: "archived", updatedAt: new Date() }).where(eq(courses.id, id));
@@ -168,6 +197,7 @@ export async function addModule(courseId: string, title: string): Promise<Action
   const user = await actionUser("teacher");
   if (!(await canEditCourse(user, courseId))) return { error: NOT_YOURS };
   await ownCourse(courseId);
+  if (await builtinOf(courseId)) return { error: BUILTIN };
   const t = title.trim().slice(0, 200);
   if (t.length < 2) return { error: "Module title is too short" };
   const [max] = await db.select({ s: sql<number>`coalesce(max(${courseModules.sort}), -1)::int` }).from(courseModules).where(eq(courseModules.courseId, courseId));
@@ -182,6 +212,7 @@ export async function renameModule(moduleId: string, title: string): Promise<Act
   const user = await actionUser("teacher");
   const cid = await courseOfModule(moduleId);
   if (!cid || !(await canEditCourse(user, cid))) return { error: NOT_YOURS };
+  if (await builtinOf(cid)) return { error: BUILTIN };
   const t = title.trim().slice(0, 200);
   if (t.length < 2) return { error: "Module title is too short" };
   const [m] = await db.update(courseModules).set({ title: t }).where(eq(courseModules.id, moduleId)).returning({ courseId: courseModules.courseId });
@@ -196,6 +227,7 @@ export async function deleteModule(moduleId: string): Promise<ActionState> {
   const user = await actionUser("teacher");
   const cid = await courseOfModule(moduleId);
   if (!cid || !(await canEditCourse(user, cid))) return { error: NOT_YOURS };
+  if (await builtinOf(cid)) return { error: BUILTIN };
   const [m] = await db.select().from(courseModules).where(eq(courseModules.id, moduleId));
   if (!m) return { error: "Module not found" };
   const [n] = await db.select({ n: sql<number>`count(*)::int` }).from(courseLessons).where(eq(courseLessons.moduleId, moduleId));
@@ -212,6 +244,7 @@ export async function moveModule(moduleId: string, dir: -1 | 1): Promise<ActionS
   const user = await actionUser("teacher");
   const cid = await courseOfModule(moduleId);
   if (!cid || !(await canEditCourse(user, cid))) return { error: NOT_YOURS };
+  if (await builtinOf(cid)) return { error: BUILTIN };
   const [m] = await db.select().from(courseModules).where(eq(courseModules.id, moduleId));
   if (!m) return { error: "Module not found" };
   const all = await db.select().from(courseModules).where(eq(courseModules.courseId, m.courseId)).orderBy(asc(courseModules.sort), asc(courseModules.title));
@@ -247,6 +280,7 @@ export async function addLesson(moduleId: string, title: string): Promise<Action
   const user = await actionUser("teacher");
   const cid = await courseOfModule(moduleId);
   if (!cid || !(await canEditCourse(user, cid))) return { error: NOT_YOURS };
+  if (await builtinOf(cid)) return { error: BUILTIN };
   const [m] = await db.select().from(courseModules).where(eq(courseModules.id, moduleId));
   if (!m) return { error: "Module not found" };
   const t = title.trim().slice(0, 200);
@@ -275,6 +309,7 @@ const LessonInput = z
     examId: uuidOrNull,
     minutes: z.coerce.number().int().min(1).max(600),
     preview: checkbox,
+    pro: checkbox,
     requireExercises: checkbox,
     resources: z
       .string()
@@ -301,6 +336,20 @@ const LessonInput = z
 
 export async function saveLesson(_p: ActionState, form: FormData): Promise<ActionState> {
   const user = await actionUser("teacher");
+  // A lesson of a built-in course: only who may open it changes (free preview, Pro).
+  const builtinId = z.uuid().safeParse(form.get("id"));
+  if (builtinId.success) {
+    const [l] = await db.select({ courseId: courseLessons.courseId, title: courseLessons.title, builtinKey: courseLessons.builtinKey }).from(courseLessons).where(eq(courseLessons.id, builtinId.data));
+    if (l?.builtinKey) {
+      if (!(await canEditCourse(user, l.courseId))) return { error: NOT_YOURS };
+      const flags = { preview: checkbox.parse(form.get("preview") ?? undefined), pro: checkbox.parse(form.get("pro") ?? undefined) };
+      await db.update(courseLessons).set(flags).where(eq(courseLessons.id, builtinId.data));
+      await touch(l.courseId);
+      await logActivity(user.id, "course.lesson.access", { type: "course", id: l.courseId }, { lesson: l.title, ...flags });
+      refresh();
+      return { ok: true, id: builtinId.data };
+    }
+  }
   const parsed = LessonInput.safeParse(Object.fromEntries(form));
   if (!parsed.success) return { fieldErrors: fieldErrors(parsed.error.issues) };
   const d = parsed.data;
@@ -329,6 +378,7 @@ export async function saveLesson(_p: ActionState, form: FormData): Promise<Actio
       examId: d.kind === "quiz" ? d.examId : null,
       minutes: d.minutes,
       preview: d.preview,
+      pro: d.pro,
       requireExercises: d.requireExercises,
       resources: d.resources,
       ...(d.moduleId !== old.moduleId ? { sort: 9999 } : {}),
@@ -345,6 +395,7 @@ export async function moveLesson(lessonId: string, dir: -1 | 1): Promise<ActionS
   const user = await actionUser("teacher");
   const cid = await courseOfLesson(lessonId);
   if (!cid || !(await canEditCourse(user, cid))) return { error: NOT_YOURS };
+  if (await builtinOf(cid)) return { error: BUILTIN };
   const [l] = await db.select().from(courseLessons).where(eq(courseLessons.id, lessonId));
   if (!l) return { error: "Lesson not found" };
   const all = await db.select({ id: courseLessons.id }).from(courseLessons).where(eq(courseLessons.moduleId, l.moduleId)).orderBy(asc(courseLessons.sort));
@@ -366,6 +417,7 @@ export async function deleteLesson(lessonId: string): Promise<ActionState> {
   const user = await actionUser("teacher");
   const cid = await courseOfLesson(lessonId);
   if (!cid || !(await canEditCourse(user, cid))) return { error: NOT_YOURS };
+  if (await builtinOf(cid)) return { error: BUILTIN };
   const [l] = await db.delete(courseLessons).where(eq(courseLessons.id, lessonId)).returning();
   if (!l) return { error: "Lesson not found" };
   await renumber(l.courseId);
@@ -385,6 +437,52 @@ export async function setReviewHidden(courseId: string, userId: string, hidden: 
     .set({ hidden })
     .where(and(eq(courseReviews.courseId, courseId), eq(courseReviews.userId, userId)));
   await logActivity(user.id, hidden ? "course.review.hide" : "course.review.show", { type: "course", id: courseId }, { reviewer: userId });
+  refresh();
+  return { ok: true };
+}
+
+/* ------------------------------------------------------------------ Pro access to one course */
+
+const GrantInput = z.object({
+  courseId: z.uuid(),
+  who: z.string().trim().min(2).max(200),
+  days: z
+    .string()
+    .optional()
+    .transform((v) => (v && v.trim() ? Number(v) : null))
+    .pipe(z.number().int().min(1).max(3650).nullable()),
+  note: opt(300),
+});
+
+/** Give one learner (e-mail or @username) Pro access to this course, for some days or with no end. */
+export async function grantCourse(_p: ActionState, form: FormData): Promise<ActionState> {
+  const user = await actionUser("admin");
+  const parsed = GrantInput.safeParse(Object.fromEntries(form));
+  if (!parsed.success) return { fieldErrors: fieldErrors(parsed.error.issues) };
+  const d = parsed.data;
+  const who = d.who.replace(/^@/, "").toLowerCase();
+  const [u] = await db
+    .select({ id: users.id, name: users.name })
+    .from(users)
+    .where(sql`lower(${users.email}) = ${who} or lower(${users.username}) = ${who}`)
+    .limit(1);
+  if (!u) return { fieldErrors: { who: "No member with that e-mail or username" } };
+  const c = await ownCourse(d.courseId);
+  const endsAt = d.days ? new Date(Date.now() + d.days * 86400_000) : null;
+  await db
+    .insert(courseGrants)
+    .values({ userId: u.id, courseId: c.id, source: "admin", endsAt, grantedBy: user.id, note: d.note })
+    .onConflictDoUpdate({ target: [courseGrants.userId, courseGrants.courseId], set: { endsAt, grantedBy: user.id, note: d.note, source: "admin", createdAt: new Date() } });
+  await db.insert(enrollments).values({ userId: u.id, courseId: c.id }).onConflictDoNothing();
+  await logActivity(user.id, "course.grant", { type: "course", id: c.id }, { member: u.id, days: d.days });
+  refresh();
+  return { ok: true };
+}
+
+export async function revokeCourse(courseId: string, userId: string): Promise<ActionState> {
+  const user = await actionUser("admin");
+  await db.delete(courseGrants).where(and(eq(courseGrants.courseId, courseId), eq(courseGrants.userId, userId)));
+  await logActivity(user.id, "course.revoke", { type: "course", id: courseId }, { member: userId });
   refresh();
   return { ok: true };
 }

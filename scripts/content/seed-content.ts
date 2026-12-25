@@ -22,6 +22,7 @@ import { EXAMS, type SeedQuestion } from "./exams";
 import { EXERCISES } from "./exercises";
 import { DOCUMENTS, QUOTES } from "./quotes-docs";
 import { seedBlogBatch } from "./blog/seed-blog";
+import { syncIctCourse } from "./ict-course";
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 
@@ -287,6 +288,7 @@ export async function seedContent(db: DB) {
   await exams(db, owner?.id ?? null);
   await packs(db, owner?.id ?? null);
   await courses(db, owner?.id ?? null);
+  await syncIctCourse(db, owner?.id ?? null);
 }
 
 /** Question packs in content/packs (any depth); each is imported once (lib/packs). A broken pack is reported, not fatal. */

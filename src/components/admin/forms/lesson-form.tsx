@@ -9,7 +9,7 @@ import { Card, input, Label } from "@/components/admin/ui";
 import { ResourcesEditor } from "@/components/admin/resources-editor";
 import { UploadField } from "@/components/admin/upload-field";
 
-type Lesson = { id: string; moduleId: string; title: string; kind: string; body: string; videoUrl: string | null; fileKey: string | null; examId: string | null; minutes: number; preview: boolean; resources: { title: string; key?: string; url?: string }[]; requireExercises: boolean };
+type Lesson = { id: string; moduleId: string; title: string; kind: string; body: string; videoUrl: string | null; fileKey: string | null; examId: string | null; minutes: number; preview: boolean; pro?: boolean; builtinKey?: string | null; resources: { title: string; key?: string; url?: string }[]; requireExercises: boolean };
 
 const KINDS: { value: string; label: string; hint: string }[] = [
   { value: "text", label: "Reading", hint: "A written lesson (Markdown)." },
@@ -90,6 +90,10 @@ export function LessonForm({ lesson, modules, exams, back }: { lesson: Lesson; m
                 <input type="checkbox" name="preview" defaultChecked={lesson.preview} /> Free preview (visible without enrolling)
               </label>
               <label className="flex items-start gap-2 text-sm">
+                <input type="checkbox" name="pro" defaultChecked={lesson.pro ?? false} className="mt-1" />
+                <span>Pro lesson<span className="block text-xs text-muted-foreground">In a mixed course only Pro learners open it.</span></span>
+              </label>
+              <label className="flex items-start gap-2 text-sm">
                 <input type="checkbox" name="requireExercises" defaultChecked={lesson.requireExercises} className="mt-1" />
                 <span>Require passing the exercises in this lesson to complete it (signed-in learners; uses each exercise&rsquo;s pass mark)</span>
               </label>
@@ -100,6 +104,28 @@ export function LessonForm({ lesson, modules, exams, back }: { lesson: Lesson; m
             </Card>
           </div>
         </>
+      )}
+    </ActionForm>
+  );
+}
+
+/** A lesson of a built-in course (HSC ICT): its content is in the code, so only who may open it is set here. */
+export function BuiltinLessonForm({ lesson, back }: { lesson: Lesson; back: string }) {
+  return (
+    <ActionForm action={saveLesson} redirectTo={back} submitLabel="Save" className="flex max-w-xl flex-col gap-4">
+      {() => (
+        <Card className="flex flex-col gap-3">
+          <input type="hidden" name="id" value={lesson.id} />
+          <p className="text-sm text-muted-foreground">
+            The text, labs and questions of this lesson come from the code ({lesson.builtinKey}) and follow every update. Here you set who may open it.
+          </p>
+          <label className="flex items-center gap-2 text-sm">
+            <input type="checkbox" name="preview" defaultChecked={lesson.preview} /> Free preview (opens for everyone, even in a Pro course)
+          </label>
+          <label className="flex items-center gap-2 text-sm">
+            <input type="checkbox" name="pro" defaultChecked={lesson.pro ?? false} /> Pro lesson (in a mixed course)
+          </label>
+        </Card>
       )}
     </ActionForm>
   );
