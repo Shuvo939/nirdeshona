@@ -125,7 +125,7 @@ export function TutorPanel({ locale, L, lesson: pageLesson }: { locale: string; 
             )}
           </div>
           {user && !locked && (
-            <div className="border-t border-border p-3">
+            <div className="px-3 pb-3 pt-2">
               {ctx?.code && (
                 <p className="mb-2 flex items-center gap-1.5 rounded-xl bg-muted px-2.5 py-1.5 text-xs">
                   <Paperclip className="size-3.5" /> <span className="flex-1">{T.withCode}</span>
@@ -135,7 +135,7 @@ export function TutorPanel({ locale, L, lesson: pageLesson }: { locale: string; 
                 </p>
               )}
               {/* The composer, shaped like a chat app's: the text on top, the mode pill left, voice and send right. */}
-              <div className="rounded-[1.75rem] border border-border bg-card p-2 shadow-soft focus-within:border-foreground/25">
+              <div className="rounded-[1.75rem] border border-border bg-card p-2 shadow-[0_0_0_0.5px_rgb(0_0_0/0.04),0_2px_14px_rgb(0_0_0/0.08)] focus-within:border-foreground/25">
                 <textarea
                   value={q}
                   onChange={(e) => {
