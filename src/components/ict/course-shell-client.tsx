@@ -168,9 +168,11 @@ export function CourseTabBar({ items, icons, more }: { items: NavItem[]; icons: 
           const on = i.exact ? path === i.href : path.startsWith(i.href);
           return (
             <li key={i.href}>
-              <Link href={i.href} aria-current={on ? "page" : undefined} className={cn("flex h-14 flex-col items-center justify-center gap-0.5 text-[11px] font-semibold", on ? "text-foreground" : "text-muted-foreground")}>
-                <span className={cn("grid h-7 w-12 place-items-center rounded-full transition", on && "bg-muted")}>{icons[k]}</span>
-                {i.label}
+              <Link href={i.href} aria-current={on ? "page" : undefined} className="flex h-14 items-center justify-center px-0.5">
+                <span className={cn("flex w-full max-w-[4.75rem] flex-col items-center gap-0.5 rounded-2xl py-1 text-[11px] transition", on ? "bg-muted font-bold text-foreground" : "font-semibold text-muted-foreground")}>
+                  {icons[k]}
+                  <span className="max-w-full truncate px-1">{i.label}</span>
+                </span>
               </Link>
             </li>
           );
@@ -179,17 +181,21 @@ export function CourseTabBar({ items, icons, more }: { items: NavItem[]; icons: 
           const on = path.startsWith(i.href);
           return (
             <li key={i.href}>
-              <Link href={i.href} aria-current={on ? "page" : undefined} className={cn("flex h-14 flex-col items-center justify-center gap-0.5 text-[11px] font-semibold", on ? "text-foreground" : "text-muted-foreground")}>
-                <span className={cn("grid h-7 w-12 place-items-center rounded-full transition", on && "bg-muted")}>{icons[k + 1]}</span>
-                {i.label}
+              <Link href={i.href} aria-current={on ? "page" : undefined} className="flex h-14 items-center justify-center px-0.5">
+                <span className={cn("flex w-full max-w-[4.75rem] flex-col items-center gap-0.5 rounded-2xl py-1 text-[11px] transition", on ? "bg-muted font-bold text-foreground" : "font-semibold text-muted-foreground")}>
+                  {icons[k + 1]}
+                  <span className="max-w-full truncate px-1">{i.label}</span>
+                </span>
               </Link>
             </li>
           );
         })}
         <li>
-          <button type="button" onClick={() => window.dispatchEvent(new Event(MORE_EVENT))} className="flex h-14 w-full flex-col items-center justify-center gap-0.5 text-[11px] font-semibold text-muted-foreground">
-            <span className="grid h-7 w-12 place-items-center rounded-full">{more.icon}</span>
-            {more.label}
+          <button type="button" onClick={() => window.dispatchEvent(new Event(MORE_EVENT))} className="flex h-14 w-full items-center justify-center px-0.5">
+            <span className="flex w-full max-w-[4.75rem] flex-col items-center gap-0.5 rounded-2xl py-1 text-[11px] font-semibold text-muted-foreground">
+              {more.icon}
+              <span className="max-w-full truncate px-1">{more.label}</span>
+            </span>
           </button>
         </li>
       </ul>
