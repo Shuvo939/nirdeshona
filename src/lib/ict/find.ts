@@ -75,7 +75,7 @@ export function findIct(query: string, locale: Locale, limit = 6): IctHit[] {
   return hits.slice(0, limit);
 }
 
-/** The HSC ICT course as a course-list card (shelf "school", level "intermediate"). */
+/** The HSC ICT course as a course-list card (shelf "hsc", level "intermediate"). */
 export function ictCourseCard(locale: Locale): CourseCard {
   const bn = locale === "bn";
   return {
@@ -99,13 +99,13 @@ export function ictCourseCard(locale: Locale): CourseCard {
     subjectBn: "তথ্য ও যোগাযোগ প্রযুক্তি",
     subjectEn: "ICT",
     featured: true,
-    category: "school",
+    category: "hsc",
   };
 }
 
 /** Whether the ICT card belongs in a course list with these filters. */
 export function ictInList(f: { difficulty?: string; category?: string; q?: string }, locale: Locale): boolean {
-  if (f.category && f.category !== "school") return false;
+  if (f.category && f.category !== "hsc") return false;
   if (f.difficulty && f.difficulty !== "intermediate") return false;
   return !f.q || findIct(f.q, locale, 1).length > 0;
 }

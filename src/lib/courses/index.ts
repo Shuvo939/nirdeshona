@@ -78,7 +78,7 @@ const cardSelect = {
   category: courses.category,
 };
 
-export const COURSE_CATEGORIES = ["basic", "school", "admission", "jobs", "skills"] as const;
+export const COURSE_CATEGORIES = ["basic", "school", "hsc", "admission", "jobs", "skills"] as const;
 export type CourseCategory = (typeof COURSE_CATEGORIES)[number];
 export type CourseFilter = { difficulty?: string; levelId?: string; q?: string; category?: string };
 

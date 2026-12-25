@@ -74,7 +74,7 @@ const CourseInput = z.object({
   levelId: uuidOrNull,
   subjectId: uuidOrNull,
   difficulty: z.enum(["beginner", "intermediate", "advanced"]),
-  category: z.enum(["basic", "school", "admission", "jobs", "skills"]).default("basic"),
+  category: z.enum(["basic", "school", "hsc", "admission", "jobs", "skills"]).default("basic"),
   status: z.enum(["draft", "published", "archived"]),
   instructorName: opt(120),
   outcomes: lines(20),
