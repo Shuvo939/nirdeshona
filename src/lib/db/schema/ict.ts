@@ -1,0 +1,67 @@
+import { date, index, integer, jsonb, pgTable, primaryKey, text, timestamp, uuid } from "drizzle-orm/pg-core";
+
+import { users } from "./auth";
+
+/*
+ * HSC ICT (lib/ict). The lessons, labs and challenges live in code (src/lib/ict/content), so only
+ * what a student does is stored here: lesson progress and knowledge-check scores, saved coding
+ * projects, passed challenges, and a per-day activity count for the dashboard. Student code never
+ * runs on the server — it runs in the student's own browser (Web Workers / sandboxed iframes).
+ */
+
+/** One row per student and lesson ("ch3/number-basics"). */
+export const ictProgress = pgTable(
+  "ict_progress",
+  {
+    userId: text().notNull().references(() => users.id, { onDelete: "cascade" }),
+    lesson: text().notNull(),
+    chapter: text().notNull(),
+    done: timestamp({ withTimezone: true }),
+    // Best knowledge-check result, and the latest (for weak-topic hints).
+    bestScore: integer().notNull().default(0),
+    lastScore: integer().notNull().default(0),
+    total: integer().notNull().default(0),
+    tries: integer().notNull().default(0),
+    updatedAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [primaryKey({ columns: [t.userId, t.lesson] }), index().on(t.userId, t.updatedAt)],
+);
+
+/** A student's saved code: one or more files of one kind. */
+export const ictProjects = pgTable(
+  "ict_projects",
+  {
+    id: uuid().primaryKey().defaultRandom(),
+    userId: text().notNull().references(() => users.id, { onDelete: "cascade" }),
+    title: text().notNull(),
+    kind: text().notNull(), // c | python | web | sql
+    files: jsonb().$type<{ name: string; code: string }[]>().notNull(),
+    createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index().on(t.userId, t.updatedAt)],
+);
+
+/** Challenges a student has passed (all example tests matched in their browser). */
+export const ictChallengePasses = pgTable(
+  "ict_challenge_passes",
+  {
+    userId: text().notNull().references(() => users.id, { onDelete: "cascade" }),
+    challenge: text().notNull(),
+    code: text().notNull(),
+    passedAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [primaryKey({ columns: [t.userId, t.challenge] })],
+);
+
+/** How much a student did on a day, by kind (lesson | check | lab | run | challenge | tutor). */
+export const ictActivity = pgTable(
+  "ict_activity",
+  {
+    userId: text().notNull().references(() => users.id, { onDelete: "cascade" }),
+    day: date().notNull(),
+    kind: text().notNull(),
+    count: integer().notNull().default(0),
+  },
+  (t) => [primaryKey({ columns: [t.userId, t.day, t.kind] })],
+);
