@@ -64,9 +64,9 @@ export function InlineDeck({ qs, seed, Q }: { qs: Question[]; seed: string; Q: I
     <div className="not-prose rounded-3xl bg-card p-3 shadow-soft sm:p-4">
       <div className="mb-2 flex items-center justify-between gap-2 px-1">
         <p className="text-sm font-bold">{Q.thinkFirst}</p>
-        <div className="flex gap-1" aria-hidden>
+        <div className="flex w-28 gap-0.5" aria-hidden>
           {res.map((r, i) => (
-            <span key={i} className={cn("h-1.5 w-5 rounded-full", i === at ? "bg-foreground" : r === null ? "bg-muted" : r ? "bg-success" : "bg-danger")} />
+            <span key={i} className={cn("h-1.5 min-w-0 flex-1 rounded-full", i === at ? "bg-foreground" : r === null ? "bg-muted" : r ? "bg-success" : "bg-danger")} />
           ))}
         </div>
       </div>

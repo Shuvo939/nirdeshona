@@ -3,12 +3,13 @@ import { z } from "zod";
 import { getSessionUser } from "@/lib/auth/session";
 import { rateLimited, tooMany } from "@/lib/edge";
 import { json, sameOrigin } from "@/lib/http";
-import { ictCourse, ictLessonOpen, ictTier } from "@/lib/ict/course";
+import { ictCourse, ictLessonOpen, ictTier, ictTouchLesson } from "@/lib/ict/course";
 import { ACTIVITY_KINDS, bumpActivity, recordLesson } from "@/lib/ict/progress";
 
 const Body = z.union([
   z.object({ lesson: z.string().regex(/^ch[1-6]\/[a-z0-9-]{2,60}$/), done: z.boolean().optional(), score: z.number().int().min(0).max(50).optional(), total: z.number().int().min(1).max(50).optional() }),
   z.object({ activity: z.enum(["lab", "run"]) }),
+  z.object({ seen: z.string().regex(/^ch[1-6]\/[a-z0-9-]{2,60}$/) }),
 ]);
 
 /** Lesson progress and knowledge-check results; lab use and code runs (counts only, no code). */
@@ -19,6 +20,11 @@ export async function POST(req: Request) {
   if (await rateLimited("normal", `ict:${user.id}`)) return tooMany();
   const p = Body.safeParse(await req.json().catch(() => null));
   if (!p.success) return json({ error: "invalid" }, 400);
+  if ("seen" in p.data) {
+    // Where the learner is in the course ("continue" on the course page starts here).
+    await ictTouchLesson(user.id, p.data.seen).catch(() => {});
+    return json({ ok: true });
+  }
   if ("activity" in p.data) {
     if (!(ACTIVITY_KINDS as readonly string[]).includes(p.data.activity)) return json({ error: "invalid" }, 400);
     await bumpActivity(user.id, p.data.activity);
