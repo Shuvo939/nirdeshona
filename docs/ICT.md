@@ -111,6 +111,8 @@ Admin: **Admin → Overview → HSC ICT** shows students, lessons finished, accu
 
 ## 8. Status and roadmap
 
+> Current chapter-by-chapter rebuild status and the next steps are in `docs/HANDOFF.md` §4 (updated 26 Dec 2026).
+
 | Phase | Status |
 |---|---|
 | 0 Discovery & architecture | Done (this file) |

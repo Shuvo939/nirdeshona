@@ -2,14 +2,17 @@
 
 Nirdeshona (নির্দেশনা) is Shuvo's main platform: "simple, reliable, practical guidance for the
 things that matter in life". Knowledge sections + documents library + an examination engine with
-AI grading. Read `docs/ARCHITECTURE.md` before structural changes and `docs/ROADMAP.md` for what's next.
+AI grading. **New session? Read `docs/HANDOFF.md` first** (how Shuvo works, current status, next steps, local setup).
+Read `docs/ARCHITECTURE.md` before structural changes, `docs/ICT.md` for the HSC ICT course and `docs/ROADMAP.md` for what's next.
 
 ## Working agreement
 - Reply to Shuvo in **Bengali**. Code, comments, commits and docs in English. UI copy in natural Bengali (and English for /en).
 - Never commit to `main`. One feature branch per task → push → PR. **Shuvo merges.**
 - Development: work freely. Production: ask first before deleting data, destructive migrations, DNS, billing or secrets.
 - Never print, request in chat, or commit secrets. Shuvo sets them with `wrangler secret put` or the dashboard.
-- Verify before reporting: `npm run typecheck && npm test && npm run build`, screenshots at **360, 390, 1280px**.
+- Verify before reporting: `npm run typecheck && npm test && npm run build`, screenshots at **360, 390, 1280px**
+  (`npx tsx scripts/dev/shots.mts <paths>`; whole course: `scripts/dev/ict-audit.mts`).
+- Don't run prettier (no config; it rewrites whole files). Mobile first, `Link` not `<a>`, confirm popup for every destructive action.
   Say plainly what was and wasn't verified.
 
 ## Stack (decided — don't swap without asking)
