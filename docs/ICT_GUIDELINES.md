@@ -76,6 +76,10 @@ Shuvo's own words are quoted in Bengali where the wording matters.
 - Every negative or destructive action asks for confirmation in a popup.
 - Nothing that harms SEO or UX.
 
+### Practice
+- Everything is answered by tapping: order = tap the steps one after another, match = tap an answer into the marked row. No selects, no arrows.
+- Options are large tiles; after checking, the letter turns into a tick or a cross and the explanation shows below.
+
 ### Icons
 - Only our own custom icons (`@/components/icons`; drawings in `nd-icons.ts` / `nd-icons-2.ts`). No stock icon may
   remain anywhere in the project.
@@ -86,16 +90,17 @@ Shuvo's own words are quoted in Bengali where the wording matters.
   had to be redrawn).
 
 ### Header
-- The course header has a lot of space; use it for useful features. It now shows the progress ring, the streak/XP chip
-  and, on wide screens, a "continue to the next lesson" link.
+- The course header has a lot of space; use it for useful features. It shows the progress ring, the course notes,
+  the exams button (right of the notes) and, on wide screens, a "continue to the next lesson" link. No streak/XP chip (removed by Shuvo).
+- The exam icon is a paper marked A+, so nobody takes it for the notes icon.
 - Leave comfortable spacing between header buttons.
 - On the tests pages, the tests button shows as active.
 
 ### Bottom bar and lesson bar
 - Bottom-bar items have their name under the icon. The active item uses a soft muted background with rounded-2xl corners.
 - **Prev and next buttons:**
-  - Icon only, no text.
-  - Same colour as each other, and not black: the muted background other buttons have when active, with a dark icon.
+  - Text only, no icon (changed 2026-12-26).
+  - Same colour as each other, and not black: the muted background other buttons have when active, with dark text.
   - Smaller than before, a little wider than tall, with the same rounded-2xl corners as the bottom bar (not fully round).
 
 ### Popups and panels
@@ -133,7 +138,7 @@ Shuvo's own words are quoted in Bengali where the wording matters.
 
 ## 8. Order of the remaining work
 
-1. Modernise every practice type.
+1. ~~Modernise every practice type.~~ Done 2026-12-26.
 2. More practice in every lesson.
 3. Visual richness for chapter 4 onward: pictures, figures, highlights and quotes.
 4. Rebuild chapters 4, 5 and 6 the same way, with every C example checked in the C worker.

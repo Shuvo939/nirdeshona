@@ -206,14 +206,13 @@ export const Trophy = i("nd-trophy", [
 ]);
 
 /** Tests: an answer sheet (one answer ticked, one still open) and a pencil. */
+/** An exam paper marked A+, so it can't be taken for the notes icon. */
 export const ClipboardCheck = i("nd-test", [
-  ["rect", { x: 3.5, y: 3, width: 13.5, height: 18, rx: 2.5, ...T, key: "t" }],
-  ["path", { d: "M17 10.5V5.5A2.5 2.5 0 0 0 14.5 3H6A2.5 2.5 0 0 0 3.5 5.5v13A2.5 2.5 0 0 0 6 21h5", key: "a" }],
-  ["path", { d: "m6.8 8.4 1.4 1.4 2.6-2.8", key: "b" }],
-  ["path", { d: "M12.5 8.5h1.5", key: "c" }],
-  ["rect", { x: 6.8, y: 12.6, width: 3, height: 3, rx: 0.8, key: "d" }],
-  ["path", { d: "M12.5 14.1h1", key: "e" }],
-  ["path", { d: "m19 12.5 2 2-6 6-2.7.7.7-2.7z", key: "f" }],
+  ["rect", { x: 3.5, y: 2.5, width: 17, height: 19, rx: 2.8, ...T, key: "t" }],
+  ["rect", { x: 3.5, y: 2.5, width: 17, height: 19, rx: 2.8, key: "a" }],
+  ["path", { d: "m6.8 14 3.2-8 3.2 8M7.9 11.4h4.2", key: "b" }],
+  ["path", { d: "M16 6.2v4M14 8.2h4", key: "c" }],
+  ["path", { d: "M7 17.8h10", key: "d" }],
 ]);
 
 export const ClipboardList = i("nd-clipboard", [

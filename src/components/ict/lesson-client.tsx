@@ -1,6 +1,6 @@
 "use client";
 
-import { CheckCircle2, ChevronLeft, ChevronRight, Circle, LogIn, RotateCcw } from "@/components/icons";
+import { CheckCircle2, Circle, LogIn, RotateCcw } from "@/components/icons";
 import { useEffect, useState } from "react";
 
 import Link from "@/components/ui/link";
@@ -169,8 +169,8 @@ export function KnowledgeCheck({ checks, lesson, L, locale }: { checks: Question
           </div>
         ))}
         <div className="mt-3 flex items-center justify-between gap-2">
-          <button type="button" onClick={() => setAt((x) => Math.max(0, x - 1))} disabled={at === 0} className="inline-flex h-10 items-center gap-1 rounded-full bg-muted px-3.5 text-sm font-semibold disabled:opacity-40">
-            <ChevronLeft className="size-4" /> {Q.prev}
+          <button type="button" onClick={() => setAt((x) => Math.max(0, x - 1))} disabled={at === 0} className="inline-flex h-10 items-center gap-1 rounded-full bg-muted px-4 text-sm font-semibold disabled:opacity-40">
+            {Q.prev}
           </button>
           <span className="text-sm font-semibold tabular-nums text-muted-foreground">
             {num(at + 1)}/{num(checks.length)}
@@ -179,9 +179,9 @@ export function KnowledgeCheck({ checks, lesson, L, locale }: { checks: Question
             type="button"
             onClick={() => setAt((x) => Math.min(checks.length - 1, x + 1))}
             disabled={at === checks.length - 1}
-            className={cn("inline-flex h-10 items-center gap-1 rounded-full px-3.5 text-sm font-semibold disabled:opacity-40", results[at] !== null ? "bg-foreground text-background" : "bg-muted")}
+            className={cn("inline-flex h-10 items-center gap-1 rounded-full px-4 text-sm font-semibold disabled:opacity-40", results[at] !== null ? "bg-foreground text-background" : "bg-muted")}
           >
-            {Q.next} <ChevronRight className="size-4" />
+            {Q.next}
           </button>
         </div>
       </div>

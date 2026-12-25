@@ -1,7 +1,7 @@
 "use client";
 
-import { ArrowDown, ArrowUp, Check, CircleHelp, Lightbulb, Loader2, Play, RotateCcw, X } from "@/components/icons";
-import { useEffect, useMemo, useState } from "react";
+import { ArrowRight, Check, CircleCheck, CircleHelp, CircleX, Lightbulb, Loader2, Play, RotateCcw, X } from "@/components/icons";
+import { useMemo, useState, type ReactNode } from "react";
 
 import type { IctLabels } from "@/lib/i18n/ict";
 import { isRight, kindOf, rightAnswerText, seededOrder, type Answer, type Question } from "@/lib/ict/questions";
@@ -51,7 +51,7 @@ export function QuestionCard({ q, n, seed, Q, onResult, compact, initial }: { q:
   })();
   const expected = q.kind === "fill" ? (q.accept[0] ?? "") : q.kind === "number" ? q.a : "";
   const blankWidth = Math.min(22, Math.max(7, [...expected].length + 3));
-  const ready = answer !== null && (answer.kind !== "fill" && answer.kind !== "number" && answer.kind !== "predict" ? true : answer.text.trim().length > 0) && (answer.kind !== "multi" || answer.picks.length > 0) && (answer.kind !== "match" || answer.map.every((v) => v >= 0));
+  const ready = answer !== null && (answer.kind !== "fill" && answer.kind !== "number" && answer.kind !== "predict" ? true : answer.text.trim().length > 0) && (answer.kind !== "multi" || answer.picks.length > 0) && (answer.kind !== "match" || answer.map.every((v) => v >= 0)) && (answer.kind !== "order" || (q.kind === "order" && answer.order.length === q.items.length));
 
   return (
     <div className={cn("rounded-2xl border border-border bg-background", compact ? "p-3.5" : "p-4 sm:p-5")}>
@@ -95,8 +95,10 @@ export function QuestionCard({ q, n, seed, Q, onResult, compact, initial }: { q:
       </div>
 
       {done && (
-        <div className={cn("mt-3 rounded-xl px-3.5 py-3 text-sm sm:ml-10", result ? "bg-success-soft" : "bg-danger-soft/70")} role="status">
-          <p className="font-bold">{result ? Q.right : Q.notQuite}</p>
+        <div className={cn("mt-3 rounded-2xl px-4 py-3 text-[15px] sm:ml-10 motion-safe:animate-[fade-in_0.25s_ease-out]", result ? "bg-success-soft" : "bg-danger-soft/70")} role="status">
+          <p className={cn("flex items-center gap-1.5 font-bold", result ? "text-success" : "text-danger")}>
+            {result ? <CircleCheck className={cn("size-5", POP)} /> : <CircleX className={cn("size-5", POP)} />} {result ? Q.right : Q.notQuite}
+          </p>
           {!result && (
             <p className="mt-1">
               <b>{Q.answerIs}:</b> <span className="whitespace-pre-line"><M>{rightAnswerText(q)}</M></span>
@@ -108,18 +110,18 @@ export function QuestionCard({ q, n, seed, Q, onResult, compact, initial }: { q:
 
       <div className="mt-3 flex flex-wrap items-center gap-2 sm:pl-10">
         {!done ? (
-          <button type="button" onClick={check} disabled={!ready} className="inline-flex h-9 items-center gap-1.5 rounded-full bg-foreground px-4 text-sm font-semibold text-background transition active:scale-95 disabled:opacity-40">
+          <button type="button" onClick={check} disabled={!ready} className="inline-flex h-11 items-center gap-1.5 rounded-full bg-foreground px-5 text-sm font-semibold text-background transition active:scale-95 disabled:opacity-40">
             <Check className="size-4" /> {Q.check}
           </button>
         ) : (
           !result && (
-            <button type="button" onClick={retry} className="inline-flex h-9 items-center gap-1.5 rounded-full bg-muted px-4 text-sm font-semibold">
+            <button type="button" onClick={retry} className="inline-flex h-11 items-center gap-1.5 rounded-full bg-muted px-5 text-sm font-semibold">
               <RotateCcw className="size-4" /> {Q.tryAgain}
             </button>
           )
         )}
         {q.hint && !done && (
-          <button type="button" onClick={() => setHint((h) => !h)} className="inline-flex h-9 items-center gap-1.5 rounded-full px-3 text-sm font-semibold text-muted-foreground hover:bg-muted" aria-expanded={hint}>
+          <button type="button" onClick={() => setHint((h) => !h)} className="inline-flex h-11 items-center gap-1.5 rounded-full px-3 text-sm font-semibold text-muted-foreground hover:bg-muted" aria-expanded={hint}>
             <Lightbulb className="size-4" /> {Q.hint}
           </button>
         )}
@@ -129,17 +131,37 @@ export function QuestionCard({ q, n, seed, Q, onResult, compact, initial }: { q:
   );
 }
 
+/** Options, tiles and slots share one look: calm until picked, green when right, red when wrong. */
+type Tone = "idle" | "on" | "right" | "wrong" | "dim";
+const TONE: Record<Tone, string> = {
+  idle: "border-border bg-background hover:border-foreground/30 hover:bg-muted/40",
+  on: "border-foreground bg-muted/70",
+  right: "border-success bg-success-soft",
+  wrong: "border-danger bg-danger-soft",
+  dim: "border-border opacity-55",
+};
+const POP = "motion-safe:animate-[pop-in_0.2s_ease-out]";
+const tile = (tone: Tone) => cn("flex w-full items-center gap-3 rounded-2xl border-[1.5px] px-3 py-2.5 text-left text-[15px] leading-snug transition active:scale-[0.99] disabled:active:scale-100", TONE[tone]);
+
+/** The round (or, for several answers, square) mark before an option: its letter, then a tick or a cross. */
+function Mark({ tone, square, children }: { tone: Tone; square?: boolean; children: ReactNode }) {
+  return (
+    <span
+      className={cn(
+        "grid size-7 shrink-0 place-items-center text-xs font-bold transition",
+        square ? "rounded-lg" : "rounded-full",
+        tone === "right" ? "bg-success text-white" : tone === "wrong" ? "bg-danger text-white" : tone === "on" ? "bg-foreground text-background" : "bg-muted",
+      )}
+    >
+      {tone === "right" ? <Check className={cn("size-4", POP)} strokeWidth={3} /> : tone === "wrong" ? <X className={cn("size-4", POP)} strokeWidth={3} /> : square && tone === "on" ? <Check className={cn("size-4", POP)} strokeWidth={3} /> : children}
+    </span>
+  );
+}
+/** After checking: right answers green, the learner's wrong pick red, the rest fade back. */
+const toneOf = (done: boolean, on: boolean, right: boolean): Tone => (done ? (right ? "right" : on ? "wrong" : "dim") : on ? "on" : "idle");
+
 function Body({ q, Q, seed, answer, setAnswer, done, initial }: { q: Question; Q: Q; seed: string; answer: Answer | null; setAnswer: (a: Answer) => void; done: boolean; initial?: Answer | null }) {
   const kind = kindOf(q);
-  const optionBtn = (on: boolean, right: boolean | null) =>
-    cn(
-      "flex w-full items-center gap-2.5 rounded-xl border px-3 py-2.5 text-left text-sm transition",
-      right === true && "border-success bg-success-soft",
-      right === false && on && "border-danger bg-danger-soft",
-      right === null && on && "border-foreground bg-muted",
-      right === null && !on && "border-border hover:border-foreground/30",
-      right === false && !on && "border-border opacity-60",
-    );
 
   if (kind === "mcq" || kind === "multi") {
     const opts = (q as { options: string[] }).options;
@@ -147,11 +169,12 @@ function Body({ q, Q, seed, answer, setAnswer, done, initial }: { q: Question; Q
     const picks = answer?.kind === "multi" ? answer.picks : answer?.kind === "mcq" ? [answer.pick] : [];
     const rightSet = new Set(multi ? (q as { a: number[] }).a : [(q as { a: number }).a]);
     return (
-      <div className="flex flex-col gap-1.5">
-        {multi && <p className="text-xs font-semibold text-muted-foreground">{Q.pickAll}</p>}
-        <div className="grid gap-1.5 sm:grid-cols-2">
+      <div className="flex flex-col gap-2">
+        {multi && <Help>{Q.pickAll}</Help>}
+        <div className="grid gap-2 sm:grid-cols-2">
           {opts.map((o, k) => {
             const on = picks.includes(k);
+            const tone = toneOf(done, on, rightSet.has(k));
             return (
               <button
                 key={k}
@@ -159,10 +182,10 @@ function Body({ q, Q, seed, answer, setAnswer, done, initial }: { q: Question; Q
                 disabled={done}
                 aria-pressed={on}
                 onClick={() => (multi ? setAnswer({ kind: "multi", picks: on ? picks.filter((x) => x !== k) : [...picks, k] }) : setAnswer({ kind: "mcq", pick: k }))}
-                className={optionBtn(on, done ? rightSet.has(k) || (on ? false : null) : null)}
+                className={tile(tone)}
               >
-                <span className={cn("grid size-6 shrink-0 place-items-center text-xs font-bold", multi ? "rounded-md border border-border" : "rounded-full bg-muted")}>{multi && on ? <Check className="size-3.5" /> : LETTERS[k]}</span>
-                <span className="min-w-0 flex-1"><M>{o}</M></span>
+                <Mark tone={tone} square={multi}>{LETTERS[k]}</Mark>
+                <span className="min-w-0 flex-1 break-words"><M>{o}</M></span>
               </button>
             );
           })}
@@ -176,11 +199,15 @@ function Body({ q, Q, seed, answer, setAnswer, done, initial }: { q: Question; Q
     const a = (q as { a: boolean }).a;
     return (
       <div className="grid grid-cols-2 gap-2 sm:max-w-sm">
-        {[true, false].map((b) => (
-          <button key={String(b)} type="button" disabled={done} aria-pressed={v === b} onClick={() => setAnswer({ kind: "tf", value: b })} className={cn(optionBtn(v === b, done ? (b === a ? true : v === b ? false : null) : null), "justify-center font-semibold")}>
-            {b ? Q.true : Q.false}
-          </button>
-        ))}
+        {[true, false].map((b) => {
+          const tone = toneOf(done, v === b, b === a);
+          return (
+            <button key={String(b)} type="button" disabled={done} aria-pressed={v === b} onClick={() => setAnswer({ kind: "tf", value: b })} className={cn(tile(tone), "py-3 font-semibold")}>
+              <Mark tone={tone}>{b ? <Check className="size-4" /> : <X className="size-4" />}</Mark>
+              {b ? Q.true : Q.false}
+            </button>
+          );
+        })}
       </div>
     );
   }
@@ -192,69 +219,105 @@ function Body({ q, Q, seed, answer, setAnswer, done, initial }: { q: Question; Q
   return <Match q={q as Extract<Question, { kind: "match" }>} Q={Q} seed={seed} answer={answer} setAnswer={setAnswer} done={done} />;
 }
 
+const Help = ({ children }: { children: ReactNode }) => <p className="text-xs font-semibold text-muted-foreground">{children}</p>;
+/** A loose piece waiting to be placed (order, match). */
+const chip = "inline-flex min-h-11 max-w-full items-center gap-2 rounded-2xl border-[1.5px] border-border bg-background px-3.5 py-2 text-left text-[15px] leading-snug shadow-[0_1.5px_0_var(--border)] transition hover:border-foreground/30 hover:bg-muted/40 active:translate-y-px active:shadow-none";
+
+/** Tap the steps one after another: each goes to the next place; tapping a placed one sends it back. */
 function Order({ q, Q, seed, setAnswer, done, initial }: { q: Extract<Question, { kind: "order" }>; Q: Q; seed: string; setAnswer: (a: Answer) => void; done: boolean; initial?: number[] | null }) {
-  const start = useMemo(() => (initial && initial.length === q.items.length ? initial : seededOrder(q.items.length, seed)), [initial, q.items.length, seed]);
-  const [order, setOrder] = useState(start);
-  // The first arrangement counts as an answer too.
-  useEffect(() => {
-    if (!initial) setAnswer({ kind: "order", order: start });
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-  const move = (i: number, d: -1 | 1) => {
-    const j = i + d;
-    if (j < 0 || j >= order.length) return;
-    const next = [...order];
-    [next[i], next[j]] = [next[j], next[i]];
+  const pool = useMemo(() => seededOrder(q.items.length, seed), [q.items.length, seed]);
+  const [order, setOrder] = useState<number[]>(() => (initial && initial.length === q.items.length ? initial : []));
+  const set = (next: number[]) => {
     setOrder(next);
     setAnswer({ kind: "order", order: next });
   };
+  const left = pool.filter((x) => !order.includes(x));
   return (
-    <div>
-      <p className="mb-2 text-xs font-semibold text-muted-foreground">{Q.orderHelp}</p>
+    <div className="flex flex-col gap-3">
+      {!done && <Help>{Q.orderHelp}</Help>}
       <ol className="flex flex-col gap-1.5">
-        {order.map((item, i) => (
-          <li key={item} className={cn("flex items-center gap-2 rounded-xl border bg-background px-2 py-1.5", done ? (item === i ? "border-success bg-success-soft" : "border-danger bg-danger-soft") : "border-border")}>
-            <span className="grid size-7 shrink-0 place-items-center rounded-lg bg-muted text-xs font-bold tabular-nums">{bnNum(i + 1)}</span>
-            <span className="min-w-0 flex-1 text-sm"><M>{q.items[item]}</M></span>
-            <span className="flex shrink-0">
-              <button type="button" disabled={done || i === 0} onClick={() => move(i, -1)} aria-label={Q.up} className="grid size-9 place-items-center rounded-lg hover:bg-muted disabled:opacity-25">
-                <ArrowUp className="size-4" />
+        {q.items.map((_, i) => {
+          const item = order[i];
+          if (item === undefined)
+            return (
+              <li key={`gap${i}`} className={cn("flex min-h-11 items-center gap-3 rounded-2xl border-[1.5px] border-dashed px-3", i === order.length ? "border-foreground/40 bg-muted/40" : "border-border")}>
+                <span className="grid size-7 shrink-0 place-items-center rounded-full bg-muted text-xs font-bold text-muted-foreground tabular-nums">{bnNum(i + 1)}</span>
+              </li>
+            );
+          const tone: Tone = done ? (item === i ? "right" : "wrong") : "on";
+          return (
+            <li key={item} className={POP}>
+              <button type="button" disabled={done} onClick={() => set(order.filter((x) => x !== item))} aria-label={`${bnNum(i + 1)}. ${q.items[item]} — ${Q.takeBack}`} className={cn(tile(tone), "min-h-11 py-2")}>
+                <span className={cn("grid size-7 shrink-0 place-items-center rounded-full text-xs font-bold tabular-nums", tone === "right" ? "bg-success text-white" : tone === "wrong" ? "bg-danger text-white" : "bg-foreground text-background")}>{bnNum(i + 1)}</span>
+                <span className="min-w-0 flex-1 break-words"><M>{q.items[item]}</M></span>
+                {done ? item === i ? <Check className="size-4 shrink-0 text-success" /> : <X className="size-4 shrink-0 text-danger" /> : <X className="size-4 shrink-0 text-muted-foreground" />}
               </button>
-              <button type="button" disabled={done || i === order.length - 1} onClick={() => move(i, 1)} aria-label={Q.down} className="grid size-9 place-items-center rounded-lg hover:bg-muted disabled:opacity-25">
-                <ArrowDown className="size-4" />
-              </button>
-            </span>
-          </li>
-        ))}
+            </li>
+          );
+        })}
       </ol>
+      {!done && left.length > 0 && (
+        <div className="flex flex-wrap gap-2">
+          {left.map((x) => (
+            <button key={x} type="button" onClick={() => set([...order, x])} className={chip}>
+              <span className="min-w-0 break-words"><M>{q.items[x]}</M></span>
+            </button>
+          ))}
+        </div>
+      )}
     </div>
   );
 }
 
+/** Tap an answer below and it fills the marked row; tap a row to choose it, or to take its answer back. */
 function Match({ q, Q, seed, answer, setAnswer, done }: { q: Extract<Question, { kind: "match" }>; Q: Q; seed: string; answer: Answer | null; setAnswer: (a: Answer) => void; done: boolean }) {
   const rights = useMemo(() => seededOrder(q.pairs.length, seed + ":m"), [q.pairs.length, seed]);
   const map = answer?.kind === "match" ? answer.map : q.pairs.map(() => -1);
+  const [picked, setPicked] = useState(0);
+  // The row being filled: the chosen one, or the first still empty.
+  const row = map[picked] === -1 ? picked : map.indexOf(-1);
+  const put = (i: number, v: number) => setAnswer({ kind: "match", map: map.map((x, j) => (j === i ? v : x)) });
+  const left = rights.filter((r) => !map.includes(r));
   return (
-    <div className="flex flex-col gap-2">
-      {q.pairs.map(([left], i) => (
-        <div key={i} className={cn("grid items-center gap-2 rounded-xl border p-2 sm:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)]", done ? (map[i] === i ? "border-success bg-success-soft" : "border-danger bg-danger-soft") : "border-border")}>
-          <span className="px-1 text-sm font-semibold"><M>{left}</M></span>
-          <select
-            value={map[i]}
-            disabled={done}
-            onChange={(e) => setAnswer({ kind: "match", map: map.map((v, j) => (j === i ? Number(e.target.value) : v)) })}
-            className="h-10 w-full rounded-lg border border-border bg-background px-2 text-sm"
-            aria-label={left}
-          >
-            <option value={-1}>{Q.choose}</option>
-            {rights.map((r) => (
-              <option key={r} value={r}>
-                {q.pairs[r][1]}
-              </option>
-            ))}
-          </select>
+    <div className="flex flex-col gap-3">
+      {!done && <Help>{Q.matchHelp}</Help>}
+      <ul className="flex flex-col gap-1.5">
+        {q.pairs.map(([l], i) => {
+          const v = map[i];
+          const tone: Tone = done ? (v === i ? "right" : "wrong") : i === row ? "on" : "idle";
+          return (
+            <li key={i}>
+              <button
+                type="button"
+                disabled={done}
+                aria-pressed={!done && i === row}
+                onClick={() => {
+                  setPicked(i);
+                  if (v >= 0) put(i, -1);
+                }}
+                className={cn(tile(tone), "grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1.25fr)] gap-2 py-2")}
+              >
+                <span className="min-w-0 break-words font-semibold"><M>{l}</M></span>
+                <ArrowRight className="size-4 text-muted-foreground" />
+                {v >= 0 ? (
+                  <span key={v} className={cn("min-w-0 break-words rounded-xl px-2.5 py-1.5", done ? "" : "bg-foreground text-background", POP)}><M>{q.pairs[v][1]}</M></span>
+                ) : (
+                  <span className="min-h-9 rounded-xl border-[1.5px] border-dashed border-foreground/25" />
+                )}
+              </button>
+            </li>
+          );
+        })}
+      </ul>
+      {!done && left.length > 0 && (
+        <div className="flex flex-wrap gap-2">
+          {left.map((r) => (
+            <button key={r} type="button" onClick={() => row >= 0 && put(row, r)} className={chip}>
+              <span className="min-w-0 break-words"><M>{q.pairs[r][1]}</M></span>
+            </button>
+          ))}
         </div>
-      ))}
+      )}
     </div>
   );
 }
@@ -272,10 +335,15 @@ function Predict({ q, Q, answer, setAnswer, done }: { q: Extract<Question, { kin
   const text = answer?.kind === "predict" ? answer.text : "";
   return (
     <div className="flex flex-col gap-2">
-      <pre className="nd-scroll-thin overflow-x-auto rounded-xl bg-[var(--code-bg,#0f1115)] p-3 font-mono text-[13px] leading-relaxed text-[var(--code-fg,#e6e6e6)]">
-        <code>{q.code}</code>
-      </pre>
-      <textarea value={text} disabled={done} onChange={(e) => setAnswer({ kind: "predict", text: e.target.value })} rows={3} placeholder={Q.typeOutput} spellCheck={false} className="w-full rounded-xl border border-border bg-background px-3 py-2 font-mono text-sm outline-none focus:border-foreground" />
+      <div className="overflow-hidden rounded-2xl bg-[var(--code-bg,#0f1115)] text-[var(--code-fg,#e6e6e6)]">
+        <p className="border-b border-white/10 px-3.5 py-2 text-[11px] font-bold uppercase tracking-wide opacity-70">{q.lang === "c" ? "C" : "Python"}</p>
+        <pre className="nd-scroll-thin overflow-x-auto p-3.5 font-mono text-[13px] leading-relaxed">
+          <code>{q.code}</code>
+        </pre>
+        <div className={cn("border-t border-white/10 transition", done && (isRight(q, { kind: "predict", text }) ? "bg-success/25" : "bg-danger/25"))}>
+          <textarea value={text} disabled={done} onChange={(e) => setAnswer({ kind: "predict", text: e.target.value })} rows={Math.min(8, Math.max(2, q.a.split("\n").length + 1))} placeholder={Q.typeOutput} aria-label={Q.typeOutput} spellCheck={false} autoCapitalize="off" autoCorrect="off" className="block w-full resize-y bg-transparent px-3.5 py-3 font-mono text-sm outline-none placeholder:font-sans placeholder:text-white/50" />
+        </div>
+      </div>
       {done && (
         <div>
           <button type="button" onClick={run} disabled={busy} className="inline-flex h-9 items-center gap-1.5 rounded-full bg-muted px-4 text-sm font-semibold">

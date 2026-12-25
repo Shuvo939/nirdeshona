@@ -1,6 +1,6 @@
 "use client";
 
-import { Check, ChevronDown, Flame, Lock, PlayCircle, Search } from "@/components/icons";
+import { Check, ChevronDown, Lock, PlayCircle, Search } from "@/components/icons";
 import { QaIcon } from "@/components/ict/course-icons";
 import { usePathname } from "next/navigation";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
@@ -300,37 +300,27 @@ export function TestsHeaderLink({ href, label, children }: { href: string; label
   );
 }
 
-/**
- * The learner's day in the header: the streak (days in a row with practice) and today's XP, and on wide
- * screens a "continue" link to the next lesson they should do. Signed-out learners see nothing here.
- */
-export function HeaderToday({ locale, base, labels }: { locale: Locale; base: string; labels: { streak: string; xp: string; next: string } }) {
+/** Wide screens: a "continue" link to the next lesson the learner should do. */
+export function HeaderNext({ base, label }: { base: string; label: string }) {
   const { me } = useIctMe();
   const path = usePathname();
-  if (!me) return null;
-  const streak = me.streak ?? 0;
-  const next = me.next && me.next.chapter ? me.next : null;
+  const next = me?.next?.chapter ? me.next : null;
   const nextHref = next ? `${base}/${next.chapter}/${next.lesson}` : null;
-  const streakText = labels.streak.replace("{n}", formatNumber(streak, locale));
+  if (!next || !nextHref || path === nextHref) return null;
   return (
-    <div className="flex min-w-0 items-center gap-1.5">
-      <Link
-        href={base}
-        title={`${streakText} · ${labels.xp.replace("{n}", formatNumber(me.xp ?? 0, locale))}`}
-        aria-label={streakText}
-        className={cn("inline-flex h-9 shrink-0 items-center gap-1 rounded-full px-2.5 text-sm font-bold tabular-nums transition", streak > 0 ? "bg-warning-soft text-warning" : "bg-muted text-muted-foreground")}
-      >
-        <Flame className={cn("size-[18px]", streak > 0 ? "text-warning" : "")} />
-        {formatNumber(streak, locale)}
-        <span className="font-semibold max-xl:hidden">· {labels.xp.replace("{n}", formatNumber(me.xp ?? 0, locale))}</span>
-      </Link>
-      {next && nextHref && path !== nextHref && (
-        <Link href={nextHref} className="hidden h-9 min-w-0 max-w-[10rem] items-center gap-1.5 rounded-full border border-border px-3 text-sm font-semibold transition hover:bg-muted xl:inline-flex 2xl:max-w-[18rem]" title={next.title}>
-          <PlayCircle className="size-[18px] shrink-0 text-success" />
-          <span className="shrink-0 text-muted-foreground max-2xl:hidden">{labels.next}</span>
-          <span className="truncate">{next.title}</span>
-        </Link>
-      )}
-    </div>
+    <Link href={nextHref} className="hidden h-9 min-w-0 max-w-[10rem] items-center gap-1.5 rounded-full border border-border px-3 text-sm font-semibold transition hover:bg-muted xl:inline-flex 2xl:max-w-[18rem]" title={next.title}>
+      <PlayCircle className="size-[18px] shrink-0 text-success" />
+      <span className="shrink-0 text-muted-foreground max-2xl:hidden">{label}</span>
+      <span className="truncate">{next.title}</span>
+    </Link>
+  );
+}
+
+/** The course notes, one tap away in the header (they open in a sheet over the lesson). */
+export function NotesHeaderButton({ label, children }: { label: string; children: ReactNode }) {
+  return (
+    <button type="button" onClick={openCourseNotes} aria-label={label} title={label} className="grid size-10 shrink-0 place-items-center rounded-full bg-muted transition hover:bg-muted/70 active:scale-95">
+      {children}
+    </button>
   );
 }
