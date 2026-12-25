@@ -14,9 +14,6 @@ const MORE: Record<number, ChapterMore> = { 1: more1, 2: more2, 3: more3, 4: mor
 const FIGS: Record<number, Record<string, Block[]>> = {
   2: { "ip-addressing": [{ t: "figure", fig: "ip-bits", props: { ip: "192.168.1.10", prefix: 24 } }] },
   3: {
-    conversion: [{ t: "figure", fig: "division-ladder", props: { n: 25, base: 2 } }],
-    "binary-arithmetic": [{ t: "figure", fig: "binary-add", props: { a: "1011", b: "0110" } }],
-    codes: [{ t: "figure", fig: "ascii" }],
     "boolean-algebra": [{ t: "figure", fig: "venn" }],
     "logic-gates": [{ t: "figure", fig: "gates" }],
   },
