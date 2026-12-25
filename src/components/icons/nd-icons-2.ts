@@ -9,7 +9,7 @@ import { createLucideIcon, type IconNode } from "lucide-react";
 
 const T = { fill: "currentColor", fillOpacity: 0.14, stroke: "none" } as const;
 const DOT = { fill: "currentColor", stroke: "none" } as const;
-const BOLD = { strokeWidth: 2.6 } as const;
+const BOLD = { strokeWidth: 2.2 } as const;
 const i = (name: string, node: IconNode) => createLucideIcon(name, node);
 /** Both the tint and the outline of one shape. */
 const duo = (tag: "path" | "circle" | "rect", attrs: Record<string, string | number>, key: string): IconNode => [

@@ -40,7 +40,11 @@ export async function IctCourseHeader({ locale }: { locale: Locale }) {
   ];
   const i = "size-5";
   const more: MoreItem[] = [
-    // Course home and the playground are already in the bottom tab bar, so they stay out of here.
+    // Course home, labs, playground and challenges are in the bottom tab bar, so only lesson pages (which have their own bar) list them here.
+    { href: home, label: S.home, icon: <HomeIcon className={i} />, exact: true, onlyOnLesson: true },
+    { href: "lab", label: S.labs, icon: <LabIcon className={i} />, onlyOnLesson: true },
+    { href: "code", label: S.code, icon: <CodeIcon className={i} />, onlyOnLesson: true },
+    { href: "challenges", label: S.challenges, icon: <ChallengeIcon className={i} />, onlyOnLesson: true },
     { event: "tutor", label: L.tutor, icon: <TutorIcon className={i} />, notOnLesson: true },
     { href: "progress", label: S.progressPage, icon: <ProgressIcon className={i} /> },
     { event: "notes", label: S.courseNotes, icon: <NotesIcon className={i} /> },
