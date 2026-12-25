@@ -12,15 +12,14 @@ const tint = { fill: "currentColor", fillOpacity: 0.14, stroke: "none" };
 export function TutorIcon(p: P) {
   return (
     <svg {...base(p)}>
-      <rect x="4" y="7.5" width="14" height="11" rx="4" {...tint} />
-      <rect x="4" y="7.5" width="14" height="11" rx="4" />
-      <path d="M11 7.5V5" />
-      <circle cx="11" cy="4" r="1" />
-      <circle cx="8.5" cy="12.5" r="1.1" fill="currentColor" stroke="none" />
-      <circle cx="13.5" cy="12.5" r="1.1" fill="currentColor" stroke="none" />
-      <path d="M9 15.6c1.2.8 2.8.8 4 0" />
-      <path d="M2 11.5v3M20 11.5v3" />
-      <path d="M20.5 3.2l.5 1.3 1.3.5-1.3.5-.5 1.3-.5-1.3-1.3-.5 1.3-.5z" fill="currentColor" strokeWidth="1" />
+      <rect x="3" y="7" width="16" height="13" rx="4.5" {...tint} />
+      <rect x="3" y="7" width="16" height="13" rx="4.5" />
+      <path d="M11 7V4.5" />
+      <circle cx="11" cy="3.5" r="1.2" fill="currentColor" stroke="none" />
+      <circle cx="7.8" cy="12.8" r="1.4" fill="currentColor" stroke="none" />
+      <circle cx="14.2" cy="12.8" r="1.4" fill="currentColor" stroke="none" />
+      <path d="M8.8 16.4c1.3.9 3.1.9 4.4 0" />
+      <path d="M20.6 2.2l.6 1.6 1.6.6-1.6.6-.6 1.6-.6-1.6-1.6-.6 1.6-.6z" fill="currentColor" strokeWidth="1" />
     </svg>
   );
 }
@@ -29,11 +28,11 @@ export function TutorIcon(p: P) {
 export function QaIcon(p: P) {
   return (
     <svg {...base(p)}>
-      <path d="M3 5.5A2.5 2.5 0 0 1 5.5 3h7A2.5 2.5 0 0 1 15 5.5v4a2.5 2.5 0 0 1-2.5 2.5H8l-3.5 3v-3A2.5 2.5 0 0 1 3 9.5z" {...tint} />
-      <path d="M3 5.5A2.5 2.5 0 0 1 5.5 3h7A2.5 2.5 0 0 1 15 5.5v4a2.5 2.5 0 0 1-2.5 2.5H8l-3.5 3v-3A2.5 2.5 0 0 1 3 9.5z" />
-      <path d="M18 9h.5A2.5 2.5 0 0 1 21 11.5v4a2.5 2.5 0 0 1-1.5 2.3V21L16 18h-4a2.5 2.5 0 0 1-2.4-1.8" />
-      <path d="M7.6 6.2a1.5 1.5 0 1 1 2 1.4c-.4.2-.6.5-.6.9" />
-      <circle cx="9" cy="10" r=".5" fill="currentColor" />
+      <path d="M4 3.5h10A2.5 2.5 0 0 1 16.5 6v6a2.5 2.5 0 0 1-2.5 2.5H9l-4 3.5v-3.5H4A2.5 2.5 0 0 1 1.5 12V6A2.5 2.5 0 0 1 4 3.5z" {...tint} />
+      <path d="M4 3.5h10A2.5 2.5 0 0 1 16.5 6v6a2.5 2.5 0 0 1-2.5 2.5H9l-4 3.5v-3.5H4A2.5 2.5 0 0 1 1.5 12V6A2.5 2.5 0 0 1 4 3.5z" />
+      <path d="M7.3 7.6a1.8 1.8 0 1 1 2.5 1.6c-.5.2-.8.6-.8 1.1" />
+      <circle cx="9" cy="12.2" r=".6" fill="currentColor" />
+      <path d="M19.5 8.5A2.5 2.5 0 0 1 22.5 11v5.5a2.5 2.5 0 0 1-2 2.4V22l-3.5-3h-3.5a2.5 2.5 0 0 1-2.3-1.5" />
     </svg>
   );
 }
@@ -65,11 +64,11 @@ export function HomeIcon(p: P) {
 export function LabIcon(p: P) {
   return (
     <svg {...base(p)}>
-      <path d="M6 15.5h12l2 3.5a1.5 1.5 0 0 1-1.3 2H5.3A1.5 1.5 0 0 1 4 19z" {...tint} />
-      <path d="M9.5 3h5M10 3v6L4 19a1.5 1.5 0 0 0 1.3 2h13.4A1.5 1.5 0 0 0 20 19L14 9V3" />
-      <path d="M6.3 15.5h11.4" />
-      <circle cx="10.5" cy="12.5" r=".6" fill="currentColor" />
-      <circle cx="13" cy="18" r=".9" fill="currentColor" />
+      <path d="M7 14h10l3 5a1.5 1.5 0 0 1-1.3 2.2H5.3A1.5 1.5 0 0 1 4 19z" {...tint} />
+      <path d="M9 2.8h6M10 2.8v6.4L4 19a1.5 1.5 0 0 0 1.3 2.2h13.4A1.5 1.5 0 0 0 20 19l-6-9.8V2.8" />
+      <path d="M7 14h10" />
+      <circle cx="10" cy="17.5" r="1" fill="currentColor" stroke="none" />
+      <circle cx="14" cy="18.5" r=".7" fill="currentColor" stroke="none" />
     </svg>
   );
 }
@@ -97,13 +96,17 @@ export function ChallengeIcon(p: P) {
   );
 }
 
-/** Tests: a sheet with a tick and lines. */
+/** Tests: an answer sheet (one answer ticked, one still open) and a pencil. */
 export function TestIcon(p: P) {
   return (
     <svg {...base(p)}>
-      <rect x="4.5" y="3.5" width="15" height="17" rx="2.5" {...tint} />
-      <rect x="4.5" y="3.5" width="15" height="17" rx="2.5" />
-      <path d="m8 9 1.5 1.5L12.5 7.5M14.5 9.5H16M8 14.5h8M8 17.5h5" />
+      <rect x="3.5" y="3" width="13.5" height="18" rx="2.5" {...tint} />
+      <path d="M17 10.5V5.5A2.5 2.5 0 0 0 14.5 3H6A2.5 2.5 0 0 0 3.5 5.5v13A2.5 2.5 0 0 0 6 21h5" />
+      <path d="m6.8 8.4 1.4 1.4 2.6-2.8" />
+      <path d="M12.5 8.5h1.5" strokeWidth="1.6" />
+      <rect x="6.8" y="12.6" width="3" height="3" rx=".8" strokeWidth="1.6" />
+      <path d="M12.5 14.1h1" strokeWidth="1.6" />
+      <path d="m19 12.5 2 2-6 6-2.7.7.7-2.7z" />
     </svg>
   );
 }
@@ -122,11 +125,10 @@ export function ProgressIcon(p: P) {
 export function NotesIcon(p: P) {
   return (
     <svg {...base(p)}>
-      <rect x="5" y="3.5" width="13" height="17" rx="2.5" {...tint} />
-      <path d="M18 11V6a2.5 2.5 0 0 0-2.5-2.5h-8A2.5 2.5 0 0 0 5 6v12a2.5 2.5 0 0 0 2.5 2.5H11" />
-      <path d="M3.5 7.5H6.5M3.5 12H6.5M3.5 16.5H6.5" />
-      <path d="M9 8h5.5M9 11.5h3.5" />
-      <path d="m19.5 13.5 1.5 1.5-5.5 5.5-2.3.7.7-2.3z" />
+      <rect x="4" y="3" width="14" height="18" rx="2.5" {...tint} />
+      <path d="M18 10.5V5.5A2.5 2.5 0 0 0 15.5 3h-9A2.5 2.5 0 0 0 4 5.5v13A2.5 2.5 0 0 0 6.5 21H11" />
+      <path d="M8 8h6M8 11.5h6M8 15h3" />
+      <path d="m19.5 12.5 2 2-6.2 6.2-2.8.8.8-2.8z" />
     </svg>
   );
 }
@@ -134,10 +136,10 @@ export function NotesIcon(p: P) {
 export function CertificateIcon(p: P) {
   return (
     <svg {...base(p)}>
-      <circle cx="12" cy="9" r="5.5" {...tint} />
-      <circle cx="12" cy="9" r="5.5" />
-      <path d="m9.5 13.9-1.5 6.6 4-2 4 2-1.5-6.6" />
-      <path d="m10 9 1.4 1.4L14 7.8" />
+      <circle cx="12" cy="9.5" r="6.5" {...tint} />
+      <circle cx="12" cy="9.5" r="6.5" />
+      <path d="m8.6 15-1.6 6.5 5-2.4 5 2.4-1.6-6.5" />
+      <path d="m9.4 9.6 1.8 1.8 3.4-3.4" />
     </svg>
   );
 }
