@@ -30,10 +30,10 @@ export function LessonBar({ lesson, prev, next, labels }: { lesson: string; prev
   return (
     <>
       <nav className="hidden items-center justify-between gap-2 sm:flex" aria-label={`${labels.prev} / ${labels.next}`}>
-        <Link href={prev} title={labels.prev} aria-label={labels.prev} className="grid size-12 place-items-center rounded-full bg-foreground text-background transition hover:opacity-90 active:scale-95">
+        <Link href={prev} title={labels.prev} aria-label={labels.prev} className="grid size-12 place-items-center rounded-full bg-foreground/75 text-background transition hover:opacity-90 active:scale-95">
           <ChevronLeft className="size-6" strokeWidth={2.6} />
         </Link>
-        <Link href={next} title={labels.next} aria-label={labels.next} className="grid size-12 place-items-center rounded-full bg-foreground text-background transition hover:opacity-90 active:scale-95">
+        <Link href={next} title={labels.next} aria-label={labels.next} className="grid size-12 place-items-center rounded-full bg-foreground/75 text-background transition hover:opacity-90 active:scale-95">
           <ChevronRight className="size-6" strokeWidth={2.6} />
         </Link>
       </nav>
@@ -42,7 +42,7 @@ export function LessonBar({ lesson, prev, next, labels }: { lesson: string; prev
         aria-label={`${labels.prev} / ${labels.next}`}
       >
         <div className="flex items-center gap-1">
-          <Link href={prev} title={labels.prev} aria-label={labels.prev} className="grid size-12 shrink-0 place-items-center rounded-full bg-foreground text-background transition active:scale-95">
+          <Link href={prev} title={labels.prev} aria-label={labels.prev} className="grid size-12 shrink-0 place-items-center rounded-full bg-foreground/75 text-background transition active:scale-95">
             <ChevronLeft className="size-6" strokeWidth={2.6} />
           </Link>
           <button type="button" onClick={() => openLessonQa()} aria-label={labels.qa} title={labels.qa} className={cell}>
@@ -63,7 +63,7 @@ export function LessonBar({ lesson, prev, next, labels }: { lesson: string; prev
               <span className="max-w-full truncate px-1">{labels.more}</span>
             </span>
           </button>
-          <Link href={next} title={labels.next} aria-label={labels.next} className="grid size-12 shrink-0 place-items-center rounded-full bg-foreground text-background transition active:scale-95">
+          <Link href={next} title={labels.next} aria-label={labels.next} className="grid size-12 shrink-0 place-items-center rounded-full bg-foreground/75 text-background transition active:scale-95">
             <ChevronRight className="size-6" strokeWidth={2.6} />
           </Link>
         </div>
