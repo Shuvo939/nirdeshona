@@ -12,7 +12,7 @@ import type { Locale } from "@/lib/i18n/config";
 import { getDict } from "@/lib/i18n/dict";
 import { href } from "@/lib/utils";
 
-import { CourseContents, CourseMore, CourseNav, CourseProgress, CourseTabBar, MoreButton, QaHeaderButton, type MoreItem, type Outline } from "./course-shell-client";
+import { CourseContents, CourseMore, CourseNav, CourseProgress, CourseTabBar, MoreButton, QaHeaderButton, TestsHeaderLink, type MoreItem, type Outline } from "./course-shell-client";
 import { TutorButton } from "./tutor-panel";
 
 /** The chapters and lessons, slim (titles and keys only), for the contents drawer. */
@@ -78,9 +78,9 @@ export async function IctCourseHeader({ locale }: { locale: Locale }) {
               <MoreIcon className="size-6" />
             </MoreButton>
             {/* Tests sit beside the bell (computers have them in the course tabs). */}
-            <Link href={`${home}/tests`} aria-label={S.tests} title={S.tests} className="grid size-10 shrink-0 place-items-center rounded-full bg-muted transition hover:bg-muted/70 active:scale-95 lg:hidden">
+            <TestsHeaderLink href={`${home}/tests`} label={S.tests}>
               <TestIcon className="size-6" />
-            </Link>
+            </TestsHeaderLink>
             <HeaderAccount locale={locale} labels={accountLabels} />
           </div>
         </div>

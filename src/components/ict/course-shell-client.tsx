@@ -286,3 +286,20 @@ export function QaHeaderButton({ label }: { label: string }) {
     </button>
   );
 }
+
+/** Phones: the tests button beside the bell; it shows as the open tab while the learner is on the tests pages. */
+export function TestsHeaderLink({ href, label, children }: { href: string; label: string; children: ReactNode }) {
+  const path = usePathname();
+  const on = path === href || path.startsWith(`${href}/`);
+  return (
+    <Link
+      href={href}
+      aria-label={label}
+      title={label}
+      aria-current={on ? "page" : undefined}
+      className={cn("grid size-10 shrink-0 place-items-center rounded-full transition active:scale-95 lg:hidden", on ? "bg-foreground text-background" : "bg-muted hover:bg-muted/70")}
+    >
+      {children}
+    </Link>
+  );
+}
