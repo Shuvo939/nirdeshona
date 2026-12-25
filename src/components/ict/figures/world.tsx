@@ -13,7 +13,7 @@ export function GlobalVillage() {
   const links: [number, number][] = [[0, 1], [0, 3], [1, 2], [2, 3], [3, 4], [4, 5], [5, 0], [1, 5], [0, 2]];
   return (
     <FigFrame caption="বিশ্বগ্রাম — ইন্টারনেটে পৃথিবীর মানুষ এক গ্রামের মতো কাছে">
-      <svg viewBox="0 0 640 320" className="h-auto w-full" role="img" aria-label="বিশ্বগ্রামের চিত্র">
+      <svg viewBox="0 0 640 320" className="h-auto w-full min-w-[600px]" role="img" aria-label="বিশ্বগ্রামের চিত্র">
         <ellipse cx={320} cy={160} rx={250} ry={140} className="fill-muted/60 stroke-border" strokeWidth={1.5} />
         {[-80, -40, 0, 40, 80].map((d) => (
           <ellipse key={d} cx={320} cy={160} rx={Math.abs(250 - Math.abs(d) * 2.4)} ry={140} fill="none" className="stroke-border" strokeWidth={1} />
@@ -62,7 +62,7 @@ export function VrLoop() {
   ];
   return (
     <FigFrame caption="ভার্চুয়াল রিয়েলিটি কীভাবে কাজ করে — প্রতি সেকেন্ডে বহুবার এই চক্র চলে">
-      <svg viewBox="0 0 640 200" className="h-auto w-full" role="img" aria-label="ভার্চুয়াল রিয়েলিটির চক্র">
+      <svg viewBox="0 0 640 200" className="h-auto w-full min-w-[600px]" role="img" aria-label="ভার্চুয়াল রিয়েলিটির চক্র">
         {steps.map((st, i) => (
           <g key={st.t}>
             <rect x={st.x} y={40} width={110} height={70} rx={14} className={i === 1 ? "fill-foreground" : "fill-card stroke-border"} strokeWidth={1.5} />
@@ -85,7 +85,7 @@ export function VrLoop() {
 export function BiometricFlow() {
   return (
     <FigFrame caption="বায়োমেট্রিক যাচাই — নিবন্ধনে টেমপ্লেট রাখা, পরে প্রতিবার মিলিয়ে দেখা">
-      <svg viewBox="0 0 640 230" className="h-auto w-full" role="img" aria-label="বায়োমেট্রিক যাচাইয়ের ধাপ">
+      <svg viewBox="0 0 640 230" className="h-auto w-full min-w-[600px]" role="img" aria-label="বায়োমেট্রিক যাচাইয়ের ধাপ">
         <g>
           {[0, 1, 2, 3, 4, 5].map((k) => (
             <ellipse key={k} cx={70} cy={115} rx={14 + k * 7} ry={20 + k * 9} fill="none" className="stroke-foreground" strokeWidth={2} strokeDasharray={k % 2 ? "14 5" : "22 4"} />

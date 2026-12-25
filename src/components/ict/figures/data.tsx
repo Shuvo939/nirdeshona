@@ -45,7 +45,7 @@ export function IndexPointer() {
   const idx = table.map((n, i) => ({ n, i })).sort((a, b) => a.n.localeCompare(b.n, "bn"));
   return (
     <FigFrame caption="ইনডেক্স — মূল টেবিল না সরিয়ে আলাদা সাজানো সূচি, প্রতিটি সারির দিকে নির্দেশ করে">
-      <svg viewBox="0 0 640 230" className="h-auto w-full" role="img" aria-label="ইনডেক্সিং">
+      <svg viewBox="0 0 640 230" className="h-auto w-full min-w-[600px]" role="img" aria-label="ইনডেক্সিং">
         <text x={40} y={24} className="fill-foreground text-[13px] font-bold">ইনডেক্স (নাম অনুযায়ী সাজানো)</text>
         <text x={400} y={24} className="fill-foreground text-[13px] font-bold">মূল টেবিল (যেমন আছে)</text>
         {idx.map((x, k) => (

@@ -5,7 +5,7 @@ export function FlowLarger() {
   const S = "fill-card stroke-foreground";
   return (
     <FigFrame caption="ফ্লোচার্ট: দুটি সংখ্যার বড়টি বের করা">
-      <svg viewBox="0 0 520 470" className="mx-auto h-auto w-full max-w-lg" role="img" aria-label="দুটি সংখ্যার বড়টি বের করার ফ্লোচার্ট">
+      <svg viewBox="0 0 520 470" className="mx-auto h-auto w-full min-w-[440px] max-w-lg" role="img" aria-label="দুটি সংখ্যার বড়টি বের করার ফ্লোচার্ট">
         <defs>
           <marker id="fa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
             <path d="M 0 0 L 10 5 L 0 10 z" className="fill-foreground" />
@@ -84,7 +84,7 @@ export function MemoryCells() {
 export function LoopCycle() {
   return (
     <FigFrame caption="for লুপের চার অংশ ও তাদের ক্রম">
-      <svg viewBox="0 0 640 260" className="h-auto w-full" role="img" aria-label="for লুপের চক্র">
+      <svg viewBox="0 0 640 260" className="h-auto w-full min-w-[600px]" role="img" aria-label="for লুপের চক্র">
         <text x={320} y={24} textAnchor="middle" className="fill-foreground font-mono text-[16px] font-bold">for ( i = 1 ; i &lt;= 5 ; i++ ) {"{ … }"}</text>
         {[
           { x: 40, y: 100, t: "১. শুরু", s: "i = 1 (একবারই)" },
@@ -127,7 +127,7 @@ export function ArrayCells() {
   const s = ["I", "C", "T", "\\0"];
   return (
     <FigFrame caption="অ্যারে — পাশাপাশি ঘর, সূচক ০ থেকে; স্ট্রিংয়ের শেষে '\0'">
-      <svg viewBox="0 0 640 200" className="h-auto w-full" role="img" aria-label="অ্যারে ও স্ট্রিং">
+      <svg viewBox="0 0 640 200" className="h-auto w-full min-w-[600px]" role="img" aria-label="অ্যারে ও স্ট্রিং">
         <text x={10} y={26} className="fill-foreground font-mono text-[13px] font-bold">int a[5] = {"{4, 8, 15, 16, 23}"};</text>
         {a.map((v, i) => (
           <g key={i}>
@@ -154,7 +154,7 @@ export function ArrayCells() {
 export function FunctionCall() {
   return (
     <FigFrame caption="ফাংশন কল — আর্গুমেন্ট যায়, return দিয়ে মান ফিরে আসে">
-      <svg viewBox="0 0 640 220" className="h-auto w-full" role="img" aria-label="ফাংশন কল">
+      <svg viewBox="0 0 640 220" className="h-auto w-full min-w-[600px]" role="img" aria-label="ফাংশন কল">
         <rect x={20} y={30} width={250} height={150} rx={14} className="fill-card stroke-border" strokeWidth={1.5} />
         <text x={36} y={56} className="fill-muted-foreground text-[12px] font-bold">main()</text>
         <text x={36} y={96} className="fill-foreground font-mono text-[14px]">int r = <tspan className="font-bold">sum(3, 4)</tspan>;</text>
@@ -180,7 +180,7 @@ export function FunctionCall() {
 export function ExprTree() {
   return (
     <FigFrame caption="অগ্রাধিকার: 2 + 3 * 4 = 14 (আগে গুণ, পরে যোগ)">
-      <svg viewBox="0 0 640 220" className="h-auto w-full" role="img" aria-label="এক্সপ্রেশন গাছ">
+      <svg viewBox="0 0 640 220" className="h-auto w-full min-w-[600px]" role="img" aria-label="এক্সপ্রেশন গাছ">
         <line x1={200} y1={60} x2={120} y2={140} className="stroke-foreground" strokeWidth={2} />
         <line x1={200} y1={60} x2={280} y2={140} className="stroke-foreground" strokeWidth={2} />
         <line x1={280} y1={140} x2={230} y2={196} className="stroke-foreground" strokeWidth={2} />

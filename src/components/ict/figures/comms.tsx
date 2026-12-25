@@ -9,7 +9,7 @@ export function TransmissionModes() {
   ];
   return (
     <FigFrame caption="ডেটা প্রবাহের দিক: সিমপ্লেক্স, হাফ ডুপ্লেক্স ও ফুল ডুপ্লেক্স" legend={[["bg-foreground", "ডান দিকে যাচ্ছে"], ["bg-success", "বাঁ দিকে যাচ্ছে"]]}>
-      <svg viewBox="0 0 640 300" className="h-auto w-full" role="img" aria-label="সিমপ্লেক্স, হাফ ডুপ্লেক্স ও ফুল ডুপ্লেক্স">
+      <svg viewBox="0 0 640 300" className="h-auto w-full min-w-[600px]" role="img" aria-label="সিমপ্লেক্স, হাফ ডুপ্লেক্স ও ফুল ডুপ্লেক্স">
         {rows.map((r, i) => {
           const y = 18 + i * 96;
           return (
@@ -55,7 +55,7 @@ export function SyncAsync() {
     ));
   return (
     <FigFrame caption="অ্যাসিনক্রোনাস বনাম সিনক্রোনাস ট্রান্সমিশন" legend={[["bg-accent", "স্টার্ট/স্টপ বা সিনক বিট"], ["bg-foreground", "ডেটা বিট"], ["bg-muted-foreground", "বিরতি (idle)"]]}>
-      <svg viewBox="0 0 640 230" className="h-auto w-full" role="img" aria-label="অ্যাসিনক্রোনাস বনাম সিনক্রোনাস">
+      <svg viewBox="0 0 640 230" className="h-auto w-full min-w-[600px]" role="img" aria-label="অ্যাসিনক্রোনাস বনাম সিনক্রোনাস">
         <text x={4} y={20} className="fill-foreground text-[14px] font-bold">অ্যাসিনক্রোনাস — প্রতিটি অক্ষরের আগে-পরে স্টার্ট ও স্টপ বিট, মাঝে বিরতি</text>
         {bits(4, 34, "S", "fill-accent")}
         {bits(24, 34, "01000001", "fill-foreground")}
@@ -79,7 +79,7 @@ export function OpticalFiber() {
   const path = "M 40 118 L 150 74 L 260 118 L 370 74 L 480 118 L 590 74";
   return (
     <FigFrame caption="অপটিক্যাল ফাইবার: কোর, ক্ল্যাডিং ও জ্যাকেট — পূর্ণ অভ্যন্তরীণ প্রতিফলনে আলো এগোয়" legend={[["bg-warning", "আলোর রশ্মি"], ["bg-muted", "ক্ল্যাডিং (কম প্রতিসরণাঙ্ক)"], ["bg-foreground", "জ্যাকেট"]]}>
-      <svg viewBox="0 0 640 210" className="h-auto w-full" role="img" aria-label="অপটিক্যাল ফাইবারের গঠন">
+      <svg viewBox="0 0 640 210" className="h-auto w-full min-w-[600px]" role="img" aria-label="অপটিক্যাল ফাইবারের গঠন">
         <rect x={20} y={40} width={600} height={112} rx={56} className="fill-foreground" />
         <rect x={20} y={54} width={600} height={84} rx={42} className="fill-muted" />
         <rect x={20} y={70} width={600} height={52} rx={26} className="fill-background" />
@@ -108,7 +108,7 @@ export function WirelessRange() {
   ];
   return (
     <FigFrame caption="তারবিহীন প্রযুক্তি কতদূর পৌঁছায়">
-      <svg viewBox="0 0 640 320" className="h-auto w-full" role="img" aria-label="ব্লুটুথ, ওয়াইফাই, ওয়াইম্যাক্স ও মোবাইল নেটওয়ার্কের পরিসর">
+      <svg viewBox="0 0 640 320" className="h-auto w-full min-w-[600px]" role="img" aria-label="ব্লুটুথ, ওয়াইফাই, ওয়াইম্যাক্স ও মোবাইল নেটওয়ার্কের পরিসর">
         {rings.map((g, i) => (
           <circle key={g.name} cx={170} cy={160} r={g.r} fill="none" className={i === 3 ? "stroke-foreground" : "stroke-muted-foreground"} strokeWidth={i === 3 ? 2 : 1.5} strokeDasharray={i === 3 ? "" : "5 5"}>
             <animate attributeName="r" values={`${g.r - 4};${g.r + 2};${g.r - 4}`} dur={`${3 + i}s`} repeatCount="indefinite" />

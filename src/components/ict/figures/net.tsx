@@ -52,7 +52,7 @@ export function Topologies() {
 export function NetDevices() {
   return (
     <FigFrame caption="হাব, সুইচ ও রাউটার — একটি বার্তা কার কাছে যায়" legend={[["bg-foreground", "বার্তা যার কাছে যায়"], ["bg-muted-foreground", "যে পায় না"]]}>
-      <svg viewBox="0 0 660 260" className="h-auto w-full" role="img" aria-label="হাব, সুইচ ও রাউটারের পার্থক্য">
+      <svg viewBox="0 0 660 260" className="h-auto w-full min-w-[600px]" role="img" aria-label="হাব, সুইচ ও রাউটারের পার্থক্য">
         {[
           { x: 10, name: "হাব", sub: "সবাইকে পাঠায়", to: [true, true, true] },
           { x: 230, name: "সুইচ", sub: "MAC দেখে শুধু প্রাপককে", to: [false, true, false] },
@@ -98,7 +98,7 @@ export function CloudModels() {
   ];
   return (
     <FigFrame caption="ক্লাউড সেবার ধরন — কোন অংশ তুমি সামলাও, কোনটা সেবাদাতা" legend={[["bg-foreground", "তুমি সামলাও"], ["bg-success", "সেবাদাতা সামলায়"]]}>
-      <svg viewBox="0 0 640 330" className="h-auto w-full" role="img" aria-label="IaaS, PaaS ও SaaS">
+      <svg viewBox="0 0 640 330" className="h-auto w-full min-w-[600px]" role="img" aria-label="IaaS, PaaS ও SaaS">
         {cols.map((c, ci) => (
           <g key={c.name} transform={`translate(${16 + ci * 208} 0)`}>
             <text x={92} y={22} textAnchor="middle" className="fill-foreground text-[16px] font-bold">{c.name}</text>

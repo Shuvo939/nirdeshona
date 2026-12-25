@@ -12,7 +12,7 @@ export function SiteStructures() {
   const net: [number, number][] = [[530, 60], [470, 110], [590, 110], [500, 170], [570, 170]];
   return (
     <FigFrame caption="ওয়েবসাইটের কাঠামো — লিনিয়ার, হায়ারার্কিক্যাল ও ওয়েব লিংকড">
-      <svg viewBox="0 0 640 210" className="h-auto w-full" role="img" aria-label="ওয়েবসাইটের কাঠামো">
+      <svg viewBox="0 0 640 210" className="h-auto w-full min-w-[600px]" role="img" aria-label="ওয়েবসাইটের কাঠামো">
         <text x={100} y={22} textAnchor="middle" className="fill-foreground text-[13px] font-bold">লিনিয়ার</text>
         {[50, 90, 130, 170].map((y, i) => (i ? line([100, y - 26], [100, y - 14], `l${i}`) : null))}
         {[50, 90, 130, 170].map((y, i) => box(100, y, i ? `পাতা ${i}` : "হোম", i === 0))}
@@ -40,7 +40,7 @@ export function SiteStructures() {
 export function BoxModel() {
   return (
     <FigFrame caption="CSS বক্স মডেল — প্রতিটি এলিমেন্ট একটি বাক্স">
-      <svg viewBox="0 0 640 260" className="h-auto w-full" role="img" aria-label="CSS বক্স মডেল">
+      <svg viewBox="0 0 640 260" className="h-auto w-full min-w-[600px]" role="img" aria-label="CSS বক্স মডেল">
         <rect x={60} y={14} width={520} height={232} rx={14} className="fill-warning-soft stroke-warning" strokeDasharray="6 5" strokeWidth={1.5} />
         <rect x={110} y={48} width={420} height={164} rx={10} className="fill-foreground" />
         <rect x={124} y={62} width={392} height={136} rx={8} className="fill-success-soft" />
@@ -94,7 +94,7 @@ export function DnsFlow() {
   const path = "M 90 80 L 250 80 L 250 150 L 410 150 L 410 80 L 560 80";
   return (
     <FigFrame caption="ঠিকানা লিখলে যা ঘটে — DNS নাম থেকে IP খুঁজে দেয়, তারপর সার্ভার পাতা পাঠায়">
-      <svg viewBox="0 0 640 210" className="h-auto w-full" role="img" aria-label="DNS কীভাবে কাজ করে">
+      <svg viewBox="0 0 640 210" className="h-auto w-full min-w-[600px]" role="img" aria-label="DNS কীভাবে কাজ করে">
         {[
           { x: 30, y: 50, t: "ব্রাউজার", s: "example.com" },
           { x: 190, y: 120, t: "DNS সার্ভার", s: "নাম → IP", dark: true },

@@ -506,7 +506,7 @@ export function Piconet() {
                 <path d={`M ${g.m[0]} ${g.m[1]} L ${x} ${y}`} className="stroke-border" strokeWidth={1.5} />
                 <Pulse d={`M ${g.m[0]} ${g.m[1]} L ${x} ${y}`} dur="1.4s" begin={`-${k * 0.4}s`} r={3} cls={gi ? "fill-accent" : "fill-primary"} />
                 <circle cx={x} cy={y} r={14} className={box} strokeWidth={1.5} />
-                <text x={x} y={y + 4} textAnchor="middle" className="fill-foreground text-[9px] font-bold">
+                <text x={x} y={y + 4} textAnchor="middle" className="fill-foreground text-[10px] font-bold">
                   স্লেভ
                 </text>
               </g>
@@ -519,7 +519,7 @@ export function Piconet() {
         ))}
         <path d="M 100 110 L 180 160 L 260 110" fill="none" className="stroke-foreground" strokeWidth={1.5} />
         <circle cx={180} cy={160} r={18} className="fill-success" />
-        <text x={180} y={164} textAnchor="middle" className="fill-background text-[9px] font-bold">
+        <text x={180} y={164} textAnchor="middle" className="fill-background text-[10px] font-bold">
           সেতু
         </text>
         <text x={180} y={200} textAnchor="middle" className={t11}>

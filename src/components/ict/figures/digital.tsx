@@ -51,7 +51,7 @@ export function MemoryUnits() {
   ];
   return (
     <FigFrame caption="মেমোরির একক — প্রতিটি আগেরটির ১০২৪ গুণ (বাইট থেকে)">
-      <svg viewBox="0 0 640 210" className="h-auto w-full" role="img" aria-label="মেমোরির একক">
+      <svg viewBox="0 0 640 210" className="h-auto w-full min-w-[600px]" role="img" aria-label="মেমোরির একক">
         {u.map(([n, d], i) => {
           const h = 30 + i * 20;
           const x = 10 + i * 78;

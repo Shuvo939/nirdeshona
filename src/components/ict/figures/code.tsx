@@ -16,7 +16,7 @@ export function HtmlTree() {
   const edges = [[0, 1], [0, 2], [1, 3], [1, 4], [2, 5], [2, 6], [2, 7], [2, 8]];
   return (
     <FigFrame caption="HTML ডকুমেন্টের গাছ — head-এ পাতার তথ্য, body-তে যা দেখা যায়">
-      <svg viewBox="0 0 640 230" className="h-auto w-full" role="img" aria-label="HTML ডকুমেন্টের কাঠামো">
+      <svg viewBox="0 0 640 230" className="h-auto w-full min-w-[600px]" role="img" aria-label="HTML ডকুমেন্টের কাঠামো">
         {edges.map(([a, b]) => (
           <path key={`${a}-${b}`} d={`M ${nodes[a].x} ${nodes[a].y + 16} C ${nodes[a].x} ${nodes[a].y + 44}, ${nodes[b].x} ${nodes[b].y - 30}, ${nodes[b].x} ${nodes[b].y - 16}`} fill="none" className="stroke-muted-foreground" strokeWidth={1.5} />
         ))}
@@ -99,7 +99,7 @@ export function TableRelation() {
   );
   return (
     <FigFrame caption="প্রাইমারি কী আর ফরেন কী দিয়ে দুই টেবিলের সম্পর্ক (one-to-many)" legend={[["bg-warning-soft", "প্রাইমারি কী"], ["bg-success-soft", "ফরেন কী"]]}>
-      <svg viewBox="0 0 640 180" className="h-auto w-full" role="img" aria-label="প্রাইমারি কী ও ফরেন কী">
+      <svg viewBox="0 0 640 180" className="h-auto w-full min-w-[600px]" role="img" aria-label="প্রাইমারি কী ও ফরেন কী">
         {t(10, "student", ["roll", "name", "dept_id"], [["101", "রিয়া", "1"], ["102", "সাকিব", "2"], ["103", "তানিয়া", "1"]], 0, 2)}
         {t(380, "department", ["id", "name"], [["1", "বিজ্ঞান"], ["2", "ব্যবসায়"]], 0)}
         <path d="M 252 61 C 320 61, 320 61, 378 61" fill="none" className="stroke-foreground" strokeWidth={2} strokeDasharray="6 4">

@@ -24,6 +24,10 @@ describe("HSC ICT content", () => {
     const { FIGURE_IDS } = await import("../../../components/ict/figures/ids");
     for (const { lesson, key } of ALL_LESSONS) for (const b of lesson.blocks) if (b.t === "figure") expect(FIGURE_IDS, key).toContain(b.fig);
   });
+  it("uses only pictures the library draws", async () => {
+    const { PICTURE_IDS } = await import("../../../components/ict/pictures-ids");
+    for (const { lesson, key } of ALL_LESSONS) for (const b of lesson.blocks) if (b.t === "pics") for (const it of b.items) expect(PICTURE_IDS, key).toContain(it.pic);
+  });
   it("has runnable flowcharts and challenges with tests", () => {
     const f = FLOWS["sum-n"].run({ n: 3 });
     expect(f.at(-2)?.out).toBe("sum = 6");

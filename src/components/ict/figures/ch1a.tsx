@@ -681,7 +681,7 @@ export function SmartHome() {
           x={315}
           y={196}
           textAnchor="middle"
-          className="fill-foreground text-[9px] font-bold"
+          className="fill-foreground text-[10px] font-bold"
         >
           সতর্কবার্তা
         </text>
@@ -689,7 +689,7 @@ export function SmartHome() {
           x={315}
           y={214}
           textAnchor="middle"
-          className="fill-success text-[9px] font-bold"
+          className="fill-success text-[10px] font-bold"
         >
           বাতি: বন্ধ
         </text>
