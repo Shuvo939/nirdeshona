@@ -1,6 +1,6 @@
 "use client";
 
-import { Check, CloudOff, FilePlus2, Loader2, Pencil, Trash2, X } from "lucide-react";
+import { Check, CloudOff, FilePlus2, HardDrive, Loader2, Pencil, Save, Trash2, X } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 
@@ -124,65 +124,71 @@ export function Workspace({ locale, L, project: p0 }: { locale: Locale; L: IctLa
   return (
     <div className="flex flex-col gap-3">
       {dialog}
-      <div className="flex flex-wrap items-center gap-2">
-        {renaming ? (
-          <form
-            onSubmit={(e) => {
-              e.preventDefault();
-              setRenaming(false);
-            }}
-            className="flex items-center gap-1"
-          >
-            <input autoFocus value={p.title} maxLength={80} onChange={(e) => setP((x) => ({ ...x, title: e.target.value || "Untitled" }))} className="h-10 rounded-xl border border-border bg-card px-3 font-semibold" aria-label={L.projectName} />
-            <button type="submit" className="grid size-10 place-items-center rounded-full bg-muted" aria-label={L.saved}>
-              <Check className="size-4" />
+      {/* Project bar: name and kind on one line, save state and actions on the next. */}
+      <div className="flex flex-col gap-2">
+        <div className="flex min-w-0 items-center gap-2">
+          {renaming ? (
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                setRenaming(false);
+              }}
+              className="flex min-w-0 flex-1 items-center gap-1"
+            >
+              <input autoFocus value={p.title} maxLength={80} onChange={(e) => setP((x) => ({ ...x, title: e.target.value || "Untitled" }))} className="h-10 min-w-0 flex-1 rounded-xl border border-border bg-card px-3 font-semibold" aria-label={L.projectName} />
+              <button type="submit" className="grid size-10 shrink-0 place-items-center rounded-full bg-muted" aria-label={L.saved}>
+                <Check className="size-4" />
+              </button>
+            </form>
+          ) : (
+            <button type="button" onClick={() => setRenaming(true)} className="inline-flex min-w-0 items-center gap-1.5 text-base font-bold sm:text-lg" title={L.rename}>
+              <span className="truncate">{p.title}</span> <Pencil className="size-3.5 shrink-0 text-muted-foreground" />
             </button>
-          </form>
-        ) : (
-          <button type="button" onClick={() => setRenaming(true)} className="inline-flex items-center gap-2 text-lg font-bold">
-            {p.title} <Pencil className="size-4 text-muted-foreground" />
-          </button>
-        )}
-        <span className="rounded-full bg-muted px-2.5 py-0.5 text-xs font-semibold">{L.kinds[p.kind]}</span>
-        <span className="ml-auto inline-flex items-center gap-1.5 text-xs text-muted-foreground" aria-live="polite">
-          {state === "saving" && <Loader2 className="size-3.5 animate-spin" />}
-          {state === "saved" && <Check className="size-3.5 text-success" />}
-          {state === "error" && <CloudOff className="size-3.5 text-danger" />}
-          {state === "saving" ? L.saving : state === "saved" ? L.saved : state === "error" ? L.saveFailed : state === "local" ? L.localDraft : "…"}
-        </span>
-        {!p.id && user && (
-          <button type="button" onClick={saveNew} className="h-9 rounded-full bg-primary px-4 text-sm font-semibold text-primary-foreground">
-            {L.saveProject}
-          </button>
-        )}
-        {!user && (
-          <Link href={`/${locale}/login?next=${encodeURIComponent(`/${locale}/ict/code`)}`} className="text-xs font-semibold underline">
-            {L.loginToSave}
-          </Link>
-        )}
-        {p.id && (
-          <button type="button" onClick={del} aria-label={L.delete} title={L.delete} className="grid size-9 place-items-center rounded-full hover:bg-muted">
-            <Trash2 className="size-4" />
-          </button>
-        )}
+          )}
+          <span className="shrink-0 rounded-full bg-muted px-2.5 py-0.5 text-[11px] font-semibold">{L.kindsShort[p.kind]}</span>
+          {p.id && (
+            <button type="button" onClick={del} aria-label={L.delete} title={L.delete} className="ml-auto grid size-9 shrink-0 place-items-center rounded-full text-muted-foreground hover:bg-muted hover:text-danger">
+              <Trash2 className="size-4" />
+            </button>
+          )}
+        </div>
+        <div className="flex min-w-0 items-center gap-2">
+          <span className="inline-flex min-w-0 items-center gap-1.5 text-xs text-muted-foreground" aria-live="polite">
+            {state === "saving" && <Loader2 className="size-3.5 shrink-0 animate-spin" />}
+            {state === "saved" && <Check className="size-3.5 shrink-0 text-success" />}
+            {state === "error" && <CloudOff className="size-3.5 shrink-0 text-danger" />}
+            {state === "local" && <HardDrive className="size-3.5 shrink-0" />}
+            <span className="truncate">{state === "saving" ? L.saving : state === "saved" ? L.saved : state === "error" ? L.saveFailed : state === "local" ? L.localDraft : "…"}</span>
+          </span>
+          {!p.id && user && (
+            <button type="button" onClick={saveNew} className="ml-auto inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full bg-foreground px-3.5 text-xs font-semibold text-background">
+              <Save className="size-3.5" /> {L.saveProject}
+            </button>
+          )}
+          {!user && (
+            <Link href={`/${locale}/login?next=${encodeURIComponent(`/${locale}/ict/code`)}`} className="ml-auto shrink-0 text-xs font-semibold underline">
+              {L.loginToSave}
+            </Link>
+          )}
+        </div>
       </div>
 
       {!web && (
-        <div className="nd-scroll-thin flex items-center gap-1 overflow-x-auto">
+        <div className="nd-scroll-thin -mx-1 flex items-center gap-1 overflow-x-auto border-b border-border px-1">
           {p.files.map((f, i) => (
-            <span key={f.name} className={cn("inline-flex shrink-0 items-center rounded-full", i === active ? "bg-foreground text-background" : "bg-muted")}>
-              <button type="button" onClick={() => setActive(i)} onDoubleClick={() => renameFile(i)} className="px-3 py-1.5 font-mono text-xs font-bold">
+            <span key={f.name} className={cn("inline-flex shrink-0 items-center border-b-2 transition", i === active ? "border-foreground text-foreground" : "border-transparent text-muted-foreground")}>
+              <button type="button" onClick={() => setActive(i)} onDoubleClick={() => renameFile(i)} className="px-2.5 py-2 font-mono text-xs font-bold">
                 {f.name}
               </button>
               {p.files.length > 1 && (
-                <button type="button" onClick={() => removeFile(i)} aria-label={`${L.removeFile} ${f.name}`} className="pr-2">
+                <button type="button" onClick={() => removeFile(i)} aria-label={`${L.removeFile} ${f.name}`} className="grid size-6 place-items-center rounded-full hover:bg-muted">
                   <X className="size-3.5" />
                 </button>
               )}
             </span>
           ))}
           {p.files.length < 6 && (
-            <button type="button" onClick={addFile} className="inline-flex shrink-0 items-center gap-1 rounded-full px-3 py-1.5 text-xs font-semibold hover:bg-muted">
+            <button type="button" onClick={addFile} className="ml-1 inline-flex shrink-0 items-center gap-1 rounded-full px-2.5 py-1.5 text-xs font-semibold text-muted-foreground hover:bg-muted hover:text-foreground">
               <FilePlus2 className="size-3.5" /> {L.addFile}
             </button>
           )}

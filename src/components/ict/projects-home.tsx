@@ -61,10 +61,11 @@ export function ProjectsHome({ locale, L }: { locale: Locale; L: IctLabels }) {
       )}
       <section>
         <h2 className="mb-3 px-1 text-lg font-bold">{L.newProject}</h2>
-        <div className="mb-3 flex flex-wrap gap-2">
+        {/* Four kinds as one segmented row (2 × 2 on small phones). */}
+        <div role="tablist" className="mb-3 grid grid-cols-2 gap-1 rounded-2xl bg-card p-1 shadow-soft min-[400px]:grid-cols-4">
           {KINDS.map(({ kind: k, icon: I }) => (
-            <button key={k} type="button" onClick={() => setKind(k)} className={cn("inline-flex h-10 items-center gap-2 rounded-full px-4 text-sm font-semibold", k === kind ? "bg-foreground text-background" : "bg-card shadow-soft")}>
-              <I className="size-4" /> {L.kinds[k]}
+            <button key={k} type="button" role="tab" aria-selected={k === kind} onClick={() => setKind(k)} className={cn("inline-flex h-10 min-w-0 items-center justify-center gap-1.5 rounded-xl px-2 text-[13px] font-semibold transition", k === kind ? "bg-foreground text-background" : "text-muted-foreground hover:bg-muted hover:text-foreground")}>
+              <I className="size-4 shrink-0" /> <span className="truncate">{L.kindsShort[k]}</span>
             </button>
           ))}
         </div>

@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 
 import { ContentsIcon } from "@/components/ict/contents-icon";
+import { openCourseNotes } from "@/components/ict/course-notes-sheet";
 import { openLessonQa } from "@/components/ict/lesson-extras";
 import { useIctMe } from "@/components/ict/me";
 import Link from "@/components/ui/link";
@@ -205,7 +206,7 @@ export function CourseTabBar({ items, icons, more }: { items: NavItem[]; icons: 
 
 export const MORE_EVENT = "nd:ict-more";
 /** `notes` opens the lesson's own notes tab on a lesson page, else this course's notes (`href`). `exact` marks the item active only on that very page. */
-export type MoreItem = { href?: string; event?: "contents" | "tutor" | "notes"; label: string; icon: ReactNode; need?: "serial"; exact?: boolean };
+export type MoreItem = { href?: string; event?: "contents" | "tutor" | "notes"; label: string; icon: ReactNode; need?: "serial"; exact?: boolean; /** Left out on lesson pages, whose own bar already has it. */ notOnLesson?: boolean };
 
 /** Every tool of the course in one sheet (phones' "more", the header's tools button). */
 export function CourseMore({ items, title, close, base }: { items: MoreItem[]; title: string; close: string; base: string }) {
@@ -217,12 +218,15 @@ export function CourseMore({ items, title, close, base }: { items: MoreItem[]; t
     return () => window.removeEventListener(MORE_EVENT, on);
   }, []);
   const path = usePathname();
+  // Lesson pages (/ict/<chapter>/<lesson>) have their own bottom bar.
+  const seg = path.replace(/^\/(bn|en)\/ict\/?/, "").split("/").filter(Boolean);
+  const onLessonPage = seg.length === 2 && !TOOL_ROOTS.includes(seg[0]);
   const resolve = (h: string) => h.replace("{course}", course?.slug ?? "hsc-ict").replace("{courseId}", course?.id ?? "").replace("{serial}", me?.serial ?? "");
   return (
     <Overlay open={open} onClose={() => setOpen(false)} side="bottom" title={title} closeLabel={close}>
       <ul className="grid grid-cols-3 gap-2 p-4 pb-[max(1rem,env(safe-area-inset-bottom))] sm:grid-cols-4">
         {items
-          .filter((i) => i.need !== "serial" || me?.serial)
+          .filter((i) => (i.need !== "serial" || me?.serial) && !(i.notOnLesson && onLessonPage))
           .map((i) => {
             const to = i.href ? resolve(i.href.startsWith("/") ? i.href : `${base}/${i.href}`) : "";
             const page = to.split(/[?#]/)[0];
@@ -234,10 +238,9 @@ export function CourseMore({ items, title, close, base }: { items: MoreItem[]; t
               </>
             );
             const cls = cn("flex h-full flex-col items-center gap-1.5 rounded-2xl p-2.5 transition hover:bg-muted/60 active:scale-95", on && "bg-muted/70");
-            const onLesson = i.event === "notes" && typeof document !== "undefined" && !!document.getElementById("lesson-qa");
-            return (
+                        return (
               <li key={i.label}>
-                {i.href && !onLesson ? (
+                {i.href && !i.event ? (
                   <Link href={to} aria-current={on ? "page" : undefined} onClick={() => setOpen(false)} className={cls}>
                     {body}
                   </Link>
@@ -249,7 +252,7 @@ export function CourseMore({ items, title, close, base }: { items: MoreItem[]; t
                       setOpen(false);
                       if (i.event === "contents") window.dispatchEvent(new Event(CONTENTS_EVENT));
                       if (i.event === "tutor") window.dispatchEvent(new CustomEvent("nd:ict-tutor", { detail: {} }));
-                      if (i.event === "notes") openLessonQa("notes");
+                      if (i.event === "notes") openCourseNotes();
                     }}
                   >
                     {body}

@@ -352,7 +352,7 @@ export async function deleteNote(userId: string, id: string) {
   await db.update(lessonNotes).set({ deletedAt: new Date() }).where(and(eq(lessonNotes.id, id), eq(lessonNotes.userId, userId), isNull(lessonNotes.deletedAt)));
 }
 
-export type NoteWithPlace = LessonNote & { lessonId: string; lessonTitle: string; lessonSort: number; moduleTitle: string; moduleSort: number; courseId: string; courseTitle: string; courseSlug: string };
+export type NoteWithPlace = LessonNote & { lessonId: string; lessonKey: string | null; lessonTitle: string; lessonSort: number; moduleTitle: string; moduleSort: number; courseId: string; courseTitle: string; courseSlug: string };
 
 /** Every note a student wrote (optionally in one course), in course order. */
 export async function myNotes(userId: string, courseId?: string): Promise<NoteWithPlace[]> {
@@ -360,6 +360,7 @@ export async function myNotes(userId: string, courseId?: string): Promise<NoteWi
     .select({
       ...noteCols,
       lessonId: courseLessons.id,
+      lessonKey: courseLessons.builtinKey,
       lessonTitle: courseLessons.title,
       lessonSort: courseLessons.sort,
       moduleTitle: courseModules.title,

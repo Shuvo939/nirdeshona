@@ -18,6 +18,7 @@ import {
   getEnrollment,
   lessonCourseId,
   lessonNotesFor,
+  myNotes,
   NOTE_COLORS,
   setReviewHidden,
   setReviewReply,
@@ -79,6 +80,17 @@ export async function myLessonNotes(lessonId: string): Promise<{ notes: { id: st
   if (!Id.safeParse(lessonId).success) return { error: "invalid" };
   const notes = await lessonNotesFor(user.id, lessonId);
   return { notes: notes.map((n) => ({ ...n, createdAt: n.createdAt.toISOString(), updatedAt: n.updatedAt.toISOString() })) };
+}
+
+/** The learner's notes in one course (the course player's notes sheet). */
+export async function myCourseNotes(courseId: string): Promise<{ notes: { id: string; body: string; color: LessonNote["color"]; pinned: boolean; createdAt: string; lessonId: string; lessonKey: string | null; lessonTitle: string; moduleTitle: string }[] } | { error: string }> {
+  const user = await me();
+  if (!user) return { error: "unauthorized" };
+  if (!Id.safeParse(courseId).success) return { error: "invalid" };
+  const rows = await myNotes(user.id, courseId);
+  return {
+    notes: rows.map((n) => ({ id: n.id, body: n.body, color: n.color, pinned: n.pinned, createdAt: n.createdAt.toISOString(), lessonId: n.lessonId, lessonKey: n.lessonKey, lessonTitle: n.lessonTitle, moduleTitle: n.moduleTitle })),
+  };
 }
 
 /** New note on a lesson the student is enrolled in (staff may note any lesson). */

@@ -4,6 +4,7 @@ import { CertificateIcon, ChallengeIcon, CodeIcon, HomeIcon, InfoIcon, LabIcon, 
 import { AppMark } from "@/components/layout/brand";
 import { HeaderAccount } from "@/components/layout/header-account";
 import { NavProgress } from "@/components/layout/nav-progress";
+import { CourseNotesSheet } from "@/components/ict/course-notes-sheet";
 import Link from "@/components/ui/link";
 import { CHAPTERS, lessonKey } from "@/lib/ict/content";
 import { ICT_COURSE_SLUG } from "@/lib/ict/course-rows";
@@ -41,9 +42,9 @@ export async function IctCourseHeader({ locale }: { locale: Locale }) {
   const more: MoreItem[] = [
     { href: home, label: S.home, icon: <HomeIcon className={i} />, exact: true },
     { href: "code", label: S.code, icon: <CodeIcon className={i} /> },
-    { event: "tutor", label: L.tutor, icon: <TutorIcon className={i} /> },
+    { event: "tutor", label: L.tutor, icon: <TutorIcon className={i} />, notOnLesson: true },
     { href: "progress", label: S.progressPage, icon: <ProgressIcon className={i} /> },
-    { event: "notes", href: href(locale, "/dashboard/notes?course={courseId}"), label: S.courseNotes, icon: <NotesIcon className={i} /> },
+    { event: "notes", label: S.courseNotes, icon: <NotesIcon className={i} /> },
     { href: href(locale, "/certificates/{serial}"), label: S.certificateGet, icon: <CertificateIcon className={i} />, need: "serial" },
     { href: href(locale, "/courses/{course}#reviews"), label: S.reviews, icon: <ReviewIcon className={i} /> },
     { href: href(locale, `/courses/${ICT_COURSE_SLUG}`), label: S.courseInfo, icon: <InfoIcon className={i} /> },
@@ -87,6 +88,7 @@ export async function IctCourseHeader({ locale }: { locale: Locale }) {
         more={{ label: S.more, icon: <MoreIcon className="size-5" /> }}
       />
       <CourseMore title={S.more} close={S.close} base={home} items={more} />
+      <CourseNotesSheet locale={locale} S={S} allHref={href(locale, "/dashboard/notes?course={courseId}")} />
     </>
   );
 }
