@@ -264,3 +264,17 @@ export async function ictAdminStats() {
   ]);
   return { students: students[0]?.n ?? 0, lessonsDone: lessons[0]?.n ?? 0, perLesson, projects: projects[0]?.n ?? 0, passes, activity };
 }
+
+/** For the admin's course list: how many students opened the ICT course and how many finished every lesson. */
+export async function ictCourseCounts() {
+  const rows = await db
+    .select({ students: sql<number>`count(*)::int`, finished: sql<number>`count(*) filter (where d >= ${ALL_LESSONS.length})::int` })
+    .from(
+      db
+        .select({ d: sql<number>`count(*) filter (where ${ictProgress.done} is not null)`.as("d") })
+        .from(ictProgress)
+        .groupBy(ictProgress.userId)
+        .as("per_user"),
+    );
+  return { students: rows[0]?.students ?? 0, finished: rows[0]?.finished ?? 0 };
+}

@@ -7,6 +7,7 @@ import { CourseCard } from "@/components/course/course-card";
 import { EmptyArt, IconArt } from "@/components/illustrations/art";
 import { HeroStats, PageHero } from "@/components/ui/page-hero";
 import { COURSE_CATEGORIES, listCourses } from "@/lib/courses";
+import { ictCourseCard, ictInList } from "@/lib/ict/find";
 import { formatNumber, isLocale, type Locale } from "@/lib/i18n/config";
 import { getDict } from "@/lib/i18n/dict";
 import { cn, href } from "@/lib/utils";
@@ -30,7 +31,11 @@ export default async function CoursesPage({ params, searchParams }: PageProps<"/
   const q = one(sp.q)?.slice(0, 60);
   const t = getDict(locale);
   const filtered = !!(difficulty || q || category);
-  const [items, all] = await Promise.all([listCourses(locale, { difficulty, q, category }), filtered ? listCourses(locale) : Promise.resolve(null)]);
+  const [found, foundAll] = await Promise.all([listCourses(locale, { difficulty, q, category }), filtered ? listCourses(locale) : Promise.resolve(null)]);
+  // The built-in HSC ICT course (lessons in code, not a `courses` row) leads the list where the filters allow it.
+  const ict = ictCourseCard(locale);
+  const items = ictInList({ difficulty, category, q }, locale) ? [ict, ...found] : found;
+  const all = foundAll ? [ict, ...foundAll] : null;
   const perShelf = new Map<string, number>();
   for (const c of all ?? items) perShelf.set(c.category ?? "", (perShelf.get(c.category ?? "") ?? 0) + 1);
   const total = (all ?? items).length;

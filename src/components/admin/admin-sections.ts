@@ -70,7 +70,7 @@ export const ADMIN_GROUPS: AdminGroup[] = [
     links: [
       { href: "", label: "Dashboard", icon: Gauge, need: "teacher", keywords: "overview home stats" },
       { href: "/insights", label: "Insights", icon: Lightbulb, need: "editor", keywords: "analytics traffic" },
-      { href: "/ict", label: "HSC ICT", icon: Cpu, need: "editor", keywords: "ict course labs code playground challenges students progress" },
+      { href: "/ict", label: "HSC ICT", icon: Cpu, need: "editor", keywords: "hsc ict এইচএসসি আইসিটি course labs code playground challenges students progress" },
     ],
   },
   {
@@ -92,7 +92,7 @@ export const ADMIN_GROUPS: AdminGroup[] = [
       { href: "/exams/patterns", label: "Exam patterns", icon: LayoutTemplate, need: "staff", keywords: "bcs bank primary model test generator chapter blueprint" },
       { href: "/review", label: "Grading", icon: ClipboardCheck, need: "teacher", keywords: "teacher review grading written answers ai marks" },
       { href: "/exercises", label: "Exercises", icon: Puzzle, need: "staff", keywords: "practice" },
-      { href: "/courses", label: "Courses", icon: GraduationCap, need: "teacher", keywords: "lessons modules certificate" },
+      { href: "/courses", label: "Courses", icon: GraduationCap, need: "teacher", keywords: "lessons modules certificate hsc ict এইচএসসি আইসিটি" },
     ],
   },
   {

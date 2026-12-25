@@ -52,6 +52,8 @@ export type CourseCard = {
   featured: boolean;
   locale?: string;
   category?: string;
+  /** Where the card opens when it is not `/courses/<slug>` (the built-in HSC ICT course). */
+  path?: string;
 };
 
 const cardSelect = {
