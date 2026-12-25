@@ -149,14 +149,14 @@ export function CourseContents({ outline, locale, labels: S, base, nav }: { outl
 const TOOL_ROOTS = ["lab", "code", "challenges", "tests"];
 
 /** Phones: the course's own bottom bar (home, labs, playground, challenges, tests); lessons show their own bar instead. */
-export function CourseTabBar({ items, icons }: { items: NavItem[]; icons: ReactNode[] }) {
+export function CourseTabBar({ items, icons, contents, more }: { items: NavItem[]; icons: ReactNode[]; contents: { label: string; icon: ReactNode }; more: { label: string; icon: ReactNode } }) {
   const path = usePathname();
   const rest = path.replace(/^\/(bn|en)\/ict\/?/, "").split("/").filter(Boolean);
   if (rest.length === 2 && !TOOL_ROOTS.includes(rest[0])) return null;
   return (
     <nav className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-background/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-md sm:hidden print:hidden" aria-label="HSC ICT">
       <ul className="grid grid-cols-5">
-        {items.map((i, k) => {
+        {[items[0]].map((i, k) => {
           const on = i.exact ? path === i.href : path.startsWith(i.href);
           return (
             <li key={i.href}>
@@ -167,7 +167,92 @@ export function CourseTabBar({ items, icons }: { items: NavItem[]; icons: ReactN
             </li>
           );
         })}
+        <li>
+          <button type="button" onClick={() => window.dispatchEvent(new Event(CONTENTS_EVENT))} className="flex h-14 w-full flex-col items-center justify-center gap-0.5 text-[11px] font-semibold text-muted-foreground">
+            <span className="grid h-7 w-12 place-items-center rounded-full">{contents.icon}</span>
+            {contents.label}
+          </button>
+        </li>
+        {items.slice(1).map((i, k) => {
+          const on = path.startsWith(i.href);
+          return (
+            <li key={i.href}>
+              <Link href={i.href} aria-current={on ? "page" : undefined} className={cn("flex h-14 flex-col items-center justify-center gap-0.5 text-[11px] font-semibold", on ? "text-foreground" : "text-muted-foreground")}>
+                <span className={cn("grid h-7 w-12 place-items-center rounded-full transition", on && "bg-muted")}>{icons[k + 1]}</span>
+                {i.label}
+              </Link>
+            </li>
+          );
+        })}
+        <li>
+          <button type="button" onClick={() => window.dispatchEvent(new Event(MORE_EVENT))} className="flex h-14 w-full flex-col items-center justify-center gap-0.5 text-[11px] font-semibold text-muted-foreground">
+            <span className="grid h-7 w-12 place-items-center rounded-full">{more.icon}</span>
+            {more.label}
+          </button>
+        </li>
       </ul>
     </nav>
+  );
+}
+
+export const MORE_EVENT = "nd:ict-more";
+export type MoreItem = { href?: string; event?: "contents" | "tutor"; label: string; icon: ReactNode; need?: "serial" };
+
+/** Every tool of the course in one sheet (phones' "more", the header's tools button). */
+export function CourseMore({ items, title, close, base }: { items: MoreItem[]; title: string; close: string; base: string }) {
+  const [open, setOpen] = useState(false);
+  const { me, course } = useIctMe();
+  useEffect(() => {
+    const on = () => setOpen(true);
+    window.addEventListener(MORE_EVENT, on);
+    return () => window.removeEventListener(MORE_EVENT, on);
+  }, []);
+  const resolve = (h: string) => h.replace("{course}", course?.slug ?? "hsc-ict").replace("{courseId}", course?.id ?? "").replace("{serial}", me?.serial ?? "");
+  return (
+    <Overlay open={open} onClose={() => setOpen(false)} side="bottom" title={title} closeLabel={close}>
+      <ul className="grid grid-cols-3 gap-2 p-4 pb-[max(1rem,env(safe-area-inset-bottom))] sm:grid-cols-4">
+        {items
+          .filter((i) => i.need !== "serial" || me?.serial)
+          .map((i) => {
+            const body = (
+              <>
+                <span className="grid size-11 place-items-center rounded-2xl bg-muted">{i.icon}</span>
+                <span className="text-center text-xs font-semibold leading-tight">{i.label}</span>
+              </>
+            );
+            const cls = "flex h-full flex-col items-center gap-1.5 rounded-2xl p-2.5 transition hover:bg-muted/60 active:scale-95";
+            return (
+              <li key={i.label}>
+                {i.href ? (
+                  <Link href={resolve(i.href.startsWith("/") ? i.href : `${base}/${i.href}`)} onClick={() => setOpen(false)} className={cls}>
+                    {body}
+                  </Link>
+                ) : (
+                  <button
+                    type="button"
+                    className={cn(cls, "w-full")}
+                    onClick={() => {
+                      setOpen(false);
+                      if (i.event === "contents") window.dispatchEvent(new Event(CONTENTS_EVENT));
+                      if (i.event === "tutor") window.dispatchEvent(new CustomEvent("nd:ict-tutor", { detail: {} }));
+                    }}
+                  >
+                    {body}
+                  </button>
+                )}
+              </li>
+            );
+          })}
+      </ul>
+    </Overlay>
+  );
+}
+
+/** A button that opens the course's "more" sheet. */
+export function MoreButton({ label, className, children }: { label: string; className?: string; children: ReactNode }) {
+  return (
+    <button type="button" onClick={() => window.dispatchEvent(new Event(MORE_EVENT))} aria-label={label} title={label} className={className}>
+      {children}
+    </button>
   );
 }

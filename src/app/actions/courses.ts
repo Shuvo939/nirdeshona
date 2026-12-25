@@ -17,6 +17,7 @@ import {
   enroll,
   getEnrollment,
   lessonCourseId,
+  lessonNotesFor,
   NOTE_COLORS,
   setReviewHidden,
   setReviewReply,
@@ -70,6 +71,15 @@ export async function visitLesson(courseId: string, lessonId: string) {
 
 const Color = z.enum(NOTE_COLORS).nullable();
 const NoteBody = z.string().trim().min(1).max(10_000);
+
+/** The signed-in student's notes on one lesson (for pages that load notes in the browser, like HSC ICT). */
+export async function myLessonNotes(lessonId: string): Promise<{ notes: { id: string; body: string; color: LessonNote["color"]; pinned: boolean; createdAt: string; updatedAt: string }[] } | { error: string }> {
+  const user = await me();
+  if (!user) return { error: "unauthorized" };
+  if (!Id.safeParse(lessonId).success) return { error: "invalid" };
+  const notes = await lessonNotesFor(user.id, lessonId);
+  return { notes: notes.map((n) => ({ ...n, createdAt: n.createdAt.toISOString(), updatedAt: n.updatedAt.toISOString() })) };
+}
 
 /** New note on a lesson the student is enrolled in (staff may note any lesson). */
 export async function addLessonNote(lessonId: string, body: string, color: string | null = null): Promise<{ note?: LessonNote; error?: string }> {

@@ -6,6 +6,7 @@ import { ReadingSize } from "@/components/content/reading-size";
 import { Blocks } from "@/components/ict/blocks";
 import { CourseAd } from "@/components/ict/course-ad";
 import { LessonBar } from "@/components/ict/lesson-bar";
+import { LessonExtras } from "@/components/ict/lesson-extras";
 import { LessonBody } from "@/components/ict/lesson-body";
 import { ProGate } from "@/components/ict/pro-gate";
 import { ictCourse, ictLessonOpen } from "@/lib/ict/course";
@@ -42,6 +43,7 @@ export default async function LessonPage({ params }: PageProps<"/[lang]/ict/[cha
   // A Pro lesson's page carries only its start; Pro learners get the rest from the server (ProGate).
   const course = await ictCourse().catch(() => null);
   const locked = !ictLessonOpen(course, key, "free");
+  const lessonRowId = course?.lessons.get(key)?.id ?? null;
   const jsonLd = { "@context": "https://schema.org", "@type": "LearningResource", name: l.title, inLanguage: "bn", educationalLevel: "HSC", learningResourceType: "Lesson", timeRequired: `PT${l.minutes}M`, teaches: l.objectives, isPartOf: { "@type": "Course", name: L.name } };
   return (
     <div className="mx-auto max-w-3xl px-4 pb-28 pt-4 sm:pb-16 sm:pt-6">
@@ -93,6 +95,18 @@ export default async function LessonPage({ params }: PageProps<"/[lang]/ict/[cha
         </section>
 
         {locked ? <ProGate lesson={key} locale={lang} teaser={<Blocks blocks={l.blocks.slice(0, 1)} locale={lang} L={L} lesson={key} />} /> : <LessonBody chapterSlug={c.slug} lessonSlug={l.slug} locale={lang} />}
+
+        {lessonRowId && course && (
+          <LessonExtras
+            lessonId={lessonRowId}
+            courseId={course.id}
+            self={`${base}/${c.slug}/${l.slug}`}
+            locale={lang}
+            labels={{ qa: L.shell.qa, notes: L.shell.notes, enrollForNotes: L.shell.enrollForNotes, enroll: L.shell.enroll, enrolling: L.shell.enrolling }}
+            community={t.community}
+            notes={t.notes}
+          />
+        )}
 
         <CourseAd slot="lesson-end" />
 
