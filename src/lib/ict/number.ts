@@ -30,7 +30,12 @@ export function isValid(value: string, base: Base): boolean {
   return true;
 }
 
+/** `detail` is in the course's plain maths notation (typeset by lib/ict/tex.ts). */
 export type Step = { text: string; detail?: string };
+
+const SUPS = "⁰¹²³⁴⁵⁶⁷⁸⁹";
+/** 2 → ², -1 → ⁻¹ */
+export const sup = (n: number) => String(n).replace(/\d/g, (d) => SUPS[Number(d)]).replace("-", "⁻");
 
 export type Conversion = { result: string; steps: Step[]; decimal: number };
 
@@ -47,13 +52,13 @@ export function toDecimal(value: string, base: Base): { decimal: number; steps: 
   for (let i = 0; i < n; i++) {
     const d = DIGITS.indexOf(int[i]);
     const p = n - 1 - i;
-    terms.push(`${int[i]}×${base}^${p}`);
+    terms.push(`${d}×${base}${sup(p)}`);
     values.push(d * base ** p);
     decimal += d * base ** p;
   }
   for (let i = 0; i < frac.length; i++) {
     const d = DIGITS.indexOf(frac[i]);
-    terms.push(`${frac[i]}×${base}^-${i + 1}`);
+    terms.push(`${d}×${base}${sup(-(i + 1))}`);
     values.push(d * base ** -(i + 1));
     decimal += d * base ** -(i + 1);
   }
@@ -66,7 +71,7 @@ export function toDecimal(value: string, base: Base): { decimal: number; steps: 
         : [
             { text: "প্রতিটি অঙ্ককে তার স্থানীয় মান (ভিত্তির ঘাত) দিয়ে গুণ করে যোগ করি", detail: terms.join(" + ") },
             { text: "গুণফলগুলো", detail: values.map(round).join(" + ") },
-            { text: "যোগফল (দশমিক)", detail: String(round(decimal)) },
+            { text: "যোগফল (দশমিক)", detail: `(${round(decimal)})₁₀` },
           ],
   };
 }

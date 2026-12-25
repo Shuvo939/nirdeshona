@@ -28,11 +28,11 @@ function GuestTail({ locale, path, labels }: { locale: string; path: string; lab
   const qaOn = QA.match(path);
   return (
     <>
-      <Link href={href(l, QA.to)} aria-label={labels.items.qa} title={labels.items.qa} aria-current={qaOn ? "page" : undefined} className={cn("group relative flex items-center justify-center", qaOn ? "text-foreground" : "text-muted-foreground")}>
-        <TabIcon icon={QA.icon} on={qaOn} />
+      <Link href={href(l, QA.to)} aria-label={labels.items.qa} title={labels.items.qa} aria-current={qaOn ? "page" : undefined} className={cn("group relative flex min-w-0 flex-col items-center justify-center", qaOn ? "text-foreground" : "text-muted-foreground")}>
+        <TabIcon icon={QA.icon} on={qaOn} label={labels.items.qa} />
       </Link>
-      <Link href={href(l, "/login")} aria-label={labels.login} title={labels.login} className="group relative flex items-center justify-center text-muted-foreground">
-        <TabIcon icon={ProfileIcon} on={path.startsWith("/login")} />
+      <Link href={href(l, "/login")} aria-label={labels.login} title={labels.login} className="group relative flex min-w-0 flex-col items-center justify-center text-muted-foreground">
+        <TabIcon icon={ProfileIcon} on={path.startsWith("/login")} label={labels.login} />
       </Link>
     </>
   );
@@ -69,7 +69,6 @@ export function MemberTabBar({ locale, labels }: { locale: string; labels: Label
           {tabs.map((t) => {
             // When two tabs match (Community and Q&A on /community/questions), the more specific one wins.
             const on = t.key === activeKey;
-            // No words under the icons (like Facebook); the name stays for screen readers and as a tooltip.
             const name = t.key === "home" ? (user ? labels.home : labels.guestHome) : t.key === "feed" ? labels.feed : labels.items[t.key];
             return (
               <Link
@@ -79,9 +78,9 @@ export function MemberTabBar({ locale, labels }: { locale: string; labels: Label
                 aria-current={on ? "page" : undefined}
                 aria-label={name}
                 title={name}
-                className={cn("group relative flex items-center justify-center", on ? "text-foreground" : "text-muted-foreground")}
+                className={cn("group relative flex min-w-0 flex-col items-center justify-center", on ? "text-foreground" : "text-muted-foreground")}
               >
-                <TabIcon icon={t.icon} on={on} />
+                <TabIcon icon={t.icon} on={on} label={name} />
               </Link>
             );
           })}
@@ -89,17 +88,17 @@ export function MemberTabBar({ locale, labels }: { locale: string; labels: Label
           {user ? (
             <>
               <MessagesTab locale={locale === "en" ? "en" : "bn"} label={labels.messages} />
-              <Link href={href(locale === "en" ? "en" : "bn", "/dashboard/profile")} data-tour="tab-profile" aria-label={labels.profile} title={labels.profile} aria-current={profileOn ? "page" : undefined} className={cn("group relative flex items-center justify-center", profileOn ? "text-foreground" : "text-muted-foreground")}>
-                <TabIcon icon={ProfileIcon} on={profileOn} />
+              <Link href={href(locale === "en" ? "en" : "bn", "/dashboard/profile")} data-tour="tab-profile" aria-label={labels.profile} title={labels.profile} aria-current={profileOn ? "page" : undefined} className={cn("group relative flex min-w-0 flex-col items-center justify-center", profileOn ? "text-foreground" : "text-muted-foreground")}>
+                <TabIcon icon={ProfileIcon} on={profileOn} label={labels.profile} />
               </Link>
             </>
           ) : guessing ? (
             <>
-              <span aria-hidden className="relative hidden items-center justify-center text-muted-foreground [html[data-account=in]_&]:flex">
-                <TabIcon icon={MessageCircle} on={false} />
+              <span aria-hidden className="relative hidden min-w-0 flex-col items-center justify-center text-muted-foreground [html[data-account=in]_&]:flex">
+                <TabIcon icon={MessageCircle} on={false} label={labels.messages} />
               </span>
-              <span aria-hidden className="hidden items-center justify-center text-muted-foreground [html[data-account=in]_&]:flex">
-                <TabIcon icon={ProfileIcon} on={false} />
+              <span aria-hidden className="hidden min-w-0 flex-col items-center justify-center text-muted-foreground [html[data-account=in]_&]:flex">
+                <TabIcon icon={ProfileIcon} on={false} label={labels.profile} />
               </span>
               <span className="contents [html[data-account=in]_&]:hidden">
                 <GuestTail locale={locale} path={path} labels={labels} />

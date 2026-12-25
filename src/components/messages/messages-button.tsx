@@ -62,14 +62,11 @@ export function MessagesTab({ locale, label }: { locale: Locale; label: string }
   const onPage = usePathname()?.startsWith(`/${locale}/messages`) ?? false;
   if (!user) return null;
   const on = onPage || !!chat?.listOpen;
-  const cls = cn("group relative flex items-center justify-center", on ? "text-foreground" : "text-muted-foreground");
+  const cls = cn("group relative flex min-w-0 flex-col items-center justify-center", on ? "text-foreground" : "text-muted-foreground");
   const body = (
     <>
-      <span className="relative">
-        <TabIcon icon={MessageCircle} on={on} />
-        <Badge n={dm} locale={locale} className="right-0.5 top-0" />
-      </span>
-      <span className="sr-only">{label}</span>
+      <TabIcon icon={MessageCircle} on={on} label={label} />
+      <Badge n={dm} locale={locale} className="left-1/2 top-1 ml-1" />
     </>
   );
   if (chat && !onPage)

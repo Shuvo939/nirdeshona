@@ -11,6 +11,8 @@ import { SQL_PRESETS } from "@/lib/ict/sql-presets";
 import type { Challenge } from "@/lib/ict/types";
 import { cn } from "@/lib/utils";
 
+import { M } from "./maths-text";
+
 import { CodeEditor } from "./code-editor";
 import { CodeRunner } from "./code-runner";
 import { useIctMe } from "./me";
@@ -151,7 +153,7 @@ export function ChallengeRunner({ c, L, locale }: { c: Challenge; L: IctLabels; 
       {(all || fails >= 3 || passedBefore) && (
         <section className="rounded-3xl bg-foreground p-4 text-background">
           <h2 className="font-bold">{L.explanation}</h2>
-          <p className="mt-1 text-[15px] leading-relaxed opacity-90">{c.explain}</p>
+          <p className="mt-1 text-[15px] leading-relaxed opacity-90"><M>{c.explain}</M></p>
         </section>
       )}
     </div>

@@ -1,3 +1,5 @@
+import { sup } from "@/lib/ict/number";
+
 import { FigFrame } from "./frame";
 
 /** The global village: places around the world joined through the internet, data moving between them. */
@@ -175,7 +177,7 @@ export function IpBits({ ip = "192.168.1.10", prefix = 24 }: { ip?: string; pref
           {[0, 1, 2, 3].map((o) => (
             <text key={o} x={20 + o * 166 + 76} y={96} textAnchor="middle" className="fill-muted-foreground text-[10px]">অক্টেট {o + 1} (৮ বিট)</text>
           ))}
-          <text x={340} y={132} textAnchor="middle" className="fill-muted-foreground text-[11px]">হোস্ট অংশে {32 - prefix} বিট → 2^{32 - prefix} − 2 = {2 ** (32 - prefix) - 2}টি ডিভাইস</text>
+          <text x={340} y={132} textAnchor="middle" className="fill-muted-foreground text-[11px]">হোস্ট অংশে {32 - prefix} বিট → 2{sup(32 - prefix)} − 2 = {2 ** (32 - prefix) - 2}টি ডিভাইস</text>
         </svg>
       </div>
     </FigFrame>

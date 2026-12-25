@@ -3,7 +3,10 @@
 import { Check, Shuffle, X } from "@/components/icons";
 import { useMemo, useState } from "react";
 
+import { MathTex } from "@/components/content/math";
+import { M } from "@/components/ict/maths-text";
 import { BASE_NAME, BASES, convert, isValid, type Base } from "@/lib/ict/number";
+import { basedTex } from "@/lib/ict/tex";
 import { cn } from "@/lib/utils";
 
 import { chip, chipRow, field, LabFrame, useLabUse } from "./shared";
@@ -76,9 +79,8 @@ export function NumberLab({ value: v0 = "25", from: f0 = 10, to: t0 = 2 }: { val
                   return (
                     <div key={i} className="w-16 rounded-xl bg-muted/70 p-2 text-center">
                       <span className="block font-mono text-lg font-bold">{d}</span>
-                      <span className="block text-[11px] text-muted-foreground">
-                        ×{from}
-                        <sup>{p}</sup>
+                      <span className="block text-[13px] text-muted-foreground">
+                        <MathTex tex={`\\times ${from}^{${p}}`} />
                       </span>
                       <span className="block font-mono text-sm">{n * from ** p}</span>
                     </div>
@@ -93,8 +95,8 @@ export function NumberLab({ value: v0 = "25", from: f0 = 10, to: t0 = 2 }: { val
                 <li key={i} className="flex gap-2 rounded-xl bg-muted/50 px-3 py-2">
                   <span className="font-bold text-muted-foreground">{i + 1}.</span>
                   <span className="min-w-0">
-                    {s.text}
-                    {s.detail && <span className="mt-0.5 block break-all font-mono font-semibold">{s.detail}</span>}
+                    <M>{s.text}</M>
+                    {s.detail && <span className="mt-1 block text-base"><M>{s.detail}</M></span>}
                   </span>
                 </li>
               ))}
@@ -142,7 +144,7 @@ function Practice() {
           className="flex flex-col gap-2"
         >
           <p className="text-sm">
-            (<span className="font-mono font-bold">{p.q}</span>)<sub>{p.f}</sub> কে {BASE_NAME[p.t].bn}-এ ({p.t}) রূপান্তর করো
+            <MathTex tex={basedTex(p.q, p.f)} /> কে {BASE_NAME[p.t].bn}-এ ({p.t}) রূপান্তর করো
           </p>
           <div className="flex gap-2">
             <input value={ans} onChange={(e) => (setAns(e.target.value), setShown(null))} className={cn(field, "font-mono")} aria-label="উত্তর" />

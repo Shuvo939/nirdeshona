@@ -3,6 +3,7 @@
 import { ArrowLeft, Check, Share2 } from "@/components/icons";
 import { useEffect, useState, type ReactNode } from "react";
 
+import { HEADER_BTN, HEADER_ICON } from "@/components/layout/header-btn";
 import Link from "@/components/ui/link";
 import { cn } from "@/lib/utils";
 
@@ -36,10 +37,10 @@ export function CourseTopBar({ title, fallback, labels, account }: { title: stri
           <ArrowLeft className="size-[26px]" />
         </Link>
         <p className={cn("min-w-0 flex-1 truncate px-1 text-[15px] font-bold transition-opacity sm:text-base", scrolled ? "opacity-100" : "opacity-0")}>{title}</p>
-        <button type="button" onClick={share} aria-label={labels.share} title={copied ? labels.copied : labels.share} className={btn}>
-          {copied ? <Check className="size-[26px] text-success" /> : <Share2 className="size-[26px]" />}
+        <button type="button" onClick={share} aria-label={labels.share} title={copied ? labels.copied : labels.share} className={HEADER_BTN}>
+          {copied ? <Check className={cn(HEADER_ICON, "text-success")} /> : <Share2 className={HEADER_ICON} />}
         </button>
-        <div className="flex shrink-0 items-center gap-1">{account}</div>
+        <div className="ml-1 flex shrink-0 items-center gap-1">{account}</div>
       </div>
     </header>
   );

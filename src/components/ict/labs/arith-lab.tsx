@@ -2,10 +2,21 @@
 
 import { useState } from "react";
 
+import { MathTex } from "@/components/content/math";
+import { M } from "@/components/ict/maths-text";
 import { binaryAdd, binarySubtract, complements } from "@/lib/ict/number";
 import { cn } from "@/lib/utils";
 
 import { chip, chipRow, field, LabFrame, useLabUse } from "./shared";
+
+/** The sum written in columns as on paper: carries on top, both numbers, a line, the result. */
+function columnSum(a: string, b: string, add: { result: string; carries: string }): string {
+  const w = Math.max(a.length, b.length, add.result.length);
+  const cells = (s: string) => [...s.padStart(w, " ")].map((c) => c.trim()).join(" & ");
+  const carry = [...add.carries.padStart(w, " ")].map((c) => (c === "1" ? "\\scriptstyle 1" : "")).join(" & ");
+  const line = (sign: string, digits: string, n: string) => `${sign} & ${cells(digits)} & = ${parseInt(n, 2)}`;
+  return `\\begin{array}{r${"c".repeat(w)}l} & ${carry} & \\text{ক্যারি} \\\\ ${line("", a, a)} \\\\ ${line("+", b, b)} \\\\ \\hline ${line("", add.result, add.result)} \\end{array}`;
+}
 
 /** Binary addition with carries, 1's/2's complement and subtraction by 2's complement. */
 export function ArithLab() {
@@ -18,8 +29,6 @@ export function ArithLab() {
   const add = ok ? binaryAdd(a, b) : null;
   const sub = ok ? binarySubtract(a, b, 8) : null;
   const comp = a ? complements(a, 8) : null;
-  const w = Math.max(a.length, b.length) + 1;
-  const pad = (s: string) => s.padStart(w, " ");
 
   return (
     <LabFrame>
@@ -49,27 +58,22 @@ export function ArithLab() {
         )}
       </div>
       {op === "add" && add && (
-        <pre className="mt-4 overflow-x-auto rounded-2xl bg-muted/60 p-4 font-mono text-lg leading-8">
-          <span className="text-sm text-warning">{pad(add.carries.replace(/0/g, " "))} ← ক্যারি</span>
-          {"\n"}
-          {pad(a)} = {parseInt(a, 2)}
-          {"\n"}+{pad(b).slice(1)} = {parseInt(b, 2)}
-          {"\n"}
-          {"─".repeat(w + 1)}
-          {"\n"}
-          <b>{pad(add.result)}</b> = {parseInt(add.result, 2)}
-        </pre>
+        <div className="nd-scroll-thin mt-4 overflow-x-auto rounded-2xl bg-muted/60 p-4 text-lg">
+          <MathTex tex={columnSum(a, b, add)} />
+        </div>
       )}
       {op === "sub" && sub && (
         <div className="mt-4 flex flex-col gap-2">
           {sub.steps.map((s, i) => (
             <p key={i} className="rounded-xl bg-muted/50 px-3 py-2 text-sm">
-              {i + 1}. {s.text}
-              <span className="mt-0.5 block font-mono font-semibold">{s.detail}</span>
+              {i + 1}. <M>{s.text}</M>
+              <span className="mt-1 block text-base">
+                <M>{s.detail ?? ""}</M>
+              </span>
             </p>
           ))}
           <p className="rounded-xl bg-foreground px-3 py-2 text-sm text-background">
-            A − B = {parseInt(a, 2)} − {parseInt(b, 2)} = <b>{parseInt(a, 2) - parseInt(b, 2)}</b> → ৮ বিটে <span className="font-mono font-bold">{sub.result}</span>
+            <MathTex tex={`A - B = ${parseInt(a, 2)} - ${parseInt(b, 2)} = ${parseInt(a, 2) - parseInt(b, 2)}`} /> → ৮ বিটে <MathTex tex={`(${sub.result})_{2}`} />
           </p>
         </div>
       )}

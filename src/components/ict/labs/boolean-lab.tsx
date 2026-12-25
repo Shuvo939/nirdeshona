@@ -2,6 +2,8 @@
 
 import { useMemo, useState } from "react";
 
+import { MathTex } from "@/components/content/math";
+import { booleanTex } from "@/lib/ict/tex";
 import { canonicalSop, mintermsOf, simplify } from "@/lib/ict/logic";
 import { cn } from "@/lib/utils";
 
@@ -48,8 +50,8 @@ export function BooleanLab({ expr: e0 = "A + A'B" }: { expr?: string }) {
       </label>
       <div className="mt-2 flex flex-wrap gap-1.5">
         {["AB + AB'", "(A+B)(A+C)", "(A+B)'", "A'B + AB'", "AB + BC + CA"].map((x) => (
-          <button key={x} type="button" onClick={() => setExpr(x)} className="rounded-full bg-muted px-2.5 py-1 font-mono text-xs">
-            {x}
+          <button key={x} type="button" onClick={() => setExpr(x)} className="rounded-full bg-muted px-3 py-1.5 text-sm">
+            <MathTex tex={booleanTex(x)} />
           </button>
         ))}
       </div>
@@ -59,12 +61,12 @@ export function BooleanLab({ expr: e0 = "A + A'B" }: { expr?: string }) {
         <div className="mt-4 grid gap-2 sm:grid-cols-2">
           <div className="rounded-2xl bg-foreground p-3 text-background">
             <span className="block text-xs font-semibold text-background/70">সরলতম রূপ</span>
-            <span className="font-mono text-xl font-bold">Y = {a.simple}</span>
+            <span className="block overflow-x-auto text-xl font-bold"><MathTex tex={`Y = ${booleanTex(a.simple!)}`} /></span>
           </div>
           <div className="rounded-2xl bg-muted/60 p-3">
             <span className="block text-xs font-semibold text-muted-foreground">মিনটার্ম (যেখানে Y = 1)</span>
-            <span className="font-mono text-sm">Σm({a.minterms!.join(", ") || "—"})</span>
-            <span className="mt-1 block break-words font-mono text-xs text-muted-foreground">= {a.canon}</span>
+            <span className="text-base"><MathTex tex={`\\Sigma m(${a.minterms!.join(",\\,") || "-"})`} /></span>
+            <span className="mt-1 block overflow-x-auto text-sm text-muted-foreground"><MathTex tex={`= ${booleanTex(a.canon!)}`} /></span>
           </div>
         </div>
       )}

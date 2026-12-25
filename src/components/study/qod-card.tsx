@@ -3,8 +3,9 @@
 import { CheckCircle2, Sparkles, XCircle } from "@/components/icons";
 import { useState } from "react";
 import ReactMarkdown from "react-markdown";
-import remarkGfm from "remark-gfm";
 
+import { MathText } from "@/components/content/math";
+import { MATH_PARTS, MD_MATH } from "@/components/content/md-math";
 import { optionLetter } from "@/lib/exam/labels";
 import type { Locale } from "@/lib/i18n/config";
 import { cn } from "@/lib/utils";
@@ -43,7 +44,7 @@ export function QodCard({ q, locale, labels: L, notOpen, className }: { q: Q; lo
         {q.subject && <span className="rounded-full bg-muted px-2.5 py-0.5 text-xs font-medium">{q.subject}</span>}
       </div>
       <div className="prose-nd mt-3 text-lg font-medium">
-        <ReactMarkdown remarkPlugins={[remarkGfm]}>{q.stem}</ReactMarkdown>
+        <ReactMarkdown remarkPlugins={MD_MATH} components={MATH_PARTS}>{q.stem}</ReactMarkdown>
       </div>
       <ul className="mt-4 grid gap-2 sm:grid-cols-2">
         {q.options.map((o, k) => {
@@ -64,7 +65,7 @@ export function QodCard({ q, locale, labels: L, notOpen, className }: { q: Q; lo
                 )}
               >
                 <span className="grid size-6 shrink-0 place-items-center rounded-full bg-background text-xs font-bold">{optionLetter(k, q.language, locale)}</span>
-                <span className="min-w-0 flex-1">{o.text}</span>
+                <span className="min-w-0 flex-1"><MathText text={o.text} /></span>
               </button>
             </li>
           );
@@ -89,7 +90,7 @@ export function QodCard({ q, locale, labels: L, notOpen, className }: { q: Q; lo
           </p>
           {res.explanation && (
             <div className="prose-nd mt-2">
-              <ReactMarkdown remarkPlugins={[remarkGfm]}>{res.explanation}</ReactMarkdown>
+              <ReactMarkdown remarkPlugins={MD_MATH} components={MATH_PARTS}>{res.explanation}</ReactMarkdown>
             </div>
           )}
           {res.added && <p className="mt-2 text-xs text-muted-foreground">{L.qodAdded}</p>}

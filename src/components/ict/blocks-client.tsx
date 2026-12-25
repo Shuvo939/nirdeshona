@@ -31,7 +31,7 @@ export function LessonTabs({ titles, panels }: { titles: string[]; panels: React
 }
 
 /** Think first, then open the answer. */
-export function Reveal({ q, answer, Q }: { q: string; answer: ReactNode; Q: IctLabels["qs"] }) {
+export function Reveal({ q, answer, Q }: { q: ReactNode; answer: ReactNode; Q: IctLabels["qs"] }) {
   const [open, setOpen] = useState(false);
   return (
     <div className="not-prose rounded-3xl border border-dashed border-foreground/25 bg-card p-4 sm:p-5">

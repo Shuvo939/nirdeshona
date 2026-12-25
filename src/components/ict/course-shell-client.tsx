@@ -10,6 +10,7 @@ import { openCourseNotes } from "@/components/ict/course-notes-sheet";
 import { openLessonQa } from "@/components/ict/lesson-extras";
 import { useIctMe } from "@/components/ict/me";
 import Link from "@/components/ui/link";
+import { ScrollToCurrent } from "@/components/ui/scroll-to-current";
 import { Overlay } from "@/components/ui/sheet";
 import { formatNumber, type Locale } from "@/lib/i18n/config";
 import type { IctLabels } from "@/lib/i18n/ict";
@@ -90,6 +91,8 @@ export function CourseContents({ outline, locale, labels: S, base, title }: { ou
             <input value={q} onChange={(e) => setQ(e.target.value)} placeholder={S.searchLessons} className="h-10 min-w-0 flex-1 bg-transparent text-sm outline-none" />
           </label>
           <div className="nd-scroll-thin min-h-0 flex-1 overflow-y-auto pb-6">
+            {/* Opens at the lesson the learner is on (e.g. chapter 3, lesson 8), not at the top. */}
+            <ScrollToCurrent />
             {chapters.length === 0 && <p className="px-4 text-sm text-muted-foreground">{S.noMatch}</p>}
             {chapters.map((c) => {
               const isShut = !query && shut.has(c.n) && current?.c.n !== c.n;

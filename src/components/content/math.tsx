@@ -3,11 +3,12 @@
 import { useEffect, useState } from "react";
 
 import { loadKatex } from "@/lib/browser/libs";
+import { plainTex } from "@/lib/content/plain-tex";
 
 /*
  * Maths in questions: `$x^2$` inline, `$$\frac{a}{b}$$` on its own line. The server sends the TeX; KaTeX (and its
  * stylesheet) loads in the browser only on pages that have a formula, so the Worker and other pages stay light.
- * Until it loads — or if the TeX is invalid — the TeX itself is shown.
+ * Until it loads the formula reads as plain text (2×16², not 2 \times 16^{2}) — also what search engines see.
  */
 
 type Katex = Awaited<ReturnType<typeof loadKatex>>;
@@ -20,7 +21,7 @@ function useKatexHtml(tex: string, display: boolean): string | null {
     let live = true;
     getKatex()
       .then((k) => {
-        if (live) setHtml(k.renderToString(tex, { displayMode: display, throwOnError: false, output: "htmlAndMathml" }));
+        if (live) setHtml(k.renderToString(tex, { displayMode: display, throwOnError: false, strict: "ignore", output: "htmlAndMathml" }));
       })
       .catch(() => {});
     return () => {
@@ -33,7 +34,7 @@ function useKatexHtml(tex: string, display: boolean): string | null {
 export function MathTex({ tex, display = false }: { tex: string; display?: boolean }) {
   const html = useKatexHtml(tex, display);
   const Tag = display ? "div" : "span";
-  if (html === null) return <Tag className={display ? "my-3 overflow-x-auto font-mono text-sm" : "font-mono text-[0.92em]"}>{tex}</Tag>;
+  if (html === null) return <Tag className={display ? "my-3 overflow-x-auto text-center" : undefined}>{plainTex(tex)}</Tag>;
   return <Tag className={display ? "my-3 overflow-x-auto" : undefined} dangerouslySetInnerHTML={{ __html: html }} />;
 }
 

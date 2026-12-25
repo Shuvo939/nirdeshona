@@ -2,6 +2,7 @@ import { AdSlot } from "@/components/ads/ad-slot";
 import type { Metadata } from "next";
 import { ArrowLeft, ChevronLeft, ChevronRight, ClipboardCheck, Clock, ExternalLink, FileDown, Lock, Paperclip } from "@/components/icons";
 import Link from "@/components/ui/link";
+import { ScrollToCurrent } from "@/components/ui/scroll-to-current";
 import { notFound, redirect } from "next/navigation";
 import { after } from "next/server";
 
@@ -36,6 +37,7 @@ function Sidebar({ curriculum, current, done, locked, learn, locale }: { curricu
   let n = 0;
   return (
     <nav className="flex flex-col">
+      <ScrollToCurrent />
       {curriculum.map((m, mi) => (
         <div key={m.id} data-module className="border-b border-border last:border-0">
           <p className="bg-muted/50 px-4 py-2.5 text-xs font-semibold text-muted-foreground">

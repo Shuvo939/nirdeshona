@@ -4,6 +4,7 @@ import { BookOpen, SendHorizontal, Sparkles } from "@/components/icons";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import ReactMarkdown from "react-markdown";
 
+import { MATH_PARTS, MD_MATH, tidyTex } from "@/components/content/md-math";
 import Link from "@/components/ui/link";
 import { chatTitle, loadChats, newChatId, saveChats, type StoredChat } from "@/lib/browser/chat-store";
 import type { Dict } from "@/lib/i18n/dict";
@@ -170,7 +171,9 @@ export function TutorChat({
                 ) : (
                   <div className="prose-chat break-words [&_li]:ml-5 [&_ol]:list-decimal [&_ol]:my-2 [&_p+p]:mt-2 [&_strong]:font-semibold [&_ul]:list-disc [&_ul]:my-2">
                     <ReactMarkdown
+                      remarkPlugins={MD_MATH}
                       components={{
+                        ...MATH_PARTS,
                         // Only links to this site are links; anything else stays plain text.
                         a: ({ href, children }) =>
                           href?.startsWith("/") && !href.startsWith("//") ? (
@@ -183,7 +186,7 @@ export function TutorChat({
                         img: () => null,
                       }}
                     >
-                      {m.text}
+                      {tidyTex(m.text)}
                     </ReactMarkdown>
                   </div>
                 )}
