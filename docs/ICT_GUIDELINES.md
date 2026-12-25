@@ -1,0 +1,146 @@
+# HSC ICT course: Shuvo's guidelines (compiled 26 Dec 2026)
+
+Everything Shuvo has asked for about the HSC ICT course, collected from the chat sessions. These are
+standing rules: follow them in every new lesson, chapter and UI change, and check old work against them.
+Read with `docs/HANDOFF.md` (status, workflow) and `docs/ICT.md` (architecture).
+
+Shuvo's own words are quoted in Bengali where the wording matters.
+
+---
+
+## 1. General working rules
+
+- Reply in Bengali. Code, comments, commits and docs are in English.
+- Quality is the first rule: "কোনো লো কোয়ালিটির কিছু আমার প্রজেক্টে থাকা চলবে না।"
+- Work step by step. Splitting big work into several PRs is fine ("দরকার হয় ধাপে ধাপে করো").
+- When Shuvo circles something in a screenshot, fix exactly that. Then find the same problem everywhere else and
+  fix it there too ("যত জায়গায় এমন অগোছালো আছে, সবখানে ফিক্স করো").
+- After any change, check that everything built so far still holds up in quality and on mobile.
+- Say plainly what was verified and what was not.
+
+## 2. Content: what the course must cover
+
+- Complete NCTB HSC ICT, chapter by chapter, in order (1 → 6). Don't skip a syllabus topic.
+- **One detailed lesson per topic.** Don't merge several topics into one thin lesson.
+- Two reference books are used **only to check coverage** (Gobinda Chandra Roy; 10 Minute School). Both are copyrighted:
+  write everything in your own words and never copy sentences, tables or questions from them.
+- Definitions must be precise and exam-ready, the way a board examiner expects them.
+- Explain from the basics with real-life Bangladeshi examples. Don't use tabs just to save space: content the
+  student must read stays visible.
+- Facts that change over time (laws, mobile generations, prices, statistics) must be worded carefully so they
+  can be checked against the textbook.
+
+### Exam material in every chapter
+- **CQ (সৃজনশীল প্রশ্ন):** full model answers for ক, খ, গ and ঘ, plus জ্ঞানমূলক and অনুধাবনমূলক short Q&A.
+- **Board questions:** never invent a board name or year. Until the board-question system exists (board/year
+  fields, badge, CSV import), mark them with the "বোর্ড-ধাঁচ" badge.
+- MCQ practice links to the question bank for each chapter.
+
+## 3. Content styling inside lessons
+
+- **Highlight** definitions and important points. A definition goes in a `def` card, with the term marked.
+- Use the full range of text styling: quotes, colour, coloured backgrounds, italic, bold, bullet points and numbered
+  lists — whatever fits the text.
+  - `[text](mark:yellow)` for a highlight, `[text](color:blue)` for coloured text.
+- **Bold key words:** a thin underline *below* the text, not a marker block behind it. It must stay easy on the eyes
+  in long reading (Shuvo: "চিকন হলেও হতে পারে, লেখার বাহিরে হলে মনে হয় ভালো হতে পারে").
+- **Cards inside a lesson have no shadow.** Use only a light hairline border. A dotted border is fine where it suits.
+  No glow or blur behind pictures either. Shadows tire the eyes when reading.
+
+## 4. Pictures, diagrams and visuals
+
+- Every lesson gets **at least 2–3 pictures, graphics, figures, diagrams or graphs**. Many lessons lacked them;
+  "শত শত ছবি" (hundreds of pictures) across the course is the goal.
+- Use pictures of real items wherever a device or object is mentioned: mobile phone, computer, sensors,
+  head-mounted display (HMD), motion sensor, data glove, hand controller, headphones and so on.
+  - They can be small or large, but they must be optimised (our own SVG drawings in `components/ict/pictures.tsx`,
+    shown in `pics` galleries).
+- Animated SVG figures for processes (data flow, signals, networks, circuits).
+- Figure text is at least 10 px on a 360 px phone. A wide figure scrolls sideways inside its frame and never
+  overflows the page.
+- Figures are drawn with Tailwind classes and theme tokens (no hard-coded hex), so dark mode works.
+
+## 5. Practice
+
+- Add **as much practice as possible to every lesson**, with mixed types (mcq, true/false, multi-select, order,
+  match, fill-in, number, predict-the-output).
+- **Fill-in-the-blank is answered inline, inside the sentence**, the way gaps are filled in an English exam paper.
+  There is no separate answer box. (Done for fill and number answers.)
+- All practice types must look and feel modern: polished, touch-friendly, with clear correct/wrong feedback.
+  Modernising order, match, mcq, tf, multi and predict is still pending.
+
+## 6. Course player UI (mobile first)
+
+- On phones, every section of every page is full width. Things meant for one line must fit on one line at 360 px.
+- Use `Link` between pages, never `<a>`.
+- Every negative or destructive action asks for confirmation in a popup.
+- Nothing that harms SEO or UX.
+
+### Icons
+- Only our own custom icons (`@/components/icons`; drawings in `nd-icons.ts` / `nd-icons-2.ts`). No stock icon may
+  remain anywhere in the project.
+- The same icon must not appear in both the top header and the bottom bar.
+- Close and back icons are slightly thicker. Header icons are muted grey, like the AI tutor icon, not solid black.
+- Top-header icons are as large as the bottom-bar icons.
+- Each icon must fit its meaning. Shuvo rejects icons that don't (for example, the feed and "keep as bubble" icons
+  had to be redrawn).
+
+### Header
+- The course header has a lot of space; use it for useful features. It now shows the progress ring, the streak/XP chip
+  and, on wide screens, a "continue to the next lesson" link.
+- Leave comfortable spacing between header buttons.
+- On the tests pages, the tests button shows as active.
+
+### Bottom bar and lesson bar
+- Bottom-bar items have their name under the icon. The active item uses a soft muted background with rounded-2xl corners.
+- **Prev and next buttons:**
+  - Icon only, no text.
+  - Same colour as each other, and not black: the muted background other buttons have when active, with a dark icon.
+  - Smaller than before, a little wider than tall, with the same rounded-2xl corners as the bottom bar (not fully round).
+
+### Popups and panels
+- The course contents popup and the AI tutor panel are full width on phones.
+- The course contents popup has no navigation chips (course home, lab, playground, challenges, exams) inside it.
+- The "More" sheet shows its items 4 per row. On lesson pages it includes the playground, lab and challenges,
+  and nothing that already has its own button.
+
+### AI tutor
+- The input box looks like Claude's chat composer:
+  - No divider line above it.
+  - A soft shadow so the box shape is visible.
+  - Space above it.
+  - The disclaimer is centred.
+- The voice (mic) button must work. Speaking adds to what is already typed. Errors (mic blocked, nothing heard) show
+  a clear Bengali message.
+
+### Floating bubbles (AI tutor and notes)
+- The AI tutor and the notes can each be kept on screen as a sticky bubble, like a chat head. Keep this system.
+- Placement and movement:
+  - Bubbles start at the bottom right, a little above the bottom bar.
+  - They can be dragged anywhere, but never onto the top header or the bottom bar.
+- No × button on a bubble. To close one, drag it onto the close spot that appears at the bottom centre,
+  just above the bottom bar, like chat heads.
+
+### Account menu (site-wide)
+- The language and dark-mode toggles are both directly visible, never hidden inside a tab. They sit as two icon
+  buttons on the right of the bottom row, like the footer.
+
+## 7. Performance and cost
+
+- Must scale to 20–50k concurrent exam takers at low cost (static lesson pages, small APIs).
+- Ask Shuvo first, with the cost, before any load test.
+- Student code runs only in the browser, never on the server.
+
+## 8. Order of the remaining work
+
+1. Chapter 3 part 2:
+   - Boolean algebra, theorems and De Morgan; truth tables.
+   - Basic gates, universal gates, XOR/XNOR.
+   - Encoder and decoder; adders.
+   - Flip-flop, register, counter.
+   - Then the chapter 3 bank.
+2. Modernise every practice type.
+3. More practice in every lesson.
+4. Visual richness for ch3 part 2 onward: pictures, figures, highlights and quotes.
+5. Rebuild chapters 4, 5 and 6 the same way, with every C example checked in the C worker.
+6. The board-question system.

@@ -2,7 +2,7 @@
 
 Work so far was done by Claude in claude.ai chat (cloud workspace). From now on Shuvo works with
 **Claude Code on his laptop**. This file tells a new session what the project is, how Shuvo wants
-work done, where things stand, and what comes next. Read it with `CLAUDE.md` (rules),
+work done, where things stand, and what comes next. Read it with `CLAUDE.md` (rules), `docs/ICT_GUIDELINES.md` (every course instruction from Shuvo),
 `docs/ARCHITECTURE.md` (structure), `docs/ICT.md` (the HSC ICT course) and `docs/ROADMAP.md`.
 
 ## 1. How Shuvo wants work done

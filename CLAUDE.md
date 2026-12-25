@@ -2,7 +2,7 @@
 
 Nirdeshona (নির্দেশনা) is Shuvo's main platform: "simple, reliable, practical guidance for the
 things that matter in life". Knowledge sections + documents library + an examination engine with
-AI grading. **New session? Read `docs/HANDOFF.md` first** (how Shuvo works, current status, next steps, local setup).
+AI grading. **New session? Read `docs/HANDOFF.md` first, and `docs/ICT_GUIDELINES.md` before any HSC ICT work** (how Shuvo works, current status, next steps, local setup).
 Read `docs/ARCHITECTURE.md` before structural changes, `docs/ICT.md` for the HSC ICT course and `docs/ROADMAP.md` for what's next.
 
 ## Working agreement
