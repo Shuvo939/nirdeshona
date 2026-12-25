@@ -1,7 +1,7 @@
 import type { GateKind } from "@/lib/ict/logic";
 
 /** The textbook (ANSI) symbol of a gate, drawn in a w×h box. */
-export function GateShape({ kind, x, y, w, h, on, selected }: { kind: GateKind; x: number; y: number; w: number; h: number; on?: boolean; selected?: boolean }) {
+export function GateShape({ kind, x, y, w, h, on, selected, font = 11 }: { kind: GateKind; x: number; y: number; w: number; h: number; on?: boolean; selected?: boolean; font?: number }) {
   const stroke = selected ? "stroke-primary" : "stroke-foreground";
   const fill = on ? "fill-success/15" : "fill-card";
   const bubble = kind === "NAND" || kind === "NOR" || kind === "NOT" || kind === "XNOR";
@@ -16,7 +16,7 @@ export function GateShape({ kind, x, y, w, h, on, selected }: { kind: GateKind; 
       {(kind === "XOR" || kind === "XNOR") && <path d={`M${x - 8},${y} Q${x + bw * 0.28 - 8},${cy} ${x - 8},${y + h}`} className={stroke} fill="none" strokeWidth={2.5} />}
       <path d={d} className={`${stroke} ${fill}`} strokeWidth={2.5} />
       {bubble && <circle cx={x + bw + 5} cy={cy} r={5} className={`${stroke} fill-card`} strokeWidth={2.5} />}
-      <text x={x + bw * 0.42} y={cy + 4} textAnchor="middle" className="fill-foreground font-mono text-[11px] font-bold">
+      <text x={x + bw * (kind.endsWith("OR") ? 0.47 : 0.42)} y={cy + 4} textAnchor="middle" style={{ fontSize: font }} className="fill-foreground font-mono font-bold">
         {kind}
       </text>
     </g>

@@ -2,7 +2,7 @@ import katex from "katex";
 import { describe, expect, it } from "vitest";
 
 import { CHAPTERS } from "./content";
-import { mathMd, mathParts } from "./tex";
+import { booleanTex, mathMd, mathParts } from "./tex";
 
 describe("course maths", () => {
   it("typesets the notation lessons use", () => {
@@ -10,7 +10,14 @@ describe("course maths", () => {
     expect(mathMd("(2AF)₁₆ এর মান")).toBe("$(\\mathrm{2AF})_{16}$ এর মান");
     expect(mathMd("(25.625)₁₀ = (11001.101)₂")).toBe("$(\\mathrm{25.625})_{10} = (\\mathrm{11001.101})_{2}$");
     expect(mathMd("−(2ⁿ⁻¹ − 1) থেকে")).toBe("$-(2^{n-1} - 1)$ থেকে");
-    expect(mathMd("A + A'B = (A + A')(A + B)")).toBe("$A + A'B = (A + A')(A + B)$");
+    expect(mathMd("A + A'B = (A + A')(A + B)")).toBe("$A + \\overline{A}B = (A + \\overline{A})(A + B)$");
+    expect(mathMd("(A + B)' = A' · B'")).toBe("$\\overline{A + B} = \\overline{A} \\cdot \\overline{B}$");
+    expect(mathMd("A'B' ≠ (AB)'")).toBe("$\\overline{A}\\,\\overline{B} \\ne \\overline{AB}$");
+    expect(mathMd("PQ + PQ' + P'Q")).toBe("$PQ + P\\overline{Q} + \\overline{P}Q$");
+    expect(mathMd("A'BCᵢ + ABCᵢ'")).toBe("$\\overline{A}BC_{i} + AB\\overline{C_{i}}$");
+    expect(mathMd("AB' + (A')'")).toBe("$A\\overline{B} + \\overline{\\overline{A}}$");
+    expect(booleanTex("A^B' + (AB)'")).toBe("A \\oplus \\overline{B} + \\overline{AB}");
+    expect(booleanTex("A + (")).toBe("A + (");
     expect(mathMd("S = A ⊕ B ⊕ Cᵢₙ")).toBe("$S = A \\oplus B \\oplus C_{\\text{in}}$");
     expect(mathMd("১ nm = ১০⁻⁹ মিটার")).toBe("১ nm = $\\text{১০}^{-9}$ মিটার");
     expect(mathMd("n(n−1)/2")).toBe("$n(n - 1) / 2$");

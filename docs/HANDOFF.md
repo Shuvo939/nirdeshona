@@ -75,28 +75,24 @@ everything is written in our own words; never copy text from them. No invented b
 |---|---|
 | 1 ICT: world & Bangladesh | **Rebuilt, final** (ch1/*.ts, 30 figures ch1a–c, bank) |
 | 2 Communication & networking | **Rebuilt** (ch2/a–d, figures ch2a–b, bank/ch2.ts: 8 CQ + 24 short) |
-| 3 Number systems & digital devices | **Part 1 rebuilt** (ch3/a-number.ts, b-codes.ts, figures ch3a). **Part 2 next** |
+| 3 Number systems & digital devices | **Rebuilt** (ch3/a–e, 27 lessons, figures ch3a–b + circuit.tsx, bank/ch3.ts: 5 CQ + 27 short) |
 | 4 Web design & HTML | old version (ch4.ts) — to rebuild |
 | 5 Programming (C) | old version (ch5.ts) — to rebuild |
 | 6 Database | old version (ch6.ts) — to rebuild |
 
-87 lessons live (26 Dec 2026). Recent course UI work: inline fill-in blanks typed inside the sentence,
+100 lessons live (26 Dec 2026). Recent course UI work: inline fill-in blanks typed inside the sentence,
 icon-only prev/next, contents popup without nav chips, AI tutor composer (Claude-style) with working voice
 input, AI tutor + notes as draggable chat-head bubbles (drag to bottom centre to close), header streak/XP chip
 and "continue" link, 53 SVG pictures (`components/ict/pictures.tsx`) shown in `pics` galleries.
 
 ### Next, in order
-1. **Chapter 3 part 2** (new files `ch3/c-boolean.ts`, `ch3/d-gates.ts`, `ch3/e-circuits.ts` + `figures/ch3b.tsx`):
-   Boolean algebra, postulates & theorems, De Morgan, truth tables, basic gates, universal gates (NAND/NOR),
-   XOR/XNOR, encoder, decoder, half/full adder, flip-flop, register, counter. Then `bank/ch3.ts` (CQs with answers + short Q&A).
-   Replace the old ch3 lessons in `ch3.ts`, mapping old rows with `row:` so progress and URLs survive.
-2. **Modernise every practice type** in `components/ict/question.tsx` (order, match, mcq, tf, multi, predict) — polished,
+1. **Modernise every practice type** in `components/ict/question.tsx` (order, match, mcq, tf, multi, predict) — polished,
    touch-friendly, animated feedback. Fill/number are already inline.
-3. **More practice in every lesson** (aim for 8–12 checks per lesson, mixed types).
-4. Visual richness continued: highlights (`[x](mark:yellow)`, `[x](color:blue)`), quotes, `pics` galleries and 2–3 figures per lesson,
-   for ch3 part 2 onward.
-5. Chapters 4, 5, 6 rebuilt the same way (every new C example must run in the C worker).
-6. Board-question system (board/year fields, badge, CSV import).
+2. **More practice in every lesson** (aim for 8–12 checks per lesson, mixed types).
+3. Visual richness continued: highlights (`[x](mark:yellow)`, `[x](color:blue)`), quotes, `pics` galleries and 2–3 figures per lesson,
+   for chapter 4 onward.
+4. Chapters 4, 5, 6 rebuilt the same way (every new C example must run in the C worker).
+5. Board-question system (board/year fields, badge, CSV import).
 
 ### How content is built (read before adding a lesson)
 - Lessons are code: `src/lib/ict/content/chN/*.ts`, typed by `src/lib/ict/types.ts`. Blocks: md, note, tip, warn, def,
