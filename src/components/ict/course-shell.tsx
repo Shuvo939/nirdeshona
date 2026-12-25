@@ -75,7 +75,7 @@ export async function IctCourseHeader({ locale }: { locale: Locale }) {
           <div className="ml-auto pl-1 lg:ml-3">
             <HeaderToday locale={locale} base={home} labels={{ streak: S.streak, xp: S.xp, next: S.continue }} />
           </div>
-          <div className="ml-auto flex shrink-0 items-center gap-1 sm:gap-1.5">
+          <div className="ml-auto flex shrink-0 items-center gap-2.5">
             <QaHeaderButton label={S.qa} />
             <TutorButton label={L.tutor} className="h-10 bg-muted px-3 text-foreground max-sm:hidden" />
             <MoreButton label={S.more} className="grid size-10 place-items-center rounded-full hover:bg-muted max-sm:hidden">

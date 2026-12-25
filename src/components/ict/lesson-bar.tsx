@@ -38,7 +38,7 @@ export function LessonBar({ lesson, prev, next, labels }: { lesson: string; prev
         </Link>
       </nav>
       <nav
-        className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-background/95 px-1.5 pb-[max(0.5rem,env(safe-area-inset-bottom))] pt-2 backdrop-blur-md sm:hidden print:hidden"
+        data-bottom-bar className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-background/95 px-1.5 pb-[max(0.5rem,env(safe-area-inset-bottom))] pt-2 backdrop-blur-md sm:hidden print:hidden"
         aria-label={`${labels.prev} / ${labels.next}`}
       >
         <div className="flex items-center gap-1">

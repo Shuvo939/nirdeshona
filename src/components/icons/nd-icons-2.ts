@@ -368,9 +368,11 @@ export const ThumbsDown = i(
     FLIP_Y,
   ),
 );
-/** Keep a panel floating as a bubble: a window with a small round bubble at its corner. */
+/** Keep a panel floating as a bubble (chat head): a panel with an arrow lifting a round bubble out of its corner. */
 export const PictureInPicture2 = i("nd-bubble", [
-  ["path", { d: "M20.5 11V7a2.5 2.5 0 0 0-2.5-2.5H6A2.5 2.5 0 0 0 3.5 7v10A2.5 2.5 0 0 0 6 19.5h4.5", key: "a" }],
-  ["circle", { cx: 17, cy: 16.5, r: 4, ...T, key: "t" }],
-  ["circle", { cx: 17, cy: 16.5, r: 4, key: "b" }],
+  ["path", { d: "M11 4.5H6A2.5 2.5 0 0 0 3.5 7v11A2.5 2.5 0 0 0 6 20.5h11a2.5 2.5 0 0 0 2.5-2.5v-5", key: "a" }],
+  ["circle", { cx: 17.5, cy: 6.5, r: 3.5, fill: "currentColor", fillOpacity: 0.32, key: "t" }],
+  ["circle", { cx: 17.5, cy: 6.5, r: 3.5, key: "b" }],
+  ["path", { d: "M8.5 15.5 13.5 10.5", key: "c" }],
+  ["path", { d: "M9.5 10.5h4v4", key: "d" }],
 ]);

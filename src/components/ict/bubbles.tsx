@@ -48,10 +48,15 @@ export function pinBubble(kind: BubbleKind) {
   if (!s.on.includes(kind)) write({ ...s, on: [...s.on, kind] });
 }
 
-/** The default resting place: bottom right, above the bottom bar on phones, stacked upwards. */
-function defaultTop(index: number, vh: number, vw: number) {
-  const bottomBar = vw < 640 ? 84 : 24;
-  return vh - bottomBar - EDGE - SIZE - index * (SIZE + 12);
+/**
+ * The band bubbles may use: below the top header and above the phone's bottom bar (both measured, so
+ * safe areas and bar heights are respected). Bubbles never sit on either bar.
+ */
+function band() {
+  const head = document.querySelector("[data-site-header]")?.getBoundingClientRect().bottom ?? 0;
+  const bars = [...document.querySelectorAll("[data-bottom-bar]")].map((e) => e.getBoundingClientRect()).filter((r) => r.height > 0 && r.top < window.innerHeight);
+  const foot = bars.length ? Math.min(...bars.map((r) => r.top)) : window.innerHeight;
+  return { top: Math.max(0, head) + EDGE, bottom: foot - EDGE, w: window.innerWidth, h: window.innerHeight };
 }
 
 type Drag = { kind: BubbleKind; dx: number; dy: number; x: number; y: number; startX: number; startY: number; moved: boolean };
@@ -59,15 +64,17 @@ type Drag = { kind: BubbleKind; dx: number; dy: number; x: number; y: number; st
 /** The bubbles themselves, mounted once in the course shell. */
 export function CourseBubbles({ labels }: { labels: { tutor: string; notes: string; close: string } }) {
   const [s, setS] = useState<State>({ on: [], at: {} });
-  const [view, setView] = useState({ w: 0, h: 0 });
+  const [view, setView] = useState({ top: 0, bottom: 0, w: 0, h: 0 });
   const [drag, setDrag] = useState<Drag | null>(null);
   const moved = useRef(false);
 
   useEffect(() => {
     const sync = () => setS(read());
-    const size = () => setView({ w: window.innerWidth, h: window.innerHeight });
+    const size = () => setView(band());
     sync();
     size();
+    // Bars can mount after the bubbles (lesson bar, tab bar): measure again once the page has settled.
+    const later = setTimeout(size, 400);
     window.addEventListener(EVENT, sync);
     window.addEventListener("storage", sync);
     window.addEventListener("resize", size);
@@ -75,6 +82,7 @@ export function CourseBubbles({ labels }: { labels: { tutor: string; notes: stri
       window.removeEventListener(EVENT, sync);
       window.removeEventListener("storage", sync);
       window.removeEventListener("resize", size);
+      clearTimeout(later);
     };
   }, []);
 
@@ -82,13 +90,14 @@ export function CourseBubbles({ labels }: { labels: { tutor: string; notes: stri
 
   const place = (k: BubbleKind, i: number) => {
     const spot = s.at[k];
-    const top = spot ? Math.min(view.h - SIZE - EDGE, Math.max(72, spot.y * view.h)) : defaultTop(i, view.h, view.w);
+    const top = clampY(spot ? spot.y * view.h : view.bottom - SIZE - i * (SIZE + 12));
     const left = spot?.side === "left" ? EDGE : view.w - SIZE - EDGE;
     return { left, top };
   };
-  // The close spot: bottom centre, shown while a bubble is dragged.
+  const clampY = (y: number) => Math.min(view.bottom - SIZE, Math.max(view.top, y));
+  // The close spot: bottom centre, just above the bottom bar, shown while a bubble is dragged.
   const closeX = view.w / 2;
-  const closeY = view.h - (view.w < 640 ? 130 : 90);
+  const closeY = view.bottom - 36;
   const overClose = (d: Drag) => Math.hypot(d.x + SIZE / 2 - closeX, d.y + SIZE / 2 - closeY) < 64;
 
   const open = (k: BubbleKind) => (k === "tutor" ? window.dispatchEvent(new CustomEvent("nd:ict-tutor", { detail: {} })) : openCourseNotes());
@@ -103,7 +112,7 @@ export function CourseBubbles({ labels }: { labels: { tutor: string; notes: stri
     if (!drag) return;
     const far = drag.moved || Math.hypot(e.clientX - drag.startX, e.clientY - drag.startY) > 8;
     if (far) moved.current = true;
-    setDrag({ ...drag, moved: far, x: Math.min(view.w - SIZE, Math.max(0, e.clientX - drag.dx)), y: Math.min(view.h - SIZE, Math.max(0, e.clientY - drag.dy)) });
+    setDrag({ ...drag, moved: far, x: Math.min(view.w - SIZE, Math.max(0, e.clientX - drag.dx)), y: clampY(e.clientY - drag.dy) });
   };
   const up = () => {
     if (!drag) return;
