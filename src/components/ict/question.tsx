@@ -15,7 +15,7 @@ type Q = IctLabels["qs"];
  * match, predict the output). It is checked here, in the browser: lesson practice teaches, it is
  * not an exam. `onResult` reports the first check (for the lesson's score).
  */
-export function QuestionCard({ q, n, seed, Q, onResult, compact }: { q: Question; n?: number; seed: string; Q: Q; onResult?: (right: boolean) => void; compact?: boolean }) {
+export function QuestionCard({ q, n, seed, Q, onResult, compact }: { q: Question; n?: number | string; seed: string; Q: Q; onResult?: (right: boolean) => void; compact?: boolean }) {
   const kind = kindOf(q);
   const [answer, setAnswer] = useState<Answer | null>(null);
   const [result, setResult] = useState<boolean | null>(null);
@@ -191,7 +191,7 @@ function Order({ q, Q, seed, setAnswer, done }: { q: Extract<Question, { kind: "
       <ol className="flex flex-col gap-1.5">
         {order.map((item, i) => (
           <li key={item} className={cn("flex items-center gap-2 rounded-xl border bg-background px-2 py-1.5", done ? (item === i ? "border-success bg-success-soft" : "border-danger bg-danger-soft") : "border-border")}>
-            <span className="grid size-7 shrink-0 place-items-center rounded-lg bg-muted text-xs font-bold tabular-nums">{i + 1}</span>
+            <span className="grid size-7 shrink-0 place-items-center rounded-lg bg-muted text-xs font-bold tabular-nums">{bnNum(i + 1)}</span>
             <span className="min-w-0 flex-1 text-sm">{q.items[item]}</span>
             <span className="flex shrink-0">
               <button type="button" disabled={done || i === 0} onClick={() => move(i, -1)} aria-label={Q.up} className="grid size-9 place-items-center rounded-lg hover:bg-muted disabled:opacity-25">
@@ -269,3 +269,5 @@ function Predict({ q, Q, answer, setAnswer, done }: { q: Extract<Question, { kin
     </div>
   );
 }
+
+const bnNum = (n: number) => String(n).replace(/\d/g, (d) => "০১২৩৪৫৬৭৮৯"[Number(d)]);
