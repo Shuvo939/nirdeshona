@@ -1,3 +1,5 @@
+import { M } from "@/components/ict/maths-text";
+
 import { FigFrame } from "./frame";
 
 /** AND, OR and NOT as shaded areas of two circles. */
@@ -73,7 +75,7 @@ export function GateSymbols() {
             <div key={g.n} className="rounded-2xl border border-border bg-background p-2.5">
               <div className="flex items-center justify-between">
                 <span className="font-bold">{g.n}</span>
-                <span className="font-mono text-xs text-muted-foreground">Y = {g.e}</span>
+                <span className="font-mono text-xs text-muted-foreground"><M>{`Y = ${g.e}`}</M></span>
               </div>
               <svg viewBox="-24 -6 100 52" className="my-1 h-14 w-full" aria-hidden>
                 {!one && <line x1={-20} y1={10} x2={2} y2={10} className="stroke-foreground" strokeWidth={2} />}

@@ -6,6 +6,7 @@ import { useMemo, useRef, useState } from "react";
 import { useConfirm } from "@/components/ui/confirm";
 import { canWire, evaluate, GATES, pinsOf, truthTable, type Circuit, type GateKind, type Node, type Wire } from "@/lib/ict/logic";
 import type { Locale } from "@/lib/i18n/config";
+import { CIRCUIT_DEFS, labCircuit } from "@/lib/ict/circuits";
 import { cn } from "@/lib/utils";
 
 import { GateShape } from "./gate-shape";
@@ -68,7 +69,7 @@ function inPort(n: Node, pin: number) {
  * follow every change; loops are refused.
  */
 export function CircuitLab({ preset = "blank", locale = "bn" }: { preset?: string; locale?: Locale }) {
-  const start = CIRCUITS[preset] ?? CIRCUITS.blank;
+  const start = useMemo(() => CIRCUITS[preset] ?? (CIRCUIT_DEFS[preset] ? { label: CIRCUIT_DEFS[preset].title, c: labCircuit(CIRCUIT_DEFS[preset]) } : CIRCUITS.blank), [preset]);
   const [c, setC] = useState<Circuit>(start.c);
   const [history, setHistory] = useState<Circuit[]>([]);
   const [vals, setVals] = useState<Record<string, boolean>>({});

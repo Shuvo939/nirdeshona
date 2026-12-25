@@ -22,7 +22,7 @@ const RE = {
   bits: /[01]+(?: [01]{3,})+(?![\d.])/y,
   num: /(?:\d+(?:,\d+)*(?:\.\d+)?|\.\d+)/y,
   bn: /[০-৯]+(?:,[০-৯]+)*(?:\.[০-৯]+)?/y,
-  vars: /(?<![A-Za-z])[A-EX-Z]{2,4}(?![A-Za-z])/y,
+  vars: /(?<![A-Za-z])(?:[A-EX-Z]{2,4}|PQR?S?|QR|PR)(?![A-Za-z])/y,
   letter: /(?<![A-Za-z])[A-Za-z](?![A-Za-z])|π/y,
   sup: new RegExp(`[${SUPS}]+`, "y"),
   sub: new RegExp(`[${SUBS}]+`, "y"),
@@ -84,8 +84,14 @@ function factor(s: string, i: number): Hit | null {
       tex += `^{${(m[1] ?? m[2]).replace("−", "-")}}`;
       strong = true;
     } else if (letters && s[end] === "'") {
+      // A complement is written as in the textbook and the exam: a bar over the letter or the whole bracket.
       m = /'+/y.exec(s.slice(end));
-      tex += m![0];
+      // Only the last letter, with its index: ABCᵢ' is AB and the complement of Cᵢ.
+      const run = /^([A-Z]+)[A-Z](?:_\{[^{}]*\})?$/.exec(tex)?.[1].length ?? 0;
+      let base = tex.slice(run);
+      if (c === "(" && base.startsWith("(") && base.endsWith(")")) base = base.slice(1, -1);
+      for (let n = 0; n < m![0].length; n++) base = `\\overline{${base}}`;
+      tex = tex.slice(0, run) + base;
       strong = true;
     } else break;
     end += m![0].length;
@@ -105,7 +111,7 @@ function term(s: string, i: number): Hit | null {
     if (/[A-Z]/.test(next) && /\d/.test(s[h.end - 1])) return h;
     const f = factor(s, h.end);
     if (!f || (!h.letters && !f.letters)) return h;
-    h = { end: f.end, tex: h.tex + (/\\pi$/.test(h.tex) ? " " : "") + f.tex, strong: h.strong || f.strong, ops: h.ops + f.ops, letters: true };
+    h = { end: f.end, tex: h.tex + (/\\pi$/.test(h.tex) ? " " : h.tex.endsWith("}") && f.tex.startsWith("\\overline") ? "\\," : "") + f.tex, /* a gap, or A'B' looks like (AB)' */ strong: h.strong || f.strong, ops: h.ops + f.ops, letters: true };
   }
 }
 
@@ -215,4 +221,10 @@ export function mathMd(text: string): string {
 /** TeX for a number in a base: (2AF)₁₆. */
 export const basedTex = (value: string, base: number) => `(\\mathrm{${value}})_{${base}}`;
 /** TeX for a Boolean expression as typed in the labs (^ is XOR there, * and . are AND). */
-export const booleanTex = (e: string) => e.replace(/[’]/g, "'").replace(/\^|⊕/g, " \\oplus ").replace(/[·.*]/g, " \\cdot ");
+export const booleanTex = (e: string) => {
+  const plain = e.replace(/[’]/g, "'").replace(/\^/g, "⊕").replace(/[.*]/g, "·").replace(/\s*([+⊕·=])\s*/g, " $1 ").trim();
+  const h = expr(plain, 0);
+  return h && h.end === plain.length ? h.tex : looseBoolean(e);
+};
+/** Half-typed input that isn't an expression yet. */
+const looseBoolean = (e: string) => e.replace(/[’]/g, "'").replace(/\^|⊕/g, " \\oplus ").replace(/[·.*]/g, " \\cdot ");

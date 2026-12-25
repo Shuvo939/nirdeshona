@@ -60,7 +60,7 @@ export function CqDeck({ items, L, locale }: { items: Cq[]; L: IctLabels; locale
             </div>
             {q.answers && open[k] && (
               <div className="prose-sm border-t border-border bg-success-soft/60 px-3.5 py-3 text-[15px] leading-relaxed [&_p]:my-1.5">
-                <IctMarkdown>{q.answers[k]}</IctMarkdown>
+                <IctMarkdown className="prose-nd max-w-none text-[15px] [&>*:first-child]:mt-0 [&>*:last-child]:mb-0 [&_:is(td,th)]:min-w-0! [&_:is(td,th)]:px-2.5!">{q.answers[k]}</IctMarkdown>
               </div>
             )}
           </li>

@@ -133,14 +133,8 @@ Shuvo's own words are quoted in Bengali where the wording matters.
 
 ## 8. Order of the remaining work
 
-1. Chapter 3 part 2:
-   - Boolean algebra, theorems and De Morgan; truth tables.
-   - Basic gates, universal gates, XOR/XNOR.
-   - Encoder and decoder; adders.
-   - Flip-flop, register, counter.
-   - Then the chapter 3 bank.
-2. Modernise every practice type.
-3. More practice in every lesson.
-4. Visual richness for ch3 part 2 onward: pictures, figures, highlights and quotes.
-5. Rebuild chapters 4, 5 and 6 the same way, with every C example checked in the C worker.
-6. The board-question system.
+1. Modernise every practice type.
+2. More practice in every lesson.
+3. Visual richness for chapter 4 onward: pictures, figures, highlights and quotes.
+4. Rebuild chapters 4, 5 and 6 the same way, with every C example checked in the C worker.
+5. The board-question system.

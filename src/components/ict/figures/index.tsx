@@ -6,6 +6,8 @@ import { CultureExchange, DefenceNetwork, EOffice, EthicsRules, IctEconomy, IotA
 import { AnalogDigital, BandwidthPipes, CastTypes, CoaxLayers, CommSystem, DataPacket, FiberModes, MediaTree, MicrowaveLinks, Piconet, SerialParallel, Spectrum, TwistedPairFig, WifiHotspot, WimaxTower } from "./ch2a";
 import { CloudUse, HubSwitch, HybridTopology, NetScale, NetShare, RouterPath } from "./ch2b";
 import { BaseCounter, BcdBinary, BinarySwitch, BitGroups, ComplementSteps, FractionLadder, NumberHistory, SignedWheel, SignMagnitude } from "./ch3a";
+import { AbsorbSwitch, AidVenn, CodePath, CounterFig, CounterWave, CpuRegisters, DemorganVenn, DualitySwap, EncoderKeys, FlipFlop, GateTree, GateWave, RegisterFig, RippleAdder, SevenSegment, SopBuilder, StairSwitch, SwitchGate, VoltLevels } from "./ch3b";
+import { LogicCircuit } from "./circuit";
 import { CellNetwork, CloudModels, NetDevices, P2pCs, Topologies } from "./net";
 import { OpticalFiber, SyncAsync, TransmissionModes, WirelessRange } from "./comms";
 import { CompileFlow, HtmlTree, TableRelation } from "./code";
@@ -120,6 +122,26 @@ export const FIGURES: Record<string, ComponentType<any>> = {
   "complement-steps": ComplementSteps,
   "signed-wheel": SignedWheel,
   "bcd-binary": BcdBinary,
+  "logic-circuit": LogicCircuit,
+  "volt-levels": VoltLevels,
+  "switch-gate": SwitchGate,
+  "gate-wave": GateWave,
+  "gate-tree": GateTree,
+  "demorgan-venn": DemorganVenn,
+  "duality": DualitySwap,
+  "sop-builder": SopBuilder,
+  "stair-switch": StairSwitch,
+  "absorb-switch": AbsorbSwitch,
+  "aid-venn": AidVenn,
+  "encoder-keys": EncoderKeys,
+  "seven-segment": SevenSegment,
+  "ripple-adder": RippleAdder,
+  "flip-flop": FlipFlop,
+  "register": RegisterFig,
+  "counter": CounterFig,
+  "counter-wave": CounterWave,
+  "cpu-registers": CpuRegisters,
+  "code-path": CodePath,
 };
 
 export { FIGURE_IDS } from "./ids";

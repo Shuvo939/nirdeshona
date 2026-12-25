@@ -1,3 +1,5 @@
+import { Fragment } from "react";
+
 import { AlertTriangle, ArrowRight, BookOpenCheck, Brain, ChevronDown, Info, Lightbulb, ListChecks, Sigma } from "@/components/icons";
 
 import type { IctLabels } from "@/lib/i18n/ict";
@@ -131,7 +133,9 @@ export function Blocks({ blocks, locale, L, lesson }: { blocks: Block[]; locale:
             // The defined term is marked where the sentence names it ("… তাকে <term> বলে"), so the key words stand out.
             const core = b.term.split(" (")[0].trim();
             const at = core.length > 1 ? b.md.lastIndexOf(core) : -1;
-            const text = at >= 0 && !b.md.slice(Math.max(0, at - 2), at).includes("[") ? `${b.md.slice(0, at)}[${core}](mark:yellow)${b.md.slice(at + core.length)}` : b.md;
+            // An ending joined to the term (রেজিস্টার + ে) stays with it: a vowel sign can't stand alone.
+            const end = at + core.length + (/^[\u0980-\u09E3]*/.exec(b.md.slice(at + core.length))?.[0].length ?? 0);
+            const text = at >= 0 && !b.md.slice(Math.max(0, at - 2), at).includes("[") ? `${b.md.slice(0, at)}[${b.md.slice(at, end)}](mark:yellow)${b.md.slice(end)}` : b.md;
             return (
               <div key={i} className="not-prose relative overflow-hidden rounded-3xl border border-primary/15 bg-primary/[0.045] p-4 sm:p-5">
                 <span className="absolute inset-y-0 left-0 w-1.5 bg-primary" aria-hidden />
@@ -165,7 +169,7 @@ export function Blocks({ blocks, locale, L, lesson }: { blocks: Block[]; locale:
           case "formula":
             return (
               <div key={i} className="not-prose rounded-3xl bg-foreground p-5 text-background sm:p-6">
-                <p className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wide opacity-70">
+                <p className="flex items-center gap-1.5 text-xs font-bold tracking-wide opacity-70">
                   <Sigma className="size-4" /> {b.title}
                 </p>
                 <p className="mt-2 nd-scroll-thin overflow-x-auto whitespace-nowrap py-1 text-xl font-semibold sm:text-2xl"><M>{b.expr}</M></p>
@@ -211,7 +215,7 @@ export function Blocks({ blocks, locale, L, lesson }: { blocks: Block[]; locale:
               </figure>
             );
           case "tabs":
-            return <LessonTabs key={i} titles={b.tabs.map((x) => x.title)} panels={b.tabs.map((x) => md(x.md))} />;
+            return <LessonTabs key={i} titles={b.tabs.map((x) => x.title)} panels={b.tabs.map((x, k) => <Fragment key={k}>{md(x.md)}</Fragment>)} />;
           case "reveal":
             return <Reveal key={i} q={<M>{b.q}</M>} answer={md(b.a)} Q={Q} />;
           case "cards":
