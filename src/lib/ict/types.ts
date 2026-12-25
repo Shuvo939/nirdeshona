@@ -1,3 +1,5 @@
+import type { Question } from "./questions";
+
 /* The HSC ICT course model. Lessons are written in code (content/ch*.ts) so they are reviewed in PRs. */
 
 export type LabId = "number" | "arith" | "encoding" | "gates" | "circuit" | "boolean" | "network" | "subnet" | "transfer" | "web" | "sql" | "c" | "python" | "trace" | "flowchart" | "cipher" | "dbdesign";
@@ -16,8 +18,33 @@ export type Block =
   /** A table written as rows (first row = header). */
   | { t: "table"; rows: string[][]; caption?: string }
   /** The three levels of a concept: basic idea, detail, practical use. */
-  | { t: "levels"; basic: string; detail: string; practice: string };
+  | { t: "levels"; basic: string; detail: string; practice: string }
+  /** A term and what it means (the textbook definition). */
+  | { t: "def"; term: string; en?: string; md: string }
+  /** The points to remember, as a checklist card. */
+  | { t: "keys"; title?: string; items: string[] }
+  /** A formula or rule in a box, with what each part means. */
+  | { t: "formula"; title: string; expr: string; parts?: [string, string][]; md?: string }
+  /** A process as connected steps (left to right on computers, top to bottom on phones). */
+  | { t: "flow"; title?: string; steps: { title: string; md?: string }[] }
+  /** The same idea seen several ways, one tab each. */
+  | { t: "tabs"; tabs: { title: string; md: string }[] }
+  /** Think first: a question, the answer behind a button. */
+  | { t: "reveal"; q: string; a: string }
+  /** A grid of short concept cards. */
+  | { t: "cards"; title?: string; items: { title: string; md: string; tag?: string }[] }
+  /** A worked example: given, steps, answer. */
+  | { t: "example"; title: string; given: string; steps: string[]; answer: string }
+  /** Events in time order. */
+  | { t: "timeline"; title?: string; items: { when: string; what: string }[] }
+  /** A memory aid. */
+  | { t: "memory"; md: string }
+  /** One practice question inside the text (checked at once, not saved). */
+  | { t: "q"; q: Question }
+  /** A drawn diagram from the figure set (components/ict/figures). */
+  | { t: "figure"; fig: string; caption?: string; props?: Record<string, unknown> };
 
+/** A four-option MCQ (the first kind lessons had); any Question kind can be a check now. */
 export type Check = { q: string; options: [string, string, string, string]; a: 0 | 1 | 2 | 3; why: string };
 
 export type Lesson = {
@@ -33,7 +60,7 @@ export type Lesson = {
   blocks: Block[];
   mistakes?: string[];
   task?: { title: string; md: string; lab?: LabId };
-  checks: Check[];
+  checks: Question[];
   /** Outside the HSC textbook — extra knowledge, marked as such. */
   extra?: boolean;
 };

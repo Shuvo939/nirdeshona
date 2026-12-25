@@ -56,13 +56,15 @@ export function parseAnswer(text: string): string | null {
 }
 
 /** A lesson's own words as plain text, for grounding. */
-export function lessonText(blocks: { t: string; md?: string; basic?: string; detail?: string; practice?: string; rows?: string[][]; items?: { title: string; md: string }[] }[]): string {
-  return blocks
-    .map((b) => b.md ?? [b.basic, b.detail, b.practice].filter(Boolean).join(" ") ?? "")
-    .concat(blocks.flatMap((b) => (b.rows ?? []).map((r) => r.join(" | "))))
-    .concat(blocks.flatMap((b) => (b.items ?? []).map((i) => `${i.title}: ${i.md}`)))
-    .join("\n")
-    .replace(/[*#`|]/g, " ")
-    .replace(/\s+/g, " ")
-    .trim();
+export function lessonText(blocks: readonly unknown[]): string {
+  // Every string inside the blocks (text, definitions, steps, tables, question texts), in order.
+  const out: string[] = [];
+  const walk = (v: unknown, key = "") => {
+    if (typeof v === "string") {
+      if (!["t", "lab", "fig", "lang", "kind", "code"].includes(key)) out.push(v);
+    } else if (Array.isArray(v)) v.forEach((x) => walk(x, key));
+    else if (v && typeof v === "object") for (const [k, x] of Object.entries(v)) if (k !== "props") walk(x, k);
+  };
+  walk(blocks);
+  return out.join("\n").replace(/[*#`|]/g, " ").replace(/\s+/g, " ").trim();
 }

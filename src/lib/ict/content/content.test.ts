@@ -1,3 +1,4 @@
+import { questionProblems } from "../questions";
 import { describe, expect, it } from "vitest";
 
 import { CHALLENGES } from "../challenges";
@@ -12,9 +13,16 @@ describe("HSC ICT content", () => {
     for (const { lesson, key } of ALL_LESSONS) {
       expect(lesson.objectives.length, key).toBeGreaterThan(0);
       expect(lesson.checks.length, key).toBeGreaterThanOrEqual(2);
-      for (const c of lesson.checks) expect(c.options[c.a], `${key}: ${c.q}`).toBeTruthy();
+      for (const c of lesson.checks) expect(questionProblems(c), `${key}: ${c.q}`).toEqual([]);
       for (const p of lesson.prereq ?? []) expect(byKey(p), `${key} → ${p}`).not.toBeNull();
     }
+  });
+  it("merges every extra into an existing lesson and draws only known figures", async () => {
+    const { strayMore } = await import("./more");
+    const { RAW_CHAPTERS } = await import("./index");
+    expect(strayMore(RAW_CHAPTERS)).toEqual([]);
+    const { FIGURE_IDS } = await import("../../../components/ict/figures/ids");
+    for (const { lesson, key } of ALL_LESSONS) for (const b of lesson.blocks) if (b.t === "figure") expect(FIGURE_IDS, key).toContain(b.fig);
   });
   it("has runnable flowcharts and challenges with tests", () => {
     const f = FLOWS["sum-n"].run({ n: 3 });
