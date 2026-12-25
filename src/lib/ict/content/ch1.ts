@@ -1,5 +1,6 @@
 import type { Chapter } from "../types";
-import { ch1Cq, ictConcept, ictInLife, ictSociety } from "./ch1-lessons";
+import { cq1, short1 } from "./bank/ch1";
+import { ictConcept, ictEconomy, ictInLife, ictProduction, ictSociety } from "./ch1-lessons";
 
 export const ch1: Chapter = {
   n: 1,
@@ -84,6 +85,7 @@ export const ch1: Chapter = {
         { q: "রোবটের কোন অংশ চারপাশের অবস্থা বুঝতে সাহায্য করে?", options: ["অ্যাকচুয়েটর", "সেন্সর", "পাওয়ার সাপ্লাই", "ম্যানিপুলেটর"], a: 1, why: "সেন্সর আলো, শব্দ, দূরত্ব ইত্যাদি মাপে।" },
       ],
     },
+    ictProduction,
     {
       slug: "modern-tech",
       title: "ক্রায়োসার্জারি, বায়োমেট্রিক্স, বায়োইনফরমেটিক্স, জেনেটিক ইঞ্জিনিয়ারিং ও ন্যানোটেকনোলজি",
@@ -129,12 +131,8 @@ export const ch1: Chapter = {
       ],
     },
     ictSociety,
+    ictEconomy,
   ],
-  cq: [
-    {
-      stem: "রাশেদ সাহেব গ্রামে বসে মোবাইলে শহরের একজন বিশেষজ্ঞ ডাক্তারের পরামর্শ নিলেন। পরদিন তিনি একটি ই-মেইল পেলেন যেখানে ব্যাংকের নাম দিয়ে তার কার্ডের পিন চাওয়া হয়েছে।",
-      parts: ["বিশ্বগ্রাম কী?", "রোবটে সেন্সরের ভূমিকা ব্যাখ্যা করো।", "রাশেদ সাহেবের প্রথম ঘটনায় ব্যবহৃত প্রযুক্তি ব্যাখ্যা করো।", "দ্বিতীয় ঘটনাটি কোন ধরনের সাইবার অপরাধ? এ থেকে বাঁচার উপায় বিশ্লেষণ করো।"],
-    },
-    ...ch1Cq,
-  ],
+  cq: cq1,
+  short: short1,
 };

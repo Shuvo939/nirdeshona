@@ -65,6 +65,9 @@ export type Lesson = {
   extra?: boolean;
 };
 
+export type Cq = { stem: string; parts: [string, string, string, string]; answers?: [string, string, string, string] };
+export type ShortQ = { q: string; a: string; level: 1 | 2 };
+
 export type Chapter = {
   n: 1 | 2 | 3 | 4 | 5 | 6;
   slug: string;
@@ -75,8 +78,10 @@ export type Chapter = {
   objectives: string[];
   labs: LabId[];
   lessons: Lesson[];
-  /** Creative-question (CQ) practice: a stem and the four parts (ক–ঘ). */
-  cq?: { stem: string; parts: [string, string, string, string] }[];
+  /** Creative-question (CQ) practice: a stem, the four parts (ক–ঘ) and, ideally, a model answer for each. */
+  cq?: Cq[];
+  /** Short questions with answers: জ্ঞানমূলক (1 mark) and অনুধাবনমূলক (2 marks). */
+  short?: ShortQ[];
 };
 
 export type Challenge = {

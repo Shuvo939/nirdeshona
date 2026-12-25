@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { CqDeck, ShortQa } from "@/components/ict/question-bank";
 import { ArrowRight, BookOpen, ClipboardList, FlaskConical, Target, Timer } from "@/components/icons";
 import { notFound } from "next/navigation";
 
@@ -99,26 +100,8 @@ export default async function ChapterPage({ params }: PageProps<"/[lang]/ict/[ch
             </ol>
           </section>
 
-          {c.cq && c.cq.length > 0 && (
-            <section className="rounded-3xl bg-card p-5 shadow-soft">
-              <h2 className="font-bold">{L.cq}</h2>
-              <p className="mt-1 text-sm text-muted-foreground">{L.cqText}</p>
-              {c.cq.map((q, i) => (
-                <div key={i} className="mt-4 rounded-2xl bg-muted/50 p-4">
-                  <p className="text-[15px] leading-relaxed">
-                    <b>উদ্দীপক {formatNumber(i + 1, lang)}:</b> {q.stem}
-                  </p>
-                  <ol className="mt-2 flex flex-col gap-1 text-[15px]">
-                    {q.parts.map((p, k) => (
-                      <li key={k}>
-                        <span className="font-semibold">{L.cqParts[k]}</span> — {p}
-                      </li>
-                    ))}
-                  </ol>
-                </div>
-              ))}
-            </section>
-          )}
+          {c.cq && c.cq.length > 0 && <CqDeck items={c.cq} L={L} locale={lang} />}
+          {c.short && c.short.length > 0 && <ShortQa items={c.short} L={L} locale={lang} />}
 
           <section id="assessment">
             <h2 className="mb-1 px-1 text-lg font-bold">{L.assess}</h2>
