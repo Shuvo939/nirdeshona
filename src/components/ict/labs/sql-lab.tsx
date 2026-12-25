@@ -11,7 +11,7 @@ import { cn } from "@/lib/utils";
 import { CodeEditor } from "../code-editor";
 import { SqlSession, type SqlResult } from "../runner";
 import { askTutor } from "../tutor-panel";
-import { chip, LabFrame, useLabUse } from "./shared";
+import { chip, chipRow, LabFrame, useLabUse } from "./shared";
 
 /**
  * Database Lab: SQLite in the browser (its own worker, its own database, never Nirdeshona's).
@@ -58,8 +58,8 @@ export function SqlLab({ L, preset: p0 = "students", sql: s0, lesson, onResult, 
 
   return (
     <LabFrame>
-      <div className="flex flex-wrap items-center gap-1.5">
-        <span className="mr-1 text-xs font-semibold text-muted-foreground">{S.preset}:</span>
+      <p className="mb-1.5 text-xs font-semibold text-muted-foreground">{S.preset}</p>
+      <div className={chipRow}>
         {Object.entries(SQL_PRESETS).map(([k, v]) => (
           <button key={k} type="button" onClick={() => choose(k)} className={chip(k === preset)}>
             {v.label}

@@ -277,7 +277,7 @@ export function PostReactions({
           <span className="inline-flex items-center gap-1.5">
             {total > 0 && (
               <button type="button" onClick={() => setSheet(true)} aria-label={labels.whoReacted} title={labels.whoReacted} className="inline-flex items-center gap-1.5 hover:underline">
-                <ReactionStack kinds={top} size={18} /> {n(total)}
+                <ReactionStack kinds={top} size={22} /> {n(total)}
               </button>
             )}
           </span>
@@ -353,7 +353,7 @@ export function PostReactions({
             onContextMenu={(e) => e.preventDefault()}
             className={cn(btn, "w-full [-webkit-touch-callout:none]", mine ? REACTION_TEXT[mine] : "text-muted-foreground")}
           >
-            {mine ? <ReactionIcon type={mine} size={20} /> : <ThumbsUp className="size-5" strokeWidth={1.9} />}
+            {mine ? <ReactionIcon type={mine} size={24} /> : <ThumbsUp className="size-6" strokeWidth={1.9} />}
             <span>{mine ? labels.reactions[mine] : labels.reactions.like}</span>
           </button>
         </div>

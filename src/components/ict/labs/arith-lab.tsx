@@ -5,7 +5,7 @@ import { useState } from "react";
 import { binaryAdd, binarySubtract, complements } from "@/lib/ict/number";
 import { cn } from "@/lib/utils";
 
-import { chip, field, LabFrame, useLabUse } from "./shared";
+import { chip, chipRow, field, LabFrame, useLabUse } from "./shared";
 
 /** Binary addition with carries, 1's/2's complement and subtraction by 2's complement. */
 export function ArithLab() {
@@ -23,7 +23,7 @@ export function ArithLab() {
 
   return (
     <LabFrame>
-      <div className="mb-3 flex flex-wrap gap-1.5">
+      <div className={`mb-3 ${chipRow}`}>
         {(
           [
             ["add", "যোগ"],

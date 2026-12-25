@@ -6,7 +6,7 @@ import { useEffect, useMemo, useState } from "react";
 import { build, linksNeeded, reachablePairs, TOPOLOGIES, TOPOLOGY_INFO, type Topology } from "@/lib/ict/net";
 import { cn } from "@/lib/utils";
 
-import { chip, LabFrame, useLabUse } from "./shared";
+import { chip, chipRow, LabFrame, useLabUse } from "./shared";
 
 const W = 560;
 const H = 340;
@@ -112,7 +112,7 @@ export function NetworkLab({ topology: t0 = "star", n: n0 = 5 }: { topology?: To
 
   return (
     <LabFrame>
-      <div className="flex flex-wrap gap-1.5">
+      <div className={chipRow}>
         {TOPOLOGIES.map((k) => (
           <button key={k} type="button" onClick={() => reset({ t: k })} className={chip(k === t)}>
             {TOPOLOGY_INFO[k].bn.replace(" টপোলজি", "")}

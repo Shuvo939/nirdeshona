@@ -58,7 +58,7 @@ export function WishlistButton({ courseId, initial, loginHref, signedIn, labels 
         on ? "border-danger/30 bg-danger-soft text-danger" : "border-border bg-card",
       )}
     >
-      <Heart className={cn("size-4", on && "fill-current")} /> {on ? labels.saved : labels.add}
+      <Heart className={cn("size-5", on && "fill-current")} /> {on ? labels.saved : labels.add}
     </button>
   );
 }

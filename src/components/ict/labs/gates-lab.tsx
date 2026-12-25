@@ -4,7 +4,7 @@ import { useState } from "react";
 
 import { gate, GATE_INFO, GATES, type GateKind } from "@/lib/ict/logic";
 
-import { Bit, chip, LabFrame, TruthTable, useLabUse } from "./shared";
+import { Bit, chip, chipRow, LabFrame, TruthTable, useLabUse } from "./shared";
 import { GateShape } from "./gate-shape";
 
 /** One gate at a time: tap the inputs, watch the output and the truth table row light up. */
@@ -23,7 +23,7 @@ export function GatesLab({ gate: g0 = "AND" }: { gate?: GateKind }) {
   const row = live.reduce((m, b) => m * 2 + Number(b), 0);
   return (
     <LabFrame>
-      <div className="flex flex-wrap gap-1.5">
+      <div className={chipRow}>
         {GATES.map((k) => (
           <button key={k} type="button" onClick={() => (mark(), setG(k))} className={chip(k === g)}>
             {k}
