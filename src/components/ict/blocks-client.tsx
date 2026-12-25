@@ -1,6 +1,6 @@
 "use client";
 
-import { Eye, EyeOff, HelpCircle } from "lucide-react";
+import { ChevronLeft, ChevronRight, Eye, EyeOff, HelpCircle } from "lucide-react";
 import { useState, type ReactNode } from "react";
 
 import type { IctLabels } from "@/lib/i18n/ict";
@@ -52,6 +52,40 @@ export function InlineQuestion({ q, seed, Q }: { q: Question; seed: string; Q: I
   return (
     <div className="not-prose">
       <QuestionCard q={q} seed={seed} Q={Q} compact />
+    </div>
+  );
+}
+
+/** Several practice questions in a row inside the text: one at a time, previous / next. */
+export function InlineDeck({ qs, seed, Q }: { qs: Question[]; seed: string; Q: IctLabels["qs"] }) {
+  const [at, setAt] = useState(0);
+  const [res, setRes] = useState<(boolean | null)[]>(() => qs.map(() => null));
+  return (
+    <div className="not-prose rounded-3xl bg-card p-3 shadow-soft sm:p-4">
+      <div className="mb-2 flex items-center justify-between gap-2 px-1">
+        <p className="text-sm font-bold">{Q.thinkFirst}</p>
+        <div className="flex gap-1" aria-hidden>
+          {res.map((r, i) => (
+            <span key={i} className={cn("h-1.5 w-5 rounded-full", i === at ? "bg-foreground" : r === null ? "bg-muted" : r ? "bg-success" : "bg-danger")} />
+          ))}
+        </div>
+      </div>
+      {qs.map((q, i) => (
+        <div key={i} hidden={at !== i}>
+          <QuestionCard q={q} n={i + 1} seed={`${seed}:${i}`} Q={Q} compact onResult={(r) => setRes((x) => x.map((v, j) => (j === i ? r : v)))} />
+        </div>
+      ))}
+      <div className="mt-2 flex items-center justify-between">
+        <button type="button" onClick={() => setAt((x) => Math.max(0, x - 1))} disabled={at === 0} className="inline-flex h-9 items-center gap-1 rounded-full bg-muted px-3.5 text-sm font-semibold disabled:opacity-40">
+          <ChevronLeft className="size-4" /> {Q.prev}
+        </button>
+        <span className="text-xs font-semibold tabular-nums text-muted-foreground">
+          {at + 1}/{qs.length}
+        </span>
+        <button type="button" onClick={() => setAt((x) => Math.min(qs.length - 1, x + 1))} disabled={at === qs.length - 1} className="inline-flex h-9 items-center gap-1 rounded-full bg-muted px-3.5 text-sm font-semibold disabled:opacity-40">
+          {Q.next} <ChevronRight className="size-4" />
+        </button>
+      </div>
     </div>
   );
 }

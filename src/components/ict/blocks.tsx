@@ -6,7 +6,9 @@ import type { Locale } from "@/lib/i18n/config";
 import type { Block } from "@/lib/ict/types";
 import { cn } from "@/lib/utils";
 
-import { InlineQuestion, LessonTabs, Reveal } from "./blocks-client";
+import type { Question } from "@/lib/ict/questions";
+
+import { InlineDeck, InlineQuestion, LessonTabs, Reveal } from "./blocks-client";
 import { Figure } from "./figures";
 import { Lab, LessonCode } from "./lab";
 
@@ -21,9 +23,17 @@ export function Blocks({ blocks, locale, L, lesson }: { blocks: Block[]; locale:
   let codeN = 0;
   const Q = L.qs;
   const md = (text: string, cls = "") => <Markdown className={cn("prose-nd max-w-none text-[15px] [&>*:first-child]:mt-0 [&>*:last-child]:mb-0", cls)}>{text}</Markdown>;
+  // Practice questions that follow each other become one deck (previous / next).
+  const items: (Block | { t: "deck"; qs: Question[] })[] = [];
+  for (const b of blocks) {
+    const last = items[items.length - 1];
+    if (b.t === "q" && last && (last.t === "q" || last.t === "deck")) items[items.length - 1] = { t: "deck", qs: [...(last.t === "q" ? [last.q] : last.qs), b.q] };
+    else items.push(b);
+  }
   return (
     <div className="flex flex-col gap-5">
-      {blocks.map((b, i) => {
+      {items.map((b, i) => {
+        if (b.t === "deck") return <InlineDeck key={i} qs={b.qs} seed={`${lesson}:deck:${i}`} Q={Q} />;
         switch (b.t) {
           case "md":
             return <Markdown key={i} className="prose-nd max-w-none">{b.md}</Markdown>;

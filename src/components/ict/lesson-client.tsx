@@ -1,6 +1,6 @@
 "use client";
 
-import { CheckCircle2, Circle, LogIn, RotateCcw } from "lucide-react";
+import { CheckCircle2, ChevronLeft, ChevronRight, Circle, LogIn, RotateCcw } from "lucide-react";
 import { useEffect, useState } from "react";
 
 import Link from "@/components/ui/link";
@@ -20,6 +20,7 @@ export function KnowledgeCheck({ checks, lesson, L, locale }: { checks: Question
   const [results, setResults] = useState<(boolean | null)[]>(() => checks.map(() => null));
   const [sent, setSent] = useState(false);
   const [round, setRound] = useState(0);
+  const [at, setAt] = useState(0);
   const answered = results.filter((r) => r !== null).length;
   const score = results.filter((r) => r === true).length;
   const all = answered === checks.length;
@@ -64,13 +65,48 @@ export function KnowledgeCheck({ checks, lesson, L, locale }: { checks: Question
           {L.scoreN.replace("{s}", String(saved.best)).replace("{t}", String(saved.total))} · {saved.tries}×
         </p>
       )}
-      <ol className="mt-4 flex flex-col gap-3" key={round}>
+      {/* One question at a time, previous / next (all stay mounted, so answers are kept). */}
+      <div className="mt-4" key={round}>
+        <nav className="nd-scroll-thin -mx-1 mb-3 flex gap-1.5 overflow-x-auto px-1 pb-1" aria-label={L.check}>
+          {checks.map((_, i) => (
+            <button
+              key={i}
+              type="button"
+              onClick={() => setAt(i)}
+              aria-current={at === i ? "step" : undefined}
+              aria-label={`${i + 1}`}
+              className={cn(
+                "grid size-9 shrink-0 place-items-center rounded-full text-sm font-bold tabular-nums transition",
+                results[i] === true ? "bg-success text-white" : results[i] === false ? "bg-danger text-white" : "bg-muted",
+                at === i && "ring-2 ring-foreground ring-offset-2 ring-offset-card",
+              )}
+            >
+              {i + 1}
+            </button>
+          ))}
+        </nav>
         {checks.map((c, i) => (
-          <li key={i}>
+          <div key={i} hidden={at !== i}>
             <QuestionCard q={c} n={i + 1} seed={`${lesson ?? "x"}:${i}`} Q={Q} onResult={onResult(i)} />
-          </li>
+          </div>
         ))}
-      </ol>
+        <div className="mt-3 flex items-center justify-between gap-2">
+          <button type="button" onClick={() => setAt((x) => Math.max(0, x - 1))} disabled={at === 0} className="inline-flex h-10 items-center gap-1.5 rounded-full bg-muted px-4 text-sm font-semibold disabled:opacity-40">
+            <ChevronLeft className="size-4" /> {Q.prev}
+          </button>
+          <span className="text-sm font-semibold tabular-nums text-muted-foreground">
+            {at + 1}/{checks.length}
+          </span>
+          <button
+            type="button"
+            onClick={() => setAt((x) => Math.min(checks.length - 1, x + 1))}
+            disabled={at === checks.length - 1}
+            className={cn("inline-flex h-10 items-center gap-1.5 rounded-full px-4 text-sm font-semibold disabled:opacity-40", results[at] !== null ? "bg-foreground text-background" : "bg-muted")}
+          >
+            {Q.next} <ChevronRight className="size-4" />
+          </button>
+        </div>
+      </div>
       <div className="mt-5 flex flex-wrap items-center gap-2">
         {all && (
           <p className="mr-auto text-lg font-bold">
@@ -79,7 +115,7 @@ export function KnowledgeCheck({ checks, lesson, L, locale }: { checks: Question
           </p>
         )}
         {all && (
-          <button type="button" onClick={() => (setResults(checks.map(() => null)), setSent(false), setRound((r) => r + 1))} className="inline-flex h-10 items-center gap-1.5 rounded-full bg-muted px-4 text-sm font-semibold">
+          <button type="button" onClick={() => (setResults(checks.map(() => null)), setSent(false), setRound((r) => r + 1), setAt(0))} className="inline-flex h-10 items-center gap-1.5 rounded-full bg-muted px-4 text-sm font-semibold">
             <RotateCcw className="size-4" /> {L.retry}
           </button>
         )}
