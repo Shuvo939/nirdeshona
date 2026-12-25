@@ -95,7 +95,7 @@ export function TutorPanel({ locale, L, lesson: pageLesson }: { locale: string; 
     <>
       <Overlay open={open} onClose={() => setOpen(false)} side="right" title={T.title} closeLabel="×" className="max-sm:w-full max-sm:max-w-none" bodyClassName="flex flex-col">
         <div className="flex min-h-0 flex-1 flex-col">
-          <div ref={scroller} className="nd-scroll-thin min-h-0 flex-1 overflow-y-auto px-4">
+          <div ref={scroller} className="nd-scroll-thin min-h-0 flex-1 overflow-y-auto px-4 pt-4">
             {locked ? (
               <ProWall locale={locale as Locale} signedIn={!!user} compact />
             ) : !user ? (
@@ -183,7 +183,7 @@ export function TutorPanel({ locale, L, lesson: pageLesson }: { locale: string; 
                   </button>
                 </div>
               </div>
-              <p className="mt-2 text-[11px] leading-snug text-muted-foreground">
+              <p className="mt-2 text-center text-[11px] leading-snug text-muted-foreground">
                 {T.disclaimer}
                 {left !== null && ` · ${T.remaining.replace("{n}", String(left))}`}
               </p>

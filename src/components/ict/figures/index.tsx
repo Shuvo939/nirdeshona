@@ -4,6 +4,7 @@ import { CommThenNow, ELearning, EcommerceFlow, ExpertSystem, GvElements, IctCom
 import { BiometricTypes, CryoProbe, DigitalDivide, DnaProtein, HackerHats, MalwareTypes, RecombinantDna, SatelliteTypes, VrDevices } from "./ch1b";
 import { CultureExchange, DefenceNetwork, EOffice, EthicsRules, IctEconomy, IotArch, IotUses, MlLoop, NanoApproach, NewsFlow, ResearchNetwork, Streaming } from "./ch1c";
 import { AnalogDigital, BandwidthPipes, CastTypes, CoaxLayers, CommSystem, DataPacket, FiberModes, MediaTree, MicrowaveLinks, Piconet, SerialParallel, Spectrum, TwistedPairFig, WifiHotspot, WimaxTower } from "./ch2a";
+import { CloudUse, HubSwitch, HybridTopology, NetScale, NetShare, RouterPath } from "./ch2b";
 import { CellNetwork, CloudModels, NetDevices, P2pCs, Topologies } from "./net";
 import { OpticalFiber, SyncAsync, TransmissionModes, WirelessRange } from "./comms";
 import { CompileFlow, HtmlTree, TableRelation } from "./code";
@@ -103,6 +104,12 @@ export const FIGURES: Record<string, ComponentType<any>> = {
   "piconet": Piconet,
   "wifi-hotspot": WifiHotspot,
   "wimax-tower": WimaxTower,
+  "net-share": NetShare,
+  "net-scale": NetScale,
+  "hub-switch": HubSwitch,
+  "router-path": RouterPath,
+  "hybrid-topology": HybridTopology,
+  "cloud-use": CloudUse,
 };
 
 export { FIGURE_IDS } from "./ids";
