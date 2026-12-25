@@ -1,12 +1,12 @@
 "use client";
 
-import { ChevronLeft, ChevronRight, GraduationCap, LayoutGrid, ListTree } from "lucide-react";
+import { ChevronLeft, ChevronRight, GraduationCap, LayoutGrid } from "lucide-react";
 
 import { useEffect } from "react";
 
 import Link from "@/components/ui/link";
 
-import { CONTENTS_EVENT, MORE_EVENT } from "./course-shell-client";
+import { MORE_EVENT } from "./course-shell-client";
 import { useIctMe } from "./me";
 import { askTutor } from "./tutor-panel";
 
@@ -38,10 +38,7 @@ export function LessonBar({ lesson, prev, next, labels }: { lesson: string; prev
         className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-background/95 px-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] pt-2 backdrop-blur-md sm:hidden print:hidden"
         aria-label={`${labels.prev} / ${labels.next}`}
       >
-        <div className="grid grid-cols-5 items-center gap-1.5">
-          <button type="button" onClick={() => window.dispatchEvent(new Event(CONTENTS_EVENT))} aria-label={labels.contents} title={labels.contents} className={cell}>
-            <ListTree className="size-5" />
-          </button>
+        <div className="grid grid-cols-4 items-center gap-1.5">
           <Link href={prev} aria-label={labels.prev} title={labels.prev} className={cell}>
             <ChevronLeft className="size-6" />
           </Link>

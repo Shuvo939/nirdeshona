@@ -1,9 +1,10 @@
 "use client";
 
-import { Check, ChevronDown, ListTree, Lock, Search } from "lucide-react";
+import { Check, ChevronDown, Lock, Search } from "lucide-react";
 import { usePathname } from "next/navigation";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 
+import { ContentsIcon } from "@/components/ict/contents-icon";
 import { useIctMe } from "@/components/ict/me";
 import Link from "@/components/ui/link";
 import { Overlay } from "@/components/ui/sheet";
@@ -24,11 +25,11 @@ export function CourseProgress({ label }: { label: string }) {
   const done = me.done;
   const pct = total ? Math.round((done / total) * 100) : 0;
   return (
-    <span className="mt-0.5 flex items-center gap-2">
-      <span className="h-1 w-16 overflow-hidden rounded-full bg-muted sm:w-24">
+    <span className="flex shrink-0 items-center gap-1.5">
+      <span className="h-1.5 w-14 overflow-hidden rounded-full bg-muted sm:w-24">
         <span className="block h-full rounded-full bg-success transition-[width] duration-500" style={{ width: `${pct}%` }} />
       </span>
-      <span className="text-[11px] font-semibold tabular-nums text-muted-foreground">{label.replace("{p}", String(pct))}</span>
+      <span className="whitespace-nowrap text-[11px] font-semibold tabular-nums text-muted-foreground">{label.replace("{p}", String(pct))}</span>
     </span>
   );
 }
@@ -51,7 +52,7 @@ export function CourseNav({ items }: { items: NavItem[] }) {
 }
 
 /** Every chapter and lesson with done ticks and Pro locks, searchable; the current lesson is marked. */
-export function CourseContents({ outline, locale, labels: S, base, nav }: { outline: Outline; locale: Locale; labels: IctLabels["shell"]; base: string; nav: NavItem[] }) {
+export function CourseContents({ outline, locale, labels: S, base, nav, title }: { outline: Outline; locale: Locale; labels: IctLabels["shell"]; base: string; nav: NavItem[]; title: string }) {
   const [open, setOpen] = useState(false);
   // Other parts of the player (the phone's bottom bar) open the contents with this event.
   useEffect(() => {
@@ -71,10 +72,10 @@ export function CourseContents({ outline, locale, labels: S, base, nav }: { outl
     .filter((c) => !query || c.lessons.length > 0);
   return (
     <>
-      <button type="button" onClick={() => setOpen(true)} className="inline-flex h-10 items-center gap-1.5 rounded-full px-3 text-sm font-semibold hover:bg-muted" aria-haspopup="dialog">
-        <ListTree className="size-5" /> <span className="max-sm:hidden">{S.contents}</span>
+      <button type="button" onClick={() => setOpen(true)} className="grid size-10 shrink-0 place-items-center rounded-full hover:bg-muted" aria-haspopup="dialog" aria-label={S.contents} title={S.contents}>
+        <ContentsIcon className="size-[1.15rem]" />
       </button>
-      <Overlay open={open} onClose={() => setOpen(false)} side="right" title={S.contentsTitle} closeLabel={S.close} bodyClassName="flex flex-col">
+      <Overlay open={open} onClose={() => setOpen(false)} side="left" title={title} closeLabel={S.close} bodyClassName="flex flex-col">
         <div className="flex min-h-0 flex-1 flex-col">
           <div className="nd-scroll-thin flex gap-1.5 overflow-x-auto px-4 pb-3 pt-3 lg:hidden">
             {nav.map((i) => (
@@ -149,19 +150,13 @@ export function CourseContents({ outline, locale, labels: S, base, nav }: { outl
 const TOOL_ROOTS = ["lab", "code", "challenges", "tests"];
 
 /** Phones: the course's own bottom bar (home, labs, playground, challenges, tests); lessons show their own bar instead. */
-export function CourseTabBar({ items, icons, contents, more }: { items: NavItem[]; icons: ReactNode[]; contents: { label: string; icon: ReactNode }; more: { label: string; icon: ReactNode } }) {
+export function CourseTabBar({ items, icons, more }: { items: NavItem[]; icons: ReactNode[]; more: { label: string; icon: ReactNode } }) {
   const path = usePathname();
   const rest = path.replace(/^\/(bn|en)\/ict\/?/, "").split("/").filter(Boolean);
   if (rest.length === 2 && !TOOL_ROOTS.includes(rest[0])) return null;
   return (
     <nav className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-background/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-md sm:hidden print:hidden" aria-label="HSC ICT">
       <ul className="grid grid-cols-5">
-        <li>
-          <button type="button" onClick={() => window.dispatchEvent(new Event(CONTENTS_EVENT))} className="flex h-14 w-full flex-col items-center justify-center gap-0.5 text-[11px] font-semibold text-muted-foreground">
-            <span className="grid h-7 w-12 place-items-center rounded-full">{contents.icon}</span>
-            {contents.label}
-          </button>
-        </li>
         {[items[0]].map((i, k) => {
           const on = i.exact ? path === i.href : path.startsWith(i.href);
           return (
