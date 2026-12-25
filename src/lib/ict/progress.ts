@@ -35,7 +35,7 @@ export async function bumpActivity(userId: string, kind: ActivityKind, by = 1) {
 }
 
 /** Saves a lesson visit, completion or knowledge-check result. */
-export async function recordLesson(userId: string, key: string, input: { done?: boolean; score?: number; total?: number }) {
+export async function recordLesson(userId: string, key: string, input: { done?: boolean; score?: number; total?: number; answers?: unknown[] }) {
   const found = byKey(key);
   if (!found) return null;
   const chapter = `ch${found.chapter.n}`;
@@ -43,15 +43,25 @@ export async function recordLesson(userId: string, key: string, input: { done?: 
   const score = Math.max(0, Math.min(total, input.score ?? 0));
   const hasScore = input.score !== undefined && total > 0;
   const now = new Date();
+  const answers = hasScore && Array.isArray(input.answers) && input.answers.length <= 50 && JSON.stringify(input.answers).length <= 16_000 ? input.answers : null;
+  const entry = JSON.stringify([{ s: score, t: total, at: now.toISOString() }]);
   await db
     .insert(ictProgress)
-    .values({ userId, lesson: key, chapter, done: input.done ? now : null, bestScore: hasScore ? score : 0, lastScore: hasScore ? score : 0, total: hasScore ? total : 0, tries: hasScore ? 1 : 0, updatedAt: now })
+    .values({ userId, lesson: key, chapter, done: input.done ? now : null, bestScore: hasScore ? score : 0, lastScore: hasScore ? score : 0, total: hasScore ? total : 0, tries: hasScore ? 1 : 0, answers, history: hasScore ? [{ s: score, t: total, at: now.toISOString() }] : [], updatedAt: now })
     .onConflictDoUpdate({
       target: [ictProgress.userId, ictProgress.lesson],
       set: {
         done: input.done ? sql`coalesce(${ictProgress.done}, ${now.toISOString()}::timestamptz)` : ictProgress.done,
         ...(hasScore
-          ? { bestScore: sql`greatest(${ictProgress.bestScore}, ${score})`, lastScore: score, total, tries: sql`${ictProgress.tries} + 1` }
+          ? {
+              bestScore: sql`greatest(${ictProgress.bestScore}, ${score})`,
+              lastScore: score,
+              total,
+              tries: sql`${ictProgress.tries} + 1`,
+              answers: answers ? sql`${JSON.stringify(answers)}::jsonb` : sql`null`,
+              // Append this attempt, keep the latest 30.
+              history: sql`(select coalesce(jsonb_agg(e.v order by e.n), '[]'::jsonb) from (select v, n from jsonb_array_elements(${ictProgress.history} || ${entry}::jsonb) with ordinality as a(v, n) order by n desc limit 30) e)`,
+            }
           : {}),
         updatedAt: now,
       },
@@ -147,7 +157,7 @@ export async function ictSummary(userId: string) {
     db.select({ n: count() }).from(ictProjects).where(eq(ictProjects.userId, userId)),
   ]);
   const byLesson = new Map(rows.map((r) => [r.lesson, r]));
-  const lessons = Object.fromEntries(rows.map((r) => [r.lesson, { done: !!r.done, best: r.bestScore, last: r.lastScore, total: r.total, tries: r.tries }]));
+  const lessons = Object.fromEntries(rows.map((r) => [r.lesson, { done: !!r.done, best: r.bestScore, last: r.lastScore, total: r.total, tries: r.tries, answers: r.answers ?? null, history: r.history ?? [] }]));
 
   const chapters = CHAPTERS.map((c) => {
     const keys = c.lessons.map((l) => `ch${c.n}/${l.slug}`);

@@ -1,12 +1,13 @@
 "use client";
 
-import { ChevronLeft, ChevronRight, GraduationCap, LayoutGrid } from "lucide-react";
+import { ChevronLeft, ChevronRight, GraduationCap, LayoutGrid, MessageCircleQuestion } from "lucide-react";
 
 import { useEffect } from "react";
 
 import Link from "@/components/ui/link";
 
 import { MORE_EVENT } from "./course-shell-client";
+import { openLessonQa } from "./lesson-extras";
 import { useIctMe } from "./me";
 import { askTutor } from "./tutor-panel";
 
@@ -14,7 +15,7 @@ import { askTutor } from "./tutor-panel";
  * Previous / next for a lesson: plain buttons under the lesson on computers; on phones a bar fixed
  * at the bottom (previous · contents · tutor · next), always at hand while reading.
  */
-export function LessonBar({ lesson, prev, next, labels }: { lesson: string; prev: string; next: string; labels: { prev: string; next: string; tutor: string; contents: string; more: string } }) {
+export function LessonBar({ lesson, prev, next, labels }: { lesson: string; prev: string; next: string; labels: { prev: string; next: string; tutor: string; contents: string; more: string; qa: string } }) {
   const { me } = useIctMe();
   const enrolled = !!me?.enrolled;
   // The course page's "continue" opens the last lesson the learner looked at.
@@ -22,7 +23,7 @@ export function LessonBar({ lesson, prev, next, labels }: { lesson: string; prev
     if (!enrolled) return;
     void fetch("/api/ict/progress", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ seen: lesson }) }).catch(() => {});
   }, [enrolled, lesson]);
-  const cell = "grid size-11 shrink-0 place-items-center rounded-full bg-muted transition active:scale-95";
+  const cell = "grid size-10 shrink-0 place-items-center rounded-full bg-muted transition active:scale-95";
   const btn = "inline-flex h-11 items-center justify-center gap-1.5 rounded-full px-5 text-sm font-semibold transition active:scale-95";
   return (
     <>
@@ -35,13 +36,16 @@ export function LessonBar({ lesson, prev, next, labels }: { lesson: string; prev
         </Link>
       </nav>
       <nav
-        className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-background/95 px-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] pt-2 backdrop-blur-md sm:hidden print:hidden"
+        className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-background/95 px-1.5 pb-[max(0.5rem,env(safe-area-inset-bottom))] pt-2 backdrop-blur-md sm:hidden print:hidden"
         aria-label={`${labels.prev} / ${labels.next}`}
       >
-        <div className="flex items-center gap-1.5">
+        <div className="flex items-center gap-1">
           <Link href={prev} title={labels.prev} className="inline-flex h-11 min-w-0 flex-1 items-center justify-center gap-0.5 rounded-full bg-muted px-1.5 text-[13px] font-semibold transition active:scale-95">
             <ChevronLeft className="size-4 shrink-0" /> <span className="truncate">{labels.prev}</span>
           </Link>
+          <button type="button" onClick={openLessonQa} aria-label={labels.qa} title={labels.qa} className={cell}>
+            <MessageCircleQuestion className="size-5" />
+          </button>
           <button type="button" onClick={() => askTutor({ lesson })} aria-label={labels.tutor} title={labels.tutor} className={cell}>
             <GraduationCap className="size-5" />
           </button>
