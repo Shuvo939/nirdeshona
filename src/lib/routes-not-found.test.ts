@@ -15,7 +15,7 @@ const GROUPS = ["(site)", "(social)", "(help)", "(learn)"];
 /** Private pages (signed-in only, noindex) and ISR pages, where a skeleton is fine. */
 const ALLOWED = [
   "(learn)/courses/[slug]/learn/",
-  "(site)/courses/[slug]/progress",
+  "(learn)/courses/[slug]/progress",
   "(site)/exams/attempt/",
   "(dash)/dashboard/studio/writing/[id]",
   "(site)/[section]",

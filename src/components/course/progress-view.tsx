@@ -1,40 +1,35 @@
-import type { Metadata } from "next";
 import { Award, BookOpen, CheckCircle2, Circle, ClipboardCheck, Clock, NotebookPen, Repeat } from "lucide-react";
 import Link from "@/components/ui/link";
-import { notFound, redirect } from "next/navigation";
 
 import { KIND_ICON, minutesLabel } from "@/components/course/course-card";
 import { PageHero } from "@/components/ui/page-hero";
 import { PrintButton } from "@/components/ui/print-button";
-import { requireUser } from "@/lib/auth/session";
-import { getCourse, getCurriculum, getEnrollment, learnerStats, myCourses } from "@/lib/courses";
-import { formatDate, formatNumber, isLocale, type Locale } from "@/lib/i18n/config";
+import { builtinLessonPath } from "@/lib/courses/builtin";
+import { getCurriculum, learnerStats, myCourses } from "@/lib/courses";
+import type { courses, enrollments } from "@/lib/db/schema";
+import { formatDate, formatNumber, type Locale } from "@/lib/i18n/config";
+
+type Course = typeof courses.$inferSelect;
+type Enrollment = typeof enrollments.$inferSelect;
 import { getDict } from "@/lib/i18n/dict";
 import { cn, href } from "@/lib/utils";
 
-export const metadata: Metadata = { robots: { index: false } };
-
-/** A learner's own numbers in one course, printable as a course summary (PDF via the print dialog). */
-export default async function CourseProgressPage({ params }: PageProps<"/[lang]/courses/[slug]/progress">) {
-  const { lang, slug } = await params;
-  if (!isLocale(lang)) notFound();
-  const locale: Locale = lang;
-  const self = href(locale, `/courses/${slug}/progress`);
-  const user = await requireUser(locale, self);
-  const row = await getCourse(decodeURIComponent(slug)).catch(() => null);
-  if (!row) notFound();
-  const { course } = row;
-  const enrollment = await getEnrollment(user.id, course.id);
-  if (!enrollment) redirect(href(locale, `/courses/${course.slug}`));
-
+/**
+ * A learner's own numbers in one course, printable as a course summary (PDF via the print dialog).
+ * Shown inside the course's own player: /courses/<slug>/progress, or /ict/progress for HSC ICT.
+ */
+export async function ProgressView({ locale, userId, course, enrollment, crumbs }: { locale: Locale; userId: string; course: Course; enrollment: Enrollment; crumbs?: { label: string; href?: string }[] }) {
   const t = getDict(locale);
   const curriculum = await getCurriculum(course.id);
-  const [s, mine] = await Promise.all([learnerStats(user.id, course.id, curriculum), myCourses(user.id)]);
+  const [s, mine] = await Promise.all([learnerStats(userId, course.id, curriculum), myCourses(userId)]);
   const serial = mine.find((c) => c.id === course.id)?.serial ?? null;
   const pct = s.total ? Math.round((s.done.size / s.total) * 100) : 0;
   const quizLessons = curriculum.flatMap((m) => m.lessons).filter((l) => l.kind === "quiz" && l.examId);
   const quizzesPassed = quizLessons.filter((l) => (s.scores.get(l.examId!) ?? -1) >= course.passPercent).length;
-  const learn = (id: string) => href(locale, `/courses/${course.slug}/learn/${id}`);
+  const learn = (id: string) => {
+    const l = curriculum.flatMap((m) => m.lessons).find((x) => x.id === id);
+    return href(locale, builtinLessonPath(course.builtin, l?.builtinKey) ?? `/courses/${course.slug}/learn/${id}`);
+  };
   const n = (x: number) => formatNumber(x, locale);
 
   const cards = [
@@ -50,12 +45,14 @@ export default async function CourseProgressPage({ params }: PageProps<"/[lang]/
       <PageHero
         title={t.courses.statsTitle}
         text={course.title}
-        crumbs={[
-          { label: t.nav.home, href: href(locale, "/") },
-          { label: t.courses.title, href: href(locale, "/courses") },
-          { label: course.title, href: href(locale, `/courses/${course.slug}`) },
-          { label: t.courses.myProgress },
-        ]}
+        crumbs={
+          crumbs ?? [
+            { label: t.nav.home, href: href(locale, "/") },
+            { label: t.courses.title, href: href(locale, "/courses") },
+            { label: course.title, href: href(locale, `/courses/${course.slug}`) },
+            { label: t.courses.myProgress },
+          ]
+        }
       />
       <div className="mx-auto flex max-w-5xl flex-col gap-6 px-4">
         <section className="flex flex-col gap-5 rounded-3xl border border-border bg-card p-5 shadow-soft sm:flex-row sm:items-center sm:p-6">

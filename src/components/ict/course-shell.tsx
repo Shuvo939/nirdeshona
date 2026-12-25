@@ -42,7 +42,7 @@ export async function IctCourseHeader({ locale }: { locale: Locale }) {
     { href: home, label: S.home, icon: <HomeIcon className={i} />, exact: true },
     { href: "code", label: S.code, icon: <CodeIcon className={i} /> },
     { event: "tutor", label: L.tutor, icon: <TutorIcon className={i} /> },
-    { href: href(locale, "/courses/{course}/progress"), label: S.progressPage, icon: <ProgressIcon className={i} /> },
+    { href: "progress", label: S.progressPage, icon: <ProgressIcon className={i} /> },
     { event: "notes", href: href(locale, "/dashboard/notes?course={courseId}"), label: S.courseNotes, icon: <NotesIcon className={i} /> },
     { href: href(locale, "/certificates/{serial}"), label: S.certificateGet, icon: <CertificateIcon className={i} />, need: "serial" },
     { href: href(locale, "/courses/{course}#reviews"), label: S.reviews, icon: <ReviewIcon className={i} /> },
