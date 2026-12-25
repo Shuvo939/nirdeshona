@@ -16,6 +16,7 @@ describe("course maths", () => {
     expect(mathMd("n(n−1)/2")).toBe("$n(n - 1) / 2$");
     expect(mathMd("**0 − 1** করতে")).toBe("**$0 - 1$** করতে");
     expect(mathMd("→ 0; 0 − 1 → ধার")).toBe("→ 0; $0 - 1$ → ধার");
+    expect(mathMd("| সমশক্তি | A + 0 = A, A + 1 = 1 | A · 1 = A |")).toBe("| সমশক্তি | $A + 0 = A$, $A + 1 = 1$ | $A \\cdot 1 = A$ |");
     expect(mathMd("√n পর্যন্ত")).toBe("$\\sqrt{n}$ পর্যন্ত");
   });
   it("leaves words, code, ranges and characters alone", () => {

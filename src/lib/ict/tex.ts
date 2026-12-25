@@ -164,9 +164,12 @@ export function mathParts(text: string): MathPart[] {
     const prev = text[i - 1] ?? "";
     if (!/[A-Za-z0-9০-৯_.#&@%"/$\\-]/.test(prev) && /[\d০-৯A-Za-zπ(√.−+-]/.test(text[i])) {
       const h = expr(text, i);
-      if (h && clean(text, h.end) && isMaths(text, i, h)) {
-        say();
-        out.push({ tex: upright(h.tex), plain: text.slice(i, h.end) });
+      if (h && clean(text, h.end)) {
+        const plain = text.slice(i, h.end);
+        if (isMaths(text, i, h)) {
+          say();
+          out.push({ tex: upright(h.tex), plain });
+        } else buf += plain; // the whole stretch, so half of it isn't typeset later
         i = h.end;
         continue;
       }
@@ -189,7 +192,7 @@ function isMaths(s: string, start: number, h: Hit): boolean {
   const before = s.slice(0, start).replace(/(\*\*|;)?\s*$/, "").slice(-1);
   const after = s.slice(h.end).replace(/^\s*(\*\*)?/, "").slice(0, 1);
   const around = before + after;
-  return !/[;{}<>*%"&|\\]/.test(around) && !/\b(int|char|float|double|for|if|while|printf)\b/.test(s);
+  return !/[;{}<>*%"&\\]/.test(around) && !/\b(int|char|float|double|for|if|while|printf)\b/.test(s);
 }
 
 /** A hex digit's value (A = 10) or a character's code (a = 97) names a symbol, not a variable: upright. */
