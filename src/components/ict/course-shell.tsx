@@ -1,4 +1,4 @@
-import { ArrowLeft, Award, BarChart3, ClipboardCheck, Code2, FlaskConical, GraduationCap, House, Info, LayoutGrid, LifeBuoy, NotebookPen, Star, Trophy } from "lucide-react";
+import { ArrowLeft, Award, BarChart3, ClipboardCheck, Code2, FlaskConical, GraduationCap, House, Info, LayoutGrid, NotebookPen, Star, Trophy } from "lucide-react";
 
 import { AppMark } from "@/components/layout/brand";
 import { HeaderAccount } from "@/components/layout/header-account";
@@ -11,7 +11,6 @@ import { getDict } from "@/lib/i18n/dict";
 import { href } from "@/lib/utils";
 
 import { CourseContents, CourseMore, CourseNav, CourseProgress, CourseTabBar, MoreButton, QaHeaderButton, type MoreItem, type Outline } from "./course-shell-client";
-import { ContentsIcon } from "./contents-icon";
 import { TutorButton } from "./tutor-panel";
 
 /** The chapters and lessons, slim (titles and keys only), for the contents drawer. */
@@ -39,19 +38,16 @@ export async function IctCourseHeader({ locale }: { locale: Locale }) {
   ];
   const i = "size-5";
   const more: MoreItem[] = [
-    { event: "contents", label: S.contents, icon: <ContentsIcon className="size-[1.1rem]" /> },
-    { href: home, label: S.home, icon: <House className={i} /> },
-    { href: "lab", label: S.labs, icon: <FlaskConical className={i} /> },
+    { href: home, label: S.home, icon: <House className={i} />, exact: true },
     { href: "code", label: S.code, icon: <Code2 className={i} /> },
     { href: "challenges", label: S.challenges, icon: <Trophy className={i} /> },
     { href: "tests", label: S.tests, icon: <ClipboardCheck className={i} /> },
     { event: "tutor", label: L.tutor, icon: <GraduationCap className={i} /> },
     { href: href(locale, "/courses/{course}/progress"), label: S.progressPage, icon: <BarChart3 className={i} /> },
-    { href: href(locale, "/dashboard/notes?course={courseId}"), label: S.allNotes, icon: <NotebookPen className={i} /> },
+    { event: "notes", href: href(locale, "/dashboard/notes?course={courseId}"), label: S.courseNotes, icon: <NotebookPen className={i} /> },
     { href: href(locale, "/certificates/{serial}"), label: S.certificateGet, icon: <Award className={i} />, need: "serial" },
     { href: href(locale, "/courses/{course}#reviews"), label: S.reviews, icon: <Star className={i} /> },
     { href: href(locale, `/courses/${ICT_COURSE_SLUG}`), label: S.courseInfo, icon: <Info className={i} /> },
-    { href: href(locale, "/help"), label: S.help, icon: <LifeBuoy className={i} /> },
   ];
   return (
     <>

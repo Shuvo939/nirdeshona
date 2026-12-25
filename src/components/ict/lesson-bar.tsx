@@ -43,7 +43,7 @@ export function LessonBar({ lesson, prev, next, labels }: { lesson: string; prev
           <Link href={prev} title={labels.prev} className="inline-flex h-11 min-w-0 flex-1 items-center justify-center gap-0.5 rounded-full bg-muted px-1.5 text-[13px] font-semibold transition active:scale-95">
             <ChevronLeft className="size-4 shrink-0" /> <span className="truncate">{labels.prev}</span>
           </Link>
-          <button type="button" onClick={openLessonQa} aria-label={labels.qa} title={labels.qa} className={cell}>
+          <button type="button" onClick={() => openLessonQa()} aria-label={labels.qa} title={labels.qa} className={cell}>
             <MessageCircleQuestion className="size-5" />
           </button>
           <button type="button" onClick={() => askTutor({ lesson })} aria-label={labels.tutor} title={labels.tutor} className={cell}>

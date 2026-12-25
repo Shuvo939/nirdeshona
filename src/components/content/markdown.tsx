@@ -3,6 +3,7 @@ import ReactMarkdown, { defaultUrlTransform, type Components } from "react-markd
 import remarkGfm from "remark-gfm";
 import remarkMath from "remark-math";
 
+import { CodeBlock } from "@/components/content/code-block";
 import { MathTex } from "@/components/content/math";
 import { GapBank, GapSlot } from "@/components/exam/gaps";
 import { QuizBlock, type QuizLabels } from "@/components/exam/quiz-block";
@@ -43,6 +44,13 @@ export type EmbedContext = {
  * `$$…$$` (and `$…$` with `math`, as in questions, where a dollar sign is rarely money) are maths (typeset in the browser, components/content/math.tsx); `[[1]]` is an answer gap
  * (components/exam/gaps.tsx), printed as "(a) ______" outside an exam.
  */
+/** ```c run, ```python run and ```c-run fences can be run by readers; others just get a header and Copy. */
+export function codeFence(className: string | undefined, meta: string | null | undefined): { lang?: string; run: boolean } {
+  const raw = className?.match(/language-([\w+-]+)/)?.[1]?.toLowerCase();
+  const dashed = raw?.endsWith("-run");
+  return { lang: dashed ? raw!.slice(0, -4) : raw, run: !!dashed || /(^|\s)run(\s|$)/.test(meta ?? "") };
+}
+
 export function Markdown({ children, className, embeds, math = false }: { children: string; className?: string; embeds?: EmbedContext; math?: boolean }) {
   const slug = slugger();
   const heading =
@@ -68,7 +76,11 @@ export function Markdown({ children, className, embeds, math = false }: { childr
     },
     pre: ({ children: c }) => {
       // Display maths arrives as <pre><code class="math-display">: no code box around it.
-      if (isValidElement<{ className?: string }>(c) && c.props.className?.includes("math-display")) return <>{c}</>;
+      if (isValidElement<{ className?: string; node?: { data?: { meta?: string | null } } }>(c)) {
+        if (c.props.className?.includes("math-display")) return <>{c}</>;
+        const fence = codeFence(c.props.className, c.props.node?.data?.meta);
+        return <CodeBlock lang={fence.lang} run={fence.run} code={textOf(c).replace(/\n$/, "")} />;
+      }
       return <pre>{c}</pre>;
     },
     // Full-width table inside a scroll box: wide tables scroll sideways on phones, narrow ones fill the column.

@@ -22,6 +22,11 @@ export function CodeEditor({
   label,
   onRun,
   className,
+  fontSize = 14,
+  wrap = true,
+  dark = false,
+  onCursor,
+  keys = true,
 }: {
   value: string;
   onChange?: (v: string) => void;
@@ -33,21 +38,34 @@ export function CodeEditor({
   /** Ctrl/⌘ + Enter. */
   onRun?: () => void;
   className?: string;
+  fontSize?: number;
+  /** Wrap long lines (else scroll sideways). */
+  wrap?: boolean;
+  /** An IDE-style dark editor whatever the site theme. */
+  dark?: boolean;
+  /** Line and column of the cursor, and the line count, as they change. */
+  onCursor?: (pos: { line: number; col: number; lines: number; selected: number }) => void;
+  /** The phone's symbol-key row. */
+  keys?: boolean;
 }) {
   const host = useRef<HTMLDivElement>(null);
   const view = useRef<import("@codemirror/view").EditorView | null>(null);
   const change = useRef(onChange);
   const run = useRef(onRun);
+  const cursor = useRef(onCursor);
   const [ready, setReady] = useState(false);
+  // Font size, wrapping and the dark look change without rebuilding the editor.
+  const look = useRef<{ comp: import("@codemirror/state").Compartment; wrapComp: import("@codemirror/state").Compartment; make: (size: number, dark: boolean) => import("@codemirror/state").Extension; wrapExt: import("@codemirror/state").Extension } | null>(null);
   useEffect(() => {
     change.current = onChange;
     run.current = onRun;
+    cursor.current = onCursor;
   });
 
   useEffect(() => {
     let dead = false;
     (async () => {
-      const [{ EditorView, keymap, lineNumbers, highlightActiveLine, highlightActiveLineGutter, drawSelection, placeholder }, { EditorState }, cmds, lang_, search, auto, langMod] = await Promise.all([
+      const [{ EditorView, keymap, lineNumbers, highlightActiveLine, highlightActiveLineGutter, drawSelection, placeholder }, { EditorState, Compartment }, cmds, lang_, search, auto, langMod] = await Promise.all([
         import("@codemirror/view"),
         import("@codemirror/state"),
         import("@codemirror/commands"),
@@ -57,18 +75,42 @@ export function CodeEditor({
         loadLang(lang),
       ]);
       if (dead || !host.current) return;
-      const theme = EditorView.theme({
-        "&": { fontSize: "14px", backgroundColor: "var(--card)", color: "var(--foreground)", minHeight: `${minHeight}px`, ...(maxHeight ? { maxHeight: `${maxHeight}px` } : {}) },
-        ".cm-scroller": { fontFamily: "ui-monospace, SFMono-Regular, Menlo, Consolas, 'Hind Siliguri', monospace", lineHeight: "1.6" },
-        ".cm-content": { caretColor: "var(--foreground)", padding: "10px 0" },
-        ".cm-gutters": { backgroundColor: "var(--muted)", color: "var(--muted-foreground)", border: "none" },
-        ".cm-activeLine": { backgroundColor: "color-mix(in srgb, var(--foreground) 5%, transparent)" },
-        ".cm-activeLineGutter": { backgroundColor: "color-mix(in srgb, var(--foreground) 8%, transparent)" },
-        "&.cm-focused": { outline: "none" },
-        ".cm-selectionBackground, &.cm-focused .cm-selectionBackground": { backgroundColor: "color-mix(in srgb, #3b82f6 28%, transparent) !important" },
-        ".cm-tooltip": { backgroundColor: "var(--card)", border: "1px solid var(--border)", borderRadius: "12px" },
-        ".cm-panels": { backgroundColor: "var(--muted)", color: "var(--foreground)" },
-      });
+      const { tags: t } = await import("@lezer/highlight");
+      // A dark highlight in the colours of common IDE themes (the default one is made for light backgrounds).
+      const darkStyle = lang_.HighlightStyle.define([
+        { tag: [t.keyword, t.controlKeyword, t.moduleKeyword, t.operatorKeyword], color: "#c792ea" },
+        { tag: [t.typeName, t.standard(t.typeName)], color: "#ffcb6b" },
+        { tag: [t.string, t.special(t.string)], color: "#c3e88d" },
+        { tag: [t.number, t.bool, t.null], color: "#f78c6c" },
+        { tag: [t.comment, t.lineComment, t.blockComment], color: "#6b7280", fontStyle: "italic" },
+        { tag: [t.function(t.variableName), t.function(t.propertyName)], color: "#82aaff" },
+        { tag: [t.tagName], color: "#f07178" },
+        { tag: [t.attributeName], color: "#ffcb6b" },
+        { tag: [t.processingInstruction, t.meta], color: "#89ddff" },
+        { tag: [t.operator, t.punctuation], color: "#89ddff" },
+        { tag: [t.variableName, t.propertyName], color: "#eeffff" },
+      ]);
+      const make = (size: number, isDark: boolean) => [
+        isDark ? lang_.syntaxHighlighting(darkStyle) : lang_.syntaxHighlighting(lang_.defaultHighlightStyle, { fallback: true }),
+        EditorView.theme(
+          {
+            "&": { fontSize: `${size}px`, backgroundColor: isDark ? "#0f1115" : "var(--card)", color: isDark ? "#e6e6e6" : "var(--foreground)", minHeight: `${minHeight}px`, ...(maxHeight ? { maxHeight: `${maxHeight}px` } : {}) },
+            ".cm-scroller": { fontFamily: "ui-monospace, SFMono-Regular, Menlo, Consolas, 'Roboto Mono', 'Noto Sans Mono', 'DejaVu Sans Mono', monospace, 'Hind Siliguri'", lineHeight: "1.6" },
+            ".cm-content": { caretColor: isDark ? "#fff" : "var(--foreground)", padding: "10px 0" },
+            ".cm-gutters": { backgroundColor: isDark ? "#14171c" : "var(--muted)", color: isDark ? "#6b7280" : "var(--muted-foreground)", border: "none" },
+            ".cm-activeLine": { backgroundColor: isDark ? "rgb(255 255 255 / 0.04)" : "color-mix(in srgb, var(--foreground) 5%, transparent)" },
+            ".cm-activeLineGutter": { backgroundColor: isDark ? "rgb(255 255 255 / 0.07)" : "color-mix(in srgb, var(--foreground) 8%, transparent)" },
+            "&.cm-focused": { outline: "none" },
+            ".cm-selectionBackground, &.cm-focused .cm-selectionBackground": { backgroundColor: "color-mix(in srgb, #3b82f6 28%, transparent) !important" },
+            ".cm-tooltip": { backgroundColor: isDark ? "#1b1f26" : "var(--card)", color: isDark ? "#e6e6e6" : "inherit", border: "1px solid var(--border)", borderRadius: "12px" },
+            ".cm-panels": { backgroundColor: isDark ? "#14171c" : "var(--muted)", color: isDark ? "#e6e6e6" : "var(--foreground)" },
+          },
+          { dark: isDark },
+        ),
+      ];
+      const comp = new Compartment();
+      const wrapComp = new Compartment();
+      look.current = { comp, wrapComp, make, wrapExt: EditorView.lineWrapping };
       const state = EditorState.create({
         doc: value,
         extensions: [
@@ -80,7 +122,6 @@ export function CodeEditor({
           lang_.indentOnInput(),
           lang_.bracketMatching(),
           lang_.foldGutter(),
-          lang_.syntaxHighlighting(lang_.defaultHighlightStyle, { fallback: true }),
           auto.closeBrackets(),
           auto.autocompletion(),
           search.highlightSelectionMatches(),
@@ -94,13 +135,18 @@ export function CodeEditor({
             cmds.indentWithTab,
           ]),
           langMod,
-          theme,
-          EditorView.lineWrapping,
+          comp.of(make(fontSize, dark)),
+          wrapComp.of(wrap ? EditorView.lineWrapping : []),
           EditorState.readOnly.of(!!readOnly),
           EditorView.contentAttributes.of({ "aria-label": label, spellcheck: "false", autocapitalize: "off", autocorrect: "off" }),
           placeholder("…"),
           EditorView.updateListener.of((u) => {
             if (u.docChanged) change.current?.(u.state.doc.toString());
+            if ((u.docChanged || u.selectionSet) && cursor.current) {
+              const sel = u.state.selection.main;
+              const line = u.state.doc.lineAt(sel.head);
+              cursor.current({ line: line.number, col: sel.head - line.from + 1, lines: u.state.doc.lines, selected: sel.to - sel.from });
+            }
           }),
         ],
       });
@@ -115,6 +161,12 @@ export function CodeEditor({
     // The editor is created once per language; value changes from outside are applied below.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [lang, readOnly]);
+
+  useEffect(() => {
+    const v = view.current;
+    const l = look.current;
+    if (v && l) v.dispatch({ effects: [l.comp.reconfigure(l.make(fontSize, dark)), l.wrapComp.reconfigure(wrap ? l.wrapExt : [])] });
+  }, [fontSize, dark, wrap, ready]);
 
   // Outside changes (reset, template, file switch) replace the document.
   useEffect(() => {
@@ -131,11 +183,11 @@ export function CodeEditor({
   };
 
   return (
-    <div className={cn("overflow-hidden rounded-2xl border border-border bg-card", className)}>
-      {!readOnly && (
-        <div className="nd-scroll-thin flex gap-1 overflow-x-auto border-b border-border bg-muted/60 px-2 py-1.5 md:hidden" aria-label="Symbols">
+    <div className={cn("overflow-hidden rounded-2xl border border-border", dark ? "bg-ide" : "bg-card", className)}>
+      {!readOnly && keys && (
+        <div className={cn("nd-scroll-thin flex gap-1 overflow-x-auto border-b px-2 py-1.5 md:hidden", dark ? "border-white/10 bg-ide-bar" : "border-border bg-muted/60")} aria-label="Symbols">
           {(KEYS[lang] ?? KEYS.c ?? []).map((k) => (
-            <button key={k} type="button" onMouseDown={(e) => e.preventDefault()} onClick={() => insert(k === "⇥" ? "    " : k)} className="h-8 min-w-8 shrink-0 rounded-lg bg-card px-2 font-mono text-sm shadow-soft active:scale-95">
+            <button key={k} type="button" onMouseDown={(e) => e.preventDefault()} onClick={() => insert(k === "⇥" ? "    " : k)} className={cn("h-8 min-w-8 shrink-0 rounded-lg px-2 font-mono text-sm active:scale-95", dark ? "bg-white/10 text-white/85" : "bg-card shadow-soft")}>
               {k}
             </button>
           ))}
