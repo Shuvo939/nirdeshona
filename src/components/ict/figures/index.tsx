@@ -5,6 +5,7 @@ import { BiometricTypes, CryoProbe, DigitalDivide, DnaProtein, HackerHats, Malwa
 import { CultureExchange, DefenceNetwork, EOffice, EthicsRules, IctEconomy, IotArch, IotUses, MlLoop, NanoApproach, NewsFlow, ResearchNetwork, Streaming } from "./ch1c";
 import { AnalogDigital, BandwidthPipes, CastTypes, CoaxLayers, CommSystem, DataPacket, FiberModes, MediaTree, MicrowaveLinks, Piconet, SerialParallel, Spectrum, TwistedPairFig, WifiHotspot, WimaxTower } from "./ch2a";
 import { CloudUse, HubSwitch, HybridTopology, NetScale, NetShare, RouterPath } from "./ch2b";
+import { BaseCounter, BcdBinary, BinarySwitch, BitGroups, ComplementSteps, FractionLadder, NumberHistory, SignedWheel, SignMagnitude } from "./ch3a";
 import { CellNetwork, CloudModels, NetDevices, P2pCs, Topologies } from "./net";
 import { OpticalFiber, SyncAsync, TransmissionModes, WirelessRange } from "./comms";
 import { CompileFlow, HtmlTree, TableRelation } from "./code";
@@ -110,6 +111,15 @@ export const FIGURES: Record<string, ComponentType<any>> = {
   "router-path": RouterPath,
   "hybrid-topology": HybridTopology,
   "cloud-use": CloudUse,
+  "number-history": NumberHistory,
+  "binary-switch": BinarySwitch,
+  "base-counter": BaseCounter,
+  "fraction-ladder": FractionLadder,
+  "bit-groups": BitGroups,
+  "sign-magnitude": SignMagnitude,
+  "complement-steps": ComplementSteps,
+  "signed-wheel": SignedWheel,
+  "bcd-binary": BcdBinary,
 };
 
 export { FIGURE_IDS } from "./ids";
