@@ -3,6 +3,7 @@ import type { ComponentType } from "react";
 import { CommThenNow, ELearning, EcommerceFlow, ExpertSystem, GvElements, IctComponents, OutsourceFreelance, RobotParts, SmartHome } from "./ch1a";
 import { BiometricTypes, CryoProbe, DigitalDivide, DnaProtein, HackerHats, MalwareTypes, RecombinantDna, SatelliteTypes, VrDevices } from "./ch1b";
 import { CultureExchange, DefenceNetwork, EOffice, EthicsRules, IctEconomy, IotArch, IotUses, MlLoop, NanoApproach, NewsFlow, ResearchNetwork, Streaming } from "./ch1c";
+import { AnalogDigital, BandwidthPipes, CastTypes, CoaxLayers, CommSystem, DataPacket, FiberModes, MediaTree, MicrowaveLinks, Piconet, SerialParallel, Spectrum, TwistedPairFig, WifiHotspot, WimaxTower } from "./ch2a";
 import { CellNetwork, CloudModels, NetDevices, P2pCs, Topologies } from "./net";
 import { OpticalFiber, SyncAsync, TransmissionModes, WirelessRange } from "./comms";
 import { CompileFlow, HtmlTree, TableRelation } from "./code";
@@ -87,6 +88,21 @@ export const FIGURES: Record<string, ComponentType<any>> = {
   "ml-loop": MlLoop,
   "ict-economy": IctEconomy,
   "ethics-rules": EthicsRules,
+  "comm-system": CommSystem,
+  "analog-digital": AnalogDigital,
+  "data-packet": DataPacket,
+  "bandwidth-pipes": BandwidthPipes,
+  "serial-parallel": SerialParallel,
+  "cast-types": CastTypes,
+  "media-tree": MediaTree,
+  "twisted-pair": TwistedPairFig,
+  "coax-layers": CoaxLayers,
+  "fiber-modes": FiberModes,
+  "spectrum": Spectrum,
+  "microwave-links": MicrowaveLinks,
+  "piconet": Piconet,
+  "wifi-hotspot": WifiHotspot,
+  "wimax-tower": WimaxTower,
 };
 
 export { FIGURE_IDS } from "./ids";
