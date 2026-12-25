@@ -288,7 +288,7 @@ export function Blocks({ blocks, locale, L, lesson }: { blocks: Block[]; locale:
                 <ul className={cn("grid gap-2.5", b.items.length === 1 ? "grid-cols-1" : b.items.length === 2 || b.items.length === 4 ? "grid-cols-2 lg:grid-cols-4" : "grid-cols-2 sm:grid-cols-3")}>
                   {b.items.map((it) => (
                     <li key={it.pic + it.label} className="flex flex-col items-center gap-1.5 rounded-3xl bg-card p-3 text-center shadow-soft">
-                      <span className="grid size-24 place-items-center rounded-2xl bg-[radial-gradient(circle_at_50%_40%,var(--muted),transparent_70%)] sm:size-28">
+                      <span className="grid size-24 place-items-center rounded-2xl sm:size-28">
                         <Picture id={it.pic} className="size-[4.75rem] sm:size-[5.5rem]" />
                       </span>
                       <span className="text-[14px] font-bold leading-tight">{it.label}</span>
