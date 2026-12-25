@@ -1,5 +1,7 @@
 import type { ComponentType } from "react";
 
+import { CommThenNow, ELearning, EcommerceFlow, ExpertSystem, GvElements, IctComponents, OutsourceFreelance, RobotParts, SmartHome } from "./ch1a";
+import { BiometricTypes, CryoProbe, DigitalDivide, DnaProtein, HackerHats, MalwareTypes, RecombinantDna, SatelliteTypes, VrDevices } from "./ch1b";
 import { CellNetwork, CloudModels, NetDevices, P2pCs, Topologies } from "./net";
 import { OpticalFiber, SyncAsync, TransmissionModes, WirelessRange } from "./comms";
 import { CompileFlow, HtmlTree, TableRelation } from "./code";
@@ -54,6 +56,24 @@ export const FIGURES: Record<string, ComponentType<any>> = {
   "table-anatomy": TableAnatomy,
   "index-pointer": IndexPointer,
   "query-filter": QueryFilter,
+  "ict-components": IctComponents,
+  "gv-elements": GvElements,
+  "comm-then-now": CommThenNow,
+  "outsource-freelance": OutsourceFreelance,
+  "e-learning": ELearning,
+  "smart-home": SmartHome,
+  "ecommerce-flow": EcommerceFlow,
+  "expert-system": ExpertSystem,
+  "robot-parts": RobotParts,
+  "vr-devices": VrDevices,
+  "cryo-probe": CryoProbe,
+  "satellite-types": SatelliteTypes,
+  "biometric-types": BiometricTypes,
+  "dna-protein": DnaProtein,
+  "recombinant-dna": RecombinantDna,
+  "hacker-hats": HackerHats,
+  "malware-types": MalwareTypes,
+  "digital-divide": DigitalDivide,
 };
 
 export { FIGURE_IDS } from "./ids";
