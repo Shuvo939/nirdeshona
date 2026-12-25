@@ -2,7 +2,7 @@
 
 import { createPortal } from "react-dom";
 
-import { ArrowLeft, Check, CheckCircle2, Circle, CloudOff, Eye, Keyboard, ListTree, Loader2, Maximize2, Minimize2, Save, Search, Send, X } from "lucide-react";
+import { ArrowLeft, Check, CheckCircle2, Circle, CloudOff, Eye, Keyboard, ListTree, Loader2, Maximize2, Minimize2, Save, Search, Send, X } from "@/components/icons";
 import dynamic from "next/dynamic";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";

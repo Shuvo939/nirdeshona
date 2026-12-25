@@ -1,4 +1,4 @@
-import { ExternalLink, Mail } from "lucide-react";
+import { ExternalLink, Mail } from "@/components/icons";
 import Link from "@/components/ui/link";
 import { notFound } from "next/navigation";
 

@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { notFound, permanentRedirect } from "next/navigation";
-import { Quote } from "lucide-react";
+import { Quote } from "@/components/icons";
 
 import { QuoteActions, QuoteCard } from "@/components/quotes/quote-card";
 import { categoryName, quotesHref } from "@/components/quotes/quote-item";

@@ -1,6 +1,6 @@
 "use client";
 
-import { Check, Link2 } from "lucide-react";
+import { Check, Link2 } from "@/components/icons";
 import { useState } from "react";
 
 export function CopyLinkButton({ url, label, done }: { url: string; label: string; done: string }) {

@@ -19,7 +19,7 @@ import {
   Type,
   Workflow,
   type LucideIcon,
-} from "lucide-react";
+} from "@/components/icons";
 import { notFound } from "next/navigation";
 
 import { IconArt } from "@/components/illustrations/art";

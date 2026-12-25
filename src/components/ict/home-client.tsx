@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowRight, Play } from "lucide-react";
+import { ArrowRight, Play } from "@/components/icons";
 
 import Link from "@/components/ui/link";
 import { formatNumber, type Locale } from "@/lib/i18n/config";

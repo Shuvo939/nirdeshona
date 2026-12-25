@@ -1,6 +1,6 @@
 "use client";
 
-import { Copy, FileDown, Flag, History, Link2, MoreVertical, PencilLine, Share2, Trash2 } from "lucide-react";
+import { Copy, FileDown, Flag, History, Link2, MoreVertical, PencilLine, Share2, Trash2 } from "@/components/icons";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";

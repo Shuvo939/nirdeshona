@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowLeft, Check, Share2 } from "lucide-react";
+import { ArrowLeft, Check, Share2 } from "@/components/icons";
 import { useEffect, useState, type ReactNode } from "react";
 
 import Link from "@/components/ui/link";

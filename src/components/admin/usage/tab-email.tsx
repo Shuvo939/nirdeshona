@@ -1,4 +1,4 @@
-import { Mail } from "lucide-react";
+import { Mail } from "@/components/icons";
 
 import { RESEND } from "@/lib/admin/pricing";
 import { appUsage, resendPlan } from "@/lib/admin/usage";

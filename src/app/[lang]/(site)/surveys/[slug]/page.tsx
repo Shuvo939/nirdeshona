@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { ArrowLeft, CalendarClock, LogIn } from "lucide-react";
+import { ArrowLeft, CalendarClock, LogIn } from "@/components/icons";
 import { notFound } from "next/navigation";
 
 import { Markdown } from "@/components/content/markdown";

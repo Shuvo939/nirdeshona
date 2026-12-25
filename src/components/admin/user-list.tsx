@@ -1,6 +1,6 @@
 "use client";
 
-import { ChevronRight, ShieldBan } from "lucide-react";
+import { ChevronRight, ShieldBan } from "@/components/icons";
 import Link from "@/components/ui/link";
 import { useRouter } from "next/navigation";
 

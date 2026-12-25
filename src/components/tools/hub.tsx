@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowRight, History, Search, Sparkles, Star, X } from "lucide-react";
+import { ArrowRight, History, Search, Sparkles, Star, X } from "@/components/icons";
 import { useEffect, useMemo, useState } from "react";
 
 import Link from "@/components/ui/link";

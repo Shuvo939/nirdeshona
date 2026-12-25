@@ -1,4 +1,4 @@
-import { CalendarHeart } from "lucide-react";
+import { CalendarHeart } from "@/components/icons";
 
 import { formatDate, type Locale } from "@/lib/i18n/config";
 

@@ -8,7 +8,7 @@ import {
   Printer,
   ThumbsDown,
   ThumbsUp,
-} from "lucide-react";
+} from "@/components/icons";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 

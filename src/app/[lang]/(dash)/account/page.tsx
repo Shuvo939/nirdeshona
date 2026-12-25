@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { and, asc, eq, isNull } from "drizzle-orm";
 import { notFound } from "next/navigation";
 
-import { BellRing, ShieldUser } from "lucide-react";
+import { BellRing, ShieldUser } from "@/components/icons";
 import { ChangePassword } from "@/components/account/account-view";
 import { ProfileTabs } from "@/components/profile/profile-tabs";
 import { CustomizeForm } from "@/components/account/customize-form";

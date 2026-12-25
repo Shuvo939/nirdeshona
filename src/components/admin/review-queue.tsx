@@ -1,6 +1,6 @@
 "use client";
 
-import { Check, CircleCheck, Pencil, X } from "lucide-react";
+import { Check, CircleCheck, Pencil, X } from "@/components/icons";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState, useTransition, type ReactNode } from "react";
 

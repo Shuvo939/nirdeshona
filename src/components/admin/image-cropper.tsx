@@ -1,6 +1,6 @@
 "use client";
 
-import { Crop, Loader2, X } from "lucide-react";
+import { Crop, Loader2, X } from "@/components/icons";
 import { useEffect, useRef, useState } from "react";
 
 import { clampCrop, initialCrop, type CropBox } from "@/lib/admin/media-core";

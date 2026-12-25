@@ -1,4 +1,4 @@
-import { ArrowUpRight } from "lucide-react";
+import { ArrowUpRight } from "@/components/icons";
 import Link from "@/components/ui/link";
 
 import { Icon } from "@/components/ui/icon";

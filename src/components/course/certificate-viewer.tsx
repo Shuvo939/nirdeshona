@@ -1,6 +1,6 @@
 "use client";
 
-import { Download, FileImage, Loader2, Printer } from "lucide-react";
+import { Download, FileImage, Loader2, Printer } from "@/components/icons";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 
 import { loadHtmlToImage, loadJsPdf } from "@/lib/browser/libs";

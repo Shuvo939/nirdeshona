@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Award, BadgeCheck, BookOpen, Building2, CalendarDays, Clock, Fingerprint, GraduationCap, Layers, Medal, ShieldCheck, Trophy, User } from "lucide-react";
+import { Award, BadgeCheck, BookOpen, Building2, CalendarDays, Clock, Fingerprint, GraduationCap, Layers, Medal, ShieldCheck, Trophy, User } from "@/components/icons";
 import Link from "@/components/ui/link";
 import { notFound } from "next/navigation";
 import type { ReactNode } from "react";

@@ -15,7 +15,7 @@ import {
   Minimize,
   Rows3,
   Square,
-  WifiOff, XCircle } from "lucide-react";
+  WifiOff, XCircle } from "@/components/icons";
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 
 import type { AnswerResponse, QuestionDisplay } from "@/lib/db/schema";

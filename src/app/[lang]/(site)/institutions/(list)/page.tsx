@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Building2, ChevronRight, KeyRound, LogIn, Plus } from "lucide-react";
+import { Building2, ChevronRight, KeyRound, LogIn, Plus } from "@/components/icons";
 import { notFound } from "next/navigation";
 
 import { createInstitutionAction, joinInstitutionAction } from "@/app/actions/institutions";

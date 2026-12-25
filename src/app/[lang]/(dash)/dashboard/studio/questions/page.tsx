@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { ArrowUpRight, Plus, Search } from "lucide-react";
+import { ArrowUpRight, Plus, Search } from "@/components/icons";
 import { notFound } from "next/navigation";
 
 import Link from "@/components/ui/link";

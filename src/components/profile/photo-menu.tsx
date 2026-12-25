@@ -1,6 +1,6 @@
 "use client";
 
-import { Camera, Eye, ImageUp, Loader2, Trash2, X } from "lucide-react";
+import { Camera, Eye, ImageUp, Loader2, Trash2, X } from "@/components/icons";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState, useTransition, type ReactNode } from "react";
 import { createPortal } from "react-dom";

@@ -1,6 +1,6 @@
 "use client";
 
-import { Check, Dumbbell, Loader2, RotateCcw, Shuffle, Sparkles, Target, Timer, Zap, ChevronDown } from "lucide-react";
+import { Check, Dumbbell, Loader2, RotateCcw, Shuffle, Sparkles, Target, Timer, Zap, ChevronDown } from "@/components/icons";
 import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
 

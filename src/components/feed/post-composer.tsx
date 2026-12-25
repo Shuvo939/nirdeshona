@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "@/components/ui/link";
-import { MessageCircleQuestion, Newspaper, UsersRound } from "lucide-react";
+import { MessageCircleQuestion, Newspaper, UsersRound } from "@/components/icons";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 

@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { BookMarked, FileText, GraduationCap, MessageSquareText, WifiOff } from "lucide-react";
+import { BookMarked, FileText, GraduationCap, MessageSquareText, WifiOff } from "@/components/icons";
 import Link from "@/components/ui/link";
 import { notFound } from "next/navigation";
 

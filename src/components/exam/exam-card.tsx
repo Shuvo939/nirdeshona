@@ -1,4 +1,4 @@
-import { ArrowUpRight, CalendarClock, Clock, ListChecks, MinusCircle, Radio, Users } from "lucide-react";
+import { ArrowUpRight, CalendarClock, Clock, ListChecks, MinusCircle, Radio, Users } from "@/components/icons";
 import Link from "@/components/ui/link";
 
 import { LangBadge } from "@/components/content/article-card";

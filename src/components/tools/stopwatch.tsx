@@ -1,6 +1,6 @@
 "use client";
 
-import { Copy, Flag, Maximize, Minimize, Pause, Play, Plus, RotateCcw } from "lucide-react";
+import { Copy, Flag, Maximize, Minimize, Pause, Play, Plus, RotateCcw } from "@/components/icons";
 import { useEffect, useRef, useState } from "react";
 
 import { toast } from "@/components/community/toast";

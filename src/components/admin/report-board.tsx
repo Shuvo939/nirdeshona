@@ -1,6 +1,6 @@
 "use client";
 
-import { ChevronDown, ExternalLink, EyeOff, Flag, Loader2 } from "lucide-react";
+import { ChevronDown, ExternalLink, EyeOff, Flag, Loader2 } from "@/components/icons";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 

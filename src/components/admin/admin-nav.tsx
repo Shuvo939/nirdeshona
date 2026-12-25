@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowUpRight, CheckCircle2, ChevronDown, ChevronRight, CornerDownLeft, Menu, Plus, Search, X } from "lucide-react";
+import { ArrowUpRight, CheckCircle2, ChevronDown, ChevronRight, CornerDownLeft, Menu, Plus, Search, X } from "@/components/icons";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
 

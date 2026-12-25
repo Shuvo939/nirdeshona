@@ -1,6 +1,6 @@
 "use client";
 
-import { Camera, Plus, Sparkles, Trash2, X } from "lucide-react";
+import { Camera, Plus, Sparkles, Trash2, X } from "@/components/icons";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 
 import { PdfButton } from "@/components/pdf/pdf";

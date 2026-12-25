@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { ArrowRight, Trophy } from "lucide-react";
+import { ArrowRight, Trophy } from "@/components/icons";
 import { notFound } from "next/navigation";
 
 import { IconArt } from "@/components/illustrations/art";

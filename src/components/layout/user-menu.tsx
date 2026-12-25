@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowUpRight, Award, Bell, Bookmark, BookmarkCheck, Building2, ChartNoAxesColumn, ChevronRight, Flag, GraduationCap, LayoutDashboard, LifeBuoy, LogOut, IdCard, MessageCircle, NotebookPen, PenLine, ShieldCheck, Shuffle, UserRound, Sparkles, ClipboardCheck } from "lucide-react";
+import { ArrowUpRight, Award, Bell, Bookmark, BookmarkCheck, Building2, ChartNoAxesColumn, ChevronRight, Flag, GraduationCap, LayoutDashboard, LifeBuoy, LogOut, IdCard, MessageCircle, NotebookPen, PenLine, ShieldCheck, Shuffle, UserRound, Sparkles, ClipboardCheck } from "@/components/icons";
 import Link from "@/components/ui/link";
 import { useEffect, useRef, useState } from "react";
 

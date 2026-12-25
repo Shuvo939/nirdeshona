@@ -1,6 +1,6 @@
 "use client";
 
-import { FileDown } from "lucide-react";
+import { FileDown } from "@/components/icons";
 
 /** Opens the browser's print dialog ("Save as PDF" on every phone and computer). */
 export function PrintButton({ label, className }: { label: string; className?: string }) {

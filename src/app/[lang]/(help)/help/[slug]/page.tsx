@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { ArrowLeft, ArrowRight, CalendarDays, Clock, Lightbulb, LifeBuoy, MessageCircle } from "lucide-react";
+import { ArrowLeft, ArrowRight, CalendarDays, Clock, Lightbulb, LifeBuoy, MessageCircle } from "@/components/icons";
 import { notFound } from "next/navigation";
 
 import { ReadingSize } from "@/components/content/reading-size";

@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowDown, ArrowUp, GripVertical } from "lucide-react";
+import { ArrowDown, ArrowUp, GripVertical } from "@/components/icons";
 import { useEffect, useState } from "react";
 
 import { formatNumber } from "@/lib/i18n/config";

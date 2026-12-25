@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { CloudDownload, Gift, ShieldCheck, Wrench } from "lucide-react";
+import { CloudDownload, Gift, ShieldCheck, Wrench } from "@/components/icons";
 import { notFound } from "next/navigation";
 
 import { IconArt } from "@/components/illustrations/art";

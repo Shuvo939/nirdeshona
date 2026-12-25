@@ -2,7 +2,7 @@
 
 import { useConfirm } from "@/components/ui/confirm";
 import { DELETE_UI } from "@/lib/i18n/delete-strings";
-import { BadgeCheck, Check, EyeOff, Flag, Loader2, MessageSquareReply, Pencil, Search, Star, ThumbsUp, Trash2 } from "lucide-react";
+import { BadgeCheck, Check, EyeOff, Flag, Loader2, MessageSquareReply, Pencil, Search, Star, ThumbsUp, Trash2 } from "@/components/icons";
 import Link from "@/components/ui/link";
 import { useRouter } from "next/navigation";
 import { useMemo, useState, useTransition } from "react";

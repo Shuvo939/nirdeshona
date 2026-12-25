@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { BookOpen, Briefcase, CalendarClock, GraduationCap, MapPin, PencilLine, ShieldAlert, Wallet } from "lucide-react";
+import { BookOpen, Briefcase, CalendarClock, GraduationCap, MapPin, PencilLine, ShieldAlert, Wallet } from "@/components/icons";
 import { notFound } from "next/navigation";
 
 import { ReviewBox } from "@/components/tutors/review-box";

@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowLeft, ArrowRight, Check, CheckCircle2, CircleHelp, ExternalLink, Loader2, RotateCcw, X, XCircle } from "lucide-react";
+import { ArrowLeft, ArrowRight, Check, CheckCircle2, CircleHelp, ExternalLink, Loader2, RotateCcw, X, XCircle } from "@/components/icons";
 import { useState, type ReactNode } from "react";
 
 import { drawSome, type QuizPayload, type QuizQuestion, type QuizResult } from "@/lib/quiz/syntax";

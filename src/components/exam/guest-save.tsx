@@ -1,6 +1,6 @@
 "use client";
 
-import { CloudUpload, Loader2, LogIn } from "lucide-react";
+import { CloudUpload, Loader2, LogIn } from "@/components/icons";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 

@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowRight, Check, CheckCircle2, Clock, LogOut, RotateCcw, Shuffle, SkipForward, Sparkles, X, XCircle } from "lucide-react";
+import { ArrowRight, Check, CheckCircle2, Clock, LogOut, RotateCcw, Shuffle, SkipForward, Sparkles, X, XCircle } from "@/components/icons";
 import { useCallback, useEffect, useRef, useState } from "react";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";

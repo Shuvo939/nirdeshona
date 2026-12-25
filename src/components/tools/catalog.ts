@@ -15,7 +15,7 @@ import {
   QrCode,
   Timer,
   type LucideIcon,
-} from "lucide-react";
+} from "@/components/icons";
 
 import type { ToolSlug } from "@/lib/tools/slugs";
 

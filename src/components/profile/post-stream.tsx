@@ -1,6 +1,6 @@
 "use client";
 
-import { Loader2 } from "lucide-react";
+import { Loader2 } from "@/components/icons";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 
 import { moreMemberPosts } from "@/app/actions/people";

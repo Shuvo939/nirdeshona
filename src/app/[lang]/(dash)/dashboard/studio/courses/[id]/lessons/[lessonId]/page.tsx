@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { ArrowUpRight } from "lucide-react";
+import { ArrowUpRight } from "@/components/icons";
 import { notFound } from "next/navigation";
 
 import { StudioLessonForm } from "@/components/studio/course-editor";

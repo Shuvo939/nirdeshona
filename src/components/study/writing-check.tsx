@@ -1,6 +1,6 @@
 "use client";
 
-import { CheckCircle2, ListChecks, PenLine, RotateCcw, TrendingUp } from "lucide-react";
+import { CheckCircle2, ListChecks, PenLine, RotateCcw, TrendingUp } from "@/components/icons";
 import { useState, type FormEvent } from "react";
 
 import type { Dict } from "@/lib/i18n/dict";

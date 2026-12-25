@@ -1,6 +1,6 @@
 "use client";
 
-import { Download, ImageUp, RotateCcw, RotateCw, SlidersHorizontal, TriangleAlert } from "lucide-react";
+import { Download, ImageUp, RotateCcw, RotateCw, SlidersHorizontal, TriangleAlert } from "@/components/icons";
 import { useEffect, useRef, useState } from "react";
 
 import type { Locale } from "@/lib/i18n/config";

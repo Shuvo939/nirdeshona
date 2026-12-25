@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { CheckCircle2, CircleAlert, CircleDashed, ExternalLink } from "lucide-react";
+import { CheckCircle2, CircleAlert, CircleDashed, ExternalLink } from "@/components/icons";
 import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
 

@@ -1,6 +1,6 @@
 "use client";
 
-import { History, Plus, Trash2 } from "lucide-react";
+import { History, Plus, Trash2 } from "@/components/icons";
 import { useRef, useState } from "react";
 
 import { Popover } from "@/components/ui/popover";

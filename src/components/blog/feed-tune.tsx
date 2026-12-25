@@ -1,6 +1,6 @@
 "use client";
 
-import { Ban, Info, Sparkles, ThumbsDown, UserX } from "lucide-react";
+import { Ban, Info, Sparkles, ThumbsDown, UserX } from "@/components/icons";
 
 import { useAccount } from "@/components/account/account-provider";
 import { toast } from "@/components/community/toast";

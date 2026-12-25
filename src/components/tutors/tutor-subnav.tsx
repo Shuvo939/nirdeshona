@@ -1,6 +1,6 @@
 "use client";
 
-import { ClipboardList, NotebookPen, Search, SquarePen, UserRoundPlus } from "lucide-react";
+import { ClipboardList, NotebookPen, Search, SquarePen, UserRoundPlus } from "@/components/icons";
 import { usePathname } from "next/navigation";
 
 import Link from "@/components/ui/link";

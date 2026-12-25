@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Lightbulb } from "lucide-react";
+import { Lightbulb } from "@/components/icons";
 import { notFound } from "next/navigation";
 
 import { AskForm } from "@/components/forum/ask-form";

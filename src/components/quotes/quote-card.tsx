@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowUpRight, Bookmark, Check, Copy, Download, Heart, Loader2, Quote, Share2 } from "lucide-react";
+import { ArrowUpRight, Bookmark, Check, Copy, Download, Heart, Loader2, Quote, Share2 } from "@/components/icons";
 import { useEffect, useState } from "react";
 
 import { toast } from "@/components/community/toast";

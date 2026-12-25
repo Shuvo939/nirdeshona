@@ -1,4 +1,4 @@
-import { CircleCheck, MapPin } from "lucide-react";
+import { CircleCheck, MapPin } from "@/components/icons";
 
 import { TutorIcon } from "@/components/icons/nd-icons";
 import Link from "@/components/ui/link";

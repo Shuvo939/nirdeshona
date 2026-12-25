@@ -1,6 +1,6 @@
 "use client";
 
-import { Pencil } from "lucide-react";
+import { Pencil } from "@/components/icons";
 
 import { SHORTCUT_DEST } from "@/components/account/catalog";
 import { usePrefs } from "@/components/account/prefs-provider";

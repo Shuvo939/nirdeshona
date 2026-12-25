@@ -2,7 +2,7 @@
 
 import { LiveField } from "@/components/editor/live-field";
 
-import { CheckCircle2, EyeOff, Loader2 } from "lucide-react";
+import { CheckCircle2, EyeOff, Loader2 } from "@/components/icons";
 import { useRouter } from "next/navigation";
 import { useEffect, useState, useTransition } from "react";
 

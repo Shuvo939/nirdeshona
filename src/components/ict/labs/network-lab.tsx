@@ -1,6 +1,6 @@
 "use client";
 
-import { Monitor, Send } from "lucide-react";
+import { Monitor, Send } from "@/components/icons";
 import { useEffect, useMemo, useState } from "react";
 
 import { build, linksNeeded, reachablePairs, TOPOLOGIES, TOPOLOGY_INFO, type Topology } from "@/lib/ict/net";

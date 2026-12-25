@@ -1,6 +1,6 @@
 "use client";
 
-import { CalendarDays, CalendarPlus, Check, Clock, Flame, Pencil, Plus, Sparkles, Target, Trash2 } from "lucide-react";
+import { CalendarDays, CalendarPlus, Check, Clock, Flame, Pencil, Plus, Sparkles, Target, Trash2 } from "@/components/icons";
 import { useRouter } from "next/navigation";
 import { useState, useTransition, type FormEvent } from "react";
 

@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Clock, Flag, Mail, MapPin } from "lucide-react";
+import { Clock, Flag, Mail, MapPin } from "@/components/icons";
 import { notFound } from "next/navigation";
 
 import { ContactForm } from "@/components/contact/contact-form";

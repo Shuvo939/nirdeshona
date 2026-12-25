@@ -1,6 +1,6 @@
 "use client";
 
-import { Check, Copy, RefreshCw, Sparkles } from "lucide-react";
+import { Check, Copy, RefreshCw, Sparkles } from "@/components/icons";
 import { useState } from "react";
 import ReactMarkdown from "react-markdown";
 

@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { ArrowRight, Check, Gem, Sparkles, X } from "lucide-react";
+import { ArrowRight, Check, Gem, Sparkles, X } from "@/components/icons";
 import Link from "@/components/ui/link";
 import { notFound } from "next/navigation";
 

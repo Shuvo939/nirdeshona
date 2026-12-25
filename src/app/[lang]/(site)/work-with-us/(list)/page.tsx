@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { ArrowRight, Clock, Code2, GraduationCap, HeartHandshake, ListChecks, MapPin, Palette, PenLine, Sparkles, Users } from "lucide-react";
+import { ArrowRight, Clock, Code2, GraduationCap, HeartHandshake, ListChecks, MapPin, Palette, PenLine, Sparkles, Users } from "@/components/icons";
 import { notFound } from "next/navigation";
 
 import { ApplyForm } from "@/components/work/apply-form";

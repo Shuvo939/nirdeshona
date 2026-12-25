@@ -1,6 +1,6 @@
 "use client";
 
-import { Gauge } from "lucide-react";
+import { Gauge } from "@/components/icons";
 
 import Link from "@/components/ui/link";
 import { formatNumber, type Locale } from "@/lib/i18n/config";

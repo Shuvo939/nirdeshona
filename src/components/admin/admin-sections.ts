@@ -47,7 +47,7 @@ import {
   UserCog,
   Users,
   type LucideIcon,
-} from "lucide-react";
+} from "@/components/icons";
 
 import { TINTS } from "@/lib/content/tint";
 

@@ -1,6 +1,6 @@
 "use client";
 
-import { House, MessageCircle } from "lucide-react";
+import { House, MessageCircle } from "@/components/icons";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 

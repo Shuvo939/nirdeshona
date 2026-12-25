@@ -1,4 +1,4 @@
-import { FlaskConical, Hammer, TriangleAlert } from "lucide-react";
+import { FlaskConical, Hammer, TriangleAlert } from "@/components/icons";
 
 import { Blocks } from "@/components/ict/blocks";
 import { KnowledgeCheck, LessonDone } from "@/components/ict/lesson-client";

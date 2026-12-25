@@ -1,6 +1,6 @@
 "use client";
 
-import { Check, Flag, Loader2 } from "lucide-react";
+import { Check, Flag, Loader2 } from "@/components/icons";
 import { useEffect, useState } from "react";
 
 import { openLogin } from "@/components/auth/login-dialog";

@@ -1,4 +1,4 @@
-import { ArrowUpRight, Globe2, Mail, MapPin } from "lucide-react";
+import { ArrowUpRight, Globe2, Mail, MapPin } from "@/components/icons";
 import Link from "@/components/ui/link";
 
 import { ThemeMenu } from "@/components/theme/theme";

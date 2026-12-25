@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { NotebookPen, Search, Sparkles } from "lucide-react";
+import { NotebookPen, Search, Sparkles } from "@/components/icons";
 import { notFound } from "next/navigation";
 
 import { TutorIcon } from "@/components/icons/nd-icons";

@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { ArrowRight, Bookmark, CalendarCheck, Flame, Layers, Repeat, Shuffle, Sparkles, Target, Trophy } from "lucide-react";
+import { ArrowRight, Bookmark, CalendarCheck, Flame, Layers, Repeat, Shuffle, Sparkles, Target, Trophy } from "@/components/icons";
 import { notFound } from "next/navigation";
 
 import { EmptyArt } from "@/components/illustrations/art";

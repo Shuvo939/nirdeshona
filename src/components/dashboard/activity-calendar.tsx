@@ -1,6 +1,6 @@
 "use client";
 
-import { CalendarDays, Clock, ClipboardCheck, Percent } from "lucide-react";
+import { CalendarDays, Clock, ClipboardCheck, Percent } from "@/components/icons";
 import { useState } from "react";
 
 import Link from "@/components/ui/link";

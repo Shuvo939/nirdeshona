@@ -1,6 +1,6 @@
 "use client";
 
-import { BellRing, Loader2, Share, X } from "lucide-react";
+import { BellRing, Loader2, Share, X } from "@/components/icons";
 import { useEffect, useState } from "react";
 
 import type { Dict } from "@/lib/i18n/dict";

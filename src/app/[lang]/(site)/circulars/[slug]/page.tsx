@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { CalendarPlus, ExternalLink, FileText, Timer } from "lucide-react";
+import { CalendarPlus, ExternalLink, FileText, Timer } from "@/components/icons";
 import { notFound } from "next/navigation";
 
 import { PhaseChip, deadlineText } from "@/components/circulars/circular-card";

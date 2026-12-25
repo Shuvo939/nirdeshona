@@ -1,6 +1,6 @@
 "use client";
 
-import { Plus, TextCursorInput, Trash2, X } from "lucide-react";
+import { Plus, TextCursorInput, Trash2, X } from "@/components/icons";
 import { useRef, useState, type KeyboardEvent } from "react";
 
 import { gapLabel } from "@/lib/exam/blanks";

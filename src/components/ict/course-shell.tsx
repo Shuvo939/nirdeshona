@@ -1,4 +1,4 @@
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft } from "@/components/icons";
 import { CertificateIcon, ChallengeIcon, CodeIcon, HomeIcon, InfoIcon, LabIcon, MoreIcon, NotesIcon, ProgressIcon, ReviewIcon, TestIcon, TutorIcon } from "@/components/ict/course-icons";
 
 import { AppMark } from "@/components/layout/brand";

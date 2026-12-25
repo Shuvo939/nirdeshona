@@ -1,4 +1,4 @@
-import { AlertTriangle, Ban, CheckCircle2, Mail, MailX, PauseCircle, Search, Send } from "lucide-react";
+import { AlertTriangle, Ban, CheckCircle2, Mail, MailX, PauseCircle, Search, Send } from "@/components/icons";
 import { notFound } from "next/navigation";
 
 import { UnsuppressButton } from "@/components/admin/unsuppress-button";

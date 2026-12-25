@@ -1,6 +1,6 @@
 "use client";
 
-import { CheckCircle2, CircleAlert, Eye, EyeOff, Lightbulb, Loader2, RotateCcw, Sparkles, XCircle } from "lucide-react";
+import { CheckCircle2, CircleAlert, Eye, EyeOff, Lightbulb, Loader2, RotateCcw, Sparkles, XCircle } from "@/components/icons";
 import { Suspense, useCallback, useEffect, useMemo, useState } from "react";
 
 import { useAccount } from "@/components/account/account-provider";

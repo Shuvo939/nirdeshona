@@ -2,7 +2,7 @@
 
 import { useConfirm } from "@/components/ui/confirm";
 import { DELETE_UI } from "@/lib/i18n/delete-strings";
-import { Check, Copy, Download, ExternalLink, FileDown, FileText, FileType, Hash, Lock, NotebookPen, Pencil, Pin, PinOff, Plus, Search, Trash2 } from "lucide-react";
+import { Check, Copy, Download, ExternalLink, FileDown, FileText, FileType, Hash, Lock, NotebookPen, Pencil, Pin, PinOff, Plus, Search, Trash2 } from "@/components/icons";
 import Link from "@/components/ui/link";
 import { useEffect, useMemo, useRef, useState, useTransition, type ReactNode } from "react";
 import { createPortal } from "react-dom";

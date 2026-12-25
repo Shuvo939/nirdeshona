@@ -1,4 +1,4 @@
-import { Bookmark, ClipboardCheck, GraduationCap, LayoutDashboard, School, Trophy } from "lucide-react";
+import { Bookmark, ClipboardCheck, GraduationCap, LayoutDashboard, School, Trophy } from "@/components/icons";
 import { TutorIcon } from "@/components/icons/nd-icons";
 import type { ReactNode } from "react";
 

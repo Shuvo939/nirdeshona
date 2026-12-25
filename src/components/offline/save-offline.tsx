@@ -1,6 +1,6 @@
 "use client";
 
-import { CloudCheck, CloudDownload, Loader2 } from "lucide-react";
+import { CloudCheck, CloudDownload, Loader2 } from "@/components/icons";
 import { useEffect, useState } from "react";
 
 import { toast } from "@/components/community/toast";

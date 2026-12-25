@@ -46,6 +46,9 @@ email via **Resend** (one provider; a second, e.g. AWS SES, can be added later) 
   New personal, creator or everyday pages go in the dashboard, not the admin.
 - Browser POST routes check `sameOrigin(req)`; `/api/internal/*` checks `INTERNAL_SECRET`.
 - Legal and health sections need expert review before publishing (`sections.requires_expert_review`) and show a disclaimer.
+- Icons: one set for the whole site (main site, dashboard, courses, admin): import from `@/components/icons`, never `lucide-react`
+  (ESLint blocks it). Our own duotone drawings live in `components/icons/nd-icons.ts` (`createLucideIcon`, same props as lucide) and
+  replace lucide's of the same name; other names fall back to lucide until redrawn. Content blocks pick icons by topic.
 - Design: dark & white (neutral, like web.nirdeshona.com; logo red `--accent` only as a rare accent) on a soft grey canvas (`--canvas`; neutral cards are borderless with a hairline shadow, reading pages stay white on phones), grid/orbit/dot backdrops (`components/ui/backdrop.tsx`), rounded-3xl cards, `PageHero` on every page, Hind Siliguri. No hard-coded brand hex
   outside globals.css and the email template. Mobile header: menu · logo · language + account.
   Signed-in people see the app icon (`/apple-icon.png`) instead of the wordmark in every header and menu (`SiteLogo`, CSS on `html[data-account]`).

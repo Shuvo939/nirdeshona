@@ -1,6 +1,6 @@
 "use client";
 
-import { ChevronLeft, ChevronRight, Pause, Play, RotateCcw } from "lucide-react";
+import { ChevronLeft, ChevronRight, Pause, Play, RotateCcw } from "@/components/icons";
 import { useEffect, useMemo, useState } from "react";
 
 import { FLOWS, type FBox } from "@/lib/ict/flowcharts";

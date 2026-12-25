@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { BarChart3, Bookmark, CheckCircle2, ClipboardList, Shuffle, Trophy } from "lucide-react";
+import { BarChart3, Bookmark, CheckCircle2, ClipboardList, Shuffle, Trophy } from "@/components/icons";
 import Link from "@/components/ui/link";
 import { notFound } from "next/navigation";
 

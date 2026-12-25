@@ -1,6 +1,6 @@
 "use client";
 
-import { ChevronUp } from "lucide-react";
+import { ChevronUp } from "@/components/icons";
 
 /** Smooth scroll to the top without adding "#main" to the address. */
 export function BackToTop({ label, className }: { label: string; className?: string }) {

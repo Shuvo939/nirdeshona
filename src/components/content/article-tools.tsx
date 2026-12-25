@@ -1,6 +1,6 @@
 "use client";
 
-import { List } from "lucide-react";
+import { List } from "@/components/icons";
 import { useEffect, useState } from "react";
 
 import type { TocItem } from "@/lib/content/toc";

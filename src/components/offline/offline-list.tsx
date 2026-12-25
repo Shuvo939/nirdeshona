@@ -2,7 +2,7 @@
 
 import { useConfirm } from "@/components/ui/confirm";
 import { DELETE_UI } from "@/lib/i18n/delete-strings";
-import { CloudOff, Trash2, WifiOff } from "lucide-react";
+import { CloudOff, Trash2, WifiOff } from "@/components/icons";
 import { useEffect, useState } from "react";
 
 import { listOffline, offlineSupported, removeOffline, type OfflinePage } from "@/lib/offline";

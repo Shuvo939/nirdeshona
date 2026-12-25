@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Download, Search } from "lucide-react";
+import { Download, Search } from "@/components/icons";
 import Link from "@/components/ui/link";
 import { notFound } from "next/navigation";
 

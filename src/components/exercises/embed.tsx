@@ -1,6 +1,6 @@
 "use client";
 
-import { Puzzle, Trophy } from "lucide-react";
+import { Puzzle, Trophy } from "@/components/icons";
 import { lazy, Suspense, useEffect, useRef, useState } from "react";
 
 import type { ExercisePayload } from "@/lib/exercises/model";

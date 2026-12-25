@@ -1,6 +1,6 @@
 "use client";
 
-import { RefreshCw } from "lucide-react";
+import { RefreshCw } from "@/components/icons";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 

@@ -1,6 +1,6 @@
 "use client";
 
-import { Check, Code2, Copy } from "lucide-react";
+import { Check, Code2, Copy } from "@/components/icons";
 import { useState } from "react";
 
 /** Copyable embed snippets for a quiz: an iframe for other sites and the article line. */

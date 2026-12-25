@@ -9,7 +9,7 @@ import {
   Scale,
   Sparkles,
   type LucideIcon,
-} from "lucide-react";
+} from "@/components/icons";
 
 const ICONS: Record<string, LucideIcon> = { GraduationCap, HeartPulse, Globe2, Scale, FileText, Quote, BookOpen, Sparkles, PenLine };
 

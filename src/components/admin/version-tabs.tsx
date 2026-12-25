@@ -1,6 +1,6 @@
 "use client";
 
-import { Loader2, Plus, Sparkles, PenLine, RotateCcw } from "lucide-react";
+import { Loader2, Plus, Sparkles, PenLine, RotateCcw } from "@/components/icons";
 import { useRouter } from "next/navigation";
 import { useEffect, useState, useTransition } from "react";
 

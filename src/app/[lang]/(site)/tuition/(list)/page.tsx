@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { ArrowRight, BadgeCheck, NotebookPen, SlidersHorizontal, Sparkles } from "lucide-react";
+import { ArrowRight, BadgeCheck, NotebookPen, SlidersHorizontal, Sparkles } from "@/components/icons";
 import { notFound } from "next/navigation";
 
 import { TuitionCardView, TuitionList } from "@/components/tutors/tuition-card";

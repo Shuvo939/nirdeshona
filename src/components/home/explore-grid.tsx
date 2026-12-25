@@ -17,7 +17,7 @@ import {
   UsersRound,
   Wrench,
   type LucideIcon,
-} from "lucide-react";
+} from "@/components/icons";
 
 import { ExploreMore } from "@/components/home/explore-more";
 import { CommunityIcon, TutorIcon } from "@/components/icons/nd-icons";

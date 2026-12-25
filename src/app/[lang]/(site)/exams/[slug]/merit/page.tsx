@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { BadgeCheck, Building2, Medal, Trophy } from "lucide-react";
+import { BadgeCheck, Building2, Medal, Trophy } from "@/components/icons";
 import { notFound } from "next/navigation";
 
 import { ResultPdfButton } from "@/components/exam/result-pdf";

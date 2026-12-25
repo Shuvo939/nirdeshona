@@ -1,6 +1,6 @@
 "use client";
 
-import { BookOpen, SendHorizontal, Sparkles } from "lucide-react";
+import { BookOpen, SendHorizontal, Sparkles } from "@/components/icons";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import ReactMarkdown from "react-markdown";
 

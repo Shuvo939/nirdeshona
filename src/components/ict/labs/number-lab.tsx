@@ -1,6 +1,6 @@
 "use client";
 
-import { Check, Shuffle, X } from "lucide-react";
+import { Check, Shuffle, X } from "@/components/icons";
 import { useMemo, useState } from "react";
 
 import { BASE_NAME, BASES, convert, isValid, type Base } from "@/lib/ict/number";

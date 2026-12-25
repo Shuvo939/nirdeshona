@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Shuffle } from "lucide-react";
+import { Shuffle } from "@/components/icons";
 import { notFound } from "next/navigation";
 
 import { QuizBuilder } from "@/components/exam/quiz-builder";

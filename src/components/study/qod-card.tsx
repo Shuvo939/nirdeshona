@@ -1,6 +1,6 @@
 "use client";
 
-import { CheckCircle2, Sparkles, XCircle } from "lucide-react";
+import { CheckCircle2, Sparkles, XCircle } from "@/components/icons";
 import { useState } from "react";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";

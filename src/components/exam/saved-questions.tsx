@@ -1,6 +1,6 @@
 "use client";
 
-import { BookmarkX, CheckCircle2, Eye, EyeOff, Loader2, NotebookPen, Printer, Search, Shuffle, SlidersHorizontal, XCircle } from "lucide-react";
+import { BookmarkX, CheckCircle2, Eye, EyeOff, Loader2, NotebookPen, Printer, Search, Shuffle, SlidersHorizontal, XCircle } from "@/components/icons";
 import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
 

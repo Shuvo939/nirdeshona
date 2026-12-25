@@ -1,6 +1,6 @@
 "use client";
 
-import { Check, Copy, Flag } from "lucide-react";
+import { Check, Copy, Flag } from "@/components/icons";
 import { useState } from "react";
 
 import { openReport } from "@/components/report/report-dialog";

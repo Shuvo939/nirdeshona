@@ -1,4 +1,4 @@
-import { BriefcaseBusiness, GraduationCap, Landmark, MessagesSquare, School } from "lucide-react";
+import { BriefcaseBusiness, GraduationCap, Landmark, MessagesSquare, School } from "@/components/icons";
 
 import { cn } from "@/lib/utils";
 

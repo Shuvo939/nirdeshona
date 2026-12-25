@@ -1,6 +1,6 @@
 "use client";
 
-import { MessageCircleQuestion } from "lucide-react";
+import { MessageCircleQuestion } from "@/components/icons";
 
 import { useAccount } from "@/components/account/account-provider";
 import { openAsk } from "@/components/forum/ask-dialog";

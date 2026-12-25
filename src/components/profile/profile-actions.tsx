@@ -1,6 +1,6 @@
 "use client";
 
-import { Flag, Link2 } from "lucide-react";
+import { Flag, Link2 } from "@/components/icons";
 
 import { toast } from "@/components/community/toast";
 import { openReport } from "@/components/report/report-dialog";

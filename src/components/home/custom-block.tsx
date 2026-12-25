@@ -1,4 +1,4 @@
-import { ArrowRight, ArrowUpRight, Megaphone, Quote } from "lucide-react";
+import { ArrowRight, ArrowUpRight, Megaphone, Quote } from "@/components/icons";
 
 import { SectionHead } from "@/components/home/section-head";
 import { VideoPlayer } from "@/components/home/video-block";

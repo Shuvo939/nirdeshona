@@ -1,6 +1,6 @@
 "use client";
 
-import { Database, Loader2, Play, RotateCcw, Table2 } from "lucide-react";
+import { Database, Loader2, Play, RotateCcw, Table2 } from "@/components/icons";
 import { useCallback, useEffect, useRef, useState } from "react";
 
 import type { IctLabels } from "@/lib/i18n/ict";

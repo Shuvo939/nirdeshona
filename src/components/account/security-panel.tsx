@@ -2,7 +2,7 @@
 
 import { useConfirm } from "@/components/ui/confirm";
 import { DELETE_UI } from "@/lib/i18n/delete-strings";
-import { Download, Laptop, LogOut, Pencil, ShieldCheck, Smartphone, Trash2, UserRound, Users } from "lucide-react";
+import { Download, Laptop, LogOut, Pencil, ShieldCheck, Smartphone, Trash2, UserRound, Users } from "@/components/icons";
 import Link from "@/components/ui/link";
 import { useActionState, useState, useTransition } from "react";
 

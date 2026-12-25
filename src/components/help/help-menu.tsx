@@ -1,6 +1,6 @@
 "use client";
 
-import { ChevronDown, ChevronRight, CircleHelp, Mail, MessageCircle } from "lucide-react";
+import { ChevronDown, ChevronRight, CircleHelp, Mail, MessageCircle } from "@/components/icons";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
 

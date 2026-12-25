@@ -1,4 +1,4 @@
-import { Eye, MonitorSmartphone, MousePointerClick, Percent, PlayCircle, Users } from "lucide-react";
+import { Eye, MonitorSmartphone, MousePointerClick, Percent, PlayCircle, Users } from "@/components/icons";
 import type { ReactNode } from "react";
 
 import Link from "@/components/ui/link";

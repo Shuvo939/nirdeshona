@@ -1,6 +1,6 @@
 "use client";
 
-import { Bookmark, EyeOff, Flag, Link2, MessageCircle, MoreHorizontal, Share2, ThumbsDown, ThumbsUp, Trash2, X, UserX } from "lucide-react";
+import { Bookmark, EyeOff, Flag, Link2, MessageCircle, MoreHorizontal, Share2, ThumbsDown, ThumbsUp, Trash2, X, UserX } from "@/components/icons";
 import { useEffect, useRef, useState, type ComponentProps } from "react";
 import { createPortal } from "react-dom";
 

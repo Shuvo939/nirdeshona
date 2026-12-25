@@ -1,6 +1,6 @@
 "use client";
 
-import { Check, Copy, Download, Expand, FolderOpen, Keyboard, Lightbulb, Loader2, MessageCircleQuestion, Minus, Play, Plus, RotateCcw, Save, Settings2, Shrink, Square, Trash2 } from "lucide-react";
+import { Check, Copy, Download, Expand, FolderOpen, Keyboard, Lightbulb, Loader2, MessageCircleQuestion, Minus, Play, Plus, RotateCcw, Save, Settings2, Shrink, Square, Trash2 } from "@/components/icons";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 

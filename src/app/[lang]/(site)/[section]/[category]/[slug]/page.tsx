@@ -2,7 +2,7 @@ import { AdSlot } from "@/components/ads/ad-slot";
 import type { Metadata } from "next";
 import { notFound, permanentRedirect } from "next/navigation";
 import type React from "react";
-import { ArrowRight, ChevronDown, Clock, Eye, Flame, Info, Languages, Link2, MessageCircle, MessageCircleQuestion } from "lucide-react";
+import { ArrowRight, ChevronDown, Clock, Eye, Flame, Info, Languages, Link2, MessageCircle, MessageCircleQuestion } from "@/components/icons";
 import Link from "@/components/ui/link";
 
 import { ArticleRow, LangBadge } from "@/components/content/article-card";

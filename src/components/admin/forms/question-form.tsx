@@ -1,6 +1,6 @@
 "use client";
 
-import { BadgeCheck, Copy, Plus, Trash2 } from "lucide-react";
+import { BadgeCheck, Copy, Plus, Trash2 } from "@/components/icons";
 import { useRouter } from "next/navigation";
 import { useRef, useState, useTransition } from "react";
 

@@ -1,6 +1,6 @@
 "use client";
 
-import { ChevronLeft, ChevronRight, Loader2, Pause, Play, RotateCcw } from "lucide-react";
+import { ChevronLeft, ChevronRight, Loader2, Pause, Play, RotateCcw } from "@/components/icons";
 import { useEffect, useState } from "react";
 
 import type { IctLabels } from "@/lib/i18n/ict";

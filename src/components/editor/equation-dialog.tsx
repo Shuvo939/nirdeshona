@@ -1,6 +1,6 @@
 "use client";
 
-import { Code2, Keyboard, Search, X } from "lucide-react";
+import { Code2, Keyboard, Search, X } from "@/components/icons";
 import { useEffect, useMemo, useRef, useState } from "react";
 
 import { MathTex } from "@/components/content/math";

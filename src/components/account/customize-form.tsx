@@ -1,7 +1,7 @@
 "use client";
 
 import { ProfileIcon } from "@/components/icons/nd-icons";
-import { Check, House, Monitor, Moon, RotateCcw, Sun, UserRoundPen } from "lucide-react";
+import { Check, House, Monitor, Moon, RotateCcw, Sun, UserRoundPen } from "@/components/icons";
 import { useState, type ReactNode } from "react";
 
 import { resetPrefs } from "@/app/actions/prefs";

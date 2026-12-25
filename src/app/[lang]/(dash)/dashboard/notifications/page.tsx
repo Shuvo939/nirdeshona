@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { Settings2 } from "lucide-react";
+import { Settings2 } from "@/components/icons";
 
 import { NotificationList } from "@/components/dashboard/notification-list";
 import { HeroAction, PageHero } from "@/components/ui/page-hero";

@@ -1,6 +1,6 @@
 "use client";
 
-import { Bell, ClipboardCheck, FileText, ListChecks, MessageCircleQuestion, MessageSquare, MessagesSquare, NotebookPen, Quote, RotateCcw, Search, Star, StickyNote, Trash2 } from "lucide-react";
+import { Bell, ClipboardCheck, FileText, ListChecks, MessageCircleQuestion, MessageSquare, MessagesSquare, NotebookPen, Quote, RotateCcw, Search, Star, StickyNote, Trash2 } from "@/components/icons";
 import { useRouter } from "next/navigation";
 import { useMemo, useState, useTransition } from "react";
 

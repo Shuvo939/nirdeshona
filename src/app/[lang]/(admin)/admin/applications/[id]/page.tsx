@@ -1,4 +1,4 @@
-import { ExternalLink, Mail, Phone } from "lucide-react";
+import { ExternalLink, Mail, Phone } from "@/components/icons";
 import { notFound } from "next/navigation";
 
 import { ApplicationReview } from "@/components/admin/forms/application-review";

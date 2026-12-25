@@ -1,6 +1,6 @@
 "use client";
 
-import { Crop, FlipHorizontal2, Loader2, RotateCcw, RotateCw, SlidersHorizontal, Sparkles, Undo2, ZoomIn, ZoomOut } from "lucide-react";
+import { Crop, FlipHorizontal2, Loader2, RotateCcw, RotateCw, SlidersHorizontal, Sparkles, Undo2, ZoomIn, ZoomOut } from "@/components/icons";
 import { useCallback, useEffect, useRef, useState, type PointerEvent as RPointerEvent } from "react";
 
 import { Overlay } from "@/components/ui/sheet";

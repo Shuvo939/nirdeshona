@@ -15,7 +15,7 @@ import {
   Trophy,
   Wrench,
   type LucideIcon,
-} from "lucide-react";
+} from "@/components/icons";
 
 import { CommunityIcon, TutorIcon } from "@/components/icons/nd-icons";
 import type { ShortcutKey, TabKey } from "@/lib/prefs/defs";

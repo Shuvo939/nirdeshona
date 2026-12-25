@@ -1,6 +1,6 @@
 "use client";
 
-import { CalendarCheck, Lightbulb, ListChecks, Sparkles } from "lucide-react";
+import { CalendarCheck, Lightbulb, ListChecks, Sparkles } from "@/components/icons";
 import { useState } from "react";
 
 import Link from "@/components/ui/link";

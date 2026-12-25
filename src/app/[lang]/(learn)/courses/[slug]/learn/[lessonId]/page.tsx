@@ -1,6 +1,6 @@
 import { AdSlot } from "@/components/ads/ad-slot";
 import type { Metadata } from "next";
-import { ArrowLeft, ChevronLeft, ChevronRight, ClipboardCheck, Clock, ExternalLink, FileDown, Lock, Paperclip } from "lucide-react";
+import { ArrowLeft, ChevronLeft, ChevronRight, ClipboardCheck, Clock, ExternalLink, FileDown, Lock, Paperclip } from "@/components/icons";
 import Link from "@/components/ui/link";
 import { notFound, redirect } from "next/navigation";
 import { after } from "next/server";

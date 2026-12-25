@@ -1,7 +1,7 @@
 "use client";
 
 import { HEADER_BTN, HEADER_ICON } from "@/components/layout/header-btn";
-import { Check, Globe, Languages } from "lucide-react";
+import { Check, Globe, Languages } from "@/components/icons";
 import { usePathname, useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useRef, useState } from "react";
 

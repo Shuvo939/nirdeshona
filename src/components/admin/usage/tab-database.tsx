@@ -1,4 +1,4 @@
-import { Archive, Database, HardDrive, SlidersHorizontal, Users } from "lucide-react";
+import { Archive, Database, HardDrive, SlidersHorizontal, Users } from "@/components/icons";
 
 import { ArchiveControls } from "@/components/admin/archive-controls";
 import { ComputeControls, RefreshPagesButton } from "@/components/admin/compute-controls";

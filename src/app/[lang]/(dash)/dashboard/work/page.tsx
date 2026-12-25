@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { CheckCircle2, ClipboardCheck, Flag, Inbox, ListChecks, NotebookPen, PenLine, School, Sparkles } from "lucide-react";
+import { CheckCircle2, ClipboardCheck, Flag, Inbox, ListChecks, NotebookPen, PenLine, School, Sparkles } from "@/components/icons";
 import { notFound, redirect } from "next/navigation";
 import type { ReactNode } from "react";
 

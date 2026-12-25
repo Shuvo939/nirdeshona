@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowDown, ArrowUp, Check, Plus, X } from "lucide-react";
+import { ArrowDown, ArrowUp, Check, Plus, X } from "@/components/icons";
 
 import { LiveField } from "@/components/editor/live-field";
 import { defaultEvaluation } from "@/lib/exam/question-input";

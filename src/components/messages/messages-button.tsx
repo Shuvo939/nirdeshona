@@ -1,7 +1,7 @@
 "use client";
 
 import { HEADER_BTN, HEADER_ICON } from "@/components/layout/header-btn";
-import { MessageCircle } from "lucide-react";
+import { MessageCircle } from "@/components/icons";
 import { usePathname } from "next/navigation";
 
 import { useAccount } from "@/components/account/account-provider";

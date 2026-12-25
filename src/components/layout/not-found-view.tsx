@@ -10,7 +10,7 @@ import {
   Home,
   Mail,
   Search,
-} from "lucide-react";
+} from "@/components/icons";
 import Link from "@/components/ui/link";
 import { usePathname, useRouter } from "next/navigation";
 

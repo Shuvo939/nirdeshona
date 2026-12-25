@@ -1,6 +1,6 @@
 "use client";
 
-import { Loader2, PenLine } from "lucide-react";
+import { Loader2, PenLine } from "@/components/icons";
 import dynamic from "next/dynamic";
 import { useRouter } from "next/navigation";
 import { useState } from "react";

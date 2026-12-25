@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { LogIn, FileText } from "lucide-react";
+import { LogIn, FileText } from "@/components/icons";
 import { notFound } from "next/navigation";
 
 import { IconArt } from "@/components/illustrations/art";

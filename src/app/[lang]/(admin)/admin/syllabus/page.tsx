@@ -1,4 +1,4 @@
-import { ChevronRight } from "lucide-react";
+import { ChevronRight } from "@/components/icons";
 
 import Link from "@/components/ui/link";
 import { notFound } from "next/navigation";

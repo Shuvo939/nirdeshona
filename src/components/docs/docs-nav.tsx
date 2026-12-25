@@ -1,6 +1,6 @@
 "use client";
 
-import { ChevronDown, ChevronRight, Lock } from "lucide-react";
+import { ChevronDown, ChevronRight, Lock } from "@/components/icons";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
 

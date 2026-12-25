@@ -27,7 +27,7 @@ import {
   Megaphone,
   UsersRound,
   type LucideIcon,
-} from "lucide-react";
+} from "@/components/icons";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 

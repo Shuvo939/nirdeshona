@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Megaphone, Paperclip, Pin } from "lucide-react";
+import { Megaphone, Paperclip, Pin } from "@/components/icons";
 import { notFound } from "next/navigation";
 
 import { KIND_TONE, kindOf } from "@/components/notices/kind";

@@ -1,6 +1,6 @@
 "use client";
 
-import { Cake, CalendarCheck, CircleAlert, CircleCheck } from "lucide-react";
+import { Cake, CalendarCheck, CircleAlert, CircleCheck } from "@/components/icons";
 import { useEffect, useMemo, useState } from "react";
 
 import { ageBetween, nextBirthday, parseYmd, withinLimit } from "@/lib/tools/age";

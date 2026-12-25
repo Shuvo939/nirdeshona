@@ -1,7 +1,7 @@
 "use client";
 
 import { HEADER_BTN, HEADER_ICON } from "@/components/layout/header-btn";
-import { Bell, LogIn, MessageCircle } from "lucide-react";
+import { Bell, LogIn, MessageCircle } from "@/components/icons";
 import Link from "@/components/ui/link";
 
 import { useAccount } from "@/components/account/account-provider";

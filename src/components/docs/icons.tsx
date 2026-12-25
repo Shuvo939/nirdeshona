@@ -8,7 +8,7 @@ import {
   ShieldCheck,
   Sparkles,
   type LucideIcon,
-} from "lucide-react";
+} from "@/components/icons";
 
 import type { DocSection } from "@/lib/docs/sections";
 

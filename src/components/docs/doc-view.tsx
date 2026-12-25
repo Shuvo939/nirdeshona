@@ -5,7 +5,7 @@ import {
   Clock,
   Languages,
   Lock,
-} from "lucide-react";
+} from "@/components/icons";
 
 import { ReadingSize } from "@/components/content/reading-size";
 import Link from "@/components/ui/link";

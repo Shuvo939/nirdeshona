@@ -1,6 +1,6 @@
 "use client";
 
-import { RotateCcw, ThumbsDown, ThumbsUp } from "lucide-react";
+import { RotateCcw, ThumbsDown, ThumbsUp } from "@/components/icons";
 import { useState } from "react";
 
 import { formatNumber } from "@/lib/i18n/config";

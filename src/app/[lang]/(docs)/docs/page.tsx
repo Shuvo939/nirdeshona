@@ -8,7 +8,7 @@ import {
   Lock,
   MessageCircle,
   Sparkles,
-} from "lucide-react";
+} from "@/components/icons";
 import { notFound } from "next/navigation";
 
 import { SathiLink } from "@/components/dashboard/sathi-link";

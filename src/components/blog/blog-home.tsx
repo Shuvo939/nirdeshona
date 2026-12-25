@@ -1,6 +1,6 @@
 import type React from "react";
 import { SocialSubnav } from "@/components/social/social-tabs";
-import { Flame, Rss } from "lucide-react";
+import { Flame, Rss } from "@/components/icons";
 
 import { CommunityComposer, RulesCard } from "@/components/social/composer";
 import { CommunityFrame } from "@/components/social/frame";

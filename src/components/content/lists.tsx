@@ -1,4 +1,4 @@
-import { Download, ExternalLink, FileText } from "lucide-react";
+import { Download, ExternalLink, FileText } from "@/components/icons";
 
 import { EmptyArt } from "@/components/illustrations/art";
 import { listDocuments } from "@/lib/content/queries";

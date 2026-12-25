@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { ArrowRight, CalendarClock, ClipboardList, Lock, Users } from "lucide-react";
+import { ArrowRight, CalendarClock, ClipboardList, Lock, Users } from "@/components/icons";
 import { notFound } from "next/navigation";
 
 import Link from "@/components/ui/link";

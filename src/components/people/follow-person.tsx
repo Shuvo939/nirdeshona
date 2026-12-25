@@ -1,6 +1,6 @@
 "use client";
 
-import { Check, Loader2, Plus, UserMinus, UserPlus } from "lucide-react";
+import { Check, Loader2, Plus, UserMinus, UserPlus } from "@/components/icons";
 import { useEffect, useState, useTransition } from "react";
 
 import { followState } from "@/app/actions/people";

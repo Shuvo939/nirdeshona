@@ -1,6 +1,6 @@
 "use client";
 
-import { EyeOff, Loader2 } from "lucide-react";
+import { EyeOff, Loader2 } from "@/components/icons";
 import { useEffect, useRef } from "react";
 
 import { useAccount } from "@/components/account/account-provider";

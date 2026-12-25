@@ -1,4 +1,4 @@
-import { BookOpen, ClipboardCheck, Clock, FileDown, FileText, PlayCircle, Star, Users } from "lucide-react";
+import { BookOpen, ClipboardCheck, Clock, FileDown, FileText, PlayCircle, Star, Users } from "@/components/icons";
 import Link from "@/components/ui/link";
 
 import type { CourseCard as Card } from "@/lib/courses";

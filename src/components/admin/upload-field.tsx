@@ -1,6 +1,6 @@
 "use client";
 
-import { FileUp, ImagePlus, X } from "lucide-react";
+import { FileUp, ImagePlus, X } from "@/components/icons";
 import { useRef, useState } from "react";
 
 import { publicUrl } from "@/lib/storage/url";

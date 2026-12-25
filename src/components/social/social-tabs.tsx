@@ -3,7 +3,7 @@
 import { TAB_DEST } from "@/components/account/catalog";
 
 
-import { BookOpenText, type LucideIcon, MessageCircleQuestion } from "lucide-react";
+import { BookOpenText, type LucideIcon, MessageCircleQuestion } from "@/components/icons";
 import { usePathname } from "next/navigation";
 
 import { CommunityIcon, FeedIcon } from "@/components/icons/nd-icons";

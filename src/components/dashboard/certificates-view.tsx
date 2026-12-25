@@ -1,4 +1,4 @@
-import { Award, BadgeCheck, CalendarDays, Clock, ExternalLink, Layers } from "lucide-react";
+import { Award, BadgeCheck, CalendarDays, Clock, ExternalLink, Layers } from "@/components/icons";
 
 import { CertificateSheet } from "@/components/course/certificate";
 import { CertificateThumb } from "@/components/course/certificate-thumb";

@@ -1,6 +1,6 @@
 "use client";
 
-import { LogIn, X } from "lucide-react";
+import { LogIn, X } from "@/components/icons";
 import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 

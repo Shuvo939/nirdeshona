@@ -1,6 +1,6 @@
 "use client";
 
-import { Archive, MailOpen, RotateCcw, Trash2 } from "lucide-react";
+import { Archive, MailOpen, RotateCcw, Trash2 } from "@/components/icons";
 import { useTransition } from "react";
 
 import { deleteMessage, setMessageStatus } from "@/app/actions/inbox";

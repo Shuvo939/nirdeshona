@@ -1,6 +1,6 @@
 "use client";
 
-import { Plus, RotateCcw, Trash2, Undo2 } from "lucide-react";
+import { Plus, RotateCcw, Trash2, Undo2 } from "@/components/icons";
 import { useMemo, useRef, useState } from "react";
 
 import { useConfirm } from "@/components/ui/confirm";

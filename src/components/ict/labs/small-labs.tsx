@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowLeftRight, KeyRound } from "lucide-react";
+import { ArrowLeftRight, KeyRound } from "@/components/icons";
 import { useState } from "react";
 
 import { subnet, transferSeconds } from "@/lib/ict/net";

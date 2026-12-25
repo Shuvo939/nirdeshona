@@ -1,6 +1,6 @@
 "use client";
 
-import { Check, CheckCircle2, Lightbulb, Loader2, PlayCircle, X } from "lucide-react";
+import { Check, CheckCircle2, Lightbulb, Loader2, PlayCircle, X } from "@/components/icons";
 import { useState } from "react";
 
 import { useAccount } from "@/components/account/account-provider";
