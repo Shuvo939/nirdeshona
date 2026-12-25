@@ -10,11 +10,11 @@ import { describe, expect, it } from "vitest";
  * exams/(list)/loading.tsx, so they do not wrap exams/[slug].
  */
 const APP = join(process.cwd(), "src", "app", "[lang]");
-const GROUPS = ["(site)", "(social)", "(help)"];
+const GROUPS = ["(site)", "(social)", "(help)", "(learn)"];
 
 /** Private pages (signed-in only, noindex) and ISR pages, where a skeleton is fine. */
 const ALLOWED = [
-  "(site)/courses/[slug]/learn/",
+  "(learn)/courses/[slug]/learn/",
   "(site)/courses/[slug]/progress",
   "(site)/exams/attempt/",
   "(dash)/dashboard/studio/writing/[id]",

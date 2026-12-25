@@ -1,3 +1,4 @@
+import { ictToolLocked } from "@/lib/ict/course";
 import { z } from "zod";
 
 import { getSessionUser } from "@/lib/auth/session";
@@ -24,6 +25,7 @@ export async function POST(req: Request) {
   const user = await getSessionUser();
   if (!user) return json({ error: "login" }, 401);
   if (await rateLimited("strict", `ict-project:${user.id}`)) return tooMany();
+  if (await ictToolLocked(user.id, "playground")) return json({ error: "pro" }, 402);
   const p = Create.safeParse(await req.json().catch(() => null));
   const files = p.success ? cleanFiles(p.data.files) : null;
   if (!p.success || !files) return json({ error: "invalid" }, 400);

@@ -66,9 +66,16 @@ email via **Resend** (one provider; a second, e.g. AWS SES, can be added later) 
   a node with questions below it is hidden instead of deleted. Public level lists show top-level, not hidden.
 - Courses (`lib/courses`): course → modules → lessons (text/video/pdf/quiz). A quiz lesson is an exam; it counts as done at the course's pass mark.
   Finishing every lesson issues a certificate (`/certificates/<serial>`). A course with students is archived, never deleted.
+  Access (`lib/courses/access*.ts`): a course is free, pro or mixed (Pro lessons ticked one by one); Pro = a plan with `courses.pro` or a
+  `course_grants` row (admin gives one learner one course). Lesson players live in the `(learn)` route group: no site header, footer or tab bar.
+  Built-in courses (`courses.builtin`, HSC ICT = "ict") mirror code: the content seed keeps their modules/lessons in step (`builtinKey`); admins
+  edit only access, price and Pro tools there.
 
 ## HSC ICT (`/ict`, docs/ICT.md)
-- Lessons, labs and challenges are code (`src/lib/ict/content/ch*.ts`, typed blocks); pages are static. Progress comes from `/api/ict/me`.
+- Lessons, labs and challenges are code (`src/lib/ict/content/ch*.ts`, typed blocks); pages are static (ISR). Progress comes from `/api/ict/me`.
+  It is a real course (`hsc-ict`, `scripts/content/ict-course.ts`): enrolment, lesson_progress and certificates go through `lib/courses`.
+  A Pro lesson's static page carries only its start; Pro learners get the body from `actions/ict-lesson.tsx`. Pro tools are checked in the APIs.
+  The course player is `(learn)/ict` with its own header (`components/ict/course-shell.tsx`) and the `.course-ui` card style.
 - Student code runs only in the browser: Web Workers in `public/vendor/ict` (C via JSCPP, Python via Pyodide, SQL via sql.js) and a sandboxed iframe for HTML — built by `scripts/ict/build.mjs` in `prebuild`, git-ignored. Never run student code on the server or against the main database.
 - UI strings live in `src/lib/i18n/ict.ts` (spread into dict.ts as `ict`). Verify every new C example/challenge runs in the C worker.
 

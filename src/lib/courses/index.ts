@@ -52,8 +52,10 @@ export type CourseCard = {
   featured: boolean;
   locale?: string;
   category?: string;
-  /** Where the card opens when it is not `/courses/<slug>` (the built-in HSC ICT course). */
+  /** Where the card opens when it is not `/courses/<slug>`. */
   path?: string;
+  access?: "free" | "pro" | "mixed";
+  priceBdt?: number | null;
 };
 
 const cardSelect = {
@@ -76,6 +78,8 @@ const cardSelect = {
   featured: courses.featured,
   locale: courses.locale,
   category: courses.category,
+  access: courses.access,
+  priceBdt: courses.priceBdt,
 };
 
 export const COURSE_CATEGORIES = ["basic", "school", "hsc", "admission", "jobs", "skills"] as const;

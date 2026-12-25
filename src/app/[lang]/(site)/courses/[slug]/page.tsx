@@ -1,3 +1,4 @@
+import { AdSlot } from "@/components/ads/ad-slot";
 import type { Metadata } from "next";
 import { Award, BookOpen, ChartNoAxesColumn, CheckCircle2, ChevronDown, ClipboardCheck, Clock, Infinity as InfinityIcon, Layers, Lock, MessageSquareText, Star, Users } from "lucide-react";
 import Link from "@/components/ui/link";
@@ -15,6 +16,8 @@ import { courseLd } from "@/lib/seo/json-ld";
 import { UserAvatar } from "@/components/ui/user-avatar";
 import { FollowPerson } from "@/components/people/follow-person";
 import { getSessionUser, roleAtLeast } from "@/lib/auth/session";
+import { courseTier, hasPro, lessonIsPro, lessonOpen } from "@/lib/courses/access";
+import { builtinLessonPath } from "@/lib/courses/builtin";
 import { completedLessonIds, courseNumbers, getCourse, getCurriculum, getEnrollment, instructorStats, isWishlisted, listReviews } from "@/lib/courses";
 import { formatNumber, isLocale, type Locale } from "@/lib/i18n/config";
 import { getDict } from "@/lib/i18n/dict";
@@ -45,13 +48,14 @@ export default async function CoursePage({ params }: PageProps<"/[lang]/courses/
   if (course.status !== "published" && !staff) notFound();
 
   const t = getDict(locale);
-  const [curriculum, numbers, reviews, enrollment, saved, teacher] = await Promise.all([
+  const [curriculum, numbers, reviews, enrollment, saved, teacher, tier] = await Promise.all([
     getCurriculum(course.id),
     courseNumbers(course.id),
     listReviews(course.id, { viewerId: user?.id, staff }),
     user ? getEnrollment(user.id, course.id) : null,
     user ? isWishlisted(user.id, course.id) : false,
     course.instructorId ? instructorStats(course.instructorId) : null,
+    staff ? ("pro" as const) : courseTier(user?.id, course.id),
   ]);
   const done = user && enrollment ? await completedLessonIds(user.id, course.id) : new Set<string>();
   const lessons = curriculum.flatMap((m) => m.lessons);
@@ -60,7 +64,11 @@ export default async function CoursePage({ params }: PageProps<"/[lang]/courses/
   const pct = lessons.length ? Math.round((done.size / lessons.length) * 100) : 0;
   const first = lessons[0];
   const resume = enrollment?.lastLessonId && lessons.some((l) => l.id === enrollment.lastLessonId) ? enrollment.lastLessonId : (lessons.find((l) => !done.has(l.id))?.id ?? first?.id);
-  const learn = (id: string) => href(locale, `/courses/${course.slug}/learn/${id}`);
+  const keyOf = new Map(lessons.map((l) => [l.id, l.builtinKey]));
+  // A built-in course (HSC ICT) has its own lesson pages; the rest open in the course player.
+  const learn = (id: string) => href(locale, builtinLessonPath(course.builtin, keyOf.get(id)) ?? `/courses/${course.slug}/learn/${id}`);
+  const sells = hasPro(course.access, lessons, course.proFeatures);
+  const accessLabel = course.access === "pro" ? t.courses.pro : course.access === "mixed" ? t.courses.mixed : t.courses.free;
   const self = href(locale, `/courses/${course.slug}`);
   const instructor = course.instructorName ?? row.instructor;
 
@@ -93,6 +101,28 @@ export default async function CoursePage({ params }: PageProps<"/[lang]/courses/
         <Link href={href(locale, `/login?next=${encodeURIComponent(self)}`)} className="inline-flex w-full items-center justify-center rounded-full bg-primary px-6 py-3 font-semibold text-primary-foreground">
           {t.courses.loginToEnroll}
         </Link>
+      )}
+      {sells && (
+        <div className="rounded-2xl bg-muted/60 p-4">
+          {tier === "pro" ? (
+            <p className="text-sm font-semibold text-success">{t.courses.proActive}</p>
+          ) : (
+            <>
+              <p className="text-sm font-semibold">{t.courses.proLockedText}</p>
+              {course.priceBdt ? (
+                <p className="mt-2 flex items-baseline gap-2">
+                  <span className="text-xs text-muted-foreground">{t.courses.priceFor}</span>
+                  <b className="text-2xl tabular-nums">৳{formatNumber(course.priceBdt, locale)}</b>
+                  {course.compareBdt && course.compareBdt > course.priceBdt && <s className="text-sm text-muted-foreground">৳{formatNumber(course.compareBdt, locale)}</s>}
+                </p>
+              ) : null}
+              <p className="mt-1 text-xs text-muted-foreground">{t.courses.orPlan}</p>
+              <Link href={href(locale, `/pricing?course=${encodeURIComponent(course.slug)}`)} className="mt-3 inline-flex min-h-10 w-full items-center justify-center rounded-full bg-foreground px-5 text-sm font-semibold text-background">
+                {t.courses.getPro}
+              </Link>
+            </>
+          )}
+        </div>
       )}
       {!enrollment && (
         <WishlistButton
@@ -154,7 +184,7 @@ export default async function CoursePage({ params }: PageProps<"/[lang]/courses/
         crumbs={[{ label: t.nav.home, href: href(locale, "/") }, { label: t.courses.title, href: href(locale, "/courses") }, { label: course.title }]}
         eyebrow={
           <Eyebrow>
-            <Layers className="size-3.5" /> {t.courses.difficulty[course.difficulty]} · {t.courses.free}
+            <Layers className="size-3.5" /> {t.courses.difficulty[course.difficulty]} · {accessLabel}
           </Eyebrow>
         }
       >
@@ -233,7 +263,9 @@ export default async function CoursePage({ params }: PageProps<"/[lang]/courses/
                     <ul className="border-t border-border">
                       {m.lessons.map((l) => {
                         const I = KIND_ICON[l.kind];
-                        const open = !!enrollment || l.preview || staff;
+                        const isPro = lessonIsPro(course.access, l);
+                        // A built-in course's lessons are public pages: readable before enrolling (Pro ones only to Pro learners).
+                        const open = staff || l.preview || ((!!enrollment || !!course.builtin) && lessonOpen(course.access, l, tier));
                         const body = (
                           <>
                             {done.has(l.id) ? <CheckCircle2 className="size-5 shrink-0 text-success" /> : <I className="size-5 shrink-0 text-primary/70" />}
@@ -244,6 +276,7 @@ export default async function CoursePage({ params }: PageProps<"/[lang]/courses/
                               </span>
                             </span>
                             {l.preview && !enrollment && <span className="rounded-full bg-accent-soft px-2 py-0.5 text-xs font-semibold text-warning">{t.courses.preview}</span>}
+                            {isPro && <span className="rounded-full bg-foreground px-2 py-0.5 text-xs font-semibold text-background">{t.courses.pro}</span>}
                             {!open && <Lock className="size-4 shrink-0 text-muted-foreground" />}
                           </>
                         );
@@ -265,6 +298,8 @@ export default async function CoursePage({ params }: PageProps<"/[lang]/courses/
               })}
             </div>
           </section>
+
+          <AdSlot slot="course-page" off={tier === "pro" || !!enrollment} />
 
           {course.description && (
             <section className="rounded-3xl border border-border bg-card p-5 shadow-soft sm:p-7">

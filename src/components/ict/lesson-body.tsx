@@ -1,0 +1,60 @@
+import { FlaskConical, Hammer, TriangleAlert } from "lucide-react";
+
+import { Blocks } from "@/components/ict/blocks";
+import { KnowledgeCheck, LessonDone } from "@/components/ict/lesson-client";
+import { TutorButton } from "@/components/ict/tutor-panel";
+import Link from "@/components/ui/link";
+import { findLesson, lessonKey } from "@/lib/ict/content";
+import type { Locale } from "@/lib/i18n/config";
+import { getDict } from "@/lib/i18n/dict";
+import { href } from "@/lib/utils";
+
+/** The body of an ICT lesson (everything after the objectives): rendered in the page, or for a Pro learner by the server action. */
+export function LessonBody({ chapterSlug, lessonSlug, locale }: { chapterSlug: string; lessonSlug: string; locale: Locale }) {
+  const f = findLesson(chapterSlug, lessonSlug);
+  if (!f) return null;
+  const { chapter: c, lesson: l } = f;
+  const lang = locale;
+  const L = getDict(locale).ict;
+  const base = href(locale, "/ict");
+  const key = lessonKey(c, l);
+  return (
+    <>
+          <Blocks blocks={l.blocks} locale={lang} L={L} lesson={key} />
+
+          {l.mistakes && l.mistakes.length > 0 && (
+            <section className="rounded-3xl border border-danger/25 bg-danger-soft/50 p-4 sm:p-5">
+              <h2 className="flex items-center gap-2 font-bold">
+                <TriangleAlert className="size-4" /> {L.mistakes}
+              </h2>
+              <ul className="mt-2 flex list-disc flex-col gap-1 pl-5 text-[15px]">
+                {l.mistakes.map((m) => (
+                  <li key={m}>{m}</li>
+                ))}
+              </ul>
+            </section>
+          )}
+
+          {l.task && (
+            <section className="rounded-3xl bg-foreground p-4 text-background sm:p-5">
+              <h2 className="flex items-center gap-2 font-bold">
+                <Hammer className="size-4" /> {L.task}: {l.task.title}
+              </h2>
+              <p className="mt-1 text-[15px] leading-relaxed opacity-90">{l.task.md}</p>
+              {l.task.lab && (
+                <Link href={`${base}/lab/${l.task.lab}`} className="mt-3 inline-flex h-10 items-center gap-1.5 rounded-full bg-background px-4 text-sm font-semibold text-foreground">
+                  <FlaskConical className="size-4" /> {L.openLab}: {L.labNames[l.task.lab]}
+                </Link>
+              )}
+            </section>
+          )}
+
+          <KnowledgeCheck checks={l.checks} lesson={key} L={L} locale={lang} />
+
+          <div className="flex flex-wrap items-center gap-2">
+            <LessonDone lesson={key} L={L} />
+            <TutorButton label={L.tutorPanel.open} lesson={key} className="bg-muted text-foreground" />
+          </div>
+    </>
+  );
+}

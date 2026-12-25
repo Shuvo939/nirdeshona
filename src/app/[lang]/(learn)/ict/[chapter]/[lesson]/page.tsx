@@ -1,11 +1,13 @@
 import type { Metadata } from "next";
-import { ArrowLeft, ArrowRight, BookMarked, Clock, FlaskConical, Hammer, Target, TriangleAlert } from "lucide-react";
+import { ArrowLeft, ArrowRight, BookMarked, Clock, Target } from "lucide-react";
 import { notFound } from "next/navigation";
 
 import { ReadingSize } from "@/components/content/reading-size";
 import { Blocks } from "@/components/ict/blocks";
-import { KnowledgeCheck, LessonDone } from "@/components/ict/lesson-client";
-import { TutorButton } from "@/components/ict/tutor-panel";
+import { CourseAd } from "@/components/ict/course-ad";
+import { LessonBody } from "@/components/ict/lesson-body";
+import { ProGate } from "@/components/ict/pro-gate";
+import { ictCourse, ictLessonOpen } from "@/lib/ict/course";
 import Link from "@/components/ui/link";
 import { Crumbs } from "@/components/ui/page-hero";
 import { ALL_LESSONS, byKey, findLesson, lessonKey } from "@/lib/ict/content";
@@ -14,6 +16,8 @@ import { getDict } from "@/lib/i18n/dict";
 import { href } from "@/lib/utils";
 
 export const dynamicParams = false;
+// Static, refreshed when staff change who may open a lesson (and every five minutes).
+export const revalidate = 300;
 export const generateStaticParams = () => LOCALES.flatMap((lang) => ALL_LESSONS.map((x) => ({ lang, chapter: x.chapter.slug, lesson: x.lesson.slug })));
 
 export async function generateMetadata({ params }: PageProps<"/[lang]/ict/[chapter]/[lesson]">): Promise<Metadata> {
@@ -34,6 +38,9 @@ export default async function LessonPage({ params }: PageProps<"/[lang]/ict/[cha
   const L = t.ict;
   const base = href(lang, "/ict");
   const key = lessonKey(c, l);
+  // A Pro lesson's page carries only its start; Pro learners get the rest from the server (ProGate).
+  const course = await ictCourse().catch(() => null);
+  const locked = !ictLessonOpen(course, key, "free");
   const jsonLd = { "@context": "https://schema.org", "@type": "LearningResource", name: l.title, inLanguage: "bn", educationalLevel: "HSC", learningResourceType: "Lesson", timeRequired: `PT${l.minutes}M`, teaches: l.objectives, isPartOf: { "@type": "Course", name: L.name } };
   return (
     <div className="mx-auto max-w-3xl px-4 pb-16 pt-4 sm:pt-6">
@@ -84,41 +91,9 @@ export default async function LessonPage({ params }: PageProps<"/[lang]/ict/[cha
           )}
         </section>
 
-        <Blocks blocks={l.blocks} locale={lang} L={L} lesson={key} />
+        {locked ? <ProGate lesson={key} locale={lang} teaser={<Blocks blocks={l.blocks.slice(0, 1)} locale={lang} L={L} lesson={key} />} /> : <LessonBody chapterSlug={c.slug} lessonSlug={l.slug} locale={lang} />}
 
-        {l.mistakes && l.mistakes.length > 0 && (
-          <section className="rounded-3xl border border-danger/25 bg-danger-soft/50 p-4 sm:p-5">
-            <h2 className="flex items-center gap-2 font-bold">
-              <TriangleAlert className="size-4" /> {L.mistakes}
-            </h2>
-            <ul className="mt-2 flex list-disc flex-col gap-1 pl-5 text-[15px]">
-              {l.mistakes.map((m) => (
-                <li key={m}>{m}</li>
-              ))}
-            </ul>
-          </section>
-        )}
-
-        {l.task && (
-          <section className="rounded-3xl bg-foreground p-4 text-background sm:p-5">
-            <h2 className="flex items-center gap-2 font-bold">
-              <Hammer className="size-4" /> {L.task}: {l.task.title}
-            </h2>
-            <p className="mt-1 text-[15px] leading-relaxed opacity-90">{l.task.md}</p>
-            {l.task.lab && (
-              <Link href={`${base}/lab/${l.task.lab}`} className="mt-3 inline-flex h-10 items-center gap-1.5 rounded-full bg-background px-4 text-sm font-semibold text-foreground">
-                <FlaskConical className="size-4" /> {L.openLab}: {L.labNames[l.task.lab]}
-              </Link>
-            )}
-          </section>
-        )}
-
-        <KnowledgeCheck checks={l.checks} lesson={key} L={L} locale={lang} />
-
-        <div className="flex flex-wrap items-center gap-2">
-          <LessonDone lesson={key} L={L} />
-          <TutorButton label={L.tutorPanel.open} lesson={key} className="bg-muted text-foreground" />
-        </div>
+        <CourseAd slot="lesson-end" />
 
         <nav className="grid gap-3 sm:grid-cols-2" aria-label={`${L.prev} / ${L.next}`}>
           {prev ? (

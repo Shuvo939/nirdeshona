@@ -1,3 +1,4 @@
+import { CourseAd } from "@/components/ict/course-ad";
 import type { Metadata } from "next";
 import { ArrowRight, BookOpen, ClipboardList, Code2, FlaskConical, GraduationCap, Layers, Timer, Trophy } from "lucide-react";
 import { notFound } from "next/navigation";
@@ -102,6 +103,8 @@ export default async function IctHome({ params }: PageProps<"/[lang]/ict">) {
             ))}
           </ul>
         </section>
+
+        <CourseAd slot="course-home" />
 
         <section>
           <div className="mb-3 flex items-end justify-between gap-2 px-1">

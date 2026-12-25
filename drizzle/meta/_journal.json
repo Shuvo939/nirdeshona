@@ -575,6 +575,13 @@
       "when": 1798165735110,
       "tag": "0081_flat_cerise",
       "breakpoints": true
+    },
+    {
+      "idx": 82,
+      "version": "7",
+      "when": 1798169102692,
+      "tag": "0082_calm_karma",
+      "breakpoints": true
     }
   ]
 }

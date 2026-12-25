@@ -1,3 +1,4 @@
+import { ToolGate } from "@/components/ict/pro-gate";
 import type { Metadata } from "next";
 import { Code2 } from "lucide-react";
 import { notFound } from "next/navigation";
@@ -27,7 +28,9 @@ export default async function CodeHome({ params }: PageProps<"/[lang]/ict/code">
     <>
       <PageHero title={L.playground} text={L.playgroundText} crumbs={[{ label: t.nav.home, href: href(lang, "/") }, { label: L.title, href: href(lang, "/ict") }, { label: L.playground }]} aside={<IconArt><Code2 className="size-[38%]" /></IconArt>} />
       <div className="mx-auto max-w-6xl px-4 pb-12 pt-2">
-        <ProjectsHome locale={lang} L={L} />
+        <ToolGate tool="playground" locale={lang}>
+          <ProjectsHome locale={lang} L={L} />
+        </ToolGate>
       </div>
     </>
   );

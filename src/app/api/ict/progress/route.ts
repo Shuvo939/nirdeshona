@@ -3,6 +3,7 @@ import { z } from "zod";
 import { getSessionUser } from "@/lib/auth/session";
 import { rateLimited, tooMany } from "@/lib/edge";
 import { json, sameOrigin } from "@/lib/http";
+import { ictCourse, ictLessonOpen, ictTier } from "@/lib/ict/course";
 import { ACTIVITY_KINDS, bumpActivity, recordLesson } from "@/lib/ict/progress";
 
 const Body = z.union([
@@ -23,6 +24,8 @@ export async function POST(req: Request) {
     await bumpActivity(user.id, p.data.activity);
     return json({ ok: true });
   }
+  const course = await ictCourse().catch(() => null);
+  if (!ictLessonOpen(course, p.data.lesson, await ictTier(user.id, course))) return json({ error: "pro" }, 402);
   const r = await recordLesson(user.id, p.data.lesson, p.data);
-  return r ? json({ ok: true }) : json({ error: "not_found" }, 404);
+  return r ? json({ ok: true, course: r.course }) : json({ error: "not_found" }, 404);
 }

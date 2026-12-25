@@ -16,6 +16,7 @@ import {
   contactMessages,
   courseLessons,
   courseModules,
+  courseGrants,
   courseReviews,
   courses,
   enrollments,
@@ -453,6 +454,8 @@ export async function getCourseAdmin(id: string) {
         kind: courseLessons.kind,
         minutes: courseLessons.minutes,
         preview: courseLessons.preview,
+        pro: courseLessons.pro,
+        builtinKey: courseLessons.builtinKey,
         sort: courseLessons.sort,
         examId: courseLessons.examId,
         done: sql<number>`(select count(*)::int from lesson_progress p where p.lesson_id = ${courseLessons.id})`,
@@ -760,4 +763,15 @@ export async function adminTodo(content: boolean, admin = false): Promise<AdminT
     { key: "applications", label: "New applications", href: "/applications?status=new", n: Number(r?.applications ?? 0) },
   ];
   return all.filter((t) => t.n > 0);
+}
+
+/** Learners given Pro access to one course by hand (newest first). */
+export async function courseGrantsAdmin(courseId: string) {
+  return db
+    .select({ userId: courseGrants.userId, name: users.name, email: users.email, username: users.username, endsAt: courseGrants.endsAt, note: courseGrants.note, createdAt: courseGrants.createdAt })
+    .from(courseGrants)
+    .innerJoin(users, eq(users.id, courseGrants.userId))
+    .where(eq(courseGrants.courseId, courseId))
+    .orderBy(desc(courseGrants.createdAt))
+    .limit(200);
 }

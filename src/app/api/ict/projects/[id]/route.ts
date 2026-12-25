@@ -1,3 +1,4 @@
+import { ictToolLocked } from "@/lib/ict/course";
 import { z } from "zod";
 
 import { getSessionUser } from "@/lib/auth/session";
@@ -26,6 +27,7 @@ export async function PATCH(req: Request, ctx: RouteContext<"/api/ict/projects/[
   const user = await getSessionUser();
   if (!user) return json({ error: "login" }, 401);
   if (await rateLimited("normal", `ict-save:${user.id}`)) return tooMany();
+  if (await ictToolLocked(user.id, "playground")) return json({ error: "pro" }, 402);
   const p = Patch.safeParse(await req.json().catch(() => null));
   const files = p.success && p.data.files ? cleanFiles(p.data.files) : undefined;
   if (!p.success || !uuid.test(id) || files === null) return json({ error: "invalid" }, 400);

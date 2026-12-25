@@ -98,7 +98,8 @@ function script(src: string, attrs: Record<string, string> = {}): Promise<void> 
 type W = Window & { adsbygoogle?: unknown[]; googletag?: { cmd: (() => void)[]; defineSlot: (...a: unknown[]) => { addService: (s: unknown) => unknown } | null; pubads: () => unknown; enableServices: () => void; display: (id: string) => void } };
 
 /** `wideOnly`: for side rails that phones don't show (no request is made on a narrow screen). */
-export function AdSlot({ slot, className, wideOnly }: { slot: AdSlotKey; className?: string; wideOnly?: boolean }) {
+/** `off`: the page knows this viewer gets no ads here (a Pro learner of the course). */
+export function AdSlot({ slot, className, wideOnly, off }: { slot: AdSlotKey; className?: string; wideOnly?: boolean; off?: boolean }) {
   const path = usePathname() ?? "/";
   const { status, user } = useAccount();
   const { adFree, kind, level, group, ready } = usePrefs();
@@ -111,7 +112,7 @@ export function AdSlot({ slot, className, wideOnly }: { slot: AdSlotKey; classNa
 
   // Choose (once the account is known, so members get member campaigns and ad-free plans none).
   useEffect(() => {
-    if (status !== "ready" || (user && !ready) || adFree || adFreePath(path, slot)) return;
+    if (off || status !== "ready" || (user && !ready) || adFree || adFreePath(path, slot)) return;
     if (wideOnly && !window.matchMedia("(min-width: 1024px)").matches) return;
     let alive = true;
     const q: Record<string, string> = { l: locale, m: user ? "1" : "0", d: window.matchMedia("(min-width: 768px)").matches ? "desktop" : "mobile" };
@@ -129,7 +130,7 @@ export function AdSlot({ slot, className, wideOnly }: { slot: AdSlotKey; classNa
       alive = false;
       setAd(null);
     };
-  }, [status, user, ready, adFree, kind, level, group, path, slot, locale, wideOnly]);
+  }, [off, status, user, ready, adFree, kind, level, group, path, slot, locale, wideOnly]);
 
   // Count an impression once it has been at least half visible for a second.
   useEffect(() => {
@@ -183,7 +184,7 @@ export function AdSlot({ slot, className, wideOnly }: { slot: AdSlotKey; classNa
     }
   }, [ad, slot]);
 
-  if (!ad) return null;
+  if (!ad || off) return null;
   const click = ad.link ? `/api/ads/click?c=${ad.id}&s=${slot}&d=${dims.d}&a=${dims.a}` : undefined;
   return (
     <aside ref={box} aria-label={label} className={cn("nd-ad mx-auto w-full print:hidden", slot === "article-side" ? "max-w-[300px]" : "max-w-3xl", className)}>

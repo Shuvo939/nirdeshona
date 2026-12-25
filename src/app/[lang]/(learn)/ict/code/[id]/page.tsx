@@ -1,3 +1,4 @@
+import { ToolGate } from "@/components/ict/pro-gate";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
@@ -24,7 +25,9 @@ export default async function ProjectPage({ params }: PageProps<"/[lang]/ict/cod
     <div className="mx-auto max-w-6xl px-4 pb-12 pt-4">
       <Crumbs items={[{ label: L.title, href: href(lang, "/ict") }, { label: L.playground, href: href(lang, "/ict/code") }, { label: p.title }]} className="mb-3 max-sm:hidden" />
       <div className="rounded-3xl bg-card p-3 shadow-soft sm:p-4">
-        <Workspace locale={lang} L={L} project={{ id: p.id, title: p.title, kind: p.kind as CodeLang, files: p.files }} />
+        <ToolGate tool="playground" locale={lang}>
+          <Workspace locale={lang} L={L} project={{ id: p.id, title: p.title, kind: p.kind as CodeLang, files: p.files }} />
+        </ToolGate>
       </div>
     </div>
   );

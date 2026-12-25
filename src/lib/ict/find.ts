@@ -1,7 +1,7 @@
-import type { CourseCard } from "@/lib/courses";
 import { formatNumber, type Locale } from "@/lib/i18n/config";
 
-import { ALL_LESSONS, CHAPTERS, totals } from "./content";
+import { CHAPTERS, totals } from "./content";
+import { ICT_COURSE_SLUG } from "./course-rows";
 
 /**
  * Finding the HSC ICT course by name. The course is code-defined (not a `courses` row), so the
@@ -58,7 +58,7 @@ export function findIct(query: string, locale: Locale, limit = 6): IctHit[] {
       snippet: bn
         ? `${formatNumber(totals.chapters, locale)} অধ্যায়, ${formatNumber(totals.lessons, locale)}টি পাঠ, ভার্চুয়াল ল্যাব আর ব্রাউজারেই C, Python, SQL, HTML`
         : `${totals.chapters} chapters, ${totals.lessons} lessons, virtual labs and C, Python, SQL, HTML in the browser`,
-      path: "/ict",
+      path: `/courses/${ICT_COURSE_SLUG}`,
     });
   }
   const has = (...texts: string[]) => texts.some((t) => norm(t).includes(q));
@@ -73,39 +73,4 @@ export function findIct(query: string, locale: Locale, limit = 6): IctHit[] {
     }
   }
   return hits.slice(0, limit);
-}
-
-/** The HSC ICT course as a course-list card (shelf "hsc", level "intermediate"). */
-export function ictCourseCard(locale: Locale): CourseCard {
-  const bn = locale === "bn";
-  return {
-    id: "ict",
-    slug: "ict",
-    path: "/ict",
-    title: bn ? "এইচএসসি আইসিটি (HSC ICT)" : "HSC ICT",
-    subtitle: bn
-      ? `NCTB-এর ${formatNumber(totals.chapters, locale)} অধ্যায়, ভার্চুয়াল ল্যাব, কোডিং চ্যালেঞ্জ আর ব্রাউজারেই C, Python, SQL, HTML চালানো।`
-      : `All ${totals.chapters} NCTB chapters, virtual labs, coding challenges and C, Python, SQL, HTML running in the browser.`,
-    coverKey: null,
-    difficulty: "intermediate",
-    instructor: bn ? "নির্দেশনা টিম" : "Nirdeshona team",
-    lessons: ALL_LESSONS.length,
-    minutes: totals.minutes,
-    students: 0,
-    rating: null,
-    reviews: 0,
-    levelBn: "এইচএসসি",
-    levelEn: "HSC",
-    subjectBn: "তথ্য ও যোগাযোগ প্রযুক্তি",
-    subjectEn: "ICT",
-    featured: true,
-    category: "hsc",
-  };
-}
-
-/** Whether the ICT card belongs in a course list with these filters. */
-export function ictInList(f: { difficulty?: string; category?: string; q?: string }, locale: Locale): boolean {
-  if (f.category && f.category !== "hsc") return false;
-  if (f.difficulty && f.difficulty !== "intermediate") return false;
-  return !f.q || findIct(f.q, locale, 1).length > 0;
 }
