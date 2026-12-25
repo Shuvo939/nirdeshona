@@ -1,4 +1,5 @@
-import { ArrowLeft, Award, BarChart3, ClipboardCheck, Code2, FlaskConical, GraduationCap, House, Info, LayoutGrid, NotebookPen, Star, Trophy } from "lucide-react";
+import { ArrowLeft } from "lucide-react";
+import { CertificateIcon, ChallengeIcon, CodeIcon, HomeIcon, InfoIcon, LabIcon, MoreIcon, NotesIcon, ProgressIcon, ReviewIcon, TestIcon, TutorIcon } from "@/components/ict/course-icons";
 
 import { AppMark } from "@/components/layout/brand";
 import { HeaderAccount } from "@/components/layout/header-account";
@@ -38,16 +39,14 @@ export async function IctCourseHeader({ locale }: { locale: Locale }) {
   ];
   const i = "size-5";
   const more: MoreItem[] = [
-    { href: home, label: S.home, icon: <House className={i} />, exact: true },
-    { href: "code", label: S.code, icon: <Code2 className={i} /> },
-    { href: "challenges", label: S.challenges, icon: <Trophy className={i} /> },
-    { href: "tests", label: S.tests, icon: <ClipboardCheck className={i} /> },
-    { event: "tutor", label: L.tutor, icon: <GraduationCap className={i} /> },
-    { href: href(locale, "/courses/{course}/progress"), label: S.progressPage, icon: <BarChart3 className={i} /> },
-    { event: "notes", href: href(locale, "/dashboard/notes?course={courseId}"), label: S.courseNotes, icon: <NotebookPen className={i} /> },
-    { href: href(locale, "/certificates/{serial}"), label: S.certificateGet, icon: <Award className={i} />, need: "serial" },
-    { href: href(locale, "/courses/{course}#reviews"), label: S.reviews, icon: <Star className={i} /> },
-    { href: href(locale, `/courses/${ICT_COURSE_SLUG}`), label: S.courseInfo, icon: <Info className={i} /> },
+    { href: home, label: S.home, icon: <HomeIcon className={i} />, exact: true },
+    { href: "code", label: S.code, icon: <CodeIcon className={i} /> },
+    { event: "tutor", label: L.tutor, icon: <TutorIcon className={i} /> },
+    { href: href(locale, "/courses/{course}/progress"), label: S.progressPage, icon: <ProgressIcon className={i} /> },
+    { event: "notes", href: href(locale, "/dashboard/notes?course={courseId}"), label: S.courseNotes, icon: <NotesIcon className={i} /> },
+    { href: href(locale, "/certificates/{serial}"), label: S.certificateGet, icon: <CertificateIcon className={i} />, need: "serial" },
+    { href: href(locale, "/courses/{course}#reviews"), label: S.reviews, icon: <ReviewIcon className={i} /> },
+    { href: href(locale, `/courses/${ICT_COURSE_SLUG}`), label: S.courseInfo, icon: <InfoIcon className={i} /> },
   ];
   return (
     <>
@@ -65,23 +64,27 @@ export async function IctCourseHeader({ locale }: { locale: Locale }) {
             <AppMark priority className="size-9" alt={t.brand} />
           </Link>
           <Link href={home} className="flex min-w-0 items-center gap-2.5 pl-1 lg:border-l lg:border-border lg:pl-3">
-            <CourseProgress label={S.progressN} />
+            <CourseProgress label={S.progressN} locale={locale} />
           </Link>
           <CourseNav items={nav} />
           <div className="ml-auto flex shrink-0 items-center gap-1 sm:gap-1.5">
             <QaHeaderButton label={S.qa} />
             <TutorButton label={L.tutor} className="h-10 bg-muted px-3 text-foreground max-sm:hidden" />
             <MoreButton label={S.more} className="grid size-10 place-items-center rounded-full hover:bg-muted max-sm:hidden">
-              <LayoutGrid className="size-5" />
+              <MoreIcon className="size-5" />
             </MoreButton>
+            {/* Tests sit beside the bell (computers have them in the course tabs). */}
+            <Link href={`${home}/tests`} aria-label={S.tests} title={S.tests} className="grid size-10 shrink-0 place-items-center rounded-full bg-muted transition hover:bg-muted/70 active:scale-95 lg:hidden">
+              <TestIcon className="size-5" />
+            </Link>
             <HeaderAccount locale={locale} labels={accountLabels} />
           </div>
         </div>
       </header>
       <CourseTabBar
-        items={[nav[0], nav[1], nav[2], nav[4]]}
-        icons={[<House key="h" className="size-5" />, <FlaskConical key="l" className="size-5" />, <Code2 key="c" className="size-5" />, <ClipboardCheck key="x" className="size-5" />]}
-        more={{ label: S.more, icon: <LayoutGrid className="size-5" /> }}
+        items={[nav[0], nav[1], nav[2], nav[3]]}
+        icons={[<HomeIcon key="h" className="size-5" />, <LabIcon key="l" className="size-5" />, <CodeIcon key="c" className="size-5" />, <ChallengeIcon key="x" className="size-5" />]}
+        more={{ label: S.more, icon: <MoreIcon className="size-5" /> }}
       />
       <CourseMore title={S.more} close={S.close} base={home} items={more} />
     </>
