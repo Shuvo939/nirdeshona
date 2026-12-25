@@ -13,6 +13,14 @@ import { cn } from "@/lib/utils";
 
 import { useIctMe } from "./me";
 
+export const QA_EVENT = "nd:ict-qa";
+
+/** Scroll to the lesson's Q&A (no #hash in the address) and open its tab. */
+export function openLessonQa() {
+  window.dispatchEvent(new Event(QA_EVENT));
+  document.getElementById("lesson-qa")?.scrollIntoView({ behavior: "smooth", block: "start" });
+}
+
 type Labels = { qa: string; notes: string; enrollForNotes: string; enroll: string; enrolling: string };
 
 /** Under the lesson, as on course sites: questions and answers about this lesson, and the learner's own notes. */
@@ -26,9 +34,15 @@ export function LessonExtras({ lessonId, courseId, self, locale, labels, communi
     if (tab !== "notes" || !enrolled || mine) return;
     myLessonNotes(lessonId).then((r) => setMine("notes" in r ? (r.notes as NoteItem[]) : []));
   }, [tab, enrolled, mine, lessonId]);
+  // The Q&A buttons in the player's bars open this tab.
+  useEffect(() => {
+    const on = () => setTab("qa");
+    window.addEventListener(QA_EVENT, on);
+    return () => window.removeEventListener(QA_EVENT, on);
+  }, []);
   const login = `/${locale}/login?next=${encodeURIComponent(self)}`;
   return (
-    <section className="not-prose overflow-hidden rounded-3xl bg-card shadow-soft">
+    <section id="lesson-qa" className="not-prose scroll-mt-20 overflow-hidden rounded-3xl bg-card shadow-soft">
       <div role="tablist" className="flex border-b border-border">
         {(
           [

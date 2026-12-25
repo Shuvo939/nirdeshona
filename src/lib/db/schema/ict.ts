@@ -22,6 +22,10 @@ export const ictProgress = pgTable(
     lastScore: integer().notNull().default(0),
     total: integer().notNull().default(0),
     tries: integer().notNull().default(0),
+    /** The latest attempt's answers (one per question, as given), so a reload shows them marked. */
+    answers: jsonb().$type<unknown[] | null>(),
+    /** Every attempt's score, newest last (at most 30). */
+    history: jsonb().$type<{ s: number; t: number; at: string }[]>().notNull().default([]),
     updatedAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
   },
   (t) => [primaryKey({ columns: [t.userId, t.lesson] }), index().on(t.userId, t.updatedAt)],

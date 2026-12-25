@@ -14,8 +14,8 @@ type Ctx = {
   course: IctAccess | null;
   loading: boolean;
   refresh: () => Promise<void>;
-  record: (lesson: string, body: { done?: boolean; score?: number; total?: number }) => Promise<boolean>;
-  recordFull: (lesson: string, body: { done?: boolean; score?: number; total?: number }) => Promise<RecordResult>;
+  record: (lesson: string, body: { done?: boolean; score?: number; total?: number; answers?: unknown[] }) => Promise<boolean>;
+  recordFull: (lesson: string, body: { done?: boolean; score?: number; total?: number; answers?: unknown[] }) => Promise<RecordResult>;
   /** Is this lesson ("ch3/conversion") locked for the learner? */
   lessonLocked: (key: string) => boolean;
   /** Is this tool ("labs", "challenges", "playground", "tests", "tutor") locked for the learner? */
@@ -56,7 +56,7 @@ export function IctMeProvider({ children }: { children: ReactNode }) {
     queueMicrotask(() => void refresh());
   }, [status, uid, refresh]);
   const recordFull = useCallback(
-    async (lesson: string, body: { done?: boolean; score?: number; total?: number }): Promise<RecordResult> => {
+    async (lesson: string, body: { done?: boolean; score?: number; total?: number; answers?: unknown[] }): Promise<RecordResult> => {
       if (!user) return { ok: false };
       const r = await fetch("/api/ict/progress", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ lesson, ...body }) }).catch(() => null);
       const j = (await r?.json().catch(() => null)) as { course?: { serial: string | null; courseDone: boolean } | null; error?: string } | null;
@@ -65,7 +65,7 @@ export function IctMeProvider({ children }: { children: ReactNode }) {
     },
     [user, refresh],
   );
-  const record = useCallback(async (lesson: string, body: { done?: boolean; score?: number; total?: number }) => (await recordFull(lesson, body)).ok, [recordFull]);
+  const record = useCallback(async (lesson: string, body: { done?: boolean; score?: number; total?: number; answers?: unknown[] }) => (await recordFull(lesson, body)).ok, [recordFull]);
   const pro = me?.tier === "pro";
   const lessonLocked = useCallback((key: string) => !!course && !pro && course.proLessons.includes(key), [course, pro]);
   const toolLocked = useCallback((tool: string) => !!course && !pro && course.proTools.includes(tool), [course, pro]);

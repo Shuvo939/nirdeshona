@@ -7,7 +7,7 @@ import { ictCourse, ictLessonOpen, ictTier, ictTouchLesson } from "@/lib/ict/cou
 import { ACTIVITY_KINDS, bumpActivity, recordLesson } from "@/lib/ict/progress";
 
 const Body = z.union([
-  z.object({ lesson: z.string().regex(/^ch[1-6]\/[a-z0-9-]{2,60}$/), done: z.boolean().optional(), score: z.number().int().min(0).max(50).optional(), total: z.number().int().min(1).max(50).optional() }),
+  z.object({ lesson: z.string().regex(/^ch[1-6]\/[a-z0-9-]{2,60}$/), done: z.boolean().optional(), score: z.number().int().min(0).max(50).optional(), total: z.number().int().min(1).max(50).optional(), answers: z.array(z.unknown()).max(50).optional() }),
   z.object({ activity: z.enum(["lab", "run"]) }),
   z.object({ seen: z.string().regex(/^ch[1-6]\/[a-z0-9-]{2,60}$/) }),
 ]);

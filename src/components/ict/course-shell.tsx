@@ -10,7 +10,7 @@ import type { Locale } from "@/lib/i18n/config";
 import { getDict } from "@/lib/i18n/dict";
 import { href } from "@/lib/utils";
 
-import { CourseContents, CourseMore, CourseNav, CourseProgress, CourseTabBar, MoreButton, type MoreItem, type Outline } from "./course-shell-client";
+import { CourseContents, CourseMore, CourseNav, CourseProgress, CourseTabBar, MoreButton, QaHeaderButton, type MoreItem, type Outline } from "./course-shell-client";
 import { ContentsIcon } from "./contents-icon";
 import { TutorButton } from "./tutor-panel";
 
@@ -73,11 +73,9 @@ export async function IctCourseHeader({ locale }: { locale: Locale }) {
           </Link>
           <CourseNav items={nav} />
           <div className="ml-auto flex shrink-0 items-center gap-1 sm:gap-1.5">
+            <QaHeaderButton label={S.qa} />
             <TutorButton label={L.tutor} className="h-10 bg-muted px-3 text-foreground max-sm:hidden" />
             <MoreButton label={S.more} className="grid size-10 place-items-center rounded-full hover:bg-muted max-sm:hidden">
-              <LayoutGrid className="size-5" />
-            </MoreButton>
-            <MoreButton label={S.more} className="grid size-10 place-items-center rounded-full hover:bg-muted sm:hidden">
               <LayoutGrid className="size-5" />
             </MoreButton>
             <HeaderAccount locale={locale} labels={accountLabels} />

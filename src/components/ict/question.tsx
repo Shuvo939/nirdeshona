@@ -15,11 +15,12 @@ type Q = IctLabels["qs"];
  * match, predict the output). It is checked here, in the browser: lesson practice teaches, it is
  * not an exam. `onResult` reports the first check (for the lesson's score).
  */
-export function QuestionCard({ q, n, seed, Q, onResult, compact }: { q: Question; n?: number | string; seed: string; Q: Q; onResult?: (right: boolean) => void; compact?: boolean }) {
+export function QuestionCard({ q, n, seed, Q, onResult, compact, initial }: { q: Question; n?: number | string; seed: string; Q: Q; onResult?: (right: boolean, answer: Answer) => void; compact?: boolean; initial?: Answer | null }) {
   const kind = kindOf(q);
-  const [answer, setAnswer] = useState<Answer | null>(null);
-  const [result, setResult] = useState<boolean | null>(null);
-  const [reported, setReported] = useState(false);
+  // A saved answer (from the learner's last attempt) is shown already checked.
+  const [answer, setAnswer] = useState<Answer | null>(initial ?? null);
+  const [result, setResult] = useState<boolean | null>(() => (initial ? isRight(q, initial) : null));
+  const [reported, setReported] = useState(!!initial);
   const [hint, setHint] = useState(false);
   const [round, setRound] = useState(0);
   const done = result !== null;
@@ -30,7 +31,7 @@ export function QuestionCard({ q, n, seed, Q, onResult, compact }: { q: Question
     setResult(r);
     if (!reported) {
       setReported(true);
-      onResult?.(r);
+      onResult?.(r, answer);
     }
   };
   const retry = () => {
@@ -53,7 +54,7 @@ export function QuestionCard({ q, n, seed, Q, onResult, compact }: { q: Question
       </div>
 
       <div className="mt-3 sm:pl-10" key={round}>
-        <Body q={q} Q={Q} seed={seed} answer={answer} setAnswer={setAnswer} done={done} />
+        <Body q={q} Q={Q} seed={seed} answer={answer} setAnswer={setAnswer} done={done} initial={round === 0 ? initial : null} />
       </div>
 
       {done && (
@@ -91,7 +92,7 @@ export function QuestionCard({ q, n, seed, Q, onResult, compact }: { q: Question
   );
 }
 
-function Body({ q, Q, seed, answer, setAnswer, done }: { q: Question; Q: Q; seed: string; answer: Answer | null; setAnswer: (a: Answer) => void; done: boolean }) {
+function Body({ q, Q, seed, answer, setAnswer, done, initial }: { q: Question; Q: Q; seed: string; answer: Answer | null; setAnswer: (a: Answer) => void; done: boolean; initial?: Answer | null }) {
   const kind = kindOf(q);
   const optionBtn = (on: boolean, right: boolean | null) =>
     cn(
@@ -165,16 +166,16 @@ function Body({ q, Q, seed, answer, setAnswer, done }: { q: Question; Q: Q; seed
   }
 
   if (kind === "predict") return <Predict q={q as Extract<Question, { kind: "predict" }>} Q={Q} answer={answer} setAnswer={setAnswer} done={done} />;
-  if (kind === "order") return <Order q={q as Extract<Question, { kind: "order" }>} Q={Q} seed={seed} setAnswer={setAnswer} done={done} />;
+  if (kind === "order") return <Order q={q as Extract<Question, { kind: "order" }>} Q={Q} seed={seed} setAnswer={setAnswer} done={done} initial={initial?.kind === "order" ? initial.order : null} />;
   return <Match q={q as Extract<Question, { kind: "match" }>} Q={Q} seed={seed} answer={answer} setAnswer={setAnswer} done={done} />;
 }
 
-function Order({ q, Q, seed, setAnswer, done }: { q: Extract<Question, { kind: "order" }>; Q: Q; seed: string; setAnswer: (a: Answer) => void; done: boolean }) {
-  const start = useMemo(() => seededOrder(q.items.length, seed), [q.items.length, seed]);
+function Order({ q, Q, seed, setAnswer, done, initial }: { q: Extract<Question, { kind: "order" }>; Q: Q; seed: string; setAnswer: (a: Answer) => void; done: boolean; initial?: number[] | null }) {
+  const start = useMemo(() => (initial && initial.length === q.items.length ? initial : seededOrder(q.items.length, seed)), [initial, q.items.length, seed]);
   const [order, setOrder] = useState(start);
   // The first arrangement counts as an answer too.
   useEffect(() => {
-    setAnswer({ kind: "order", order: start });
+    if (!initial) setAnswer({ kind: "order", order: start });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
   const move = (i: number, d: -1 | 1) => {

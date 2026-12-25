@@ -1,10 +1,11 @@
 "use client";
 
-import { Check, ChevronDown, Lock, Search } from "lucide-react";
+import { Check, ChevronDown, Lock, MessageCircleQuestion, Search } from "lucide-react";
 import { usePathname } from "next/navigation";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 
 import { ContentsIcon } from "@/components/ict/contents-icon";
+import { openLessonQa } from "@/components/ict/lesson-extras";
 import { useIctMe } from "@/components/ict/me";
 import Link from "@/components/ui/link";
 import { Overlay } from "@/components/ui/sheet";
@@ -248,6 +249,18 @@ export function MoreButton({ label, className, children }: { label: string; clas
   return (
     <button type="button" onClick={() => window.dispatchEvent(new Event(MORE_EVENT))} aria-label={label} title={label} className={className}>
       {children}
+    </button>
+  );
+}
+
+/** On a lesson page (computers): jump to the lesson's Q&A. Phones have it in the lesson's bottom bar. */
+export function QaHeaderButton({ label }: { label: string }) {
+  const path = usePathname();
+  const rest = path.replace(/^\/(bn|en)\/ict\/?/, "").split("/").filter(Boolean);
+  if (!(rest.length === 2 && !TOOL_ROOTS.includes(rest[0]))) return null;
+  return (
+    <button type="button" onClick={openLessonQa} className="inline-flex h-10 items-center gap-1.5 rounded-full bg-muted px-3 text-sm font-semibold max-sm:hidden">
+      <MessageCircleQuestion className="size-4" /> {label}
     </button>
   );
 }
