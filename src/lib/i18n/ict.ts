@@ -4,6 +4,7 @@
  */
 export const ictBn = {
   title: "HSC ICT",
+  menuDesc: "ছয় অধ্যায়, ভার্চুয়াল ল্যাব আর ব্রাউজারেই কোড",
   name: "HSC তথ্য ও যোগাযোগ প্রযুক্তি",
   tagline: "পড়ো, নিজে করে দেখো, কোড লেখো, যাচাই করো — বাংলায়, ছয় অধ্যায়, ভার্চুয়াল ল্যাবসহ।",
   text: "NCTB সিলেবাসের ছয় অধ্যায়ের ধাপে ধাপে পাঠ, ব্রাউজারেই C, Python, HTML আর SQL চালানো, লজিক গেট থেকে নেটওয়ার্ক পর্যন্ত ভার্চুয়াল ল্যাব, প্রতিটি পাঠে যাচাই, আর প্রয়োজনে AI শিক্ষক।",
@@ -201,6 +202,7 @@ export const ictBn = {
 export const ictEn: typeof ictBn = {
   ...ictBn,
   title: "HSC ICT",
+  menuDesc: "Six chapters, virtual labs and code in your browser",
   name: "HSC Information & Communication Technology",
   tagline: "Read, try it yourself, code, check — six chapters with virtual labs.",
   text: "Step-by-step lessons for the six NCTB chapters, C, Python, HTML and SQL that run in your browser, virtual labs from logic gates to networks, a check in every lesson, and an AI tutor when you need one.",

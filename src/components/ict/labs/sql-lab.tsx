@@ -17,7 +17,7 @@ import { chip, LabFrame, useLabUse } from "./shared";
  * Database Lab: SQLite in the browser (its own worker, its own database, never Nirdeshona's).
  * A preset fills the tables; every run shows each statement's result and the current schema.
  */
-export function SqlLab({ L, preset: p0 = "students", sql: s0, lesson, onResult }: { locale: Locale; L: IctLabels; preset?: string; sql?: string; lesson?: string; onResult?: (r: SqlResult, sql: string) => void }) {
+export function SqlLab({ L, preset: p0 = "students", sql: s0, lesson, onResult, onSql }: { locale: Locale; L: IctLabels; preset?: string; sql?: string; lesson?: string; onResult?: (r: SqlResult, sql: string) => void; onSql?: (sql: string) => void }) {
   const S = L.sql;
   const [preset, setPreset] = useState(p0 in SQL_PRESETS ? p0 : "students");
   const [sql, setSql] = useState(s0 ?? "SELECT * FROM student;");
@@ -68,7 +68,7 @@ export function SqlLab({ L, preset: p0 = "students", sql: s0, lesson, onResult }
       </div>
       <div className="mt-3 grid gap-3 lg:grid-cols-[minmax(0,1fr)_15rem]">
         <div className="flex min-w-0 flex-col gap-2">
-          <CodeEditor value={sql} onChange={setSql} lang="sql" label="SQL" minHeight={150} onRun={run} />
+          <CodeEditor value={sql} onChange={(v) => (setSql(v), onSql?.(v))} lang="sql" label="SQL" minHeight={150} onRun={run} />
           <div className="flex flex-wrap gap-1.5">
             <button type="button" onClick={run} className="inline-flex h-9 items-center gap-1.5 rounded-full bg-primary px-4 text-sm font-semibold text-primary-foreground" title="Ctrl + Enter">
               {busy ? <Loader2 className="size-4 animate-spin" /> : <Play className="size-4" />} {S.run}

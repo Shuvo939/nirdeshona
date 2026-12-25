@@ -67,6 +67,11 @@ email via **Resend** (one provider; a second, e.g. AWS SES, can be added later) 
 - Courses (`lib/courses`): course → modules → lessons (text/video/pdf/quiz). A quiz lesson is an exam; it counts as done at the course's pass mark.
   Finishing every lesson issues a certificate (`/certificates/<serial>`). A course with students is archived, never deleted.
 
+## HSC ICT (`/ict`, docs/ICT.md)
+- Lessons, labs and challenges are code (`src/lib/ict/content/ch*.ts`, typed blocks); pages are static. Progress comes from `/api/ict/me`.
+- Student code runs only in the browser: Web Workers in `public/vendor/ict` (C via JSCPP, Python via Pyodide, SQL via sql.js) and a sandboxed iframe for HTML — built by `scripts/ict/build.mjs` in `prebuild`, git-ignored. Never run student code on the server or against the main database.
+- UI strings live in `src/lib/i18n/ict.ts` (spread into dict.ts as `ict`). Verify every new C example/challenge runs in the C worker.
+
 ## Commands
 `npm run dev` · `npm test` · `npm run typecheck` · `npm run build` · `npm run db:generate|db:migrate|db:seed [-- demo]` ·
 `npm run cf:preview` (local workerd) · `npm run cf:deploy`

@@ -45,7 +45,7 @@ export function TutorPanel({ locale, L, lesson: pageLesson }: { locale: string; 
   const [turns, setTurns] = useState<{ who: "me" | "ai"; text: string; err?: boolean }[]>([]);
   const [busy, setBusy] = useState(false);
   const [left, setLeft] = useState<number | null>(null);
-  const end = useRef<HTMLDivElement>(null);
+  const scroller = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const on = (e: Event) => {
@@ -60,7 +60,10 @@ export function TutorPanel({ locale, L, lesson: pageLesson }: { locale: string; 
     window.addEventListener(EVENT, on);
     return () => window.removeEventListener(EVENT, on);
   }, []);
-  useEffect(() => end.current?.scrollIntoView({ block: "end" }), [turns, busy]);
+  useEffect(() => {
+    const el = scroller.current;
+    if (el) el.scrollTop = el.scrollHeight;
+  }, [turns, busy]);
 
   const send = async () => {
     const question = q.trim();
@@ -92,7 +95,7 @@ export function TutorPanel({ locale, L, lesson: pageLesson }: { locale: string; 
               </button>
             ))}
           </div>
-          <div className="nd-scroll-thin min-h-0 flex-1 overflow-y-auto px-4">
+          <div ref={scroller} className="nd-scroll-thin min-h-0 flex-1 overflow-y-auto px-4">
             {!user ? (
               <div className="rounded-2xl bg-muted/60 p-4 text-sm">
                 {T.login}{" "}
@@ -116,8 +119,7 @@ export function TutorPanel({ locale, L, lesson: pageLesson }: { locale: string; 
                     <Loader2 className="size-4 animate-spin" /> {T.thinking}
                   </li>
                 )}
-                <div ref={end} />
-              </ul>
+                              </ul>
             )}
           </div>
           {user && (

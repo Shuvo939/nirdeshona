@@ -37,6 +37,7 @@ import {
   NotebookPen,
   PenLine,
   Puzzle,
+  Cpu,
   Quote,
   School,
   SearchCheck,
@@ -69,6 +70,7 @@ export const ADMIN_GROUPS: AdminGroup[] = [
     links: [
       { href: "", label: "Dashboard", icon: Gauge, need: "teacher", keywords: "overview home stats" },
       { href: "/insights", label: "Insights", icon: Lightbulb, need: "editor", keywords: "analytics traffic" },
+      { href: "/ict", label: "HSC ICT", icon: Cpu, need: "editor", keywords: "ict course labs code playground challenges students progress" },
     ],
   },
   {

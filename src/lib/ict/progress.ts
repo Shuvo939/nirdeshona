@@ -48,7 +48,7 @@ export async function recordLesson(userId: string, key: string, input: { done?: 
     .onConflictDoUpdate({
       target: [ictProgress.userId, ictProgress.lesson],
       set: {
-        done: input.done ? sql`coalesce(${ictProgress.done}, ${now})` : ictProgress.done,
+        done: input.done ? sql`coalesce(${ictProgress.done}, ${now.toISOString()}::timestamptz)` : ictProgress.done,
         ...(hasScore
           ? { bestScore: sql`greatest(${ictProgress.bestScore}, ${score})`, lastScore: score, total, tries: sql`${ictProgress.tries} + 1` }
           : {}),

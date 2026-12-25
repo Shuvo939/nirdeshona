@@ -1,0 +1,77 @@
+"use client";
+
+import { ArrowRight, Code2, Database, FileCode2, Globe, Loader2 } from "lucide-react";
+import { useEffect, useState } from "react";
+
+import { useAccount } from "@/components/account/account-provider";
+import Link from "@/components/ui/link";
+import type { IctLabels } from "@/lib/i18n/ict";
+import type { Locale } from "@/lib/i18n/config";
+import type { CodeLang } from "@/lib/ict/types";
+import { cn } from "@/lib/utils";
+
+import { starterFiles, Workspace } from "./workspace";
+
+const KINDS: { kind: CodeLang; icon: typeof Code2 }[] = [
+  { kind: "c", icon: Code2 },
+  { kind: "python", icon: FileCode2 },
+  { kind: "web", icon: Globe },
+  { kind: "sql", icon: Database },
+];
+
+/** Playground home: the student's saved projects and a scratch workspace in any language. */
+export function ProjectsHome({ locale, L }: { locale: Locale; L: IctLabels }) {
+  const { status, user } = useAccount();
+  const [kind, setKind] = useState<CodeLang>("c");
+  const [list, setList] = useState<{ id: string; title: string; kind: CodeLang; updatedAt: string }[] | null>(null);
+  useEffect(() => {
+    if (status !== "ready" || !user) return;
+    void fetch("/api/ict/projects", { cache: "no-store" })
+      .then((r) => (r.ok ? r.json() : { projects: [] }))
+      .then((j: { projects: typeof list }) => setList(j.projects ?? []))
+      .catch(() => setList([]));
+  }, [status, user]);
+  return (
+    <div className="flex flex-col gap-6">
+      {user && (
+        <section className="rounded-3xl bg-card p-4 shadow-soft">
+          <h2 className="mb-2 font-bold">{L.projects}</h2>
+          {list === null ? (
+            <Loader2 className="size-5 animate-spin text-muted-foreground" />
+          ) : list.length === 0 ? (
+            <p className="rounded-2xl border border-dashed border-border p-4 text-sm text-muted-foreground">{L.noProjects}</p>
+          ) : (
+            <ul className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+              {list.map((p) => (
+                <li key={p.id}>
+                  <Link href={`/${locale}/ict/code/${p.id}`} className="flex items-center gap-3 rounded-2xl bg-muted/50 p-3 hover:bg-muted">
+                    <span className="min-w-0 flex-1">
+                      <span className="block truncate font-semibold">{p.title}</span>
+                      <span className="block text-xs text-muted-foreground">
+                        {L.kinds[p.kind]} · {new Date(p.updatedAt).toLocaleDateString(locale === "bn" ? "bn-BD" : "en-GB")}
+                      </span>
+                    </span>
+                    <ArrowRight className="size-4 text-muted-foreground" />
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
+      )}
+      <section>
+        <h2 className="mb-3 px-1 text-lg font-bold">{L.newProject}</h2>
+        <div className="mb-3 flex flex-wrap gap-2">
+          {KINDS.map(({ kind: k, icon: I }) => (
+            <button key={k} type="button" onClick={() => setKind(k)} className={cn("inline-flex h-10 items-center gap-2 rounded-full px-4 text-sm font-semibold", k === kind ? "bg-foreground text-background" : "bg-card shadow-soft")}>
+              <I className="size-4" /> {L.kinds[k]}
+            </button>
+          ))}
+        </div>
+        <div className="rounded-3xl bg-card p-3 shadow-soft sm:p-4">
+          <Workspace key={kind} locale={locale} L={L} project={{ id: null, title: L.kinds[kind], kind, files: starterFiles(kind) }} />
+        </div>
+      </section>
+    </div>
+  );
+}

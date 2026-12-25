@@ -12,7 +12,7 @@ export const BLOG_HOST = "blog.nirdeshona.com";
 
 /** First path segments (after the language) that belong to the main site. tested against src/app. */
 export const MAIN_HEADS = new Set([
-  "about", "account", "admin", "certificates", "circulars", "community", "contact", "courses", "dashboard", "docs",
+  "about", "account", "admin", "certificates", "circulars", "community", "contact", "courses", "dashboard", "docs", "ict",
   "documents", "embed", "exams", "faq", "forgot-password", "help", "institutions", "leaderboard", "login", "me",
   "messages", "notices", "pricing", "privacy", "quotes", "reset-password", "search", "signup", "sponsor", "study",
   "surveys", "terms", "tools", "tuition", "tutors", "u", "unsubscribe", "verify-login", "welcome", "work-with-us", "write",

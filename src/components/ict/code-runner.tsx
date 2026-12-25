@@ -66,8 +66,10 @@ export function CodeRunner({
     if (!storageKey) return;
     try {
       const saved = localStorage.getItem(storageKey);
-      if (saved) queueMicrotask(() => setCode(saved));
+      if (saved) queueMicrotask(() => (setCode(saved), onCode?.(saved)));
     } catch {}
+    // onCode is the parent's setter; reading it once is enough.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [storageKey]);
   const update = (v: string) => {
     setCode(v);
