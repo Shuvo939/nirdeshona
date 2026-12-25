@@ -114,7 +114,7 @@ export default async function LessonPage({ params }: PageProps<"/[lang]/ict/[cha
           lesson={key}
           prev={prev ? `${base}/${c.slug}/${prev.slug}` : `${base}/${c.slug}`}
           next={next ? `${base}/${c.slug}/${next.slug}` : `${base}/${c.slug}#assessment`}
-          labels={{ prev: prev ? L.prev : L.backToChapter, next: next ? L.next : L.assess, tutor: L.tutor, contents: L.shell.contents }}
+          labels={{ prev: prev ? L.prev : L.backToChapter, next: next ? L.next : L.assess, tutor: L.tutor, contents: L.shell.contents, more: L.shell.more }}
         />
       </article>
     </div>

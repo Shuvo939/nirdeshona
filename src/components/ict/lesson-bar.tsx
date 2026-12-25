@@ -1,12 +1,12 @@
 "use client";
 
-import { ChevronLeft, ChevronRight, GraduationCap, ListTree } from "lucide-react";
+import { ChevronLeft, ChevronRight, GraduationCap, LayoutGrid, ListTree } from "lucide-react";
 
 import { useEffect } from "react";
 
 import Link from "@/components/ui/link";
 
-import { CONTENTS_EVENT } from "./course-shell-client";
+import { CONTENTS_EVENT, MORE_EVENT } from "./course-shell-client";
 import { useIctMe } from "./me";
 import { askTutor } from "./tutor-panel";
 
@@ -14,7 +14,7 @@ import { askTutor } from "./tutor-panel";
  * Previous / next for a lesson: plain buttons under the lesson on computers; on phones a bar fixed
  * at the bottom (previous · contents · tutor · next), always at hand while reading.
  */
-export function LessonBar({ lesson, prev, next, labels }: { lesson: string; prev: string; next: string; labels: { prev: string; next: string; tutor: string; contents: string } }) {
+export function LessonBar({ lesson, prev, next, labels }: { lesson: string; prev: string; next: string; labels: { prev: string; next: string; tutor: string; contents: string; more: string } }) {
   const { me } = useIctMe();
   const enrolled = !!me?.enrolled;
   // The course page's "continue" opens the last lesson the learner looked at.
@@ -22,6 +22,7 @@ export function LessonBar({ lesson, prev, next, labels }: { lesson: string; prev
     if (!enrolled) return;
     void fetch("/api/ict/progress", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ seen: lesson }) }).catch(() => {});
   }, [enrolled, lesson]);
+  const cell = "grid h-11 place-items-center rounded-full bg-muted transition active:scale-95";
   const btn = "inline-flex h-11 items-center justify-center gap-1.5 rounded-full px-5 text-sm font-semibold transition active:scale-95";
   return (
     <>
@@ -37,18 +38,21 @@ export function LessonBar({ lesson, prev, next, labels }: { lesson: string; prev
         className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-background/95 px-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] pt-2 backdrop-blur-md sm:hidden print:hidden"
         aria-label={`${labels.prev} / ${labels.next}`}
       >
-        <div className="flex items-center gap-1.5">
-          <button type="button" onClick={() => window.dispatchEvent(new Event(CONTENTS_EVENT))} aria-label={labels.contents} className="grid size-11 shrink-0 place-items-center rounded-full bg-muted">
+        <div className="grid grid-cols-5 items-center gap-1.5">
+          <button type="button" onClick={() => window.dispatchEvent(new Event(CONTENTS_EVENT))} aria-label={labels.contents} title={labels.contents} className={cell}>
             <ListTree className="size-5" />
           </button>
-          <Link href={prev} className="inline-flex h-11 min-w-0 flex-1 items-center justify-center gap-1 rounded-full bg-muted px-3 text-sm font-semibold">
-            <ChevronLeft className="size-4 shrink-0" /> <span className="truncate">{labels.prev}</span>
+          <Link href={prev} aria-label={labels.prev} title={labels.prev} className={cell}>
+            <ChevronLeft className="size-6" />
           </Link>
-          <button type="button" onClick={() => askTutor({ lesson })} aria-label={labels.tutor} className="grid size-11 shrink-0 place-items-center rounded-full bg-muted">
+          <button type="button" onClick={() => askTutor({ lesson })} aria-label={labels.tutor} title={labels.tutor} className={cell}>
             <GraduationCap className="size-5" />
           </button>
-          <Link href={next} className="inline-flex h-11 min-w-0 flex-1 items-center justify-center gap-1 rounded-full bg-foreground px-3 text-sm font-semibold text-background">
-            <span className="truncate">{labels.next}</span> <ChevronRight className="size-4 shrink-0" />
+          <button type="button" onClick={() => window.dispatchEvent(new Event(MORE_EVENT))} aria-label={labels.more} title={labels.more} className={cell}>
+            <LayoutGrid className="size-5" />
+          </button>
+          <Link href={next} aria-label={labels.next} title={labels.next} className={`${cell} bg-foreground text-background`}>
+            <ChevronRight className="size-6" />
           </Link>
         </div>
       </nav>
