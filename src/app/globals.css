@@ -1252,10 +1252,12 @@ body:has([data-feed^="community-"]) [data-header-subnav] { display: none; }
 }
 
 /* Inside a lesson, cards are outlined, never lifted: a calm page for long reading. Every shadow in the
-   lesson body becomes a hairline border (the floating bars and bubbles live outside the article). */
-.ict-lesson :is(.shadow-soft, .shadow-hover, .shadow-sm, .shadow-md, .glass-card),
-.ict-lesson .shadow-soft.border-border {
+   lesson body becomes one light hairline border (the floating bars and bubbles live outside the article).
+   Written with .course-ui in front so it wins over the course-player card rule above. */
+.course-ui .ict-lesson :is(.shadow-soft, .shadow-hover, .shadow-sm, .shadow-md, .glass-card, .bg-card.shadow-soft, .shadow-soft.border-border),
+.ict-lesson :is(.shadow-soft, .shadow-hover, .shadow-sm, .shadow-md, .glass-card) {
   box-shadow: none;
-  border: 1px solid var(--border);
+  border: 1px solid color-mix(in srgb, var(--foreground) 9%, transparent);
 }
+.course-ui .ict-lesson :is(.bg-card.shadow-soft, .shadow-soft.border-border).hover\:shadow-hover:hover,
 .ict-lesson .hover\:shadow-hover:hover { box-shadow: none; }
