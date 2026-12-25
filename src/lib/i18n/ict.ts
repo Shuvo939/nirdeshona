@@ -53,6 +53,8 @@ export const ictBn = {
   login: "লগইন",
   qs: {
     check: "যাচাই করো",
+    prev: "আগেরটি",
+    next: "পরেরটি",
     hint: "ইঙ্গিত",
     tryAgain: "আবার চেষ্টা",
     right: "ঠিক বলেছ!",
@@ -334,6 +336,8 @@ export const ictEn: typeof ictBn = {
   login: "Sign in",
   qs: {
     check: "Check",
+    prev: "Previous",
+    next: "Next",
     hint: "Hint",
     tryAgain: "Try again",
     right: "That's right!",

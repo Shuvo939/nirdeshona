@@ -4,6 +4,11 @@ import { CloudModels, NetDevices, Topologies } from "./net";
 import { OpticalFiber, SyncAsync, TransmissionModes, WirelessRange } from "./comms";
 import { CompileFlow, HtmlTree, TableRelation } from "./code";
 import { HalfAdder, MemoryUnits, PositionalValue } from "./digital";
+import { IndexPointer, QueryFilter, TableAnatomy } from "./data";
+import { AsciiBits, BinaryAdd, BoolVenn, DivisionLadder, GateSymbols } from "./logic";
+import { ArrayCells, ExprTree, FlowLarger, FunctionCall, LoopCycle, MemoryCells } from "./prog";
+import { BoxModel, DnsFlow, SiteStructures, TableSpan } from "./web";
+import { BiometricFlow, GlobalVillage, IpBits, PhishingUrl, VrLoop } from "./world";
 
 /** Every drawn diagram a lesson can place with { t: "figure", fig: "<id>" }. */
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -21,6 +26,29 @@ export const FIGURES: Record<string, ComponentType<any>> = {
   "html-tree": HtmlTree,
   "compile-flow": CompileFlow,
   "table-relation": TableRelation,
+  "global-village": GlobalVillage,
+  "vr-loop": VrLoop,
+  biometric: BiometricFlow,
+  phishing: PhishingUrl,
+  "ip-bits": IpBits,
+  venn: BoolVenn,
+  gates: GateSymbols,
+  "binary-add": BinaryAdd,
+  "division-ladder": DivisionLadder,
+  ascii: AsciiBits,
+  "site-structures": SiteStructures,
+  "box-model": BoxModel,
+  "table-span": TableSpan,
+  dns: DnsFlow,
+  "flow-larger": FlowLarger,
+  "memory-cells": MemoryCells,
+  "loop-cycle": LoopCycle,
+  "array-cells": ArrayCells,
+  "function-call": FunctionCall,
+  "expr-tree": ExprTree,
+  "table-anatomy": TableAnatomy,
+  "index-pointer": IndexPointer,
+  "query-filter": QueryFilter,
 };
 
 export { FIGURE_IDS } from "./ids";
