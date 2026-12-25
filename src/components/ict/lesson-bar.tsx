@@ -24,7 +24,9 @@ export function LessonBar({ lesson, prev, next, labels }: { lesson: string; prev
     if (!enrolled) return;
     void fetch("/api/ict/progress", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ seen: lesson }) }).catch(() => {});
   }, [enrolled, lesson]);
-  const cell = "grid h-11 min-w-0 flex-1 place-items-center rounded-full bg-muted transition active:scale-95";
+  // The middle three look like the course's tab bar: icon over its name, and a soft pill while pressed.
+  const cell = "group flex h-12 min-w-0 flex-1 items-center justify-center";
+  const pill = "flex w-full max-w-[4.75rem] flex-col items-center gap-0.5 rounded-2xl py-1 text-[11px] font-semibold text-muted-foreground transition group-active:scale-95 group-active:bg-muted group-active:font-bold group-active:text-foreground";
   const btn = "inline-flex h-11 items-center justify-center gap-1.5 rounded-full px-5 text-sm font-semibold transition active:scale-95";
   return (
     <>
@@ -40,18 +42,27 @@ export function LessonBar({ lesson, prev, next, labels }: { lesson: string; prev
         className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-background/95 px-1.5 pb-[max(0.5rem,env(safe-area-inset-bottom))] pt-2 backdrop-blur-md sm:hidden print:hidden"
         aria-label={`${labels.prev} / ${labels.next}`}
       >
-        <div className="flex items-center gap-1.5">
+        <div className="flex items-center gap-1">
           <Link href={prev} title={labels.prev} aria-label={labels.prev} className="inline-flex h-11 w-[4.75rem] shrink-0 items-center justify-center gap-0.5 rounded-full bg-muted pl-1 pr-2 text-[13px] font-semibold transition active:scale-95">
             <ChevronLeft className="size-5 shrink-0" /> <span className="truncate">{labels.prevShort}</span>
           </Link>
           <button type="button" onClick={() => openLessonQa()} aria-label={labels.qa} title={labels.qa} className={cell}>
-            <QaIcon className="size-6" />
+            <span className={pill}>
+              <QaIcon className="size-6" />
+              <span className="max-w-full truncate px-1">{labels.qa}</span>
+            </span>
           </button>
           <button type="button" onClick={() => askTutor({ lesson })} aria-label={labels.tutor} title={labels.tutor} className={cell}>
-            <TutorIcon className="size-6" />
+            <span className={pill}>
+              <TutorIcon className="size-6" />
+              <span className="max-w-full truncate px-1">{labels.tutor}</span>
+            </span>
           </button>
           <button type="button" onClick={() => window.dispatchEvent(new Event(MORE_EVENT))} aria-label={labels.more} title={labels.more} className={cell}>
-            <MoreIcon className="size-6" />
+            <span className={pill}>
+              <MoreIcon className="size-6" />
+              <span className="max-w-full truncate px-1">{labels.more}</span>
+            </span>
           </button>
           <Link href={next} title={labels.next} aria-label={labels.next} className="inline-flex h-11 w-[4.75rem] shrink-0 items-center justify-center gap-0.5 rounded-full bg-foreground pl-2 pr-1 text-[13px] font-semibold text-background transition active:scale-95">
             <span className="truncate">{labels.nextShort}</span> <ChevronRight className="size-5 shrink-0" />

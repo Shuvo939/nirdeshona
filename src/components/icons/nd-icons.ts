@@ -20,17 +20,17 @@ export const House = i("nd-house", [
 ]);
 
 /** The menu: three equal bars, drawn a little heavier so it is easy to find. */
-export const Menu = i("nd-menu", [["path", { d: "M4 6.5h16M4 12h16M4 17.5h16", strokeWidth: 2.4, key: "a" }]]);
+export const Menu = i("nd-menu", [["path", { d: "M4 6.5h16M4 12h16M4 17.5h16", strokeWidth: 2.15, key: "a" }]]);
 
-/** The course contents: rounded bullets with a soft tint, bars of falling length. */
+/** The course contents: small tinted bullets and bars of falling length, in the set's usual weight. */
 export const List = i("nd-list", [
-  ["rect", { x: 3, y: 4.5, width: 4, height: 4, rx: 1.3, ...T, key: "t1" }],
-  ["rect", { x: 3, y: 10, width: 4, height: 4, rx: 1.3, ...T, key: "t2" }],
-  ["rect", { x: 3, y: 15.5, width: 4, height: 4, rx: 1.3, ...T, key: "t3" }],
-  ["rect", { x: 3, y: 4.5, width: 4, height: 4, rx: 1.3, key: "a1" }],
-  ["rect", { x: 3, y: 10, width: 4, height: 4, rx: 1.3, key: "a2" }],
-  ["rect", { x: 3, y: 15.5, width: 4, height: 4, rx: 1.3, key: "a3" }],
-  ["path", { d: "M10.5 6.5h10M10.5 12h8M10.5 17.5h5.5", strokeWidth: 2.4, key: "l" }],
+  ["circle", { cx: 5, cy: 6.5, r: 1.8, ...T, key: "t1" }],
+  ["circle", { cx: 5, cy: 12, r: 1.8, ...T, key: "t2" }],
+  ["circle", { cx: 5, cy: 17.5, r: 1.8, ...T, key: "t3" }],
+  ["circle", { cx: 5, cy: 6.5, r: 1.8, key: "a1" }],
+  ["circle", { cx: 5, cy: 12, r: 1.8, key: "a2" }],
+  ["circle", { cx: 5, cy: 17.5, r: 1.8, key: "a3" }],
+  ["path", { d: "M10 6.5h10M10 12h8M10 17.5h5.5", key: "l" }],
 ]);
 
 export const LayoutGrid = i("nd-grid", [
@@ -51,7 +51,7 @@ export const Search = i("nd-search", [
 export const Plus = i("nd-plus", [["path", { d: "M12 5v14M5 12h14", key: "a" }]]);
 
 /** Back: drawn heavier than the rest, so it is easy to find and tap. */
-export const ArrowLeft = i("nd-arrow-left", [["path", { d: "M19.5 12H5M10.5 5.5 4 12l6.5 6.5", strokeWidth: 2.6, key: "a" }]]);
+export const ArrowLeft = i("nd-arrow-left", [["path", { d: "M19.5 12H5M10.5 5.5 4 12l6.5 6.5", strokeWidth: 2.15, key: "a" }]]);
 export const ArrowRight = i("nd-arrow-right", [["path", { d: "M5 12h13.5M13 5.5l6.5 6.5-6.5 6.5", key: "a" }]]);
 
 export const Share2 = i("nd-share", [

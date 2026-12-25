@@ -5,7 +5,7 @@ import { QaIcon } from "@/components/ict/course-icons";
 import { usePathname } from "next/navigation";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 
-import { ContentsIcon } from "@/components/ict/contents-icon";
+import { List as ContentsIcon } from "@/components/icons";
 import { openCourseNotes } from "@/components/ict/course-notes-sheet";
 import { openLessonQa } from "@/components/ict/lesson-extras";
 import { useIctMe } from "@/components/ict/me";
@@ -206,7 +206,7 @@ export function CourseTabBar({ items, icons, more }: { items: NavItem[]; icons: 
 
 export const MORE_EVENT = "nd:ict-more";
 /** `notes` opens the lesson's own notes tab on a lesson page, else this course's notes (`href`). `exact` marks the item active only on that very page. */
-export type MoreItem = { href?: string; event?: "contents" | "tutor" | "notes"; label: string; icon: ReactNode; need?: "serial"; exact?: boolean; /** Left out on lesson pages, whose own bar already has it. */ notOnLesson?: boolean };
+export type MoreItem = { href?: string; event?: "contents" | "tutor" | "notes"; label: string; icon: ReactNode; need?: "serial"; exact?: boolean; /** Left out on lesson pages, whose own bar already has it. */ notOnLesson?: boolean; /** Only on lesson pages, which have no course tab bar. */ onlyOnLesson?: boolean };
 
 /** Every tool of the course in one sheet (phones' "more", the header's tools button). */
 export function CourseMore({ items, title, close, base }: { items: MoreItem[]; title: string; close: string; base: string }) {
@@ -224,9 +224,9 @@ export function CourseMore({ items, title, close, base }: { items: MoreItem[]; t
   const resolve = (h: string) => h.replace("{course}", course?.slug ?? "hsc-ict").replace("{courseId}", course?.id ?? "").replace("{serial}", me?.serial ?? "");
   return (
     <Overlay open={open} onClose={() => setOpen(false)} side="bottom" title={title} closeLabel={close}>
-      <ul className="grid grid-cols-3 gap-2 p-4 pb-[max(1rem,env(safe-area-inset-bottom))] sm:grid-cols-4">
+      <ul className="grid grid-cols-4 gap-1.5 p-3 pb-[max(1rem,env(safe-area-inset-bottom))]">
         {items
-          .filter((i) => (i.need !== "serial" || me?.serial) && !(i.notOnLesson && onLessonPage))
+          .filter((i) => (i.need !== "serial" || me?.serial) && !(i.notOnLesson && onLessonPage) && !(i.onlyOnLesson && !onLessonPage))
           .map((i) => {
             const to = i.href ? resolve(i.href.startsWith("/") ? i.href : `${base}/${i.href}`) : "";
             const page = to.split(/[?#]/)[0];
@@ -237,7 +237,7 @@ export function CourseMore({ items, title, close, base }: { items: MoreItem[]; t
                 <span className={cn("text-center text-xs leading-tight", on ? "font-bold text-foreground" : "font-semibold")}>{i.label}</span>
               </>
             );
-            const cls = cn("flex h-full flex-col items-center gap-1.5 rounded-2xl p-2.5 transition hover:bg-muted/60 active:scale-95", on && "bg-muted/70");
+            const cls = cn("flex h-full flex-col items-center gap-1.5 rounded-2xl px-1 py-2.5 transition hover:bg-muted/60 active:scale-95", on && "bg-muted/70");
                         return (
               <li key={i.label}>
                 {i.href && !i.event ? (
