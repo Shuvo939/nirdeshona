@@ -87,7 +87,7 @@ async function log(row: EventRow) {
 
 /** Borderline public writing worth a second opinion (cheap: most text never gets here). */
 function wantsAi(a: Analysis, surface: Surface, text: string): boolean {
-  if (!SURFACES[surface].public || surface === "name" || surface === "profile" || surface === "tuition") return false;
+  if (!SURFACES[surface].public || surface === "name" || surface === "profile") return false;
   if (surface === "post") return text.length >= 60;
   return a.obfuscated || a.severity === 1;
 }
@@ -171,7 +171,7 @@ export function joinFields(...parts: (string | null | undefined)[]): string {
 }
 
 /** After publishing something the writer confirmed despite a warning: put it in the staff report queue. */
-export async function flagForReview(targetType: "comment" | "thread" | "answer" | "tuition" | "message" | "user", targetId: string, path?: string) {
+export async function flagForReview(targetType: "comment" | "thread" | "message" | "user", targetId: string, path?: string) {
   await db
     .insert(reports)
     .values({ targetType, targetId, reporterId: null, reason: "auto", note: "Content filter: posted after a warning", path: path ?? null })

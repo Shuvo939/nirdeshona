@@ -30,7 +30,7 @@ export async function Footer({ locale }: { locale: Locale }) {
   const X = t.navx;
   const N = t.nav;
   const topics = tree.length
-    ? tree.map((s) => ({ href: `/${s.slug}`, label: bn ? s.nameBn : s.nameEn }))
+    ? tree.filter((s) => s.slug !== "blog").map((s) => ({ href: `/${s.slug}`, label: bn ? s.nameBn : s.nameEn }))
     : mainNav.filter((n) => n.href !== "/exams").map((n) => ({ href: n.href, label: bn ? n.bn : n.en }));
 
   // The same four areas as the header menus, plus help.
@@ -45,7 +45,6 @@ export async function Footer({ locale }: { locale: Locale }) {
         { href: "/study", label: N.study },
         { href: "/exams/join", label: X.join },
         { href: "/institutions", label: X.institutions },
-        { href: "/leaderboard", label: X.leaderboard },
       ],
     },
     { title: N.topics, links: topics },
@@ -53,10 +52,9 @@ export async function Footer({ locale }: { locale: Locale }) {
       title: X.community,
       links: [
         { href: "/community", label: N.feedHome },
-        { href: "/community/questions", label: t.social.qa },
         { href: "/community/groups", label: t.social.groups },
-        { href: "/tuition", label: t.tutors.title },
-        { href: "/tuition", label: t.tuition.title },
+        { href: "/blog", label: t.social.blog },
+        { href: "/leaderboard", label: X.leaderboard },
         { href: "/tools", label: t.tools.title },
         { href: "/surveys", label: t.surveys.title },
       ],

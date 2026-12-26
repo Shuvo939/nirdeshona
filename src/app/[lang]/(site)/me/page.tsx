@@ -3,7 +3,7 @@ import { UserAvatar } from "@/components/ui/user-avatar";
 import { publicUrl } from "@/lib/storage/url";
 import type { Metadata } from "next";
 import { and, asc, eq } from "drizzle-orm";
-import { ArrowRight, ChartNoAxesColumn, Bookmark, CalendarClock, BookOpenText, Calculator, ChevronRight, ClipboardCheck, ClipboardPen, Flame, GraduationCap, Hourglass, House, LayoutDashboard, ListChecks, MessageCircleQuestion, PlayCircle, Plus, Radio, Repeat, Shuffle, Sparkles, Target, Timer, FileText, Trophy, Wrench } from "@/components/icons";
+import { ArrowRight, ChartNoAxesColumn, Bookmark, CalendarClock, BookOpenText, Calculator, ChevronRight, ClipboardCheck, ClipboardPen, Flame, GraduationCap, Hourglass, House, LayoutDashboard, ListChecks, PlayCircle, Plus, Radio, Repeat, Shuffle, Sparkles, Target, Timer, FileText, Trophy, UsersRound, Wrench } from "@/components/icons";
 import { notFound } from "next/navigation";
 import { Fragment, type ReactNode } from "react";
 
@@ -27,7 +27,8 @@ import { listCourses } from "@/lib/courses";
 import { groupRank, GROUP_LEVELS, subjectForGroup } from "@/lib/syllabus/groups";
 import { CourseCard } from "@/components/course/course-card";
 import { listMyAttempts } from "@/lib/exam/view";
-import { listQuestions } from "@/lib/forum";
+import { recentGroupPosts } from "@/lib/forum/groups";
+import { postPreview } from "@/lib/blog/media";
 import { formatNumber, isLocale, pick, type Locale } from "@/lib/i18n/config";
 import { getDict } from "@/lib/i18n/dict";
 import { arrange, defaultHomeOrder, type HomeBlock } from "@/lib/prefs/defs";
@@ -53,14 +54,14 @@ export default async function MemberHome(props: PageProps<"/[lang]/me">) {
   const M = t.me;
   const n = (v: number) => formatNumber(v, locale);
   await syncCards(user.id).catch(() => {});
-  const [[profile], sections, stats, attempts, courses, qod, questions] = await Promise.all([
+  const [[profile], sections, stats, attempts, courses, qod, talks] = await Promise.all([
     db.select().from(profiles).where(eq(profiles.userId, user.id)),
     getReadingTopics(),
     reviewStats(user.id).catch(() => null),
     listMyAttempts(user.id).catch(() => []),
     myCourses(user.id).catch(() => []),
     questionOfTheDay().catch(() => null),
-    listQuestions({ sort: "new", limit: 5 }).catch(() => []),
+    recentGroupPosts(5).catch(() => []),
   ]);
   const type = profile?.accountType ?? null;
   const teacher = roleAtLeast(user.role, "teacher");
@@ -117,7 +118,6 @@ export default async function MemberHome(props: PageProps<"/[lang]/me">) {
     [<Trophy key="s" className="size-4" />, M.nav.results, "/dashboard/results"],
     [<Bookmark key="b" className="size-4" />, M.nav.saved, "/dashboard/saved"],
     [<BookOpenText key="f" className="size-4" />, M.nav.feed, "/community"],
-    [<MessageCircleQuestion key="q" className="size-4" />, M.nav.qa, "/community/questions"],
     [<Wrench key="t" className="size-4" />, M.nav.tools, "/tools"],
   ];
   const left = (
@@ -152,7 +152,7 @@ export default async function MemberHome(props: PageProps<"/[lang]/me">) {
     </>
   );
 
-  // ── Right: live exams, tools, new questions.
+  // ── Right: live exams, tools, new group posts.
   const right = (
     <>
       <section className="rounded-2xl bg-card p-4 shadow-soft">
@@ -192,21 +192,22 @@ export default async function MemberHome(props: PageProps<"/[lang]/me">) {
           ))}
         </div>
       </section>
-      {questions.length > 0 && (
+      {talks.length > 0 && (
         <section className="rounded-2xl bg-card p-4 shadow-soft">
           <h2 className="mb-1 flex items-center gap-2 text-sm font-semibold">
-            <MessageCircleQuestion className="size-4" /> {M.community}
+            <UsersRound className="size-4" /> {M.community}
           </h2>
           <ul className="flex flex-col">
-            {questions.map((q) => (
-              <li key={q.id}>
-                <Link href={href(locale, `/community/questions/${q.id}`)} className="block rounded-xl p-2 text-sm leading-snug transition hover:bg-muted">
-                  <span className="line-clamp-2">{q.title}</span>
+            {talks.map((p) => (
+              <li key={p.id}>
+                <Link href={href(locale, `/community/groups/${p.group!.slug}/posts/${p.id}`)} className="block rounded-xl p-2 text-sm leading-snug transition hover:bg-muted">
+                  <span className="line-clamp-2">{postPreview(p.body, 120)}</span>
+                  <span className="mt-0.5 block truncate text-xs text-muted-foreground">{locale === "en" ? p.group!.nameEn : p.group!.nameBn}</span>
                 </Link>
               </li>
             ))}
           </ul>
-          <Link href={href(locale, "/community/questions")} className="mt-1 inline-flex items-center gap-1 px-2 text-sm font-semibold text-muted-foreground hover:text-foreground">
+          <Link href={href(locale, "/community/groups")} className="mt-1 inline-flex items-center gap-1 px-2 text-sm font-semibold text-muted-foreground hover:text-foreground">
             {M.communityAll} <ArrowRight className="size-3.5" />
           </Link>
         </section>

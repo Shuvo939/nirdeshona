@@ -160,7 +160,7 @@ export async function mediaWhere(key: string): Promise<MediaUse[]> {
        where ${like(sql`q.stem`, k)} or ${like(sql`coalesce(q.explanation, '')`, k)} limit 10)
     union all (select 'Exercise', e.title, '/admin/exercises/' || e.id from exercises e where ${like(sql`e.data::text`, k)} or ${like(sql`coalesce(e.explanation, '')`, k)} limit 5)
     union all (select 'Help article', h.title, '/admin/help/' || h.id from help_articles h where ${like(sql`h.body`, k)} limit 5)
-    union all (select 'Tutor document', u.name, '/admin/tutors/' || u.id from tutor_profiles t join users u on u.id = t.user_id where t.doc_key = ${k} limit 5)`);
+    union all (select 'Tutor document', u.name, '/admin/users/' || u.id from tutor_profiles t join users u on u.id = t.user_id where t.doc_key = ${k} limit 5)`);
   return [...rows].slice(0, 30).map((r) => ({ label: r.label, title: r.title || "(untitled)", href: r.href }));
 }
 

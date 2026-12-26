@@ -43,13 +43,13 @@ export function PostDialog({
   L: PostDialogLabels;
   /** Where it goes, under the name (a group's name). */
   context?: string;
-  /** Above the editor: the feed composer's "where to post" choice (and a question's title). */
+  /** Above the editor: the feed composer's "where to post" choice. */
   top?: React.ReactNode;
-  /** More that must be filled in before Post works (a question's title). */
+  /** More that must be filled in before Post works (a group). */
   valid?: boolean;
 }) {
   const { user } = useAccount();
-  const ready = !busy && valid && (body.trim().length >= 2 || (!!top && valid));
+  const ready = !busy && valid && (body.trim().length >= 2);
   const box = useRef<HTMLDivElement>(null);
   // Straight into writing, as on Facebook: the cursor waits in the editor when the layer opens.
   useEffect(() => {
@@ -87,7 +87,6 @@ export function PostDialog({
       </div>
       {top}
       <div ref={box}>
-        {/* Keyed by the prompt, so switching Feed ↔ Q&A shows the right hint. */}
         <LiveField key={L.placeholder} post value={body} onChange={(v) => setBody(v.slice(0, 8000))} lang={locale === "en" ? "en" : "bn"} rows={8} images={false} placeholder={L.placeholder} className="min-w-0" />
       </div>
       <TextHint text={body} surface="post" className="mt-2" />

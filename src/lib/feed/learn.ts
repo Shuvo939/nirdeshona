@@ -43,9 +43,9 @@ export async function itemMeta(ids: string[]): Promise<Map<string, ItemMeta>> {
   ]);
   const vocab = threads.length ? await topicVocab() : [];
   for (const t of threads) {
-    const kind: ItemKind = t.kind === "question" ? "question" : "post";
-    const topics = [t.group, t.kind === "question" ? "qa" : null, ...t.tags.map(tagTopic), ...autoTopics(t.text ?? "", vocab, t.title ?? "")].filter((x): x is string => !!x);
-    // An anonymous question still teaches its topic, never who asked.
+    const kind: ItemKind = "post";
+    const topics = [t.group, ...t.tags.map(tagTopic), ...autoTopics(t.text ?? "", vocab, t.title ?? "")].filter((x): x is string => !!x);
+    // An anonymous post still teaches its topic, never who wrote it.
     out.set(T + t.id, { topics, author: t.anonymous ? null : t.author, kind });
   }
   for (const a of arts) out.set(a.id, { topics: [a.cat, ...artTags.filter((x) => x.id === a.id).map((x) => `#${x.slug}`)].filter((x): x is string => !!x), author: a.author, kind: "article" });
@@ -174,10 +174,10 @@ export async function peerItems(userId: string): Promise<Record<string, number>>
   return Object.fromEntries(rows.map((r) => [r.id, Number(r.w)]));
 }
 
-/** Display names for topics ("ssc-science", "#physics", "qa") and writers, for the reader's own lists. */
-export async function topicNames(topics: string[], locale: Locale, qa: string): Promise<Record<string, string>> {
+/** Display names for topics ("ssc-science", "#physics") and writers, for the reader's own lists. */
+export async function topicNames(topics: string[], locale: Locale): Promise<Record<string, string>> {
   const out: Record<string, string> = {};
-  const plain = topics.filter((t) => !t.startsWith("#") && t !== "qa" && !t.includes(":"));
+  const plain = topics.filter((t) => !t.startsWith("#") && !t.includes(":"));
   const tagSlugs = topics.filter((t) => t.startsWith("#")).map((t) => t.slice(1));
   const [groups, cats, tg] = await Promise.all([
     plain.length ? db.select({ slug: forumGroups.slug, bn: forumGroups.nameBn, en: forumGroups.nameEn }).from(forumGroups).where(inArray(forumGroups.slug, plain)) : [],
@@ -188,8 +188,7 @@ export async function topicNames(topics: string[], locale: Locale, qa: string): 
   for (const r of tg) out[`#${r.slug}`] = locale === "en" ? r.en : r.bn;
   Object.assign(out, await autoTopicNames(topics.filter((t) => t.startsWith("sub:") || t.startsWith("lvl:")), locale).catch(() => ({})));
   for (const t of topics) {
-    if (t === "qa") out[t] = qa;
-    else if (!out[t] && t.startsWith("#")) out[t] = t.slice(1).replace(/-/g, " ");
+    if (!out[t] && t.startsWith("#")) out[t] = t.slice(1).replace(/-/g, " ");
   }
   return out;
 }

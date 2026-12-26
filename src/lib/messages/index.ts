@@ -7,7 +7,7 @@ import { after } from "next/server";
 import { deliverLive } from "@/lib/counters/user-state";
 import { sendPush } from "@/lib/push";
 import { db } from "@/lib/db";
-import { conversations, messages, profiles, tutorProfiles, userBlocks, users } from "@/lib/db/schema";
+import { conversations, messages, profiles, userBlocks, users } from "@/lib/db/schema";
 import type { Role } from "@/lib/auth/roles";
 
 import { setting } from "@/lib/settings";
@@ -41,11 +41,9 @@ export async function getParty(userId: string): Promise<(Party & { name: string;
       levelSlug: profiles.levelSlug,
       accountType: profiles.accountType,
       messagesFrom: profiles.messagesFrom,
-      tutor: tutorProfiles.status,
     })
     .from(users)
     .leftJoin(profiles, eq(profiles.userId, users.id))
-    .leftJoin(tutorProfiles, eq(tutorProfiles.userId, users.id))
     .where(eq(users.id, userId));
   if (!r) return null;
   const banned = r.banned && (!r.banExpires || r.banExpires > new Date());
@@ -61,7 +59,6 @@ export async function getParty(userId: string): Promise<(Party & { name: string;
     levelSlug: r.levelSlug,
     accountType: r.accountType,
     messagesFrom: r.messagesFrom ?? "all",
-    verifiedTutor: r.tutor === "verified",
   };
 }
 
@@ -235,7 +232,7 @@ export async function getThread(me: string, id: string) {
   await markRead(c, me);
   return {
     id: c.id,
-    other: { id: other.id, name: other.name, image: other.image, username: other.username, verifiedTutor: other.verifiedTutor, staff: other.role !== "student" },
+    other: { id: other.id, name: other.name, image: other.image, username: other.username, staff: other.role !== "student" },
     // Show the safety note when either side is a school student.
     minor: isSchoolStudent(mine) || isSchoolStudent(other),
     iBlocked: blocks.iBlocked,

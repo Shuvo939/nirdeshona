@@ -303,8 +303,8 @@ export function ChatList({
         {items.length === 0 && (
           <li className="px-4 py-10 text-center">
             <p className="text-sm leading-relaxed text-muted-foreground">{L.empty}</p>
-            <Link href={`/${locale}/tutors`} className="mt-4 inline-flex h-10 items-center rounded-full bg-primary px-5 text-sm font-semibold text-primary-foreground">
-              {L.findTutor}
+            <Link href={`/${locale}/community/groups`} className="mt-4 inline-flex h-10 items-center rounded-full bg-primary px-5 text-sm font-semibold text-primary-foreground">
+              {L.findPeople}
             </Link>
           </li>
         )}

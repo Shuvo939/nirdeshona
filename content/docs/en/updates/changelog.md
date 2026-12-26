@@ -2,10 +2,13 @@
 title: What's new
 description: Recent Nirdeshona features and changes, newest first.
 order: 1
-updated: 2026-12-14
+updated: 2026-12-27
 ---
 
 ## December 2026
+
+### One community, new points
+The feed and the community are now one place, **Community**, with groups and the Nirdeshona blog. The separate Q&A and tutor sections are gone; post questions in a group. Points are now only for helping others and contributing. **Exams** joined the bottom bar on phones. [Details](/docs/learners/community)
 
 ### Exam-style answers and equations
 Questions now look and work like the board paper: type straight into the gaps of a cloze text, pick words from a word table that has more words than gaps, drag phrases and clauses into a text, fill in information tables and flow charts, put sentences in order by dragging, and complete a sentence right where it is cut. Equations (number systems, Boolean algebra, formulas) appear as real maths in questions, options and tables. The HSC English and ICT sets use the new layouts. [Details](/docs/teachers/question-packs)

@@ -1041,13 +1041,10 @@ html[data-motion="reduce"] *::after {
    (group name, "Question", the tutor tick), not by colour — neutral like Facebook. Only the verified
    tutor keeps a quiet teal tick, as a verification mark. */
 :root {
-  --kind-tutor: #0f766e; --kind-tutor-soft: #ccfbf1;
   --kind-group: var(--foreground); --kind-group-soft: color-mix(in srgb, var(--foreground) 6%, transparent);
-  --kind-question: var(--foreground); --kind-question-soft: color-mix(in srgb, var(--foreground) 6%, transparent);
   --kind-blog: var(--foreground); --kind-blog-soft: color-mix(in srgb, var(--foreground) 6%, transparent);
 }
 .dark {
-  --kind-tutor: #5eead4; --kind-tutor-soft: rgb(20 184 166 / 0.16);
 }
 /* Post cards stay plain white, as on Facebook: no coloured edges. Kinds show in the header only. */
 

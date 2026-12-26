@@ -37,8 +37,8 @@ export const DOC_SECTIONS: DocSection[] = [
     icon: "graduation",
     title: { bn: "শিক্ষার্থীদের জন্য", en: "For learners" },
     blurb: {
-      bn: "পরীক্ষা, ফলাফল, রিভিশন, কোর্স, সার্টিফিকেট, কমিউনিটি আর টিউটর।",
-      en: "Exams, results, revision, courses, certificates, community and tutors.",
+      bn: "পরীক্ষা, ফলাফল, রিভিশন, কোর্স, সার্টিফিকেট, কমিউনিটি আর বার্তা।",
+      en: "Exams, results, revision, courses, certificates, community and messages.",
     },
   },
   {

@@ -24,7 +24,7 @@ type Props = {
   name: string;
   email: string;
   role: string;
-  /** Member roles held (teacher, writer, tutor); tutor follows from a verified tutor profile. */
+  /** Member roles held (teacher, writer). */
   memberRoles?: string[];
   banned: boolean;
   verified: boolean;
@@ -90,12 +90,11 @@ export function UserManage(p: Props) {
           Member roles <span className="text-xs font-normal text-muted-foreground">Any number, beside the staff level. Shown in Studio on the main site.</span>
         </legend>
         <div className="flex flex-wrap gap-2">
-          {(["teacher", "writer", "tutor"] as const).map((r) => {
+          {(["teacher", "writer"] as const).map((r) => {
             const on = p.memberRoles?.includes(r) ?? false;
-            const fixed = r === "tutor"; // from tutor verification only
             return (
-              <label key={r} className={cn("inline-flex items-center gap-2 rounded-full border border-border px-3 py-2", fixed && "opacity-70")} title={fixed ? "Set by tutor verification (Tutors page)" : undefined}>
-                <input type="checkbox" checked={on} disabled={pending || fixed} onChange={(e) => run(() => setMemberRole(p.id, r, e.target.checked), `${r} ${e.target.checked ? "granted" : "removed"}.`)} className="size-4 accent-current" />
+              <label key={r} className="inline-flex items-center gap-2 rounded-full border border-border px-3 py-2">
+                <input type="checkbox" checked={on} disabled={pending} onChange={(e) => run(() => setMemberRole(p.id, r, e.target.checked), `${r} ${e.target.checked ? "granted" : "removed"}.`)} className="size-4 accent-current" />
                 <span className="capitalize">{r}</span>
               </label>
             );

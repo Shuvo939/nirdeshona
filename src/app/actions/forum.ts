@@ -9,14 +9,10 @@ import { getSessionUser, roleAtLeast } from "@/lib/auth/session";
 import { db } from "@/lib/db";
 import { forumThreads, reports, threadBookmarks } from "@/lib/db/schema";
 import { rateLimited } from "@/lib/edge";
-import { flagForReview, joinFields, screen } from "@/lib/moderation";
+import { flagForReview, screen } from "@/lib/moderation";
 import {
-  acceptAnswer,
-  addAnswer,
   createThread,
-  editAnswer,
   editThread,
-  removeAnswer,
   setThreadFlags,
   setThreadStatus,
   toggleFollow,
@@ -27,11 +23,11 @@ import { setMembership } from "@/lib/forum/groups";
 import { setThreadReaction, threadReactionSummary } from "@/lib/forum/reactions";
 import { isReaction } from "@/lib/community/reaction-kinds";
 import type { ReactionSummary } from "@/lib/community/reactions";
-import { ANSWER_MIN, BODY_MAX, TITLE_MAX, TITLE_MIN } from "@/lib/forum/rules";
+import { BODY_MAX } from "@/lib/forum/rules";
 import type { Locale } from "@/lib/i18n/config";
 
 /*
- * Community Q&A and group posts. Members act on their own items; teachers and up moderate.
+ * Group posts. Members act on their own items; teachers and up moderate.
  * Every staff mutation is logged.
  */
 
@@ -40,52 +36,28 @@ type Result = { ok: true; id?: string; value?: number | boolean } | { ok?: false
 const Id = z.uuid();
 const loc = (l: string): Locale => (l === "en" ? "en" : "bn");
 
-const messages: Record<ForumError | "login" | "invalid" | "rate" | "title" | "body", { bn: string; en: string }> = {
+const messages: Record<ForumError | "login" | "invalid" | "rate" | "body", { bn: string; en: string }> = {
   login: { bn: "আগে লগইন করুন।", en: "Please log in first." },
   invalid: { bn: "তথ্যগুলো ঠিক নেই।", en: "Something is missing or wrong." },
   rate: { bn: "একটু ধীরে — কিছুক্ষণ পরে আবার চেষ্টা করুন।", en: "Slow down a little — try again shortly." },
-  title: { bn: `প্রশ্নের শিরোনাম ${TITLE_MIN}–${TITLE_MAX} অক্ষরের মধ্যে লিখুন।`, en: `Write a title of ${TITLE_MIN}–${TITLE_MAX} characters.` },
-  body: { bn: `অন্তত ${ANSWER_MIN} অক্ষর লিখুন।`, en: `Write at least ${ANSWER_MIN} characters.` },
+  body: { bn: "আরও একটু লিখুন।", en: "Write a little more." },
   bad_words: { bn: "অশালীন শব্দ বাদ দিয়ে লিখুন।", en: "Please remove the offensive words." },
   not_found: { bn: "এটি আর পাওয়া যাচ্ছে না।", en: "This is no longer available." },
   forbidden: { bn: "এটি করার অনুমতি নেই।", en: "You can't do that." },
   slow: { bn: "স্লো মোড: ৩০ সেকেন্ড পরে আবার পোস্ট করুন।", en: "Slow mode: post again in 30 seconds." },
   duplicate: { bn: "এটি আগেই পোস্ট করেছেন।", en: "You already posted this." },
-  closed: { bn: "প্রশ্নটি বন্ধ করা হয়েছে — নতুন উত্তর নেওয়া হচ্ছে না।", en: "This question is closed to new answers." },
   not_member: { bn: "পোস্ট করতে আগে গ্রুপে যোগ দিন।", en: "Join the group to post." },
-  own: { bn: "নিজের পোস্টে ভোট দেওয়া যায় না।", en: "You can't vote on your own post." },
 };
 const err = (code: keyof typeof messages, locale: string): Result => ({ error: messages[code][locale === "en" ? "en" : "bn"] });
 
 /** The content filter (lib/moderation): null = fine, otherwise the explanation to show. */
-async function check(u: { id: string; staff: boolean }, surface: "post" | "answer", text: string, locale: string) {
-  return screen({ userId: u.id, staff: u.staff, surface, text, locale: loc(locale) });
+async function check(u: { id: string; staff: boolean }, text: string, locale: string) {
+  return screen({ userId: u.id, staff: u.staff, surface: "post", text, locale: loc(locale) });
 }
 
 async function me() {
   const u = await getSessionUser();
   return u ? { id: u.id, name: u.name, staff: roleAtLeast(u.role, "teacher") } : null;
-}
-
-const Ask = z.object({
-  title: z.string().trim().min(TITLE_MIN).max(TITLE_MAX),
-  body: z.string().trim().max(BODY_MAX).default(""),
-  tags: z.string().max(200).default(""),
-  anonymous: z.boolean().default(false),
-});
-
-export async function askQuestion(input: z.input<typeof Ask>, locale: string): Promise<Result> {
-  const u = await me();
-  if (!u) return err("login", locale);
-  const p = Ask.safeParse(input);
-  if (!p.success) return err(p.error.issues[0]?.path[0] === "title" ? "title" : "invalid", locale);
-  if (await rateLimited("normal", `ask:${u.id}`)) return err("rate", locale);
-  const mod = await check(u, "post", joinFields(p.data.title, p.data.body), locale);
-  if (!mod.ok) return { error: mod.error };
-  const r = await createThread(u, { kind: "question", title: p.data.title, body: p.data.body, tags: p.data.tags, anonymous: p.data.anonymous, locale: loc(locale) });
-  if (r.ok) revalidatePath("/[lang]/community", "page");
-  if (r.ok && mod.flag) await flagForReview("thread", r.id);
-  return r.ok ? { ok: true, id: r.id } : err(r.error, locale);
 }
 
 /** The member's groups for the feed composer's "where to post" choice, in their own order. */
@@ -99,7 +71,7 @@ export async function composerGroups(locale: string): Promise<{ id: string; name
   return ordered.map((g) => ({ id: g.id, name: locale === "en" ? g.nameEn : g.nameBn }));
 }
 
-const Post = z.object({ groupId: z.uuid().nullish(), body: z.string().trim().min(2).max(BODY_MAX), anonymous: z.boolean().default(false) });
+const Post = z.object({ groupId: z.uuid(), body: z.string().trim().min(2).max(BODY_MAX), anonymous: z.boolean().default(false) });
 
 export async function createGroupPost(input: z.input<typeof Post>, locale: string): Promise<Result> {
   const u = await me();
@@ -107,22 +79,21 @@ export async function createGroupPost(input: z.input<typeof Post>, locale: strin
   const p = Post.safeParse(input);
   if (!p.success) return err("body", locale);
   if (await rateLimited("normal", `post:${u.id}`)) return err("rate", locale);
-  const mod = await check(u, "post", p.data.body, locale);
+  const mod = await check(u, p.data.body, locale);
   if (!mod.ok) return { error: mod.error };
-  const r = await createThread(u, { kind: "post", body: p.data.body, groupId: p.data.groupId ?? null, anonymous: p.data.anonymous, locale: loc(locale) });
+  const r = await createThread(u, { body: p.data.body, groupId: p.data.groupId, anonymous: p.data.anonymous, locale: loc(locale) });
   if (r.ok && mod.flag) await flagForReview("thread", r.id);
   return r.ok ? { ok: true, id: r.id } : err(r.error, locale);
 }
 
-const Edit = z.object({ title: z.string().trim().max(TITLE_MAX).optional(), body: z.string().trim().min(2).max(BODY_MAX), tags: z.string().max(200).optional() });
+const Edit = z.object({ body: z.string().trim().min(2).max(BODY_MAX), tags: z.string().max(200).optional() });
 
 export async function updateThread(id: string, input: z.input<typeof Edit>, locale: string): Promise<Result> {
   const u = await me();
   if (!u) return err("login", locale);
   const p = Edit.safeParse(input);
   if (!Id.safeParse(id).success || !p.success) return err("invalid", locale);
-  if (p.data.title !== undefined && p.data.title.length < TITLE_MIN) return err("title", locale);
-  const mod = await check(u, "post", joinFields(p.data.title, p.data.body), locale);
+  const mod = await check(u, p.data.body, locale);
   if (!mod.ok) return { error: mod.error };
   const r = await editThread(u, id, p.data);
   if (r.ok && mod.flag) await flagForReview("thread", id);
@@ -136,58 +107,14 @@ export async function deleteThread(id: string, locale: string): Promise<Result> 
   return (await setThreadStatus(u, id, "deleted")) ? { ok: true } : err("forbidden", locale);
 }
 
-const AnswerInput = z.object({ body: z.string().trim().min(ANSWER_MIN).max(BODY_MAX), anonymous: z.boolean().default(false) });
-
-export async function postAnswer(threadId: string, input: z.input<typeof AnswerInput>, locale: string): Promise<Result> {
-  const u = await me();
-  if (!u) return err("login", locale);
-  const p = AnswerInput.safeParse(input);
-  if (!Id.safeParse(threadId).success) return err("invalid", locale);
-  if (!p.success) return err("body", locale);
-  if (await rateLimited("normal", `answer:${u.id}`)) return err("rate", locale);
-  const mod = await check(u, "answer", p.data.body, locale);
-  if (!mod.ok) return { error: mod.error };
-  const r = await addAnswer(u, threadId, p.data.body, p.data.anonymous, loc(locale));
-  if (r.ok && mod.flag) await flagForReview("answer", r.id);
-  return r.ok ? { ok: true, id: r.id } : err(r.error, locale);
-}
-
-export async function updateAnswer(id: string, body: string, locale: string): Promise<Result> {
-  const u = await me();
-  if (!u) return err("login", locale);
-  const p = AnswerInput.shape.body.safeParse(body);
-  if (!Id.safeParse(id).success || !p.success) return err("body", locale);
-  const mod = await check(u, "answer", p.data, locale);
-  if (!mod.ok) return { error: mod.error };
-  const r = await editAnswer(u, id, p.data);
-  if (r.ok && mod.flag) await flagForReview("answer", id);
-  return r.ok ? { ok: true } : err(r.error, locale);
-}
-
-export async function deleteAnswer(id: string, locale: string): Promise<Result> {
+/** Like a post (or take the like back). */
+export async function likeThread(id: string, on: boolean, locale: string): Promise<Result> {
   const u = await me();
   if (!u) return err("login", locale);
   if (!Id.safeParse(id).success) return err("invalid", locale);
-  const ok = await removeAnswer(u, id);
-  if (ok && u.staff) await logActivity(u.id, "forum.answer.remove", { type: "answer", id });
-  return ok ? { ok: true } : err("forbidden", locale);
-}
-
-export async function castVote(type: "thread" | "answer", id: string, value: -1 | 0 | 1, locale: string): Promise<Result> {
-  const u = await me();
-  if (!u) return err("login", locale);
-  if (!["thread", "answer"].includes(type) || ![-1, 0, 1].includes(value) || !Id.safeParse(id).success) return err("invalid", locale);
   if (await rateLimited("bulk", `vote:${u.id}`)) return err("rate", locale);
-  const r = await vote(u.id, type, id, value);
-  return r.ok ? { ok: true, value } : err(r.error, locale);
-}
-
-export async function markBestAnswer(threadId: string, answerId: string | null, locale: string): Promise<Result> {
-  const u = await me();
-  if (!u) return err("login", locale);
-  if (!Id.safeParse(threadId).success || (answerId && !Id.safeParse(answerId).success)) return err("invalid", locale);
-  const r = await acceptAnswer(u, threadId, answerId, loc(locale));
-  return r.ok ? { ok: true } : err(r.error, locale);
+  const r = await vote(u.id, id, on ? 1 : 0);
+  return r.ok ? { ok: true, value: on } : err(r.error, locale);
 }
 
 export async function followThread(threadId: string, locale: string): Promise<Result> {
@@ -197,7 +124,7 @@ export async function followThread(threadId: string, locale: string): Promise<Re
   return { ok: true, value: await toggleFollow(u.id, threadId) };
 }
 
-/** React to a post or question (the six reactions); returns the live summary for the bar. */
+/** React to a post (the six reactions); returns the live summary for the bar. */
 export async function reactThread(threadId: string, kind: string | null): Promise<{ error?: string; summary?: ReactionSummary }> {
   const u = await me();
   if (!u) return { error: "unauthorized" };
@@ -219,7 +146,7 @@ export async function threadCommunity(threadId: string): Promise<{ total: number
   return { total: row?.n ?? 0, reactions };
 }
 
-/** Save a post or question for later (or take it out of Saved). Returns the new state. */
+/** Save a post for later (or take it out of Saved). Returns the new state. */
 export async function toggleThreadSave(threadId: string, locale: string): Promise<Result> {
   const u = await me();
   if (!u) return err("login", locale);

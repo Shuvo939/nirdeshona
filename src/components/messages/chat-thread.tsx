@@ -21,7 +21,7 @@ import { TextHint } from "@/components/moderation/text-hint";
 
 type L = Dict["messages"];
 type Msg = ThreadMessage & { pending?: boolean };
-type Other = { id: string; name: string; image: string | null; verifiedTutor: boolean; staff: boolean };
+type Other = { id: string; name: string; image: string | null; staff: boolean };
 export type ThreadData = {
   id: string;
   other: Other;
@@ -201,7 +201,7 @@ export function ChatThread({
   const seenAt = otherReadAt ? new Date(otherReadAt).getTime() : 0;
   const lastMine = [...msgs].reverse().find((m) => m.mine && !m.pending);
   const typing = typingUntil > 0;
-  const status = typing ? L.typing : other.staff ? L.staff : other.verifiedTutor ? L.verifiedTutor : null;
+  const status = typing ? L.typing : other.staff ? L.staff : null;
   const menuItem = "flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-sm font-medium transition hover:bg-muted";
 
   return (
@@ -230,7 +230,7 @@ export function ChatThread({
           <span className="min-w-0">
             <span className="flex items-center gap-1 truncate font-bold leading-tight">
               <span className="truncate">{other.name}</span>
-              {(other.verifiedTutor || other.staff) && <BadgeCheck className="size-4 shrink-0 text-verified" aria-hidden />}
+              {other.staff && <BadgeCheck className="size-4 shrink-0 text-verified" aria-hidden />}
             </span>
             {status && <span className={cn("block truncate text-xs", typing ? "font-medium text-success" : "text-muted-foreground")}>{status}</span>}
           </span>

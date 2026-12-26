@@ -4,7 +4,7 @@ import { and, desc, eq, gte, ilike, inArray, or, sql, type SQL, isNull } from "d
 import type { AnyPgColumn } from "drizzle-orm/pg-core";
 
 import { db } from "@/lib/db";
-import { articles, categories, circulars, courses, documents, exams, forumGroups, forumThreads, notices, openings, sections, surveys, tuitionPosts, tutorProfiles, users } from "@/lib/db/schema";
+import { articles, categories, circulars, courses, documents, exams, forumGroups, forumThreads, notices, openings, sections, surveys, users } from "@/lib/db/schema";
 import { TOOL_KEYS, TOOL_SLUGS } from "@/lib/tools/slugs";
 import { getDict } from "@/lib/i18n/dict";
 import { dhakaToday } from "@/lib/circulars/rules";
@@ -17,9 +17,9 @@ import type { Locale } from "@/lib/i18n/config";
 import { guidePages } from "./guides";
 import { likePattern, normalizeQuery, searchVariants, searchWords, stemOf } from "./variants";
 
-export type SearchKind = "article" | "exam" | "document" | "category" | "course" | "question" | "post" | "group" | "tutor" | "tuition" | "circular" | "person" | "guide" | "help" | "tool" | "notice" | "survey" | "opening";
+export type SearchKind = "article" | "exam" | "document" | "category" | "course" | "post" | "group" | "circular" | "person" | "guide" | "help" | "tool" | "notice" | "survey" | "opening";
 /** The order results are grouped in. */
-export const SEARCH_KINDS: SearchKind[] = ["category", "exam", "course", "article", "post", "question", "group", "tutor", "tuition", "circular", "opening", "notice", "survey", "tool", "document", "person", "help", "guide"];
+export const SEARCH_KINDS: SearchKind[] = ["category", "exam", "course", "article", "post", "group", "circular", "opening", "notice", "survey", "tool", "document", "person", "help", "guide"];
 /** `lang` is the content's language: an English article can match a Bangla search (shown with a badge). */
 export type SearchHit = { kind: SearchKind; id: string; title: string; snippet: string | null; path: string; lang: Locale };
 
@@ -37,8 +37,7 @@ const titleFirst = (cols: AnyPgColumn[], q: string) => desc(sql`(${sql.join(cols
 
 /**
  * Site search across everything people can open: topics, open exams, published courses, blog posts,
- * members' posts (their own, in groups and by tutors), community questions, groups, verified tutors,
- * open tuition posts, published circulars, open positions, notices, open surveys, the free tools, documents, people, help-centre articles and the
+ * members' posts, groups, published circulars, open positions, notices, open surveys, the free tools, documents, people, help-centre articles and the
  * documentation (public sections only). Anonymous posts never show their author.
  * The help articles and docs are ranked in memory with the help centre's own matcher (synonyms,
  * Bangla inflections), since they are a few dozen pages; the rest is ILIKE.
@@ -51,7 +50,7 @@ export async function search(rawQuery: string, locale: Locale, limitPerKind = 6)
   const v = formsOf(q);
 
   try {
-    const [arts, exs, docs, cats, crs, qs, help, guides] = await Promise.all([
+    const [arts, exs, docs, cats, crs, help, guides] = await Promise.all([
       db
         .select({ id: articles.id, title: articles.title, excerpt: articles.excerpt, slug: articles.slug, section: sections.slug, category: categories.slug, lang: articles.locale })
         .from(articles)
@@ -84,28 +83,14 @@ export async function search(rawQuery: string, locale: Locale, limitPerKind = 6)
         .where(and(eq(courses.status, "published"), anyLike([courses.title, courses.subtitle, courses.description], v)))
         .orderBy(desc(sql`${courses.locale} = ${locale}`), titleFirst([courses.title], q))
         .limit(limitPerKind),
-      db
-        .select({ id: forumThreads.id, title: forumThreads.title, body: forumThreads.body, lang: forumThreads.locale })
-        .from(forumThreads)
-        .where(
-          and(
-            eq(forumThreads.kind, "question"),
-            isNull(forumThreads.groupId),
-            isNull(forumThreads.deletedAt),
-            inArray(forumThreads.status, ["open", "closed"]),
-            anyLike([forumThreads.title, forumThreads.body], v),
-          ),
-        )
-        .orderBy(desc(sql`${forumThreads.locale} = ${locale}`), desc(forumThreads.score), desc(forumThreads.lastActivityAt))
-        .limit(limitPerKind),
       publishedHelp(locale).catch(() => []),
       guidePages(locale).catch(() => []),
     ]);
     const today = dhakaToday();
-    const [posts, groups, tutors, tuitions, circs, people, news, polls, jobs] = await Promise.all([
+    const [posts, groups, circs, people, news, polls, jobs] = await Promise.all([
       // Members' posts: their own and in groups (open groups only), the author's name with it.
       db
-        .select({ id: forumThreads.id, body: forumThreads.body, anonymous: forumThreads.anonymous, lang: forumThreads.locale, author: users.name, gSlug: forumGroups.slug, gBn: forumGroups.nameBn, gEn: forumGroups.nameEn, tutor: sql<boolean>`exists (select 1 from ${tutorProfiles} tp where tp.user_id = ${forumThreads.authorId} and tp.status = 'verified')` })
+        .select({ id: forumThreads.id, body: forumThreads.body, anonymous: forumThreads.anonymous, lang: forumThreads.locale, author: users.name, gSlug: forumGroups.slug, gBn: forumGroups.nameBn, gEn: forumGroups.nameEn })
         .from(forumThreads)
         .innerJoin(users, eq(users.id, forumThreads.authorId))
         .leftJoin(forumGroups, eq(forumGroups.id, forumThreads.groupId))
@@ -118,21 +103,6 @@ export async function search(rawQuery: string, locale: Locale, limitPerKind = 6)
         .from(forumGroups)
         .where(and(eq(forumGroups.active, true), anyLike([forumGroups.nameBn, forumGroups.nameEn, forumGroups.descriptionBn, forumGroups.descriptionEn], v)))
         .orderBy(desc(forumGroups.memberCount))
-        .limit(limitPerKind)
-        .catch(() => []),
-      db
-        .select({ code: tutorProfiles.code, headline: tutorProfiles.headline, subjects: tutorProfiles.subjects, name: users.name })
-        .from(tutorProfiles)
-        .innerJoin(users, eq(users.id, tutorProfiles.userId))
-        .where(and(eq(tutorProfiles.status, "verified"), eq(users.banned, false), or(anyLike([users.name, tutorProfiles.headline, tutorProfiles.about, tutorProfiles.areas, tutorProfiles.education], v), sql`array_to_string(${tutorProfiles.subjects}, ' ') ilike ${likePattern(q)}`, ilike(tutorProfiles.code, q))))
-        .orderBy(desc(tutorProfiles.ratingCount), desc(tutorProfiles.views))
-        .limit(limitPerKind)
-        .catch(() => []),
-      db
-        .select({ id: tuitionPosts.id, subjects: tuitionPosts.subjects, area: tuitionPosts.area, salary: tuitionPosts.salary, req: tuitionPosts.requirements })
-        .from(tuitionPosts)
-        .where(and(eq(tuitionPosts.status, "open"), or(anyLike([tuitionPosts.requirements, tuitionPosts.area], v), sql`array_to_string(${tuitionPosts.subjects}, ' ') ilike ${likePattern(q)}`)))
-        .orderBy(desc(tuitionPosts.createdAt))
         .limit(limitPerKind)
         .catch(() => []),
       db
@@ -189,20 +159,17 @@ export async function search(rawQuery: string, locale: Locale, limitPerKind = 6)
         kind: "post" as const,
         id: x.id,
         title: short(plainText(x.body), 90) ?? "",
-        snippet: [x.anonymous ? (bn ? "নাম গোপন" : "Anonymous") : x.author, !x.anonymous && x.tutor ? (bn ? "টিউটর" : "Tutor") : null, x.gSlug ? (bn ? x.gBn : x.gEn) : null].filter(Boolean).join(" · "),
+        snippet: [x.anonymous ? (bn ? "নাম গোপন" : "Anonymous") : x.author, x.gSlug ? (bn ? x.gBn : x.gEn) : null].filter(Boolean).join(" · "),
         path: x.gSlug ? `/community/groups/${x.gSlug}/posts/${x.id}` : `/community/posts/${x.id}`,
         lang: x.lang as Locale,
       })),
       ...groups.map((g) => ({ kind: "group" as const, id: g.id, title: bn ? g.nameBn : g.nameEn, snippet: short((bn ? g.dBn : g.dEn) ?? "") ?? `${g.members}`, path: `/community/groups/${g.slug}`, lang: locale })),
-      ...tutors.map((x) => ({ kind: "tutor" as const, id: x.code, title: x.name, snippet: [x.headline, x.subjects.slice(0, 4).join(", ")].filter(Boolean).join(" · "), path: `/tutors/${x.code}`, lang: locale })),
-      ...tuitions.map((x) => ({ kind: "tuition" as const, id: x.id, title: x.subjects.join(", ") || (bn ? "টিউশন" : "Tuition"), snippet: [x.area, `৳${x.salary.toLocaleString(bn ? "bn-BD" : "en-US")}`, short(x.req, 80)].filter(Boolean).join(" · "), path: `/tuition/${x.id}`, lang: locale })),
       ...circs.map((c) => ({ kind: "circular" as const, id: c.slug, title: (bn ? c.titleBn : (c.titleEn ?? c.titleBn)), snippet: c.org, path: `/circulars/${c.slug}`, lang: locale })),
       ...jobs.map((x) => ({ kind: "opening" as const, id: x.slug, title: (bn ? x.titleBn : x.titleEn) || x.titleBn, snippet: null, path: `/work-with-us/${x.slug}`, lang: locale })),
       ...news.map((x) => ({ kind: "notice" as const, id: x.slug, title: (bn ? x.titleBn : x.titleEn) || x.titleBn, snippet: null, path: `/notices/${x.slug}`, lang: locale })),
       ...polls.map((x) => ({ kind: "survey" as const, id: x.slug, title: (bn ? x.titleBn : x.titleEn) || x.titleBn, snippet: null, path: `/surveys/${x.slug}`, lang: locale })),
       ...findTools(q, locale, limitPerKind),
       ...people.map((u) => ({ kind: "person" as const, id: u.id, title: u.name, snippet: u.username ? `@${u.username}` : null, path: `/u/${encodeURIComponent(u.username ?? u.id)}`, lang: locale })),
-      ...qs.map((x) => ({ kind: "question" as const, id: x.id, title: x.title ?? "", snippet: short(plainText(x.body)), path: `/community/questions/${x.id}`, lang: x.lang as Locale })),
       ...helpHits.map((h) => ({ kind: "help" as const, id: h.id, title: h.title, snippet: h.summary ?? short(plainText(h.body)), path: `/help/${h.slug}`, lang: locale })),
       ...guideHits.map((g) => ({ kind: "guide" as const, id: g.id, title: g.title, snippet: g.summary ?? null, path: g.path, lang: locale })),
     ];

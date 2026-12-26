@@ -33,7 +33,7 @@ export default async function UsersAdmin({ params, searchParams }: PageProps<"/[
   const me = await requireRole(lang, "admin");
   const s = await searchParams;
   const q = sp(s, "q")?.slice(0, 100);
-  const MEMBER = ["member:teacher", "member:writer", "member:tutor"];
+  const MEMBER = ["member:teacher", "member:writer"];
   const role = [...ROLES, ...MEMBER].includes(sp(s, "role") ?? "") ? sp(s, "role") : undefined;
   const status: UserStatus = (USER_STATUSES as readonly string[]).includes(sp(s, "status") ?? "") ? (sp(s, "status") as UserStatus) : "all";
   const sort: UserSort = (USER_SORTS as readonly string[]).includes(sp(s, "sort") ?? "") ? (sp(s, "sort") as UserSort) : "newest";
@@ -95,7 +95,6 @@ export default async function UsersAdmin({ params, searchParams }: PageProps<"/[
           ))}
           <option value="member:teacher">teacher (member role)</option>
           <option value="member:writer">writer</option>
-          <option value="member:tutor">tutor</option>
         </select>
         <select name="sort" defaultValue={sort} className={cn(input, "h-10 sm:w-40")} aria-label="Sort">
           {USER_SORTS.map((x) => (

@@ -7,7 +7,6 @@ import { NavProgress } from "@/components/layout/nav-progress";
 import { SearchButton, SearchDialog } from "@/components/search/search-dialog";
 import { ThemeMenu } from "@/components/theme/theme";
 import Link from "@/components/ui/link";
-import { AskDialog } from "@/components/forum/ask-dialog";
 import type { Locale } from "@/lib/i18n/config";
 import { href } from "@/lib/utils";
 
@@ -15,14 +14,14 @@ import { CreateMenu } from "./create-menu";
 import { SocialName, SocialSubnav, SocialTabs } from "./social-tabs";
 
 /**
- * The community's own header: logo and name on the left, the four sections as icon tabs in the
+ * The community's own header: logo and name on the left, its sections as icon tabs in the
  * middle, create / search / account on the right. Phones get a slim top bar (with the site menu and,
  * inside the community, a row of its sections); the bottom tab bar is the site's own (layout).
  */
 export async function SocialHeader({ locale }: { locale: Locale }) {
   const { t, searchLabels, quickLinks, menuData, accountLabels } = await headerKit(locale);
   const S = t.social;
-  const tabs = { feed: S.feed, qa: S.qa, groups: S.groups, blog: S.blog };
+  const tabs = { feed: S.feed, groups: S.groups, blog: S.blog };
   return (
     <>
       <a href="#main" className="sr-only z-[80] rounded-full bg-primary px-4 py-2 text-primary-foreground focus:not-sr-only focus:fixed focus:left-3 focus:top-3">
@@ -38,7 +37,7 @@ export async function SocialHeader({ locale }: { locale: Locale }) {
             <Link href={href(locale, "/")} className="flex shrink-0 items-center" aria-label={t.brand}>
               <AppMark priority className="size-9 lg:size-10" alt={t.brand} />
             </Link>
-            <SocialName locale={locale} community={S.name} blog={S.blog} />
+            <SocialName locale={locale} name={S.name} />
           </div>
 
           <div className="hidden h-full md:block">
@@ -54,10 +53,9 @@ export async function SocialHeader({ locale }: { locale: Locale }) {
             <HeaderAccount locale={locale} labels={accountLabels} />
           </div>
         </div>
-        <SocialSubnav locale={locale} labels={tabs} tutors={t.custom.items.tutors} write={t.nav.write} />
+        <SocialSubnav locale={locale} labels={tabs} />
       </header>
       <SearchDialog locale={locale} labels={searchLabels} quick={quickLinks} />
-      <AskDialog locale={locale} L={t.qa} loginLabel={t.nav.login} />
     </>
   );
 }

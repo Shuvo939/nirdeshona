@@ -12,17 +12,15 @@ import type { Category } from "./lexicon";
  *   allow — clean.
  */
 
-export type Surface = "message" | "comment" | "answer" | "post" | "review" | "tuition" | "profile" | "name";
+export type Surface = "message" | "comment" | "post" | "review" | "profile" | "name";
 export type Action = "allow" | "tip" | "care" | "warn" | "block";
 export type Decision = { action: Action; categories: Category[]; care: boolean };
 
 export const SURFACES: Record<Surface, { public: boolean; strict: boolean }> = {
   message: { public: false, strict: false },
   comment: { public: true, strict: false },
-  answer: { public: true, strict: false },
   post: { public: true, strict: false },
   review: { public: true, strict: false },
-  tuition: { public: true, strict: false },
   profile: { public: true, strict: true },
   name: { public: true, strict: true },
 };

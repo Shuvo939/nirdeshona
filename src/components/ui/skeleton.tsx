@@ -123,7 +123,7 @@ export function ReadingSkeleton() {
   );
 }
 
-/** A list page (exams, search, leaderboard, tuition, tutors): hero, filter chips, rows. */
+/** A list page (exams, search, leaderboard): hero, filter chips, rows. */
 export function ListSkeleton() {
   return (
     <Status>

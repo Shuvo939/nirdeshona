@@ -53,8 +53,8 @@ export async function BlogHome({
 }: {
   /** A signed-in reader: their own "for you" first page is ranked here, so nothing swaps after load. */
   viewer?: SessionUser | null;
-  /** One section of the community feed only (Q&A): the same personalised feed, just that kind. */
-  kind?: "qa" | "groups" | "posts" | "tutors";
+  /** One section of the community feed only (groups): the same personalised feed, just that kind. */
+  kind?: "groups";
   composerOverride?: React.ReactNode;
   right?: React.ReactNode;
   locale: Locale;
@@ -231,7 +231,7 @@ export async function BlogHome({
         initialMore={own ? own.more : community ? mixedFirst.length > 10 : first.length > 10}
         personal={own ? { seed, start: "choices" in own ? own.choices : null } : undefined}
         mix={community}
-        nav={community ? <SocialSubnav inline locale={locale} labels={{ feed: t.social.feed, qa: t.social.qa, groups: t.social.groups, blog: t.social.blog }} tutors={t.custom.items.tutors} /> : undefined}
+        nav={community ? <SocialSubnav inline locale={locale} labels={{ feed: t.social.feed, groups: t.social.groups, blog: t.social.blog }} /> : undefined}
         threadLabels={threadLabels}
         topics={topics}
         {...feedLabels(t)}

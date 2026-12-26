@@ -10,7 +10,7 @@ Source documents: *Web Project Structure* (site map, sections vs. subdomains) an
 | 1 · Knowledge | শিক্ষা, সুস্থতা, দৃষ্টিভঙ্গি, আইন, বাণী | `nirdeshona.com/{bn,en}/education · health · perspective · legal · quotes` |
 | 2 · Resources | Forms, templates, papers | `nirdeshona.com/{bn,en}/documents` |
 | Exams | Question bank, live + practice exams, AI grading | `nirdeshona.com/{bn,en}/exams` |
-| 3 · Services | Web dev agency, Ni Tutor (tutors, tuition posts, messages), shop | `web.` (live, separate app); tutors in-site at `/{bn,en}/tutors · tuition · messages`; `shop.` (later) |
+| 3 · Services | Web dev agency, messages, shop | `web.` (live, separate app); messages in-site at `/{bn,en}/messages`; `shop.` (later) |
 | Later | News | separate brand/platform, not a section |
 
 Home shows four pillars — শিক্ষা · সুস্থতা · দৃষ্টিভঙ্গি · অধিকার ও প্রয়োজন (legal + documents) — then services.
@@ -69,12 +69,11 @@ External: Resend (email) · Gemini → DeepSeek → Groq (AI grading)
 Why this shape: one ecosystem (Cloudflare) for hosting, files, queues and cron; Postgres for relational exam data;
 queue consumers call ordinary Next.js route handlers, so all business logic is one codebase and testable with `next dev`.
 
-### Tutors, tuition and messages (`lib/tutors`, `lib/messages`)
-- Tutors register (private ID document in R2), editors verify; only verified tutors are listed, apply to tuition or count as "trusted".
-- Tuition posts: the poster's phone reaches only the poster and shortlisted/hired applicants (`tuition-rules.ts`).
+### Messages (`lib/messages`)
+- The tutor service and the Q&A section were removed in December 2026: their tables stay in the database, their addresses redirect to `/community`.
 - Messages: one conversation per pair, polled every 6 s while open. Rules in `lib/messages/rules.ts` (tested):
-  a school student (class 6–HSC by profile) talks privately only with verified tutors or staff, never with links;
-  blocks close both directions and the blocked side only sees "unavailable"; members choose who may write (all / tutors / none);
+  a school student (class 6–HSC by profile) talks privately only with staff, never with links;
+  blocks close both directions and the blocked side only sees "unavailable"; members choose who may write (all / only the team, stored as "tutors" / none);
   new accounts wait 24 h; a starter sends at most 3 messages before a reply. Staff never browse messages — they see only a reported message.
 
 ### Live connection and push (`cf-worker-entry.mjs`, `lib/live`, `lib/push`)
@@ -337,15 +336,14 @@ the SQL API with `CF_ANALYTICS_TOKEN`.
 
 ## Content filter (`src/lib/moderation`)
 
-Everything members write (comments, Q&A, group posts, blog submissions, private messages, reviews, tuition
-posts and applications, tutor profiles, names, usernames, bios) and every public image a member uploads
+Everything members write (comments, group posts, blog submissions, private messages, reviews, names, usernames, bios) and every public image a member uploads
 passes one filter. Staff (teacher and up) are only stopped by extreme content.
 
 | Layer | What | Cost |
 |---|---|---|
 | Rules (`analyze.ts`, `lexicon.ts`) | Bangla / Banglish / English list with severity 1–3 and categories (abuse, sexual, hate, threat, self-harm, drugs, scam, spam, personal data, mild). Sees through stretched letters, masks (`f*ck`, `চু*দ`), leetspeak, spaced letters, look-alike Cyrillic letters and zero-width characters; safe words stop false matches (`চোদ্দ`, `magistrate`, `গুদাম`). Pure TS: the same code runs in the browser (live hint under the text box, `components/moderation/text-hint.tsx`) and on the server. | free |
 | Policy (`policy.ts`) | Per surface: extreme → **block** everywhere; harmful → **warn** (blocked in names and profiles); self-harm → **care** (never blocked, the writer sees where to find help, 999); mild → **tip**. Phone numbers and e-mails warn only in public places. | free |
-| Second opinion | Workers AI (`aiTextSafety` in `lib/ai`, Llama 4 Scout) only for borderline public writing (masked words, mild hits, blog/Q&A posts ≥ 60 chars). It can warn, never block. Never used on private messages. Personal data is removed first. | ~$0.0003 per call |
+| Second opinion | Workers AI (`aiTextSafety` in `lib/ai`, Llama 4 Scout) only for borderline public writing (masked words, mild hits, blog/group posts ≥ 60 chars). It can warn, never block. Never used on private messages. Personal data is removed first. | ~$0.0003 per call |
 | Images | `screenImage` (Workers AI vision) for member uploads to the public bucket (avatars, blog images): block / review / ok; fails open as `unchecked`. `media.moderation` keeps the result. | ~$0.0005 per image |
 
 A warned writer who sends the same text again within 30 minutes has confirmed it (`warn_ack`); hate, sexual,
@@ -375,8 +373,8 @@ Staff see it, test texts and add words or safe words on `/admin/moderation`; add
 - **Chat bubbles** — one chat: a draggable bubble (settles on the nearer side, drop on the X to close, position per tab in `nd.chat.pos`). Two or more: one group bubble (two faces + count) that opens a small list above it (open one, close one, close all, see all); only a single bubble can be dragged.
 - **E-mail layout** — `lib/email/template.ts`: app icon + name header, one rounded card (eyebrow chip, 22px heading, 15px text), codes in a tap-to-select box with the code first in the subject (phones offer "Copy code"), a full-width pill button, and a `<style>` block that tightens spacing under 480px.
 - **Sathi in the chat dock** — outside the help centre and the docs, Sathi is a chat like any other in `ChatDock` (id `sathi`): a window beside the others on computers, the phone sheet, a bubble when minimised, one face in the group bubble. Minimising always closes the popup. `SathiDock` now only serves `/help` and `/docs`; `openSathi()` works everywhere (on `/messages` it opens `/help/ask`).
-- **Roles** — two axes. Staff level (`users.role`) opens the admin console. Member roles (`user_roles`: teacher, writer, tutor) say what a person makes, several at once; writer also follows `users.writer_since`, tutor a verified tutor profile. A granted teacher counts as teacher level in the console (with the staff code). Admins set both on the user page.
-- **Normal panel vs admin** — learning and personal pages: `/me` and `/dashboard/*`; making things: Studio (`/dashboard/studio`: my exams with attempts and average, questions, courses with students, posts, tutor profile and applications; editors open in the console). The console keeps platform work (moderation, users, syllabus, content, settings); Insights and Community moderation moved to editor level.
+- **Roles** — two axes. Staff level (`users.role`) opens the admin console. Member roles (`user_roles`: teacher, writer) say what a person makes, several at once; writer also follows `users.writer_since`. A granted teacher counts as teacher level in the console (with the staff code). Admins set both on the user page.
+- **Normal panel vs admin** — learning and personal pages: `/me` and `/dashboard/*`; making things: Studio (`/dashboard/studio`: my exams with attempts and average, questions, courses with students, posts; editors open in the console). The console keeps platform work (moderation, users, syllabus, content, settings); Insights and Community moderation moved to editor level.
 - **Instructors and ownership** — `SessionUser.instructorOnly`: teacher level through a granted member role (not platform staff). Instructors change only their own exams, questions and courses (`lib/auth/ownership.ts`, checked in every action and editor page); platform staff change anything as before. Instructors don't see the console's dashboard, exam/course lists or the platform queues (question review, duplicates, patterns, exercises, CSV import): `requireStaff()` sends them to Studio.
 - **Studio exam editor** — `/dashboard/studio/exams/new` and `/[id]` (setup · questions · results), Bengali and phone first, on the same server actions as the console (`saveExam`, `setExamQuestions`, `duplicateExam`, `deleteExam`) plus `app/actions/studio.ts` (my-questions picker, one-tap open/close). Results show names and scores only. Live slots and competitions stay in the console.
 - **Studio course editor** — `/dashboard/studio/courses` (list), `/new`, `/[id]` (curriculum · details · learners) and `/[id]/lessons/[lessonId]`, on the console's actions (`app/actions/course-admin.ts`, ownership checked in each); reads in `lib/studio/courses.ts`. Quiz lessons offer an instructor only their own exams. Featured stays the team's choice.
@@ -384,7 +382,7 @@ Staff see it, test texts and add words or safe words on `/admin/moderation`; add
 - **Studio question editor** — `/dashboard/studio/questions` (my questions, status filter, search), `/new`, `/[id]`: MCQ, true/false, gaps, short, number, written, creative, on `saveQuestion` (duplicates shown first). Other kinds link to the console.
 - **Chat bubbles** — single and group bubble share one drag (`useHeadDrag`): move anywhere, settle on a side, drop on the X to close (the group closes every chat in it); the group list opens toward the middle of the screen.
 - **Admin address (final)** — the console is served only at `ADMIN_HOST` (cf-worker-entry.mjs `adminRouting`): main-site `/bn|en/admin` always redirects there (not on localhost / workers.dev), the admin host serves only the console, sign-in pages, `/api`, `/_next` and files. The old KV switch (`admin-host`) is gone. Cloudflare Access in front lists who may reach it. `adminLinksHere()` is true only on the admin host (or with no ADMIN_HOST), so the main site shows no admin links.
-- **Who uses what** — members: learning dashboard; member roles (teacher, writer, tutor): Studio; staff (teacher level and up): also Today's work (`/dashboard/work`, `lib/today`) for the daily queues, decided in place with the console's own actions; the console (staff only, instructors redirected to Studio): people, roles & capacities, syllabus, content structure, homepage, ads, plans, e-mail, settings, site and database.
+- **Who uses what** — members: learning dashboard; member roles (teacher, writer): Studio; staff (teacher level and up): also Today's work (`/dashboard/work`, `lib/today`) for the daily queues, decided in place with the console's own actions; the console (staff only, instructors redirected to Studio): people, roles & capacities, syllabus, content structure, homepage, ads, plans, e-mail, settings, site and database.
 - **Question language and labels** — `lib/exam/labels.ts`: option letters (A/B or ক/খ), gap labels, digits and true/false follow the *question's* `language`, not the page (runner, practice, result, Studio). `PaperQuestion` and `ViewQuestion` carry `language`.
 - **Explanations** — one explanation per question (shown under the result); per-option explanations were dropped from the editor and results (a single-answer question needs one explanation; the `question_options.explanation` column stays unused). Gap questions keep `answer_keys.gap_notes` / `gap_marks` (a note beside each blank in the result, and each blank's share of the marks; `gradeByRules` weights partial credit by it). Both reach the browser only after submission (and not while results are hidden). Results: the right and the picked option open their "Why?", the rest a tap away; each blank has an "i" with its note and the other accepted forms.
 - **Studio editors per type** — question language switch first; MCQ with letters in that language, per-option explanation and reordering; blanks: "Blank" inserts `[[n]]` at the cursor (a selected word becomes the answer), blanks are renumbered in reading order with their answers, each blank has answer chips (alternatives), marks and an explanation, and the answer style (type / word table / drag) with its word bank; short answers as chips. True/false in the runner: two large buttons; multi-answer MCQ says to pick all.

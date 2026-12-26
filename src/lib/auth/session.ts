@@ -26,7 +26,7 @@ export type SessionUser = {
   role: Role;
   /** The staff level on the account (a granted teacher counts as "teacher"). */
   actualRole: Role;
-  /** Member roles, any number (teacher, writer, tutor): see lib/auth/member-roles.ts. */
+  /** Member roles, any number (teacher, writer): see lib/auth/member-roles.ts. */
   roles: MemberRole[];
   /**
    * Teacher level through a granted member role only (an instructor, not platform staff): changes
@@ -70,7 +70,6 @@ export const getSessionUser = cache(async (): Promise<SessionUser | null> => {
       verifiedAt: sessions.twoFactorVerifiedAt,
       writerSince: users.writerSince,
       granted: sql<string[] | null>`(select array_agg(ur.role::text) from user_roles ur where ur.user_id = ${users.id})`,
-      tutorVerified: sql<boolean>`exists (select 1 from tutor_profiles tp where tp.user_id = ${users.id} and tp.status = 'verified')`,
     })
     .from(users)
     // The session row must still exist: "sign out other devices" takes effect at once, even
@@ -87,7 +86,7 @@ export const getSessionUser = cache(async (): Promise<SessionUser | null> => {
     role: needsCode ? "student" : level,
     actualRole: level,
     instructorOnly: row.role === "student" && level === "teacher",
-    roles: memberRolesOf({ granted: row.granted, role: level, writerSince: row.writerSince, tutorVerified: row.tutorVerified }),
+    roles: memberRolesOf({ granted: row.granted, role: level, writerSince: row.writerSince }),
     needsCode,
     sessionId: session.session.id,
     image: row.image,

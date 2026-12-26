@@ -24,7 +24,7 @@ export async function GET(req: Request, ctx: RouteContext<"/api/messages/[id]">)
     return NextResponse.json(
       {
         id: th.id,
-        other: { id: th.other.id, name: th.other.name, image: th.other.image, verifiedTutor: th.other.verifiedTutor, staff: th.other.staff },
+        other: { id: th.other.id, name: th.other.name, image: th.other.image, staff: th.other.staff },
         profileHref: profileHref(lang, th.other),
         initial: th.messages,
         hasMore: th.hasMore,

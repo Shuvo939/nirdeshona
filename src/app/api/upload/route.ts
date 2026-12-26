@@ -18,8 +18,6 @@ import { publicUrl } from "@/lib/storage/url";
 const STAFF_FOLDERS = new Set(["articles", "documents", "questions", "quotes", "misc", "past-papers", "circulars", "notices"]);
 // Teachers build courses, so they may upload course covers and lesson files.
 const TEACHER_FOLDERS = new Set(["courses", "question-sources", "questions"]);
-// Anyone signed in may send a tutor verification document; it always goes to the private bucket.
-const TUTOR_DOCS = "tutor-docs";
 
 export async function POST(req: Request) {
   if (!sameOrigin(req)) return json({ error: "forbidden" }, 403);
@@ -30,8 +28,7 @@ export async function POST(req: Request) {
   const form = await req.formData().catch(() => null);
   const file = form?.get("file");
   const folder = String(form?.get("folder") ?? "misc");
-  const isTutorDoc = folder === TUTOR_DOCS;
-  const kind: BucketKind = isTutorDoc || form?.get("bucket") === "private" ? "private" : "public";
+  const kind: BucketKind = form?.get("bucket") === "private" ? "private" : "public";
   if (!(file instanceof File)) return json({ error: "no_file" }, 400);
 
   // A member's own profile pictures: the avatar and the cover (same rules: images only, checked).
@@ -41,13 +38,11 @@ export async function POST(req: Request) {
   // Ad images and videos: owners only (they run the ads). Video goes nowhere else.
   const adImage = folder === "ads" && roleAtLeast(user.role, "super_admin") && (file.type.startsWith("image/") || file.type.startsWith("video/"));
   if (file.type.startsWith("video/") && !adImage) return json({ error: "bad_type" }, 400);
-  if (!isAvatar && !isTutorDoc && !blogWriter && !adImage && !(STAFF_FOLDERS.has(folder) && roleAtLeast(user.role, "editor")) && !(TEACHER_FOLDERS.has(folder) && roleAtLeast(user.role, "teacher")))
+  if (!isAvatar && !blogWriter && !adImage && !(STAFF_FOLDERS.has(folder) && roleAtLeast(user.role, "editor")) && !(TEACHER_FOLDERS.has(folder) && roleAtLeast(user.role, "teacher")))
     return json({ error: "forbidden" }, 403);
   // Writers upload images only (no PDFs or documents).
   if (blogWriter && !roleAtLeast(user.role, "editor") && !file.type.startsWith("image/")) return json({ error: "bad_type" }, 400);
 
-  // Tutor documents: a photo or PDF of an ID or student card, nothing else.
-  if (isTutorDoc && !(file.type.startsWith("image/") || file.type === "application/pdf")) return json({ error: "bad_type" }, 400);
   const problem = validateFile(file.type, file.size, isAvatar);
   if (problem) return json({ error: problem }, 400);
   const body = await file.arrayBuffer();

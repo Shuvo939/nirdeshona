@@ -7,25 +7,16 @@ import { POINT_SOURCES, POINTS, type PointSource } from "@/lib/points/rules";
  */
 
 /** toggle: 0 = off, 1 = on. role: shown on the Roles & capacities page (owner), not the general settings. */
-type Def = { group: string; label: string; help: string; min: number; max: number; def: number; unit?: string; toggle?: boolean; role?: "teacher" | "writer" | "tutor" | "member" };
+type Def = { group: string; label: string; help: string; min: number; max: number; def: number; unit?: string; toggle?: boolean; role?: "teacher" | "writer" | "member" };
 
 const POINT_LABEL: Record<PointSource, string> = {
-  exam: "An exam passed (first time per exam; own quizzes don't count)",
-  topscore: "90% or more in an exam (first time)",
-  lesson: "A lesson completed",
-  course: "A course finished (certificate)",
-  exercise: "An exercise passed (once each)",
-  mastered: "A revision card mastered (last step)",
-  goal: "A day with the daily revision goal met",
-  answer: "An answer someone upvoted or the asker picked",
-  accepted: "Your answer picked as the best",
-  vote: "An upvote on your question or answer",
+  vote: "A like someone gives your group post",
   reaction: "A reaction someone gives your post or comment",
   helpful: "Someone found your course review helpful",
   useful: "A comment of yours someone else reacted to (once per comment)",
   approve: "Reviewing someone else's work (approve or send back, grade, handle a report)",
-  reply: "Answering or commenting on someone else's post (up to 5 a day)",
-  cheer: "Reacting to, liking or upvoting someone else's post (up to 5 a day)",
+  reply: "Commenting on someone else's post (up to 5 a day)",
+  cheer: "Reacting to or liking someone else's post (up to 5 a day)",
   article: "A post of yours published",
   question: "A question of yours in the bank (active)",
 };
@@ -33,8 +24,6 @@ const POINT_LABEL: Record<PointSource, string> = {
 const LIMITS = {
   "messages.newPerDay": { group: "Messages", label: "New conversations per member per day", help: "Stops one account from messaging many people.", min: 1, max: 200, def: 15 },
   "messages.unansweredMax": { group: "Messages", label: "Messages before the other side replies", help: "The person who started a chat must wait for a reply after this many.", min: 1, max: 50, def: 3 },
-  "tuition.openLimit": { group: "Tuition", label: "Open tuition posts per member", help: "Older posts must be closed before a new one.", min: 1, max: 50, def: 5 },
-  "tuition.applyPerDay": { group: "Tuition", label: "Applications per tutor per day", help: "", min: 1, max: 500, def: 20 },
   "comments.per10min": { group: "Comments", label: "Comments per member in 10 minutes", help: "Staff are not limited.", min: 1, max: 100, def: 8 },
   "courses.popup": { group: "Courses", label: "Course Q&A and notes in a popup", help: "1 = popup with this lesson and the whole course (new). 0 = the old section under each lesson.", min: 0, max: 1, def: 1 },
   "contact.perDay": { group: "Contact form", label: "Messages per sender per day", help: "Counted by e-mail and by network address.", min: 1, max: 50, def: 3 },
@@ -96,7 +85,7 @@ export const SETTINGS: Record<SettingKey, Def> = { ...LIMITS, ...ROLE_CAPS, ...A
 export type SettingKey = keyof typeof LIMITS | keyof typeof ROLE_CAPS | `ai.${AiBudgetFeature}` | `points.${PointSource}`;
 export type RoleCapKey = keyof typeof ROLE_CAPS;
 /** Member limits that already live in the general settings, also shown per role on the Roles page. */
-export const ROLE_SHARED: Partial<Record<"member" | "tutor", SettingKey[]>> = { member: ["messages.newPerDay", "messages.unansweredMax", "comments.per10min", "tuition.openLimit"], tutor: ["tuition.applyPerDay"] };
+export const ROLE_SHARED: Partial<Record<"member", SettingKey[]>> = { member: ["messages.newPerDay", "messages.unansweredMax", "comments.per10min"] };
 export const SETTING_KEYS = Object.keys(SETTINGS) as SettingKey[];
 export type SettingValues = Record<SettingKey, number>;
 

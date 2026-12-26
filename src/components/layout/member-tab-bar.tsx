@@ -17,19 +17,19 @@ import { cn, href } from "@/lib/utils";
 type Labels = { home: string; guestHome: string; feed: string; messages: string; login: string; profile: string; items: Record<string, string> };
 
 const HOME = { key: "home", to: "", icon: House, match: (p: string) => p === "" || p === "/me" } as const;
-const tab = (k: "study" | "feed" | "blog" | "qa") => ({ key: k, to: TAB_DEST[k].to, icon: TAB_DEST[k].icon, match: TAB_DEST[k].match! });
-/** Everyone: home · study · community · blog; members then get messages and their profile (the middle three are theirs to swap in Customise), guests Q&A and sign in. */
-const DEFAULT = [HOME, tab("study"), tab("feed"), tab("blog")];
-const QA = tab("qa");
+const tab = (k: "study" | "feed" | "exams" | "courses") => ({ key: k, to: TAB_DEST[k].to, icon: TAB_DEST[k].icon, match: TAB_DEST[k].match! });
+/** Everyone: home · study · community · exams; members then get messages and their profile (the middle three are theirs to swap in Customise), guests courses and sign in. */
+const DEFAULT = [HOME, tab("study"), tab("feed"), tab("exams")];
+const COURSES = tab("courses");
 
-/** A guest's last two tabs: Q&A and sign in. */
+/** A guest's last two tabs: courses and sign in. */
 function GuestTail({ locale, path, labels }: { locale: string; path: string; labels: Labels }) {
   const l = locale === "en" ? "en" : "bn";
-  const qaOn = QA.match(path);
+  const coursesOn = COURSES.match(path);
   return (
     <>
-      <Link href={href(l, QA.to)} aria-label={labels.items.qa} title={labels.items.qa} aria-current={qaOn ? "page" : undefined} className={cn("group relative flex min-w-0 flex-col items-center justify-center", qaOn ? "text-foreground" : "text-muted-foreground")}>
-        <TabIcon icon={QA.icon} on={qaOn} label={labels.items.qa} />
+      <Link href={href(l, COURSES.to)} aria-label={labels.items.courses} title={labels.items.courses} aria-current={coursesOn ? "page" : undefined} className={cn("group relative flex min-w-0 flex-col items-center justify-center", coursesOn ? "text-foreground" : "text-muted-foreground")}>
+        <TabIcon icon={COURSES.icon} on={coursesOn} label={labels.items.courses} />
       </Link>
       <Link href={href(l, "/login")} aria-label={labels.login} title={labels.login} className="group relative flex min-w-0 flex-col items-center justify-center text-muted-foreground">
         <TabIcon icon={ProfileIcon} on={path.startsWith("/login")} label={labels.login} />
@@ -40,7 +40,7 @@ function GuestTail({ locale, path, labels }: { locale: string; path: string; lab
 
 /**
  * Phones: an app-style tab bar at the bottom of the main site, for everyone: home, study, community
- * and blog, and messages for members (whose middle three are theirs to choose; the menu is in the top header).
+ * and exams, and messages for members (whose middle three are theirs to choose; the menu is in the top header).
  * Same height either way, so nothing moves when the account arrives. A spacer keeps the footer clear.
  */
 export function MemberTabBar({ locale, labels }: { locale: string; labels: Labels }) {
@@ -58,7 +58,7 @@ export function MemberTabBar({ locale, labels }: { locale: string; labels: Label
     ? [HOME, ...prefs.tabs.map((k) => ({ key: k, to: TAB_DEST[k].to, icon: TAB_DEST[k].icon, match: TAB_DEST[k].match ?? ((p: string) => p === TAB_DEST[k].to) }))]
     : DEFAULT;
   const tabs: readonly { key: string; to: string; icon: typeof House; match: (p: string) => boolean }[] = user ? mine : DEFAULT;
-  const activeKey = !user && QA.match(path) ? undefined : tabs.filter((t) => t.match(path)).sort((a, b) => b.to.length - a.to.length)[0]?.key;
+  const activeKey = !user && COURSES.match(path) ? undefined : tabs.filter((t) => t.match(path)).sort((a, b) => b.to.length - a.to.length || (a.key === "study" ? 1 : -1))[0]?.key;
   // Profile covers the rest of the dashboard and the settings; a dashboard page that belongs to a tab (results → Study) lights that tab.
   const profileOn = (path.startsWith("/dashboard") || path.startsWith("/account")) && !activeKey;
   return (
@@ -67,7 +67,7 @@ export function MemberTabBar({ locale, labels }: { locale: string; labels: Label
       <nav data-tabbar aria-label={labels.home} className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-background/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-md print:hidden md:hidden">
         <div className={cn("mx-auto grid h-[3.75rem] max-w-lg", "grid-cols-6")}>
           {tabs.map((t) => {
-            // When two tabs match (Community and Q&A on /community/questions), the more specific one wins.
+            // When two tabs match (Study and Exams on /exams), the more specific one wins.
             const on = t.key === activeKey;
             const name = t.key === "home" ? (user ? labels.home : labels.guestHome) : t.key === "feed" ? labels.feed : labels.items[t.key];
             return (
@@ -84,7 +84,7 @@ export function MemberTabBar({ locale, labels }: { locale: string; labels: Label
               </Link>
             );
           })}
-          {/* The last two: messages, then your profile (avatar, like Facebook) — guests get Q&A and sign in. */}
+          {/* The last two: messages, then your profile (avatar, like Facebook) — guests get courses and sign in. */}
           {user ? (
             <>
               <MessagesTab locale={locale === "en" ? "en" : "bn"} label={labels.messages} />

@@ -10,7 +10,6 @@ import { learned, peerItems, topicChoices, topicNames } from "@/lib/feed/learn";
 import { isThin, type Why } from "@/lib/feed/learn-rules";
 import { autoTopics } from "@/lib/feed/auto-topics";
 import { topicVocab } from "@/lib/feed/topics";
-import { getDict } from "@/lib/i18n/dict";
 import type { Locale } from "@/lib/i18n/config";
 
 export const FEED_PAGE = 10;
@@ -31,14 +30,12 @@ export async function sectionAndCat(cat?: string) {
  * card's ⋯ can offer "not interested in <topic>" and "why am I seeing this?".
  */
 async function annotate<T extends { id: string; categorySlug: string | null; thread?: MixedItem["thread"] }>(items: T[], why: Record<string, Why>, locale: Locale) {
-  const qa = getDict(locale).social.qa;
-  // A post's main topic: its blog topic or group; otherwise the subject (or level) found in its words —
-  // never all of Q&A, so "not interested" turns off just that subject.
+  // A post's main topic: its blog topic or group; otherwise the subject (or level) found in its words.
   const vocab = await topicVocab().catch(() => []);
   const found = new Map(items.filter((i) => !i.categorySlug && i.thread).map((i) => [i.id, autoTopics(i.thread!.body, vocab, i.thread!.title ?? "")]));
   const topicOf = (i: T) => i.categorySlug ?? found.get(i.id)?.find((k) => k.startsWith("sub:")) ?? found.get(i.id)?.[0] ?? null;
   const keys = [...new Set(items.flatMap((i) => [topicOf(i), why[i.id]?.topic].filter((x): x is string => !!x)))];
-  const names = keys.length ? await topicNames(keys, locale, qa).catch(() => ({}) as Record<string, string>) : {};
+  const names = keys.length ? await topicNames(keys, locale).catch(() => ({}) as Record<string, string>) : {};
   return items.map((i) => {
     const w = why[i.id] ?? { code: "explore" };
     const topic = topicOf(i);

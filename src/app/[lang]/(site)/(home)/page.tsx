@@ -25,7 +25,7 @@ import { CircularsSection, CommunitySection, FaqSection, ToolsSection } from "@/
 import { popularBlogPosts } from "@/lib/blog/feed";
 import { listCirculars } from "@/lib/circulars";
 import { dhakaToday } from "@/lib/circulars/rules";
-import { listQuestions } from "@/lib/forum";
+import { recentGroupPosts } from "@/lib/forum/groups";
 import { SectionHead } from "@/components/home/section-head";
 import { isBuiltIn, type BuiltInKind } from "@/lib/home/blocks";
 import { getHomeBlocks } from "@/lib/home/layout";
@@ -64,7 +64,7 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
   const skip = <T,>(kind: string, empty: T, load: () => Promise<T>) => (on.has(kind as BuiltInKind) ? load() : Promise.resolve(empty));
   const noStats = { articles: 0, exams: 0, questions: 0, documents: 0 };
   const today = dhakaToday();
-  const [latest, tree, stats, exams, docs, quote, courses, circularRows, questions, blogPosts] = await Promise.all([
+  const [latest, tree, stats, exams, docs, quote, courses, circularRows, talks, blogPosts] = await Promise.all([
     skip("latest", [], () => listArticles({ locale, limit: 6 })),
     getNavTree(),
     skip("stats", noStats as Awaited<ReturnType<typeof getSiteStats>>, () => getSiteStats(locale)),
@@ -73,7 +73,7 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
     skip("docs", null, () => quoteOfTheDay(locale)),
     skip("courses", [], () => listCourses(locale).catch(() => [])),
     skip("circulars", [], () => listCirculars({ view: "open", kind: null, q: null, limit: 3, offset: 0, today }).then((r) => r.rows.map((x) => x.c)).catch(() => [])),
-    skip("community", [], () => listQuestions({ sort: "active", limit: 4 }).catch(() => [])),
+    skip("community", [], () => recentGroupPosts(4).catch(() => [])),
     skip("community", [], () => popularBlogPosts(locale, 3).catch(() => [])),
   ]);
   const statsFirst = blocks.find((b) => !b.hidden)?.kind === "stats";
@@ -200,7 +200,7 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
       </>
     ),
     circulars: () => <CircularsSection rows={circularRows} today={today} locale={locale} />,
-    community: () => <CommunitySection questions={questions} posts={blogPosts} locale={locale} />,
+    community: () => <CommunitySection talks={talks} posts={blogPosts} locale={locale} />,
     tools: () => <ToolsSection locale={locale} />,
     faq: () => <FaqSection locale={locale} />,
     courses: () => (

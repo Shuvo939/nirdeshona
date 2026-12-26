@@ -64,7 +64,7 @@ describe("knowledge base", () => {
   const docs = (lang: "bn" | "en") => KB.map((e) => ({ id: e.id, title: e[lang].q, body: e[lang].a, keywords: e.keys }));
   const top = (q: string, lang: "bn" | "en") => search(q, docs(lang), 1)[0]?.doc.id;
   it("finds the right entry for everyday questions", () => {
-    expect(top("টিউটর কীভাবে পাব", "bn")).toBe("tutor-find");
+    expect(top("গ্রুপে যোগ দেব কীভাবে", "bn")).toBe("community");
     expect(top("how can I read offline", "en")).toBe("offline");
     expect(top("সার্টিফিকেট পাব কীভাবে", "bn")).toBe("certificate");
     expect(top("is there an android app", "en")).toBe("install");

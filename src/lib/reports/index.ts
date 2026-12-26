@@ -4,10 +4,10 @@ import { and, count, desc, eq, inArray, max, min, sql, type SQL } from "drizzle-
 import { z } from "zod";
 
 import { db } from "@/lib/db";
-import { articles, categories, comments, courseLessons, courses, documents, exams, forumAnswers, forumGroups, forumThreads, questions, reports, sections, messages, tuitionPosts, users } from "@/lib/db/schema";
+import { articles, categories, comments, courseLessons, courses, documents, exams, forumGroups, forumThreads, questions, reports, sections, messages, users } from "@/lib/db/schema";
 import { canReportMessage } from "@/lib/messages";
 
-export const REPORT_TYPES = ["article", "comment", "lesson", "course", "exam", "question", "document", "user", "thread", "answer", "tuition", "message"] as const;
+export const REPORT_TYPES = ["article", "comment", "lesson", "course", "exam", "question", "document", "user", "thread", "message"] as const;
 export type ReportType = (typeof REPORT_TYPES)[number];
 export const REPORT_REASONS = ["spam", "abuse", "misinformation", "wrong_answer", "personal_info", "copyright", "broken", "other"] as const;
 export type ReportReason = (typeof REPORT_REASONS)[number];
@@ -58,14 +58,6 @@ async function targetExists(type: ReportType, id: string, reporterId: string): P
     }
     case "message":
       return canReportMessage(reporterId, id);
-    case "tuition": {
-      const [p] = await db.select({ a: tuitionPosts.authorId, s: tuitionPosts.status }).from(tuitionPosts).where(eq(tuitionPosts.id, id));
-      return !!p && p.a !== reporterId && p.s !== "hidden";
-    }
-    case "answer": {
-      const [a] = await db.select({ a: forumAnswers.authorId, s: forumAnswers.status }).from(forumAnswers).where(eq(forumAnswers.id, id));
-      return !!a && a.a !== reporterId && a.s === "visible";
-    }
   }
 }
 
@@ -120,7 +112,8 @@ const PAGE = 20;
 
 /** Reports grouped by what was reported, most reported first, with a title and a link for each target. */
 export async function listReportGroups(f: { status: ReportStatus; type?: ReportType; page: number }): Promise<{ rows: ReportGroup[]; hasMore: boolean }> {
-  const where: SQL[] = [eq(reports.status, f.status)];
+  // Reports on kinds that no longer exist (answers, tuition posts) stay in the table but aren't listed.
+  const where: SQL[] = [eq(reports.status, f.status), inArray(reports.targetType, [...REPORT_TYPES])];
   if (f.type) where.push(eq(reports.targetType, f.type));
   const groups = await db
     .select({
@@ -163,13 +156,13 @@ export async function listReportGroups(f: { status: ReportStatus; type?: ReportT
     .where(and(eq(reports.status, f.status), inArray(reports.targetId, page.map((g) => g.id))))
     .orderBy(desc(reports.createdAt));
 
-  const info = await describeTargets(page.map((g) => ({ type: g.type, id: g.id })));
+  const info = await describeTargets(page.map((g) => ({ type: g.type as ReportType, id: g.id })));
   return {
     hasMore,
     rows: page.map((g) => {
       const d = info.get(`${g.type}:${g.id}`);
       return {
-        type: g.type,
+        type: g.type as ReportType,
         id: g.id,
         count: g.count,
         reasons: g.reasons,
@@ -234,33 +227,10 @@ async function describeTargets(list: { type: ReportType; id: string }[]): Promis
       out.set(`thread:${r.id}`, {
         title: r.title,
         excerpt: r.body.slice(0, 300),
-        link: r.kind === "question" ? `/bn/community/questions/${r.id}` : r.group ? `/bn/community/groups/${r.group}/posts/${r.id}` : `/bn/community/posts/${r.id}`,
+        link: r.group ? `/bn/community/groups/${r.group}/posts/${r.id}` : `/bn/community/posts/${r.id}`,
         author: r.author,
         status: r.status,
       });
-  }
-
-  const ans = ids("answer");
-  if (ans.length) {
-    const rows = await db
-      .select({ id: forumAnswers.id, body: forumAnswers.body, status: forumAnswers.status, author: users.name, threadId: forumAnswers.threadId, title: forumThreads.title })
-      .from(forumAnswers)
-      .innerJoin(users, eq(users.id, forumAnswers.authorId))
-      .innerJoin(forumThreads, eq(forumThreads.id, forumAnswers.threadId))
-      .where(inArray(forumAnswers.id, ans));
-    for (const r of rows)
-      out.set(`answer:${r.id}`, { title: r.title, excerpt: r.body.slice(0, 300), link: `/bn/community/questions/${r.threadId}#answer-${r.id}`, author: r.author, status: r.status });
-  }
-
-  const tui = ids("tuition");
-  if (tui.length) {
-    const rows = await db
-      .select({ id: tuitionPosts.id, subjects: tuitionPosts.subjects, requirements: tuitionPosts.requirements, status: tuitionPosts.status, area: tuitionPosts.area, author: users.name })
-      .from(tuitionPosts)
-      .innerJoin(users, eq(users.id, tuitionPosts.authorId))
-      .where(inArray(tuitionPosts.id, tui));
-    for (const r of rows)
-      out.set(`tuition:${r.id}`, { title: `${r.subjects.join(", ")} — ${r.area}`, excerpt: r.requirements.slice(0, 300) || null, link: `/bn/tuition/${r.id}`, author: r.author, status: r.status });
   }
 
   const msg = ids("message");

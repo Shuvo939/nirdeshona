@@ -1,4 +1,4 @@
-import { ArrowRight, BookOpen, CheckCircle2, ChevronDown, Eye, MessageCircleQuestion, MessageSquare } from "@/components/icons";
+import { ArrowRight, BookOpen, ChevronDown, Eye, MessageSquare, UsersRound } from "@/components/icons";
 
 import { CircularCard, type CardCircular } from "@/components/circulars/circular-card";
 import { articleHref } from "@/components/content/article-card";
@@ -7,7 +7,8 @@ import { TOOL_CATALOG } from "@/components/tools/catalog";
 import Link from "@/components/ui/link";
 import { faq } from "@/content/pages";
 import type { FeedItem } from "@/lib/blog/feed";
-import type { ThreadCard } from "@/lib/forum";
+import { postPreview } from "@/lib/blog/media";
+import type { PostItem } from "@/lib/forum/groups";
 import { formatNumber, type Locale } from "@/lib/i18n/config";
 import { getDict } from "@/lib/i18n/dict";
 import { cn, href } from "@/lib/utils";
@@ -34,27 +35,27 @@ export function CircularsSection({ rows, today, locale }: { rows: CardCircular[]
   );
 }
 
-export function CommunitySection({ questions, posts, locale }: { questions: ThreadCard[]; posts: FeedItem[]; locale: Locale }) {
-  if (!questions.length && !posts.length) return null;
+export function CommunitySection({ talks, posts, locale }: { talks: PostItem[]; posts: FeedItem[]; locale: Locale }) {
+  if (!talks.length && !posts.length) return null;
   const t = getDict(locale);
   const H = t.home;
-  const both = questions.length > 0 && posts.length > 0;
+  const both = talks.length > 0 && posts.length > 0;
   return (
     <section className={wrap}>
-      <SectionHead title={H.communityTitle} text={H.communityText} action={{ href: href(locale, "/community/questions/ask"), label: H.askQuestion }} />
+      <SectionHead title={H.communityTitle} text={H.communityText} action={{ href: href(locale, "/community"), label: H.openCommunity }} />
       <div className={cn("grid gap-5", both && "lg:grid-cols-[1.25fr_1fr]")}>
-        {questions.length > 0 && (
-          <Panel icon={<MessageCircleQuestion className="size-5" />} tint="tint-violet" title={H.recentQuestions} more={{ href: href(locale, "/community/questions"), label: H.allQuestions }}>
-            {questions.map((q) => (
-              <li key={q.id}>
-                <Link href={href(locale, `/community/questions/${q.id}`)} className="group flex items-start gap-3 py-3">
+        {talks.length > 0 && (
+          <Panel icon={<UsersRound className="size-5" />} tint="tint-green" title={H.groupTalks} more={{ href: href(locale, "/community/groups"), label: H.allGroups }}>
+            {talks.map((p) => (
+              <li key={p.id}>
+                <Link href={href(locale, `/community/groups/${p.group!.slug}/posts/${p.id}`)} className="group flex items-start gap-3 py-3">
                   <span className="min-w-0 flex-1">
-                    <span className="line-clamp-2 font-medium group-hover:text-primary">{q.title ?? q.excerpt}</span>
-                    {q.tags.length > 0 && <span className="mt-1 block truncate text-xs text-muted-foreground">{q.tags.slice(0, 3).map((x) => `#${x}`).join("  ")}</span>}
+                    <span className="line-clamp-2 font-medium group-hover:text-primary">{postPreview(p.body, 160)}</span>
+                    <span className="mt-1 block truncate text-xs text-muted-foreground">{locale === "en" ? p.group!.nameEn : p.group!.nameBn}</span>
                   </span>
-                  <span className={cn("inline-flex shrink-0 items-center gap-1 rounded-full px-2.5 py-1 text-xs font-semibold", q.solved ? "bg-success-soft text-success" : "bg-muted text-muted-foreground")}>
-                    {q.solved ? <CheckCircle2 className="size-3.5" aria-label={H.solved} /> : <MessageSquare className="size-3.5" aria-hidden />}
-                    {formatNumber(q.answerCount, locale)}
+                  <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-muted px-2.5 py-1 text-xs font-semibold text-muted-foreground">
+                    <MessageSquare className="size-3.5" aria-hidden />
+                    {formatNumber(p.commentCount, locale)}
                   </span>
                 </Link>
               </li>

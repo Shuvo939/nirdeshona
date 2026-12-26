@@ -9,7 +9,6 @@ import { reviewAnswer } from "@/app/actions/exams";
 import { setMessageStatus } from "@/app/actions/inbox";
 import { reviewQuestions } from "@/app/actions/question-review";
 import { hideReportedComment, updateReports } from "@/app/actions/reports";
-import { decideTutor } from "@/app/actions/tutors";
 import type { Dict } from "@/lib/i18n/dict";
 import { cn } from "@/lib/utils";
 
@@ -243,37 +242,6 @@ export function InboxItem({ L, id, email, subject, head, children }: { L: L; id:
           <button type="button" disabled={d.pending} onClick={() => d.run(() => setMessageStatus(id, "archived"))} className={ghost}>
             {L.archive}
           </button>
-        </>
-      }
-    >
-      {children}
-    </Shell>
-  );
-}
-
-export function TutorItem({ L, userId, docUrl, profileUrl, head, children }: { L: L; userId: string; docUrl: string | null; profileUrl: string; head: ReactNode; children?: ReactNode }) {
-  const d = useDecide();
-  return (
-    <Shell
-      L={L}
-      state={d.state}
-      head={head}
-      actions={
-        <>
-          {docUrl ? (
-            <a href={docUrl} target="_blank" rel="noreferrer" className={ghost}>
-              {L.doc} <ExternalLink className="size-3.5" />
-            </a>
-          ) : (
-            <span className="inline-flex h-10 items-center px-2 text-sm text-muted-foreground">{L.noDoc}</span>
-          )}
-          <a href={profileUrl} target="_blank" rel="noreferrer" className={ghost}>
-            {L.profile} <ExternalLink className="size-3.5" />
-          </a>
-          <button type="button" disabled={d.pending} onClick={() => d.run(() => decideTutor({ userId, from: "pending", to: "verified" }))} className={primary}>
-            {L.verify}
-          </button>
-          <NoteDecision L={L} label={L.reject} placeholder={L.reasonFor} pending={d.pending} onSend={(reason) => d.run(() => decideTutor({ userId, from: "pending", to: "rejected", reason }))} />
         </>
       }
     >

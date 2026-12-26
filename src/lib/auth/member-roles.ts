@@ -6,11 +6,10 @@ import { roleAtLeast, type Role } from "./roles";
  * console. Pure, so rules, menus and tests share it.
  *  - teacher: builds exams, questions and courses (Studio; the editors open in the console)
  *  - writer:  writes for the blog (/dashboard/studio/writing)
- *  - tutor:   a verified Ni Tutor profile (/study/tutor)
  */
-export const MEMBER_ROLES = ["teacher", "writer", "tutor"] as const;
+export const MEMBER_ROLES = ["teacher", "writer"] as const;
 export type MemberRole = (typeof MEMBER_ROLES)[number];
-/** Roles staff grant by hand; tutor follows from a verified tutor profile only. */
+/** Roles staff grant by hand. */
 export const GRANTABLE_ROLES = ["teacher", "writer"] as const satisfies readonly MemberRole[];
 
 export function isMemberRole(v: unknown): v is MemberRole {
@@ -18,13 +17,11 @@ export function isMemberRole(v: unknown): v is MemberRole {
 }
 
 /** Every member role a person has: explicit grants plus what their own workflows imply. */
-export function memberRolesOf(a: { granted: readonly string[] | null | undefined; role: Role; writerSince?: Date | string | null; tutorVerified?: boolean }): MemberRole[] {
-  // Tutor follows the tutor profile alone (a suspended tutor stops being one at once).
-  const has = new Set<MemberRole>((a.granted ?? []).filter(isMemberRole).filter((r) => r !== "tutor"));
+export function memberRolesOf(a: { granted: readonly string[] | null | undefined; role: Role; writerSince?: Date | string | null }): MemberRole[] {
+  const has = new Set<MemberRole>((a.granted ?? []).filter(isMemberRole));
   // Teachers on the old single-role model, and every editor and above, can teach and write.
   if (roleAtLeast(a.role, "teacher")) has.add("teacher");
   if (a.writerSince || roleAtLeast(a.role, "editor")) has.add("writer");
-  if (a.tutorVerified) has.add("tutor");
   return MEMBER_ROLES.filter((r) => has.has(r));
 }
 

@@ -4,7 +4,7 @@ import { and, asc, count, desc, eq, gt, ilike, inArray, isNull, lt, ne, or, sql,
 
 import { describeAgent } from "@/lib/account/security";
 import { db } from "@/lib/db";
-import { accounts, articles, auditLog, bookmarks, certificates, comments, courseLessons, courses, enrollments, examAttempts, exams, knownDevices, profiles, reports, sessions, users, userRoles, tutorProfiles } from "@/lib/db/schema";
+import { accounts, articles, auditLog, bookmarks, certificates, comments, courseLessons, courses, enrollments, examAttempts, exams, knownDevices, profiles, reports, sessions, users, userRoles } from "@/lib/db/schema";
 
 /* Admin → Users: the list (search, filters, sort, stats, export) and one person's full picture. */
 
@@ -22,10 +22,9 @@ export type UserFilter = { q?: string; role?: string; status: UserStatus; sort: 
 function where(f: Omit<UserFilter, "page" | "sort">): SQL | undefined {
   const w: SQL[] = [];
   if (f.q) w.push(or(ilike(users.name, like(f.q)), ilike(users.email, like(f.q)), eq(users.id, f.q))!);
-  // "member:<role>": people with that member role (grants, writer approval, a verified tutor profile).
+  // "member:<role>": people with that member role (grants, writer approval).
   if (f.role === "member:teacher") w.push(sql`exists (select 1 from user_roles ur where ur.user_id = "users"."id" and ur.role = 'teacher')`);
   else if (f.role === "member:writer") w.push(sql`("users"."writer_since" is not null or exists (select 1 from user_roles ur where ur.user_id = "users"."id" and ur.role = 'writer'))`);
-  else if (f.role === "member:tutor") w.push(sql`exists (select 1 from tutor_profiles tp where tp.user_id = "users"."id" and tp.status = 'verified')`);
   else if (f.role) w.push(eq(users.role, f.role as "student"));
   switch (f.status) {
     case "active":
@@ -233,26 +232,19 @@ export async function getUserDetail(id: string) {
   };
 }
 
-/** Member roles shown on the user page: explicit grants (teacher, writer) and tutor when verified. */
+/** Member roles granted to this person, for the user page (an old "tutor" row is ignored). */
 export async function memberRolesFor(userId: string): Promise<string[]> {
-  const [granted, tutor] = await Promise.all([
-    db.select({ role: userRoles.role }).from(userRoles).where(eq(userRoles.userId, userId)),
-    db.select({ status: tutorProfiles.status }).from(tutorProfiles).where(eq(tutorProfiles.userId, userId)),
-  ]);
-  const out = new Set<string>(granted.map((g) => g.role));
-  if (tutor[0]?.status === "verified") out.add("tutor");
-  else out.delete("tutor");
-  return [...out];
+  const granted = await db.select({ role: userRoles.role }).from(userRoles).where(eq(userRoles.userId, userId));
+  return granted.map((g) => g.role as string).filter((r) => r !== "tutor");
 }
 
 /** People per member role, for Roles & capacities. */
 export async function memberRoleCounts() {
-  const [r] = await db.execute<{ teacher: number; writer: number; tutor: number }>(sql`
+  const [r] = await db.execute<{ teacher: number; writer: number }>(sql`
     select
       (select count(*)::int from user_roles where role = 'teacher') as teacher,
-      (select count(*)::int from users u where u.writer_since is not null or exists (select 1 from user_roles ur where ur.user_id = u.id and ur.role = 'writer')) as writer,
-      (select count(*)::int from tutor_profiles where status = 'verified') as tutor`);
-  return { teacher: Number(r?.teacher ?? 0), writer: Number(r?.writer ?? 0), tutor: Number(r?.tutor ?? 0) };
+      (select count(*)::int from users u where u.writer_since is not null or exists (select 1 from user_roles ur where ur.user_id = u.id and ur.role = 'writer')) as writer`);
+  return { teacher: Number(r?.teacher ?? 0), writer: Number(r?.writer ?? 0) };
 }
 
 /** People per staff level. */

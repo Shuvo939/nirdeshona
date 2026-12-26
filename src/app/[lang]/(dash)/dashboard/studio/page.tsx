@@ -11,12 +11,12 @@ import { myPosts } from "@/lib/blog/queries";
 import { TINTS } from "@/lib/content/tint";
 import { formatNumber, isLocale } from "@/lib/i18n/config";
 import { getDict } from "@/lib/i18n/dict";
-import { teachingSummary, tutoringSummary } from "@/lib/studio";
+import { teachingSummary } from "@/lib/studio";
 import { cn, href } from "@/lib/utils";
 
 export const metadata: Metadata = { robots: { index: false } };
 
-const APPLY: Record<(typeof MEMBER_ROLES)[number], string> = { teacher: "/work-with-us", writer: "/dashboard/studio/writing", tutor: "/study/tutor" };
+const APPLY: Record<(typeof MEMBER_ROLES)[number], string> = { teacher: "/work-with-us", writer: "/dashboard/studio/writing" };
 
 /**
  * Studio: the maker's side of the normal panel (Udemy's instructor view, Medium's stories). One
@@ -33,10 +33,9 @@ export default async function StudioPage({ params }: PageProps<"/[lang]/dashboar
   const n = (v: number) => formatNumber(v, lang);
   const has = (r: (typeof MEMBER_ROLES)[number]) => user.roles.includes(r);
 
-  const [teach, posts, tutor] = await Promise.all([
+  const [teach, posts] = await Promise.all([
     has("teacher") ? teachingSummary(user.id) : null,
     has("writer") ? myPosts(user.id) : null,
-    has("tutor") ? tutoringSummary(user.id) : null,
   ]);
   // Writing for the blog is by invitation now (members post in the feed), so it isn't offered here.
   const missing = (MEMBER_ROLES.filter((r) => !has(r))).filter((r) => r !== "writer");
@@ -169,31 +168,6 @@ export default async function StudioPage({ params }: PageProps<"/[lang]/dashboar
           </Section>
         )}
 
-        {tutor && (
-          <Section title={S.tutoring} text={S.tutoringText} icon={<School className="size-5" />}>
-            <div className="grid grid-cols-2 gap-2 sm:gap-3 lg:grid-cols-4">
-              <Tile icon={<Star className="size-5" />} label={`${S.rating} · ${n(tutor.reviews)} ${S.reviews}`} value={tutor.rating == null ? "—" : n(tutor.rating)} tint={TINTS[1]!} />
-              <Tile icon={<ClipboardList className="size-5" />} label={S.applied} value={n(tutor.applications.sent)} tint={TINTS[2]!} />
-              <Tile icon={<ListChecks className="size-5" />} label={S.shortlisted} value={n(tutor.applications.shortlisted)} tint={TINTS[3]!} />
-              <Tile icon={<Users className="size-5" />} label={S.hired} value={n(tutor.applications.hired)} tint={TINTS[4]!} />
-            </div>
-            {tutor.profile && (
-              <p className="text-sm text-muted-foreground">
-                {S.code}: <span className="font-mono font-semibold text-foreground">{tutor.profile.code}</span> · {S.profileStatus[tutor.profile.status as keyof typeof S.profileStatus] ?? tutor.profile.status}
-              </p>
-            )}
-            <div className="flex flex-wrap gap-2">
-              {tutor.profile && (
-                <Action href={href(lang, `/tutors/${tutor.profile.code}`)} icon={<ArrowUpRight className="size-4" />} primary>
-                  {S.tutorProfile}
-                </Action>
-              )}
-              <Action href={href(lang, "/tuition")} icon={<School className="size-4" />}>
-                {S.findTuition}
-              </Action>
-            </div>
-          </Section>
-        )}
       </div>
     </>
   );

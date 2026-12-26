@@ -127,7 +127,7 @@ export default async function PublicProfilePage({ params, searchParams }: PagePr
   };
   const badges: { label: string; icon: ReactNode; tone: string }[] = [
     { label: `${t.points.level.replace("{n}", n(level.level))} · ${level.name[locale]}`, icon: <Trophy className="size-4" />, tone: "border-border bg-card" },
-    // What the points are for: learning, helping, creating (only the parts with points).
+    // What the points are for: helping, sharing (only the parts with points).
     ...(points
       ? POINT_GROUPS.map((g) => [g, groupTotals(points.counts, points.weights)[g]] as const)
           .filter(([, v]) => v > 0)
