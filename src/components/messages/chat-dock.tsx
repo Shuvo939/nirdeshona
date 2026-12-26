@@ -502,7 +502,7 @@ export function ChatDock({ locale, L, agent, children }: { locale: Locale; L: L;
           {openWins.length > 0 && (
             <div className={cn("pointer-events-none fixed bottom-0 z-[45] flex flex-row-reverse items-end gap-3", heads.length ? "right-[5.75rem]" : "right-4 lg:right-6")}>
               {openWins.map((w) => (
-                <div key={w.id} className={cn("animate-sheet-up pointer-events-auto flex flex-col overflow-hidden rounded-t-2xl border border-b-0 border-border bg-card shadow-float", local(w.id) ? "h-[min(38rem,calc(100dvh-5.5rem))] w-[25rem]" : "h-[min(31rem,calc(100dvh-6rem))] w-[22rem]")}>
+                <div key={w.id} role="dialog" aria-label={apps[w.id]?.name ?? w.name ?? L.title} className={cn("animate-sheet-up pointer-events-auto flex flex-col overflow-hidden rounded-t-2xl border border-b-0 border-border bg-card shadow-float", local(w.id) ? "h-[min(38rem,calc(100dvh-5.5rem))] w-[25rem]" : "h-[min(31rem,calc(100dvh-6rem))] w-[22rem]")}>
                   {local(w.id) ? localChat(w.id, false) : thread(w.id, "window", {
                     onClose: () => remove(w.id),
                     actions: (
