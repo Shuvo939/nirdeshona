@@ -3,6 +3,7 @@
  * quiz from a practice exam; other sites use the iframe at /<lang>/embed/quiz/<slug>.
  * Client-safe: no server imports.
  */
+import { keepTogether } from "@/lib/exam/alike";
 
 /** Exam slugs are slugify() output: letters (Bangla too), digits and hyphens. */
 export const QUIZ_LINE = /^::quiz\[([\p{L}\p{M}\p{N}-]{1,80})\]$/u;
@@ -38,7 +39,29 @@ export function drawSome<T>(items: T[], n: number | null, rand = Math.random): T
 }
 
 export type QuizOption = { id: string; text: string };
-export type QuizQuestion = { id: string; type: QuizType; marks: number; options: QuizOption[] };
+export type QuizQuestion = {
+  id: string;
+  type: QuizType;
+  marks: number;
+  options: QuizOption[];
+  /** Questions asking the same thing share a number: a drawn round takes one of them. */
+  same?: number;
+  /** Questions on one passage share a number: they are asked one after another. */
+  group?: number;
+};
+
+/** One round of a quiz: a random set without repeats, a passage's questions side by side. */
+export function drawRound(items: QuizQuestion[], n: number | null, rand = Math.random): QuizQuestion[] {
+  const drawn = !!n && n < items.length;
+  const said = new Set<number>();
+  const list = drawSome(items, null, rand).filter((q) => {
+    if (!drawn || q.same === undefined) return true;
+    if (said.has(q.same)) return false;
+    said.add(q.same);
+    return true;
+  });
+  return keepTogether(drawn ? list.slice(0, n) : list, (q) => (q.group === undefined ? null : String(q.group)));
+}
 export type QuizPayload = {
   examId: string;
   slug: string;

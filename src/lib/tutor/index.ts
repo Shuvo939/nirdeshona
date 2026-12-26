@@ -2,7 +2,7 @@ import "server-only";
 
 import { and, desc, eq, gt, ilike, or, sql } from "drizzle-orm";
 
-import { AiBudgetError, completeJson, configuredProviders } from "@/lib/ai";
+import { AiBudgetError, completeJson, completeJsonWithFile, configuredProviders, fileReaderConfigured } from "@/lib/ai";
 import { db } from "@/lib/db";
 import { articles, categories, examAttempts, sections } from "@/lib/db/schema";
 import { bestPassage, stripPersonal } from "@/lib/help/agent-core";
@@ -65,8 +65,8 @@ export async function tutorAllowance(userId: string) {
   return { allowed: e.allowed, remaining: e.remaining, limit: e.limit };
 }
 
-export async function askTutor(input: { userId: string; question: string; history: TutorTurn[]; lang: TutorLang }): Promise<TutorResult> {
-  if (configuredProviders().length === 0) return { ok: false, error: "unavailable" };
+export async function askTutor(input: { userId: string; question: string; history: TutorTurn[]; lang: TutorLang; photo?: ArrayBuffer }): Promise<TutorResult> {
+  if (configuredProviders().length === 0 || (input.photo && !fileReaderConfigured())) return { ok: false, error: "unavailable" };
   if (await inLiveExam(input.userId)) return { ok: false, error: "exam" };
   const allowance = await tutorAllowance(input.userId);
   if (!allowance.allowed) return { ok: false, error: "quota", remaining: 0 };
@@ -82,7 +82,8 @@ export async function askTutor(input: { userId: string; question: string; histor
 
   let reply: { answer: string; sources: number[] } | null = null;
   try {
-    const r = await completeJson({ system: systemPrompt(input.lang, passages), user: userPrompt(question, history), maxOutputTokens: 900, temperature: 0.4, feature: "tutor" });
+    const req = { system: systemPrompt(input.lang, passages, !!input.photo), user: userPrompt(question || "(sent only the photo: explain or solve what it asks)", history), maxOutputTokens: 1400, temperature: 0.4, feature: "tutor" };
+    const r = input.photo ? await completeJsonWithFile(req, { data: input.photo, mime: "image/jpeg" }) : await completeJson(req);
     reply = parseReply(r.text, passages.length);
   } catch (err) {
     if (err instanceof AiBudgetError) return { ok: false, error: "busy" };

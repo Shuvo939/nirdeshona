@@ -74,6 +74,7 @@ ER relationship. All browser-only; none needs a backend.
 Migration `0080` (additive):
 
 - `ict_progress (user_id, lesson)` — done time, best/last check score, tries
+- `ict_progress.parts` (0086) — what was tried inside a lesson: `lab`, `run`, `think`, `written`, `board` (`lib/ict/left.ts`). Null on rows from before; then nothing is claimed about them.
 - `ict_projects` — a student's saved code: kind (c/python/web/sql), up to 6 files × 64 KB, 60 projects
 - `ict_challenge_passes (user_id, challenge)` — practice passes and the passing code
 - Creative questions: real board papers are written once in `content/ict/board-cq/<board>-<year>.txt` (stem, four parts, model answer
@@ -101,7 +102,7 @@ unless they save a project or pass a challenge.
 | Route | |
 |---|---|
 | `GET /api/ict/me` | progress summary: lessons, chapters, weak lessons, next lesson, streak, XP, badges |
-| `POST /api/ict/progress` | `{lesson, done?, score?, total?}` or `{activity: "lab"\|"run"}` |
+| `POST /api/ict/progress` | `{lesson, done?, score?, total?}` or `{lesson, part}` or `{activity: "lab"\|"run"}` |
 | `GET/POST /api/ict/projects`, `GET/PATCH/DELETE /api/ict/projects/[id]` | owner-only |
 | `POST /api/ict/challenge` | `{key, code}` after the browser tests pass |
 | `POST /api/ict/tutor` | `{mode, question, lesson?, code?, lang?, output?}` |
@@ -136,11 +137,14 @@ Admin: **Admin → Overview → HSC ICT** shows students, lessons finished, accu
 - Client files must not import `lib/ict/content` or `course-rows.ts` (every chapter's text would go to the browser): use `lib/ict/lesson-path.ts`. A test guards it.
 
 ### Course popups and settings
-- `components/ict/course-tools.tsx` mounts the course's popups; open one from anywhere with `openTool("search" | "marks" | "study" | "settings" | "tour")`.
+- `components/ict/course-tools.tsx` mounts the course's popups; open one from anywhere with `openTool("search" | "marks" | "study" | "settings" | "tour" | "left")`.
   Each sheet (`components/ict/tools/*`) is loaded when first opened. They are in the "more" sheet and the phone home's shortcuts. Search is not in "more": it sits in the bottom bar on phones and in the header from `sm` up ("/" opens it too).
 - The phones' bottom bar: chapter pages, lessons and checks have `LessonBar` (previous · Q&A · tutor · search · more · next); every other course page has the tab bar (`hasLessonBar` in `course-shell-client.tsx`).
 - A lesson's header has a 2 px bar along its bottom edge for how far the page is scrolled (`LessonScroll`, colour `--go` like previous/next).
-- Bookmarks: tapping the button saves at once and shows a small card (`BookmarkButton`) with the labels and a bar that runs down; it leaves by itself after 8 s. The bookmarks popup has select and delete (one or many, never "all").
+- Bookmarks: tapping the button saves at once and shows a small card (`BookmarkButton`) with the labels and a bar that runs down; it leaves by itself after 8 s. Each row of the bookmarks popup has its own menu; a long press selects several (never "all").
+- "What you skipped": `findLeft()` in `lib/ict/left.ts` works it out in the browser from the outline (each lesson's parts) and the progress; `components/ict/left.tsx` has the
+  watcher around a lesson's blocks (`PracticeWatch`), the end-of-lesson list, the home card, and `tools/left-sheet.tsx` the popup. Links end in `#do-<part>`.
+- AI tutor chats live in `localStorage` (`lib/browser/chat-store`), photos are shrunk in the browser (`lib/browser/photo.ts`) and never stored.
 - The feature list (20, by group, bn/en) is `lib/i18n/ict-features.ts`. The tour (`tools/tour-sheet.tsx`) and the course page's "features" tab (`components/ict/features.tsx`) both read it: a new course feature gets a row there.
   Its screens are `public/images/ict-tour/*.webp`, taken from a local site by `scripts/ict/tour-shots.mts`; take them again when a screen changes.
 - Settings and bookmarks: `components/ict/prefs.tsx` (`useIctPrefs`). The browser keeps a copy; a signed-in learner's row is `ict_prefs`

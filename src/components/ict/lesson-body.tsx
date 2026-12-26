@@ -1,6 +1,7 @@
 import { FlaskConical, Hammer, TriangleAlert } from "@/components/icons";
 
 import { Blocks } from "@/components/ict/blocks";
+import { LessonLeft, PracticeWatch } from "@/components/ict/left";
 import { LessonDone } from "@/components/ict/lesson-client";
 import { LessonTests } from "@/components/ict/lesson-tests";
 import { M } from "@/components/ict/maths-text";
@@ -23,7 +24,9 @@ export function LessonBody({ chapterSlug, lessonSlug, locale }: { chapterSlug: s
   const key = lessonKey(c, l);
   return (
     <>
-          <Blocks blocks={l.blocks} locale={lang} L={L} lesson={key} />
+          <PracticeWatch lesson={key}>
+            <Blocks blocks={l.blocks} locale={lang} L={L} lesson={key} />
+          </PracticeWatch>
 
           {l.mistakes && l.mistakes.length > 0 && (
             <section className="rounded-3xl border border-danger/25 bg-danger-soft/50 p-4 sm:p-5">
@@ -67,6 +70,8 @@ export function LessonBody({ chapterSlug, lessonSlug, locale }: { chapterSlug: s
           )}
 
           <LessonTests checks={l.checks} lesson={key} board={BOARD_COUNT[key] ?? 0} L={L} locale={lang} />
+
+          <LessonLeft lesson={key} T={L.left} locale={lang} />
 
           <div className="flex flex-wrap items-center gap-2">
             <LessonDone lesson={key} L={L} />

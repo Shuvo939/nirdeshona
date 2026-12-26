@@ -1,0 +1,1 @@
+ALTER TABLE "ict_progress" ADD COLUMN "parts" jsonb;

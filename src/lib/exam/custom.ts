@@ -7,6 +7,7 @@ import { entitlement, recordUse } from "@/lib/plans";
 import { subtreeIds } from "@/lib/syllabus";
 import { examQuestions, exams, subjects } from "@/lib/db/schema";
 
+import { keepTogether, pickApart, sketch } from "./alike";
 import { ExamError, startAttempt } from "./service";
 
 /*
@@ -122,7 +123,7 @@ export async function customQuizOptions(locale: "bn" | "en", userId: string): Pr
   return [...rows].map((r) => ({ ...r, n: Number(r.n), unseen: Number(r.unseen), mistakes: Number(r.mistakes), saved: Number(r.saved), board: Number(r.board) }));
 }
 
-/** Picks random usable question ids for the builder's filters (shared by quizzes and practice). */
+/** Picks random usable question ids for the builder's filters (shared by quizzes and practice): no repeats, passages together. */
 export async function pickQuestions(userId: string, input: Omit<CustomQuizInput, "secondsPerQuestion" | "totalMinutes" | "shuffleOptions">): Promise<{ id: string }[]> {
   const list = (xs: string[]) =>
     sql.join(
@@ -148,15 +149,18 @@ export async function pickQuestions(userId: string, input: Omit<CustomQuizInput,
   if (source === "saved") where.push(sql`b.question_id is not null`);
   if (source === "board") where.push(isBoard);
 
-  const picked = [
-    ...(await db.execute<{ id: string }>(sql`
-      select q.id from questions q
+  // More than needed, in a random order that keeps the questions of one passage (same first paragraph) side by side;
+  // repeats are then left out here, so a set of 25 never asks one thing twice.
+  const seed = crypto.randomUUID();
+  const rows = await db.execute<{ id: string; stem: string; answers: string[] | null }>(sql`
+      select q.id, q.stem, (select array_agg(o.text) from question_options o where o.question_id = q.id and o.is_correct) as answers
+      from questions q
       left join ${mine(userId)} m on m.question_id = q.id
       left join question_bookmarks b on b.question_id = q.id and b.user_id = ${userId}
       where ${sql.join(where, sql` and `)}
-      order by random() limit ${input.count}`)),
-  ];
-  return picked;
+      order by md5(${seed} || split_part(q.stem, E'\n\n', 1)), random() limit ${Math.max(40, input.count * 3)}`);
+  const pool = [...rows].map((r) => ({ id: r.id, s: sketch(r) }));
+  return keepTogether(pickApart(pool, input.count, (q) => q.s), (q) => q.s.group).map(({ id }) => ({ id }));
 }
 
 export async function createCustomQuiz(userId: string, input: CustomQuizInput) {

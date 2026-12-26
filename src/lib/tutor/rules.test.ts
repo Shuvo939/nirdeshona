@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { parseReply, passageScore, searchTerms, systemPrompt, userPrompt } from "./rules";
+import { parseReply, passageScore, QUESTION_MAX, searchTerms, systemPrompt, userPrompt } from "./rules";
 
 describe("searchTerms", () => {
   it("drops filler words and strips Bangla endings", () => {
@@ -40,10 +40,10 @@ describe("prompts", () => {
   });
   it("keeps only the last turns and caps lengths", () => {
     const history = Array.from({ length: 10 }, (_, i) => ({ role: i % 2 ? ("tutor" as const) : ("user" as const), text: `turn ${i}` }));
-    const u = userPrompt("x".repeat(900), history);
+    const u = userPrompt("x".repeat(5000), history);
     expect(u).not.toContain("turn 3");
     expect(u).toContain("turn 9");
-    expect(u.length).toBeLessThan(900);
+    expect(u.length).toBeLessThan(QUESTION_MAX + 300);
   });
 });
 

@@ -10,6 +10,7 @@ import { CHALLENGES } from "./challenges";
 import { checkChapter, checkDue, checkKey, CHECK_SLUG } from "./chapter-check";
 import { ALL_LESSONS, byKey, CHAPTERS } from "./content";
 import { ictCompleteLesson } from "./course";
+import type { LessonPart } from "./left";
 import type { IctPrefs } from "./prefs";
 import { PrefsBody } from "./prefs-schema";
 import type { CodeLang } from "./types";
@@ -51,7 +52,7 @@ export async function recordLesson(userId: string, key: string, input: { done?: 
   const entry = JSON.stringify([{ s: score, t: total, at: now.toISOString() }]);
   await db
     .insert(ictProgress)
-    .values({ userId, lesson: key, chapter, done: input.done ? now : null, bestScore: hasScore ? score : 0, lastScore: hasScore ? score : 0, total: hasScore ? total : 0, tries: hasScore ? 1 : 0, answers, history: hasScore ? [{ s: score, t: total, at: now.toISOString() }] : [], updatedAt: now })
+    .values({ userId, lesson: key, chapter, done: input.done ? now : null, bestScore: hasScore ? score : 0, lastScore: hasScore ? score : 0, total: hasScore ? total : 0, tries: hasScore ? 1 : 0, answers, history: hasScore ? [{ s: score, t: total, at: now.toISOString() }] : [], parts: [], updatedAt: now })
     .onConflictDoUpdate({
       target: [ictProgress.userId, ictProgress.lesson],
       set: {
@@ -74,6 +75,21 @@ export async function recordLesson(userId: string, key: string, input: { done?: 
   // The course system's own record (enrolment, lesson_progress, certificate).
   const course = input.done ? await ictCompleteLesson(userId, key).catch(() => null) : null;
   return { key, chapter, course };
+}
+
+/** Remembers that a part of a lesson (a lab, a run, a written question…) was tried, once. */
+export async function recordPart(userId: string, key: string, part: LessonPart) {
+  const n = byKey(key)?.chapter.n;
+  if (!n) return false;
+  const one = JSON.stringify([part]);
+  await db
+    .insert(ictProgress)
+    .values({ userId, lesson: key, chapter: `ch${n}`, parts: [part] })
+    .onConflictDoUpdate({
+      target: [ictProgress.userId, ictProgress.lesson],
+      set: { parts: sql`case when ${ictProgress.parts} @> ${one}::jsonb then ${ictProgress.parts} else coalesce(${ictProgress.parts}, '[]'::jsonb) || ${one}::jsonb end` },
+    });
+  return true;
 }
 
 export async function passChallenge(userId: string, key: string, code: string) {
@@ -171,7 +187,7 @@ export async function ictSummary(userId: string) {
   const prefs = prefRows[0] ? PrefsBody.safeParse(prefRows[0]) : null;
   const today = dhakaDay();
   const byLesson = new Map(rows.map((r) => [r.lesson, r]));
-  const lessons = Object.fromEntries(rows.map((r) => [r.lesson, { done: !!r.done, best: r.bestScore, last: r.lastScore, total: r.total, tries: r.tries, answers: r.answers ?? null, history: r.history ?? [] }]));
+  const lessons = Object.fromEntries(rows.map((r) => [r.lesson, { done: !!r.done, best: r.bestScore, last: r.lastScore, total: r.total, tries: r.tries, answers: r.answers ?? null, history: r.history ?? [], parts: r.parts ?? null }]));
 
   const chapters = CHAPTERS.map((c) => {
     const keys = c.lessons.map((l) => `ch${c.n}/${l.slug}`);

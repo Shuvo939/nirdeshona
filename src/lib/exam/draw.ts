@@ -1,19 +1,25 @@
 /** Random mode helpers (no database): drawing a fresh set of questions and the daily attempt limit. */
+import { keepTogether, pickApart, type Sketch } from "./alike";
+
+/** What a question says, to keep repeats out of a drawn set and one passage's questions together. */
+type SketchOf<T> = (q: T) => Sketch | undefined;
 
 /**
  * The top-level questions of one attempt. With `count` below the pool size a random set is drawn;
  * the drawn set keeps the paper's order unless the exam shuffles questions anyway.
  */
-export function drawQuestions<T>(pool: T[], count: number | null | undefined, shuffleOrder: boolean, rnd: () => number = Math.random): T[] {
+export function drawQuestions<T>(pool: T[], count: number | null | undefined, shuffleOrder: boolean, rnd: () => number = Math.random, of?: SketchOf<T>, taken: readonly Sketch[] = []): T[] {
   const n = count && count > 0 ? Math.min(count, pool.length) : pool.length;
   const idx = pool.map((_, i) => i);
   for (let i = idx.length - 1; i > 0; i--) {
     const j = Math.floor(rnd() * (i + 1));
     [idx[i], idx[j]] = [idx[j], idx[i]];
   }
-  const picked = n < pool.length || shuffleOrder ? idx.slice(0, n) : idx;
+  // A random set never asks the same thing twice; a whole paper is given as it was made.
+  const picked = n < pool.length ? (of ? pickApart(idx, n, (i) => of(pool[i]), taken) : idx.slice(0, n)) : idx;
   if (!shuffleOrder) picked.sort((a, b) => a - b);
-  return picked.map((i) => pool[i]);
+  const list = picked.map((i) => pool[i]);
+  return of ? keepTogether(list, (q) => of(q)?.group) : list;
 }
 
 /**
@@ -21,10 +27,11 @@ export function drawQuestions<T>(pool: T[], count: number | null | undefined, sh
  * section i), so every paper keeps the pattern's layout. Sections stay in order; questions inside a section are
  * shuffled when the exam shuffles. Without sections on the questions (edited by hand) it falls back to one draw.
  */
-export function drawBySections<T extends { section: number | null }>(pool: T[], plan: number[] | null | undefined, fallbackCount: number | null | undefined, shuffleOrder: boolean, rnd: () => number = Math.random): T[] {
-  if (!plan?.length || !pool.some((q) => q.section !== null)) return drawQuestions(pool, fallbackCount, shuffleOrder, rnd);
+export function drawBySections<T extends { section: number | null }>(pool: T[], plan: number[] | null | undefined, fallbackCount: number | null | undefined, shuffleOrder: boolean, rnd: () => number = Math.random, of?: SketchOf<T>): T[] {
+  if (!plan?.length || !pool.some((q) => q.section !== null)) return drawQuestions(pool, fallbackCount, shuffleOrder, rnd, of);
   const out: T[] = [];
-  plan.forEach((count, i) => out.push(...drawQuestions(pool.filter((q) => q.section === i), count, shuffleOrder, rnd)));
+  const said = () => (of ? out.map(of).filter((s): s is Sketch => !!s) : []);
+  plan.forEach((count, i) => out.push(...drawQuestions(pool.filter((q) => q.section === i), count, shuffleOrder, rnd, of, said())));
   // Questions added by hand outside any section are always asked.
   out.push(...pool.filter((q) => q.section === null || q.section >= plan.length));
   return out;

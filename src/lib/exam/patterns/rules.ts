@@ -1,3 +1,4 @@
+import { pickApart, type Sketch } from "../alike";
 import type { PatternSection } from "@/lib/db/schema";
 
 /*
@@ -117,8 +118,10 @@ function shuffled<T>(list: T[], rnd: () => number): T[] {
  * Pick `count` questions for a section. With a mix, each difficulty gets its share (rounded, the remainder going to
  * the largest shares); a difficulty that runs short is filled from the others. Questions in `taken` are skipped.
  */
-export function pickForSection<T extends { id: string; difficulty: Difficulty }>(pool: T[], count: number, mix: PatternSection["mix"], taken: Set<string>, rnd: () => number = Math.random): T[] {
-  const free = shuffled(pool.filter((q) => !taken.has(q.id)), rnd);
+export function pickForSection<T extends { id: string; difficulty: Difficulty }>(pool: T[], count: number, mix: PatternSection["mix"], taken: Set<string>, rnd: () => number = Math.random, of?: (q: T) => Sketch | undefined): T[] {
+  let free = shuffled(pool.filter((q) => !taken.has(q.id)), rnd);
+  // Repeats (also of an earlier section's questions) are left out before the mix is made up.
+  if (of) free = pickApart(free, free.length, of, pool.filter((q) => taken.has(q.id)).flatMap((q) => of(q) ?? []));
   if (!mix || mix.easy + mix.medium + mix.hard <= 0) return free.slice(0, count);
   const total = mix.easy + mix.medium + mix.hard;
   const keys: Difficulty[] = ["easy", "medium", "hard"];

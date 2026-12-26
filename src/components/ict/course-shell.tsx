@@ -1,5 +1,5 @@
-import { ArrowLeft } from "@/components/icons";
-import { BookmarkIcon, CertificateIcon, ChallengeIcon, CodeIcon, HomeIcon, InfoIcon, LabIcon, MoreIcon, NewsIcon, NotesIcon, ProgressIcon, QaIcon, ReviewIcon, SearchIcon, SettingsIcon, StudyIcon, TestIcon, TourIcon, TutorIcon } from "@/components/ict/course-icons";
+import { ArrowLeft, BookOpen } from "@/components/icons";
+import { BookmarkIcon, CertificateIcon, ChallengeIcon, CodeIcon, HomeIcon, LabIcon, LeftIcon, MoreIcon, NewsIcon, NotesIcon, ProgressIcon, QaIcon, ReviewIcon, SearchIcon, SettingsIcon, StudyIcon, TestIcon, TourIcon, TutorIcon } from "@/components/ict/course-icons";
 
 import { AppMark } from "@/components/layout/brand";
 import { HeaderAccount } from "@/components/layout/header-account";
@@ -10,6 +10,8 @@ import { IctPopups } from "@/components/ict/course-popups";
 import { CourseTools, ToolButton } from "@/components/ict/course-tools";
 import Link from "@/components/ui/link";
 import { CHAPTERS, lessonKey } from "@/lib/ict/content";
+import { BOARD_COUNT } from "@/lib/ict/content/board";
+import { partsOf } from "@/lib/ict/left";
 import { ICT_COURSE_SLUG } from "@/lib/ict/course-rows";
 import type { Locale } from "@/lib/i18n/config";
 import { COURSE_PANELS } from "@/lib/i18n/course-panels";
@@ -20,9 +22,9 @@ import { CourseContents, CourseMore, CourseNav, CourseProgress, CourseTabBar, He
 import { TutorButton } from "./tutor-panel";
 
 /** The chapters and lessons, slim (titles and keys only), for the contents drawer. */
-export function ictOutline(): Outline {
-  return CHAPTERS.map((c) => ({ n: c.n, slug: c.slug, title: c.title, lessons: c.lessons.map((l) => ({ slug: l.slug, title: l.title, minutes: l.minutes, key: lessonKey(c, l) })) }));
-}
+const OUTLINE: Outline = CHAPTERS.map((c) => ({ n: c.n, slug: c.slug, title: c.title, lessons: c.lessons.map((l) => ({ slug: l.slug, title: l.title, minutes: l.minutes, key: lessonKey(c, l), parts: partsOf(l.blocks, BOARD_COUNT[lessonKey(c, l)] ?? 0) })) }));
+/** One object, so a page carries it once however many parts of the header use it. */
+export const ictOutline = () => OUTLINE;
 
 /**
  * The course player's own header: no site header or footer inside the course. Back to the course
@@ -46,12 +48,13 @@ export async function IctCourseHeader({ locale }: { locale: Locale }) {
   const i = "size-5";
   const more: MoreItem[] = [
     // Course home, labs, playground and challenges are in the bottom tab bar, so only lesson pages (which have their own bar) list them here.
-    { href: home, label: S.home, icon: <HomeIcon className={i} />, exact: true, onlyOnLesson: true },
+    { href: home, label: S.home, icon: <BookOpen className={i} />, exact: true, onlyOnLesson: true },
     { href: "lab", label: S.labs, icon: <LabIcon className={i} />, onlyOnLesson: true },
     { href: "code", label: S.code, icon: <CodeIcon className={i} />, onlyOnLesson: true },
     { href: "challenges", label: S.challenges, icon: <ChallengeIcon className={i} />, onlyOnLesson: true },
     { event: "qa", label: S.qa, icon: <QaIcon className={i} />, notOnLesson: true },
     { event: "news", label: P.news, icon: <NewsIcon className={i} /> },
+    { event: "left", label: L.left.title, icon: <LeftIcon className={i} /> },
     { event: "marks", label: L.tools.marks, icon: <BookmarkIcon className={i} /> },
     { event: "tour", label: L.tools.tour, icon: <TourIcon className={i} /> },
     { event: "study", label: L.tools.study, icon: <StudyIcon className={i} /> },
@@ -60,7 +63,7 @@ export async function IctCourseHeader({ locale }: { locale: Locale }) {
     { href: "progress", label: S.progressPage, icon: <ProgressIcon className={i} /> },
     { href: href(locale, "/certificates/{serial}"), label: S.certificateGet, icon: <CertificateIcon className={i} />, need: "serial" },
     { href: href(locale, "/courses/{course}#reviews"), label: S.reviews, icon: <ReviewIcon className={i} /> },
-    { href: href(locale, `/courses/${ICT_COURSE_SLUG}`), label: S.courseInfo, icon: <InfoIcon className={i} /> },
+    { href: href(locale, `/courses/${ICT_COURSE_SLUG}`), label: S.courseInfo, icon: <HomeIcon className={i} /> },
   ];
   return (
     <>
@@ -73,7 +76,7 @@ export async function IctCourseHeader({ locale }: { locale: Locale }) {
           <Link href={href(locale, `/courses/${ICT_COURSE_SLUG}`)} aria-label={S.courseInfo} title={S.courseInfo} className="grid size-10 shrink-0 place-items-center rounded-full text-muted-foreground transition hover:bg-muted hover:text-foreground">
             <ArrowLeft className="size-[26px]" />
           </Link>
-          <CourseContents outline={ictOutline()} locale={locale} labels={S} chapter={{ page: L.homeChapterPage, check: L.chapterCheck.title }} base={home} title={L.name} />
+          <CourseContents outline={ictOutline()} locale={locale} labels={S} left={L.left} chapter={{ page: L.homeChapterPage, check: L.chapterCheck.title }} base={home} title={L.name} homes={{ study: S.studyHome, course: S.courseHome, courseHref: href(locale, `/courses/${ICT_COURSE_SLUG}`) }} />
           <Link href={href(locale, "/")} aria-label={t.brand} className="flex shrink-0 items-center max-lg:hidden">
             <AppMark priority className="size-9" alt={t.brand} />
           </Link>
@@ -114,12 +117,12 @@ export async function IctCourseHeader({ locale }: { locale: Locale }) {
         search={{ label: L.tools.search, icon: <SearchIcon className="size-6" /> }}
         more={{ label: S.more, icon: <MoreIcon className="size-6" /> }}
       />
-      <CourseMore title={S.more} close={S.close} base={home} items={more} />
+      <CourseMore locale={locale} title={S.more} close={S.close} base={home} items={more} />
       <IctPopups locale={locale} community={t.community} notes={t.notes} bubble={S.bubble} />
       {/* The old, read-only list: opens only while the popup is switched off in Admin → Settings. */}
       <CourseNotesSheet locale={locale} S={S} allHref={href(locale, "/dashboard/notes?course={courseId}")} />
-      <CourseTools locale={locale} T={L.tools} close={S.close} outline={ictOutline()} theme={{ theme: t.ui.theme, light: t.ui.light, dark: t.ui.dark, system: t.ui.system }} sizes={t.ui.readSize} />
-      <CourseBubbles labels={{ tutor: L.tutor, notes: S.courseNotes, close: S.close }} />
+      <CourseTools locale={locale} T={L.tools} left={L.left} close={S.close} outline={ictOutline()} theme={{ theme: t.ui.theme, light: t.ui.light, dark: t.ui.dark, system: t.ui.system }} sizes={t.ui.readSize} />
+      <CourseBubbles labels={{ tutor: L.tutor, notes: S.courseNotes, close: S.close, group: S.bubbles, apart: S.bubblesApart }} locale={locale} />
     </>
   );
 }

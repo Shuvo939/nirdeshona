@@ -1,13 +1,14 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
-import { Bookmark, Check, ListChecks, Trash2, X } from "@/components/icons";
+import { Bookmark, Check, EllipsisVertical, Trash2, X } from "@/components/icons";
 import { GroupTitle } from "@/components/ict/app-list";
 import type { Outline } from "@/components/ict/course-shell-client";
 import { useIctMe } from "@/components/ict/me";
 import { useIctPrefs } from "@/components/ict/prefs";
 import Link from "@/components/ui/link";
+import { Popover } from "@/components/ui/popover";
 import { Overlay } from "@/components/ui/sheet";
 import { SelectBox, useConfirm, useSelection } from "@/components/ui/confirm";
 import { formatNumber } from "@/lib/i18n/config";
@@ -16,7 +17,7 @@ import { cn } from "@/lib/utils";
 
 import type { ToolProps } from "./shared";
 
-/** Bookmarked lessons, by chapter, filtered by tag. Tags are changed here; "select" picks one or more lessons to remove (never all at once, always with a confirm popup). */
+/** Bookmarked lessons, by chapter, filtered by tag. Each row has its own menu (tag, remove); a long press or right click starts picking several. Removing always asks in a popup. */
 export default function MarksSheet({ locale, T, close, onClose, outline }: ToolProps & { outline: Outline }) {
   const { marks, mark, unmark } = useIctPrefs();
   const sel = useSelection();
@@ -26,8 +27,8 @@ export default function MarksSheet({ locale, T, close, onClose, outline }: ToolP
   const n = (x: number) => formatNumber(x, locale);
   const count = (t: MarkTag | null) => Object.values(marks).filter((m) => !t || m.tag === t).length;
   const chapters = outline.map((c) => ({ ...c, lessons: c.lessons.filter((l) => marks[l.key] && (!tag || marks[l.key].tag === tag)) })).filter((c) => c.lessons.length);
-  const remove = async () => {
-    const keys = [...sel.ids].filter((k) => marks[k]);
+  const remove = async (list: string[]) => {
+    const keys = list.filter((k) => marks[k]);
     if (!keys.length || !(await confirm({ title: T.removeMarks.replace("{n}", n(keys.length)), text: T.removeMarksText, mode: "forever", confirmLabel: T.removeYes }))) return;
     unmark(keys);
     sel.stop();
@@ -45,7 +46,7 @@ export default function MarksSheet({ locale, T, close, onClose, outline }: ToolP
             <div className="sticky top-2 z-10 flex min-h-12 items-center gap-2 rounded-2xl bg-foreground py-1.5 pl-4 pr-1.5 text-background shadow-float">
               <p className="min-w-0 flex-1 text-sm font-semibold" aria-live="polite">{sel.ids.size ? T.selectedN.replace("{n}", n(sel.ids.size)) : T.selectHint}</p>
               {sel.ids.size > 0 && (
-                <button type="button" onClick={remove} className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-xl bg-danger px-3.5 text-sm font-semibold text-white">
+                <button type="button" onClick={() => void remove([...sel.ids])} className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-xl bg-danger px-3.5 text-sm font-semibold text-white">
                   <Trash2 className="size-4" /> {T.remove}
                 </button>
               )}
@@ -53,11 +54,7 @@ export default function MarksSheet({ locale, T, close, onClose, outline }: ToolP
                 <X className="size-5" />
               </button>
             </div>
-          ) : (
-            <button type="button" onClick={sel.start} className="inline-flex h-10 items-center gap-1.5 self-end rounded-full bg-card px-4 text-sm font-semibold shadow-soft">
-              <ListChecks className="size-4" /> {T.select}
-            </button>
-          )}
+          ) : null}
           <div className="nd-scroll-thin flex gap-2 overflow-x-auto" role="group" aria-label={T.marks}>
             {([null, ...MARK_TAGS] as const).map((t) => (
               <button key={t ?? "all"} type="button" aria-pressed={tag === t} onClick={() => setTag(t)} className={cn("h-10 shrink-0 rounded-full px-4 text-sm font-semibold", tag === t ? "bg-foreground text-background" : "bg-card shadow-soft")}>
@@ -71,22 +68,21 @@ export default function MarksSheet({ locale, T, close, onClose, outline }: ToolP
               <GroupTitle>{c.title}</GroupTitle>
               <ul className="divide-y divide-border rounded-2xl bg-card shadow-soft">
                 {c.lessons.map((l) => (
-                  <li key={l.key} className={cn("px-4 py-3", sel.has(l.key) && "bg-muted/60")}>
-                    <div className="flex items-start gap-2">
-                      {sel.on && <span className="-ml-2"><SelectBox checked={sel.has(l.key)} onChange={() => sel.toggle(l.key)} label={l.title} /></span>}
-                      <Link href={`/${locale}/ict/${c.slug}/${l.slug}`} onClick={onClose} className="min-w-0 flex-1 py-1 font-semibold leading-snug hover:underline">
-                        {l.title}
-                        {me?.lessons[l.key]?.done && <Check className="ml-1.5 inline size-4 text-success" aria-label={T.done} />}
-                      </Link>
-                    </div>
-                    <div className="mt-1.5 flex flex-wrap gap-1.5">
-                      {MARK_TAGS.map((t) => (
-                        <button key={t} type="button" aria-pressed={marks[l.key].tag === t} onClick={() => mark(l.key, t)} className={cn("h-8 rounded-full px-3 text-[13px] font-semibold", marks[l.key].tag === t ? "bg-foreground text-background" : "bg-muted text-muted-foreground")}>
-                          {T.tags[t]}
-                        </button>
-                      ))}
-                    </div>
-                  </li>
+                  <MarkRow
+                    key={l.key}
+                    title={l.title}
+                    href={`/${locale}/ict/${c.slug}/${l.slug}`}
+                    tag={marks[l.key].tag}
+                    done={!!me?.lessons[l.key]?.done}
+                    T={T}
+                    selecting={sel.on}
+                    selected={sel.has(l.key)}
+                    onToggle={() => sel.toggle(l.key)}
+                    onHold={() => sel.startWith(l.key)}
+                    onTag={(t) => mark(l.key, t)}
+                    onRemove={() => void remove([l.key])}
+                    onOpen={onClose}
+                  />
                 ))}
               </ul>
             </section>
@@ -95,5 +91,83 @@ export default function MarksSheet({ locale, T, close, onClose, outline }: ToolP
       )}
       {dialog}
     </Overlay>
+  );
+}
+
+const HOLD_MS = 450;
+
+function MarkRow({ title, href, tag, done, T, selecting, selected, onToggle, onHold, onTag, onRemove, onOpen }: { title: string; href: string; tag: MarkTag; done: boolean; T: ToolProps["T"]; selecting: boolean; selected: boolean; onToggle: () => void; onHold: () => void; onTag: (t: MarkTag) => void; onRemove: () => void; onOpen: () => void }) {
+  const [menu, setMenu] = useState(false);
+  const dots = useRef<HTMLButtonElement>(null);
+  const timer = useRef(0);
+  const from = useRef({ x: 0, y: 0 });
+  // The click that ends a long press must not open the lesson or untick the row.
+  const held = useRef(false);
+  const stop = () => window.clearTimeout(timer.current);
+  useEffect(() => () => window.clearTimeout(timer.current), []);
+  const item = "flex h-10 w-full items-center gap-2.5 rounded-xl px-2.5 text-left text-sm font-semibold hover:bg-muted";
+  return (
+    <li
+      className={cn("flex select-none items-center gap-1 pl-4 pr-1.5 [-webkit-touch-callout:none]", selected && "bg-muted/60")}
+      onPointerDown={(e) => {
+        held.current = false;
+        if (selecting || e.button !== 0 || dots.current?.contains(e.target as Node)) return;
+        from.current = { x: e.clientX, y: e.clientY };
+        stop();
+        timer.current = window.setTimeout(() => {
+          held.current = true;
+          navigator.vibrate?.(12);
+          onHold();
+        }, HOLD_MS);
+      }}
+      onPointerMove={(e) => Math.hypot(e.clientX - from.current.x, e.clientY - from.current.y) > 10 && stop()}
+      onPointerUp={stop}
+      onPointerCancel={stop}
+      onContextMenu={(e) => {
+        e.preventDefault();
+        stop();
+        if (!selecting && !held.current) onHold();
+      }}
+      onClickCapture={(e) => {
+        if (!held.current) return;
+        held.current = false;
+        e.preventDefault();
+        e.stopPropagation();
+      }}
+    >
+      {selecting && <span className="-ml-2.5"><SelectBox checked={selected} onChange={onToggle} label={title} /></span>}
+      <Link
+        href={href}
+        draggable={false}
+        onClick={(e) => {
+          if (!selecting) return onOpen();
+          e.preventDefault();
+          onToggle();
+        }}
+        className="min-w-0 flex-1 py-3"
+      >
+        <span className="block font-semibold leading-snug">
+          {title}
+          {done && <Check className="ml-1.5 inline size-4 text-success" aria-label={T.done} />}
+        </span>
+        <span className="mt-0.5 block text-[13px] text-muted-foreground">{T.tags[tag]}</span>
+      </Link>
+      {!selecting && (
+        <button ref={dots} type="button" onClick={() => setMenu((x) => !x)} aria-haspopup="menu" aria-expanded={menu} aria-label={`${T.options}: ${title}`} className="grid size-10 shrink-0 place-items-center rounded-full text-muted-foreground hover:bg-muted">
+          <EllipsisVertical className="size-5" />
+        </button>
+      )}
+      <Popover open={menu} onClose={() => setMenu(false)} anchor={dots} width={208} label={T.options} className="p-1.5">
+        {MARK_TAGS.map((t) => (
+          <button key={t} type="button" aria-pressed={tag === t} onClick={() => (onTag(t), setMenu(false))} className={item}>
+            <Check className={cn("size-4 shrink-0", tag !== t && "opacity-0")} /> {T.tags[t]}
+          </button>
+        ))}
+        <span className="my-1 block h-px bg-border" />
+        <button type="button" onClick={() => (setMenu(false), onRemove())} className={cn(item, "text-danger")}>
+          <Trash2 className="size-4 shrink-0" /> {T.unmark}
+        </button>
+      </Popover>
+    </li>
   );
 }

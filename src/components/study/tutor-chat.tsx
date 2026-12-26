@@ -1,12 +1,14 @@
 "use client";
 
-import { BookOpen, SendHorizontal, Sparkles } from "@/components/icons";
+import { BookOpen, ImagePlus, SendHorizontal, Sparkles, X } from "@/components/icons";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import ReactMarkdown from "react-markdown";
 
 import { MATH_PARTS, MD_MATH, tidyTex } from "@/components/content/md-math";
 import Link from "@/components/ui/link";
 import { chatTitle, loadChats, newChatId, saveChats, type StoredChat } from "@/lib/browser/chat-store";
+import { readPhoto, type Photo } from "@/lib/browser/photo";
+import { QUESTION_MAX } from "@/lib/ict/tutor-rules";
 import type { Dict } from "@/lib/i18n/dict";
 import { cn } from "@/lib/utils";
 
@@ -15,13 +17,13 @@ import { UsageMeter, type Usage } from "./usage-meter";
 
 type L = Dict["study"]["tutor"];
 type Source = { title: string; path: string };
-type Msg = { role: "user" | "tutor"; text: string; sources?: Source[]; error?: boolean };
+type Msg = { role: "user" | "tutor"; text: string; sources?: Source[]; error?: boolean; /** Thumbnail of a sent photo. */ pic?: string };
 type Reply = { ok: true; answer: string; sources: Source[]; remaining: number | null } | { ok: false; error: keyof L["errors"]; remaining?: number | null };
 
 const STORE = "nd.study.tutor.v2";
 const KEEP = 12;
 const BUDGET = 400_000;
-const MAX_LEN = 500;
+const MAX_LEN = QUESTION_MAX;
 
 /**
  * The AI tutor chat. Conversations are kept on this device for this account (lib/browser/chat-store:
@@ -48,10 +50,20 @@ export function TutorChat({
   const [chatId, setChatId] = useState<string | null>(null);
   const [text, setText] = useState("");
   const [busy, setBusy] = useState(false);
+  const [photo, setPhoto] = useState<Photo | null>(null);
+  const [note, setNote] = useState<string | null>(null);
+  const file = useRef<HTMLInputElement>(null);
   const [remaining, setRemaining] = useState(initialRemaining);
   const end = useRef<HTMLDivElement>(null);
   const box = useRef<HTMLTextAreaElement>(null);
 
+  // As tall as its text while typing, small again once sent.
+  useEffect(() => {
+    const el = box.current;
+    if (!el) return;
+    el.style.height = "auto";
+    el.style.height = `${Math.min(el.scrollHeight + 2, 180)}px`;
+  }, [text]);
   // Open the latest conversation (if any) after hydration.
   useEffect(() => {
     const last = loadChats<Msg, undefined>(STORE, userId)[0];
@@ -91,13 +103,16 @@ export function TutorChat({
 
   async function ask(question: string) {
     const q = question.trim();
-    if (q.length < 2 || busy) return;
+    if ((q.length < 2 && !photo) || busy) return;
+    const pic = photo;
     const history = msgs.filter((m) => !m.error).map((m) => ({ role: m.role, text: m.text })).slice(-12);
-    setMsgs((m) => [...m, { role: "user", text: q }]);
+    setMsgs((m) => [...m, { role: "user", text: q || L.photoSent, ...(pic && { pic: pic.thumb }) }]);
     setText("");
+    setPhoto(null);
+    setNote(null);
     setBusy(true);
     try {
-      const res = await fetch("/api/study/tutor", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ question: q, lang, history }) });
+      const res = await fetch("/api/study/tutor", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ question: q, lang, history, photo: pic?.data }) });
       if (res.status === 429 && !res.headers.get("content-type")?.includes("json")) throw new Error("slow");
       const r = (await res.json().catch(() => ({ ok: false, error: res.status === 429 ? "slow" : "unavailable" }))) as Reply | { error: string };
       if ("ok" in r && r.ok) {
@@ -162,10 +177,12 @@ export function TutorChat({
               <div
                 className={cn(
                   "max-w-[92%] rounded-3xl px-4 py-3 text-[0.95rem] leading-relaxed sm:max-w-[80%]",
-                  m.role === "user" ? "bg-foreground text-background" : m.error ? "bg-muted text-muted-foreground" : "bg-card shadow-soft",
+                  m.role === "user" ? "bg-go/12 text-foreground dark:bg-go/35" : m.error ? "bg-muted text-muted-foreground" : "bg-card shadow-soft",
                 )}
               >
                 <span className="sr-only">{m.role === "user" ? L.you : L.tutor}: </span>
+                {/* eslint-disable-next-line @next/next/no-img-element -- a data: thumbnail kept on this device */}
+                {m.pic && <img src={m.pic} alt={L.photoSent} className="mb-2 max-h-48 rounded-xl" />}
                 {m.role === "user" ? (
                   <p className="whitespace-pre-wrap break-words">{m.text}</p>
                 ) : (
@@ -220,13 +237,43 @@ export function TutorChat({
         <label htmlFor="tutor-q" className="sr-only">
           {L.placeholder}
         </label>
+        {photo && (
+          <div className="mb-2 flex items-center gap-3">
+            <span className="relative shrink-0">
+              {/* eslint-disable-next-line @next/next/no-img-element -- a data: thumbnail */}
+              <img src={photo.thumb} alt={L.photoSent} className="size-16 rounded-xl object-cover" />
+              <button type="button" onClick={() => setPhoto(null)} aria-label={`${L.photoSent} ×`} className="absolute -right-2 -top-2 grid size-7 place-items-center rounded-full border-2 border-card bg-foreground text-background">
+                <X className="size-3.5" />
+              </button>
+            </span>
+            <p className="text-xs leading-snug text-muted-foreground">{L.photoTip}</p>
+          </div>
+        )}
+        {note && <p role="status" className="mb-2 rounded-xl bg-danger-soft px-3 py-2 text-xs">{note}</p>}
+        <input
+          ref={file}
+          type="file"
+          accept="image/*"
+          hidden
+          onChange={async (e) => {
+            const f = e.target.files?.[0];
+            e.target.value = "";
+            if (!f) return;
+            const p = await readPhoto(f);
+            setNote(p ? null : L.photoBad);
+            if (p) setPhoto(p);
+          }}
+        />
         <div className="flex items-end gap-2">
+          <button type="button" disabled={out} onClick={() => file.current?.click()} aria-label={L.photo} title={L.photo} className="grid size-11 shrink-0 place-items-center rounded-full bg-muted disabled:opacity-50">
+            <ImagePlus className="size-5" />
+          </button>
           <textarea
             id="tutor-q"
             ref={box}
             value={text}
             maxLength={MAX_LEN}
-            rows={2}
+            rows={1}
             disabled={out}
             onChange={(e) => setText(e.target.value)}
             onKeyDown={(e) => {
@@ -240,7 +287,7 @@ export function TutorChat({
           />
           <button
             type="submit"
-            disabled={busy || out || text.trim().length < 2}
+            disabled={busy || out || (text.trim().length < 2 && !photo)}
             aria-label={L.ask}
             className="inline-flex size-11 shrink-0 items-center justify-center rounded-full bg-foreground text-background disabled:opacity-50"
           >

@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, useState, type KeyboardEvent } from "react";
+import { useEffect, useId, useState, type KeyboardEvent } from "react";
 
 import { useIctPrefs } from "@/components/ict/prefs";
 import { formatNumber, type Locale } from "@/lib/i18n/config";
@@ -9,6 +9,7 @@ import type { Question } from "@/lib/ict/questions";
 import { cn } from "@/lib/utils";
 
 import { BoardDeck } from "./board-deck";
+import { BOARD_EVENT } from "./left";
 import { KnowledgeCheck } from "./lesson-client";
 
 /**
@@ -19,6 +20,11 @@ export function LessonTests({ checks, lesson, board, L, locale }: { checks: Ques
   const uid = useId();
   const { settings } = useIctPrefs();
   const [tab, setTab] = useState<"own" | "board">("own");
+  useEffect(() => {
+    const on = () => setTab("board");
+    window.addEventListener(BOARD_EVENT, on);
+    return () => window.removeEventListener(BOARD_EVENT, on);
+  }, []);
   if (!board || !settings.board) return <KnowledgeCheck checks={checks} lesson={lesson} L={L} locale={locale} />;
   const tabs = [
     { id: "own" as const, label: L.qs.ownTab, n: checks.length },

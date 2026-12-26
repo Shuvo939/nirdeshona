@@ -1,5 +1,7 @@
 import { date, index, integer, jsonb, pgTable, primaryKey, text, timestamp, uuid } from "drizzle-orm/pg-core";
 
+import type { LessonPart } from "@/lib/ict/left";
+
 import { users } from "./auth";
 
 /*
@@ -26,6 +28,8 @@ export const ictProgress = pgTable(
     answers: jsonb().$type<unknown[] | null>(),
     /** Every attempt's score, newest last (at most 30). */
     history: jsonb().$type<{ s: number; t: number; at: string }[]>().notNull().default([]),
+    /** What was tried inside the lesson (lib/ict/left.ts PARTS); null on rows from before this was recorded. */
+    parts: jsonb().$type<LessonPart[] | null>(),
     updatedAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
   },
   (t) => [primaryKey({ columns: [t.userId, t.lesson] }), index().on(t.userId, t.updatedAt)],

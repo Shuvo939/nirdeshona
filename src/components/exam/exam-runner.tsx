@@ -584,6 +584,9 @@ export function ExamRunner(p: Props) {
                 <Rows3 className="size-3.5" /> {t.allAtOnce}
               </button>
             </div>
+            <span className="ml-auto shrink-0 text-sm font-semibold tabular-nums text-muted-foreground">
+              {formatNumber(current + 1, locale)} / {formatNumber(total, locale)}
+            </span>
             {p.negative && (
               <span className="inline-flex items-center gap-1 rounded-full bg-danger-soft px-2.5 py-1 text-xs font-medium text-danger">
                 <AlertTriangle className="size-3.5" /> {t.negativeMarking}
@@ -594,22 +597,14 @@ export function ExamRunner(p: Props) {
           {mode === "one" ? (
             <>
               {card(q, current)}
-              <div className="mt-5 flex items-center justify-between gap-3">
+              {/* Phones have these two in the bar at the bottom. */}
+              <div className="mt-5 hidden items-center justify-between gap-3 lg:flex">
                 <button type="button" onClick={() => go(current - 1)} disabled={current === 0} className="inline-flex items-center gap-1.5 rounded-full border border-border bg-card px-4 py-2.5 text-sm font-semibold disabled:opacity-40">
                   <ChevronLeft className="size-4" /> {t.prev}
                 </button>
-                <span className="text-sm tabular-nums text-muted-foreground">
-                  {formatNumber(current + 1, locale)} / {formatNumber(total, locale)}
-                </span>
-                {current < total - 1 ? (
-                  <button type="button" onClick={() => go(current + 1)} className="inline-flex items-center gap-1.5 rounded-full bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground">
-                    {t.next} <ChevronRight className="size-4" />
-                  </button>
-                ) : (
-                  <button type="button" onClick={() => setConfirming(true)} className="inline-flex items-center gap-1.5 rounded-full bg-accent px-5 py-2.5 text-sm font-semibold text-on-accent">
-                    {t.submit}
-                  </button>
-                )}
+                <button type="button" onClick={() => go(current + 1)} disabled={current >= total - 1} className="inline-flex items-center gap-1.5 rounded-full bg-go px-5 py-2.5 text-sm font-semibold text-white disabled:opacity-40">
+                  {t.next} <ChevronRight className="size-4" />
+                </button>
               </div>
             </>
           ) : (
@@ -621,7 +616,7 @@ export function ExamRunner(p: Props) {
           <div className="sticky top-36 rounded-3xl border border-border bg-card p-4 shadow-soft">
             <p className="mb-3 font-semibold">{t.palette}</p>
             {palette}
-            <button type="button" onClick={() => setConfirming(true)} className="mt-4 w-full rounded-full bg-primary py-2.5 font-semibold text-primary-foreground">
+            <button type="button" onClick={() => setConfirming(true)} className="mt-4 w-full rounded-full bg-warning py-2.5 font-semibold text-background">
               {t.submit}
             </button>
           </div>
@@ -630,14 +625,27 @@ export function ExamRunner(p: Props) {
 
       {/* -------- bottom bar (phones/tablets) */}
       <div className="fixed inset-x-0 bottom-0 z-30 border-t border-border bg-card/95 pb-[env(safe-area-inset-bottom)] backdrop-blur lg:hidden">
-        <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-3">
-          <button type="button" onClick={() => setPaletteOpen(true)} className="inline-flex items-center gap-2 rounded-full border border-border px-4 py-2.5 text-sm font-semibold">
-            <LayoutGrid className="size-4" /> {t.palette}
-            {flaggedIds.length > 0 && <span className="rounded-full bg-warning-soft px-1.5 text-xs text-warning">{formatNumber(flaggedIds.length, locale)}</span>}
-          </button>
-          <button type="button" onClick={() => setConfirming(true)} className="rounded-full bg-primary px-6 py-2.5 font-semibold text-primary-foreground">
-            {t.submit}
-          </button>
+        {/* One at a time: previous and next at the two ends, the list and submit between them. */}
+        <div className="mx-auto flex max-w-3xl items-center justify-between gap-1.5 px-3 py-2.5">
+          {mode === "one" && (
+            <button type="button" onClick={() => go(current - 1)} disabled={current === 0} className="h-11 shrink-0 rounded-2xl bg-muted px-3 text-sm font-semibold transition active:scale-95 disabled:opacity-40">
+              {t.prev}
+            </button>
+          )}
+          <div className={cn("flex min-w-0 items-center gap-1.5", mode === "one" ? "justify-center" : "flex-1 justify-between")}>
+            <button type="button" onClick={() => setPaletteOpen(true)} className="relative inline-flex h-11 min-w-0 items-center gap-1 rounded-2xl border border-border px-2.5 text-[13px] font-semibold sm:px-4 sm:text-sm">
+              <LayoutGrid className="size-4 shrink-0" /> <span className="truncate">{t.palette}</span>
+              {flaggedIds.length > 0 && <span className="absolute -right-1 -top-1.5 grid h-5 min-w-5 place-items-center rounded-full bg-warning px-1 text-[11px] text-background">{formatNumber(flaggedIds.length, locale)}</span>}
+            </button>
+            <button type="button" onClick={() => setConfirming(true)} className="h-11 shrink-0 whitespace-nowrap rounded-2xl bg-warning px-3 text-sm font-semibold text-background transition active:scale-95 sm:px-6">
+              {t.submit}
+            </button>
+          </div>
+          {mode === "one" && (
+            <button type="button" onClick={() => go(current + 1)} disabled={current >= total - 1} className="h-11 shrink-0 rounded-2xl bg-go px-3 text-sm font-semibold text-white transition active:scale-95 disabled:opacity-40">
+              {t.next}
+            </button>
+          )}
         </div>
       </div>
 
@@ -688,7 +696,7 @@ export function ExamRunner(p: Props) {
               <button type="button" onClick={() => setConfirming(false)} className="flex-1 rounded-full border border-border py-2.5 font-semibold">
                 {t.keepGoing}
               </button>
-              <button type="button" onClick={submit} disabled={submitting} className="inline-flex flex-1 items-center justify-center gap-2 rounded-full bg-primary py-2.5 font-semibold text-primary-foreground disabled:opacity-60">
+              <button type="button" onClick={submit} disabled={submitting} className="inline-flex flex-1 items-center justify-center gap-2 rounded-full bg-warning py-2.5 font-semibold text-background disabled:opacity-60">
                 {submitting && <Loader2 className="size-4 animate-spin" />}
                 {submitting ? t.submitting : t.submit}
               </button>

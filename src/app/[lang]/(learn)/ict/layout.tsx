@@ -1,4 +1,4 @@
-import { IctCourseHeader } from "@/components/ict/course-shell";
+import { IctCourseHeader, ictOutline } from "@/components/ict/course-shell";
 import { IctMeProvider } from "@/components/ict/me";
 import { IctPrefsProvider } from "@/components/ict/prefs";
 import { TutorPanel } from "@/components/ict/tutor-panel";
@@ -13,7 +13,7 @@ export default async function IctLayout({ children, params }: LayoutProps<"/[lan
   const { lang } = await params;
   const locale = isLocale(lang) ? lang : "bn";
   return (
-    <IctMeProvider>
+    <IctMeProvider outline={ictOutline()}>
       <IctPrefsProvider>
       <IctCourseHeader locale={locale} />
       <main id="main" className="course-ui nd-phone-edge flex-1 pb-20 sm:pb-0">
