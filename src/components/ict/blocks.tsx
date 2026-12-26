@@ -103,13 +103,25 @@ export function Blocks({ blocks, locale, L, lesson }: { blocks: Block[]; locale:
                     </thead>
                     <tbody>
                       {b.rows.slice(1).map((r, k) => (
-                        <tr key={k} className="border-t border-border/70 align-top">
+                        <Fragment key={k}>
+                        <tr className="border-t border-border/70 align-top">
                           {r.map((c, j) => (
                             <td key={j} className={cn("break-words px-3 py-2", cell(j), j === 0 && "font-semibold")}>
                               <M>{c}</M>
                             </td>
                           ))}
                         </tr>
+                        {b.why?.[k] && (
+                          <tr>
+                            {/* Stays in view when a wide table is scrolled sideways. */}
+                            <td colSpan={r.length} className="px-3 pb-3">
+                              <p className="sticky left-3 max-w-[min(100%,calc(100vw-3.75rem))] break-words border-l-2 border-go/50 pl-2.5 leading-relaxed text-foreground/75">
+                                <M>{b.why[k]}</M>
+                              </p>
+                            </td>
+                          </tr>
+                        )}
+                        </Fragment>
                       ))}
                     </tbody>
                   </table>
@@ -124,6 +136,7 @@ export function Blocks({ blocks, locale, L, lesson }: { blocks: Block[]; locale:
                   <div key={k} className={cn("rounded-2xl p-4", k ? "bg-muted/60" : "bg-success-soft/70")}>
                     <p className="mb-1 font-bold"><M>{s.title}</M></p>
                     {md(dotList(s.md))}
+                    {b.why?.[k] && <p className="mt-2 border-l-2 border-go/50 pl-2.5 text-sm leading-relaxed text-foreground/75"><M>{b.why[k]}</M></p>}
                   </div>
                 ))}
               </div>
@@ -216,18 +229,21 @@ export function Blocks({ blocks, locale, L, lesson }: { blocks: Block[]; locale:
                       <span className="absolute -left-[2.05rem] top-0 grid size-7 place-items-center rounded-full bg-foreground text-xs font-bold text-background ring-4 ring-card">{k + 1}</span>
                       <p className="text-[15px] font-bold leading-snug"><M>{st.title}</M></p>
                       {st.md && <p className="text-sm leading-snug text-muted-foreground"><M>{st.md}</M></p>}
+                      {b.why?.[k] && <p className="mt-0.5 text-sm leading-relaxed text-foreground/75"><M>{b.why[k]}</M></p>}
                     </li>
                   ))}
                 </ol>
-                <ol className="hidden items-stretch gap-2 md:flex">
+                {/* Explained steps need width for their text: two in a row, the numbers give the order. */}
+                <ol className={cn("hidden items-stretch gap-2", b.why ? "md:grid md:grid-cols-2" : "md:flex")}>
                   {b.steps.map((st, k) => (
                     <li key={k} className="flex flex-1 items-center gap-2">
-                      <div className="h-full w-full flex-1 rounded-2xl border border-border bg-background p-3 text-center">
-                        <span className="mx-auto mb-1 grid size-7 place-items-center rounded-full bg-foreground text-xs font-bold text-background">{k + 1}</span>
+                      <div className={cn("h-full w-full flex-1 rounded-2xl border border-border bg-background p-3", !b.why && "text-center")}>
+                        <span className={cn("mb-1 grid size-7 place-items-center rounded-full bg-foreground text-xs font-bold text-background", !b.why && "mx-auto")}>{k + 1}</span>
                         <p className="text-sm font-bold leading-snug"><M>{st.title}</M></p>
                         {st.md && <p className="mt-1 text-xs leading-relaxed text-muted-foreground"><M>{st.md}</M></p>}
+                        {b.why?.[k] && <p className="mt-1 text-sm leading-relaxed text-foreground/75"><M>{b.why[k]}</M></p>}
                       </div>
-                      {k < b.steps.length - 1 && <ArrowRight className="size-5 shrink-0 text-muted-foreground" aria-hidden />}
+                      {!b.why && k < b.steps.length - 1 && <ArrowRight className="size-5 shrink-0 text-muted-foreground" aria-hidden />}
                     </li>
                   ))}
                 </ol>

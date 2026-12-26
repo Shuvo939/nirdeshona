@@ -14,9 +14,9 @@ export type Block =
   | { t: "code"; lang: CodeLang; code: string; input?: string; caption?: string }
   /** Click-to-open steps (a worked example). */
   | { t: "steps"; title: string; items: { title: string; md: string }[] }
-  | { t: "compare"; left: { title: string; md: string }; right: { title: string; md: string } }
+  | { t: "compare"; left: { title: string; md: string }; right: { title: string; md: string }; /** Under each side: what it means, in plain words. */ why?: string[] }
   /** A table written as rows (first row = header). */
-  | { t: "table"; rows: string[][]; caption?: string }
+  | { t: "table"; rows: string[][]; caption?: string; /** Under each body row: what it means, in plain words (content/plain). */ why?: string[] }
   /** The three levels of a concept: basic idea, detail, practical use. */
   | { t: "levels"; basic: string; detail: string; practice: string }
   /** A term and what it means (the textbook definition). */
@@ -26,7 +26,7 @@ export type Block =
   /** A formula or rule in a box, with what each part means. */
   | { t: "formula"; title: string; expr: string; parts?: [string, string][]; md?: string }
   /** A process as connected steps (left to right on computers, top to bottom on phones). */
-  | { t: "flow"; title?: string; steps: { title: string; md?: string }[] }
+  | { t: "flow"; title?: string; steps: { title: string; md?: string }[]; /** Under each step: what happens there, in plain words. */ why?: string[] }
   /** The same idea seen several ways, one tab each. */
   | { t: "tabs"; tabs: { title: string; md: string }[] }
   /** Think first: a question, the answer behind a button. */

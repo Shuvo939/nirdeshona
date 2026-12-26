@@ -29,6 +29,10 @@ Shuvo's own words are quoted in Bengali where the wording matters.
   student must read stays visible.
 - Facts that change over time (laws, mobile generations, prices, statistics) must be worded carefully so they
   can be checked against the textbook.
+- **A table must explain itself.** Short cells are fine for revision, but a learner alone must understand every row: under each
+  row (and card, side of a comparison, step of a process) say in one or two plain sentences why it is so or what it means, with
+  an everyday example. The text is in `content/ict/plain/ch<N>.txt` (format in `scripts/ict/plain.mjs`); a new table gets its lines there
+  in the same PR. Only number tables (truth tables, conversions) and tables whose cells already explain do without.
 
 ### Exam material in every chapter
 - **CQ (সৃজনশীল প্রশ্ন):** full model answers for ক, খ, গ and ঘ, plus জ্ঞানমূলক and অনুধাবনমূলক short Q&A.

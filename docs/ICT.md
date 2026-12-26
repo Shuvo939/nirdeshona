@@ -117,6 +117,11 @@ the web lab switches Code ↔ Preview; wide SVG labs scroll sideways; the tutor 
 Admin: **Admin → Overview → HSC ICT** shows students, lessons finished, accuracy per lesson,
 30-day activity (lab uses, code runs, AI tutor), challenge passes and the linked bank chapters.
 
+**Plain-word explanations.** `content/ict/plain/ch<N>.txt` holds one line per table row, card, comparison side or process step;
+`node scripts/ict/plain.mjs` turns it into `lib/ict/content/plain/ch<N>.ts`, `withPlain()` puts it into the blocks (`why`), and
+`blocks.tsx` draws it below the row. Blocks are counted from the top of the finished lesson, so adding a table above another
+one moves the numbers: `plain.test.ts` fails when a count no longer fits.
+
 ### The course as one line, and the course page
 - Order: a chapter's lessons → its check (`/ict/<chapter>/test`) → the next chapter's first lesson; after chapter 6 the model tests. `LessonBar` follows it.
 - The check takes up to 30 questions, some from every lesson (`lib/ict/chapter-check.ts`), and is saved in `ict_progress` as `ch<N>/test`. It is not a lesson:
