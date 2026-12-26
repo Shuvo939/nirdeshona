@@ -1,6 +1,7 @@
 import type { Chapter } from "../types";
 import { boardCq4 } from "./bank/board-cq/ch4";
-import { cq4, short4 } from "./bank/ch4";
+import { short4 } from "./bank/ch4";
+import { cq4 } from "./bank/cq/ch4";
 import { siteStructure, staticDynamic, urlDomain, webBasics } from "./ch4/a-web";
 import { colorsFonts, headingsParagraphs, htmlIntro, htmlStructure, textFormatting } from "./ch4/b-html";
 import { hyperlinks, images, lists, tables, tableSpan } from "./ch4/c-content";

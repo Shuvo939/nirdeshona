@@ -85,5 +85,10 @@ describe("every C program in the course", () => {
   }
 });
 
+it("the creative practice paper: its program prints the sum worked out in the answer", () => {
+  const code = readFileSync("content/ict/cq/model-01.txt", "utf8").match(/```c\r?\n([\s\S]*?)```/)![1];
+  expect(run(code, "4").out).toContain("Sum = 10");
+});
+
 /** Input for programs that read numbers and carry none of their own. */
 const NUMBERS = "5 3 7 2 9 4 6 8 1 10";

@@ -1,6 +1,7 @@
 import type { Chapter } from "../types";
 import { boardCq5 } from "./bank/board-cq/ch5";
-import { cq5, short5 } from "./bank/ch5";
+import { short5 } from "./bank/ch5";
+import { cq5 } from "./bank/cq/ch5";
 import { algorithm, designModels, flowchart, languageLevels, programDevelopment, translators } from "./ch5/a-design";
 import { cBasics, dataTypes, inputOutput, logicOperators, operators } from "./ch5/b-basics";
 import { decisions, forLoop, loopProblems, nestedLoops, switchCase, whileLoop } from "./ch5/c-control";

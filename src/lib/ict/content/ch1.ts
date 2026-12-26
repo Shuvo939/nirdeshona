@@ -1,6 +1,7 @@
 import type { Chapter } from "../types";
 import { boardCq1 } from "./bank/board-cq/ch1";
-import { cq1, short1 } from "./bank/ch1";
+import { short1 } from "./bank/ch1";
+import { cq1 } from "./bank/cq/ch1";
 import { globalVillage, ictConcept } from "./ch1/a-world";
 import { gvBusiness, gvCommunication, gvCulture, gvEducation, gvEmployment, gvEntertainment, gvNews, gvOffice, gvResearch, gvResidence, gvTreatment, iot } from "./ch1/b-gv";
 import { artificialIntelligence, cryosurgery, defence, ictProduction, robotics, spaceExploration, virtualReality } from "./ch1/c-tech";

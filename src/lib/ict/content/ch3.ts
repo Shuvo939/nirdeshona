@@ -1,7 +1,8 @@
 import type { Chapter } from "../types";
 import { binaryAddSub, binOctHex, fromDecimal, numberHistory, numberKinds, numberSystem, signedNumbers, toDecimal, twosComplement } from "./ch3/a-number";
 import { boardCq3 } from "./bank/board-cq/ch3";
-import { cq3, short3 } from "./bank/ch3";
+import { short3 } from "./bank/ch3";
+import { cq3 } from "./bank/cq/ch3";
 import { asciiUnicode, bcdCode } from "./ch3/b-codes";
 import { booleanAlgebra, booleanSimplify, booleanTheorems, deMorgan, truthTables } from "./ch3/c-boolean";
 import { basicGates, logicCircuits, universalGates, xorXnor } from "./ch3/d-gates";

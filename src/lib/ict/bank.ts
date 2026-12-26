@@ -60,6 +60,9 @@ export function ictPapers(): Promise<IctPaper[]> {
       .where(and(eq(levels.slug, "hsc"), eq(subjects.slug, "ict"), eq(exams.custom, false), eq(exams.mode, "practice"), eq(exams.status, "open")))
       .groupBy(exams.id)
       .orderBy(asc(exams.slug));
+    // Whole papers of one board first, then the papers made up by chapter.
+    const byChapter = (slug: string) => Number(/-chapter-\d+$/.test(slug));
+    rows.sort((a, b) => byChapter(a.slug) - byChapter(b.slug));
     return rows.map((r) => ({ ...r, group: r.slug.startsWith("hsc-ict-board-") ? ("board" as const) : /creative|-cq-/.test(r.slug) ? ("cq" as const) : ("model" as const) }));
   }).catch(() => []);
 }
