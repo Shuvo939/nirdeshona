@@ -351,7 +351,7 @@ export function QaHeaderButton({ label }: { label: string }) {
   const talk = useCourseTalk();
   if (talk.old && !(rest.length === 2 && !TOOL_ROOTS.includes(rest[0]))) return null;
   return (
-    <button type="button" onClick={() => talk.open("qa")} aria-label={label} title={label} className="inline-flex h-10 items-center gap-1.5 rounded-full bg-muted px-2.5 text-sm font-semibold max-sm:hidden lg:px-3">
+    <button type="button" onClick={() => talk.open("qa")} aria-label={label} title={label} className="inline-flex h-10 items-center gap-1.5 rounded-full bg-muted px-2.5 text-sm font-semibold text-muted-foreground transition hover:text-foreground max-sm:hidden lg:px-3">
       <QaIcon className="size-5" /> <span className="max-lg:hidden">{label}</span>
     </button>
   );
@@ -367,7 +367,7 @@ export function TestsHeaderLink({ href, label, children }: { href: string; label
       aria-label={label}
       title={label}
       aria-current={on ? "page" : undefined}
-      className={cn("grid size-10 shrink-0 place-items-center rounded-full transition active:scale-95 lg:hidden", on ? "bg-foreground text-background" : "bg-muted hover:bg-muted/70")}
+      className={cn("grid size-10 shrink-0 place-items-center rounded-full transition active:scale-95 lg:hidden", on ? "bg-foreground text-background" : "bg-muted text-muted-foreground hover:bg-muted/70 hover:text-foreground")}
     >
       {children}
     </Link>
@@ -432,7 +432,7 @@ export function LessonScroll({ base }: { base: string }) {
 export function NotesHeaderButton({ label, children }: { label: string; children: ReactNode }) {
   const talk = useCourseTalk();
   return (
-    <button type="button" onClick={() => talk.open("notes")} aria-label={label} title={label} className="grid size-10 shrink-0 place-items-center rounded-full bg-muted transition hover:bg-muted/70 active:scale-95">
+    <button type="button" onClick={() => talk.open("notes")} aria-label={label} title={label} className="grid size-10 shrink-0 place-items-center rounded-full bg-muted text-muted-foreground transition hover:bg-muted/70 hover:text-foreground active:scale-95">
       {children}
     </button>
   );
@@ -442,7 +442,7 @@ export function NotesHeaderButton({ label, children }: { label: string; children
 export function NewsHeaderButton({ label, children }: { label: string; children: ReactNode }) {
   const { course } = useIctMe();
   return (
-    <PanelButton kind="news" label={label} courseId={course?.id} newsAt={course?.newsAt} className="grid size-10 shrink-0 place-items-center rounded-full bg-muted transition hover:bg-muted/70 active:scale-95 max-sm:hidden">
+    <PanelButton kind="news" label={label} courseId={course?.id} newsAt={course?.newsAt} className="grid size-10 shrink-0 place-items-center rounded-full bg-muted text-muted-foreground transition hover:bg-muted/70 hover:text-foreground active:scale-95 max-sm:hidden">
       {children}
     </PanelButton>
   );
