@@ -117,6 +117,9 @@ the web lab switches Code ↔ Preview; wide SVG labs scroll sideways; the tutor 
 Admin: **Admin → Overview → HSC ICT** shows students, lessons finished, accuracy per lesson,
 30-day activity (lab uses, code runs, AI tutor), challenge passes and the linked bank chapters.
 
+**The lab bench.** `labs/bench.tsx` keeps a lab's whole state as one object (`useBench`) and gives undo/redo, guided experiments, a notebook of readings
+and saved set-ups (localStorage, `nd.ict.bench.<lab>`), full screen and the step player (`usePlayer`). The maths behind the labs is in `lib/ict/{number,logic,net}.ts`, tested in `lab-tools.test.ts`.
+
 **Beyond the syllabus.** `lib/ict/content/beyond.ts` lists the lessons, blocks and questions outside the HSC syllabus; `withBeyond()` marks them, the
 pages show "সিলেবাসের বাইরে", and `pickChecks()` leaves them out of the chapter check. `beyond.test.ts` also keeps such terms out of our own bank questions.
 

@@ -219,3 +219,26 @@ export function encodeText(text: string) {
 export function bcd(decimal: string): string {
   return [...decimal.replace(/\D/g, "")].map((d) => Number(d).toString(2).padStart(4, "0")).join(" ");
 }
+
+/** Value of a bit pattern read as a signed (2's complement) number. */
+export const signedValue = (bits: string) => (bits[0] === "1" ? parseInt(bits, 2) - 2 ** bits.length : parseInt(bits, 2));
+
+export type AddColumn = { a: number; b: number; carry: number; sum: number; bit: number; out: number };
+/** Binary addition column by column from the right, in a fixed width; the last `out` is the carry that falls off. */
+export function addColumns(a: string, b: string): AddColumn[] {
+  const n = Math.max(a.length, b.length);
+  const x = a.padStart(n, "0");
+  const y = b.padStart(n, "0");
+  let carry = 0;
+  return Array.from({ length: n }, (_, k) => {
+    const p = Number(x[n - 1 - k]);
+    const q = Number(y[n - 1 - k]);
+    const sum = p + q + carry;
+    const col = { a: p, b: q, carry, sum, bit: sum % 2, out: sum > 1 ? 1 : 0 };
+    carry = col.out;
+    return col;
+  });
+}
+
+/** The bytes a character takes in UTF-8, in binary. */
+export const utf8Bits = (ch: string) => [...new TextEncoder().encode(ch)].map((x) => x.toString(2).padStart(8, "0"));

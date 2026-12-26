@@ -140,3 +140,56 @@ export const linksNeeded = (t: Topology, n: number) => (t === "mesh" ? (n * (n -
 
 /** Time to send `bytes` over `bps` (bits per second), ignoring delay. */
 export const transferSeconds = (bytes: number, bps: number) => (bytes * 8) / bps;
+
+/** Splits a network into 2^extra equal smaller ones (at most `max` listed). */
+export function splitSubnet(ip: string, prefix: number, extra: number, max = 16): Subnet[] {
+  const s = subnet(ip, prefix);
+  if (!s || extra < 0 || prefix + extra > 30) return [];
+  const base = parseIp(s.network)!;
+  const size = 2 ** (32 - prefix - extra);
+  return Array.from({ length: Math.min(max, 2 ** extra) }, (_, i) => subnet(ipStr(base + i * size), prefix + extra)!);
+}
+
+/** The same fault tried on a topology with n computers: links needed, and the share of pairs still talking after the worst single break. */
+export function resilience(t: Topology, n: number, oneWayRing = false): { links: number; cable: number; node: number } {
+  const g = build(t, n);
+  const one = oneWayRing && t === "ring";
+  const pct = (r: { ok: number; total: number }) => Math.round((r.ok / r.total) * 100);
+  const cable = Math.min(...g.links.map((_, i) => pct(reachablePairs(g, { links: [i] }, one))));
+  const node = Math.min(...g.nodes.filter((x) => !x.startsWith("B")).map((x) => pct(reachablePairs(g, { nodes: [x] }, one))));
+  return { links: linksNeeded(t, n), cable, node };
+}
+
+/** Shortest way from one device to another over working links (`oneWay`: only in the direction each link is drawn). */
+export function route(links: [string, string][], from: string, to: string, oneWay = false): string[] | null {
+  const adj = new Map<string, string[]>();
+  for (const [a, b] of links) {
+    adj.set(a, [...(adj.get(a) ?? []), b]);
+    if (!oneWay) adj.set(b, [...(adj.get(b) ?? []), a]);
+  }
+  const prev = new Map<string, string>([[from, ""]]);
+  const q = [from];
+  while (q.length) {
+    const x = q.shift()!;
+    if (x === to) break;
+    for (const y of adj.get(x) ?? []) if (!prev.has(y)) prev.set(y, x), q.push(y);
+  }
+  if (!prev.has(to)) return null;
+  const out = [to];
+  while (out[0] !== from) out.unshift(prev.get(out[0])!);
+  return out;
+}
+
+/** How many of all PC-to-PC messages cross each link ("a|b" as drawn), so the busiest one stands out. */
+export function linkLoad(links: [string, string][], pcs: string[], oneWay = false): Record<string, number> {
+  const load: Record<string, number> = {};
+  for (const a of pcs)
+    for (const b of pcs) {
+      const r = a === b ? null : route(links, a, b, oneWay);
+      r?.slice(1).forEach((y, i) => {
+        const k = links.some(([p, q]) => p === r[i] && q === y) ? `${r[i]}|${y}` : `${y}|${r[i]}`;
+        load[k] = (load[k] ?? 0) + 1;
+      });
+    }
+  return load;
+}

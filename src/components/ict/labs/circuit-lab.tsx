@@ -1,16 +1,19 @@
 "use client";
 
-import { Plus, RotateCcw, Trash2, Undo2 } from "@/components/icons";
-import { useMemo, useRef, useState } from "react";
+import { Copy, Pause, Play, Plus, Trash2 } from "@/components/icons";
+import { useEffect, useMemo, useRef, useState } from "react";
 
+import { MathTex } from "@/components/content/math";
 import { useConfirm } from "@/components/ui/confirm";
-import { canWire, evaluate, GATES, pinsOf, truthTable, type Circuit, type GateKind, type Node, type Wire } from "@/lib/ict/logic";
+import { canWire, circuitExpr, evaluate, GATES, mintermsOf, pinsOf, truthTable, type Circuit, type GateKind, type Node, type Wire } from "@/lib/ict/logic";
 import type { Locale } from "@/lib/i18n/config";
 import { CIRCUIT_DEFS, labCircuit } from "@/lib/ict/circuits";
+import { booleanTex } from "@/lib/ict/tex";
 import { cn } from "@/lib/utils";
 
+import { Bench, label, Seg, useBench, type Experiment } from "./bench";
 import { GateShape } from "./gate-shape";
-import { chip, LabFrame, TruthTable, useLabUse } from "./shared";
+import { chip, field, TruthTable } from "./shared";
 
 const W = 640;
 const H = 380;
@@ -63,49 +66,85 @@ function inPort(n: Node, pin: number) {
   return { x: n.x, y: k === 1 ? n.y + GH / 2 : n.y + (pin === 0 ? GH * 0.28 : GH * 0.72) };
 }
 
+type S = { c: Circuit; vals: Record<string, boolean>; goal: string };
+const EXPERIMENTS: Experiment<S>[] = [
+  { title: "হাফ অ্যাডার", ask: "**সব ইনপুট নিজে চালাও** চাপো। S আর C কখন ১ হয়? 1 + 1-এ কী দেখায়?", see: "1 + 1 = 10 (দুই), তাই S = 0 আর C = 1। যোগফল দেয় XOR, হাতে থাকা অঙ্ক দেয় AND।", set: { c: CIRCUITS["half-adder"].c, vals: {}, goal: "A'B + AB'" } },
+  { title: "শুধু NAND দিয়ে OR", ask: "দুই ইনপুট, লক্ষ্য A + B। শুধু NAND গেট বসিয়ে বানাও। লক্ষ্য মিলে গেলে ল্যাব জানাবে।", see: "তিনটি NAND লাগে: প্রথমটিতে A দুই পিনেই (A'), দ্বিতীয়টিতে B দুই পিনেই (B'), তৃতীয়টিতে এই দুটি। (A'·B')' = A + B।", set: { c: CIRCUITS.blank.c, vals: {}, goal: "A + B" } },
+  { title: "ভোটের যন্ত্র", ask: "তিন বিচারক, অন্তত দুজন হ্যাঁ বললে বাতি জ্বলবে। সার্কিটটি বানাও।", see: "Y = AB + BC + CA, মানে ৩টি AND আর ২টি OR। কম গেটে Y = AB + C(A+B), ৪টি গেটেই হয়।", set: { c: CIRCUITS.majority.c, vals: {}, goal: "AB + BC + CA" } },
+  { title: "তার খুললে কী হয়", ask: "ফুল অ্যাডার। যেকোনো একটি গেটের বাঁয়ের পিনে ট্যাপ করে তার খোলো, সারণিতে কোন সারিগুলো বদলাল দেখো।", see: "খোলা পিন ০ ধরে, তাই সেই পথের উপর নির্ভরশীল সারিগুলো ভুল হয়। আসল সার্কিটে নষ্ট অংশ এভাবেই সারণি মিলিয়ে ধরা হয়।", set: { c: CIRCUITS["full-adder"].c, vals: {}, goal: "" } },
+];
+
 /**
  * Digital Circuit Lab: add gates, inputs and outputs, wire an output to an input pin (tap the
- * output dot, then the input dot), tap an input to switch it. Live values and the truth table
- * follow every change; loops are refused.
+ * output dot, then the input dot), tap an input to switch it. Live values, the expression and the
+ * truth table follow every change; a goal expression is checked row by row; loops are refused.
  */
 export function CircuitLab({ preset = "blank", locale = "bn" }: { preset?: string; locale?: Locale }) {
   const start = useMemo(() => CIRCUITS[preset] ?? (CIRCUIT_DEFS[preset] ? { label: CIRCUIT_DEFS[preset].title, c: labCircuit(CIRCUIT_DEFS[preset]) } : CIRCUITS.blank), [preset]);
-  const [c, setC] = useState<Circuit>(start.c);
-  const [history, setHistory] = useState<Circuit[]>([]);
-  const [vals, setVals] = useState<Record<string, boolean>>({});
+  const bench = useBench<S>({ c: start.c, vals: {}, goal: "" });
+  const { c, vals, goal } = bench.s;
+  const set = bench.set;
   const [from, setFrom] = useState<string | null>(null);
   const [sel, setSel] = useState<string | null>(null);
   const [msg, setMsg] = useState("");
   const [confirm, dialog] = useConfirm(locale);
-  const mark = useLabUse();
+  const [auto, setAuto] = useState(false);
   const svg = useRef<SVGSVGElement>(null);
-  const drag = useRef<{ id: string; dx: number; dy: number; moved: boolean } | null>(null);
+  const drag = useRef<{ id: string; dx: number; dy: number; x: number; y: number; moved: boolean } | null>(null);
+  /** The last press was a drag, so its click must not switch the input. */
+  const moved = useRef(false);
   const seq = useRef(0);
 
   const values = useMemo(() => evaluate(c, vals), [c, vals]);
   const table = useMemo(() => (c.nodes.filter((n) => n.type === "in").length <= 4 ? truthTable(c) : null), [c]);
-  const liveRow = useMemo(() => {
-    const ins = c.nodes.filter((n) => n.type === "in");
-    return ins.reduce((m, n) => m * 2 + Number(!!vals[n.id]), 0);
-  }, [c, vals]);
+  const ins = useMemo(() => c.nodes.filter((n) => n.type === "in"), [c]);
+  const outs = c.nodes.flatMap((n) => (n.type === "out" ? [{ id: n.id, label: n.label, expr: circuitExpr(c, n.id) }] : []));
+  const liveRow = ins.reduce((m, n) => m * 2 + Number(!!vals[n.id]), 0);
+  const put = (row: number) => set({ vals: Object.fromEntries(ins.map((n, i) => [n.id, !!((row >> (ins.length - 1 - i)) & 1)])) });
+  const change = (next: Circuit) => set({ c: next });
 
-  const change = (next: Circuit) => {
-    setHistory((h) => [...h.slice(-30), c]);
-    setC(next);
-    mark();
-  };
+  // Goes through every input combination by itself; stops when the circuit is touched or the lab closed.
+  const putRef = useRef(put);
+  useEffect(() => {
+    putRef.current = put;
+  });
+  useEffect(() => {
+    if (!auto) return;
+    const id = setTimeout(() => putRef.current((liveRow + 1) % 2 ** ins.length), 900);
+    return () => clearTimeout(id);
+  }, [auto, liveRow, ins.length]);
+
+  // The goal expression against the first output, over inputs with the same letters.
+  const check = useMemo(() => {
+    if (!goal.trim() || !table || !table.outputs.length) return null;
+    try {
+      const { vars, minterms } = mintermsOf(goal);
+      const missing = vars.filter((v) => !table.inputs.includes(v));
+      if (missing.length) return { error: `লক্ষ্যে ${missing.join(", ")} আছে, সার্কিটে এই নামের ইনপুট নেই।` };
+      const bad = table.rows.flatMap((r, i) => (minterms.includes(vars.reduce((m, v) => m * 2 + Number(r.inputs[table.inputs.indexOf(v)]), 0)) !== r.outputs[0] ? [i] : []));
+      return { bad };
+    } catch (e) {
+      return { error: e instanceof Error ? e.message : String(e) };
+    }
+  }, [goal, table]);
   const point = (e: React.PointerEvent) => {
     const r = svg.current!.getBoundingClientRect();
     return { x: ((e.clientX - r.left) / r.width) * W, y: ((e.clientY - r.top) / r.height) * H };
   };
 
+  // Saved circuits come back with their own ids, so a new one looks for a free name.
+  const fresh = (kind: string) => {
+    do seq.current += 1;
+    while (c.nodes.some((n) => n.id === `${kind.toLowerCase()}_${seq.current}`));
+    return `${kind.toLowerCase()}_${seq.current}`;
+  };
   const add = (kind: "in" | "out" | GateKind) => {
-    seq.current += 1;
-    const id = `${kind.toLowerCase()}${seq.current}`;
-    const ins = c.nodes.filter((n) => n.type === "in").length;
-    const outs = c.nodes.filter((n) => n.type === "out").length;
+    const id = fresh(kind);
+    const nIn = ins.length;
+    const nOut = outs.length;
+    if (c.nodes.length >= 40) return setMsg("ল্যাবে ৪০টির বেশি অংশ রাখা যায় না।");
     const node: Node =
-      kind === "in" ? inN(id, String.fromCharCode(65 + ins), 20, 30 + ((ins * 70) % 320)) : kind === "out" ? outN(id, `Y${outs || ""}`, 590, 30 + ((outs * 80) % 320)) : g(id, kind, 200 + ((seq.current * 53) % 180), 30 + ((seq.current * 97) % 280));
+      kind === "in" ? inN(id, [..."ABCDEFGH"].find((x) => !ins.some((n) => n.type === "in" && n.label === x)) ?? `I${nIn}`, 20, 30 + ((nIn * 70) % 320)) : kind === "out" ? outN(id, `Y${nOut || ""}`, 590, 30 + ((nOut * 80) % 320)) : g(id, kind, 200 + ((seq.current * 53) % 180), 30 + ((seq.current * 97) % 280));
     change({ ...c, nodes: [...c.nodes, node] });
     setSel(id);
   };
@@ -134,15 +173,21 @@ export function CircuitLab({ preset = "blank", locale = "bn" }: { preset?: strin
     change({ nodes: c.nodes.filter((x) => x.id !== sel), wires: c.wires.filter((x) => x.from !== sel && x.to !== sel) });
     setSel(null);
   };
-  const reset = async () => {
-    if (!(await confirm({ title: "শুরুর সার্কিটে ফিরবে?", text: "তোমার করা পরিবর্তনগুলো মুছে যাবে।", mode: "forever", confirmLabel: "ফিরে যাও", icon: <RotateCcw /> }))) return;
-    change(start.c);
-    setVals({});
+  const twin = () => {
+    const n = c.nodes.find((x) => x.id === sel);
+    if (!n || n.type !== "gate") return;
+    const id = fresh(n.gate);
+    change({ ...c, nodes: [...c.nodes, { ...n, id, x: Math.min(W - 80, n.x + 24), y: Math.min(H - 60, n.y + 60) }] });
+    setSel(id);
   };
+  const picked = c.nodes.find((n) => n.id === sel);
 
   return (
-    <LabFrame>
+    <Bench lab="circuit" bench={bench} experiments={EXPERIMENTS} reading={[...ins.map((n) => [n.type === "in" ? n.label : "", Number(!!vals[n.id])] as [string, number]), ...outs.map((o) => [o.label, Number(!!values[o.id])] as [string, number]), ["গেট", c.nodes.filter((n) => n.type === "gate").length]]}>
       {dialog}
+      <div className="mb-3">
+        <Seg title="তৈরি সার্কিট" value="" options={Object.entries(CIRCUITS).map(([k, x]) => [k, x.label] as const)} onChange={(k) => (setSel(null), setFrom(null), set({ c: CIRCUITS[k].c, vals: {} }))} />
+      </div>
       <div className="flex flex-wrap items-center gap-1.5">
         {GATES.map((k) => (
           <button key={k} type="button" onClick={() => add(k)} className="inline-flex items-center gap-1 rounded-full bg-muted px-2.5 py-1.5 font-mono text-xs font-bold hover:bg-muted/70">
@@ -157,14 +202,11 @@ export function CircuitLab({ preset = "blank", locale = "bn" }: { preset?: strin
           + আউটপুট
         </button>
         <span className="ml-auto flex gap-1">
-          <button type="button" onClick={() => history.length && (setC(history.at(-1)!), setHistory((h) => h.slice(0, -1)))} disabled={!history.length} aria-label="পূর্বাবস্থা" title="পূর্বাবস্থা" className="grid size-9 place-items-center rounded-full hover:bg-muted disabled:opacity-30">
-            <Undo2 className="size-4" />
+          <button type="button" onClick={twin} disabled={picked?.type !== "gate"} aria-label="আরেকটি বানাও" title="আরেকটি বানাও" className="grid size-9 place-items-center rounded-full hover:bg-muted disabled:opacity-30">
+            <Copy className="size-4" />
           </button>
           <button type="button" onClick={remove} disabled={!sel} aria-label="নির্বাচিতটি সরাও" title="নির্বাচিতটি সরাও" className="grid size-9 place-items-center rounded-full hover:bg-muted disabled:opacity-30">
             <Trash2 className="size-4" />
-          </button>
-          <button type="button" onClick={reset} aria-label="শুরুর সার্কিট" title="শুরুর সার্কিট" className="grid size-9 place-items-center rounded-full hover:bg-muted">
-            <RotateCcw className="size-4" />
           </button>
         </span>
       </div>
@@ -173,13 +215,15 @@ export function CircuitLab({ preset = "blank", locale = "bn" }: { preset?: strin
         <svg
           ref={svg}
           viewBox={`0 0 ${W} ${H}`}
-          className="mt-1 aspect-[64/38] w-full min-w-[560px] touch-none select-none rounded-2xl bg-[radial-gradient(circle,var(--border)_1px,transparent_1px)] [background-size:20px_20px]"
+          className="mt-1 aspect-[64/38] w-full min-w-[560px] select-none rounded-2xl bg-[radial-gradient(circle,var(--border)_1px,transparent_1px)] [background-size:20px_20px]"
           onPointerMove={(e) => {
             const d = drag.current;
             if (!d) return;
             const p = point(e);
-            d.moved = true;
-            setC((cur) => ({ ...cur, nodes: cur.nodes.map((n) => (n.id === d.id ? { ...n, x: Math.max(0, Math.min(W - 60, p.x - d.dx)), y: Math.max(0, Math.min(H - 50, p.y - d.dy)) } : n)) }));
+            // A finger is never quite still: a few units of travel are still a tap.
+            if (!d.moved && Math.hypot(p.x - d.dx - d.x, p.y - d.dy - d.y) < 5) return;
+            d.moved = moved.current = true;
+            change({ ...c, nodes: c.nodes.map((n) => (n.id === d.id ? { ...n, x: Math.max(0, Math.min(W - 60, p.x - d.dx)), y: Math.max(0, Math.min(H - 50, p.y - d.dy)) } : n)) });
           }}
           onPointerUp={() => (drag.current = null)}
           onPointerLeave={() => (drag.current = null)}
@@ -199,18 +243,19 @@ export function CircuitLab({ preset = "blank", locale = "bn" }: { preset?: strin
             const on = values[n.id];
             const down = (e: React.PointerEvent) => {
               const p = point(e);
-              drag.current = { id: n.id, dx: p.x - n.x, dy: p.y - n.y, moved: false };
+              drag.current = { id: n.id, dx: p.x - n.x, dy: p.y - n.y, x: n.x, y: n.y, moved: false };
+              moved.current = false;
               setSel(n.id);
             };
             return (
-              <g key={n.id}>
+              // The canvas scrolls under a finger; only the parts themselves are dragged.
+              <g key={n.id} className="touch-none">
                 {n.type === "in" && (
                   <g
                     onPointerDown={down}
                     onClick={() => {
-                      if (drag.current?.moved) return;
-                      mark();
-                      setVals((v) => ({ ...v, [n.id]: !v[n.id] }));
+                      if (moved.current) return;
+                      set({ vals: { ...vals, [n.id]: !vals[n.id] } });
                     }}
                     className="cursor-pointer"
                   >
@@ -273,12 +318,37 @@ export function CircuitLab({ preset = "blank", locale = "bn" }: { preset?: strin
           })}
         </svg>
       </div>
+      {(picked?.type === "in" || picked?.type === "out") && (
+        <label className="mt-2 flex items-center gap-2 text-sm">
+          বাছাই করা {picked.type === "in" ? "ইনপুটের" : "আউটপুটের"} নাম
+          <input value={picked.label} maxLength={4} onChange={(e) => change({ ...c, nodes: c.nodes.map((n) => (n.id === picked.id ? { ...n, label: e.target.value } : n)) })} className="h-9 w-20 rounded-xl border border-border bg-card px-2 font-mono font-bold outline-none" />
+        </label>
+      )}
+      {outs.some((o) => o.expr) && (
+        <ul className="mt-3 flex flex-col gap-1.5">
+          {outs.map((o) => (
+            <li key={o.id} className="nd-scroll-thin overflow-x-auto rounded-2xl bg-muted/60 px-3 py-2">
+              {o.expr ? <MathTex tex={`${o.label || "Y"} = ${booleanTex(o.expr)}`} /> : <span className="text-sm text-muted-foreground">{o.label}: সব পিনে তার জোড়া হয়নি</span>}
+            </li>
+          ))}
+        </ul>
+      )}
+      <label className="mt-3 block">
+        <span className={label}>লক্ষ্য: যে রাশিটি বানাতে চাও (প্রথম আউটপুটের সঙ্গে মেলানো হবে)</span>
+        <input value={goal} onChange={(e) => set({ goal: e.target.value })} placeholder="AB + C'" spellCheck={false} className={cn(field, "font-mono")} />
+      </label>
+      {check && <p role="status" className={cn("mt-2 rounded-xl px-3 py-2 text-sm font-semibold", check.error ? "bg-warning-soft" : check.bad!.length ? "bg-danger-soft" : "bg-success-soft")}>{check.error ?? (check.bad!.length ? `এখনো মেলেনি, ${check.bad!.length}টি সারিতে আউটপুট আলাদা (নিচে লাল)।` : "লক্ষ্য মিলে গেছে, সব সারিতে আউটপুট ঠিক।")}</p>}
       {table && table.outputs.length > 0 && (
         <div className="mt-4">
-          <p className="mb-1.5 text-xs font-semibold text-muted-foreground">সত্যক সারণি (চলমান সারি হলুদ)</p>
-          <TruthTable head={[...table.inputs, ...table.outputs]} rows={table.rows.map((r) => [...r.inputs.map(Number), ...r.outputs.map(Number)])} highlight={liveRow} />
+          <div className="mb-1.5 flex flex-wrap items-center justify-between gap-2">
+            <p className="text-xs font-semibold text-muted-foreground">সত্যক সারণি। সারিতে ট্যাপ করলে ইনপুট সেভাবে বসবে</p>
+            <button type="button" onClick={() => setAuto((x) => !x)} className={cn(chip(auto), "inline-flex items-center gap-1.5")}>
+              {auto ? <Pause className="size-4" /> : <Play className="size-4" />} {auto ? "থামাও" : "সব ইনপুট নিজে চালাও"}
+            </button>
+          </div>
+          <TruthTable head={[...table.inputs, ...table.outputs]} rows={table.rows.map((r) => [...r.inputs.map(Number), ...r.outputs.map(Number)])} highlight={liveRow} bad={check?.bad} onRow={put} />
         </div>
       )}
-    </LabFrame>
+    </Bench>
   );
 }

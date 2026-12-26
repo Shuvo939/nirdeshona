@@ -363,7 +363,7 @@ export function TestsHeaderLink({ href, label, children }: { href: string; label
       aria-label={label}
       title={label}
       aria-current={on ? "page" : undefined}
-      className={cn("grid size-10 shrink-0 place-items-center rounded-full transition active:scale-95 lg:hidden", on ? "bg-foreground text-background" : "bg-muted text-muted-foreground hover:bg-muted/70 hover:text-foreground")}
+      className={cn("grid size-9 shrink-0 place-items-center rounded-full transition active:scale-95 lg:hidden", on ? "bg-foreground text-background" : "bg-muted text-muted-foreground hover:bg-muted/70 hover:text-foreground")}
     >
       {children}
     </Link>
@@ -428,7 +428,7 @@ export function LessonScroll({ base }: { base: string }) {
 export function NotesHeaderButton({ label, children }: { label: string; children: ReactNode }) {
   const talk = useCourseTalk();
   return (
-    <button type="button" onClick={() => talk.open("notes")} aria-label={label} title={label} className="grid size-10 shrink-0 place-items-center rounded-full bg-muted text-muted-foreground transition hover:bg-muted/70 hover:text-foreground active:scale-95">
+    <button type="button" onClick={() => talk.open("notes")} aria-label={label} title={label} className="grid size-9 shrink-0 place-items-center rounded-full bg-muted text-muted-foreground transition lg:size-10 hover:bg-muted/70 hover:text-foreground active:scale-95">
       {children}
     </button>
   );
@@ -438,7 +438,7 @@ export function NotesHeaderButton({ label, children }: { label: string; children
 export function NewsHeaderButton({ label, children }: { label: string; children: ReactNode }) {
   const { course } = useIctMe();
   return (
-    <PanelButton kind="news" label={label} courseId={course?.id} newsAt={course?.newsAt} className="grid size-10 shrink-0 place-items-center rounded-full bg-muted text-muted-foreground transition hover:bg-muted/70 hover:text-foreground active:scale-95 max-sm:hidden">
+    <PanelButton kind="news" label={label} courseId={course?.id} newsAt={course?.newsAt} className="grid size-9 shrink-0 lg:size-10 place-items-center rounded-full bg-muted text-muted-foreground transition hover:bg-muted/70 hover:text-foreground active:scale-95 max-sm:hidden">
       {children}
     </PanelButton>
   );

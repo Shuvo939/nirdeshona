@@ -148,6 +148,12 @@ Shuvo's own words are quoted in Bengali where the wording matters.
 - No × button on a bubble. To close one, drag it onto the close spot that appears at the bottom centre,
   just above the bottom bar, like chat heads.
 
+### Labs and playground
+- A lab is a place to experiment, not a demo: the learner changes everything that matters (values, sizes, rules, speed) and sees the result at once.
+- Every lab stands on the same bench (`components/ict/labs/bench.tsx`), in the same order: experiments, notebook, saved; undo, redo, start again, full screen; controls; result.
+- A guided experiment sets the lab up, asks what will happen, and shows the explanation only when asked for. Every claim in one must be true in the lab.
+- On a lab's own page the experiments start open; inside a lesson they wait behind the button.
+
 ### Beyond the syllabus
 - Anything taught that is not in the HSC syllabus says so: a whole lesson ("সিলেবাসের বাইরে" in the lists, its header and a note on top), or the single
   block or question inside a syllabus lesson. The yardstick is the board-approved textbook plus real board questions.
