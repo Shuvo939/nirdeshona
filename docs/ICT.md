@@ -43,6 +43,10 @@ Output is capped (64 KB). Fork bombs, file access and network calls are not poss
 runtimes (no `fork`, no real filesystem beyond Pyodide's in-memory one, no sockets).
 
 **Honest limits.**
+- Our build patches JSCPP (`scripts/ict/build.mjs`): integer division truncates, short array initialisers fill with 0, `main` may end
+  without `return`, `strcmp`/`puts` behave like C, `strrev`/`strupr`/`strlwr` exist. `modernC()` accepts textbook C (`void main()`, `conio.h`,
+  `#define` constants); `lintC()` explains what the lab cannot run. `src/lib/ict/c-run.test.ts` runs every C example, prediction and
+  model answer in the built worker; a program meant to fail says "ইচ্ছা করে" in its caption.
 - JSCPP is an interpreter, not gcc: it covers the HSC C syllabus (types, operators, if/switch,
   loops, arrays incl. 2-D, functions, recursion, strings, `printf`/`scanf`, `math.h`, `string.h`),
   but not everything in ISO C (e.g. `struct` edge cases, some pointer arithmetic, `malloc`-heavy

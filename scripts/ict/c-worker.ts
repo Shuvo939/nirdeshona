@@ -6,7 +6,7 @@
 // @ts-expect-error JSCPP has no types
 import JSCPP from "JSCPP";
 
-import { decodeOutput, encodeInput, encodeSource, friendlyError } from "../../src/lib/ict/c-source";
+import { decodeOutput, encodeInput, encodeSource, friendlyError, lintC } from "../../src/lib/ict/c-source";
 
 type Msg = { id: number; code: string; input: string; mode: "run" | "trace"; maxSteps?: number };
 
@@ -20,6 +20,11 @@ self.onmessage = (e: MessageEvent<Msg>) => {
     if (out.length < MAX_OUT) out += s;
     if (mode === "run") (self as unknown as Worker).postMessage({ id, chunk: decodeOutput(s) });
   };
+  const stop = lintC(code);
+  if (stop) {
+    (self as unknown as Worker).postMessage({ id, done: true, ok: false, out: "", error: stop, ms: performance.now() - started });
+    return;
+  }
   try {
     if (mode === "trace") {
       const d = JSCPP.run(encodeSource(code), encodeInput(input), { debug: true, stdio: { write } });

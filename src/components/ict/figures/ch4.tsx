@@ -7,19 +7,19 @@ import { cn } from "@/lib/utils";
 import { FigFrame } from "./frame";
 
 /* Chapter 4 figures: the web, HTML and CSS. Most can be tried by hand. */
-const svg = "mx-auto h-auto w-full max-w-lg select-none";
+export const svg = "mx-auto h-auto w-full max-w-lg select-none";
 const box = "fill-card stroke-border";
-const t13 = "fill-foreground text-[13px] font-bold";
-const t11 = "fill-muted-foreground text-[11px]";
+export const t13 = "fill-foreground text-[13px] font-bold";
+export const t11 = "fill-muted-foreground text-[11px]";
 const mono = "rounded-xl bg-muted px-3.5 py-2.5 font-mono text-[13px] leading-relaxed";
-const pick = (on: boolean) => cn("inline-flex min-h-11 items-center justify-center rounded-2xl px-4 text-sm font-bold transition active:scale-95", on ? "bg-foreground text-background" : "bg-muted hover:bg-muted/70");
-const bn = (n: number) => String(n).replace(/\d/g, (d) => "০১২৩৪৫৬৭৮৯"[Number(d)]);
+export const pick = (on: boolean) => cn("inline-flex min-h-11 items-center justify-center rounded-2xl px-4 text-sm font-bold transition active:scale-95", on ? "bg-foreground text-background" : "bg-muted hover:bg-muted/70");
+export const bn = (n: number) => String(n).replace(/\d/g, (d) => "০১২৩৪৫৬৭৮৯"[Number(d)]);
 
-function Row({ children }: { children: ReactNode }) {
+export function Row({ children }: { children: ReactNode }) {
   return <div className="flex flex-wrap items-center justify-center gap-2">{children}</div>;
 }
 /** − n + */
-function Stepper({ label, value, min, max, onChange }: { label: string; value: number; min: number; max: number; onChange: (n: number) => void }) {
+export function Stepper({ label, value, min, max, onChange }: { label: string; value: number; min: number; max: number; onChange: (n: number) => void }) {
   const b = "grid size-11 place-items-center rounded-2xl bg-muted text-lg font-bold transition active:scale-95 disabled:opacity-40";
   return (
     <span className="inline-flex items-center gap-2 text-sm font-bold">

@@ -18,6 +18,20 @@ mkdirSync(ict, { recursive: true });
 
 // 1. C: bundle JSCPP for the browser, swapping in a scanf that behaves like C's.
 const scanfPatch = readFileSync(path.join(root, "scripts/ict/jscpp-scanf.js"), "utf8");
+const arrayInitPatch = readFileSync(path.join(root, "scripts/ict/jscpp-array-init.js"), "utf8");
+const stringPatch = readFileSync(path.join(root, "scripts/ict/jscpp-string-extra.js"), "utf8");
+/** Loads one library file with every replacement made; a replacement that finds nothing stops the build. */
+function patchFile(b, filter, change) {
+  b.onLoad({ filter }, (args) => {
+    let s = readFileSync(args.path, "utf8").replace(/\r\n/g, "\n");
+    if (typeof change === "function") s = change(s);
+    else for (const [from, to] of change) {
+      if (!s.includes(from)) throw new Error(`JSCPP patch not found in ${path.basename(args.path)}: ${from.slice(0, 60)} — check the JSCPP version`);
+      s = s.replaceAll(from, () => to);
+    }
+    return { contents: s, loader: "js" };
+  });
+}
 await build({
   entryPoints: [path.join(root, "scripts/ict/c-worker.ts")],
   bundle: true,
@@ -41,8 +55,30 @@ await build({
           const end = s.indexOf('rt.regFunc(_scanf, "global", "scanf"');
           if (start < 0 || end < 0) throw new Error("JSCPP scanf not found — check the JSCPP version");
           s = s.slice(0, start) + scanfPatch + "        " + s.slice(end);
+          const puts = 'rt.makeCharArrayFromString("%s")';
+          if (!s.includes(puts)) throw new Error("JSCPP puts not found — check the JSCPP version");
+          s = s.replace(puts, () => 'rt.makeCharArrayFromString("%s\\n")'); // puts ends the line
           return { contents: s, loader: "js" };
         });
+        // Whole-number division drops the fraction (-7 / 2 is -3), as in C.
+        patchFile(b, /JSCPP[\\/]lib[\\/]defaults\.js$/, [["ret = Math.floor(ret);", "ret = Math.trunc(ret);"]]);
+        // main() may end without return (void main() in textbooks); it gives 0.
+        patchFile(b, /JSCPP[\\/]lib[\\/]rt\.js$/, [
+          ['if (ret instanceof Array && (ret[0] === "return")) {', 'if (name === "main" && !(ret instanceof Array && ret[0] === "return" && ret[1])) {\n                        ret = rt.val(rt.intTypeLiteral, 0);\n                    }\n                    else if (ret instanceof Array && (ret[0] === "return")) {'],
+        ]);
+        patchFile(b, /JSCPP[\\/]lib[\\/]interpreter\.js$/, (s) => {
+          const start = s.indexOf("    *arrayInit(dimensions, init, type, param) {");
+          const end = s.indexOf("    arrayType(dimensions, type) {");
+          if (start < 0 || end < start) throw new Error("JSCPP arrayInit not found — check the JSCPP version");
+          return s.slice(0, start) + arrayInitPatch + s.slice(end);
+        });
+        // strcmp stops at the end of the text (equal texts give 0), and the textbook string functions exist.
+        patchFile(b, /JSCPP[\\/]lib[\\/]includes[\\/]cstring\.js$/, [
+          ["(srcarr[i].v === destarr[i].v)", "(srcarr[i].v === destarr[j].v) && (srcarr[i].v !== 0)"],
+          ["n--;\n                }\n                return rt.val(rt.intTypeLiteral, destarr[i].v - srcarr[i].v);", "n--;\n                }\n                return rt.val(rt.intTypeLiteral, n === 0 ? 0 : destarr[j].v - srcarr[i].v);"],
+          ["destarr[i].v - srcarr[i].v", "destarr[j].v - srcarr[i].v"],
+          ["        rt.regFunc(_strcpy,", stringPatch + "        rt.regFunc(_strcpy,"],
+        ]);
       },
     },
   ],

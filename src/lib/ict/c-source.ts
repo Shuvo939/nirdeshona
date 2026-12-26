@@ -31,8 +31,72 @@ export function decodeOutput(out: string): string {
     .replace(/\x01([0-9a-f]+)\x02/g, (_, h: string) => String.fromCodePoint(parseInt(h, 16)));
 }
 
-/** Rewrites string and char literals; code outside literals is left as written. */
-export function encodeSource(src: string): string {
+/** Runs `change` on the code only: literals and comments pass through untouched. */
+function onCode(src: string, change: (code: string) => string): string {
+  const parts: string[] = [];
+  const code = src.replace(/"(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*'|\/\/[^\n]*|\/\*[\s\S]*?\*\//g, (m) => `\x05${parts.push(m) - 1}\x06`);
+  return change(code).replace(/\x05(\d+)\x06/g, (_, i: string) => parts[Number(i)]);
+}
+const codeOnly = (src: string) => src.replace(/"(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*'|\/\/[^\n]*|\/\*[\s\S]*?\*\//g, (m) => m.replace(/[^\n]/g, " "));
+
+const TYPE = "(?:(?:unsigned|signed|long|short|const)\\s+)*(?:int|float|double|char|long|short|unsigned)";
+
+/**
+ * Textbook C the interpreter does not read, turned into C it does (line numbers stay the same):
+ * main() and void main(), (void), <conio.h> with getch()/clrscr(), #define constants and
+ * prototypes without parameter names.
+ */
+export function modernC(src: string): string {
+  const consts: [string, string][] = [];
+  // #define NAME value: the value may be a string, so it is read before literals are set aside.
+  const lines = src.split("\n").map((l) => {
+    const m = l.match(/^\s*#\s*define\s+([A-Za-z_]\w*)\s+(.+?)\s*(?:\/\/.*|\/\*.*\*\/\s*)?\r?$/);
+    if (!m) return l;
+    consts.push([m[1], m[2]]);
+    return "";
+  });
+  return onCode(lines.join("\n"), (code) => {
+    let c = code;
+    for (const [name, value] of [...consts].reverse()) c = c.replace(new RegExp(`\\b${name}\\b`, "g"), () => value);
+    c = c.replace(/^([ \t]*)#\s*include\s*<\s*conio\.h\s*>/gm, "$1").replace(/\b(?:getche?|clrscr)\s*\(\s*\)/g, "0");
+    c = c.replace(/\(\s*void\s*\)/g, "()");
+    c = c.replace(/^([ \t]*)(?:void\s+)?main\s*\(/gm, "$1int main(");
+    // A prototype may leave parameter names out; the interpreter wants one for each.
+    const bare = new RegExp(`^\\s*${TYPE}\\s*\\*?\\s*(\\[\\s*\\])?\\s*$`);
+    c = c.replace(new RegExp(`^([ \\t]*(?:void|${TYPE})\\s*\\*?\\s*\\w+\\s*)\\(([^()]+)\\)(\\s*;)`, "gm"), (_, head: string, args: string, end: string) => {
+      const named = args.split(",").map((a, i) => (bare.test(a) ? (a.includes("[") ? a.replace("[", ` nd_p${i}[`) : `${a} nd_p${i}`) : a));
+      return `${head}(${named.join(",")})${end}`;
+    });
+    return c;
+  });
+}
+
+/** A mistake or a feature the interpreter would pass over silently or explain badly; null when there is nothing to say. */
+export function lintC(src: string): string | null {
+  const code = codeOnly(src);
+  const lineOf = (at: number) => code.slice(0, at).split("\n").length;
+  for (const m of code.matchAll(/\bconst\s+(?:unsigned\s+|long\s+|short\s+)*(?:int|float|double|char|long|short)\s+(\w+)\s*=/g)) {
+    const from = m.index + m[0].length;
+    const hit = code.slice(from).match(new RegExp(`\\b${m[1]}\\s*(?:=(?!=)|[-+*/%]=|\\+\\+|--)|(?:\\+\\+|--)\\s*${m[1]}\\b`));
+    if (hit) return `কম্পাইল এরর — লাইন ${lineOf(from + hit.index!)}: '${m[1]}' একটি ধ্রুবক (const), এর মান বদলানো যায় না।`;
+  }
+  const no: [RegExp, string][] = [
+    [/\bgoto\b/, "goto"],
+    [/\bstatic\b/, "static"],
+    [/\bstruct\b/, "struct"],
+    [/\bunion\b/, "union"],
+    [/\bfopen\b/, "ফাইলের কাজ (fopen)"],
+  ];
+  for (const [re, name] of no) {
+    const at = code.search(re);
+    if (at >= 0) return `লাইন ${lineOf(at)}: ${name} C ভাষায় আছে, তবে ব্রাউজারের এই ল্যাবে চলে না। কম্পিউটারের কম্পাইলারে (যেমন Code::Blocks) চালিয়ে দেখো।`;
+  }
+  return null;
+}
+
+/** Rewrites string and char literals; code outside literals only as modernC() needs. */
+export function encodeSource(source: string): string {
+  const src = modernC(source);
   let out = "";
   let i = 0;
   while (i < src.length) {

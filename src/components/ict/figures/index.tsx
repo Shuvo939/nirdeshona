@@ -8,6 +8,7 @@ import { CloudUse, HubSwitch, HybridTopology, NetScale, NetShare, RouterPath } f
 import { BaseCounter, BcdBinary, BinarySwitch, BitGroups, ComplementSteps, FractionLadder, NumberHistory, SignedWheel, SignMagnitude } from "./ch3a";
 import { AbsorbSwitch, AidVenn, CodePath, CounterFig, CounterWave, CpuRegisters, DemorganVenn, DualitySwap, EncoderKeys, FlipFlop, GateTree, GateWave, RegisterFig, RippleAdder, SevenSegment, SopBuilder, StairSwitch, SwitchGate, VoltLevels } from "./ch3b";
 import { ColorMixer, DomainTree, FrameSplit, ImgRatio, ListMaker, Nesting, PageJourney, PageLayout, PathMap, SpanMaker, StaticDynamic, StructureMap, TableGrid, TapParts, UploadFlow } from "./ch4";
+import { ArrayCells, CallStack, ExprTree, FlowLarger, FlowSymbols, FormatLab, FunctionCall, IfPath, LangLadder, LoopCycle, LoopStepper, MatrixCells, MemoryCells, OopObject, OpTry, StarGrid, StringCells, SwitchFall, ThreeStructures, TranslatorRace, TypeBox } from "./ch5";
 import { LogicCircuit } from "./circuit";
 import { HtmlView } from "./html-view";
 import { CellNetwork, CloudModels, NetDevices, P2pCs, Topologies } from "./net";
@@ -16,7 +17,6 @@ import { CompileFlow, HtmlTree, TableRelation } from "./code";
 import { HalfAdder, MemoryUnits, PositionalValue } from "./digital";
 import { IndexPointer, QueryFilter, TableAnatomy } from "./data";
 import { AsciiBits, BinaryAdd, BoolVenn, DivisionLadder, GateSymbols } from "./logic";
-import { ArrayCells, ExprTree, FlowLarger, FunctionCall, LoopCycle, MemoryCells } from "./prog";
 import { BoxModel, DnsFlow, SiteStructures, TableSpan } from "./web";
 import { BiometricFlow, DataInfo, GlobalVillage, IpBits, NanoScale, PhishingUrl, Telemedicine, VrLoop } from "./world";
 
@@ -160,6 +160,21 @@ export const FIGURES: Record<string, ComponentType<any>> = {
   "counter-wave": CounterWave,
   "cpu-registers": CpuRegisters,
   "code-path": CodePath,
+  "lang-ladder": LangLadder,
+  "translator-race": TranslatorRace,
+  "flow-symbols": FlowSymbols,
+  "three-structures": ThreeStructures,
+  "oop-object": OopObject,
+  "type-box": TypeBox,
+  "format-lab": FormatLab,
+  "op-try": OpTry,
+  "if-path": IfPath,
+  "switch-fall": SwitchFall,
+  "loop-stepper": LoopStepper,
+  "star-grid": StarGrid,
+  "matrix-cells": MatrixCells,
+  "string-cells": StringCells,
+  "call-stack": CallStack,
 };
 
 export { FIGURE_IDS } from "./ids";
