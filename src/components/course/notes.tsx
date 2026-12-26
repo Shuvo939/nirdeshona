@@ -19,9 +19,9 @@ import { cn } from "@/lib/utils";
 import { VoiceButton } from "@/components/ui/voice-button";
 
 type Color = "yellow" | "green" | "blue" | "red";
-const COLORS: Color[] = ["yellow", "green", "blue", "red"];
+export const COLORS: Color[] = ["yellow", "green", "blue", "red"];
 // Colour tags use the theme's status tokens (no raw brand hex).
-const DOT: Record<Color, string> = { yellow: "bg-warning", green: "bg-success", blue: "bg-primary", red: "bg-danger" };
+export const DOT: Record<Color, string> = { yellow: "bg-warning", green: "bg-success", blue: "bg-primary", red: "bg-danger" };
 const EDGE: Record<Color, string> = { yellow: "border-l-warning", green: "border-l-success", blue: "border-l-primary", red: "border-l-danger" };
 
 /** Fired after a note is added, changed or removed, so open note lists refresh without a reload. */
@@ -29,7 +29,7 @@ export const NOTES_CHANGED = "nd:notes-changed";
 const changed = () => window.dispatchEvent(new Event(NOTES_CHANGED));
 
 export type NoteItem = { id: string; body: string; color: Color | null; pinned: boolean; createdAt: string; updatedAt: string };
-export type PlacedNote = NoteItem & { lessonId: string; lessonTitle: string; moduleTitle: string; courseId: string; courseTitle: string; courseSlug: string };
+export type PlacedNote = NoteItem & { /** null: a note on the whole course. */ lessonId: string | null; lessonTitle: string; moduleTitle: string; courseId: string; courseTitle: string; courseSlug: string };
 type L = Dict["notes"];
 
 const sortNotes = (a: NoteItem, b: NoteItem) => Number(b.pinned) - Number(a.pinned) || b.createdAt.localeCompare(a.createdAt);
@@ -121,11 +121,11 @@ export function LessonNotes({ lessonId, initial, labels, locale, allHref }: { le
   );
 }
 
-function serialize(n: { id: string; body: string; color: string | null; pinned: boolean; createdAt: Date | string; updatedAt: Date | string }): NoteItem {
+export function serialize(n: { id: string; body: string; color: string | null; pinned: boolean; createdAt: Date | string; updatedAt: Date | string }): NoteItem {
   return { ...n, color: n.color as Color | null, createdAt: new Date(n.createdAt).toISOString(), updatedAt: new Date(n.updatedAt).toISOString() };
 }
 
-function ColorPicker({ value, onChange, labels }: { value: Color | null; onChange: (c: Color | null) => void; labels: L }) {
+export function ColorPicker({ value, onChange, labels }: { value: Color | null; onChange: (c: Color | null) => void; labels: L }) {
   return (
     <span className="flex items-center gap-1.5">
       {COLORS.map((c) => (
@@ -144,7 +144,7 @@ function ColorPicker({ value, onChange, labels }: { value: Color | null; onChang
 }
 
 /** One note: read view with actions, or an inline editor. */
-function NoteCard({ note, labels, locale, onChange, onDelete, download }: { note: NoteItem; labels: L; locale: Locale; onChange: (n: NoteItem) => void; onDelete: () => void; download?: ReactNode }) {
+export function NoteCard({ note, labels, locale, onChange, onDelete, download, quiet }: { note: NoteItem; labels: L; locale: Locale; onChange: (n: NoteItem) => void; onDelete: () => void; download?: ReactNode; /** The caller keeps its own list in step: no "notes changed" event. */ quiet?: boolean }) {
   const [editing, setEditing] = useState(false);
   const [body, setBody] = useState(note.body);
   const [confirm, dialog] = useConfirm(locale);
@@ -155,7 +155,7 @@ function NoteCard({ note, labels, locale, onChange, onDelete, download }: { note
     start(async () => {
       const r = await editLessonNote(note.id, p);
       if (r.note) onChange(serialize(r.note));
-      changed();
+      if (!quiet) changed();
     });
 
   const icon = "grid size-8 place-items-center rounded-full text-muted-foreground transition hover:bg-muted hover:text-foreground";
@@ -236,7 +236,7 @@ function NoteCard({ note, labels, locale, onChange, onDelete, download }: { note
                   start(async () => {
                     await removeLessonNote(note.id);
                     onDelete();
-                    changed();
+                    if (!quiet) changed();
                   });
                 }}
               >
@@ -398,13 +398,13 @@ export function NotesBrowser({
   }, [notes, q, course, color, pinnedOnly, sort]);
 
   const stats = useMemo(
-    () => ({ notes: notes.length, courses: new Set(notes.map((x) => x.courseId)).size, lessons: new Set(notes.map((x) => x.lessonId)).size, pinned: notes.filter((x) => x.pinned).length }),
+    () => ({ notes: notes.length, courses: new Set(notes.map((x) => x.courseId)).size, lessons: new Set(notes.map((x) => x.lessonId).filter(Boolean)).size, pinned: notes.filter((x) => x.pinned).length }),
     [notes],
   );
 
   // course → lesson → notes ("By course" keeps the server's order; the others list lessons by their newest/oldest note).
   const groups = useMemo(() => {
-    const out: { courseId: string; courseTitle: string; courseSlug: string; lessons: { lessonId: string; lessonTitle: string; moduleTitle: string; notes: PlacedNote[] }[] }[] = [];
+    const out: { courseId: string; courseTitle: string; courseSlug: string; lessons: { lessonId: string | null; lessonTitle: string; moduleTitle: string; notes: PlacedNote[] }[] }[] = [];
     for (const x of shown) {
       let g = out.find((y) => y.courseId === x.courseId);
       if (!g) out.push((g = { courseId: x.courseId, courseTitle: x.courseTitle, courseSlug: x.courseSlug, lessons: [] }));
@@ -514,14 +514,14 @@ export function NotesBrowser({
             </div>
             <div className="mt-3 flex flex-col gap-5">
               {g.lessons.map((l) => (
-                <div key={l.lessonId}>
+                <div key={l.lessonId ?? "course"}>
                   <div className="mb-2 flex items-center justify-between gap-2">
                     <div className="min-w-0">
                       <p className="truncate font-semibold">{l.lessonTitle}</p>
                       <p className="truncate text-xs text-muted-foreground">{l.moduleTitle}</p>
                     </div>
-                    <Link href={`/${locale}/courses/${g.courseSlug}/learn/${l.lessonId}`} className="inline-flex shrink-0 items-center gap-1 rounded-full px-2 py-1 text-sm font-medium text-muted-foreground hover:bg-muted hover:text-foreground print:hidden">
-                      {labels.openLesson} <ExternalLink className="size-3.5" />
+                    <Link href={l.lessonId ? `/${locale}/courses/${g.courseSlug}/learn/${l.lessonId}` : `/${locale}/courses/${g.courseSlug}`} className="inline-flex shrink-0 items-center gap-1 rounded-full px-2 py-1 text-sm font-medium text-muted-foreground hover:bg-muted hover:text-foreground print:hidden">
+                      {l.lessonId ? labels.openLesson : extra.course} <ExternalLink className="size-3.5" />
                     </Link>
                   </div>
                   <ul className="flex flex-col gap-2">

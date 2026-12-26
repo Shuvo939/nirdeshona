@@ -8,6 +8,7 @@ import { Markdown } from "@/components/content/markdown";
 import { CourseCover } from "@/components/course/course-cover";
 import { KIND_ICON, minutesLabel, Stars } from "@/components/course/course-card";
 import { EnrollButton, StickyEnrollBar, WishlistButton } from "@/components/course/course-client";
+import { PlayerPanels } from "@/components/course/player-panels";
 import { CourseReviews } from "@/components/course/reviews";
 import { CoursePersonal } from "@/components/course/course-personal";
 import { CourseTopBar } from "@/components/course/course-top-bar";
@@ -187,6 +188,7 @@ export default async function CoursePage({ params }: PageProps<"/[lang]/courses/
         />
       )}
       <CourseTopBar title={course.title} fallback={href(locale, "/courses")} labels={{ back: t.courses.back, share: t.courses.share, copied: t.courses.copied }} account={<HeaderAccount locale={locale} labels={accountLabels} />} />
+      <PlayerPanels course={{ id: course.id, slug: course.slug, enrolled: !!enrollment, staff }} builtin={course.builtin} locale={locale} community={t.community} notes={t.notes} />
       <main id="main" className="course-ui flex-1 pb-28 lg:pb-12">
       <section className="relative overflow-hidden bg-foreground text-background">
         <div className="pointer-events-none absolute inset-0 bg-[linear-gradient(to_right,rgb(255_255_255/0.05)_1px,transparent_1px),linear-gradient(to_bottom,rgb(255_255_255/0.05)_1px,transparent_1px)] [background-size:32px_32px]" aria-hidden />

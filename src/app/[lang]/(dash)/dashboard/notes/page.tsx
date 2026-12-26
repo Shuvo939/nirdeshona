@@ -7,6 +7,7 @@ import { requireUser } from "@/lib/auth/session";
 import { myNotes } from "@/lib/courses";
 import { mySummaries, summaryAllowance } from "@/lib/notes/summary";
 import { isLocale } from "@/lib/i18n/config";
+import { COURSE_PANELS } from "@/lib/i18n/course-panels";
 import { getDict } from "@/lib/i18n/dict";
 import { href } from "@/lib/utils";
 
@@ -47,7 +48,7 @@ export default async function NotesPage({ params, searchParams }: PageProps<"/[l
             createdAt: n.createdAt.toISOString(),
             updatedAt: n.updatedAt.toISOString(),
             lessonId: n.lessonId,
-            lessonTitle: n.lessonTitle,
+            lessonTitle: n.lessonTitle || COURSE_PANELS[lang].courseNote,
             moduleTitle: n.moduleTitle,
             courseId: n.courseId,
             courseTitle: n.courseTitle,

@@ -17,7 +17,7 @@ import {
 import { sql } from "drizzle-orm";
 
 import { users } from "./auth";
-import { courseLessons } from "./course";
+import { courseLessons, courses } from "./course";
 import { forumThreads } from "./forum";
 
 /*
@@ -235,6 +235,8 @@ export const comments = pgTable(
     lessonId: uuid().references(() => courseLessons.id, { onDelete: "cascade" }),
     // A question or group post in the community.
     threadId: uuid().references(() => forumThreads.id, { onDelete: "cascade" }),
+    // A question about a whole course (a lesson's own questions use lessonId).
+    courseId: uuid().references(() => courses.id, { onDelete: "cascade" }),
     userId: text()
       .notNull()
       .references(() => users.id, { onDelete: "cascade" }),
@@ -257,7 +259,8 @@ export const comments = pgTable(
     index().on(t.status, t.createdAt),
     index().on(t.userId, t.createdAt),
     index().on(t.threadId, t.createdAt),
-    check("comments_one_target", sql`num_nonnulls(${t.articleId}, ${t.lessonId}, ${t.threadId}) = 1`),
+    index().on(t.courseId, t.createdAt),
+    check("comments_one_target", sql`num_nonnulls(${t.articleId}, ${t.lessonId}, ${t.threadId}, ${t.courseId}) = 1`),
   ],
 );
 

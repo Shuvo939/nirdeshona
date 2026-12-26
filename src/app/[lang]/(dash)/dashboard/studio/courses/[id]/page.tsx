@@ -3,9 +3,11 @@ import { ArrowUpRight, Star } from "@/components/icons";
 import { notFound } from "next/navigation";
 
 import { StudioCourseForm, StudioCurriculum } from "@/components/studio/course-editor";
+import { NewsManager } from "@/components/course/news-manager";
 import Link from "@/components/ui/link";
 import { PageHero } from "@/components/ui/page-hero";
 import { courseAnalytics } from "@/lib/courses";
+import { courseNewsFresh } from "@/lib/courses/news";
 import { formatDate, formatNumber, isLocale } from "@/lib/i18n/config";
 import { getDict } from "@/lib/i18n/dict";
 import { studioCurriculum } from "@/lib/studio";
@@ -15,7 +17,7 @@ import { cn, href } from "@/lib/utils";
 
 export const metadata: Metadata = { robots: { index: false } };
 
-const TABS = ["curriculum", "details", "learners"] as const;
+const TABS = ["curriculum", "details", "news", "learners"] as const;
 
 /** Studio → one of my courses: curriculum (modules and lessons), details, learners. */
 export default async function StudioCourse({ params, searchParams }: PageProps<"/[lang]/dashboard/studio/courses/[id]">) {
@@ -33,7 +35,7 @@ export default async function StudioCourse({ params, searchParams }: PageProps<"
   const { course, modules, students, reviews } = data;
   const base = `/${lang}/dashboard/studio/courses`;
   const lessons = modules.reduce((a, m) => a + m.lessons.length, 0);
-  const counts = { curriculum: lessons, details: null, learners: students };
+  const counts = { curriculum: lessons, details: null, news: null, learners: students };
 
   return (
     <>
@@ -47,9 +49,9 @@ export default async function StudioCourse({ params, searchParams }: PageProps<"
       </PageHero>
 
       <div className="flex flex-col gap-4 px-4 lg:px-0">
-        <nav className="grid grid-cols-3 gap-1 rounded-full bg-card p-1 shadow-soft">
+        <nav className="grid grid-cols-4 gap-1 rounded-full bg-card p-1 shadow-soft">
           {TABS.map((k) => (
-            <Link key={k} href={`${here}?tab=${k}`} aria-current={tab === k ? "page" : undefined} className={cn("flex h-10 items-center justify-center gap-1 rounded-full text-sm font-semibold transition", tab === k ? "bg-foreground text-background" : "text-muted-foreground hover:text-foreground")}>
+            <Link key={k} href={`${here}?tab=${k}`} aria-current={tab === k ? "page" : undefined} className={cn("flex h-10 items-center min-w-0 justify-center gap-1 rounded-full px-1 text-[13px] font-semibold transition sm:text-sm", tab === k ? "bg-foreground text-background" : "text-muted-foreground hover:text-foreground")}>
               {C.tabs[k]}
               {counts[k] != null && <span className="tabular-nums opacity-70">{n(counts[k]!)}</span>}
             </Link>
@@ -59,6 +61,8 @@ export default async function StudioCourse({ params, searchParams }: PageProps<"
         {tab === "curriculum" && <StudioCurriculum L={C} courseId={course.id} modules={modules} lessonBase={`${here}/lessons`} locale={lang} />}
 
         {tab === "details" && <StudioCourseForm L={C} levels={await studioCurriculum(lang)} course={course} base={base} locale={lang} />}
+
+        {tab === "news" && <NewsManager courseId={course.id} initial={await courseNewsFresh(course.id)} locale={lang} />}
 
         {tab === "learners" && <Learners lang={lang} courseId={course.id} pass={course.passPercent} reviews={reviews} />}
       </div>

@@ -400,7 +400,8 @@ export async function listCommentsAdmin(status: string | undefined, q: string | 
       c: comments,
       author: users.name,
       email: users.email,
-      title: sql<string | null>`coalesce(${articles.title}, ${courseLessons.title})`,
+      title: sql<string | null>`coalesce(${articles.title}, ${courseLessons.title}, ${courses.title})`,
+      builtin: courses.builtin,
       slug: articles.slug,
       section: sections.slug,
       category: categories.slug,
@@ -414,7 +415,7 @@ export async function listCommentsAdmin(status: string | undefined, q: string | 
     .leftJoin(sections, eq(sections.id, articles.sectionId))
     .leftJoin(categories, eq(categories.id, articles.categoryId))
     .leftJoin(courseLessons, eq(courseLessons.id, comments.lessonId))
-    .leftJoin(courses, eq(courses.id, courseLessons.courseId));
+    .leftJoin(courses, eq(courses.id, sql`coalesce(${comments.courseId}, ${courseLessons.courseId})`));
   const rows = await (reported ? base.innerJoin(open, eq(open.commentId, comments.id)) : base.leftJoin(open, eq(open.commentId, comments.id)))
     .where(where.length ? and(...where) : undefined)
     .orderBy(...(reported ? [desc(open.n), desc(comments.createdAt)] : [desc(comments.createdAt)]))

@@ -36,6 +36,7 @@ const LIMITS = {
   "tuition.openLimit": { group: "Tuition", label: "Open tuition posts per member", help: "Older posts must be closed before a new one.", min: 1, max: 50, def: 5 },
   "tuition.applyPerDay": { group: "Tuition", label: "Applications per tutor per day", help: "", min: 1, max: 500, def: 20 },
   "comments.per10min": { group: "Comments", label: "Comments per member in 10 minutes", help: "Staff are not limited.", min: 1, max: 100, def: 8 },
+  "courses.popup": { group: "Courses", label: "Course Q&A and notes in a popup", help: "1 = popup with this lesson and the whole course (new). 0 = the old section under each lesson.", min: 0, max: 1, def: 1 },
   "contact.perDay": { group: "Contact form", label: "Messages per sender per day", help: "Counted by e-mail and by network address.", min: 1, max: 50, def: 3 },
   "badges.writer": { group: "Badges", label: "Writer: published posts", help: "", min: 1, max: 1000, def: BADGE_RULES.writer },
   "badges.finisher": { group: "Badges", label: "Course finisher: certificates", help: "", min: 1, max: 100, def: BADGE_RULES.finisher },

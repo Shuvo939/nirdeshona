@@ -6,7 +6,7 @@ import { NotesIcon, TutorIcon } from "@/components/ict/course-icons";
 import { X } from "@/components/icons";
 import { cn } from "@/lib/utils";
 
-import { openCourseNotes } from "./course-notes-sheet";
+import { useCourseTalk } from "./talk";
 
 /*
  * Floating bubbles for the course, like chat heads: the AI tutor and the course notes can be kept on
@@ -67,6 +67,7 @@ export function CourseBubbles({ labels }: { labels: { tutor: string; notes: stri
   const [view, setView] = useState({ top: 0, bottom: 0, w: 0, h: 0 });
   const [drag, setDrag] = useState<Drag | null>(null);
   const moved = useRef(false);
+  const talk = useCourseTalk();
 
   useEffect(() => {
     const sync = () => setS(read());
@@ -100,7 +101,7 @@ export function CourseBubbles({ labels }: { labels: { tutor: string; notes: stri
   const closeY = view.bottom - 36;
   const overClose = (d: Drag) => Math.hypot(d.x + SIZE / 2 - closeX, d.y + SIZE / 2 - closeY) < 64;
 
-  const open = (k: BubbleKind) => (k === "tutor" ? window.dispatchEvent(new CustomEvent("nd:ict-tutor", { detail: {} })) : openCourseNotes());
+  const open = (k: BubbleKind) => (k === "tutor" ? window.dispatchEvent(new CustomEvent("nd:ict-tutor", { detail: {} })) : talk.open("notes"));
 
   const down = (k: BubbleKind, i: number) => (e: ReactPointerEvent<HTMLButtonElement>) => {
     const p = place(k, i);

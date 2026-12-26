@@ -134,6 +134,10 @@ Shuvo's own words are quoted in Bengali where the wording matters.
 - No × button on a bubble. To close one, drag it onto the close spot that appears at the bottom centre,
   just above the bottom bar, like chat heads.
 
+### Q&A, notes and announcements
+- Q&A and notes are popups with two tabs: this lesson, whole course. The notes popup can create a note. Q&A has no bubble.
+- Announcements have their own popup, with a dot on the icon until they are read.
+
 ### Account menu (site-wide)
 - The language and dark-mode toggles are both directly visible, never hidden inside a tab. They sit as two icon
   buttons on the right of the bottom row, like the footer.
@@ -146,6 +150,8 @@ gets a default in `lib/ict/prefs.ts`, a line in `prefs-schema.ts`, and a row in 
 - Must scale to 20–50k concurrent exam takers at low cost (static lesson pages, small APIs).
 - Ask Shuvo first, with the cost, before any load test.
 - Student code runs only in the browser, never on the server.
+
+- Shared, changing data (questions, announcements) is served from cache and the cached copy is dropped when it changes; the database is read as little as possible.
 
 ## 8. Order of the remaining work
 

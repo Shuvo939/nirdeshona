@@ -7,13 +7,13 @@ import { Blocks } from "@/components/ict/blocks";
 import { CourseAd } from "@/components/ict/course-ad";
 import { BookmarkButton, BookmarkTags, RevisionBar } from "@/components/ict/course-tools";
 import { LessonBar } from "@/components/ict/lesson-bar";
-import { LessonExtras } from "@/components/ict/lesson-extras";
+import { LessonTalk } from "@/components/ict/course-popups";
 import { LessonBody } from "@/components/ict/lesson-body";
 import { ProGate } from "@/components/ict/pro-gate";
 import { ictCourse, ictLessonOpen } from "@/lib/ict/course";
 import Link from "@/components/ui/link";
 import { Crumbs } from "@/components/ui/page-hero";
-import { ALL_LESSONS, byKey, findLesson, lessonByOldSlug, lessonKey } from "@/lib/ict/content";
+import { ALL_LESSONS, byKey, findLesson, lessonByOldSlug, lessonKey, rowKey } from "@/lib/ict/content";
 import { formatNumber, isLocale, LOCALES } from "@/lib/i18n/config";
 import { getDict } from "@/lib/i18n/dict";
 import { href } from "@/lib/utils";
@@ -109,7 +109,11 @@ export default async function LessonPage({ params }: PageProps<"/[lang]/ict/[cha
         {locked ? <ProGate lesson={key} locale={lang} teaser={<Blocks blocks={l.blocks.slice(0, 1)} locale={lang} L={L} lesson={key} />} /> : <LessonBody chapterSlug={c.slug} lessonSlug={l.slug} locale={lang} />}
 
         {lessonRowId && course && (
-          <LessonExtras
+          <LessonTalk
+            title={l.title}
+            preview={course.lessons.get(key)?.preview ?? false}
+            module={`অধ্যায় ${formatNumber(c.n, "bn")}: ${c.title}`}
+            lessonKey={rowKey(c, l)}
             lessonId={lessonRowId}
             courseId={course.id}
             self={`${base}/${c.slug}/${l.slug}`}

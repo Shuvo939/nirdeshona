@@ -1,6 +1,6 @@
 import "server-only";
 
-import { and, asc, count, desc, eq, inArray, isNull, sql } from "drizzle-orm";
+import { and, asc, count, desc, eq, inArray, isNull, or, sql } from "drizzle-orm";
 import { cache } from "react";
 
 import { db } from "@/lib/db";
@@ -333,8 +333,9 @@ export async function lessonNotesFor(userId: string, lessonId: string): Promise<
     .orderBy(desc(lessonNotes.pinned), desc(lessonNotes.createdAt))) as LessonNote[];
 }
 
-export async function addNote(userId: string, lessonId: string, body: string, color: NoteColor | null): Promise<LessonNote> {
-  const [row] = await db.insert(lessonNotes).values({ userId, lessonId, body, color }).returning(noteCols);
+/** A new note on a lesson, or on a whole course. */
+export async function addNote(userId: string, on: { lessonId: string } | { courseId: string }, body: string, color: NoteColor | null): Promise<LessonNote> {
+  const [row] = await db.insert(lessonNotes).values({ userId, ...on, body, color }).returning(noteCols);
   return row as LessonNote;
 }
 
@@ -352,29 +353,30 @@ export async function deleteNote(userId: string, id: string) {
   await db.update(lessonNotes).set({ deletedAt: new Date() }).where(and(eq(lessonNotes.id, id), eq(lessonNotes.userId, userId), isNull(lessonNotes.deletedAt)));
 }
 
-export type NoteWithPlace = LessonNote & { lessonId: string; lessonKey: string | null; lessonTitle: string; lessonSort: number; moduleTitle: string; moduleSort: number; courseId: string; courseTitle: string; courseSlug: string };
+/** `lessonId` null (and no lesson or module title) = a note on the course as a whole. */
+export type NoteWithPlace = LessonNote & { lessonId: string | null; lessonKey: string | null; lessonTitle: string; lessonSort: number; moduleTitle: string; moduleSort: number; courseId: string; courseTitle: string; courseSlug: string };
 
-/** Every note a student wrote (optionally in one course), in course order. */
+/** Every note a student wrote (optionally in one course), in course order; notes on a whole course come first. */
 export async function myNotes(userId: string, courseId?: string): Promise<NoteWithPlace[]> {
   return (await db
     .select({
       ...noteCols,
       lessonId: courseLessons.id,
       lessonKey: courseLessons.builtinKey,
-      lessonTitle: courseLessons.title,
-      lessonSort: courseLessons.sort,
-      moduleTitle: courseModules.title,
-      moduleSort: courseModules.sort,
+      lessonTitle: sql<string>`coalesce(${courseLessons.title}, '')`,
+      lessonSort: sql<number>`coalesce(${courseLessons.sort}, -1)`,
+      moduleTitle: sql<string>`coalesce(${courseModules.title}, '')`,
+      moduleSort: sql<number>`coalesce(${courseModules.sort}, -1)`,
       courseId: courses.id,
       courseTitle: courses.title,
       courseSlug: courses.slug,
     })
     .from(lessonNotes)
-    .innerJoin(courseLessons, eq(courseLessons.id, lessonNotes.lessonId))
-    .innerJoin(courseModules, eq(courseModules.id, courseLessons.moduleId))
-    .innerJoin(courses, eq(courses.id, courseModules.courseId))
+    .leftJoin(courseLessons, eq(courseLessons.id, lessonNotes.lessonId))
+    .leftJoin(courseModules, eq(courseModules.id, courseLessons.moduleId))
+    .innerJoin(courses, eq(courses.id, sql`coalesce(${lessonNotes.courseId}, ${courseLessons.courseId})`))
     .where(and(eq(lessonNotes.userId, userId), isNull(lessonNotes.deletedAt), courseId ? eq(courses.id, courseId) : undefined))
-    .orderBy(asc(courses.title), asc(courseModules.sort), asc(courseLessons.sort), desc(lessonNotes.pinned), asc(lessonNotes.createdAt))
+    .orderBy(asc(courses.title), sql`${courseModules.sort} asc nulls first`, sql`${courseLessons.sort} asc nulls first`, desc(lessonNotes.pinned), asc(lessonNotes.createdAt))
     .limit(2000)) as NoteWithPlace[];
 }
 
@@ -564,7 +566,7 @@ export async function learnerStats(userId: string, courseId: string, curriculum:
     db
       .select({ n: count() })
       .from(lessonNotes)
-      .where(and(eq(lessonNotes.userId, userId), isNull(lessonNotes.deletedAt), inArray(lessonNotes.lessonId, lessons.length ? lessons.map((l) => l.id) : ["00000000-0000-0000-0000-000000000000"]))),
+      .where(and(eq(lessonNotes.userId, userId), isNull(lessonNotes.deletedAt), or(eq(lessonNotes.courseId, courseId), lessons.length ? inArray(lessonNotes.lessonId, lessons.map((l) => l.id)) : undefined))),
     quizExamIds.length
       ? db.select({ n: count() }).from(examAttempts).where(and(eq(examAttempts.userId, userId), inArray(examAttempts.examId, quizExamIds)))
       : Promise.resolve([{ n: 0 }]),
@@ -613,6 +615,10 @@ export async function courseAnalytics(courseId: string, passPercent: number) {
 }
 
 /** The course a lesson belongs to (for permission checks). */
+export async function courseExists(courseId: string): Promise<boolean> {
+  return !!(await db.select({ id: courses.id }).from(courses).where(eq(courses.id, courseId))).length;
+}
+
 export async function lessonCourseId(lessonId: string): Promise<string | null> {
   const [row] = await db
     .select({ id: courseModules.courseId })

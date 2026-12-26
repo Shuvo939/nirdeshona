@@ -6,9 +6,10 @@ import { usePathname } from "next/navigation";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 
 import { List as ContentsIcon } from "@/components/icons";
-import { openCourseNotes } from "@/components/ict/course-notes-sheet";
+import { useNewsDot } from "@/components/course/panel-store";
+import { NewsDot, PanelButton } from "@/components/course/panels";
 import { openTool, type ToolId } from "@/components/ict/course-tools";
-import { openLessonQa } from "@/components/ict/lesson-extras";
+import { useCourseTalk } from "@/components/ict/talk";
 import { useIctMe } from "@/components/ict/me";
 import { useIctPrefs } from "@/components/ict/prefs";
 import Link from "@/components/ui/link";
@@ -160,6 +161,8 @@ const TOOL_ROOTS = ["lab", "code", "challenges", "tests"];
 /** Phones: the course's own bottom bar (home, labs, playground, challenges, tests); lessons show their own bar instead. */
 export function CourseTabBar({ items, icons, more }: { items: NavItem[]; icons: ReactNode[]; more: { label: string; icon: ReactNode } }) {
   const path = usePathname();
+  const { course } = useIctMe();
+  const newsDot = useNewsDot(course?.id, course?.newsAt);
   const rest = path.replace(/^\/(bn|en)\/ict\/?/, "").split("/").filter(Boolean);
   if (rest.length === 2 && !TOOL_ROOTS.includes(rest[0])) return null;
   return (
@@ -194,7 +197,10 @@ export function CourseTabBar({ items, icons, more }: { items: NavItem[]; icons: 
         <li>
           <button type="button" onClick={() => window.dispatchEvent(new Event(MORE_EVENT))} className="flex h-14 w-full items-center justify-center px-0.5">
             <span className="flex w-full max-w-[4.75rem] flex-col items-center gap-0.5 rounded-2xl py-1 text-[11px] font-semibold text-muted-foreground">
-              {more.icon}
+              <span className="relative">
+                {more.icon}
+                {newsDot && <NewsDot />}
+              </span>
               <span className="max-w-full truncate px-1">{more.label}</span>
             </span>
           </button>
@@ -205,13 +211,15 @@ export function CourseTabBar({ items, icons, more }: { items: NavItem[]; icons: 
 }
 
 export const MORE_EVENT = "nd:ict-more";
-/** `notes` opens the lesson's own notes tab on a lesson page, else this course's notes (`href`). `exact` marks the item active only on that very page. */
-export type MoreItem = { href?: string; event?: "contents" | "tutor" | "notes" | ToolId; label: string; icon: ReactNode; need?: "serial"; exact?: boolean; /** Left out on lesson pages, whose own bar already has it. */ notOnLesson?: boolean; /** Only on lesson pages, which have no course tab bar. */ onlyOnLesson?: boolean };
+/** `qa`, `notes` and `news` open the course's popups. `exact` marks the item active only on that very page. */
+export type MoreItem = { href?: string; event?: "contents" | "tutor" | "notes" | "qa" | "news" | ToolId; label: string; icon: ReactNode; need?: "serial"; exact?: boolean; /** Left out on lesson pages, whose own bar already has it. */ notOnLesson?: boolean; /** Only on lesson pages, which have no course tab bar. */ onlyOnLesson?: boolean };
 
 /** Every tool of the course in one sheet (phones' "more", the header's tools button). */
 export function CourseMore({ items, title, close, base }: { items: MoreItem[]; title: string; close: string; base: string }) {
   const [open, setOpen] = useState(false);
   const { me, course } = useIctMe();
+  const talk = useCourseTalk();
+  const newsDot = useNewsDot(course?.id, course?.newsAt);
   useEffect(() => {
     const on = () => setOpen(true);
     window.addEventListener(MORE_EVENT, on);
@@ -226,6 +234,8 @@ export function CourseMore({ items, title, close, base }: { items: MoreItem[]; t
     <Overlay open={open} onClose={() => setOpen(false)} side="bottom" title={title} closeLabel={close}>
       <ul className="grid grid-cols-4 gap-1.5 p-3 pb-[max(1rem,env(safe-area-inset-bottom))]">
         {items
+          // The old way has the lesson's Q&A only under the lesson.
+          .filter((i) => !(i.event === "qa" && talk.old))
           .filter((i) => (i.need !== "serial" || me?.serial) && !(i.notOnLesson && onLessonPage) && !(i.onlyOnLesson && !onLessonPage))
           .map((i) => {
             const to = i.href ? resolve(i.href.startsWith("/") ? i.href : `${base}/${i.href}`) : "";
@@ -233,7 +243,10 @@ export function CourseMore({ items, title, close, base }: { items: MoreItem[]; t
             const on = !!i.href && !i.event && (i.exact ? path === page : path === page || path.startsWith(`${page}/`));
             const body = (
               <>
-                <span className={cn("grid size-11 place-items-center rounded-2xl transition", on ? "bg-foreground text-background" : "bg-muted")}>{i.icon}</span>
+                <span className={cn("relative grid size-11 place-items-center rounded-2xl transition", on ? "bg-foreground text-background" : "bg-muted")}>
+                  {i.icon}
+                  {i.event === "news" && newsDot && <NewsDot />}
+                </span>
                 <span className={cn("text-center text-xs leading-tight", on ? "font-bold text-foreground" : "font-semibold")}>{i.label}</span>
               </>
             );
@@ -252,7 +265,7 @@ export function CourseMore({ items, title, close, base }: { items: MoreItem[]; t
                       setOpen(false);
                       if (i.event === "contents") window.dispatchEvent(new Event(CONTENTS_EVENT));
                       if (i.event === "tutor") window.dispatchEvent(new CustomEvent("nd:ict-tutor", { detail: {} }));
-                      if (i.event === "notes") openCourseNotes();
+                      if (i.event === "notes" || i.event === "qa" || i.event === "news") talk.open(i.event);
                       if (i.event === "search" || i.event === "marks" || i.event === "study" || i.event === "settings") openTool(i.event);
                     }}
                   >
@@ -276,13 +289,14 @@ export function MoreButton({ label, className, children }: { label: string; clas
   );
 }
 
-/** On a lesson page (computers): jump to the lesson's Q&A. Phones have it in the lesson's bottom bar. */
+/** Computers: the Q&A popup, on every course page (phones: the lesson's bottom bar and the "more" sheet). */
 export function QaHeaderButton({ label }: { label: string }) {
   const path = usePathname();
   const rest = path.replace(/^\/(bn|en)\/ict\/?/, "").split("/").filter(Boolean);
-  if (!(rest.length === 2 && !TOOL_ROOTS.includes(rest[0]))) return null;
+  const talk = useCourseTalk();
+  if (talk.old && !(rest.length === 2 && !TOOL_ROOTS.includes(rest[0]))) return null;
   return (
-    <button type="button" onClick={() => openLessonQa()} className="inline-flex h-10 items-center gap-1.5 rounded-full bg-muted px-3 text-sm font-semibold max-sm:hidden">
+    <button type="button" onClick={() => talk.open("qa")} className="inline-flex h-10 items-center gap-1.5 rounded-full bg-muted px-3 text-sm font-semibold max-sm:hidden">
       <QaIcon className="size-5" /> {label}
     </button>
   );
@@ -323,9 +337,20 @@ export function HeaderNext({ base, label }: { base: string; label: string }) {
 
 /** The course notes, one tap away in the header (they open in a sheet over the lesson). */
 export function NotesHeaderButton({ label, children }: { label: string; children: ReactNode }) {
+  const talk = useCourseTalk();
   return (
-    <button type="button" onClick={openCourseNotes} aria-label={label} title={label} className="grid size-10 shrink-0 place-items-center rounded-full bg-muted transition hover:bg-muted/70 active:scale-95">
+    <button type="button" onClick={() => talk.open("notes")} aria-label={label} title={label} className="grid size-10 shrink-0 place-items-center rounded-full bg-muted transition hover:bg-muted/70 active:scale-95">
       {children}
     </button>
+  );
+}
+
+/** Computers: the announcements, with a dot while a new one is unread (phones: in the "more" sheet). */
+export function NewsHeaderButton({ label, children }: { label: string; children: ReactNode }) {
+  const { course } = useIctMe();
+  return (
+    <PanelButton kind="news" label={label} courseId={course?.id} newsAt={course?.newsAt} className="grid size-10 shrink-0 place-items-center rounded-full bg-muted transition hover:bg-muted/70 active:scale-95 max-sm:hidden">
+      {children}
+    </PanelButton>
   );
 }

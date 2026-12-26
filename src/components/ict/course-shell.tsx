@@ -1,20 +1,22 @@
 import { ArrowLeft } from "@/components/icons";
-import { BookmarkIcon, CertificateIcon, ChallengeIcon, CodeIcon, HomeIcon, InfoIcon, LabIcon, MoreIcon, NotesIcon, ProgressIcon, ReviewIcon, SearchIcon, SettingsIcon, StudyIcon, TestIcon, TutorIcon } from "@/components/ict/course-icons";
+import { BookmarkIcon, CertificateIcon, ChallengeIcon, CodeIcon, HomeIcon, InfoIcon, LabIcon, MoreIcon, NewsIcon, NotesIcon, ProgressIcon, QaIcon, ReviewIcon, SearchIcon, SettingsIcon, StudyIcon, TestIcon, TutorIcon } from "@/components/ict/course-icons";
 
 import { AppMark } from "@/components/layout/brand";
 import { HeaderAccount } from "@/components/layout/header-account";
 import { NavProgress } from "@/components/layout/nav-progress";
 import { CourseNotesSheet } from "@/components/ict/course-notes-sheet";
 import { CourseBubbles } from "@/components/ict/bubbles";
+import { IctPopups } from "@/components/ict/course-popups";
 import { CourseTools, ToolButton } from "@/components/ict/course-tools";
 import Link from "@/components/ui/link";
 import { CHAPTERS, lessonKey } from "@/lib/ict/content";
 import { ICT_COURSE_SLUG } from "@/lib/ict/course-rows";
 import type { Locale } from "@/lib/i18n/config";
+import { COURSE_PANELS } from "@/lib/i18n/course-panels";
 import { getDict } from "@/lib/i18n/dict";
 import { href } from "@/lib/utils";
 
-import { CourseContents, CourseMore, CourseNav, CourseProgress, CourseTabBar, HeaderNext, MoreButton, NotesHeaderButton, QaHeaderButton, TestsHeaderLink, type MoreItem, type Outline } from "./course-shell-client";
+import { CourseContents, CourseMore, CourseNav, CourseProgress, CourseTabBar, HeaderNext, MoreButton, NewsHeaderButton, NotesHeaderButton, QaHeaderButton, TestsHeaderLink, type MoreItem, type Outline } from "./course-shell-client";
 import { TutorButton } from "./tutor-panel";
 
 /** The chapters and lessons, slim (titles and keys only), for the contents drawer. */
@@ -32,6 +34,7 @@ export async function IctCourseHeader({ locale }: { locale: Locale }) {
   const t = getDict(locale);
   const L = t.ict;
   const S = L.shell;
+  const P = COURSE_PANELS[locale];
   const home = href(locale, "/ict");
   const nav = [
     { href: home, label: S.home, exact: true },
@@ -47,6 +50,8 @@ export async function IctCourseHeader({ locale }: { locale: Locale }) {
     { href: "lab", label: S.labs, icon: <LabIcon className={i} />, onlyOnLesson: true },
     { href: "code", label: S.code, icon: <CodeIcon className={i} />, onlyOnLesson: true },
     { href: "challenges", label: S.challenges, icon: <ChallengeIcon className={i} />, onlyOnLesson: true },
+    { event: "qa", label: S.qa, icon: <QaIcon className={i} />, notOnLesson: true },
+    { event: "news", label: P.news, icon: <NewsIcon className={i} /> },
     { event: "search", label: L.tools.search, icon: <SearchIcon className={i} /> },
     { event: "marks", label: L.tools.marks, icon: <BookmarkIcon className={i} /> },
     { event: "study", label: L.tools.study, icon: <StudyIcon className={i} /> },
@@ -88,7 +93,10 @@ export async function IctCourseHeader({ locale }: { locale: Locale }) {
             <MoreButton label={S.more} className="grid size-10 place-items-center rounded-full hover:bg-muted max-sm:hidden">
               <MoreIcon className="size-[26px]" />
             </MoreButton>
-            <NotesHeaderButton label={S.courseNotes}>
+            <NewsHeaderButton label={P.news}>
+              <NewsIcon className="size-[26px]" />
+            </NewsHeaderButton>
+            <NotesHeaderButton label={P.notes}>
               <NotesIcon className="size-[26px]" />
             </NotesHeaderButton>
             {/* Tests sit beside the bell (computers have them in the course tabs). */}
@@ -105,6 +113,8 @@ export async function IctCourseHeader({ locale }: { locale: Locale }) {
         more={{ label: S.more, icon: <MoreIcon className="size-6" /> }}
       />
       <CourseMore title={S.more} close={S.close} base={home} items={more} />
+      <IctPopups locale={locale} community={t.community} notes={t.notes} bubble={S.bubble} />
+      {/* The old, read-only list: opens only while the popup is switched off in Admin → Settings. */}
       <CourseNotesSheet locale={locale} S={S} allHref={href(locale, "/dashboard/notes?course={courseId}")} />
       <CourseTools locale={locale} T={L.tools} close={S.close} outline={ictOutline()} theme={{ theme: t.ui.theme, light: t.ui.light, dark: t.ui.dark, system: t.ui.system }} sizes={t.ui.readSize} />
       <CourseBubbles labels={{ tutor: L.tutor, notes: S.courseNotes, close: S.close }} />

@@ -13,6 +13,7 @@ export {
   Info as InfoIcon,
   LayoutGrid as MoreIcon,
   MessageCircleQuestion as QaIcon,
+  Megaphone as NewsIcon,
   NotebookPen as NotesIcon,
   Progress as ProgressIcon,
   Star as ReviewIcon,
