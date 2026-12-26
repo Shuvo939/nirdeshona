@@ -1,11 +1,10 @@
 "use client";
 
-import { ChevronLeft, ChevronRight, Eye, EyeOff, HelpCircle, Landmark } from "@/components/icons";
+import { ChevronLeft, ChevronRight, Eye, EyeOff, HelpCircle } from "@/components/icons";
 import { useState, type ReactNode } from "react";
 
 import type { IctLabels } from "@/lib/i18n/ict";
-import type { Answer, Question } from "@/lib/ict/questions";
-import type { BoardQ } from "@/lib/ict/types";
+import type { Question } from "@/lib/ict/questions";
 import { cn } from "@/lib/utils";
 
 import { M } from "./maths-text";
@@ -100,60 +99,6 @@ export function useAutoNext(count: number, setAt: (f: (x: number) => number) => 
   return (right: boolean, i: number) => {
     if (settings.autoNext && right && i < count - 1) window.setTimeout(() => setAt((x) => (x === i ? i + 1 : x)), 1400);
   };
-}
-
-/** Real board questions on this lesson, one at a time, each with the paper it came in. Only the open one is in the page. */
-export function BoardDeck({ items, seed, Q }: { items: BoardQ[]; seed: string; Q: IctLabels["qs"] }) {
-  const [at, setAt] = useState(0);
-  const [answers, setAnswers] = useState<(Answer | null)[]>(() => items.map(() => null));
-  const [res, setRes] = useState<(boolean | null)[]>(() => items.map(() => null));
-  const goOn = useAutoNext(items.length, setAt);
-  const b = items[at];
-  const right = res.filter((r) => r).length;
-  const done = res.filter((r) => r !== null).length;
-  return (
-    <section className="not-prose rounded-3xl bg-card p-3 shadow-soft sm:p-4" aria-label={Q.boardTitle}>
-      <div className="mb-3 flex items-center gap-3 px-1 pt-1">
-        <Landmark className="size-6 shrink-0" />
-        <div className="min-w-0 flex-1">
-          <h3 className="font-bold leading-snug">{Q.boardTitle}</h3>
-          <p className="text-[13px] text-muted-foreground">{done ? Q.boardScore.replace("{d}", bn(done)).replace("{r}", bn(right)) : Q.boardN.replace("{n}", bn(items.length))}</p>
-        </div>
-        <span className="text-sm font-semibold tabular-nums text-muted-foreground">
-          {bn(at + 1)}/{bn(items.length)}
-        </span>
-      </div>
-      <div className="mb-2 flex flex-wrap gap-1.5 px-1">
-        {b.from.map((f) => (
-          <span key={f} className="rounded-full bg-accent-soft px-2.5 py-1 text-xs font-bold text-accent">{f}</span>
-        ))}
-      </div>
-      <QuestionCard
-        key={at}
-        q={{ q: b.q, options: b.options as [string, string, string, string], a: b.a as 0, why: b.why }}
-        n={bn(at + 1)}
-        seed={`${seed}:${at}`}
-        Q={Q}
-        compact
-        initial={answers[at]}
-        onResult={(r, a) => {
-          setAnswers((x) => x.map((v, j) => (j === at ? a : v)));
-          setRes((x) => x.map((v, j) => (j === at ? r : v)));
-          goOn(r, at);
-        }}
-      />
-      {items.length > 1 && (
-        <div className="mt-3 grid grid-cols-2 gap-2">
-          <button type="button" onClick={() => setAt((x) => Math.max(0, x - 1))} disabled={at === 0} className="inline-flex h-11 items-center justify-center gap-1 rounded-full bg-muted px-3.5 text-sm font-semibold disabled:opacity-40">
-            <ChevronLeft className="size-4" /> {Q.prev}
-          </button>
-          <button type="button" onClick={() => setAt((x) => Math.min(items.length - 1, x + 1))} disabled={at === items.length - 1} className="inline-flex h-11 items-center justify-center gap-1 rounded-full bg-muted px-3.5 text-sm font-semibold disabled:opacity-40">
-            {Q.next} <ChevronRight className="size-4" />
-          </button>
-        </div>
-      )}
-    </section>
-  );
 }
 
 const bn = (n: number) => String(n).replace(/\d/g, (d) => "০১২৩৪৫৬৭৮৯"[Number(d)]);

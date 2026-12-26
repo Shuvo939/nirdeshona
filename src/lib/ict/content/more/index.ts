@@ -1,4 +1,7 @@
 import type { Block, Chapter } from "../../types";
+import { BOARD_COUNT } from "../board";
+import { deep1 } from "../deep/ch1";
+import type { ChapterDeep } from "../deep/types";
 
 import { more1 } from "./ch1";
 import { more2 } from "./ch2";
@@ -10,6 +13,9 @@ import type { Practice } from "../practice/make";
 import type { ChapterMore } from "./types";
 
 const MORE: Record<number, ChapterMore> = { 1: more1, 2: more2, 3: more3 };
+
+/** The deeper part after a lesson's own text (content/ict/deep, scripts/ict/deep.mjs). */
+const DEEP: Record<number, ChapterDeep> = { 1: deep1 };
 
 /** Extra practice, added after a lesson's other checks. */
 const PRACTICE: Record<number, Practice> = { 1: practice1, 2: practice2, 3: practice3 };
@@ -28,16 +34,17 @@ export function withMore(c: Chapter): Chapter {
       const x = m[l.slug] ?? {};
       const figs = FIGS[c.n]?.[l.slug] ?? [];
       const practice = PRACTICE[c.n]?.[l.slug] ?? [];
-      if (!m[l.slug] && !figs.length && !practice.length) return l;
+      const deep = DEEP[c.n]?.[l.slug];
+      const board: Block[] = BOARD_COUNT[`ch${c.n}/${l.slug}`] ? [{ t: "board", n: BOARD_COUNT[`ch${c.n}/${l.slug}`] }] : [];
       const [first, ...rest] = l.blocks;
-      return { ...l, blocks: [...(first ? [first] : []), ...(x.lead ?? []), ...figs, ...rest, ...(x.tail ?? [])], checks: [...l.checks, ...(x.checks ?? []), ...practice] };
+      return { ...l, blocks: [...(first ? [first] : []), ...(x.lead ?? []), ...figs, ...rest, ...(x.tail ?? []), ...(deep?.blocks ?? []), ...board], checks: [...l.checks, ...(x.checks ?? []), ...practice], ...(deep?.mistakes.length ? { mistakes: [...(l.mistakes ?? []), ...deep.mistakes] } : {}) };
     }),
   };
 }
 
 /** Lesson slugs the extras name that no chapter has (a typo would silently drop them). */
 export function strayMore(chapters: Chapter[]): string[] {
-  const named = [...Object.entries(MORE).map(([n, m]) => [n, Object.keys(m)] as const), ...Object.entries(FIGS).map(([n, m]) => [n, Object.keys(m)] as const), ...Object.entries(PRACTICE).map(([n, m]) => [n, Object.keys(m)] as const)];
+  const named = [...Object.entries(DEEP).map(([n, m]) => [n, Object.keys(m)] as const), ...Object.keys(BOARD_COUNT).map((k) => [k[2], [k.slice(4)]] as const), ...Object.entries(MORE).map(([n, m]) => [n, Object.keys(m)] as const), ...Object.entries(FIGS).map(([n, m]) => [n, Object.keys(m)] as const), ...Object.entries(PRACTICE).map(([n, m]) => [n, Object.keys(m)] as const)];
   return named.flatMap(([n, slugs]) => slugs.filter((slug) => !chapters.find((c) => c.n === Number(n))?.lessons.some((l) => l.slug === slug)).map((s) => `ch${n}/${s}`));
 }
 
