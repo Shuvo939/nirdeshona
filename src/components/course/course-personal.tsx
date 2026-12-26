@@ -1,12 +1,15 @@
-import { ArrowRight, BookOpen, CircleCheck, Clock, Flame, NotebookPen, RotateCcw, Sparkles, Trophy } from "@/components/icons";
+import { ArrowRight, BookOpen, ChartNoAxesColumn, ChevronRight, CircleCheck, Clock, Flame, House, Layers, MessageCircleQuestion, NotebookPen, RotateCcw, Sparkles, Trophy } from "@/components/icons";
 
+import { PanelButton } from "@/components/course/panels";
 import Link from "@/components/ui/link";
 import { learnerStats, type Curriculum } from "@/lib/courses";
-import { builtinLessonPath } from "@/lib/courses/builtin";
+import { builtinHome, builtinLessonPath } from "@/lib/courses/builtin";
 import type { courses, enrollments } from "@/lib/db/schema";
 import { formatNumber, type Locale } from "@/lib/i18n/config";
 import type { Dict } from "@/lib/i18n/dict";
 import { cn, href } from "@/lib/utils";
+
+const QUICK = "flex min-h-12 w-full items-center justify-center gap-2 rounded-2xl border border-border px-3 text-sm font-semibold transition hover:bg-muted active:scale-[0.98]";
 
 type Course = typeof courses.$inferSelect;
 type Enrollment = typeof enrollments.$inferSelect;
@@ -52,7 +55,7 @@ export async function CoursePersonal({
   if (!enrollment) {
     const preview = lessons.filter((l) => l.preview).slice(0, 4);
     return (
-      <section className="mx-auto max-w-6xl px-4 pt-6">
+      <section>
         <div className="rounded-3xl border border-border bg-card p-5 shadow-soft sm:p-6">
           <p className="flex items-center gap-2 text-lg font-bold">
             <Sparkles className="size-5 text-accent" /> {M.welcomeNew.replace("{name}", first)}
@@ -100,11 +103,15 @@ export async function CoursePersonal({
     ict ? { icon: Flame, value: n(ict.streak), label: M.streak } : { icon: Trophy, value: `${n(passed)}/${n(quiz.length)}`, label: M.quizzesPassed },
     { icon: NotebookPen, value: n(s.notes), label: M.notes },
   ];
+  // HSC ICT: the chapter of the last lesson (chapter 1 before any), and the course's own home.
+  const at = Number(last?.builtinKey?.match(/^ch([1-6])\//)?.[1] ?? 1);
+  const chapterNow = ict ? ict.chapters.find((ch) => ch.n === at) : null;
+  const startHome = builtinHome(course.builtin);
   const r = 26;
   const c = 2 * Math.PI * r;
 
   return (
-    <section className="mx-auto max-w-6xl px-4 pt-6">
+    <section>
       <div className="flex flex-col gap-5 rounded-3xl border border-border bg-card p-5 shadow-soft sm:p-6">
         {/* Greeting with the course ring. */}
         <div className="flex items-center gap-4">
@@ -135,6 +142,39 @@ export async function CoursePersonal({
             <ArrowRight className="size-5 shrink-0 transition group-hover:translate-x-0.5" />
           </Link>
         )}
+
+        {/* One tap to the rest of the course: the chapter being read, its home, questions, notes. */}
+        <ul className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+          {chapterNow && (
+            <li className="sm:col-span-2">
+              <Link href={href(locale, `/ict/${chapterNow.slug}`)} className={QUICK}>
+                <Layers className="size-5 shrink-0" /> <span className="truncate">{M.chapterN.replace("{n}", n(chapterNow.n))}</span>
+              </Link>
+            </li>
+          )}
+          {startHome && (
+            <li className="sm:col-span-2">
+              <Link href={href(locale, startHome)} className={QUICK}>
+                <House className="size-5 shrink-0" /> <span className="truncate">{M.home}</span>
+              </Link>
+            </li>
+          )}
+          <li>
+            <PanelButton kind="qa" label={M.qa} className={QUICK}>
+              <MessageCircleQuestion className="size-5 shrink-0" /> <span className="truncate">{M.qa}</span>
+            </PanelButton>
+          </li>
+          <li>
+            <PanelButton kind="notes" label={M.notes} className={QUICK}>
+              <NotebookPen className="size-5 shrink-0" /> <span className="truncate">{M.notes}</span>
+            </PanelButton>
+          </li>
+          <li className="col-span-2">
+            <Link href={href(locale, `/courses/${course.slug}/progress`)} className={QUICK}>
+              <ChartNoAxesColumn className="size-5 shrink-0" /> <span className="truncate">{t.courses.myProgress}</span>
+            </Link>
+          </li>
+        </ul>
 
         {/* Numbers. */}
         <ul className="grid grid-cols-2 gap-2 sm:grid-cols-4">
@@ -196,18 +236,20 @@ export async function CoursePersonal({
         {ict && (
           <div>
             <p className="mb-2 text-xs font-bold uppercase tracking-wide text-muted-foreground">{M.chapters}</p>
-            <ul className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+            <ul className="grid gap-2 sm:grid-cols-2">
               {ict.chapters.map((ch) => {
                 const p = ch.lessons ? Math.round((ch.done / ch.lessons) * 100) : 0;
                 return (
-                  <li key={ch.n} className="rounded-2xl bg-muted/60 p-3">
-                    <p className="flex items-baseline justify-between gap-2 text-sm">
-                      <span className="min-w-0 truncate font-semibold">
+                  <li key={ch.n}>
+                   <Link href={href(locale, `/ict/${ch.slug}`)} className="block h-full rounded-2xl bg-muted/60 p-3 transition hover:bg-muted active:scale-[0.99]">
+                    <p className="flex items-center justify-between gap-2 text-sm">
+                      <span className="min-w-0 flex-1 truncate font-semibold">
                         {n(ch.n)}. {ch.title}
                       </span>
                       <span className="shrink-0 text-xs tabular-nums text-muted-foreground">
                         {n(ch.done)}/{n(ch.lessons)}
                       </span>
+                      <ChevronRight className="size-4 shrink-0 text-muted-foreground" />
                     </p>
                     <span className="mt-2 block h-1.5 overflow-hidden rounded-full bg-background">
                       <span className={cn("block h-full rounded-full", p === 100 ? "bg-success" : "bg-foreground")} style={{ width: `${p}%` }} />
@@ -217,6 +259,7 @@ export async function CoursePersonal({
                         {n(ch.accuracy)}% {M.accuracy}
                       </p>
                     )}
+                   </Link>
                   </li>
                 );
               })}

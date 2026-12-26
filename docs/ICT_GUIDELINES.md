@@ -134,6 +134,10 @@ Shuvo's own words are quoted in Bengali where the wording matters.
 - No × button on a bubble. To close one, drag it onto the close spot that appears at the bottom centre,
   just above the bottom bar, like chat heads.
 
+### Moving through the course
+- The course never dead-ends: after a chapter's last lesson comes its যাচাই, then the next chapter. Contents and the course page link every chapter's page and check.
+- The course page is tabs, not one long page.
+
 ### Q&A, notes and announcements
 - Q&A and notes are popups with two tabs: this lesson, whole course. The notes popup can create a note. Q&A has no bubble.
 - Announcements have their own popup, with a dot on the icon until they are read.

@@ -116,6 +116,13 @@ the web lab switches Code ↔ Preview; wide SVG labs scroll sideways; the tutor 
 Admin: **Admin → Overview → HSC ICT** shows students, lessons finished, accuracy per lesson,
 30-day activity (lab uses, code runs, AI tutor), challenge passes and the linked bank chapters.
 
+### The course as one line, and the course page
+- Order: a chapter's lessons → its check (`/ict/<chapter>/test`) → the next chapter's first lesson; after chapter 6 the model tests. `LessonBar` follows it.
+- The check takes up to 30 questions, some from every lesson (`lib/ict/chapter-check.ts`), and is saved in `ict_progress` as `ch<N>/test`. It is not a lesson:
+  it never counts in lessons done or the certificate. "Continue" offers it once, when a chapter is finished and the next one hasn't been started.
+- The contents popup lists each chapter's page, lessons and check; the chapter being read starts open.
+- The course page (`/courses/<slug>`) is tabs (`components/ict/segments.tsx`): my learning (enrolled), content, announcements, reviews, about. `#reviews`, `#news`, `#content` open one.
+
 ### Q&A, notes and announcements (every course, not only ICT)
 - One popup each (`components/course/panels.tsx`, opened with `openPanel("qa" | "notes" | "news", scope?)`). Q&A and notes have two tabs:
   this lesson and the whole course. `<HereLesson>` on a lesson page tells the popup which lesson is open; without one it shows the whole course.

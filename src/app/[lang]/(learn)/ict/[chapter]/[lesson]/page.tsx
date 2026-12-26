@@ -10,6 +10,7 @@ import { LessonBar } from "@/components/ict/lesson-bar";
 import { LessonTalk } from "@/components/ict/course-popups";
 import { LessonBody } from "@/components/ict/lesson-body";
 import { ProGate } from "@/components/ict/pro-gate";
+import { CHECK_SLUG } from "@/lib/ict/chapter-check";
 import { ictCourse, ictLessonOpen } from "@/lib/ict/course";
 import Link from "@/components/ui/link";
 import { Crumbs } from "@/components/ui/page-hero";
@@ -129,7 +130,7 @@ export default async function LessonPage({ params }: PageProps<"/[lang]/ict/[cha
         <LessonBar
           lesson={key}
           prev={prev ? `${base}/${c.slug}/${prev.slug}` : `${base}/${c.slug}`}
-          next={next ? `${base}/${c.slug}/${next.slug}` : `${base}/${c.slug}#assessment`}
+          next={next ? `${base}/${c.slug}/${next.slug}` : `${base}/${c.slug}/${CHECK_SLUG}`}
           labels={{ prev: prev ? L.prev : L.backToChapter, next: next ? L.next : L.assess, prevShort: prev ? L.prevShort : L.chapterShort, nextShort: next ? L.nextShort : L.assessShort, tutor: L.tutor, contents: L.shell.contents, more: L.shell.more, qa: L.shell.qa }}
         />
       </article>

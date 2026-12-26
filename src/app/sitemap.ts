@@ -28,7 +28,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${base}/${l}/docs`, changeFrequency: "weekly" as const },
     ...["/courses", "/tutors", "/help"].map((p) => ({ url: `${base}/${l}${p}`, changeFrequency: "weekly" as const })),
     { url: `${base}/${l}/ict`, changeFrequency: "weekly" as const },
-    ...CHAPTERS.flatMap((c) => [{ url: `${base}/${l}/ict/${c.slug}` }, ...c.lessons.map((x) => ({ url: `${base}/${l}/ict/${c.slug}/${x.slug}`, changeFrequency: "monthly" as const }))]),
+    ...CHAPTERS.flatMap((c) => [{ url: `${base}/${l}/ict/${c.slug}` }, { url: `${base}/${l}/ict/${c.slug}/test` }, ...c.lessons.map((x) => ({ url: `${base}/${l}/ict/${c.slug}/${x.slug}`, changeFrequency: "monthly" as const }))]),
     { url: `${base}/${l}/ict/lab` },
     ...LAB_LIST.map((x) => ({ url: `${base}/${l}/ict/lab/${x.id}` })),
     { url: `${base}/${l}/ict/code` },

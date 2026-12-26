@@ -3,6 +3,7 @@
 import { CheckCircle2, Circle, LogIn, RotateCcw } from "@/components/icons";
 import { useEffect, useState } from "react";
 
+import { useAccount } from "@/components/account/account-provider";
 import Link from "@/components/ui/link";
 import { formatNumber, type Locale } from "@/lib/i18n/config";
 import type { IctLabels } from "@/lib/i18n/ict";
@@ -38,6 +39,7 @@ function writeLocal(lesson: string, v: Saved | null) {
 export function KnowledgeCheck({ checks, lesson, L, locale }: { checks: Question[]; lesson?: string; L: IctLabels; locale: string }) {
   const num = (n: number) => formatNumber(n, locale as Locale);
   const { me, record, loading } = useIctMe();
+  const { status, user } = useAccount();
   const Q = L.qs;
   const server = lesson ? me?.lessons[lesson] : undefined;
   const [answers, setAnswers] = useState<(Answer | null)[]>(() => checks.map(() => null));
@@ -207,7 +209,7 @@ export function KnowledgeCheck({ checks, lesson, L, locale }: { checks: Question
           </button>
         </div>
       )}
-      {!me && lesson && (
+      {status === "ready" && !user && lesson && (
         <Link href={`/${locale}/login?next=${encodeURIComponent(`/${locale}/ict`)}`} className="mt-1 inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold underline">
           <LogIn className="size-4" /> {L.loginToSave}
         </Link>

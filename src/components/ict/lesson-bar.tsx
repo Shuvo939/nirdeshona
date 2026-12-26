@@ -13,15 +13,16 @@ import { askTutor } from "./tutor-panel";
 
 /**
  * Previous / next for a lesson: plain buttons under the lesson on computers; on phones a bar fixed
- * at the bottom (previous · contents · tutor · next), always at hand while reading.
+ * at the bottom (previous · contents · tutor · next), always at hand while reading. The course is one line:
+ * a chapter's lessons, its check, then the next chapter's lessons.
  */
-export function LessonBar({ lesson, prev, next, labels }: { lesson: string; prev: string; next: string; labels: { prev: string; next: string; prevShort: string; nextShort: string; tutor: string; contents: string; more: string; qa: string } }) {
+export function LessonBar({ lesson, prev, next, labels }: { /** None on a chapter's check. */ lesson?: string; prev: string; next: string; labels: { prev: string; next: string; prevShort: string; nextShort: string; tutor: string; contents: string; more: string; qa: string } }) {
   const { me } = useIctMe();
   const enrolled = !!me?.enrolled;
   const talk = useCourseTalk();
   // The course page's "continue" opens the last lesson the learner looked at.
   useEffect(() => {
-    if (!enrolled) return;
+    if (!enrolled || !lesson) return;
     void fetch("/api/ict/progress", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ seen: lesson }) }).catch(() => {});
   }, [enrolled, lesson]);
   // The middle three look like the course's tab bar: icon over its name, and a soft pill while pressed.
@@ -45,12 +46,15 @@ export function LessonBar({ lesson, prev, next, labels }: { lesson: string; prev
           <Link href={prev} title={labels.prev} aria-label={labels.prev} className="grid h-10 min-w-14 shrink-0 place-items-center px-2 text-[13px] font-semibold rounded-2xl bg-go text-white transition active:scale-95">
             {labels.prevShort}
           </Link>
-          <button type="button" onClick={() => talk.open("qa")} aria-label={labels.qa} title={labels.qa} className={cell}>
-            <span className={pill}>
-              <QaIcon className="size-6" />
-              <span className="max-w-full truncate px-1">{labels.qa}</span>
-            </span>
-          </button>
+          {/* The old way has Q&A only under a lesson. */}
+          {!(talk.old && !lesson) && (
+            <button type="button" onClick={() => talk.open("qa")} aria-label={labels.qa} title={labels.qa} className={cell}>
+              <span className={pill}>
+                <QaIcon className="size-6" />
+                <span className="max-w-full truncate px-1">{labels.qa}</span>
+              </span>
+            </button>
+          )}
           <button type="button" onClick={() => askTutor({ lesson })} aria-label={labels.tutor} title={labels.tutor} className={cell}>
             <span className={pill}>
               <TutorIcon className="size-6" />
