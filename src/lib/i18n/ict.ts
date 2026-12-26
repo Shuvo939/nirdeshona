@@ -55,7 +55,7 @@ export const ictBn = {
   practiceBtn: "এই অধ্যায়ে MCQ কুইজ",
   boardBtn: "বোর্ড প্রশ্ন অনুশীলন",
   modelTests: "সব পরীক্ষা ও মডেল টেস্ট",
-  tutor: "দিশা AI",
+  tutor: "AI শিক্ষক",
   tutorText: "ধারণা, কোড বা ভুল — যেখানে আটকে যাও, জিজ্ঞেস করো। উত্তর না দিয়ে শেখায়।",
   objectives: "এই অধ্যায় শেষে তুমি পারবে",
   lessonObjectives: "এই পাঠে শিখবে",
@@ -592,7 +592,7 @@ export const ictEn: typeof ictBn = {
   practiceBtn: "MCQ quiz on this chapter",
   boardBtn: "Practise board questions",
   modelTests: "All tests and model tests",
-  tutor: "Disha AI",
+  tutor: "AI tutor",
   tutorPanel: {
     title: "Disha",
     brand: "Nirdeshona AI tutor",
