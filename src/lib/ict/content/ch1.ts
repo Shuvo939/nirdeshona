@@ -1,4 +1,5 @@
 import type { Chapter } from "../types";
+import { boardCq1 } from "./bank/board-cq/ch1";
 import { cq1, short1 } from "./bank/ch1";
 import { globalVillage, ictConcept } from "./ch1/a-world";
 import { gvBusiness, gvCommunication, gvCulture, gvEducation, gvEmployment, gvEntertainment, gvNews, gvOffice, gvResearch, gvResidence, gvTreatment, iot } from "./ch1/b-gv";
@@ -53,6 +54,6 @@ export const ch1: Chapter = {
     ictSociety,
     ictEconomy,
   ],
-  cq: cq1,
+  cq: [...boardCq1, ...cq1],
   short: short1,
 };

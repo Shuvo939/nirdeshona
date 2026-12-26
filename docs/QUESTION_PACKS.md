@@ -41,6 +41,7 @@ Check files without a database: `npx tsx scripts/content/check-packs.ts [file.js
 | Field | Meaning |
 |---|---|
 | `slug` | lower-case letters, digits, hyphens; unique. Also the exam's address: `/exams/<slug>`. |
+| `exam.draw` | optional: each attempt gets this many of the pack's questions at random (a creative paper: 5 of 8). Pass marks follow the drawn marks. |
 | `version` | 1 (default) … 999. A higher version replaces the earlier one (see above). |
 | `language` | `bn` or `en` — Bangla packs label passage parts ক, খ, গ…; English a, b, c… |
 | `level`, `subject` | slugs that already exist in **Admin → Syllabus** (e.g. `hsc` / `english`, `ict`). The import stops if either is missing. |

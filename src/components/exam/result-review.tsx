@@ -36,6 +36,8 @@ export type ReviewItem = {
   lang?: string;
   textAnswer: string | null;
   correctText: string | null;
+  /** A written question's model answer, already rendered. */
+  model?: ReactNode;
   feedback: string | null;
   explanation: string | null;
   /** Verified past-paper source, e.g. "SSC · Dhaka · 2023". */
@@ -179,7 +181,7 @@ export function ResultReview({ items, locale, t, loginHref }: { items: ReviewIte
               )}
 
               {q.textAnswer !== null && (
-                <div className="mt-4 grid gap-2 sm:grid-cols-2">
+                <div className={cn("mt-4 grid gap-2", !q.model && "sm:grid-cols-2")}>
                   <div className={cn("rounded-2xl p-4 text-sm", q.outcome === "correct" ? "bg-success-soft" : q.outcome === "skipped" ? "bg-muted" : "bg-danger-soft")}>
                     <p className="mb-1 text-xs font-semibold text-muted-foreground">{t.yourAnswerWas}</p>
                     <p className="whitespace-pre-wrap">{q.textAnswer || t.unanswered}</p>
@@ -194,6 +196,12 @@ export function ResultReview({ items, locale, t, loginHref }: { items: ReviewIte
               )}
               {q.textAnswer === null && q.options.length === 0 && !q.matching && q.outcome === "skipped" && (
                 <p className="mt-4 rounded-2xl bg-muted p-4 text-sm text-muted-foreground">{t.unanswered}</p>
+              )}
+              {q.model && (
+                <details className="group mt-3 rounded-2xl bg-success-soft p-4 text-sm" open={q.outcome !== "skipped"}>
+                  <summary className="cursor-pointer font-semibold text-success">{t.modelAnswer}</summary>
+                  <div className="mt-2">{q.model}</div>
+                </details>
               )}
               {q.needsReview && <p className="mt-3 text-sm text-warning">{t.pendingReview}</p>}
               {q.feedback && (

@@ -96,6 +96,8 @@ export const Pack = z.object({
       negative: z.number().min(0).max(10).optional(),
       shuffle: z.boolean().optional(),
       guest: z.boolean().optional(),
+      /** Each attempt gets this many of the pack's questions, at random (e.g. any 5 of a paper's 8). */
+      draw: z.number().int().min(1).max(300).optional(),
     })
     .optional(),
   questions: z.array(PackQuestion).min(1).max(PACK_MAX_QUESTIONS),

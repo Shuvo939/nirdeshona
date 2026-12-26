@@ -52,7 +52,7 @@ export type IctPaper = { id: string; slug: string; title: string; minutes: numbe
 export function ictPapers(): Promise<IctPaper[]> {
   return memo("ict:papers", 10 * 60_000, async () => {
     const rows = await db
-      .select({ id: exams.id, slug: exams.slug, title: exams.title, minutes: exams.durationMinutes, questions: sql<number>`count(${examQuestions.questionId})::int` })
+      .select({ id: exams.id, slug: exams.slug, title: exams.title, minutes: exams.durationMinutes, questions: sql<number>`least(count(${examQuestions.questionId}), ${exams.drawCount})::int` })
       .from(exams)
       .innerJoin(subjects, eq(subjects.id, exams.subjectId))
       .innerJoin(levels, eq(levels.id, subjects.levelId))

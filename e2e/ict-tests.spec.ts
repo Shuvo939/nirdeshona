@@ -10,7 +10,7 @@ const inside = /\/bn\/ict\/tests\/[0-9a-f-]{36}$/;
 test("a board paper is taken inside the course", async ({ page }) => {
   await page.goto("/bn/ict/tests");
   await page.screenshot({ path: "e2e/shots/ict-tests-1280.png", fullPage: true });
-  await page.locator("article", { hasText: "ঢাকা বোর্ড ২০১৯" }).getByRole("button", { name: "শুরু" }).click();
+  await page.locator("article", { hasText: "ঢাকা বোর্ড ২০১৯ (MCQ)" }).getByRole("button", { name: "শুরু" }).click();
   await page.waitForURL(inside);
   await expect(page.getByRole("radio").first()).toBeAttached();
   // No keys or explanations before submission.
@@ -41,4 +41,26 @@ test("a chapter's board test starts inside the course", async ({ page }) => {
   await page.getByRole("button", { name: /বোর্ড প্রশ্ন/ }).first().click();
   await page.waitForURL(inside);
   await expect(page.getByRole("radio").first()).toBeAttached();
+});
+
+test("a creative board paper is taken inside the course and shows model answers", async ({ page }) => {
+  await page.goto("/bn/ict/tests");
+  await page.locator("article", { hasText: "ঢাকা বোর্ড ২০১৯ (সৃজনশীল)" }).getByRole("button", { name: "শুরু" }).click();
+  await page.waitForURL(inside);
+  await expect(page.getByRole("textbox").first()).toBeVisible();
+  // Model answers stay on the server until the paper is handed in.
+  expect(await page.content()).not.toMatch(/নিয়ন্ত্রণ, পরিচালনা ও প্রয়োগ নিয়ে|স্ট্যান্ডার্ড IEEE 802\.15|ভিত্তি 2।|আনকোডেড ডেটাকে|File Transfer Protocol|মেমোরির যে স্থানের|Fourth Generation|ফিল্ডগুলোর সমষ্টিকে/);
+  for (const width of [360, 1280]) {
+    await page.setViewportSize({ width, height: 800 });
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(1);
+    await page.screenshot({ path: `e2e/shots/ict-cq-run-${width}.png`, fullPage: true });
+  }
+  await page.request.post(`/api/attempts/${page.url().split("/").pop()}/submit`, { headers: { origin: new URL(page.url()).origin } });
+  await page.reload();
+  const model = page.locator("summary", { hasText: "আদর্শ উত্তর" });
+  await expect(model).toHaveCount(20);
+  for (let i = 0; i < 4; i++) await model.nth(i).click();
+  await page.setViewportSize({ width: 360, height: 800 });
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(1);
+  await page.screenshot({ path: "e2e/shots/ict-cq-result-360.png", fullPage: true });
 });
