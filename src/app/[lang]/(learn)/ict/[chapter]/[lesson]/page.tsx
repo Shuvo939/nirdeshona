@@ -5,7 +5,7 @@ import { notFound, permanentRedirect } from "next/navigation";
 import { ReadingSize } from "@/components/content/reading-size";
 import { Blocks } from "@/components/ict/blocks";
 import { CourseAd } from "@/components/ict/course-ad";
-import { BookmarkButton, BookmarkTags, RevisionBar } from "@/components/ict/course-tools";
+import { BookmarkButton, RevisionBar } from "@/components/ict/course-tools";
 import { LessonBar } from "@/components/ict/lesson-bar";
 import { LessonTalk } from "@/components/ict/course-popups";
 import { LessonBody } from "@/components/ict/lesson-body";
@@ -67,17 +67,16 @@ export default async function LessonPage({ params }: PageProps<"/[lang]/ict/[cha
           </p>
           <h1 className="mt-2 font-display text-[1.75rem] font-bold leading-tight tracking-tight sm:text-4xl">{l.title}</h1>
           <p className="mt-1 text-[15px] text-muted-foreground">{l.en}</p>
-          <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-muted-foreground">
+          <div className="relative mt-3 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-muted-foreground">
             <span className="inline-flex items-center gap-1.5">
               <Clock className="size-4" /> {L.minutesN.replace("{n}", formatNumber(l.minutes, lang))}
             </span>
             <span>{L.level[l.level]}</span>
             <span className="ml-auto flex items-center gap-1">
               <ReadingSize labels={t.ui.readSize} />
-              <BookmarkButton lesson={key} T={L.tools} />
+              <BookmarkButton lesson={key} T={L.tools} locale={lang} />
             </span>
           </div>
-          <BookmarkTags lesson={key} T={L.tools} />
         </header>
         <RevisionBar T={L.tools} />
 
@@ -131,7 +130,7 @@ export default async function LessonPage({ params }: PageProps<"/[lang]/ict/[cha
           lesson={key}
           prev={prev ? `${base}/${c.slug}/${prev.slug}` : `${base}/${c.slug}`}
           next={next ? `${base}/${c.slug}/${next.slug}` : `${base}/${c.slug}/${CHECK_SLUG}`}
-          labels={{ prev: prev ? L.prev : L.backToChapter, next: next ? L.next : L.assess, prevShort: prev ? L.prevShort : L.chapterShort, nextShort: next ? L.nextShort : L.assessShort, tutor: L.tutor, contents: L.shell.contents, more: L.shell.more, qa: L.shell.qa }}
+          labels={{ prev: prev ? L.prev : L.backToChapter, next: next ? L.next : L.assess, prevShort: prev ? L.prevShort : L.chapterShort, nextShort: next ? L.nextShort : L.assessShort, tutor: L.tutor, contents: L.shell.contents, more: L.shell.more, qa: L.shell.qa, search: L.tools.search }}
         />
       </article>
     </div>

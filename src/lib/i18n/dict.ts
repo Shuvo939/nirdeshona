@@ -3313,7 +3313,7 @@ const bn = {
     wishlistSaved: "সংরক্ষিত",
     wishlist: "সংরক্ষিত কোর্স",
     myProgress: "আমার অগ্রগতি",
-    tabs: { label: "কোর্সের অংশ", mine: "আমার পড়া", about: "পরিচিতি", content: "বিষয়বস্তু", news: "ঘোষণা", reviews: "রিভিউ" },
+    tabs: { label: "কোর্সের অংশ", mine: "আমার পড়া", about: "পরিচিতি", content: "বিষয়বস্তু", features: "ফিচার", news: "ঘোষণা", reviews: "রিভিউ" },
     chapterPage: "অধ্যায়ের পাতা",
     chapterCheck: "অধ্যায় যাচাই",
     me: {
@@ -3499,6 +3499,7 @@ const bn = {
     replyFrom: "কোর্স টিমের উত্তর",
     saveReply: "উত্তর প্রকাশ",
     removeReply: "উত্তর সরান",
+    removeReplyTitle: "উত্তরটি মুছবেন?",
     hide: "লুকান",
     show: "দেখান",
     hidden: "লুকানো",
@@ -7027,7 +7028,7 @@ const en: Dict = {
     wishlistSaved: "Saved",
     wishlist: "Saved courses",
     myProgress: "My progress",
-    tabs: { label: "Parts of the course", mine: "My learning", about: "About", content: "Content", news: "News", reviews: "Reviews" },
+    tabs: { label: "Parts of the course", mine: "My learning", about: "About", content: "Content", features: "Features", news: "News", reviews: "Reviews" },
     chapterPage: "Chapter page",
     chapterCheck: "Chapter check",
     me: {
@@ -7213,6 +7214,7 @@ const en: Dict = {
     replyFrom: "Reply from the course team",
     saveReply: "Publish reply",
     removeReply: "Remove reply",
+    removeReplyTitle: "Delete the reply?",
     hide: "Hide",
     show: "Show",
     hidden: "Hidden",

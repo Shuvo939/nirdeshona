@@ -3,6 +3,7 @@ import { CqDeck, ShortQa } from "@/components/ict/question-bank";
 import { ArrowLeft, ArrowRight, CircleCheck, FlaskConical, Target } from "@/components/icons";
 import { notFound } from "next/navigation";
 
+import { LessonBar } from "@/components/ict/lesson-bar";
 import { LessonTick } from "@/components/ict/lesson-client";
 import { AppList, AppRow, GroupTitle, RowIcon } from "@/components/ict/app-list";
 import { ChapterGo } from "@/components/ict/home-client";
@@ -38,6 +39,8 @@ export default async function ChapterPage({ params }: PageProps<"/[lang]/ict/[ch
   const base = href(lang, "/ict");
   const lessons = c.lessons.map((l) => ({ key: lessonKey(c, l), href: `${base}/${c.slug}/${l.slug}`, title: l.title }));
   const minutes = L.minutesN.replace("{n}", formatNumber(c.lessons.reduce((s, l) => s + l.minutes, 0), lang));
+  // The course is one line: the previous chapter's check, this page, its first lesson.
+  const before = CHAPTERS.find((x) => x.n === c.n - 1);
   return (
     <>
       <PageHero
@@ -141,6 +144,12 @@ export default async function ChapterPage({ params }: PageProps<"/[lang]/ict/[ch
             ) : null,
           )}
         </nav>
+        <LessonBar
+          phoneOnly
+          prev={before ? `${base}/${before.slug}/${CHECK_SLUG}` : base}
+          next={lessons[0].href}
+          labels={{ prev: before ? L.chapterCheck.title.replace("{n}", formatNumber(before.n, lang)) : L.shell.home, next: lessons[0].title, prevShort: before ? L.prevShort : L.shell.homeShort, nextShort: L.nextShort, tutor: L.tutor, contents: L.shell.contents, more: L.shell.more, qa: L.shell.qa, search: L.tools.search }}
+        />
       </div>
     </>
   );

@@ -91,6 +91,10 @@ practice types, figures that fit a 360 px phone, and the board-question system (
 paper_ref`; only questions ticked as checked against the paper count as board questions).
 Site search covers every lesson, lab and challenge (`lib/ict/find-index.ts`), in any word order and with Bangla endings.
 
+Later the same day: all six chapters deepened; Q&A and notes in one popup (this lesson, whole course) and announcements; every chapter ends
+with its check (`/ict/<chapter>/test`) and leads to the next; the course page is tabs; search in the bars, bookmark card with select and
+delete, feature tour and "features" tab. How each works: `docs/ICT.md`.
+
 ### Next, in order
 1. **Real board questions**: import them by CSV (Admin → Questions → Import) after checking each against the paper. A chapter shows
    its board button from 3 checked questions on. The bank has none yet.

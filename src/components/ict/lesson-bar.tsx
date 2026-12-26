@@ -1,12 +1,13 @@
 "use client";
 
-import { MoreIcon, QaIcon, TutorIcon } from "@/components/ict/course-icons";
+import { MoreIcon, QaIcon, SearchIcon, TutorIcon } from "@/components/ict/course-icons";
 
 import { useEffect } from "react";
 
 import Link from "@/components/ui/link";
 
 import { MORE_EVENT } from "./course-shell-client";
+import { openTool } from "./course-tools";
 import { useIctMe } from "./me";
 import { useCourseTalk } from "./talk";
 import { askTutor } from "./tutor-panel";
@@ -16,7 +17,7 @@ import { askTutor } from "./tutor-panel";
  * at the bottom (previous · contents · tutor · next), always at hand while reading. The course is one line:
  * a chapter's lessons, its check, then the next chapter's lessons.
  */
-export function LessonBar({ lesson, prev, next, labels }: { /** None on a chapter's check. */ lesson?: string; prev: string; next: string; labels: { prev: string; next: string; prevShort: string; nextShort: string; tutor: string; contents: string; more: string; qa: string } }) {
+export function LessonBar({ lesson, prev, next, labels, phoneOnly }: { /** None on a chapter's page and check. */ lesson?: string; /** Only the phones' bar, no buttons on computers. */ phoneOnly?: boolean; prev: string; next: string; labels: { prev: string; next: string; prevShort: string; nextShort: string; tutor: string; contents: string; more: string; qa: string; search: string } }) {
   const { me } = useIctMe();
   const enrolled = !!me?.enrolled;
   const talk = useCourseTalk();
@@ -30,14 +31,14 @@ export function LessonBar({ lesson, prev, next, labels }: { /** None on a chapte
   const pill = "flex w-full max-w-[4.75rem] flex-col items-center gap-0.5 rounded-2xl py-1 text-[11px] font-semibold text-muted-foreground transition group-active:scale-95 group-active:bg-muted group-active:font-bold group-active:text-foreground";
   return (
     <>
-      <nav className="hidden items-center justify-between gap-2 sm:flex" aria-label={`${labels.prev} / ${labels.next}`}>
+      {!phoneOnly && <nav className="hidden items-center justify-between gap-2 sm:flex" aria-label={`${labels.prev} / ${labels.next}`}>
         <Link href={prev} title={labels.prev} aria-label={labels.prev} className="grid h-10 min-w-14 place-items-center px-4 text-sm font-semibold rounded-2xl bg-go text-white transition hover:opacity-90 active:scale-95">
           {labels.prevShort}
         </Link>
         <Link href={next} title={labels.next} aria-label={labels.next} className="grid h-10 min-w-14 place-items-center px-4 text-sm font-semibold rounded-2xl bg-go text-white transition hover:opacity-90 active:scale-95">
           {labels.nextShort}
         </Link>
-      </nav>
+      </nav>}
       <nav
         data-bottom-bar className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-background/95 px-1.5 pb-[max(0.5rem,env(safe-area-inset-bottom))] pt-2 backdrop-blur-md sm:hidden print:hidden"
         aria-label={`${labels.prev} / ${labels.next}`}
@@ -59,6 +60,12 @@ export function LessonBar({ lesson, prev, next, labels }: { /** None on a chapte
             <span className={pill}>
               <TutorIcon className="size-6" />
               <span className="max-w-full truncate px-1">{labels.tutor}</span>
+            </span>
+          </button>
+          <button type="button" onClick={() => openTool("search")} aria-label={labels.search} title={labels.search} className={cell}>
+            <span className={pill}>
+              <SearchIcon className="size-6" />
+              <span className="max-w-full truncate px-0.5">{labels.search}</span>
             </span>
           </button>
           <button type="button" onClick={() => window.dispatchEvent(new Event(MORE_EVENT))} aria-label={labels.more} title={labels.more} className={cell}>

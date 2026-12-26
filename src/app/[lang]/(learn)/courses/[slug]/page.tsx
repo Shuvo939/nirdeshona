@@ -14,6 +14,7 @@ import { NewsList } from "@/components/course/panel-news";
 import { NewsTabDot } from "@/components/course/panels";
 import { CourseReviews } from "@/components/course/reviews";
 import { CoursePersonal } from "@/components/course/course-personal";
+import { FeatureGuide } from "@/components/ict/features";
 import { Segments } from "@/components/ict/segments";
 import { CourseTopBar } from "@/components/course/course-top-bar";
 import { HeaderAccount } from "@/components/layout/header-account";
@@ -31,6 +32,7 @@ import { lessonPathOf } from "@/lib/ict/lesson-path";
 import { completedLessonIds, courseNumbers, getCourse, getCurriculum, getEnrollment, instructorStats, isWishlisted, listReviews } from "@/lib/courses";
 import { formatNumber, isLocale, type Locale } from "@/lib/i18n/config";
 import { getDict } from "@/lib/i18n/dict";
+import { ICT_FEATURES } from "@/lib/i18n/ict-features";
 import { profileHref } from "@/lib/profile/link";
 import { cn, href } from "@/lib/utils";
 
@@ -218,7 +220,13 @@ export default async function CoursePage({ params }: PageProps<"/[lang]/courses/
 
         {course.builtin && (
           <section>
-            <h2 className="mb-3 text-2xl text-brand-deep">{t.courses.insideTitle}</h2>
+            <div className="mb-3 flex flex-wrap items-end justify-between gap-x-4 gap-y-1">
+              <h2 className="text-2xl text-brand-deep">{t.courses.insideTitle}</h2>
+              {/* A plain link: the tabs listen for the address's # changing. */}
+              <a href="#features" className="inline-flex min-h-10 items-center text-sm font-semibold underline underline-offset-4">
+                {ICT_FEATURES[locale].all}
+              </a>
+            </div>
             <div className="grid grid-cols-2 gap-2.5 sm:gap-3">
               {(
                 [
@@ -420,6 +428,7 @@ export default async function CoursePage({ params }: PageProps<"/[lang]/courses/
       />
     ),
   };
+  const features = course.builtin === "ict" ? [{ id: "features", label: T.features, panel: <FeatureGuide locale={locale} /> }] : [];
   // Read from the cache when the tab is first opened.
   const news = { id: "news", label: T.news, badge: <NewsTabDot courseId={course.id} newsAt={newsAt} />, lazy: true, panel: <NewsList courseId={course.id} locale={locale} /> };
 
@@ -511,7 +520,7 @@ export default async function CoursePage({ params }: PageProps<"/[lang]/courses/
             barClass="top-14 sm:top-16 sm:rounded-2xl sm:border"
             items={[
               ...(user && enrollment ? [{ id: "mine", label: T.mine, panel: personal }] : []),
-              ...(enrollment ? [content, news, reviewTab, about] : [about, content, reviewTab, news]),
+              ...(enrollment ? [content, ...features, news, reviewTab, about] : [about, content, ...features, reviewTab, news]),
             ]}
           />
           <AdSlot slot="course-page" off={tier === "pro" || !!enrollment} />

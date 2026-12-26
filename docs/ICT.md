@@ -136,8 +136,13 @@ Admin: **Admin → Overview → HSC ICT** shows students, lessons finished, accu
 - Client files must not import `lib/ict/content` or `course-rows.ts` (every chapter's text would go to the browser): use `lib/ict/lesson-path.ts`. A test guards it.
 
 ### Course popups and settings
-- `components/ict/course-tools.tsx` mounts the course's popups; open one from anywhere with `openTool("search" | "marks" | "study" | "settings")`.
-  Each sheet (`components/ict/tools/*`) is loaded when first opened. They are in the "more" sheet, the phone home's shortcuts, and "/" opens search.
+- `components/ict/course-tools.tsx` mounts the course's popups; open one from anywhere with `openTool("search" | "marks" | "study" | "settings" | "tour")`.
+  Each sheet (`components/ict/tools/*`) is loaded when first opened. They are in the "more" sheet and the phone home's shortcuts. Search is not in "more": it sits in the bottom bar on phones and in the header from `sm` up ("/" opens it too).
+- The phones' bottom bar: chapter pages, lessons and checks have `LessonBar` (previous · Q&A · tutor · search · more · next); every other course page has the tab bar (`hasLessonBar` in `course-shell-client.tsx`).
+- A lesson's header has a 2 px bar along its bottom edge for how far the page is scrolled (`LessonScroll`, colour `--go` like previous/next).
+- Bookmarks: tapping the button saves at once and shows a small card (`BookmarkButton`) with the labels and a bar that runs down; it leaves by itself after 8 s. The bookmarks popup has select and delete (one or many, never "all").
+- The feature list (20, by group, bn/en) is `lib/i18n/ict-features.ts`. The tour (`tools/tour-sheet.tsx`) and the course page's "features" tab (`components/ict/features.tsx`) both read it: a new course feature gets a row there.
+  Its screens are `public/images/ict-tour/*.webp`, taken from a local site by `scripts/ict/tour-shots.mts`; take them again when a screen changes.
 - Settings and bookmarks: `components/ict/prefs.tsx` (`useIctPrefs`). The browser keeps a copy; a signed-in learner's row is `ict_prefs`
   (read with `/api/ict/me`, written by `POST /api/ict/prefs`). A guest's choices join the account at sign-in. The look is applied as `data-ict-*` on `<html>`
   and the rules are in `globals.css`; every lesson block has `data-b="<type>"`, so a setting can hide a kind of block (revision mode, practice, board questions).
