@@ -3,9 +3,7 @@ import { describe, expect, it } from "vitest";
 
 import { CHAPTERS } from "..";
 import { BOARD_COUNT } from "../board";
-// @ts-expect-error plain script without types
 import { FILES, render } from "../../../../../scripts/ict/deep.mjs";
-// @ts-expect-error plain script without types
 import { build } from "../../../../../scripts/ict/board.mjs";
 
 const unix = (s: string) => s.replace(/\r/g, "");
