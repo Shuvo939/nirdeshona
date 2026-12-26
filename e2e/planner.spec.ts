@@ -7,6 +7,9 @@ test.use({ storageState: authFile("student") });
 test("study planner: build a routine, add today's session, tick it, set a goal", async ({ page }) => {
   await page.goto("/bn/study/planner");
   await expect(page.getByRole("heading", { name: "সাপ্তাহিক রুটিন" })).toBeVisible();
+  // The page streams in: until React swaps the last part into place a hidden copy of it is in the DOM too.
+  await expect(page.locator("textarea").filter({ visible: true })).toHaveCount(1);
+  await expect(page.locator("textarea")).toHaveCount(1);
   // The weekly routine only (the exam routine beside it lists the student's registered exams).
   const week = page.locator("section", { has: page.getByRole("heading", { name: "সাপ্তাহিক রুটিন" }) });
 
@@ -47,6 +50,8 @@ test("study planner: build a routine, add today's session, tick it, set a goal",
   await expect(page.getByRole("button", { name: "টিক তুলে নিন" })).toHaveCount(1);
 
   // Goal with a date shows a countdown
+  await expect(page.locator("input[type=date]").filter({ visible: true })).toHaveCount(1); // streamed in after the reload
+  await expect(page.locator("input[type=date]")).toHaveCount(1);
   const goal = page.locator("section").filter({ has: page.locator("input[type=date]") });
   await goal.locator("input").first().fill("এইচএসসি");
   await goal.locator("input[type=date]").fill("2099-01-01");
