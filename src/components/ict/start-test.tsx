@@ -16,7 +16,7 @@ export function StartTest({ kind, paper, chapter, locale, L, className, dark, la
   const router = useRouter();
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
-  const btn = cn("inline-flex h-10 items-center justify-center gap-1.5 rounded-full px-4 text-sm font-semibold transition active:scale-95 disabled:opacity-60", dark ? "bg-background text-foreground" : "bg-foreground text-background", className);
+  const btn = cn("inline-flex h-10 items-center justify-center gap-1.5 whitespace-nowrap rounded-full px-4 text-sm font-semibold transition active:scale-95 disabled:opacity-60", dark ? "bg-background text-foreground" : "bg-foreground text-background", className);
   if (status === "ready" && !user) {
     return (
       <Link href={`/${locale}/login?next=${encodeURIComponent(`/${locale}/ict/tests`)}`} className={btn} title={L.login}>
@@ -35,7 +35,7 @@ export function StartTest({ kind, paper, chapter, locale, L, className, dark, la
     setErr(e);
   };
   return (
-    <span className="inline-flex flex-col items-start gap-1">
+    <span className="inline-flex shrink-0 flex-col items-start gap-1">
       <button type="button" onClick={start} disabled={busy} className={btn}>
         {busy ? <Loader2 className="size-4 animate-spin" /> : <Play className="size-4" />} {busy ? L.starting : (label ?? L.start)}
       </button>

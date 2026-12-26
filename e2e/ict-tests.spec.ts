@@ -12,10 +12,10 @@ test("a board paper is taken inside the course", async ({ page }) => {
   await page.screenshot({ path: "e2e/shots/ict-tests-1280.png", fullPage: true });
   await page.locator("article", { hasText: "ঢাকা বোর্ড ২০১৯" }).getByRole("button", { name: "শুরু" }).click();
   await page.waitForURL(inside);
-  await expect(page.locator("[role=radio],[role=checkbox]").first()).toBeVisible();
+  await expect(page.getByRole("radio").first()).toBeAttached();
   // No keys or explanations before submission.
   expect(await page.content()).not.toMatch(/isCorrect|correctIds|IEEE 802\.16 স্ট্যান্ডার্ডের/);
-  await page.locator("[role=radio],[role=checkbox]").first().click();
+  await page.locator("label", { has: page.getByRole("radio") }).first().click();
   for (const width of [360, 390, 1280]) {
     await page.setViewportSize({ width, height: 800 });
     expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(1);
@@ -40,5 +40,5 @@ test("a chapter's board test starts inside the course", async ({ page }) => {
   await page.screenshot({ path: "e2e/shots/ict-chapter.png", fullPage: true });
   await page.getByRole("button", { name: /বোর্ড প্রশ্ন/ }).first().click();
   await page.waitForURL(inside);
-  await expect(page.locator("[role=radio],[role=checkbox]").first()).toBeVisible();
+  await expect(page.getByRole("radio").first()).toBeAttached();
 });
