@@ -78,9 +78,9 @@ everything is written in our own words; never copy text from them. No invented b
 | 3 Number systems & digital devices | **Rebuilt** (ch3/a–e, 27 lessons, figures ch3a–b + circuit.tsx, bank/ch3.ts: 5 CQ + 27 short) |
 | 4 Web design & HTML | rebuilt: 19 lessons in content/ch4/, editable HTML examples (`view()` → `html-view` figure), 5 CQ + 20 short answers |
 | 5 Programming (C) | **Rebuilt**: 24 lessons in content/ch5/ (a-design, b-basics, c-control, d-data), figures ch5.tsx, bank/ch5.ts: 5 CQ + 20 short |
-| 6 Database | old version (ch6.ts) — to rebuild |
+| 6 Database | **Rebuilt**: 17 lessons in content/ch6/ (a-concept, b-sql, c-use), figures ch6.tsx, bank/ch6.ts: 5 CQ + 20 short |
 
-128 lessons (26 Dec 2026). Recent course UI work: inline fill-in blanks typed inside the sentence,
+140 lessons (26 Dec 2026). Recent course UI work: inline fill-in blanks typed inside the sentence,
 text-only prev/next, contents popup without nav chips, AI tutor composer (Claude-style) with working voice
 input, AI tutor + notes as draggable chat-head bubbles (drag to bottom centre to close), notes and exams buttons in the header
 and "continue" link, 53 SVG pictures (`components/ict/pictures.tsx`) shown in `pics` galleries.

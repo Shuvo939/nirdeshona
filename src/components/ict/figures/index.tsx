@@ -9,13 +9,13 @@ import { BaseCounter, BcdBinary, BinarySwitch, BitGroups, ComplementSteps, Fract
 import { AbsorbSwitch, AidVenn, CodePath, CounterFig, CounterWave, CpuRegisters, DemorganVenn, DualitySwap, EncoderKeys, FlipFlop, GateTree, GateWave, RegisterFig, RippleAdder, SevenSegment, SopBuilder, StairSwitch, SwitchGate, VoltLevels } from "./ch3b";
 import { ColorMixer, DomainTree, FrameSplit, ImgRatio, ListMaker, Nesting, PageJourney, PageLayout, PathMap, SpanMaker, StaticDynamic, StructureMap, TableGrid, TapParts, UploadFlow } from "./ch4";
 import { ArrayCells, CallStack, ExprTree, FlowLarger, FlowSymbols, FormatLab, FunctionCall, IfPath, LangLadder, LoopCycle, LoopStepper, MatrixCells, MemoryCells, OopObject, OpTry, StarGrid, StringCells, SwitchFall, ThreeStructures, TranslatorRace, TypeBox } from "./ch5";
+import { CipherTable, CorpHub, CrosstabFlip, DbmsMiddle, ErDiagram, GroupPiles, IndexFinder, JoinMatch, JunctionTable, KeyFinder, KeyPair, LikeTry, QuerySteps, RelationKinds, RoleAccess, TableParts, TypePicker, WhereTry } from "./ch6";
 import { LogicCircuit } from "./circuit";
 import { HtmlView } from "./html-view";
 import { CellNetwork, CloudModels, NetDevices, P2pCs, Topologies } from "./net";
 import { OpticalFiber, SyncAsync, TransmissionModes, WirelessRange } from "./comms";
-import { CompileFlow, HtmlTree, TableRelation } from "./code";
+import { CompileFlow, HtmlTree } from "./code";
 import { HalfAdder, MemoryUnits, PositionalValue } from "./digital";
-import { IndexPointer, QueryFilter, TableAnatomy } from "./data";
 import { AsciiBits, BinaryAdd, BoolVenn, DivisionLadder, GateSymbols } from "./logic";
 import { BoxModel, DnsFlow, SiteStructures, TableSpan } from "./web";
 import { BiometricFlow, DataInfo, GlobalVillage, IpBits, NanoScale, PhishingUrl, Telemedicine, VrLoop } from "./world";
@@ -53,7 +53,6 @@ export const FIGURES: Record<string, ComponentType<any>> = {
   "half-adder": HalfAdder,
   "html-tree": HtmlTree,
   "compile-flow": CompileFlow,
-  "table-relation": TableRelation,
   "global-village": GlobalVillage,
   "data-info": DataInfo,
   telemedicine: Telemedicine,
@@ -77,9 +76,6 @@ export const FIGURES: Record<string, ComponentType<any>> = {
   "array-cells": ArrayCells,
   "function-call": FunctionCall,
   "expr-tree": ExprTree,
-  "table-anatomy": TableAnatomy,
-  "index-pointer": IndexPointer,
-  "query-filter": QueryFilter,
   "ict-components": IctComponents,
   "gv-elements": GvElements,
   "comm-then-now": CommThenNow,
@@ -175,6 +171,24 @@ export const FIGURES: Record<string, ComponentType<any>> = {
   "matrix-cells": MatrixCells,
   "string-cells": StringCells,
   "call-stack": CallStack,
+  "table-parts": TableParts,
+  "dbms-middle": DbmsMiddle,
+  "type-picker": TypePicker,
+  "key-finder": KeyFinder,
+  "relation-kinds": RelationKinds,
+  "junction-table": JunctionTable,
+  "er-diagram": ErDiagram,
+  "query-steps": QuerySteps,
+  "where-try": WhereTry,
+  "like-try": LikeTry,
+  "group-piles": GroupPiles,
+  "join-match": JoinMatch,
+  "index-finder": IndexFinder,
+  "role-access": RoleAccess,
+  "cipher-table": CipherTable,
+  "key-pair": KeyPair,
+  "corp-hub": CorpHub,
+  "crosstab-flip": CrosstabFlip,
 };
 
 export { FIGURE_IDS } from "./ids";

@@ -141,5 +141,5 @@ Shuvo's own words are quoted in Bengali where the wording matters.
 1. ~~Modernise every practice type.~~ Done 2026-12-26.
 2. More practice in every lesson.
 3. Visual richness for chapter 4 onward: pictures, figures, highlights and quotes.
-4. ~~Rebuild chapters 4 and 5~~ (done 2026-12-26); chapter 6 the same way, with every SQL example checked in the SQL worker.
+4. ~~Rebuild chapters 4, 5 and 6.~~ Done 2026-12-26; C examples are run by `c-run.test.ts`, SQL by `sql-run.test.ts`.
 5. The board-question system.

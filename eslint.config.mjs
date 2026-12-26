@@ -20,6 +20,8 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // A method body that build.mjs pastes into JSCPP, not a file of its own.
+    "scripts/ict/jscpp-array-init.js",
   ]),
 ]);
 
