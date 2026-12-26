@@ -5,7 +5,6 @@ import { getSessionUser } from "@/lib/auth/session";
 import { BLOG_SECTION } from "@/lib/blog/rules";
 import { getSection } from "@/lib/content/queries";
 import { forgetAll, learned, peopleByIds, topicChoices, topicNames } from "@/lib/feed/learn";
-import { getDict } from "@/lib/i18n/dict";
 import { sameOrigin } from "@/lib/http";
 
 const Q = z.object({ locale: z.enum(["bn", "en"]) });

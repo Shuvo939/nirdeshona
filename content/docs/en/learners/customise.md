@@ -17,6 +17,6 @@ The first time you sign in, a few short questions shape your home: who you are, 
 - **My shortcuts** — up to eight one-tap links, shown on your home, the dashboard and its footer.
 - **My home** and **Dashboard** — move parts up or down, or hide them.
 - **Display** — text size, fewer animations, theme, and the first page after signing in.
-- **Helper bubbles** — Sathi's bubble on the help pages only, everywhere or off; chat bubbles on or off.
+- **Helper bubbles** — Disha's bubble on the help pages only, everywhere or off; chat bubbles on or off.
 
 **Reset everything** goes back to the defaults. Signing out removes these choices from a shared browser.

@@ -30,7 +30,7 @@ The filter sees through stretched letters, masks (`f*ck`), leetspeak and look-al
 
 ## Inbox
 
-**Admin → Inbox** holds contact-form messages and help-centre handoffs (topic *support*, page `/help/ask`, with the full conversation with Sathi). Reply by e-mail, then **Mark read** or archive it.
+**Admin → Inbox** holds contact-form messages and help-centre handoffs (topic *support*, page `/help/ask`, with the full conversation with Disha). Reply by e-mail, then **Mark read** or archive it.
 
 > [!NOTE]
 > Every staff action is recorded in the activity log, with who did what and when.

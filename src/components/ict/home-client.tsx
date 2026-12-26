@@ -10,7 +10,7 @@ import { formatNumber, type Locale } from "@/lib/i18n/config";
 import type { IctLabels } from "@/lib/i18n/ict";
 
 import { useIctMe } from "./me";
-import { askTutor } from "./tutor-panel";
+import { openSathi } from "@/components/help/open-sathi";
 
 const GO = "inline-flex h-12 w-full items-center justify-center gap-2 rounded-2xl bg-go px-5 text-[15px] font-semibold text-white transition hover:opacity-90 active:scale-[0.98]";
 
@@ -53,7 +53,7 @@ export function HomeShortcuts({ base, labels, T }: { base: string; T: IctLabels[
       <Link href={`${base}/tests`} className={cls}>
         <span className={tile}><TestIcon className="size-6" /></span> {labels.tests}
       </Link>
-      <button type="button" onClick={() => askTutor({})} className={cls}>
+      <button type="button" onClick={() => openSathi()} className={cls}>
         <span className={tile}><TutorIcon className="size-6" /></span> {labels.tutor}
       </button>
       <button type="button" onClick={() => talk.open("notes")} className={cls}>

@@ -11,7 +11,7 @@ import { cn } from "@/lib/utils";
 
 import { CodeEditor } from "../code-editor";
 import { SqlSession, type SqlResult } from "../runner";
-import { askTutor } from "../tutor-panel";
+import { openSathi } from "@/components/help/open-sathi";
 import { Bench, useBench, type Experiment } from "./bench";
 import { QueryBuilder } from "./query-builder";
 import { chip, chipRow } from "./shared";
@@ -126,7 +126,7 @@ export function SqlLab({ L, preset: p0 = "students", sql: s0, lesson, onResult, 
               </button>
             )}
             {res && !res.ok && (
-              <button type="button" onClick={() => askTutor({ mode: "mistake", code: sql, lang: "sql", output: res.error, lesson })} className="inline-flex h-9 items-center rounded-full bg-warning-soft px-3 text-xs font-semibold">
+              <button type="button" onClick={() => openSathi({ draft: true, mode: "mistake", code: sql, lang: "sql", output: res.error, lesson })} className="inline-flex h-9 items-center rounded-full bg-warning-soft px-3 text-xs font-semibold">
                 {L.askMistake}
               </button>
             )}

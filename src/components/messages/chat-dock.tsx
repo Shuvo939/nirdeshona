@@ -10,6 +10,8 @@ import { useAccount } from "@/components/account/account-provider";
 import { accountKey } from "@/lib/account-storage";
 import { useLiveEvent } from "@/components/live/live-provider";
 import Link from "@/components/ui/link";
+import { DishaFace } from "@/components/help/disha-face";
+import type { DishaAsk } from "@/components/help/open-sathi";
 import { UserAvatar } from "@/components/ui/user-avatar";
 import { formatNumber, type Locale } from "@/lib/i18n/config";
 import type { Dict } from "@/lib/i18n/dict";
@@ -18,8 +20,8 @@ import { cn } from "@/lib/utils";
 import { ChatList, type ChatItem } from "./chat-list";
 import { ChatThread, type ThreadData } from "./chat-thread";
 
-// Sathi's chat (with its Markdown renderer) loads when its chat head is first opened.
-const SupportChat = dynamic(() => import("@/components/help/support-chat").then((m) => m.SupportChat), { ssr: false });
+// Disha's chat (with its Markdown renderer) loads when its chat head is first opened.
+const DishaChat = dynamic(() => import("@/components/help/disha-chat").then((m) => m.DishaChat), { ssr: false });
 
 /*
  * Messenger-style chat on every page.
@@ -32,18 +34,41 @@ const SupportChat = dynamic(() => import("@/components/help/support-chat").then(
  *    Hover (computers) or press and hold (phones) shows the close buttons. Bubbles survive a reload
  *    (only id, name and picture are kept in this browser, never message text).
  * /messages stays as the full page (and the target of push notifications); there the popup steps aside.
- * Sathi is one more chat here (id "sathi"): a window or the phone sheet, a bubble when minimised, one of
- * the faces in the group bubble. The same on every page (the help centre and the docs too).
+ * Disha is one more chat here (id "sathi"): a window or the phone sheet, a bubble when minimised, one of
+ * the faces in the group bubble. The same on every page (the help centre, the docs, the course). On
+ * /messages it has its own address (/messages/disha) and opens in the right pane like any conversation.
+ * A page may lend the dock an app: something of its own that behaves like a chat while that page is
+ * open. The course's notes do (components/course/panels.tsx): the page registers the app and draws its
+ * content into the slot the dock gives it, so windows, bubbles and the group work the same for all.
  * Data comes from /api/messages (list) and /api/messages/<id>?full=1 (one conversation).
  */
 
 type L = Dict["messages"];
 type A = Dict["help"]["agent"];
-/** Sathi's place in the dock: a chat like any other, without a server thread. */
+/** Disha's place in the dock: a chat like any other, without a server thread. */
 export const SATHI = "sathi";
 const SATHI_HIDDEN = "nd.sathi.hidden"; // closed by the reader for this tab
-type Win = { id: string; min: boolean; name?: string; image?: string | null; unread?: number; preview?: string; nudge?: number };
-type Ctx = { openList: () => void; toggleList: () => void; openChat: (id: string) => void; listOpen: boolean; onPage: boolean };
+/** Something a page lends to the dock (the course's notes). */
+export type DockApp = { id: string; name: string; icon: ReactNode };
+type Win = { id: string; /** Drawn by the page that registered it; only there. */ app?: boolean; icon?: ReactNode; min: boolean; name?: string; image?: string | null; unread?: number; preview?: string; nudge?: number };
+type Ctx = {
+  openList: () => void;
+  toggleList: () => void;
+  openChat: (id: string) => void;
+  listOpen: boolean;
+  onPage: boolean;
+  /** What a button on the page handed to Disha, until the chat takes it. */
+  ask: (DishaAsk & { n: number }) | null;
+  asked: () => void;
+  registerApp: (app: DockApp) => () => void;
+  /** Where an open app draws itself, or null while it is closed or a bubble. */
+  slots: Record<string, HTMLElement | null>;
+  openApp: (id: string) => void;
+  minimiseApp: (id: string) => void;
+  closeApp: (id: string) => void;
+  /** For the app's onClickCapture: a tapped link folds the app into its bubble first. */
+  follow: (id: string, e: React.MouseEvent) => void;
+};
 
 const ChatCtx = createContext<Ctx | null>(null);
 export const useChat = () => useContext(ChatCtx);
@@ -106,18 +131,18 @@ export function ChatDock({ locale, L, agent, children }: { locale: Locale; L: L;
     }
     if (!id) return;
     try {
-      const saved = JSON.parse(localStorage.getItem(accountKey(STORE, id)) ?? "[]") as { id: string; name?: string; image?: string | null }[];
+      const saved = JSON.parse(localStorage.getItem(accountKey(STORE, id)) ?? "[]") as { id: string; app?: boolean; name?: string; image?: string | null }[];
       if (Array.isArray(saved) && saved.length)
         queueMicrotask(() =>
           setWins((cur) => {
-            // Sathi is not brought back after a reload: it floats only once opened again (Customise → "every page" aside).
+            // Disha is not brought back after a reload: it floats only once opened again (Customise → "every page" aside).
             const restoredWins = saved
               .filter((w) => String(w.id) !== SATHI)
               .slice(0, 8)
-              .map((w) => ({ id: String(w.id), name: w.name, image: w.image ?? null, min: true }));
-            // A Sathi chat opened before the account loaded stays as it is.
-            const sathi = cur.find((x) => x.id === SATHI);
-            return sathi ? [sathi, ...restoredWins.filter((x) => x.id !== SATHI)] : restoredWins;
+              .map((w) => ({ id: String(w.id), app: w.app, name: w.name, image: w.image ?? null, min: true }));
+            // A Disha chat opened before the account loaded stays as it is.
+            const now = cur.filter((x) => x.id === SATHI || x.app);
+            return [...now, ...restoredWins.filter((x) => !now.some((y) => y.id === x.id))];
           }),
         );
       localStorage.removeItem("nd.chat.heads.v1"); // the old key was shared by every account
@@ -128,21 +153,31 @@ export function ChatDock({ locale, L, agent, children }: { locale: Locale; L: L;
   useEffect(() => {
     if (!restored.current || !owner.current) return;
     try {
-      localStorage.setItem(accountKey(STORE, owner.current), JSON.stringify(wins.map((w) => ({ id: w.id, name: w.name, image: w.image ?? null }))));
+      localStorage.setItem(accountKey(STORE, owner.current), JSON.stringify(wins.map((w) => ({ id: w.id, app: w.app, name: w.name, image: w.image ?? null }))));
     } catch {
       /* private mode */
     }
   }, [wins]);
 
-  // Sathi: a question to send once (openSathi("…")). `ask.n` changes only for a new question, so
-  // minimising and opening again never sends anything by itself.
-  const [ask, setAsk] = useState<{ q?: string; n: number }>({ n: 0 });
-  // Sathi opens here everywhere, the full messages page included (as a popup over it).
+  // A question (or code, or a way of helping) from a button on the page: kept until the chat takes it,
+  // so it survives the chat's first download, and minimising never sends anything again.
+  const [ask, setAsk] = useState<(DishaAsk & { n: number }) | null>(null);
+  const askN = useRef(0);
+  const asked = useCallback(() => setAsk(null), []);
+  const [apps, setApps] = useState<Record<string, DockApp>>({});
+  const [slots, setSlots] = useState<Record<string, HTMLElement | null>>({});
+  const registerApp = useCallback((app: DockApp) => {
+    setApps((a) => ({ ...a, [app.id]: app }));
+    return () =>
+      setApps((a) => {
+        const { [app.id]: _gone, ...rest } = a;
+        void _gone;
+        return rest;
+      });
+  }, []);
+  const setSlot = useCallback((id: string, el: HTMLElement | null) => setSlots((s) => (s[id] === el ? s : { ...s, [id]: el })), []);
   const sathiHere = !quiet && !/\/admin(\/|$)|\/embed\//.test(pathname);
-  const goTo = useRef<string | null>(null); // a link tapped inside Sathi on a phone: followed once the sheet closed
-  useEffect(() => {
-    if (ask.q) queueMicrotask(() => setAsk((a) => ({ n: a.n })));
-  }, [ask]);
+  const goTo = useRef<string | null>(null); // a link tapped inside Disha on a phone: followed once the sheet closed
   const loadList = useCallback(async () => {
     const res = await fetch("/api/messages", { cache: "no-store" }).catch(() => null);
     if (res?.ok) setItems(((await res.json()) as { items: ChatItem[] }).items);
@@ -167,8 +202,6 @@ export function ChatDock({ locale, L, agent, children }: { locale: Locale; L: L;
   useEffect(() => {
     if (depth <= 0) return;
     const onPop = () => {
-      // Sathi's chat (opened from this list) went back: the list stays as it was.
-      if (document.documentElement.dataset.sathi === "open") return;
       if (closingAll) {
         setClosingAll(false);
         setDepth(0);
@@ -233,10 +266,11 @@ export function ChatDock({ locale, L, agent, children }: { locale: Locale; L: L;
     if (!wide) push();
   };
 
+  const local = (id: string) => id === SATHI || !!apps[id];
   /** Show a conversation: a docked window on computers, the sheet on phones. */
   const openChat = (id: string, fromHead = false) => {
-    if (onPage && id !== SATHI) return router.push(`/${locale}/messages/${id}`);
-    if (id !== SATHI && (!threads[id] || fromHead)) void loadThread(id);
+    if (onPage) return router.push(`/${locale}/messages/${id === SATHI ? "disha" : id}`);
+    if (!local(id) && (!threads[id] || fromHead)) void loadThread(id);
     if (wide) {
       setListOpen(false);
       setWins((w) => {
@@ -270,7 +304,7 @@ export function ChatDock({ locale, L, agent, children }: { locale: Locale; L: L;
   /** Turn a conversation into a bubble. */
   const minimise = (id: string) => {
     const th = threads[id];
-    const who = id === SATHI ? { name: agent.name } : th && th !== "error" ? { name: th.other.name, image: th.other.image } : {};
+    const who = id === SATHI ? { name: agent.name } : apps[id] ? { name: apps[id].name, app: true } : th && th !== "error" ? { name: th.other.name, image: th.other.image } : {};
     setWins((w) => (w.some((x) => x.id === id) ? w.map((x) => (x.id === id ? { ...x, ...who, min: true } : x)) : [{ id, ...who, min: true }, ...w]));
     if (!wide) closeSheet();
   };
@@ -282,8 +316,7 @@ export function ChatDock({ locale, L, agent, children }: { locale: Locale; L: L;
       } catch {}
   };
 
-  // Open Sathi from anywhere (chat list, a button): a chat like the others. In the help centre and the
-  // (help centre, docs and the full messages page included).
+  // Open Disha from anywhere (chat list, a button): a chat like the others.
   const openRef = useRef(openChat);
   const listRef = useRef(listOpen);
   useEffect(() => {
@@ -293,39 +326,46 @@ export function ChatDock({ locale, L, agent, children }: { locale: Locale; L: L;
   useEffect(() => {
     const on = (e: Event) => {
       if (!sathiHere) return;
-      const q = (e as CustomEvent<{ question?: string }>).detail?.question;
-      if (q) setAsk((a) => ({ q, n: a.n + 1 }));
+      const a = (e as CustomEvent<DishaAsk>).detail;
+      if (a && Object.values(a).some(Boolean)) setAsk({ ...a, n: ++askN.current });
       try {
         sessionStorage.removeItem(SATHI_HIDDEN);
       } catch {}
-      setWins((w) => (w.some((x) => x.id === SATHI) ? w : [...w, { id: SATHI, name: agent.name, min: true }]));
-      // From the phone list, "back" returns to the list; from anywhere else it folds Sathi into its bubble.
+      if (!onPage) setWins((w) => (w.some((x) => x.id === SATHI) ? w : [...w, { id: SATHI, name: agent.name, min: true }]));
+      // From the phone list, "back" returns to the list; from anywhere else it folds Disha into its bubble.
       openRef.current(SATHI, !listRef.current);
     };
     window.addEventListener("nd:sathi", on);
     return () => window.removeEventListener("nd:sathi", on);
   }, [sathiHere, onPage, router, locale, agent.name]);
 
-  /** Sathi's chat in a window or the phone sheet. */
-  const sathiChat = (sheet: boolean) => (
-    <div
-      className="flex h-full min-h-0 w-full flex-col"
-      onClickCapture={(e) => {
-        // Links inside Sathi: fold the chat away first, then go (so "back" on the next page returns here).
-        const a = (e.target as HTMLElement).closest("a[href]") as HTMLAnchorElement | null;
-        if (!a || a.target === "_blank" || e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
-        const url = new URL(a.href, window.location.href);
-        if (url.origin !== window.location.origin) return;
-        e.preventDefault();
-        const to = `${url.pathname}${url.search}${url.hash}`;
-        minimise(SATHI);
-        if (sheet && depth > 0) goTo.current = to;
-        else router.push(to);
-      }}
-    >
-      <SupportChat key={ask.n} locale={locale} labels={agent} initial={ask.q} variant="popup" onMinimize={() => minimise(SATHI)} onClose={() => (remove(SATHI), sheet && closeSheet())} />
-    </div>
-  );
+  /** A link tapped inside Disha or an app: fold it away first, then go (so "back" on the next page returns here). */
+  const follow = (id: string, e: React.MouseEvent) => {
+    const a = (e.target as HTMLElement).closest("a[href]") as HTMLAnchorElement | null;
+    if (!a || a.target === "_blank" || e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
+    const url = new URL(a.href, window.location.href);
+    if (url.origin !== window.location.origin) return;
+    e.preventDefault();
+    const to = `${url.pathname}${url.search}${url.hash}`;
+    minimise(id);
+    if (!wide && depth > 0) goTo.current = to;
+    else router.push(to);
+  };
+  /** Disha, or a page's app, in a window or the phone sheet. */
+  const localChat = (id: string, sheet: boolean) =>
+    id === SATHI ? (
+      <div className="flex h-full min-h-0 w-full flex-col" onClickCapture={(e) => follow(SATHI, e)}>
+        <DishaChat locale={locale} labels={agent} ask={ask} onAsked={asked} onMinimize={() => minimise(SATHI)} onClose={() => (remove(SATHI), sheet && closeSheet())} />
+      </div>
+    ) : (
+      <AppSlot id={id} onSlot={setSlot} />
+    );
+  const openApp = (id: string) => {
+    const app = apps[id];
+    if (!app) return;
+    setWins((w) => (w.some((x) => x.id === id) ? w : [...w, { id, app: true, name: app.name, min: true }]));
+    openChat(id, !listOpen);
+  };
 
   // A new message while browsing adds a bubble, or nudges it with a count and a preview.
   useLiveEvent((e) => {
@@ -349,18 +389,17 @@ export function ChatDock({ locale, L, agent, children }: { locale: Locale; L: L;
     if (id) void loadThread(id);
   };
 
-  const ctx: Ctx = { openList, toggleList, openChat: (id) => openChat(id), listOpen, onPage };
+  const ctx: Ctx = { openList, toggleList, openChat: (id) => openChat(id), listOpen, onPage, ask, asked, registerApp, slots, openApp, minimiseApp: minimise, closeApp: (id) => (remove(id), !wide && closeSheet()), follow };
   const thread = (id: string, variant: "sheet" | "window", extra: { onBack?: () => void; onClose?: () => void; actions?: ReactNode }) => (
     <ThreadSlot key={id} th={threads[id]} id={id} locale={locale} L={L} variant={variant} onChanged={() => refreshAll(id)} {...extra} />
   );
   const iconBtn = "grid size-9 shrink-0 place-items-center rounded-full text-muted-foreground transition hover:bg-muted hover:text-foreground";
-  // The full messages page lists every chat itself: only Sathi floats over it.
-  const shown = onPage ? wins.filter((w) => w.id === SATHI) : wins;
+  // The full messages page lists every chat itself, Disha too. An app is only there while its page is.
+  const shown = onPage ? [] : wins.filter((w) => !w.app || apps[w.id]).map((w) => (w.app ? { ...w, name: apps[w.id].name, icon: apps[w.id].icon } : w));
   const openWins = wide ? shown.filter((w) => !w.min) : [];
   const heads = shown.filter((w) => w.min);
-  // On the full messages page the sheet only ever holds Sathi (the page itself is the list).
-  const sheetUp = listOpen && !wide && (!onPage || sheetChat === SATHI);
-  // Sathi's bubble stacks above the chat heads instead of on top of them (SathiDock reads this).
+  const sheetUp = listOpen && !wide && !onPage;
+  // Disha's bubble stacks above the chat heads instead of on top of them (SathiDock reads this).
   const [headMoved, setHeadMoved] = useState(false);
   // One spot on screen whatever the number (one bubble, or the group); a dragged single bubble frees the corner.
   const headsOnScreen = !quiet && !sheetUp && heads.length > 0 && !headMoved ? 1 : 0;
@@ -407,8 +446,8 @@ export function ChatDock({ locale, L, agent, children }: { locale: Locale; L: L;
           {/* Phones: a full-screen sheet */}
           {sheetUp && (
             <div role="dialog" aria-modal aria-label={L.title} className="animate-sheet-up fixed inset-0 z-[60] flex h-dvh flex-col bg-card">
-              {sheetChat === SATHI ? (
-                sathiChat(true)
+              {sheetChat && local(sheetChat) ? (
+                localChat(sheetChat, true)
               ) : sheetChat ? (
                 thread(sheetChat, "sheet", {
                   onBack: sheetFromHead ? () => minimise(sheetChat) : back,
@@ -459,8 +498,8 @@ export function ChatDock({ locale, L, agent, children }: { locale: Locale; L: L;
           {openWins.length > 0 && (
             <div className={cn("pointer-events-none fixed bottom-0 z-[45] flex flex-row-reverse items-end gap-3", heads.length ? "right-[5.75rem]" : "right-4 lg:right-6")}>
               {openWins.map((w) => (
-                <div key={w.id} className="animate-sheet-up pointer-events-auto flex h-[min(31rem,calc(100dvh-6rem))] w-[22rem] flex-col overflow-hidden rounded-t-2xl border border-b-0 border-border bg-card shadow-float">
-                  {w.id === SATHI ? sathiChat(false) : thread(w.id, "window", {
+                <div key={w.id} className={cn("animate-sheet-up pointer-events-auto flex flex-col overflow-hidden rounded-t-2xl border border-b-0 border-border bg-card shadow-float", local(w.id) ? "h-[min(38rem,calc(100dvh-5.5rem))] w-[25rem]" : "h-[min(31rem,calc(100dvh-6rem))] w-[22rem]")}>
+                  {local(w.id) ? localChat(w.id, false) : thread(w.id, "window", {
                     onClose: () => remove(w.id),
                     actions: (
                       <>
@@ -502,13 +541,8 @@ export function ChatDock({ locale, L, agent, children }: { locale: Locale; L: L;
 
 /** The chat bubble's face: avatar (or an icon) and the unread badge. */
 function Picture({ w, size, text = "text-base" }: { w: Win; size: string; text?: string }) {
-  if (w.id === SATHI)
-    return (
-      <span className={cn("relative grid place-items-center rounded-full bg-primary font-bold text-primary-foreground", size, text)}>
-        {(w.name ?? "S").slice(0, 1)}
-        <span aria-hidden className="absolute bottom-0 right-0 size-[28%] max-h-3.5 max-w-3.5 rounded-full border-2 border-card bg-success" />
-      </span>
-    );
+  if (w.id === SATHI) return <DishaFace className={size} />;
+  if (w.icon) return <span className={cn("grid place-items-center rounded-full bg-card text-foreground ring-1 ring-inset ring-border", size)}>{w.icon}</span>;
   return w.name ? <UserAvatar name={w.name} image={w.image ?? null} className={cn(size, text)} /> : <MessageCircle className="size-6 text-muted-foreground" />;
 }
 
@@ -768,6 +802,16 @@ function GroupHead({ heads, locale, L, onOpen, onClose, onCloseAll, onSeeAll, on
       </div>
     </>
   );
+}
+
+/** An empty box the page's app fills through a portal. */
+function AppSlot({ id, onSlot }: { id: string; onSlot: (id: string, el: HTMLElement | null) => void }) {
+  const box = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    onSlot(id, box.current);
+    return () => onSlot(id, null);
+  }, [id, onSlot]);
+  return <div ref={box} className="flex h-full min-h-0 w-full flex-col" />;
 }
 
 function ThreadSlot({

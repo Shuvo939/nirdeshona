@@ -1,6 +1,5 @@
 "use client";
 
-import { PictureInPicture2 } from "@/components/icons";
 import type { ThreadLabels } from "@/components/community/comment-thread";
 import { CoursePanels, HereLesson, LessonPanelButtons } from "@/components/course/panels";
 import { useAccount } from "@/components/account/account-provider";
@@ -8,13 +7,12 @@ import { lessonPathOf } from "@/lib/ict/lesson-path";
 import type { Locale } from "@/lib/i18n/config";
 import type { Dict } from "@/lib/i18n/dict";
 
-import { pinBubble } from "./bubbles";
 import { LessonExtras } from "./lesson-extras";
 import { useIctMe } from "./me";
 import { useCourseTalk } from "./talk";
 
-/** HSC ICT's course popups; `bubble` is the label of the notes popup's "keep as bubble" button. */
-export function IctPopups({ locale, community, notes, bubble }: { locale: Locale; community: ThreadLabels; notes: Dict["notes"]; bubble: string }) {
+/** HSC ICT's course popups, with the course's live progress. */
+export function IctPopups({ locale, community, notes }: { locale: Locale; community: ThreadLabels; notes: Dict["notes"] }) {
   const { me, course, refresh } = useIctMe();
   const { user } = useAccount();
   const home = `/${locale}/ict`;
@@ -28,11 +26,6 @@ export function IctPopups({ locale, community, notes, bubble }: { locale: Locale
       lessonHref={(l) => `/${locale}${lessonPathOf(l.key)}`}
       onEnrolled={refresh}
       hashScope={course?.popup === true}
-      notesAction={(close) => (
-        <button type="button" onClick={() => (pinBubble("notes"), close())} aria-label={bubble} title={bubble} className="grid size-9 shrink-0 place-items-center rounded-full text-muted-foreground hover:bg-muted hover:text-foreground">
-          <PictureInPicture2 className="size-5" />
-        </button>
-      )}
     />
   );
 }

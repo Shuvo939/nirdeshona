@@ -24,7 +24,7 @@ export async function POST(req: Request) {
   if (!parsed.success) return json({ error: "invalid" }, 400);
   const b = parsed.data;
   const convo = b.transcript.length
-    ? `\n\n— Conversation with Sathi —\n${b.transcript.map((t) => `${t.role === "user" ? "Member" : "Sathi"}: ${t.text.replace(/\s+/g, " ").slice(0, 400)}`).join("\n")}`
+    ? `\n\n— Conversation with Disha —\n${b.transcript.map((t) => `${t.role === "user" ? "Member" : "Disha"}: ${t.text.replace(/\s+/g, " ").slice(0, 400)}`).join("\n")}`
     : "";
   const input = ContactInput.safeParse({
     topic: "support",

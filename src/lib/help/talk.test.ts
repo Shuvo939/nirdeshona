@@ -4,8 +4,8 @@ import { clean, isRemark, keepTalking, talk, topicOf } from "./talk";
 
 const ask = { study: "দারুণ আছি — আপনার সাথে কথা বলে আরও ভালো লাগছে! পড়াশোনা কেমন চলছে?", mood: "হ্যালো! কেমন আছেন?" };
 
-describe("Sathi's conversation data", () => {
-  it("reads a short answer against Sathi's own question", () => {
+describe("Disha's conversation data", () => {
+  it("reads a short answer against Disha's own question", () => {
     expect(topicOf(ask.study)).toBe("study");
     expect(topicOf(ask.mood)).toBe("mood");
     expect(topicOf("How's your study going?")).toBe("study");
@@ -62,7 +62,7 @@ describe("Sathi's conversation data", () => {
     expect(talk("my name is nadia", "en")!.text).toContain("Nadia");
   });
 
-  it("leaves real questions to the rest of Sathi", () => {
+  it("leaves real questions to the rest of Disha", () => {
     for (const m of ["পাসওয়ার্ড ভুলে গেছি", "সার্টিফিকেট কীভাবে পাব?", "How do I reset my password?", "প্রো প্ল্যানের দাম কত?", "নিউটনের দ্বিতীয় সূত্র কী", "আমি জানি না পাসওয়ার্ড কোথায় বদলাতে হয়"]) expect(talk(m, "bn"), m).toBeNull();
   });
 
@@ -78,10 +78,10 @@ describe("Sathi's conversation data", () => {
   });
 });
 
-describe("questions about Sathi's own life", () => {
+describe("questions about Disha's own life", () => {
   it("answers them kindly", () => {
     for (const m of ["তোমার বিয়ে হয়েছে?", "তোমার বাবা মা কোথায়", "তোমার ধর্ম কী", "তোমার বেতন কত", "তুমি কোন দেশের"]) expect(talk(m, "bn"), m).not.toBeNull();
-    // A question about marriage itself goes to the knowledge (not Sathi's life).
+    // A question about marriage itself goes to the knowledge (not Disha's life).
     expect(talk("বিয়ে বিষয়ে কিছু জানো?", "bn")).toBeNull();
   });
 });

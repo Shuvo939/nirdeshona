@@ -21,7 +21,7 @@ export async function generateMetadata({ params }: PageProps<"/[lang]/help">): P
   return { title: H.title, description: H.text, alternates: { canonical: `/${lang}/help`, languages: { bn: "/bn/help", en: "/en/help" } } };
 }
 
-/** Help centre home, built like the docs home: search, Sathi, where to start, topics, FAQ and contact. */
+/** Help centre home, built like the docs home: search, Disha, where to start, topics, FAQ and contact. */
 export default async function HelpPage({ params, searchParams }: PageProps<"/[lang]/help">) {
   const { lang } = await params;
   if (!isLocale(lang)) notFound();
@@ -79,7 +79,7 @@ export default async function HelpPage({ params, searchParams }: PageProps<"/[la
           </section>
         )}
 
-        {/* Sathi first: the quickest answer, opened as a chat popup right here. */}
+        {/* Disha first: the quickest answer, opened as a chat popup right here. */}
         <SathiLink className="flex w-full items-center gap-3 rounded-3xl bg-card p-4 text-left shadow-soft transition hover:shadow-hover sm:p-5">
           <span aria-hidden className="relative grid size-11 shrink-0 place-items-center rounded-full bg-primary text-primary-foreground">
             <MessageCircle className="size-5" />

@@ -12,7 +12,7 @@ import { input, Label } from "@/components/admin/ui";
 type A = { id: string; locale: string; question: string; answers: string[]; keywords: string[]; kind: string; status: string };
 
 /**
- * One learned answer: the question, its versions (Sathi uses one at random each time, so a repeat
+ * One learned answer: the question, its versions (Disha uses one at random each time, so a repeat
  * question doesn't get the same words), extra search words, kind and status.
  */
 export function SathiAnswerForm({ answer, base, preset }: { answer?: A; base: string; preset?: { question: string; locale: string } }) {
@@ -45,7 +45,7 @@ export function SathiAnswerForm({ answer, base, preset }: { answer?: A; base: st
           </Label>
           <div className="flex flex-col gap-2 sm:col-span-2">
             <p className="text-sm font-medium">Answer versions</p>
-            <p className="-mt-1 text-xs text-muted-foreground">The same facts in different words. Sathi picks one each time. Markdown and site links like /bn/exams work.</p>
+            <p className="-mt-1 text-xs text-muted-foreground">The same facts in different words. Disha picks one each time. Markdown and site links like /bn/exams work.</p>
             {versions.map((v, i) => (
               <div key={i} className="flex items-start gap-2">
                 <textarea
@@ -87,7 +87,7 @@ export function SathiAnswerForm({ answer, base, preset }: { answer?: A; base: st
           </Label>
           <Label text="Status">
             <select name="status" defaultValue={answer?.status ?? "live"} className={input}>
-              <option value="live">Live (Sathi uses it)</option>
+              <option value="live">Live (Disha uses it)</option>
               <option value="hidden">Hidden</option>
             </select>
           </Label>

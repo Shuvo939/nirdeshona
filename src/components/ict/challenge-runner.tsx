@@ -17,7 +17,7 @@ import { CodeEditor } from "./code-editor";
 import { CodeRunner } from "./code-runner";
 import { useIctMe } from "./me";
 import { runC, runPython, SqlSession } from "./runner";
-import { askTutor } from "./tutor-panel";
+import { openSathi } from "@/components/help/open-sathi";
 
 type Res = { ok: boolean; got: string; error?: string };
 
@@ -144,8 +144,8 @@ export function ChallengeRunner({ c, L, locale }: { c: Challenge; L: IctLabels; 
               {L.showHint}
             </button>
           )}
-          <button type="button" onClick={() => askTutor({ mode: "hint", code, lang: c.lang, question: c.md })} className="rounded-full bg-muted px-3 py-1.5 text-sm font-semibold">
-            {L.tutorPanel.modes.hint}
+          <button type="button" onClick={() => openSathi({ mode: "hint", code, lang: c.lang, question: c.md, draft: true })} className="rounded-full bg-muted px-3 py-1.5 text-sm font-semibold">
+            {L.hintBtn}
           </button>
         </div>
       </section>

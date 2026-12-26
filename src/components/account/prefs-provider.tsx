@@ -50,7 +50,7 @@ function writeCopy(userId: string, m: Mine) {
 
 /**
  * The member's own layout and display choices in the browser (tab bar, shortcuts, text size,
- * Sathi and chat bubbles). Pages are cached for everyone, so this comes from a copy kept in this
+ * Disha and chat bubbles). Pages are cached for everyone, so this comes from a copy kept in this
  * browser and is refreshed from /api/me/prefs when older than 20 minutes.
  */
 export function PrefsProvider({ children }: { children: React.ReactNode }) {

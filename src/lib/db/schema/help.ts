@@ -95,10 +95,10 @@ export const helpSearches = pgTable(
 );
 
 /*
- * Sathi's learned answers: questions its knowledge and the help articles didn't answer. The first
+ * Disha's learned answers: questions its knowledge and the help articles didn't answer. The first
  * time, an AI model writes a few versions of the answer; after that the same (or a close) question
  * is answered from here, rotating the versions, with no AI call. Editors can correct, add, hide or
- * delete them in Admin → Sathi answers; a hand-written or edited entry is source "admin".
+ * delete them in Admin → Disha answers; a hand-written or edited entry is source "admin".
  */
 export const sathiAnswers = pgTable(
   "sathi_answers",

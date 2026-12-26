@@ -126,7 +126,7 @@ Shuvo's own words are quoted in Bengali where the wording matters.
   and nothing that already has its own button.
 
 ### AI tutor
-- Its name is **দিশা**, "নির্দেশনা AI টিউটর" (the site tutor too). Menus, bars and headers say "AI শিক্ষক"; the name shows inside its popup. The brand comes first; answers are always tidy (short parts, lists, tables where they help).
+- Its name is **দিশা**, one assistant for the whole site (once "Sathi"), "নির্দেশনার AI সহকারী ও শিক্ষক". Menus, bars and headers say "দিশা". It answers from its own knowledge first, then as the AI teacher. The brand comes first; answers are always tidy (short parts, lists, tables where they help).
 - Chats are kept only on the learner's device: they survive a reload, there is a list, a new chat and delete (with a popup). The database stores only what the limits need.
 - A photo of a question can be sent. The learner's own bubble is soft green with readable text in both themes. The box shrinks back after sending.
 - The input box looks like Claude's chat composer:
@@ -137,16 +137,11 @@ Shuvo's own words are quoted in Bengali where the wording matters.
 - The voice (mic) button must work. Speaking adds to what is already typed. Errors (mic blocked, nothing heard) show
   a clear Bengali message.
 
-### Floating bubbles (AI tutor and notes)
-- The AI tutor and the notes can each be kept on screen as a sticky bubble, like a chat head. Keep this system.
-- Placement and movement:
-  - Bubbles start at the bottom right, a little above the bottom bar.
-  - They can be dragged anywhere, but never onto the top header or the bottom bar.
-- A bubble stays where it was left: scrolling the page (and the phone's address bar) never moves it.
-- The first bubble made sits lowest, later ones above it. Bubbles dropped on each other become one group with a count; tapping it shows
-  them in a small popup and the group turns into a close icon, as in chat.
-- No × button on a bubble. To close one, drag it onto the close spot that appears at the bottom centre,
-  just above the bottom bar, like chat heads.
+### Chat windows and bubbles (Disha and notes)
+- Changed December 2026: the course's own bubble-merging is gone. Disha and the notes are chats in the site-wide chat system
+  (`ChatDock`): a window on computers, a full sheet on phones, a bubble when minimised.
+- Minimising a second one gathers them in one bubble with a count by itself, with any ordinary chats; tapping it lists them.
+- The course's More popup has a Messages item.
 
 ### Labs and playground
 - A lab is a place to experiment, not a demo: the learner changes everything that matters (values, sizes, rules, speed) and sees the result at once.

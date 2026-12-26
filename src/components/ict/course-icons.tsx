@@ -13,6 +13,7 @@ export {
   House as HomeIcon,
   Info as InfoIcon,
   LayoutGrid as MoreIcon,
+  MessageCircle as ChatIcon,
   MessageCircleQuestion as QaIcon,
   Megaphone as NewsIcon,
   NotebookPen as NotesIcon,

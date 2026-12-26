@@ -51,7 +51,7 @@ export function DocActions({
 
 /**
  * "Was this helpful?" — saved for the team (doc_feedback; staff see it on /admin/help). A "no"
- * asks for an optional one-line note and points to Sathi and the contact form.
+ * asks for an optional one-line note and points to Disha and the contact form.
  */
 export function DocFeedback({
   locale,

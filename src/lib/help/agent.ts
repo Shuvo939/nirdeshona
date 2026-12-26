@@ -20,7 +20,7 @@ import { learnedAnswer, pickVersion, rememberAnswer } from "./learned";
 import { intentOf, normalize, search, terms, type HelpDoc } from "./search";
 
 /*
- * Sathi, the help centre's support agent. It answers from Nirdeshona's own content and data, in
+ * Disha, the help centre's support agent. It answers from Nirdeshona's own content and data, in
  * this order: small talk → asking for a person → the reader's own account (signed in) → live
  * site data (plans and prices, upcoming live exams) → the agent's knowledge (kb.ts) and the help
  * articles → the site's own articles, courses, exams and documents. Only when none of that fits a
@@ -46,9 +46,9 @@ export type AgentReply = {
   source: "smalltalk" | "chat" | "handoff" | "account" | "data" | "kb" | "help" | "learned" | "site" | "ai" | "fallback";
 };
 
-export const AGENT_NAME = { bn: "সাথী", en: "Sathi" } as const;
+export const AGENT_NAME = { bn: "দিশা", en: "Disha" } as const;
 
-type Viewer = { id: string; name: string } | null;
+export type Viewer = { id: string; name: string } | null;
 type Doc = HelpDoc & { kind: "kb" | "help"; href?: string; next?: string[] };
 
 const CONFIDENT = 5;
@@ -61,18 +61,18 @@ const SUGGEST: Record<Lang, string[]> = {
 const L = {
   bn: {
     greeting: [
-      "আসসালামু আলাইকুম! আমি সাথী, নির্দেশনার সহায়তা থেকে। কী নিয়ে সাহায্য লাগবে বলুন — অ্যাকাউন্ট, পরীক্ষা, কোর্স, প্ল্যান, যেকোনো কিছু।",
-      "হ্যালো! আমি সাথী। নির্দেশনা ব্যবহার করতে গিয়ে কোথাও আটকে গেলে বলুন, একসাথে ঠিক করে ফেলি।",
+      "আসসালামু আলাইকুম! আমি দিশা, নির্দেশনার সহায়তা থেকে। কী নিয়ে সাহায্য লাগবে বলুন — অ্যাকাউন্ট, পরীক্ষা, কোর্স, প্ল্যান, যেকোনো কিছু।",
+      "হ্যালো! আমি দিশা। নির্দেশনা ব্যবহার করতে গিয়ে কোথাও আটকে গেলে বলুন, একসাথে ঠিক করে ফেলি।",
       "ওয়ালাইকুম আসসালাম! কেমন আছেন? পড়াশোনা, পরীক্ষা নাকি একটু গল্প — কী দিয়ে শুরু করব? 😊",
-      "হাই! সাথী হাজির। আজ কী নিয়ে কথা বলবেন — কোনো প্রশ্ন, পড়ার টিপস, নাকি একটা জোকস? 😄",
-      "স্বাগতম! আপনার পড়াশোনার সঙ্গী সাথী এখানে। যা জানতে চান, নিঃসংকোচে লিখুন।",
+      "হাই! দিশা হাজির। আজ কী নিয়ে কথা বলবেন — কোনো প্রশ্ন, পড়ার টিপস, নাকি একটা জোকস? 😄",
+      "স্বাগতম! আপনার পড়াশোনার সঙ্গী দিশা এখানে। যা জানতে চান, নিঃসংকোচে লিখুন।",
     ],
     thanks: ["আপনাকেও ধন্যবাদ! আর কিছু লাগলে এখানেই লিখবেন।", "খুশি হলাম কাজে লাগাতে পেরে। আর কোনো প্রশ্ন আছে?", "আপনার উপকারে আসতে পেরে ভালো লাগল! 😊", "যেকোনো সময়! পড়াশোনা ভালো চলুক। 📚"],
     bye: ["ভালো থাকবেন! দরকার হলে যেকোনো সময় এখানে চলে আসবেন।", "আল্লাহ হাফেজ! পড়াশোনা ভালো চলুক।", "আবার কথা হবে! নিজের যত্ন নেবেন। 🌸", "বিদায়! পরের পরীক্ষায় দারুণ কিছু করুন। 💪"],
     how: ["ভালো আছি, জিজ্ঞেস করার জন্য ধন্যবাদ! আপনি কেমন আছেন? কীভাবে সাহায্য করতে পারি?", "আলহামদুলিল্লাহ, ভালো! আজ আপনার দিন কেমন যাচ্ছে? 😊", "দারুণ আছি — আপনার সাথে কথা বলে আরও ভালো লাগছে! পড়াশোনা কেমন চলছে?"],
     ok: ["আচ্ছা। আর কিছু জানতে চাইলে বলুন।", "ঠিক আছে! অন্য কোনো বিষয়ে সাহায্য লাগবে?", "জি, বুঝেছি। আর কিছু?", "ঠিক আছে! আমি এখানেই আছি। 😊"],
-    who: "আমি সাথী — নির্দেশনার সহায়তা সহকারী। অ্যাকাউন্ট, পরীক্ষা, কোর্স, সার্টিফিকেট, প্ল্যান, গ্রুপ, টুলস — সাইটের যেকোনো কিছু নিয়ে প্রশ্ন করতে পারেন। যা আমি সমাধান করতে পারব না, তা আমাদের দলের কাছে পৌঁছে দেব।",
-    bot: "আমি সাথী, নির্দেশনার স্বয়ংক্রিয় সহায়তা সহকারী — মানুষ নই, তবে নির্দেশনার সব নিয়ম আর আপনার অ্যাকাউন্টের তথ্য দেখে উত্তর দিতে পারি। মানুষের সাথে কথা বলতে চাইলে বলুন, আপনার প্রশ্নটি আমাদের দলের কাছে পাঠিয়ে দেব।",
+    who: "আমি দিশা, নির্দেশনার AI সহকারী ও শিক্ষক। অ্যাকাউন্ট, পরীক্ষা, কোর্স, প্ল্যান নিয়ে সাহায্য করি, আবার পড়ার প্রশ্নও বুঝিয়ে দিই। লগইন করা থাকলে বই বা খাতার ছবিও দিতে পারেন। যা পারব না, তা আমাদের দলের কাছে পৌঁছে দেব।",
+    bot: "আমি দিশা, নির্দেশনার স্বয়ংক্রিয় সহায়তা সহকারী — মানুষ নই, তবে নির্দেশনার সব নিয়ম আর আপনার অ্যাকাউন্টের তথ্য দেখে উত্তর দিতে পারি। মানুষের সাথে কথা বলতে চাইলে বলুন, আপনার প্রশ্নটি আমাদের দলের কাছে পাঠিয়ে দেব।",
     upset: "দুঃখিত, ঝামেলায় পড়েছেন বুঝতে পারছি। ঠিক কী হচ্ছে একটু খুলে বলবেন? (কোন পেজে, কী করতে গিয়ে, কী দেখাচ্ছে) — আমি এখনই দেখছি। চাইলে সরাসরি আমাদের দলের কাছেও পাঠাতে পারি।",
     handoff: "অবশ্যই। নিচের ফর্মে আপনার সমস্যাটা লিখে পাঠান — আমাদের দলের একজন ইমেইলে উত্তর দেবেন, সাধারণত এক কর্মদিবসের মধ্যে। এই কথোপকথনটিও সাথে যাবে, তাই আবার সব লিখতে হবে না।",
     login: "এটা আপনার অ্যাকাউন্টের তথ্য, তাই আগে লগইন করতে হবে। লগইন করে আবার জিজ্ঞেস করুন — সাথে সাথে দেখিয়ে দেব।",
@@ -101,17 +101,17 @@ const L = {
   },
   en: {
     greeting: [
-      "Hi! I'm Sathi from Nirdeshona support. What can I help with — your account, exams, courses, plans, anything.",
-      "Hello! I'm Sathi. Stuck somewhere on Nirdeshona? Tell me and we'll sort it out.",
+      "Hi! I'm Disha from Nirdeshona support. What can I help with — your account, exams, courses, plans, anything.",
+      "Hello! I'm Disha. Stuck somewhere on Nirdeshona? Tell me and we'll sort it out.",
       "Hey there! Study question, exam help or just a chat — where shall we start? 😊",
-      "Hi! Sathi here, your study buddy. Ask me anything.",
+      "Hi! Disha here, your study buddy. Ask me anything.",
     ],
     thanks: ["You're welcome! Write here any time you need something.", "Glad that helped. Anything else?", "Any time! Good luck with your studies. 📚"],
     bye: ["Take care! Come back here whenever you need help.", "Bye for now — good luck with your studies!", "See you! Look after yourself. 🌸"],
     how: ["I'm doing well, thanks for asking! How are you? How can I help?", "Great, thanks! How's your day going? 😊"],
     ok: ["Alright. Ask me anything else you need.", "Okay! Anything else I can help with?", "Got it. I'm right here. 😊"],
-    who: "I'm Sathi, Nirdeshona's support assistant. Ask me about your account, exams, courses, certificates, plans, groups, tools — anything on the site. What I can't solve, I'll pass to our team.",
-    bot: "I'm Sathi, Nirdeshona's automated support assistant — not a person, but I can look at Nirdeshona's rules and your own account to answer. If you'd rather talk to a person, say so and I'll pass your question to our team.",
+    who: "I'm Disha, Nirdeshona's AI assistant and teacher. I help with your account, exams, courses and plans, and I explain study questions too. Signed in, you can also send a photo of your book or notes. What I can't solve, I'll pass to our team.",
+    bot: "I'm Disha, Nirdeshona's automated support assistant — not a person, but I can look at Nirdeshona's rules and your own account to answer. If you'd rather talk to a person, say so and I'll pass your question to our team.",
     upset: "Sorry you're having trouble. Could you tell me a little more — which page, what you were trying to do, and what you see? I'll look right away. I can also send it straight to our team.",
     handoff: "Of course. Describe the problem in the form below — someone from our team will reply by e-mail, usually within one working day. This conversation goes with it, so you won't need to repeat yourself.",
     login: "That's your account information, so please log in first. Then ask again and I'll show you right away.",
@@ -309,7 +309,7 @@ async function siteAnswer(message: string, lang: Lang): Promise<AgentCard[]> {
 }
 
 /** Words that make a question about Nirdeshona itself (its account, exams, courses, plans…). */
-const SITE_WORDS = /(নির্দেশনা|nirdeshona|সাইট|ওয়েবসাইট|website|অ্যাকাউন্ট|একাউন্ট|account|লগইন|login|সাইন ?ইন|sign ?in|পাসওয়ার্ড|password|প্ল্যান|plan|প্রো|\bpro\b|পেমেন্ট|payment|বিকাশ|নগদ|সার্টিফিকেট|certificate|সনদ|কোর্স|course|পরীক্ষা দেব|পরীক্ষা দিব|মডেল টেস্ট|exam|প্র্যাকটিস|practice|রিভিশন|revision|পয়েন্ট|point|ব্যাজ|badge|গ্রুপ|group|কমিউনিটি|community|পোস্ট|post|প্রোফাইল|profile|নোটিফিকেশন|notification|ড্যাশবোর্ড|dashboard|ফলাফল|result|রেজাল্ট|ব্লগ|blog|অ্যাপ|app|ডার্ক মোড|dark mode|ভাষা বদল|রিপোর্ট|report|ট্র্যাশ|trash|মুছ|delete|সাথী|sathi|বিজ্ঞাপন|\bad\b|ads)/i;
+const SITE_WORDS = /(নির্দেশনা|nirdeshona|সাইট|ওয়েবসাইট|website|অ্যাকাউন্ট|একাউন্ট|account|লগইন|login|সাইন ?ইন|sign ?in|পাসওয়ার্ড|password|প্ল্যান|plan|প্রো|\bpro\b|পেমেন্ট|payment|বিকাশ|নগদ|সার্টিফিকেট|certificate|সনদ|কোর্স|course|পরীক্ষা দেব|পরীক্ষা দিব|মডেল টেস্ট|exam|প্র্যাকটিস|practice|রিভিশন|revision|পয়েন্ট|point|ব্যাজ|badge|গ্রুপ|group|কমিউনিটি|community|পোস্ট|post|প্রোফাইল|profile|নোটিফিকেশন|notification|ড্যাশবোর্ড|dashboard|ফলাফল|result|রেজাল্ট|ব্লগ|blog|অ্যাপ|app|ডার্ক মোড|dark mode|ভাষা বদল|রিপোর্ট|report|ট্র্যাশ|trash|মুছ|delete|দিশা|disha|সাথী|sathi|বিজ্ঞাপন|\bad\b|ads)/i;
 
 const CARD_STOP = new Set("সম্পর্কে নিয়ে বিষয়ে বলো বলুন বলেন জানাও কিছু তথ্য দাও দিন একটু আমাকে কী কি কেন কীভাবে কিভাবে কোথায় কবে কত কোন জানো জানেন হয় হবে করে করব করবো আছে নেই about tell what how why where when which the and with from your for".split(" "));
 
@@ -335,7 +335,7 @@ async function aiAnswer(message: string, lang: Lang, context: Doc[]): Promise<Ai
     .map((d, i) => `[${i + 1}] ${d.title}\n${d.body.slice(0, 900)}`)
     .join("\n\n");
   const system = [
-    `You are Sathi, the support assistant of Nirdeshona (nirdeshona.com), a Bangladeshi learning site with articles, exams, courses, community groups and tools.`,
+    `You are Disha, the support assistant of Nirdeshona (nirdeshona.com), a Bangladeshi learning site with articles, exams, courses, community groups and tools.`,
     `Answer in ${lang === "bn" ? "natural, warm Bangla" : "clear, friendly English"}, in at most 120 words of Markdown.`,
     `Write ${VERSIONS} versions of the answer with the same facts but different wording and openings, so a repeat question doesn't get the same words.`,
     `Use ONLY the facts below. If they don't answer the question, set "found" to false — never invent features, prices, dates or policies.`,
@@ -355,7 +355,7 @@ async function aiAnswer(message: string, lang: Lang, context: Doc[]): Promise<Ai
 }
 
 /**
- * Sathi as a study companion when nothing on the site answers: general knowledge and friendly
+ * Disha as a study companion when nothing on the site answers: general knowledge and friendly
  * conversation, short and warm, varied (higher temperature). Never states Nirdeshona facts (prices,
  * rules, dates) — those come only from the site's own data above. Personal details removed; the
  * same daily AI cap as every support answer.
@@ -366,10 +366,10 @@ async function aiChat(message: string, lang: Lang, history: AgentTurn[]): Promis
   if (words < 2) return null;
   const recent = history
     .slice(-6)
-    .map((h) => `${h.role === "user" ? "Student" : "Sathi"}: ${stripPersonal(h.text).slice(0, 300)}`)
+    .map((h) => `${h.role === "user" ? "Student" : "Disha"}: ${stripPersonal(h.text).slice(0, 300)}`)
     .join("\n");
   const system = [
-    `You are Sathi, a warm, cheerful study companion on Nirdeshona, a Bangladeshi learning site for school, college, admission and job-exam students.`,
+    `You are Disha, a warm, cheerful study companion on Nirdeshona, a Bangladeshi learning site for school, college, admission and job-exam students.`,
     `Reply in ${lang === "bn" ? "natural, friendly Bangla (চলিত ভাষা)" : "clear, friendly English"}, in at most 110 words of Markdown. Vary your wording; a light emoji is fine.`,
     `You may explain study topics (science, maths, languages, Bangladesh, general knowledge) simply and correctly, and chat kindly about everyday things.`,
     `Never state facts about Nirdeshona itself (prices, plans, rules, dates, features) — say the support chat can check those. Never claim to be human.`,
@@ -410,8 +410,13 @@ async function fromAi(out: AiOut, ctx: { message: string; lang: Lang; standalone
 
 /* -------------------------------------------------------------- main */
 
-export async function agentReply(input: { message: string; history: AgentTurn[]; uiLocale: Lang; viewer: Viewer }): Promise<AgentReply> {
-  const { message, history, viewer } = input;
+/**
+ * `teach` is Disha's AI teacher (disha.ts), asked for a study question nothing here answers; null
+ * from it lets the short study companion try. `inCourse`: the reader is inside HSC ICT, where a
+ * question is about the lesson unless it plainly names something of the site.
+ */
+export async function agentReply(input: { message: string; history: AgentTurn[]; uiLocale: Lang; viewer: Viewer; inCourse?: boolean; teach?: () => Promise<AgentReply | null> }): Promise<AgentReply> {
+  const { message, history, viewer, inCourse = false } = input;
   // A follow-up keeps the language of the conversation; otherwise the message decides.
   const lastUser = [...history].reverse().find((h) => h.role === "user")?.text ?? "";
   const lang = detectLang(message, lastUser ? detectLang(lastUser, input.uiLocale) : input.uiLocale);
@@ -432,19 +437,23 @@ export async function agentReply(input: { message: string; history: AgentTurn[];
   if (st === "bot") return { lang, text: T.bot, suggestions: [lang === "bn" ? "মানুষের সাথে কথা বলতে চাই" : "Talk to a person"], source: "smalltalk" };
   if (st === "ok") return { lang, text: vary(T.ok, seed), suggestions: SUGGEST[lang].slice(0, 3), source: "smalltalk" };
   if (HUMAN.test(seed) || intentOf(message) === "contact") return { lang, text: T.handoff, handoff: true, suggestions: [], source: "handoff" };
-  if (ci) return { lang, ...chatReply(ci, message, lang), source: "chat" };
-  // Everyday conversation (talk.ts): answers to Sathi's own questions, what the reader is doing,
-  // exams and results, festivals, questions about Sathi… read against Sathi's last message.
+  // Sums in the course may be binary or hexadecimal: the teacher works them out.
+  if (ci && !(inCourse && ci === "math")) return { lang, ...chatReply(ci, message, lang), source: "chat" };
+  // Everyday conversation (talk.ts): answers to Disha's own questions, what the reader is doing,
+  // exams and results, festivals, questions about Disha… read against Disha's last message.
   const lastAgent = [...history].reverse().find((h) => h.role === "agent")?.text ?? "";
   const said = talk(message, lang, lastAgent);
   if (said) return { lang, ...said, source: "chat" };
   // A short remark, not a question: never answered with help articles or site cards.
   const remark = isRemark(message);
 
+  const aboutSite = SITE_WORDS.test(clean(message));
+  const siteToo = !inCourse || (aboutSite && message.trim().split(/\s+/).length <= 14);
+
   // 2. The reader's own account, then live site data.
-  const acc = accountKind(message);
+  const acc = siteToo ? accountKind(message) : null;
   if (acc) return accountAnswer(acc, lang, viewer);
-  const data = dataKind(message);
+  const data = siteToo ? dataKind(message) : null;
   if (data === "prices") return pricesAnswer(lang);
   if (data === "live") return liveAnswer(lang);
 
@@ -456,7 +465,7 @@ export async function agentReply(input: { message: string; history: AgentTurn[];
     if (joined.length && joined[0].score > (hits[0]?.score ?? 0)) hits = joined;
   }
   const top = hits[0];
-  if (top && top.score >= CONFIDENT && !remark) {
+  if (top && top.score >= CONFIDENT && !remark && siteToo) {
     await log(lang, message, hits.length);
     const d = top.doc;
     const rest = hits.slice(1).filter((h) => h.score >= CONFIDENT / 2).map((h) => h.doc);
@@ -467,14 +476,15 @@ export async function agentReply(input: { message: string; history: AgentTurn[];
   }
 
   // 4. General knowledge (knowledge-data.ts): Bangladesh, history, science, maths, grammar, study…
-  const known = remark ? null : knowledgeAnswer(message, lang);
+  //    In the course only for a plain "what is X": longer questions there deserve the teacher.
+  const known = remark || (inCourse && message.trim().split(/\s+/).length > 4) ? null : knowledgeAnswer(message, lang);
   if (known) {
     await log(lang, message, 1);
     return { lang, text: known.text, suggestions: lang === "bn" ? ["আরও সহজ করে বলো", "একটা উদাহরণ দাও", "পড়ার টিপস দাও"] : ["Explain it more simply", "Give an example", "Study tips"], source: "kb" };
   }
 
   // 4b. Learned answers (learned.ts): asked before — by AI once, or written by an editor. Never
-  //     an AI call for a question Sathi already knows.
+  //     an AI call for a question Disha already knows.
   const learned = remark ? null : await learnedAnswer(message, lang);
   if (learned) {
     await log(lang, message, 1);
@@ -484,8 +494,12 @@ export async function agentReply(input: { message: string; history: AgentTurn[];
 
   // A question about the world, not about Nirdeshona: the study companion answers before any site
   // cards, and cards are shown only when they share a real word with the question.
-  const aboutSite = SITE_WORDS.test(clean(message));
-  if (!remark && !aboutSite) {
+  if (!remark && (!aboutSite || inCourse)) {
+    const taught = input.teach && (inCourse || meaningfulTerms(message).length >= 1) ? await input.teach() : null;
+    if (taught) {
+      await log(lang, message, taught.text ? 1 : 0);
+      return taught;
+    }
     const chat = await aiChat(message, lang, history);
     if (chat) {
       await log(lang, message, 1);
@@ -520,6 +534,14 @@ export async function agentReply(input: { message: string; history: AgentTurn[];
   }
   await log(lang, message, 0);
   if (remark) return { lang, ...keepTalking(lang, seed), source: "chat" };
+  if (!aboutSite && !viewer)
+    return {
+      lang,
+      text: lang === "bn" ? "এটার উত্তর এখন আমার কাছে তৈরি নেই। একবার লগইন করে নিন, একদম ফ্রি; তখন AI শিক্ষক হিসেবে ধাপে ধাপে বুঝিয়ে দিতে পারব।" : "I don't have an answer ready for this. Log in, it's free, and I can explain it step by step as your AI teacher.",
+      login: true,
+      suggestions: [],
+      source: "fallback",
+    };
   if (!aboutSite)
     return {
       lang,

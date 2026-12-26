@@ -15,7 +15,7 @@ import { cn } from "@/lib/utils";
 import { CodeEditor } from "./code-editor";
 import { KnobPanel } from "./knobs";
 import { noteActivity, pythonLoaded, runC, runPython, stopRun, type RunResult } from "./runner";
-import { askTutor } from "./tutor-panel";
+import { openSathi } from "@/components/help/open-sathi";
 
 const TraceLab = dynamic(() => import("./labs/trace-lab").then((m) => m.TraceLab), { ssr: false, loading: () => <div className="h-72 animate-pulse rounded-3xl bg-card" /> });
 
@@ -515,12 +515,12 @@ export function CodeRunner({
           </button>
         )}
         {tutor && result && !result.ok && (
-          <button type="button" onClick={() => askTutor({ mode: "mistake", code, lang, output: `${out}\n${result.error ?? ""}`, lesson })} className="inline-flex items-center gap-1.5 rounded-full bg-warning-soft px-3 py-1.5 text-xs font-semibold text-foreground">
+          <button type="button" onClick={() => openSathi({ draft: true, mode: "mistake", code, lang, output: `${out}\n${result.error ?? ""}`, lesson })} className="inline-flex items-center gap-1.5 rounded-full bg-warning-soft px-3 py-1.5 text-xs font-semibold text-foreground">
             <Lightbulb className="size-3.5" /> {L.askMistake}
           </button>
         )}
         {tutor && (
-          <button type="button" onClick={() => askTutor({ mode: "code", code, lang, output: out, lesson })} className="inline-flex items-center gap-1.5 rounded-full bg-muted px-3 py-1.5 text-xs font-semibold">
+          <button type="button" onClick={() => openSathi({ draft: true, mode: "code", code, lang, output: out, lesson })} className="inline-flex items-center gap-1.5 rounded-full bg-muted px-3 py-1.5 text-xs font-semibold">
             <MessageCircleQuestion className="size-3.5" /> {L.askExplain}
           </button>
         )}

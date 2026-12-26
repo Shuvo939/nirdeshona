@@ -17,7 +17,7 @@ export const PHOTO_MAX = 2_400_000;
 export type Turn = { who: "me" | "ai"; text: string };
 export const CONTEXT_MAX = 2400;
 
-const MODE_TASK: Record<TutorMode, string> = {
+export const MODE_TASK: Record<TutorMode, string> = {
   explain: "Explain the concept the student asks about in simple Bangla with one everyday example. Start from the basic idea, then the detail.",
   code: "Explain what the student's code does, line by line where useful, and what it will print for the given input. Do not rewrite it.",
   mistake: "Find the mistake in the student's code or answer. Point to the line and explain WHY it is wrong and how to think about fixing it. Show at most the one corrected line, never the whole solution.",

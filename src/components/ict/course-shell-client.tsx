@@ -6,6 +6,10 @@ import { usePathname } from "next/navigation";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 
 import { List as ContentsIcon } from "@/components/icons";
+import { useAccount } from "@/components/account/account-provider";
+import { openLogin } from "@/components/auth/login-dialog";
+import { openSathi } from "@/components/help/open-sathi";
+import { useChat } from "@/components/messages/chat-dock";
 import { useNewsDot } from "@/components/course/panel-store";
 import { NewsDot, PanelButton } from "@/components/course/panels";
 import { openTool, type ToolId } from "@/components/ict/course-tools";
@@ -53,11 +57,11 @@ export function CourseProgress({ label, locale }: { label: string; locale: Local
 export function CourseNav({ items }: { items: NavItem[] }) {
   const path = usePathname();
   return (
-    <nav className="ml-4 hidden items-center gap-0.5 lg:flex" aria-label="HSC ICT">
+    <nav className="ml-2 hidden shrink-0 items-center gap-0.5 lg:flex 2xl:ml-4" aria-label="HSC ICT">
       {items.map((i) => {
         const on = i.exact ? path === i.href : path.startsWith(i.href);
         return (
-          <Link key={i.href} href={i.href} aria-current={on ? "page" : undefined} className={cn("rounded-full px-3 py-2 text-sm font-semibold transition", on ? "bg-foreground text-background" : "text-foreground/70 hover:bg-muted hover:text-foreground")}>
+          <Link key={i.href} href={i.href} aria-current={on ? "page" : undefined} className={cn("whitespace-nowrap rounded-full px-3 py-2 text-sm font-semibold transition", on ? "bg-foreground text-background" : "text-foreground/70 hover:bg-muted hover:text-foreground")}>
             {i.label}
           </Link>
         );
@@ -261,13 +265,15 @@ export function CourseTabBar({ items, icons, search, more }: { items: NavItem[];
 
 export const MORE_EVENT = "nd:ict-more";
 /** `qa`, `notes` and `news` open the course's popups. `exact` marks the item active only on that very page. */
-export type MoreItem = { href?: string; event?: "contents" | "tutor" | "notes" | "qa" | "news" | ToolId; label: string; icon: ReactNode; need?: "serial"; exact?: boolean; /** Left out on chapter and lesson pages, whose own bar already has it. */ notOnLesson?: boolean; /** Only on chapter and lesson pages, which have no course tab bar. */ onlyOnLesson?: boolean };
+export type MoreItem = { href?: string; event?: "contents" | "tutor" | "chat" | "notes" | "qa" | "news" | ToolId; label: string; icon: ReactNode; need?: "serial"; exact?: boolean; /** Left out on chapter and lesson pages, whose own bar already has it. */ notOnLesson?: boolean; /** Only on chapter and lesson pages, which have no course tab bar. */ onlyOnLesson?: boolean };
 
 /** Every tool of the course in one sheet (phones' "more", the header's tools button). */
 export function CourseMore({ items, title, close, base, locale }: { locale: Locale; items: MoreItem[]; title: string; close: string; base: string }) {
   const [open, setOpen] = useState(false);
   const { me, course } = useIctMe();
   const talk = useCourseTalk();
+  const chat = useChat();
+  const { user } = useAccount();
   const skipped = useLeft();
   const newsDot = useNewsDot(course?.id, course?.newsAt);
   useEffect(() => {
@@ -315,7 +321,8 @@ export function CourseMore({ items, title, close, base, locale }: { locale: Loca
                     onClick={() => {
                       setOpen(false);
                       if (i.event === "contents") window.dispatchEvent(new Event(CONTENTS_EVENT));
-                      if (i.event === "tutor") window.dispatchEvent(new CustomEvent("nd:ict-tutor", { detail: {} }));
+                      if (i.event === "tutor") openSathi();
+                      if (i.event === "chat") return void (user ? chat?.openList() : openLogin(`/${locale}/login?next=${encodeURIComponent(path)}`));
                       if (i.event === "notes" || i.event === "qa" || i.event === "news") talk.open(i.event);
                       if (i.event === "search" || i.event === "marks" || i.event === "study" || i.event === "settings" || i.event === "tour" || i.event === "left") openTool(i.event);
                     }}

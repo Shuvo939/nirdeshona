@@ -17,7 +17,7 @@ type Labels = { menu: string; close: string; title: string; faq: string; ask: st
 /**
  * The help centre's contents behind a list button at the far right of the header — the same menu
  * as the docs': full screen on the grey canvas, each topic a card with its articles, then the FAQ,
- * Sathi (opens the chat popup) and contact.
+ * Disha (opens the chat popup) and contact.
  */
 export function HelpMobileMenu({ locale, topics, labels }: { locale: string; topics: Topic[]; labels: Labels }) {
   const [open, setOpen] = useState(false);

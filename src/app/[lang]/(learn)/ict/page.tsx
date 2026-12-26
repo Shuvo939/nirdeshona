@@ -8,7 +8,7 @@ import { IctDashboard } from "@/components/ict/dashboard";
 import { AppList, AppRow, GroupTitle } from "@/components/ict/app-list";
 import { ChapterCount, ChapterRing, ContinueCard, HomeShortcuts } from "@/components/ict/home-client";
 import { LeftCard } from "@/components/ict/left";
-import { TutorButton } from "@/components/ict/tutor-panel";
+import { TutorButton } from "@/components/ict/tutor-button";
 import Link from "@/components/ui/link";
 import { CHALLENGES } from "@/lib/ict/challenges";
 import { CHAPTERS, lessonKey, totals } from "@/lib/ict/content";

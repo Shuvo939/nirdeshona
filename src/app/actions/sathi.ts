@@ -15,7 +15,7 @@ const Input = z.object({
   keywords: z.string().max(1000).transform((s) => [...new Set(s.split(/[,\n،]/).map((k) => k.trim()).filter(Boolean))].slice(0, 30)),
 });
 
-/** Create or edit one of Sathi's learned answers. The versions come as answer_0, answer_1, … */
+/** Create or edit one of Disha's learned answers. The versions come as answer_0, answer_1, … */
 export async function saveSathiAnswer(_: ActionState, form: FormData): Promise<ActionState> {
   const me = await actionUser("editor");
   const parsed = Input.safeParse(Object.fromEntries(form));
@@ -34,7 +34,7 @@ export async function saveSathiAnswer(_: ActionState, form: FormData): Promise<A
     return { ok: true, id: saved };
   } catch (e) {
     const msg = e instanceof Error ? e.message : "error";
-    return { error: /unique|duplicate/i.test(msg) ? "Sathi already has an answer for this question in this language — edit that one." : msg };
+    return { error: /unique|duplicate/i.test(msg) ? "Disha already has an answer for this question in this language — edit that one." : msg };
   }
 }
 

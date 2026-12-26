@@ -4,7 +4,7 @@ import { ArrowRight } from "@/components/icons";
 import { notFound } from "next/navigation";
 
 import { Lab } from "@/components/ict/lab";
-import { TutorButton } from "@/components/ict/tutor-panel";
+import { TutorButton } from "@/components/ict/tutor-button";
 import Link from "@/components/ui/link";
 import { PageHero } from "@/components/ui/page-hero";
 import { CHAPTERS } from "@/lib/ict/content";

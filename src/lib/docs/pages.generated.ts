@@ -82,8 +82,8 @@ export const DOC_PAGES: DocMeta[] = [
    },
    {
     "depth": 2,
-    "id": "এআই-টিউটর",
-    "text": "এআই টিউটর"
+    "id": "দিশা-আপনার-ai-শিক্ষক",
+    "text": "দিশা, আপনার AI শিক্ষক"
    },
    {
     "depth": 2,
@@ -551,12 +551,17 @@ export const DOC_PAGES: DocMeta[] = [
   "description": "নির্দেশনার সাম্প্রতিক ফিচার আর পরিবর্তন, নতুনগুলো আগে।",
   "order": 1,
   "updated": "2026-12-27",
-  "minutes": 6,
+  "minutes": 7,
   "headings": [
    {
     "depth": 2,
     "id": "ডিসেম্বর-২০২৬",
     "text": "ডিসেম্বর ২০২৬"
+   },
+   {
+    "depth": 3,
+    "id": "দিশা-এক-সহকারী-সবখানে",
+    "text": "দিশা: এক সহকারী, সবখানে"
    },
    {
     "depth": 3,
@@ -685,8 +690,8 @@ export const DOC_PAGES: DocMeta[] = [
    },
    {
     "depth": 3,
-    "id": "সাহায্য-কেন্দ্র-আর-সাথী",
-    "text": "সাহায্য কেন্দ্র আর সাথী"
+    "id": "সাহায্য-কেন্দ্র-আর-দিশা",
+    "text": "সাহায্য কেন্দ্র আর দিশা"
    },
    {
     "depth": 3,
@@ -1227,8 +1232,8 @@ export const DOC_PAGES: DocMeta[] = [
   "locale": "en",
   "section": "editors",
   "slug": "help-centre",
-  "title": "Help centre and Sathi",
-  "description": "Help articles, what readers search for, and how the Sathi support agent finds its answers.",
+  "title": "Help centre and Disha",
+  "description": "Help articles, what readers search for, and how the Disha support agent finds its answers.",
   "order": 4,
   "updated": "2026-12-10",
   "minutes": 1,
@@ -1240,8 +1245,8 @@ export const DOC_PAGES: DocMeta[] = [
    },
    {
     "depth": 2,
-    "id": "sathi-the-support-agent",
-    "text": "Sathi, the support agent"
+    "id": "disha-the-support-agent",
+    "text": "Disha, the support agent"
    }
   ]
  },
@@ -1378,8 +1383,8 @@ export const DOC_PAGES: DocMeta[] = [
    },
    {
     "depth": 2,
-    "id": "ai-tutor",
-    "text": "AI tutor"
+    "id": "disha-your-ai-teacher",
+    "text": "Disha, your AI teacher"
    },
    {
     "depth": 2,
@@ -1896,6 +1901,11 @@ export const DOC_PAGES: DocMeta[] = [
    },
    {
     "depth": 3,
+    "id": "disha-one-assistant-everywhere",
+    "text": "Disha: one assistant everywhere"
+   },
+   {
+    "depth": 3,
     "id": "one-community-new-points",
     "text": "One community, new points"
    },
@@ -2026,8 +2036,8 @@ export const DOC_PAGES: DocMeta[] = [
    },
    {
     "depth": 3,
-    "id": "help-centre-and-sathi",
-    "text": "Help centre and Sathi"
+    "id": "help-centre-and-disha",
+    "text": "Help centre and Disha"
    },
    {
     "depth": 3,

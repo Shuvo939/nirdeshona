@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
-import { TutorIcon } from "@/components/icons/nd-icons";
-import { ArrowRight, Bell, BookOpen, Briefcase, Calculator, ClipboardCheck, ClipboardList, FileText, FolderOpen, GraduationCap, LifeBuoy, Megaphone, MessageCircleQuestion, MessageSquareText, NotebookPen, Search, Sparkles, UserRound, UsersRound } from "@/components/icons";
+import { ArrowRight, Bell, BookOpen, Briefcase, Calculator, ClipboardCheck, ClipboardList, FileText, FolderOpen, GraduationCap, LifeBuoy, Megaphone, MessageSquareText, Search, Sparkles, UserRound, UsersRound } from "@/components/icons";
 import { SathiLink } from "@/components/dashboard/sathi-link";
 import Link from "@/components/ui/link";
 import { tintOf } from "@/lib/content/tint";

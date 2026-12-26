@@ -80,6 +80,8 @@ email via **Resend** (one provider; a second, e.g. AWS SES, can be added later) 
 - Community (`/community`): groups and the Nirdeshona blog only (one menu entry; the blog keeps its `/blog` addresses). The Q&A section and the
   tutor service were removed (Dec 2026): their tables stay, their addresses redirect in `proxy.ts`. Points (`lib/points`) are only for
   contributions to others, never for one's own study.
+- One assistant, **Disha** (`lib/help/disha.ts`, once "Sathi"): knowledge first, then the AI teacher, on every page. One chat system (`ChatDock`): Disha and
+  course Notes are apps in it; never build another bubble or window system.
 
 ## HSC ICT (`/ict`, docs/ICT.md)
 - Lessons, labs and challenges are code (`src/lib/ict/content/ch*.ts`, typed blocks); pages are static (ISR). Progress comes from `/api/ict/me`.

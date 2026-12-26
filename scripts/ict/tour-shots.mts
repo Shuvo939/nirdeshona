@@ -20,7 +20,7 @@ const SHOTS: Record<string, [string, (p: Page) => Promise<unknown>]> = {
   tests: ["/bn/ict/tests", async () => {}],
   labs: ["/bn/ict/number-system-digital-device/half-adder", (p) => p.evaluate(() => { const s = [...document.querySelectorAll("main svg")].sort((a, b) => b.clientHeight * b.clientWidth - a.clientHeight * a.clientWidth)[0]; scrollTo(0, s.getBoundingClientRect().top + scrollY - 80); })],
   code: ["/bn/ict/lab/c", (p) => top(p, ".cm-editor", 130)],
-  tutor: [lesson, (p) => p.evaluate(() => window.dispatchEvent(new CustomEvent("nd:ict-tutor", { detail: {} }))).then(() => p.locator("textarea").last().fill("ভার্চুয়াল রিয়েলিটি সহজ উদাহরণ দিয়ে বোঝাও")) ],
+  tutor: [lesson, (p) => p.evaluate(() => window.dispatchEvent(new CustomEvent("nd:sathi", { detail: {} }))).then(() => p.locator("textarea").last().fill("ভার্চুয়াল রিয়েলিটি সহজ উদাহরণ দিয়ে বোঝাও")) ],
   qa: [lesson, (p) => p.evaluate(() => window.dispatchEvent(new CustomEvent("nd:course-panel", { detail: { kind: "qa" } })))],
   notes: [lesson, (p) => p.evaluate(() => window.dispatchEvent(new CustomEvent("nd:course-panel", { detail: { kind: "notes" } })))],
   study: ["/bn/ict", (p) => p.evaluate(() => window.dispatchEvent(new CustomEvent("nd:ict-tool", { detail: "study" })))],

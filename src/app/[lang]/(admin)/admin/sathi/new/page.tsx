@@ -6,7 +6,7 @@ import { sp } from "@/lib/admin/params";
 import { requireRole } from "@/lib/auth/session";
 import { isLocale } from "@/lib/i18n/config";
 
-export const metadata = { title: "New Sathi answer" };
+export const metadata = { title: "New Disha answer" };
 
 export default async function NewSathiAnswer({ params, searchParams }: PageProps<"/[lang]/admin/sathi/new">) {
   const { lang } = await params;
@@ -16,7 +16,7 @@ export default async function NewSathiAnswer({ params, searchParams }: PageProps
   const locale = sp(s, "locale") === "en" ? "en" : "bn";
   return (
     <>
-      <AdminHeader title="New Sathi answer" text="Sathi will answer this question (and close ones) with one of these versions, without AI." />
+      <AdminHeader title="New Disha answer" text="Disha will answer this question (and close ones) with one of these versions, without AI." />
       <Card>
         <SathiAnswerForm base={`/${lang}/admin/sathi`} preset={{ question: sp(s, "q") ?? "", locale }} />
       </Card>

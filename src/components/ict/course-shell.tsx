@@ -1,11 +1,10 @@
 import { ArrowLeft } from "@/components/icons";
-import { BookmarkIcon, CertificateIcon, ChallengeIcon, CodeIcon, HomeIcon, LabIcon, LeftIcon, MoreIcon, NewsIcon, NotesIcon, ProgressIcon, QaIcon, ReviewIcon, SearchIcon, SettingsIcon, StudyIcon, TestIcon, TourIcon, TutorIcon } from "@/components/ict/course-icons";
+import { BookmarkIcon, CertificateIcon, ChatIcon, ChallengeIcon, CodeIcon, HomeIcon, LabIcon, LeftIcon, MoreIcon, NewsIcon, NotesIcon, ProgressIcon, QaIcon, ReviewIcon, SearchIcon, SettingsIcon, StudyIcon, TestIcon, TourIcon, TutorIcon } from "@/components/ict/course-icons";
 
 import { AppMark } from "@/components/layout/brand";
 import { HeaderAccount } from "@/components/layout/header-account";
 import { NavProgress } from "@/components/layout/nav-progress";
 import { CourseNotesSheet } from "@/components/ict/course-notes-sheet";
-import { CourseBubbles } from "@/components/ict/bubbles";
 import { IctPopups } from "@/components/ict/course-popups";
 import { CourseTools, ToolButton } from "@/components/ict/course-tools";
 import Link from "@/components/ui/link";
@@ -19,7 +18,7 @@ import { getDict } from "@/lib/i18n/dict";
 import { href } from "@/lib/utils";
 
 import { CourseContents, CourseMore, CourseNav, CourseProgress, CourseTabBar, HeaderNext, LessonScroll, MoreButton, NewsHeaderButton, NotesHeaderButton, QaHeaderButton, TestsHeaderLink, type MoreItem, type Outline } from "./course-shell-client";
-import { TutorButton } from "./tutor-panel";
+import { TutorButton } from "./tutor-button";
 
 /** The chapters and lessons, slim (titles and keys only), for the contents drawer. */
 const OUTLINE: Outline = CHAPTERS.map((c) => ({ n: c.n, slug: c.slug, title: c.title, lessons: c.lessons.map((l) => ({ slug: l.slug, title: l.title, minutes: l.minutes, key: lessonKey(c, l), parts: partsOf(l.blocks, BOARD_COUNT[lessonKey(c, l)] ?? 0) })) }));
@@ -53,6 +52,7 @@ export async function IctCourseHeader({ locale }: { locale: Locale }) {
     { href: "code", label: S.code, icon: <CodeIcon className={i} />, onlyOnLesson: true },
     { href: "challenges", label: S.challenges, icon: <ChallengeIcon className={i} />, onlyOnLesson: true },
     { event: "qa", label: S.qa, icon: <QaIcon className={i} />, notOnLesson: true },
+    { event: "chat", label: t.messages.title, icon: <ChatIcon className={i} /> },
     { event: "news", label: P.news, icon: <NewsIcon className={i} /> },
     { event: "left", label: L.left.title, icon: <LeftIcon className={i} /> },
     { event: "marks", label: L.tools.marks, icon: <BookmarkIcon className={i} /> },
@@ -83,7 +83,7 @@ export async function IctCourseHeader({ locale }: { locale: Locale }) {
             <CourseProgress label={S.progressN} locale={locale} />
           </Link>
           <CourseNav items={nav} />
-          <div className="ml-auto pl-1 lg:ml-3">
+          <div className="ml-auto min-w-0 pl-1 lg:ml-3">
             <HeaderNext base={home} label={S.continue} />
           </div>
           <div className="ml-auto flex shrink-0 items-center gap-2 sm:gap-2.5">
@@ -117,11 +117,10 @@ export async function IctCourseHeader({ locale }: { locale: Locale }) {
         more={{ label: S.more, icon: <MoreIcon className="size-6" /> }}
       />
       <CourseMore locale={locale} title={S.more} close={S.close} base={home} items={more} />
-      <IctPopups locale={locale} community={t.community} notes={t.notes} bubble={S.bubble} />
+      <IctPopups locale={locale} community={t.community} notes={t.notes} />
       {/* The old, read-only list: opens only while the popup is switched off in Admin → Settings. */}
       <CourseNotesSheet locale={locale} S={S} allHref={href(locale, "/dashboard/notes?course={courseId}")} />
       <CourseTools locale={locale} T={L.tools} left={L.left} close={S.close} outline={ictOutline()} theme={{ theme: t.ui.theme, light: t.ui.light, dark: t.ui.dark, system: t.ui.system }} sizes={t.ui.readSize} />
-      <CourseBubbles labels={{ tutor: L.tutor, notes: S.courseNotes, close: S.close, group: S.bubbles, apart: S.bubblesApart }} locale={locale} />
     </>
   );
 }

@@ -20,7 +20,7 @@ updated: 2026-12-27
 | **Storage** | Warn when stored files pass a size |
 
 > [!TIP]
-> AI budgets are the main cost control. Over the grading cap, written answers go to teachers; over the comment-translation cap, a free backup translates; over the help-centre cap, Sathi answers from its own knowledge only.
+> AI budgets are the main cost control. Over the grading cap, written answers go to teachers; over the comment-translation cap, a free backup translates; over the help-centre cap, Disha answers from its own knowledge only.
 
 ## Homepage
 

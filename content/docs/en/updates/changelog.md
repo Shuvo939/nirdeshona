@@ -7,6 +7,9 @@ updated: 2026-12-27
 
 ## December 2026
 
+### Disha: one assistant everywhere
+Sathi is now **Disha**. The same assistant helps with the site and explains your studies on ordinary pages, posts and courses. It answers from its own knowledge first and turns to the AI teacher when it has no answer. In **Messages**, Disha now opens on the right like any other chat. Course **Notes** are a chat window and bubble too, and minimised ones gather in one bubble. The course's **More** menu has **Messages**. [Details](/docs/learners/results-revision)
+
 ### One community, new points
 The feed and the community are now one place, **Community**, with groups and the Nirdeshona blog. The separate Q&A and tutor sections are gone; post questions in a group. Points are now only for helping others and contributing. **Exams** joined the bottom bar on phones. [Details](/docs/learners/community)
 
@@ -85,8 +88,8 @@ The [tools](/tools) page now has 15 tools: a new age calculator, taka in words, 
 ### Documentation
 These docs: separate guides for learners, teachers and the team, quick search (`Ctrl` + `K`), an in-page outline and previous/next pages.
 
-### Help centre and Sathi
-The help centre is now its own space. [Sathi](/help/ask) answers instantly in your language — including your results, plan, courses and certificates. When it can't help, it passes the question to our team with the whole conversation.
+### Help centre and Disha
+The help centre is now its own space. [Disha](/help/ask) answers instantly in your language — including your results, plan, courses and certificates. When it can't help, it passes the question to our team with the whole conversation.
 
 ### Offline reading
 Keep articles and course lessons on your phone and read without internet. [Details](/docs/start/app)

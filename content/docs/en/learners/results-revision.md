@@ -41,13 +41,13 @@ The revision page shows how many are due now; start with 5, 10 or 20, or one sub
 
 [Study](/study) has a new question every day. Answer every day to grow your **streak** — an easy way to keep the habit.
 
-## AI tutor
-Ask any study question at **Revision → AI tutor** (/en/study/tutor). The tutor explains it simply, step by step; when the answer comes from Nirdeshona's published articles, **Sources** links appear below it. Follow-ups like "explain it more simply" work too.
+## Disha, your AI teacher
+Open **Disha** on any page, or go to **Revision → Disha** (/en/study/tutor), and ask any study question. It answers from what it already knows first; when it has no answer it explains as an AI teacher, simply and step by step; when the answer comes from Nirdeshona's published articles, **Sources** links appear below it. Follow-ups like "explain it more simply" work too.
 
 - Everyone signed in gets a few free questions a day; plans can include more. A bar under the question box shows how many are left and when they start again. A question only counts when an answer comes back.
-- The tutor is closed while you have an exam running.
+- The AI teacher is closed while you have an exam running.
 - Conversations are kept on your device for your account (the last 12), so leaving the page loses nothing. **Earlier chats** reopens one, **New chat** starts afresh; signing out removes them. They are never saved on Nirdeshona's servers. Details like phone numbers or e-mail addresses are removed before the question is sent.
-- AI can make mistakes; check important facts with your book or teacher. The tutor won't write essays or assignments for you — it helps you understand.
+- AI can make mistakes; check important facts with your book or teacher. Disha won't write essays or assignments for you — it helps you understand.
 
 ## PDF assistant
 At **Revision → PDF assistant** (/en/study/pdf), press **Choose a PDF** to open your own PDF (up to 30 MB, the first 400 pages) — a book, notes, a circular or a question paper. Then ask, for example "Summarise the main points" or "Explain page 12". Each answer lists the pages it used.
