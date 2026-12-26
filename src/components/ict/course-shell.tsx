@@ -88,12 +88,12 @@ export async function IctCourseHeader({ locale }: { locale: Locale }) {
             <HeaderNext base={home} label={S.continue} />
           </div>
           <div className="ml-auto flex shrink-0 items-center gap-2 sm:gap-2.5">
-            <ToolButton id="search" label={L.tools.search} className="grid size-10 shrink-0 place-items-center rounded-full bg-muted transition hover:bg-muted/70 active:scale-95 max-sm:hidden">
+            <ToolButton id="search" label={L.tools.search} className="grid size-10 shrink-0 place-items-center rounded-full bg-muted text-muted-foreground transition hover:bg-muted/70 hover:text-foreground active:scale-95 max-sm:hidden">
               <SearchIcon className="size-5" />
             </ToolButton>
             <QaHeaderButton label={S.qa} />
-            <TutorButton label={L.tutor} className="h-10 bg-muted px-3 text-foreground max-sm:hidden" labelClass="max-lg:hidden" />
-            <MoreButton label={S.more} className="grid size-10 place-items-center rounded-full hover:bg-muted max-sm:hidden">
+            <TutorButton label={L.tutor} className="h-10 bg-muted px-3 text-muted-foreground hover:text-foreground max-sm:hidden" labelClass="max-lg:hidden" />
+            <MoreButton label={S.more} className="grid size-10 place-items-center rounded-full text-muted-foreground hover:bg-muted hover:text-foreground max-sm:hidden">
               <MoreIcon className="size-[26px]" />
             </MoreButton>
             <NewsHeaderButton label={P.news}>
