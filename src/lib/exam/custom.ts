@@ -28,7 +28,7 @@ export const CUSTOM_COUNT_MAX = 100;
 export const CUSTOM_PACE_MIN = 10;
 export const CUSTOM_PACE_MAX = 600;
 export const CUSTOM_TOTAL_MAX = 240;
-export const CUSTOM_SOURCES = ["all", "unseen", "mistakes", "saved"] as const;
+export const CUSTOM_SOURCES = ["all", "unseen", "mistakes", "saved", "board"] as const;
 export const CUSTOM_DIFFICULTIES = ["easy", "medium", "hard"] as const;
 /* Seconds per question; 0 = no timer (a generous limit is still set, the server clock decides). */
 
@@ -70,6 +70,8 @@ export type QuizOptionRow = {
   unseen: number;
   mistakes: number;
   saved: number;
+  /** Past-paper questions a person has checked against the paper. */
+  board: number;
 };
 
 export const liveIds = sql`(select eq.question_id from exam_questions eq join exams e on e.id = eq.exam_id where e.mode = 'live' and e.status in ('draft','scheduled','open'))`;
@@ -80,6 +82,9 @@ const types = sql.join(
 
 /** Gap questions (word tables, drag & drop, put-in-order) need the full exam runner, not the quick quiz. */
 export const plainOnly = sql`q.display is null and q.stem not like '%[[%'`;
+
+/** A past-paper question whose source a person has verified (the only kind shown as a board question). */
+export const isBoard = sql`exists (select 1 from question_sources qs where qs.question_id = q.id and qs.kind = 'past_paper' and qs.verified_at is not null)`;
 
 /** Per-user history: questions answered before, and whether any answer was wrong. */
 const mine = (userId: string) =>
@@ -100,7 +105,8 @@ export async function customQuizOptions(locale: "bn" | "en", userId: string): Pr
            count(*)::int as n,
            count(*) filter (where m.question_id is null)::int as unseen,
            count(*) filter (where m.wrong)::int as mistakes,
-           count(*) filter (where b.question_id is not null)::int as saved
+           count(*) filter (where b.question_id is not null)::int as saved,
+           count(*) filter (where ${isBoard})::int as board
     from questions q
     join levels l on l.id = q.level_id
     left join levels pl on pl.id = l.parent_id
@@ -113,7 +119,7 @@ export async function customQuizOptions(locale: "bn" | "en", userId: string): Pr
       and not l.hidden and not s.hidden and not coalesce(c.hidden, false)
     group by l.id, l.slug, pl.slug, l.name_bn, l.name_en, l.sort, s.id, s.slug, s.name_bn, s.name_en, c.id, c.name_bn, c.name_en, c.sort, q.type, q.difficulty
     order by l.sort, s.name_bn, c.sort nulls last`);
-  return [...rows].map((r) => ({ ...r, n: Number(r.n), unseen: Number(r.unseen), mistakes: Number(r.mistakes), saved: Number(r.saved) }));
+  return [...rows].map((r) => ({ ...r, n: Number(r.n), unseen: Number(r.unseen), mistakes: Number(r.mistakes), saved: Number(r.saved), board: Number(r.board) }));
 }
 
 /** Picks random usable question ids for the builder's filters (shared by quizzes and practice). */
@@ -140,6 +146,7 @@ export async function pickQuestions(userId: string, input: Omit<CustomQuizInput,
   if (source === "unseen") where.push(sql`m.question_id is null`);
   if (source === "mistakes") where.push(sql`m.wrong`);
   if (source === "saved") where.push(sql`b.question_id is not null`);
+  if (source === "board") where.push(isBoard);
 
   const picked = [
     ...(await db.execute<{ id: string }>(sql`
@@ -162,7 +169,7 @@ export async function createCustomQuiz(userId: string, input: CustomQuizInput) {
   const bn = input.locale === "bn";
   const source = input.source ?? "all";
   const subjectRows = input.subjectIds?.length === 1 ? await db.select({ bn: subjects.nameBn, en: subjects.nameEn }).from(subjects).where(eq(subjects.id, input.subjectIds[0])) : [];
-  const sourceLabel = { all: "", unseen: bn ? "নতুন প্রশ্ন · " : "New questions · ", mistakes: bn ? "ভুলগুলো · " : "My mistakes · ", saved: bn ? "সংরক্ষিত · " : "Saved · " }[source];
+  const sourceLabel = { all: "", unseen: bn ? "নতুন প্রশ্ন · " : "New questions · ", mistakes: bn ? "ভুলগুলো · " : "My mistakes · ", saved: bn ? "সংরক্ষিত · " : "Saved · ", board: bn ? "বোর্ড প্রশ্ন · " : "Board questions · " }[source];
   const label = subjectRows[0] ? (bn ? subjectRows[0].bn : (subjectRows[0].en ?? subjectRows[0].bn)) : bn ? "মিশ্র" : "Mixed";
   const pace = input.secondsPerQuestion;
   const minutes = input.totalMinutes ? Math.min(CUSTOM_TOTAL_MAX, Math.max(1, input.totalMinutes)) : pace > 0 ? Math.max(1, Math.ceil((picked.length * pace) / 60)) : Math.min(240, Math.max(30, picked.length * 3));

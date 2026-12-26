@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowRight, Check, CheckCircle2, Clock, LogOut, RotateCcw, Shuffle, SkipForward, Sparkles, X, XCircle } from "@/components/icons";
+import { ArrowRight, BadgeCheck, Check, CheckCircle2, Clock, LogOut, RotateCcw, Shuffle, SkipForward, Sparkles, X, XCircle } from "@/components/icons";
 import { useCallback, useEffect, useRef, useState } from "react";
 import ReactMarkdown from "react-markdown";
 
@@ -14,7 +14,7 @@ import { publicUrl } from "@/lib/storage/url";
 import { cn } from "@/lib/utils";
 import { optionLetter } from "@/lib/exam/labels";
 
-export type PracticeQ = { id: string; type: string; stem: string; marks: number; language?: string; options: { id: string; text: string }[] };
+export type PracticeQ = { id: string; type: string; stem: string; marks: number; language?: string; options: { id: string; text: string }[]; pastPaper?: string | null };
 type Check = { correct: boolean; score: number; marks: number; correctOptionIds: string[]; expected: string | null; explanation: string | null };
 type Result = { response: AnswerResponse | null; check: Check | null; skipped: boolean };
 
@@ -241,6 +241,11 @@ export function PracticeRunner({
       </div>
 
       <div className="rounded-3xl border border-border bg-card p-5 shadow-soft sm:p-7">
+        {cur.pastPaper && (
+          <span className="mb-2 inline-flex items-center gap-1 rounded-full bg-success-soft px-2.5 py-0.5 text-xs font-semibold text-success">
+            <BadgeCheck className="size-3.5" /> {cur.pastPaper}
+          </span>
+        )}
         <Md className="text-[1.05rem]">{cur.stem}</Md>
         {multi && <p className="mt-2 text-xs font-medium text-muted-foreground">{t.types.mcq_multi}</p>}
 

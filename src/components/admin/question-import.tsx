@@ -19,10 +19,11 @@ export function QuestionImport({ levels, backHref }: { levels: Level[]; backHref
   const [subjectId, setSubjectId] = useState("");
   const [language, setLanguage] = useState<"bn" | "en">("bn");
   const [status, setStatus] = useState<"draft" | "review" | "active">("draft");
+  const [verified, setVerified] = useState(false);
   const [preview, setPreview] = useState<ImportPreview | null>(null);
   const [pending, start] = useTransition();
   const subjects = levels.find((l) => l.id === levelId)?.subjects ?? [];
-  const defaults = { levelId: levelId || null, subjectId: subjectId || null, language, status };
+  const defaults = { levelId: levelId || null, subjectId: subjectId || null, language, status, verified };
 
   const onFile = async (f: File | undefined) => {
     if (!f) return;
@@ -66,6 +67,10 @@ export function QuestionImport({ levels, backHref }: { levels: Level[]; backHref
             <p>
               One question per row. Supported types: <span className="font-mono text-xs">{CSV_TYPES.join(", ")}</span>. Bangla letters (ক/খ/গ/ঘ) and digits work in
               the <span className="font-mono">correct</span> and number columns. Separate multiple accepted answers or key points with <span className="font-mono">|</span>.
+            </p>
+            <p className="mt-1">
+              Board questions: fill <span className="font-mono">board</span> (ঢাকা, Dhaka …) and <span className="font-mono">year</span> together, plus{" "}
+              <span className="font-mono">chapter</span> (name or number), <span className="font-mono">exam</span> and <span className="font-mono">paper_ref</span>. Never guess a board or a year.
             </p>
             <p className="mt-1">Creative (সৃজনশীল) and comprehension questions need parts — add those in the editor.</p>
           </div>
@@ -130,6 +135,14 @@ export function QuestionImport({ levels, backHref }: { levels: Level[]; backHref
             </select>
           </label>
         </div>
+
+        <label className="mt-4 flex items-start gap-2.5 text-sm">
+          <input type="checkbox" checked={verified} onChange={(e) => (setVerified(e.target.checked), setPreview(null))} className="mt-0.5 size-4 shrink-0 accent-foreground" />
+          <span>
+            <span className="font-semibold">I checked the board questions in this file against the printed papers.</span>{" "}
+            <span className="text-muted-foreground">Only checked questions get the board badge. Without this tick you can check them one by one in the editor.</span>
+          </span>
+        </label>
 
         <div className="mt-4 flex flex-wrap gap-2">
           <button type="button" disabled={!csv || pending} onClick={() => run(false)} className={btnGhost}>

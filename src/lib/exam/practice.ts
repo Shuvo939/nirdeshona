@@ -2,10 +2,13 @@ import "server-only";
 
 import { and, asc, eq, inArray, isNull, sql } from "drizzle-orm";
 
+import { formatNumber } from "@/lib/i18n/config";
 import { db } from "@/lib/db";
 import { answerKeys, questionOptions, questions, type AnswerResponse } from "@/lib/db/schema";
 import { gradeByRules } from "@/lib/grading/rules";
 
+import { verifiedPastPapers } from "./bank";
+import { boardLabel } from "./boards";
 import { CUSTOM_TYPES, liveIds, pickQuestions, type CustomQuizInput } from "./custom";
 
 /*
@@ -16,7 +19,7 @@ import { CUSTOM_TYPES, liveIds, pickQuestions, type CustomQuizInput } from "./cu
  * checked, so practice can't be used to read a live paper.
  */
 
-export type PracticeQuestion = { id: string; type: string; stem: string; marks: number; language?: string; options: { id: string; text: string }[] };
+export type PracticeQuestion = { id: string; type: string; stem: string; marks: number; language?: string; options: { id: string; text: string }[]; pastPaper?: string | null };
 
 export type PracticeCheck = {
   correct: boolean;
@@ -38,11 +41,17 @@ function shuffled<T>(xs: T[]): T[] {
   return a;
 }
 
+/** "এইচএসসি · ঢাকা বোর্ড · ২০২৩" for a verified past-paper question. */
+export function pastPaperLabel(p: { authority: string | null; exam: string | null; year: number | null } | undefined, locale: "bn" | "en"): string | null {
+  return p ? [p.exam, boardLabel(p.authority, locale), p.year ? formatNumber(p.year, locale) : null].filter(Boolean).join(" · ") || null : null;
+}
+
 export async function drawPractice(userId: string, input: Omit<CustomQuizInput, "secondsPerQuestion" | "totalMinutes">): Promise<PracticeQuestion[]> {
   const picked = await pickQuestions(userId, input);
   if (!picked.length) return [];
   const ids = picked.map((p) => p.id);
-  const [qs, opts] = await Promise.all([
+  const [papers, qs, opts] = await Promise.all([
+    verifiedPastPapers(ids),
     db.select({ id: questions.id, type: questions.type, stem: questions.stem, marks: questions.marks, language: questions.language }).from(questions).where(inArray(questions.id, ids)),
     db
       .select({ id: questionOptions.id, questionId: questionOptions.questionId, text: questionOptions.text })
@@ -59,7 +68,7 @@ export async function drawPractice(userId: string, input: Omit<CustomQuizInput, 
     .map((q) => {
       const options = byQ.get(q.id) ?? [];
       // True/false keeps its order; everything else follows the shuffle choice.
-      return { id: q.id, type: q.type, stem: q.stem, marks: Number(q.marks), language: q.language, options: input.shuffleOptions && q.type !== "true_false" ? shuffled(options) : options };
+      return { id: q.id, type: q.type, stem: q.stem, marks: Number(q.marks), language: q.language, options: input.shuffleOptions && q.type !== "true_false" ? shuffled(options) : options, pastPaper: pastPaperLabel(papers.get(q.id), input.locale) };
     });
 }
 

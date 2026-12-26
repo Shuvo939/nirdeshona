@@ -8,6 +8,7 @@ import { ResultPdf } from "@/components/pdf/result-pdf";
 import { humanDuration, shortDuration } from "@/lib/exam/format";
 import type { LeaderRow } from "@/lib/exam/stats";
 import type { getAttemptView } from "@/lib/exam/view";
+import { boardLabel } from "@/lib/exam/boards";
 import { formatNumber, type Locale } from "@/lib/i18n/config";
 import { getDict } from "@/lib/i18n/dict";
 import { cn, href } from "@/lib/utils";
@@ -170,7 +171,7 @@ export function ExamResult({ locale, view, stems, parents, extras }: { locale: L
       correctText: isText && outcomes[i] !== "correct" ? (q.correctText ?? null) : null,
       feedback: q.feedback ?? null,
       explanation: q.explanation ?? null,
-      pastPaper: q.pastPaper ? [q.pastPaper.exam, q.pastPaper.authority, q.pastPaper.year ? formatNumber(q.pastPaper.year, locale) : null].filter(Boolean).join(" · ") || null : null,
+      pastPaper: q.pastPaper ? [q.pastPaper.exam, boardLabel(q.pastPaper.authority, locale), q.pastPaper.year ? formatNumber(q.pastPaper.year, locale) : null].filter(Boolean).join(" · ") || null : null,
       othersPct: extras.rates[q.id] ?? null,
       needsReview: q.status === "needs_review",
       gap: blanks || inlineText(q) ? { q: { type: q.type, stem: q.stem, display: q.display }, response: q.response, right: blanks ? (q.gapKey ?? []) : [[]], notes: q.gapNotes ?? null } : null,

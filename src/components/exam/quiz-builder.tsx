@@ -28,9 +28,10 @@ export type QuizRow = {
   unseen: number;
   mistakes: number;
   saved: number;
+  board: number;
 };
 
-type Source = "all" | "unseen" | "mistakes" | "saved";
+type Source = "all" | "unseen" | "mistakes" | "saved" | "board";
 type Mode = "quiz" | "free";
 const SIZES = [5, 10, 20, 30, 50];
 const PACES = [30, 45, 60, 90, 120, 0];
@@ -64,7 +65,7 @@ export function QuizBuilder({
   t: Dict["exams"];
   q: Dict["quiz"];
   /** Start on this subject / chapter (links from the performance coach: ?subject=&chapter=). */
-  initial?: { subject?: string; chapter?: string };
+  initial?: { subject?: string; chapter?: string; source?: "board" };
   /** The member's class and group (their setup at /welcome): opens on their class, their group's subjects first. */
   mine?: MinePick | null;
 }) {
@@ -84,7 +85,7 @@ export function QuizBuilder({
   }, [rows, mine]);
   const mineLevel = useMemo(() => defaultLevelId(rows, mine), [rows, mine]);
 
-  const [source, setSource] = useState<Source>("all");
+  const [source, setSource] = useState<Source>(initial?.source ?? "all");
   const startRow = initial?.subject ? rows.find((r) => r.subjectId === initial.subject && (!initial.chapter || r.chapterId === initial.chapter)) : undefined;
   const [level, setLevel] = useState<string>(startRow?.levelId ?? mineLevel ?? levels[0]?.id ?? "");
   const [allSubjects, setAllSubjects] = useState(false);
@@ -275,7 +276,7 @@ export function QuizBuilder({
           <label className="flex flex-col gap-1.5 text-sm font-semibold">
             {q.source}
             <select value={source} onChange={(e) => (setSource(e.target.value as typeof source), setChapters([]))} className="h-11 w-full rounded-xl bg-muted px-3 text-[15px] font-medium outline-none focus:ring-2 focus:ring-foreground/15">
-              {(["all", "unseen", "mistakes", "saved"] as const).map((s) => (
+              {(["all", "unseen", "mistakes", "saved", "board"] as const).map((s) => (
                 <option key={s} value={s}>
                   {q.sources[s]} ({n(sourceCount(s))})
                 </option>
