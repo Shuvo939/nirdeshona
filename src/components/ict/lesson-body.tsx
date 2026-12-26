@@ -43,9 +43,19 @@ export function LessonBody({ chapterSlug, lessonSlug, locale }: { chapterSlug: s
               <h2 className="flex items-center gap-2 font-bold">
                 <Hammer className="size-4" /> {L.task}: {l.task.title}
               </h2>
-              <p className="mt-1 text-[15px] leading-relaxed opacity-90">
-                <M>{l.task.md}</M>
-              </p>
+              {l.task.md.includes("```") ? (
+                l.task.md.split(/```\w*\n([\s\S]*?)```/).map((part, k) =>
+                  k % 2 ? (
+                    <pre key={k} className="my-2 w-fit rounded-xl bg-background/10 px-4 py-2.5 font-mono text-[15px] leading-relaxed">{part.trimEnd()}</pre>
+                  ) : (
+                    <p key={k} className="mt-1 text-[15px] leading-relaxed opacity-90"><M>{part.trim()}</M></p>
+                  ),
+                )
+              ) : (
+                <p className="mt-1 text-[15px] leading-relaxed opacity-90">
+                  <M>{l.task.md}</M>
+                </p>
+              )}
               {l.task.lab && (
                 <Link href={`${base}/lab/${l.task.lab}`} className="mt-3 inline-flex h-10 items-center gap-1.5 rounded-full bg-background px-4 text-sm font-semibold text-foreground">
                   <FlaskConical className="size-4" /> {L.openLab}: {L.labNames[l.task.lab]}

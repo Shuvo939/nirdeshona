@@ -8,8 +8,10 @@ import { cn } from "@/lib/utils";
 
 import { chip, chipRow, LabFrame, useLabUse } from "./shared";
 
-const BW = 130;
+const BW = 108;
 const BH = 42;
+/** The flows are drawn on a 480-wide grid; the columns are pulled together so the chart fits a phone. */
+const fit = (b: FBox): FBox => ({ ...b, x: (b.x - 20) * 0.8 + 12 });
 
 function Shape({ b, on }: { b: FBox; on: boolean }) {
   const cls = cn("stroke-2", on ? "fill-warning-soft stroke-warning" : "fill-card stroke-foreground");
@@ -30,7 +32,8 @@ export function FlowchartLab({ algo: a0 = "largest3" }: { algo?: string }) {
   const mark = useLabUse();
   const steps = useMemo(() => flow.run(vals), [flow, vals]);
   const step = steps[Math.min(i, steps.length - 1)];
-  const byId = Object.fromEntries(flow.boxes.map((b) => [b.id, b]));
+  const boxes = flow.boxes.map(fit);
+  const byId = Object.fromEntries(boxes.map((b) => [b.id, b]));
   useEffect(() => {
     if (!playing) return;
     if (i >= steps.length - 1) {
@@ -57,7 +60,7 @@ export function FlowchartLab({ algo: a0 = "largest3" }: { algo?: string }) {
       <g key={`${a.id}-${b.id}`}>
         <path d={d} fill="none" className="stroke-muted-foreground" strokeWidth={1.8} markerEnd="url(#fc-arrow)" />
         {label && (
-          <text x={back ? Math.max(a.x, b.x) + BW + 28 : (x1 + x2) / 2 + (x1 < x2 ? 10 : x1 > x2 ? -20 : 6)} y={back ? (a.y + b.y) / 2 + BH / 2 : (y1 + y2) / 2 - 2} className="fill-muted-foreground text-[11px] font-bold">
+          <text x={back ? Math.max(a.x, b.x) + BW + 28 : (x1 + x2) / 2 + (x1 < x2 ? 10 : x1 > x2 ? -20 : 6)} y={back ? (a.y + b.y) / 2 + BH / 2 : (y1 + y2) / 2 - 2} className="fill-muted-foreground text-[13px] font-bold">
             {label}
           </text>
         )}
@@ -101,20 +104,22 @@ export function FlowchartLab({ algo: a0 = "largest3" }: { algo?: string }) {
         </div>
       </div>
       <div className="mt-3 grid gap-3 lg:grid-cols-[minmax(0,1fr)_14rem]">
-        <div className="nd-scroll-thin overflow-x-auto rounded-2xl bg-muted/40">
-          <svg viewBox="0 0 480 440" className="mx-auto w-full min-w-[420px] max-w-[520px]" role="img" aria-label={flow.label}>
+        <div className="rounded-2xl bg-muted/40">
+          <svg viewBox="0 0 374 452" className="mx-auto w-full max-w-[460px]" role="img" aria-label={flow.label}>
             <defs>
               <marker id="fc-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
                 <path d="M0,0 L10,5 L0,10 z" className="fill-muted-foreground" />
               </marker>
             </defs>
-            {flow.boxes.flatMap((b) => [b.next && arrow(b, byId[b.next]), b.yes && arrow(b, byId[b.yes], "হ্যাঁ"), b.no && arrow(b, byId[b.no], "না")])}
-            {flow.boxes.map((b) => (
+            {boxes.flatMap((b) => [b.next && arrow(b, byId[b.next]), b.yes && arrow(b, byId[b.yes], "হ্যাঁ"), b.no && arrow(b, byId[b.no], "না")])}
+            {boxes.map((b) => (
               <g key={b.id}>
                 <Shape b={b} on={step.box === b.id} />
-                <text x={b.x + BW / 2} y={b.y + BH / 2 + 4} textAnchor="middle" className="fill-foreground text-[12px] font-semibold">
-                  {b.text}
-                </text>
+                {(b.kind === "process" ? b.text.split(", ") : [b.text]).map((t, k, all) => (
+                  <text key={k} x={b.x + BW / 2} y={b.y + BH / 2 + 5 + (k - (all.length - 1) / 2) * 17} textAnchor="middle" className="fill-foreground text-[13px] font-semibold">
+                    {t}
+                  </text>
+                ))}
               </g>
             ))}
           </svg>
