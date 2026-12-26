@@ -126,11 +126,9 @@ export const ADMIN_GROUPS: AdminGroup[] = [
     ],
   },
   {
-    title: "Community & tutors",
+    title: "Community",
     links: [
       { href: "/community", label: "Community", icon: Users, need: "editor", keywords: "groups feed forum" },
-      { href: "/tutors", label: "Tutors", icon: School, need: "editor", keywords: "verification" },
-      { href: "/tuition", label: "Tuition posts", icon: NotebookPen, need: "editor" },
     ],
   },
   {

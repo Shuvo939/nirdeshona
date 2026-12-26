@@ -2,11 +2,11 @@ import { PostComposer } from "@/components/feed/post-composer";
 import type { Locale } from "@/lib/i18n/config";
 import { getDict } from "@/lib/i18n/dict";
 
-/** The "what's on your mind" card at the top of the community feed: post, ask, or go to a group. */
+/** The "what's on your mind" card at the top of the community feed: post in one of the groups. */
 export function CommunityComposer({ locale }: { locale: Locale }) {
   const t = getDict(locale);
   const F = t.feed;
-  return <PostComposer locale={locale} L={{ composer: F.composer, post: F.post, posted: F.posted, createPost: F.createPost, close: F.close, anon: t.groups.anon, ask: t.social.ask, groupPost: t.social.groupPost, failed: t.qa.failed, ...F.where }} />;
+  return <PostComposer locale={locale} L={{ composer: F.composer, post: F.post, posted: F.posted, createPost: F.createPost, close: F.close, anon: t.groups.anon, failed: F.card.failed, ...F.where }} />;
 }
 
 /** Short community rules for the right rail. */

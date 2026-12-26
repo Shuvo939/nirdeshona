@@ -154,16 +154,11 @@ export const DOC_PAGES: DocMeta[] = [
   "section": "learners",
   "slug": "community",
   "title": "কমিউনিটি, লেখা আর পয়েন্ট",
-  "description": "প্রশ্নোত্তর, গ্রুপ, ব্লগ লেখা, পয়েন্ট-ব্যাজ, মেধাতালিকা আর রিপোর্ট করা।",
+  "description": "গ্রুপ, নির্দেশনা ব্লগ, পয়েন্ট-ব্যাজ, অবদানের লিডারবোর্ড আর রিপোর্ট করা।",
   "order": 4,
-  "updated": "2026-12-10",
-  "minutes": 2,
+  "updated": "2026-12-27",
+  "minutes": 1,
   "headings": [
-   {
-    "depth": 2,
-    "id": "প্রশ্নোত্তর",
-    "text": "প্রশ্নোত্তর"
-   },
    {
     "depth": 2,
     "id": "গ্রুপ",
@@ -189,23 +184,13 @@ export const DOC_PAGES: DocMeta[] = [
  {
   "locale": "bn",
   "section": "learners",
-  "slug": "tutors",
-  "title": "টিউটর আর বার্তা",
-  "description": "টিউটর খোঁজা, টিউশন পোস্ট, টিউটর হিসেবে যোগ দেওয়া আর বার্তার নিয়ম।",
+  "slug": "messages",
+  "title": "বার্তা",
+  "description": "কাউকে বার্তা পাঠানো আর নিরাপত্তার নিয়ম।",
   "order": 5,
-  "updated": "2026-12-10",
+  "updated": "2026-12-27",
   "minutes": 1,
   "headings": [
-   {
-    "depth": 2,
-    "id": "টিউটর-খোঁজা",
-    "text": "টিউটর খোঁজা"
-   },
-   {
-    "depth": 2,
-    "id": "টিউটর-হিসেবে-যোগ-দেওয়া",
-    "text": "টিউটর হিসেবে যোগ দেওয়া"
-   },
    {
     "depth": 2,
     "id": "বার্তা",
@@ -242,7 +227,7 @@ export const DOC_PAGES: DocMeta[] = [
   "title": "নির্দেশনা কী",
   "description": "নির্দেশনা কী, কার জন্য, আর এখানে কী কী পাবেন — এক নজরে পুরো প্ল্যাটফর্ম।",
   "order": 1,
-  "updated": "2026-12-10",
+  "updated": "2026-12-27",
   "minutes": 2,
   "headings": [
    {
@@ -565,13 +550,18 @@ export const DOC_PAGES: DocMeta[] = [
   "title": "নতুন কী এল",
   "description": "নির্দেশনার সাম্প্রতিক ফিচার আর পরিবর্তন, নতুনগুলো আগে।",
   "order": 1,
-  "updated": "2026-12-14",
+  "updated": "2026-12-27",
   "minutes": 6,
   "headings": [
    {
     "depth": 2,
     "id": "ডিসেম্বর-২০২৬",
     "text": "ডিসেম্বর ২০২৬"
+   },
+   {
+    "depth": 3,
+    "id": "এক-কমিউনিটি-নতুন-পয়েন্ট",
+    "text": "এক কমিউনিটি, নতুন পয়েন্ট"
    },
    {
     "depth": 3,
@@ -727,7 +717,7 @@ export const DOC_PAGES: DocMeta[] = [
   "title": "Users and roles",
   "description": "The five roles and what each can do, adding users, blocking and deleting accounts, and applications from Work with us.",
   "order": 1,
-  "updated": "2026-12-13",
+  "updated": "2026-12-27",
   "minutes": 2,
   "headings": [
    {
@@ -764,7 +754,7 @@ export const DOC_PAGES: DocMeta[] = [
   "title": "Settings, homepage, plans and limits",
   "description": "Site-wide limits, points, badges, AI budgets, storage alerts, the homepage layout, and Pro plans with feature limits.",
   "order": 2,
-  "updated": "2026-12-12",
+  "updated": "2026-12-27",
   "minutes": 3,
   "headings": [
    {
@@ -1206,10 +1196,10 @@ export const DOC_PAGES: DocMeta[] = [
   "section": "editors",
   "slug": "moderation",
   "title": "Moderation, inbox and community",
-  "description": "Comments, reports, the content filter, trash, the contact inbox, tutors and tuition posts.",
+  "description": "Comments, reports, the content filter, trash, the contact and the inbox.",
   "order": 3,
-  "updated": "2026-12-10",
-  "minutes": 2,
+  "updated": "2026-12-27",
+  "minutes": 1,
   "headings": [
    {
     "depth": 2,
@@ -1230,11 +1220,6 @@ export const DOC_PAGES: DocMeta[] = [
     "depth": 2,
     "id": "inbox",
     "text": "Inbox"
-   },
-   {
-    "depth": 2,
-    "id": "tutors-and-tuition",
-    "text": "Tutors and tuition"
    }
   ]
  },
@@ -1465,16 +1450,11 @@ export const DOC_PAGES: DocMeta[] = [
   "section": "learners",
   "slug": "community",
   "title": "Community, writing and points",
-  "description": "Q&A, groups, writing a blog, points and badges, the leaderboard and reporting.",
+  "description": "Groups, the Nirdeshona blog, points and badges, the contribution leaderboard and reporting.",
   "order": 4,
-  "updated": "2026-12-10",
-  "minutes": 2,
+  "updated": "2026-12-27",
+  "minutes": 1,
   "headings": [
-   {
-    "depth": 2,
-    "id": "qa",
-    "text": "Q&A"
-   },
    {
     "depth": 2,
     "id": "groups",
@@ -1500,23 +1480,13 @@ export const DOC_PAGES: DocMeta[] = [
  {
   "locale": "en",
   "section": "learners",
-  "slug": "tutors",
-  "title": "Tutors and messages",
-  "description": "Finding a tutor, tuition posts, joining as a tutor and how messages work.",
+  "slug": "messages",
+  "title": "Messages",
+  "description": "Messaging someone and the safety rules.",
   "order": 5,
-  "updated": "2026-12-10",
+  "updated": "2026-12-27",
   "minutes": 1,
   "headings": [
-   {
-    "depth": 2,
-    "id": "finding-a-tutor",
-    "text": "Finding a tutor"
-   },
-   {
-    "depth": 2,
-    "id": "joining-as-a-tutor",
-    "text": "Joining as a tutor"
-   },
    {
     "depth": 2,
     "id": "messages",
@@ -1553,7 +1523,7 @@ export const DOC_PAGES: DocMeta[] = [
   "title": "What is Nirdeshona",
   "description": "What Nirdeshona is, who it is for and what you'll find here — the whole platform at a glance.",
   "order": 1,
-  "updated": "2026-12-10",
+  "updated": "2026-12-27",
   "minutes": 2,
   "headings": [
    {
@@ -1916,13 +1886,18 @@ export const DOC_PAGES: DocMeta[] = [
   "title": "What's new",
   "description": "Recent Nirdeshona features and changes, newest first.",
   "order": 1,
-  "updated": "2026-12-14",
-  "minutes": 7,
+  "updated": "2026-12-27",
+  "minutes": 8,
   "headings": [
    {
     "depth": 2,
     "id": "december-2026",
     "text": "December 2026"
+   },
+   {
+    "depth": 3,
+    "id": "one-community-new-points",
+    "text": "One community, new points"
    },
    {
     "depth": 3,

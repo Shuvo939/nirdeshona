@@ -18,7 +18,6 @@ export type ThreadModRow = {
   pinned: boolean;
   faq: boolean;
   anonymous: boolean;
-  answers: number;
   comments: number;
   score: number;
   createdAt: string;
@@ -35,7 +34,7 @@ const run = (action: Parameters<typeof moderateThreadsBulk>[1]) => async (ids: s
   return r.error ? { error: r.error } : { ok: true as const };
 };
 
-/** Community moderation: Q&A questions and group posts, with bulk actions. */
+/** Community moderation: group posts and the FAQ answers, with bulk actions. */
 export function ThreadModeration({ rows }: { rows: ThreadModRow[] }) {
   return (
     <BulkList
@@ -46,7 +45,6 @@ export function ThreadModeration({ rows }: { rows: ThreadModRow[] }) {
         { label: "Close", run: run("close") },
         { label: "Pin", run: run("pin") },
         { label: "Unpin", run: run("unpin") },
-        { label: "Add to FAQ", run: run("faq") },
         { label: "Remove from FAQ", run: run("unfaq") },
         { label: "Dismiss reports", run: run("dismiss") },
       ]}
@@ -59,7 +57,7 @@ export function ThreadModeration({ rows }: { rows: ThreadModRow[] }) {
               <div className="min-w-0 flex-1">
                 <div className="flex flex-wrap items-center gap-2 text-sm">
                   <span className="inline-flex items-center gap-1 rounded-full bg-muted px-2 py-0.5 text-xs font-semibold">
-                    {r.kind === "question" ? <HelpCircle className="size-3" /> : <MessageSquare className="size-3" />} {r.kind === "question" ? "Question" : "Group post"}
+                    {r.kind === "question" ? <HelpCircle className="size-3" /> : <MessageSquare className="size-3" />} {r.kind === "question" ? "FAQ" : "Post"}
                   </span>
                   <span className="font-semibold">{r.author ?? "—"}</span>
                   {r.anonymous && <span className="text-xs text-muted-foreground">(shown as anonymous)</span>}
@@ -78,7 +76,7 @@ export function ThreadModeration({ rows }: { rows: ThreadModRow[] }) {
                 <p className={cn("mt-1 line-clamp-3 whitespace-pre-wrap break-words text-sm", r.status === "hidden" && "text-muted-foreground line-through")}>{r.body}</p>
                 <div className="mt-2 flex flex-wrap items-center gap-3 text-xs text-muted-foreground">
                   <span>
-                    {r.score} votes · {r.answers} answers · {r.comments} comments
+                    {r.score} votes · {r.comments} comments
                   </span>
                   <a href={r.url} target="_blank" rel="noopener" className="inline-flex items-center gap-1 text-primary hover:underline">
                     <ExternalLink className="size-3" /> {r.where}

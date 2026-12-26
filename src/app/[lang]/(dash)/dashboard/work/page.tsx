@@ -4,7 +4,7 @@ import { notFound, redirect } from "next/navigation";
 import type { ReactNode } from "react";
 
 import { Markdown } from "@/components/content/markdown";
-import { GradeItem, InboxItem, PostItem, QuestionItem, ReportItem, TutorItem, WriterItem } from "@/components/today/work-items";
+import { GradeItem, InboxItem, PostItem, QuestionItem, ReportItem, WriterItem } from "@/components/today/work-items";
 import Link from "@/components/ui/link";
 import { PageHero } from "@/components/ui/page-hero";
 import { requireUser, roleAtLeast } from "@/lib/auth/session";
@@ -31,7 +31,7 @@ export default async function TodaysWork({ params }: PageProps<"/[lang]/dashboar
   const L = t.today;
   const n = (v: number) => formatNumber(v, lang);
   const w = await todaysWork(user);
-  const total = w.grade.total + w.questions.total + w.posts.total + w.writers.total + w.reports.total + w.inbox.total + w.tutors.total;
+  const total = w.grade.total + w.questions.total + w.posts.total + w.writers.total + w.reports.total + w.inbox.total;
   const more = (total: number, shown: number) => (total > shown ? <p className="px-2 text-xs text-muted-foreground">{L.more.replace("{n}", n(total - shown))}</p> : null);
   const when = (d: Date | null | undefined) => (d ? formatDate(d, lang, true) : "");
 
@@ -48,7 +48,6 @@ export default async function TodaysWork({ params }: PageProps<"/[lang]/dashboar
                 ["writers", L.writers, w.writers.total],
                 ["reports", L.reports, w.reports.total],
                 ["inbox", L.inbox, w.inbox.total],
-                ["tutors", L.tutors, w.tutors.total],
               ] as const
             )
               .filter(([, , c]) => c > 0)
@@ -228,32 +227,6 @@ export default async function TodaysWork({ params }: PageProps<"/[lang]/dashboar
               </InboxItem>
             ))}
             {more(w.inbox.total, w.inbox.rows.length)}
-          </Queue>
-        )}
-
-        {w.tutors.total > 0 && (
-          <Queue id="tutors" icon={<School className="size-5" />} title={L.tutors} n={n(w.tutors.total)}>
-            {w.tutors.rows.map((tu) => (
-              <TutorItem
-                key={tu.userId}
-                L={L}
-                userId={tu.userId}
-                docUrl={tu.hasDoc ? `/api/tutors/doc/${encodeURIComponent(tu.userId)}` : null}
-                profileUrl={href(lang, `/tutors/${tu.code}`)}
-                head={
-                  <>
-                    <p className="font-semibold">
-                      {tu.name} <span className="font-mono text-xs text-muted-foreground">{tu.code}</span>
-                    </p>
-                    <p className="text-sm text-muted-foreground">{tu.headline}</p>
-                    <p className="text-xs text-muted-foreground">
-                      {tu.subjects.slice(0, 5).join(", ")} · {tu.district}
-                    </p>
-                  </>
-                }
-              />
-            ))}
-            {more(w.tutors.total, w.tutors.rows.length)}
           </Queue>
         )}
 

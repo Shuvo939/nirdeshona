@@ -7,11 +7,9 @@ import { userBadges, userPoints, users } from "@/lib/db/schema";
 
 import { getSettings, pointWeights } from "@/lib/settings";
 
-import { DAILY_GOAL, MAX_BOX } from "@/lib/study/srs";
-
 import { DAILY_CAP, POINT_SOURCES, type PointSource } from "./rules";
 
-/** Staff review work on someone else's posts, questions, answers and reports (audit_log actions). */
+/** Staff review work on other people's posts, questions, answers and reports (audit_log actions). */
 const REVIEW_ACTIONS = [
   "question.review_approve",
   "question.review_reject",
@@ -33,38 +31,10 @@ const REVIEW_ACTIONS = [
 
 const events = (userId?: string) => {
   const own = (col: string) => (userId ? sql.raw(` and ${col} = `).append(sql`${userId}`) : sql``);
-  // An exam counts once, at the first graded attempt that passed (pass mark, or 60% without one);
-  // members' own quizzes (custom) never count. A top score is 90% or more, also once per exam.
-  const passed = (min: string) => sql`
-    select a.user_id, min(a.submitted_at) as at from exam_attempts a join exams e on e.id = a.exam_id
-    where a.user_id is not null and a.status = 'graded' and not e.custom and a.max_score > 0 and ${sql.raw(min)} ${own("a.user_id")}
-    group by a.user_id, a.exam_id`;
   return sql`
-    select user_id, 'exam' as src, at from (${passed("a.total_score >= coalesce(e.pass_marks, a.max_score * 0.6)")}) p
-    union all
-    select user_id, 'topscore', at from (${passed("a.total_score >= a.max_score * 0.9")}) t
-    union all
-    select user_id, 'lesson', completed_at from lesson_progress where true ${own("user_id")}
-    union all
-    select user_id, 'course', issued_at from certificates where true ${own("user_id")}
-    union all
-    select user_id, 'exercise', min(created_at) from exercise_attempts where passed ${own("user_id")} group by user_id, exercise_id
-    union all
-    select user_id, 'mastered', updated_at from review_cards where box = ${MAX_BOX} ${own("user_id")}
-    union all
-    select user_id, 'goal', min(at) from review_log where true ${own("user_id")}
-      group by user_id, (at + interval '6 hours')::date having count(*) >= ${DAILY_GOAL}
-    union all
-    select a.author_id, 'answer', a.created_at from forum_answers a
-      where a.status = 'visible' and (a.score > 0 or exists (select 1 from forum_threads t where t.accepted_answer_id = a.id)) ${own("a.author_id")}
-    union all
-    select a.author_id, 'accepted', t.last_activity_at from forum_threads t join forum_answers a on a.id = t.accepted_answer_id
-      where a.status = 'visible' and t.author_id <> a.author_id ${own("a.author_id")}
-    union all
-    select coalesce(a.author_id, t.author_id), 'vote', v.created_at from forum_votes v
-      left join forum_answers a on v.target_type = 'answer' and a.id = v.target_id
-      left join forum_threads t on v.target_type = 'thread' and t.id = v.target_id
-      where v.value > 0 and v.user_id <> coalesce(a.author_id, t.author_id) and coalesce(a.author_id, t.author_id) is not null ${own("coalesce(a.author_id, t.author_id)")}
+    select t.author_id as user_id, 'vote' as src, v.created_at as at from forum_votes v
+      join forum_threads t on v.target_type = 'thread' and t.id = v.target_id and t.kind = 'post'
+      where v.value > 0 and v.user_id <> t.author_id ${own("t.author_id")}
     union all
     select a.author_id, 'reaction', r.created_at from article_reactions r join articles a on a.id = r.article_id
       where a.author_id is not null and r.user_id <> a.author_id ${own("a.author_id")}
@@ -87,13 +57,10 @@ const events = (userId?: string) => {
       cross join lateral generate_series(1, least(greatest(case when jsonb_typeof(l.meta->'count') = 'number' then (l.meta->>'count')::int else 1 end, 1), 200)) g
       where l.actor_id is not null and l.action in (${sql.join(REVIEW_ACTIONS.map((a) => sql`${a}`), sql`, `)}) ${own("l.actor_id")}
     union all
-    -- answering or commenting on someone else's question or post: a few a day
+    -- commenting on someone else's post: a few a day
     select user_id, 'reply', at from (
       select x.user_id, x.at, row_number() over (partition by x.user_id, (x.at + interval '6 hours')::date order by x.at) as k from (
-        select a.author_id as user_id, a.created_at as at from forum_answers a join forum_threads t on t.id = a.thread_id
-          where a.status = 'visible' and t.author_id <> a.author_id and char_length(a.body) >= 30
-        union all
-        select c.user_id, c.created_at from comments c
+        select c.user_id, c.created_at as at from comments c
           left join articles ar on ar.id = c.article_id
           left join forum_threads th on th.id = c.thread_id
           where c.status = 'visible' and c.user_id is not null and (c.article_id is not null or c.thread_id is not null)
@@ -101,7 +68,7 @@ const events = (userId?: string) => {
       ) x where true ${own("x.user_id")}
     ) y where k <= ${DAILY_CAP.reply}
     union all
-    -- reacting to, liking or upvoting someone else's post, comment or answer: a few a day
+    -- reacting to or liking someone else's post or comment: a few a day
     select user_id, 'cheer', at from (
       select x.user_id, x.at, row_number() over (partition by x.user_id, (x.at + interval '6 hours')::date order by x.at) as k from (
         select r.user_id, r.created_at as at from article_reactions r join articles a on a.id = r.article_id
@@ -111,9 +78,8 @@ const events = (userId?: string) => {
           where c.user_id is not null and c.user_id <> r.user_id
         union all
         select v.user_id, v.created_at from forum_votes v
-          left join forum_answers a on v.target_type = 'answer' and a.id = v.target_id
-          left join forum_threads t on v.target_type = 'thread' and t.id = v.target_id
-          where v.value > 0 and coalesce(a.author_id, t.author_id) is not null and coalesce(a.author_id, t.author_id) <> v.user_id
+          join forum_threads t on v.target_type = 'thread' and t.id = v.target_id and t.kind = 'post'
+          where v.value > 0 and t.author_id <> v.user_id
       ) x where true ${own("x.user_id")}
     ) y where k <= ${DAILY_CAP.cheer}
     union all

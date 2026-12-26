@@ -5,10 +5,10 @@ import { publicUrl } from "@/lib/storage/url";
 import { and, asc, desc, eq, inArray, sql } from "drizzle-orm";
 
 import { db } from "@/lib/db";
-import { forumGroups, forumThreads, forumVotes, groupMembers, threadBookmarks, threadFollows, tutorProfiles, users } from "@/lib/db/schema";
+import { forumGroups, forumThreads, forumVotes, groupMembers, threadBookmarks, threadFollows, users } from "@/lib/db/schema";
 import type { CardThread } from "@/lib/feed/card";
 
-import type { Author } from "./index";
+export type Author = { id: string; name: string; image: string | null; username: string | null; role: string };
 
 /*
  * Discussion groups (Step 11): anyone signed in can join a public group and post in it.
@@ -78,25 +78,20 @@ export type PostItem = {
   views: number;
   saved: boolean;
   following: boolean;
-  /** The author is a verified tutor (their posts look like a tutor's). */
-  tutor: boolean;
 };
 
 /** A group post as the shared card (components/feed/post-card.tsx) shows it. */
 export function postToCard(p: PostItem, locale: "bn" | "en"): CardThread {
   return {
-    kind: "post",
     id: p.id,
     title: null,
     body: p.body,
     anonymous: p.anonymous,
-    author: p.author ? { id: p.author.id, name: p.author.name, image: p.author.image, username: p.author.username, tutor: p.tutor } : null,
+    author: p.author ? { id: p.author.id, name: p.author.name, image: p.author.image, username: p.author.username } : null,
     group: p.group ? { slug: p.group.slug, name: locale === "en" ? p.group.nameEn : p.group.nameBn, image: p.group.image ?? null } : null,
     likes: p.likes,
     liked: p.liked,
     comments: p.commentCount,
-    answers: 0,
-    solved: false,
     views: p.views,
     createdAt: p.createdAt,
     editedAt: p.editedAt,
@@ -118,19 +113,11 @@ export async function viewerMarks(viewerId: string | null, ids: string[]) {
   return { liked: new Set(l.map((r) => r.id)), saved: new Set(s.map((r) => r.id)), following: new Set(f.map((r) => r.id)) };
 }
 
-/** Which of these people are verified tutors. */
-export async function verifiedTutors(userIds: (string | null | undefined)[]): Promise<Set<string>> {
-  const ids = [...new Set(userIds.filter((x): x is string => !!x))];
-  if (!ids.length) return new Set();
-  const rows = await db.select({ id: tutorProfiles.userId }).from(tutorProfiles).where(and(inArray(tutorProfiles.userId, ids), eq(tutorProfiles.status, "verified")));
-  return new Set(rows.map((r) => r.id));
-}
-
 const authorCols = { id: users.id, name: users.name, image: users.image, username: users.username, role: users.role };
 
 export async function toPosts(rows: { t: typeof forumThreads.$inferSelect; a: Author; g: { slug: string | null; nameBn: string | null; nameEn: string | null; avatarKey?: string | null } | null }[], viewer: { id: string; staff: boolean } | null): Promise<PostItem[]> {
   const ids = rows.map((r) => r.t.id);
-  const [marks, tutors] = await Promise.all([viewerMarks(viewer?.id ?? null, ids), verifiedTutors(rows.filter((r) => !r.t.anonymous).map((r) => r.t.authorId))]);
+  const marks = await viewerMarks(viewer?.id ?? null, ids);
   return rows.map(({ t, a, g }) => ({
     id: t.id,
     body: t.body,
@@ -147,7 +134,6 @@ export async function toPosts(rows: { t: typeof forumThreads.$inferSelect; a: Au
     views: t.viewCount,
     saved: marks.saved.has(t.id),
     following: marks.following.has(t.id),
-    tutor: !t.anonymous && tutors.has(t.authorId),
   }));
 }
 
@@ -193,6 +179,15 @@ export async function postsFromMyGroups(viewer: { id: string; staff: boolean }, 
     .orderBy(desc(forumThreads.createdAt))
     .limit(limit);
   return toPosts(rows, viewer);
+}
+
+/** The newest posts in the groups, for the home pages' "new in the community" lists. */
+export async function recentGroupPosts(limit = 5) {
+  const rows = await postQuery()
+    .where(and(eq(forumThreads.kind, "post"), eq(forumGroups.active, true), visible(false)))
+    .orderBy(desc(forumThreads.createdAt))
+    .limit(limit);
+  return toPosts(rows, null);
 }
 
 /** Posts by id (feed cards), any group or none, in the given order; hidden ones dropped. */

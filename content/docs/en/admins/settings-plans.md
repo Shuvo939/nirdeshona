@@ -2,7 +2,7 @@
 title: Settings, homepage, plans and limits
 description: Site-wide limits, points, badges, AI budgets, storage alerts, the homepage layout, and Pro plans with feature limits.
 order: 2
-updated: 2026-12-12
+updated: 2026-12-27
 ---
 
 ## Settings
@@ -12,11 +12,10 @@ updated: 2026-12-12
 | Group | Settings |
 |---|---|
 | **Messages** | New conversations per member per day; messages before the other side replies |
-| **Tuition** | Open tuition posts per member; applications per tutor per day |
 | **Comments** | Comments per member in 10 minutes (staff not limited) |
 | **Contact form** | Messages per sender per day (by e-mail and network) |
 | **Badges** | Thresholds for writer, course finisher, regular examinee, active voice |
-| **Points** | Points for each activity |
+| **Points** | Points for each community contribution |
 | **AI budget** | Calls per day for answer grading, comment translation, article translation and the help-centre agent, the question factory, the AI tutor, note summaries, written-answer checking, the performance coach, the quiz maker and the PDF assistant (0 = no cap; the tutor and the PDF assistant start at 300, the others at 200) |
 | **Storage** | Warn when stored files pass a size |
 

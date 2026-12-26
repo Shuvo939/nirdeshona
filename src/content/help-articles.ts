@@ -20,7 +20,7 @@ export const HELP_SEED: HelpSeed[] = [
 2. **তিনটি ছোট প্রশ্নের উত্তর দিন** — আপনি কে, কোন শ্রেণি, কী ভালো লাগে। এর ভিত্তিতে আপনার হোম সাজানো হয়।
 3. **প্রথম পরীক্ষা দিন** — মেনু থেকে "পরীক্ষা"। প্র্যাকটিস পরীক্ষা যেকোনো সময় দেওয়া যায়।
 4. **ভুলগুলো রিভিশন করুন** — ভুল উত্তরগুলো নিজে থেকেই "রিভিশন"-এ চলে আসে।
-5. **প্রশ্ন থাকলে** — কমিউনিটির "প্রশ্নোত্তর"-এ জিজ্ঞেস করুন, বা এই হেল্প সেন্টারের সহকারীকে লিখুন।`,
+5. **প্রশ্ন থাকলে** — কমিউনিটির গ্রুপে জিজ্ঞেস করুন, বা এই হেল্প সেন্টারের সহকারীকে লিখুন।`,
   },
   {
     locale: "en",
@@ -36,7 +36,7 @@ export const HELP_SEED: HelpSeed[] = [
 2. **Answer three short questions** — who you are, your class and what you like. Your home is arranged from them.
 3. **Take your first exam** — "Exams" in the menu. Practice exams are open any time.
 4. **Revise your mistakes** — wrong answers move into "Revision" on their own.
-5. **Questions?** — ask in the community's Q&A, or write to the assistant in this help centre.`,
+5. **Questions?** — ask in a community group, or write to the assistant in this help centre.`,
   },
   // ── Account
   {
@@ -330,10 +330,9 @@ No certificate? Check whether a quiz still needs the pass mark.`,
     topic: "community",
     sort: 1,
     title: "প্রশ্ন করা, লেখা প্রকাশ আর কমিউনিটির নিয়ম",
-    summary: "প্রশ্নোত্তর, ব্লগে লেখা, গ্রুপ, রিপোর্ট আর নাম গোপন রাখা।",
-    keywords: ["প্রশ্ন করব", "লেখা প্রকাশ", "ব্লগ", "গ্রুপ", "রিপোর্ট", "নাম গোপন", "সেরা উত্তর"],
-    body: `- **প্রশ্ন করতে:** কমিউনিটি → প্রশ্নোত্তর → "প্রশ্ন করুন"। চাইলে নাম গোপন রেখে।
-- **সেরা উত্তর:** যিনি প্রশ্ন করেছেন তিনি একটি উত্তরকে "সেরা" বাছতে পারেন।
+    summary: "গ্রুপ, ব্লগে লেখা, রিপোর্ট আর নাম গোপন রাখা।",
+    keywords: ["প্রশ্ন করব", "লেখা প্রকাশ", "ব্লগ", "গ্রুপ", "রিপোর্ট", "নাম গোপন"],
+    body: `- **প্রশ্ন করতে:** কমিউনিটি → গ্রুপ থেকে নিজের বিষয়ের গ্রুপে যোগ দিয়ে পোস্ট করুন। চাইলে নাম গোপন রেখে।
 - **লেখা প্রকাশ:** "লিখুন" থেকে লেখা জমা দিন; প্রকাশের আগে সম্পাদক দেখে নেন।
 - **গ্রুপ:** নিজের ক্লাস বা প্রস্তুতির গ্রুপে যোগ দিন, আলোচনা করুন।
 
@@ -345,10 +344,9 @@ No certificate? Check whether a quiz still needs the pass mark.`,
     topic: "community",
     sort: 1,
     title: "Asking, publishing and community rules",
-    summary: "Q&A, writing posts, groups, reporting and staying anonymous.",
-    keywords: ["ask", "publish", "blog", "groups", "report", "anonymous", "best answer"],
-    body: `- **To ask:** Community → Q&A → "Ask a question". You can stay anonymous.
-- **Best answer:** whoever asked can mark one answer as the best.
+    summary: "Groups, writing posts, reporting and staying anonymous.",
+    keywords: ["ask", "publish", "blog", "groups", "report", "anonymous"],
+    body: `- **To ask:** Community → Groups: join the group for your subject and post there. You can stay anonymous.
 - **Publishing:** submit a post from "Write"; an editor looks at it before it goes out.
 - **Groups:** join your class or exam-prep group and talk there.
 

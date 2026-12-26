@@ -38,12 +38,12 @@ email via **Resend** (one provider; a second, e.g. AWS SES, can be added later) 
   objective answers are graded by rules (`lib/grading/rules.ts`), only meaning-based answers go to AI. Every AI grade
   stores provider, model, prompt version and rubric id. Don't send personal data to AI providers.
 - Auth: authorization comes from `users.role` read on the server (`getSessionUser`, `requireRole`). Staff levels: student < teacher < editor < admin < super_admin.
-  Member roles (`user_roles`, any number: teacher, writer, tutor) are separate — `SessionUser.roles`, `lib/auth/member-roles.ts`.
+  Member roles (`user_roles`, any number: teacher, writer) are separate — `SessionUser.roles`, `lib/auth/member-roles.ts`.
   A granted teacher is an *instructor* (`instructorOnly`): teacher level, but changes only their own exams/questions/courses
-  (`lib/auth/ownership.ts` in every such action and editor page; `requireStaff()` for platform-only console pages). Tutor follows a verified tutor profile only.
+  (`lib/auth/ownership.ts` in every such action and editor page; `requireStaff()` for platform-only console pages).
 - Panels (final): the normal panel (main site) is learning (`/me`, `/dashboard/*`), **Studio** (`/dashboard/studio`, the
   maker's view for member roles) and **Today's work** (`/dashboard/work`, staff: the everyday queues — grading, question
-  and post review, writer/tutor requests, reports, contact messages). The admin console is only at `ADMIN_HOST`
+  and post review, writer requests, reports, contact messages). The admin console is only at `ADMIN_HOST`
   (admin.nirdeshona.com, Cloudflare Access; main-site /admin always redirects there; no switch) and only for platform
   staff (instructors are sent to Studio); it holds the important, rarer jobs. The main site never links into the admin.
   New personal, creator or everyday pages go in the dashboard, not the admin.
@@ -76,6 +76,10 @@ email via **Resend** (one provider; a second, e.g. AWS SES, can be added later) 
   `course_grants` row (admin gives one learner one course). Lesson players live in the `(learn)` route group: no site header, footer or tab bar.
   Built-in courses (`courses.builtin`, HSC ICT = "ict") mirror code: the content seed keeps their modules/lessons in step (`builtinKey`); admins
   edit only access, price and Pro tools there.
+
+- Community (`/community`): groups and the Nirdeshona blog only (one menu entry; the blog keeps its `/blog` addresses). The Q&A section and the
+  tutor service were removed (Dec 2026): their tables stay, their addresses redirect in `proxy.ts`. Points (`lib/points`) are only for
+  contributions to others, never for one's own study.
 
 ## HSC ICT (`/ict`, docs/ICT.md)
 - Lessons, labs and challenges are code (`src/lib/ict/content/ch*.ts`, typed blocks); pages are static (ISR). Progress comes from `/api/ict/me`.

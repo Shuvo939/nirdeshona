@@ -104,7 +104,7 @@ export function BlogFeed({
   personal?: { seed: string; start?: { key: string; name: string }[] | null };
   /** The community home: its sections on the left and the order as a dropdown on the right, in one row. */
   nav?: React.ReactNode;
-  /** A feed of one kind only (the Q&A tab: "k:qa"); its ranking and ⚙ stay the same. */
+  /** A feed of one kind only (the Groups tab: "k:groups"); its ranking and ⚙ stay the same. */
   fixedCat?: string;
   /** The blog's own list (and a writer's): Medium-style stories in one white list, not boxed cards. */
   story?: boolean;

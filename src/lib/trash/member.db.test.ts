@@ -8,7 +8,7 @@ describe.runIf(process.env.ITEST)("member Trash (local Postgres)", () => {
     const { db } = await import("@/lib/db");
     const s = await import("@/lib/db/schema");
     const { eq, inArray } = await import("drizzle-orm");
-    const { setThreadStatus, removeAnswer } = await import("@/lib/forum");
+    const { setThreadStatus } = await import("@/lib/forum");
     const { removeNotifications, listNotifications } = await import("@/lib/community/notify");
     const { deleteNote, deleteReview, lessonNotesFor, ratingBreakdown } = await import("@/lib/courses");
     const { memberTrash, restoreMember, purgeMember, purgeExpiredMemberTrash } = await import("./member");
@@ -38,7 +38,9 @@ describe.runIf(process.env.ITEST)("member Trash (local Postgres)", () => {
       await db.update(s.forumThreads).set({ status: "closed" }).where(eq(s.forumThreads.id, q.id));
 
       expect(await setThreadStatus({ id: me, staff: false }, q.id, "deleted")).toBe(true);
-      expect(await removeAnswer({ id: me, staff: false }, ans.id)).toBe(true);
+      // An answer from the old Q&A section, already in the bin: it can still be brought back or erased.
+      await db.update(s.forumAnswers).set({ status: "deleted", deletedAt: new Date() }).where(eq(s.forumAnswers.id, ans.id));
+      await db.update(s.forumThreads).set({ answerCount: 0 }).where(eq(s.forumThreads.id, other.id));
       await deleteNote(me, note.id);
       expect(await removeNotifications(me, [notes[0].id, notes[1].id])).toBe(2);
       await deleteReview(me, course.id);

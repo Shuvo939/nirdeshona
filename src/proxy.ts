@@ -62,6 +62,18 @@ export function proxy(request: NextRequest) {
       to.search = "?tab=questions";
       return NextResponse.redirect(to, 308);
     }
+    if (/^\/(?:bn|en)\/docs\/learners\/tutors\/?$/.test(pathname)) {
+      const to = request.nextUrl.clone();
+      to.pathname = `/${first}/docs/learners/messages`;
+      return NextResponse.redirect(to, 308);
+    }
+    // The tutor service and the Q&A section are gone: their old addresses open the community.
+    if (/^\/(?:bn|en)\/(?:tutors|tuition|community\/(?:tutors|questions))(?:\/|$)/.test(pathname)) {
+      const to = request.nextUrl.clone();
+      to.pathname = `/${first}/community`;
+      to.search = "";
+      return NextResponse.redirect(to, 308);
+    }
     const home = signedIn && /^\/(?:bn|en)\/?$/.test(pathname) && request.nextUrl.searchParams.get("view") !== "public";
     // A member's community and blog feeds are ranked for them on the server (…/mine; the URL stays),
     // so the first paint is already their own order. Guests keep the cached shared page.

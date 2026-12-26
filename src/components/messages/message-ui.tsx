@@ -15,7 +15,7 @@ import { PushSwitch } from "./push-prompt";
 
 type L = Dict["messages"];
 
-/** "Message" button on tutor pages, profiles and tuition applicants: opens (or starts) the conversation. */
+/** "Message" button on profiles: opens (or starts) the conversation. */
 export function MessageButton({ to, locale, L, signedIn, className, compact, primary }: { to: string; locale: Locale; L: L; signedIn: boolean; className?: string; compact?: boolean; primary?: boolean }) {
   const router = useRouter();
   const chat = useChat();

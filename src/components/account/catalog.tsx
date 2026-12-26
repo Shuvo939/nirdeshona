@@ -7,7 +7,6 @@ import {
   GraduationCap,
   LayoutDashboard,
   ListChecks,
-  MessageCircleQuestion,
   NotebookPen,
   Repeat,
   Shuffle,
@@ -16,7 +15,7 @@ import {
   type LucideIcon,
 } from "@/components/icons";
 
-import { CommunityIcon, FeedIcon, TutorIcon } from "@/components/icons/nd-icons";
+import { CommunityIcon } from "@/components/icons/nd-icons";
 import type { ShortcutKey, TabKey } from "@/lib/prefs/defs";
 
 /*
@@ -30,20 +29,17 @@ const starts = (...xs: string[]) => (p: string) => xs.some((x) => p === x || p.s
 
 export const TAB_DEST: Record<TabKey, Dest> = {
   // The study hub gathers exams, courses, practice, revision and the study tools.
-  study: { to: "/study", icon: BookOpenText, match: starts("/study", "/exams", "/courses", "/documents", "/syllabus", "/circulars", "/leaderboard", "/dashboard/results", "/dashboard/courses", "/dashboard/review", "/dashboard/saved", "/dashboard/notes", "/dashboard/certificates") },
-  // Most people read the blog like a feed (only chosen members write), so its icon is the feed, not a pen.
-  blog: { to: "/blog", icon: FeedIcon, match: starts("/blog") },
-  exams: { to: "/exams", icon: ClipboardCheck, match: (p) => p.startsWith("/exams") && !p.startsWith("/exams/practice") },
+  study: { to: "/study", icon: BookOpenText, match: starts("/study", "/exams", "/courses", "/documents", "/syllabus", "/circulars", "/dashboard/results", "/dashboard/courses", "/dashboard/review", "/dashboard/saved", "/dashboard/notes", "/dashboard/certificates") },
+  exams: { to: "/exams", icon: ClipboardCheck, match: starts("/exams") },
   review: { to: "/dashboard/review", icon: Repeat, match: starts("/dashboard/review", "/study") },
-  feed: { to: "/community", icon: CommunityIcon, match: starts("/community") },
+  // One place for people: the groups and the Nirdeshona blog (its pages keep their /blog addresses).
+  feed: { to: "/community", icon: CommunityIcon, match: starts("/community", "/blog", "/leaderboard") },
   courses: { to: "/courses", icon: GraduationCap, match: starts("/courses", "/dashboard/courses") },
   practice: { to: "/exams/practice", icon: Shuffle, match: starts("/exams/practice") },
   results: { to: "/dashboard/results", icon: ChartNoAxesColumn, match: starts("/dashboard/results") },
   saved: { to: "/dashboard/saved", icon: Bookmark, match: starts("/dashboard/saved") },
   notes: { to: "/dashboard/notes", icon: NotebookPen, match: starts("/dashboard/notes") },
   leaderboard: { to: "/leaderboard", icon: Trophy, match: starts("/leaderboard") },
-  qa: { to: "/community/questions", icon: MessageCircleQuestion, match: starts("/community/questions") },
-  tutors: { to: "/tuition", icon: TutorIcon, match: starts("/tutors", "/tuition") },
   tools: { to: "/tools", icon: Wrench, match: starts("/tools") },
   dashboard: { to: "/dashboard", icon: LayoutDashboard, match: (p) => p === "/dashboard" },
 };
@@ -59,6 +55,4 @@ export const SHORTCUT_DEST: Record<ShortcutKey, Dest> = {
   saved: { to: "/dashboard/saved", icon: Bookmark },
   notes: { to: "/dashboard/notes", icon: NotebookPen },
   leaderboard: { to: "/leaderboard", icon: Trophy },
-  qa: { to: "/community/questions", icon: MessageCircleQuestion },
-  tutors: { to: "/tuition", icon: TutorIcon },
 };

@@ -55,7 +55,7 @@ export default async function FaqPage({ params }: PageProps<"/[lang]/faq">) {
         ))}
         {community.length > 0 && (
           <section>
-            <h2 className="mb-3 font-display text-xl text-brand-deep">{t.qa.faqSection}</h2>
+            <h2 className="mb-3 font-display text-xl text-brand-deep">{t.social.faqSection}</h2>
             <div className="flex flex-col gap-2.5">
               {community.map((i) => (
                 <details key={i.id} className="group rounded-2xl border border-border bg-card shadow-soft open:border-primary/30">
@@ -65,16 +65,10 @@ export default async function FaqPage({ params }: PageProps<"/[lang]/faq">) {
                   </summary>
                   <div className="px-5 pb-5">
                     {i.answer && <Markdown className="prose-nd max-w-none text-[15px] text-muted-foreground">{i.answer}</Markdown>}
-                    <Link href={href(lang, `/community/questions/${i.id}`)} className="mt-2 inline-block text-sm font-semibold underline">
-                      {t.qa.faqOpen}
-                    </Link>
                   </div>
                 </details>
               ))}
             </div>
-            <Link href={href(lang, "/community/questions/ask")} className="mt-4 inline-flex h-10 items-center rounded-full border border-border px-4 text-sm font-semibold transition hover:bg-foreground/[0.05]">
-              {t.qa.faqAsk}
-            </Link>
           </section>
         )}
         <div className="flex flex-col items-center gap-3 rounded-3xl border border-border bg-secondary/60 p-6 text-center sm:flex-row sm:text-left">

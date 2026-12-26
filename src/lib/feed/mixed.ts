@@ -1,14 +1,14 @@
 import { memo } from "@/lib/memo";
 import "server-only";
 
-import { and, desc, eq, inArray, sql } from "drizzle-orm";
+import { and, desc, eq, sql } from "drizzle-orm";
 
 import { feedByIds, feedCandidates, toFeedPost, viewerSignals } from "@/lib/blog/feed";
 import { postPreview } from "@/lib/blog/media";
 import { rankFeed, type RankCandidate, type RankSignals } from "@/lib/blog/rank";
 import { db } from "@/lib/db";
-import { comments, forumAnswers, forumGroups, forumThreads, forumVotes, groupMembers, threadBookmarks, tutorProfiles, users } from "@/lib/db/schema";
-import { postToCard, postsByIds, verifiedTutors, viewerMarks } from "@/lib/forum/groups";
+import { comments, forumGroups, forumThreads, forumVotes, groupMembers, threadBookmarks } from "@/lib/db/schema";
+import { postToCard, postsByIds } from "@/lib/forum/groups";
 import type { CardThread } from "@/lib/feed/card";
 import type { Locale } from "@/lib/i18n/config";
 import { followedIds } from "@/lib/people/follows";
@@ -18,20 +18,19 @@ import { autoTopics } from "@/lib/feed/auto-topics";
 import { topicVocab } from "@/lib/feed/topics";
 
 /*
- * The community feed: the team's blog posts, members' own posts, group posts and questions in
- * one list. Blog posts keep their ids; everything else is "t:<thread id>". Ranking is the blog's
- * (lib/blog/rank.ts) — engagement, freshness, the reader's interests, novelty, then a diversity
- * pass — with groups as topics, so a member's groups and the writers they engage with come up more.
+ * The community feed: the team's blog posts and the posts in the groups, in one list. Blog posts keep
+ * their ids; a group post is "t:<thread id>". Ranking is the blog's (lib/blog/rank.ts) — engagement,
+ * freshness, the reader's interests, novelty, then a diversity pass — with groups as topics, so a
+ * member's groups and the writers they engage with come up more.
  */
 
 export const THREAD = "t:";
 const isThread = (id: string) => id.startsWith(THREAD);
 
 /**
- * Tabs of the community feed (besides "all"): people the reader follows, members' own posts, group posts,
- * posts and questions by verified tutors, questions, and the team's blog posts.
+ * Tabs of the community feed (besides "all"): people the reader follows, group posts and the team's blog posts.
  */
-export const FEED_KINDS = ["following", "posts", "groups", "tutors", "qa", "blog"] as const;
+export const FEED_KINDS = ["following", "groups", "blog"] as const;
 export type FeedKind = (typeof FEED_KINDS)[number];
 export const KIND_PREFIX = "k:";
 /** "k:groups" → "groups"; anything else → null. */
@@ -43,7 +42,7 @@ export function feedKindOf(cat: string | null | undefined): FeedKind | null {
 
 type ThreadCandidate = RankCandidate & { kinds: FeedKind[] };
 
-/** Visible posts and questions from the last few months, with what ranking needs. */
+/** Visible group posts from the last few months, with what ranking needs. */
 async function threadCandidates(): Promise<ThreadCandidate[]> {
   // The same for everyone (personal parts are added later); kept 30 s across pages of a scroll.
   return memo("feed:threads", 30_000, threadCandidatesNow);
@@ -54,47 +53,38 @@ async function threadCandidatesNow(): Promise<ThreadCandidate[]> {
   const rows = await db
     .select({
       id: forumThreads.id,
-      kind: forumThreads.kind,
       group: forumGroups.slug,
       authorId: forumThreads.authorId,
       anonymous: forumThreads.anonymous,
       createdAt: forumThreads.createdAt,
       views: forumThreads.viewCount,
       score: forumThreads.score,
-      answers: forumThreads.answerCount,
       comments: forumThreads.commentCount,
       tags: forumThreads.tags,
-      title: forumThreads.title,
       text: sql<string>`left(${forumThreads.body}, 700)`,
-      tutor: sql<boolean>`exists (select 1 from ${tutorProfiles} tp where tp.user_id = ${forumThreads.authorId} and tp.status = 'verified')`,
     })
     .from(forumThreads)
-    .leftJoin(forumGroups, eq(forumGroups.id, forumThreads.groupId))
-    .where(and(sql`${forumThreads.status} in ('open', 'closed')`, sql`${forumThreads.createdAt} > now() - interval '120 days'`))
+    .innerJoin(forumGroups, eq(forumGroups.id, forumThreads.groupId))
+    .where(and(eq(forumThreads.kind, "post"), eq(forumGroups.active, true), sql`${forumThreads.status} in ('open', 'closed')`, sql`${forumThreads.createdAt} > now() - interval '120 days'`))
     .orderBy(desc(forumThreads.createdAt))
     .limit(400);
   return rows.map((r) => ({
     id: THREAD + r.id,
-    // Topic for interest and diversity: the group, or "qa" for questions, "me" for members' own posts.
-    categorySlug: r.kind === "question" ? "qa" : (r.group ?? "me"),
-    // What the feed learns from (lib/feed/learn.ts uses the same list): group, "qa", "#tags".
-    // Plus topics found in its own words (subject, exam level), so an untagged question still has some.
-    topics: [r.group, r.kind === "question" ? "qa" : null, ...r.tags.map(tagTopic), ...autoTopics(r.text ?? "", vocab, r.title ?? "")].filter((x): x is string => !!x),
-    unanswered: r.kind === "question" && r.answers === 0,
-    kind: r.kind === "question" ? ("question" as const) : ("post" as const),
+    // Topic for interest and diversity: the group.
+    categorySlug: r.group,
+    // What the feed learns from (lib/feed/learn.ts uses the same list): group, "#tags".
+    // Plus topics found in its own words (subject, exam level), so an untagged post still has some.
+    topics: [r.group, ...r.tags.map(tagTopic), ...autoTopics(r.text ?? "", vocab, "")].filter((x): x is string => !!x),
+    kind: "post" as const,
     authorId: r.anonymous ? null : r.authorId,
     ownerId: r.authorId,
     member: true,
     publishedAt: r.createdAt,
     views: r.views,
     reactions: Math.max(0, r.score),
-    comments: r.answers + r.comments,
+    comments: r.comments,
     saves: 0,
-    kinds: [
-      r.kind === "question" ? ("qa" as const) : r.group ? ("groups" as const) : ("posts" as const),
-      // An anonymous post is not shown as a tutor's.
-      ...(r.tutor && !r.anonymous ? (["tutors"] as const) : []),
-    ],
+    kinds: ["groups" as const],
   }));
 }
 
@@ -110,20 +100,18 @@ async function threadSignals(userId: string): Promise<RankSignals> {
       select t.id, case when t.anonymous then null else t.author_id end as author, sum(x.w)::int as w
       from (
         select ${forumVotes.targetId} as id, 3 as w from ${forumVotes} where ${forumVotes.userId} = ${userId} and ${forumVotes.targetType} = 'thread' and ${forumVotes.value} > 0
-        union all select ${forumAnswers.threadId}, 4 from ${forumAnswers} where ${forumAnswers.authorId} = ${userId}
         union all select ${comments.threadId}, 4 from ${comments} where ${comments.userId} = ${userId} and ${comments.threadId} is not null
       ) x join ${forumThreads} t on t.id = x.id
       group by t.id, t.anonymous, t.author_id
       limit 500`),
     followedIds(userId).catch(() => [] as string[]),
   ]);
-  const s: Required<Pick<RankSignals, "read" | "cats" | "authors" | "answerer">> = { read: {}, cats: {}, authors: {}, answerer: false };
+  const s: Required<Pick<RankSignals, "read" | "cats" | "authors">> = { read: {}, cats: {}, authors: {} };
   for (const g of groups) s.cats[g.slug] = (s.cats[g.slug] ?? 0) + 6;
   // People the reader follows rank higher, as on any social site.
   for (const a of follows) s.authors[a] = (s.authors[a] ?? 0) + 10;
   for (const r of touched) {
     s.read[THREAD + r.id] = 1;
-    if (r.w >= 4) s.answerer = true;
     if (r.author && r.author !== userId) s.authors[r.author] = (s.authors[r.author] ?? 0) + r.w;
   }
   return s;
@@ -135,53 +123,15 @@ const merge = (...all: (Record<string, number> | undefined)[]) => {
   return out;
 };
 
-/** A post or question card in the feed (the shared card shape, lib/feed/card.ts). */
+/** A post card in the feed (the shared card shape, lib/feed/card.ts). */
 export type FeedThread = CardThread;
 
-/** Cards for thread ids (posts with the viewer's like; questions with their answer count). */
+/** Cards for thread ids, with the viewer's like. */
 export async function threadsByIds(ids: string[], viewer: { id: string; staff: boolean } | null, locale: Locale): Promise<Map<string, FeedThread>> {
-  const out = new Map<string, FeedThread>();
-  if (!ids.length) return out;
-  const [posts, questions] = await Promise.all([
-    postsByIds(ids, viewer),
-    db
-      .select({ t: forumThreads, a: { id: users.id, name: users.name, image: users.image, username: users.username } })
-      .from(forumThreads)
-      .innerJoin(users, eq(users.id, forumThreads.authorId))
-      .where(and(inArray(forumThreads.id, ids), eq(forumThreads.kind, "question"), sql`${forumThreads.status} in ('open', 'closed')`)),
-  ]);
-  const [tutors, marks] = await Promise.all([
-    verifiedTutors(questions.filter(({ t }) => !t.anonymous).map(({ a }) => a.id)),
-    viewerMarks(viewer?.id ?? null, questions.map(({ t }) => t.id)),
-  ]);
-  for (const p of posts) out.set(p.id, postToCard(p, locale));
-  for (const { t, a } of questions) {
-    out.set(t.id, {
-      kind: "question",
-      id: t.id,
-      title: t.title,
-      body: t.body,
-      anonymous: t.anonymous,
-      author: t.anonymous && !viewer?.staff ? null : { ...a, tutor: !t.anonymous && tutors.has(a.id) },
-      group: null,
-      likes: t.score,
-      liked: marks.liked.has(t.id),
-      comments: t.commentCount,
-      answers: t.answerCount,
-      solved: !!t.acceptedAnswerId,
-      views: t.viewCount,
-      createdAt: t.createdAt.toISOString(),
-      editedAt: t.editedAt?.toISOString() ?? null,
-      pinned: t.pinned,
-      mine: viewer?.id === t.authorId,
-      saved: marks.saved.has(t.id),
-      following: marks.following.has(t.id),
-    });
-  }
-  return out;
+  return new Map((await postsByIds(ids, viewer)).map((p) => [p.id, postToCard(p, locale)]));
 }
 
-/** Posts and questions the member saved, last saved first, as cards (dashboard → Saved → Posts). */
+/** Posts the member saved, last saved first, as cards (dashboard → Saved → Posts). */
 export async function savedThreads(userId: string, locale: Locale, limit = 100): Promise<FeedThread[]> {
   const rows = await db
     .select({ id: threadBookmarks.threadId })
@@ -252,7 +202,7 @@ function threadItem(th: FeedThread): MixedItem {
     categoryName: th.group?.name ?? null,
     author: th.author,
     reactions: th.likes,
-    comments: th.comments + th.answers,
+    comments: th.comments,
     saves: 0,
     images: [],
     preview: postPreview(th.body, 600),
@@ -293,7 +243,7 @@ export async function mixedOrder(opts: {
 }): Promise<string[]> {
   const kind = opts.kind ?? null;
   if (kind === "following") {
-    // Newest first from the people this reader follows: their posts, questions (not anonymous) and blog posts.
+    // Newest first from the people this reader follows: their posts (not anonymous) and blog posts.
     if (!opts.follower) return [];
     const ids = new Set(await followedIds(opts.follower).catch(() => [] as string[]));
     if (!ids.size) return [];
@@ -343,7 +293,6 @@ export async function mixedOrder(opts: {
     prefs: s.prefs,
     profile: mem?.profile,
     peers: peer,
-    answerer: !!mineThreads.answerer,
     me: opts.viewer?.id ?? null,
     ...(await social),
   };

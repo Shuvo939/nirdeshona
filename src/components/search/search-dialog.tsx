@@ -1,7 +1,7 @@
 "use client";
 
 import { HEADER_BTN, HEADER_ICON } from "@/components/layout/header-btn";
-import { ArrowRight, Bell, BookOpen, Briefcase, Calculator, ClipboardCheck, ClipboardList, Clock, Compass, CornerDownLeft, FileText, FolderOpen, GraduationCap, Hash, LifeBuoy, Loader2, Megaphone, MessageCircleQuestion, MessageSquareText, NotebookPen, Search, UserRound, UserRoundSearch, UsersRound, X } from "@/components/icons";
+import { ArrowRight, Bell, BookOpen, Briefcase, Calculator, ClipboardCheck, ClipboardList, Clock, Compass, CornerDownLeft, FileText, FolderOpen, GraduationCap, Hash, LifeBuoy, Loader2, Megaphone, MessageSquareText, Search, UserRound, UsersRound, X } from "@/components/icons";
 import Link from "@/components/ui/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
@@ -11,7 +11,7 @@ import { cn, href } from "@/lib/utils";
 import { VoiceButton } from "@/components/ui/voice-button";
 
 type Hit = {
-  kind: "article" | "exam" | "document" | "category" | "course" | "question" | "post" | "group" | "tutor" | "tuition" | "circular" | "person" | "guide" | "help" | "tool" | "notice" | "survey" | "opening";
+  kind: "article" | "exam" | "document" | "category" | "course" | "post" | "group" | "circular" | "person" | "guide" | "help" | "tool" | "notice" | "survey" | "opening";
   lang: "bn" | "en";
   id: string;
   title: string;
@@ -50,13 +50,10 @@ const KIND_ICON: Record<Hit["kind"], typeof FileText> = {
   document: FolderOpen,
   category: Hash,
   course: GraduationCap,
-  question: MessageCircleQuestion,
   guide: BookOpen,
   help: LifeBuoy,
   post: MessageSquareText,
   group: UsersRound,
-  tutor: UserRoundSearch,
-  tuition: NotebookPen,
   circular: Megaphone,
   person: UserRound,
   tool: Calculator,
@@ -66,7 +63,7 @@ const KIND_ICON: Record<Hit["kind"], typeof FileText> = {
 };
 const QUICK_ICON: Record<QuickLink["icon"], typeof FileText> = { section: Compass, exam: ClipboardCheck, course: GraduationCap };
 // Mirrors SEARCH_KINDS in lib/search (server-only module).
-const ORDER: Hit["kind"][] = ["category", "exam", "course", "article", "post", "question", "group", "tutor", "tuition", "circular", "opening", "notice", "survey", "tool", "document", "person", "help", "guide"];
+const ORDER: Hit["kind"][] = ["category", "exam", "course", "article", "post", "group", "circular", "opening", "notice", "survey", "tool", "document", "person", "help", "guide"];
 const RECENT_KEY = "nd-recent-searches";
 
 function readRecent(): string[] {

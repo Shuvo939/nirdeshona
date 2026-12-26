@@ -1,7 +1,7 @@
 /*
  * The support agent's own knowledge: short, exact answers about how Nirdeshona works, in Bangla
  * and English, beside the help-centre articles editors write in the admin. Links are site-relative
- * ("/tutors"); the agent adds the reader's language. Keep answers true to the product: when a
+ * ("/exams"); the agent adds the reader's language. Keep answers true to the product: when a
  * feature changes, change its entry here (and the help article, if there is one).
  * `keys` holds the words people actually type (Bangla, English and Banglish).
  */
@@ -21,11 +21,11 @@ export const KB: KbEntry[] = [
     keys: ["সার্চ", "খুঁজ", "খোঁজ", "খুজ", "search", "find", "khuj", "ctrl k"],
     bn: {
       q: "সাইটে কিছু খুঁজব কীভাবে?",
-      a: "যেকোনো পাতার ওপরের **সার্চ** আইকন চাপুন (কম্পিউটারে `Ctrl` + `K`)। একসঙ্গে খোঁজে বিষয়, পরীক্ষা, কোর্স, লেখা, কমিউনিটির প্রশ্নোত্তর, ডকুমেন্ট, সাহায্য কেন্দ্র আর ডকুমেন্টেশন। [সার্চ পাতায়](/search) ধরন অনুযায়ী ফলাফল আলাদা করে দেখা যায়।",
+      a: "যেকোনো পাতার ওপরের **সার্চ** আইকন চাপুন (কম্পিউটারে `Ctrl` + `K`)। একসঙ্গে খোঁজে বিষয়, পরীক্ষা, কোর্স, লেখা, কমিউনিটির পোস্ট, ডকুমেন্ট, সাহায্য কেন্দ্র আর ডকুমেন্টেশন। [সার্চ পাতায়](/search) ধরন অনুযায়ী ফলাফল আলাদা করে দেখা যায়।",
     },
     en: {
       q: "How do I search the site?",
-      a: "Tap the **search** icon at the top of any page (`Ctrl` + `K` on a computer). It looks through topics, exams, courses, articles, community Q&A, documents, the help centre and the docs at once. The [search page](/search) splits results by type.",
+      a: "Tap the **search** icon at the top of any page (`Ctrl` + `K` on a computer). It looks through topics, exams, courses, articles, community posts, documents, the help centre and the docs at once. The [search page](/search) splits results by type.",
     },
   },
   {
@@ -79,32 +79,6 @@ export const KB: KbEntry[] = [
       a: "Both are under **Security** on the [Account](/account) page:\n\n- **Devices:** see where you're signed in and sign out of any one, or all the others, with one tap.\n- **Delete account:** pick a reason and confirm — the account and its data are removed for good and can't be restored. If you have an active Pro plan, think it over first.",
     },
     next: ["privacy", "password"],
-  },
-  {
-    id: "tutor-find",
-    keys: ["টিউটর", "শিক্ষক", "মাস্টার", "প্রাইভেট", "টিউশন", "গৃহশিক্ষক", "tutor", "teacher", "private", "tuition", "home tutor", "master", "sir"],
-    bn: {
-      q: "টিউটর খুঁজব কীভাবে?",
-      a: "দুইভাবে টিউটর পেতে পারেন:\n\n1. **[টিউটর তালিকা](/tutors)** — যাচাই করা টিউটরদের বিষয়, এলাকা আর রিভিউ দেখে সরাসরি মেসেজ পাঠান।\n2. **[টিউশন পোস্ট](/tuition/new)** দিন — কোন ক্লাস, কোন বিষয়, কোন এলাকা আর বাজেট লিখুন; আগ্রহী টিউটররা আবেদন করবেন, আপনি বেছে নেবেন।\n\nটিউটরের ফোন নম্বর বা ঠিকানা কখনো প্রকাশ্যে দেখানো হয় না — কথা হয় সাইটের মেসেজে।",
-    },
-    en: {
-      q: "How do I find a tutor?",
-      a: "Two ways:\n\n1. **[Browse tutors](/tutors)** — verified tutors with subjects, area and reviews; message them directly.\n2. **[Post a tuition need](/tuition/new)** — class, subject, area and budget; interested tutors apply and you choose.\n\nTutors' phone numbers and addresses are never public — you talk through site messages.",
-    },
-    next: ["tutor-join", "messages"],
-  },
-  {
-    id: "tutor-join",
-    keys: ["টিউটর হব", "টিউটর হতে", "পড়াতে চাই", "টিউশনি", "টিউটর যাচাই", "আইডি কার্ড", "become tutor", "tutor join", "teach", "verification", "tutor hote", "porate chai"],
-    bn: {
-      q: "টিউটর হিসেবে যোগ দেব কীভাবে?",
-      a: "1. **[টিউটর হিসেবে যোগ দিন](/tutors/join)** পেজে বিষয়, ক্লাস, এলাকা আর পড়ানোর ধরন লিখুন।\n2. জাতীয় পরিচয়পত্র বা স্টুডেন্ট আইডির ছবি/পিডিএফ দিন — এটি গোপন থাকে, শুধু যাচাইয়ের জন্য।\n3. যাচাই হলে আপনার প্রোফাইল তালিকায় আসবে, আর আপনি [টিউশন পোস্টে](/tuition) আবেদন করতে পারবেন (দিনে নির্দিষ্ট সংখ্যক আবেদন)।",
-    },
-    en: {
-      q: "How do I join as a tutor?",
-      a: "1. Fill in **[Join as a tutor](/tutors/join)** — subjects, classes, area and how you teach.\n2. Upload a photo or PDF of your national ID or student card — kept private, used only to verify you.\n3. Once verified you're listed, and you can apply to [tuition posts](/tuition) (a daily number of applications).",
-    },
-    next: ["tutor-find"],
   },
   {
     id: "messages",
@@ -185,14 +159,14 @@ export const KB: KbEntry[] = [
   },
   {
     id: "community",
-    keys: ["কমিউনিটি", "গ্রুপ", "প্রশ্নোত্তর", "প্রশ্ন করব", "ফোরাম", "আলোচনা", "community", "group", "groups", "forum", "q&a", "ask question", "discussion"],
+    keys: ["কমিউনিটি", "গ্রুপ", "প্রশ্ন করব", "ফোরাম", "আলোচনা", "community", "group", "groups", "forum", "ask question", "discussion"],
     bn: {
       q: "কমিউনিটিতে প্রশ্ন করব বা গ্রুপে যোগ দেব কীভাবে?",
-      a: "- **প্রশ্নোত্তর:** [প্রশ্ন করুন](/community/questions/ask) — বিষয় বেছে লিখুন; অন্যরা উত্তর দেবেন, সেরা উত্তর আপনি বেছে নিতে পারবেন।\n- **গ্রুপ:** [গ্রুপ](/community/groups) থেকে নিজের বিষয়ের গ্রুপে যোগ দিন, পোস্ট আর আলোচনা করুন।\n- **ফিড:** [কমিউনিটি](/community)-তে সবার লেখা আর প্রশ্ন।\n\nভদ্র ভাষা রাখুন — আপত্তিকর লেখা আটকে যায়, আর যেকোনো পোস্ট ⋮ থেকে রিপোর্ট করা যায়।",
+      a: "- **গ্রুপ:** [গ্রুপ](/community/groups) থেকে নিজের বিষয়ের গ্রুপে যোগ দিন। প্রশ্ন থাকলে সেখানেই পোস্ট করুন, অন্যরা মন্তব্যে সাহায্য করবেন।\n- **নির্দেশনা ব্লগ:** [ব্লগ](/blog)-এ নির্দেশনা টিমের লেখা।\n- **সব একসাথে:** [কমিউনিটি](/community)-তে গ্রুপের পোস্ট আর ব্লগ এক জায়গায়।\n\nভদ্র ভাষা রাখুন — আপত্তিকর লেখা আটকে যায়, আর যেকোনো পোস্ট ⋮ থেকে রিপোর্ট করা যায়।",
     },
     en: {
       q: "How do I ask the community or join a group?",
-      a: "- **Q&A:** [Ask a question](/community/questions/ask) — pick a subject; others answer and you can mark the best one.\n- **Groups:** join a group for your subject in [Groups](/community/groups) and post there.\n- **Feed:** everything in [Community](/community).\n\nKeep it polite — offensive text is blocked, and any post can be reported from ⋮.",
+      a: "- **Groups:** join a group for your subject in [Groups](/community/groups). Post your question there and others help in the comments.\n- **Nirdeshona blog:** the team's writing in the [blog](/blog).\n- **All together:** group posts and the blog in [Community](/community).\n\nKeep it polite — offensive text is blocked, and any post can be reported from ⋮.",
     },
     next: ["report"],
   },
@@ -327,11 +301,11 @@ export const KB: KbEntry[] = [
     keys: ["পয়েন্ট", "ব্যাজ", "লিডারবোর্ড", "র‍্যাংক", "স্কোরবোর্ড", "লেভেল", "points", "badge", "badges", "leaderboard", "rank", "xp", "level"],
     bn: {
       q: "পয়েন্ট আর ব্যাজ কীভাবে পাব?",
-      a: "**অন্যকে সাহায্য করলেই সবচেয়ে বেশি পয়েন্ট।** তিন ভাগে:\n\n- **সাহায্য (সবচেয়ে বেশি):** কাজে লাগা বা সেরা উত্তর, আপনার প্রশ্ন-উত্তর-পোস্টে অন্যদের আপভোট আর প্রতিক্রিয়া, কাজে লাগা মন্তব্য, অন্যের পোস্ট বা প্রশ্ন যাচাই। অন্যের পোস্টে উত্তর, মন্তব্য বা প্রতিক্রিয়া দিলেও অল্প পয়েন্ট — দিনে ৫টি পর্যন্ত।\n- **তৈরি:** প্রকাশিত লেখা, প্রশ্নব্যাংকে আপনার প্রশ্ন।\n- **শেখা:** পরীক্ষা প্রথমবার পাস করা (নিজের কুইজ নয়), ৯০%+ নম্বর, লেসন আর কোর্স শেষ করা, অনুশীলন, রিভিশন।\n\n**ব্যাজ** নির্দিষ্ট লক্ষ্য পূরণের চিহ্ন।\n\nআপনারটা: [আমার পয়েন্ট](/dashboard/points) · অবস্থান: [লিডারবোর্ড](/leaderboard)।",
+      a: "**পয়েন্ট শুধু কমিউনিটিতে অবদানের জন্য।**\n\n- **সাহায্য:** আপনার যে মন্তব্য অন্যের কাজে লেগেছে, আপনার গ্রুপ পোস্টে লাইক আর প্রতিক্রিয়া, অন্যের পোস্ট বা প্রশ্ন যাচাই। অন্যের পোস্টে কাজের মন্তব্য বা প্রতিক্রিয়া দিলেও অল্প পয়েন্ট, দিনে ৫টি পর্যন্ত।\n- **শেয়ার:** প্রকাশিত লেখা, প্রশ্নব্যাংকে আপনার প্রশ্ন।\n\nনিজের পরীক্ষা, কোর্স বা রিভিশনে পয়েন্ট নেই। **ব্যাজ** নির্দিষ্ট লক্ষ্য পূরণের চিহ্ন।\n\nআপনারটা: [আমার পয়েন্ট](/dashboard/points) · অবস্থান: [কমিউনিটি কন্ট্রিবিউশন লিডারবোর্ড](/leaderboard)।",
     },
     en: {
       q: "How do I earn points and badges?",
-      a: "**Helping others earns the most.** In three parts:\n\n- **Helping (most):** useful or best answers, upvotes and reactions from others on your questions, answers and posts, comments that helped, reviewing others' posts or questions. Answering, commenting on or reacting to someone else's post earns a little too — up to 5 a day.\n- **Creating:** published posts, your questions in the bank.\n- **Learning:** passing an exam the first time (not your own quizzes), 90%+ scores, finishing lessons and courses, exercises, revision.\n\n**Badges** mark milestones.\n\nYours: [My points](/dashboard/points) · where you stand: [Leaderboard](/leaderboard).",
+      a: "**Points are only for contributing to the community.**\n\n- **Helping:** comments of yours that helped someone, likes and reactions on your group posts, reviewing others' posts or questions. A useful comment on or reaction to someone else's post earns a little too, up to 5 a day.\n- **Sharing:** published posts, your questions in the bank.\n\nYour own exams, courses and revision earn no points. **Badges** mark milestones.\n\nYours: [My points](/dashboard/points) · where you stand: [Community contribution leaderboard](/leaderboard).",
     },
   },
   {

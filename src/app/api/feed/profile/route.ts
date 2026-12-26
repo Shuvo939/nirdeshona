@@ -33,7 +33,7 @@ export async function GET(req: Request) {
     .sort((a, b) => b[1] - a[1])
     .slice(0, 8);
   const [names, muted, people] = await Promise.all([
-    topicNames(keys, locale, getDict(locale).social.qa).catch(() => ({}) as Record<string, string>),
+    topicNames(keys, locale).catch(() => ({}) as Record<string, string>),
     peopleByIds(profile.muted),
     peopleByIds(topAuthors.map(([id]) => id)),
   ]);

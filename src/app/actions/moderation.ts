@@ -78,7 +78,7 @@ export async function testModeration(text: string, withAi: boolean): Promise<Tes
   const t = z.string().trim().min(1).max(4000).safeParse(text);
   if (!t.success) return { error: "Write something to test" };
   const a = await analyzeText(t.data);
-  const surfaces: Surface[] = ["message", "comment", "answer", "post", "review", "tuition", "profile", "name"];
+  const surfaces: Surface[] = ["message", "comment", "post", "review", "profile", "name"];
   const decisions = Object.fromEntries(surfaces.map((s) => [s, decide(a, s).action])) as Record<Surface, string>;
   return {
     rules: { severity: a.severity, categories: a.categories, hits: a.hits, obfuscated: a.obfuscated },

@@ -4,12 +4,12 @@ import { roleAtLeast, type Role } from "@/lib/auth/roles";
 
 /*
  * Private messaging rules (pure, tested). Minor safety comes first: a school student (class 6 to
- * HSC) can only talk privately with a verified tutor or a staff member, never with an unverified
- * adult or a stranger. Everyone can block, report and choose who may write to them.
+ * HSC) can only talk privately with a staff member, never with a stranger. Everyone can block, report and choose who may write to them.
  */
 
 /** Levels whose students are treated as minors. */
 export const SCHOOL_LEVELS = ["class-6", "class-7", "class-8", "ssc", "hsc"] as const;
+/** "tutors" is the stored word for "only the Nirdeshona team" (it once included verified tutors). */
 export const MESSAGES_FROM = ["all", "tutors", "none"] as const;
 export type MessagesFrom = (typeof MESSAGES_FROM)[number];
 
@@ -29,7 +29,6 @@ export type Party = {
   levelSlug: string | null;
   accountType: string | null;
   messagesFrom: string;
-  verifiedTutor: boolean;
 };
 
 export type MessageError = "self" | "unavailable" | "blocked" | "minor" | "closed" | "new_account" | "wait" | "link";
@@ -42,8 +41,8 @@ export function isSchoolStudent(p: Pick<Party, "role" | "levelSlug" | "accountTy
   return !!p.levelSlug && (SCHOOL_LEVELS as readonly string[]).includes(p.levelSlug);
 }
 
-/** Verified tutors and staff: the only people a school student may talk to privately. */
-export const isTrusted = (p: Pick<Party, "role" | "verifiedTutor">) => p.verifiedTutor || isStaff(p);
+/** The Nirdeshona team: the only people a school student may talk to privately. */
+export const isTrusted = isStaff;
 
 /** Rules that hold for every message, new conversation or not. */
 function pairProblem(from: Party, to: Party, blocked: boolean): MessageError | null {

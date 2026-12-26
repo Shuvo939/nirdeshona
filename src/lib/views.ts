@@ -6,17 +6,16 @@ import { and, eq, inArray, lt, or, sql } from "drizzle-orm";
 import { isBotAgent } from "@/lib/bots";
 import { adBuffer, writeAdCounts } from "@/lib/ads";
 import { db } from "@/lib/db";
-import { articleAuthors, articles, forumThreads, tuitionPosts, viewHits } from "@/lib/db/schema";
+import { articleAuthors, articles, forumThreads, viewHits } from "@/lib/db/schema";
 import { env } from "@/lib/env";
 
 /*
  * Honest view counts: one view per visitor per item per day, no cookies, bots excluded.
  * Called from POST /api/view, which the page fires from the browser — most crawlers never run it.
- * Every kind of item uses this one path (blog posts, posts and questions, tuition posts, tutor
- * profiles, help articles): never a +1 on the server when a page renders.
+ * Every kind of item uses this one path (blog posts, group posts, help articles): never a +1 on the server when a page renders.
  */
 
-export const VIEW_TYPES = ["article", "thread", "tuition", "tutor", "help"] as const;
+export const VIEW_TYPES = ["article", "thread", "help"] as const;
 export type ViewType = (typeof VIEW_TYPES)[number];
 
 const DHAKA_OFFSET_MS = 6 * 60 * 60 * 1000;
@@ -37,13 +36,11 @@ export function clientIp(req: Request): string | null {
   return req.headers.get("cf-connecting-ip") ?? req.headers.get("x-real-ip") ?? req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ?? null;
 }
 
-/** Where each kind keeps its count, and its key (tutor profiles are keyed by the user id, a text). */
-const COUNTER: Record<ViewType, { table: string; column: string; key: string; cast: "uuid" | "text" }> = {
-  article: { table: "articles", column: "views", key: "id", cast: "uuid" },
-  thread: { table: "forum_threads", column: "view_count", key: "id", cast: "uuid" },
-  tuition: { table: "tuition_posts", column: "views", key: "id", cast: "uuid" },
-  tutor: { table: "tutor_profiles", column: "views", key: "user_id", cast: "text" },
-  help: { table: "help_articles", column: "views", key: "id", cast: "uuid" },
+/** Where each kind keeps its count, and its key. */
+const COUNTER: Record<ViewType, { table: string; column: string; key: string }> = {
+  article: { table: "articles", column: "views", key: "id" },
+  thread: { table: "forum_threads", column: "view_count", key: "id" },
+  help: { table: "help_articles", column: "views", key: "id" },
 };
 
 type ViewBufferStub = {
@@ -139,13 +136,6 @@ export async function ownItems(userId: string, items: { type: ViewType; id: stri
   ]);
   for (const r of a) own.add(`article:${r.id}`);
   for (const r of t) own.add(`thread:${r.id}`);
-  // A tutor on their own profile, and the writer of a tuition post, don't count either.
-  for (const i of items) if (i.type === "tutor" && i.id === userId) own.add(`tutor:${i.id}`);
-  const tui = items.filter((i) => i.type === "tuition").map((i) => i.id);
-  if (tui.length) {
-    const mine = await db.select({ id: tuitionPosts.id }).from(tuitionPosts).where(and(inArray(tuitionPosts.id, tui), eq(tuitionPosts.authorId, userId)));
-    for (const r of mine) own.add(`tuition:${r.id}`);
-  }
   return own;
 }
 
@@ -175,7 +165,7 @@ export async function flushViews(): Promise<number> {
       const mine = rows.filter((r) => r.type === type);
       if (!mine.length) continue;
       const values = sql.join(
-        mine.map((r) => (COUNTER[type].cast === "uuid" ? sql`(${r.id}::uuid, ${Number(r.n)}::int)` : sql`(${r.id}::text, ${Number(r.n)}::int)`)),
+        mine.map((r) => sql`(${r.id}::uuid, ${Number(r.n)}::int)`),
         sql`, `,
       );
       const table = sql.identifier(COUNTER[type].table);

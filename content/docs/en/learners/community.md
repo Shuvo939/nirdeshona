@@ -1,19 +1,15 @@
 ---
 title: Community, writing and points
-description: Q&A, groups, writing a blog, points and badges, the leaderboard and reporting.
+description: Groups, the Nirdeshona blog, points and badges, the contribution leaderboard and reporting.
 order: 4
-updated: 2026-12-10
+updated: 2026-12-27
 ---
-
-## Q&A
-
-[Ask a question](/community/questions/ask) — pick a subject and write a clear title with a little detail. Others answer; mark the best one as **best answer**.
 
 ## Groups
 
-Join a [group](/community/groups) for your subject and post there. Everything together: [Community](/community).
+Join a [group](/community/groups) for your subject and post there. Questions go there too: others help in the comments. Everything together: [Community](/community).
 
-Posts in groups use the same editor as questions and answers: headings, lists, quotes, links, code, tables and maths (the Σ button), shown as you write.
+The post editor has headings, lists, quotes, links, code, tables and maths (the Σ button), shown as you write.
 
 ## Writing for Nirdeshona
 
@@ -23,18 +19,17 @@ Posts in groups use the same editor as questions and answers: headings, lists, q
 
 ## Points, levels and badges
 
-**Points** come only from things that prove something, in three parts:
+**Points** are only for contributing to the community, in two parts:
 
 | Part | What earns points |
 |---|---|
-| Learning | Passing an exam the first time (not your own quizzes), 90%+ scores, finishing lessons and courses, passing exercises, mastering revision questions, meeting the daily revision goal |
-| Helping | Answers someone upvoted or picked as best, upvotes and reactions from others, course reviews found helpful |
-| Creating | Published posts, your questions in the bank |
+| Helping | Comments of yours that helped someone, likes and reactions on your group posts, course reviews found helpful, reviewing others' work; useful comments on and reactions to others' posts earn a little too (up to 5 a day) |
+| Sharing | Published posts, your questions in the bank |
 
-Commenting or just submitting an exam earns nothing — so points say how far someone has really come. Points raise your level; **badges** mark milestones. Public profiles show the three parts separately.
+Your own exams, courses and revision earn no points, so the leaderboard shows who helps others the most. Points raise your level; **badges** mark milestones.
 
 - Yours: [Dashboard → Points](/dashboard/points)
-- Where everyone stands: [Leaderboard](/leaderboard) — weekly and all time
+- Where everyone stands: [Community contribution leaderboard](/leaderboard) — weekly and all time
 
 ## Courtesy and safety
 

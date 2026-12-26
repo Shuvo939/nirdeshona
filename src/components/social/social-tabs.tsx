@@ -3,7 +3,7 @@
 import { TAB_DEST } from "@/components/account/catalog";
 
 
-import { BookOpenText, type LucideIcon, MessageCircleQuestion } from "@/components/icons";
+import { BookOpenText, type LucideIcon } from "@/components/icons";
 import { usePathname } from "next/navigation";
 
 import { CommunityIcon, FeedIcon } from "@/components/icons/nd-icons";
@@ -12,7 +12,7 @@ import { cn, href } from "@/lib/utils";
 
 import { SOCIAL_TABS, stripLocale, type SocialTabKey } from "./nav";
 
-export const TAB_ICONS: Record<SocialTabKey, LucideIcon> = { feed: FeedIcon, qa: MessageCircleQuestion, groups: CommunityIcon, blog: BookOpenText };
+export const TAB_ICONS: Record<SocialTabKey, LucideIcon> = { feed: FeedIcon, groups: CommunityIcon, blog: BookOpenText };
 
 type Labels = Record<SocialTabKey, string>;
 
@@ -50,15 +50,15 @@ export function SocialTabs({ locale, labels }: { locale: string; labels: Labels 
 }
 
 /**
- * Phones, inside the community (not the blog): its sections as a slim row under the header — feed,
- * Q&A, groups and tutors (none on the blog). The bottom bar is the site's own (home · study · community · blog · messages).
+ * Phones, on the community's own lists (home, groups, the blog and its topics): the sections as a slim
+ * row under the header; a single post or article has none. The bottom bar is the site's own.
  */
-export function SocialSubnav({ locale, labels, tutors, write, inline = false }: { locale: string; labels: Labels; tutors: string; write?: string; inline?: boolean }) {
+export function SocialSubnav({ locale, labels, inline = false }: { locale: string; labels: Labels; inline?: boolean }) {
   const path = stripLocale(usePathname());
   // On the community home the row sits under the composer (rendered there with `inline`), not in the header.
   if (path === "/community" && !inline) return null;
-  if (!path.startsWith("/community")) return null;
-  const items = [...SOCIAL_TABS.filter((t) => t.key !== "blog").map((t) => ({ key: t.key as string, href: t.href, label: labels[t.key], on: t.match(path) })), { key: "tutors", href: "/community/tutors", label: tutors, on: path.startsWith("/community/tutors") }];
+  if (!path.startsWith("/community") && path.split("/").length > 3) return null;
+  const items = SOCIAL_TABS.map((t) => ({ key: t.key, href: t.href, label: labels[t.key], on: t.match(path) }));
   return (
     <nav aria-label={labels.feed} data-header-subnav={inline ? undefined : ""} className={cn("no-scrollbar flex gap-1 overflow-x-auto md:hidden", inline ? "" : "border-t border-border px-3 py-1.5")}>
       {items.map((x) => (
@@ -101,16 +101,11 @@ export function SocialSideLinks({ locale, labels, chips }: { locale: string; lab
   );
 }
 
-/** The section name beside the logo: "Blog" on the blog, "Community" elsewhere. */
-export function SocialName({ locale, community, blog }: { locale: string; community: string; blog: string }) {
-  const path = stripLocale(usePathname());
-  const onBlog = path === "/blog" || path.startsWith("/blog/");
+/** The section name beside the logo: one name for the groups and the blog. */
+export function SocialName({ locale, name }: { locale: string; name: string }) {
   return (
-    <Link
-      href={href(locale, onBlog ? "/blog" : "/community")}
-      className="hidden h-7 translate-y-[2px] items-center border-l border-border pl-2.5 text-[13px] font-bold tracking-wide text-foreground/80 hover:text-foreground min-[360px]:flex"
-    >
-      {onBlog ? blog : community}
+    <Link href={href(locale, "/community")} className="hidden h-7 translate-y-[2px] items-center border-l border-border pl-2.5 text-[13px] font-bold tracking-wide text-foreground/80 hover:text-foreground min-[360px]:flex">
+      {name}
     </Link>
   );
 }

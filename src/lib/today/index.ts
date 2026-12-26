@@ -6,7 +6,7 @@ import type { SessionUser } from "@/lib/auth/session";
 import { roleAtLeast } from "@/lib/auth/roles";
 import { BLOG_SECTION } from "@/lib/blog/rules";
 import { db } from "@/lib/db";
-import { articles, attemptAnswers, contactMessages, examAttempts, exams, questionOptions, questions, rubrics, sections, tutorProfiles, users, writerApplications } from "@/lib/db/schema";
+import { articles, attemptAnswers, contactMessages, examAttempts, exams, questionOptions, questions, rubrics, sections, users, writerApplications } from "@/lib/db/schema";
 import { listReportGroups } from "@/lib/reports";
 
 /*
@@ -120,24 +120,9 @@ async function inboxQueue() {
   return { total: Number(n), rows: rows.map((m) => ({ id: m.id, topic: m.topic, name: m.name, email: m.email, message: m.message, pageUrl: m.pageUrl, createdAt: m.createdAt })) };
 }
 
-async function tutorQueue() {
-  const where = eq(tutorProfiles.status, "pending");
-  const [rows, [{ n }]] = await Promise.all([
-    db
-      .select({ userId: tutorProfiles.userId, code: tutorProfiles.code, headline: tutorProfiles.headline, subjects: tutorProfiles.subjects, district: tutorProfiles.district, hasDoc: sql<boolean>`${tutorProfiles.docKey} is not null`, name: users.name, updatedAt: tutorProfiles.updatedAt })
-      .from(tutorProfiles)
-      .innerJoin(users, eq(users.id, tutorProfiles.userId))
-      .where(where)
-      .orderBy(asc(tutorProfiles.updatedAt))
-      .limit(N),
-    db.select({ n: sql<number>`count(*)::int` }).from(tutorProfiles).where(where),
-  ]);
-  return { total: Number(n), rows };
-}
-
 async function reportQueue() {
   const { rows } = await listReportGroups({ status: "open", page: 1 });
-  const [{ n }] = await db.execute<{ n: number }>(sql`select count(distinct (target_type, target_id))::int as n from reports where status = 'open'`);
+  const [{ n }] = await db.execute<{ n: number }>(sql`select count(distinct (target_type, target_id))::int as n from reports where status = 'open' and target_type not in ('answer', 'tuition')`);
   return { total: Number(n ?? rows.length), rows: rows.slice(0, N) };
 }
 
@@ -145,20 +130,19 @@ async function reportQueue() {
 export async function todaysWork(u: Pick<SessionUser, "id" | "role" | "instructorOnly">) {
   const s = workScope(u);
   const none = { total: 0, rows: [] };
-  const [grade, qs, posts, writers, reports, inbox, tutors] = await Promise.all([
+  const [grade, qs, posts, writers, reports, inbox] = await Promise.all([
     s.grade ? gradeQueue(u) : none,
     s.questions ? questionQueue() : none,
     s.content ? postQueue() : none,
     s.content ? writerQueue() : none,
     s.content ? reportQueue() : none,
     s.content ? inboxQueue() : none,
-    s.content ? tutorQueue() : none,
   ]);
-  return { scope: s, grade, questions: qs, posts, writers, reports, inbox, tutors };
+  return { scope: s, grade, questions: qs, posts, writers, reports, inbox };
 }
 
 /** The number on the "Today's work" link: everything waiting for this person. */
 export async function workCount(u: Pick<SessionUser, "id" | "role" | "instructorOnly">): Promise<number> {
   const w = await todaysWork(u);
-  return w.grade.total + w.questions.total + w.posts.total + w.writers.total + w.reports.total + w.inbox.total + w.tutors.total;
+  return w.grade.total + w.questions.total + w.posts.total + w.writers.total + w.reports.total + w.inbox.total;
 }

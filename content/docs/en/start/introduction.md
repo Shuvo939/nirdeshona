@@ -2,7 +2,7 @@
 title: What is Nirdeshona
 description: What Nirdeshona is, who it is for and what you'll find here — the whole platform at a glance.
 order: 1
-updated: 2026-12-10
+updated: 2026-12-27
 ---
 
 Nirdeshona (নির্দেশনা — "guidance") is a platform for **simple, reliable, practical guidance for the things that matter in life**: study, health, law, everyday forms and exam preparation, in one place, in Bangla and English.
@@ -16,8 +16,7 @@ Nirdeshona (নির্দেশনা — "guidance") is a platform for **simp
 | [Exams](/exams) | Practice and live exams with instant results and merit lists |
 | [Courses](/courses) | Step-by-step lessons, quizzes and a certificate at the end |
 | [Study](/study) | Question of the day, streaks and smart revision |
-| [Community](/community) | Q&A, groups and blogs |
-| [Tutors](/tutors) | Verified tutors and tuition posts |
+| [Community](/community) | Groups and the Nirdeshona blog |
 | [Tools](/tools) | Free GPA calculator, CV maker, photo resizer and more |
 
 ## Why Nirdeshona
@@ -38,4 +37,4 @@ Nirdeshona (নির্দেশনা — "guidance") is a platform for **simp
 
 ## Searching
 
-The search at the top of every page (or `Ctrl` + `K`) looks through topics, exams, courses, articles, Q&A, documents, the help centre and these docs at once. The [search page](/search) splits results by type; if nothing fits, ask Sathi from there.
+The search at the top of every page (or `Ctrl` + `K`) looks through topics, exams, courses, articles, group posts, documents, the help centre and these docs at once. The [search page](/search) splits results by type; if nothing fits, ask Sathi from there.

@@ -20,15 +20,6 @@ import { cn, href } from "@/lib/utils";
 export const metadata: Metadata = { robots: { index: false } };
 
 const ICON: Record<PointSource, ReactNode> = {
-  exam: <ClipboardCheck className="size-4" />,
-  topscore: <Star className="size-4" />,
-  lesson: <BookOpen className="size-4" />,
-  course: <GraduationCap className="size-4" />,
-  exercise: <Puzzle className="size-4" />,
-  mastered: <Repeat className="size-4" />,
-  goal: <CalendarCheck className="size-4" />,
-  answer: <MessageCircleQuestion className="size-4" />,
-  accepted: <BadgeCheck className="size-4" />,
   vote: <ArrowBigUp className="size-4" />,
   reaction: <Heart className="size-4" />,
   helpful: <ThumbsUp className="size-4" />,
@@ -41,11 +32,10 @@ const ICON: Record<PointSource, ReactNode> = {
 };
 
 const GROUP_ICON: Record<PointGroup, ReactNode> = {
-  learning: <Lightbulb className="size-5" />,
   helping: <HandHeart className="size-5" />,
   creating: <Sparkles className="size-5" />,
 };
-const GROUP_TINT: Record<PointGroup, string> = { learning: "tint-blue", helping: "tint-green", creating: "tint-violet" };
+const GROUP_TINT: Record<PointGroup, string> = { helping: "tint-green", creating: "tint-violet" };
 
 /** "My points & badges": level card, this week and rank, the level ladder, where points came from, badges. */
 export default async function MyPointsPage({ params }: PageProps<"/[lang]/dashboard/points">) {

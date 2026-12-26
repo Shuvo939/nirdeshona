@@ -15,7 +15,7 @@ import { chatIntent, chatReply, vary } from "./chat";
 import { knowledgeAnswer } from "./knowledge";
 import { clean, isRemark, keepTalking, talk } from "./talk";
 import { publishedHelp } from "./index";
-import { KB, type KbEntry } from "./kb";
+import { KB } from "./kb";
 import { learnedAnswer, pickVersion, rememberAnswer } from "./learned";
 import { intentOf, normalize, search, terms, type HelpDoc } from "./search";
 
@@ -54,8 +54,8 @@ type Doc = HelpDoc & { kind: "kb" | "help"; href?: string; next?: string[] };
 const CONFIDENT = 5;
 
 const SUGGEST: Record<Lang, string[]> = {
-  bn: ["পাসওয়ার্ড ভুলে গেছি", "প্রো প্ল্যানের দাম কত?", "সার্টিফিকেট কীভাবে পাব?", "টিউটর খুঁজব কীভাবে?"],
-  en: ["I forgot my password", "How much is Pro?", "How do I get a certificate?", "How do I find a tutor?"],
+  bn: ["পাসওয়ার্ড ভুলে গেছি", "প্রো প্ল্যানের দাম কত?", "সার্টিফিকেট কীভাবে পাব?", "গ্রুপে যোগ দেব কীভাবে?"],
+  en: ["I forgot my password", "How much is Pro?", "How do I get a certificate?", "How do I join a group?"],
 };
 
 const L = {
@@ -71,7 +71,7 @@ const L = {
     bye: ["ভালো থাকবেন! দরকার হলে যেকোনো সময় এখানে চলে আসবেন।", "আল্লাহ হাফেজ! পড়াশোনা ভালো চলুক।", "আবার কথা হবে! নিজের যত্ন নেবেন। 🌸", "বিদায়! পরের পরীক্ষায় দারুণ কিছু করুন। 💪"],
     how: ["ভালো আছি, জিজ্ঞেস করার জন্য ধন্যবাদ! আপনি কেমন আছেন? কীভাবে সাহায্য করতে পারি?", "আলহামদুলিল্লাহ, ভালো! আজ আপনার দিন কেমন যাচ্ছে? 😊", "দারুণ আছি — আপনার সাথে কথা বলে আরও ভালো লাগছে! পড়াশোনা কেমন চলছে?"],
     ok: ["আচ্ছা। আর কিছু জানতে চাইলে বলুন।", "ঠিক আছে! অন্য কোনো বিষয়ে সাহায্য লাগবে?", "জি, বুঝেছি। আর কিছু?", "ঠিক আছে! আমি এখানেই আছি। 😊"],
-    who: "আমি সাথী — নির্দেশনার সহায়তা সহকারী। অ্যাকাউন্ট, পরীক্ষা, কোর্স, সার্টিফিকেট, প্ল্যান, টিউটর, টুলস — সাইটের যেকোনো কিছু নিয়ে প্রশ্ন করতে পারেন। যা আমি সমাধান করতে পারব না, তা আমাদের দলের কাছে পৌঁছে দেব।",
+    who: "আমি সাথী — নির্দেশনার সহায়তা সহকারী। অ্যাকাউন্ট, পরীক্ষা, কোর্স, সার্টিফিকেট, প্ল্যান, গ্রুপ, টুলস — সাইটের যেকোনো কিছু নিয়ে প্রশ্ন করতে পারেন। যা আমি সমাধান করতে পারব না, তা আমাদের দলের কাছে পৌঁছে দেব।",
     bot: "আমি সাথী, নির্দেশনার স্বয়ংক্রিয় সহায়তা সহকারী — মানুষ নই, তবে নির্দেশনার সব নিয়ম আর আপনার অ্যাকাউন্টের তথ্য দেখে উত্তর দিতে পারি। মানুষের সাথে কথা বলতে চাইলে বলুন, আপনার প্রশ্নটি আমাদের দলের কাছে পাঠিয়ে দেব।",
     upset: "দুঃখিত, ঝামেলায় পড়েছেন বুঝতে পারছি। ঠিক কী হচ্ছে একটু খুলে বলবেন? (কোন পেজে, কী করতে গিয়ে, কী দেখাচ্ছে) — আমি এখনই দেখছি। চাইলে সরাসরি আমাদের দলের কাছেও পাঠাতে পারি।",
     handoff: "অবশ্যই। নিচের ফর্মে আপনার সমস্যাটা লিখে পাঠান — আমাদের দলের একজন ইমেইলে উত্তর দেবেন, সাধারণত এক কর্মদিবসের মধ্যে। এই কথোপকথনটিও সাথে যাবে, তাই আবার সব লিখতে হবে না।",
@@ -110,7 +110,7 @@ const L = {
     bye: ["Take care! Come back here whenever you need help.", "Bye for now — good luck with your studies!", "See you! Look after yourself. 🌸"],
     how: ["I'm doing well, thanks for asking! How are you? How can I help?", "Great, thanks! How's your day going? 😊"],
     ok: ["Alright. Ask me anything else you need.", "Okay! Anything else I can help with?", "Got it. I'm right here. 😊"],
-    who: "I'm Sathi, Nirdeshona's support assistant. Ask me about your account, exams, courses, certificates, plans, tutors, tools — anything on the site. What I can't solve, I'll pass to our team.",
+    who: "I'm Sathi, Nirdeshona's support assistant. Ask me about your account, exams, courses, certificates, plans, groups, tools — anything on the site. What I can't solve, I'll pass to our team.",
     bot: "I'm Sathi, Nirdeshona's automated support assistant — not a person, but I can look at Nirdeshona's rules and your own account to answer. If you'd rather talk to a person, say so and I'll pass your question to our team.",
     upset: "Sorry you're having trouble. Could you tell me a little more — which page, what you were trying to do, and what you see? I'll look right away. I can also send it straight to our team.",
     handoff: "Of course. Describe the problem in the form below — someone from our team will reply by e-mail, usually within one working day. This conversation goes with it, so you won't need to repeat yourself.",
@@ -309,7 +309,7 @@ async function siteAnswer(message: string, lang: Lang): Promise<AgentCard[]> {
 }
 
 /** Words that make a question about Nirdeshona itself (its account, exams, courses, plans…). */
-const SITE_WORDS = /(নির্দেশনা|nirdeshona|সাইট|ওয়েবসাইট|website|অ্যাকাউন্ট|একাউন্ট|account|লগইন|login|সাইন ?ইন|sign ?in|পাসওয়ার্ড|password|প্ল্যান|plan|প্রো|\bpro\b|পেমেন্ট|payment|বিকাশ|নগদ|সার্টিফিকেট|certificate|সনদ|কোর্স|course|পরীক্ষা দেব|পরীক্ষা দিব|মডেল টেস্ট|exam|প্র্যাকটিস|practice|রিভিশন|revision|পয়েন্ট|point|ব্যাজ|badge|টিউটর|tutor|গ্রুপ|group|কমিউনিটি|community|পোস্ট|post|প্রোফাইল|profile|নোটিফিকেশন|notification|ড্যাশবোর্ড|dashboard|ফলাফল|result|রেজাল্ট|ব্লগ|blog|অ্যাপ|app|ডার্ক মোড|dark mode|ভাষা বদল|রিপোর্ট|report|ট্র্যাশ|trash|মুছ|delete|সাথী|sathi|বিজ্ঞাপন|\bad\b|ads)/i;
+const SITE_WORDS = /(নির্দেশনা|nirdeshona|সাইট|ওয়েবসাইট|website|অ্যাকাউন্ট|একাউন্ট|account|লগইন|login|সাইন ?ইন|sign ?in|পাসওয়ার্ড|password|প্ল্যান|plan|প্রো|\bpro\b|পেমেন্ট|payment|বিকাশ|নগদ|সার্টিফিকেট|certificate|সনদ|কোর্স|course|পরীক্ষা দেব|পরীক্ষা দিব|মডেল টেস্ট|exam|প্র্যাকটিস|practice|রিভিশন|revision|পয়েন্ট|point|ব্যাজ|badge|গ্রুপ|group|কমিউনিটি|community|পোস্ট|post|প্রোফাইল|profile|নোটিফিকেশন|notification|ড্যাশবোর্ড|dashboard|ফলাফল|result|রেজাল্ট|ব্লগ|blog|অ্যাপ|app|ডার্ক মোড|dark mode|ভাষা বদল|রিপোর্ট|report|ট্র্যাশ|trash|মুছ|delete|সাথী|sathi|বিজ্ঞাপন|\bad\b|ads)/i;
 
 const CARD_STOP = new Set("সম্পর্কে নিয়ে বিষয়ে বলো বলুন বলেন জানাও কিছু তথ্য দাও দিন একটু আমাকে কী কি কেন কীভাবে কিভাবে কোথায় কবে কত কোন জানো জানেন হয় হবে করে করব করবো আছে নেই about tell what how why where when which the and with from your for".split(" "));
 
@@ -335,7 +335,7 @@ async function aiAnswer(message: string, lang: Lang, context: Doc[]): Promise<Ai
     .map((d, i) => `[${i + 1}] ${d.title}\n${d.body.slice(0, 900)}`)
     .join("\n\n");
   const system = [
-    `You are Sathi, the support assistant of Nirdeshona (nirdeshona.com), a Bangladeshi learning site with articles, exams, courses, tutors and tools.`,
+    `You are Sathi, the support assistant of Nirdeshona (nirdeshona.com), a Bangladeshi learning site with articles, exams, courses, community groups and tools.`,
     `Answer in ${lang === "bn" ? "natural, warm Bangla" : "clear, friendly English"}, in at most 120 words of Markdown.`,
     `Write ${VERSIONS} versions of the answer with the same facts but different wording and openings, so a repeat question doesn't get the same words.`,
     `Use ONLY the facts below. If they don't answer the question, set "found" to false — never invent features, prices, dates or policies.`,

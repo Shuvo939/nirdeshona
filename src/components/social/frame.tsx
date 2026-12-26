@@ -1,5 +1,4 @@
 import { Bookmark, ClipboardCheck, GraduationCap, LayoutDashboard, School, Trophy } from "@/components/icons";
-import { TutorIcon } from "@/components/icons/nd-icons";
 import type { ReactNode } from "react";
 
 import Link from "@/components/ui/link";
@@ -32,7 +31,7 @@ export function CommunityFrame({ locale, left, right, children, className }: { l
     >
       <aside aria-label="Sidebar" className="nd-scroll-thin sticky top-[5.5rem] hidden max-h-[calc(100dvh-6.5rem)] flex-col gap-4 overflow-y-auto pb-2 lg:flex">
         <nav className="flex flex-col gap-0.5" aria-label={S.name}>
-          <SocialSideLinks locale={locale} labels={{ feed: S.feed, qa: S.qa, groups: S.groups, blog: S.blog }} chips={["tint-blue", "tint-violet", "tint-green", "tint-rose"]} />
+          <SocialSideLinks locale={locale} labels={{ feed: S.feed, groups: S.groups, blog: S.blog }} chips={["tint-blue", "tint-green", "tint-rose"]} />
           <Link href={href(locale, "/dashboard/saved")} className={navItem}>
             <span className={`grid size-8 shrink-0 place-items-center rounded-lg ${TINTS[2]}`}>
               <Bookmark className="size-4" />
@@ -51,9 +50,6 @@ export function CommunityFrame({ locale, left, right, children, className }: { l
           </Link>
           <Link href={href(locale, "/study")} className={quiet}>
             <School className="size-4" /> {t.study.hub.title}
-          </Link>
-          <Link href={href(locale, "/tuition")} className={quiet}>
-            <TutorIcon className="size-4" /> {t.custom.items.tutors}
           </Link>
           <Link href={href(locale, "/leaderboard")} className={quiet}>
             <Trophy className="size-4" /> {S.leaderboard}

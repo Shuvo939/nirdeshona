@@ -282,7 +282,7 @@ const T: Record<Lang, Record<Exclude<ChatIntent, "joke" | "riddle" | "fact" | "t
       "চলুন মাথাটা একটু খাটাই — একটা ধাঁধা দিই? নাকি আজকের প্রশ্নটা ([স্টাডি](/bn/study)) দেখবেন? 🧩",
     ],
     capabilities: [
-      "আমি অনেক কিছু পারি! 😊\n\n- নির্দেশনার যেকোনো প্রশ্ন — অ্যাকাউন্ট, পরীক্ষা, ফল, কোর্স, সার্টিফিকেট, প্ল্যান, টিউটর\n- আপনার নিজের ফল, কোর্স আর প্ল্যান দেখানো (লগইন থাকলে)\n- পড়ার টিপস, মোটিভেশন, পরীক্ষার টেনশন কমানো\n- জোকস, ধাঁধা, মজার তথ্য, ছোট হিসাব, তারিখ-সময়\n- না পারলে আপনার প্রশ্ন আমাদের দলের কাছে পৌঁছে দেওয়া",
+      "আমি অনেক কিছু পারি! 😊\n\n- নির্দেশনার যেকোনো প্রশ্ন — অ্যাকাউন্ট, পরীক্ষা, ফল, কোর্স, সার্টিফিকেট, প্ল্যান, গ্রুপ\n- আপনার নিজের ফল, কোর্স আর প্ল্যান দেখানো (লগইন থাকলে)\n- পড়ার টিপস, মোটিভেশন, পরীক্ষার টেনশন কমানো\n- জোকস, ধাঁধা, মজার তথ্য, ছোট হিসাব, তারিখ-সময়\n- না পারলে আপনার প্রশ্ন আমাদের দলের কাছে পৌঁছে দেওয়া",
     ],
     compliment: ["আপনিও দারুণ! 😊 এমন কথা শুনলে আমার দিনটা ভালো হয়ে যায়। আর কী করতে পারি আপনার জন্য?", "ধন্যবাদ! আপনার সাথে কথা বলে আমারও ভালো লাগছে। 🌸"],
     love: ["হা হা, আমি তো সাথী — আপনার পড়াশোনার বন্ধু! 😊 ভালোবাসা দিয়ে পড়লে সব বিষয়ই সহজ লাগে। আজ কী পড়ছেন?", "এটা শুনে লজ্জা পেলাম! 🙈 তবে আমি একজন সহকারী মাত্র — চলুন বরং আপনার স্বপ্নের রেজাল্টের পরিকল্পনা করি?"],
@@ -311,7 +311,7 @@ const T: Record<Lang, Record<Exclude<ChatIntent, "joke" | "riddle" | "fact" | "t
       "Let's exercise the brain — shall I give you a riddle? Or check today's question in [Study](/en/study)? 🧩",
     ],
     capabilities: [
-      "Quite a lot! 😊\n\n- Anything about Nirdeshona — account, exams, results, courses, certificates, plans, tutors\n- Your own results, courses and plan (when you're signed in)\n- Study tips, motivation and exam nerves\n- Jokes, riddles, fun facts, quick sums, the date and time\n- Passing your question to our team when I can't solve it",
+      "Quite a lot! 😊\n\n- Anything about Nirdeshona — account, exams, results, courses, certificates, plans, groups\n- Your own results, courses and plan (when you're signed in)\n- Study tips, motivation and exam nerves\n- Jokes, riddles, fun facts, quick sums, the date and time\n- Passing your question to our team when I can't solve it",
     ],
     compliment: ["You're great too! 😊 That made my day. What else can I do for you?", "Thank you! I enjoy chatting with you too. 🌸"],
     love: ["Ha ha, I'm Sathi — your study buddy! 😊 What are you studying today?", "That's sweet! 🙈 But I'm just an assistant — shall we plan your dream result instead?"],

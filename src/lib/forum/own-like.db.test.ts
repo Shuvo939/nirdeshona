@@ -32,10 +32,10 @@ describe.skipIf(!run)("liking one's own post (db)", async () => {
   });
 
   it("allows a like on one's own post", async () => {
-    expect(await vote(uid, "thread", post, 1)).toEqual({ ok: true, delta: 1 });
-    expect(await vote(uid, "thread", post, 0)).toEqual({ ok: true, delta: -1 });
+    expect(await vote(uid, post, 1)).toEqual({ ok: true, delta: 1 });
+    expect(await vote(uid, post, 0)).toEqual({ ok: true, delta: -1 });
   });
-  it("still refuses votes on one's own question", async () => {
-    expect(await vote(uid, "thread", question, 1)).toEqual({ ok: false, error: "own" });
+  it("knows only posts: an old question can't be liked", async () => {
+    expect(await vote(uid, question, 1)).toEqual({ ok: false, error: "not_found" });
   });
 });

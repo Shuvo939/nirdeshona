@@ -34,7 +34,6 @@ import {
   rubrics,
   sections,
   subjects,
-  tutorProfiles,
   jobApplications,
   users,
   writerApplications,
@@ -674,7 +673,6 @@ export type ThreadAdminRow = {
   pinned: boolean;
   faq: boolean;
   anonymous: boolean;
-  answers: number;
   comments: number;
   score: number;
   createdAt: Date;
@@ -687,12 +685,11 @@ export type ThreadAdminRow = {
 };
 
 /** Q&A questions and group posts for the moderation hub. Reported first on the "reported" tab. */
-export async function listThreadsAdmin(tab: string | undefined, kind: string | undefined, q: string | undefined, page: number) {
-  const where: SQL[] = [sql`t.deleted_at is null`];
+export async function listThreadsAdmin(tab: string | undefined, q: string | undefined, page: number) {
+  const where: SQL[] = [sql`t.deleted_at is null`, sql`(t.kind = 'post' or t.faq)`];
   if (tab === "open" || tab === "closed" || tab === "hidden") where.push(sql`t.status = ${tab}`);
   if (tab === "faq") where.push(sql`t.faq`);
   if (tab === "pinned") where.push(sql`t.pinned`);
-  if (kind === "question" || kind === "post") where.push(sql`t.kind = ${kind}`);
   if (q) where.push(sql`(t.title ilike ${like(q)} or t.body ilike ${like(q)})`);
   const reported = tab === "reported";
   if (reported) where.push(sql`r.n > 0`);
@@ -702,7 +699,7 @@ export async function listThreadsAdmin(tab: string | undefined, kind: string | u
       from reports where target_type = 'thread' and status in ('open', 'reviewing') group by target_id
     )
     select t.id, t.kind, t.title, left(t.body, 400) as body, t.status, t.pinned, t.faq, t.anonymous,
-           t.answer_count as answers, t.comment_count as comments, t.score, t.created_at,
+           t.comment_count as comments, t.score, t.created_at,
            u.name as author, u.email, g.slug as group_slug, g.name_bn as group_name,
            coalesce(r.n, 0) as reports, r.reasons
     from forum_threads t
@@ -721,7 +718,6 @@ export async function listThreadsAdmin(tab: string | undefined, kind: string | u
     pinned: !!x.pinned,
     faq: !!x.faq,
     anonymous: !!x.anonymous,
-    answers: Number(x.answers),
     comments: Number(x.comments),
     score: Number(x.score),
     createdAt: new Date(x.created_at as string),
@@ -748,9 +744,8 @@ export async function adminTodo(content: boolean, admin = false): Promise<AdminT
       (select count(*)::int from ${questions} where ${questions.status} in ('ai_checked', 'review') and ${questions.parentId} is null) as questions,
       ${content ? sql`(select count(*)::int from ${articles} where ${articles.status} = 'review')` : sql`0`} as articles,
       ${content ? sql`(select count(*)::int from ${contactMessages} where ${contactMessages.status} = 'new')` : sql`0`} as inbox,
-      ${content ? sql`(select count(*)::int from ${reports} where ${reports.status} = 'open')` : sql`0`} as reports,
+      ${content ? sql`(select count(*)::int from ${reports} where ${reports.status} = 'open' and ${reports.targetType} not in ('answer', 'tuition'))` : sql`0`} as reports,
       ${content ? sql`(select count(*)::int from ${writerApplications} where ${writerApplications.status} = 'pending')` : sql`0`} as writers,
-      ${content ? sql`(select count(*)::int from ${tutorProfiles} where ${tutorProfiles.status} = 'pending')` : sql`0`} as tutors,
       ${admin ? sql`(select count(*)::int from ${jobApplications} where ${jobApplications.status} = 'new')` : sql`0`} as applications
   `);
   const all: AdminTodo[] = [
@@ -760,7 +755,6 @@ export async function adminTodo(content: boolean, admin = false): Promise<AdminT
     { key: "inbox", label: "New messages", href: "/inbox", n: Number(r?.inbox ?? 0) },
     { key: "reports", label: "Open reports", href: "/reports", n: Number(r?.reports ?? 0) },
     { key: "writers", label: "Writer requests", href: "/writers", n: Number(r?.writers ?? 0) },
-    { key: "tutors", label: "Tutors to verify", href: "/tutors", n: Number(r?.tutors ?? 0) },
     { key: "applications", label: "New applications", href: "/applications?status=new", n: Number(r?.applications ?? 0) },
   ];
   return all.filter((t) => t.n > 0);

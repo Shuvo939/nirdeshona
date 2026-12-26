@@ -3,7 +3,7 @@ import "server-only";
 import { and, count, desc, eq, inArray, ne, sql } from "drizzle-orm";
 
 import { db } from "@/lib/db";
-import { courses, enrollments, examAttempts, exams, questions, tuitionApplications, tutorProfiles, tutorReviews, users } from "@/lib/db/schema";
+import { courses, enrollments, examAttempts, exams, questions, users } from "@/lib/db/schema";
 
 /*
  * Studio: what a person makes, in one place on the main site (like Udemy's instructor view or
@@ -67,28 +67,6 @@ export async function teachingSummary(userId: string) {
     attempts: examList.reduce((a, e) => a + e.attempts, 0),
     courses: courseList,
     students: courseList.reduce((a, c) => a + c.students, 0),
-  };
-}
-
-export async function tutoringSummary(userId: string) {
-  const [[p], [r], apps] = await Promise.all([
-    db.select({ code: tutorProfiles.code, status: tutorProfiles.status, headline: tutorProfiles.headline }).from(tutorProfiles).where(eq(tutorProfiles.userId, userId)),
-    db
-      .select({ n: count(), avg: sql<number | null>`round(avg(${tutorReviews.rating})::numeric, 1)` })
-      .from(tutorReviews)
-      .where(and(eq(tutorReviews.tutorId, userId), eq(tutorReviews.status, "visible"))),
-    db
-      .select({ status: tuitionApplications.status, n: count() })
-      .from(tuitionApplications)
-      .where(eq(tuitionApplications.tutorId, userId))
-      .groupBy(tuitionApplications.status),
-  ]);
-  const a = Object.fromEntries(apps.map((x) => [x.status, Number(x.n)])) as Record<string, number>;
-  return {
-    profile: p ?? null,
-    reviews: Number(r?.n ?? 0),
-    rating: r?.avg == null ? null : Number(r.avg),
-    applications: { sent: a.sent ?? 0, shortlisted: a.shortlisted ?? 0, hired: a.hired ?? 0 },
   };
 }
 

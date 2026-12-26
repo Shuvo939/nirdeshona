@@ -46,7 +46,6 @@ export type LevelLink = { href: string; label: string };
 export const GLYPHS = {
   home: House,
   posts: BookOpenText,
-  qa: MessageCircleQuestion,
   groups: UsersRound,
   write: PenLine,
   gpa: Calculator,
@@ -58,8 +57,6 @@ export const GLYPHS = {
   cv: FileUser,
   letter: MailOpen,
   study: Repeat,
-  tutor: School,
-  tuition: NotebookPen,
   exam: ClipboardCheck,
   practice: Target,
   join: KeyRound,
@@ -73,7 +70,6 @@ export type Glyph = keyof typeof GLYPHS;
 export const GLYPH_TINT: Record<Glyph, string> = {
   home: "tint-blue",
   posts: "tint-rose",
-  qa: "tint-violet",
   groups: "tint-green",
   write: "tint-amber",
   gpa: "tint-blue",
@@ -85,8 +81,6 @@ export const GLYPH_TINT: Record<Glyph, string> = {
   cv: "tint-blue",
   letter: "tint-violet",
   study: "tint-green",
-  tutor: "tint-teal",
-  tuition: "tint-amber",
   exam: "tint-blue",
   practice: "tint-rose",
   join: "tint-amber",

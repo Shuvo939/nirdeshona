@@ -1,6 +1,5 @@
 
 import Link from "@/components/ui/link";
-import { AskDialog } from "@/components/forum/ask-dialog";
 
 import { SearchButton, SearchDialog } from "@/components/search/search-dialog";
 import { ThemeMenu } from "@/components/theme/theme";
@@ -17,7 +16,6 @@ import { CreateMenu } from "@/components/social/create-menu";
 import { HeaderAccount } from "./header-account";
 
 import { MemberTabBar } from "./member-tab-bar";
-import { TutorSubnav } from "@/components/tutors/tutor-subnav";
 import { MobileMenu, type DrawerSection, type MobileMenuData } from "./mobile-menu";
 import { NavProgress } from "./nav-progress";
 
@@ -29,10 +27,8 @@ const RESOURCE_SLUGS = new Set(["documents", "quotes", "library"]);
 export function createItems(locale: Locale) {
   const S = getDict(locale).social;
   return [
-    { kind: "ask" as const, href: href(locale, "/community/questions/ask"), label: S.ask, desc: S.askDesc, need: "member" as const },
-    { kind: "post" as const, href: href(locale, "/community"), label: S.newPost, desc: S.newPostDesc, need: "member" as const },
+    { kind: "post" as const, href: href(locale, "/community?post=1"), label: S.newPost, desc: S.newPostDesc, need: "member" as const },
     { kind: "write" as const, href: href(locale, "/dashboard/studio/writing/new"), label: S.write, desc: S.writeDesc, need: "writer" as const },
-    { kind: "group" as const, href: href(locale, "/community/groups"), label: S.groupPost, desc: S.groupPostDesc, need: "member" as const },
     { kind: "quiz" as const, href: href(locale, "/exams/practice"), label: S.quiz, desc: S.quizDesc, need: "member" as const },
     { kind: "question" as const, href: href(locale, "/dashboard/studio/questions/new"), label: S.newQuestion, desc: S.newQuestionDesc, need: "teacher" as const },
     { kind: "exam" as const, href: href(locale, "/dashboard/studio/exams/new"), label: S.newExam, desc: S.newExamDesc, need: "teacher" as const },
@@ -74,13 +70,12 @@ export async function headerKit(locale: Locale) {
   }));
 
   const N = t.nav;
+  const X = t.navx;
   const feed: LinkItem[] = [
     { href: href(locale, "/community"), label: N.feedHome, desc: N.feedHomeDesc, glyph: "home" },
-    ...(sections.some((s) => s.slug === "blog") ? [{ href: href(locale, "/blog"), label: N.posts, desc: N.postsDesc, glyph: "posts" as const }] : []),
-    { href: href(locale, "/community/questions"), label: t.social.qa, desc: N.qaDesc, glyph: "qa" },
+    ...(sections.some((s) => s.slug === "blog") ? [{ href: href(locale, "/blog"), label: t.social.blog, desc: N.postsDesc, glyph: "posts" as const }] : []),
     { href: href(locale, "/community/groups"), label: t.social.groups, desc: N.groupsDesc, glyph: "groups" },
-    { href: href(locale, "/tuition"), label: t.tutors.title, desc: t.tutors.navDesc, glyph: "tutor" },
-    { href: href(locale, "/tuition"), label: t.tuition.title, desc: t.tuition.navDesc, glyph: "tuition" },
+    { href: href(locale, "/leaderboard"), label: X.leaderboard, desc: X.leaderboardDesc, glyph: "leaderboard" },
   ];
   const T = t.tools;
   const tools: LinkItem[] = [
@@ -93,7 +88,6 @@ export async function headerKit(locale: Locale) {
     { href: href(locale, "/tools/cv-maker"), label: T.cv.short, desc: T.cv.text, glyph: "cv" },
     { href: href(locale, "/tools/letter-maker"), label: T.letter.short, desc: T.letter.text, glyph: "letter" },
   ];
-  const X = t.navx;
   const learn: LinkItem[] = [
     { href: href(locale, "/exams"), label: X.allExams, desc: X.allExamsDesc, glyph: "exam" },
     { href: href(locale, "/exams/practice"), label: X.practice, desc: X.practiceDesc, glyph: "practice" },
@@ -103,7 +97,6 @@ export async function headerKit(locale: Locale) {
     { href: href(locale, "/study"), label: N.study, desc: N.studyDesc, glyph: "study" },
     { href: href(locale, "/exams/join"), label: X.join, desc: X.joinDesc, glyph: "join" },
     { href: href(locale, "/institutions"), label: X.institutions, desc: X.institutionsDesc, glyph: "institution" },
-    { href: href(locale, "/leaderboard"), label: X.leaderboard, desc: X.leaderboardDesc, glyph: "leaderboard" },
     { href: href(locale, "/dashboard/results"), label: X.results, desc: X.resultsDesc, glyph: "results" },
   ];
   const levels: LevelLink[] = levelRows.map((l) => ({ href: href(locale, `/exams?level=${l.id}`), label: bn ? l.nameBn : l.nameEn }));
@@ -283,11 +276,8 @@ export async function Header({ locale }: { locale: Locale }) {
             <HeaderAccount locale={locale} labels={accountLabels} />
           </div>
         </div>
-        {/* The tutor section's own tabs (only on tutor and tuition pages). */}
-        <TutorSubnav locale={locale} labels={{ title: t.tutors.title, find: t.tutors.findTutors, tuition: t.tuition.title, post: t.tuition.post, mine: t.tuition.mine, join: t.tutors.become }} />
       </header>
       <SearchDialog locale={locale} labels={searchLabels} quick={quickLinks} />
-      <AskDialog locale={locale} L={t.qa} loginLabel={t.nav.login} />
     </>
   );
 }

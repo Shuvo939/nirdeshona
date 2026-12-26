@@ -2,7 +2,7 @@
 title: Users and roles
 description: The five roles and what each can do, adding users, blocking and deleting accounts, and applications from Work with us.
 order: 1
-updated: 2026-12-13
+updated: 2026-12-27
 ---
 
 ## Roles
@@ -13,7 +13,7 @@ Authorization always comes from the user's role, read on the server.
 |---|---|
 | **Student** | Everything a member can do: exams, courses, community, messages |
 | **Teacher** | + Question bank, exercises, exams, courses, teacher review, insights |
-| **Editor** | + Articles, blog review, writers, categories, documents, media, SEO, quotes, inbox, help centre, tutors, tuition, comments, reports, content filter, trash |
+| **Editor** | + Articles, blog review, writers, categories, documents, media, SEO, quotes, inbox, help centre, comments, reports, content filter, trash |
 | **Admin** | + Users (up to editor), applications, openings, homepage |
 | **Super admin** | + Settings, plans & limits, e-mail, activity log, usage & billing, site & database (the [site switch](/docs/team/admins/site-switch)), admin accounts |
 

@@ -28,7 +28,7 @@ import { useRouter } from "next/navigation";
 import type React from "react";
 import { useEffect, useRef, useState, useTransition, type ReactNode } from "react";
 
-import { castVote, deleteThread, followThread, moderateThread, toggleThreadSave, updateThread } from "@/app/actions/forum";
+import { deleteThread, followThread, likeThread, moderateThread, toggleThreadSave, updateThread } from "@/app/actions/forum";
 import { useAccount } from "@/components/account/account-provider";
 import { openLogin } from "@/components/auth/login-dialog";
 import { CommentThread } from "@/components/community/comment-thread";
@@ -52,13 +52,13 @@ import type { Dict } from "@/lib/i18n/dict";
 import { cn, href } from "@/lib/utils";
 import { queueView } from "@/lib/view-client";
 
-/** A post or question as a card (lib/feed/card.ts). */
+/** A post as a card (lib/feed/card.ts). */
 export type FeedThreadView = CardThread;
 export type ThreadCardLabels = Dict["feed"]["card"];
 const ZERO = Object.fromEntries(REACTIONS.map((r) => [r, 0])) as Record<(typeof REACTIONS)[number], number>;
 type R = { ok?: boolean; error?: string; value?: number | boolean };
 
-export const threadHref = (locale: Locale, t: Pick<CardThread, "kind" | "id" | "group">) => href(locale, threadPath(t));
+export const threadHref = (locale: Locale, t: Pick<CardThread, "id" | "group">) => href(locale, threadPath(t));
 
 /** The group's own mark: a rounded square with its first letter (groups have no picture). */
 function GroupMark({ name, image, className }: { name: string; image?: string | null; className?: string }) {
@@ -103,13 +103,13 @@ function Menu({ label, children }: { label: string; children: (close: () => void
 const item = "flex w-full items-center gap-2.5 rounded-xl px-3 py-2.5 text-left text-sm font-medium transition hover:bg-foreground/[0.05]";
 
 /**
- * Every post and question card on the site: the community feed, profiles, group pages and a post's
+ * Every post card on the site: the community feed, profiles, group pages and a post's
  * own page. Like, comment (in place), share, save; and in the ⋯ menu copy link, notifications,
  * edit, delete (with a confirmation), pin (staff, in a group), report and "don't show in my feed".
  *
  * Each kind looks different at a glance, like a person's, a page's and a group's posts on Facebook:
- * a group post leads with the group; a verified tutor's post has a tutor badge and a teal edge;
- * a question has a violet "?" and leads to answering; a member's post is the plain one.
+ * a group post leads with the group;
+ * a member's own post is the plain one.
  */
 export function ThreadCard({
   t,
@@ -203,13 +203,11 @@ export function ThreadCard({
 
   const toggleLike = () => {
     if (needLogin()) return;
-    // Own posts can be liked too (no points for it); own questions are voted on by others only.
-    if (t.mine && t.kind !== "post") return toast(L.likeOwn);
     const next = !like.on;
     const before = like;
     setLike({ on: next, n: like.n + (next ? 1 : -1) });
     if (next) learn("like");
-    run(() => castVote("thread", t.id, next ? 1 : 0, locale), () => {}, () => setLike(before));
+    run(() => likeThread(t.id, next, locale), () => {}, () => setLike(before));
   };
   const toggleSave = () => {
     if (needLogin()) return;
@@ -333,31 +331,7 @@ export function ThreadCard({
           </Link>
           <p className="mt-0.5 flex min-w-0 items-center gap-1.5 truncate text-[13px] text-muted-foreground">
             <span className="truncate text-foreground/80">{name}</span>
-            {t.author?.tutor && <GraduationCap className="size-3.5 shrink-0 text-[color:var(--kind-tutor)]" aria-label={L.tutor} />}
             {followLink}
-            <span aria-hidden>·</span>
-            {meta}
-          </p>
-        </div>
-      </>
-    );
-  } else if (kind === "question") {
-    head = (
-      <>
-        <span className="relative shrink-0">
-          <UserAvatar name={t.author?.name ?? "?"} image={t.author?.image ?? null} className="size-11 text-sm" />
-          <span className="absolute -bottom-1 -right-1 grid size-5 place-items-center rounded-full bg-[color:var(--kind-question)] text-background ring-2 ring-card">
-            <MessageCircleQuestion className="size-3" />
-          </span>
-        </span>
-        <div className="min-w-0 flex-1">
-          <p className="flex min-w-0 items-center gap-1.5 text-[15px] leading-tight">
-            <span className="truncate">{name}</span>
-            {t.author?.tutor && <GraduationCap className="inline size-3.5 shrink-0 text-[color:var(--kind-tutor)]" aria-label={L.tutor} />}
-            {followLink}
-          </p>
-          <p className="mt-0.5 flex items-center gap-1.5 text-[13px] text-muted-foreground">
-            <span className="font-semibold text-[color:var(--kind-question)]">{L.question}</span>
             <span aria-hidden>·</span>
             {meta}
           </p>
@@ -370,11 +344,6 @@ export function ThreadCard({
         {authorHref ? (
           <Link href={authorHref} className="relative shrink-0" aria-label={t.author!.name}>
             <UserAvatar name={t.author!.name} image={t.author!.image} className="size-11 text-sm" />
-            {kind === "tutor" && (
-              <span className="absolute -bottom-1 -right-1 grid size-5 place-items-center rounded-full bg-[color:var(--kind-tutor)] text-white ring-2 ring-card">
-                <GraduationCap className="size-3" />
-              </span>
-            )}
           </Link>
         ) : (
           <span className="grid size-11 shrink-0 place-items-center rounded-full bg-foreground/[0.08] font-bold">?</span>
@@ -382,20 +351,9 @@ export function ThreadCard({
         <div className="min-w-0 flex-1">
           <p className="flex min-w-0 items-center gap-1.5 text-[15px] leading-tight">
             <span className="truncate">{name}</span>
-            {kind === "tutor" && (
-              <span className="inline-flex shrink-0 items-center gap-0.5 rounded-full bg-[color:var(--kind-tutor-soft)] px-1.5 py-0.5 text-[11px] font-semibold text-[color:var(--kind-tutor)]">
-                <GraduationCap className="size-3" /> {L.tutor}
-              </span>
-            )}
             {followLink}
           </p>
           <p className="mt-0.5 flex items-center gap-1.5 text-[13px] text-muted-foreground">
-            {kind === "tutor" && (
-              <>
-                <span className="font-medium text-[color:var(--kind-tutor)]">{L.tutorPost}</span>
-                <span aria-hidden>·</span>
-              </>
-            )}
             {kind === "group" && <UsersRound className="size-3.5" />}
             {meta}
           </p>
@@ -405,7 +363,7 @@ export function ThreadCard({
   }
 
   const btn = "flex h-10 flex-1 items-center justify-center gap-1.5 rounded-xl text-[14px] font-semibold text-muted-foreground transition hover:bg-foreground/[0.05] disabled:opacity-60 sm:text-[15px]";
-  const counts = like.n > 0 || t.comments > 0 || t.answers > 0 || views > 0;
+  const counts = like.n > 0 || t.comments > 0 || views > 0;
 
   return (
     <article
@@ -414,8 +372,6 @@ export function ThreadCard({
       data-kind={kind}
       className={cn(
         "nd-thread-card scroll-mt-24 rounded-2xl border border-border bg-card shadow-soft",
-        kind === "tutor" && "nd-kind-tutor",
-        kind === "question" && "nd-kind-question",
         kind === "group" && "nd-kind-group",
       )}
     >
@@ -426,11 +382,6 @@ export function ThreadCard({
       )}
       <header className="flex items-center gap-3 px-4 pb-1 pt-3.5">
         {head}
-        {t.solved && (
-          <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-success-soft px-2.5 py-1 text-xs font-semibold text-success">
-            <CheckCircle2 className="size-3.5" /> <span className="hidden min-[380px]:inline">{L.solved}</span>
-          </span>
-        )}
         <div className="-mr-1.5 flex shrink-0 items-center">
           <Menu label={L.options}>
             {(close) => (
@@ -444,15 +395,10 @@ export function ThreadCard({
                 <button type="button" role="menuitem" className={item} onClick={() => (close(), toggleFollow())}>
                   {following ? <BellOff className="size-4" /> : <Bell className="size-4" />} {following ? L.unfollow : L.follow}
                 </button>
-                {t.mine && t.kind === "post" && (
+                {t.mine && (
                   <button type="button" role="menuitem" className={item} onClick={() => (close(), setEditing(body))}>
                     <Pencil className="size-4" /> {L.edit}
                   </button>
-                )}
-                {t.mine && t.kind === "question" && (
-                  <Link role="menuitem" href={link} className={item} onClick={close}>
-                    <Pencil className="size-4" /> {L.edit}
-                  </Link>
                 )}
                 {staff && pinnable && (
                   <button type="button" role="menuitem" className={item} onClick={() => (close(), togglePin())}>
@@ -507,14 +453,14 @@ export function ThreadCard({
               <h3 className="text-[17px] font-bold leading-snug hover:underline">{t.title}</h3>
             </Link>
           )}
-          {/* A post shows whole in the feed (questions keep a three-line preview and open on their page). */}
-          <div className={cn("break-words", t.kind === "question" && "line-clamp-3 text-muted-foreground")}>
+          {/* A post shows whole in the feed . */}
+          <div className="break-words">
             <Markdown className="prose-nd max-w-none text-[15.5px] leading-relaxed">{softBreaks(body)}</Markdown>
           </div>
         </div>
       )}
 
-      {t.kind === "post" && community ? (
+      {community ? (
         // Posts (feed, groups, profiles): the blog's reaction bar — six reactions on a long press or
         // hover, who reacted, comment, share, save — so every post looks and works the same.
         <div className="px-4">
@@ -548,18 +494,10 @@ export function ThreadCard({
             )}
           </span>
           <span className="flex items-center gap-3">
-            {t.kind === "question" ? (
-              t.answers > 0 && (
-                <Link href={link} className="hover:underline">
-                  {n(t.answers)} {L.answers}
-                </Link>
-              )
-            ) : (
-              t.comments > 0 && (
-                <button type="button" onClick={() => (community ? setComments(true) : router.push(link))} className="hover:underline">
-                  {n(t.comments)} {L.comment}
-                </button>
-              )
+            {t.comments > 0 && (
+              <button type="button" onClick={() => router.push(link)} className="hover:underline">
+                {n(t.comments)} {L.comment}
+              </button>
             )}
             {views > 0 && (
               <span className="inline-flex items-center gap-1" title={`${n(views)} ${L.views}`}>
@@ -571,25 +509,12 @@ export function ThreadCard({
       )}
 
       <div className="mx-3 flex border-t border-border py-1">
-        {t.kind === "question" ? (
-          <Link href={link} className={cn(btn, "text-[color:var(--kind-question)]")}>
-            <MessageCircleQuestion className="size-5" /> {L.answer}
-          </Link>
-        ) : (
           <button type="button" onClick={toggleLike} disabled={busy} className={cn(btn, like.on && "text-foreground")} aria-pressed={like.on}>
             <ThumbsUp className="size-5" fill={like.on ? "currentColor" : "none"} /> {L.like}
           </button>
-        )}
-        {t.kind === "post" &&
-          (community ? (
-            <button type="button" onClick={() => setComments((v) => !v)} className={btn} aria-expanded={comments}>
-              <MessageCircle className="size-5" /> {L.comment}
-            </button>
-          ) : (
-            <Link href={link} className={btn}>
-              <MessageCircle className="size-5" /> {L.comment}
-            </Link>
-          ))}
+        <Link href={link} className={btn}>
+          <MessageCircle className="size-5" /> {L.comment}
+        </Link>
         <button type="button" onClick={() => void share()} className={btn}>
           <Share2 className="size-5" /> {L.share}
         </button>
@@ -600,7 +525,7 @@ export function ThreadCard({
         </>
       )}
 
-      {comments && community && t.kind === "post" && (
+      {comments && community && (
         <div className="border-t border-border px-4 pb-4 pt-2">
           <CommentThread
             target={{ kind: "thread", id: t.id }}

@@ -1,21 +1,20 @@
 "use client";
 
 import { HEADER_BTN, HEADER_ICON } from "@/components/layout/header-btn";
-import { ClipboardCheck, ClipboardPen, FilePlus2, MessageCircleQuestion, PenLine, Plus, Shuffle, SquarePen, UsersRound } from "@/components/icons";
+import { ClipboardCheck, ClipboardPen, FilePlus2, PenLine, Plus, Shuffle, SquarePen } from "@/components/icons";
 
 import { useAccount } from "@/components/account/account-provider";
-import { openAsk } from "@/components/forum/ask-dialog";
 import { useEffect, useRef, useState } from "react";
 
 import Link from "@/components/ui/link";
 import { cn } from "@/lib/utils";
 
-type Kind = "post" | "write" | "ask" | "group" | "quiz" | "question" | "exam" | "work";
+type Kind = "post" | "write" | "quiz" | "question" | "exam" | "work";
 /** `need`: who sees it — "member" (signed in), "writer" (the blog team), "teacher" (staff or a granted teacher), "staff". */
 type Item = { href: string; label: string; desc: string; kind: Kind; need?: "member" | "writer" | "teacher" | "staff" };
 const LEVEL = new Set(["teacher", "editor", "admin", "super_admin"]);
-const ICON = { post: SquarePen, write: PenLine, ask: MessageCircleQuestion, group: UsersRound, quiz: Shuffle, question: FilePlus2, exam: ClipboardPen, work: ClipboardCheck };
-const TINT = { post: "tint-rose", write: "tint-violet", ask: "tint-blue", group: "tint-green", quiz: "tint-amber", question: "tint-violet", exam: "tint-blue", work: "tint-green" };
+const ICON = { post: SquarePen, write: PenLine, quiz: Shuffle, question: FilePlus2, exam: ClipboardPen, work: ClipboardCheck };
+const TINT = { post: "tint-rose", write: "tint-violet", quiz: "tint-amber", question: "tint-violet", exam: "tint-blue", work: "tint-green" };
 
 /** "+" in the headers: what this person can make (posts for members; questions and exams for teachers; today's work for staff). */
 export function CreateMenu({ label, items: all, membersOnly = false }: { label: string; items: Item[]; membersOnly?: boolean }) {
@@ -67,11 +66,8 @@ export function CreateMenu({ label, items: all, membersOnly = false }: { label: 
                 key={it.kind}
                 role="menuitem"
                 href={it.href}
-                onClick={(e) => {
-                  setOpen(false);
-                  // "Ask" opens as a full-screen window over this page when it has one.
-                  if (it.kind === "ask" && !e.metaKey && !e.ctrlKey && openAsk()) e.preventDefault();
-                }} className="flex items-start gap-3 rounded-xl p-2.5 transition hover:bg-foreground/[0.05]">
+                onClick={() => setOpen(false)}
+                className="flex items-start gap-3 rounded-xl p-2.5 transition hover:bg-foreground/[0.05]">
                 <span className={cn("grid size-10 shrink-0 place-items-center rounded-full", TINT[it.kind])}>
                   <Ico className="size-5" />
                 </span>

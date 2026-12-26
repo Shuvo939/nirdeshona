@@ -22,8 +22,6 @@ const TYPE_LABEL: Record<ReportType, string> = {
   document: "Documents",
   user: "Accounts",
   thread: "Community posts",
-  answer: "Answers",
-  tuition: "Tuition posts",
   message: "Private messages",
 };
 

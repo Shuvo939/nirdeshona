@@ -4,10 +4,10 @@ import { isCreator, memberRolesOf, staffLevel } from "./member-roles";
 
 describe("member roles", () => {
   it("combines grants with what workflows imply", () => {
-    expect(memberRolesOf({ granted: ["writer"], role: "student", tutorVerified: true })).toEqual(["writer", "tutor"]);
+    expect(memberRolesOf({ granted: ["writer"], role: "student" })).toEqual(["writer"]);
     expect(memberRolesOf({ granted: [], role: "student", writerSince: new Date() })).toEqual(["writer"]);
     expect(memberRolesOf({ granted: ["bogus"], role: "student" })).toEqual([]);
-    expect(memberRolesOf({ granted: ["tutor"], role: "student", tutorVerified: false })).toEqual([]);
+    expect(memberRolesOf({ granted: ["tutor"], role: "student" })).toEqual([]);
   });
   it("gives staff the teacher and writer roles", () => {
     expect(memberRolesOf({ granted: [], role: "teacher" })).toEqual(["teacher"]);
@@ -20,6 +20,6 @@ describe("member roles", () => {
   });
   it("knows who is a creator", () => {
     expect(isCreator([])).toBe(false);
-    expect(isCreator(["tutor"])).toBe(true);
+    expect(isCreator(["writer"])).toBe(true);
   });
 });

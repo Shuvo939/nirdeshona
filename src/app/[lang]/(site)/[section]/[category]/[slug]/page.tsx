@@ -348,7 +348,7 @@ export default async function ArticlePage({ params }: PageProps<"/[lang]/[sectio
           <MessageCircleQuestion className="size-7" />
           <p className="mt-2 font-display text-lg leading-snug">{A.askTitle}</p>
           <p className="mt-1 text-sm text-white/80">{A.askText}</p>
-          <Link href={href(locale, "/community/questions/ask")} className="mt-3 inline-flex rounded-full bg-white px-4 py-2 text-sm font-semibold text-black">
+          <Link href={href(locale, "/community/groups")} className="mt-3 inline-flex rounded-full bg-white px-4 py-2 text-sm font-semibold text-black">
             {A.ask}
           </Link>
       </section>
