@@ -5,6 +5,7 @@ import { cq6 } from "./bank/cq/ch6";
 import { databaseBasics, dataTypes6, dbmsRdbms, keys, relations } from "./ch6/a-concept";
 import { queryTypes, sqlChange, sqlCreate, sqlGroup, sqlJoin, sqlSelect, sqlWhere } from "./ch6/b-sql";
 import { dbSecurity, encryption, orgDatabases, sortIndex, sqlPractice } from "./ch6/c-use";
+import { databasePractical } from "./ch6/d-practical";
 
 export const ch6: Chapter = {
   n: 6,
@@ -23,7 +24,7 @@ export const ch6: Chapter = {
     "সর্টিং, ইনডেক্সিং ও ডেটা এনক্রিপশনের ধারণা দিতে পারবে",
   ],
   labs: ["sql", "dbdesign", "cipher"],
-  lessons: [databaseBasics, dbmsRdbms, dataTypes6, keys, relations, sqlCreate, sqlChange, sqlSelect, sqlWhere, sqlGroup, sqlJoin, queryTypes, sortIndex, orgDatabases, dbSecurity, encryption, sqlPractice],
+  lessons: [databaseBasics, dbmsRdbms, dataTypes6, keys, relations, sqlCreate, sqlChange, sqlSelect, sqlWhere, sqlGroup, sqlJoin, queryTypes, sortIndex, orgDatabases, dbSecurity, encryption, sqlPractice, databasePractical],
   cq: [...boardCq6, ...cq6],
   short: short6,
 };

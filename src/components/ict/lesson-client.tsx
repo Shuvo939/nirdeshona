@@ -36,7 +36,7 @@ function writeLocal(lesson: string, v: Saved | null) {
  * a reload (from the account, or this browser for guests); "try again" starts a fresh attempt, and
  * every attempt is kept and shown (count, best, latest, the last few scores).
  */
-export function KnowledgeCheck({ checks, lesson, L, locale }: { checks: Question[]; lesson?: string; L: IctLabels; locale: string }) {
+export function KnowledgeCheck({ checks, lesson, L, locale, bare }: { checks: Question[]; lesson?: string; L: IctLabels; locale: string; /** Inside a card that already has the title (LessonTests). */ bare?: boolean }) {
   const num = (n: number) => formatNumber(n, locale as Locale);
   const { me, record, loading } = useIctMe();
   const { status, user } = useAccount();
@@ -100,14 +100,17 @@ export function KnowledgeCheck({ checks, lesson, L, locale }: { checks: Question
   const history = (server?.history ?? []) as { s: number; t: number; at: string }[];
   const tries = server?.tries ?? 0;
 
+  const Box = bare ? "div" : "section";
   return (
-    <section className="not-prose rounded-3xl bg-card p-4 shadow-soft sm:p-6" aria-labelledby="ict-check">
+    <Box {...(bare ? {} : { className: "not-prose rounded-3xl bg-card p-4 shadow-soft sm:p-6", "aria-labelledby": "ict-check" })}>
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
-          <h2 id="ict-check" className="text-lg font-bold">
-            {L.check}
-          </h2>
-          <p className="mt-1 text-sm text-muted-foreground">{L.checkText}</p>
+          {!bare && (
+            <h2 id="ict-check" className="mb-1 text-lg font-bold">
+              {L.check}
+            </h2>
+          )}
+          <p className="text-sm text-muted-foreground">{L.checkText}</p>
         </div>
         <span className="shrink-0 rounded-full bg-muted px-3 py-1 text-xs font-bold tabular-nums">
           {num(answered)}/{num(checks.length)}
@@ -214,7 +217,7 @@ export function KnowledgeCheck({ checks, lesson, L, locale }: { checks: Question
           <LogIn className="size-4" /> {L.loginToSave}
         </Link>
       )}
-    </section>
+    </Box>
   );
 }
 

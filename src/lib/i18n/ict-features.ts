@@ -20,7 +20,7 @@ const bn: Feature[] = [
   { id: "search", group: "learn", title: "খোঁজো", text: "পাঠ, সংজ্ঞা, ল্যাব আর চ্যালেঞ্জ একসঙ্গে খোঁজো, বাংলা বা ইংরেজি যেকোনো শব্দে।", how: "ফোনে নিচের বারে, কম্পিউটারে ওপরের বারে আছে।" },
 
   { id: "check", group: "practice", shot: true, title: "পাঠের যাচাই", text: "প্রতি পাঠের শেষে MCQ, শূন্যস্থান, মিলকরণ, সাজানোর মতো নানা ধরনের প্রশ্ন। উত্তর দিলেই ব্যাখ্যা।", how: "পাঠের শেষে নামলেই পাবে। আগের চেষ্টার ফলও সেখানে থাকে।" },
-  { id: "board", group: "practice", title: "আসল বোর্ড প্রশ্ন", text: "বিগত সালের বোর্ড MCQ, বোর্ডের নাম আর সালসহ, যে পাঠ থেকে এসেছে সেই পাঠেই।", how: "পাঠের “বোর্ড পরীক্ষায় এসেছে” অংশে, আর পরীক্ষা পাতার বোর্ড ট্যাবে।" },
+  { id: "board", group: "practice", title: "আসল বোর্ড প্রশ্ন", text: "বিগত সালের বোর্ড MCQ, বোর্ডের নাম আর সালসহ, যে পাঠ থেকে এসেছে সেই পাঠেই।", how: "পাঠের শেষে “বোর্ড প্রশ্ন” ট্যাবে, আর পরীক্ষা পাতার বোর্ড ট্যাবে।" },
   { id: "written", group: "practice", title: "সৃজনশীল ও লিখিত উত্তর", text: "উদ্দীপকসহ সৃজনশীল প্রশ্ন আর জ্ঞানমূলক, অনুধাবনমূলক প্রশ্নের আদর্শ উত্তর।", how: "অধ্যায়ের পাতায় “সৃজনশীল” আর “সংক্ষিপ্ত” ট্যাব খোলো।" },
   { id: "tests", group: "practice", shot: true, title: "অধ্যায় ও মডেল টেস্ট", text: "বোর্ডের MCQ অংশের মতো ২৫ প্রশ্ন, ২৫ মিনিট। আগের ভুলগুলো বা একদম নতুন প্রশ্ন দিয়েও পরীক্ষা দেওয়া যায়।", how: "ওপরের A+ চিহ্ন থেকে পরীক্ষা পাতায় যাও।" },
 
@@ -46,7 +46,7 @@ const enText: Record<FeatureId, [title: string, text: string, how: string]> = {
   marks: ["Bookmarks", "Keep a lesson as “Important”, “Hard” or “Read again”.", "Tap the bookmark under the lesson's title. Find them all in More → Bookmarks."],
   search: ["Search", "Find lessons, definitions, labs and challenges together, in Bangla or English.", "In the bottom bar on phones, the top bar on computers."],
   check: ["Lesson checks", "MCQs, blanks, matching, ordering and more after every lesson, each explained as soon as you answer.", "At the end of a lesson, with the results of your earlier tries."],
-  board: ["Real board questions", "MCQs from past board exams with board and year, in the lesson they belong to.", "In a lesson's board questions part, and the Board tab of the tests page."],
+  board: ["Real board questions", "MCQs from past board exams with board and year, in the lesson they belong to.", "In the “Board questions” tab at the end of a lesson, and the Board tab of the tests page."],
   written: ["Creative and written answers", "Creative questions with their stem, and short questions, all with model answers.", "Open “Creative” or “Short” on a chapter's page."],
   tests: ["Chapter and model tests", "25 questions in 25 minutes like the board's MCQ part, or only your past mistakes, or only new questions.", "Tap the A+ icon at the top."],
   labs: ["Virtual labs", "Build logic circuits, convert numbers, lay out networks, try IP addresses and databases.", "“Labs” in the bottom bar, or the buttons inside lessons."],

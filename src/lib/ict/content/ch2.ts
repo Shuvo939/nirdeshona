@@ -6,6 +6,7 @@ import { cloudConcept, cloudServices, networkArea, networkConcept, networkDevice
 import { boardCq2 } from "./bank/board-cq/ch2";
 import { short2 } from "./bank/ch2";
 import { cq2 } from "./bank/cq/ch2";
+import { mobileGenerations, networkProblems } from "./ch2/e-exam";
 import { mobileSystem, networkKinds } from "./ch2-lessons";
 
 export const ch2: Chapter = {
@@ -41,6 +42,7 @@ export const ch2: Chapter = {
     wifi,
     wimax,
     mobileSystem,
+    mobileGenerations,
     networkConcept,
     networkArea,
     networkKinds,
@@ -49,6 +51,7 @@ export const ch2: Chapter = {
     topology,
     cloudConcept,
     cloudServices,
+    networkProblems,
     {
       slug: "ip-addressing",
       title: "বাড়তি: IP ঠিকানা ও সাবনেট",

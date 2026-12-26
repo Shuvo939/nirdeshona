@@ -50,8 +50,6 @@ export type Block =
   | { t: "exam"; items: string[] }
   /** Written questions with answers at the length the marks ask for. */
   | { t: "written"; items: { q: string; a: string; m: 1 | 2 | 3 | 4 }[] }
-  /** Real board MCQs on this lesson (how many; the questions are a static file, scripts/ict/board.mjs). */
-  | { t: "board"; n: number }
   | { t: "pics"; title?: string; items: { pic: string; label: string; sub?: string }[] };
 
 /** A real board MCQ; `from` is the paper as shown ("ঢাকা বোর্ড ২০১৯"). */

@@ -9,7 +9,6 @@ import { cn } from "@/lib/utils";
 
 import type { Question } from "@/lib/ict/questions";
 
-import { BoardDeck } from "./board-deck";
 import { InlineDeck, InlineQuestion, LessonTabs, Reveal } from "./blocks-client";
 import { Figure } from "./figures";
 import { Picture } from "./pictures";
@@ -396,8 +395,6 @@ export function Blocks({ blocks, locale, L, lesson }: { blocks: Block[]; locale:
                 </div>
               </section>
             );
-          case "board":
-            return <BoardDeck lesson={lesson} count={b.n} Q={Q} />;
         }
   }
 }

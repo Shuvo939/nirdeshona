@@ -40,9 +40,8 @@ export function withMore(c: Chapter): Chapter {
       const figs = FIGS[c.n]?.[l.slug] ?? [];
       const practice = PRACTICE[c.n]?.[l.slug] ?? [];
       const deep = DEEP[c.n]?.[l.slug];
-      const board: Block[] = BOARD_COUNT[`ch${c.n}/${l.slug}`] ? [{ t: "board", n: BOARD_COUNT[`ch${c.n}/${l.slug}`] }] : [];
       const [first, ...rest] = l.blocks;
-      return { ...l, blocks: [...(first ? [first] : []), ...(x.lead ?? []), ...figs, ...rest, ...(x.tail ?? []), ...(deep?.blocks ?? []), ...board], checks: [...l.checks, ...(x.checks ?? []), ...practice], ...(deep?.mistakes.length ? { mistakes: [...(l.mistakes ?? []), ...deep.mistakes] } : {}) };
+      return { ...l, blocks: [...(first ? [first] : []), ...(x.lead ?? []), ...figs, ...rest, ...(x.tail ?? []), ...(deep?.blocks ?? [])], checks: [...l.checks, ...(x.checks ?? []), ...practice], ...(deep?.mistakes.length ? { mistakes: [...(l.mistakes ?? []), ...deep.mistakes] } : {}) };
     }),
   };
 }

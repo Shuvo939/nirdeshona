@@ -6,6 +6,7 @@ import { algorithm, designModels, flowchart, languageLevels, programDevelopment,
 import { cBasics, dataTypes, inputOutput, logicOperators, operators } from "./ch5/b-basics";
 import { decisions, forLoop, loopProblems, nestedLoops, switchCase, whileLoop } from "./ch5/c-control";
 import { arrays, boardPrograms, functions, matrix, pythonIntro, recursion, strings } from "./ch5/d-data";
+import { cPractical, seriesPrograms, threeForms } from "./ch5/e-exam";
 
 export const ch5: Chapter = {
   n: 5,
@@ -24,7 +25,7 @@ export const ch5: Chapter = {
     "অ্যারে, স্ট্রিং ও ফাংশন ব্যবহার করে প্রোগ্রাম লিখতে পারবে",
   ],
   labs: ["c", "trace", "flowchart", "python"],
-  lessons: [languageLevels, translators, programDevelopment, algorithm, flowchart, designModels, cBasics, dataTypes, inputOutput, operators, logicOperators, decisions, switchCase, forLoop, whileLoop, nestedLoops, loopProblems, arrays, matrix, strings, functions, recursion, boardPrograms, pythonIntro],
+  lessons: [languageLevels, translators, programDevelopment, algorithm, flowchart, designModels, cBasics, dataTypes, inputOutput, operators, logicOperators, decisions, switchCase, forLoop, whileLoop, nestedLoops, loopProblems, seriesPrograms, threeForms, arrays, matrix, strings, functions, recursion, boardPrograms, cPractical, pythonIntro],
   cq: [...boardCq5, ...cq5],
   short: short5,
 };

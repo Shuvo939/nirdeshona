@@ -103,3 +103,18 @@ test("the course page explains every feature", async ({ page }) => {
     await page.getByRole("tabpanel").screenshot({ path: `e2e/shots/tools-features-${w}.png` });
   }
 });
+
+test("a lesson has one test card at the end: its own questions and the board's in tabs", async ({ page }) => {
+  await page.goto(LESSONS[0]);
+  await expect(page.locator("#ict-check")).toHaveCount(1);
+  const card = page.locator('[aria-labelledby="ict-check"]');
+  await expect(card.getByRole("tab", { name: /পাঠের প্রশ্ন/ })).toHaveAttribute("aria-selected", "true");
+  await card.scrollIntoViewIfNeeded();
+  await shot(page, "check-own-360");
+  await card.getByRole("tab", { name: /বোর্ড প্রশ্ন/ }).click();
+  await expect(card.getByText(/বোর্ড ২০\d|বোর্ড, ২০|বোর্ড ২০/).first()).toBeVisible();
+  await shot(page, "check-board-360");
+  // No board question on this one: no tabs.
+  await page.goto("/bn/ict/ict-world-bangladesh/gv-communication");
+  await expect(page.locator('[aria-labelledby="ict-check"]').getByRole("tab")).toHaveCount(0);
+});
