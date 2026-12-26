@@ -79,7 +79,8 @@ describe("every C program in the course", () => {
         for (const c of fences) expect(run(c, NUMBERS).error ?? "").toBe("");
       });
     }
-    const answers = [...(ch.cq ?? []).flatMap((q) => q.answers ?? []), ...(ch.short ?? []).map((s) => s.a)];
+    const written = ch.lessons.flatMap((l) => l.blocks.flatMap((b) => (b.t === "written" ? b.items.map((x) => x.a) : [])));
+    const answers = [...written, ...(ch.cq ?? []).flatMap((q) => q.answers ?? []), ...(ch.short ?? []).map((s) => s.a)];
     const programs = answers.flatMap((a) => [...a.matchAll(/```c\n([\s\S]*?)```/g)].map((m) => m[1])).filter((c) => /\bmain\s*\(/.test(c) && !/\bgoto\b/.test(c)); // the worker has no goto
     if (programs.length) it(`${ch.slug}: model answers`, () => programs.forEach((c) => expect(`${c}\n${run(c, NUMBERS).error ?? ""}`).toBe(`${c}\n`)));
   }
