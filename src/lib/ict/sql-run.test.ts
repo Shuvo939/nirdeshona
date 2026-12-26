@@ -8,6 +8,7 @@ import { CHALLENGES } from "./challenges";
 import { CHAPTERS } from "./content";
 import { cq6Setup } from "./content/bank/ch6";
 import { cq6 } from "./content/bank/cq/ch6";
+import { SQL_EXPERIMENTS, SQL_SAMPLES } from "./playground";
 import { SQL_PRESETS } from "./sql-presets";
 
 /*
@@ -68,6 +69,28 @@ describe("SQL in the course", () => {
   });
   it("runs every SQL challenge", async () => {
     for (const c of CHALLENGES.filter((x) => x.lang === "sql")) for (const t of c.tests) expect(await run(t.out, SQL_PRESETS[c.setup ?? "students"].sql), c.key).toMatchObject({ ok: true });
+  });
+});
+
+describe("SQL in the playground", () => {
+  const rows = async (sql: string, preset: string) => (await run(sql, SQL_PRESETS[preset].sql)).results?.filter((x) => x.columns.length).at(-1)?.rows ?? [];
+  it("runs every sample from an empty database, twice", async () => {
+    for (const x of SQL_SAMPLES.flatMap((g) => g.items)) {
+      expect(await run(x.code, ""), x.title).toMatchObject({ ok: true });
+      expect(await run(x.code), x.title).toMatchObject({ ok: true });
+    }
+  });
+  it("shows in every experiment what its explanation says", async () => {
+    for (const e of SQL_EXPERIMENTS) expect((await run(e.sql, SQL_PRESETS[e.preset].sql)).ok, e.title).toBe(!e.fails);
+    const [edge, and, nul, upd, key, group] = SQL_EXPERIMENTS;
+    expect((await rows(edge.sql, "students")).length - (await rows(edge.sql.replace(">=", ">"), "students")).length).toBe(1);
+    expect((await rows(and.sql, "students")).length).toBe(1);
+    expect((await rows(and.sql.replace("AND", "OR"), "students")).length).toBe(5);
+    expect((await rows(nul.sql, "shop")).length).toBe(0);
+    expect((await rows(nul.sql.replace("= NULL", "IS NULL"), "shop")).length).toBe(1);
+    expect((await rows(upd.sql, "students")).filter((r) => r[3] === 100)).toHaveLength(8);
+    expect((await run(key.sql.replace("101", "109"), SQL_PRESETS.students.sql)).ok).toBe(true);
+    expect((await rows(group.sql, "students")).find((r) => r[0] === "B")?.[2]).toBe(81);
   });
 });
 

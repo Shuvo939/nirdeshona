@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore, type RefObject } from "react";
 
 import { cn } from "@/lib/utils";
 
@@ -35,6 +35,7 @@ export function CodeEditor({
   dark: darkAlways = false,
   onCursor,
   keys = true,
+  apiRef,
 }: {
   value: string;
   onChange?: (v: string) => void;
@@ -55,6 +56,8 @@ export function CodeEditor({
   onCursor?: (pos: { line: number; col: number; lines: number; selected: number }) => void;
   /** The phone's symbol-key row. */
   keys?: boolean;
+  /** Lets a tool outside put text at the cursor. */
+  apiRef?: RefObject<((text: string) => void) | null>;
 }) {
   const dark = useSyncExternalStore(onTheme, siteDark, () => false) || darkAlways;
   const host = useRef<HTMLDivElement>(null);
@@ -62,6 +65,8 @@ export function CodeEditor({
   const change = useRef(onChange);
   const run = useRef(onRun);
   const cursor = useRef(onCursor);
+  // The value may change (a sample, an experiment) while the editor is still loading.
+  const latest = useRef(value);
   const [ready, setReady] = useState(false);
   // Font size, wrapping and the dark look change without rebuilding the editor.
   const look = useRef<{ comp: import("@codemirror/state").Compartment; wrapComp: import("@codemirror/state").Compartment; make: (size: number, dark: boolean) => import("@codemirror/state").Extension; wrapExt: import("@codemirror/state").Extension } | null>(null);
@@ -69,6 +74,7 @@ export function CodeEditor({
     change.current = onChange;
     run.current = onRun;
     cursor.current = onCursor;
+    latest.current = value;
   });
 
   useEffect(() => {
@@ -121,7 +127,7 @@ export function CodeEditor({
       const wrapComp = new Compartment();
       look.current = { comp, wrapComp, make, wrapExt: EditorView.lineWrapping };
       const state = EditorState.create({
-        doc: value,
+        doc: latest.current,
         extensions: [
           lineNumbers(),
           highlightActiveLineGutter(),
@@ -190,6 +196,9 @@ export function CodeEditor({
     v.dispatch({ changes: { from, to, insert: text }, selection: { anchor: from + text.length } });
     v.focus();
   };
+  useEffect(() => {
+    if (apiRef) apiRef.current = insert;
+  });
 
   return (
     <div className={cn("overflow-hidden rounded-2xl border border-border", dark ? "bg-ide" : "bg-card", className)}>

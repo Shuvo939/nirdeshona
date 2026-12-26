@@ -26,10 +26,10 @@ const EXPERIMENTS: Experiment<S>[] = [
  * Programming Logic Lab: runs any C program one line at a time (in the browser). Play at your own
  * speed, stop on chosen lines, jump to any step, and read every variable's history in a trace table.
  */
-export function TraceLab({ L, preset: p0 = "sum-loop", code: c0 }: { L: IctLabels; preset?: string; code?: string }) {
+export function TraceLab({ L, preset: p0 = "sum-loop", code: c0, input: in0 = "" }: { L: IctLabels; preset?: string; code?: string; input?: string }) {
   const T = L.trace;
   const first = p0 in TRACE_PRESETS ? p0 : "sum-loop";
-  const bench = useBench<S>({ preset: c0 ? "" : first, code: c0 ?? TRACE_PRESETS[first].code, input: c0 ? "" : (TRACE_PRESETS[first].input ?? ""), stops: [] });
+  const bench = useBench<S>({ preset: c0 ? "" : first, code: c0 ?? TRACE_PRESETS[first].code, input: c0 ? in0 : (TRACE_PRESETS[first].input ?? ""), stops: [] });
   const { preset, code, input, stops } = bench.s;
   const set = bench.set;
   const src = `${code}\0${input}`;
