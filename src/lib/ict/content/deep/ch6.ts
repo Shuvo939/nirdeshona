@@ -321,7 +321,7 @@ export const deep6: ChapterDeep = {
    }
   ],
   "mistakes": [
-   "ফরেন কী-তে একই মান বারবার আসা যাবে না ভাবা। যায়, একই বিভাগে অনেক শিক্ষার্থী থাকে।"
+   "এক টেবিলে দুটি প্রাইমারি কী বসানো। প্রাইমারি কী একটিই, তবে তাতে দুটি ফিল্ড **একসঙ্গে** থাকতে পারে।"
   ]
  },
  "database-relations": {
@@ -461,7 +461,7 @@ export const deep6: ChapterDeep = {
    }
   ],
   "mistakes": [
-   "শেষ ফিল্ডের পরেও কমা দেওয়া। কমা বসে শুধু **দুই ফিল্ডের মাঝে**।"
+   "ফিল্ডের নামে ফাঁকা দেওয়া (`birth date`); লেখো `birth_date`।"
   ]
  },
  "sql-insert-update-delete": {
@@ -532,7 +532,7 @@ export const deep6: ChapterDeep = {
   ],
   "mistakes": [
    "`UPDATE student marks = 70` লেখা, SET বাদ দিয়ে।",
-   "`DELETE * FROM student` লেখা; DELETE পুরো রেকর্ড মোছে, তাই * লাগে না (Access-এ চলে, অন্যগুলোয় চলে না)।"
+   "`INSERT`-এ মানের ক্রম ফিল্ডের ক্রমের সঙ্গে না মেলানো; নামের ঘরে তখন শাখা ঢুকে যায়।"
   ]
  },
  "sql-select": {
@@ -628,7 +628,7 @@ export const deep6: ChapterDeep = {
    }
   ],
   "mistakes": [
-   "ORDER BY-কে WHERE-এর আগে লেখা।"
+   "`ORDER BY marks, name DESC` লিখে দুটিই বড় থেকে ছোট ভাবা; DESC শুধু ঠিক আগের ফিল্ডটির জন্য।"
   ]
  },
  "sql-conditions": {
@@ -772,7 +772,7 @@ export const deep6: ChapterDeep = {
    }
   ],
   "mistakes": [
-   "`WHERE AVG(marks) > 70` লেখা; দলের হিসাবের শর্ত বসে HAVING-এ।"
+   "AVG-এ NULL-কে 0 ধরা; NULL হিসাবেই আসে না, তাই গড় বদলে যায় না।"
   ]
  },
  "sql-join": {
