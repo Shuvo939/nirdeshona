@@ -48,7 +48,7 @@ Check files without a database: `npx tsx scripts/content/check-packs.ts [file.js
 | `path` | up to 4 names below the subject: paper → chapter → topic. Matched by name (Bangla or English, any case); missing ones are created. A first name with "Paper" or "পত্র" becomes a paper. |
 | `publish` | `true`: questions active and the exam open. `false` (default): questions wait in review, the exam is a draft. |
 | `source` | `teacher`, `ai` or `book` — recorded with the questions. |
-| `board` | optional, real past papers only: `{ "name": "dhaka", "year": 2019, "exam": "এইচএসসি" }`. Every question gets a verified past-paper source, so it shows the board badge and joins "board questions" practice. Wording and options must match the paper; leave a faulty question out. A single question can carry its own `board` (or `{ "name": "none" }` to turn the pack's off). |
+| `board` | optional, real past papers only: `{ "name": "dhaka", "year": 2019, "exam": "এইচএসসি" }`. Every question gets a verified past-paper source, so it shows the board badge and joins "board questions" practice. Wording and options must match the paper; leave a faulty question out. A question that came in several papers takes a list, `[{…}, {…}]`: one verified source each, the first shows on the badge. A single question can carry its own `board` (or `{ "name": "none" }` to turn the pack's off). |
 | `exam` | optional. Makes one practice exam with every question in file order. `passPercent` of the total marks; `negative` marks per wrong MCQ; `guest: true` lets people without an account take it. |
 
 ## Questions
@@ -109,6 +109,7 @@ Limits: 300 questions per pack, 2 MB per file in the admin panel.
 - `hsc/ict/chapter-1…6-mcq.json`, `model-test-mcq-01.json`, `creative-01.json` — HSC ICT.
 - `hsc/ict/board-<board>-<year>.json` — real HSC/Alim MCQ papers (2018, 2019) with verified board sources; explanations are our own.
   Circuit figures are in `public/images/ict-board/`.
+- `hsc/ict/board-chapter-<n>.json` — real board MCQs of 2016, 2017 and 2023, by chapter; each attempt draws 25 of them.
 
 Version 2 (December 2026) uses the exam-style layouts above: typed gaps, word boxes with extra words, phrase/clause drag and drop, information tables and flow charts, rearranging by dragging, and ICT number systems and Boolean algebra as equations. They follow the board pattern as understood in December 2026; check them against the current board syllabus
 before relying on the marks split.

@@ -89,9 +89,9 @@ describe("exam-style packs", () => {
   });
 
   it("keeps the board of a past paper and of single questions", () => {
-    const res = readPack({ ...base, board: { name: "dhaka", year: 2019 }, questions: [{ type: "tf", q: "A", answer: true }, { type: "tf", q: "B", answer: true, board: { name: "sylhet", year: 2023 } }] });
+    const res = readPack({ ...base, board: { name: "dhaka", year: 2019 }, questions: [{ type: "tf", q: "A", answer: true }, { type: "tf", q: "B", answer: true, board: { name: "sylhet", year: 2023 } }, { type: "tf", q: "C", answer: true, board: [{ name: "dhaka", year: 2023 }, { name: "sylhet", year: 2017 }] }] });
     if ("errors" in res) throw new Error(res.errors.join());
-    expect(res.pack.board).toEqual({ name: "dhaka", year: 2019 });
-    expect(res.rows.map((r) => r.board)).toEqual([null, { name: "sylhet", year: 2023 }]);
+    expect(res.pack.board).toEqual([{ name: "dhaka", year: 2019 }]);
+    expect(res.rows.map((r) => r.board)).toEqual([null, [{ name: "sylhet", year: 2023 }], [{ name: "dhaka", year: 2023 }, { name: "sylhet", year: 2017 }]]);
   });
 });
