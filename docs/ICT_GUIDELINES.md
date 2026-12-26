@@ -120,12 +120,13 @@ Shuvo's own words are quoted in Bengali where the wording matters.
 
 ### Popups and panels
 - The course contents popup and the AI tutor panel are full width on phones.
-- The course contents popup starts with two buttons: পড়ার হোম (`/ict`) and কোর্স হোম (`/courses/hsc-ict`). No other chips (lab, playground, exams) there.
+- Names: `/ict` is **কোর্স হোম**, `/courses/hsc-ict` is **কোর্স পেজ** (changed 2026-12-26; "পড়ার হোম" is no longer used).
+- The course contents popup has one small কোর্স হোম button to the left of the search, on the same line. The "More" sheet has কোর্স হোম too, with the home icon. The course page is reached by the header's back arrow.
 - The "More" sheet shows its items 4 per row. On lesson pages it includes the playground, lab and challenges,
   and nothing that already has its own button.
 
 ### AI tutor
-- Its name is **দিশা**, "নির্দেশনা AI টিউটর" (the site tutor too). The brand comes first; answers are always tidy (short parts, lists, tables where they help).
+- Its name is **দিশা**, "নির্দেশনা AI টিউটর" (the site tutor too). Menus, bars and headers say "AI শিক্ষক"; the name shows inside its popup. The brand comes first; answers are always tidy (short parts, lists, tables where they help).
 - Chats are kept only on the learner's device: they survive a reload, there is a list, a new chat and delete (with a popup). The database stores only what the limits need.
 - A photo of a question can be sent. The learner's own bubble is soft green with readable text in both themes. The box shrinks back after sending.
 - The input box looks like Claude's chat composer:

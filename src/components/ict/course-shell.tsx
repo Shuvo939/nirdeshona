@@ -1,4 +1,4 @@
-import { ArrowLeft, BookOpen } from "@/components/icons";
+import { ArrowLeft } from "@/components/icons";
 import { BookmarkIcon, CertificateIcon, ChallengeIcon, CodeIcon, HomeIcon, LabIcon, LeftIcon, MoreIcon, NewsIcon, NotesIcon, ProgressIcon, QaIcon, ReviewIcon, SearchIcon, SettingsIcon, StudyIcon, TestIcon, TourIcon, TutorIcon } from "@/components/ict/course-icons";
 
 import { AppMark } from "@/components/layout/brand";
@@ -47,8 +47,8 @@ export async function IctCourseHeader({ locale }: { locale: Locale }) {
   ];
   const i = "size-5";
   const more: MoreItem[] = [
-    // Course home, labs, playground and challenges are in the bottom tab bar, so only lesson pages (which have their own bar) list them here.
-    { href: home, label: S.home, icon: <BookOpen className={i} />, exact: true, onlyOnLesson: true },
+    { href: home, label: S.home, icon: <HomeIcon className={i} />, exact: true },
+    // Labs, playground and challenges are in the bottom tab bar, so only lesson pages (which have their own bar) list them here.
     { href: "lab", label: S.labs, icon: <LabIcon className={i} />, onlyOnLesson: true },
     { href: "code", label: S.code, icon: <CodeIcon className={i} />, onlyOnLesson: true },
     { href: "challenges", label: S.challenges, icon: <ChallengeIcon className={i} />, onlyOnLesson: true },
@@ -63,7 +63,6 @@ export async function IctCourseHeader({ locale }: { locale: Locale }) {
     { href: "progress", label: S.progressPage, icon: <ProgressIcon className={i} /> },
     { href: href(locale, "/certificates/{serial}"), label: S.certificateGet, icon: <CertificateIcon className={i} />, need: "serial" },
     { href: href(locale, "/courses/{course}#reviews"), label: S.reviews, icon: <ReviewIcon className={i} /> },
-    { href: href(locale, `/courses/${ICT_COURSE_SLUG}`), label: S.courseInfo, icon: <HomeIcon className={i} /> },
   ];
   return (
     <>
@@ -76,7 +75,7 @@ export async function IctCourseHeader({ locale }: { locale: Locale }) {
           <Link href={href(locale, `/courses/${ICT_COURSE_SLUG}`)} aria-label={S.courseInfo} title={S.courseInfo} className="grid size-10 shrink-0 place-items-center rounded-full text-muted-foreground transition hover:bg-muted hover:text-foreground">
             <ArrowLeft className="size-[26px]" />
           </Link>
-          <CourseContents outline={ictOutline()} locale={locale} labels={S} left={L.left} chapter={{ page: L.homeChapterPage, check: L.chapterCheck.title }} base={home} title={L.name} homes={{ study: S.studyHome, course: S.courseHome, courseHref: href(locale, `/courses/${ICT_COURSE_SLUG}`) }} />
+          <CourseContents outline={ictOutline()} locale={locale} labels={S} left={L.left} chapter={{ page: L.homeChapterPage, check: L.chapterCheck.title }} base={home} title={L.name} />
           <Link href={href(locale, "/")} aria-label={t.brand} className="flex shrink-0 items-center max-lg:hidden">
             <AppMark priority className="size-9" alt={t.brand} />
           </Link>
@@ -88,12 +87,12 @@ export async function IctCourseHeader({ locale }: { locale: Locale }) {
             <HeaderNext base={home} label={S.continue} />
           </div>
           <div className="ml-auto flex shrink-0 items-center gap-2 sm:gap-2.5">
-            <ToolButton id="search" label={L.tools.search} className="grid size-10 shrink-0 place-items-center rounded-full bg-muted transition hover:bg-muted/70 active:scale-95 max-sm:hidden">
+            <ToolButton id="search" label={L.tools.search} className="grid size-10 shrink-0 place-items-center rounded-full bg-muted text-muted-foreground transition hover:bg-muted/70 hover:text-foreground active:scale-95 max-sm:hidden">
               <SearchIcon className="size-5" />
             </ToolButton>
             <QaHeaderButton label={S.qa} />
-            <TutorButton label={L.tutor} className="h-10 bg-muted px-3 text-foreground max-sm:hidden" labelClass="max-lg:hidden" />
-            <MoreButton label={S.more} className="grid size-10 place-items-center rounded-full hover:bg-muted max-sm:hidden">
+            <TutorButton label={L.tutor} className="h-10 bg-muted px-3 text-muted-foreground hover:text-foreground max-sm:hidden" labelClass="max-lg:hidden" />
+            <MoreButton label={S.more} className="grid size-10 place-items-center rounded-full text-muted-foreground hover:bg-muted hover:text-foreground max-sm:hidden">
               <MoreIcon className="size-[26px]" />
             </MoreButton>
             <NewsHeaderButton label={P.news}>
