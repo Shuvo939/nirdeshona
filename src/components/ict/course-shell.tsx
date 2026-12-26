@@ -47,8 +47,8 @@ export async function IctCourseHeader({ locale }: { locale: Locale }) {
   ];
   const i = "size-5";
   const more: MoreItem[] = [
-    { href: home, label: S.home, icon: <HomeIcon className={i} />, exact: true },
-    // Labs, playground and challenges are in the bottom tab bar, so only lesson pages (which have their own bar) list them here.
+    { href: home, label: S.home, icon: <HomeIcon className={i} />, exact: true, onlyOnLesson: true },
+    // The course home, labs, playground and challenges are in the bottom tab bar, so only lesson pages (which have their own bar) list them here.
     { href: "lab", label: S.labs, icon: <LabIcon className={i} />, onlyOnLesson: true },
     { href: "code", label: S.code, icon: <CodeIcon className={i} />, onlyOnLesson: true },
     { href: "challenges", label: S.challenges, icon: <ChallengeIcon className={i} />, onlyOnLesson: true },
@@ -82,7 +82,7 @@ export async function IctCourseHeader({ locale }: { locale: Locale }) {
           <Link href={home} className="flex min-w-0 items-center gap-2.5 pl-1 lg:border-l lg:border-border lg:pl-3">
             <CourseProgress label={S.progressN} locale={locale} />
           </Link>
-          <CourseNav items={[{ ...nav[0], label: S.homeShort }, ...nav.slice(1)]} />
+          <CourseNav items={nav} />
           <div className="ml-auto pl-1 lg:ml-3">
             <HeaderNext base={home} label={S.continue} />
           </div>
@@ -111,7 +111,7 @@ export async function IctCourseHeader({ locale }: { locale: Locale }) {
         <LessonScroll base={home} />
       </header>
       <CourseTabBar
-        items={[{ ...nav[0], label: S.homeShort }, nav[1], nav[2], nav[3]]}
+        items={[nav[0], nav[1], nav[2], nav[3]]}
         icons={[<HomeIcon key="h" className="size-6" />, <LabIcon key="l" className="size-6" />, <CodeIcon key="c" className="size-6" />, <ChallengeIcon key="x" className="size-6" />]}
         search={{ label: L.tools.search, icon: <SearchIcon className="size-6" /> }}
         more={{ label: S.more, icon: <MoreIcon className="size-6" /> }}
