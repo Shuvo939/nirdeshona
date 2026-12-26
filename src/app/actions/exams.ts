@@ -587,11 +587,12 @@ const ImportDefaults = z.object({
   subjectId: z.uuid().nullable().optional(),
   language: z.enum(["bn", "en"]),
   status: z.enum(["draft", "review", "active"]),
+  verified: z.boolean().optional(),
 });
 
 async function csvLookup(): Promise<Lookup> {
   const lv = await curriculum();
-  return { levels: lv.map((l) => ({ id: l.id, slug: l.slug, nameBn: l.nameBn, nameEn: l.nameEn, subjects: l.subjects.map((s) => ({ id: s.id, slug: s.slug, nameBn: s.nameBn, nameEn: s.nameEn })) })) };
+  return { levels: lv.map((l) => ({ id: l.id, slug: l.slug, nameBn: l.nameBn, nameEn: l.nameEn, subjects: l.subjects.map((s) => ({ id: s.id, slug: s.slug, nameBn: s.nameBn, nameEn: s.nameEn, chapters: s.chapters.map((c) => ({ id: c.id, nameBn: c.nameBn, nameEn: c.nameEn })) })) })) };
 }
 
 export type ImportPreview = { error?: string; rows: { line: number; ok: boolean; error?: string; stem?: string; summary?: string }[]; created?: number };

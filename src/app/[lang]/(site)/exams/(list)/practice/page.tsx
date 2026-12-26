@@ -40,7 +40,7 @@ export default async function PracticeBuilder({ params, searchParams }: PageProp
           locale={lang}
           t={t.exams}
           q={t.quiz}
-          initial={{ subject: one(sp.subject), chapter: one(sp.chapter) }}
+          initial={{ subject: one(sp.subject), chapter: one(sp.chapter), source: sp.source === "board" ? "board" : undefined }}
           mine={mine}
           rows={opts.map((o) => ({
             ...o,

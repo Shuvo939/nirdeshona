@@ -1,7 +1,10 @@
 import { formatNumber, type Locale } from "@/lib/i18n/config";
 
+import { getDict } from "@/lib/i18n/dict";
+
 import { CHAPTERS, totals } from "./content";
 import { ICT_COURSE_SLUG } from "./course-rows";
+import { labEntries, matchIct } from "./find-index";
 
 /**
  * Finding the HSC ICT course by name. The course is code-defined (not a `courses` row), so the
@@ -45,7 +48,7 @@ export function namesIct(query: string): boolean {
 
 export type IctHit = { id: string; title: string; snippet: string; path: string };
 
-/** The course itself (when the query names it), then chapters and lessons whose titles match. */
+/** The course itself (when the query names it), chapters by title, then lessons, labs and challenges by title, terms and text. */
 export function findIct(query: string, locale: Locale, limit = 6): IctHit[] {
   const q = norm(query);
   if (q.length < 2) return [];
@@ -66,11 +69,12 @@ export function findIct(query: string, locale: Locale, limit = 6): IctHit[] {
     if (hits.length >= limit) break;
     if (has(c.title, c.en)) hits.push({ id: `ict-ch${c.n}`, title: c.title, snippet: `HSC ICT · ${bn ? "অধ্যায়" : "Chapter"} ${c.n}`, path: `/ict/${c.slug}` });
   }
-  for (const c of CHAPTERS) {
-    for (const l of c.lessons) {
-      if (hits.length >= limit) return hits;
-      if (has(l.title, l.en)) hits.push({ id: `ict-ch${c.n}-${l.slug}`, title: l.title, snippet: `HSC ICT · ${c.title}`, path: `/ict/${c.slug}/${l.slug}` });
-    }
+  const L = getDict(locale).ict;
+  const kinds = { lesson: null, lab: bn ? "ল্যাব" : "Lab", challenge: bn ? "কোডিং চ্যালেঞ্জ" : "Coding challenge" };
+  for (const { entry, head } of matchIct(query, labEntries(L.labNames))) {
+    if (hits.length >= limit) break;
+    const chapter = CHAPTERS.find((c) => c.n === entry.chapter);
+    hits.push({ id: entry.id, title: entry.title, snippet: ["HSC ICT", kinds[entry.kind], head, chapter?.title].filter(Boolean).join(" · "), path: entry.path });
   }
   return hits.slice(0, limit);
 }

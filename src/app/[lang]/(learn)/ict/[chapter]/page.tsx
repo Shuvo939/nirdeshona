@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { CqDeck, ShortQa } from "@/components/ict/question-bank";
-import { ArrowRight, BookOpen, ClipboardList, FlaskConical, Target, Timer } from "@/components/icons";
+import { ArrowRight, BadgeCheck, BookOpen, ClipboardList, FlaskConical, Target, Timer } from "@/components/icons";
 import { notFound } from "next/navigation";
 
 import { KnowledgeCheck, LessonTick } from "@/components/ict/lesson-client";
@@ -135,6 +135,12 @@ export default async function ChapterPage({ params }: PageProps<"/[lang]/ict/[ch
               {L.practiceBtn}
               {bankChapter && bankChapter.questions > 0 && ` (${formatNumber(bankChapter.questions, lang)})`}
             </Link>
+            {/* Only once checked board questions exist; the quiz needs at least three. */}
+            {bank && bankChapter && bankChapter.board >= 3 && (
+              <Link href={`${href(lang, "/exams/practice")}?subject=${bank.subjectId}&chapter=${bankChapter.id}&source=board`} className="mt-2 inline-flex h-10 w-full items-center justify-center gap-1.5 rounded-full bg-success-soft text-sm font-semibold text-success">
+                <BadgeCheck className="size-4" /> {L.boardBtn} ({formatNumber(bankChapter.board, lang)})
+              </Link>
+            )}
             <Link href={`${href(lang, "/exams")}?q=ICT`} className="mt-2 block text-center text-xs font-semibold underline">
               {L.modelTests}
             </Link>

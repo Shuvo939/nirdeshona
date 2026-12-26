@@ -3,15 +3,20 @@
  *
  * Columns (header row required, order free, names case-insensitive):
  *   type, stem, option_a … option_f, correct, answer, marks, negative_marks, difficulty,
- *   level, subject, topic, board, year, explanation, model_answer, key_points, language, status
+ *   level, subject, chapter, topic, explanation, model_answer, key_points, language, status,
+ *   board, year, exam, paper_ref (past-paper questions only)
  *
  * - type: mcq_single | mcq_multi | true_false | fill_blank | short_answer | numeric | written
  *         (Bangla aliases accepted: এমসিকিউ, সত্য-মিথ্যা, শূন্যস্থান, সংক্ষিপ্ত, সংখ্যা, লিখিত)
  * - correct: option letters ("A", "A,C", "ক") — for true_false: true/false/সত্য/মিথ্যা
  * - answer: accepted answers separated by "|" (fill_blank, short_answer) or the number (numeric)
  * - key_points: separated by "|"
+ * - chapter: its name or number ("৩") within the subject
+ * - board + year: together they make a past-paper source. Its badge shows only once a person has checked the row
+ *   against the printed paper (the import form's tick, or later in the question editor).
  */
 
+import { boardSlug } from "./boards";
 import { QuestionInput, type QuestionPayload, type QuestionType } from "./question-input";
 
 /** RFC 4180 parser: quoted fields, "" escapes, CRLF/LF, BOM. */
@@ -84,8 +89,8 @@ const split = (s: string | undefined) =>
     .map((x) => x.trim())
     .filter(Boolean);
 
-export type Lookup = { levels: { id: string; slug: string; nameBn: string; nameEn: string; subjects: { id: string; slug: string; nameBn: string; nameEn: string }[] }[] };
-export type Defaults = { levelId?: string | null; subjectId?: string | null; language: "bn" | "en"; status: "draft" | "review" | "active" };
+export type Lookup = { levels: { id: string; slug: string; nameBn: string; nameEn: string; subjects: { id: string; slug: string; nameBn: string; nameEn: string; chapters?: { id: string; nameBn: string; nameEn: string | null }[] }[] }[] };
+export type Defaults = { levelId?: string | null; subjectId?: string | null; language: "bn" | "en"; status: "draft" | "review" | "active"; /** The person importing has checked the past-paper rows against the printed paper. */ verified?: boolean };
 export type RowResult = { line: number; ok: true; payload: QuestionPayload; summary: string } | { line: number; ok: false; error: string };
 
 const norm = (s: string) => s.trim().toLowerCase();
@@ -93,6 +98,17 @@ const norm = (s: string) => s.trim().toLowerCase();
 function findLevel(lookup: Lookup, v: string) {
   const k = norm(v);
   return lookup.levels.find((l) => norm(l.slug) === k || norm(l.nameBn) === k || norm(l.nameEn) === k);
+}
+
+/** A chapter by its full name, the name after the colon, or its number ("৩", "3", "অধ্যায় ৩"). */
+export function findChapter(list: { id: string; nameBn: string; nameEn: string | null }[], v: string) {
+  const k = norm(v);
+  const names = (c: { nameBn: string; nameEn: string | null }) => [c.nameBn, c.nameEn ?? ""].flatMap((x) => [norm(x), norm(x.split(/[:：]/).slice(1).join(":"))]).filter(Boolean);
+  const exact = list.find((c) => names(c).includes(k));
+  if (exact) return exact;
+  const no = toAsciiDigits(k).match(/^(?:অধ্যায়|অধ্যায়|chapter)?\s*(\d{1,2})$/)?.[1];
+  if (!no) return undefined;
+  return list.find((c) => toAsciiDigits(norm(c.nameBn)).match(/^(?:অধ্যায়|অধ্যায়)\s*(\d{1,2})(?!\d)/)?.[1] === no);
 }
 
 export function rowsToQuestions(text: string, lookup: Lookup, defaults: Defaults, maxRows = 500): { header: string[]; results: RowResult[]; error?: string } {
@@ -126,6 +142,19 @@ export function rowsToQuestions(text: string, lookup: Lookup, defaults: Defaults
         if (!sub) return { line, ok: false, error: `Unknown subject "${r.subject}"${level ? ` in ${level.nameEn}` : " (set a level first)"}` };
         subjectId = sub.id;
       }
+      let chapterId: string | null = null;
+      if (r.chapter) {
+        const sub = level?.subjects.find((s) => s.id === subjectId);
+        if (!sub) return { line, ok: false, error: `Chapter "${r.chapter}" needs a level and a subject` };
+        const ch = findChapter(sub.chapters ?? [], r.chapter);
+        if (!ch) return { line, ok: false, error: `Unknown chapter "${r.chapter}" in ${sub.nameEn}` };
+        chapterId = ch.id;
+      }
+
+      // A past-paper question: board and year always come together (never a guess), and the badge waits for a check.
+      const board = r.board ? boardSlug(r.board) : undefined;
+      const year = r.year ? Number(toAsciiDigits(r.year)) : null;
+      if (!!board !== !!year) return { line, ok: false, error: "A past-paper question needs both board and year" };
 
       // Options
       const optionTexts = LETTERS.map((l) => r[`option_${l}`]).filter((x): x is string => !!x);
@@ -183,27 +212,28 @@ export function rowsToQuestions(text: string, lookup: Lookup, defaults: Defaults
         language,
         levelId,
         subjectId,
-        chapterId: null,
+        chapterId,
         topic: r.topic || undefined,
         stem: r.stem,
         marks: Number(toAsciiDigits(r.marks || "1")),
         negativeMarks: Number(toAsciiDigits(r.negative_marks || "0")),
         difficulty,
-        board: r.board || undefined,
-        examYear: r.year ? Number(toAsciiDigits(r.year)) : null,
+        board,
+        examYear: year,
         explanation: r.explanation || undefined,
         status,
         options,
         key,
         rubric,
         parts: [],
+        sources: board ? [{ kind: "past_paper", authority: board, year, exam: r.exam || undefined, paperRef: r.paper_ref || undefined, verified: !!defaults.verified }] : [],
       };
       const check = QuestionInput.safeParse(payload);
       if (!check.success) {
         const issue = check.error.issues[0];
         return { line, ok: false, error: `${issue.path.join(".") || "row"}: ${issue.message}` };
       }
-      return { line, ok: true, payload, summary: `${type} · ${payload.marks} marks${options.length ? ` · ${options.length} options` : ""}` };
+      return { line, ok: true, payload, summary: `${type} · ${payload.marks} marks${options.length ? ` · ${options.length} options` : ""}${board ? ` · ${board} ${year}` : ""}` };
     } catch (e) {
       return { line, ok: false, error: e instanceof Error ? e.message : "invalid row" };
     }
@@ -212,7 +242,7 @@ export function rowsToQuestions(text: string, lookup: Lookup, defaults: Defaults
 }
 
 export const CSV_TEMPLATE = [
-  "type,stem,option_a,option_b,option_c,option_d,correct,answer,marks,negative_marks,difficulty,level,subject,topic,explanation,model_answer,key_points",
+  "type,stem,option_a,option_b,option_c,option_d,correct,answer,marks,negative_marks,difficulty,level,subject,topic,explanation,model_answer,key_points,chapter,board,year,exam,paper_ref",
   'mcq_single,"বাংলাদেশের রাজধানী কোনটি?",ঢাকা,চট্টগ্রাম,খুলনা,রাজশাহী,A,,1,0.25,easy,,,"ভূগোল","ঢাকা বাংলাদেশের রাজধানী।",,',
   'true_false,"সূর্য পূর্ব দিকে ওঠে।",,,,,true,,1,0,easy,,,,,,',
   'fill_blank,"পানির রাসায়নিক সংকেত ____।",,,,,,H2O|H₂O,1,0,easy,,,,,,',
