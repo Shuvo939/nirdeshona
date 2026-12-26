@@ -13,8 +13,12 @@ export const checkChapter = (key: string): number | null => {
   return m ? Number(m[1]) : null;
 };
 
-/** One question from each lesson, then a second one from each and so on up to `max`, kept in lesson order; always the same set. */
-export function pickChecks<Q>(lessons: { checks: Q[] }[], max = CHECK_MAX): Q[] {
+/**
+ * One question from each lesson, then a second one from each and so on up to `max`, kept in lesson order; always the same set.
+ * Nothing beyond the syllabus: such lessons and questions stay in the lesson's own test.
+ */
+export function pickChecks<Q extends { beyond?: boolean }>(all: { extra?: boolean; checks: Q[] }[], max = CHECK_MAX): Q[] {
+  const lessons = all.filter((l) => !l.extra).map((l) => ({ checks: l.checks.filter((q) => !q.beyond) }));
   const out: { at: number; q: Q }[] = [];
   const most = Math.max(0, ...lessons.map((l) => l.checks.length));
   for (let round = 0; round < most && out.length < max; round++)

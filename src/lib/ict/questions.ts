@@ -18,7 +18,8 @@ export type MatchQ = { kind: "match"; q: string; pairs: [string, string][]; why:
 /** What does this code print? (then it can be run to see). */
 export type PredictQ = { kind: "predict"; q: string; lang: "c" | "python"; code: string; a: string; why: string; hint?: string };
 
-export type Question = McqQ | MultiQ | TfQ | FillQ | NumberQ | OrderQ | MatchQ | PredictQ;
+/** `beyond`: outside the syllabus (content/beyond.ts): shown as such, only in its lesson's own test. */
+export type Question = (McqQ | MultiQ | TfQ | FillQ | NumberQ | OrderQ | MatchQ | PredictQ) & { beyond?: boolean };
 export type QuestionKind = NonNullable<Question["kind"]>;
 export const kindOf = (q: Question): QuestionKind => q.kind ?? "mcq";
 

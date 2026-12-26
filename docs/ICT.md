@@ -117,6 +117,9 @@ the web lab switches Code ↔ Preview; wide SVG labs scroll sideways; the tutor 
 Admin: **Admin → Overview → HSC ICT** shows students, lessons finished, accuracy per lesson,
 30-day activity (lab uses, code runs, AI tutor), challenge passes and the linked bank chapters.
 
+**Beyond the syllabus.** `lib/ict/content/beyond.ts` lists the lessons, blocks and questions outside the HSC syllabus; `withBeyond()` marks them, the
+pages show "সিলেবাসের বাইরে", and `pickChecks()` leaves them out of the chapter check. `beyond.test.ts` also keeps such terms out of our own bank questions.
+
 **Plain-word explanations.** `content/ict/plain/ch<N>.txt` holds one line per table row, card, comparison side or process step;
 `node scripts/ict/plain.mjs` turns it into `lib/ict/content/plain/ch<N>.ts`, `withPlain()` puts it into the blocks (`why`), and
 `blocks.tsx` draws it below the row. Blocks are counted from the top of the finished lesson, so adding a table above another

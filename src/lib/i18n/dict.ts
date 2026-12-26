@@ -3321,7 +3321,7 @@ const bn = {
     chapterPage: "অধ্যায়ের পাতা",
     chapterCheck: "অধ্যায় যাচাই",
     me: {
-      home: "পড়ার হোম",
+      home: "কোর্স হোম",
       qa: "প্রশ্নোত্তর",
       chapterN: "অধ্যায় {n}-এর পাতা",
       welcomeBack: "আবার স্বাগতম, {name}",

@@ -44,6 +44,7 @@ export function Blocks({ blocks, locale, L, lesson }: { blocks: Block[]; locale:
       {/* data-b lets the learner's settings hide a kind of block (revision mode, practice, board questions). */}
       {items.map((b, i) => (
         <div key={i} data-b={b.t} className="min-w-0">
+          {b.t !== "deck" && b.beyond && <p className="mb-2 w-fit rounded-full bg-warning-soft px-2.5 py-1 text-xs font-bold text-foreground">{L.extra}</p>}
           {one(b, i)}
         </div>
       ))}

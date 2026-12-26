@@ -80,7 +80,7 @@ function ChapterRow({ href, icon, label, on, onOpen }: { href: string; icon: Rea
 }
 
 /** Every chapter and lesson with done ticks and Pro locks, searchable; the current lesson is marked. */
-export function CourseContents({ outline, locale, labels: S, left: LT, chapter: C, base, title, homes }: { outline: Outline; locale: Locale; labels: IctLabels["shell"]; left: IctLabels["left"]; chapter: { page: string; check: string }; base: string; title: string; /** The two homes: where one studies, and the course's own page. */ homes: { study: string; course: string; courseHref: string } }) {
+export function CourseContents({ outline, locale, labels: S, left: LT, chapter: C, base, title }: { outline: Outline; locale: Locale; labels: IctLabels["shell"]; left: IctLabels["left"]; chapter: { page: string; check: string }; base: string; title: string; }) {
   const [open, setOpen] = useState(false);
   // Other parts of the player (the phone's bottom bar) open the contents with this event.
   useEffect(() => {
@@ -111,20 +111,16 @@ export function CourseContents({ outline, locale, labels: S, left: LT, chapter: 
       </button>
       <Overlay open={open} onClose={() => setOpen(false)} side="left" title={title} closeLabel={S.close} className="max-sm:w-full max-sm:max-w-none" bodyClassName="flex flex-col">
         <div className="flex min-h-0 flex-1 flex-col">
-          <label className="mx-4 mb-3 mt-3 flex items-center gap-2 rounded-full bg-muted px-3.5">
-            <Search className="size-4 text-muted-foreground" />
-            <input value={q} onChange={(e) => setQ(e.target.value)} placeholder={S.searchLessons} className="h-10 min-w-0 flex-1 bg-transparent text-sm outline-none" />
-          </label>
-            <div className="grid grid-cols-2 gap-2 border-b border-border px-4 pb-3">
-                {[
-                  { to: base, label: homes.study, Icon: BookOpen },
-                  { to: homes.courseHref, label: homes.course, Icon: HomeIcon },
-                ].map(({ to, label, Icon }) => (
-                  <Link key={to} href={to} onClick={() => setOpen(false)} aria-current={path === to ? "page" : undefined} className={cn("flex h-11 min-w-0 items-center justify-center gap-2 rounded-2xl px-2 text-sm font-semibold transition active:scale-[0.98]", path === to ? "bg-foreground text-background" : "bg-muted hover:bg-muted/70")}>
-                    <Icon className="size-5 shrink-0" /> <span className="truncate">{label}</span>
-                  </Link>
-                ))}
-              </div>
+          {/* The course home beside the search, only as wide as its name, so the search keeps the room. */}
+          <div className="flex items-center gap-2 border-b border-border px-4 py-3">
+            <Link href={base} onClick={() => setOpen(false)} aria-current={path === base ? "page" : undefined} className={cn("inline-flex h-10 shrink-0 items-center gap-1.5 rounded-full px-3 text-[13px] font-semibold transition active:scale-[0.98]", path === base ? "bg-foreground text-background" : "bg-muted hover:bg-muted/70")}>
+              <HomeIcon className="size-4 shrink-0" /> {S.home}
+            </Link>
+            <label className="flex min-w-0 flex-1 items-center gap-2 rounded-full bg-muted px-3.5">
+              <Search className="size-4 shrink-0 text-muted-foreground" />
+              <input value={q} onChange={(e) => setQ(e.target.value)} placeholder={S.searchLessons} className="h-10 min-w-0 flex-1 bg-transparent text-sm outline-none" />
+            </label>
+          </div>
           <div className="nd-scroll-thin min-h-0 flex-1 overflow-y-auto pb-6">
             {/* Opens at the lesson the learner is on (e.g. chapter 3, lesson 8), not at the top. */}
             <ScrollToCurrent />

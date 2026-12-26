@@ -120,7 +120,8 @@ Shuvo's own words are quoted in Bengali where the wording matters.
 
 ### Popups and panels
 - The course contents popup and the AI tutor panel are full width on phones.
-- The course contents popup starts with two buttons: পড়ার হোম (`/ict`) and কোর্স হোম (`/courses/hsc-ict`). No other chips (lab, playground, exams) there.
+- Names: `/ict` is **কোর্স হোম**, `/courses/hsc-ict` is **কোর্স পেজ** (changed 2026-12-26; "পড়ার হোম" is no longer used).
+- The course contents popup has one small কোর্স হোম button to the left of the search, on the same line. The "More" sheet has কোর্স হোম (home icon) only on lesson pages; elsewhere the bottom bar's first tab is কোর্স হোম. The course page is reached by the header's back arrow.
 - The "More" sheet shows its items 4 per row. On lesson pages it includes the playground, lab and challenges,
   and nothing that already has its own button.
 
@@ -146,6 +147,12 @@ Shuvo's own words are quoted in Bengali where the wording matters.
   them in a small popup and the group turns into a close icon, as in chat.
 - No × button on a bubble. To close one, drag it onto the close spot that appears at the bottom centre,
   just above the bottom bar, like chat heads.
+
+### Beyond the syllabus
+- Anything taught that is not in the HSC syllabus says so: a whole lesson ("সিলেবাসের বাইরে" in the lists, its header and a note on top), or the single
+  block or question inside a syllabus lesson. The yardstick is the board-approved textbook plus real board questions.
+- It never enters a chapter's question set (chapter check, question bank, our creative and short questions). At most it is asked in that lesson's own test.
+- Real board questions stay as they were asked. The list lives in `src/lib/ict/content/beyond.ts`; `beyond.test.ts` guards it.
 
 ### Moving through the course
 - The course never dead-ends: after a chapter's last lesson comes its যাচাই, then the next chapter. Contents and the course page link every chapter's page and check.

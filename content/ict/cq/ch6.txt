@@ -57,7 +57,7 @@ ORDER BY student.marks DESC;
 | 102 | মিতু | 92 |
 | 101 | রাফি | 85 |
 
-**JOIN দিয়ে একই কোয়েরি:**
+**বাড়তি, সিলেবাসের বাইরে: JOIN দিয়ে একই কোয়েরি:**
 
 ```sql
 SELECT s.roll, s.name, s.marks

@@ -1,4 +1,4 @@
-import { ArrowLeft, BookOpen } from "@/components/icons";
+import { ArrowLeft } from "@/components/icons";
 import { BookmarkIcon, CertificateIcon, ChallengeIcon, CodeIcon, HomeIcon, LabIcon, LeftIcon, MoreIcon, NewsIcon, NotesIcon, ProgressIcon, QaIcon, ReviewIcon, SearchIcon, SettingsIcon, StudyIcon, TestIcon, TourIcon, TutorIcon } from "@/components/ict/course-icons";
 
 import { AppMark } from "@/components/layout/brand";
@@ -47,8 +47,8 @@ export async function IctCourseHeader({ locale }: { locale: Locale }) {
   ];
   const i = "size-5";
   const more: MoreItem[] = [
-    // Course home, labs, playground and challenges are in the bottom tab bar, so only lesson pages (which have their own bar) list them here.
-    { href: home, label: S.home, icon: <BookOpen className={i} />, exact: true, onlyOnLesson: true },
+    { href: home, label: S.home, icon: <HomeIcon className={i} />, exact: true, onlyOnLesson: true },
+    // The course home, labs, playground and challenges are in the bottom tab bar, so only lesson pages (which have their own bar) list them here.
     { href: "lab", label: S.labs, icon: <LabIcon className={i} />, onlyOnLesson: true },
     { href: "code", label: S.code, icon: <CodeIcon className={i} />, onlyOnLesson: true },
     { href: "challenges", label: S.challenges, icon: <ChallengeIcon className={i} />, onlyOnLesson: true },
@@ -63,7 +63,6 @@ export async function IctCourseHeader({ locale }: { locale: Locale }) {
     { href: "progress", label: S.progressPage, icon: <ProgressIcon className={i} /> },
     { href: href(locale, "/certificates/{serial}"), label: S.certificateGet, icon: <CertificateIcon className={i} />, need: "serial" },
     { href: href(locale, "/courses/{course}#reviews"), label: S.reviews, icon: <ReviewIcon className={i} /> },
-    { href: href(locale, `/courses/${ICT_COURSE_SLUG}`), label: S.courseInfo, icon: <HomeIcon className={i} /> },
   ];
   return (
     <>
@@ -76,14 +75,14 @@ export async function IctCourseHeader({ locale }: { locale: Locale }) {
           <Link href={href(locale, `/courses/${ICT_COURSE_SLUG}`)} aria-label={S.courseInfo} title={S.courseInfo} className="grid size-10 shrink-0 place-items-center rounded-full text-muted-foreground transition hover:bg-muted hover:text-foreground">
             <ArrowLeft className="size-[26px]" />
           </Link>
-          <CourseContents outline={ictOutline()} locale={locale} labels={S} left={L.left} chapter={{ page: L.homeChapterPage, check: L.chapterCheck.title }} base={home} title={L.name} homes={{ study: S.studyHome, course: S.courseHome, courseHref: href(locale, `/courses/${ICT_COURSE_SLUG}`) }} />
+          <CourseContents outline={ictOutline()} locale={locale} labels={S} left={L.left} chapter={{ page: L.homeChapterPage, check: L.chapterCheck.title }} base={home} title={L.name} />
           <Link href={href(locale, "/")} aria-label={t.brand} className="flex shrink-0 items-center max-lg:hidden">
             <AppMark priority className="size-9" alt={t.brand} />
           </Link>
           <Link href={home} className="flex min-w-0 items-center gap-2.5 pl-1 lg:border-l lg:border-border lg:pl-3">
             <CourseProgress label={S.progressN} locale={locale} />
           </Link>
-          <CourseNav items={[{ ...nav[0], label: S.homeShort }, ...nav.slice(1)]} />
+          <CourseNav items={nav} />
           <div className="ml-auto pl-1 lg:ml-3">
             <HeaderNext base={home} label={S.continue} />
           </div>
@@ -112,7 +111,7 @@ export async function IctCourseHeader({ locale }: { locale: Locale }) {
         <LessonScroll base={home} />
       </header>
       <CourseTabBar
-        items={[{ ...nav[0], label: S.homeShort }, nav[1], nav[2], nav[3]]}
+        items={[nav[0], nav[1], nav[2], nav[3]]}
         icons={[<HomeIcon key="h" className="size-6" />, <LabIcon key="l" className="size-6" />, <CodeIcon key="c" className="size-6" />, <ChallengeIcon key="x" className="size-6" />]}
         search={{ label: L.tools.search, icon: <SearchIcon className="size-6" /> }}
         more={{ label: S.more, icon: <MoreIcon className="size-6" /> }}
