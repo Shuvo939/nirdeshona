@@ -125,7 +125,7 @@ Shuvo's own words are quoted in Bengali where the wording matters.
   and nothing that already has its own button.
 
 ### AI tutor
-- Its name is **দিশা**, "নির্দেশনা AI টিউটর" (the site tutor too). The brand comes first; answers are always tidy (short parts, lists, tables where they help).
+- Its name is **দিশা**, "নির্দেশনা AI টিউটর" (the site tutor too). Menus, bars and headers say "AI শিক্ষক"; the name shows inside its popup. The brand comes first; answers are always tidy (short parts, lists, tables where they help).
 - Chats are kept only on the learner's device: they survive a reload, there is a list, a new chat and delete (with a popup). The database stores only what the limits need.
 - A photo of a question can be sent. The learner's own bubble is soft green with readable text in both themes. The box shrinks back after sending.
 - The input box looks like Claude's chat composer:
