@@ -86,6 +86,7 @@ input, AI tutor + notes as draggable chat-head bubbles (drag to bottom centre to
 and "continue" link, 53 SVG pictures (`components/ict/pictures.tsx`) shown in `pics` galleries.
 
 ### Done on 26 Dec 2026
+Tables, cards, comparisons and process steps in all six chapters carry plain-word explanations (`content/ict/plain/`, ICT.md §6).
 All 152 lessons are rebuilt with at least 8 practice questions each (extra ones for chapters 1-3 in `content/practice/`), modern
 practice types, figures that fit a 360 px phone, and the board-question system (CSV columns `chapter, exam, board, year,
 paper_ref`; only questions ticked as checked against the paper count as board questions).

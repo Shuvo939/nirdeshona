@@ -15,12 +15,22 @@ import { practice1 } from "../practice/ch1";
 import { practice2 } from "../practice/ch2";
 import { practice3 } from "../practice/ch3";
 import type { Practice } from "../practice/make";
+import { plain1 } from "../plain/ch1";
+import { plain2 } from "../plain/ch2";
+import { plain3 } from "../plain/ch3";
+import { plain4 } from "../plain/ch4";
+import { plain5 } from "../plain/ch5";
+import { plain6 } from "../plain/ch6";
+import { withPlain, type Plain } from "../plain/types";
 import type { ChapterMore } from "./types";
 
 const MORE: Record<number, ChapterMore> = { 1: more1, 2: more2, 3: more3 };
 
 /** The deeper part after a lesson's own text (content/ict/deep, scripts/ict/deep.mjs). */
 const DEEP: Record<number, ChapterDeep> = { 1: deep1, 2: deep2, 3: deep3, 4: deep4, 5: deep5, 6: deep6 };
+
+/** What each row of a table means, in plain words (content/ict/plain, scripts/ict/plain.mjs). */
+const PLAIN: Record<number, Plain> = { 1: plain1, 2: plain2, 3: plain3, 4: plain4, 5: plain5, 6: plain6 };
 
 /** Extra practice, added after a lesson's other checks. */
 const PRACTICE: Record<number, Practice> = { 1: practice1, 2: practice2, 3: practice3 };
@@ -41,7 +51,7 @@ export function withMore(c: Chapter): Chapter {
       const practice = PRACTICE[c.n]?.[l.slug] ?? [];
       const deep = DEEP[c.n]?.[l.slug];
       const [first, ...rest] = l.blocks;
-      return { ...l, blocks: [...(first ? [first] : []), ...(x.lead ?? []), ...figs, ...rest, ...(x.tail ?? []), ...(deep?.blocks ?? [])], checks: [...l.checks, ...(x.checks ?? []), ...practice], ...(deep?.mistakes.length ? { mistakes: [...(l.mistakes ?? []), ...deep.mistakes] } : {}) };
+      return { ...l, blocks: withPlain([...(first ? [first] : []), ...(x.lead ?? []), ...figs, ...rest, ...(x.tail ?? []), ...(deep?.blocks ?? [])], PLAIN[c.n]?.[l.slug]), checks: [...l.checks, ...(x.checks ?? []), ...practice], ...(deep?.mistakes.length ? { mistakes: [...(l.mistakes ?? []), ...deep.mistakes] } : {}) };
     }),
   };
 }
