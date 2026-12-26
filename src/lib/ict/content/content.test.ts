@@ -31,6 +31,8 @@ describe("HSC ICT content", () => {
   it("has runnable flowcharts and challenges with tests", () => {
     const f = FLOWS["sum-n"].run({ n: 3 });
     expect(f.at(-2)?.out).toBe("sum = 6");
+    expect(FLOWS.gcd.run({ a: 48, b: 36 }).at(-2)?.out).toBe("গসাগু = 12");
+    expect(FLOWS.celsius.run({ C: 37 }).at(-2)?.out).toBe("F = 98.6");
     for (const c of CHALLENGES) expect(c.tests.length, c.key).toBeGreaterThan(0);
   });
 });

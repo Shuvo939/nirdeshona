@@ -6,6 +6,7 @@ import { siteStructure, staticDynamic, urlDomain, webBasics } from "./ch4/a-web"
 import { colorsFonts, headingsParagraphs, htmlIntro, htmlStructure, textFormatting } from "./ch4/b-html";
 import { hyperlinks, images, lists, tables, tableSpan } from "./ch4/c-content";
 import { cssBasics, forms, miniProject, pageDesign, publishing } from "./ch4/d-site";
+import { audioVideo, webPractical } from "./ch4/e-extra";
 
 export const ch4: Chapter = {
   n: 4,
@@ -24,7 +25,7 @@ export const ch4: Chapter = {
     "ওয়েবসাইট প্রকাশের ধাপগুলো ধারাবাহিকভাবে লিখতে পারবে",
   ],
   labs: ["web"],
-  lessons: [webBasics, urlDomain, staticDynamic, siteStructure, htmlIntro, htmlStructure, headingsParagraphs, textFormatting, colorsFonts, hyperlinks, images, lists, tables, tableSpan, forms, cssBasics, pageDesign, miniProject, publishing],
+  lessons: [webBasics, urlDomain, staticDynamic, siteStructure, htmlIntro, htmlStructure, headingsParagraphs, textFormatting, colorsFonts, hyperlinks, images, audioVideo, lists, tables, tableSpan, forms, cssBasics, pageDesign, miniProject, publishing, webPractical],
   cq: [...boardCq4, ...cq4],
   short: short4,
 };

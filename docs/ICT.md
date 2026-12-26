@@ -80,7 +80,7 @@ Migration `0080` (additive):
   each); `npx tsx scripts/content/ict-cq.ts` makes the site packs (`content/packs/hsc/ict/cq-*.json`) and the course banks
   (`src/lib/ict/content/bank/board-cq/`). `cq-source.test.ts` fails when they are out of step. Raise the pack in `VERSIONS` after a change that is live.
 - Real board MCQs inside lessons: `content/ict/board-map.txt` says which lesson each one belongs to; `node scripts/ict/board.mjs` (also in `predev`/`prebuild`)
-  writes one git-ignored JSON per lesson (`public/vendor/ict-board`, fetched when the deck nears the screen) and the counts in `content/board.ts`.
+  writes one git-ignored JSON per lesson (`public/vendor/ict-board`, fetched when the tab is opened) and the counts in `content/board.ts`. They are the second tab of the one test card at the end of a lesson (`lesson-tests.tsx`); a lesson without any has no tabs.
 - The deeper part of each lesson (explanation, worked examples, tips, how the exam asks it, written answers) is plain text in `content/ict/deep/ch<N>.txt`;
   after an edit run `node scripts/ict/deep.mjs` (the markers are explained at its top). `withMore` puts it after the lesson's own blocks; `deep.test.ts` guards both.
 - Our own creative questions use the same text format in `content/ict/cq/`: `ch<n>.txt` (chapter bank + site pack `cq-chapter-<n>.json`) and

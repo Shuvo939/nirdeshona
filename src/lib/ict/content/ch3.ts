@@ -7,6 +7,7 @@ import { asciiUnicode, bcdCode } from "./ch3/b-codes";
 import { booleanAlgebra, booleanSimplify, booleanTheorems, deMorgan, truthTables } from "./ch3/c-boolean";
 import { basicGates, logicCircuits, universalGates, xorXnor } from "./ch3/d-gates";
 import { counter, decoder, encoder, flipFlop, fullAdder, halfAdder, register } from "./ch3/e-devices";
+import { digitalProblems, octalHexArithmetic } from "./ch3/f-exam";
 
 export const ch3: Chapter = {
   n: 3,
@@ -34,6 +35,7 @@ export const ch3: Chapter = {
     fromDecimal,
     binOctHex,
     binaryAddSub,
+    octalHexArithmetic,
     signedNumbers,
     twosComplement,
     bcdCode,
@@ -54,6 +56,7 @@ export const ch3: Chapter = {
     flipFlop,
     register,
     counter,
+    digitalProblems,
   ],
   cq: [...boardCq3, ...cq3],
   short: short3,

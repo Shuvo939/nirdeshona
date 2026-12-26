@@ -1,11 +1,13 @@
 import { FlaskConical, Hammer, TriangleAlert } from "@/components/icons";
 
 import { Blocks } from "@/components/ict/blocks";
-import { KnowledgeCheck, LessonDone } from "@/components/ict/lesson-client";
+import { LessonDone } from "@/components/ict/lesson-client";
+import { LessonTests } from "@/components/ict/lesson-tests";
 import { M } from "@/components/ict/maths-text";
 import { TutorButton } from "@/components/ict/tutor-panel";
 import Link from "@/components/ui/link";
 import { findLesson, lessonKey } from "@/lib/ict/content";
+import { BOARD_COUNT } from "@/lib/ict/content/board";
 import type { Locale } from "@/lib/i18n/config";
 import { getDict } from "@/lib/i18n/dict";
 import { href } from "@/lib/utils";
@@ -64,7 +66,7 @@ export function LessonBody({ chapterSlug, lessonSlug, locale }: { chapterSlug: s
             </section>
           )}
 
-          <KnowledgeCheck checks={l.checks} lesson={key} L={L} locale={lang} />
+          <LessonTests checks={l.checks} lesson={key} board={BOARD_COUNT[key] ?? 0} L={L} locale={lang} />
 
           <div className="flex flex-wrap items-center gap-2">
             <LessonDone lesson={key} L={L} />

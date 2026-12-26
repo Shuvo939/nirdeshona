@@ -17,9 +17,9 @@ const Rich = dynamic(() => import("@/components/content/markdown").then((m) => m
 const RICH = /!\[|\n|```|\|/;
 const bn = (n: number) => String(n).replace(/\d/g, (d) => "০১২৩৪৫৬৭৮৯"[Number(d)]);
 
-/** Real board questions on this lesson, one at a time, each with the papers it came in. They are a static file, fetched when the deck comes near the screen. */
+/** Real board questions on this lesson, one at a time, each with the papers it came in (a tab of LessonTests). They are a static file, fetched when the tab is opened. */
 export function BoardDeck({ lesson, count, Q }: { lesson: string; count: number; Q: IctLabels["qs"] }) {
-  const box = useRef<HTMLElement>(null);
+  const box = useRef<HTMLDivElement>(null);
   const [items, setItems] = useState<BoardQ[] | null>(null);
   const [at, setAt] = useState(0);
   const [answers, setAnswers] = useState<Record<number, { a: Answer; right: boolean }>>({});
@@ -44,12 +44,11 @@ export function BoardDeck({ lesson, count, Q }: { lesson: string; count: number;
   const b = items?.[at];
   const done = Object.values(answers);
   return (
-    <section ref={box} className="not-prose rounded-3xl bg-card p-3 shadow-soft sm:p-4" aria-label={Q.boardTitle}>
-      <div className="mb-3 flex items-center gap-3 px-1 pt-1">
-        <Landmark className="size-6 shrink-0" />
+    <div ref={box}>
+      <div className="mb-3 flex items-center gap-2">
+        <Landmark className="size-5 shrink-0" />
         <div className="min-w-0 flex-1">
-          <h3 className="font-bold leading-snug">{Q.boardTitle}</h3>
-          <p className="text-[13px] text-muted-foreground">{done.length ? Q.boardScore.replace("{d}", bn(done.length)).replace("{r}", bn(done.filter((x) => x.right).length)) : Q.boardN.replace("{n}", bn(count))}</p>
+          <p className="text-sm text-muted-foreground">{done.length ? Q.boardScore.replace("{d}", bn(done.length)).replace("{r}", bn(done.filter((x) => x.right).length)) : Q.boardN.replace("{n}", bn(count))}</p>
         </div>
         <span className="text-sm font-semibold tabular-nums text-muted-foreground">
           {bn(at + 1)}/{bn(count)}
@@ -89,6 +88,6 @@ export function BoardDeck({ lesson, count, Q }: { lesson: string; count: number;
           </button>
         </div>
       )}
-    </section>
+    </div>
   );
 }

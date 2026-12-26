@@ -7,6 +7,7 @@ import { gvBusiness, gvCommunication, gvCulture, gvEducation, gvEmployment, gvEn
 import { artificialIntelligence, cryosurgery, defence, ictProduction, robotics, spaceExploration, virtualReality } from "./ch1/c-tech";
 import { bioinformatics, biometrics, geneticEngineering, nanotechnology } from "./ch1/d-bio";
 import { cyberCrime, ictEconomy, ictEthics, ictSociety } from "./ch1/e-society";
+import { eGovernance, identifyTechnology } from "./ch1/f-exam";
 
 export const ch1: Chapter = {
   n: 1,
@@ -53,7 +54,9 @@ export const ch1: Chapter = {
     ictEthics,
     cyberCrime,
     ictSociety,
+    eGovernance,
     ictEconomy,
+    identifyTechnology,
   ],
   cq: [...boardCq1, ...cq1],
   short: short1,

@@ -47,6 +47,7 @@ Shuvo's own words are quoted in Bengali where the wording matters.
   in long reading (Shuvo: "চিকন হলেও হতে পারে, লেখার বাহিরে হলে মনে হয় ভালো হতে পারে").
 - **Cards inside a lesson have no shadow.** Use only a light hairline border. A dotted border is fine where it suits.
   No glow or blur behind pictures either. Shadows tire the eyes when reading.
+- **One test card per lesson**, at its end ("নিজেকে যাচাই করো"). When the lesson has real board questions the card has two tabs: the lesson's own questions and the board's. Never two test sections.
 
 ## 4. Pictures, diagrams and visuals
 

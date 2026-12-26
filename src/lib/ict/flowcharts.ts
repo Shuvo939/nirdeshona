@@ -92,4 +92,49 @@ export const FLOWS: Record<string, Flow> = {
       return out;
     },
   },
+  celsius: {
+    label: "সেলসিয়াস থেকে ফারেনহাইট",
+    inputs: [{ name: "C", value: 37 }],
+    boxes: [
+      { id: "s", kind: "start", text: "শুরু", x: 160, y: 20, next: "in" },
+      { id: "in", kind: "io", text: "C ইনপুট", x: 160, y: 90, next: "p" },
+      { id: "p", kind: "process", text: "F = C × 9 ÷ 5 + 32", x: 160, y: 160, next: "out" },
+      { id: "out", kind: "io", text: "F দেখাও", x: 160, y: 230, next: "e" },
+      { id: "e", kind: "end", text: "শেষ", x: 160, y: 300 },
+    ],
+    run: (v) => {
+      const vars: Record<string, number> = { C: v.C };
+      const out = [step("s", vars), step("in", vars)];
+      vars.F = Math.round((v.C * 9) / 5 * 100 + 3200) / 100;
+      out.push(step("p", vars), step("out", vars, `F = ${vars.F}`), step("e", vars));
+      return out;
+    },
+  },
+  gcd: {
+    label: "দুটি সংখ্যার গসাগু",
+    inputs: [
+      { name: "a", value: 48 },
+      { name: "b", value: 36 },
+    ],
+    boxes: [
+      { id: "s", kind: "start", text: "শুরু", x: 160, y: 20, next: "in" },
+      { id: "in", kind: "io", text: "a, b ইনপুট", x: 160, y: 85, next: "d" },
+      { id: "d", kind: "decision", text: "b ≠ 0 ?", x: 160, y: 160, yes: "p", no: "out" },
+      { id: "p", kind: "process", text: "r = a mod b, a = b; b = r", x: 290, y: 240, next: "d" },
+      { id: "out", kind: "io", text: "a দেখাও", x: 60, y: 240, next: "e" },
+      { id: "e", kind: "end", text: "শেষ", x: 60, y: 320 },
+    ],
+    run: (v) => {
+      const vars: Record<string, number> = { a: Math.max(1, Math.min(9999, Math.floor(Math.abs(v.a)))), b: Math.min(9999, Math.floor(Math.abs(v.b))) };
+      const out = [step("s", vars), step("in", vars), step("d", vars)];
+      while (vars.b !== 0) {
+        vars.r = vars.a % vars.b;
+        vars.a = vars.b;
+        vars.b = vars.r;
+        out.push(step("p", vars), step("d", vars));
+      }
+      out.push(step("out", vars, `গসাগু = ${vars.a}`), step("e", vars));
+      return out;
+    },
+  },
 };
