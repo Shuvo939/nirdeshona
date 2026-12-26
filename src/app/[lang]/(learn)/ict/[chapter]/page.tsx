@@ -1,13 +1,14 @@
 import type { Metadata } from "next";
 import { CqDeck, ShortQa } from "@/components/ict/question-bank";
-import { ArrowRight, BookOpen, ClipboardList, FlaskConical, Target, Timer } from "@/components/icons";
+import { FlaskConical, Target } from "@/components/icons";
 import { notFound } from "next/navigation";
 
 import { KnowledgeCheck, LessonTick } from "@/components/ict/lesson-client";
+import { AppList, AppRow, GroupTitle, RowIcon } from "@/components/ict/app-list";
+import { ChapterGo } from "@/components/ict/home-client";
+import { Segments } from "@/components/ict/segments";
 import { StartTest } from "@/components/ict/start-test";
-import { TutorButton } from "@/components/ict/tutor-panel";
-import Link from "@/components/ui/link";
-import { HeroStats, PageHero } from "@/components/ui/page-hero";
+import { PageHero } from "@/components/ui/page-hero";
 import { ictBank } from "@/lib/ict/bank";
 import { chapterBySlug, CHAPTERS, lessonKey } from "@/lib/ict/content";
 import { formatNumber, isLocale, LOCALES } from "@/lib/i18n/config";
@@ -37,113 +38,101 @@ export default async function ChapterPage({ params }: PageProps<"/[lang]/ict/[ch
   const bank = await ictBank();
   const bankChapter = bank?.chapters[c.n];
   const allChecks = c.lessons.flatMap((l) => l.checks);
+  const lessons = c.lessons.map((l) => ({ key: lessonKey(c, l), href: `${base}/${c.slug}/${l.slug}`, title: l.title }));
+  const minutes = L.minutesN.replace("{n}", formatNumber(c.lessons.reduce((s, l) => s + l.minutes, 0), lang));
   return (
     <>
       <PageHero
+        className="max-sm:mb-0 max-sm:mt-0 max-sm:border-b-0 sm:mb-0"
+        compact
         title={c.title}
         text={c.intro}
         eyebrow={
-          <span className="text-xs font-bold uppercase tracking-wide text-muted-foreground">
-            {L.chapter} {formatNumber(c.n, lang)} · {c.en}
+          <span className="text-sm font-semibold text-muted-foreground">
+            {L.chapter} {formatNumber(c.n, lang)}, {L.lessonsN.replace("{n}", formatNumber(c.lessons.length, lang))}, {minutes}
           </span>
         }
         crumbs={[{ label: t.nav.home, href: href(lang, "/") }, { label: L.title, href: base }, { label: `${L.chapter} ${formatNumber(c.n, lang)}` }]}
       >
-        <div className="mt-5 flex flex-wrap gap-2">
-          <Link href={`${base}/${c.slug}/${c.lessons[0].slug}`} className="inline-flex h-11 items-center gap-2 rounded-full bg-primary px-5 text-sm font-semibold text-primary-foreground">
-            {L.start} <ArrowRight className="size-4" />
-          </Link>
-          <TutorButton label={L.tutor} className="h-11 bg-muted text-foreground" />
-        </div>
-        <HeroStats
-          items={[
-            { icon: <BookOpen className="size-4" />, label: L.lessonsN.replace("{n}", formatNumber(c.lessons.length, lang)) },
-            { icon: <Timer className="size-4" />, label: L.minutesN.replace("{n}", formatNumber(c.lessons.reduce((s, l) => s + l.minutes, 0), lang)) },
-            { icon: <FlaskConical className="size-4" />, label: `${formatNumber(c.labs.length, lang)} ${L.labs}` },
-          ]}
-        />
+        <ChapterGo lessons={lessons} locale={lang} labels={{ start: L.start, continue: L.app.go, again: L.app.again, done: L.app.doneOf }} />
       </PageHero>
 
-      <div className="mx-auto grid max-w-6xl gap-6 px-4 pb-12 pt-2 lg:grid-cols-[minmax(0,1fr)_20rem]">
-        <div className="flex min-w-0 flex-col gap-6">
-          <section className="rounded-3xl bg-card p-5 shadow-soft">
-            <h2 className="flex items-center gap-2 font-bold">
-              <Target className="size-4" /> {L.objectives}
-            </h2>
-            <ul className="mt-2 grid gap-1.5 text-[15px] sm:grid-cols-2">
-              {c.objectives.map((o) => (
-                <li key={o} className="flex gap-2">
-                  <span className="mt-2 size-1.5 shrink-0 rounded-full bg-foreground" /> {o}
-                </li>
-              ))}
-            </ul>
-          </section>
-
-          <section>
-            <h2 className="mb-3 px-1 text-lg font-bold">{L.lessons}</h2>
-            <ol className="flex flex-col gap-2">
-              {c.lessons.map((l, i) => (
-                <li key={l.slug}>
-                  <Link href={`${base}/${c.slug}/${l.slug}`} className="group flex items-center gap-3 rounded-3xl bg-card p-4 shadow-soft transition hover:shadow-hover">
-                    <span className="grid size-9 shrink-0 place-items-center rounded-full bg-muted font-bold">{formatNumber(i + 1, lang)}</span>
-                    <span className="min-w-0 flex-1">
-                      <span className="block font-semibold leading-snug">{l.title}</span>
-                      <span className="mt-0.5 block truncate text-xs text-muted-foreground">
-                        {l.en} · {L.minutesN.replace("{n}", formatNumber(l.minutes, lang))} · {L.level[l.level]}
-                        {l.extra && ` · ${L.extra}`}
-                      </span>
-                    </span>
-                    <LessonTick lesson={lessonKey(c, l)} />
-                    <ArrowRight className="size-4 shrink-0 text-muted-foreground transition group-hover:translate-x-0.5" />
-                  </Link>
-                </li>
-              ))}
-            </ol>
-          </section>
-
-          {c.cq && c.cq.length > 0 && <CqDeck items={c.cq} L={L} locale={lang} />}
-          {c.short && c.short.length > 0 && <ShortQa items={c.short} L={L} locale={lang} />}
-
-          <section id="assessment">
-            <h2 className="mb-1 px-1 text-lg font-bold">{L.assess}</h2>
-            <p className="mb-3 px-1 text-sm text-muted-foreground">{L.assessText}</p>
-            <KnowledgeCheck checks={allChecks} L={L} locale={lang} />
-          </section>
-        </div>
-
-        <aside className="flex flex-col gap-3 lg:sticky lg:top-24 lg:self-start">
-          <section className="rounded-3xl bg-card p-4 shadow-soft">
-            <h2 className="mb-2 flex items-center gap-1.5 text-sm font-bold">
-              <FlaskConical className="size-4" /> {L.labs}
-            </h2>
-            <ul className="flex flex-col">
-              {c.labs.map((id) => (
-                <li key={id}>
-                  <Link href={`${base}/lab/${id}`} className="flex items-center gap-2 rounded-xl px-1 py-1.5 text-sm font-medium hover:bg-muted">
-                    <span className="min-w-0 flex-1">{L.labNames[id]}</span>
-                    <ArrowRight className="size-3.5 text-muted-foreground" />
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </section>
-          <section className="rounded-3xl bg-card p-4 shadow-soft">
-            <h2 className="flex items-center gap-1.5 text-sm font-bold">
-              <ClipboardList className="size-4" /> {L.practice}
-            </h2>
-            <p className="mt-1 text-xs text-muted-foreground">{L.practiceText}</p>
-            {/* Tests start and finish inside the course. */}
-            <div className="mt-3 flex flex-col gap-2 [&>span]:w-full">
-              <StartTest kind="chapter" chapter={c.n} locale={lang} L={L.testsPage} label={bankChapter ? `${L.practiceBtn} (${formatNumber(bankChapter.questions, lang)})` : L.practiceBtn} className="w-full" />
-              <StartTest kind="chapter-quick" chapter={c.n} locale={lang} L={L.testsPage} label={`${L.testsPage.quick} · ${L.testsPage.quickMeta}`} className="w-full bg-muted text-foreground" />
-              {/* Only once checked board questions exist; the quiz needs at least three. */}
-              {bankChapter && bankChapter.board >= 3 && <StartTest kind="chapter-board" chapter={c.n} locale={lang} L={L.testsPage} label={`${L.boardBtn} (${formatNumber(bankChapter.board, lang)})`} className="w-full bg-success-soft text-success" />}
-            </div>
-            <Link href={`${base}/tests`} className="mt-3 block text-center text-xs font-semibold underline">
-              {L.modelTests}
-            </Link>
-          </section>
-        </aside>
+      <div className="mx-auto max-w-6xl px-4 pb-12">
+        <Segments
+          label={L.app.parts}
+          items={[
+            {
+              id: "lessons",
+              label: L.lessons,
+              panel: (
+                <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_20rem] lg:items-start">
+                  <AppList ordered>
+                    {c.lessons.map((l, i) => (
+                      <AppRow
+                        key={l.slug}
+                        href={lessons[i].href}
+                        lead={<span className="grid size-9 shrink-0 place-items-center rounded-full bg-muted text-sm font-bold tabular-nums">{formatNumber(i + 1, lang)}</span>}
+                        title={l.title}
+                        sub={`${L.minutesN.replace("{n}", formatNumber(l.minutes, lang))}, ${L.level[l.level]}${l.extra ? `, ${L.extra}` : ""}`}
+                        trail={<LessonTick lesson={lessons[i].key} />}
+                      />
+                    ))}
+                  </AppList>
+                  <aside className="flex flex-col gap-6">
+                    <section>
+                      <GroupTitle>{L.labs}</GroupTitle>
+                      <AppList>
+                        {c.labs.map((id) => (
+                          <AppRow key={id} href={`${base}/lab/${id}`} lead={<RowIcon><FlaskConical /></RowIcon>} title={L.labNames[id]} />
+                        ))}
+                      </AppList>
+                    </section>
+                    <section className="rounded-3xl bg-card p-4 shadow-soft">
+                      <h2 className="flex items-center gap-2 font-bold">
+                        <Target className="size-5" /> {L.objectives}
+                      </h2>
+                      <ul className="mt-2 flex list-disc flex-col gap-1.5 pl-5 text-[15px]">
+                        {c.objectives.map((o) => (
+                          <li key={o}>{o}</li>
+                        ))}
+                      </ul>
+                    </section>
+                  </aside>
+                </div>
+              ),
+            },
+            ...(c.cq?.length ? [{ id: "cq", label: L.app.cq, panel: <CqDeck items={c.cq} L={L} locale={lang} /> }] : []),
+            ...(c.short?.length ? [{ id: "short", label: L.app.short, panel: <ShortQa items={c.short} L={L} locale={lang} /> }] : []),
+            {
+              id: "assessment",
+              label: L.app.test,
+              // Every question of the chapter: they are on the lesson pages too, so this part is built when opened.
+              lazy: true,
+              panel: (
+                <div className="flex flex-col gap-6">
+                  {/* Tests start and finish inside the course. */}
+                  <section>
+                    <GroupTitle>{L.practice}</GroupTitle>
+                    <AppList>
+                      <AppRow title={L.testsPage.chapterTest} sub={L.testsPage.chapterTestMeta} trail={<StartTest kind="chapter" chapter={c.n} locale={lang} L={L.testsPage} />} />
+                      <AppRow title={L.testsPage.quick} sub={L.testsPage.quickMeta} trail={<StartTest kind="chapter-quick" chapter={c.n} locale={lang} L={L.testsPage} className="bg-muted text-foreground" />} />
+                      {/* Only once checked board questions exist; the quiz needs at least three. */}
+                      {bankChapter && bankChapter.board >= 3 && (
+                        <AppRow title={L.testsPage.chapterBoard} sub={L.testsPage.chapterBoardMeta.replace("{n}", formatNumber(bankChapter.board, lang))} trail={<StartTest kind="chapter-board" chapter={c.n} locale={lang} L={L.testsPage} className="bg-success-soft text-success" />} />
+                      )}
+                      <AppRow href={`${base}/tests`} title={L.modelTests} />
+                    </AppList>
+                  </section>
+                  <section>
+                    <GroupTitle>{L.assess}</GroupTitle>
+                    <p className="-mt-1 mb-3 text-sm text-muted-foreground">{L.assessText}</p>
+                    <KnowledgeCheck checks={allChecks} L={L} locale={lang} />
+                  </section>
+                </div>
+              ),
+            },
+          ]}
+        />
       </div>
     </>
   );

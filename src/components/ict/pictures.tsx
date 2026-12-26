@@ -413,7 +413,7 @@ const P: Record<string, ReactNode> = {
     <>
       <rect x={22} y={10} width={52} height={76} rx={10} className={ink} />
       <rect x={30} y={18} width={36} height={24} rx={4} className={glass} />
-      <text x={48} y={35} textAnchor="middle" className="fill-success font-mono text-[11px] font-bold">
+      <text x={48} y={37} textAnchor="middle" className="fill-success font-mono text-[14px] font-bold">
         ****
       </text>
       {[0, 1, 2].map((r) =>
@@ -442,7 +442,7 @@ const P: Record<string, ReactNode> = {
     <>
       <rect x={16} y={8} width={64} height={80} rx={6} className="fill-muted-foreground" />
       <rect x={24} y={16} width={48} height={28} rx={3} className={glass} />
-      <text x={48} y={34} textAnchor="middle" className="fill-foreground text-[11px] font-bold">
+      <text x={48} y={35} textAnchor="middle" className="fill-foreground text-[14px] font-bold">
         ATM
       </text>
       {[0, 1, 2].map((r) => [0, 1, 2].map((c) => <rect key={`${r}${c}`} x={26 + c * 10} y={50 + r * 9} width={7} height={6} rx={1} className="fill-background/70" />))}
@@ -521,7 +521,7 @@ const P: Record<string, ReactNode> = {
     <>
       <rect x={22} y={8} width={52} height={80} rx={8} className={ink} />
       <rect x={28} y={14} width={40} height={18} rx={3} className="fill-success/20" />
-      <text x={64} y={28} textAnchor="end" className="fill-success font-mono text-[12px] font-bold">
+      <text x={64} y={28} textAnchor="end" className="fill-success font-mono text-[14px] font-bold">
         1011
       </text>
       {[0, 1, 2, 3].map((r) => [0, 1, 2].map((c) => <rect key={`${r}${c}`} x={30 + c * 13} y={38 + r * 12} width={10} height={9} rx={2} className={c === 2 && r === 3 ? "fill-accent" : "fill-background/70"} />))}

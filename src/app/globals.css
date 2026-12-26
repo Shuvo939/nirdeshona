@@ -27,6 +27,9 @@
   --secondary: #f5f5f5;
   --ring: #a3a3a3;
   --success: #15803d;
+  /* The course's "go on" buttons (start, continue, next): white text on it in both themes. */
+  --go: #15803d;
+  --go-bright: #22c55e;
   --success-soft: #f0fdf4;
   --danger: #b0413b;
   --danger-soft: #fbf1f0;
@@ -127,6 +130,7 @@
   --color-secondary: var(--secondary);
   --color-ring: var(--ring);
   --color-success: var(--success);
+  --color-go: var(--go);
   --color-success-soft: var(--success-soft);
   --color-danger: var(--danger);
   --color-danger-soft: var(--danger-soft);
@@ -1242,6 +1246,9 @@ body:has([data-feed^="community-"]) [data-header-subnav] { display: none; }
   --course-card-shadow: 0 0 0 1px rgb(255 255 255 / 0.03), 0 2px 4px rgb(0 0 0 / 0.4);
   --course-card-shadow-hover: 0 0 0 1px rgb(255 255 255 / 0.06), 0 8px 20px rgb(0 0 0 / 0.5);
 }
+/* It answers like an app: no grey flash or double-tap zoom on a tap. */
+.course-ui, [data-bottom-bar] { -webkit-tap-highlight-color: transparent; }
+.course-ui :is(a, button, summary, label), [data-bottom-bar] :is(a, button) { touch-action: manipulation; }
 .course-ui :is(.bg-card.shadow-soft, .shadow-soft.border-border, .glass-card) {
   border: 1px solid var(--course-card-border);
   box-shadow: var(--course-card-shadow);

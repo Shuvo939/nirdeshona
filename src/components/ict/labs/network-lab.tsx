@@ -148,7 +148,7 @@ export function NetworkLab({ topology: t0 = "star", n: n0 = 5 }: { topology?: To
               return (
                 <g key={id} transform={`translate(${p.x},${p.y})`} onClick={() => (mark(), setCutNodes((c) => (c.includes(id) ? c.filter((x) => x !== id) : [...c, id])), setPacket(null))} className="cursor-pointer">
                   {pc ? <rect x={-22} y={-17} width={44} height={34} rx={8} className={dead ? "fill-danger-soft stroke-danger" : "fill-card stroke-foreground"} strokeWidth={2} /> : <rect x={-30} y={-14} width={60} height={28} rx={14} className={dead ? "fill-danger-soft stroke-danger" : "fill-foreground stroke-foreground"} strokeWidth={2} />}
-                  <text y={pc ? 5 : 4} textAnchor="middle" className={cn("font-mono text-[11px] font-bold", !pc && !dead ? "fill-background" : "fill-foreground")}>
+                  <text y={pc ? 5 : 4} textAnchor="middle" className={cn("font-mono text-[13px] font-bold", !pc && !dead ? "fill-background" : "fill-foreground")}>
                     {id === "SW" ? "Switch" : id === "ROOT" ? "Root" : id}
                   </text>
                 </g>

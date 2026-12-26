@@ -82,7 +82,7 @@ export function CqDeck({ items, L, locale }: { items: Cq[]; L: IctLabels; locale
             {all ? <EyeOff className="size-4" /> : <Eye className="size-4" />} {all ? B.hideAll : B.showAll}
           </button>
         )}
-        <button type="button" onClick={() => go(Math.min(items.length - 1, i + 1))} disabled={i === items.length - 1} className="ml-auto inline-flex h-10 items-center gap-1 rounded-full bg-foreground px-3.5 text-sm font-semibold text-background disabled:opacity-40">
+        <button type="button" onClick={() => go(Math.min(items.length - 1, i + 1))} disabled={i === items.length - 1} className="ml-auto inline-flex h-10 items-center gap-1 rounded-full bg-go px-3.5 text-sm font-semibold text-white disabled:opacity-40">
           {B.next} <ChevronRight className="size-4" />
         </button>
       </div>

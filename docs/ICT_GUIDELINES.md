@@ -90,6 +90,13 @@ Shuvo's own words are quoted in Bengali where the wording matters.
 - Each icon must fit its meaning. Shuvo rejects icons that don't (for example, the feed and "keep as bubble" icons
   had to be redrawn).
 
+### App-like pages (2026-12-26)
+- The course should feel like a phone app ("App টাইপের"). Colours and fonts stay the site's own.
+- Green (`bg-go`) means "go on": start, continue, next. Rows in a long list use the soft green button. Nothing else is solid green except ticks and rings.
+- Lists are one grouped card with hairlines (`AppList` / `AppRow` in `components/ict/app-list.tsx`), never a stack of separate cards.
+- A page with several parts uses `Segments` (tabs that stay under the header; `#id` in the address opens one). Lesson text itself is never hidden in tabs.
+- The course home opens with one card: progress and the next lesson. Chapters are rows that open the chapter page.
+
 ### Header
 - The course header has a lot of space; use it for useful features. It shows the progress ring, the course notes,
   the exams button (right of the notes) and, on wide screens, a "continue to the next lesson" link. No streak/XP chip (removed by Shuvo).
@@ -101,7 +108,7 @@ Shuvo's own words are quoted in Bengali where the wording matters.
 - Bottom-bar items have their name under the icon. The active item uses a soft muted background with rounded-2xl corners.
 - **Prev and next buttons:**
   - Text only, no icon (changed 2026-12-26).
-  - Same colour as each other, and not black: the muted background other buttons have when active, with dark text.
+  - Both green with white text (`bg-go text-white`; changed 2026-12-26).
   - Smaller than before, a little wider than tall, with the same rounded-2xl corners as the bottom bar (not fully round).
 
 ### Popups and panels

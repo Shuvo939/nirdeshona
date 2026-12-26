@@ -26,7 +26,7 @@ export default async function CodeHome({ params }: PageProps<"/[lang]/ict/code">
   const L = t.ict;
   return (
     <>
-      <PageHero title={L.playground} text={L.playgroundText} crumbs={[{ label: t.nav.home, href: href(lang, "/") }, { label: L.title, href: href(lang, "/ict") }, { label: L.playground }]} aside={<IconArt><Code2 className="size-[38%]" /></IconArt>} />
+      <PageHero compact className="max-sm:mt-0" title={L.playground} text={L.playgroundText} crumbs={[{ label: t.nav.home, href: href(lang, "/") }, { label: L.title, href: href(lang, "/ict") }, { label: L.playground }]} aside={<IconArt><Code2 className="size-[38%]" /></IconArt>} />
       <div className="mx-auto max-w-6xl px-4 pb-12 pt-2">
         <ToolGate tool="playground" locale={lang}>
           <ProjectsHome locale={lang} L={L} />
