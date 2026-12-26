@@ -134,10 +134,10 @@ export async function importPack(db: DB, pack: Pack, rows: Row[], userId: string
         chapterId = nodes.get(k) ?? null;
       }
       const from = r.board ?? pack.board;
-      const board = from && from.name !== "none" ? { name: boardSlug(from.name), year: from.year ?? null } : null;
-      const id = await insertRow(tx, r, { board: board?.name ?? null, year: board?.year ?? null, levelId: level.id, subjectId: subject.id, chapterId, language: pack.language, status, negative: pack.exam?.negative ?? 0, userId });
+      const boards = (from ?? []).filter((b) => b.name !== "none").map((b) => ({ name: boardSlug(b.name), year: b.year ?? null, exam: b.exam ?? null }));
+      const id = await insertRow(tx, r, { board: boards[0]?.name ?? null, year: boards[0]?.year ?? null, levelId: level.id, subjectId: subject.id, chapterId, language: pack.language, status, negative: pack.exam?.negative ?? 0, userId });
       ids.push(id);
-      if (board) past.push({ questionId: id, kind: "past_paper", authority: board.name, year: board.year, exam: from!.exam ?? null, verifiedAt: new Date(), verifiedBy: userId, createdBy: userId });
+      for (const b of boards) past.push({ questionId: id, kind: "past_paper", authority: b.name, year: b.year, exam: b.exam, verifiedAt: new Date(), verifiedBy: userId, createdBy: userId });
     }
     await tx.insert(s.questionSources).values(ids.map((questionId) => ({ questionId, kind: pack.source, note: packNote(pack.slug, pack.version), exam: pack.title.slice(0, 120), createdBy: userId })));
     if (past.length) await tx.insert(s.questionSources).values(past);
