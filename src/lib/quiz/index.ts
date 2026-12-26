@@ -4,6 +4,7 @@ import { eq, inArray } from "drizzle-orm";
 
 import { db } from "@/lib/db";
 import { answerKeys, exams, questionOptions, questions } from "@/lib/db/schema";
+import { marksOf } from "@/lib/exam/alike";
 import { getPaper } from "@/lib/exam/paper";
 import { gradeByRules } from "@/lib/grading/rules";
 
@@ -38,8 +39,9 @@ export async function quizPayload(examId: string): Promise<{ quiz: QuizPayload; 
     .filter((q) => stems[q.id] !== undefined && q.options.length >= 2);
   if (qs.length === 0) return null;
   const e = paper.exam;
+  const marks = marksOf(qs.map((q) => paper.sketches.get(q.id)));
   return {
-    quiz: { examId: e.id, slug: e.slug, title: e.title, locale: e.locale, drawCount: e.drawCount, shuffleOptions: e.shuffleOptions, questions: qs },
+    quiz: { examId: e.id, slug: e.slug, title: e.title, locale: e.locale, drawCount: e.drawCount, shuffleOptions: e.shuffleOptions, questions: qs.map((q, i) => ({ ...q, ...marks[i] })) },
     stems,
   };
 }

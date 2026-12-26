@@ -552,7 +552,13 @@ function useHeadDrag({ onTap, onDrop, onMoved }: { onTap: () => void; onDrop: ()
   useEffect(() => onMoved(!!pos), [pos, onMoved]);
   // Keep it on screen when the window is resized or the phone rotates.
   useEffect(() => {
-    const on = () => setPos((p) => (p ? clampHead(p) : p));
+    // Phones resize the window as the address bar slides: the bubble keeps its height above the bottom, so it stays still.
+    let h = window.innerHeight;
+    const on = () => {
+      const by = window.innerHeight - h;
+      h = window.innerHeight;
+      setPos((p) => (p ? clampHead({ x: p.x, y: p.y + by }) : p));
+    };
     window.addEventListener("resize", on);
     return () => window.removeEventListener("resize", on);
   }, []);
@@ -621,7 +627,7 @@ function SingleHead({ w, locale, L, onOpen, onClose, onMoved }: { w: Win; locale
   return (
     <>
       {drag && <DropZone over={overX} />}
-      <div className={cn("group fixed z-[47] flex items-center gap-2", !pos && CORNER, !drag && pos && "transition-[left,top] duration-200")} style={pos ? { left: pos.x, top: pos.y } : undefined}>
+      <div className={cn("group fixed z-[47] flex items-center gap-2", !pos && CORNER, !drag && pos && "transition-[left] duration-200")} style={pos ? { left: pos.x, bottom: window.innerHeight - pos.y - HEAD } : undefined}>
         {w.preview && !drag && (
           <button type="button" onClick={onOpen} className={cn("animate-pop-in absolute w-max max-w-[min(15rem,calc(100vw-6rem))] rounded-2xl border border-border bg-card px-3 py-2 text-left text-sm shadow-float", left ? "left-full ml-2 rounded-bl-md" : "right-full mr-2 rounded-br-md")}>
             <span className="block truncate text-xs font-semibold">{name}</span>
@@ -683,7 +689,7 @@ function GroupHead({ heads, locale, L, onOpen, onClose, onCloseAll, onSeeAll, on
     <>
       {drag && <DropZone over={overX} />}
       {open && <button type="button" aria-hidden tabIndex={-1} className="fixed inset-0 z-[46] cursor-default bg-foreground/10" onClick={() => setOpen(false)} />}
-      <div className={cn("fixed z-[47] flex gap-3", below ? "flex-col-reverse" : "flex-col", left ? "items-start" : "items-end", !pos && CORNER, !drag && pos && "transition-[left,top] duration-200")} style={pos ? { ...(left ? { left: pos.x } : { right: window.innerWidth - pos.x - HEAD }), ...(below ? { top: pos.y } : { bottom: window.innerHeight - pos.y - HEAD }) } : undefined}>
+      <div className={cn("fixed z-[47] flex gap-3", below ? "flex-col-reverse" : "flex-col", left ? "items-start" : "items-end", !pos && CORNER, !drag && pos && "transition-[left] duration-200")} style={pos ? { ...(left ? { left: pos.x } : { right: window.innerWidth - pos.x - HEAD }), ...(below ? { top: pos.y } : { bottom: window.innerHeight - pos.y - HEAD }) } : undefined}>
         {open && !drag && (
           <div role="dialog" aria-label={L.title} className={cn("animate-pop-in w-[min(19rem,calc(100vw-1.5rem))] overflow-hidden rounded-3xl bg-card shadow-float ring-1 ring-border", below ? (left ? "origin-top-left" : "origin-top-right") : left ? "origin-bottom-left" : "origin-bottom-right")}>
             <p className="flex items-center justify-between px-4 pb-1 pt-3 text-xs font-semibold uppercase tracking-wide text-muted-foreground">

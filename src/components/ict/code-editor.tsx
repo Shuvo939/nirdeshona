@@ -1,10 +1,18 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 
 import { cn } from "@/lib/utils";
 
 export type EditorLang = "c" | "python" | "html" | "css" | "javascript" | "sql";
+
+/** The site is in its dark theme (the class on <html>, kept in step when it is switched). */
+const siteDark = () => document.documentElement.classList.contains("dark");
+const onTheme = (cb: () => void) => {
+  const o = new MutationObserver(cb);
+  o.observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
+  return () => o.disconnect();
+};
 
 /**
  * CodeMirror 6, loaded only when an editor is on screen (it is not part of any page's first
@@ -24,7 +32,7 @@ export function CodeEditor({
   className,
   fontSize = 14,
   wrap = true,
-  dark = false,
+  dark: darkAlways = false,
   onCursor,
   keys = true,
 }: {
@@ -48,6 +56,7 @@ export function CodeEditor({
   /** The phone's symbol-key row. */
   keys?: boolean;
 }) {
+  const dark = useSyncExternalStore(onTheme, siteDark, () => false) || darkAlways;
   const host = useRef<HTMLDivElement>(null);
   const view = useRef<import("@codemirror/view").EditorView | null>(null);
   const change = useRef(onChange);
@@ -135,7 +144,7 @@ export function CodeEditor({
             cmds.indentWithTab,
           ]),
           langMod,
-          comp.of(make(fontSize, dark)),
+          comp.of(make(fontSize, dark || siteDark())),
           wrapComp.of(wrap ? EditorView.lineWrapping : []),
           EditorState.readOnly.of(!!readOnly),
           EditorView.contentAttributes.of({ "aria-label": label, spellcheck: "false", autocapitalize: "off", autocorrect: "off" }),

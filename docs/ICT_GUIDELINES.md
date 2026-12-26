@@ -69,6 +69,8 @@ Shuvo's own words are quoted in Bengali where the wording matters.
 - **Fill-in-the-blank is answered inline, inside the sentence**, the way gaps are filled in an English exam paper.
   There is no separate answer box. (Done for fill and number answers.)
 - All practice types must look and feel modern: polished, touch-friendly, with clear correct/wrong feedback.
+- No question comes twice in one set, on any exam of the site, and a reworded question counts as the same. Questions on one stimulus stay together.
+- Exam bar on phones: previous at the left, next at the right, "প্রশ্ন তালিকা" and "জমা দিন" between them. "জমা দিন" has the warning background.
 - Every lesson has at least 8 practice questions (extra ones for chapters 1-3 live in `content/practice/`).
 
 ## 6. Course player UI (mobile first)
@@ -114,11 +116,14 @@ Shuvo's own words are quoted in Bengali where the wording matters.
 
 ### Popups and panels
 - The course contents popup and the AI tutor panel are full width on phones.
-- The course contents popup has no navigation chips (course home, lab, playground, challenges, exams) inside it.
+- The course contents popup starts with two buttons: পড়ার হোম (`/ict`) and কোর্স হোম (`/courses/hsc-ict`). No other chips (lab, playground, exams) there.
 - The "More" sheet shows its items 4 per row. On lesson pages it includes the playground, lab and challenges,
   and nothing that already has its own button.
 
 ### AI tutor
+- Its name is **দিশা**, "নির্দেশনা AI টিউটর" (the site tutor too). The brand comes first; answers are always tidy (short parts, lists, tables where they help).
+- Chats are kept only on the learner's device: they survive a reload, there is a list, a new chat and delete (with a popup). The database stores only what the limits need.
+- A photo of a question can be sent. The learner's own bubble is soft green with readable text in both themes. The box shrinks back after sending.
 - The input box looks like Claude's chat composer:
   - No divider line above it.
   - A soft shadow so the box shape is visible.
@@ -132,6 +137,9 @@ Shuvo's own words are quoted in Bengali where the wording matters.
 - Placement and movement:
   - Bubbles start at the bottom right, a little above the bottom bar.
   - They can be dragged anywhere, but never onto the top header or the bottom bar.
+- A bubble stays where it was left: scrolling the page (and the phone's address bar) never moves it.
+- The first bubble made sits lowest, later ones above it. Bubbles dropped on each other become one group with a count; tapping it shows
+  them in a small popup and the group turns into a close icon, as in chat.
 - No × button on a bubble. To close one, drag it onto the close spot that appears at the bottom centre,
   just above the bottom bar, like chat heads.
 
@@ -143,7 +151,10 @@ Shuvo's own words are quoted in Bengali where the wording matters.
 - Q&A and notes are popups with two tabs: this lesson, whole course. The notes popup can create a note. Q&A has no bubble.
 - Announcements have their own popup, with a dot on the icon until they are read.
 - Making a bookmark, note or question asks nothing. Every deletion of one asks in a popup, each time. There is no "delete all bookmarks".
-- After bookmarking, the labels show in a card for a few seconds with a bar that runs down, then go.
+- After bookmarking, a small glass card (two short rows) shows the labels for a few seconds, then goes. Keep it light and low.
+- In the bookmark list each row has a vertical three-dot menu; a long press (or right click) starts selecting. No separate "select" button.
+- What a learner skipped is shown in one place (যা বাদ পড়েছে): lessons jumped over, practice and tests left in finished lessons, chapter checks not taken.
+  Every item opens the exact place. It never claims something was skipped when the course cannot know.
 - Search is always one tap away in the bottom bar (phones) or the header, not inside "more".
 - "More" has the feature tour; the course page has a tab that explains every feature. Keep both up to date.
 - The progress ring in the header has a thick border so it is noticed.

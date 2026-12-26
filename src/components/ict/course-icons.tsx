@@ -2,6 +2,7 @@
 export {
   Bookmark as BookmarkIcon,
   Layers as StudyIcon,
+  ListChecks as LeftIcon,
   Search as SearchIcon,
   SlidersHorizontal as SettingsIcon,
   Award as CertificateIcon,

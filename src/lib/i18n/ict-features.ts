@@ -28,7 +28,7 @@ const bn: Feature[] = [
   { id: "code", group: "hands", shot: true, title: "কোড প্লেগ্রাউন্ড", text: "C, Python, SQL আর HTML ব্রাউজারেই লেখো আর চালাও। কিছু ইনস্টল করতে হয় না।", how: "নিচের বারের “প্লেগ্রাউন্ড” খোলো। লগইন করলে প্রজেক্ট জমা থাকে।" },
   { id: "challenges", group: "hands", title: "কোডিং চ্যালেঞ্জ", text: "ছোট ছোট সমস্যা নিজে কোড লিখে সমাধান করো। কোড ঠিক হয়েছে কি না সঙ্গে সঙ্গে মিলিয়ে দেখায়।", how: "নিচের বারের “চ্যালেঞ্জ” খোলো।" },
 
-  { id: "tutor", group: "help", shot: true, title: "AI শিক্ষক", text: "না বুঝলে জিজ্ঞেস করো। সহজ করে বোঝায়, ইঙ্গিত দেয়, কোডের ভুল ধরে, ধাপে ধাপে দেখায়।", how: "পাঠের নিচের বারের “AI শিক্ষক”। চাইলে বাবল হিসেবেও রাখা যায়।" },
+  { id: "tutor", group: "help", shot: true, title: "দিশা AI", text: "নির্দেশনার AI টিউটর। না বুঝলে লেখো বা ছবি দাও। সহজ করে বোঝায়, ইঙ্গিত দেয়, কোডের ভুল ধরে, ধাপে ধাপে দেখায়।", how: "পাঠের নিচের বারের “দিশা AI”। আগের কথোপকথনও থাকে। চাইলে বাবল হিসেবেও রাখা যায়।" },
   { id: "qa", group: "help", shot: true, title: "প্রশ্নোত্তর", text: "এই পাঠ বা পুরো কোর্স নিয়ে প্রশ্ন করো, অন্যদের প্রশ্ন আর উত্তর পড়ো।", how: "নিচের বারের “প্রশ্নোত্তর”। পুরো কোর্সের প্রশ্ন দেখতে ওপরের ট্যাব বদলাও।" },
   { id: "notes", group: "help", shot: true, title: "নোট", text: "পাঠের বা পুরো কোর্সের জন্য নোট লেখো, রং দাও, পিন করো। শুধু তুমিই দেখতে পাও।", how: "ওপরের নোট চিহ্নে চাপ দাও।" },
   { id: "news", group: "help", title: "ঘোষণা", text: "নতুন পাঠ, পরীক্ষা বা সংশোধনের খবর। না পড়া থাকলে চিহ্নে লাল বিন্দু দেখাবে।", how: "আরও → ঘোষণা।" },
@@ -52,7 +52,7 @@ const enText: Record<FeatureId, [title: string, text: string, how: string]> = {
   labs: ["Virtual labs", "Build logic circuits, convert numbers, lay out networks, try IP addresses and databases.", "“Labs” in the bottom bar, or the buttons inside lessons."],
   code: ["Code playground", "Write and run C, Python, SQL and HTML in the browser, with nothing to install.", "“Playground” in the bottom bar. Sign in to keep projects."],
   challenges: ["Coding challenges", "Small problems to solve with your own code, checked at once.", "“Challenges” in the bottom bar."],
-  tutor: ["AI tutor", "Ask when you are stuck: it explains, hints, finds mistakes in code and shows the steps.", "“AI tutor” in a lesson's bottom bar. It can stay as a bubble."],
+  tutor: ["Disha AI", "Nirdeshona's AI tutor. Ask or send a photo when you are stuck: it explains, hints, finds mistakes in code and shows the steps.", "“Disha AI” in a lesson's bottom bar. It can stay as a bubble."],
   qa: ["Q&A", "Ask about this lesson or the whole course, and read what others asked.", "“Q&A” in the bottom bar; switch the tab to see the whole course."],
   notes: ["Notes", "Write notes on a lesson or the whole course, colour and pin them. Only you can see them.", "Tap the notes icon at the top."],
   news: ["Announcements", "News of new lessons, tests and corrections. A red dot means unread.", "More → Announcements."],

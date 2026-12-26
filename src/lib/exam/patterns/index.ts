@@ -7,6 +7,7 @@ import { chapters, examPatterns, examQuestions, exams, levels, questions, subjec
 import { slugify } from "@/lib/slug";
 import { subtreeIds } from "@/lib/syllabus";
 
+import { keepTogether, sketch } from "../alike";
 import { pickForSection, totals, type Difficulty } from "./rules";
 
 /*
@@ -34,7 +35,11 @@ export async function getPattern(id: string) {
 async function poolFor(sec: PatternSection) {
   const where = [eq(questions.status, "active"), isNull(questions.parentId), eq(questions.subjectId, sec.subjectId!), inArray(questions.evaluation, ["rule", "hybrid"])];
   if (sec.chapterId) where.push(inArray(questions.chapterId, await subtreeIds([sec.chapterId])));
-  return db.select({ id: questions.id, difficulty: questions.difficulty }).from(questions).where(and(...where));
+  const rows = await db
+    .select({ id: questions.id, difficulty: questions.difficulty, stem: questions.stem, answers: sql<string[] | null>`(select array_agg(o.text) from question_options o where o.question_id = "questions"."id" and o.is_correct)` })
+    .from(questions)
+    .where(and(...where));
+  return rows.map((r) => ({ id: r.id, difficulty: r.difficulty as Difficulty, s: sketch(r) }));
 }
 
 /** How many usable questions each section has now (the pattern page shows it before generating). */
@@ -76,7 +81,7 @@ export async function generateFromPattern(patternId: string, o: GenerateOptions,
   for (const [i, sec] of p.sections.entries()) {
     const pool = await poolFor(sec);
     const want = sec.count * factor;
-    const chosen = pickForSection(pool as { id: string; difficulty: Difficulty }[], want, sec.mix, taken);
+    const chosen = keepTogether(pickForSection(pool, want, sec.mix, taken, Math.random, (q) => q.s), (q) => q.s.group);
     chosen.forEach((q) => taken.add(q.id));
     picked.push(...chosen.map((q) => ({ id: q.id, section: i, marks: sec.marks })));
     // Random mode needs at least the section's own count; fixed needs all of it.
@@ -140,7 +145,7 @@ export async function generateChapterTests(o: { subjectId: string; count: number
       skipped.push({ chapter: n.nameBn, found: pool.length });
       continue;
     }
-    const chosen = pickForSection(pool as { id: string; difficulty: Difficulty }[], o.count, { easy: 30, medium: 50, hard: 20 }, new Set());
+    const chosen = keepTogether(pickForSection(pool, o.count, { easy: 30, medium: 50, hard: 20 }, new Set(), Math.random, (q) => q.s), (q) => q.s.group);
     const title = o.locale === "en" && n.nameEn ? `${n.nameEn} — model test` : `${n.nameBn} — মডেল টেস্ট`;
     const [exam] = await db
       .insert(exams)

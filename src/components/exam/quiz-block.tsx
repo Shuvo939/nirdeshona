@@ -4,7 +4,7 @@ import { InlineText } from "@/components/content/math";
 import { ArrowLeft, ArrowRight, Check, CheckCircle2, CircleHelp, ExternalLink, Loader2, RotateCcw, X, XCircle } from "@/components/icons";
 import { useState, type ReactNode } from "react";
 
-import { drawSome, type QuizPayload, type QuizQuestion, type QuizResult } from "@/lib/quiz/syntax";
+import { drawRound, drawSome, type QuizPayload, type QuizQuestion, type QuizResult } from "@/lib/quiz/syntax";
 import { cn } from "@/lib/utils";
 
 export type QuizLabels = {
@@ -63,7 +63,7 @@ export function QuizBlock({
   const linkProps = external ? { target: "_blank", rel: "noopener" } : {};
 
   function start() {
-    const qs = drawSome(quiz.questions, quiz.drawCount).map((q) => (quiz.shuffleOptions && q.type !== "true_false" ? { ...q, options: drawSome(q.options, null) } : q));
+    const qs = drawRound(quiz.questions, quiz.drawCount).map((q) => (quiz.shuffleOptions && q.type !== "true_false" ? { ...q, options: drawSome(q.options, null) } : q));
     setRound({ questions: qs });
     setIdx(0);
     setAnswers({});

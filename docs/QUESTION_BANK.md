@@ -3,6 +3,11 @@
 Status: plan (Dec 11, 2026). Each phase below is one PR (or a few), merged in order. Nothing in this plan
 deletes or rewrites existing questions, exams or attempts; every migration is additive.
 
+
+## No repeats in a set
+`lib/exam/alike.ts` compares questions by wording and answers, so the same question in other words counts as the same. Every way a set is made uses it
+(`draw.ts`, `custom.ts`, `patterns/`, quizzes); questions with one stimulus are kept next to each other.
+
 ## 1. Where we are (audit, Dec 11)
 
 | Area | Today |

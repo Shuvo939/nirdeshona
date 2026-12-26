@@ -51,6 +51,7 @@ const nextConfig: NextConfig = {
 export default nextConfig;
 
 // Lets `next dev` read Cloudflare bindings (R2, Queues, Hyperdrive) from wrangler.jsonc.
-if (process.env.NODE_ENV === "development") {
+// ND_NO_CF=1 leaves them out, as in CI, for a PC where the local Durable Objects do not start.
+if (process.env.NODE_ENV === "development" && !process.env.ND_NO_CF) {
   initOpenNextCloudflareForDev().catch(() => {});
 }

@@ -1,7 +1,7 @@
 "use client";
 
 import { BookmarkCheck, BookOpen, Check, ChevronDown, ChevronRight, CircleCheck, Lock, PlayCircle, Search } from "@/components/icons";
-import { QaIcon } from "@/components/ict/course-icons";
+import { HomeIcon, QaIcon } from "@/components/ict/course-icons";
 import { usePathname } from "next/navigation";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 
@@ -9,6 +9,7 @@ import { List as ContentsIcon } from "@/components/icons";
 import { useNewsDot } from "@/components/course/panel-store";
 import { NewsDot, PanelButton } from "@/components/course/panels";
 import { openTool, type ToolId } from "@/components/ict/course-tools";
+import { useLeft } from "@/components/ict/left";
 import { useCourseTalk } from "@/components/ict/talk";
 import { useIctMe } from "@/components/ict/me";
 import { useIctPrefs } from "@/components/ict/prefs";
@@ -17,10 +18,11 @@ import { ScrollToCurrent } from "@/components/ui/scroll-to-current";
 import { Overlay } from "@/components/ui/sheet";
 import { checkKey, CHECK_SLUG } from "@/lib/ict/chapter-check";
 import { formatNumber, type Locale } from "@/lib/i18n/config";
+import type { LessonPart } from "@/lib/ict/left";
 import type { IctLabels } from "@/lib/i18n/ict";
 import { cn } from "@/lib/utils";
 
-export type Outline = { n: number; slug: string; title: string; lessons: { slug: string; title: string; minutes: number; key: string }[] }[];
+export type Outline = { n: number; slug: string; title: string; lessons: { slug: string; title: string; minutes: number; key: string; parts: LessonPart[] }[] }[];
 type NavItem = { href: string; label: string; exact?: boolean };
 
 export const CONTENTS_EVENT = "nd:ict-contents";
@@ -78,7 +80,7 @@ function ChapterRow({ href, icon, label, on, onOpen }: { href: string; icon: Rea
 }
 
 /** Every chapter and lesson with done ticks and Pro locks, searchable; the current lesson is marked. */
-export function CourseContents({ outline, locale, labels: S, chapter: C, base, title }: { outline: Outline; locale: Locale; labels: IctLabels["shell"]; chapter: { page: string; check: string }; base: string; title: string }) {
+export function CourseContents({ outline, locale, labels: S, left: LT, chapter: C, base, title, homes }: { outline: Outline; locale: Locale; labels: IctLabels["shell"]; left: IctLabels["left"]; chapter: { page: string; check: string }; base: string; title: string; /** The two homes: where one studies, and the course's own page. */ homes: { study: string; course: string; courseHref: string } }) {
   const [open, setOpen] = useState(false);
   // Other parts of the player (the phone's bottom bar) open the contents with this event.
   useEffect(() => {
@@ -90,6 +92,8 @@ export function CourseContents({ outline, locale, labels: S, chapter: C, base, t
   const path = usePathname();
   const { me, lessonLocked } = useIctMe();
   const { marks } = useIctPrefs();
+  const skipped = useLeft();
+  const leftOf = useMemo(() => new Map(skipped.groups.flatMap((g) => g.items.map((x) => [x.key, x] as const))), [skipped]);
   const done = useMemo(() => new Set(Object.entries(me?.lessons ?? {}).filter(([, l]) => l.done).map(([k]) => k)), [me]);
   const current = outline.flatMap((c) => c.lessons.map((l) => ({ c, l }))).find(({ c, l }) => path.endsWith(`/ict/${c.slug}/${l.slug}`));
   // The chapter on screen: one of its lessons, its own page or its check.
@@ -111,6 +115,16 @@ export function CourseContents({ outline, locale, labels: S, chapter: C, base, t
             <Search className="size-4 text-muted-foreground" />
             <input value={q} onChange={(e) => setQ(e.target.value)} placeholder={S.searchLessons} className="h-10 min-w-0 flex-1 bg-transparent text-sm outline-none" />
           </label>
+            <div className="grid grid-cols-2 gap-2 border-b border-border px-4 pb-3">
+                {[
+                  { to: base, label: homes.study, Icon: BookOpen },
+                  { to: homes.courseHref, label: homes.course, Icon: HomeIcon },
+                ].map(({ to, label, Icon }) => (
+                  <Link key={to} href={to} onClick={() => setOpen(false)} aria-current={path === to ? "page" : undefined} className={cn("flex h-11 min-w-0 items-center justify-center gap-2 rounded-2xl px-2 text-sm font-semibold transition active:scale-[0.98]", path === to ? "bg-foreground text-background" : "bg-muted hover:bg-muted/70")}>
+                    <Icon className="size-5 shrink-0" /> <span className="truncate">{label}</span>
+                  </Link>
+                ))}
+              </div>
           <div className="nd-scroll-thin min-h-0 flex-1 overflow-y-auto pb-6">
             {/* Opens at the lesson the learner is on (e.g. chapter 3, lesson 8), not at the top. */}
             <ScrollToCurrent />
@@ -155,7 +169,9 @@ export function CourseContents({ outline, locale, labels: S, chapter: C, base, t
                               </span>
                               <span className="min-w-0 flex-1">
                                 <span className={cn("block leading-snug", on && "font-semibold")}>{l.title}</span>
-                                <span className="text-xs text-muted-foreground">{S.minutesN.replace("{n}", formatNumber(l.minutes, locale))}</span>
+                                <span className="text-xs text-muted-foreground">{S.minutesN.replace("{n}", formatNumber(l.minutes, locale))}
+                                  {leftOf.has(l.key) && <span className="font-semibold text-warning">, {leftOf.get(l.key)!.jumped ? LT.jumped : LT.leftN.replace("{n}", formatNumber(leftOf.get(l.key)!.parts.length, locale))}</span>}
+                                </span>
                               </span>
                               {marks[l.key] && <BookmarkCheck className="mt-0.5 size-4 shrink-0" />}
                             </Link>
@@ -252,10 +268,11 @@ export const MORE_EVENT = "nd:ict-more";
 export type MoreItem = { href?: string; event?: "contents" | "tutor" | "notes" | "qa" | "news" | ToolId; label: string; icon: ReactNode; need?: "serial"; exact?: boolean; /** Left out on chapter and lesson pages, whose own bar already has it. */ notOnLesson?: boolean; /** Only on chapter and lesson pages, which have no course tab bar. */ onlyOnLesson?: boolean };
 
 /** Every tool of the course in one sheet (phones' "more", the header's tools button). */
-export function CourseMore({ items, title, close, base }: { items: MoreItem[]; title: string; close: string; base: string }) {
+export function CourseMore({ items, title, close, base, locale }: { locale: Locale; items: MoreItem[]; title: string; close: string; base: string }) {
   const [open, setOpen] = useState(false);
   const { me, course } = useIctMe();
   const talk = useCourseTalk();
+  const skipped = useLeft();
   const newsDot = useNewsDot(course?.id, course?.newsAt);
   useEffect(() => {
     const on = () => setOpen(true);
@@ -283,6 +300,7 @@ export function CourseMore({ items, title, close, base }: { items: MoreItem[]; t
                 <span className={cn("relative grid size-11 place-items-center rounded-2xl transition", on ? "bg-foreground text-background" : "bg-muted")}>
                   {i.icon}
                   {i.event === "news" && newsDot && <NewsDot />}
+                  {i.event === "left" && skipped.count.all > 0 && <span className="absolute -right-1.5 -top-1.5 grid h-5 min-w-5 place-items-center rounded-full bg-warning px-1 text-[11px] font-bold tabular-nums text-background">{formatNumber(Math.min(99, skipped.count.all), locale)}</span>}
                 </span>
                 <span className={cn("text-center text-xs leading-tight", on ? "font-bold text-foreground" : "font-semibold")}>{i.label}</span>
               </>
@@ -303,7 +321,7 @@ export function CourseMore({ items, title, close, base }: { items: MoreItem[]; t
                       if (i.event === "contents") window.dispatchEvent(new Event(CONTENTS_EVENT));
                       if (i.event === "tutor") window.dispatchEvent(new CustomEvent("nd:ict-tutor", { detail: {} }));
                       if (i.event === "notes" || i.event === "qa" || i.event === "news") talk.open(i.event);
-                      if (i.event === "search" || i.event === "marks" || i.event === "study" || i.event === "settings" || i.event === "tour") openTool(i.event);
+                      if (i.event === "search" || i.event === "marks" || i.event === "study" || i.event === "settings" || i.event === "tour" || i.event === "left") openTool(i.event);
                     }}
                   >
                     {body}

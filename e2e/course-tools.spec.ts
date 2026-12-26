@@ -40,9 +40,17 @@ test("a bookmark's card goes by itself; removing always asks, one or several", a
   await expect(page.getByRole("dialog").getByText("খোঁজো", { exact: true })).toHaveCount(0);
   await page.getByRole("dialog").getByRole("button", { name: "বুকমার্ক" }).click();
   const box = page.getByRole("dialog", { name: "বুকমার্ক" });
-  await box.getByRole("button", { name: "বাছাই করো" }).click();
-  await expect(box.getByRole("button", { name: "মুছো" })).toHaveCount(0);
-  await box.getByRole("checkbox").nth(0).click();
+  // Each row has its own menu; there is no "select" button, a long press starts selecting.
+  await box.getByRole("button", { name: /^আরও কাজ/ }).first().click();
+  await page.getByRole("dialog", { name: "আরও কাজ" }).getByRole("button", { name: "আবার পড়ব" }).click();
+  await expect(box.getByRole("listitem").first()).toContainText("আবার পড়ব");
+  await expect(box.getByRole("checkbox")).toHaveCount(0);
+  const row = (await box.getByRole("listitem").first().boundingBox())!;
+  await page.mouse.move(row.x + 60, row.y + 20);
+  await page.mouse.down();
+  await expect(box.getByRole("checkbox").nth(0)).toHaveAttribute("aria-checked", "true");
+  await page.mouse.up();
+  await expect(box.getByRole("checkbox").nth(0)).toHaveAttribute("aria-checked", "true");
   await box.getByRole("checkbox").nth(1).click();
   await shot(page, "marks-select-360");
   await box.getByRole("button", { name: "মুছো" }).click();
@@ -50,6 +58,26 @@ test("a bookmark's card goes by itself; removing always asks, one or several", a
   await shot(page, "marks-confirm-360");
   await page.getByRole("button", { name: "মুছে দাও" }).click();
   await expect(box.getByText("এখনো কোনো পাঠ বুকমার্ক করোনি।", { exact: false })).toBeVisible();
+});
+
+test("what was skipped is listed, and a tap opens the exact place", async ({ page }) => {
+  test.setTimeout(90_000);
+  await page.goto("/bn/ict/web-design-html/html-lists");
+  // Finished without its test; the lessons before it in the chapter were jumped over.
+  expect(await page.evaluate(async () => (await fetch("/api/ict/progress", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ lesson: "ch4/html-lists", done: true }) })).status)).toBe(200);
+  await page.goto("/bn/ict");
+  await page.locator("main").getByRole("button", { name: /যা বাদ পড়েছে/ }).click();
+  const box = page.getByRole("dialog", { name: "যা বাদ পড়েছে" });
+  await expect(box.getByRole("link", { name: "পাঠটি পড়ো" }).first()).toBeVisible();
+  await shot(page, "left-360");
+  await box.locator('a[href$="/html-lists#do-written"]').click();
+  await page.waitForURL(/html-lists#do-written/);
+  const written = page.locator('[data-b="written"]');
+  await expect(written).toBeInViewport();
+  const sent = page.waitForRequest((r) => (r.postData() ?? "").includes('"part":"written"'));
+  await written.locator("summary").first().click();
+  await sent;
+  await expect(page.getByText(/এই পাঠে .+ কাজ বাকি/)).toBeVisible();
 });
 
 test("search is in the bottom bar; the tour shows every feature and opens one", async ({ page }) => {

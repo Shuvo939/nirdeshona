@@ -1,9 +1,12 @@
 "use client";
 
-import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from "react";
+import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 
 import { useAccount } from "@/components/account/account-provider";
+import type { LessonPart } from "@/lib/ict/left";
 import type { IctSummary } from "@/lib/ict/progress";
+
+import type { Outline } from "./course-shell-client";
 
 /** The course's access settings, the same for everyone (publicCourse in lib/ict/course). */
 export type IctAccess = { id: string; slug: string; access: "free" | "pro" | "mixed"; proTools: string[]; proLessons: string[]; previewLessons: string[]; priceBdt: number | null; compareBdt: number | null; popup: boolean; newsAt: string | null };
@@ -16,6 +19,10 @@ type Ctx = {
   refresh: () => Promise<void>;
   record: (lesson: string, body: { done?: boolean; score?: number; total?: number; answers?: unknown[] }) => Promise<boolean>;
   recordFull: (lesson: string, body: { done?: boolean; score?: number; total?: number; answers?: unknown[] }) => Promise<RecordResult>;
+  /** The course's chapters and lessons (titles, keys, what each lesson has to do). */
+  outline: Outline;
+  /** A part of a lesson was tried (sent once; guests are left out). */
+  did: (lesson: string, part: LessonPart) => void;
   /** Is this lesson ("ch3/conversion") locked for the learner? */
   lessonLocked: (key: string) => boolean;
   /** Is this tool ("labs", "challenges", "playground", "tests", "tutor") locked for the learner? */
@@ -29,6 +36,8 @@ const IctContext = createContext<Ctx>({
   refresh: async () => {},
   record: async () => false,
   recordFull: async () => ({ ok: false }),
+  outline: [],
+  did: () => {},
   lessonLocked: () => false,
   toolLocked: () => false,
 });
@@ -37,7 +46,7 @@ const IctContext = createContext<Ctx>({
  * The student's HSC ICT progress for the course pages, fetched once per visit from /api/ict/me
  * (the pages themselves are the same static HTML for everyone).
  */
-export function IctMeProvider({ children }: { children: ReactNode }) {
+export function IctMeProvider({ outline, children }: { outline: Outline; children: ReactNode }) {
   const { status, user } = useAccount();
   const [me, setMe] = useState<Me>(null);
   const [course, setCourse] = useState<IctAccess | null>(null);
@@ -66,10 +75,30 @@ export function IctMeProvider({ children }: { children: ReactNode }) {
     [user, refresh],
   );
   const record = useCallback(async (lesson: string, body: { done?: boolean; score?: number; total?: number; answers?: unknown[] }) => (await recordFull(lesson, body)).ok, [recordFull]);
+  const now = useRef(me);
+  // Tried before the progress had loaded: sent once it has.
+  const early = useRef<[string, LessonPart][]>([]);
+  const did = useCallback(
+    (lesson: string, part: LessonPart) => {
+      const m = now.current;
+      if (!m) return void early.current.push([lesson, part]);
+      if (m.lessons[lesson]?.parts?.includes(part) || !outline.some((c) => c.lessons.some((l) => l.key === lesson && l.parts.includes(part)))) return;
+      const was = m.lessons[lesson] ?? { done: false, best: 0, last: 0, total: 0, tries: 0, answers: null, history: [], parts: null };
+      const next = { ...m, lessons: { ...m.lessons, [lesson]: { ...was, parts: [...(was.parts ?? []), part] } } };
+      now.current = next;
+      setMe(next);
+      void fetch("/api/ict/progress", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ lesson, part }), keepalive: true }).catch(() => {});
+    },
+    [outline],
+  );
+  useEffect(() => {
+    now.current = me;
+    if (me) for (const [l, p] of early.current.splice(0)) queueMicrotask(() => did(l, p));
+  }, [me, did]);
   const pro = me?.tier === "pro";
   const lessonLocked = useCallback((key: string) => !!course && !pro && course.proLessons.includes(key), [course, pro]);
   const toolLocked = useCallback((tool: string) => !!course && !pro && course.proTools.includes(tool), [course, pro]);
-  return <IctContext.Provider value={{ me, course, loading, refresh, record, recordFull, lessonLocked, toolLocked }}>{children}</IctContext.Provider>;
+  return <IctContext.Provider value={{ me, course, loading, refresh, record, recordFull, outline, did, lessonLocked, toolLocked }}>{children}</IctContext.Provider>;
 }
 
 export const useIctMe = () => useContext(IctContext);

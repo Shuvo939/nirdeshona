@@ -10,6 +10,7 @@ import type { BoardQ } from "@/lib/ict/types";
 import { mathMd } from "@/lib/ict/tex";
 
 import { useAutoNext } from "./blocks-client";
+import { useIctMe } from "./me";
 import { QuestionCard } from "./question";
 
 const Rich = dynamic(() => import("@/components/content/markdown").then((m) => m.Markdown), { ssr: false });
@@ -23,6 +24,7 @@ export function BoardDeck({ lesson, count, Q }: { lesson: string; count: number;
   const [items, setItems] = useState<BoardQ[] | null>(null);
   const [at, setAt] = useState(0);
   const [answers, setAnswers] = useState<Record<number, { a: Answer; right: boolean }>>({});
+  const { did } = useIctMe();
   const goOn = useAutoNext(count, setAt);
   useEffect(() => {
     const el = box.current;
@@ -72,6 +74,7 @@ export function BoardDeck({ lesson, count, Q }: { lesson: string; count: number;
             compact
             initial={answers[at]?.a}
             onResult={(right, a) => {
+              did(lesson, "board");
               setAnswers((x) => ({ ...x, [at]: { a, right } }));
               goOn(right, at);
             }}

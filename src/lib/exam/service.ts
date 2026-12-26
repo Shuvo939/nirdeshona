@@ -117,7 +117,7 @@ export async function startAttempt(examId: string, userId: Owner) {
   // Stimulus questions (creative/comprehension) are replaced by their parts, kept in order.
   // Random mode draws a fresh set from the paper for every attempt.
   // Pattern-made random exams draw each section's share.
-  const blocks = drawBySections(paper.top, exam.mode === "practice" ? exam.drawPlan : null, exam.drawCount, exam.shuffleQuestions).map((q) => {
+  const blocks = drawBySections(paper.top, exam.mode === "practice" ? exam.drawPlan : null, exam.drawCount, exam.shuffleQuestions, Math.random, (q) => paper.sketches.get(q.id)).map((q) => {
     const parts = paper.children.filter((c) => c.parentId === q.id);
     return parts.length > 0 ? parts.map((p) => ({ id: p.id, marks: p.marks })) : [{ id: q.id, marks: q.override ?? q.marks }];
   });

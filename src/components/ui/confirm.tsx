@@ -118,7 +118,7 @@ export function useSelection() {
     });
   const setAll = (all: string[]) => setIds((s) => (all.every((id) => s.has(id)) ? new Set() : new Set(all)));
   const stop = () => (setOn(false), setIds(new Set()));
-  return { on, start: () => setOn(true), stop, ids, has: (id: string) => ids.has(id), toggle, setAll, clear: () => setIds(new Set()) };
+  return { on, start: () => setOn(true), /** Starts with one row already ticked (a long press on it). */ startWith: (id: string) => (setOn(true), setIds(new Set([id]))), stop, ids, has: (id: string) => ids.has(id), toggle, setAll, clear: () => setIds(new Set()) };
 }
 
 /** A round checkbox for one row in select mode. */

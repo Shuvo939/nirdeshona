@@ -3,12 +3,13 @@ import "server-only";
 import { asc, eq, inArray, or } from "drizzle-orm";
 
 import { db } from "@/lib/db";
+import { sketch, type Sketch } from "./alike";
 import { examQuestions, exams, questionOptions, questions, type QuestionDisplay } from "@/lib/db/schema";
 
 /*
  * The question paper of one exam, kept in memory for a minute per Worker isolate.
  * When thousands of students start or reload the same live exam, each isolate reads the paper
- * from Postgres once instead of once per student. It holds no correct answers (no isCorrect,
+ * from Postgres once instead of once per student. It is server memory only; the options carry no correctness (no isCorrect,
  * no answer keys, no rubrics) — those are read only when an attempt is graded.
  * Questions in an exam that has attempts are locked (see actions/exams.ts), so a short cache is safe.
  */
@@ -34,6 +35,8 @@ export type Paper = {
   exam: typeof exams.$inferSelect;
   /** Top-level questions in exam order, with the exam's marks override. */
   top: { id: string; marks: number; override: number | null; type: PaperQuestion["type"]; section: number | null }[];
+  /** What each top-level question says, for drawing sets without repeats (server only). */
+  sketches: Map<string, Sketch>;
   /** Parts of stimulus questions, in order. */
   children: { id: string; parentId: string; marks: number }[];
   questions: Map<string, PaperQuestion>;
@@ -90,12 +93,16 @@ async function loadPaper(examId: string): Promise<Paper | null> {
   const ids = rows.map((r) => r.id);
   const opts = ids.length
     ? await db
-        .select({ id: questionOptions.id, questionId: questionOptions.questionId, text: questionOptions.text, matchKey: questionOptions.matchKey })
+        .select({ id: questionOptions.id, questionId: questionOptions.questionId, text: questionOptions.text, matchKey: questionOptions.matchKey, right: questionOptions.isCorrect })
         .from(questionOptions)
         .where(inArray(questionOptions.questionId, ids))
         .orderBy(asc(questionOptions.sort))
     : [];
 
+  // The right answers are used for the comparison here and not kept in the options below.
+  const rightOf = new Map<string, string[]>();
+  for (const o of opts) if (o.right) rightOf.set(o.questionId, [...(rightOf.get(o.questionId) ?? []), o.text]);
+  const topSet = new Set(topIds);
   const options = new Map<string, { id: string; text: string; matchKey: string | null }[]>();
   for (const o of opts) {
     const list = options.get(o.questionId) ?? [];
@@ -105,6 +112,7 @@ async function loadPaper(examId: string): Promise<Paper | null> {
   return {
     exam,
     top: top.map((t) => ({ id: t.id, marks: Number(t.marks), override: t.override == null ? null : Number(t.override), type: t.type, section: t.section })),
+    sketches: new Map(rows.filter((r) => topSet.has(r.id)).map((r) => [r.id, sketch({ stem: r.stem, answers: rightOf.get(r.id) })])),
     children: rows.filter((r) => r.parentId && topIds.includes(r.parentId)).map((r) => ({ id: r.id, parentId: r.parentId!, marks: Number(r.marks) })),
     questions: new Map(rows.map((r) => [r.id, { ...r, marks: Number(r.marks), negativeMarks: Number(r.negativeMarks) }])),
     options,

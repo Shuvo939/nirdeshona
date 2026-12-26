@@ -3,7 +3,7 @@
 import dynamic from "next/dynamic";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 
-import { Bookmark, BookmarkCheck, CalendarClock, Eye, X, Zap } from "@/components/icons";
+import { Bookmark, BookmarkCheck, CalendarClock, Eye, Trash2, X, Zap } from "@/components/icons";
 import { useConfirm } from "@/components/ui/confirm";
 import { cn } from "@/lib/utils";
 import type { Locale } from "@/lib/i18n/config";
@@ -17,7 +17,7 @@ import type { Outline } from "./course-shell-client";
 import { useIctMe } from "./me";
 import { useIctPrefs } from "./prefs";
 
-export type ToolId = "search" | "marks" | "study" | "settings" | "tour";
+export type ToolId = "search" | "marks" | "study" | "settings" | "tour" | "left";
 export const TOOL_EVENT = "nd:ict-tool";
 export const openTool = (id: ToolId) => window.dispatchEvent(new CustomEvent(TOOL_EVENT, { detail: id }));
 
@@ -25,10 +25,11 @@ const SearchSheet = dynamic(() => import("./tools/search-sheet"), { ssr: false }
 const MarksSheet = dynamic(() => import("./tools/marks-sheet"), { ssr: false });
 const StudySheet = dynamic(() => import("./tools/study-sheet"), { ssr: false });
 const TourSheet = dynamic(() => import("./tools/tour-sheet"), { ssr: false });
+const LeftSheet = dynamic(() => import("./tools/left-sheet"), { ssr: false });
 const SettingsSheet = dynamic(() => import("./tools/settings-sheet"), { ssr: false });
 
 /** The course's own popups (search, bookmarks, revision sheet, settings), opened from anywhere with openTool(). Each loads when first opened. */
-export function CourseTools({ locale, T, close, outline, theme, sizes }: { locale: Locale; T: IctLabels["tools"]; close: string; outline: Outline; theme: ThemeLabels; sizes: ReadingSizeLabels }) {
+export function CourseTools({ locale, T, left, close, outline, theme, sizes }: { locale: Locale; T: IctLabels["tools"]; left: IctLabels["left"]; close: string; outline: Outline; theme: ThemeLabels; sizes: ReadingSizeLabels }) {
   const [open, setOpen] = useState<ToolId | null>(null);
   useEffect(() => {
     const on = (e: Event) => setOpen((e as CustomEvent<ToolId>).detail);
@@ -49,6 +50,7 @@ export function CourseTools({ locale, T, close, outline, theme, sizes }: { local
   const p = { locale, T, close, onClose: () => setOpen(null) };
   if (open === "search") return <SearchSheet {...p} />;
   if (open === "marks") return <MarksSheet {...p} outline={outline} />;
+  if (open === "left") return <LeftSheet {...p} T={left} />;
   if (open === "tour") return <TourSheet {...p} />;
   if (open === "study") return <StudySheet {...p} />;
   if (open === "settings") return <SettingsSheet {...p} theme={theme} sizes={sizes} />;
@@ -117,18 +119,35 @@ export function BookmarkButton({ lesson, T, locale }: { lesson: string; T: IctLa
           aria-label={T.marks}
           onPointerEnter={(e) => e.pointerType === "mouse" && (hold.current = true)}
           onPointerLeave={() => (hold.current = false)}
-          className="absolute inset-x-0 top-full z-30 mt-2 overflow-hidden rounded-3xl border border-border bg-card p-4 text-foreground shadow-float sm:left-auto sm:w-96"
+          className="absolute right-0 top-full z-30 mt-1.5 w-72 max-w-full overflow-hidden rounded-2xl border border-foreground/10 bg-card/70 p-2 text-foreground shadow-float backdrop-blur-xl backdrop-saturate-150"
         >
-          <div className="flex items-start gap-2">
-            <p className="min-w-0 flex-1" aria-live="polite">
-              <span className="block font-bold">{T.markedAs}</span>
-              <span className="mt-0.5 block text-sm text-muted-foreground">{T.pickTag}</span>
-            </p>
-            <button type="button" onClick={() => setLeft(0)} aria-label={T.closeCard} className="-mr-1.5 -mt-1.5 grid size-9 shrink-0 place-items-center rounded-full text-muted-foreground hover:bg-muted">
+          <div className="flex items-center gap-1 pl-1.5">
+            <p className="min-w-0 flex-1 truncate text-xs font-semibold" aria-live="polite">{T.markedAs}</p>
+            <button type="button" onClick={() => openTool("marks")} className="h-7 shrink-0 rounded-full px-2 text-xs font-semibold text-muted-foreground hover:text-foreground">
+              {T.allMarks}
+            </button>
+            <button
+              type="button"
+              aria-label={T.unmark}
+              title={T.unmark}
+              onClick={async () => {
+                hold.current = true;
+                const ok = await confirm({ title: T.removeMarks.replace("{n}", formatNumber(1, locale)), text: T.removeMarksText, mode: "forever", confirmLabel: T.removeYes });
+                hold.current = false;
+                if (ok) {
+                  mark(lesson, null);
+                  setLeft(0);
+                }
+              }}
+              className="grid size-7 shrink-0 place-items-center rounded-full text-danger hover:bg-danger-soft"
+            >
+              <Trash2 className="size-4" />
+            </button>
+            <button type="button" onClick={() => setLeft(0)} aria-label={T.closeCard} className="grid size-7 shrink-0 place-items-center rounded-full text-muted-foreground hover:bg-foreground/10">
               <X className="size-4" />
             </button>
           </div>
-          <div className="mt-3 grid grid-cols-3 gap-1.5">
+          <div className="mt-1 grid grid-cols-3 gap-1" role="group" aria-label={T.pickTag}>
             {MARK_TAGS.map((t) => (
               <button
                 key={t}
@@ -140,34 +159,14 @@ export function BookmarkButton({ lesson, T, locale }: { lesson: string; T: IctLa
                   hold.current = false;
                   setLeft(1400);
                 }}
-                className={cn("h-10 truncate rounded-xl px-1 text-sm font-semibold transition active:scale-95", m.tag === t ? "bg-foreground text-background" : "bg-muted hover:bg-muted/70")}
+                className={cn("h-8 truncate rounded-xl px-1 text-xs font-semibold transition active:scale-95", m.tag === t ? "bg-foreground text-background" : "bg-foreground/[0.07] hover:bg-foreground/10")}
               >
                 {T.tags[t]}
               </button>
             ))}
           </div>
-          <div className="mt-2 flex items-center justify-between text-sm font-semibold">
-            <button type="button" onClick={() => openTool("marks")} className="min-h-10 underline underline-offset-4">
-              {T.allMarks}
-            </button>
-            <button
-              type="button"
-              onClick={async () => {
-                hold.current = true;
-                const ok = await confirm({ title: T.removeMarks.replace("{n}", formatNumber(1, locale)), text: T.removeMarksText, mode: "forever", confirmLabel: T.removeYes });
-                hold.current = false;
-                if (ok) {
-                  mark(lesson, null);
-                  setLeft(0);
-                }
-              }}
-              className="min-h-10 text-danger"
-            >
-              {T.unmark}
-            </button>
-          </div>
           {/* The time left. */}
-          <span className="absolute inset-x-0 bottom-0 h-1 bg-muted" aria-hidden>
+          <span className="absolute inset-x-0 bottom-0 h-0.5" aria-hidden>
             <span className="block h-full bg-go transition-[width] duration-100 ease-linear" style={{ width: `${(left / CARD_MS) * 100}%` }} />
           </span>
         </div>
