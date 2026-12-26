@@ -11,7 +11,7 @@ import { accountKey } from "@/lib/account-storage";
 import { useLiveEvent } from "@/components/live/live-provider";
 import Link from "@/components/ui/link";
 import { DishaFace } from "@/components/help/disha-face";
-import type { DishaAsk } from "@/components/help/open-sathi";
+import { openSathi, takeWaiting, type DishaAsk } from "@/components/help/open-sathi";
 import { UserAvatar } from "@/components/ui/user-avatar";
 import { formatNumber, type Locale } from "@/lib/i18n/config";
 import type { Dict } from "@/lib/i18n/dict";
@@ -271,7 +271,8 @@ export function ChatDock({ locale, L, agent, children }: { locale: Locale; L: L;
   const openChat = (id: string, fromHead = false) => {
     if (onPage) return router.push(`/${locale}/messages/${id === SATHI ? "disha" : id}`);
     if (!local(id) && (!threads[id] || fromHead)) void loadThread(id);
-    if (wide) {
+    // Asked directly: right after loading, `wide` may not be set yet.
+    if (window.matchMedia(WIDE).matches) {
       setListOpen(false);
       setWins((w) => {
         const known = w.find((x) => x.id === id);
@@ -326,6 +327,7 @@ export function ChatDock({ locale, L, agent, children }: { locale: Locale; L: L;
   useEffect(() => {
     const on = (e: Event) => {
       if (!sathiHere) return;
+      e.preventDefault();
       const a = (e as CustomEvent<DishaAsk>).detail;
       if (a && Object.values(a).some(Boolean)) setAsk({ ...a, n: ++askN.current });
       try {
@@ -336,6 +338,8 @@ export function ChatDock({ locale, L, agent, children }: { locale: Locale; L: L;
       openRef.current(SATHI, !listRef.current);
     };
     window.addEventListener("nd:sathi", on);
+    const early = sathiHere ? takeWaiting() : null;
+    if (early) openSathi(early);
     return () => window.removeEventListener("nd:sathi", on);
   }, [sathiHere, onPage, router, locale, agent.name]);
 

@@ -35,9 +35,8 @@ export function SathiFromQuery() {
     if (v === null) return;
     u.searchParams.delete("sathi");
     window.history.replaceState(window.history.state, "", u.pathname + (u.search || "") + u.hash);
-    // After the docks have mounted their listeners.
-    const t = setTimeout(() => openSathi(v && v !== "1" ? v : undefined), 300);
-    return () => clearTimeout(t);
+    // Not cleared on unmount: the address is already tidy, so a second run would find nothing.
+    setTimeout(() => openSathi(v && v !== "1" ? v : undefined), 0);
   }, []);
   return null;
 }
