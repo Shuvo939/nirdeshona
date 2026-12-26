@@ -47,7 +47,7 @@ export function TraceLab({ L, preset: p0 = "sum-loop", code: c0 }: { L: IctLabel
     const r = await traceC(code, input);
     setBusy(false);
     if (!r.ok || !r.steps?.length) return setError({ src, text: r.timedOut ? "অনেক সময় লাগছে। লুপ ছোট করে চেষ্টা করো।" : (r.error ?? "চালানো গেল না") });
-    setRun((x) => ({ src, at: (x?.at ?? 0) + 1, steps: r.steps!, finished: !!r.finished }));
+    setRun((x) => ({ src, at: (x?.at ?? 0) + 1, steps: r.steps!.map((s) => ({ ...s, vars: s.vars.map((v) => ({ ...v, value: v.value.replace(/\bNaN\b/g, "?") })) })), finished: !!r.finished }));
     setEditing(false);
   };
 
@@ -130,7 +130,7 @@ export function TraceLab({ L, preset: p0 = "sum-loop", code: c0 }: { L: IctLabel
             </div>
           </div>
           <p className="text-xs text-muted-foreground">
-            লাইন নম্বরে ট্যাপ করলে লাল বিন্দু বসে, চালালে সেখানে থামবে।
+            লাইন নম্বরে ট্যাপ করলে লাল বিন্দু বসে, চালালে সেখানে থামবে। ? মানে চলকটিতে এখনো কোনো মান রাখা হয়নি।
             {p.i === steps.length - 1 && ` ${run!.finished ? T.finished : T.cut}।`}
           </p>
           {table.length > 0 && (
