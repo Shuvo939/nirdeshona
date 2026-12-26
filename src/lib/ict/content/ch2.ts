@@ -4,7 +4,8 @@ import { coaxial, media, opticalFiber, radioMicrowave, twistedPair } from "./ch2
 import { bluetooth, wifi, wimax, wireless } from "./ch2/c-wireless";
 import { cloudConcept, cloudServices, networkArea, networkConcept, networkDevices, routerGateway, topology } from "./ch2/d-network";
 import { boardCq2 } from "./bank/board-cq/ch2";
-import { cq2, short2 } from "./bank/ch2";
+import { short2 } from "./bank/ch2";
+import { cq2 } from "./bank/cq/ch2";
 import { mobileSystem, networkKinds } from "./ch2-lessons";
 
 export const ch2: Chapter = {

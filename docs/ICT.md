@@ -79,6 +79,9 @@ Migration `0080` (additive):
 - Creative questions: real board papers are written once in `content/ict/board-cq/<board>-<year>.txt` (stem, four parts, model answer
   each); `npx tsx scripts/content/ict-cq.ts` makes the site packs (`content/packs/hsc/ict/cq-*.json`) and the course banks
   (`src/lib/ict/content/bank/board-cq/`). `cq-source.test.ts` fails when they are out of step. Raise the pack in `VERSIONS` after a change that is live.
+- Our own creative questions use the same text format in `content/ict/cq/`: `ch<n>.txt` (chapter bank + site pack `cq-chapter-<n>.json`) and
+  `model-01.txt` (`creative-01.json`). The course bank is `src/lib/ict/content/bank/cq/`. Never edit the generated files. Write a block formula
+  with each `$$` alone on its line (a test checks it) and keep it narrow enough for a 360 px phone: rules used go in a line below, not beside.
 - Answer style (ক–ঘ): ক one exact definition; খ the point first, then why; গ names the thing in the stem, then definition, steps or
   full working, and ties back to the stem; ঘ states the position, analyses in numbered points / a table / checked working, and ends with "সুতরাং …".
 - Tests run inside the course: `/ict/tests/<attemptId>` (runner and result); nothing sends the learner to `/exams`.

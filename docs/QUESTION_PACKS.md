@@ -110,6 +110,8 @@ Limits: 300 questions per pack, 2 MB per file in the admin panel.
 - `hsc/ict/board-<board>-<year>.json` — real HSC/Alim MCQ papers (2018, 2019) with verified board sources; explanations are our own.
   Circuit figures are in `public/images/ict-board/`.
 - `hsc/ict/board-chapter-<n>.json` — real board MCQs of 2016, 2017 and 2023, by chapter; each attempt draws 25 of them.
+- `hsc/ict/cq-<board>-<year>.json` (real board creative questions), `cq-chapter-<n>.json` and `creative-01.json` (our own) — generated from
+  `content/ict/` by `npx tsx scripts/content/ict-cq.ts`; edit the text files, not the JSON.
 
 Version 2 (December 2026) uses the exam-style layouts above: typed gaps, word boxes with extra words, phrase/clause drag and drop, information tables and flow charts, rearranging by dragging, and ICT number systems and Boolean algebra as equations. They follow the board pattern as understood in December 2026; check them against the current board syllabus
 before relying on the marks split.

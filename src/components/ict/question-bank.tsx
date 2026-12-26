@@ -46,7 +46,7 @@ export function CqDeck({ items, L, locale }: { items: Cq[]; L: IctLabels; locale
             </span>
           )}
         </p>
-        <IctMarkdown className="prose-nd mt-1 max-w-none text-[15px] leading-relaxed [&>*:first-child]:mt-0 [&>*:last-child]:mb-0 [&_:is(td,th)]:min-w-0! [&_:is(td,th)]:px-2.5!">{q.stem}</IctMarkdown>
+        <IctMarkdown className="prose-nd mt-1 max-w-none text-[15px] leading-relaxed [&>*+p]:mt-2.5! [&>*:first-child]:mt-0 [&>*:last-child]:mb-0 [&_:is(td,th)]:min-w-0! [&_:is(td,th)]:px-2.5!">{q.stem}</IctMarkdown>
       </div>
 
       <ol className="mt-3 flex flex-col gap-2">
@@ -65,8 +65,8 @@ export function CqDeck({ items, L, locale }: { items: Cq[]; L: IctLabels; locale
               )}
             </div>
             {q.answers && open[k] && (
-              <div className="prose-sm border-t border-border bg-success-soft/60 px-3.5 py-3 text-[15px] leading-relaxed [&_p]:my-2.5">
-                <IctMarkdown className="prose-nd max-w-none text-[15px] [&>*:first-child]:mt-0 [&>*:last-child]:mb-0 [&_:is(td,th)]:min-w-0! [&_:is(td,th)]:px-2.5!">{q.answers[k]}</IctMarkdown>
+              <div className="prose-sm border-t border-border bg-success-soft/60 px-3.5 py-3 text-[15px] leading-relaxed">
+                <IctMarkdown className="prose-nd max-w-none text-[15px] [&>*+p]:mt-2.5! [&>*:first-child]:mt-0 [&>*:last-child]:mb-0 [&_:is(td,th)]:min-w-0! [&_:is(td,th)]:px-2.5!">{q.answers[k]}</IctMarkdown>
               </div>
             )}
           </li>

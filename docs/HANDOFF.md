@@ -108,7 +108,8 @@ Site search covers every lesson, lab and challenge (`lib/ict/find-index.ts`), in
 - Pictures: `components/ict/pictures.tsx` (96×96 drawings) + `pictures-ids.ts`; a test fails on unknown ids.
 - `more/index.ts`: extra `FIGS` and `MORE` blocks keyed by lesson slug; a test fails on keys that don't exist.
 - Questions: match needs 3+ pairs and a `why`; number answers are normalised (`normNumber`) and can't be negative — use mcq.
-- Banks: `bank/chN.ts` export `cqN` and `shortN`; the chapter sets `cq` and `short`.
+- Banks: `bank/chN.ts` export `shortN`; creative questions are text files (`content/ict/cq`, `content/ict/board-cq`) turned into banks and packs by
+  `npx tsx scripts/content/ict-cq.ts`. The chapter sets `cq` and `short`.
 - `src/lib/ict/content/content.test.ts` guards all of this — run `npm test` after every content change.
 
 ## 5. Other projects in the repo world

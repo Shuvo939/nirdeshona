@@ -172,7 +172,7 @@ export function ExamResult({ locale, view, stems, parents, extras }: { locale: L
       lang: q.language,
       textAnswer: isText ? (text ?? "") : null,
       correctText: isText && !q.model && outcomes[i] !== "correct" ? (q.correctText ?? null) : null,
-      model: q.model && q.correctText ? <Markdown className="prose-nd max-w-none text-[15px] [&>*:first-child]:mt-0 [&>*:last-child]:mb-0" math>{q.correctText}</Markdown> : undefined,
+      model: q.model && q.correctText ? <Markdown className="prose-nd max-w-none text-[15px] [&>*+p]:mt-2.5! [&>*:first-child]:mt-0 [&>*:last-child]:mb-0" math>{q.correctText}</Markdown> : undefined,
       feedback: q.feedback ?? null,
       explanation: q.explanation ?? null,
       pastPaper: q.pastPaper ? [q.pastPaper.exam, boardLabel(q.pastPaper.authority, locale), q.pastPaper.year ? formatNumber(q.pastPaper.year, locale) : null].filter(Boolean).join(" · ") || null : null,

@@ -1,6 +1,7 @@
 import type { Chapter } from "../types";
 import { boardCq6 } from "./bank/board-cq/ch6";
-import { cq6, short6 } from "./bank/ch6";
+import { short6 } from "./bank/ch6";
+import { cq6 } from "./bank/cq/ch6";
 import { databaseBasics, dataTypes6, dbmsRdbms, keys, relations } from "./ch6/a-concept";
 import { queryTypes, sqlChange, sqlCreate, sqlGroup, sqlJoin, sqlSelect, sqlWhere } from "./ch6/b-sql";
 import { dbSecurity, encryption, orgDatabases, sortIndex, sqlPractice } from "./ch6/c-use";

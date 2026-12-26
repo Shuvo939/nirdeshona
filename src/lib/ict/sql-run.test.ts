@@ -6,7 +6,8 @@ import { beforeAll, describe, expect, it } from "vitest";
 
 import { CHALLENGES } from "./challenges";
 import { CHAPTERS } from "./content";
-import { cq6, cq6Setup } from "./content/bank/ch6";
+import { cq6Setup } from "./content/bank/ch6";
+import { cq6 } from "./content/bank/cq/ch6";
 import { SQL_PRESETS } from "./sql-presets";
 
 /*
@@ -68,4 +69,10 @@ describe("SQL in the course", () => {
   it("runs every SQL challenge", async () => {
     for (const c of CHALLENGES.filter((x) => x.lang === "sql")) for (const t of c.tests) expect(await run(t.out, SQL_PRESETS[c.setup ?? "students"].sql), c.key).toMatchObject({ ok: true });
   });
+});
+
+it("the creative practice paper: its query returns the rows shown in the answer", async () => {
+  const sql = readFileSync("content/ict/cq/model-01.txt", "utf8").match(/```sql\r?\n([\s\S]*?)```/)![1];
+  const r = await run(sql, "CREATE TABLE Books (BookID INTEGER PRIMARY KEY, Title TEXT, Author TEXT, Price INTEGER); INSERT INTO Books VALUES (1,'প্রোগ্রামিং শিখি','রাশেদ',650),(2,'গল্পগুচ্ছ','রবীন্দ্রনাথ ঠাকুর',400),(3,'ডেটাবেজ পরিচিতি','নীলা',720);");
+  expect(r.results![0].rows).toEqual([["প্রোগ্রামিং শিখি", "রাশেদ"], ["ডেটাবেজ পরিচিতি", "নীলা"]]);
 });
