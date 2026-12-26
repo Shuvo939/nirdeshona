@@ -31,10 +31,10 @@ export function askTutor(a: Ask) {
 const MODES: TutorMode[] = ["explain", "mistake", "hint", "code", "example", "steps", "test"];
 
 /** A button that opens the tutor (no floating bubble — the site's chat bubble already sits there). */
-export function TutorButton({ label, lesson, className }: { label: string; lesson?: string; className?: string }) {
+export function TutorButton({ label, lesson, className, labelClass }: { label: string; lesson?: string; className?: string; labelClass?: string }) {
   return (
-    <button type="button" onClick={() => askTutor({ lesson })} className={cn("inline-flex h-10 items-center gap-2 rounded-full bg-primary px-4 text-sm font-semibold text-primary-foreground transition active:scale-95", className)}>
-      <GraduationCap className="size-4" /> {label}
+    <button type="button" onClick={() => askTutor({ lesson })} aria-label={label} title={label} className={cn("inline-flex h-10 items-center gap-2 rounded-full bg-primary px-4 text-sm font-semibold text-primary-foreground transition active:scale-95", className)}>
+      <GraduationCap className="size-4" /> <span className={labelClass}>{label}</span>
     </button>
   );
 }

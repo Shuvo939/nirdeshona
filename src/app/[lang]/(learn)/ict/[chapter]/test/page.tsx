@@ -83,7 +83,7 @@ export default async function ChapterCheckPage({ params }: PageProps<"/[lang]/ic
         <LessonBar
           prev={`${base}/${c.slug}/${c.lessons[c.lessons.length - 1].slug}`}
           next={nextHref}
-          labels={{ prev: L.prev, next: nextLabel, prevShort: L.prevShort, nextShort: next ? L.nextShort : L.app.test, tutor: L.tutor, contents: L.shell.contents, more: L.shell.more, qa: L.shell.qa }}
+          labels={{ prev: L.prev, next: nextLabel, prevShort: L.prevShort, nextShort: next ? L.nextShort : L.app.test, tutor: L.tutor, contents: L.shell.contents, more: L.shell.more, qa: L.shell.qa, search: L.tools.search }}
         />
       </div>
     </div>

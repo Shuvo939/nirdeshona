@@ -16,6 +16,7 @@ export {
   Megaphone as NewsIcon,
   NotebookPen as NotesIcon,
   Progress as ProgressIcon,
+  Map as TourIcon,
   Star as ReviewIcon,
   Trophy as ChallengeIcon,
 } from "@/components/icons";

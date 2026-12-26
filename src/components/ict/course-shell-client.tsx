@@ -3,7 +3,7 @@
 import { BookmarkCheck, BookOpen, Check, ChevronDown, ChevronRight, CircleCheck, Lock, PlayCircle, Search } from "@/components/icons";
 import { QaIcon } from "@/components/ict/course-icons";
 import { usePathname } from "next/navigation";
-import { useEffect, useMemo, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 
 import { List as ContentsIcon } from "@/components/icons";
 import { useNewsDot } from "@/components/course/panel-store";
@@ -32,15 +32,15 @@ export function CourseProgress({ label, locale }: { label: string; locale: Local
   const total = me.total;
   const done = me.done;
   const pct = total ? Math.round((done / total) * 100) : 0;
-  const r = 15.5;
+  const r = 14.8;
   const c = 2 * Math.PI * r;
   const text = label.replace("{p}", String(pct));
   // A small ring with the percentage inside.
   return (
-    <span role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100} aria-label={text} title={text} className="relative grid size-10 shrink-0 place-items-center">
+    <span role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100} aria-label={text} title={text} className="relative grid size-11 shrink-0 place-items-center">
       <svg viewBox="0 0 36 36" className="absolute inset-0 size-full -rotate-90" aria-hidden>
-        <circle cx="18" cy="18" r={r} fill="none" strokeWidth="3" className="stroke-muted" />
-        <circle cx="18" cy="18" r={r} fill="none" strokeWidth="3" strokeLinecap="round" strokeDasharray={c} strokeDashoffset={c * (1 - pct / 100)} className="stroke-success transition-[stroke-dashoffset] duration-700" />
+        <circle cx="18" cy="18" r={r} fill="none" strokeWidth="5" className="stroke-foreground/15" />
+        <circle cx="18" cy="18" r={r} fill="none" strokeWidth="5" strokeLinecap="round" strokeDasharray={c} strokeDashoffset={c * (1 - pct / 100)} className="stroke-success transition-[stroke-dashoffset] duration-700" />
       </svg>
       <span className="text-[10px] font-bold tabular-nums leading-none">{formatNumber(pct, locale)}%</span>
     </span>
@@ -184,17 +184,19 @@ export function CourseContents({ outline, locale, labels: S, chapter: C, base, t
 }
 
 const TOOL_ROOTS = ["lab", "code", "challenges", "tests"];
+/** A chapter's page, its lessons and its check have the lesson bar at the bottom (LessonBar), not the tab bar. */
+const hasLessonBar = (seg: string[]) => (seg.length === 1 || seg.length === 2) && !TOOL_ROOTS.includes(seg[0]) && seg[0] !== "progress";
 
-/** Phones: the course's own bottom bar (home, labs, playground, challenges, tests); lessons show their own bar instead. */
-export function CourseTabBar({ items, icons, more }: { items: NavItem[]; icons: ReactNode[]; more: { label: string; icon: ReactNode } }) {
+/** Phones: the course's own bottom bar (home, labs, playground, challenges, search, more); chapters and lessons show their own bar instead. */
+export function CourseTabBar({ items, icons, search, more }: { items: NavItem[]; icons: ReactNode[]; search: { label: string; icon: ReactNode }; more: { label: string; icon: ReactNode } }) {
   const path = usePathname();
   const { course } = useIctMe();
   const newsDot = useNewsDot(course?.id, course?.newsAt);
   const rest = path.replace(/^\/(bn|en)\/ict\/?/, "").split("/").filter(Boolean);
-  if (rest.length === 2 && !TOOL_ROOTS.includes(rest[0])) return null;
+  if (hasLessonBar(rest)) return null;
   return (
     <nav data-bottom-bar className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-background/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-md sm:hidden print:hidden" aria-label="HSC ICT">
-      <ul className="grid grid-cols-5">
+      <ul className="grid grid-cols-6">
         {[items[0]].map((i, k) => {
           const on = i.exact ? path === i.href : path.startsWith(i.href);
           return (
@@ -222,6 +224,14 @@ export function CourseTabBar({ items, icons, more }: { items: NavItem[]; icons: 
           );
         })}
         <li>
+          <button type="button" onClick={() => openTool("search")} aria-haspopup="dialog" className="flex h-14 w-full items-center justify-center px-0.5">
+            <span className="flex w-full max-w-[4.75rem] flex-col items-center gap-0.5 rounded-2xl py-1 text-[11px] font-semibold text-muted-foreground">
+              {search.icon}
+              <span className="max-w-full truncate px-1">{search.label}</span>
+            </span>
+          </button>
+        </li>
+        <li>
           <button type="button" onClick={() => window.dispatchEvent(new Event(MORE_EVENT))} className="flex h-14 w-full items-center justify-center px-0.5">
             <span className="flex w-full max-w-[4.75rem] flex-col items-center gap-0.5 rounded-2xl py-1 text-[11px] font-semibold text-muted-foreground">
               <span className="relative">
@@ -239,7 +249,7 @@ export function CourseTabBar({ items, icons, more }: { items: NavItem[]; icons: 
 
 export const MORE_EVENT = "nd:ict-more";
 /** `qa`, `notes` and `news` open the course's popups. `exact` marks the item active only on that very page. */
-export type MoreItem = { href?: string; event?: "contents" | "tutor" | "notes" | "qa" | "news" | ToolId; label: string; icon: ReactNode; need?: "serial"; exact?: boolean; /** Left out on lesson pages, whose own bar already has it. */ notOnLesson?: boolean; /** Only on lesson pages, which have no course tab bar. */ onlyOnLesson?: boolean };
+export type MoreItem = { href?: string; event?: "contents" | "tutor" | "notes" | "qa" | "news" | ToolId; label: string; icon: ReactNode; need?: "serial"; exact?: boolean; /** Left out on chapter and lesson pages, whose own bar already has it. */ notOnLesson?: boolean; /** Only on chapter and lesson pages, which have no course tab bar. */ onlyOnLesson?: boolean };
 
 /** Every tool of the course in one sheet (phones' "more", the header's tools button). */
 export function CourseMore({ items, title, close, base }: { items: MoreItem[]; title: string; close: string; base: string }) {
@@ -253,9 +263,9 @@ export function CourseMore({ items, title, close, base }: { items: MoreItem[]; t
     return () => window.removeEventListener(MORE_EVENT, on);
   }, []);
   const path = usePathname();
-  // Lesson pages (/ict/<chapter>/<lesson>) have their own bottom bar.
+  // Chapters and lessons have their own bottom bar.
   const seg = path.replace(/^\/(bn|en)\/ict\/?/, "").split("/").filter(Boolean);
-  const onLessonPage = seg.length === 2 && !TOOL_ROOTS.includes(seg[0]);
+  const onLessonPage = hasLessonBar(seg);
   const resolve = (h: string) => h.replace("{course}", course?.slug ?? "hsc-ict").replace("{courseId}", course?.id ?? "").replace("{serial}", me?.serial ?? "");
   return (
     <Overlay open={open} onClose={() => setOpen(false)} side="bottom" title={title} closeLabel={close}>
@@ -293,7 +303,7 @@ export function CourseMore({ items, title, close, base }: { items: MoreItem[]; t
                       if (i.event === "contents") window.dispatchEvent(new Event(CONTENTS_EVENT));
                       if (i.event === "tutor") window.dispatchEvent(new CustomEvent("nd:ict-tutor", { detail: {} }));
                       if (i.event === "notes" || i.event === "qa" || i.event === "news") talk.open(i.event);
-                      if (i.event === "search" || i.event === "marks" || i.event === "study" || i.event === "settings") openTool(i.event);
+                      if (i.event === "search" || i.event === "marks" || i.event === "study" || i.event === "settings" || i.event === "tour") openTool(i.event);
                     }}
                   >
                     {body}
@@ -323,8 +333,8 @@ export function QaHeaderButton({ label }: { label: string }) {
   const talk = useCourseTalk();
   if (talk.old && !(rest.length === 2 && !TOOL_ROOTS.includes(rest[0]))) return null;
   return (
-    <button type="button" onClick={() => talk.open("qa")} className="inline-flex h-10 items-center gap-1.5 rounded-full bg-muted px-3 text-sm font-semibold max-sm:hidden">
-      <QaIcon className="size-5" /> {label}
+    <button type="button" onClick={() => talk.open("qa")} aria-label={label} title={label} className="inline-flex h-10 items-center gap-1.5 rounded-full bg-muted px-2.5 text-sm font-semibold max-sm:hidden lg:px-3">
+      <QaIcon className="size-5" /> <span className="max-lg:hidden">{label}</span>
     </button>
   );
 }
@@ -359,6 +369,44 @@ export function HeaderNext({ base, label }: { base: string; label: string }) {
       <span className="shrink-0 text-muted-foreground max-2xl:hidden">{label}</span>
       <span className="truncate">{next.title}</span>
     </Link>
+  );
+}
+
+/** On a lesson: a hairline along the header's bottom edge for how far the page is scrolled. */
+export function LessonScroll({ base }: { base: string }) {
+  const seg = usePathname().slice(base.length + 1).split("/");
+  const lesson = seg.length === 2 && !TOOL_ROOTS.includes(seg[0]) && seg[1] !== CHECK_SLUG ? seg.join("/") : null;
+  const bar = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!lesson) return;
+    let raf = 0;
+    const update = () => {
+      raf = 0;
+      const total = document.documentElement.scrollHeight - window.innerHeight;
+      const p = total > 1 ? Math.min(1, Math.max(0, window.scrollY / total)) : 0;
+      if (bar.current) bar.current.style.transform = `scaleX(${p})`;
+    };
+    const on = () => {
+      if (!raf) raf = requestAnimationFrame(update);
+    };
+    on();
+    window.addEventListener("scroll", on, { passive: true });
+    window.addEventListener("resize", on);
+    // The page grows as pictures and a Pro lesson's body arrive.
+    const ro = new ResizeObserver(on);
+    ro.observe(document.body);
+    return () => {
+      window.removeEventListener("scroll", on);
+      window.removeEventListener("resize", on);
+      ro.disconnect();
+      if (raf) cancelAnimationFrame(raf);
+    };
+  }, [lesson]);
+  if (!lesson) return null;
+  return (
+    <div aria-hidden className="pointer-events-none absolute inset-x-0 -bottom-px h-0.5">
+      <div ref={bar} data-lesson-scroll className="h-full origin-left bg-go" style={{ transform: "scaleX(0)" }} />
+    </div>
   );
 }
 

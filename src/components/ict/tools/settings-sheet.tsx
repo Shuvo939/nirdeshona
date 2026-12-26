@@ -17,7 +17,7 @@ import type { ToolProps } from "./shared";
 
 /** Everything a learner can set for the course, saved as it is changed (the account keeps it for every device). */
 export default function SettingsSheet({ locale, T, close, onClose, theme: TH, sizes }: ToolProps & { theme: ThemeLabels; sizes: ReadingSizeLabels }) {
-  const { settings: s, set, marks, clearMarks } = useIctPrefs();
+  const { settings: s, set } = useIctPrefs();
   const { choice, set: setTheme } = useTheme();
   const [scale, setScale] = useState(storedReadScale);
   const [confirm, dialog] = useConfirm(locale);
@@ -88,7 +88,7 @@ export default function SettingsSheet({ locale, T, close, onClose, theme: TH, si
           </div>
         </section>
 
-        <div className="grid gap-2 sm:grid-cols-2">
+        <div className="grid gap-2">
           <button
             type="button"
             onClick={async () => {
@@ -100,9 +100,6 @@ export default function SettingsSheet({ locale, T, close, onClose, theme: TH, si
             className="h-12 rounded-2xl bg-card font-semibold shadow-soft"
           >
             {S.reset}
-          </button>
-          <button type="button" disabled={!Object.keys(marks).length} onClick={async () => (await confirm({ title: S.clearMarks, text: S.clearMarksText, mode: "forever", confirmLabel: S.clearYes })) && clearMarks()} className="h-12 rounded-2xl bg-card font-semibold text-danger shadow-soft disabled:opacity-40">
-            {S.clearMarks}
           </button>
         </div>
       </div>

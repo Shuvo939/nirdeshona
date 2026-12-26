@@ -141,6 +141,11 @@ Shuvo's own words are quoted in Bengali where the wording matters.
 ### Q&A, notes and announcements
 - Q&A and notes are popups with two tabs: this lesson, whole course. The notes popup can create a note. Q&A has no bubble.
 - Announcements have their own popup, with a dot on the icon until they are read.
+- Making a bookmark, note or question asks nothing. Every deletion of one asks in a popup, each time. There is no "delete all bookmarks".
+- After bookmarking, the labels show in a card for a few seconds with a bar that runs down, then go.
+- Search is always one tap away in the bottom bar (phones) or the header, not inside "more".
+- "More" has the feature tour; the course page has a tab that explains every feature. Keep both up to date.
+- The progress ring in the header has a thick border so it is noticed.
 
 ### Account menu (site-wide)
 - The language and dark-mode toggles are both directly visible, never hidden inside a tab. They sit as two icon

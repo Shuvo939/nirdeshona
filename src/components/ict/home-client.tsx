@@ -1,7 +1,7 @@
 "use client";
 
 import { Check, Play } from "@/components/icons";
-import { BookmarkIcon, NotesIcon, ProgressIcon, SearchIcon, SettingsIcon, StudyIcon, TestIcon, TutorIcon } from "@/components/ict/course-icons";
+import { BookmarkIcon, NotesIcon, ProgressIcon, SettingsIcon, StudyIcon, TestIcon, TourIcon, TutorIcon } from "@/components/ict/course-icons";
 import { useCourseTalk } from "@/components/ict/talk";
 import { openTool } from "@/components/ict/course-tools";
 import Link from "@/components/ui/link";
@@ -62,7 +62,7 @@ export function HomeShortcuts({ base, labels, T }: { base: string; T: IctLabels[
       <Link href={`${base}/progress`} className={cls}>
         <span className={tile}><ProgressIcon className="size-6" /></span> {labels.progress}
       </Link>
-      {([["search", SearchIcon], ["marks", BookmarkIcon], ["study", StudyIcon], ["settings", SettingsIcon]] as const).map(([id, I]) => (
+      {([["tour", TourIcon], ["marks", BookmarkIcon], ["study", StudyIcon], ["settings", SettingsIcon]] as const).map(([id, I]) => (
         <button key={id} type="button" onClick={() => openTool(id)} className={cls}>
           <span className={tile}><I className="size-6" /></span> {T[id]}
         </button>

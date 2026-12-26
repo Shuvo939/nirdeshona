@@ -1,6 +1,6 @@
 "use client";
 
-import { useConfirm } from "@/components/ui/confirm";
+import { confirmNow, useConfirm } from "@/components/ui/confirm";
 import { DELETE_UI } from "@/lib/i18n/delete-strings";
 import { BadgeCheck, Check, EyeOff, Flag, Loader2, MessageSquareReply, Pencil, Search, Star, ThumbsUp, Trash2 } from "@/components/icons";
 import Link from "@/components/ui/link";
@@ -249,7 +249,7 @@ function ReviewCard({ r, courseId, viewerId, staff, locale, labels: L }: { r: Re
           <textarea value={reply} onChange={(e) => setReply(e.target.value)} rows={3} maxLength={1500} placeholder={L.replyPh} className="w-full rounded-2xl border border-border bg-background px-4 py-3 text-sm" />
           <div className="flex flex-wrap justify-end gap-2">
             {r.reply && (
-              <button type="button" disabled={pending} onClick={() => start(async () => void (await replyToReview(courseId, r.userId, ""), setReplying(false), router.refresh()))} className="h-9 rounded-full border border-border px-4 text-sm">
+              <button type="button" disabled={pending} onClick={async () => (await confirmNow({ title: L.removeReplyTitle, mode: "forever" }, locale)) && start(async () => void (await replyToReview(courseId, r.userId, ""), setReplying(false), router.refresh()))} className="h-9 rounded-full border border-border px-4 text-sm">
                 {L.removeReply}
               </button>
             )}

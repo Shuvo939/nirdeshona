@@ -13,10 +13,11 @@ type Ctx = IctPrefs & {
   set: (patch: Partial<IctSettings>) => void;
   /** Bookmark a lesson ("ch3/number-basics") under a tag, or take the bookmark away with null. */
   mark: (key: string, tag: MarkTag | null) => void;
-  clearMarks: () => void;
+  /** Take several bookmarks away at once. */
+  unmark: (keys: string[]) => void;
 };
 const EMPTY: IctPrefs = { settings: DEFAULTS, marks: {} };
-const PrefsContext = createContext<Ctx>({ ...EMPTY, set: () => {}, mark: () => {}, clearMarks: () => {} });
+const PrefsContext = createContext<Ctx>({ ...EMPTY, set: () => {}, mark: () => {}, unmark: () => {} });
 export const useIctPrefs = () => useContext(PrefsContext);
 
 function readLocal(): Stored | null {
@@ -113,7 +114,14 @@ export function IctPrefsProvider({ children }: { children: ReactNode }) {
     },
     [change],
   );
-  const clearMarks = useCallback(() => change({ ...now.current, marks: {} }), [change]);
+  const unmark = useCallback(
+    (keys: string[]) => {
+      const marks = { ...now.current.marks };
+      for (const k of keys) delete marks[k];
+      change({ ...now.current, marks });
+    },
+    [change],
+  );
 
   const s = prefs.settings;
   useEffect(() => {
@@ -129,6 +137,6 @@ export function IctPrefsProvider({ children }: { children: ReactNode }) {
     };
   }, [s]);
 
-  const value = useMemo(() => ({ ...prefs, set, mark, clearMarks }), [prefs, set, mark, clearMarks]);
+  const value = useMemo(() => ({ ...prefs, set, mark, unmark }), [prefs, set, mark, unmark]);
   return <PrefsContext.Provider value={value}>{children}</PrefsContext.Provider>;
 }

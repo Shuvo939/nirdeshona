@@ -1,5 +1,5 @@
 import { ArrowLeft } from "@/components/icons";
-import { BookmarkIcon, CertificateIcon, ChallengeIcon, CodeIcon, HomeIcon, InfoIcon, LabIcon, MoreIcon, NewsIcon, NotesIcon, ProgressIcon, QaIcon, ReviewIcon, SearchIcon, SettingsIcon, StudyIcon, TestIcon, TutorIcon } from "@/components/ict/course-icons";
+import { BookmarkIcon, CertificateIcon, ChallengeIcon, CodeIcon, HomeIcon, InfoIcon, LabIcon, MoreIcon, NewsIcon, NotesIcon, ProgressIcon, QaIcon, ReviewIcon, SearchIcon, SettingsIcon, StudyIcon, TestIcon, TourIcon, TutorIcon } from "@/components/ict/course-icons";
 
 import { AppMark } from "@/components/layout/brand";
 import { HeaderAccount } from "@/components/layout/header-account";
@@ -16,7 +16,7 @@ import { COURSE_PANELS } from "@/lib/i18n/course-panels";
 import { getDict } from "@/lib/i18n/dict";
 import { href } from "@/lib/utils";
 
-import { CourseContents, CourseMore, CourseNav, CourseProgress, CourseTabBar, HeaderNext, MoreButton, NewsHeaderButton, NotesHeaderButton, QaHeaderButton, TestsHeaderLink, type MoreItem, type Outline } from "./course-shell-client";
+import { CourseContents, CourseMore, CourseNav, CourseProgress, CourseTabBar, HeaderNext, LessonScroll, MoreButton, NewsHeaderButton, NotesHeaderButton, QaHeaderButton, TestsHeaderLink, type MoreItem, type Outline } from "./course-shell-client";
 import { TutorButton } from "./tutor-panel";
 
 /** The chapters and lessons, slim (titles and keys only), for the contents drawer. */
@@ -52,8 +52,8 @@ export async function IctCourseHeader({ locale }: { locale: Locale }) {
     { href: "challenges", label: S.challenges, icon: <ChallengeIcon className={i} />, onlyOnLesson: true },
     { event: "qa", label: S.qa, icon: <QaIcon className={i} />, notOnLesson: true },
     { event: "news", label: P.news, icon: <NewsIcon className={i} /> },
-    { event: "search", label: L.tools.search, icon: <SearchIcon className={i} /> },
     { event: "marks", label: L.tools.marks, icon: <BookmarkIcon className={i} /> },
+    { event: "tour", label: L.tools.tour, icon: <TourIcon className={i} /> },
     { event: "study", label: L.tools.study, icon: <StudyIcon className={i} /> },
     { event: "settings", label: L.tools.settings, icon: <SettingsIcon className={i} /> },
     { event: "tutor", label: L.tutor, icon: <TutorIcon className={i} />, notOnLesson: true },
@@ -80,16 +80,16 @@ export async function IctCourseHeader({ locale }: { locale: Locale }) {
           <Link href={home} className="flex min-w-0 items-center gap-2.5 pl-1 lg:border-l lg:border-border lg:pl-3">
             <CourseProgress label={S.progressN} locale={locale} />
           </Link>
-          <CourseNav items={nav} />
+          <CourseNav items={[{ ...nav[0], label: S.homeShort }, ...nav.slice(1)]} />
           <div className="ml-auto pl-1 lg:ml-3">
             <HeaderNext base={home} label={S.continue} />
           </div>
           <div className="ml-auto flex shrink-0 items-center gap-2 sm:gap-2.5">
-            <ToolButton id="search" label={L.tools.search} className="grid size-10 shrink-0 place-items-center rounded-full bg-muted transition hover:bg-muted/70 active:scale-95 max-lg:hidden">
+            <ToolButton id="search" label={L.tools.search} className="grid size-10 shrink-0 place-items-center rounded-full bg-muted transition hover:bg-muted/70 active:scale-95 max-sm:hidden">
               <SearchIcon className="size-5" />
             </ToolButton>
             <QaHeaderButton label={S.qa} />
-            <TutorButton label={L.tutor} className="h-10 bg-muted px-3 text-foreground max-sm:hidden" />
+            <TutorButton label={L.tutor} className="h-10 bg-muted px-3 text-foreground max-sm:hidden" labelClass="max-lg:hidden" />
             <MoreButton label={S.more} className="grid size-10 place-items-center rounded-full hover:bg-muted max-sm:hidden">
               <MoreIcon className="size-[26px]" />
             </MoreButton>
@@ -106,10 +106,12 @@ export async function IctCourseHeader({ locale }: { locale: Locale }) {
             <HeaderAccount locale={locale} labels={accountLabels} />
           </div>
         </div>
+        <LessonScroll base={home} />
       </header>
       <CourseTabBar
-        items={[nav[0], nav[1], nav[2], nav[3]]}
+        items={[{ ...nav[0], label: S.homeShort }, nav[1], nav[2], nav[3]]}
         icons={[<HomeIcon key="h" className="size-6" />, <LabIcon key="l" className="size-6" />, <CodeIcon key="c" className="size-6" />, <ChallengeIcon key="x" className="size-6" />]}
+        search={{ label: L.tools.search, icon: <SearchIcon className="size-6" /> }}
         more={{ label: S.more, icon: <MoreIcon className="size-6" /> }}
       />
       <CourseMore title={S.more} close={S.close} base={home} items={more} />
