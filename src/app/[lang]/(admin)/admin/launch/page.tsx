@@ -55,7 +55,7 @@ export default async function LaunchPage({ params }: PageProps<"/[lang]/admin/la
         },
         { status: has("AUTH_SECRET") ? "ok" : "warn", title: "Sign-in secret", text: has("AUTH_SECRET") ? "Set (the value is never shown here)." : "Missing: sessions can't be trusted. Run the deploy again." },
         { status: has("RESEND_API_KEY") ? "ok" : "warn", title: "E-mail (Resend)", text: has("RESEND_API_KEY") ? "Set: codes and notifications are sent." : "Missing: sign-in codes and resets won't arrive." },
-        { status: ai > 0 ? "ok" : "warn", title: "AI for grading and Sathi", text: `${ai} of 3 providers set (Gemini, DeepSeek, Groq). One is enough; more is a fallback.` },
+        { status: ai > 0 ? "ok" : "warn", title: "AI for grading and Disha", text: `${ai} of 3 providers set (Gemini, DeepSeek, Groq). One is enough; more is a fallback.` },
         {
           status: adminHost ? "ok" : "manual",
           title: "Admin on its own address",

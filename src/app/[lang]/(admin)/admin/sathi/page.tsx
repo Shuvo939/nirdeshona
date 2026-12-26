@@ -10,12 +10,12 @@ import { learnedCounts, listLearned, unansweredQuestions } from "@/lib/help/lear
 import { formatDate, formatNumber, isLocale } from "@/lib/i18n/config";
 import { cn } from "@/lib/utils";
 
-export const metadata = { title: "Sathi answers" };
+export const metadata = { title: "Disha answers" };
 
 /**
- * Sathi's learned answers: every question its knowledge and help articles didn't cover. The first
- * time, AI writes a few versions; after that Sathi answers from here without AI. Editors correct
- * them, write their own, and answer what Sathi couldn't.
+ * Disha's learned answers: every question its knowledge and help articles didn't cover. The first
+ * time, AI writes a few versions; after that Disha answers from here without AI. Editors correct
+ * them, write their own, and answer what Disha couldn't.
  */
 export default async function SathiAnswers({ params, searchParams }: PageProps<"/[lang]/admin/sathi">) {
   const { lang } = await params;
@@ -31,8 +31,8 @@ export default async function SathiAnswers({ params, searchParams }: PageProps<"
   return (
     <>
       <AdminHeader
-        title="Sathi answers"
-        text="What Sathi has learned. A question its knowledge doesn't cover is answered once by AI (in a few versions) and from here after that — no AI again. Correct, add or hide answers."
+        title="Disha answers"
+        text="What Disha has learned. A question its knowledge doesn't cover is answered once by AI (in a few versions) and from here after that — no AI again. Correct, add or hide answers."
         action={
           <Link href={`${base}/new`} className={btnPrimary}>
             + New answer
@@ -51,8 +51,8 @@ export default async function SathiAnswers({ params, searchParams }: PageProps<"
 
       {open.length > 0 && (
         <Card className="mb-4">
-          <h2 className="font-bold">Sathi couldn&apos;t answer these</h2>
-          <p className="mt-0.5 text-sm text-muted-foreground">Asked in the last 30 days, with no answer anywhere. Write one and Sathi uses it next time.</p>
+          <h2 className="font-bold">Disha couldn&apos;t answer these</h2>
+          <p className="mt-0.5 text-sm text-muted-foreground">Asked in the last 30 days, with no answer anywhere. Write one and Disha uses it next time.</p>
           <ul className="mt-3 flex flex-col divide-y divide-border">
             {open.map((u) => (
               <li key={u.locale + u.query} className="flex flex-wrap items-center gap-x-3 gap-y-1 py-2.5">
@@ -86,7 +86,7 @@ export default async function SathiAnswers({ params, searchParams }: PageProps<"
       </Form>
 
       {rows.length === 0 ? (
-        <Empty>{f.q ? "No answers match." : status === "live" ? "Sathi hasn't learned anything yet. Answers appear here after the first AI answer, or add one yourself." : "Nothing hidden."}</Empty>
+        <Empty>{f.q ? "No answers match." : status === "live" ? "Disha hasn't learned anything yet. Answers appear here after the first AI answer, or add one yourself." : "Nothing hidden."}</Empty>
       ) : (
         <Table head={["Question", "Versions", "Used", "From", "Updated"]}>
           {rows.map((r) => (

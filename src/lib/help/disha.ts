@@ -1,0 +1,76 @@
+import "server-only";
+
+import { rateLimited } from "@/lib/edge";
+import { ictToolLocked } from "@/lib/ict/course";
+import { askIctTutor } from "@/lib/ict/tutor";
+import type { TutorMode } from "@/lib/ict/tutor-rules";
+import { askTutor, type TutorSource } from "@/lib/tutor";
+
+import { agentReply, type AgentReply, type AgentTurn, type Viewer } from "./agent";
+import { detectLang, isFollowUp, meaningfulTerms, type Lang } from "./agent-core";
+import { rememberAnswer } from "./learned";
+import { aboutHere, reusable } from "./disha-rules";
+import { placeOf, type Place } from "./place";
+
+/*
+ * Disha, Nirdeshona's one assistant: the same on every page, in the course player and in Messages.
+ * What it knows itself comes first (lib/help/agent.ts: the site, the reader's own account, live data,
+ * general knowledge and learned answers, no AI). Only a question none of that answers goes to the AI
+ * teacher, told where the reader is: a lesson of HSC ICT, a lesson or post being read, or no page in
+ * particular. A photo, code or a chosen way of helping ("just a hint") goes to the teacher directly.
+ * The AI teacher needs a sign-in and counts against the daily `ai.tutor` allowance; outside the
+ * course, when that has run out, the short study companion still answers.
+ */
+export type DishaError = "quota" | "exam" | "busy" | "photo" | "unavailable" | "slow" | "pro";
+export type DishaReply = Omit<AgentReply, "source"> & { source: AgentReply["source"]; sources?: TutorSource[]; remaining?: number | null; error?: DishaError };
+export type DishaInput = { message: string; history: AgentTurn[]; uiLocale: Lang; viewer: Viewer; path?: string; lesson?: string; mode?: TutorMode; code?: string; codeLang?: string; output?: string; photo?: ArrayBuffer };
+
+const MORE: Record<Lang, string[]> = { bn: ["আরও সহজ করে বলো", "একটা উদাহরণ দাও", "আমাকে যাচাই করো"], en: ["Explain it more simply", "Give an example", "Quiz me"] };
+const LOGIN: Record<Lang, string> = { bn: "এটা বুঝিয়ে দিতে পারব। তার আগে একবার লগইন করে নিন, একদম ফ্রি।", en: "I can explain this. Please log in first; it's free." };
+
+export async function dishaReply(input: DishaInput): Promise<DishaReply> {
+  const { message, history, viewer } = input;
+  const direct = !!input.photo || !!input.code?.trim() || (!!input.mode && input.mode !== "explain");
+  const place: Place = input.lesson ? { kind: "ict", lesson: input.lesson } : await placeOf(input.path, viewer?.id ?? null).catch(() => ({ kind: "page" }) as const);
+  const here = place.kind !== "page" && aboutHere(message);
+  const teach = () => teacher(input, place, here || direct);
+  if (direct || here) return (await teach()) ?? unavailable(input);
+  return agentReply({ message, history, uiLocale: input.uiLocale, viewer, inCourse: place.kind === "ict", teach });
+}
+
+const langOf = (input: DishaInput): Lang => {
+  const last = [...input.history].reverse().find((h) => h.role === "user")?.text ?? "";
+  return detectLang(input.message, last ? detectLang(last, input.uiLocale) : input.uiLocale);
+};
+const unavailable = (input: DishaInput): DishaReply => ({ lang: langOf(input), text: "", suggestions: [], source: "ai", error: "unavailable" });
+
+/** The AI teacher. Null (outside the course, plain question) = let the study companion try instead. */
+async function teacher(input: DishaInput, place: Place, must: boolean): Promise<DishaReply | null> {
+  const lang = langOf(input);
+  const { viewer, message, history } = input;
+  const course = place.kind === "ict";
+  const strict = must || course;
+  if (!viewer) return strict ? { lang, text: LOGIN[lang], login: true, suggestions: [], source: "account" } : null;
+  const fail = (error: DishaError): DishaReply | null => (strict || error === "exam" ? { lang, text: "", suggestions: [], source: "ai", error } : null);
+  if (await rateLimited("strict", `tutor:${viewer.id}`)) return fail("slow");
+  if (course && (await ictToolLocked(viewer.id, "tutor"))) return fail("pro");
+
+  const r = course
+    ? await askIctTutor({ userId: viewer.id, mode: input.mode ?? "explain", question: message, lesson: place.lesson, code: input.code, lang: input.codeLang, output: input.output, history: history.map((h) => ({ who: h.role === "user" ? "me" : "ai", text: h.text })), photo: input.photo })
+    : await askTutor({
+        userId: viewer.id,
+        question: message,
+        history: history.map((h) => ({ role: h.role === "user" ? "user" : "tutor", text: h.text })),
+        lang,
+        photo: input.photo,
+        mode: input.mode,
+        code: input.code,
+        output: input.output,
+        here: place.kind === "read" ? { title: place.title, path: place.path, text: place.text } : undefined,
+      });
+  if (!r.ok) return fail(r.error);
+  // A question that stands on its own is kept: next time it is answered without AI.
+  const alone = !history.length || !isFollowUp(message);
+  if (!must && alone && reusable(message) && meaningfulTerms(message).length >= 2) await rememberAnswer({ lang, question: message, answers: [r.answer], kind: "study" }).catch(() => {});
+  return { lang, text: r.answer, sources: "sources" in r ? (r.sources as TutorSource[]) : undefined, remaining: r.remaining, suggestions: MORE[lang], source: "ai" };
+}

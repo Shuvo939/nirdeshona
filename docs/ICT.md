@@ -105,7 +105,7 @@ unless they save a project or pass a challenge.
 | `POST /api/ict/progress` | `{lesson, done?, score?, total?}` or `{lesson, part}` or `{activity: "lab"\|"run"}` |
 | `GET/POST /api/ict/projects`, `GET/PATCH/DELETE /api/ict/projects/[id]` | owner-only |
 | `POST /api/ict/challenge` | `{key, code}` after the browser tests pass |
-| `POST /api/ict/tutor` | `{mode, question, lesson?, code?, lang?, output?}` |
+| `POST /api/help/agent` (shared) | `{message, history, path, lesson?, mode?, code?, codeLang?, output?, photo?}`: Disha; in the course the AI teacher is `askIctTutor` |
 
 All POSTs check `sameOrigin`, a session and a rate limit; bodies are validated with zod.
 
@@ -113,7 +113,7 @@ All POSTs check `sameOrigin`, a session and a rate limit; bodies are validated w
 
 Matches the site (tokens, PageHero, cards, Link everywhere, confirm popup for every destructive
 action). Mobile first: lessons are a single column; editors get a symbol-key row on phones;
-the web lab switches Code ↔ Preview; wide SVG labs scroll sideways; the tutor is a side sheet.
+the web lab switches Code ↔ Preview; wide SVG labs scroll sideways; Disha and the notes are windows of the site-wide chat dock.
 Admin: **Admin → Overview → HSC ICT** shows students, lessons finished, accuracy per lesson,
 30-day activity (lab uses, code runs, AI tutor), challenge passes and the linked bank chapters.
 
@@ -160,7 +160,7 @@ one moves the numbers: `plain.test.ts` fails when a count no longer fits.
 - Bookmarks: tapping the button saves at once and shows a small card (`BookmarkButton`) with the labels and a bar that runs down; it leaves by itself after 8 s. Each row of the bookmarks popup has its own menu; a long press selects several (never "all").
 - "What you skipped": `findLeft()` in `lib/ict/left.ts` works it out in the browser from the outline (each lesson's parts) and the progress; `components/ict/left.tsx` has the
   watcher around a lesson's blocks (`PracticeWatch`), the end-of-lesson list, the home card, and `tools/left-sheet.tsx` the popup. Links end in `#do-<part>`.
-- AI tutor chats live in `localStorage` (`lib/browser/chat-store`), photos are shrunk in the browser (`lib/browser/photo.ts`) and never stored.
+- Disha's chats live in `localStorage` (`lib/browser/disha-store`), photos are shrunk in the browser (`lib/browser/photo.ts`) and never stored.
 - The feature list (20, by group, bn/en) is `lib/i18n/ict-features.ts`. The tour (`tools/tour-sheet.tsx`) and the course page's "features" tab (`components/ict/features.tsx`) both read it: a new course feature gets a row there.
   Its screens are `public/images/ict-tour/*.webp`, taken from a local site by `scripts/ict/tour-shots.mts`; take them again when a screen changes.
 - Settings and bookmarks: `components/ict/prefs.tsx` (`useIctPrefs`). The browser keeps a copy; a signed-in learner's row is `ict_prefs`

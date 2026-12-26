@@ -1,11 +1,11 @@
 /*
- * Sathi's conversation data: the everyday things people say in a chat that are neither questions
+ * Disha's conversation data: the everyday things people say in a chat that are neither questions
  * about the site nor the named chat topics in chat.ts (jokes, tips, nerves…). Answers to "how are
  * you?" and "how's your study going?", what the reader is doing, exams and results, the weather,
- * festivals, questions about Sathi itself, laughter, apologies, short yes/no, and more — in Bangla,
+ * festivals, questions about Disha itself, laughter, apologies, short yes/no, and more — in Bangla,
  * Banglish and English, several replies each so a chat never sounds canned.
  *
- * A short answer is read against Sathi's previous message: "ভালো চলছে" after "পড়াশোনা কেমন
+ * A short answer is read against Disha's previous message: "ভালো চলছে" after "পড়াশোনা কেমন
  * চলছে?" is about study, after "কেমন আছেন?" about the reader. Pure (no database, no network):
  * tested in talk.test.ts. Never states site facts (prices, rules, dates): those come from the
  * site's own data in agent.ts.
@@ -41,7 +41,7 @@ export function clean(text: string): string {
 const S_BN = { study: ["পড়ার টিপস দাও", "প্র্যাকটিস কুইজ দিতে চাই", "একটা ধাঁধা দাও"], fun: ["একটা জোকস বলো", "মজার তথ্য বলো", "একটা ধাঁধা দাও"], help: ["তুমি কী কী পারো?", "পড়ার টিপস দাও", "মানুষের সাথে কথা বলতে চাই"] };
 const S_EN = { study: ["Study tips", "I want a practice quiz", "Give me a riddle"], fun: ["Tell me a joke", "A fun fact", "Give me a riddle"], help: ["What can you do?", "Study tips", "Talk to a person"] };
 
-/* ------------------------------------------------------------ answers to Sathi's own questions */
+/* ------------------------------------------------------------ answers to Disha's own questions */
 
 const GOOD = /^(আলহামদুলিল্লাহ|আলহামদুলিল্লাহ্|আলহামদুলিল্লাহ ভালো|ভালো|ভালো আছি|ভালোই|ভালোই আছি|ভালো চলছে|ভালোই চলছে|ভালো যাচ্ছে|ভালোই যাচ্ছে|অনেক ভালো|খুব ভালো|খুবই ভালো|দারুণ|দারুন|অসাধারণ|চমৎকার|ফাটাফাটি|জোস|বেশ ভালো|বেশ|চলছে ভালো|ভালো হচ্ছে|ভালো লাগছে|আমি ভালো|আমি ভালো আছি|সব ভালো|সবকিছু ভালো|জি ভালো|জ্বি ভালো|হ্যাঁ ভালো|valo|bhalo|valo achi|bhalo achi|valoi|alhamdulillah|alhamdulillah valo|valo cholche|bhalo cholche|onek valo|khub valo|fine|good|great|very good|pretty good|really good|all good|i'?m (good|fine|great|well|ok|okay)|i am (good|fine|great|well)|doing (good|great|well|fine)|going (good|great|well|fine)|it'?s going (good|great|well|fine)|not bad at all|awesome|amazing|excellent|perfect)( আছি| চলছে| ভাই| আপু| তো| আলহামদুলিল্লাহ| thanks| thank you| bro| alhamdulillah)*$/;
 
@@ -49,7 +49,7 @@ const SOSO = /^(মোটামুটি|মোটামুটি ভালো|�
 
 const BAD = /^(ভালো না|ভালো নেই|ভালো নাই|ভালো যাচ্ছে না|ভালো চলছে না|খারাপ|খুব খারাপ|অনেক খারাপ|খারাপ চলছে|খারাপ যাচ্ছে|একদম ভালো না|বাজে|বাজে যাচ্ছে|পড়া হচ্ছে না|পড়া হয় না|পড়তে পারছি না|সুবিধার না|valo na|bhalo na|valo nai|kharap|onek kharap|not good|not great|bad|very bad|terrible|awful|not so good|not well|not doing well|horrible)( আছি| চলছে| ভাই| আপু| bro)*$/;
 
-/** What Sathi's last message asked, so a one-word answer can be read in its light. */
+/** What Disha's last message asked, so a one-word answer can be read in its light. */
 export function topicOf(lastAgent: string): Topic {
   const a = lastAgent.toLowerCase();
   if (/(পড়াশোনা কেমন|পড়া কেমন|পড়ালেখা কেমন|প্রস্তুতি কেমন|how('?s| is) (your )?(study|studies|preparation|prep)|studies going)/.test(a)) return "study";
@@ -275,8 +275,8 @@ const ENTRIES: Entry[] = [
     id: "my_name",
     re: /^(?:আমার নাম|amar nam|my name is|call me) ([ঀ-৿]{2,}|[a-z]{2,})(?: ([ঀ-৿]{2,}|[a-z]{2,}))?$/,
     max: 6,
-    bn: ["পরিচিত হয়ে ভালো লাগল, {name}! 😊 আমি সাথী। বলুন, কীভাবে সাহায্য করতে পারি?", "বাহ, সুন্দর নাম, {name}! আজ কী নিয়ে কথা বলবেন?"],
-    en: ["Nice to meet you, {name}! 😊 I'm Sathi. How can I help?", "Lovely name, {name}! What shall we talk about today?"],
+    bn: ["পরিচিত হয়ে ভালো লাগল, {name}! 😊 আমি দিশা। বলুন, কীভাবে সাহায্য করতে পারি?", "বাহ, সুন্দর নাম, {name}! আজ কী নিয়ে কথা বলবেন?"],
+    en: ["Nice to meet you, {name}! 😊 I'm Disha. How can I help?", "Lovely name, {name}! What shall we talk about today?"],
   },
   {
     id: "maker",
@@ -296,8 +296,8 @@ const ENTRIES: Entry[] = [
     id: "gender",
     re: /(তুমি|আপনি) (ছেলে না মেয়ে|ছেলে নাকি মেয়ে|মেয়ে না ছেলে|ছেলে|মেয়ে)$|are you (a )?(boy|girl|male|female|man|woman)/,
     max: 7,
-    bn: ["আমি ছেলেও না, মেয়েও না — আমি সাথী, নির্দেশনার একটি সহকারী প্রোগ্রাম। 🙂 তবে বন্ধুর মতো গল্প করতে আমার কোনো আপত্তি নেই!"],
-    en: ["Neither — I'm Sathi, Nirdeshona's assistant program. 🙂 But I'm happy to chat like a friend!"],
+    bn: ["আমি ছেলেও না, মেয়েও না — আমি দিশা, নির্দেশনার একটি সহকারী প্রোগ্রাম। 🙂 তবে বন্ধুর মতো গল্প করতে আমার কোনো আপত্তি নেই!"],
+    en: ["Neither — I'm Disha, Nirdeshona's assistant program. 🙂 But I'm happy to chat like a friend!"],
   },
   {
     id: "sleep_eat",
@@ -338,8 +338,8 @@ const ENTRIES: Entry[] = [
     id: "country",
     re: /(তুমি|আপনি) (কোন দেশের|কোন দেশে|বাংলাদেশি)|(তোমার|আপনার) দেশ|where are you from|which country are you/,
     max: 8,
-    bn: ["আমি নির্দেশনার সাথী — বাংলাদেশের শিক্ষার্থীদের জন্য তৈরি। 🇧🇩 তাই বাংলায় কথা বলতে আমার সবচেয়ে ভালো লাগে!"],
-    en: ["I'm Nirdeshona's Sathi, made for students in Bangladesh. 🇧🇩"],
+    bn: ["আমি নির্দেশনার দিশা — বাংলাদেশের শিক্ষার্থীদের জন্য তৈরি। 🇧🇩 তাই বাংলায় কথা বলতে আমার সবচেয়ে ভালো লাগে!"],
+    en: ["I'm Nirdeshona's Disha, made for students in Bangladesh. 🇧🇩"],
   },
   {
     id: "do_you_study",
@@ -525,7 +525,7 @@ const ENTRIES: Entry[] = [
   },
   {
     id: "birthday_other",
-    re: /^(শুভ জন্মদিন|হ্যাপি বার্থডে|happy birthday)( সাথী)?$/,
+    re: /^(শুভ জন্মদিন|হ্যাপি বার্থডে|happy birthday)( (?:দিশা|সাথী))?$/,
     max: 4,
     bn: ["ধন্যবাদ! 😄 যদিও আমার জন্মদিন নেই, শুভেচ্ছাটা খুব ভালো লাগল।"],
     en: ["Thank you! 😄 I don't really have a birthday, but I love the wish."],
@@ -622,7 +622,7 @@ const ENTRIES: Entry[] = [
   },
   {
     id: "afternoon_evening",
-    re: /^(শুভ দুপুর|শুভ বিকেল|শুভ সন্ধ্যা|good afternoon|good evening)( সাথী)?$/,
+    re: /^(শুভ দুপুর|শুভ বিকেল|শুভ সন্ধ্যা|good afternoon|good evening)( (?:দিশা|সাথী))?$/,
     max: 4,
     bn: ["আপনাকেও শুভেচ্ছা! ☀️ দিনটা কেমন যাচ্ছে?", "শুভেচ্ছা! এই সময়টায় এক কাপ চা আর একটু রিভিশন জমে ভালো 😄 কেমন চলছে?"],
     en: ["Same to you! ☀️ How's your day going?", "Hello! Tea and a little revision suit this time of day 😄 How's it going?"],
@@ -636,7 +636,7 @@ export function talk(text: string, lang: Lang, lastAgent = ""): Reply | null {
   const words = c.split(" ").length;
   const sug = (b?: string[], e?: string[]) => (lang === "bn" ? (b ?? []) : (e ?? []));
 
-  // Answers to "how are you?" / "how's your study?" first, read against Sathi's own last question.
+  // Answers to "how are you?" / "how's your study?" first, read against Disha's own last question.
   if (words <= 6) {
     const level = GOOD.test(c) ? "good" : BAD.test(c) ? "bad" : SOSO.test(c) ? "soso" : null;
     if (level) {
@@ -675,7 +675,7 @@ export function keepTalking(lang: Lang, seed: string): Reply {
 
 /** Words of chat, not of a topic: a message made only of these is a remark ("এই তো ভালোই চলছে"). */
 const CHAT_WORDS = new Set(
-  "আমি আমার আমরা তুমি আপনি সে ও এ এই ওই সেই তো ই ও তাও যে আর আরও আরো খুব অনেক একটু বেশ খুবই একদম পুরো সব সবই ভালো ভালোই ভালোভাবে খারাপ মোটামুটি ঠিক ঠিকঠাক আচ্ছা হুম হুমম হ্যাঁ জি জ্বি না নাহ চলছে চলতেছে চলতাছে চলে যাচ্ছে যায় যাইতেছে হচ্ছে হইতেছে হয় হলো হল লাগছে লাগতেছে লাগে লাগলো আছি আছে আছেন ছিল ছিলাম করছি করতেছি থাকি দারুণ দারুন বাহ আলহামদুলিল্লাহ ইনশাআল্লাহ মাশাআল্লাহ ভাই আপু দোস্ত বন্ধু সাথী আজ আজকে এখন এখনো এমনি এমনিই কিছু না নয় ঠিকই যাক i im i'm am is it its it's was so very really quite pretty just all ok okay good fine great nice well yes yeah yep no nope not bad cool going doing alright sure thanks hmm".split(" "),
+  "আমি আমার আমরা তুমি আপনি সে ও এ এই ওই সেই তো ই ও তাও যে আর আরও আরো খুব অনেক একটু বেশ খুবই একদম পুরো সব সবই ভালো ভালোই ভালোভাবে খারাপ মোটামুটি ঠিক ঠিকঠাক আচ্ছা হুম হুমম হ্যাঁ জি জ্বি না নাহ চলছে চলতেছে চলতাছে চলে যাচ্ছে যায় যাইতেছে হচ্ছে হইতেছে হয় হলো হল লাগছে লাগতেছে লাগে লাগলো আছি আছে আছেন ছিল ছিলাম করছি করতেছি থাকি দারুণ দারুন বাহ আলহামদুলিল্লাহ ইনশাআল্লাহ মাশাআল্লাহ ভাই আপু দোস্ত বন্ধু সাথী দিশা আজ আজকে এখন এখনো এমনি এমনিই কিছু না নয় ঠিকই যাক i im i'm am is it its it's was so very really quite pretty just all ok okay good fine great nice well yes yeah yep no nope not bad cool going doing alright sure thanks hmm".split(" "),
 );
 
 /** A short remark rather than a question or a topic: five words or fewer, all of them chat words. */

@@ -1,5 +1,5 @@
 /*
- * Fact tables Sathi turns into answers (knowledge.ts): every district of Bangladesh and its
+ * Fact tables Disha turns into answers (knowledge.ts): every district of Bangladesh and its
  * division, countries and capitals, the first 36 chemical elements, inventions and discoveries,
  * common abbreviations and Bangla opposite words. Each row becomes one or more questions it can
  * answer, so these few tables cover several hundred questions.

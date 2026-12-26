@@ -4,7 +4,7 @@ import { knowledgeAnswer, knowledgeSize } from "./knowledge";
 
 const id = (q: string, lang: "bn" | "en" = "bn") => knowledgeAnswer(q, lang)?.id ?? null;
 
-describe("Sathi's general knowledge", () => {
+describe("Disha's general knowledge", () => {
   it("answers the questions from the screenshots", () => {
     expect(id("বাংলাদেশ সম্পর্কে বলো")).toBe("bd");
     expect(id("ইতিহাস সম্পর্কে বলো")).toBe("history");

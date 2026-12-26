@@ -1,6 +1,6 @@
 ---
-title: Help centre and Sathi
-description: Help articles, what readers search for, and how the Sathi support agent finds its answers.
+title: Help centre and Disha
+description: Help articles, what readers search for, and how the Disha support agent finds its answers.
 order: 4
 updated: 2026-12-10
 ---
@@ -20,9 +20,9 @@ updated: 2026-12-10
 
 Readers can mark articles helpful or not. The report **Searched but not found — write these next** lists what people searched for and found nothing — the best list of articles to write next.
 
-## Sathi, the support agent
+## Disha, the support agent
 
-[Sathi](/help/ask) answers in the language the reader writes in (Bangla, English or Banglish). It looks, in order, at:
+[Disha](/help/ask) answers in the language the reader writes in (Bangla, English or Banglish). It looks, in order, at:
 
 1. Greetings and small talk.
 2. **The reader's own account** — results, plan, courses, certificates (signed-in readers only).
@@ -31,7 +31,7 @@ Readers can mark articles helpful or not. The report **Searched but not found �
 5. Site search for courses and pages.
 6. Only then an AI call, grounded in those facts and capped by the daily *Help-centre agent* budget in Settings.
 
-If none of that helps, or the reader asks for a person, Sathi offers a form that sends the question and the conversation to the Inbox. When asked directly, it says it is an automated assistant.
+If none of that helps, or the reader asks for a person, Disha offers a form that sends the question and the conversation to the Inbox. When asked directly, it says it is an automated assistant.
 
 > [!TIP]
-> The fastest way to improve Sathi is to write a good help article with rich **keywords** — it is used immediately, with no AI cost.
+> The fastest way to improve Disha is to write a good help article with rich **keywords** — it is used immediately, with no AI cost.

@@ -215,16 +215,16 @@ send no personal data (we send only question, rubric and answer text).
 - Autopilot: the CU ladder goes to 16 (Launch's maximum); above 8 CU the minimum rises with it, because Neon allows a
   range of at most 8 CU. During a scheduled live exam's window it wakes a sleeping database through the Neon API.
 
-## Sathi, shared browsers and personal home (17 Dec 2026)
+## Disha, shared browsers and personal home (17 Dec 2026)
 
-- **Sathi everywhere** (`components/help/sathi-dock.tsx`, mounted once in `[lang]/layout`): a draggable chat head (drag to
-  either side, drop on the X to close for this tab) that opens Sathi as a popup (phones: full sheet). Always shown in the help
-  centre and the docs; elsewhere after Sathi is opened from the top row of the chat list (`openSathi()`); never on `/help/ask`,
+- **Disha everywhere** (`components/help/sathi-dock.tsx`, mounted once in `[lang]/layout`): a draggable chat head (drag to
+  either side, drop on the X to close for this tab) that opens Disha as a popup (phones: full sheet). Always shown in the help
+  centre and the docs; elsewhere after Disha is opened from the top row of the chat list (`openSathi()`); never on `/help/ask`,
   during an exam or in admin. Page and popup share one conversation (sessionStorage).
-- **Sathi's everyday talk** (`lib/help/chat.ts`, tested): care first for distress (999), then jokes, riddles, facts, study tips,
+- **Disha's everyday talk** (`lib/help/chat.ts`, tested): care first for distress (999), then jokes, riddles, facts, study tips,
   motivation, Dhaka time/date and small sums (own parser, no eval); answers vary. When nothing on the site answers, an AI study
   companion replies (general knowledge only, never site facts; same support AI cap).
-- **Shared browsers** (`lib/account-storage.ts`): per-account local data (chat heads, drafts, recent searches, Sathi chat, push
+- **Shared browsers** (`lib/account-storage.ts`): per-account local data (chat heads, drafts, recent searches, Disha chat, push
   sync flag) is keyed by user id and wiped on sign-out or when another account signs in; sign-out also removes this device's push
   subscription.
 - **Member home**: a "My study space" card from the profile's level and group (`lib/syllabus/groups.ts` maps subject slugs to
@@ -361,7 +361,7 @@ Staff see it, test texts and add words or safe words on `/admin/moderation`; add
 - **Onboarding** — `/welcome` asks who, class and group, focus subjects, goal and exam date, daily minutes and study time, and interests (`profiles.goal`, `target_exam_at`, `daily_minutes`, `study_time`, `subject_slugs`). The member home's goal block shows the countdown and today's plan from these.
 - **Ads** — `lib/ads/core.ts` (pure: slots, never-ad pages, targeting, priority/weight choice) and `lib/ads/index.ts` (settings in `ad_config`, campaigns in `ad_campaigns`, daily counts in `ad_stats`). `/api/ads` picks one campaign per slot from an inventory cached a minute per isolate and per location; the browser sends only targeting hints and campaigns it has capped. Impressions (`/api/ads/event`) and clicks (`/api/ads/click`, which redirects to the stored link) are buffered in the `ViewBuffer` object "ads" and written by `flushViews`. Our own ads can be image, text, video (uploaded MP4/WebM in the "ads" folder, owners only, or an https file) or combined (media + logo + headline + button). Counts carry a screen (phone/desktop) and audience (member/guest) split and video starts/completes (`ad_stats` columns). `/admin/ads/[id]/stats` and the advertiser's private `/[lang]/sponsor/report/[token]` share one report component; `/api/ads/report` gives CSV. Partner HTML runs in a sandboxed iframe without same-origin. `/ads.txt` is generated from the settings. A plan with the `ads.free` feature is ad-free.
 
-- **Sathi dock** — the chat stays mounted once opened (minimising only hides it), and a question passed to `openSathi(q)` is sent once. Opening adds one history entry, so "back" closes the chat (and, when opened from the phone chat list, returns to that list; ChatDock ignores that popstate via `html[data-sathi]`). Links inside the chat close it first. The bubble is 56px (like a chat head) on the chat heads' edge, stacks above them (ChatDock publishes `html[data-heads]` and `nd:heads`) and sits under open chat windows (z 44).
+- **Disha, one assistant** — `lib/help/disha.ts` (`dishaReply`, behind `POST /api/help/agent`): knowledge first (`agent.ts`: site, account, live data, general and learned answers, no AI), then the AI teacher, told where the reader is by `placeOf(path)` (`lib/help/place.ts`, with the same access rules as the page): `askIctTutor` in HSC ICT, `askTutor` elsewhere. Photo, code, a teaching mode or "this lesson/post" go to the teacher directly. The teacher needs a sign-in and counts against `ai.tutor`. `openSathi(text | {text, mode, code…})` opens it from any button; identifiers and `/admin/sathi` keep the old name.
 
 ## Admin address and launch
 
@@ -372,7 +372,7 @@ Staff see it, test texts and add words or safe words on `/admin/moderation`; add
 - Closed site and search engines: with `bots` unset, search engines (SEARCH_BOTS) still read pages while the site is closed, so Google keeps it; the closed page carries no `noindex`.
 - **Chat bubbles** — one chat: a draggable bubble (settles on the nearer side, drop on the X to close, position per tab in `nd.chat.pos`). Two or more: one group bubble (two faces + count) that opens a small list above it (open one, close one, close all, see all); only a single bubble can be dragged.
 - **E-mail layout** — `lib/email/template.ts`: app icon + name header, one rounded card (eyebrow chip, 22px heading, 15px text), codes in a tap-to-select box with the code first in the subject (phones offer "Copy code"), a full-width pill button, and a `<style>` block that tightens spacing under 480px.
-- **Sathi in the chat dock** — outside the help centre and the docs, Sathi is a chat like any other in `ChatDock` (id `sathi`): a window beside the others on computers, the phone sheet, a bubble when minimised, one face in the group bubble. Minimising always closes the popup. `SathiDock` now only serves `/help` and `/docs`; `openSathi()` works everywhere (on `/messages` it opens `/help/ask`).
+- **Apps in the chat dock** — `ChatDock` treats local tools as chats: `registerApp()` gives one a window, phone sheet, bubble and a face in the group bubble, drawn by portal into its slot. Disha (`sathi`) is everywhere; the course adds Notes (`notes`, `components/course/panels.tsx`). There is no separate bubble system in the course. In Messages, Disha is a page (`/messages/disha`) in the right-hand pane.
 - **Roles** — two axes. Staff level (`users.role`) opens the admin console. Member roles (`user_roles`: teacher, writer) say what a person makes, several at once; writer also follows `users.writer_since`. A granted teacher counts as teacher level in the console (with the staff code). Admins set both on the user page.
 - **Normal panel vs admin** — learning and personal pages: `/me` and `/dashboard/*`; making things: Studio (`/dashboard/studio`: my exams with attempts and average, questions, courses with students, posts; editors open in the console). The console keeps platform work (moderation, users, syllabus, content, settings); Insights and Community moderation moved to editor level.
 - **Instructors and ownership** — `SessionUser.instructorOnly`: teacher level through a granted member role (not platform staff). Instructors change only their own exams, questions and courses (`lib/auth/ownership.ts`, checked in every action and editor page); platform staff change anything as before. Instructors don't see the console's dashboard, exam/course lists or the platform queues (question review, duplicates, patterns, exercises, CSV import): `requireStaff()` sends them to Studio.

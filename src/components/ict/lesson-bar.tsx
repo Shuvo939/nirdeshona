@@ -10,7 +10,7 @@ import { MORE_EVENT } from "./course-shell-client";
 import { openTool } from "./course-tools";
 import { useIctMe } from "./me";
 import { useCourseTalk } from "./talk";
-import { askTutor } from "./tutor-panel";
+import { openSathi } from "@/components/help/open-sathi";
 
 /**
  * Previous / next for a lesson: plain buttons under the lesson on computers; on phones a bar fixed
@@ -56,7 +56,7 @@ export function LessonBar({ lesson, prev, next, labels, phoneOnly }: { /** None 
               </span>
             </button>
           )}
-          <button type="button" onClick={() => askTutor({ lesson })} aria-label={labels.tutor} title={labels.tutor} className={cell}>
+          <button type="button" onClick={() => openSathi()} aria-label={labels.tutor} title={labels.tutor} className={cell}>
             <span className={pill}>
               <TutorIcon className="size-6" />
               <span className="max-w-full truncate px-1">{labels.tutor}</span>

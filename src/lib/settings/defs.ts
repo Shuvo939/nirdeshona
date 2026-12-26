@@ -70,7 +70,7 @@ const AI_LABEL: Record<AiBudgetFeature, { label: string; help: string }> = {
   coach: { label: "Performance coach calls per day", help: "Members' AI study advice from their own results (unchanged results reuse the saved advice). Over the cap members are told to try tomorrow." },
   pdf: { label: "PDF assistant calls per day", help: "Members' questions about their own PDFs (the browser reads the PDF and sends a few excerpts; one call per question). Over the cap members are told to try tomorrow." },
   quizmaker: { label: "Quiz maker calls per day", help: "Members' practice quizzes made from their own study text (one call per quiz). Over the cap members are told to try tomorrow." },
-  support: { label: "Help-centre agent calls per day", help: "Sathi answers from Nirdeshona's own help first; AI only for questions nothing else covers. Over the cap it offers the support form." },
+  support: { label: "Help-centre agent calls per day", help: "Disha answers from Nirdeshona's own help first; AI only for questions nothing else covers. Over the cap it offers the support form." },
 };
 const AI_DEFS = Object.fromEntries(
   AI_BUDGET_FEATURES.map((f) => [`ai.${f}`, { group: "AI budget", label: AI_LABEL[f].label, help: `${AI_LABEL[f].help} 0 = no cap.`, min: 0, max: 100_000, def: f === "support" ? 150 : f === "qgen" ? 200 : f === "tutor" ? 300 : f === "summary" ? 200 : f === "writing" ? 200 : f === "coach" ? 200 : f === "quizmaker" ? 200 : f === "pdf" ? 300 : 0, unit: "calls" } satisfies Def]),

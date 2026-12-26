@@ -1,5 +1,5 @@
 /*
- * Sathi's general knowledge, answered without any AI: Bangladesh, history, the world, science,
+ * Disha's general knowledge, answered without any AI: Bangladesh, history, the world, science,
  * maths, grammar (Bangla and English), ICT, literature, study skills and everyday life. Written for
  * school, college, admission and job-exam students. Facts only (no opinions on politics or
  * religion); figures that change are given with their year.

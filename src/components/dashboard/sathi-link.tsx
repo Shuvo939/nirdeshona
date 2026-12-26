@@ -5,7 +5,7 @@ import { useEffect, type ReactNode } from "react";
 import { openSathi } from "@/components/help/open-sathi";
 
 /**
- * Opens Sathi's chat popup from anywhere (no page change; Sathi has no page of its own). With a
+ * Opens Disha's chat popup from anywhere (no page change; Disha has no page of its own). With a
  * `question`, it is sent as the first message. `onOpen` runs too (e.g. to close a search dialog).
  */
 export function SathiLink({ className, label, icon, question, onOpen, children }: { className?: string; label?: string; icon?: ReactNode; question?: string; onOpen?: () => void; children?: ReactNode }) {
@@ -35,9 +35,8 @@ export function SathiFromQuery() {
     if (v === null) return;
     u.searchParams.delete("sathi");
     window.history.replaceState(window.history.state, "", u.pathname + (u.search || "") + u.hash);
-    // After the docks have mounted their listeners.
-    const t = setTimeout(() => openSathi(v && v !== "1" ? v : undefined), 300);
-    return () => clearTimeout(t);
+    // Not cleared on unmount: the address is already tidy, so a second run would find nothing.
+    setTimeout(() => openSathi(v && v !== "1" ? v : undefined), 0);
   }, []);
   return null;
 }

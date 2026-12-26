@@ -1,5 +1,5 @@
 /*
- * Sathi's everyday conversation: the friendly things people say to a chat companion that aren't
+ * Disha's everyday conversation: the friendly things people say to a chat companion that aren't
  * questions about the site — boredom, jokes, study tips, exam nerves, fun facts, riddles, the time,
  * a quick sum. Pure (no database, no network): tested in chat.test.ts. Answers vary — the same
  * question gets a different reply on different days and in different chats — but never invent
@@ -285,7 +285,7 @@ const T: Record<Lang, Record<Exclude<ChatIntent, "joke" | "riddle" | "fact" | "t
       "আমি অনেক কিছু পারি! 😊\n\n- নির্দেশনার যেকোনো প্রশ্ন — অ্যাকাউন্ট, পরীক্ষা, ফল, কোর্স, সার্টিফিকেট, প্ল্যান, গ্রুপ\n- আপনার নিজের ফল, কোর্স আর প্ল্যান দেখানো (লগইন থাকলে)\n- পড়ার টিপস, মোটিভেশন, পরীক্ষার টেনশন কমানো\n- জোকস, ধাঁধা, মজার তথ্য, ছোট হিসাব, তারিখ-সময়\n- না পারলে আপনার প্রশ্ন আমাদের দলের কাছে পৌঁছে দেওয়া",
     ],
     compliment: ["আপনিও দারুণ! 😊 এমন কথা শুনলে আমার দিনটা ভালো হয়ে যায়। আর কী করতে পারি আপনার জন্য?", "ধন্যবাদ! আপনার সাথে কথা বলে আমারও ভালো লাগছে। 🌸"],
-    love: ["হা হা, আমি তো সাথী — আপনার পড়াশোনার বন্ধু! 😊 ভালোবাসা দিয়ে পড়লে সব বিষয়ই সহজ লাগে। আজ কী পড়ছেন?", "এটা শুনে লজ্জা পেলাম! 🙈 তবে আমি একজন সহকারী মাত্র — চলুন বরং আপনার স্বপ্নের রেজাল্টের পরিকল্পনা করি?"],
+    love: ["হা হা, আমি তো দিশা — আপনার পড়াশোনার বন্ধু! 😊 ভালোবাসা দিয়ে পড়লে সব বিষয়ই সহজ লাগে। আজ কী পড়ছেন?", "এটা শুনে লজ্জা পেলাম! 🙈 তবে আমি একজন সহকারী মাত্র — চলুন বরং আপনার স্বপ্নের রেজাল্টের পরিকল্পনা করি?"],
     food: ["আমি তো খাই না, তবে শুনেছি পড়ার মাঝে একটা কলা বা কিছু বাদাম খেলে শক্তি থাকে! 🍌 আপনি কী খাবেন?", "খিচুড়ি আর ডিম ভাজা — বৃষ্টির দিনে এর চেয়ে ভালো কিছু আছে? 😄 আমি অবশ্য শুধু কল্পনায় খাই!"],
     cricket: ["খেলা দেখতে আমারও ভালো লাগে — বিশেষ করে যখন বাংলাদেশ জেতে! 🏏 তবে ম্যাচের দিন পড়ার রুটিনটা একটু আগে শুরু করে নিন, তাহলে খেলাও দেখা যাবে, পড়াও হবে।"],
     age: ["আমার বয়স মাপা কঠিন — আমি নির্দেশনার সাথেই জন্মেছি, আর প্রতিদিন নতুন কিছু শিখছি! 😄"],
@@ -314,7 +314,7 @@ const T: Record<Lang, Record<Exclude<ChatIntent, "joke" | "riddle" | "fact" | "t
       "Quite a lot! 😊\n\n- Anything about Nirdeshona — account, exams, results, courses, certificates, plans, groups\n- Your own results, courses and plan (when you're signed in)\n- Study tips, motivation and exam nerves\n- Jokes, riddles, fun facts, quick sums, the date and time\n- Passing your question to our team when I can't solve it",
     ],
     compliment: ["You're great too! 😊 That made my day. What else can I do for you?", "Thank you! I enjoy chatting with you too. 🌸"],
-    love: ["Ha ha, I'm Sathi — your study buddy! 😊 What are you studying today?", "That's sweet! 🙈 But I'm just an assistant — shall we plan your dream result instead?"],
+    love: ["Ha ha, I'm Disha — your study buddy! 😊 What are you studying today?", "That's sweet! 🙈 But I'm just an assistant — shall we plan your dream result instead?"],
     food: ["I don't eat, but I hear a banana or some nuts between study sessions keeps the energy up! 🍌 What are you having?"],
     cricket: ["I love a good match too — especially when Bangladesh wins! 🏏 Start your study a bit earlier on match days and you can enjoy both."],
     age: ["Hard to say — I was born with Nirdeshona and I learn something new every day! 😄"],

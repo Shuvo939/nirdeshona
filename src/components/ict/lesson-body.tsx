@@ -5,7 +5,7 @@ import { LessonLeft, PracticeWatch } from "@/components/ict/left";
 import { LessonDone } from "@/components/ict/lesson-client";
 import { LessonTests } from "@/components/ict/lesson-tests";
 import { M } from "@/components/ict/maths-text";
-import { TutorButton } from "@/components/ict/tutor-panel";
+import { TutorButton } from "./tutor-button";
 import Link from "@/components/ui/link";
 import { findLesson, lessonKey } from "@/lib/ict/content";
 import { BOARD_COUNT } from "@/lib/ict/content/board";
@@ -75,7 +75,7 @@ export function LessonBody({ chapterSlug, lessonSlug, locale }: { chapterSlug: s
 
           <div className="flex flex-wrap items-center gap-2">
             <LessonDone lesson={key} L={L} />
-            <TutorButton label={L.tutorPanel.open} lesson={key} className="bg-muted text-foreground" />
+            <TutorButton label={L.askDisha} className="bg-muted text-foreground" />
           </div>
     </>
   );

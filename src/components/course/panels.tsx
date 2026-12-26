@@ -1,14 +1,16 @@
 "use client";
 
-import { ArrowUpRight, Loader2, Megaphone, MessageCircleQuestion, NotebookPen } from "@/components/icons";
+import { ArrowUpRight, Loader2, Megaphone, MessageCircleQuestion, Minus, NotebookPen, X } from "@/components/icons";
 import dynamic from "next/dynamic";
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
+import { createPortal } from "react-dom";
 
 import { enrollCourse } from "@/app/actions/courses";
 import { useAccount } from "@/components/account/account-provider";
 import { openLogin } from "@/components/auth/login-dialog";
 import { toast } from "@/components/community/toast";
 import type { ThreadLabels } from "@/components/community/comment-thread";
+import { useChat } from "@/components/messages/chat-dock";
 import Link from "@/components/ui/link";
 import { Overlay } from "@/components/ui/sheet";
 import type { Locale } from "@/lib/i18n/config";
@@ -19,9 +21,10 @@ import { cn } from "@/lib/utils";
 import { hereLesson, openPanel, PANEL_EVENT, useNewsDot, type HereLesson, type PanelKind, type PanelScope } from "./panel-store";
 
 /*
- * The course's popups: Q&A, notes and announcements. Q&A and notes both have two views, "this
- * lesson" and "whole course", in the same place. Mounted once per course page; the bodies are
- * downloaded when first opened.
+ * The course's Q&A, notes and announcements. Q&A and announcements are popups; the notes are a chat of
+ * the site's chat dock (a window on computers, a sheet on phones, a bubble when minimised, merged with
+ * the other chats' bubbles). Q&A and notes both have two views, "this lesson" and "whole course".
+ * Mounted once per course page; the bodies are downloaded when first opened.
  */
 
 const Wait = () => (
@@ -48,6 +51,9 @@ export type PanelProps = {
   close: () => void;
 };
 
+/** The notes' name in the chat dock. */
+const NOTES = "notes";
+
 /** Tells the popups which lesson is on screen (rendered by lesson pages). */
 export function HereLesson({ id, title, preview = false, module = "", lessonKey = null }: Pick<HereLesson, "id" | "title"> & Partial<HereLesson>) {
   useEffect(() => {
@@ -67,7 +73,6 @@ export function CoursePanels({
   lessonHref,
   homeHref,
   onEnrolled,
-  notesAction,
   hashScope,
   newsHash = true,
 }: {
@@ -79,8 +84,6 @@ export function CoursePanels({
   lessonHref: PanelProps["lessonHref"];
   homeHref: string;
   onEnrolled: () => void | Promise<void>;
-  /** Extra button beside the notes title (HSC ICT: keep as bubble). */
-  notesAction?: (close: () => void) => ReactNode;
   /** A #comment- link on this page opens the Q&A; off where the old section shows it. */
   hashScope: boolean;
   /** `#news` opens the popup; off where the page has its own announcements tab. */
@@ -91,12 +94,20 @@ export function CoursePanels({
   const [kind, setKind] = useState<PanelKind | null>(null);
   const [scope, setScope] = useState<PanelScope>("course");
   const { status, user } = useAccount();
+  const chat = useChat();
+  const registerApp = chat?.registerApp;
+  useEffect(() => registerApp?.({ id: NOTES, name: T.notes, icon: <NotebookPen className="size-1/2" /> }), [registerApp, T.notes]);
+  const openNotes = useRef<(() => void) | undefined>(undefined);
+  useEffect(() => {
+    openNotes.current = () => chat?.openApp(NOTES);
+  });
 
   useEffect(() => {
     const on = (e: Event) => {
       const d = (e as CustomEvent<{ kind: PanelKind; scope?: PanelScope }>).detail;
       setScope(d.scope ?? (hereLesson.get() ? "lesson" : "course"));
-      setKind(d.kind);
+      if (d.kind === "notes") openNotes.current?.();
+      else setKind(d.kind);
     };
     window.addEventListener(PANEL_EVENT, on);
     return () => window.removeEventListener(PANEL_EVENT, on);
@@ -122,10 +133,47 @@ export function CoursePanels({
   const view: PanelScope = lesson ? scope : "course";
   const member = !!course && (course.enrolled || course.staff);
   const allowed = member || (kind === "qa" && view === "lesson" && !!lesson?.preview);
-  const Icon = kind === "notes" ? NotebookPen : kind === "news" ? Megaphone : MessageCircleQuestion;
+  const Icon = kind === "news" ? Megaphone : MessageCircleQuestion;
   const props: PanelProps | null = course && { course, lesson, scope: view, setScope, locale, lessonHref, homeHref, close };
 
+  const slot = chat?.slots[NOTES];
+  const gate = props && <Gate T={T} locale={locale} signedIn={!!user} courseId={props.course.id} onEnrolled={onEnrolled} />;
+  const iconBtn = "grid size-9 shrink-0 place-items-center rounded-full text-muted-foreground transition hover:bg-muted hover:text-foreground";
+  const notesChat = chat && slot && (
+    <div className="flex h-full min-h-0 flex-col bg-card" onClickCapture={(e) => chat.follow(NOTES, e)}>
+      <div className="flex items-center gap-2.5 border-b border-border px-3 py-2.5 sm:px-4">
+        <span aria-hidden className="grid size-10 shrink-0 place-items-center rounded-full bg-muted">
+          <NotebookPen className="size-5" />
+        </span>
+        <p className="min-w-0 flex-1 truncate font-bold">{T.notes}</p>
+        <button type="button" onClick={() => chat.minimiseApp(NOTES)} aria-label={T.minimise} title={T.minimise} className={iconBtn}>
+          <Minus className="size-[18px]" />
+        </button>
+        <button type="button" onClick={() => chat.closeApp(NOTES)} aria-label={T.close} title={T.close} className={iconBtn}>
+          <X className="size-[18px]" />
+        </button>
+      </div>
+      <div className="nd-scroll-thin min-h-0 flex-1 overflow-y-auto">
+        {!props || status !== "ready" ? (
+          <Wait />
+        ) : (
+          <>
+            {lesson && <ScopeTabs T={T} scope={view} setScope={setScope} lessonTitle={lesson.title} />}
+            {member ? <NotesPanel key={view + (lesson?.id ?? "")} {...props} close={() => {}} labels={notes} userId={user?.id ?? ""} /> : gate}
+          </>
+        )}
+      </div>
+      {member && (
+        <Link href={`/${locale}/dashboard/notes?course=${course.id}`} className="m-3 mt-0 flex h-11 shrink-0 items-center justify-center gap-1.5 rounded-full bg-muted text-sm font-semibold">
+          {T.allNotes} <ArrowUpRight className="size-4" />
+        </Link>
+      )}
+    </div>
+  );
+
   return (
+    <>
+    {slot && createPortal(notesChat, slot)}
     <Overlay
       open={!!kind}
       onClose={close}
@@ -134,17 +182,9 @@ export function CoursePanels({
       title={
         <span className="flex items-center gap-2">
           <Icon className="size-5" /> {kind ? T[kind] : ""}
-          {kind === "notes" && notesAction && <span className="ml-auto">{notesAction(close)}</span>}
         </span>
       }
       bodyClassName="flex flex-col"
-      footer={
-        kind === "notes" && member ? (
-          <Link href={`/${locale}/dashboard/notes?course=${course.id}`} onClick={close} className="flex h-11 items-center justify-center gap-1.5 rounded-full bg-muted text-sm font-semibold">
-            {T.allNotes} <ArrowUpRight className="size-4" />
-          </Link>
-        ) : undefined
-      }
     >
       {!kind || !props || status !== "ready" ? (
         <Wait />
@@ -153,16 +193,11 @@ export function CoursePanels({
       ) : (
         <>
           {lesson && <ScopeTabs T={T} scope={view} setScope={setScope} lessonTitle={lesson.title} />}
-          {!allowed ? (
-            <Gate T={T} locale={locale} signedIn={!!user} courseId={props.course.id} onEnrolled={onEnrolled} />
-          ) : kind === "qa" ? (
-            <QaPanel key={view + (lesson?.id ?? "")} {...props} labels={community} />
-          ) : (
-            <NotesPanel key={view + (lesson?.id ?? "")} {...props} labels={notes} userId={user?.id ?? ""} />
-          )}
+          {!allowed ? gate : <QaPanel key={view + (lesson?.id ?? "")} {...props} labels={community} />}
         </>
       )}
     </Overlay>
+    </>
   );
 }
 

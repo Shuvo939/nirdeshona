@@ -27,7 +27,7 @@ Nirdeshona (নির্দেশনা — "guidance") is a platform for **simp
 - **Privacy:** phone numbers and addresses are never public, and your identity is never sent to an outside service when written answers are marked.
 
 > [!TIP]
-> New here? [Create an account](/docs/start/account), then take a look at your [dashboard](/docs/start/dashboard). Questions? Ask [Sathi in the help centre](/help/ask).
+> New here? [Create an account](/docs/start/account), then take a look at your [dashboard](/docs/start/dashboard). Questions? Ask [Disha in the help centre](/help/ask).
 
 ## Which docs are for whom
 
@@ -37,4 +37,4 @@ Nirdeshona (নির্দেশনা — "guidance") is a platform for **simp
 
 ## Searching
 
-The search at the top of every page (or `Ctrl` + `K`) looks through topics, exams, courses, articles, group posts, documents, the help centre and these docs at once. The [search page](/search) splits results by type; if nothing fits, ask Sathi from there.
+The search at the top of every page (or `Ctrl` + `K`) looks through topics, exams, courses, articles, group posts, documents, the help centre and these docs at once. The [search page](/search) splits results by type; if nothing fits, ask Disha from there.

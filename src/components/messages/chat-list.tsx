@@ -14,7 +14,9 @@ import type { Locale } from "@/lib/i18n/config";
 import type { Dict } from "@/lib/i18n/dict";
 import { cn } from "@/lib/utils";
 
+import { DishaFace } from "@/components/help/disha-face";
 import { openSathi } from "@/components/help/open-sathi";
+import { DISHA_EVENT, lastLine } from "@/lib/browser/disha-store";
 
 import { MessageSettings } from "./message-ui";
 import { PushPrompt } from "./push-prompt";
@@ -32,6 +34,38 @@ export type SentDetail = { c: string; body: string; at: string };
  * The conversation list: search, unread first-glance, live previews and "typing…". On /messages the
  * items are links; in the chat popup `onOpen` opens a conversation in place and `onRefresh` reloads.
  */
+function DishaRow({ L, locale, userId, active, onOpen }: { L: L; locale: Locale; userId: string | null; active: boolean; onOpen?: () => void }) {
+  const [last, setLast] = useState<ReturnType<typeof lastLine>>(null);
+  useEffect(() => {
+    const read = () => setLast(userId ? lastLine(userId) : null);
+    queueMicrotask(read);
+    window.addEventListener(DISHA_EVENT, read);
+    return () => window.removeEventListener(DISHA_EVENT, read);
+  }, [userId]);
+  const cls = cn("flex w-full items-center gap-3 rounded-2xl px-2.5 py-2.5 text-left transition hover:bg-muted", active && "bg-muted");
+  const inner = (
+    <>
+      <DishaFace className="size-12" />
+      <span className="min-w-0 flex-1">
+        <span className="flex items-baseline justify-between gap-2">
+          <span className="truncate text-[15px] font-semibold">{L.sathiName}</span>
+          {last && <span className="shrink-0 text-xs text-muted-foreground">{shortTime(new Date(last.at).toISOString(), locale)}</span>}
+        </span>
+        <span className="mt-0.5 block truncate text-sm text-muted-foreground">{last ? `${last.mine ? `${L.you}: ` : ""}${last.text}` : L.sathiSub}</span>
+      </span>
+    </>
+  );
+  return onOpen ? (
+    <button type="button" onClick={onOpen} className={cls}>
+      {inner}
+    </button>
+  ) : (
+    <Link href={`/${locale}/messages/disha`} aria-current={active ? "page" : undefined} className={cls}>
+      {inner}
+    </Link>
+  );
+}
+
 export function ChatList({
   initial,
   locale,
@@ -220,17 +254,8 @@ export function ChatList({
       <ul className="nd-scroll-thin min-h-0 flex-1 overflow-y-auto px-2 pb-3">
         {!q.trim() && !only && (
           <li>
-            {/* Sathi is always first: help, study questions or a chat, from wherever the list is. */}
-            <button type="button" onClick={() => openSathi()} className="flex w-full items-center gap-3 rounded-2xl px-2.5 py-2.5 text-left transition hover:bg-muted">
-              <span aria-hidden className="relative grid size-12 shrink-0 place-items-center rounded-full bg-primary text-base font-bold text-primary-foreground">
-                {L.sathiName.slice(0, 1)}
-                <span className="absolute bottom-0 right-0 size-3 rounded-full border-2 border-card bg-success" />
-              </span>
-              <span className="min-w-0 flex-1">
-                <span className="block truncate text-[15px] font-semibold">{L.sathiName}</span>
-                <span className="mt-0.5 block truncate text-sm text-muted-foreground">{L.sathiSub}</span>
-              </span>
-            </button>
+            {/* Disha is always first: help, study questions or a chat, opened where the other chats open. */}
+            <DishaRow L={L} locale={locale} userId={me?.id ?? null} active={!!pathname?.endsWith("/messages/disha")} onOpen={onOpen && (() => openSathi())} />
           </li>
         )}
         {shown.map((c) => {

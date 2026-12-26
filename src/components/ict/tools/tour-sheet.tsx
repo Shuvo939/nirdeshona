@@ -6,7 +6,7 @@ import { useRouter } from "next/navigation";
 import { ArrowLeft, ArrowRight, Check, MapPin } from "@/components/icons";
 import { FEATURE_ICON, FeatureShot } from "@/components/ict/features";
 import { useCourseTalk } from "@/components/ict/talk";
-import { askTutor } from "@/components/ict/tutor-panel";
+import { openSathi } from "@/components/help/open-sathi";
 import { Overlay } from "@/components/ui/sheet";
 import { formatNumber } from "@/lib/i18n/config";
 import { ICT_FEATURES, type FeatureId } from "@/lib/i18n/ict-features";
@@ -39,7 +39,7 @@ export default function TourSheet({ locale, close, onClose }: ToolProps) {
       : f.id === "contents"
         ? () => window.dispatchEvent(new Event(CONTENTS_EVENT))
         : f.id === "tutor"
-          ? () => askTutor({})
+          ? () => openSathi()
           : f.id === "notes" || f.id === "news" || (f.id === "qa" && !talk.old)
             ? () => talk.open(f.id as "qa" | "notes" | "news")
             : null;

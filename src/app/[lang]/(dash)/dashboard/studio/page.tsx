@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { ArrowUpRight, BookOpenCheck, ClipboardCheck, ClipboardList, Eye, GraduationCap, ListChecks, PenLine, Plus, School, Star, Users } from "@/components/icons";
+import { ArrowUpRight, BookOpenCheck, ClipboardCheck, ClipboardList, Eye, GraduationCap, ListChecks, PenLine, Plus, Users } from "@/components/icons";
 import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
 

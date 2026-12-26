@@ -10,17 +10,17 @@ import { meaningfulTerms, stripPersonal, type Lang } from "./agent-core";
 import { normalize, search, type HelpDoc } from "./search";
 
 /*
- * Sathi's learned answers (table sathi_answers). Asked something its knowledge and the help articles
- * don't cover, Sathi first looks here — the same question, or a close one — and answers with one of
+ * Disha's learned answers (table sathi_answers). Asked something its knowledge and the help articles
+ * don't cover, Disha first looks here — the same question, or a close one — and answers with one of
  * the stored versions, so a question is sent to an AI model only once. A new AI answer is stored
- * with all its versions; editors correct or add answers in Admin → Sathi answers.
+ * with all its versions; editors correct or add answers in Admin → Disha answers.
  */
 
 export type Learned = { id: string; question: string; answers: string[]; keywords: string[]; kind: string };
 type LearnedDoc = HelpDoc & { entry: Learned };
 
 const KEY = "sathi:learned:";
-/** Search score that is a close question on its own (the same bar as Sathi's own knowledge)… */
+/** Search score that is a close question on its own (the same bar as Disha's own knowledge)… */
 const CLOSE = 5;
 /** …or a lower score when the question holds every key word of the stored one. */
 const NEAR = 3;
@@ -34,6 +34,8 @@ async function liveAnswers(lang: Lang): Promise<Learned[]> {
       .where(and(eq(sathiAnswers.locale, lang), eq(sathiAnswers.status, "live"))),
   );
 }
+
+const numbersIn = (s: string) => (s.replace(/[০-৯]/g, (d) => String("০১২৩৪৫৬৭৮৯".indexOf(d))).match(/\d+/g) ?? []).sort().join(",");
 
 /** Every meaningful word of the stored question is in the new one ("photosynthesis meaning" ⊇ "what is photosynthesis"). */
 function coversKeyWords(message: string, stored: string): boolean {
@@ -50,7 +52,7 @@ export function pickVersion(answers: string[], rand = Math.random()): string | n
 }
 
 /**
- * The stored answer for this question, if Sathi has learned one: the same question first, then the
+ * The stored answer for this question, if Disha has learned one: the same question first, then the
  * closest one above the bar. Counts the use (in the background).
  */
 export async function learnedAnswer(message: string, lang: Lang): Promise<{ id: string; text: string; question: string } | null> {
@@ -59,7 +61,9 @@ export async function learnedAnswer(message: string, lang: Lang): Promise<{ id: 
   const norm = normalize(stripPersonal(message));
   let hit: Learned | undefined = all.find((e) => normalize(e.question) === norm);
   if (!hit) {
-    const docs: LearnedDoc[] = all.map((e) => ({ id: e.id, title: e.question, body: e.answers[0] ?? "", keywords: e.keywords, entry: e }));
+    // "1010 to decimal" never answers "1011 to decimal": numbers must be the same.
+    const digits = numbersIn(message);
+    const docs: LearnedDoc[] = all.filter((e) => numbersIn(e.question) === digits).map((e) => ({ id: e.id, title: e.question, body: e.answers[0] ?? "", keywords: e.keywords, entry: e }));
     const top = search(message, docs, 1)[0];
     if (top && (top.score >= CLOSE || (top.score >= NEAR && coversKeyWords(message, top.doc.entry.question)))) hit = top.doc.entry;
   }
@@ -71,7 +75,7 @@ export async function learnedAnswer(message: string, lang: Lang): Promise<{ id: 
     .set({ uses: sql`${sathiAnswers.uses} + 1` })
     .where(eq(sathiAnswers.id, hit.id))
     .catch(() => {});
-  return { id: hit.id, text, question: hit.question };
+  return { id: hit.id, text: text.replace(/আমি সাথী/g, "আমি দিশা").replace(/\bSathi\b/g, "Disha"), question: hit.question };
 }
 
 /** Keep a new AI answer (all its versions). The same question asked again later is answered from here. */
@@ -126,7 +130,7 @@ export async function getLearned(id: string): Promise<LearnedRow | null> {
 }
 
 /**
- * Questions Sathi couldn't answer lately (nothing in its knowledge, no AI either) that have no
+ * Questions Disha couldn't answer lately (nothing in its knowledge, no AI either) that have no
  * learned answer yet: the editor's to-do list, most asked first.
  */
 export async function unansweredQuestions(limit = 15): Promise<{ query: string; locale: string; n: number; last: Date }[]> {

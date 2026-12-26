@@ -2,7 +2,7 @@ import { notFound, permanentRedirect } from "next/navigation";
 
 import { isLocale } from "@/lib/i18n/config";
 
-/** Sathi has no page any more: it opens as a chat popup. Old links go to the help centre, which opens it. */
+/** Disha has no page any more: it opens as a chat popup. Old links go to the help centre, which opens it. */
 export default async function AskMoved({ params, searchParams }: PageProps<"/[lang]/help/ask">) {
   const { lang } = await params;
   if (!isLocale(lang)) notFound();

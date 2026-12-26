@@ -26,7 +26,7 @@ export function DashFooter({ locale }: { locale: Locale }) {
     <footer data-dash-footer className="mt-2 border-t sm:mt-8 border-border bg-card print:hidden">
       <div className="mx-auto flex max-w-5xl flex-col gap-6 px-4 py-6 sm:py-8">
         <DashShortcuts locale={locale} labels={t.custom.items} title={S.shortcuts} edit={S.editShortcuts} empty={S.noShortcuts} />
-        {/* The few ways on: settings, help, Sathi and the main site — as tiles, like LinkedIn's / Facebook's menu. */}
+        {/* The few ways on: settings, help, Disha and the main site — as tiles, like LinkedIn's / Facebook's menu. */}
         <nav aria-label={S.settings} className="grid grid-cols-2 gap-2 border-t border-border pt-5 lg:grid-cols-4">
           <Link href={href(locale, "/account")} className={tile}>
             <span className={ico}><Settings className="size-4" /></span> {S.settings}

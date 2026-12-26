@@ -1,5 +1,5 @@
 /*
- * Sathi's general-knowledge lookup over knowledge-data.ts: no database, no network, no AI.
+ * Disha's general-knowledge lookup over knowledge-data.ts: no database, no network, no AI.
  * See that file for the key syntax. Pure: tested in knowledge.test.ts.
  */
 
@@ -56,7 +56,7 @@ function entries(): Entry[] {
 
 /** Words that only ask for something ("tell me about…"), so "বাংলাদেশ সম্পর্কে বলো" is an overview question. */
 const ABOUT = new Set(
-  "সম্পর্কে নিয়ে বিষয়ে বলো বলুন বলেন বল বলতো বলো তো জানাও জানান জানতে চাই কী কি কিছু তথ্য দাও দিন একটু আমাকে আমায় সংক্ষেপে বিস্তারিত ব্যাখ্যা করো কর করুন পরিচিতি পরিচয় কেমন জানো জানেন জানিস এর আর ও তো সাথী ভাই আপু plz please about tell me what is are the a an explain info information on of describe know you do".split(" "),
+  "সম্পর্কে নিয়ে বিষয়ে বলো বলুন বলেন বল বলতো বলো তো জানাও জানান জানতে চাই কী কি কিছু তথ্য দাও দিন একটু আমাকে আমায় সংক্ষেপে বিস্তারিত ব্যাখ্যা করো কর করুন পরিচিতি পরিচয় কেমন জানো জানেন জানিস এর আর ও তো দিশা ভাই আপু plz please about tell me what is are the a an explain info information on of describe know you do".split(" "),
 );
 
 function isOverviewAsk(text: string, matched: RegExpExecArray): boolean {
@@ -97,7 +97,7 @@ export function knowledgeAnswer(message: string, lang: Lang): KnowledgeHit | nul
   return { id: best.e.id, text: lang === "en" ? best.e.en! : best.e.bn };
 }
 
-/** How many answers Sathi knows without AI (tests and docs). */
+/** How many answers Disha knows without AI (tests and docs). */
 export function knowledgeSize(): number {
   return entries().length;
 }
