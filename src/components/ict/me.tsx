@@ -6,7 +6,7 @@ import { useAccount } from "@/components/account/account-provider";
 import type { IctSummary } from "@/lib/ict/progress";
 
 /** The course's access settings, the same for everyone (publicCourse in lib/ict/course). */
-export type IctAccess = { id: string; slug: string; access: "free" | "pro" | "mixed"; proTools: string[]; proLessons: string[]; previewLessons: string[]; priceBdt: number | null; compareBdt: number | null };
+export type IctAccess = { id: string; slug: string; access: "free" | "pro" | "mixed"; proTools: string[]; proLessons: string[]; previewLessons: string[]; priceBdt: number | null; compareBdt: number | null; popup: boolean; newsAt: string | null };
 type Me = (IctSummary & { user: { id: string; name: string }; tier: "free" | "pro"; enrolled: boolean; completed: boolean; serial: string | null }) | null;
 type RecordResult = { ok: boolean; pro?: boolean; serial?: string | null; courseDone?: boolean };
 type Ctx = {

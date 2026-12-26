@@ -5,6 +5,7 @@ import { notFound } from "next/navigation";
 import { CourseReviewToggle } from "@/components/admin/forms/course-review-toggle";
 import { CourseForm } from "@/components/admin/forms/course-form";
 import { CurriculumEditor } from "@/components/admin/forms/course-curriculum";
+import { NewsManager } from "@/components/course/news-manager";
 import { AdminHeader, Badge, btnGhost, Card } from "@/components/admin/ui";
 import { courseGrantsAdmin, curriculum, getCourseAdmin } from "@/lib/admin/queries";
 import { CourseGrants } from "@/components/admin/forms/course-grants";
@@ -12,6 +13,7 @@ import { roleAtLeast } from "@/lib/auth/session";
 import { canEditCourse } from "@/lib/auth/ownership";
 import { requireRole } from "@/lib/auth/session";
 import { courseAnalytics } from "@/lib/courses";
+import { courseNewsFresh } from "@/lib/courses/news";
 import { formatDate, isLocale } from "@/lib/i18n/config";
 
 export const metadata = { title: "Edit course" };
@@ -25,7 +27,7 @@ export default async function EditCourse({ params }: PageProps<"/[lang]/admin/co
   if (!data) notFound();
   const { course, modules, students, finished, reviews } = data;
   const isAdmin = roleAtLeast(user.role, "admin");
-  const [stats, grants] = await Promise.all([courseAnalytics(course.id, course.passPercent), isAdmin ? courseGrantsAdmin(course.id) : Promise.resolve([])]);
+  const [stats, news, grants] = await Promise.all([courseAnalytics(course.id, course.passPercent), courseNewsFresh(course.id), isAdmin ? courseGrantsAdmin(course.id) : Promise.resolve([])]);
   const rate = (x: number) => (stats.enrolled ? Math.round((x / stats.enrolled) * 100) : 0);
   const base = `/${lang}/admin/courses`;
   return (
@@ -85,6 +87,7 @@ export default async function EditCourse({ params }: PageProps<"/[lang]/admin/co
           </div>
         )}
       </Card>
+      <NewsManager courseId={course.id} initial={news} locale="en" />
       {course.builtin ? (
         <Card className="flex flex-col gap-3">
           <div>

@@ -2,6 +2,10 @@
  * UI strings of the HSC ICT course (dict.ts spreads these in as `ict`). The lessons themselves are
  * Bangla in both languages (src/lib/ict/content) — the course is taught in Bangla.
  */
+import { ICT_PRO } from "./ict-pro";
+
+type ProWords = Record<keyof typeof ICT_PRO.bn, string>;
+
 export const ictBn = {
   title: "HSC ICT",
   menuDesc: "ছয় অধ্যায়, ভার্চুয়াল ল্যাব আর ব্রাউজারেই কোড",
@@ -328,16 +332,7 @@ export const ictBn = {
     notesCount: "{n}টি নোট",
     reviews: "রিভিউ দাও",
   },
-  pro: {
-    badge: "প্রো",
-    lessonTitle: "এই পাঠের বাকি অংশ প্রো শিক্ষার্থীদের জন্য",
-    toolTitle: "এটি প্রো ফিচার",
-    text: "প্রো নিলে সব পাঠ, ল্যাব, কোডিং চ্যালেঞ্জ, প্লেগ্রাউন্ড, পরীক্ষা আর AI শিক্ষক খুলে যাবে।",
-    cta: "প্রো নাও",
-    seeCourse: "কোর্সের বিস্তারিত",
-    login: "লগইন করো",
-    loading: "পাঠ খুলছে…",
-  },
+  pro: ICT_PRO.bn as ProWords,
   progress: "অগ্রগতি",
   doneN: "{d}/{t} পাঠ শেষ",
   accuracy: "যাচাইয়ে সঠিক",
@@ -811,16 +806,7 @@ export const ictEn: typeof ictBn = {
     notesCount: "{n} notes",
     reviews: "Review the course",
   },
-  pro: {
-    badge: "Pro",
-    lessonTitle: "The rest of this lesson is for Pro learners",
-    toolTitle: "This is a Pro feature",
-    text: "Pro opens every lesson, lab, coding challenge, the playground, tests and the AI tutor.",
-    cta: "Get Pro",
-    seeCourse: "Course details",
-    login: "Sign in",
-    loading: "Opening the lesson…",
-  },
+  pro: ICT_PRO.en as ProWords,
   progress: "Progress",
   doneN: "{d}/{t} lessons done",
   accuracy: "Check accuracy",

@@ -1,6 +1,6 @@
 "use client";
 
-import { BadgeCheck, ChevronDown, Flag, Languages, Link2, Loader2, MessageCircle, MoreHorizontal, Pencil, SendHorizontal, ThumbsUp, Trash2 } from "@/components/icons";
+import { BadgeCheck, BookOpen, ChevronDown, Flag, Languages, Link2, Loader2, MessageCircle, MoreHorizontal, Pencil, SendHorizontal, ThumbsUp, Trash2 } from "@/components/icons";
 import Link from "@/components/ui/link";
 import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from "react";
 
@@ -22,7 +22,9 @@ import { openLogin } from "@/components/auth/login-dialog";
 import { openReport } from "@/components/report/report-dialog";
 import { TextHint } from "@/components/moderation/text-hint";
 
-type Target = { kind: "article" | "lesson" | "thread"; id: string };
+type Target = { kind: "article" | "lesson" | "thread" | "course"; id: string };
+/** Narrow a long thread down: words to look for, unanswered questions, or the reader's own. */
+export type ThreadFilter = { q: string; only: "all" | "open" | "mine" };
 type Sort = "relevant" | "newest" | "oldest";
 type ReportReason = "spam" | "abuse" | "misinformation" | "personal_info" | "other";
 
@@ -78,7 +80,20 @@ export type ThreadLabels = ReactorLabels & {
   chooseReaction: string;
 };
 
+/*
+ * Threads already read on this page visit (`keep`), so switching between "this lesson" and "whole
+ * course" or reopening the popup asks the server nothing. A change in one forgets the others.
+ */
+const kept = new Map<string, { at: number; items: CommentItem[]; canTranslate: boolean }>();
+const KEEP_MS = 5 * 60_000;
+const KEPT_CHANGED = "nd:thread-changed";
+/** The server drops its shared copy just after answering a change: a list read sooner could still be the old one. */
+const SETTLE_MS = 900;
+let changedAt = 0;
+
 type Ctx = {
+  /** In a course's list: where a question was asked (label and link), shown under its writer's name. */
+  place?: (c: CommentItem) => { label: string; href: string; onOpen?: () => void } | null;
   locale: Locale;
   labels: ThreadLabels;
   viewer: Me | null;
@@ -366,6 +381,7 @@ function Row({ c, ctx, isReply }: { c: CommentItem; ctx: Ctx; isReply: boolean }
   const foreign = !removed && c.locale !== ctx.locale;
   // Comments stay in their own language until the reader asks for a translation.
   const showOriginal = !ctx.original.has(c.id) || !c.translation;
+  const place = ctx.place?.(c) ?? null;
   const text = foreign && !showOriginal ? c.translation! : c.body;
   const when = new Date(c.createdAt);
   const item = "flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-left text-sm transition hover:bg-muted";
@@ -438,7 +454,8 @@ function Row({ c, ctx, isReply }: { c: CommentItem; ctx: Ctx; isReply: boolean }
                       className={item}
                       onClick={() => {
                         setMenu(false);
-                        void navigator.clipboard?.writeText(`${window.location.href.split("#")[0]}#comment-${c.id}`).then(() => toast(L.linkCopied));
+                        const page = place ? new URL(place.href, window.location.origin).toString() : window.location.href.split("#")[0];
+                        void navigator.clipboard?.writeText(`${page}#comment-${c.id}`).then(() => toast(L.linkCopied));
                       }}
                     >
                       <Link2 className="size-4 text-muted-foreground" /> {L.copyCommentLink}
@@ -463,6 +480,11 @@ function Row({ c, ctx, isReply }: { c: CommentItem; ctx: Ctx; isReply: boolean }
               </span>
             )}
           </div>
+          {place && !isReply && !removed && (
+            <Link href={place.href} onClick={place.onOpen} className="mt-1 inline-flex max-w-full items-center gap-1 rounded-full bg-card px-2 py-0.5 text-xs font-semibold text-muted-foreground transition hover:text-foreground">
+              <BookOpen className="size-3.5 shrink-0" /> <span className="truncate">{place.label}</span>
+            </Link>
+          )}
           {removed ? (
             <p className="mt-0.5 text-sm italic text-muted-foreground">{L.removed}</p>
           ) : (
@@ -552,7 +574,17 @@ export function CommentThread({
   placeholder,
   empty,
   anchorId = "comments",
+  keep = false,
+  filter,
+  noMatch,
+  place,
 }: {
+  /** Keep the loaded thread for this visit (popups that open and close). */
+  keep?: boolean;
+  filter?: ThreadFilter;
+  /** Shown when the filter leaves nothing. */
+  noMatch?: string;
+  place?: Ctx["place"];
   /** Element id of the thread (several threads on one page, e.g. the blog feed, need their own). */
   anchorId?: string;
   target: Target;
@@ -583,18 +615,43 @@ export function CommentThread({
   const viewer = user;
   const L = labels;
 
+  const cacheKey = keep ? `${target.kind}:${target.id}:${locale}:${user?.id ?? ""}` : null;
+  /** Something changed here: other kept copies (the same question in the course's list) are out of date. */
+  const forgetOthers = () => {
+    if (!cacheKey) return;
+    for (const k of kept.keys()) if (k !== cacheKey) kept.delete(k);
+    changedAt = Date.now();
+    window.dispatchEvent(new CustomEvent(KEPT_CHANGED, { detail: cacheKey }));
+  };
+  useEffect(() => {
+    if (!cacheKey || !items) return;
+    kept.set(cacheKey, { at: kept.get(cacheKey)?.at ?? Date.now(), items: items.filter((c) => !c.id.startsWith("temp-")), canTranslate });
+  }, [cacheKey, items, canTranslate]);
+
   const load = useCallback(async () => {
+    const k = cacheKey ? kept.get(cacheKey) : undefined;
+    if (k && Date.now() - k.at < KEEP_MS) {
+      setItems(k.items);
+      setCanTranslate(k.canTranslate);
+      return;
+    }
+    if (cacheKey) {
+      kept.delete(cacheKey);
+      const wait = changedAt + SETTLE_MS - Date.now();
+      if (wait > 0) await new Promise((r) => setTimeout(r, wait));
+    }
     try {
       const r = await fetch(`/api/comments?target=${target.kind}&id=${target.id}&lang=${locale}`, { cache: "no-store" });
       if (!r.ok) throw new Error(String(r.status));
       const d = (await r.json()) as { items: CommentItem[]; canTranslate: boolean };
-      setItems(d.items);
+      // One being sent while the list was on its way stays on screen.
+      setItems((prev) => [...d.items, ...(prev ?? []).filter((c) => c.id.startsWith("temp-"))]);
       setCanTranslate(d.canTranslate);
       setFailed(false);
     } catch {
       setFailed(true);
     }
-  }, [target.kind, target.id, locale]);
+  }, [target.kind, target.id, locale, cacheKey]);
 
   // Load when the thread comes near the screen (or straight away for a #comment- link), and
   // again when the account changes so the viewer's own reactions show.
@@ -620,6 +677,14 @@ export function CommentThread({
     io.observe(el);
     return () => io.disconnect();
   }, [status, user?.id, load]);
+
+  // A question sent from "this lesson" can finish after the reader switched to the course's list.
+  useEffect(() => {
+    if (!cacheKey) return;
+    const on = (e: Event) => (e as CustomEvent<string>).detail !== cacheKey && void load();
+    window.addEventListener(KEPT_CHANGED, on);
+    return () => window.removeEventListener(KEPT_CHANGED, on);
+  }, [cacheKey, load]);
 
   // "See translation": translate this one comment on demand (stored once, free for later readers).
   const requestTranslation = useCallback(
@@ -662,7 +727,7 @@ export function CommentThread({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [items === null]);
 
-  const { roots, replies } = useMemo(() => {
+  const { roots: allRoots, replies } = useMemo(() => {
     const replies: Record<string, CommentItem[]> = {};
     const roots: CommentItem[] = [];
     for (const c of items ?? []) {
@@ -680,6 +745,14 @@ export function CommentThread({
     });
     return { roots, replies };
   }, [items, sort, postAuthorId]);
+  const words = filter?.q.trim().toLowerCase() ?? "";
+  const only = filter?.only ?? "all";
+  const roots = !words && only === "all" ? allRoots : allRoots.filter((c) => {
+    const thread = [c, ...(replies[c.id] ?? [])];
+    if (only === "open" && thread.some((x) => x.author.id !== c.author.id)) return false;
+    if (only === "mine" && !thread.some((x) => x.author.id === viewer?.id)) return false;
+    return !words || thread.some((x) => x.body.toLowerCase().includes(words) || x.author.name.toLowerCase().includes(words)) || !!c.lesson?.title.toLowerCase().includes(words);
+  });
 
   const total = (items ?? []).filter((c) => c.status === "visible" && !c.id.startsWith("temp-")).length;
 
@@ -717,7 +790,9 @@ export function CommentThread({
       else toast(err);
       return false;
     }
-    setItems((prev) => (prev ?? []).map((c) => (c.id === tempId ? res.comment : c)));
+    forgetOthers();
+    // A list that arrived meanwhile may already hold it: keep one copy.
+    setItems((prev) => (prev ?? []).filter((c) => c.id !== res.comment.id).map((c) => (c.id === tempId ? res.comment : c)));
     return true;
   }
 
@@ -731,6 +806,7 @@ export function CommentThread({
     busy.current.delete(id);
     if (wanted.current[id] !== want) return void flush(id);
     if ("ok" in res && res.ok) {
+      forgetOthers();
       setItems((prev) => prev && prev.map((c) => (c.id === id ? { ...c, reactions: { total: res.total, top: res.top, mine: res.mine } } : c)));
     } else if ("error" in res) {
       if (res.error === "unauthorized") needLogin();
@@ -739,6 +815,7 @@ export function CommentThread({
   }
 
   const ctx: Ctx = {
+    place,
     locale,
     labels,
     viewer,
@@ -786,6 +863,7 @@ export function CommentThread({
         toast("error" in res ? res.error : L.loadError);
         return false;
       }
+      forgetOthers();
       setItems((prev) => prev && prev.map((x) => (x.id === c.id ? { ...x, body: text, editedAt: res.editedAt, locale, translation: null } : x)));
       return true;
     },
@@ -804,7 +882,10 @@ export function CommentThread({
         if (res && "error" in res && res.error) {
           setItems(snapshot);
           toast(res.error === "forbidden" ? L.loadError : res.error);
-        } else toast(mine ? L.deletedToast : L.hiddenToast);
+        } else {
+          forgetOthers();
+          toast(mine ? L.deletedToast : L.hiddenToast);
+        }
       });
   }
 
@@ -876,6 +957,8 @@ export function CommentThread({
             </li>
           ))}
         </ul>
+      ) : roots.length === 0 && allRoots.length > 0 ? (
+        <p className="mt-6 rounded-2xl border border-dashed border-border px-5 py-6 text-center text-sm text-muted-foreground">{noMatch ?? "—"}</p>
       ) : roots.length === 0 ? (
         <div className="mt-6 flex flex-col items-center rounded-2xl border border-dashed border-border px-5 py-8 text-center">
           <span className="relative grid size-14 place-items-center rounded-full bg-muted text-muted-foreground">

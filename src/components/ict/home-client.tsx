@@ -2,7 +2,7 @@
 
 import { Check, Play } from "@/components/icons";
 import { BookmarkIcon, NotesIcon, ProgressIcon, SearchIcon, SettingsIcon, StudyIcon, TestIcon, TutorIcon } from "@/components/ict/course-icons";
-import { openCourseNotes } from "@/components/ict/course-notes-sheet";
+import { useCourseTalk } from "@/components/ict/talk";
 import { openTool } from "@/components/ict/course-tools";
 import Link from "@/components/ui/link";
 import { formatNumber, type Locale } from "@/lib/i18n/config";
@@ -45,6 +45,7 @@ export function ContinueCard({ base, first, locale, labels }: { base: string; fi
 
 /** Phones: the tools that are not in the bottom bar, one tap from the home. */
 export function HomeShortcuts({ base, labels, T }: { base: string; T: IctLabels["tools"]; labels: { tests: string; tutor: string; notes: string; progress: string } }) {
+  const talk = useCourseTalk();
   const cls = "flex min-w-0 flex-col items-center gap-1.5 rounded-2xl py-2 text-center text-xs font-semibold transition active:scale-95 active:bg-muted";
   const tile = "grid size-12 place-items-center rounded-2xl bg-muted";
   return (
@@ -55,7 +56,7 @@ export function HomeShortcuts({ base, labels, T }: { base: string; T: IctLabels[
       <button type="button" onClick={() => askTutor({})} className={cls}>
         <span className={tile}><TutorIcon className="size-6" /></span> {labels.tutor}
       </button>
-      <button type="button" onClick={openCourseNotes} className={cls}>
+      <button type="button" onClick={() => talk.open("notes")} className={cls}>
         <span className={tile}><NotesIcon className="size-6" /></span> {labels.notes}
       </button>
       <Link href={`${base}/progress`} className={cls}>

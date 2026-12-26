@@ -11,6 +11,7 @@ import { courseCapacity } from "@/lib/auth/capacity";
 import { canEditCourse, courseOfLesson, courseOfModule, NOT_YOURS } from "@/lib/auth/ownership";
 import { db } from "@/lib/db";
 import { courseGrants, courseLessons, courseModules, courseReviews, courses, enrollments, exams, media, users } from "@/lib/db/schema";
+import { courseNewsFresh, removeNews, ringNews, saveNews, type Announcement } from "@/lib/courses/news";
 import { isProTool } from "@/lib/courses/access-rules";
 import { slugify } from "@/lib/slug";
 
@@ -189,6 +190,33 @@ export async function deleteCourse(id: string): Promise<ActionState> {
   await logActivity(user.id, "course.delete", { type: "course", id }, { title: c.title });
   refresh();
   return { ok: true };
+}
+
+/* ------------------------------------------------------------------ announcements */
+
+const News = z.object({ id: z.uuid().nullable(), title: z.string().trim().min(3).max(160), body: z.string().trim().max(8000), pinned: z.boolean(), notify: z.boolean() });
+export type NewsResult = { ok: true; items: Announcement[]; rung: number } | { ok?: false; error: string };
+
+/** Write or change an announcement; `notify` rings the enrolled learners' bells once (no e-mail). */
+export async function saveAnnouncement(courseId: string, input: z.input<typeof News>): Promise<NewsResult> {
+  const user = await actionUser("teacher");
+  if (!z.uuid().safeParse(courseId).success || !(await canEditCourse(user, courseId))) return { error: NOT_YOURS };
+  const p = News.safeParse(input);
+  if (!p.success) return { error: "Title too short" };
+  const { notify, ...values } = p.data;
+  const id = await saveNews(user.id, courseId, values);
+  if (!id) return { error: "Announcement not found" };
+  const rung = notify ? await ringNews(courseId, id, user.id) : 0;
+  await logActivity(user.id, p.data.id ? "course.news.update" : "course.news.create", { type: "course", id: courseId }, { title: p.data.title, notified: rung });
+  return { ok: true, items: await courseNewsFresh(courseId), rung };
+}
+
+export async function deleteAnnouncement(courseId: string, id: string): Promise<NewsResult> {
+  const user = await actionUser("teacher");
+  if (!z.uuid().safeParse(courseId).success || !z.uuid().safeParse(id).success || !(await canEditCourse(user, courseId))) return { error: NOT_YOURS };
+  if (!(await removeNews(courseId, id))) return { error: "Announcement not found" };
+  await logActivity(user.id, "course.news.delete", { type: "course", id: courseId }, { announcement: id });
+  return { ok: true, items: await courseNewsFresh(courseId), rung: 0 };
 }
 
 /* ------------------------------------------------------------------ modules */

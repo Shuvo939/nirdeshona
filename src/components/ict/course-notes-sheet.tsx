@@ -9,7 +9,7 @@ import Link from "@/components/ui/link";
 import { Overlay } from "@/components/ui/sheet";
 
 import { pinBubble } from "./bubbles";
-import { ictLessonPath } from "@/lib/ict/course-rows";
+import { lessonPathOf } from "@/lib/ict/lesson-path";
 import { formatDate, formatNumber, type Locale } from "@/lib/i18n/config";
 import type { IctLabels } from "@/lib/i18n/ict";
 import { cn } from "@/lib/utils";
@@ -19,7 +19,7 @@ import { useIctMe } from "./me";
 export const NOTES_EVENT = "nd:ict-notes";
 export const openCourseNotes = () => window.dispatchEvent(new Event(NOTES_EVENT));
 
-type Note = { id: string; body: string; color: "yellow" | "green" | "blue" | "red" | null; pinned: boolean; createdAt: string; lessonId: string; lessonKey: string | null; lessonTitle: string; moduleTitle: string };
+type Note = { id: string; body: string; color: "yellow" | "green" | "blue" | "red" | null; pinned: boolean; createdAt: string; lessonId: string | null; lessonKey: string | null; lessonTitle: string; moduleTitle: string };
 const EDGE = { yellow: "border-l-warning", green: "border-l-success", blue: "border-l-primary", red: "border-l-danger" } as const;
 
 /**
@@ -67,7 +67,7 @@ export function CourseNotesSheet({ locale, S, allHref }: { locale: Locale; S: Ic
     return () => window.removeEventListener(NOTES_CHANGED, live);
   }, [open, load]);
 
-  const groups: { module: string; lessons: { id: string; key: string | null; title: string; notes: Note[] }[] }[] = [];
+  const groups: { module: string; lessons: { id: string | null; key: string | null; title: string; notes: Note[] }[] }[] = [];
   for (const n of notes ?? []) {
     let g = groups.find((x) => x.module === n.moduleTitle);
     if (!g) groups.push((g = { module: n.moduleTitle, lessons: [] }));
@@ -113,9 +113,9 @@ export function CourseNotesSheet({ locale, S, allHref }: { locale: Locale; S: Ic
             <section key={g.module} className="flex flex-col gap-3">
               <h3 className="text-xs font-bold uppercase tracking-wide text-muted-foreground">{g.module}</h3>
               {g.lessons.map((l) => (
-                <div key={l.id} className="overflow-hidden rounded-2xl border border-border">
-                  <Link href={`/${locale}${l.key ? ictLessonPath(l.key) : ""}`} onClick={() => setOpen(false)} className="flex items-center gap-2 border-b border-border bg-muted/50 px-3.5 py-2.5 text-sm font-semibold hover:bg-muted">
-                    <span className="min-w-0 flex-1 truncate">{l.title}</span>
+                <div key={l.id ?? "course"} className="overflow-hidden rounded-2xl border border-border">
+                  <Link href={`/${locale}${lessonPathOf(l.key)}`} onClick={() => setOpen(false)} className="flex items-center gap-2 border-b border-border bg-muted/50 px-3.5 py-2.5 text-sm font-semibold hover:bg-muted">
+                    <span className="min-w-0 flex-1 truncate">{l.title || S.courseNotes}</span>
                     <ArrowUpRight className="size-4 shrink-0 text-muted-foreground" />
                   </Link>
                   <ul className="divide-y divide-border">

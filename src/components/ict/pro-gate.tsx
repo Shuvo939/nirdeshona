@@ -7,7 +7,7 @@ import { loadProLesson } from "@/app/actions/ict-lesson";
 import { useIctMe } from "@/components/ict/me";
 import Link from "@/components/ui/link";
 import type { Locale } from "@/lib/i18n/config";
-import { getDict } from "@/lib/i18n/dict";
+import { ICT_PRO } from "@/lib/i18n/ict-pro";
 import { href } from "@/lib/utils";
 
 /** A Pro lesson: the start is shown to everyone; a Pro learner gets the rest from the server. */
@@ -23,7 +23,7 @@ export function ProGate({ lesson, locale, teaser }: { lesson: string; locale: Lo
       .then((r) => setBody(r))
       .catch(() => setBody(null));
   }, [pro, asked, locale, lesson]);
-  const L = getDict(locale).ict.pro;
+  const L = ICT_PRO[locale];
   if (body) return <>{body}</>;
   return (
     <>
@@ -39,7 +39,7 @@ export function ProGate({ lesson, locale, teaser }: { lesson: string; locale: Lo
 
 /** The lock card shown in place of Pro content or a Pro tool. */
 export function ProWall({ locale, title, signedIn, compact }: { locale: Locale; title?: string; signedIn: boolean; compact?: boolean }) {
-  const L = getDict(locale).ict.pro;
+  const L = ICT_PRO[locale];
   const { course } = useIctMe();
   const courseHref = href(locale, `/courses/${course?.slug ?? "hsc-ict"}`);
   return (

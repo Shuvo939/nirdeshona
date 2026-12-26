@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 
 import { CommentModeration } from "@/components/admin/comment-moderation";
 import { AdminHeader, btnGhost, Empty, input, Pager } from "@/components/admin/ui";
+import { builtinHome } from "@/lib/courses/builtin-home";
 import { pageOf, qs, sp } from "@/lib/admin/params";
 import { listCommentsAdmin } from "@/lib/admin/queries";
 import { requireRole } from "@/lib/auth/session";
@@ -53,11 +54,13 @@ export default async function CommentsAdmin({ params, searchParams }: PageProps<
             author: r.author,
             email: r.email,
             title: r.title ?? "—",
-            where: r.c.lessonId ? "Lesson Q&A" : "Article",
+            where: r.c.lessonId ? "Lesson Q&A" : r.c.courseId ? "Course Q&A" : "Article",
             reports: r.reports,
             reasons: r.reasons ?? [],
             url: r.c.lessonId
               ? `/${lang}/courses/${r.courseSlug}/learn/${r.c.lessonId}#comment-${r.c.id}`
+              : r.c.courseId
+              ? `/${lang}${builtinHome(r.builtin) ?? `/courses/${r.courseSlug}`}#comment-${r.c.id}`
               : `/${lang}/${r.section}/${r.category ?? "general"}/${r.slug}#comment-${r.c.id}`,
           }))}
         />

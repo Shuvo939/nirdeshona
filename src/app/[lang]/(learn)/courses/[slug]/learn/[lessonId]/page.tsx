@@ -1,6 +1,6 @@
 import { AdSlot } from "@/components/ads/ad-slot";
 import type { Metadata } from "next";
-import { ArrowLeft, ChevronLeft, ChevronRight, ClipboardCheck, Clock, ExternalLink, FileDown, Lock, Paperclip } from "@/components/icons";
+import { ArrowLeft, ChevronLeft, ChevronRight, ClipboardCheck, Clock, ExternalLink, FileDown, Lock, Megaphone, MessageCircleQuestion, NotebookPen, Paperclip } from "@/components/icons";
 import Link from "@/components/ui/link";
 import { ScrollToCurrent } from "@/components/ui/scroll-to-current";
 import { notFound, redirect } from "next/navigation";
@@ -21,7 +21,12 @@ import { getExamById } from "@/lib/content/queries";
 import { quizState, completedLessonIds, getCourse, getCurriculum, getEnrollment, lessonNotesFor, touchLesson, type Curriculum } from "@/lib/courses";
 import { lockedLessons, nextToDo } from "@/lib/courses/gating";
 import { courseTier, lessonOpen } from "@/lib/courses/access";
+import { HereLesson, LessonPanelButtons, PanelButton } from "@/components/course/panels";
+import { PlayerPanels } from "@/components/course/player-panels";
 import { builtinLessonPath } from "@/lib/courses/builtin";
+import { newestNews } from "@/lib/courses/news";
+import { COURSE_PANELS } from "@/lib/i18n/course-panels";
+import { setting } from "@/lib/settings";
 import { AppMark } from "@/components/layout/brand";
 import { HeaderAccount } from "@/components/layout/header-account";
 import { videoEmbed } from "@/lib/courses/video";
@@ -108,12 +113,14 @@ export default async function LessonPage({ params }: PageProps<"/[lang]/courses/
   const t = getDict(locale);
   const { headerKit } = await import("@/components/layout/header");
   const { accountLabels } = await headerKit(locale);
-  const [done, note, exam, quiz] = await Promise.all([
+  const [done, popup, newsAt, exam, quiz] = await Promise.all([
     user && enrollment ? completedLessonIds(user.id, course.id) : Promise.resolve(new Set<string>()),
-    user && enrollment ? lessonNotesFor(user.id, lesson.id) : Promise.resolve([]),
+    setting("courses.popup").then((v) => v > 0),
+    newestNews(course.id).catch(() => null),
     lesson.kind === "quiz" && lesson.examId ? getExamById(lesson.examId) : Promise.resolve(null),
     user && lesson.kind === "quiz" && lesson.examId ? quizState(user.id, lesson.examId) : Promise.resolve(null),
   ]);
+  const note = !popup && user && enrollment ? await lessonNotesFor(user.id, lesson.id) : [];
   // Sequential courses: lessons after the first unfinished one stay locked (staff see everything).
   const locked = course.sequential && enrollment && !staff ? lockedLessons(lessons, done) : new Set<string>();
   const isLocked = locked.has(lesson.id);
@@ -133,9 +140,12 @@ export default async function LessonPage({ params }: PageProps<"/[lang]/courses/
     </CurriculumSearch>
   );
   const quizBase = `${self}/quiz`;
+  const P = COURSE_PANELS[locale];
 
   return (
     <div className="course-ui bg-surface">
+      <HereLesson id={lesson.id} title={lesson.title} preview={lesson.preview} module={lesson.moduleTitle} />
+      <PlayerPanels course={{ id: course.id, slug: course.slug, enrolled: !!enrollment, staff }} builtin={course.builtin} locale={locale} community={t.community} notes={t.notes} hashScope={popup} />
       {/* Course bar */}
       <div className="sticky top-0 z-30 border-b border-border bg-background/95 backdrop-blur">
         <div className="mx-auto flex max-w-7xl items-center gap-3 px-4 py-2.5">
@@ -161,6 +171,19 @@ export default async function LessonPage({ params }: PageProps<"/[lang]/courses/
           <CurriculumDrawer label={t.courses.contents} close={t.ui.close}>
             {sidebar}
           </CurriculumDrawer>
+          {popup && (
+            <>
+              <PanelButton kind="qa" label={P.qa} className="grid size-9 shrink-0 place-items-center rounded-full bg-muted max-sm:hidden">
+                <MessageCircleQuestion className="size-5" />
+              </PanelButton>
+              <PanelButton kind="notes" label={P.notes} className="grid size-9 shrink-0 place-items-center rounded-full bg-muted max-sm:hidden">
+                <NotebookPen className="size-5" />
+              </PanelButton>
+            </>
+          )}
+          <PanelButton kind="news" label={P.news} courseId={course.id} newsAt={newsAt} className="grid size-9 shrink-0 place-items-center rounded-full bg-muted">
+            <Megaphone className="size-5" />
+          </PanelButton>
           <HeaderAccount locale={locale} labels={accountLabels} />
         </div>
       </div>
@@ -371,29 +394,35 @@ export default async function LessonPage({ params }: PageProps<"/[lang]/courses/
                 )}
               </div>
 
-              {enrollment && (
-                <LessonNotes
-                  lessonId={lesson.id}
-                  initial={note.map((n) => ({ ...n, createdAt: n.createdAt.toISOString(), updatedAt: n.updatedAt.toISOString() }))}
-                  labels={t.notes}
-                  locale={locale}
-                  allHref={href(locale, `/dashboard/notes?course=${course.id}`)}
-                />
-              )}
+              {popup ? (
+                <LessonPanelButtons locale={locale} />
+              ) : (
+                <>
+                  {enrollment && (
+                    <LessonNotes
+                      lessonId={lesson.id}
+                      initial={note.map((n) => ({ ...n, createdAt: n.createdAt.toISOString(), updatedAt: n.updatedAt.toISOString() }))}
+                      labels={t.notes}
+                      locale={locale}
+                      allHref={href(locale, `/dashboard/notes?course=${course.id}`)}
+                    />
+                  )}
 
-              <div id="qa" className="rounded-3xl border border-border bg-card p-4 shadow-soft sm:p-6">
-                <CommentThread
-                  target={{ kind: "lesson", id: lesson.id }}
-                  locale={locale}
-                  loginHref={href(locale, `/login?next=${encodeURIComponent(`${self}#comments`)}`)}
-                  signupHref={href(locale, "/signup")}
-                  postAuthorId={course.instructorId}
-                  labels={t.community}
-                  title={t.community.qaTitle}
-                  placeholder={t.community.qaPlaceholder}
-                  empty={t.community.qaEmpty}
-                />
-              </div>
+                  <div id="qa" className="rounded-3xl border border-border bg-card p-4 shadow-soft sm:p-6">
+                    <CommentThread
+                      target={{ kind: "lesson", id: lesson.id }}
+                      locale={locale}
+                      loginHref={href(locale, `/login?next=${encodeURIComponent(`${self}#comments`)}`)}
+                      signupHref={href(locale, "/signup")}
+                      postAuthorId={course.instructorId}
+                      labels={t.community}
+                      title={t.community.qaTitle}
+                      placeholder={t.community.qaPlaceholder}
+                      empty={t.community.qaEmpty}
+                    />
+                  </div>
+                </>
+              )}
             </>
           )}
         </main>

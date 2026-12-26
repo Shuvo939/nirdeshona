@@ -2,7 +2,7 @@ import "server-only";
 
 import { and, desc, eq, isNotNull, lt, sql, type SQL } from "drizzle-orm";
 
-import { syncCommentCounts } from "@/lib/community/comments";
+import { forgetCourseQa, syncCommentCounts } from "@/lib/community/comments";
 import { afterVersionDeleted } from "@/lib/content/posts";
 import { db } from "@/lib/db";
 import { articles, categories, comments, courseLessons, documents, media, quotes, sections, users } from "@/lib/db/schema";
@@ -74,8 +74,9 @@ export async function restoreMyComment(userId: string, id: string): Promise<bool
     .update(comments)
     .set({ status: "visible", deletedAt: null })
     .where(and(eq(comments.id, id), eq(comments.userId, userId), eq(comments.status, "deleted"), isNotNull(comments.deletedAt)))
-    .returning({ articleId: comments.articleId });
+    .returning({ articleId: comments.articleId, lessonId: comments.lessonId, courseId: comments.courseId });
   if (row) await syncCommentCounts([row.articleId]);
+  if (row) await forgetCourseQa([row]);
   return !!row;
 }
 

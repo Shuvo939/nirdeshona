@@ -12,6 +12,7 @@ import { canEditCourse, NOT_YOURS } from "@/lib/auth/ownership";
 import {
   addNote,
   completeLesson,
+  courseExists,
   deleteNote,
   deleteReview,
   enroll,
@@ -83,13 +84,13 @@ export async function myLessonNotes(lessonId: string): Promise<{ notes: { id: st
 }
 
 /** The learner's notes in one course (the course player's notes sheet). */
-export async function myCourseNotes(courseId: string): Promise<{ notes: { id: string; body: string; color: LessonNote["color"]; pinned: boolean; createdAt: string; lessonId: string; lessonKey: string | null; lessonTitle: string; moduleTitle: string }[] } | { error: string }> {
+export async function myCourseNotes(courseId: string): Promise<{ notes: { id: string; body: string; color: LessonNote["color"]; pinned: boolean; createdAt: string; updatedAt: string; lessonId: string | null; lessonKey: string | null; lessonTitle: string; moduleTitle: string }[] } | { error: string }> {
   const user = await me();
   if (!user) return { error: "unauthorized" };
   if (!Id.safeParse(courseId).success) return { error: "invalid" };
   const rows = await myNotes(user.id, courseId);
   return {
-    notes: rows.map((n) => ({ id: n.id, body: n.body, color: n.color, pinned: n.pinned, createdAt: n.createdAt.toISOString(), lessonId: n.lessonId, lessonKey: n.lessonKey, lessonTitle: n.lessonTitle, moduleTitle: n.moduleTitle })),
+    notes: rows.map((n) => ({ id: n.id, body: n.body, color: n.color, pinned: n.pinned, createdAt: n.createdAt.toISOString(), updatedAt: n.updatedAt.toISOString(), lessonId: n.lessonId, lessonKey: n.lessonKey, lessonTitle: n.lessonTitle, moduleTitle: n.moduleTitle })),
   };
 }
 
@@ -103,7 +104,20 @@ export async function addLessonNote(lessonId: string, body: string, color: strin
   const courseId = await lessonCourseId(lessonId);
   if (!courseId) return { error: "not_found" };
   if (!roleAtLeast(user.role, "teacher") && !(await getEnrollment(user.id, courseId))) return { error: "not_enrolled" };
-  const note = await addNote(user.id, lessonId, b.data, c.data);
+  const note = await addNote(user.id, { lessonId }, b.data, c.data);
+  revalidatePath("/[lang]/dashboard/notes", "page");
+  return { note };
+}
+
+/** New note on a whole course (not tied to one lesson); same rule as a lesson's note. */
+export async function addCourseNote(courseId: string, body: string, color: string | null = null): Promise<{ note?: LessonNote; error?: string }> {
+  const user = await me();
+  if (!user) return { error: "unauthorized" };
+  const b = NoteBody.safeParse(body);
+  const c = Color.safeParse(color);
+  if (!Id.safeParse(courseId).success || !b.success || !c.success) return { error: "invalid" };
+  if (!(await getEnrollment(user.id, courseId)) && !(roleAtLeast(user.role, "teacher") && (await courseExists(courseId)))) return { error: "not_enrolled" };
+  const note = await addNote(user.id, { courseId }, b.data, c.data);
   revalidatePath("/[lang]/dashboard/notes", "page");
   return { note };
 }

@@ -4,8 +4,10 @@ import { and, eq } from "drizzle-orm";
 
 import { completeLesson, enroll, getEnrollment, touchLesson } from "@/lib/courses";
 import { courseTier, lessonOpen, toolOpen, type CourseAccess, type ProTool, type Tier } from "@/lib/courses/access";
+import { newestNews } from "@/lib/courses/news";
 import { db } from "@/lib/db";
 import { certificates, courseLessons, courses } from "@/lib/db/schema";
+import { setting } from "@/lib/settings";
 
 import { ICT_BUILTIN, lessonKeyOfRow } from "./course-rows";
 
@@ -23,6 +25,10 @@ export type IctCourse = {
   priceBdt: number | null;
   compareBdt: number | null;
   certificate: boolean;
+  /** Q&A and notes open in a popup (Admin → Settings), or the old section under the lesson. */
+  popup: boolean;
+  /** When the newest announcement was posted. */
+  newsAt: string | null;
   lessons: Map<string, { id: string; pro: boolean; preview: boolean }>;
 };
 
@@ -38,7 +44,8 @@ export async function ictCourse(): Promise<IctCourse | null> {
   let value: IctCourse | null = null;
   if (c) {
     const rows = await db.select({ id: courseLessons.id, key: courseLessons.builtinKey, pro: courseLessons.pro, preview: courseLessons.preview }).from(courseLessons).where(eq(courseLessons.courseId, c.id));
-    value = { ...c, lessons: new Map(rows.filter((r) => r.key).map((r) => [lessonKeyOfRow(r.key!), { id: r.id, pro: r.pro, preview: r.preview }])) };
+    const [popup, newsAt] = await Promise.all([setting("courses.popup"), newestNews(c.id).catch(() => null)]);
+    value = { ...c, popup: popup > 0, newsAt, lessons: new Map(rows.filter((r) => r.key).map((r) => [lessonKeyOfRow(r.key!), { id: r.id, pro: r.pro, preview: r.preview }])) };
   }
   cached = { at: Date.now(), value };
   return value;
@@ -53,7 +60,7 @@ export function publicCourse(c: IctCourse | null) {
     if (l.preview) preview.push(k);
     if (!lessonOpen(c.access, l, "free")) pro.push(k);
   }
-  return { id: c.id, slug: c.slug, access: c.access, proTools: c.access === "mixed" ? c.proTools : c.access === "pro" ? ["labs", "challenges", "playground", "tests", "tutor"] : [], proLessons: pro, previewLessons: preview, priceBdt: c.priceBdt, compareBdt: c.compareBdt };
+  return { id: c.id, slug: c.slug, access: c.access, proTools: c.access === "mixed" ? c.proTools : c.access === "pro" ? ["labs", "challenges", "playground", "tests", "tutor"] : [], proLessons: pro, previewLessons: preview, priceBdt: c.priceBdt, compareBdt: c.compareBdt, popup: c.popup, newsAt: c.newsAt };
 }
 
 export async function ictTier(userId: string | null | undefined, c: IctCourse | null): Promise<Tier> {

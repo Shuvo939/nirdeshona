@@ -53,9 +53,10 @@ export async function memberTrash(userId: string, now = Date.now()): Promise<Mem
       .orderBy(desc(forumAnswers.deletedAt))
       .limit(200),
     db
-      .select({ id: lessonNotes.id, body: lessonNotes.body, at: lessonNotes.deletedAt, on: courseLessons.title })
+      .select({ id: lessonNotes.id, body: lessonNotes.body, at: lessonNotes.deletedAt, on: sql<string>`coalesce(${courseLessons.title}, ${courses.title})` })
       .from(lessonNotes)
-      .innerJoin(courseLessons, eq(courseLessons.id, lessonNotes.lessonId))
+      .leftJoin(courseLessons, eq(courseLessons.id, lessonNotes.lessonId))
+      .leftJoin(courses, eq(courses.id, lessonNotes.courseId))
       .where(and(eq(lessonNotes.userId, userId), isNotNull(lessonNotes.deletedAt)))
       .orderBy(desc(lessonNotes.deletedAt))
       .limit(200),

@@ -211,13 +211,13 @@ async function describeTargets(list: { type: ReportType; id: string }[]): Promis
   const com = ids("comment");
   if (com.length) {
     const rows = await db
-      .select({ id: comments.id, body: comments.body, status: comments.status, author: users.name, articleId: comments.articleId, lessonId: comments.lessonId, threadId: comments.threadId })
+      .select({ id: comments.id, body: comments.body, status: comments.status, author: users.name, articleId: comments.articleId, lessonId: comments.lessonId, threadId: comments.threadId, courseId: comments.courseId })
       .from(comments)
       .innerJoin(users, eq(users.id, comments.userId))
       .where(inArray(comments.id, com));
     const { commentPath } = await import("@/lib/community/comments");
     for (const r of rows) {
-      const p = await commentPath({ id: r.id, articleId: r.articleId, lessonId: r.lessonId, threadId: r.threadId }, "bn").catch(() => null);
+      const p = await commentPath({ id: r.id, articleId: r.articleId, lessonId: r.lessonId, threadId: r.threadId, courseId: r.courseId }, "bn").catch(() => null);
       out.set(`comment:${r.id}`, { title: p?.title ?? null, excerpt: r.body, link: p ? `/bn${p.path}` : null, author: r.author, status: r.status });
     }
   }

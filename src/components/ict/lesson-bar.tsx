@@ -7,8 +7,8 @@ import { useEffect } from "react";
 import Link from "@/components/ui/link";
 
 import { MORE_EVENT } from "./course-shell-client";
-import { openLessonQa } from "./lesson-extras";
 import { useIctMe } from "./me";
+import { useCourseTalk } from "./talk";
 import { askTutor } from "./tutor-panel";
 
 /**
@@ -18,6 +18,7 @@ import { askTutor } from "./tutor-panel";
 export function LessonBar({ lesson, prev, next, labels }: { lesson: string; prev: string; next: string; labels: { prev: string; next: string; prevShort: string; nextShort: string; tutor: string; contents: string; more: string; qa: string } }) {
   const { me } = useIctMe();
   const enrolled = !!me?.enrolled;
+  const talk = useCourseTalk();
   // The course page's "continue" opens the last lesson the learner looked at.
   useEffect(() => {
     if (!enrolled) return;
@@ -44,7 +45,7 @@ export function LessonBar({ lesson, prev, next, labels }: { lesson: string; prev
           <Link href={prev} title={labels.prev} aria-label={labels.prev} className="grid h-10 min-w-14 shrink-0 place-items-center px-2 text-[13px] font-semibold rounded-2xl bg-go text-white transition active:scale-95">
             {labels.prevShort}
           </Link>
-          <button type="button" onClick={() => openLessonQa()} aria-label={labels.qa} title={labels.qa} className={cell}>
+          <button type="button" onClick={() => talk.open("qa")} aria-label={labels.qa} title={labels.qa} className={cell}>
             <span className={pill}>
               <QaIcon className="size-6" />
               <span className="max-w-full truncate px-1">{labels.qa}</span>

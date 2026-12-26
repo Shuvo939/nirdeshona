@@ -12,7 +12,4 @@ export function builtinLessonPath(builtin: string | null | undefined, builtinKey
   return null;
 }
 
-/** The course's own home inside its player (built-in courses), else null. */
-export function builtinHome(builtin: string | null | undefined): string | null {
-  return builtin === "ict" ? "/ict" : null;
-}
+export { builtinHome } from "./builtin-home";

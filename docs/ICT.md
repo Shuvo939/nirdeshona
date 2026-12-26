@@ -116,6 +116,18 @@ the web lab switches Code ↔ Preview; wide SVG labs scroll sideways; the tutor 
 Admin: **Admin → Overview → HSC ICT** shows students, lessons finished, accuracy per lesson,
 30-day activity (lab uses, code runs, AI tutor), challenge passes and the linked bank chapters.
 
+### Q&A, notes and announcements (every course, not only ICT)
+- One popup each (`components/course/panels.tsx`, opened with `openPanel("qa" | "notes" | "news", scope?)`). Q&A and notes have two tabs:
+  this lesson and the whole course. `<HereLesson>` on a lesson page tells the popup which lesson is open; without one it shows the whole course.
+- A question is a row in `comments` on `lesson_id` or `course_id`; the course's list holds both, and an answer always goes to the question's own place.
+  A note is a row in `lesson_notes` on `lesson_id` or `course_id`.
+- Announcements: `course_announcements`, `lib/courses/news.ts`, written in Studio or Admin → Courses → the course. Text only for enrolled learners and staff
+  (others see titles). The bell reaches at most the 800 most recently active learners, once per announcement; never an e-mail.
+- Database use: question lists and announcements come from the shared cache (`lib/shared-cache.ts`, tags `course-qa:<id>`, `course-news:<id>`) and are cleared
+  when something changes; the browser keeps an opened list for five minutes and the learner's notes for the visit.
+- The old way (Q&A under each lesson, a read-only notes list) is kept: Admin → Settings → Courses → "Course Q&A and notes in a popup" = 0.
+- Client files must not import `lib/ict/content` or `course-rows.ts` (every chapter's text would go to the browser): use `lib/ict/lesson-path.ts`. A test guards it.
+
 ### Course popups and settings
 - `components/ict/course-tools.tsx` mounts the course's popups; open one from anywhere with `openTool("search" | "marks" | "study" | "settings")`.
   Each sheet (`components/ict/tools/*`) is loaded when first opened. They are in the "more" sheet, the phone home's shortcuts, and "/" opens search.

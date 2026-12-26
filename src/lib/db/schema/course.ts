@@ -1,4 +1,5 @@
-import { boolean, index, integer, jsonb, pgEnum, pgTable, primaryKey, smallint, text, timestamp, uniqueIndex, uuid } from "drizzle-orm/pg-core";
+import { sql } from "drizzle-orm";
+import { boolean, check, index, integer, jsonb, pgEnum, pgTable, primaryKey, smallint, text, timestamp, uniqueIndex, uuid } from "drizzle-orm/pg-core";
 
 import { users } from "./auth";
 import { exams, levels, subjects } from "./exam";
@@ -145,9 +146,9 @@ export const lessonNotes = pgTable(
     userId: text()
       .notNull()
       .references(() => users.id, { onDelete: "cascade" }),
-    lessonId: uuid()
-      .notNull()
-      .references(() => courseLessons.id, { onDelete: "cascade" }),
+    // Exactly one of the two: a note on a lesson, or on the course as a whole.
+    lessonId: uuid().references(() => courseLessons.id, { onDelete: "cascade" }),
+    courseId: uuid().references(() => courses.id, { onDelete: "cascade" }),
     body: text().notNull(),
     color: text(), // "yellow" | "green" | "blue" | "red" | null
     pinned: boolean().notNull().default(false),
@@ -156,7 +157,27 @@ export const lessonNotes = pgTable(
     createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
     updatedAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
   },
-  (t) => [index().on(t.userId, t.lessonId)],
+  (t) => [index().on(t.userId, t.lessonId), index().on(t.userId, t.courseId), check("lesson_notes_one_target", sql`num_nonnulls(${t.lessonId}, ${t.courseId}) = 1`)],
+);
+
+/** News from the course team to its learners (new chapter, exam date, a correction). */
+export const courseAnnouncements = pgTable(
+  "course_announcements",
+  {
+    id: uuid().primaryKey().defaultRandom(),
+    courseId: uuid()
+      .notNull()
+      .references(() => courses.id, { onDelete: "cascade" }),
+    title: text().notNull(),
+    body: text().notNull().default(""), // Markdown
+    pinned: boolean().notNull().default(false),
+    createdBy: text().references(() => users.id, { onDelete: "set null" }),
+    // Set once when the learners' bells were rung, so an edit never rings them again.
+    notifiedAt: timestamp({ withTimezone: true }),
+    createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index().on(t.courseId, t.createdAt)],
 );
 
 export const courseReviews = pgTable(

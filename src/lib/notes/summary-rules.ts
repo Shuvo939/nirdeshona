@@ -19,7 +19,7 @@ export function notesText(notes: SummaryNote[]): string {
   const out: string[] = [];
   let last = "";
   for (const n of notes) {
-    const head = `${n.moduleTitle} — ${n.lessonTitle}`;
+    const head = [n.moduleTitle, n.lessonTitle].filter(Boolean).join(" — ") || "Whole course";
     if (head !== last) {
       out.push(`\n## ${head}`);
       last = head;
