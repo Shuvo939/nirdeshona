@@ -18,7 +18,7 @@ type Q = IctLabels["qs"];
  * match, predict the output). It is checked here, in the browser: lesson practice teaches, it is
  * not an exam. `onResult` reports the first check (for the lesson's score).
  */
-export function QuestionCard({ q, n, seed, Q, onResult, compact, initial }: { q: Question; n?: number | string; seed: string; Q: Q; onResult?: (right: boolean, answer: Answer) => void; compact?: boolean; initial?: Answer | null }) {
+export function QuestionCard({ q, n, seed, Q, onResult, compact, initial, body }: { q: Question; /** The question as shown, when it has pictures, tables or code. */ body?: ReactNode; n?: number | string; seed: string; Q: Q; onResult?: (right: boolean, answer: Answer) => void; compact?: boolean; initial?: Answer | null }) {
   const kind = kindOf(q);
   const { settings } = useIctPrefs();
   // A saved answer (from the learner's last attempt) is shown already checked.
@@ -87,6 +87,8 @@ export function QuestionCard({ q, n, seed, Q, onResult, compact, initial }: { q:
               />
               <M>{after}</M>
             </p>
+          ) : body ? (
+            body
           ) : (
             <p className="whitespace-pre-line font-semibold leading-relaxed"><M>{q.q.replace(/___/g, "______")}</M></p>
           )}

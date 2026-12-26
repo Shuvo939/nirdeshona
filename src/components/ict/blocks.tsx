@@ -9,7 +9,8 @@ import { cn } from "@/lib/utils";
 
 import type { Question } from "@/lib/ict/questions";
 
-import { BoardDeck, InlineDeck, InlineQuestion, LessonTabs, Reveal } from "./blocks-client";
+import { BoardDeck } from "./board-deck";
+import { InlineDeck, InlineQuestion, LessonTabs, Reveal } from "./blocks-client";
 import { Figure } from "./figures";
 import { Picture } from "./pictures";
 import { Lab, LessonCode } from "./lab";
@@ -19,6 +20,12 @@ const CALLOUT = {
   note: { icon: Info, box: "bg-primary/5 border-primary/20" },
   tip: { icon: Lightbulb, box: "bg-success-soft border-success/30" },
   warn: { icon: AlertTriangle, box: "bg-warning-soft border-warning/30" },
+};
+
+/** "a · b · c" as a list; the dot of Boolean algebra stays (its parts have no Bengali words). */
+const dotList = (s: string) => {
+  const v = s.split(" · ");
+  return v.length > 1 && !s.includes("\n") && v.every((x) => /[\u0980-\u09ff]{2}/.test(x)) ? `- ${v.join("\n- ")}` : s;
 };
 
 /** A lesson's blocks: text, callouts, tables, worked steps, and the labs and runnable code inside it. */
@@ -117,7 +124,7 @@ export function Blocks({ blocks, locale, L, lesson }: { blocks: Block[]; locale:
                 {[b.left, b.right].map((s, k) => (
                   <div key={k} className={cn("rounded-2xl p-4", k ? "bg-muted/60" : "bg-success-soft/70")}>
                     <p className="mb-1 font-bold"><M>{s.title}</M></p>
-                    {md(s.md)}
+                    {md(dotList(s.md))}
                   </div>
                 ))}
               </div>
@@ -172,7 +179,7 @@ export function Blocks({ blocks, locale, L, lesson }: { blocks: Block[]; locale:
                 <ul className="mt-3 grid gap-2 sm:grid-cols-2">
                   {b.items.map((x, k) => (
                     <li key={k} className="flex gap-2.5 rounded-2xl bg-muted/50 px-3 py-2.5 text-[15px] leading-snug">
-                      <span className="mt-0.5 grid size-5 shrink-0 place-items-center rounded-full bg-success text-[11px] font-bold text-white">✓</span>
+                      <span className="mt-0.5 grid size-5 shrink-0 place-items-center rounded-full bg-success text-[11px] font-bold text-background">✓</span>
                       <span><M>{x}</M></span>
                     </li>
                   ))}
@@ -390,7 +397,7 @@ export function Blocks({ blocks, locale, L, lesson }: { blocks: Block[]; locale:
               </section>
             );
           case "board":
-            return <BoardDeck items={b.items} seed={`${lesson}:board`} Q={Q} />;
+            return <BoardDeck lesson={lesson} count={b.n} Q={Q} />;
         }
   }
 }

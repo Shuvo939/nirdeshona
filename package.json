@@ -3,9 +3,9 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "predev": "node scripts/docs/build.mjs && node scripts/ict/build.mjs",
+    "predev": "node scripts/docs/build.mjs && node scripts/ict/build.mjs && node scripts/ict/board.mjs",
     "dev": "next dev",
-    "prebuild": "node scripts/docs/build.mjs && node scripts/ict/build.mjs",
+    "prebuild": "node scripts/docs/build.mjs && node scripts/ict/build.mjs && node scripts/ict/board.mjs",
     "build": "next build",
     "docs": "node scripts/docs/build.mjs",
     "start": "next start",
@@ -20,7 +20,7 @@
     "cf:deploy": "npm run cf:build && opennextjs-cloudflare deploy",
     "cf:typegen": "wrangler types --env-interface CloudflareEnv cloudflare-env.d.ts",
     "e2e": "playwright test",
-    "ict": "node scripts/ict/build.mjs"
+    "ict": "node scripts/ict/build.mjs && node scripts/ict/board.mjs"
   },
   "dependencies": {
     "@codemirror/autocomplete": "^6.20.4",

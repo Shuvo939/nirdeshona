@@ -1,0 +1,110 @@
+# Which lesson each real board MCQ belongs to. Numbers count the chapter's questions over content/packs/hsc/ict/board-*.json in file order.
+# Read by scripts/ict/board.mjs. Every number of a chapter appears exactly once.
+ch1 ict-concept 13
+ch1 global-village 66 92 104 23
+ch1 gv-employment 59 73
+ch1 gv-education 24
+ch1 gv-treatment 110 112
+ch1 gv-office 7
+ch1 gv-business 8 98
+ch1 virtual-reality 18 26 27 35 61 65 68 71 84 106 109 115
+ch1 artificial-intelligence 31 34 39 49 83 95 118
+ch1 robotics 2 3 44 46 47 54 57 60 70 90 113
+ch1 cryosurgery 22 42 45 67 69 75 85 88 100 108 111 116 120
+ch1 space-exploration 29
+ch1 biometrics 10 12 20 25 33 43 48 56 64 76 77 89 97 114 119
+ch1 bioinformatics 9 19 30 40 72 82 94 101 102
+ch1 genetic-engineering 4 14 15 16 37 38 50 51 58 62 78 80 81 86 91 99 107 121
+ch1 nanotechnology 5 6 11 17 21 28 36 41 52 53 63 87 96 103
+ch1 ict-ethics 1 55 93 105 117
+ch1 cyber-crime 32 74 79
+ch2 data-communication 38 67
+ch2 transmission-speed 30 42 58 63 68 70 75 79 85 87 103 112
+ch2 transmission-method 25 61 81 99
+ch2 transmission-mode 3 5 8 14 35 57 62 78 82 83 86 98 109
+ch2 communication-media 111
+ch2 twisted-pair 1 27 44 94
+ch2 coaxial-cable 4
+ch2 optical-fiber 36 46 54 76
+ch2 radio-microwave 24 29 88 102 108
+ch2 wireless-communication 69 73
+ch2 bluetooth 7 20 37 64 96
+ch2 wi-fi 45 53 110
+ch2 wimax 13 90
+ch2 mobile-system 15 17 31 43 49 50 59 60 65 72 100 104 107
+ch2 computer-network 19 106
+ch2 network-types 18 22 26 52 97 105
+ch2 network-kinds 6 66
+ch2 network-devices 2 12 51
+ch2 router-bridge-gateway 28 48 84 89
+ch2 topology 9 10 11 16 21 34 40 41 55 56 71 74 77 95 101
+ch2 cloud 23 32 33 47 80 91 92 93
+ch2 cloud-services 39
+ch3 number-history 31 37
+ch3 number-basics 27 42 71 87 88 99
+ch3 number-types 2 5 12 20 22 32 61 68 70 82 91 100 101 114 120 123 135
+ch3 to-decimal 29 45 46 69
+ch3 conversion 18 24 30 44 73 90 108 111
+ch3 binary-octal-hex 13 19 23 35 40 53 76 80 98 103 104 117 134
+ch3 binary-arithmetic 50 54 55 62 81 95 102 107
+ch3 signed-numbers 3 28 43 93
+ch3 twos-complement 36 47 59 84
+ch3 bcd-code 57 85 92 106
+ch3 ascii-unicode 4 11 49 64 77 86 126 130
+ch3 boolean-algebra 58 65 67 133
+ch3 boolean-simplify 33 52
+ch3 logic-gates 8 10 17 41 48 56 66 96 121 122
+ch3 universal-gates 6 7 14 39 72 79 83 105 118 124 125 127
+ch3 xor-xnor 1 25 75 89 112 113 116 132
+ch3 logic-circuits 15 16 21 109 110 129 131 136 137
+ch3 encoder 26 60 63 94 97
+ch3 decoder 38 74 115 119 128
+ch3 half-adder 9 34
+ch3 flip-flop 78
+ch3 register 51
+ch4 website-basics 1 44 54 56 63 71 78
+ch4 url-domain-dns 4 12 32 34 48 58 61 70 74 79 80 85 88 92 98
+ch4 static-dynamic-website 3 11 82 83
+ch4 website-structure 9 60 93
+ch4 html-introduction 5 45 47 55 59 68
+ch4 html-structure 7 14 17 18 24 25 26 35 62 66 72 84 94
+ch4 headings-paragraphs 6 16 39 50 57 67 89 90
+ch4 text-formatting 20 23 64
+ch4 colors-fonts 19 28 43 65 76 96 97
+ch4 hyperlinks 8 30 31 33 38 49 69 81 87
+ch4 images-html 2 15 27 29 36 41 52 53 73 77 95
+ch4 html-lists 21 22 42
+ch4 tables 13 40 51 86
+ch4 table-rowspan-colspan 75
+ch4 publishing 10 37 46 91
+ch5 language-levels 8 34 35 39 42 43 57 71 77 82 83 88 100
+ch5 translator-programs 1 26 33 36 41 69 76 84
+ch5 program-development 6 52 61 95
+ch5 flowchart 3 4 9 19 37 40 75 78 94
+ch5 program-design-models 97 105
+ch5 c-basics 25 44 60 64 67 87 101 103
+ch5 c-data-types 14 16 18 20 27 46 49 56 70 79 91 96 98 99
+ch5 c-input-output 55 59 62 66 72
+ch5 operators 2 10 12 13 15 73 74 81 90 102
+ch5 relational-logical-operators 24 32 45 63 68 86
+ch5 switch-case 104
+ch5 loops 28 29 51 54 58 85
+ch5 while-do-while 17 22 23 48
+ch5 nested-loops 5 30 31 50 53 80
+ch5 loop-programs 92 93
+ch5 arrays 7 11
+ch5 two-dimensional-array 47
+ch5 strings 21
+ch5 functions 38 65 89
+ch6 database-basics 7 9 34
+ch6 dbms-rdbms 10 22 25 35
+ch6 field-data-types 1 13 16 29
+ch6 keys-relations 3 23 27
+ch6 database-relations 4 11 30 31
+ch6 sql-ddl-dml 12 15 17 33
+ch6 sql-insert-update-delete 21
+ch6 sql-select 14 19
+ch6 query-types 6 24 26 28 37
+ch6 sort-index-security 5 20 36
+ch6 corporate-government-database 32
+ch6 data-encryption 2 8 18

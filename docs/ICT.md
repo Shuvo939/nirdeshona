@@ -79,6 +79,10 @@ Migration `0080` (additive):
 - Creative questions: real board papers are written once in `content/ict/board-cq/<board>-<year>.txt` (stem, four parts, model answer
   each); `npx tsx scripts/content/ict-cq.ts` makes the site packs (`content/packs/hsc/ict/cq-*.json`) and the course banks
   (`src/lib/ict/content/bank/board-cq/`). `cq-source.test.ts` fails when they are out of step. Raise the pack in `VERSIONS` after a change that is live.
+- Real board MCQs inside lessons: `content/ict/board-map.txt` says which lesson each one belongs to; `node scripts/ict/board.mjs` (also in `predev`/`prebuild`)
+  writes one git-ignored JSON per lesson (`public/vendor/ict-board`, fetched when the deck nears the screen) and the counts in `content/board.ts`.
+- The deeper part of each lesson (explanation, worked examples, tips, how the exam asks it, written answers) is plain text in `content/ict/deep/ch<N>.txt`;
+  after an edit run `node scripts/ict/deep.mjs` (the markers are explained at its top). `withMore` puts it after the lesson's own blocks; `deep.test.ts` guards both.
 - Our own creative questions use the same text format in `content/ict/cq/`: `ch<n>.txt` (chapter bank + site pack `cq-chapter-<n>.json`) and
   `model-01.txt` (`creative-01.json`). The course bank is `src/lib/ict/content/bank/cq/`. Never edit the generated files. Write a block formula
   with each `$$` alone on its line (a test checks it) and keep it narrow enough for a 360 px phone: rules used go in a line below, not beside.
