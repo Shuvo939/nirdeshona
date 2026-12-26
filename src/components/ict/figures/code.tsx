@@ -75,39 +75,3 @@ export function CompileFlow() {
     </FigFrame>
   );
 }
-
-/** Two tables joined by a key: student.dept_id → department.id. */
-export function TableRelation() {
-  const t = (x: number, title: string, cols: string[], rows: string[][], pk: number, fk?: number) => (
-    <g transform={`translate(${x} 0)`}>
-      <rect x={0} y={10} width={250} height={34} rx={10} className="fill-foreground" />
-      <text x={14} y={32} className="fill-background font-mono text-[13px] font-bold">{title}</text>
-      {cols.map((c, i) => (
-        <g key={c}>
-          <rect x={0 + i * (250 / cols.length)} y={48} width={250 / cols.length - 2} height={26} rx={6} className={i === pk ? "fill-warning-soft" : i === fk ? "fill-success-soft" : "fill-muted"} />
-          <text x={8 + i * (250 / cols.length)} y={65} className="fill-foreground font-mono text-[11px] font-bold">
-            {i === pk ? "PK · " : i === fk ? "FK · " : ""}
-            {c}
-          </text>
-        </g>
-      ))}
-      {rows.map((r, ri) =>
-        r.map((v, i) => (
-          <text key={`${ri}-${i}`} x={8 + i * (250 / cols.length)} y={96 + ri * 22} className="fill-foreground font-mono text-[11px]">{v}</text>
-        )),
-      )}
-    </g>
-  );
-  return (
-    <FigFrame caption="প্রাইমারি কী আর ফরেন কী দিয়ে দুই টেবিলের সম্পর্ক (one-to-many)" legend={[["bg-warning-soft", "প্রাইমারি কী"], ["bg-success-soft", "ফরেন কী"]]}>
-      <svg viewBox="0 0 640 180" className="h-auto w-full min-w-[600px]" role="img" aria-label="প্রাইমারি কী ও ফরেন কী">
-        {t(10, "student", ["roll", "name", "dept_id"], [["101", "রিয়া", "1"], ["102", "সাকিব", "2"], ["103", "তানিয়া", "1"]], 0, 2)}
-        {t(380, "department", ["id", "name"], [["1", "বিজ্ঞান"], ["2", "ব্যবসায়"]], 0)}
-        <path d="M 252 61 C 320 61, 320 61, 378 61" fill="none" className="stroke-foreground" strokeWidth={2} strokeDasharray="6 4">
-          <animate attributeName="stroke-dashoffset" from="20" to="0" dur="1s" repeatCount="indefinite" />
-        </path>
-        <text x={315} y={52} textAnchor="middle" className="fill-muted-foreground text-[10px]">অনেক → এক</text>
-      </svg>
-    </FigFrame>
-  );
-}

@@ -1,4 +1,8 @@
 import type { Chapter } from "../types";
+import { cq6, short6 } from "./bank/ch6";
+import { databaseBasics, dataTypes6, dbmsRdbms, keys, relations } from "./ch6/a-concept";
+import { queryTypes, sqlChange, sqlCreate, sqlGroup, sqlJoin, sqlSelect, sqlWhere } from "./ch6/b-sql";
+import { dbSecurity, encryption, orgDatabases, sortIndex, sqlPractice } from "./ch6/c-use";
 
 export const ch6: Chapter = {
   n: 6,
@@ -7,7 +11,7 @@ export const ch6: Chapter = {
   en: "Database Management System",
   blurb: "ডেটা ও তথ্য, DBMS, টেবিল-রেকর্ড-ফিল্ড, কী ও রিলেশন, SQL দিয়ে টেবিল বানানো, ডেটা রাখা ও খোঁজা, সর্টিং-ইনডেক্সিং আর ডেটা এনক্রিপশন।",
   intro:
-    "ব্যাংক, হাসপাতাল, পরীক্ষার ফলাফল — সব জায়গায় বিপুল তথ্য গুছিয়ে রাখতে ডেটাবেজ লাগে। এই অধ্যায়ে দেখব তথ্য কীভাবে টেবিলে সাজানো হয়, টেবিলগুলো কীভাবে একে অপরের সঙ্গে সম্পর্কিত থাকে, আর SQL লিখে কীভাবে তথ্য রাখা, বদলানো ও খোঁজা যায়। প্রতিটি SQL তুমি এখানেই একটি আলাদা ডেটাবেজে চালাতে পারবে।",
+    "ব্যাংক, হাসপাতাল, পরীক্ষার ফলাফল: সব জায়গায় বিপুল তথ্য গুছিয়ে রাখতে ডেটাবেজ লাগে। এই অধ্যায়ে দেখব তথ্য কীভাবে টেবিলে সাজানো হয়, টেবিলগুলো কীভাবে একে অপরের সঙ্গে সম্পর্কিত থাকে, আর SQL লিখে কীভাবে তথ্য রাখা, বদলানো ও খোঁজা যায়। প্রতিটি SQL তুমি এখানেই একটি আলাদা ডেটাবেজে চালাতে পারবে।",
   objectives: [
     "ডেটা, তথ্য, ডেটাবেজ ও DBMS-এর পার্থক্য করতে পারবে",
     "ফিল্ড, রেকর্ড, টেবিল ও ডেটা টাইপ ব্যাখ্যা করতে পারবে",
@@ -17,145 +21,7 @@ export const ch6: Chapter = {
     "সর্টিং, ইনডেক্সিং ও ডেটা এনক্রিপশনের ধারণা দিতে পারবে",
   ],
   labs: ["sql", "dbdesign", "cipher"],
-  lessons: [
-    {
-      slug: "database-basics",
-      title: "ডেটাবেজ ও DBMS",
-      en: "Data, information, database, DBMS, field, record, table, data types",
-      minutes: 15,
-      level: 1,
-      objectives: ["ডেটা ও তথ্যের পার্থক্য করতে পারবে", "DBMS-এর কাজ ও উদাহরণ বলতে পারবে", "ফিল্ড, রেকর্ড ও টেবিল চিনতে পারবে"],
-      blocks: [
-        {
-          t: "levels",
-          basic: "**ডেটা** হলো কাঁচা তথ্য — 85, রাফি, ICT। এগুলো সাজিয়ে অর্থপূর্ণ করলে হয় **তথ্য (Information)** — 'রাফি ICT-তে 85 পেয়েছে'। পরস্পর সম্পর্কিত ডেটার সুশৃঙ্খল সংগ্রহকে **ডেটাবেজ** বলে।",
-          detail: "ডেটাবেজ তৈরি, ব্যবহার ও নিয়ন্ত্রণের সফটওয়্যারকে **DBMS (Database Management System)** বলে — যেমন MySQL, PostgreSQL, Oracle, Microsoft Access, SQLite। DBMS ডেটা সংরক্ষণ, খোঁজা, হালনাগাদ, নিরাপত্তা ও একাধিক ব্যবহারকারীর একসঙ্গে কাজের সুবিধা দেয়।",
-          practice: "এই ওয়েবসাইটও PostgreSQL ডেটাবেজে তোমার অ্যাকাউন্ট, পরীক্ষার উত্তর আর অগ্রগতি রাখে। আর নিচের SQL ল্যাব চলে SQLite-এ — তোমার ব্রাউজারের ভেতরেই একটি ছোট আলাদা ডেটাবেজে।",
-        },
-        {
-          t: "md",
-          md: "### টেবিলের গঠন\n\n- **ফিল্ড (Field) / কলাম:** একটি বৈশিষ্ট্য — রোল, নাম, নম্বর\n- **রেকর্ড (Record) / সারি:** একজনের সব তথ্য — 101, রাফি, 85\n- **টেবিল (Table) / রিলেশন:** একই ধরনের রেকর্ডের সমষ্টি\n\nরিলেশনাল ডেটাবেজের তত্ত্ব দেন **ই. এফ. কড (E. F. Codd)**, ১৯৭০ সালে।\n\n### ডেটা টাইপ\n\n| টাইপ | কী রাখে |\n|---|---|\n| INTEGER | পূর্ণসংখ্যা |\n| REAL / DECIMAL | দশমিক সংখ্যা |\n| TEXT / VARCHAR(n) | লেখা |\n| DATE | তারিখ |\n| BOOLEAN | হ্যাঁ/না |",
-        },
-        { t: "lab", lab: "sql", props: { preset: "students", sql: "SELECT * FROM student;" }, caption: "student টেবিল — কলামগুলো ফিল্ড, প্রতিটি সারি একটি রেকর্ড" },
-      ],
-      mistakes: ["ডেটা আর তথ্যকে এক ভাবা", "টেবিলের সারিকে ফিল্ড বলা — সারি হলো রেকর্ড"],
-      checks: [
-        { q: "নিচের কোনটি DBMS?", options: ["MS Word", "MySQL", "Photoshop", "Chrome"], a: 1, why: "MySQL একটি রিলেশনাল DBMS।" },
-        { q: "টেবিলের একটি সারিকে কী বলে?", options: ["ফিল্ড", "রেকর্ড", "কী", "ইনডেক্স"], a: 1, why: "সারি = রেকর্ড, কলাম = ফিল্ড।" },
-        { q: "রিলেশনাল ডেটাবেজের জনক কে?", options: ["ই. এফ. কড", "ডেনিস রিচি", "টিম বার্নার্স-লি", "জর্জ বুল"], a: 0, why: "১৯৭০ সালে ই. এফ. কড।" },
-        { q: "প্রক্রিয়া করে অর্থপূর্ণ করা ডেটাকে কী বলে?", options: ["কাঁচা ডেটা", "তথ্য", "ফিল্ড", "কোড"], a: 1, why: "তথ্য (Information)।" },
-      ],
-    },
-    {
-      slug: "keys-relations",
-      title: "কী ও রিলেশন",
-      en: "Primary key, composite key, foreign key, candidate key; 1:1, 1:n, n:n; ER diagram",
-      minutes: 20,
-      level: 2,
-      prereq: ["ch6/database-basics"],
-      objectives: ["প্রাইমারি, কম্পোজিট, ক্যান্ডিডেট ও ফরেন কী চিনতে পারবে", "টেবিলের মধ্যে সম্পর্কের ধরন ব্যাখ্যা করতে পারবে", "সহজ ER ধারণা আঁকতে পারবে"],
-      blocks: [
-        {
-          t: "md",
-          md: "### কী (Key)\n\n- **প্রাইমারি কী (Primary Key):** যে ফিল্ড প্রতিটি রেকর্ডকে আলাদা করে চেনায় — মান **অনন্য (unique)** এবং **খালি (NULL) থাকতে পারে না**। যেমন রোল নম্বর, জাতীয় পরিচয়পত্র নম্বর।\n- **ক্যান্ডিডেট কী:** যেসব ফিল্ড প্রাইমারি কী হওয়ার যোগ্য। তার একটিকে প্রাইমারি করা হয়, বাকিগুলো **অল্টারনেট কী**।\n- **কম্পোজিট কী:** একাধিক ফিল্ড মিলে প্রাইমারি কী — যেমন (রোল, বিষয়) মিলে ফলাফলের সারি চেনায়।\n- **ফরেন কী (Foreign Key):** এক টেবিলের যে ফিল্ড অন্য টেবিলের প্রাইমারি কী-কে নির্দেশ করে — টেবিলের মধ্যে সম্পর্ক তৈরি করে।\n\n### রিলেশন (সম্পর্ক)\n\n| ধরন | উদাহরণ |\n|---|---|\n| এক-এক (1:1) | একজন নাগরিক — একটি জাতীয় পরিচয়পত্র |\n| এক-বহু (1:n) | একটি বিভাগ — অনেক শিক্ষার্থী |\n| বহু-বহু (m:n) | অনেক শিক্ষার্থী — অনেক কোর্স (মাঝে একটি সংযোগ টেবিল লাগে) |\n\n**ER ডায়াগ্রাম (Entity Relationship)** দিয়ে টেবিল (entity), তাদের বৈশিষ্ট্য (attribute) ও সম্পর্ক আঁকা হয়: আয়তক্ষেত্রে entity, ডিম্বাকৃতিতে attribute, রম্বসে relationship।",
-        },
-        { t: "lab", lab: "dbdesign", caption: "শিক্ষার্থী আর বিভাগ টেবিলের সম্পর্ক — কোন ফিল্ড কোন টেবিলের দিকে নির্দেশ করে" },
-        { t: "lab", lab: "sql", props: { preset: "school", sql: "-- ফরেন কী দিয়ে দুই টেবিল জোড়া\nSELECT s.name, d.name AS department\nFROM student s JOIN department d ON s.dept_id = d.id;" }, caption: "JOIN — দুই টেবিলের তথ্য একসঙ্গে" },
-      ],
-      mistakes: ["নাম কে প্রাইমারি কী বানানো — একই নামের দুজন থাকতে পারে", "ফরেন কী-তে এমন মান দেওয়া যা মূল টেবিলে নেই"],
-      checks: [
-        { q: "প্রাইমারি কী-এর মান কেমন হতে হয়?", options: ["পুনরাবৃত্ত হতে পারে", "অনন্য ও খালি নয়", "সবসময় সংখ্যা", "সবসময় লেখা"], a: 1, why: "unique এবং NOT NULL।" },
-        { q: "একটি বিভাগে অনেক শিক্ষার্থী — এটি কোন সম্পর্ক?", options: ["1:1", "1:n", "m:n", "কোনোটিই নয়"], a: 1, why: "এক-বহু।" },
-        { q: "অন্য টেবিলের প্রাইমারি কী-কে নির্দেশকারী ফিল্ড কোনটি?", options: ["কম্পোজিট কী", "ফরেন কী", "ক্যান্ডিডেট কী", "সুপার কী"], a: 1, why: "ফরেন কী টেবিলের মধ্যে সংযোগ তৈরি করে।" },
-        { q: "ER ডায়াগ্রামে সম্পর্ক বোঝাতে কোন প্রতীক?", options: ["আয়তক্ষেত্র", "ডিম্বাকৃতি", "রম্বস", "বৃত্ত"], a: 2, why: "রম্বস = relationship।" },
-      ],
-    },
-    {
-      slug: "sql-ddl-dml",
-      title: "SQL: টেবিল তৈরি ও ডেটা সংযোজন-হালনাগাদ-মুছে ফেলা",
-      en: "SQL, DDL, DML: CREATE, INSERT, UPDATE, DELETE, ALTER, DROP",
-      minutes: 22,
-      level: 2,
-      prereq: ["ch6/keys-relations"],
-      objectives: ["DDL ও DML-এর পার্থক্য করতে পারবে", "CREATE TABLE দিয়ে টেবিল বানাতে পারবে", "INSERT, UPDATE, DELETE লিখতে পারবে"],
-      blocks: [
-        {
-          t: "md",
-          md: "**SQL (Structured Query Language)** ডেটাবেজের সঙ্গে কথা বলার ভাষা (চতুর্থ প্রজন্মের)। এর নির্দেশগুলো কয়েক ভাগে:\n\n- **DDL (Data Definition Language):** গঠন তৈরি ও বদল — `CREATE`, `ALTER`, `DROP`\n- **DML (Data Manipulation Language):** ডেটা নিয়ে কাজ — `INSERT`, `UPDATE`, `DELETE`, `SELECT`\n- **DCL (Data Control Language):** অনুমতি — `GRANT`, `REVOKE`\n\nSQL কীওয়ার্ড বড় বা ছোট হাতের যেকোনোটিতে লেখা যায়; প্রতিটি নির্দেশ `;` দিয়ে শেষ হয়।",
-        },
-        {
-          t: "lab",
-          lab: "sql",
-          props: {
-            preset: "empty",
-            sql: "CREATE TABLE book (\n  id INTEGER PRIMARY KEY,\n  title TEXT NOT NULL,\n  writer TEXT,\n  price REAL\n);\n\nINSERT INTO book (id, title, writer, price) VALUES\n  (1, 'পদ্মা নদীর মাঝি', 'মানিক বন্দ্যোপাধ্যায়', 250),\n  (2, 'লালসালু', 'সৈয়দ ওয়ালীউল্লাহ', 180),\n  (3, 'দেবদাস', 'শরৎচন্দ্র চট্টোপাধ্যায়', 150);\n\nUPDATE book SET price = 200 WHERE id = 3;\n\nDELETE FROM book WHERE id = 2;\n\nSELECT * FROM book;",
-          },
-          caption: "টেবিল বানাও, ডেটা রাখো, বদলাও, মুছো — এক এক লাইন বদলে আবার চালাও",
-        },
-        { t: "warn", md: "`UPDATE` বা `DELETE`-এ **WHERE না দিলে টেবিলের সব সারি** বদলে বা মুছে যায়। আসল ডেটাবেজে এটি বড় দুর্ঘটনা — এখানে নিশ্চিন্তে চেষ্টা করে দেখো, ল্যাবের ডেটাবেজ শুধু তোমার ব্রাউজারে।" },
-      ],
-      mistakes: ["লেখার মান উদ্ধৃতি চিহ্ন ছাড়া লেখা: VALUES (1, Rahim)", "UPDATE/DELETE-এ WHERE ভুলে যাওয়া", "প্রাইমারি কী-তে একই মান দুবার দেওয়া"],
-      task: { title: "নিজে করো", md: "ল্যাবে একটি teacher টেবিল বানাও (id, name, subject, salary)। তিনজন শিক্ষক যোগ করো, একজনের বেতন ১০% বাড়াও (UPDATE … SET salary = salary * 1.1), তারপর সবাইকে দেখাও।", lab: "sql" },
-      checks: [
-        { q: "নিচের কোনটি DDL নির্দেশ?", options: ["INSERT", "SELECT", "CREATE", "UPDATE"], a: 2, why: "CREATE গঠন তৈরি করে।" },
-        { q: "টেবিলে নতুন রেকর্ড যোগের নির্দেশ কোনটি?", options: ["ADD", "INSERT INTO", "UPDATE", "CREATE"], a: 1, why: "INSERT INTO … VALUES …" },
-        { q: "DELETE FROM student; — কী হবে?", options: ["টেবিল মুছে যাবে", "সব সারি মুছে যাবে, টেবিল থাকবে", "কিছুই হবে না", "এরর"], a: 1, why: "WHERE নেই, তাই সব রেকর্ড মুছে যায়; টেবিল মুছতে DROP লাগে।" },
-        { q: "টেবিলের গঠন বদলাতে (নতুন কলাম) কোনটি?", options: ["ALTER TABLE", "UPDATE", "MODIFY ROW", "INSERT"], a: 0, why: "ALTER TABLE … ADD COLUMN …" },
-      ],
-    },
-    {
-      slug: "sql-select",
-      title: "SQL কোয়েরি: SELECT, WHERE, ORDER BY",
-      en: "SELECT, WHERE, AND/OR, LIKE, BETWEEN, ORDER BY, aggregate functions, GROUP BY",
-      minutes: 22,
-      level: 2,
-      prereq: ["ch6/sql-ddl-dml"],
-      objectives: ["SELECT দিয়ে নির্দিষ্ট কলাম ও সারি খুঁজতে পারবে", "WHERE-এ শর্ত ও AND/OR/LIKE/BETWEEN ব্যবহার করতে পারবে", "ORDER BY দিয়ে সাজাতে পারবে", "COUNT, SUM, AVG, MAX, MIN ব্যবহার করতে পারবে"],
-      blocks: [
-        {
-          t: "md",
-          md: "```sql\nSELECT কলাম১, কলাম২   -- কোন কলাম (* = সব)\nFROM টেবিল            -- কোন টেবিল থেকে\nWHERE শর্ত            -- কোন সারি\nORDER BY কলাম DESC;    -- সাজানো (ASC ছোট থেকে বড়, DESC বড় থেকে ছোট)\n```\n\nশর্তে: `=`, `<>` (সমান নয়), `>`, `<`, `>=`, `<=`, `AND`, `OR`, `NOT`, `BETWEEN 60 AND 80`, `IN ('ICT','Math')`, `LIKE 'র%'` (র দিয়ে শুরু; `%` = যেকোনো কিছু, `_` = একটি অক্ষর)।\n\n**সমষ্টি ফাংশন:** `COUNT(*)`, `SUM(marks)`, `AVG(marks)`, `MAX(marks)`, `MIN(marks)` — `GROUP BY` দিয়ে দলভিত্তিক হিসাব।",
-        },
-        { t: "lab", lab: "sql", props: { preset: "students", sql: "SELECT name, marks\nFROM student\nWHERE marks >= 80\nORDER BY marks DESC;" }, caption: "যারা ৮০ বা তার বেশি পেয়েছে, বড় থেকে ছোট — শর্ত বদলে দেখো" },
-        { t: "lab", lab: "sql", props: { preset: "students", sql: "SELECT section, COUNT(*) AS students, AVG(marks) AS average, MAX(marks) AS top\nFROM student\nGROUP BY section;" }, caption: "শাখাভিত্তিক শিক্ষার্থী সংখ্যা, গড় আর সর্বোচ্চ নম্বর" },
-      ],
-      mistakes: ["লেখার শর্তে উদ্ধৃতি না দেওয়া: WHERE name = Rafi", "WHERE-এর জায়গায় সমষ্টি ফাংশনের শর্ত লেখা — দলের শর্তে HAVING লাগে"],
-      task: { title: "চ্যালেঞ্জ", md: "ল্যাবে লেখো: (১) যাদের নাম 'র' দিয়ে শুরু তাদের তালিকা, (২) ৬০ থেকে ৭৯ নম্বর পাওয়াদের সংখ্যা, (৩) সবচেয়ে কম নম্বর পাওয়া শিক্ষার্থীর নাম।", lab: "sql" },
-      checks: [
-        { q: "নম্বর অনুযায়ী বড় থেকে ছোট সাজাতে কোনটি?", options: ["ORDER BY marks ASC", "ORDER BY marks DESC", "SORT marks", "GROUP BY marks"], a: 1, why: "DESC = descending।" },
-        { q: "LIKE 'R%' কী খোঁজে?", options: ["R দিয়ে শেষ", "R দিয়ে শুরু", "শুধু R", "R নেই এমন"], a: 1, why: "% যেকোনো সংখ্যক অক্ষর।" },
-        { q: "মোট রেকর্ড সংখ্যা জানতে কোন ফাংশন?", options: ["SUM()", "COUNT()", "MAX()", "AVG()"], a: 1, why: "COUNT(*)।" },
-        { q: "SELECT * — এখানে * কী বোঝায়?", options: ["গুণ", "সব কলাম", "সব টেবিল", "প্রাইমারি কী"], a: 1, why: "সব কলাম।" },
-      ],
-    },
-    {
-      slug: "sort-index-security",
-      title: "সর্টিং, ইনডেক্সিং ও ডেটাবেজ নিরাপত্তা",
-      en: "Sorting, indexing, data security, encryption, decryption",
-      minutes: 15,
-      level: 2,
-      objectives: ["সর্টিং ও ইনডেক্সিংয়ের পার্থক্য বলতে পারবে", "ডেটা এনক্রিপশন ও ডিক্রিপশনের ধারণা দিতে পারবে"],
-      blocks: [
-        {
-          t: "md",
-          md: "### সর্টিং ও ইনডেক্সিং\n\n- **সর্টিং:** রেকর্ডগুলোকে কোনো ফিল্ড অনুযায়ী ছোট থেকে বড় (Ascending) বা বড় থেকে ছোট (Descending) ক্রমে **আসলেই সাজিয়ে** রাখা।\n- **ইনডেক্সিং:** মূল ডেটা না সরিয়ে আলাদা একটি সূচি (বইয়ের নির্ঘণ্টের মতো) রাখা, যেটা দেখে দ্রুত খোঁজা যায়। একাধিক ইনডেক্স রাখা যায়, নতুন রেকর্ড যোগে পুরো টেবিল আবার সাজাতে হয় না — তবে বাড়তি জায়গা লাগে।\n\n```sql\nCREATE INDEX idx_marks ON student(marks);\n```\n\n### ডেটাবেজ নিরাপত্তা\n\nঅননুমোদিত ব্যক্তি যেন তথ্য দেখতে, বদলাতে বা মুছতে না পারে: পাসওয়ার্ড ও ব্যবহারকারীর অনুমতি (GRANT/REVOKE), নিয়মিত ব্যাকআপ, অডিট লগ, আর **এনক্রিপশন**।\n\n### এনক্রিপশন (Encryption)\n\nপড়ার উপযোগী তথ্যকে (**প্লেইনটেক্সট**) একটি নিয়ম ও **কী (key)** দিয়ে দুর্বোধ্য রূপে (**সাইফারটেক্সট**) রূপান্তর। উল্টো প্রক্রিয়া **ডিক্রিপশন**।\n\n- **সিমেট্রিক (Symmetric):** একই কী দিয়ে এনক্রিপ্ট ও ডিক্রিপ্ট।\n- **অ্যাসিমেট্রিক (Asymmetric / Public key):** পাবলিক কী দিয়ে এনক্রিপ্ট, প্রাইভেট কী দিয়ে ডিক্রিপ্ট।\n\nপ্রাচীন ও সবচেয়ে সহজ উদাহরণ **সিজার সাইফার** — প্রতিটি অক্ষরকে নির্দিষ্ট সংখ্যক ঘর সরিয়ে লেখা (key = 3 হলে A → D)। এটি সিমেট্রিক।",
-        },
-        { t: "lab", lab: "cipher", caption: "সিজার সাইফার — কী বদলে এনক্রিপ্ট আর ডিক্রিপ্ট করে দেখো" },
-        { t: "lab", lab: "sql", props: { preset: "students", sql: "CREATE INDEX idx_marks ON student(marks);\nSELECT name FROM sqlite_master WHERE type = 'index';" }, caption: "ইনডেক্স তৈরি — ডেটা যেমন ছিল তেমনই থাকে" },
-      ],
-      mistakes: ["ইনডেক্সিংয়ে মূল ডেটা সাজানো হয় ভাবা", "এনক্রিপশন আর পাসওয়ার্ডকে এক ভাবা"],
-      checks: [
-        { q: "মূল ডেটা না সরিয়ে দ্রুত খোঁজার জন্য কোনটি?", options: ["সর্টিং", "ইনডেক্সিং", "এনক্রিপশন", "ব্যাকআপ"], a: 1, why: "ইনডেক্স আলাদা সূচি রাখে।" },
-        { q: "সিজার সাইফারে key = 3 হলে 'B' কী হবে?", options: ["A", "D", "E", "C"], a: 2, why: "B → C → D → E।" },
-        { q: "একই কী দিয়ে এনক্রিপ্ট ও ডিক্রিপ্ট হয় কোন পদ্ধতিতে?", options: ["সিমেট্রিক", "অ্যাসিমেট্রিক", "পাবলিক কী", "হ্যাশিং"], a: 0, why: "সিমেট্রিক এনক্রিপশন।" },
-        { q: "এনক্রিপশনের পর পাওয়া দুর্বোধ্য লেখাকে কী বলে?", options: ["প্লেইনটেক্সট", "সাইফারটেক্সট", "কী", "হ্যাশ"], a: 1, why: "সাইফারটেক্সট।" },
-      ],
-    },
-  ],
-  cq: [
-    {
-      stem: "একটি কলেজের student টেবিলে roll, name, dept_id, marks ফিল্ড আছে এবং department টেবিলে id, name আছে। অধ্যক্ষ ICT বিভাগের যাদের নম্বর ৮০-এর বেশি তাদের তালিকা নম্বর অনুযায়ী সাজিয়ে চাইলেন।",
-      parts: ["DBMS কী?", "student টেবিলের dept_id কে ফরেন কী বলা হয় কেন — ব্যাখ্যা করো।", "উদ্দীপকের দুই টেবিলের সম্পর্ক ER ধারণায় দেখাও।", "অধ্যক্ষের চাওয়া তালিকার জন্য SQL কোয়েরি লেখো এবং কোয়েরির প্রতিটি অংশ বিশ্লেষণ করো।"],
-    },
-  ],
+  lessons: [databaseBasics, dbmsRdbms, dataTypes6, keys, relations, sqlCreate, sqlChange, sqlSelect, sqlWhere, sqlGroup, sqlJoin, queryTypes, sortIndex, orgDatabases, dbSecurity, encryption, sqlPractice],
+  cq: cq6,
+  short: short6,
 };

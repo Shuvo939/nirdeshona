@@ -43,6 +43,8 @@ Output is capped (64 KB). Fork bombs, file access and network calls are not poss
 runtimes (no `fork`, no real filesystem beyond Pyodide's in-memory one, no sockets).
 
 **Honest limits.**
+- The SQL lab checks foreign keys (`PRAGMA foreign_keys`), explains common mistakes in Bangla and starts its SQLite only when scrolled near.
+  `src/lib/ict/sql-run.test.ts` runs every SQL lab, ```sql block, model answer and challenge in the worker file.
 - Our build patches JSCPP (`scripts/ict/build.mjs`): integer division truncates, short array initialisers fill with 0, `main` may end
   without `return`, `strcmp`/`puts` behave like C, `strrev`/`strupr`/`strlwr` exist. `modernC()` accepts textbook C (`void main()`, `conio.h`,
   `#define` constants); `lintC()` explains what the lab cannot run. `src/lib/ict/c-run.test.ts` runs every C example, prediction and

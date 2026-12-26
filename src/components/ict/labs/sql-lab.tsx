@@ -25,6 +25,7 @@ export function SqlLab({ L, preset: p0 = "students", sql: s0, lesson, onResult, 
   const [busy, setBusy] = useState(false);
   const session = useRef<SqlSession | null>(null);
   const mark = useLabUse();
+  const root = useRef<HTMLDivElement>(null);
 
   const fresh = useCallback(async (p: string) => {
     session.current ??= new SqlSession();
@@ -32,8 +33,18 @@ export function SqlLab({ L, preset: p0 = "students", sql: s0, lesson, onResult, 
     setRes(r.ok ? { ...r, results: [] } : r);
   }, []);
   useEffect(() => {
-    void fresh(preset);
+    // A lesson can hold several labs: each starts its own SQLite only when the reader comes near it.
+    const io = new IntersectionObserver(
+      (seen) => {
+        if (!seen.some((x) => x.isIntersecting)) return;
+        io.disconnect();
+        if (!session.current) void fresh(preset);
+      },
+      { rootMargin: "400px" },
+    );
+    if (root.current) io.observe(root.current);
     return () => {
+      io.disconnect();
       session.current?.close();
       session.current = null;
     };
@@ -58,17 +69,22 @@ export function SqlLab({ L, preset: p0 = "students", sql: s0, lesson, onResult, 
 
   return (
     <LabFrame>
-      <p className="mb-1.5 text-xs font-semibold text-muted-foreground">{S.preset}</p>
-      <div className={chipRow}>
-        {Object.entries(SQL_PRESETS).map(([k, v]) => (
-          <button key={k} type="button" onClick={() => choose(k)} className={chip(k === preset)}>
-            {v.label}
-          </button>
-        ))}
-      </div>
-      <div className="mt-3 grid gap-3 lg:grid-cols-[minmax(0,1fr)_15rem]">
+      <div ref={root} />
+      {!(lesson && s0) && (
+        <>
+          <p className="mb-1.5 text-xs font-semibold text-muted-foreground">{S.preset}</p>
+          <div className={cn(chipRow, "mb-3")}>
+            {Object.entries(SQL_PRESETS).map(([k, v]) => (
+              <button key={k} type="button" onClick={() => choose(k)} className={chip(k === preset)}>
+                {v.label}
+              </button>
+            ))}
+          </div>
+        </>
+      )}
+      <div className="grid gap-3 lg:grid-cols-[minmax(0,1fr)_15rem]">
         <div className="flex min-w-0 flex-col gap-2">
-          <CodeEditor value={sql} onChange={(v) => (setSql(v), onSql?.(v))} lang="sql" label="SQL" minHeight={150} onRun={run} />
+          <CodeEditor value={sql} onChange={(v) => (setSql(v), onSql?.(v))} lang="sql" label="SQL" minHeight={s0 ? 60 : 150} onRun={run} />
           <div className="flex flex-wrap gap-1.5">
             <button type="button" onClick={run} className="inline-flex h-9 items-center gap-1.5 rounded-full bg-primary px-4 text-sm font-semibold text-primary-foreground" title="Ctrl + Enter">
               {busy ? <Loader2 className="size-4 animate-spin" /> : <Play className="size-4" />} {S.run}

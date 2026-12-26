@@ -3,19 +3,13 @@ import type { Block, Chapter } from "../../types";
 import { more1 } from "./ch1";
 import { more2 } from "./ch2";
 import { more3 } from "./ch3";
-import { more6 } from "./ch6";
 import type { ChapterMore } from "./types";
 
-const MORE: Record<number, ChapterMore> = { 1: more1, 2: more2, 3: more3, 6: more6 };
+const MORE: Record<number, ChapterMore> = { 1: more1, 2: more2, 3: more3 };
 
 /** Drawn figures placed in lessons (after the lesson's own lead blocks): chapter → lesson → figures. */
 const FIGS: Record<number, Record<string, Block[]>> = {
   2: { "ip-addressing": [{ t: "figure", fig: "ip-bits", props: { ip: "192.168.1.10", prefix: 24 } }] },
-  6: {
-    "database-basics": [{ t: "figure", fig: "table-anatomy" }],
-    "sql-select": [{ t: "figure", fig: "query-filter" }],
-    "sort-index-security": [{ t: "figure", fig: "index-pointer" }],
-  },
 };
 
 /** A chapter with its lessons' extra teaching blocks and questions merged in. */
