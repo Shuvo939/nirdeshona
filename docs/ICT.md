@@ -120,6 +120,11 @@ Admin: **Admin → Overview → HSC ICT** shows students, lessons finished, accu
 **The lab bench.** `labs/bench.tsx` keeps a lab's whole state as one object (`useBench`) and gives undo/redo, guided experiments, a notebook of readings
 and saved set-ups (localStorage, `nd.ict.bench.<lab>`), full screen and the step player (`usePlayer`). The maths behind the labs is in `lib/ict/{number,logic,net}.ts`, tested in `lab-tools.test.ts`.
 
+**The code playground.** `lib/ict/tune.ts` finds the values in a program or page (`findKnobs`, `findPageKnobs`) and `components/ict/knobs.tsx` puts a slider, colour box or list on each;
+turning one edits the code, and the runner runs it again while that tab is open. The runner also runs one program with many inputs, or ten values of one knob, and opens the trace lab on a C program.
+The web lab has a tag menu, the page's tree and its mistakes (`lib/ict/html-tools.ts`); the SQL lab a query builder (`buildQuery`). Samples and guided experiments are in `lib/ict/playground.ts`:
+every C and SQL one runs in the tests. A project keeps the program's input in `input.txt` (not shown as a tab).
+
 **Beyond the syllabus.** `lib/ict/content/beyond.ts` lists the lessons, blocks and questions outside the HSC syllabus; `withBeyond()` marks them, the
 pages show "সিলেবাসের বাইরে", and `pickChecks()` leaves them out of the chapter check. `beyond.test.ts` also keeps such terms out of our own bank questions.
 

@@ -6,6 +6,7 @@ import { beforeAll, describe, expect, it } from "vitest";
 
 import { CHAPTERS } from "./content";
 import { lintC, modernC } from "./c-source";
+import { C_SAMPLES } from "./playground";
 
 /*
  * Every C program the course shows runs in the real worker file the browser loads: code blocks,
@@ -84,6 +85,17 @@ describe("every C program in the course", () => {
     const programs = answers.flatMap((a) => [...a.matchAll(/```c\n([\s\S]*?)```/g)].map((m) => m[1])).filter((c) => /\bmain\s*\(/.test(c) && !/\bgoto\b/.test(c)); // the worker has no goto
     if (programs.length) it(`${ch.slug}: model answers`, () => programs.forEach((c) => expect(`${c}\n${run(c, NUMBERS).error ?? ""}`).toBe(`${c}\n`)));
   }
+});
+
+it("the playground's sample programs", () => {
+  const got = Object.fromEntries(C_SAMPLES.flatMap((g) => g.items).map((x) => [x.title, run(x.code, x.input)]));
+  for (const [title, r] of Object.entries(got)) expect(`${title}: ${r.error ?? "ok"}`).toBe(`${title}: ok`);
+  expect(got["গ.সা.গু."].out).toContain("GCD = 12");
+  expect(got["সবচেয়ে বড় সংখ্যা"].out).toContain("max = 60");
+  expect(got["ফ্যাক্টোরিয়াল ফাংশন"].out).toContain("5! = 120");
+  const c = C_SAMPLES[0].items[0].code;
+  expect(run(c, "-40").out).toContain("-40.0 C = -40.0 F");
+  expect(run(C_SAMPLES[1].items[1].code, "1900").out).toContain("not leap");
 });
 
 it("the creative practice paper: its program prints the sum worked out in the answer", () => {

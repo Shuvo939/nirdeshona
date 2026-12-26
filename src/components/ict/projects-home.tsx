@@ -23,6 +23,7 @@ const KINDS: { kind: CodeLang; icon: typeof Code2 }[] = [
 export function ProjectsHome({ locale, L }: { locale: Locale; L: IctLabels }) {
   const { status, user } = useAccount();
   const [kind, setKind] = useState<CodeLang>("c");
+  const [all, setAll] = useState(false);
   const [list, setList] = useState<{ id: string; title: string; kind: CodeLang; updatedAt: string }[] | null>(null);
   useEffect(() => {
     if (status !== "ready" || !user) return;
@@ -42,7 +43,7 @@ export function ProjectsHome({ locale, L }: { locale: Locale; L: IctLabels }) {
             <p className="rounded-2xl border border-dashed border-border p-4 text-sm text-muted-foreground">{L.noProjects}</p>
           ) : (
             <ul className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
-              {list.map((p) => (
+              {(all ? list : list.slice(0, 6)).map((p) => (
                 <li key={p.id}>
                   <Link href={`/${locale}/ict/code/${p.id}`} className="flex items-center gap-3 rounded-2xl bg-muted/50 p-3 hover:bg-muted">
                     <span className="min-w-0 flex-1">
@@ -56,6 +57,11 @@ export function ProjectsHome({ locale, L }: { locale: Locale; L: IctLabels }) {
                 </li>
               ))}
             </ul>
+          )}
+          {list && list.length > 6 && !all && (
+            <button type="button" onClick={() => setAll(true)} className="mt-2 h-9 rounded-full bg-muted px-4 text-sm font-semibold">
+              {L.showAll} ({list.length.toLocaleString(locale === "bn" ? "bn-BD" : "en")})
+            </button>
           )}
         </section>
       )}
