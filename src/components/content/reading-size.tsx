@@ -5,18 +5,30 @@ import { createPortal } from "react-dom";
 
 import { cn } from "@/lib/utils";
 
-const STEPS = [0.9, 1, 1.12, 1.25, 1.4] as const;
+export const READ_STEPS = [0.9, 1, 1.12, 1.25, 1.4] as const;
+const STEPS = READ_STEPS;
 const KEY = "nd.read-scale";
+const CHANGED = "nd:read-scale";
 
 export type ReadingSizeLabels = { title: string; sample: string; sizes: readonly [string, string, string, string, string] };
 
-function stored(): number {
+export function storedReadScale(): number {
   try {
     const v = Number(localStorage.getItem(KEY));
     return STEPS.includes(v as (typeof STEPS)[number]) ? v : 1;
   } catch {
     return 1;
   }
+}
+
+/** Set the size from elsewhere (the course settings): remembered, and applied where a reading page is open. */
+export function setReadScale(v: number) {
+  try {
+    localStorage.setItem(KEY, String(v));
+  } catch {
+    /* private mode */
+  }
+  window.dispatchEvent(new CustomEvent(CHANGED, { detail: v }));
 }
 
 /**
@@ -36,9 +48,12 @@ export function ReadingSize({ labels, className }: { labels: ReadingSizeLabels; 
   const panel = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    const v = stored();
+    const v = storedReadScale();
     if (v !== 1) queueMicrotask(() => setScale(v));
+    const changed = (e: Event) => setScale((e as CustomEvent<number>).detail);
+    window.addEventListener(CHANGED, changed);
     return () => {
+      window.removeEventListener(CHANGED, changed);
       document.documentElement.style.removeProperty("--read-scale");
     };
   }, []);
@@ -67,14 +82,7 @@ export function ReadingSize({ labels, className }: { labels: ReadingSizeLabels; 
     };
   }, [open]);
 
-  const pick = (v: number) => {
-    setScale(v);
-    try {
-      localStorage.setItem(KEY, String(v));
-    } catch {
-      /* private mode */
-    }
-  };
+  const pick = setReadScale;
   const i = STEPS.indexOf(scale as (typeof STEPS)[number]);
 
   return (

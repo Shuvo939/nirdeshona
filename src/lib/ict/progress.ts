@@ -3,11 +3,13 @@ import "server-only";
 import { and, count, desc, eq, gte, sql } from "drizzle-orm";
 
 import { db } from "@/lib/db";
-import { ictActivity, ictChallengePasses, ictProgress, ictProjects } from "@/lib/db/schema";
+import { ictActivity, ictChallengePasses, ictPrefs, ictProgress, ictProjects } from "@/lib/db/schema";
 
 import { CHALLENGES } from "./challenges";
 import { ALL_LESSONS, byKey, CHAPTERS } from "./content";
 import { ictCompleteLesson } from "./course";
+import type { IctPrefs } from "./prefs";
+import { PrefsBody } from "./prefs-schema";
 import type { CodeLang } from "./types";
 
 /*
@@ -139,6 +141,13 @@ export async function deleteProject(userId: string, id: string) {
   return rows.length > 0;
 }
 
+/* ---------- settings and bookmarks ---------- */
+
+export async function savePrefs(userId: string, p: IctPrefs) {
+  const row = { settings: p.settings, marks: p.marks, updatedAt: new Date() };
+  await db.insert(ictPrefs).values({ userId, ...row }).onConflictDoUpdate({ target: ictPrefs.userId, set: row });
+}
+
 /* ---------- the student's dashboard ---------- */
 
 export type IctSummary = Awaited<ReturnType<typeof ictSummary>>;
@@ -146,7 +155,7 @@ export type IctSummary = Awaited<ReturnType<typeof ictSummary>>;
 /** Everything the course home shows a signed-in student — one round of small queries. */
 export async function ictSummary(userId: string) {
   const since = new Date(Date.now() - 60 * 86400_000);
-  const [rows, passes, days, projects] = await Promise.all([
+  const [rows, passes, days, projects, prefRows] = await Promise.all([
     db.select().from(ictProgress).where(eq(ictProgress.userId, userId)),
     db.select({ challenge: ictChallengePasses.challenge, passedAt: ictChallengePasses.passedAt }).from(ictChallengePasses).where(eq(ictChallengePasses.userId, userId)),
     db
@@ -155,7 +164,10 @@ export async function ictSummary(userId: string) {
       .where(and(eq(ictActivity.userId, userId), gte(ictActivity.day, dhakaDay(since))))
       .orderBy(desc(ictActivity.day)),
     db.select({ n: count() }).from(ictProjects).where(eq(ictProjects.userId, userId)),
+    db.select({ settings: ictPrefs.settings, marks: ictPrefs.marks }).from(ictPrefs).where(eq(ictPrefs.userId, userId)).limit(1),
   ]);
+  const prefs = prefRows[0] ? PrefsBody.safeParse(prefRows[0]) : null;
+  const today = dhakaDay();
   const byLesson = new Map(rows.map((r) => [r.lesson, r]));
   const lessons = Object.fromEntries(rows.map((r) => [r.lesson, { done: !!r.done, best: r.bestScore, last: r.lastScore, total: r.total, tries: r.tries, answers: r.answers ?? null, history: r.history ?? [] }]));
 
@@ -213,6 +225,9 @@ export async function ictSummary(userId: string) {
     projects: projects[0]?.n ?? 0,
     streak,
     week: lastDays(days, 7),
+    /** Lessons finished today, for the daily goal. */
+    doneToday: rows.filter((r) => r.done && dhakaDay(r.done) === today).length,
+    prefs: prefs?.success ? prefs.data : null,
     activity: totals,
     badges,
     xp,

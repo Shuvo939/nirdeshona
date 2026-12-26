@@ -138,6 +138,9 @@ Shuvo's own words are quoted in Bengali where the wording matters.
 - The language and dark-mode toggles are both directly visible, never hidden inside a tab. They sit as two icon
   buttons on the right of the bottom row, like the footer.
 
+**Course tools:** anything a learner opens beside a lesson (search, bookmarks, revision, settings, notes) is a popup over the page, never a separate page. A new setting
+gets a default in `lib/ict/prefs.ts`, a line in `prefs-schema.ts`, and a row in the settings popup; it is saved as it is changed, with no save button.
+
 ## 7. Performance and cost
 
 - Must scale to 20–50k concurrent exam takers at low cost (static lesson pages, small APIs).

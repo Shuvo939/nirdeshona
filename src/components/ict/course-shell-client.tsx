@@ -1,14 +1,16 @@
 "use client";
 
-import { Check, ChevronDown, Lock, PlayCircle, Search } from "@/components/icons";
+import { BookmarkCheck, Check, ChevronDown, Lock, PlayCircle, Search } from "@/components/icons";
 import { QaIcon } from "@/components/ict/course-icons";
 import { usePathname } from "next/navigation";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 
 import { List as ContentsIcon } from "@/components/icons";
 import { openCourseNotes } from "@/components/ict/course-notes-sheet";
+import { openTool, type ToolId } from "@/components/ict/course-tools";
 import { openLessonQa } from "@/components/ict/lesson-extras";
 import { useIctMe } from "@/components/ict/me";
+import { useIctPrefs } from "@/components/ict/prefs";
 import Link from "@/components/ui/link";
 import { ScrollToCurrent } from "@/components/ui/scroll-to-current";
 import { Overlay } from "@/components/ui/sheet";
@@ -72,6 +74,7 @@ export function CourseContents({ outline, locale, labels: S, base, title }: { ou
   const [q, setQ] = useState("");
   const path = usePathname();
   const { me, lessonLocked } = useIctMe();
+  const { marks } = useIctPrefs();
   const done = useMemo(() => new Set(Object.entries(me?.lessons ?? {}).filter(([, l]) => l.done).map(([k]) => k)), [me]);
   const current = outline.flatMap((c) => c.lessons.map((l) => ({ c, l }))).find(({ c, l }) => path.endsWith(`/ict/${c.slug}/${l.slug}`));
   const [shut, setShut] = useState<Set<number>>(new Set());
@@ -135,6 +138,7 @@ export function CourseContents({ outline, locale, labels: S, base, title }: { ou
                                 <span className={cn("block leading-snug", on && "font-semibold")}>{l.title}</span>
                                 <span className="text-xs text-muted-foreground">{S.minutesN.replace("{n}", formatNumber(l.minutes, locale))}</span>
                               </span>
+                              {marks[l.key] && <BookmarkCheck className="mt-0.5 size-4 shrink-0" />}
                             </Link>
                           </li>
                         );
@@ -202,7 +206,7 @@ export function CourseTabBar({ items, icons, more }: { items: NavItem[]; icons: 
 
 export const MORE_EVENT = "nd:ict-more";
 /** `notes` opens the lesson's own notes tab on a lesson page, else this course's notes (`href`). `exact` marks the item active only on that very page. */
-export type MoreItem = { href?: string; event?: "contents" | "tutor" | "notes"; label: string; icon: ReactNode; need?: "serial"; exact?: boolean; /** Left out on lesson pages, whose own bar already has it. */ notOnLesson?: boolean; /** Only on lesson pages, which have no course tab bar. */ onlyOnLesson?: boolean };
+export type MoreItem = { href?: string; event?: "contents" | "tutor" | "notes" | ToolId; label: string; icon: ReactNode; need?: "serial"; exact?: boolean; /** Left out on lesson pages, whose own bar already has it. */ notOnLesson?: boolean; /** Only on lesson pages, which have no course tab bar. */ onlyOnLesson?: boolean };
 
 /** Every tool of the course in one sheet (phones' "more", the header's tools button). */
 export function CourseMore({ items, title, close, base }: { items: MoreItem[]; title: string; close: string; base: string }) {
@@ -249,6 +253,7 @@ export function CourseMore({ items, title, close, base }: { items: MoreItem[]; t
                       if (i.event === "contents") window.dispatchEvent(new Event(CONTENTS_EVENT));
                       if (i.event === "tutor") window.dispatchEvent(new CustomEvent("nd:ict-tutor", { detail: {} }));
                       if (i.event === "notes") openCourseNotes();
+                      if (i.event === "search" || i.event === "marks" || i.event === "study" || i.event === "settings") openTool(i.event);
                     }}
                   >
                     {body}

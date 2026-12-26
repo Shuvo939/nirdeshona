@@ -69,3 +69,11 @@ export const ictActivity = pgTable(
   },
   (t) => [primaryKey({ columns: [t.userId, t.day, t.kind] })],
 );
+
+/** What a learner set for the course (lib/ict/prefs) and the lessons they bookmarked: one row each. */
+export const ictPrefs = pgTable("ict_prefs", {
+  userId: text().primaryKey().references(() => users.id, { onDelete: "cascade" }),
+  settings: jsonb().$type<Record<string, unknown>>().notNull().default({}),
+  marks: jsonb().$type<Record<string, { tag: string; at: string }>>().notNull().default({}),
+  updatedAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
+});

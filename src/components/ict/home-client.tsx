@@ -1,10 +1,13 @@
 "use client";
 
 import { Check, Play } from "@/components/icons";
-import { NotesIcon, ProgressIcon, TestIcon, TutorIcon } from "@/components/ict/course-icons";
+import { BookmarkIcon, NotesIcon, ProgressIcon, SearchIcon, SettingsIcon, StudyIcon, TestIcon, TutorIcon } from "@/components/ict/course-icons";
 import { openCourseNotes } from "@/components/ict/course-notes-sheet";
+import { openTool } from "@/components/ict/course-tools";
 import Link from "@/components/ui/link";
 import { formatNumber, type Locale } from "@/lib/i18n/config";
+
+import type { IctLabels } from "@/lib/i18n/ict";
 
 import { useIctMe } from "./me";
 import { askTutor } from "./tutor-panel";
@@ -41,7 +44,7 @@ export function ContinueCard({ base, first, locale, labels }: { base: string; fi
 }
 
 /** Phones: the tools that are not in the bottom bar, one tap from the home. */
-export function HomeShortcuts({ base, labels }: { base: string; labels: { tests: string; tutor: string; notes: string; progress: string } }) {
+export function HomeShortcuts({ base, labels, T }: { base: string; T: IctLabels["tools"]; labels: { tests: string; tutor: string; notes: string; progress: string } }) {
   const cls = "flex min-w-0 flex-col items-center gap-1.5 rounded-2xl py-2 text-center text-xs font-semibold transition active:scale-95 active:bg-muted";
   const tile = "grid size-12 place-items-center rounded-2xl bg-muted";
   return (
@@ -58,6 +61,11 @@ export function HomeShortcuts({ base, labels }: { base: string; labels: { tests:
       <Link href={`${base}/progress`} className={cls}>
         <span className={tile}><ProgressIcon className="size-6" /></span> {labels.progress}
       </Link>
+      {([["search", SearchIcon], ["marks", BookmarkIcon], ["study", StudyIcon], ["settings", SettingsIcon]] as const).map(([id, I]) => (
+        <button key={id} type="button" onClick={() => openTool(id)} className={cls}>
+          <span className={tile}><I className="size-6" /></span> {T[id]}
+        </button>
+      ))}
     </div>
   );
 }

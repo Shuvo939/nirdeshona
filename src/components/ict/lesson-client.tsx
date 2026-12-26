@@ -9,6 +9,7 @@ import type { IctLabels } from "@/lib/i18n/ict";
 import { isRight, type Answer, type Question } from "@/lib/ict/questions";
 import { cn } from "@/lib/utils";
 
+import { useAutoNext } from "./blocks-client";
 import { useIctMe } from "./me";
 import { QuestionCard } from "./question";
 
@@ -44,6 +45,7 @@ export function KnowledgeCheck({ checks, lesson, L, locale }: { checks: Question
   const [sent, setSent] = useState(false);
   const [round, setRound] = useState(0);
   const [at, setAt] = useState(0);
+  const goOn = useAutoNext(checks.length, setAt);
 
   // Bring back the last attempt once (the account's, else this browser's).
   useEffect(() => {
@@ -67,7 +69,8 @@ export function KnowledgeCheck({ checks, lesson, L, locale }: { checks: Question
   const score = results.filter((r) => r === true).length;
   const all = answered === checks.length;
 
-  const onResult = (i: number) => (_right: boolean, answer: Answer) => {
+  const onResult = (i: number) => (right: boolean, answer: Answer) => {
+    goOn(right, i);
     setAnswers((x) => {
       const next = x.map((v, j) => (j === i ? answer : v));
       if (lesson) writeLocal(lesson, { answers: next, at: new Date().toISOString() });

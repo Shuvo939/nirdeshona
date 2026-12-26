@@ -1,11 +1,12 @@
 import { ArrowLeft } from "@/components/icons";
-import { CertificateIcon, ChallengeIcon, CodeIcon, HomeIcon, InfoIcon, LabIcon, MoreIcon, NotesIcon, ProgressIcon, ReviewIcon, TestIcon, TutorIcon } from "@/components/ict/course-icons";
+import { BookmarkIcon, CertificateIcon, ChallengeIcon, CodeIcon, HomeIcon, InfoIcon, LabIcon, MoreIcon, NotesIcon, ProgressIcon, ReviewIcon, SearchIcon, SettingsIcon, StudyIcon, TestIcon, TutorIcon } from "@/components/ict/course-icons";
 
 import { AppMark } from "@/components/layout/brand";
 import { HeaderAccount } from "@/components/layout/header-account";
 import { NavProgress } from "@/components/layout/nav-progress";
 import { CourseNotesSheet } from "@/components/ict/course-notes-sheet";
 import { CourseBubbles } from "@/components/ict/bubbles";
+import { CourseTools, ToolButton } from "@/components/ict/course-tools";
 import Link from "@/components/ui/link";
 import { CHAPTERS, lessonKey } from "@/lib/ict/content";
 import { ICT_COURSE_SLUG } from "@/lib/ict/course-rows";
@@ -46,6 +47,10 @@ export async function IctCourseHeader({ locale }: { locale: Locale }) {
     { href: "lab", label: S.labs, icon: <LabIcon className={i} />, onlyOnLesson: true },
     { href: "code", label: S.code, icon: <CodeIcon className={i} />, onlyOnLesson: true },
     { href: "challenges", label: S.challenges, icon: <ChallengeIcon className={i} />, onlyOnLesson: true },
+    { event: "search", label: L.tools.search, icon: <SearchIcon className={i} /> },
+    { event: "marks", label: L.tools.marks, icon: <BookmarkIcon className={i} /> },
+    { event: "study", label: L.tools.study, icon: <StudyIcon className={i} /> },
+    { event: "settings", label: L.tools.settings, icon: <SettingsIcon className={i} /> },
     { event: "tutor", label: L.tutor, icon: <TutorIcon className={i} />, notOnLesson: true },
     { href: "progress", label: S.progressPage, icon: <ProgressIcon className={i} /> },
     { href: href(locale, "/certificates/{serial}"), label: S.certificateGet, icon: <CertificateIcon className={i} />, need: "serial" },
@@ -75,6 +80,9 @@ export async function IctCourseHeader({ locale }: { locale: Locale }) {
             <HeaderNext base={home} label={S.continue} />
           </div>
           <div className="ml-auto flex shrink-0 items-center gap-2 sm:gap-2.5">
+            <ToolButton id="search" label={L.tools.search} className="grid size-10 shrink-0 place-items-center rounded-full bg-muted transition hover:bg-muted/70 active:scale-95 max-lg:hidden">
+              <SearchIcon className="size-5" />
+            </ToolButton>
             <QaHeaderButton label={S.qa} />
             <TutorButton label={L.tutor} className="h-10 bg-muted px-3 text-foreground max-sm:hidden" />
             <MoreButton label={S.more} className="grid size-10 place-items-center rounded-full hover:bg-muted max-sm:hidden">
@@ -98,6 +106,7 @@ export async function IctCourseHeader({ locale }: { locale: Locale }) {
       />
       <CourseMore title={S.more} close={S.close} base={home} items={more} />
       <CourseNotesSheet locale={locale} S={S} allHref={href(locale, "/dashboard/notes?course={courseId}")} />
+      <CourseTools locale={locale} T={L.tools} close={S.close} outline={ictOutline()} theme={{ theme: t.ui.theme, light: t.ui.light, dark: t.ui.dark, system: t.ui.system }} sizes={t.ui.readSize} />
       <CourseBubbles labels={{ tutor: L.tutor, notes: S.courseNotes, close: S.close }} />
     </>
   );
