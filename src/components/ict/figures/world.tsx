@@ -1,3 +1,4 @@
+import { cn } from "@/lib/utils";
 import { sup } from "@/lib/ict/number";
 
 import { FigFrame } from "./frame";
@@ -155,31 +156,19 @@ export function IpBits({ ip = "192.168.1.10", prefix = 24 }: { ip?: string; pref
   const bits = parts.map((p) => p.toString(2).padStart(8, "0")).join("");
   return (
     <FigFrame caption={`${ip}/${prefix} — ৩২ বিটের প্রথম ${prefix} বিট নেটওয়ার্ক, বাকি ${32 - prefix} বিট হোস্ট`} legend={[["bg-foreground", "নেটওয়ার্ক অংশ"], ["bg-success", "হোস্ট অংশ"]]}>
-      <div className="nd-scroll-thin overflow-x-auto">
-        <svg viewBox="0 0 680 150" className="h-auto w-full min-w-[560px]" role="img" aria-label="IP ঠিকানার বিট">
-          {parts.map((p, o) => (
-            <g key={o}>
-              <text x={20 + o * 166 + 76} y={22} textAnchor="middle" className="fill-foreground text-[18px] font-bold">{p}</text>
-              <line x1={20 + o * 166} y1={32} x2={20 + o * 166 + 152} y2={32} className="stroke-border" strokeWidth={2} />
-            </g>
-          ))}
-          {bits.split("").map((b, i) => {
-            const o = Math.floor(i / 8);
-            const x = 20 + o * 166 + (i % 8) * 19;
-            const net = i < prefix;
-            return (
-              <g key={i}>
-                <rect x={x} y={44} width={17} height={30} rx={4} className={net ? "fill-foreground" : "fill-success"} />
-                <text x={x + 8.5} y={64} textAnchor="middle" className="fill-background font-mono text-[12px] font-bold">{b}</text>
-              </g>
-            );
-          })}
-          {[0, 1, 2, 3].map((o) => (
-            <text key={o} x={20 + o * 166 + 76} y={96} textAnchor="middle" className="fill-muted-foreground text-[10px]">অক্টেট {o + 1} (৮ বিট)</text>
-          ))}
-          <text x={340} y={132} textAnchor="middle" className="fill-muted-foreground text-[11px]">হোস্ট অংশে {32 - prefix} বিট → 2{sup(32 - prefix)} − 2 = {2 ** (32 - prefix) - 2}টি ডিভাইস</text>
-        </svg>
+      <div className="mx-auto grid max-w-3xl gap-x-5 gap-y-3 sm:grid-cols-2 lg:grid-cols-4" role="img" aria-label="IP ঠিকানার বিট">
+        {parts.map((p, o) => (
+          <div key={o} className="flex items-center gap-3 lg:flex-col lg:gap-1.5">
+            <span className="w-11 shrink-0 text-right font-mono text-lg font-bold lg:w-auto">{p}</span>
+            <span className="grid flex-1 grid-cols-8 gap-0.5 lg:w-full">
+              {bits.slice(o * 8, o * 8 + 8).split("").map((b, i) => (
+                <span key={i} className={cn("grid h-8 place-items-center rounded-md font-mono text-[13px] font-bold text-background", o * 8 + i < prefix ? "bg-foreground" : "bg-success")}>{b}</span>
+              ))}
+            </span>
+          </div>
+        ))}
       </div>
+      <p className="mt-3 text-center text-sm text-muted-foreground">প্রতিটি অংশ ৮ বিট। হোস্ট অংশে {32 - prefix} বিট → 2{sup(32 - prefix)} − 2 = {2 ** (32 - prefix) - 2}টি ডিভাইস</p>
     </FigFrame>
   );
 }
