@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import { ClipboardList, Code2, FlaskConical, Trophy } from "@/components/icons";
 import { notFound } from "next/navigation";
 
+import { GoalCard } from "@/components/ict/course-tools";
 import { IctDashboard } from "@/components/ict/dashboard";
 import { AppList, AppRow, GroupTitle } from "@/components/ict/app-list";
 import { ChapterCount, ChapterRing, ContinueCard, HomeShortcuts } from "@/components/ict/home-client";
@@ -68,9 +69,10 @@ export default async function IctHome({ params }: PageProps<"/[lang]/ict">) {
           </div>
         </div>
       </section>
-      <HomeShortcuts base={base} labels={{ tests: L.shell.tests, tutor: L.tutor, notes: L.app.notes, progress: L.app.progress }} />
+      <HomeShortcuts T={L.tools} base={base} labels={{ tests: L.shell.tests, tutor: L.tutor, notes: L.app.notes, progress: L.app.progress }} />
 
       <div className="mx-auto flex max-w-6xl flex-col gap-8 px-4 pb-12 pt-5 sm:pt-8">
+        <GoalCard T={L.tools} locale={lang} />
         <section>
           <GroupTitle note={L.minutesN.replace("{n}", formatNumber(totals.minutes, lang))}>{L.chapters}</GroupTitle>
           <AppList cols>

@@ -1,0 +1,134 @@
+"use client";
+
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+
+import { useAccount } from "@/components/account/account-provider";
+import { DEFAULTS, MAX_MARKS, type IctPrefs, type IctSettings, type MarkTag } from "@/lib/ict/prefs";
+
+import { useIctMe } from "./me";
+
+const KEY = "nd.ict.prefs";
+type Stored = IctPrefs & { uid: string | null };
+type Ctx = IctPrefs & {
+  set: (patch: Partial<IctSettings>) => void;
+  /** Bookmark a lesson ("ch3/number-basics") under a tag, or take the bookmark away with null. */
+  mark: (key: string, tag: MarkTag | null) => void;
+  clearMarks: () => void;
+};
+const EMPTY: IctPrefs = { settings: DEFAULTS, marks: {} };
+const PrefsContext = createContext<Ctx>({ ...EMPTY, set: () => {}, mark: () => {}, clearMarks: () => {} });
+export const useIctPrefs = () => useContext(PrefsContext);
+
+function readLocal(): Stored | null {
+  try {
+    const v = JSON.parse(localStorage.getItem(KEY) ?? "null") as Stored | null;
+    return v && typeof v === "object" ? { uid: v.uid ?? null, settings: { ...DEFAULTS, ...v.settings }, marks: v.marks ?? {} } : null;
+  } catch {
+    return null;
+  }
+}
+function writeLocal(v: Stored) {
+  try {
+    localStorage.setItem(KEY, JSON.stringify(v));
+  } catch {
+    /* private mode */
+  }
+}
+
+/**
+ * The learner's course settings and bookmarks: this browser's copy at once, then the account's (from /api/ict/me).
+ * What a guest set is taken into the account at the first sign-in. The look is applied as data-ict-* on <html>.
+ */
+export function IctPrefsProvider({ children }: { children: ReactNode }) {
+  const { status, user } = useAccount();
+  const { me } = useIctMe();
+  const [prefs, setPrefs] = useState<IctPrefs>(EMPTY);
+  const now = useRef<IctPrefs>(EMPTY);
+  const touched = useRef(false);
+  const joined = useRef<string | null>(null);
+  const timer = useRef<number | undefined>(undefined);
+
+  const show = useCallback((p: IctPrefs) => {
+    now.current = p;
+    setPrefs(p);
+  }, []);
+  const send = useCallback(() => {
+    window.clearTimeout(timer.current);
+    timer.current = window.setTimeout(() => {
+      void fetch("/api/ict/prefs", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(now.current), keepalive: true }).catch(() => null);
+    }, 700);
+  }, []);
+
+  useEffect(() => {
+    const v = readLocal();
+    if (v) queueMicrotask(() => !touched.current && show({ settings: v.settings, marks: v.marks }));
+  }, [show]);
+
+  const uid = me?.user.id ?? null;
+  useEffect(() => {
+    if (status !== "ready") return;
+    if (!user) {
+      // Someone signed out here: their choices stay with their account.
+      if (readLocal()?.uid) {
+        writeLocal({ ...EMPTY, uid: null });
+        queueMicrotask(() => show(EMPTY));
+      }
+      joined.current = null;
+      return;
+    }
+    if (!uid || joined.current === uid) return;
+    joined.current = uid;
+    const local = readLocal();
+    const guest = local && !local.uid ? local : null;
+    const server = me?.prefs ?? null;
+    const early = touched.current ? now.current : null;
+    const next: IctPrefs = {
+      settings: early?.settings ?? server?.settings ?? guest?.settings ?? DEFAULTS,
+      marks: { ...(guest?.marks ?? {}), ...(server?.marks ?? {}), ...(early?.marks ?? {}) },
+    };
+    writeLocal({ ...next, uid });
+    queueMicrotask(() => show(next));
+    if (early || (guest && (Object.keys(guest.marks).length > 0 || !server))) {
+      now.current = next;
+      send();
+    }
+  }, [status, user, uid, me, show, send]);
+
+  const change = useCallback(
+    (p: IctPrefs) => {
+      touched.current = true;
+      show(p);
+      writeLocal({ ...p, uid: joined.current });
+      if (joined.current) send();
+    },
+    [show, send],
+  );
+  const set = useCallback((patch: Partial<IctSettings>) => change({ ...now.current, settings: { ...now.current.settings, ...patch } }), [change]);
+  const mark = useCallback(
+    (key: string, tag: MarkTag | null) => {
+      const marks = { ...now.current.marks };
+      if (!tag) delete marks[key];
+      else if (marks[key] || Object.keys(marks).length < MAX_MARKS) marks[key] = { tag, at: marks[key]?.at ?? new Date().toISOString() };
+      change({ ...now.current, marks });
+    },
+    [change],
+  );
+  const clearMarks = useCallback(() => change({ ...now.current, marks: {} }), [change]);
+
+  const s = prefs.settings;
+  useEffect(() => {
+    const d = document.documentElement.dataset;
+    d.ictSpacing = s.spacing;
+    d.ictPaper = s.paper;
+    d.ictMode = s.mode;
+    d.ictMotion = s.motion ? "on" : "off";
+    d.ictBoard = s.board ? "on" : "off";
+    d.ictPractice = s.practice ? "on" : "off";
+    return () => {
+      for (const k of ["ictSpacing", "ictPaper", "ictMode", "ictMotion", "ictBoard", "ictPractice"]) delete d[k];
+    };
+  }, [s]);
+
+  const value = useMemo(() => ({ ...prefs, set, mark, clearMarks }), [prefs, set, mark, clearMarks]);
+  return <PrefsContext.Provider value={value}>{children}</PrefsContext.Provider>;
+}

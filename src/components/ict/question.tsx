@@ -8,6 +8,7 @@ import { isRight, kindOf, rightAnswerText, seededOrder, type Answer, type Questi
 import { cn } from "@/lib/utils";
 
 import { M } from "./maths-text";
+import { useIctPrefs } from "./prefs";
 
 const LETTERS = ["ক", "খ", "গ", "ঘ", "ঙ", "চ"];
 type Q = IctLabels["qs"];
@@ -19,6 +20,7 @@ type Q = IctLabels["qs"];
  */
 export function QuestionCard({ q, n, seed, Q, onResult, compact, initial }: { q: Question; n?: number | string; seed: string; Q: Q; onResult?: (right: boolean, answer: Answer) => void; compact?: boolean; initial?: Answer | null }) {
   const kind = kindOf(q);
+  const { settings } = useIctPrefs();
   // A saved answer (from the learner's last attempt) is shown already checked.
   const [answer, setAnswer] = useState<Answer | null>(initial ?? null);
   const [result, setResult] = useState<boolean | null>(() => (initial ? isRight(q, initial) : null));
@@ -31,6 +33,7 @@ export function QuestionCard({ q, n, seed, Q, onResult, compact, initial }: { q:
     if (!answer) return;
     const r = isRight(q, answer);
     setResult(r);
+    if (settings.vibrate) navigator.vibrate?.(r ? 30 : [40, 60, 40]);
     if (!reported) {
       setReported(true);
       onResult?.(r, answer);

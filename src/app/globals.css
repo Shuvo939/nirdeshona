@@ -559,6 +559,15 @@ html[lang="en"] :is(h1, h2, h3, .font-display) {
 
 /* HSC ICT lessons (components/ict/blocks): key words read like a highlighter on a textbook page. */
 /* Key words: a little heavier, with a thin line under the text (not a block behind it) — easy on the eyes in long reading. */
+/* The learner's course settings (components/ict/prefs.tsx puts data-ict-* on <html>). */
+[data-ict-spacing="tight"] .ict-lesson .prose-nd { line-height: 1.65; }
+[data-ict-spacing="roomy"] .ict-lesson .prose-nd { line-height: 2.2; }
+[data-ict-paper="warm"]:not(.dark) { --canvas: #f4ecdb; --background: #faf5e9; --card: #fcf8ee; --muted: #ece2cd; --border: #e0d5bd; }
+[data-ict-board="off"] .ict-blocks > [data-b="board"],
+[data-ict-practice="off"] .ict-blocks > :is([data-b="q"], [data-b="deck"], [data-b="reveal"]),
+[data-ict-mode="revision"] .ict-lesson .ict-blocks > :not(:is([data-b="def"], [data-b="keys"], [data-b="formula"], [data-b="table"], [data-b="compare"], [data-b="memory"], [data-b="tricks"], [data-b="exam"], [data-b="tip"], [data-b="warn"])) { display: none; }
+[data-ict-motion="off"] :is(.course-ui, [data-bottom-bar], [role="dialog"]) * { animation: none !important; transition: none !important; }
+
 .ict-blocks .prose-nd strong {
   font-weight: 600;
   text-decoration-line: underline;

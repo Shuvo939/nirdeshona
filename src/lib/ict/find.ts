@@ -78,3 +78,11 @@ export function findIct(query: string, locale: Locale, limit = 6): IctHit[] {
   }
   return hits.slice(0, limit);
 }
+
+/** For the search inside the course: more hits, and what kind each is. */
+export function findInCourse(query: string, locale: Locale, limit = 30) {
+  if (norm(query).length < 2) return [];
+  return matchIct(query, labEntries(getDict(locale).ict.labNames))
+    .slice(0, limit)
+    .map(({ entry, head }) => ({ id: entry.id, kind: entry.kind, chapter: entry.chapter, title: entry.title, head, path: entry.path }));
+}

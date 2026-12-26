@@ -44,7 +44,18 @@ export type Block =
   /** A drawn diagram from the figure set (components/ict/figures). */
   | { t: "figure"; fig: string; caption?: string; props?: Record<string, unknown> }
   /** Illustrated pictures of the real things the text names (components/ict/pictures). */
+  /** Short cuts and tips for solving or remembering. */
+  | { t: "tricks"; items: string[] }
+  /** How the board asks it: what comes, and how to write it for full marks. */
+  | { t: "exam"; items: string[] }
+  /** Written questions with answers at the length the marks ask for. */
+  | { t: "written"; items: { q: string; a: string; m: 1 | 2 | 3 | 4 }[] }
+  /** Real board MCQs on this lesson, each with its paper(s). */
+  | { t: "board"; items: BoardQ[] }
   | { t: "pics"; title?: string; items: { pic: string; label: string; sub?: string }[] };
+
+/** A real board MCQ; `from` is the paper as shown ("ঢাকা বোর্ড ২০১৯"). */
+export type BoardQ = { q: string; options: string[]; a: number; why: string; from: string[] };
 
 /** A four-option MCQ (the first kind lessons had); any Question kind can be a check now. */
 export type Check = { q: string; options: [string, string, string, string]; a: 0 | 1 | 2 | 3; why: string };

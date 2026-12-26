@@ -1,6 +1,6 @@
 import { Fragment } from "react";
 
-import { AlertTriangle, ArrowRight, BookOpenCheck, Brain, ChevronDown, Info, Lightbulb, ListChecks, Sigma } from "@/components/icons";
+import { AlertTriangle, ArrowRight, BookOpenCheck, Brain, ChevronDown, ClipboardCheck, Info, Lightbulb, ListChecks, PencilLine, Sigma, Zap } from "@/components/icons";
 
 import type { IctLabels } from "@/lib/i18n/ict";
 import type { Locale } from "@/lib/i18n/config";
@@ -9,7 +9,7 @@ import { cn } from "@/lib/utils";
 
 import type { Question } from "@/lib/ict/questions";
 
-import { InlineDeck, InlineQuestion, LessonTabs, Reveal } from "./blocks-client";
+import { BoardDeck, InlineDeck, InlineQuestion, LessonTabs, Reveal } from "./blocks-client";
 import { Figure } from "./figures";
 import { Picture } from "./pictures";
 import { Lab, LessonCode } from "./lab";
@@ -35,7 +35,16 @@ export function Blocks({ blocks, locale, L, lesson }: { blocks: Block[]; locale:
   }
   return (
     <div className="ict-blocks flex flex-col gap-5">
-      {items.map((b, i) => {
+      {/* data-b lets the learner's settings hide a kind of block (revision mode, practice, board questions). */}
+      {items.map((b, i) => (
+        <div key={i} data-b={b.t} className="min-w-0">
+          {one(b, i)}
+        </div>
+      ))}
+    </div>
+  );
+
+  function one(b: (typeof items)[number], i: number) {
         if (b.t === "deck") return <InlineDeck key={i} qs={b.qs} seed={`${lesson}:deck:${i}`} Q={Q} />;
         switch (b.t) {
           case "md":
@@ -326,8 +335,62 @@ export function Blocks({ blocks, locale, L, lesson }: { blocks: Block[]; locale:
                 </div>
               );
             return <Lab key={i} id={b.lang} props={{ sql: b.code }} locale={locale} L={L} lesson={lesson} />;
+          case "tricks":
+            return (
+              <section className="not-prose rounded-3xl bg-success-soft p-4 sm:p-5">
+                <h3 className="flex items-center gap-2 font-bold">
+                  <Zap className="size-5 text-success" /> {Q.tricks}
+                </h3>
+                <ul className="mt-2.5 flex flex-col gap-2">
+                  {b.items.map((x, k) => (
+                    <li key={k} className="flex gap-3 leading-relaxed">
+                      <span className="mt-[0.7em] size-1.5 shrink-0 rounded-full bg-success" aria-hidden />
+                      <span className="min-w-0 break-words"><M>{x}</M></span>
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            );
+          case "exam":
+            return (
+              <section className="not-prose rounded-3xl bg-warning-soft p-4 sm:p-5">
+                <h3 className="flex items-center gap-2 font-bold">
+                  <ClipboardCheck className="size-5" /> {Q.examTitle}
+                </h3>
+                <ul className="mt-2.5 flex flex-col gap-2">
+                  {b.items.map((x, k) => (
+                    <li key={k} className="flex gap-3 leading-relaxed">
+                      <span className="mt-[0.7em] size-1.5 shrink-0 rounded-full bg-foreground" aria-hidden />
+                      <span className="min-w-0 break-words"><M>{x}</M></span>
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            );
+          case "written":
+            return (
+              <section className="not-prose">
+                <h3 className="mb-2 flex items-center gap-2 px-1 font-bold">
+                  <PencilLine className="size-5" /> {Q.writtenTitle}
+                </h3>
+                <div className="divide-y divide-border overflow-hidden rounded-3xl bg-card shadow-soft">
+                  {b.items.map((x, k) => (
+                    <details key={k} className="group">
+                      <summary className="flex cursor-pointer list-none items-start gap-3 px-4 py-3.5 [&::-webkit-details-marker]:hidden">
+                        <span className="min-w-0 flex-1">
+                          <span className="block font-semibold leading-relaxed"><M>{x.q}</M></span>
+                          <span className="text-[13px] text-muted-foreground">{Q.writtenKinds[x.m - 1]}</span>
+                        </span>
+                        <ChevronDown className="mt-1.5 size-4 shrink-0 text-muted-foreground transition group-open:rotate-180" />
+                      </summary>
+                      <div className="break-words px-4 pb-4">{md(x.a)}</div>
+                    </details>
+                  ))}
+                </div>
+              </section>
+            );
+          case "board":
+            return <BoardDeck items={b.items} seed={`${lesson}:board`} Q={Q} />;
         }
-      })}
-    </div>
-  );
+  }
 }

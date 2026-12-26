@@ -1,5 +1,9 @@
 /* The course chrome's icons, by role. They are the site icon set's drawings (components/icons). */
 export {
+  Bookmark as BookmarkIcon,
+  Layers as StudyIcon,
+  Search as SearchIcon,
+  SlidersHorizontal as SettingsIcon,
   Award as CertificateIcon,
   Bot as TutorIcon,
   ClipboardCheck as TestIcon,

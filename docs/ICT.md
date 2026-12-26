@@ -112,6 +112,14 @@ the web lab switches Code ↔ Preview; wide SVG labs scroll sideways; the tutor 
 Admin: **Admin → Overview → HSC ICT** shows students, lessons finished, accuracy per lesson,
 30-day activity (lab uses, code runs, AI tutor), challenge passes and the linked bank chapters.
 
+### Course popups and settings
+- `components/ict/course-tools.tsx` mounts the course's popups; open one from anywhere with `openTool("search" | "marks" | "study" | "settings")`.
+  Each sheet (`components/ict/tools/*`) is loaded when first opened. They are in the "more" sheet, the phone home's shortcuts, and "/" opens search.
+- Settings and bookmarks: `components/ict/prefs.tsx` (`useIctPrefs`). The browser keeps a copy; a signed-in learner's row is `ict_prefs`
+  (read with `/api/ict/me`, written by `POST /api/ict/prefs`). A guest's choices join the account at sign-in. The look is applied as `data-ict-*` on `<html>`
+  and the rules are in `globals.css`; every lesson block has `data-b="<type>"`, so a setting can hide a kind of block (revision mode, practice, board questions).
+- The revision popup reads `/api/ict/terms`, one static file built from the lessons' own def, formula, keys, memory and tricks blocks (`lib/ict/study-sheet.ts`).
+
 ## 7. Cost
 
 - **Code execution: $0 extra.** It runs on students' devices; the server only serves static files

@@ -1,0 +1,37 @@
+"use client";
+
+import { useEffect, useState } from "react";
+
+import type { Locale } from "@/lib/i18n/config";
+import type { IctLabels } from "@/lib/i18n/ict";
+import type { StudySheet, Term } from "@/lib/ict/study-sheet";
+
+export type ToolProps = { locale: Locale; T: IctLabels["tools"]; close: string; onClose: () => void };
+
+let once: Promise<StudySheet | null> | null = null;
+/** Every term, formula and summary of the course: one static file, fetched the first time a popup needs it. */
+export function useStudySheet(): StudySheet | null {
+  const [v, setV] = useState<StudySheet | null>(null);
+  useEffect(() => {
+    once ??= fetch("/api/ict/terms")
+      .then((r) => (r.ok ? (r.json() as Promise<StudySheet>) : null))
+      .catch(() => null);
+    void once.then((x) => {
+      if (!x) once = null;
+      setV(x);
+    });
+  }, []);
+  return v;
+}
+
+const flat = (s: string) => s.normalize("NFC").toLowerCase().replace(/[‌‍\s-]+/g, "");
+/** Terms named by the query (Bangla or English), those that start with it first. */
+export function termMatches(terms: Term[], query: string): Term[] {
+  const q = flat(query);
+  if (!q) return terms;
+  const at = (t: Term) => {
+    const [a, b] = [flat(t.t), flat(t.e)];
+    return a.startsWith(q) || b.startsWith(q) ? 0 : a.includes(q) || b.includes(q) ? 1 : 2;
+  };
+  return terms.filter((t) => at(t) < 2).sort((x, y) => at(x) - at(y));
+}

@@ -5,6 +5,7 @@ import { notFound, permanentRedirect } from "next/navigation";
 import { ReadingSize } from "@/components/content/reading-size";
 import { Blocks } from "@/components/ict/blocks";
 import { CourseAd } from "@/components/ict/course-ad";
+import { BookmarkButton, BookmarkTags, RevisionBar } from "@/components/ict/course-tools";
 import { LessonBar } from "@/components/ict/lesson-bar";
 import { LessonExtras } from "@/components/ict/lesson-extras";
 import { LessonBody } from "@/components/ict/lesson-body";
@@ -70,11 +71,14 @@ export default async function LessonPage({ params }: PageProps<"/[lang]/ict/[cha
               <Clock className="size-4" /> {L.minutesN.replace("{n}", formatNumber(l.minutes, lang))}
             </span>
             <span>{L.level[l.level]}</span>
-            <span className="ml-auto flex items-center gap-2">
+            <span className="ml-auto flex items-center gap-1">
               <ReadingSize labels={t.ui.readSize} />
+              <BookmarkButton lesson={key} T={L.tools} />
             </span>
           </div>
+          <BookmarkTags lesson={key} T={L.tools} />
         </header>
+        <RevisionBar T={L.tools} />
 
         <section className="rounded-3xl bg-card p-4 shadow-soft sm:p-5">
           <h2 className="flex items-center gap-2 text-sm font-bold">

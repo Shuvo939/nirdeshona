@@ -1,5 +1,6 @@
 import { IctCourseHeader } from "@/components/ict/course-shell";
 import { IctMeProvider } from "@/components/ict/me";
+import { IctPrefsProvider } from "@/components/ict/prefs";
 import { TutorPanel } from "@/components/ict/tutor-panel";
 import { isLocale } from "@/lib/i18n/config";
 import { getDict } from "@/lib/i18n/dict";
@@ -13,11 +14,13 @@ export default async function IctLayout({ children, params }: LayoutProps<"/[lan
   const locale = isLocale(lang) ? lang : "bn";
   return (
     <IctMeProvider>
+      <IctPrefsProvider>
       <IctCourseHeader locale={locale} />
       <main id="main" className="course-ui nd-phone-edge flex-1 pb-20 sm:pb-0">
         {children}
       </main>
       <TutorPanel locale={locale} L={getDict(locale).ict} />
+      </IctPrefsProvider>
     </IctMeProvider>
   );
 }
