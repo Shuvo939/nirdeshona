@@ -73,7 +73,7 @@ export async function IctCourseHeader({ locale }: { locale: Locale }) {
           <Link href={href(locale, `/courses/${ICT_COURSE_SLUG}`)} aria-label={S.courseInfo} title={S.courseInfo} className="grid size-10 shrink-0 place-items-center rounded-full text-muted-foreground transition hover:bg-muted hover:text-foreground">
             <ArrowLeft className="size-[26px]" />
           </Link>
-          <CourseContents outline={ictOutline()} locale={locale} labels={S} base={home} title={L.name} />
+          <CourseContents outline={ictOutline()} locale={locale} labels={S} chapter={{ page: L.homeChapterPage, check: L.chapterCheck.title }} base={home} title={L.name} />
           <Link href={href(locale, "/")} aria-label={t.brand} className="flex shrink-0 items-center max-lg:hidden">
             <AppMark priority className="size-9" alt={t.brand} />
           </Link>

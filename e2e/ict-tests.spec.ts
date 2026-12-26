@@ -5,7 +5,7 @@ import { authFile } from "./global-setup";
 /* HSC ICT tests are taken, submitted and reviewed without leaving the course. */
 test.use({ storageState: authFile("student") });
 
-const inside = /\/bn\/ict\/tests\/[0-9a-f-]{36}$/;
+const inside = /\/bn\/ict\/tests\/[0-9a-f-]{36}(\?chapter=[1-6])?$/;
 
 test("a board paper is taken inside the course", async ({ page }) => {
   await page.goto("/bn/ict/tests");

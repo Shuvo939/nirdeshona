@@ -3,9 +3,11 @@ import "server-only";
 import { and, count, desc, eq, gte, sql } from "drizzle-orm";
 
 import { db } from "@/lib/db";
+import { formatNumber } from "@/lib/i18n/config";
 import { ictActivity, ictChallengePasses, ictPrefs, ictProgress, ictProjects } from "@/lib/db/schema";
 
 import { CHALLENGES } from "./challenges";
+import { checkChapter, checkDue, checkKey, CHECK_SLUG } from "./chapter-check";
 import { ALL_LESSONS, byKey, CHAPTERS } from "./content";
 import { ictCompleteLesson } from "./course";
 import type { IctPrefs } from "./prefs";
@@ -36,11 +38,11 @@ export async function bumpActivity(userId: string, kind: ActivityKind, by = 1) {
     .onConflictDoUpdate({ target: [ictActivity.userId, ictActivity.day, ictActivity.kind], set: { count: sql`${ictActivity.count} + ${by}` } });
 }
 
-/** Saves a lesson visit, completion or knowledge-check result. */
+/** Saves a lesson visit, completion or knowledge-check result (also a chapter's own check, "ch1/test"). */
 export async function recordLesson(userId: string, key: string, input: { done?: boolean; score?: number; total?: number; answers?: unknown[] }) {
-  const found = byKey(key);
-  if (!found) return null;
-  const chapter = `ch${found.chapter.n}`;
+  const n = byKey(key)?.chapter.n ?? checkChapter(key);
+  if (!n) return null;
+  const chapter = `ch${n}`;
   const total = Math.max(0, Math.min(50, input.total ?? 0));
   const score = Math.max(0, Math.min(total, input.score ?? 0));
   const hasScore = input.score !== undefined && total > 0;
@@ -187,18 +189,24 @@ export async function ictSummary(userId: string) {
     .slice(0, 6);
 
   // Next: a weak lesson first; otherwise the first lesson not done whose prerequisites are done.
-  const nextLesson =
+  const isDone = (k: string) => !!byLesson.get(k)?.done;
+  const lesson =
     weak[0] ??
     ALL_LESSONS.map((x) => ({ key: x.key, ...meta(x.key) })).find((x) => {
       const found = byKey(x.key)!;
-      return !byLesson.get(x.key)?.done && (found.lesson.prereq ?? []).every((p) => byLesson.get(p)?.done);
+      return !isDone(x.key) && (found.lesson.prereq ?? []).every(isDone);
     }) ??
     null;
+  // A finished chapter's check comes before the next chapter.
+  const due = weak[0] ? null : checkDue(CHAPTERS.map((c) => ({ n: c.n, keys: c.lessons.map((l) => `ch${c.n}/${l.slug}`) })), lesson?.key ?? null, isDone, (k) => byLesson.has(k));
+  const dueIn = due ? CHAPTERS.find((c) => c.n === due) : null;
+  const nextLesson = dueIn ? { key: checkKey(dueIn.n), title: `অধ্যায় ${formatNumber(dueIn.n, "bn")} যাচাই`, chapter: dueIn.slug, chapterTitle: dueIn.title, lesson: CHECK_SLUG } : lesson;
 
   const activeDays = [...new Set(days.filter((d) => d.count > 0).map((d) => d.day))].sort().reverse();
   const streak = streakOf(activeDays);
   const totals = days.reduce<Record<string, number>>((t, d) => ((t[d.kind] = (t[d.kind] ?? 0) + d.count), t), {});
-  const done = rows.filter((r) => r.done).length;
+  const doneRows = rows.filter((r) => r.done && !checkChapter(r.lesson));
+  const done = doneRows.length;
   const challenges = passes.length;
 
   const badges = [
@@ -226,7 +234,7 @@ export async function ictSummary(userId: string) {
     streak,
     week: lastDays(days, 7),
     /** Lessons finished today, for the daily goal. */
-    doneToday: rows.filter((r) => r.done && dhakaDay(r.done) === today).length,
+    doneToday: doneRows.filter((r) => dhakaDay(r.done!) === today).length,
     prefs: prefs?.success ? prefs.data : null,
     activity: totals,
     badges,
@@ -272,7 +280,7 @@ export async function ictAdminStats() {
   const since = dhakaDay(new Date(Date.now() - 30 * 86400_000));
   const [students, lessons, perLesson, projects, passes, activity] = await Promise.all([
     db.select({ n: sql<number>`count(distinct ${ictProgress.userId})::int` }).from(ictProgress),
-    db.select({ n: sql<number>`count(*) filter (where ${ictProgress.done} is not null)::int` }).from(ictProgress),
+    db.select({ n: sql<number>`count(*) filter (where ${ictProgress.done} is not null and ${ictProgress.lesson} not like '%/test')::int` }).from(ictProgress),
     db
       .select({
         lesson: ictProgress.lesson,

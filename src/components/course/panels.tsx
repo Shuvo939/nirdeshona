@@ -69,6 +69,7 @@ export function CoursePanels({
   onEnrolled,
   notesAction,
   hashScope,
+  newsHash = true,
 }: {
   /** Null while it is still loading. */
   course: PanelCourse | null;
@@ -82,6 +83,8 @@ export function CoursePanels({
   notesAction?: (close: () => void) => ReactNode;
   /** A #comment- link on this page opens the Q&A; off where the old section shows it. */
   hashScope: boolean;
+  /** `#news` opens the popup; off where the page has its own announcements tab. */
+  newsHash?: boolean;
 }) {
   const T = COURSE_PANELS[locale];
   const here = hereLesson.use();
@@ -102,18 +105,18 @@ export function CoursePanels({
   useEffect(() => {
     const go = () => {
       const h = window.location.hash;
-      if (h === "#news") openPanel("news");
+      if (newsHash && h === "#news") openPanel("news");
       else if (hashScope && /^#comment-[0-9a-f-]{36}$/.test(h)) openPanel("qa");
     };
     go();
     window.addEventListener("hashchange", go);
     return () => window.removeEventListener("hashchange", go);
-  }, [hashScope]);
+  }, [hashScope, newsHash]);
 
   const close = () => {
     setKind(null);
     // Otherwise the next lesson, or opening the popup again, would jump to the same comment.
-    if (/^#(comment-|news$)/.test(window.location.hash)) window.history.replaceState(window.history.state, "", window.location.pathname + window.location.search);
+    if (/^#(comment-|news$)/.test(window.location.hash) && (newsHash || window.location.hash !== "#news")) window.history.replaceState(window.history.state, "", window.location.pathname + window.location.search);
   };
   const lesson = here;
   const view: PanelScope = lesson ? scope : "course";
@@ -214,6 +217,10 @@ export function PanelButton({ kind, label, className, children, courseId, newsAt
       {dot && <NewsDot />}
     </button>
   );
+}
+/** The unread mark on the announcements tab of a course page. */
+export function NewsTabDot({ courseId, newsAt }: { courseId: string; newsAt: string | null }) {
+  return useNewsDot(courseId, newsAt) ? <NewsDot /> : null;
 }
 export const NewsDot = () => <span aria-hidden className="absolute right-1 top-1 size-2.5 rounded-full border-2 border-background bg-accent" />;
 

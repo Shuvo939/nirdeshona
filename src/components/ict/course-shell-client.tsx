@@ -1,6 +1,6 @@
 "use client";
 
-import { BookmarkCheck, Check, ChevronDown, Lock, PlayCircle, Search } from "@/components/icons";
+import { BookmarkCheck, BookOpen, Check, ChevronDown, ChevronRight, CircleCheck, Lock, PlayCircle, Search } from "@/components/icons";
 import { QaIcon } from "@/components/ict/course-icons";
 import { usePathname } from "next/navigation";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
@@ -15,6 +15,7 @@ import { useIctPrefs } from "@/components/ict/prefs";
 import Link from "@/components/ui/link";
 import { ScrollToCurrent } from "@/components/ui/scroll-to-current";
 import { Overlay } from "@/components/ui/sheet";
+import { checkKey, CHECK_SLUG } from "@/lib/ict/chapter-check";
 import { formatNumber, type Locale } from "@/lib/i18n/config";
 import type { IctLabels } from "@/lib/i18n/ict";
 import { cn } from "@/lib/utils";
@@ -63,8 +64,21 @@ export function CourseNav({ items }: { items: NavItem[] }) {
   );
 }
 
+/** A chapter's own two rows in the contents, around its lessons: its page above, its check below. */
+function ChapterRow({ href, icon, label, on, onOpen }: { href: string; icon: ReactNode; label: string; on: boolean; onOpen: () => void }) {
+  return (
+    <li>
+      <Link href={href} onClick={onOpen} aria-current={on ? "page" : undefined} className={cn("flex min-h-11 items-center gap-3 border-l-[3px] py-2 pl-5 pr-4 text-sm font-semibold transition", on ? "border-foreground bg-muted" : "border-transparent hover:bg-muted/50")}>
+        {icon}
+        <span className="min-w-0 flex-1 leading-snug">{label}</span>
+        <ChevronRight className="size-4 shrink-0 text-muted-foreground" />
+      </Link>
+    </li>
+  );
+}
+
 /** Every chapter and lesson with done ticks and Pro locks, searchable; the current lesson is marked. */
-export function CourseContents({ outline, locale, labels: S, base, title }: { outline: Outline; locale: Locale; labels: IctLabels["shell"]; base: string; title: string }) {
+export function CourseContents({ outline, locale, labels: S, chapter: C, base, title }: { outline: Outline; locale: Locale; labels: IctLabels["shell"]; chapter: { page: string; check: string }; base: string; title: string }) {
   const [open, setOpen] = useState(false);
   // Other parts of the player (the phone's bottom bar) open the contents with this event.
   useEffect(() => {
@@ -78,7 +92,10 @@ export function CourseContents({ outline, locale, labels: S, base, title }: { ou
   const { marks } = useIctPrefs();
   const done = useMemo(() => new Set(Object.entries(me?.lessons ?? {}).filter(([, l]) => l.done).map(([k]) => k)), [me]);
   const current = outline.flatMap((c) => c.lessons.map((l) => ({ c, l }))).find(({ c, l }) => path.endsWith(`/ict/${c.slug}/${l.slug}`));
-  const [shut, setShut] = useState<Set<number>>(new Set());
+  // The chapter on screen: one of its lessons, its own page or its check.
+  const here = outline.find((c) => path.endsWith(`/ict/${c.slug}`) || path.includes(`/ict/${c.slug}/`))?.n ?? null;
+  // Long lists: only the chapter being read starts open (the first one elsewhere); the others are one tap away.
+  const [picked, setPicked] = useState<Record<number, boolean>>({});
   const query = q.trim().toLowerCase();
   const chapters = outline
     .map((c) => ({ ...c, lessons: query ? c.lessons.filter((l) => l.title.toLowerCase().includes(query)) : c.lessons }))
@@ -99,13 +116,13 @@ export function CourseContents({ outline, locale, labels: S, base, title }: { ou
             <ScrollToCurrent />
             {chapters.length === 0 && <p className="px-4 text-sm text-muted-foreground">{S.noMatch}</p>}
             {chapters.map((c) => {
-              const isShut = !query && shut.has(c.n) && current?.c.n !== c.n;
+              const isShut = !query && !(picked[c.n] ?? c.n === (here ?? 1));
               const cDone = c.lessons.filter((l) => done.has(l.key)).length;
               return (
                 <section key={c.n} className="border-b border-border last:border-0">
                   <button
                     type="button"
-                    onClick={() => setShut((s) => { const n = new Set(s); if (n.has(c.n)) n.delete(c.n); else n.add(c.n); return n; })}
+                    onClick={() => setPicked((s) => ({ ...s, [c.n]: isShut }))}
                     className="flex w-full items-center gap-3 px-4 py-3 text-left hover:bg-muted/50"
                     aria-expanded={!isShut}
                   >
@@ -120,6 +137,7 @@ export function CourseContents({ outline, locale, labels: S, base, title }: { ou
                   </button>
                   {!isShut && (
                     <ul className="pb-2">
+                      {!query && <ChapterRow href={`${base}/${c.slug}`} icon={<BookOpen className="size-5 shrink-0" />} label={C.page} on={path.endsWith(`/ict/${c.slug}`)} onOpen={() => setOpen(false)} />}
                       {c.lessons.map((l, i) => {
                         const on = current?.l.key === l.key;
                         const isDone = done.has(l.key);
@@ -144,6 +162,15 @@ export function CourseContents({ outline, locale, labels: S, base, title }: { ou
                           </li>
                         );
                       })}
+                      {!query && (
+                        <ChapterRow
+                          href={`${base}/${c.slug}/${CHECK_SLUG}`}
+                          icon={<CircleCheck className={cn("size-5 shrink-0", done.has(checkKey(c.n)) && "text-success")} />}
+                          label={C.check.replace("{n}", formatNumber(c.n, locale))}
+                          on={path.endsWith(`/ict/${c.slug}/${CHECK_SLUG}`)}
+                          onOpen={() => setOpen(false)}
+                        />
+                      )}
                     </ul>
                   )}
                 </section>

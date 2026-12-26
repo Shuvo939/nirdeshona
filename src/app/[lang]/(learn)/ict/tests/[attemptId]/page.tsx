@@ -5,14 +5,16 @@ import { Markdown } from "@/components/content/markdown";
 import { ExamFinalizing } from "@/components/exam/finalizing";
 import { ExamResult } from "@/components/exam/exam-result";
 import { ExamRunner } from "@/components/exam/exam-runner";
-import { ArrowLeft } from "@/components/icons";
+import { ArrowLeft, ArrowRight } from "@/components/icons";
 import Link from "@/components/ui/link";
 import { site } from "@/config/site";
 import { requireUser } from "@/lib/auth/session";
 import { getAttemptView } from "@/lib/exam/view";
-import { isLocale } from "@/lib/i18n/config";
+import { formatNumber, isLocale } from "@/lib/i18n/config";
 import { getDict } from "@/lib/i18n/dict";
 import { ictBank } from "@/lib/ict/bank";
+import { CHECK_SLUG } from "@/lib/ict/chapter-check";
+import { CHAPTERS } from "@/lib/ict/content";
 import { href } from "@/lib/utils";
 
 export const metadata: Metadata = { robots: { index: false } };
@@ -21,11 +23,17 @@ export const metadata: Metadata = { robots: { index: false } };
  * An HSC ICT test taken inside the course: the exam section's runner and result, but the learner
  * never leaves the course player (its header stays, the way back is the course's tests page).
  */
-export default async function IctTestAttempt({ params }: PageProps<"/[lang]/ict/tests/[attemptId]">) {
+export default async function IctTestAttempt({ params, searchParams }: PageProps<"/[lang]/ict/tests/[attemptId]">) {
   const { lang, attemptId } = await params;
   if (!isLocale(lang) || !/^[0-9a-f-]{36}$/.test(attemptId)) notFound();
+  // A chapter's test (`?chapter=2`) goes back to that chapter's check and on to the next chapter.
+  const { chapter } = await searchParams;
+  const at = CHAPTERS.findIndex((c) => String(c.n) === chapter);
+  const from = at < 0 ? null : CHAPTERS[at];
+  const after = from ? CHAPTERS[at + 1] : null;
   const tests = href(lang, "/ict/tests");
-  const user = await requireUser(lang, `${tests}/${attemptId}`);
+  const back = from ? href(lang, `/ict/${from.slug}/${CHECK_SLUG}`) : tests;
+  const user = await requireUser(lang, `${tests}/${attemptId}${from ? `?chapter=${from.n}` : ""}`);
   const [view, bank] = await Promise.all([getAttemptView(attemptId, user.id), ictBank()]);
   // Only this subject's tests open here; anything else has its own page in the exam section.
   if (!view || !bank || view.exam.subjectId !== bank.subjectId) notFound();
@@ -55,17 +63,22 @@ export default async function IctTestAttempt({ params }: PageProps<"/[lang]/ict/
   }
   return (
     <>
-      <div className="mx-auto max-w-6xl px-4 pt-4">
-        <Link href={tests} className="inline-flex min-h-10 items-center gap-1.5 rounded-full bg-muted px-4 text-sm font-semibold">
-          <ArrowLeft className="size-4" /> {T.back}
+      <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-2 px-4 pt-4">
+        <Link href={back} className="inline-flex min-h-10 items-center gap-1.5 rounded-full bg-muted px-4 text-sm font-semibold">
+          <ArrowLeft className="size-4" /> {from ? t.ict.chapterCheck.title.replace("{n}", formatNumber(from.n, lang)) : T.back}
         </Link>
+        {after && (
+          <Link href={href(lang, `/ict/${after.slug}/${after.lessons[0].slug}`)} className="inline-flex min-h-10 items-center gap-1.5 rounded-full bg-go px-4 text-sm font-semibold text-white">
+            {t.ict.chapterCheck.startNext.replace("{n}", formatNumber(after.n, lang))} <ArrowRight className="size-4" />
+          </Link>
+        )}
       </div>
       <ExamResult
         locale={lang}
         view={view}
         stems={stems}
         parents={parents}
-        extras={{ rank: null, leaders: [], avgPct: null, bestPct: null, rates: {}, retakeHref: tests, listHref: tests, loginHref: `/${lang}/login`, userId: user.id, candidate: { name: user.name, username: user.username }, url: `${site.url}${tests}` }}
+        extras={{ rank: null, leaders: [], avgPct: null, bestPct: null, rates: {}, retakeHref: back, listHref: back, loginHref: `/${lang}/login`, userId: user.id, candidate: { name: user.name, username: user.username }, url: `${site.url}${tests}` }}
       />
     </>
   );

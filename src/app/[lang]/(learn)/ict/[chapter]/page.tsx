@@ -1,19 +1,20 @@
 import type { Metadata } from "next";
 import { CqDeck, ShortQa } from "@/components/ict/question-bank";
-import { FlaskConical, Target } from "@/components/icons";
+import { ArrowLeft, ArrowRight, CircleCheck, FlaskConical, Target } from "@/components/icons";
 import { notFound } from "next/navigation";
 
-import { KnowledgeCheck, LessonTick } from "@/components/ict/lesson-client";
+import { LessonTick } from "@/components/ict/lesson-client";
 import { AppList, AppRow, GroupTitle, RowIcon } from "@/components/ict/app-list";
 import { ChapterGo } from "@/components/ict/home-client";
 import { Segments } from "@/components/ict/segments";
-import { StartTest } from "@/components/ict/start-test";
+import { ChapterTests } from "@/components/ict/chapter-tests";
+import Link from "@/components/ui/link";
 import { PageHero } from "@/components/ui/page-hero";
-import { ictBank } from "@/lib/ict/bank";
+import { checkKey, CHECK_SLUG, pickChecks } from "@/lib/ict/chapter-check";
 import { chapterBySlug, CHAPTERS, lessonKey } from "@/lib/ict/content";
 import { formatNumber, isLocale, LOCALES } from "@/lib/i18n/config";
 import { getDict } from "@/lib/i18n/dict";
-import { href } from "@/lib/utils";
+import { cn, href } from "@/lib/utils";
 
 export const dynamicParams = false;
 export const revalidate = 3600;
@@ -35,9 +36,6 @@ export default async function ChapterPage({ params }: PageProps<"/[lang]/ict/[ch
   const t = getDict(lang);
   const L = t.ict;
   const base = href(lang, "/ict");
-  const bank = await ictBank();
-  const bankChapter = bank?.chapters[c.n];
-  const allChecks = c.lessons.flatMap((l) => l.checks);
   const lessons = c.lessons.map((l) => ({ key: lessonKey(c, l), href: `${base}/${c.slug}/${l.slug}`, title: l.title }));
   const minutes = L.minutesN.replace("{n}", formatNumber(c.lessons.reduce((s, l) => s + l.minutes, 0), lang));
   return (
@@ -77,6 +75,13 @@ export default async function ChapterPage({ params }: PageProps<"/[lang]/ict/[ch
                         trail={<LessonTick lesson={lessons[i].key} />}
                       />
                     ))}
+                    <AppRow
+                      href={`${base}/${c.slug}/${CHECK_SLUG}`}
+                      lead={<span className="grid size-9 shrink-0 place-items-center rounded-full bg-foreground text-background"><CircleCheck className="size-5" /></span>}
+                      title={L.chapterCheck.title.replace("{n}", formatNumber(c.n, lang))}
+                      sub={L.chapterCheck.wholeText.replace("{n}", formatNumber(pickChecks(c.lessons).length, lang))}
+                      trail={<LessonTick lesson={checkKey(c.n)} />}
+                    />
                   </AppList>
                   <aside className="flex flex-col gap-6">
                     <section>
@@ -106,33 +111,36 @@ export default async function ChapterPage({ params }: PageProps<"/[lang]/ict/[ch
             {
               id: "assessment",
               label: L.app.test,
-              // Every question of the chapter: they are on the lesson pages too, so this part is built when opened.
-              lazy: true,
               panel: (
                 <div className="flex flex-col gap-6">
-                  {/* Tests start and finish inside the course. */}
+                  <AppList>
+                    <AppRow href={`${base}/${c.slug}/${CHECK_SLUG}`} lead={<RowIcon><CircleCheck /></RowIcon>} title={L.chapterCheck.whole} sub={L.chapterCheck.wholeText.replace("{n}", formatNumber(pickChecks(c.lessons).length, lang))} trail={<LessonTick lesson={checkKey(c.n)} />} />
+                  </AppList>
                   <section>
-                    <GroupTitle>{L.practice}</GroupTitle>
-                    <AppList>
-                      <AppRow title={L.testsPage.chapterTest} sub={L.testsPage.chapterTestMeta} trail={<StartTest kind="chapter" chapter={c.n} locale={lang} L={L.testsPage} />} />
-                      <AppRow title={L.testsPage.quick} sub={L.testsPage.quickMeta} trail={<StartTest kind="chapter-quick" chapter={c.n} locale={lang} L={L.testsPage} className="bg-muted text-foreground" />} />
-                      {/* Only once checked board questions exist; the quiz needs at least three. */}
-                      {bankChapter && bankChapter.board >= 3 && (
-                        <AppRow title={L.testsPage.chapterBoard} sub={L.testsPage.chapterBoardMeta.replace("{n}", formatNumber(bankChapter.board, lang))} trail={<StartTest kind="chapter-board" chapter={c.n} locale={lang} L={L.testsPage} className="bg-success-soft text-success" />} />
-                      )}
-                      <AppRow href={`${base}/tests`} title={L.modelTests} />
-                    </AppList>
-                  </section>
-                  <section>
-                    <GroupTitle>{L.assess}</GroupTitle>
-                    <p className="-mt-1 mb-3 text-sm text-muted-foreground">{L.assessText}</p>
-                    <KnowledgeCheck checks={allChecks} L={L} locale={lang} />
+                    <GroupTitle>{L.chapterCheck.timed}</GroupTitle>
+                    <ChapterTests chapter={c.n} locale={lang} L={L} />
                   </section>
                 </div>
               ),
             },
           ]}
         />
+        {/* From chapter to chapter. */}
+        <nav className="mt-8 grid gap-3 sm:grid-cols-2" aria-label={L.chapters}>
+          {[CHAPTERS.find((x) => x.n === c.n - 1), CHAPTERS.find((x) => x.n === c.n + 1)].map((x, i) =>
+            x ? (
+              <Link key={x.n} href={`${base}/${x.slug}`} className={cn("flex min-h-16 items-center gap-3 rounded-3xl bg-card px-4 py-3 shadow-soft transition hover:shadow-hover active:scale-[0.99]", i === 1 && "flex-row-reverse text-right sm:col-start-2")}>
+                {i === 0 ? <ArrowLeft className="size-5 shrink-0 text-muted-foreground" /> : <ArrowRight className="size-5 shrink-0 text-muted-foreground" />}
+                <span className="min-w-0 flex-1">
+                  <span className="block text-[13px] text-muted-foreground">
+                    {L.chapter} {formatNumber(x.n, lang)}
+                  </span>
+                  <span className="block truncate text-[15px] font-semibold">{x.title}</span>
+                </span>
+              </Link>
+            ) : null,
+          )}
+        </nav>
       </div>
     </>
   );
