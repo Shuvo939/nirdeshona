@@ -44,7 +44,7 @@ export function Bit({ on, onClick, label }: { on: boolean; onClick?: () => void;
   );
 }
 
-export function TruthTable({ head, rows, highlight }: { head: string[]; rows: (string | number)[][]; highlight?: number }) {
+export function TruthTable({ head, rows, highlight, bad, onRow }: { head: string[]; rows: (string | number)[][]; highlight?: number; /** Rows to mark red. */ bad?: number[]; onRow?: (i: number) => void }) {
   return (
     <div className="nd-scroll-thin overflow-x-auto">
       <table className="w-full min-w-max border-separate border-spacing-0 text-center font-mono text-sm">
@@ -59,7 +59,7 @@ export function TruthTable({ head, rows, highlight }: { head: string[]; rows: (s
         </thead>
         <tbody>
           {rows.map((r, i) => (
-            <tr key={i} className={cn(i === highlight && "bg-warning-soft")}>
+            <tr key={i} onClick={onRow && (() => onRow(i))} tabIndex={onRow ? 0 : undefined} onKeyDown={onRow && ((e) => (e.key === "Enter" || e.key === " ") && (e.preventDefault(), onRow(i)))} className={cn(onRow && "cursor-pointer hover:bg-muted/60", bad?.includes(i) && "bg-danger-soft", i === highlight && "bg-warning-soft")}>
               {r.map((c, j) => (
                 <td key={j} className={cn("border-b border-border/60 px-3 py-1", String(c) === "1" && "font-bold")}>
                   {c}

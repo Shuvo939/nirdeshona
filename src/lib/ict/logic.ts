@@ -287,3 +287,54 @@ export function canonicalSop(vars: string[], minterms: number[]): string {
     )
     .join(" + ");
 }
+
+/** Gates needed to build an expression as it is written (each NOT once per variable, two-input gates). */
+export function gateCount(src: string): number {
+  if (src === "0" || src === "1") return 0;
+  const nots = new Set<string>();
+  let n = 0;
+  const walk = (a: Ast) => {
+    if (a.t === "not") {
+      if (a.a.t === "var") nots.add(a.a.v);
+      else n++;
+      walk(a.a);
+    } else if ("b" in a) {
+      n++;
+      walk(a.a);
+      walk(a.b);
+    }
+  };
+  walk(parseExpr(src).ast);
+  return n + nots.size;
+}
+
+/** The Boolean expression an output of a circuit works out to, over its inputs' labels. Null while a pin is open. */
+export function circuitExpr(c: Circuit, id: string): string | null {
+  const n = c.nodes.find((x) => x.id === id);
+  if (!n) return null;
+  if (n.type === "in") return n.label;
+  const parts = Array.from({ length: pinsOf(n) }, (_, pin) => {
+    const w = c.wires.find((x) => x.to === id && x.pin === pin);
+    return w ? circuitExpr(c, w.from) : null;
+  });
+  if (parts.some((p) => p === null)) return null;
+  const [a, b] = parts as string[];
+  if (n.type === "out") return a;
+  const wrap = (x: string) => (/^(.[^\s]?|\(.*\)'?)$/.test(x) && !/^\(.*\).*\(.*\)'?$/.test(x) ? x : `(${x})`);
+  switch (n.gate) {
+    case "NOT":
+      return `${/^[A-Za-z]+$/.test(a) ? a : `(${a})`}'`;
+    case "AND":
+      return `${wrap(a)}·${wrap(b)}`;
+    case "OR":
+      return `${a} + ${b}`;
+    case "NAND":
+      return `(${wrap(a)}·${wrap(b)})'`;
+    case "NOR":
+      return `(${a} + ${b})'`;
+    case "XOR":
+      return `${wrap(a)} ⊕ ${wrap(b)}`;
+    case "XNOR":
+      return `(${wrap(a)} ⊕ ${wrap(b)})'`;
+  }
+}

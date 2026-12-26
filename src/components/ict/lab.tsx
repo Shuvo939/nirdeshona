@@ -6,6 +6,8 @@ import type { IctLabels } from "@/lib/i18n/ict";
 import type { Locale } from "@/lib/i18n/config";
 import type { LabId } from "@/lib/ict/types";
 
+import { BenchPlace } from "./labs/bench";
+
 /* Each lab is its own chunk, loaded when it is on the page. */
 const skeleton = () => <div className="h-72 animate-pulse rounded-3xl bg-card shadow-soft" />;
 const Number_ = dynamic(() => import("./labs/number-lab").then((m) => m.NumberLab), { ssr: false, loading: skeleton });
@@ -28,8 +30,18 @@ const Runner = dynamic(() => import("./code-runner").then((m) => m.CodeRunner), 
 export const C_STARTER = '#include <stdio.h>\n\nint main() {\n    int n;\n    printf("একটি সংখ্যা দাও: ");\n    scanf("%d", &n);\n    printf("\\nতুমি দিয়েছ %d, এর বর্গ %d\\n", n, n * n);\n    return 0;\n}\n';
 export const PY_STARTER = 'n = int(input("একটি সংখ্যা দাও: "))\nprint()\nprint("তুমি দিয়েছ", n, "— এর বর্গ", n * n)\n';
 
-/** Any lab by its id, preset with the lesson's props. */
-export function Lab({ id, props = {}, locale, L, lesson }: { id: LabId; props?: Record<string, unknown>; locale: Locale; L: IctLabels; lesson?: string }) {
+type LabProps = { id: LabId; props?: Record<string, unknown>; locale: Locale; L: IctLabels; lesson?: string };
+
+/** Any lab by its id, preset with the lesson's props. On its own page (no lesson) the guided experiments start open. */
+export function Lab(props: LabProps) {
+  return (
+    <BenchPlace.Provider value={!props.lesson}>
+      <LabById {...props} />
+    </BenchPlace.Provider>
+  );
+}
+
+function LabById({ id, props = {}, locale, L, lesson }: LabProps) {
   const p = props as Record<string, never>;
   switch (id) {
     case "number":
