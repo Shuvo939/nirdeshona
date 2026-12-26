@@ -215,7 +215,7 @@ export function CircuitLab({ preset = "blank", locale = "bn" }: { preset?: strin
         <svg
           ref={svg}
           viewBox={`0 0 ${W} ${H}`}
-          className="mt-1 aspect-[64/38] w-full min-w-[560px] touch-none select-none rounded-2xl bg-[radial-gradient(circle,var(--border)_1px,transparent_1px)] [background-size:20px_20px]"
+          className="mt-1 aspect-[64/38] w-full min-w-[560px] select-none rounded-2xl bg-[radial-gradient(circle,var(--border)_1px,transparent_1px)] [background-size:20px_20px]"
           onPointerMove={(e) => {
             const d = drag.current;
             if (!d) return;
@@ -248,7 +248,8 @@ export function CircuitLab({ preset = "blank", locale = "bn" }: { preset?: strin
               setSel(n.id);
             };
             return (
-              <g key={n.id}>
+              // The canvas scrolls under a finger; only the parts themselves are dragged.
+              <g key={n.id} className="touch-none">
                 {n.type === "in" && (
                   <g
                     onPointerDown={down}

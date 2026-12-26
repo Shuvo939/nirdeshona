@@ -65,7 +65,7 @@ export function useBench<S extends object>(initial: S): BenchState<S> {
   };
 }
 
-const tool = "grid size-9 shrink-0 place-items-center rounded-full text-muted-foreground transition hover:bg-muted hover:text-foreground disabled:opacity-30";
+const tool = "grid size-9 max-sm:size-8 shrink-0 place-items-center rounded-full text-muted-foreground transition hover:bg-muted hover:text-foreground disabled:opacity-30";
 
 /** A lab's card: the tool row, the open panel (experiments, notebook, saved), then the lab itself. */
 export function Bench<S extends object>({ lab, bench, experiments = [], reading, children }: { lab: string; bench: BenchState<S>; experiments?: Experiment<S>[]; /** The values worth writing down right now. */ reading?: Reading; children: ReactNode }) {
@@ -106,7 +106,7 @@ export function Bench<S extends object>({ lab, bench, experiments = [], reading,
     setName("");
   };
   const tab = (k: "exp" | "log" | "saved", icon: ReactNode, label: string, n: number) => (
-    <button type="button" aria-expanded={panel === k} onClick={() => setPanel(panel === k ? null : k)} className={cn(chip(panel === k), "inline-flex items-center gap-1.5 px-3 [&_svg]:size-4")}>
+    <button type="button" aria-expanded={panel === k} onClick={() => setPanel(panel === k ? null : k)} className={cn(chip(panel === k), "inline-flex items-center gap-1.5 px-3 max-sm:px-2.5 [&_svg]:size-4 max-sm:[&_svg]:hidden")}>
       {icon} {label}
       {n > 0 && <span className="text-xs opacity-70">{n.toLocaleString("bn-BD")}</span>}
     </button>
@@ -119,11 +119,11 @@ export function Bench<S extends object>({ lab, bench, experiments = [], reading,
     <div className={cn(full && "fixed inset-0 z-[70] overflow-y-auto bg-background p-2 sm:p-4")}>
       {dialog}
       <LabFrame>
-        <div className="mb-3 flex flex-wrap items-center gap-x-2 gap-y-1.5 border-b border-border/60 pb-3">
+        <div className="mb-3 flex items-center gap-2 border-b border-border/60 pb-3">
           <div className={cn(chipRow, "min-w-0")}>
             {experiments.length > 0 && tab("exp", <FlaskConical />, "পরীক্ষা", experiments.length)}
             {reading && tab("log", <ClipboardList />, "খাতা", store.log.length)}
-            {tab("saved", <FolderOpen />, "সেভ করা", store.saved.length)}
+            {tab("saved", <FolderOpen />, "সেভ", store.saved.length)}
           </div>
           <div className="ml-auto flex items-center">
             <button type="button" onClick={bench.undo} disabled={!bench.canUndo} className={tool} aria-label="আগের অবস্থায় ফেরো" title="আগের অবস্থায় ফেরো">
@@ -356,9 +356,9 @@ const SPEEDS = [
 export function PlayerBar({ p, name = "ধাপ" }: { p: Player; name?: string }) {
   if (p.n < 2) return null;
   const k = SPEEDS.findIndex((x) => x[0] === p.ms);
-  const round = "grid size-10 shrink-0 place-items-center rounded-full transition active:scale-95 disabled:opacity-30";
+  const round = "grid size-10 max-sm:size-9 shrink-0 place-items-center rounded-full transition active:scale-95 disabled:opacity-30";
   return (
-    <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+    <div className="flex items-center gap-1.5 sm:gap-2">
       <button type="button" onClick={() => p.go(p.i - 1)} disabled={p.i === 0} aria-label={`আগের ${name}`} className={cn(round, "bg-muted")}>
         <ChevronLeft className="size-5" />
       </button>
@@ -368,11 +368,11 @@ export function PlayerBar({ p, name = "ধাপ" }: { p: Player; name?: string 
       <button type="button" onClick={() => p.go(p.i + 1)} disabled={p.i >= p.n - 1} aria-label={`পরের ${name}`} className={cn(round, "bg-muted")}>
         <ChevronRight className="size-5" />
       </button>
-      <input type="range" min={0} max={p.n - 1} value={p.i} onChange={(e) => p.go(Number(e.target.value))} aria-label={name} className="h-9 min-w-24 flex-1 accent-foreground" />
-      <span className="text-xs tabular-nums text-muted-foreground">
+      <input type="range" min={0} max={p.n - 1} value={p.i} onChange={(e) => p.go(Number(e.target.value))} aria-label={name} className="h-9 w-0 min-w-0 flex-1 accent-foreground" />
+      <span className="shrink-0 text-xs tabular-nums text-muted-foreground">
         {name} {p.i + 1}/{p.n}
       </span>
-      <button type="button" onClick={() => p.setMs(SPEEDS[(k + 1) % SPEEDS.length][0])} className="h-9 rounded-full bg-muted px-3 text-xs font-semibold" title="গতি বদলাও">
+      <button type="button" onClick={() => p.setMs(SPEEDS[(k + 1) % SPEEDS.length][0])} className="h-9 shrink-0 rounded-full bg-muted px-2.5 text-xs font-semibold" title="গতি বদলাও">
         {SPEEDS[k < 0 ? 1 : k][1]}
       </button>
     </div>

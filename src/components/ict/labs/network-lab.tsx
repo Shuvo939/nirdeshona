@@ -39,7 +39,7 @@ function layout(t: Topology, nodes: string[]): Record<string, { x: number; y: nu
       const k = left ? i : i - half;
       const cnt = left ? half : n - half;
       const base = left ? W * 0.28 : W * 0.72;
-      pos[p] = { x: base + (k - (cnt - 1) / 2) * 70, y: 275 };
+      pos[p] = { x: base + (k - (cnt - 1) / 2) * 62, y: 275 };
     });
   }
   return pos;
