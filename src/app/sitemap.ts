@@ -1,5 +1,5 @@
 import type { MetadataRoute } from "next";
-import { and, eq } from "drizzle-orm";
+import { and, desc, eq, inArray, isNull } from "drizzle-orm";
 
 import { isMergedSection, MERGED_SECTIONS, SECTION_SLUGS, site } from "@/config/site";
 import { db } from "@/lib/db";
@@ -8,7 +8,7 @@ import { CHALLENGES } from "@/lib/ict/challenges";
 import { CHAPTERS } from "@/lib/ict/content";
 import { LAB_LIST } from "@/lib/ict/labs";
 import { TOOL_SLUGS } from "@/lib/tools/slugs";
-import { articles, categories, circulars, sections } from "@/lib/db/schema";
+import { articles, categories, circulars, courses, exams, forumThreads, helpArticles, sections, tutorProfiles } from "@/lib/db/schema";
 import { noticeSitemap } from "@/lib/notices";
 import { surveySitemap } from "@/lib/surveys";
 import { listOpenOpenings } from "@/lib/work";
@@ -26,6 +26,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...MERGED_SECTIONS.map((s) => ({ url: absoluteUrl(l, `/blog/${s}`), changeFrequency: "weekly" as const })),
     ...["/study", "/pricing", "/community", "/community/questions", "/community/groups", "/tools", ...TOOL_SLUGS.map((t) => `/tools/${t}`)].map((p) => ({ url: `${base}/${l}${p}`, changeFrequency: "weekly" as const })),
     { url: `${base}/${l}/docs`, changeFrequency: "weekly" as const },
+    ...["/courses", "/tutors", "/help"].map((p) => ({ url: `${base}/${l}${p}`, changeFrequency: "weekly" as const })),
     { url: `${base}/${l}/ict`, changeFrequency: "weekly" as const },
     ...CHAPTERS.flatMap((c) => [{ url: `${base}/${l}/ict/${c.slug}` }, ...c.lessons.map((x) => ({ url: `${base}/${l}/ict/${c.slug}/${x.slug}`, changeFrequency: "monthly" as const }))]),
     { url: `${base}/${l}/ict/lab` },
@@ -68,6 +69,28 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   try {
     const rows = await db.select({ slug: circulars.slug, updatedAt: circulars.updatedAt }).from(circulars).where(eq(circulars.status, "published")).limit(5000);
     for (const r of rows) for (const l of ["bn", "en"]) pages.push({ url: `${base}/${l}/circulars/${r.slug}`, lastModified: r.updatedAt });
+  } catch {
+    // optional
+  }
+  // Courses, open exams, help articles and the community's questions, each in the language it is written in.
+  try {
+    const [crs, exs, helps, qs, tuts] = await Promise.all([
+      db.select({ slug: courses.slug, locale: courses.locale, updatedAt: courses.updatedAt }).from(courses).where(eq(courses.status, "published")).limit(5000),
+      db.select({ slug: exams.slug, locale: exams.locale }).from(exams).where(and(inArray(exams.status, ["open", "scheduled"]), eq(exams.custom, false), isNull(exams.joinCode))).limit(5000),
+      db.select({ slug: helpArticles.slug, locale: helpArticles.locale, updatedAt: helpArticles.updatedAt }).from(helpArticles).where(eq(helpArticles.status, "published")).limit(2000),
+      db
+        .select({ id: forumThreads.id, locale: forumThreads.locale, updatedAt: forumThreads.lastActivityAt })
+        .from(forumThreads)
+        .where(and(eq(forumThreads.kind, "question"), isNull(forumThreads.groupId), isNull(forumThreads.deletedAt), inArray(forumThreads.status, ["open", "closed"])))
+        .orderBy(desc(forumThreads.lastActivityAt))
+        .limit(10000),
+      db.select({ code: tutorProfiles.code }).from(tutorProfiles).where(eq(tutorProfiles.status, "verified")).limit(5000),
+    ]);
+    for (const r of crs) pages.push({ url: `${base}/${r.locale}/courses/${r.slug}`, lastModified: r.updatedAt });
+    for (const r of exs) pages.push({ url: `${base}/${r.locale}/exams/${r.slug}` });
+    for (const r of helps) pages.push({ url: `${base}/${r.locale}/help/${r.slug}`, lastModified: r.updatedAt });
+    for (const r of qs) pages.push({ url: `${base}/${r.locale}/community/questions/${r.id}`, lastModified: r.updatedAt });
+    for (const r of tuts) pages.push({ url: `${base}/bn/tutors/${r.code}` });
   } catch {
     // optional
   }

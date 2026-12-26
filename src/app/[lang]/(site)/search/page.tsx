@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { TutorIcon } from "@/components/icons/nd-icons";
-import { ArrowRight, BookOpen, ClipboardCheck, FileText, FolderOpen, GraduationCap, LifeBuoy, Megaphone, MessageCircleQuestion, MessageSquareText, NotebookPen, Search, Sparkles, UserRound, UsersRound } from "@/components/icons";
+import { ArrowRight, Bell, BookOpen, Briefcase, Calculator, ClipboardCheck, ClipboardList, FileText, FolderOpen, GraduationCap, LifeBuoy, Megaphone, MessageCircleQuestion, MessageSquareText, NotebookPen, Search, Sparkles, UserRound, UsersRound } from "@/components/icons";
 import { SathiLink } from "@/components/dashboard/sathi-link";
 import Link from "@/components/ui/link";
 import { tintOf } from "@/lib/content/tint";
@@ -37,6 +37,10 @@ const icons: Record<SearchKind, ReactNode> = {
   tuition: <NotebookPen className="size-5" />,
   circular: <Megaphone className="size-5" />,
   person: <UserRound className="size-5" />,
+  tool: <Calculator className="size-5" />,
+  notice: <Bell className="size-5" />,
+  survey: <ClipboardList className="size-5" />,
+  opening: <Briefcase className="size-5" />,
 };
 
 export default async function SearchPage({ params, searchParams }: PageProps<"/[lang]/search">) {
