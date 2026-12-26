@@ -76,11 +76,11 @@ everything is written in our own words; never copy text from them. No invented b
 | 1 ICT: world & Bangladesh | **Rebuilt, final** (ch1/*.ts, 30 figures ch1a–c, bank) |
 | 2 Communication & networking | **Rebuilt** (ch2/a–d, figures ch2a–b, bank/ch2.ts: 8 CQ + 24 short) |
 | 3 Number systems & digital devices | **Rebuilt** (ch3/a–e, 27 lessons, figures ch3a–b + circuit.tsx, bank/ch3.ts: 5 CQ + 27 short) |
-| 4 Web design & HTML | old version (ch4.ts) — to rebuild |
+| 4 Web design & HTML | rebuilt: 19 lessons in content/ch4/, editable HTML examples (`view()` → `html-view` figure), 5 CQ + 20 short answers |
 | 5 Programming (C) | old version (ch5.ts) — to rebuild |
 | 6 Database | old version (ch6.ts) — to rebuild |
 
-100 lessons live (26 Dec 2026). Recent course UI work: inline fill-in blanks typed inside the sentence,
+113 lessons (26 Dec 2026). Recent course UI work: inline fill-in blanks typed inside the sentence,
 text-only prev/next, contents popup without nav chips, AI tutor composer (Claude-style) with working voice
 input, AI tutor + notes as draggable chat-head bubbles (drag to bottom centre to close), notes and exams buttons in the header
 and "continue" link, 53 SVG pictures (`components/ict/pictures.tsx`) shown in `pics` galleries.

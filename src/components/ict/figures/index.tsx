@@ -7,7 +7,9 @@ import { AnalogDigital, BandwidthPipes, CastTypes, CoaxLayers, CommSystem, DataP
 import { CloudUse, HubSwitch, HybridTopology, NetScale, NetShare, RouterPath } from "./ch2b";
 import { BaseCounter, BcdBinary, BinarySwitch, BitGroups, ComplementSteps, FractionLadder, NumberHistory, SignedWheel, SignMagnitude } from "./ch3a";
 import { AbsorbSwitch, AidVenn, CodePath, CounterFig, CounterWave, CpuRegisters, DemorganVenn, DualitySwap, EncoderKeys, FlipFlop, GateTree, GateWave, RegisterFig, RippleAdder, SevenSegment, SopBuilder, StairSwitch, SwitchGate, VoltLevels } from "./ch3b";
+import { ColorMixer, DomainTree, FrameSplit, ImgRatio, ListMaker, Nesting, PageJourney, PageLayout, PathMap, SpanMaker, StaticDynamic, StructureMap, TableGrid, TapParts, UploadFlow } from "./ch4";
 import { LogicCircuit } from "./circuit";
+import { HtmlView } from "./html-view";
 import { CellNetwork, CloudModels, NetDevices, P2pCs, Topologies } from "./net";
 import { OpticalFiber, SyncAsync, TransmissionModes, WirelessRange } from "./comms";
 import { CompileFlow, HtmlTree, TableRelation } from "./code";
@@ -21,6 +23,22 @@ import { BiometricFlow, DataInfo, GlobalVillage, IpBits, NanoScale, PhishingUrl,
 /** Every drawn diagram a lesson can place with { t: "figure", fig: "<id>" }. */
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export const FIGURES: Record<string, ComponentType<any>> = {
+  "html-view": HtmlView,
+  "page-journey": PageJourney,
+  "tap-parts": TapParts,
+  "domain-tree": DomainTree,
+  "static-dynamic": StaticDynamic,
+  "structure-map": StructureMap,
+  "nesting": Nesting,
+  "color-mixer": ColorMixer,
+  "path-map": PathMap,
+  "img-ratio": ImgRatio,
+  "list-maker": ListMaker,
+  "table-grid": TableGrid,
+  "span-maker": SpanMaker,
+  "page-layout": PageLayout,
+  "frame-split": FrameSplit,
+  "upload-flow": UploadFlow,
   "transmission-modes": TransmissionModes,
   "sync-async": SyncAsync,
   "optical-fiber": OpticalFiber,

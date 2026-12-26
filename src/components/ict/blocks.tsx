@@ -68,16 +68,19 @@ export function Blocks({ blocks, locale, L, lesson }: { blocks: Block[]; locale:
                 ))}
               </div>
             );
-          case "table":
+          case "table": {
+            // Columns of short values stay on one line; a column with sentences wraps, so phones need little or no sideways scrolling.
+            const wraps = b.rows[0].map((_, j) => b.rows.some((r) => (r[j] ?? "").length > 18));
+            const cell = (j: number) => (wraps[j] ? (b.rows[0].length > 3 ? "min-w-36" : "min-w-28") : "whitespace-nowrap");
             return (
               <figure key={i} className="not-prose">
                 {b.caption && <figcaption className="mb-2 text-sm font-bold"><M>{b.caption}</M></figcaption>}
                 <div className="nd-scroll-thin overflow-x-auto rounded-2xl border border-border">
-                  <table className="w-full min-w-max text-sm">
+                  <table className="w-full text-sm">
                     <thead className="bg-muted/60">
                       <tr>
                         {b.rows[0].map((h, k) => (
-                          <th key={k} className="px-3 py-2 text-left font-bold">
+                          <th key={k} className={cn("px-3 py-2 text-left font-bold", cell(k))}>
                             <M>{h}</M>
                           </th>
                         ))}
@@ -87,7 +90,7 @@ export function Blocks({ blocks, locale, L, lesson }: { blocks: Block[]; locale:
                       {b.rows.slice(1).map((r, k) => (
                         <tr key={k} className="border-t border-border/70 align-top">
                           {r.map((c, j) => (
-                            <td key={j} className={cn("px-3 py-2", j === 0 && "font-semibold")}>
+                            <td key={j} className={cn("break-words px-3 py-2", cell(j), j === 0 && "font-semibold")}>
                               <M>{c}</M>
                             </td>
                           ))}
@@ -98,13 +101,14 @@ export function Blocks({ blocks, locale, L, lesson }: { blocks: Block[]; locale:
                 </div>
               </figure>
             );
+          }
           case "compare":
             return (
               <div key={i} className="grid gap-2 sm:grid-cols-2">
                 {[b.left, b.right].map((s, k) => (
                   <div key={k} className={cn("rounded-2xl p-4", k ? "bg-muted/60" : "bg-success-soft/70")}>
                     <p className="mb-1 font-bold"><M>{s.title}</M></p>
-                    <p className="text-[15px] leading-relaxed"><M>{s.md}</M></p>
+                    {md(s.md)}
                   </div>
                 ))}
               </div>
@@ -122,7 +126,7 @@ export function Blocks({ blocks, locale, L, lesson }: { blocks: Block[]; locale:
                           <span className="flex-1"><M>{s.title}</M></span>
                           <ChevronDown className="size-4 transition group-open:rotate-180" />
                         </summary>
-                        <p className="break-words px-3 pb-3 pl-11 text-[15px] leading-relaxed"><M>{s.md}</M></p>
+                        <div className="break-words px-3 pb-3 pl-11">{md(s.md)}</div>
                       </details>
                     </li>
                   ))}

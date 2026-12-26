@@ -3,22 +3,15 @@ import type { Block, Chapter } from "../../types";
 import { more1 } from "./ch1";
 import { more2 } from "./ch2";
 import { more3 } from "./ch3";
-import { more4 } from "./ch4";
 import { more5 } from "./ch5";
 import { more6 } from "./ch6";
 import type { ChapterMore } from "./types";
 
-const MORE: Record<number, ChapterMore> = { 1: more1, 2: more2, 3: more3, 4: more4, 5: more5, 6: more6 };
+const MORE: Record<number, ChapterMore> = { 1: more1, 2: more2, 3: more3, 5: more5, 6: more6 };
 
 /** Drawn figures placed in lessons (after the lesson's own lead blocks): chapter → lesson → figures. */
 const FIGS: Record<number, Record<string, Block[]>> = {
   2: { "ip-addressing": [{ t: "figure", fig: "ip-bits", props: { ip: "192.168.1.10", prefix: 24 } }] },
-  4: {
-    "website-basics": [{ t: "figure", fig: "site-structures" }],
-    tables: [{ t: "figure", fig: "table-span" }],
-    "forms-css": [{ t: "figure", fig: "box-model" }],
-    publishing: [{ t: "figure", fig: "dns" }],
-  },
   5: {
     "algorithm-flowchart": [{ t: "figure", fig: "flow-larger" }],
     "c-basics": [{ t: "figure", fig: "memory-cells" }],

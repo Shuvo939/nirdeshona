@@ -3,33 +3,34 @@ import { FigFrame } from "./frame";
 /** The HTML document as a tree: html → head (title, meta) and body (h1, p, img, a). */
 export function HtmlTree() {
   const nodes: { id: string; x: number; y: number; dark?: boolean }[] = [
-    { id: "<html>", x: 300, y: 30, dark: true },
-    { id: "<head>", x: 150, y: 100 },
-    { id: "<body>", x: 450, y: 100 },
-    { id: "<title>", x: 90, y: 170 },
-    { id: "<meta>", x: 210, y: 170 },
-    { id: "<h1>", x: 345, y: 170 },
-    { id: "<p>", x: 415, y: 170 },
-    { id: "<img>", x: 485, y: 170 },
-    { id: "<a>", x: 555, y: 170 },
+    { id: "<html>", x: 180, y: 24, dark: true },
+    { id: "<head>", x: 76, y: 92 },
+    { id: "<body>", x: 256, y: 92 },
+    { id: "<title>", x: 40, y: 160 },
+    { id: "<meta>", x: 112, y: 160 },
+    { id: "<h1>", x: 184, y: 160 },
+    { id: "<p>", x: 256, y: 160 },
+    { id: "<img>", x: 324, y: 160 },
   ];
-  const edges = [[0, 1], [0, 2], [1, 3], [1, 4], [2, 5], [2, 6], [2, 7], [2, 8]];
+  const edges = [[0, 1], [0, 2], [1, 3], [1, 4], [2, 5], [2, 6], [2, 7]];
   return (
-    <FigFrame caption="HTML ডকুমেন্টের গাছ — head-এ পাতার তথ্য, body-তে যা দেখা যায়">
-      <svg viewBox="0 0 640 230" className="h-auto w-full min-w-[600px]" role="img" aria-label="HTML ডকুমেন্টের কাঠামো">
+    <FigFrame caption="HTML ডকুমেন্টের গাছ: head-এ পাতার তথ্য, body-তে যা দেখা যায়">
+      <svg viewBox="0 0 360 216" className="mx-auto h-auto w-full max-w-lg" role="img" aria-label="HTML ডকুমেন্টের কাঠামো">
+        <rect x={2} y={132} width={148} height={80} rx={14} className="fill-muted" />
+        <rect x={154} y={132} width={204} height={80} rx={14} className="fill-success-soft" />
         {edges.map(([a, b]) => (
-          <path key={`${a}-${b}`} d={`M ${nodes[a].x} ${nodes[a].y + 16} C ${nodes[a].x} ${nodes[a].y + 44}, ${nodes[b].x} ${nodes[b].y - 30}, ${nodes[b].x} ${nodes[b].y - 16}`} fill="none" className="stroke-muted-foreground" strokeWidth={1.5} />
+          <path key={`${a}-${b}`} d={`M ${nodes[a].x} ${nodes[a].y + 16} C ${nodes[a].x} ${nodes[a].y + 40}, ${nodes[b].x} ${nodes[b].y - 34}, ${nodes[b].x} ${nodes[b].y - 16}`} fill="none" className="stroke-muted-foreground" strokeWidth={1.6} />
         ))}
         {nodes.map((n) => (
           <g key={n.id}>
-            <rect x={n.x - 34} y={n.y - 16} width={68} height={32} rx={9} className={n.dark ? "fill-foreground" : "fill-card stroke-border"} strokeWidth={1.5} />
-            <text x={n.x} y={n.y + 5} textAnchor="middle" className={n.dark ? "fill-background font-mono text-[12px] font-bold" : "fill-foreground font-mono text-[12px] font-bold"}>
+            <rect x={n.x - 32} y={n.y - 16} width={64} height={32} rx={9} className={n.dark ? "fill-foreground" : "fill-card stroke-border"} strokeWidth={1.6} />
+            <text x={n.x} y={n.y + 5} textAnchor="middle" className={n.dark ? "fill-background font-mono text-[13px] font-bold" : "fill-foreground font-mono text-[13px] font-bold"}>
               {n.id}
             </text>
           </g>
         ))}
-        <text x={150} y={214} textAnchor="middle" className="fill-muted-foreground text-[11px]">ব্রাউজারে দেখা যায় না</text>
-        <text x={450} y={214} textAnchor="middle" className="fill-muted-foreground text-[11px]">পাতায় দেখা যায়</text>
+        <text x={76} y={201} textAnchor="middle" className="fill-muted-foreground text-[12px] font-bold">পর্দায় দেখা যায় না</text>
+        <text x={256} y={201} textAnchor="middle" className="fill-success text-[12px] font-bold">পর্দায় দেখা যায়</text>
       </svg>
     </FigFrame>
   );
