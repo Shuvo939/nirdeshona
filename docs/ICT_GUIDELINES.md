@@ -147,6 +147,12 @@ Shuvo's own words are quoted in Bengali where the wording matters.
 - No × button on a bubble. To close one, drag it onto the close spot that appears at the bottom centre,
   just above the bottom bar, like chat heads.
 
+### Beyond the syllabus
+- Anything taught that is not in the HSC syllabus says so: a whole lesson ("সিলেবাসের বাইরে" in the lists, its header and a note on top), or the single
+  block or question inside a syllabus lesson. The yardstick is the board-approved textbook plus real board questions.
+- It never enters a chapter's question set (chapter check, question bank, our creative and short questions). At most it is asked in that lesson's own test.
+- Real board questions stay as they were asked. The list lives in `src/lib/ict/content/beyond.ts`; `beyond.test.ts` guards it.
+
 ### Moving through the course
 - The course never dead-ends: after a chapter's last lesson comes its যাচাই, then the next chapter. Contents and the course page link every chapter's page and check.
 - The course page is tabs, not one long page.

@@ -63,7 +63,10 @@ export function QuestionCard({ q, n, seed, Q, onResult, compact, initial, body }
           {done ? result ? <Check className="size-4" /> : <X className="size-4" /> : n ?? <CircleHelp className="size-4" />}
         </span>
         <div className="min-w-0 flex-1">
-          <p className="mb-0.5 text-[11px] font-bold uppercase tracking-wide text-muted-foreground">{Q.kinds[kind]}</p>
+          <p className="mb-0.5 text-[11px] font-bold uppercase tracking-wide text-muted-foreground">
+            {Q.kinds[kind]}
+            {q.beyond && <span className="ml-2 rounded-full bg-warning-soft px-2 py-0.5 normal-case tracking-normal text-foreground">{Q.beyond}</span>}
+          </p>
           {inlineBlank ? (
             <p className="whitespace-pre-line font-semibold leading-[2.2]">
               <M>{before}</M>

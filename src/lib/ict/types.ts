@@ -5,7 +5,10 @@ import type { Question } from "./questions";
 export type LabId = "number" | "arith" | "encoding" | "gates" | "circuit" | "boolean" | "network" | "subnet" | "transfer" | "web" | "sql" | "c" | "python" | "trace" | "flowchart" | "cipher" | "dbdesign";
 export type CodeLang = "c" | "python" | "web" | "sql";
 
-export type Block =
+/** `beyond`: this part is outside the syllabus (content/beyond.ts) and is marked so. */
+export type Block = BlockKind & { beyond?: boolean };
+
+type BlockKind =
   | { t: "md"; md: string }
   | { t: "note" | "tip" | "warn"; md: string }
   /** An interactive lab inside the lesson; `props` preset it (e.g. a starting circuit or query). */

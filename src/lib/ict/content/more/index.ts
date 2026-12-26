@@ -22,6 +22,7 @@ import { plain4 } from "../plain/ch4";
 import { plain5 } from "../plain/ch5";
 import { plain6 } from "../plain/ch6";
 import { withPlain, type Plain } from "../plain/types";
+import { withBeyond } from "../beyond";
 import type { ChapterMore } from "./types";
 
 const MORE: Record<number, ChapterMore> = { 1: more1, 2: more2, 3: more3 };
@@ -51,7 +52,7 @@ export function withMore(c: Chapter): Chapter {
       const practice = PRACTICE[c.n]?.[l.slug] ?? [];
       const deep = DEEP[c.n]?.[l.slug];
       const [first, ...rest] = l.blocks;
-      return { ...l, blocks: withPlain([...(first ? [first] : []), ...(x.lead ?? []), ...figs, ...rest, ...(x.tail ?? []), ...(deep?.blocks ?? [])], PLAIN[c.n]?.[l.slug]), checks: [...l.checks, ...(x.checks ?? []), ...practice], ...(deep?.mistakes.length ? { mistakes: [...(l.mistakes ?? []), ...deep.mistakes] } : {}) };
+      return withBeyond({ ...l, blocks: withPlain([...(first ? [first] : []), ...(x.lead ?? []), ...figs, ...rest, ...(x.tail ?? []), ...(deep?.blocks ?? [])], PLAIN[c.n]?.[l.slug]), checks: [...l.checks, ...(x.checks ?? []), ...practice], ...(deep?.mistakes.length ? { mistakes: [...(l.mistakes ?? []), ...deep.mistakes] } : {}) }, `ch${c.n}/${l.slug}`);
     }),
   };
 }

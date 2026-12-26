@@ -21,7 +21,7 @@ export const CHAPTER_PATH: Record<number, string> = {
   5: "অধ্যায় ৫: প্রোগ্রামিং ভাষা",
   6: "অধ্যায় ৬: ডেটাবেজ ম্যানেজমেন্ট সিস্টেম",
 };
-const VERSIONS: Record<string, number> = { "hsc-ict-creative-01": 3 };
+const VERSIONS: Record<string, number> = { "hsc-ict-creative-01": 3, "hsc-ict-cq-chapter-4": 2, "hsc-ict-cq-chapter-6": 2 };
 const DIR = "content/ict/board-cq";
 const bn = (n: number | string) => String(n).replace(/\d/g, (d) => "০১২৩৪৫৬৭৮৯"[Number(d)]);
 

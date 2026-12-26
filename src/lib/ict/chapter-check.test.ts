@@ -7,9 +7,9 @@ describe("chapter check", () => {
   it("takes different questions from every lesson, in order", () => {
     for (const c of CHAPTERS) {
       const qs = pickChecks(c.lessons);
-      expect(qs.length).toBe(Math.min(CHECK_MAX, c.lessons.reduce((n, l) => n + l.checks.length, 0)));
+      expect(qs.length).toBe(Math.min(CHECK_MAX, c.lessons.reduce((n, l) => n + (l.extra ? 0 : l.checks.filter((q) => !q.beyond).length), 0)));
       expect(new Set(qs).size).toBe(qs.length);
-      if (c.lessons.length <= CHECK_MAX) for (const l of c.lessons) expect(l.checks.some((q) => qs.includes(q))).toBe(true);
+      if (c.lessons.length <= CHECK_MAX) for (const l of c.lessons.filter((x) => !x.extra)) expect(l.checks.some((q) => qs.includes(q))).toBe(true);
     }
   });
   it("has an address no lesson uses", () => {

@@ -125,6 +125,7 @@ export const ictBn = {
     marks: { 1: "১ নম্বর", 2: "২ নম্বর" },
   },
   qs: {
+    beyond: "সিলেবাসের বাইরে",
     tricks: "টিপস ও ট্রিকস",
     examTitle: "পরীক্ষায় যেভাবে আসে",
     writtenTitle: "লিখিত প্রশ্ন ও উত্তর",
@@ -692,6 +693,7 @@ export const ictEn: typeof ictBn = {
     marks: { 1: "1 mark", 2: "2 marks" },
   },
   qs: {
+    beyond: "Beyond the syllabus",
     tricks: "Tips and tricks",
     examTitle: "How the exam asks it",
     writtenTitle: "Written questions with answers",
