@@ -1,25 +1,27 @@
 import type { ReactNode } from "react";
 
-import { cn } from "@/lib/utils";
+import { AdSlot } from "@/components/ads/ad-slot";
+import { SideFooter, type SideFooterKind } from "@/components/layout/side-footer";
+import type { Locale } from "@/lib/i18n/config";
 
-const rail = "nd-scroll-thin sticky top-24 hidden max-h-[calc(100dvh-7rem)] flex-col gap-4 overflow-y-auto pb-2";
+import { SideColumns, SideShell } from "./side-shell";
 
 /**
- * The reading layout outside the community: `left` on large screens, the page in the middle,
- * `right` on wide screens. Same columns as CommunityFrame; the side columns scroll on their own
- * with no visible scrollbar. Phones see only the middle, on a plain white page.
+ * The reading layout outside the community (the member's home, articles): `left` in the full-height
+ * sidebar on large screens, the page beside it, `right` on wide screens. Phones see only the page.
  */
-export function SideFrame({ left, right, children, className }: { left?: ReactNode; right?: ReactNode; children: ReactNode; className?: string }) {
+export function SideFrame({ locale, left, right, footer, children, className }: { locale: Locale; left?: ReactNode; right?: ReactNode; footer: SideFooterKind; children: ReactNode; className?: string }) {
   return (
-    <div
-      className={cn(
-        "feed-canvas mx-auto grid max-w-7xl items-start gap-6 px-4 pb-4 pt-2 sm:pt-6 lg:grid-cols-[14.5rem_minmax(0,1fr)] xl:grid-cols-[14.5rem_minmax(0,1fr)_19rem]",
-        className,
-      )}
+    <SideShell
+      sidebar={left}
+      footer={
+        <>
+          <AdSlot slot="footer" className="mt-6 hidden px-6 lg:block" />
+          <SideFooter locale={locale} kind={footer} />
+        </>
+      }
     >
-      <aside aria-label="Sidebar" className={cn(rail, "lg:flex")}>{left}</aside>
-      <div className="mx-auto w-full min-w-0 max-w-2xl">{children}</div>
-      <aside aria-label="Related" className={cn(rail, "xl:flex")}>{right}</aside>
-    </div>
+      <SideColumns right={right} className={className}>{children}</SideColumns>
+    </SideShell>
   );
 }

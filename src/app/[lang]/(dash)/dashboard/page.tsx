@@ -529,7 +529,7 @@ export default async function Dashboard({ params }: PageProps<"/[lang]/dashboard
   return (
     <>
       {/* Facebook / LinkedIn style top: cover, photo, greeting, then quick chips. */}
-      <section className="mx-auto mb-2 max-w-6xl sm:mb-4 sm:px-4 sm:pt-4">
+      <section data-cover className="mx-auto mb-2 max-w-6xl sm:mb-4 sm:px-4 sm:pt-4">
         <div className="overflow-hidden bg-card shadow-soft sm:rounded-3xl">
           {/* The same cover shape as the profile (3:1), the photo over its edge. */}
           <div className="nd-cover relative aspect-[3/1] max-h-64 w-full">

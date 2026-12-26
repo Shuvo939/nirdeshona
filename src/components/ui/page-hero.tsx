@@ -59,7 +59,7 @@ export function PageHero({
   compact?: boolean;
 }) {
   return (
-    <section className={cn("relative isolate mb-2 border-b border-border bg-card max-sm:mt-2 sm:mb-4", className)}>
+    <section data-page-hero className={cn("relative isolate mb-2 border-b border-border bg-card max-sm:mt-2 sm:mb-4", className)}>
       <div
         className={cn(
           "relative mx-auto px-4 pt-4 sm:pt-8",

@@ -113,9 +113,9 @@ export function DocsSidebar({
   labels: Labels;
 }) {
   return (
-    <aside className="nd-scroll-thin sticky top-16 hidden h-[calc(100dvh-4rem)] w-64 shrink-0 overflow-y-auto py-6 pr-3 lg:block print:hidden">
+    <>
       <Tree nav={nav} labels={labels} />
-    </aside>
+    </>
   );
 }
 
