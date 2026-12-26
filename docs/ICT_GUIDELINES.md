@@ -121,7 +121,7 @@ Shuvo's own words are quoted in Bengali where the wording matters.
 ### Popups and panels
 - The course contents popup and the AI tutor panel are full width on phones.
 - Names: `/ict` is **কোর্স হোম**, `/courses/hsc-ict` is **কোর্স পেজ** (changed 2026-12-26; "পড়ার হোম" is no longer used).
-- The course contents popup has one small কোর্স হোম button to the left of the search, on the same line. The "More" sheet has কোর্স হোম too, with the home icon. The course page is reached by the header's back arrow.
+- The course contents popup has one small কোর্স হোম button to the left of the search, on the same line. The "More" sheet has কোর্স হোম (home icon) only on lesson pages; elsewhere the bottom bar's first tab is কোর্স হোম. The course page is reached by the header's back arrow.
 - The "More" sheet shows its items 4 per row. On lesson pages it includes the playground, lab and challenges,
   and nothing that already has its own button.
 
