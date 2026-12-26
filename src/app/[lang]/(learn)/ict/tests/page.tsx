@@ -1,8 +1,11 @@
+import type { ReactNode } from "react";
 import type { Metadata } from "next";
-import { BadgeCheck, CheckCircle2, ClipboardList, PenLine, Repeat2, Sparkles, Timer, Trophy } from "@/components/icons";
+import { BadgeCheck, CheckCircle2, Repeat2, Sparkles, Trophy } from "@/components/icons";
 import { notFound } from "next/navigation";
 
 import { ToolGate } from "@/components/ict/pro-gate";
+import { AppList, AppRow, GroupTitle, RowIcon } from "@/components/ict/app-list";
+import { Segments } from "@/components/ict/segments";
 import { StartTest } from "@/components/ict/start-test";
 import { PageHero } from "@/components/ui/page-hero";
 import { ictBank, ictPapers, type IctPaper } from "@/lib/ict/bank";
@@ -31,64 +34,96 @@ export default async function IctTests({ params }: PageProps<"/[lang]/ict/tests"
   const of = (g: IctPaper["group"]) => papers.filter((p) => p.group === g);
   const boards = bank ? Object.values(bank.chapters).reduce((s, c) => s + c.board, 0) : 0;
   const total = bank ? Object.values(bank.chapters).reduce((s, c) => s + c.questions, 0) : 0;
+  const byChapter = (p: IctPaper) => /-chapter-\d+$/.test(p.slug);
+  const row = (kind: "model-long" | "mistakes" | "unseen", icon: ReactNode, title: string, text: string) => (
+    <AppRow lead={<RowIcon>{icon}</RowIcon>} title={title} sub={text} wrap trail={<StartTest kind={kind} locale={lang} L={T} className="bg-success-soft text-success" />} />
+  );
   return (
     <>
-      <PageHero compact title={T.title} text={T.text} crumbs={[{ label: L.title, href: href(lang, "/ict") }, { label: T.title }]} />
-      <div className="mx-auto flex max-w-6xl flex-col gap-8 px-4 pb-12">
+      <PageHero compact className="mb-0 max-sm:mt-0 sm:mb-0" title={T.title} text={T.text} crumbs={[{ label: L.title, href: href(lang, "/ict") }, { label: T.title }]} />
+      <div className="mx-auto max-w-6xl px-4 pb-12">
         <ToolGate tool="tests" locale={lang}>
-          <section>
-            <h2 className="mb-3 flex items-center gap-2 text-lg font-bold">
-              <Trophy className="size-5" /> {T.modelTitle}
-            </h2>
-            <div className="grid gap-4 md:grid-cols-2">
-              <article className="relative overflow-hidden rounded-3xl bg-foreground p-6 text-background">
-                <div className="pointer-events-none absolute -right-16 -top-16 size-56 rounded-full border-[28px] border-background/5" aria-hidden />
-                <p className="inline-flex items-center gap-1.5 rounded-full bg-background/15 px-2.5 py-1 text-xs font-bold">
-                  <Timer className="size-3.5" /> ২৫ · ২৫′
-                </p>
-                <h3 className="mt-3 font-display text-2xl font-bold">{T.model}</h3>
-                <p className="mt-1 max-w-sm text-[15px] opacity-85">{T.modelText}</p>
-                <div className="mt-5">
-                  <StartTest kind="model" locale={lang} L={T} dark />
-                </div>
-              </article>
-              <article className="rounded-3xl bg-card p-6 shadow-soft">
-                <p className="inline-flex items-center gap-1.5 rounded-full bg-muted px-2.5 py-1 text-xs font-bold">
-                  <Timer className="size-3.5" /> ৫০ · ৫০′
-                </p>
-                <h3 className="mt-3 font-display text-2xl font-bold">{T.modelLong}</h3>
-                <p className="mt-1 max-w-sm text-[15px] text-muted-foreground">{T.modelLongText}</p>
-                <div className="mt-5">
-                  <StartTest kind="model-long" locale={lang} L={T} />
-                </div>
-              </article>
-            </div>
-            {total > 0 && <p className="mt-2 text-xs text-muted-foreground">{T.questionsN.replace("{n}", formatNumber(total, lang))}</p>}
-          </section>
-
-          {boards >= 3 && (
-            <section>
-              <h2 className="mb-1 flex items-center gap-2 text-lg font-bold">
-                <BadgeCheck className="size-5 text-success" /> {T.boardTitle}
-              </h2>
-              <p className="mb-3 max-w-3xl text-sm text-muted-foreground">{T.boardText}</p>
-              <article className="mb-3 flex flex-wrap items-center justify-between gap-3 rounded-3xl bg-success-soft p-5">
-                <span>
-                  <b>{T.boardMix}</b>
-                  <span className="block text-sm text-muted-foreground">
-                    {T.boardMixMeta} · {T.questionsN.replace("{n}", formatNumber(boards, lang))}
-                  </span>
-                </span>
-                <StartTest kind="board" locale={lang} L={T} />
-              </article>
-              <Papers items={of("board")} lang={lang} T={T} />
-            </section>
-          )}
-
-          <section>
-            <h2 className="mb-3 flex items-center gap-2 text-lg font-bold">
-              <ClipboardList className="size-5" /> {T.chapterTitle}
-            </h2>
+          <Segments
+            label={T.title}
+            items={[
+              {
+                id: "model",
+                label: L.app.model,
+                panel: (
+                  <div className="flex flex-col gap-6">
+                    <section>
+                      <article className="rounded-3xl bg-black p-5 text-white dark:bg-card max-sm:-mx-4 max-sm:-mt-4 max-sm:rounded-none sm:p-6">
+                        <h2 className="font-display text-2xl font-bold">{T.model}</h2>
+                        <p className="mt-1 max-w-md text-[15px] opacity-85">{T.modelText}</p>
+                        <div className="mt-4 [&>*]:max-sm:w-full">
+                          <StartTest kind="model" locale={lang} L={T} dark className="h-12 rounded-2xl px-6 text-[15px] max-sm:w-full" />
+                        </div>
+                      </article>
+                      {total > 0 && <p className="mt-2 text-[13px] text-muted-foreground">{T.questionsN.replace("{n}", formatNumber(total, lang))}</p>}
+                    </section>
+                    <section>
+                      <GroupTitle>{T.smartTitle}</GroupTitle>
+                      <AppList>
+                        {row("model-long", <Trophy />, T.modelLong, T.modelLongText)}
+                        {row("mistakes", <Repeat2 />, T.mistakes, T.mistakesText)}
+                        {row("unseen", <Sparkles />, T.unseen, T.unseenText)}
+                      </AppList>
+                    </section>
+                    {of("model").length > 0 && (
+                      <section>
+                        <GroupTitle>{T.papersTitle}</GroupTitle>
+                        <Papers items={of("model")} lang={lang} T={T} />
+                      </section>
+                    )}
+                    <section className="rounded-3xl bg-card p-4 shadow-soft sm:p-5">
+                      <h2 className="font-bold">{T.rulesTitle}</h2>
+                      <ul className="mt-2 flex flex-col gap-2 text-sm">
+                        {T.rules.map((r) => (
+                          <li key={r} className="flex gap-2">
+                            <CheckCircle2 className="mt-0.5 size-4 shrink-0 text-success" /> {r}
+                          </li>
+                        ))}
+                      </ul>
+                    </section>
+                  </div>
+                ),
+              },
+              ...(boards >= 3
+                ? [
+                    {
+                      id: "board",
+                      label: L.app.board,
+                      panel: (
+                        <div className="flex flex-col gap-6">
+                          <section>
+                            <p className="mb-3 max-w-3xl text-sm text-muted-foreground">{T.boardText}</p>
+                            <AppList>
+                              <AppRow
+                                lead={<RowIcon><BadgeCheck className="text-success" /></RowIcon>}
+                                title={T.boardMix}
+                                sub={`${T.boardMixMeta}, ${T.questionsN.replace("{n}", formatNumber(boards, lang))}`}
+                                wrap
+                                trail={<StartTest kind="board" locale={lang} L={T} />}
+                              />
+                            </AppList>
+                          </section>
+                          <section>
+                            <GroupTitle>{L.app.boardPapers}</GroupTitle>
+                            <Papers items={of("board").filter((p) => !byChapter(p))} lang={lang} T={T} />
+                          </section>
+                          <section>
+                            <GroupTitle>{L.app.boardByChapter}</GroupTitle>
+                            <Papers items={of("board").filter(byChapter)} lang={lang} T={T} />
+                          </section>
+                        </div>
+                      ),
+                    },
+                  ]
+                : []),
+              {
+                id: "chapter",
+                label: L.chapter,
+                panel: (
             <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
               {CHAPTERS.map((c) => {
                 const n = bank?.chapters[c.n]?.questions ?? 0;
@@ -130,72 +165,50 @@ export default async function IctTests({ params }: PageProps<"/[lang]/ict/tests"
                 );
               })}
             </div>
-          </section>
-
-          {of("cq").length > 0 && (
-            <section>
-              <h2 className="mb-1 flex items-center gap-2 text-lg font-bold">
-                <PenLine className="size-5" /> {T.cqTitle}
-              </h2>
-              <p className="mb-3 text-sm text-muted-foreground">{T.cqText}</p>
-              <Papers items={of("cq")} lang={lang} T={T} />
-            </section>
-          )}
-
-          <section className="grid gap-4 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_minmax(0,1.1fr)]">
-            <article className="rounded-3xl bg-card p-5 shadow-soft">
-              <Repeat2 className="size-6" />
-              <h3 className="mt-2 font-semibold">{T.mistakes}</h3>
-              <p className="mt-1 text-sm text-muted-foreground">{T.mistakesText}</p>
-              <div className="mt-4">
-                <StartTest kind="mistakes" locale={lang} L={T} />
-              </div>
-            </article>
-            <article className="rounded-3xl bg-card p-5 shadow-soft">
-              <Sparkles className="size-6" />
-              <h3 className="mt-2 font-semibold">{T.unseen}</h3>
-              <p className="mt-1 text-sm text-muted-foreground">{T.unseenText}</p>
-              <div className="mt-4">
-                <StartTest kind="unseen" locale={lang} L={T} />
-              </div>
-            </article>
-            <article className="rounded-3xl bg-muted/60 p-5">
-              <h3 className="font-semibold">{T.rulesTitle}</h3>
-              <ul className="mt-2 flex flex-col gap-2 text-sm">
-                {T.rules.map((r) => (
-                  <li key={r} className="flex gap-2">
-                    <CheckCircle2 className="mt-0.5 size-4 shrink-0 text-success" /> {r}
-                  </li>
-                ))}
-              </ul>
-            </article>
-          </section>
-
-          {of("model").length > 0 && (
-            <section>
-              <h2 className="mb-3 text-lg font-bold">{T.papersTitle}</h2>
-              <Papers items={of("model")} lang={lang} T={T} />
-            </section>
-          )}
+                ),
+              },
+              ...(of("cq").length > 0
+                ? [
+                    {
+                      id: "cq",
+                      label: L.app.cq,
+                      panel: (
+                        <div className="flex flex-col gap-6">
+                          <section>
+                            <p className="mb-3 text-sm text-muted-foreground">{T.cqText}</p>
+                            <Papers items={of("cq").filter((p) => !byChapter(p))} lang={lang} T={T} />
+                          </section>
+                          <section>
+                            <GroupTitle>{L.app.cqChapter}</GroupTitle>
+                            <Papers items={of("cq").filter(byChapter)} lang={lang} T={T} />
+                          </section>
+                        </div>
+                      ),
+                    },
+                  ]
+                : []),
+            ]}
+          />
         </ToolGate>
       </div>
     </>
   );
 }
 
-/** Ready papers, two or three to a row; each starts inside the course. */
+/** Ready papers as rows; each starts inside the course. */
 function Papers({ items, lang, T }: { items: IctPaper[]; lang: Locale; T: IctLabels["testsPage"] }) {
+  if (!items.length) return null;
   return (
-    <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+    <AppList cols>
       {items.map((p) => (
-        <article key={p.id} className="flex items-center justify-between gap-3 rounded-3xl bg-card p-4 shadow-soft">
-          <span className="min-w-0">
-            <b className="block text-[15px] leading-snug">{p.title.replace(/^এইচএসসি আইসিটি\s*[—:-]\s*/, "")}</b>
-            <span className="text-xs text-muted-foreground">{T.paperMeta.replace("{n}", formatNumber(p.questions, lang)).replace("{m}", formatNumber(p.minutes, lang))}</span>
-          </span>
-          <StartTest paper={p.id} locale={lang} L={T} className="h-9 shrink-0 px-3.5" />
-        </article>
+        <AppRow
+          key={p.id}
+          title={p.title.replace(/^এইচএসসি আইসিটি\s*[—:-]\s*/, "")}
+          sub={T.paperMeta.replace("{n}", formatNumber(p.questions, lang)).replace("{m}", formatNumber(p.minutes, lang))}
+          wrap
+          trail={<StartTest paper={p.id} locale={lang} L={T} className="bg-success-soft text-success" />}
+        />
       ))}
-    </div>
+    </AppList>
   );
 }

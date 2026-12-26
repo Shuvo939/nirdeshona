@@ -10,7 +10,9 @@ const inside = /\/bn\/ict\/tests\/[0-9a-f-]{36}$/;
 test("a board paper is taken inside the course", async ({ page }) => {
   await page.goto("/bn/ict/tests");
   await page.screenshot({ path: "e2e/shots/ict-tests-1280.png", fullPage: true });
-  await page.locator("article", { hasText: "ঢাকা বোর্ড ২০১৯ (MCQ)" }).getByRole("button", { name: "শুরু" }).click();
+  await page.getByRole("tab", { name: "বোর্ড" }).click();
+  await page.screenshot({ path: "e2e/shots/ict-tests-board-1280.png", fullPage: true });
+  await page.locator("li", { hasText: "ঢাকা বোর্ড ২০১৯ (MCQ)" }).getByRole("button", { name: "শুরু" }).click();
   await page.waitForURL(inside);
   await expect(page.getByRole("radio").first()).toBeAttached();
   // No keys or explanations before submission.
@@ -38,14 +40,16 @@ test("a chapter's board test starts inside the course", async ({ page }) => {
   await page.goto("/bn/ict/tests");
   await page.goto("/bn/ict/ict-world-bangladesh");
   await page.screenshot({ path: "e2e/shots/ict-chapter.png", fullPage: true });
-  await page.getByRole("button", { name: /বোর্ড প্রশ্ন/ }).first().click();
+  await page.getByRole("tab", { name: "পরীক্ষা" }).click();
+  await page.locator("li", { hasText: "বোর্ড প্রশ্ন" }).getByRole("button", { name: "শুরু" }).click();
   await page.waitForURL(inside);
   await expect(page.getByRole("radio").first()).toBeAttached();
 });
 
 test("a creative board paper is taken inside the course and shows model answers", async ({ page }) => {
   await page.goto("/bn/ict/tests");
-  await page.locator("article", { hasText: "ঢাকা বোর্ড ২০১৯ (সৃজনশীল)" }).getByRole("button", { name: "শুরু" }).click();
+  await page.getByRole("tab", { name: "সৃজনশীল" }).click();
+  await page.locator("li", { hasText: "ঢাকা বোর্ড ২০১৯ (সৃজনশীল)" }).getByRole("button", { name: "শুরু" }).click();
   await page.waitForURL(inside);
   await expect(page.getByRole("textbox").first()).toBeVisible();
   // Model answers stay on the server until the paper is handed in.
@@ -63,4 +67,16 @@ test("a creative board paper is taken inside the course and shows model answers"
   await page.setViewportSize({ width: 360, height: 800 });
   expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(1);
   await page.screenshot({ path: "e2e/shots/ict-cq-result-360.png", fullPage: true });
+});
+
+test("the course home and a chapter on a phone", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 800 });
+  await page.goto("/bn/ict");
+  await expect(page.getByRole("link", { name: /শুরু করো|চালিয়ে যাও/ }).first()).toBeVisible();
+  await page.screenshot({ path: "e2e/shots/ict-home-390.png", fullPage: true });
+  await page.goto("/bn/ict/ict-world-bangladesh#assessment");
+  await expect(page.getByRole("tab", { name: "পরীক্ষা" })).toHaveAttribute("aria-selected", "true");
+  await expect(page.locator("li", { hasText: "অধ্যায় টেস্ট" })).toBeVisible();
+  await page.goto("/bn/ict/tests");
+  await page.screenshot({ path: "e2e/shots/ict-tests-390.png", fullPage: true });
 });

@@ -179,7 +179,7 @@ export function KnowledgeCheck({ checks, lesson, L, locale }: { checks: Question
             type="button"
             onClick={() => setAt((x) => Math.min(checks.length - 1, x + 1))}
             disabled={at === checks.length - 1}
-            className={cn("inline-flex h-10 items-center gap-1 rounded-full px-4 text-sm font-semibold disabled:opacity-40", results[at] !== null ? "bg-foreground text-background" : "bg-muted")}
+            className={cn("inline-flex h-10 items-center gap-1 rounded-full px-4 text-sm font-semibold disabled:opacity-40", results[at] !== null ? "bg-go text-white" : "bg-muted")}
           >
             {Q.next}
           </button>
@@ -205,7 +205,7 @@ export function KnowledgeCheck({ checks, lesson, L, locale }: { checks: Question
         </div>
       )}
       {!me && lesson && (
-        <Link href={`/${locale}/login?next=${encodeURIComponent(`/${locale}/ict`)}`} className="mt-3 inline-flex items-center gap-1.5 text-sm font-semibold underline">
+        <Link href={`/${locale}/login?next=${encodeURIComponent(`/${locale}/ict`)}`} className="mt-1 inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold underline">
           <LogIn className="size-4" /> {L.loginToSave}
         </Link>
       )}
@@ -236,19 +236,4 @@ export function LessonTick({ lesson }: { lesson: string }) {
   const s = me?.lessons[lesson];
   if (!s) return null;
   return s.done ? <CheckCircle2 className="size-5 shrink-0 text-success" aria-label="শেষ" /> : <span className="size-2 shrink-0 rounded-full bg-warning" aria-label="শুরু করেছ" />;
-}
-
-/** "3/7 lessons" for a chapter card. */
-export function ChapterMeter({ keys, L }: { keys: string[]; L: IctLabels }) {
-  const { me } = useIctMe();
-  if (!me) return null;
-  const d = keys.filter((k) => me.lessons[k]?.done).length;
-  return (
-    <span className="flex items-center gap-2 text-xs font-semibold text-muted-foreground">
-      <span className="h-1.5 w-20 overflow-hidden rounded-full bg-muted">
-        <span className="block h-full rounded-full bg-success" style={{ width: `${(d / keys.length) * 100}%` }} />
-      </span>
-      {L.doneN.replace("{d}", String(d)).replace("{t}", String(keys.length))}
-    </span>
-  );
 }

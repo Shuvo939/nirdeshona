@@ -23,7 +23,7 @@ import {
 import { notFound } from "next/navigation";
 
 import { IconArt } from "@/components/illustrations/art";
-import Link from "@/components/ui/link";
+import { AppList, AppRow, GroupTitle, RowIcon } from "@/components/ict/app-list";
 import { PageHero } from "@/components/ui/page-hero";
 import { CHAPTERS } from "@/lib/ict/content";
 import { LAB_LIST } from "@/lib/ict/labs";
@@ -79,6 +79,8 @@ export default async function LabsPage({
   return (
     <>
       <PageHero
+        compact
+        className="max-sm:mt-0"
         title={L.labs}
         text={L.labsText}
         crumbs={[
@@ -96,32 +98,15 @@ export default async function LabsPage({
         {CHAPTERS.filter((c) => LAB_LIST.some((l) => l.chapter === c.n)).map(
           (c) => (
             <section key={c.n}>
-              <h2 className="mb-3 px-1 text-lg font-bold">
-                {L.chapter} {formatNumber(c.n, lang)} · {c.title}
-              </h2>
-              <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+              <GroupTitle>
+                {L.chapter} {formatNumber(c.n, lang)}: {c.title}
+              </GroupTitle>
+              <AppList cols>
                 {LAB_LIST.filter((l) => l.chapter === c.n).map((l) => {
                   const Icon = LAB_ICON[l.id] ?? FlaskConical;
-                  return (
-                    <li key={l.id}>
-                      <Link
-                        href={`${base}/lab/${l.id}`}
-                        className="flex h-full flex-col rounded-3xl bg-card p-5 shadow-soft transition hover:shadow-hover"
-                      >
-                        <span className="grid size-10 place-items-center rounded-2xl bg-muted">
-                          <Icon className="size-5" />
-                        </span>
-                        <span className="mt-2 font-bold">
-                          {L.labNames[l.id]}
-                        </span>
-                        <span className="mt-1 text-sm text-muted-foreground">
-                          {L.labText[l.id]}
-                        </span>
-                      </Link>
-                    </li>
-                  );
+                  return <AppRow key={l.id} href={`${base}/lab/${l.id}`} lead={<RowIcon><Icon /></RowIcon>} title={L.labNames[l.id]} sub={L.labText[l.id]} wrap />;
                 })}
-              </ul>
+              </AppList>
             </section>
           ),
         )}

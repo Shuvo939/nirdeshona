@@ -1,9 +1,11 @@
 import type { Metadata } from "next";
-import { ArrowRight, Trophy } from "@/components/icons";
+import { Trophy } from "@/components/icons";
 import { notFound } from "next/navigation";
 
 import { IconArt } from "@/components/illustrations/art";
-import Link from "@/components/ui/link";
+import { AppList, AppRow } from "@/components/ict/app-list";
+import { ChallengeTick } from "@/components/ict/home-client";
+import { Segments } from "@/components/ict/segments";
 import { PageHero } from "@/components/ui/page-hero";
 import { CHALLENGES } from "@/lib/ict/challenges";
 import { isLocale, LOCALES } from "@/lib/i18n/config";
@@ -29,27 +31,30 @@ export default async function ChallengesPage({ params }: PageProps<"/[lang]/ict/
   const base = href(lang, "/ict");
   return (
     <>
-      <PageHero title={L.challenges} text={L.challengesText} crumbs={[{ label: t.nav.home, href: href(lang, "/") }, { label: L.title, href: base }, { label: L.challenges }]} aside={<IconArt><Trophy className="size-[38%]" /></IconArt>} />
-      <div className="mx-auto max-w-6xl px-4 pb-12 pt-2">
-        {([1, 2, 3] as const).map((lv) => (
-          <section key={lv} className="mb-6">
-            <h2 className="mb-3 px-1 text-lg font-bold">{L.level[lv]}</h2>
-            <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-              {CHALLENGES.filter((c) => c.level === lv).map((c) => (
-                <li key={c.key}>
-                  <Link href={`${base}/challenges/${c.key}`} className="flex h-full items-start gap-3 rounded-3xl bg-card p-4 shadow-soft transition hover:shadow-hover">
-                    <span className="rounded-full bg-muted px-2 py-0.5 font-mono text-xs font-bold">{LANG[c.lang]}</span>
-                    <span className="min-w-0 flex-1">
-                      <span className="block font-semibold">{c.title}</span>
-                      <span className="mt-0.5 line-clamp-2 block text-sm text-muted-foreground">{c.md.replace(/`/g, "")}</span>
-                    </span>
-                    <ArrowRight className="mt-1 size-4 text-muted-foreground" />
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </section>
-        ))}
+      <PageHero compact className="mb-0 max-sm:mt-0 sm:mb-0" title={L.challenges} text={L.challengesText} crumbs={[{ label: t.nav.home, href: href(lang, "/") }, { label: L.title, href: base }, { label: L.challenges }]} aside={<IconArt><Trophy className="size-[38%]" /></IconArt>} />
+      <div className="mx-auto max-w-6xl px-4 pb-12">
+        <Segments
+          label={L.challenges}
+          items={([1, 2, 3] as const).map((lv) => ({
+            id: `level-${lv}`,
+            label: L.level[lv],
+            panel: (
+              <AppList cols>
+                {CHALLENGES.filter((c) => c.level === lv).map((c) => (
+                  <AppRow
+                    key={c.key}
+                    href={`${base}/challenges/${c.key}`}
+                    lead={<span className="grid h-11 w-14 shrink-0 place-items-center rounded-2xl bg-muted text-xs font-bold">{LANG[c.lang]}</span>}
+                    title={c.title}
+                    sub={c.md.replace(/`/g, "")}
+                    wrap
+                    trail={<ChallengeTick id={c.key} label={L.app.passed} />}
+                  />
+                ))}
+              </AppList>
+            ),
+          }))}
+        />
       </div>
     </>
   );
