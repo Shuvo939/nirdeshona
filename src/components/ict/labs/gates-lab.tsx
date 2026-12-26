@@ -54,7 +54,7 @@ export function GatesLab({ gate: g0 = "AND" }: { gate?: GateKind }) {
             <GateShape kind={g} x={15} y={10} w={80} h={60} on={out} />
             <line x1={95} y1={40} x2={118} y2={40} className={out ? "stroke-success" : "stroke-muted-foreground"} strokeWidth={3} />
           </svg>
-          <span className={`grid size-12 place-items-center rounded-full font-mono text-xl font-bold ${out ? "bg-success text-white" : "bg-muted text-muted-foreground"}`} aria-live="polite">
+          <span className={`grid size-12 place-items-center rounded-full font-mono text-xl font-bold ${out ? "bg-success text-background" : "bg-muted text-muted-foreground"}`} aria-live="polite">
             {out ? 1 : 0}
           </span>
         </div>

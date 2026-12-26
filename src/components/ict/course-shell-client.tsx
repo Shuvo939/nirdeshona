@@ -131,7 +131,7 @@ export function CourseContents({ outline, locale, labels: S, base, title }: { ou
                               aria-current={on ? "page" : undefined}
                               className={cn("flex items-start gap-3 border-l-[3px] py-2 pl-5 pr-4 text-sm transition", on ? "border-foreground bg-muted" : "border-transparent hover:bg-muted/50")}
                             >
-                              <span className={cn("mt-0.5 grid size-5 shrink-0 place-items-center rounded-full border text-[10px] font-bold", isDone ? "border-success bg-success text-white" : "border-border text-muted-foreground")}>
+                              <span className={cn("mt-0.5 grid size-5 shrink-0 place-items-center rounded-full border text-[10px] font-bold", isDone ? "border-success bg-success text-background" : "border-border text-muted-foreground")}>
                                 {isDone ? <Check className="size-3" /> : locked ? <Lock className="size-2.5" /> : formatNumber(i + 1, locale)}
                               </span>
                               <span className="min-w-0 flex-1">

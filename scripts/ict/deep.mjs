@@ -10,6 +10,7 @@
  *   !formula title | $expr$   optional "part = meaning" lines
  *   !ex title                 "given: …", steps "- …", "ans: …"
  *   !code c caption           code until the next marker (c, python, sql)
+ *   !view caption             HTML shown as code with its result
  *   !memory                   a way to remember it
  *   !tricks / !exam / !mist   items "- …"
  *   !w                        written questions: "2? question" (the marks), then the answer
@@ -57,7 +58,8 @@ export function parse(text, name) {
     } else if (kind === "code") {
       const [lang, ...cap] = arg.split(" ");
       add({ t: "code", lang, code: lines.join("\n").replace(/^\n+|\s+$/g, ""), ...(cap.length && { caption: cap.join(" ") }) });
-    } else if (kind === "tricks" || kind === "exam") add({ t: kind, items: items(lines, where) });
+    } else if (kind === "view") add({ t: "figure", fig: "html-view", props: { html: body, caption: arg } });
+    else if (kind === "tricks" || kind === "exam") add({ t: kind, items: items(lines, where) });
     else if (kind === "mist") L.mistakes.push(...items(lines, where));
     else if (kind === "w") {
       const qs = [];

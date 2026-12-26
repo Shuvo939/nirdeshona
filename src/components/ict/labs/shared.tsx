@@ -37,7 +37,7 @@ export function Bit({ on, onClick, label }: { on: boolean; onClick?: () => void;
       onClick={onClick}
       aria-pressed={on}
       aria-label={label}
-      className={cn("grid size-11 place-items-center rounded-xl font-mono text-lg font-bold transition active:scale-95", on ? "bg-success text-white" : "bg-muted text-muted-foreground")}
+      className={cn("grid size-11 place-items-center rounded-xl font-mono text-lg font-bold transition active:scale-95", on ? "bg-success text-background" : "bg-muted text-muted-foreground")}
     >
       {on ? 1 : 0}
     </button>

@@ -59,7 +59,7 @@ export function QuestionCard({ q, n, seed, Q, onResult, compact, initial, body }
   return (
     <div className={cn("rounded-2xl border border-border bg-background", compact ? "p-3.5" : "p-4 sm:p-5")}>
       <div className="flex items-start gap-3">
-        <span className={cn("grid size-7 shrink-0 place-items-center rounded-full text-xs font-bold", done ? (result ? "bg-success text-white" : "bg-danger text-white") : "bg-muted")}>
+        <span className={cn("grid size-7 shrink-0 place-items-center rounded-full text-xs font-bold", done ? (result ? "bg-success text-background" : "bg-danger text-background") : "bg-muted")}>
           {done ? result ? <Check className="size-4" /> : <X className="size-4" /> : n ?? <CircleHelp className="size-4" />}
         </span>
         <div className="min-w-0 flex-1">
@@ -155,7 +155,7 @@ function Mark({ tone, square, children }: { tone: Tone; square?: boolean; childr
       className={cn(
         "grid size-7 shrink-0 place-items-center text-xs font-bold transition",
         square ? "rounded-lg" : "rounded-full",
-        tone === "right" ? "bg-success text-white" : tone === "wrong" ? "bg-danger text-white" : tone === "on" ? "bg-foreground text-background" : "bg-muted",
+        tone === "right" ? "bg-success text-background" : tone === "wrong" ? "bg-danger text-background" : tone === "on" ? "bg-foreground text-background" : "bg-muted",
       )}
     >
       {tone === "right" ? <Check className={cn("size-4", POP)} strokeWidth={3} /> : tone === "wrong" ? <X className={cn("size-4", POP)} strokeWidth={3} /> : square && tone === "on" ? <Check className={cn("size-4", POP)} strokeWidth={3} /> : children}
@@ -253,7 +253,7 @@ function Order({ q, Q, seed, setAnswer, done, initial }: { q: Extract<Question, 
           return (
             <li key={item} className={POP}>
               <button type="button" disabled={done} onClick={() => set(order.filter((x) => x !== item))} aria-label={`${bnNum(i + 1)}. ${q.items[item]} — ${Q.takeBack}`} className={cn(tile(tone), "min-h-11 py-2")}>
-                <span className={cn("grid size-7 shrink-0 place-items-center rounded-full text-xs font-bold tabular-nums", tone === "right" ? "bg-success text-white" : tone === "wrong" ? "bg-danger text-white" : "bg-foreground text-background")}>{bnNum(i + 1)}</span>
+                <span className={cn("grid size-7 shrink-0 place-items-center rounded-full text-xs font-bold tabular-nums", tone === "right" ? "bg-success text-background" : tone === "wrong" ? "bg-danger text-background" : "bg-foreground text-background")}>{bnNum(i + 1)}</span>
                 <span className="min-w-0 flex-1 break-words"><M>{q.items[item]}</M></span>
                 {done ? item === i ? <Check className="size-4 shrink-0 text-success" /> : <X className="size-4 shrink-0 text-danger" /> : <X className="size-4 shrink-0 text-muted-foreground" />}
               </button>

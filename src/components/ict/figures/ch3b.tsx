@@ -25,7 +25,7 @@ function Controls({ children }: { children: ReactNode }) {
 /** A 0/1 key under a figure. */
 function BitKey({ label, on, onClick }: { label: string; on: boolean; onClick: () => void }) {
   return (
-    <button type="button" aria-pressed={on} onClick={onClick} className={cn(btn, "min-w-20 gap-1.5 font-mono", on ? "bg-success text-white" : "bg-muted hover:bg-muted/70")}>
+    <button type="button" aria-pressed={on} onClick={onClick} className={cn(btn, "min-w-20 gap-1.5 font-mono", on ? "bg-success text-background" : "bg-muted hover:bg-muted/70")}>
       {label} = {on ? 1 : 0}
     </button>
   );
@@ -473,7 +473,7 @@ export function SopBuilder() {
                 <td className="border-t border-border/60 font-mono">{a}</td>
                 <td className="border-t border-border/60 font-mono">{b}</td>
                 <td className="border-t border-border/60 py-1">
-                  <button type="button" aria-pressed={f[i]} aria-label={`A=${a}, B=${b} হলে F`} onClick={() => setF((x) => x.map((v, k) => (k === i ? !v : v)))} className={cn("size-10 rounded-xl font-mono text-base font-bold transition active:scale-95", f[i] ? "bg-success text-white" : "bg-muted")}>
+                  <button type="button" aria-pressed={f[i]} aria-label={`A=${a}, B=${b} হলে F`} onClick={() => setF((x) => x.map((v, k) => (k === i ? !v : v)))} className={cn("size-10 rounded-xl font-mono text-base font-bold transition active:scale-95", f[i] ? "bg-success text-background" : "bg-muted")}>
                     {f[i] ? 1 : 0}
                   </button>
                 </td>
@@ -596,7 +596,7 @@ export function EncoderKeys() {
       </svg>
       <div className="mx-auto mt-3 grid max-w-md grid-cols-8 gap-1.5">
         {Array.from({ length: 8 }, (_, i) => (
-          <button key={i} type="button" aria-pressed={i === k} onClick={() => setK(i)} className={cn("h-11 rounded-xl font-mono text-base font-bold transition active:scale-95", i === k ? "bg-success text-white" : "bg-muted hover:bg-muted/70")}>
+          <button key={i} type="button" aria-pressed={i === k} onClick={() => setK(i)} className={cn("h-11 rounded-xl font-mono text-base font-bold transition active:scale-95", i === k ? "bg-success text-background" : "bg-muted hover:bg-muted/70")}>
             {i}
           </button>
         ))}
