@@ -326,6 +326,8 @@ export const ictBn = {
   },
   shell: {
     home: "কোর্স হোম",
+    /** On the small green button of a chapter's bar. */
+    homeShort: "হোম",
     bubbles: "বাবল",
     bubblesApart: "আলাদা করো",
     contents: "পাঠ্যক্রম",
@@ -891,6 +893,7 @@ export const ictEn: typeof ictBn = {
   },
   shell: {
     home: "Course home",
+    homeShort: "Home",
     bubbles: "Bubbles",
     bubblesApart: "Separate",
     contents: "Contents",
