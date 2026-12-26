@@ -7,6 +7,9 @@ updated: 2026-12-27
 
 ## December 2026
 
+### A new layout on laptops
+On pages with a side menu (community, home, dashboard, settings, help centre, documentation) the menu now runs the full height of the screen, with no footer under it. The footer sits under the content only, and each area has its own. Titles, cards and the top bar now line up.
+
 ### Disha: one assistant everywhere
 Sathi is now **Disha**. The same assistant helps with the site and explains your studies on ordinary pages, posts and courses. It answers from its own knowledge first and turns to the AI teacher when it has no answer. In **Messages**, Disha now opens on the right like any other chat. Course **Notes** are a chat window and bubble too, and minimised ones gather in one bubble. The course's **More** menu has **Messages**. [Details](/docs/learners/results-revision)
 

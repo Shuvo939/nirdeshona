@@ -1,5 +1,9 @@
-import { GenericSkeleton } from "@/components/ui/skeleton";
+import { FeedSkeleton, SideSkeleton } from "@/components/ui/skeleton";
 
 export default function Loading() {
-  return <GenericSkeleton />;
+  return (
+    <SideSkeleton>
+      <FeedSkeleton />
+    </SideSkeleton>
+  );
 }

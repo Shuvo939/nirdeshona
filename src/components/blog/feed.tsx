@@ -374,7 +374,7 @@ export function BlogFeed({
       {!author && (
       <div className="flex flex-col gap-3">
         {nav ? (
-          <div className="flex items-center gap-2 bg-card py-1.5 pl-1 pr-2 shadow-soft sm:rounded-2xl sm:pl-3">
+          <div className="flex items-center gap-2 bg-card py-1.5 pl-1 pr-2 shadow-soft sm:rounded-2xl sm:pl-3 lg:-mb-1 lg:bg-transparent lg:p-0 lg:shadow-none">
             <div className="min-w-0 flex-1">{nav}</div>
             <label className="relative ml-auto shrink-0">
               <span className="sr-only">{labels.forYou}</span>

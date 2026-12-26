@@ -69,7 +69,8 @@ type Side = "left" | "right" | "bottom" | "center" | "full";
 const PANEL: Record<Side, string> = {
   left: "inset-y-0 left-0 h-dvh w-[88%] max-w-sm animate-sheet-left pb-[env(safe-area-inset-bottom)]",
   right: "inset-y-0 right-0 h-dvh w-[88%] max-w-sm animate-sheet-right pb-[env(safe-area-inset-bottom)]",
-  bottom: "inset-x-0 bottom-0 max-h-[88dvh] rounded-t-3xl animate-sheet-up pb-[env(safe-area-inset-bottom)]",
+  // From the bottom on phones and tablets; a centred window on computers.
+  bottom: "inset-x-0 bottom-0 max-h-[88dvh] rounded-t-3xl animate-sheet-up pb-[env(safe-area-inset-bottom)] lg:inset-x-auto lg:bottom-auto lg:left-1/2 lg:top-1/2 lg:w-[34rem] lg:-translate-x-1/2 lg:-translate-y-1/2 lg:rounded-3xl lg:animate-menu-in",
   center: "left-1/2 top-1/2 w-[calc(100%-2rem)] max-w-md -translate-x-1/2 -translate-y-1/2 rounded-3xl animate-menu-in max-h-[88dvh]",
   // Full screen on phones; a large centred window from md up.
   full: "inset-0 h-dvh w-full animate-sheet-up pb-[env(safe-area-inset-bottom)] md:inset-x-auto md:left-1/2 md:top-[4vh] md:h-[92dvh] md:w-[min(48rem,calc(100%-2rem))] md:-translate-x-1/2 md:rounded-3xl",
@@ -118,7 +119,7 @@ export function Overlay({
         tabIndex={-1}
         className={cn("absolute flex flex-col overflow-hidden bg-card text-foreground shadow-float outline-none", PANEL[side], className)}
       >
-        {side === "bottom" && <span aria-hidden className="mx-auto mt-2.5 h-1.5 w-10 shrink-0 rounded-full bg-border" />}
+        {side === "bottom" && <span aria-hidden className="mx-auto mt-2.5 h-1.5 w-10 shrink-0 rounded-full bg-border lg:hidden" />}
         {title !== undefined && (
           <div className="flex min-h-14 shrink-0 items-center justify-between gap-3 border-b border-border px-4 py-2">
             <h2 id={id} className="min-w-0 flex-1 truncate font-sans text-base font-semibold">

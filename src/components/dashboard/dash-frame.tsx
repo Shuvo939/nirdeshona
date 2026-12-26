@@ -20,6 +20,7 @@ export function DashFrame({ lang, user, children }: { lang: Locale; user: Sessio
   const t = getDict(lang);
   const D = t.dashboard;
   const S = t.dshell;
+  const maker = user.roles.length > 0 || user.role !== "student";
   return (
     <SideShell
       label={D.title}
@@ -31,7 +32,7 @@ export function DashFrame({ lang, user, children }: { lang: Locale; user: Sessio
               <DashShortcuts locale={lang} labels={t.custom.items} title={S.shortcuts} edit={S.editShortcuts} empty={S.noShortcuts} />
             </SideFooterShell>
           }
-          studio={<SideFooter locale={lang} kind="studio" />}
+          studio={<SideFooter locale={lang} kind={maker ? "studio" : "plain"} />}
           settings={<SideFooter locale={lang} kind="settings" />}
           work={<SideFooter locale={lang} kind="plain" />}
         />
