@@ -131,7 +131,7 @@ export function CourseBubbles({ labels }: { labels: { tutor: string; notes: stri
       {showClose && (
         <div
           aria-hidden
-          className={cn("pointer-events-none fixed z-[46] grid size-16 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full border-2 transition-all duration-150", hot ? "scale-125 border-danger bg-danger text-white" : "border-white/70 bg-foreground/60 text-white backdrop-blur")}
+          className={cn("pointer-events-none fixed z-[46] grid size-16 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full border-2 transition-all duration-150", hot ? "scale-125 border-danger bg-danger text-background" : "border-white/70 bg-foreground/60 text-white backdrop-blur")}
           style={{ left: closeX, top: closeY }}
         >
           <X className="size-7" strokeWidth={2.6} />

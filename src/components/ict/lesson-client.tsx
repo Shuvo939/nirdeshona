@@ -158,7 +158,7 @@ export function KnowledgeCheck({ checks, lesson, L, locale }: { checks: Question
               aria-label={num(i + 1)}
               className={cn(
                 "grid size-9 shrink-0 place-items-center rounded-full text-sm font-bold tabular-nums transition",
-                results[i] === true ? "bg-success text-white" : results[i] === false ? "bg-danger text-white" : "bg-muted",
+                results[i] === true ? "bg-success text-background" : results[i] === false ? "bg-danger text-background" : "bg-muted",
                 at === i && "ring-2 ring-foreground ring-offset-2 ring-offset-card",
               )}
             >

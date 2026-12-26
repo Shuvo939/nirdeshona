@@ -1,6 +1,9 @@
 import type { Block, Chapter } from "../../types";
 import { BOARD_COUNT } from "../board";
 import { deep1 } from "../deep/ch1";
+import { deep2 } from "../deep/ch2";
+import { deep3 } from "../deep/ch3";
+import { deep4 } from "../deep/ch4";
 import type { ChapterDeep } from "../deep/types";
 
 import { more1 } from "./ch1";
@@ -15,7 +18,7 @@ import type { ChapterMore } from "./types";
 const MORE: Record<number, ChapterMore> = { 1: more1, 2: more2, 3: more3 };
 
 /** The deeper part after a lesson's own text (content/ict/deep, scripts/ict/deep.mjs). */
-const DEEP: Record<number, ChapterDeep> = { 1: deep1 };
+const DEEP: Record<number, ChapterDeep> = { 1: deep1, 2: deep2, 3: deep3, 4: deep4 };
 
 /** Extra practice, added after a lesson's other checks. */
 const PRACTICE: Record<number, Practice> = { 1: practice1, 2: practice2, 3: practice3 };
