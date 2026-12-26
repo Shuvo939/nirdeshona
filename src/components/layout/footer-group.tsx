@@ -23,7 +23,7 @@ export function FooterGroup({ title, links }: { title: string; links: { href: st
       </h2>
       <ul id={id} className={cn("grid-cols-2 gap-x-4 pb-4 lg:mt-3 lg:flex lg:flex-col lg:pb-0", open ? "grid" : "hidden")}>
         {links.map((n) => (
-          <li key={n.href}>
+          <li key={`${n.href} ${n.label}`}>
             <Link href={n.href} className="inline-flex min-h-9 items-center text-[0.95rem] text-foreground/70 transition hover:text-foreground">
               {n.label}
             </Link>

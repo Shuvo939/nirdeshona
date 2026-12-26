@@ -4,7 +4,7 @@ import { FigFrame } from "./frame";
 const svg = "mx-auto h-auto w-full max-w-lg";
 const box = "fill-card stroke-border";
 const t13 = "fill-foreground text-[13px] font-bold";
-const t11 = "fill-muted-foreground text-[11px]";
+const t11 = "fill-muted-foreground text-[12px]";
 
 function Node({ x, y, w, h = 48, title, sub, dark }: { x: number; y: number; w: number; h?: number; title: string; sub?: string; dark?: boolean }) {
   return (
@@ -14,7 +14,7 @@ function Node({ x, y, w, h = 48, title, sub, dark }: { x: number; y: number; w: 
         {title}
       </text>
       {sub && (
-        <text x={x + w / 2} y={y + h / 2 + 14} textAnchor="middle" className={dark ? "fill-background/70 text-[11px]" : t11}>
+        <text x={x + w / 2} y={y + h / 2 + 14} textAnchor="middle" className={dark ? "fill-background/70 text-[12px]" : t11}>
           {sub}
         </text>
       )}
@@ -86,7 +86,7 @@ export function IotUses() {
         <text x={180} y={148} textAnchor="middle" className="fill-background text-[17px] font-bold">
           IoT
         </text>
-        <text x={180} y={166} textAnchor="middle" className="fill-background/70 text-[11px]">
+        <text x={180} y={166} textAnchor="middle" className="fill-background/70 text-[12px]">
           ইন্টারনেট
         </text>
       </svg>
@@ -164,7 +164,7 @@ export function EOffice() {
 
 /** News then and now: one event reaching people by paper next day vs online in moments. */
 export function NewsFlow() {
-  const outs = ["অনলাইন পত্রিকা", "টিভি লাইভ", "সামাজিক মাধ্যম", "মোবাইল নোটিফিকেশন"];
+  const outs = ["অনলাইন পত্রিকা", "টিভি লাইভ", "সামাজিক মাধ্যম", "নোটিফিকেশন"];
   return (
     <FigFrame caption="ঘটনা থেকে পাঠক — অনলাইনে খবর কয়েক মুহূর্তে বহু মাধ্যমে পৌঁছায়; ছাপা পত্রিকা আসে পরের দিন">
       <svg viewBox="0 0 360 300" className={svg} role="img" aria-label="সংবাদ প্রবাহ">
@@ -179,7 +179,7 @@ export function NewsFlow() {
               <path d={d} className="stroke-border" strokeWidth={1.5} />
               <Pulse d={d} dur="0.9s" begin={`-${k * 0.2}s`} cls="fill-success" />
               <rect x={246} y={y} width={104} height={44} rx={12} className={box} strokeWidth={1.5} />
-              <text x={298} y={y + 27} textAnchor="middle" className="fill-foreground text-[11px] font-bold">
+              <text x={298} y={y + 27} textAnchor="middle" className="fill-foreground text-[12px] font-bold">
                 {o}
               </text>
             </g>
@@ -188,7 +188,7 @@ export function NewsFlow() {
         <text x={20} y={210} className={t11}>
           ছাপা পত্রিকা: ছাপা → বিলি → পরের দিন
         </text>
-        <text x={20} y={228} className="fill-success text-[11px] font-bold">
+        <text x={20} y={228} className="fill-success text-[12px] font-bold">
           অনলাইন: কয়েক মুহূর্ত
         </text>
       </svg>
@@ -237,7 +237,7 @@ export function CultureExchange() {
           বাংলাদেশ
         </text>
         <text x={70} y={124} textAnchor="middle" className={t11}>
-          পহেলা বৈশাখ, জামদানি
+          বৈশাখ, জামদানি
         </text>
         <circle cx={290} cy={110} r={52} className="fill-accent/10 stroke-accent" strokeWidth={2} />
         <text x={290} y={106} textAnchor="middle" className={t13}>
@@ -250,10 +250,10 @@ export function CultureExchange() {
         <path d="M 236 128 C 190 160, 170 160, 124 128" fill="none" className="stroke-accent" strokeWidth={2} />
         <Pulse d="M 124 92 C 170 60, 190 60, 236 92" dur="2.2s" cls="fill-success" />
         <Pulse d="M 236 128 C 190 160, 170 160, 124 128" dur="2.2s" begin="-1.1s" />
-        <text x={180} y={58} textAnchor="middle" className="fill-success text-[11px] font-bold">
+        <text x={180} y={58} textAnchor="middle" className="fill-success text-[12px] font-bold">
           আমাদের সংস্কৃতি বিশ্বে
         </text>
-        <text x={180} y={176} textAnchor="middle" className="fill-accent text-[11px] font-bold">
+        <text x={180} y={176} textAnchor="middle" className="fill-accent text-[12px] font-bold">
           বিশ্বের সংস্কৃতি আমাদের কাছে
         </text>
         <rect x={20} y={200} width={320} height={46} rx={12} className={box} strokeWidth={1.5} />
@@ -397,7 +397,7 @@ export function EthicsRules() {
   const rules = [
     { t: "অন্যের ক্ষতি নয়", s: "ভাইরাস, হ্যাকিং, গুজব নয়" },
     { t: "অন্যের তথ্যে উঁকি নয়", s: "অনুমতি ছাড়া ফাইল খোলা নয়" },
-    { t: "চুরি নয়", s: "পাইরেটেড সফটওয়্যার, নকল লেখা নয়" },
+    { t: "চুরি নয়", s: "পাইরেসি ও নকল লেখা নয়" },
     { t: "দায়িত্বশীল হওয়া", s: "সত্য যাচাই, শালীন ভাষা" },
   ];
   return (
@@ -416,7 +416,7 @@ export function EthicsRules() {
               <text x={x + 80} y={y + 84} textAnchor="middle" className={t13}>
                 {r.t}
               </text>
-              <text x={x + 80} y={y + 104} textAnchor="middle" className="fill-muted-foreground text-[10.5px]">
+              <text x={x + 80} y={y + 104} textAnchor="middle" className="fill-muted-foreground text-[12px]">
                 {r.s}
               </text>
             </g>

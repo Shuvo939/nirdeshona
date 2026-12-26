@@ -130,7 +130,7 @@ export function VrDevices() {
             key={l.t}
             x={l.x}
             y={l.y}
-            className="fill-foreground text-[11px] font-bold"
+            className="fill-foreground text-[12px] font-bold"
           >
             {l.t}
           </text>
@@ -139,7 +139,7 @@ export function VrDevices() {
           x={180}
           y={322}
           textAnchor="middle"
-          className="fill-muted-foreground text-[11px]"
+          className="fill-muted-foreground text-[12px]"
         >
           সেন্সরের তথ্য দেখে কম্পিউটার প্রতি সেকেন্ডে বহুবার নতুন দৃশ্য আঁকে
         </text>
@@ -167,7 +167,7 @@ export function CryoProbe() {
           className="fill-warning/15 stroke-border"
           strokeWidth={1.5}
         />
-        <text x={36} y={132} className="fill-muted-foreground text-[11px]">
+        <text x={36} y={132} className="fill-muted-foreground text-[12px]">
           শরীরের টিস্যু
         </text>
         <circle cx={130} cy={210} r={30} className="fill-danger/50" />
@@ -175,7 +175,7 @@ export function CryoProbe() {
           x={130}
           y={260}
           textAnchor="middle"
-          className="fill-danger text-[11px] font-bold"
+          className="fill-danger text-[12px] font-bold"
         >
           টিউমার
         </text>
@@ -217,10 +217,10 @@ export function CryoProbe() {
             path="M 130 34 V 206"
           />
         </circle>
-        <text x={156} y={30} className="fill-foreground text-[11px] font-bold">
+        <text x={156} y={30} className="fill-foreground text-[12px] font-bold">
           ক্রায়োপ্রোব ← তরল নাইট্রোজেন (−১৯৬°C)
         </text>
-        <text x={170} y={176} className="fill-accent text-[11px] font-bold">
+        <text x={170} y={176} className="fill-accent text-[12px] font-bold">
           বরফের গোলক
         </text>
         <rect
@@ -245,7 +245,7 @@ export function CryoProbe() {
           x={300}
           y={236}
           textAnchor="middle"
-          className="fill-foreground text-[11px] font-bold"
+          className="fill-foreground text-[12px] font-bold"
         >
           CT/MRI পর্দা
         </text>
@@ -366,7 +366,7 @@ export function SatelliteTypes() {
               x={l.x}
               y={l.y + 15}
               textAnchor="middle"
-              className="fill-muted-foreground text-[11px]"
+              className="fill-muted-foreground text-[12px]"
             >
               {l.s}
             </text>
@@ -395,7 +395,7 @@ export function BiometricTypes() {
         x={x + 50}
         y={y + 74}
         textAnchor="middle"
-        className="fill-foreground text-[11px] font-bold"
+        className="fill-foreground text-[12px] font-bold"
       >
         {t}
       </text>
@@ -633,7 +633,7 @@ export function DnaProtein() {
                 x={x + 10}
                 y={48}
                 textAnchor="middle"
-                className="fill-background text-[11px] font-bold"
+                className="fill-background text-[12px] font-bold"
               >
                 {b}
               </text>
@@ -657,7 +657,7 @@ export function DnaProtein() {
                 x={x + 10}
                 y={84}
                 textAnchor="middle"
-                className="fill-background text-[11px] font-bold"
+                className="fill-background text-[12px] font-bold"
               >
                 {pair[b]}
               </text>
@@ -686,7 +686,7 @@ export function DnaProtein() {
           x={180}
           y={118}
           textAnchor="middle"
-          className="fill-muted-foreground text-[11px]"
+          className="fill-muted-foreground text-[12px]"
         >
           প্রতি তিন অক্ষর (কোডন) → একটি অ্যামিনো অ্যাসিড
         </text>
@@ -711,7 +711,7 @@ export function DnaProtein() {
               x={60 + k * 70}
               y={200}
               textAnchor="middle"
-              className="fill-foreground text-[11px] font-bold"
+              className="fill-foreground text-[12px] font-bold"
             >
               {["Met", "Pro", "Leu", "Lys"][k]}
             </text>
@@ -791,7 +791,7 @@ export function RecombinantDna() {
           x={180}
           y={70}
           textAnchor="middle"
-          className="fill-muted-foreground text-[11px]"
+          className="fill-muted-foreground text-[12px]"
         >
           রেস্ট্রিকশন এনজাইম = আণবিক কাঁচি
         </text>
@@ -813,7 +813,7 @@ export function RecombinantDna() {
           x={90}
           y={154}
           textAnchor="middle"
-          className="fill-muted-foreground text-[11px]"
+          className="fill-muted-foreground text-[12px]"
         >
           প্লাজমিড
         </text>
@@ -841,9 +841,9 @@ export function RecombinantDna() {
           x={260}
           y={154}
           textAnchor="middle"
-          className="fill-muted-foreground text-[11px]"
+          className="fill-muted-foreground text-[12px]"
         >
-          লাইগেজ = আঠা
+          লাইগেজ
         </text>
         <path
           d="M 130 150 h 80"
@@ -988,7 +988,7 @@ export function HackerHats() {
                     ? h.x === 60
                       ? "fill-success text-[12px] font-bold"
                       : "fill-danger text-[12px] font-bold"
-                    : "fill-muted-foreground text-[11px]"
+                    : "fill-muted-foreground text-[12px]"
                 }
               >
                 {line}
@@ -1142,7 +1142,7 @@ export function MalwareTypes() {
               <text
                 x={74}
                 y={y + 38}
-                className="fill-muted-foreground text-[11px]"
+                className="fill-muted-foreground text-[12px]"
               >
                 {r.s}
               </text>

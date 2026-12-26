@@ -68,7 +68,7 @@ Goal: complete NCTB HSC ICT, chapter by chapter, one detailed lesson per syllabu
 definitions, many diagrams and pictures, lots of modern practice, full CQ (ক/খ/গ/ঘ) model answers and
 জ্ঞানমূলক/অনুধাবনমূলক Q&A. Two copyrighted reference books were used **only as a guide to coverage** —
 everything is written in our own words; never copy text from them. No invented board/year labels: use the
-"বোর্ড-ধাঁচ" badge until the board-question system exists.
+"বোর্ড-ধাঁচ" badge unless a question was checked against the real paper.
 
 ### Status
 | Chapter | State |
@@ -85,14 +85,17 @@ text-only prev/next, contents popup without nav chips, AI tutor composer (Claude
 input, AI tutor + notes as draggable chat-head bubbles (drag to bottom centre to close), notes and exams buttons in the header
 and "continue" link, 53 SVG pictures (`components/ict/pictures.tsx`) shown in `pics` galleries.
 
+### Done on 26 Dec 2026
+All 140 lessons are rebuilt with at least 8 practice questions each (extra ones for chapters 1-3 in `content/practice/`), modern
+practice types, figures that fit a 360 px phone, and the board-question system (CSV columns `chapter, exam, board, year,
+paper_ref`; only questions ticked as checked against the paper count as board questions).
+Site search covers every lesson, lab and challenge (`lib/ict/find-index.ts`), in any word order and with Bangla endings.
+
 ### Next, in order
-1. **Modernise every practice type** in `components/ict/question.tsx` (order, match, mcq, tf, multi, predict) — polished,
-   touch-friendly, animated feedback. Fill/number are already inline.
-2. **More practice in every lesson** (aim for 8–12 checks per lesson, mixed types).
-3. Visual richness continued: highlights (`[x](mark:yellow)`, `[x](color:blue)`), quotes, `pics` galleries and 2–3 figures per lesson,
-   for chapter 4 onward.
-4. Chapters 4, 5, 6 rebuilt the same way (every new C example must run in the C worker).
-5. Board-question system (board/year fields, badge, CSV import).
+1. **Real board questions**: import them by CSV (Admin → Questions → Import) after checking each against the paper. A chapter shows
+   its board button from 3 checked questions on. The bank has none yet.
+2. An ICT teacher's review of the content; facts that change (laws, mobile generations, statistics) against the current textbook.
+3. ICT question types in graded exams (code writing, SQL output): see `docs/ICT.md` §8.
 
 ### How content is built (read before adding a lesson)
 - Lessons are code: `src/lib/ict/content/chN/*.ts`, typed by `src/lib/ict/types.ts`. Blocks: md, note, tip, warn, def,
@@ -101,7 +104,7 @@ and "continue" link, 53 SVG pictures (`components/ict/pictures.tsx`) shown in `p
 - A lesson's `row` keeps the old DB course row (progress persists, old URL 308s). The content seed upserts by `builtinKey`.
 - Figures: SVG React components in `components/ict/figures/*.tsx`, wrapped in `FigFrame`; register each in
   `figures/index.tsx` (FIGURES) **and** `figures/ids.ts` (FIGURE_IDS). Style: 360-wide viewBox, `mx-auto h-auto w-full max-w-lg`,
-  Tailwind fill/stroke classes (no hex), SMIL animation with negative `begin`. Text ≥ 10 px; wide ones get `min-w-[600px]` (frame scrolls).
+  Tailwind fill/stroke classes (no hex), SMIL animation with negative `begin`. Text 12 px or more in a 360-wide viewBox (≥ 10 px on a phone); no `min-w-[…]`: draw it to fit.
 - Pictures: `components/ict/pictures.tsx` (96×96 drawings) + `pictures-ids.ts`; a test fails on unknown ids.
 - `more/index.ts`: extra `FIGS` and `MORE` blocks keyed by lesson slug; a test fails on keys that don't exist.
 - Questions: match needs 3+ pairs and a `why`; number answers are normalised (`normNumber`) and can't be negative — use mcq.

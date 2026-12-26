@@ -4,7 +4,7 @@ import { FigFrame } from "./frame";
 const svg = "mx-auto h-auto w-full max-w-lg";
 const box = "fill-card stroke-border";
 const t13 = "fill-foreground text-[13px] font-bold";
-const t11 = "fill-muted-foreground text-[11px]";
+const t11 = "fill-muted-foreground text-[12px]";
 
 function Node({ x, y, w, h = 48, title, sub, dark }: { x: number; y: number; w: number; h?: number; title: string; sub?: string; dark?: boolean }) {
   return (
@@ -14,7 +14,7 @@ function Node({ x, y, w, h = 48, title, sub, dark }: { x: number; y: number; w: 
         {title}
       </text>
       {sub && (
-        <text x={x + w / 2} y={y + h / 2 + 14} textAnchor="middle" className={dark ? "fill-background/70 text-[11px]" : t11}>
+        <text x={x + w / 2} y={y + h / 2 + 14} textAnchor="middle" className={dark ? "fill-background/70 text-[12px]" : t11}>
           {sub}
         </text>
       )}
@@ -118,7 +118,7 @@ export function DataPacket() {
         <text x={180} y={204} textAnchor="middle" className="fill-background text-[13px] font-bold">
           প্রটোকল — দুই দিকে একই নিয়ম
         </text>
-        <text x={180} y={221} textAnchor="middle" className="fill-background/70 text-[11px]">
+        <text x={180} y={221} textAnchor="middle" className="fill-background/70 text-[12px]">
           ক্রম, গতি, ঠিকানা, ভুল হলে কী হবে
         </text>
         <path d="M 59 132 V 180 M 301 132 V 180" className="stroke-foreground" strokeWidth={1.5} strokeDasharray="3 3" />
@@ -180,7 +180,7 @@ export function SerialParallel() {
         {bits.map((b, k) => (
           <g key={k}>
             <rect x={-8} y={-9} width={16} height={18} rx={3} className={b === "1" ? "fill-success" : "fill-muted-foreground"} />
-            <text y={4} textAnchor="middle" className="fill-background text-[10px] font-bold">
+            <text y={4} textAnchor="middle" className="fill-background text-[12px] font-bold">
               {b}
             </text>
             <animateMotion dur="4s" begin={`-${k * 0.5}s`} repeatCount="indefinite" path="M 64 56 H 296" />
@@ -198,7 +198,7 @@ export function SerialParallel() {
               <line x1={60} y1={y} x2={300} y2={y} className="stroke-border" strokeWidth={1.5} />
               <g>
                 <rect x={-8} y={-8} width={16} height={16} rx={3} className={b === "1" ? "fill-success" : "fill-muted-foreground"} />
-                <text y={4} textAnchor="middle" className="fill-background text-[10px] font-bold">
+                <text y={4} textAnchor="middle" className="fill-background text-[12px] font-bold">
                   {b}
                 </text>
                 <animateMotion dur="2s" repeatCount="indefinite" path={`M 64 ${y} H 296`} />
@@ -227,7 +227,7 @@ export function CastTypes() {
               {c.t}
             </text>
             <circle cx={c.x} cy={60} r={16} className="fill-foreground" />
-            <text x={c.x} y={64} textAnchor="middle" className="fill-background text-[10px] font-bold">
+            <text x={c.x} y={64} textAnchor="middle" className="fill-background text-[12px] font-bold">
               প্রেরক
             </text>
             {[0, 1, 2, 3].map((k) => {
@@ -401,7 +401,7 @@ export function Spectrum() {
               <text x={bx + b.w / 2} y={86} textAnchor="middle" className="fill-foreground text-[12px] font-bold">
                 {b.t}
               </text>
-              <text x={bx + b.w / 2} y={104} textAnchor="middle" className="fill-muted-foreground text-[10px]">
+              <text x={bx + b.w / 2} y={104} textAnchor="middle" className="fill-muted-foreground text-[12px]">
                 {b.s}
               </text>
             </g>
@@ -439,10 +439,10 @@ export function MicrowaveLinks() {
         <path d="M 188 44 L 320 238" className="stroke-success" strokeWidth={1.5} strokeDasharray="5 4" />
         <Pulse d="M 40 238 L 172 44" dur="1.6s" cls="fill-success" />
         <Pulse d="M 188 44 L 320 238" dur="1.6s" begin="-0.8s" cls="fill-success" />
-        <text x={70} y={140} className="fill-success text-[11px] font-bold">
+        <text x={70} y={140} className="fill-success text-[12px] font-bold">
           আপলিংক
         </text>
-        <text x={250} y={140} className="fill-success text-[11px] font-bold">
+        <text x={250} y={140} className="fill-success text-[12px] font-bold">
           ডাউনলিংক
         </text>
         <path d="M 0 300 Q 180 214 360 300" className="fill-success/15 stroke-success" strokeWidth={1.5} />
@@ -459,13 +459,13 @@ export function MicrowaveLinks() {
         ))}
         <path d="M 136 226 H 224" className="stroke-accent" strokeWidth={2} />
         <Pulse d="M 136 226 H 224" dur="1s" />
-        <text x={180} y={214} textAnchor="middle" className="fill-accent text-[11px] font-bold">
+        <text x={180} y={214} textAnchor="middle" className="fill-accent text-[12px] font-bold">
           টাওয়ার থেকে টাওয়ার
         </text>
-        <text x={40} y={296} textAnchor="middle" className="fill-foreground text-[10px] font-bold">
+        <text x={40} y={296} textAnchor="middle" className="fill-foreground text-[12px] font-bold">
           আর্থ স্টেশন
         </text>
-        <text x={320} y={296} textAnchor="middle" className="fill-foreground text-[10px] font-bold">
+        <text x={320} y={296} textAnchor="middle" className="fill-foreground text-[12px] font-bold">
           আর্থ স্টেশন
         </text>
       </svg>
@@ -506,20 +506,20 @@ export function Piconet() {
                 <path d={`M ${g.m[0]} ${g.m[1]} L ${x} ${y}`} className="stroke-border" strokeWidth={1.5} />
                 <Pulse d={`M ${g.m[0]} ${g.m[1]} L ${x} ${y}`} dur="1.4s" begin={`-${k * 0.4}s`} r={3} cls={gi ? "fill-accent" : "fill-primary"} />
                 <circle cx={x} cy={y} r={14} className={box} strokeWidth={1.5} />
-                <text x={x} y={y + 4} textAnchor="middle" className="fill-foreground text-[10px] font-bold">
+                <text x={x} y={y + 4} textAnchor="middle" className="fill-foreground text-[12px] font-bold">
                   স্লেভ
                 </text>
               </g>
             ))}
             <circle cx={g.m[0]} cy={g.m[1]} r={25} className="fill-foreground" />
-            <text x={g.m[0]} y={g.m[1] + 4} textAnchor="middle" className="fill-background text-[10px] font-bold">
+            <text x={g.m[0]} y={g.m[1] + 4} textAnchor="middle" className="fill-background text-[12px] font-bold">
               মাস্টার
             </text>
           </g>
         ))}
         <path d="M 100 110 L 180 160 L 260 110" fill="none" className="stroke-foreground" strokeWidth={1.5} />
         <circle cx={180} cy={160} r={18} className="fill-success" />
-        <text x={180} y={164} textAnchor="middle" className="fill-background text-[10px] font-bold">
+        <text x={180} y={164} textAnchor="middle" className="fill-background text-[12px] font-bold">
           সেতু
         </text>
         <text x={180} y={200} textAnchor="middle" className={t11}>
@@ -548,24 +548,24 @@ export function WifiHotspot() {
           রাউটার / AP
         </text>
         <path d="M 160 100 v -14 M 200 100 v -14" className="stroke-foreground" strokeWidth={3} strokeLinecap="round" />
-        {[30, 60, 90].map((r, k) => (
-          <circle key={r} cx={180} cy={118} r={r} fill="none" className="stroke-accent" strokeWidth={1.5}>
-            <animate attributeName="r" values={`${r};${r + 30};${r}`} dur="2.4s" begin={`${k * 0.4}s`} repeatCount="indefinite" />
+        {[54, 66, 78].map((r, k) => (
+          <circle key={r} cx={180} cy={128} r={r} fill="none" className="stroke-accent" strokeWidth={1.5}>
+            <animate attributeName="r" values={`${r};${r + 8};${r}`} dur="2.4s" begin={`${k * 0.4}s`} repeatCount="indefinite" />
             <animate attributeName="opacity" values="0.8;0;0.8" dur="2.4s" begin={`${k * 0.4}s`} repeatCount="indefinite" />
           </circle>
         ))}
         {devs.map((d) => (
           <g key={d.t}>
             <rect x={d.x - 30} y={d.y - 16} width={60} height={32} rx={8} className={box} strokeWidth={1.5} />
-            <text x={d.x} y={d.y + 4} textAnchor="middle" className="fill-foreground text-[10px] font-bold">
+            <text x={d.x} y={d.y + 4} textAnchor="middle" className="fill-foreground text-[12px] font-bold">
               {d.t}
             </text>
           </g>
         ))}
-        <text x={250} y={40} className="fill-foreground text-[11px] font-bold">
+        <text x={356} y={40} textAnchor="end" className="fill-foreground text-[12px] font-bold">
           SSID: Nirdeshona_WiFi
         </text>
-        <text x={250} y={56} className={t11}>
+        <text x={356} y={56} textAnchor="end" className={t11}>
           WPA2/WPA3 পাসওয়ার্ড
         </text>
       </svg>
@@ -596,16 +596,16 @@ export function WimaxTower() {
         ].map(([x, y, t]) => (
           <g key={String(t)}>
             <path d={`M ${Number(x) - 16} ${Number(y)} l 16 -14 16 14 v 16 h -32 z`} className="fill-card stroke-foreground" strokeWidth={1.5} />
-            <text x={Number(x)} y={Number(y) + 32} textAnchor="middle" className="fill-foreground text-[10px] font-bold">
+            <text x={Number(x)} y={Number(y) + 32} textAnchor="middle" className="fill-foreground text-[12px] font-bold">
               {t}
             </text>
           </g>
         ))}
         <circle cx={316} cy={36} r={16} className="fill-success/15 stroke-success" />
-        <text x={316} y={64} textAnchor="middle" className="fill-success text-[10px] font-bold">
+        <text x={316} y={64} textAnchor="middle" className="fill-success text-[12px] font-bold">
           ওয়াই-ফাই এলাকা
         </text>
-        <text x={14} y={24} className="fill-accent text-[11px] font-bold">
+        <text x={14} y={24} className="fill-accent text-[12px] font-bold">
           ওয়াইম্যাক্স এলাকা ~ কয়েক দশ কিমি
         </text>
       </svg>

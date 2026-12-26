@@ -63,8 +63,9 @@ export function VoltLevels() {
         <text x={338} y={y(4.55)} textAnchor="end" className="fill-success text-[12px] font-bold">
           লজিক 1
         </text>
-        <text x={272} y={y(1.28)} textAnchor="middle" className={t12} stroke="var(--card)" strokeWidth={4} paintOrder="stroke">
-          সংজ্ঞায়িত নয়
+        <text y={y(1.5)} textAnchor="middle" className={t12}>
+          <tspan x={258}>সংজ্ঞায়িত</tspan>
+          <tspan x={258} dy={16}>নয়</tspan>
         </text>
       </svg>
     </FigFrame>
@@ -190,7 +191,7 @@ export function GateWave({ kinds = ["AND"] }: { kinds?: GateKind[] }) {
             </g>
           );
         })}
-        <text x={X0 + 3.5 * S} y={H - 2} textAnchor="middle" className={t12}>
+        <text x={X0 + 3.5 * S} y={H - 6} textAnchor="middle" className={t12}>
           সময় →
         </text>
       </svg>

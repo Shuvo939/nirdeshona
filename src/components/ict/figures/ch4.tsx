@@ -10,7 +10,7 @@ import { FigFrame } from "./frame";
 export const svg = "mx-auto h-auto w-full max-w-lg select-none";
 const box = "fill-card stroke-border";
 export const t13 = "fill-foreground text-[13px] font-bold";
-export const t11 = "fill-muted-foreground text-[11px]";
+export const t11 = "fill-muted-foreground text-[12px]";
 const mono = "rounded-xl bg-muted px-3.5 py-2.5 font-mono text-[13px] leading-relaxed";
 export const pick = (on: boolean) => cn("inline-flex min-h-11 items-center justify-center rounded-2xl px-4 text-sm font-bold transition active:scale-95", on ? "bg-foreground text-background" : "bg-muted hover:bg-muted/70");
 export const bn = (n: number) => String(n).replace(/\d/g, (d) => "০১২৩৪৫৬৭৮৯"[Number(d)]);
@@ -490,7 +490,7 @@ export function UploadFlow() {
       <svg viewBox="0 0 360 190" className={svg} role="img" aria-label="FTP দিয়ে ফাইল আপলোড">
         <rect x={12} y={58} width={80} height={54} rx={8} className={box} strokeWidth={2} />
         <rect x={20} y={66} width={64} height={38} rx={3} className="fill-muted" />
-        <text x={52} y={90} textAnchor="middle" className="fill-foreground font-mono text-[11px] font-bold">.html</text>
+        <text x={52} y={90} textAnchor="middle" className="fill-foreground font-mono text-[12px] font-bold">.html</text>
         <path d="M4 120h96l-6 9H10z" className="fill-muted-foreground/50" />
         <text x={52} y={150} textAnchor="middle" className={t13}>তোমার পিসি</text>
         <rect x={150} y={44} width={64} height={96} rx={10} className="fill-foreground" />

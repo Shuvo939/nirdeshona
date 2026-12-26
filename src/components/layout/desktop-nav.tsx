@@ -201,7 +201,7 @@ export function DesktopNav({
             <div className="mx-auto grid max-w-7xl gap-8 px-6 py-7 lg:grid-cols-[1fr_19rem]">
               <ul className="grid content-start gap-1 sm:grid-cols-2">
                 {learn.map((i) => (
-                  <li key={i.href}>
+                  <li key={`${i.href} ${i.label}`}>
                     <RowLink {...glyphCard(i)} />
                   </li>
                 ))}
@@ -212,7 +212,7 @@ export function DesktopNav({
                     <p className="mb-2.5 text-[11px] font-bold uppercase tracking-[0.18em] text-muted-foreground">{labels.byLevel}</p>
                     <div className="flex flex-wrap gap-1.5">
                       {levels.map((l) => (
-                        <Link key={l.href} href={l.href} className="rounded-full border border-border bg-card px-3 py-1.5 text-sm font-medium transition hover:border-foreground/30 hover:bg-muted">
+                        <Link key={`${l.href} ${l.label}`} href={l.href} className="rounded-full border border-border bg-card px-3 py-1.5 text-sm font-medium transition hover:border-foreground/30 hover:bg-muted">
                           {l.label}
                         </Link>
                       ))}
@@ -253,7 +253,7 @@ export function DesktopNav({
                   {s.children.length > 0 && (
                     <ul className="mt-3 flex flex-col border-l border-border pl-3">
                       {s.children.slice(0, 7).map((c) => (
-                        <li key={c.href}>
+                        <li key={`${c.href} ${c.label}`}>
                           <Link href={c.href} className="block rounded-lg px-2 py-1.5 text-[0.9rem] text-foreground/80 hover:bg-muted hover:text-primary">
                             {c.label}
                           </Link>
@@ -283,7 +283,7 @@ export function DesktopNav({
             <Panel id="nav-community">
               <ul className="mx-auto grid max-w-5xl gap-1 px-6 py-6 sm:grid-cols-2 lg:grid-cols-3">
                 {feed.map((i) => (
-                  <li key={i.href}>
+                  <li key={`${i.href} ${i.label}`}>
                     <RowLink {...glyphCard(i)} />
                   </li>
                 ))}
@@ -305,7 +305,7 @@ export function DesktopNav({
                     <p className="mb-2.5 text-[11px] font-bold uppercase tracking-[0.18em] text-muted-foreground">{labels.resources}</p>
                     <ul className="flex flex-col gap-1">
                       {resources.map((s) => (
-                        <li key={s.href}>
+                        <li key={`${s.href} ${s.label}`}>
                           <RowLink href={s.href} label={s.label} desc={s.desc} icon={<Icon name={s.icon} section={s.slug} className="size-5" />} tint={tintOf(s.slug)} />
                         </li>
                       ))}
@@ -316,7 +316,7 @@ export function DesktopNav({
                   <p className="mb-2.5 text-[11px] font-bold uppercase tracking-[0.18em] text-muted-foreground">{labels.tools}</p>
                   <ul className="grid gap-1 sm:grid-cols-2 xl:grid-cols-3">
                     {tools.map((i) => (
-                      <li key={i.href}>
+                      <li key={`${i.href} ${i.label}`}>
                         <RowLink {...glyphCard(i)} compact />
                       </li>
                     ))}

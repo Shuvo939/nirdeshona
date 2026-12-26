@@ -2,52 +2,6 @@ import { M } from "@/components/ict/maths-text";
 
 import { FigFrame } from "./frame";
 
-/** AND, OR and NOT as shaded areas of two circles. */
-export function BoolVenn() {
-  const panel = (ox: number, title: string, expr: string, kind: "and" | "or" | "not") => (
-    <g transform={`translate(${ox} 0)`}>
-      <defs>
-        <clipPath id={`vA${ox}`}>
-          <circle cx={78} cy={92} r={52} />
-        </clipPath>
-      </defs>
-      <rect x={6} y={30} width={196} height={124} rx={14} className={kind === "not" ? "fill-foreground/80" : "fill-card stroke-border"} strokeWidth={1} />
-      {kind === "or" && (
-        <>
-          <circle cx={78} cy={92} r={52} className="fill-foreground/80" />
-          <circle cx={130} cy={92} r={52} className="fill-foreground/80" />
-        </>
-      )}
-      {kind === "and" && <circle cx={130} cy={92} r={52} clipPath={`url(#vA${ox})`} className="fill-foreground/80" />}
-      {kind === "not" && <circle cx={104} cy={92} r={52} className="fill-card" />}
-      {kind !== "not" ? (
-        <>
-          <circle cx={78} cy={92} r={52} fill="none" className="stroke-foreground" strokeWidth={2} />
-          <circle cx={130} cy={92} r={52} fill="none" className="stroke-foreground" strokeWidth={2} />
-          <text x={52} y={96} className="fill-muted-foreground text-[15px] font-bold">A</text>
-          <text x={146} y={96} className="fill-muted-foreground text-[15px] font-bold">B</text>
-        </>
-      ) : (
-        <>
-          <circle cx={104} cy={92} r={52} fill="none" className="stroke-foreground" strokeWidth={2} />
-          <text x={98} y={98} className="fill-foreground text-[15px] font-bold">A</text>
-        </>
-      )}
-      <text x={104} y={20} textAnchor="middle" className="fill-foreground text-[14px] font-bold">{title}</text>
-      <text x={104} y={178} textAnchor="middle" className="fill-foreground font-mono text-[15px] font-bold">{expr}</text>
-    </g>
-  );
-  return (
-    <FigFrame caption="ভেন চিত্রে বুলিয়ান অপারেশন — গাঢ় অংশটি ১ (সত্য)">
-      <svg viewBox="0 0 640 190" className="h-auto w-full min-w-[600px]" role="img" aria-label="AND, OR, NOT এর ভেন চিত্র">
-        {panel(0, "AND", "A · B", "and")}
-        {panel(216, "OR", "A + B", "or")}
-        {panel(432, "NOT", "A'", "not")}
-      </svg>
-    </FigFrame>
-  );
-}
-
 const SYM: Record<string, string> = {
   AND: "M 0 0 L 22 0 A 20 20 0 0 1 22 40 L 0 40 Z",
   OR: "M -4 0 Q 30 0 46 20 Q 30 40 -4 40 Q 10 20 -4 0 Z",
@@ -86,7 +40,7 @@ export function GateSymbols() {
                 {(g.bubble || g.n === "NOT") && <circle cx={g.s === "NOT" ? 41 : g.s === "AND" ? 47 : 51} cy={20} r={4.5} className="fill-card stroke-foreground" strokeWidth={2} />}
                 <line x1={g.s === "NOT" ? 46 : g.bubble ? (g.s === "AND" ? 52 : 56) : g.s === "AND" ? 42 : 46} y1={20} x2={72} y2={20} className="stroke-foreground" strokeWidth={2} />
               </svg>
-              <table className="w-full text-center font-mono text-[11px] tabular-nums">
+              <table className="w-full text-center font-mono text-[12px] tabular-nums">
                 <tbody>
                   {inputs.map((x, i) => (
                     <tr key={x} className="border-t border-border/60">
@@ -162,7 +116,7 @@ export function DivisionLadder({ n = 25, base = 2 }: { n?: number; base?: number
   const res = rows.map((r) => D[r.r]).reverse().join("");
   return (
     <FigFrame caption={`(${n})₁₀ = (${res})${base === 2 ? "₂" : base === 8 ? "₈" : "₁₆"} — ভাগশেষ নিচ থেকে ওপরে পড়ো`}>
-      <svg viewBox={`0 0 420 ${40 + rows.length * 40}`} className="mx-auto h-auto w-full max-w-md" role="img" aria-label="ভাগ করে রূপান্তর">
+      <svg viewBox={`40 0 366 ${40 + rows.length * 40}`} className="mx-auto h-auto w-full max-w-md" role="img" aria-label="ভাগ করে রূপান্তর">
         {rows.map((r, i) => (
           <g key={i}>
             <text x={60} y={36 + i * 40} textAnchor="end" className="fill-muted-foreground font-mono text-[18px] font-bold">{base}</text>

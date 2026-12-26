@@ -32,8 +32,9 @@ Shuvo's own words are quoted in Bengali where the wording matters.
 
 ### Exam material in every chapter
 - **CQ (সৃজনশীল প্রশ্ন):** full model answers for ক, খ, গ and ঘ, plus জ্ঞানমূলক and অনুধাবনমূলক short Q&A.
-- **Board questions:** never invent a board name or year. Until the board-question system exists (board/year
-  fields, badge, CSV import), mark them with the "বোর্ড-ধাঁচ" badge.
+- **Board questions:** never invent a board name or year. A question gets a real board and year only when someone
+  has checked it against the paper: the CSV import has `board`, `year`, `chapter`, `exam` and `paper_ref` columns, and only
+  checked ("verified") ones appear as board questions. Everything else keeps the "বোর্ড-ধাঁচ" badge.
 - MCQ practice links to the question bank for each chapter.
 
 ## 3. Content styling inside lessons
@@ -56,8 +57,8 @@ Shuvo's own words are quoted in Bengali where the wording matters.
   - They can be small or large, but they must be optimised (our own SVG drawings in `components/ict/pictures.tsx`,
     shown in `pics` galleries).
 - Animated SVG figures for processes (data flow, signals, networks, circuits).
-- Figure text is at least 10 px on a 360 px phone. A wide figure scrolls sideways inside its frame and never
-  overflows the page.
+- Figure text is at least 10 px on a 360 px phone. Draw for phones first (a viewBox about 360 wide, text 12 px or
+  more) so nothing scrolls; only the largest logic circuits may scroll a little inside their frame.
 - Figures are drawn with Tailwind classes and theme tokens (no hard-coded hex), so dark mode works.
 
 ## 5. Practice
@@ -67,7 +68,7 @@ Shuvo's own words are quoted in Bengali where the wording matters.
 - **Fill-in-the-blank is answered inline, inside the sentence**, the way gaps are filled in an English exam paper.
   There is no separate answer box. (Done for fill and number answers.)
 - All practice types must look and feel modern: polished, touch-friendly, with clear correct/wrong feedback.
-  Modernising order, match, mcq, tf, multi and predict is still pending.
+- Every lesson has at least 8 practice questions (extra ones for chapters 1-3 live in `content/practice/`).
 
 ## 6. Course player UI (mobile first)
 
@@ -139,7 +140,8 @@ Shuvo's own words are quoted in Bengali where the wording matters.
 ## 8. Order of the remaining work
 
 1. ~~Modernise every practice type.~~ Done 2026-12-26.
-2. More practice in every lesson.
-3. Visual richness for chapter 4 onward: pictures, figures, highlights and quotes.
+2. ~~More practice in every lesson.~~ Done 2026-12-26.
+3. ~~Visual richness for chapter 4 onward: pictures, figures, highlights and quotes.~~ Done 2026-12-26.
 4. ~~Rebuild chapters 4, 5 and 6.~~ Done 2026-12-26; C examples are run by `c-run.test.ts`, SQL by `sql-run.test.ts`.
-5. The board-question system.
+5. ~~The board-question system.~~ Done 2026-12-26; the bank still needs real, checked board questions (CSV import)
+   before the board button shows on a chapter page (at least 3 in that chapter).

@@ -54,7 +54,7 @@ function build(): IctEntry[] {
         title: l.title,
         path: `/ict/${c.slug}/${l.slug}`,
         heads,
-        text: { title: flat(`${l.title} ${l.en}`), heads: flat([...heads, ...l.objectives].join(" · ")), body: flat(strings(l.blocks).join(" ")) },
+        text: { title: flat(`${l.title} ${l.en} ${l.slug}`), heads: flat([...heads, ...l.objectives].join(" · ")), body: flat(strings(l.blocks).join(" ")) },
       });
     }
   for (const x of CHALLENGES) out.push({ id: `ict-ch-${x.key}`, kind: "challenge", chapter: x.chapter, title: x.title, path: `/ict/challenges/${x.key}`, heads: [], text: { title: flat(`${x.title} ${x.lang}`), heads: " ", body: flat(x.md) } });
