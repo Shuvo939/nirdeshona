@@ -127,7 +127,7 @@ export function CourseBubbles({ labels }: { labels: { tutor: string; notes: stri
   const hot = drag && showClose && overClose(drag);
 
   return (
-    <div className="print:hidden">
+    <div data-course-bubbles className="print:hidden">
       {showClose && (
         <div
           aria-hidden

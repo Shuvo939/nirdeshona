@@ -10,7 +10,7 @@ import type { Dict } from "@/lib/i18n/dict";
 import { cn } from "@/lib/utils";
 import { openLogin } from "@/components/auth/login-dialog";
 import { openReport } from "@/components/report/report-dialog";
-import { MathText } from "@/components/content/math";
+import { InlineText, MathText } from "@/components/content/math";
 import type { AnswerResponse } from "@/lib/db/schema";
 import { optionLetter, qLang } from "@/lib/exam/labels";
 
@@ -205,7 +205,7 @@ export function ResultReview({ items, locale, t, loginHref }: { items: ReviewIte
               {q.explanation && (
                 <p className="mt-3 rounded-2xl bg-secondary p-4 text-sm leading-relaxed">
                   <span className="font-semibold text-primary">{t.explanation}: </span>
-                  {q.explanation}
+                  <InlineText text={q.explanation} />
                 </p>
               )}
               <div className="mt-4 flex justify-end gap-2 print:hidden">

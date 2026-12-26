@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
 import { CqDeck, ShortQa } from "@/components/ict/question-bank";
-import { ArrowRight, BadgeCheck, BookOpen, ClipboardList, FlaskConical, Target, Timer } from "@/components/icons";
+import { ArrowRight, BookOpen, ClipboardList, FlaskConical, Target, Timer } from "@/components/icons";
 import { notFound } from "next/navigation";
 
 import { KnowledgeCheck, LessonTick } from "@/components/ict/lesson-client";
+import { StartTest } from "@/components/ict/start-test";
 import { TutorButton } from "@/components/ict/tutor-panel";
 import Link from "@/components/ui/link";
 import { HeroStats, PageHero } from "@/components/ui/page-hero";
@@ -131,17 +132,14 @@ export default async function ChapterPage({ params }: PageProps<"/[lang]/ict/[ch
               <ClipboardList className="size-4" /> {L.practice}
             </h2>
             <p className="mt-1 text-xs text-muted-foreground">{L.practiceText}</p>
-            <Link href={bank && bankChapter ? `${href(lang, "/exams/practice")}?subject=${bank.subjectId}&chapter=${bankChapter.id}` : href(lang, "/exams/practice")} className="mt-3 inline-flex h-10 w-full items-center justify-center gap-1.5 rounded-full bg-primary text-sm font-semibold text-primary-foreground">
-              {L.practiceBtn}
-              {bankChapter && bankChapter.questions > 0 && ` (${formatNumber(bankChapter.questions, lang)})`}
-            </Link>
-            {/* Only once checked board questions exist; the quiz needs at least three. */}
-            {bank && bankChapter && bankChapter.board >= 3 && (
-              <Link href={`${href(lang, "/exams/practice")}?subject=${bank.subjectId}&chapter=${bankChapter.id}&source=board`} className="mt-2 inline-flex h-10 w-full items-center justify-center gap-1.5 rounded-full bg-success-soft text-sm font-semibold text-success">
-                <BadgeCheck className="size-4" /> {L.boardBtn} ({formatNumber(bankChapter.board, lang)})
-              </Link>
-            )}
-            <Link href={`${href(lang, "/exams")}?q=ICT`} className="mt-2 block text-center text-xs font-semibold underline">
+            {/* Tests start and finish inside the course. */}
+            <div className="mt-3 flex flex-col gap-2 [&>span]:w-full">
+              <StartTest kind="chapter" chapter={c.n} locale={lang} L={L.testsPage} label={bankChapter ? `${L.practiceBtn} (${formatNumber(bankChapter.questions, lang)})` : L.practiceBtn} className="w-full" />
+              <StartTest kind="chapter-quick" chapter={c.n} locale={lang} L={L.testsPage} label={`${L.testsPage.quick} · ${L.testsPage.quickMeta}`} className="w-full bg-muted text-foreground" />
+              {/* Only once checked board questions exist; the quiz needs at least three. */}
+              {bankChapter && bankChapter.board >= 3 && <StartTest kind="chapter-board" chapter={c.n} locale={lang} L={L.testsPage} label={`${L.boardBtn} (${formatNumber(bankChapter.board, lang)})`} className="w-full bg-success-soft text-success" />}
+            </div>
+            <Link href={`${base}/tests`} className="mt-3 block text-center text-xs font-semibold underline">
               {L.modelTests}
             </Link>
           </section>

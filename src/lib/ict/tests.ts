@@ -4,9 +4,9 @@
  * The HSC board MCQ part is 25 marks in 25 minutes, so the full model test follows that.
  */
 
-export type IctTestKind = "chapter" | "chapter-quick" | "model" | "model-long" | "mistakes" | "unseen";
+export type IctTestKind = "chapter" | "chapter-quick" | "model" | "model-long" | "mistakes" | "unseen" | "board" | "chapter-board";
 
-export const ICT_TESTS: Record<IctTestKind, { count: number; minutes: number | null; scope: "chapter" | "all"; source: "all" | "mistakes" | "unseen" }> = {
+export const ICT_TESTS: Record<IctTestKind, { count: number; minutes: number | null; scope: "chapter" | "all"; source: "all" | "mistakes" | "unseen" | "board" }> = {
   // One chapter: board-style length.
   chapter: { count: 25, minutes: 25, scope: "chapter", source: "all" },
   // One chapter, a quick check without a clock.
@@ -19,6 +19,9 @@ export const ICT_TESTS: Record<IctTestKind, { count: number; minutes: number | n
   mistakes: { count: 15, minutes: null, scope: "all", source: "mistakes" },
   // Questions the learner hasn't seen yet.
   unseen: { count: 20, minutes: 20, scope: "all", source: "unseen" },
+  // Only real board questions, from the whole syllabus or one chapter.
+  board: { count: 25, minutes: 25, scope: "all", source: "board" },
+  "chapter-board": { count: 25, minutes: 25, scope: "chapter", source: "board" },
 };
 
 export const isIctTestKind = (k: string): k is IctTestKind => k in ICT_TESTS;

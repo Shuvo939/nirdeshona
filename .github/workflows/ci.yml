@@ -98,6 +98,15 @@ jobs:
       - name: End-to-end tests
         run: npm run e2e
 
+      # Pictures of signed-in pages (course tests), to look at after a run.
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: shots
+          path: e2e/shots/
+          if-no-files-found: ignore
+          retention-days: 3
+
       - name: Server log
         if: failure()
         run: tail -n 200 next.log

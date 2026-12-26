@@ -1,15 +1,15 @@
 import "server-only";
 
-import { and, eq, sql } from "drizzle-orm";
+import { and, asc, eq, sql } from "drizzle-orm";
 
 import { CUSTOM_TYPES, isBoard, liveIds, plainOnly } from "@/lib/exam/custom";
 import { db } from "@/lib/db";
-import { chapters, levels, questions, subjects } from "@/lib/db/schema";
+import { chapters, examQuestions, exams, levels, questions, subjects } from "@/lib/db/schema";
 import { memo } from "@/lib/memo";
 
 /*
  * The question bank's HSC ICT subject and its six chapters ("অধ্যায় N: …"), so each course chapter
- * can open the existing practice-quiz builder (/exams/practice) on the right chapter. Questions
+ * can start its tests inside the course (/ict/tests). Questions
  * stay in the bank and are graded by the exam engine on the server.
  */
 export type BankChapter = { id: string; questions: number; board: number };
@@ -44,4 +44,22 @@ export function ictBank(): Promise<IctBank> {
     }
     return { subjectId: subject.id, chapters: out };
   }).catch(() => null);
+}
+
+export type IctPaper = { id: string; slug: string; title: string; minutes: number; questions: number; group: "board" | "cq" | "model" };
+
+/** Ready papers of the subject, taken inside the course: board papers, creative-question papers and the rest. */
+export function ictPapers(): Promise<IctPaper[]> {
+  return memo("ict:papers", 10 * 60_000, async () => {
+    const rows = await db
+      .select({ id: exams.id, slug: exams.slug, title: exams.title, minutes: exams.durationMinutes, questions: sql<number>`count(${examQuestions.questionId})::int` })
+      .from(exams)
+      .innerJoin(subjects, eq(subjects.id, exams.subjectId))
+      .innerJoin(levels, eq(levels.id, subjects.levelId))
+      .leftJoin(examQuestions, eq(examQuestions.examId, exams.id))
+      .where(and(eq(levels.slug, "hsc"), eq(subjects.slug, "ict"), eq(exams.custom, false), eq(exams.mode, "practice"), eq(exams.status, "open")))
+      .groupBy(exams.id)
+      .orderBy(asc(exams.slug));
+    return rows.map((r) => ({ ...r, group: r.slug.startsWith("hsc-ict-board-") ? ("board" as const) : /creative|-cq-/.test(r.slug) ? ("cq" as const) : ("model" as const) }));
+  }).catch(() => []);
 }

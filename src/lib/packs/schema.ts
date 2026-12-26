@@ -20,6 +20,10 @@ import type { QuestionDisplay } from "@/lib/db/schema";
  * }
  */
 
+/** Where a past-paper question came from: `{ "name": "dhaka", "year": 2019 }`; `name: "none"` turns the pack's board off for a question. */
+const BoardRef = z.object({ name: z.string().trim().min(2).max(40), year: z.number().int().min(1980).max(2100).optional(), exam: z.string().trim().max(60).optional() });
+export type BoardRef = z.infer<typeof BoardRef>;
+
 const text = (max: number) => z.string().trim().min(1).max(max);
 const accepted = z.union([text(500), z.array(text(500)).min(1).max(30)]).transform((a) => (Array.isArray(a) ? a : [a]));
 const common = {
@@ -30,6 +34,7 @@ const common = {
   /** Overrides the pack's path for this question. */
   path: z.array(text(160)).max(4).optional(),
   label: z.string().trim().max(8).optional(),
+  board: BoardRef.optional(),
 };
 
 const Mcq = z.object({ type: z.literal("mcq"), q: text(5000), options: z.array(text(1000)).min(2).max(8), answer: z.number().int().min(0), ...common });
@@ -78,6 +83,11 @@ export const Pack = z.object({
   path: z.array(text(160)).max(4).default([]),
   publish: z.boolean().default(false),
   source: z.enum(["teacher", "ai", "book"]).default("teacher"),
+  /**
+   * Real past papers: the pack's questions (or single ones, see `board` on a question) came in this board's exam.
+   * Only for questions checked against the paper; they show a board badge.
+   */
+  board: BoardRef.optional(),
   exam: z
     .object({
       title: text(200).optional(),
@@ -105,6 +115,7 @@ export type Row = {
   explanation: string | null;
   topic: string | null;
   path: string[] | null;
+  board: BoardRef | null;
   partLabel: string | null;
   options: { text: string; isCorrect: boolean; matchKey: string | null }[];
   key: { accepted: string[]; numericValue: number | null; tolerance: number } | null;
@@ -155,6 +166,7 @@ function leafRow(q: PackLeaf, defaultMarks: number): Row {
     explanation: q.explain ?? null,
     topic: q.topic ?? null,
     path: q.path ?? null,
+    board: q.board ?? null,
     partLabel: q.label ?? null,
     options: [] as Row["options"],
     key: null as Row["key"],
@@ -242,6 +254,7 @@ export function packRows(pack: Pack): Row[] {
         explanation: q.explain ?? null,
         topic: q.topic ?? null,
         path: q.path ?? null,
+        board: q.board ?? null,
         partLabel: null,
         options: [],
         key: null,

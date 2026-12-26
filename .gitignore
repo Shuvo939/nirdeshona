@@ -62,3 +62,4 @@ scripts/loadtest/report.json
 
 # HSC ICT runtimes (scripts/ict/build.mjs)
 /public/vendor/
+/e2e/shots/
