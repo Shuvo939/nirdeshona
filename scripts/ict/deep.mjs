@@ -9,7 +9,7 @@
  *   !table caption            rows "a | b | c", the first is the head
  *   !formula title | $expr$   optional "part = meaning" lines
  *   !ex title                 "given: …", steps "- …", "ans: …"
- *   !code c caption           code until the next marker (c, python, sql)
+ *   !code c caption           code until the next marker (c, python, sql); a first line "input: 5 3" is its input
  *   !view caption             HTML shown as code with its result
  *   !memory                   a way to remember it
  *   !tricks / !exam / !mist   items "- …"
@@ -57,7 +57,8 @@ export function parse(text, name) {
       add({ t: "example", title: arg, given, steps: items(lines.filter((l) => !/^(given|ans):/.test(l)), where), answer });
     } else if (kind === "code") {
       const [lang, ...cap] = arg.split(" ");
-      add({ t: "code", lang, code: lines.join("\n").replace(/^\n+|\s+$/g, ""), ...(cap.length && { caption: cap.join(" ") }) });
+      const input = lines[0]?.startsWith("input:") ? lines.shift().slice(6).trim() : "";
+      add({ t: "code", lang, ...(input && { input }), code: lines.join("\n").replace(/^\n+|\s+$/g, ""), ...(cap.length && { caption: cap.join(" ") }) });
     } else if (kind === "view") add({ t: "figure", fig: "html-view", props: { html: body, caption: arg } });
     else if (kind === "tricks" || kind === "exam") add({ t: kind, items: items(lines, where) });
     else if (kind === "mist") L.mistakes.push(...items(lines, where));
