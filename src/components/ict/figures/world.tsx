@@ -3,123 +3,6 @@ import { sup } from "@/lib/ict/number";
 
 import { FigFrame } from "./frame";
 
-/** The global village: places around the world joined through the internet, data moving between them. */
-export function GlobalVillage() {
-  const pts: [number, number, string][] = [
-    [120, 150, "ঢাকা"],
-    [230, 80, "লন্ডন"],
-    [400, 70, "নিউইয়র্ক"],
-    [520, 150, "টোকিও"],
-    [430, 240, "সিডনি"],
-    [200, 250, "কেপটাউন"],
-  ];
-  const links: [number, number][] = [[0, 1], [0, 3], [1, 2], [2, 3], [3, 4], [4, 5], [5, 0], [1, 5], [0, 2]];
-  return (
-    <FigFrame caption="বিশ্বগ্রাম — ইন্টারনেটে পৃথিবীর মানুষ এক গ্রামের মতো কাছে">
-      <svg viewBox="0 0 640 320" className="h-auto w-full min-w-[600px]" role="img" aria-label="বিশ্বগ্রামের চিত্র">
-        <ellipse cx={320} cy={160} rx={250} ry={140} className="fill-muted/60 stroke-border" strokeWidth={1.5} />
-        {[-80, -40, 0, 40, 80].map((d) => (
-          <ellipse key={d} cx={320} cy={160} rx={Math.abs(250 - Math.abs(d) * 2.4)} ry={140} fill="none" className="stroke-border" strokeWidth={1} />
-        ))}
-        {[60, 110, 160, 210, 260].map((y) => (
-          <line key={y} x1={320 - Math.sqrt(Math.max(0, 1 - ((y - 160) / 140) ** 2)) * 250} y1={y} x2={320 + Math.sqrt(Math.max(0, 1 - ((y - 160) / 140) ** 2)) * 250} y2={y} className="stroke-border" strokeWidth={1} />
-        ))}
-        {links.map(([a, b], i) => {
-          const [x1, y1] = pts[a];
-          const [x2, y2] = pts[b];
-          const mx = (x1 + x2) / 2;
-          const my = Math.min(y1, y2) - 40;
-          const d = `M ${x1} ${y1} Q ${mx} ${my} ${x2} ${y2}`;
-          return (
-            <g key={i}>
-              <path d={d} fill="none" className="stroke-foreground/40" strokeWidth={1.5} />
-              <circle r={3.5} className={i % 2 ? "fill-success" : "fill-accent"}>
-                <animateMotion dur={`${2.5 + (i % 3)}s`} repeatCount="indefinite" path={d} />
-              </circle>
-            </g>
-          );
-        })}
-        {pts.map(([x, y, n]) => (
-          <g key={n}>
-            <circle cx={x} cy={y} r={9} className="fill-foreground" />
-            <circle cx={x} cy={y} r={9} fill="none" className="stroke-foreground">
-              <animate attributeName="r" values="9;18;9" dur="3s" repeatCount="indefinite" />
-              <animate attributeName="opacity" values="0.6;0;0.6" dur="3s" repeatCount="indefinite" />
-            </circle>
-            <rect x={x - 32} y={y + 13} width={64} height={20} rx={10} className="fill-card stroke-border" />
-            <text x={x} y={y + 27} textAnchor="middle" className="fill-foreground text-[11px] font-bold">{n}</text>
-          </g>
-        ))}
-      </svg>
-    </FigFrame>
-  );
-}
-
-/** A VR system: the headset shows, sensors track, the computer redraws the world — a loop. */
-export function VrLoop() {
-  const steps = [
-    { x: 30, t: "মাথা ঘোরাও", s: "হেড ট্র্যাকিং সেন্সর" },
-    { x: 190, t: "কম্পিউটার", s: "নতুন দৃশ্য হিসাব করে" },
-    { x: 350, t: "হেডসেট", s: "দুই চোখে দুই ছবি (3D)" },
-    { x: 510, t: "অনুভব", s: "বাস্তবের মতো" },
-  ];
-  return (
-    <FigFrame caption="ভার্চুয়াল রিয়েলিটি কীভাবে কাজ করে — প্রতি সেকেন্ডে বহুবার এই চক্র চলে">
-      <svg viewBox="0 0 640 200" className="h-auto w-full min-w-[600px]" role="img" aria-label="ভার্চুয়াল রিয়েলিটির চক্র">
-        {steps.map((st, i) => (
-          <g key={st.t}>
-            <rect x={st.x} y={40} width={110} height={70} rx={14} className={i === 1 ? "fill-foreground" : "fill-card stroke-border"} strokeWidth={1.5} />
-            <text x={st.x + 55} y={70} textAnchor="middle" className={i === 1 ? "fill-background text-[14px] font-bold" : "fill-foreground text-[14px] font-bold"}>{st.t}</text>
-            <text x={st.x + 55} y={92} textAnchor="middle" className={i === 1 ? "fill-background/70 text-[10px]" : "fill-muted-foreground text-[10px]"}>{st.s}</text>
-            {i < 3 && <path d={`M ${st.x + 114} 75 l 40 0 m -7 -6 l 7 6 l -7 6`} fill="none" className="stroke-foreground" strokeWidth={2} />}
-          </g>
-        ))}
-        <path id="vr-back" d="M 565 112 C 565 170, 85 170, 85 112" fill="none" className="stroke-muted-foreground" strokeWidth={1.5} strokeDasharray="6 5" />
-        <circle r={5} className="fill-accent">
-          <animateMotion dur="3s" repeatCount="indefinite" path="M 85 75 L 565 75 C 565 170, 85 170, 85 112" />
-        </circle>
-        <text x={325} y={178} textAnchor="middle" className="fill-muted-foreground text-[11px]">তুমি নড়লে দৃশ্যও সঙ্গে সঙ্গে বদলায় — ফ্লাইট সিমুলেটর, সার্জারি প্রশিক্ষণ, গেম</text>
-      </svg>
-    </FigFrame>
-  );
-}
-
-/** How a fingerprint check works: enrol once, then every scan is matched against the template. */
-export function BiometricFlow() {
-  return (
-    <FigFrame caption="বায়োমেট্রিক যাচাই — নিবন্ধনে টেমপ্লেট রাখা, পরে প্রতিবার মিলিয়ে দেখা">
-      <svg viewBox="0 0 640 230" className="h-auto w-full min-w-[600px]" role="img" aria-label="বায়োমেট্রিক যাচাইয়ের ধাপ">
-        <g>
-          {[0, 1, 2, 3, 4, 5].map((k) => (
-            <ellipse key={k} cx={70} cy={115} rx={14 + k * 7} ry={20 + k * 9} fill="none" className="stroke-foreground" strokeWidth={2} strokeDasharray={k % 2 ? "14 5" : "22 4"} />
-          ))}
-          <line x1={20} y1={115} x2={120} y2={115} className="stroke-accent" strokeWidth={2.5}>
-            <animate attributeName="y1" values="50;180;50" dur="2.4s" repeatCount="indefinite" />
-            <animate attributeName="y2" values="50;180;50" dur="2.4s" repeatCount="indefinite" />
-          </line>
-          <text x={70} y={215} textAnchor="middle" className="fill-foreground text-[12px] font-bold">১. স্ক্যান</text>
-        </g>
-        {[
-          { x: 160, t: "২. বৈশিষ্ট্য বের করা", s: "রেখার বাঁক, শাখা (minutiae)" },
-          { x: 320, t: "৩. টেমপ্লেটের সঙ্গে মেলানো", s: "ডেটাবেজে রাখা নমুনা" },
-        ].map((b) => (
-          <g key={b.t}>
-            <rect x={b.x} y={70} width={140} height={90} rx={14} className="fill-card stroke-border" strokeWidth={1.5} />
-            <text x={b.x + 70} y={108} textAnchor="middle" className="fill-foreground text-[12px] font-bold">{b.t}</text>
-            <text x={b.x + 70} y={128} textAnchor="middle" className="fill-muted-foreground text-[10px]">{b.s}</text>
-            <path d={`M ${b.x - 34} 115 l 26 0 m -6 -6 l 6 6 l -6 6`} fill="none" className="stroke-foreground" strokeWidth={2} />
-          </g>
-        ))}
-        <path d="M 466 115 l 26 0 m -6 -6 l 6 6 l -6 6" fill="none" className="stroke-foreground" strokeWidth={2} />
-        <rect x={500} y={50} width={124} height={56} rx={12} className="fill-success" />
-        <text x={562} y={83} textAnchor="middle" className="fill-background text-[13px] font-bold">মিলেছে → প্রবেশ</text>
-        <rect x={500} y={124} width={124} height={56} rx={12} className="fill-danger" />
-        <text x={562} y={157} textAnchor="middle" className="fill-background text-[13px] font-bold">মেলেনি → বাতিল</text>
-      </svg>
-    </FigFrame>
-  );
-}
-
 /** Spot the phishing link: the real address and look-alikes, part by part. */
 export function PhishingUrl() {
   const rows = [
@@ -139,8 +22,8 @@ export function PhishingUrl() {
                 <span className="size-2.5 rounded-full bg-warning/70" />
                 <span className="size-2.5 rounded-full bg-success/70" />
               </span>
-              <span className={`min-w-0 flex-1 truncate rounded-full px-3 py-1 font-mono text-xs ${r.ok ? "bg-success-soft" : "bg-danger-soft"}`}>{r.url}</span>
-              <span className={`shrink-0 rounded-full px-2 py-0.5 text-[11px] font-bold text-white ${r.ok ? "bg-success" : "bg-danger"}`}>{r.ok ? "✓" : "✗"}</span>
+              <span className={`min-w-0 flex-1 break-all rounded-xl px-3 py-1 font-mono text-xs ${r.ok ? "bg-success-soft" : "bg-danger-soft"}`}>{r.url}</span>
+              <span className={`shrink-0 rounded-full px-2 py-0.5 text-[12px] font-bold text-white ${r.ok ? "bg-success" : "bg-danger"}`}>{r.ok ? "✓" : "✗"}</span>
             </div>
             <p className="px-3 py-2 text-xs text-muted-foreground">{r.note}</p>
           </div>
@@ -230,7 +113,7 @@ export function DataInfo() {
         </defs>
         <rect x={244} y={50} width={152} height={120} rx={18} className="fill-foreground" />
         <text x={320} y={92} textAnchor="middle" className="fill-background text-[14px] font-bold">প্রক্রিয়াকরণ</text>
-        <text x={320} y={114} textAnchor="middle" className="fill-background/70 text-[11px]">যোগ · গড় · সাজানো</text>
+        <text x={320} y={114} textAnchor="middle" className="fill-background/70 text-[12px]">যোগ · গড় · সাজানো</text>
         {[0, 1, 2].map((k) => (
           <rect key={k} x={272 + k * 34} y={128} width={26} height={8} rx={4} className="fill-background/40">
             <animate attributeName="opacity" values="0.2;1;0.2" dur="1.2s" begin={`${k * 0.3}s`} repeatCount="indefinite" />
@@ -240,8 +123,8 @@ export function DataInfo() {
         <rect x={470} y={40} width={150} height={140} rx={18} className="fill-card stroke-success" strokeWidth={2} />
         <text x={545} y={66} textAnchor="middle" className="fill-foreground text-[14px] font-bold">তথ্য (আউটপুট)</text>
         <text x={545} y={110} textAnchor="middle" className="fill-success text-[26px] font-bold">৭৮.৭৫</text>
-        <text x={545} y={134} textAnchor="middle" className="fill-muted-foreground text-[11px]">গড় নম্বর</text>
-        <text x={545} y={156} textAnchor="middle" className="fill-muted-foreground text-[11px]">সর্বোচ্চ: ৯০</text>
+        <text x={545} y={134} textAnchor="middle" className="fill-muted-foreground text-[12px]">গড় নম্বর</text>
+        <text x={545} y={156} textAnchor="middle" className="fill-muted-foreground text-[12px]">সর্বোচ্চ: ৯০</text>
         {raw.map((v, i) => (
           <circle key={v} r={4} className="fill-accent">
             <animateMotion dur="2.4s" begin={`-${i * 0.6}s`} repeatCount="indefinite" path="M 150 110 L 470 110" />
@@ -272,20 +155,20 @@ export function Telemedicine() {
             <animateMotion dur="3s" begin={`-${0.75 + k * 1.5}s`} repeatCount="indefinite" path="M 200 310 C 280 240, 280 180, 200 110" />
           </rect>
         ))}
-        <text x={28} y={212} className="fill-foreground text-[12px] font-bold">ভিডিও কল</text>
-        <text x={28} y={228} className="fill-muted-foreground text-[11px]">লক্ষণ · রিপোর্ট</text>
-        <text x={292} y={212} textAnchor="end" className="fill-foreground text-[12px] font-bold">পরামর্শ</text>
-        <text x={292} y={228} textAnchor="end" className="fill-muted-foreground text-[11px]">ই-প্রেসক্রিপশন</text>
+        <text x={78} y={212} className="fill-foreground text-[12px] font-bold">ভিডিও কল</text>
+        <text x={78} y={228} className="fill-muted-foreground text-[12px]">লক্ষণ · রিপোর্ট</text>
+        <text x={242} y={212} textAnchor="end" className="fill-foreground text-[12px] font-bold">পরামর্শ</text>
+        <text x={242} y={228} textAnchor="end" className="fill-muted-foreground text-[12px]">ই-প্রেসক্রিপশন</text>
         {[
           { y: 14, t: "রোগী", s: "গ্রামের স্বাস্থ্যকেন্দ্র", dark: false },
           { y: 314, t: "বিশেষজ্ঞ ডাক্তার", s: "শহরের হাসপাতাল", dark: true },
         ].map((p) => (
           <g key={p.t}>
             <rect x={80} y={p.y} width={160} height={92} rx={18} className={p.dark ? "fill-foreground" : "fill-card stroke-border"} strokeWidth={1.5} />
-            <circle cx={160} cy={p.y + 26} r={11} className={p.dark ? "fill-background/80" : "fill-foreground/70"} />
-            <path d={`M 140 ${p.y + 56} a 20 14 0 0 1 40 0`} className={p.dark ? "fill-background/80" : "fill-foreground/70"} />
-            <text x={160} y={p.y + 74} textAnchor="middle" className={p.dark ? "fill-background text-[14px] font-bold" : "fill-foreground text-[14px] font-bold"}>{p.t}</text>
-            <text x={160} y={p.y + 88} textAnchor="middle" className={p.dark ? "fill-background/70 text-[10px]" : "fill-muted-foreground text-[10px]"}>{p.s}</text>
+            <circle cx={160} cy={p.y + 21} r={10} className={p.dark ? "fill-background/80" : "fill-foreground/70"} />
+            <path d={`M 140 ${p.y + 50} a 20 14 0 0 1 40 0`} className={p.dark ? "fill-background/80" : "fill-foreground/70"} />
+            <text x={160} y={p.y + 69} textAnchor="middle" className={p.dark ? "fill-background text-[14px] font-bold" : "fill-foreground text-[14px] font-bold"}>{p.t}</text>
+            <text x={160} y={p.y + 84} textAnchor="middle" className={p.dark ? "fill-background/70 text-[12px]" : "fill-muted-foreground text-[12px]"}>{p.s}</text>
           </g>
         ))}
       </svg>
@@ -313,7 +196,7 @@ export function Telemedicine() {
             <circle cx={p.x + 60} cy={106} r={11} className={i ? "fill-background/80" : "fill-foreground/70"} />
             <path d={`M ${p.x + 40} 136 a 20 14 0 0 1 40 0`} className={i ? "fill-background/80" : "fill-foreground/70"} />
             <text x={p.x + 60} y={178} textAnchor="middle" className="fill-foreground text-[13px] font-bold">{p.t}</text>
-            <text x={p.x + 60} y={194} textAnchor="middle" className="fill-muted-foreground text-[10px]">{p.s}</text>
+            <text x={p.x + 60} y={194} textAnchor="middle" className="fill-muted-foreground text-[12px]">{p.s}</text>
           </g>
         ))}
       </svg>
@@ -353,8 +236,116 @@ export function NanoScale() {
   );
   return (
     <FigFrame caption="ন্যানোটেকনোলজি কাজ করে ১–১০০ ন্যানোমিটারের জগতে — প্রতিটি ধাপে ১০০০ গুণ ছোট">
-      {draw(360, 110, 132, 13, 11, "h-auto w-full sm:hidden")}
-      {draw(640, 300, 340, 14, 11, "h-auto w-full max-sm:hidden")}
+      {draw(360, 110, 132, 13, 12, "h-auto w-full sm:hidden")}
+      {draw(640, 300, 340, 14, 12, "h-auto w-full max-sm:hidden")}
+    </FigFrame>
+  );
+}
+
+/** The global village: places around the world joined through the internet, data moving between them. */
+export function GlobalVillage() {
+  const pts: [number, number, string][] = [
+    [58, 118, "ঢাকা"],
+    [112, 48, "লন্ডন"],
+    [226, 48, "নিউইয়র্ক"],
+    [284, 118, "টোকিও"],
+    [232, 190, "সিডনি"],
+    [106, 190, "কেপটাউন"],
+  ];
+  const links: [number, number][] = [[0, 1], [0, 3], [1, 2], [2, 3], [3, 4], [4, 5], [5, 0], [1, 5], [0, 2]];
+  return (
+    <FigFrame caption="বিশ্বগ্রাম: ইন্টারনেটে পৃথিবীর মানুষ এক গ্রামের মতো কাছে">
+      <svg viewBox="0 0 340 244" className="mx-auto h-auto w-full max-w-lg" role="img" aria-label="বিশ্বগ্রামের চিত্র">
+        <ellipse cx={170} cy={120} rx={164} ry={114} className="fill-muted/60 stroke-border" strokeWidth={1.5} />
+        {[120, 72, 24].map((rx) => (
+          <ellipse key={rx} cx={170} cy={120} rx={rx} ry={114} fill="none" className="stroke-border" strokeWidth={1} />
+        ))}
+        {[60, 120, 180].map((y) => {
+          const half = Math.round(Math.sqrt(1 - ((y - 120) / 114) ** 2) * 164);
+          return <line key={y} x1={170 - half} y1={y} x2={170 + half} y2={y} className="stroke-border" strokeWidth={1} />;
+        })}
+        {links.map(([a, b], i) => {
+          const d = `M ${pts[a][0]} ${pts[a][1]} Q ${(pts[a][0] + pts[b][0]) / 2} ${Math.min(pts[a][1], pts[b][1]) - 26} ${pts[b][0]} ${pts[b][1]}`;
+          return (
+            <g key={i}>
+              <path d={d} fill="none" className="stroke-foreground/40" strokeWidth={1.4} />
+              <circle r={3.4} className={i % 2 ? "fill-success" : "fill-accent"}>
+                <animateMotion dur={`${2.5 + (i % 3)}s`} repeatCount="indefinite" path={d} />
+              </circle>
+            </g>
+          );
+        })}
+        {pts.map(([x, y, n]) => (
+          <g key={n}>
+            <circle cx={x} cy={y} r={7.5} className="fill-foreground" />
+            <rect x={x - 37} y={y + 11} width={74} height={23} rx={11.5} className="fill-card stroke-border" />
+            <text x={x} y={y + 27} textAnchor="middle" className="fill-foreground text-[13px] font-bold">{n}</text>
+          </g>
+        ))}
+      </svg>
+    </FigFrame>
+  );
+}
+
+/** A VR system: you move, the computer redraws the world, the headset shows it — a loop. */
+export function VrLoop() {
+  const steps = [
+    { x: 4, y: 4, t: "১. মাথা ঘোরাও", s: "সেন্সর নড়াচড়া মাপে" },
+    { x: 188, y: 4, t: "২. কম্পিউটার", s: "নতুন দৃশ্য আঁকে" },
+    { x: 188, y: 128, t: "৩. হেডসেট", s: "দুই চোখে দুই ছবি" },
+    { x: 4, y: 128, t: "৪. অনুভব", s: "বাস্তবের মতো লাগে" },
+  ];
+  return (
+    <FigFrame caption="ভার্চুয়াল রিয়েলিটি কীভাবে কাজ করে: প্রতি সেকেন্ডে বহুবার এই চক্র চলে">
+      <svg viewBox="0 0 340 204" className="mx-auto h-auto w-full max-w-lg" role="img" aria-label="ভার্চুয়াল রিয়েলিটির চক্র">
+        <rect x={78} y={40} width={184} height={124} rx={10} fill="none" className="stroke-foreground" strokeWidth={2} strokeDasharray="6 5" />
+        <circle r={6} className="fill-accent">
+          <animateMotion dur="4s" repeatCount="indefinite" path="M 78 40 H 262 V 164 H 78 Z" />
+        </circle>
+        {steps.map((st, i) => (
+          <g key={st.t}>
+            <rect x={st.x} y={st.y} width={148} height={72} rx={14} className={i === 1 ? "fill-foreground" : "fill-card stroke-border"} strokeWidth={1.5} />
+            <text x={st.x + 74} y={st.y + 32} textAnchor="middle" className={cn("text-[15px] font-bold", i === 1 ? "fill-background" : "fill-foreground")}>{st.t}</text>
+            <text x={st.x + 74} y={st.y + 53} textAnchor="middle" className={cn("text-[13px]", i === 1 ? "fill-background/80" : "fill-muted-foreground")}>{st.s}</text>
+          </g>
+        ))}
+        {["M 166 36 l 7 5 l -7 5", "M 257 98 l 5 7 l 5 -7", "M 174 160 l -7 5 l 7 5", "M 73 106 l 5 -7 l 5 7"].map((d) => (
+          <path key={d} d={d} fill="none" className="stroke-foreground" strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round" />
+        ))}
+      </svg>
+    </FigFrame>
+  );
+}
+
+/** How a fingerprint check works: enrol once, then every scan is matched against the template. */
+export function BiometricFlow() {
+  const arrow = (d: string) => <path key={d} d={d} fill="none" className="stroke-foreground" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" />;
+  return (
+    <FigFrame caption="বায়োমেট্রিক যাচাই: নিবন্ধনে টেমপ্লেট রাখা, পরে প্রতিবার মিলিয়ে দেখা">
+      <svg viewBox="0 0 340 296" className="mx-auto h-auto w-full max-w-lg" role="img" aria-label="বায়োমেট্রিক যাচাইয়ের ধাপ">
+        {[0, 1, 2, 3, 4].map((k) => (
+          <ellipse key={k} cx={60} cy={62} rx={8 + k * 7} ry={12 + k * 10} fill="none" className="stroke-foreground" strokeWidth={2} strokeDasharray={k % 2 ? "14 5" : "22 4"} />
+        ))}
+        <line x1={14} y1={62} x2={106} y2={62} className="stroke-accent" strokeWidth={2.5}>
+          <animate attributeName="y1" values="14;110;14" dur="2.4s" repeatCount="indefinite" />
+          <animate attributeName="y2" values="14;110;14" dur="2.4s" repeatCount="indefinite" />
+        </line>
+        <text x={60} y={138} textAnchor="middle" className="fill-foreground text-[14px] font-bold">১. স্ক্যান</text>
+        {arrow("M 114 62 h 24 m -6 -6 l 6 6 l -6 6")}
+        <rect x={144} y={26} width={192} height={72} rx={14} className="fill-card stroke-border" strokeWidth={1.5} />
+        <text x={240} y={57} textAnchor="middle" className="fill-foreground text-[14px] font-bold">২. বৈশিষ্ট্য বের করা</text>
+        <text x={240} y={79} textAnchor="middle" className="fill-muted-foreground text-[13px]">রেখার বাঁক ও শাখা</text>
+        {arrow("M 240 98 v 24 m -6 -6 l 6 6 l 6 -6")}
+        <rect x={144} y={128} width={192} height={72} rx={14} className="fill-card stroke-border" strokeWidth={1.5} />
+        <text x={240} y={159} textAnchor="middle" className="fill-foreground text-[14px] font-bold">৩. মিলিয়ে দেখা</text>
+        <text x={240} y={181} textAnchor="middle" className="fill-muted-foreground text-[13px]">ডেটাবেজের টেমপ্লেটের সঙ্গে</text>
+        {arrow("M 252 200 v 34 m -6 -6 l 6 6 l 6 -6")}
+        {arrow("M 200 200 L 96 234 m 8 1 l -8 -1 l 4 -7")}
+        <rect x={4} y={240} width={160} height={50} rx={13} className="fill-danger" />
+        <text x={84} y={270} textAnchor="middle" className="fill-background text-[14px] font-bold">মেলেনি: বাতিল</text>
+        <rect x={176} y={240} width={160} height={50} rx={13} className="fill-success" />
+        <text x={256} y={270} textAnchor="middle" className="fill-background text-[14px] font-bold">মিলেছে: প্রবেশ</text>
+      </svg>
     </FigFrame>
   );
 }

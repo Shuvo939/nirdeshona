@@ -68,7 +68,7 @@ export function IctComponents() {
                 x={x}
                 y={y + 14}
                 textAnchor="middle"
-                className="fill-muted-foreground text-[11px]"
+                className="fill-muted-foreground text-[12px]"
               >
                 {it.s}
               </text>
@@ -88,7 +88,7 @@ export function IctComponents() {
           x={cx}
           y={cy + 15}
           textAnchor="middle"
-          className="fill-background/70 text-[11px]"
+          className="fill-background/70 text-[12px]"
         >
           IT + CT
         </text>
@@ -156,7 +156,7 @@ export function GvElements() {
           );
         })}
         <path
-          d="M 30 165 H 330"
+          d="M 30 228 H 330"
           className="stroke-accent"
           strokeWidth={2}
           strokeDasharray="5 5"
@@ -181,7 +181,7 @@ export function GvElements() {
           x={180}
           y={290}
           textAnchor="middle"
-          className="fill-muted-foreground text-[11px]"
+          className="fill-muted-foreground text-[12px]"
         >
           দাগটি দেখাচ্ছে: কানেক্টিভিটি সব উপাদানকে এক সুতোয় গাঁথে
         </text>
@@ -245,7 +245,7 @@ export function CommThenNow() {
               x={36}
               y={r.y + 50}
               textAnchor="middle"
-              className="fill-foreground text-[11px] font-bold"
+              className="fill-foreground text-[12px] font-bold"
             >
               ঢাকা
             </text>
@@ -260,7 +260,7 @@ export function CommThenNow() {
               x={324}
               y={r.y + 50}
               textAnchor="middle"
-              className="fill-foreground text-[11px] font-bold"
+              className="fill-foreground text-[12px] font-bold"
             >
               লন্ডন
             </text>
@@ -285,7 +285,7 @@ export function CommThenNow() {
                   x={110 + k * 70}
                   y={r.y + 72}
                   textAnchor="middle"
-                  className="fill-muted-foreground text-[11px]"
+                  className="fill-muted-foreground text-[12px]"
                 >
                   {s}
                 </text>
@@ -361,7 +361,7 @@ export function OutsourceFreelance() {
           <text
             y={4}
             textAnchor="middle"
-            className="fill-background text-[11px] font-bold"
+            className="fill-background text-[12px] font-bold"
           >
             $
           </text>
@@ -389,39 +389,39 @@ export function OutsourceFreelance() {
           কাজ করে আয় → ফ্রিল্যান্সিং
         </text>
         {[
-          { x: 18, t: "বিদেশি প্রতিষ্ঠান", s: "কাজ দরকার", dark: true },
-          { x: 268, t: "ফ্রিল্যান্সার", s: "বাংলাদেশে ঘরে বসে", dark: false },
+          { x: 4, t: "বিদেশি প্রতিষ্ঠান", s: "কাজ দরকার", dark: true },
+          { x: 268, t: "ফ্রিল্যান্সার", s: "দেশে ঘরে বসে", dark: false },
         ].map((p) => (
           <g key={p.t}>
             <rect
               x={p.x}
               y={78}
-              width={74}
+              width={88}
               height={68}
               rx={14}
               className={p.dark ? "fill-foreground" : "fill-card stroke-border"}
               strokeWidth={1.5}
             />
             <text
-              x={p.x + 37}
+              x={p.x + 44}
               y={108}
               textAnchor="middle"
               className={
                 p.dark
-                  ? "fill-background text-[11px] font-bold"
-                  : "fill-foreground text-[11px] font-bold"
+                  ? "fill-background text-[12px] font-bold"
+                  : "fill-foreground text-[12px] font-bold"
               }
             >
               {p.t}
             </text>
             <text
-              x={p.x + 37}
+              x={p.x + 44}
               y={126}
               textAnchor="middle"
               className={
                 p.dark
-                  ? "fill-background/70 text-[10px]"
-                  : "fill-muted-foreground text-[10px]"
+                  ? "fill-background/70 text-[12px]"
+                  : "fill-muted-foreground text-[12px]"
               }
             >
               {p.s}
@@ -433,7 +433,7 @@ export function OutsourceFreelance() {
           x={180}
           y={116}
           textAnchor="middle"
-          className="fill-foreground text-[11px] font-bold"
+          className="fill-foreground text-[12px] font-bold"
         >
           ইন্টারনেট
         </text>
@@ -441,7 +441,7 @@ export function OutsourceFreelance() {
           x={180}
           y={238}
           textAnchor="middle"
-          className="fill-muted-foreground text-[11px]"
+          className="fill-muted-foreground text-[12px]"
         >
           মাঝে অনলাইন মার্কেটপ্লেস: কাজ খোঁজা, চুক্তি, পেমেন্ট
         </text>
@@ -508,7 +508,7 @@ export function ELearning() {
           x={180}
           y={134}
           textAnchor="middle"
-          className="fill-background/70 text-[11px]"
+          className="fill-background/70 text-[12px]"
         >
           লেকচার, নোট, পরীক্ষা
         </text>
@@ -538,7 +538,7 @@ export function ELearning() {
                 x={l.x}
                 y={222}
                 textAnchor="middle"
-                className="fill-foreground text-[11px] font-bold"
+                className="fill-foreground text-[12px] font-bold"
               >
                 {l.t}
               </text>
@@ -587,7 +587,7 @@ export function SmartHome() {
           x={150}
           y={288}
           textAnchor="middle"
-          className="fill-foreground text-[11px] font-bold"
+          className="fill-foreground text-[12px] font-bold"
         >
           বায়োমেট্রিক লক
         </text>
@@ -613,7 +613,7 @@ export function SmartHome() {
           x={228}
           y={92}
           textAnchor="middle"
-          className="fill-foreground text-[11px] font-bold"
+          className="fill-foreground text-[12px] font-bold"
         >
           CCTV
         </text>
@@ -630,7 +630,7 @@ export function SmartHome() {
           x={90}
           y={180}
           textAnchor="middle"
-          className="fill-foreground text-[11px] font-bold"
+          className="fill-foreground text-[12px] font-bold"
         >
           সেন্সরে বাতি
         </text>
@@ -648,7 +648,7 @@ export function SmartHome() {
           x={208}
           y={165}
           textAnchor="middle"
-          className="fill-danger text-[10px] font-bold"
+          className="fill-danger text-[12px] font-bold"
         >
           GAS
         </text>
@@ -656,45 +656,45 @@ export function SmartHome() {
           x={208}
           y={188}
           textAnchor="middle"
-          className="fill-foreground text-[11px] font-bold"
+          className="fill-foreground text-[12px] font-bold"
         >
           গ্যাস/ধোঁয়া সেন্সর
         </text>
         {/* phone */}
         <rect
-          x={290}
+          x={282}
           y={160}
-          width={50}
+          width={70}
           height={90}
           rx={10}
           className="fill-foreground"
         />
         <rect
-          x={296}
+          x={286}
           y={170}
-          width={38}
+          width={62}
           height={64}
           rx={4}
           className="fill-background"
         />
         <text
-          x={315}
+          x={317}
           y={196}
           textAnchor="middle"
-          className="fill-foreground text-[10px] font-bold"
+          className="fill-foreground text-[12px] font-bold"
         >
           সতর্কবার্তা
         </text>
         <text
-          x={315}
+          x={317}
           y={214}
           textAnchor="middle"
-          className="fill-success text-[10px] font-bold"
+          className="fill-success text-[12px] font-bold"
         >
           বাতি: বন্ধ
         </text>
         <path
-          d="M 228 160 C 250 140, 270 150, 290 175"
+          d="M 228 160 C 250 140, 264 150, 282 175"
           fill="none"
           className="stroke-danger"
           strokeWidth={1.5}
@@ -712,7 +712,7 @@ export function SmartHome() {
           x={315}
           y={268}
           textAnchor="middle"
-          className="fill-foreground text-[11px] font-bold"
+          className="fill-foreground text-[12px] font-bold"
         >
           মোবাইল অ্যাপ
         </text>
@@ -768,7 +768,7 @@ export function EcommerceFlow() {
                 x={60}
                 y={y + 4}
                 textAnchor="middle"
-                className="fill-background text-[11px] font-bold"
+                className="fill-background text-[12px] font-bold"
               >
                 {i + 1}
               </text>
@@ -841,8 +841,8 @@ export function ExpertSystem() {
               textAnchor="middle"
               className={
                 b.dark
-                  ? "fill-background/70 text-[11px]"
-                  : "fill-muted-foreground text-[11px]"
+                  ? "fill-background/70 text-[12px]"
+                  : "fill-muted-foreground text-[12px]"
               }
             >
               {b.s}
@@ -975,7 +975,7 @@ export function RobotParts() {
             <text
               x={l.x}
               y={l.y}
-              className="fill-foreground text-[11px] font-bold"
+              className="fill-foreground text-[12px] font-bold"
             >
               {l.t}
             </text>

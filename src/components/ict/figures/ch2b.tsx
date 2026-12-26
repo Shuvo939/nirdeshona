@@ -4,7 +4,7 @@ import { FigFrame } from "./frame";
 const svg = "mx-auto h-auto w-full max-w-lg";
 const box = "fill-card stroke-border";
 const t13 = "fill-foreground text-[13px] font-bold";
-const t11 = "fill-muted-foreground text-[11px]";
+const t11 = "fill-muted-foreground text-[12px]";
 
 function Node({ x, y, w, h = 48, title, sub, dark }: { x: number; y: number; w: number; h?: number; title: string; sub?: string; dark?: boolean }) {
   return (
@@ -14,7 +14,7 @@ function Node({ x, y, w, h = 48, title, sub, dark }: { x: number; y: number; w: 
         {title}
       </text>
       {sub && (
-        <text x={x + w / 2} y={y + h / 2 + 14} textAnchor="middle" className={dark ? "fill-background/70 text-[11px]" : t11}>
+        <text x={x + w / 2} y={y + h / 2 + 14} textAnchor="middle" className={dark ? "fill-background/70 text-[12px]" : t11}>
           {sub}
         </text>
       )}
@@ -31,7 +31,7 @@ const Pc = ({ x, y, label }: { x: number; y: number; label?: string }) => (
     <rect x={x - 16} y={y - 12} width={32} height={22} rx={4} className={box} strokeWidth={1.5} />
     <rect x={x - 6} y={y + 10} width={12} height={4} className="fill-muted-foreground" />
     {label && (
-      <text x={x} y={y + 28} textAnchor="middle" className="fill-foreground text-[10px] font-bold">
+      <text x={x} y={y + 28} textAnchor="middle" className="fill-foreground text-[12px] font-bold">
         {label}
       </text>
     )}
@@ -101,7 +101,7 @@ export function NetScale() {
             <text x={180} y={170 - g.r + (g.t === "PAN" ? 30 : 18)} textAnchor="middle" className={t13}>
               {g.t}
             </text>
-            <text x={180} y={170 - g.r + (g.t === "PAN" ? 44 : 32)} textAnchor="middle" className="fill-muted-foreground text-[10px]">
+            <text x={180} y={170 - g.r + (g.t === "PAN" ? 44 : 32)} textAnchor="middle" className="fill-muted-foreground text-[12px]">
               {g.s}
             </text>
           </g>
@@ -125,7 +125,10 @@ export function HubSwitch() {
             <text x={c.x} y={22} textAnchor="middle" className={t13}>
               {c.t}
             </text>
-            <Pc x={c.x} y={58} label="A (প্রেরক)" />
+            <Pc x={c.x} y={58} />
+            <text x={c.x + 24} y={62} className={t13}>
+              A
+            </text>
             <path d={`M ${c.x} 74 V 112`} className="stroke-foreground" strokeWidth={1.5} />
             <Pulse d={`M ${c.x} 74 V 112`} dur="1.2s" />
             <rect x={c.x - 40} y={112} width={80} height={28} rx={8} className="fill-foreground" />
@@ -185,7 +188,7 @@ export function RouterPath() {
         {r.map(([x, y], k) => (
           <g key={k}>
             <circle cx={x} cy={y} r={18} className="fill-foreground" />
-            <text x={x} y={y + 4} textAnchor="middle" className="fill-background text-[10px] font-bold">
+            <text x={x} y={y + 4} textAnchor="middle" className="fill-background text-[12px] font-bold">
               R{k + 1}
             </text>
           </g>
@@ -214,7 +217,7 @@ export function HybridTopology() {
           <g key={cx}>
             <line x1={cx} y1={40} x2={cx} y2={104} className="stroke-foreground" strokeWidth={2} />
             <rect x={cx - 28} y={104} width={56} height={24} rx={6} className="fill-foreground" />
-            <text x={cx} y={121} textAnchor="middle" className="fill-background text-[11px] font-bold">
+            <text x={cx} y={121} textAnchor="middle" className="fill-background text-[12px] font-bold">
               সুইচ
             </text>
             {[-56, -20, 20, 56].map((dx, k) => {
@@ -228,7 +231,7 @@ export function HybridTopology() {
                 </g>
               );
             })}
-            <text x={cx} y={242} textAnchor="middle" className="fill-foreground text-[11px] font-bold">
+            <text x={cx} y={242} textAnchor="middle" className="fill-foreground text-[12px] font-bold">
               স্টার {gi + 1}
             </text>
           </g>
@@ -270,7 +273,7 @@ export function CloudUse() {
               <path d={p} className="stroke-border" strokeWidth={1.5} strokeDasharray="4 4" />
               <Pulse d={p} dur="1.8s" begin={`-${k * 0.45}s`} cls="fill-success" />
               <rect x={d.x - 32} y={d.y - 16} width={64} height={30} rx={8} className={box} strokeWidth={1.5} />
-              <text x={d.x} y={d.y + 3} textAnchor="middle" className="fill-foreground text-[10px] font-bold">
+              <text x={d.x} y={d.y + 3} textAnchor="middle" className="fill-foreground text-[12px] font-bold">
                 {d.t}
               </text>
             </g>

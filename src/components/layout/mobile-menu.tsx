@@ -185,7 +185,7 @@ export function MobileMenu({
           <div className="flex flex-wrap gap-1.5 px-3 pb-3 pl-[3.75rem]">
             {s.children.map((c) => (
               <Link
-                key={c.href}
+                key={`${c.href} ${c.label}`}
                 href={c.href}
                 onClick={close}
                 className={cn("rounded-full border px-3 py-1.5 text-sm transition", isActive(c.href) ? "border-primary bg-primary text-primary-foreground" : "border-border bg-card")}
@@ -201,7 +201,7 @@ export function MobileMenu({
 
   const glyphRow = (f: LinkItem) => {
     const G = GLYPHS[f.glyph];
-    return <Row key={f.href} href={f.href} icon={<G className="size-4" />} label={f.label} desc={f.desc} active={isActive(f.href)} onClick={close} />;
+    return <Row key={`${f.href} ${f.label}`} href={f.href} icon={<G className="size-4" />} label={f.label} desc={f.desc} active={isActive(f.href)} onClick={close} />;
   };
 
   const tabs: { id: Tab; label: string; show: boolean }[] = [
@@ -319,7 +319,7 @@ export function MobileMenu({
                     {learn.map((f) => {
                       const G = GLYPHS[f.glyph];
                       return (
-                        <Link key={f.href} href={f.href} onClick={close} aria-current={isActive(f.href) ? "page" : undefined} className={tileCls(isActive(f.href))}>
+                        <Link key={`${f.href} ${f.label}`} href={f.href} onClick={close} aria-current={isActive(f.href) ? "page" : undefined} className={tileCls(isActive(f.href))}>
                           <span className={cn("grid size-9 shrink-0 place-items-center rounded-xl", GLYPH_TINT[f.glyph])}>
                             <G className="size-[18px]" />
                           </span>
@@ -333,7 +333,7 @@ export function MobileMenu({
                       <GroupTitle>{T.byLevel}</GroupTitle>
                       <div className="grid grid-cols-2 gap-1">
                         {levels.map((l, i) => (
-                          <Link key={l.href} href={l.href} onClick={close} className={tileCls(isActive(l.href))}>
+                          <Link key={`${l.href} ${l.label}`} href={l.href} onClick={close} className={tileCls(isActive(l.href))}>
                             <span className={cn("grid size-9 shrink-0 place-items-center rounded-xl", LEVEL_TINTS[i % LEVEL_TINTS.length])}>
                               <GraduationCap className="size-[18px]" />
                             </span>
@@ -361,7 +361,7 @@ export function MobileMenu({
                         {tools.map((f) => {
                           const G = GLYPHS[f.glyph];
                           return (
-                            <Link key={f.href} href={f.href} onClick={close} className={tileCls(isActive(f.href))}>
+                            <Link key={`${f.href} ${f.label}`} href={f.href} onClick={close} className={tileCls(isActive(f.href))}>
                               <span className={cn("grid size-9 shrink-0 place-items-center rounded-xl", GLYPH_TINT[f.glyph])}>
                                 <G className="size-[18px]" />
                               </span>

@@ -12,12 +12,13 @@ import { ArrayCells, CallStack, ExprTree, FlowLarger, FlowSymbols, FormatLab, Fu
 import { CipherTable, CorpHub, CrosstabFlip, DbmsMiddle, ErDiagram, GroupPiles, IndexFinder, JoinMatch, JunctionTable, KeyFinder, KeyPair, LikeTry, QuerySteps, RelationKinds, RoleAccess, TableParts, TypePicker, WhereTry } from "./ch6";
 import { LogicCircuit } from "./circuit";
 import { HtmlView } from "./html-view";
-import { CellNetwork, CloudModels, NetDevices, P2pCs, Topologies } from "./net";
+import { CellNetwork, CloudModels, P2pCs, Topologies } from "./net";
+import { NetDevices } from "./net-devices";
 import { OpticalFiber, SyncAsync, TransmissionModes, WirelessRange } from "./comms";
-import { CompileFlow, HtmlTree } from "./code";
+import { HtmlTree } from "./code";
 import { HalfAdder, MemoryUnits, PositionalValue } from "./digital";
-import { AsciiBits, BinaryAdd, BoolVenn, DivisionLadder, GateSymbols } from "./logic";
-import { BoxModel, DnsFlow, SiteStructures, TableSpan } from "./web";
+import { AsciiBits, BinaryAdd, DivisionLadder, GateSymbols } from "./logic";
+import { BoxModel, DnsFlow, TableSpan } from "./web";
 import { BiometricFlow, DataInfo, GlobalVillage, IpBits, NanoScale, PhishingUrl, Telemedicine, VrLoop } from "./world";
 
 /** Every drawn diagram a lesson can place with { t: "figure", fig: "<id>" }. */
@@ -52,7 +53,6 @@ export const FIGURES: Record<string, ComponentType<any>> = {
   "memory-units": MemoryUnits,
   "half-adder": HalfAdder,
   "html-tree": HtmlTree,
-  "compile-flow": CompileFlow,
   "global-village": GlobalVillage,
   "data-info": DataInfo,
   telemedicine: Telemedicine,
@@ -61,12 +61,10 @@ export const FIGURES: Record<string, ComponentType<any>> = {
   biometric: BiometricFlow,
   phishing: PhishingUrl,
   "ip-bits": IpBits,
-  venn: BoolVenn,
   gates: GateSymbols,
   "binary-add": BinaryAdd,
   "division-ladder": DivisionLadder,
   ascii: AsciiBits,
-  "site-structures": SiteStructures,
   "box-model": BoxModel,
   "table-span": TableSpan,
   dns: DnsFlow,

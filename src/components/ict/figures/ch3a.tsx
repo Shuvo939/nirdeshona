@@ -4,7 +4,7 @@ import { FigFrame } from "./frame";
 const svg = "mx-auto h-auto w-full max-w-lg";
 const box = "fill-card stroke-border";
 const t13 = "fill-foreground text-[13px] font-bold";
-const t11 = "fill-muted-foreground text-[11px]";
+const t11 = "fill-muted-foreground text-[12px]";
 const mono = "font-mono";
 
 /** A bit cell: 1 dark, 0 light. */
@@ -71,7 +71,7 @@ export function BinarySwitch() {
               <text x={x + 18} y={150} textAnchor="middle" className={`${mono} text-[18px] font-bold fill-foreground`}>
                 {b}
               </text>
-              <text x={x + 18} y={170} textAnchor="middle" className="fill-muted-foreground text-[10px]">
+              <text x={x + 18} y={170} textAnchor="middle" className="fill-muted-foreground text-[12px]">
                 {2 ** (7 - k)}
               </text>
             </g>
@@ -243,7 +243,7 @@ export function SignMagnitude({ n = 5 }: { n?: number }) {
             ))}
           </g>
         ))}
-        <text x={85} y={24} textAnchor="middle" className="fill-accent text-[11px] font-bold">
+        <text x={85} y={24} textAnchor="middle" className="fill-accent text-[12px] font-bold">
           চিহ্ন
         </text>
         <text x={226} y={24} textAnchor="middle" className={t11}>
@@ -309,10 +309,10 @@ export function SignedWheel() {
           return (
             <g key={k}>
               <circle cx={x} cy={y} r={19} className={neg ? "fill-danger/15 stroke-danger" : "fill-success/15 stroke-success"} strokeWidth={1.5} />
-              <text x={x} y={y - 2} textAnchor="middle" className={`${mono} text-[10px] font-bold fill-foreground`}>
+              <text x={x} y={y - 2} textAnchor="middle" className={`${mono} text-[12px] font-bold fill-foreground`}>
                 {k.toString(2).padStart(4, "0")}
               </text>
-              <text x={x} y={y + 10} textAnchor="middle" className={`text-[10px] font-bold ${neg ? "fill-danger" : "fill-success"}`}>
+              <text x={x} y={y + 10} textAnchor="middle" className={`text-[12px] font-bold ${neg ? "fill-danger" : "fill-success"}`}>
                 {v > 0 ? `+${v}` : v}
               </text>
             </g>

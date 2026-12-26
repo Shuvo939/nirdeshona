@@ -35,7 +35,7 @@ export function Device({ x, y, w = 92, h = 56, label, sub, dark }: { x: number; 
         {label}
       </text>
       {sub && (
-        <text x={x + w / 2} y={y + h / 2 + 14} textAnchor="middle" className={cn("text-[10px]", dark ? "fill-background/70" : "fill-muted-foreground")}>
+        <text x={x + w / 2} y={y + h / 2 + 14} textAnchor="middle" className={cn("text-[12px]", dark ? "fill-background/70" : "fill-muted-foreground")}>
           {sub}
         </text>
       )}
