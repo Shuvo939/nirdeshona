@@ -1138,6 +1138,7 @@ body { --page: var(--canvas); background: var(--page); }
 }
 
 /* A running exam (or the first-run setup) has its own bottom bar: the site's tab bar steps aside (data-focus). */
+html[data-focus="exam"] :is([data-bottom-bar], [data-course-bubbles]),
 html[data-focus] [data-tabbar] {
   display: none;
 }

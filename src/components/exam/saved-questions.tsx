@@ -1,5 +1,6 @@
 "use client";
 
+import { InlineText } from "@/components/content/math";
 import { BookmarkX, CheckCircle2, Eye, EyeOff, Loader2, NotebookPen, Printer, Search, Shuffle, SlidersHorizontal, XCircle } from "@/components/icons";
 import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
@@ -314,7 +315,7 @@ function Card({
       {item.explanation && show && (
         <p className="mt-3 rounded-2xl bg-muted p-4 text-sm leading-relaxed">
           <span className="font-semibold">{t.explanation}: </span>
-          {item.explanation}
+          <InlineText text={item.explanation} />
         </p>
       )}
       {item.note && !noteOpen && (

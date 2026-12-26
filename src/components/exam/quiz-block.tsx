@@ -1,5 +1,6 @@
 "use client";
 
+import { InlineText } from "@/components/content/math";
 import { ArrowLeft, ArrowRight, Check, CheckCircle2, CircleHelp, ExternalLink, Loader2, RotateCcw, X, XCircle } from "@/components/icons";
 import { useState, type ReactNode } from "react";
 
@@ -166,7 +167,7 @@ export function QuizBlock({
                 </ul>
                 {r?.explanation && (
                   <p className="mt-2 whitespace-pre-line rounded-xl bg-muted/60 px-3 py-2 text-sm">
-                    <b>{L.explanation}:</b> {r.explanation}
+                    <b>{L.explanation}:</b> <InlineText text={r.explanation} />
                   </p>
                 )}
               </li>

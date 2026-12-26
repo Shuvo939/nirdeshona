@@ -2,6 +2,7 @@ import { and, eq, isNull, max, sql } from "drizzle-orm";
 import type { PostgresJsDatabase } from "drizzle-orm/postgres-js";
 
 import * as s from "@/lib/db/schema";
+import { boardSlug } from "@/lib/exam/boards";
 import { questionHash } from "@/lib/exam/dedupe";
 import { childPath, defaultChildKind, type SyllabusKind } from "@/lib/syllabus/rules";
 
@@ -66,7 +67,7 @@ async function nodeFor(tx: Tx, subjectId: string, names: string[], made: { n: nu
 async function insertRow(
   tx: Tx,
   r: Row,
-  ctx: { levelId: string; subjectId: string; chapterId: string | null; language: string; status: "active" | "review"; negative: number; userId: string | null },
+  ctx: { levelId: string; subjectId: string; chapterId: string | null; language: string; status: "active" | "review"; negative: number; userId: string | null; board: string | null; year: number | null },
   parent?: { id: string; sort: number },
 ): Promise<string> {
   const objective = ["mcq_single", "mcq_multi", "true_false"].includes(r.type);
@@ -80,6 +81,8 @@ async function insertRow(
       subjectId: ctx.subjectId,
       chapterId: ctx.chapterId,
       topic: r.topic,
+      board: ctx.board,
+      examYear: ctx.year,
       type: r.type,
       evaluation: r.evaluation,
       language: ctx.language,
@@ -122,6 +125,7 @@ export async function importPack(db: DB, pack: Pack, rows: Row[], userId: string
     const packNode = pack.path.length ? await nodeFor(tx, subject.id, pack.path, made) : null;
     const nodes = new Map<string, string | null>();
     const ids: string[] = [];
+    const past: (typeof s.questionSources.$inferInsert)[] = [];
     for (const r of rows) {
       let chapterId = packNode;
       if (r.path) {
@@ -129,10 +133,14 @@ export async function importPack(db: DB, pack: Pack, rows: Row[], userId: string
         if (!nodes.has(k)) nodes.set(k, await nodeFor(tx, subject.id, r.path, made));
         chapterId = nodes.get(k) ?? null;
       }
-      const id = await insertRow(tx, r, { levelId: level.id, subjectId: subject.id, chapterId, language: pack.language, status, negative: pack.exam?.negative ?? 0, userId });
+      const from = r.board ?? pack.board;
+      const board = from && from.name !== "none" ? { name: boardSlug(from.name), year: from.year ?? null } : null;
+      const id = await insertRow(tx, r, { board: board?.name ?? null, year: board?.year ?? null, levelId: level.id, subjectId: subject.id, chapterId, language: pack.language, status, negative: pack.exam?.negative ?? 0, userId });
       ids.push(id);
+      if (board) past.push({ questionId: id, kind: "past_paper", authority: board.name, year: board.year, exam: from!.exam ?? null, verifiedAt: new Date(), verifiedBy: userId, createdBy: userId });
     }
     await tx.insert(s.questionSources).values(ids.map((questionId) => ({ questionId, kind: pack.source, note: packNote(pack.slug, pack.version), exam: pack.title.slice(0, 120), createdBy: userId })));
+    if (past.length) await tx.insert(s.questionSources).values(past);
 
     if (!pack.exam) return null;
     const total = rows.reduce((t, r) => t + r.marks, 0);

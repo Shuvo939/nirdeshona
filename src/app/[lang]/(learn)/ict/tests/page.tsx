@@ -1,14 +1,15 @@
 import type { Metadata } from "next";
-import { CheckCircle2, ClipboardList, Repeat2, Sparkles, Timer, Trophy } from "@/components/icons";
+import { BadgeCheck, CheckCircle2, ClipboardList, PenLine, Repeat2, Sparkles, Timer, Trophy } from "@/components/icons";
 import { notFound } from "next/navigation";
 
 import { ToolGate } from "@/components/ict/pro-gate";
 import { StartTest } from "@/components/ict/start-test";
 import { PageHero } from "@/components/ui/page-hero";
-import { ictBank } from "@/lib/ict/bank";
+import { ictBank, ictPapers, type IctPaper } from "@/lib/ict/bank";
 import { CHAPTERS } from "@/lib/ict/content";
-import { formatNumber, isLocale, LOCALES } from "@/lib/i18n/config";
+import { formatNumber, isLocale, LOCALES, type Locale } from "@/lib/i18n/config";
 import { getDict } from "@/lib/i18n/dict";
+import type { IctLabels } from "@/lib/i18n/ict";
 import { href } from "@/lib/utils";
 
 export const generateStaticParams = () => LOCALES.map((lang) => ({ lang }));
@@ -26,7 +27,9 @@ export default async function IctTests({ params }: PageProps<"/[lang]/ict/tests"
   if (!isLocale(lang)) notFound();
   const L = getDict(lang).ict;
   const T = L.testsPage;
-  const bank = await ictBank();
+  const [bank, papers] = await Promise.all([ictBank(), ictPapers()]);
+  const of = (g: IctPaper["group"]) => papers.filter((p) => p.group === g);
+  const boards = bank ? Object.values(bank.chapters).reduce((s, c) => s + c.board, 0) : 0;
   const total = bank ? Object.values(bank.chapters).reduce((s, c) => s + c.questions, 0) : 0;
   return (
     <>
@@ -63,6 +66,25 @@ export default async function IctTests({ params }: PageProps<"/[lang]/ict/tests"
             {total > 0 && <p className="mt-2 text-xs text-muted-foreground">{T.questionsN.replace("{n}", formatNumber(total, lang))}</p>}
           </section>
 
+          {boards >= 3 && (
+            <section>
+              <h2 className="mb-1 flex items-center gap-2 text-lg font-bold">
+                <BadgeCheck className="size-5 text-success" /> {T.boardTitle}
+              </h2>
+              <p className="mb-3 max-w-3xl text-sm text-muted-foreground">{T.boardText}</p>
+              <article className="mb-3 flex flex-wrap items-center justify-between gap-3 rounded-3xl bg-success-soft p-5">
+                <span>
+                  <b>{T.boardMix}</b>
+                  <span className="block text-sm text-muted-foreground">
+                    {T.boardMixMeta} · {T.questionsN.replace("{n}", formatNumber(boards, lang))}
+                  </span>
+                </span>
+                <StartTest kind="board" locale={lang} L={T} />
+              </article>
+              <Papers items={of("board")} lang={lang} T={T} />
+            </section>
+          )}
+
           <section>
             <h2 className="mb-3 flex items-center gap-2 text-lg font-bold">
               <ClipboardList className="size-5" /> {T.chapterTitle}
@@ -94,12 +116,31 @@ export default async function IctTests({ params }: PageProps<"/[lang]/ict/tests"
                         </span>
                         <StartTest kind="chapter-quick" chapter={c.n} locale={lang} L={T} className="h-9 bg-muted px-3.5 text-foreground" />
                       </div>
+                      {(bank?.chapters[c.n]?.board ?? 0) >= 3 && (
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="text-sm">
+                            <b>{T.chapterBoard}</b>
+                            <span className="block text-xs text-muted-foreground">{T.chapterBoardMeta.replace("{n}", formatNumber(bank!.chapters[c.n].board, lang))}</span>
+                          </span>
+                          <StartTest kind="chapter-board" chapter={c.n} locale={lang} L={T} className="h-9 bg-success-soft px-3.5 text-success" />
+                        </div>
+                      )}
                     </div>
                   </article>
                 );
               })}
             </div>
           </section>
+
+          {of("cq").length > 0 && (
+            <section>
+              <h2 className="mb-1 flex items-center gap-2 text-lg font-bold">
+                <PenLine className="size-5" /> {T.cqTitle}
+              </h2>
+              <p className="mb-3 text-sm text-muted-foreground">{T.cqText}</p>
+              <Papers items={of("cq")} lang={lang} T={T} />
+            </section>
+          )}
 
           <section className="grid gap-4 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_minmax(0,1.1fr)]">
             <article className="rounded-3xl bg-card p-5 shadow-soft">
@@ -129,8 +170,32 @@ export default async function IctTests({ params }: PageProps<"/[lang]/ict/tests"
               </ul>
             </article>
           </section>
+
+          {of("model").length > 0 && (
+            <section>
+              <h2 className="mb-3 text-lg font-bold">{T.papersTitle}</h2>
+              <Papers items={of("model")} lang={lang} T={T} />
+            </section>
+          )}
         </ToolGate>
       </div>
     </>
+  );
+}
+
+/** Ready papers, two or three to a row; each starts inside the course. */
+function Papers({ items, lang, T }: { items: IctPaper[]; lang: Locale; T: IctLabels["testsPage"] }) {
+  return (
+    <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+      {items.map((p) => (
+        <article key={p.id} className="flex items-center justify-between gap-3 rounded-3xl bg-card p-4 shadow-soft">
+          <span className="min-w-0">
+            <b className="block text-[15px] leading-snug">{p.title.replace(/^এইচএসসি আইসিটি\s*[—:-]\s*/, "")}</b>
+            <span className="text-xs text-muted-foreground">{T.paperMeta.replace("{n}", formatNumber(p.questions, lang)).replace("{m}", formatNumber(p.minutes, lang))}</span>
+          </span>
+          <StartTest paper={p.id} locale={lang} L={T} className="h-9 shrink-0 px-3.5" />
+        </article>
+      ))}
+    </div>
   );
 }

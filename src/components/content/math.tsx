@@ -41,6 +41,12 @@ export function MathTex({ tex, display = false }: { tex: string; display?: boole
 const MATH_RE = /\$\$([^$]+)\$\$|\$([^$\n]+)\$/g;
 
 /** Plain text (an MCQ option, a table cell) with `$…$` formulas typeset. */
+/** A short plain text with $maths$ and `code` (answers' explanations): no other Markdown. */
+export function InlineText({ text }: { text: string }) {
+  if (!text.includes("`")) return <MathText text={text} />;
+  return <>{text.split(/`([^`\n]+)`/).map((s, i) => (i % 2 ? <code key={i} className="rounded-md bg-muted px-1.5 py-0.5 font-mono text-[0.92em]">{s}</code> : <MathText key={i} text={s} />))}</>;
+}
+
 export function MathText({ text }: { text: string }) {
   if (!text.includes("$")) return <>{text}</>;
   const parts: React.ReactNode[] = [];

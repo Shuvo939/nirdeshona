@@ -28,6 +28,8 @@ export type ResultExtras = {
   /** Question id → % of students who got it right (only questions with enough answers). */
   rates: Record<string, number>;
   retakeHref: string | null;
+  /** Where "remove this result" goes back to (default: the dashboard's results). */
+  listHref?: string;
   loginHref: string;
   userId: string;
   /** For the PDF: who took it (null = guest) and the page address. */
@@ -254,7 +256,7 @@ export function ExamResult({ locale, view, stems, parents, extras }: { locale: L
                     <RemoveResultButton
                       id={attempt.id}
                       title={exam.title}
-                      back={href(locale, "/dashboard/results")}
+                      back={extras.listHref ?? href(locale, "/dashboard/results")}
                       T={D}
                       className="inline-flex size-11 shrink-0 items-center justify-center rounded-full bg-white/10 ring-1 ring-white/25 transition hover:bg-danger hover:ring-danger"
                     />

@@ -3,22 +3,37 @@ import { z } from "zod";
 import { getSessionUser } from "@/lib/auth/session";
 import { rateLimited, tooMany } from "@/lib/edge";
 import { createCustomQuiz } from "@/lib/exam/custom";
+import { startAttempt } from "@/lib/exam/service";
 import { errorResponse, json, sameOrigin } from "@/lib/http";
-import { ictBank } from "@/lib/ict/bank";
+import { ictBank, ictPapers } from "@/lib/ict/bank";
 import { ictToolLocked } from "@/lib/ict/course";
 import { ICT_TESTS, isIctTestKind } from "@/lib/ict/tests";
 
-const Body = z.object({ kind: z.string().refine(isIctTestKind), chapter: z.number().int().min(1).max(6).optional(), locale: z.enum(["bn", "en"]) });
+const Body = z.union([
+  z.object({ kind: z.string().refine(isIctTestKind), chapter: z.number().int().min(1).max(6).optional(), locale: z.enum(["bn", "en"]) }),
+  // A ready paper (a board paper, a creative-question paper …) of this subject.
+  z.object({ paper: z.uuid() }),
+]);
 
-/** Start an HSC ICT test (chapter, model, mistakes, unseen) from the question bank; returns the attempt. */
+/** Start an HSC ICT test (chapter, model, mistakes, unseen) from the question bank, or a ready paper; returns the attempt. */
 export async function POST(req: Request) {
   if (!sameOrigin(req)) return json({ error: "forbidden" }, 403);
   const user = await getSessionUser();
   if (!user) return json({ error: "unauthorized" }, 401);
   if (await rateLimited("strict", `ict-test:${user.id}`)) return tooMany();
   const p = Body.safeParse(await req.json().catch(() => null));
-  if (!p.success || !isIctTestKind(p.data.kind)) return json({ error: "invalid" }, 400);
+  if (!p.success) return json({ error: "invalid" }, 400);
   if (await ictToolLocked(user.id, "tests")) return json({ error: "pro" }, 402);
+  if ("paper" in p.data) {
+    const { paper } = p.data;
+    if (!(await ictPapers()).some((x) => x.id === paper)) return json({ error: "invalid" }, 400);
+    try {
+      return json({ attemptId: (await startAttempt(paper, user.id)).id });
+    } catch (err) {
+      return errorResponse(err);
+    }
+  }
+  if (!isIctTestKind(p.data.kind)) return json({ error: "invalid" }, 400);
   const spec = ICT_TESTS[p.data.kind];
   const bank = await ictBank();
   if (!bank) return json({ error: "unavailable" }, 503);
