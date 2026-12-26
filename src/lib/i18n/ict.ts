@@ -83,11 +83,11 @@ export const ictBn = {
     view: "দেখো",
   },
   bank: {
-    cqTitle: "সৃজনশীল প্রশ্ন ও নমুনা উত্তর",
-    cqText: "আগে খাতায় নিজে লেখো, তারপর প্রতিটি অংশের নমুনা উত্তর খুলে মিলিয়ে নাও। এগুলো এই কোর্সের জন্য লেখা বোর্ড-ধাঁচের প্রশ্ন।",
+    cqTitle: "সৃজনশীল প্রশ্ন ও আদর্শ উত্তর",
+    cqText: "আগে খাতায় নিজে লেখো, তারপর প্রতিটি অংশের আদর্শ উত্তর খুলে মিলিয়ে নাও। সবুজ ব্যাজের প্রশ্নগুলো আসল বোর্ড পরীক্ষার, বাকিগুলো বোর্ডের ধাঁচে লেখা।",
     stem: "উদ্দীপক",
     of: "{i} / {n}",
-    show: "নমুনা উত্তর দেখো",
+    show: "আদর্শ উত্তর দেখো",
     hide: "উত্তর লুকাও",
     showAll: "সব উত্তর দেখো",
     hideAll: "সব লুকাও",
@@ -459,7 +459,7 @@ export const ictEn: typeof ictBn = {
   },
   bank: {
     cqTitle: "Creative questions with model answers",
-    cqText: "Write your own answer first, then open each part's model answer to compare. These are board-style questions written for this course.",
+    cqText: "Write your own answer first, then open each part's model answer to compare. Questions with a green badge came in real board exams; the rest are board-style.",
     stem: "Stimulus",
     of: "{i} / {n}",
     show: "Show model answer",

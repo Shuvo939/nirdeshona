@@ -1,8 +1,9 @@
 "use client";
 
-import { ChevronLeft, ChevronRight, Eye, EyeOff } from "@/components/icons";
+import { BadgeCheck, ChevronLeft, ChevronRight, Eye, EyeOff } from "@/components/icons";
 import { useState } from "react";
 
+import { boardLabel } from "@/lib/exam/boards";
 import { formatNumber, type Locale } from "@/lib/i18n/config";
 import type { IctLabels } from "@/lib/i18n/ict";
 import type { Cq, ShortQ } from "@/lib/ict/types";
@@ -37,10 +38,15 @@ export function CqDeck({ items, L, locale }: { items: Cq[]; L: IctLabels; locale
       </div>
 
       <div className="mt-3 rounded-2xl bg-muted/50 p-4">
-        <p className="text-xs font-bold uppercase tracking-wide text-muted-foreground">
+        <p className="flex flex-wrap items-center gap-2 text-xs font-bold uppercase tracking-wide text-muted-foreground">
           {B.stem} {n(i + 1)}
+          {q.board && (
+            <span className="inline-flex items-center gap-1 rounded-full bg-success-soft px-2.5 py-0.5 font-semibold normal-case tracking-normal text-success">
+              <BadgeCheck className="size-3.5" /> {boardLabel(q.board.name, locale)} {String(q.board.year).replace(/\d/g, (d) => n(Number(d)))}
+            </span>
+          )}
         </p>
-        <p className="mt-1 text-[15px] leading-relaxed"><M>{q.stem}</M></p>
+        <IctMarkdown className="prose-nd mt-1 max-w-none text-[15px] leading-relaxed [&>*:first-child]:mt-0 [&>*:last-child]:mb-0 [&_:is(td,th)]:min-w-0! [&_:is(td,th)]:px-2.5!">{q.stem}</IctMarkdown>
       </div>
 
       <ol className="mt-3 flex flex-col gap-2">
@@ -59,7 +65,7 @@ export function CqDeck({ items, L, locale }: { items: Cq[]; L: IctLabels; locale
               )}
             </div>
             {q.answers && open[k] && (
-              <div className="prose-sm border-t border-border bg-success-soft/60 px-3.5 py-3 text-[15px] leading-relaxed [&_p]:my-1.5">
+              <div className="prose-sm border-t border-border bg-success-soft/60 px-3.5 py-3 text-[15px] leading-relaxed [&_p]:my-2.5">
                 <IctMarkdown className="prose-nd max-w-none text-[15px] [&>*:first-child]:mt-0 [&>*:last-child]:mb-0 [&_:is(td,th)]:min-w-0! [&_:is(td,th)]:px-2.5!">{q.answers[k]}</IctMarkdown>
               </div>
             )}

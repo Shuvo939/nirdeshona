@@ -1,4 +1,5 @@
 import type { Chapter } from "../types";
+import { boardCq6 } from "./bank/board-cq/ch6";
 import { cq6, short6 } from "./bank/ch6";
 import { databaseBasics, dataTypes6, dbmsRdbms, keys, relations } from "./ch6/a-concept";
 import { queryTypes, sqlChange, sqlCreate, sqlGroup, sqlJoin, sqlSelect, sqlWhere } from "./ch6/b-sql";
@@ -22,6 +23,6 @@ export const ch6: Chapter = {
   ],
   labs: ["sql", "dbdesign", "cipher"],
   lessons: [databaseBasics, dbmsRdbms, dataTypes6, keys, relations, sqlCreate, sqlChange, sqlSelect, sqlWhere, sqlGroup, sqlJoin, queryTypes, sortIndex, orgDatabases, dbSecurity, encryption, sqlPractice],
-  cq: cq6,
+  cq: [...boardCq6, ...cq6],
   short: short6,
 };

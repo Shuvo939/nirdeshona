@@ -143,7 +143,8 @@ export async function importPack(db: DB, pack: Pack, rows: Row[], userId: string
     if (past.length) await tx.insert(s.questionSources).values(past);
 
     if (!pack.exam) return null;
-    const total = rows.reduce((t, r) => t + r.marks, 0);
+    const draw = pack.exam.draw && pack.exam.draw < rows.length ? pack.exam.draw : null;
+    const total = (rows.reduce((t, r) => t + r.marks, 0) * (draw ?? rows.length)) / rows.length;
     const [exam] = await tx
       .insert(s.exams)
       .values({
@@ -162,6 +163,7 @@ export async function importPack(db: DB, pack: Pack, rows: Row[], userId: string
         shuffleQuestions: pack.exam.shuffle ?? false,
         shuffleOptions: true,
         guestAccess: pack.exam.guest ?? false,
+        drawCount: draw,
         createdBy: userId,
       })
       .returning({ id: s.exams.id });

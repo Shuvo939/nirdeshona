@@ -1,5 +1,6 @@
 import type { Chapter } from "../types";
 import { binaryAddSub, binOctHex, fromDecimal, numberHistory, numberKinds, numberSystem, signedNumbers, toDecimal, twosComplement } from "./ch3/a-number";
+import { boardCq3 } from "./bank/board-cq/ch3";
 import { cq3, short3 } from "./bank/ch3";
 import { asciiUnicode, bcdCode } from "./ch3/b-codes";
 import { booleanAlgebra, booleanSimplify, booleanTheorems, deMorgan, truthTables } from "./ch3/c-boolean";
@@ -53,6 +54,6 @@ export const ch3: Chapter = {
     register,
     counter,
   ],
-  cq: cq3,
+  cq: [...boardCq3, ...cq3],
   short: short3,
 };

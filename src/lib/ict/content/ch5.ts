@@ -1,4 +1,5 @@
 import type { Chapter } from "../types";
+import { boardCq5 } from "./bank/board-cq/ch5";
 import { cq5, short5 } from "./bank/ch5";
 import { algorithm, designModels, flowchart, languageLevels, programDevelopment, translators } from "./ch5/a-design";
 import { cBasics, dataTypes, inputOutput, logicOperators, operators } from "./ch5/b-basics";
@@ -23,6 +24,6 @@ export const ch5: Chapter = {
   ],
   labs: ["c", "trace", "flowchart", "python"],
   lessons: [languageLevels, translators, programDevelopment, algorithm, flowchart, designModels, cBasics, dataTypes, inputOutput, operators, logicOperators, decisions, switchCase, forLoop, whileLoop, nestedLoops, loopProblems, arrays, matrix, strings, functions, recursion, boardPrograms, pythonIntro],
-  cq: cq5,
+  cq: [...boardCq5, ...cq5],
   short: short5,
 };

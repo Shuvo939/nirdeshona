@@ -69,7 +69,8 @@ export type Lesson = {
   extra?: boolean;
 };
 
-export type Cq = { stem: string; parts: [string, string, string, string]; answers?: [string, string, string, string] };
+/** A creative question; `board` only on real past-paper questions. Stem and answers are Markdown with $maths$. */
+export type Cq = { stem: string; parts: [string, string, string, string]; answers?: [string, string, string, string]; board?: { name: string; year: number } };
 export type ShortQ = { q: string; a: string; level: 1 | 2 };
 
 export type Chapter = {

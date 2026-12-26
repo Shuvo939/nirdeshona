@@ -76,6 +76,12 @@ Migration `0080` (additive):
 - `ict_progress (user_id, lesson)` — done time, best/last check score, tries
 - `ict_projects` — a student's saved code: kind (c/python/web/sql), up to 6 files × 64 KB, 60 projects
 - `ict_challenge_passes (user_id, challenge)` — practice passes and the passing code
+- Creative questions: real board papers are written once in `content/ict/board-cq/<board>-<year>.txt` (stem, four parts, model answer
+  each); `npx tsx scripts/content/ict-cq.ts` makes the site packs (`content/packs/hsc/ict/cq-*.json`) and the course banks
+  (`src/lib/ict/content/bank/board-cq/`). `cq-source.test.ts` fails when they are out of step. Raise the pack in `VERSIONS` after a change that is live.
+- Answer style (ক–ঘ): ক one exact definition; খ the point first, then why; গ names the thing in the stem, then definition, steps or
+  full working, and ties back to the stem; ঘ states the position, analyses in numbered points / a table / checked working, and ends with "সুতরাং …".
+- Tests run inside the course: `/ict/tests/<attemptId>` (runner and result); nothing sends the learner to `/exams`.
 - `ict_activity (user_id, day, kind)` — daily counts for the dashboard (lesson, check, lab, run, challenge, tutor)
 
 Lessons, labs and challenges live in code, so content changes go through pull requests and every

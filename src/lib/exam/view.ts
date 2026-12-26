@@ -45,6 +45,8 @@ export type ViewQuestion = {
   /** A verified past-paper source ("SSC · dhaka · 2023"), shown with the result. */
   pastPaper?: { authority: string | null; exam: string | null; year: number | null } | null;
   correctText?: string | null;
+  /** correctText is a written question's model answer (Markdown). */
+  model?: boolean;
   /** Gap questions after submission: the accepted answers of each gap. */
   gapKey?: string[][] | null;
   /** Gap questions after submission: a short explanation per gap (gap 1 = [0]). */
@@ -212,7 +214,7 @@ async function finishedView(row: Row, userId: string) {
         const correctText = k ? (k.numericValue != null ? String(k.numericValue) : (k.accepted?.[0] ?? null)) : (models.find((m) => m.questionId === id)?.modelAnswer || null);
         const gapKey = usesBlanks(q) ? acceptedPerGap(k?.accepted) : null;
         const gapNotes = gapKey && k?.gapNotes?.some((x) => x.trim()) ? k.gapNotes : null;
-        Object.assign(v, { gapKey, gapNotes, score: a?.score ?? null, status: a?.status, feedback: a?.feedback, explanation: q.explanation, correctText: gapKey ? null : correctText, saved: saved.some((x) => x.q === id), pastPaper: papers.get(id) ?? (q.parentId ? papers.get(q.parentId) : null) ?? null });
+        Object.assign(v, { gapKey, gapNotes, score: a?.score ?? null, status: a?.status, feedback: a?.feedback, explanation: q.explanation, correctText: gapKey ? null : correctText, model: !k && !!correctText, saved: saved.some((x) => x.q === id), pastPaper: papers.get(id) ?? (q.parentId ? papers.get(q.parentId) : null) ?? null });
       }
       return v;
     })
@@ -222,7 +224,7 @@ async function finishedView(row: Row, userId: string) {
   const resultsHidden = !running && !!exam.resultPublishAt && exam.resultPublishAt.getTime() > Date.now();
   // Hidden results: send no scores, keys or feedback at all.
   const safe: ViewQuestion[] = resultsHidden
-    ? view.map((q) => ({ ...q, options: q.options.map(({ id, text }) => ({ id, text })), score: null, feedback: null, explanation: null, correctText: null, gapKey: null, gapNotes: null }))
+    ? view.map((q) => ({ ...q, options: q.options.map(({ id, text }) => ({ id, text })), score: null, feedback: null, explanation: null, correctText: null, model: false, gapKey: null, gapNotes: null }))
     : view;
   const negative = qs.some((q) => Number(q.negativeMarks) > 0);
   return { attempt, exam, questions: safe, running, resultsHidden, negative, finalizing: false, serverNow: new Date().toISOString() };

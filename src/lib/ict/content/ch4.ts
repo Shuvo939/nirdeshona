@@ -1,4 +1,5 @@
 import type { Chapter } from "../types";
+import { boardCq4 } from "./bank/board-cq/ch4";
 import { cq4, short4 } from "./bank/ch4";
 import { siteStructure, staticDynamic, urlDomain, webBasics } from "./ch4/a-web";
 import { colorsFonts, headingsParagraphs, htmlIntro, htmlStructure, textFormatting } from "./ch4/b-html";
@@ -23,6 +24,6 @@ export const ch4: Chapter = {
   ],
   labs: ["web"],
   lessons: [webBasics, urlDomain, staticDynamic, siteStructure, htmlIntro, htmlStructure, headingsParagraphs, textFormatting, colorsFonts, hyperlinks, images, lists, tables, tableSpan, forms, cssBasics, pageDesign, miniProject, publishing],
-  cq: cq4,
+  cq: [...boardCq4, ...cq4],
   short: short4,
 };
