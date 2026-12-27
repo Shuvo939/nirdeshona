@@ -11,7 +11,8 @@ import { Overlay } from "@/components/ui/sheet";
 import { UserAvatar } from "@/components/ui/user-avatar";
 import { feedHistory, feedPrefs } from "@/lib/blog/history";
 import { feedSignal, sendNow } from "@/lib/feed/signals";
-import type { Locale } from "@/lib/i18n/config";
+import { toast } from "@/components/community/toast";
+import { formatDate, type Locale } from "@/lib/i18n/config";
 import type { Dict } from "@/lib/i18n/dict";
 import { cn } from "@/lib/utils";
 import { VoiceButton } from "@/components/ui/voice-button";
@@ -22,6 +23,8 @@ type Topic = { key: string; name: string; level?: number; kind?: "group" | "subj
 type Person = { id: string; name: string; image: string | null };
 type Data = {
   signedIn: boolean;
+  learn?: boolean;
+  restoreUntil?: string | null;
   interests?: Topic[];
   blocked?: Topic[];
   muted?: Person[];
@@ -151,11 +154,75 @@ export function FeedSettings({ L, locale, loginHref, onDone }: { L: FeedSettings
     if (changed) onDone();
     setChanged(false);
   };
+  // Learning on or off: kept for the member on the server, and for this browser too (all a visitor has).
+  const learning = data?.signedIn ? data.learn !== false : typeof window === "undefined" || feedPrefs.get().learn !== false;
+  // A pause, not a deletion, so one tap either way and nothing to confirm (as on Facebook's own activity switches).
+  const setLearning = async (on: boolean) => {
+    setBusy("learn");
+    setData((d) => (d ? { ...d, learn: on } : d));
+    feedPrefs.set({ ...feedPrefs.get(), learn: on });
+    if (user) await fetch("/api/feed/profile", { method: "PUT", headers: { "content-type": "application/json" }, body: JSON.stringify({ learn: on }) }).catch(() => {});
+    toast(on ? L.learn.resumed : L.learn.paused, 3200);
+    setChanged(true);
+    keep(locale, null);
+    setBusy(null);
+  };
+  const bringBack = async () => {
+    setBusy("restore");
+    await fetch("/api/feed/profile", { method: "PUT", headers: { "content-type": "application/json" }, body: JSON.stringify({ restore: true }) }).catch(() => {});
+    setChanged(true);
+    keep(locale, null);
+    await load(true);
+    toast(L.restored, 3200);
+    setBusy(null);
+  };
+  const clearedRow = data?.restoreUntil && (
+    <div className="flex items-center gap-3 rounded-2xl border border-border p-4">
+      <p className="min-w-0 flex-1 text-sm leading-relaxed">{fill(L.cleared, { d: formatDate(data.restoreUntil, locale) })}</p>
+      <button type="button" disabled={busy === "restore"} onClick={() => void bringBack()} className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full bg-primary px-4 text-sm font-semibold text-primary-foreground disabled:opacity-60">
+        {busy === "restore" ? <Loader2 className="size-4 animate-spin" /> : <RotateCcw className="size-4" />} {L.restoreAll}
+      </button>
+    </div>
+  );
+  const offCards = typeof window === "undefined" ? [] : (feedPrefs.get().off ?? []).filter((k): k is keyof typeof L.cards => k in L.cards);
+  const showCard = (k: string) => {
+    feedPrefs.set({ ...feedPrefs.get(), off: offCards.filter((x) => x !== k) });
+    setChanged(true);
+    setData((d) => (d ? { ...d } : d));
+  };
+  const learnRow = (
+    <div className="flex items-start gap-4 rounded-2xl bg-muted p-4">
+      <div className="min-w-0 flex-1">
+        <p className="text-[15px] font-bold">{L.learn.title}</p>
+        <p className="mt-1 text-sm leading-relaxed text-muted-foreground">{learning ? L.learn.on : L.learn.off}</p>
+      </div>
+      <button type="button" role="switch" aria-checked={learning} aria-label={L.learn.title} disabled={busy === "learn"} onClick={() => void setLearning(!learning)} className={cn("relative h-8 w-14 shrink-0 rounded-full transition disabled:opacity-60", learning ? "bg-success" : "bg-muted-foreground/40")}>
+        <span className={cn("absolute left-1 top-1 size-6 rounded-full bg-white shadow transition-transform", learning && "translate-x-6")} />
+      </button>
+    </div>
+  );
+  const cardsOff = offCards.length > 0 && (
+    <section className="flex flex-col gap-1">
+      <h3 className="text-[15px] font-bold">{L.cardsTitle}</h3>
+      <ul className="divide-y divide-border">
+        {offCards.map((k) => (
+          <li key={k} className="flex items-center gap-3 py-2.5">
+            <span className="min-w-0 flex-1 truncate text-[15px] font-medium">{L.cards[k]}</span>
+            <button type="button" onClick={() => showCard(k)} className="h-9 shrink-0 rounded-full bg-muted px-4 text-sm font-semibold hover:bg-foreground/10">
+              {L.restore}
+            </button>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
   const reset = async () => {
     setMenu(false);
-    if (!(await confirm({ title: L.resetTitle, text: L.resetText, confirmLabel: L.resetYes, icon: <RotateCcw className="size-5" /> }))) return;
+    if (!(await confirm({ title: L.resetTitle, text: user ? `${L.resetText} ${L.resetBack}` : L.resetText, confirmLabel: L.resetYes, icon: <RotateCcw className="size-5" /> }))) return;
     feedHistory.reset();
-    feedPrefs.set({});
+    // The switches stay as the reader set them; only what was learned is cleared.
+    const { learn, off } = feedPrefs.get();
+    feedPrefs.set({ ...(learn === false ? { learn } : {}), ...(off?.length ? { off } : {}) });
     if (user) await fetch("/api/feed/profile", { method: "DELETE" }).catch(() => {});
     setChanged(true);
     keep(locale, null);
@@ -233,6 +300,9 @@ export function FeedSettings({ L, locale, loginHref, onDone }: { L: FeedSettings
       >
         <div className="mx-auto flex w-full max-w-xl flex-col gap-4 px-4 py-4">
           <p className="text-sm leading-relaxed text-muted-foreground">{L.lead}</p>
+          {data && learnRow}
+          {clearedRow}
+          {data && !data.signedIn && cardsOff}
           {!data ? (
             <p className="flex items-center gap-2 text-sm text-muted-foreground">
               <Loader2 className="size-4 animate-spin" /> {L.loading}
@@ -378,7 +448,8 @@ export function FeedSettings({ L, locale, loginHref, onDone }: { L: FeedSettings
 
               {tab === "hidden" && (
                 <section className="flex flex-col gap-4">
-                  {!data.blocked?.length && !mutedPeople.length && empty(L.hiddenEmpty)}
+                  {!data.blocked?.length && !mutedPeople.length && !offCards.length && empty(L.hiddenEmpty)}
+                  {cardsOff}
                   {!!data.blocked?.length && (
                     <div className="flex flex-col gap-2">
                       <h3 className={h3}>{L.blockedTitle}</h3>

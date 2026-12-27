@@ -28,8 +28,12 @@ export const FEED_EVENTS = [
   "unfollow_topic", // forget a topic either way (also undoes "not interested")
   "mute", // never show this writer
   "unmute",
+  "visit", // opened an exam, a course or a lesson, or answered a question: its subject (a topic, no post)
 ] as const;
 export type FeedEvent = (typeof FEED_EVENTS)[number];
+
+/** What the reader said outright. Everything else is learned from what they do, and stops when they turn learning off. */
+export const SAID: readonly FeedEvent[] = ["hide", "unhide", "more", "less", "not_topic", "follow_topic", "boost_topic", "lower_topic", "unfollow_topic", "mute", "unmute"];
 
 /** What the store needs per post. */
 export type ItemMeta = { topics: string[]; author: string | null; kind: ItemKind };
@@ -135,7 +139,7 @@ export function isThin(p: Profile): boolean {
 }
 
 /** Why a post is in this reader's feed — the first that applies, as on Facebook's "Why am I seeing this?". */
-export type Why = { code: "following" | "group" | "topic" | "writer" | "peers" | "popular" | "new" | "explore"; topic?: string };
+export type Why = { code: "following" | "group" | "topic" | "writer" | "class" | "peers" | "popular" | "new" | "explore"; topic?: string };
 
 /** The group category that fits a member's level ("class-9" → "ssc", "du-admission" → "admission"). */
 export function levelCategory(level: string | null | undefined): string | null {

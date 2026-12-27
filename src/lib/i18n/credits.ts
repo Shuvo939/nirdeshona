@@ -55,7 +55,7 @@ const bn = {
   waitLesson: "লিখিত উত্তরের মূল্যায়ন হলে পাঠটি সম্পন্ন হবে।",
   markNow: "এখন মূল্যায়ন করুন",
   markFailed: "এখন করা গেল না। আবার চেষ্টা করুন।",
-  trialNote: "১৪ দিনের ট্রায়ালে মোট {n} ক্রেডিট। প্রতিটি সংখ্যা শুধু ওই একটি কাজে সব ক্রেডিট খরচ করলে।",
+  trialNote: "৭ দিনের ট্রায়ালে মোট {n} ক্রেডিট। প্রতিটি সংখ্যা শুধু ওই একটি কাজে সব ক্রেডিট খরচ করলে।",
 };
 
 const en: typeof bn = {
@@ -112,7 +112,7 @@ const en: typeof bn = {
   waitLesson: "The lesson completes once your written answers are marked.",
   markNow: "Mark them now",
   markFailed: "That didn't work. Please try again.",
-  trialNote: "The 14-day trial has {n} credits in all. Each number is for spending every credit on that one thing.",
+  trialNote: "The 7-day trial has {n} credits in all. Each number is for spending every credit on that one thing.",
 };
 
 export const creditText = (lang: Locale) => (lang === "en" ? en : bn);

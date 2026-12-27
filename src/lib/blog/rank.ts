@@ -29,6 +29,8 @@ export type RankCandidate = {
   kind?: "article" | "post" | "question";
   /** A question nobody has answered yet. */
   unanswered?: boolean;
+  /** Whom it is written for ("ssc", "hsc", "admission", "job"); none = everyone. */
+  levels?: string[];
 };
 
 export type RankSignals = {
@@ -55,6 +57,8 @@ export type RankSignals = {
   peers?: Record<string, number>;
   /** The reader answers questions (Quora's "questions for you"): unanswered ones in their topics come up. */
   answerer?: boolean;
+  /** The reader's own exam level ("ssc", "hsc", "admission", "job"), when they said it. */
+  level?: string | null;
 };
 
 export type FeedPrefs = {
@@ -69,6 +73,10 @@ export type FeedPrefs = {
   timing?: "new" | "balanced" | "popular";
   /** Leave out posts already read. */
   skipRead?: boolean;
+  /** Activity cards (questions, exams, courses …) the reader wants fewer of (lib/feed/activity-rules.ts). */
+  off?: string[];
+  /** False: this browser doesn't learn from what the reader does either. */
+  learn?: boolean;
   /** How much the order changes on every refresh. */
   variety?: "low" | "normal" | "high";
 };
@@ -103,6 +111,24 @@ function context(s: RankSignals): Ctx {
   for (const [k, v] of Object.entries(s.authors ?? {})) authors[k] = (authors[k] ?? 0) + v * 0.6;
   const kinds = s.profile?.kinds ?? {};
   return { topics, tMax: maxOf(topics), authors, aMax: maxOf(authors), kinds, kMax: maxOf(kinds), pMax: maxOf(s.peers), learned: maxOf(topics) > 0 };
+}
+
+/** Levels close enough that one's posts help the other: how much of the lift is left. */
+const NEAR: Record<string, Record<string, number>> = {
+  ssc: { hsc: 0.55 },
+  hsc: { admission: 0.95, ssc: 0.35 },
+  admission: { hsc: 0.85, job: 0.35 },
+  job: { admission: 0.4 },
+};
+
+/**
+ * Written for this reader's level or not: an SSC student's feed is not filled with bank-job tips.
+ * Posts for everyone stay as they are; a group they joined or a topic they read lifts the damping.
+ */
+export function levelFit(levels: string[] | undefined, mine: string | null | undefined): number {
+  if (!mine || !levels?.length) return 1;
+  if (levels.includes(mine)) return 1.5;
+  return Math.max(0.15, ...levels.map((l) => NEAR[mine]?.[l] ?? 0.15));
 }
 
 const rel = (v: number, max: number) => (max > 0 ? Math.max(-3, Math.min(1, v / max)) : 0);
@@ -154,6 +180,10 @@ export function scorePost(c: RankCandidate, s: RankSignals, now: number, seed: s
   if (c.member && c.categorySlug && s.groups?.includes(c.categorySlug)) social *= 1.3;
   if (s.me && (c.ownerId ?? c.authorId) === s.me) social *= ageDays < 2 / 24 ? 2 : 0.3;
 
+  const fit = levelFit(c.levels, s.level);
+  if (fit > 1) affinity *= fit;
+  else if (fit < 1 && !(c.categorySlug && s.groups?.includes(c.categorySlug)) && !(c.authorId && s.following?.includes(c.authorId))) affinity *= Math.max(fit, Math.min(0.9, i.topic));
+
   let novelty = 1;
   if (s.read?.[c.id]) novelty = 0.08;
   else if (s.seen?.[c.id]) novelty = Math.pow(0.85, Math.min(4, s.seen[c.id]));
@@ -175,12 +205,18 @@ export function whyOf(c: RankCandidate, s: RankSignals, now: number, x: Ctx = co
     return { code: "topic", topic: best };
   }
   if (i.writer >= 0.3) return { code: "writer" };
+  if (levelFit(c.levels, s.level) > 1) return { code: "class" };
   if (i.peer >= 0.2) return { code: "peers" };
   const age = c.publishedAt ? (now - new Date(c.publishedAt).getTime()) / DAY : 99;
   if (age < 2) return { code: "new" };
   if (c.reactions + c.comments + c.saves >= 3) return { code: "popular" };
   return { code: "explore" };
 }
+
+/** How far down the diversity pass may look for a change, and how much a repeat 1, 2, 3 … cards back costs. */
+const WINDOW = 40;
+const TOPIC_AGAIN = [0.45, 0.7, 0.85];
+const WRITER_AGAIN = [0.35, 0.6, 0.75, 0.9];
 
 /** Ranked ids, hidden posts removed. */
 export function rankFeed(cands: RankCandidate[], s: RankSignals, opts: { now: number; seed: string; why?: Record<string, Why> }): string[] {
@@ -193,18 +229,23 @@ export function rankFeed(cands: RankCandidate[], s: RankSignals, opts: { now: nu
     .filter((c) => !hidden.has(c.id) && !(c.authorId && muted.has(c.authorId)) && !(skipRead && s.read?.[c.id]) && !topicsOf(c).some((t) => blocked.has(t)))
     .map((c) => ({ c, score: scorePost(c, s, opts.now, opts.seed, x) }));
   pool.sort((a, b) => b.score - a.score);
-  // Diversity: pick greedily, damping posts that repeat the last two topics or the last writer.
+  // Diversity: pick greedily from well below the top, damping what repeats the last few cards: the
+  // same writer (hardest), the same topic, and the same kind (group posts and blog posts alternate).
   const out: string[] = [];
   const recent: RankCandidate[] = [];
   while (pool.length) {
     let best = 0;
     let bestScore = -1;
-    for (let i = 0; i < Math.min(pool.length, 12); i++) {
+    for (let i = 0; i < Math.min(pool.length, WINDOW); i++) {
       const { c, score } = pool[i];
       let adj = score;
-      if (c.categorySlug && recent.some((r) => r.categorySlug === c.categorySlug)) adj *= 0.7;
-      // The same writer twice in a row is damped hard, so one busy account can't fill the screen.
-      if (c.authorId && recent.some((r) => r.authorId === c.authorId)) adj *= recent[recent.length - 1]?.authorId === c.authorId ? 0.55 : 0.8;
+      for (let k = 0; k < recent.length; k++) {
+        const r = recent[recent.length - 1 - k]; // k cards back
+        if (c.categorySlug && r.categorySlug === c.categorySlug) adj *= TOPIC_AGAIN[k] ?? 1;
+        // The same writer twice in a row is damped hard, so one busy account can't fill the screen.
+        if (c.authorId && r.authorId === c.authorId) adj *= WRITER_AGAIN[k] ?? 1;
+      }
+      if (recent.length > 1 && recent.slice(-2).every((r) => !!r.member === !!c.member)) adj *= 0.6;
       if (adj > bestScore) {
         bestScore = adj;
         best = i;
@@ -214,7 +255,7 @@ export function rankFeed(cands: RankCandidate[], s: RankSignals, opts: { now: nu
     out.push(pick.c.id);
     if (opts.why && out.length <= 400) opts.why[pick.c.id] = whyOf(pick.c, s, opts.now, x);
     recent.push(pick.c);
-    if (recent.length > 2) recent.shift();
+    if (recent.length > WRITER_AGAIN.length) recent.shift();
   }
   return out;
 }

@@ -5,9 +5,10 @@ import "server-only";
 import { eq } from "drizzle-orm";
 
 import { db } from "@/lib/db";
-import { subjects } from "@/lib/db/schema";
+import { levels, subjects } from "@/lib/db/schema";
 
 import { autoTopics, buildVocab, type Vocab } from "./auto-topics";
+import { levelCategory } from "./learn-rules";
 
 /*
  * The topic vocabulary (lib/feed/auto-topics.ts) from the live syllabus: a new subject added in
@@ -50,4 +51,18 @@ export async function autoTopicNames(keys: string[], locale: "bn" | "en"): Promi
   }
   for (const k of keys) if (LEVEL_NAMES[k]) out[k] = LEVEL_NAMES[k][locale];
   return out;
+}
+
+const studyRows = shared("topics:ids", [SHARED.syllabus], 86_400, async () => {
+  const [s, l] = await Promise.all([db.select({ id: subjects.id, slug: subjects.slug }).from(subjects), db.select({ id: levels.id, slug: levels.slug }).from(levels)]);
+  return { subjects: s, levels: l };
+});
+
+/** An exam's or a course's subject and level as feed topics (["sub:physics", "lvl:hsc"]). */
+export async function studyTopicsOf(subjectId: string | null | undefined, levelId: string | null | undefined): Promise<string[]> {
+  if (!subjectId && !levelId) return [];
+  const rows = await studyRows().catch(() => null);
+  const s = rows?.subjects.find((x) => x.id === subjectId)?.slug.replace(/\d+$/, "");
+  const l = levelCategory(rows?.levels.find((x) => x.id === levelId)?.slug);
+  return [s && `sub:${s}`, l && `lvl:${l}`].filter((x): x is string => !!x);
 }

@@ -11,6 +11,16 @@ Join a [group](/community/groups) for your subject and post there. Questions go 
 
 The post editor has headings, lists, quotes, links, code, tables and maths (the Σ button), shown as you write.
 
+## Your feed
+
+Besides posts, the community feed brings questions, exams, courses and the place you stopped at, chosen from your class, the topics you read, the exams you take and your weak chapters. Home and the exam list use the same order.
+
+- Answer a question right in the feed. A wrong one goes to your revision.
+- Don't like a card? **⋯ → Show less like this**, with an undo right there.
+- **Your feed** at the top lists your interests; turn each up or down.
+- The switch there pauses learning and deletes nothing. Turn it on and it goes on from where it was.
+- **Start over** clears what was learned. **Bring them back** undoes it for 30 days.
+
 ## Writing for Nirdeshona
 
 1. Apply to write from [Write](/write) — a little about you and a link to something you've written.

@@ -10,6 +10,7 @@ import { Overlay } from "@/components/ui/sheet";
 import { cn } from "@/lib/utils";
 
 import { activeAdminLink, adminCreateFor, adminGroupsFor, adminTint, type AdminAccess, type AdminGroup } from "./admin-sections";
+import { useCountVisits } from "./often-used";
 import { VoiceButton } from "@/components/ui/voice-button";
 
 const CLOSED_KEY = "nd.adminNav.closed";
@@ -93,6 +94,7 @@ function GroupList({ groups, base, onNavigate }: { groups: AdminGroup[]; base: s
 
 /** Desktop: a sticky, grouped sidebar beside the page. */
 export function AdminSidebar({ base, access }: { base: string; access: AdminAccess }) {
+  useCountVisits(base, access);
   const groups = adminGroupsFor(access);
   return (
     <nav aria-label="Admin sections" className="hidden w-60 shrink-0 lg:block">

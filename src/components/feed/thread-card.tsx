@@ -68,7 +68,11 @@ function GroupMark({ name, image, className }: { name: string; image?: string | 
   );
 }
 
-function Menu({ label, children }: { label: string; children: (close: () => void) => ReactNode }) {
+/** One or two plain sentences: set larger in the feed, as people expect of a short status. */
+const isShort = (body: string) => body.length <= 150 && !/[\n#|`$]|!\[|\]\(/.test(body.trim());
+
+/** The ⋯ of a feed card. */
+export function CardMenu({ label, children }: { label: string; children: (close: () => void) => ReactNode }) {
   const [open, setOpen] = useState(false);
   const box = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -97,7 +101,7 @@ function Menu({ label, children }: { label: string; children: (close: () => void
     </div>
   );
 }
-const item = "flex w-full items-center gap-2.5 rounded-xl px-3 py-2.5 text-left text-sm font-medium transition hover:bg-foreground/[0.05]";
+export const menuItem = "flex w-full items-center gap-2.5 rounded-xl px-3 py-2.5 text-left text-sm font-medium transition hover:bg-foreground/[0.05]";
 
 /**
  * Every post card on the site: the community feed, profiles, group pages and a post's
@@ -380,54 +384,54 @@ export function ThreadCard({
       <header className="flex items-center gap-3 px-4 pb-1 pt-3.5">
         {head}
         <div className="-mr-1.5 flex shrink-0 items-center">
-          <Menu label={L.options}>
+          <CardMenu label={L.options}>
             {(close) => (
               <>
-                <button type="button" role="menuitem" className={item} onClick={() => (close(), toggleSave())}>
+                <button type="button" role="menuitem" className={menuItem} onClick={() => (close(), toggleSave())}>
                   <Bookmark className={cn("size-4", saved && "fill-current")} /> {saved ? L.saved : L.save}
                 </button>
-                <button type="button" role="menuitem" className={item} onClick={() => (close(), copy())}>
+                <button type="button" role="menuitem" className={menuItem} onClick={() => (close(), copy())}>
                   <Link2 className="size-4" /> {L.copyLink}
                 </button>
-                <button type="button" role="menuitem" className={item} onClick={() => (close(), toggleFollow())}>
+                <button type="button" role="menuitem" className={menuItem} onClick={() => (close(), toggleFollow())}>
                   {following ? <BellOff className="size-4" /> : <Bell className="size-4" />} {following ? L.unfollow : L.follow}
                 </button>
                 {t.mine && (
-                  <button type="button" role="menuitem" className={item} onClick={() => (close(), setEditing(body))}>
+                  <button type="button" role="menuitem" className={menuItem} onClick={() => (close(), setEditing(body))}>
                     <Pencil className="size-4" /> {L.edit}
                   </button>
                 )}
                 {staff && pinnable && (
-                  <button type="button" role="menuitem" className={item} onClick={() => (close(), togglePin())}>
+                  <button type="button" role="menuitem" className={menuItem} onClick={() => (close(), togglePin())}>
                     <Pin className="size-4" /> {pinned ? L.unpin : L.pin}
                   </button>
                 )}
                 {feed?.tune && !t.mine ? (
                   <>
                     <div className="my-1 h-px bg-border" />
-                    <TuneItems p={feed.post} L={feed.tune} close={close} onHide={onHide} item={item} />
+                    <TuneItems p={feed.post} L={feed.tune} close={close} onHide={onHide} item={menuItem} />
                   </>
                 ) : (
                   onHide &&
                   !t.mine && (
-                    <button type="button" role="menuitem" className={item} onClick={() => (close(), onHide(true))}>
+                    <button type="button" role="menuitem" className={menuItem} onClick={() => (close(), onHide(true))}>
                       <EyeOff className="size-4" /> {L.hide}
                     </button>
                   )
                 )}
                 {!t.mine && (
-                  <button type="button" role="menuitem" className={item} onClick={() => (close(), openReport({ type: "thread", id: t.id, signedIn: !!user }))}>
+                  <button type="button" role="menuitem" className={menuItem} onClick={() => (close(), openReport({ type: "thread", id: t.id, signedIn: !!user }))}>
                     <Flag className="size-4" /> {L.report}
                   </button>
                 )}
                 {(t.mine || staff) && (
-                  <button type="button" role="menuitem" className={cn(item, "text-danger")} onClick={() => (close(), setConfirm(true))}>
+                  <button type="button" role="menuitem" className={cn(menuItem, "text-danger")} onClick={() => (close(), setConfirm(true))}>
                     <Trash2 className="size-4" /> {L.delete}
                   </button>
                 )}
               </>
             )}
-          </Menu>
+          </CardMenu>
         </div>
       </header>
 
@@ -452,7 +456,7 @@ export function ThreadCard({
           )}
           {/* A post shows whole in the feed . */}
           <div className="break-words">
-            <Markdown className="prose-nd max-w-none text-[15.5px] leading-relaxed">{softBreaks(body)}</Markdown>
+            <Markdown className={cn("prose-nd max-w-none", feed && isShort(body) ? "text-lg font-medium leading-relaxed sm:text-xl sm:leading-relaxed" : "text-[15.5px] leading-relaxed")}>{softBreaks(body)}</Markdown>
           </div>
         </div>
       )}
@@ -473,7 +477,8 @@ export function ThreadCard({
             lazy
             withSave
             onComment={() => (setComments((v) => !v), learn("open"))}
-            views={views}
+            // A handful of views says nothing on a card in the feed; the writer still sees them.
+            views={feed && !t.mine && views < 10 ? 0 : views}
           />
         </div>
       ) : (

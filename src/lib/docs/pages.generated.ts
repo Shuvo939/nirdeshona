@@ -157,12 +157,17 @@ export const DOC_PAGES: DocMeta[] = [
   "description": "গ্রুপ, নির্দেশনা ব্লগ, পয়েন্ট-ব্যাজ, অবদানের লিডারবোর্ড আর রিপোর্ট করা।",
   "order": 4,
   "updated": "2026-12-27",
-  "minutes": 1,
+  "minutes": 2,
   "headings": [
    {
     "depth": 2,
     "id": "গ্রুপ",
     "text": "গ্রুপ"
+   },
+   {
+    "depth": 2,
+    "id": "আপনার-ফিড",
+    "text": "আপনার ফিড"
    },
    {
     "depth": 2,
@@ -551,12 +556,22 @@ export const DOC_PAGES: DocMeta[] = [
   "description": "নির্দেশনার সাম্প্রতিক ফিচার আর পরিবর্তন, নতুনগুলো আগে।",
   "order": 1,
   "updated": "2026-12-27",
-  "minutes": 9,
+  "minutes": 10,
   "headings": [
    {
     "depth": 2,
     "id": "ডিসেম্বর-২০২৬",
     "text": "ডিসেম্বর ২০২৬"
+   },
+   {
+    "depth": 3,
+    "id": "ফিড-হোম-আর-পরীক্ষা-এখন-আপনার-মতো-করে-সাজানো",
+    "text": "ফিড, হোম আর পরীক্ষা এখন আপনার মতো করে সাজানো"
+   },
+   {
+    "depth": 3,
+    "id": "ফ্রি-ট্রায়াল-৭-দিন",
+    "text": "ফ্রি ট্রায়াল ৭ দিন"
    },
    {
     "depth": 3,
@@ -1528,12 +1543,17 @@ export const DOC_PAGES: DocMeta[] = [
   "description": "Groups, the Nirdeshona blog, points and badges, the contribution leaderboard and reporting.",
   "order": 4,
   "updated": "2026-12-27",
-  "minutes": 1,
+  "minutes": 2,
   "headings": [
    {
     "depth": 2,
     "id": "groups",
     "text": "Groups"
+   },
+   {
+    "depth": 2,
+    "id": "your-feed",
+    "text": "Your feed"
    },
    {
     "depth": 2,
@@ -1917,12 +1937,22 @@ export const DOC_PAGES: DocMeta[] = [
   "description": "Recent Nirdeshona features and changes, newest first.",
   "order": 1,
   "updated": "2026-12-27",
-  "minutes": 11,
+  "minutes": 12,
   "headings": [
    {
     "depth": 2,
     "id": "december-2026",
     "text": "December 2026"
+   },
+   {
+    "depth": 3,
+    "id": "a-feed-home-and-exam-list-that-fit-you",
+    "text": "A feed, home and exam list that fit you"
+   },
+   {
+    "depth": 3,
+    "id": "the-free-trial-is-7-days",
+    "text": "The free trial is 7 days"
    },
    {
     "depth": 3,

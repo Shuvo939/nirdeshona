@@ -1,14 +1,16 @@
 import type { Metadata } from "next";
 import { count, eq } from "drizzle-orm";
-import { Activity, ArrowRight, CheckCircle2, BookOpenText, ClipboardCheck, ClipboardList, Eye, FilePlus2, Flag, GraduationCap, Inbox, ListChecks, MessageSquare, NotebookPen, PenLine, Plus, Upload, UserCog, UserPlus, Users, TriangleAlert, HardDrive , Receipt, Bot } from "@/components/icons";
+import { Activity, ArrowRight, CheckCircle2, BookOpenText, ClipboardCheck, ClipboardList, Eye, FilePlus2, Flag, GraduationCap, Inbox, ListChecks, MessageSquare, NotebookPen, PenLine, Plus, Upload, UserCog, UserPlus, Users, TriangleAlert, HardDrive, Receipt, Bot, TrendingUp } from "@/components/icons";
 import Link from "@/components/ui/link";
 import { notFound } from "next/navigation";
 
 import { ApproveButton } from "@/components/admin/approve-button";
+import { OftenUsed } from "@/components/admin/often-used";
 import { AdminHeader } from "@/components/admin/ui";
 import { configuredProviders, workersAiAvailable } from "@/lib/ai";
 import { googleEnabled } from "@/lib/auth/google";
 import { emailConfigured } from "@/lib/email";
+import { myQueues, risingTopics } from "@/lib/admin/interests";
 import { adminOverview, articlesAwaitingReview, countNewMessages } from "@/lib/admin/queries";
 import { blogStatusCounts, pendingApplicationCount } from "@/lib/blog/queries";
 import { openReportTotal } from "@/lib/reports";
@@ -37,7 +39,7 @@ export default async function AdminPage({ params }: PageProps<"/[lang]/admin">) 
   const base = `/${lang}/admin`;
 
   const n = async (q: Promise<{ value: number }[]>) => (await q)[0]?.value ?? 0;
-  const [q, e, at, toGrade, failed, inbox, waiting, openReports, ov, applications, blogWaiting, storage, buying, disha] = await Promise.all([
+  const [q, e, at, toGrade, failed, inbox, waiting, openReports, ov, applications, blogWaiting, storage, buying, disha, mine, rising] = await Promise.all([
     n(db.select({ value: count() }).from(questions)),
     n(db.select({ value: count() }).from(exams)),
     n(db.select({ value: count() }).from(examAttempts)),
@@ -52,6 +54,8 @@ export default async function AdminPage({ params }: PageProps<"/[lang]/admin">) 
     editor ? Promise.all([storedBytes(), setting("media.alertMb")]).then(([b, mb]) => storageLevel(b, mb)) : Promise.resolve(null),
     owner ? pendingPurchases() : Promise.resolve(0),
     editor ? reportCounts() : Promise.resolve(null),
+    myQueues(user.id).catch(() => ({}) as Record<string, number>),
+    editor ? risingTopics().catch(() => []) : Promise.resolve([]),
   ]);
 
   const tasks = [
@@ -64,6 +68,9 @@ export default async function AdminPage({ params }: PageProps<"/[lang]/admin">) 
     editor && { icon: Inbox, label: "New messages", value: inbox, href: `${base}/inbox`, hint: "Contact form and error reports" },
     admin && { icon: TriangleAlert, label: "Failed AI grading jobs", value: failed, href: `${base}/review`, hint: "Retry or grade by hand" },
   ].filter(Boolean) as { icon: typeof Inbox; label: string; value: number; href: string; hint: string }[];
+  // The queues this person works on come first; the order above stays for the rest.
+  const often = (to: string) => mine[to.slice(base.length + 1).split("/")[0]!] ?? 0;
+  tasks.sort((a, b) => often(b.href) - often(a.href));
 
   const ai = configuredProviders();
   const allClear = tasks.every((t) => t.value === 0);
@@ -115,6 +122,8 @@ export default async function AdminPage({ params }: PageProps<"/[lang]/admin">) 
             );
           })}
         </section>
+
+        <OftenUsed base={base} access={{ content: editor, admin, owner, staff: true }} />
 
         <section aria-label="Quick actions" className="-mt-2 flex flex-wrap gap-2">
           {(
@@ -206,6 +215,18 @@ export default async function AdminPage({ params }: PageProps<"/[lang]/admin">) 
               </li>
             ))}
           </Panel>
+          {rising.length > 0 && (
+            <Panel title="What members read about" icon={TrendingUp}>
+              {rising.map((r) => (
+                <li key={r.key} className="flex items-center gap-3 py-2.5 text-sm">
+                  <span className="min-w-0 flex-1 truncate font-medium">{r.name}</span>
+                  <span className="shrink-0 text-xs text-muted-foreground">
+                    <b className="text-foreground tabular-nums">{formatNumber(r.fresh, "en")}</b> this week · {formatNumber(r.people, "en")} in all
+                  </span>
+                </li>
+              ))}
+            </Panel>
+          )}
           <Panel title="Latest comments" icon={MessageSquare} more={editor ? `${base}/comments?status=all` : undefined}>
             {ov.recentComments.map((c) => (
               <li key={c.id} className="py-2.5">

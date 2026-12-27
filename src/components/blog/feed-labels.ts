@@ -34,6 +34,7 @@ export function feedLabels(t: Dict): { labels: FeedLabels; community: CommunityL
       hidden: F.hidden,
       undo: F.undo,
       settings: F.settings,
+      activity: { A: t.feed.activity, groups: t.groups },
       tune: F.tune,
       mute: F.settings.mute,
     },

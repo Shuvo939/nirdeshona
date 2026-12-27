@@ -11,6 +11,8 @@ import { MarkCostNote } from "@/components/exam/mark-cost";
 import { StartExamButton } from "@/components/exam/start-button";
 import { Eyebrow, PageHero } from "@/components/ui/page-hero";
 import { UserAvatar } from "@/components/ui/user-avatar";
+import { VisitMark } from "@/components/feed/visit-mark";
+import { studyTopicsOf } from "@/lib/feed/topics";
 import { getSessionUser } from "@/lib/auth/session";
 import { getExamBySlug } from "@/lib/content/queries";
 import { humanDuration } from "@/lib/exam/format";
@@ -80,8 +82,10 @@ export default async function ExamPage({ params, searchParams }: PageProps<"/[la
   const graded = resultsLater ? [] : mine.filter((a) => a.status === "graded" && a.max > 0);
   const best = graded.length ? { pct: Math.max(...graded.map((a) => Math.round((a.total / a.max) * 100))) } : null;
 
+  const topics = exam.custom ? [] : await studyTopicsOf(exam.subjectId, exam.levelId);
   return (
     <>
+      <VisitMark topics={topics} />
       <PageHero
         title={exam.title}
         text={exam.description}

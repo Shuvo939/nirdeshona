@@ -6,6 +6,7 @@ import { z } from "zod";
 
 import { getSessionUser, roleAtLeast } from "@/lib/auth/session";
 import { feedPosts, toFeedPost } from "@/lib/blog/feed";
+import { ACTIVITY_KINDS } from "@/lib/feed/activity-rules";
 import { feedKindOf, mixedByIds, mixedOrder } from "@/lib/feed/mixed";
 
 const PAGE = 10;
@@ -57,6 +58,9 @@ const Body = z.object({
   offset: z.number().int().min(0).max(2000).default(0),
   seed: z.string().regex(/^[a-z0-9]{1,16}$/),
   mix: z.boolean().optional(),
+  /** The page of the list (activity cards go by it) and the kinds of cards the reader wants fewer of. */
+  page: z.number().int().min(0).max(200).optional(),
+  off: z.array(z.enum(ACTIVITY_KINDS)).max(ACTIVITY_KINDS.length).optional(),
   signals: z
     .object({
       read: weights.optional(),
@@ -69,9 +73,11 @@ const Body = z.object({
         .object({
           more: z.array(z.string().max(120)).max(60).optional(),
           fewer: z.array(z.string().max(120)).max(60).optional(),
+          off: z.array(z.string().max(20)).max(20).optional(),
           muted: z.array(z.string().max(64)).max(200).optional(),
           people: z.number().min(0).max(2).optional(),
           timing: z.enum(["new", "balanced", "popular"]).optional(),
+          learn: z.boolean().optional(),
           skipRead: z.boolean().optional(),
           variety: z.enum(["low", "normal", "high"]).optional(),
         })

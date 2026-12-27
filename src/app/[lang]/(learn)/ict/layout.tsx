@@ -1,4 +1,5 @@
 import { IctCourseHeader, IctSide, ictOutline } from "@/components/ict/course-shell";
+import { VisitMark } from "@/components/feed/visit-mark";
 import { IctMeProvider } from "@/components/ict/me";
 import { IctPrefsProvider } from "@/components/ict/prefs";
 import { SideShell } from "@/components/ui/side-shell";
@@ -15,6 +16,7 @@ export default async function IctLayout({ children, params }: LayoutProps<"/[lan
   return (
     <IctMeProvider outline={ictOutline()}>
       <IctPrefsProvider>
+      <VisitMark topics={["sub:ict", "lvl:hsc"]} />
       <IctCourseHeader locale={locale} />
       <SideShell sidebar={<IctSide locale={locale} />} label={getDict(locale).ict.shell.contentsTitle}>
         <main id="main" className="course-ui nd-phone-edge flex flex-1 flex-col pb-20 sm:pb-0 [&>*]:w-full">

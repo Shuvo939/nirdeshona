@@ -48,6 +48,9 @@ export function buildVocab(subjects: { slug: string; nameBn: string; nameEn: str
   return [...[...by].map(([slug, terms]) => ({ key: `sub:${slug}`, terms: [...terms] })), ...LEVEL_TERMS];
 }
 
+/** Exam levels among topics ("lvl:hsc" → "hsc"): whom a post is written for. */
+export const levelsOf = (topics: string[]): string[] => topics.filter((t) => t.startsWith("lvl:")).map((t) => t.slice(4));
+
 const isWordChar = (c: string | undefined) => !!c && /[\p{L}\p{N}\p{M}]/u.test(c);
 
 /** Topics whose words appear in the text (whole words; the title counts double). At most four. */

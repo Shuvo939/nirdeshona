@@ -1,4 +1,4 @@
-import { boolean, index, integer, pgTable, primaryKey, real, text, timestamp } from "drizzle-orm/pg-core";
+import { boolean, index, integer, jsonb, pgTable, primaryKey, real, text, timestamp } from "drizzle-orm/pg-core";
 
 import { users } from "./auth";
 
@@ -41,4 +41,20 @@ export const feedItemState = pgTable(
     updatedAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
   },
   (t) => [primaryKey({ columns: [t.userId, t.itemId] }), index().on(t.userId, t.updatedAt)],
+);
+
+/**
+ * What a member cleared with "start over", kept 30 days so a slip can be taken back
+ * (lib/feed/learn.ts clearMemory / restoreMemory). One row per member: the latest clearing.
+ */
+export const feedMemoryTrash = pgTable(
+  "feed_memory_trash",
+  {
+    userId: text()
+      .primaryKey()
+      .references(() => users.id, { onDelete: "cascade" }),
+    data: jsonb().$type<{ interests: { key: string; score: number; at: string }[]; items: { id: string; seen: number; dwell: number; opened: string | null; hidden: boolean; at: string }[] }>().notNull(),
+    clearedAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index().on(t.clearedAt)],
 );

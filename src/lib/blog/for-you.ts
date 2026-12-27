@@ -7,7 +7,10 @@ import { BLOG_SECTION } from "@/lib/blog/rules";
 import { getCategory, getSection } from "@/lib/content/queries";
 import { feedKindOf, mixedByIds, mixedOrder, type MixedItem } from "@/lib/feed/mixed";
 import { learned, peerItems, topicChoices, topicNames } from "@/lib/feed/learn";
-import { isThin, type Why } from "@/lib/feed/learn-rules";
+import { isThin, levelCategory, type Why } from "@/lib/feed/learn-rules";
+import { feedActivities, studyOf } from "@/lib/feed/activity";
+import { activityItem } from "@/lib/feed/activity-item";
+import { studyTopics, weave, type Activity } from "@/lib/feed/activity-rules";
 import { autoTopics } from "@/lib/feed/auto-topics";
 import { topicVocab } from "@/lib/feed/topics";
 import type { Locale } from "@/lib/i18n/config";
@@ -65,27 +68,32 @@ export type ForYouSignals = {
  * history their browser sends plus what the server has learned about them. Used by
  * POST /api/blog/feed and by the signed-in feed pages, which render the first page on the server.
  */
-export async function forYouPage(b: { locale: Locale; cat?: string; offset: number; seed: string; mix?: boolean; signals: ForYouSignals }, user: SessionUser | null) {
+export async function forYouPage(b: { locale: Locale; cat?: string; offset: number; seed: string; mix?: boolean; signals: ForYouSignals; /** Activity cards already shown (pages so far), and the kinds the reader wants fewer of. */ page?: number; off?: string[] }, user: SessionUser | null) {
   const { locale, cat, offset, seed } = b;
   const kind = b.mix ? feedKindOf(cat) : null;
   const sc = await sectionAndCat(kind ? undefined : cat);
   if (!sc) return { items: [], more: false };
   const why: Record<string, Why> = {};
   // A new member (or one with almost no history) gets a few topics to pick from on the first page.
-  const start = async () => {
-    if (!user || offset > 0) return {};
+  // Their class is known: the feed starts from that, and there is nothing to ask.
+  const start = async (known = false) => {
+    if (!user || offset > 0 || known) return {};
     const mem = await learned(user.id).catch(() => null);
     if (mem && !isThin(mem.profile)) return {};
     return { thin: true, choices: await topicChoices(locale, sc.section.id, user.id).catch(() => []) };
   };
   if (b.mix && (!cat || kind)) {
-    const [order, extra] = await Promise.all([
-      mixedOrder({ locale, blogSectionId: sc.section.id, sort: "foryou", viewer: user ? { id: user.id } : null, signals: b.signals, seed, kind, follower: user?.id ?? null, why }),
-      start(),
+    const study = user ? await studyOf(user.id).catch(() => null) : null;
+    const topics = study?.learn ? studyTopics(study.results, study.enrolled.map((c) => c.subject).filter((x): x is string => !!x)) : {};
+    const [order, extra, cards] = await Promise.all([
+      mixedOrder({ locale, blogSectionId: sc.section.id, sort: "foryou", viewer: user ? { id: user.id } : null, signals: b.signals, seed, kind, follower: user?.id ?? null, why, level: levelCategory(study?.me?.level), study: topics }),
+      start(!!study?.me),
+      // Things to do between the posts: the whole feed only, not one kind of post.
+      kind ? Promise.resolve([] as Activity[]) : feedActivities({ locale, page: b.page ?? Math.floor(offset / PAGE), seed, userId: user?.id ?? null, study, topics: merge(topics, b.signals.cats), off: b.off ?? b.signals.prefs?.off }).catch((e) => (console.error("[feed] activities", e instanceof Error ? e.message : e), [] as Activity[])),
     ]);
     const viewer = user ? { id: user.id, staff: roleAtLeast(user.role, "teacher") } : null;
     const items = await annotate(await mixedByIds(order.slice(offset, offset + PAGE), viewer, locale), why, locale);
-    return { items, more: order.length > offset + PAGE, ...extra };
+    return { items: weave<(typeof items)[number] | ReturnType<typeof activityItem>, ReturnType<typeof activityItem>>(items, cards.map(activityItem)), more: order.length > offset + PAGE, ...extra };
   }
   const [cands, mine, mem, peers, extra] = await Promise.all([
     feedCandidates(locale, sc.section.id, sc.categoryId),

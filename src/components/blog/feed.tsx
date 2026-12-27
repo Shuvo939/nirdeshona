@@ -5,7 +5,7 @@ import { ChevronDown, EyeOff, Flame, Loader2, Sparkles, ThumbsDown, Wand2 } from
 import { confirmNow } from "@/components/ui/confirm";
 import { useCallback, useEffect, useRef, useState } from "react";
 
-import { feedHistory } from "@/lib/blog/history";
+import { feedHistory, feedPrefs } from "@/lib/blog/history";
 import { feedSignal } from "@/lib/feed/signals";
 import type { Locale } from "@/lib/i18n/config";
 import { cn } from "@/lib/utils";
@@ -13,6 +13,7 @@ import { cn } from "@/lib/utils";
 import { useAccount } from "@/components/account/account-provider";
 import { ThreadCard, type ThreadCardLabels } from "@/components/feed/thread-card";
 
+import { ActivityCard, type ActivityLabels } from "@/components/feed/activity-card";
 import { FeedSettings, FeedStart, type FeedSettingsLabels } from "./feed-settings";
 import { FeedCard, StoryCard, type CommunityLabels, type FeedCardLabels, type FeedPost } from "./feed-card";
 
@@ -32,12 +33,16 @@ export type FeedLabels = FeedCardLabels & {
   undo: string;
   /** The ⚙ feed settings sheet (left out where the feed can't be tuned). */
   settings?: FeedSettingsLabels;
+  /** The cards of things to do in the community feed. */
+  activity?: ActivityLabels;
 };
 type Sort = "foryou" | "latest" | "popular";
 type Signals = ReturnType<typeof feedHistory.signals>;
 
 const newSeed = () => Math.random().toString(36).slice(2, 10);
 const SKIP = "nd.feed.startSkipped";
+/** Posts in the list, without the activity cards between them: what the next page starts from. */
+const postsIn = (xs: FeedPost[]) => xs.filter((x) => !x.activity).length;
 const skippedStart = () => {
   try {
     return Date.now() - Number(localStorage.getItem(SKIP) ?? 0) < 14 * 86_400_000;
@@ -75,6 +80,18 @@ function readSaved(key: string): Saved | null {
   } catch {
     return null;
   }
+}
+
+/** Where a card was just put away: one line that brings it back. */
+function Undo({ text, label, onClick }: { text: string; label: string; onClick: () => void }) {
+  return (
+    <div className="flex items-center justify-between gap-3 rounded-2xl border border-border bg-card px-4 py-3 text-sm shadow-soft">
+      <span className="text-muted-foreground">{text}</span>
+      <button type="button" onClick={onClick} className="shrink-0 rounded-full px-3 py-1.5 font-semibold hover:bg-muted">
+        {label}
+      </button>
+    </div>
+  );
 }
 
 /**
@@ -166,7 +183,7 @@ export function BlogFeed({
           res = await fetch("/api/blog/feed", {
             method: "POST",
             headers: { "content-type": "application/json" },
-            body: JSON.stringify({ locale, cat: opts.cat ?? undefined, offset: opts.offset, seed: seed.current, signals: frozen.current, ...(mix && (!opts.cat || opts.cat.startsWith("k:")) ? { mix: true } : {}) }),
+            body: JSON.stringify({ locale, cat: opts.cat ?? undefined, offset: opts.offset, seed: seed.current, signals: frozen.current, ...(mix && (!opts.cat || opts.cat.startsWith("k:")) ? { mix: true, page: Math.ceil(opts.offset / 10), off: feedPrefs.get().off } : {}) }),
           });
         } else {
           const qs = new URLSearchParams({ locale, sort: opts.sort, offset: String(opts.offset) });
@@ -306,14 +323,25 @@ export function BlogFeed({
     window.scrollTo({ top: 0 });
     void load({ sort: "foryou", cat, offset: 0, replace: true });
   };
+  // Kinds of activity cards the reader turned down on this device: the server's first page may still hold one.
+  const [off, setOff] = useState<string[]>([]);
   useEffect(() => {
     const on = () => {
       const muted = new Set(feedHistory.signals().prefs?.muted ?? []);
       setItems((xs) => xs.filter((x) => !(x.author?.id && muted.has(x.author.id))));
+      setOff(feedPrefs.get().off ?? []);
     };
     window.addEventListener("nd:feed-prefs", on);
     return () => window.removeEventListener("nd:feed-prefs", on);
   }, []);
+  const [turnedOff, setTurnedOff] = useState<string | null>(null);
+  useEffect(() => {
+    queueMicrotask(() => setOff(feedPrefs.get().off ?? []));
+  }, []);
+  const tuneActivity = (kind: string, on: boolean) => {
+    const p = feedPrefs.get();
+    feedPrefs.set({ ...p, off: on ? (p.off ?? []).filter((x) => x !== kind) : [...new Set([...(p.off ?? []), kind])] });
+  };
   const gear = labels.settings ? <FeedSettings L={labels.settings} locale={locale} loginHref={loginHref} onDone={retune} /> : null;
   const choose = (next: { sort?: Sort; cat?: string | null }) => {
     const s = next.sort ?? sort;
@@ -329,10 +357,10 @@ export function BlogFeed({
   useEffect(() => {
     const el = end.current;
     if (!el || !more || busy || failed) return;
-    const io = new IntersectionObserver((e) => e[0]?.isIntersecting && void load({ sort, cat, offset: items.length, replace: false }), { rootMargin: "900px 0px" });
+    const io = new IntersectionObserver((e) => e[0]?.isIntersecting && void load({ sort, cat, offset: postsIn(items), replace: false }), { rootMargin: "900px 0px" });
     io.observe(el);
     return () => io.disconnect();
-  }, [more, busy, failed, sort, cat, items.length, load]);
+  }, [more, busy, failed, sort, cat, items, load]);
 
   // Hiding or "less like this" is a step back, so it asks first (unless the menu already asked).
   const hide = async (p: FeedPost, less: boolean, confirmed = false) => {
@@ -421,13 +449,14 @@ export function BlogFeed({
 
       <div className={cn("flex flex-col transition-opacity", story ? "overflow-hidden bg-card sm:rounded-2xl sm:border sm:border-border sm:shadow-soft" : "gap-4", busy && swapping && items.length > 0 && "opacity-70")} aria-busy={busy}>
         {items.map((p) =>
-          p.id in hidden ? (
-            <div key={p.id} className="flex items-center justify-between gap-3 rounded-2xl border border-border bg-card px-4 py-3 text-sm shadow-soft">
-              <span className="text-muted-foreground">{labels.hidden}</span>
-              <button type="button" onClick={() => unhide(p)} className="shrink-0 rounded-full px-3 py-1.5 font-semibold hover:bg-muted">
-                {labels.undo}
-              </button>
-            </div>
+          p.activity ? (
+            !labels.activity ? null : p.id === turnedOff ? (
+              <Undo key={p.id} text={labels.activity.A.lessDone} label={labels.activity.A.undo} onClick={() => (setTurnedOff(null), tuneActivity(p.activity!.kind, true))} />
+            ) : off.includes(p.activity.kind) ? null : (
+              <ActivityCard key={p.id} a={p.activity} id={p.id} locale={locale} L={labels.activity} onLess={(kind) => (setTurnedOff(p.id), tuneActivity(kind, false))} />
+            )
+          ) : p.id in hidden ? (
+            <Undo key={p.id} text={labels.hidden} label={labels.undo} onClick={() => unhide(p)} />
           ) : p.thread && threadLabels ? (
             <ThreadCard key={p.id} t={p.thread} locale={locale} L={threadLabels} community={community} onHide={(less, ok) => void hide(p, less, ok)} feed={{ post: p, tune: labels.tune }} />
           ) : (
@@ -447,7 +476,7 @@ export function BlogFeed({
 
       <div ref={end} className="flex justify-center py-2 empty:-mt-4 empty:py-0">
         {failed ? (
-          <button type="button" onClick={() => void load({ sort, cat, offset: items.length, replace: false })} className="rounded-full border border-border bg-card px-4 py-2 text-sm font-semibold hover:bg-muted">
+          <button type="button" onClick={() => void load({ sort, cat, offset: postsIn(items), replace: false })} className="rounded-full border border-border bg-card px-4 py-2 text-sm font-semibold hover:bg-muted">
             {labels.error}
           </button>
         ) : busy ? (
@@ -455,7 +484,7 @@ export function BlogFeed({
             <Loader2 className="size-4 animate-spin" /> {labels.loading}
           </span>
         ) : more ? (
-          <button type="button" onClick={() => void load({ sort, cat, offset: items.length, replace: false })} className="rounded-full border border-border bg-card px-5 py-2 text-sm font-semibold shadow-soft hover:bg-muted">
+          <button type="button" onClick={() => void load({ sort, cat, offset: postsIn(items), replace: false })} className="rounded-full border border-border bg-card px-5 py-2 text-sm font-semibold shadow-soft hover:bg-muted">
             {labels.loadMore}
           </button>
         ) : null}

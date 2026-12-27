@@ -13,6 +13,7 @@ continues from the first step that is not done.
 | 5 | Disha: feedback, reports, knowledge (5a, done); test, behaviour, settings, insights (5b) | half done |
 | 4e | Selling by audience: Pro, courses bought once, packages, packs (new request, 27 Dec) | to do, after 5a |
 | 4f | Full 25 questions in every ICT board paper (new request, 27 Dec) | done |
+| 4g | A feed, home and lists that fit each reader; 7-day trial (new requests, 27 Dec) | done |
 | 6 | "More practice": the hub and nine tools, one PR each | to do |
 | 7 | One table of which AI does what; Disha's help and comment translation on Workers AI (W1–W3) | to do |
 | 8 | Cost per call, tokens, alerts, the AI cost page | to do |
@@ -41,6 +42,10 @@ continues from the first step that is not done.
 - **Step 4d.** One sheet on `/pricing` buys a plan, packs, or both. The account menu shows the credits and opens Usage, where the button to get more is.
 - **Step 5a.** A report never carries a photo (nothing is stored of it). Questions are kept 180 days until 5b makes that a setting. Answers about prices,
   plans and credits are never learned, they are read from the database each time.
+
+- **Step 4g.** One engine (`lib/feed`: `studyOf`, `activity-rules`, `picks`) orders the feed, home, exams and courses. Pausing never deletes (as on
+  Facebook and Medium); clearing goes to a 30-day bin (`feed_memory_trash`). Staff see topics only as counts of 3 or more members. The free trial is
+  7 days (migration 0096); trials already running keep theirs.
 
 ## Left for Shuvo
 

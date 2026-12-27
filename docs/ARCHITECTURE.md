@@ -454,3 +454,13 @@ Staff see it, test texts and add words or safe words on `/admin/moderation`; add
 ## HSC ICT
 
 The HSC ICT course (`/ict`) — lessons in code, labs and code runners in the browser, progress tables `ict_*` — is described in [docs/ICT.md](ICT.md).
+
+## One order for each reader (`lib/feed`)
+
+What a member opens, reads, answers and hides becomes scores per topic (`feed_interests`, half-life 45 days). `studyOf()` adds their class, results,
+weak chapters, open attempt, due revision and enrolled courses in one query. The same numbers order the community feed (`activity-rules.ts` decides which
+study cards go between the posts, `rank.ts` the posts), home, `/exams` and `/courses` (`picks.ts`).
+
+- `users.prefs.learn = false` pauses it: nothing is recorded or used except what the member says outright ("not interested", mute). Nothing is deleted.
+- "Start over" moves the memory to `feed_memory_trash`; it can be brought back for 30 days, then the cron erases it.
+- Staff see topics only as counts of three or more members (`lib/admin/interests.ts`). Nothing here goes to an AI provider or out of the site.

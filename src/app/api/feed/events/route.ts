@@ -14,8 +14,8 @@ const Body = z.object({
         type: z.enum(FEED_EVENTS),
         item: item.optional(),
         ms: z.number().int().min(0).max(3_600_000).optional(),
-        // A topic key as the feed gives it: a slug, "qa", or "#tag" (tags can be Bangla).
-        topic: z.string().min(1).max(60).regex(/^#?[\p{L}\p{N}_-]+$/u).optional(),
+        // A topic key as the feed gives it: a slug, "#tag" (tags can be Bangla), "sub:physics" or "lvl:hsc".
+        topic: z.string().min(1).max(60).regex(/^(#|sub:|lvl:)?[\p{L}\p{N}_-]+$/u).optional(),
         author: z.string().min(1).max(64).regex(/^[A-Za-z0-9_-]+$/).optional(),
       }),
     )
