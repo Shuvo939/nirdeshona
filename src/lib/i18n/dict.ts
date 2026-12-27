@@ -592,7 +592,7 @@ const bn = {
   trash: {
     title: "ট্র্যাশ", text: "আপনার মুছে ফেলা সবকিছু ৩০ দিন এখানে থাকে, চাইলে ফিরিয়ে আনতে পারবেন।",
     all: "সব", posts: "লেখা", comments: "মন্তব্য", documents: "ডকুমেন্ট", quotes: "বাণী", search: "ট্র্যাশে খুঁজুন",
-    threads: "পোস্ট ও প্রশ্ন", post: "পোস্ট", question: "প্রশ্ন", answers: "উত্তর", notifications: "নোটিফিকেশন", notes: "নোট", reviews: "রিভিউ", results: "ফলাফল", toolRuns: "টুলের ফল", cards: "নিজের কার্ড",
+    threads: "পোস্ট ও প্রশ্ন", post: "পোস্ট", question: "প্রশ্ন", answers: "উত্তর", notifications: "নোটিফিকেশন", notes: "নোট", reviews: "রিভিউ", results: "ফলাফল", toolRuns: "টুলের ফল", cards: "নিজের কার্ড", plans: "রুটিনের কাজ",
     restore: "ফিরিয়ে আনুন", purge: "চিরতরে মুছুন",
     emptyTitle: "ট্র্যাশ খালি", emptyText: "পোস্ট, প্রশ্ন, উত্তর, মন্তব্য, নোট, রিভিউ, নোটিফিকেশন বা ফলাফল মুছলে তা ৩০ দিন এখানে থাকে, চাইলে ফিরিয়ে আনতে পারবেন।",
     purgeTitle: "চিরতরে মুছবেন?", purgeMany: "বাছাই করাগুলো চিরতরে মুছবেন?", purgeText: "এটি আর কখনো ফিরিয়ে আনা যাবে না।", cancel: "বাতিল",
@@ -4058,7 +4058,7 @@ const en: Dict = {
   trash: {
     title: "Trash", text: "Everything you delete stays here for 30 days, so you can bring it back.",
     all: "All", posts: "Posts", comments: "Comments", documents: "Documents", quotes: "Quotes", search: "Search the trash",
-    threads: "Posts & questions", post: "Post", question: "Question", answers: "Answers", notifications: "Notifications", notes: "Notes", reviews: "Reviews", results: "Results", toolRuns: "Tool results", cards: "Own cards",
+    threads: "Posts & questions", post: "Post", question: "Question", answers: "Answers", notifications: "Notifications", notes: "Notes", reviews: "Reviews", results: "Results", toolRuns: "Tool results", cards: "Own cards", plans: "Routine items",
     restore: "Restore", purge: "Delete forever",
     emptyTitle: "Trash is empty", emptyText: "When you delete a post, question, answer, comment, note, review, notification or result it stays here for 30 days, so you can bring it back.",
     purgeTitle: "Delete forever?", purgeMany: "Delete the selected items forever?", purgeText: "This can't be undone.", cancel: "Cancel",
