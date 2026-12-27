@@ -50,7 +50,7 @@ export default async function IctHome({ params }: PageProps<"/[lang]/ict">) {
   return (
     <IctColumns locale={lang} home>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
-      <section className="border-border bg-black text-white dark:border-b dark:bg-card">
+      <section className="matte border-border text-white dark:border-b">
         <div className="mx-auto w-full grid max-w-6xl gap-5 px-4 pb-5 pt-5 sm:gap-8 sm:py-12 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)] lg:items-center">
           <div>
             <h1 className="font-display text-2xl font-bold leading-tight tracking-tight sm:text-5xl lg:text-4xl 2xl:text-5xl">{L.name}</h1>

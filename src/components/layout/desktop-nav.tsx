@@ -210,11 +210,11 @@ export function DesktopNav({
                     </div>
                   </div>
                 )}
-                <Link href={examsHref} className="group/c relative mt-auto overflow-hidden rounded-2xl bg-neutral-950 p-5 text-white dark:bg-muted">
+                <Link href={examsHref} className="group/c relative mt-auto overflow-hidden matte rounded-2xl p-5 text-white">
                   <div aria-hidden className="orbit -right-12 -top-12 size-32 border-white/10" />
-                  <ClipboardCheck className="relative size-6 text-neutral-400" />
+                  <ClipboardCheck className="relative size-6 text-white/70" />
                   <p className="relative mt-3 font-semibold">{labels.startExam}</p>
-                  <p className="relative mt-1 text-sm leading-relaxed text-neutral-400">{labels.learnLead}</p>
+                  <p className="relative mt-1 text-sm leading-relaxed text-white/70">{labels.learnLead}</p>
                   <span className="relative mt-3 inline-flex items-center gap-1 text-sm font-semibold">
                     {labels.allExams} <ArrowRight className="size-3.5 transition group-hover/c:translate-x-0.5" />
                   </span>

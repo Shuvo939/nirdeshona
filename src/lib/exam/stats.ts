@@ -1,6 +1,6 @@
 import "server-only";
 
-import { and, eq, sql } from "drizzle-orm";
+import { and, desc, eq, isNotNull, sql } from "drizzle-orm";
 
 import { boardAvailable, boardRank, type BoardRow, boardTop, claimBoardSeed, recordResults, seedBoard } from "@/lib/counters/exam-board";
 import { db } from "@/lib/db";
@@ -309,4 +309,17 @@ export async function questionRates(examId: string, questionIds: string[]): Prom
   if (rateCache.size > 200) rateCache.clear();
   rateCache.set(examId, { at: Date.now(), rates });
   return rates;
+}
+
+/** Subject ids a member has practised, most first (exams and quizzes they handed in). */
+export async function practisedSubjects(userId: string): Promise<string[]> {
+  const rows = await db
+    .select({ id: exams.subjectId })
+    .from(examAttempts)
+    .innerJoin(exams, eq(exams.id, examAttempts.examId))
+    .where(and(eq(examAttempts.userId, userId), isNotNull(exams.subjectId), isNotNull(examAttempts.submittedAt)))
+    .groupBy(exams.subjectId)
+    .orderBy(desc(sql`count(*)`), desc(sql`max(${examAttempts.submittedAt})`))
+    .limit(20);
+  return rows.map((r) => r.id!);
 }

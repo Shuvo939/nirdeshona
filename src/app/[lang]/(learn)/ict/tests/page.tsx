@@ -53,7 +53,7 @@ export default async function IctTests({ params }: PageProps<"/[lang]/ict/tests"
                 panel: (
                   <div className="flex flex-col gap-6">
                     <section>
-                      <article className="rounded-3xl bg-black p-5 text-white dark:bg-card max-sm:-mx-4 max-sm:-mt-4 max-sm:rounded-none sm:p-6">
+                      <article className="matte rounded-3xl p-5 text-white max-sm:-mx-4 max-sm:-mt-4 max-sm:rounded-none sm:p-6">
                         <h2 className="font-display text-2xl font-bold">{T.model}</h2>
                         <p className="mt-1 max-w-md text-[15px] opacity-85">{T.modelText}</p>
                         <div className="mt-4 [&>*]:max-sm:w-full">

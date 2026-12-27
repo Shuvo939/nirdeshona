@@ -8,8 +8,11 @@ describe("normalizePrefs", () => {
     expect(normalizePrefs({ text: "huge", sathi: 3, chatHeads: "no" })).toEqual(DEFAULT_PREFS);
   });
   it("keeps three known tabs, filling holes from the defaults", () => {
-    expect(normalizePrefs({ tabs: ["courses"] }).tabs).toEqual(["courses", "study", "feed"]);
-    expect(normalizePrefs({ tabs: ["exams", "review", "feed"] }).tabs).toEqual(["study", "feed", "exams"]); // the old default moves to the new one
+    expect(normalizePrefs({ tabs: ["courses"] }).tabs).toEqual(["courses", "study", "exams"]);
+    expect(normalizePrefs({ tabs: ["exams", "review", "feed"] }).tabs).toEqual(["study", "exams", "feed"]); // the old defaults move to the new one
+    expect(normalizePrefs({ tabs: ["study", "feed", "exams"] }).tabs).toEqual(["study", "exams", "feed"]);
+    expect(normalizePrefs({ v: 2, tabs: ["study", "feed", "exams"] }).tabs).toEqual(["study", "feed", "exams"]); // chosen since then: kept
+    expect(normalizePrefs({ tabs: ["study", "results", "saved"] }).tabs).toEqual(["study", "exams", "feed"]); // no longer offered
     expect(normalizePrefs({ tabs: ["study", "feed", "blog"] }).tabs).toEqual(["study", "feed", "exams"]); // the blog lives in the community now: exams takes its place
     expect(normalizePrefs({ tabs: ["study", "feed", "notes", "tools"] }).tabs).toEqual(["study", "feed", "notes"]); // a four-tab choice keeps three
     expect(normalizePrefs({ tabs: ["notes", "notes", "x", "tools", "qa", "feed"] }).tabs).toEqual(["notes", "tools", "feed"]);

@@ -2,6 +2,7 @@ import {
   Award,
   Bookmark,
   BookOpenText,
+  CalendarCheck,
   ChartNoAxesColumn,
   ClipboardCheck,
   GraduationCap,
@@ -35,11 +36,7 @@ export const TAB_DEST: Record<TabKey, Dest> = {
   // One place for people: the groups and the Nirdeshona blog (its pages keep their /blog addresses).
   feed: { to: "/community", icon: CommunityIcon, match: starts("/community", "/blog", "/leaderboard") },
   courses: { to: "/courses", icon: GraduationCap, match: starts("/courses", "/dashboard/courses") },
-  practice: { to: "/exams/practice", icon: Shuffle, match: starts("/exams/practice") },
-  results: { to: "/dashboard/results", icon: ChartNoAxesColumn, match: starts("/dashboard/results") },
-  saved: { to: "/dashboard/saved", icon: Bookmark, match: starts("/dashboard/saved") },
   notes: { to: "/dashboard/notes", icon: NotebookPen, match: starts("/dashboard/notes") },
-  leaderboard: { to: "/leaderboard", icon: Trophy, match: starts("/leaderboard") },
   tools: { to: "/tools", icon: Wrench, match: starts("/tools") },
   dashboard: { to: "/dashboard", icon: LayoutDashboard, match: (p) => p === "/dashboard" },
 };
@@ -55,4 +52,6 @@ export const SHORTCUT_DEST: Record<ShortcutKey, Dest> = {
   saved: { to: "/dashboard/saved", icon: Bookmark },
   notes: { to: "/dashboard/notes", icon: NotebookPen },
   leaderboard: { to: "/leaderboard", icon: Trophy },
+  planner: { to: "/study/planner", icon: CalendarCheck },
+  tools: { to: "/tools", icon: Wrench },
 };

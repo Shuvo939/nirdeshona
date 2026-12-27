@@ -45,6 +45,10 @@
   --elev-3: 0 2px 4px rgb(0 0 0 / 0.04), 0 8px 20px -8px rgb(0 0 0 / 0.08);
   /* Panels hanging under the header: shadow only below, never on the top edge. */
   --elev-drop: 0 14px 18px -14px rgb(0 0 0 / 0.1);
+  /* Dark blocks on light pages: matte graphite with a soft sheen, not flat black. */
+  --matte-hi: #474b52;
+  --matte: #2f3238;
+  --matte-lo: #25282d;
   --hero-a: rgb(0 0 0 / 0.035);
   --hero-b: rgb(225 29 42 / 0.045);
   --hero-c: rgb(255 255 255 / 0.8);
@@ -474,6 +478,40 @@ html[lang="en"] :is(h1, h2, h3, .font-display) {
     linear-gradient(to bottom, rgb(255 255 255 / 0.035) 1px, transparent 1px);
   background-size: auto, auto, auto, 32px 32px, 32px 32px;
 }
+
+html:not(.dark) .hero-pattern,
+html:not(.dark) .matte {
+  background-color: var(--matte);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.14), 0 10px 24px -16px rgb(0 0 0 / 0.35);
+}
+html:not(.dark) .hero-pattern {
+  background-image:
+    radial-gradient(circle at 100% 0%, transparent 150px, rgb(255 255 255 / 0.07) 151px, transparent 152.5px, transparent 250px, rgb(255 255 255 / 0.045) 251px, transparent 252.5px),
+    linear-gradient(165deg, rgb(255 255 255 / 0.1) 0%, rgb(255 255 255 / 0.02) 34%, transparent 35%),
+    radial-gradient(700px 320px at 0% 120%, rgb(225 29 42 / 0.13), transparent 60%),
+    linear-gradient(160deg, var(--matte-hi) 0%, var(--matte) 48%, var(--matte-lo) 100%);
+  background-size: auto;
+}
+html:not(.dark) .matte { background-image: linear-gradient(160deg, var(--matte-hi) 0%, var(--matte) 48%, var(--matte-lo) 100%); }
+.dark .matte { background-color: var(--card); }
+/* Dark islands on light pages (the footer, the featured plan) take the same graphite. */
+html:not(.dark) .dark {
+  --background: #25282d;
+  --surface: #2a2d33;
+  --card: #2f3238;
+  --muted: #393d44;
+  --secondary: #393d44;
+  --border: #40444c;
+  --muted-foreground: #b4b7bd;
+}
+
+/* Generated course covers: quiet hues, the same in both themes. */
+.cover-0 { background: linear-gradient(150deg, #4a4f57, #26292e); }
+.cover-1 { background: linear-gradient(150deg, #3f5b53, #1f302b); }
+.cover-2 { background: linear-gradient(150deg, #40506e, #212a3b); }
+.cover-3 { background: linear-gradient(150deg, #5d4a5b, #30262f); }
+.cover-4 { background: linear-gradient(150deg, #66503f, #352a21); }
+.cover-5 { background: linear-gradient(150deg, #3d5a66, #1f2f36); }
 
 @keyframes menu-in {
   from {
