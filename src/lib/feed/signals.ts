@@ -10,7 +10,7 @@ import { SAID, type FeedEvent } from "./learn-rules";
  * goes, in small batches, to /api/feed/events so "For you" follows them on every device.
  */
 
-export type Signal = { type: FeedEvent; item?: string; ms?: number; topic?: string; author?: string };
+export type Signal = { type: FeedEvent; item?: string; ms?: number; topic?: string; author?: string; q?: string };
 /** The post, for the browser's own history. */
 type Post = { id: string; cat?: string | null; author?: string | null };
 
@@ -87,6 +87,15 @@ export function visitTopics(topics: string[]) {
     }
     feedSignal({ type: "visit", topic });
   }
+}
+
+let lastSearch = "";
+/** A search the reader followed through: its topics and words count, once for the same search. */
+export function searchSignal(q: string) {
+  const term = q.trim().slice(0, 100);
+  if (term.length < 3 || term === lastSearch) return;
+  lastSearch = term;
+  feedSignal({ type: "search", q: term });
 }
 
 /**

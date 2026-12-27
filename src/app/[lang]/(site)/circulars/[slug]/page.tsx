@@ -6,6 +6,7 @@ import { PhaseChip, deadlineText } from "@/components/circulars/circular-card";
 import { FollowButton } from "@/components/circulars/follow-button";
 import { Markdown } from "@/components/content/markdown";
 import Link from "@/components/ui/link";
+import { VisitMark } from "@/components/feed/visit-mark";
 import { PageHero } from "@/components/ui/page-hero";
 import { getSessionUser, roleAtLeast } from "@/lib/auth/session";
 import { getCircular, isFollowing, modelTestsFor } from "@/lib/circulars";
@@ -63,6 +64,7 @@ export default async function CircularPage({ params }: PageProps<"/[lang]/circul
 
   return (
     <>
+      <VisitMark topics={[c.kind === "admission" ? "lvl:admission" : "lvl:job"]} />
       {live && c.examDate && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />}
       <PageHero
         title={title}

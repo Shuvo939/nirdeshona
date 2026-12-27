@@ -17,6 +17,23 @@ export const LEVEL_TERMS: Vocab = [
   { key: "lvl:job", terms: ["বিসিএস", "bcs", "চাকরি", "job", "ব্যাংক", "bank", "প্রাইমারি", "নিয়োগ"] },
 ];
 
+/**
+ * Themes of the blog (their keys are its categories), so a group post about scholarships and the
+ * blog's posts on studying abroad count as one interest.
+ */
+export const THEME_TERMS: Vocab = [
+  { key: "technology", terms: ["প্রযুক্তি", "মোবাইল", "স্মার্টফোন", "ইন্টারনেট", "সফটওয়্যার", "technology", "software"] },
+  { key: "ai", terms: ["এআই", "কৃত্রিম বুদ্ধিমত্তা", "চ্যাটজিপিটি", "ai", "chatgpt"] },
+  { key: "career", terms: ["ক্যারিয়ার", "সিভি", "ইন্টারভিউ", "career", "cv", "resume", "interview"] },
+  { key: "skills", terms: ["দক্ষতা", "ফ্রিল্যান্স", "আউটসোর্সিং", "freelancing", "skill", "skills"] },
+  { key: "study-abroad", terms: ["স্কলারশিপ", "উচ্চশিক্ষা", "ভিসা", "আইইএলটিএস", "scholarship", "ielts", "visa", "study abroad"] },
+  { key: "inspiration", terms: ["অনুপ্রেরণা", "মোটিভেশন", "motivation", "inspiration"] },
+  { key: "nutrition", terms: ["পুষ্টি", "ডায়েট", "nutrition", "diet"] },
+  { key: "fitness", terms: ["ব্যায়াম", "ফিটনেস", "fitness", "exercise", "gym"] },
+  { key: "land", terms: ["জমি", "দলিল", "খতিয়ান", "নামজারি"] },
+];
+const THEMES = new Set(THEME_TERMS.map((t) => t.key));
+
 /** Everyday words for subjects whose syllabus name people rarely type. */
 export const SYNONYMS: Record<string, string[]> = {
   math: ["অঙ্ক", "অংক", "গণিত", "math", "maths", "ক্যালকুলাস", "বীজগণিত", "জ্যামিতি", "ত্রিকোণমিতি"],
@@ -45,7 +62,7 @@ export function buildVocab(subjects: { slug: string; nameBn: string; nameEn: str
     add(slug, s.nameEn.replace(/\s*\d+$/, ""));
   }
   for (const [slug, terms] of Object.entries(SYNONYMS)) if (by.has(slug)) terms.forEach((t) => add(slug, t));
-  return [...[...by].map(([slug, terms]) => ({ key: `sub:${slug}`, terms: [...terms] })), ...LEVEL_TERMS];
+  return [...[...by].map(([slug, terms]) => ({ key: `sub:${slug}`, terms: [...terms] })), ...LEVEL_TERMS, ...THEME_TERMS];
 }
 
 /** Exam levels among topics ("lvl:hsc" → "hsc"): whom a post is written for. */
@@ -53,7 +70,7 @@ export const levelsOf = (topics: string[]): string[] => topics.filter((t) => t.s
 
 const isWordChar = (c: string | undefined) => !!c && /[\p{L}\p{N}\p{M}]/u.test(c);
 
-/** Topics whose words appear in the text (whole words; the title counts double). At most four. */
+/** Topics whose words appear in the text (whole words; the title counts double). At most four, and two themes. */
 export function autoTopics(text: string, vocab: Vocab, title = ""): string[] {
   const hay = ` ${title.toLowerCase()} ${title.toLowerCase()} ${text.toLowerCase()} `;
   const hits: { key: string; n: number }[] = [];
@@ -70,5 +87,6 @@ export function autoTopics(text: string, vocab: Vocab, title = ""): string[] {
     }
     if (n) hits.push({ key: v.key, n });
   }
-  return hits.sort((a, b) => b.n - a.n).slice(0, 4).map((h) => h.key);
+  hits.sort((a, b) => b.n - a.n);
+  return [...hits.filter((h) => !THEMES.has(h.key)).slice(0, 4), ...hits.filter((h) => THEMES.has(h.key)).slice(0, 2)].map((h) => h.key);
 }

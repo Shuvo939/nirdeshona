@@ -26,6 +26,8 @@ export type RankCandidate = {
   ownerId?: string | null;
   /** Every topic of the post (blog topic or group first, then "qa", "#tags"); categorySlug when absent. */
   topics?: string[];
+  /** What it is about, in single words (lib/feed/keywords.ts). */
+  words?: string[];
   kind?: "article" | "post" | "question";
   /** A question nobody has answered yet. */
   unanswered?: boolean;
@@ -43,6 +45,8 @@ export type RankSignals = {
   /** Interest per topic and per writer (higher = more). */
   cats?: Record<string, number>;
   authors?: Record<string, number>;
+  /** Words of the reader's own profile text. */
+  words?: Record<string, number>;
   /** "Show fewer like this" per topic. */
   less?: Record<string, number>;
   /** The signed-in reader, the people they follow and the groups they joined (slugs): the social graph, as on Facebook. */
@@ -100,17 +104,26 @@ const maxOf = (r: Record<string, number> | undefined) => Math.max(0, ...Object.v
 const topicsOf = (c: RankCandidate) => (c.topics?.length ? c.topics : c.categorySlug ? [c.categorySlug] : []);
 
 /** Interest in a post's topics, writer and kind, each roughly −3…1 (1 = the reader's favourite). */
-type Ctx = { topics: Record<string, number>; tMax: number; authors: Record<string, number>; aMax: number; kinds: Record<string, number>; kMax: number; pMax: number; learned: boolean };
+type Ctx = { topics: Record<string, number>; tMax: number; authors: Record<string, number>; aMax: number; kinds: Record<string, number>; kMax: number; pMax: number; learned: boolean; words: Record<string, number>; wMax: number };
 
-function context(s: RankSignals): Ctx {
+/** How telling a word is: one in every other post says little, one in a few posts a lot. */
+function rarity(cands: RankCandidate[]): (w: string) => number {
+  const n = new Map<string, number>();
+  for (const c of cands) for (const w of c.words ?? []) n.set(w, (n.get(w) ?? 0) + 1);
+  return (w) => Math.min(1, Math.log(1 + cands.length / (n.get(w) ?? 1)) / Math.log(1 + Math.max(2, cands.length) / 2));
+}
+
+function context(s: RankSignals, rare: (w: string) => number = () => 1): Ctx {
   const topics: Record<string, number> = { ...(s.profile?.topics ?? {}) };
   // The browser's own history counts too (all a visitor has; a member's first days on a device).
   for (const [k, v] of Object.entries(s.cats ?? {})) topics[k] = (topics[k] ?? 0) + v * 0.6;
   for (const k of s.prefs?.more ?? []) topics[k] = (topics[k] ?? 0) + 10;
   const authors: Record<string, number> = { ...(s.profile?.authors ?? {}) };
   for (const [k, v] of Object.entries(s.authors ?? {})) authors[k] = (authors[k] ?? 0) + v * 0.6;
+  const words: Record<string, number> = {};
+  for (const src of [s.profile?.words, s.words]) for (const [k, v] of Object.entries(src ?? {})) if (v > 0) words[k] = (words[k] ?? 0) + v * rare(k);
   const kinds = s.profile?.kinds ?? {};
-  return { topics, tMax: maxOf(topics), authors, aMax: maxOf(authors), kinds, kMax: maxOf(kinds), pMax: maxOf(s.peers), learned: maxOf(topics) > 0 };
+  return { topics, tMax: maxOf(topics), authors, aMax: maxOf(authors), kinds, kMax: maxOf(kinds), pMax: maxOf(s.peers), learned: maxOf(topics) > 0, words, wMax: maxOf(words) };
 }
 
 /** Levels close enough that one's posts help the other: how much of the lift is left. */
@@ -143,7 +156,9 @@ function interest(c: RankCandidate, s: RankSignals, x: Ctx) {
   const kind = c.kind ? rel(x.kinds[c.kind] ?? 0, x.kMax) : 0;
   const peer = x.pMax > 0 ? Math.min(1, (s.peers?.[c.id] ?? 0) / x.pMax) : 0;
   const unknown = ts.length > 0 && ts.every((t) => !(t in x.topics));
-  return { topic, neg, writer, kind, peer, unknown };
+  // Two or three of their strongest words make a full match; one common word hardly counts.
+  const word = x.wMax > 0 ? Math.min(1, (c.words ?? []).reduce((a, w) => a + (x.words[w] ?? 0), 0) / (2 * Math.max(2, x.wMax))) : 0;
+  return { topic, neg, writer, kind, peer, word, unknown };
 }
 
 export function scorePost(c: RankCandidate, s: RankSignals, now: number, seed: string, x: Ctx = context(s)): number {
@@ -167,6 +182,7 @@ export function scorePost(c: RankCandidate, s: RankSignals, now: number, seed: s
   if (cat && P.fewer?.includes(cat)) affinity *= 0.3;
   // A little room to discover: topics the reader hasn't met yet aren't buried under known ones.
   if (x.learned && i.unknown) affinity *= 1.15;
+  affinity *= 1 + 0.6 * i.word;
   // Readers with the same taste liked it.
   affinity *= 1 + 0.7 * i.peer;
   // Someone who answers sees open questions in their own topics first.
@@ -224,7 +240,7 @@ export function rankFeed(cands: RankCandidate[], s: RankSignals, opts: { now: nu
   const muted = new Set([...(s.prefs?.muted ?? []), ...(s.profile?.muted ?? [])]);
   const blocked = new Set(s.profile?.blocked ?? []);
   const skipRead = !!s.prefs?.skipRead;
-  const x = context(s);
+  const x = context(s, rarity(cands));
   const pool = cands
     .filter((c) => !hidden.has(c.id) && !(c.authorId && muted.has(c.authorId)) && !(skipRead && s.read?.[c.id]) && !topicsOf(c).some((t) => blocked.has(t)))
     .map((c) => ({ c, score: scorePost(c, s, opts.now, opts.seed, x) }));
@@ -256,6 +272,37 @@ export function rankFeed(cands: RankCandidate[], s: RankSignals, opts: { now: nu
     if (opts.why && out.length <= 400) opts.why[pick.c.id] = whyOf(pick.c, s, opts.now, x);
     recent.push(pick.c);
     if (recent.length > WRITER_AGAIN.length) recent.shift();
+  }
+  return out;
+}
+
+/**
+ * The team's blog in the mixed feed: in the ranked order, but never more than two or three posts by
+ * people in a row without one, while there is a blog post this reader hasn't opened. Everything else
+ * keeps its place.
+ */
+export function blendBlog(ids: string[], o: { blog: (id: string) => boolean; fresh: (id: string) => boolean; seed: string }): string[] {
+  const waiting = ids.filter((id) => o.blog(id) && o.fresh(id));
+  const used = new Set<string>();
+  const out: string[] = [];
+  let next = 0;
+  // The first one comes after one or two posts, so it is on the first screens.
+  let run = 1;
+  const limit = () => 2 + Math.round(unit(`${o.seed}:blog:${out.length}`));
+  let max = limit();
+  const push = (id: string) => {
+    out.push(id);
+    used.add(id);
+    if (o.blog(id)) [run, max] = [0, limit()];
+    else run += 1;
+  };
+  for (const id of ids) {
+    if (used.has(id)) continue;
+    if (!o.blog(id) && run >= max) {
+      while (next < waiting.length && used.has(waiting[next])) next += 1;
+      if (next < waiting.length) push(waiting[next]);
+    }
+    push(id);
   }
   return out;
 }

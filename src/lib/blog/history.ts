@@ -9,7 +9,7 @@ import type { FeedPrefs, RankSignals } from "./rank";
 const KEY = "nd.feed.v1";
 const CAP = 300;
 
-type Store = Required<Omit<RankSignals, "level" | "me" | "following" | "groups" | "prefs" | "profile" | "peers" | "answerer">>;
+type Store = Required<Omit<RankSignals, "words" | "level" | "me" | "following" | "groups" | "prefs" | "profile" | "peers" | "answerer">>;
 
 const empty = (): Store => ({ read: {}, seen: {}, hidden: [], cats: {}, authors: {}, less: {} });
 
@@ -77,10 +77,6 @@ export const feedHistory = {
     void names;
     const none = (o: object | undefined) => !o || Object.keys(o).length === 0;
     return none(s.read) && none(s.seen) && none(s.cats) && none(s.authors) && !(s.hidden?.length) && Object.values(prefs).every((v) => (Array.isArray(v) ? v.length === 0 : !v || (typeof v === "object" && none(v))));
-  },
-  /** Start over: forget what was read, seen, hidden and liked (the settings stay). */
-  reset() {
-    save(empty());
   },
   /** Opened a post: +interest in its topic and writer. `weight` grows when they stay to read. */
   read(p: { id: string; cat: string | null; author: string | null }, weight = 1) {

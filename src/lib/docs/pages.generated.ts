@@ -570,6 +570,11 @@ export const DOC_PAGES: DocMeta[] = [
    },
    {
     "depth": 3,
+    "id": "ফিডে-নির্দেশনা-ব্লগ",
+    "text": "ফিডে নির্দেশনা ব্লগ"
+   },
+   {
+    "depth": 3,
     "id": "দিশা-আরও-গোছানো",
     "text": "দিশা আরও গোছানো"
    },
@@ -1957,12 +1962,17 @@ export const DOC_PAGES: DocMeta[] = [
   "description": "Recent Nirdeshona features and changes, newest first.",
   "order": 1,
   "updated": "2026-12-27",
-  "minutes": 12,
+  "minutes": 13,
   "headings": [
    {
     "depth": 2,
     "id": "december-2026",
     "text": "December 2026"
+   },
+   {
+    "depth": 3,
+    "id": "the-nirdeshona-blog-in-your-feed",
+    "text": "The Nirdeshona blog in your feed"
    },
    {
     "depth": 3,

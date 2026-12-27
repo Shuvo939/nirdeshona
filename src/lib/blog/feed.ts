@@ -10,6 +10,7 @@ import { articleReactions, articles, bookmarks, categories, comments, sections, 
 import { publicUrl } from "@/lib/storage/url";
 
 import { autoTopics, levelsOf } from "@/lib/feed/auto-topics";
+import { keywordsOf } from "@/lib/feed/keywords";
 import { topicVocab } from "@/lib/feed/topics";
 import { postImages, postPreview } from "./media";
 import type { RankCandidate, RankSignals } from "./rank";
@@ -177,6 +178,7 @@ async function feedCandidatesNow(locale: Locale, sectionId: string, categoryId?:
     .select({
       id: articles.id,
       title: articles.title,
+      excerpt: articles.excerpt,
       categorySlug: categories.slug,
       authorId: articles.authorId,
       publishedAt: articles.publishedAt,
@@ -192,10 +194,10 @@ async function feedCandidatesNow(locale: Locale, sectionId: string, categoryId?:
     .orderBy(desc(articles.publishedAt))
     .limit(400)
     .then((rows) =>
-      rows.map(({ tags, title, ...r }) => {
-        // Subjects and levels named in the title count as topics too (lib/feed/learn.ts learns from the same).
-        const found = autoTopics("", vocab, title);
-        return { ...r, kind: "article" as const, topics: [r.categorySlug, ...(tags ?? []).map((t) => `#${t}`), ...found].filter((x): x is string => !!x), levels: levelsOf(found) };
+      rows.map(({ tags, title, excerpt, ...r }) => {
+        // Subjects and levels named in the title or summary count as topics too (lib/feed/learn.ts learns from the same).
+        const found = autoTopics(excerpt ?? "", vocab, title);
+        return { ...r, kind: "article" as const, topics: [r.categorySlug, ...(tags ?? []).map((t) => `#${t}`), ...found].filter((x): x is string => !!x), words: keywordsOf(title, excerpt ?? ""), levels: levelsOf(autoTopics("", vocab, title)) };
       }),
     );
 }

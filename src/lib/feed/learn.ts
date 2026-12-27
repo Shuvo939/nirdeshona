@@ -1,16 +1,18 @@
 import { memo } from "@/lib/memo";
 import "server-only";
 
-import { and, desc, eq, inArray, isNull, sql } from "drizzle-orm";
+import { and, eq, inArray, isNull, sql } from "drizzle-orm";
 
 import { db } from "@/lib/db";
-import { articleTags, articles, categories, feedInterests, feedItemState, feedMemoryTrash, forumGroups, forumThreads, profiles, tags, users } from "@/lib/db/schema";
+import { articleTags, articles, categories, feedInterests, feedItemState, feedMemoryTrash, forumGroups, forumThreads, profileExperiences, profiles, tags, users } from "@/lib/db/schema";
 import type { Locale } from "@/lib/i18n/config";
 
+import { aboutTopics } from "./about";
 import { autoTopics } from "./auto-topics";
+import { keywordsOf } from "./keywords";
 import { autoTopicNames, topicVocab } from "./topics";
 
-import { deltasFor, HALF_LIFE_DAYS, levelCategory, MUTED, rankGroups, SAID, tagTopic, toProfile, type GroupLike, type FeedEvent, type ItemKind, type ItemMeta, type Profile } from "./learn-rules";
+import { deltasFor, HALF_LIFE_DAYS, MUTED, rankGroups, SAID, tagTopic, toProfile, type GroupLike, type FeedEvent, type ItemKind, type ItemMeta, type Profile } from "./learn-rules";
 
 /*
  * The feed's memory of a signed-in member (tables feed_interests, feed_item_state). The browser
@@ -37,7 +39,7 @@ export async function itemMeta(ids: string[]): Promise<Map<string, ItemMeta>> {
           .where(inArray(forumThreads.id, tIds))
       : [],
     aIds.length
-      ? db.select({ id: articles.id, cat: categories.slug, author: articles.authorId, title: articles.title }).from(articles).leftJoin(categories, eq(categories.id, articles.categoryId)).where(inArray(articles.id, aIds))
+      ? db.select({ id: articles.id, cat: categories.slug, author: articles.authorId, title: articles.title, excerpt: articles.excerpt }).from(articles).leftJoin(categories, eq(categories.id, articles.categoryId)).where(inArray(articles.id, aIds))
       : [],
     aIds.length ? db.select({ id: articleTags.articleId, slug: tags.slug }).from(articleTags).innerJoin(tags, eq(tags.id, articleTags.tagId)).where(inArray(articleTags.articleId, aIds)) : [],
   ]);
@@ -46,9 +48,9 @@ export async function itemMeta(ids: string[]): Promise<Map<string, ItemMeta>> {
     const kind: ItemKind = "post";
     const topics = [t.group, ...t.tags.map(tagTopic), ...autoTopics(t.text ?? "", vocab, t.title ?? "")].filter((x): x is string => !!x);
     // An anonymous post still teaches its topic, never who wrote it.
-    out.set(T + t.id, { topics, author: t.anonymous ? null : t.author, kind });
+    out.set(T + t.id, { topics, words: keywordsOf(t.title ?? "", t.text ?? ""), author: t.anonymous ? null : t.author, kind });
   }
-  for (const a of arts) out.set(a.id, { topics: [a.cat, ...artTags.filter((x) => x.id === a.id).map((x) => `#${x.slug}`), ...autoTopics("", vocab, a.title)].filter((x): x is string => !!x), author: a.author, kind: "article" });
+  for (const a of arts) out.set(a.id, { topics: [a.cat, ...artTags.filter((x) => x.id === a.id).map((x) => `#${x.slug}`), ...autoTopics(a.excerpt ?? "", vocab, a.title)].filter((x): x is string => !!x), words: keywordsOf(a.title, a.excerpt ?? ""), author: a.author, kind: "article" });
   return out;
 }
 
@@ -58,7 +60,7 @@ export async function learnsFrom(userId: string): Promise<boolean> {
   return p?.learn !== "false";
 }
 
-export type EventIn = { type: FeedEvent; item?: string; ms?: number; topic?: string; author?: string };
+export type EventIn = { type: FeedEvent; item?: string; ms?: number; topic?: string; author?: string; /** A search: read for its topics and words, not kept. */ q?: string };
 
 const valuesOf = (rows: ReturnType<typeof sql>[]) => sql.join(rows, sql`, `);
 
@@ -94,6 +96,10 @@ export async function recordEvents(userId: string, all: EventIn[]): Promise<void
       if (e.type === "lower_topic") add[key] = (add[key] ?? 0) - 8;
       // A visit is a quiet yes; several in one batch count as a few, not as many.
       if (e.type === "visit") add[key] = Math.min(3, (add[key] ?? 0) + 1);
+    }
+    if (e.type === "search" && e.q) {
+      for (const k of autoTopics(e.q, await topicVocab())) add[T + k] = (add[T + k] ?? 0) + 1.5;
+      for (const w of keywordsOf(e.q)) add[`w:${w}`] = (add[`w:${w}`] ?? 0) + 1.5;
     }
     if (e.author && e.author !== userId) {
       if (e.type === "mute") set.push({ key: `a:${e.author}`, score: MUTED * 2 });
@@ -134,6 +140,7 @@ export async function recordEvents(userId: string, all: EventIn[]): Promise<void
     for (const [id, s] of hides) await db.update(feedItemState).set({ hidden: s.hidden! }).where(and(eq(feedItemState.userId, userId), eq(feedItemState.itemId, id)));
   }
   // Now and then, drop what is too old to matter.
+  if (Math.random() < 0.05) await db.execute(sql`delete from ${feedInterests} where user_id = ${userId} and key like 'w:%' and abs(score) * ${FADE} < 0.3`);
   if (Math.random() < 0.02) await db.execute(sql`delete from ${feedItemState} where user_id = ${userId} and updated_at < now() - interval '180 days'`);
 }
 
@@ -144,7 +151,7 @@ export async function learned(userId: string, opts: { /** The member's own list 
   const [rows, st] = await Promise.all([
     db.execute<{ key: string; score: number }>(sql`
       select key, (score * ${FADE})::float8 as score from ${feedInterests}
-      where user_id = ${userId} order by abs(score) desc limit 500`),
+      where user_id = ${userId} order by (key like 'w:%'), abs(score) desc limit 800`),
     db.execute<{ id: string; seen: number; dwell: number; opened: boolean; hidden: boolean }>(sql`
       select item_id as id, seen, dwell_ms as dwell, opened_at is not null as opened, hidden from ${feedItemState}
       where user_id = ${userId} and updated_at > now() - interval '120 days'
@@ -159,7 +166,7 @@ export async function learned(userId: string, opts: { /** The member's own list 
   }
   const profile = toProfile(rows.map((r) => ({ key: r.key, score: Number(r.score) })));
   // Learning is paused: what was learned rests untouched, and only "never show me" still counts.
-  if (opts.usePaused !== true && !(await learnsFrom(userId))) return { profile: { ...profile, topics: {}, authors: {}, kinds: {} }, state };
+  if (opts.usePaused !== true && !(await learnsFrom(userId))) return { profile: { ...profile, topics: {}, authors: {}, kinds: {}, words: {} }, state };
   return { profile, state };
 }
 
@@ -217,16 +224,21 @@ export async function groupContext(userId: string | null) {
 }
 
 /**
- * Where a member's feed starts before it has learned much: their exam level and chosen subjects
- * from their profile, as topics ("lvl:hsc", "sub:physics"). Small, so reading soon outweighs it.
+ * What a member's profile says (lib/feed/about.ts): class, subjects, goal, chosen sections, and their
+ * own words about themselves. Where the feed starts, and a steady small pull after that.
  */
-export async function seedTopics(userId: string): Promise<Record<string, number>> {
-  const [p] = await db.select({ level: profiles.levelSlug, subjects: profiles.subjectSlugs }).from(profiles).where(eq(profiles.userId, userId)).limit(1);
-  const out: Record<string, number> = {};
-  const cat = levelCategory(p?.level);
-  if (cat) out[`lvl:${cat}`] = 3;
-  for (const s of p?.subjects ?? []) out[`sub:${s.replace(/\d+$/, "")}`] = 2.5;
-  return out;
+export async function seedTopics(userId: string): Promise<{ topics: Record<string, number>; words: Record<string, number> }> {
+  const [[p], jobs, vocab] = await Promise.all([
+    db
+      .select({ level: profiles.levelSlug, group: profiles.groupSlug, goal: profiles.goal, accountType: profiles.accountType, subjects: profiles.subjectSlugs, interests: profiles.interests, bio: profiles.bio, institution: profiles.institution })
+      .from(profiles)
+      .where(eq(profiles.userId, userId))
+      .limit(1),
+    db.select({ title: profileExperiences.title, org: profileExperiences.org, description: profileExperiences.description }).from(profileExperiences).where(eq(profileExperiences.userId, userId)).limit(10),
+    topicVocab(),
+  ]);
+  const text = [p?.bio, p?.institution, ...jobs.flatMap((j) => [j.title, j.org, j.description])].filter(Boolean).join(". ").slice(0, 3000);
+  return aboutTopics({ ...p, text }, vocab);
 }
 
 /** Any list of groups in this member's own order (rankGroups). */
@@ -266,48 +278,8 @@ export async function peopleByIds(ids: string[]) {
   return db.select({ id: users.id, name: users.name, image: users.image }).from(users).where(inArray(users.id, ids.slice(0, 200)));
 }
 
-/** How long a cleared memory can be brought back. */
-export const MEMORY_TRASH_DAYS = 30;
-
-/**
- * Start over: everything the feed learned about this member goes to a bin for 30 days. Clearing
- * again while there is nothing new keeps the bin as it is, so a double press can't lose it.
- */
-export async function clearMemory(userId: string): Promise<void> {
-  await db.transaction(async (tx) => {
-    const [interests, items] = await Promise.all([
-      tx.select().from(feedInterests).where(eq(feedInterests.userId, userId)),
-      tx.select().from(feedItemState).where(eq(feedItemState.userId, userId)).orderBy(desc(feedItemState.updatedAt)).limit(3000),
-    ]);
-    if (!interests.length && !items.length) return;
-    const data = {
-      interests: interests.map((r) => ({ key: r.key, score: r.score, at: r.updatedAt.toISOString() })),
-      items: items.map((r) => ({ id: r.itemId, seen: r.seen, dwell: r.dwellMs, opened: r.openedAt?.toISOString() ?? null, hidden: r.hidden, at: r.updatedAt.toISOString() })),
-    };
-    await tx.insert(feedMemoryTrash).values({ userId, data }).onConflictDoUpdate({ target: feedMemoryTrash.userId, set: { data, clearedAt: new Date() } });
-    await tx.delete(feedInterests).where(eq(feedInterests.userId, userId));
-    await tx.delete(feedItemState).where(eq(feedItemState.userId, userId));
-  });
-}
-
-/** When this member last cleared their memory, while it can still be brought back. */
-export async function clearedAt(userId: string): Promise<Date | null> {
-  const [r] = await db.select({ at: feedMemoryTrash.clearedAt }).from(feedMemoryTrash).where(and(eq(feedMemoryTrash.userId, userId), sql`${feedMemoryTrash.clearedAt} > now() - ${`${MEMORY_TRASH_DAYS} days`}::interval`));
-  return r?.at ?? null;
-}
-
-/** Takes the clearing back. What was learned since stays: for the same topic or post the newer one wins. */
-export async function restoreMemory(userId: string): Promise<boolean> {
-  return db.transaction(async (tx) => {
-    const [r] = await tx.delete(feedMemoryTrash).where(eq(feedMemoryTrash.userId, userId)).returning();
-    if (!r) return false;
-    for (let i = 0; i < r.data.interests.length; i += 500)
-      await tx.insert(feedInterests).values(r.data.interests.slice(i, i + 500).map((x) => ({ userId, key: x.key, score: x.score, updatedAt: new Date(x.at) }))).onConflictDoNothing();
-    for (let i = 0; i < r.data.items.length; i += 500)
-      await tx.insert(feedItemState).values(r.data.items.slice(i, i + 500).map((x) => ({ userId, itemId: x.id, seen: x.seen, dwellMs: x.dwell, openedAt: x.opened ? new Date(x.opened) : null, hidden: x.hidden, updatedAt: new Date(x.at) }))).onConflictDoNothing();
-    return true;
-  });
-}
+/** How long a cleared memory was kept (the "start over" button is gone; the feed only pauses). */
+const MEMORY_TRASH_DAYS = 30;
 
 /** Cron: cleared memories past their 30 days are gone for good. */
 export async function purgeClearedMemory(): Promise<number> {
