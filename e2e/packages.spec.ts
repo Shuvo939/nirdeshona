@@ -69,5 +69,5 @@ test("price, package, request, approval, open course", async ({ browser, baseURL
   await reader.goto(`/bn/courses/${SLUG}`);
   await expect(reader.getByText("কোর্সটি কিনলে সব লেসন", { exact: false })).toHaveCount(0);
   await reader.goto("/bn/account?tab=usage");
-  await expect(reader.locator("[data-my-courses]")).toContainText("E2E sold course");
+  await expect(reader.locator("#main [data-my-courses]")).toContainText("E2E sold course");
 });
