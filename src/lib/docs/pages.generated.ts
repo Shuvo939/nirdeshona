@@ -514,7 +514,7 @@ export const DOC_PAGES: DocMeta[] = [
   "description": "একটি JSON ফাইল দিয়ে পুরো প্রশ্নসেট — অনুচ্ছেদ, MCQ, গ্রামার, সৃজনশীল প্রশ্ন — আর তার অনুশীলনী পরীক্ষা সাইটে তোলা।",
   "order": 5,
   "updated": "2026-12-14",
-  "minutes": 3,
+  "minutes": 4,
   "headings": [
    {
     "depth": 2,
@@ -557,6 +557,11 @@ export const DOC_PAGES: DocMeta[] = [
     "depth": 2,
     "id": "ডিসেম্বর-২০২৬",
     "text": "ডিসেম্বর ২০২৬"
+   },
+   {
+    "depth": 3,
+    "id": "আইসিটির-বোর্ড-প্রশ্নপত্র-এখন-পুরো-২৫টির",
+    "text": "আইসিটির বোর্ড প্রশ্নপত্র এখন পুরো ২৫টির"
    },
    {
     "depth": 3,
@@ -1880,7 +1885,7 @@ export const DOC_PAGES: DocMeta[] = [
   "description": "Put a whole question set — passages, MCQs, grammar, creative questions — and its practice exam into the site from one JSON file.",
   "order": 5,
   "updated": "2026-12-14",
-  "minutes": 15,
+  "minutes": 4,
   "headings": [
    {
     "depth": 2,
@@ -1895,51 +1900,6 @@ export const DOC_PAGES: DocMeta[] = [
    {
     "depth": 2,
     "id": "question-types",
-    "text": "Question types"
-   },
-   {
-    "depth": 2,
-    "id": "import-a-pack-2",
-    "text": "Import a pack"
-   },
-   {
-    "depth": 2,
-    "id": "write-a-pack-2",
-    "text": "Write a pack"
-   },
-   {
-    "depth": 2,
-    "id": "question-types-2",
-    "text": "Question types"
-   },
-   {
-    "depth": 2,
-    "id": "import-a-pack-3",
-    "text": "Import a pack"
-   },
-   {
-    "depth": 2,
-    "id": "write-a-pack-3",
-    "text": "Write a pack"
-   },
-   {
-    "depth": 2,
-    "id": "question-types-3",
-    "text": "Question types"
-   },
-   {
-    "depth": 2,
-    "id": "import-a-pack-4",
-    "text": "Import a pack"
-   },
-   {
-    "depth": 2,
-    "id": "write-a-pack-4",
-    "text": "Write a pack"
-   },
-   {
-    "depth": 2,
-    "id": "question-types-4",
     "text": "Question types"
    },
    {
@@ -1963,6 +1923,11 @@ export const DOC_PAGES: DocMeta[] = [
     "depth": 2,
     "id": "december-2026",
     "text": "December 2026"
+   },
+   {
+    "depth": 3,
+    "id": "ict-board-papers-all-25-questions",
+    "text": "ICT board papers, all 25 questions"
    },
    {
     "depth": 3,

@@ -28,7 +28,7 @@ export function plainTex(tex: string): string {
   // Innermost groups first, so nested ones open up from the inside.
   for (let i = 0; i < 6; i++) {
     const next = s
-      .replace(/\\(?:text|mathrm|mathbf|mathit|operatorname)\{([^{}]*)\}/g, "$1")
+      .replace(/\\(?:text|textbf|textit|mathrm|mathbf|mathit|operatorname)\{([^{}]*)\}/g, "$1")
       .replace(/\\overline\{([^{}]*)\}/g, (_, x: string) => (x.length > 1 ? `(${x})'` : `${x}'`))
       .replace(/\\frac\{([^{}]*)\}\{([^{}]*)\}/g, (_, a: string, b: string) => `${wrap(a)}/${wrap(b)}`)
       .replace(/\\sqrt\{([^{}]*)\}/g, (_, x: string) => (x.length > 1 ? `√(${x})` : `√${x}`))

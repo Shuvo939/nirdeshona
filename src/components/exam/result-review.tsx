@@ -11,7 +11,7 @@ import type { Dict } from "@/lib/i18n/dict";
 import { cn } from "@/lib/utils";
 import { openLogin } from "@/components/auth/login-dialog";
 import { openReport } from "@/components/report/report-dialog";
-import { InlineText, MathText } from "@/components/content/math";
+import { InlineText } from "@/components/content/math";
 import type { AnswerResponse } from "@/lib/db/schema";
 import { optionLetter, qLang } from "@/lib/exam/labels";
 
@@ -174,7 +174,7 @@ export function ResultReview({ items, locale, t, loginHref }: { items: ReviewIte
                         >
                           {optionLetter(i, q.lang, locale)}
                         </span>
-                        <span className="flex-1"><MathText text={o.text} /></span>
+                        <span className="flex-1"><InlineText text={o.text} /></span>
                         {o.isCorrect && <CheckCircle2 className="size-4 shrink-0 text-success" aria-label={t.correct} />}
                         {o.picked && !o.isCorrect && <XCircle className="size-4 shrink-0 text-danger" aria-label={t.wrong} />}
                       </span>

@@ -4,7 +4,7 @@ import { ArrowRight, BadgeCheck, Check, CheckCircle2, Clock, LogOut, RotateCcw, 
 import { useCallback, useEffect, useRef, useState } from "react";
 import ReactMarkdown from "react-markdown";
 
-import { MathText } from "@/components/content/math";
+import { InlineText } from "@/components/content/math";
 import { MATH_PARTS, MD_MATH } from "@/components/content/md-math";
 import type { AnswerResponse } from "@/lib/db/schema";
 import { formatDuration, humanDuration } from "@/lib/exam/format";
@@ -277,7 +277,7 @@ export function PracticeRunner({
                     <span className={cn("grid size-8 shrink-0 place-items-center rounded-xl border text-sm font-bold", on ? "border-primary bg-primary text-primary-foreground" : "border-border text-muted-foreground")} aria-hidden>
                       {optionLetter(k, cur.language, bn ? "bn" : "en")}
                     </span>
-                    <span className="min-w-0 flex-1"><MathText text={text} /></span>
+                    <span className="min-w-0 flex-1"><InlineText text={text} /></span>
                     {c && isRight && <CheckCircle2 className="size-5 shrink-0 text-success" />}
                     {c && on && !isRight && <XCircle className="size-5 shrink-0 text-danger" />}
                   </label>
@@ -307,7 +307,7 @@ export function PracticeRunner({
               {c.correct ? <CheckCircle2 className="size-5" /> : <XCircle className="size-5" />}
               {c.correct ? L.correct : c.score > 0 ? L.partly : L.wrong}
             </p>
-            {!c.correct && c.expected && <p className="mt-1.5 text-sm"><MathText text={L.answerWas.replace("{a}", () => c.expected!)} /></p>}
+            {!c.correct && c.expected && <p className="mt-1.5 text-sm"><InlineText text={L.answerWas.replace("{a}", () => c.expected!)} /></p>}
             {c.explanation && (
               <div className="mt-3 border-t border-foreground/10 pt-3">
                 <p className="mb-1 text-xs font-semibold uppercase tracking-wide text-muted-foreground">{L.explanation}</p>

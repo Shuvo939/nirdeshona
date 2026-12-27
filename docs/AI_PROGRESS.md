@@ -12,7 +12,7 @@ continues from the first step that is not done.
 | 4 | New plans and prices (4a, done), then AI credits (4b, done), waiting written answers (4c, done), packs and purchase requests (4d, done) | done |
 | 5 | Disha: feedback, reports, knowledge (5a, done); test, behaviour, settings, insights (5b) | half done |
 | 4e | Selling by audience: Pro, courses bought once, packages, packs (new request, 27 Dec) | to do, after 5a |
-| 4f | Full 25 questions in every ICT board paper (new request, 27 Dec) | to do, right after 5a |
+| 4f | Full 25 questions in every ICT board paper (new request, 27 Dec) | done |
 | 6 | "More practice": the hub and nine tools, one PR each | to do |
 | 7 | One table of which AI does what; Disha's help and comment translation on Workers AI (W1–W3) | to do |
 | 8 | Cost per call, tokens, alerts, the AI cost page | to do |

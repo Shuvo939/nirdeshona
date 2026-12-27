@@ -39,7 +39,8 @@ const common = {
   board: BoardRefs.optional(),
 };
 
-const Mcq = z.object({ type: z.literal("mcq"), q: text(5000), options: z.array(text(1000)).min(2).max(8), answer: z.number().int().min(0), ...common });
+/** One choice. A list of answers: any of them gets the mark (a flawed question in a real paper gives it for every option). */
+const Mcq = z.object({ type: z.literal("mcq"), q: text(5000), options: z.array(text(1000)).min(2).max(8), answer: z.union([z.number().int().min(0), z.array(z.number().int().min(0)).min(2)]), ...common });
 const McqMulti = z.object({ type: z.literal("mcq_multi"), q: text(5000), options: z.array(text(1000)).min(2).max(8), answer: z.array(z.number().int().min(0)).min(1), ...common });
 const TrueFalse = z.object({ type: z.literal("tf"), q: text(5000), answer: z.boolean(), ...common });
 const Fill = z.object({ type: z.literal("fill"), q: text(5000), answer: accepted, ...common });
@@ -179,9 +180,11 @@ function leafRow(q: PackLeaf, defaultMarks: number): Row {
     parts: [] as Row[],
   };
   switch (q.type) {
-    case "mcq":
-      if (q.answer >= q.options.length) throw new Error(`answer ${q.answer} is outside the options: ${q.q.slice(0, 60)}`);
-      return { ...base, type: "mcq_single", evaluation: "rule", options: q.options.map((t, i) => ({ text: t, isCorrect: i === q.answer, matchKey: null })) };
+    case "mcq": {
+      const right = [q.answer].flat();
+      if (right.some((a) => a >= q.options.length)) throw new Error(`answer ${right.join(", ")} is outside the options: ${q.q.slice(0, 60)}`);
+      return { ...base, type: "mcq_single", evaluation: "rule", options: q.options.map((t, i) => ({ text: t, isCorrect: right.includes(i), matchKey: null })) };
+    }
     case "mcq_multi":
       if (q.answer.some((a) => a >= q.options.length)) throw new Error(`an answer is outside the options: ${q.q.slice(0, 60)}`);
       return { ...base, type: "mcq_multi", evaluation: "rule", options: q.options.map((t, i) => ({ text: t, isCorrect: q.answer.includes(i), matchKey: null })) };

@@ -16,6 +16,8 @@ export function build() {
   for (const f of readdirSync(PACKS).filter((x) => /^board-.*\.json$/.test(x)).sort()) {
     const p = JSON.parse(readFileSync(`${PACKS}/${f}`, "utf8"));
     for (const q of p.questions) {
+      // A flawed question of the real paper (every option gets the mark) stays in its paper only: it teaches nothing in a lesson.
+      if (Array.isArray(q.answer)) continue;
       const c = "১২৩৪৫৬".indexOf(/অধ্যায় ([১-৬])/.exec(q.path.join(" "))[1]) + 1;
       const from = [...new Set((q.board ?? [p.board]).map(paper))];
       (byChapter[c] ??= []).push({ q: q.q.trim(), options: q.options, a: q.answer, why: q.explain, from });

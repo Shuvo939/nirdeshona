@@ -7,6 +7,9 @@ updated: 2026-12-27
 
 ## December 2026
 
+### ICT board papers, all 25 questions
+The 14 questions that were missing from Dhaka, Jashore and Barishal 2019, All Boards 2018 and Alim 2018 are in, with explanations. Two questions of the real papers had no right option: any answer gets the mark there. HTML tags and code in options now show properly too.
+
 ### Tell us when Disha is wrong
 Every answer from Disha now has "Helpful", "Not helpful" and "Report" under it. We correct what you report: you get a notification when it is fixed, and your credits back if the answer took any. You see what is sent before you send it. [More](/docs/learners/results-revision)
 
