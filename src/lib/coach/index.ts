@@ -10,6 +10,7 @@ import { textHash } from "@/lib/notes/summary-rules";
 import { entitlement } from "@/lib/plans";
 import { askable } from "@/lib/study";
 
+import { COACH_CONTRACT } from "./contract";
 import { buildStats, coachPrompt, digest, MIN_ANSWERS, parsePlan, statsKey, WINDOW_DAYS, type CoachExtras, type CoachLang, type CoachPlan, type CoachStats, type TopicRow } from "./rules";
 
 /*
@@ -111,7 +112,7 @@ export async function savedAdvice(userId: string, stats: CoachStats, lang: Coach
 
 export type AdviceResult =
   | { ok: true; plan: CoachPlan; createdAt: string; cached: boolean; remaining: number | null }
-  | { ok: false; error: "few" | "exam" | "quota" | "busy" | "unavailable" };
+  | { ok: false; error: "few" | "exam" | "quota" | "busy" | "unavailable" | "rejected" };
 
 export async function coachAdvice(userId: string, lang: CoachLang): Promise<AdviceResult> {
   const stats = await coachStats(userId, lang);
@@ -126,7 +127,9 @@ export async function coachAdvice(userId: string, lang: CoachLang): Promise<Advi
   const r = await runForUser({
     userId,
     feature: "ai.coach",
-    request: () => ({ system: coachPrompt(lang), user: `RESULTS:\n${digest(stats)}`, maxOutputTokens: 1200, temperature: 0.4, feature: "coach" }),
+    contract: COACH_CONTRACT,
+    context: () => ({ lang, stats }),
+    request: () => ({ system: coachPrompt(lang), user: `RESULTS:\n${digest(stats)}` }),
     parse: parsePlan,
     save: async (plan) => {
       await db

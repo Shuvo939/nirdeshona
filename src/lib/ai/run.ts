@@ -2,28 +2,38 @@ import "server-only";
 
 import { inLiveExam } from "@/lib/exam/in-live";
 import { releaseUse, reserveUse, type Feature } from "@/lib/plans";
+import { setting } from "@/lib/settings";
 
-import { AiBudgetError, completeJson, completeJsonWithFile, configuredProviders, fileReaderConfigured, type AiRequest } from "./index";
+import { problemsOf, repairNote, type Contract, type Problem } from "./contract";
+import { AiBudgetError, completeJson, completeJsonWithFile, configuredProviders, fileReaderConfigured, type AiRequest, type AiResponse } from "./index";
 import { whoPays } from "./payer";
 
 /*
  * The one way a learner's AI tool runs (PDF assistant, tutors, summary, writing, quiz, coach).
  * One use is taken from the plan before the call, so requests sent at the same moment can't go past
- * the limit, and given back when no usable answer came. Tools keep only their prompt and parser.
+ * the limit, and given back when no usable answer came. Tools keep their prompt and parser, and a
+ * contract (lib/ai/contract.ts) with the settings and the checks. While the checks are switched on
+ * (Admin → Settings → "Check AI answers"), a reply that fails them is sent back once with the
+ * reasons, and a second failure is "rejected": not shown, not counted.
  * A tool with a saved result returns it before calling this. Platform work (exam grading, Disha,
  * translation, question making, autopilot) never comes here: it calls lib/ai directly.
  */
 
-export type RunError = "exam" | "quota" | "busy" | "photo" | "unavailable" | "invalid";
+export type RunError = "exam" | "quota" | "busy" | "photo" | "unavailable" | "invalid" | "rejected";
 export type RunResult<T> = { ok: true; value: T; remaining: number | null; source: "platform"; model: string } | { ok: false; error: RunError };
 
-export async function runForUser<T>(job: {
+type Prompt = Pick<AiRequest, "system" | "user">;
+
+export async function runForUser<T, C>(job: {
   userId: string;
   /** The plan feature that is counted. */
   feature: Feature;
   photo?: ArrayBuffer;
   /** Built only when the call will really be made (retrieval and the like happen here). */
-  request: () => AiRequest | Promise<AiRequest>;
+  request: () => Prompt | Promise<Prompt>;
+  contract: Contract<T, C>;
+  /** What the checks compare the answer with; read after `request`. */
+  context: () => C;
   /** null = the answer can't be used ("invalid"): not counted. */
   parse: (text: string) => T | null;
   /** Keep the result; if this throws, the use is given back. */
@@ -40,16 +50,48 @@ export async function runForUser<T>(job: {
 
   let done = false;
   try {
-    const req = await job.request();
-    let r;
+    const { contract } = job;
+    const prompt = await job.request();
+    const ctx = job.context();
+    const checked = (await setting("ai.checks")) > 0;
+    const req: AiRequest = { ...prompt, temperature: contract.temperature, maxOutputTokens: contract.maxOutputTokens(ctx), feature: contract.budget, ...(checked ? { schema: contract.schema } : {}) };
+    const ask = (r: AiRequest) => (job.photo ? completeJsonWithFile(r, { data: job.photo, mime: "image/jpeg" }) : completeJson(r));
+    let r: AiResponse;
+    let value: T | null;
     try {
-      r = job.photo ? await completeJsonWithFile(req, { data: job.photo, mime: "image/jpeg" }) : await completeJson(req);
+      r = await ask(req);
+      value = job.parse(r.text);
+      if (checked) {
+        const read = (text: string, parsed: T | null) => {
+          const v = parsed !== null && contract.tidy ? contract.tidy(parsed, ctx) : parsed;
+          return { value: v, problems: problemsOf(contract, v, ctx, text) };
+        };
+        const usable = (p: Problem[]) => p.every((x) => x.minor);
+        const first = read(r.text, value);
+        value = first.value;
+        if (first.problems.length) {
+          report(contract.id, r.model, first.problems, 1);
+          if (first.problems.some((p) => p.stop)) return { ok: false, error: "invalid" };
+          const kept = usable(first.problems);
+          let again: AiResponse | null = null;
+          try {
+            again = await ask({ ...req, user: req.user + repairNote(r.text, first.problems) });
+          } catch (err) {
+            if (!kept) throw err;
+          }
+          const second = again && read(again.text, job.parse(again.text));
+          if (second?.problems.length) report(contract.id, again!.model, second.problems, 2);
+          if (again && second && usable(second.problems)) {
+            r = again;
+            value = second.value;
+          } else if (!kept) return { ok: false, error: "rejected" };
+        }
+      }
     } catch (err) {
       if (err instanceof AiBudgetError) return { ok: false, error: "busy" };
       console.warn(`[${job.feature}]`, err instanceof Error ? err.message : err);
       return { ok: false, error: "unavailable" };
     }
-    const value = job.parse(r.text);
     if (value === null) return { ok: false, error: "invalid" };
     await job.save?.(value);
     done = true;
@@ -57,4 +99,9 @@ export async function runForUser<T>(job: {
   } finally {
     if (!done) await releaseUse(use).catch((err) => console.error(`[${job.feature}] release`, err instanceof Error ? err.message : err));
   }
+}
+
+/** Which checks failed, never what the answer said. */
+function report(id: string, model: string, problems: Problem[], attempt: number) {
+  console.warn(`[ai check] ${id} ${model} try ${attempt}: ${problems.map((p) => p.code).join(", ")}`);
 }

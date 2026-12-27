@@ -8,6 +8,7 @@ import { db } from "@/lib/db";
 import { courses, noteSummaries } from "@/lib/db/schema";
 import { entitlement } from "@/lib/plans";
 
+import { SUMMARY_CONTRACT } from "./contract";
 import { MIN_WORDS, notesText, noteWords, parseSummary, summaryPrompt, textHash, type Summary, type SummaryLang } from "./summary-rules";
 
 /*
@@ -19,7 +20,7 @@ import { MIN_WORDS, notesText, noteWords, parseSummary, summaryPrompt, textHash,
 
 export type SummaryResult =
   | ({ ok: true; cached: boolean; remaining: number | null; createdAt: string } & Summary)
-  | { ok: false; error: "empty" | "too_short" | "exam" | "quota" | "busy" | "unavailable" };
+  | { ok: false; error: "empty" | "too_short" | "exam" | "quota" | "busy" | "unavailable" | "rejected" };
 
 export async function summaryAllowance(userId: string) {
   const e = await entitlement(userId, "ai.summary");
@@ -52,12 +53,16 @@ export async function summarizeCourse(input: { userId: string; courseId: string;
   }
 
   const now = new Date();
+  let title = "";
   const r = await runForUser({
     userId: input.userId,
     feature: "ai.summary",
+    contract: SUMMARY_CONTRACT,
+    context: () => ({ lang: input.lang, course: title, notes: text }),
     request: async () => {
       const [course] = await db.select({ title: courses.title }).from(courses).where(eq(courses.id, input.courseId)).limit(1);
-      return { system: summaryPrompt(input.lang, course?.title ?? ""), user: text, maxOutputTokens: 1400, temperature: 0.3, feature: "summary" };
+      title = course?.title ?? "";
+      return { system: summaryPrompt(input.lang, title), user: text };
     },
     parse: parseSummary,
     save: async (parsed) => {

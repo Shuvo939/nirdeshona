@@ -4,6 +4,7 @@ import { runForUser } from "@/lib/ai/run";
 import { stripPersonal } from "@/lib/help/agent-core";
 import { entitlement } from "@/lib/plans";
 
+import { PDF_CONTRACT } from "./contract";
 import { parseReply, systemPrompt, userPrompt, type Chunk, type PdfLang, type PdfTurn } from "./rules";
 
 /*
@@ -14,7 +15,7 @@ import { parseReply, systemPrompt, userPrompt, type Chunk, type PdfLang, type Pd
  * details are removed before the AI call.
  */
 
-export type PdfResult = { ok: true; answer: string; pages: number[]; remaining: number | null } | { ok: false; error: "exam" | "quota" | "busy" | "unavailable" };
+export type PdfResult = { ok: true; answer: string; pages: number[]; remaining: number | null } | { ok: false; error: "exam" | "quota" | "busy" | "unavailable" | "rejected" };
 
 export async function pdfAllowance(userId: string) {
   const e = await entitlement(userId, "ai.pdf");
@@ -24,15 +25,15 @@ export async function pdfAllowance(userId: string) {
 export async function askPdf(userId: string, input: { question: string; fileName: string; chunks: Chunk[]; history: PdfTurn[]; lang: PdfLang }): Promise<PdfResult> {
   const chunks = input.chunks.map((c) => ({ page: c.page, text: stripPersonal(c.text) }));
   const history = input.history.map((h) => ({ role: h.role, text: stripPersonal(h.text) }));
+  const question = stripPersonal(input.question);
   const r = await runForUser({
     userId,
     feature: "ai.pdf",
+    contract: PDF_CONTRACT,
+    context: () => ({ lang: input.lang, question, chunks }),
     request: () => ({
       system: systemPrompt(input.lang, stripPersonal(input.fileName), chunks),
-      user: userPrompt(stripPersonal(input.question), history),
-      maxOutputTokens: 1000,
-      temperature: 0.3,
-      feature: "pdf",
+      user: userPrompt(question, history),
     }),
     parse: (text) => parseReply(text, chunks.map((c) => c.page)),
   });

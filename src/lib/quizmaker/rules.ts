@@ -13,6 +13,8 @@ export type QuizQuestion = { stem: string; options: string[]; correct: number; e
 export const TEXT_MIN_WORDS = 40;
 export const TEXT_MAX = 8000;
 export const COUNTS = [5, 10] as const;
+/** Fewer usable questions than this is no quiz. */
+export const MIN_GOOD = 3;
 
 export const words = (s: string) => s.trim().split(/\s+/).filter(Boolean).length;
 

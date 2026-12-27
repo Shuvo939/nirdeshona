@@ -22,7 +22,7 @@ import { placeOf, type Place } from "./place";
  * The AI teacher needs a sign-in and counts against the daily `ai.tutor` allowance; outside the
  * course, when that has run out, the short study companion still answers.
  */
-export type DishaError = "quota" | "exam" | "busy" | "photo" | "unavailable" | "slow" | "pro";
+export type DishaError = "quota" | "exam" | "busy" | "photo" | "unavailable" | "rejected" | "slow" | "pro";
 export type DishaReply = Omit<AgentReply, "source"> & { source: AgentReply["source"]; sources?: TutorSource[]; remaining?: number | null; error?: DishaError };
 export type DishaInput = { message: string; history: AgentTurn[]; uiLocale: Lang; viewer: Viewer; path?: string; lesson?: string; mode?: TutorMode; code?: string; codeLang?: string; output?: string; photo?: ArrayBuffer };
 

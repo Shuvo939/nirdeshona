@@ -233,8 +233,8 @@ Still open: **web push** (needs VAPID keys and a service worker — a later PR) 
 - Premium: AI tutor, PDF assistant, notes summaries (over the lesson notes), question generator, written-answer checking, performance coach, AI study plan; quotas and credit packs.
 - Safety: prompt-injection defences, no answer keys or other users' data, automated tests.
 - In progress (Dec 2026): learners' own AI after the quota, and the same marks from every model. Done: criteria required,
-  unmarked answers never zero, one runner for the seven tools (`lib/ai/run.ts`). Next: answer contracts and validators,
-  `grade-v2` checks, model tests, connections, `ai.grading` quota. New parts sit behind the flags `own_ai`, `grading_v2`, `grading_quota`.
+  unmarked answers never zero, one runner for the seven tools (`lib/ai/run.ts`), answer contracts and checks (setting `ai.checks`, off).
+  Next: `grade-v2` checks, model tests, connections, `ai.grading` quota. New parts sit behind the flags `own_ai`, `grading_v2`, `grading_quota`.
 - Later: decide whether to make the GitHub repository private (it is public now; no keys, real answers or personal data in it).
 
 ### Step 19 — Payments & premium launch

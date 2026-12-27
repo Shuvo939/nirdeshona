@@ -35,6 +35,7 @@ const LIMITS = {
   "starter.perChapter": { group: "Starter bank", label: "Target questions per chapter", help: "Active + waiting review + still being made count towards it.", min: 0, max: 1000, def: 40 },
   "starter.reviewCap": { group: "Starter bank", label: "Questions waiting review before new batches stop", help: "Growth follows review capacity: nothing more is queued while this many wait.", min: 0, max: 20_000, def: 300 },
   "starter.batch": { group: "Starter bank", label: "Questions per starter job", help: "", min: 5, max: 100, def: 20 },
+  "ai.checks": { group: "AI answers", label: "Check AI answers before showing them", help: "1 = PDF assistant, tutors, summary, quiz, coach and written-answer replies are checked by code (pages, sources, language, made-up numbers); one that fails is asked for once more, and never shown if it fails again. Adds up to one AI call. 0 = off.", min: 0, max: 1, def: 0 },
   "media.alertMb": { group: "Storage", label: "Warn when stored files pass", help: "Shown on the media page and the admin home. R2 includes 10 GB free; 0 = never warn.", min: 0, max: 1_000_000, def: 8000, unit: "MB" },
 } satisfies Record<string, Def>;
 

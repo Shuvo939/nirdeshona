@@ -4,7 +4,8 @@ import { runForUser } from "@/lib/ai/run";
 import { stripPersonal } from "@/lib/help/agent-core";
 import { entitlement } from "@/lib/plans";
 
-import { parseQuiz, systemPrompt, TEXT_MIN_WORDS, userPrompt, words, type QuizLang, type QuizQuestion } from "./rules";
+import { QUIZ_CONTRACT } from "./contract";
+import { MIN_GOOD, parseQuiz, systemPrompt, TEXT_MIN_WORDS, userPrompt, words, type QuizLang, type QuizQuestion } from "./rules";
 
 /*
  * Quiz maker (Step 18): a practice MCQ quiz from the person's own study text. Signed-in only, a
@@ -15,9 +16,7 @@ import { parseQuiz, systemPrompt, TEXT_MIN_WORDS, userPrompt, words, type QuizLa
  * questions is not counted.
  */
 
-export const MIN_GOOD = 3;
-
-export type QuizResult = { ok: true; questions: QuizQuestion[]; remaining: number | null } | { ok: false; error: "too_short" | "exam" | "quota" | "busy" | "empty" | "unavailable" };
+export type QuizResult = { ok: true; questions: QuizQuestion[]; remaining: number | null } | { ok: false; error: "too_short" | "exam" | "quota" | "busy" | "empty" | "unavailable" | "rejected" };
 
 export async function quizAllowance(userId: string) {
   const e = await entitlement(userId, "ai.quizmaker");
@@ -29,7 +28,9 @@ export async function makeQuiz(userId: string, input: { text: string; count: num
   const r = await runForUser({
     userId,
     feature: "ai.quizmaker",
-    request: () => ({ system: systemPrompt(input.lang, input.count), user: userPrompt(stripPersonal(input.text)), maxOutputTokens: input.count > 5 ? 3500 : 2000, temperature: 0.4, feature: "quizmaker" }),
+    contract: QUIZ_CONTRACT,
+    context: () => ({ lang: input.lang, count: input.count }),
+    request: () => ({ system: systemPrompt(input.lang, input.count), user: userPrompt(stripPersonal(input.text)) }),
     parse: (text) => {
       const questions = parseQuiz(text, input.lang, input.count);
       return questions.length < Math.min(MIN_GOOD, input.count) ? null : questions;
