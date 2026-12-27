@@ -27,6 +27,7 @@ import { Overlay } from "@/components/ui/sheet";
 import { optionLetter, qLang, tfText } from "@/lib/exam/labels";
 import { gapCount } from "@/lib/exam/blanks";
 import { GapArea, hasGapArea, OrderList } from "./gaps";
+import { useMarkExamRunning } from "./running";
 import { cn } from "@/lib/utils";
 
 type Q = {
@@ -82,6 +83,7 @@ const guestHeader = (guest?: boolean): Record<string, string> => (guest ? { "x-e
  * - Question palette, one-at-a-time or all-at-once view, keyboard shortcuts, full screen.
  */
 export function ExamRunner(p: Props) {
+  useMarkExamRunning();
   const { t, locale } = p;
   const bn = locale === "bn";
   const deadline = new Date(p.expiresAt).getTime();

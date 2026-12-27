@@ -4,6 +4,7 @@ import { HEADER_BTN, HEADER_ICON } from "@/components/layout/header-btn";
 import { MessageCircle } from "@/components/icons";
 import { usePathname } from "next/navigation";
 
+import { useExamRunning } from "@/components/exam/running";
 import { useAccount } from "@/components/account/account-provider";
 import { useLive } from "@/components/live/live-provider";
 import { TabIcon } from "@/components/layout/tab-icon";
@@ -29,6 +30,7 @@ function Badge({ n, locale, className }: { n: number; locale: Locale; className?
 export function MessagesButton({ locale, label }: { locale: Locale; label: string }) {
   const { dm } = useLive();
   const chat = useChat();
+  const inExam = useExamRunning();
   const active = usePathname()?.startsWith(`/${locale}/messages`) || chat?.listOpen;
   const cls = cn(
     HEADER_BTN,
@@ -41,6 +43,7 @@ export function MessagesButton({ locale, label }: { locale: Locale; label: strin
     </>
   );
   const aria = dm ? `${label} (${dm})` : label;
+  if (inExam) return null; // the chat is closed while an exam is being answered
   if (chat && !chat.onPage)
     return (
       <button type="button" onClick={chat.toggleList} aria-label={aria} aria-expanded={chat.listOpen} aria-haspopup="dialog" data-tour="messages" className={cls}>
