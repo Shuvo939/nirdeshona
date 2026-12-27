@@ -41,7 +41,7 @@ export function PdfItems({ items, quiz, lang, onPage }: { items: PdfItem[]; quiz
           {quiz ? (
             <details className="group">
               <summary className="cursor-pointer list-none font-semibold leading-relaxed [&::-webkit-details-marker]:hidden">
-                {i.front}
+                <PdfMarkdown text={i.front} />
                 <span className="mt-1 block text-xs font-semibold text-muted-foreground underline underline-offset-4 group-open:hidden">{toolText(lang).cards.show}</span>
               </summary>
               <div className="mt-2 text-[0.95rem] leading-relaxed">
@@ -51,7 +51,9 @@ export function PdfItems({ items, quiz, lang, onPage }: { items: PdfItem[]; quiz
             </details>
           ) : (
             <>
-              <p className="font-semibold">{i.front}</p>
+              <div className="font-semibold">
+                <PdfMarkdown text={i.front} />
+              </div>
               <div className="mt-1 text-[0.95rem] leading-relaxed">
                 <PdfMarkdown text={i.back} />
               </div>
@@ -83,7 +85,9 @@ export function PdfPrint({ title, text, items }: { title: string; text: string; 
       <PdfMarkdown text={text} />
       {items.map((i) => (
         <div key={i.front} style={{ marginTop: "8pt", breakInside: "avoid" }}>
-          <p style={{ fontWeight: 700 }}>{i.front}</p>
+          <div style={{ fontWeight: 700 }}>
+            <PdfMarkdown text={i.front} />
+          </div>
           <PdfMarkdown text={i.back} />
         </div>
       ))}

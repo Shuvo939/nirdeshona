@@ -28,7 +28,7 @@ export function saysMissing(answer: string): boolean {
 export type PdfCtx = { lang: PdfLang; question: string; chunks: Chunk[] };
 
 export const PDF_CONTRACT: Contract<{ answer: string; pages: number[] }, PdfCtx> = {
-  id: "pdf.v1",
+  id: "pdf.v2",
   budget: "pdf",
   temperature: 0.3,
   maxOutputTokens: () => 1000,

@@ -6,7 +6,7 @@ import type { Chunk, PdfLang } from "./rules";
 export type JobCtx = { job: PdfJob; lang: PdfLang; chunks: Chunk[] };
 
 export const PDF_JOB_CONTRACT: Contract<JobValue, JobCtx> = {
-  id: "pdfjob.v1",
+  id: "pdfjob.v2",
   budget: "pdf",
   temperature: 0.2,
   maxOutputTokens: (ctx) => (isPageJob(ctx.job) ? 3500 : 2000),
