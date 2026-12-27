@@ -76,7 +76,12 @@ describe.runIf(process.env.ITEST)("results before their publish time (local Post
       // name, and their own pictures go (not the ones they put in a post).
       await db.insert(s.gradingReviews).values({ answerId: answers[0].id, reviewerId: teacher, oldScore: 0, newScore: 1 });
       await db.insert(s.media).values(["avatars", "covers", "blog"].map((f) => ({ bucket: "public", key: `${f}/${id}.webp`, mime: "image/webp", size: 1, uploadedBy: teacher })));
+      const [inst] = await db.insert(s.institutions).values({ slug: id, name: "School", studentCode: `${id}s`, teacherCode: `${id}t`, createdBy: teacher }).returning({ id: s.institutions.id });
+      await db.insert(s.institutionMembers).values([{ institutionId: inst.id, userId: teacher, role: "admin" }, { institutionId: inst.id, userId: id, role: "teacher" }]);
       await deleteAccount(teacher, "privacy", null);
+      // The institution passes to its remaining teacher.
+      expect(await db.select({ u: s.institutionMembers.userId, r: s.institutionMembers.role }).from(s.institutionMembers).where(eq(s.institutionMembers.institutionId, inst.id))).toEqual([{ u: id, r: "admin" }]);
+      await db.delete(s.institutions).where(eq(s.institutions.id, inst.id));
       expect((await db.select().from(s.gradingReviews).where(eq(s.gradingReviews.answerId, answers[0].id)))[0].reviewerId).toBeNull();
       expect(deleted.sort()).toEqual([`avatars/${id}.webp`, `covers/${id}.webp`]);
       expect((await db.select({ key: s.media.key }).from(s.media).where(sql`${s.media.key} like ${`%${id}%`}`)).map((m) => m.key)).toEqual([`blog/${id}.webp`]);

@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 
 import { Pencil, RotateCcw } from "@/components/icons";
+import { noLocalFiles } from "@/lib/ict/html-tools";
 import { cn } from "@/lib/utils";
 
 import { FigFrame } from "./frame";
@@ -37,7 +38,7 @@ export function HtmlView({ html, caption, height = 60, wide }: { html: string; c
   const frame = useRef<HTMLIFrameElement>(null);
   const doc = useMemo(
     () =>
-      `<!DOCTYPE html><html><head><meta charset="utf-8"><base target="_blank"><style>html{color-scheme:light;background:#fff}body{font-family:"Times New Roman","Hind Siliguri","Noto Sans Bengali",serif;font-size:17px;overflow-wrap:break-word}img{max-width:100%}</style></head>${/<body/i.test(code) ? code.replace(/^[\s\S]*?(?=<body)/i, "").replace(/<\/html>\s*$/i, "") : `<body>${code}</body>`}</html>`,
+      noLocalFiles(`<!DOCTYPE html><html><head><meta charset="utf-8"><base target="_blank"><style>html{color-scheme:light;background:#fff}body{font-family:"Times New Roman","Hind Siliguri","Noto Sans Bengali",serif;font-size:17px;overflow-wrap:break-word}img{max-width:100%}</style></head>${/<body/i.test(code) ? code.replace(/^[\s\S]*?(?=<body)/i, "").replace(/<\/html>\s*$/i, "") : `<body>${code}</body>`}</html>`),
     [code],
   );
   // The frame has no scripts of its own, so the page outside measures how tall it is.

@@ -58,3 +58,12 @@ export function addToBody(html: string, piece: string): string {
   const k = html.toLowerCase().lastIndexOf("</body>");
   return k < 0 ? `${html.trimEnd()}\n${piece}\n` : `${html.slice(0, k).trimEnd()}\n${piece}\n${html.slice(k)}`;
 }
+
+/**
+ * A sample page names files that don't exist ("photo.jpg"). In a preview frame the browser would ask
+ * this site for them, so they are pointed at nothing: a missing picture still shows its alt text.
+ * Full addresses, data: and the site's own "/…" files are left alone.
+ */
+export function noLocalFiles(html: string): string {
+  return html.replace(/(\s(?:src|poster|background)\s*=\s*)(["'])(?!\/|[a-z][a-z0-9+.-]*:)[^"']*\2/gi, "$1$2data:,$2");
+}
