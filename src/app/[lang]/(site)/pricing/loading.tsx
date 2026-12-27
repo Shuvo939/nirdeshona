@@ -1,5 +1,5 @@
-import { GenericSkeleton } from "@/components/ui/skeleton";
+import { PricingSkeleton } from "@/components/ui/skeleton";
 
 export default function Loading() {
-  return <GenericSkeleton />;
+  return <PricingSkeleton />;
 }

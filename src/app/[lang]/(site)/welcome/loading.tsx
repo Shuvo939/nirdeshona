@@ -1,5 +1,5 @@
-import { GenericSkeleton } from "@/components/ui/skeleton";
+import { ColumnSkeleton } from "@/components/ui/skeleton";
 
 export default function Loading() {
-  return <GenericSkeleton />;
+  return <ColumnSkeleton width="max-w-2xl" tall rows={2} />;
 }

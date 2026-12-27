@@ -1,5 +1,5 @@
-import { TextSkeleton } from "@/components/ui/skeleton";
+import { ColumnSkeleton } from "@/components/ui/skeleton";
 
 export default function Loading() {
-  return <TextSkeleton />;
+  return <ColumnSkeleton />;
 }

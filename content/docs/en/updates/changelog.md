@@ -7,6 +7,9 @@ updated: 2026-12-27
 
 ## December 2026
 
+### Loading placeholders
+The grey placeholders shown while a page loads now have the shape of the page that is coming, on phones and laptops: home, community, blog, courses, exams, tools, the dashboard and every other page.
+
 ### Chat on result pages
 Messages and Disha now open on exam result pages too. The chat is closed only while an exam is running.
 

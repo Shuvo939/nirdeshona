@@ -1,9 +1,5 @@
-import { ReadingSkeleton, SideSkeleton } from "@/components/ui/skeleton";
+import { ArticleSkeleton } from "@/components/ui/skeleton";
 
 export default function Loading() {
-  return (
-    <SideSkeleton>
-      <ReadingSkeleton />
-    </SideSkeleton>
-  );
+  return <ArticleSkeleton />;
 }

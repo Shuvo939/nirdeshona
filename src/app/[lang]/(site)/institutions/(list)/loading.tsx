@@ -1,5 +1,5 @@
-import { GenericSkeleton } from "@/components/ui/skeleton";
+import { FormSkeleton } from "@/components/ui/skeleton";
 
 export default function Loading() {
-  return <GenericSkeleton />;
+  return <FormSkeleton width="max-w-5xl" />;
 }

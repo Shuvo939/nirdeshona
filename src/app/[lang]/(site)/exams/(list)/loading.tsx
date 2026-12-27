@@ -1,5 +1,5 @@
-import { ListSkeleton } from "@/components/ui/skeleton";
+import { ExamsRouteSkeleton } from "@/components/ui/route-skeleton";
 
 export default function Loading() {
-  return <ListSkeleton />;
+  return <ExamsRouteSkeleton />;
 }

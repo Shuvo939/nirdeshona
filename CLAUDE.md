@@ -25,7 +25,8 @@ email via **Resend** (one provider; a second, e.g. AWS SES, can be added later) 
 - Next.js 16: middleware is `src/proxy.ts`; route props use `PageProps<"/[lang]/...">` / `RouteContext<...>`
   (run `npx next typegen`). Check `node_modules/next/dist/docs/` when unsure. Page files export only allowed fields.
   A `loading.tsx` above a page fixes the status at 200, so `notFound()`/`redirect()` stream instead of 404/307: never put one above a public `[param]` page;
-  keep list skeletons in a route group (`exams/(list)/loading.tsx`). Guarded by `src/lib/routes-not-found.test.ts`.
+  keep list skeletons in a route group (`exams/(list)/loading.tsx`). Skeletons (`ui/skeleton.tsx`) copy the real page's columns and cards; never nest one `loading.tsx` under another,
+  pick the shape by address in `ui/route-skeleton.tsx`. A page whose layout changes gets its skeleton changed too. Guarded by `src/lib/routes-not-found.test.ts`.
 - Every page lives under `src/app/[lang]/` (`bn` default, `en`). Strings in `src/lib/i18n/dict.ts`;
   bilingual DB rows use `nameBn/nameEn` + `pick(row, "name", locale)`.
 - Database: schema in `src/lib/db/schema/*`. Change schema → `npm run db:generate` → commit the SQL in `drizzle/`.

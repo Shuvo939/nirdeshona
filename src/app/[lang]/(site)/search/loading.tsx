@@ -1,5 +1,5 @@
-import { ListSkeleton } from "@/components/ui/skeleton";
+import { ColumnSkeleton } from "@/components/ui/skeleton";
 
 export default function Loading() {
-  return <ListSkeleton />;
+  return <ColumnSkeleton search chips />;
 }
