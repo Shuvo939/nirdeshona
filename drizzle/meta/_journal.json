@@ -638,6 +638,13 @@
       "when": 1798373800934,
       "tag": "0090_new_blue_blade",
       "breakpoints": true
+    },
+    {
+      "idx": 91,
+      "version": "7",
+      "when": 1798380345219,
+      "tag": "0091_new_prices",
+      "breakpoints": true
     }
   ]
 }

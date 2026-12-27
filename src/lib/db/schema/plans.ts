@@ -23,7 +23,7 @@ export const plans = pgTable("plans", {
   descriptionEn: text(),
   priceBdt: integer().notNull().default(0),
   interval: planInterval().notNull().default("month"),
-  /** How many intervals one purchase covers: month × 3 = a quarter, year × 4 = four years. */
+  /** How many intervals one purchase covers: month × 3 = a quarter, never more than one year in all. */
   intervalCount: integer().notNull().default(1),
   /** The undiscounted price, shown struck through when higher than priceBdt. */
   compareBdt: integer(),

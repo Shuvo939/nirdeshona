@@ -52,14 +52,14 @@ export function PlanForm({ plan, base }: { plan?: Plan; base: string }) {
                 <option value="free">Free</option>
                 <option value="month">Monthly</option>
                 <option value="year">Yearly</option>
-                <option value="lifetime">Lifetime</option>
+                {plan?.interval === "lifetime" && <option value="lifetime">Lifetime (old)</option>}
               </select>
             </Label>
             <Label text="Price (BDT)" error={s?.fieldErrors?.priceBdt}>
               <input name="priceBdt" type="number" min={0} defaultValue={plan?.priceBdt ?? 0} className={input} />
             </Label>
-            <Label text="Length" hint="Intervals per purchase: Monthly × 3 = a quarter">
-              <input name="intervalCount" type="number" min={1} max={10} defaultValue={plan?.intervalCount ?? 1} className={input} />
+            <Label text="Length" hint="Intervals per purchase: Monthly × 3 = a quarter. One year at most" error={s?.fieldErrors?.intervalCount}>
+              <input name="intervalCount" type="number" min={1} max={12} defaultValue={plan?.intervalCount ?? 1} className={input} />
             </Label>
             <Label text="Original price (BDT)" hint="Shown struck through; leave empty for none" error={s?.fieldErrors?.compareBdt}>
               <input name="compareBdt" type="number" min={0} defaultValue={plan?.compareBdt ?? ""} className={input} />
