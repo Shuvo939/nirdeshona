@@ -8,11 +8,15 @@ import { askTutor, type TutorSource } from "@/lib/tutor";
 
 import { agentReply, type AgentReply, type AgentTurn, type Viewer } from "./agent";
 import { detectLang, isFollowUp, meaningfulTerms, type Lang } from "./agent-core";
+import { closedFor, mannerNote, ruleFor, type Behaviour } from "./behaviour-rules";
+import { chatIntent } from "./chat";
+import { liveConfig } from "./config";
 import { followUps, freshOnly } from "./ask";
 import { rememberAnswer } from "./learned";
 import { aboutHere, reusable } from "./disha-rules";
 import { placeOf, type Place } from "./place";
 import { countReply } from "./replies";
+import { pageKind } from "./starters";
 
 /*
  * Disha, Nirdeshona's one assistant: the same on every page, in the course player and in Messages.
@@ -25,28 +29,46 @@ import { countReply } from "./replies";
  */
 export type DishaError = "quota" | "exam" | "busy" | "photo" | "unavailable" | "rejected" | "slow" | "pro";
 export type DishaReply = Omit<AgentReply, "source"> & { /** The answer in disha_replies, to rate it with. */ ref?: string; receipt?: string; source: AgentReply["source"]; sources?: TutorSource[]; remaining?: number | null; error?: DishaError };
-export type DishaInput = { message: string; history: AgentTurn[]; uiLocale: Lang; viewer: Viewer; path?: string; lesson?: string; mode?: TutorMode; code?: string; codeLang?: string; output?: string; photo?: ArrayBuffer; dry?: boolean };
+export type DishaInput = { message: string; history: AgentTurn[]; uiLocale: Lang; viewer: Viewer; path?: string; lesson?: string; mode?: TutorMode; code?: string; codeLang?: string; output?: string; photo?: ArrayBuffer; /** From the admin: nothing is counted, kept or paid for by a reader. */ dry?: DishaTest };
+/** A question tried in the admin: as whom, with which behaviour (the live one when left out), and whether AI is really asked. */
+export type DishaTest = { plan: "guest" | "free" | "pro"; behaviour?: Behaviour; noAi?: boolean };
 
 const LOGIN: Record<Lang, string> = { bn: "এটা বুঝিয়ে দিতে পারব। তার আগে একবার লগইন করে নিন, একদম ফ্রি।", en: "I can explain this. Please log in first; it's free." };
 
 export async function dishaReply(input: DishaInput): Promise<DishaReply> {
   const t0 = Date.now();
-  const r = await answer(input);
+  const { behaviour, version, settings } = await liveConfig();
+  const lang = langOf(input);
+  // Closed for now, on this page or to guests: said, not counted. A test asks anyway.
+  const closed = input.dry ? null : closedFor(settings, pageKind(input.path ?? ""), !!input.viewer, lang);
+  if (closed) return { lang, text: closed.text, suggestions: [], source: "handoff", handoff: closed.why === "off", login: closed.why === "guest" };
+  const manner = input.dry?.behaviour ?? behaviour;
+  const r = await answer(input, manner);
+  if (r.source === "ai" && r.version && mannerNote(manner)) r.version += `+b${input.dry?.behaviour ? "draft" : version}`;
   if (input.dry) return r;
   const ref = countReply(r, { question: input.message, path: input.path, member: !!input.viewer, ms: Date.now() - t0 });
   // Where the answer came from is for the admin, not for the reader's browser.
-  return { ...r, sourceId: undefined, model: undefined, version: undefined, ref };
+  return { ...r, sourceId: undefined, model: undefined, version: undefined, why: undefined, ref };
 }
 
-async function answer(input: DishaInput): Promise<DishaReply> {
+async function answer(input: DishaInput, behaviour: Behaviour): Promise<DishaReply> {
   const { message, history, viewer } = input;
+  // What the owner closed or passes to a person. Never before someone who isn't well has been answered.
+  const rule = ruleFor(message, behaviour, langOf(input));
+  if (rule && !["care", "sad", "stress"].includes(chatIntent(message) ?? "")) {
+    const lang = langOf(input);
+    return rule.kind === "banned" ? { lang, text: rule.text, suggestions: [], source: "chat", why: `Closed topic: ${rule.word}` } : { lang, text: TO_PERSON[lang], suggestions: [], handoff: true, source: "handoff", why: `Always passed to a person: ${rule.word}` };
+  }
+  const manner = mannerNote(behaviour);
   const direct = !!input.photo || !!input.code?.trim() || (!!input.mode && input.mode !== "explain");
   const place: Place = input.lesson ? { kind: "ict", lesson: input.lesson } : await placeOf(input.path, viewer?.id ?? null).catch(() => ({ kind: "page" }) as const);
   const here = place.kind !== "page" && aboutHere(message);
-  const teach = () => teacher(input, place, here || direct);
-  const reply = direct || here ? ((await teach()) ?? unavailable(input)) : await agentReply({ message, history, uiLocale: input.uiLocale, viewer, inCourse: place.kind === "ict", path: input.path, teach, dry: input.dry });
+  const teach = () => teacher(input, place, here || direct, manner);
+  const reply = direct || here ? ((await teach()) ?? unavailable(input)) : await agentReply({ message, history, uiLocale: input.uiLocale, viewer, inCourse: place.kind === "ict", path: input.path, teach, dry: !!input.dry, tune: { manner, noAi: input.dry?.noAi, plan: input.dry?.plan === "pro" ? "pro" : undefined } });
   return { ...reply, suggestions: freshOnly(reply.suggestions, [message, ...history.filter((h) => h.role === "user").map((h) => h.text)]) };
 }
+
+const TO_PERSON: Record<Lang, string> = { bn: "এটা আমাদের দলের একজন দেখলে ভালো হবে। নিচের ফর্মে লিখে পাঠান, ইমেইলে উত্তর পাবেন।", en: "One of our team should look at this. Send it with the form below and you'll get a reply by e-mail." };
 
 const langOf = (input: DishaInput): Lang => {
   const last = [...input.history].reverse().find((h) => h.role === "user")?.text ?? "";
@@ -55,18 +77,20 @@ const langOf = (input: DishaInput): Lang => {
 const unavailable = (input: DishaInput): DishaReply => ({ lang: langOf(input), text: "", suggestions: [], source: "ai", error: "unavailable" });
 
 /** The AI teacher. Null (outside the course, plain question) = let the study companion try instead. */
-async function teacher(input: DishaInput, place: Place, must: boolean): Promise<DishaReply | null> {
+async function teacher(input: DishaInput, place: Place, must: boolean, manner: string): Promise<DishaReply | null> {
   const lang = langOf(input);
   const { viewer, message, history } = input;
   const course = place.kind === "ict";
   const strict = must || course;
   if (!viewer) return strict ? { lang, text: LOGIN[lang], login: true, suggestions: [], source: "account" } : null;
   const fail = (error: DishaError): DishaReply | null => (strict || error === "exam" ? { lang, text: "", suggestions: [], source: "ai", error } : null);
-  if (await rateLimited("strict", `tutor:${viewer.id}`)) return fail("slow");
-  if (course && (await ictToolLocked(viewer.id, "tutor"))) return fail("pro");
+  const trial = !!input.dry;
+  if (input.dry?.noAi) return { lang, text: "(The AI teacher would write this answer.)", suggestions: [], source: "ai", model: "not asked" };
+  if (!trial && (await rateLimited("strict", `tutor:${viewer.id}`))) return fail("slow");
+  if (course && input.dry?.plan !== "pro" && (await ictToolLocked(viewer.id, "tutor"))) return fail("pro");
 
   const r = course
-    ? await askIctTutor({ userId: viewer.id, mode: input.mode ?? "explain", question: message, lesson: place.lesson, code: input.code, lang: input.codeLang, output: input.output, history: history.map((h) => ({ who: h.role === "user" ? "me" : "ai", text: h.text })), photo: input.photo })
+    ? await askIctTutor({ userId: viewer.id, mode: input.mode ?? "explain", question: message, lesson: place.lesson, code: input.code, lang: input.codeLang, output: input.output, history: history.map((h) => ({ who: h.role === "user" ? "me" : "ai", text: h.text })), photo: input.photo, manner, trial })
     : await askTutor({
         userId: viewer.id,
         question: message,
@@ -77,6 +101,8 @@ async function teacher(input: DishaInput, place: Place, must: boolean): Promise<
         code: input.code,
         output: input.output,
         here: place.kind === "read" ? { title: place.title, path: place.path, text: place.text } : undefined,
+        manner,
+        trial,
       });
   if (!r.ok) return fail(r.error);
   // A question that stands on its own is kept: next time it is answered without AI.

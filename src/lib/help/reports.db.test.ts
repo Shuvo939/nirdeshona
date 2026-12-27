@@ -31,6 +31,7 @@ describe.runIf(process.env.ITEST)("ratings and reports on Disha (local Postgres)
   afterAll(async () => {
     await db.delete(s.dishaReports).where(like(s.dishaReports.question, `%${tag}%`));
     await db.delete(s.dishaReplies).where(like(s.dishaReplies.query, `%${tag}%`));
+    await db.delete(s.dishaTests).where(like(s.dishaTests.question, `%${tag}%`));
     await db.delete(s.sathiAnswers).where(like(s.sathiAnswers.question, `%${tag}%`));
     await db.delete(s.users).where(inArray(s.users.id, people));
   });
@@ -83,6 +84,8 @@ describe.runIf(process.env.ITEST)("ratings and reports on Disha (local Postgres)
     expect(told).toHaveLength(2);
     expect((await credits.creditBalance(a.id)).total).toBe(before + 4);
     expect(await ask(q)).toMatchObject({ text: "The right answer.", source: "learned", sourceId: `learned:${done!.answerId}` });
+    // From now on it is checked before every change (once, however often it was corrected).
+    expect(await db.select().from(s.dishaTests).where(like(s.dishaTests.question, `%${tag}%`))).toMatchObject([{ question: q, expectId: `learned:${done!.answerId}`, as: "guest" }]);
   });
 
   it("a correction comes before Disha's own knowledge, and can pass the question to a person", async () => {

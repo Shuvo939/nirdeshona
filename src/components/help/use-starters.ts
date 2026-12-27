@@ -4,36 +4,47 @@ import { useEffect, useState } from "react";
 
 const KEEP = 10 * 60_000;
 
-function kept(key: string): string[] | null {
+export type ChatStart = {
+  starters: string[];
+  /** The owner's greeting; the built-in one when empty. */
+  hello?: string | null;
+  notice?: { text: string; href: string | null } | null;
+  /** Disha isn't answering here: why, in words. */
+  closed?: { why: "off" | "page" | "guest"; text: string };
+};
+
+function kept(key: string): ChatStart | null {
   try {
-    const v = JSON.parse(sessionStorage.getItem(key) ?? "null") as { at: number; list: string[] } | null;
-    return v && Date.now() - v.at < KEEP ? v.list : null;
+    const v = JSON.parse(sessionStorage.getItem(key) ?? "null") as { at: number; start: ChatStart } | null;
+    return v && Date.now() - v.at < KEEP ? v.start : null;
   } catch {
     return null;
   }
 }
 
 /**
- * Disha's first questions for this reader on this page (GET /api/help/starters), asked for only while
- * an empty chat is on screen and kept for ten minutes. Null while loading; the fixed ones if it fails.
+ * How an empty chat with Disha begins for this reader on this page (GET /api/help/starters), asked for
+ * only while one is on screen and kept for ten minutes. Null while loading; the fixed questions if it fails.
  */
-export function useStarters(on: boolean, path: string, locale: "bn" | "en", userId: string | null, fallback: string[]): string[] | null {
-  const key = `nd-starters:${userId ?? "guest"}:${locale}:${path}`;
-  const [got, setGot] = useState<{ key: string; list: string[] | null } | null>(null);
+export function useStarters(on: boolean, path: string, locale: "bn" | "en", userId: string | null, fallback: string[]): ChatStart | null {
+  const key = `nd-start:${userId ?? "guest"}:${locale}:${path}`;
+  const [got, setGot] = useState<{ key: string; start: ChatStart | null } | null>(null);
   useEffect(() => {
     if (!on) return;
     const stop = new AbortController();
     const load = async () => {
-      let list = kept(key);
-      if (!list) {
+      let start = kept(key);
+      if (!start) {
         const r = await fetch(`/api/help/starters?locale=${locale}&path=${encodeURIComponent(path)}`, { signal: AbortSignal.any([stop.signal, AbortSignal.timeout(4000)]) });
-        list = r.ok ? ((await r.json()) as { starters: string[] }).starters : null;
-        if (list?.length) sessionStorage.setItem(key, JSON.stringify({ at: Date.now(), list }));
+        start = r.ok ? ((await r.json()) as ChatStart) : null;
+        // A closed Disha may be back any minute: that isn't kept.
+        if (start?.starters.length) sessionStorage.setItem(key, JSON.stringify({ at: Date.now(), start }));
       }
-      setGot({ key, list: list?.length ? list : null });
+      setGot({ key, start });
     };
-    load().catch(() => !stop.signal.aborted && setGot({ key, list: null }));
+    load().catch(() => !stop.signal.aborted && setGot({ key, start: null }));
     return () => stop.abort();
   }, [on, key, path, locale]);
-  return got?.key === key ? (got.list ?? fallback) : null;
+  if (got?.key !== key) return null;
+  return got.start && (got.start.closed || got.start.starters.length) ? got.start : { ...got.start, starters: fallback };
 }

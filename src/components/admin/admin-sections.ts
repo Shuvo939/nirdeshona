@@ -43,6 +43,8 @@ import {
   Quote,
   SearchCheck,
   Settings,
+  SlidersHorizontal,
+  TrendingUp,
   ShieldCheck,
   Trash2,
   UserCog,
@@ -139,6 +141,15 @@ export const ADMIN_GROUPS: AdminGroup[] = [
       { href: "/disha/reports", label: "Disha reports", icon: Flag, need: "editor", keywords: "wrong answer feedback fix not helpful" },
       { href: "/disha/questions", label: "Questions asked", icon: MessageCircleQuestion, need: "editor", keywords: "disha topics unanswered" },
       { href: "/disha/knowledge", label: "Knowledge", icon: Library, need: "editor", keywords: "disha learned answers import csv duplicates" },
+    ],
+  },
+  {
+    title: "Disha control",
+    links: [
+      { href: "/disha/test", label: "Test Disha", icon: ListChecks, need: "editor", keywords: "try ask saved questions run compare" },
+      { href: "/disha/insights", label: "Disha insights", icon: TrendingUp, need: "editor", keywords: "disha trends rising topics weekly" },
+      { href: "/disha/behaviour", label: "Disha behaviour", icon: SlidersHorizontal, need: "owner", keywords: "disha greeting tone banned topics prompt version" },
+      { href: "/disha/settings", label: "Disha settings", icon: Settings, need: "owner", keywords: "disha off emergency guests announcement pages" },
     ],
   },
   {

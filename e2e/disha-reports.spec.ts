@@ -15,6 +15,7 @@ async function clean() {
   const sql = postgres(process.env.DATABASE_URL!, { max: 1, prepare: false, onnotice: () => {} });
   await sql`delete from disha_reports where question = ${Q}`;
   await sql`delete from sathi_answers where question = ${Q}`;
+  await sql`delete from disha_tests where question = ${Q}`;
   await sql`delete from notifications where user_id = ${ACCOUNTS.student.id} and href like '%sathi=%'`;
   await sql.end();
 }

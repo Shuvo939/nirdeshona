@@ -17,7 +17,7 @@ import { MEMBER_KINDS, purgeItem, purgeMember, purgeMyComment, restoreItem, rest
  */
 
 const Mine = z.array(z.object({ kind: z.enum(["article", "comment", ...MEMBER_KINDS]), id: z.uuid() })).min(1).max(200);
-const Staff = z.array(z.object({ kind: z.enum(["article", "document", "quote", "disha"]), id: z.uuid() })).min(1).max(200);
+const Staff = z.array(z.object({ kind: z.enum(["article", "document", "quote", "disha", "dishaTest"]), id: z.uuid() })).min(1).max(200);
 type Picked = { kind: string; id: string }[];
 
 function refresh() {

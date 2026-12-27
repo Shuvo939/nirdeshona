@@ -1,3 +1,4 @@
+import { sql } from "drizzle-orm";
 import { boolean, index, integer, jsonb, pgTable, smallint, text, timestamp, uniqueIndex, uuid } from "drizzle-orm/pg-core";
 
 import { users } from "./auth";
@@ -200,4 +201,71 @@ export const dishaReports = pgTable(
     createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
   },
   (t) => [uniqueIndex().on(t.replyId), index().on(t.status, t.createdAt), index().on(t.locale, t.norm), index().on(t.userId)],
+);
+
+/**
+ * How Disha behaves (greeting, first questions, manner, topics it leaves alone) and its settings, one row per
+ * version. A behaviour waits as "draft", is tested, then goes live; what was live before stays as "old" and can be
+ * brought back. The shape of `data` and the parts nobody can switch off: lib/help/behaviour-rules.ts.
+ */
+export const dishaConfig = pgTable(
+  "disha_config",
+  {
+    id: uuid().primaryKey().defaultRandom(),
+    kind: text().$type<"behaviour" | "settings">().notNull(),
+    status: text().$type<"draft" | "live" | "old">().notNull(),
+    version: integer().notNull(), // counts up per kind; a draft holds the number it will get
+    data: jsonb().$type<unknown>().notNull(),
+    note: text(),
+    by: text().references(() => users.id, { onDelete: "set null" }),
+    publishedAt: timestamp({ withTimezone: true }),
+    updatedAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [uniqueIndex("disha_config_one_live").on(t.kind, t.status).where(sql`${t.status} in ('draft', 'live')`), uniqueIndex().on(t.kind, t.version)],
+);
+
+/** A question whose answer is checked again before a change goes live. A corrected report adds its own. */
+export const dishaTests = pgTable(
+  "disha_tests",
+  {
+    id: uuid().primaryKey().defaultRandom(),
+    locale: text().notNull(),
+    question: text().notNull(),
+    norm: text().notNull(),
+    as: text().$type<"guest" | "free" | "pro">().notNull().default("guest"),
+    path: text().notNull().default("/"),
+    /** Where the answer should come from (lib/help/disha-admin SOURCES); null = anything but "no answer". */
+    expectSource: text(),
+    /** The very entry it should come from ("learned:<id>"). */
+    expectId: text(),
+    /** Words the answer must have. */
+    includes: text().array().notNull().default([]),
+    reportId: uuid(),
+    createdBy: text().references(() => users.id, { onDelete: "set null" }),
+    trashedAt: timestamp({ withTimezone: true }),
+    trashedBy: text(),
+    createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index().on(t.trashedAt, t.createdAt), uniqueIndex("disha_tests_same").on(t.locale, t.norm, t.as, t.path).where(sql`${t.trashedAt} is null`)],
+);
+
+export type DishaTestResult = { test: string; question: string; as: string; path: string; ok: boolean; why: string | null; source: string; sourceId: string | null; answer: string; ms: number; usd: number };
+
+/** One run of the saved questions; the next run is compared with it. */
+export const dishaTestRuns = pgTable(
+  "disha_test_runs",
+  {
+    id: uuid().primaryKey().defaultRandom(),
+    /** The draft behaviour was tried, not the live one. */
+    draft: boolean().notNull().default(false),
+    version: integer(),
+    /** AI was really asked. */
+    withAi: boolean().notNull().default(false),
+    total: integer().notNull(),
+    results: jsonb().$type<DishaTestResult[]>().notNull().default([]),
+    by: text().references(() => users.id, { onDelete: "set null" }),
+    startedAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
+    finishedAt: timestamp({ withTimezone: true }),
+  },
+  (t) => [index().on(t.startedAt)],
 );

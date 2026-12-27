@@ -38,14 +38,16 @@ export async function runForUser<T, C>(job: {
   context: () => C;
   /** null = the answer can't be used ("invalid"): not charged. */
   parse: (text: string) => T | null;
+  /** A test from the admin (nobody's account): no credits, no exam lock. */
+  trial?: boolean;
   /** Keep the result; if this throws, the credits are given back. */
   save?: (value: T) => Promise<void>;
 }): Promise<RunResult<T>> {
   if (configuredProviders().length === 0) return { ok: false, error: "unavailable" };
   if (job.photo && !fileReaderConfigured()) return { ok: false, error: "photo" };
-  const inExam = await inLiveExam(job.userId);
+  const inExam = !job.trial && (await inLiveExam(job.userId));
   const receipt = `run:${crypto.randomUUID()}`;
-  const use = inExam ? null : await takeCredits(job.userId, { action: job.action, key: receipt, ref: job.ref });
+  const use = job.trial ? { ok: true as const, charge: null } : inExam ? null : await takeCredits(job.userId, { action: job.action, key: receipt, ref: job.ref });
   // Connecting one's own AI comes later (docs/ROADMAP.md, Step 18): nobody has one ready yet.
   const payer = whoPays({ inExam, quotaLeft: !!use?.ok, ownReady: false });
   if (payer === "exam") return { ok: false, error: "exam" };
@@ -100,10 +102,10 @@ export async function runForUser<T, C>(job: {
     await job.save?.(value);
     done = true;
     // If this fails the upkeep job gives the credits back; the person still has the answer.
-    await keepCharge(charge).catch((err) => console.error(`[${job.action}] keep`, err instanceof Error ? err.message : err));
-    return { ok: true, value, remaining: charge.remaining, source: "platform", model: r.model, receipt };
+    if (charge) await keepCharge(charge).catch((err) => console.error(`[${job.action}] keep`, err instanceof Error ? err.message : err));
+    return { ok: true, value, remaining: charge?.remaining ?? null, source: "platform", model: r.model, receipt };
   } finally {
-    if (!done) await refundCharge(charge).catch((err) => console.error(`[${job.action}] refund`, err instanceof Error ? err.message : err));
+    if (!done && charge) await refundCharge(charge).catch((err) => console.error(`[${job.action}] refund`, err instanceof Error ? err.message : err));
   }
 }
 

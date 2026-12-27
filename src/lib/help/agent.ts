@@ -58,7 +58,12 @@ export type AgentReply = {
   sourceId?: string;
   model?: string;
   version?: string;
+  /** Why this answer, for the admin's test page; never sent to a reader. */
+  why?: string;
 };
+/** From the admin or the owner's settings, not from the reader. */
+export type AgentTune = { /** lib/help/behaviour-rules mannerNote */ manner?: string; /** Say where AI would answer instead of asking it (a test). */ noAi?: boolean; /** The plan a test reader has. */ plan?: "free" | "pro" };
+const WOULD_ASK: AiOut = { versions: ["(AI would write this answer.)"], provider: "none", model: "not asked" };
 
 export const AGENT_NAME = { bn: "দিশা", en: "Disha" } as const;
 
@@ -390,7 +395,8 @@ function relevantCards(message: string, cards: AgentCard[]): AgentCard[] {
 
 /* -------------------------------------------------------------- AI (rare) */
 
-async function aiAnswer(message: string, lang: Lang, context: Doc[]): Promise<AiOut | null> {
+async function aiAnswer(message: string, lang: Lang, context: Doc[], tune?: AgentTune): Promise<AiOut | null> {
+  if (tune?.noAi) return WOULD_ASK;
   if (configuredProviders().length === 0) return null;
   const facts = context
     .slice(0, 4)
@@ -400,6 +406,7 @@ async function aiAnswer(message: string, lang: Lang, context: Doc[]): Promise<Ai
     `You are Disha, the support assistant of Nirdeshona (nirdeshona.com), a Bangladeshi learning site with articles, exams, courses, community groups and tools.`,
     `Answer in ${lang === "bn" ? "natural, warm Bangla" : "clear, friendly English"}, in at most 120 words of Markdown.`,
     `Write ${VERSIONS} versions of the answer with the same facts but different wording and openings, so a repeat question doesn't get the same words.`,
+    ...(tune?.manner ? [tune.manner] : []),
     `Use ONLY the facts below. If they don't answer the question, set "found" to false — never invent features, prices, dates or policies.`,
     `Never claim to be a human. Don't ask for passwords or personal details. Links must be site paths from the facts.`,
     `Reply as JSON: {"found": boolean, "answers": string[]}.`,
@@ -422,7 +429,8 @@ async function aiAnswer(message: string, lang: Lang, context: Doc[]): Promise<Ai
  * rules, dates) — those come only from the site's own data above. Personal details removed; the
  * same daily AI cap as every support answer.
  */
-async function aiChat(message: string, lang: Lang, history: AgentTurn[]): Promise<AiOut | null> {
+async function aiChat(message: string, lang: Lang, history: AgentTurn[], tune?: AgentTune): Promise<AiOut | null> {
+  if (tune?.noAi && message.trim().split(/\s+/).length > 1) return WOULD_ASK;
   if (configuredProviders().length === 0) return null;
   const words = message.trim().split(/\s+/).length;
   if (words < 2) return null;
@@ -433,6 +441,7 @@ async function aiChat(message: string, lang: Lang, history: AgentTurn[]): Promis
   const system = [
     `You are Disha, a warm, cheerful study companion on Nirdeshona, a Bangladeshi learning site for school, college, admission and job-exam students.`,
     `Reply in ${lang === "bn" ? "natural, friendly Bangla (চলিত ভাষা)" : "clear, friendly English"}, in at most 110 words of Markdown. Vary your wording; a light emoji is fine.`,
+    tune?.manner ?? "",
     `You may explain study topics (science, maths, languages, Bangladesh, general knowledge) simply and correctly, and chat kindly about everyday things.`,
     `Never state facts about Nirdeshona itself (prices, plans, rules, dates, features) — say the support chat can check those. Never claim to be human.`,
     `Don't ask for personal details. Refuse anything harmful, sexual or hateful politely. If the student seems in distress, be caring and suggest talking to someone they trust or calling 999 in an emergency.`,
@@ -477,8 +486,8 @@ async function fromAi(out: AiOut, ctx: { message: string; lang: Lang; standalone
  * from it lets the short study companion try. `inCourse`: the reader is inside HSC ICT, where a
  * question is about the lesson unless it plainly names something of the site.
  */
-export async function agentReply(input: { message: string; history: AgentTurn[]; uiLocale: Lang; viewer: Viewer; inCourse?: boolean; path?: string; teach?: () => Promise<AgentReply | null>; /** A test from the admin: nothing is counted or kept. */ dry?: boolean }): Promise<AgentReply> {
-  const { history, viewer, inCourse = false } = input;
+export async function agentReply(input: { message: string; history: AgentTurn[]; uiLocale: Lang; viewer: Viewer; inCourse?: boolean; path?: string; teach?: () => Promise<AgentReply | null>; /** A test from the admin: nothing is counted or kept. */ dry?: boolean; tune?: AgentTune }): Promise<AgentReply> {
+  const { history, viewer, inCourse = false, tune } = input;
   // A follow-up keeps the language of the conversation; otherwise the message decides.
   const lastUser = [...history].reverse().find((h) => h.role === "user")?.text ?? "";
   const lang = detectLang(input.message, lastUser ? detectLang(lastUser, input.uiLocale) : input.uiLocale);
@@ -497,7 +506,7 @@ export async function agentReply(input: { message: string; history: AgentTurn[];
   const fixed = await learnedAnswer(message, lang, { first: true, dry: input.dry });
   if (fixed) {
     await note(lang, message, 1);
-    return fromLearned(fixed);
+    return { ...fromLearned(fixed), why: "A correction by an editor, which comes before everything else" };
   }
 
   // 1. Small talk and asking for a person.
@@ -518,7 +527,7 @@ export async function agentReply(input: { message: string; history: AgentTurn[];
   const site = KB.find((e) => e.ask?.test(plainly));
   if (site && plainly.split(" ").length <= 14) {
     await note(lang, message, 1);
-    return { lang, text: localiseLinks(site[lang].a, lang), suggestions: suggestionsFrom(lang, { ...kbDocs(lang).find((d) => d.id === `kb:${site.id}`)! }, []), source: "kb", sourceId: `kb:${site.id}` };
+    return { lang, text: localiseLinks(site[lang].a, lang), suggestions: suggestionsFrom(lang, { ...kbDocs(lang).find((d) => d.id === `kb:${site.id}`)! }, []), source: "kb", sourceId: `kb:${site.id}`, why: "Its pattern fits this question" };
   }
   if (!inCourse && wantsCircular(message)) return circularAnswer(message, lang);
   const thing = wantsThing(message);
@@ -552,6 +561,7 @@ export async function agentReply(input: { message: string; history: AgentTurn[];
 
   // 2. The reader's own account, then live site data.
   const acc = siteToo ? accountKind(message) : null;
+  if (acc === "plan" && viewer && tune?.plan === "pro") return { lang, text: T.plan(lang === "bn" ? "প্রো" : "Pro", null, false), suggestions: [], source: "account" };
   if (acc) return accountAnswer(acc, lang, viewer);
   const data = siteToo ? dataKind(message) : null;
   if (data === "prices") return pricesAnswer(lang);
@@ -572,7 +582,7 @@ export async function agentReply(input: { message: string; history: AgentTurn[];
     const body = localiseLinks(d.kind === "kb" ? d.body : bestPassage(d.body, message), lang);
     const opener = d.kind === "help" ? `${pick(seed, T.open)} ` : "";
     const link = d.kind === "help" && d.href ? `\n\n[${T.more}: ${d.title}](${d.href})` : "";
-    return { lang, text: `${opener}${opener && body.startsWith("1.") ? "\n\n" : ""}${body}${link}`, suggestions: suggestionsFrom(lang, d, rest), source: d.kind, sourceId: d.id };
+    return { lang, text: `${opener}${opener && body.startsWith("1.") ? "\n\n" : ""}${body}${link}`, suggestions: suggestionsFrom(lang, d, rest), source: d.kind, sourceId: d.id, why: `Closest text, score ${top.score.toFixed(1)} (${CONFIDENT} is enough)` };
   }
 
   // 4. General knowledge (knowledge-data.ts): Bangladesh, history, science, maths, grammar, study…
@@ -580,7 +590,7 @@ export async function agentReply(input: { message: string; history: AgentTurn[];
   const known = remark || writing || (inCourse && message.trim().split(/\s+/).length > 4) ? null : knowledgeAnswer(message, lang);
   if (known) {
     await note(lang, message, 1);
-    return { lang, text: known.text, suggestions: learnMore(lang, viewer, message, known.text), source: "kb" };
+    return { lang, text: known.text, suggestions: learnMore(lang, viewer, message, known.text), source: "kb", why: "General knowledge kept in the code" };
   }
 
   // 4b. Learned answers (learned.ts): asked before — by AI once, or written by an editor. Never
@@ -588,7 +598,7 @@ export async function agentReply(input: { message: string; history: AgentTurn[];
   const learned = remark ? null : await learnedAnswer(message, lang, { dry: input.dry });
   if (learned) {
     await note(lang, message, 1);
-    return { ...fromLearned(learned), ...(!learned.human && { suggestions: aboutSite ? hits.slice(0, 2).map((h) => h.doc.title) : viewer ? followUps(message, learned.text, lang) : [] }) };
+    return { ...fromLearned(learned), why: "Asked before: a kept answer to the same or a close question", ...(!learned.human && { suggestions: aboutSite ? hits.slice(0, 2).map((h) => h.doc.title) : viewer ? followUps(message, learned.text, lang) : [] }) };
   }
   const standalone = !input.dry && (!lastUser || !isFollowUp(message));
 
@@ -600,7 +610,7 @@ export async function agentReply(input: { message: string; history: AgentTurn[];
       await note(lang, message, taught.text ? 1 : 0);
       return taught;
     }
-    const chat = await aiChat(message, lang, history);
+    const chat = await aiChat(message, lang, history, tune);
     if (chat) {
       await note(lang, message, 1);
       const text = await fromAi(chat, { message, lang, standalone, kind: "study" });
@@ -617,7 +627,7 @@ export async function agentReply(input: { message: string; history: AgentTurn[];
 
   // 5. Rarely: an AI model, grounded on the nearest help text. Only for real questions.
   if (meaningfulTerms(message).length >= 3) {
-    const ai = await aiAnswer(message, lang, hits.length ? hits.map((h) => h.doc) : docs.filter((d) => d.kind === "help").slice(0, 4));
+    const ai = await aiAnswer(message, lang, hits.length ? hits.map((h) => h.doc) : docs.filter((d) => d.kind === "help").slice(0, 4), tune);
     if (ai) {
       await note(lang, message, 1);
       const text = await fromAi(ai, { message, lang, standalone, kind: "help" });
@@ -626,7 +636,7 @@ export async function agentReply(input: { message: string; history: AgentTurn[];
   }
   // 6. A friendly general answer (study questions, everyday chat): the AI as a study companion,
   //    never as a source of site facts, with the last few turns for context.
-  const chat = await aiChat(message, lang, history);
+  const chat = await aiChat(message, lang, history, tune);
   if (chat) {
     await note(lang, message, 1);
     const text = await fromAi(chat, { message, lang, standalone, kind: "study" });

@@ -7,6 +7,9 @@ updated: 2026-12-27
 
 ## December 2026
 
+### A steadier Disha
+Before Disha changes, its answers are checked on a list of chosen questions, and every mistake readers report joins that list so it doesn't come back. Important notices can show on top of the chat too.
+
 ### Courses bought once, packages for your class
 [Plans & pricing](/pricing) is arranged anew. Pro is a monthly service (AI credits, quizzes, revision); a sold course is paid for once and says how long it stays open; there is room for packages for SSC, HSC, admission and job readers. Your bought courses and their dates are in Account → Usage. [More](/docs/learners/courses)
 

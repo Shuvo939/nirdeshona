@@ -13,7 +13,7 @@ import { DELETE_UI } from "@/lib/i18n/delete-strings";
 import { cn } from "@/lib/utils";
 import { VoiceButton } from "@/components/ui/voice-button";
 
-const KINDS = ["article", "thread", "answer", "comment", "note", "review", "notification", "result", "document", "quote", "disha"] as const;
+const KINDS = ["article", "thread", "answer", "comment", "note", "review", "notification", "result", "document", "quote", "disha", "dishaTest"] as const;
 type Kind = (typeof KINDS)[number];
 
 export type TrashItem = { kind: Kind; id: string; title: string; detail: string | null; trashedAt: string; by: string | null; sub?: string | null };
@@ -65,6 +65,7 @@ const ICON: Record<Kind, typeof Bell> = {
   document: FileText,
   quote: Quote,
   disha: Bot,
+  dishaTest: ListChecks,
 };
 const DAY = 86_400_000;
 const key = (r: { kind: string; id: string }) => `${r.kind}:${r.id}`;
@@ -99,6 +100,7 @@ export function TrashList({ items, locale, L, staff = false, canPurge = true }: 
     document: L.documents,
     quote: L.quotes,
     disha: "Disha",
+    dishaTest: "Disha test question",
   };
   const label = (r: TrashItem) => (r.kind === "thread" ? (r.sub === "question" ? L.question : L.post) : name[r.kind]);
   const shown = useMemo(() => {
