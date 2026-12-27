@@ -82,6 +82,11 @@ export const DOC_PAGES: DocMeta[] = [
    },
    {
     "depth": 2,
+    "id": "ai-ক্রেডিট",
+    "text": "AI ক্রেডিট"
+   },
+   {
+    "depth": 2,
     "id": "pdf-সহকারী",
     "text": "PDF সহকারী"
    },
@@ -811,6 +816,11 @@ export const DOC_PAGES: DocMeta[] = [
     "depth": 2,
     "id": "plans-limits",
     "text": "Plans & limits"
+   },
+   {
+    "depth": 3,
+    "id": "ai-credits",
+    "text": "AI credits"
    }
   ]
  },
@@ -1389,7 +1399,7 @@ export const DOC_PAGES: DocMeta[] = [
   "description": "Reading results, merit lists, revising mistakes, the question of the day and streaks.",
   "order": 2,
   "updated": "2026-12-11",
-  "minutes": 7,
+  "minutes": 8,
   "headings": [
    {
     "depth": 2,
@@ -1415,6 +1425,11 @@ export const DOC_PAGES: DocMeta[] = [
     "depth": 2,
     "id": "question-of-the-day-and-streaks",
     "text": "Question of the day and streaks"
+   },
+   {
+    "depth": 2,
+    "id": "ai-credits",
+    "text": "AI credits"
    },
    {
     "depth": 2,

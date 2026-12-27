@@ -349,6 +349,20 @@ up to the marks; every other answer is marked by `grade-v1` as before. `lib/exam
 - `grading_verdicts` remembers sure verdicts by a hash of question, rubric version, prompt, marks and answer, so identical answers get
   identical marks. Only the platform's AI writes there. A teacher's change of mark corrects it for later answers.
 
+## AI credits (`src/lib/credits`)
+
+- Every AI action a member starts goes through `lib/ai/run.ts` with an `action` (`credits/rules.ts`). `takeCredits()` holds the price,
+  `keepCharge()` settles it when an answer came, `refundCharge()` gives it back when none did. Holds older than a while are released by the cron.
+- `credit_grants` holds what a person has (one plan grant per month, `period_key`; packs and gifts with an end date), `credit_charges` one row per
+  use (unique per user + key, so a retry never charges twice) and `credit_ledger` every change with the balance after it. The sum of the
+  ledger always equals the balance; `creditMismatches()` proves it on `/admin/credits`.
+- Order of use: plan credits first, then the grant that ends first. One advisory lock per user, so parallel requests can't overspend.
+- Plan months run from the subscription's own start day (29–31 fall back to the month's last day). When a plan starts, unused Free credits are
+  parked and come back only if Free returns in the same month. A trial gives `trial_credits` once.
+- Prices: `credit_prices` over the defaults in code; plan amounts: `plans.credits`, `plans.trial_credits`.
+- What a credit costs us (`CREDIT_TAKA`, margins) is for super admins only: never in a member's page, API answer or HTML.
+- Per-tool counters (`usage_counters`) remain only for things that aren't AI, like custom quizzes a day.
+
 ## Counters on Durable Objects (`src/lib/counters`)
 
 Postgres is the source of truth; three DO classes keep read-mostly copies so busy reads skip it:

@@ -1,5 +1,5 @@
 import { sql } from "drizzle-orm";
-import { boolean, index, integer, pgEnum, pgTable, primaryKey, text, timestamp, uuid } from "drizzle-orm/pg-core";
+import { boolean, index, integer, jsonb, pgEnum, pgTable, primaryKey, smallint, text, timestamp, uniqueIndex, uuid } from "drizzle-orm/pg-core";
 
 import { users } from "./auth";
 
@@ -30,6 +30,12 @@ export const plans = pgTable("plans", {
   /** Highlighted as the recommended plan on the pricing page. */
   featured: boolean().notNull().default(false),
   trialDays: integer().notNull().default(0),
+  /** AI credits a month (the same for every Pro plan), and for a whole trial. */
+  credits: integer().notNull().default(0),
+  trialCredits: integer().notNull().default(0),
+  /** An admin raised the credits "from now": periods made before this are topped up to `creditsNow`, never cut. */
+  creditsNow: integer(),
+  creditsNowAt: timestamp({ withTimezone: true }),
   active: boolean().notNull().default(true),
   sort: integer().notNull().default(0),
   createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
@@ -86,7 +92,11 @@ export const usageCounters = pgTable(
   (t) => [primaryKey({ columns: [t.userId, t.feature, t.period] })],
 );
 
-/** Extra uses of a feature beyond the plan limit (credit packs, add-ons, gifts). */
+/**
+ * What a person can spend. For AI credits (`feature` = "ai") every source is a row here: the plan's own
+ * (source "plan", one per period, `periodKey`), packs and gifts. Other features: extra uses beyond the
+ * plan limit. Only lib/credits changes the "ai" rows, always with a `credit_ledger` row.
+ */
 export const creditGrants = pgTable(
   "credit_grants",
   {
@@ -99,9 +109,69 @@ export const creditGrants = pgTable(
     remaining: integer().notNull(),
     expiresAt: timestamp({ withTimezone: true }),
     source: text().notNull().default("admin"),
+    /** Plan credits: which period they are for ("free:2026-12", "sub:<id>:3"), once per person. */
+    periodKey: text(),
+    /** Plan credits set aside while another plan runs; back if the period returns (Free after a trial). */
+    parked: integer().notNull().default(0),
+    /** 1 = told that a fifth is left, 2 = told that they are used up. */
+    alerted: smallint().notNull().default(0),
     grantedBy: text().references(() => users.id, { onDelete: "set null" }),
     note: text(),
     createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
   },
-  (t) => [index("credit_grants_open_idx").on(t.userId, t.feature).where(sql`remaining > 0`)],
+  (t) => [
+    index("credit_grants_open_idx").on(t.userId, t.feature).where(sql`remaining > 0`),
+    uniqueIndex("credit_grants_period_idx").on(t.userId, t.periodKey).where(sql`period_key is not null`),
+  ],
+);
+
+/** What one AI job costs in credits, where the admin changed it (defaults in lib/credits/rules). */
+export const creditPrices = pgTable("credit_prices", {
+  action: text().primaryKey(),
+  credits: integer().notNull(),
+  updatedAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
+});
+
+/** One charge: held before the work, kept when it succeeds, given back when it fails. `key` = the same job never pays twice. */
+export const creditCharges = pgTable(
+  "credit_charges",
+  {
+    id: uuid().primaryKey().defaultRandom(),
+    userId: text()
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    key: text().notNull(),
+    action: text().notNull(),
+    amount: integer().notNull(),
+    /** Which grants paid, so a refund goes back where it came from. */
+    parts: jsonb().$type<{ grant: string; n: number }[]>().notNull(),
+    status: text().$type<"held" | "done" | "released">().notNull().default("held"),
+    createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
+    settledAt: timestamp({ withTimezone: true }),
+  },
+  (t) => [uniqueIndex("credit_charges_key_idx").on(t.userId, t.key), index("credit_charges_held_idx").on(t.createdAt).where(sql`status = 'held'`)],
+);
+
+/** Every change of a balance, in order. Rows are only added. The sum of `delta` equals what the grants have left. */
+export const creditLedger = pgTable(
+  "credit_ledger",
+  {
+    id: uuid().primaryKey().defaultRandom(),
+    userId: text()
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    /** Its place in this person's history: 1, 2, 3 … */
+    seq: integer().notNull(),
+    delta: integer().notNull(),
+    /** What the person could spend after this row. */
+    balance: integer().notNull(),
+    kind: text().$type<"plan" | "pack" | "gift" | "use" | "refund" | "expire" | "change">().notNull(),
+    action: text(),
+    /** The post, exam attempt or course it was for: "attempt:<id>", "course:<id>". */
+    ref: text(),
+    chargeId: uuid(),
+    grantId: uuid(),
+    createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [uniqueIndex("credit_ledger_seq_idx").on(t.userId, t.seq), index("credit_ledger_when_idx").on(t.userId, t.createdAt)],
 );

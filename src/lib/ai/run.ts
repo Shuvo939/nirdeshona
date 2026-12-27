@@ -1,7 +1,7 @@
 import "server-only";
 
+import { keepCharge, refundCharge, takeCredits, type Action } from "@/lib/credits";
 import { inLiveExam } from "@/lib/exam/in-live";
-import { releaseUse, reserveUse, type Feature } from "@/lib/plans";
 import { setting } from "@/lib/settings";
 
 import { problemsOf, repairNote, type Contract, type Problem } from "./contract";
@@ -10,8 +10,8 @@ import { whoPays } from "./payer";
 
 /*
  * The one way a learner's AI tool runs (PDF assistant, tutors, summary, writing, quiz, coach).
- * One use is taken from the plan before the call, so requests sent at the same moment can't go past
- * the limit, and given back when no usable answer came. Tools keep their prompt and parser, and a
+ * The job's credits (lib/credits) are held before the call, so requests sent at the same moment can't
+ * spend the same ones, and given back when no usable answer came. Tools keep their prompt and parser, and a
  * contract (lib/ai/contract.ts) with the settings and the checks. While the checks are switched on
  * (Admin → Settings → "Check AI answers"), a reply that fails them is sent back once with the
  * reasons, and a second failure is "rejected": not shown, not counted.
@@ -26,27 +26,30 @@ type Prompt = Pick<AiRequest, "system" | "user">;
 
 export async function runForUser<T, C>(job: {
   userId: string;
-  /** The plan feature that is counted. */
-  feature: Feature;
+  /** What it costs (lib/credits/rules). */
+  action: Action;
+  /** Where the result is kept, for the person's history ("course:<id>"). */
+  ref?: string;
   photo?: ArrayBuffer;
   /** Built only when the call will really be made (retrieval and the like happen here). */
   request: () => Prompt | Promise<Prompt>;
   contract: Contract<T, C>;
   /** What the checks compare the answer with; read after `request`. */
   context: () => C;
-  /** null = the answer can't be used ("invalid"): not counted. */
+  /** null = the answer can't be used ("invalid"): not charged. */
   parse: (text: string) => T | null;
-  /** Keep the result; if this throws, the use is given back. */
+  /** Keep the result; if this throws, the credits are given back. */
   save?: (value: T) => Promise<void>;
 }): Promise<RunResult<T>> {
   if (configuredProviders().length === 0) return { ok: false, error: "unavailable" };
   if (job.photo && !fileReaderConfigured()) return { ok: false, error: "photo" };
   const inExam = await inLiveExam(job.userId);
-  const use = inExam ? null : await reserveUse(job.userId, job.feature);
+  const use = inExam ? null : await takeCredits(job.userId, { action: job.action, key: `run:${crypto.randomUUID()}`, ref: job.ref });
   // Connecting one's own AI comes later (docs/ROADMAP.md, Step 18): nobody has one ready yet.
-  const payer = whoPays({ inExam, quotaLeft: !!use, ownReady: false });
+  const payer = whoPays({ inExam, quotaLeft: !!use?.ok, ownReady: false });
   if (payer === "exam") return { ok: false, error: "exam" };
-  if (!use) return { ok: false, error: "quota" };
+  if (!use?.ok) return { ok: false, error: "quota" };
+  const { charge } = use;
 
   let done = false;
   try {
@@ -89,15 +92,17 @@ export async function runForUser<T, C>(job: {
       }
     } catch (err) {
       if (err instanceof AiBudgetError) return { ok: false, error: "busy" };
-      console.warn(`[${job.feature}]`, err instanceof Error ? err.message : err);
+      console.warn(`[${job.action}]`, err instanceof Error ? err.message : err);
       return { ok: false, error: "unavailable" };
     }
     if (value === null) return { ok: false, error: "invalid" };
     await job.save?.(value);
     done = true;
-    return { ok: true, value, remaining: use.remaining, source: "platform", model: r.model };
+    // If this fails the upkeep job gives the credits back; the person still has the answer.
+    await keepCharge(charge).catch((err) => console.error(`[${job.action}] keep`, err instanceof Error ? err.message : err));
+    return { ok: true, value, remaining: charge.remaining, source: "platform", model: r.model };
   } finally {
-    if (!done) await releaseUse(use).catch((err) => console.error(`[${job.feature}] release`, err instanceof Error ? err.message : err));
+    if (!done) await refundCharge(charge).catch((err) => console.error(`[${job.action}] refund`, err instanceof Error ? err.message : err));
   }
 }
 

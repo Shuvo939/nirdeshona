@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowUpRight, Award, Bell, Bookmark, BookmarkCheck, Building2, ChartNoAxesColumn, ChevronRight, Flag, GraduationCap, LayoutDashboard, LifeBuoy, LogOut, IdCard, MessageCircle, NotebookPen, PenLine, ShieldCheck, Shuffle, UserRound, Sparkles, ClipboardCheck } from "@/components/icons";
+import { ArrowUpRight, Award, Bell, Bookmark, BookmarkCheck, Building2, ChartNoAxesColumn, ChevronRight, Coins, Flag, GraduationCap, LayoutDashboard, LifeBuoy, LogOut, IdCard, MessageCircle, NotebookPen, PenLine, ShieldCheck, Shuffle, UserRound, Sparkles, ClipboardCheck } from "@/components/icons";
 import Link from "@/components/ui/link";
 import { useEffect, useRef, useState } from "react";
 
@@ -10,6 +10,8 @@ import { LangSwitch } from "@/components/layout/lang-switch";
 
 const toggleBtn = "grid size-11 place-items-center rounded-2xl border border-border bg-card text-foreground/85 transition hover:bg-muted hover:text-foreground";
 import { Overlay } from "@/components/ui/sheet";
+import { formatNumber, type Locale } from "@/lib/i18n/config";
+import { creditText } from "@/lib/i18n/credits";
 import { UserAvatar } from "@/components/ui/user-avatar";
 import { authClient } from "@/lib/auth/client";
 import { clearOffline } from "@/lib/offline";
@@ -75,6 +77,8 @@ export function UserMenu({ user, locale, labels }: { user: Me; locale: string; l
   const [open, setOpen] = useState(false);
   const [confirm, setConfirm] = useState(false);
   const [tab, setTab] = useState<MenuTab>("learn");
+  // AI credits left: asked for each time the menu opens, so pages don't pay for it.
+  const [credits, setCredits] = useState<number | null>(null);
   const ref = useRef<HTMLDivElement>(null);
   const base = `/${locale}`;
   const M = labels.more;
@@ -89,6 +93,13 @@ export function UserMenu({ user, locale, labels }: { user: Me; locale: string; l
       document.removeEventListener("pointerdown", onDown);
       document.removeEventListener("keydown", onKey);
     };
+  }, [open]);
+
+  useEffect(() => {
+    if (!open) return;
+    const c = new AbortController();
+    fetch("/api/credits", { signal: c.signal }).then((r) => (r.ok ? r.json() : null)).then((r: { left: number } | null) => r && setCredits(r.left)).catch(() => {});
+    return () => c.abort();
   }, [open]);
 
   const tiles = [
@@ -180,6 +191,12 @@ export function UserMenu({ user, locale, labels }: { user: Me; locale: string; l
                 </Link>
               ))}
             </div>
+
+            <Link href={`${base}/account?tab=usage`} role="menuitem" onClick={close} className="mt-1.5 flex items-center gap-3 rounded-2xl px-3 py-2 text-sm transition hover:bg-muted">
+              <Coins className="size-[18px] text-muted-foreground" />
+              <span className="flex-1 font-medium">{creditText(locale as Locale).title}</span>
+              <span className="font-semibold tabular-nums">{credits === null ? "" : formatNumber(credits, locale as Locale)}</span>
+            </Link>
 
             {["teacher", "editor", "admin", "super_admin"].includes(user.role) && (
               <Link

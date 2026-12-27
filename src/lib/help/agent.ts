@@ -131,7 +131,7 @@ const L = {
     certs: "Your certificates:",
     noCerts: "No certificates yet. Finish every lesson of a course and one is issued automatically.",
     prices: "Nirdeshona Pro prices right now:",
-    priceNote: "Each comes with a **14-day free trial** and no auto-renewal. Online payment (bKash, Nagad, Rocket, card) is coming soon; to buy now, let us know. Free still includes articles, practice exams, revision and tools.",
+    priceNote: "Each comes with a **14-day free trial** and no auto-renewal. Online payment (bKash, Nagad, Rocket, card) is coming soon; to buy now, let us know. Free still includes blog posts, practice exams, revision and tools.",
     live: "Upcoming live exams:",
     noLive: "No live exam is scheduled right now. You'll get a notification when one is; meanwhile try a [practice exam](/en/exams).",
     pct: (n: number) => `${n}%`,
@@ -261,6 +261,8 @@ async function compareAnswer(lang: Lang): Promise<AgentReply> {
   const per = { day: bn ? "/দিন" : "/day", month: bn ? "/মাস" : "/month", total: "" };
   const show = (k: Feature, v: number | null) => (FEATURES[k].period === "total" ? (v === 0 ? "—" : "✓") : v === null ? (bn ? "যত খুশি" : "No limit") : v === 0 ? "—" : `${v.toLocaleString(bn ? "bn-BD" : "en-US")}${per[FEATURES[k].period]}`);
   const rows = (Object.keys(FEATURES) as Feature[]).filter((k) => FEATURES[k].live && a[k] !== b[k]).map((k) => `| ${bn ? FEATURES[k].bn : FEATURES[k].en} | ${show(k, a[k])} | ${show(k, b[k])} |`);
+  const num = (v: number) => v.toLocaleString(bn ? "bn-BD" : "en-US");
+  rows.unshift(`| ${bn ? "AI ক্রেডিট" : "AI credits"} | ${num(plans.find((p) => p.slug === "free")?.credits ?? 0)}${per.month} | ${num(pro?.credits ?? 0)}${per.month} |`);
   const text = bn
     ? `পরীক্ষা, ফলাফল, ব্যাখ্যা, রিভিশন, টুলস আর লেখা ফ্রিতেই আছে। প্রোতে যা বাড়ে:\n\n| | ফ্রি | প্রো |\n|---|---|---|\n${rows.join("\n")}\n\n[প্ল্যান ও দাম](/${lang}/pricing)`
     : `Exams, results, explanations, revision, tools and blog posts are free. Pro adds:\n\n| | Free | Pro |\n|---|---|---|\n${rows.join("\n")}\n\n[Plans & pricing](/${lang}/pricing)`;

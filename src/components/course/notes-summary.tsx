@@ -4,6 +4,7 @@ import { Check, Copy, RefreshCw, Sparkles } from "@/components/icons";
 import { useState } from "react";
 import ReactMarkdown from "react-markdown";
 
+import { CreditLine, type ToolCredits } from "@/components/credits/credit-line";
 import { Overlay } from "@/components/ui/sheet";
 import { formatDate, formatNumber, type Locale } from "@/lib/i18n/config";
 import type { Dict } from "@/lib/i18n/dict";
@@ -17,20 +18,20 @@ export function NotesSummaryButton({
   courseId,
   courseTitle,
   saved: initialSaved,
-  remaining: initialRemaining,
+  credits,
   L,
   locale,
 }: {
   courseId: string;
   courseTitle: string;
   saved: SavedSummary | null;
-  remaining: number | null;
+  credits: ToolCredits | null;
   L: L;
   locale: Locale;
 }) {
   const [open, setOpen] = useState(false);
   const [saved, setSaved] = useState(initialSaved);
-  const [remaining, setRemaining] = useState(initialRemaining);
+  const [remaining, setRemaining] = useState(credits?.left ?? null);
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
@@ -65,7 +66,6 @@ export function NotesSummaryButton({
     window.setTimeout(() => setCopied(false), 1500);
   }
 
-  const left = remaining === null ? L.unlimited : L.left.replace("{n}", formatNumber(remaining, locale));
   const btn = "inline-flex h-10 items-center justify-center gap-2 rounded-full px-5 text-sm font-semibold disabled:opacity-60";
 
   return (
@@ -110,7 +110,7 @@ export function NotesSummaryButton({
             </>
           )}
           <div className="flex flex-wrap items-center gap-2 border-t border-border pt-3">
-            <button type="button" onClick={() => void make()} disabled={busy || (remaining === 0 && !saved)} className={`${btn} bg-foreground text-background`}>
+            <button type="button" onClick={() => void make()} disabled={busy || (!!credits && remaining !== null && remaining < credits.cost && !saved)} className={`${btn} bg-foreground text-background`}>
               {saved ? <RefreshCw className="size-4" /> : <Sparkles className="size-4" />} {saved ? L.refresh : L.make}
             </button>
             {saved && (
@@ -118,8 +118,8 @@ export function NotesSummaryButton({
                 {copied ? <Check className="size-4" /> : <Copy className="size-4" />} {copied ? L.copied : L.copy}
               </button>
             )}
-            <span className="ml-auto text-xs text-muted-foreground">{left}</span>
           </div>
+          {credits && remaining !== null && <CreditLine cost={credits.cost} left={remaining} renewsAt={credits.renewsAt} lang={locale} />}
         </div>
       </Overlay>
     </>

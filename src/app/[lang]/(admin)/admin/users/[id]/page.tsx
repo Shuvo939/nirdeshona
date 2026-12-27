@@ -13,6 +13,7 @@ import { getUserDetail, memberRolesFor } from "@/lib/admin/users";
 import { requireRole, roleAtLeast } from "@/lib/auth/session";
 import { formatDate, formatNumber, isLocale } from "@/lib/i18n/config";
 import { awardedBadges } from "@/lib/points";
+import { creditBalance } from "@/lib/credits";
 import { entitlements, listPlans, planHistory } from "@/lib/plans";
 import { profileHref } from "@/lib/profile/link";
 import { publicUrl } from "@/lib/storage/url";
@@ -49,7 +50,7 @@ export default async function UserDetail({ params }: PageProps<"/[lang]/admin/us
   if (!d) notFound();
   const { user: u, profile: p } = d;
   const badges = await awardedBadges(u.id).catch(() => []);
-  const [ent, allPlans, history, memberRoles] = await Promise.all([entitlements(u.id), listPlans(), planHistory(u.id), memberRolesFor(u.id)]);
+  const [credits, ent, allPlans, history, memberRoles] = await Promise.all([creditBalance(u.id), entitlements(u.id), listPlans(), planHistory(u.id), memberRolesFor(u.id)]);
   const nowMs = new Date().getTime();
   const base = `/${lang}/admin/users`;
   // Super admins are managed in the database only.
@@ -139,6 +140,7 @@ export default async function UserDetail({ params }: PageProps<"/[lang]/admin/us
               current={ent.plan ? `${ent.plan.nameEn}${ent.sub?.endsAt ? ` (until ${en(ent.sub.endsAt)})` : ""}` : "Free"}
               plans={allPlans.map((x) => ({ id: x.id, name: x.nameEn, active: x.active }))}
               usage={ent.rows}
+              credits={credits}
               subs={history.subs.map(({ sub, planName }) => ({
                 id: sub.id,
                 plan: planName,

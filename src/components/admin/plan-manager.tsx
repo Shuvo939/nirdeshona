@@ -17,12 +17,15 @@ export function PlanManager({
   current,
   usage,
   subs,
+  credits,
 }: {
   userId: string;
   plans: { id: string; name: string; active: boolean }[];
   current: string;
   usage: Usage[];
   subs: Sub[];
+  /** AI credits left, in all and of the plan's. */
+  credits: { total: number; plan: number; planAmount: number; bought: number };
 }) {
   const router = useRouter();
   const [pending, start] = useTransition();
@@ -39,6 +42,9 @@ export function PlanManager({
     <div className="flex flex-col gap-4 text-sm">
       <p>
         Current plan: <b>{current}</b>
+      </p>
+      <p>
+        AI credits left: <b>{credits.total}</b> ({credits.plan} of {credits.planAmount} from the plan, {credits.bought} bought or gifted)
       </p>
       <ul className="grid gap-2 sm:grid-cols-2">
         {usage
@@ -115,6 +121,7 @@ export function PlanManager({
       >
         <p className="font-semibold sm:col-span-2">Add credits</p>
         <select name="feature" className={input}>
+          <option value="ai">AI credits</option>
           {FEATURE_KEYS.map((k) => (
             <option key={k} value={k}>
               {FEATURES[k].en}

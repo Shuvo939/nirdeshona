@@ -1,5 +1,6 @@
 "use client";
 
+import type { ToolCredits } from "@/components/credits/credit-line";
 import { useConfirm } from "@/components/ui/confirm";
 import { DELETE_UI } from "@/lib/i18n/delete-strings";
 import { Check, Copy, Download, ExternalLink, FileDown, FileText, FileType, Hash, Lock, NotebookPen, Pencil, Pin, PinOff, Plus, Search, Trash2 } from "@/components/icons";
@@ -363,16 +364,16 @@ export function NotesBrowser({
   locale,
   initialCourse,
   summaries = {},
-  summaryLeft = null,
+  credits = null,
 }: {
   initial: PlacedNote[];
   labels: L;
   extra: NotesExtraLabels;
   locale: Locale;
   initialCourse?: string;
-  /** Saved AI summaries by course id (this language), and how many more this month. */
+  /** Saved AI summaries by course id (this language). */
   summaries?: Record<string, SavedSummary>;
-  summaryLeft?: number | null;
+  credits?: ToolCredits | null;
 }) {
   const [notes, setNotes] = useState(initial);
   const [q, setQ] = useState("");
@@ -501,7 +502,7 @@ export function NotesBrowser({
           <section key={g.courseId} className="rounded-3xl bg-card p-4 shadow-soft sm:p-5">
             <div className="flex items-center justify-between gap-2">
               <h2 className="min-w-0 flex-1 truncate text-lg font-bold">{g.courseTitle}</h2>
-              <NotesSummaryButton courseId={g.courseId} courseTitle={g.courseTitle} saved={summaries[g.courseId] ?? null} remaining={summaryLeft} L={extra.ai} locale={locale} />
+              <NotesSummaryButton courseId={g.courseId} courseTitle={g.courseTitle} saved={summaries[g.courseId] ?? null} credits={credits} L={extra.ai} locale={locale} />
               <DownloadMenu
                 notes={g.lessons.flatMap((l) => l.notes)}
                 title={`${extra.docTitle} — ${g.courseTitle}`}

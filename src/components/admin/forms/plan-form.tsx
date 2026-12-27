@@ -1,9 +1,13 @@
 "use client";
 
+import { useState } from "react";
+
 import { savePlan } from "@/app/actions/plans";
 import { ActionForm } from "@/components/admin/action-form";
+import { MarginTable } from "@/components/admin/margin-table";
 import { input, Label } from "@/components/admin/ui";
 import { FEATURES, FEATURE_KEYS } from "@/lib/plans/features";
+import { planMonths } from "@/lib/plans/price";
 
 type Plan = {
   id: string;
@@ -26,7 +30,14 @@ type Plan = {
 const PER = { day: "a day", month: "a month", total: "in total" };
 
 /** Create / edit a plan and its feature limits. */
-export function PlanForm({ plan, base }: { plan?: Plan; base: string }) {
+export function PlanForm({ plan, base, others, credits }: { plan?: Plan; base: string; others: { slug: string; price: number; months: number }[]; credits: number }) {
+  // The plan as typed, for the margin table under the prices.
+  const [draft, setDraft] = useState({ slug: plan?.slug ?? "new", price: plan?.priceBdt ?? 0, months: plan ? (planMonths(plan) ?? 0) : 1 });
+  const track = (form: HTMLFormElement | null) => {
+    if (!form) return;
+    const f = new FormData(form);
+    setDraft({ slug: String(f.get("slug") || "new"), price: Number(f.get("priceBdt")), months: planMonths({ interval: f.get("interval") as Plan["interval"], intervalCount: Number(f.get("intervalCount")) }) ?? 0 });
+  };
   const value = (k: string) => {
     const f = plan?.features.find((x) => x.feature === k);
     if (!f) return "default";
@@ -37,7 +48,7 @@ export function PlanForm({ plan, base }: { plan?: Plan; base: string }) {
       {(s) => (
         <>
           <input type="hidden" name="id" value={plan?.id ?? ""} />
-          <div className="grid gap-3 sm:grid-cols-2">
+          <div className="grid gap-3 sm:grid-cols-2" onInput={(e) => track(e.currentTarget.closest("form"))}>
             <Label text="Name (Bangla)" error={s?.fieldErrors?.nameBn}>
               <input name="nameBn" defaultValue={plan?.nameBn} required className={input} />
             </Label>
@@ -83,6 +94,12 @@ export function PlanForm({ plan, base }: { plan?: Plan; base: string }) {
               <input type="checkbox" name="featured" defaultChecked={plan?.featured ?? false} className="size-4" /> Recommended (highlighted on /pricing)
             </label>
           </div>
+          {draft.price > 0 && draft.months > 0 && (
+            <div className="rounded-2xl border border-border p-4">
+              <h3 className="mb-1 font-semibold">What the plans leave, with {credits} credits a month</h3>
+              <MarginTable plans={[...others.filter((o) => o.slug !== plan?.slug), draft]} credits={credits} />
+            </div>
+          )}
           <fieldset className="rounded-2xl border border-border p-3">
             <legend className="px-1 text-sm font-semibold">Feature limits</legend>
             <p className="mb-3 text-xs text-muted-foreground">

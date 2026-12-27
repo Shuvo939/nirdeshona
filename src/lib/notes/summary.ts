@@ -4,28 +4,23 @@ import { and, eq, sql } from "drizzle-orm";
 
 import { runForUser } from "@/lib/ai/run";
 import { myNotes } from "@/lib/courses";
+import { creditBalance } from "@/lib/credits";
 import { db } from "@/lib/db";
 import { courses, noteSummaries } from "@/lib/db/schema";
-import { entitlement } from "@/lib/plans";
 
 import { SUMMARY_CONTRACT } from "./contract";
 import { MIN_WORDS, notesText, noteWords, parseSummary, summaryPrompt, textHash, type Summary, type SummaryLang } from "./summary-rules";
 
 /*
- * AI summaries of a person's own lesson notes, one course at a time (Step 18, plan feature
- * `ai.summary`, site cap Admin → Settings → AI budget → summary). The result is kept per person,
+ * AI summaries of a person's own lesson notes, one course at a time (Step 18,
+ * paid with AI credits). The result is kept per person,
  * course and language; asking again with unchanged notes returns it without an AI call or a
- * count. Personal details are removed from the notes before they are sent.
+ * charge. Personal details are removed from the notes before they are sent.
  */
 
 export type SummaryResult =
   | ({ ok: true; cached: boolean; remaining: number | null; createdAt: string } & Summary)
   | { ok: false; error: "empty" | "too_short" | "exam" | "quota" | "busy" | "unavailable" | "rejected" };
-
-export async function summaryAllowance(userId: string) {
-  const e = await entitlement(userId, "ai.summary");
-  return { allowed: e.allowed, remaining: e.remaining };
-}
 
 /** Saved summaries of this person (for showing them without asking again). */
 export async function mySummaries(userId: string) {
@@ -48,7 +43,7 @@ export async function summarizeCourse(input: { userId: string; courseId: string;
     .where(and(eq(noteSummaries.userId, input.userId), eq(noteSummaries.courseId, input.courseId), eq(noteSummaries.lang, input.lang)))
     .limit(1);
   if (saved && saved.notesHash === hash) {
-    const { remaining } = await summaryAllowance(input.userId);
+    const { total: remaining } = await creditBalance(input.userId);
     return { ok: true, cached: true, remaining, summary: saved.summary, cards: saved.cards, createdAt: saved.createdAt.toISOString() };
   }
 
@@ -56,7 +51,8 @@ export async function summarizeCourse(input: { userId: string; courseId: string;
   let title = "";
   const r = await runForUser({
     userId: input.userId,
-    feature: "ai.summary",
+    action: "summary",
+    ref: `course:${input.courseId}`,
     contract: SUMMARY_CONTRACT,
     context: () => ({ lang: input.lang, course: title, notes: text }),
     request: async () => {

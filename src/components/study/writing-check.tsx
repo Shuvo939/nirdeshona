@@ -3,6 +3,7 @@
 import { CheckCircle2, ListChecks, PenLine, RotateCcw, TrendingUp } from "@/components/icons";
 import { useState, type FormEvent } from "react";
 
+import { CreditLine, type ToolCredits } from "@/components/credits/credit-line";
 import type { Dict } from "@/lib/i18n/dict";
 import { formatNumber } from "@/lib/i18n/config";
 import { ANSWER_MAX, ANSWER_MIN_WORDS, LEVELS, MARKS, QUESTION_MAX, words, type Feedback } from "@/lib/writing/rules";
@@ -14,7 +15,7 @@ type Result = ({ ok: true; remaining: number | null } & Feedback) | { ok: false;
 const field = "w-full rounded-2xl border border-border bg-background px-3 py-2.5 text-[0.95rem] outline-none focus:border-foreground";
 
 /** Question + answer in, examiner-style practice feedback out (lib/writing). Nothing is stored. */
-export function WritingCheck({ L, lang, remaining: initialRemaining }: { L: L; lang: "bn" | "en"; remaining: number | null }) {
+export function WritingCheck({ L, lang, credits }: { L: L; lang: "bn" | "en"; credits: ToolCredits }) {
   const [question, setQuestion] = useState("");
   const [answer, setAnswer] = useState("");
   const [marks, setMarks] = useState<number>(10);
@@ -22,11 +23,11 @@ export function WritingCheck({ L, lang, remaining: initialRemaining }: { L: L; l
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [fb, setFb] = useState<Feedback | null>(null);
-  const [remaining, setRemaining] = useState(initialRemaining);
+  const [remaining, setRemaining] = useState(credits.left);
 
   const n = words(answer);
   const num = (x: number) => formatNumber(x, lang);
-  const out = remaining === 0;
+  const out = remaining < credits.cost;
 
   async function submit(e: FormEvent) {
     e.preventDefault();
@@ -43,11 +44,11 @@ export function WritingCheck({ L, lang, remaining: initialRemaining }: { L: L; l
       const r = (await res.json().catch(() => ({ ok: false, error: res.status === 429 ? "slow" : "unavailable" }))) as Result | { error: string };
       if ("ok" in r && r.ok) {
         setFb(r);
-        setRemaining(r.remaining);
+        if (r.remaining !== null) setRemaining(r.remaining);
         window.setTimeout(() => document.getElementById("writing-result")?.scrollIntoView({ behavior: "smooth", block: "start" }), 50);
       } else {
         const code = ("error" in r && r.error in L.errors ? r.error : res.status === 429 ? "slow" : "unavailable") as keyof L["errors"];
-        if (code === "quota") setRemaining(0);
+        if (code === "quota") setRemaining((v) => Math.min(v, credits.cost - 1));
         setError(L.errors[code]);
       }
     } catch {
@@ -105,7 +106,7 @@ export function WritingCheck({ L, lang, remaining: initialRemaining }: { L: L; l
           >
             <PenLine className="size-4" /> {busy ? L.checking : L.check}
           </button>
-          <span className="text-xs text-muted-foreground">{remaining === null ? L.unlimited : L.left.replace("{n}", num(remaining))}</span>
+          <CreditLine cost={credits.cost} left={remaining} renewsAt={credits.renewsAt} lang={lang} />
         </div>
       </form>
 

@@ -8,8 +8,7 @@ import { bumpActivity } from "./progress";
 import { lessonText, parseAnswer, systemPrompt, userPrompt, type Turn, type TutorMode } from "./tutor-rules";
 
 /*
- * The HSC ICT tutor: the site's AI tutor (same daily quota `ai.tutor` and the same site-wide
- * budget), told which lesson the student is on and given their code and output. Closed during a
+ * The HSC ICT tutor: the site's AI tutor (the same AI credits), told which lesson the student is on and given their code and output. Closed during a
  * live exam. Nothing of the conversation or a photo is stored (the browser keeps the chats);
  * personal details are removed first.
  */
@@ -18,7 +17,7 @@ export type IctTutorResult = { ok: true; answer: string; remaining: number | nul
 export async function askIctTutor(input: { userId: string; mode: TutorMode; question: string; lesson?: string; code?: string; lang?: string; output?: string; history?: Turn[]; photo?: ArrayBuffer }): Promise<IctTutorResult> {
   const r = await runForUser({
     userId: input.userId,
-    feature: "ai.tutor",
+    action: "tutor",
     contract: ICT_TUTOR_CONTRACT,
     context: () => ({ question: input.question, code: input.code?.trim() ? input.lang : undefined }),
     photo: input.photo,

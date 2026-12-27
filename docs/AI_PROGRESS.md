@@ -9,7 +9,7 @@ continues from the first step that is not done.
 | 1 | Disha and chats always a popup on phones; the header's theme button | done (#418) |
 | 2 | No site-wide daily AI limits | done |
 | 3 | Leftover "article" wording and pages (W0) | done |
-| 4 | New plans and prices (4a, done), then AI credits (4b), waiting written answers (4c), packs and purchase requests (4d) | in progress |
+| 4 | New plans and prices (4a, done), then AI credits (4b, done), waiting written answers (4c), packs and purchase requests (4d) | in progress |
 | 5 | Disha: feedback, reports, the admin section | to do |
 | 6 | "More practice": the hub and nine tools, one PR each | to do |
 | 7 | One table of which AI does what; Disha's help and comment translation on Workers AI (W1–W3) | to do |
@@ -31,6 +31,9 @@ continues from the first step that is not done.
   redirect. Help-centre pieces are still called help articles (they were never blog posts). The table keeps its name.
 - **Step 4a.** The market comparison on `/pricing` is gone altogether: none of its rows had a source. Lifetime plans can't be
   made either (longer than a year). `carriedDays()` turns remaining days into days of equal worth; purchase approval (4d) uses it.
+- **Step 4b.** Study tools use a key made on the server for each run; exams use one key per attempt. Unused Free credits are parked when a plan
+  starts and return if Free comes back in the same month. Notices at 20% and at zero show in the bell; e-mail is off by default. The
+  daily limits of the free AI help and of comment translation come with step 7, where those calls move to Workers AI.
 
 ## Left for Shuvo
 

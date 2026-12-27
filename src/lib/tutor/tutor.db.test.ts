@@ -34,8 +34,8 @@ describe.runIf(process.env.ITEST)("AI tutor retrieval (local Postgres)", () => {
   });
 });
 
-describe.runIf(process.env.ITEST)("AI tutor quota (local Postgres, AI mocked)", () => {
-  it("answers, counts uses and stops at the daily quota", { timeout: 60_000 }, async () => {
+describe.runIf(process.env.ITEST)("AI tutor credits (local Postgres, AI mocked)", () => {
+  it("answers, charges for each and stops when the credits are used up", { timeout: 60_000 }, async () => {
     vi.resetModules();
     vi.doMock("@/lib/ai", async (orig) => {
       const real = await orig<typeof import("@/lib/ai")>();
@@ -47,25 +47,24 @@ describe.runIf(process.env.ITEST)("AI tutor quota (local Postgres, AI mocked)", 
     });
     const { db } = await import("@/lib/db");
     const s = await import("@/lib/db/schema");
-    const { and, eq } = await import("drizzle-orm");
+    const { eq } = await import("drizzle-orm");
     const { askTutor } = await import("./index");
-    const { FEATURES } = await import("@/lib/plans");
+    // Free: 100 credits a month.
+    const uses = 100 / 4;
     const id = `itest-tutor-${Date.now()}`;
     await db.insert(s.users).values({ id, name: "Tutor test", email: `${id}@example.invalid`, emailVerified: true });
     try {
-      const free = FEATURES["ai.tutor"].free!;
       const first = await askTutor({ userId: id, question: "সালোকসংশ্লেষণ কী?", history: [], lang: "bn" });
       expect(first.ok).toBe(true);
       if (first.ok) {
         expect(first.answer).toContain("খাদ্য");
-        expect(first.remaining).toBe(free - 1);
+        expect(first.remaining).toBe(96);
         expect(first.sources.length).toBeLessThanOrEqual(1); // source 7 doesn't exist
       }
-      for (let i = 1; i < free; i++) expect((await askTutor({ userId: id, question: "আবার বলো সালোকসংশ্লেষণ", history: [], lang: "bn" })).ok).toBe(true);
+      for (let i = 1; i < uses; i++) expect((await askTutor({ userId: id, question: "আবার বলো সালোকসংশ্লেষণ", history: [], lang: "bn" })).ok).toBe(true);
       const over = await askTutor({ userId: id, question: "আরেকটা প্রশ্ন সালোকসংশ্লেষণ", history: [], lang: "bn" });
       expect(over).toEqual({ ok: false, error: "quota", remaining: 0 });
     } finally {
-      await db.delete(s.usageCounters).where(and(eq(s.usageCounters.userId, id), eq(s.usageCounters.feature, "ai.tutor")));
       await db.delete(s.users).where(eq(s.users.id, id));
       vi.doUnmock("@/lib/ai");
     }

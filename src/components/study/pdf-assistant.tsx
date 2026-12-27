@@ -1,5 +1,6 @@
 "use client";
 
+import { CreditLine, type ToolCredits } from "@/components/credits/credit-line";
 import { FileText, RotateCcw, SendHorizontal, Sparkles, Upload } from "@/components/icons";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import ReactMarkdown from "react-markdown";
@@ -13,7 +14,6 @@ import { chunkPages, FILE_MAX, PAGES_MAX, pickChunks, QUESTION_MAX, readability,
 import { cn } from "@/lib/utils";
 
 import { ChatsMenu } from "./chats-menu";
-import { UsageMeter, type Usage } from "./usage-meter";
 
 type L = Dict["study"]["pdf"];
 type Msg = { role: "user" | "assistant"; text: string; pages?: number[]; error?: boolean };
@@ -55,18 +55,15 @@ export function PdfAssistant({
   L,
   lang,
   userId,
-  usage,
-  U,
+  credits,
   C,
 }: {
   L: L;
   lang: "bn" | "en";
   userId: string;
-  usage: Usage;
-  U: Dict["study"]["usage"];
+  credits: ToolCredits;
   C: Dict["study"]["chats"];
 }) {
-  const initialRemaining = usage.remaining;
   const [doc, setDoc] = useState<Doc | null>(null);
   const [chatId, setChatId] = useState<string | null>(null);
   const [progress, setProgress] = useState<{ p: number; t: number } | null>(null);
@@ -74,11 +71,11 @@ export function PdfAssistant({
   const [msgs, setMsgs] = useState<Msg[]>([]);
   const [text, setText] = useState("");
   const [busy, setBusy] = useState(false);
-  const [remaining, setRemaining] = useState(initialRemaining);
+  const [remaining, setRemaining] = useState(credits.left);
   const input = useRef<HTMLInputElement>(null);
   const end = useRef<HTMLDivElement>(null);
   const num = (x: number) => formatNumber(x, lang);
-  const out = remaining === 0;
+  const out = remaining < credits.cost;
 
   // Reopen the latest PDF and its conversation after hydration.
   useEffect(() => {
@@ -168,10 +165,10 @@ export function PdfAssistant({
       const r = (await res.json().catch(() => ({ ok: false, error: res.status === 429 ? "slow" : "unavailable" }))) as Reply | { error: string };
       if ("ok" in r && r.ok) {
         setMsgs((m) => [...m, { role: "assistant", text: r.answer, pages: r.pages }]);
-        setRemaining(r.remaining);
+        if (r.remaining !== null) setRemaining(r.remaining);
       } else {
         const code = ("error" in r && r.error in L.errors ? r.error : res.status === 429 ? "slow" : "unavailable") as keyof L["errors"];
-        if (code === "quota") setRemaining(0);
+        if (code === "quota") setRemaining((v) => Math.min(v, credits.cost - 1));
         setMsgs((m) => [...m, { role: "assistant", text: L.errors[code], error: true }]);
       }
     } catch {
@@ -216,7 +213,7 @@ export function PdfAssistant({
             </p>
           )}
         </section>
-        <UsageMeter usage={usage} remaining={remaining} L={U} lang={lang} className="px-1" />
+        <CreditLine cost={credits.cost} left={remaining} renewsAt={credits.renewsAt} lang={lang} className="px-1" />
         <p className="text-xs text-muted-foreground">{L.note}</p>
       </div>
     );
@@ -322,7 +319,7 @@ export function PdfAssistant({
           </button>
         </div>
         <div className="mt-2.5 flex flex-col gap-2 px-1 text-xs text-muted-foreground">
-          <UsageMeter usage={usage} remaining={remaining} L={U} lang={lang} />
+          <CreditLine cost={credits.cost} left={remaining} renewsAt={credits.renewsAt} lang={lang} />
           {msgs.length > 0 && (
             <button type="button" onClick={() => setMsgs([])} className="inline-flex items-center gap-1 font-semibold hover:text-foreground">
               <RotateCcw className="size-3" /> {L.clear}

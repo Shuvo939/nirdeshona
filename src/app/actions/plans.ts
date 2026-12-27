@@ -1,12 +1,13 @@
 "use server";
 
-import { and, eq, inArray } from "drizzle-orm";
+import { and, desc, eq, gt, inArray } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 
 import { logActivity } from "@/lib/audit";
 import { actionUser, fieldErrors, type ActionState } from "@/lib/auth/action";
 import { getSessionUser } from "@/lib/auth/session";
+import { addCredits } from "@/lib/credits";
 import { db } from "@/lib/db";
 import { creditGrants, planFeatures, plans, subscriptions } from "@/lib/db/schema";
 import { FEATURE_KEYS, isFeature } from "@/lib/plans/features";
@@ -56,7 +57,11 @@ export async function savePlan(_p: ActionState, form: FormData): Promise<ActionS
   if (clash && clash.id !== id) return { fieldErrors: { slug: "This slug is taken" } };
   let planId = id;
   if (planId) await db.update(plans).set(values).where(eq(plans.id, planId));
-  else [{ id: planId }] = await db.insert(plans).values(values).returning({ id: plans.id });
+  else {
+    // Every Pro plan has the same credits (Admin → AI credits).
+    const [pro] = v.priceBdt > 0 ? await db.select({ credits: plans.credits, trialCredits: plans.trialCredits }).from(plans).where(gt(plans.priceBdt, 0)).orderBy(desc(plans.active)).limit(1) : [];
+    [{ id: planId }] = await db.insert(plans).values({ ...values, ...pro }).returning({ id: plans.id });
+  }
 
   const rows: { planId: string; feature: string; limit: number | null }[] = [];
   for (const k of FEATURE_KEYS) {
@@ -124,18 +129,19 @@ export async function cancelSubscription(id: string): Promise<ActionState> {
 
 const Credit = z.object({
   userId: z.string().min(1),
-  feature: z.string().refine(isFeature),
+  feature: z.string().refine((f) => f === "ai" || isFeature(f)),
   amount: z.coerce.number().int().min(1).max(100_000),
   days: z.coerce.number().int().min(0).max(3650),
   note: z.string().trim().max(300).optional(),
 });
 
-/** Extra uses of one feature (a credit pack, a gift, compensation). */
+/** AI credits (feature "ai"), or extra uses of one plan feature. */
 export async function grantCredits(input: z.input<typeof Credit>): Promise<ActionState> {
   const me = await actionUser("super_admin");
   const c = Credit.safeParse(input);
   if (!c.success) return { error: "invalid" };
-  await db.insert(creditGrants).values({
+  if (c.data.feature === "ai") await addCredits(c.data.userId, { amount: c.data.amount, source: "gift", days: c.data.days || null, by: me.id, note: c.data.note });
+  else await db.insert(creditGrants).values({
     userId: c.data.userId,
     feature: c.data.feature,
     amount: c.data.amount,

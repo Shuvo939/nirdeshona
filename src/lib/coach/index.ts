@@ -3,11 +3,11 @@ import "server-only";
 import { and, eq, gt, gte, isNotNull, lt, sql } from "drizzle-orm";
 
 import { runForUser } from "@/lib/ai/run";
+import { creditBalance } from "@/lib/credits";
 import { db } from "@/lib/db";
 import { attemptAnswers, chapters, coachReports, examAttempts, questions, subjects } from "@/lib/db/schema";
 import { released } from "@/lib/exam/released";
 import { textHash } from "@/lib/notes/summary-rules";
-import { entitlement } from "@/lib/plans";
 import { askable } from "@/lib/study";
 
 import { COACH_CONTRACT } from "./contract";
@@ -15,9 +15,9 @@ import { buildStats, coachPrompt, digest, MIN_ANSWERS, parsePlan, statsKey, WIND
 
 /*
  * The performance coach (Step 18). Per-topic results come from the person's graded answers of
- * the last 90 days (free, no AI). The AI advice (plan feature `ai.coach`, site cap Admin →
- * Settings → AI budget → coach) sees only subject names and numbers; it is kept per person and
- * reused while the results are unchanged, without an AI call or a count.
+ * the last 90 days (free, no AI). The AI advice (paid with AI credits)
+ * sees only subject names and numbers; it is kept per person and
+ * reused while the results are unchanged, without an AI call or a charge.
  */
 
 const DAY = 86_400_000;
@@ -98,11 +98,6 @@ export async function coachExtras(userId: string): Promise<CoachExtras> {
   };
 }
 
-export async function coachAllowance(userId: string) {
-  const e = await entitlement(userId, "ai.coach");
-  return { allowed: e.allowed, remaining: e.remaining };
-}
-
 /** The saved advice, and whether it still matches the current results. */
 export async function savedAdvice(userId: string, stats: CoachStats, lang: CoachLang) {
   const [r] = await db.select().from(coachReports).where(eq(coachReports.userId, userId)).limit(1);
@@ -120,13 +115,13 @@ export async function coachAdvice(userId: string, lang: CoachLang): Promise<Advi
   const hash = textHash(statsKey(stats, lang), lang);
   const saved = await savedAdvice(userId, stats, lang);
   if (saved?.current) {
-    const { remaining } = await coachAllowance(userId);
+    const { total: remaining } = await creditBalance(userId);
     return { ok: true, plan: saved.plan, createdAt: saved.createdAt, cached: true, remaining };
   }
   const now = new Date();
   const r = await runForUser({
     userId,
-    feature: "ai.coach",
+    action: "coach",
     contract: COACH_CONTRACT,
     context: () => ({ lang, stats }),
     request: () => ({ system: coachPrompt(lang), user: `RESULTS:\n${digest(stats)}` }),

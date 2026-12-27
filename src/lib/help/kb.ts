@@ -264,6 +264,18 @@ export const KB: KbEntry[] = [
     },
   },
   {
+    id: "ai-credits",
+    keys: ["ক্রেডিট", "এআই ক্রেডিট", "ai ক্রেডিট", "ক্রেডিট শেষ", "ক্রেডিট কত", "credit", "credits", "ai credits", "out of credits"],
+    bn: {
+      q: "AI ক্রেডিট কী? শেষ হলে কী করব?",
+      a: "দিশার AI উত্তর, নোটের সারাংশ, নোট থেকে কুইজ, লিখিত উত্তর যাচাই, PDF সহকারী আর কোচের পরামর্শে **AI ক্রেডিট** খরচ হয়। কত লাগবে, আগেই লেখা থাকে।\n\n- প্রতি মাসে নতুন ক্রেডিট আসে; ফ্রি অ্যাকাউন্টেও। মাসের ক্রেডিট পরের মাসে জমা থাকে না।\n- কাজ ব্যর্থ হলে ক্রেডিট নিজে থেকেই ফেরত আসে।\n- সাইট নিয়ে আমাকে প্রশ্ন করতে, আর লাইভ পরীক্ষার মূল্যায়নে ক্রেডিট লাগে না।\n\nকত বাকি আর কবে নতুন আসবে, দেখুন [অ্যাকাউন্ট → ব্যবহার](/account?tab=usage) পাতায়। বেশি লাগলে [প্ল্যান ও দাম](/pricing) দেখুন।",
+    },
+    en: {
+      q: "What are AI credits? What if they run out?",
+      a: "Disha's AI answers, note summaries, quizzes from your notes, written-answer checks, the PDF assistant and the coach's advice use **AI credits**. The cost is shown before you start.\n\n- New credits come every month, on free accounts too. Monthly credits don't carry over.\n- If something fails, the credits come back by themselves.\n- Asking me about the site and marking in live exams cost nothing.\n\nSee what is left and when new ones come under [Account → Usage](/account?tab=usage). If you need more, see [Plans & pricing](/pricing).",
+    },
+  },
+  {
     id: "guest-exam",
     keys: ["লগইন ছাড়া", "অ্যাকাউন্ট ছাড়া", "গেস্ট", "without login", "guest", "no account", "without account"],
     bn: {

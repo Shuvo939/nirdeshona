@@ -9,7 +9,7 @@ import { PageHero } from "@/components/ui/page-hero";
 import { getSessionUser } from "@/lib/auth/session";
 import { isLocale } from "@/lib/i18n/config";
 import { getDict } from "@/lib/i18n/dict";
-import { quizAllowance } from "@/lib/quizmaker";
+import { creditsFor } from "@/lib/credits";
 import { href } from "@/lib/utils";
 
 export async function generateMetadata({ params }: PageProps<"/[lang]/study/quiz-maker">): Promise<Metadata> {
@@ -25,6 +25,7 @@ export default async function QuizMakerPage({ params }: PageProps<"/[lang]/study
   const t = getDict(lang);
   const L = t.study.quizMaker;
   const user = await getSessionUser();
+  const credits = user && (await creditsFor(user.id));
 
   return (
     <>
@@ -39,8 +40,8 @@ export default async function QuizMakerPage({ params }: PageProps<"/[lang]/study
         }
       />
       <div className="mx-auto max-w-3xl px-4 pb-10">
-        {user ? (
-          <QuizMaker L={L} lang={lang} remaining={(await quizAllowance(user.id)).remaining} />
+        {user && credits ? (
+          <QuizMaker L={L} lang={lang} credits={{ left: credits.left, renewsAt: credits.renewsAt, costs: { 5: credits.prices.quiz5, 10: credits.prices.quiz10 } }} />
         ) : (
           <section className="flex flex-col items-start justify-between gap-4 rounded-3xl bg-card p-6 shadow-soft sm:flex-row sm:items-center sm:p-8">
             <div>
