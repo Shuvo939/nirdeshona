@@ -77,7 +77,7 @@ test("what was skipped is listed, and a tap opens the exact place", async ({ pag
   const sent = page.waitForRequest((r) => (r.postData() ?? "").includes('"part":"written"'));
   await written.locator("summary").first().click();
   await sent;
-  await expect(page.getByText(/এই পাঠে .+ কাজ বাকি/)).toBeVisible();
+  await expect(page.getByRole("heading", { name: /এই পাঠে .+ কাজ বাকি/ })).toBeVisible();
 });
 
 test("search is in the bottom bar; the tour shows every feature and opens one", async ({ page }) => {

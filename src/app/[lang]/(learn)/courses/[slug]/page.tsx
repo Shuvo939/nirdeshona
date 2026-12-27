@@ -1,3 +1,6 @@
+import { SideRight, SideShell } from "@/components/ui/side-shell";
+import { CurriculumList } from "@/components/course/curriculum-list";
+import { CurriculumSearch } from "@/components/course/player-client";
 import { AdSlot } from "@/components/ads/ad-slot";
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
@@ -105,6 +108,9 @@ export default async function CoursePage({ params }: PageProps<"/[lang]/courses/
   const accessLabel = course.access === "pro" ? t.courses.pro : course.access === "mixed" ? t.courses.mixed : t.courses.free;
   const self = href(locale, `/courses/${course.slug}`);
   const instructor = course.instructorName ?? row.instructor;
+
+  // Shown with a lock in the sidebar: Pro lessons, and what needs enrolling.
+  const shut = new Set(lessons.filter((l) => !(staff || l.preview || ((!!enrollment || !!course.builtin) && lessonOpen(course.access, l, tier)))).map((l) => l.id));
 
   const cta = (
     <div id="course-cta" className="flex flex-col gap-4 rounded-3xl border border-border bg-card p-5 shadow-soft">
@@ -452,11 +458,22 @@ export default async function CoursePage({ params }: PageProps<"/[lang]/courses/
       )}
       <CourseTopBar title={course.title} fallback={href(locale, "/courses")} labels={{ back: t.courses.back, share: t.courses.share, copied: t.courses.copied }} account={<HeaderAccount locale={locale} labels={accountLabels} />} />
       <PlayerPanels course={{ id: course.id, slug: course.slug, enrolled: !!enrollment, staff }} builtin={course.builtin} locale={locale} community={t.community} notes={t.notes} newsHash={false} />
+      <SideShell
+        label={t.courses.contents}
+        sidebar={
+          <div className="-mx-3 -my-4">
+            <CurriculumSearch placeholder={t.courses.searchLessons} empty={t.courses.noLessonMatch}>
+              <CurriculumList curriculum={curriculum} current={null} here={enrollment?.lastLessonId ?? null} done={done} locked={shut} learn={learn} locale={locale} />
+            </CurriculumSearch>
+          </div>
+        }
+      >
+      <SideRight right={<div className="course-ui">{cta}</div>} label={t.courses.includes}>
       <main id="main" className="course-ui flex-1 pb-28 lg:pb-12">
       <section id="course-top" className="relative overflow-hidden bg-foreground text-background">
         <div className="pointer-events-none absolute inset-0 bg-[linear-gradient(to_right,rgb(255_255_255/0.05)_1px,transparent_1px),linear-gradient(to_bottom,rgb(255_255_255/0.05)_1px,transparent_1px)] [background-size:32px_32px]" aria-hidden />
         <div className="pointer-events-none absolute -left-24 bottom-[-6rem] size-72 rounded-full border-[36px] border-background/5" aria-hidden />
-        <div className="relative mx-auto grid max-w-6xl gap-8 px-4 py-8 sm:py-12 lg:grid-cols-[minmax(0,1fr)_22rem] lg:items-center">
+        <div className="relative mx-auto grid max-w-6xl gap-8 px-4 py-8 sm:py-12 lg:px-6 min-[1536px]:grid-cols-[minmax(0,1fr)_20rem] min-[1536px]:items-center">
           <div className="min-w-0">
           <nav className="mb-4 flex flex-wrap items-center gap-1.5 text-xs font-semibold opacity-70" aria-label="breadcrumb">
             <Link href={href(locale, "/courses")} className="hover:underline">{t.courses.title}</Link>
@@ -507,11 +524,11 @@ export default async function CoursePage({ params }: PageProps<"/[lang]/courses/
             ))}
           </dl>
           </div>
-          <CourseCover title={course.title} coverKey={course.coverKey} seed={course.slug} className="aspect-[16/10] rounded-3xl shadow-2xl ring-1 ring-background/10 max-lg:hidden" />
+          <CourseCover title={course.title} coverKey={course.coverKey} seed={course.slug} className="aspect-[16/10] rounded-3xl shadow-2xl ring-1 ring-background/10 max-[1535.98px]:hidden" />
         </div>
       </section>
 
-      <div className="mx-auto grid max-w-6xl gap-6 px-4 pt-6 lg:grid-cols-[minmax(0,1fr)_22rem]">
+      <div className="mx-auto grid max-w-6xl gap-6 px-4 pt-6 lg:px-6">
         {/* min-h: a short tab must not pull the page up from under the reader. */}
         <div className={cn("min-h-[70vh] min-w-0 lg:order-1", enrollment ? "order-1" : "order-2")}>
           <Segments
@@ -527,12 +544,14 @@ export default async function CoursePage({ params }: PageProps<"/[lang]/courses/
         </div>
 
         {/* Phones, once enrolled: "my learning" has all of this except the way to Pro. */}
-        <aside className={cn("lg:order-2", enrollment ? "order-2" : "order-1", enrollment && !(sells && tier !== "pro") && "max-lg:hidden")}>
-          <div className="lg:sticky lg:top-20">{cta}</div>
+        <aside className={cn("xl:hidden", enrollment ? "order-2" : "order-1", enrollment && !(sells && tier !== "pro") && "max-lg:hidden")}>
+          {cta}
         </aside>
       </div>
 
       </main>
+      </SideRight>
+      </SideShell>
       {/* Phones: once the enrol card has scrolled away, the main action stays at hand above the tab bar. */}
       <StickyEnrollBar
         watch={enrollment ? "course-top" : "course-cta"}

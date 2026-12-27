@@ -851,6 +851,66 @@ export function ReadingSkeleton() {
   );
 }
 
+/** A lesson of any course: the course's bar, its lessons at the left, the lesson, progress and tools at the right. */
+export function LessonSkeleton() {
+  return (
+    <div className="course-ui bg-surface">
+      <div data-site-header className="sticky top-0 z-30 border-b border-border bg-background" aria-hidden>
+        <div className="mx-auto flex max-w-7xl items-center gap-3 px-4 py-2.5 lg:h-[4.5rem]">
+          <Skeleton className="size-9 shrink-0 rounded-xl" />
+          <Skeleton className="size-9 shrink-0 rounded-xl max-sm:hidden" />
+          <div className="flex-1">
+            <Skeleton className="h-5 w-40 max-w-full rounded-lg" />
+            <Skeleton className="mt-2 h-1.5 w-full rounded-full" />
+          </div>
+          <Skeleton className="h-10 w-24 shrink-0 rounded-full lg:hidden" />
+          <Skeleton className="size-9 shrink-0 rounded-full" />
+        </div>
+      </div>
+      <SideShell
+        sidebar={
+          <div className="flex flex-col gap-4" aria-hidden>
+            <Skeleton className="h-6 w-32 rounded-lg" />
+            {times(9, (i) => (
+              <div key={i} className="flex items-start gap-3">
+                <Skeleton className="size-5 shrink-0 rounded-full" />
+                <div className="flex-1">
+                  <Skeleton className="h-4 w-full rounded-lg" />
+                  <Skeleton className="mt-2 h-3 w-20 rounded-lg" />
+                </div>
+              </div>
+            ))}
+          </div>
+        }
+      >
+        <SideRight
+          right={
+            <>
+              <SideCard rows={2} />
+              <SideCard rows={3} />
+            </>
+          }
+        >
+          <Status className="mx-auto flex w-full max-w-3xl flex-col gap-5 px-4 py-6 lg:px-6">
+            <div>
+              <Skeleton className="h-4 w-48 rounded-lg" />
+              <Skeleton className="mt-3 h-8 w-3/4 rounded-xl" />
+              <Skeleton className="mt-3 h-4 w-32 rounded-lg" />
+            </div>
+            <div className="rounded-3xl border border-border bg-card p-5 shadow-soft sm:p-8">
+              <Lines n={4} />
+              <Skeleton className="my-6 h-6 w-40 rounded-lg" />
+              <Lines n={5} />
+              <Skeleton className="my-6 h-6 w-48 rounded-lg" />
+              <Lines n={4} />
+            </div>
+          </Status>
+        </SideRight>
+      </SideShell>
+    </div>
+  );
+}
+
 /** Dashboard overview: cover with the photo, continue beside the profile, numbers. */
 export function DashboardSkeleton() {
   return (

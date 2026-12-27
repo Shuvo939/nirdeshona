@@ -555,6 +555,11 @@ export const DOC_PAGES: DocMeta[] = [
    },
    {
     "depth": 3,
+    "id": "ল্যাপটপে-কোর্সের-নতুন-সাজ",
+    "text": "ল্যাপটপে কোর্সের নতুন সাজ"
+   },
+   {
+    "depth": 3,
     "id": "দিশার-সাজেশন-এখন-আপনার-জন্য",
     "text": "দিশার সাজেশন এখন আপনার জন্য"
    },
@@ -1913,6 +1918,11 @@ export const DOC_PAGES: DocMeta[] = [
     "depth": 2,
     "id": "december-2026",
     "text": "December 2026"
+   },
+   {
+    "depth": 3,
+    "id": "a-tidier-course-on-computers",
+    "text": "A tidier course on computers"
    },
    {
     "depth": 3,

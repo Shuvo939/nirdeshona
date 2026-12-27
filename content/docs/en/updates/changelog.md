@@ -7,6 +7,9 @@ updated: 2026-12-27
 
 ## December 2026
 
+### A tidier course on computers
+Every course page now has the whole course at the left: sections, chapters and lessons, with the one you are reading marked. At the right are your progress, the next lesson, the daily goal, what is on this page, and tools such as Q&A, notes and Disha, so the top bar is much lighter. Phones stay as they were.
+
 ### Disha's suggestions are yours now
 Disha no longer opens with the same questions for everyone: they follow the page you are on, your last exam, revision due, the course in progress and your class, and change a little every day. Ask "Where did I go wrong in my last exam?", "Where am I weak?" or "What should I study today?" and the answer comes from your own data. Questions about the site are answered more accurately, and Bangla typed in English letters is understood. [More](/docs/learners/results-revision)
 

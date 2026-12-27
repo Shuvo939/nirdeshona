@@ -1,3 +1,4 @@
+import { IctColumns } from "@/components/ict/course-right";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
@@ -40,7 +41,8 @@ export default async function ChapterCheckPage({ params }: PageProps<"/[lang]/ic
   const nextHref = next ? `${base}/${next.slug}/${next.lessons[0].slug}` : `${base}/tests`;
   const nextLabel = next ? T.startNext.replace("{n}", num(next.n)) : T.lastGo;
   return (
-    <div className="mx-auto max-w-3xl px-4 pb-28 pt-4 sm:pb-16 sm:pt-6">
+    <IctColumns locale={lang}>
+    <div className="mx-auto w-full max-w-3xl px-4 pb-28 pt-4 sm:pb-16 sm:pt-6 lg:px-6">
       <Crumbs items={[{ label: L.title, href: base }, { label: `${L.chapter} ${num(c.n)}`, href: `${base}/${c.slug}` }, { label: L.assessShort }]} className="max-sm:hidden" />
       <div className="mt-3 flex flex-col gap-6">
         <header>
@@ -87,5 +89,6 @@ export default async function ChapterCheckPage({ params }: PageProps<"/[lang]/ic
         />
       </div>
     </div>
+    </IctColumns>
   );
 }

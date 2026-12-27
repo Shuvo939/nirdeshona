@@ -41,13 +41,14 @@ export function CurriculumSearch({ placeholder, empty, children }: { placeholder
         if (hit) inModule++;
       });
       m.hidden = inModule === 0;
+      if (needle && inModule && m instanceof HTMLDetailsElement) m.open = true;
       shown += inModule;
     });
     setNone(shown === 0);
   }, [q]);
   return (
     <div ref={box}>
-      <label className="sticky top-0 z-10 flex items-center gap-2 border-b border-border bg-card px-4 py-2.5">
+      <label className="sticky top-0 z-10 flex lg:-top-4 items-center gap-2 border-b border-border bg-card px-4 py-2.5">
         <Search className="size-4 shrink-0 text-muted-foreground" />
         <input value={q} onChange={(e) => setQ(e.target.value)} placeholder={placeholder} aria-label={placeholder} className="min-w-0 flex-1 bg-transparent py-1 text-sm outline-none" />
       </label>

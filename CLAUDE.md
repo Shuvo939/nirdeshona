@@ -57,6 +57,7 @@ email via **Resend** (one provider; a second, e.g. AWS SES, can be added later) 
   outside globals.css and the email template. Mobile header: menu · logo · language + account.
   Laptop pages with a sidebar use `SideShell` (`ui/side-shell.tsx`): full-height sidebar at the left edge, nothing under it, and a `SideFooter`
   kind under the content column only; never put a full-width footer or a floating sidebar card there. A page with a right-hand column too uses `SideRight` (same file): full height on both sides, footer under the middle only.
+  Course pages: the course's sections and lessons at the left, page parts, progress and tools at the right (ICT: `IctColumns`, others: `CurriculumList` + `PanelTiles`); header buttons the right column repeats go in `[data-course-dup]`.
   Bottom bars (site, course, lesson, exam): equal square-cornered cells, 3.75rem + safe area; the open or pressed one is shaded edge to edge (the lesson bar keeps its rounded green prev / next).
   Signed-in people see the app icon (`/apple-icon.png`) instead of the wordmark in every header and menu (`SiteLogo`, CSS on `html[data-account]`).
 

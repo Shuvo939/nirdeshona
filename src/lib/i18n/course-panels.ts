@@ -7,6 +7,8 @@ const bn = {
   minimise: "ছোট করো",
   thisLesson: "এই লেসন",
   wholeCourse: "পুরো কোর্স",
+  onPage: "এই পাতায়",
+  tools: "টুল",
   scope: "কোথাকার",
   // Q&A
   askLesson: "এই লেসন নিয়ে কী জানতে চাও?",
@@ -60,6 +62,8 @@ const en: PanelWords = {
   minimise: "Minimise",
   thisLesson: "This lesson",
   wholeCourse: "Whole course",
+  onPage: "On this page",
+  tools: "Tools",
   scope: "Where",
   askLesson: "What would you like to know about this lesson?",
   askCourse: "What would you like to know about the course?",

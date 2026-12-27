@@ -1,3 +1,4 @@
+import { IctColumns } from "@/components/ict/course-right";
 import { CourseAd } from "@/components/ict/course-ad";
 import type { Metadata } from "next";
 import { ClipboardCheck, Code2, FlaskConical, Trophy } from "@/components/icons";
@@ -47,12 +48,12 @@ export default async function IctHome({ params }: PageProps<"/[lang]/ict">) {
     syllabusSections: CHAPTERS.map((c) => ({ "@type": "Syllabus", name: c.title })),
   };
   return (
-    <>
+    <IctColumns locale={lang} home>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
       <section className="border-border bg-black text-white dark:border-b dark:bg-card">
-        <div className="mx-auto grid max-w-6xl gap-5 px-4 pb-5 pt-5 sm:gap-8 sm:py-12 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)] lg:items-center">
+        <div className="mx-auto w-full grid max-w-6xl gap-5 px-4 pb-5 pt-5 sm:gap-8 sm:py-12 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)] lg:items-center">
           <div>
-            <h1 className="font-display text-2xl font-bold leading-tight tracking-tight sm:text-5xl">{L.name}</h1>
+            <h1 className="font-display text-2xl font-bold leading-tight tracking-tight sm:text-5xl lg:text-4xl 2xl:text-5xl">{L.name}</h1>
             <p className="mt-3 max-w-xl leading-relaxed opacity-80 max-sm:hidden">{L.tagline}</p>
             <p className="mt-1.5 max-w-xl text-sm leading-relaxed opacity-75 sm:mt-3 sm:text-base">
               {L.app.size.replace("{c}", formatNumber(totals.chapters, lang)).replace("{l}", formatNumber(totals.lessons, lang)).replace("{b}", formatNumber(LAB_LIST.length, lang)).replace("{q}", formatNumber(totals.checks, lang))}
@@ -72,9 +73,12 @@ export default async function IctHome({ params }: PageProps<"/[lang]/ict">) {
       </section>
       <HomeShortcuts T={L.tools} base={base} labels={{ tests: L.shell.tests, tutor: L.tutor, notes: L.app.notes, progress: L.app.progress }} />
 
-      <div className="mx-auto flex max-w-6xl flex-col gap-8 px-4 pb-12 pt-5 sm:pt-8">
-        <GoalCard T={L.tools} locale={lang} />
-        <LeftCard T={L.left} locale={lang} />
+      <div className="mx-auto w-full flex max-w-6xl flex-col gap-8 px-4 pb-12 pt-5 sm:pt-8">
+        {/* Wide screens have these in the right column. */}
+        <div className="contents xl:[&>*]:hidden">
+          <GoalCard T={L.tools} locale={lang} />
+          <LeftCard T={L.left} locale={lang} />
+        </div>
         <section>
           <GroupTitle note={L.minutesN.replace("{n}", formatNumber(totals.minutes, lang))}>{L.chapters}</GroupTitle>
           <AppList cols>
@@ -96,7 +100,7 @@ export default async function IctHome({ params }: PageProps<"/[lang]/ict">) {
         <IctDashboard L={L} locale={lang} />
 
         {/* On phones these are the bottom bar. */}
-        <section className="grid grid-cols-2 gap-3 max-sm:hidden lg:grid-cols-4">
+        <section className="grid grid-cols-2 gap-3 max-sm:hidden 2xl:grid-cols-4">
           {(
             [
               [`${base}/lab`, FlaskConical, L.labs, L.labsText],
@@ -127,7 +131,7 @@ export default async function IctHome({ params }: PageProps<"/[lang]/ict">) {
               {L.allLabs}
             </Link>
           </div>
-          <ul className="nd-rail sm:grid sm:grid-cols-3 sm:gap-3 lg:grid-cols-4">
+          <ul className="nd-rail sm:grid sm:grid-cols-3 sm:gap-3 2xl:grid-cols-4">
             {LAB_ORDER.map((id) => (
               <li key={id}>
                 <Link href={`${base}/lab/${id}`} className="flex h-full flex-col rounded-3xl bg-card p-4 shadow-soft transition hover:shadow-hover">
@@ -145,6 +149,6 @@ export default async function IctHome({ params }: PageProps<"/[lang]/ict">) {
           <p className="mt-1 text-muted-foreground">{L.examText}</p>
         </section>
       </div>
-    </>
+    </IctColumns>
   );
 }
