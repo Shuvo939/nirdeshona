@@ -3,6 +3,7 @@ import "server-only";
 import { bindings, env } from "@/lib/env";
 
 import { rateLimitCooldown } from "./limits";
+import type { Payer } from "./payer";
 
 /*
  * AI provider layer. Grading code calls completeJson() only; which provider answers is
@@ -45,7 +46,7 @@ export class AiBudgetError extends AiError {
   }
 }
 
-/** Over the feature's daily cap? Counts ai_calls rows (every attempt is a paid call). Never throws. */
+/** Over the feature's daily cap? Counts the ai_calls rows the platform paid for (every attempt is a paid call). Never throws. */
 async function overBudget(feature: string): Promise<boolean> {
   try {
     const { isAiBudgetFeature } = await import("@/lib/settings/defs");
@@ -57,7 +58,7 @@ async function overBudget(feature: string): Promise<boolean> {
     const [{ n }] = await db
       .select({ n: count() })
       .from(aiCalls)
-      .where(and(eq(aiCalls.feature, feature), gt(aiCalls.createdAt, new Date(Date.now() - 86_400_000))));
+      .where(and(eq(aiCalls.feature, feature), eq(aiCalls.payer, "platform"), gt(aiCalls.createdAt, new Date(Date.now() - 86_400_000))));
     return n >= cap;
   } catch (err) {
     console.warn("[ai] budget check failed:", err instanceof Error ? err.message : err);
@@ -157,6 +158,7 @@ export function configuredProviders(): string[] {
 /*
  * Providers that just hit a quota or rate limit rest for a while (per Worker isolate), so later
  * requests go straight to the next provider instead of paying for a failing call first.
+ * Only for the platform's own keys: a limit on a person's key must never stop anyone else.
  */
 const resting = new Map<string, number>();
 const isResting = (name: string) => (resting.get(name) ?? 0) > Date.now();
@@ -196,7 +198,7 @@ export async function completeJson(req: AiRequest, only?: string[]): Promise<AiR
 }
 
 /** Write the attempts to ai_calls (never throws: logging must not break grading or translation). */
-export async function logAiCalls(feature: string, attempts: AiAttempt[]): Promise<void> {
+export async function logAiCalls(feature: string, attempts: AiAttempt[], payer: Payer = "platform"): Promise<void> {
   if (!attempts.length) return;
   try {
     const [{ db }, { aiCalls }] = await Promise.all([import("@/lib/db"), import("@/lib/db/schema")]);
@@ -204,6 +206,7 @@ export async function logAiCalls(feature: string, attempts: AiAttempt[]): Promis
     await db.insert(aiCalls).values(
       attempts.map((a) => ({
         feature,
+        payer,
         provider: a.provider,
         model: a.model,
         ok: a.ok,

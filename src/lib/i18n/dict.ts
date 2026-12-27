@@ -2135,7 +2135,7 @@ const bn = {
         recent: "সাম্প্রতিক পরীক্ষা",
         ownQuiz: "নিজের কুইজ",
       },
-      errors: { few: "পরামর্শের জন্য আরও কিছু প্রশ্নের উত্তর দরকার (কমপক্ষে ১২টি)।", quota: "এ মাসের পরামর্শ শেষ। পরের মাসে আবার পাবেন, অথবা প্রো প্ল্যানে বেশি পাবেন।", busy: "এই মুহূর্তে খুব ব্যস্ত। পরে আবার চেষ্টা করুন।", unavailable: "পরামর্শ আনা গেল না। একটু পরে আবার চেষ্টা করুন।", slow: "একটু ধীরে — এক মিনিট পরে চেষ্টা করুন।" },
+      errors: { few: "পরামর্শের জন্য আরও কিছু প্রশ্নের উত্তর দরকার (কমপক্ষে ১২টি)।", exam: "আপনার একটি পরীক্ষা চলছে। শেষ হলে আবার চেষ্টা করুন।", quota: "এ মাসের পরামর্শ শেষ। পরের মাসে আবার পাবেন, অথবা প্রো প্ল্যানে বেশি পাবেন।", busy: "এই মুহূর্তে খুব ব্যস্ত। পরে আবার চেষ্টা করুন।", unavailable: "পরামর্শ আনা গেল না। একটু পরে আবার চেষ্টা করুন।", slow: "একটু ধীরে — এক মিনিট পরে চেষ্টা করুন।" },
     },
     writing: {
       title: "লিখিত উত্তর যাচাই",
@@ -5585,7 +5585,7 @@ const en: Dict = {
         recent: "Recent exams",
         ownQuiz: "Own quiz",
       },
-      errors: { few: "Answer a few more questions first (at least 12) to get advice.", quota: "You've used this month's advice. You'll get more next month, or more with Pro.", busy: "Very busy right now. Please try again later.", unavailable: "Couldn't get advice. Please try again in a moment.", slow: "Slow down a little — try again in a minute." },
+      errors: { few: "Answer a few more questions first (at least 12) to get advice.", exam: "You have an exam running. Try again when it ends.", quota: "You've used this month's advice. You'll get more next month, or more with Pro.", busy: "Very busy right now. Please try again later.", unavailable: "Couldn't get advice. Please try again in a moment.", slow: "Slow down a little — try again in a minute." },
     },
     writing: {
       title: "Written-answer check",

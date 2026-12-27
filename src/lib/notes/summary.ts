@@ -2,12 +2,11 @@ import "server-only";
 
 import { and, eq, sql } from "drizzle-orm";
 
-import { AiBudgetError, completeJson, configuredProviders } from "@/lib/ai";
+import { runForUser } from "@/lib/ai/run";
 import { myNotes } from "@/lib/courses";
 import { db } from "@/lib/db";
 import { courses, noteSummaries } from "@/lib/db/schema";
-import { entitlement, recordUse } from "@/lib/plans";
-import { inLiveExam } from "@/lib/tutor";
+import { entitlement } from "@/lib/plans";
 
 import { MIN_WORDS, notesText, noteWords, parseSummary, summaryPrompt, textHash, type Summary, type SummaryLang } from "./summary-rules";
 
@@ -52,32 +51,25 @@ export async function summarizeCourse(input: { userId: string; courseId: string;
     return { ok: true, cached: true, remaining, summary: saved.summary, cards: saved.cards, createdAt: saved.createdAt.toISOString() };
   }
 
-  if (configuredProviders().length === 0) return { ok: false, error: "unavailable" };
-  if (await inLiveExam(input.userId)) return { ok: false, error: "exam" };
-  const allowance = await summaryAllowance(input.userId);
-  if (!allowance.allowed) return { ok: false, error: "quota" };
-
-  const [course] = await db.select({ title: courses.title }).from(courses).where(eq(courses.id, input.courseId)).limit(1);
-  let parsed: Summary | null = null;
-  try {
-    const r = await completeJson({ system: summaryPrompt(input.lang, course?.title ?? ""), user: text, maxOutputTokens: 1400, temperature: 0.3, feature: "summary" });
-    parsed = parseSummary(r.text);
-  } catch (err) {
-    if (err instanceof AiBudgetError) return { ok: false, error: "busy" };
-    console.warn("[notes summary] ai", err instanceof Error ? err.message : err);
-    return { ok: false, error: "unavailable" };
-  }
-  if (!parsed) return { ok: false, error: "unavailable" };
-
   const now = new Date();
-  await db
-    .insert(noteSummaries)
-    .values({ userId: input.userId, courseId: input.courseId, lang: input.lang, notesHash: hash, summary: parsed.summary, cards: parsed.cards, createdAt: now })
-    .onConflictDoUpdate({
-      target: [noteSummaries.userId, noteSummaries.courseId, noteSummaries.lang],
-      set: { notesHash: hash, summary: parsed.summary, cards: sql`excluded.cards`, createdAt: now },
-    });
-  await recordUse(input.userId, "ai.summary");
-  const remaining = allowance.remaining === null ? null : Math.max(0, allowance.remaining - 1);
-  return { ok: true, cached: false, remaining, ...parsed, createdAt: now.toISOString() };
+  const r = await runForUser({
+    userId: input.userId,
+    feature: "ai.summary",
+    request: async () => {
+      const [course] = await db.select({ title: courses.title }).from(courses).where(eq(courses.id, input.courseId)).limit(1);
+      return { system: summaryPrompt(input.lang, course?.title ?? ""), user: text, maxOutputTokens: 1400, temperature: 0.3, feature: "summary" };
+    },
+    parse: parseSummary,
+    save: async (parsed) => {
+      await db
+        .insert(noteSummaries)
+        .values({ userId: input.userId, courseId: input.courseId, lang: input.lang, notesHash: hash, summary: parsed.summary, cards: parsed.cards, createdAt: now })
+        .onConflictDoUpdate({
+          target: [noteSummaries.userId, noteSummaries.courseId, noteSummaries.lang],
+          set: { notesHash: hash, summary: parsed.summary, cards: sql`excluded.cards`, createdAt: now },
+        });
+    },
+  });
+  if (!r.ok) return { ok: false, error: r.error === "invalid" || r.error === "photo" ? "unavailable" : r.error };
+  return { ok: true, cached: false, remaining: r.remaining, ...r.value, createdAt: now.toISOString() };
 }

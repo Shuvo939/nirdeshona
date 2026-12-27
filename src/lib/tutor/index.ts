@@ -1,12 +1,12 @@
 import "server-only";
 
-import { and, desc, eq, gt, ilike, or, sql } from "drizzle-orm";
+import { and, desc, eq, ilike, or, sql } from "drizzle-orm";
 
-import { AiBudgetError, completeJson, completeJsonWithFile, configuredProviders, fileReaderConfigured } from "@/lib/ai";
+import { runForUser } from "@/lib/ai/run";
 import { db } from "@/lib/db";
-import { articles, categories, examAttempts, sections } from "@/lib/db/schema";
+import { articles, categories, sections } from "@/lib/db/schema";
 import { bestPassage, stripPersonal } from "@/lib/help/agent-core";
-import { entitlement, recordUse } from "@/lib/plans";
+import { entitlement } from "@/lib/plans";
 import { likePattern } from "@/lib/search/variants";
 
 import { CODE_MAX, type TutorMode } from "@/lib/ict/tutor-rules";
@@ -52,54 +52,39 @@ export async function findPassages(question: string, locale: TutorLang): Promise
     .map(({ r }) => ({ title: r.title, path: `/${r.lang}/${r.section}/${r.category ?? "general"}/${r.slug}`, text: bestPassage(r.body, question, PASSAGE_CHARS) }));
 }
 
-/** True while the person has a live exam attempt running (the tutor stays closed then). */
-export async function inLiveExam(userId: string): Promise<boolean> {
-  const [row] = await db
-    .select({ id: examAttempts.id })
-    .from(examAttempts)
-    .where(and(eq(examAttempts.userId, userId), eq(examAttempts.status, "in_progress"), gt(examAttempts.expiresAt, new Date())))
-    .limit(1);
-  return !!row;
-}
-
 export async function tutorAllowance(userId: string) {
   const e = await entitlement(userId, "ai.tutor");
   return { allowed: e.allowed, remaining: e.remaining, limit: e.limit };
 }
 
 export async function askTutor(input: { userId: string; question: string; history: TutorTurn[]; lang: TutorLang; photo?: ArrayBuffer; mode?: TutorMode; code?: string; output?: string; /** The lesson or post on screen. */ here?: Passage }): Promise<TutorResult> {
-  if (configuredProviders().length === 0) return { ok: false, error: "unavailable" };
-  if (input.photo && !fileReaderConfigured()) return { ok: false, error: "photo" };
-  if (await inLiveExam(input.userId)) return { ok: false, error: "exam" };
-  const allowance = await tutorAllowance(input.userId);
-  if (!allowance.allowed) return { ok: false, error: "quota", remaining: 0 };
-
-  const question = stripPersonal(input.question);
-  const history = input.history.map((h) => ({ role: h.role, text: stripPersonal(h.text) }));
-  // A follow-up ("আরেকটু সহজ করে বলো") searches with the previous question too.
-  const lastAsked = [...history].reverse().find((h) => h.role === "user")?.text ?? "";
-  const found = await findPassages(searchTerms(question).length >= 2 ? question : `${lastAsked} ${question}`, input.lang).catch((err) => {
-    console.warn("[tutor] retrieval", err instanceof Error ? err.message : err);
-    return [];
+  let passages: Passage[] = [];
+  const r = await runForUser({
+    userId: input.userId,
+    feature: "ai.tutor",
+    photo: input.photo,
+    request: async () => {
+      const question = stripPersonal(input.question);
+      const history = input.history.map((h) => ({ role: h.role, text: stripPersonal(h.text) }));
+      // A follow-up ("আরেকটু সহজ করে বলো") searches with the previous question too.
+      const lastAsked = [...history].reverse().find((h) => h.role === "user")?.text ?? "";
+      const found = await findPassages(searchTerms(question).length >= 2 ? question : `${lastAsked} ${question}`, input.lang).catch((err) => {
+        console.warn("[tutor] retrieval", err instanceof Error ? err.message : err);
+        return [];
+      });
+      const here = input.here && { ...input.here, text: input.here.text.slice(0, HERE_CHARS) };
+      passages = here ? [here, ...found.filter((p) => p.path !== here.path).slice(0, 2)] : found;
+      const code = input.code?.trim() ? `\n\nThe student's code:\n\`\`\`\n${input.code.slice(0, CODE_MAX)}\n\`\`\`${input.output?.trim() ? `\nIts output or error:\n${input.output.slice(0, 1500)}` : ""}` : "";
+      return {
+        system: systemPrompt(input.lang, passages, !!input.photo, { mode: input.mode, here: !!here }),
+        user: userPrompt(question || (code ? "(no question: help with the code below)" : "(sent only the photo: explain or solve what it asks)"), history) + code,
+        maxOutputTokens: 1400,
+        temperature: 0.4,
+        feature: "tutor",
+      };
+    },
+    parse: (text) => parseReply(text, passages.length),
   });
-  const here = input.here && { ...input.here, text: input.here.text.slice(0, HERE_CHARS) };
-  const passages = here ? [here, ...found.filter((p) => p.path !== here.path).slice(0, 2)] : found;
-  const code = input.code?.trim() ? `\n\nThe student's code:\n\`\`\`\n${input.code.slice(0, CODE_MAX)}\n\`\`\`${input.output?.trim() ? `\nIts output or error:\n${input.output.slice(0, 1500)}` : ""}` : "";
-
-  let reply: { answer: string; sources: number[] } | null = null;
-  try {
-    const req = { system: systemPrompt(input.lang, passages, !!input.photo, { mode: input.mode, here: !!here }), user: userPrompt(question || (code ? "(no question: help with the code below)" : "(sent only the photo: explain or solve what it asks)"), history) + code, maxOutputTokens: 1400, temperature: 0.4, feature: "tutor" };
-    const r = input.photo ? await completeJsonWithFile(req, { data: input.photo, mime: "image/jpeg" }) : await completeJson(req);
-    reply = parseReply(r.text, passages.length);
-  } catch (err) {
-    if (err instanceof AiBudgetError) return { ok: false, error: "busy" };
-    console.warn("[tutor] ai", err instanceof Error ? err.message : err);
-    return { ok: false, error: "unavailable" };
-  }
-  if (!reply) return { ok: false, error: "unavailable" };
-
-  // Only answers that came back count against the quota.
-  await recordUse(input.userId, "ai.tutor");
-  const remaining = allowance.remaining === null ? null : Math.max(0, allowance.remaining - 1);
-  return { ok: true, answer: reply.answer, sources: reply.sources.map((n) => ({ title: passages[n - 1].title, path: passages[n - 1].path })), remaining };
+  if (!r.ok) return { ok: false, error: r.error === "invalid" ? "unavailable" : r.error, ...(r.error === "quota" ? { remaining: 0 } : {}) };
+  return { ok: true, answer: r.value.answer, sources: r.value.sources.map((n) => ({ title: passages[n - 1].title, path: passages[n - 1].path })), remaining: r.remaining };
 }

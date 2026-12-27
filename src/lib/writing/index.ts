@@ -1,9 +1,8 @@
 import "server-only";
 
-import { AiBudgetError, completeJson, configuredProviders } from "@/lib/ai";
+import { runForUser } from "@/lib/ai/run";
 import { stripPersonal } from "@/lib/help/agent-core";
-import { entitlement, recordUse } from "@/lib/plans";
-import { inLiveExam } from "@/lib/tutor";
+import { entitlement } from "@/lib/plans";
 
 import { ANSWER_MIN_WORDS, parseFeedback, systemPrompt, userPrompt, words, type Feedback, type WritingInput, type WritingLang } from "./rules";
 
@@ -23,22 +22,13 @@ export async function writingAllowance(userId: string) {
 
 export async function checkWriting(userId: string, input: WritingInput & { lang: WritingLang }): Promise<WritingResult> {
   if (words(input.answer) < ANSWER_MIN_WORDS) return { ok: false, error: "too_short" };
-  if (configuredProviders().length === 0) return { ok: false, error: "unavailable" };
-  if (await inLiveExam(userId)) return { ok: false, error: "exam" };
-  const allowance = await writingAllowance(userId);
-  if (!allowance.allowed) return { ok: false, error: "quota" };
-
   const clean = { ...input, question: stripPersonal(input.question), answer: stripPersonal(input.answer) };
-  let fb: Feedback | null = null;
-  try {
-    const r = await completeJson({ system: systemPrompt(input.lang, input.marks, input.level), user: userPrompt(clean), maxOutputTokens: 1200, temperature: 0.2, feature: "writing" });
-    fb = parseFeedback(r.text, input.marks);
-  } catch (err) {
-    if (err instanceof AiBudgetError) return { ok: false, error: "busy" };
-    console.warn("[writing] ai", err instanceof Error ? err.message : err);
-    return { ok: false, error: "unavailable" };
-  }
-  if (!fb) return { ok: false, error: "unavailable" };
-  await recordUse(userId, "ai.writing");
-  return { ok: true, remaining: allowance.remaining === null ? null : Math.max(0, allowance.remaining - 1), ...fb };
+  const r = await runForUser({
+    userId,
+    feature: "ai.writing",
+    request: () => ({ system: systemPrompt(input.lang, input.marks, input.level), user: userPrompt(clean), maxOutputTokens: 1200, temperature: 0.2, feature: "writing" }),
+    parse: (text) => parseFeedback(text, input.marks),
+  });
+  if (!r.ok) return { ok: false, error: r.error === "invalid" || r.error === "photo" ? "unavailable" : r.error };
+  return { ok: true, remaining: r.remaining, ...r.value };
 }

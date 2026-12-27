@@ -1,9 +1,8 @@
 import "server-only";
 
-import { AiBudgetError, completeJson, configuredProviders } from "@/lib/ai";
+import { runForUser } from "@/lib/ai/run";
 import { stripPersonal } from "@/lib/help/agent-core";
-import { entitlement, recordUse } from "@/lib/plans";
-import { inLiveExam } from "@/lib/tutor";
+import { entitlement } from "@/lib/plans";
 
 import { parseQuiz, systemPrompt, TEXT_MIN_WORDS, userPrompt, words, type QuizLang, type QuizQuestion } from "./rules";
 
@@ -27,21 +26,15 @@ export async function quizAllowance(userId: string) {
 
 export async function makeQuiz(userId: string, input: { text: string; count: number; lang: QuizLang }): Promise<QuizResult> {
   if (words(input.text) < TEXT_MIN_WORDS) return { ok: false, error: "too_short" };
-  if (configuredProviders().length === 0) return { ok: false, error: "unavailable" };
-  if (await inLiveExam(userId)) return { ok: false, error: "exam" };
-  const allowance = await quizAllowance(userId);
-  if (!allowance.allowed) return { ok: false, error: "quota" };
-
-  let questions: QuizQuestion[] = [];
-  try {
-    const r = await completeJson({ system: systemPrompt(input.lang, input.count), user: userPrompt(stripPersonal(input.text)), maxOutputTokens: input.count > 5 ? 3500 : 2000, temperature: 0.4, feature: "quizmaker" });
-    questions = parseQuiz(r.text, input.lang, input.count);
-  } catch (err) {
-    if (err instanceof AiBudgetError) return { ok: false, error: "busy" };
-    console.warn("[quizmaker] ai", err instanceof Error ? err.message : err);
-    return { ok: false, error: "unavailable" };
-  }
-  if (questions.length < Math.min(MIN_GOOD, input.count)) return { ok: false, error: "empty" };
-  await recordUse(userId, "ai.quizmaker");
-  return { ok: true, questions, remaining: allowance.remaining === null ? null : Math.max(0, allowance.remaining - 1) };
+  const r = await runForUser({
+    userId,
+    feature: "ai.quizmaker",
+    request: () => ({ system: systemPrompt(input.lang, input.count), user: userPrompt(stripPersonal(input.text)), maxOutputTokens: input.count > 5 ? 3500 : 2000, temperature: 0.4, feature: "quizmaker" }),
+    parse: (text) => {
+      const questions = parseQuiz(text, input.lang, input.count);
+      return questions.length < Math.min(MIN_GOOD, input.count) ? null : questions;
+    },
+  });
+  if (!r.ok) return { ok: false, error: r.error === "invalid" ? "empty" : r.error === "photo" ? "unavailable" : r.error };
+  return { ok: true, questions: r.value, remaining: r.remaining };
 }

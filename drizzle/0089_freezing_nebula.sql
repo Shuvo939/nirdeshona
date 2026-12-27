@@ -1,0 +1,1 @@
+ALTER TABLE "ai_calls" ADD COLUMN "payer" text DEFAULT 'platform' NOT NULL;

@@ -313,7 +313,14 @@ the database still resizes and the Autopilot tab says the pool isn't managed. Wh
 Hyperdrive's default pool (60) with the database half idle — start p95 10 s.
 
 Every AI call attempt is logged in `ai_calls` (provider, model, latency, tokens, errors; no prompt text) for
-/admin/usage → AI; callers that must not wake the database pass `log: false`.
+/admin/usage → AI; callers that must not wake the database pass `log: false`. `ai_calls.payer` says whose key paid;
+only `platform` rows count towards the daily budgets.
+
+A learner's AI tool (PDF assistant, tutors, notes summary, writing, quiz maker, coach) runs through `runForUser()`
+in `lib/ai/run.ts`: closed while an exam is running, one use taken from the plan *before* the call (`reserveUse`, atomic)
+and given back (`releaseUse`) when no usable answer came. The tool passes only its prompt, parser and save step.
+Who pays is one pure function, `lib/ai/payer.ts`. Platform work (exam grading, Disha, translation, question making,
+autopilot) calls `lib/ai` directly and never a person's own AI.
 
 ## Counters on Durable Objects (`src/lib/counters`)
 

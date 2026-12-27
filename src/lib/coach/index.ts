@@ -2,12 +2,12 @@ import "server-only";
 
 import { and, eq, gt, gte, isNotNull, lt, sql } from "drizzle-orm";
 
-import { AiBudgetError, completeJson, configuredProviders } from "@/lib/ai";
+import { runForUser } from "@/lib/ai/run";
 import { db } from "@/lib/db";
 import { attemptAnswers, chapters, coachReports, examAttempts, questions, subjects } from "@/lib/db/schema";
 import { released } from "@/lib/exam/released";
 import { textHash } from "@/lib/notes/summary-rules";
-import { entitlement, recordUse } from "@/lib/plans";
+import { entitlement } from "@/lib/plans";
 import { askable } from "@/lib/study";
 
 import { buildStats, coachPrompt, digest, MIN_ANSWERS, parsePlan, statsKey, WINDOW_DAYS, type CoachExtras, type CoachLang, type CoachPlan, type CoachStats, type TopicRow } from "./rules";
@@ -111,7 +111,7 @@ export async function savedAdvice(userId: string, stats: CoachStats, lang: Coach
 
 export type AdviceResult =
   | { ok: true; plan: CoachPlan; createdAt: string; cached: boolean; remaining: number | null }
-  | { ok: false; error: "few" | "quota" | "busy" | "unavailable" };
+  | { ok: false; error: "few" | "exam" | "quota" | "busy" | "unavailable" };
 
 export async function coachAdvice(userId: string, lang: CoachLang): Promise<AdviceResult> {
   const stats = await coachStats(userId, lang);
@@ -122,25 +122,19 @@ export async function coachAdvice(userId: string, lang: CoachLang): Promise<Advi
     const { remaining } = await coachAllowance(userId);
     return { ok: true, plan: saved.plan, createdAt: saved.createdAt, cached: true, remaining };
   }
-  if (configuredProviders().length === 0) return { ok: false, error: "unavailable" };
-  const allowance = await coachAllowance(userId);
-  if (!allowance.allowed) return { ok: false, error: "quota" };
-
-  let plan: CoachPlan | null = null;
-  try {
-    const r = await completeJson({ system: coachPrompt(lang), user: `RESULTS:\n${digest(stats)}`, maxOutputTokens: 1200, temperature: 0.4, feature: "coach" });
-    plan = parsePlan(r.text);
-  } catch (err) {
-    if (err instanceof AiBudgetError) return { ok: false, error: "busy" };
-    console.warn("[coach] ai", err instanceof Error ? err.message : err);
-    return { ok: false, error: "unavailable" };
-  }
-  if (!plan) return { ok: false, error: "unavailable" };
   const now = new Date();
-  await db
-    .insert(coachReports)
-    .values({ userId, lang, statsHash: hash, plan, createdAt: now })
-    .onConflictDoUpdate({ target: coachReports.userId, set: { lang, statsHash: hash, plan: sql`excluded.plan`, createdAt: now } });
-  await recordUse(userId, "ai.coach");
-  return { ok: true, plan, createdAt: now.toISOString(), cached: false, remaining: allowance.remaining === null ? null : Math.max(0, allowance.remaining - 1) };
+  const r = await runForUser({
+    userId,
+    feature: "ai.coach",
+    request: () => ({ system: coachPrompt(lang), user: `RESULTS:\n${digest(stats)}`, maxOutputTokens: 1200, temperature: 0.4, feature: "coach" }),
+    parse: parsePlan,
+    save: async (plan) => {
+      await db
+        .insert(coachReports)
+        .values({ userId, lang, statsHash: hash, plan, createdAt: now })
+        .onConflictDoUpdate({ target: coachReports.userId, set: { lang, statsHash: hash, plan: sql`excluded.plan`, createdAt: now } });
+    },
+  });
+  if (!r.ok) return { ok: false, error: r.error === "invalid" || r.error === "photo" ? "unavailable" : r.error };
+  return { ok: true, plan: r.value, createdAt: now.toISOString(), cached: false, remaining: r.remaining };
 }
