@@ -28,12 +28,14 @@ async function seed(make = false) {
   }
   await sql.end();
 }
+// One after another: they share the rows that are cleaned before and after.
+test.describe.configure({ mode: "default" });
 test.beforeAll(() => seed(true));
 test.afterAll(() => seed());
 test.use({ viewport: { width: 390, height: 844 } });
 
-/** Buttons work once React has the page. */
-const ready = (page: Page) => page.waitForFunction(() => document.documentElement.dataset.heads !== undefined);
+/** Buttons work once React has the page and nothing is still streaming in. */
+const ready = (page: Page) => page.waitForFunction(() => document.documentElement.dataset.heads !== undefined && !document.querySelector('div[hidden][id^="S:"]'));
 
 test("a guest can play the example quiz and see an example check", async ({ page }) => {
   await page.goto("/bn/study/quiz-maker");

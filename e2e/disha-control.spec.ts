@@ -18,6 +18,8 @@ async function clean() {
   await db`delete from disha_test_runs`;
   await db.end();
 }
+// One after another: they share the rows that are cleaned before and after.
+test.describe.configure({ mode: "default" });
 test.beforeAll(clean);
 test.afterAll(clean);
 
