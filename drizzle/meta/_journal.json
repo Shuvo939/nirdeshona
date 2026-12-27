@@ -631,6 +631,13 @@
       "when": 1798354517667,
       "tag": "0089_freezing_nebula",
       "breakpoints": true
+    },
+    {
+      "idx": 90,
+      "version": "7",
+      "when": 1798373800934,
+      "tag": "0090_new_blue_blade",
+      "breakpoints": true
     }
   ]
 }

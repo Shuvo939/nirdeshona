@@ -1,10 +1,10 @@
 import "server-only";
 
-import { asc, eq, inArray, or } from "drizzle-orm";
+import { and, asc, desc, eq, inArray, or } from "drizzle-orm";
 
 import { db } from "@/lib/db";
 import { sketch, type Sketch } from "./alike";
-import { examQuestions, exams, questionOptions, questions, type QuestionDisplay } from "@/lib/db/schema";
+import { examQuestions, exams, questionOptions, questions, rubrics, type QuestionDisplay } from "@/lib/db/schema";
 
 /*
  * The question paper of one exam, kept in memory for a minute per Worker isolate.
@@ -42,6 +42,8 @@ export type Paper = {
   questions: Map<string, PaperQuestion>;
   /** Options in display order, without correctness. matchKey stays on the server (matching choices). */
   options: Map<string, { id: string; text: string; matchKey: string | null }[]>;
+  /** The current rubric (its id only) of each question the AI may mark; an attempt keeps the one it started with. */
+  rubrics: Map<string, string>;
 };
 
 const cache = new Map<string, { at: number; paper: Paper | null }>();
@@ -99,6 +101,15 @@ async function loadPaper(examId: string): Promise<Paper | null> {
         .orderBy(asc(questionOptions.sort))
     : [];
 
+  const marked = ids.length
+    ? await db
+        .selectDistinctOn([rubrics.questionId], { questionId: rubrics.questionId, id: rubrics.id })
+        .from(rubrics)
+        .innerJoin(questions, eq(questions.id, rubrics.questionId))
+        .where(and(inArray(rubrics.questionId, ids), inArray(questions.evaluation, ["ai", "hybrid"])))
+        .orderBy(rubrics.questionId, desc(rubrics.version))
+    : [];
+
   // The right answers are used for the comparison here and not kept in the options below.
   const rightOf = new Map<string, string[]>();
   for (const o of opts) if (o.right) rightOf.set(o.questionId, [...(rightOf.get(o.questionId) ?? []), o.text]);
@@ -116,5 +127,6 @@ async function loadPaper(examId: string): Promise<Paper | null> {
     children: rows.filter((r) => r.parentId && topIds.includes(r.parentId)).map((r) => ({ id: r.id, parentId: r.parentId!, marks: Number(r.marks) })),
     questions: new Map(rows.map((r) => [r.id, { ...r, marks: Number(r.marks), negativeMarks: Number(r.negativeMarks) }])),
     options,
+    rubrics: new Map(marked.map((r) => [r.questionId, r.id])),
   };
 }

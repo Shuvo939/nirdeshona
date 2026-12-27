@@ -23,6 +23,8 @@ export type AiRequest = {
   temperature?: number;
   /** The exact shape of the reply, for models that can hold to one; the prompt asks for it too. */
   schema?: JsonSchema;
+  /** A fixed model instead of the provider's configured one; give the provider in `only`. */
+  model?: string;
   /** What the call is for, in the ai_calls log (grading, translation, autopilot …). */
   feature?: string;
   /** false = don't write ai_calls rows (callers that must not wake the database). */
@@ -98,7 +100,7 @@ const gemini: Provider = {
   configured: () => !!env("GEMINI_API_KEY"),
   model: () => env("GEMINI_MODEL") ?? "gemini-flash-lite-latest",
   async call(req) {
-    const model = this.model();
+    const model = req.model ?? this.model();
     const body = await send(geminiUrl(model), { "x-goog-api-key": env("GEMINI_API_KEY")! }, req, (r) => ({
       systemInstruction: { parts: [{ text: r.system }] },
       contents: [{ role: "user", parts: [{ text: r.user }] }],
@@ -121,7 +123,7 @@ function openAiCompatible(name: string, defaultBaseUrl: string, keyVar: string, 
     configured: () => !!env(keyVar),
     model: () => env(modelVar) ?? defaultModel,
     async call(req) {
-      const model = this.model();
+      const model = req.model ?? this.model();
       const body = await send(`${env(baseVar) ?? defaultBaseUrl}/chat/completions`, { authorization: `Bearer ${env(keyVar)}` }, req, (r) => chatBody(r, model, capsFor(name, model)));
       const data = JSON.parse(body) as {
         choices?: { message?: { content?: string } }[];
@@ -170,7 +172,7 @@ export async function completeJson(req: AiRequest, only?: string[]): Promise<AiR
   try {
     for (const name of names) {
       const started = Date.now();
-      const model = PROVIDERS[name].model();
+      const model = req.model ?? PROVIDERS[name].model();
       try {
         const r = await PROVIDERS[name].call(req);
         const latencyMs = Date.now() - started;

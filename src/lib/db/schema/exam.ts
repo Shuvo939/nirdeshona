@@ -421,7 +421,19 @@ export const answerKeys = pgTable("answer_keys", {
   gapMarks: jsonb().$type<number[]>().notNull().default([]),
 });
 
-export type RubricCriterion = { name: string; maxScore: number; description?: string };
+/** One yes/no condition worth a part of a criterion's marks (`grade-v2`, lib/grading/checks.ts). */
+export type RubricCheck = {
+  id: string;
+  text: string;
+  marks: number;
+  /** When half the marks are given. Without it the check is met or not. */
+  partialWhen?: string | null;
+  accept?: string[];
+  reject?: string[];
+  /** Earns nothing unless this earlier check did. */
+  dependsOn?: string | null;
+};
+export type RubricCriterion = { name: string; maxScore: number; description?: string; checks?: RubricCheck[] };
 
 /** Versioned rubric for AI grading. The newest version is used for new gradings. */
 export const rubrics = pgTable(
@@ -437,6 +449,10 @@ export const rubrics = pgTable(
     criteria: jsonb().$type<RubricCriterion[]>().notNull().default([]),
     acceptedAlternatives: text(),
     deductions: text(), // what loses marks
+    // The checks inside `criteria`: draft until a teacher approves them; only approved ones mark (grade-v2).
+    checksStatus: text().$type<"draft" | "approved">().notNull().default("draft"),
+    checksApprovedBy: text().references(() => users.id, { onDelete: "set null" }),
+    checksApprovedAt: timestamp({ withTimezone: true }),
     createdBy: text().references(() => users.id, { onDelete: "set null" }),
     createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
   },
@@ -495,6 +511,10 @@ export const exams = pgTable(
     patternId: uuid().references((): AnyPgColumn => examPatterns.id, { onDelete: "set null" }),
     chapterId: uuid().references(() => chapters.id, { onDelete: "set null" }),
     drawPlan: jsonb().$type<number[]>(),
+    // Live exams: what marks the written answers ("grade-v1" or "provider/model"), fixed by the first one marked.
+    grader: text(),
+    // When the maker and the owners were told that this model isn't answering.
+    graderAlertAt: timestamp({ withTimezone: true }),
     createdBy: text().references(() => users.id, { onDelete: "set null" }),
     createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
     updatedAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
@@ -634,7 +654,8 @@ export const examAttempts = pgTable(
     // (marks: set since the Durable Object exam path, where answer rows are written only at submission)
     // locked / negative: the exam's rules when the attempt started, so later edits don't change a running
     // attempt. locked = single-answer questions whose answer can't change once given.
-    layout: jsonb().$type<{ questions: string[]; options: Record<string, string[]>; marks?: Record<string, number>; locked?: string[]; negative?: number | null }>().notNull(),
+    // rubrics: { [qid]: rubricId } of the AI-marked questions, as they were at the start.
+    layout: jsonb().$type<{ questions: string[]; options: Record<string, string[]>; marks?: Record<string, number>; locked?: string[]; negative?: number | null; rubrics?: Record<string, string> }>().notNull(),
     objectiveScore: numeric({ precision: 8, scale: 2, mode: "number" }).notNull().default(0),
     subjectiveScore: numeric({ precision: 8, scale: 2, mode: "number" }).notNull().default(0),
     totalScore: numeric({ precision: 8, scale: 2, mode: "number" }).notNull().default(0),
@@ -747,9 +768,40 @@ export const gradingResults = pgTable(
     outputTokens: integer(),
     latencyMs: integer(),
     raw: jsonb(),
+    // Whose AI marked it: "platform" or "user" (the student's own).
+    payer: text().notNull().default("platform"),
+    // grade-v2: the verdict on every check, the key of the remembered verdict, and whether it came from memory.
+    checks: jsonb().$type<{ id: string; verdict: "met" | "partial" | "not_met"; evidence: string; reason: string; unsure: boolean }[]>(),
+    verdictKey: text(),
+    remembered: boolean().notNull().default(false),
     createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
   },
   (t) => [index().on(t.answerId), index().on(t.provider, t.createdAt)],
+);
+
+/**
+ * grade-v2: the verdict on an answer, for identical answers to the same question (same rubric version, prompt and
+ * marks; `key` is their SHA-256). Only the platform's own model writes here, never a student's own AI.
+ * No student is named.
+ */
+export const gradingVerdicts = pgTable(
+  "grading_verdicts",
+  {
+    key: text().primaryKey(),
+    questionId: uuid()
+      .notNull()
+      .references(() => questions.id, { onDelete: "cascade" }),
+    score: numeric({ precision: 6, scale: 2, mode: "number" }).notNull(),
+    criteria: jsonb().$type<{ name: string; score: number; maxScore: number; reason?: string }[]>(),
+    checks: jsonb().$type<{ id: string; verdict: "met" | "partial" | "not_met"; evidence: string; reason: string; unsure: boolean }[]>(),
+    feedback: text().notNull().default(""),
+    provider: text().notNull(),
+    model: text().notNull(),
+    /** A teacher changed the mark of such an answer: `score` is the teacher's. */
+    correctedAt: timestamp({ withTimezone: true }),
+    createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index().on(t.questionId)],
 );
 
 export const gradingReviews = pgTable(

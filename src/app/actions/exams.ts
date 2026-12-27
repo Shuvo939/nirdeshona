@@ -25,6 +25,7 @@ import {
   rubrics,
 } from "@/lib/db/schema";
 import { fillMissingHashes, findDuplicates, refreshHash, saveRevision, type DuplicateHit } from "@/lib/exam/bank";
+import { correctVerdict } from "@/lib/exam/check-grader";
 import { lackingCriteria } from "@/lib/exam/criteria-guard";
 import { questionHash } from "@/lib/exam/dedupe";
 import { curriculum } from "@/lib/admin/queries";
@@ -35,6 +36,7 @@ import { QuestionInput, STIMULUS_TYPES, type QuestionPayload } from "@/lib/exam/
 import { forgetPaper } from "@/lib/exam/paper";
 import { issueCertificates, setJoinCode } from "@/lib/exam/competition";
 import { slotProblem } from "@/lib/exam/slot-rules";
+import { keepChecks, sameCriteria } from "@/lib/grading/checks";
 import { slugify } from "@/lib/slug";
 
 type Tx = Parameters<Parameters<typeof db.transaction>[0]>[0];
@@ -108,7 +110,7 @@ async function writeRubric(tx: Tx, questionId: string, rubric: Rubric | undefine
   const next = {
     modelAnswer: rubric.modelAnswer,
     keyPoints: rubric.keyPoints,
-    criteria: rubric.criteria,
+    criteria: keepChecks(rubric.criteria, latest?.criteria),
     acceptedAlternatives: rubric.acceptedAlternatives || null,
     deductions: rubric.deductions || null,
   };
@@ -116,7 +118,7 @@ async function writeRubric(tx: Tx, questionId: string, rubric: Rubric | undefine
     latest &&
     latest.modelAnswer === next.modelAnswer &&
     JSON.stringify(latest.keyPoints) === JSON.stringify(next.keyPoints) &&
-    JSON.stringify(latest.criteria) === JSON.stringify(next.criteria) &&
+    sameCriteria(latest.criteria, next.criteria) &&
     (latest.acceptedAlternatives ?? null) === next.acceptedAlternatives &&
     (latest.deductions ?? null) === next.deductions
   )
@@ -404,7 +406,7 @@ export async function duplicateExam(examId: string): Promise<ActionState> {
   const { id: _id, createdAt: _c, updatedAt: _u, ...rest } = e;
   const [copy] = await db
     .insert(exams)
-    .values({ ...rest, title: `${e.title} (copy)`, slug: `${e.slug}-copy-${Date.now().toString(36)}`, status: "draft", createdBy: user.id })
+    .values({ ...rest, title: `${e.title} (copy)`, slug: `${e.slug}-copy-${Date.now().toString(36)}`, status: "draft", createdBy: user.id, grader: null, graderAlertAt: null })
     .returning({ id: exams.id });
   if (items.length) await db.insert(examQuestions).values(items.map((i) => ({ ...i, examId: copy.id })));
   await logActivity(user.id, "exam.duplicate", { type: "exam", id: copy.id }, { from: examId });
@@ -569,6 +571,7 @@ export async function reviewAnswer(answerId: string, score: number, note?: strin
       .update(attemptAnswers)
       .set({ score: rounded, status: "graded", gradedBy: "teacher", ...(feedback?.trim() ? { feedback: feedback.trim().slice(0, 1000) } : {}) })
       .where(eq(attemptAnswers.id, answerId));
+    await correctVerdict(tx, answerId, rounded);
   });
   await recomputeAttempt(a.attemptId);
   await logActivity(user.id, "grade.review", { type: "answer", id: answerId }, { from: a.score, to: rounded });
