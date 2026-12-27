@@ -9,7 +9,7 @@ updated: 2026-12-17
 
 ## Places
 
-Ads appear only in fixed places: the home page (guests and members), the exam list, the end of an article and its sidebar on laptops, the community feed, the dashboard, the exam result page and above the footer. Each place can be switched off in **Settings and partners**, and **Most ads on one page** caps how many fill at once.
+Ads appear only in fixed places: the home page (guests and members), the exam list, the end of a blog post and its sidebar on laptops, the community feed, the dashboard, the exam result page and above the footer. Each place can be switched off in **Settings and partners**, and **Most ads on one page** caps how many fill at once.
 
 Ads never appear while an exam is being answered, on sign-in and sign-up pages, account settings, payment, the help agent page, embeds or the admin — whatever a campaign says.
 

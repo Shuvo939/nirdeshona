@@ -1169,8 +1169,8 @@ export const DOC_PAGES: DocMeta[] = [
   "headings": [
    {
     "depth": 2,
-    "id": "writing-an-article",
-    "text": "Writing an article"
+    "id": "writing-a-blog-post",
+    "text": "Writing a blog post"
    },
    {
     "depth": 2,

@@ -15,7 +15,7 @@ Source documents: *Web Project Structure* (site map, sections vs. subdomains) an
 
 Home shows four pillars — শিক্ষা · সুস্থতা · দৃষ্টিভঙ্গি · অধিকার ও প্রয়োজন (legal + documents) — then services.
 
-URLs: `/{lang}/{section}/{category}/{article-slug}`. Categories are rows, not code (e.g. `/bn/education/ssc`).
+URLs: `/{lang}/{section}/{category}/{post-slug}`. Categories are rows, not code (e.g. `/bn/education/ssc`).
 
 ## 2. Infrastructure
 
@@ -34,7 +34,7 @@ External: Resend (email) · Gemini → DeepSeek → Groq (AI grading)
 ```
 
 ### Caching (Workers free plan: 10 ms CPU per request)
-- **Public pages are ISR** (`export const revalidate`): home 5 min; sections, categories, articles 10 min;
+- **Public pages are ISR** (`export const revalidate`): home 5 min; sections, categories, blog posts 10 min;
   everything else under `[lang]` at most 1 h; sitemap 1 h. They are rendered once, stored in R2
   (`nirdeshona-next-cache`), copied to the edge cache (regional cache) and served by `enableCacheInterception`
   without running React. `open-next.config.ts` has the details.
@@ -96,7 +96,7 @@ queue consumers call ordinary Next.js route handlers, so all business logic is o
 
 ```
 src/proxy.ts                 locale redirect (/ → /bn)
-src/app/[lang]/              all pages (home, section, category, article, exams, attempt, login, signup, dashboard, admin)
+src/app/[lang]/              all pages (home, section, category, blog post, exams, attempt, login, signup, dashboard, admin)
 src/app/api/auth/[...all]    Better Auth
 src/app/api/exams|attempts   start · autosave · submit · activity log (same-origin checked)
 src/app/api/internal/*       queue consumers + cron (INTERNAL_SECRET)
@@ -112,7 +112,7 @@ src/lib/email/               provider layer (Resend; more providers plug in here
 src/lib/storage/             r2.ts (only R2 caller), url.ts (public URLs)
 src/lib/content/queries.ts   read queries for public pages
 src/app/[lang]/(admin)/admin/ staff panel with its own shell (header with Jump to / New, grouped sidebar from
-                             components/admin/admin-sections.ts, footer); articles, questions, exams, review, users …
+                             components/admin/admin-sections.ts, footer); blog, questions, exams, review, users …
 src/app/actions/             server actions (account, content, exams, users)
 src/app/api/upload, media    uploads into R2 and the media fallback route
 src/lib/captcha.ts           signed one-time arithmetic captcha (sign-up, password reset)
@@ -123,7 +123,9 @@ scripts/seed.ts              base structure (+ demo content with `-- demo`)
 ## 4. Database (30 tables)
 
 - **Auth**: users (role, locale), sessions, accounts, verifications · profiles (our own fields).
-- **Content**: sections, categories (tree), articles (locale, translationOf, status, expert review), tags,
+- **There is no separate article system: everything written is a blog post (`/blog`).** The table `articles`, `/api/articles`
+  and `lib/content` are only older internal names for blog posts; don't rename them, and don't build article pages.
+- **Content**: sections, categories (tree), articles (= blog posts; locale, translationOf, status, expert review), tags,
   article_tags, comments, documents, quotes, media.
 - **Posts & language versions** (`lib/content/versions.ts`, `lib/content/posts.ts`): a `posts` row is one piece of
   writing; each `articles` row is its version in one language (`post_id`, unique per post + locale). A post's id is
@@ -133,7 +135,7 @@ scripts/seed.ts              base structure (+ demo content with `-- demo`)
   version in their language, else the original with a notice; hreflang/sitemap alternates list only published
   versions. `translation_of` is still written (dual-write) and read as a fallback for rows not yet backfilled
   (`scripts/backfill-posts.ts`: dry run by default, `--apply` to write, never links by guessing).
-- **Admin language tabs & AI drafts** (`components/admin/version-tabs.tsx`, `lib/content/translate.ts`): the article
+- **Admin language tabs & AI drafts** (`components/admin/version-tabs.tsx`, `lib/content/translate.ts`): the post
   editor shows one tab per language version. A missing language offers "write it yourself" (a new version
   pre-linked to the original) or "AI draft": a `translation_jobs` row is queued on `nirdeshona-translate`; the
   consumer translates title/excerpt/SEO and the body in pieces (`lib/content/translate-md.ts` swaps code, embeds,

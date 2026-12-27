@@ -5,9 +5,9 @@ order: 1
 updated: 2026-12-10
 ---
 
-Every article is a blog post now (education, health, perspective and legal are blog categories). Editors (and higher roles) manage all of them under **Admin → Blog → Blog posts**: one tab per status (waiting for review, published, scheduled, drafts, archived), with search and a language filter.
+Everything Nirdeshona publishes is a blog post (education, health, perspective and legal are blog categories). Editors (and higher roles) manage all of them under **Admin → Blog → Blog posts**: one tab per status (waiting for review, published, scheduled, drafts, archived), with search and a language filter.
 
-## Writing an article
+## Writing a blog post
 
 1. **Blog posts → + New post**, choose the **Category**.
 2. Write the **Title**, **Excerpt** (one or two sentences for lists and sharing) and the body in the editor.
@@ -22,7 +22,7 @@ The editor supports headings, lists, tables, images from the media library, task
 
 ## Interactive exercises
 
-**Exercises** in the admin panel holds the interactive blocks (multiple choice, fill in the blanks, drag the words, flashcards, timelines, interactive video and more). Pick a type, write the content in its short format — the help above the box shows how — and check the live preview. Put one in an article or lesson with `::exercise[slug]` on its own line.
+**Exercises** in the admin panel holds the interactive blocks (multiple choice, fill in the blanks, drag the words, flashcards, timelines, interactive video and more). Pick a type, write the content in its short format — the help above the box shows how — and check the live preview. Put one in a blog post or lesson with `::exercise[slug]` on its own line.
 
 - **Add from question bank** turns chosen bank questions into a question set.
 - **Import H5P** reads an `.h5p` file (exported from H5P, Moodle, WordPress, Lumi…) and fills the editor: multiple choice, single choice set, true/false, fill in the blanks, drag the words, mark the words, question set, column, summary, flashcards, dialog cards, essay, sort paragraphs, timeline and interactive video (YouTube only). Unsupported parts are listed in the note; images and other media in the package are not imported. Nothing is saved until you press **Create exercise**, so check the preview first.

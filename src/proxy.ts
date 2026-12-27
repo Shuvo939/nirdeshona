@@ -79,6 +79,16 @@ export function proxy(request: NextRequest) {
       to.pathname = `/${first}/dashboard/review/session`;
       return NextResponse.redirect(to, 308);
     }
+    // There are no separate articles: every post is a blog post, edited under /admin/blog.
+    const old = /^\/(?:bn|en)\/admin\/articles(?:\/(new|[0-9a-f-]{36}))?\/?$/.exec(pathname);
+    if (old) {
+      const to = request.nextUrl.clone();
+      to.pathname = `/${first}/admin/blog${!old[1] ? "" : old[1] === "new" ? "/new" : `/${old[1]}/edit`}`;
+      const status = to.searchParams.get("status");
+      if (status) to.searchParams.delete("status");
+      if (status && status !== "review") to.searchParams.set("tab", status);
+      return NextResponse.redirect(to, 308);
+    }
     // Saved questions live in the dashboard's Saved page now (one place, with tabs).
     if (/^\/(?:bn|en)\/exams\/saved\/?$/.test(pathname)) {
       const to = request.nextUrl.clone();

@@ -37,7 +37,7 @@ const like = (col: SQL, k: SQL) => sql`${col} like '%' || ${k} || '%'`;
 function usageOf(k: SQL) {
   return sql`array_remove(array[
   case when exists (select 1 from articles a where a.cover_key = ${k}) then 'article cover' end,
-  case when exists (select 1 from articles a where ${like(sql`a.body`, k)}) then 'article body' end,
+  case when exists (select 1 from articles a where ${like(sql`a.body`, k)}) then 'blog post' end,
   case when exists (select 1 from documents d where d.file_key = ${k}) then 'document' end,
   case when exists (select 1 from courses c where c.cover_key = ${k} or ${like(sql`c.description`, k)}) then 'course' end,
   case when exists (select 1 from course_lessons l where l.file_key = ${k} or l.video_url = ${k} or ${like(sql`l.body`, k)} or ${like(sql`l.resources::text`, k)}) then 'lesson' end,
@@ -148,7 +148,7 @@ export type MediaUse = { label: string; title: string; href: string };
 export async function mediaWhere(key: string): Promise<MediaUse[]> {
   const k = sql`${key}`;
   const rows = await db.execute<{ label: string; title: string; href: string }>(sql`
-    (select case when a.cover_key = ${k} then 'Article cover' else 'Article' end as label, a.title, '/admin/articles/' || a.id as href
+    (select case when a.cover_key = ${k} then 'Blog post cover' else 'Blog post' end as label, a.title, '/admin/blog/' || a.id || '/edit' as href
        from articles a where a.cover_key = ${k} or ${like(sql`a.body`, k)} limit 10)
     union all (select 'Document', d.title_en, '/admin/documents/' || d.id from documents d where d.file_key = ${k} limit 5)
     union all (select 'Course', c.title, '/admin/courses/' || c.id from courses c where c.cover_key = ${k} or ${like(sql`c.description`, k)} limit 5)

@@ -11,7 +11,7 @@ Nirdeshona (নির্দেশনা — "guidance") is a platform for **simp
 
 | Area | What you get |
 |---|---|
-| Knowledge sections | Education, health, perspective, legal and quotes — articles by topic |
+| Knowledge sections | Education, health, perspective, legal and quotes — blog posts by topic |
 | [Documents](/documents) | Useful forms, applications and sample PDFs |
 | [Exams](/exams) | Practice and live exams with instant results and merit lists |
 | [Courses](/courses) | Step-by-step lessons, quizzes and a certificate at the end |
@@ -21,9 +21,9 @@ Nirdeshona (নির্দেশনা — "guidance") is a platform for **simp
 
 ## Why Nirdeshona
 
-- **Checked information:** every health and legal article is reviewed by an expert before it's published.
+- **Checked information:** every health and legal blog post is reviewed by an expert before it's published.
 - **Fair exams:** time runs on the server clock, and correct answers never reach the browser before you submit.
-- **Fast and light:** built for low-cost phones and slow connections; articles and lessons can be kept offline.
+- **Fast and light:** built for low-cost phones and slow connections; blog posts and lessons can be kept offline.
 - **Privacy:** phone numbers and addresses are never public, and your identity is never sent to an outside service when written answers are marked.
 
 > [!TIP]
@@ -37,4 +37,4 @@ Nirdeshona (নির্দেশনা — "guidance") is a platform for **simp
 
 ## Searching
 
-The search at the top of every page (or `Ctrl` + `K`) looks through topics, exams, courses, articles, group posts, documents, the help centre and these docs at once. The [search page](/search) splits results by type; if nothing fits, ask Disha from there.
+The search at the top of every page (or `Ctrl` + `K`) looks through topics, exams, courses, blog posts, group posts, documents, the help centre and these docs at once. The [search page](/search) splits results by type; if nothing fits, ask Disha from there.

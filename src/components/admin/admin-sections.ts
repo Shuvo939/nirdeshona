@@ -55,7 +55,7 @@ import { TINTS } from "@/lib/content/tint";
 export type AdminAccess = { content: boolean; admin: boolean; owner: boolean; staff?: boolean };
 type Need = "teacher" | "staff" | "editor" | "admin" | "owner";
 
-/** `also`: other path prefixes that belong to this page (e.g. the post editor under /articles counts as Blog posts). */
+/** `also`: other path prefixes that belong to this page . */
 export type AdminLink = { href: string; label: string; icon: LucideIcon; need: Need; keywords?: string; also?: string[] };
 export type AdminGroup = { title: string; links: AdminLink[] };
 
@@ -99,7 +99,7 @@ export const ADMIN_GROUPS: AdminGroup[] = [
     links: [
       // Every article is a blog post (education, health, perspective and legal are blog categories now):
       // one list for all of them, with review as its first tab. The editor still lives at /articles/<id>.
-      { href: "/blog", label: "Blog posts", icon: NotebookPen, need: "editor", keywords: "articles review submissions publish drafts", also: ["/articles"] },
+      { href: "/blog", label: "Blog posts", icon: NotebookPen, need: "editor", keywords: "articles review submissions publish drafts" },
       { href: "/writers", label: "Writers", icon: PenLine, need: "editor", keywords: "applications authors" },
       { href: "/categories", label: "Categories", icon: FolderTree, need: "editor", keywords: "sections topics" },
     ],
@@ -185,7 +185,7 @@ export function adminCreateFor(a: AdminAccess): { href: string; label: string }[
     { href: "/exams/new", label: "Exam", need: "teacher" as Need },
     { href: "/courses/new", label: "Course", need: "teacher" as Need },
     { href: "/exercises/new", label: "Exercise", need: "staff" as Need },
-    { href: "/articles/new", label: "Blog post", need: "editor" as Need },
+    { href: "/blog/new", label: "Blog post", need: "editor" as Need },
     { href: "/documents/new", label: "Document", need: "editor" as Need },
   ]
     .filter((c) => allowed(c.need, a))

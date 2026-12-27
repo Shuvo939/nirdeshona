@@ -89,8 +89,8 @@ export default async function BlogReview({ params }: PageProps<"/[lang]/admin/bl
                 View on site ↗
               </a>
             )}
-            <Link href={`/${lang}/admin/articles/${a.id}`} className="font-semibold text-primary hover:underline">
-              Open in the full article editor
+            <Link href={`/${lang}/admin/blog/${a.id}/edit`} className="font-semibold text-primary hover:underline">
+              Open in the editor
             </Link>
           </Card>
         </div>

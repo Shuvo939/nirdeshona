@@ -28,7 +28,7 @@ export default async function CommentsAdmin({ params, searchParams }: PageProps<
 
   return (
     <>
-      <AdminHeader title="Comments" text="Moderation hub for article comments and lesson Q&A. Reported comments come first; hiding or restoring settles their reports. Authors' own deletions show as deleted." />
+      <AdminHeader title="Comments" text="Moderation hub for blog comments and lesson Q&A. Reported comments come first; hiding or restoring settles their reports. Authors' own deletions show as deleted." />
       <div className="mb-4 flex flex-wrap items-center gap-2">
         {TABS.map((t) => (
           <Link key={t} href={qs(base, { status: t, q })} className={cn("rounded-full px-4 py-1.5 text-sm font-medium capitalize", status === t ? "bg-primary text-primary-foreground" : "bg-card")}>
@@ -54,7 +54,7 @@ export default async function CommentsAdmin({ params, searchParams }: PageProps<
             author: r.author,
             email: r.email,
             title: r.title ?? "—",
-            where: r.c.lessonId ? "Lesson Q&A" : r.c.courseId ? "Course Q&A" : "Article",
+            where: r.c.lessonId ? "Lesson Q&A" : r.c.courseId ? "Course Q&A" : "Blog post",
             reports: r.reports,
             reasons: r.reasons ?? [],
             url: r.c.lessonId

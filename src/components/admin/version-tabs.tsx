@@ -77,7 +77,7 @@ export function VersionTabs({
           );
           const badge = v ? BADGE[v.translationStatus] : null;
           return v ? (
-            <Link key={code} href={`${base}/${v.id}`} role="tab" aria-selected={isCurrent} data-locale={code} className={cls}>
+            <Link key={code} href={`${base}/${v.id}/edit`} role="tab" aria-selected={isCurrent} data-locale={code} className={cls}>
               {label}
               {badge && <span className={cn("rounded-full px-2 py-0.5 text-[0.7rem] font-semibold", badge.cls)}>{badge.text}</span>}
               {v.status !== "published" && <span className="text-[0.7rem] font-medium text-muted-foreground">· {v.status}</span>}

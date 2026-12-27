@@ -92,7 +92,7 @@ export default async function SeoAdmin({ params, searchParams }: PageProps<"/[la
                 <Link href={qs(base, { issue, page: page > 1 ? page : undefined, edit: r.id })} className="font-medium text-primary">
                   Fix search text
                 </Link>
-                <Link href={`/${lang}/admin/articles/${r.id}`} className="text-muted-foreground hover:text-foreground">
+                <Link href={`/${lang}/admin/blog/${r.id}/edit`} className="text-muted-foreground hover:text-foreground">
                   Edit post
                 </Link>
                 <a href={r.path} target="_blank" rel="noreferrer" className="text-muted-foreground hover:text-foreground" aria-label="Open the post">

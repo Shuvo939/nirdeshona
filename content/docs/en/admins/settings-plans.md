@@ -16,11 +16,11 @@ updated: 2026-12-27
 | **Contact form** | Messages per sender per day (by e-mail and network) |
 | **Badges** | Thresholds for writer, course finisher, regular examinee, active voice |
 | **Points** | Points for each community contribution |
-| **AI budget** | Calls per day for answer grading, comment translation, article translation and the help-centre agent, the question factory, the AI tutor, note summaries, written-answer checking, the performance coach, the quiz maker and the PDF assistant (0 = no cap; the tutor and the PDF assistant start at 300, the others at 200) |
+| **AI budget** | Two emergency brakes for the whole site, both off (0): a daily number of calls per AI feature, and a monthly spending limit in US dollars. Exam marking and safety checks never pause for the monthly limit |
 | **Storage** | Warn when stored files pass a size |
 
 > [!TIP]
-> AI budgets are the main cost control. Over the grading cap, written answers go to teachers; over the comment-translation cap, a free backup translates; over the help-centre cap, Disha answers from its own knowledge only.
+> What a member may use is decided by their plan, so a busy day never closes the AI for everyone. Leave these at 0 unless something goes wrong.
 
 ## Homepage
 
