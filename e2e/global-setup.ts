@@ -46,6 +46,8 @@ export default async function globalSetup() {
       // Fresh state for every run: the planner test starts from an empty routine.
       await sql`delete from study_sessions where user_id = ${a.id}`;
       await sql`delete from study_plans where user_id = ${a.id}`;
+      await sql`delete from study_tasks where user_id = ${a.id}`;
+      await sql`delete from study_focus where user_id = ${a.id}`;
       const token = randomBytes(24).toString("hex");
       // Staff sessions count as already verified with the e-mailed sign-in code.
       await sql`insert into sessions (id, user_id, token, expires_at, two_factor_verified_at)
@@ -116,6 +118,26 @@ export default async function globalSetup() {
           values (${`NC-E2E-${randomBytes(4).toString("hex").toUpperCase()}`}, ${comp.id}, ${p.user}, ${i < 2 ? "merit" : "participation"}, ${i + 1}, ${people.length}, ${p.score}, 10, ${p.name}, ${p.inst}, 'ই-টু-ই বিজ্ঞান অলিম্পিয়াড')`;
       }
     }
+
+    // The student has answered twelve questions of one subject, five of them wrong: something for the coach and the results page.
+    await sql`delete from exams where slug = 'e2e-practised'`;
+    const [practised] = await sql<{ id: string }[]>`
+      insert into exams select (jsonb_populate_record(null::exams, to_jsonb(e) || jsonb_build_object(
+        'id', gen_random_uuid(), 'slug', 'e2e-practised', 'title', 'ই-টু-ই অনুশীলন', 'mode', 'practice', 'status', 'closed',
+        'custom', true, 'guest_access', false, 'created_by', ${ACCOUNTS.student.id}::text))).*
+      from exams e where e.slug = 'ssc-demo-practice' returning id`;
+    const asked = await sql<{ id: string }[]>`
+      with best as (select subject_id, chapter_id from questions where status = 'active' and parent_id is null and type = 'mcq_single' and subject_id is not null group by 1, 2 order by count(*) desc limit 1)
+      select q.id from questions q join best b on b.subject_id = q.subject_id and b.chapter_id is not distinct from q.chapter_id
+      where q.status = 'active' and q.parent_id is null and q.type = 'mcq_single' order by q.created_at, q.id limit 12`;
+    const [done] = await sql<{ id: string }[]>`
+      insert into exam_attempts (exam_id, user_id, status, started_at, expires_at, submitted_at, graded_at, layout, total_score, max_score)
+      values (${practised.id}, ${ACCOUNTS.student.id}, 'graded', now() - interval '1 day', now() - interval '1 day', now() - interval '1 day', now() - interval '1 day',
+        ${sql.json({ questions: asked.map((q) => q.id), options: {} })}, ${Math.max(0, asked.length - 5)}, ${asked.length}) returning id`;
+    for (const [i, q] of asked.entries())
+      await sql`insert into attempt_answers (attempt_id, question_id, status, score, max_score, response)
+        select ${done.id}, ${q.id}, 'graded', ${i < 5 ? 0 : 1}, 1, jsonb_build_object('optionIds', jsonb_build_array(o.id))
+        from question_options o where o.question_id = ${q.id} and o.is_correct = ${i >= 5} order by o.sort limit 1`;
 
     // An open institution quiz (unlisted; registering needs the join code).
     await sql`delete from exams where slug = 'e2e-institution'`;

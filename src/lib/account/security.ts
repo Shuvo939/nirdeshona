@@ -30,7 +30,9 @@ import {
   profiles,
   questionBookmarks,
   studyPlans,
+  studyFocus,
   studySessions,
+  studyTasks,
   toolRuns,
   ownCards,
   subscriptions,
@@ -150,6 +152,8 @@ export async function exportAccount(userId: string) {
       .where(eq(jobApplications.userId, userId)),
   ]);
   const tools = await db.select({ tool: toolRuns.tool, title: toolRuns.title, input: toolRuns.input, result: toolRuns.result, score: toolRuns.score, max: toolRuns.max, createdAt: toolRuns.createdAt }).from(toolRuns).where(eq(toolRuns.userId, userId));
+  const tasks = await db.select({ day: studyTasks.day, startMin: studyTasks.startMin, minutes: studyTasks.minutes, title: studyTasks.title, note: studyTasks.note, doneAt: studyTasks.doneAt }).from(studyTasks).where(eq(studyTasks.userId, userId));
+  const studied = await db.select({ day: studyFocus.day, seconds: studyFocus.seconds, label: studyFocus.label }).from(studyFocus).where(eq(studyFocus.userId, userId));
   const cards = await db.select({ front: ownCards.front, back: ownCards.back, createdAt: ownCards.createdAt }).from(ownCards).where(eq(ownCards.userId, userId));
   const reports = await db.select({ question: dishaReports.question, answer: dishaReports.answer, before: dishaReports.before, comment: dishaReports.comment, expected: dishaReports.expected, status: dishaReports.status, createdAt: dishaReports.createdAt }).from(dishaReports).where(eq(dishaReports.userId, userId));
   const { phone, guardianEmail, ...rest } = profile[0] ?? ({} as Record<string, unknown>);
@@ -170,7 +174,7 @@ export async function exportAccount(userId: string) {
     messagesSent: sent,
     savedQuestions,
     ict: { lessons: ictLessons, projects: ictCode, challenges: ictPassed, settings: ictSettings[0] ?? null },
-    study: { plan: plan[0] ?? null, routine, tools, cards },
+    study: { plan: plan[0] ?? null, routine, tasks, studied, tools, cards },
     plans,
     applications,
     reportsOnDisha: reports,

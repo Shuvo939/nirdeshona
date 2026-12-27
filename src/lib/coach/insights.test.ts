@@ -4,7 +4,7 @@ import { insights, type CoachExtras, type CoachStats, type TopicStat } from "./r
 
 const topic = (o: Partial<TopicStat>): TopicStat => ({ key: "s:c", subjectId: "s", subject: "পদার্থ", chapterId: "c", chapter: "গতি", answered: 10, pct: 0.5, avgSec: 30, ...o });
 const stats = (o: Partial<CoachStats> = {}): CoachStats => ({ answered: 50, pct: 0.6, topics: [], weak: [], strong: [], recentPct: null, earlierPct: null, ...o });
-const extras = (o: Partial<CoachExtras> = {}): CoachExtras => ({ byType: [], byDifficulty: [], weeks: [], recent: [], due: 0, last14: 40, ...o });
+const extras = (o: Partial<CoachExtras> = {}): CoachExtras => ({ byType: [], byDifficulty: [], weeks: [], recent: [], due: 0, last14: 40, byHour: [], week: [], ...o });
 const kinds = (s: CoachStats, x: CoachExtras) => insights(s, x).map((i) => i.kind);
 
 describe("coach insights", () => {

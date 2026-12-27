@@ -35,8 +35,10 @@ export async function hubNumbers(userId: string): Promise<HubNumbers> {
     'saved', (select count(*) from question_bookmarks b where b.user_id = ${userId}),
     'result', (select round(a.total_score / a.max_score * 100) from exam_attempts a
       where a.user_id = ${userId} and a.status = 'graded' and a.hidden_at is null and a.max_score > 0 and ${released(sql`a.exam_id`)} order by a.submitted_at desc nulls last limit 1),
-    'today', (select json_build_object('all', count(*), 'left', count(*) filter (where c.session_id is null)) from study_sessions s
-      left join study_checks c on c.session_id = s.id and c.day = ${day} where s.user_id = ${userId} and s.weekday = ${weekday}),
+    'today', (select json_build_object('all', count(*), 'left', count(*) filter (where not done)) from (
+      select c.session_id is not null as done from study_sessions s left join study_checks c on c.session_id = s.id and c.day = ${day}
+        where s.user_id = ${userId} and s.weekday = ${weekday} and s.archived_at is null and s.trashed_at is null
+      union all select t.done_at is not null from study_tasks t where t.user_id = ${userId} and t.day = ${day} and t.trashed_at is null) x),
     'cards', (select count(*) from own_cards c where c.user_id = ${userId} and c.trashed_at is null and c.due_at <= now())
   ) as d`);
   return r.d;

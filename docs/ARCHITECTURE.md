@@ -350,6 +350,13 @@ what a model may be sent (schema, temperature, length field); a 400 on a schema 
 (`lib/browser/ocr.ts`, files in `public/vendor/ocr` built by `scripts/ict/build.mjs`); only handwriting goes to `/api/study/photo` and costs credits.
 Any box that takes text should offer it.
 
+**Routine and coach.** `lib/study/plan-items.ts` (pure, tested) turns weekly sessions (`study_sessions`) and dated tasks (`study_tasks`) into one list for a day,
+builds a routine, compares it with the present one and finds places for missed work; no AI. `lib/study/planner.ts` reads and writes: replaced routines are archived
+(`archived_at`), deleted items go to the Trash for 30 days, and `tickDone()` ticks what was finished on the site (at least 5 answers of the chapter, revision, a lesson, an exam)
+when the page opens. Focus time is in `study_focus`. Reminders (`lib/study/remind.ts`) are push only and opt-in: the time of the next one is in the OpsStore object, so the
+10-minute cron asks Postgres only when one is due. The coach (`lib/coach`) works out levels, kinds of mistakes, today's one job and readiness in code; AI makes only the 7-day plan
+(contract `coach.v2`), whose steps are saved as `study_tasks` without a day until the member puts them in the routine. Guests see samples (`planner-sample.ts`, `coach/sample.ts`).
+
 **PDF assistant** (`components/study/pdf`): the file, its page texts and its conversation live in IndexedDB (`lib/browser/pdf-shelf.ts`), per account, erased at
 sign-out. `viewer.tsx` draws pages with pdf.js as they come into view; `lib/pdfchat/find.ts` finds words and the lines behind an answer, allowing for
 the conjuncts PDF text loses. Questions: `/api/study/pdf`; one-tap jobs and selected passages: `/api/study/pdf/job` (`lib/pdfchat/jobs.ts`,
