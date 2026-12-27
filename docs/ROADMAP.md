@@ -234,7 +234,8 @@ Still open: **web push** (needs VAPID keys and a service worker — a later PR) 
 - Safety: prompt-injection defences, no answer keys or other users' data, automated tests.
 - In progress (Dec 2026): learners' own AI after the quota, and the same marks from every model. Done: criteria required,
   unmarked answers never zero, one runner for the seven tools (`lib/ai/run.ts`), answer contracts and checks (setting `ai.checks`, off).
-  Next: `grade-v2` checks, model tests, connections, `ai.grading` quota. New parts sit behind the flags `own_ai`, `grading_v2`, `grading_quota`.
+  `grade-v2` marking by checks (setting `grading.v2`, off; no question has approved checks yet).
+  Next: checks for `/study/writing`, model tests, connections, `ai.grading` quota. New parts sit behind the flags `own_ai`, `grading_v2`, `grading_quota`.
 - Later: decide whether to make the GitHub repository private (it is public now; no keys, real answers or personal data in it).
 
 ### Step 19 — Payments & premium launch

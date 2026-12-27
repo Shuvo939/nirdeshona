@@ -332,6 +332,18 @@ the reasons; failing again is `rejected`: not shown, not saved, not counted. A `
 retry but never loses a right answer. Failed checks are logged by name (`[ai check]`), never the answer. `lib/ai/body.ts` decides
 what a model may be sent (schema, temperature, length field); a 400 on a schema is retried once without it.
 
+**Marking by checks (`grade-v2`)**, off by default. A rubric criterion may carry `checks`: small yes/no conditions with marks, adding up
+to the criterion (`lib/grading/checks.ts`). The AI says for each whether the answer meets it and quotes the words that show it; code
+verifies the quote (`evidence.ts`), and adds the marks. The AI never gives a number. Used only when the setting `grading.v2` is 1,
+`GRADING_MODEL` names a fixed model (`provider/model`, never `-latest`), and the checks are approved (`rubrics.checks_status`) and add
+up to the marks; every other answer is marked by `grade-v1` as before. `lib/exam/check-grader.ts`:
+- the rubric is the one the attempt started with (`exam_attempts.layout.rubrics`);
+- a reply with false quotes or missing checks is sent back once; failing again means no mark and a teacher;
+- a live exam keeps the grader of its first marked answer (`exams.grader`); an unsure verdict gets a second reading, and a teacher
+  if the two differ; when the model is down its answers wait (owners told after an hour, teachers' list after six), never another model;
+- `grading_verdicts` remembers sure verdicts by a hash of question, rubric version, prompt, marks and answer, so identical answers get
+  identical marks. Only the platform's AI writes there. A teacher's change of mark corrects it for later answers.
+
 ## Counters on Durable Objects (`src/lib/counters`)
 
 Postgres is the source of truth; three DO classes keep read-mostly copies so busy reads skip it:

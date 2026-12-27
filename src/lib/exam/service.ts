@@ -21,7 +21,9 @@ import {
 import { bindings } from "@/lib/env";
 import { buildPrompt, parseOutcome, PROMPT_VERSION } from "@/lib/grading/ai-grader";
 import { isStimulus } from "@/lib/grading/criteria";
+import { CHECKS_PROMPT_VERSION } from "@/lib/grading/grade-v2";
 import { runArchive } from "./archive";
+import { alertGraderDown, gradeByChecks, GraderDownError, WAIT_ALERT, WAIT_MAX } from "./check-grader";
 import { gradeAttempt } from "./grade-attempt";
 import { isFail, liveEnabled, liveStore, withLive } from "./live";
 import { ownerColumns, ownerOf, ownerWhere, isGuest, type Owner } from "./owner";
@@ -131,6 +133,7 @@ export async function startAttempt(examId: string, userId: Owner) {
     if (ids.length) options[a.id] = exam.shuffleOptions ? shuffle(ids) : ids;
   }
   const marks = Object.fromEntries(answerable.map((a) => [a.id, a.marks]));
+  const rubricIds = Object.fromEntries(answerable.flatMap((a) => (paper.rubrics.has(a.id) ? [[a.id, paper.rubrics.get(a.id)!]] : [])));
 
   const now = Date.now();
   let expires = now + exam.durationMinutes * 60_000;
@@ -142,7 +145,7 @@ export async function startAttempt(examId: string, userId: Owner) {
     attemptNo: Math.max(0, ...mine.map((a) => a.attemptNo)) + 1,
     startedAt: new Date(now),
     expiresAt: new Date(expires),
-    layout: { questions: answerable.map((a) => a.id), options, marks, locked: exam.lockAnswers ? answerable.filter((a) => LOCKABLE.has(paper.questions.get(a.id)?.type ?? "")).map((a) => a.id) : undefined, negative: exam.negativePerWrong },
+    layout: { questions: answerable.map((a) => a.id), options, marks, locked: exam.lockAnswers ? answerable.filter((a) => LOCKABLE.has(paper.questions.get(a.id)?.type ?? "")).map((a) => a.id) : undefined, negative: exam.negativePerWrong, ...(Object.keys(rubricIds).length ? { rubrics: rubricIds } : {}) },
     maxScore,
   };
 
@@ -521,7 +524,7 @@ export async function recomputeAttempt(attemptId: string) {
 }
 
 /** One AI grading job. Safe to call twice: the job row is locked first. */
-export async function processGradingJob(answerId: string): Promise<"done" | "skipped"> {
+export async function processGradingJob(answerId: string): Promise<"done" | "skipped" | "waiting"> {
   const staleBefore = new Date(Date.now() - 5 * 60_000);
   const [job] = await db
     .update(gradingJobs)
@@ -545,8 +548,44 @@ export async function processGradingJob(answerId: string): Promise<"done" | "ski
     const { answer, question } = row;
 
     const parent = question.parentId ? (await db.select({ stem: questions.stem }).from(questions).where(eq(questions.id, question.parentId)))[0] : undefined;
-    const [rubric] = await db.select().from(rubrics).where(eq(rubrics.questionId, question.id)).orderBy(desc(rubrics.version)).limit(1);
     const text = answer.response && "text" in answer.response ? answer.response.text : JSON.stringify(answer.response ?? "");
+
+    // By checks (grade-v2) when it is switched on and this question is ready for it; otherwise as below.
+    const checked = await gradeByChecks({ attemptId: answer.attemptId, question, parentStem: parent?.stem, maxScore: answer.maxScore, answer: text });
+    if (checked) {
+      await db.transaction(async (tx) => {
+        if (checked.ok) {
+          await tx.insert(gradingResults).values({
+            answerId,
+            provider: checked.provider,
+            model: checked.model,
+            promptVersion: CHECKS_PROMPT_VERSION,
+            rubricId: checked.rubricId,
+            score: checked.score,
+            maxScore: answer.maxScore,
+            criteria: checked.criteria,
+            checks: checked.checks,
+            verdictKey: checked.key,
+            remembered: checked.remembered,
+            feedback: checked.feedback,
+            // Not the model's own word: unsure or doubtful verdicts are low, everything else is sure.
+            confidence: checked.needsReview ? 0.5 : 1,
+            inputTokens: checked.inputTokens,
+            outputTokens: checked.outputTokens,
+            latencyMs: checked.latencyMs,
+          });
+        }
+        await tx
+          .update(attemptAnswers)
+          .set(checked.ok ? { score: checked.score, feedback: checked.feedback || null, gradedBy: "ai", status: checked.needsReview ? "needs_review" : "graded" } : { score: null, status: "needs_review" })
+          .where(eq(attemptAnswers.id, answerId));
+        await tx.update(gradingJobs).set({ status: checked.ok ? "done" : "failed", lastError: checked.ok ? null : checked.reason, lockedAt: null, updatedAt: new Date() }).where(eq(gradingJobs.id, job.id));
+      });
+      await recomputeAttempt(answer.attemptId);
+      return "done";
+    }
+
+    const [rubric] = await db.select().from(rubrics).where(eq(rubrics.questionId, question.id)).orderBy(desc(rubrics.version)).limit(1);
 
     const input = {
       questionType: question.type,
@@ -588,8 +627,19 @@ export async function processGradingJob(answerId: string): Promise<"done" | "ski
     return "done";
   } catch (err) {
     const message = err instanceof Error ? err.message : String(err);
+    // A live exam never changes model halfway: its answers wait (the maintenance run queues them again every
+    // ten minutes) and don't use up their tries. Too long, and a teacher marks them.
+    const waited = Date.now() - job.createdAt.getTime();
+    if (err instanceof GraderDownError && waited < WAIT_MAX) {
+      await db.update(gradingJobs).set({ status: "queued", tries: job.tries - 1, lastError: message.slice(0, 500), lockedAt: null, updatedAt: new Date() }).where(eq(gradingJobs.id, job.id));
+      if (waited > WAIT_ALERT) {
+        const [a] = await db.select({ attemptId: attemptAnswers.attemptId }).from(attemptAnswers).where(eq(attemptAnswers.id, answerId));
+        if (a) await alertGraderDown(a.attemptId).catch((e) => console.warn("[grading] alert", e));
+      }
+      return "waiting";
+    }
     // Over the daily AI budget: don't retry (that would spend more); a teacher marks it.
-    const giveUp = job.tries >= MAX_TRIES || err instanceof AiBudgetError;
+    const giveUp = job.tries >= MAX_TRIES || err instanceof AiBudgetError || err instanceof GraderDownError;
     await db
       .update(gradingJobs)
       .set({ status: giveUp ? "failed" : "queued", lastError: message.slice(0, 500), lockedAt: null, updatedAt: new Date() })
