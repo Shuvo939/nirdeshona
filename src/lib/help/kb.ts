@@ -486,11 +486,11 @@ export const KB: KbEntry[] = [
     keys: ["ড্যাশবোর্ড", "আমার ফলাফল কোথায়", "আগের পরীক্ষা", "সংরক্ষিত", "নোট", "dashboard", "my results", "past exams", "saved", "my notes", "dashbord", "fol kothay"],
     bn: {
       q: "ড্যাশবোর্ডে কী কী আছে?",
-      a: "**[ড্যাশবোর্ড](/dashboard)** আপনার নিজের জায়গা, শুধু আপনিই দেখেন:\n\n- [ফলাফল](/dashboard/results): আগের সব পরীক্ষা আর অগ্রগতি\n- [আমার কোর্স](/dashboard/courses) আর [সনদ](/dashboard/certificates)\n- [সংরক্ষিত লেখা](/dashboard/saved), [নোট](/dashboard/notes), [পয়েন্ট](/dashboard/points)\n- [নোটিফিকেশন](/dashboard/notifications) আর [আমার প্ল্যান](/dashboard/plan)\n\nফোনে ড্যাশবোর্ডের ওপরের সারিতে সব পাতা চিপ হিসেবে থাকে, আঙুলে সরিয়ে বেছে নিন। নিচের ফুটারে আপনার শর্টকাট আর সেটিংস।",
+      a: "**[ড্যাশবোর্ড](/dashboard)** আপনার নিজের জায়গা, শুধু আপনিই দেখেন:\n\n- [ফলাফল](/dashboard/results): সময়ের সঙ্গে উন্নতি, বিষয়ভিত্তিক গড়, আর বিষয়, ধরন বা তারিখ দিয়ে খোঁজা; প্রতিটি ফলে কোন অধ্যায়ে নম্বর হারিয়েছেন আর আগেরবারের সঙ্গে তুলনা\n- [আমার কোর্স](/dashboard/courses) আর [সনদ](/dashboard/certificates)\n- [সংরক্ষিত লেখা](/dashboard/saved), [নোট](/dashboard/notes), [পয়েন্ট](/dashboard/points)\n- [নোটিফিকেশন](/dashboard/notifications) আর [আমার প্ল্যান](/dashboard/plan)\n\nফোনে ড্যাশবোর্ডের ওপরের সারিতে সব পাতা চিপ হিসেবে থাকে, আঙুলে সরিয়ে বেছে নিন। নিচের ফুটারে আপনার শর্টকাট আর সেটিংস।",
     },
     en: {
       q: "What's in my dashboard?",
-      a: "**[Your dashboard](/dashboard)** is your own space, only you see it:\n\n- [Results](/dashboard/results): every past exam and your progress\n- [My courses](/dashboard/courses) and [certificates](/dashboard/certificates)\n- [Saved blog posts](/dashboard/saved), [notes](/dashboard/notes), [points](/dashboard/points)\n- [Notifications](/dashboard/notifications) and [my plan](/dashboard/plan)\n\nOn phones every dashboard page is a chip in the top row — swipe to pick one. The footer has your shortcuts and settings.",
+      a: "**[Your dashboard](/dashboard)** is your own space, only you see it:\n\n- [Results](/dashboard/results): progress over time, averages by subject, search by subject, kind or date; each result shows the chapters where you lost marks and how it compares with last time\n- [My courses](/dashboard/courses) and [certificates](/dashboard/certificates)\n- [Saved blog posts](/dashboard/saved), [notes](/dashboard/notes), [points](/dashboard/points)\n- [Notifications](/dashboard/notifications) and [my plan](/dashboard/plan)\n\nOn phones every dashboard page is a chip in the top row — swipe to pick one. The footer has your shortcuts and settings.",
     },
     next: ["customize", "certificate"],
   },

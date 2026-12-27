@@ -6,6 +6,8 @@ import { db } from "@/lib/db";
 import { practiceSets, questionBookmarks, questionFolders, questions, reviewCards } from "@/lib/db/schema";
 import { MAX_BOX } from "@/lib/study/srs";
 
+import { BACK_MAX, FRONT_MAX } from "@/lib/study/own-cards";
+
 import { liveIds } from "./custom";
 import { CUSTOM_TYPES, PracticeSetup } from "./custom-input";
 
@@ -123,11 +125,26 @@ export async function putInFolder(userId: string, ids: string[], folderId: strin
 
 const practisable = (ids: string[]) => and(inArray(questions.id, ids), eq(questions.status, "active"), isNull(questions.parentId), inArray(questions.type, [...CUSTOM_TYPES]), sql`${questions.id} not in ${liveIds}`);
 
+/** Question and answer of these, for the member's own cards (what revision can't ask as it is). */
+export async function asCards(ids: string[]): Promise<{ front: string; back: string }[]> {
+  if (!ids.length) return [];
+  const rows = await db.execute<{ stem: string; parent: string | null; options: string | null; accepted: string[] | null; numeric: number | null; model: string | null; explanation: string | null }>(sql`
+    select q.stem, p.stem as parent, q.explanation, k.accepted, k.numeric_value as numeric,
+      (select string_agg(o.text, ', ' order by o.sort) from question_options o where o.question_id = q.id and o.is_correct) as options,
+      (select r.model_answer from rubrics r where r.question_id = q.id order by r.version desc limit 1) as model
+    from questions q left join questions p on p.id = q.parent_id left join answer_keys k on k.question_id = q.id
+    where q.id in (${sql.join(ids.map((x) => sql`${x}`), sql`, `)})`);
+  return [...rows].flatMap((q) => {
+    const back = (q.options || q.accepted?.[0] || (q.numeric === null ? null : String(q.numeric)) || q.model || q.explanation || "").slice(0, BACK_MAX);
+    return back ? [{ front: [q.parent, q.stem].filter(Boolean).join("\n\n").slice(0, FRONT_MAX), back }] : [];
+  });
+}
+
 /** Missed while learning: cards for the ones own practice can ask. */
-export async function addMissed(userId: string, ids: string[]): Promise<number> {
+export async function addMissed(userId: string, ids: string[]): Promise<string[]> {
   const rows = await db.select({ id: questions.id }).from(questions).where(practisable(ids));
   if (rows.length) await db.insert(reviewCards).values(rows.map((r) => ({ userId, questionId: r.id, source: "wrong" }))).onConflictDoUpdate({ target: [reviewCards.userId, reviewCards.questionId], set: { dueAt: new Date(), box: 1 } });
-  return rows.length;
+  return rows.map((r) => r.id);
 }
 
 /** Which of these the revision can ask (rule-graded, standing alone, not held back by a live exam) and has now due. */

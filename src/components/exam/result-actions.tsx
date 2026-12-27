@@ -10,6 +10,7 @@ import { loadHtmlToImage } from "@/lib/browser/libs";
 
 export function ResultActions({
   shareText,
+  shareUrl,
   retakeHref,
   labels,
   pdf,
@@ -17,6 +18,7 @@ export function ResultActions({
   extra,
 }: {
   shareText: string;
+  shareUrl: string;
   retakeHref: string | null;
   labels: { share: string; pdf: string; retake: string; copied: string; download: string; image: string; imageHint: string; pdfHint: string; print: string };
   /** The result PDF preset (components/pdf/result-pdf). */
@@ -55,7 +57,7 @@ export function ResultActions({
     }
   };
   const share = async () => {
-    const url = window.location.href.split("#")[0];
+    const url = shareUrl;
     try {
       if (navigator.share) await navigator.share({ text: shareText, url });
       else {

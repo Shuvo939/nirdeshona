@@ -1,41 +1,24 @@
 "use client";
 
-import { ArrowRight, BarChart3, CalendarDays, CheckCircle2, ClipboardList, Hourglass, RotateCcw, Search, Timer, Trash2, XCircle } from "@/components/icons";
+import { ArrowRight, BarChart3, CalendarDays, CheckCircle2, ClipboardList, Hourglass, RotateCcw, Search, Timer, Trash2, TrendingUp, XCircle } from "@/components/icons";
 import { useMemo, useState, useTransition } from "react";
 
 import { removeMyResult } from "@/app/actions/results";
 import { toast } from "@/components/community/toast";
 import Link from "@/components/ui/link";
 import { Overlay } from "@/components/ui/sheet";
+import { counted, filterResults, pctOf, subjectAverages, subjectsIn, trendOf, type ResultItem, type ResultQuery } from "@/lib/exam/results-view";
 import { formatDate, formatNumber, type Locale } from "@/lib/i18n/config";
 import type { Dict } from "@/lib/i18n/dict";
+import type { ResultsText } from "@/lib/i18n/results";
 import { cn, href } from "@/lib/utils";
 import { VoiceButton } from "@/components/ui/voice-button";
-
-export type ResultItem = {
-  id: string;
-  title: string;
-  slug: string;
-  status: string; // in_progress | submitted | grading | graded
-  /** An answer waits for a teacher's mark. */
-  incomplete?: boolean;
-  score: number;
-  max: number;
-  startedAt: string;
-  submittedAt: string | null;
-  attemptNo: number;
-  passMarks: number | null;
-  /** Result published (exams can hold results until a set time). */
-  visible: boolean;
-  canRetake: boolean;
-};
 
 type Filter = "all" | "graded" | "open";
 type Sort = "new" | "old" | "high" | "low";
 type L = Dict["dash"]["results"] & { all: string; gradedTab: string; openTab: string; empty: string; examCta: string };
 
-const pctOf = (r: ResultItem) => (r.max > 0 ? Math.round((Math.max(0, r.score) / r.max) * 100) : 0);
-const shown = (r: ResultItem) => r.status === "graded" && r.visible;
+const dot = { right: "before:bg-success", wrong: "before:bg-danger", skipped: "before:bg-foreground/30", pending: "before:bg-warning" };
 
 function tone(p: number) {
   if (p >= 80) return { ring: "var(--success)", text: "text-success", soft: "bg-success-soft" };
@@ -65,37 +48,38 @@ function duration(ms: number, locale: Locale) {
   return locale === "bn" ? (m ? `${f(m)} মি ${f(s)} সে` : `${f(s)} সে`) : m ? `${m}m ${s}s` : `${s}s`;
 }
 
-/** My exams: trend, search, status tabs, sort; cards with score ring, pass/fail, grade, retake and delete. */
-export function ResultsList({ items: initial, locale, labels: T }: { items: ResultItem[]; locale: Locale; labels: L }) {
+const NO_QUERY: ResultQuery = { text: "", subject: "", kind: "", days: 0 };
+
+/** My exams: progress over time, averages by subject, search and filters; cards with score ring, right / wrong / left out, retake and delete. */
+export function ResultsList({ items: initial, locale, now, labels: T, text: X }: { items: ResultItem[]; locale: Locale; /** The time of the request, for "last 30 days". */ now: number; labels: L; text: ResultsText }) {
   const [items, setItems] = useState(initial);
-  const [q, setQ] = useState("");
+  const [q, setQ] = useState<ResultQuery>(NO_QUERY);
   const [filter, setFilter] = useState<Filter>("all");
   const [sort, setSort] = useState<Sort>("new");
   const [asking, setAsking] = useState<ResultItem | null>(null);
   const [pending, start] = useTransition();
   const n = (v: number) => formatNumber(v, locale);
 
-  const trend = useMemo(
-    () =>
-      items
-        .filter(shown)
-        .sort((a, b) => a.startedAt.localeCompare(b.startedAt))
-        .slice(-10),
-    [items],
-  );
-
-  const trendAvg = trend.length ? Math.round(trend.reduce((a, r) => a + pctOf(r), 0) / trend.length) : 0;
-  const counts = useMemo(() => ({ all: items.length, graded: items.filter(shown).length, open: items.filter((r) => !shown(r)).length }), [items]);
+  const trend = useMemo(() => trendOf(items), [items]);
+  const subjects = useMemo(() => subjectAverages(items), [items]);
+  const allSubjects = useMemo(() => subjectsIn(items), [items]);
+  const found = useMemo(() => filterResults(items, q, now), [items, q, now]);
+  const counts = { all: found.length, graded: found.filter(counted).length, open: found.filter((r) => !counted(r)).length };
+  const filtering = !!(q.text || q.subject || q.kind || q.days);
 
   const list = useMemo(() => {
-    const needle = q.trim().toLowerCase();
-    const rows = items.filter((r) => (filter === "all" || (filter === "graded" ? shown(r) : !shown(r))) && (!needle || r.title.toLowerCase().includes(needle)));
+    const rows = found.filter((r) => filter === "all" || (filter === "graded" ? counted(r) : !counted(r)));
     if (sort === "old") rows.sort((a, b) => a.startedAt.localeCompare(b.startedAt));
-    else if (sort === "high") rows.sort((a, b) => Number(shown(b)) - Number(shown(a)) || pctOf(b) - pctOf(a));
-    else if (sort === "low") rows.sort((a, b) => Number(shown(b)) - Number(shown(a)) || pctOf(a) - pctOf(b));
+    else if (sort === "high") rows.sort((a, b) => Number(counted(b)) - Number(counted(a)) || pctOf(b) - pctOf(a));
+    else if (sort === "low") rows.sort((a, b) => Number(counted(b)) - Number(counted(a)) || pctOf(a) - pctOf(b));
     else rows.sort((a, b) => b.startedAt.localeCompare(a.startedAt));
     return rows;
-  }, [items, q, filter, sort]);
+  }, [found, filter, sort]);
+
+  const said = (t: NonNullable<typeof trend>) => {
+    const d = t.now - t.before;
+    return (d > 2 ? X.trend.up : d < -2 ? X.trend.down : X.trend.same).replaceAll("{n}", n(t.n)).replace("{a}", `${n(t.now)}%`).replace("{d}", `${n(Math.abs(d))}%`);
+  };
 
   const remove = (r: ResultItem) =>
     start(async () => {
@@ -106,66 +90,125 @@ export function ResultsList({ items: initial, locale, labels: T }: { items: Resu
       toast(T.removed);
     });
 
+  const select = (on: boolean) => cn("h-11 w-full min-w-0 truncate rounded-full px-3 text-sm outline-none focus:ring-2 focus:ring-foreground/15", on ? "bg-foreground/10 font-semibold" : "bg-muted");
   const chip = (on: boolean) =>
-    cn("inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full px-3.5 text-sm font-semibold transition", on ? "bg-foreground text-background" : "text-foreground/80 hover:bg-muted");
+    cn("inline-flex h-11 shrink-0 items-center gap-1.5 rounded-full px-3.5 text-sm font-semibold transition", on ? "bg-foreground text-background" : "text-foreground/80 hover:bg-muted");
 
   return (
     <div className="flex flex-col gap-4">
-      {trend.length >= 2 && (
-        <section className="rounded-3xl bg-card p-4 shadow-soft sm:p-5">
-          <h2 className="flex items-center gap-2 text-[15px] font-semibold">
-            <span className="tint-blue grid size-7 place-items-center rounded-lg">
-              <BarChart3 className="size-4" />
-            </span>
-            <span className="flex-1">{T.trend}</span>
-            <span className="text-xs font-medium tabular-nums text-muted-foreground">⌀ {n(trendAvg)}%</span>
-          </h2>
-          <div className="relative mt-4 flex h-32 items-end gap-1.5 sm:gap-2.5">
-            <span className="pointer-events-none absolute inset-x-0 border-t border-dashed border-foreground/25" style={{ bottom: `calc(${trendAvg}% * 0.8)` }} aria-hidden />
-            {trend.map((r) => {
-              const p = pctOf(r);
-              return (
-                <Link key={r.id} href={href(locale, `/exams/attempt/${r.id}`)} title={`${r.title} · ${n(p)}%`} className="group flex h-full min-w-0 flex-1 flex-col items-center justify-end gap-1">
-                  <span className="text-[10px] font-semibold tabular-nums text-muted-foreground group-hover:text-foreground">{n(p)}</span>
-                  {/* Neutral bars (dark when passed, light grey when not): the number above says the rest. */}
-                  <span className={cn("w-full max-w-10 rounded-t-lg transition group-hover:opacity-80", p >= 50 ? "bg-foreground/80" : "bg-foreground/20")} style={{ height: `calc(${Math.max(4, p)}% * 0.8)` }} />
-                </Link>
-              );
-            })}
-          </div>
-        </section>
+      {(trend || subjects.length > 1) && (
+        <div className={cn("grid items-start gap-4", trend && subjects.length > 1 && "lg:grid-cols-[3fr_2fr]")}>
+          {trend && (
+            <section className="rounded-3xl bg-card p-4 shadow-soft sm:p-5">
+              <h2 className="flex items-center gap-2 text-[15px] font-semibold">
+                <span className="tint-blue grid size-7 place-items-center rounded-lg">
+                  <TrendingUp className="size-4" />
+                </span>
+                {X.trend.title}
+              </h2>
+              <p className="mt-2 text-sm">{said(trend)}</p>
+              <div className="mt-4 flex h-32 items-end gap-1.5 sm:gap-2.5">
+                {trend.points.map((r) => {
+                  const p = pctOf(r);
+                  return (
+                    <Link key={r.id} href={href(locale, `/exams/attempt/${r.id}`)} aria-label={`${r.title}: ${n(p)}%`} title={`${r.title} · ${n(p)}% · ${formatDate(r.startedAt, locale)}`} className="group flex h-full min-w-0 flex-1 flex-col items-center justify-end gap-1">
+                      <span className="text-[10px] font-semibold tabular-nums text-muted-foreground group-hover:text-foreground">{n(p)}</span>
+                      {/* Neutral bars (dark when passed, light grey when not): the number above says the rest. */}
+                      <span className={cn("w-full max-w-10 rounded-t-lg transition group-hover:opacity-80", p >= 50 ? "bg-foreground/80" : "bg-foreground/20")} style={{ height: `calc(${Math.max(4, p)}% * 0.8)` }} />
+                    </Link>
+                  );
+                })}
+              </div>
+              <p className="mt-2.5 text-xs text-muted-foreground">{X.trend.hint}</p>
+            </section>
+          )}
+          {subjects.length > 1 && (
+            <section className="rounded-3xl bg-card p-4 shadow-soft sm:p-5">
+              <h2 className="flex items-center gap-2 text-[15px] font-semibold">
+                <span className="tint-violet grid size-7 place-items-center rounded-lg">
+                  <BarChart3 className="size-4" />
+                </span>
+                {X.subjects.title}
+              </h2>
+              <ul className="mt-2 flex max-h-56 flex-col overflow-y-auto">
+                {subjects.map((s) => (
+                  <li key={s.id}>
+                    <button type="button" aria-pressed={q.subject === s.id} onClick={() => setQ({ ...q, subject: q.subject === s.id ? "" : s.id })} className={cn("w-full rounded-xl px-2 py-2 text-left text-sm transition hover:bg-muted", q.subject === s.id && "bg-muted")}>
+                      <span className="flex items-baseline gap-2">
+                        <span className="min-w-0 flex-1 truncate font-medium">{s.name}</span>
+                        <span className="shrink-0 text-xs text-muted-foreground">{X.subjects.exams.replace("{n}", n(s.exams))}</span>
+                        <b className="w-11 shrink-0 text-right tabular-nums">{n(s.pct)}%</b>
+                      </span>
+                      <span className="mt-1.5 block h-1.5 overflow-hidden rounded-full bg-foreground/10">
+                        <span className={cn("block h-full rounded-full", s.pct >= 50 ? "bg-foreground/80" : "bg-warning")} style={{ width: `${Math.max(2, s.pct)}%` }} />
+                      </span>
+                    </button>
+                  </li>
+                ))}
+              </ul>
+              <p className="mt-1.5 px-2 text-xs text-muted-foreground">{X.subjects.hint}</p>
+            </section>
+          )}
+        </div>
       )}
 
       {items.length > 0 && (
-      <div className="flex flex-col gap-3 rounded-3xl bg-card p-3 shadow-soft sm:flex-row sm:items-center">
-        <div className="-mx-3 flex gap-1.5 overflow-x-auto px-3 [scrollbar-width:none] sm:mx-0 sm:px-0">
-          {(
-            [
-              ["all", T.all],
-              ["graded", T.gradedTab],
-              ["open", T.openTab],
-            ] as const
-          ).map(([k, label]) => (
-            <button key={k} type="button" onClick={() => setFilter(k)} className={chip(filter === k)}>
-              {label}
-              <span className={cn("text-xs tabular-nums", filter === k ? "opacity-70" : "text-muted-foreground")}>{n(counts[k])}</span>
-            </button>
-          ))}
+        <div className="flex flex-col gap-2.5 rounded-3xl bg-card p-3 shadow-soft">
+          <div className="grid gap-2 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center">
+            <label className="relative min-w-0">
+              <Search className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
+              <input value={q.text} onChange={(e) => setQ({ ...q, text: e.target.value })} placeholder={T.search} aria-label={T.search} className="h-11 w-full rounded-full bg-muted pl-10 pr-11 text-[15px] outline-none focus:ring-2 focus:ring-foreground/15" />
+              <VoiceButton onText={(text) => setQ({ ...q, text })} className="absolute right-0.5 top-1/2 -translate-y-1/2" />
+            </label>
+            <div className="-mx-3 flex gap-1.5 overflow-x-auto px-3 [scrollbar-width:none] sm:mx-0 sm:px-0">
+              {(
+                [
+                  ["all", T.all],
+                  ["graded", T.gradedTab],
+                  ["open", T.openTab],
+                ] as const
+              ).map(([k, label]) => (
+                <button key={k} type="button" aria-pressed={filter === k} onClick={() => setFilter(k)} className={chip(filter === k)}>
+                  {label}
+                  <span className={cn("text-xs tabular-nums", filter === k ? "opacity-70" : "text-muted-foreground")}>{n(counts[k])}</span>
+                </button>
+              ))}
+            </div>
+          </div>
+          <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+            {allSubjects.length > 0 && (
+              <select value={q.subject} onChange={(e) => setQ({ ...q, subject: e.target.value })} aria-label={X.subjects.all} className={select(!!q.subject)}>
+                <option value="">{X.subjects.all}</option>
+                {allSubjects.map((s) => (
+                  <option key={s.id} value={s.id}>
+                    {s.name}
+                  </option>
+                ))}
+              </select>
+            )}
+            <select value={q.kind} onChange={(e) => setQ({ ...q, kind: e.target.value as ResultQuery["kind"] })} aria-label={X.kind.all} className={select(!!q.kind)}>
+              <option value="">{X.kind.all}</option>
+              {(["own", "practice", "live"] as const).map((k) => (
+                <option key={k} value={k}>
+                  {X.kind[k]}
+                </option>
+              ))}
+            </select>
+            <select value={q.days} onChange={(e) => setQ({ ...q, days: Number(e.target.value) })} aria-label={X.days[0]} className={select(!!q.days)}>
+              {[0, 7, 30, 90].map((d) => (
+                <option key={d} value={d}>
+                  {X.days[d]}
+                </option>
+              ))}
+            </select>
+            <select value={sort} onChange={(e) => setSort(e.target.value as Sort)} aria-label={X.sort} className={select(false)}>
+              <option value="new">{T.sortNew}</option>
+              <option value="old">{T.sortOld}</option>
+              <option value="high">{T.sortHigh}</option>
+              <option value="low">{T.sortLow}</option>
+            </select>
+          </div>
         </div>
-        <div className="flex min-w-0 flex-1 gap-2">
-          <label className="relative min-w-0 flex-1">
-            <Search className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
-            <input value={q} onChange={(e) => setQ(e.target.value)} placeholder={T.search} className="h-10 w-full rounded-full bg-muted pl-10 pr-11 text-[15px] outline-none focus:ring-2 focus:ring-foreground/15" />
-            <VoiceButton onText={setQ} className="absolute right-0.5 top-1/2 -translate-y-1/2" />
-          </label>
-          <select value={sort} onChange={(e) => setSort(e.target.value as Sort)} aria-label={T.sortNew} className="h-10 w-32 shrink-0 rounded-full bg-muted px-3 text-sm sm:w-40">
-            <option value="new">{T.sortNew}</option>
-            <option value="old">{T.sortOld}</option>
-            <option value="high">{T.sortHigh}</option>
-            <option value="low">{T.sortLow}</option>
-          </select>
-        </div>
-      </div>
       )}
 
       {items.length === 0 ? (
@@ -179,11 +222,18 @@ export function ResultsList({ items: initial, locale, labels: T }: { items: Resu
           </Link>
         </div>
       ) : list.length === 0 ? (
-        <p className="rounded-3xl bg-card p-8 text-center text-sm text-muted-foreground shadow-soft">{T.noMatch}</p>
+        <div className="rounded-3xl bg-card p-8 text-center text-sm text-muted-foreground shadow-soft">
+          <p>{T.noMatch}</p>
+          {(filtering || filter !== "all") && (
+            <button type="button" onClick={() => (setQ(NO_QUERY), setFilter("all"))} className="mt-3 h-11 rounded-full bg-muted px-5 font-semibold text-foreground transition hover:bg-foreground/10">
+              {X.clear}
+            </button>
+          )}
+        </div>
       ) : (
         <ul className="grid gap-3 md:grid-cols-2">
           {list.map((r) => (
-            <ResultCard key={r.id} r={r} locale={locale} T={T} onRemove={() => setAsking(r)} />
+            <ResultCard key={r.id} r={r} locale={locale} T={T} X={X} onRemove={() => setAsking(r)} />
           ))}
         </ul>
       )}
@@ -206,9 +256,9 @@ export function ResultsList({ items: initial, locale, labels: T }: { items: Resu
   );
 }
 
-function ResultCard({ r, locale, T, onRemove }: { r: ResultItem; locale: Locale; T: L; onRemove: () => void }) {
+function ResultCard({ r, locale, T, X, onRemove }: { r: ResultItem; locale: Locale; T: L; X: ResultsText; onRemove: () => void }) {
   const n = (v: number) => formatNumber(v, locale);
-  const done = shown(r);
+  const done = counted(r);
   const p = pctOf(r);
   const c = tone(p);
   const passed = done && r.passMarks != null ? r.score >= r.passMarks : null;
@@ -216,6 +266,7 @@ function ResultCard({ r, locale, T, onRemove }: { r: ResultItem; locale: Locale;
   const took = r.submittedAt ? new Date(r.submittedAt).getTime() - new Date(r.startedAt).getTime() : 0;
   const link = href(locale, `/exams/attempt/${r.id}`);
   const running = r.status === "in_progress";
+  const c4 = r.counts;
   const state = running ? T.inProgress : r.status === "graded" ? T.waiting : r.incomplete ? T.incomplete : T.grading;
 
   return (
@@ -260,6 +311,12 @@ function ResultCard({ r, locale, T, onRemove }: { r: ResultItem; locale: Locale;
               <span className={cn("rounded-full px-2.5 py-0.5 text-xs font-semibold", running ? "bg-primary/10 text-primary" : "bg-warning-soft text-warning")}>{state}</span>
             )}
           </span>
+          {!running && c4 && (
+            <span className="mt-2 flex flex-wrap gap-x-3 gap-y-0.5 text-xs tabular-nums text-muted-foreground">
+              {(["right", "wrong", "skipped", "pending"] as const).map((k) => (c4[k] > 0 || k === "right" ? <span key={k} className={cn("inline-flex items-center gap-1.5 before:size-1.5 before:rounded-full", dot[k])}>{X.counts[k].replace("{n}", n(c4[k]))}</span> : null))}
+            </span>
+          )}
+          {!running && r.visible && !done && r.incomplete && <span className="mt-1.5 block text-xs text-warning">{X.incomplete}</span>}
         </span>
       </Link>
 

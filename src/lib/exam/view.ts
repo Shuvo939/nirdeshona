@@ -1,6 +1,6 @@
 import "server-only";
 
-import { and, desc, eq, inArray, isNull, sql } from "drizzle-orm";
+import { and, desc, eq, inArray, isNull, lt, sql } from "drizzle-orm";
 
 import { db } from "@/lib/db";
 import { archivedAnswers } from "./archive";
@@ -38,6 +38,8 @@ export type ViewQuestion = {
   flagged: boolean;
   topic: string | null;
   // Only after submission:
+  /** Where it belongs in the syllabus, for "practise this chapter". */
+  place?: { subjectId: string; chapterId: string | null; subjectBn: string; subjectEn: string | null; chapterBn: string | null; chapterEn: string | null } | null;
   score?: number | null;
   status?: string;
   feedback?: string | null;
@@ -154,6 +156,19 @@ async function runningView(row: Row, answers: LiveAnswer[]) {
   return { ...emptyView(row), questions, running: true, negative };
 }
 
+/** Subject and chapter of questions; a part has its question's. */
+async function placesOf(ids: string[]) {
+  const out = new Map<string, NonNullable<ViewQuestion["place"]>>();
+  if (!ids.length) return out;
+  const rows = await db.execute<{ id: string; sid: string; cid: string | null; sbn: string; sen: string | null; cbn: string | null; cen: string | null }>(sql`
+    select q.id, s.id as sid, c.id as cid, s.name_bn as sbn, s.name_en as sen, c.name_bn as cbn, c.name_en as cen
+    from questions q left join questions p on p.id = q.parent_id
+    join subjects s on s.id = coalesce(q.subject_id, p.subject_id) left join chapters c on c.id = coalesce(q.chapter_id, p.chapter_id)
+    where q.id in (${sql.join(ids.map((x) => sql`${x}`), sql`, `)})`);
+  for (const r of rows) out.set(r.id, { subjectId: r.sid, chapterId: r.cid, subjectBn: r.sbn, subjectEn: r.sen, chapterBn: r.cbn, chapterEn: r.cen });
+  return out;
+}
+
 async function finishedView(row: Row, userId: string) {
   const { attempt, exam } = row;
   const attemptId = attempt.id;
@@ -176,6 +191,7 @@ async function finishedView(row: Row, userId: string) {
   ]);
   const parentIds = [...new Set(qs.map((q) => q.parentId).filter((x): x is string => !!x))];
   const papers = finished ? await verifiedPastPapers([...new Set([...ids, ...parentIds])]) : new Map();
+  const places = finished ? await placesOf(ids) : new Map<string, NonNullable<ViewQuestion["place"]>>();
   const parents = parentIds.length ? await db.select({ id: questions.id, stem: questions.stem }).from(questions).where(inArray(questions.id, parentIds)) : [];
 
   const view: ViewQuestion[] = ids
@@ -214,7 +230,7 @@ async function finishedView(row: Row, userId: string) {
         const correctText = k ? (k.numericValue != null ? String(k.numericValue) : (k.accepted?.[0] ?? null)) : (models.find((m) => m.questionId === id)?.modelAnswer || null);
         const gapKey = usesBlanks(q) ? acceptedPerGap(k?.accepted) : null;
         const gapNotes = gapKey && k?.gapNotes?.some((x) => x.trim()) ? k.gapNotes : null;
-        Object.assign(v, { gapKey, gapNotes, score: a?.score ?? null, status: a?.status, feedback: a?.feedback, explanation: q.explanation, correctText: gapKey ? null : correctText, model: !k && !!correctText, saved: saved.some((x) => x.q === id), pastPaper: papers.get(id) ?? (q.parentId ? papers.get(q.parentId) : null) ?? null });
+        Object.assign(v, { place: places.get(id) ?? null, gapKey, gapNotes, score: a?.score ?? null, status: a?.status, feedback: a?.feedback, explanation: q.explanation, correctText: gapKey ? null : correctText, model: !k && !!correctText, saved: saved.some((x) => x.q === id), pastPaper: papers.get(id) ?? (q.parentId ? papers.get(q.parentId) : null) ?? null });
       }
       return v;
     })
@@ -239,6 +255,7 @@ export async function listMyAttempts(userId: string) {
       resultPublishAt: exams.resultPublishAt,
       passMarks: exams.passMarks,
       mode: exams.mode,
+      custom: exams.custom,
       examStatus: exams.status,
       // An answer waits for a teacher's mark or for credits: the result is incomplete, not being graded.
       incomplete: sql<boolean>`${examAttempts.status} = 'grading' and exists (select 1 from attempt_answers aa where aa.attempt_id = ${examAttempts.id} and aa.status in ('needs_review', 'waiting') and aa.score is null)`,
@@ -248,6 +265,49 @@ export async function listMyAttempts(userId: string) {
     .where(and(eq(examAttempts.userId, userId), isNull(examAttempts.hiddenAt)))
     .orderBy(desc(examAttempts.startedAt))
     .limit(200);
+}
+
+/** Right, wrong, left out and waiting answers of each result, and its marks by subject (for "My results"). Give only published ones. */
+export async function resultParts(ids: string[]): Promise<Map<string, { counts: { right: number; wrong: number; skipped: number; pending: number }; subjects: { id: string; bn: string; en: string | null; score: number; max: number }[] }>> {
+  const out: Awaited<ReturnType<typeof resultParts>> = new Map();
+  if (!ids.length) return out;
+  const rows = await db.execute<{ attempt: string; id: string | null; bn: string | null; en: string | null; r: number; w: number; s: number; p: number; score: number; max: number }>(sql`
+    select aa.attempt_id as attempt, s.id, s.name_bn as bn, s.name_en as en,
+      count(*) filter (where aa.status = 'graded' and coalesce(aa.score, 0) >= aa.max_score)::int as r,
+      count(*) filter (where aa.status = 'graded' and coalesce(aa.score, 0) < aa.max_score)::int as w,
+      count(*) filter (where aa.status = 'unanswered')::int as s,
+      count(*) filter (where aa.status not in ('graded', 'unanswered'))::int as p,
+      coalesce(sum(greatest(aa.score, 0)), 0)::float as score, sum(aa.max_score)::float as max
+    from attempt_answers aa
+    join questions q on q.id = aa.question_id
+    left join questions pq on pq.id = q.parent_id
+    left join subjects s on s.id = coalesce(q.subject_id, pq.subject_id)
+    where aa.attempt_id in (${sql.join(ids.map((x) => sql`${x}`), sql`, `)})
+    group by aa.attempt_id, s.id`);
+  for (const r of rows) {
+    const x = out.get(r.attempt) ?? { counts: { right: 0, wrong: 0, skipped: 0, pending: 0 }, subjects: [] };
+    x.counts.right += r.r;
+    x.counts.wrong += r.w;
+    x.counts.skipped += r.s;
+    x.counts.pending += r.p;
+    if (r.id) x.subjects.push({ id: r.id, bn: r.bn!, en: r.en, score: r.score, max: r.max });
+    out.set(r.attempt, x);
+  }
+  return out;
+}
+
+/** The finished result of the same exam just before this one, to compare with. */
+export async function resultBefore(a: { id: string; examId: string; userId: string | null; startedAt: Date }) {
+  if (!a.userId) return null;
+  const [r] = await db
+    .select({ id: examAttempts.id, score: examAttempts.totalScore, max: examAttempts.maxScore, startedAt: examAttempts.startedAt, submittedAt: examAttempts.submittedAt })
+    .from(examAttempts)
+    .where(and(eq(examAttempts.examId, a.examId), eq(examAttempts.userId, a.userId), eq(examAttempts.status, "graded"), isNull(examAttempts.hiddenAt), lt(examAttempts.startedAt, a.startedAt)))
+    .orderBy(desc(examAttempts.startedAt))
+    .limit(1);
+  if (!r || !(r.max > 0)) return null;
+  const parts = (await resultParts([r.id])).get(r.id);
+  return { id: r.id, score: r.score, max: r.max, timeMs: r.submittedAt ? r.submittedAt.getTime() - r.startedAt.getTime() : 0, right: parts?.counts.right ?? null };
 }
 
 export async function findOpenAttempt(examId: string, userId: string) {
