@@ -1,15 +1,19 @@
 "use client";
 
-import { BadgeCheck, Bookmark, BookmarkCheck, CheckCircle2, CircleDashed, Clock, Flag, Hourglass, MinusCircle, Users, XCircle } from "@/components/icons";
+import { BadgeCheck, Bookmark, BookmarkCheck, CheckCircle2, CircleDashed, Clock, Flag, Hourglass, MinusCircle, Repeat, Shuffle, Sparkles, Users, XCircle } from "@/components/icons";
 import { useState, useTransition, type ReactNode } from "react";
 
-import { toggleQuestionBookmark } from "@/app/actions/practice";
+import { reviseQuestion, toggleQuestionBookmark } from "@/app/actions/practice";
 import { humanDuration } from "@/lib/exam/format";
 import { formatNumber, type Locale } from "@/lib/i18n/config";
 import { creditText } from "@/lib/i18n/credits";
 import type { Dict } from "@/lib/i18n/dict";
+import type { ResultsText } from "@/lib/i18n/results";
 import { cn } from "@/lib/utils";
 import { openLogin } from "@/components/auth/login-dialog";
+import { toast } from "@/components/community/toast";
+import { openSathi } from "@/components/help/open-sathi";
+import Link from "@/components/ui/link";
 import { openReport } from "@/components/report/report-dialog";
 import { InlineText } from "@/components/content/math";
 import type { AnswerResponse } from "@/lib/db/schema";
@@ -28,6 +32,11 @@ export type ReviewItem = {
   timeMs: number;
   flagged: boolean;
   saved: boolean;
+  /** The question as text for Disha; null while its mark is awaited. */
+  ask: string | null;
+  /** Practice on the same chapter. */
+  similar: string | null;
+  canRevise: boolean;
   parentId: string | null;
   showParent: boolean;
   stem: ReactNode;
@@ -56,7 +65,7 @@ export type ReviewItem = {
 };
 
 
-export function ResultReview({ items, locale, t, loginHref }: { items: ReviewItem[]; locale: Locale; t: Dict["exams"]; loginHref: string }) {
+export function ResultReview({ items, locale, t, x, loginHref }: { items: ReviewItem[]; locale: Locale; t: Dict["exams"]; x: ResultsText; loginHref: string }) {
   const [filter, setFilter] = useState<"all" | "correct" | "wrong" | "skipped" | "flagged">("all");
   const counts = {
     all: items.length,
@@ -220,12 +229,19 @@ export function ResultReview({ items, locale, t, loginHref }: { items: ReviewIte
                   <InlineText text={q.explanation} />
                 </p>
               )}
-              <div className="mt-4 flex justify-end gap-2 print:hidden">
-                <button
-                  type="button"
-                  onClick={() => openReport({ type: "question", id: q.id })}
-                  className="inline-flex min-h-9 items-center gap-1.5 rounded-full border border-border px-3.5 text-xs font-semibold text-muted-foreground transition hover:text-danger"
-                >
+              <div className="mt-4 flex flex-wrap gap-2 print:hidden">
+                {q.ask && (
+                  <button type="button" onClick={() => openSathi({ question: q.ask!, draft: true })} className={cn(act, "border-foreground/15 text-foreground hover:bg-muted")}>
+                    <Sparkles className="size-3.5" /> {x.ask.button}
+                  </button>
+                )}
+                {q.similar && q.outcome !== "correct" && (
+                  <Link href={q.similar} className={cn(act, "border-border text-muted-foreground hover:text-primary")}>
+                    <Shuffle className="size-3.5" /> {x.similar}
+                  </Link>
+                )}
+                {q.canRevise && <ReviseQuestion id={q.id} x={x} />}
+                <button type="button" onClick={() => openReport({ type: "question", id: q.id })} className={cn(act, "border-border text-muted-foreground hover:text-danger")}>
                   <Flag className="size-3.5" /> {t.reportQuestion}
                 </button>
                 <SaveQuestion id={q.id} initial={q.saved} t={t} loginHref={loginHref} />
@@ -235,6 +251,29 @@ export function ResultReview({ items, locale, t, loginHref }: { items: ReviewIte
         ))}
       </ol>
     </section>
+  );
+}
+
+const act = "inline-flex min-h-11 items-center gap-1.5 rounded-full border px-3.5 text-xs font-semibold transition disabled:opacity-60";
+
+function ReviseQuestion({ id, x }: { id: string; x: ResultsText }) {
+  const [done, setDone] = useState(false);
+  const [pending, start] = useTransition();
+  return (
+    <button
+      type="button"
+      disabled={pending || done}
+      onClick={() =>
+        start(async () => {
+          const r = await reviseQuestion(id).catch(() => ({ error: "network" }));
+          if ("error" in r && r.error) return void toast(x.revise.failed);
+          setDone(true);
+        })
+      }
+      className={cn(act, done ? "border-success/40 bg-success-soft text-success disabled:opacity-100" : "border-border text-muted-foreground hover:text-primary")}
+    >
+      {done ? <CheckCircle2 className="size-3.5" /> : <Repeat className="size-3.5" />} {done ? x.revise.done : x.revise.button}
+    </button>
   );
 }
 
@@ -270,7 +309,7 @@ function SaveQuestion({ id, initial, t, loginHref }: { id: string; initial: bool
       }
       aria-pressed={saved}
       className={cn(
-        "inline-flex min-h-9 items-center gap-1.5 rounded-full border px-3.5 text-xs font-semibold transition",
+        act,
         saved ? "border-accent bg-accent-soft text-warning" : "border-border text-muted-foreground hover:text-primary",
       )}
     >

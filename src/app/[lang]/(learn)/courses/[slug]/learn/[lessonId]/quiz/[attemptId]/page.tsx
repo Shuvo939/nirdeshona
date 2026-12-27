@@ -12,7 +12,7 @@ import { completeLesson, getCourse, getCurriculum, getEnrollment } from "@/lib/c
 import { isExamOpen } from "@/lib/exam/service";
 import { waitingCost } from "@/lib/exam/payer";
 import { creditText } from "@/lib/i18n/credits";
-import { getAttemptView } from "@/lib/exam/view";
+import { getAttemptView, resultBefore } from "@/lib/exam/view";
 import { formatDate, formatNumber, isLocale } from "@/lib/i18n/config";
 import { site } from "@/config/site";
 import { getDict } from "@/lib/i18n/dict";
@@ -110,6 +110,7 @@ export default async function CourseQuizPage({ params }: PageProps<"/[lang]/cour
   const done = graded && enrolled && pct >= course.passPercent ? await completeLesson(user.id, lesson.id, { staff: roleAtLeast(user.role, "teacher") }) : null;
   const unpaid = view.questions.filter((q) => q.status === "waiting").length;
   const mark = await waitingCost(view.attempt, unpaid).catch(() => null);
+  const before = view.attempt.status === "graded" && view.attempt.attemptNo > 1 ? await resultBefore(view.attempt).catch(() => null) : null;
   const next = lessons[idx + 1];
   const canRetake = isExamOpen(view.exam) && (!view.exam.maxAttempts || view.attempt.attemptNo < view.exam.maxAttempts);
 
@@ -144,7 +145,7 @@ export default async function CourseQuizPage({ params }: PageProps<"/[lang]/cour
         view={view}
         stems={stems}
         parents={parents}
-        extras={{ mark, rank: null, leaders: [], avgPct: null, bestPct: null, rates: {}, retakeHref: canRetake ? lessonHref : null, loginHref: `/${lang}/login`, userId: user.id, candidate: { name: user.name, username: user.username }, url: `${site.url}/${lang}/courses/${slug}` }}
+        extras={{ mark, before, shareUrl: `${site.url}/${lang}/courses/${slug}`, rank: null, leaders: [], avgPct: null, bestPct: null, rates: {}, retakeHref: canRetake ? lessonHref : null, loginHref: `/${lang}/login`, userId: user.id, candidate: { name: user.name, username: user.username }, url: `${site.url}/${lang}/courses/${slug}` }}
       />
     </>
   );

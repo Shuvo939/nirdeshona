@@ -7,9 +7,11 @@ import { StatCard } from "@/components/dashboard/parts";
 import { ResultsList } from "@/components/dashboard/results-list";
 import { PageHero } from "@/components/ui/page-hero";
 import { requireUser } from "@/lib/auth/session";
-import { listMyAttempts } from "@/lib/exam/view";
+import { counted, pctOf } from "@/lib/exam/results-view";
+import { listMyAttempts, resultParts } from "@/lib/exam/view";
 import { formatNumber, isLocale } from "@/lib/i18n/config";
 import { getDict } from "@/lib/i18n/dict";
+import { resultsText } from "@/lib/i18n/results";
 import { href } from "@/lib/utils";
 
 export const metadata: Metadata = { robots: { index: false } };
@@ -22,11 +24,16 @@ export default async function MyResultsPage({ params }: PageProps<"/[lang]/dashb
   const rows = await listMyAttempts(user.id);
   const now = requestTime();
   const open = (at: Date | null) => !at || at.getTime() <= now;
-  const items = rows.map(({ attempt, title, slug, resultPublishAt, passMarks, examStatus, incomplete }) => ({
+  // Unpublished results: nothing about them is read, so nothing can leak.
+  const parts = await resultParts(rows.filter((r) => r.attempt.status !== "in_progress" && open(r.resultPublishAt)).map((r) => r.attempt.id)).catch(() => new Map() as Awaited<ReturnType<typeof resultParts>>);
+  const items = rows.map(({ attempt, title, slug, resultPublishAt, passMarks, examStatus, incomplete, mode, custom }) => ({
     id: attempt.id,
     title,
     slug,
     status: attempt.status,
+    kind: custom ? ("own" as const) : mode === "live" ? ("live" as const) : ("practice" as const),
+    counts: parts.get(attempt.id)?.counts ?? null,
+    subjects: (parts.get(attempt.id)?.subjects ?? []).map((s) => ({ id: s.id, name: lang === "bn" ? s.bn : (s.en ?? s.bn), score: s.score, max: s.max })),
     incomplete,
     // A score that isn't published yet never reaches the browser.
     score: open(resultPublishAt) ? attempt.totalScore : 0,
@@ -38,8 +45,8 @@ export default async function MyResultsPage({ params }: PageProps<"/[lang]/dashb
     visible: open(resultPublishAt),
     canRetake: examStatus === "open",
   }));
-  const graded = items.filter((i) => i.status === "graded" && i.visible);
-  const pcts = graded.map((i) => (i.max ? Math.round((Math.max(0, i.score) / i.max) * 100) : 0));
+  const graded = items.filter(counted);
+  const pcts = graded.map(pctOf);
   const avg = pcts.length ? Math.round(pcts.reduce((a, b) => a + b, 0) / pcts.length) : null;
   const best = pcts.length ? Math.max(...pcts) : null;
   const passed = graded.filter((i) => i.passMarks != null && i.score >= i.passMarks).length;
@@ -67,6 +74,8 @@ export default async function MyResultsPage({ params }: PageProps<"/[lang]/dashb
         <ResultsList
           items={items}
           locale={lang}
+          now={now}
+          text={resultsText(lang)}
           labels={{
             ...t.dash.results,
             all: t.dashboard.pages.all,

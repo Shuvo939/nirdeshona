@@ -9,7 +9,7 @@ import { ArrowLeft, ArrowRight } from "@/components/icons";
 import Link from "@/components/ui/link";
 import { site } from "@/config/site";
 import { requireUser } from "@/lib/auth/session";
-import { getAttemptView } from "@/lib/exam/view";
+import { getAttemptView, resultBefore } from "@/lib/exam/view";
 import { formatNumber, isLocale } from "@/lib/i18n/config";
 import { getDict } from "@/lib/i18n/dict";
 import { ictBank } from "@/lib/ict/bank";
@@ -61,6 +61,7 @@ export default async function IctTestAttempt({ params, searchParams }: PageProps
       />
     );
   }
+  const before = view.attempt.status === "graded" && view.attempt.attemptNo > 1 ? await resultBefore(view.attempt).catch(() => null) : null;
   return (
     <>
       <div className="mx-auto w-full flex max-w-6xl flex-wrap items-center gap-2 px-4 pt-4">
@@ -78,7 +79,7 @@ export default async function IctTestAttempt({ params, searchParams }: PageProps
         view={view}
         stems={stems}
         parents={parents}
-        extras={{ rank: null, leaders: [], avgPct: null, bestPct: null, rates: {}, retakeHref: back, listHref: back, loginHref: `/${lang}/login`, userId: user.id, candidate: { name: user.name, username: user.username }, url: `${site.url}${tests}` }}
+        extras={{ before, shareUrl: `${site.url}${tests}`, rank: null, leaders: [], avgPct: null, bestPct: null, rates: {}, retakeHref: back, listHref: back, loginHref: `/${lang}/login`, userId: user.id, candidate: { name: user.name, username: user.username }, url: `${site.url}${tests}` }}
       />
     </>
   );

@@ -1,5 +1,5 @@
 import { normalizeText } from "@/lib/grading/normalize";
-import { Award, CheckCircle2, ChevronRight, CircleDashed, Clock, Crown, Gauge, Hourglass, Medal, MinusCircle, Repeat, Shuffle, Target, TrendingUp, Trophy, XCircle } from "@/components/icons";
+import { Award, BookOpen, CheckCircle2, ChevronRight, CircleDashed, Clock, Crown, Gauge, Hourglass, Medal, MinusCircle, Repeat, Shuffle, Target, TrendingUp, Trophy, XCircle } from "@/components/icons";
 import type { ReactNode } from "react";
 
 import { Markdown } from "@/components/content/markdown";
@@ -15,6 +15,10 @@ import type { getAttemptView } from "@/lib/exam/view";
 import { boardLabel } from "@/lib/exam/boards";
 import { formatNumber, type Locale } from "@/lib/i18n/config";
 import { creditText } from "@/lib/i18n/credits";
+import { resultsText } from "@/lib/i18n/results";
+import { pctOf } from "@/lib/exam/results-view";
+import { QUESTION_MAX } from "@/lib/ict/tutor-rules";
+import type { AnswerResponse } from "@/lib/db/schema";
 import { getDict } from "@/lib/i18n/dict";
 import { cn, href } from "@/lib/utils";
 
@@ -41,6 +45,10 @@ export type ResultExtras = {
   /** For the PDF: who took it (null = guest) and the page address. */
   candidate: { name: string; username: string | null } | null;
   url: string;
+  /** Where a shared result leads others: the exam itself (the result page is only its owner's). */
+  shareUrl: string;
+  /** The same exam taken before this one. */
+  before?: { id: string; score: number; max: number; timeMs: number; right: number | null } | null;
   /** Written answers wait for credits: what marking them takes. */
   mark?: MarkCost | null;
 };
@@ -92,6 +100,7 @@ function Ring({ pct, color, children }: { pct: number; color: string; children: 
 export function ExamResult({ locale, view, stems, parents, extras }: { locale: Locale; view: View; stems: Record<string, ReactNode>; parents: Record<string, ReactNode>; extras: ResultExtras }) {
   const t = getDict(locale).exams;
   const L = getDict(locale).pdf;
+  const X = resultsText(locale);
   const { attempt, exam } = view;
   const grading = attempt.status === "grading" || attempt.status === "submitted";
   // The AI has done what it can and a teacher must mark the rest: the total is only what is marked so far.
@@ -133,6 +142,7 @@ export function ExamResult({ locale, view, stems, parents, extras }: { locale: L
   const verdict = grading ? (incomplete ? t.incomplete : t.gradingShort) : t.gradeLabels[grade];
   // Lifted toward white so it reads on the dark hero.
   const tone = `color-mix(in srgb, ${pct >= 80 ? "var(--success)" : pct >= 50 ? "var(--warning)" : "var(--danger)"} 75%, white)`;
+  const beforePct = extras.before ? pctOf(extras.before) : 0;
   const pending = outcomes.filter((o) => o === "pending").length;
   const mine = !!extras.userId && view.attempt.userId === extras.userId;
   const D = getDict(locale).dash.results;
@@ -149,6 +159,42 @@ export function ExamResult({ locale, view, stems, parents, extras }: { locale: L
     if (outcomes[i] === "correct") k.right++;
     topics.set(q.topic, k);
   });
+  // Marks lost by chapter; answers still waiting for a mark aren't lost.
+  const chapters = new Map<string, { name: string; subject: string; to: string; got: number; max: number }>();
+  qs.forEach((q, i) => {
+    const p = q.place;
+    if (!p || outcomes[i] === "pending") return;
+    const id = p.chapterId ?? p.subjectId;
+    const subject = locale === "bn" ? p.subjectBn : (p.subjectEn ?? p.subjectBn);
+    const k = chapters.get(id) ?? { name: (locale === "bn" ? p.chapterBn : (p.chapterEn ?? p.chapterBn)) ?? subject, subject, to: practiseHref(q), got: 0, max: 0 };
+    k.got += Math.max(0, q.score ?? 0);
+    k.max += q.marks;
+    chapters.set(id, k);
+  });
+  const lost = [...chapters.entries()].filter(([, c]) => c.max - c.got > 0).sort((a, b) => b[1].max - b[1].got - (a[1].max - a[1].got));
+  const manySubjects = new Set(lost.map(([, c]) => c.subject)).size > 1;
+  const pick = (r: AnswerResponse | null) => (r && "optionIds" in r ? r.optionIds : []);
+  /** The question as text, for Disha: what was asked, what the student wrote and what is right. */
+  const askText = (q: (typeof qs)[number]) => {
+    const r = q.response;
+    const words = (ids: string[]) => q.options.filter((o) => ids.includes(o.id)).map((o) => o.text).join(", ");
+    const given = !r ? "" : "text" in r ? r.text : "value" in r ? String(r.value) : "blanks" in r ? r.blanks.join(", ") : "pairs" in r ? q.options.map((o) => `${o.text} → ${r.pairs[o.id] ?? "—"}`).join("; ") : words(pick(r));
+    const right = q.options.some((o) => o.isCorrect) ? q.options.filter((o) => o.isCorrect).map((o) => o.text).join(", ") : q.gapKey ? q.gapKey.map((g) => g[0]).join(", ") : q.type === "matching" ? q.options.map((o) => `${o.text} → ${o.matchKey ?? "—"}`).join("; ") : (q.correctText ?? "");
+    return [
+      X.ask.text,
+      [q.parentStem?.slice(0, 500), q.stem.slice(0, 600)].filter(Boolean).join("\n\n"),
+      q.options.length && q.type !== "matching" ? `${X.ask.options}: ${q.options.map((o) => o.text).join(" | ").slice(0, 250)}` : "",
+      `${X.ask.mine}: ${given.slice(0, 300) || X.ask.none}`,
+      right && `${X.ask.right}: ${right.slice(0, 200)}`,
+    ]
+      .filter(Boolean)
+      .join("\n\n")
+      .slice(0, QUESTION_MAX);
+  };
+  function practiseHref(q: (typeof qs)[number]) {
+    return href(locale, `/exams/practice?subject=${q.place!.subjectId}${q.place!.chapterId ? `&chapter=${q.place!.chapterId}` : ""}`);
+  }
+
   // Results by question type.
   const types = new Map<string, { n: number; got: number; max: number }>();
   qs.forEach((q) => {
@@ -174,6 +220,9 @@ export function ExamResult({ locale, view, stems, parents, extras }: { locale: L
       timeMs: q.timeSpentMs,
       flagged: q.flagged,
       saved: !!q.saved,
+      ask: outcomes[i] === "pending" ? null : askText(q),
+      similar: q.place ? practiseHref(q) : null,
+      canRevise: mine && outcomes[i] !== "pending",
       parentId: q.parentId,
       showParent: !!q.parentId && q.parentId !== qs[i - 1]?.parentId,
       stem: stems[q.id],
@@ -318,6 +367,41 @@ export function ExamResult({ locale, view, stems, parents, extras }: { locale: L
 
   const performance = (
         <div className="grid items-start gap-5 lg:grid-cols-2">
+          {lost.length > 0 && (
+            <section className="rounded-3xl bg-card p-5 shadow-soft sm:p-6">
+              <h2 className="flex items-center gap-2 text-lg font-bold">
+                <BookOpen className="size-5 text-primary" /> {X.chapters.title}
+              </h2>
+              <ul className="mt-2 flex flex-col divide-y divide-border">
+                {lost.slice(0, 8).map(([id, c]) => {
+                  const p = Math.round((c.got / c.max) * 100);
+                  return (
+                    <li key={id} className="flex items-center gap-3 py-2.5">
+                      <span className="min-w-0 flex-1">
+                        <span className="flex items-baseline gap-2 text-sm">
+                          <span className="min-w-0 flex-1 truncate font-medium">{c.name}</span>
+                          <b className="shrink-0 tabular-nums text-danger">−{num(c.max - c.got)}</b>
+                        </span>
+                        {manySubjects && c.name !== c.subject && <span className="block truncate text-xs text-muted-foreground">{c.subject}</span>}
+                        <span className="mt-1.5 flex items-center gap-2">
+                          <span className="h-1.5 flex-1 overflow-hidden rounded-full bg-muted">
+                            <span className="block h-full rounded-full bg-foreground/70" style={{ width: `${p}%` }} />
+                          </span>
+                          <span className="text-xs tabular-nums text-muted-foreground">
+                            {num(c.got)}/{num(c.max)}
+                          </span>
+                        </span>
+                      </span>
+                      <Link href={c.to} className="inline-flex h-11 shrink-0 items-center rounded-full bg-muted px-4 text-sm font-semibold transition hover:bg-foreground/10">
+                        {X.chapters.practise}
+                      </Link>
+                    </li>
+                  );
+                })}
+              </ul>
+            </section>
+          )}
+
           <section className="rounded-3xl bg-card p-5 shadow-soft sm:p-6">
             <h2 className="flex items-center gap-2 text-lg font-bold">
               <Target className="size-5 text-primary" /> {t.marksTitle}
@@ -563,6 +647,7 @@ export function ExamResult({ locale, view, stems, parents, extras }: { locale: L
         <div className="mt-4">
               <ResultActions
                 shareText={`${exam.title} — ${formatNumber(attempt.totalScore, locale)}/${formatNumber(attempt.maxScore, locale)} (${formatNumber(pct, locale)}%)`}
+                shareUrl={extras.shareUrl}
                 retakeHref={extras.retakeHref}
                 labels={{ share: t.shareResult, pdf: L.button, retake: t.retake, copied: t.copied, download: t.dl.download, image: t.dl.image, imageHint: t.dl.imageHint, pdfHint: t.dl.pdfHint, print: t.dl.print }}
                 extra={
@@ -618,6 +703,11 @@ export function ExamResult({ locale, view, stems, parents, extras }: { locale: L
               <span className="inline-flex items-center gap-1.5">
                 <span className="size-2 rounded-full bg-white/30" /> {t.skippedCount} {formatNumber(skipped, locale)}
               </span>
+              {pending > 0 && (
+                <span className="inline-flex items-center gap-1.5">
+                  <span className="size-2 rounded-full bg-white/60" /> {X.pending} {formatNumber(pending, locale)}
+                </span>
+              )}
             </div>
           </div>
         )}
@@ -630,12 +720,48 @@ export function ExamResult({ locale, view, stems, parents, extras }: { locale: L
 
       {unpaid > 0 && mine && extras.mark && <MarkNow attemptId={attempt.id} answers={unpaid} lang={locale} {...extras.mark} />}
 
+      {extras.before && !grading && (
+        <section className="flex flex-col gap-3 rounded-3xl bg-card p-4 shadow-soft sm:flex-row sm:items-center sm:p-5">
+          <div className="min-w-0 flex-1">
+            <h2 className="flex items-center gap-2 text-[15px] font-semibold">
+              <TrendingUp className="size-5 shrink-0 text-primary" /> {X.again.title}
+            </h2>
+            <p className={cn("mt-1 text-sm font-medium", pct > beforePct ? "text-success" : pct < beforePct ? "text-danger" : "text-muted-foreground")}>
+              {(pct > beforePct ? X.again.up : pct < beforePct ? X.again.down : X.again.same).replace("{b}", `${num(beforePct)}%`).replace("{a}", `${num(pct)}%`).replace("{d}", `${num(Math.abs(pct - beforePct))}%`)}
+            </p>
+            <dl className="mt-2 flex flex-wrap gap-x-5 gap-y-1 text-sm">
+              {extras.before.right !== null && (
+                <div className="flex gap-1.5">
+                  <dt className="text-muted-foreground">{X.again.right}</dt>
+                  <dd className="tabular-nums">
+                    {num(extras.before.right)} → <b>{num(outcomes.filter((o) => o === "correct").length)}</b>
+                  </dd>
+                </div>
+              )}
+              {extras.before.timeMs > 0 && (
+                <div className="flex gap-1.5">
+                  <dt className="text-muted-foreground">{X.again.time}</dt>
+                  <dd className="tabular-nums">
+                    {shortDuration(extras.before.timeMs, locale)} → <b>{shortDuration(timeTaken, locale)}</b>
+                  </dd>
+                </div>
+              )}
+            </dl>
+          </div>
+          <Link href={href(locale, `/exams/attempt/${extras.before.id}`)} className="inline-flex h-11 shrink-0 items-center justify-center gap-1.5 rounded-full bg-muted px-4 text-sm font-semibold transition hover:bg-foreground/10">
+            {X.again.open} <ChevronRight className="size-4" />
+          </Link>
+        </section>
+      )}
+
       {/* -------- counts */}
       <section className="grid grid-cols-4 gap-2 sm:gap-3">
         {stat(<CheckCircle2 className="size-5" />, formatNumber(correct, locale), t.correctCount, "bg-success-soft text-success")}
         {stat(<XCircle className="size-5" />, formatNumber(wrong + partial, locale), t.wrongCount, "bg-danger-soft text-danger")}
         {stat(<CircleDashed className="size-5" />, formatNumber(skipped, locale), t.skippedCount, "bg-muted text-muted-foreground")}
-        {negativeLost > 0
+        {pending > 0
+          ? stat(<Hourglass className="size-5" />, formatNumber(pending, locale), X.pending, "bg-warning-soft text-warning")
+          : negativeLost > 0
           ? stat(<MinusCircle className="size-5" />, `−${formatNumber(Math.round(negativeLost * 100) / 100, locale)}`, t.negativeLost, "bg-warning-soft text-warning")
           : stat(<Gauge className="size-5" />, shortDuration(avgTime, locale), multi ? t.avgPerAnswer : t.avgPerQuestion, "tint-blue")}
       </section>
@@ -644,7 +770,7 @@ export function ExamResult({ locale, view, stems, parents, extras }: { locale: L
         barClass="lg:top-[4.5rem]"
         label={t.resultParts}
         items={[
-          { id: "review", label: t.review, panel: <ResultReview items={items} locale={locale} t={t} loginHref={extras.loginHref} /> },
+          { id: "review", label: t.review, panel: <ResultReview items={items} locale={locale} t={t} x={X} loginHref={extras.loginHref} /> },
           { id: "time", label: t.tabTime, panel: time },
           { id: "performance", label: t.performance, panel: performance },
         ]}

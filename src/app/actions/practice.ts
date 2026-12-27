@@ -7,8 +7,8 @@ import { ActionError, actionUser } from "@/lib/auth/action";
 import { db } from "@/lib/db";
 import { attemptAnswers, examAttempts, exams } from "@/lib/db/schema";
 import { PracticeSetup } from "@/lib/exam/custom-input";
-import { addFolder, addMissed, deleteFolder, isSaved, keepSet, noteOn, putInFolder, renameFolder, reviseNow, savedQuestions, saveQuestion, touchSet, trashSaved, trashSet, type Folder, type PracticeSet } from "@/lib/exam/saved";
-import { addOwnCards, BACK_MAX, FRONT_MAX } from "@/lib/study/own-cards";
+import { addFolder, addMissed, asCards, deleteFolder, isSaved, keepSet, noteOn, putInFolder, renameFolder, reviseNow, savedQuestions, saveQuestion, touchSet, trashSaved, trashSet, type Folder, type PracticeSet } from "@/lib/exam/saved";
+import { addOwnCards } from "@/lib/study/own-cards";
 
 type Result = { ok?: true; error?: string };
 const id = z.uuid();
@@ -24,25 +24,30 @@ async function member<T extends object>(run: (userId: string) => Promise<T>): Pr
   }
 }
 
+/** The question is in one of their own finished results that is out. */
+async function seenIn(userId: string, questionId: string): Promise<boolean> {
+  const [seen] = await db
+    .select({ id: attemptAnswers.id })
+    .from(attemptAnswers)
+    .innerJoin(examAttempts, eq(examAttempts.id, attemptAnswers.attemptId))
+    .innerJoin(exams, eq(exams.id, examAttempts.examId))
+    .where(
+      and(
+        eq(attemptAnswers.questionId, questionId),
+        eq(examAttempts.userId, userId),
+        or(eq(examAttempts.status, "graded"), eq(examAttempts.status, "grading")),
+        or(isNull(exams.resultPublishAt), lte(exams.resultPublishAt, new Date())),
+      ),
+    )
+    .limit(1);
+  return !!seen;
+}
+
 /** Save or unsave a question to revise later — only from the student's own finished, visible results. */
 export async function toggleQuestionBookmark(questionId: string): Promise<{ saved?: boolean; error?: string }> {
   return member(async (userId) => {
     if (!id.safeParse(questionId).success) return { error: "invalid" };
-    const [seen] = await db
-      .select({ id: attemptAnswers.id })
-      .from(attemptAnswers)
-      .innerJoin(examAttempts, eq(examAttempts.id, attemptAnswers.attemptId))
-      .innerJoin(exams, eq(exams.id, examAttempts.examId))
-      .where(
-        and(
-          eq(attemptAnswers.questionId, questionId),
-          eq(examAttempts.userId, userId),
-          or(eq(examAttempts.status, "graded"), eq(examAttempts.status, "grading")),
-          or(isNull(exams.resultPublishAt), lte(exams.resultPublishAt, new Date())),
-        ),
-      )
-      .limit(1);
-    if (!seen) return { error: "forbidden" };
+    if (!(await seenIn(userId, questionId))) return { error: "forbidden" };
     if (await isSaved(userId, questionId)) {
       await trashSaved(userId, [questionId]);
       return { saved: false };
@@ -96,13 +101,20 @@ export async function reviseQuestions(list: string[]): Promise<{ n?: number; err
   return member(async (userId): Promise<{ n?: number; error?: string }> => {
     if (!ids.safeParse(list).success) return { error: "invalid" };
     const direct = new Set(await reviseNow(userId, list));
-    const rest = (await savedQuestions(userId)).filter((q) => list.includes(q.id) && !direct.has(q.id));
-    const cards = rest.flatMap((q) => {
-      const back = (q.options?.filter((o) => o.correct).map((o) => o.text).join(", ") || q.accepted?.[0] || (q.numeric === null ? null : String(q.numeric)) || q.model || q.explanation || "").slice(0, BACK_MAX);
-      return back ? [{ front: [q.parent, q.stem].filter(Boolean).join("\n\n").slice(0, FRONT_MAX), back }] : [];
-    });
+    const mine = new Set((await savedQuestions(userId)).map((q) => q.id));
+    const cards = await asCards(list.filter((q) => mine.has(q) && !direct.has(q)));
     if (cards.length) await addOwnCards(userId, cards.slice(0, 100), "self");
     return { n: direct.size + cards.length };
+  });
+}
+
+/** One question of a result into revision. */
+export async function reviseQuestion(questionId: string): Promise<Result> {
+  return member(async (userId): Promise<Result> => {
+    if (!id.safeParse(questionId).success) return { error: "invalid" };
+    if (!(await seenIn(userId, questionId))) return { error: "forbidden" };
+    if ((await addMissed(userId, [questionId])).length) return { ok: true };
+    return (await addOwnCards(userId, await asCards([questionId]), "self")) ? { ok: true } : { error: "invalid" };
   });
 }
 
@@ -110,7 +122,7 @@ export async function reviseQuestions(list: string[]): Promise<{ n?: number; err
 export async function reviseMissed(list: string[]): Promise<{ n?: number; error?: string }> {
   return member(async (userId): Promise<{ n?: number; error?: string }> => {
     if (!ids.safeParse(list).success || list.length > 100) return { error: "invalid" };
-    return { n: await addMissed(userId, list) };
+    return { n: (await addMissed(userId, list)).length };
   });
 }
 
