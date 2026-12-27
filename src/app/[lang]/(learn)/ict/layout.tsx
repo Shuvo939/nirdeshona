@@ -17,7 +17,7 @@ export default async function IctLayout({ children, params }: LayoutProps<"/[lan
       <IctPrefsProvider>
       <IctCourseHeader locale={locale} />
       <SideShell sidebar={<IctSide locale={locale} />} label={getDict(locale).ict.shell.contentsTitle}>
-        <main id="main" className="course-ui nd-phone-edge flex flex-1 flex-col pb-20 sm:pb-0">
+        <main id="main" className="course-ui nd-phone-edge flex flex-1 flex-col pb-20 sm:pb-0 [&>*]:w-full">
           {children}
         </main>
       </SideShell>
