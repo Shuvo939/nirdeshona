@@ -53,7 +53,7 @@ export const DOC_PAGES: DocMeta[] = [
   "description": "ফলাফল পড়া, মেধাতালিকা, ভুল প্রশ্নের রিভিশন, দিনের প্রশ্ন আর স্ট্রিক।",
   "order": 2,
   "updated": "2026-12-11",
-  "minutes": 6,
+  "minutes": 7,
   "headings": [
    {
     "depth": 2,
@@ -551,12 +551,17 @@ export const DOC_PAGES: DocMeta[] = [
   "description": "নির্দেশনার সাম্প্রতিক ফিচার আর পরিবর্তন, নতুনগুলো আগে।",
   "order": 1,
   "updated": "2026-12-27",
-  "minutes": 8,
+  "minutes": 9,
   "headings": [
    {
     "depth": 2,
     "id": "ডিসেম্বর-২০২৬",
     "text": "ডিসেম্বর ২০২৬"
+   },
+   {
+    "depth": 3,
+    "id": "ক্রেডিট-প্যাক-আর-সহজে-কেনা",
+    "text": "ক্রেডিট প্যাক আর সহজে কেনা"
    },
    {
     "depth": 3,
@@ -800,7 +805,7 @@ export const DOC_PAGES: DocMeta[] = [
   "description": "Site-wide limits, points, badges, AI budgets, storage alerts, the homepage layout, and Pro plans with feature limits.",
   "order": 2,
   "updated": "2026-12-27",
-  "minutes": 3,
+  "minutes": 4,
   "headings": [
    {
     "depth": 2,
@@ -821,6 +826,11 @@ export const DOC_PAGES: DocMeta[] = [
     "depth": 3,
     "id": "ai-credits",
     "text": "AI credits"
+   },
+   {
+    "depth": 3,
+    "id": "purchases",
+    "text": "Purchases"
    }
   ]
  },
@@ -1937,12 +1947,17 @@ export const DOC_PAGES: DocMeta[] = [
   "description": "Recent Nirdeshona features and changes, newest first.",
   "order": 1,
   "updated": "2026-12-27",
-  "minutes": 10,
+  "minutes": 11,
   "headings": [
    {
     "depth": 2,
     "id": "december-2026",
     "text": "December 2026"
+   },
+   {
+    "depth": 3,
+    "id": "credit-packs-and-easier-buying",
+    "text": "Credit packs, and easier buying"
    },
    {
     "depth": 3,

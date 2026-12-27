@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Check, ChevronDown, Coins, Gift, ShieldCheck, Sparkles } from "@/components/icons";
 import { notFound } from "next/navigation";
 
+import { BuyButton, Checkout } from "@/components/pricing/checkout";
 import { TrialButton } from "@/components/pricing/trial-button";
 import Link from "@/components/ui/link";
 import { Eyebrow, PageHero } from "@/components/ui/page-hero";
@@ -9,6 +10,8 @@ import { formatNumber, isLocale } from "@/lib/i18n/config";
 import { getDict } from "@/lib/i18n/dict";
 import { ACTIONS, creditPriceList } from "@/lib/credits";
 import { creditText } from "@/lib/i18n/credits";
+import { shopText } from "@/lib/i18n/shop";
+import { activePacks, paymentHow } from "@/lib/purchases";
 import { listPlans } from "@/lib/plans";
 import { perMonth, planMonths, savedPercent, termLabel } from "@/lib/plans/price";
 import { cn, href } from "@/lib/utils";
@@ -37,6 +40,8 @@ export default async function PricingPage({ params }: PageProps<"/[lang]/pricing
   const pro = paid.find((p) => p.featured) ?? paid[0];
   const prices = await creditPriceList().catch(() => null);
   const C = creditText(lang);
+  const S = shopText(lang);
+  const [packs, how] = await Promise.all([activePacks().catch(() => []), paymentHow().catch(() => ({ bn: "", en: "" }))]);
   const rows = prices ? (["tutor", "pdf", "grade", "writing", "summary", "quiz5", "coach"] as const).map((k) => ({ k, name: ACTIONS[k][lang], cost: prices[k], free: Math.floor((free?.credits ?? 0) / prices[k]), pro: Math.floor((pro?.credits ?? 0) / prices[k]) })) : [];
   // FAQ answers name the longest plan and its price from the plans themselves.
   const longest = [...paid].sort((a, b) => (planMonths(b) ?? 0) - (planMonths(a) ?? 0))[0];
@@ -100,17 +105,40 @@ export default async function PricingPage({ params }: PageProps<"/[lang]/pricing
                       )}
                     />
                   )}
-                  <Link
-                    href={`${href(lang, "/contact")}?topic=premium&plan=${p.slug}`}
+                  <BuyButton
+                    start={{ planId: p.id }}
                     className="inline-flex h-11 items-center justify-center rounded-full border border-border px-5 text-[15px] font-semibold transition hover:bg-foreground/[0.05]"
                   >
-                    {P.contact}
-                  </Link>
+                    {S.buy}
+                  </BuyButton>
                 </div>
               </li>
             );
           })}
         </ul>
+
+        {packs.length > 0 && (
+          <section id="packs" className="scroll-mt-24">
+            <h2 className="text-xl font-bold">{S.packsTitle}</h2>
+            <p className="mt-1 max-w-3xl text-[15px] text-muted-foreground">{S.packsText}</p>
+            <ul className="mt-4 grid gap-3 sm:grid-cols-3 sm:gap-4">
+              {packs.map((p) => (
+                <li key={p.id} className="flex items-center gap-4 rounded-3xl bg-card p-5 shadow-soft sm:flex-col sm:items-stretch sm:p-6">
+                  <div className="min-w-0 flex-1">
+                    <h3 className="flex items-center gap-1.5 font-sans text-base font-semibold">
+                      <Coins className="size-4 shrink-0" /> {S.packCredits.replace("{n}", n(p.credits))}
+                    </h3>
+                    <p className="mt-1 text-2xl font-bold tabular-nums sm:mt-3 sm:text-3xl">৳{n(p.priceBdt)}</p>
+                    <p className="text-sm text-muted-foreground">{p.days === 365 ? S.packYear : S.packDays.replace("{n}", n(p.days))}</p>
+                  </div>
+                  <BuyButton start={{ packId: p.id }} className="inline-flex h-11 shrink-0 items-center justify-center rounded-full border border-border px-6 text-[15px] font-semibold transition hover:bg-foreground/[0.05]">
+                    {S.buy}
+                  </BuyButton>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
 
         <section className="flex flex-col items-start justify-between gap-4 rounded-3xl bg-card p-6 shadow-soft sm:flex-row sm:items-center">
           <div>
@@ -186,9 +214,15 @@ export default async function PricingPage({ params }: PageProps<"/[lang]/pricing
             ))}
           </div>
           <p className="mt-6 flex items-start gap-2 rounded-2xl bg-muted px-4 py-3 text-sm">
-            <ShieldCheck className="mt-0.5 size-4 shrink-0" /> {P.buySoon}
+            <ShieldCheck className="mt-0.5 size-4 shrink-0" /> {P.buyNote}
           </p>
         </section>
+        <Checkout
+          lang={lang}
+          plans={paid.map((p) => ({ id: p.id, name: bn ? p.nameBn : p.nameEn, term: termLabel(p, t.plan, n), price: p.priceBdt }))}
+          packs={packs.map((p) => ({ id: p.id, credits: p.credits, price: p.priceBdt }))}
+          how={(bn ? how.bn || how.en : how.en || how.bn).trim()}
+        />
       </div>
     </>
   );

@@ -367,7 +367,8 @@ No certificate? Check whether a quiz still needs the pass mark.`,
 
 - **ফ্রি ট্রায়াল:** ১৪ দিন। শেষ হলে নিজে থেকে টাকা কাটে না — আপনি ফ্রি প্ল্যানে ফিরে যান।
 - **অটো-রিনিউ নেই**, লুকানো খরচ নেই।
-- **পেমেন্ট:** বিকাশ, নগদ, রকেট আর কার্ড শিগগিরই চালু হচ্ছে; এখন কিনতে চাইলে [যোগাযোগ](/contact) করুন।
+- **টাকা দেওয়া:** [প্ল্যান ও দাম](/pricing) পাতায় **কিনুন** চাপুন, সেখানে লেখা নিয়মে টাকা দিয়ে লেনদেনের আইডিসহ অনুরোধ পাঠান। টাকা পৌঁছালে আমরা চালু করে দিই।
+- **ক্রেডিট প্যাক:** ফ্রি বা প্রো, যে কেউ বাড়তি AI ক্রেডিট নিতে পারেন। মেয়াদ এক বছর, মাসের ক্রেডিট শেষ হলে খরচ হয়।
 - **গ্রুপ ছাড়:** ৫ জন বা বেশি একসাথে নিলে ১০% ছাড়।`,
   },
   {
@@ -384,7 +385,8 @@ No certificate? Check whether a quiz still needs the pass mark.`,
 
 - **Free trial:** 14 days. Nothing is charged when it ends — you go back to Free.
 - **No auto-renew**, no hidden costs.
-- **Payment:** bKash, Nagad, Rocket and cards are coming soon; to buy now, [contact us](/contact).
+- **Payment:** press **Buy** on [Plans & pricing](/pricing), pay as written there and send the request with your transaction ID. We switch it on once the payment arrives.
+- **Credit packs:** extra AI credits for anyone, Free or Pro. They last a year and are used after your monthly credits.
 - **Group discount:** 10% off when 5 or more join together.`,
   },
   // ── Tools

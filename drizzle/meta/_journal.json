@@ -659,6 +659,13 @@
       "when": 1798382170202,
       "tag": "0093_waiting_grades",
       "breakpoints": true
+    },
+    {
+      "idx": 94,
+      "version": "7",
+      "when": 1798383313495,
+      "tag": "0094_purchases",
+      "breakpoints": true
     }
   ]
 }

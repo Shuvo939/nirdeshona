@@ -7,6 +7,9 @@ updated: 2026-12-27
 
 ## December 2026
 
+### Credit packs, and easier buying
+When your AI credits run out you can now take a separate pack, on a Free account too. A plan and packs go in one request on [Plans & pricing](/pricing), and the Usage page in your account shows where it stands.
+
 ### Your data, more complete
 Downloading your data now also gives your posts, the messages you sent, saved questions, ICT progress and code, and your study routine. Deleting your account removes both your profile and cover pictures. The revision "due" number now counts only questions that will really come up.
 

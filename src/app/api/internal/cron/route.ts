@@ -1,6 +1,7 @@
 import { runMaintenance } from "@/lib/exam/service";
 import { isInternal, json } from "@/lib/http";
 import { creditUpkeep } from "@/lib/credits";
+import { finishPurchases } from "@/lib/purchases";
 import { publishDue } from "@/lib/content/schedule";
 import { refreshPointsSnapshot } from "@/lib/points";
 import { runDigests, runReminders } from "@/lib/notifications";
@@ -25,6 +26,7 @@ export async function POST(req: Request) {
   // Content filter log: 180 days (lib/moderation).
   const moderation = await purgeOldEvents().catch((e: unknown) => String(e).slice(0, 200));
   // AI credits a crashed worker held on to go back; a balance that doesn't match its ledger is logged.
+  await finishPurchases().catch((e: unknown) => console.error("[purchases] finish", e));
   const credits = await creditUpkeep().catch((e: unknown) => String(e).slice(0, 200));
   // Old deploys' page cache in R2 (lib/storage/next-cache; no database).
   return json({ ...(await runMaintenance()), publish, points, digests, reminders, circulars, trash, moderation, credits });

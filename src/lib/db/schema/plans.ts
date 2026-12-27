@@ -72,6 +72,8 @@ export const subscriptions = pgTable(
     grantedBy: text().references(() => users.id, { onDelete: "set null" }),
     note: text(),
     canceledAt: timestamp({ withTimezone: true }),
+    /** What this period is worth in taka (the price, and what was left of the plan before it). 0: a trial or a gift. */
+    paidBdt: integer().notNull().default(0),
     createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
   },
   (t) => [index().on(t.userId, t.status), index().on(t.planId)],
@@ -175,3 +177,60 @@ export const creditLedger = pgTable(
   },
   (t) => [uniqueIndex("credit_ledger_seq_idx").on(t.userId, t.seq), index("credit_ledger_when_idx").on(t.userId, t.createdAt)],
 );
+
+/** Credits sold on their own, with or without a plan. Sold ones are never deleted, only switched off. */
+export const creditPacks = pgTable("credit_packs", {
+  id: uuid().primaryKey().defaultRandom(),
+  nameBn: text().notNull(),
+  nameEn: text().notNull(),
+  credits: integer().notNull(),
+  priceBdt: integer().notNull(),
+  /** How long the credits last after the purchase. */
+  days: integer().notNull().default(365),
+  active: boolean().notNull().default(true),
+  sort: integer().notNull().default(0),
+  updatedAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
+});
+
+/** What was asked for, as it was sold then: later price changes don't reach it. */
+export type PurchaseItem =
+  | { kind: "plan"; id: string; nameBn: string; nameEn: string; price: number; days: number }
+  | { kind: "pack"; id: string; nameBn: string; nameEn: string; price: number; qty: number; credits: number; days: number };
+
+/**
+ * One purchase: a plan, credit packs, or both together. Now a person asks and an owner approves once the
+ * money has come ("manual"); a payment gateway later fills `provider` and `providerRef` and approves by itself.
+ */
+export const purchases = pgTable(
+  "purchases",
+  {
+    id: uuid().primaryKey().defaultRandom(),
+    userId: text()
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    items: jsonb().$type<PurchaseItem[]>().notNull(),
+    totalBdt: integer().notNull(),
+    status: text().$type<"pending" | "approved" | "rejected" | "canceled">().notNull().default("pending"),
+    provider: text().notNull().default("manual"),
+    providerRef: text(),
+    /** The buyer's words: the transaction id, or anything else that helps to find the payment. */
+    note: text(),
+    /** The page the buyer came from (site-relative), to go on with the same work. */
+    back: text(),
+    decidedBy: text().references(() => users.id, { onDelete: "set null" }),
+    decidedAt: timestamp({ withTimezone: true }),
+    reason: text(),
+    /** Everything in it has been handed over. Approved without this: the upkeep run finishes it. */
+    fulfilledAt: timestamp({ withTimezone: true }),
+    createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index().on(t.userId, t.createdAt), index().on(t.status, t.createdAt)],
+);
+
+/** Short texts the owners write in the admin ("payment.how"), in both languages. */
+export const siteTexts = pgTable("site_texts", {
+  key: text().primaryKey(),
+  bn: text().notNull().default(""),
+  en: text().notNull().default(""),
+  updatedAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
+});

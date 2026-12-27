@@ -41,7 +41,7 @@ The revision page shows how many are due now; start with 5, 10 or 20, or one sub
 
 [Study](/study) has a new question every day. Answer every day to grow your **streak** — an easy way to keep the habit.
 
-\1**Ask about your own study:** "Where did I go wrong in my last exam?", "Where am I weak?", "What should I study today?", "What's my next lesson?". The answers come from your own results, revision and courses; no AI is used and it costs no AI credits.
+**Ask about your own study:** "Where did I go wrong in my last exam?", "Where am I weak?", "What should I study today?", "What's my next lesson?". The answers come from your own results, revision and courses; no AI is used and it costs no AI credits.
 
 Open **Disha** on any page, or go to **Revision → Disha** (/en/study/tutor), and ask any study question. It answers from what it already knows first; when it has no answer it explains as an AI teacher, simply and step by step; when the answer comes from Nirdeshona's published blog posts, **Sources** links appear below it. Follow-ups like "explain it more simply" work too.
 
@@ -54,6 +54,7 @@ Open **Disha** on any page, or go to **Revision → Disha** (/en/study/tutor), a
 Every AI study tool uses **AI credits**. Each tool shows its cost before you press the button.
 
 - A free account gets credits every month; Pro gets more. They don't carry over to the next month. Credits you were given keep until their own end date and are used after the monthly ones.
+- Out of credits? Take a [credit pack](/pricing#packs); Pro is not needed. Bought credits don't vanish when the month changes. **My purchases** on the Usage page shows where your request stands.
 - If a tool fails, the credits come back by themselves. Results made earlier open again for free.
 - Marking in live exams and competitions is always free.
 - **Account → Usage** (/en/account?tab=usage) shows what is left, when new credits come, and the full history. [Plans & pricing](/pricing) lists the cost of each tool.

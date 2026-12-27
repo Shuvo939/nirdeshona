@@ -597,8 +597,8 @@ export const KB: KbEntry[] = [
     id: "buy-pro",
     ask: /(প্রো|প্ল্যান|প্যাকেজ|সাবস্ক্রিপশন).{0,12}(কীভাবে|কিভাবে)? ?(কিনব|কিনতে|নেব|নিব|চালু করব)|(বিকাশ|নগদ|রকেট|কার্ড)(ে|এ| দিয়ে)? .{0,18}(টাকা|পেমেন্ট|দেওয়া|দেব|পাঠাব)|পেমেন্ট .{0,10}(কীভাবে|কিভাবে|করব)|how (do|can) i (buy|get|pay for) (pro|a plan)|how do i pay|pay (with|by) (bkash|nagad|card)/,
     keys: ["প্রো কিনব", "buy pro", "bkash"],
-    bn: { q: "প্রো কিনব কীভাবে?", a: "অনলাইনে (বিকাশ, নগদ, রকেট, কার্ড) টাকা দেওয়া শিগগিরই চালু হচ্ছে। তার আগে:\n\n- [প্ল্যান ও দাম](/pricing) থেকে **১৪ দিনের ফ্রি ট্রায়াল** শুরু করুন, কার্ড লাগে না আর নিজে থেকে টাকা কাটে না।\n- এখনই কিনতে চাইলে প্ল্যানের নিচে **কিনতে যোগাযোগ** চাপুন, আমাদের দল চালু করে দেবে।\n\nনির্দেশনার নামে অন্য কেউ টাকা চাইলে দেবেন না।" },
-    en: { q: "How do I buy Pro?", a: "Paying online (bKash, Nagad, Rocket, card) is coming soon. Until then:\n\n- Start the **14-day free trial** from [Plans & pricing](/pricing); no card is needed and nothing is charged by itself.\n- To buy now, use the contact button under a plan and our team will switch it on.\n\nDon't pay anyone else who asks for money in Nirdeshona's name." },
+    bn: { q: "প্রো কিনব কীভাবে?", a: "১. [প্ল্যান ও দাম](/pricing) পাতায় প্ল্যানের নিচে **কিনুন** চাপুন। চাইলে সঙ্গে ক্রেডিট প্যাকও যোগ করুন, বা শুধু প্যাক নিন।\n২. সেখানে লেখা নিয়মে টাকা দিয়ে লেনদেনের আইডিসহ **অনুরোধ পাঠান**।\n৩. টাকা মিলিয়ে আমরা সব একসঙ্গে চালু করি, আপনি নোটিফিকেশন পাবেন। অবস্থা দেখুন [ব্যবহার](/account?tab=usage) পাতায়।\n\nআগে দেখে নিতে **১৪ দিনের ফ্রি ট্রায়াল** আছে, নিজে থেকে টাকা কাটে না। নির্দেশনার নামে অন্য কেউ টাকা চাইলে দেবেন না।" },
+    en: { q: "How do I buy Pro?", a: "1. On [Plans & pricing](/pricing), press **Buy** under a plan. Add credit packs if you like, or take packs alone.\n2. Pay as written there, then **send the request** with your transaction ID.\n3. We check the payment and switch everything on together; you get a notification. See where it stands in [Usage](/account?tab=usage).\n\nTo look around first there is a **14-day free trial**; nothing is charged by itself. Don't pay anyone else who asks for money in Nirdeshona's name." },
     next: [],
   },
   {

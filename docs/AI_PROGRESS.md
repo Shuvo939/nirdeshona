@@ -9,7 +9,7 @@ continues from the first step that is not done.
 | 1 | Disha and chats always a popup on phones; the header's theme button | done (#418) |
 | 2 | No site-wide daily AI limits | done |
 | 3 | Leftover "article" wording and pages (W0) | done |
-| 4 | New plans and prices (4a, done), then AI credits (4b, done), waiting written answers (4c, done), packs and purchase requests (4d) | in progress |
+| 4 | New plans and prices (4a, done), then AI credits (4b, done), waiting written answers (4c, done), packs and purchase requests (4d, done) | done |
 | 5 | Disha: feedback, reports, the admin section | to do |
 | 6 | "More practice": the hub and nine tools, one PR each | to do |
 | 7 | One table of which AI does what; Disha's help and comment translation on Workers AI (W1–W3) | to do |
@@ -36,9 +36,11 @@ continues from the first step that is not done.
   daily limits of the free AI help and of comment translation come with step 7, where those calls move to Workers AI.
 - **Step 4c.** An institution's own exams are marked at our cost too, like live ones. A course counts as bought when the learner has a grant for it; a
   Pro plan's courses use the plan's credits. When a teacher has to mark an answer after all, its share of the credits goes back.
+- **Step 4d.** One sheet on `/pricing` buys a plan, packs, or both. The account menu shows the credits and opens Usage, where the button to get more is.
 
 ## Left for Shuvo
 
+- Write how to pay in Admin → Purchases. Until then buyers see a link to the contact page.
 - Make the GitHub repository private (planned, not done by Claude).
 - **Pro doesn't open Pro courses or remove ads yet.** The Pro plans have no row for `courses.pro` and `ads.free` in the database, so
   both are off, although `/pricing` promises every course. Turn them on in Admin → Plans if that is what you want.
