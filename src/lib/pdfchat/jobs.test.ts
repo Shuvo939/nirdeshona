@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { linesBehind, linesWith, pageReadable, searchPages } from "./find";
+import { holed, linesBehind, linesWith, pageReadable, searchPages } from "./find";
 import { ITEMS_MAX, jobMarkdown, pageRanges, parseJob, spread } from "./jobs";
 import { chunkPages } from "./rules";
 
@@ -58,5 +58,13 @@ describe("finding words on a page", () => {
   it("knows a page with no real text", () => {
     expect(pageReadable("  12 \n ")).toBe(false);
     expect(pageReadable("সালোকসংশ্লেষণ কাকে বলে তা লিখুন")).toBe(true);
+  });
+});
+
+describe("a PDF whose Bangla lost its conjuncts", () => {
+  it("is told from a whole one, and English is never one", () => {
+    expect(holed("সবুজ উ\u0000দ সূর্যের আলো দিয়ে খাদ্য তৈরি করে, এই \u0000\u0000য়াকে সালোকসং\u0000ষণ বলে")).toBe(true);
+    expect(holed("সবুজ উদ্ভিদ সূর্যের আলো দিয়ে খাদ্য তৈরি করে, এই প্রক্রিয়াকে সালোকসংশ্লেষণ বলে। ক্ষুদ্র, যুক্তাক্ষর, দুঃখ, বাঁশি, ড়, ঢ়, য়")).toBe(false);
+    expect(holed("Photosynthesis is how green plants make their food from light")).toBe(false);
   });
 });

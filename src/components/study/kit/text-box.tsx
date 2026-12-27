@@ -24,7 +24,7 @@ export function TextBox({ lang, label, aside, value, onChange, max, rows = 5, pl
       </div>
       <textarea id={id} value={value} onChange={(e) => onChange(e.target.value)} maxLength={max} rows={rows} placeholder={placeholder} className={cn(field, "resize-y")} />
       <div className="flex items-center gap-1.5">
-        {photo && <PhotoText lang={lang} hand={hand} onText={(t) => onChange(addText(value, t, max))} />}
+        {photo && <PhotoText lang={lang} hand={hand} max={max} onText={(t) => onChange(addText(value, t, max))} />}
         <VoiceButton label={T.voice} className="bg-muted" submit={false} onStart={() => (before.current = value)} onText={(t) => onChange((before.current.trim() ? `${before.current.trimEnd()} ${t}` : t).slice(0, max))} />
       </div>
     </div>

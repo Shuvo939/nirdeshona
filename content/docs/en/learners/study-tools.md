@@ -28,8 +28,8 @@ Open your own PDF, read it and ask. Press the page under an answer to open that 
 
 For a scanned PDF, or one in an old Bijoy font, press **Read text from the pictures**. It is read on your own device, for free. The file and its conversation stay in that browser only and are erased when you sign out.
 
-## Text from a photo
-Where you see the camera sign, a photo of the page puts its text in the box. Printed Bangla and English is read on your own phone: free, and the photo goes nowhere. The first use downloads about 6 MB. Handwriting needs AI and costs credits; the price is shown first. Check the text before you use it.
+## Text from a photo or PDF
+Where you see the camera sign, a photo of the page or a PDF puts its text in the box. For a PDF, choose from which page to which. Printed Bangla and English is read on your own device, scanned PDFs too: free, and the file goes nowhere. The first use downloads about 6 MB. Handwriting needs AI and costs credits; the price is shown first. Check the text before you use it.
 
 ## Your own cards
 Quiz mistakes and cards you write yourself are on the [Revision](/dashboard/review) page and come back at the right time.

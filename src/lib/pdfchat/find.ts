@@ -70,3 +70,15 @@ export function linesBehind(lines: string[], question: string, answer: string, m
 export function pageReadable(text: string): boolean {
   return (text.match(/\p{L}/gu)?.length ?? 0) >= 15;
 }
+
+/**
+ * Many Bangla PDFs lose their conjuncts: "সালোকসংশ্লেষণ" comes out as "সালোকসং ষণ", with a hole or a
+ * vowel sign that belongs to nothing. When more than one word in forty is like that, reading the
+ * page as a picture gives better text.
+ */
+export function holed(text: string): boolean {
+  const words = text.split(/\s+/).filter((w) => /[\u0980-\u09FF]/.test(w));
+  if (words.length < 5) return false;
+  const bad = words.filter((w) => /\u0000|\uFFFD|(?:^|[^\u0985-\u09B9\u09BC\u09CE\u09DC-\u09DF\u09F0\u09F1\u09BE-\u09CD])[\u09BE-\u09CD]/.test(w)).length;
+  return bad / words.length > 0.025;
+}

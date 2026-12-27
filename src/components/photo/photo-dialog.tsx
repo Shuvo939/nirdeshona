@@ -1,26 +1,33 @@
 "use client";
 
+import type { PDFDocumentProxy } from "pdfjs-dist";
 import { useEffect, useRef, useState } from "react";
 
 import { CreditLine } from "@/components/credits/credit-line";
-import { Camera, Check, Images, LoaderCircle, Maximize, PenLine, Plus, RotateCw, Sparkles, Trash2, TriangleAlert } from "@/components/icons";
+import { Camera, Check, FileText, Images, LoaderCircle, Maximize, PenLine, Plus, RotateCw, Sparkles, Trash2, TriangleAlert } from "@/components/icons";
 import Link from "@/components/ui/link";
 import { Overlay } from "@/components/ui/sheet";
 import { pageJpeg, preparePage, readOnDevice } from "@/lib/browser/ocr";
+import { openPdf, pagePicture, textOf } from "@/lib/browser/pdf-text";
 import { formatNumber, type Locale } from "@/lib/i18n/config";
 import { photoText } from "@/lib/i18n/photo";
+import { holed, pageReadable } from "@/lib/pdfchat/find";
+import { FILE_MAX, readability, repairBangla } from "@/lib/pdfchat/rules";
 import { SURE } from "@/lib/photo/rules";
 import { cn } from "@/lib/utils";
 
 import { CropBox, WHOLE, type Box } from "./crop-box";
 
-const PAGES = 6;
+const PAGES = 10;
+/** Pages of a PDF taken at once: its own text costs nothing to read, only the scanned ones count as photos. */
+const PDF_PAGES = 60;
 /** Sharpness below which a page is likely too blurry to read (lib/browser/clean-photo). */
 const SOFT = 12;
 
-type Page = { id: number; canvas: HTMLCanvasElement; url: string; box: Box; soft: boolean };
+type Page = { id: number; canvas: HTMLCanvasElement; url: string; box: Box; soft: boolean; /** A PDF page that has its own text: nothing to recognise. */ known?: string };
+type Pdf = { doc: PDFDocumentProxy; name: string; from: number; to: number };
 type Credits = { signedIn: boolean; left?: number; renewsAt?: string | null; cost?: number };
-type Step = { name: "pages" } | { name: "reading"; ai: boolean; p: number; loading: boolean } | { name: "check"; weak: boolean; byAi: boolean };
+type Step = { name: "pages" } | { name: "pdf"; p: number; t: number } | { name: "reading"; ai: boolean; p: number; loading: boolean } | { name: "check"; weak: boolean; byAi: boolean };
 
 let ids = 0;
 
@@ -64,7 +71,16 @@ function cut({ canvas, box }: Page): HTMLCanvasElement {
   return out;
 }
 
-export function PhotoDialog({ lang, ai, hand: startHand, onClose, onText }: { lang: Locale; ai: boolean; hand: boolean; onClose: () => void; onText: (text: string) => void }) {
+/** The text a PDF page holds itself; null: it is a picture, in an old font that comes out garbled, or its conjuncts are lost. */
+async function ownText(doc: PDFDocumentProxy, p: number): Promise<string | null> {
+  const [got] = await textOf(doc, p, p);
+  if (holed(got?.text ?? "")) return null;
+  const text = repairBangla(got?.text ?? "").replace(/[ \t]+/g, " ").trim();
+  return pageReadable(text) && readability(text) === "ok" ? text : null;
+}
+
+/** `max`: how much text there is room for, so a long PDF isn't read further than needed. `start`: a PDF already chosen. */
+export function PhotoDialog({ lang, ai, hand: startHand, max = Infinity, start, onClose, onText }: { lang: Locale; ai: boolean; hand: boolean; max?: number; start?: File; onClose: () => void; onText: (text: string, title?: string) => void }) {
   const T = photoText(lang);
   const n = (v: number) => formatNumber(v, lang);
   const [pages, setPages] = useState<Page[]>([]);
@@ -75,7 +91,10 @@ export function PhotoDialog({ lang, ai, hand: startHand, onClose, onText }: { la
   const [unclear, setUnclear] = useState<string[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [credits, setCredits] = useState<Credits | null>(null);
+  const [pdf, setPdf] = useState<Pdf | null>(null);
   const run = useRef(0);
+  const open = useRef<PDFDocumentProxy | null>(null);
+  const files = useRef<HTMLInputElement>(null);
   const abort = useRef<AbortController | null>(null);
   const camera = useRef<HTMLInputElement>(null);
   const gallery = useRef<HTMLInputElement>(null);
@@ -97,14 +116,81 @@ export function PhotoDialog({ lang, ai, hand: startHand, onClose, onText }: { la
     () => () => {
       run.current++;
       abort.current?.abort();
+      void open.current?.loadingTask.destroy();
+      open.current = null;
     },
     [],
   );
+  const given = useRef(start);
+  useEffect(() => {
+    // Once, also when the effect runs twice in development.
+    const f = given.current;
+    given.current = undefined;
+    if (f) queueMicrotask(() => void choosePdf(f));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  async function choosePdf(file: File) {
+    setError(null);
+    if (file.size > FILE_MAX) return setError(T.pdfBig);
+    try {
+      const doc = await openPdf(file);
+      await open.current?.loadingTask.destroy();
+      open.current = doc;
+      setPages([]);
+      setPdf({ doc, name: file.name.replace(/\.pdf$/i, ""), from: 1, to: Math.min(5, doc.numPages) });
+    } catch {
+      setError(T.pdfBad);
+    }
+  }
+  /** Pages with their own text need no reading; scanned ones join the photos. */
+  async function takePdf() {
+    if (!pdf) return;
+    const me = ++run.current;
+    const to = Math.min(Math.max(pdf.from, pdf.to), pdf.from + PDF_PAGES - 1);
+    const got: { p: number; text: string | null }[] = [];
+    setError(null);
+    try {
+      let size = 0;
+      for (let p = pdf.from; p <= to && size < max; p++) {
+        setStep({ name: "pdf", p: p - pdf.from + 1, t: to - pdf.from + 1 });
+        const text = await ownText(pdf.doc, p);
+        if (run.current !== me) return;
+        got.push({ p, text });
+        size += text?.length ?? 0;
+      }
+      if (got.every((x) => x.text !== null)) {
+        setText(got.map((x) => x.text).join("\n\n").slice(0, max));
+        setUnclear([]);
+        return setStep({ name: "check", weak: false, byAi: false });
+      }
+      const list = got.slice(0, PAGES);
+      const made: Page[] = [];
+      for (const [i, x] of list.entries()) {
+        setStep({ name: "pdf", p: i + 1, t: list.length });
+        const canvas = await pagePicture(pdf.doc, x.p, x.text === null ? 2000 : 500);
+        if (run.current !== me) return;
+        made.push({ ...asPage(canvas), ...(x.text === null ? {} : { known: x.text, soft: false }) });
+      }
+      if (got.length > PAGES) setError(T.max.replace("{n}", n(PAGES)));
+      setPages(made);
+      setAt(Math.max(0, made.findIndex((x) => x.known === undefined)));
+      if (!hand) return void read(false, made);
+      setStep({ name: "pages" });
+    } catch (e) {
+      console.warn("[pdf]", e);
+      if (run.current !== me) return;
+      setError(T.pdfBad);
+      setStep({ name: "pages" });
+    }
+  }
 
   async function take(list: FileList | null) {
     const files = [...(list ?? [])];
     setError(null);
     if (!files.length) return;
+    const doc = files.find((f) => f.type === "application/pdf" || /\.pdf$/i.test(f.name));
+    if (doc) return choosePdf(doc);
     const room = PAGES - pages.length;
     if (files.length > room) setError(T.max.replace("{n}", n(PAGES)));
     const got: Page[] = [];
@@ -126,7 +212,7 @@ export function PhotoDialog({ lang, ai, hand: startHand, onClose, onText }: { la
     setStep({ name: "pages" });
   };
 
-  async function read(byAi: boolean) {
+  async function read(byAi: boolean, pages: Page[]) {
     const me = ++run.current;
     const live = () => run.current === me;
     setError(null);
@@ -134,6 +220,11 @@ export function PhotoDialog({ lang, ai, hand: startHand, onClose, onText }: { la
     const doubt: string[] = [];
     let sure = 100;
     for (let i = 0; i < pages.length; i++) {
+      const known = pages[i].known;
+      if (known !== undefined) {
+        texts.push(known);
+        continue;
+      }
       setStep({ name: "reading", ai: byAi, p: i + 1, loading: false });
       const part = cut(pages[i]);
       if (byAi) {
@@ -170,14 +261,14 @@ export function PhotoDialog({ lang, ai, hand: startHand, onClose, onText }: { la
         }
       }
     }
-    setText(texts.filter(Boolean).join("\n\n"));
+    setText(texts.filter(Boolean).join("\n\n").slice(0, max));
     setUnclear([...new Set(doubt)].slice(0, 16));
     setStep({ name: "check", weak: !byAi && sure < SURE, byAi });
   }
 
   const page = pages[Math.min(at, pages.length - 1)];
   const change = (p: Partial<Page>) => setPages((all) => all.map((x) => (x.id === page?.id ? { ...x, ...p } : x)));
-  const total = (credits?.cost ?? 0) * pages.length;
+  const total = (credits?.cost ?? 0) * pages.filter((p) => p.known === undefined).length;
   const short = !!credits?.signedIn && (credits.left ?? 0) < total;
   const soft = "inline-flex h-10 items-center gap-1.5 rounded-full bg-muted px-4 text-sm font-semibold hover:bg-border/70";
   const main = "inline-flex h-12 flex-1 items-center justify-center gap-2 rounded-full bg-foreground px-6 text-sm font-semibold text-background disabled:opacity-50";
@@ -203,11 +294,17 @@ export function PhotoDialog({ lang, ai, hand: startHand, onClose, onText }: { la
   let footer = null;
   if (step.name === "pages" && page)
     footer = (
-      <button type="button" className={cn(main, "w-full")} disabled={hand && (!credits?.signedIn || short)} onClick={() => void read(hand)} data-photo-read>
+      <button type="button" className={cn(main, "w-full")} disabled={hand && (!credits?.signedIn || short)} onClick={() => void read(hand, pages)} data-photo-read>
         {hand ? <Sparkles className="size-4" /> : <Check className="size-4" />} {hand ? T.ai : T.read}
       </button>
     );
-  else if (step.name === "reading")
+  else if (step.name === "pages" && pdf)
+    footer = (
+      <button type="button" className={cn(main, "w-full")} onClick={() => void takePdf()} data-pdf-take>
+        <Check className="size-4" /> {T.read}
+      </button>
+    );
+  else if (step.name === "reading" || step.name === "pdf")
     footer = (
       <button type="button" className={cn(soft, "h-12 w-full justify-center")} onClick={stop}>
         {T.stop}
@@ -219,7 +316,7 @@ export function PhotoDialog({ lang, ai, hand: startHand, onClose, onText }: { la
         <button type="button" className={cn(soft, "h-12")} onClick={() => setStep({ name: "pages" })}>
           {T.again}
         </button>
-        <button type="button" className={main} disabled={!text.trim()} onClick={() => onText(text.trim())} data-photo-use>
+        <button type="button" className={main} disabled={!text.trim()} onClick={() => onText(text.trim(), pdf?.name)} data-photo-use>
           {T.use}
         </button>
       </div>
@@ -236,18 +333,64 @@ export function PhotoDialog({ lang, ai, hand: startHand, onClose, onText }: { la
         </p>
       )}
 
-      {step.name === "pages" && !page && (
+      <input
+        ref={files}
+        type="file"
+        accept="application/pdf,.pdf"
+        className="sr-only"
+        tabIndex={-1}
+        aria-hidden
+        data-photo-pdf
+        onChange={(e) => {
+          const f = e.target.files?.[0];
+          if (f) void choosePdf(f);
+          e.target.value = "";
+        }}
+      />
+
+      {step.name === "pages" && !page && pdf && (
+        <div className="mx-auto flex max-w-md flex-col gap-5 pt-4 sm:pt-10">
+          <p className="flex items-center gap-3 rounded-2xl bg-muted px-4 py-3 text-sm font-semibold">
+            <FileText className="size-5 shrink-0" /> <span className="min-w-0 break-words">{pdf.name}</span>
+          </p>
+          <fieldset className="flex flex-col gap-2 text-sm">
+            <legend className="mb-1.5">{T.pdfPages.replace("{n}", n(pdf.doc.numPages))}</legend>
+            <div className="flex items-center gap-3">
+              {(["from", "to"] as const).map((k) => (
+                <input
+                  key={k}
+                  type="number"
+                  inputMode="numeric"
+                  min={1}
+                  max={pdf.doc.numPages}
+                  value={pdf[k]}
+                  aria-label={k === "from" ? T.pdfFrom : T.pdfTo}
+                  onChange={(e) => setPdf({ ...pdf, [k]: Math.max(1, Math.min(pdf.doc.numPages, Math.round(Number(e.target.value)) || 1)) })}
+                  className="h-12 w-full rounded-2xl border border-border bg-card px-4 text-center text-base outline-none focus:border-foreground"
+                />
+              ))}
+            </div>
+          </fieldset>
+          <p className="text-xs leading-relaxed text-muted-foreground">{T.pdfNote}</p>
+          <button type="button" className={cn(soft, "self-start")} onClick={() => setPdf(null)}>
+            {T.other}
+          </button>
+        </div>
+      )}
+
+      {step.name === "pages" && !page && !pdf && (
         <div className="mx-auto flex max-w-md flex-col gap-5 pt-4 text-center sm:pt-10">
           <span className="mx-auto grid size-16 place-items-center rounded-3xl bg-muted">
             <Camera className="size-7" />
           </span>
           <p className="text-[0.95rem] leading-relaxed">{T.intro}</p>
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-3 gap-2 sm:gap-3">
             {[
               { ref: camera, Icon: Camera, label: T.camera, dark: true },
               { ref: gallery, Icon: Images, label: T.gallery, dark: false },
+              { ref: files, Icon: FileText, label: T.pdf, dark: false },
             ].map(({ ref, Icon, label, dark }) => (
-              <button key={label} type="button" onClick={() => ref.current?.click()} className={cn("flex h-24 flex-col items-center justify-center gap-2 rounded-3xl text-sm font-semibold", dark ? "bg-foreground text-background" : "bg-muted hover:bg-border/70")}>
+              <button key={label} type="button" onClick={() => ref.current?.click()} className={cn("flex h-24 flex-col items-center justify-center gap-2 rounded-3xl px-1 text-sm font-semibold", dark ? "bg-foreground text-background" : "bg-muted hover:bg-border/70")}>
                 <Icon className="size-6" /> {label}
               </button>
             ))}
@@ -307,11 +450,11 @@ export function PhotoDialog({ lang, ai, hand: startHand, onClose, onText }: { la
         </div>
       )}
 
-      {step.name === "reading" && (
+      {(step.name === "reading" || step.name === "pdf") && (
         <div className="grid min-h-64 place-items-center text-center" role="status">
           <div className="flex flex-col items-center gap-4">
             <LoaderCircle className="size-8 animate-spin text-muted-foreground" />
-            <p className="max-w-xs text-sm font-semibold">{step.loading ? T.loading : (step.ai ? T.readingAi : T.reading).replace("{p}", n(step.p)).replace("{t}", n(pages.length))}</p>
+            <p className="max-w-xs text-sm font-semibold">{step.name === "pdf" ? T.reading.replace("{p}", n(step.p)).replace("{t}", n(step.t)) : step.loading ? T.loading : (step.ai ? T.readingAi : T.reading).replace("{p}", n(step.p)).replace("{t}", n(pages.length))}</p>
           </div>
         </div>
       )}
@@ -338,7 +481,7 @@ export function PhotoDialog({ lang, ai, hand: startHand, onClose, onText }: { la
               <p className="text-sm">{T.weak}</p>
               {aiBox}
               {credits?.signedIn && !short && (
-                <button type="button" className={cn(soft, "self-start")} onClick={() => void read(true)}>
+                <button type="button" className={cn(soft, "self-start")} onClick={() => void read(true, pages)}>
                   <Sparkles className="size-4" /> {T.ai}
                 </button>
               )}

@@ -38,22 +38,3 @@ export async function pagePicture(doc: PDFDocumentProxy, n: number, side = 2200)
   await page.render({ canvas, viewport }).promise;
   return canvas;
 }
-
-/** The same for a file nobody keeps open. */
-export async function pdfText(file: File, from: number, to: number, onPage?: (p: number, t: number) => void, max = Infinity): Promise<PdfPage[]> {
-  const doc = await openPdf(file);
-  try {
-    return await textOf(doc, from, to, onPage, max);
-  } finally {
-    await doc.loadingTask.destroy();
-  }
-}
-
-export async function pdfPageCount(file: File): Promise<number> {
-  const doc = await openPdf(file);
-  try {
-    return doc.numPages;
-  } finally {
-    await doc.loadingTask.destroy();
-  }
-}

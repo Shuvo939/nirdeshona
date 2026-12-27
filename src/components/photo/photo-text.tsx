@@ -11,11 +11,11 @@ import { cn } from "@/lib/utils";
 const PhotoDialog = dynamic(() => import("./photo-dialog").then((m) => m.PhotoDialog), { ssr: false });
 
 /**
- * "Text from a photo", beside any box people type in: photograph the page, check what was read, and
- * it is put in the box. Print is read on their own device for free; handwriting by AI, for credits,
+ * "Text from a photo or PDF", beside any box people type in: photograph the page or choose a PDF, check what was read, and
+ * it is put in the box. Print is read, and a PDF opened, on their own device for free; handwriting by AI, for credits,
  * if they ask. `ai={false}` where AI must stay out (an exam answer).
  */
-export function PhotoText({ lang, onText, ai = true, hand = false, compact = false, className }: { lang: Locale; onText: (text: string) => void; ai?: boolean; /** Starts on "Handwriting". */ hand?: boolean; /** Only the icon. */ compact?: boolean; className?: string }) {
+export function PhotoText({ lang, onText, ai = true, hand = false, compact = false, max, className }: { lang: Locale; onText: (text: string) => void; ai?: boolean; /** Starts on "Handwriting". */ hand?: boolean; /** Only the icon. */ compact?: boolean; /** Room in the box: a long PDF is read no further. */ max?: number; className?: string }) {
   const [open, setOpen] = useState(false);
   const T = photoText(lang);
   return (
@@ -31,7 +31,7 @@ export function PhotoText({ lang, onText, ai = true, hand = false, compact = fal
         <Camera className={compact ? "size-[18px]" : "size-4"} />
         {!compact && T.button}
       </button>
-      {open && <PhotoDialog lang={lang} ai={ai} hand={hand && ai} onClose={() => setOpen(false)} onText={(t) => (setOpen(false), onText(t))} />}
+      {open && <PhotoDialog lang={lang} ai={ai} hand={hand && ai} onClose={() => setOpen(false)} max={max} onText={(t) => (setOpen(false), onText(t))} />}
     </>
   );
 }
