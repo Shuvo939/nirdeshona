@@ -21,6 +21,7 @@ import { cn } from "@/lib/utils";
 
 import { DishaFace } from "./disha-face";
 import type { DishaAsk } from "./open-sathi";
+import { useChat } from "@/components/messages/chat-dock";
 import { useStarters } from "./use-starters";
 
 type A = Dict["help"]["agent"];
@@ -54,7 +55,6 @@ export function DishaChat({
   variant = "popup",
   onMinimize,
   onClose,
-  backHref,
   className,
 }: {
   locale: "bn" | "en";
@@ -62,12 +62,10 @@ export function DishaChat({
   /** Something to ask, from a button on the page; `n` changes for each new one. */
   ask?: (DishaAsk & { n: number }) | null;
   onAsked?: () => void;
-  /** "pane": the right side of the messages page; "page": its own card on a page. */
-  variant?: "popup" | "pane" | "page";
+  /** "pane": the right side of the messages page (computers). */
+  variant?: "popup" | "pane";
   onMinimize?: () => void;
   onClose?: () => void;
-  /** Phones, on the messages page: back to the list. */
-  backHref?: string;
   className?: string;
 }) {
   const { user, status } = useAccount();
@@ -77,6 +75,15 @@ export function DishaChat({
   const [msgs, setMsgs] = useState<Msg[]>([]);
   const [chatId, setChatId] = useState<string | null>(null);
   const [list, setList] = useState<StoredChat<Msg>[] | null>(null);
+  // The list of old conversations is a step inside the chat: a phone's "back" closes it first.
+  const chat = useChat();
+  const leaveList = useRef<(() => void) | null>(null);
+  const openList = (all: StoredChat<Msg>[]) => {
+    const close = () => ((leaveList.current = null), setList(null));
+    leaveList.current = (variant === "popup" ? chat?.step(close) : null) ?? close;
+    setList(all);
+  };
+  const closeList = () => leaveList.current?.();
   const [text, setText] = useState("");
   const [mode, setMode] = useState<TutorMode>("explain");
   const [modeMenu, setModeMenu] = useState(false);
@@ -119,7 +126,7 @@ export function DishaChat({
     chatNow.current = id;
     setChatId(id);
     setMsgs(all);
-    setList(null);
+    closeList();
     setNote(null);
   };
 
@@ -157,7 +164,7 @@ export function DishaChat({
     void _n;
     queueMicrotask(() => {
       onAsked?.();
-      setList(null);
+      closeList();
       if (a.question && !a.draft) return void send(a.question);
       if (a.mode) setMode(a.mode);
       setCtx(a.code || a.lesson ? a : null);
@@ -256,21 +263,16 @@ export function DishaChat({
   const chip = "rounded-full border border-border bg-background px-3.5 py-1.5 text-left text-sm font-medium transition hover:bg-muted";
 
   return (
-    <div className={cn("@container flex min-h-0 flex-col bg-card", variant !== "page" && "w-full", variant === "popup" ? "h-full" : variant === "pane" ? "fixed inset-0 z-50 h-dvh md:static md:z-auto md:h-full md:overflow-hidden md:rounded-3xl md:shadow-soft" : "h-[calc(100dvh-11rem)] min-h-[28rem] overflow-hidden rounded-3xl shadow-soft", className)}>
+    <div className={cn("@container flex min-h-0 flex-col bg-card", "h-full w-full", variant === "pane" && "overflow-hidden rounded-3xl shadow-soft", className)}>
       {/* Who you're talking to */}
       <div className={cn("flex items-center border-b border-border", variant === "popup" ? "gap-1.5 px-1.5 py-1.5 pl-3" : "gap-2.5 px-3 py-2.5 sm:px-4")}>
-        {backHref && (
-          <Link href={backHref} aria-label={L.back} className={cn(iconBtn, "-ml-1.5 text-foreground md:hidden")}>
-            <ArrowLeft className="size-5" />
-          </Link>
-        )}
         <DishaFace className={variant === "popup" ? "size-9 max-sm:size-10" : "size-10"} />
         <div className="min-w-0 flex-1">
           <p className="truncate font-bold leading-tight">{L.name}</p>
           <p className="truncate text-xs text-muted-foreground">{L.role}</p>
         </div>
         {user && (
-          <button type="button" onClick={() => setList((l) => (l ? null : readChats(user.id)))} aria-pressed={!!list} title={L.history} aria-label={L.history} className={cn(iconBtn, list && "bg-muted text-foreground")}>
+          <button type="button" onClick={() => (list ? closeList() : openList(readChats(user.id)))} aria-pressed={!!list} title={L.history} aria-label={L.history} className={cn(iconBtn, list && "bg-muted text-foreground")}>
             <History className="size-4" />
           </button>
         )}
@@ -294,7 +296,7 @@ export function DishaChat({
       {list ? (
         <div className="nd-scroll-thin min-h-0 flex-1 overflow-y-auto px-4 pb-4 pt-3">
           <p className="flex items-center gap-1 text-sm font-bold">
-            <button type="button" onClick={() => setList(null)} aria-label={L.back} className="-ml-2 grid size-9 place-items-center rounded-full hover:bg-muted">
+            <button type="button" onClick={closeList} aria-label={L.back} className="-ml-2 grid size-9 place-items-center rounded-full hover:bg-muted">
               <ArrowLeft className="size-4.5" />
             </button>
             {L.history}

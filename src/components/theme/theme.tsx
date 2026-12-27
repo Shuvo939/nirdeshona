@@ -3,6 +3,7 @@
 import { Check, Monitor, Moon, Sun } from "@/components/icons";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 
+import { HEADER_BTN, HEADER_ICON } from "@/components/layout/header-btn";
 import { cn } from "@/lib/utils";
 
 import { THEME_KEY as KEY } from "./init-script";
@@ -101,7 +102,7 @@ export function ThemeMenu({
         aria-label={labels.theme}
         aria-expanded={open}
         aria-haspopup="menu"
-        className={buttonClassName ?? "grid size-9 place-items-center rounded-xl text-foreground/75 transition hover:bg-muted hover:text-primary sm:size-10"}
+        className={cn(buttonClassName ?? HEADER_BTN, open && !up && "bg-foreground/[0.14] text-foreground")}
       >
         {up ? (
           (() => {
@@ -110,8 +111,8 @@ export function ThemeMenu({
           })()
         ) : (
           <>
-            <Sun className="size-[1.1rem] dark:hidden" />
-            <Moon className="hidden size-[1.1rem] dark:block" />
+            <Sun className={cn(HEADER_ICON, "dark:hidden")} />
+            <Moon className={cn(HEADER_ICON, "hidden dark:block")} />
           </>
         )}
       </button>

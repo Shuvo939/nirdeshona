@@ -100,6 +100,16 @@ self.addEventListener("push", (event) => {
   );
 });
 
+/** Ask the open page to show it itself; true when it did (components/messages/chat-dock.tsx). */
+function opened(client, url) {
+  return new Promise((done) => {
+    const ch = new MessageChannel();
+    ch.port1.onmessage = () => done(true);
+    setTimeout(() => done(false), 600);
+    client.postMessage({ type: "nd:open", url }, [ch.port2]);
+  });
+}
+
 self.addEventListener("notificationclick", (event) => {
   event.notification.close();
   const url = (event.notification.data && event.notification.data.url) || "/";
@@ -109,6 +119,8 @@ self.addEventListener("notificationclick", (event) => {
       for (const w of wins) {
         if (new URL(w.url).origin === self.location.origin) {
           await w.focus();
+          // On phones a chat opens over the page on screen; the page says so, or the address opens as usual.
+          if (/\/messages(\/|$)/.test(url) && (await opened(w, url))) return;
           if ("navigate" in w) await w.navigate(url).catch(() => {});
           return;
         }
