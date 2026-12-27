@@ -1,6 +1,7 @@
 import "server-only";
 
 import { runForUser } from "@/lib/ai/run";
+import { ICT_TUTOR_CONTRACT } from "@/lib/tutor/contract";
 
 import { byKey } from "./content";
 import { bumpActivity } from "./progress";
@@ -12,17 +13,19 @@ import { lessonText, parseAnswer, systemPrompt, userPrompt, type Turn, type Tuto
  * live exam. Nothing of the conversation or a photo is stored (the browser keeps the chats);
  * personal details are removed first.
  */
-export type IctTutorResult = { ok: true; answer: string; remaining: number | null } | { ok: false; error: "exam" | "quota" | "busy" | "photo" | "unavailable" };
+export type IctTutorResult = { ok: true; answer: string; remaining: number | null } | { ok: false; error: "exam" | "quota" | "busy" | "photo" | "unavailable" | "rejected" };
 
 export async function askIctTutor(input: { userId: string; mode: TutorMode; question: string; lesson?: string; code?: string; lang?: string; output?: string; history?: Turn[]; photo?: ArrayBuffer }): Promise<IctTutorResult> {
   const r = await runForUser({
     userId: input.userId,
     feature: "ai.tutor",
+    contract: ICT_TUTOR_CONTRACT,
+    context: () => ({ question: input.question, code: input.code?.trim() ? input.lang : undefined }),
     photo: input.photo,
     request: () => {
       const found = input.lesson ? byKey(input.lesson) : null;
       const lesson = found ? { title: found.lesson.title, text: lessonText(found.lesson.blocks) } : null;
-      return { system: systemPrompt(input.mode, lesson, !!input.photo), user: userPrompt({ ...input, photo: !!input.photo }), maxOutputTokens: 1600, temperature: 0.3, feature: "tutor" };
+      return { system: systemPrompt(input.mode, lesson, !!input.photo), user: userPrompt({ ...input, photo: !!input.photo }) };
     },
     parse: (text) => parseAnswer(text) || null,
   });

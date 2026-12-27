@@ -1,5 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
+import type { Contract } from "./contract";
+
 vi.mock("server-only", () => ({}));
 vi.mock("@opennextjs/cloudflare", () => ({ getCloudflareContext: () => { throw new Error("no"); } }));
 
@@ -18,8 +20,10 @@ describe.runIf(process.env.ITEST)("runForUser (local Postgres, AI mocked)", () =
     const id = `itest-run-${Date.now()}`;
     await db.insert(s.users).values({ id, name: "Run test", email: `${id}@example.invalid`, emailVerified: true });
     const [exam] = await db.insert(s.exams).values({ slug: id, title: "Run test" }).returning({ id: s.exams.id });
-    const request = vi.fn(() => ({ system: "s", user: "u", feature: "pdf" }));
-    const job = { userId: id, feature: "ai.pdf" as const, request, parse: (t: string) => (t === "good" ? t : null) };
+    const request = vi.fn(() => ({ system: "s", user: "u" }));
+    const { PDF_CONTRACT } = await import("@/lib/pdfchat/contract");
+    const contract = { ...PDF_CONTRACT, check: () => [], tidy: undefined } as unknown as Contract<string, null>;
+    const job = { contract, context: () => null, userId: id, feature: "ai.pdf" as const, request, parse: (t: string) => (t === "good" ? t : null) };
     const used = async () => (await entitlement(id, "ai.pdf")).used;
     try {
       expect(await runForUser(job)).toEqual({ ok: true, value: "good", remaining: 4, source: "platform", model: "m" });

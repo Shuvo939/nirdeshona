@@ -318,9 +318,19 @@ only `platform` rows count towards the daily budgets.
 
 A learner's AI tool (PDF assistant, tutors, notes summary, writing, quiz maker, coach) runs through `runForUser()`
 in `lib/ai/run.ts`: closed while an exam is running, one use taken from the plan *before* the call (`reserveUse`, atomic)
-and given back (`releaseUse`) when no usable answer came. The tool passes only its prompt, parser and save step.
+and given back (`releaseUse`) when no usable answer came. The tool passes its prompt, parser, save step and contract.
 Who pays is one pure function, `lib/ai/payer.ts`. Platform work (exam grading, Disha, translation, question making,
 autopilot) calls `lib/ai` directly and never a person's own AI.
+
+Each tool's **contract** (`lib/<tool>/contract.ts`, types in `lib/ai/contract.ts`) is what stays the same whichever model
+answers: a versioned prompt (`id`, e.g. `pdf.v1`; a changed prompt fails `contracts.test.ts` until its number goes up), JSON schema,
+temperature, length, and checks in code: language, cut-off text and personal details for all; pages sent (PDF), sources, links and
+code language (tutors), numbers and English names not in the notes (summary), repeats and two equal options (quiz), topics and
+percentages not in the results (coach), a mark outside the range (writing). The checks run only while the setting `ai.checks` is 1
+(Admin → Settings → AI answers, **default 0**: then no schema is sent and nothing is checked). A failed reply is sent back once with
+the reasons; failing again is `rejected`: not shown, not saved, not counted. A `minor` problem (length, missing cards) earns the
+retry but never loses a right answer. Failed checks are logged by name (`[ai check]`), never the answer. `lib/ai/body.ts` decides
+what a model may be sent (schema, temperature, length field); a 400 on a schema is retried once without it.
 
 ## Counters on Durable Objects (`src/lib/counters`)
 

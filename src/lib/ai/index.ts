@@ -2,6 +2,8 @@ import "server-only";
 
 import { bindings, env } from "@/lib/env";
 
+import { capsFor, chatBody, geminiConfig } from "./body";
+import type { JsonSchema } from "./contract";
 import { rateLimitCooldown } from "./limits";
 import type { Payer } from "./payer";
 
@@ -19,6 +21,8 @@ export type AiRequest = {
   user: string;
   maxOutputTokens?: number;
   temperature?: number;
+  /** The exact shape of the reply, for models that can hold to one; the prompt asks for it too. */
+  schema?: JsonSchema;
   /** What the call is for, in the ai_calls log (grading, translation, autopilot …). */
   feature?: string;
   /** false = don't write ai_calls rows (callers that must not wake the database). */
@@ -73,27 +77,33 @@ function classify(status: number, body: string, retryAfter?: string | null): AiE
   return new AiError(`HTTP ${status}: ${body.slice(0, 300)}`, status === 429 || status >= 500, cooldown, status);
 }
 
+/** Send with the schema; a model that refuses it (400) gets the same request without. */
+async function send(url: string, headers: Record<string, string>, req: AiRequest, body: (req: AiRequest) => unknown): Promise<string> {
+  const post = (r: AiRequest) => fetch(url, { method: "POST", headers: { "content-type": "application/json", ...headers }, body: JSON.stringify(body(r)) });
+  let res = await post(req);
+  let text = await res.text();
+  if (res.status === 400 && req.schema) {
+    console.warn("[ai] schema refused, asking without it:", text.slice(0, 200));
+    res = await post({ ...req, schema: undefined });
+    text = await res.text();
+  }
+  if (!res.ok) throw classify(res.status, text, res.headers.get("retry-after"));
+  return text;
+}
+
+const geminiUrl = (model: string) => `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`;
+
 const gemini: Provider = {
   name: "gemini",
   configured: () => !!env("GEMINI_API_KEY"),
   model: () => env("GEMINI_MODEL") ?? "gemini-flash-lite-latest",
   async call(req) {
     const model = this.model();
-    const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
-      method: "POST",
-      headers: { "content-type": "application/json", "x-goog-api-key": env("GEMINI_API_KEY")! },
-      body: JSON.stringify({
-        systemInstruction: { parts: [{ text: req.system }] },
-        contents: [{ role: "user", parts: [{ text: req.user }] }],
-        generationConfig: {
-          responseMimeType: "application/json",
-          temperature: req.temperature ?? 0,
-          maxOutputTokens: req.maxOutputTokens ?? 1024,
-        },
-      }),
-    });
-    const body = await res.text();
-    if (!res.ok) throw classify(res.status, body, res.headers.get("retry-after"));
+    const body = await send(geminiUrl(model), { "x-goog-api-key": env("GEMINI_API_KEY")! }, req, (r) => ({
+      systemInstruction: { parts: [{ text: r.system }] },
+      contents: [{ role: "user", parts: [{ text: r.user }] }],
+      generationConfig: geminiConfig(r),
+    }));
     const data = JSON.parse(body) as {
       candidates?: { content?: { parts?: { text?: string }[] } }[];
       usageMetadata?: { promptTokenCount?: number; candidatesTokenCount?: number };
@@ -112,22 +122,7 @@ function openAiCompatible(name: string, defaultBaseUrl: string, keyVar: string, 
     model: () => env(modelVar) ?? defaultModel,
     async call(req) {
       const model = this.model();
-      const res = await fetch(`${env(baseVar) ?? defaultBaseUrl}/chat/completions`, {
-        method: "POST",
-        headers: { "content-type": "application/json", authorization: `Bearer ${env(keyVar)}` },
-        body: JSON.stringify({
-          model,
-          messages: [
-            { role: "system", content: req.system },
-            { role: "user", content: req.user },
-          ],
-          response_format: { type: "json_object" },
-          temperature: req.temperature ?? 0,
-          max_tokens: req.maxOutputTokens ?? 1024,
-        }),
-      });
-      const body = await res.text();
-      if (!res.ok) throw classify(res.status, body, res.headers.get("retry-after"));
+      const body = await send(`${env(baseVar) ?? defaultBaseUrl}/chat/completions`, { authorization: `Bearer ${env(keyVar)}` }, req, (r) => chatBody(r, model, capsFor(name, model)));
       const data = JSON.parse(body) as {
         choices?: { message?: { content?: string } }[];
         usage?: { prompt_tokens?: number; completion_tokens?: number };
@@ -249,17 +244,11 @@ export async function completeJsonWithFile(req: AiRequest, file: { data: ArrayBu
   const started = Date.now();
   const attempts: AiAttempt[] = [];
   try {
-    const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
-      method: "POST",
-      headers: { "content-type": "application/json", "x-goog-api-key": env("GEMINI_API_KEY")! },
-      body: JSON.stringify({
-        systemInstruction: { parts: [{ text: req.system }] },
-        contents: [{ role: "user", parts: [{ inlineData: { mimeType: file.mime, data: toBase64(file.data) } }, { text: req.user }] }],
-        generationConfig: { responseMimeType: "application/json", temperature: req.temperature ?? 0, maxOutputTokens: req.maxOutputTokens ?? 8192 },
-      }),
-    });
-    const body = await res.text();
-    if (!res.ok) throw classify(res.status, body, res.headers.get("retry-after"));
+    const body = await send(geminiUrl(model), { "x-goog-api-key": env("GEMINI_API_KEY")! }, req, (r) => ({
+      systemInstruction: { parts: [{ text: r.system }] },
+      contents: [{ role: "user", parts: [{ inlineData: { mimeType: file.mime, data: toBase64(file.data) } }, { text: r.user }] }],
+      generationConfig: geminiConfig(r, 8192),
+    }));
     const data = JSON.parse(body) as { candidates?: { content?: { parts?: { text?: string }[] } }[]; usageMetadata?: { promptTokenCount?: number; candidatesTokenCount?: number } };
     const text = data.candidates?.[0]?.content?.parts?.map((p) => p.text ?? "").join("") ?? "";
     const latencyMs = Date.now() - started;

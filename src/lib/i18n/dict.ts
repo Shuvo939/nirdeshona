@@ -705,7 +705,7 @@ const bn = {
         errors: {
           empty: "এই কোর্সে এখনো কোনো নোট নেই।", too_short: "সারাংশ বানানোর মতো যথেষ্ট নোট নেই — আরও কিছু লিখে আবার চেষ্টা করুন।",
           quota: "এ মাসের সারাংশ শেষ। পরের মাসে আবার পাবেন, অথবা প্রো প্ল্যানে বেশি পাবেন।", exam: "আপনার একটি পরীক্ষা চলছে। শেষ হলে আবার চেষ্টা করুন।",
-          busy: "এই মুহূর্তে খুব ব্যস্ত। পরে আবার চেষ্টা করুন।", unavailable: "সারাংশ বানানো গেল না। একটু পরে আবার চেষ্টা করুন।", slow: "একটু ধীরে — এক মিনিট পরে চেষ্টা করুন।",
+          busy: "এই মুহূর্তে খুব ব্যস্ত। পরে আবার চেষ্টা করুন।", unavailable: "সারাংশ বানানো গেল না। একটু পরে আবার চেষ্টা করুন।", rejected: "উত্তর ঠিকমতো আসেনি, তাই দেখানো হলো না। এটি গোনা হয়নি। আবার চেষ্টা করুন।", slow: "একটু ধীরে — এক মিনিট পরে চেষ্টা করুন।",
         },
       },
     },
@@ -1264,7 +1264,7 @@ const bn = {
         exam: "আপনার একটি পরীক্ষা চলছে। শেষ হলে পড়ার প্রশ্ন আবার করতে পারবেন।",
         busy: "এই মুহূর্তে অনেকে জিজ্ঞেস করছেন। কিছুক্ষণ পরে আবার চেষ্টা করুন।",
         photo: "এখন ছবি পড়া যাচ্ছে না। প্রশ্নটা লিখে পাঠান।",
-        unavailable: "এখন উত্তর দিতে পারছি না। একটু পরে আবার চেষ্টা করুন।",
+        unavailable: "এখন উত্তর দিতে পারছি না। একটু পরে আবার চেষ্টা করুন।", rejected: "উত্তর ঠিকমতো আসেনি, তাই দেখানো হলো না। এটি গোনা হয়নি। আবার চেষ্টা করুন।",
         slow: "একটু ধীরে। কয়েক সেকেন্ড পর আবার লিখুন।",
         connection: "সংযোগে সমস্যা হলো। আবার পাঠাবেন?",
         pro: "এই কোর্সে AI শিক্ষকের উত্তর প্রো-তে। সাইটের যেকোনো সাহায্য ফ্রি চাইতে পারো।",
@@ -2086,7 +2086,7 @@ const bn = {
       placeholder: "PDF নিয়ে প্রশ্ন লিখুন…", ask: "জিজ্ঞেস করুন", thinking: "PDF দেখে উত্তর খুঁজছি…",
       left: "আজ আর {n}টি প্রশ্ন করতে পারবেন", unlimited: "আপনার প্ল্যানে সীমা নেই", clear: "নতুন করে শুরু", you: "আপনি", assistant: "সহকারী", seen: "দেখা পৃষ্ঠা",
       note: "PDF আপনার ডিভাইসেই থাকে; প্রশ্নের সঙ্গে শুধু মিলে যাওয়া কয়েকটি অংশ এআই-তে যায়। এআই ভুল করতে পারে — গুরুত্বপূর্ণ তথ্য মূল PDF-এ মিলিয়ে নিন।",
-      errors: { notPdf: "এটি PDF ফাইল নয়।", tooBig: "ফাইলটি ৩০ MB-এর বেশি।", broken: "PDF খোলা গেল না — ফাইলটি নষ্ট বা পাসওয়ার্ড দেওয়া হতে পারে।", scanned: "এই PDF-এ লেখা নেই, শুধু ছবি (স্ক্যান করা)। এমন PDF এখনো পড়া যায় না।", legacy: "এই PDF পুরনো বিজয়/সুতন্নি ফন্টে লেখা, তাই লেখা পড়া যায় না। ইউনিকোড ফন্টের PDF দিন।", quota: "আজকের প্রশ্ন শেষ। কাল আবার করতে পারবেন, অথবা প্রো প্ল্যানে বেশি পাবেন।", exam: "আপনার একটি পরীক্ষা চলছে। পরীক্ষা শেষ হলে আবার খুলবে।", busy: "এই মুহূর্তে খুব ব্যস্ত। কিছুক্ষণ পরে আবার চেষ্টা করুন।", unavailable: "উত্তর আনা গেল না। একটু পরে আবার চেষ্টা করুন।", slow: "একটু ধীরে — এক মিনিট পরে আবার জিজ্ঞেস করুন।" },
+      errors: { notPdf: "এটি PDF ফাইল নয়।", tooBig: "ফাইলটি ৩০ MB-এর বেশি।", broken: "PDF খোলা গেল না — ফাইলটি নষ্ট বা পাসওয়ার্ড দেওয়া হতে পারে।", scanned: "এই PDF-এ লেখা নেই, শুধু ছবি (স্ক্যান করা)। এমন PDF এখনো পড়া যায় না।", legacy: "এই PDF পুরনো বিজয়/সুতন্নি ফন্টে লেখা, তাই লেখা পড়া যায় না। ইউনিকোড ফন্টের PDF দিন।", quota: "আজকের প্রশ্ন শেষ। কাল আবার করতে পারবেন, অথবা প্রো প্ল্যানে বেশি পাবেন।", exam: "আপনার একটি পরীক্ষা চলছে। পরীক্ষা শেষ হলে আবার খুলবে।", busy: "এই মুহূর্তে খুব ব্যস্ত। কিছুক্ষণ পরে আবার চেষ্টা করুন।", unavailable: "উত্তর আনা গেল না। একটু পরে আবার চেষ্টা করুন।", rejected: "উত্তর ঠিকমতো আসেনি, তাই দেখানো হলো না। এটি গোনা হয়নি। আবার চেষ্টা করুন।", slow: "একটু ধীরে — এক মিনিট পরে আবার জিজ্ঞেস করুন।" },
     },
     quizMaker: {
       title: "নোট থেকে কুইজ",
@@ -2099,7 +2099,7 @@ const bn = {
       check: "উত্তর মিলিয়ে দেখুন", score: "{s}/{t} সঠিক", answerAll: "সব প্রশ্নের উত্তর দিন", again: "আবার চেষ্টা", why: "ব্যাখ্যা",
       left: "এ মাসে আর {n}টি কুইজ বানাতে পারবেন", unlimited: "আপনার প্ল্যানে সীমা নেই",
       note: "প্রশ্ন শুধু আপনার দেওয়া লেখা থেকে বানানো হয়; এআই ভুলও করতে পারে। লেখা কোথাও সংরক্ষণ হয় না।",
-      errors: { too_short: "লেখাটা আরেকটু বড় দিন (কমপক্ষে ৪০ শব্দ)।", exam: "আপনার একটি পরীক্ষা চলছে — শেষ হলে কুইজ বানাতে পারবেন।", quota: "এ মাসের কুইজ শেষ। পরের মাসে আবার পাবেন, অথবা প্রো প্ল্যানে বেশি পাবেন।", busy: "এই মুহূর্তে খুব ব্যস্ত। পরে আবার চেষ্টা করুন।", empty: "এই লেখা থেকে ভালো প্রশ্ন বানানো গেল না — পড়ার বিষয় আছে এমন লেখা দিন। এটি গোনা হয়নি।", unavailable: "কুইজ বানানো গেল না। একটু পরে আবার চেষ্টা করুন।", slow: "একটু ধীরে — এক মিনিট পরে চেষ্টা করুন।" },
+      errors: { too_short: "লেখাটা আরেকটু বড় দিন (কমপক্ষে ৪০ শব্দ)।", exam: "আপনার একটি পরীক্ষা চলছে — শেষ হলে কুইজ বানাতে পারবেন।", quota: "এ মাসের কুইজ শেষ। পরের মাসে আবার পাবেন, অথবা প্রো প্ল্যানে বেশি পাবেন।", busy: "এই মুহূর্তে খুব ব্যস্ত। পরে আবার চেষ্টা করুন।", empty: "এই লেখা থেকে ভালো প্রশ্ন বানানো গেল না — পড়ার বিষয় আছে এমন লেখা দিন। এটি গোনা হয়নি।", unavailable: "কুইজ বানানো গেল না। একটু পরে আবার চেষ্টা করুন।", rejected: "উত্তর ঠিকমতো আসেনি, তাই দেখানো হলো না। এটি গোনা হয়নি। আবার চেষ্টা করুন।", slow: "একটু ধীরে — এক মিনিট পরে চেষ্টা করুন।" },
     },
     coach: {
       title: "পারফরম্যান্স কোচ",
@@ -2135,7 +2135,7 @@ const bn = {
         recent: "সাম্প্রতিক পরীক্ষা",
         ownQuiz: "নিজের কুইজ",
       },
-      errors: { few: "পরামর্শের জন্য আরও কিছু প্রশ্নের উত্তর দরকার (কমপক্ষে ১২টি)।", exam: "আপনার একটি পরীক্ষা চলছে। শেষ হলে আবার চেষ্টা করুন।", quota: "এ মাসের পরামর্শ শেষ। পরের মাসে আবার পাবেন, অথবা প্রো প্ল্যানে বেশি পাবেন।", busy: "এই মুহূর্তে খুব ব্যস্ত। পরে আবার চেষ্টা করুন।", unavailable: "পরামর্শ আনা গেল না। একটু পরে আবার চেষ্টা করুন।", slow: "একটু ধীরে — এক মিনিট পরে চেষ্টা করুন।" },
+      errors: { few: "পরামর্শের জন্য আরও কিছু প্রশ্নের উত্তর দরকার (কমপক্ষে ১২টি)।", exam: "আপনার একটি পরীক্ষা চলছে। শেষ হলে আবার চেষ্টা করুন।", quota: "এ মাসের পরামর্শ শেষ। পরের মাসে আবার পাবেন, অথবা প্রো প্ল্যানে বেশি পাবেন।", busy: "এই মুহূর্তে খুব ব্যস্ত। পরে আবার চেষ্টা করুন।", unavailable: "পরামর্শ আনা গেল না। একটু পরে আবার চেষ্টা করুন।", rejected: "উত্তর ঠিকমতো আসেনি, তাই দেখানো হলো না। এটি গোনা হয়নি। আবার চেষ্টা করুন।", slow: "একটু ধীরে — এক মিনিট পরে চেষ্টা করুন।" },
     },
     writing: {
       title: "লিখিত উত্তর যাচাই",
@@ -2155,7 +2155,7 @@ const bn = {
       errors: {
         too_short: "উত্তর খুব ছোট — আরও কিছু লিখে আবার চেষ্টা করুন।", quota: "এ মাসের যাচাই শেষ। পরের মাসে আবার পাবেন, অথবা প্রো প্ল্যানে বেশি পাবেন।",
         exam: "আপনার একটি পরীক্ষা চলছে। শেষ হলে আবার চেষ্টা করুন।", busy: "এই মুহূর্তে খুব ব্যস্ত। পরে আবার চেষ্টা করুন।",
-        unavailable: "যাচাই করা গেল না। একটু পরে আবার চেষ্টা করুন।", slow: "একটু ধীরে — এক মিনিট পরে চেষ্টা করুন।", invalid: "প্রশ্ন আর উত্তর দুটোই লিখুন।",
+        unavailable: "যাচাই করা গেল না। একটু পরে আবার চেষ্টা করুন।", rejected: "উত্তর ঠিকমতো আসেনি, তাই দেখানো হলো না। এটি গোনা হয়নি। আবার চেষ্টা করুন।", slow: "একটু ধীরে — এক মিনিট পরে চেষ্টা করুন।", invalid: "প্রশ্ন আর উত্তর দুটোই লিখুন।",
       },
     },
     tutor: {
@@ -4155,7 +4155,7 @@ const en: Dict = {
         errors: {
           empty: "You have no notes in this course yet.", too_short: "There isn't enough in your notes to summarise yet — write a bit more and try again.",
           quota: "You've used this month's summaries. You'll get more next month, or more with Pro.", exam: "You have an exam running. Try again when it ends.",
-          busy: "Very busy right now. Please try again later.", unavailable: "Couldn't make a summary. Please try again in a moment.", slow: "Slow down a little — try again in a minute.",
+          busy: "Very busy right now. Please try again later.", unavailable: "Couldn't make a summary. Please try again in a moment.", rejected: "The answer didn't come out right, so it isn't shown. It wasn't counted. Please try again.", slow: "Slow down a little — try again in a minute.",
         },
       },
     },
@@ -4714,7 +4714,7 @@ const en: Dict = {
         exam: "You have an exam running. Ask study questions again when it ends.",
         busy: "Many people are asking right now. Please try again shortly.",
         photo: "Photos can't be read right now. Type your question instead.",
-        unavailable: "I can't answer right now. Please try again in a moment.",
+        unavailable: "I can't answer right now. Please try again in a moment.", rejected: "The answer didn't come out right, so it isn't shown. It wasn't counted. Please try again.",
         slow: "A little slower. Try again in a few seconds.",
         connection: "Connection problem. Send it again?",
         pro: "The AI teacher in this course comes with Pro. Help with the site is free.",
@@ -5536,7 +5536,7 @@ const en: Dict = {
       placeholder: "Ask about the PDF…", ask: "Ask", thinking: "Looking through the PDF…",
       left: "Questions left today: {n}", unlimited: "No limit on your plan", clear: "Start over", you: "You", assistant: "Assistant", seen: "Pages used",
       note: "The PDF stays on your device; only the few parts that match your question go to the AI. AI can be wrong — check important facts in the PDF.",
-      errors: { notPdf: "This isn't a PDF file.", tooBig: "The file is over 30 MB.", broken: "Couldn't open the PDF — it may be damaged or password-protected.", scanned: "This PDF has no text, only images (scanned). Such PDFs can't be read yet.", legacy: "This PDF is typed in an old Bijoy/Sutonny font, so its text can't be read. Please use a Unicode PDF.", quota: "You've used today's questions. You'll get more tomorrow, or more with Pro.", exam: "You have an exam running. This opens again when it ends.", busy: "Very busy right now. Please try again in a while.", unavailable: "Couldn't get an answer. Please try again in a moment.", slow: "Slow down a little — ask again in a minute." },
+      errors: { notPdf: "This isn't a PDF file.", tooBig: "The file is over 30 MB.", broken: "Couldn't open the PDF — it may be damaged or password-protected.", scanned: "This PDF has no text, only images (scanned). Such PDFs can't be read yet.", legacy: "This PDF is typed in an old Bijoy/Sutonny font, so its text can't be read. Please use a Unicode PDF.", quota: "You've used today's questions. You'll get more tomorrow, or more with Pro.", exam: "You have an exam running. This opens again when it ends.", busy: "Very busy right now. Please try again in a while.", unavailable: "Couldn't get an answer. Please try again in a moment.", rejected: "The answer didn't come out right, so it isn't shown. It wasn't counted. Please try again.", slow: "Slow down a little — ask again in a minute." },
     },
     quizMaker: {
       title: "Quiz from your notes",
@@ -5549,7 +5549,7 @@ const en: Dict = {
       check: "Check answers", score: "{s}/{t} correct", answerAll: "Answer every question", again: "Try again", why: "Explanation",
       left: "Quizzes left this month: {n}", unlimited: "No limit on your plan",
       note: "Questions come only from the text you give; AI can make mistakes. Your text isn't saved.",
-      errors: { too_short: "Please give a longer text (at least 40 words).", exam: "You have an exam running — you can make a quiz when it ends.", quota: "You've used this month's quizzes. You'll get more next month, or more with Pro.", busy: "Very busy right now. Please try again later.", empty: "Couldn't make good questions from this text — give a text with study content. This wasn't counted.", unavailable: "Couldn't make the quiz. Please try again in a moment.", slow: "Slow down a little — try again in a minute." },
+      errors: { too_short: "Please give a longer text (at least 40 words).", exam: "You have an exam running — you can make a quiz when it ends.", quota: "You've used this month's quizzes. You'll get more next month, or more with Pro.", busy: "Very busy right now. Please try again later.", empty: "Couldn't make good questions from this text — give a text with study content. This wasn't counted.", unavailable: "Couldn't make the quiz. Please try again in a moment.", rejected: "The answer didn't come out right, so it isn't shown. It wasn't counted. Please try again.", slow: "Slow down a little — try again in a minute." },
     },
     coach: {
       title: "Performance coach",
@@ -5585,7 +5585,7 @@ const en: Dict = {
         recent: "Recent exams",
         ownQuiz: "Own quiz",
       },
-      errors: { few: "Answer a few more questions first (at least 12) to get advice.", exam: "You have an exam running. Try again when it ends.", quota: "You've used this month's advice. You'll get more next month, or more with Pro.", busy: "Very busy right now. Please try again later.", unavailable: "Couldn't get advice. Please try again in a moment.", slow: "Slow down a little — try again in a minute." },
+      errors: { few: "Answer a few more questions first (at least 12) to get advice.", exam: "You have an exam running. Try again when it ends.", quota: "You've used this month's advice. You'll get more next month, or more with Pro.", busy: "Very busy right now. Please try again later.", unavailable: "Couldn't get advice. Please try again in a moment.", rejected: "The answer didn't come out right, so it isn't shown. It wasn't counted. Please try again.", slow: "Slow down a little — try again in a minute." },
     },
     writing: {
       title: "Written-answer check",
@@ -5605,7 +5605,7 @@ const en: Dict = {
       errors: {
         too_short: "The answer is too short — write a bit more and try again.", quota: "You've used this month's checks. You'll get more next month, or more with Pro.",
         exam: "You have an exam running. Try again when it ends.", busy: "Very busy right now. Please try again later.",
-        unavailable: "Couldn't check it. Please try again in a moment.", slow: "Slow down a little — try again in a minute.", invalid: "Write both the question and your answer.",
+        unavailable: "Couldn't check it. Please try again in a moment.", rejected: "The answer didn't come out right, so it isn't shown. It wasn't counted. Please try again.", slow: "Slow down a little — try again in a minute.", invalid: "Write both the question and your answer.",
       },
     },
     tutor: {

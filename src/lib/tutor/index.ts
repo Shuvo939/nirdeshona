@@ -11,6 +11,7 @@ import { likePattern } from "@/lib/search/variants";
 
 import { CODE_MAX, type TutorMode } from "@/lib/ict/tutor-rules";
 
+import { TUTOR_CONTRACT } from "./contract";
 import { HERE_CHARS, PASSAGE_CHARS, PASSAGES, parseReply, passageScore, searchTerms, systemPrompt, userPrompt, type Passage, type TutorLang, type TutorTurn } from "./rules";
 
 /*
@@ -24,7 +25,7 @@ import { HERE_CHARS, PASSAGE_CHARS, PASSAGES, parseReply, passageScore, searchTe
 export type TutorSource = { title: string; path: string };
 export type TutorResult =
   | { ok: true; answer: string; sources: TutorSource[]; remaining: number | null }
-  | { ok: false; error: "exam" | "quota" | "busy" | "photo" | "unavailable"; remaining?: number | null };
+  | { ok: false; error: "exam" | "quota" | "busy" | "photo" | "unavailable" | "rejected"; remaining?: number | null };
 
 /** Published articles that share words with the question, best first, as short passages. */
 export async function findPassages(question: string, locale: TutorLang): Promise<Passage[]> {
@@ -62,6 +63,8 @@ export async function askTutor(input: { userId: string; question: string; histor
   const r = await runForUser({
     userId: input.userId,
     feature: "ai.tutor",
+    contract: TUTOR_CONTRACT,
+    context: () => ({ lang: input.lang, question: `${input.question}\n${input.code ?? ""}`, passages }),
     photo: input.photo,
     request: async () => {
       const question = stripPersonal(input.question);
@@ -78,9 +81,6 @@ export async function askTutor(input: { userId: string; question: string; histor
       return {
         system: systemPrompt(input.lang, passages, !!input.photo, { mode: input.mode, here: !!here }),
         user: userPrompt(question || (code ? "(no question: help with the code below)" : "(sent only the photo: explain or solve what it asks)"), history) + code,
-        maxOutputTokens: 1400,
-        temperature: 0.4,
-        feature: "tutor",
       };
     },
     parse: (text) => parseReply(text, passages.length),

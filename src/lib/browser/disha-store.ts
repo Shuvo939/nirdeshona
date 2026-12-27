@@ -8,7 +8,7 @@ import { loadChats, saveChats, type StoredChat } from "./chat-store";
 
 export type DishaCard = { title: string; href: string; sub?: string | null };
 export type DishaSource = { title: string; path: string };
-export type DishaErrorKey = "quota" | "exam" | "busy" | "photo" | "unavailable" | "slow" | "connection" | "pro";
+export type DishaErrorKey = "quota" | "exam" | "busy" | "photo" | "unavailable" | "rejected" | "slow" | "connection" | "pro";
 export type DishaMsg =
   | { id: number; from: "user"; text: string; mode?: TutorMode; code?: boolean; /** Thumbnail of a sent photo; the photo itself is kept nowhere. */ pic?: string }
   | { id: number; from: "agent"; text: string; cards?: DishaCard[]; suggestions?: string[]; handoff?: boolean; login?: boolean; sources?: DishaSource[]; error?: DishaErrorKey };
