@@ -7,7 +7,7 @@ import Link from "@/components/ui/link";
 import { Eyebrow, PageHero } from "@/components/ui/page-hero";
 import { formatNumber, isLocale } from "@/lib/i18n/config";
 import { getDict } from "@/lib/i18n/dict";
-import { listPlans } from "@/lib/plans";
+import { FEATURE_KEYS, FEATURES, listPlans } from "@/lib/plans";
 import { perMonth, savedPercent, termLabel } from "@/lib/plans/price";
 import { cn, href } from "@/lib/utils";
 
@@ -30,6 +30,15 @@ export default async function PricingPage({ params }: PageProps<"/[lang]/pricing
   const all = await listPlans(true).catch(() => []);
   const paid = all.filter((p) => p.interval !== "free" && p.priceBdt > 0);
   const pricingPath = href(lang, "/pricing");
+  // The AI limits side by side, read from the plans themselves (the featured plan stands for Pro).
+  const free = all.find((p) => p.interval === "free");
+  const pro = paid.find((p) => p.featured) ?? paid[0];
+  const limitOf = (p: (typeof all)[number] | undefined, k: (typeof FEATURE_KEYS)[number]) => {
+    const row = p?.features.find((f) => f.feature === k);
+    const limit = row ? row.limit : FEATURES[k].free;
+    return limit === null ? P.noLimit : (FEATURES[k].period === "day" ? P.perDay : P.perMonthN).replace("{n}", n(limit));
+  };
+  const limits = pro ? FEATURE_KEYS.filter((k) => k.startsWith("ai.") && FEATURES[k].live).map((k) => ({ k, name: bn ? FEATURES[k].bn : FEATURES[k].en, free: limitOf(free, k), pro: limitOf(pro, k) })) : [];
   const loginHref = `${href(lang, "/login")}?next=${encodeURIComponent(pricingPath)}`;
   const trialLabels = { starting: P.starting, on: P.trialOn, used: P.trialUsed, running: P.trialRunning, failed: P.failed };
 
@@ -119,6 +128,28 @@ export default async function PricingPage({ params }: PageProps<"/[lang]/pricing
                 </li>
               ))}
             </ul>
+            {limits.length > 0 && (
+              <div className="mt-6 overflow-hidden rounded-2xl border border-border" data-ai-limits>
+                <table className="w-full text-sm">
+                  <thead className="bg-muted/60 text-left">
+                    <tr>
+                      <th className="px-3 py-2.5 font-bold">{P.limitsTitle}</th>
+                      <th className="px-3 py-2.5 font-semibold text-muted-foreground">{P.freePlan}</th>
+                      <th className="px-3 py-2.5 font-bold">{P.proPlan}</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {limits.map((r) => (
+                      <tr key={r.k} className="border-t border-border">
+                        <td className="px-3 py-2.5">{r.name}</td>
+                        <td className="whitespace-nowrap px-3 py-2.5 tabular-nums text-muted-foreground">{r.free}</td>
+                        <td className="whitespace-nowrap px-3 py-2.5 font-semibold tabular-nums">{r.pro}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
           </div>
           <div className="rounded-3xl bg-card p-6 shadow-soft sm:p-8">
             <h2 className="text-xl font-bold">{P.whyTitle}</h2>

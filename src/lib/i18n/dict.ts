@@ -638,6 +638,7 @@ const bn = {
     buySoon: "পেমেন্ট শিগগিরই — বিকাশ, নগদ, রকেট ও কার্ড। এখনই কিনতে চাইলে যোগাযোগ করুন।", contact: "কিনতে যোগাযোগ",
     freeTitle: "ফ্রি — সবসময়", freeText: "নিবন্ধন করলেই: সব ফ্রি পরীক্ষা, আর্টিকেল, ব্লগ, কমিউনিটি, প্রতিদিন ৩০টি নিজের কুইজ আর সার্টিফিকেটসহ ফ্রি কোর্স।", freeCta: "ফ্রি অ্যাকাউন্ট খুলুন",
     allTitle: "প্রতিটি প্রো প্ল্যানে সবকিছু",
+    limitsTitle: "এআই ব্যবহারের সীমা", perDay: "{n}/দিন", perMonthN: "{n}/মাস", noLimit: "সীমাহীন", freePlan: "ফ্রি", proPlan: "প্রো",
     all: [
       "সব লাইভ ও আর্কাইভ পরীক্ষা — স্পেশাল বিসিএস, বার, বিজেএস, নার্সিংসহ; আলাদা প্যাকেজ কিনতে হবে না",
       "সব ভিডিও ক্লাস, কোর্স ও পিডিএফ — মাসিক প্ল্যানেও",
@@ -4084,6 +4085,7 @@ const en: Dict = {
     buySoon: "Payments are coming soon — bKash, Nagad, Rocket and cards. To buy now, contact us.", contact: "Contact to buy",
     freeTitle: "Free — always", freeText: "From sign-up: every free exam, articles, the blog, the community, 30 custom quizzes a day and free courses with certificates.", freeCta: "Create a free account",
     allTitle: "Everything, in every Pro plan",
+    limitsTitle: "AI limits", perDay: "{n}/day", perMonthN: "{n}/month", noLimit: "Unlimited", freePlan: "Free", proPlan: "Pro",
     all: [
       "Every live and archive exam — special BCS, Bar, BJS and nursing included; no extra packages",
       "All video classes, courses and PDFs — even on the monthly plan",
