@@ -1,12 +1,18 @@
 import type { Metadata } from "next";
-import { GraduationCap, Search } from "@/components/icons";
+import { BookOpen, GraduationCap, Search } from "@/components/icons";
 import Link from "@/components/ui/link";
 import { notFound } from "next/navigation";
 
+import { AskClass, ForYouHead } from "@/components/account/for-you-head";
 import { CourseCard } from "@/components/course/course-card";
+import { CourseList } from "@/components/dashboard/parts";
 import { EmptyArt, IconArt } from "@/components/illustrations/art";
 import { HeroStats, PageHero } from "@/components/ui/page-hero";
-import { COURSE_CATEGORIES, listCourses } from "@/lib/courses";
+import { getSessionUser } from "@/lib/auth/session";
+import { COURSE_CATEGORIES, listCourses, myCourses, type CourseCard as Course } from "@/lib/courses";
+import { courseForMe } from "@/lib/courses/for-me";
+import { myClassNamed } from "@/lib/prefs";
+import { needsSubjects } from "@/lib/syllabus/choices";
 import { formatNumber, isLocale, type Locale } from "@/lib/i18n/config";
 import { getDict } from "@/lib/i18n/dict";
 import { cn, href } from "@/lib/utils";
@@ -30,7 +36,27 @@ export default async function CoursesPage({ params, searchParams }: PageProps<"/
   const q = one(sp.q)?.slice(0, 60);
   const t = getDict(locale);
   const filtered = !!(difficulty || q || category);
-  const [items, all] = await Promise.all([listCourses(locale, { difficulty, q, category }), filtered ? listCourses(locale) : Promise.resolve(null)]);
+  const user = await getSessionUser();
+  const [items, all, enrolled, mine] = await Promise.all([
+    listCourses(locale, { difficulty, q, category }),
+    filtered ? listCourses(locale) : Promise.resolve(null),
+    user ? myCourses(user.id).catch(() => []) : [],
+    user && !filtered ? myClassNamed(user.id).catch(() => null) : null,
+  ]);
+  // A member's own order: courses they are in the middle of, then their class's, then the rest.
+  const going = filtered ? [] : enrolled.filter((c) => !c.completedAt && c.total > 0).slice(0, 4);
+  const finished = new Set(enrolled.filter((c) => c.completedAt).map((c) => c.id));
+  const open = items.filter((c) => !going.some((g) => g.id === c.id));
+  const forMe = mine ? open.filter((c) => !finished.has(c.id) && courseForMe(c, mine)) : [];
+  const rest = open.filter((c) => !forMe.includes(c));
+  const levels = (["beginner", "intermediate", "advanced"] as const).filter((d) => d === difficulty || (all ?? items).some((c) => c.difficulty === d));
+  const grid = (list: Course[], heading: "h2" | "h3") => (
+    <div className="grid gap-3 sm:grid-cols-2 sm:gap-5 lg:grid-cols-3">
+      {list.map((c) => (
+        <CourseCard key={c.id} c={c} locale={locale} heading={heading} done={finished.has(c.id)} />
+      ))}
+    </div>
+  );
   const perShelf = new Map<string, number>();
   for (const c of all ?? items) perShelf.set(c.category ?? "", (perShelf.get(c.category ?? "") ?? 0) + 1);
   const total = (all ?? items).length;
@@ -56,7 +82,7 @@ export default async function CoursesPage({ params, searchParams }: PageProps<"/
         <HeroStats
           items={[
             { icon: <GraduationCap className="size-4" />, label: `${formatNumber(total, locale)} ${t.courses.title}` },
-            { icon: <Search className="size-4" />, label: `${formatNumber(lessons, locale)} ${t.courses.lessons}` },
+            { icon: <BookOpen className="size-4" />, label: `${formatNumber(lessons, locale)} ${t.courses.lessons}` },
           ]}
         />
         <form action={href(locale, "/courses")} method="get" className="mt-5 flex max-w-xl items-center gap-2 search-field p-1.5 pl-4">
@@ -83,8 +109,9 @@ export default async function CoursesPage({ params, searchParams }: PageProps<"/
             ))}
           </nav>
           )}
+          {levels.length > 1 && (
           <nav aria-label={t.courses.allLevels} className="no-scrollbar -mx-4 flex gap-1.5 overflow-x-auto px-4 pb-1">
-            {([undefined, "beginner", "intermediate", "advanced"] as const).map((d) => (
+            {[undefined, ...levels].map((d) => (
               <Link
                 key={d ?? "all"}
                 href={link({ cat: category, level: d })}
@@ -97,15 +124,35 @@ export default async function CoursesPage({ params, searchParams }: PageProps<"/
               </Link>
             ))}
           </nav>
+          )}
         </div>
         {items.length === 0 ? (
           <EmptyArt title={t.section.emptyTitle} text={filtered ? t.courses.noMatch : t.courses.empty} />
         ) : (
-          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-            {items.map((c) => (
-              <CourseCard key={c.id} c={c} locale={locale} heading="h2" />
-            ))}
-          </div>
+          <>
+            {going.length > 0 && (
+              <section>
+                <h2 className="mb-3 text-lg font-bold sm:text-xl">{t.forYou.continue}</h2>
+                <CourseList items={going} locale={locale} labels={t.courses} />
+              </section>
+            )}
+            {forMe.length > 0 && mine && (
+              <section>
+                <ForYouHead locale={locale} mine={mine} back="/courses" className="mb-3" />
+                {grid(forMe, "h3")}
+              </section>
+            )}
+            {user && !filtered && (!mine || (mine.student && needsSubjects(mine))) && <AskClass locale={locale} back="/courses" subjects={!!mine} />}
+            {rest.length > 0 &&
+              (going.length > 0 || forMe.length > 0 ? (
+                <section>
+                  <h2 className="mb-3 text-lg font-bold sm:text-xl">{t.forYou.more}</h2>
+                  {grid(rest, "h3")}
+                </section>
+              ) : (
+                grid(rest, "h2")
+              ))}
+          </>
         )}
       </div>
     </>

@@ -157,7 +157,7 @@ export const profiles = pgTable("profiles", {
   targetExamAt: date({ mode: "string" }), // the exam they are working towards (countdown on their home)
   dailyMinutes: integer(), // their own daily study target
   studyTime: text(), // "morning" | "noon" | "evening" | "night"
-  subjectSlugs: text().array(), // subjects they focus on (empty = all of their level and group)
+  subjectSlugs: text().array(), // the subjects they chose (SSC/HSC: lib/syllabus/choices.ts), else the ones they focus on; empty = all
   // Layout and display choices (lib/prefs/defs.ts normalises it; unknown keys are ignored).
   prefs: jsonb().$type<Record<string, unknown>>().notNull().default({}),
   // Optional parent or guardian address (students); only ever used for summaries the student turns on.

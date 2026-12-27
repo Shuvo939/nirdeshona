@@ -18,8 +18,8 @@ type Labels = { home: string; guestHome: string; feed: string; messages: string;
 
 const HOME = { key: "home", to: "", icon: House, match: (p: string) => p === "" || p === "/me" } as const;
 const tab = (k: "study" | "feed" | "exams" | "courses") => ({ key: k, to: TAB_DEST[k].to, icon: TAB_DEST[k].icon, match: TAB_DEST[k].match! });
-/** Everyone: home · study · community · exams; members then get messages and their profile (the middle three are theirs to swap in Customise), guests courses and sign in. */
-const DEFAULT = [HOME, tab("study"), tab("feed"), tab("exams")];
+/** Everyone: home · study · exams · community; members then get messages and their profile (the middle three are theirs to swap in Customise), guests courses and sign in. */
+const DEFAULT = [HOME, tab("study"), tab("exams"), tab("feed")];
 const COURSES = tab("courses");
 
 /** A guest's last two tabs: courses and sign in. */
@@ -39,8 +39,8 @@ function GuestTail({ locale, path, labels }: { locale: string; path: string; lab
 }
 
 /**
- * Phones: an app-style tab bar at the bottom of the main site, for everyone: home, study, community
- * and exams, and messages for members (whose middle three are theirs to choose; the menu is in the top header).
+ * Phones: an app-style tab bar at the bottom of the main site, for everyone: home, study, exams
+ * and community, and messages for members (whose middle three are theirs to choose; the menu is in the top header).
  * Same height either way, so nothing moves when the account arrives. A spacer keeps the footer clear.
  */
 export function MemberTabBar({ locale, labels }: { locale: string; labels: Labels }) {

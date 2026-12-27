@@ -5,14 +5,19 @@ import Link from "@/components/ui/link";
 import { notFound } from "next/navigation";
 
 import { AdSlot } from "@/components/ads/ad-slot";
-import { ExamAutoPick, ExamQuickTiles, JoinCodeButton, PickMenu } from "@/components/exam/exam-browse";
+import { AskClass } from "@/components/account/for-you-head";
+import { ChipRow, ExamAutoPick, ExamQuickTiles, JoinCodeButton, PickMenu } from "@/components/exam/exam-browse";
 import { ExamCard } from "@/components/exam/exam-card";
 import { EmptyArt } from "@/components/illustrations/art";
 import { PageHero } from "@/components/ui/page-hero";
 import { examFacets, levelTree, listOpenExams } from "@/lib/content/queries";
 import { formatNumber, isLocale, type Locale } from "@/lib/i18n/config";
 import { getDict } from "@/lib/i18n/dict";
-import { GROUP_LEVELS, groupRank, subjectForGroup } from "@/lib/syllabus/groups";
+import { getSessionUser } from "@/lib/auth/session";
+import { practisedSubjects } from "@/lib/exam/stats";
+import { myClassNamed } from "@/lib/prefs";
+import { needsSubjects, subjectOrder, takesSubject } from "@/lib/syllabus/choices";
+import { GROUP_LEVELS, groupRank } from "@/lib/syllabus/groups";
 import { cn, href } from "@/lib/utils";
 import { VoiceButton } from "@/components/ui/voice-button";
 
@@ -38,8 +43,7 @@ export default async function ExamsPage({ params, searchParams }: PageProps<"/[l
   if (!isLocale(lang)) notFound();
   const locale: Locale = lang;
   const sp = await searchParams;
-  const levelParam = one(sp.level);
-  const subject = one(sp.subject);
+  const subjectParam = one(sp.subject);
   const mode = one(sp.mode) === "live" || one(sp.mode) === "practice" ? (one(sp.mode) as "live" | "practice") : undefined;
   const groupParam = one(sp.group);
   const group = groupParam === "science" || groupParam === "commerce" || groupParam === "humanities" ? groupParam : undefined;
@@ -51,7 +55,17 @@ export default async function ExamsPage({ params, searchParams }: PageProps<"/[l
   const bn = locale === "bn";
   const n = (v: number) => formatNumber(v, locale);
 
-  const [facets, tree] = await Promise.all([examFacets(), levelTree()]);
+  const user = await getSessionUser();
+  const [facets, tree, mine, practised] = await Promise.all([
+    examFacets(),
+    levelTree(),
+    user ? myClassNamed(user.id).catch(() => null) : null,
+    user ? practisedSubjects(user.id).catch(() => [] as string[]) : ([] as string[]),
+  ]);
+  // Nothing chosen in the address: a member starts in their own class, on any device (the proxy only knows it from a cookie).
+  const untouched = !subjectParam && !q && !mode && !all && !picking;
+  const ownLevel = untouched && facets.length ? tree.find((l) => l.slug === mine?.level && facets.some((f) => f.levelId === l.id || tree.find((x) => x.id === f.levelId)?.parentId === l.id))?.slug : undefined;
+  const levelParam = one(sp.level) ?? ownLevel;
   const byId = new Map(tree.map((l) => [l.id, l]));
   const nameOf = (l: { nameBn: string; nameEn: string }) => (bn ? l.nameBn : l.nameEn);
   // Exams sit on a class (SSC) or one of its sub-classes (an admission unit): the menu shows the
@@ -81,30 +95,39 @@ export default async function ExamsPage({ params, searchParams }: PageProps<"/[l
   const subs = active ? tree.filter((l) => l.parentId === active.id && count.get(l.id)).map((l) => levelFor(l.id)) : [];
   const scope = active ? (activeSub ? [activeSub.id] : [active.id, ...subs.map((x) => x.id)]) : null;
   const totalExams = facets.reduce((s, f) => s + f.n, 0);
-  const browsing = !picking && (!!levelParam || !!subject || !!q || !!mode || all);
+  const browsing = !picking && (!!levelParam || !!subjectParam || !!q || !!mode || all);
+
+  // Class 9 to HSC and admission: the group narrows subjects (a humanities student doesn't see physics). A member's
+  // own group is chosen from the start, like their class; "all" shows every group.
+  const grouped = !!active && (GROUP_LEVELS.test(active.slug) || active.slug.startsWith("admission"));
+  const activeGroup = grouped ? (group ?? (groupParam === "all" ? undefined : ((mine?.group as typeof group) ?? undefined))) : undefined;
+  // In their own class and group, only the subjects they take (economics but not civics).
+  const own = !!mine && !!active && mine.level === active.slug && mine.group === (activeGroup ?? null);
+  const studies = { level: active?.slug ?? null, group: activeGroup ?? null, subjects: own ? mine.subjects : [] };
+  const takes = (slug: string | null, levelSlug?: string | null) => takesSubject(slug, studies, levelSlug ?? active?.slug ?? null);
+  const often = (id: string) => (practised.includes(id) ? practised.indexOf(id) : 999);
+  const subjects = facets
+    .filter((f) => !scope || scope.includes(f.levelId))
+    .filter((f) => takes(f.subjectSlug, f.levelSlug))
+    .sort((a, b) => subjectOrder(a.subjectSlug) - subjectOrder(b.subjectSlug) || groupRank(a.subjectSlug, activeGroup ?? null) - groupRank(b.subjectSlug, activeGroup ?? null));
+  const subjectChips = active ? [...new Map(subjects.map((f) => [f.subjectId, { id: f.subjectId, name: bn ? f.subjectBn : f.subjectEn }])).values()] : [];
+  // One subject is always open: the one they practise most, else the first (Bangla). A search or the live list looks in all of them.
+  const usual = [...subjectChips].sort((a, b) => often(a.id) - often(b.id))[0]?.id;
+  const subject = subjectParam && UUID.test(subjectParam) ? subjectParam : q || mode === "live" ? undefined : usual;
 
   const items = browsing
     ? await listOpenExams(locale, {
         levelIds: scope ?? (levelParam ? ["00000000-0000-0000-0000-000000000000"] : undefined),
-        subjectId: subject && UUID.test(subject) ? subject : undefined,
+        subjectId: subject,
         mode,
         q,
       })
     : await listOpenExams(locale, { newest: true, limit: 6 });
-
-  // Class 9 to HSC and admission: the group narrows subjects (a humanities student doesn't see physics).
-  const grouped = !!active && (GROUP_LEVELS.test(active.slug) || active.slug.startsWith("admission"));
-  const activeGroup = grouped ? group : undefined;
-  const subjects = facets
-    .filter((f) => !scope || scope.includes(f.levelId))
-    .filter((f) => !activeGroup || subjectForGroup(f.subjectSlug, activeGroup, f.levelSlug))
-    .sort((a, b) => groupRank(a.subjectSlug, activeGroup ?? null) - groupRank(b.subjectSlug, activeGroup ?? null));
-  const subjectChips = active ? [...new Map(subjects.map((f) => [f.subjectId, { id: f.subjectId, name: bn ? f.subjectBn : f.subjectEn }])).values()] : [];
-  const shown = activeGroup ? items.filter((i) => subjectForGroup(i.subjectSlug, activeGroup, active?.slug ?? null)) : items;
+  const shown = active && !subject ? items.filter((i) => takes(i.subjectSlug)) : items;
 
   const qs = (o: Record<string, string | undefined>) => {
     const u = new URLSearchParams();
-    const merged = { level: (activeSub ?? active)?.slug ?? (all ? undefined : levelParam), group: activeGroup, subject, mode, q, all: all && !active ? "1" : undefined, ...o };
+    const merged = { level: (activeSub ?? active)?.slug ?? (all ? undefined : levelParam), group: activeGroup ?? (grouped && groupParam === "all" ? "all" : undefined), subject: subjectParam, mode, q, all: all && !active ? "1" : undefined, ...o };
     for (const [k, v] of Object.entries(merged)) if (v) u.set(k, v);
     const s = u.toString();
     return href(locale, `/exams${s ? `?${s}` : ""}`);
@@ -189,9 +212,9 @@ export default async function ExamsPage({ params, searchParams }: PageProps<"/[l
           </section>
         ) : (
           <>
-            {/* One line: level switcher and mode; then one scrolling line of group and subject chips. */}
+            {/* Class at the left and group at the far right, mode between them (a line of its own on phones); then one scrolling line of subjects. */}
             <div className="flex flex-col gap-2.5">
-              <div className="flex items-center gap-2">
+              <div className="flex flex-wrap items-center gap-2 sm:flex-nowrap">
                 <PickMenu
                   dark
                   icon={<SlidersHorizontal className="size-4 shrink-0" />}
@@ -201,19 +224,19 @@ export default async function ExamsPage({ params, searchParams }: PageProps<"/[l
                     { href: href(locale, "/exams?all=1"), label: B.showAll, active: !active, strong: true },
                   ]}
                 />
-                <nav aria-label={t.exams.filterMode} className="flex min-w-0 rounded-full bg-muted p-1">
+                <nav aria-label={t.exams.filterMode} className="order-last flex w-full min-w-0 rounded-full bg-muted p-1 sm:order-none sm:w-auto">
                   {([undefined, "practice", "live"] as const).map((m) => (
                     <Link
                       key={m ?? "all"}
                       href={qs({ mode: m })}
                       aria-current={mode === m ? "page" : undefined}
-                      className={cn("rounded-full px-3 py-1.5 text-xs font-semibold transition", mode === m ? "bg-card shadow-soft" : "text-muted-foreground")}
+                      className={cn("flex-1 whitespace-nowrap rounded-full px-3 py-1.5 text-center text-xs font-semibold transition sm:flex-none", mode === m ? "bg-card shadow-soft" : "text-muted-foreground")}
                     >
                       {m ? t.exams.modes[m] : t.exams.all}
                     </Link>
                   ))}
                 </nav>
-                {active && subs.length > 0 && (
+                {active && subs.length > 0 && !grouped && (
                   <span className="ml-auto flex min-w-0">
                     <PickMenu
                       label={activeSub?.name ?? B.allOf}
@@ -224,36 +247,47 @@ export default async function ExamsPage({ params, searchParams }: PageProps<"/[l
                     />
                   </span>
                 )}
-                {!(active && subs.length > 0) && <span className="ml-auto hidden shrink-0 text-sm text-muted-foreground sm:block">{B.results.replace("{n}", n(shown.length))}</span>}
+                {grouped && (
+                  <span className="ml-auto flex min-w-0">
+                    <PickMenu
+                      label={activeGroup ? t.onboarding.groups[activeGroup] : B.group}
+                      items={[
+                        ...(["science", "commerce", "humanities"] as const).map((g) => ({ href: qs({ group: g, subject: undefined }), label: t.onboarding.groups[g], active: activeGroup === g })),
+                        { href: qs({ group: "all", subject: undefined }), label: B.allGroups, active: !activeGroup, strong: true },
+                      ]}
+                    />
+                  </span>
+                )}
+                {!grouped && !(active && subs.length > 0) && <span className="ml-auto hidden shrink-0 text-sm text-muted-foreground sm:block">{B.results.replace("{n}", n(shown.length))}</span>}
               </div>
 
-              {(grouped || subjectChips.length > 1) && (
-                <nav aria-label={t.exams.filterSubject} className="no-scrollbar -mx-4 flex items-center gap-2 overflow-x-auto px-4 py-0.5">
-                  {grouped &&
-                    (["science", "commerce", "humanities"] as const).map((g) => (
-                      <Link key={g} href={qs({ group: activeGroup === g ? undefined : g, subject: undefined })} className={chip(activeGroup === g)}>
-                        {t.onboarding.groups[g]}
+              {(subjectChips.length > 1 || (grouped && subs.length > 0)) && (
+                <ChipRow label={t.exams.filterSubject} active={subject}>
+                  {grouped && active && subs.length > 0 && (
+                    <span className="flex shrink-0">
+                      <PickMenu
+                        label={activeSub?.name ?? B.allOf}
+                        items={[
+                          { href: href(locale, `/exams?level=${active.slug}`), label: B.allOf, count: n(active.n), active: !activeSub },
+                          ...subs.map((x) => ({ href: href(locale, `/exams?level=${x.slug}`), label: x.name, count: n(x.n), active: activeSub?.id === x.id })),
+                        ]}
+                      />
+                    </span>
+                  )}
+                  {subjectChips.length > 1 &&
+                    subjectChips.map((s) => (
+                      <Link key={s.id} href={qs({ subject: s.id, q: undefined })} aria-current={subject === s.id ? "page" : undefined} className={chip(subject === s.id)}>
+                        {s.name}
                       </Link>
                     ))}
-                  {grouped && subjectChips.length > 1 && <span aria-hidden className="h-5 w-px shrink-0 bg-border" />}
-                  {subjectChips.length > 1 && (
-                    <>
-                      <Link href={qs({ subject: undefined })} className={chip(!subject)}>
-                        {t.exams.all}
-                      </Link>
-                      {subjectChips.map((s) => (
-                        <Link key={s.id} href={qs({ subject: s.id })} className={chip(subject === s.id)}>
-                          {s.name}
-                        </Link>
-                      ))}
-                    </>
-                  )}
-                </nav>
+                </ChipRow>
               )}
             </div>
 
+            {own && mine.student && needsSubjects(mine) && <AskClass locale={locale} back="/exams" subjects />}
+
             {shown.length === 0 ? (
-              <EmptyArt title={t.section.emptyTitle} text={levelParam || subject || q || activeGroup || mode ? t.exams.noMatch : t.exams.empty} />
+              <EmptyArt title={t.section.emptyTitle} text={levelParam || subjectParam || q || activeGroup || mode ? t.exams.noMatch : t.exams.empty} />
             ) : (
               <div className="grid gap-3 sm:grid-cols-2 sm:gap-5 lg:grid-cols-3">
                 {shown.map((item, i) => (

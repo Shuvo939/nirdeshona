@@ -116,7 +116,7 @@ export function QuizBuilder({
     return [...m.values()];
   })();
   // Only on the member's own class: their group's subjects first, the others behind one chip.
-  const grouped = level === mineLevel ? splitByGroup(subjectList, mine?.group, levels.find((l) => l.id === level)?.slug) : { mine: subjectList, other: [] };
+  const grouped = level === mineLevel ? splitByGroup(subjectList, mine?.group, levels.find((l) => l.id === level)?.slug, mine?.subjects) : { mine: subjectList, other: [] };
   const shownSubjects = allSubjects ? [...grouped.mine, ...grouped.other] : [...grouped.mine, ...grouped.other.filter((s) => subjects.includes(s.id))];
   const hiddenCount = grouped.other.filter((s) => !subjects.includes(s.id)).length;
   const chapterList = (() => {

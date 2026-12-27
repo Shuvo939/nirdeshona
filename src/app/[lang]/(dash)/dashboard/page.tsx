@@ -297,7 +297,7 @@ export default async function Dashboard({ params }: PageProps<"/[lang]/dashboard
               return (
                 <li key={c.id} className="flex gap-3 rounded-3xl bg-card p-3 shadow-soft">
                   <Link href={href(locale, go)} className="w-24 shrink-0 overflow-hidden rounded-2xl sm:w-28">
-                    <CourseCover title={c.title} coverKey={c.coverKey} seed={c.slug} className="aspect-[4/3] size-full" />
+                    <CourseCover coverKey={c.coverKey} seed={c.slug} category={c.category} className="aspect-[4/3] size-full" />
                   </Link>
                   <div className="flex min-w-0 flex-1 flex-col justify-between gap-2 py-0.5 pr-1">
                     <Link href={href(locale, go)} className="line-clamp-2 font-semibold leading-snug hover:text-primary">

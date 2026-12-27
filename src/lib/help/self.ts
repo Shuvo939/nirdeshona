@@ -13,7 +13,7 @@ import { attemptAnswers, courseLessons, courseModules, exams, levels, profiles }
 import { listMyAttempts } from "@/lib/exam/view";
 import { activePlan } from "@/lib/plans";
 import { reviewStats } from "@/lib/study";
-import { subjectForGroup } from "@/lib/syllabus/groups";
+import { takesSubject } from "@/lib/syllabus/choices";
 
 import type { Lang } from "./agent-core";
 import type { AgentCard, AgentReply } from "./agent";
@@ -51,7 +51,7 @@ async function nextLesson(userId: string) {
 
 async function myClass(userId: string) {
   const [p] = await db
-    .select({ type: profiles.accountType, slug: profiles.levelSlug, group: profiles.groupSlug, id: levels.id, bn: levels.nameBn, en: levels.nameEn })
+    .select({ type: profiles.accountType, slug: profiles.levelSlug, group: profiles.groupSlug, subjects: profiles.subjectSlugs, id: levels.id, bn: levels.nameBn, en: levels.nameEn })
     .from(profiles)
     .leftJoin(levels, eq(levels.slug, profiles.levelSlug))
     .where(eq(profiles.userId, userId))
@@ -123,7 +123,7 @@ export async function selfAnswer(kind: SelfKind, lang: Lang, viewerId: string | 
       if (!list.length) return say(bn ? "এখনকার সব কোর্সেই আপনি ভর্তি আছেন। 👏" : "You're already in every course we have. 👏", [bn ? "এখন কোন পাঠ পড়ব?" : "What's my next lesson?"]);
       return say((own.length && cls ? (bn ? `আপনার শ্রেণি (${cls}) দেখে এগুলো আগে রাখলাম:` : `For your class (${cls}), I'd start with:`) : bn ? "এগুলো দেখতে পারেন:" : "Have a look at these:") + note, bn ? ["কোর্সের সার্টিফিকেট পাব কীভাবে?", "আজ কী পড়ব?"] : ["How do I get a course certificate?", "What should I study today?"], list.map((x) => ({ title: x.title, href: to(`/courses/${x.slug}`), sub: bn ? `${num(x.lessons, lang)}টি পাঠ` : `${x.lessons} lessons` })));
     }
-    const list = (await listOpenExams(lang, { levelId: c?.id ?? undefined, limit: 30 })).filter((e) => e.exam.mode !== "live" && subjectForGroup(e.subjectSlug, c?.group ?? null, c?.slug)).slice(0, 4);
+    const list = (await listOpenExams(lang, { levelId: c?.id ?? undefined, limit: 30 })).filter((e) => e.exam.mode !== "live" && takesSubject(e.subjectSlug, { level: c?.slug ?? null, group: c?.group ?? null, subjects: c?.subjects })).slice(0, 4);
     if (!list.length) return say((bn ? `এই মুহূর্তে ঠিক আপনার শ্রেণির পরীক্ষা নেই। সব পরীক্ষা: [এখানে](${to("/exams")})।` : `There's no exam for your class right now. All exams are [here](${to("/exams")}).`) + note, [bn ? "নিজের কুইজ বানাব কীভাবে?" : "How do I make my own quiz?"]);
     return say((cls ? (bn ? `আপনার শ্রেণির (${cls}) পরীক্ষা:` : `Exams for your class (${cls}):`) : bn ? "এগুলো এখনই দেওয়া যায়:" : "You can take these now:") + note, bn ? ["নিজের কুইজ বানাব কীভাবে?", "আমি কোন অধ্যায়ে দুর্বল?"] : ["How do I make my own quiz?", "Where am I weak?"], list.map((e) => ({ title: e.exam.title, href: to(`/exams/${e.exam.slug}`), sub: (bn ? e.subjectBn : e.subjectEn) ?? null })));
   }

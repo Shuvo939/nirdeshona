@@ -49,6 +49,7 @@ export default async function WelcomePage({ params, searchParams }: PageProps<"/
           locale={lang}
           t={t.onboarding}
           next={next}
+          only={profile?.onboardedAt && (sp.only === "class" || (sp.only === "subjects" && profile.levelSlug)) ? sp.only : null}
           levels={lvls.map((l) => ({ value: l.slug, label: lang === "bn" ? l.nameBn : l.nameEn }))}
           subjects={bySlug}
           interests={[

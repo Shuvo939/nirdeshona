@@ -24,7 +24,8 @@ import { myCourses } from "@/lib/courses";
 import { db } from "@/lib/db";
 import { levels, profiles, subjects } from "@/lib/db/schema";
 import { listCourses } from "@/lib/courses";
-import { groupRank, GROUP_LEVELS, subjectForGroup } from "@/lib/syllabus/groups";
+import { takesSubject } from "@/lib/syllabus/choices";
+import { groupRank, GROUP_LEVELS } from "@/lib/syllabus/groups";
 import { CourseCard } from "@/components/course/course-card";
 import { listMyAttempts } from "@/lib/exam/view";
 import { recentGroupPosts } from "@/lib/forum/groups";
@@ -86,14 +87,15 @@ export default async function MemberHome(props: PageProps<"/[lang]/me">) {
       : Promise.resolve([]),
     level ? listCourses(locale, { levelId: level.id }, 6).catch(() => []) : Promise.resolve([]),
   ]);
+  const studies = { level: profile?.levelSlug ?? null, group, subjects: profile?.subjectSlugs };
   // Subjects they chose to focus on (onboarding) come first; none chosen = all of their group.
   const focus = new Set(profile?.subjectSlugs ?? []);
   const focusRank = (slug: string | null | undefined) => (focus.size && slug && focus.has(slug) ? 0 : 1);
   const mySubjects = levelSubjects
-    .filter((x) => subjectForGroup(x.slug, group, profile?.levelSlug) && (!focus.size || focus.has(x.slug)))
-    .sort((a, b) => groupRank(a.slug, group) - groupRank(b.slug, group));
+    .filter((x) => takesSubject(x.slug, studies))
+    .sort((a, b) => focusRank(a.slug) - focusRank(b.slug) || groupRank(a.slug, group) - groupRank(b.slug, group));
   const forYouExams = (exams.length ? exams : [])
-    .filter((e) => e.exam.mode !== "live" && subjectForGroup(e.subjectSlug, group, profile?.levelSlug))
+    .filter((e) => e.exam.mode !== "live" && takesSubject(e.subjectSlug, studies))
     .sort((a, b) => focusRank(a.subjectSlug) - focusRank(b.subjectSlug) || groupRank(a.subjectSlug, group) - groupRank(b.subjectSlug, group))
     .slice(0, 4);
   const articles = reading

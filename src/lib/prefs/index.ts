@@ -1,9 +1,9 @@
 import "server-only";
 
-import { eq } from "drizzle-orm";
+import { eq, sql } from "drizzle-orm";
 
 import { db } from "@/lib/db";
-import { profiles } from "@/lib/db/schema";
+import { levels, profiles } from "@/lib/db/schema";
 import { activePlan, planLimits } from "@/lib/plans";
 
 import { normalizePrefs, type Prefs } from "./defs";
@@ -39,10 +39,20 @@ export async function myPrefs(userId: string): Promise<MyPrefs> {
   };
 }
 
-/** The member's class and group from their setup (/welcome), or null when they haven't chosen one. */
-export async function myClass(userId: string): Promise<{ level: string; group: string | null } | null> {
-  const [row] = await db.select({ level: profiles.levelSlug, group: profiles.groupSlug }).from(profiles).where(eq(profiles.userId, userId));
-  return row?.level ? { level: row.level, group: row.group ?? null } : null;
+/** The member's class, group and subjects from their setup (/welcome), or null when they haven't chosen one. */
+export async function myClass(userId: string): Promise<{ level: string; group: string | null; subjects: string[] } | null> {
+  const [row] = await db.select({ level: profiles.levelSlug, group: profiles.groupSlug, subjects: profiles.subjectSlugs }).from(profiles).where(eq(profiles.userId, userId));
+  return row?.level ? { level: row.level, group: row.group ?? null, subjects: row.subjects ?? [] } : null;
+}
+
+/** The same with the class's name, for pages that say who a list is for. */
+export async function myClassNamed(userId: string) {
+  const [row] = await db
+    .select({ level: profiles.levelSlug, group: profiles.groupSlug, subjects: profiles.subjectSlugs, type: profiles.accountType, levelId: levels.id, nameBn: sql<string>`coalesce(${levels.nameBn}, '')`, nameEn: sql<string>`coalesce(${levels.nameEn}, '')` })
+    .from(profiles)
+    .leftJoin(levels, eq(levels.slug, profiles.levelSlug))
+    .where(eq(profiles.userId, userId));
+  return row?.level && row.levelId ? { level: row.level, group: row.group ?? null, subjects: row.subjects ?? [], student: !row.type || row.type === "student", levelId: row.levelId, nameBn: row.nameBn, nameEn: row.nameEn } : null;
 }
 
 /** Merges a change into the saved prefs (normalised, so nothing invalid is ever stored). */

@@ -21,6 +21,7 @@ import { useEffect, useMemo, useState } from "react";
 import { saveOnboarding, skipOnboarding } from "@/app/actions/account";
 import type { Dict } from "@/lib/i18n/dict";
 import { GROUP_LEVELS, subjectForGroup, groupRank } from "@/lib/syllabus/groups";
+import { subjectChoices } from "@/lib/syllabus/choices";
 import { cn } from "@/lib/utils";
 
 type Type = "general" | "student" | "teacher";
@@ -56,6 +57,7 @@ export function OnboardingForm({
   subjects,
   interests,
   initial,
+  only,
 }: {
   locale: string;
   t: Dict["onboarding"];
@@ -64,6 +66,8 @@ export function OnboardingForm({
   /** Subjects per level slug (slug + name). */
   subjects: Record<string, Option[]>;
   interests: Option[];
+  /** Opened from a page to change just this: the class (with its subjects) or only the subjects. */
+  only?: "class" | "subjects" | null;
   initial: {
     accountType: Type | null;
     levelSlug: string | null;
@@ -76,8 +80,8 @@ export function OnboardingForm({
     studyTime: Time | null;
   };
 }) {
-  const [step, setStep] = useState<Step>("who");
-  const [type, setType] = useState<Type | null>(initial.accountType);
+  const [step, setStep] = useState<Step>(only === "class" ? "level" : only === "subjects" ? "subjects" : "who");
+  const [type, setType] = useState<Type | null>(initial.accountType ?? (only ? "student" : null));
   const [level, setLevel] = useState<string | null>(initial.levelSlug);
   const [group, setGroup] = useState<Group | null>(initial.groupSlug);
   const [subs, setSubs] = useState<string[]>(initial.subjectSlugs);
@@ -97,7 +101,8 @@ export function OnboardingForm({
     };
   }, []);
 
-  const steps = stepsFor(type);
+  const steps: Step[] = only === "class" ? ["level", "subjects"] : only === "subjects" ? ["subjects"] : stepsFor(type);
+  const last = !!only && steps.indexOf(step) === steps.length - 1;
   const at = Math.max(0, steps.indexOf(step));
   const nf = (v: number) => v.toLocaleString(locale === "bn" ? "bn-BD" : "en-US");
   const levelName = levels.find((l) => l.value === level)?.label ?? "";
@@ -108,12 +113,18 @@ export function OnboardingForm({
     return list.filter((x) => subjectForGroup(x.value, g, level)).sort((a, b) => groupRank(a.value, g) - groupRank(b.value, g));
   }, [level, group, subjects, type]);
 
+  // SSC and HSC students choose some of their subjects: asked by name, with the compulsory ones shown as given.
+  const choices = type === "student" ? subjectChoices(level, group) : null;
+  const chosen = choices ? subs.filter((s) => choices.choose.some((c) => c.slug === s)) : [];
+
   const [today] = useState(() => new Date(Date.now() + 6 * 3600_000).toISOString().slice(0, 10));
   const canNext =
     step === "who"
       ? !!type
       : step === "level"
         ? !!level && (type !== "student" || !hasGroups(level) || !!group)
+        : step === "subjects"
+          ? !choices || chosen.length > 0
         : step === "goal"
           ? !!goal
           : step === "interests"
@@ -121,7 +132,7 @@ export function OnboardingForm({
             : true;
 
   const go = (d: 1 | -1) => {
-    const list = stepsFor(type);
+    const list = steps;
     const i = list.indexOf(step);
     setStep(list[Math.min(list.length - 1, Math.max(0, i + d))]!);
     window.scrollTo({ top: 0 });
@@ -136,7 +147,7 @@ export function OnboardingForm({
       levelSlug: type === "general" ? null : level,
       groupSlug: student && hasGroups(level) ? group : null,
       interests: picked,
-      subjectSlugs: type === "general" ? [] : subs.filter((s) => levelSubjects.some((x) => x.value === s)),
+      subjectSlugs: type === "general" ? [] : choices ? chosen : subs.filter((s) => levelSubjects.some((x) => x.value === s)),
       goal: type === "teacher" ? "teach" : goal,
       targetExamAt: student && date ? date : null,
       dailyMinutes: type === "teacher" ? null : minutes,
@@ -231,8 +242,30 @@ export function OnboardingForm({
 
         {step === "subjects" && (
           <>
-            {title(type === "teacher" ? t.teachSubjectsTitle : t.subjectsTitle, type === "teacher" ? undefined : t.subjectsText)}
-            {levelSubjects.length === 0 ? (
+            {title(type === "teacher" ? t.teachSubjectsTitle : choices ? t.chooseTitle : t.subjectsTitle, type === "teacher" ? undefined : choices ? t.chooseText : t.subjectsText)}
+            {choices ? (
+              <>
+                <h3 className="mt-1 text-sm font-semibold text-muted-foreground">{t.chooseOwn}</h3>
+                <div className="flex flex-wrap gap-2">
+                  {choices.choose.map((o) => {
+                    const on = chosen.includes(o.slug);
+                    return (
+                      <button key={o.slug} type="button" aria-pressed={on} onClick={() => setSubs((p) => (on ? p.filter((x) => x !== o.slug) : [...p, o.slug]))} className={chip(on)}>
+                        {on && <Check className="size-4" />} {locale === "bn" ? o.bn : o.en}
+                      </button>
+                    );
+                  })}
+                </div>
+                <h3 className="mt-3 text-sm font-semibold text-muted-foreground">{t.everyone}</h3>
+                <ul className="flex flex-wrap gap-2">
+                  {choices.all.map((o) => (
+                    <li key={o.slug} className="inline-flex min-h-9 items-center gap-1.5 rounded-full bg-muted px-3.5 text-sm font-medium text-muted-foreground">
+                      <Check className="size-3.5" /> {locale === "bn" ? o.bn : o.en}
+                    </li>
+                  ))}
+                </ul>
+              </>
+            ) : levelSubjects.length === 0 ? (
               <p className="rounded-2xl bg-muted p-4 text-sm">{t.noSubjects}</p>
             ) : (
               <div className="flex flex-wrap gap-2">
@@ -348,10 +381,10 @@ export function OnboardingForm({
                   <span className="font-medium">{type === "student" && group && hasGroups(level) ? t.doneSpace.replace("{level}", levelName).replace("{group}", t.groups[group]) : levelName}</span>
                 </li>
               )}
-              {type !== "general" && subs.length > 0 && (
+              {type !== "general" && (choices ? chosen : subs).length > 0 && (
                 <li className="flex items-center gap-3 rounded-2xl bg-card p-3.5 shadow-soft">
                   <BookOpenCheck className="size-5 shrink-0" />
-                  <span className="font-medium">{t.doneSubjects.replace("{n}", nf(subs.length))}</span>
+                  <span className="font-medium">{t.doneSubjects.replace("{n}", nf((choices ? chosen : subs).length))}</span>
                 </li>
               )}
               {goal && type !== "teacher" && (
@@ -392,17 +425,17 @@ export function OnboardingForm({
           <button
             type="button"
             onClick={async () => {
-              await skipOnboarding().catch(() => null);
+              if (!only) await skipOnboarding().catch(() => null);
               window.location.assign(next);
             }}
             className="h-12 rounded-full px-5 text-sm font-semibold text-muted-foreground hover:bg-muted"
           >
-            {t.skip}
+            {only ? t.back : t.skip}
           </button>
         )}
-        {step === "done" ? (
-          <button type="button" disabled={busy} onClick={finish} className="h-12 min-w-36 rounded-full bg-foreground px-7 font-semibold text-background disabled:opacity-50">
-            {busy ? "…" : t.finish2}
+        {step === "done" || last ? (
+          <button type="button" disabled={busy || !canNext} onClick={finish} className="h-12 min-w-36 rounded-full bg-foreground px-7 font-semibold text-background disabled:opacity-50">
+            {busy ? "…" : last ? t.save : t.finish2}
           </button>
         ) : (
           <button type="button" disabled={!canNext} onClick={() => go(1)} className="h-12 min-w-36 rounded-full bg-foreground px-7 font-semibold text-background transition disabled:opacity-40">
