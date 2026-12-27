@@ -60,7 +60,7 @@ export async function markLesson(lessonId: string, done: boolean): Promise<{ ok?
     await uncompleteLesson(user.id, lessonId);
     return { ok: true };
   }
-  const r = await completeLesson(user.id, lessonId);
+  const r = await completeLesson(user.id, lessonId, { staff: roleAtLeast(user.role, "teacher") });
   if (!r.ok) return { error: r.error, missing: r.missing };
   return { ok: true, courseDone: r.courseDone, serial: r.serial };
 }

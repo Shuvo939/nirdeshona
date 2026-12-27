@@ -7,6 +7,9 @@ updated: 2026-12-27
 
 ## December 2026
 
+### The GPA tool counts like the boards
+SSC and HSC GPAs are now rounded to two decimals as the boards print them: 28 points over 6 subjects is 4.67 (it said 4.66). And after logging in, the very page you asked for opens.
+
 ### A tidier course on computers
 Every course page now has the whole course at the left: sections, chapters and lessons, with the one you are reading marked. At the right are your progress, the next lesson, the daily goal, what is on this page, and tools such as Q&A, notes and Disha, so the top bar is much lighter. Phones stay as they were.
 

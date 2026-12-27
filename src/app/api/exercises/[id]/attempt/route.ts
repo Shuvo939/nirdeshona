@@ -1,6 +1,7 @@
 import { z } from "zod";
 
 import { getSessionUser } from "@/lib/auth/session";
+import { ipOf, rateLimited, tooMany } from "@/lib/edge";
 import { json, sameOrigin } from "@/lib/http";
 import { attemptsUsed, checkOnServer, getExercise, isAssessed, saveAttempt } from "@/lib/exercises";
 import { readSettings } from "@/lib/exercises/settings";
@@ -25,6 +26,7 @@ const Body = z.union([
 
 export async function POST(req: Request, ctx: RouteContext<"/api/exercises/[id]/attempt">) {
   if (!sameOrigin(req)) return json({ error: "forbidden" }, 403);
+  if (await rateLimited("bulk", `exercise:${ipOf(req)}`)) return tooMany();
   const { id } = await ctx.params;
   const row = await getExercise(id);
   if (!row || row.status !== "published") return json({ error: "not_found" }, 404);

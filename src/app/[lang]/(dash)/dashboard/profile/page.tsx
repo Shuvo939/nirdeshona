@@ -76,7 +76,7 @@ export default async function MyProfilePage({ params, searchParams }: PageProps<
           const line = [lang === "bn" ? u.levelBn : u.levelEn, u.institution, u.district].filter(Boolean).join(" · ");
           return (
             <li key={u.id} className="flex items-center gap-3 py-3.5">
-              <Link href={to} className="shrink-0">
+              <Link href={to} aria-label={u.name} className="shrink-0">
                 <UserAvatar name={u.name} image={u.image} className="size-14 rounded-full text-base" />
               </Link>
               <div className="min-w-0 flex-1">

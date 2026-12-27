@@ -62,8 +62,9 @@ export function boardGpa(compulsory: BoardSubject[], optional?: BoardSubject | n
   const sum = compulsory.reduce((t, s) => t + s.point, 0);
   const bonus = optional ? Math.max(0, optional.point - 2) : 0;
   const withoutOptional = passed ? round2(sum / compulsory.length) : 0;
-  // Results are published to two decimals, truncated rather than rounded up.
-  const gpa = passed ? Math.min(5, Math.floor(((sum + bonus) / compulsory.length) * 100) / 100) : 0;
+  // Boards round to two decimals: 28 points over 6 subjects is printed as 4.67 (Dhaka board, HSC 2025
+  // re-scrutiny list: 169 results of 4.67 and none of 4.66). Points are halves, so multiply first.
+  const gpa = passed ? Math.min(5, Math.round(((sum + bonus) * 100) / compulsory.length) / 100) : 0;
   return { gpa, passed, withoutOptional, letter: passed ? gpaLetter(gpa) : "F" };
 }
 

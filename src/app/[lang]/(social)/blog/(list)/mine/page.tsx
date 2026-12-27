@@ -29,7 +29,6 @@ export default async function MyBlogPage({ params }: PageProps<"/[lang]/blog/min
   const [categories, counts] = await Promise.all([getCategories(section.id), categoryCounts(section.id, section.kind, lang)]);
   return (
     <>
-      <h1 className="sr-only">{pick(section, "name", lang)}</h1>
       <BlogHome locale={lang} sectionId={section.id} categories={categories} counts={counts} viewer={viewer} />
     </>
   );

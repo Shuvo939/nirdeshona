@@ -48,7 +48,7 @@ export async function generateMetadata({ params }: PageProps<"/[lang]/u/[slug]">
   if (!p || p.banned || !isLocale(lang)) return { robots: { index: false } };
   return {
     title: p.username ? `${p.name} (@${p.username})` : p.name,
-    description: p.bio ?? undefined,
+    description: p.bio || getDict(lang).profile.metaDescription.replace("{name}", p.name),
     alternates: { canonical: profileHref(lang, p) },
     // Members who haven't picked a username stay out of search results.
     robots: p.username ? undefined : { index: false },
@@ -194,7 +194,7 @@ export default async function PublicProfilePage({ params, searchParams }: PagePr
           const to = profileHref(locale, m);
           return (
             <li key={m.id} className="flex gap-3 border-b border-border py-3 last:border-b-0">
-              <Link href={to} className="shrink-0">
+              <Link href={to} aria-label={m.name} className="shrink-0">
                 <UserAvatar name={m.name} image={m.image} className="size-12 text-base" />
               </Link>
               <div className="min-w-0 flex-1">

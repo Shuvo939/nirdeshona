@@ -36,7 +36,7 @@ export default async function ExercisesAdmin({ params, searchParams }: PageProps
       <form method="get" className="mb-4 flex flex-wrap gap-2">
         <input name="q" defaultValue={q} placeholder="Search title or slug" className={`${input} max-w-xs`} />
         <VoiceButton />
-        <select name="kind" defaultValue={kind ?? ""} className={`${input} w-auto`}>
+        <select name="kind" aria-label="Kind" defaultValue={kind ?? ""} className={`${input} w-auto`}>
           <option value="">All types</option>
           {KINDS.map((k) => (
             <option key={k} value={k}>
@@ -44,7 +44,7 @@ export default async function ExercisesAdmin({ params, searchParams }: PageProps
             </option>
           ))}
         </select>
-        <select name="status" defaultValue={status ?? ""} className={`${input} w-auto`}>
+        <select name="status" aria-label="Status" defaultValue={status ?? ""} className={`${input} w-auto`}>
           <option value="">Any status</option>
           <option value="draft">Draft</option>
           <option value="published">Published</option>

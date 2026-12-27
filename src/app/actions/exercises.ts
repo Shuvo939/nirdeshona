@@ -7,6 +7,7 @@ import { z } from "zod";
 
 import { logActivity } from "@/lib/audit";
 import { ActionError, actionUser, fieldErrors, type ActionState } from "@/lib/auth/action";
+import { canEditExercise, NOT_YOURS } from "@/lib/auth/ownership";
 import { db } from "@/lib/db";
 import { exerciseAttempts, exercises } from "@/lib/db/schema";
 import { KINDS } from "@/lib/exercises/model";
@@ -87,6 +88,7 @@ export async function saveExercise(_prev: ActionState, form: FormData): Promise<
     const parsed = Input.safeParse(Object.fromEntries(form));
     if (!parsed.success) return { fieldErrors: fieldErrors(parsed.error.issues) };
     const v = parsed.data;
+    if (v.id && !(await canEditExercise(user, v.id))) throw new ActionError(NOT_YOURS);
     const p = parseExercise(v.kind, v.source);
     if (!p.ok) return { fieldErrors: { source: p.error } };
 
@@ -132,6 +134,7 @@ export async function deleteExercise(id: string): Promise<{ archived?: boolean; 
   try {
     const user = await actionUser("teacher");
     if (!z.uuid().safeParse(id).success) throw new ActionError("Not found");
+    if (!(await canEditExercise(user, id))) throw new ActionError(NOT_YOURS);
     const [{ n }] = await db.select({ n: count() }).from(exerciseAttempts).where(eq(exerciseAttempts.exerciseId, id));
     if (n > 0) {
       await db.update(exercises).set({ status: "archived", updatedBy: user.id, updatedAt: new Date() }).where(eq(exercises.id, id));

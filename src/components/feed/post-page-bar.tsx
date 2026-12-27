@@ -10,7 +10,7 @@ export function PostPageBar({ back, backLabel, title, sub }: { back: string; bac
         <ArrowLeft className="size-5" />
       </Link>
       <div className="min-w-0">
-        <p className="truncate text-[15px] font-bold leading-tight">{title}</p>
+        <h1 className="truncate text-[15px] font-bold leading-tight">{title}</h1>
         {sub && <p className="truncate text-xs text-muted-foreground">{sub}</p>}
       </div>
     </div>

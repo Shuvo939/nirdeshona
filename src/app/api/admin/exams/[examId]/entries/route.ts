@@ -1,6 +1,7 @@
 import { z } from "zod";
 
 import { logActivity } from "@/lib/audit";
+import { canEditExam } from "@/lib/auth/ownership";
 import { getSessionUser, roleAtLeast } from "@/lib/auth/session";
 import { entriesForStaff } from "@/lib/exam/competition";
 
@@ -16,6 +17,8 @@ export async function GET(_req: Request, ctx: RouteContext<"/api/admin/exams/[ex
   if (!me || !roleAtLeast(me.role, "teacher")) return new Response("forbidden", { status: 403 });
   const { examId } = await ctx.params;
   if (!z.uuid().safeParse(examId).success) return new Response("not found", { status: 404 });
+  // The list has phone numbers and e-mails: an instructor gets only their own competition's.
+  if (!(await canEditExam(me, examId))) return new Response("forbidden", { status: 403 });
   const rows = await entriesForStaff(examId);
   const head = ["rank", "certificate", "serial", "name", "phone", "institution", "class", "email", "marks", "max_marks", "attempt_status", "registered_at"];
   const lines = [

@@ -64,8 +64,8 @@ export default async function SectionPage({ params }: PageProps<"/[lang]/[sectio
   return (
     <>
       {slug === "blog" ? (
-        // The blog is a feed: no page header, the three columns start right under the site header.
-        <h1 className="sr-only">{name}</h1>
+        // The blog is a feed: no page header (its own header in the feed has the h1).
+        null
       ) : (
       <PageHero
         title={name}

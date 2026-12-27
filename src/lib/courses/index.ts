@@ -24,6 +24,7 @@ import {
   users,
 } from "@/lib/db/schema";
 
+import { courseTier, lessonIsPro, lessonOpen } from "./access";
 import { lockedLessons } from "./gating";
 
 /*
@@ -221,17 +222,20 @@ export async function unpassedExercises(userId: string, body: string): Promise<s
 
 export type CompleteResult =
   | { ok: true; courseDone: boolean; serial: string | null }
-  | { ok: false; error: "not_enrolled" | "not_found" | "locked" | "quiz_not_passed" | "exercises_not_passed"; missing?: string[] };
+  | { ok: false; error: "not_enrolled" | "not_found" | "locked" | "pro" | "quiz_not_passed" | "exercises_not_passed"; missing?: string[] };
 
-export async function completeLesson(userId: string, lessonId: string): Promise<CompleteResult> {
+/** `staff`: a teacher going through the course; the Pro check is for learners. */
+export async function completeLesson(userId: string, lessonId: string, opts: { staff?: boolean } = {}): Promise<CompleteResult> {
   const [row] = await db
-    .select({ lesson: courseLessons, passPercent: courses.passPercent, certificate: courses.certificate, title: courses.title, sequential: courses.sequential })
+    .select({ lesson: courseLessons, passPercent: courses.passPercent, certificate: courses.certificate, title: courses.title, sequential: courses.sequential, access: courses.access })
     .from(courseLessons)
     .innerJoin(courses, eq(courses.id, courseLessons.courseId))
     .where(eq(courseLessons.id, lessonId));
   if (!row) return { ok: false, error: "not_found" };
   const { lesson } = row;
   if (!(await getEnrollment(userId, lesson.courseId))) return { ok: false, error: "not_enrolled" };
+  // A lesson the learner can't open can't be finished either, or a certificate could skip the Pro lessons.
+  if (!opts.staff && lessonIsPro(row.access, lesson) && !lessonOpen(row.access, lesson, await courseTier(userId, lesson.courseId))) return { ok: false, error: "pro" };
   if (row.sequential) {
     const [curriculum, done] = await Promise.all([getCurriculum(lesson.courseId), completedLessonIds(userId, lesson.courseId)]);
     if (lockedLessons(curriculum.flatMap((m) => m.lessons), done).has(lesson.id)) return { ok: false, error: "locked" };

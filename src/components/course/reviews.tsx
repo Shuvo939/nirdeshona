@@ -206,7 +206,7 @@ function ReviewCard({ r, courseId, viewerId, staff, locale, labels: L }: { r: Re
   return (
     <article className={cn("rounded-3xl border border-border bg-card p-4 shadow-soft sm:p-5", r.hidden && "opacity-60")}>
       <div className="flex items-start gap-3">
-        <Link href={link} className="shrink-0">
+        <Link href={link} aria-label={r.name} className="shrink-0">
           <UserAvatar name={r.name} image={r.image} className="size-10 text-sm" />
         </Link>
         <div className="min-w-0 flex-1">
