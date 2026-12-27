@@ -6,7 +6,7 @@ import { rankFeed, type RankSignals } from "@/lib/blog/rank";
 import { BLOG_SECTION } from "@/lib/blog/rules";
 import { getCategory, getSection } from "@/lib/content/queries";
 import { feedKindOf, mixedByIds, mixedOrder, type MixedItem } from "@/lib/feed/mixed";
-import { learned, peerItems, topicChoices, topicNames } from "@/lib/feed/learn";
+import { learned, peerItems, seedTopics, topicChoices, topicNames } from "@/lib/feed/learn";
 import { isThin, levelCategory, type Why } from "@/lib/feed/learn-rules";
 import { feedActivities, studyOf } from "@/lib/feed/activity";
 import { activityItem } from "@/lib/feed/activity-item";
@@ -95,19 +95,21 @@ export async function forYouPage(b: { locale: Locale; cat?: string; offset: numb
     const items = await annotate(await mixedByIds(order.slice(offset, offset + PAGE), viewer, locale), why, locale);
     return { items: weave<(typeof items)[number] | ReturnType<typeof activityItem>, ReturnType<typeof activityItem>>(items, cards.map(activityItem)), more: order.length > offset + PAGE, ...extra };
   }
-  const [cands, mine, mem, peers, extra] = await Promise.all([
+  const [cands, mine, mem, peers, extra, about] = await Promise.all([
     feedCandidates(locale, sc.section.id, sc.categoryId),
     user ? viewerSignals(user.id, sc.section.id).catch((): RankSignals => ({})) : Promise.resolve({} as RankSignals),
     user ? learned(user.id).catch(() => null) : Promise.resolve(null),
     user ? peerItems(user.id).catch(() => ({}) as Record<string, number>) : Promise.resolve({} as Record<string, number>),
     start(),
+    user ? seedTopics(user.id).catch(() => null) : Promise.resolve(null),
   ]);
   const s = b.signals;
   const signals: RankSignals = {
     read: merge(merge(s.read, mine.read), mem?.state.read),
     seen: merge(s.seen, mem?.state.seen),
     hidden: [...(s.hidden ?? []), ...(mem?.state.hidden ?? [])],
-    cats: merge(s.cats, mine.cats),
+    cats: merge(merge(s.cats, mine.cats), about?.topics),
+    words: about?.words,
     authors: merge(s.authors, mine.authors),
     less: s.less,
     prefs: s.prefs,

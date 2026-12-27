@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { ScrollText } from "@/components/icons";
+import { VisitMark } from "@/components/feed/visit-mark";
 import { notFound } from "next/navigation";
 
 import { GroupIcon } from "@/components/forum/group-icon";
@@ -63,6 +64,7 @@ export default async function GroupPage({ params, searchParams }: PageProps<"/[l
 
   return (
     <CommunityFrame locale={locale} left={<MyGroupsRail locale={locale} />} right={<RulesCard locale={locale} />}>
+      <VisitMark topics={[group.slug]} />
       {/* Facebook-style group top: a 3:1 cover and the group's picture; admins change both right here. */}
       <header className="overflow-hidden rounded-2xl border border-border bg-card shadow-soft">
         <div className="hero-pattern relative aspect-[3/1] max-h-64 w-full">

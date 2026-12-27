@@ -1,18 +1,17 @@
 "use client";
 
-import { Ban, Check, Loader2, Minus, Plus, RotateCcw, Search, Settings, SlidersHorizontal, X } from "@/components/icons";
-import { useCallback, useRef, useState } from "react";
+import { Ban, Check, Loader2, Minus, Plus, Search, SlidersHorizontal, X } from "@/components/icons";
+import { useCallback, useState } from "react";
 
 import { useAccount } from "@/components/account/account-provider";
 import { useConfirm } from "@/components/ui/confirm";
 import Link from "@/components/ui/link";
-import { Popover } from "@/components/ui/popover";
 import { Overlay } from "@/components/ui/sheet";
 import { UserAvatar } from "@/components/ui/user-avatar";
-import { feedHistory, feedPrefs } from "@/lib/blog/history";
+import { feedPrefs } from "@/lib/blog/history";
 import { feedSignal, sendNow } from "@/lib/feed/signals";
 import { toast } from "@/components/community/toast";
-import { formatDate, type Locale } from "@/lib/i18n/config";
+import type { Locale } from "@/lib/i18n/config";
 import type { Dict } from "@/lib/i18n/dict";
 import { cn } from "@/lib/utils";
 import { VoiceButton } from "@/components/ui/voice-button";
@@ -24,7 +23,6 @@ type Person = { id: string; name: string; image: string | null };
 type Data = {
   signedIn: boolean;
   learn?: boolean;
-  restoreUntil?: string | null;
   interests?: Topic[];
   blocked?: Topic[];
   muted?: Person[];
@@ -74,7 +72,8 @@ const round = "grid size-9 shrink-0 place-items-center rounded-full bg-muted tra
  * The ⚙ on the feed: what the feed learned on its own (Medium's "Refine recommendations",
  * Quora's interests). Four tabs — interests (more / less / not this, strongest first), find topics
  * (search groups, subjects, exam levels and blog topics), writers (read most, muted) and hidden —
- * with the numbers on top and "start over" tucked under ⋯. Every change is learned at once.
+ * with the numbers on top. Every change is learned at once; there is no "start over": old interests
+ * fade by themselves.
  */
 export function FeedSettings({ L, locale, loginHref, onDone }: { L: FeedSettingsLabels; locale: Locale; loginHref: string; onDone: () => void }) {
   const [open, setOpen] = useState(false);
@@ -83,8 +82,6 @@ export function FeedSettings({ L, locale, loginHref, onDone }: { L: FeedSettings
   const [changed, setChanged] = useState(false);
   const [tab, setTab] = useState<Tab>("interests");
   const [q, setQ] = useState("");
-  const [menu, setMenu] = useState(false);
-  const menuBtn = useRef<HTMLButtonElement>(null);
   const [confirm, dialog] = useConfirm(locale);
   const { user } = useAccount();
   const nf = (n: number) => n.toLocaleString(locale === "en" ? "en-US" : "bn-BD");
@@ -150,7 +147,6 @@ export function FeedSettings({ L, locale, loginHref, onDone }: { L: FeedSettings
 
   const close = () => {
     setOpen(false);
-    setMenu(false);
     if (changed) onDone();
     setChanged(false);
   };
@@ -167,23 +163,6 @@ export function FeedSettings({ L, locale, loginHref, onDone }: { L: FeedSettings
     keep(locale, null);
     setBusy(null);
   };
-  const bringBack = async () => {
-    setBusy("restore");
-    await fetch("/api/feed/profile", { method: "PUT", headers: { "content-type": "application/json" }, body: JSON.stringify({ restore: true }) }).catch(() => {});
-    setChanged(true);
-    keep(locale, null);
-    await load(true);
-    toast(L.restored, 3200);
-    setBusy(null);
-  };
-  const clearedRow = data?.restoreUntil && (
-    <div className="flex items-center gap-3 rounded-2xl border border-border p-4">
-      <p className="min-w-0 flex-1 text-sm leading-relaxed">{fill(L.cleared, { d: formatDate(data.restoreUntil, locale) })}</p>
-      <button type="button" disabled={busy === "restore"} onClick={() => void bringBack()} className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full bg-primary px-4 text-sm font-semibold text-primary-foreground disabled:opacity-60">
-        {busy === "restore" ? <Loader2 className="size-4 animate-spin" /> : <RotateCcw className="size-4" />} {L.restoreAll}
-      </button>
-    </div>
-  );
   const offCards = typeof window === "undefined" ? [] : (feedPrefs.get().off ?? []).filter((k): k is keyof typeof L.cards => k in L.cards);
   const showCard = (k: string) => {
     feedPrefs.set({ ...feedPrefs.get(), off: offCards.filter((x) => x !== k) });
@@ -216,19 +195,6 @@ export function FeedSettings({ L, locale, loginHref, onDone }: { L: FeedSettings
       </ul>
     </section>
   );
-  const reset = async () => {
-    setMenu(false);
-    if (!(await confirm({ title: L.resetTitle, text: user ? `${L.resetText} ${L.resetBack}` : L.resetText, confirmLabel: L.resetYes, icon: <RotateCcw className="size-5" /> }))) return;
-    feedHistory.reset();
-    // The switches stay as the reader set them; only what was learned is cleared.
-    const { learn, off } = feedPrefs.get();
-    feedPrefs.set({ ...(learn === false ? { learn } : {}), ...(off?.length ? { off } : {}) });
-    if (user) await fetch("/api/feed/profile", { method: "DELETE" }).catch(() => {});
-    setChanged(true);
-    keep(locale, null);
-    await load(true);
-  };
-
   const localMuted = typeof window === "undefined" ? [] : (feedPrefs.get().muted ?? []);
   const names = typeof window === "undefined" ? {} : (feedPrefs.get().names ?? {});
   const mutedPeople: Person[] = data?.signedIn ? (data.muted ?? []) : localMuted.map((id) => ({ id, name: names[id] ?? id, image: null }));
@@ -245,26 +211,6 @@ export function FeedSettings({ L, locale, loginHref, onDone }: { L: FeedSettings
     </li>
   );
   const pill = "h-9 shrink-0 rounded-full bg-muted px-4 text-sm font-semibold hover:bg-foreground/10 disabled:opacity-40";
-
-  // Title on the left; a settings button by the close button holds the rare "start over".
-  const header = (
-    <div className="flex w-full items-center gap-1">
-      <span className="min-w-0 flex-1 truncate">{L.title}</span>
-      {data?.signedIn !== false && (
-        <>
-          <button ref={menuBtn} type="button" aria-label={L.options} aria-expanded={menu} onClick={() => setMenu((v) => !v)} className="grid size-10 place-items-center rounded-full text-muted-foreground hover:bg-muted hover:text-foreground">
-            <Settings className="size-5" />
-          </button>
-          {/* In <body>, above the sheet: "start over" is a rare, careful step, so it hides here. */}
-          <Popover open={menu} onClose={() => setMenu(false)} anchor={menuBtn} width={240} label={L.options} className="z-[95] p-1.5">
-            <button type="button" role="menuitem" onClick={() => void reset()} className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-sm font-semibold text-danger hover:bg-danger-soft">
-              <RotateCcw className="size-4" /> {L.reset}
-            </button>
-          </Popover>
-        </>
-      )}
-    </div>
-  );
 
   return (
     <>
@@ -287,7 +233,7 @@ export function FeedSettings({ L, locale, loginHref, onDone }: { L: FeedSettings
         open={open}
         onClose={close}
         side="full"
-        title={header}
+        title={L.title}
         closeLabel={L.done}
         z={85}
         footer={
@@ -301,7 +247,6 @@ export function FeedSettings({ L, locale, loginHref, onDone }: { L: FeedSettings
         <div className="mx-auto flex w-full max-w-xl flex-col gap-4 px-4 py-4">
           <p className="text-sm leading-relaxed text-muted-foreground">{L.lead}</p>
           {data && learnRow}
-          {clearedRow}
           {data && !data.signedIn && cardsOff}
           {!data ? (
             <p className="flex items-center gap-2 text-sm text-muted-foreground">
@@ -330,9 +275,6 @@ export function FeedSettings({ L, locale, loginHref, onDone }: { L: FeedSettings
                   </ul>
                 </section>
               )}
-              <button type="button" onClick={() => void reset()} className="inline-flex items-center gap-2 self-start text-sm font-semibold text-danger">
-                <RotateCcw className="size-4" /> {L.reset}
-              </button>
             </>
           ) : (
             <>

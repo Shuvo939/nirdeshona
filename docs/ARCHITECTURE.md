@@ -465,5 +465,9 @@ weak chapters, open attempt, due revision and enrolled courses in one query. The
 study cards go between the posts, `rank.ts` the posts), home, `/exams` and `/courses` (`picks.ts`).
 
 - `users.prefs.learn = false` pauses it: nothing is recorded or used except what the member says outright ("not interested", mute). Nothing is deleted.
-- "Start over" moves the memory to `feed_memory_trash`; it can be brought back for 30 days, then the cron erases it.
+- There is no reset: interests fade by themselves (`feed_memory_trash` is left from the old "start over" and stays empty).
+- Beyond topics: `keywords.ts` takes the main words of a post (keys `w:<word>`), so interests finer than any category work without tagging; `rank.ts` counts
+  rare words more. A search adds its topics and words, never its text. `about.ts` reads the member's own profile (class, group, goal, sections, about text,
+  work) each time; nothing of it is copied.
+- `blendBlog()` keeps the team's blog in "All posts": one after every two or three posts by people, in the reader's own order, until none is unread.
 - Staff see topics only as counts of three or more members (`lib/admin/interests.ts`). Nothing here goes to an AI provider or out of the site.

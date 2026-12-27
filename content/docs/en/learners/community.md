@@ -19,7 +19,7 @@ Besides posts, the community feed brings questions, exams, courses and the place
 - Don't like a card? **⋯ → Show less like this**, with an undo right there.
 - **Your feed** at the top lists your interests; turn each up or down.
 - The switch there pauses learning and deletes nothing. Turn it on and it goes on from where it was.
-- **Start over** clears what was learned. **Bring them back** undoes it for 30 days.
+- Old interests fade by themselves, so the feed follows you as you are now. Press ⊘ next to a topic you no longer want.
 
 ## Writing for Nirdeshona
 

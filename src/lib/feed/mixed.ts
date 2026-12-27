@@ -5,7 +5,7 @@ import { and, desc, eq, sql } from "drizzle-orm";
 
 import { feedByIds, feedCandidates, toFeedPost, viewerSignals } from "@/lib/blog/feed";
 import { postPreview } from "@/lib/blog/media";
-import { rankFeed, type RankCandidate, type RankSignals } from "@/lib/blog/rank";
+import { blendBlog, rankFeed, type RankCandidate, type RankSignals } from "@/lib/blog/rank";
 import { db } from "@/lib/db";
 import { comments, forumGroups, forumThreads, forumVotes, groupMembers, threadBookmarks } from "@/lib/db/schema";
 import { postToCard, postsByIds } from "@/lib/forum/groups";
@@ -15,6 +15,7 @@ import { followedIds } from "@/lib/people/follows";
 import { learned, peerItems, seedTopics } from "@/lib/feed/learn";
 import { tagTopic, type Why } from "@/lib/feed/learn-rules";
 import { autoTopics, levelsOf } from "@/lib/feed/auto-topics";
+import { keywordsOf } from "@/lib/feed/keywords";
 import { topicVocab } from "@/lib/feed/topics";
 
 /*
@@ -62,6 +63,7 @@ async function threadCandidatesNow(): Promise<ThreadCandidate[]> {
       score: forumThreads.score,
       comments: forumThreads.commentCount,
       tags: forumThreads.tags,
+      title: forumThreads.title,
       text: sql<string>`left(${forumThreads.body}, 700)`,
     })
     .from(forumThreads)
@@ -84,6 +86,7 @@ async function threadCandidatesNow(): Promise<ThreadCandidate[]> {
     // What the feed learns from (lib/feed/learn.ts uses the same list): group, "#tags".
     // Plus topics found in its own words (subject, exam level), so an untagged post still has some.
     topics: [r.group, ...r.tags.map(tagTopic), ...autoTopics(r.text ?? "", vocab, "")].filter((x): x is string => !!x),
+    words: keywordsOf(r.title ?? "", r.text ?? ""),
     kind: "post" as const,
     authorId: r.anonymous ? null : r.authorId,
     ownerId: r.authorId,
@@ -289,7 +292,7 @@ export async function mixedOrder(opts: {
       .map((c) => c.id);
   }
   const s = opts.signals ?? {};
-  const [mem, peer, seed] = await Promise.all([memory, peers, personal ? seedTopics(opts.viewer!.id).catch(() => ({})) : Promise.resolve({})]);
+  const [mem, peer, seed] = await Promise.all([memory, peers, personal ? seedTopics(opts.viewer!.id).catch(() => null) : Promise.resolve(null)]);
   // Once the feed has learned about this member, likes / saves / comments already went into it
   // (as events); the older tallies only fill in the start.
   const tally = mem && Object.keys(mem.profile.topics).length ? 0.3 : 1;
@@ -298,9 +301,10 @@ export async function mixedOrder(opts: {
     read: merge(s.read, mineBlog.read, mineThreads.read, mem?.state.read),
     seen: merge(s.seen, mem?.state.seen),
     hidden: [...(s.hidden ?? []), ...(mem?.state.hidden ?? [])],
-    // A new member's class and subjects start their topics (lib/feed/learn.ts seedTopics).
-    cats: merge(s.cats, scale(mineBlog.cats), scale(mineThreads.cats), seed, opts.study),
+    // What their profile says (class, subjects, goal, about text) starts their topics (lib/feed/learn.ts seedTopics).
+    cats: merge(s.cats, scale(mineBlog.cats), scale(mineThreads.cats), seed?.topics, opts.study),
     authors: merge(s.authors, scale(mineBlog.authors), scale(mineThreads.authors)),
+    words: seed?.words,
     less: s.less,
     prefs: s.prefs,
     profile: mem?.profile,
@@ -309,5 +313,7 @@ export async function mixedOrder(opts: {
     level: opts.level ?? null,
     ...(await social),
   };
-  return rankFeed(all, signals, { now: Date.now(), seed: opts.seed ?? "x", why: opts.why });
+  const order = rankFeed(all, signals, { now: Date.now(), seed: opts.seed ?? "x", why: opts.why });
+  // The whole feed always has the blog in it: one of its posts after every two or three from people.
+  return kind ? order : blendBlog(order, { blog: (id) => !isThread(id), fresh: (id) => !signals.read?.[id], seed: opts.seed ?? "x" });
 }

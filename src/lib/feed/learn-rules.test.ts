@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { rankFeed, type RankCandidate } from "@/lib/blog/rank";
+import { blendBlog, rankFeed, type RankCandidate } from "@/lib/blog/rank";
 
 import { decayed, deltasFor, isThin, rankGroups, tagTopic, toProfile } from "./learn-rules";
 
@@ -81,6 +81,32 @@ describe("ranking with what was learned", () => {
     const why: Record<string, { code: string; topic?: string }> = {};
     rank([c("a", ["hsc"])], { profile: toProfile([{ key: "t:hsc", score: 9 }]) }, why);
     expect(why.a).toEqual({ code: "topic", topic: "hsc" });
+  });
+});
+
+describe("words and the blog in the mixed feed", () => {
+  it("puts a post about the reader's own words first, and a word in every post counts little", () => {
+    const cands = [c("a", ["x"], { words: ["বাজেট"], reactions: 2 }), c("b", ["y"], { words: ["স্কলারশিপ"] }), c("d", ["z"], { words: ["বাজেট"] })];
+    expect(rankFeed(cands, { profile: toProfile([{ key: "w:স্কলারশিপ", score: 8 }]) }, { now: NOW, seed: "s" })[0]).toBe("b");
+  });
+  it("learns words from what was read", () => {
+    const d = deltasFor("read", { topics: ["hsc"], words: ["স্কলারশিপ"], author: null, kind: "article" });
+    expect(d["w:স্কলারশিপ"]).toBeGreaterThan(0);
+    expect(d["w:স্কলারশিপ"]).toBeLessThan(d["t:hsc"]);
+  });
+  const people = Array.from({ length: 20 }, (_, i) => `t:${i}`);
+  const blog = Array.from({ length: 8 }, (_, i) => `b${i}`);
+  const opts = { blog: (id: string) => id.startsWith("b"), fresh: () => true, seed: "s" };
+  it("has a blog post after every two or three posts by people, first within the first three", () => {
+    const out = blendBlog([...people, ...blog], opts);
+    expect([...out].sort()).toEqual([...people, ...blog].sort());
+    expect(out.slice(0, 3).some(opts.blog)).toBe(true);
+    let run = 0;
+    for (const id of out.slice(0, out.lastIndexOf("b7"))) expect((run = opts.blog(id) ? 0 : run + 1)).toBeLessThanOrEqual(3);
+    expect(out.filter(opts.blog)).toEqual(blog);
+  });
+  it("doesn't bring back blog posts the reader opened", () => {
+    expect(blendBlog([...people, ...blog], { ...opts, fresh: () => false })).toEqual([...people, ...blog]);
   });
 });
 

@@ -6,7 +6,7 @@
 export type PolicySection = { title: string; body: string[] };
 export type PolicyDoc = { title: string; intro: string; summary: string[]; updated: string; sections: PolicySection[] };
 
-const UPDATED = "2026-12-02";
+const UPDATED = "2026-12-28";
 
 export const privacy: Record<"bn" | "en", PolicyDoc> = {
   bn: {
@@ -27,7 +27,7 @@ export const privacy: Record<"bn" | "en", PolicyDoc> = {
           "পরীক্ষা: আপনার দেওয়া উত্তর, সময়, প্রাপ্ত নম্বর, মন্তব্য এবং পরীক্ষার ন্যায্যতা রক্ষায় প্রয়োজনীয় ঘটনা (যেমন ট্যাব বদলানো)।",
           "যোগাযোগ: যোগাযোগ ফর্মে লেখা বার্তা, নাম ও ইমেইল। অপব্যবহার ঠেকাতে IP ঠিকানার একটি এনক্রিপ্টেড হ্যাশ রাখা হয়, আসল IP নয়।",
           "দিশা: কথোপকথন আমাদের সার্ভারে রাখা হয় না। উত্তরের মান দেখতে প্রশ্নটি (নাম, ফোন, ইমেইল বাদ দিয়ে, কে করেছে তা না লিখে) ১৮০ দিন রাখা হয়। আপনি কোনো উত্তর রিপোর্ট করলে প্রশ্ন, উত্তর আর আপনার মন্তব্য রাখা হয়, যাতে ঠিক করে আপনাকে জানাতে পারি।",
-          "আগ্রহ: কোন বিষয় পড়েন, কোন পরীক্ষা দেন, কী লুকান — এসব থেকে আপনার ফিড, হোম আর পরীক্ষার তালিকা সাজানো হয়। এই হিসাব শুধু আমাদের সাইটে থাকে, AI বা অন্য কাউকে দেওয়া হয় না। কমিউনিটি → ফিড সাজান থেকে যেকোনো সময় থামাতে, দেখতে বা মুছতে পারেন; মুছলে ৩০ দিন ফেরানোর সুযোগ থাকে, তারপর স্থায়ীভাবে মুছে যায়।",
+          "আগ্রহ: কোন বিষয় ও কতক্ষণ পড়েন, কোন পরীক্ষা দেন, কী খোঁজেন, কী লুকান আর নিজের পরিচিতিতে কী লিখেছেন — এসব থেকে নিজে নিজেই আপনার ফিড, হোম আর পরীক্ষার তালিকা সাজানো হয়। এই হিসাব শুধু আমাদের সাইটে থাকে, AI বা অন্য কাউকে দেওয়া হয় না। খোঁজার লেখাটা এই হিসাবে রাখা হয় না, শুধু বিষয় আর মূল শব্দ। পুরোনো আগ্রহ সময়ের সঙ্গে নিজেই ফিকে হয়। কমিউনিটি → ফিড সাজান থেকে যেকোনো সময় দেখতে, থামাতে বা কোনো বিষয় সরাতে পারেন; অ্যাকাউন্ট মুছলে এই হিসাবও মুছে যায়।",
           "কারিগরি: লগইন ধরে রাখতে প্রয়োজনীয় কুকি এবং সাধারণ সার্ভার লগ।",
         ],
       },
@@ -97,7 +97,7 @@ export const privacy: Record<"bn" | "en", PolicyDoc> = {
           "Exams: your answers, timing, scores, feedback and events needed to keep exams fair (such as switching tabs).",
           "Contact: the message, name and email you send. A salted hash of your IP address — not the address itself — is kept to stop abuse.",
           "Disha: conversations are not kept on our servers. To check the quality of answers we keep the question for 180 days, with names, phone numbers and e-mail addresses removed and without who asked. When you report an answer we keep the question, the answer and your comment, so that we can correct it and tell you.",
-          "Interests: which topics you read, which exams you take and what you hide decide the order of your feed, home page and exam lists. This stays on our site and is never given to AI or anyone else. You can pause it, see it or clear it any time in Community → Your feed; a clearing can be taken back for 30 days, then it is gone for good.",
+          "Interests: which topics you read and for how long, which exams you take, what you search for, what you hide and what you write in your own profile decide by themselves the order of your feed, home page and exam lists. This stays on our site and is never given to AI or anyone else. The text of a search is not kept for this, only its topics and main words. Old interests fade by themselves. You can see it, pause it or remove a topic any time in Community → Your feed; deleting your account deletes it too.",
           "Technical: cookies needed to keep you signed in, and standard server logs.",
         ],
       },

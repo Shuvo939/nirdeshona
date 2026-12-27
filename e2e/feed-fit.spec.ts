@@ -1,9 +1,9 @@
 import { expect, test } from "@playwright/test";
 
-/* The reader's own feed: answer a question in it, pause learning, clear it, and take the clearing back. */
+/* The reader's own feed: pausing learning, and the blog among people's posts. */
 test.use({ storageState: "e2e/.auth/student.json", viewport: { width: 390, height: 844 } });
 
-test("pausing keeps what was learned, and a clearing can be taken back", async ({ page, request }) => {
+test("pausing keeps what was learned, and there is no start over", async ({ page, request }) => {
   const origin = new URL(test.info().project.use.baseURL ?? "http://localhost:3000").origin;
   const headers = { origin };
   await request.put("/api/feed/profile", { headers, data: { learn: true } });
@@ -24,13 +24,16 @@ test("pausing keeps what was learned, and a clearing can be taken back", async (
   await learning.click();
   await expect(learning).toHaveAttribute("aria-checked", "true");
 
-  await sheet.getByRole("button", { name: "ফিডের সেটিংস" }).click();
-  await page.getByRole("menuitem", { name: "নতুন করে শুরু করুন" }).click();
-  await page.getByRole("button", { name: "মুছুন" }).click();
-  const back = sheet.getByRole("button", { name: "ফিরিয়ে আনুন" });
-  await expect(back).toBeVisible();
-  expect(await interests()).not.toContain("sub:physics");
-  await back.click();
-  await expect(back).toBeHidden();
-  expect(await interests()).toContain("sub:physics");
+  // Nothing starts over: interests fade by themselves.
+  await expect(sheet.getByRole("button", { name: "ফিডের সেটিংস" })).toHaveCount(0);
+  await expect(page.getByText("নতুন করে শুরু করুন")).toHaveCount(0);
+});
+
+test("the blog is mixed into all posts from the first screens", async ({ page }) => {
+  await page.goto("/bn/community");
+  const cards = page.locator("[data-feed] article:not([data-activity])");
+  await expect(cards.nth(6)).toBeAttached();
+  // After one or two posts by people, then after every two or three: at least two in the first seven.
+  const blog = await cards.evaluateAll((xs) => xs.slice(0, 7).filter((x) => (x as HTMLElement).dataset.kind === "blog").length);
+  expect(blog).toBeGreaterThanOrEqual(2);
 });

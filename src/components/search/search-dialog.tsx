@@ -7,6 +7,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
 
+import { searchSignal } from "@/lib/feed/signals";
 import { cn, href } from "@/lib/utils";
 import { VoiceButton } from "@/components/ui/voice-button";
 
@@ -81,6 +82,7 @@ function writeRecent(list: string[]) {
   }
 }
 function saveRecent(q: string) {
+  searchSignal(q);
   try {
     localStorage.setItem(RECENT_KEY, JSON.stringify([q, ...readRecent().filter((r) => r.toLowerCase() !== q.toLowerCase())].slice(0, 5)));
   } catch {

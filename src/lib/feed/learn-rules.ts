@@ -29,6 +29,7 @@ export const FEED_EVENTS = [
   "mute", // never show this writer
   "unmute",
   "visit", // opened an exam, a course or a lesson, or answered a question: its subject (a topic, no post)
+  "search", // searched the site: the topics and words of the search, never the text itself
 ] as const;
 export type FeedEvent = (typeof FEED_EVENTS)[number];
 
@@ -36,7 +37,8 @@ export type FeedEvent = (typeof FEED_EVENTS)[number];
 export const SAID: readonly FeedEvent[] = ["hide", "unhide", "more", "less", "not_topic", "follow_topic", "boost_topic", "lower_topic", "unfollow_topic", "mute", "unmute"];
 
 /** What the store needs per post. */
-export type ItemMeta = { topics: string[]; author: string | null; kind: ItemKind };
+/** `words`: what the post is about beyond its topics (lib/feed/keywords.ts). */
+export type ItemMeta = { topics: string[]; words?: string[]; author: string | null; kind: ItemKind };
 export type ItemKind = "article" | "post" | "question";
 
 export const HALF_LIFE_DAYS = 45;
@@ -91,6 +93,8 @@ export function deltasFor(type: FeedEvent, meta: ItemMeta, ms = 0): Record<strin
     const share = i === 0 ? 1 : 0.5 / Math.max(1, topics.length - 1);
     out[`t:${t}`] = (out[`t:${t}`] ?? 0) + w.topic * share;
   });
+  // Each word moves a little; a theme shows when several posts share it.
+  for (const x of (meta.words ?? []).slice(0, 8)) out[`w:${x}`] = w.topic * 0.35;
   if (meta.author) out[`a:${meta.author}`] = w.author;
   out[`k:${meta.kind}`] = w.kind;
   return out;
@@ -111,6 +115,8 @@ export type Profile = {
   topics: Record<string, number>;
   authors: Record<string, number>;
   kinds: Record<string, number>;
+  /** Words of what they read, search for and write about themselves. */
+  words?: Record<string, number>;
   /** Topics the reader said "not interested" to, and writers they muted. */
   blocked: string[];
   muted: string[];
@@ -118,7 +124,7 @@ export type Profile = {
 
 /** Rows (key, faded score) → the profile the ranking uses. */
 export function toProfile(rows: { key: string; score: number }[]): Profile {
-  const p: Profile = { topics: {}, authors: {}, kinds: {}, blocked: [], muted: [] };
+  const p: Profile = { topics: {}, authors: {}, kinds: {}, words: {}, blocked: [], muted: [] };
   for (const { key, score } of rows) {
     const k = key.slice(2);
     if (key.startsWith("t:")) {
@@ -128,6 +134,7 @@ export function toProfile(rows: { key: string; score: number }[]): Profile {
       if (score <= MUTED) p.muted.push(k);
       else p.authors[k] = score;
     } else if (key.startsWith("k:")) p.kinds[k] = score;
+    else if (key.startsWith("w:")) p.words![k] = score;
   }
   return p;
 }
