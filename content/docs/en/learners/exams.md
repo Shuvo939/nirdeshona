@@ -41,9 +41,16 @@ Single and multiple-answer MCQ, true/false, fill in the blank, short answer, num
 - Written answers are marked on meaning — sometimes by AI, sometimes by a teacher — so written parts can take a little longer.
 - In practice exams, AI marking of written answers uses your [AI credits](/account?tab=usage); the exam page shows the most it can take before you start. If you have at least 1 credit when you submit, every written answer is marked. With none, they wait (never a zero): you get the rest of the result at once, can compare with the model answers, and press **Mark them now** once you have credits. Live exams, competitions, your institution's exams and courses you own are always marked free.
 
-## Build your own quiz
+## Practise your way
 
-On [Build a quiz](/exams/practice), pick class, subject, chapter, question types, difficulty, size and time — or use only your past mistakes or saved questions. Free plans can build a set number of quizzes a day; Pro has no limit.
+[Practise your way](/exams/practice) starts with one tap: weak chapters, questions you got wrong, ones you haven't seen, board questions, a quick 10 minutes, or like an exam. To set it up yourself, pick subject, chapter, type, difficulty, size and time; it shows how many questions match as you choose.
+
+- **To learn:** right or wrong, and why, after each answer. The score isn't added to your results. At the end you can put your mistakes in revision with one tap.
+- **Like an exam:** all results at the end, kept in your results.
+- **Written questions:** left out at first. Add some and it shows the most credits they can use before you start.
+- **My sets:** keep a choice under a name (up to 30). Your last practice waits at the top, ready to start again.
+
+Free plans can make a set number of exam-style quizzes a day; Pro has no limit. Practising to learn has no such limit.
 
 ## Fairness
 

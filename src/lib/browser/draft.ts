@@ -26,6 +26,8 @@ export function useDraft<T extends object>(tool: string, userId: string | null, 
   const [ready, setReady] = useState(false);
   const own = !!start;
   const first = useRef(empty);
+  /** Writes the last change, while it waits for the pause in typing. */
+  const unsaved = useRef<(() => void) | null>(null);
 
   useEffect(() => {
     if (!own) {
@@ -44,7 +46,8 @@ export function useDraft<T extends object>(tool: string, userId: string | null, 
 
   useEffect(() => {
     if (!ready) return;
-    const t = window.setTimeout(() => {
+    const write = () => {
+      unsaved.current = null;
       try {
         const key = userId ? mine(tool, userId) : guest(tool);
         if (JSON.stringify(value) === JSON.stringify(first.current)) localStorage.removeItem(key);
@@ -52,9 +55,21 @@ export function useDraft<T extends object>(tool: string, userId: string | null, 
       } catch {
         /* full or private: only this visit keeps it */
       }
-    }, 400);
+    };
+    unsaved.current = write;
+    const t = window.setTimeout(write, 400);
     return () => window.clearTimeout(t);
   }, [value, ready, tool, userId]);
+
+  // Leaving right after the last change: kept at once.
+  useEffect(() => {
+    const flush = () => unsaved.current?.();
+    window.addEventListener("pagehide", flush);
+    return () => {
+      window.removeEventListener("pagehide", flush);
+      flush();
+    };
+  }, []);
 
   const change = useCallback((p: Partial<T>) => setValue((v) => ({ ...v, ...p })), []);
   const reset = useCallback(() => setValue(first.current), []);

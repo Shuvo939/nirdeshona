@@ -5,71 +5,132 @@ import { z } from "zod";
 
 import { ActionError, actionUser } from "@/lib/auth/action";
 import { db } from "@/lib/db";
-import { attemptAnswers, examAttempts, exams, questionBookmarks } from "@/lib/db/schema";
+import { attemptAnswers, examAttempts, exams } from "@/lib/db/schema";
+import { PracticeSetup } from "@/lib/exam/custom-input";
+import { addFolder, addMissed, deleteFolder, isSaved, keepSet, noteOn, putInFolder, renameFolder, reviseNow, savedQuestions, saveQuestion, touchSet, trashSaved, trashSet, type Folder, type PracticeSet } from "@/lib/exam/saved";
+import { addOwnCards, BACK_MAX, FRONT_MAX } from "@/lib/study/own-cards";
+
+type Result = { ok?: true; error?: string };
+const id = z.uuid();
+const ids = z.array(id).min(1).max(500);
+const name = z.string().trim().min(1).max(60);
+
+async function member<T extends object>(run: (userId: string) => Promise<T>): Promise<T | { error: string }> {
+  try {
+    return await run((await actionUser("student")).id);
+  } catch (e) {
+    if (e instanceof ActionError) return { error: "unauthorized" };
+    throw e;
+  }
+}
 
 /** Save or unsave a question to revise later — only from the student's own finished, visible results. */
 export async function toggleQuestionBookmark(questionId: string): Promise<{ saved?: boolean; error?: string }> {
-  let user;
-  try {
-    user = await actionUser("student");
-  } catch (e) {
-    if (e instanceof ActionError) return { error: "unauthorized" };
-    throw e;
-  }
-  if (!z.uuid().safeParse(questionId).success) return { error: "invalid" };
-
-  const [seen] = await db
-    .select({ id: attemptAnswers.id })
-    .from(attemptAnswers)
-    .innerJoin(examAttempts, eq(examAttempts.id, attemptAnswers.attemptId))
-    .innerJoin(exams, eq(exams.id, examAttempts.examId))
-    .where(
-      and(
-        eq(attemptAnswers.questionId, questionId),
-        eq(examAttempts.userId, user.id),
-        or(eq(examAttempts.status, "graded"), eq(examAttempts.status, "grading")),
-        or(isNull(exams.resultPublishAt), lte(exams.resultPublishAt, new Date())),
-      ),
-    )
-    .limit(1);
-  if (!seen) return { error: "forbidden" };
-
-  const del = await db
-    .delete(questionBookmarks)
-    .where(and(eq(questionBookmarks.userId, user.id), eq(questionBookmarks.questionId, questionId)))
-    .returning({ q: questionBookmarks.questionId });
-  if (del.length) return { saved: false };
-  await db.insert(questionBookmarks).values({ userId: user.id, questionId }).onConflictDoNothing();
-  return { saved: true };
+  return member(async (userId) => {
+    if (!id.safeParse(questionId).success) return { error: "invalid" };
+    const [seen] = await db
+      .select({ id: attemptAnswers.id })
+      .from(attemptAnswers)
+      .innerJoin(examAttempts, eq(examAttempts.id, attemptAnswers.attemptId))
+      .innerJoin(exams, eq(exams.id, examAttempts.examId))
+      .where(
+        and(
+          eq(attemptAnswers.questionId, questionId),
+          eq(examAttempts.userId, userId),
+          or(eq(examAttempts.status, "graded"), eq(examAttempts.status, "grading")),
+          or(isNull(exams.resultPublishAt), lte(exams.resultPublishAt, new Date())),
+        ),
+      )
+      .limit(1);
+    if (!seen) return { error: "forbidden" };
+    if (await isSaved(userId, questionId)) {
+      await trashSaved(userId, [questionId]);
+      return { saved: false };
+    }
+    await saveQuestion(userId, questionId);
+    return { saved: true };
+  });
 }
 
-/** Remove a question from the saved list (no other checks needed: it's the student's own row). */
-export async function unsaveQuestion(questionId: string): Promise<{ ok?: true; error?: string }> {
-  let user;
-  try {
-    user = await actionUser("student");
-  } catch (e) {
-    if (e instanceof ActionError) return { error: "unauthorized" };
-    throw e;
-  }
-  if (!z.uuid().safeParse(questionId).success) return { error: "invalid" };
-  await db.delete(questionBookmarks).where(and(eq(questionBookmarks.userId, user.id), eq(questionBookmarks.questionId, questionId)));
-  return { ok: true };
+/** Take questions off the saved list (30 days in the Trash). */
+export async function unsaveQuestions(list: string[]): Promise<Result> {
+  return member(async (userId): Promise<Result> => {
+    if (!ids.safeParse(list).success) return { error: "invalid" };
+    await trashSaved(userId, list);
+    return { ok: true };
+  });
 }
 
 /** The student's own revision note on a saved question. */
-export async function saveQuestionNote(questionId: string, note: string): Promise<{ ok?: true; error?: string }> {
-  let user;
-  try {
-    user = await actionUser("student");
-  } catch (e) {
-    if (e instanceof ActionError) return { error: "unauthorized" };
-    throw e;
-  }
-  if (!z.uuid().safeParse(questionId).success) return { error: "invalid" };
-  await db
-    .update(questionBookmarks)
-    .set({ note: note.trim().slice(0, 1000) || null })
-    .where(and(eq(questionBookmarks.userId, user.id), eq(questionBookmarks.questionId, questionId)));
-  return { ok: true };
+export async function saveQuestionNote(questionId: string, note: string): Promise<Result> {
+  return member(async (userId): Promise<Result> => {
+    if (!id.safeParse(questionId).success) return { error: "invalid" };
+    await noteOn(userId, questionId, note.trim().slice(0, 1000) || null);
+    return { ok: true };
+  });
+}
+
+export async function saveFolder(folderId: string | null, title: string): Promise<{ folder?: Folder; error?: string }> {
+  return member(async (userId): Promise<{ folder?: Folder; error?: string }> => {
+    const n = name.safeParse(title);
+    if (!n.success || (folderId && !id.safeParse(folderId).success)) return { error: "invalid" };
+    if (folderId) return (await renameFolder(userId, folderId, n.data)) ? { folder: { id: folderId, name: n.data } } : { error: "not_found" };
+    const folder = await addFolder(userId, n.data);
+    return folder ? { folder } : { error: "too_many" };
+  });
+}
+
+export async function removeFolder(folderId: string): Promise<Result> {
+  return member(async (userId): Promise<Result> => (id.safeParse(folderId).success && (await deleteFolder(userId, folderId)) ? { ok: true } : { error: "not_found" }));
+}
+
+export async function moveToFolder(list: string[], folderId: string | null): Promise<Result> {
+  return member(async (userId): Promise<Result> => {
+    if (!ids.safeParse(list).success || (folderId && !id.safeParse(folderId).success)) return { error: "invalid" };
+    return (await putInFolder(userId, list, folderId)) ? { ok: true } : { error: "not_found" };
+  });
+}
+
+/** Saved questions into revision, due now: the ones it can ask as they are, the others as cards with question and answer. */
+export async function reviseQuestions(list: string[]): Promise<{ n?: number; error?: string }> {
+  return member(async (userId): Promise<{ n?: number; error?: string }> => {
+    if (!ids.safeParse(list).success) return { error: "invalid" };
+    const direct = new Set(await reviseNow(userId, list));
+    const rest = (await savedQuestions(userId)).filter((q) => list.includes(q.id) && !direct.has(q.id));
+    const cards = rest.flatMap((q) => {
+      const back = (q.options?.filter((o) => o.correct).map((o) => o.text).join(", ") || q.accepted?.[0] || (q.numeric === null ? null : String(q.numeric)) || q.model || q.explanation || "").slice(0, BACK_MAX);
+      return back ? [{ front: [q.parent, q.stem].filter(Boolean).join("\n\n").slice(0, FRONT_MAX), back }] : [];
+    });
+    if (cards.length) await addOwnCards(userId, cards.slice(0, 100), "self");
+    return { n: direct.size + cards.length };
+  });
+}
+
+/** What was missed while learning goes to revision: only ones own practice can ask. */
+export async function reviseMissed(list: string[]): Promise<{ n?: number; error?: string }> {
+  return member(async (userId): Promise<{ n?: number; error?: string }> => {
+    if (!ids.safeParse(list).success || list.length > 100) return { error: "invalid" };
+    return { n: await addMissed(userId, list) };
+  });
+}
+
+/** Keep the present choice of own practice under a name. */
+export async function keepPracticeSet(title: string, setup: z.input<typeof PracticeSetup>): Promise<{ set?: PracticeSet; error?: string }> {
+  return member(async (userId): Promise<{ set?: PracticeSet; error?: string }> => {
+    const [n, s] = [name.safeParse(title), PracticeSetup.safeParse(setup)];
+    if (!n.success || !s.success) return { error: "invalid" };
+    const set = await keepSet(userId, n.data, s.data);
+    return set ? { set } : { error: "too_many" };
+  });
+}
+
+export async function removePracticeSet(setId: string): Promise<Result> {
+  return member(async (userId): Promise<Result> => (id.safeParse(setId).success && (await trashSet(userId, setId)) ? { ok: true } : { error: "not_found" }));
+}
+
+export async function usedPracticeSet(setId: string): Promise<Result> {
+  return member(async (userId): Promise<Result> => {
+    if (id.safeParse(setId).success) await touchSet(userId, setId);
+    return { ok: true };
+  });
 }

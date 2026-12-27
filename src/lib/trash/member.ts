@@ -4,6 +4,7 @@ import { and, desc, eq, gte, inArray, isNotNull, lt, ne, or, sql } from "drizzle
 
 import { db } from "@/lib/db";
 import { released } from "@/lib/exam/released";
+import { eraseOldQuestions, eraseOldSets, eraseQuestion, eraseSet, restoreQuestion, restoreSet, trashedQuestions, trashedSets } from "@/lib/exam/saved";
 import { eraseOldPlans, erasePlan, restorePlan, trashedPlans } from "@/lib/study/planner";
 import { eraseCard, eraseOldCards, restoreCard, trashedCards } from "@/lib/study/own-cards";
 import { eraseOldRuns, eraseRun, restoreRun, trashedRuns } from "@/lib/study/runs";
@@ -24,13 +25,13 @@ import {
 
 /*
  * The rest of a member's own Trash: what they delete themselves — group posts and questions,
- * answers, notifications, lesson notes, course reviews, study tool results, own revision cards, routine sessions and tasks, and exam results — waits here 30 days.
+ * answers, notifications, lesson notes, course reviews, study tool results, own revision cards, routine sessions and tasks, saved questions, practice sets, and exam results — waits here 30 days.
  *
  * An exam result is never erased (rankings, exam statistics and points rest on it): "delete
  * forever" and the 30 days only take it out of the Trash, and it stays hidden from their list.
  */
 
-export const MEMBER_KINDS = ["thread", "answer", "notification", "note", "review", "result", "toolRun", "card", "plan"] as const;
+export const MEMBER_KINDS = ["thread", "answer", "notification", "note", "review", "result", "toolRun", "card", "plan", "question", "practiceSet"] as const;
 export type MemberKind = (typeof MEMBER_KINDS)[number];
 
 const DAY = 86_400_000;
@@ -41,7 +42,7 @@ export type MemberTrashRow = { kind: MemberKind; id: string; title: string; deta
 
 export async function memberTrash(userId: string, now = Date.now()): Promise<MemberTrashRow[]> {
   const since = new Date(now - 30 * DAY);
-  const [threads, answers, notes, notifs, reviews, results, runs, cards, plans] = await Promise.all([
+  const [threads, answers, notes, notifs, reviews, results, runs, cards, plans, saved, sets] = await Promise.all([
     db
       .select({ id: forumThreads.id, kind: forumThreads.kind, title: forumThreads.title, body: forumThreads.body, at: forumThreads.deletedAt, group: forumGroups.nameBn })
       .from(forumThreads)
@@ -86,6 +87,8 @@ export async function memberTrash(userId: string, now = Date.now()): Promise<Mem
     trashedRuns(userId),
     trashedCards(userId),
     trashedPlans(userId),
+    trashedQuestions(userId),
+    trashedSets(userId),
   ]);
   const cut = (s: string | null | undefined, n = 200) => (s ?? "").replace(/\s+/g, " ").trim().slice(0, n);
   return [
@@ -95,6 +98,8 @@ export async function memberTrash(userId: string, now = Date.now()): Promise<Mem
     ...notifs.map((n) => ({ kind: "notification" as const, id: n.id, title: cut(n.title), detail: n.body ? cut(n.body, 120) : null, trashedAt: n.at!, sub: null })),
     ...reviews.map((r) => ({ kind: "review" as const, id: r.id, title: `${"★".repeat(r.rating)}${r.body ? " " + cut(r.body, 180) : ""}`, detail: r.on, trashedAt: r.at!, sub: null })),
     ...cards.map((c) => ({ kind: "card" as const, id: c.id, title: cut(c.front), detail: cut(c.back, 120), trashedAt: c.at!, sub: null })),
+    ...saved.map((q) => ({ kind: "question" as const, id: q.id, title: cut(q.stem), detail: q.note ? cut(q.note, 120) : null, trashedAt: q.at!, sub: null })),
+    ...sets.map((x) => ({ kind: "practiceSet" as const, id: x.id, title: cut(x.name), detail: null, trashedAt: x.at!, sub: null })),
     ...plans.map((p) => ({ kind: "plan" as const, id: p.id, title: cut(p.title), detail: p.note ? cut(p.note, 120) : null, trashedAt: p.at!, sub: null })),
     ...runs.map((r) => ({ kind: "toolRun" as const, id: r.id, title: r.title, detail: r.score !== null && r.max ? `${r.score} / ${r.max}` : null, trashedAt: r.at!, sub: r.tool })),
     ...results.map((r) => ({
@@ -144,6 +149,10 @@ export async function restoreMember(userId: string, kind: MemberKind, id: string
       return restoreCard(userId, id);
     case "plan":
       return restorePlan(userId, id);
+    case "question":
+      return restoreQuestion(userId, id);
+    case "practiceSet":
+      return restoreSet(userId, id);
     case "result":
       return (await db.update(examAttempts).set({ hiddenAt: null }).where(and(eq(examAttempts.id, id), eq(examAttempts.userId, userId), isNotNull(examAttempts.hiddenAt))).returning({ id: examAttempts.id })).length > 0;
   }
@@ -188,6 +197,10 @@ export async function purgeMember(userId: string, kind: MemberKind, id: string):
       return eraseCard(userId, id);
     case "plan":
       return erasePlan(userId, id);
+    case "question":
+      return eraseQuestion(userId, id);
+    case "practiceSet":
+      return eraseSet(userId, id);
     case "result":
       return (
         (await db.update(examAttempts).set({ hiddenAt: GONE }).where(and(eq(examAttempts.id, id), eq(examAttempts.userId, userId), isNotNull(examAttempts.hiddenAt), ne(examAttempts.hiddenAt, GONE))).returning({ id: examAttempts.id }))
@@ -210,6 +223,7 @@ export async function purgeExpiredMemberTrash(now = Date.now()) {
   const runs = await eraseOldRuns(before);
   const cards = await eraseOldCards(before);
   const plans = await eraseOldPlans(before);
-  return { toolRuns: runs, cards, plans, threads: t, answers: a, notifications: n.length, notes: no.length, reviews: r.length };
+  const saved = (await eraseOldQuestions(before)) + (await eraseOldSets(before));
+  return { toolRuns: runs, cards, plans, saved, threads: t, answers: a, notifications: n.length, notes: no.length, reviews: r.length };
 }
 

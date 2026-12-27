@@ -25,7 +25,12 @@ Answers the AI isn't sure about go to a teacher automatically. If a teacher chan
 
 ## Saving questions
 
-Tap **Save** beside any question in a result. All saved questions: [Saved questions](/dashboard/saved?tab=questions) — build a quiz from them in one tap.
+Tap **Save** beside any question in a result. They are all in [Saved questions](/dashboard/saved?tab=questions), by subject and chapter. Answers stay covered until you tap.
+
+- **Filters:** got wrong, not tried since you saved it, mastered (past every step of revision), with a note.
+- **Collections and notes:** make your own collections and write a short note on a question.
+- **With them:** take an exam, turn them into flashcards, add them to revision, or make a PDF with or without answers.
+- **Many at once:** press **Select** and pick. What you remove stays in the [Trash](/dashboard/trash) for 30 days.
 
 ## Revision
 

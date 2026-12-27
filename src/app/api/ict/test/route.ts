@@ -2,6 +2,7 @@ import { z } from "zod";
 
 import { getSessionUser } from "@/lib/auth/session";
 import { rateLimited, tooMany } from "@/lib/edge";
+import { EMPTY_SETUP } from "@/lib/exam/builder";
 import { createCustomQuiz } from "@/lib/exam/custom";
 import { startAttempt } from "@/lib/exam/service";
 import { errorResponse, json, sameOrigin } from "@/lib/http";
@@ -41,8 +42,9 @@ export async function POST(req: Request) {
   if (spec.scope === "chapter" && !chapterId) return json({ error: "invalid" }, 400);
   try {
     const attempt = await createCustomQuiz(user.id, {
+      ...EMPTY_SETUP,
       subjectIds: [bank.subjectId],
-      chapterIds: chapterId ? [chapterId] : undefined,
+      chapterIds: chapterId ? [chapterId] : [],
       source: spec.source,
       count: spec.count,
       secondsPerQuestion: spec.minutes ? 60 : 0,

@@ -245,25 +245,25 @@ export const KB: KbEntry[] = [
     keys: ["প্রশ্ন সেভ", "সংরক্ষিত প্রশ্ন", "বুকমার্ক প্রশ্ন", "saved questions", "save question", "bookmark question"],
     bn: {
       q: "প্রশ্ন সেভ করে রাখব কোথায়?",
-      a: "ফলাফলে যেকোনো প্রশ্নের পাশে **সেভ** চাপুন। সব পাবেন [সংরক্ষিত প্রশ্ন](/dashboard/saved?tab=questions)-এ — সেখান থেকে এগুলো দিয়ে নিজের কুইজও বানাতে পারবেন, আর এগুলো রিভিশনেও আসে।",
+      a: "ফলাফলে যেকোনো প্রশ্নের পাশে **সেভ** চাপুন। সব পাবেন [সংরক্ষিত প্রশ্ন](/dashboard/saved?tab=questions)-এ, বিষয় আর অধ্যায় ধরে। সেখানে নিজের সংগ্রহ বানানো, নোট লেখা, এগুলো দিয়ে পরীক্ষা বা ফ্ল্যাশকার্ড করা, রিভিশনে যোগ করা আর PDF নেওয়া যায়। সরালে ৩০ দিন [ট্র্যাশে](/dashboard/trash) থাকে।",
     },
     en: {
       q: "Where do saved questions go?",
-      a: "Tap **Save** next to any question in a result. Find them all in [Saved questions](/dashboard/saved?tab=questions) — you can build a quiz from them, and they also come up in revision.",
+      a: "Tap **Save** next to any question in a result. Find them all in [Saved questions](/dashboard/saved?tab=questions), by subject and chapter. There you can make your own collections, write notes, take an exam or flashcards on them, add them to revision and make a PDF. What you remove stays in the [Trash](/dashboard/trash) for 30 days.",
     },
     next: ["custom-quiz"],
   },
   {
     id: "custom-quiz",
     ask: /(নিজের|নিজে|নিজের মতো) .{0,8}(কুইজ|টেস্ট)|কুইজ (বানাব|বানাতে|তৈরি)|(make|build|create) (my own|a|your own) (quiz|test)/,
-    keys: ["নিজের কুইজ", "কুইজ বানা", "প্র্যাকটিস বানা", "প্রশ্ন বাছাই", "custom quiz", "build quiz", "make quiz", "own quiz", "practice set"],
+    keys: ["নিজের কুইজ", "কুইজ বানা", "প্র্যাকটিস বানা", "প্রশ্ন বাছাই", "custom quiz", "build quiz", "make quiz", "own quiz", "practice set", "আমার সেট", "শেখার জন্য", "my sets"],
     bn: {
       q: "নিজের মতো কুইজ বানাব কীভাবে?",
-      a: "[কুইজ বানান](/exams/practice) পেজে ক্লাস, বিষয়, অধ্যায়, প্রশ্নের ধরন, কঠিনতা, প্রশ্নের সংখ্যা আর সময় বেছে নিন (চাইলে শুধু আগের ভুল বা সেভ করা প্রশ্ন) — প্রশ্নব্যাংক থেকে আপনার জন্য একটি পরীক্ষা তৈরি হবে। পাতাটি আপনার নিজের শ্রেণি দিয়ে খোলে, আর আপনার বিভাগের বিষয়গুলো আগে দেখায়; শ্রেণি বদলাতে [পড়াশোনার তথ্য](/welcome?edit) দেখুন। ফ্রি প্ল্যানে দিনে নির্দিষ্ট সংখ্যক কুইজ বানানো যায়; প্রো-তে সীমা নেই।",
+      a: "[নিজের মতো প্র্যাকটিস](/exams/practice) পেজে এক চাপেই শুরু করা যায়: দুর্বল অধ্যায়, আগে ভুল করা, আগে না দেখা, বোর্ড প্রশ্ন, ১০ মিনিটের দ্রুত। নিজে সাজাতে বিষয়, অধ্যায়, ধরন, কঠিনতা, প্রশ্নসংখ্যা আর সময় বাছুন।\n\n- **শেখার জন্য:** প্রতিটি উত্তরের পরেই ঠিক-ভুল আর ব্যাখ্যা; নম্বর ফলাফলে জমা হয় না।\n- **পরীক্ষার মতো:** শেষে ফল, ফলাফলে জমা থাকে। ফ্রি প্ল্যানে দিনে নির্দিষ্ট সংখ্যক, প্রো-তে সীমা নেই।\n- **লিখিত প্রশ্ন** নিলে শুরুর আগেই ক্রেডিট দেখায়।\n- পছন্দের বাছাই **আমার সেট**-এ নাম দিয়ে রাখা যায়।\n\nশ্রেণি বদলাতে [পড়াশোনার তথ্য](/welcome?edit) দেখুন।",
     },
     en: {
       q: "How do I build my own quiz?",
-      a: "On [Build a quiz](/exams/practice), choose class, subject, chapter, question types, difficulty, size and time (or only your past mistakes or saved questions) — a test is made for you from the question bank. It opens on your own class with your group's subjects first; change your class in [study details](/welcome?edit). Free has a daily number of custom quizzes; Pro has no limit.",
+      a: "[Practise your way](/exams/practice) starts with one tap: weak chapters, past mistakes, unseen questions, board questions or a quick 10 minutes. To set it up yourself, pick subject, chapter, type, difficulty, size and time.\n\n- **To learn:** right or wrong, and why, after each answer; the score isn't added to your results.\n- **Like an exam:** results at the end, kept in your results. Free has a daily number, Pro has no limit.\n- **Written questions** show their credits before you start.\n- Keep a choice under a name in **My sets**.\n\nChange your class in [study details](/welcome?edit).",
     },
     next: ["saved-questions", "revision"],
   },
