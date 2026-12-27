@@ -7,6 +7,9 @@ updated: 2026-12-28
 
 ## December 2026
 
+### The study routine and the coach, made anew
+The [study routine](/study/planner) is now made for you from your exam date, free time and weak chapters. You can see it by day, week or month, work finished on the site ticks itself, and there is a study timer. The [Performance coach](/study/coach) shows the one thing to do today and what kind of mistakes you make in each chapter, and puts its 7-day plan in your routine with one tap. [More](/docs/learners/results-revision)
+
 ### Sign up with a 6-digit code
 Signing up with an e-mail address now sends a 6-digit code to type on the same page, instead of a link. If it doesn't arrive, you can ask for a new one after a minute. An address that already has an account gets a code as well, which signs you in to that account. [More](/docs/start/account)
 

@@ -20,19 +20,20 @@ const SLOT = 10; // the cron's step, in minutes
 
 type Due = { user_id: string; title: string; start_min: number; ahead: number };
 
-/** Minutes from now to each reminder: weekly sessions (this week or next) and dated tasks. */
+/** Minutes from now to each reminder: weekly sessions (this week or next) and dated tasks. `done`: ticked before its reminder came. */
 const upcoming = (now: { day: string; weekday: number; minute: number }, userId?: string) => sql`
   select s.user_id, s.subject as title, s.start_min::int, (((s.weekday - ${now.weekday} + 7) % 7) * 1440 + s.start_min - p.remind_min - ${now.minute} + 10080) % 10080 as ahead,
-      exists (select 1 from study_checks c where c.session_id = s.id and c.day = ${now.day}::date and s.weekday = ${now.weekday}) as done
+      s.start_min - p.remind_min >= ${now.minute} and exists (select 1 from study_checks c where c.session_id = s.id and c.day = ${now.day}::date and s.weekday = ${now.weekday}) as done, true as weekly
     from study_plans p join study_sessions s on s.user_id = p.user_id
     where p.remind_min is not null and s.archived_at is null and s.trashed_at is null ${userId ? sql`and p.user_id = ${userId}` : sql``}
   union all
-  select t.user_id, t.title, t.start_min::int, (t.day - ${now.day}::date) * 1440 + t.start_min - p.remind_min - ${now.minute}, t.done_at is not null
+  select t.user_id, t.title, t.start_min::int, (t.day - ${now.day}::date) * 1440 + t.start_min - p.remind_min - ${now.minute}, t.done_at is not null, false
     from study_plans p join study_tasks t on t.user_id = p.user_id
     where p.remind_min is not null and t.trashed_at is null and t.day >= ${now.day}::date and t.start_min is not null ${userId ? sql`and p.user_id = ${userId}` : sql``}`;
 
+/** The first reminder from `after` minutes on; a weekly one that is done or going out now counts for next week. */
 async function nextAt(now: Date, after: number, userId?: string): Promise<string | null> {
-  const [r] = await db.execute<{ m: number | null }>(sql`select min(ahead)::int as m from (${upcoming(dhakaNow(now), userId)}) x where ahead >= ${after} and not done`);
+  const [r] = await db.execute<{ m: number | null }>(sql`select min(case when weekly and (done or ahead < ${after}) then ahead + 10080 else ahead end)::int as m from (${upcoming(dhakaNow(now), userId)}) x where weekly or (not done and ahead >= ${after})`);
   return r?.m === null || r?.m === undefined ? null : new Date(now.getTime() + Number(r.m) * 60_000).toISOString();
 }
 

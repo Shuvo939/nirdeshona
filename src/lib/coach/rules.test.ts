@@ -50,9 +50,9 @@ describe("digest and key", () => {
 
 describe("parsePlan", () => {
   it("keeps well-formed parts", () => {
-    expect(parsePlan('```json\n{"summary":"ভালো","steps":["দিন ১", 2],"tips":[{"topic":"গণিত","tip":"রোজ ২০টি"},{"topic":1}]}\n```')).toEqual({
+    expect(parsePlan('```json\n{"summary":"ভালো","steps":["দিন ১", 2, {"day":3,"topic":"গণিত","activity":"practice","minutes":30,"text":"২০টি প্রশ্ন"}],"tips":[{"topic":"গণিত","tip":"রোজ ২০টি"},{"topic":1}]}\n```')).toEqual({
       summary: "ভালো",
-      steps: ["দিন ১"],
+      steps: ["দিন ১", { day: 3, topic: "গণিত", activity: "practice", minutes: 30, text: "২০টি প্রশ্ন" }],
       tips: [{ topic: "গণিত", tip: "রোজ ২০টি" }],
     });
     expect(parsePlan('{"steps":[]}')).toBeNull();

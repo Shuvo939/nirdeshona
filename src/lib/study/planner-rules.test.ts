@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { addDays, buildRoutine, daysLeft, dhakaNow, hm, nextStart, parseHm, sortSessions, toIcs, weekOf } from "./planner-rules";
+import { addDays, daysLeft, dhakaNow, hm, nextStart, parseHm, sortSessions, toIcs, weekOf } from "./planner-rules";
 
 describe("study planner rules", () => {
   it("reads the day, weekday and minute in Dhaka time", () => {
@@ -38,18 +38,6 @@ describe("study planner rules", () => {
     expect(s.map((x) => `${x.weekday}-${x.startMin}`)).toEqual(["6-300", "6-600", "0-60", "5-0"]);
   });
 
-  it("builds a fair routine and stops at midnight", () => {
-    const r = buildRoutine({ subjects: ["Bangla", " ", "Maths", "Physics"], weekdays: [0, 6], startMin: 23 * 60 - 60, minutes: 45, perDay: 3, breakMin: 15 });
-    // 22:00 and 23:00 fit (23:00 + 45 = 23:45), 24:00 doesn't
-    expect(r).toEqual([
-      { weekday: 6, startMin: 1320, minutes: 45, subject: "Bangla" },
-      { weekday: 6, startMin: 1380, minutes: 45, subject: "Maths" },
-      { weekday: 0, startMin: 1320, minutes: 45, subject: "Physics" },
-      { weekday: 0, startMin: 1380, minutes: 45, subject: "Bangla" },
-    ]);
-    expect(buildRoutine({ subjects: [], weekdays: [1], startMin: 0, minutes: 30, perDay: 2, breakMin: 0 })).toEqual([]);
-  });
-
   it("finds the next start of a weekly session", () => {
     const now = new Date("2026-12-11T03:00:00Z"); // Friday 09:00 Dhaka
     expect(nextStart(5, 10 * 60, now).toISOString()).toBe("2026-12-11T04:00:00.000Z"); // later today
@@ -71,5 +59,13 @@ describe("study planner rules", () => {
     expect(ics).toContain("DTSTART:20261220T040000Z");
     for (const line of ics.split("\r\n")) expect(new TextEncoder().encode(line).length).toBeLessThanOrEqual(75);
     expect(ics.replace(/\r\n /g, "")).toContain(`DESCRIPTION:${"অধ্যায় ১–৩ ".repeat(10)}`);
+  });
+
+  it("puts dated tasks in the calendar, with a time or for the whole day", () => {
+    const task = { id: "t", day: "2026-12-31", minutes: 30, title: "Vectors, again" };
+    const ics = toIcs({ name: "x", sessions: [], exams: [], tasks: [{ ...task, startMin: 60 }, { ...task, id: "u", startMin: null }] });
+    expect(ics).toContain("DTSTART:20261230T190000Z\r\nDTEND:20261230T193000Z\r\nSUMMARY:Vectors\\, again");
+    expect(ics).toContain("DTSTART;VALUE=DATE:20261231\r\nDTEND;VALUE=DATE:20270101");
+    expect(ics).not.toContain("RRULE");
   });
 });

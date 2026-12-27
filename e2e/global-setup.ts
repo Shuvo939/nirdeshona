@@ -46,6 +46,8 @@ export default async function globalSetup() {
       // Fresh state for every run: the planner test starts from an empty routine.
       await sql`delete from study_sessions where user_id = ${a.id}`;
       await sql`delete from study_plans where user_id = ${a.id}`;
+      await sql`delete from study_tasks where user_id = ${a.id}`;
+      await sql`delete from study_focus where user_id = ${a.id}`;
       const token = randomBytes(24).toString("hex");
       // Staff sessions count as already verified with the e-mailed sign-in code.
       await sql`insert into sessions (id, user_id, token, expires_at, two_factor_verified_at)

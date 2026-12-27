@@ -9,7 +9,7 @@ import { getBoard, getPlan, updateTask } from "@/lib/study/planner";
 import { addDays, dhakaNow } from "@/lib/study/planner-rules";
 import { refreshReminder } from "@/lib/study/remind";
 
-import { topicName, type CoachPlan, type CoachStats } from "./rules";
+import { matchTopic, type CoachPlan, type CoachStats } from "./rules";
 
 /* The coach's 7-day plan as things to do: rows of study_tasks, first without a day, then in the routine. */
 
@@ -20,7 +20,7 @@ export async function savePlanTasks(userId: string, batch: string, plan: CoachPl
   await db.delete(studyTasks).where(and(eq(studyTasks.userId, userId), eq(studyTasks.source, "coach"), isNull(studyTasks.day), isNull(studyTasks.doneAt)));
   const rows = plan.steps.flatMap((s) => {
     if (typeof s === "string") return [];
-    const t = stats.topics.find((x) => topicName(x) === s.topic);
+    const t = matchTopic(s.topic, stats.topics);
     return [{ userId, batch, source: "coach", pos: s.day, minutes: s.minutes, title: s.text, activity: s.activity, subjectId: t?.subjectId ?? null, chapterId: t?.chapterId ?? null }];
   });
   if (rows.length) await db.insert(studyTasks).values(rows);

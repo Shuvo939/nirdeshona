@@ -194,8 +194,8 @@ export async function examRoutine(userId: string, now: Date = new Date()): Promi
 
 /** What they did on the site between two Dhaka days, a day at a time. */
 async function evidence(userId: string, from: string, to: string): Promise<Evidence[]> {
-  const start = new Date(`${from}T00:00:00+06:00`);
-  const end = new Date(`${addDays(to, 1)}T00:00:00+06:00`);
+  const start = sql`${new Date(`${from}T00:00:00+06:00`).toISOString()}::timestamptz`;
+  const end = sql`${new Date(`${addDays(to, 1)}T00:00:00+06:00`).toISOString()}::timestamptz`;
   const rows = await db.execute<{ kind: string; day: string; a: string | null; path: string | null; n: number }>(sql`
     select 'answer' as kind, to_char(ea.submitted_at + interval '6 hours', 'YYYY-MM-DD') as day, q.subject_id::text as a, coalesce(c.path, '') || '/' || coalesce(q.chapter_id::text, '') as path, count(*)::int as n
       from exam_attempts ea join attempt_answers aa on aa.attempt_id = ea.id join questions q on q.id = aa.question_id left join chapters c on c.id = q.chapter_id

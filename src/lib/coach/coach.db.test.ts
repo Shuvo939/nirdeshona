@@ -5,12 +5,12 @@ vi.mock("@opennextjs/cloudflare", () => ({ getCloudflareContext: () => { throw n
 
 describe.runIf(process.env.ITEST)("performance coach (local Postgres, AI mocked)", () => {
   it("finds weak topics, advises once and reuses the advice while results are unchanged", { timeout: 60_000 }, async () => {
-    const ai = vi.fn(async () => ({ provider: "mock", model: "m", text: '{"summary":"বলবিদ্যায় জোর দিন","steps":["দিন ১: বল অধ্যায়"],"tips":[{"topic":"বল","tip":"সূত্র লিখে অনুশীলন"}]}', latencyMs: 1, attempts: [] }));
+    const ai = vi.fn(async () => ({ provider: "mock", model: "m", text: '{"summary":"বলবিদ্যায় জোর দিন","steps":[{"day":1,"topic":"বল","activity":"read","minutes":40,"text":"সূত্রগুলো পড়ুন"},{"day":2,"topic":"বল","activity":"practice","minutes":30,"text":"২০টি প্রশ্ন করুন"},{"day":4,"topic":"আলো","activity":"review","minutes":20,"text":"ভুলগুলো আবার দেখুন"}],"tips":[{"topic":"বল","tip":"সূত্র লিখে অনুশীলন"}]}', latencyMs: 1, attempts: [] }));
     vi.doMock("@/lib/ai", async (orig) => ({ ...(await orig<typeof import("@/lib/ai")>()), configuredProviders: () => ["mock"], completeJson: ai }));
     const { db } = await import("@/lib/db");
     const s = await import("@/lib/db/schema");
     const { eq } = await import("drizzle-orm");
-    const { coachAdvice, coachStats, savedAdvice } = await import("./index");
+    const { coachAdvice, coachReady, coachStats, coachTopic, savedAdvice } = await import("./index");
     const id = `itest-coach-${Date.now()}`;
     await db.insert(s.users).values({ id, name: "Coach test", email: `${id}@example.invalid`, emailVerified: true });
     const [level] = await db.insert(s.levels).values({ slug: id, nameBn: "টেস্ট স্তর", nameEn: "Test level" }).returning({ id: s.levels.id });
@@ -47,6 +47,18 @@ describe.runIf(process.env.ITEST)("performance coach (local Postgres, AI mocked)
       const prompt = (ai.mock.calls[0] as unknown as [{ user: string }])[0].user;
       expect(prompt).toContain("বল");
       expect(prompt).not.toContain(id);
+
+      // The plan is tasks of the chapters it names, not in the routine yet.
+      const plan = first.ok ? first.tasks : [];
+      expect(plan.map((t) => [t.pos, t.activity, t.chapterId, t.day])).toEqual([[1, "read", weak.id, null], [2, "practice", weak.id, null], [4, "review", strong.id, null]]);
+
+      const topic = await coachTopic(id, subject.id, weak.id);
+      expect(topic.right).toBe(2);
+      expect(topic.slips.reduce((n, x) => n + x.n, 0)).toBe(4);
+      expect(topic.types).toEqual([{ type: "mcq_single", n: 6, wrong: 4 }]);
+      expect(topic.questions).toHaveLength(4);
+      expect((await coachTopic(`${id}-other`, subject.id, weak.id)).questions).toEqual([]); // nobody else's
+      expect(await coachReady(id, "bn")).toEqual([]); // no class chosen
 
       const again = await coachAdvice(id, "bn");
       expect(again.ok && again.cached && again.remaining).toBe(93);

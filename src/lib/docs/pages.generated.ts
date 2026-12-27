@@ -52,7 +52,7 @@ export const DOC_PAGES: DocMeta[] = [
   "title": "ফলাফল, রিভিশন আর সংরক্ষিত প্রশ্ন",
   "description": "ফলাফল পড়া, মেধাতালিকা, ভুল প্রশ্নের রিভিশন, দিনের প্রশ্ন আর স্ট্রিক।",
   "order": 2,
-  "updated": "2026-12-11",
+  "updated": "2026-12-28",
   "minutes": 7,
   "headings": [
    {
@@ -99,6 +99,11 @@ export const DOC_PAGES: DocMeta[] = [
     "depth": 2,
     "id": "পারফরম্যান্স-কোচ",
     "text": "পারফরম্যান্স কোচ"
+   },
+   {
+    "depth": 3,
+    "id": "৭-দিনের-পরিকল্পনা",
+    "text": "৭ দিনের পরিকল্পনা"
    },
    {
     "depth": 2,
@@ -614,6 +619,11 @@ export const DOC_PAGES: DocMeta[] = [
     "depth": 2,
     "id": "ডিসেম্বর-২০২৬",
     "text": "ডিসেম্বর ২০২৬"
+   },
+   {
+    "depth": 3,
+    "id": "পড়ার-রুটিন-আর-কোচ-নতুন-করে",
+    "text": "পড়ার রুটিন আর কোচ নতুন করে"
    },
    {
     "depth": 3,
@@ -1530,8 +1540,8 @@ export const DOC_PAGES: DocMeta[] = [
   "title": "Results, revision and saved questions",
   "description": "Reading results, merit lists, revising mistakes, the question of the day and streaks.",
   "order": 2,
-  "updated": "2026-12-11",
-  "minutes": 8,
+  "updated": "2026-12-28",
+  "minutes": 9,
   "headings": [
    {
     "depth": 2,
@@ -1577,6 +1587,11 @@ export const DOC_PAGES: DocMeta[] = [
     "depth": 2,
     "id": "performance-coach",
     "text": "Performance coach"
+   },
+   {
+    "depth": 3,
+    "id": "a-plan-for-7-days",
+    "text": "A plan for 7 days"
    },
    {
     "depth": 2,
@@ -2081,12 +2096,17 @@ export const DOC_PAGES: DocMeta[] = [
   "description": "Recent Nirdeshona features and changes, newest first.",
   "order": 1,
   "updated": "2026-12-28",
-  "minutes": 14,
+  "minutes": 15,
   "headings": [
    {
     "depth": 2,
     "id": "december-2026",
     "text": "December 2026"
+   },
+   {
+    "depth": 3,
+    "id": "the-study-routine-and-the-coach-made-anew",
+    "text": "The study routine and the coach, made anew"
    },
    {
     "depth": 3,

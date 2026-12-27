@@ -55,28 +55,6 @@ export function sortSessions<T extends { weekday: number; startMin: number }>(li
   return [...list].sort((a, b) => pos(a.weekday) - pos(b.weekday) || a.startMin - b.startMin);
 }
 
-/**
- * A weekly routine from a list of subjects: on each chosen day, `perDay` sessions of `minutes`
- * with `breakMin` between them from `startMin`, subjects taken in turn across the week so each
- * gets a fair share. Sessions that would run past midnight are dropped.
- */
-export function buildRoutine(o: { subjects: string[]; weekdays: number[]; startMin: number; minutes: number; perDay: number; breakMin: number }): RoutineSession[] {
-  const subjects = o.subjects.map((s) => s.trim()).filter(Boolean);
-  if (!subjects.length) return [];
-  const days = WEEK_ORDER.filter((d) => o.weekdays.includes(d));
-  const out: RoutineSession[] = [];
-  let k = 0;
-  for (const weekday of days) {
-    for (let i = 0; i < o.perDay; i++) {
-      const startMin = o.startMin + i * (o.minutes + o.breakMin);
-      if (startMin + o.minutes > DAY_MINUTES) break;
-      out.push({ weekday, startMin, minutes: o.minutes, subject: subjects[k++ % subjects.length] });
-      if (out.length >= MAX_SESSIONS) return out;
-    }
-  }
-  return out;
-}
-
 /* ------------------------------------------------------------------ calendar file */
 
 const ICS_DAY = ["SU", "MO", "TU", "WE", "TH", "FR", "SA"];
@@ -118,10 +96,12 @@ export function nextStart(weekday: number, startMin: number, now: Date = new Dat
   return new Date(Date.parse(`${addDays(day, ahead)}T00:00:00Z`) + startMin * 60_000 - DHAKA);
 }
 
-/** An .ics calendar: each routine session repeats weekly; exams are one-off events. */
+/** An .ics calendar: each routine session repeats weekly; tasks and exams are one-off events. */
 export function toIcs(o: {
   name: string;
   sessions: { id: string; weekday: number; startMin: number; minutes: number; subject: string; note?: string | null }[];
+  /** One-off tasks; without a time they fill the day's own line in the calendar. */
+  tasks?: { id: string; day: string; startMin: number | null; minutes: number; title: string; note?: string | null }[];
   exams: { id: string; title: string; startsAt: Date; endsAt: Date; url: string }[];
   now?: Date;
 }): string {
@@ -144,6 +124,19 @@ export function toIcs(o: {
       "TRIGGER:-PT10M",
       `DESCRIPTION:${icsText(s.subject)}`,
       "END:VALARM",
+      "END:VEVENT",
+    );
+  }
+  for (const t of o.tasks ?? []) {
+    const start = new Date(Date.parse(`${t.day}T00:00:00Z`) + (t.startMin ?? 0) * 60_000 - DHAKA);
+    const plain = (d: string) => d.replace(/-/g, "");
+    lines.push(
+      "BEGIN:VEVENT",
+      `UID:task-${t.id}@nirdeshona.com`,
+      `DTSTAMP:${stamp}`,
+      ...(t.startMin === null ? [`DTSTART;VALUE=DATE:${plain(t.day)}`, `DTEND;VALUE=DATE:${plain(addDays(t.day, 1))}`] : [`DTSTART:${icsTime(start)}`, `DTEND:${icsTime(new Date(start.getTime() + t.minutes * 60_000))}`]),
+      `SUMMARY:${icsText(t.title)}`,
+      ...(t.note ? [`DESCRIPTION:${icsText(t.note)}`] : []),
       "END:VEVENT",
     );
   }

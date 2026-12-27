@@ -42,7 +42,7 @@ describe("contracts", () => {
     };
     expect(Object.fromEntries(Object.entries(prompts).map(([id, p]) => [id, textHash(p, "en")]))).toMatchInlineSnapshot(`
       {
-        "coach.v1": "3e9ec2abc3d7230d",
+        "coach.v2": "a3a898a25693fd05",
         "ict-tutor.v1": "49bb4c7d96f00a25",
         "pdf.v2": "4003679d0456eb58",
         "pdfjob.v2": "552fc02b506a219e",
@@ -202,7 +202,7 @@ describe("quiz", () => {
 describe("coach", () => {
   const row = (chapter: string, score: number) => ({ subjectId: "s", subject: "পদার্থবিজ্ঞান", chapterId: chapter, chapter, answered: 10, score, max: 10, timeMs: 100_000 });
   const stats = buildStats([row("গতিবিদ্যা", 4), row("তাপ", 9)], { score: 7, max: 10 }, { score: 5, max: 10 });
-  const plan = (summary: string, topic = "গতিবিদ্যা", steps = ["প্রতিদিন ২০টি প্রশ্ন করো, লক্ষ্য ৭৫%"]) =>
+  const plan = (summary: string, topic = "গতিবিদ্যা", steps: object[] = [1, 3, 5].map((day) => ({ day, topic: "গতিবিদ্যা", activity: "practice", minutes: 40, text: "২০টি প্রশ্ন করো, লক্ষ্য ৭৫%" }))) =>
     codes(COACH_CONTRACT.check(parsePlan(JSON.stringify({ summary, steps, tips: [{ topic, tip: "সূত্রগুলো লিখে লিখে অনুশীলন করো" }] })), { lang: "bn", stats }, ""));
   it("only the topics and percentages of the results", () => {
     expect(plan("তুমি গতিবিদ্যায় ৪০% পেয়েছ, দুই সপ্তাহে ২০% উন্নতি হয়েছে")).toEqual([]);

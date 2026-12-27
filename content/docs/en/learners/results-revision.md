@@ -2,7 +2,7 @@
 title: Results, revision and saved questions
 description: Reading results, merit lists, revising mistakes, the question of the day and streaks.
 order: 2
-updated: 2026-12-11
+updated: 2026-12-28
 ---
 
 ## Reading your result
@@ -73,35 +73,45 @@ At **Revision → Quiz from your notes** (/en/study/quiz-maker), paste your note
 
 - Each quiz uses AI credits; it is closed while you have an exam running.
 - If good questions can't be made from the text, your credits come back.
-- Neither the text nor the questions are saved; details like phone numbers or e-mail addresses are removed before sending.
+- The quiz stays in your history, and you can delete it. Details like phone numbers or e-mail addresses are removed before anything is sent to AI.
 
 ## Performance coach
-**Revision → Performance coach** (/en/study/coach) shows your results by subject and chapter from exams and practice in the last 90 days: overall mark, the last 14 days against the 14 before, **needs more attention** (below 60%) and **you're doing well** (80% or more). **Practise** next to a weak topic opens the quiz builder with that chapter picked.
+The [Performance coach](/study/coach) shows where you stand from the exams and practice of the last 90 days. Everything but the plan is free and uses no AI.
 
-- **What stands out** turns your numbers into plain advice: improving or slipping, rushing (fast but mostly wrong), slow topics, a gap between easy and hard questions, a weak question type, guessing on true/false, revision waiting, too little practice.
-- Also: the last 8 weeks, results by question type and by difficulty, and your latest exams.
-- A topic needs at least 4 answers to be listed. This part is free and uses no AI.
-- With at least 12 answers, press **Get advice** — the AI coach gives a 7-day plan and tips by topic. It uses AI credits.
-- The advice is saved; asking again while your results are unchanged shows the same advice and costs nothing.
-- The AI sees only subject and chapter names and numbers, not your name or other details.
+- **The one thing to do today:** a single job, with a button to start it.
+- **Overall:** your marks, and whether the last 14 days went up or down against the 14 before.
+- **Subjects and chapters:** each chapter is weak (below 60%), middling or strong (80% or more); with fewer than 4 answers it says so. Press a chapter for the kinds of mistakes (not understood, in a hurry, took too long, left blank), the question types and the questions themselves.
+- **How far along you are:** days to your exam, chapters covered, and how many a week would finish them. It never predicts your marks.
+- **Last 7 days:** answers, marks, routine tasks and study time beside the 7 days before. You can print it or keep it as a PDF.
+- There are also results by difficulty, question type and time of day.
+
+### A plan for 7 days
+With at least 12 answers, AI makes 7 days of tasks from your results. This uses AI credits. Each task can be ticked and started right there, and **Put in my routine** places them all in the free time of your routine. Asking again while your results are unchanged shows the same plan and costs nothing.
+
+The AI sees only subject and chapter names and numbers, not your name or other details.
 
 ## Written-answer check
 At **Revision → Written-answer check** (/en/study/writing), give the question, its marks, the kind of exam (for example BCS written) and your own answer. AI reads it like an examiner and gives an **estimated mark**, what's good, what to improve and what a full-mark answer covers.
 
 - This is practice feedback, not an exam mark. Answers need at least 20 words.
 - Each check uses AI credits; it is closed while you have an exam running.
-- Answers are not saved anywhere; details like phone numbers or e-mail addresses are removed before sending.
+- Your answer and its result stay in your history, and you can delete them. Details like phone numbers or e-mail addresses are removed before anything is sent to AI.
 
 ## Study routine
+The [Study routine](/study/planner) can be seen by day, week or month.
 
-[Study routine](/study/planner) (in **Revision**) is your own weekly timetable.
+- **A routine by itself:** give your subjects and your free time on each day. The routine is made from these, your exam date and your weak chapters, without credits. You see it first, compared with the one you have, and it starts only when you accept it. The old one stays under **Old routines** and can come back.
+- **Add a task:** every week, or once. It can be reading, practice, revision, a course lesson or an exam, with a subject and chapter.
+- **Ticks:** tick what you've done. Practice, revision, lessons and exams finished on the site tick themselves.
+- **Moving:** drag in the week view on a computer; on a phone press the task and choose **Move**.
+- **Missed something?** You are offered free places in the coming days for it, or you can just go on.
+- **Study timer:** 15 to 60 minutes, then a break. The time you really studied is added up.
+- **Goal:** set the exam date to see the days left.
+- **Reminders:** when turned on, a notification comes to that device at study time. They are off to begin with.
+- **Coming exams:** time slots you booked, exams you registered for, and live exams opening within 30 days.
+- **Take it with you:** an `.ics` file for your phone's calendar, and a PDF or print. Download the file again after changing the routine.
 
-- **Add a session:** a subject, day, start time and length, with an optional note. Press a session in the week to change or delete it.
-- **Build a routine:** write your subjects (one per line), pick days, the first start time, session length, sessions a day and the break between. The subjects take turns across the week. This replaces your current routine.
-- **Today:** tick each session when you've done it. You see this week's ticks, your day streak and the hours planned a week.
-- **Goal:** write what you're preparing for and the exam date to see the days left.
-- **Exam routine:** exams you booked a time slot for, competitions you registered for (including your institution's quizzes), and live exams opening in the next 30 days.
+Deleted tasks stay in Trash for 30 days.
 
 > [!TIP]
 > Got a quiz code from your school, college or coaching teacher? Open **Exams → Have a code? Join a quiz** and type it in.
-- **Add to my phone's calendar:** download the `.ics` file and open it. Sessions repeat every week with a reminder 10 minutes before, and exams with a reminder an hour before. Download it again after you change your routine.

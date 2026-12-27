@@ -215,6 +215,19 @@ export const KB: KbEntry[] = [
     next: ["revision", "saved-questions"],
   },
   {
+    id: "study-planner",
+    keys: ["পড়ার রুটিন", "স্টাডি রুটিন", "রুটিন বানাব", "পড়ার টাইমার", "পারফরম্যান্স কোচ", "দুর্বল অধ্যায়", "study routine", "study planner", "study timer", "performance coach", "weak chapters"],
+    bn: {
+      q: "পড়ার রুটিন আর কোচ কীভাবে কাজ করে?",
+      a: "- **[পড়ার রুটিন](/study/planner):** বিষয় আর ফাঁকা সময় জানালে পরীক্ষার তারিখ ও দুর্বল অধ্যায় মিলিয়ে রুটিন তৈরি হয়, ক্রেডিট লাগে না। দেখে পছন্দ হলে চালু করুন; আগের রুটিন হারায় না। সাইটে অনুশীলন বা রিভিশন শেষ করলে নিজে থেকেই টিক পড়ে। পড়ার টাইমার, মনে করিয়ে দেওয়া আর ফোনের ক্যালেন্ডারের ফাইলও আছে।\n- **[পারফরম্যান্স কোচ](/study/coach):** আজকের সবচেয়ে জরুরি কাজ, কোন অধ্যায় দুর্বল আর সেখানে কী ধরনের ভুল হচ্ছে, সব ফ্রি। AI-এর ৭ দিনের পরিকল্পনায় ক্রেডিট লাগে, আর সেটি এক চাপে রুটিনে বসানো যায়।",
+    },
+    en: {
+      q: "How do the study routine and the coach work?",
+      a: "- **[Study routine](/study/planner):** give your subjects and free time, and a routine is made from them, your exam date and your weak chapters, without credits. It starts only when you accept it, and the old one isn't lost. Practice and revision done on the site tick themselves. There is also a study timer, reminders and a file for your phone's calendar.\n- **[Performance coach](/study/coach):** the one thing to do today, which chapters are weak and what kind of mistakes you make there, all free. The AI plan for 7 days uses credits, and goes into your routine in one tap.",
+    },
+    next: ["revision", "ai-credits"],
+  },
+  {
     id: "revision",
     keys: ["রিভিশন", "ভুল প্রশ্ন", "আবার পড়া", "প্রতিদিনের প্রশ্ন", "আজকের প্রশ্ন", "স্টাডি", "revision", "review", "wrong answers", "question of the day", "study", "spaced repetition", "flashcard"],
     bn: {

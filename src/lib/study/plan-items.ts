@@ -158,7 +158,7 @@ function lastOfDays(slots: { weekday: number }[]): number[] {
 
 /** `n` places over the weights: everyone at least one while there are enough, the rest by largest remainder. */
 export function share(weights: number[], n: number): number[] {
-  const base = weights.map((_, i) => (i < n ? 1 : 0));
+  const base = weights.map((_, i): number => (i < n ? 1 : 0));
   const rest = n - base.reduce((a, b) => a + b, 0);
   if (rest <= 0) return base;
   const sum = weights.reduce((a, b) => a + b, 0);

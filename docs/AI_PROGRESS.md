@@ -15,7 +15,7 @@ continues from the first step that is not done.
 | 4f | Full 25 questions in every ICT board paper (new request, 27 Dec) | done |
 | 4g | A feed, home and lists that fit each reader; 7-day trial (new requests, 27 Dec) | done |
 | 4h | The blog among all posts; the feed learns words, searches and the profile (new request, 27 Dec) | done |
-| 6 | "More practice": the hub, shared frame, history, text from photos, written-answer check, quiz maker (6a, done), PDF (6b); coach, planner, practice, saved questions, results, Disha | in progress |
+| 6 | "More practice": the hub, shared frame, history, text from photos, written-answer check, quiz maker (6a, done), PDF (6b, done), coach and planner (6c, done); practice, saved questions, results, Disha | in progress |
 | 7 | One table of which AI does what; Disha's help and comment translation on Workers AI (W1–W3) | to do |
 | 8 | Cost per call, tokens, alerts, the AI cost page | to do |
 | 9 | One's own AI | to do |
