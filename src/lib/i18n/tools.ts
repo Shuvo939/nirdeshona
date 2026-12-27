@@ -293,7 +293,7 @@ const bn = {
     readAll: "সব পৃষ্ঠা পড়া হয়েছে",
     weak: "পৃষ্ঠা {p} ভালো পড়া যায়নি। AI দিয়ে পড়ালে সাধারণত ঠিক আসে।",
     weakAi: "AI দিয়ে পড়ান",
-    note: "PDF আপনার ডিভাইসেই থাকে। প্রশ্ন করলে শুধু মিলে যাওয়া অংশটুকু AI-এর কাছে যায়। সারাংশ, সংজ্ঞা আর প্রশ্ন আপনার ইতিহাসে থাকে। AI ভুল করতে পারে, দরকারি তথ্য মূল পৃষ্ঠায় মিলিয়ে নিন।",
+    note: "PDF আপনার ডিভাইসেই থাকে। প্রশ্ন করলে শুধু মিলে যাওয়া অংশটুকু AI-এর কাছে যায়, সূত্র বা চিত্র থাকলে সেই পাতার ছবিও। সারাংশ, সংজ্ঞা আর প্রশ্ন আপনার ইতিহাসে থাকে। AI ভুল করতে পারে, দরকারি তথ্য মূল পৃষ্ঠায় মিলিয়ে নিন।",
     errors: {
       notPdf: "এটি PDF ফাইল নয়।",
       tooBig: "ফাইলটি ৩০ MB-এর বেশি।",
@@ -650,7 +650,7 @@ const en: ToolStrings = {
     readAll: "Every page has been read",
     weak: "Page {p} didn't come out well. Reading it with AI usually gets it right.",
     weakAi: "Read with AI",
-    note: "The PDF stays on your device. When you ask, only the parts that fit go to the AI. Summaries, definitions and questions are kept in your history. AI can be wrong: check important facts on the page itself.",
+    note: "The PDF stays on your device. When you ask, only the parts that fit go to the AI, with a picture of that page if it has formulas or a figure. Summaries, definitions and questions are kept in your history. AI can be wrong: check important facts on the page itself.",
     errors: {
       notPdf: "This isn't a PDF file.",
       tooBig: "The file is over 30 MB.",

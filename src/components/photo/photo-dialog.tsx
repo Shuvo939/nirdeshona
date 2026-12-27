@@ -8,10 +8,12 @@ import { Camera, Check, FileText, Images, LoaderCircle, Maximize, PenLine, Plus,
 import Link from "@/components/ui/link";
 import { Overlay } from "@/components/ui/sheet";
 import { pageJpeg, preparePage, readOnDevice } from "@/lib/browser/ocr";
-import { openPdf, pagePicture, textOf } from "@/lib/browser/pdf-text";
+import { figureOn, openPdf, pagePicture, textOf } from "@/lib/browser/pdf-text";
 import { formatNumber, type Locale } from "@/lib/i18n/config";
 import { photoText } from "@/lib/i18n/photo";
+import { codeInside, tidySpaces } from "@/lib/pdfchat/code";
 import { holed, pageReadable } from "@/lib/pdfchat/find";
+import { mathInside } from "@/lib/pdfchat/layout";
 import { FILE_MAX, readability, repairBangla } from "@/lib/pdfchat/rules";
 import { SURE } from "@/lib/photo/rules";
 import { cn } from "@/lib/utils";
@@ -24,10 +26,12 @@ const PDF_PAGES = 60;
 /** Sharpness below which a page is likely too blurry to read (lib/browser/clean-photo). */
 const SOFT = 12;
 
-type Page = { id: number; canvas: HTMLCanvasElement; url: string; box: Box; soft: boolean; /** A PDF page that has its own text: nothing to recognise. */ known?: string };
+type Page = { id: number; canvas: HTMLCanvasElement; url: string; box: Box; soft: boolean; /** A PDF page that has its own text: nothing to recognise. */ known?: string; /** …but it has formulas or a figure, which AI reads better. */ maths?: boolean };
+/** A PDF page's own text; null: only its picture can be read. */
+type Own = { p: number; text: string | null; maths: boolean };
 type Pdf = { doc: PDFDocumentProxy; name: string; from: number; to: number };
 type Credits = { signedIn: boolean; left?: number; renewsAt?: string | null; cost?: number };
-type Step = { name: "pages" } | { name: "pdf"; p: number; t: number } | { name: "reading"; ai: boolean; p: number; loading: boolean } | { name: "check"; weak: boolean; byAi: boolean };
+type Step = { name: "pages" } | { name: "pdf"; p: number; t: number } | { name: "reading"; ai: boolean; p: number; t: number; loading: boolean } | { name: "check"; weak: boolean; /** Formulas in what the device read. */ maths?: boolean; byAi: boolean };
 
 let ids = 0;
 
@@ -72,11 +76,11 @@ function cut({ canvas, box }: Page): HTMLCanvasElement {
 }
 
 /** The text a PDF page holds itself; null: it is a picture, in an old font that comes out garbled, or its conjuncts are lost. */
-async function ownText(doc: PDFDocumentProxy, p: number): Promise<string | null> {
+async function ownText(doc: PDFDocumentProxy, p: number): Promise<Own> {
   const [got] = await textOf(doc, p, p);
-  if (holed(got?.text ?? "")) return null;
-  const text = repairBangla(got?.text ?? "").replace(/[ \t]+/g, " ").trim();
-  return pageReadable(text) && readability(text) === "ok" ? text : null;
+  if (holed(got?.text ?? "")) return { p, text: null, maths: false };
+  const text = tidySpaces(repairBangla(got?.text ?? "")).replace(/^\n+/, "").trimEnd();
+  return { p, text: pageReadable(text) && readability(text) === "ok" ? text : null, maths: !!got?.hard || (await figureOn(doc, p)) };
 }
 
 /** `max`: how much text there is room for, so a long PDF isn't read further than needed. `start`: a PDF already chosen. */
@@ -92,6 +96,8 @@ export function PhotoDialog({ lang, ai, hand: startHand, max = Infinity, start, 
   const [error, setError] = useState<string | null>(null);
   const [credits, setCredits] = useState<Credits | null>(null);
   const [pdf, setPdf] = useState<Pdf | null>(null);
+  /** The pages of a PDF that all had their own text. */
+  const [own, setOwn] = useState<Own[]>([]);
   const run = useRef(0);
   const open = useRef<PDFDocumentProxy | null>(null);
   const files = useRef<HTMLInputElement>(null);
@@ -100,7 +106,7 @@ export function PhotoDialog({ lang, ai, hand: startHand, max = Infinity, start, 
   const gallery = useRef<HTMLInputElement>(null);
 
   // The price is asked for only once AI is a likely choice.
-  const wantAi = ai && (hand || (step.name === "check" && step.weak && !step.byAi));
+  const wantAi = ai && (hand || (step.name === "check" && (step.weak || step.maths) && !step.byAi));
   useEffect(() => {
     if (!wantAi || credits) return;
     let on = true;
@@ -148,29 +154,31 @@ export function PhotoDialog({ lang, ai, hand: startHand, max = Infinity, start, 
     if (!pdf) return;
     const me = ++run.current;
     const to = Math.min(Math.max(pdf.from, pdf.to), pdf.from + PDF_PAGES - 1);
-    const got: { p: number; text: string | null }[] = [];
+    const got: Own[] = [];
     setError(null);
+    setOwn([]);
     try {
       let size = 0;
       for (let p = pdf.from; p <= to && size < max; p++) {
         setStep({ name: "pdf", p: p - pdf.from + 1, t: to - pdf.from + 1 });
-        const text = await ownText(pdf.doc, p);
+        const one = await ownText(pdf.doc, p);
         if (run.current !== me) return;
-        got.push({ p, text });
-        size += text?.length ?? 0;
+        got.push(one);
+        size += one.text?.length ?? 0;
       }
       if (got.every((x) => x.text !== null)) {
         setText(got.map((x) => x.text).join("\n\n").slice(0, max));
         setUnclear([]);
-        return setStep({ name: "check", weak: false, byAi: false });
+        setOwn(got);
+        return setStep({ name: "check", weak: false, maths: got.some((x) => x.maths), byAi: false });
       }
       const list = got.slice(0, PAGES);
       const made: Page[] = [];
       for (const [i, x] of list.entries()) {
         setStep({ name: "pdf", p: i + 1, t: list.length });
-        const canvas = await pagePicture(pdf.doc, x.p, x.text === null ? 2000 : 500);
+        const canvas = await pagePicture(pdf.doc, x.p, x.text === null || x.maths ? 2000 : 500);
         if (run.current !== me) return;
-        made.push({ ...asPage(canvas), ...(x.text === null ? {} : { known: x.text, soft: false }) });
+        made.push({ ...asPage(canvas), ...(x.text === null ? {} : { known: x.text, maths: x.maths, soft: false }) });
       }
       if (got.length > PAGES) setError(T.max.replace("{n}", n(PAGES)));
       setPages(made);
@@ -212,41 +220,81 @@ export function PhotoDialog({ lang, ai, hand: startHand, max = Infinity, start, 
     setStep({ name: "pages" });
   };
 
+  /** One page read by AI; null when this reading was stopped, a string when it failed (the reason). */
+  async function aiPage(part: HTMLCanvasElement, live: () => boolean): Promise<{ text: string; unclear: string[] } | string | null> {
+    abort.current = new AbortController();
+    const r = await fetch("/api/study/photo", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ photo: pageJpeg(part), hand }), signal: abort.current.signal })
+      .then(async (res) => ({ status: res.status, body: (await res.json().catch(() => ({}))) as { ok?: boolean; text?: string; unclear?: string[]; remaining?: number | null; error?: string } }))
+      .catch(() => null);
+    if (!live()) return null;
+    if (!r?.body.ok) {
+      const code = (r?.body.error ?? (r?.status === 429 ? "busy" : "unavailable")) as keyof typeof T.errors;
+      if (code === "quota") setCredits((c) => (c ? { ...c, left: Math.min(c.left ?? 0, (c.cost ?? 1) - 1) } : c));
+      return T.errors[code] ?? T.errors.unavailable;
+    }
+    if (typeof r.body.remaining === "number") setCredits((c) => (c ? { ...c, left: r.body.remaining! } : c));
+    return { text: r.body.text!, unclear: r.body.unclear ?? [] };
+  }
+
+  /** The PDF pages with formulas read by AI from their picture; the other pages keep their own text. */
+  async function readMaths() {
+    if (!pdf) return;
+    const me = ++run.current;
+    const live = () => run.current === me;
+    const list = own.filter((x) => x.maths).slice(0, PAGES);
+    const got = new Map<number, string>();
+    const doubt: string[] = [];
+    setError(null);
+    for (const [i, x] of list.entries()) {
+      setStep({ name: "reading", ai: true, p: i + 1, t: list.length, loading: false });
+      const canvas = await pagePicture(pdf.doc, x.p, 2000).catch(() => null);
+      if (!live()) return;
+      const r = canvas ? await aiPage(canvas, live) : T.errors.photo;
+      if (r === null) return;
+      if (typeof r === "string") {
+        setError(r);
+        break;
+      }
+      got.set(x.p, r.text);
+      doubt.push(...r.unclear);
+    }
+    const now = own.map((x) => ({ ...x, text: got.get(x.p) ?? x.text, maths: x.maths && !got.has(x.p) }));
+    setOwn(now);
+    setText(now.map((x) => x.text).join("\n\n").slice(0, max));
+    setUnclear([...new Set(doubt)].slice(0, 16));
+    setStep({ name: "check", weak: false, maths: now.some((x) => x.maths), byAi: false });
+  }
+
   async function read(byAi: boolean, pages: Page[]) {
     const me = ++run.current;
     const live = () => run.current === me;
     setError(null);
+    setOwn([]);
     const texts: string[] = [];
     const doubt: string[] = [];
     let sure = 100;
     for (let i = 0; i < pages.length; i++) {
-      const known = pages[i].known;
+      const known = byAi && pages[i].maths ? undefined : pages[i].known;
       if (known !== undefined) {
         texts.push(known);
         continue;
       }
-      setStep({ name: "reading", ai: byAi, p: i + 1, loading: false });
+      setStep({ name: "reading", ai: byAi, p: i + 1, t: pages.length, loading: false });
       const part = cut(pages[i]);
       if (byAi) {
-        abort.current = new AbortController();
-        const r = await fetch("/api/study/photo", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ photo: pageJpeg(part), hand }), signal: abort.current.signal })
-          .then(async (res) => ({ status: res.status, body: (await res.json().catch(() => ({}))) as { ok?: boolean; text?: string; unclear?: string[]; remaining?: number | null; error?: string } }))
-          .catch(() => null);
-        if (!live()) return;
-        if (!r?.body.ok) {
-          const code = (r?.body.error ?? (r?.status === 429 ? "busy" : "unavailable")) as keyof typeof T.errors;
-          setError(T.errors[code] ?? T.errors.unavailable);
-          if (code === "quota") setCredits((c) => (c ? { ...c, left: Math.min(c.left ?? 0, (c.cost ?? 1) - 1) } : c));
+        const r = await aiPage(part, live);
+        if (r === null) return;
+        if (typeof r === "string") {
+          setError(r);
           // Pages already read (and paid for) are never thrown away.
           if (!texts.length) return setStep({ name: "pages" });
           break;
         }
-        texts.push(r.body.text!);
-        doubt.push(...(r.body.unclear ?? []));
-        if (typeof r.body.remaining === "number") setCredits((c) => (c ? { ...c, left: r.body.remaining! } : c));
+        texts.push(r.text);
+        doubt.push(...r.unclear);
       } else {
         try {
-          const r = await readOnDevice(part, (s) => live() && setStep({ name: "reading", ai: false, p: i + 1, loading: s.step === "load" }));
+          const r = await readOnDevice(part, (s) => live() && setStep({ name: "reading", ai: false, p: i + 1, t: pages.length, loading: s.step === "load" }));
           if (!live()) return;
           texts.push(r.text);
           doubt.push(...r.doubtful);
@@ -263,12 +311,13 @@ export function PhotoDialog({ lang, ai, hand: startHand, max = Infinity, start, 
     }
     setText(texts.filter(Boolean).join("\n\n").slice(0, max));
     setUnclear([...new Set(doubt)].slice(0, 16));
-    setStep({ name: "check", weak: !byAi && sure < SURE, byAi });
+    setStep({ name: "check", weak: !byAi && sure < SURE, maths: !byAi && (pages.some((p) => p.maths) || texts.some((t) => mathInside(t) || codeInside(t))), byAi });
   }
 
   const page = pages[Math.min(at, pages.length - 1)];
   const change = (p: Partial<Page>) => setPages((all) => all.map((x) => (x.id === page?.id ? { ...x, ...p } : x)));
-  const total = (credits?.cost ?? 0) * pages.filter((p) => p.known === undefined).length;
+  const toAi = own.length ? Math.min(PAGES, own.filter((x) => x.maths).length) : pages.filter((p) => p.known === undefined || p.maths).length;
+  const total = (credits?.cost ?? 0) * toAi;
   const short = !!credits?.signedIn && (credits.left ?? 0) < total;
   const soft = "inline-flex h-10 items-center gap-1.5 rounded-full bg-muted px-4 text-sm font-semibold hover:bg-border/70";
   const main = "inline-flex h-12 flex-1 items-center justify-center gap-2 rounded-full bg-foreground px-6 text-sm font-semibold text-background disabled:opacity-50";
@@ -454,7 +503,7 @@ export function PhotoDialog({ lang, ai, hand: startHand, max = Infinity, start, 
         <div className="grid min-h-64 place-items-center text-center" role="status">
           <div className="flex flex-col items-center gap-4">
             <LoaderCircle className="size-8 animate-spin text-muted-foreground" />
-            <p className="max-w-xs text-sm font-semibold">{step.name === "pdf" ? T.reading.replace("{p}", n(step.p)).replace("{t}", n(step.t)) : step.loading ? T.loading : (step.ai ? T.readingAi : T.reading).replace("{p}", n(step.p)).replace("{t}", n(pages.length))}</p>
+            <p className="max-w-xs text-sm font-semibold">{step.name === "pdf" ? T.reading.replace("{p}", n(step.p)).replace("{t}", n(step.t)) : step.loading ? T.loading : (step.ai ? T.readingAi : T.reading).replace("{p}", n(step.p)).replace("{t}", n(step.t))}</p>
           </div>
         </div>
       )}
@@ -476,12 +525,12 @@ export function PhotoDialog({ lang, ai, hand: startHand, max = Infinity, start, 
               {T.unclear} <span className="font-semibold">{unclear.join(", ")}</span>
             </p>
           )}
-          {ai && step.weak && (
+          {ai && (step.weak || step.maths) && (
             <div className="flex flex-col gap-3">
-              <p className="text-sm">{T.weak}</p>
+              <p className="text-sm">{step.weak ? T.weak : T.maths}</p>
               {aiBox}
               {credits?.signedIn && !short && (
-                <button type="button" className={cn(soft, "self-start")} onClick={() => void read(true, pages)}>
+                <button type="button" className={cn(soft, "self-start")} onClick={() => void (own.length ? readMaths() : read(true, pages))} data-photo-maths>
                   <Sparkles className="size-4" /> {T.ai}
                 </button>
               )}

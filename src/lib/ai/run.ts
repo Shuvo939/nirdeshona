@@ -7,6 +7,7 @@ import { setting } from "@/lib/settings";
 import { problemsOf, repairNote, type Contract, type Problem } from "./contract";
 import { AiBudgetError, completeJson, completeJsonWithFile, configuredProviders, fileReaderConfigured, type AiRequest, type AiResponse } from "./index";
 import { whoPays } from "./payer";
+import { mendTex } from "./tex";
 
 /*
  * The one way a learner's AI tool runs (PDF assistant, tutors, summary, writing, quiz, coach).
@@ -61,7 +62,10 @@ export async function runForUser<T, C>(job: {
     const ctx = job.context();
     const checked = (await setting("ai.checks")) > 0;
     const req: AiRequest = { ...prompt, temperature: contract.temperature, maxOutputTokens: contract.maxOutputTokens(ctx), feature: contract.budget, ...(checked ? { schema: contract.schema } : {}) };
-    const ask = (r: AiRequest) => (job.photo ? completeJsonWithFile(r, { data: job.photo, mime: "image/jpeg" }) : completeJson(r));
+    const ask = async (r: AiRequest) => {
+      const got = await (job.photo ? completeJsonWithFile(r, { data: job.photo, mime: "image/jpeg" }) : completeJson(r));
+      return { ...got, text: mendTex(got.text) };
+    };
     let r: AiResponse;
     let value: T | null;
     try {

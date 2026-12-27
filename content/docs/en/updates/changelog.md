@@ -7,6 +7,9 @@ updated: 2026-12-28
 
 ## December 2026
 
+### Formulas, code, gates and figures
+Powers, fractions, chemical symbols, Greek letters, sums and integrals now come out of a PDF in their right places. Program code keeps its indentation. When a page has logic gates, a circuit, a graph, a table or another figure, the PDF assistant looks at the page itself. When you take text from a photo or PDF, AI can put its figures into words. [More](/docs/learners/study-tools)
+
 ### A photo or a PDF wherever you type
 The boxes for notes, written answers, quizzes and posts now take a PDF as well as a photo of the page. Scanned PDFs, and Bangla ones that lose their conjuncts, are read properly on your own device, without credits. [More](/docs/learners/study-tools)
 

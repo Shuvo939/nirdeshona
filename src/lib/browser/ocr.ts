@@ -1,5 +1,6 @@
 import type { Worker } from "tesseract.js";
 
+import { codeInside, indentCode } from "@/lib/pdfchat/code";
 import { tidyOcr } from "@/lib/photo/rules";
 
 import { cleanGrey, sharpness, toGrey } from "./clean-photo";
@@ -71,9 +72,11 @@ export async function readOnDevice(src: HTMLCanvasElement, step?: (s: OcrStep) =
     const w = await worker();
     const { page } = preparePage(src);
     const { data } = await w.recognize(page, { rotateAuto: true }, { text: true, blocks: true });
-    const words = (data.blocks ?? []).flatMap((b) => b.paragraphs.flatMap((p) => p.lines.flatMap((l) => l.words)));
+    const lines = (data.blocks ?? []).flatMap((b) => b.paragraphs.flatMap((p) => p.lines));
+    const words = lines.flatMap((l) => l.words);
     const doubtful = [...new Set(words.filter((x) => x.confidence < 60 && x.text.trim().length > 1).map((x) => x.text.trim()))].slice(0, 12);
-    const text = tidyOcr(data.text);
+    // Code keeps the spaces its lines start with.
+    const text = tidyOcr(codeInside(data.text) ? indentCode(lines.map((l) => ({ text: l.text.trimEnd(), x: l.bbox.x0, end: l.bbox.x1 }))).join("\n") : data.text);
     return { text, sure: text ? Math.round(data.confidence) : 0, doubtful: doubtful.filter((d) => text.includes(d)) };
   } finally {
     onStep = null;

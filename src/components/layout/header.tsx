@@ -236,7 +236,7 @@ export async function Header({ locale }: { locale: Locale }) {
               <MobileMenu {...menuData} />
             </div>
             <Link href={href(locale, "/")} className="flex shrink-0 items-center" aria-label={t.brand}>
-              <SiteLogo className="h-12 -translate-y-1" alt={t.brand} />
+              <SiteLogo className="h-9 -translate-y-[7px]" alt={t.brand} />
             </Link>
             <StudyName locale={locale} label={t.custom.items.study} />
           </div>

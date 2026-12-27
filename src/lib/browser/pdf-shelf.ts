@@ -17,6 +17,8 @@ export type ShelfPdf = {
   text: string[];
   /** Pages whose text was read from their picture. */
   read: number[];
+  /** Pages with formulas that text can't carry whole. */
+  hard?: number[];
   /** Typed in an old non-Unicode font: its own text is useless. */
   legacy: boolean;
   msgs: ShelfMsg[];

@@ -348,7 +348,11 @@ Any box that takes text should offer it.
 **PDF assistant** (`components/study/pdf`): the file, its page texts and its conversation live in IndexedDB (`lib/browser/pdf-shelf.ts`), per account, erased at
 sign-out. `viewer.tsx` draws pages with pdf.js as they come into view; `lib/pdfchat/find.ts` finds words and the lines behind an answer, allowing for
 the conjuncts PDF text loses. Questions: `/api/study/pdf`; one-tap jobs and selected passages: `/api/study/pdf/job` (`lib/pdfchat/jobs.ts`,
-contract `pdfjob.v1`, action `pdfjob`). Only page jobs are saved in `tool_runs`.
+contract `pdfjob.v2`, action `pdfjob`). Only page jobs are saved in `tool_runs`.
+Formulas: `lib/pdfchat/layout.ts` puts raised / lowered signs, fractions and symbol fonts back from where the pieces stand on the page, and marks pages
+text can't carry whole (`hard`); `lib/pdfchat/code.ts` keeps the indentation of code (also after OCR). `figureOn()` tells whether a page holds a drawing or picture.
+For hard pages, pages with a figure, or a question about one, `lib/pdfchat/picture.ts` picks one page (two for a page job) whose small JPEG goes
+with the request, never a page with a phone number or e-mail. LaTeX whose backslash a model forgot to double is mended in `lib/ai/tex.ts` for every tool.
 
 **Marking by checks (`grade-v2`)**, off by default. A rubric criterion may carry `checks`: small yes/no conditions with marks, adding up
 to the criterion (`lib/grading/checks.ts`). The AI says for each whether the answer meets it and quotes the words that show it; code

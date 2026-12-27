@@ -5,6 +5,7 @@ import { rateLimited, tooMany } from "@/lib/edge";
 import { json, sameOrigin } from "@/lib/http";
 import { pdfJob } from "@/lib/pdfchat";
 import { isPageJob, JOB_CHARS, PAGE_JOBS, PASSAGE_JOBS, PASSAGE_MAX } from "@/lib/pdfchat/jobs";
+import { PictureBody } from "@/lib/pdfchat/picture-body";
 import { CHUNK_CHARS, NAME_MAX, PAGES_MAX } from "@/lib/pdfchat/rules";
 
 const Body = z
@@ -14,6 +15,7 @@ const Body = z
     chunks: z.array(z.object({ page: z.number().int().min(1).max(PAGES_MAX * 5), text: z.string().trim().min(1).max(Math.max(PASSAGE_MAX, Math.ceil(CHUNK_CHARS * 1.3))) })).min(1).max(PAGES_MAX),
     pages: z.string().max(60).regex(/^[\d০-৯ ,–-]*$/).default(""),
     lang: z.enum(["bn", "en"]),
+    picture: PictureBody,
   })
   .refine((b) => b.chunks.reduce((s, c) => s + c.text.length, 0) <= (isPageJob(b.job) ? JOB_CHARS : PASSAGE_MAX));
 

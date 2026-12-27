@@ -284,9 +284,9 @@ export function HomeSkeleton() {
           </div>
           <Skeleton className="mx-auto aspect-square w-full max-w-[15rem] rounded-full sm:max-w-sm lg:max-w-[22rem]" />
         </div>
-        <div className="mx-auto mt-5 flex max-w-4xl flex-wrap justify-center gap-2 sm:mt-10 sm:gap-3">
-          {times(5, (i) => (
-            <div key={i} className="flex w-[calc((100%-1.5rem)/4)] flex-col items-center gap-2 rounded-2xl border border-border bg-card px-1 py-3 sm:w-[calc((100%-2.25rem)/4)] sm:py-4 lg:w-[calc((100%-5.25rem)/8)]">
+        <div className="mx-auto mt-5 grid max-w-xl grid-cols-4 gap-2 sm:mt-10 sm:gap-3">
+          {times(4, (i) => (
+            <div key={i} className="flex flex-col items-center gap-2 rounded-2xl border border-border bg-card px-1 py-3 sm:py-4">
               <Skeleton className="size-10 rounded-xl sm:size-11" />
               <Skeleton className="h-3 w-12 rounded-lg" />
             </div>

@@ -14,12 +14,14 @@ import { accountKey } from "@/lib/account-storage";
 import { loadChats, newChatId } from "@/lib/browser/chat-store";
 import { handOver } from "@/lib/browser/draft";
 import { shelfAdd, shelfClaim, shelfFile, shelfFind, shelfGet, shelfList, shelfPut, shelfRemove, type ShelfMsg, type ShelfPdf, type ShelfRow } from "@/lib/browser/pdf-shelf";
-import { openPdf, textOf } from "@/lib/browser/pdf-text";
+import { figureOn, openPdf, pagesJpeg, textOf } from "@/lib/browser/pdf-text";
 import { formatNumber, timeAgo, type Locale } from "@/lib/i18n/config";
 import { toolText } from "@/lib/i18n/tools";
 import type { PdfJobResult, PdfResult } from "@/lib/pdfchat";
 import { linesBehind, pageReadable } from "@/lib/pdfchat/find";
 import { pageRanges, type PageJob, type PassageJob } from "@/lib/pdfchat/jobs";
+import { mathInside } from "@/lib/pdfchat/layout";
+import { aboutHere, isHard, pictureFor, picturesFor } from "@/lib/pdfchat/picture";
 import { chunkPages, FILE_MAX, PAGES_MAX, pickChunks, readability, type Chunk } from "@/lib/pdfchat/rules";
 import { cn, href } from "@/lib/utils";
 
@@ -106,7 +108,7 @@ export function PdfTool({ lang, text: about, userId, credits }: { lang: Locale; 
       const got = await textOf(d, 1, total, (at, t) => live.current === p.id && setReading({ p: at, t }), Infinity, () => live.current === p.id);
       if (live.current !== p.id) return;
       const text = got.map((x) => x.text);
-      change(p.id, () => ({ text, legacy: readability(text.join("\n")) === "legacy" }));
+      change(p.id, () => ({ text, hard: got.filter((x) => x.hard).map((x) => x.page), legacy: readability(text.join("\n")) === "legacy" }));
     } catch (err) {
       console.warn("[pdf] text", err);
       if (live.current === p.id) setError(T.errors.broken);
@@ -190,6 +192,10 @@ export function PdfTool({ lang, text: about, userId, credits }: { lang: Locale; 
   const legacy = pdf?.legacy;
   const texts = useMemo(() => raw?.map((t, i) => (byPicture?.includes(i + 1) ? t : legacy || !pageReadable(t) ? "" : t)) ?? [], [raw, byPicture, legacy]);
   const chunks = useMemo(() => chunkPages(texts.map((text, i) => ({ page: i + 1, text, read: byPicture?.includes(i + 1) }))), [texts, byPicture]);
+  const hard = pdf?.hard;
+  const shown = useMemo(() => texts.map((text, i) => ({ text, hard: !!hard?.includes(i + 1) })), [texts, hard]);
+  /** Formulas and figures don't survive as text: the page's picture goes along. */
+  const pictureOf = async (pages: number[]) => (doc && pages.length ? ((await pagesJpeg(doc, pages)) ?? undefined) : undefined);
   const unread = useMemo(() => texts.flatMap((t, i) => (t ? [] : [i + 1])), [texts]);
 
   const say = (id: string, ...m: ShelfMsg[]) => change(id, (p) => ({ msgs: [...p.msgs, ...m] }));
@@ -207,11 +213,17 @@ export function PdfTool({ lang, text: about, userId, credits }: { lang: Locale; 
     const prior = pdf.msgs.filter((m) => !m.error);
     const before = [...prior].reverse().find((m) => m.role === "user")?.text ?? "";
     // A short follow-up ("make it simpler") looks in the same place as the question before it.
-    const picked = pickChunks(chunks, before && q.split(/\s+/).length < 5 ? `${before} ${q}`.slice(0, 1000) : q);
+    const here = aboutHere(q);
+    const about = `${before && !here && q.split(/\s+/).length < 5 ? `${before} ` : ""}${q}${here ? ` page ${pdf.page}` : ""}`.slice(0, 1000);
+    const picked = pickChunks(chunks, about);
+    // The open page has no text of its own (a figure, a scan not read yet): it is shown instead.
+    if (here && !texts[pdf.page - 1] && doc) picked.splice(0, picked.length, { page: pdf.page, text: "(no text could be read from this page: see its picture)" });
     say(id, { role: "user", text: q });
     setQuestion("");
     setWorking(T.thinking);
-    const r = await asker.ask({ question: q, fileName: pdf.name, chunks: picked, history: prior.map((m) => ({ role: m.role, text: m.text })).slice(-4), lang });
+    const best = pictureFor(about, picked, shown);
+    const picture = await pictureOf(doc && best && (best.sure || (await figureOn(doc, best.page))) ? [best.page] : []);
+    const r = await asker.ask({ question: q, picture, fileName: pdf.name, chunks: picked, history: prior.map((m) => ({ role: m.role, text: m.text })).slice(-4), lang });
     setWorking(null);
     if (r === "stopped") return say(id, { role: "assistant", text: T.stopped, error: true });
     if (!r?.body.ok) {
@@ -229,7 +241,10 @@ export function PdfTool({ lang, text: about, userId, credits }: { lang: Locale; 
     say(id, { role: "user", text: asked });
     setTab("talk");
     setWorking(whole ? T.making : T.thinking);
-    const r = await worker.ask({ job, fileName: pdf.name, chunks: from, pages, lang });
+    const figures: number[] = [];
+    if (whole && doc) for (const p of [...new Set(from.map((c) => c.page))].slice(0, 20)) if (await figureOn(doc, p)) figures.push(p);
+    const picture = await pictureOf(whole ? picturesFor(from, shown, figures) : from.filter((c) => mathInside(c.text) && isHard(shown[c.page - 1])).map((c) => c.page).slice(0, 1));
+    const r = await worker.ask({ job, picture, fileName: pdf.name, chunks: from, pages, lang });
     setWorking(null);
     if (r === "stopped") return say(id, { role: "assistant", text: whole ? S.stopped : T.stopped, error: true });
     if (!r?.body.ok) return say(id, failure(r));
