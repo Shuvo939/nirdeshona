@@ -17,6 +17,7 @@ import { LessonNotes } from "@/components/course/notes";
 import { ReadingSize } from "@/components/content/reading-size";
 import { SaveOffline } from "@/components/offline/save-offline";
 import { CurriculumSearch, LessonVideo } from "@/components/course/player-client";
+import { MarkCostNote } from "@/components/exam/mark-cost";
 import { StartExamButton } from "@/components/exam/start-button";
 import { getSessionUser, roleAtLeast } from "@/lib/auth/session";
 import { getExamById } from "@/lib/content/queries";
@@ -253,6 +254,7 @@ export default async function LessonPage({ params }: PageProps<"/[lang]/courses/
                     <p className="font-display text-xl">{exam?.title ?? lesson.title}</p>
                     <p className="mt-1 text-sm text-white/80">{t.courses.quizPass.replace("{pct}", formatNumber(course.passPercent, locale))}</p>
                     <p className="mt-1 text-xs text-white/70">{t.courses.quizInCourse}</p>
+                    {exam && user && !quiz?.runningId && <MarkCostNote examId={exam.id} userId={user.id} locale={locale} className="mt-2 text-white/85" />}
                     {quiz?.latest && (
                       <p className="mt-2 text-sm">
                         {t.courses.lastScore}:{" "}

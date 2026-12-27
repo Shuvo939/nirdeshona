@@ -29,6 +29,7 @@ import { isFail, liveEnabled, liveStore, withLive } from "./live";
 import { ownerColumns, ownerOf, ownerWhere, isGuest, type Owner } from "./owner";
 import { dailyAllowance, drawBySections } from "./draw";
 import { getPaper } from "./paper";
+import { payForMarking, returnAnswerShare } from "./payer";
 import { inSlot } from "./slot-rules";
 import { myBooking } from "./slots";
 import { myEntry } from "./competition";
@@ -349,6 +350,14 @@ export async function finalizeAttempts(attemptIds: string[]): Promise<{ done: st
     // until the student signs in and saves the attempt (claimGuestAttempt).
     const guest = !attempt.userId;
     const graded = gradeAttempt(items, aiReady || guest);
+    // Who pays for the AI's part is settled before the result is written; when nobody can yet, those answers wait.
+    let paid: Awaited<ReturnType<typeof payForMarking>> = null;
+    if (attempt.userId && graded.pending.length) {
+      const exam = (await getPaper(attempt.examId))?.exam;
+      if (!exam) throw new Error("exam not found");
+      paid = await payForMarking({ attemptId: attempt.id, userId: attempt.userId, exam, answers: graded.pending.length });
+      if (!paid) for (const r of graded.rows) if (r.status === "pending") r.status = "waiting";
+    }
     const records = graded.rows.map((r, i) => {
       const a = answers.get(r.questionId);
       return {
@@ -375,6 +384,7 @@ export async function finalizeAttempts(attemptIds: string[]): Promise<{ done: st
           objectiveScore: graded.objective,
           subjectiveScore: 0,
           totalScore: graded.total,
+          ...(paid ? { gradingPayer: paid.payer, gradingCredits: paid.credits } : {}),
           ...(events.length ? { events: sql`${examAttempts.events} || ${JSON.stringify(events)}::jsonb` } : {}),
         })
         .where(and(eq(examAttempts.id, attempt.id), eq(examAttempts.status, "in_progress")))
@@ -449,13 +459,37 @@ export async function claimGuestAttempt(attemptId: string, guest: Owner, userId:
       .where(and(eq(examAttempts.id, attemptId), isNull(examAttempts.userId)))
       .returning({ id: examAttempts.id });
     if (!moved) return null;
-    const rows = await tx.select({ id: attemptAnswers.id }).from(attemptAnswers).where(and(eq(attemptAnswers.attemptId, attemptId), eq(attemptAnswers.status, "pending")));
-    if (rows.length) await tx.insert(gradingJobs).values(rows.map((r) => ({ answerId: r.id }))).onConflictDoNothing();
+    const rows = await tx.update(attemptAnswers).set({ status: "waiting" }).where(and(eq(attemptAnswers.attemptId, attemptId), eq(attemptAnswers.status, "pending"))).returning({ id: attemptAnswers.id });
     return rows.map((r) => r.id);
   });
   if (pending === null) return { error: "not_found" };
-  if (pending.length) await enqueueGrading(pending);
+  if (pending.length) await markWaiting(attemptId, userId);
   return { ok: true };
+}
+
+/**
+ * Mark the written answers that wait for a payer: on "mark now", and when a guest's result is saved.
+ * Pressed twice, it pays and queues once.
+ */
+export async function markWaiting(attemptId: string, userId: string): Promise<{ ok: true; queued: number } | { error: "not_found" | "credits" }> {
+  const [a] = await db
+    .select({ id: examAttempts.id, exam: exams })
+    .from(examAttempts)
+    .innerJoin(exams, eq(exams.id, examAttempts.examId))
+    .where(and(eq(examAttempts.id, attemptId), eq(examAttempts.userId, userId), eq(examAttempts.status, "grading")));
+  if (!a) return { error: "not_found" };
+  const rows = await db.select({ id: attemptAnswers.id }).from(attemptAnswers).where(and(eq(attemptAnswers.attemptId, attemptId), eq(attemptAnswers.status, "waiting")));
+  if (!rows.length) return { ok: true, queued: 0 };
+  const paid = await payForMarking({ attemptId, userId, exam: a.exam, answers: rows.length });
+  if (!paid) return { error: "credits" };
+  const queued = await db.transaction(async (tx) => {
+    await tx.update(examAttempts).set({ gradingPayer: paid.payer, gradingCredits: paid.credits }).where(eq(examAttempts.id, attemptId));
+    const now = await tx.update(attemptAnswers).set({ status: "pending" }).where(and(eq(attemptAnswers.attemptId, attemptId), eq(attemptAnswers.status, "waiting"))).returning({ id: attemptAnswers.id });
+    if (now.length) await tx.insert(gradingJobs).values(now.map((r) => ({ answerId: r.id }))).onConflictDoNothing();
+    return now.map((r) => r.id);
+  });
+  await enqueueGrading(queued);
+  return { ok: true, queued: queued.length };
 }
 
 /** Guest attempts nobody saved are removed after a week (their answers go with them). */
@@ -490,8 +524,8 @@ export async function recomputeAttempt(attemptId: string) {
       objective: sql<number>`coalesce(sum(${attemptAnswers.score}) filter (where ${attemptAnswers.gradedBy} = 'rule'), 0)::float`,
       subjective: sql<number>`coalesce(sum(${attemptAnswers.score}) filter (where ${attemptAnswers.gradedBy} in ('ai','teacher')), 0)::float`,
       total: sql<number>`coalesce(sum(${attemptAnswers.score}), 0)::float`,
-      // Waiting for the AI, or for a teacher because the AI couldn't: no mark yet. (An AI mark a teacher should check has one.)
-      pending: sql<number>`count(*) filter (where ${attemptAnswers.status} = 'pending' or (${attemptAnswers.status} = 'needs_review' and ${attemptAnswers.score} is null))::int`,
+      // Waiting for the AI, for a payer, or for a teacher because the AI couldn't: no mark yet. (An AI mark a teacher should check has one.)
+      pending: sql<number>`count(*) filter (where ${attemptAnswers.status} in ('pending', 'waiting') or (${attemptAnswers.status} = 'needs_review' and ${attemptAnswers.score} is null))::int`,
     })
     .from(attemptAnswers)
     .where(eq(attemptAnswers.attemptId, attemptId));
@@ -581,6 +615,7 @@ export async function processGradingJob(answerId: string): Promise<"done" | "ski
           .where(eq(attemptAnswers.id, answerId));
         await tx.update(gradingJobs).set({ status: checked.ok ? "done" : "failed", lastError: checked.ok ? null : checked.reason, lockedAt: null, updatedAt: new Date() }).where(eq(gradingJobs.id, job.id));
       });
+      if (!checked.ok) await returnAnswerShare(answerId).catch((e) => console.warn("[grading] credits", e));
       await recomputeAttempt(answer.attemptId);
       return "done";
     }
@@ -648,6 +683,7 @@ export async function processGradingJob(answerId: string): Promise<"done" | "ski
       // Give up on AI: a teacher marks it. No mark until then (never a zero), so the attempt stays unfinished:
       // no leaderboard, certificate, pass mark or coach counts it.
       await db.update(attemptAnswers).set({ status: "needs_review", score: null }).where(eq(attemptAnswers.id, answerId));
+      await returnAnswerShare(answerId).catch((e) => console.warn("[grading] credits", e));
       const [a] = await db.select({ attemptId: attemptAnswers.attemptId }).from(attemptAnswers).where(eq(attemptAnswers.id, answerId));
       if (a) await recomputeAttempt(a.attemptId);
       return "done";

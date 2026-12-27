@@ -235,7 +235,8 @@ export async function examOverview(examId: string) {
 /** The student's attempts at one exam, newest first. */
 export async function myAttemptsAt(examId: string, userId: string) {
   return db
-    .select({ id: examAttempts.id, status: examAttempts.status, total: examAttempts.totalScore, max: examAttempts.maxScore, startedAt: examAttempts.startedAt, submittedAt: examAttempts.submittedAt, no: examAttempts.attemptNo })
+    .select({ id: examAttempts.id, status: examAttempts.status, total: examAttempts.totalScore, max: examAttempts.maxScore, startedAt: examAttempts.startedAt, submittedAt: examAttempts.submittedAt, no: examAttempts.attemptNo,
+      incomplete: sql<boolean>`${examAttempts.status} = 'grading' and exists (select 1 from attempt_answers aa where aa.attempt_id = ${examAttempts.id} and aa.status in ('needs_review', 'waiting') and aa.score is null)` })
     .from(examAttempts)
     .where(and(eq(examAttempts.examId, examId), eq(examAttempts.userId, userId)))
     .orderBy(sql`${examAttempts.startedAt} desc`)

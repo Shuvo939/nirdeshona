@@ -19,7 +19,8 @@ export type GradeItem = {
 
 export type GradedRow = {
   questionId: string;
-  status: "graded" | "needs_review" | "unanswered" | "pending";
+  /** "waiting": for the AI, once somebody pays for it (lib/exam/payer.ts). */
+  status: "graded" | "needs_review" | "unanswered" | "pending" | "waiting";
   score: number | null;
   gradedBy: "rule" | null;
 };

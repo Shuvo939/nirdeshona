@@ -11,6 +11,7 @@ import { getSessionUser } from "@/lib/auth/session";
 import { currentGuest } from "@/lib/exam/guest";
 import { isExamOpen } from "@/lib/exam/service";
 import { examStats, leaderboard, questionRates, rankOf } from "@/lib/exam/stats";
+import { waitingCost } from "@/lib/exam/payer";
 import { getAttemptView } from "@/lib/exam/view";
 import { formatDate, isLocale } from "@/lib/i18n/config";
 import { site } from "@/config/site";
@@ -79,11 +80,12 @@ export default async function AttemptPage({ params }: PageProps<"/[lang]/exams/a
   // Rank and leaderboard for public exams once the attempt is fully graded.
   const timeMs = view.attempt.submittedAt ? view.attempt.submittedAt.getTime() - view.attempt.startedAt.getTime() : 0;
   const ranked = !view.exam.custom && view.attempt.status === "graded" && !!view.attempt.userId;
-  const [rank, leaders, stats, rates] = await Promise.all([
+  const [rank, leaders, stats, rates, mark] = await Promise.all([
     ranked ? rankOf(view.exam.id, view.attempt.userId!, view.attempt.totalScore, timeMs).catch(() => null) : null,
     !view.exam.custom ? leaderboard(view.exam.id, 5).catch(() => []) : [],
     !view.exam.custom ? examStats(view.exam.id).catch(() => null) : null,
     !view.exam.custom && view.attempt.status === "graded" ? questionRates(view.exam.id, view.questions.map((q) => q.id)).catch(() => ({})) : {},
+    waitingCost(view.attempt, view.questions.filter((q) => q.status === "waiting").length).catch(() => null),
   ]);
   const canRetake = isExamOpen(view.exam) && !view.exam.custom && (!view.exam.maxAttempts || view.attempt.attemptNo < view.exam.maxAttempts);
 
@@ -114,6 +116,7 @@ export default async function AttemptPage({ params }: PageProps<"/[lang]/exams/a
         userId: view.attempt.userId ?? "",
         candidate: !guestAttempt && user ? { name: user.name, username: user.username } : null,
         url: `${site.url}${self}`,
+        mark,
       }}
     />
       {/* Only here, after the answers are in: never while the exam is running. */}

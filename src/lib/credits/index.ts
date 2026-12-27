@@ -201,6 +201,27 @@ export async function refundCharge(c: Pick<Charge, "id" | "userId">): Promise<bo
   });
 }
 
+/** Give back part of a settled charge (one answer of an exam couldn't be marked). Never more than was taken. */
+export async function returnPart(userId: string, key: string, credits: number): Promise<number> {
+  return change(userId, async (tx, { log }) => {
+    const [row] = await tx.select().from(creditCharges).where(and(eq(creditCharges.userId, userId), eq(creditCharges.key, key), eq(creditCharges.status, "done")));
+    const back = Math.min(credits, row?.amount ?? 0);
+    if (!row || back < 1) return 0;
+    let left = back;
+    const parts = row.parts.map((p) => ({ ...p }));
+    for (const p of [...parts].reverse()) {
+      const n = Math.min(left, p.n);
+      if (!n) continue;
+      await tx.update(creditGrants).set({ remaining: sql`${creditGrants.remaining} + ${n}` }).where(eq(creditGrants.id, p.grant));
+      p.n -= n;
+      left -= n;
+    }
+    await tx.update(creditCharges).set({ amount: row.amount - back, parts: parts.filter((p) => p.n > 0) }).where(eq(creditCharges.id, row.id));
+    await log({ delta: back, kind: "refund", action: row.action, ref: key.startsWith("attempt:") ? key : null, chargeId: row.id });
+    return back;
+  });
+}
+
 /** Add bought or gifted credits. `days` null = they don't end. */
 export async function addCredits(userId: string, g: { amount: number; source: "pack" | "gift"; days: number | null; by?: string | null; note?: string | null }): Promise<void> {
   await change(userId, async (tx, { log }) => {

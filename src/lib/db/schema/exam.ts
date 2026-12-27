@@ -66,7 +66,7 @@ export const questionSourceKind = pgEnum("question_source_kind", ["past_paper", 
 export const examMode = pgEnum("exam_mode", ["live", "practice"]);
 export const examStatus = pgEnum("exam_status", ["draft", "scheduled", "open", "closed", "archived"]);
 export const attemptStatus = pgEnum("attempt_status", ["in_progress", "submitted", "grading", "graded", "expired"]);
-export const answerStatus = pgEnum("answer_status", ["pending", "graded", "needs_review", "unanswered"]);
+export const answerStatus = pgEnum("answer_status", ["pending", "graded", "needs_review", "unanswered", "waiting"]);
 export const gradedBy = pgEnum("graded_by", ["rule", "ai", "teacher"]);
 export const jobStatus = pgEnum("job_status", ["queued", "processing", "done", "failed"]);
 
@@ -660,6 +660,10 @@ export const examAttempts = pgTable(
     subjectiveScore: numeric({ precision: 8, scale: 2, mode: "number" }).notNull().default(0),
     totalScore: numeric({ precision: 8, scale: 2, mode: "number" }).notNull().default(0),
     maxScore: numeric({ precision: 8, scale: 2, mode: "number" }).notNull().default(0),
+    // Who pays for the AI marking of the written answers ("credits": the student's AI credits, how many below;
+    // null: nothing to mark, or it waits). Answers nobody pays for yet have the status "waiting".
+    gradingPayer: text().$type<"platform" | "credits">(),
+    gradingCredits: integer().notNull().default(0),
     // Suspicious activity (tab switches, paste) for live exams.
     events: jsonb().$type<{ at: string; type: string }[]>().notNull().default([]),
     // Answer rows moved to R2 (lib/exam/archive.ts): practice after 90 days, live after 12 months.
