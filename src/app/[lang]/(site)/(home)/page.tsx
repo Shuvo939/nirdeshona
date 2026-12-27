@@ -1,4 +1,5 @@
-import { ArrowRight, ArrowUpRight, Bot, CheckCircle2, ClipboardCheck, Download, FileText, FolderOpen, Library, ListChecks, Quote as QuoteIcon, ShieldCheck, Timer, Trophy, UserCheck } from "@/components/icons";
+import { ArrowRight, ArrowUpRight, Bot, CheckCircle2, ClipboardCheck, Download, FileText, FolderOpen, GraduationCap, Library, ListChecks, Quote as QuoteIcon, ShieldCheck, Timer, UserCheck, Wrench } from "@/components/icons";
+import { FeedIcon } from "@/components/icons/nd-icons";
 import Link from "@/components/ui/link";
 import type { Metadata } from "next";
 import { Fragment, type ReactNode } from "react";
@@ -85,9 +86,13 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
   };
   const catHref = (pillar: string, cat: string) => (pillar.startsWith("/blog/") ? `/blog/${cat}` : `${pillar}/${cat}`);
 
+  // The four places a visitor needs first, all alike; the rest is in the menu and further down.
   const quick = [
-    ...(tree.length ? tree.map((s) => ({ href: `/${s.slug}`, label: bn ? s.nameBn : s.nameEn, icon: s.icon, section: s.slug })) : pillars.map((p) => ({ href: p.href, label: bn ? p.titleBn : p.titleEn, icon: p.icon, section: p.key }))),
-  ].slice(0, 6);
+    { href: "/blog", label: bn ? "ব্লগ" : "Blog", icon: FeedIcon, tint: "tint-rose" },
+    { href: "/courses", label: t.nav.courses, icon: GraduationCap, tint: "tint-green" },
+    { href: "/exams", label: t.nav.exams, icon: ClipboardCheck, tint: "tint-violet" },
+    { href: "/tools", label: t.nav.tools, icon: Wrench, tint: "tint-amber" },
+  ];
 
   const section: Record<BuiltInKind, () => ReactNode> = {
     stats: () => (
@@ -363,38 +368,19 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
             </div>
           </div>
 
-          {/* A centred wrap (four a row on phones, eight on computers), so a short last row never leaves one tile alone at the left. */}
-          <nav aria-label={t.home.quick} className="mx-auto mt-5 flex max-w-4xl flex-wrap justify-center gap-2 sm:mt-10 sm:gap-3 [&>a]:w-[calc((100%-1.5rem)/4)] sm:[&>a]:w-[calc((100%-2.25rem)/4)] lg:[&>a]:w-[calc((100%-5.25rem)/8)]">
+          <nav aria-label={t.home.quick} className="mx-auto mt-5 grid max-w-xl grid-cols-4 gap-2 sm:mt-10 sm:gap-3">
             {quick.map((q) => (
               <Link
                 key={q.href}
                 href={href(locale, q.href)}
                 className="group flex flex-col items-center gap-2 rounded-2xl border border-border bg-card/90 px-1 py-3 shadow-soft hover:shadow-hover transition hover:-translate-y-0.5 sm:py-4"
               >
-                <span className={cn("grid size-10 place-items-center rounded-xl transition group-hover:scale-105 sm:size-11", tintOf(q.section))}>
-                  <Icon name={q.icon} section={q.section} className="size-5" />
+                <span className={cn("grid size-10 place-items-center rounded-xl transition group-hover:scale-105 sm:size-11", q.tint)}>
+                  <q.icon className="size-5" />
                 </span>
                 <span className="line-clamp-2 w-full px-0.5 text-center text-[0.78rem] leading-tight font-medium sm:text-sm">{q.label}</span>
               </Link>
             ))}
-            <Link
-              href={href(locale, "/exams")}
-              className="group flex flex-col items-center gap-2 rounded-2xl border border-primary/25 bg-primary px-1 py-3 text-primary-foreground shadow-soft hover:shadow-hover transition hover:-translate-y-0.5 sm:py-4"
-            >
-              <span className="grid size-10 place-items-center rounded-xl bg-white/15 sm:size-11">
-                <ClipboardCheck className="size-5" />
-              </span>
-              <span className="line-clamp-2 w-full px-0.5 text-center text-[0.78rem] leading-tight font-semibold sm:text-sm">{t.nav.exams}</span>
-            </Link>
-            <Link
-              href={href(locale, "/dashboard")}
-              className="group flex flex-col items-center gap-2 rounded-2xl border border-border bg-card/90 px-1 py-3 shadow-soft hover:shadow-hover transition hover:-translate-y-0.5 sm:py-4"
-            >
-              <span className="grid size-10 place-items-center rounded-xl bg-accent-soft text-accent transition group-hover:bg-accent group-hover:text-on-accent sm:size-11">
-                <Trophy className="size-5" />
-              </span>
-              <span className="line-clamp-2 w-full px-0.5 text-center text-[0.78rem] leading-tight font-medium sm:text-sm">{t.nav.results}</span>
-            </Link>
           </nav>
         </div>
       </section>

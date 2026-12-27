@@ -2,7 +2,6 @@ import type { PDFDocumentProxy } from "pdfjs-dist";
 
 import { loadPdfJs } from "@/lib/browser/libs";
 import { pageJpeg } from "@/lib/browser/ocr";
-import { tidySpaces } from "@/lib/pdfchat/code";
 import { layText, type Piece } from "@/lib/pdfchat/layout";
 import type { PdfPage } from "@/lib/pdfchat/rules";
 

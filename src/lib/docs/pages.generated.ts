@@ -608,7 +608,7 @@ export const DOC_PAGES: DocMeta[] = [
   "description": "নির্দেশনার সাম্প্রতিক ফিচার আর পরিবর্তন, নতুনগুলো আগে।",
   "order": 1,
   "updated": "2026-12-28",
-  "minutes": 11,
+  "minutes": 12,
   "headings": [
    {
     "depth": 2,
@@ -617,8 +617,8 @@ export const DOC_PAGES: DocMeta[] = [
    },
    {
     "depth": 3,
-    "id": "pdf-এর-সূত্র-আর-চিহ্ন-এখন-ঠিকঠাক",
-    "text": "PDF-এর সূত্র আর চিহ্ন এখন ঠিকঠাক"
+    "id": "সূত্র-কোড-গেট-আর-চিত্র-এখন-ঠিকঠাক",
+    "text": "সূত্র, কোড, গেট আর চিত্র এখন ঠিকঠাক"
    },
    {
     "depth": 3,
@@ -2085,8 +2085,8 @@ export const DOC_PAGES: DocMeta[] = [
    },
    {
     "depth": 3,
-    "id": "formulas-and-symbols-in-pdfs",
-    "text": "Formulas and symbols in PDFs"
+    "id": "formulas-code-gates-and-figures",
+    "text": "Formulas, code, gates and figures"
    },
    {
     "depth": 3,
