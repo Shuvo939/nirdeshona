@@ -13,6 +13,12 @@ import { DashShortcuts } from "@/components/dashboard/dash-shortcuts";
 import { ArticleRow } from "@/components/content/article-card";
 import { ExamCard } from "@/components/exam/exam-card";
 import { GuidedTour } from "@/components/help/guided-tour";
+import { ActivityCard } from "@/components/feed/activity-card";
+import { forYouPage } from "@/lib/blog/for-you";
+import { feedActivities, studyOf, weakChapters } from "@/lib/feed/activity";
+import { studyTopics } from "@/lib/feed/activity-rules";
+import { learned } from "@/lib/feed/learn";
+import { rankExams, subjectInterest } from "@/lib/feed/picks";
 import { QodCard } from "@/components/study/qod-card";
 import { ExploreGrid } from "@/components/home/explore-grid";
 import Link from "@/components/ui/link";
@@ -55,7 +61,7 @@ export default async function MemberHome(props: PageProps<"/[lang]/me">) {
   const M = t.me;
   const n = (v: number) => formatNumber(v, locale);
   await syncCards(user.id).catch(() => {});
-  const [[profile], sections, stats, attempts, courses, qod, talks] = await Promise.all([
+  const [[profile], sections, stats, attempts, courses, qod, talks, study, mem] = await Promise.all([
     db.select().from(profiles).where(eq(profiles.userId, user.id)),
     getReadingTopics(),
     reviewStats(user.id).catch(() => null),
@@ -63,6 +69,8 @@ export default async function MemberHome(props: PageProps<"/[lang]/me">) {
     myCourses(user.id).catch(() => []),
     questionOfTheDay().catch(() => null),
     recentGroupPosts(5).catch(() => []),
+    studyOf(user.id).catch(() => null),
+    learned(user.id).catch(() => null),
   ]);
   const type = profile?.accountType ?? null;
   const teacher = roleAtLeast(user.role, "teacher");
@@ -73,7 +81,12 @@ export default async function MemberHome(props: PageProps<"/[lang]/me">) {
     : [];
   // The student's group (HSC humanities, SSC science…) decides which subjects, exams and courses come first.
   const group = type === "student" && profile?.levelSlug && GROUP_LEVELS.test(profile.levelSlug) ? (profile.groupSlug ?? null) : null;
-  const [exams, live, reading, levelSubjects, levelCourses] = await Promise.all([
+  // What the site has learned of their interests (feed, visits, answers): one order for every list below.
+  const topics = study?.learn ? { ...studyTopics(study.results, study.enrolled.map((c) => c.subject).filter((x): x is string => !!x)) } : {};
+  for (const [k, v] of Object.entries(mem?.profile.topics ?? {})) topics[k] = (topics[k] ?? 0) + Math.max(0, v) * 0.5;
+  const interest = subjectInterest(topics);
+  const day = new Date(requestTime() + 6 * 3600_000).toISOString().slice(0, 10);
+  const [exams, live, reading, levelSubjects, levelCourses, blog, weak, cards] = await Promise.all([
     listOpenExams(locale, { levelId: level?.id }),
     listOpenExams(locale, { mode: "live" }),
     Promise.all(chosen.map((x) => listArticles({ locale, sectionId: x.id, categoryId: x.categoryId ?? undefined, limit: 3 }).catch(() => []))),
@@ -85,7 +98,11 @@ export default async function MemberHome(props: PageProps<"/[lang]/me">) {
           .orderBy(asc(subjects.sort))
           .catch(() => [])
       : Promise.resolve([]),
-    level ? listCourses(locale, { levelId: level.id }, 6).catch(() => []) : Promise.resolve([]),
+    level ? listCourses(locale, { levelId: level.id }, 12).catch(() => []) : Promise.resolve([]),
+    // The blog in this member's own order; the seed is the day, so home holds still while they come and go.
+    forYouPage({ locale, offset: 0, seed: day.replace(/-/g, ""), signals: {} }, user).then((r) => r.items.filter((p) => !mem?.state.read[p.id]).slice(0, 5)).catch(() => []),
+    study ? weakChapters(study.results, locale).catch(() => []) : Promise.resolve([]),
+    study?.me ? feedActivities({ locale, page: 0, seed: day, userId: user.id, study, topics, off: ["exam", "groups", "course", "week", "live"] }).catch(() => []) : Promise.resolve([]),
   ]);
   const studies = { level: profile?.levelSlug ?? null, group, subjects: profile?.subjectSlugs };
   // Subjects they chose to focus on (onboarding) come first; none chosen = all of their group.
@@ -94,13 +111,18 @@ export default async function MemberHome(props: PageProps<"/[lang]/me">) {
   const mySubjects = levelSubjects
     .filter((x) => takesSubject(x.slug, studies))
     .sort((a, b) => focusRank(a.slug) - focusRank(b.slug) || groupRank(a.slug, group) - groupRank(b.slug, group));
-  const forYouExams = (exams.length ? exams : [])
-    .filter((e) => e.exam.mode !== "live" && takesSubject(e.subjectSlug, studies))
-    .sort((a, b) => focusRank(a.subjectSlug) - focusRank(b.subjectSlug) || groupRank(a.subjectSlug, group) - groupRank(b.subjectSlug, group))
-    .slice(0, 4);
-  const articles = reading
-    .flat()
-    .sort((a, b) => +new Date(b.publishedAt ?? 0) - +new Date(a.publishedAt ?? 0))
+  const forYouExams = rankExams(
+    (exams.length ? exams : [])
+      .filter((e) => e.exam.mode !== "live" && takesSubject(e.subjectSlug, studies))
+      .sort((a, b) => focusRank(a.subjectSlug) - focusRank(b.subjectSlug) || groupRank(a.subjectSlug, group) - groupRank(b.subjectSlug, group)),
+    { results: study?.results ?? [], chosen: profile?.subjectSlugs ?? [], interest, taken: new Set(study?.taken), locale },
+  ).slice(0, 4);
+  const myQuestion = cards.find((c) => c.kind === "question");
+  const inCourse = new Set(courses.map((c) => c.id));
+  const newCourses = levelCourses.filter((c) => !inCourse.has(c.id) && takesSubject(c.subjectSlug, studies));
+  // Their blog picks first, filled up from the sections they chose at the start.
+  const articles = [...blog.map((p) => ({ ...p, publishedAt: p.publishedAt ? new Date(p.publishedAt) : null })), ...reading.flat().sort((a, b) => +new Date(b.publishedAt ?? 0) - +new Date(a.publishedAt ?? 0))]
+    .filter((a, i, all) => all.findIndex((x) => x.id === a.id) === i)
     .slice(0, 5);
   const now = requestTime();
   const openExam = attempts.find((a) => a.attempt.status === "in_progress" && a.attempt.expiresAt.getTime() > now);
@@ -412,14 +434,35 @@ export default async function MemberHome(props: PageProps<"/[lang]/me">) {
       </span>
     </Link>
   );
-  const coursesBlock = levelCourses.length > 0 && (
+  const coursesBlock = newCourses.length > 0 && (
     <section key="courses">
       {head(M.space.coursesForYou, "/courses", t.me.nav.courses)}
       <div className="grid gap-3 sm:grid-cols-2">
-        {levelCourses.slice(0, 4).map((c) => (
+        {newCourses.slice(0, 4).map((c) => (
           <CourseCard key={c.id} c={c} locale={locale} />
         ))}
       </div>
+    </section>
+  );
+  // Where their own answers went wrong most, one tap from practice on just that chapter.
+  const weakBlock = weak.length > 0 && (
+    <section className={card}>
+      <h2 className="text-lg font-semibold">{M.weak.title}</h2>
+      <p className="mt-0.5 text-sm text-muted-foreground">{M.weak.text}</p>
+      <ul className="mt-3 flex flex-col gap-2">
+        {weak.map((w) => (
+          <li key={w.id}>
+            <Link href={`${href(locale, "/exams/practice")}?subject=${w.subjectId}&chapter=${w.id}`} className="group flex items-center gap-3 rounded-2xl bg-foreground/[0.04] px-3.5 py-3 transition hover:bg-foreground/[0.08]">
+              <span className="min-w-0 flex-1">
+                <span className="line-clamp-2 block font-semibold leading-snug">{w.name}</span>
+                <span className="mt-0.5 block text-sm text-muted-foreground">{w.subject}</span>
+              </span>
+              <span className="shrink-0 text-right text-sm font-semibold tabular-nums">{M.weak.right.replace("{n}", n(w.pct))}</span>
+              <ChevronRight className="size-4 shrink-0 text-muted-foreground transition group-hover:translate-x-0.5" />
+            </Link>
+          </li>
+        ))}
+      </ul>
     </section>
   );
   const examsBlock = forYouExams.length > 0 && (
@@ -442,7 +485,10 @@ export default async function MemberHome(props: PageProps<"/[lang]/me">) {
       </div>
     </section>
   );
-  const qodBlock = qod && (
+  // A question picked for them; the question of the day (the same for all) when there is none.
+  const qodBlock = myQuestion ? (
+    <ActivityCard key="qod" a={myQuestion} id="home-question" locale={locale} L={{ A: t.feed.activity, groups: t.groups }} />
+  ) : qod && (
     <QodCard
       key="qod"
       q={{ id: qod.id, stem: qod.stem, language: qod.language, options: qod.options, subject: qod.subject ? pick({ nameBn: qod.subject.bn, nameEn: qod.subject.en }, "name", locale) : null }}
@@ -547,7 +593,12 @@ export default async function MemberHome(props: PageProps<"/[lang]/me">) {
     goal: goalBlock,
     shortcuts: shortcutsBlock,
     space: spaceBlock || levelSetup,
-    exams: examsBlock,
+    exams: (weakBlock || examsBlock) && (
+      <div className="flex flex-col gap-2 sm:gap-5">
+        {weakBlock}
+        {examsBlock}
+      </div>
+    ),
     qod: qodBlock,
     courses: coursesBlock,
     reading: readingBlock,

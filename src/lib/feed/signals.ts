@@ -1,8 +1,8 @@
 "use client";
 
-import { feedHistory } from "@/lib/blog/history";
+import { feedHistory, feedPrefs } from "@/lib/blog/history";
 
-import type { FeedEvent } from "./learn-rules";
+import { SAID, type FeedEvent } from "./learn-rules";
 
 /*
  * The browser half of the feed's learning: cards and post pages report what the reader did here.
@@ -51,6 +51,7 @@ export async function sendNow(events: Signal[]): Promise<void> {
 /** Reports one thing the reader did. Topic and writer go along for the browser's own history only. */
 export function feedSignal(e: Signal, post?: Post) {
   if (typeof window === "undefined") return;
+  if (!SAID.includes(e.type) && feedPrefs.get().learn === false) return;
   const who = post ? { id: post.id, cat: post.cat ?? null, author: post.author ?? null } : null;
   if (who) {
     if (e.type === "impression") feedHistory.seen(who.id);
@@ -60,6 +61,7 @@ export function feedSignal(e: Signal, post?: Post) {
     else if (e.type === "more") feedHistory.tune(who.cat, 4);
   }
   if (e.type === "not_topic") feedHistory.tune(e.topic, -6);
+  if (e.type === "visit") feedHistory.tune(e.topic, 1);
   if (e.type === "follow_topic") feedHistory.tune(e.topic, 6);
   if (!member()) return;
   bind();
@@ -67,6 +69,24 @@ export function feedSignal(e: Signal, post?: Post) {
   queue.push(e);
   if (queue.length >= 40) flush();
   else if (timer === undefined) timer = window.setTimeout(flush, 4000);
+}
+
+/**
+ * An exam, a course or a lesson was opened: a quiet interest in its subject and level, once a day
+ * per topic in this browser, so going back and forth says nothing more.
+ */
+export function visitTopics(topics: string[]) {
+  const day = new Date().toISOString().slice(0, 10);
+  for (const topic of topics) {
+    const k = `nd.visit.${topic}`;
+    try {
+      if (localStorage.getItem(k) === day) continue;
+      localStorage.setItem(k, day);
+    } catch {
+      continue;
+    }
+    feedSignal({ type: "visit", topic });
+  }
 }
 
 /**

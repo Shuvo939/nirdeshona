@@ -14,7 +14,7 @@ import type { Locale } from "@/lib/i18n/config";
 import { followedIds } from "@/lib/people/follows";
 import { learned, peerItems, seedTopics } from "@/lib/feed/learn";
 import { tagTopic, type Why } from "@/lib/feed/learn-rules";
-import { autoTopics } from "@/lib/feed/auto-topics";
+import { autoTopics, levelsOf } from "@/lib/feed/auto-topics";
 import { topicVocab } from "@/lib/feed/topics";
 
 /*
@@ -54,6 +54,7 @@ async function threadCandidatesNow(): Promise<ThreadCandidate[]> {
     .select({
       id: forumThreads.id,
       group: forumGroups.slug,
+      groupLevel: forumGroups.category,
       authorId: forumThreads.authorId,
       anonymous: forumThreads.anonymous,
       createdAt: forumThreads.createdAt,
@@ -68,7 +69,15 @@ async function threadCandidatesNow(): Promise<ThreadCandidate[]> {
     .where(and(eq(forumThreads.kind, "post"), eq(forumGroups.active, true), sql`${forumThreads.status} in ('open', 'closed')`, sql`${forumThreads.createdAt} > now() - interval '120 days'`))
     .orderBy(desc(forumThreads.createdAt))
     .limit(400);
-  return rows.map((r) => ({
+  // The same words posted in several groups come once: the newest.
+  const said = new Set<string>();
+  const fresh = rows.filter((r) => {
+    const k = (r.text ?? "").replace(/\s+/g, " ").trim().slice(0, 300);
+    return !k || (!said.has(k) && !!said.add(k));
+  });
+  return fresh.map((r) => ({
+    // Whom it is for: the group's level; in a general group, what the post itself says.
+    levels: r.groupLevel !== "general" ? [r.groupLevel] : levelsOf(autoTopics(r.text ?? "", vocab, "")),
     id: THREAD + r.id,
     // Topic for interest and diversity: the group.
     categorySlug: r.group,
@@ -238,6 +247,9 @@ export async function mixedOrder(opts: {
   kind?: FeedKind | null;
   /** The signed-in reader, for the "following" tab (the order itself stays the same for everyone else). */
   follower?: string | null;
+  /** The reader's exam level and what they study (lib/feed/activity.ts studyOf), as topics. */
+  level?: string | null;
+  study?: Record<string, number>;
   /** Filled with why each post is in a "for you" list. */
   why?: Record<string, Why>;
 }): Promise<string[]> {
@@ -287,13 +299,14 @@ export async function mixedOrder(opts: {
     seen: merge(s.seen, mem?.state.seen),
     hidden: [...(s.hidden ?? []), ...(mem?.state.hidden ?? [])],
     // A new member's class and subjects start their topics (lib/feed/learn.ts seedTopics).
-    cats: merge(s.cats, scale(mineBlog.cats), scale(mineThreads.cats), seed),
+    cats: merge(s.cats, scale(mineBlog.cats), scale(mineThreads.cats), seed, opts.study),
     authors: merge(s.authors, scale(mineBlog.authors), scale(mineThreads.authors)),
     less: s.less,
     prefs: s.prefs,
     profile: mem?.profile,
     peers: peer,
     me: opts.viewer?.id ?? null,
+    level: opts.level ?? null,
     ...(await social),
   };
   return rankFeed(all, signals, { now: Date.now(), seed: opts.seed ?? "x", why: opts.why });

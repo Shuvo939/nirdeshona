@@ -26,6 +26,8 @@ import { publicUrl } from "@/lib/storage/url";
 import { courseLd } from "@/lib/seo/json-ld";
 import { UserAvatar } from "@/components/ui/user-avatar";
 import { FollowPerson } from "@/components/people/follow-person";
+import { VisitMark } from "@/components/feed/visit-mark";
+import { studyTopicsOf } from "@/lib/feed/topics";
 import { getSessionUser, roleAtLeast } from "@/lib/auth/session";
 import { courseTier, hasPro, lessonIsPro, lessonOpen } from "@/lib/courses/access";
 import { builtinHome, builtinLessonPath } from "@/lib/courses/builtin";
@@ -438,8 +440,10 @@ export default async function CoursePage({ params }: PageProps<"/[lang]/courses/
   // Read from the cache when the tab is first opened.
   const news = { id: "news", label: T.news, badge: <NewsTabDot courseId={course.id} newsAt={newsAt} />, lazy: true, panel: <NewsList courseId={course.id} locale={locale} /> };
 
+  const topics = await studyTopicsOf(course.subjectId, course.levelId);
   return (
     <>
+      <VisitMark topics={topics} />
       {course.status === "published" && (
         <JsonLd
           data={courseLd({

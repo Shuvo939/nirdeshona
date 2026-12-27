@@ -1,6 +1,6 @@
 "use client";
 
-import { Bookmark, EyeOff, Flag, Link2, MessageCircle, MoreHorizontal, Share2, ThumbsDown, ThumbsUp, Trash2, X, UserX } from "@/components/icons";
+import { Bookmark, Flag, Link2, MessageCircle, MoreHorizontal, Share2, ThumbsDown, ThumbsUp, Trash2, X } from "@/components/icons";
 import { useEffect, useRef, useState, type ComponentProps } from "react";
 import { createPortal } from "react-dom";
 
@@ -71,6 +71,8 @@ export type FeedPost = {
   thread?: import("@/components/feed/thread-card").FeedThreadView;
   /** "For you" only: the post's main topic (for "not interested in …") and why it is here. */
   tune?: FeedTune;
+  /** Something to do instead of a post (community feed, lib/feed/activity-rules.ts). */
+  activity?: import("@/lib/feed/activity-rules").Activity;
 };
 
 /** What the ⋯ menu needs to tune the feed from a card (filled in by /api/blog/feed). */

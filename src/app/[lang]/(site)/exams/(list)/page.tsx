@@ -14,6 +14,9 @@ import { examFacets, levelTree, listOpenExams } from "@/lib/content/queries";
 import { formatNumber, isLocale, type Locale } from "@/lib/i18n/config";
 import { getDict } from "@/lib/i18n/dict";
 import { getSessionUser } from "@/lib/auth/session";
+import { studyOf } from "@/lib/feed/activity";
+import { studyTopics } from "@/lib/feed/activity-rules";
+import { rankExams, subjectInterest } from "@/lib/feed/picks";
 import { practisedSubjects } from "@/lib/exam/stats";
 import { myClassNamed } from "@/lib/prefs";
 import { needsSubjects, subjectOrder, takesSubject } from "@/lib/syllabus/choices";
@@ -56,11 +59,12 @@ export default async function ExamsPage({ params, searchParams }: PageProps<"/[l
   const n = (v: number) => formatNumber(v, locale);
 
   const user = await getSessionUser();
-  const [facets, tree, mine, practised] = await Promise.all([
+  const [facets, tree, mine, practised, study] = await Promise.all([
     examFacets(),
     levelTree(),
     user ? myClassNamed(user.id).catch(() => null) : null,
     user ? practisedSubjects(user.id).catch(() => [] as string[]) : ([] as string[]),
+    user ? studyOf(user.id).catch(() => null) : null,
   ]);
   // Nothing chosen in the address: a member starts in their own class, on any device (the proxy only knows it from a cookie).
   const untouched = !subjectParam && !q && !mode && !all && !picking;
@@ -123,7 +127,13 @@ export default async function ExamsPage({ params, searchParams }: PageProps<"/[l
         q,
       })
     : await listOpenExams(locale, { newest: true, limit: 6 });
-  const shown = active && !subject ? items.filter((i) => takes(i.subjectSlug)) : items;
+  const fitting = active && !subject ? items.filter((i) => takes(i.subjectSlug)) : items;
+  // A member's own order (lib/feed/picks.ts): live ones stay on top, then what they haven't taken and where they are weak.
+  // A search and a visitor keep the usual order.
+  const shown =
+    study && browsing && !q
+      ? [...fitting.filter((i) => i.exam.mode === "live"), ...rankExams(fitting.filter((i) => i.exam.mode !== "live"), { results: study.results, chosen: study.me?.subjects, interest: subjectInterest(studyTopics(study.results)), taken: new Set(study.taken), locale })]
+      : fitting;
 
   const qs = (o: Record<string, string | undefined>) => {
     const u = new URLSearchParams();

@@ -73,7 +73,7 @@ export async function reviewStats(userId: string): Promise<ReviewStats> {
 }
 
 /** Questions (without answers) for a set of ids, in that order. */
-async function asPractice(ids: string[]): Promise<PracticeQuestion[]> {
+export async function asPractice(ids: string[]): Promise<PracticeQuestion[]> {
   if (!ids.length) return [];
   const [qs, opts] = await Promise.all([
     db.select({ id: questions.id, type: questions.type, stem: questions.stem, marks: questions.marks, language: questions.language }).from(questions).where(inArray(questions.id, ids)),

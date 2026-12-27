@@ -11,6 +11,8 @@ import { HeroStats, PageHero } from "@/components/ui/page-hero";
 import { getSessionUser } from "@/lib/auth/session";
 import { COURSE_CATEGORIES, listCourses, myCourses, type CourseCard as Course } from "@/lib/courses";
 import { courseForMe } from "@/lib/courses/for-me";
+import { learned } from "@/lib/feed/learn";
+import { subjectInterest } from "@/lib/feed/picks";
 import { myClassNamed } from "@/lib/prefs";
 import { needsSubjects } from "@/lib/syllabus/choices";
 import { formatNumber, isLocale, type Locale } from "@/lib/i18n/config";
@@ -37,16 +39,19 @@ export default async function CoursesPage({ params, searchParams }: PageProps<"/
   const t = getDict(locale);
   const filtered = !!(difficulty || q || category);
   const user = await getSessionUser();
-  const [items, all, enrolled, mine] = await Promise.all([
+  const [items, all, enrolled, mine, interest] = await Promise.all([
     listCourses(locale, { difficulty, q, category }),
     filtered ? listCourses(locale) : Promise.resolve(null),
     user ? myCourses(user.id).catch(() => []) : [],
     user && !filtered ? myClassNamed(user.id).catch(() => null) : null,
+    user && !filtered ? learned(user.id).then((l) => subjectInterest(l.profile.topics)).catch(() => ({})) : {},
   ]);
-  // A member's own order: courses they are in the middle of, then their class's, then the rest.
+  // A member's own order: courses they are in the middle of, then their class's, then the rest, the subjects they read about first in each.
+  const likes = interest as Record<string, number>;
+  const liked = (c: Course) => likes[(c.subjectSlug ?? "").replace(/\d+$/, "")] ?? 0;
   const going = filtered ? [] : enrolled.filter((c) => !c.completedAt && c.total > 0).slice(0, 4);
   const finished = new Set(enrolled.filter((c) => c.completedAt).map((c) => c.id));
-  const open = items.filter((c) => !going.some((g) => g.id === c.id));
+  const open = items.filter((c) => !going.some((g) => g.id === c.id)).sort((a, b) => liked(b) - liked(a));
   const forMe = mine ? open.filter((c) => !finished.has(c.id) && courseForMe(c, mine)) : [];
   const rest = open.filter((c) => !forMe.includes(c));
   const levels = (["beginner", "intermediate", "advanced"] as const).filter((d) => d === difficulty || (all ?? items).some((c) => c.difficulty === d));

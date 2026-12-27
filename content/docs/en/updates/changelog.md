@@ -7,6 +7,12 @@ updated: 2026-12-27
 
 ## December 2026
 
+### A feed, home and exam list that fit you
+The community feed is new: posts for your class first, no runs of the same kind, and in between questions picked for you (answer them right there), exams, courses and the place you stopped at. Home and the exam list also put untaken and weak subjects first. In **Your feed** you can turn interests up or down, pause learning or clear it, and take a clearing back for 30 days. [More](/docs/learners/community)
+
+### The free trial is 7 days
+Pro's free trial now lasts 7 days. A trial that is already running keeps its length.
+
 ### ICT board papers, all 25 questions
 The 14 questions that were missing from Dhaka, Jashore and Barishal 2019, All Boards 2018 and Alim 2018 are in, with explanations. Two questions of the real papers had no right option: any answer gets the mark there. HTML tags and code in options now show properly too.
 

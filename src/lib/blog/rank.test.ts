@@ -86,3 +86,27 @@ describe("reader's feed settings", () => {
     expect(rankFeed([a, b], { prefs: { fewer: ["hsc"], variety: "low" } }, { now, seed: "s" })[0]).toBe("a");
   });
 });
+
+describe("written for the reader's level", () => {
+  const g = (id: string, level: string, o: Partial<RankCandidate> = {}) => post(id, { categorySlug: `${level}-general`, authorId: id, levels: [level], member: true, ...o });
+  it("brings the reader's own level up and sinks the far ones", () => {
+    const c = [g("job", "job", { publishedAt: day(0) }), g("ssc", "ssc", { publishedAt: day(0) }), g("hsc", "hsc", { publishedAt: day(3) }), g("adm", "admission", { publishedAt: day(1) })];
+    const r = rank(c, { level: "hsc" });
+    expect(r[0]).toBe("hsc");
+    expect(r.indexOf("adm")).toBeLessThan(r.indexOf("job"));
+  });
+  it("keeps a joined group and a followed writer from being damped", () => {
+    const c = [g("a", "job", { publishedAt: day(1) }), g("b", "job", { publishedAt: day(1), authorId: "friend", categorySlug: "job-bcs" }), g("c", "job", { publishedAt: day(1), categorySlug: "job-bank" })];
+    const r = rank(c, { level: "hsc", groups: ["job-bank"], following: ["friend"] });
+    expect(r[2]).toBe("a");
+  });
+  it("changes nothing for a reader who never said their class", () => {
+    const c = [g("x", "job"), g("y", "ssc", { publishedAt: day(4) })];
+    expect(rank(c)).toEqual(["x", "y"]);
+  });
+  it("spreads one busy writer out", () => {
+    const c = [...Array.from({ length: 6 }, (_, i) => post(`busy${i}`, { authorId: "one", categorySlug: `t${i}`, publishedAt: day(0.1 * i) })), ...Array.from({ length: 4 }, (_, i) => post(`o${i}`, { authorId: `w${i}`, categorySlug: `u${i}`, publishedAt: day(1 + i) }))];
+    const r = rank(c).slice(0, 7).map((x) => x.startsWith("busy"));
+    for (let i = 1; i < r.length; i++) expect(r[i] && r[i - 1]).toBe(false);
+  });
+});

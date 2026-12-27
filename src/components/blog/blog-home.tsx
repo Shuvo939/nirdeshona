@@ -22,6 +22,9 @@ import { href } from "@/lib/utils";
 import { BlogFeed } from "./feed";
 import { threadCardLabels } from "@/lib/feed/labels";
 import { mixedByIds, mixedOrder } from "@/lib/feed/mixed";
+import { feedActivities } from "@/lib/feed/activity";
+import { activityItem } from "@/lib/feed/activity-item";
+import { weave } from "@/lib/feed/activity-rules";
 import { feedLabels } from "./feed-labels";
 import { postHref } from "@/components/blog/feed-post";
 import type { FeedPost } from "@/components/blog/feed-card";
@@ -70,16 +73,17 @@ export async function BlogHome({
   const F = t.blog.feed;
   const seed = newSeed();
   const own = viewer ? await forYouPage({ locale, offset: 0, seed, mix: community, cat: kind ? `k:${kind}` : undefined, signals: {} }, viewer).catch(() => null) : null;
-  const [first, popular, writers, mixedFirst] = await Promise.all([
+  const [first, popular, writers, mixedFirst, cards] = await Promise.all([
     community || own ? Promise.resolve([]) : feedPosts({ locale, sectionId, sort: "latest", limit: 11 }).catch(() => []),
     popularPosts(locale, sectionId, 5).catch(() => []),
     activeWriters(sectionId, 5).catch(() => []),
-    // The community home starts with the newest of everything (the same for all; likes load per reader).
+    // The community home a visitor sees: fresh, lively and varied, with things to do in between (the same for all).
     community && !own
-      ? mixedOrder({ locale, blogSectionId: sectionId, sort: "latest", viewer: null, kind: kind ?? null })
+      ? mixedOrder({ locale, blogSectionId: sectionId, sort: "foryou", viewer: null, seed, kind: kind ?? null })
           .then((ids) => mixedByIds(ids.slice(0, 11), null, locale))
           .catch(() => [])
       : Promise.resolve([]),
+    community && !own && !kind ? feedActivities({ locale, page: 0, seed, userId: null, study: null, cached: true }).catch(() => []) : Promise.resolve([]),
   ]);
   const threadLabels = threadCardLabels(t);
   const n = (v: number) => formatNumber(v, locale);
@@ -189,7 +193,7 @@ export async function BlogHome({
           {popularList}
         </section>
       )}
-      {writers.length > 0 && (
+      {writers.length > 1 && (
         <section className={side}>
           <h2 className="mb-2 text-base font-semibold">{F.writers}</h2>
           <ul className="flex flex-col gap-1">
@@ -227,7 +231,7 @@ export async function BlogHome({
         stateKey={`${community ? "community" : "blog"}${kind ? `-${kind}` : ""}-${locale}`}
         fixedCat={kind ? `k:${kind}` : undefined}
         locale={locale}
-        initial={own ? (own.items as FeedPost[]) : community ? mixedFirst.slice(0, 10) : first.slice(0, 10).map((p) => toFeedPost(p, locale))}
+        initial={own ? (own.items as FeedPost[]) : community ? weave<FeedPost, FeedPost>(mixedFirst.slice(0, 10), cards.map(activityItem)) : first.slice(0, 10).map((p) => toFeedPost(p, locale))}
         initialMore={own ? own.more : community ? mixedFirst.length > 10 : first.length > 10}
         personal={own ? { seed, start: "choices" in own ? own.choices : null } : undefined}
         mix={community}

@@ -9,6 +9,8 @@ import { db } from "@/lib/db";
 import { articleReactions, articles, bookmarks, categories, comments, sections, users } from "@/lib/db/schema";
 import { publicUrl } from "@/lib/storage/url";
 
+import { autoTopics, levelsOf } from "@/lib/feed/auto-topics";
+import { topicVocab } from "@/lib/feed/topics";
 import { postImages, postPreview } from "./media";
 import type { RankCandidate, RankSignals } from "./rank";
 import { BLOG_SECTION } from "./rules";
@@ -170,9 +172,11 @@ export async function feedCandidates(locale: Locale, sectionId: string, category
 }
 
 async function feedCandidatesNow(locale: Locale, sectionId: string, categoryId?: string | null): Promise<RankCandidate[]> {
+  const vocab = await topicVocab().catch(() => []);
   return db
     .select({
       id: articles.id,
+      title: articles.title,
       categorySlug: categories.slug,
       authorId: articles.authorId,
       publishedAt: articles.publishedAt,
@@ -188,7 +192,11 @@ async function feedCandidatesNow(locale: Locale, sectionId: string, categoryId?:
     .orderBy(desc(articles.publishedAt))
     .limit(400)
     .then((rows) =>
-      rows.map(({ tags, ...r }) => ({ ...r, kind: "article" as const, topics: [r.categorySlug, ...(tags ?? []).map((t) => `#${t}`)].filter((x): x is string => !!x) })),
+      rows.map(({ tags, title, ...r }) => {
+        // Subjects and levels named in the title count as topics too (lib/feed/learn.ts learns from the same).
+        const found = autoTopics("", vocab, title);
+        return { ...r, kind: "article" as const, topics: [r.categorySlug, ...(tags ?? []).map((t) => `#${t}`), ...found].filter((x): x is string => !!x), levels: levelsOf(found) };
+      }),
     );
 }
 
