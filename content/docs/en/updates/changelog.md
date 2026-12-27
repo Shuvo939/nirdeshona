@@ -7,6 +7,9 @@ updated: 2026-12-28
 
 ## December 2026
 
+### The PDF assistant, made anew
+The PDF and your questions are now side by side. Press a page in an answer to open that very place, search inside the PDF, or select text to have it explained or translated. One tap gives a summary, definitions, likely questions or a quiz. Scanned PDFs can be read too, for free, and the file stays on your device. [More](/docs/learners/study-tools)
+
 ### The study page and two tools, made anew
 All tools are now together on [Study](/study), each with your own progress. The **written-answer check** shows the mark for each criterion and where in your answer it was earned, and you can improve and check again. **Quiz from your notes** has five kinds of questions, puts mistakes in revision and lets you challenge a friend. Earlier results are kept in your history. A photo of a page becomes text in the box, free for printed text. [More](/docs/learners/study-tools)
 

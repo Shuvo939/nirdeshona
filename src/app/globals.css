@@ -1338,3 +1338,20 @@ body:has([data-feed^="community-"]) [data-header-subnav] { display: none; }
 
 /* Bangla inside a formula: the site's own font at the size of the text around it (KaTeX has no Bangla letters). */
 .katex .brahmic_fallback { font-family: var(--font-sans); font-size: 0.82em; }
+
+/* The words of a PDF page over its picture (study/pdf): invisible, to select and to colour. From pdf.js's own viewer styles. */
+.pdf-text {
+  position: absolute; inset: 0; overflow: clip; line-height: 1; text-align: initial; letter-spacing: normal; word-spacing: normal;
+  -webkit-text-size-adjust: none; text-size-adjust: none; transform-origin: 0 0; color-scheme: only light;
+  --min-font-size: 1; --text-scale-factor: calc(var(--total-scale-factor) * var(--min-font-size)); --min-font-size-inv: calc(1 / var(--min-font-size));
+}
+.pdf-text :is(span, br) { position: absolute; color: transparent; white-space: pre; cursor: text; transform-origin: 0% 0%; user-select: text; -webkit-user-select: text; }
+.pdf-text > :not(.markedContent), .pdf-text .markedContent span:not(.markedContent) {
+  --font-height: 0; --scale-x: 1; --rotate: 0deg;
+  font-size: calc(var(--text-scale-factor) * var(--font-height));
+  transform: rotate(var(--rotate)) scaleX(var(--scale-x)) scale(var(--min-font-size-inv));
+}
+.pdf-text .markedContent { display: contents; }
+.pdf-text ::selection { background: rgb(0 90 255 / 0.28); color: transparent; }
+.pdf-text br::selection { background: transparent; }
+.pdf-text .pdf-mark { background: rgb(255 208 0 / 0.42); border-radius: 2px; }

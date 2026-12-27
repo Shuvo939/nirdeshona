@@ -187,6 +187,20 @@ export const KB: KbEntry[] = [
     },
   },
   {
+    id: "pdf-assistant",
+    ask: /(pdf|পিডিএফ).{0,30}(প্রশ্ন|সারাংশ|পড়|বুঝ|স্ক্যান|summary|scan|ask)/i,
+    keys: ["PDF সহকারী", "পিডিএফ", "PDF থেকে সারাংশ", "স্ক্যান করা PDF", "বইয়ের PDF", "pdf assistant", "ask pdf", "pdf summary", "scanned pdf"],
+    bn: {
+      q: "PDF সহকারী কীভাবে ব্যবহার করব?",
+      a: "[PDF সহকারী](/study/pdf)-তে নিজের PDF খুলুন। ফাইল আপনার ডিভাইসেই থাকে, আপলোড হয় না।\n\n- প্রশ্ন করুন; উত্তরের নিচের **পৃষ্ঠা** চাপলে সেই জায়গা রঙ হয়ে খুলবে।\n- এক চাপে **সারাংশ, মূল সংজ্ঞা, সম্ভাব্য প্রশ্ন** বা **কুইজ**, পুরো PDF বা বাছা পৃষ্ঠা থেকে।\n- কোনো লেখা চেপে ধরে বাছলে সেটুকু বুঝে নেওয়া, অনুবাদ বা প্রশ্ন বানানো যায়।\n- স্ক্যান করা বা পুরোনো বিজয় ফন্টের PDF হলে **ছবি থেকে লেখা পড়ুন** চাপুন, এটা ফ্রি।\n\nখোলা, পড়া আর খোঁজা ফ্রি; AI উত্তর আর সারাংশে ক্রেডিট লাগে, কত লাগবে আগেই লেখা থাকে।",
+    },
+    en: {
+      q: "How do I use the PDF assistant?",
+      a: "Open your PDF in the [PDF assistant](/study/pdf). The file stays on your device and isn't uploaded.\n\n- Ask a question; press the **page** under an answer to open that place, coloured.\n- One tap gives a **summary, key definitions, likely questions** or a **quiz**, from the whole PDF or chosen pages.\n- Select any text to have it explained, translated or turned into questions.\n- For a scanned PDF, or one in an old Bijoy font, press **Read text from the pictures**. That is free.\n\nOpening, reading and searching are free. AI answers and summaries use credits; the price is shown first.",
+    },
+    next: ["study-tools", "revision"],
+  },
+  {
     id: "study-tools",
     ask: /(ছবি|পাতা|বই|নোট).{0,20}(থেকে|তুলে).{0,20}(লেখা|কুইজ|প্রশ্ন)|(কুইজ|লিখিত).{0,20}(আগের|ইতিহাস|মুছ)/,
     keys: ["নোট থেকে কুইজ", "লিখিত উত্তর যাচাই", "ছবি থেকে লেখা", "খাতার ছবি", "টুলের ইতিহাস", "আগের কুইজ", "নিজের কার্ড", "quiz from notes", "written answer check", "photo to text", "ocr", "tool history", "own cards"],

@@ -345,6 +345,11 @@ what a model may be sent (schema, temperature, length field); a 400 on a schema 
 (`lib/browser/ocr.ts`, files in `public/vendor/ocr` built by `scripts/ict/build.mjs`); only handwriting goes to `/api/study/photo` and costs credits.
 Any box that takes text should offer it.
 
+**PDF assistant** (`components/study/pdf`): the file, its page texts and its conversation live in IndexedDB (`lib/browser/pdf-shelf.ts`), per account, erased at
+sign-out. `viewer.tsx` draws pages with pdf.js as they come into view; `lib/pdfchat/find.ts` finds words and the lines behind an answer, allowing for
+the conjuncts PDF text loses. Questions: `/api/study/pdf`; one-tap jobs and selected passages: `/api/study/pdf/job` (`lib/pdfchat/jobs.ts`,
+contract `pdfjob.v1`, action `pdfjob`). Only page jobs are saved in `tool_runs`.
+
 **Marking by checks (`grade-v2`)**, off by default. A rubric criterion may carry `checks`: small yes/no conditions with marks, adding up
 to the criterion (`lib/grading/checks.ts`). The AI says for each whether the answer meets it and quotes the words that show it; code
 verifies the quote (`evidence.ts`), and adds the marks. The AI never gives a number. Used only when the setting `grading.v2` is 1,
