@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { count, eq } from "drizzle-orm";
-import { Activity, ArrowRight, CheckCircle2, BookOpenText, ClipboardCheck, ClipboardList, Eye, FilePlus2, Flag, GraduationCap, Inbox, ListChecks, MessageSquare, NotebookPen, PenLine, Plus, Upload, UserCog, UserPlus, Users, TriangleAlert, HardDrive , Receipt } from "@/components/icons";
+import { Activity, ArrowRight, CheckCircle2, BookOpenText, ClipboardCheck, ClipboardList, Eye, FilePlus2, Flag, GraduationCap, Inbox, ListChecks, MessageSquare, NotebookPen, PenLine, Plus, Upload, UserCog, UserPlus, Users, TriangleAlert, HardDrive , Receipt, Bot } from "@/components/icons";
 import Link from "@/components/ui/link";
 import { notFound } from "next/navigation";
 
@@ -18,6 +18,7 @@ import { setting } from "@/lib/settings";
 import { requireStaff, roleAtLeast } from "@/lib/auth/session";
 import { db } from "@/lib/db";
 import { attemptAnswers, examAttempts, exams, gradingJobs, questions } from "@/lib/db/schema";
+import { reportCounts } from "@/lib/help/reports";
 import { pendingPurchases } from "@/lib/purchases";
 import { formatDate, formatNumber, isLocale } from "@/lib/i18n/config";
 import { cn } from "@/lib/utils";
@@ -36,7 +37,7 @@ export default async function AdminPage({ params }: PageProps<"/[lang]/admin">) 
   const base = `/${lang}/admin`;
 
   const n = async (q: Promise<{ value: number }[]>) => (await q)[0]?.value ?? 0;
-  const [q, e, at, toGrade, failed, inbox, waiting, openReports, ov, applications, blogWaiting, storage, buying] = await Promise.all([
+  const [q, e, at, toGrade, failed, inbox, waiting, openReports, ov, applications, blogWaiting, storage, buying, disha] = await Promise.all([
     n(db.select({ value: count() }).from(questions)),
     n(db.select({ value: count() }).from(exams)),
     n(db.select({ value: count() }).from(examAttempts)),
@@ -50,9 +51,11 @@ export default async function AdminPage({ params }: PageProps<"/[lang]/admin">) 
     editor ? blogStatusCounts().then((c) => c.review) : Promise.resolve(0),
     editor ? Promise.all([storedBytes(), setting("media.alertMb")]).then(([b, mb]) => storageLevel(b, mb)) : Promise.resolve(null),
     owner ? pendingPurchases() : Promise.resolve(0),
+    editor ? reportCounts() : Promise.resolve(null),
   ]);
 
   const tasks = [
+    disha && { icon: Bot, label: "Reports on Disha", value: disha.open, href: `${base}/disha/reports`, hint: disha.severe ? "One or more reported as harmful" : "Answers readers found wrong" },
     owner && { icon: Receipt, label: "Purchase requests", value: buying, href: `${base}/purchases`, hint: "Approve once the money has come" },
     editor && { icon: NotebookPen, label: "Blog posts to review", value: blogWaiting, href: `${base}/blog`, hint: "Writers are waiting for a decision" },
     editor && { icon: PenLine, label: "Writer applications", value: applications, href: `${base}/writers`, hint: "Members asking to write for the blog" },

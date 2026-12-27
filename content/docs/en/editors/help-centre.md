@@ -33,5 +33,16 @@ Readers can mark articles helpful or not. The report **Searched but not found �
 
 If none of that helps, or the reader asks for a person, Disha offers a form that sends the question and the conversation to the Inbox. When asked directly, it says it is an automated assistant.
 
+### When Disha is wrong
+
+Everything about Disha is under **Admin → Disha** (editors and above):
+
+- **Overview** shows how many questions came in, where the answers came from, how many people found them helpful, and what had no answer. Every number opens its list.
+- **Reports** groups the reports on the same question. Open one to see the answer, what readers say it should be, and which article or learned answer it came from. Write the right answer (or press **Draft with AI** and check it), look at the preview, and **Publish and tell the readers**: the new answer comes before everything else Disha knows on that question, the wrong learned answer is hidden, everybody who reported it is notified, and credits it took go back. If the answer was right, close the report instead.
+- **Questions** lists what was asked. It never says who asked, and names, phone numbers and e-mail addresses are taken out first. The list is kept for 180 days.
+- **Knowledge** holds what Disha has learned. Write answers, add other wordings, set an end date, always pass a question to a person, merge two answers to one question (**Similar questions**), or import and export them as CSV. Deleted answers go to **Trash**.
+
+An AI answer that two different people mark "not helpful" is hidden at once and appears in Reports. Reports marked offensive or harmful notify the admins immediately.
+
 > [!TIP]
 > The fastest way to improve Disha is to write a good help article with rich **keywords** — it is used immediately, with no AI cost.

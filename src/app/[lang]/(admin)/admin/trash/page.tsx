@@ -17,12 +17,12 @@ export default async function AdminTrashPage({ params }: PageProps<"/[lang]/admi
   const L = getDict("en").trash;
   return (
     <>
-      <AdminHeader title="Trash" text="Deleted blog posts, documents and quotes. Editors can restore; admins can delete for good. Everything is erased after 30 days." />
+      <AdminHeader title="Trash" text="Deleted blog posts, documents, quotes and Disha answers. Editors can restore; admins can delete for good. Everything is erased after 30 days." />
       <TrashList
         staff
         canPurge={roleAtLeast(me.role, "admin")}
         locale="en"
-        L={{ ...L, emptyText: "Deleted posts, documents and quotes appear here for 30 days." }}
+        L={{ ...L, emptyText: "Deleted posts, documents, quotes and Disha answers appear here for 30 days." }}
         items={rows.map((r) => ({ ...r, trashedAt: r.trashedAt.toISOString() }))}
       />
     </>

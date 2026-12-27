@@ -32,6 +32,8 @@ import {
   Lightbulb,
   ListChecks,
   Mail,
+  MessageCircleQuestion,
+  Library,
   MessageSquare,
   Network,
   NotebookPen,
@@ -131,10 +133,18 @@ export const ADMIN_GROUPS: AdminGroup[] = [
     ],
   },
   {
+    title: "Disha",
+    links: [
+      { href: "/disha", label: "Disha overview", icon: Bot, need: "editor", keywords: "assistant chatbot ai satisfaction sathi" },
+      { href: "/disha/reports", label: "Disha reports", icon: Flag, need: "editor", keywords: "wrong answer feedback fix not helpful" },
+      { href: "/disha/questions", label: "Questions asked", icon: MessageCircleQuestion, need: "editor", keywords: "disha topics unanswered" },
+      { href: "/disha/knowledge", label: "Knowledge", icon: Library, need: "editor", keywords: "disha learned answers import csv duplicates" },
+    ],
+  },
+  {
     title: "Moderation & support",
     links: [
       { href: "/inbox", label: "Inbox", icon: Inbox, need: "editor", keywords: "contact messages" },
-      { href: "/sathi", label: "Disha answers", icon: Bot, need: "editor", keywords: "assistant chatbot ai learned answers unanswered questions knowledge" },
       { href: "/reports", label: "Reports", icon: Flag, need: "editor", keywords: "flags abuse" },
       { href: "/comments", label: "Comments", icon: MessageSquare, need: "editor" },
       { href: "/moderation", label: "Content filter", icon: ShieldCheck, need: "editor", keywords: "words spam" },

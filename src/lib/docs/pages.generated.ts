@@ -560,6 +560,11 @@ export const DOC_PAGES: DocMeta[] = [
    },
    {
     "depth": 3,
+    "id": "দিশার-উত্তর-ভুল-হলে-জানান",
+    "text": "দিশার উত্তর ভুল হলে জানান"
+   },
+   {
+    "depth": 3,
     "id": "ক্রেডিট-প্যাক-আর-সহজে-কেনা",
     "text": "ক্রেডিট প্যাক আর সহজে কেনা"
    },
@@ -1291,7 +1296,7 @@ export const DOC_PAGES: DocMeta[] = [
   "description": "Help articles, what readers search for, and how the Disha support agent finds its answers.",
   "order": 4,
   "updated": "2026-12-10",
-  "minutes": 1,
+  "minutes": 3,
   "headings": [
    {
     "depth": 2,
@@ -1302,6 +1307,11 @@ export const DOC_PAGES: DocMeta[] = [
     "depth": 2,
     "id": "disha-the-support-agent",
     "text": "Disha, the support agent"
+   },
+   {
+    "depth": 3,
+    "id": "when-disha-is-wrong",
+    "text": "When Disha is wrong"
    }
   ]
  },
@@ -1953,6 +1963,11 @@ export const DOC_PAGES: DocMeta[] = [
     "depth": 2,
     "id": "december-2026",
     "text": "December 2026"
+   },
+   {
+    "depth": 3,
+    "id": "tell-us-when-disha-is-wrong",
+    "text": "Tell us when Disha is wrong"
    },
    {
     "depth": 3,

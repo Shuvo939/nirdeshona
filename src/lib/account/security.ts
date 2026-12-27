@@ -7,6 +7,7 @@ import { released } from "@/lib/exam/released";
 import { handOverInstitutions } from "@/lib/institutions";
 import { deleteObject } from "@/lib/storage/r2";
 import {
+  dishaReports,
   accountDeletions,
   articleReactions,
   articles,
@@ -146,6 +147,7 @@ export async function exportAccount(userId: string) {
       .from(jobApplications)
       .where(eq(jobApplications.userId, userId)),
   ]);
+  const reports = await db.select({ question: dishaReports.question, answer: dishaReports.answer, before: dishaReports.before, comment: dishaReports.comment, expected: dishaReports.expected, status: dishaReports.status, createdAt: dishaReports.createdAt }).from(dishaReports).where(eq(dishaReports.userId, userId));
   const { phone, guardianEmail, ...rest } = profile[0] ?? ({} as Record<string, unknown>);
   return {
     exportedAt: new Date().toISOString(),
@@ -167,6 +169,7 @@ export async function exportAccount(userId: string) {
     study: { plan: plan[0] ?? null, routine },
     plans,
     applications,
+    reportsOnDisha: reports,
   };
 }
 

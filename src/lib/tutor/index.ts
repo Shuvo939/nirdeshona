@@ -22,7 +22,7 @@ import { HERE_CHARS, PASSAGE_CHARS, PASSAGES, parseReply, passageScore, searchTe
 
 export type TutorSource = { title: string; path: string };
 export type TutorResult =
-  | { ok: true; answer: string; sources: TutorSource[]; remaining: number | null }
+  | { ok: true; answer: string; sources: TutorSource[]; remaining: number | null; model: string; version: string; receipt: string }
   | { ok: false; error: "exam" | "quota" | "busy" | "photo" | "unavailable" | "rejected"; remaining?: number | null };
 
 /** Published articles that share words with the question, best first, as short passages. */
@@ -79,5 +79,5 @@ export async function askTutor(input: { userId: string; question: string; histor
     parse: (text) => parseReply(text, passages.length),
   });
   if (!r.ok) return { ok: false, error: r.error === "invalid" ? "unavailable" : r.error, ...(r.error === "quota" ? { remaining: 0 } : {}) };
-  return { ok: true, answer: r.value.answer, sources: r.value.sources.map((n) => ({ title: passages[n - 1].title, path: passages[n - 1].path })), remaining: r.remaining };
+  return { ok: true, answer: r.value.answer, sources: r.value.sources.map((n) => ({ title: passages[n - 1].title, path: passages[n - 1].path })), remaining: r.remaining, model: r.model, version: TUTOR_CONTRACT.id, receipt: r.receipt };
 }

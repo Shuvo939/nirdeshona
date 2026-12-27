@@ -20,7 +20,7 @@ import { knowledgeAnswer } from "./knowledge";
 import { clean, isRemark, keepTalking, talk } from "./talk";
 import { publishedHelp } from "./index";
 import { KB } from "./kb";
-import { learnedAnswer, pickVersion, rememberAnswer } from "./learned";
+import { learnedAnswer, pickVersion, rememberAnswer, type LearnedHit } from "./learned";
 import { intentOf, normalize, search, terms, type HelpDoc } from "./search";
 import { circularAnswer, factsOf, selfAnswer } from "./self";
 import { STUDY, starters } from "./starters";
@@ -37,6 +37,8 @@ import { STUDY, starters } from "./starters";
  */
 type AiOut = { versions: string[]; provider: string; model: string };
 const VERSIONS = 3;
+/** Changes with the prompts below. */
+const CHAT_VERSION = "disha-chat.v1";
 
 export type AgentTurn = { role: "user" | "agent"; text: string };
 export type AgentCard = { title: string; href: string; sub?: string | null };
@@ -50,6 +52,10 @@ export type AgentReply = {
   /** Ask the reader to sign in for this (the chat shows a login button). */
   login?: boolean;
   source: "smalltalk" | "chat" | "handoff" | "account" | "data" | "kb" | "help" | "learned" | "site" | "ai" | "fallback";
+  /** Which entry it was: kb:<id>, help:<slug> or learned:<uuid>. */
+  sourceId?: string;
+  model?: string;
+  version?: string;
 };
 
 export const AGENT_NAME = { bn: "দিশা", en: "Disha" } as const;
@@ -92,7 +98,7 @@ const L = {
     certs: "আপনার সার্টিফিকেট:",
     noCerts: "এখনো কোনো সার্টিফিকেট নেই। কোনো কোর্সের সব পাঠ শেষ করলে নিজে থেকেই তৈরি হবে।",
     prices: "নির্দেশনা প্রো-র বর্তমান দাম:",
-    priceNote: "প্রতিটিতে **১৪ দিনের ফ্রি ট্রায়াল**, অটো-রিনিউ নেই। অনলাইন পেমেন্ট (বিকাশ, নগদ, রকেট, কার্ড) শিগগিরই চালু হচ্ছে; এখন কিনতে চাইলে আমাদের জানান। ফ্রিতেও লেখা, প্র্যাকটিস পরীক্ষা, রিভিশন আর টুলস চলে।",
+    priceNote: "প্রতিটিতে **১৪ দিনের ফ্রি ট্রায়াল**, অটো-রিনিউ নেই। কিনতে [প্ল্যান ও দাম](/bn/pricing) পাতায় প্ল্যানের নিচে **কিনুন** চাপুন। ফ্রিতেও লেখা, প্র্যাকটিস পরীক্ষা, রিভিশন আর টুলস চলে।",
     live: "সামনের লাইভ পরীক্ষা:",
     noLive: "এই মুহূর্তে কোনো লাইভ পরীক্ষা নির্ধারিত নেই। নতুন পরীক্ষা এলে নোটিফিকেশন পাবেন; ততক্ষণ [প্র্যাকটিস পরীক্ষা](/bn/exams) দিতে পারেন।",
     pct: (n: number) => `${n.toLocaleString("bn-BD")}%`,
@@ -131,7 +137,7 @@ const L = {
     certs: "Your certificates:",
     noCerts: "No certificates yet. Finish every lesson of a course and one is issued automatically.",
     prices: "Nirdeshona Pro prices right now:",
-    priceNote: "Each comes with a **14-day free trial** and no auto-renewal. Online payment (bKash, Nagad, Rocket, card) is coming soon; to buy now, let us know. Free still includes blog posts, practice exams, revision and tools.",
+    priceNote: "Each comes with a **14-day free trial** and no auto-renewal. To buy, press **Buy** under a plan on [Plans & pricing](/en/pricing). Free still includes blog posts, practice exams, revision and tools.",
     live: "Upcoming live exams:",
     noLive: "No live exam is scheduled right now. You'll get a notification when one is; meanwhile try a [practice exam](/en/exams).",
     pct: (n: number) => `${n}%`,
@@ -463,19 +469,28 @@ async function fromAi(out: AiOut, ctx: { message: string; lang: Lang; standalone
  * from it lets the short study companion try. `inCourse`: the reader is inside HSC ICT, where a
  * question is about the lesson unless it plainly names something of the site.
  */
-export async function agentReply(input: { message: string; history: AgentTurn[]; uiLocale: Lang; viewer: Viewer; inCourse?: boolean; path?: string; teach?: () => Promise<AgentReply | null> }): Promise<AgentReply> {
+export async function agentReply(input: { message: string; history: AgentTurn[]; uiLocale: Lang; viewer: Viewer; inCourse?: boolean; path?: string; teach?: () => Promise<AgentReply | null>; /** A test from the admin: nothing is counted or kept. */ dry?: boolean }): Promise<AgentReply> {
   const { history, viewer, inCourse = false } = input;
   // A follow-up keeps the language of the conversation; otherwise the message decides.
   const lastUser = [...history].reverse().find((h) => h.role === "user")?.text ?? "";
   const lang = detectLang(input.message, lastUser ? detectLang(lastUser, input.uiLocale) : input.uiLocale);
   const message = fromBanglish(input.message, lang);
   const T = L[lang];
+  const fromLearned = (a: LearnedHit): AgentReply => (a.human ? { lang, text: localiseLinks(a.text, lang) || T.handoff, handoff: true, suggestions: [], source: "handoff", sourceId: `learned:${a.id}` } : { lang, text: localiseLinks(a.text, lang), suggestions: [], source: "learned", sourceId: `learned:${a.id}` });
   const first = async () => starters(await factsOf(viewer?.id ?? null, lang), input.path ?? "", lang).slice(0, 4);
   const seed = normalize(message);
+  const note: typeof log = input.dry ? async () => {} : log;
 
   // 0. Everyday talk (feelings come first, before anything else): jokes, tips, nerves, the time, a sum.
   const ci = chatIntent(message);
   if (ci === "care" || ci === "sad" || ci === "stress") return { lang, ...chatReply(ci, message, lang), source: "chat" };
+
+  // 0b. What an editor corrected comes before everything else Disha knows.
+  const fixed = await learnedAnswer(message, lang, { first: true, dry: input.dry });
+  if (fixed) {
+    await note(lang, message, 1);
+    return fromLearned(fixed);
+  }
 
   // 1. Small talk and asking for a person.
   const st = smallTalk(message);
@@ -494,14 +509,14 @@ export async function agentReply(input: { message: string; history: AgentTurn[];
   if (dataKind(message) === "compare") return compareAnswer(lang);
   const site = KB.find((e) => e.ask?.test(plainly));
   if (site && plainly.split(" ").length <= 14) {
-    await log(lang, message, 1);
-    return { lang, text: localiseLinks(site[lang].a, lang), suggestions: suggestionsFrom(lang, { ...kbDocs(lang).find((d) => d.id === `kb:${site.id}`)! }, []), source: "kb" };
+    await note(lang, message, 1);
+    return { lang, text: localiseLinks(site[lang].a, lang), suggestions: suggestionsFrom(lang, { ...kbDocs(lang).find((d) => d.id === `kb:${site.id}`)! }, []), source: "kb", sourceId: `kb:${site.id}` };
   }
   if (!inCourse && wantsCircular(message)) return circularAnswer(message, lang);
   const thing = wantsThing(message);
   const found = thing && (await findThing(thing, message, lang));
   if (found) {
-    await log(lang, message, found.cards?.length ?? 1);
+    await note(lang, message, found.cards?.length ?? 1);
     return found;
   }
   // "আরেকটা" after a joke, riddle, fact or tip: one more of the same; "উত্তর কী?" after a riddle.
@@ -543,52 +558,52 @@ export async function agentReply(input: { message: string; history: AgentTurn[];
   }
   const top = hits[0];
   if (top && top.score >= CONFIDENT && !remark && !writing && siteToo) {
-    await log(lang, message, hits.length);
+    await note(lang, message, hits.length);
     const d = top.doc;
     const rest = hits.slice(1).filter((h) => h.score >= CONFIDENT / 2).map((h) => h.doc);
     const body = localiseLinks(d.kind === "kb" ? d.body : bestPassage(d.body, message), lang);
     const opener = d.kind === "help" ? `${pick(seed, T.open)} ` : "";
     const link = d.kind === "help" && d.href ? `\n\n[${T.more}: ${d.title}](${d.href})` : "";
-    return { lang, text: `${opener}${opener && body.startsWith("1.") ? "\n\n" : ""}${body}${link}`, suggestions: suggestionsFrom(lang, d, rest), source: d.kind };
+    return { lang, text: `${opener}${opener && body.startsWith("1.") ? "\n\n" : ""}${body}${link}`, suggestions: suggestionsFrom(lang, d, rest), source: d.kind, sourceId: d.id };
   }
 
   // 4. General knowledge (knowledge-data.ts): Bangladesh, history, science, maths, grammar, study…
   //    In the course only for a plain "what is X": longer questions there deserve the teacher.
   const known = remark || writing || (inCourse && message.trim().split(/\s+/).length > 4) ? null : knowledgeAnswer(message, lang);
   if (known) {
-    await log(lang, message, 1);
+    await note(lang, message, 1);
     return { lang, text: known.text, suggestions: learnMore(lang, viewer, message, known.text), source: "kb" };
   }
 
   // 4b. Learned answers (learned.ts): asked before — by AI once, or written by an editor. Never
   //     an AI call for a question Disha already knows.
-  const learned = remark ? null : await learnedAnswer(message, lang);
+  const learned = remark ? null : await learnedAnswer(message, lang, { dry: input.dry });
   if (learned) {
-    await log(lang, message, 1);
-    return { lang, text: localiseLinks(learned.text, lang), suggestions: aboutSite ? hits.slice(0, 2).map((h) => h.doc.title) : viewer ? followUps(message, learned.text, lang) : [], source: "learned" };
+    await note(lang, message, 1);
+    return { ...fromLearned(learned), ...(!learned.human && { suggestions: aboutSite ? hits.slice(0, 2).map((h) => h.doc.title) : viewer ? followUps(message, learned.text, lang) : [] }) };
   }
-  const standalone = !lastUser || !isFollowUp(message);
+  const standalone = !input.dry && (!lastUser || !isFollowUp(message));
 
   // A question about the world, not about Nirdeshona: the study companion answers before any site
   // cards, and cards are shown only when they share a real word with the question.
   if (!remark && (!aboutSite || inCourse || writing || problem)) {
     const taught = input.teach && (inCourse || meaningfulTerms(message).length >= 1) ? await input.teach() : null;
     if (taught) {
-      await log(lang, message, taught.text ? 1 : 0);
+      await note(lang, message, taught.text ? 1 : 0);
       return taught;
     }
     const chat = await aiChat(message, lang, history);
     if (chat) {
-      await log(lang, message, 1);
+      await note(lang, message, 1);
       const text = await fromAi(chat, { message, lang, standalone, kind: "study" });
-      return { lang, text: localiseLinks(text, lang), suggestions: viewer ? followUps(message, text, lang) : [], source: "ai" };
+      return { lang, text: localiseLinks(text, lang), suggestions: viewer ? followUps(message, text, lang) : [], source: "ai", model: chat.model, version: CHAT_VERSION };
     }
   }
 
   // 5. The site's own content on the topic (for real questions and topics, not chat).
   const cards = remark ? [] : relevantCards(message, await siteAnswer(message, lang));
   if (cards.length) {
-    await log(lang, message, cards.length);
+    await note(lang, message, cards.length);
     return { lang, text: T.site, cards, suggestions: hits.slice(0, 2).map((h) => h.doc.title), source: "site" };
   }
 
@@ -596,20 +611,20 @@ export async function agentReply(input: { message: string; history: AgentTurn[];
   if (meaningfulTerms(message).length >= 3) {
     const ai = await aiAnswer(message, lang, hits.length ? hits.map((h) => h.doc) : docs.filter((d) => d.kind === "help").slice(0, 4));
     if (ai) {
-      await log(lang, message, 1);
+      await note(lang, message, 1);
       const text = await fromAi(ai, { message, lang, standalone, kind: "help" });
-      return { lang, text: localiseLinks(text, lang), suggestions: hits.slice(0, 2).map((h) => h.doc.title), source: "ai" };
+      return { lang, text: localiseLinks(text, lang), suggestions: hits.slice(0, 2).map((h) => h.doc.title), source: "ai", model: ai.model, version: CHAT_VERSION };
     }
   }
   // 6. A friendly general answer (study questions, everyday chat): the AI as a study companion,
   //    never as a source of site facts, with the last few turns for context.
   const chat = await aiChat(message, lang, history);
   if (chat) {
-    await log(lang, message, 1);
+    await note(lang, message, 1);
     const text = await fromAi(chat, { message, lang, standalone, kind: "study" });
-    return { lang, text: localiseLinks(text, lang), suggestions: viewer ? followUps(message, text, lang) : [], source: "ai" };
+    return { lang, text: localiseLinks(text, lang), suggestions: viewer ? followUps(message, text, lang) : [], source: "ai", model: chat.model, version: CHAT_VERSION };
   }
-  await log(lang, message, 0);
+  await note(lang, message, 0);
   if (remark) return { lang, ...keepTalking(lang, seed), source: "chat" };
   if (!aboutSite && !viewer)
     return {

@@ -20,7 +20,7 @@ import { whoPays } from "./payer";
  */
 
 export type RunError = "exam" | "quota" | "busy" | "photo" | "unavailable" | "invalid" | "rejected";
-export type RunResult<T> = { ok: true; value: T; remaining: number | null; source: "platform"; model: string } | { ok: false; error: RunError };
+export type RunResult<T> = { ok: true; value: T; remaining: number | null; source: "platform"; model: string; /** The use in credit_charges, so a wrong answer can be given back. */ receipt: string } | { ok: false; error: RunError };
 
 type Prompt = Pick<AiRequest, "system" | "user">;
 
@@ -44,7 +44,8 @@ export async function runForUser<T, C>(job: {
   if (configuredProviders().length === 0) return { ok: false, error: "unavailable" };
   if (job.photo && !fileReaderConfigured()) return { ok: false, error: "photo" };
   const inExam = await inLiveExam(job.userId);
-  const use = inExam ? null : await takeCredits(job.userId, { action: job.action, key: `run:${crypto.randomUUID()}`, ref: job.ref });
+  const receipt = `run:${crypto.randomUUID()}`;
+  const use = inExam ? null : await takeCredits(job.userId, { action: job.action, key: receipt, ref: job.ref });
   // Connecting one's own AI comes later (docs/ROADMAP.md, Step 18): nobody has one ready yet.
   const payer = whoPays({ inExam, quotaLeft: !!use?.ok, ownReady: false });
   if (payer === "exam") return { ok: false, error: "exam" };
@@ -100,7 +101,7 @@ export async function runForUser<T, C>(job: {
     done = true;
     // If this fails the upkeep job gives the credits back; the person still has the answer.
     await keepCharge(charge).catch((err) => console.error(`[${job.action}] keep`, err instanceof Error ? err.message : err));
-    return { ok: true, value, remaining: charge.remaining, source: "platform", model: r.model };
+    return { ok: true, value, remaining: charge.remaining, source: "platform", model: r.model, receipt };
   } finally {
     if (!done) await refundCharge(charge).catch((err) => console.error(`[${job.action}] refund`, err instanceof Error ? err.message : err));
   }

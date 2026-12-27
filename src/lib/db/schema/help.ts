@@ -1,4 +1,4 @@
-import { boolean, index, integer, jsonb, pgTable, text, timestamp, uniqueIndex, uuid } from "drizzle-orm/pg-core";
+import { boolean, index, integer, jsonb, pgTable, smallint, text, timestamp, uniqueIndex, uuid } from "drizzle-orm/pg-core";
 
 import { users } from "./auth";
 
@@ -111,13 +111,93 @@ export const sathiAnswers = pgTable(
     answers: jsonb().$type<string[]>().notNull(), // versions of the answer (Markdown), shown in turn
     kind: text().notNull().default("help"), // help (about Nirdeshona) | study (general knowledge)
     source: text().notNull().default("ai"), // ai | admin
-    status: text().notNull().default("live"), // live | hidden
+    status: text().notNull().default("live"), // live | hidden | pending (waits for approval)
     provider: text(),
     model: text(),
     uses: integer().notNull().default(0),
+    helped: integer().notNull().default(0), // readers' "helpful"
+    unhelpful: integer().notNull().default(0),
+    /** Other ways of asking the same thing. */
+    aliases: text().array().notNull().default([]),
+    /** Looked at before everything else Disha knows: a correction of a wrong answer. */
+    first: boolean().notNull().default(false),
+    /** Pass the question to a person instead of answering. */
+    human: boolean().notNull().default(false),
+    /** Not used after this (a date, an offer). */
+    expiresAt: timestamp({ withTimezone: true }),
+    trashedAt: timestamp({ withTimezone: true }),
+    trashedBy: text(),
     editedBy: text().references(() => users.id, { onDelete: "set null" }),
     createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
     updatedAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
   },
   (t) => [uniqueIndex().on(t.locale, t.norm), index().on(t.status, t.updatedAt)],
+);
+
+/**
+ * One row per answer Disha gave, without who asked: where the answer came from, how long it took and
+ * whether it helped. The question is kept with personal details removed, and not at all for small talk.
+ * `ratedBy` is a keyed hash, so two people's "no" can be told apart but not who they are. Erased with age.
+ */
+export const dishaReplies = pgTable(
+  "disha_replies",
+  {
+    id: uuid().primaryKey(),
+    locale: text().notNull(),
+    query: text(), // normalised
+    source: text().notNull(), // AgentReply["source"], or "error"
+    sourceId: text(), // kb:<id> | help:<slug> | learned:<uuid>
+    topic: text().notNull().default("other"), // lib/help/topics
+    page: text(), // where it was asked, without anything personal in the address
+    member: boolean().notNull().default(false),
+    ms: integer().notNull().default(0),
+    error: text(),
+    model: text(),
+    version: text(), // prompt version
+    rating: smallint(), // 1 helped, -1 didn't
+    ratedBy: text(),
+    chatRating: smallint(), // the whole conversation, asked now and then
+    createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index().on(t.createdAt), index().on(t.sourceId), index().on(t.rating, t.createdAt)],
+);
+
+export type ReportNote = { by: string; at: string; text: string };
+
+/** "Not helpful" with a reason, or a report: what the reader chose to send, and how it was settled. */
+export const dishaReports = pgTable(
+  "disha_reports",
+  {
+    id: uuid().primaryKey().defaultRandom(),
+    // No foreign key: replies are erased by age on their own.
+    replyId: uuid(),
+    /** Empty for a guest, and emptied when the account is deleted. */
+    userId: text().references(() => users.id, { onDelete: "set null" }),
+    locale: text().notNull(),
+    reason: text().notNull(), // lib/help/report-rules REASONS
+    question: text().notNull(),
+    norm: text().notNull(), // the same problem from several people is one line in the admin
+    answer: text().notNull(),
+    /** Earlier messages, only when the reader ticked the box. */
+    before: jsonb().$type<{ role: "user" | "agent"; text: string }[]>(),
+    comment: text(),
+    expected: text(),
+    source: text(),
+    sourceId: text(),
+    model: text(),
+    version: text(),
+    page: text(),
+    /** The credits the answer took (key in credit_charges), to give back when the report is right. */
+    receipt: text(),
+    refunded: integer().notNull().default(0),
+    status: text().$type<"new" | "looking" | "fixed" | "rejected">().notNull().default("new"),
+    assignedTo: text().references(() => users.id, { onDelete: "set null" }),
+    notes: jsonb().$type<ReportNote[]>().notNull().default([]),
+    /** What the team wrote back to the reader. */
+    reply: text(),
+    decidedBy: text().references(() => users.id, { onDelete: "set null" }),
+    decidedAt: timestamp({ withTimezone: true }),
+    createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [uniqueIndex().on(t.replyId), index().on(t.status, t.createdAt), index().on(t.locale, t.norm), index().on(t.userId)],
 );

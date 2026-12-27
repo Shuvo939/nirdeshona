@@ -9,7 +9,7 @@ import { formatDate, formatNumber, isLocale } from "@/lib/i18n/config";
 
 export const metadata = { title: "Edit Disha answer" };
 
-export default async function EditSathiAnswer({ params }: PageProps<"/[lang]/admin/sathi/[id]">) {
+export default async function EditSathiAnswer({ params }: PageProps<"/[lang]/admin/disha/knowledge/[id]">) {
   const { lang, id } = await params;
   if (!isLocale(lang) || !z.uuid().safeParse(id).success) notFound();
   await requireRole(lang, "editor");
@@ -20,7 +20,7 @@ export default async function EditSathiAnswer({ params }: PageProps<"/[lang]/adm
     <>
       <AdminHeader title="Edit Disha answer" text={`${from} · used ${formatNumber(a.uses, "en")}× · updated ${formatDate(a.updatedAt, "en")}. Saving marks it as an editor's answer.`} />
       <Card>
-        <SathiAnswerForm base={`/${lang}/admin/sathi`} answer={a} />
+        <SathiAnswerForm base={`/${lang}/admin/disha/knowledge`} answer={a} />
       </Card>
     </>
   );
