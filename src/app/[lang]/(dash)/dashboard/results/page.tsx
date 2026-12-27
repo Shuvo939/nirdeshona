@@ -21,18 +21,20 @@ export default async function MyResultsPage({ params }: PageProps<"/[lang]/dashb
   const t = getDict(lang);
   const rows = await listMyAttempts(user.id);
   const now = requestTime();
+  const open = (at: Date | null) => !at || at.getTime() <= now;
   const items = rows.map(({ attempt, title, slug, resultPublishAt, passMarks, examStatus }) => ({
     id: attempt.id,
     title,
     slug,
     status: attempt.status,
-    score: attempt.totalScore,
+    // A score that isn't published yet never reaches the browser.
+    score: open(resultPublishAt) ? attempt.totalScore : 0,
     max: attempt.maxScore,
     startedAt: attempt.startedAt.toISOString(),
     submittedAt: attempt.submittedAt?.toISOString() ?? null,
     attemptNo: attempt.attemptNo,
     passMarks,
-    visible: !resultPublishAt || resultPublishAt.getTime() <= now,
+    visible: open(resultPublishAt),
     canRetake: examStatus === "open",
   }));
   const graded = items.filter((i) => i.status === "graded" && i.visible);

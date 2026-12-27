@@ -90,7 +90,7 @@ function icsTime(d: Date): string {
 }
 
 /** Lines longer than 75 bytes are folded (RFC 5545), never inside a character. */
-function fold(line: string): string {
+export function fold(line: string): string {
   const enc = new TextEncoder();
   if (enc.encode(line).length <= 75) return line;
   const parts: string[] = [];

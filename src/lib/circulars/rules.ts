@@ -2,7 +2,7 @@
  * Circular tracker rules (pure; tested). Days are Dhaka calendar days, "YYYY-MM-DD".
  */
 
-import { addDays, daysLeft, dhakaNow } from "@/lib/study/planner-rules";
+import { addDays, daysLeft, dhakaNow, fold } from "@/lib/study/planner-rules";
 
 export const CIRCULAR_KINDS = ["job", "admission"] as const;
 export type CircularKind = (typeof CIRCULAR_KINDS)[number];
@@ -52,12 +52,6 @@ export function circularSlug(title: string, day: string): string {
 
 const icsText = (s: string) => s.replace(/\\/g, "\\\\").replace(/;/g, "\\;").replace(/,/g, "\\,").replace(/\r?\n/g, "\\n");
 const icsDay = (d: string) => d.replace(/-/g, "");
-function fold(line: string): string {
-  if (line.length <= 74) return line;
-  const out: string[] = [];
-  for (let i = 0; i < line.length; i += 73) out.push((i ? " " : "") + line.slice(i, i + 73));
-  return out.join("\r\n");
-}
 
 /** An .ics file with all-day events for the application deadline and the exam (whichever exist). */
 export function circularIcs(c: Dates & { id: string; title: string; url: string }, now: Date = new Date()): string {

@@ -11,7 +11,7 @@ import { requireUser, roleAtLeast } from "@/lib/auth/session";
 import { completeLesson, getCourse, getCurriculum, getEnrollment } from "@/lib/courses";
 import { isExamOpen } from "@/lib/exam/service";
 import { getAttemptView } from "@/lib/exam/view";
-import { formatNumber, isLocale } from "@/lib/i18n/config";
+import { formatDate, formatNumber, isLocale } from "@/lib/i18n/config";
 import { site } from "@/config/site";
 import { getDict } from "@/lib/i18n/dict";
 import { href } from "@/lib/utils";
@@ -82,6 +82,21 @@ export default async function CourseQuizPage({ params }: PageProps<"/[lang]/cour
           stems={stems}
           parents={parents}
         />
+      </>
+    );
+  }
+
+  // Results held back until a set time (same as the exam's own page).
+  if (view.resultsHidden) {
+    return (
+      <>
+        {strip}
+        <div className="mx-auto max-w-xl px-4 py-16 text-center">
+          <h1 className="text-2xl text-brand-deep">{view.exam.title}</h1>
+          <p className="mt-4 rounded-3xl border border-border bg-card p-6">
+            {t.exams.resultsOn} {formatDate(view.exam.resultPublishAt!, lang, true)}
+          </p>
+        </div>
       </>
     );
   }

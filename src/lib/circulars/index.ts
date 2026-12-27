@@ -150,11 +150,13 @@ export async function runCircularReminders(now = new Date()): Promise<{ deadline
       const bn = d.locale !== "en";
       const title = bn ? d.titleBn : (d.titleEn ?? d.titleBn);
       const today0 = d.day === today;
+      // Saved only last evening: the first run after that is on the exam day itself.
+      const examWhen = today0 ? "Exam today" : "Exam tomorrow";
       await notify(d.userId, {
         kind: "system",
-        title: which === "deadline" ? (bn ? (today0 ? `আজই আবেদনের শেষ দিন: ${title}` : `আবেদনের সময় শেষ হচ্ছে: ${title}`) : today0 ? `Last day to apply: ${title}` : `Applications close soon: ${title}`) : bn ? `আগামীকাল পরীক্ষা: ${title}` : `Exam tomorrow: ${title}`,
-        body: which === "deadline" ? (bn ? "অফিশিয়াল সার্কুলার দেখে সময়মতো আবেদন করুন।" : "Check the official circular and apply in time.") : bn ? "শেষবার একটা মডেল টেস্ট দিয়ে নিন।" : "One last model test?",
-        email: { title: which === "deadline" ? `Applications close soon: ${d.titleEn ?? d.titleBn}` : `Exam tomorrow: ${d.titleEn ?? d.titleBn}`, body: "Check the official circular for the details." },
+        title: which === "deadline" ? (bn ? (today0 ? `আজই আবেদনের শেষ দিন: ${title}` : `আবেদনের সময় শেষ হচ্ছে: ${title}`) : today0 ? `Last day to apply: ${title}` : `Applications close soon: ${title}`) : bn ? (today0 ? `আজ পরীক্ষা: ${title}` : `আগামীকাল পরীক্ষা: ${title}`) : `${examWhen}: ${title}`,
+        body: which === "deadline" ? (bn ? "অফিশিয়াল সার্কুলার দেখে সময়মতো আবেদন করুন।" : "Check the official circular and apply in time.") : today0 ? (bn ? "প্রবেশপত্র ও কেন্দ্রের ঠিকানা দেখে সময় হাতে রেখে বের হন।" : "Check your admit card and the centre, and leave early.") : bn ? "শেষবার একটা মডেল টেস্ট দিয়ে নিন।" : "One last model test?",
+        email: { title: which === "deadline" ? `Applications close soon: ${d.titleEn ?? d.titleBn}` : `${examWhen}: ${d.titleEn ?? d.titleBn}`, body: "Check the official circular for the details." },
         href: `/circulars/${d.slug}`,
       });
       out[which]++;

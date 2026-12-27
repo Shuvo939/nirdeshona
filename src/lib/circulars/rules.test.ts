@@ -43,5 +43,10 @@ describe("circular rules", () => {
     expect(ics).toContain("SUMMARY:Last day to apply: 47th BCS\\, preliminary");
     expect(ics.split("\r\n").every((l) => l.length <= 75)).toBe(true);
     expect(ics.endsWith("END:VCALENDAR\r\n")).toBe(true);
+    // Folded by bytes (a Bangla letter is three), and unfolding gives the title back.
+    const title = "বাংলাদেশ সরকারি কর্ম কমিশনের ৪৭তম বিসিএস প্রিলিমিনারি পরীক্ষা ও আবেদনের বিজ্ঞপ্তি";
+    const bn = circularIcs({ id: "y", title, url: "https://nirdeshona.com/bn/circulars/b", applyFrom: null, applyUntil: "2026-12-31", examDate: null });
+    expect(bn.split("\r\n").every((l) => new TextEncoder().encode(l).length <= 75)).toBe(true);
+    expect(bn.replace(/\r\n /g, "")).toContain(`SUMMARY:Last day to apply: ${title}`);
   });
 });

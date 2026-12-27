@@ -1,3 +1,5 @@
+import { useId } from "react";
+
 import { M } from "@/components/ict/maths-text";
 
 import { FigFrame } from "./frame";
@@ -106,6 +108,7 @@ export function BinaryAdd({ a = "1011", b = "0110" }: { a?: string; b?: string }
 
 /** Repeated division: the remainders read bottom to top give the digits. */
 export function DivisionLadder({ n = 25, base = 2 }: { n?: number; base?: number }) {
+  const tip = useId(); // a lesson draws several ladders
   const rows: { q: number; r: number; v: number }[] = [];
   let v = n;
   while (v > 0) {
@@ -128,9 +131,9 @@ export function DivisionLadder({ n = 25, base = 2 }: { n?: number; base?: number
           </g>
         ))}
         <text x={84} y={36 + rows.length * 40} className="fill-foreground font-mono text-[18px] font-bold">0</text>
-        <path d={`M 330 ${30 + (rows.length - 1) * 40} L 330 24`} className="stroke-accent" strokeWidth={3} markerEnd="url(#up)" />
+        <path d={`M 330 ${30 + (rows.length - 1) * 40} L 330 24`} className="stroke-accent" strokeWidth={3} markerEnd={`url(#${tip})`} />
         <defs>
-          <marker id="up" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
+          <marker id={tip} viewBox="0 0 10 10" refX="5" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
             <path d="M 0 0 L 10 5 L 0 10 z" className="fill-accent" />
           </marker>
         </defs>

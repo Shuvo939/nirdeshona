@@ -101,6 +101,9 @@ export type PointsSummary = {
   weights: Record<PointSource, number>;
 };
 
+/** Who the leaderboard ranks: not blocked members, nor the team's own accounts. The rank counts the same people. */
+const ON_BOARD = and(eq(users.banned, false), inArray(users.role, ["student", "teacher", "editor"]));
+
 /** A member's points right now, by source, with this week's share and their all-time rank. */
 export async function pointsOf(userId: string): Promise<PointsSummary> {
   const weights = pointWeights(await getSettings());
@@ -115,7 +118,7 @@ export async function pointsOf(userId: string): Promise<PointsSummary> {
     total += r.n * weights[r.src];
     week += r.w * weights[r.src];
   }
-  const [better] = total > 0 ? await db.select({ n: sql<number>`count(*)::int` }).from(userPoints).where(gt(userPoints.total, total)) : [];
+  const [better] = total > 0 ? await db.select({ n: sql<number>`count(*)::int` }).from(userPoints).innerJoin(users, eq(users.id, userPoints.userId)).where(and(gt(userPoints.total, total), ON_BOARD)) : [];
   return { total, week, counts, rank: total > 0 ? (better?.n ?? 0) + 1 : null, weights };
 }
 
@@ -150,7 +153,7 @@ export async function leaderboard(period: "week" | "all", limit = 50): Promise<L
     .select({ id: users.id, name: users.name, image: users.image, username: users.username, points: col })
     .from(userPoints)
     .innerJoin(users, eq(users.id, userPoints.userId))
-    .where(and(gt(col, 0), eq(users.banned, false), inArray(users.role, ["student", "teacher", "editor"])))
+    .where(and(gt(col, 0), ON_BOARD))
     .orderBy(desc(col), users.name)
     .limit(limit);
 }

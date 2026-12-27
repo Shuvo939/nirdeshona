@@ -6,6 +6,8 @@ import { boardAvailable, boardRank, type BoardRow, boardTop, claimBoardSeed, rec
 import { db } from "@/lib/db";
 import { attemptAnswers, examAttempts, exams, subjects } from "@/lib/db/schema";
 
+import { released } from "./released";
+
 export { formatDuration } from "./format";
 
 /*
@@ -162,12 +164,12 @@ export async function myPractice(userId: string): Promise<MyPractice> {
     select count(*) filter (where aa.status in ('graded', 'needs_review'))::int as answered,
            count(*) filter (where aa.status = 'graded' and aa.score >= aa.max_score and aa.max_score > 0)::int as correct
     from attempt_answers aa join exam_attempts a on a.id = aa.attempt_id
-    where a.user_id = ${userId} and a.status = 'graded'`);
+    where a.user_id = ${userId} and a.status = 'graded' and ${released(sql`a.exam_id`)}`);
 
   const days = await db.execute<{ d: string; exams: number; ms: number; pct: number | null }>(sql`
     select to_char(submitted_at at time zone 'Asia/Dhaka', 'YYYY-MM-DD') as d, count(*)::int as exams,
            coalesce(sum(extract(epoch from (submitted_at - started_at)) * 1000), 0)::bigint as ms,
-           round(avg(case when status = 'graded' and max_score > 0 then total_score / max_score * 100 end))::int as pct
+           round(avg(case when status = 'graded' and max_score > 0 and ${released(sql`exam_attempts.exam_id`)} then total_score / max_score * 100 end))::int as pct
     from exam_attempts where user_id = ${userId} and submitted_at is not null
       and submitted_at > now() - interval '60 days'
     group by 1 order by 1 desc`);
@@ -183,12 +185,12 @@ export async function myPractice(userId: string): Promise<MyPractice> {
     .innerJoin(examAttempts, eq(examAttempts.id, attemptAnswers.attemptId))
     .innerJoin(exams, eq(exams.id, examAttempts.examId))
     .innerJoin(subjects, eq(subjects.id, exams.subjectId))
-    .where(and(eq(examAttempts.userId, userId), eq(examAttempts.status, "graded")))
+    .where(and(eq(examAttempts.userId, userId), eq(examAttempts.status, "graded"), released(examAttempts.examId)))
     .groupBy(subjects.nameBn, subjects.nameEn);
 
   const recent = await db.execute<{ pct: number; at: string }>(sql`
     select round(case when max_score > 0 then total_score / max_score * 100 else 0 end)::int as pct, submitted_at::text as at
-    from exam_attempts where user_id = ${userId} and status = 'graded' and submitted_at is not null
+    from exam_attempts where user_id = ${userId} and status = 'graded' and submitted_at is not null and ${released(sql`exam_attempts.exam_id`)}
     order by submitted_at desc limit 12`);
 
   // Streak: consecutive days (Dhaka) ending today or yesterday.

@@ -759,9 +759,8 @@ export const gradingReviews = pgTable(
     answerId: uuid()
       .notNull()
       .references(() => attemptAnswers.id, { onDelete: "cascade" }),
-    reviewerId: text()
-      .notNull()
-      .references(() => users.id),
+    // Null once the reviewer's account is gone; the review itself stays.
+    reviewerId: text().references(() => users.id, { onDelete: "set null" }),
     oldScore: numeric({ precision: 6, scale: 2, mode: "number" }),
     newScore: numeric({ precision: 6, scale: 2, mode: "number" }).notNull(),
     note: text(),
