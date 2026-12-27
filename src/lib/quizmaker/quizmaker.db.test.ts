@@ -12,7 +12,7 @@ describe.runIf(process.env.ITEST)("quiz maker (local Postgres, AI mocked)", () =
     vi.doMock("@/lib/ai", async (orig) => ({ ...(await orig<typeof import("@/lib/ai")>()), configuredProviders: () => ["mock"], completeJson: ai }));
     const { db } = await import("@/lib/db");
     const s = await import("@/lib/db/schema");
-    const { and, eq } = await import("drizzle-orm");
+    const { eq } = await import("drizzle-orm");
     const { makeQuiz } = await import("./index");
     const id = `itest-qm-${Date.now()}`;
     await db.insert(s.users).values({ id, name: "Quiz maker test", email: `${id}@example.invalid`, emailVerified: true });
@@ -23,7 +23,7 @@ describe.runIf(process.env.ITEST)("quiz maker (local Postgres, AI mocked)", () =
 
       const first = await makeQuiz(id, { text, count: 5, lang: "bn" });
       expect(first.ok && first.questions.length).toBe(3);
-      expect(first.ok && first.remaining).toBe(9);
+      expect(first.ok && first.remaining).toBe(85);
       const sent = (ai.mock.calls[0] as unknown as [{ user: string }])[0].user;
       expect(sent).toContain("মাইটোকন্ড্রিয়া");
       expect(sent).not.toContain("01712345678");
@@ -32,13 +32,12 @@ describe.runIf(process.env.ITEST)("quiz maker (local Postgres, AI mocked)", () =
       expect(await makeQuiz(id, { text, count: 5, lang: "bn" })).toEqual({ ok: false, error: "empty" });
       reply = JSON.stringify({ questions: [q("কোষের শক্তিঘর কোনটি?"), q("কোন অঙ্গাণু ATP তৈরি করে?"), q("শ্বসনের শেষ ধাপ কোথায় হয়?")] });
       const second = await makeQuiz(id, { text, count: 5, lang: "bn" });
-      expect(second.ok && second.remaining).toBe(8);
+      expect(second.ok && second.remaining).toBe(70);
 
       await db.insert(s.examAttempts).values({ examId: exam.id, userId: id, expiresAt: new Date(Date.now() + 3_600_000), layout: { questions: [], options: {} } });
       expect(await makeQuiz(id, { text, count: 5, lang: "bn" })).toEqual({ ok: false, error: "exam" });
       expect(ai).toHaveBeenCalledTimes(3);
     } finally {
-      await db.delete(s.usageCounters).where(and(eq(s.usageCounters.userId, id), eq(s.usageCounters.feature, "ai.quizmaker")));
       await db.delete(s.exams).where(eq(s.exams.id, exam.id));
       await db.delete(s.users).where(eq(s.users.id, id));
       vi.doUnmock("@/lib/ai");

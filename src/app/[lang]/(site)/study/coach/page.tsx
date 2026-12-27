@@ -12,7 +12,7 @@ import { coachExtras, coachStats, savedAdvice } from "@/lib/coach";
 import { insights, MIN_ANSWERS, type Insight, type Split, type TopicStat } from "@/lib/coach/rules";
 import { formatDate, formatNumber, isLocale } from "@/lib/i18n/config";
 import { getDict } from "@/lib/i18n/dict";
-import { usageFor } from "@/lib/plans";
+import { creditsFor } from "@/lib/credits";
 import { cn, href } from "@/lib/utils";
 
 export async function generateMetadata({ params }: PageProps<"/[lang]/study/coach">): Promise<Metadata> {
@@ -67,7 +67,7 @@ export default async function CoachPage({ params }: PageProps<"/[lang]/study/coa
   }
 
   const [stats, extras] = await Promise.all([coachStats(user.id, lang), coachExtras(user.id)]);
-  const [saved, usage] = await Promise.all([savedAdvice(user.id, stats, lang), usageFor(user.id, "ai.coach")]);
+  const [saved, credits] = await Promise.all([savedAdvice(user.id, stats, lang), creditsFor(user.id)]);
   const X = L.x;
   const found = insights(stats, extras);
   const typeName = (k: string) => (t.exams.types as Record<string, string>)[k] ?? k;
@@ -272,7 +272,7 @@ export default async function CoachPage({ params }: PageProps<"/[lang]/study/coa
             )}
           </>
         )}
-        <CoachAdvice L={L} lang={lang} saved={saved} usage={usage} U={t.study.usage} enough={stats.answered >= MIN_ANSWERS * 3} plannerHref={`/${lang}/study/planner`} />
+        <CoachAdvice L={L} lang={lang} saved={saved} credits={{ ...credits, cost: credits.prices.coach }} enough={stats.answered >= MIN_ANSWERS * 3} plannerHref={`/${lang}/study/planner`} />
       </div>
     </>
   );

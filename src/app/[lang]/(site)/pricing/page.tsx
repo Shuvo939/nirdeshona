@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Check, ChevronDown, Gift, ShieldCheck, Sparkles } from "@/components/icons";
+import { Check, ChevronDown, Coins, Gift, ShieldCheck, Sparkles } from "@/components/icons";
 import { notFound } from "next/navigation";
 
 import { TrialButton } from "@/components/pricing/trial-button";
@@ -7,7 +7,9 @@ import Link from "@/components/ui/link";
 import { Eyebrow, PageHero } from "@/components/ui/page-hero";
 import { formatNumber, isLocale } from "@/lib/i18n/config";
 import { getDict } from "@/lib/i18n/dict";
-import { FEATURE_KEYS, FEATURES, listPlans } from "@/lib/plans";
+import { ACTIONS, creditPriceList } from "@/lib/credits";
+import { creditText } from "@/lib/i18n/credits";
+import { listPlans } from "@/lib/plans";
 import { perMonth, planMonths, savedPercent, termLabel } from "@/lib/plans/price";
 import { cn, href } from "@/lib/utils";
 
@@ -30,15 +32,12 @@ export default async function PricingPage({ params }: PageProps<"/[lang]/pricing
   const all = await listPlans(true).catch(() => []);
   const paid = all.filter((p) => p.interval !== "free" && p.priceBdt > 0);
   const pricingPath = href(lang, "/pricing");
-  // The AI limits side by side, read from the plans themselves (the featured plan stands for Pro).
+  // What a month's credits can do, Free beside Pro (every Pro plan has the same number).
   const free = all.find((p) => p.interval === "free");
   const pro = paid.find((p) => p.featured) ?? paid[0];
-  const limitOf = (p: (typeof all)[number] | undefined, k: (typeof FEATURE_KEYS)[number]) => {
-    const row = p?.features.find((f) => f.feature === k);
-    const limit = row ? row.limit : FEATURES[k].free;
-    return limit === null ? P.noLimit : (FEATURES[k].period === "day" ? P.perDay : P.perMonthN).replace("{n}", n(limit));
-  };
-  const limits = pro ? FEATURE_KEYS.filter((k) => k.startsWith("ai.") && FEATURES[k].live).map((k) => ({ k, name: bn ? FEATURES[k].bn : FEATURES[k].en, free: limitOf(free, k), pro: limitOf(pro, k) })) : [];
+  const prices = await creditPriceList().catch(() => null);
+  const C = creditText(lang);
+  const rows = prices ? (["tutor", "pdf", "grade", "writing", "summary", "quiz5", "coach"] as const).map((k) => ({ k, name: ACTIONS[k][lang], cost: prices[k], free: Math.floor((free?.credits ?? 0) / prices[k]), pro: Math.floor((pro?.credits ?? 0) / prices[k]) })) : [];
   // FAQ answers name the longest plan and its price from the plans themselves.
   const longest = [...paid].sort((a, b) => (planMonths(b) ?? 0) - (planMonths(a) ?? 0))[0];
   const fill = (text: string) => text.replace("{year}", longest ? (bn ? longest.nameBn : longest.nameEn) : "").replace("{m}", longest ? n(perMonth(longest) ?? longest.priceBdt) : "");
@@ -77,8 +76,13 @@ export default async function PricingPage({ params }: PageProps<"/[lang]/pricing
                   {p.compareBdt && p.compareBdt > p.priceBdt && <s className="text-sm text-muted-foreground">৳{n(p.compareBdt)}</s>}
                 </div>
                 <p className="mt-1 h-5 text-sm font-semibold">{monthly && (p.interval !== "month" || p.intervalCount > 1) ? P.monthly.replace("{n}", n(monthly)) : ""}</p>
+                {p.credits > 0 && (
+                  <p className="mt-4 inline-flex items-center gap-1.5 text-sm font-medium">
+                    <Coins className="size-4" /> {C.perMonth.replace("{n}", n(p.credits))}
+                  </p>
+                )}
                 {p.trialDays > 0 && (
-                  <p className="mt-4 inline-flex items-center gap-1.5 text-sm text-muted-foreground">
+                  <p className="mt-1.5 inline-flex items-center gap-1.5 text-sm text-muted-foreground">
                     <Gift className="size-4" /> {P.trialDays.replace("{n}", n(p.trialDays))}
                   </p>
                 )}
@@ -132,28 +136,40 @@ export default async function PricingPage({ params }: PageProps<"/[lang]/pricing
               ))}
             </ul>
           </div>
-          {limits.length > 0 && (
-              <div className="self-start overflow-hidden rounded-3xl bg-card shadow-soft" data-ai-limits>
-                <table className="w-full text-sm">
-                  <thead className="bg-muted/60 text-left">
-                    <tr>
-                      <th className="px-3 py-2.5 font-bold">{P.limitsTitle}</th>
-                      <th className="px-3 py-2.5 font-semibold text-muted-foreground">{P.freePlan}</th>
-                      <th className="px-3 py-2.5 font-bold">{P.proPlan}</th>
+          {pro && rows.length > 0 && (
+            <div className="self-start overflow-hidden rounded-3xl bg-card shadow-soft" data-ai-limits>
+              <h2 className="px-5 pt-5 text-xl font-bold sm:px-6 sm:pt-6">{C.tableTitle}</h2>
+              <table className="mt-3 w-full text-sm">
+                <thead className="bg-muted/60 text-left">
+                  <tr>
+                    <th className="py-2.5 pl-5 pr-2 font-semibold sm:pl-6">{C.monthly}</th>
+                    <th className="px-2 py-2.5 text-right font-semibold text-muted-foreground">
+                      {P.freePlan}
+                      <span className="block text-base font-bold tabular-nums">{n(free?.credits ?? 0)}</span>
+                    </th>
+                    <th className="py-2.5 pl-2 pr-5 text-right font-semibold sm:pr-6">
+                      {P.proPlan}
+                      <span className="block text-base font-bold tabular-nums">{n(pro.credits)}</span>
+                    </th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {rows.map((r) => (
+                    <tr key={r.k} className="border-t border-border">
+                      <td className="py-2.5 pl-5 pr-2 sm:pl-6">
+                        {r.name} <span className="text-xs text-muted-foreground">({C.costShort.replace("{n}", n(r.cost))})</span>
+                      </td>
+                      <td className="px-2 py-2.5 text-right tabular-nums text-muted-foreground">{n(r.free)}</td>
+                      <td className="py-2.5 pl-2 pr-5 text-right font-semibold tabular-nums sm:pr-6">{n(r.pro)}</td>
                     </tr>
-                  </thead>
-                  <tbody>
-                    {limits.map((r) => (
-                      <tr key={r.k} className="border-t border-border">
-                        <td className="px-3 py-2.5">{r.name}</td>
-                        <td className="whitespace-nowrap px-3 py-2.5 tabular-nums text-muted-foreground">{r.free}</td>
-                        <td className="whitespace-nowrap px-3 py-2.5 font-semibold tabular-nums">{r.pro}</td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            )}
+                  ))}
+                </tbody>
+              </table>
+              <p className="border-t border-border px-5 py-4 text-sm text-muted-foreground sm:px-6">
+                {pro.trialCredits > 0 && C.trialNote.replace("{n}", n(pro.trialCredits))} {C.free}: {C.freeList}
+              </p>
+            </div>
+          )}
         </section>
 
         <section className="mx-auto w-full max-w-3xl">

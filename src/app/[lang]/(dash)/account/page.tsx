@@ -5,6 +5,7 @@ import { notFound } from "next/navigation";
 import { BellRing, ShieldUser } from "@/components/icons";
 import { ChangePassword } from "@/components/account/account-view";
 import { ProfileTabs } from "@/components/profile/profile-tabs";
+import { UsagePanel } from "@/components/credits/usage-panel";
 import { CustomizeForm } from "@/components/account/customize-form";
 import { NotifyPrefsForm } from "@/components/dashboard/notify-prefs-form";
 import { MessageSettings } from "@/components/messages/message-ui";
@@ -24,6 +25,7 @@ import { db } from "@/lib/db";
 import { accounts, levels, profiles, users } from "@/lib/db/schema";
 
 import { isLocale, pick } from "@/lib/i18n/config";
+import { creditText } from "@/lib/i18n/credits";
 import { getDict } from "@/lib/i18n/dict";
 
 import { chosenSubjects, subjectChoices } from "@/lib/syllabus/choices";
@@ -110,6 +112,7 @@ export default async function AccountPage({ params, searchParams }: PageProps<"/
                 </div>
               ),
             },
+            { key: "usage", label: creditText(lang).tab, count: 0, always: true, body: <UsagePanel userId={user.id} lang={lang} /> },
             {
               key: "alerts",
               label: A.tabs.alerts,

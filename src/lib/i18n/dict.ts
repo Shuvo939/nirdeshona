@@ -662,13 +662,13 @@ const bn = {
     buySoon: "পেমেন্ট শিগগিরই — বিকাশ, নগদ, রকেট ও কার্ড। এখনই কিনতে চাইলে যোগাযোগ করুন।", contact: "কিনতে যোগাযোগ",
     freeTitle: "ফ্রি — সবসময়", freeText: "নিবন্ধন করলেই: সব ফ্রি পরীক্ষা, ব্লগ, কমিউনিটি, প্রতিদিন ৩০টি নিজের কুইজ আর সার্টিফিকেটসহ ফ্রি কোর্স।", freeCta: "ফ্রি অ্যাকাউন্ট খুলুন",
     allTitle: "প্রতিটি প্রো প্ল্যানে সবকিছু",
-    limitsTitle: "এআই ব্যবহারের সীমা", perDay: "{n}/দিন", perMonthN: "{n}/মাস", noLimit: "সীমাহীন", freePlan: "ফ্রি", proPlan: "প্রো",
+    freePlan: "ফ্রি", proPlan: "প্রো",
     all: [
       "সব লাইভ ও আর্কাইভ পরীক্ষা — স্পেশাল বিসিএস, বার, বিজেএস, নার্সিংসহ; আলাদা প্যাকেজ কিনতে হবে না",
       "সব ভিডিও ক্লাস, কোর্স ও পিডিএফ — মাসিক প্ল্যানেও",
       "সীমাহীন নিজের কুইজ — বিষয়, অধ্যায়, সময় নিজে ঠিক করুন",
       "এআই দিয়ে লিখিত উত্তর যাচাই — নম্বর আর কোথায় উন্নতি দরকার",
-      "দিশা (AI শিক্ষক), নোটের সারাংশ, পিডিএফ সহকারী আর প্রশ্ন তৈরি",
+      "দিশা (AI শিক্ষক), নোটের সারাংশ, পিডিএফ সহকারী আর নোট থেকে কুইজ",
       "ভুল উত্তর থেকে রিভিশন, বিস্তারিত ফলাফল আর মেধাতালিকা",
       "যাচাইযোগ্য সার্টিফিকেট, স্টাডি গ্রুপ আর মেন্টর সাপোর্ট",
       "অটো-রিনিউ নেই, লুকানো খরচ নেই — আগে ১৪ দিন ফ্রি চালিয়ে দেখুন",
@@ -677,6 +677,7 @@ const bn = {
     faq: [
       ["ট্রায়াল শেষে কি নিজে থেকে টাকা কাটবে?", "না। অটো-রিনিউ নেই। ট্রায়াল শেষে আপনি ফ্রি প্ল্যানে ফিরে যাবেন, চাইলে প্রো কিনবেন।"],
       ["কোন প্ল্যান নেব?", "সামনে ৩ মাসের মধ্যে পরীক্ষা থাকলে ত্রৈমাসিক; লম্বা প্রস্তুতির জন্য {year}, মাসে গড়ে ৳{m}। সব প্রো প্ল্যানে সুবিধা একই, লম্বা মেয়াদে দাম একটু কম।"],
+      ["AI ক্রেডিট কী?", "দিশার পড়ার উত্তর, PDF সহকারী, কুইজ, লিখিত উত্তর যাচাইয়ের মতো AI কাজে ক্রেডিট লাগে। প্রতি মাসে প্ল্যানের নতুন ক্রেডিট আসে, আগের মাসেরটা জমা থাকে না। কোনো কাজ ব্যর্থ হলে ক্রেডিট ফেরত আসে। লাইভ পরীক্ষার মূল্যায়ন আর অনুবাদে ক্রেডিট লাগে না।"],
       ["মাঝপথে বড় প্ল্যানে যাওয়া যাবে?", "হ্যাঁ। বাকি দিনগুলোর টাকার মূল্য ধরে নতুন প্ল্যানে সমান মূল্যের দিন যোগ হবে।"],
       ["কীভাবে টাকা দেব?", "বিকাশ, নগদ, রকেট আর ভিসা/মাস্টারকার্ড — শিগগিরই চালু হচ্ছে। এখন কিনতে চাইলে যোগাযোগ করুন।"],
       ["স্টাডি গ্রুপ বা প্রতিষ্ঠানের জন্য ছাড় আছে?", "হ্যাঁ — ৫ জন বা বেশি একসাথে নিলে ১০% ছাড়। যোগাযোগ করুন।"],
@@ -711,12 +712,12 @@ const bn = {
       ai: {
         button: "এআই সারাংশ", title: "নোটের সারাংশ", make: "সারাংশ বানান", refresh: "নতুন নোট দিয়ে আবার বানান", working: "আপনার নোট পড়ে সারাংশ বানাচ্ছি…",
         cards: "নিজেকে যাচাই করুন", show: "উত্তর দেখুন", copy: "কপি করুন", copied: "কপি হয়েছে", made: "বানানো হয়েছে", same: "নোট বদলায়নি — আগের সারাংশই দেখানো হচ্ছে (প্রশ্ন গোনা হয়নি)।",
-        left: "এ মাসে আর {n}টি সারাংশ বানাতে পারবেন", unlimited: "আপনার প্ল্যানে সীমা নেই",
+
         intro: "এই কোর্সে আপনার লেখা নোট থেকে এআই মূল কথাগুলোর সারাংশ আর কয়েকটি যাচাইয়ের প্রশ্ন বানাবে। নোট পাঠানোর আগে ফোন নম্বর বা ইমেইলের মতো তথ্য মুছে ফেলা হয়।",
         note: "সারাংশ শুধু আপনার নোট থেকে; এআই ভুল করতে পারে।",
         errors: {
           empty: "এই কোর্সে এখনো কোনো নোট নেই।", too_short: "সারাংশ বানানোর মতো যথেষ্ট নোট নেই — আরও কিছু লিখে আবার চেষ্টা করুন।",
-          quota: "এ মাসের সারাংশ শেষ। পরের মাসে আবার পাবেন, অথবা প্রো প্ল্যানে বেশি পাবেন।", exam: "আপনার একটি পরীক্ষা চলছে। শেষ হলে আবার চেষ্টা করুন।",
+          quota: "এই কাজের জন্য যথেষ্ট AI ক্রেডিট নেই।", exam: "আপনার একটি পরীক্ষা চলছে। শেষ হলে আবার চেষ্টা করুন।",
           busy: "এই মুহূর্তে খুব ব্যস্ত। পরে আবার চেষ্টা করুন।", unavailable: "সারাংশ বানানো গেল না। একটু পরে আবার চেষ্টা করুন।", rejected: "উত্তর ঠিকমতো আসেনি, তাই দেখানো হলো না। এটি গোনা হয়নি। আবার চেষ্টা করুন।", slow: "একটু ধীরে — এক মিনিট পরে চেষ্টা করুন।",
         },
       },
@@ -1287,13 +1288,13 @@ const bn = {
       withCode: "কোড ও আউটপুট সঙ্গে যাবে",
       sources: "উৎস:",
       plans: "প্রো দেখুন",
-      remaining: "আজ আর {n}টি AI প্রশ্ন।",
+      remaining: "আর {n} AI ক্রেডিট বাকি।",
       voice: "বলে লিখুন",
       voiceDenied: "মাইক্রোফোনের অনুমতি বন্ধ। ব্রাউজারের ঠিকানা-বারের তালা আইকনে চাপ দিয়ে চালু করুন।",
       voiceNoSpeech: "কোনো কথা শোনা যায়নি। মাইকে চাপ দিয়ে আবার বলুন।",
       voiceFailed: "এই ব্রাউজারে কণ্ঠে লেখা এখন কাজ করছে না। Chrome-এ চেষ্টা করুন।",
       errors: {
-        quota: "আজকের AI প্রশ্নের সীমা শেষ। কাল আবার পাবেন, প্রো প্ল্যানে আরও বেশি। সাইটের যেকোনো সাহায্য এখনো চাইতে পারেন।",
+        quota: "আপনার AI ক্রেডিট শেষ। সাইটের যেকোনো সাহায্য এখনো চাইতে পারেন, তাতে ক্রেডিট লাগে না।",
         exam: "আপনার একটি পরীক্ষা চলছে। শেষ হলে পড়ার প্রশ্ন আবার করতে পারবেন।",
         busy: "এই মুহূর্তে অনেকে জিজ্ঞেস করছেন। কিছুক্ষণ পরে আবার চেষ্টা করুন।",
         photo: "এখন ছবি পড়া যাচ্ছে না। প্রশ্নটা লিখে পাঠান।",
@@ -2073,7 +2074,6 @@ const bn = {
     moreDue: "পরের সেট",
     allDone: "আজকের রিভিশন শেষ!",
     allDoneText: "এখন কিছু বাকি নেই। পরের রিভিশনের সময় হলে এখানে দেখাবে।",
-    usage: { label: "ব্যবহারের সীমা", day: "আজ", month: "এই মাসে", left: "{when} {limit}টির মধ্যে {n}টি বাকি", outDay: "আজকের মতো শেষ", outMonth: "এই মাসের মতো শেষ", unlimited: "আপনার প্ল্যানে সীমা নেই", plan: "প্ল্যান", resetDay: "রাত ১২টায় (বাংলাদেশ সময়) আবার শুরু হবে।", resetMonth: "মাসের ১ তারিখে আবার শুরু হবে।" },
     chats: { new: "নতুন কথোপকথন", recent: "আগের কথোপকথন", none: "এখনো আগের কোনো কথোপকথন নেই।", remove: "মুছুন", kept: "কথোপকথন এই ডিভাইসেই থাকে — অন্য পাতায় গেলেও হারাবে না।" },
     dash: {
       text: "ভুল করা আর সেভ করা প্রশ্ন ঠিক সময়ে ফিরে আসে — যত ঠিক হবে, তত দেরিতে।",
@@ -2117,9 +2117,9 @@ const bn = {
       try: "এগুলোর একটি দিয়ে শুরু করুন, অথবা নিচে নিজের প্রশ্ন লিখুন",
       examples: ["এই PDF-এর মূল বিষয়গুলো সংক্ষেপে বলো", "গুরুত্বপূর্ণ সংজ্ঞাগুলো কী কী?", "পৃষ্ঠা ১ সহজ করে বুঝিয়ে দাও"],
       placeholder: "PDF নিয়ে প্রশ্ন লিখুন…", ask: "জিজ্ঞেস করুন", thinking: "PDF দেখে উত্তর খুঁজছি…",
-      left: "আজ আর {n}টি প্রশ্ন করতে পারবেন", unlimited: "আপনার প্ল্যানে সীমা নেই", clear: "নতুন করে শুরু", you: "আপনি", assistant: "সহকারী", seen: "দেখা পৃষ্ঠা",
+      clear: "নতুন করে শুরু", you: "আপনি", assistant: "সহকারী", seen: "দেখা পৃষ্ঠা",
       note: "PDF আপনার ডিভাইসেই থাকে; প্রশ্নের সঙ্গে শুধু মিলে যাওয়া কয়েকটি অংশ এআই-তে যায়। এআই ভুল করতে পারে — গুরুত্বপূর্ণ তথ্য মূল PDF-এ মিলিয়ে নিন।",
-      errors: { notPdf: "এটি PDF ফাইল নয়।", tooBig: "ফাইলটি ৩০ MB-এর বেশি।", broken: "PDF খোলা গেল না — ফাইলটি নষ্ট বা পাসওয়ার্ড দেওয়া হতে পারে।", scanned: "এই PDF-এ লেখা নেই, শুধু ছবি (স্ক্যান করা)। এমন PDF এখনো পড়া যায় না।", legacy: "এই PDF পুরনো বিজয়/সুতন্নি ফন্টে লেখা, তাই লেখা পড়া যায় না। ইউনিকোড ফন্টের PDF দিন।", quota: "আজকের প্রশ্ন শেষ। কাল আবার করতে পারবেন, অথবা প্রো প্ল্যানে বেশি পাবেন।", exam: "আপনার একটি পরীক্ষা চলছে। পরীক্ষা শেষ হলে আবার খুলবে।", busy: "এই মুহূর্তে খুব ব্যস্ত। কিছুক্ষণ পরে আবার চেষ্টা করুন।", unavailable: "উত্তর আনা গেল না। একটু পরে আবার চেষ্টা করুন।", rejected: "উত্তর ঠিকমতো আসেনি, তাই দেখানো হলো না। এটি গোনা হয়নি। আবার চেষ্টা করুন।", slow: "একটু ধীরে — এক মিনিট পরে আবার জিজ্ঞেস করুন।" },
+      errors: { notPdf: "এটি PDF ফাইল নয়।", tooBig: "ফাইলটি ৩০ MB-এর বেশি।", broken: "PDF খোলা গেল না — ফাইলটি নষ্ট বা পাসওয়ার্ড দেওয়া হতে পারে।", scanned: "এই PDF-এ লেখা নেই, শুধু ছবি (স্ক্যান করা)। এমন PDF এখনো পড়া যায় না।", legacy: "এই PDF পুরনো বিজয়/সুতন্নি ফন্টে লেখা, তাই লেখা পড়া যায় না। ইউনিকোড ফন্টের PDF দিন।", quota: "এই কাজের জন্য যথেষ্ট AI ক্রেডিট নেই।", exam: "আপনার একটি পরীক্ষা চলছে। পরীক্ষা শেষ হলে আবার খুলবে।", busy: "এই মুহূর্তে খুব ব্যস্ত। কিছুক্ষণ পরে আবার চেষ্টা করুন।", unavailable: "উত্তর আনা গেল না। একটু পরে আবার চেষ্টা করুন।", rejected: "উত্তর ঠিকমতো আসেনি, তাই দেখানো হলো না। এটি গোনা হয়নি। আবার চেষ্টা করুন।", slow: "একটু ধীরে — এক মিনিট পরে আবার জিজ্ঞেস করুন।" },
     },
     quizMaker: {
       title: "নোট থেকে কুইজ",
@@ -2130,9 +2130,9 @@ const bn = {
       material: "পড়ার অংশ", materialHint: "এখানে নোট বা বইয়ের অংশ পেস্ট করুন (কমপক্ষে ৪০ শব্দ)…", words: "{n} শব্দ",
       count: "প্রশ্ন", countN: "{n}টি", make: "কুইজ বানান", working: "প্রশ্ন বানাচ্ছি…", minWords: "কমপক্ষে {n} শব্দ লিখুন।",
       check: "উত্তর মিলিয়ে দেখুন", score: "{s}/{t} সঠিক", answerAll: "সব প্রশ্নের উত্তর দিন", again: "আবার চেষ্টা", why: "ব্যাখ্যা",
-      left: "এ মাসে আর {n}টি কুইজ বানাতে পারবেন", unlimited: "আপনার প্ল্যানে সীমা নেই",
+      
       note: "প্রশ্ন শুধু আপনার দেওয়া লেখা থেকে বানানো হয়; এআই ভুলও করতে পারে। লেখা কোথাও সংরক্ষণ হয় না।",
-      errors: { too_short: "লেখাটা আরেকটু বড় দিন (কমপক্ষে ৪০ শব্দ)।", exam: "আপনার একটি পরীক্ষা চলছে — শেষ হলে কুইজ বানাতে পারবেন।", quota: "এ মাসের কুইজ শেষ। পরের মাসে আবার পাবেন, অথবা প্রো প্ল্যানে বেশি পাবেন।", busy: "এই মুহূর্তে খুব ব্যস্ত। পরে আবার চেষ্টা করুন।", empty: "এই লেখা থেকে ভালো প্রশ্ন বানানো গেল না — পড়ার বিষয় আছে এমন লেখা দিন। এটি গোনা হয়নি।", unavailable: "কুইজ বানানো গেল না। একটু পরে আবার চেষ্টা করুন।", rejected: "উত্তর ঠিকমতো আসেনি, তাই দেখানো হলো না। এটি গোনা হয়নি। আবার চেষ্টা করুন।", slow: "একটু ধীরে — এক মিনিট পরে চেষ্টা করুন।" },
+      errors: { too_short: "লেখাটা আরেকটু বড় দিন (কমপক্ষে ৪০ শব্দ)।", exam: "আপনার একটি পরীক্ষা চলছে — শেষ হলে কুইজ বানাতে পারবেন।", quota: "এই কাজের জন্য যথেষ্ট AI ক্রেডিট নেই।", busy: "এই মুহূর্তে খুব ব্যস্ত। পরে আবার চেষ্টা করুন।", empty: "এই লেখা থেকে ভালো প্রশ্ন বানানো গেল না — পড়ার বিষয় আছে এমন লেখা দিন। এটি গোনা হয়নি।", unavailable: "কুইজ বানানো গেল না। একটু পরে আবার চেষ্টা করুন।", rejected: "উত্তর ঠিকমতো আসেনি, তাই দেখানো হলো না। এটি গোনা হয়নি। আবার চেষ্টা করুন।", slow: "একটু ধীরে — এক মিনিট পরে চেষ্টা করুন।" },
     },
     coach: {
       title: "পারফরম্যান্স কোচ",
@@ -2146,7 +2146,7 @@ const bn = {
       empty: "এখনো কোনো ফল নেই। কয়েকটি পরীক্ষা বা অনুশীলন দিলে এখানে আপনার দুর্বল আর শক্তিশালী অধ্যায় দেখাবে।", start: "অনুশীলন শুরু করুন",
       ai: "এআই কোচের পরামর্শ", ask: "পরামর্শ নিন", refresh: "নতুন ফল দিয়ে আবার নিন", working: "আপনার ফল দেখে পরিকল্পনা বানাচ্ছি…",
       plan: "পরের ৭ দিন", tips: "অধ্যায়ভিত্তিক টিপস", made: "বানানো হয়েছে", same: "ফল বদলায়নি — আগের পরামর্শই দেখানো হচ্ছে (গোনা হয়নি)।", old: "এরপর নতুন ফল যোগ হয়েছে — চাইলে আবার নিন।",
-      left: "এ মাসে আর {n}বার পরামর্শ নিতে পারবেন", unlimited: "আপনার প্ল্যানে সীমা নেই", routine: "পড়ার রুটিনে সাজান",
+      routine: "পড়ার রুটিনে সাজান",
       note: "এআই শুধু বিষয়ের নাম আর সংখ্যা দেখে, আপনার কোনো ব্যক্তিগত তথ্য নয়। পরামর্শ ভুলও হতে পারে।",
       x: {
         findings: "যা চোখে পড়ছে",
@@ -2168,7 +2168,7 @@ const bn = {
         recent: "সাম্প্রতিক পরীক্ষা",
         ownQuiz: "নিজের কুইজ",
       },
-      errors: { few: "পরামর্শের জন্য আরও কিছু প্রশ্নের উত্তর দরকার (কমপক্ষে ১২টি)।", exam: "আপনার একটি পরীক্ষা চলছে। শেষ হলে আবার চেষ্টা করুন।", quota: "এ মাসের পরামর্শ শেষ। পরের মাসে আবার পাবেন, অথবা প্রো প্ল্যানে বেশি পাবেন।", busy: "এই মুহূর্তে খুব ব্যস্ত। পরে আবার চেষ্টা করুন।", unavailable: "পরামর্শ আনা গেল না। একটু পরে আবার চেষ্টা করুন।", rejected: "উত্তর ঠিকমতো আসেনি, তাই দেখানো হলো না। এটি গোনা হয়নি। আবার চেষ্টা করুন।", slow: "একটু ধীরে — এক মিনিট পরে চেষ্টা করুন।" },
+      errors: { few: "পরামর্শের জন্য আরও কিছু প্রশ্নের উত্তর দরকার (কমপক্ষে ১২টি)।", exam: "আপনার একটি পরীক্ষা চলছে। শেষ হলে আবার চেষ্টা করুন।", quota: "এই কাজের জন্য যথেষ্ট AI ক্রেডিট নেই।", busy: "এই মুহূর্তে খুব ব্যস্ত। পরে আবার চেষ্টা করুন।", unavailable: "পরামর্শ আনা গেল না। একটু পরে আবার চেষ্টা করুন।", rejected: "উত্তর ঠিকমতো আসেনি, তাই দেখানো হলো না। এটি গোনা হয়নি। আবার চেষ্টা করুন।", slow: "একটু ধীরে — এক মিনিট পরে চেষ্টা করুন।" },
     },
     writing: {
       title: "লিখিত উত্তর যাচাই",
@@ -2183,10 +2183,10 @@ const bn = {
       words: "{n} শব্দ", minWords: "কমপক্ষে {n} শব্দ লিখুন",
       check: "যাচাই করুন", checking: "আপনার উত্তর পড়ছি…", again: "নতুন উত্তর",
       score: "আনুমানিক নম্বর", strengths: "ভালো দিক", improve: "যা উন্নত করবেন", points: "পূর্ণ নম্বরের উত্তরে যা থাকা দরকার",
-      left: "এ মাসে আর {n}টি উত্তর যাচাই করাতে পারবেন", unlimited: "আপনার প্ল্যানে সীমা নেই",
+      
       note: "এটি অনুশীলনের ফিডব্যাক, আসল পরীক্ষার নম্বর নয়; এআই ভুল করতে পারে। উত্তর কোথাও সংরক্ষণ হয় না।",
       errors: {
-        too_short: "উত্তর খুব ছোট — আরও কিছু লিখে আবার চেষ্টা করুন।", quota: "এ মাসের যাচাই শেষ। পরের মাসে আবার পাবেন, অথবা প্রো প্ল্যানে বেশি পাবেন।",
+        too_short: "উত্তর খুব ছোট — আরও কিছু লিখে আবার চেষ্টা করুন।", quota: "এই কাজের জন্য যথেষ্ট AI ক্রেডিট নেই।",
         exam: "আপনার একটি পরীক্ষা চলছে। শেষ হলে আবার চেষ্টা করুন।", busy: "এই মুহূর্তে খুব ব্যস্ত। পরে আবার চেষ্টা করুন।",
         unavailable: "যাচাই করা গেল না। একটু পরে আবার চেষ্টা করুন।", rejected: "উত্তর ঠিকমতো আসেনি, তাই দেখানো হলো না। এটি গোনা হয়নি। আবার চেষ্টা করুন।", slow: "একটু ধীরে — এক মিনিট পরে চেষ্টা করুন।", invalid: "প্রশ্ন আর উত্তর দুটোই লিখুন।",
       },
@@ -4145,13 +4145,13 @@ const en: Dict = {
     buySoon: "Payments are coming soon — bKash, Nagad, Rocket and cards. To buy now, contact us.", contact: "Contact to buy",
     freeTitle: "Free — always", freeText: "From sign-up: every free exam, the blog, the community, 30 custom quizzes a day and free courses with certificates.", freeCta: "Create a free account",
     allTitle: "Everything, in every Pro plan",
-    limitsTitle: "AI limits", perDay: "{n}/day", perMonthN: "{n}/month", noLimit: "Unlimited", freePlan: "Free", proPlan: "Pro",
+    freePlan: "Free", proPlan: "Pro",
     all: [
       "Every live and archive exam — special BCS, Bar, BJS and nursing included; no extra packages",
       "All video classes, courses and PDFs — even on the monthly plan",
       "Unlimited custom quizzes — pick subjects, chapters and time",
       "AI checking of written answers — a score and what to improve",
-      "Disha (AI teacher), note summaries, PDF assistant and question generator",
+      "Disha (AI teacher), note summaries, PDF assistant and quizzes from your notes",
       "Revision from your wrong answers, detailed results and merit lists",
       "Verifiable certificates, study groups and mentor support",
       "No auto-renew, no hidden costs — try it free for 14 days first",
@@ -4160,6 +4160,7 @@ const en: Dict = {
     faq: [
       ["Will I be charged when the trial ends?", "No. There's no auto-renew. After the trial you're back on Free, and you can buy Pro if you like."],
       ["Which plan should I pick?", "An exam within 3 months: Quarterly. For the long run: {year}, about ৳{m} a month. Every Pro plan includes the same things; a longer one costs a little less."],
+      ["What are AI credits?", "AI work such as Disha's study answers, the PDF assistant, quizzes and written-answer checks uses credits. Your plan brings new ones every month; last month's don't carry over. If something fails, its credits come back. Marking of live exams and translations need no credits."],
       ["Can I move to a bigger plan later?", "Yes. What your remaining days are worth is added to the new plan as extra days."],
       ["How do I pay?", "bKash, Nagad, Rocket and Visa/Mastercard — coming soon. To buy now, contact us."],
       ["Discounts for study groups or institutions?", "Yes — 10% off when 5 or more join together. Contact us."],
@@ -4194,12 +4195,12 @@ const en: Dict = {
       ai: {
         button: "AI summary", title: "Notes summary", make: "Make a summary", refresh: "Make it again from new notes", working: "Reading your notes and writing a summary…",
         cards: "Check yourself", show: "Show answer", copy: "Copy", copied: "Copied", made: "Made", same: "Your notes haven't changed — showing the earlier summary (not counted).",
-        left: "Summaries left this month: {n}", unlimited: "No limit on your plan",
+
         intro: "AI turns the notes you wrote in this course into a summary of the key points and a few self-check questions. Details like phone numbers or e-mail addresses are removed before the notes are sent.",
         note: "The summary comes only from your notes; AI can make mistakes.",
         errors: {
           empty: "You have no notes in this course yet.", too_short: "There isn't enough in your notes to summarise yet — write a bit more and try again.",
-          quota: "You've used this month's summaries. You'll get more next month, or more with Pro.", exam: "You have an exam running. Try again when it ends.",
+          quota: "You don't have enough AI credits for this.", exam: "You have an exam running. Try again when it ends.",
           busy: "Very busy right now. Please try again later.", unavailable: "Couldn't make a summary. Please try again in a moment.", rejected: "The answer didn't come out right, so it isn't shown. It wasn't counted. Please try again.", slow: "Slow down a little — try again in a minute.",
         },
       },
@@ -4770,13 +4771,13 @@ const en: Dict = {
       withCode: "Your code and output go with it",
       sources: "Sources:",
       plans: "See Pro",
-      remaining: "AI questions left today: {n}.",
+      remaining: "{n} AI credits left.",
       voice: "Speak to type",
       voiceDenied: "The microphone is blocked. Allow it from the lock icon in the address bar.",
       voiceNoSpeech: "Nothing was heard. Tap the mic and try again.",
       voiceFailed: "Voice typing isn't working in this browser. Try Chrome.",
       errors: {
-        quota: "You've used today's AI questions. You get more tomorrow, and more every day with Pro. You can still ask for help with the site.",
+        quota: "Your AI credits are used up. You can still ask for help with the site; that needs no credits.",
         exam: "You have an exam running. Ask study questions again when it ends.",
         busy: "Many people are asking right now. Please try again shortly.",
         photo: "Photos can't be read right now. Type your question instead.",
@@ -5556,7 +5557,6 @@ const en: Dict = {
     moreDue: "Next set",
     allDone: "Revision done for today!",
     allDoneText: "Nothing is due now. It will show here when the next revision is due.",
-    usage: { label: "Usage limit", day: "today", month: "this month", left: "{n} of {limit} left {when}", outDay: "Used up for today", outMonth: "Used up this month", unlimited: "No limit on your plan", plan: "Plan", resetDay: "Starts again at midnight (Bangladesh time).", resetMonth: "Starts again on the 1st of the month." },
     chats: { new: "New chat", recent: "Earlier chats", none: "No earlier chats yet.", remove: "Remove", kept: "Chats stay on this device — moving to another page doesn't lose them." },
     dash: {
       text: "Questions you got wrong or saved come back at the right time — later each time you get them right.",
@@ -5600,9 +5600,9 @@ const en: Dict = {
       try: "Start with one of these, or type your own question below",
       examples: ["Summarise the main points of this PDF", "What are the important definitions?", "Explain page 1 simply"],
       placeholder: "Ask about the PDF…", ask: "Ask", thinking: "Looking through the PDF…",
-      left: "Questions left today: {n}", unlimited: "No limit on your plan", clear: "Start over", you: "You", assistant: "Assistant", seen: "Pages used",
+      clear: "Start over", you: "You", assistant: "Assistant", seen: "Pages used",
       note: "The PDF stays on your device; only the few parts that match your question go to the AI. AI can be wrong — check important facts in the PDF.",
-      errors: { notPdf: "This isn't a PDF file.", tooBig: "The file is over 30 MB.", broken: "Couldn't open the PDF — it may be damaged or password-protected.", scanned: "This PDF has no text, only images (scanned). Such PDFs can't be read yet.", legacy: "This PDF is typed in an old Bijoy/Sutonny font, so its text can't be read. Please use a Unicode PDF.", quota: "You've used today's questions. You'll get more tomorrow, or more with Pro.", exam: "You have an exam running. This opens again when it ends.", busy: "Very busy right now. Please try again in a while.", unavailable: "Couldn't get an answer. Please try again in a moment.", rejected: "The answer didn't come out right, so it isn't shown. It wasn't counted. Please try again.", slow: "Slow down a little — ask again in a minute." },
+      errors: { notPdf: "This isn't a PDF file.", tooBig: "The file is over 30 MB.", broken: "Couldn't open the PDF — it may be damaged or password-protected.", scanned: "This PDF has no text, only images (scanned). Such PDFs can't be read yet.", legacy: "This PDF is typed in an old Bijoy/Sutonny font, so its text can't be read. Please use a Unicode PDF.", quota: "You don't have enough AI credits for this.", exam: "You have an exam running. This opens again when it ends.", busy: "Very busy right now. Please try again in a while.", unavailable: "Couldn't get an answer. Please try again in a moment.", rejected: "The answer didn't come out right, so it isn't shown. It wasn't counted. Please try again.", slow: "Slow down a little — ask again in a minute." },
     },
     quizMaker: {
       title: "Quiz from your notes",
@@ -5613,9 +5613,9 @@ const en: Dict = {
       material: "Study text", materialHint: "Paste notes or a textbook passage here (at least 40 words)…", words: "{n} words",
       count: "Questions", countN: "{n}", make: "Make quiz", working: "Making questions…", minWords: "Write at least {n} words.",
       check: "Check answers", score: "{s}/{t} correct", answerAll: "Answer every question", again: "Try again", why: "Explanation",
-      left: "Quizzes left this month: {n}", unlimited: "No limit on your plan",
+      
       note: "Questions come only from the text you give; AI can make mistakes. Your text isn't saved.",
-      errors: { too_short: "Please give a longer text (at least 40 words).", exam: "You have an exam running — you can make a quiz when it ends.", quota: "You've used this month's quizzes. You'll get more next month, or more with Pro.", busy: "Very busy right now. Please try again later.", empty: "Couldn't make good questions from this text — give a text with study content. This wasn't counted.", unavailable: "Couldn't make the quiz. Please try again in a moment.", rejected: "The answer didn't come out right, so it isn't shown. It wasn't counted. Please try again.", slow: "Slow down a little — try again in a minute." },
+      errors: { too_short: "Please give a longer text (at least 40 words).", exam: "You have an exam running — you can make a quiz when it ends.", quota: "You don't have enough AI credits for this.", busy: "Very busy right now. Please try again later.", empty: "Couldn't make good questions from this text — give a text with study content. This wasn't counted.", unavailable: "Couldn't make the quiz. Please try again in a moment.", rejected: "The answer didn't come out right, so it isn't shown. It wasn't counted. Please try again.", slow: "Slow down a little — try again in a minute." },
     },
     coach: {
       title: "Performance coach",
@@ -5629,7 +5629,7 @@ const en: Dict = {
       empty: "No results yet. Take a few exams or practice quizzes and your weak and strong topics will show here.", start: "Start practising",
       ai: "AI coach advice", ask: "Get advice", refresh: "Get it again with new results", working: "Looking at your results and making a plan…",
       plan: "The next 7 days", tips: "Tips by topic", made: "Made", same: "Your results haven't changed — showing the earlier advice (not counted).", old: "You have new results since — ask again if you like.",
-      left: "Advice left this month: {n}", unlimited: "No limit on your plan", routine: "Put it in your study routine",
+      routine: "Put it in your study routine",
       note: "The AI sees only subject names and numbers, nothing personal about you. Advice can be wrong.",
       x: {
         findings: "What stands out",
@@ -5651,7 +5651,7 @@ const en: Dict = {
         recent: "Recent exams",
         ownQuiz: "Own quiz",
       },
-      errors: { few: "Answer a few more questions first (at least 12) to get advice.", exam: "You have an exam running. Try again when it ends.", quota: "You've used this month's advice. You'll get more next month, or more with Pro.", busy: "Very busy right now. Please try again later.", unavailable: "Couldn't get advice. Please try again in a moment.", rejected: "The answer didn't come out right, so it isn't shown. It wasn't counted. Please try again.", slow: "Slow down a little — try again in a minute." },
+      errors: { few: "Answer a few more questions first (at least 12) to get advice.", exam: "You have an exam running. Try again when it ends.", quota: "You don't have enough AI credits for this.", busy: "Very busy right now. Please try again later.", unavailable: "Couldn't get advice. Please try again in a moment.", rejected: "The answer didn't come out right, so it isn't shown. It wasn't counted. Please try again.", slow: "Slow down a little — try again in a minute." },
     },
     writing: {
       title: "Written-answer check",
@@ -5666,10 +5666,10 @@ const en: Dict = {
       words: "{n} words", minWords: "Write at least {n} words",
       check: "Check my answer", checking: "Reading your answer…", again: "New answer",
       score: "Estimated mark", strengths: "What's good", improve: "What to improve", points: "What a full-mark answer covers",
-      left: "Checks left this month: {n}", unlimited: "No limit on your plan",
+      
       note: "This is practice feedback, not an exam mark; AI can make mistakes. Answers are not saved anywhere.",
       errors: {
-        too_short: "The answer is too short — write a bit more and try again.", quota: "You've used this month's checks. You'll get more next month, or more with Pro.",
+        too_short: "The answer is too short — write a bit more and try again.", quota: "You don't have enough AI credits for this.",
         exam: "You have an exam running. Try again when it ends.", busy: "Very busy right now. Please try again later.",
         unavailable: "Couldn't check it. Please try again in a moment.", rejected: "The answer didn't come out right, so it isn't shown. It wasn't counted. Please try again.", slow: "Slow down a little — try again in a minute.", invalid: "Write both the question and your answer.",
       },

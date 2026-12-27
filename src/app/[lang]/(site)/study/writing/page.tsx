@@ -9,7 +9,7 @@ import { PageHero } from "@/components/ui/page-hero";
 import { getSessionUser } from "@/lib/auth/session";
 import { isLocale } from "@/lib/i18n/config";
 import { getDict } from "@/lib/i18n/dict";
-import { writingAllowance } from "@/lib/writing";
+import { creditsFor } from "@/lib/credits";
 import { href } from "@/lib/utils";
 
 export async function generateMetadata({ params }: PageProps<"/[lang]/study/writing">): Promise<Metadata> {
@@ -25,6 +25,7 @@ export default async function WritingPage({ params }: PageProps<"/[lang]/study/w
   const t = getDict(lang);
   const L = t.study.writing;
   const user = await getSessionUser();
+  const credits = user && (await creditsFor(user.id));
 
   return (
     <>
@@ -39,8 +40,8 @@ export default async function WritingPage({ params }: PageProps<"/[lang]/study/w
         }
       />
       <div className="mx-auto max-w-3xl px-4 pb-10">
-        {user ? (
-          <WritingCheck L={L} lang={lang} remaining={(await writingAllowance(user.id)).remaining} />
+        {user && credits ? (
+          <WritingCheck L={L} lang={lang} credits={{ ...credits, cost: credits.prices.writing }} />
         ) : (
           <section className="flex flex-col items-start justify-between gap-4 rounded-3xl bg-card p-6 shadow-soft sm:flex-row sm:items-center sm:p-8">
             <div>

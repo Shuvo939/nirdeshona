@@ -8,6 +8,7 @@ import { requireRole } from "@/lib/auth/session";
 import { isLocale } from "@/lib/i18n/config";
 import { FEATURES, isFeature } from "@/lib/plans/features";
 import { listPlans } from "@/lib/plans";
+import { planMonths } from "@/lib/plans/price";
 
 export const metadata = { title: "Plans & limits" };
 
@@ -22,12 +23,13 @@ export default async function PlansAdmin({ params, searchParams }: PageProps<"/[
   const plans = await listPlans();
   const editing = plans.find((p) => p.id === editId);
   const base = `/${lang}/admin/plans`;
+  const paid = plans.filter((p) => p.active && p.priceBdt > 0);
   return (
     <>
-      <AdminHeader title="Plans & limits" text="What each plan includes. Give a plan or credits to a user from their page in Users. Payments come later; until then plans are granted by hand." />
+      <AdminHeader title="Plans & limits" text="What each plan includes; AI credits have their own page. Give a plan or credits to a user from their page in Users. Payments come later; until then plans are granted by hand." />
       <Card className="mb-6">
         <h2 className="mb-3 font-semibold">{editing ? `Edit “${editing.nameEn}”` : "New plan"}</h2>
-        <PlanForm key={editing?.id ?? "new"} plan={editing} base={base} />
+        <PlanForm key={editing?.id ?? "new"} plan={editing} base={base} others={paid.map((p) => ({ slug: p.slug, price: p.priceBdt, months: planMonths(p) ?? 0 }))} credits={paid[0]?.credits ?? 0} />
       </Card>
       {plans.length === 0 ? (
         <Empty>No plans yet.</Empty>
@@ -42,7 +44,7 @@ export default async function PlansAdmin({ params, searchParams }: PageProps<"/[
                   </p>
                   <p className="text-xs text-muted-foreground">
                     {p.slug} · {p.priceBdt ? `৳${p.priceBdt} ${INTERVAL[p.interval]}` : "free"}
-                    {p.trialDays ? ` · ${p.trialDays}-day trial` : ""} · {p.members} active
+                    {p.trialDays ? ` · ${p.trialDays}-day trial` : ""} · {p.credits} AI credits a month · {p.members} active
                   </p>
                 </div>
                 <span className="flex shrink-0 items-center gap-2">

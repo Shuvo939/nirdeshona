@@ -41,28 +41,36 @@ The revision page shows how many are due now; start with 5, 10 or 20, or one sub
 
 [Study](/study) has a new question every day. Answer every day to grow your **streak** — an easy way to keep the habit.
 
-\1**Ask about your own study:** "Where did I go wrong in my last exam?", "Where am I weak?", "What should I study today?", "What's my next lesson?". The answers come from your own results, revision and courses; no AI is used and your daily allowance is untouched.
+\1**Ask about your own study:** "Where did I go wrong in my last exam?", "Where am I weak?", "What should I study today?", "What's my next lesson?". The answers come from your own results, revision and courses; no AI is used and it costs no AI credits.
 
 Open **Disha** on any page, or go to **Revision → Disha** (/en/study/tutor), and ask any study question. It answers from what it already knows first; when it has no answer it explains as an AI teacher, simply and step by step; when the answer comes from Nirdeshona's published blog posts, **Sources** links appear below it. Follow-ups like "explain it more simply" work too.
 
-- Everyone signed in gets a few free questions a day; plans can include more. A bar under the question box shows how many are left and when they start again. A question only counts when an answer comes back.
+- An answer from the AI teacher uses AI credits (see below); what Disha already knows is free. The line under the question box shows the cost and what you have left. Nothing is charged when no answer comes back.
 - The AI teacher is closed while you have an exam running.
 - Conversations are kept on your device for your account (the last 12), so leaving the page loses nothing. **Earlier chats** reopens one, **New chat** starts afresh; signing out removes them. They are never saved on Nirdeshona's servers. Details like phone numbers or e-mail addresses are removed before the question is sent.
 - AI can make mistakes; check important facts with your book or teacher. Disha won't write essays or assignments for you — it helps you understand.
+
+## AI credits
+Every AI study tool uses **AI credits**. Each tool shows its cost before you press the button.
+
+- A free account gets credits every month; Pro gets more. They don't carry over to the next month. Credits you were given keep until their own end date and are used after the monthly ones.
+- If a tool fails, the credits come back by themselves. Results made earlier open again for free.
+- Marking in live exams and competitions is always free.
+- **Account → Usage** (/en/account?tab=usage) shows what is left, when new credits come, and the full history. [Plans & pricing](/pricing) lists the cost of each tool.
 
 ## PDF assistant
 At **Revision → PDF assistant** (/en/study/pdf), press **Choose a PDF** to open your own PDF (up to 30 MB, the first 400 pages) — a book, notes, a circular or a question paper. Then ask, for example "Summarise the main points" or "Explain page 12". Each answer lists the pages it used.
 
 - The PDF is read on your device and isn't uploaded; with each question only the few matching parts go to the AI.
 - Scanned (image-only) PDFs and PDFs typed in old Bijoy/Sutonny fonts can't be read — use a Unicode PDF.
-- Everyone signed in gets a few questions a day free (a bar shows how many are left); it is closed while you have an exam running.
+- Each question uses AI credits (the line under the box shows how many); it is closed while you have an exam running.
 - Your last 5 PDFs and their conversations are kept on your device, so they reopen without choosing the file again — from **Earlier chats**. Nothing is stored on Nirdeshona's servers; signing out removes them.
 
 ## Quiz from your notes
 At **Revision → Quiz from your notes** (/en/study/quiz-maker), paste your notes, a textbook passage or any study text (at least 40 words), pick 5 or 10 questions and press **Make quiz**. AI makes MCQs from that text only; answer them all and press **Check answers** to see the right answers and explanations.
 
-- Everyone signed in gets a few quizzes a month free; it is closed while you have an exam running.
-- If good questions can't be made from the text, it isn't counted.
+- Each quiz uses AI credits; it is closed while you have an exam running.
+- If good questions can't be made from the text, your credits come back.
 - Neither the text nor the questions are saved; details like phone numbers or e-mail addresses are removed before sending.
 
 ## Performance coach
@@ -71,15 +79,15 @@ At **Revision → Quiz from your notes** (/en/study/quiz-maker), paste your note
 - **What stands out** turns your numbers into plain advice: improving or slipping, rushing (fast but mostly wrong), slow topics, a gap between easy and hard questions, a weak question type, guessing on true/false, revision waiting, too little practice.
 - Also: the last 8 weeks, results by question type and by difficulty, and your latest exams.
 - A topic needs at least 4 answers to be listed. This part is free and uses no AI.
-- With at least 12 answers, press **Get advice** — the AI coach gives a 7-day plan and tips by topic. Everyone signed in gets a few a month free.
-- The advice is saved; asking again while your results are unchanged shows the same advice and isn't counted.
+- With at least 12 answers, press **Get advice** — the AI coach gives a 7-day plan and tips by topic. It uses AI credits.
+- The advice is saved; asking again while your results are unchanged shows the same advice and costs nothing.
 - The AI sees only subject and chapter names and numbers, not your name or other details.
 
 ## Written-answer check
 At **Revision → Written-answer check** (/en/study/writing), give the question, its marks, the kind of exam (for example BCS written) and your own answer. AI reads it like an examiner and gives an **estimated mark**, what's good, what to improve and what a full-mark answer covers.
 
 - This is practice feedback, not an exam mark. Answers need at least 20 words.
-- Everyone signed in gets a few checks a month free; it is closed while you have an exam running.
+- Each check uses AI credits; it is closed while you have an exam running.
 - Answers are not saved anywhere; details like phone numbers or e-mail addresses are removed before sending.
 
 ## Study routine

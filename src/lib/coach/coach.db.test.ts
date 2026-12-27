@@ -9,7 +9,7 @@ describe.runIf(process.env.ITEST)("performance coach (local Postgres, AI mocked)
     vi.doMock("@/lib/ai", async (orig) => ({ ...(await orig<typeof import("@/lib/ai")>()), configuredProviders: () => ["mock"], completeJson: ai }));
     const { db } = await import("@/lib/db");
     const s = await import("@/lib/db/schema");
-    const { and, eq } = await import("drizzle-orm");
+    const { eq } = await import("drizzle-orm");
     const { coachAdvice, coachStats, savedAdvice } = await import("./index");
     const id = `itest-coach-${Date.now()}`;
     await db.insert(s.users).values({ id, name: "Coach test", email: `${id}@example.invalid`, emailVerified: true });
@@ -42,24 +42,23 @@ describe.runIf(process.env.ITEST)("performance coach (local Postgres, AI mocked)
       expect(await savedAdvice(id, stats, "bn")).toBeNull();
 
       const first = await coachAdvice(id, "bn");
-      expect(first.ok && !first.cached && first.remaining).toBe(3);
+      expect(first.ok && !first.cached && first.remaining).toBe(93);
       expect(ai).toHaveBeenCalledTimes(1);
       const prompt = (ai.mock.calls[0] as unknown as [{ user: string }])[0].user;
       expect(prompt).toContain("বল");
       expect(prompt).not.toContain(id);
 
       const again = await coachAdvice(id, "bn");
-      expect(again.ok && again.cached && again.remaining).toBe(3);
+      expect(again.ok && again.cached && again.remaining).toBe(93);
       expect(ai).toHaveBeenCalledTimes(1);
       expect((await savedAdvice(id, stats, "bn"))?.current).toBe(true);
 
       await answer(2, 12);
       expect((await savedAdvice(id, await coachStats(id, "bn"), "bn"))?.current).toBe(false);
       const changed = await coachAdvice(id, "bn");
-      expect(changed.ok && !changed.cached && changed.remaining).toBe(2);
+      expect(changed.ok && !changed.cached && changed.remaining).toBe(86);
       expect(ai).toHaveBeenCalledTimes(2);
     } finally {
-      await db.delete(s.usageCounters).where(and(eq(s.usageCounters.userId, id), eq(s.usageCounters.feature, "ai.coach")));
       await db.delete(s.exams).where(eq(s.exams.id, exam.id));
       await db.delete(s.questions).where(eq(s.questions.subjectId, subject.id));
       await db.delete(s.levels).where(eq(s.levels.id, level.id));

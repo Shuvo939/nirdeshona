@@ -3,11 +3,11 @@
 import { CalendarCheck, Lightbulb, ListChecks, Sparkles } from "@/components/icons";
 import { useState } from "react";
 
+import { CreditLine, type ToolCredits } from "@/components/credits/credit-line";
 import Link from "@/components/ui/link";
 import type { CoachPlan } from "@/lib/coach/rules";
 import type { Dict } from "@/lib/i18n/dict";
 
-import { UsageMeter, type Usage } from "./usage-meter";
 
 type L = Dict["study"]["coach"];
 type Saved = { plan: CoachPlan; createdAt: string; current: boolean } | null;
@@ -18,25 +18,22 @@ export function CoachAdvice({
   L,
   lang,
   saved,
-  usage,
-  U,
+  credits,
   enough,
   plannerHref,
 }: {
   L: L;
   lang: "bn" | "en";
   saved: Saved;
-  usage: Usage;
-  U: Dict["study"]["usage"];
+  credits: ToolCredits;
   enough: boolean;
   plannerHref: string;
 }) {
-  const initialRemaining = usage.remaining;
   const [advice, setAdvice] = useState(saved);
   const [cached, setCached] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [remaining, setRemaining] = useState(initialRemaining);
+  const [remaining, setRemaining] = useState(credits.left);
 
   async function ask() {
     if (busy) return;
@@ -48,10 +45,10 @@ export function CoachAdvice({
       if ("ok" in r && r.ok) {
         setAdvice({ plan: r.plan, createdAt: r.createdAt, current: true });
         setCached(r.cached);
-        setRemaining(r.remaining);
+        if (r.remaining !== null) setRemaining(r.remaining);
       } else {
         const code = ("error" in r && r.error in L.errors ? r.error : res.status === 429 ? "slow" : "unavailable") as keyof L["errors"];
-        if (code === "quota") setRemaining(0);
+        if (code === "quota") setRemaining((v) => Math.min(v, credits.cost - 1));
         setError(L.errors[code]);
       }
     } catch {
@@ -125,12 +122,12 @@ export function CoachAdvice({
           <button
             type="button"
             onClick={ask}
-            disabled={busy || !enough || remaining === 0}
+            disabled={busy || !enough || remaining < credits.cost}
             className="inline-flex h-11 items-center gap-2 rounded-full bg-foreground px-6 text-sm font-semibold text-background disabled:opacity-50"
           >
             <Sparkles className="size-4" /> {busy ? L.working : advice ? L.refresh : L.ask}
           </button>
-          <UsageMeter usage={usage} remaining={remaining} L={U} lang={lang} className="min-w-48 flex-1" />
+          <CreditLine cost={credits.cost} left={remaining} renewsAt={credits.renewsAt} lang={lang} className="min-w-48 flex-1" />
         </div>
       )}
       {!enough && !advice && <p className="text-xs text-muted-foreground">{L.errors.few}</p>}

@@ -49,4 +49,10 @@ Visitors see a change within a few minutes, because the homepage is cached. Ever
 | Trial days | Free trial length |
 | Order | Higher wins when a user has two plans |
 
-Each plan sets **feature limits** — for example *build-your-own quizzes* per day (free: 30) *AI tutor* questions per day (free: 5) *note summaries* per month (free: 10) *written-answer checks* per month (free: 10) *AI coach advice* per month (free: 4) *quizzes from your notes* per month (free: 10) and *PDF assistant* questions per day (free: 5). A plan row overrides the free number, so give Pro a higher tutor limit (or leave it empty for unlimited) — a row set to 0 would give that plan fewer questions than free members. Some features are prepared for later steps and not yet enforced. A user's page shows their plan and usage this period, and lets you grant a plan or extra credits by hand, with a note.
+Each plan sets **feature limits** — for example *build-your-own quizzes* per day (free: 30). A plan row overrides the free number; leave it empty for unlimited. A user's page shows their plan and usage, and lets you give a plan or AI credits by hand, with a note.
+
+### AI credits
+All AI study tools share one balance. Each plan has **credits per month** and **credits in the trial**; **Admin → AI credits** (super admin) sets what each tool costs, gives credits to a person, and checks that every balance matches its history. The plan form and that page also show what a fully used plan leaves after AI costs. Those figures are for the admin only and are never shown to members.
+
+- Monthly credits are used first and don't carry over; gifted credits last until their end date.
+- A change of price applies to the next use; earlier charges stay as they were.

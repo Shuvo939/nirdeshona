@@ -5,7 +5,7 @@ import { shape, STRING, type Contract } from "./contract";
 vi.mock("server-only", () => ({}));
 const h = vi.hoisted(() => ({ on: 1, replies: [] as (string | Error)[], sent: [] as { user: string; schema?: unknown }[], released: 0 }));
 vi.mock("@/lib/exam/in-live", () => ({ inLiveExam: async () => false }));
-vi.mock("@/lib/plans", () => ({ reserveUse: async () => ({ remaining: 4 }), releaseUse: async () => void h.released++ }));
+vi.mock("@/lib/credits", () => ({ takeCredits: async () => ({ ok: true, charge: { id: "c", userId: "u", amount: 4, remaining: 4 } }), keepCharge: async () => {}, refundCharge: async () => void h.released++ }));
 vi.mock("@/lib/settings", () => ({ setting: async () => h.on }));
 vi.mock("./index", () => {
   class AiBudgetError extends Error {}
@@ -34,7 +34,7 @@ const saved: string[] = [];
 const run = async (...replies: (string | Error)[]) => {
   h.replies = replies;
   const { runForUser } = await import("./run");
-  const r = await runForUser({ userId: "u", feature: "ai.pdf", contract, context: () => null, request: () => ({ system: "s", user: "question" }), parse: (t) => (t === "garbage" ? null : t), save: async (v) => void saved.push(v) });
+  const r = await runForUser({ userId: "u", action: "pdf", contract, context: () => null, request: () => ({ system: "s", user: "question" }), parse: (t) => (t === "garbage" ? null : t), save: async (v) => void saved.push(v) });
   return r.ok ? r.value : r.error;
 };
 

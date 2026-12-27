@@ -9,7 +9,7 @@ describe.runIf(process.env.ITEST)("AI note summaries (local Postgres, AI mocked)
     vi.doMock("@/lib/ai", async (orig) => ({ ...(await orig<typeof import("@/lib/ai")>()), configuredProviders: () => ["mock"], completeJson: ai }));
     const { db } = await import("@/lib/db");
     const s = await import("@/lib/db/schema");
-    const { and, eq } = await import("drizzle-orm");
+    const { eq } = await import("drizzle-orm");
     const { summarizeCourse, mySummaries } = await import("./summary");
     const id = `itest-sum-${Date.now()}`;
     await db.insert(s.users).values({ id, name: "Summary test", email: `${id}@example.invalid`, emailVerified: true });
@@ -23,19 +23,18 @@ describe.runIf(process.env.ITEST)("AI note summaries (local Postgres, AI mocked)
       await db.insert(s.lessonNotes).values({ userId: id, lessonId: lesson.id, body: "কোষ জীবনের গঠনগত ও কার্যগত একক। মাইটোকন্ড্রিয়া কোষের শক্তিঘর, রাইবোজোম প্রোটিন তৈরি করে, নিউক্লিয়াস কোষের নিয়ন্ত্রণকেন্দ্র।" });
 
       const first = await summarizeCourse({ userId: id, courseId: course.id, lang: "bn" });
-      expect(first.ok && !first.cached && first.remaining).toBe(9);
+      expect(first.ok && !first.cached && first.remaining).toBe(90);
       const again = await summarizeCourse({ userId: id, courseId: course.id, lang: "bn" });
-      expect(again.ok && again.cached && again.remaining).toBe(9);
+      expect(again.ok && again.cached && again.remaining).toBe(90);
       expect(ai).toHaveBeenCalledTimes(1);
       expect((await mySummaries(id))[0].cards).toEqual([{ q: "কোষ কী?", a: "জীবনের একক" }]);
 
       await db.insert(s.lessonNotes).values({ userId: id, lessonId: lesson.id, body: "গলজি বস্তু প্রোটিন প্যাকেট করে পাঠায়।" });
       const changed = await summarizeCourse({ userId: id, courseId: course.id, lang: "bn" });
-      expect(changed.ok && !changed.cached && changed.remaining).toBe(8);
+      expect(changed.ok && !changed.cached && changed.remaining).toBe(80);
       expect(ai).toHaveBeenCalledTimes(2);
       expect(await mySummaries(id)).toHaveLength(1);
     } finally {
-      await db.delete(s.usageCounters).where(and(eq(s.usageCounters.userId, id), eq(s.usageCounters.feature, "ai.summary")));
       await db.delete(s.courses).where(eq(s.courses.id, course.id));
       await db.delete(s.users).where(eq(s.users.id, id));
       vi.doUnmock("@/lib/ai");

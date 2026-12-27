@@ -6,7 +6,6 @@ import { runForUser } from "@/lib/ai/run";
 import { db } from "@/lib/db";
 import { articles, categories, sections } from "@/lib/db/schema";
 import { bestPassage, stripPersonal } from "@/lib/help/agent-core";
-import { entitlement } from "@/lib/plans";
 import { likePattern } from "@/lib/search/variants";
 
 import { CODE_MAX, type TutorMode } from "@/lib/ict/tutor-rules";
@@ -17,8 +16,7 @@ import { HERE_CHARS, PASSAGE_CHARS, PASSAGES, parseReply, passageScore, searchTe
 /*
  * The AI tutor (Step 18). It answers study questions from Nirdeshona's own published articles
  * (retrieved by keyword, cited by number) and general knowledge for settled academic facts.
- * Signed-in only, a daily quota per person (plan feature `ai.tutor`) and a site-wide daily cap
- * (Admin → Settings → AI budget → tutor). Closed while the person has a live exam running.
+ * Signed-in only, paid with AI credits (lib/credits). Closed while the person has a live exam running.
  * Nothing of the conversation is stored; personal details are removed before the AI call.
  */
 
@@ -53,16 +51,11 @@ export async function findPassages(question: string, locale: TutorLang): Promise
     .map(({ r }) => ({ title: r.title, path: `/${r.lang}/${r.section}/${r.category ?? "general"}/${r.slug}`, text: bestPassage(r.body, question, PASSAGE_CHARS) }));
 }
 
-export async function tutorAllowance(userId: string) {
-  const e = await entitlement(userId, "ai.tutor");
-  return { allowed: e.allowed, remaining: e.remaining, limit: e.limit };
-}
-
 export async function askTutor(input: { userId: string; question: string; history: TutorTurn[]; lang: TutorLang; photo?: ArrayBuffer; mode?: TutorMode; code?: string; output?: string; /** The lesson or post on screen. */ here?: Passage }): Promise<TutorResult> {
   let passages: Passage[] = [];
   const r = await runForUser({
     userId: input.userId,
-    feature: "ai.tutor",
+    action: "tutor",
     contract: TUTOR_CONTRACT,
     context: () => ({ lang: input.lang, question: `${input.question}\n${input.code ?? ""}`, passages }),
     photo: input.photo,

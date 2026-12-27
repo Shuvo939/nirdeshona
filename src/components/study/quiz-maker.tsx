@@ -3,6 +3,7 @@
 import { CheckCircle2, ListChecks, RotateCcw, XCircle } from "@/components/icons";
 import { useState, type FormEvent } from "react";
 
+import { CreditLine } from "@/components/credits/credit-line";
 import type { Dict } from "@/lib/i18n/dict";
 import { formatNumber } from "@/lib/i18n/config";
 import { COUNTS, TEXT_MAX, TEXT_MIN_WORDS, words, type QuizQuestion } from "@/lib/quizmaker/rules";
@@ -15,7 +16,7 @@ const field = "w-full rounded-2xl border border-border bg-background px-3 py-2.5
 const LETTERS = { bn: ["ক", "খ", "গ", "ঘ"], en: ["A", "B", "C", "D"] };
 
 /** Study text in, a practice MCQ quiz out, answered and checked in the browser (lib/quizmaker). Nothing is stored. */
-export function QuizMaker({ L, lang, remaining: initialRemaining }: { L: L; lang: "bn" | "en"; remaining: number | null }) {
+export function QuizMaker({ L, lang, credits }: { L: L; lang: "bn" | "en"; credits: { left: number; renewsAt: string | null; costs: Record<number, number> } }) {
   const [text, setText] = useState("");
   const [count, setCount] = useState<number>(5);
   const [busy, setBusy] = useState(false);
@@ -23,7 +24,8 @@ export function QuizMaker({ L, lang, remaining: initialRemaining }: { L: L; lang
   const [quiz, setQuiz] = useState<QuizQuestion[] | null>(null);
   const [picked, setPicked] = useState<(number | null)[]>([]);
   const [checked, setChecked] = useState(false);
-  const [remaining, setRemaining] = useState(initialRemaining);
+  const [remaining, setRemaining] = useState(credits.left);
+  const cost = credits.costs[count];
 
   const n = words(text);
   const num = (x: number) => formatNumber(x, lang);
@@ -41,11 +43,11 @@ export function QuizMaker({ L, lang, remaining: initialRemaining }: { L: L; lang
         setQuiz(r.questions);
         setPicked(r.questions.map(() => null));
         setChecked(false);
-        setRemaining(r.remaining);
+        if (r.remaining !== null) setRemaining(r.remaining);
         window.setTimeout(() => document.getElementById("quiz-result")?.scrollIntoView({ behavior: "smooth", block: "start" }), 50);
       } else {
         const code = ("error" in r && r.error in L.errors ? r.error : res.status === 429 ? "slow" : "unavailable") as keyof L["errors"];
-        if (code === "quota") setRemaining(0);
+        if (code === "quota") setRemaining((v) => Math.min(v, cost - 1));
         setError(L.errors[code]);
       }
     } catch {
@@ -90,10 +92,10 @@ export function QuizMaker({ L, lang, remaining: initialRemaining }: { L: L; lang
           </p>
         )}
         <div className="flex flex-wrap items-center gap-3">
-          <button type="submit" disabled={busy || remaining === 0} className="inline-flex h-11 items-center gap-2 rounded-full bg-foreground px-6 text-sm font-semibold text-background disabled:opacity-50">
+          <button type="submit" disabled={busy || remaining < cost} className="inline-flex h-11 items-center gap-2 rounded-full bg-foreground px-6 text-sm font-semibold text-background disabled:opacity-50">
             <ListChecks className="size-4" /> {busy ? L.working : L.make}
           </button>
-          <span className="text-xs text-muted-foreground">{remaining === null ? L.unlimited : L.left.replace("{n}", num(remaining))}</span>
+          <CreditLine cost={cost} left={remaining} renewsAt={credits.renewsAt} lang={lang} />
         </div>
         <p className="text-xs text-muted-foreground">{L.note}</p>
       </form>

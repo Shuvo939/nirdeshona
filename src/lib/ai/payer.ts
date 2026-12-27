@@ -1,8 +1,8 @@
 /*
  * Who pays for one AI call of a learner's tool. Pure, so every case is tested in one place:
  *   exam running          → closed, whatever else they have
- *   plan quota or credit  → the platform's AI, counted
- *   quota used up         → the person's own AI, if it is connected and they allowed it (not counted)
+ *   credits left          → the platform's AI, charged
+ *   credits used up       → the person's own AI, if it is connected and they allowed it (not charged)
  *   otherwise             → "quota"
  * A failing platform call never moves to the person's AI by itself, and theirs never to ours.
  */

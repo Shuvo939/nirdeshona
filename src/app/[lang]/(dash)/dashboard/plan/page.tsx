@@ -1,21 +1,20 @@
 import type { Metadata } from "next";
-import { ArrowRight, Check, Gem, Sparkles, X } from "@/components/icons";
+import { ArrowRight, Check, Coins, Gem, Sparkles, X } from "@/components/icons";
 import Link from "@/components/ui/link";
 import { notFound } from "next/navigation";
 
 import { PageHero } from "@/components/ui/page-hero";
 import { requireUser } from "@/lib/auth/session";
 import { formatDate, formatNumber, isLocale } from "@/lib/i18n/config";
+import { creditBalance } from "@/lib/credits";
+import { creditText } from "@/lib/i18n/credits";
 import { getDict } from "@/lib/i18n/dict";
 import { entitlements, FEATURES } from "@/lib/plans";
 import { cn, href } from "@/lib/utils";
 
 export const metadata: Metadata = { robots: { index: false } };
 
-/**
- * My plan: the plan and its validity, what it includes (on/off features such as ad-free), and how
- * much of each counted feature is left — today's and this month's in their own groups.
- */
+/** My plan: the plan, until when, what it includes (on/off features such as ad-free), and a way to the Usage tab. */
 export default async function MyPlanPage({ params }: PageProps<"/[lang]/dashboard/plan">) {
   const { lang } = await params;
   if (!isLocale(lang)) notFound();
@@ -24,13 +23,13 @@ export default async function MyPlanPage({ params }: PageProps<"/[lang]/dashboar
   const L = t.plan;
   const bn = lang === "bn";
   const n = (v: number) => formatNumber(v, lang);
-  const { plan, sub, rows } = await entitlements(user.id);
+  const C = creditText(lang);
+  const [{ plan, sub, rows }, credits] = await Promise.all([entitlements(user.id), creditBalance(user.id)]);
   const name = plan ? (bn ? plan.nameBn : plan.nameEn) : L.free;
   const tag = sub ? (sub.source === "trial" ? L.trial : sub.source === "scholarship" ? L.scholarship : sub.source === "admin" ? L.granted : null) : null;
   const live = rows.filter((r) => FEATURES[r.feature].live || r.credits > 0);
   // "total" features are switches (ad-free): on when the plan gives any amount, or no limit at all.
   const flags = live.filter((r) => FEATURES[r.feature].period === "total");
-  const groups = (["day", "month"] as const).map((period) => ({ period, rows: live.filter((r) => FEATURES[r.feature].period === period) })).filter((g) => g.rows.length);
 
   return (
     <>
@@ -74,38 +73,20 @@ export default async function MyPlanPage({ params }: PageProps<"/[lang]/dashboar
           )}
         </section>
 
-        {groups.map((g) => (
-          <section key={g.period} className="rounded-3xl bg-card p-5 shadow-soft sm:p-6" data-usage={g.period}>
-            <div className="flex flex-wrap items-baseline justify-between gap-2">
-              <h2 className="text-lg font-bold">{g.period === "day" ? L.dayUse : L.monthUse}</h2>
-              <p className="text-xs text-muted-foreground">{g.period === "day" ? L.resets : L.resetsMonth}</p>
-            </div>
-            <ul className="mt-4 grid grid-cols-2 gap-2.5 sm:gap-3 lg:grid-cols-3">
-              {g.rows.map((r) => {
-                const f = FEATURES[r.feature];
-                const pct = r.limit ? Math.min(100, Math.round((r.used / r.limit) * 100)) : 0;
-                const out = r.remaining === 0;
-                return (
-                  <li key={r.feature} className="min-w-0 rounded-2xl bg-muted/60 p-3.5 sm:p-4">
-                    <p className="line-clamp-2 text-sm font-semibold leading-snug">{bn ? f.bn : f.en}</p>
-                    <p className={cn("mt-1.5 text-lg font-bold leading-tight tabular-nums", out && "text-danger")}>
-                      {r.remaining === null ? L.unlimited : out ? (g.period === "day" ? L.usedUp : L.usedUpMonth) : L.leftShort.replace("{n}", n(r.remaining))}
-                    </p>
-                    {r.limit !== null && r.limit > 0 && (
-                      <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-background" role="progressbar" aria-valuenow={r.used} aria-valuemin={0} aria-valuemax={r.limit}>
-                        <div className={cn("h-full rounded-full", out ? "bg-danger" : pct > 80 ? "bg-warning" : "bg-foreground")} style={{ width: `${pct}%` }} />
-                      </div>
-                    )}
-                    <p className="mt-1.5 text-xs text-muted-foreground tabular-nums">
-                      {r.limit !== null && L.of.replace("{used}", n(r.used)).replace("{limit}", n(r.limit))}
-                      {r.credits > 0 && `${r.limit !== null ? " · " : ""}${L.credits.replace("{n}", n(r.credits))}`}
-                    </p>
-                  </li>
-                );
-              })}
-            </ul>
-          </section>
-        ))}
+        {/* One account of what is used: the Usage tab. */}
+        <Link href={`${href(lang, "/account")}?tab=usage`} className="flex items-center gap-4 rounded-3xl bg-card p-5 shadow-soft transition hover:bg-muted/40 sm:p-6" data-plan-credits>
+          <span className="grid size-11 shrink-0 place-items-center rounded-2xl bg-muted">
+            <Coins className="size-5" />
+          </span>
+          <span className="min-w-0 flex-1">
+            <span className="block font-semibold">{C.title}</span>
+            <span className="text-sm text-muted-foreground">
+              {C.leftLong.replace("{n}", n(credits.total))}
+              {credits.renewsAt && `, ${C.renews.replace("{d}", formatDate(credits.renewsAt, lang))}`}
+            </span>
+          </span>
+          <ArrowRight className="size-5 shrink-0 text-muted-foreground" />
+        </Link>
 
         <p className="flex items-start gap-2.5 rounded-2xl bg-muted px-4 py-3 text-sm leading-relaxed">
           <Sparkles className="mt-0.5 size-4 shrink-0" />

@@ -9,7 +9,7 @@ import { PageHero } from "@/components/ui/page-hero";
 import { getSessionUser } from "@/lib/auth/session";
 import { isLocale } from "@/lib/i18n/config";
 import { getDict } from "@/lib/i18n/dict";
-import { usageFor } from "@/lib/plans";
+import { creditsFor } from "@/lib/credits";
 import { href } from "@/lib/utils";
 
 export async function generateMetadata({ params }: PageProps<"/[lang]/study/pdf">): Promise<Metadata> {
@@ -25,6 +25,7 @@ export default async function PdfPage({ params }: PageProps<"/[lang]/study/pdf">
   const t = getDict(lang);
   const L = t.study.pdf;
   const user = await getSessionUser();
+  const credits = user && (await creditsFor(user.id));
 
   return (
     <>
@@ -39,8 +40,8 @@ export default async function PdfPage({ params }: PageProps<"/[lang]/study/pdf">
         }
       />
       <div className="mx-auto max-w-3xl px-4 pb-10">
-        {user ? (
-          <PdfAssistant L={L} lang={lang} userId={user.id} usage={await usageFor(user.id, "ai.pdf")} U={t.study.usage} C={t.study.chats} />
+        {user && credits ? (
+          <PdfAssistant L={L} lang={lang} userId={user.id} credits={{ ...credits, cost: credits.prices.pdf }} C={t.study.chats} />
         ) : (
           <section className="flex flex-col items-start justify-between gap-4 rounded-3xl bg-card p-6 shadow-soft sm:flex-row sm:items-center sm:p-8">
             <div>
