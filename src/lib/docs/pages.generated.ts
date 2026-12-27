@@ -82,11 +82,6 @@ export const DOC_PAGES: DocMeta[] = [
    },
    {
     "depth": 2,
-    "id": "দিশা-আপনার-ai-শিক্ষক",
-    "text": "দিশা, আপনার AI শিক্ষক"
-   },
-   {
-    "depth": 2,
     "id": "pdf-সহকারী",
     "text": "PDF সহকারী"
    },
@@ -551,12 +546,17 @@ export const DOC_PAGES: DocMeta[] = [
   "description": "নির্দেশনার সাম্প্রতিক ফিচার আর পরিবর্তন, নতুনগুলো আগে।",
   "order": 1,
   "updated": "2026-12-27",
-  "minutes": 7,
+  "minutes": 8,
   "headings": [
    {
     "depth": 2,
     "id": "ডিসেম্বর-২০২৬",
     "text": "ডিসেম্বর ২০২৬"
+   },
+   {
+    "depth": 3,
+    "id": "দিশার-সাজেশন-এখন-আপনার-জন্য",
+    "text": "দিশার সাজেশন এখন আপনার জন্য"
    },
    {
     "depth": 3,
@@ -1403,11 +1403,6 @@ export const DOC_PAGES: DocMeta[] = [
    },
    {
     "depth": 2,
-    "id": "disha-your-ai-teacher",
-    "text": "Disha, your AI teacher"
-   },
-   {
-    "depth": 2,
     "id": "pdf-assistant",
     "text": "PDF assistant"
    },
@@ -1912,12 +1907,17 @@ export const DOC_PAGES: DocMeta[] = [
   "description": "Recent Nirdeshona features and changes, newest first.",
   "order": 1,
   "updated": "2026-12-27",
-  "minutes": 9,
+  "minutes": 10,
   "headings": [
    {
     "depth": 2,
     "id": "december-2026",
     "text": "December 2026"
+   },
+   {
+    "depth": 3,
+    "id": "dishas-suggestions-are-yours-now",
+    "text": "Disha's suggestions are yours now"
    },
    {
     "depth": 3,

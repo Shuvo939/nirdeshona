@@ -66,6 +66,13 @@ function isOverviewAsk(text: string, matched: RegExpExecArray): boolean {
   return rest.split(" ").every((w) => !w || w.length <= 2 || /^[\u09BE-\u09D7্ের]+/.test(w) || ABOUT.has(w));
 }
 
+/** Only the short form itself is asked about: nothing else of substance is left in the question. */
+function shortFormAsk(text: string, e: Entry): boolean {
+  let rest = text;
+  for (const re of e.groups) rest = rest.replace(new RegExp(re.source, "giu"), " ");
+  return rest.trim().split(/\s+/).every((w) => w.length <= 2 || /^[\u09BE-\u09D7্ের]+/.test(w) || ABOUT.has(w) || /^(পূর্ণ|রূপ|বোঝায়|বুঝায়|full|form|stands?|for|mean|does)$/.test(w));
+}
+
 export type KnowledgeHit = { id: string; text: string };
 
 /** The best entry for this question, or null. Most groups wins; then the longest match. */
@@ -89,6 +96,8 @@ export function knowledgeAnswer(message: string, lang: Lang): KnowledgeHit | nul
       }
       len += m[0].length;
     }
+    // "বিসিএস প্রিলির সিলেবাস কী" is not asking what BCS stands for.
+    if (ok && e.id.startsWith("abbr_") && !shortFormAsk(text, e)) ok = false;
     if (!ok) continue;
     const score = e.groups.length * 1000 + len;
     if (!best || score > best.score) best = { e, score };

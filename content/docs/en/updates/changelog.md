@@ -7,6 +7,9 @@ updated: 2026-12-27
 
 ## December 2026
 
+### Disha's suggestions are yours now
+Disha no longer opens with the same questions for everyone: they follow the page you are on, your last exam, revision due, the course in progress and your class, and change a little every day. Ask "Where did I go wrong in my last exam?", "Where am I weak?" or "What should I study today?" and the answer comes from your own data. Questions about the site are answered more accurately, and Bangla typed in English letters is understood. [More](/docs/learners/results-revision)
+
 ### Loading placeholders
 The grey placeholders shown while a page loads now have the shape of the page that is coming, on phones and laptops: home, community, blog, courses, exams, tools, the dashboard and every other page.
 

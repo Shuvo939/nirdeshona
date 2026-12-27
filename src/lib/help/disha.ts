@@ -8,6 +8,7 @@ import { askTutor, type TutorSource } from "@/lib/tutor";
 
 import { agentReply, type AgentReply, type AgentTurn, type Viewer } from "./agent";
 import { detectLang, isFollowUp, meaningfulTerms, type Lang } from "./agent-core";
+import { followUps, freshOnly } from "./ask";
 import { rememberAnswer } from "./learned";
 import { aboutHere, reusable } from "./disha-rules";
 import { placeOf, type Place } from "./place";
@@ -25,7 +26,6 @@ export type DishaError = "quota" | "exam" | "busy" | "photo" | "unavailable" | "
 export type DishaReply = Omit<AgentReply, "source"> & { source: AgentReply["source"]; sources?: TutorSource[]; remaining?: number | null; error?: DishaError };
 export type DishaInput = { message: string; history: AgentTurn[]; uiLocale: Lang; viewer: Viewer; path?: string; lesson?: string; mode?: TutorMode; code?: string; codeLang?: string; output?: string; photo?: ArrayBuffer };
 
-const MORE: Record<Lang, string[]> = { bn: ["আরও সহজ করে বলো", "একটা উদাহরণ দাও", "আমাকে যাচাই করো"], en: ["Explain it more simply", "Give an example", "Quiz me"] };
 const LOGIN: Record<Lang, string> = { bn: "এটা বুঝিয়ে দিতে পারব। তার আগে একবার লগইন করে নিন, একদম ফ্রি।", en: "I can explain this. Please log in first; it's free." };
 
 export async function dishaReply(input: DishaInput): Promise<DishaReply> {
@@ -34,8 +34,8 @@ export async function dishaReply(input: DishaInput): Promise<DishaReply> {
   const place: Place = input.lesson ? { kind: "ict", lesson: input.lesson } : await placeOf(input.path, viewer?.id ?? null).catch(() => ({ kind: "page" }) as const);
   const here = place.kind !== "page" && aboutHere(message);
   const teach = () => teacher(input, place, here || direct);
-  if (direct || here) return (await teach()) ?? unavailable(input);
-  return agentReply({ message, history, uiLocale: input.uiLocale, viewer, inCourse: place.kind === "ict", teach });
+  const reply = direct || here ? ((await teach()) ?? unavailable(input)) : await agentReply({ message, history, uiLocale: input.uiLocale, viewer, inCourse: place.kind === "ict", path: input.path, teach });
+  return { ...reply, suggestions: freshOnly(reply.suggestions, [message, ...history.filter((h) => h.role === "user").map((h) => h.text)]) };
 }
 
 const langOf = (input: DishaInput): Lang => {
@@ -72,5 +72,5 @@ async function teacher(input: DishaInput, place: Place, must: boolean): Promise<
   // A question that stands on its own is kept: next time it is answered without AI.
   const alone = !history.length || !isFollowUp(message);
   if (!must && alone && reusable(message) && meaningfulTerms(message).length >= 2) await rememberAnswer({ lang, question: message, answers: [r.answer], kind: "study" }).catch(() => {});
-  return { lang, text: r.answer, sources: "sources" in r ? (r.sources as TutorSource[]) : undefined, remaining: r.remaining, suggestions: MORE[lang], source: "ai" };
+  return { lang, text: r.answer, sources: "sources" in r ? (r.sources as TutorSource[]) : undefined, remaining: r.remaining, suggestions: followUps(message, r.answer, lang, input.mode), source: "ai" };
 }

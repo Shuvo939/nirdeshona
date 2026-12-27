@@ -47,4 +47,9 @@ describe("course maths", () => {
     walk(CHAPTERS);
     expect(left).toEqual([]);
   });
+
+  it("leaves English apostrophes alone", () => {
+    for (const t of ["Hi! I'm Disha.", "I'll check, I've time, I'd say", "A's value"]) expect(mathMd(t)).toBe(t);
+    expect(mathMd("A'B + AB'")).toContain("\\overline");
+  });
 });
