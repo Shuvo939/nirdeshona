@@ -2,7 +2,7 @@
 
 import { usePathname } from "next/navigation";
 
-import { ArticleSkeleton, ColumnSkeleton, DashboardSkeleton, DashPageSkeleton, ExamsSkeleton, FormSkeleton, QuestionSkeleton, LessonSkeleton, SectionSkeleton, StudySkeleton, StudyToolSkeleton, ToolSkeleton, ToolsSkeleton } from "./skeleton";
+import { ArticleSkeleton, ColumnSkeleton, DashboardSkeleton, DashPageSkeleton, ExamsSkeleton, QuestionSkeleton, LessonSkeleton, SectionSkeleton, StudySkeleton, StudyToolSkeleton, ToolSkeleton, ToolsSkeleton } from "./skeleton";
 
 const usePath = () => (usePathname() ?? "").replace(/^\/(bn|en)(?=\/|$)/, "").replace(/\/$/, "");
 
@@ -25,7 +25,7 @@ export function DashRouteSkeleton() {
 
 export function ExamsRouteSkeleton() {
   const path = usePath();
-  if (path === "/exams/practice") return <FormSkeleton />;
+  if (path === "/exams/practice") return <StudyToolSkeleton />;
   if (path === "/exams/join") return <ColumnSkeleton width="max-w-2xl" rows={2} />;
   return <ExamsSkeleton />;
 }

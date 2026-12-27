@@ -31,7 +31,7 @@ export async function syncCards(userId: string): Promise<void> {
       from attempt_answers aa join exam_attempts a on a.id = aa.attempt_id
       where a.user_id = ${userId} and a.submitted_at is not null and aa.score is not null and aa.score < aa.max_score
       union all
-      select question_id, 'saved' from question_bookmarks where user_id = ${userId}
+      select question_id, 'saved' from question_bookmarks where user_id = ${userId} and trashed_at is null
     ) x
     join questions q on q.id = x.question_id
     where q.status = 'active' and q.parent_id is null and q.type in (${types}) and q.id not in ${liveIds}

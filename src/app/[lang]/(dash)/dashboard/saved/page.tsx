@@ -15,9 +15,10 @@ import { PageHero } from "@/components/ui/page-hero";
 import { requireUser } from "@/lib/auth/session";
 import { getSections, savedArticles } from "@/lib/content/queries";
 import { myWishlist } from "@/lib/courses";
-import { savedQuestions } from "@/lib/exam/stats";
+import { folders as myFolders, savedQuestions } from "@/lib/exam/saved";
 import { formatNumber, isLocale, pick } from "@/lib/i18n/config";
 import { getDict } from "@/lib/i18n/dict";
+import { practiceText } from "@/lib/i18n/practice";
 import { publicUrl } from "@/lib/storage/url";
 import { cn, href } from "@/lib/utils";
 
@@ -39,14 +40,16 @@ export default async function SavedPage({ params, searchParams }: PageProps<"/[l
   const t = getDict(lang);
   const P = t.dashboard.pages;
   const bn = lang === "bn";
+  const Q = practiceText(lang).saved;
   const asked = typeof sp.tab === "string" && (TABS as readonly string[]).includes(sp.tab) ? (sp.tab as Tab) : null;
 
   // Both lists are read: the tab chips show their sizes, and an empty first tab opens the other one.
-  const [articles, questions, courses, posts] = await Promise.all([
+  const [articles, questions, courses, posts, folders] = await Promise.all([
     savedArticles(user.id, 300).catch(() => []),
     savedQuestions(user.id).catch(() => []),
     myWishlist(user.id).catch(() => []),
     savedThreads(user.id, lang).catch(() => []),
+    myFolders(user.id).catch(() => []),
   ]);
   const tab: Tab = asked ?? (articles.length === 0 && posts.length > 0 ? "posts" : articles.length === 0 && questions.length > 0 ? "questions" : "articles");
   const sections = tab === "articles" ? await getSections().catch(() => []) : [];
@@ -134,28 +137,33 @@ export default async function SavedPage({ params, searchParams }: PageProps<"/[l
           ))}
         {tab === "questions" &&
           (questions.length === 0 ? (
-            <EmptyArt title={t.exams.savedQuestions} text={P.questionsEmpty} />
+            <EmptyArt title={Q.emptyTitle} text={Q.emptyText} action={<Link href={href(lang, "/exams/practice")} className="inline-flex h-11 items-center rounded-full bg-foreground px-6 text-sm font-semibold text-background">{Q.emptyGo}</Link>} />
           ) : (
             <SavedQuestions
               locale={lang}
               t={t.exams}
               q={t.quiz}
+              folders={folders}
               items={questions.map((x) => ({
                 id: x.id,
                 type: x.type,
                 language: x.language,
                 stem: x.stem,
+                parent: x.parent,
                 explanation: x.explanation,
                 savedAt: x.created_at,
                 options: x.options,
                 answer: x.numeric != null ? String(x.numeric) : x.accepted?.[0] || x.model || null,
                 note: x.note,
+                folderId: x.folder_id,
                 difficulty: x.difficulty,
                 subjectId: x.subject_id,
                 subject: bn ? x.subject_bn : (x.subject_en ?? x.subject_bn),
-                level: bn ? x.level_bn : (x.level_en ?? x.level_bn),
+                chapterId: x.chapter_id,
                 chapter: bn ? x.chapter_bn : (x.chapter_en ?? x.chapter_bn),
-                wrong: !!x.wrong,
+                wrong: x.wrong,
+                again: x.again,
+                mastered: x.mastered,
               }))}
             />
           ))}

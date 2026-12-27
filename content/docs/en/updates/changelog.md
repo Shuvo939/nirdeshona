@@ -7,6 +7,9 @@ updated: 2026-12-28
 
 ## December 2026
 
+### Your own practice and saved questions, made anew
+[Practise your way](/exams/practice) now starts with one tap: weak chapters, past mistakes, board questions or a quick 10 minutes. You can keep a choice under a name, and written questions show their credits before you start. [Saved questions](/dashboard/saved?tab=questions) are now sorted by subject and chapter, with your own collections, flashcards and PDFs. [More](/docs/learners/exams)
+
 ### The study routine and the coach, made anew
 The [study routine](/study/planner) is now made for you from your exam date, free time and weak chapters. You can see it by day, week or month, work finished on the site ticks itself, and there is a study timer. The [Performance coach](/study/coach) shows the one thing to do today and what kind of mistakes you make in each chapter, and puts its 7-day plan in your routine with one tap. [More](/docs/learners/results-revision)
 

@@ -1,15 +1,17 @@
 "use client";
 
-import { ArrowRight, BadgeCheck, Check, CheckCircle2, Clock, LogOut, RotateCcw, Shuffle, SkipForward, Sparkles, X, XCircle } from "@/components/icons";
+import { ArrowRight, BadgeCheck, Check, CheckCircle2, Clock, LogOut, Repeat, RotateCcw, Shuffle, SkipForward, Sparkles, X, XCircle } from "@/components/icons";
 import { useCallback, useEffect, useRef, useState } from "react";
 
+import Link from "@/components/ui/link";
 import { InlineText } from "@/components/content/math";
 import { QuestionMd as Md } from "@/components/content/question-md";
 import type { AnswerResponse } from "@/lib/db/schema";
 import { formatDuration, humanDuration } from "@/lib/exam/format";
 import { formatNumber, type Locale } from "@/lib/i18n/config";
 import type { Dict } from "@/lib/i18n/dict";
-import { cn } from "@/lib/utils";
+import { practiceText } from "@/lib/i18n/practice";
+import { cn, href } from "@/lib/utils";
 import { optionLetter } from "@/lib/exam/labels";
 
 export type PracticeQ = { id: string; type: string; stem: string; marks: number; language?: string; options: { id: string; text: string }[]; pastPaper?: string | null };
@@ -22,7 +24,7 @@ const isEmpty = (r: AnswerResponse | null) => !r || ("optionIds" in r ? r.option
 
 /**
  * Practice mode: one question at a time, each answer checked by the server right away, a summary at
- * the end. Lives only in this page's memory — nothing is saved, and leaving discards it.
+ * the end. The score lives only in this page's memory; what was missed can be put in revision.
  */
 export function PracticeRunner({
   questions: initial,
@@ -31,6 +33,7 @@ export function PracticeRunner({
   q: quiz,
   onExit,
   onNewSet,
+  onMissed,
   checkUrl = "/api/exams/practice/check",
   labels,
 }: {
@@ -40,6 +43,8 @@ export function PracticeRunner({
   q: Dict["quiz"];
   onExit: () => void;
   onNewSet: () => void;
+  /** Puts the missed questions in revision and says how many (null: it failed). Left out where that happens by itself. */
+  onMissed?: (ids: string[]) => Promise<number | null>;
   /** Where each answer is checked (revision uses its own route, which also moves the card). */
   checkUrl?: string;
   /** Overrides for a few labels (revision: "saved", "back", "more due"). */
@@ -57,6 +62,8 @@ export function PracticeRunner({
   const [startedAt, setStartedAt] = useState(() => Date.now());
   const [elapsed, setElapsed] = useState(0);
   const [done, setDone] = useState(false);
+  const [kept, setKept] = useState<"" | "busy" | "done" | "failed">("");
+  const M = practiceText(locale).missed;
   const top = useRef<HTMLDivElement>(null);
 
   const cur = questions[i];
@@ -111,6 +118,7 @@ export function PracticeRunner({
     setResults({});
     setResponse(null);
     setDone(false);
+    setKept("");
     setStartedAt(Date.now());
     setElapsed(0);
     scrollTop();
@@ -158,6 +166,35 @@ export function PracticeRunner({
             {L.doneScore.replace("{c}", n(right)).replace("{n}", n(questions.length))} · {L.doneTime.replace("{t}", humanDuration(elapsed, locale))}
           </p>
           <p className="mt-3 text-xs text-muted-foreground">{L.notSaved}</p>
+          {onMissed && missed.length > 0 && (
+            <div className="mt-4" data-missed-revision>
+              {kept === "done" ? (
+                <p className="flex flex-wrap items-center justify-center gap-x-2 text-sm font-semibold" role="status">
+                  <Check className="size-4 text-success" /> {M.done.replace("{n}", n(missed.length))}
+                  <Link href={href(locale, "/dashboard/review")} className="underline underline-offset-4">
+                    {M.open}
+                  </Link>
+                </p>
+              ) : (
+                <button
+                  type="button"
+                  disabled={kept === "busy"}
+                  onClick={async () => {
+                    setKept("busy");
+                    setKept((await onMissed(missed.map((x) => x.id))) === null ? "failed" : "done");
+                  }}
+                  className="inline-flex h-11 items-center gap-2 rounded-full bg-muted px-5 text-sm font-semibold hover:bg-border/70 disabled:opacity-60"
+                >
+                  <Repeat className="size-4" /> {M.button} ({n(missed.length)})
+                </button>
+              )}
+              {kept === "failed" && (
+                <p role="alert" className="mt-2 text-sm text-danger">
+                  {M.failed}
+                </p>
+              )}
+            </div>
+          )}
           <div className="mt-6 flex flex-wrap justify-center gap-2">
             {missed.length > 0 && missed.length < questions.length && (
               <button type="button" onClick={() => restart(missed)} className="inline-flex h-11 items-center gap-2 rounded-full bg-primary px-5 text-sm font-semibold text-primary-foreground">

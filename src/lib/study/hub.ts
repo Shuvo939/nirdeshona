@@ -32,7 +32,7 @@ export async function hubNumbers(userId: string): Promise<HubNumbers> {
       where r.user_id = ${userId} and r.tool = 'writing' and r.trashed_at is null and r.score is not null order by r.created_at desc limit 1),
     'quizLast', (select json_build_object('score', r.score, 'max', r.max) from tool_runs r
       where r.user_id = ${userId} and r.tool = 'quiz' and r.trashed_at is null and r.score is not null order by r.updated_at desc limit 1),
-    'saved', (select count(*) from question_bookmarks b where b.user_id = ${userId}),
+    'saved', (select count(*) from question_bookmarks b where b.user_id = ${userId} and b.trashed_at is null),
     'result', (select round(a.total_score / a.max_score * 100) from exam_attempts a
       where a.user_id = ${userId} and a.status = 'graded' and a.hidden_at is null and a.max_score > 0 and ${released(sql`a.exam_id`)} order by a.submitted_at desc nulls last limit 1),
     'today', (select json_build_object('all', count(*), 'left', count(*) filter (where not done)) from (

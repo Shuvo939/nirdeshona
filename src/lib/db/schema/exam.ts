@@ -726,9 +726,44 @@ export const questionBookmarks = pgTable(
       .references(() => questions.id, { onDelete: "cascade" }),
     // The student's own revision note on this question.
     note: text(),
+    /** Their own collection it is in, if any. */
+    folderId: uuid().references(() => questionFolders.id, { onDelete: "set null" }),
+    /** Taken off the list: 30 days in the Trash. */
+    trashedAt: timestamp({ withTimezone: true }),
     createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
   },
   (t) => [primaryKey({ columns: [t.userId, t.questionId] })],
+);
+
+/** A member's own collections of saved questions. Deleting one leaves its questions saved. */
+export const questionFolders = pgTable(
+  "question_folders",
+  {
+    id: uuid().primaryKey().defaultRandom(),
+    userId: text()
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    name: text().notNull(),
+    createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index().on(t.userId)],
+);
+
+/** Choices of "own practice" kept under a name; the one without a name is what they last did. */
+export const practiceSets = pgTable(
+  "practice_sets",
+  {
+    id: uuid().primaryKey().defaultRandom(),
+    userId: text()
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    name: text(),
+    setup: jsonb().$type<Record<string, unknown>>().notNull(),
+    trashedAt: timestamp({ withTimezone: true }),
+    createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
+    usedAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index().on(t.userId), uniqueIndex("practice_sets_last_idx").on(t.userId).where(sql`${t.name} is null`)],
 );
 
 /* ---------------------------------------------------------------- grading */

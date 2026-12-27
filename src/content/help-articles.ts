@@ -180,7 +180,7 @@ Your phone number is never shown to anyone.`,
 
 **চলাকালীন:** উপরে সময় চলে। প্রতিটি উত্তর নিজে থেকেই সংরক্ষণ হয় — নেট চলে গেলে বা পেজ বন্ধ হলেও আবার খুললে যেখানে ছিলেন সেখান থেকে চালাতে পারবেন। সময় শেষ হলে পরীক্ষা নিজে থেকেই জমা হয়ে যায়।
 
-**নিজের কুইজ:** পরীক্ষা পেজে "নিজের কুইজ বানান" থেকে বিষয় আর প্রশ্নসংখ্যা বেছে নিন।
+**নিজের মতো প্র্যাকটিস:** [প্র্যাকটিস পেজে](/exams/practice) এক চাপে শুরু করুন, নয়তো বিষয়, অধ্যায় আর সময় নিজে ঠিক করুন।
 
 লগইন ছাড়া দেওয়া পরীক্ষার ফল ৭ দিন পর মুছে যায় — রাখতে চাইলে লগইন করে সেভ করুন।`,
   },
@@ -198,7 +198,7 @@ Your phone number is never shown to anyone.`,
 
 **While it runs:** the timer is at the top. Every answer is saved as you go — if the internet drops or the page closes, open it again and carry on. When time runs out the exam is submitted for you.
 
-**Your own quiz:** "Build your own quiz" on the Exams page lets you pick subjects and the number of questions.
+**Practise your way:** on the [practice page](/exams/practice), start with one tap or set the subject, chapters and time yourself.
 
 Results of exams taken without logging in are deleted after 7 days — log in and save to keep them.`,
   },

@@ -9,7 +9,8 @@ import { gradeByRules } from "@/lib/grading/rules";
 
 import { verifiedPastPapers } from "./bank";
 import { boardLabel } from "./boards";
-import { CUSTOM_TYPES, liveIds, pickQuestions, type CustomQuizInput } from "./custom";
+import { liveIds, pickQuestions } from "./custom";
+import { CUSTOM_TYPES, type PracticeRequest } from "./custom-input";
 
 /*
  * Practice mode: the same question picker as "build your own quiz", but nothing is stored — no
@@ -46,7 +47,7 @@ export function pastPaperLabel(p: { authority: string | null; exam: string | nul
   return p ? [p.exam, boardLabel(p.authority, locale), p.year ? formatNumber(p.year, locale) : null].filter(Boolean).join(" · ") || null : null;
 }
 
-export async function drawPractice(userId: string, input: Omit<CustomQuizInput, "secondsPerQuestion" | "totalMinutes">): Promise<PracticeQuestion[]> {
+export async function drawPractice(userId: string, input: PracticeRequest): Promise<PracticeQuestion[]> {
   const picked = await pickQuestions(userId, input);
   if (!picked.length) return [];
   const ids = picked.map((p) => p.id);

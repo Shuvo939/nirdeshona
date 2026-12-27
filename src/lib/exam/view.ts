@@ -172,7 +172,7 @@ async function finishedView(row: Row, userId: string) {
     finished && ids.length
       ? db.select({ questionId: rubrics.questionId, modelAnswer: rubrics.modelAnswer, version: rubrics.version }).from(rubrics).where(inArray(rubrics.questionId, ids)).orderBy(desc(rubrics.version))
       : none,
-    finished && ids.length && !isGuest(userId) ? db.select({ q: questionBookmarks.questionId }).from(questionBookmarks).where(and(eq(questionBookmarks.userId, userId), inArray(questionBookmarks.questionId, ids))) : none,
+    finished && ids.length && !isGuest(userId) ? db.select({ q: questionBookmarks.questionId }).from(questionBookmarks).where(and(eq(questionBookmarks.userId, userId), isNull(questionBookmarks.trashedAt), inArray(questionBookmarks.questionId, ids))) : none,
   ]);
   const parentIds = [...new Set(qs.map((q) => q.parentId).filter((x): x is string => !!x))];
   const papers = finished ? await verifiedPastPapers([...new Set([...ids, ...parentIds])]) : new Map();

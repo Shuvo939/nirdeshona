@@ -357,6 +357,11 @@ when the page opens. Focus time is in `study_focus`. Reminders (`lib/study/remin
 10-minute cron asks Postgres only when one is due. The coach (`lib/coach`) works out levels, kinds of mistakes, today's one job and readiness in code; AI makes only the 7-day plan
 (contract `coach.v2`), whose steps are saved as `study_tasks` without a day until the member puts them in the routine. Guests see samples (`planner-sample.ts`, `coach/sample.ts`).
 
+**Own practice and saved questions.** `lib/exam/custom-input.ts` is the one shape of a practice choice (builder, APIs, kept sets); `builder.ts` counts it in the
+browser from the bank rows of `customQuizOptions()` and holds the one-tap presets. "To learn" draws questions and checks each answer, keeping nothing (`practice.ts`);
+"like an exam" makes a private exam (`createCustomQuiz`), with written questions only when asked for, their most credits shown first. `saved.ts`: bookmarks
+(`trashed_at` = in the Trash: every read must leave those out), `question_folders`, `practice_sets` (the one without a name is the last practice), revision.
+
 **PDF assistant** (`components/study/pdf`): the file, its page texts and its conversation live in IndexedDB (`lib/browser/pdf-shelf.ts`), per account, erased at
 sign-out. `viewer.tsx` draws pages with pdf.js as they come into view; `lib/pdfchat/find.ts` finds words and the lines behind an answer, allowing for
 the conjuncts PDF text loses. Questions: `/api/study/pdf`; one-tap jobs and selected passages: `/api/study/pdf/job` (`lib/pdfchat/jobs.ts`,

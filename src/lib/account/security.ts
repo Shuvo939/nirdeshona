@@ -28,7 +28,9 @@ import {
   media,
   messages,
   profiles,
+  practiceSets,
   questionBookmarks,
+  questionFolders,
   studyPlans,
   studyFocus,
   studySessions,
@@ -138,7 +140,7 @@ export async function exportAccount(userId: string) {
     db.select({ title: forumThreads.title, body: forumThreads.body, status: forumThreads.status, createdAt: forumThreads.createdAt }).from(forumThreads).where(eq(forumThreads.authorId, userId)),
     // Only their own side of a conversation: the other person's words are the other person's data.
     db.select({ conversation: messages.conversationId, body: messages.body, createdAt: messages.createdAt }).from(messages).where(eq(messages.senderId, userId)).orderBy(asc(messages.createdAt)),
-    db.select({ questionId: questionBookmarks.questionId, note: questionBookmarks.note, createdAt: questionBookmarks.createdAt }).from(questionBookmarks).where(eq(questionBookmarks.userId, userId)),
+    db.select({ questionId: questionBookmarks.questionId, note: questionBookmarks.note, collection: questionBookmarks.folderId, createdAt: questionBookmarks.createdAt }).from(questionBookmarks).where(eq(questionBookmarks.userId, userId)),
     db.select({ lesson: ictProgress.lesson, done: ictProgress.done, bestScore: ictProgress.bestScore, total: ictProgress.total, tries: ictProgress.tries }).from(ictProgress).where(eq(ictProgress.userId, userId)),
     db.select({ title: ictProjects.title, kind: ictProjects.kind, files: ictProjects.files, updatedAt: ictProjects.updatedAt }).from(ictProjects).where(eq(ictProjects.userId, userId)),
     db.select({ challenge: ictChallengePasses.challenge, code: ictChallengePasses.code, passedAt: ictChallengePasses.passedAt }).from(ictChallengePasses).where(eq(ictChallengePasses.userId, userId)),
@@ -153,6 +155,8 @@ export async function exportAccount(userId: string) {
   ]);
   const tools = await db.select({ tool: toolRuns.tool, title: toolRuns.title, input: toolRuns.input, result: toolRuns.result, score: toolRuns.score, max: toolRuns.max, createdAt: toolRuns.createdAt }).from(toolRuns).where(eq(toolRuns.userId, userId));
   const tasks = await db.select({ day: studyTasks.day, startMin: studyTasks.startMin, minutes: studyTasks.minutes, title: studyTasks.title, note: studyTasks.note, doneAt: studyTasks.doneAt }).from(studyTasks).where(eq(studyTasks.userId, userId));
+  const sets = await db.select({ name: practiceSets.name, setup: practiceSets.setup, createdAt: practiceSets.createdAt }).from(practiceSets).where(eq(practiceSets.userId, userId));
+  const collections = await db.select({ id: questionFolders.id, name: questionFolders.name }).from(questionFolders).where(eq(questionFolders.userId, userId));
   const studied = await db.select({ day: studyFocus.day, seconds: studyFocus.seconds, label: studyFocus.label }).from(studyFocus).where(eq(studyFocus.userId, userId));
   const cards = await db.select({ front: ownCards.front, back: ownCards.back, createdAt: ownCards.createdAt }).from(ownCards).where(eq(ownCards.userId, userId));
   const reports = await db.select({ question: dishaReports.question, answer: dishaReports.answer, before: dishaReports.before, comment: dishaReports.comment, expected: dishaReports.expected, status: dishaReports.status, createdAt: dishaReports.createdAt }).from(dishaReports).where(eq(dishaReports.userId, userId));
@@ -174,6 +178,7 @@ export async function exportAccount(userId: string) {
     messagesSent: sent,
     savedQuestions,
     ict: { lessons: ictLessons, projects: ictCode, challenges: ictPassed, settings: ictSettings[0] ?? null },
+    practice: { sets, collections },
     study: { plan: plan[0] ?? null, routine, tasks, studied, tools, cards },
     plans,
     applications,

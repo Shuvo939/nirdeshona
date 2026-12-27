@@ -35,8 +35,8 @@ export const DOC_PAGES: DocMeta[] = [
    },
    {
     "depth": 2,
-    "id": "নিজের-কুইজ-বানানো",
-    "text": "নিজের কুইজ বানানো"
+    "id": "নিজের-মতো-প্র্যাকটিস",
+    "text": "নিজের মতো প্র্যাকটিস"
    },
    {
     "depth": 2,
@@ -53,7 +53,7 @@ export const DOC_PAGES: DocMeta[] = [
   "description": "ফলাফল পড়া, মেধাতালিকা, ভুল প্রশ্নের রিভিশন, দিনের প্রশ্ন আর স্ট্রিক।",
   "order": 2,
   "updated": "2026-12-28",
-  "minutes": 7,
+  "minutes": 8,
   "headings": [
    {
     "depth": 2,
@@ -619,6 +619,11 @@ export const DOC_PAGES: DocMeta[] = [
     "depth": 2,
     "id": "ডিসেম্বর-২০২৬",
     "text": "ডিসেম্বর ২০২৬"
+   },
+   {
+    "depth": 3,
+    "id": "নিজের-মতো-প্র্যাকটিস-আর-সংরক্ষিত-প্রশ্ন-নতুন-করে",
+    "text": "নিজের মতো প্র্যাকটিস আর সংরক্ষিত প্রশ্ন নতুন করে"
    },
    {
     "depth": 3,
@@ -1499,7 +1504,7 @@ export const DOC_PAGES: DocMeta[] = [
   "description": "Practice, live, random and BCS-rule exams — from starting to submitting.",
   "order": 1,
   "updated": "2026-12-19",
-  "minutes": 3,
+  "minutes": 4,
   "headings": [
    {
     "depth": 2,
@@ -1523,8 +1528,8 @@ export const DOC_PAGES: DocMeta[] = [
    },
    {
     "depth": 2,
-    "id": "build-your-own-quiz",
-    "text": "Build your own quiz"
+    "id": "practise-your-way",
+    "text": "Practise your way"
    },
    {
     "depth": 2,
@@ -2102,6 +2107,11 @@ export const DOC_PAGES: DocMeta[] = [
     "depth": 2,
     "id": "december-2026",
     "text": "December 2026"
+   },
+   {
+    "depth": 3,
+    "id": "your-own-practice-and-saved-questions-made-anew",
+    "text": "Your own practice and saved questions, made anew"
    },
    {
     "depth": 3,
