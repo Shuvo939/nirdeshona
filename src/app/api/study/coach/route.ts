@@ -15,7 +15,7 @@ export async function POST(req: Request) {
   if (!p.success) return json({ error: "invalid" }, 400);
   try {
     const r = await coachAdvice(user.id, p.data.lang);
-    return json(r, r.ok ? 200 : r.error === "quota" ? 429 : r.error === "few" ? 400 : 503);
+    return json(r, r.ok ? 200 : r.error === "quota" ? 429 : r.error === "few" ? 400 : r.error === "exam" ? 409 : 503);
   } catch (err) {
     console.error("[coach]", err instanceof Error ? err.message : err);
     return json({ ok: false, error: "unavailable" }, 503);

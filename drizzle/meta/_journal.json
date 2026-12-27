@@ -624,6 +624,13 @@
       "when": 1798346826536,
       "tag": "0088_pro_quiz_coach_limits",
       "breakpoints": true
+    },
+    {
+      "idx": 89,
+      "version": "7",
+      "when": 1798354517667,
+      "tag": "0089_freezing_nebula",
+      "breakpoints": true
     }
   ]
 }

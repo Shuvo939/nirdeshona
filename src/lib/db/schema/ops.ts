@@ -134,6 +134,8 @@ export const aiCalls = pgTable(
   {
     id: uuid().primaryKey().defaultRandom(),
     feature: text().notNull(), // grading | translation | autopilot | other
+    // Whose key paid: the platform's (counted in the daily budgets) or the person's own AI.
+    payer: text().$type<"platform" | "user">().notNull().default("platform"),
     provider: text().notNull(),
     model: text().notNull(),
     ok: boolean().notNull(),

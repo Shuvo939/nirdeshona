@@ -1,6 +1,6 @@
 import "server-only";
 
-import { and, asc, desc, eq, gt, inArray, isNull, lte, or, sql } from "drizzle-orm";
+import { and, asc, desc, eq, gt, inArray, isNull, lt, lte, or, sql } from "drizzle-orm";
 
 import { db } from "@/lib/db";
 import { creditGrants, planFeatures, plans, subscriptions, usageCounters } from "@/lib/db/schema";
@@ -101,34 +101,60 @@ export async function entitlements(userId: string) {
   return { plan, sub, rows };
 }
 
+export type Reservation = { userId: string; feature: Feature; period: string; creditId: string | null; remaining: number | null };
+
 /**
- * Count one use. Inside the plan limit it only bumps the counter; past it, one credit is spent.
- * Returns false (and counts nothing) when nothing is left. Call after the work succeeded, having
- * checked `entitlement(...).allowed` first.
+ * Take one use before the work starts: the plan limit first, then the credit that expires first.
+ * null when nothing is left. The limit is checked inside the UPDATE itself, so requests sent at the
+ * same moment can't go past it. Give it back with `releaseUse` when the work fails.
  */
-export async function recordUse(userId: string, feature: Feature): Promise<boolean> {
+export async function reserveUse(userId: string, feature: Feature): Promise<Reservation | null> {
   const e = await entitlement(userId, feature);
-  if (!e.allowed) return false;
+  if (!e.allowed) return null;
   const period = periodKey(FEATURES[feature].period);
-  if (e.limit === null || e.used < e.limit) {
-    await db
+  const base = { userId, feature, period, remaining: e.remaining === null ? null : Math.max(0, e.remaining - 1) };
+  if (e.limit === null || e.limit > 0) {
+    const counted = await db
       .insert(usageCounters)
       .values({ userId, feature, period, count: 1 })
-      .onConflictDoUpdate({ target: [usageCounters.userId, usageCounters.feature, usageCounters.period], set: { count: sql`${usageCounters.count} + 1`, updatedAt: new Date() } });
-    return true;
+      .onConflictDoUpdate({
+        target: [usageCounters.userId, usageCounters.feature, usageCounters.period],
+        set: { count: sql`${usageCounters.count} + 1`, updatedAt: new Date() },
+        setWhere: e.limit === null ? undefined : lt(usageCounters.count, e.limit),
+      })
+      .returning({ n: usageCounters.count });
+    if (counted.length) return { ...base, creditId: null };
   }
-  // Past the limit: spend the credit that expires first.
-  const spent = await db.execute(sql`
-    update credit_grants set remaining = remaining - 1
-    where id = (
-      select id from credit_grants
-      where user_id = ${userId} and feature = ${feature} and remaining > 0 and (expires_at is null or expires_at > now())
-      order by expires_at asc nulls last, created_at asc
-      limit 1 for update skip locked
-    )
-    returning id`);
-  return spent.length > 0;
+  // Someone else may take the last of a grant while we wait for its row: look again while credits are open.
+  while ((await openCredits(userId, feature)) > 0) {
+    const [spent] = await db.execute<{ id: string }>(sql`
+      update credit_grants set remaining = remaining - 1
+      where remaining > 0 and id = (
+        select id from credit_grants
+        where user_id = ${userId} and feature = ${feature} and remaining > 0 and (expires_at is null or expires_at > now())
+        order by expires_at asc nulls last, created_at asc
+        limit 1 for update
+      )
+      returning id`);
+    if (spent) return { ...base, creditId: spent.id };
+  }
+  return null;
 }
+
+/** Give a reserved use back (the work failed, nothing was delivered). */
+export async function releaseUse(r: Reservation): Promise<void> {
+  if (r.creditId) {
+    await db.update(creditGrants).set({ remaining: sql`${creditGrants.remaining} + 1` }).where(eq(creditGrants.id, r.creditId));
+    return;
+  }
+  await db
+    .update(usageCounters)
+    .set({ count: sql`greatest(${usageCounters.count} - 1, 0)`, updatedAt: new Date() })
+    .where(and(eq(usageCounters.userId, r.userId), eq(usageCounters.feature, r.feature), eq(usageCounters.period, r.period)));
+}
+
+/** Count one use after the work is done. False (and nothing counted) when nothing is left. */
+export const recordUse = async (userId: string, feature: Feature): Promise<boolean> => !!(await reserveUse(userId, feature));
 
 /** Plans for the admin list and the public "plans" view. */
 export async function listPlans(onlyActive = false) {

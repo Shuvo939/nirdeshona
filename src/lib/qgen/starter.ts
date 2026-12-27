@@ -89,7 +89,7 @@ async function callsLeftToday(): Promise<number> {
   const [{ n }] = await db
     .select({ n: count() })
     .from(aiCalls)
-    .where(and(eq(aiCalls.feature, "qgen"), gt(aiCalls.createdAt, new Date(Date.now() - 86_400_000))));
+    .where(and(eq(aiCalls.feature, "qgen"), eq(aiCalls.payer, "platform"), gt(aiCalls.createdAt, new Date(Date.now() - 86_400_000))));
   return Math.max(0, cap - n);
 }
 

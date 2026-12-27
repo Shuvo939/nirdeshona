@@ -1,9 +1,8 @@
 import "server-only";
 
-import { AiBudgetError, completeJson, configuredProviders } from "@/lib/ai";
+import { runForUser } from "@/lib/ai/run";
 import { stripPersonal } from "@/lib/help/agent-core";
-import { entitlement, recordUse } from "@/lib/plans";
-import { inLiveExam } from "@/lib/tutor";
+import { entitlement } from "@/lib/plans";
 
 import { parseReply, systemPrompt, userPrompt, type Chunk, type PdfLang, type PdfTurn } from "./rules";
 
@@ -23,29 +22,20 @@ export async function pdfAllowance(userId: string) {
 }
 
 export async function askPdf(userId: string, input: { question: string; fileName: string; chunks: Chunk[]; history: PdfTurn[]; lang: PdfLang }): Promise<PdfResult> {
-  if (configuredProviders().length === 0) return { ok: false, error: "unavailable" };
-  if (await inLiveExam(userId)) return { ok: false, error: "exam" };
-  const allowance = await pdfAllowance(userId);
-  if (!allowance.allowed) return { ok: false, error: "quota" };
-
   const chunks = input.chunks.map((c) => ({ page: c.page, text: stripPersonal(c.text) }));
   const history = input.history.map((h) => ({ role: h.role, text: stripPersonal(h.text) }));
-  let reply: { answer: string; pages: number[] } | null = null;
-  try {
-    const r = await completeJson({
+  const r = await runForUser({
+    userId,
+    feature: "ai.pdf",
+    request: () => ({
       system: systemPrompt(input.lang, stripPersonal(input.fileName), chunks),
       user: userPrompt(stripPersonal(input.question), history),
       maxOutputTokens: 1000,
       temperature: 0.3,
       feature: "pdf",
-    });
-    reply = parseReply(r.text, chunks.map((c) => c.page));
-  } catch (err) {
-    if (err instanceof AiBudgetError) return { ok: false, error: "busy" };
-    console.warn("[pdf] ai", err instanceof Error ? err.message : err);
-    return { ok: false, error: "unavailable" };
-  }
-  if (!reply) return { ok: false, error: "unavailable" };
-  await recordUse(userId, "ai.pdf");
-  return { ok: true, ...reply, remaining: allowance.remaining === null ? null : Math.max(0, allowance.remaining - 1) };
+    }),
+    parse: (text) => parseReply(text, chunks.map((c) => c.page)),
+  });
+  if (!r.ok) return { ok: false, error: r.error === "invalid" || r.error === "photo" ? "unavailable" : r.error };
+  return { ok: true, ...r.value, remaining: r.remaining };
 }
