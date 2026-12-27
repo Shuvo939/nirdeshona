@@ -9,7 +9,7 @@ const NoteText = dynamic(() => import("@/components/content/markdown").then((m) 
 import { ArrowDown, ArrowRight, ChevronDown, ChevronUp, GripVertical, X } from "@/components/icons";
 import { createContext, useContext, useMemo, useRef, useState, type DragEvent, type ReactNode } from "react";
 
-import { MathText } from "@/components/content/math";
+import { InlineText } from "@/components/content/math";
 import type { AnswerResponse, QuestionDisplay } from "@/lib/db/schema";
 import { gapCount, gapLabel, inlineText, roman, splitGaps, usesBlanks } from "@/lib/exam/blanks";
 import { normalizeText } from "@/lib/grading/normalize";
@@ -161,7 +161,7 @@ export function GapSlot({ n }: { n: number | string }) {
 function GapText({ text }: { text: string }) {
   return (
     <>
-      {splitGaps(text).map((p, i) => (typeof p === "number" ? <GapSlot key={i} n={p} /> : <MathText key={i} text={p} />))}
+      {splitGaps(text).map((p, i) => (typeof p === "number" ? <GapSlot key={i} n={p} /> : <InlineText key={i} text={p} />))}
     </>
   );
 }
@@ -189,7 +189,7 @@ function WordTable({ words, t }: { words: string[]; t: Labels }) {
               used.has(normalizeText(w)) && "text-muted-foreground line-through decoration-1",
             )}
           >
-            <MathText text={w} />
+            <InlineText text={w} />
           </button>
         ))}
       </div>
@@ -237,7 +237,7 @@ function PieceTray({ pieces, t }: { pieces: string[]; t: Labels }) {
               )}
             >
               <GripVertical className="size-3.5 shrink-0 text-muted-foreground" aria-hidden />
-              <MathText text={p} />
+              <InlineText text={p} />
             </button>
           );
         })}
@@ -478,7 +478,7 @@ export function OrderList({
             <span className="mt-0.5 grid size-7 shrink-0 place-items-center rounded-lg bg-primary text-sm font-bold text-primary-foreground">{i + 1}</span>
             <span className="flex-1 leading-relaxed">
               <span className="mr-1.5 font-semibold text-muted-foreground">{tag(o)}</span>
-              <MathText text={o.text} />
+              <InlineText text={o.text} />
             </span>
             <span className="flex shrink-0 flex-col">
               <button type="button" disabled={disabled || i === 0} onClick={() => move(i, i - 1)} aria-label={`${t.up}: ${tag(o)}`} className="grid size-8 place-items-center rounded-lg text-muted-foreground hover:bg-muted disabled:opacity-25">
@@ -517,7 +517,7 @@ export function OrderReview({ options, picked, t }: { options: (Opt & { matchKey
         {options.map((o) => (
           <li key={o.id}>
             <span className="mr-1.5 font-semibold text-muted-foreground">{tag(o.id)}</span>
-            <MathText text={o.text} />
+            <InlineText text={o.text} />
           </li>
         ))}
       </ol>

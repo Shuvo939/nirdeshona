@@ -22,7 +22,7 @@ import type { AnswerResponse, QuestionDisplay } from "@/lib/db/schema";
 import { formatDuration } from "@/lib/exam/format";
 import { formatNumber, type Locale } from "@/lib/i18n/config";
 import type { Dict } from "@/lib/i18n/dict";
-import { MathText } from "@/components/content/math";
+import { InlineText } from "@/components/content/math";
 import { Overlay } from "@/components/ui/sheet";
 import { optionLetter, qLang, tfText } from "@/lib/exam/labels";
 import { gapCount } from "@/lib/exam/blanks";
@@ -753,7 +753,7 @@ function AnswerInput({ q, value, onChange, t, bn, disabled }: { q: Q; value: Ans
       <div className="flex flex-col gap-2">
         {q.options.map((o) => (
           <label key={o.id} className="flex flex-col gap-1.5 rounded-2xl border border-border px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
-            <span><MathText text={o.text} /></span>
+            <span><InlineText text={o.text} /></span>
             <select
               value={pairs[o.id] ?? ""}
               onChange={(e) => onChange({ pairs: { ...pairs, [o.id]: e.target.value } })}
@@ -838,7 +838,7 @@ function AnswerInput({ q, value, onChange, t, bn, disabled }: { q: Q; value: Ans
               >
                 {optionLetter(i, q.language, bn ? "bn" : "en")}
               </span>
-              <span className="flex-1"><MathText text={text} /></span>
+              <span className="flex-1"><InlineText text={text} /></span>
               {on && <CheckCircle2 className="size-5 shrink-0 text-primary" />}
             </label>
           );

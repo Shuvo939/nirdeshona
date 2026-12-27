@@ -1,3 +1,5 @@
+import { readdirSync, readFileSync } from "node:fs";
+
 import { describe, expect, it } from "vitest";
 
 import { packTotals, readPack } from "./schema";
@@ -93,5 +95,20 @@ describe("exam-style packs", () => {
     if ("errors" in res) throw new Error(res.errors.join());
     expect(res.pack.board).toEqual([{ name: "dhaka", year: 2019 }]);
     expect(res.rows.map((r) => r.board)).toEqual([null, [{ name: "sylhet", year: 2023 }], [{ name: "dhaka", year: 2023 }, { name: "sylhet", year: 2017 }]]);
+  });
+});
+
+describe("board papers", () => {
+  const DIR = "content/packs/hsc/ict";
+  const papers = readdirSync(DIR).filter((f) => /^board-(?!chapter)/.test(f)).map((f) => [f, JSON.parse(readFileSync(`${DIR}/${f}`, "utf8")) as { questions: unknown[] }] as const);
+  it("are whole: a board's ICT paper always has 25 questions", () => {
+    expect(papers.length).toBeGreaterThanOrEqual(11);
+    expect(papers.filter(([, p]) => p.questions.length !== 25).map(([f]) => f)).toEqual([]);
+  });
+  it("give the mark for any option of a flawed question", () => {
+    const res = readPack(papers.find(([f]) => f === "board-dhaka-2019.json")![1]);
+    if ("errors" in res) throw new Error(res.errors.join());
+    expect(res.rows[10]).toMatchObject({ type: "mcq_single" });
+    expect(res.rows[10]!.options!.every((o) => o.isCorrect)).toBe(true);
   });
 });

@@ -4,7 +4,7 @@ import { CheckCircle2, Sparkles, XCircle } from "@/components/icons";
 import { useState } from "react";
 import ReactMarkdown from "react-markdown";
 
-import { MathText } from "@/components/content/math";
+import { InlineText } from "@/components/content/math";
 import { MATH_PARTS, MD_MATH } from "@/components/content/md-math";
 import { optionLetter } from "@/lib/exam/labels";
 import type { Locale } from "@/lib/i18n/config";
@@ -65,7 +65,7 @@ export function QodCard({ q, locale, labels: L, notOpen, className }: { q: Q; lo
                 )}
               >
                 <span className="grid size-6 shrink-0 place-items-center rounded-full bg-background text-xs font-bold">{optionLetter(k, q.language, locale)}</span>
-                <span className="min-w-0 flex-1"><MathText text={o.text} /></span>
+                <span className="min-w-0 flex-1"><InlineText text={o.text} /></span>
               </button>
             </li>
           );
