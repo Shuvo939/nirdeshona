@@ -8,6 +8,7 @@ import Link from "@/components/ui/link";
 import { formatNumber, type Locale } from "@/lib/i18n/config";
 import { COURSE_PANELS } from "@/lib/i18n/course-panels";
 import type { Dict } from "@/lib/i18n/dict";
+import { PhotoText, addText } from "@/components/photo/photo-text";
 import { cn } from "@/lib/utils";
 
 import { ColorPicker, COLORS, DOT, NoteCard, NOTES_CHANGED, serialize, type NoteItem } from "./notes";
@@ -185,6 +186,7 @@ function NewNote({ course, lesson, locale, labels }: { course: string; lesson: P
       />
       <div className="flex items-center justify-between gap-2 border-t border-border py-2 pl-3 pr-2">
         <ColorPicker value={color} onChange={setColor} labels={labels} />
+        <PhotoText compact hand lang={locale} onText={(x) => setText(addText(text, x, 10_000))} className="ml-auto" />
         <button type="button" onClick={save} disabled={!text.trim() || busy} className="inline-flex h-10 items-center gap-1.5 rounded-full bg-foreground px-4 text-sm font-semibold text-background disabled:opacity-40">
           <Plus className="size-4" /> {busy ? T.saving : T.saveNote}
         </button>

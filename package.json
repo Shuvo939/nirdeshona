@@ -66,6 +66,7 @@
     "remark-math": "^6.0.0",
     "server-only": "^0.0.1",
     "tailwind-merge": "^3.7.2",
+    "tesseract.js": "7.0.0",
     "web-vitals": "^6.2.3",
     "zod": "^4.6.7"
   },
@@ -73,6 +74,8 @@
     "@opennextjs/cloudflare": "^1.20.19",
     "@playwright/test": "^1.66.0",
     "@tailwindcss/turbopack": "4.3.3",
+    "@tesseract.js-data/ben": "1.0.0",
+    "@tesseract.js-data/eng": "1.0.0",
     "@types/node": "^22.20.7",
     "@types/qrcode": "^1.5.6",
     "@types/react": "^19",

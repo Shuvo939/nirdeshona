@@ -66,6 +66,8 @@ export type Prefs = {
   chatHeads: boolean;
   /** Learn from what the member does (lib/feed/learn.ts); off: only their class and what they say outright. */
   learn: boolean;
+  /** Keep the study tools' results (lib/study/runs.ts). */
+  toolHistory: boolean;
 };
 
 /** The default home order for each kind of member (students: their space and exams first…). */
@@ -87,6 +89,7 @@ export const DEFAULT_PREFS: Prefs = {
   sathi: "help",
   chatHeads: true,
   learn: true,
+  toolHistory: true,
 };
 
 /** Keeps known values in order, once each, at most `max`. */
@@ -119,6 +122,7 @@ export function normalizePrefs(raw: unknown): Prefs {
     sathi: pickOne(r.sathi, SATHI_MODES, "help"),
     chatHeads: typeof r.chatHeads === "boolean" ? r.chatHeads : true,
     learn: r.learn !== false,
+    toolHistory: r.toolHistory !== false,
   };
 }
 

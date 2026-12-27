@@ -1,0 +1,354 @@
+"use client";
+
+import { useEffect, useRef, useState } from "react";
+
+import { CreditLine } from "@/components/credits/credit-line";
+import { Camera, Check, Images, LoaderCircle, Maximize, PenLine, Plus, RotateCw, Sparkles, Trash2, TriangleAlert } from "@/components/icons";
+import Link from "@/components/ui/link";
+import { Overlay } from "@/components/ui/sheet";
+import { pageJpeg, preparePage, readOnDevice } from "@/lib/browser/ocr";
+import { formatNumber, type Locale } from "@/lib/i18n/config";
+import { photoText } from "@/lib/i18n/photo";
+import { SURE } from "@/lib/photo/rules";
+import { cn } from "@/lib/utils";
+
+import { CropBox, WHOLE, type Box } from "./crop-box";
+
+const PAGES = 6;
+/** Sharpness below which a page is likely too blurry to read (lib/browser/clean-photo). */
+const SOFT = 12;
+
+type Page = { id: number; canvas: HTMLCanvasElement; url: string; box: Box; soft: boolean };
+type Credits = { signedIn: boolean; left?: number; renewsAt?: string | null; cost?: number };
+type Step = { name: "pages" } | { name: "reading"; ai: boolean; p: number; loading: boolean } | { name: "check"; weak: boolean; byAi: boolean };
+
+let ids = 0;
+
+async function toCanvas(file: File): Promise<HTMLCanvasElement | null> {
+  try {
+    const img = await createImageBitmap(file, { imageOrientation: "from-image" });
+    const k = Math.min(1, 2600 / Math.max(img.width, img.height));
+    const c = document.createElement("canvas");
+    c.width = Math.max(1, Math.round(img.width * k));
+    c.height = Math.max(1, Math.round(img.height * k));
+    const g = c.getContext("2d")!;
+    g.fillStyle = "#fff";
+    g.fillRect(0, 0, c.width, c.height);
+    g.drawImage(img, 0, 0, c.width, c.height);
+    img.close();
+    return c;
+  } catch {
+    return null;
+  }
+}
+
+const asPage = (canvas: HTMLCanvasElement): Page => ({ id: ++ids, canvas, url: canvas.toDataURL("image/jpeg", 0.8), box: WHOLE, soft: preparePage(canvas).sharp < SOFT });
+
+function turned(c: HTMLCanvasElement): HTMLCanvasElement {
+  const out = document.createElement("canvas");
+  out.width = c.height;
+  out.height = c.width;
+  const g = out.getContext("2d")!;
+  g.translate(out.width, 0);
+  g.rotate(Math.PI / 2);
+  g.drawImage(c, 0, 0);
+  return out;
+}
+
+function cut({ canvas, box }: Page): HTMLCanvasElement {
+  if (box === WHOLE) return canvas;
+  const out = document.createElement("canvas");
+  out.width = Math.max(1, Math.round(canvas.width * (box.r - box.l)));
+  out.height = Math.max(1, Math.round(canvas.height * (box.b - box.t)));
+  out.getContext("2d")!.drawImage(canvas, -Math.round(canvas.width * box.l), -Math.round(canvas.height * box.t));
+  return out;
+}
+
+export function PhotoDialog({ lang, ai, hand: startHand, onClose, onText }: { lang: Locale; ai: boolean; hand: boolean; onClose: () => void; onText: (text: string) => void }) {
+  const T = photoText(lang);
+  const n = (v: number) => formatNumber(v, lang);
+  const [pages, setPages] = useState<Page[]>([]);
+  const [at, setAt] = useState(0);
+  const [hand, setHand] = useState(startHand);
+  const [step, setStep] = useState<Step>({ name: "pages" });
+  const [text, setText] = useState("");
+  const [unclear, setUnclear] = useState<string[]>([]);
+  const [error, setError] = useState<string | null>(null);
+  const [credits, setCredits] = useState<Credits | null>(null);
+  const run = useRef(0);
+  const abort = useRef<AbortController | null>(null);
+  const camera = useRef<HTMLInputElement>(null);
+  const gallery = useRef<HTMLInputElement>(null);
+
+  // The price is asked for only once AI is a likely choice.
+  const wantAi = ai && (hand || (step.name === "check" && step.weak && !step.byAi));
+  useEffect(() => {
+    if (!wantAi || credits) return;
+    let on = true;
+    void fetch("/api/study/photo")
+      .then((r) => r.json())
+      .then((c: Credits) => on && setCredits(c))
+      .catch(() => {});
+    return () => {
+      on = false;
+    };
+  }, [wantAi, credits]);
+  useEffect(
+    () => () => {
+      run.current++;
+      abort.current?.abort();
+    },
+    [],
+  );
+
+  async function take(list: FileList | null) {
+    const files = [...(list ?? [])];
+    setError(null);
+    if (!files.length) return;
+    const room = PAGES - pages.length;
+    if (files.length > room) setError(T.max.replace("{n}", n(PAGES)));
+    const got: Page[] = [];
+    for (const f of files.slice(0, room)) {
+      const c = await toCanvas(f);
+      if (c) got.push(asPage(c));
+      else setError(T.notImage);
+    }
+    if (got.length) {
+      setAt(pages.length);
+      setPages((p) => [...p, ...got]);
+    }
+    for (const r of [camera, gallery]) if (r.current) r.current.value = "";
+  }
+
+  const stop = () => {
+    run.current++;
+    abort.current?.abort();
+    setStep({ name: "pages" });
+  };
+
+  async function read(byAi: boolean) {
+    const me = ++run.current;
+    const live = () => run.current === me;
+    setError(null);
+    const texts: string[] = [];
+    const doubt: string[] = [];
+    let sure = 100;
+    for (let i = 0; i < pages.length; i++) {
+      setStep({ name: "reading", ai: byAi, p: i + 1, loading: false });
+      const part = cut(pages[i]);
+      if (byAi) {
+        abort.current = new AbortController();
+        const r = await fetch("/api/study/photo", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ photo: pageJpeg(part), hand }), signal: abort.current.signal })
+          .then(async (res) => ({ status: res.status, body: (await res.json().catch(() => ({}))) as { ok?: boolean; text?: string; unclear?: string[]; remaining?: number | null; error?: string } }))
+          .catch(() => null);
+        if (!live()) return;
+        if (!r?.body.ok) {
+          const code = (r?.body.error ?? (r?.status === 429 ? "busy" : "unavailable")) as keyof typeof T.errors;
+          setError(T.errors[code] ?? T.errors.unavailable);
+          if (code === "quota") setCredits((c) => (c ? { ...c, left: Math.min(c.left ?? 0, (c.cost ?? 1) - 1) } : c));
+          // Pages already read (and paid for) are never thrown away.
+          if (!texts.length) return setStep({ name: "pages" });
+          break;
+        }
+        texts.push(r.body.text!);
+        doubt.push(...(r.body.unclear ?? []));
+        if (typeof r.body.remaining === "number") setCredits((c) => (c ? { ...c, left: r.body.remaining! } : c));
+      } else {
+        try {
+          const r = await readOnDevice(part, (s) => live() && setStep({ name: "reading", ai: false, p: i + 1, loading: s.step === "load" }));
+          if (!live()) return;
+          texts.push(r.text);
+          doubt.push(...r.doubtful);
+          sure = Math.min(sure, r.sure);
+        } catch (e) {
+          console.warn("[ocr]", e);
+          if (!live()) return;
+          setError(T.errors.device);
+          setStep({ name: "check", weak: true, byAi: false });
+          setText("");
+          return;
+        }
+      }
+    }
+    setText(texts.filter(Boolean).join("\n\n"));
+    setUnclear([...new Set(doubt)].slice(0, 16));
+    setStep({ name: "check", weak: !byAi && sure < SURE, byAi });
+  }
+
+  const page = pages[Math.min(at, pages.length - 1)];
+  const change = (p: Partial<Page>) => setPages((all) => all.map((x) => (x.id === page?.id ? { ...x, ...p } : x)));
+  const total = (credits?.cost ?? 0) * pages.length;
+  const short = !!credits?.signedIn && (credits.left ?? 0) < total;
+  const soft = "inline-flex h-10 items-center gap-1.5 rounded-full bg-muted px-4 text-sm font-semibold hover:bg-border/70";
+  const main = "inline-flex h-12 flex-1 items-center justify-center gap-2 rounded-full bg-foreground px-6 text-sm font-semibold text-background disabled:opacity-50";
+
+  const aiBox = (
+    <div className="flex flex-col gap-3 rounded-2xl bg-muted/60 p-4" data-photo-ai>
+      {credits && !credits.signedIn ? (
+        <p className="text-sm">
+          {T.login}{" "}
+          <Link href={`/${lang}/login`} className="font-semibold underline underline-offset-2">
+            {T.errors.login}
+          </Link>
+        </p>
+      ) : (
+        <>
+          <p className="text-xs leading-relaxed text-muted-foreground">{T.aiNote}</p>
+          {credits?.signedIn && <CreditLine cost={total} left={credits.left ?? 0} renewsAt={credits.renewsAt ?? null} lang={lang} />}
+        </>
+      )}
+    </div>
+  );
+
+  let footer = null;
+  if (step.name === "pages" && page)
+    footer = (
+      <button type="button" className={cn(main, "w-full")} disabled={hand && (!credits?.signedIn || short)} onClick={() => void read(hand)} data-photo-read>
+        {hand ? <Sparkles className="size-4" /> : <Check className="size-4" />} {hand ? T.ai : T.read}
+      </button>
+    );
+  else if (step.name === "reading")
+    footer = (
+      <button type="button" className={cn(soft, "h-12 w-full justify-center")} onClick={stop}>
+        {T.stop}
+      </button>
+    );
+  else if (step.name === "check")
+    footer = (
+      <div className="flex gap-2">
+        <button type="button" className={cn(soft, "h-12")} onClick={() => setStep({ name: "pages" })}>
+          {T.again}
+        </button>
+        <button type="button" className={main} disabled={!text.trim()} onClick={() => onText(text.trim())} data-photo-use>
+          {T.use}
+        </button>
+      </div>
+    );
+
+  return (
+    <Overlay open onClose={onClose} side="full" title={T.title} closeLabel={T.close} z={90} footer={footer} bodyClassName="p-4 sm:p-5">
+      <input ref={camera} type="file" accept="image/*" capture="environment" className="sr-only" tabIndex={-1} aria-hidden onChange={(e) => void take(e.target.files)} />
+      <input ref={gallery} type="file" accept="image/*" multiple className="sr-only" tabIndex={-1} aria-hidden onChange={(e) => void take(e.target.files)} data-photo-files />
+
+      {error && (
+        <p role="alert" className="mb-4 rounded-2xl bg-danger-soft px-4 py-3 text-sm text-danger">
+          {error}
+        </p>
+      )}
+
+      {step.name === "pages" && !page && (
+        <div className="mx-auto flex max-w-md flex-col gap-5 pt-4 text-center sm:pt-10">
+          <span className="mx-auto grid size-16 place-items-center rounded-3xl bg-muted">
+            <Camera className="size-7" />
+          </span>
+          <p className="text-[0.95rem] leading-relaxed">{T.intro}</p>
+          <div className="grid grid-cols-2 gap-3">
+            {[
+              { ref: camera, Icon: Camera, label: T.camera, dark: true },
+              { ref: gallery, Icon: Images, label: T.gallery, dark: false },
+            ].map(({ ref, Icon, label, dark }) => (
+              <button key={label} type="button" onClick={() => ref.current?.click()} className={cn("flex h-24 flex-col items-center justify-center gap-2 rounded-3xl text-sm font-semibold", dark ? "bg-foreground text-background" : "bg-muted hover:bg-border/70")}>
+                <Icon className="size-6" /> {label}
+              </button>
+            ))}
+          </div>
+          <p className="text-xs leading-relaxed text-muted-foreground">{T.tips}</p>
+          <p className="text-xs leading-relaxed text-muted-foreground">{T.freeNote}</p>
+        </div>
+      )}
+
+      {step.name === "pages" && page && (
+        <div className="flex flex-col gap-4">
+          {ai && (
+            <div role="group" aria-label={T.kind} className="grid grid-cols-2 gap-1 rounded-2xl bg-muted p-1">
+              {[false, true].map((h) => (
+                <button key={String(h)} type="button" aria-pressed={hand === h} onClick={() => setHand(h)} className={cn("h-10 rounded-xl text-sm font-semibold", hand === h ? "bg-card shadow-soft" : "text-muted-foreground")}>
+                  {h ? T.hand : T.printed}
+                </button>
+              ))}
+            </div>
+          )}
+          {page.soft && (
+            <p className="flex items-start gap-2 rounded-2xl bg-warning-soft px-4 py-3 text-sm" role="status">
+              <TriangleAlert className="mt-0.5 size-4 shrink-0" /> {T.blurry}
+            </p>
+          )}
+          <CropBox url={page.url} ratio={page.canvas.width / page.canvas.height} box={page.box} onChange={(box) => change({ box })} label={T.corner} n={n} />
+          <div className="flex flex-wrap justify-center gap-2">
+            <button type="button" className={soft} onClick={() => change({ ...asPage(turned(page.canvas)), id: page.id })}>
+              <RotateCw className="size-4" /> {T.rotate}
+            </button>
+            {page.box !== WHOLE && (
+              <button type="button" className={soft} onClick={() => change({ box: WHOLE })}>
+                <Maximize className="size-4" /> {T.whole}
+              </button>
+            )}
+            <button type="button" className={soft} onClick={() => (setPages((p) => p.filter((x) => x.id !== page.id)), setAt(0))}>
+              <Trash2 className="size-4" /> {T.remove}
+            </button>
+          </div>
+          <div className="flex gap-2 overflow-x-auto pb-1">
+            {pages.map((p, i) => (
+              <button key={p.id} type="button" onClick={() => setAt(i)} aria-label={T.page.replace("{n}", n(i + 1))} aria-pressed={p.id === page.id} className={cn("relative size-16 shrink-0 overflow-hidden rounded-xl border-2", p.id === page.id ? "border-foreground" : "border-transparent")}>
+                {/* eslint-disable-next-line @next/next/no-img-element -- a photo in the browser's memory */}
+                <img src={p.url} alt="" className="size-full object-cover" />
+                <span className="absolute bottom-0.5 right-0.5 rounded-md bg-black/70 px-1.5 text-[0.7rem] font-semibold text-white">{n(i + 1)}</span>
+              </button>
+            ))}
+            {pages.length < PAGES && (
+              <button type="button" onClick={() => gallery.current?.click()} className="grid h-16 shrink-0 place-items-center rounded-xl bg-muted px-4 text-xs font-semibold hover:bg-border/70">
+                <span className="flex items-center gap-1.5">
+                  <Plus className="size-4" /> {T.add}
+                </span>
+              </button>
+            )}
+          </div>
+          {hand ? aiBox : <p className="text-xs leading-relaxed text-muted-foreground">{T.cropHint}</p>}
+        </div>
+      )}
+
+      {step.name === "reading" && (
+        <div className="grid min-h-64 place-items-center text-center" role="status">
+          <div className="flex flex-col items-center gap-4">
+            <LoaderCircle className="size-8 animate-spin text-muted-foreground" />
+            <p className="max-w-xs text-sm font-semibold">{step.loading ? T.loading : (step.ai ? T.readingAi : T.reading).replace("{p}", n(step.p)).replace("{t}", n(pages.length))}</p>
+          </div>
+        </div>
+      )}
+
+      {step.name === "check" && (
+        <div className="flex h-full flex-col gap-4">
+          {text ? (
+            <div>
+              <h3 className="flex items-center gap-2 font-semibold">
+                <PenLine className="size-4" /> {T.check}
+              </h3>
+              <p className="mt-0.5 text-sm text-muted-foreground">{T.checkHint}</p>
+            </div>
+          ) : (
+            !error && <p className="text-sm">{T.none}</p>
+          )}
+          {unclear.length > 0 && (
+            <p className="rounded-2xl bg-warning-soft px-4 py-3 text-sm leading-relaxed">
+              {T.unclear} <span className="font-semibold">{unclear.join(", ")}</span>
+            </p>
+          )}
+          {ai && step.weak && (
+            <div className="flex flex-col gap-3">
+              <p className="text-sm">{T.weak}</p>
+              {aiBox}
+              {credits?.signedIn && !short && (
+                <button type="button" className={cn(soft, "self-start")} onClick={() => void read(true)}>
+                  <Sparkles className="size-4" /> {T.ai}
+                </button>
+              )}
+            </div>
+          )}
+          {(text || !error) && (
+            <textarea value={text} onChange={(e) => setText(e.target.value)} aria-label={T.check} className="min-h-72 w-full flex-1 resize-y rounded-2xl border border-border bg-background px-4 py-3 text-[0.95rem] leading-relaxed outline-none focus:border-foreground" data-photo-result />
+          )}
+        </div>
+      )}
+    </Overlay>
+  );
+}

@@ -7,6 +7,8 @@ import { SUMMARY_CONTRACT } from "@/lib/notes/contract";
 import { summaryPrompt, textHash } from "@/lib/notes/summary-rules";
 import { PDF_CONTRACT, pagesNamed } from "@/lib/pdfchat/contract";
 import { systemPrompt as pdfPrompt } from "@/lib/pdfchat/rules";
+import { SCAN_CONTRACT } from "@/lib/photo/contract";
+import { scanPrompt } from "@/lib/photo/rules";
 import { QUIZ_CONTRACT } from "@/lib/quizmaker/contract";
 import { parseQuiz, systemPrompt as quizPrompt } from "@/lib/quizmaker/rules";
 import { ICT_TUTOR_CONTRACT, TUTOR_CONTRACT } from "@/lib/tutor/contract";
@@ -20,7 +22,8 @@ const codes = (p: Problem[]) => p.map((x) => x.code);
 const BN = "উদ্ভিদ সূর্যের আলো ব্যবহার করে নিজের খাদ্য নিজেই তৈরি করে, একে সালোকসংশ্লেষণ বলে";
 const EN = "Plants use sunlight to make their own food, and this process is called photosynthesis";
 
-const ALL = [PDF_CONTRACT, TUTOR_CONTRACT, ICT_TUTOR_CONTRACT, SUMMARY_CONTRACT, QUIZ_CONTRACT, COACH_CONTRACT, WRITING_CONTRACT];
+const WRITTEN = { question: "প্রবাসী আয়ের ভূমিকা কী?", level: null, parts: [{ label: "", answer: "প্রবাসী আয় বৈদেশিক মুদ্রার রিজার্ভ বাড়ায়।", marks: 5 }] };
+const ALL = [PDF_CONTRACT, TUTOR_CONTRACT, ICT_TUTOR_CONTRACT, SUMMARY_CONTRACT, QUIZ_CONTRACT, COACH_CONTRACT, WRITING_CONTRACT, SCAN_CONTRACT];
 
 describe("contracts", () => {
   it("a changed prompt needs a new version: update the hash and the number in `id` together", () => {
@@ -29,19 +32,21 @@ describe("contracts", () => {
       [TUTOR_CONTRACT.id]: tutorPrompt("bn", [], true) + tutorPrompt("en", [], false, { mode: "hint", here: true }),
       [ICT_TUTOR_CONTRACT.id]: ictPrompt("explain", null, true) + ictPrompt("code", { title: "t", text: "x" }),
       [SUMMARY_CONTRACT.id]: summaryPrompt("bn", "c") + summaryPrompt("en", "c"),
-      [QUIZ_CONTRACT.id]: quizPrompt("bn", 5) + quizPrompt("en", 10),
+      [QUIZ_CONTRACT.id]: quizPrompt("bn", 5) + quizPrompt("en", 10, "mixed", "hard"),
       [COACH_CONTRACT.id]: coachPrompt("bn") + coachPrompt("en"),
-      [WRITING_CONTRACT.id]: writingPrompt("bn", 10, "hsc") + writingPrompt("en", 5, null),
+      [WRITING_CONTRACT.id]: writingPrompt("bn", 10, "hsc") + writingPrompt("en", 5, null) + writingPrompt("bn", 10, "ssc", { parts: 4, criteria: true, key: true }),
+      [SCAN_CONTRACT.id]: scanPrompt(false) + scanPrompt(true),
     };
     expect(Object.fromEntries(Object.entries(prompts).map(([id, p]) => [id, textHash(p, "en")]))).toMatchInlineSnapshot(`
       {
         "coach.v1": "3e9ec2abc3d7230d",
         "ict-tutor.v1": "49bb4c7d96f00a25",
         "pdf.v1": "e49952b8d3e25e0c",
-        "quizmaker.v1": "00e9f9fbe1e69263",
+        "quizmaker.v2": "47a75976d362d0f6",
+        "scan.v1": "a338464af037b62c",
         "summary.v1": "58e0f4975bd1b74d",
         "tutor.v1": "2222d46a1f4df765",
-        "writing.v1": "849913db60278585",
+        "writing.v2": "325aa9f1dfb22723",
       }
     `);
   });
@@ -58,7 +63,7 @@ describe("contracts", () => {
   });
 
   it("an unusable reply always has a reason, and the retry carries it", () => {
-    const p = problemsOf(WRITING_CONTRACT, null, { lang: "bn", marks: 5 }, "garbage");
+    const p = problemsOf(WRITING_CONTRACT, null, { lang: "bn", input: WRITTEN }, "garbage");
     expect(codes(p)).toEqual(["unreadable"]);
     expect(repairNote("garbage", p)).toContain(p[0].say);
   });
@@ -168,7 +173,7 @@ describe("notes summary", () => {
 });
 
 describe("quiz", () => {
-  const q = (stem: string, options = ["পাতায়", "মূলে", "ফুলে", "ফলে"]) => ({ type: "mcq_single", stem, options, correct: 0, explanation: "লেখায় বলা আছে।", difficulty: "easy" });
+  const q = (stem: string, options = ["পাতায়", "মূলে", "ফুলে", "ফলে"]) => ({ kind: "mcq", stem, options, correct: 0, accept: [], explanation: "লেখায় বলা আছে।", line: "" });
   const ctx = { lang: "bn" as const, count: 5 };
   const run = (questions: unknown[]) => {
     const text = JSON.stringify({ questions });
@@ -206,12 +211,15 @@ describe("coach", () => {
 
 describe("written answers", () => {
   const run = (o: object) => {
-    const text = JSON.stringify({ score: 3, verdict: BN, strengths: [], improve: ["উদাহরণ দাও"], points: [], ...o });
-    return codes(WRITING_CONTRACT.check(parseFeedback(text, 5), { lang: "bn", marks: 5 }, text));
+    const criteria = [{ part: 0, name: "রিজার্ভ", max: 2, got: 2, quote: "রিজার্ভ বাড়ায়", advice: "" }, { part: 0, name: "উদাহরণ", max: 3, got: 1, quote: "", advice: "উদাহরণ দাও" }];
+    const text = JSON.stringify({ verdict: BN, strengths: [], improve: ["উদাহরণ দাও"], mistakes: [], sample: BN, criteria, ...o });
+    return codes(WRITING_CONTRACT.check(parseFeedback(text, WRITTEN), { lang: "bn", input: WRITTEN }, text));
   };
   it("a mark on another scale is not quietly cut to full marks", () => {
     expect(run({})).toEqual([]);
-    expect(run({ score: 8 })).toEqual(["score"]);
+    expect(run({ criteria: [{ part: 0, name: "সব", max: 5, got: 8, quote: "রিজার্ভ", advice: "" }] })).toContain("score");
+    expect(run({ criteria: [{ part: 0, name: "সব", max: 10, got: 8, quote: "রিজার্ভ", advice: "" }] })).toEqual(["criteria"]);
+    expect(run({ sample: "" })).toEqual(["sample"]);
     expect(run({ improve: [] })).toEqual(["improve"]);
   });
 });

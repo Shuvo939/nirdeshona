@@ -22,3 +22,8 @@ export const loadPdfJs = async () => {
   pdfjs.GlobalWorkerOptions.workerSrc = new URL("pdfjs-dist/build/pdf.worker.min.mjs", import.meta.url).toString();
   return pdfjs;
 };
+/** Tesseract, reading print from photos; its worker, core and language files are in /vendor/ocr (lib/browser/ocr.ts). */
+export const loadOcr = async () => {
+  const m = await import("tesseract.js");
+  return ("default" in m && m.default ? m.default : m) as typeof import("tesseract.js");
+};

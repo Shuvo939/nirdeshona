@@ -24,6 +24,7 @@ import {
 import { blankQuestion, emptyKey, emptyRubric, type Key, type Option, type Part, type QuestionInitial, type Rubric, type Source } from "@/lib/exam/question-defaults";
 import type { QuestionDisplay } from "@/lib/db/schema";
 import { splitMarks } from "@/lib/grading/criteria";
+import { PhotoText, addText } from "@/components/photo/photo-text";
 import { cn } from "@/lib/utils";
 
 type Level = { id: string; nameEn: string; subjects: { id: string; nameEn: string; chapters: { id: string; nameBn: string }[] }[] };
@@ -526,6 +527,7 @@ function RubricEditor({ r, marks, lang, onChange, error, compact }: { r: Rubric;
       <Label text="Model answer" hint="The AI judges meaning, not wording — students can answer in their own words.">
         <textarea rows={compact ? 3 : 5} value={r.modelAnswer} onChange={(e) => onChange({ ...r, modelAnswer: e.target.value })} className={input} />
       </Label>
+      <PhotoText lang={lang === "en" ? "en" : "bn"} onText={(x) => onChange({ ...r, modelAnswer: addText(r.modelAnswer, x, 20_000) })} className="self-start" />
       <Label text="Key points (one per line)">
         <textarea rows={3} value={r.keyPoints} onChange={(e) => onChange({ ...r, keyPoints: e.target.value })} className={input} />
       </Label>

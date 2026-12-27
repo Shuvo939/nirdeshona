@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { ArrowRight, Bookmark, CalendarCheck, Flame, Layers, Repeat, Shuffle, Sparkles, Target, Trophy } from "@/components/icons";
 import { notFound } from "next/navigation";
 
+import { OwnCards } from "@/components/study/own-cards";
 import { EmptyArt } from "@/components/illustrations/art";
 import Link from "@/components/ui/link";
 import { PageHero } from "@/components/ui/page-hero";
@@ -11,6 +12,7 @@ import { formatDate, formatNumber, isLocale } from "@/lib/i18n/config";
 import { getDict } from "@/lib/i18n/dict";
 import { reviewOverview, reviewStats, syncCards } from "@/lib/study";
 import { addDays, dhakaNow } from "@/lib/study/planner-rules";
+import { ownCardStats } from "@/lib/study/own-cards";
 import { DAILY_GOAL, MAX_BOX } from "@/lib/study/srs";
 import { cn, href } from "@/lib/utils";
 
@@ -34,16 +36,18 @@ export default async function ReviewPage({ params }: PageProps<"/[lang]/dashboar
   const bn = lang === "bn";
   const n = (v: number) => formatNumber(v, lang);
   await syncCards(user.id).catch(() => {});
-  const [stats, ov] = await Promise.all([reviewStats(user.id).catch(() => null), reviewOverview(user.id).catch(() => null)]);
+  const [cards, stats, ov] = await Promise.all([ownCardStats(user.id).catch(() => ({ due: 0, total: 0, mastered: 0 })), reviewStats(user.id).catch(() => null), reviewOverview(user.id).catch(() => null)]);
   const session = (q: string) => href(lang, `/dashboard/review/session${q}`);
 
   const hero = <PageHero title={s.title} text={D.text} crumbs={[{ label: t.nav.dashboard, href: href(lang, "/dashboard") }, { label: s.title }]} compact />;
 
+  const own = <OwnCards lang={lang} due={cards.due} total={cards.total} />;
   if (!stats || stats.total === 0) {
     return (
       <>
         {hero}
         <div className="mx-auto flex max-w-3xl flex-col gap-5 px-4 pb-8">
+          {cards.total > 0 && own}
           <EmptyArt title={s.dueNone} text={s.empty} />
           <section className="rounded-3xl bg-card p-5 shadow-soft sm:p-6">
             <h2 className="font-semibold">{D.howTitle}</h2>
@@ -59,6 +63,7 @@ export default async function ReviewPage({ params }: PageProps<"/[lang]/dashboar
               {s.emptyCta} <ArrowRight className="size-4" />
             </Link>
           </section>
+          {cards.total === 0 && own}
         </div>
       </>
     );
@@ -173,6 +178,8 @@ export default async function ReviewPage({ params }: PageProps<"/[lang]/dashboar
             </Link>
           )}
         </section>
+
+        {own}
 
         <div className="grid gap-5 lg:grid-cols-2">
           {/* Next seven days. */}

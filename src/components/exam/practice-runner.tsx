@@ -2,15 +2,13 @@
 
 import { ArrowRight, BadgeCheck, Check, CheckCircle2, Clock, LogOut, RotateCcw, Shuffle, SkipForward, Sparkles, X, XCircle } from "@/components/icons";
 import { useCallback, useEffect, useRef, useState } from "react";
-import ReactMarkdown from "react-markdown";
 
 import { InlineText } from "@/components/content/math";
-import { MATH_PARTS, MD_MATH } from "@/components/content/md-math";
+import { QuestionMd as Md } from "@/components/content/question-md";
 import type { AnswerResponse } from "@/lib/db/schema";
 import { formatDuration, humanDuration } from "@/lib/exam/format";
 import { formatNumber, type Locale } from "@/lib/i18n/config";
 import type { Dict } from "@/lib/i18n/dict";
-import { publicUrl } from "@/lib/storage/url";
 import { cn } from "@/lib/utils";
 import { optionLetter } from "@/lib/exam/labels";
 
@@ -19,23 +17,6 @@ type Check = { correct: boolean; score: number; marks: number; correctOptionIds:
 type Result = { response: AnswerResponse | null; check: Check | null; skipped: boolean };
 
 const OPTION_TYPES = new Set(["mcq_single", "mcq_multi", "true_false"]);
-
-function Md({ children, className }: { children: string; className?: string }) {
-  return (
-    <div className={cn("prose-nd", className)}>
-      <ReactMarkdown
-        remarkPlugins={MD_MATH}
-        components={{
-          ...MATH_PARTS,
-          // eslint-disable-next-line @next/next/no-img-element
-          img: ({ src, alt }) => <img src={typeof src === "string" ? (publicUrl(src) ?? "") : ""} alt={alt ?? ""} className="rounded-2xl" />,
-        }}
-      >
-        {children}
-      </ReactMarkdown>
-    </div>
-  );
-}
 
 const isEmpty = (r: AnswerResponse | null) => !r || ("optionIds" in r ? r.optionIds.length === 0 : "text" in r ? !r.text.trim() : "value" in r ? !r.value.trim() : true);
 

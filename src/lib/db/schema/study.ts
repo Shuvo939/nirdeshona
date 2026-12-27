@@ -1,4 +1,4 @@
-import { boolean, date, index, integer, jsonb, pgTable, primaryKey, smallint, text, timestamp, uuid } from "drizzle-orm/pg-core";
+import { boolean, date, index, integer, jsonb, pgTable, primaryKey, real, smallint, text, timestamp, uniqueIndex, uuid } from "drizzle-orm/pg-core";
 
 import { users } from "./auth";
 import { questions } from "./exam";
@@ -107,3 +107,61 @@ export const coachReports = pgTable("coach_reports", {
   plan: jsonb().$type<{ summary: string; steps: string[]; tips: { topic: string; tip: string }[] }>().notNull(),
   createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
 });
+
+/**
+ * A result of a study tool, kept for its owner's history (lib/study/runs.ts): a checked answer, a
+ * quiz made from notes, a summary of a PDF. `input` is what they typed, `result` what came back.
+ * `score` is null until there is one (a quiz not finished yet). `parentId`: the attempt before it.
+ */
+export const toolRuns = pgTable(
+  "tool_runs",
+  {
+    id: uuid().primaryKey().defaultRandom(),
+    userId: text()
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    tool: text().notNull(), // writing | quiz | pdf (lib/study/run-rules.ts)
+    title: text().notNull(),
+    input: jsonb().$type<Record<string, unknown>>().notNull(),
+    result: jsonb().$type<Record<string, unknown>>().notNull(),
+    score: real(),
+    max: real(),
+    parentId: uuid(),
+    /** The address of its public page while its owner shares it. */
+    shareKey: text().unique(),
+    /** "Was this useful?": null = not answered. */
+    helpful: boolean(),
+    trashedAt: timestamp({ withTimezone: true }),
+    createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index().on(t.userId, t.tool, t.createdAt), index().on(t.trashedAt)],
+);
+
+/**
+ * A member's own revision cards (lib/study/own-cards.ts): a question from a quiz they made, a
+ * definition from their PDF, anything they put there themselves. Same boxes and dates as review_cards
+ * (lib/study/srs.ts), but the text is theirs, so nobody else ever sees one.
+ */
+export const ownCards = pgTable(
+  "own_cards",
+  {
+    id: uuid().primaryKey().defaultRandom(),
+    userId: text()
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    front: text().notNull(),
+    back: text().notNull(),
+    /** Where it came from: quiz | pdf | disha | self. */
+    source: text().notNull().default("self"),
+    /** sha-256 of the front: the same card is never added twice. */
+    frontHash: text().notNull(),
+    box: smallint().notNull().default(1),
+    dueAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
+    reps: integer().notNull().default(0),
+    lapses: integer().notNull().default(0),
+    trashedAt: timestamp({ withTimezone: true }),
+    createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [uniqueIndex().on(t.userId, t.frontHash), index().on(t.userId, t.dueAt), index().on(t.trashedAt)],
+);

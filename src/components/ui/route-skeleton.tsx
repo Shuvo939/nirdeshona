@@ -2,7 +2,7 @@
 
 import { usePathname } from "next/navigation";
 
-import { ArticleSkeleton, ColumnSkeleton, DashboardSkeleton, DashPageSkeleton, ExamsSkeleton, FormSkeleton, QuestionSkeleton, LessonSkeleton, SectionSkeleton, ToolSkeleton, ToolsSkeleton } from "./skeleton";
+import { ArticleSkeleton, ColumnSkeleton, DashboardSkeleton, DashPageSkeleton, ExamsSkeleton, FormSkeleton, QuestionSkeleton, LessonSkeleton, SectionSkeleton, StudySkeleton, StudyToolSkeleton, ToolSkeleton, ToolsSkeleton } from "./skeleton";
 
 const usePath = () => (usePathname() ?? "").replace(/^\/(bn|en)(?=\/|$)/, "").replace(/\/$/, "");
 
@@ -41,4 +41,9 @@ export function SectionRouteSkeleton() {
 
 export function LessonRouteSkeleton() {
   return usePath().includes("/quiz/") ? <QuestionSkeleton /> : <LessonSkeleton />;
+}
+
+/** /study is the hub; most of the tools below it share one frame. */
+export function StudyRouteSkeleton() {
+  return /^\/study\/(?!tutor)/.test(usePath()) ? <StudyToolSkeleton /> : <StudySkeleton />;
 }

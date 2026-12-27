@@ -9,6 +9,7 @@ import { LangPills } from "@/components/layout/lang-switch";
 import { useTheme, type ThemeChoice, type ThemeLabels } from "@/components/theme/theme";
 import Link from "@/components/ui/link";
 import type { Dict } from "@/lib/i18n/dict";
+import { toolText } from "@/lib/i18n/tools";
 import { SHORTCUT_KEYS, SHORTCUT_MAX, TAB_KEYS, TEXT_SIZES, type HomeBlock, type Prefs, type TabKey } from "@/lib/prefs/defs";
 import { cn } from "@/lib/utils";
 
@@ -43,6 +44,7 @@ export function CustomizeForm({
   labels: { messages: string; home: string; profile: string; language?: string };
 }) {
   const { save, ready } = usePrefs();
+  const H = toolText(locale === "en" ? "en" : "bn").history;
   const [p, setP] = useState<Prefs>(initial);
   const [note, setNote] = useState<{ ok: boolean; text: string } | null>(null);
   const [slot, setSlot] = useState(0);
@@ -184,6 +186,11 @@ export function CustomizeForm({
             <LangPills locale={locale} label={labels.language} />
           </Row>
         )}
+      </Card>
+
+      {/* Study tools */}
+      <Card id="study-tools" title={H.keep} text={H.keepHint}>
+        <Segmented<"on" | "off"> value={p.toolHistory ? "on" : "off"} options={[{ v: "on", label: H.on }, { v: "off", label: H.off }]} onChange={(v) => void change({ toolHistory: v === "on" })} />
       </Card>
 
       <button

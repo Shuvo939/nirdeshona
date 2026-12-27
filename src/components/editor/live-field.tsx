@@ -46,6 +46,7 @@ import { gapLabel } from "@/lib/exam/blanks";
 import { colorClass, HIGHLIGHTS, TEXT_COLORS } from "@/lib/content/colors";
 import { QUICK_SYMBOLS } from "@/lib/math/templates";
 import { holdSubmit, onFlush, pendingIn, stagePicture, uploadPending } from "@/lib/upload-pending";
+import { PhotoText } from "@/components/photo/photo-text";
 import { cn } from "@/lib/utils";
 
 import { fitPastedTables, GapNode, MathBlock, MathInline, QuestionMathInline, questionExtensions } from "./extensions";
@@ -394,6 +395,7 @@ export function LiveField({
               <Tool title={t.codeBlock} on={st?.codeBlock} onClick={() => c().toggleCodeBlock().run()}><CodeSquare className="size-4" /></Tool>
               <Tool title={t.rule} onClick={() => c().setHorizontalRule().run()}><Minus className="size-4" /></Tool>
               <Tool title={t.table} on={st?.table} onClick={() => (st?.table ? null : c().insertTable({ rows: 3, cols: 3, withHeaderRow: true }).run())}><Table2 className="size-4" /></Tool>
+              <PhotoText compact lang={lang} onText={(x) => c().insertContent(x.split(/\n+/).filter((l) => l.trim()).map((l) => ({ type: "paragraph", content: [{ type: "text", text: l.trim() }] }))).run()} />
               {images && <Tool title={t.image} onClick={() => file.current?.click()}><ImagePlus className="size-4" /></Tool>}
               <Tool title={t.clear} onClick={() => c().unsetAllMarks().clearNodes().run()}><RemoveFormatting className="size-4" /></Tool>
             </div>

@@ -50,6 +50,7 @@ import { createPortal } from "react-dom";
 import { ExercisePicker } from "@/components/admin/exercise-picker";
 import { colorClass, HIGHLIGHTS, TEXT_COLORS } from "@/lib/content/colors";
 import { holdSubmit, onFlush, pendingIn, stagePicture, uploadPending } from "@/lib/upload-pending";
+import { PhotoText } from "@/components/photo/photo-text";
 import { cn } from "@/lib/utils";
 
 import { MathTex } from "@/components/content/math";
@@ -685,6 +686,7 @@ export default function RichEditor({ name, defaultValue = "", folder = "articles
           </Drop>
           <Btn icon={Quote} label={t.quote} active={st?.quote} disabled={source} onClick={() => ed?.chain().focus().toggleBlockquote().run()} />
           <Btn icon={Sigma} label={t.math} disabled={source || !ed} onClick={() => setMath({ pos: null, tex: "", display: false })} />
+          {!source && ed && <PhotoText compact lang={locale} onText={(x) => ed.chain().focus().insertContent(x.split(/\n+/).filter((l) => l.trim()).map((l) => ({ type: "paragraph", content: [{ type: "text", text: l.trim() }] }))).run()} />}
           <Drop icon={Plus} label={t.insert} disabled={source || !ed}>
             {(close) => (
               <>
