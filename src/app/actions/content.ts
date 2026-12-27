@@ -65,12 +65,12 @@ const ArticleInput = z.object({
 });
 
 const VERSION_ERRORS: Record<VersionError, string> = {
-  original_missing: "No article with this id",
-  self_link: "An article can't be a translation of itself",
-  link_to_translation: "That article is itself a translation; link to its original",
+  original_missing: "No post with this id",
+  self_link: "A post can't be a translation of itself",
+  link_to_translation: "That post is itself a translation; link to its original",
   same_language: "The original is in the same language",
   language_taken: "This post already has a version in this language",
-  has_translations: "Other versions are linked to this article; unlink them first",
+  has_translations: "Other versions are linked to this post; unlink them first",
 };
 
 export async function saveArticle(_p: ActionState, form: FormData): Promise<ActionState> {
@@ -93,10 +93,10 @@ export async function saveArticle(_p: ActionState, form: FormData): Promise<Acti
     .select({ id: articles.id })
     .from(articles)
     .where(and(eq(articles.locale, d.locale), eq(articles.slug, slug), d.id ? ne(articles.id, d.id) : undefined));
-  if (clash.length) return { fieldErrors: { slug: "Another article already uses this slug" } };
+  if (clash.length) return { fieldErrors: { slug: "Another post already uses this slug" } };
 
   const existing = d.id ? (await db.select().from(articles).where(eq(articles.id, d.id)))[0] : undefined;
-  if (d.id && !existing) return { error: "Article not found" };
+  if (d.id && !existing) return { error: "Post not found" };
 
   // Which post this is a version of (explicit link only), and whether the translation is up to date.
   const id = d.id ?? crypto.randomUUID();
@@ -186,7 +186,7 @@ export async function approveArticle(id: string): Promise<ActionState> {
   if (!z.uuid().safeParse(id).success) return { error: "Not found" };
   const [row] = await db.select({ status: articles.status, title: articles.title, publishedAt: articles.publishedAt, translationStatus: articles.translationStatus }).from(articles).where(eq(articles.id, id));
   if (!row) return { error: "Not found" };
-  if (row.status !== "review") return { error: "This article is not waiting for review" };
+  if (row.status !== "review") return { error: "This post is not waiting for review" };
   if (row.translationStatus === "ai_draft") return { error: "This is an unchecked AI draft; open it and mark the translation as checked first" };
   const now = new Date();
   await db
@@ -207,7 +207,7 @@ export async function deleteArticle(id: string): Promise<ActionState> {
 }
 
 const TRANSLATE_ERRORS: Record<RequestError, string> = {
-  not_found: "Article not found",
+  not_found: "Post not found",
   same_language: "The original is already in that language",
   exists: "This post already has a version in that language",
   busy: "A draft in that language is already being made",
@@ -221,7 +221,7 @@ export async function requestArticleTranslation(id: string, locale: string): Pro
   const res = await requestTranslation(id, locale, user.id);
   if ("error" in res) return { error: TRANSLATE_ERRORS[res.error] };
   await logActivity(user.id, "article.translate", { type: "article", id }, { locale, jobId: res.jobId });
-  revalidatePath("/[lang]/admin/articles", "layout");
+  revalidatePath("/[lang]/admin/blog", "layout");
   return { ok: true, id: res.jobId };
 }
 
@@ -270,7 +270,7 @@ export async function saveCategory(_p: ActionState, form: FormData): Promise<Act
 export async function deleteCategory(id: string): Promise<ActionState> {
   const user = await actionUser("admin");
   const used = await db.select({ id: articles.id }).from(articles).where(eq(articles.categoryId, id)).limit(1);
-  if (used.length) return { error: "This category still has articles — move them first or deactivate it." };
+  if (used.length) return { error: "This category still has posts — move them first or deactivate it." };
   await db.delete(categories).where(eq(categories.id, id));
   await logActivity(user.id, "category.delete", { type: "category", id });
   refresh();

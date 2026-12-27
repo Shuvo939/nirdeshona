@@ -43,7 +43,7 @@ The revision page shows how many are due now; start with 5, 10 or 20, or one sub
 
 \1**Ask about your own study:** "Where did I go wrong in my last exam?", "Where am I weak?", "What should I study today?", "What's my next lesson?". The answers come from your own results, revision and courses; no AI is used and your daily allowance is untouched.
 
-Open **Disha** on any page, or go to **Revision → Disha** (/en/study/tutor), and ask any study question. It answers from what it already knows first; when it has no answer it explains as an AI teacher, simply and step by step; when the answer comes from Nirdeshona's published articles, **Sources** links appear below it. Follow-ups like "explain it more simply" work too.
+Open **Disha** on any page, or go to **Revision → Disha** (/en/study/tutor), and ask any study question. It answers from what it already knows first; when it has no answer it explains as an AI teacher, simply and step by step; when the answer comes from Nirdeshona's published blog posts, **Sources** links appear below it. Follow-ups like "explain it more simply" work too.
 
 - Everyone signed in gets a few free questions a day; plans can include more. A bar under the question box shows how many are left and when they start again. A question only counts when an answer comes back.
 - The AI teacher is closed while you have an exam running.

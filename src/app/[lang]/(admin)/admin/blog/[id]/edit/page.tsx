@@ -14,7 +14,7 @@ import { isLocale } from "@/lib/i18n/config";
 
 export const metadata = { title: "Edit blog post" };
 
-export default async function EditArticle({ params }: PageProps<"/[lang]/admin/articles/[id]">) {
+export default async function EditBlogPost({ params }: PageProps<"/[lang]/admin/blog/[id]/edit">) {
   const { lang, id } = await params;
   if (!isLocale(lang) || !/^[0-9a-f-]{36}$/.test(id)) notFound();
   const user = await requireRole(lang, "editor");
@@ -37,7 +37,7 @@ export default async function EditArticle({ params }: PageProps<"/[lang]/admin/a
         originalId={article.translationOf ?? article.id}
         versions={versions}
         jobs={jobs}
-        base={`/${lang}/admin/articles`}
+        base={`/${lang}/admin/blog`}
         aiReady={translationConfigured()}
       />
       {article.translationStatus === "ai_draft" && (
@@ -61,7 +61,7 @@ export default async function EditArticle({ params }: PageProps<"/[lang]/admin/a
         sections={sections}
         article={{ ...article, coAuthors, seriesTitle }}
         seriesList={seriesList.map((s) => s.title)}
-        base={`/${lang}/admin/articles`}
+        base={`/${lang}/admin/blog`}
         viewHref={`/${article.locale}/${sec?.slug}/${cat?.slug ?? "general"}/${article.slug}`}
         isAdmin={roleAtLeast(user.role, "admin")}
       />

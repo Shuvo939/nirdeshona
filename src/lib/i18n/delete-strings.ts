@@ -56,7 +56,7 @@ export const DELETE_UI = {
     unsaveText: "You can save the question again any time.",
     reviewTitle: "Delete your review?",
     noteTitle: "Delete this note?",
-    unsaveArticleTitle: "Remove this article from your saved list?",
+    unsaveArticleTitle: "Remove this blog post from your saved list?",
     unsaveArticleText: "You can save it again any time.",
     offlineTitle: "Delete the offline copy?",
     offlineText: "The page won't open without internet any more. You can save it again.",

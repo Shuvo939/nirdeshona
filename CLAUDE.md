@@ -67,7 +67,7 @@ email via **Resend** (one provider; a second, e.g. AWS SES, can be added later) 
 - Pages in `src/app/[lang]/(admin)/admin/*` (English UI, own shell: one console header (dashboard-style; waiting work is on the admin dashboard),
   its own account menu (`admin-user-menu.tsx`), grouped sidebar, footer — not the public header/footer;
   add a page to `components/admin/admin-sections.ts` so it appears in the sidebar, drawer and Ctrl+K); mutations in `src/app/actions/*.ts` guarded by `actionUser(minRole)`,
-  reads in `src/lib/admin/queries.ts`. Areas: teacher → questions (incl. CSV import, bulk)/exams/review/courses; editor → + articles/categories/documents/quotes/inbox/comments;
+  reads in `src/lib/admin/queries.ts`. Areas: teacher → questions (incl. CSV import, bulk)/exams/review/courses; editor → + blog/categories/documents/quotes/inbox/comments;
   admin → + users/applications/openings/homepage; super_admin only → settings/plans/e-mail/activity/usage/site (owner pages,
   `need: "owner"` + `requireRole(lang, "super_admin")` + `actionUser("super_admin")`). Every staff mutation calls `logActivity()`.
 - Shared widgets in `src/components/admin/` (ActionForm, UploadField, MarkdownEditor, ConfirmButton — never `window.confirm`).
@@ -84,6 +84,8 @@ email via **Resend** (one provider; a second, e.g. AWS SES, can be added later) 
   Built-in courses (`courses.builtin`, HSC ICT = "ict") mirror code: the content seed keeps their modules/lessons in step (`builtinKey`); admins
   edit only access, price and Pro tools there.
 
+- Everything written is a **blog post** (`/blog`, edited in `/admin/blog`). There is no separate article system: the `articles` table, `/api/articles`
+  and `lib/content` are only older internal names. No new "article" pages, sections or wording.
 - Community (`/community`): groups and the Nirdeshona blog only (one menu entry; the blog keeps its `/blog` addresses). The Q&A section and the
   tutor service were removed (Dec 2026): their tables stay, their addresses redirect in `proxy.ts`. Points (`lib/points`) are only for
   contributions to others, never for one's own study.

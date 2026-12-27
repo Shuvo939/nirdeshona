@@ -29,7 +29,7 @@ export default async function ExercisesAdmin({ params, searchParams }: PageProps
     <>
       <AdminHeader
         title="Exercises"
-        text="Interactive practice blocks (H5P-style) for articles and lessons. Write once, embed anywhere with ::exercise[slug]."
+        text="Interactive practice blocks (H5P-style) for blog posts and lessons. Write once, embed anywhere with ::exercise[slug]."
         action={<Link className={btnPrimary} href={`${base}/new`}>+ New exercise</Link>}
       />
       {sp(s, "archived") && <p className="mb-4 rounded-xl bg-warning-soft p-3 text-sm text-warning">Readers have tried that exercise, so it was archived instead of deleted.</p>}
@@ -53,7 +53,7 @@ export default async function ExercisesAdmin({ params, searchParams }: PageProps
         <button className={btnGhost}>Filter</button>
       </form>
       {rows.length === 0 ? (
-        <Empty>No exercises yet. Create one, then paste its embed code into an article or lesson.</Empty>
+        <Empty>No exercises yet. Create one, then paste its embed code into a blog post or lesson.</Empty>
       ) : (
         <Table head={["Exercise", "Type", "Checking", "Status", "Attempts", "Updated"]}>
           {rows.map((r) => (

@@ -21,12 +21,12 @@ describe("admin sections", () => {
     expect(hrefs(editor)).toContain("/blog");
     expect(hrefs(editor)).not.toContain("/settings");
     expect(hrefs(owner)).toHaveLength(ADMIN_GROUPS.flatMap((g) => g.links).length);
-    expect(adminCreateFor(teacher).map((c) => c.href)).not.toContain("/articles/new");
-    expect(adminCreateFor(editor).map((c) => c.href)).toContain("/articles/new");
+    expect(adminCreateFor(teacher).map((c) => c.href)).not.toContain("/blog/new");
+    expect(adminCreateFor(editor).map((c) => c.href)).toContain("/blog/new");
   });
 
-  it("counts the post editor under /articles as Blog posts", () => {
-    expect(activeAdminLink(ADMIN_GROUPS, "/bn/admin", "/bn/admin/articles/abc")?.href).toBe("/blog");
+  it("counts the post editor as Blog posts", () => {
+    expect(activeAdminLink(ADMIN_GROUPS, "/bn/admin", "/bn/admin/blog/abc/edit")?.href).toBe("/blog");
     expect(activeAdminLink(ADMIN_GROUPS, "/bn/admin", "/bn/admin/blog")?.href).toBe("/blog");
   });
 

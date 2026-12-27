@@ -21,7 +21,7 @@ export default async function ActivityAdmin({ params, searchParams }: PageProps<
   return (
     <>
       <AdminHeader title="Activity log" text="Every staff action: publishing, deleting, role changes, grade overrides." />
-      <form method="get" className="mb-4 flex gap-2"><input name="action" defaultValue={action} placeholder="Filter by action, e.g. article, grade, user" className={cn(input, "max-w-sm")} /><button className={btnGhost}>Filter</button></form>
+      <form method="get" className="mb-4 flex gap-2"><input name="action" defaultValue={action} placeholder="Filter by action, e.g. blog, grade, user" className={cn(input, "max-w-sm")} /><button className={btnGhost}>Filter</button></form>
       {rows.length === 0 ? <Empty>No activity yet.</Empty> : (
         <Table head={["When", "Who", "Action", "Target", "Details"]}>
           {rows.map(({ log, actor }) => (

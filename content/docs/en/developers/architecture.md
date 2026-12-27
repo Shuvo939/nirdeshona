@@ -50,7 +50,7 @@ Browser ─► Worker "nirdeshona" (cf-worker-entry.mjs)
 |---|---|
 | `ExamAttempt` | A running attempt: answers, deadline alarm, submit |
 | `UserState` | Live socket, unread counts, onboarding flag |
-| `PostStats` | Reactions, saves and comment counts per article |
+| `PostStats` | Reactions, saves and comment counts per blog post |
 | `ExamBoard` | Leaderboard and live counters per exam |
 | `ViewBuffer` | One view per visitor per day, flushed by cron |
 | `OpsStore` | Autopilot settings, VAPID keys, live-exam schedule |

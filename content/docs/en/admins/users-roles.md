@@ -13,7 +13,7 @@ Authorization always comes from the user's role, read on the server.
 |---|---|
 | **Student** | Everything a member can do: exams, courses, community, messages |
 | **Teacher** | + Question bank, exercises, exams, courses, teacher review, insights |
-| **Editor** | + Articles, blog review, writers, categories, documents, media, SEO, quotes, inbox, help centre, comments, reports, content filter, trash |
+| **Editor** | + Blog posts, blog review, writers, categories, documents, media, SEO, quotes, inbox, help centre, comments, reports, content filter, trash |
 | **Admin** | + Users (up to editor), applications, openings, homepage |
 | **Super admin** | + Settings, plans & limits, e-mail, activity log, usage & billing, site & database (the [site switch](/docs/team/admins/site-switch)), admin accounts |
 

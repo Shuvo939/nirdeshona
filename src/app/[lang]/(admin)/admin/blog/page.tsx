@@ -35,7 +35,6 @@ export default async function BlogAdmin({ params, searchParams }: PageProps<"/[l
   const f = { q: sp(s, "q"), locale: sp(s, "locale"), page: pageOf(s) };
   const [{ rows, hasNext }, counts] = await Promise.all([blogPostsAdmin(tab, f), blogStatusCounts()]);
   const base = `/${lang}/admin/blog`;
-  const editor = `/${lang}/admin/articles`;
   const isAdmin = roleAtLeast(user.role, "admin");
   const filtered = !!(f.q || f.locale);
 
@@ -45,7 +44,7 @@ export default async function BlogAdmin({ params, searchParams }: PageProps<"/[l
         title="Blog posts"
         text="Every post on the blog. Review what writers send, then publish, schedule or edit any post."
         action={
-          <Link href={`${editor}/new`} className={btnPrimary}>
+          <Link href={`${base}/new`} className={btnPrimary}>
             + New post
           </Link>
         }
@@ -80,7 +79,7 @@ export default async function BlogAdmin({ params, searchParams }: PageProps<"/[l
           {rows.map((r) => (
             <tr key={r.id} className="hover:bg-muted/40">
               <td className="px-4 py-3">
-                <Link href={tab === "review" ? `${base}/${r.id}` : `${editor}/${r.id}`} className="font-semibold hover:text-primary">
+                <Link href={tab === "review" ? `${base}/${r.id}` : `${base}/${r.id}/edit`} className="font-semibold hover:text-primary">
                   {r.title}
                 </Link>
                 <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">

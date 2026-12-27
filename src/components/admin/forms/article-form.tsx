@@ -69,7 +69,7 @@ export function ArticleForm({ sections: allSections, article, base, viewHref, is
   return (
     <ActionForm
       action={saveArticle}
-      redirectTo={`${base}/{id}`}
+      redirectTo={`${base}/{id}/edit`}
       submitLabel={article ? "Save changes" : "Create post"}
       className="grid gap-5 lg:grid-cols-[1fr_300px]"
       extraButtons={
@@ -143,7 +143,7 @@ export function ArticleForm({ sections: allSections, article, base, viewHref, is
                   ))}
                 </select>
               </Label>
-              <Label text="Translation of (article id)" hint="Optional: the id of the original in the other language. Links the two as versions of one post." error={state?.fieldErrors?.translationOf}>
+              <Label text="Translation of (post id)" hint="Optional: the id of the original in the other language. Links the two as versions of one post." error={state?.fieldErrors?.translationOf}>
                 <input name="translationOf" defaultValue={init?.translationOf ?? ""} className={input} />
               </Label>
               {article && article.translationStatus !== "original" && (
@@ -185,7 +185,7 @@ export function ArticleForm({ sections: allSections, article, base, viewHref, is
               <Label text="SEO description"><textarea name="seoDescription" rows={3} defaultValue={article?.seoDescription ?? ""} className={input} /></Label>
             </Card>
             {article && (
-              <ConfirmButton onConfirm={async () => { await deleteArticle(article.id); router.push(base.replace(/\/articles$/, "/blog")); }}>Delete post</ConfirmButton>
+              <ConfirmButton onConfirm={async () => { await deleteArticle(article.id); router.push(base); }}>Delete post</ConfirmButton>
             )}
           </div>
         </>

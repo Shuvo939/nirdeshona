@@ -161,14 +161,14 @@ export const terms: Record<"bn" | "en", PolicyDoc> = {
     title: "Terms of use",
     intro: "By using Nirdeshona you agree to the terms below.",
     updated: UPDATED,
-    summary: ["Articles are general information — not a substitute for legal or medical advice.", "Be honest in exams; cheating can void your results.", "Don't republish our articles or questions without permission."],
+    summary: ["Blog posts are general information — not a substitute for legal or medical advice.", "Be honest in exams; cheating can void your results.", "Don't republish our blog posts or questions without permission."],
     sections: [
-      { title: "The service", body: ["Nirdeshona provides articles on education, health, law, perspective and useful documents, plus online exams. The service may change and improve over time."] },
+      { title: "The service", body: ["Nirdeshona provides blog posts on education, health, law, perspective and useful documents, plus online exams. The service may change and improve over time."] },
       {
         title: "Limits of the information",
         body: [
-          "We check facts before publishing; legal and health articles are reviewed by experts.",
-          "Still, articles are general guidance — for your own situation, consult a lawyer, doctor or other qualified expert.",
+          "We check facts before publishing; legal and health blog posts are reviewed by experts.",
+          "Still, blog posts are general guidance — for your own situation, consult a lawyer, doctor or other qualified expert.",
           "Government rules and fees change; check the official source before making a final decision.",
         ],
       },
@@ -181,7 +181,7 @@ export const terms: Record<"bn" | "en", PolicyDoc> = {
           "Cheating (outside help, scripts, multiple accounts) can void results and suspend the account.",
         ],
       },
-      { title: "Intellectual property", body: ["Articles, questions, design and logo belong to Nirdeshona. Personal study use is fine, and short quotes with attribution are welcome. Commercial use needs written permission."] },
+      { title: "Intellectual property", body: ["Blog posts, questions, design and logo belong to Nirdeshona. Personal study use is fine, and short quotes with attribution are welcome. Commercial use needs written permission."] },
       { title: "Acceptable use", body: ["Don't try to break the site's security, scrape content automatically, spam or post offensive content."] },
       { title: "Disclaimer", body: ["The service is provided as is. To the extent the law allows, Nirdeshona is not liable for losses caused by technical problems or errors in the information."] },
       { title: "Changes and contact", body: ["Changes will be published on this page. Questions? Write to us from the contact page. These terms are governed by the laws of Bangladesh."] },
@@ -236,9 +236,9 @@ export const faq: Record<"bn" | "en", { title: string; intro: string; groups: { 
       {
         title: "General",
         items: [
-          { q: "What is Nirdeshona?", a: "A platform with reliable articles on education, health, law, modern life and useful documents, plus online exams to check yourself." },
+          { q: "What is Nirdeshona?", a: "A platform with reliable blog posts on education, health, law, modern life and useful documents, plus online exams to check yourself." },
           { q: "Is it free?", a: "Yes. Reading, downloading documents and practice exams are free." },
-          { q: "Can I read in English?", a: "Use the EN button in the header. Not every article is in both languages yet; more are added over time." },
+          { q: "Can I read in English?", a: "Use the EN button in the header. Not every blog post is in both languages yet; more are added over time." },
         ],
       },
       {
@@ -259,10 +259,10 @@ export const faq: Record<"bn" | "en", { title: string; intro: string; groups: { 
         ],
       },
       {
-        title: "Articles",
+        title: "Blog posts",
         items: [
-          { q: "How reliable is the information?", a: "We check facts before publishing; legal and health articles are reviewed by experts. For your own case, still consult an expert." },
-          { q: "I found a mistake.", a: "Every article has a “Report a mistake” link at the end — we'll check and fix it." },
+          { q: "How reliable is the information?", a: "We check facts before publishing; legal and health blog posts are reviewed by experts. For your own case, still consult an expert." },
+          { q: "I found a mistake.", a: "Every blog post has a “Report a mistake” link at the end — we'll check and fix it." },
           { q: "Can I write for Nirdeshona?", a: "Write to us from the contact page with the topic “Partnership”." },
         ],
       },
@@ -301,7 +301,7 @@ export const about = {
     missionText:
       "With the right information and direction, people make better decisions. Yet reliable, well-organised information in Bangla is hard to find. Nirdeshona fills that gap — for students and job seekers, parents and every citizen.",
     values: [
-      { t: "Reliability", d: "Every article is checked; legal and health articles are reviewed by experts." },
+      { t: "Reliability", d: "Every blog post is checked; legal and health blog posts are reviewed by experts." },
       { t: "Clarity", d: "Complex topics in plain language, step by step — ready to use right away." },
       { t: "Fair grading", d: "Rule-based and AI grading with teacher review — transparent and explained." },
       { t: "Privacy", d: "We collect only what we need and never send personal data to AI." },

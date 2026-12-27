@@ -20,7 +20,7 @@ Images are compressed on upload. Members may upload only their avatar (and appro
 
 **Admin → Media** shows every stored file with search and folders. Select a file to see its details panel:
 
-- **Where it is used** — links to every article, document, course, lesson, question, exercise, help article or profile that uses it.
+- **Where it is used** — links to every blog post, document, course, lesson, question, exercise, help article or profile that uses it.
 - **Crop** — crop an image in the browser; the result is saved as a new file.
 - **Replace** — swap a file for another everywhere it is used, in one step. Files are cached as permanent, so replacing writes a new key and rewrites every reference.
 

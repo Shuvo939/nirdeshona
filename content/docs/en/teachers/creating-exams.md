@@ -85,8 +85,8 @@ A practice exam with **guest access** that is open can be placed anywhere as a s
 
 - The exam page shows an **Embed this quiz** box with two lines to copy.
 - **Website code (iframe):** paste it into any website or blog. Readers answer right there; the answers are checked on our server, so the correct answers never reach their browser before they submit.
-- **`::quiz[slug]`:** put it on its own line in a Nirdeshona article or lesson (switch the editor to **Markdown** to type it).
-- If the exam is closed or guest access is turned off, the quiz quietly disappears from articles and the embed shows "not found".
+- **`::quiz[slug]`:** put it on its own line in a Nirdeshona blog post or lesson (switch the editor to **Markdown** to type it).
+- If the exam is closed or guest access is turned off, the quiz quietly disappears from blog posts and the embed shows "not found".
 
 ## Questions and publishing
 

@@ -38,7 +38,7 @@ const en: typeof bn = {
   article: {
     read: "Read more", blog: "Nirdeshona blog", quotes: "Quotes", documents: "Documents",
     act: "After reading", exams: "Take an exam", courses: "Take a course", groups: "Discuss in a group",
-    fix: "About this article", report: "Report a mistake", write: "Write for us", about: "Who we are",
+    fix: "About this blog post", report: "Report a mistake", write: "Write for us", about: "Who we are",
   },
   help: { title: "Didn't find your answer?", text: "Disha answers right away. If that isn't enough, our team will look at it.", disha: "Write to Disha", contact: "Write to us", faq: "Common questions", docs: "Documentation" },
   docs: { title: "Documentation", text: "Tell us if something looks old or wrong and we'll fix it.", report: "Report a mistake", news: "What's new", help: "Help centre", back: "Main site" },

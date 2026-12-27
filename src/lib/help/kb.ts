@@ -27,7 +27,7 @@ export const KB: KbEntry[] = [
     },
     en: {
       q: "How do I search the site?",
-      a: "Tap the **search** icon at the top of any page (`Ctrl` + `K` on a computer). It looks through topics, exams, courses, articles, community posts, documents, the help centre and the docs at once. The [search page](/search) splits results by type.",
+      a: "Tap the **search** icon at the top of any page (`Ctrl` + `K` on a computer). It looks through topics, exams, courses, blog posts, community posts, documents, the help centre and the docs at once. The [search page](/search) splits results by type.",
     },
   },
   {
@@ -39,7 +39,7 @@ export const KB: KbEntry[] = [
     },
     en: {
       q: "Where are the things I saved?",
-      a: "All in one place: [Dashboard → Saved](/dashboard/saved). Four tabs — **Articles**, **Questions** (saved from results, with answer and explanation), **Courses** (saved for later) and **Offline** (pages kept on this phone).",
+      a: "All in one place: [Dashboard → Saved](/dashboard/saved). Four tabs — **Blog posts**, **Questions** (saved from results, with answer and explanation), **Courses** (saved for later) and **Offline** (pages kept on this phone).",
     },
     next: ["saved-questions", "offline"],
   },
@@ -104,7 +104,7 @@ export const KB: KbEntry[] = [
     },
     en: {
       q: "Can I read without internet?",
-      a: "Yes. On any article or course lesson, tap the **cloud button** (next to Aa) — the page is kept on your phone and opens later even without internet.\n\nSee or remove saved pages in [Dashboard → Saved → Offline](/dashboard/saved?tab=offline). Signing out removes offline copies. Videos don't play offline.",
+      a: "Yes. On any blog post or course lesson, tap the **cloud button** (next to Aa) — the page is kept on your phone and opens later even without internet.\n\nSee or remove saved pages in [Dashboard → Saved → Offline](/dashboard/saved?tab=offline). Signing out removes offline copies. Videos don't play offline.",
     },
     next: ["install"],
   },
@@ -144,7 +144,7 @@ export const KB: KbEntry[] = [
     },
     en: {
       q: "How do I switch to dark mode or change language?",
-      a: "In the header:\n\n- **Sun/moon icon** — light, dark, or follow the phone (auto).\n- **Globe icon** — বাংলা ↔ English.\n\nTo make reading text bigger or smaller, tap **Aa** beside an article.",
+      a: "In the header:\n\n- **Sun/moon icon** — light, dark, or follow the phone (auto).\n- **Globe icon** — বাংলা ↔ English.\n\nTo make reading text bigger or smaller, tap **Aa** beside a blog post.",
     },
   },
   {
@@ -183,7 +183,7 @@ export const KB: KbEntry[] = [
     },
     en: {
       q: "How do I report wrong or offensive content?",
-      a: "Tap **⋮ → Report** on any post, comment or question and pick a reason. Our team reviews it.\n\nFor a factual mistake in an article, use **Report a mistake** in the ⋮ menu and say what's wrong — an editor will fix it.",
+      a: "Tap **⋮ → Report** on any post, comment or question and pick a reason. Our team reviews it.\n\nFor a factual mistake in a blog post, use **Report a mistake** in the ⋮ menu and say what's wrong — an editor will fix it.",
     },
   },
   {
@@ -360,7 +360,7 @@ export const KB: KbEntry[] = [
     },
     en: {
       q: "How reliable is the health and legal information?",
-      a: "Every health and legal article is **checked by an expert** before it's published, with sources. Still, it's general guidance — for your own treatment or case, see a doctor or lawyer. In an emergency in Bangladesh, call **999**.",
+      a: "Every health and legal blog post is **checked by an expert** before it's published, with sources. Still, it's general guidance — for your own treatment or case, see a doctor or lawyer. In an emergency in Bangladesh, call **999**.",
     },
   },
   {
@@ -437,7 +437,7 @@ export const KB: KbEntry[] = [
     },
     en: {
       q: "What's in my dashboard?",
-      a: "**[Your dashboard](/dashboard)** is your own space, only you see it:\n\n- [Results](/dashboard/results): every past exam and your progress\n- [My courses](/dashboard/courses) and [certificates](/dashboard/certificates)\n- [Saved articles](/dashboard/saved), [notes](/dashboard/notes), [points](/dashboard/points)\n- [Notifications](/dashboard/notifications) and [my plan](/dashboard/plan)\n\nOn phones every dashboard page is a chip in the top row — swipe to pick one. The footer has your shortcuts and settings.",
+      a: "**[Your dashboard](/dashboard)** is your own space, only you see it:\n\n- [Results](/dashboard/results): every past exam and your progress\n- [My courses](/dashboard/courses) and [certificates](/dashboard/certificates)\n- [Saved blog posts](/dashboard/saved), [notes](/dashboard/notes), [points](/dashboard/points)\n- [Notifications](/dashboard/notifications) and [my plan](/dashboard/plan)\n\nOn phones every dashboard page is a chip in the top row — swipe to pick one. The footer has your shortcuts and settings.",
     },
     next: ["customize", "certificate"],
   },

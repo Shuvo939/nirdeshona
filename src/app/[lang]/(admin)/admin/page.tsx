@@ -112,7 +112,7 @@ export default async function AdminPage({ params }: PageProps<"/[lang]/admin">) 
         <section aria-label="Quick actions" className="-mt-2 flex flex-wrap gap-2">
           {(
             [
-              editor && [FilePlus2, "New post", `${base}/articles/new`],
+              editor && [FilePlus2, "New post", `${base}/blog/new`],
               [Plus, "New question", `${base}/questions/new`],
               [Upload, "Import questions", `${base}/questions/import`],
               [ClipboardCheck, "New exam", `${base}/exams/new`],
@@ -171,7 +171,7 @@ export default async function AdminPage({ params }: PageProps<"/[lang]/admin">) 
                       {w.expertReview ? " · expert review" : ""}
                     </span>
                   </span>
-                  <Link href={`${base}/articles/${w.id}`} className="inline-flex min-h-10 items-center rounded-full border border-border px-3.5 text-sm font-semibold">
+                  <Link href={`${base}/blog/${w.id}/edit`} className="inline-flex min-h-10 items-center rounded-full border border-border px-3.5 text-sm font-semibold">
                     Read
                   </Link>
                   {admin && <ApproveButton id={w.id} compact />}
@@ -191,7 +191,7 @@ export default async function AdminPage({ params }: PageProps<"/[lang]/admin">) 
           <Panel title="Most read posts" icon={Eye} more={editor ? `${base}/blog?tab=published` : undefined}>
             {ov.topArticles.map((r) => (
               <li key={r.id} className="flex items-center gap-3 py-2.5">
-                <Link href={`${base}/articles/${r.id}`} className="min-w-0 flex-1 truncate text-sm font-medium hover:underline">
+                <Link href={`${base}/blog/${r.id}/edit`} className="min-w-0 flex-1 truncate text-sm font-medium hover:underline">
                   {r.title}
                 </Link>
                 <span className="text-xs uppercase text-muted-foreground">{r.locale}</span>

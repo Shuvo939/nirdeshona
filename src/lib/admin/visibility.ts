@@ -15,7 +15,7 @@ export function articleVisibility(a: { status: string; locale: string; expertRev
         tone: "waiting",
         label: a.expertReview ? "Waiting for expert review" : "Waiting for an editor",
         detail: a.expertReview
-          ? "Health and legal articles stay hidden until an admin (the expert reviewer) approves them."
+          ? "Health and legal posts stay hidden until an admin (the expert reviewer) approves them."
           : "Hidden until an editor publishes it.",
       };
     case "scheduled":

@@ -62,7 +62,7 @@ Practising for a written exam? At **Revision → Written-answer check**, paste a
 **Dashboard → Notes** now has an **AI summary** for each course: the key points of your own notes plus a few self-check questions. Unchanged notes show the saved summary for free. [Details](/docs/learners/courses)
 
 ### AI tutor
-Ask study questions at **Revision → AI tutor** and get simple, step-by-step explanations, with links to the Nirdeshona articles the answer comes from. Everyone signed in gets a few free questions a day. [Details](/docs/learners/results-revision)
+Ask study questions at **Revision → AI tutor** and get simple, step-by-step explanations, with links to the Nirdeshona blog posts the answer comes from. Everyone signed in gets a few free questions a day. [Details](/docs/learners/results-revision)
 
 ### Institution quiz reports
 Teachers and admins of an institution now get a **report** for each quiz: every student's rank, marks and pass or fail — including who didn't take it — with a CSV and a printable PDF. [Details](/docs/teachers/creating-exams)
@@ -92,13 +92,13 @@ A competition's merit list can now be downloaded as a PDF from its public page, 
 Admins can now arrange the homepage: move or hide its sections and add notices or sets of links, in the homepage's own style. [Details](/docs/team/admins/settings-plans)
 
 ### H5P import
-Editors can bring existing H5P content into Nirdeshona: choose an `.h5p` file in the exercise editor and 15 common content types — from multiple choice and fill in the blanks to question sets, flashcards and YouTube interactive videos — become Nirdeshona exercises, ready to check and publish. [Details](/docs/team/editors/articles)
+Editors can bring existing H5P content into Nirdeshona: choose an `.h5p` file in the exercise editor and 15 common content types — from multiple choice and fill in the blanks to question sets, flashcards and YouTube interactive videos — become Nirdeshona exercises, ready to check and publish. [Details](/docs/team/editors/blog posts)
 
 ### Study routine
 Make your own weekly study timetable — by hand or automatically from your subjects — tick sessions as you finish them, count down to your exam date, see your exam routine, and put it all in your phone's calendar with reminders. [Details](/docs/learners/results-revision)
 
 ### Embeddable quizzes
-Practice exams open to guests can now be placed in Nirdeshona articles and lessons (`::quiz[slug]`) or on any other website with a copy-paste code. Readers answer one question at a time and see their score, the correct answers and explanations. [Details](/docs/teachers/creating-exams)
+Practice exams open to guests can now be placed in Nirdeshona blog posts and lessons (`::quiz[slug]`) or on any other website with a copy-paste code. Readers answer one question at a time and see their score, the correct answers and explanations. [Details](/docs/teachers/creating-exams)
 
 ### Competitions and verifiable certificates
 Live exams can now run as competitions: registration (name, private mobile number, institution), a public merit list, merit certificates for the top students and participation certificates for everyone — each one verifiable online. [Details](/docs/teachers/creating-exams)
@@ -116,7 +116,7 @@ These docs: separate guides for learners, teachers and the team, quick search (`
 The help centre is now its own space. [Disha](/help/ask) answers instantly in your language — including your results, plan, courses and certificates. When it can't help, it passes the question to our team with the whole conversation.
 
 ### Offline reading
-Keep articles and course lessons on your phone and read without internet. [Details](/docs/start/app)
+Keep blog posts and course lessons on your phone and read without internet. [Details](/docs/start/app)
 
 ### Random mode
 Practice exams can draw fresh questions from a large pool each time, with an optional number of attempts a day.

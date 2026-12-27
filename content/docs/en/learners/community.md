@@ -36,4 +36,4 @@ Your own exams, courses and revision earn no points, so the leaderboard shows wh
 > [!WARNING]
 > Offensive, hateful or threatening text isn't published. Borderline text gets a warning; repeated attempts pause writing for a while. Better not to put phone numbers or e-mails in public places.
 
-Tap **⋮ → Report** on any post, comment or question and pick a reason — our team reviews it. For a factual mistake in an article, use **Report a mistake**.
+Tap **⋮ → Report** on any post, comment or question and pick a reason — our team reviews it. For a factual mistake in a blog post, use **Report a mistake**.

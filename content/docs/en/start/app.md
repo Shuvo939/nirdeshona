@@ -16,7 +16,7 @@ It then opens from your home screen like any other app.
 
 ## Read without internet
 
-On any article or course lesson, tap the **cloud button** (next to Aa). The page is kept on your phone and opens later even without internet.
+On any blog post or course lesson, tap the **cloud button** (next to Aa). The page is kept on your phone and opens later even without internet.
 
 - See or remove kept pages: [Dashboard → Saved](/dashboard/saved?tab=offline).
 - Signing out removes offline copies, so someone else using the phone can't see your things.
@@ -34,7 +34,7 @@ In the header:
 
 ## Text size
 
-Tap **Aa** beside long articles and lessons and pick one of five sizes. It's remembered on this device.
+Tap **Aa** beside long blog posts and lessons and pick one of five sizes. It's remembered on this device.
 
 ## Keyboard shortcuts (in the docs)
 

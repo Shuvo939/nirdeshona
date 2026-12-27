@@ -13,7 +13,7 @@ On Resend's free plan the last part of each day's and month's quota is kept for 
 
 ## Insights
 
-**Admin → Insights** (teachers and up): most read articles, exams and courses, and the hardest questions by type — useful for spotting a confusing question or a topic that needs a course.
+**Admin → Insights** (teachers and up): most read blog posts, exams and courses, and the hardest questions by type — useful for spotting a confusing question or a topic that needs a course.
 
 ## Usage & billing (super admin)
 

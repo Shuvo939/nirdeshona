@@ -9,8 +9,8 @@ import type { AdCreative, AdSettings, AdTargeting } from "@/lib/db/schema/ads";
 export const AD_SLOTS = {
   "home-top": { label: "Home page, under the top section", hint: "Wide banner. Guests' home and members' home." },
   "list-inline": { label: "Exam list, between exams", hint: "After the first six exams (or the last, if fewer)." },
-  "article-end": { label: "End of an article", hint: "After the text, before comments." },
-  "article-side": { label: "Article sidebar (laptops)", hint: "Square or tall ad beside the text; not shown on phones." },
+  "article-end": { label: "End of a blog post", hint: "After the text, before comments." },
+  "article-side": { label: "Blog post sidebar (laptops)", hint: "Square or tall ad beside the text; not shown on phones." },
   "feed-inline": { label: "Community feed", hint: "In the feed, after the questions box." },
   dashboard: { label: "Dashboard", hint: "At the end of the dashboard overview." },
   result: { label: "Exam result page", hint: "Only after the exam is submitted, never while answering." },

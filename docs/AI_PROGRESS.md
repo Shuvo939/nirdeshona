@@ -8,7 +8,7 @@ continues from the first step that is not done.
 |---|---|---|
 | 1 | Disha and chats always a popup on phones; the header's theme button | done (#418) |
 | 2 | No site-wide daily AI limits | done |
-| 3 | Leftover "article" wording and pages (W0) | to do |
+| 3 | Leftover "article" wording and pages (W0) | done |
 | 4 | New plans and prices, then AI credits and packs | to do |
 | 5 | Disha: feedback, reports, the admin section | to do |
 | 6 | "More practice": the hub and nine tools, one PR each | to do |
@@ -27,6 +27,8 @@ continues from the first step that is not done.
   messages page needs an account.
 - **Step 2.** The optional monthly limit is in US dollars, from our own estimate (list prices, thinking tokens included).
   All marking is exempt, practice too, so no result waits because of it.
+- **Step 3.** The post editor moved from `/admin/articles/…` to `/admin/blog/<id>/edit` and `/admin/blog/new`; old addresses
+  redirect. Help-centre pieces are still called help articles (they were never blog posts). The table keeps its name.
 
 ## Left for Shuvo
 

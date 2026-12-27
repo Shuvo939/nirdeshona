@@ -184,7 +184,7 @@ export default async function InsightsPage({ params }: PageProps<"/[lang]/admin/
                   <ol className="divide-y divide-border text-sm">
                     {list.map((a) => (
                       <li key={a.id} className="flex items-center justify-between gap-3 px-5 py-2.5">
-                        <Link href={`${base}/articles/${a.id}`} className="min-w-0 truncate font-medium hover:underline">
+                        <Link href={`${base}/blog/${a.id}/edit`} className="min-w-0 truncate font-medium hover:underline">
                           {a.title}
                         </Link>
                         <span className="shrink-0 tabular-nums text-muted-foreground">{n(a.views)} views</span>

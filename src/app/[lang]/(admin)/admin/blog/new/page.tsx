@@ -9,7 +9,7 @@ import { isLocale } from "@/lib/i18n/config";
 
 export const metadata = { title: "New blog post" };
 
-export default async function NewArticle({ params, searchParams }: PageProps<"/[lang]/admin/articles/new">) {
+export default async function NewBlogPost({ params, searchParams }: PageProps<"/[lang]/admin/blog/new">) {
   const { lang } = await params;
   if (!isLocale(lang)) notFound();
   const user = await requireRole(lang, "editor");
@@ -21,7 +21,7 @@ export default async function NewArticle({ params, searchParams }: PageProps<"/[
   return (
     <>
       <AdminHeader title={preset ? `New ${locale === "en" ? "English" : "Bangla"} version of “${of!.title}”` : "New blog post"} />
-      <ArticleForm sections={await sectionsWithCategories()} seriesList={(await allSeries()).map((s) => s.title)} base={`/${lang}/admin/articles`} isAdmin={roleAtLeast(user.role, "admin")} preset={preset} />
+      <ArticleForm sections={await sectionsWithCategories()} seriesList={(await allSeries()).map((s) => s.title)} base={`/${lang}/admin/blog`} isAdmin={roleAtLeast(user.role, "admin")} preset={preset} />
     </>
   );
 }
