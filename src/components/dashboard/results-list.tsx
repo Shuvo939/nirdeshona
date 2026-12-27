@@ -17,6 +17,8 @@ export type ResultItem = {
   title: string;
   slug: string;
   status: string; // in_progress | submitted | grading | graded
+  /** An answer waits for a teacher's mark. */
+  incomplete?: boolean;
   score: number;
   max: number;
   startedAt: string;
@@ -214,7 +216,7 @@ function ResultCard({ r, locale, T, onRemove }: { r: ResultItem; locale: Locale;
   const took = r.submittedAt ? new Date(r.submittedAt).getTime() - new Date(r.startedAt).getTime() : 0;
   const link = href(locale, `/exams/attempt/${r.id}`);
   const running = r.status === "in_progress";
-  const state = running ? T.inProgress : r.status === "graded" ? T.waiting : T.grading;
+  const state = running ? T.inProgress : r.status === "graded" ? T.waiting : r.incomplete ? T.incomplete : T.grading;
 
   return (
     <li className="flex flex-col rounded-3xl bg-card shadow-soft transition hover:shadow-hover">

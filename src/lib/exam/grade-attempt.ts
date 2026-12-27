@@ -36,14 +36,16 @@ export function gradeAttempt(items: GradeItem[], aiReady: boolean) {
       objective += result.score;
       return { questionId: it.questionId, status: "graded", score: result.score, gradedBy: "rule" };
     }
-    // Rules couldn't decide and AI isn't allowed (or not configured) → a teacher marks it.
+    // Rules couldn't decide and AI isn't allowed (or not configured) → a teacher marks it. No mark until then: never a zero.
     if (it.question.evaluation === "manual" || it.question.evaluation === "rule" || isStimulus(it.question.type) || !aiReady) {
-      return { questionId: it.questionId, status: "needs_review", score: 0, gradedBy: null };
+      return { questionId: it.questionId, status: "needs_review", score: null, gradedBy: null };
     }
     return { questionId: it.questionId, status: "pending", score: null, gradedBy: null };
   });
   const pending = rows.filter((r) => r.status === "pending").map((r) => r.questionId);
-  return { rows, objective, total: Math.max(0, objective), pending };
+  /** Some answer has no mark yet (the AI's turn or a teacher's): the result isn't final. */
+  const unmarked = rows.some((r) => r.score === null);
+  return { rows, objective, total: Math.max(0, objective), pending, unmarked };
 }
 
 /** No answer given: nothing selected, typed or paired. */
