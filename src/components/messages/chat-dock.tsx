@@ -15,6 +15,7 @@ import { DishaFace } from "@/components/help/disha-face";
 import { openSathi, takeWaiting, type DishaAsk } from "@/components/help/open-sathi";
 import { UserAvatar } from "@/components/ui/user-avatar";
 import { formatNumber, type Locale } from "@/lib/i18n/config";
+import { linkTarget, readTarget, type ChatTarget } from "@/lib/chat/links";
 import type { Dict } from "@/lib/i18n/dict";
 import { cn } from "@/lib/utils";
 
@@ -34,7 +35,8 @@ const DishaChat = dynamic(() => import("@/components/help/disha-chat").then((m) 
  *    tapping one opens the chat again. A new message while browsing adds or nudges a bubble.
  *    Hover (computers) or press and hold (phones) shows the close buttons. Bubbles survive a reload
  *    (only id, name and picture are kept in this browser, never message text).
- * /messages stays as the full page (and the target of push notifications); there the popup steps aside.
+ * /messages stays as the full page on computers; there the popup steps aside. On phones no chat is ever a
+ * page: a link to one opens the sheet (lib/chat/links.ts), and so does an address opened directly.
  * Disha is one more chat here (id "sathi"): a window or the phone sheet, a bubble when minimised, one of
  * the faces in the group bubble. The same on every page (the help centre, the docs, the course). On
  * /messages it has its own address (/messages/disha) and opens in the right pane like any conversation.
@@ -69,6 +71,8 @@ type Ctx = {
   closeApp: (id: string) => void;
   /** For the app's onClickCapture: a tapped link folds the app into its bubble first. */
   follow: (id: string, e: React.MouseEvent) => void;
+  /** A view inside the open chat (its settings, Disha's history): on phones "back" closes it first. Returns what its own back button calls. */
+  step: (close: () => void) => () => void;
 };
 
 const ChatCtx = createContext<Ctx | null>(null);
@@ -77,6 +81,9 @@ export const useChat = () => useContext(ChatCtx);
 const MAX_WINDOWS = 2; // open windows on a computer
 const POS = "nd.chat.pos"; // where the single chat bubble was dropped (per tab)
 const WIDE = "(min-width: 768px)";
+/** The last page that is not a chat, for a chat address opened by itself on a phone. */
+export const LAST_PAGE = "nd.chat.under";
+const isWide = () => window.matchMedia(WIDE).matches;
 /** Per account: two people sharing a browser never see each other's bubbles. */
 const STORE = "nd.chat.heads.v2";
 
@@ -93,7 +100,7 @@ function useWide() {
 }
 
 export function ChatDock({ locale, L, agent, children }: { locale: Locale; L: L; agent: A; children: ReactNode }) {
-  const { user } = useAccount();
+  const { user, status } = useAccount();
   const router = useRouter();
   const pathname = usePathname() ?? "";
   const onPage = pathname.startsWith(`/${locale}/messages`);
@@ -111,6 +118,8 @@ export function ChatDock({ locale, L, agent, children }: { locale: Locale; L: L;
   const [depth, setDepth] = useState(0); // history entries the phone sheet has pushed
   const [closingAll, setClosingAll] = useState(false); // the next "back" closes the whole sheet
   const restored = useRef(false);
+  const [settingsAsked, setSettingsAsked] = useState(0); // the list opens on its settings
+  const steps = useRef<(() => void)[]>([]); // views open inside the phone sheet, each one history entry
 
   // Bubbles survive a reload (id, name, picture only), per account.
   const owner = useRef<string | null>(null);
@@ -228,6 +237,7 @@ export function ChatDock({ locale, L, agent, children }: { locale: Locale; L: L;
     if (depth <= 0) return;
     const onPop = () => {
       if (closingAll) {
+        steps.current = [];
         setClosingAll(false);
         setDepth(0);
         setSheetChat(null);
@@ -238,6 +248,8 @@ export function ChatDock({ locale, L, agent, children }: { locale: Locale; L: L;
         return;
       }
       setDepth((d) => Math.max(0, d - 1));
+      const inner = steps.current.pop();
+      if (inner) return inner();
       if (sheetChat) {
         setSheetChat(null);
         if (sheetFromHead) setListOpen(false);
@@ -264,8 +276,14 @@ export function ChatDock({ locale, L, agent, children }: { locale: Locale; L: L;
       setListOpen(false);
       setSheetChat(null);
       setDepth(0);
+      steps.current = [];
     });
-  }, [pathname]);
+    try {
+      if (!onPage) sessionStorage.setItem(LAST_PAGE, pathname);
+    } catch {
+      /* private mode */
+    }
+  }, [pathname, onPage]);
 
   // No page scroll behind the phone sheet.
   useEffect(() => {
@@ -286,9 +304,18 @@ export function ChatDock({ locale, L, agent, children }: { locale: Locale; L: L;
 
   const openList = () => {
     if (onPage) return router.push(`/${locale}/messages`);
+    const phone = !isWide();
+    // A conversation is on the phone's screen: step back to the list behind it.
+    if (phone && listOpen) {
+      if (sheetChat && !sheetFromHead) return back();
+      setSheetChat(null);
+      setSheetFromHead(false);
+      void loadList();
+      return;
+    }
     setListOpen(true);
     void loadList();
-    if (!wide) push();
+    if (phone) push();
   };
 
   const local = (id: string) => id === SATHI || !!apps[id];
@@ -297,7 +324,7 @@ export function ChatDock({ locale, L, agent, children }: { locale: Locale; L: L;
     if (onPage) return router.push(`/${locale}/messages/${id === SATHI ? "disha" : id}`);
     if (!local(id) && (!threads[id] || fromHead)) void loadThread(id);
     // Asked directly: right after loading, `wide` may not be set yet.
-    if (window.matchMedia(WIDE).matches) {
+    if (isWide()) {
       setListOpen(false);
       setWins((w) => {
         const known = w.find((x) => x.id === id);
@@ -317,7 +344,8 @@ export function ChatDock({ locale, L, agent, children }: { locale: Locale; L: L;
         push(2);
         setSheetFromHead(false);
       } else {
-        push();
+        // From the list, or from another chat that covers it.
+        if (!sheetChat) push();
         setSheetFromHead(false);
       }
       setListOpen(true);
@@ -337,10 +365,19 @@ export function ChatDock({ locale, L, agent, children }: { locale: Locale; L: L;
   const remove = (id: string) => setWins((w) => w.filter((x) => x.id !== id));
 
   // Open Disha from anywhere (chat list, a button): a chat like the others.
+  /** Open what a chat address names. */
+  const openTarget = (t: ChatTarget) => {
+    if (t === "disha") return openSathi();
+    if (t !== "list" && t !== "settings") return openChat(t);
+    if (t === "settings") setSettingsAsked((n) => n + 1);
+    openList();
+  };
+  const targetRef = useRef(openTarget);
   const openRef = useRef(openChat);
   const listRef = useRef(listOpen);
   useEffect(() => {
     openRef.current = openChat;
+    targetRef.current = openTarget;
     listRef.current = listOpen;
   });
   useEffect(() => {
@@ -359,10 +396,57 @@ export function ChatDock({ locale, L, agent, children }: { locale: Locale; L: L;
     return () => window.removeEventListener("nd:sathi", on);
   }, [sathiHere, onPage, router, locale, agent.name]);
 
+  // Every link to a chat, wherever it is drawn (a menu, a notification, an answer, a search result): Disha is
+  // always the popup, and on phones so is everyone else. Seen before the link itself, whose own onClick still runs.
+  useEffect(() => {
+    if (quiet) return;
+    const on = (e: MouseEvent) => {
+      if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      const a = (e.target as Element | null)?.closest?.("a[href]") as HTMLAnchorElement | null;
+      if (!a || a.target === "_blank") return;
+      const url = new URL(a.href, window.location.href);
+      const t = url.origin === window.location.origin ? linkTarget(url.pathname) : null;
+      if (!t) return;
+      const phone = !isWide();
+      if (t === "disha" ? !sathiHere || (onPage && !phone) : !phone || !user) return;
+      e.preventDefault();
+      targetRef.current(t);
+    };
+    window.addEventListener("click", on, true);
+    return () => window.removeEventListener("click", on, true);
+  }, [quiet, sathiHere, onPage, user]);
+
+  // ?chat=… (a push, an e-mail or a bookmark on a phone): open it once, then tidy the address. Whose
+  // conversation it is, the server checks as always.
+  useEffect(() => {
+    if (status !== "ready" || onPage) return;
+    const u = new URL(window.location.href);
+    if (!u.searchParams.has("chat")) return;
+    const t = readTarget(u.searchParams.get("chat"));
+    u.searchParams.delete("chat");
+    window.history.replaceState(window.history.state, "", u.pathname + u.search + u.hash);
+    if (t && (user || t === "disha")) setTimeout(() => targetRef.current(t), 0);
+  }, [status, onPage, pathname, user]);
+
+  // A tapped notification while the site is open on a phone (public/sw.js): no page change.
+  useEffect(() => {
+    const sw = navigator.serviceWorker as ServiceWorkerContainer | undefined;
+    if (!sw || quiet || !user) return;
+    const on = (e: MessageEvent) => {
+      const d = e.data as { type?: string; url?: string } | null;
+      const t = d?.type === "nd:open" && d.url ? linkTarget(new URL(d.url, window.location.href).pathname) : null;
+      if (!t || isWide()) return;
+      e.ports[0]?.postMessage(true);
+      targetRef.current(t);
+    };
+    sw.addEventListener("message", on);
+    return () => sw.removeEventListener("message", on);
+  }, [quiet, user]);
+
   /** A link tapped inside Disha or an app: fold it away first, then go (so "back" on the next page returns here). */
   const follow = (id: string, e: React.MouseEvent) => {
     const a = (e.target as HTMLElement).closest("a[href]") as HTMLAnchorElement | null;
-    if (!a || a.target === "_blank" || e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
+    if (!a || e.defaultPrevented || a.target === "_blank" || e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
     const url = new URL(a.href, window.location.href);
     if (url.origin !== window.location.origin) return;
     e.preventDefault();
@@ -409,7 +493,13 @@ export function ChatDock({ locale, L, agent, children }: { locale: Locale; L: L;
     if (id) void loadThread(id);
   };
 
-  const ctx: Ctx = { openList, toggleList, openChat: (id) => openChat(id), listOpen, onPage, ask, asked, registerApp, slots, openApp, minimiseApp: minimise, closeApp: (id) => (remove(id), !wide && closeSheet()), follow };
+  const step = (close: () => void) => {
+    if (isWide()) return close;
+    steps.current.push(close);
+    push();
+    return () => window.history.back();
+  };
+  const ctx: Ctx = { openList, toggleList, openChat: (id) => openChat(id), listOpen, onPage, ask, asked, registerApp, slots, openApp, minimiseApp: minimise, closeApp: (id) => (remove(id), !wide && closeSheet()), follow, step };
   const thread = (id: string, variant: "sheet" | "window", extra: { onBack?: () => void; onClose?: () => void; actions?: ReactNode }) => (
     <ThreadSlot key={id} th={threads[id]} id={id} locale={locale} L={L} variant={variant} onChanged={() => refreshAll(id)} {...extra} />
   );
@@ -465,7 +555,7 @@ export function ChatDock({ locale, L, agent, children }: { locale: Locale; L: L;
 
           {/* Phones: a full-screen sheet */}
           {sheetUp && (
-            <div role="dialog" aria-modal aria-label={L.title} className="animate-sheet-up fixed inset-0 z-[60] flex h-dvh flex-col bg-card">
+            <Sheet label={L.title}>
               {sheetChat && local(sheetChat) ? (
                 localChat(sheetChat, true)
               ) : sheetChat ? (
@@ -500,6 +590,7 @@ export function ChatDock({ locale, L, agent, children }: { locale: Locale; L: L;
                   locale={locale}
                   L={L}
                   activeId={null}
+                  settingsAsked={settingsAsked}
                   onOpen={(id) => openChat(id)}
                   onRefresh={loadList}
                   actions={
@@ -511,7 +602,7 @@ export function ChatDock({ locale, L, agent, children }: { locale: Locale; L: L;
               ) : (
                 <Spinner />
               )}
-            </div>
+            </Sheet>
           )}
 
           {/* Computers: open conversation windows, docked left of the bubbles; one size for people, Disha and apps */}
@@ -556,6 +647,35 @@ export function ChatDock({ locale, L, agent, children }: { locale: Locale; L: L;
         </>
       )}
     </ChatCtx.Provider>
+  );
+}
+
+/** The phone sheet. While the keyboard is up it is as tall as what is left of the screen, so the box to write in stays in view. */
+function Sheet({ label, children }: { label: string; children: ReactNode }) {
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const vv = window.visualViewport;
+    if (!vv) return;
+    const fit = () => {
+      const el = ref.current;
+      if (!el) return;
+      const keyboard = vv.scale < 1.05 && window.innerHeight - vv.height > 80;
+      el.style.height = keyboard ? `${vv.height}px` : "";
+      el.style.top = keyboard ? `${vv.offsetTop}px` : "";
+      el.style.bottom = keyboard ? "auto" : "";
+    };
+    fit();
+    vv.addEventListener("resize", fit);
+    vv.addEventListener("scroll", fit);
+    return () => {
+      vv.removeEventListener("resize", fit);
+      vv.removeEventListener("scroll", fit);
+    };
+  }, []);
+  return (
+    <div ref={ref} role="dialog" aria-modal aria-label={label} className="animate-sheet-up fixed inset-0 z-[60] flex h-dvh flex-col overscroll-contain bg-card">
+      {children}
+    </div>
   );
 }
 

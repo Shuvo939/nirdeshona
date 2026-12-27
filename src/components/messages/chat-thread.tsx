@@ -41,7 +41,7 @@ const merge = (a: Msg[], b: Msg[]) => {
 };
 
 /**
- * One conversation, Messenger-style. `page`: full screen on phones, the right pane of /messages on wide
+ * One conversation, Messenger-style. `page`: the right pane of /messages on wide
  * screens. `sheet` and `window`: inside the chat popup (chat-dock.tsx) — full screen on phones, a docked
  * window on computers; `onBack` / `onClose` / `onChanged` replace page navigation there.
  * New messages, "seen" and typing arrive over the live socket; without it the thread polls slowly.
@@ -208,22 +208,16 @@ export function ChatThread({
     <div
       className={cn(
         "flex flex-col bg-card",
-        variant === "page" && "fixed inset-0 z-50 h-dvh md:static md:z-auto md:h-full md:overflow-hidden md:rounded-3xl md:shadow-soft",
+        variant === "page" && "h-full overflow-hidden rounded-3xl shadow-soft",
         variant !== "page" && "h-full min-h-0 overflow-hidden",
       )}
     >
       {/* Top bar */}
       <header className={cn("flex items-center gap-1.5 border-b border-border", variant === "window" ? "px-1.5 py-1.5" : "px-2 py-2 sm:px-3")}>
-        {onBack ? (
+        {onBack && (
           <button type="button" onClick={onBack} aria-label={L.back} className="grid size-10 shrink-0 place-items-center rounded-full hover:bg-muted">
             <ArrowLeft className="size-5" />
           </button>
-        ) : (
-          variant === "page" && (
-            <Link href={`/${locale}/messages`} aria-label={L.back} className="grid size-10 shrink-0 place-items-center rounded-full hover:bg-muted md:hidden">
-              <ArrowLeft className="size-5" />
-            </Link>
-          )
         )}
         <Link href={profileHref} className="flex min-w-0 flex-1 items-center gap-2.5 rounded-2xl px-1.5 py-1 hover:bg-muted/60">
           <UserAvatar name={other.name} image={other.image} className={variant === "window" ? "size-9" : "size-10"} />

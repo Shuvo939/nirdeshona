@@ -18,6 +18,7 @@ import { DishaFace } from "@/components/help/disha-face";
 import { openSathi } from "@/components/help/open-sathi";
 import { DISHA_EVENT, lastLine } from "@/lib/browser/disha-store";
 
+import { useChat } from "./chat-dock";
 import { MessageSettings } from "./message-ui";
 import { PushPrompt } from "./push-prompt";
 import { shortTime } from "./time";
@@ -73,6 +74,7 @@ export function ChatList({
   onOpen,
   activeId,
   onRefresh,
+  settingsAsked = 0,
   actions,
   compact = false,
 }: {
@@ -82,6 +84,8 @@ export function ChatList({
   onOpen?: (id: string) => void;
   activeId?: string | null;
   onRefresh?: () => void;
+  /** The popup: goes up each time the settings are asked for from outside. */
+  settingsAsked?: number;
   actions?: ReactNode;
   compact?: boolean;
 }) {
@@ -103,6 +107,19 @@ export function ChatList({
       .then((r) => setSettings(r ?? null))
       .catch(() => setSettings(null));
   };
+  const chat = useChat();
+  const leaveSettings = useRef<() => void>(() => {});
+  const openSettings = () => {
+    if (settings === null) leaveSettings.current = chat?.step(() => setSettings(null)) ?? (() => setSettings(null));
+    loadSettings();
+  };
+  const settingsRef = useRef(openSettings);
+  useEffect(() => {
+    settingsRef.current = openSettings;
+  });
+  useEffect(() => {
+    if (settingsAsked) queueMicrotask(() => settingsRef.current());
+  }, [settingsAsked]);
   const [typing, setTyping] = useState<Record<string, boolean>>({});
   const timers = useRef<Record<string, ReturnType<typeof setTimeout>>>({});
   const showTyping = (c: string, on: boolean) => {
@@ -187,7 +204,7 @@ export function ChatList({
     return (
       <div className="flex min-h-0 flex-1 flex-col">
         <div className={cn("flex items-center gap-1 px-2 pb-2", compact ? "pt-2" : "pt-3")}>
-          <button type="button" onClick={() => setSettings(null)} aria-label={L.back} className="grid size-10 place-items-center rounded-full hover:bg-muted">
+          <button type="button" onClick={() => leaveSettings.current()} aria-label={L.back} className="grid size-10 place-items-center rounded-full hover:bg-muted">
             <ArrowLeft className="size-5" />
           </button>
           <h2 className="mr-auto text-lg font-bold">{L.settingsTitle}</h2>
@@ -214,7 +231,7 @@ export function ChatList({
       <div className={cn("flex items-center justify-between gap-1 px-4 pb-2", compact ? "pt-3" : "pt-4")}>
         <Title className={cn("mr-auto font-bold", compact ? "text-xl" : "text-2xl")}>{L.title}</Title>
         {onOpen ? (
-          <button type="button" onClick={loadSettings} aria-label={L.settingsTitle} title={L.settingsTitle} className="grid size-10 place-items-center rounded-full transition hover:bg-muted">
+          <button type="button" onClick={openSettings} aria-label={L.settingsTitle} title={L.settingsTitle} className="grid size-10 place-items-center rounded-full transition hover:bg-muted">
             <Settings className="size-5" />
           </button>
         ) : (

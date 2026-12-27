@@ -1,6 +1,7 @@
 import { notFound } from "next/navigation";
 
 import { ChatList } from "@/components/messages/chat-list";
+import { PhoneChat } from "@/components/messages/phone-chat";
 import { requireUser } from "@/lib/auth/session";
 import { isLocale } from "@/lib/i18n/config";
 import { getDict } from "@/lib/i18n/dict";
@@ -8,8 +9,8 @@ import { listConversations } from "@/lib/messages";
 import { href } from "@/lib/utils";
 
 /**
- * Two panes like a chat app: conversations on the left, the open one on the right. On phones the
- * list is the page and a conversation opens full screen over it.
+ * Computers: two panes like a chat app, conversations on the left, the open one on the right. Phones
+ * have no such page: the same chat opens as the popup over the page before (PhoneChat, proxy.ts).
  */
 export default async function MessagesLayout({ children, params }: LayoutProps<"/[lang]/messages">) {
   const { lang } = await params;
@@ -20,11 +21,14 @@ export default async function MessagesLayout({ children, params }: LayoutProps<"
   const items = list.map((c) => ({ ...c, lastAt: c.lastAt.toISOString() }));
 
   return (
-    <div className="mx-auto flex w-full max-w-7xl gap-4 md:h-[calc(100dvh-4rem-1px)] md:p-4 lg:h-[calc(100dvh-4.5rem-1px)]">
-      <aside className="flex min-h-[calc(100dvh-4rem-1px)] w-full flex-col bg-card pb-20 md:min-h-0 md:w-[22rem] md:shrink-0 md:overflow-hidden md:rounded-3xl md:pb-0 md:shadow-soft lg:w-[24rem]">
-        <ChatList initial={items} locale={lang} L={L} />
-      </aside>
-      <section className="min-w-0 md:flex md:flex-1 md:flex-col">{children}</section>
-    </div>
+    <>
+      <PhoneChat locale={lang} />
+      <div className="mx-auto hidden h-[calc(100dvh-4rem-1px)] w-full max-w-7xl gap-4 p-4 md:flex lg:h-[calc(100dvh-4.5rem-1px)]">
+        <aside className="flex min-h-0 w-[22rem] shrink-0 flex-col overflow-hidden rounded-3xl bg-card shadow-soft lg:w-[24rem]">
+          <ChatList initial={items} locale={lang} L={L} />
+        </aside>
+        <section className="flex min-w-0 flex-1 flex-col">{children}</section>
+      </div>
+    </>
   );
 }

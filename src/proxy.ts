@@ -5,6 +5,7 @@ import { DEFAULT_LOCALE, LOCALE_COOKIE, isLocale } from "@/lib/i18n/config";
 import { isScannerPath } from "@/lib/bots";
 import { EXAM_PICK_COOKIE, parsePick, pickQuery } from "@/lib/exam/pick";
 import { BLOG_HOST, blogRoute } from "@/lib/edge/blog-host.mjs";
+import { chatTarget, isPhone, pageUnder } from "@/lib/chat/links";
 
 /*
  * Runs before every page (cached or not), so it must stay cheap: no database, no session lookup.
@@ -13,6 +14,7 @@ import { BLOG_HOST, blogRoute } from "@/lib/edge/blog-host.mjs";
  * - Every page lives under /bn (default) or /en; other paths redirect to the last language used.
  * - The account hint cookie follows the session cookie (see lib/auth/cookies.ts).
  * - A member with a class in their setup opens /exams straight on it (lib/exam/pick.ts).
+ * - A chat address opened directly on a phone opens the chat popup over a page (lib/chat/links.ts).
  * - On blog.nirdeshona.com, /bn/education is the app's /bn/blog/education (the address stays);
  *   the Worker already sent main-site pages back to nirdeshona.com (lib/edge/blog-host.mjs).
  */
@@ -44,6 +46,13 @@ export function proxy(request: NextRequest) {
       const to = request.nextUrl.clone();
       to.pathname = `/${first}/login`;
       to.search = `?next=${encodeURIComponent(pathname + request.nextUrl.search)}`;
+      return NextResponse.redirect(to, 307);
+    }
+    // Chats are popups on phones, and Disha is one for guests everywhere. In-app moves (RSC) are the dock's own work.
+    const chat = request.headers.get("rsc") ? null : chatTarget(pathname);
+    if (chat && (chat === "disha" ? !signedIn || isPhone(request.headers) : signedIn && isPhone(request.headers))) {
+      const to = new URL(pageUnder(request.headers.get("referer"), request.headers.get("host"), first), request.url);
+      to.searchParams.set("chat", chat);
       return NextResponse.redirect(to, 307);
     }
     // Disha has no page of its own: old links open the assistant in the help centre.
