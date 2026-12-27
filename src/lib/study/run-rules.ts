@@ -1,3 +1,4 @@
+import type { PageJob, PdfItem } from "@/lib/pdfchat/jobs";
 import type { Feedback, Part } from "@/lib/writing/rules";
 import { rightAnswer, type Hardness, type QuizAnswer, type QuizQuestion, type QuizType } from "@/lib/quizmaker/rules";
 
@@ -9,7 +10,7 @@ export type RunTool = (typeof RUN_TOOLS)[number];
 export type RunData = {
   writing: { input: { question: string; parts: Part[]; level: string | null; bankId: string | null }; result: Feedback };
   quiz: { input: { text: string; count: number; type: QuizType; hardness: Hardness }; result: { questions: QuizQuestion[]; answers?: QuizAnswer[] } };
-  pdf: { input: { file: string; job: string; pages: string }; result: { answer: string } };
+  pdf: { input: { file: string; job: PageJob; /** "3–8" */ pages: string }; result: { answer: string; items: PdfItem[] } };
 };
 
 export type Run<T extends RunTool = RunTool> = {
@@ -32,5 +33,5 @@ export function shared(run: Run): Run {
 export function publicText(run: Run): string {
   if (run.tool === "quiz") return [run.title, ...run.result.questions.flatMap((q) => [q.stem, ...q.options, rightAnswer(q, "bn"), q.explanation])].join("\n");
   if (run.tool === "writing") return [run.title, run.input.question, ...run.input.parts.map((p) => p.answer)].join("\n");
-  return [run.title, run.result.answer].join("\n");
+  return [run.title, run.result.answer, ...run.result.items.flatMap((i) => [i.front, i.back])].join("\n");
 }

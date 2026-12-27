@@ -257,6 +257,11 @@ export const DOC_PAGES: DocMeta[] = [
    },
    {
     "depth": 2,
+    "id": "pdf-সহকারী",
+    "text": "PDF সহকারী"
+   },
+   {
+    "depth": 2,
     "id": "ছবি-থেকে-লেখা",
     "text": "ছবি থেকে লেখা"
    },
@@ -609,6 +614,11 @@ export const DOC_PAGES: DocMeta[] = [
     "depth": 2,
     "id": "ডিসেম্বর-২০২৬",
     "text": "ডিসেম্বর ২০২৬"
+   },
+   {
+    "depth": 3,
+    "id": "pdf-সহকারী-নতুন-করে",
+    "text": "PDF সহকারী নতুন করে"
    },
    {
     "depth": 3,
@@ -1691,7 +1701,7 @@ export const DOC_PAGES: DocMeta[] = [
   "description": "Written-answer check, quizzes from your notes, text from photos, your own cards and history.",
   "order": 45,
   "updated": "2026-12-28",
-  "minutes": 2,
+  "minutes": 3,
   "headings": [
    {
     "depth": 2,
@@ -1707,6 +1717,11 @@ export const DOC_PAGES: DocMeta[] = [
     "depth": 2,
     "id": "quiz-from-your-notes",
     "text": "Quiz from your notes"
+   },
+   {
+    "depth": 2,
+    "id": "pdf-assistant",
+    "text": "PDF assistant"
    },
    {
     "depth": 2,
@@ -2057,6 +2072,11 @@ export const DOC_PAGES: DocMeta[] = [
     "depth": 2,
     "id": "december-2026",
     "text": "December 2026"
+   },
+   {
+    "depth": 3,
+    "id": "the-pdf-assistant-made-anew",
+    "text": "The PDF assistant, made anew"
    },
    {
     "depth": 3,

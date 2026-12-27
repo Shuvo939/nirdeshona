@@ -18,8 +18,9 @@ export const loadMathLive = async () => {
 };
 /** pdf.js with its worker (a separate file the bundler emits), for reading PDFs in the browser. */
 export const loadPdfJs = async () => {
-  const pdfjs = await import("pdfjs-dist");
-  pdfjs.GlobalWorkerOptions.workerSrc = new URL("pdfjs-dist/build/pdf.worker.min.mjs", import.meta.url).toString();
+  // The build for older browsers: many phones here are a few years old.
+  const pdfjs = (await import("pdfjs-dist/legacy/build/pdf.mjs")) as unknown as typeof import("pdfjs-dist");
+  pdfjs.GlobalWorkerOptions.workerSrc = new URL("pdfjs-dist/legacy/build/pdf.worker.min.mjs", import.meta.url).toString();
   return pdfjs;
 };
 /** Tesseract, reading print from photos; its worker, core and language files are in /vendor/ocr (lib/browser/ocr.ts). */

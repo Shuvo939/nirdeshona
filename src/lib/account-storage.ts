@@ -14,6 +14,12 @@ export function accountKey(base: string, userId: string): string {
 
 /** Remove every per-account key from this browser (sign-out, or a different account signed in). */
 export function forgetAccountStorage(): void {
+  try {
+    // The person's own PDFs (lib/browser/pdf-shelf).
+    globalThis.indexedDB?.deleteDatabase("nd-pdf");
+  } catch {
+    /* private mode */
+  }
   for (const store of [safe(() => localStorage), safe(() => sessionStorage)]) {
     if (!store) continue;
     try {

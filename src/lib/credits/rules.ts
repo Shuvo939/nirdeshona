@@ -7,6 +7,7 @@
 export const ACTIONS = {
   tutor: { credits: 4, bn: "দিশার পড়ার উত্তর", en: "Study answer from Disha" },
   pdf: { credits: 4, bn: "PDF সহকারীর উত্তর", en: "PDF assistant answer" },
+  pdfjob: { credits: 10, bn: "PDF-এর সারাংশ, সংজ্ঞা বা প্রশ্ন", en: "PDF summary, definitions or questions" },
   grade: { credits: 3, bn: "প্র্যাকটিসের লিখিত উত্তর মূল্যায়ন", en: "Marking a written practice answer" },
   writing: { credits: 5, bn: "লিখিত উত্তর যাচাই", en: "Written-answer check" },
   coach: { credits: 7, bn: "কোচের পরিকল্পনা", en: "Coach's plan" },

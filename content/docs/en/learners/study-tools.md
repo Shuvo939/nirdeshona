@@ -23,6 +23,11 @@ Bring the text in five ways: paste it, photograph the page, take it from a PDF, 
 
 At the end you can replay what you missed, put it in revision, get new questions from the same text, or challenge a friend with a link. Your friend doesn't see your notes or answers.
 
+## PDF assistant
+Open your own PDF, read it and ask. Press the page under an answer to open that place, coloured. One tap gives a summary, key definitions, likely questions or a quiz, from the whole PDF or the pages you choose. Select any text to have it explained, translated or turned into questions.
+
+For a scanned PDF, or one in an old Bijoy font, press **Read text from the pictures**. It is read on your own device, for free. The file and its conversation stay in that browser only and are erased when you sign out.
+
 ## Text from a photo
 Where you see the camera sign, a photo of the page puts its text in the box. Printed Bangla and English is read on your own phone: free, and the photo goes nowhere. The first use downloads about 6 MB. Handwriting needs AI and costs credits; the price is shown first. Check the text before you use it.
 

@@ -6,6 +6,8 @@ import { systemPrompt as ictPrompt } from "@/lib/ict/tutor-rules";
 import { SUMMARY_CONTRACT } from "@/lib/notes/contract";
 import { summaryPrompt, textHash } from "@/lib/notes/summary-rules";
 import { PDF_CONTRACT, pagesNamed } from "@/lib/pdfchat/contract";
+import { PDF_JOB_CONTRACT } from "@/lib/pdfchat/job-contract";
+import { jobPrompt, PAGE_JOBS, PASSAGE_JOBS } from "@/lib/pdfchat/jobs";
 import { systemPrompt as pdfPrompt } from "@/lib/pdfchat/rules";
 import { SCAN_CONTRACT } from "@/lib/photo/contract";
 import { scanPrompt } from "@/lib/photo/rules";
@@ -23,12 +25,13 @@ const BN = "উদ্ভিদ সূর্যের আলো ব্যবহ�
 const EN = "Plants use sunlight to make their own food, and this process is called photosynthesis";
 
 const WRITTEN = { question: "প্রবাসী আয়ের ভূমিকা কী?", level: null, parts: [{ label: "", answer: "প্রবাসী আয় বৈদেশিক মুদ্রার রিজার্ভ বাড়ায়।", marks: 5 }] };
-const ALL = [PDF_CONTRACT, TUTOR_CONTRACT, ICT_TUTOR_CONTRACT, SUMMARY_CONTRACT, QUIZ_CONTRACT, COACH_CONTRACT, WRITING_CONTRACT, SCAN_CONTRACT];
+const ALL = [PDF_CONTRACT, PDF_JOB_CONTRACT, TUTOR_CONTRACT, ICT_TUTOR_CONTRACT, SUMMARY_CONTRACT, QUIZ_CONTRACT, COACH_CONTRACT, WRITING_CONTRACT, SCAN_CONTRACT];
 
 describe("contracts", () => {
   it("a changed prompt needs a new version: update the hash and the number in `id` together", () => {
     const prompts: Record<string, string> = {
       [PDF_CONTRACT.id]: pdfPrompt("bn", "a.pdf", []) + pdfPrompt("en", "a.pdf", []),
+      [PDF_JOB_CONTRACT.id]: [...PAGE_JOBS, ...PASSAGE_JOBS].map((j) => jobPrompt(j, "bn", "a.pdf", []) + jobPrompt(j, "en", "a.pdf", [])).join(""),
       [TUTOR_CONTRACT.id]: tutorPrompt("bn", [], true) + tutorPrompt("en", [], false, { mode: "hint", here: true }),
       [ICT_TUTOR_CONTRACT.id]: ictPrompt("explain", null, true) + ictPrompt("code", { title: "t", text: "x" }),
       [SUMMARY_CONTRACT.id]: summaryPrompt("bn", "c") + summaryPrompt("en", "c"),
@@ -42,6 +45,7 @@ describe("contracts", () => {
         "coach.v1": "3e9ec2abc3d7230d",
         "ict-tutor.v1": "49bb4c7d96f00a25",
         "pdf.v1": "e49952b8d3e25e0c",
+        "pdfjob.v1": "10661b48831190a2",
         "quizmaker.v2": "47a75976d362d0f6",
         "scan.v1": "a338464af037b62c",
         "summary.v1": "58e0f4975bd1b74d",

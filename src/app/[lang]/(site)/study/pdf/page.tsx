@@ -1,16 +1,15 @@
 import type { Metadata } from "next";
-import { LogIn, FileText } from "@/components/icons";
 import { notFound } from "next/navigation";
 
-import { IconArt } from "@/components/illustrations/art";
-import { PdfAssistant } from "@/components/study/pdf-assistant";
-import Link from "@/components/ui/link";
-import { PageHero } from "@/components/ui/page-hero";
+import { ToolShell } from "@/components/study/kit/shell";
+import { PdfTool } from "@/components/study/pdf/pdf-tool";
+import { PdfRun } from "@/components/study/pdf/run";
 import { getSessionUser } from "@/lib/auth/session";
+import { creditsFor } from "@/lib/credits";
 import { isLocale } from "@/lib/i18n/config";
 import { getDict } from "@/lib/i18n/dict";
-import { creditsFor } from "@/lib/credits";
-import { href } from "@/lib/utils";
+import { readPrefs } from "@/lib/prefs";
+import { getRun } from "@/lib/study/runs";
 
 export async function generateMetadata({ params }: PageProps<"/[lang]/study/pdf">): Promise<Metadata> {
   const { lang } = await params;
@@ -19,44 +18,19 @@ export async function generateMetadata({ params }: PageProps<"/[lang]/study/pdf"
   return { title: t.title, description: t.text, alternates: { canonical: `/${lang}/study/pdf`, languages: { bn: "/bn/study/pdf", en: "/en/study/pdf" } } };
 }
 
-export default async function PdfPage({ params }: PageProps<"/[lang]/study/pdf">) {
-  const { lang } = await params;
+export default async function PdfPage({ params, searchParams }: PageProps<"/[lang]/study/pdf">) {
+  const [{ lang }, sp] = await Promise.all([params, searchParams]);
   if (!isLocale(lang)) notFound();
-  const t = getDict(lang);
-  const L = t.study.pdf;
+  const L = getDict(lang).study.pdf;
   const user = await getSessionUser();
-  const credits = user && (await creditsFor(user.id));
-
+  const [credits, run, prefs] = user ? await Promise.all([creditsFor(user.id), getRun(user.id, typeof sp.run === "string" ? sp.run : undefined, "pdf"), readPrefs(user.id)]) : [null, null, null];
   return (
-    <>
-      <PageHero
-        title={L.title}
-        text={L.text}
-        crumbs={[{ label: t.nav.home, href: href(lang, "/") }, { label: t.study.title, href: href(lang, "/study") }, { label: L.title }]}
-        aside={
-          <IconArt>
-            <FileText className="size-[38%]" />
-          </IconArt>
-        }
-      />
-      <div className="mx-auto max-w-3xl px-4 pb-10">
-        {user && credits ? (
-          <PdfAssistant L={L} lang={lang} userId={user.id} credits={{ ...credits, cost: credits.prices.pdf }} C={t.study.chats} />
-        ) : (
-          <section className="flex flex-col items-start justify-between gap-4 rounded-3xl bg-card p-6 shadow-soft sm:flex-row sm:items-center sm:p-8">
-            <div>
-              <h2 className="text-lg font-semibold">{L.login}</h2>
-              <p className="mt-1 text-sm text-muted-foreground">{L.loginText}</p>
-            </div>
-            <Link
-              href={`/${lang}/login?next=${encodeURIComponent(`/${lang}/study/pdf`)}`}
-              className="inline-flex h-11 shrink-0 items-center gap-2 rounded-full bg-foreground px-6 text-sm font-semibold text-background"
-            >
-              <LogIn className="size-4" /> {t.nav.login}
-            </Link>
-          </section>
-        )}
-      </div>
-    </>
+    <ToolShell lang={lang} tool="pdf" title={L.title} text={L.text} history={user ? "pdf" : undefined} keeps={prefs?.toolHistory ?? true}>
+      {run ? (
+        <PdfRun key={run.id} lang={lang} run={run} />
+      ) : (
+        <PdfTool lang={lang} text={L.text} userId={user?.id ?? null} credits={credits && { left: credits.left, renewsAt: credits.renewsAt, costs: { ask: credits.prices.pdf, job: credits.prices.pdfjob, scan: credits.prices.scan } }} />
+      )}
+    </ToolShell>
   );
 }

@@ -9,7 +9,7 @@ import { passageScore, searchTerms } from "@/lib/tutor/rules";
  */
 
 export type PdfLang = "bn" | "en";
-export type PdfPage = { page: number; text: string };
+export type PdfPage = { page: number; text: string; /** Read from the page's picture: nothing to repair. */ read?: boolean };
 export type Chunk = { page: number; text: string };
 export type PdfTurn = { role: "user" | "assistant"; text: string };
 
@@ -50,7 +50,7 @@ export const skeleton = (s: string) => s.replace(/[\u0981-\u0983\u09BC\u09BE-\u0
 export function chunkPages(pages: PdfPage[]): Chunk[] {
   const out: Chunk[] = [];
   for (const p of pages) {
-    const text = repairBangla(p.text).replace(/[ \t]+/g, " ").replace(/\s*\n\s*/g, "\n").trim();
+    const text = (p.read ? p.text : repairBangla(p.text)).replace(/[ \t]+/g, " ").replace(/\s*\n\s*/g, "\n").trim();
     let rest = text;
     while (rest.length > 0) {
       if (rest.length <= CHUNK_CHARS * 1.3) {

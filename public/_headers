@@ -25,6 +25,9 @@
 /vendor/ict/*
   ! Cache-Control
   Cache-Control: public, max-age=86400
+/vendor/pdfjs/*
+  ! Cache-Control
+  Cache-Control: public, max-age=2592000
 /vendor/ocr/*
   ! Cache-Control
   Cache-Control: public, max-age=2592000
