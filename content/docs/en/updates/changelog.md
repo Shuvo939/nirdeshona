@@ -7,6 +7,9 @@ updated: 2026-12-28
 
 ## December 2026
 
+### Formulas and symbols in PDFs
+Powers, fractions, chemical symbols, Greek letters, sums and integrals now come out of a PDF in their right places. For a question about a formula or a figure the PDF assistant also looks at the page itself, and formulas in its answers look as they do in a book. [More](/docs/learners/study-tools)
+
 ### A photo or a PDF wherever you type
 The boxes for notes, written answers, quizzes and posts now take a PDF as well as a photo of the page. Scanned PDFs, and Bangla ones that lose their conjuncts, are read properly on your own device, without credits. [More](/docs/learners/study-tools)
 

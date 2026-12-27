@@ -44,10 +44,10 @@ describe("contracts", () => {
       {
         "coach.v1": "3e9ec2abc3d7230d",
         "ict-tutor.v1": "49bb4c7d96f00a25",
-        "pdf.v2": "126268936b375ea2",
-        "pdfjob.v2": "e44705a5438b9a5a",
+        "pdf.v2": "4003679d0456eb58",
+        "pdfjob.v2": "552fc02b506a219e",
         "quizmaker.v2": "47a75976d362d0f6",
-        "scan.v1": "a338464af037b62c",
+        "scan.v2": "69548b48205b2cad",
         "summary.v1": "58e0f4975bd1b74d",
         "tutor.v1": "2222d46a1f4df765",
         "writing.v2": "325aa9f1dfb22723",

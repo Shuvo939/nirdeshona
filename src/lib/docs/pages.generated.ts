@@ -617,6 +617,11 @@ export const DOC_PAGES: DocMeta[] = [
    },
    {
     "depth": 3,
+    "id": "pdf-এর-সূত্র-আর-চিহ্ন-এখন-ঠিকঠাক",
+    "text": "PDF-এর সূত্র আর চিহ্ন এখন ঠিকঠাক"
+   },
+   {
+    "depth": 3,
     "id": "যেখানে-লেখা-দিতে-হয়-সেখানেই-ছবি-বা-pdf",
     "text": "যেখানে লেখা দিতে হয়, সেখানেই ছবি বা PDF"
    },
@@ -2077,6 +2082,11 @@ export const DOC_PAGES: DocMeta[] = [
     "depth": 2,
     "id": "december-2026",
     "text": "December 2026"
+   },
+   {
+    "depth": 3,
+    "id": "formulas-and-symbols-in-pdfs",
+    "text": "Formulas and symbols in PDFs"
    },
    {
     "depth": 3,

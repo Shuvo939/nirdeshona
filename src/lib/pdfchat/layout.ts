@@ -6,7 +6,9 @@
  * `hard`, so a picture of it can go along or be read instead.
  */
 
-export type Piece = { str: string; x: number; /** Baseline, from the bottom of the page. */ y: number; w: number; /** Font size. */ h: number; eol?: boolean };
+import { indentCode, type PlacedLine } from "./code";
+
+export type Piece = { str: string; x: number; /** Baseline, from the bottom of the page. */ y: number; w: number; /** Font size. */ h: number; eol?: boolean; /** Letters of one width: program code. */ mono?: boolean };
 export type Laid = { text: string; hard: boolean };
 
 /** Adobe's Symbol font, whose signs many PDFs (and Word's old equations) give as U+F000 + code. */
@@ -23,8 +25,8 @@ const PARTS = /[\u2320\u2321\u239B-\u23B3\uF0E6-\uF0EF\uF0F3-\uF0FE]/;
 
 /** Signs in their usual form: 𝑥 → x, ﬁ → fi, a Symbol font's own codes → the signs they show. */
 export function plainSigns(s: string): string {
-  if (!/[\uFB00-\uFB06\uF020-\uF0FE\u{1D400}-\u{1D7FF}]/u.test(s)) return s;
-  return s.replace(/[\uFB00-\uFB06\u{1D400}-\u{1D7FF}]/gu, (c) => c.normalize("NFKC")).replace(/[\uF020-\uF0FE]/g, (c) => SYMBOL[c.charCodeAt(0) - 0xf000] ?? c);
+  if (!/[\uFB00-\uFB06\uFB50-\uFDFF\uFE70-\uFEFC\uF020-\uF0FE\u{1D400}-\u{1D7FF}]/u.test(s)) return s;
+  return s.replace(/[\uFB00-\uFB06\uFB50-\uFDFF\uFE70-\uFEFC\u{1D400}-\u{1D7FF}]/gu, (c) => c.normalize("NFKC")).replace(/[\uF020-\uF0FE]/g, (c) => SYMBOL[c.charCodeAt(0) - 0xf000] ?? c);
 }
 
 const RAISED: Record<string, string> = Object.fromEntries([..."0123456789+-−=()abcdefghijklmnoprstuvwxyz"].map((c, i) => [c, [..."⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻⁻⁼⁽⁾ᵃᵇᶜᵈᵉᶠᵍʰⁱʲᵏˡᵐⁿᵒᵖʳˢᵗᵘᵛʷˣʸᶻ"][i]]));
@@ -46,7 +48,7 @@ export function script(text: string, up: boolean): string {
 
 type Part = { text: string; x: number; end: number; /** Raised or lowered: glued to what stands before it. */ script?: boolean; /** A fraction: written once its own small signs are in place. */ over?: [Seg, Seg] };
 /** Pieces on one baseline that belong together: a line of text, or one side of a fraction. */
-type Seg = { parts: Part[]; x: number; end: number; y: number; h: number; order: number; eol: boolean; /** The segments this one was put together from. */ of?: Seg[] };
+type Seg = { parts: Part[]; x: number; end: number; y: number; h: number; order: number; eol: boolean; mono?: boolean; /** The segments this one was put together from. */ of?: Seg[] };
 
 const near = (a: number, b: number, by: number) => Math.abs(a - b) <= by;
 
@@ -57,7 +59,9 @@ function segmentsOf(pieces: Piece[]): Seg[] {
     const str = plainSigns(p.str);
     if (!str.trim()) {
       const part = last?.parts.at(-1);
-      if (part && str && !/\s$/.test(part.text)) part.text += " ";
+      // Right to left, a space standing right of a letter comes before it.
+      if (part && str && /[\u0590-\u08FF]/.test(part.text) && p.x > part.x) part.text = ` ${part.text.trimStart()}`;
+      else if (part && str && !/\s$/.test(part.text)) part.text += " ";
       if (last && p.eol) last.eol = true;
       continue;
     }
@@ -80,14 +84,18 @@ function segmentsOf(pieces: Piece[]): Seg[] {
       last = host;
       continue;
     }
-    last = { parts: [{ text: str, x: p.x, end }], x: p.x, end, y: p.y, h, order: segs.length, eol: !!p.eol };
+    last = { parts: [{ text: str, x: p.x, end }], x: p.x, end, y: p.y, h, order: segs.length, eol: !!p.eol, mono: p.mono };
     segs.push(last);
   }
   return segs;
 }
 
+/** Arabic, Urdu, Hebrew: the line runs from the right. */
+const rightToLeft = (parts: Part[]) => parts.length > 1 && (parts.map((p) => p.text).join("").match(/[\u0590-\u08FF]/g)?.length ?? 0) > parts.reduce((n, p) => n + p.text.length, 0) / 3;
+
 function write(s: Seg): string {
   const parts = [...s.parts].sort((a, b) => a.x - b.x || Number(!!a.script) - Number(!!b.script));
+  if (rightToLeft(parts)) return parts.reverse().reduce((t, p, i) => t + (i && !/\s$/.test(t) && !/^\s/.test(p.text) && parts[i - 1].x - p.end > 0.15 * s.h ? " " : "") + p.text, "");
   let out = "";
   let end = 0;
   for (const p of parts) {
@@ -257,17 +265,22 @@ export function layText(pieces: Piece[]): Laid {
     segs = joinLines(all.filter((s) => !inside.includes(s)));
     hard ||= inside.length > 0;
   }
-  let out = "";
+  const lines: PlacedLine[] = [];
   let before: Seg | undefined;
   for (const s of segs) {
     const beside = before && near(before.y, s.y, 0.12 * s.h) && s.x > before.end;
-    out = `${out.trimEnd()}${before ? (beside ? " " : "\n") : ""}${write(s)}`;
+    const last = lines.at(-1);
+    if (beside && last) {
+      last.text = `${last.text.trimEnd()} ${write(s)}`;
+      last.end = Math.max(last.end, s.end);
+    } else lines.push({ text: write(s).trimEnd(), x: s.x, end: s.end, mono: s.mono });
     before = s;
   }
-  const text = out
+  const text = indentCode(lines)
+    .join("\n")
     .replace(/[\uF0E6-\uF0EF\uF0F3-\uF0FE]/g, "")
-    .replace(/ {2,}/g, " ")
-    .replace(/ +([,;।)])/g, "$1")
+    .replace(/(\S) {2,}/g, "$1 ")
+    .replace(/(\S) +([,;।)])/g, "$1$2")
     .normalize("NFC");
   return { text, hard: hard || mathInside(text) };
 }

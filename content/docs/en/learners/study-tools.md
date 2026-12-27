@@ -28,6 +28,8 @@ Open your own PDF, read it and ask. Press the page under an answer to open that 
 
 For a scanned PDF, or one in an old Bijoy font, press **Read text from the pictures**. It is read on your own device, for free. The file and its conversation stay in that browser only and are erased when you sign out.
 
+Formulas, equations, chemical symbols and fractions in a PDF are read in their right places. When your question is about a formula or a figure, a picture of that page goes to the AI too, so no sign is lost. It costs no extra credits.
+
 ## Text from a photo or PDF
 Where you see the camera sign, a photo of the page or a PDF puts its text in the box. For a PDF, choose from which page to which. Printed Bangla and English is read on your own device, scanned PDFs too: free, and the file goes nowhere. The first use downloads about 6 MB. Handwriting needs AI and costs credits; the price is shown first. Check the text before you use it.
 

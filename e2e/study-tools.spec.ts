@@ -117,6 +117,77 @@ test("text from a PDF: its own text, and a scanned page read on the device", asy
   expect(paid).toEqual([]);
 });
 
+test("formulas in a PDF: kept in the text, read by AI on request, and shown as a picture to the PDF assistant", async ({ browser, baseURL }) => {
+  test.setTimeout(150_000);
+  const page = await (await browser.newContext({ storageState: authFile("student"), baseURL, viewport: { width: 390, height: 844 } })).newPage();
+  const paper = await browser.newPage();
+  await paper.setContent(`<body style="font:20px/2 serif">The energy of a body at rest is given by the famous relation below.<br>E = mc<sup>2</sup> and water is H<sub>2</sub>O<br>
+    <span style="display:inline-flex;align-items:center;gap:4px">v = <span style="display:inline-block;text-align:center;line-height:1.2"><span style="display:block;border-bottom:1px solid">s</span>t</span></span></body>`);
+  const pdf = { name: "energy.pdf", mimeType: "application/pdf", buffer: await paper.pdf({ width: "700px", height: "500px" }) };
+  await paper.close();
+
+  let read = 0;
+  await page.route("**/api/study/photo", (r) => {
+    if (r.request().method() === "GET") return r.fulfill({ json: { signedIn: true, left: 40, renewsAt: null, cost: 6 } });
+    read++;
+    return r.fulfill({ json: { ok: true, text: "$E = mc^2$, $v = \\frac{s}{t}$", unclear: [], remaining: 34 } });
+  });
+  await page.goto("/bn/study/quiz-maker");
+  await ready(page);
+  await page.locator('[data-sources] input[type="file"]').setInputFiles(pdf);
+  await page.locator("[data-pdf-take]").click({ timeout: 60_000 });
+  const result = page.locator("[data-photo-result]");
+  await expect(result).toHaveValue(/E = mc²/, { timeout: 60_000 });
+  await expect(result).toHaveValue(/H₂O/);
+  await expect(result).toHaveValue(/v = s\/t/);
+  expect(read).toBe(0);
+  await page.locator("[data-photo-maths]").click();
+  await expect(result).toHaveValue(/\\frac\{s\}\{t\}/);
+  expect(read).toBe(1);
+  await expect(page.locator("[data-photo-maths]")).toHaveCount(0);
+
+  let sent: { chunks: { text: string }[]; picture?: { jpeg: string; pages: number[] } } | null = null;
+  await page.route("**/api/study/pdf", (r) => {
+    sent = r.request().postDataJSON();
+    return r.fulfill({ json: { ok: true, answer: "ভর আর শক্তির সম্পর্ক: $E = mc^2$ (p. 1)", pages: [1], remaining: 30 } });
+  });
+  await page.goto("/bn/study/pdf");
+  await ready(page);
+  await page.locator("#pdf-file").setInputFiles(pdf);
+  await page.locator('[data-pdf-tab="talk"]').click({ timeout: 60_000 });
+  await page.getByRole("textbox").first().fill("energy relation কী বোঝায়?");
+  await page.keyboard.press("Enter");
+  await expect(page.locator(".katex").first()).toBeVisible({ timeout: 30_000 });
+  expect(sent!.picture?.pages).toEqual([1]);
+  expect(sent!.picture!.jpeg.startsWith("/9j/")).toBe(true);
+  expect(sent!.chunks[0].text).toContain("E = mc²");
+});
+
+test("code keeps its indentation, Arabic its order, and a page with a circuit offers the AI reading", async ({ browser, baseURL }) => {
+  test.setTimeout(120_000);
+  const page = await (await browser.newContext({ storageState: authFile("student"), baseURL, viewport: { width: 390, height: 844 } })).newPage();
+  const paper = await browser.newPage();
+  const code = "for i in range(3):\n    if i > 1:\n        print(i)";
+  const gate = '<path d="M40 10h30a20 20 0 0 1 0 40h-30z" fill="none" stroke="#000"/>';
+  const book = (figure: string) => `<body style="font:18px/1.6 serif"><p>This program prints the numbers above one, using a loop.</p><pre style="font:15px monospace">${code}</pre><p dir="rtl" style="font-size:22px">بسم الله الرحمن الرحيم</p>${figure}</body>`;
+  const make = async (html: string) => {
+    await paper.setContent(html);
+    return { name: "ict.pdf", mimeType: "application/pdf", buffer: await paper.pdf({ width: "700px", height: "700px" }) };
+  };
+  await page.route("**/api/study/photo", (r) => r.fulfill({ json: { signedIn: true, left: 40, renewsAt: null, cost: 6 } }));
+  const result = page.locator("[data-photo-result]");
+  for (const [figure, offered] of [["", 0], [`<svg width="400" height="80">${[0, 90, 180, 270].map((x) => `<g transform="translate(${x})">${gate}</g>`).join("")}</svg>`, 1]] as const) {
+    await page.goto("/bn/study/quiz-maker");
+    await ready(page);
+    await page.locator('[data-sources] input[type="file"]').setInputFiles(await make(book(figure)));
+    await page.locator("[data-pdf-take]").click({ timeout: 60_000 });
+    await expect(result).toBeVisible({ timeout: 60_000 });
+    expect(await result.inputValue()).toContain(code);
+    expect(await result.inputValue()).toMatch(/بسم الله الرحمن الرح[يی]م/);
+    await expect(page.locator("[data-photo-maths]")).toHaveCount(offered);
+  }
+});
+
 test("quiz: history, play, mistakes to revision, share and its end, delete and restore", async ({ browser, baseURL }) => {
   test.setTimeout(150_000);
   const page = await (await browser.newContext({ storageState: authFile("student"), baseURL, viewport: { width: 390, height: 844 } })).newPage();
