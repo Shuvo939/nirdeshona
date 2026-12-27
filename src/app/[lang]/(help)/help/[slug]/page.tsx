@@ -9,6 +9,8 @@ import { DocArticle } from "@/components/docs/doc-article";
 import { DocToc, DocTocInline, ReadProgress } from "@/components/docs/doc-toc";
 import { DocActions, PageKeys } from "@/components/docs/doc-tools";
 import { HelpFeedback } from "@/components/help/feedback";
+import { SideFooter } from "@/components/layout/side-footer";
+import { SideRight } from "@/components/ui/side-shell";
 import Link from "@/components/ui/link";
 import { Crumbs } from "@/components/ui/page-hero";
 import { headingsOf } from "@/lib/docs/headings";
@@ -57,12 +59,18 @@ export default async function HelpArticlePage({ params }: PageProps<"/[lang]/hel
   const jsonLd = { "@context": "https://schema.org", "@type": "TechArticle", headline: a.title, description: a.summary, dateModified: a.updatedAt.toISOString(), inLanguage: locale };
 
   return (
-    <div className="flex gap-10 px-4 py-6 sm:py-8 lg:px-0">
+    <SideRight
+      className="xl:grid-cols-[minmax(0,1fr)_16rem]"
+      label={D.onThisPage}
+      right={headings.length > 0 && <DocToc headings={headings} labels={D} />}
+      footer={<SideFooter locale={locale} kind="help" />}
+    >
+      <div className="mx-auto w-full max-w-3xl px-4 py-6 sm:py-8 lg:px-8 xl:max-w-[52rem]">
       <ViewBeacon type="help" id={a.id} />
       <ReadProgress />
       <PageKeys prev={prev ? art(prev.slug) : undefined} next={next ? art(next.slug) : undefined} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
-      <article className="min-w-0 max-w-3xl flex-1" lang={locale}>
+      <article className="min-w-0" lang={locale}>
         <Crumbs items={[{ label: H.title, href: href(locale, "/help") }, { label: topicName, href: `${href(locale, "/help")}#${a.topic}` }, { label: a.title }]} className="print:hidden" />
         <div className="mt-4 flex items-start gap-3">
           <span className={`mt-1 hidden size-11 shrink-0 place-items-center rounded-2xl sm:grid ${T.tint}`}>
@@ -128,9 +136,7 @@ export default async function HelpArticlePage({ params }: PageProps<"/[lang]/hel
           </nav>
         )}
       </article>
-      <aside className="hidden w-56 shrink-0 xl:block print:hidden">
-        <DocToc headings={headings} labels={D} />
-      </aside>
-    </div>
+      </div>
+    </SideRight>
   );
 }

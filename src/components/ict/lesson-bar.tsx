@@ -26,9 +26,9 @@ export function LessonBar({ lesson, prev, next, labels, phoneOnly }: { /** None 
     if (!enrolled || !lesson) return;
     void fetch("/api/ict/progress", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ seen: lesson }) }).catch(() => {});
   }, [enrolled, lesson]);
-  // The middle three look like the course's tab bar: icon over its name, and a soft pill while pressed.
-  const cell = "group flex h-12 min-w-0 flex-1 items-center justify-center";
-  const pill = "flex w-full max-w-[4.75rem] flex-col items-center gap-0.5 rounded-2xl py-1 text-[11px] font-semibold text-muted-foreground transition group-active:scale-95 group-active:bg-muted group-active:font-bold group-active:text-foreground";
+  // The middle three look like the course's tab bar: icon over its name, and the whole cell shaded while pressed.
+  const cell = "group flex h-[calc(3.75rem+env(safe-area-inset-bottom))] min-w-0 flex-1 items-center justify-center pb-[env(safe-area-inset-bottom)] transition active:bg-muted";
+  const pill = "flex w-full min-w-0 flex-col items-center gap-0.5 text-[11px] font-semibold text-muted-foreground group-active:font-bold group-active:text-foreground";
   return (
     <>
       {!phoneOnly && <nav className="hidden items-center justify-between gap-2 sm:flex" aria-label={`${labels.prev} / ${labels.next}`}>
@@ -40,11 +40,11 @@ export function LessonBar({ lesson, prev, next, labels, phoneOnly }: { /** None 
         </Link>
       </nav>}
       <nav
-        data-bottom-bar className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-background/95 px-1.5 pb-[max(0.5rem,env(safe-area-inset-bottom))] pt-2 backdrop-blur-md sm:hidden print:hidden"
+        data-bottom-bar className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-background/95 px-1.5 backdrop-blur-md sm:hidden print:hidden"
         aria-label={`${labels.prev} / ${labels.next}`}
       >
-        <div className="flex items-center gap-1">
-          <Link href={prev} title={labels.prev} aria-label={labels.prev} className="grid h-10 min-w-14 shrink-0 place-items-center px-2 text-[13px] font-semibold rounded-2xl bg-go text-white transition active:scale-95">
+        <div className="flex items-center">
+          <Link href={prev} title={labels.prev} aria-label={labels.prev} className="mb-[env(safe-area-inset-bottom)] grid h-10 min-w-14 shrink-0 place-items-center px-2 text-[13px] font-semibold rounded-2xl bg-go text-white transition active:scale-95">
             {labels.prevShort}
           </Link>
           {/* The old way has Q&A only under a lesson. */}
@@ -74,7 +74,7 @@ export function LessonBar({ lesson, prev, next, labels, phoneOnly }: { /** None 
               <span className="max-w-full truncate px-1">{labels.more}</span>
             </span>
           </button>
-          <Link href={next} title={labels.next} aria-label={labels.next} className="grid h-10 min-w-14 shrink-0 place-items-center px-2 text-[13px] font-semibold rounded-2xl bg-go text-white transition active:scale-95">
+          <Link href={next} title={labels.next} aria-label={labels.next} className="mb-[env(safe-area-inset-bottom)] grid h-10 min-w-14 shrink-0 place-items-center px-2 text-[13px] font-semibold rounded-2xl bg-go text-white transition active:scale-95">
             {labels.nextShort}
           </Link>
         </div>

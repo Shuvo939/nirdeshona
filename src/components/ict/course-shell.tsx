@@ -1,5 +1,5 @@
 import { ArrowLeft } from "@/components/icons";
-import { BookmarkIcon, CertificateIcon, ChatIcon, ChallengeIcon, CodeIcon, HomeIcon, LabIcon, LeftIcon, MoreIcon, NewsIcon, NotesIcon, ProgressIcon, QaIcon, ReviewIcon, SearchIcon, SettingsIcon, StudyIcon, TestIcon, TourIcon, TutorIcon } from "@/components/ict/course-icons";
+import { BookmarkIcon, CertificateIcon, ChatIcon, ChallengeIcon, CodeIcon, HomeIcon, LabIcon, LeftIcon, MoreIcon, NewsIcon, NotesIcon, ProgressIcon, QaIcon, SearchIcon, SettingsIcon, StudyIcon, TestIcon, TourIcon, TutorIcon } from "@/components/ict/course-icons";
 
 import { AppMark } from "@/components/layout/brand";
 import { HeaderAccount } from "@/components/layout/header-account";
@@ -62,7 +62,6 @@ export async function IctCourseHeader({ locale }: { locale: Locale }) {
     { event: "tutor", label: L.tutor, icon: <TutorIcon className={i} />, notOnLesson: true },
     { href: "progress", label: S.progressPage, icon: <ProgressIcon className={i} /> },
     { href: href(locale, "/certificates/{serial}"), label: S.certificateGet, icon: <CertificateIcon className={i} />, need: "serial" },
-    { href: href(locale, "/courses/{course}#reviews"), label: S.reviews, icon: <ReviewIcon className={i} /> },
   ];
   return (
     <>
@@ -83,16 +82,16 @@ export async function IctCourseHeader({ locale }: { locale: Locale }) {
             <CourseProgress label={S.progressN} locale={locale} />
           </Link>
           <CourseNav items={nav} />
-          <div className="ml-auto min-w-0 pl-1 lg:ml-3">
+          <div className="ml-auto flex min-w-0 pl-1 lg:ml-3">
             <HeaderNext base={home} label={S.continue} />
           </div>
           <div className="ml-auto flex shrink-0 items-center gap-2 sm:gap-2.5">
-            <ToolButton id="search" label={L.tools.search} className="grid size-10 shrink-0 place-items-center rounded-full bg-muted text-muted-foreground transition hover:bg-muted/70 hover:text-foreground active:scale-95 max-sm:hidden">
+            <ToolButton id="search" label={L.tools.search} className="grid size-10 shrink-0 place-items-center rounded-full bg-foreground/[0.07] text-muted-foreground transition hover:bg-foreground/[0.12] hover:text-foreground active:scale-95 max-sm:hidden">
               <SearchIcon className="size-5" />
             </ToolButton>
             <QaHeaderButton label={S.qa} />
-            <TutorButton label={L.tutor} className="h-10 bg-muted px-3 text-muted-foreground hover:text-foreground max-sm:hidden" labelClass="max-lg:hidden" />
-            <MoreButton label={S.more} className="grid size-10 place-items-center rounded-full text-muted-foreground hover:bg-muted hover:text-foreground max-sm:hidden">
+            <TutorButton label={L.tutor} className="h-10 bg-foreground/[0.07] px-3 text-muted-foreground hover:text-foreground max-sm:hidden" labelClass="max-lg:hidden" />
+            <MoreButton label={S.more} className="grid size-10 place-items-center rounded-full bg-foreground/[0.07] text-muted-foreground transition hover:bg-foreground/[0.12] hover:text-foreground max-sm:hidden">
               <MoreIcon className="size-[22px]" />
             </MoreButton>
             <NewsHeaderButton label={P.news}>

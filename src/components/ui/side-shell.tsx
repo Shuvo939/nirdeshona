@@ -26,22 +26,40 @@ export function SideShell({ sidebar, label = "Sidebar", footer, children, classN
   );
 }
 
-/** The page column with an optional right-hand rail on wide screens. */
-export function SideColumns({ right, children, className }: { right?: ReactNode; children: ReactNode; className?: string }) {
+/**
+ * A page beside the sidebar with a right-hand column too: on wide screens that column is full height as
+ * well, and the `footer` sits under the middle only. (A footer the layout gave SideShell steps aside
+ * for this one: globals.css, [data-side-right].)
+ */
+export function SideRight({ right, label = "Related", footer, children, className }: { /** Nothing for the column: the page takes the full width, with its footer. */ right: ReactNode | null; label?: string; footer?: ReactNode; children: ReactNode; className?: string }) {
+  if (!right)
+    return (
+      <div data-side-right className="flex min-w-0 flex-1 flex-col">
+        {children}
+        {footer}
+      </div>
+    );
   return (
-    <div
-      className={cn(
-        "feed-canvas mx-auto grid w-full items-start gap-6 px-4 pb-4 pt-2 sm:pt-6 lg:px-6",
-        right ? "max-w-[43.5rem] xl:max-w-[66rem] xl:grid-cols-[minmax(0,1fr)_19rem]" : "max-w-[48rem]",
-        className,
-      )}
-    >
+    <div data-side-right className={cn("flex-1 xl:grid xl:min-h-[calc(100dvh-4.5rem)] xl:grid-cols-[minmax(0,1fr)_20rem]", className)}>
+      <div className="flex min-w-0 flex-col max-xl:min-h-full">
+        {children}
+        {footer}
+      </div>
+      <aside
+        aria-label={label}
+        className="nd-scroll-thin sticky top-[4.5rem] hidden h-[calc(100dvh-4.5rem)] flex-col gap-4 overflow-y-auto overscroll-contain border-l border-border px-4 py-6 xl:flex print:hidden"
+      >
+        {right}
+      </aside>
+    </div>
+  );
+}
+
+/** The page's own column: centred, a comfortable reading width; edge to edge on phones. */
+export function SideColumn({ children, className }: { children: ReactNode; className?: string }) {
+  return (
+    <div className={cn("feed-canvas mx-auto w-full max-w-[48rem] px-4 pb-4 pt-2 sm:pt-6 lg:px-6", className)}>
       <div className="mx-auto w-full min-w-0 max-w-2xl xl:max-w-none">{children}</div>
-      {right && (
-        <aside aria-label="Related" className="nd-scroll-thin sticky top-24 hidden max-h-[calc(100dvh-7rem)] flex-col gap-4 overflow-y-auto pb-2 xl:flex">
-          {right}
-        </aside>
-      )}
     </div>
   );
 }

@@ -55,7 +55,8 @@ email via **Resend** (one provider; a second, e.g. AWS SES, can be added later) 
 - Design: dark & white (neutral, like web.nirdeshona.com; logo red `--accent` only as a rare accent) on a soft grey canvas (`--canvas`; neutral cards are borderless with a hairline shadow, reading pages stay white on phones), grid/orbit/dot backdrops (`components/ui/backdrop.tsx`), rounded-3xl cards, `PageHero` on every page, Hind Siliguri. No hard-coded brand hex
   outside globals.css and the email template. Mobile header: menu · logo · language + account.
   Laptop pages with a sidebar use `SideShell` (`ui/side-shell.tsx`): full-height sidebar at the left edge, nothing under it, and a `SideFooter`
-  kind under the content column only; never put a full-width footer or a floating sidebar card there.
+  kind under the content column only; never put a full-width footer or a floating sidebar card there. A page with a right-hand column too uses `SideRight` (same file): full height on both sides, footer under the middle only.
+  Bottom bars (site, course, lesson, exam): equal square-cornered cells, 3.75rem + safe area; the open or pressed one is shaded edge to edge (the lesson bar keeps its rounded green prev / next).
   Signed-in people see the app icon (`/apple-icon.png`) instead of the wordmark in every header and menu (`SiteLogo`, CSS on `html[data-account]`).
 
 ## Admin

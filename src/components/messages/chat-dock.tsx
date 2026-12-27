@@ -47,7 +47,7 @@ type L = Dict["messages"];
 type A = Dict["help"]["agent"];
 /** Disha's place in the dock: a chat like any other, without a server thread. */
 export const SATHI = "sathi";
-const SATHI_HIDDEN = "nd.sathi.hidden"; // closed by the reader for this tab
+const SATHI_BUBBLE = "nd.sathi.bubble"; // Disha is open (as a bubble or a window) in this browser, signed in or not
 /** Something a page lends to the dock (the course's notes). */
 export type DockApp = { id: string; name: string; icon: ReactNode };
 type Win = { id: string; /** Drawn by the page that registered it; only there. */ app?: boolean; icon?: ReactNode; min: boolean; name?: string; image?: string | null; unread?: number; preview?: string; nudge?: number };
@@ -135,7 +135,7 @@ export function ChatDock({ locale, L, agent, children }: { locale: Locale; L: L;
       if (Array.isArray(saved) && saved.length)
         queueMicrotask(() =>
           setWins((cur) => {
-            // Disha is not brought back after a reload: it floats only once opened again (Customise → "every page" aside).
+            // Disha comes back by its own mark below, for guests too.
             const restoredWins = saved
               .filter((w) => String(w.id) !== SATHI)
               .slice(0, 8)
@@ -158,6 +158,30 @@ export function ChatDock({ locale, L, agent, children }: { locale: Locale; L: L;
       /* private mode */
     }
   }, [wins]);
+
+  // Disha stays like any other chat until it is closed: after a reload, a full page load (the course, sign-in)
+  // or a new visit its bubble is there again, for guests too.
+  const sathiReady = useRef(false);
+  useEffect(() => {
+    queueMicrotask(() => {
+      try {
+        if (localStorage.getItem(SATHI_BUBBLE)) setWins((w) => (w.some((x) => x.id === SATHI) ? w : [...w, { id: SATHI, name: agent.name, min: true }]));
+      } catch {
+        /* private mode */
+      }
+      sathiReady.current = true;
+    });
+  }, [agent.name]);
+  const sathiOpen = wins.some((w) => w.id === SATHI);
+  useEffect(() => {
+    if (!sathiReady.current) return;
+    try {
+      if (sathiOpen) localStorage.setItem(SATHI_BUBBLE, "1");
+      else localStorage.removeItem(SATHI_BUBBLE);
+    } catch {
+      /* private mode */
+    }
+  }, [sathiOpen]);
 
   // A question (or code, or a way of helping) from a button on the page: kept until the chat takes it,
   // so it survives the chat's first download, and minimising never sends anything again.
@@ -309,13 +333,7 @@ export function ChatDock({ locale, L, agent, children }: { locale: Locale; L: L;
     setWins((w) => (w.some((x) => x.id === id) ? w.map((x) => (x.id === id ? { ...x, ...who, min: true } : x)) : [{ id, ...who, min: true }, ...w]));
     if (!wide) closeSheet();
   };
-  const remove = (id: string) => {
-    setWins((w) => w.filter((x) => x.id !== id));
-    if (id === SATHI)
-      try {
-        sessionStorage.setItem(SATHI_HIDDEN, "1");
-      } catch {}
-  };
+  const remove = (id: string) => setWins((w) => w.filter((x) => x.id !== id));
 
   // Open Disha from anywhere (chat list, a button): a chat like the others.
   const openRef = useRef(openChat);
@@ -330,9 +348,6 @@ export function ChatDock({ locale, L, agent, children }: { locale: Locale; L: L;
       e.preventDefault();
       const a = (e as CustomEvent<DishaAsk>).detail;
       if (a && Object.values(a).some(Boolean)) setAsk({ ...a, n: ++askN.current });
-      try {
-        sessionStorage.removeItem(SATHI_HIDDEN);
-      } catch {}
       if (!onPage) setWins((w) => (w.some((x) => x.id === SATHI) ? w : [...w, { id: SATHI, name: agent.name, min: true }]));
       // From the phone list, "back" returns to the list; from anywhere else it folds Disha into its bubble.
       openRef.current(SATHI, !listRef.current);
@@ -498,11 +513,11 @@ export function ChatDock({ locale, L, agent, children }: { locale: Locale; L: L;
             </div>
           )}
 
-          {/* Computers: open conversation windows, docked left of the bubbles */}
+          {/* Computers: open conversation windows, docked left of the bubbles; one size for people, Disha and apps */}
           {openWins.length > 0 && (
             <div className={cn("pointer-events-none fixed bottom-0 z-[45] flex flex-row-reverse items-end gap-3", heads.length ? "right-[5.75rem]" : "right-4 lg:right-6")}>
               {openWins.map((w) => (
-                <div key={w.id} role="dialog" aria-label={apps[w.id]?.name ?? w.name ?? L.title} className={cn("animate-sheet-up pointer-events-auto flex flex-col overflow-hidden rounded-t-2xl border border-b-0 border-border bg-card shadow-float", local(w.id) ? "h-[min(38rem,calc(100dvh-5.5rem))] w-[25rem]" : "h-[min(31rem,calc(100dvh-6rem))] w-[22rem]")}>
+                <div key={w.id} role="dialog" aria-label={apps[w.id]?.name ?? w.name ?? L.title} className={"animate-sheet-up pointer-events-auto flex h-[min(31rem,calc(100dvh-6rem))] w-[22rem] flex-col overflow-hidden rounded-t-2xl border border-b-0 border-border bg-card shadow-float"}>
                   {local(w.id) ? localChat(w.id, false) : thread(w.id, "window", {
                     onClose: () => remove(w.id),
                     actions: (

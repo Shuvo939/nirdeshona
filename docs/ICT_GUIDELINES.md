@@ -112,11 +112,11 @@ Shuvo's own words are quoted in Bengali where the wording matters.
 - On the tests pages, the tests button shows as active.
 
 ### Bottom bar and lesson bar
-- Bottom-bar items have their name under the icon. The active item uses a soft muted background with rounded-2xl corners.
+- Bottom-bar items have their name under the icon. The active item shades its whole cell: full bar height, full cell width, square corners (changed 2026-12-27; same in the site bar, the lesson bar and the exam bar).
 - **Prev and next buttons:**
   - Text only, no icon (changed 2026-12-26).
   - Both green with white text (`bg-go text-white`; changed 2026-12-26).
-  - Smaller than before, a little wider than tall, with the same rounded-2xl corners as the bottom bar (not fully round).
+  - Smaller than before, a little wider than tall, with rounded-2xl corners (not fully round).
 
 ### Popups and panels
 - The course contents popup and the AI tutor panel are full width on phones.

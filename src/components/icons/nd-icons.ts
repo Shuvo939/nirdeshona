@@ -207,14 +207,16 @@ export const Trophy = i("nd-trophy", [
 
 /** Tests: an answer sheet (one answer ticked, one still open) and a pencil. */
 /** An exam paper marked A+, so it can't be taken for the notes icon. */
-export const ClipboardCheck = i("nd-test", [
-  ["rect", { x: 3.5, y: 2.5, width: 17, height: 19, rx: 2.8, ...T, key: "t" }],
-  ["rect", { x: 3.5, y: 2.5, width: 17, height: 19, rx: 2.8, key: "a" }],
-  ["path", { d: "m6.8 14 3.2-8 3.2 8M7.9 11.4h4.2", key: "b" }],
-  ["path", { d: "M16 6.2v4M14 8.2h4", key: "c" }],
-  ["path", { d: "M7 17.8h10", key: "d" }],
+/** Exams: a scroll headed EXAM with question lines, a folded corner and a pencil writing on it. */
+export const ClipboardCheck = i("nd-exam", [
+  ["path", { d: "M4.2 2.4h12.6a1.8 1.8 0 0 1 1.8 1.8v13.7l-3.3 3.6H7.9a1.9 1.9 0 0 1-1.9-1.9V4.2z", ...T, key: "t" }],
+  ["path", { d: "M6 7.3H3.3a.9.9 0 0 1-.9-.9V4.2a1.8 1.8 0 0 1 3.6 0v15.4a1.9 1.9 0 0 0 1.9 1.9h7.4l3.3-3.6V15", strokeWidth: 1.5, key: "a" }],
+  ["path", { d: "M4.2 2.4h12.6a1.8 1.8 0 0 1 1.8 1.8v2.5", strokeWidth: 1.5, key: "b" }],
+  ["path", { d: "M15.3 21.3v-2.4a1 1 0 0 1 1-1h2.2", strokeWidth: 1.4, key: "c" }],
+  ["path", { d: "M9.5 5H7.9v2.9h1.6M7.9 6.4h1.4M10.4 5l1.8 2.9M12.2 5l-1.8 2.9M12.9 7.9l1-2.9 1 2.9M13.3 7h1.3M15.6 7.9V5l.85 1.4L17.3 5v2.9", strokeWidth: 0.85, key: "x" }],
+  ["path", { d: "M8.3 10.7h.6M10.8 10.7h4M8.3 13.1h.6M10.8 13.1h1.9M8.3 15.5h.6M10.8 15.5h1M8.3 18.2h4.6", strokeWidth: 1.3, key: "l" }],
+  ["path", { d: "m20.1 8.2 1.8 1.8-5.7 5.7-2.6.8.8-2.6zM18.7 9.6l1.8 1.8", strokeWidth: 1.4, key: "p" }],
 ]);
-
 export const ClipboardList = i("nd-clipboard", [
   ["rect", { x: 4.5, y: 4, width: 15, height: 17, rx: 2.5, ...T, key: "t" }],
   ["rect", { x: 4.5, y: 4, width: 15, height: 17, rx: 2.5, key: "a" }],

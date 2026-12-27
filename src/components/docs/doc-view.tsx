@@ -17,6 +17,8 @@ import { href } from "@/lib/utils";
 
 import { DocArticle } from "./doc-article";
 import { DocActions, DocFeedback, PageKeys } from "./doc-tools";
+import { SideFooter } from "@/components/layout/side-footer";
+import { SideRight } from "@/components/ui/side-shell";
 import { DocToc, DocTocInline, ReadProgress } from "./doc-toc";
 import { SECTION_ICON } from "./icons";
 
@@ -48,10 +50,16 @@ export function DocView({
   const prevHref = prev ? docHref(locale, prev) : undefined;
   const nextHref = next ? docHref(locale, next) : undefined;
   return (
-    <div className="flex gap-10 py-6 sm:py-8">
+    <SideRight
+      className="xl:grid-cols-[minmax(0,1fr)_16rem]"
+      label={D.onThisPage}
+      right={page.headings.length > 0 && <DocToc headings={page.headings} labels={D} />}
+      footer={<SideFooter locale={locale} kind="docs" />}
+    >
+      <div className="mx-auto w-full max-w-3xl py-6 sm:py-8 lg:px-8 xl:max-w-[52rem]">
       <ReadProgress />
       <PageKeys prev={prevHref} next={nextHref} />
-      <article className="min-w-0 max-w-3xl flex-1" lang={page.locale}>
+      <article className="min-w-0" lang={page.locale}>
         <Crumbs
           items={[
             { label: D.title, href: href(locale, "/docs") },
@@ -148,10 +156,8 @@ export function DocView({
           </nav>
         )}
       </article>
-      <aside className="hidden w-56 shrink-0 xl:block print:hidden">
-        <DocToc headings={page.headings} labels={D} />
-      </aside>
-    </div>
+      </div>
+    </SideRight>
   );
 }
 
@@ -169,7 +175,7 @@ export function SectionView({
   const s = sectionOf(id)!;
   const I = SECTION_ICON[s.icon];
   return (
-    <div className="max-w-4xl py-8">
+    <div className="mx-auto w-full max-w-4xl py-8 lg:px-8">
       <Crumbs
         items={[
           { label: D.title, href: href(locale, "/docs") },

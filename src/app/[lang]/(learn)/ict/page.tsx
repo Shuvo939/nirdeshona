@@ -1,6 +1,6 @@
 import { CourseAd } from "@/components/ict/course-ad";
 import type { Metadata } from "next";
-import { ClipboardList, Code2, FlaskConical, Trophy } from "@/components/icons";
+import { ClipboardCheck, Code2, FlaskConical, Trophy } from "@/components/icons";
 import { notFound } from "next/navigation";
 
 import { GoalCard } from "@/components/ict/course-tools";
@@ -63,7 +63,7 @@ export default async function IctHome({ params }: PageProps<"/[lang]/ict">) {
             <ContinueCard base={base} first={{ href: `${base}/${first.slug}/${first.lessons[0].slug}`, title: first.lessons[0].title }} locale={lang} labels={{ start: L.start, continue: L.app.go, next: L.app.startWith, done: L.app.doneOf }} />
             <div className="grid grid-cols-2 gap-2 max-sm:hidden">
               <Link href={`${base}/tests`} className="inline-flex h-11 items-center justify-center gap-2 rounded-2xl bg-white/10 text-sm font-semibold transition hover:bg-white/20">
-                <ClipboardList className="size-4" /> {L.shell.tests}
+                <ClipboardCheck className="size-4" /> {L.shell.tests}
               </Link>
               <TutorButton label={L.tutor} className="h-11 justify-center rounded-2xl bg-white/10 text-white hover:bg-white/20" />
             </div>
@@ -102,7 +102,7 @@ export default async function IctHome({ params }: PageProps<"/[lang]/ict">) {
               [`${base}/lab`, FlaskConical, L.labs, L.labsText],
               [`${base}/code`, Code2, L.playground, L.playgroundText],
               [`${base}/challenges`, Trophy, `${L.challenges} · ${formatNumber(CHALLENGES.length, lang)}`, L.challengesText],
-              [`${base}/tests`, ClipboardList, L.testsPage.title, L.testsPage.modelText],
+              [`${base}/tests`, ClipboardCheck, L.testsPage.title, L.testsPage.modelText],
             ] as const
           ).map(([to, I, title, text]) => (
             <Link key={to} href={to} className="group flex flex-col rounded-3xl bg-card p-4 shadow-soft transition hover:shadow-hover sm:p-5">

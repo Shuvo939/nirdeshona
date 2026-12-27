@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 
 import { SideFooter, type SideFooterKind } from "@/components/layout/side-footer";
 import Link from "@/components/ui/link";
-import { SideColumns, SideShell } from "@/components/ui/side-shell";
+import { SideColumn, SideRight, SideShell } from "@/components/ui/side-shell";
 import { TINTS } from "@/lib/content/tint";
 import type { Locale } from "@/lib/i18n/config";
 import { getDict } from "@/lib/i18n/dict";
@@ -54,9 +54,13 @@ export function CommunityFrame({ locale, left, right, footer = "community", chil
         </div>
       </>
   );
-  return (
-    <SideShell sidebar={menu} label={S.name} footer={<SideFooter locale={locale} kind={footer} />}>
-      <SideColumns right={right} className={className}>{children}</SideColumns>
+  const end = <SideFooter locale={locale} kind={footer} />;
+  const page = <SideColumn className={className}>{children}</SideColumn>;
+  return right ? (
+    <SideShell sidebar={menu} label={S.name}>
+      <SideRight right={right} footer={end}>{page}</SideRight>
     </SideShell>
+  ) : (
+    <SideShell sidebar={menu} label={S.name} footer={end}>{page}</SideShell>
   );
 }

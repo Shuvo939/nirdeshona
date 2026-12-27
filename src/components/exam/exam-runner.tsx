@@ -476,6 +476,7 @@ export function ExamRunner(p: Props) {
     </section>
   );
 
+  const barCell = "flex h-[calc(3.75rem+env(safe-area-inset-bottom))] min-w-0 flex-col items-center justify-center gap-0.5 pb-[env(safe-area-inset-bottom)] text-[12px] font-semibold transition";
   const palette = (
     <div className="flex flex-col gap-4">
       <div className="grid grid-cols-6 gap-1.5 sm:grid-cols-8 lg:grid-cols-5">
@@ -573,10 +574,10 @@ export function ExamRunner(p: Props) {
         </div>
       </div>
 
-      <div className="mx-auto grid max-w-6xl gap-6 px-4 pt-6 lg:grid-cols-[minmax(0,1fr)_17rem]">
+      <div className="mx-auto grid max-w-6xl gap-6 px-4 pt-3 sm:pt-6 lg:grid-cols-[minmax(0,1fr)_17rem]">
         <div className="min-w-0">
-          <div className="mb-4 flex items-center justify-between gap-2">
-            <div className="inline-flex rounded-xl border border-border bg-card p-0.5 text-xs font-medium" role="group">
+          <div className="mb-3 flex items-center justify-between gap-3 sm:mb-4">
+            <div className="inline-flex rounded-xl border border-border bg-card p-0.5 text-[13px] font-medium max-lg:flex-1 max-lg:[&>button]:h-9 max-lg:[&>button]:flex-1 max-lg:[&>button]:justify-center" role="group">
               <button type="button" onClick={() => switchMode("one")} aria-pressed={mode === "one"} className={cn("inline-flex items-center gap-1.5 rounded-[7px] px-3 py-1.5", mode === "one" ? "bg-primary text-primary-foreground" : "text-muted-foreground")}>
                 <Square className="size-3.5" /> {t.oneByOne}
               </button>
@@ -624,26 +625,27 @@ export function ExamRunner(p: Props) {
       </div>
 
       {/* -------- bottom bar (phones/tablets) */}
-      <div className="fixed inset-x-0 bottom-0 z-30 border-t border-border bg-card/95 pb-[env(safe-area-inset-bottom)] backdrop-blur lg:hidden">
-        {/* One at a time: previous and next at the two ends, the list and submit between them. */}
-        <div className="mx-auto flex max-w-3xl items-center justify-between gap-1.5 px-3 py-2.5">
+      <div className="fixed inset-x-0 bottom-0 z-30 border-t border-border bg-card/95 backdrop-blur lg:hidden">
+        {/* Like the site's other bottom bars: equal cells, each the bar's full height. On the last question submit takes the place of "next". */}
+        <div className={cn("mx-auto grid max-w-3xl", mode === "one" ? "grid-cols-4" : "grid-cols-2")}>
           {mode === "one" && (
-            <button type="button" onClick={() => go(current - 1)} disabled={current === 0} className="h-11 shrink-0 rounded-2xl bg-muted px-3 text-sm font-semibold transition active:scale-95 disabled:opacity-40">
-              {t.prev}
+            <button type="button" onClick={() => go(current - 1)} disabled={current === 0} className={cn(barCell, "text-foreground active:bg-muted disabled:text-muted-foreground/50")}>
+              <ChevronLeft className="size-6" /> {t.prev}
             </button>
           )}
-          <div className={cn("flex min-w-0 items-center gap-1.5", mode === "one" ? "justify-center" : "flex-1 justify-between")}>
-            <button type="button" onClick={() => setPaletteOpen(true)} className="relative inline-flex h-11 min-w-0 items-center gap-1 rounded-2xl border border-border px-2.5 text-[13px] font-semibold sm:px-4 sm:text-sm">
-              <LayoutGrid className="size-4 shrink-0" /> <span className="truncate">{t.palette}</span>
-              {flaggedIds.length > 0 && <span className="absolute -right-1 -top-1.5 grid h-5 min-w-5 place-items-center rounded-full bg-warning px-1 text-[11px] text-background">{formatNumber(flaggedIds.length, locale)}</span>}
-            </button>
-            <button type="button" onClick={() => setConfirming(true)} className="h-11 shrink-0 whitespace-nowrap rounded-2xl bg-warning px-3 text-sm font-semibold text-background transition active:scale-95 sm:px-6">
-              {t.submit}
-            </button>
-          </div>
-          {mode === "one" && (
-            <button type="button" onClick={() => go(current + 1)} disabled={current >= total - 1} className="h-11 shrink-0 rounded-2xl bg-go px-3 text-sm font-semibold text-white transition active:scale-95 disabled:opacity-40">
-              {t.next}
+          <button type="button" onClick={() => setPaletteOpen(true)} className={cn(barCell, "border-x border-border text-foreground active:bg-muted", mode === "all" && "border-l-0")}>
+            <span className="relative">
+              <LayoutGrid className="size-6" />
+              {flaggedIds.length > 0 && <span className="absolute -right-3 -top-1 grid h-5 min-w-5 place-items-center rounded-full bg-warning px-1 text-[11px] text-background">{formatNumber(flaggedIds.length, locale)}</span>}
+            </span>
+            <span className="max-w-full truncate px-1">{t.palette}</span>
+          </button>
+          <button type="button" onClick={() => setConfirming(true)} className={cn(barCell, "bg-warning text-background active:opacity-90", mode === "one" && current >= total - 1 && "col-span-2")}>
+            <CheckCircle2 className="size-6" /> {t.submit}
+          </button>
+          {mode === "one" && current < total - 1 && (
+            <button type="button" onClick={() => go(current + 1)} className={cn(barCell, "bg-go text-white active:opacity-90")}>
+              <ChevronRight className="size-6" /> {t.next}
             </button>
           )}
         </div>
@@ -850,7 +852,7 @@ function AnswerInput({ q, value, onChange, t, bn, disabled }: { q: Q; value: Ans
         inputMode="decimal"
         value={text}
         onChange={(e) => onChange({ value: e.target.value })}
-        className="w-full max-w-xs rounded-2xl border-2 border-border bg-background px-4 py-3 text-lg tabular-nums focus:border-primary"
+        className="w-full rounded-2xl border-2 sm:max-w-xs border-border bg-background px-4 py-3 text-lg tabular-nums focus:border-primary"
         aria-label={t.yourAnswer}
         placeholder="০"
       />
