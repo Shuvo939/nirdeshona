@@ -158,7 +158,7 @@ describe.runIf(process.env.ITEST)("purchases (local Postgres)", { timeout: 60_00
 
   it("never cuts a gift of Pro short", async () => {
     const id = await person();
-    await db.insert(s.subscriptions).values({ userId: id, planId: plan["pro-1m"], source: "admin", status: "active", endsAt: new Date(Date.now() + 200 * DAY) });
+    await db.insert(s.subscriptions).values({ userId: id, planId: plan["pro-1m"], source: "admin", status: "active", startsAt: new Date(Date.now() - 60_000), endsAt: new Date(Date.now() + 200 * DAY) });
     await p.approvePurchase(await ask(id, plan["pro-1m"]), null);
     const [sub] = await running(id);
     expect(Math.round((sub.endsAt!.getTime() - Date.now()) / DAY)).toBe(200);
