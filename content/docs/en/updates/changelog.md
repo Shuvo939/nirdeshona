@@ -7,6 +7,9 @@ updated: 2026-12-27
 
 ## December 2026
 
+### Chat on result pages
+Messages and Disha now open on exam result pages too. The chat is closed only while an exam is running.
+
 ### Bottom bars, Disha's bubble and footers
 On phones the open item now fills its whole cell in the bottom bar; the course, lesson and exam bars follow the same pattern. Disha's bubble and window now behave like any other chat: they stay when you enter a course or reload, and go only when you close them. Exams have a new icon. On laptops the footer no longer runs under the right-hand column.
 

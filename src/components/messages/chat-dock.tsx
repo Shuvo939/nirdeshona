@@ -10,6 +10,7 @@ import { useAccount } from "@/components/account/account-provider";
 import { accountKey } from "@/lib/account-storage";
 import { useLiveEvent } from "@/components/live/live-provider";
 import Link from "@/components/ui/link";
+import { useExamRunning } from "@/components/exam/running";
 import { DishaFace } from "@/components/help/disha-face";
 import { openSathi, takeWaiting, type DishaAsk } from "@/components/help/open-sathi";
 import { UserAvatar } from "@/components/ui/user-avatar";
@@ -98,8 +99,8 @@ export function ChatDock({ locale, L, agent, children }: { locale: Locale; L: L;
   const onPage = pathname.startsWith(`/${locale}/messages`);
   // One chat system on every page, the help centre and the docs included. Only a running exam is
   // quiet: no bubbles over its bottom bar (the exam's own palette and submit).
-  const inExam = /\/exams\/attempt\/|\/learn\/[^/]+\/quiz\//.test(pathname);
-  const quiet = inExam;
+  // Its result page has the same address and keeps the chat, so the player itself says when it is on screen.
+  const quiet = useExamRunning();
   const wide = useWide();
   const [listOpen, setListOpen] = useState(false);
   const [items, setItems] = useState<ChatItem[] | null>(null);

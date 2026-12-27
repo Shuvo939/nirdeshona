@@ -560,6 +560,11 @@ export const DOC_PAGES: DocMeta[] = [
    },
    {
     "depth": 3,
+    "id": "ফলাফলের-পাতায়-চ্যাট",
+    "text": "ফলাফলের পাতায় চ্যাট"
+   },
+   {
+    "depth": 3,
     "id": "নিচের-বার-দিশার-বাবল-আর-ফুটার",
     "text": "নিচের বার, দিশার বাবল আর ফুটার"
    },
@@ -1908,6 +1913,11 @@ export const DOC_PAGES: DocMeta[] = [
     "depth": 2,
     "id": "december-2026",
     "text": "December 2026"
+   },
+   {
+    "depth": 3,
+    "id": "chat-on-result-pages",
+    "text": "Chat on result pages"
    },
    {
     "depth": 3,
