@@ -223,6 +223,7 @@ test("quiz: history, play, mistakes to revision, share and its end, delete and r
 
   // The score is kept, and the card waits on the revision page.
   await page.goto(`/bn/study/quiz-maker?run=${QUIZ}`);
+  await ready(page);
   await expect(page.locator("[data-quiz-score]")).toHaveText("২/৩ ঠিক");
   await page.goto("/bn/dashboard/review");
   await ready(page);
