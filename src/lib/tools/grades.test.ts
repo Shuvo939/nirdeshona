@@ -15,8 +15,12 @@ describe("board GPA", () => {
 
   it("adds the 4th subject's points above 2 and caps at 5", () => {
     const r = boardGpa([p(5), p(4), p(4), p(3.5)], p(5))!;
-    // (16.5 + 3) / 4 = 4.875 → 4.87 (truncated)
-    expect(r.gpa).toBe(4.87);
+    // (16.5 + 3) / 4 = 4.875 → 4.88
+    expect(r.gpa).toBe(4.88);
+    // As the boards print them: thirds and twelfths rounded, and no float slip (23 / 5 is 4.60, not 4.59).
+    const six = (sum: number) => boardGpa(Array.from({ length: 6 }, () => p(sum / 6)))!.gpa;
+    expect([28, 29, 26.5, 29.5, 25].map(six)).toEqual([4.67, 4.83, 4.42, 4.92, 4.17]);
+    expect(boardGpa([p(5), p(5), p(5), p(4), p(4)])!.gpa).toBe(4.6);
     expect(r.withoutOptional).toBe(4.13);
     expect(boardGpa([p(5), p(5)], p(5))!.gpa).toBe(5);
     expect(boardGpa([p(4), p(4)], p(2))!.gpa).toBe(4);

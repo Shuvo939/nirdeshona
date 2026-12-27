@@ -7,7 +7,7 @@ import { Markdown } from "@/components/content/markdown";
 import { ExamFinalizing } from "@/components/exam/finalizing";
 import { ExamResult } from "@/components/exam/exam-result";
 import { ExamRunner } from "@/components/exam/exam-runner";
-import { requireUser } from "@/lib/auth/session";
+import { requireUser, roleAtLeast } from "@/lib/auth/session";
 import { completeLesson, getCourse, getCurriculum, getEnrollment } from "@/lib/courses";
 import { isExamOpen } from "@/lib/exam/service";
 import { getAttemptView } from "@/lib/exam/view";
@@ -90,7 +90,7 @@ export default async function CourseQuizPage({ params }: PageProps<"/[lang]/cour
   const pct = view.attempt.maxScore > 0 ? Math.round((Math.max(0, view.attempt.totalScore) / view.attempt.maxScore) * 100) : 0;
   const graded = view.attempt.status === "graded";
   const enrolled = !!(await getEnrollment(user.id, course.id));
-  const done = graded && enrolled && pct >= course.passPercent ? await completeLesson(user.id, lesson.id) : null;
+  const done = graded && enrolled && pct >= course.passPercent ? await completeLesson(user.id, lesson.id, { staff: roleAtLeast(user.role, "teacher") }) : null;
   const next = lessons[idx + 1];
   const canRetake = isExamOpen(view.exam) && (!view.exam.maxAttempts || view.attempt.attemptNo < view.exam.maxAttempts);
 

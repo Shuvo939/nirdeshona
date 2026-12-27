@@ -33,13 +33,15 @@ export function ProfileBar({ name, home, backLabel, searchLabel, more, close = f
     };
   }, [full]);
   const back = () => (window.history.length > 1 && cameFromSite() ? router.back() : router.push(home));
+  // On a full-screen page this is the page's title; on a profile the page has its own h1.
+  const Name = full ? "h1" : "p";
   const btn = "grid size-10 shrink-0 place-items-center rounded-full transition hover:bg-muted active:scale-95";
   return (
     <div className={cn("sticky top-0 z-40 flex h-14 items-center gap-1 border-b border-border bg-card/95 px-1.5 backdrop-blur-md", !full && "sm:hidden")}>
       <button type="button" onClick={back} aria-label={backLabel} title={backLabel} className={btn}>
         {close ? <X className="size-[1.4rem]" /> : <ArrowLeft className="size-[1.4rem]" />}
       </button>
-      <p className="min-w-0 flex-1 truncate text-center text-[17px] font-bold">{name}</p>
+      <Name className="min-w-0 flex-1 truncate text-center text-[17px] font-bold">{name}</Name>
       {searchLabel ? (
         <button type="button" onClick={openSearch} aria-label={searchLabel} title={searchLabel} className={btn}>
           <Search className="size-[1.3rem]" />

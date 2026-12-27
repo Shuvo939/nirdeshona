@@ -38,6 +38,21 @@ export function proxy(request: NextRequest) {
 
   if (isLocale(first)) {
     const signedIn = hasSessionCookie((n) => request.cookies.get(n)?.value);
+    // Signed out on a page of one's own: sign in first, then open that very page. (The layouts check
+    // too, but a layout does not know the address, so every link would end on the dashboard's first page.)
+    if (!signedIn && /^\/(?:bn|en)\/(?:dashboard|account)(?:\/|$)/.test(pathname)) {
+      const to = request.nextUrl.clone();
+      to.pathname = `/${first}/login`;
+      to.search = `?next=${encodeURIComponent(pathname + request.nextUrl.search)}`;
+      return NextResponse.redirect(to, 307);
+    }
+    // Disha has no page of its own: old links open the assistant in the help centre.
+    if (/^\/(?:bn|en)\/help\/ask\/?$/.test(pathname)) {
+      const to = request.nextUrl.clone();
+      to.pathname = `/${first}/help`;
+      to.search = `?sathi=${encodeURIComponent((request.nextUrl.searchParams.get("q") ?? "").trim().slice(0, 600) || "1")}`;
+      return NextResponse.redirect(to, 308);
+    }
     // A member's home: /bn shows their own page (the URL stays); ?view=public shows the public one.
     // The edge never caches /bn for a session (ANON_EDGE in cf-worker-entry.mjs).
     if (signedIn && /^\/(?:bn|en)\/exams\/?$/.test(pathname) && !request.nextUrl.search) {

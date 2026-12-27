@@ -1,3 +1,5 @@
+import { useId } from "react";
+
 import { publicUrl } from "@/lib/storage/url";
 import { cn } from "@/lib/utils";
 
@@ -19,6 +21,8 @@ function pick(seed: string) {
 }
 
 export function CourseCover({ title, coverKey, seed, className }: { title: string; coverKey: string | null; seed: string; className?: string }) {
+  // Unique per drawing: one page may show the same cover twice, and gradients are found by id.
+  const id = `cc${useId()}`;
   const url = publicUrl(coverKey);
   if (url) {
     // eslint-disable-next-line @next/next/no-img-element
@@ -26,7 +30,6 @@ export function CourseCover({ title, coverKey, seed, className }: { title: strin
   }
   const n = pick(seed);
   const [a, b] = PALETTES[n % PALETTES.length];
-  const id = `cc${n % 100000}`;
   return (
     <div className={cn("relative w-full overflow-hidden bg-secondary", className)} aria-hidden>
       <svg viewBox="0 0 320 180" preserveAspectRatio="xMidYMid slice" className="absolute inset-0 size-full">

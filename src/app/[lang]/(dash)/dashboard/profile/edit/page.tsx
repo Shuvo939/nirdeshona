@@ -51,9 +51,7 @@ export default async function EditProfilePage({ params }: PageProps<"/[lang]/das
           hasPassword={false}
           editorLabels={t.imageEditor}
         />
-        <div id="experience" className="scroll-mt-24">
-          <ExperienceEditor items={d.experiences} locale={lang} L={t.profile.experience} />
-        </div>
+        <ExperienceEditor items={d.experiences} locale={lang} L={t.profile.experience} />
       </div>
     </>
   );

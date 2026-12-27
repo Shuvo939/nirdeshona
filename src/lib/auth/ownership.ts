@@ -3,7 +3,7 @@ import "server-only";
 import { eq } from "drizzle-orm";
 
 import { db } from "@/lib/db";
-import { courseLessons, courseModules, courses, exams, questions } from "@/lib/db/schema";
+import { courseLessons, courseModules, courses, exams, exercises, questions } from "@/lib/db/schema";
 
 import { ownsOrEditor } from "./ownership-rules";
 import type { SessionUser } from "./session";
@@ -22,6 +22,11 @@ export async function canEditExam(user: Pick<SessionUser, "id" | "role" | "instr
 
 export async function canEditQuestion(user: Pick<SessionUser, "id" | "role" | "instructorOnly">, questionId: string) {
   const [r] = await db.select({ by: questions.createdBy }).from(questions).where(eq(questions.id, questionId));
+  return !!r && ownsOrEditor(user, r.by);
+}
+
+export async function canEditExercise(user: Pick<SessionUser, "id" | "role" | "instructorOnly">, exerciseId: string) {
+  const [r] = await db.select({ by: exercises.createdBy }).from(exercises).where(eq(exercises.id, exerciseId));
   return !!r && ownsOrEditor(user, r.by);
 }
 

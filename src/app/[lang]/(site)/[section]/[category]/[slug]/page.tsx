@@ -444,7 +444,7 @@ export default async function ArticlePage({ params }: PageProps<"/[lang]/[sectio
           <div aria-hidden className="h-16 bg-gradient-to-r from-foreground/[0.06] via-foreground/[0.03] to-foreground/[0.08] sm:h-20" />
           <div className="px-4 pb-5 sm:px-6">
             <div className="-mt-9 flex items-end justify-between gap-3 sm:-mt-11">
-              <Link href={authorHref} className="relative z-10 shrink-0 rounded-full ring-4 ring-card">
+              <Link href={authorHref} aria-label={authorName} className="relative z-10 shrink-0 rounded-full ring-4 ring-card">
                 <UserAvatar name={authorName} image={authorImage} className="size-[4.5rem] text-xl sm:size-20" />
               </Link>
             </div>

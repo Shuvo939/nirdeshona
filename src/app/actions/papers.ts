@@ -55,6 +55,8 @@ export async function retryPaperImport(id: string): Promise<{ ok: boolean }> {
  */
 export async function checkPaperQuestions(ids: string[], decision: "approve" | "reject"): Promise<{ ok: boolean; done: string[]; skipped: number }> {
   const user = await actionUser("teacher");
+  // Papers belong to the platform: checking them is staff work, not an instructor's.
+  if (user.instructorOnly) return { ok: false, done: [], skipped: ids.length };
   const valid = ids.filter((i) => z.uuid().safeParse(i).success).slice(0, 100);
   if (!valid.length || (decision !== "approve" && decision !== "reject")) return { ok: false, done: [], skipped: 0 };
   const waiting = await db.select({ id: questions.id }).from(questions).where(and(inArray(questions.id, valid), inArray(questions.status, [...QUEUE_STATUSES])));

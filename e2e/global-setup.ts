@@ -12,6 +12,8 @@ import postgres from "postgres";
 export const ACCOUNTS = {
   student: { id: "e2e-student", name: "E2E Student", email: "e2e-student@example.test", role: "student" },
   admin: { id: "e2e-admin", name: "E2E Admin", email: "e2e-admin@example.test", role: "admin" },
+  // Opens the owner-only console pages in the page sweep (test database only).
+  owner: { id: "e2e-owner", name: "E2E Owner", email: "e2e-owner@example.test", role: "super_admin" },
   editor: { id: "e2e-editor", name: "E2E Editor", email: "e2e-editor@example.test", role: "editor" },
   // Instructors: members with the granted teacher role (users.role stays "student"), own work only.
   teacherA: { id: "e2e-teacher-a", name: "E2E Teacher A", email: "e2e-teacher-a@example.test", role: "student" },

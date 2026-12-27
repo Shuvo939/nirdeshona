@@ -3153,6 +3153,7 @@ const bn = {
   notFound: "পাতাটি খুঁজে পাওয়া যায়নি",
   backHome: ERROR_UI.bn.backHome,
   profile: {
+    metaDescription: "{name}-এর নির্দেশনা প্রোফাইল: লেখা, পোস্ট, অর্জন আর শেখার অগ্রগতি।",
     members: "সদস্য",
     joined: "যোগ দিয়েছেন",
     share: "শেয়ার",
@@ -6597,6 +6598,7 @@ const en: Dict = {
   notFound: "Page not found",
   backHome: ERROR_UI.en.backHome,
   profile: {
+    metaDescription: "{name} on Nirdeshona: articles, posts, achievements and learning progress.",
     members: "Members",
     joined: "Joined",
     share: "Share",

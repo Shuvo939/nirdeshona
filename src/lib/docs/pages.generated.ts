@@ -555,6 +555,11 @@ export const DOC_PAGES: DocMeta[] = [
    },
    {
     "depth": 3,
+    "id": "জিপিএ-টুল-এখন-বোর্ডের-মতো-হিসাব-করে",
+    "text": "জিপিএ টুল এখন বোর্ডের মতো হিসাব করে"
+   },
+   {
+    "depth": 3,
     "id": "ল্যাপটপে-কোর্সের-নতুন-সাজ",
     "text": "ল্যাপটপে কোর্সের নতুন সাজ"
    },
@@ -1918,6 +1923,11 @@ export const DOC_PAGES: DocMeta[] = [
     "depth": 2,
     "id": "december-2026",
     "text": "December 2026"
+   },
+   {
+    "depth": 3,
+    "id": "the-gpa-tool-counts-like-the-boards",
+    "text": "The GPA tool counts like the boards"
    },
    {
     "depth": 3,

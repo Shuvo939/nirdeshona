@@ -276,6 +276,8 @@ export async function deleteQuestion(id: string): Promise<ActionState> {
 
 export async function addChapter(subjectId: string, nameBn: string, nameEn?: string): Promise<ActionState> {
   const user = await actionUser("teacher");
+  // The syllabus is public and shared: instructors pick from it, staff add to it.
+  if (user.instructorOnly) return { error: "Only the Nirdeshona team can add a chapter. Pick one from the list." };
   const name = nameBn.trim();
   if (!z.uuid().safeParse(subjectId).success || name.length < 1 || name.length > 120) return { error: "invalid" };
   const row = await addNode({ subjectId, parentId: null, kind: "chapter", nameBn: name, nameEn: nameEn?.trim() || null });
