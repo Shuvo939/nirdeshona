@@ -207,10 +207,12 @@ export function ChatList({
       </div>
     );
 
+  // In the floating chat the page behind keeps the only h1.
+  const Title = onOpen ? "h2" : "h1";
   return (
     <div className="flex min-h-0 flex-1 flex-col">
       <div className={cn("flex items-center justify-between gap-1 px-4 pb-2", compact ? "pt-3" : "pt-4")}>
-        <h1 className={cn("mr-auto font-bold", compact ? "text-xl" : "text-2xl")}>{L.title}</h1>
+        <Title className={cn("mr-auto font-bold", compact ? "text-xl" : "text-2xl")}>{L.title}</Title>
         {onOpen ? (
           <button type="button" onClick={loadSettings} aria-label={L.settingsTitle} title={L.settingsTitle} className="grid size-10 place-items-center rounded-full transition hover:bg-muted">
             <Settings className="size-5" />

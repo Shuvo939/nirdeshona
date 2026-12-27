@@ -5,7 +5,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 
 import type { IctLabels } from "@/lib/i18n/ict";
 import type { Locale } from "@/lib/i18n/config";
-import { addToBody, HTML_PIECES, readHtml } from "@/lib/ict/html-tools";
+import { addToBody, HTML_PIECES, noLocalFiles, readHtml } from "@/lib/ict/html-tools";
 import { WEB_EXPERIMENTS } from "@/lib/ict/playground";
 import { findPageKnobs, turn } from "@/lib/ict/tune";
 import { cn } from "@/lib/utils";
@@ -79,7 +79,7 @@ export function WebLab({ L, html, css, js, template, onChange, compact }: { loca
   const [group, setGroup] = useState(0);
   const [width, setWidth] = useState(0);
   const [auto, setAuto] = useState(true);
-  const [doc, setDoc] = useState(() => compose(code));
+  const [doc, setDoc] = useState(() => noLocalFiles(compose(code)));
   const [logs, setLogs] = useState<{ t: string; a: string }[]>([]);
   const [inspect, setInspect] = useState(false);
   const [picked, setPicked] = useState("");
@@ -102,13 +102,13 @@ export function WebLab({ L, html, css, js, template, onChange, compact }: { loca
   }, [code]);
   const show = () => {
     setLogs([]);
-    setDoc(compose(code));
+    setDoc(noLocalFiles(compose(code)));
   };
   useEffect(() => {
     if (!auto) return;
     const id = setTimeout(() => {
       setLogs([]);
-      setDoc(compose(code));
+      setDoc(noLocalFiles(compose(code)));
     }, 300);
     return () => clearTimeout(id);
   }, [code, auto]);

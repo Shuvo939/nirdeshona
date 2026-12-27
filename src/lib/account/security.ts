@@ -4,6 +4,7 @@ import { and, asc, desc, eq, gt, like, ne, or, sql } from "drizzle-orm";
 
 import { db } from "@/lib/db";
 import { released } from "@/lib/exam/released";
+import { handOverInstitutions } from "@/lib/institutions";
 import { deleteObject } from "@/lib/storage/r2";
 import {
   accountDeletions,
@@ -180,6 +181,7 @@ export async function deleteAccount(userId: string, reason: (typeof DELETE_REASO
     .select({ id: media.id, key: media.key })
     .from(media)
     .where(and(eq(media.uploadedBy, userId), eq(media.bucket, "public"), or(like(media.key, "avatars/%"), like(media.key, "covers/%"))));
+  await handOverInstitutions(userId);
   await db.insert(accountDeletions).values({ reason, note: note?.slice(0, 500) || null });
   await db.delete(users).where(eq(users.id, userId));
   for (const p of pictures) {

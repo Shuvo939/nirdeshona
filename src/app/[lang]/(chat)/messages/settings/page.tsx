@@ -25,7 +25,7 @@ export default async function MessageSettingsPage({ params }: PageProps<"/[lang]
         <Link href={href(lang, "/messages")} aria-label={L.back} className="grid size-10 place-items-center rounded-full hover:bg-muted md:hidden">
           <ArrowLeft className="size-5" />
         </Link>
-        <h1 className="py-1.5 text-lg font-bold">{L.settings}</h1>
+        <h2 className="py-1.5 text-lg font-bold">{L.settings}</h2>
       </header>
       <div className="nd-scroll-thin min-h-0 flex-1 overflow-y-auto p-5 sm:p-7">
         <div className="mx-auto max-w-xl">

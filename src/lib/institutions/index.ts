@@ -144,6 +144,24 @@ export async function removeMember(institutionId: string, userId: string): Promi
   });
 }
 
+/**
+ * Before an account goes: an institution where it is the only admin passes to its longest-standing
+ * teacher, so the others keep someone who can manage it. With no teacher it stays as it is.
+ */
+export async function handOverInstitutions(userId: string): Promise<void> {
+  await db.execute(sql`
+    update institution_members m set role = 'admin'
+    from (
+      select distinct on (t.institution_id) t.institution_id, t.user_id
+      from institution_members t
+      join institution_members me on me.institution_id = t.institution_id and me.user_id = ${userId} and me.role = 'admin'
+      where t.role = 'teacher'
+        and not exists (select 1 from institution_members o where o.institution_id = t.institution_id and o.role = 'admin' and o.user_id <> ${userId})
+      order by t.institution_id, t.joined_at asc
+    ) next
+    where m.institution_id = next.institution_id and m.user_id = next.user_id`);
+}
+
 /** The institution's quizzes with entrants and the average of graded attempts (staff view). */
 export async function institutionQuizzes(institutionId: string) {
   const rows = await db

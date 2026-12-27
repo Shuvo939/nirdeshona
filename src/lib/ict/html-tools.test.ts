@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { addToBody, HTML_PIECES, readHtml } from "./html-tools";
+import { addToBody, HTML_PIECES, readHtml, noLocalFiles } from "./html-tools";
 import { WEB_EXPERIMENTS } from "./playground";
 
 describe("readHtml", () => {
@@ -25,5 +25,13 @@ describe("readHtml", () => {
   it("adds a piece at the end of the body", () => {
     expect(addToBody("<body>\n<p>x</p>\n</body>", "<hr>")).toBe("<body>\n<p>x</p>\n<hr>\n</body>");
     expect(addToBody("<p>x</p>", "<hr>")).toBe("<p>x</p>\n<hr>\n");
+  });
+});
+
+describe("noLocalFiles", () => {
+  it("points a sample's own files at nothing and leaves real addresses", () => {
+    expect(noLocalFiles(`<img src="missing.jpg" alt="লাল গোলাপ"><source src='sports.mp4'>`)).toBe(`<img src="data:," alt="লাল গোলাপ"><source src='data:,'>`);
+    const same = `<img src="/apple-icon.png"><iframe src="https://www.youtube.com/embed/x"></iframe><a href="form.pdf">x</a><img src="data:image/png;base64,AA">`;
+    expect(noLocalFiles(same)).toBe(same);
   });
 });
