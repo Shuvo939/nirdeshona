@@ -39,6 +39,9 @@ export async function syncCards(userId: string): Promise<void> {
     on conflict do nothing`);
 }
 
+/** A card that can be asked now: its question is still active, stands alone and isn't held back by a live exam. */
+export const askable = sql`exists (select 1 from questions aq where aq.id = review_cards.question_id and aq.status = 'active' and aq.parent_id is null and aq.id not in ${liveIds})`;
+
 export type ReviewStats = { due: number; total: number; mastered: number; today: number; streak: number; nextDue: string | null; boxes: number[] };
 
 export async function reviewStats(userId: string): Promise<ReviewStats> {
@@ -47,7 +50,8 @@ export async function reviewStats(userId: string): Promise<ReviewStats> {
       // now() in SQL, not a Date parameter: postgres.js can't bind a Date inside a raw sql fragment.
       .select({ box: reviewCards.box, n: sql<number>`count(*)::int`, due: sql<number>`count(*) filter (where ${reviewCards.dueAt} <= now())::int`, next: sql<string | null>`min(${reviewCards.dueAt}) filter (where ${reviewCards.dueAt} > now())` })
       .from(reviewCards)
-      .where(eq(reviewCards.userId, userId))
+      // The same cards dueQuestions() can hand out, so "due" really reaches zero.
+      .where(and(eq(reviewCards.userId, userId), askable))
       .groupBy(reviewCards.box),
     db.execute<{ day: string; n: number }>(sql`
       select to_char(at + interval '6 hours', 'YYYY-MM-DD') as day, count(*)::int as n
@@ -111,13 +115,13 @@ export async function reviewOverview(userId: string): Promise<ReviewOverview> {
   const [forecast, subjectRows, hardest, days] = await Promise.all([
     db.execute<{ day: string; n: number }>(sql`
       select to_char(greatest(due_at, now()) + interval '6 hours', 'YYYY-MM-DD') as day, count(*)::int as n
-      from review_cards where user_id = ${userId} and due_at < now() + interval '7 days'
+      from review_cards where user_id = ${userId} and due_at < now() + interval '7 days' and ${askable}
       group by 1 order by 1`),
     db.execute<{ id: string; name_bn: string; name_en: string | null; due: number; total: number; mastered: number }>(sql`
       select s.id, s.name_bn, s.name_en, count(*) filter (where c.due_at <= now())::int as due, count(*)::int as total,
              count(*) filter (where c.box = ${MAX_BOX})::int as mastered
       from review_cards c join questions q on q.id = c.question_id join subjects s on s.id = q.subject_id
-      where c.user_id = ${userId} and q.status = 'active'
+      where c.user_id = ${userId} and q.status = 'active' and q.parent_id is null and q.id not in ${liveIds}
       group by s.id, s.name_bn, s.name_en order by due desc, total desc limit 12`),
     db.execute<{ id: string; stem: string; lapses: number; box: number; subject_bn: string | null; subject_en: string | null }>(sql`
       select q.id, q.stem, c.lapses, c.box, s.name_bn as subject_bn, s.name_en as subject_en

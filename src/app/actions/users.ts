@@ -5,13 +5,14 @@ import { revalidatePath } from "next/cache";
 import { headers } from "next/headers";
 import { z } from "zod";
 
+import { deleteAccount } from "@/lib/account/security";
 import { logActivity } from "@/lib/audit";
 import { actionUser, type ActionState } from "@/lib/auth/action";
 import { getAuth } from "@/lib/auth/server";
 import { ROLES, roleAtLeast, type Role } from "@/lib/auth/session";
 import { db } from "@/lib/db";
 import { GRANTABLE_ROLES } from "@/lib/auth/member-roles";
-import { accountDeletions, accounts, sessions, userRoles, users } from "@/lib/db/schema";
+import { accounts, sessions, userRoles, users } from "@/lib/db/schema";
 
 /*
  * Role rules: nobody changes their own account here; admins manage student/teacher/editor;
@@ -168,8 +169,7 @@ export async function deleteUser(userId: string, confirmEmail: string): Promise<
   if ("error" in g) return { error: g.error };
   if (g.target.role !== "student") return { error: "Change the role to student first — staff accounts aren't deleted from here." };
   if (confirmEmail.trim().toLowerCase() !== g.target.email.toLowerCase()) return { error: "The e-mail doesn't match." };
-  await db.insert(accountDeletions).values({ reason: "removed_by_admin", note: null });
-  await db.delete(users).where(eq(users.id, userId));
+  await deleteAccount(userId, "removed_by_admin", null);
   await logActivity(g.me.id, "user.delete", { type: "user", id: userId }, { email: g.target.email });
   refresh();
   return { ok: true };

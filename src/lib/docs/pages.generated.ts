@@ -555,6 +555,11 @@ export const DOC_PAGES: DocMeta[] = [
    },
    {
     "depth": 3,
+    "id": "আপনার-তথ্য-আরও-সম্পূর্ণ",
+    "text": "আপনার তথ্য, আরও সম্পূর্ণ"
+   },
+   {
+    "depth": 3,
     "id": "জিপিএ-টুল-এখন-বোর্ডের-মতো-হিসাব-করে",
     "text": "জিপিএ টুল এখন বোর্ডের মতো হিসাব করে"
    },
@@ -1923,6 +1928,11 @@ export const DOC_PAGES: DocMeta[] = [
     "depth": 2,
     "id": "december-2026",
     "text": "December 2026"
+   },
+   {
+    "depth": 3,
+    "id": "your-data-more-complete",
+    "text": "Your data, more complete"
    },
    {
     "depth": 3,

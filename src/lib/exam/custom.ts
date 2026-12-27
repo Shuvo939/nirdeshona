@@ -75,7 +75,8 @@ export type QuizOptionRow = {
   board: number;
 };
 
-export const liveIds = sql`(select eq.question_id from exam_questions eq join exams e on e.id = eq.exam_id where e.mode = 'live' and e.status in ('draft','scheduled','open'))`;
+/** Questions kept out of practice and revision: in a live exam that isn't over, or whose results aren't published yet. */
+export const liveIds = sql`(select eq.question_id from exam_questions eq join exams e on e.id = eq.exam_id where e.mode = 'live' and (e.status in ('draft','scheduled','open') or e.result_publish_at > now()))`;
 const types = sql.join(
   CUSTOM_TYPES.map((t) => sql`${t}`),
   sql`, `,

@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo } from "react";
+import { useId, useMemo } from "react";
 
 import { FLOWS, type FBox } from "@/lib/ict/flowcharts";
 import { cn } from "@/lib/utils";
@@ -31,6 +31,7 @@ const EXPERIMENTS: Experiment<S>[] = [
 
 /** Flowchart Lab: the textbook symbols, walked box by box with the student's own input values. */
 export function FlowchartLab({ algo: a0 = "largest3" }: { algo?: string }) {
+  const tip = useId();
   const bench = useBench<S>(start(a0 in FLOWS ? a0 : "largest3"));
   const { algo } = bench.s;
   const set = bench.set;
@@ -56,7 +57,7 @@ export function FlowchartLab({ algo: a0 = "largest3" }: { algo?: string }) {
     const d = back ? `M${a.x + BW},${a.y + BH / 2} H${Math.max(a.x, b.x) + BW + 24} V${b.y + BH / 2} H${b.x + BW + 6}` : x1 === x2 ? `M${x1},${y1} V${y2}` : `M${x1},${y1} V${(y1 + y2) / 2} H${x2} V${y2}`;
     return (
       <g key={`${a.id}-${b.id}`}>
-        <path d={d} fill="none" className={walked.has(`${a.id}-${b.id}`) ? "stroke-warning" : "stroke-muted-foreground"} strokeWidth={walked.has(`${a.id}-${b.id}`) ? 3.2 : 1.8} markerEnd="url(#fc-arrow)" />
+        <path d={d} fill="none" className={walked.has(`${a.id}-${b.id}`) ? "stroke-warning" : "stroke-muted-foreground"} strokeWidth={walked.has(`${a.id}-${b.id}`) ? 3.2 : 1.8} markerEnd={`url(#${tip})`} />
         {label && (
           <text x={back ? Math.max(a.x, b.x) + BW + 28 : (x1 + x2) / 2 + (x1 < x2 ? 10 : x1 > x2 ? -20 : 6)} y={back ? (a.y + b.y) / 2 + BH / 2 : (y1 + y2) / 2 - 2} className="fill-muted-foreground text-[13px] font-bold">
             {label}
@@ -83,7 +84,7 @@ export function FlowchartLab({ algo: a0 = "largest3" }: { algo?: string }) {
         <div className="rounded-2xl bg-muted/40">
           <svg viewBox="0 0 374 452" className="mx-auto w-full max-w-[460px]" role="img" aria-label={flow.label}>
             <defs>
-              <marker id="fc-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+              <marker id={tip} viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
                 <path d="M0,0 L10,5 L0,10 z" className="fill-muted-foreground" />
               </marker>
             </defs>

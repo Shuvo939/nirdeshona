@@ -3,6 +3,7 @@ import "server-only";
 import { and, desc, eq, gte, inArray, isNotNull, lt, ne, or, sql } from "drizzle-orm";
 
 import { db } from "@/lib/db";
+import { released } from "@/lib/exam/released";
 import {
   courseLessons,
   courseReviewVotes,
@@ -73,7 +74,7 @@ export async function memberTrash(userId: string, now = Date.now()): Promise<Mem
       .where(and(eq(courseReviews.userId, userId), isNotNull(courseReviews.deletedAt)))
       .limit(200),
     db
-      .select({ id: examAttempts.id, title: exams.title, at: examAttempts.hiddenAt, score: examAttempts.totalScore, total: examAttempts.maxScore })
+      .select({ id: examAttempts.id, title: exams.title, at: examAttempts.hiddenAt, score: examAttempts.totalScore, total: examAttempts.maxScore, shown: sql<boolean>`${examAttempts.status} = 'graded' and ${released(examAttempts.examId)}` })
       .from(examAttempts)
       .innerJoin(exams, eq(exams.id, examAttempts.examId))
       .where(and(eq(examAttempts.userId, userId), gte(examAttempts.hiddenAt, since)))
@@ -91,7 +92,7 @@ export async function memberTrash(userId: string, now = Date.now()): Promise<Mem
       kind: "result" as const,
       id: r.id,
       title: r.title,
-      detail: r.total ? `${Number(r.score)} / ${Number(r.total)}` : null,
+      detail: r.shown && r.total ? `${Number(r.score)} / ${Number(r.total)}` : null,
       trashedAt: r.at!,
       sub: null,
     })),

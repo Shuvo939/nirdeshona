@@ -1,11 +1,14 @@
 import "server-only";
 
-import { and, desc, eq, gt, ne, or } from "drizzle-orm";
+import { and, asc, desc, eq, gt, like, ne, or, sql } from "drizzle-orm";
 
 import { db } from "@/lib/db";
+import { released } from "@/lib/exam/released";
+import { deleteObject } from "@/lib/storage/r2";
 import {
   accountDeletions,
   articleReactions,
+  articles,
   bookmarks,
   certificates,
   comments,
@@ -13,8 +16,20 @@ import {
   enrollments,
   examAttempts,
   exams,
+  forumThreads,
+  ictChallengePasses,
+  ictPrefs,
+  ictProgress,
+  ictProjects,
+  jobApplications,
   lessonNotes,
+  media,
+  messages,
   profiles,
+  questionBookmarks,
+  studyPlans,
+  studySessions,
+  subscriptions,
   sessions,
   users,
 } from "@/lib/db/schema";
@@ -97,7 +112,7 @@ export async function exportAccount(userId: string) {
   const [profile, attempts, myComments, saved, reactions, courseRows, notes, certs] = await Promise.all([
     db.select().from(profiles).where(eq(profiles.userId, userId)),
     db
-      .select({ exam: exams.title, status: examAttempts.status, score: examAttempts.totalScore, maxScore: examAttempts.maxScore, startedAt: examAttempts.startedAt, submittedAt: examAttempts.submittedAt })
+      .select({ exam: exams.title, status: examAttempts.status, score: sql<number | null>`case when ${released(examAttempts.examId)} then ${examAttempts.totalScore}::float end`, maxScore: examAttempts.maxScore, startedAt: examAttempts.startedAt, submittedAt: examAttempts.submittedAt })
       .from(examAttempts)
       .innerJoin(exams, eq(exams.id, examAttempts.examId))
       .where(eq(examAttempts.userId, userId)),
@@ -112,6 +127,24 @@ export async function exportAccount(userId: string) {
     db.select().from(lessonNotes).where(eq(lessonNotes.userId, userId)),
     db.select({ serial: certificates.serial, issuedAt: certificates.issuedAt }).from(certificates).where(eq(certificates.userId, userId)),
   ]);
+  const [writing, groupPosts, sent, savedQuestions, ictLessons, ictCode, ictPassed, ictSettings, plan, routine, plans, applications] = await Promise.all([
+    db.select({ title: articles.title, status: articles.status, body: articles.body, createdAt: articles.createdAt }).from(articles).where(eq(articles.authorId, userId)),
+    db.select({ title: forumThreads.title, body: forumThreads.body, status: forumThreads.status, createdAt: forumThreads.createdAt }).from(forumThreads).where(eq(forumThreads.authorId, userId)),
+    // Only their own side of a conversation: the other person's words are the other person's data.
+    db.select({ conversation: messages.conversationId, body: messages.body, createdAt: messages.createdAt }).from(messages).where(eq(messages.senderId, userId)).orderBy(asc(messages.createdAt)),
+    db.select({ questionId: questionBookmarks.questionId, note: questionBookmarks.note, createdAt: questionBookmarks.createdAt }).from(questionBookmarks).where(eq(questionBookmarks.userId, userId)),
+    db.select({ lesson: ictProgress.lesson, done: ictProgress.done, bestScore: ictProgress.bestScore, total: ictProgress.total, tries: ictProgress.tries }).from(ictProgress).where(eq(ictProgress.userId, userId)),
+    db.select({ title: ictProjects.title, kind: ictProjects.kind, files: ictProjects.files, updatedAt: ictProjects.updatedAt }).from(ictProjects).where(eq(ictProjects.userId, userId)),
+    db.select({ challenge: ictChallengePasses.challenge, code: ictChallengePasses.code, passedAt: ictChallengePasses.passedAt }).from(ictChallengePasses).where(eq(ictChallengePasses.userId, userId)),
+    db.select({ settings: ictPrefs.settings, marks: ictPrefs.marks }).from(ictPrefs).where(eq(ictPrefs.userId, userId)),
+    db.select({ title: studyPlans.title, targetDate: studyPlans.targetDate }).from(studyPlans).where(eq(studyPlans.userId, userId)),
+    db.select({ weekday: studySessions.weekday, startMin: studySessions.startMin, minutes: studySessions.minutes, subject: studySessions.subject, note: studySessions.note }).from(studySessions).where(eq(studySessions.userId, userId)),
+    db.select({ status: subscriptions.status, startsAt: subscriptions.startsAt, endsAt: subscriptions.endsAt }).from(subscriptions).where(eq(subscriptions.userId, userId)),
+    db
+      .select({ area: jobApplications.area, name: jobApplications.name, email: jobApplications.email, phone: jobApplications.phone, city: jobApplications.city, message: jobApplications.message, link: jobApplications.link, status: jobApplications.status, createdAt: jobApplications.createdAt })
+      .from(jobApplications)
+      .where(eq(jobApplications.userId, userId)),
+  ]);
   const { phone, guardianEmail, ...rest } = profile[0] ?? ({} as Record<string, unknown>);
   return {
     exportedAt: new Date().toISOString(),
@@ -125,13 +158,33 @@ export async function exportAccount(userId: string) {
     courses: courseRows,
     lessonNotes: notes,
     certificates: certs,
+    posts: writing,
+    groupPosts,
+    messagesSent: sent,
+    savedQuestions,
+    ict: { lessons: ictLessons, projects: ictCode, challenges: ictPassed, settings: ictSettings[0] ?? null },
+    study: { plan: plan[0] ?? null, routine },
+    plans,
+    applications,
   };
 }
 
 export const DELETE_REASONS = ["not_useful", "too_many_emails", "privacy", "another_account", "temporary", "other"] as const;
 
-/** Removes the account and everything tied to it (database cascades); keeps only the reason. */
-export async function deleteAccount(userId: string, reason: (typeof DELETE_REASONS)[number], note: string | null) {
+/**
+ * Removes the account and everything tied to it (database cascades), with the person's own profile
+ * pictures; keeps only the reason. Published posts stay, without an author.
+ */
+export async function deleteAccount(userId: string, reason: (typeof DELETE_REASONS)[number] | "removed_by_admin", note: string | null) {
+  const pictures = await db
+    .select({ id: media.id, key: media.key })
+    .from(media)
+    .where(and(eq(media.uploadedBy, userId), eq(media.bucket, "public"), or(like(media.key, "avatars/%"), like(media.key, "covers/%"))));
   await db.insert(accountDeletions).values({ reason, note: note?.slice(0, 500) || null });
   await db.delete(users).where(eq(users.id, userId));
+  for (const p of pictures) {
+    // A file that can't be removed now keeps its media row, so the media page still lists it.
+    const gone = await deleteObject("public", p.key).then(() => true).catch(() => false);
+    if (gone) await db.delete(media).where(eq(media.id, p.id));
+  }
 }

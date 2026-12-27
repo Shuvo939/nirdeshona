@@ -194,9 +194,7 @@ export async function deleteMyAccount(input: { reason: string; note: string; pas
     if (input.confirmEmail.trim().toLowerCase() !== user.email.toLowerCase()) return { error: "email" };
     if (!s || Date.now() - s.createdAt.getTime() > 24 * 3600_000) return { error: "fresh" };
   }
-  const [p] = await db.select({ avatarKey: profiles.avatarKey }).from(profiles).where(eq(profiles.userId, user.id));
   await deleteAccount(user.id, reason.data, input.note.trim() || null);
-  if (p?.avatarKey) await deleteObject("public", p.avatarKey).catch(() => {});
   (await cookies()).delete(ACCOUNT_HINT_COOKIE);
   return { ok: true };
 }

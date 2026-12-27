@@ -7,6 +7,9 @@ updated: 2026-12-27
 
 ## December 2026
 
+### Your data, more complete
+Downloading your data now also gives your posts, the messages you sent, saved questions, ICT progress and code, and your study routine. Deleting your account removes both your profile and cover pictures. The revision "due" number now counts only questions that will really come up.
+
 ### The GPA tool counts like the boards
 SSC and HSC GPAs are now rounded to two decimals as the boards print them: 28 points over 6 subjects is 4.67 (it said 4.66). And after logging in, the very page you asked for opens.
 

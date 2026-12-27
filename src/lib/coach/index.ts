@@ -5,8 +5,10 @@ import { and, eq, gt, gte, isNotNull, lt, sql } from "drizzle-orm";
 import { AiBudgetError, completeJson, configuredProviders } from "@/lib/ai";
 import { db } from "@/lib/db";
 import { attemptAnswers, chapters, coachReports, examAttempts, questions, subjects } from "@/lib/db/schema";
+import { released } from "@/lib/exam/released";
 import { textHash } from "@/lib/notes/summary-rules";
 import { entitlement, recordUse } from "@/lib/plans";
+import { askable } from "@/lib/study";
 
 import { buildStats, coachPrompt, digest, MIN_ANSWERS, parsePlan, statsKey, WINDOW_DAYS, type CoachExtras, type CoachLang, type CoachPlan, type CoachStats, type TopicRow } from "./rules";
 
@@ -24,7 +26,7 @@ async function totals(userId: string, from: Date, to: Date) {
     .select({ score: sql<number>`coalesce(sum(${attemptAnswers.score}), 0)::float`, max: sql<number>`coalesce(sum(${attemptAnswers.maxScore}), 0)::float` })
     .from(attemptAnswers)
     .innerJoin(examAttempts, eq(examAttempts.id, attemptAnswers.attemptId))
-    .where(and(eq(examAttempts.userId, userId), eq(attemptAnswers.status, "graded"), gte(examAttempts.submittedAt, from), lt(examAttempts.submittedAt, to)));
+    .where(and(eq(examAttempts.userId, userId), eq(attemptAnswers.status, "graded"), gte(examAttempts.submittedAt, from), lt(examAttempts.submittedAt, to), released(examAttempts.examId)));
   return { score: Number(r?.score ?? 0), max: Number(r?.max ?? 0) };
 }
 
@@ -48,7 +50,7 @@ export async function coachStats(userId: string, locale: CoachLang, now = Date.n
     .innerJoin(questions, eq(questions.id, attemptAnswers.questionId))
     .innerJoin(subjects, eq(subjects.id, questions.subjectId))
     .leftJoin(chapters, eq(chapters.id, questions.chapterId))
-    .where(and(eq(examAttempts.userId, userId), isNotNull(examAttempts.submittedAt), gt(examAttempts.submittedAt, since), eq(attemptAnswers.status, "graded"), gt(attemptAnswers.maxScore, 0)))
+    .where(and(eq(examAttempts.userId, userId), isNotNull(examAttempts.submittedAt), gt(examAttempts.submittedAt, since), eq(attemptAnswers.status, "graded"), gt(attemptAnswers.maxScore, 0), released(examAttempts.examId)))
     .groupBy(subjects.id, chapters.id)
     .limit(300);
   const [recent, earlier] = await Promise.all([totals(userId, new Date(now - 14 * DAY), new Date(now + DAY)), totals(userId, new Date(now - 28 * DAY), new Date(now - 14 * DAY))]);
@@ -67,7 +69,7 @@ export async function coachStats(userId: string, locale: CoachLang, now = Date.n
 export async function coachExtras(userId: string): Promise<CoachExtras> {
   const since = sql`now() - interval '${sql.raw(String(WINDOW_DAYS))} days'`;
   const base = sql`from attempt_answers aa join exam_attempts ea on ea.id = aa.attempt_id join questions q on q.id = aa.question_id
-    where ea.user_id = ${userId} and ea.submitted_at > ${since} and aa.status = 'graded' and aa.max_score > 0`;
+    where ea.user_id = ${userId} and ea.submitted_at > ${since} and aa.status = 'graded' and aa.max_score > 0 and ${released(sql`ea.exam_id`)}`;
   type Row = { key: string; n: number; score: number; max: number };
   const split = (rows: Row[]) =>
     [...rows].map((r) => ({ key: r.key, answered: Number(r.n), pct: Number(r.max) > 0 ? Math.round((Number(r.score) / Number(r.max)) * 1000) / 1000 : 0 })).sort((a, b) => b.answered - a.answered);
@@ -80,8 +82,8 @@ export async function coachExtras(userId: string): Promise<CoachExtras> {
     db.execute<{ id: string; title: string; custom: boolean; total: number; max: number; at: string }>(sql`
       select ea.id, e.title, e.custom, ea.total_score::float as total, ea.max_score::float as max, ea.submitted_at::text as at
       from exam_attempts ea join exams e on e.id = ea.exam_id
-      where ea.user_id = ${userId} and ea.status = 'graded' and ea.max_score > 0 order by ea.submitted_at desc limit 5`),
-    db.execute<{ n: number }>(sql`select count(*)::int as n from review_cards where user_id = ${userId} and due_at <= now()`),
+      where ea.user_id = ${userId} and ea.status = 'graded' and ea.max_score > 0 and ${released(sql`ea.exam_id`)} order by ea.submitted_at desc limit 5`),
+    db.execute<{ n: number }>(sql`select count(*)::int as n from review_cards where user_id = ${userId} and due_at <= now() and ${askable}`),
   ]);
   const week = [...weeks].map((w) => ({ week: w.week, answered: Number(w.n), pct: Number(w.max) > 0 ? Math.round((Number(w.score) / Number(w.max)) * 1000) / 1000 : null }));
   const [last14] = await db.execute<{ n: number }>(sql`select count(*)::int as n ${base} and ea.submitted_at > now() - interval '14 days'`);

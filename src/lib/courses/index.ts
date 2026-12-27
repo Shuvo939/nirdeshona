@@ -4,6 +4,7 @@ import { and, asc, count, desc, eq, inArray, isNull, or, sql } from "drizzle-orm
 import { cache } from "react";
 
 import { db } from "@/lib/db";
+import { released } from "@/lib/exam/released";
 import { exerciseRefs } from "@/lib/exercises/embed";
 import {
   certificates,
@@ -182,20 +183,20 @@ export async function bestQuizPct(userId: string, examId: string): Promise<numbe
   const [r] = await db
     .select({ pct: sql<number | null>`max(case when ${examAttempts.maxScore} > 0 then ${examAttempts.totalScore} / ${examAttempts.maxScore} * 100 end)::float` })
     .from(examAttempts)
-    .where(and(eq(examAttempts.userId, userId), eq(examAttempts.examId, examId), eq(examAttempts.status, "graded")));
+    .where(and(eq(examAttempts.userId, userId), eq(examAttempts.examId, examId), eq(examAttempts.status, "graded"), released(examAttempts.examId)));
   return r?.pct ?? null;
 }
 
 /** The learner's state on a quiz lesson's exam: a running attempt to continue, and the latest finished one. */
 export async function quizState(userId: string, examId: string) {
   const rows = await db
-    .select({ id: examAttempts.id, status: examAttempts.status, total: examAttempts.totalScore, max: examAttempts.maxScore, expiresAt: examAttempts.expiresAt })
+    .select({ id: examAttempts.id, status: examAttempts.status, total: examAttempts.totalScore, max: examAttempts.maxScore, expiresAt: examAttempts.expiresAt, shown: sql<boolean>`${released(examAttempts.examId)}` })
     .from(examAttempts)
     .where(and(eq(examAttempts.userId, userId), eq(examAttempts.examId, examId)))
     .orderBy(desc(examAttempts.startedAt))
     .limit(20);
   const running = rows.find((r) => r.status === "in_progress" && r.expiresAt.getTime() > Date.now()) ?? null;
-  const latest = rows.find((r) => r.status !== "in_progress") ?? null;
+  const latest = rows.find((r) => r.status !== "in_progress" && r.shown) ?? null;
   return {
     runningId: running?.id ?? null,
     latest: latest ? { id: latest.id, status: latest.status, pct: latest.max > 0 ? Math.round((Math.max(0, latest.total) / latest.max) * 100) : 0 } : null,
@@ -531,7 +532,7 @@ export async function quizScores(userId: string, examIds: string[]) {
   const rows = await db
     .select({ examId: examAttempts.examId, pct: sql<number>`max(case when ${examAttempts.maxScore} > 0 then ${examAttempts.totalScore} / ${examAttempts.maxScore} * 100 end)::float` })
     .from(examAttempts)
-    .where(and(eq(examAttempts.userId, userId), inArray(examAttempts.examId, examIds), eq(examAttempts.status, "graded")))
+    .where(and(eq(examAttempts.userId, userId), inArray(examAttempts.examId, examIds), eq(examAttempts.status, "graded"), released(examAttempts.examId)))
     .groupBy(examAttempts.examId);
   return new Map(rows.map((r) => [r.examId, r.pct]));
 }
