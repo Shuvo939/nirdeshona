@@ -1,10 +1,12 @@
 import { Coins } from "@/components/icons";
+import Link from "@/components/ui/link";
 import { ACTION_KEYS, ACTIONS, creditBalance, creditHistory, creditPriceList, creditUse, isAction, type Action } from "@/lib/credits";
 import { formatDate, formatNumber, type Locale } from "@/lib/i18n/config";
 import { creditText } from "@/lib/i18n/credits";
 import { entitlement, FEATURES } from "@/lib/plans";
 
-import { myPurchases } from "@/lib/purchases";
+import { shopText, termText } from "@/lib/i18n/shop";
+import { myCourseAccess, myPurchases } from "@/lib/purchases";
 
 import { CreditHistory } from "./credit-history";
 import { GetCredits } from "./get-credits";
@@ -17,7 +19,8 @@ const CAN: Action[] = ["tutor", "pdf", "writing", "summary", "quiz5", "coach"];
 export async function UsagePanel({ userId, lang }: { userId: string; lang: Locale }) {
   const T = creditText(lang);
   const n = (v: number) => formatNumber(v, lang);
-  const [b, prices, use, first, quiz, bought] = await Promise.all([creditBalance(userId), creditPriceList(), creditUse(userId), creditHistory(userId), entitlement(userId, "exam.custom"), myPurchases(userId)]);
+  const [b, prices, use, first, quiz, bought, access] = await Promise.all([creditBalance(userId), creditPriceList(), creditUse(userId), creditHistory(userId), entitlement(userId, "exam.custom"), myPurchases(userId), myCourseAccess(userId)]);
+  const S = shopText(lang);
   // The last 30 Dhaka days, empty ones too.
   const now = new Date().getTime();
   const days = Array.from({ length: 30 }, (_, i) => new Date(now + 6 * 3_600_000 - (29 - i) * DAY).toISOString().slice(0, 10)).map((day) => ({ day, n: Math.max(0, use.days.find((d) => d.day === day)?.n ?? 0) }));
@@ -118,6 +121,21 @@ export async function UsagePanel({ userId, lang }: { userId: string; lang: Local
         </div>
       </section>
 
+      {access.length > 0 && (
+        <section className={card} data-my-courses>
+          <h2 className="text-lg font-semibold">{S.myCourses}</h2>
+          <ul className="mt-2 divide-y divide-border text-sm">
+            {access.map((c) => (
+              <li key={c.slug} className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 py-3">
+                <Link href={`/${lang}/courses/${c.slug}`} className="font-medium underline-offset-2 hover:underline">
+                  {c.title}
+                </Link>
+                <span className="text-muted-foreground">{termText({ days: null, until: c.endsAt?.toISOString() ?? null }, lang)}</span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
       {bought.length > 0 && (
         <PurchaseList
           lang={lang}

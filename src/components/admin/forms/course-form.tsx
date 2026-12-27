@@ -184,7 +184,7 @@ export function CourseForm({ course, levels, base }: { course?: Course; levels: 
                 </select>
               </Label>
               <div className="grid grid-cols-2 gap-2">
-                <Label text="Price (৳)" hint="Pro for this course alone" error={s?.fieldErrors?.priceBdt}>
+                <Label text="Price (৳)" hint="Paid once; empty = not sold alone" error={s?.fieldErrors?.priceBdt}>
                   <input name="priceBdt" type="number" min={0} defaultValue={course?.priceBdt ?? ""} className={input} />
                 </Label>
                 <Label text="Was (৳)" hint="Struck through" error={s?.fieldErrors?.compareBdt}>
@@ -201,7 +201,7 @@ export function CourseForm({ course, levels, base }: { course?: Course; levels: 
                   ))}
                 </fieldset>
               )}
-              <p className="text-xs text-muted-foreground">Pro opens with a plan that includes &ldquo;All Pro courses&rdquo;, or when you give a learner this course below.</p>
+              <p className="text-xs text-muted-foreground">A learner opens it by buying the course or a package it is in, or when you give it to them below. How long it stays open is set in Packages &amp; courses.</p>
             </Card>
             <Card className="flex flex-col gap-2">
               <p className="text-sm font-medium">Cover image</p>

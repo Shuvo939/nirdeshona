@@ -120,12 +120,17 @@ export const DOC_PAGES: DocMeta[] = [
   "description": "কোর্সে ভর্তি, পাঠ এগোনো, নোট, কুইজ-পাঠ আর সার্টিফিকেট যাচাই।",
   "order": 3,
   "updated": "2026-12-10",
-  "minutes": 1,
+  "minutes": 2,
   "headings": [
    {
     "depth": 2,
     "id": "ভর্তি-আর-এগোনো",
     "text": "ভর্তি আর এগোনো"
+   },
+   {
+    "depth": 2,
+    "id": "কোর্স-কেনা",
+    "text": "কোর্স কেনা"
    },
    {
     "depth": 2,
@@ -562,6 +567,11 @@ export const DOC_PAGES: DocMeta[] = [
     "depth": 2,
     "id": "ডিসেম্বর-২০২৬",
     "text": "ডিসেম্বর ২০২৬"
+   },
+   {
+    "depth": 3,
+    "id": "কোর্স-একবারে-প্যাকেজ-নিজের-শ্রেণির",
+    "text": "কোর্স একবারে, প্যাকেজ নিজের শ্রেণির"
    },
    {
     "depth": 3,
@@ -1506,12 +1516,17 @@ export const DOC_PAGES: DocMeta[] = [
   "description": "Enrolling, moving through lessons, notes, quiz lessons and verifying certificates.",
   "order": 3,
   "updated": "2026-12-10",
-  "minutes": 1,
+  "minutes": 2,
   "headings": [
    {
     "depth": 2,
     "id": "enrol-and-progress",
     "text": "Enrol and progress"
+   },
+   {
+    "depth": 2,
+    "id": "buying-a-course",
+    "text": "Buying a course"
    },
    {
     "depth": 2,
@@ -1943,6 +1958,11 @@ export const DOC_PAGES: DocMeta[] = [
     "depth": 2,
     "id": "december-2026",
     "text": "December 2026"
+   },
+   {
+    "depth": 3,
+    "id": "courses-bought-once-packages-for-your-class",
+    "text": "Courses bought once, packages for your class"
    },
    {
     "depth": 3,

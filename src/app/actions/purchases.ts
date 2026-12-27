@@ -15,19 +15,21 @@ import { approvePurchase, cancelPurchase, MAX_QTY, rejectPurchase, requestPurcha
 const Id = z.uuid();
 const Ask = z.object({
   planId: z.uuid().nullable(),
+  courses: z.array(z.uuid()).max(20).optional(),
+  packageId: z.uuid().nullable().optional(),
   packs: z.array(z.object({ id: z.uuid(), qty: z.number().int().min(0).max(MAX_QTY) })).max(20),
   note: z.string().max(300).optional(),
   back: z.string().max(300).nullable().optional(),
 });
 
-/** Ask to buy a plan, credit packs or both. "login" when signed out, so the page can send them to sign in. */
+/** Ask to buy a plan, credit packs, courses or a package. "login" when signed out, so the page can send them to sign in. */
 export async function askToBuy(input: z.input<typeof Ask>): Promise<ActionState> {
   const me = await getSessionUser();
   if (!me) return { error: "login" };
   const v = Ask.safeParse(input);
   if (!v.success) return { error: "invalid" };
   if (await rateLimited("strict", `buy:${me.id}`)) return { error: "slow_down" };
-  const r = await requestPurchase(me.id, { planId: v.data.planId, packs: v.data.packs }, { note: v.data.note, back: v.data.back });
+  const r = await requestPurchase(me.id, { planId: v.data.planId, packs: v.data.packs, courses: v.data.courses, packageId: v.data.packageId }, { note: v.data.note, back: v.data.back });
   if ("error" in r) return { error: r.error };
   revalidatePath("/[lang]/account", "page");
   return { ok: true, id: r.id };

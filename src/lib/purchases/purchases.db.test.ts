@@ -109,4 +109,58 @@ describe.runIf(process.env.ITEST)("purchases (local Postgres)", { timeout: 60_00
     expect(await p.requestPurchase(id, { planId: null, packs: [{ id: pack, qty: 1 }] })).toEqual({ error: "too_many" });
     expect(await c.creditMismatches()).not.toContainEqual(expect.objectContaining({ userId: id }));
   });
+
+  it("opens courses and starts Pro from one package, once, and leaves better access alone", async () => {
+    const id = await person();
+    const [a, b] = await db.insert(s.courses).values(["a", "b"].map((x) => ({ slug: `${tag}-${x}`, title: `Course ${x}`, status: "published" as const, access: "pro" as const, priceBdt: 500, accessDays: 365 }))).returning();
+    const [box] = await db.insert(s.packages).values({ slug: `${tag}-box`, nameBn: "প্যাকেজ", nameEn: "Box", audience: "hsc", courseIds: [a!.id, b!.id], accessDays: 100, proDays: 90, credits: 50, priceBdt: 900, active: true }).returning();
+    try {
+      const buy = async (x: { courses?: string[]; packageId?: string }) => p.requestPurchase(id, { planId: null, packs: [], ...x });
+      const left = async (course: string) => (await db.select().from(s.courseGrants).where(and(eq(s.courseGrants.userId, id), eq(s.courseGrants.courseId, course))))[0]?.endsAt;
+      const days = (d: Date | null | undefined) => (d ? Math.round((d.getTime() - Date.now()) / DAY) : d);
+      const { courseTier } = await import("@/lib/courses/access");
+      // One course has access for good (a gift): the package must not put an end to it.
+      await db.insert(s.courseGrants).values({ userId: id, courseId: b!.id });
+      expect(await buy({ courses: [b!.id] })).toEqual({ error: "owned" });
+      const r = await buy({ packageId: box!.id });
+      if ("error" in r) throw new Error(r.error);
+      expect(await courseTier(id, a!.id)).toBe("free");
+      await Promise.all([p.approvePurchase(r.id, null), p.approvePurchase(r.id, null)]);
+      expect(await courseTier(id, a!.id)).toBe("pro");
+      expect(days(await left(a!.id))).toBe(100);
+      expect(await left(b!.id)).toBeNull();
+      const [sub] = await running(id);
+      expect(days(sub.endsAt)).toBe(90);
+      expect(sub.paidBdt).toBe(447);
+      expect(await c.creditBalance(id)).toMatchObject({ plan: 1000, bought: 50 });
+      // A crash right after: repeating it adds nothing.
+      await db.update(s.purchases).set({ fulfilledAt: null, decidedAt: new Date(Date.now() - 10 * 60_000) }).where(eq(s.purchases.id, r.id));
+      await p.finishPurchases();
+      expect(days(await left(a!.id))).toBe(100);
+      expect((await c.creditBalance(id)).bought).toBe(50);
+      // Buying the course again adds its year to what is left.
+      const again = await buy({ courses: [a!.id] });
+      if ("error" in again) throw new Error(again.error);
+      await p.approvePurchase(again.id, null);
+      expect(days(await left(a!.id))).toBe(465);
+      expect((await p.myCourseAccess(id)).map((x) => x.slug).sort()).toEqual([`${tag}-a`, `${tag}-b`]);
+      expect(await db.select().from(s.enrollments).where(eq(s.enrollments.userId, id))).toHaveLength(2);
+      // A package switched off, or one that lost a course, is not on the shelf.
+      expect((await p.shelf()).packages.some((x) => x.id === box!.id)).toBe(true);
+      await db.update(s.courses).set({ status: "draft" }).where(eq(s.courses.id, b!.id));
+      expect((await p.shelf()).packages.some((x) => x.id === box!.id)).toBe(false);
+      expect(await buy({ packageId: box!.id })).toEqual({ error: "invalid" });
+    } finally {
+      await db.delete(s.packages).where(eq(s.packages.id, box!.id));
+      await db.delete(s.courses).where(inArray(s.courses.id, [a!.id, b!.id]));
+    }
+  });
+
+  it("never cuts a gift of Pro short", async () => {
+    const id = await person();
+    await db.insert(s.subscriptions).values({ userId: id, planId: plan["pro-1m"], source: "admin", status: "active", endsAt: new Date(Date.now() + 200 * DAY) });
+    await p.approvePurchase(await ask(id, plan["pro-1m"]), null);
+    const [sub] = await running(id);
+    expect(Math.round((sub.endsAt!.getTime() - Date.now()) / DAY)).toBe(200);
+  });
 });

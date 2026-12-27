@@ -11,7 +11,7 @@ continues from the first step that is not done.
 | 3 | Leftover "article" wording and pages (W0) | done |
 | 4 | New plans and prices (4a, done), then AI credits (4b, done), waiting written answers (4c, done), packs and purchase requests (4d, done) | done |
 | 5 | Disha: feedback, reports, knowledge (5a, done); test, behaviour, settings, insights (5b) | half done |
-| 4e | Selling by audience: Pro, courses bought once, packages, packs (new request, 27 Dec) | to do, after 5a |
+| 4e | Selling by audience: Pro, courses bought once, packages, packs (new request, 27 Dec) | done |
 | 4f | Full 25 questions in every ICT board paper (new request, 27 Dec) | done |
 | 4g | A feed, home and lists that fit each reader; 7-day trial (new requests, 27 Dec) | done |
 | 6 | "More practice": the hub and nine tools, one PR each | to do |
@@ -46,6 +46,10 @@ continues from the first step that is not done.
 - **Step 4g.** One engine (`lib/feed`: `studyOf`, `activity-rules`, `picks`) orders the feed, home, exams and courses. Pausing never deletes (as on
   Facebook and Medium); clearing goes to a 30-day bin (`feed_memory_trash`). Staff see topics only as counts of 3 or more members. The free trial is
   7 days (migration 0096); trials already running keep theirs.
+
+- **Step 4e.** Pro never means "all courses" (`courses.pro` stays off). A course has its own price and length (days, until a date, or for good); a package
+  has courses, days of Pro and credits for one audience. Everything is in Admin → Packages & courses. Nothing has a price yet, so nothing is shown
+  to buyers. Buying again adds time; access for good, or a longer gift of Pro, is never cut short.
 
 ## Left for Shuvo
 

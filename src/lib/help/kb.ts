@@ -599,7 +599,15 @@ export const KB: KbEntry[] = [
     keys: ["প্রো কিনব", "buy pro", "bkash"],
     bn: { q: "প্রো কিনব কীভাবে?", a: "১. [প্ল্যান ও দাম](/pricing) পাতায় প্ল্যানের নিচে **কিনুন** চাপুন। চাইলে সঙ্গে ক্রেডিট প্যাকও যোগ করুন, বা শুধু প্যাক নিন।\n২. সেখানে লেখা নিয়মে টাকা দিয়ে লেনদেনের আইডিসহ **অনুরোধ পাঠান**।\n৩. টাকা মিলিয়ে আমরা সব একসঙ্গে চালু করি, আপনি নোটিফিকেশন পাবেন। অবস্থা দেখুন [ব্যবহার](/account?tab=usage) পাতায়।\n\nআগে দেখে নিতে **৭ দিনের ফ্রি ট্রায়াল** আছে, নিজে থেকে টাকা কাটে না। নির্দেশনার নামে অন্য কেউ টাকা চাইলে দেবেন না।" },
     en: { q: "How do I buy Pro?", a: "1. On [Plans & pricing](/pricing), press **Buy** under a plan. Add credit packs if you like, or take packs alone.\n2. Pay as written there, then **send the request** with your transaction ID.\n3. We check the payment and switch everything on together; you get a notification. See where it stands in [Usage](/account?tab=usage).\n\nTo look around first there is a **7-day free trial**; nothing is charged by itself. Don't pay anyone else who asks for money in Nirdeshona's name." },
-    next: [],
+    next: ["buy-course"],
+  },
+  {
+    id: "buy-course",
+    ask: /কোর্স(টা|টি)? .{0,16}(কিনব|কিনতে|কেনা|দাম কত|মেয়াদ)|(প্রো|প্ল্যান).{0,20}সব কোর্স|(buy|price of|pay for) (a |the |this )?course|(all|every) courses?.{0,20}pro|pro.{0,20}(all|every) courses?/,
+    keys: ["কোর্স কিনব", "buy a course"],
+    bn: { q: "কোর্স কিনব কীভাবে?", a: "বেশির ভাগ কোর্স ফ্রি। কোনো কোর্স কিনতে হলে তার পাতায় দাম আর কত দিন খোলা থাকবে তা লেখা থাকে।\n\n- টাকা **একবারই** লাগে, আর প্রো প্ল্যান লাগে না। প্রো নিলেও এই কোর্সগুলো আলাদা।\n- কোর্সের পাতায় **কোর্সটি কিনুন** চাপুন, বা [প্ল্যান ও দাম](/pricing) পাতায় আপনার শ্রেণির প্যাকেজ থাকলে সেটি দেখুন।\n- কোনটি কবে পর্যন্ত খোলা: [ব্যবহার](/account?tab=usage)।" },
+    en: { q: "How do I buy a course?", a: "Most courses are free. A sold course shows its price and how long it stays open on its page.\n\n- You pay **once** and don't need Pro. These courses are not part of Pro either.\n- Press **Buy this course** on its page, or look for a package for your class on [Plans & pricing](/pricing).\n- Which one is open until when: [Usage](/account?tab=usage)." },
+    next: ["buy-pro"],
   },
   {
     id: "feed-fit",

@@ -195,10 +195,47 @@ export const creditPacks = pgTable("credit_packs", {
 /** What was asked for, as it was sold then: later price changes don't reach it. */
 export type PurchaseItem =
   | { kind: "plan"; id: string; nameBn: string; nameEn: string; price: number; days: number }
-  | { kind: "pack"; id: string; nameBn: string; nameEn: string; price: number; qty: number; credits: number; days: number };
+  | { kind: "pack"; id: string; nameBn: string; nameEn: string; price: number; qty: number; credits: number; days: number }
+  | ({ kind: "course"; id: string; slug: string; nameBn: string; nameEn: string; price: number } & AccessTerm)
+  | ({ kind: "package"; id: string; nameBn: string; nameEn: string; price: number; courses: { id: string; slug: string; title: string }[]; credits: number; pro: { planId: string; days: number; worth: number } | null } & AccessTerm);
+
+/** How long bought courses stay open: some days, until a date (ISO), or neither: for good. */
+export type AccessTerm = { days: number | null; until: string | null };
+
+/** Whom a package is for; shown first to readers of that class. */
+export const AUDIENCES = ["ssc", "hsc", "admission", "job", "all"] as const;
+export type Audience = (typeof AUDIENCES)[number];
 
 /**
- * One purchase: a plan, credit packs, or both together. Now a person asks and an owner approves once the
+ * One price for what one kind of reader needs: chosen courses, some months of Pro, and extra credits.
+ * No price = not on sale. Sold ones are never deleted, only switched off.
+ */
+export const packages = pgTable("packages", {
+  id: uuid().primaryKey().defaultRandom(),
+  slug: text().notNull().unique(),
+  audience: text().$type<Audience>().notNull().default("all"),
+  nameBn: text().notNull(),
+  nameEn: text().notNull(),
+  textBn: text(),
+  textEn: text(),
+  courseIds: jsonb().$type<string[]>().notNull().default([]),
+  /** How long its courses stay open (as for a course on its own). */
+  accessDays: integer(),
+  accessUntil: timestamp({ withTimezone: true }),
+  /** Days of Pro that come with it (0 = none). */
+  proDays: integer().notNull().default(0),
+  /** Extra AI credits, on top of Pro's own, for a year. */
+  credits: integer().notNull().default(0),
+  priceBdt: integer(),
+  featured: boolean().notNull().default(false),
+  active: boolean().notNull().default(false),
+  sort: integer().notNull().default(0),
+  createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
+  updatedAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
+});
+
+/**
+ * One purchase: a plan, credit packs, courses, a package, or several together. Now a person asks and an owner approves once the
  * money has come ("manual"); a payment gateway later fills `provider` and `providerRef` and approves by itself.
  */
 export const purchases = pgTable(
@@ -220,6 +257,8 @@ export const purchases = pgTable(
     decidedBy: text().references(() => users.id, { onDelete: "set null" }),
     decidedAt: timestamp({ withTimezone: true }),
     reason: text(),
+    /** Its courses were opened. Set in the same step as the grants, so a repeat never adds the time twice. */
+    coursesAt: timestamp({ withTimezone: true }),
     /** Everything in it has been handed over. Approved without this: the upkeep run finishes it. */
     fulfilledAt: timestamp({ withTimezone: true }),
     createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),

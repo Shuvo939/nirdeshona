@@ -3,6 +3,7 @@ import { Check, ChevronDown, Coins, Gift, ShieldCheck, Sparkles } from "@/compon
 import { notFound } from "next/navigation";
 
 import { BuyButton, Checkout } from "@/components/pricing/checkout";
+import { Shelf } from "@/components/pricing/shelf";
 import { TrialButton } from "@/components/pricing/trial-button";
 import Link from "@/components/ui/link";
 import { Eyebrow, PageHero } from "@/components/ui/page-hero";
@@ -11,7 +12,8 @@ import { getDict } from "@/lib/i18n/dict";
 import { ACTIONS, creditPriceList } from "@/lib/credits";
 import { creditText } from "@/lib/i18n/credits";
 import { shopText } from "@/lib/i18n/shop";
-import { activePacks, paymentHow } from "@/lib/purchases";
+import { activePacks, onSale, partsPrice, paymentHow, shelf, termOf } from "@/lib/purchases";
+import { courseAudience } from "@/lib/purchases/audience";
 import { listPlans } from "@/lib/plans";
 import { perMonth, planMonths, savedPercent, termLabel } from "@/lib/plans/price";
 import { cn, href } from "@/lib/utils";
@@ -41,7 +43,9 @@ export default async function PricingPage({ params }: PageProps<"/[lang]/pricing
   const prices = await creditPriceList().catch(() => null);
   const C = creditText(lang);
   const S = shopText(lang);
-  const [packs, how] = await Promise.all([activePacks().catch(() => []), paymentHow().catch(() => ({ bn: "", en: "" }))]);
+  const [packs, how, shop] = await Promise.all([activePacks().catch(() => []), paymentHow().catch(() => ({ bn: "", en: "" })), shelf().catch(() => ({ courses: [], packages: [] }))]);
+  const courses = shop.courses.filter((c) => onSale(c));
+  const packages = shop.packages.map((p) => ({ p, name: bn ? p.nameBn : p.nameEn, inside: p.courseIds.map((id) => shop.courses.find((c) => c.id === id)!) }));
   const rows = prices ? (["tutor", "pdf", "grade", "writing", "summary", "quiz5", "coach"] as const).map((k) => ({ k, name: ACTIONS[k][lang], cost: prices[k], free: Math.floor((free?.credits ?? 0) / prices[k]), pro: Math.floor((pro?.credits ?? 0) / prices[k]) })) : [];
   // FAQ answers name the longest plan and its price from the plans themselves.
   const longest = [...paid].sort((a, b) => (planMonths(b) ?? 0) - (planMonths(a) ?? 0))[0];
@@ -53,6 +57,18 @@ export default async function PricingPage({ params }: PageProps<"/[lang]/pricing
     <>
       <PageHero eyebrow={<Eyebrow>{P.eyebrow}</Eyebrow>} title={P.title} text={P.text} crumbs={[{ label: t.nav.home, href: href(lang, "/") }, { label: P.title }]} />
       <div className="mx-auto flex max-w-6xl flex-col gap-10 px-4 pb-10 sm:gap-14">
+        <Shelf
+          lang={lang}
+          packages={packages.map(({ p, name, inside }) => ({ id: p.id, audience: p.audience, name, text: bn ? p.textBn : p.textEn, price: p.priceBdt!, apart: partsPrice(p, { plans: paid, packs, courses: shop.courses }), courses: inside.map((c) => ({ slug: c.slug, title: c.title })), proDays: p.proDays, credits: p.credits, featured: p.featured, ...termOf(p) }))}
+          courses={courses.map((c) => ({ id: c.id, audience: courseAudience(c.category), slug: c.slug, title: c.title, text: c.subtitle, price: c.priceBdt!, was: c.compareBdt, ...termOf(c) }))}
+        />
+        <section id="plans" className="scroll-mt-24">
+        {(packages.length > 0 || courses.length > 0) && (
+          <div className="mb-6">
+            <h2 className="text-xl font-bold">{S.plansTitle}</h2>
+            <p className="mt-1 max-w-3xl text-[15px] text-muted-foreground">{S.plansText}</p>
+          </div>
+        )}
         <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
           {paid.map((p) => {
             const save = savedPercent(p);
@@ -116,6 +132,7 @@ export default async function PricingPage({ params }: PageProps<"/[lang]/pricing
             );
           })}
         </ul>
+        </section>
 
         {packs.length > 0 && (
           <section id="packs" className="scroll-mt-24">
@@ -221,6 +238,8 @@ export default async function PricingPage({ params }: PageProps<"/[lang]/pricing
           lang={lang}
           plans={paid.map((p) => ({ id: p.id, name: bn ? p.nameBn : p.nameEn, term: termLabel(p, t.plan, n), price: p.priceBdt }))}
           packs={packs.map((p) => ({ id: p.id, credits: p.credits, price: p.priceBdt }))}
+          courses={courses.map((c) => ({ id: c.id, slug: c.slug, name: c.title, price: c.priceBdt!, ...termOf(c) }))}
+          packages={packages.map(({ p, name }) => ({ id: p.id, slug: p.slug, name, price: p.priceBdt!, courseIds: p.courseIds, pro: p.proDays > 0, ...termOf(p) }))}
           how={(bn ? how.bn || how.en : how.en || how.bn).trim()}
         />
       </div>

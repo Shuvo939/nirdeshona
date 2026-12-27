@@ -29,13 +29,15 @@ import { FollowPerson } from "@/components/people/follow-person";
 import { VisitMark } from "@/components/feed/visit-mark";
 import { studyTopicsOf } from "@/lib/feed/topics";
 import { getSessionUser, roleAtLeast } from "@/lib/auth/session";
+import { termText } from "@/lib/i18n/shop";
+import { termOf } from "@/lib/purchases/rules";
 import { courseTier, hasPro, lessonIsPro, lessonOpen } from "@/lib/courses/access";
 import { builtinHome, builtinLessonPath } from "@/lib/courses/builtin";
 import { newestNews } from "@/lib/courses/news";
 import { CHECK_SLUG } from "@/lib/ict/chapter-check";
 import { lessonPathOf } from "@/lib/ict/lesson-path";
 import { completedLessonIds, courseNumbers, getCourse, getCurriculum, getEnrollment, instructorStats, isWishlisted, listReviews } from "@/lib/courses";
-import { formatNumber, isLocale, type Locale } from "@/lib/i18n/config";
+import { formatDate, formatNumber, isLocale, type Locale } from "@/lib/i18n/config";
 import { getDict } from "@/lib/i18n/dict";
 import { ICT_FEATURES } from "@/lib/i18n/ict-features";
 import { profileHref } from "@/lib/profile/link";
@@ -158,7 +160,11 @@ export default async function CoursePage({ params }: PageProps<"/[lang]/courses/
                   {course.compareBdt && course.compareBdt > course.priceBdt && <s className="text-sm text-muted-foreground">৳{formatNumber(course.compareBdt, locale)}</s>}
                 </p>
               ) : null}
-              <p className="mt-1 text-xs text-muted-foreground">{t.courses.orPlan}</p>
+              {course.priceBdt ? (
+                <p className="mt-1 text-xs text-muted-foreground">
+                  {termText(termOf(course), locale)}. {t.courses.orPlan}
+                </p>
+              ) : null}
               <Link href={href(locale, `/pricing?course=${encodeURIComponent(course.slug)}`)} className="mt-3 inline-flex min-h-10 w-full items-center justify-center rounded-full bg-foreground px-5 text-sm font-semibold text-background">
                 {t.courses.getPro}
               </Link>
@@ -195,7 +201,7 @@ export default async function CoursePage({ params }: PageProps<"/[lang]/courses/
             </li>
           )}
           <li className="flex items-center gap-2">
-            <InfinityIcon className="size-4 text-primary" /> {t.courses.lifetime}
+            <InfinityIcon className="size-4 text-primary" /> {sells ? termText(termOf(course), locale) : t.courses.lifetime}
           </li>
         </ul>
       </div>
@@ -457,6 +463,7 @@ export default async function CoursePage({ params }: PageProps<"/[lang]/courses/
             reviews: numbers.reviews,
             lessons: lessons.length,
             minutes,
+            sold: course.access === "pro" ? { priceBdt: course.priceBdt } : null,
           })}
         />
       )}
@@ -517,7 +524,11 @@ export default async function CoursePage({ params }: PageProps<"/[lang]/courses/
                 [ClipboardCheck, course.builtin ? formatNumber(totalChecks ?? quizzes, locale) : formatNumber(quizzes, locale), t.courses.highlights.quizzes],
                 [Award, course.certificate ? "✓" : "—", t.courses.highlights.certificate],
                 [Smartphone, "✓", t.courses.highlights.mobile],
-                [InfinityIcon, "∞", t.courses.highlights.lifetime],
+                sells && course.accessUntil
+                  ? ([Clock, formatDate(course.accessUntil, locale), t.courses.highlights.openUntil] as const)
+                  : sells && course.accessDays
+                    ? ([Clock, formatNumber(course.accessDays, locale), t.courses.highlights.openDays] as const)
+                    : ([InfinityIcon, "∞", t.courses.highlights.lifetime] as const),
               ] as const
             ).map(([I, v, k]) => (
               <div key={k} className="rounded-2xl bg-background/10 px-2 py-2.5 text-center">

@@ -1,16 +1,73 @@
-import type { PurchaseItem } from "@/lib/db/schema";
+import type { AccessTerm, PurchaseItem } from "@/lib/db/schema";
 import { carriedDays, planDays, type PricedPlan } from "@/lib/plans/price";
 
-/** Buying a plan, credit packs or both in one request (Step 4 of the AI plan). Pure rules, no database. */
+/** Buying a plan, credit packs, courses or a package in one request. Pure rules, no database. */
 
 export const MAX_QTY = 10;
-export type Basket = { planId: string | null; packs: { id: string; qty: number }[] };
+export type Basket = { planId: string | null; packs: { id: string; qty: number }[]; courses?: string[]; packageId?: string | null };
 type PlanRow = PricedPlan & { id: string; nameBn: string; nameEn: string };
 type PackRow = { id: string; nameBn: string; nameEn: string; credits: number; priceBdt: number; days: number };
 
+type Term = { accessDays: number | null; accessUntil: Date | null };
+export type CourseRow = Term & { id: string; slug: string; title: string; priceBdt: number | null };
+export type PackageRow = Term & { id: string; nameBn: string; nameEn: string; priceBdt: number | null; courseIds: string[]; proDays: number; credits: number };
+export type Shop = { plans: PlanRow[]; packs: PackRow[]; courses?: CourseRow[]; packages?: PackageRow[] };
+
+/** On sale: it has a price, and its last day hasn't passed. */
+export const onSale = (x: Term & { priceBdt: number | null }, now = new Date()): boolean => !!x.priceBdt && x.priceBdt > 0 && (!x.accessUntil || x.accessUntil > now);
+export const termOf = (x: Term): AccessTerm => ({ days: x.accessUntil ? null : x.accessDays, until: x.accessUntil?.toISOString() ?? null });
+
+/** The plan whose Pro a package gives (every Pro plan includes the same things): the one with the shortest term. */
+export function proPlan<P extends PricedPlan>(plans: P[]): P | null {
+  return plans.filter((p) => p.interval !== "free" && p.priceBdt > 0 && planDays(p)).sort((a, b) => planDays(a)! - planDays(b)!)[0] ?? null;
+}
+
+/** What a package's parts cost one by one; null when a part has no price of its own. */
+export function partsPrice(p: PackageRow, shop: Shop): number | null {
+  let sum = 0;
+  for (const id of p.courseIds) {
+    const c = shop.courses?.find((x) => x.id === id);
+    if (!c?.priceBdt) return null;
+    sum += c.priceBdt;
+  }
+  if (p.proDays) {
+    const plan = proPlan(shop.plans);
+    if (!plan) return null;
+    sum += Math.round((plan.priceBdt * p.proDays) / planDays(plan)!);
+  }
+  return p.credits ? null : sum || null;
+}
+
+/** When bought access ends. Time left from before is kept and added to; access for good stays for good. */
+export function accessEnd(term: AccessTerm, had: Date | null | undefined, now: Date): Date | null {
+  if (had === null || (!term.days && !term.until)) return null;
+  const from = had && had > now ? had : now;
+  if (term.until) return new Date(Math.max(from.getTime(), new Date(term.until).getTime()));
+  return new Date(from.getTime() + term.days! * 86_400_000);
+}
+
 /** The basket at today's prices; null when it is empty or names something that isn't sold. */
-export function itemsOf(b: Basket, plans: PlanRow[], packs: PackRow[]): PurchaseItem[] | null {
+export function itemsOf(b: Basket, plans: PlanRow[], packs: PackRow[], shop: Pick<Shop, "courses" | "packages"> = {}, now = new Date()): PurchaseItem[] | null {
   const items: PurchaseItem[] = [];
+  let inside: string[] = [];
+  if (b.packageId) {
+    const p = shop.packages?.find((x) => x.id === b.packageId);
+    if (!p || !onSale(p, now)) return null;
+    const list = p.courseIds.map((id) => shop.courses?.find((c) => c.id === id));
+    if (list.some((c) => !c)) return null;
+    inside = p.courseIds;
+    const plan = p.proDays ? proPlan(plans) : null;
+    // One request starts one Pro term: a package with Pro doesn't go with a plan.
+    if (p.proDays && (!plan || b.planId)) return null;
+    const pro = plan && { planId: plan.id, days: p.proDays, worth: Math.min(p.priceBdt!, Math.round((plan.priceBdt * p.proDays) / planDays(plan)!)) };
+    items.push({ kind: "package", id: p.id, nameBn: p.nameBn, nameEn: p.nameEn, price: p.priceBdt!, courses: list.map((c) => ({ id: c!.id, slug: c!.slug, title: c!.title })), credits: p.credits, pro, ...termOf(p) });
+  }
+  for (const id of new Set(b.courses ?? [])) {
+    const c = shop.courses?.find((x) => x.id === id);
+    if (!c || !onSale(c, now)) return null;
+    // Already in the package: never paid twice.
+    if (!inside.includes(id)) items.push({ kind: "course", id, slug: c.slug, nameBn: c.title, nameEn: c.title, price: c.priceBdt!, ...termOf(c) });
+  }
   if (b.planId) {
     const p = plans.find((x) => x.id === b.planId);
     const days = p && planDays(p);

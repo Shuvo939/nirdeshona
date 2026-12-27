@@ -46,6 +46,9 @@ export const courses = pgTable(
     /** Price of Pro access to this one course (taka); null = only through a Pro plan. */
     priceBdt: integer(),
     compareBdt: integer(),
+    /** How long a bought course stays open: days from the purchase, or until a date (the exam); neither = for good. */
+    accessDays: integer(),
+    accessUntil: timestamp({ withTimezone: true }),
     /** A course whose lessons live in code ("ict" = HSC ICT, lib/ict); its rows are kept in step by the content seed. */
     builtin: text().unique(),
     /** Built-in courses: which of its tools are Pro ("labs", "challenges", "playground", "tests", "tutor"). */
