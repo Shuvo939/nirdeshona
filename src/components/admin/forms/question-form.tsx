@@ -23,6 +23,7 @@ import {
 } from "@/lib/exam/question-input";
 import { blankQuestion, emptyKey, emptyRubric, type Key, type Option, type Part, type QuestionInitial, type Rubric, type Source } from "@/lib/exam/question-defaults";
 import type { QuestionDisplay } from "@/lib/db/schema";
+import { splitMarks } from "@/lib/grading/criteria";
 import { cn } from "@/lib/utils";
 
 type Level = { id: string; nameEn: string; subjects: { id: string; nameEn: string; chapters: { id: string; nameBn: string }[] }[] };
@@ -156,11 +157,12 @@ export function QuestionForm({ levels, initial, base, usedIn }: { levels: Level[
           </Card>
         )}
 
-        {!withOptions && !stimulus && <KeyAndRubric type={q.type} evaluation={q.evaluation} k={q.key} r={q.rubric} onKey={(k) => set("key", k)} onRubric={(r) => set("rubric", r)} errors={errors} />}
+        {!withOptions && !stimulus && <KeyAndRubric type={q.type} marks={q.marks} lang={q.language} evaluation={q.evaluation} k={q.key} r={q.rubric} onKey={(k) => set("key", k)} onRubric={(r) => set("rubric", r)} errors={errors} />}
 
         {stimulus && (
           <PartsEditor
             parts={q.parts}
+            lang={q.language}
             onChange={(p) => set("parts", p)}
             error={errors?.parts}
           />
@@ -482,7 +484,7 @@ function LayoutEditor({ type, display, onChange, error }: { type: string; displa
   );
 }
 
-function KeyAndRubric({ type, evaluation, k, r, onKey, onRubric, errors }: { type: string; evaluation: string; k: Key; r: Rubric; onKey: (k: Key) => void; onRubric: (r: Rubric) => void; errors: Record<string, string> | null }) {
+function KeyAndRubric({ type, marks, lang, evaluation, k, r, onKey, onRubric, errors }: { type: string; marks: number; lang: string; evaluation: string; k: Key; r: Rubric; onKey: (k: Key) => void; onRubric: (r: Rubric) => void; errors: Record<string, string> | null }) {
   const showKey = type !== "written" && type !== "comprehension" && evaluation !== "ai";
   const showRubric = evaluation !== "rule" && type !== "numeric" && type !== "fill_blank";
   return (
@@ -511,12 +513,13 @@ function KeyAndRubric({ type, evaluation, k, r, onKey, onRubric, errors }: { typ
           {errors?.key && <p className="text-xs text-danger">{errors.key}</p>}
         </Card>
       )}
-      {showRubric && <RubricEditor r={r} onChange={onRubric} error={errors?.rubric} />}
+      {showRubric && <RubricEditor r={r} marks={marks} lang={lang} onChange={onRubric} error={errors?.rubric} />}
     </>
   );
 }
 
-function RubricEditor({ r, onChange, error, compact }: { r: Rubric; onChange: (r: Rubric) => void; error?: string; compact?: boolean }) {
+function RubricEditor({ r, marks, lang, onChange, error, compact }: { r: Rubric; marks: number; lang: string; onChange: (r: Rubric) => void; error?: string; compact?: boolean }) {
+  const total = r.criteria.reduce((s, c) => s + (c.name.trim() ? c.maxScore : 0), 0);
   return (
     <Card className="flex flex-col gap-3">
       <p className="text-sm font-medium">Rubric for AI marking</p>
@@ -535,8 +538,11 @@ function RubricEditor({ r, onChange, error, compact }: { r: Rubric; onChange: (r
             <button type="button" onClick={() => onChange({ ...r, criteria: r.criteria.filter((_, j) => j !== i) })} aria-label="Remove" className="text-muted-foreground hover:text-danger"><Trash2 className="size-4" /></button>
           </div>
         ))}
-        <button type="button" className={`${btnGhost} w-fit`} onClick={() => onChange({ ...r, criteria: [...r.criteria, { name: "", maxScore: 1 }] })}><Plus className="size-4" /> Criterion</button>
-        <p className="text-xs text-muted-foreground">No criteria = the AI grades the answer as one block worth all its marks.</p>
+        <span className="flex flex-wrap gap-2">
+          <button type="button" className={`${btnGhost} w-fit`} onClick={() => onChange({ ...r, criteria: [...r.criteria, { name: "", maxScore: 1 }] })}><Plus className="size-4" /> Criterion</button>
+          <button type="button" className={`${btnGhost} w-fit`} onClick={() => onChange({ ...r, criteria: splitMarks(marks, r.keyPoints.split("\n"), lang) })}>Share the marks over the key points</button>
+        </span>
+        <p className={cn("text-xs", Math.abs(total - marks) < 0.001 ? "text-muted-foreground" : "text-danger")}>{total} of {marks} marks shared. A question can go live only when its criteria add up to its marks.</p>
       </div>
       {!compact && (
         <>
@@ -563,7 +569,7 @@ function partTypeChange(p: Part, type: Part["type"]): Partial<Part> {
   return { type, evaluation: "rule", options };
 }
 
-function PartsEditor({ parts, onChange, error }: { parts: Part[]; onChange: (p: Part[]) => void; error?: string }) {
+function PartsEditor({ parts, lang, onChange, error }: { parts: Part[]; lang: string; onChange: (p: Part[]) => void; error?: string }) {
   const upd = (i: number, patch: Partial<Part>) => onChange(parts.map((p, j) => (j === i ? { ...p, ...patch } : p)));
   const total = parts.reduce((s, p) => s + (Number(p.marks) || 0), 0);
   return (
@@ -596,7 +602,7 @@ function PartsEditor({ parts, onChange, error }: { parts: Part[]; onChange: (p: 
           {p.type === "numeric" && (
             <Label text="Correct value"><input value={p.key.numericValue} onChange={(e) => upd(i, { key: { ...p.key, numericValue: e.target.value } })} className={input} /></Label>
           )}
-          {!OBJECTIVE_PARTS.includes(p.type) && p.evaluation !== "rule" && <RubricEditor r={p.rubric} onChange={(r) => upd(i, { rubric: r })} compact />}
+          {!OBJECTIVE_PARTS.includes(p.type) && p.evaluation !== "rule" && <RubricEditor r={p.rubric} marks={p.marks} lang={lang} onChange={(r) => upd(i, { rubric: r })} compact />}
         </Card>
       ))}
       <button

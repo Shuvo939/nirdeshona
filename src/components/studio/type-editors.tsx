@@ -158,6 +158,7 @@ export function PartsEditor({ L, lang, parts, onChange }: { L: StudioQ; lang: "b
           </div>
           <LiveField value={p.stem} onChange={(v) => upd(i, { stem: v })} lang={lang} rows={2} placeholder={L.stem} />
           {p.type === "written" && <LiveField value={p.rubric.modelAnswer} onChange={(v) => upd(i, { rubric: { ...p.rubric, modelAnswer: v } })} lang={lang} rows={2} placeholder={L.modelAnswer} />}
+          {(p.type === "written" || (p.type === "short_answer" && p.marks > 2)) && <KeyPoints L={L} value={p.rubric.keyPoints} onChange={(v) => upd(i, { rubric: { ...p.rubric, keyPoints: v } })} />}
           {p.type === "short_answer" && <Answers L={L} values={p.key.accepted.split("\n").filter((x) => x.trim())} onChange={(v) => upd(i, { key: { ...p.key, accepted: v.join("\n") } })} />}
           {p.type === "true_false" && (
             <div className="grid grid-cols-2 gap-2">
@@ -199,5 +200,16 @@ export function PartsEditor({ L, lang, parts, onChange }: { L: StudioQ; lang: "b
         </button>
       )}
     </div>
+  );
+}
+
+/** What earns the marks, one point per line; the marks are shared over them (lib/grading/criteria.ts). */
+export function KeyPoints({ L, value, onChange, error }: { L: StudioQ; value: string; onChange: (v: string) => void; error?: string }) {
+  return (
+    <label className="flex min-w-0 flex-col gap-1.5">
+      <span className="text-sm font-medium">{L.keyPoints}</span>
+      <textarea value={value} onChange={(e) => onChange(e.target.value)} rows={3} className={cn(field, "h-auto py-3", error && "ring-2 ring-danger")} />
+      <span className={cn("text-xs", error ? "text-danger" : "text-muted-foreground")}>{error ?? L.keyPointsHint}</span>
+    </label>
   );
 }

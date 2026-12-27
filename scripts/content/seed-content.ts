@@ -26,6 +26,7 @@ import { syncIctCourse } from "./ict-course";
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 
+import { splitMarks } from "../../src/lib/grading/criteria";
 import { readPack } from "../../src/lib/packs/schema";
 import { importPack } from "../../src/lib/packs/write";
 
@@ -124,12 +125,11 @@ async function addQuestion(db: DB, q: SeedQuestion, base: { levelId: string; sub
   const common = { levelId: base.levelId, subjectId: base.subjectId, language: base.language, status: "active" as const, difficulty: "medium" as const };
   if (q.t === "sa") {
     const [row] = await db.insert(s.questions).values({ ...common, type: "written", evaluation: "ai", stem: q.q, marks: q.marks }).returning({ id: s.questions.id });
-    const each = Math.round((q.marks / q.points.length) * 100) / 100;
     await db.insert(s.rubrics).values({
       questionId: row.id,
       modelAnswer: q.model,
       keyPoints: q.points,
-      criteria: q.points.map((p, i) => ({ name: p, maxScore: i === q.points.length - 1 ? Math.round((q.marks - each * (q.points.length - 1)) * 100) / 100 : each })),
+      criteria: splitMarks(q.marks, q.points, base.language),
     });
     return row.id;
   }

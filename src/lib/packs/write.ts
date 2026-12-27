@@ -4,6 +4,7 @@ import type { PostgresJsDatabase } from "drizzle-orm/postgres-js";
 import * as s from "@/lib/db/schema";
 import { boardSlug } from "@/lib/exam/boards";
 import { questionHash } from "@/lib/exam/dedupe";
+import { criteriaProblem, splitMarks } from "@/lib/grading/criteria";
 import { childPath, defaultChildKind, type SyllabusKind } from "@/lib/syllabus/rules";
 
 import type { Pack, Row } from "./schema";
@@ -99,9 +100,8 @@ async function insertRow(
   if (r.options.length) await tx.insert(s.questionOptions).values(r.options.map((o, i) => ({ questionId: q.id, text: o.text, isCorrect: o.isCorrect, matchKey: o.matchKey, sort: i })));
   if (r.key) await tx.insert(s.answerKeys).values({ questionId: q.id, accepted: r.key.accepted, numericValue: r.key.numericValue, tolerance: r.key.tolerance });
   if (r.rubric) {
-    const n = Math.max(1, r.rubric.keyPoints.length);
-    const each = Math.round((r.marks / n) * 100) / 100;
-    const criteria = r.rubric.keyPoints.map((p, i) => ({ name: p.slice(0, 80), maxScore: i === n - 1 ? Math.round((r.marks - each * (n - 1)) * 100) / 100 : each }));
+    const criteria = splitMarks(r.marks, r.rubric.keyPoints, ctx.language);
+    if (criteriaProblem(r, criteria)) throw new PackError(`Give "points" (what earns the marks): ${r.stem.slice(0, 60)}`);
     await tx.insert(s.rubrics).values({ questionId: q.id, modelAnswer: r.rubric.modelAnswer, keyPoints: r.rubric.keyPoints, criteria, createdBy: ctx.userId });
   }
   for (const [i, p] of r.parts.entries()) await insertRow(tx, p, ctx, { id: q.id, sort: i });

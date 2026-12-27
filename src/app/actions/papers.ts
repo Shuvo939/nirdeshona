@@ -8,6 +8,7 @@ import { logActivity } from "@/lib/audit";
 import { actionUser, fieldErrors, type ActionState } from "@/lib/auth/action";
 import { db } from "@/lib/db";
 import { questionOptions, questions, questionSources } from "@/lib/db/schema";
+import { lackingCriteria } from "@/lib/exam/criteria-guard";
 import { QUEUE_STATUSES } from "@/lib/exam/review-queue";
 import { IMPORT_TYPES, importsOf, refreshVerified, requestImport, retryImport } from "@/lib/papers";
 
@@ -64,6 +65,8 @@ export async function checkPaperQuestions(ids: string[], decision: "approve" | "
   if (decision === "approve" && ready.length) {
     const opts = await db.select({ questionId: questionOptions.questionId, isCorrect: questionOptions.isCorrect }).from(questionOptions).where(inArray(questionOptions.questionId, ready));
     ready = ready.filter((id) => opts.filter((o) => o.questionId === id && o.isCorrect).length === 1);
+    const lacking = await lackingCriteria(ready);
+    ready = ready.filter((id) => !lacking.has(id));
   }
   if (ready.length) {
     await db.transaction(async (tx) => {

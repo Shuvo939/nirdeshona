@@ -4,6 +4,7 @@ import { and, asc, count, desc, eq, ilike, inArray, isNull, ne, or, sql, type SQ
 
 import { buildTree, flatten } from "@/lib/syllabus/rules";
 import { db } from "@/lib/db";
+import { withoutCriteria } from "@/lib/exam/criteria-guard";
 import {
   answerKeys,
   articles,
@@ -175,6 +176,8 @@ export async function listQuestionsAdmin(f: { levelId?: string; subjectId?: stri
   const openReports = sql`(select count(*)::int from reports r where r.target_type = 'question' and r.target_id = ${questions.id}::text and r.status in ('open', 'reviewing'))`;
   // "reported": questions readers have flagged (any status).
   if (f.status === "reported") where.push(sql`${openReports} > 0`);
+  // Live questions the AI marks without usable criteria (a stimulus itself never counts).
+  else if (f.status === "no_criteria") where.push(eq(questions.status, "active"), withoutCriteria);
   else if (f.status) where.push(eq(questions.status, f.status as "active"));
   if (f.q) where.push(ilike(questions.stem, like(f.q)));
   // Questions one AI factory job made.
