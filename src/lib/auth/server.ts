@@ -15,7 +15,7 @@ import { queueEmail } from "@/lib/email";
 import { env } from "@/lib/env";
 
 /*
- * Better Auth: email + password (with email verification and reset) and Google.
+ * Better Auth: email + password (confirmed with an e-mailed code; reset by link) and Google.
  * Better Auth owns users/sessions/accounts/verifications. Application roles live on
  * users.role and are checked by lib/auth/session.ts — never trust a role sent by the browser.
  * The instance is created on first use so Workers' per-request env is available.
@@ -87,6 +87,11 @@ function createAuth() {
       maxPasswordLength: 128,
       autoSignIn: false,
       revokeSessionsOnPasswordReset: true,
+      // Signing up with an address that already has an account (often one made with Google).
+      async onExistingUserSignUp({ user }) {
+        const { issueEmailCode } = await import("./email-code");
+        await issueEmailCode(user.email);
+      },
       async sendResetPassword({ user, url }) {
         await queueEmail({
           to: user.email,
@@ -110,22 +115,10 @@ function createAuth() {
       sendOnSignIn: true,
       autoSignInAfterVerification: true,
       expiresIn: 60 * 60 * 24,
-      async sendVerificationEmail({ user, url }) {
-        await queueEmail({
-          to: user.email,
-          template: "verify",
-          priority: "critical",
-          subject: "Confirm your e-mail address",
-          eyebrow: "Welcome to Nirdeshona",
-          heading: `Welcome${user.name ? `, ${user.name.split(" ")[0]}` : ""}!`,
-          body: "Thanks for joining Nirdeshona. Please confirm your e-mail address to activate your account — then you can take exams, follow courses and save what you read.",
-          details: [
-            { label: "Account", value: user.email },
-            { label: "Link expires", value: "In 24 hours" },
-          ],
-          cta: { label: "Confirm e-mail address", url },
-          footnote: "Didn't create an account? You can safely ignore this e-mail.",
-        });
+      // A 6-digit code, not a link (lib/auth/email-code): the page is already waiting for it.
+      async sendVerificationEmail({ user }) {
+        const { issueEmailCode } = await import("./email-code");
+        await issueEmailCode(user.email);
       },
     },
 
@@ -145,6 +138,13 @@ function createAuth() {
           const { eq } = await import("drizzle-orm");
           const [u] = await db.select({ banned: schema.users.banned, until: schema.users.banExpires }).from(schema.users).where(eq(schema.users.email, email)).catch(() => []);
           if (u?.banned && (!u.until || u.until.getTime() > Date.now())) throw new APIError("FORBIDDEN", { message: "ACCOUNT_BLOCKED", code: "ACCOUNT_BLOCKED" });
+          // The server's own clock for sign-in codes: one a minute, a few an hour.
+          if (ctx.path === "/email-otp/send-verification-otp") {
+            const { codeWait, tooManyCodes } = await import("./email-code");
+            const wait = await codeWait(email);
+            if (wait > 0) throw new APIError("TOO_MANY_REQUESTS", { message: String(wait), code: "CODE_WAIT" });
+            if (await tooManyCodes(email)) throw new APIError("TOO_MANY_REQUESTS", { message: "TOO_MANY_CODES", code: "TOO_MANY_CODES" });
+          }
         }
       }),
     },
@@ -198,7 +198,7 @@ function createAuth() {
     },
 
     plugins: [
-      // Sign in with a 6-digit code sent by e-mail (existing accounts only; sign-up stays on the form with captcha).
+      // Sign in with a 6-digit code sent by e-mail (existing accounts only; a sign-up starts on the form with captcha and ends with the same code, lib/auth/email-code).
       emailOTP({
         otpLength: 6,
         expiresIn: 10 * 60,

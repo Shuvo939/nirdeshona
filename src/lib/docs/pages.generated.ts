@@ -316,7 +316,7 @@ export const DOC_PAGES: DocMeta[] = [
   "title": "অ্যাকাউন্ট ও নিরাপত্তা",
   "description": "অ্যাকাউন্ট খোলা, লগইন, পাসওয়ার্ড রিসেট, প্রোফাইল, ডিভাইস আর অ্যাকাউন্ট মুছে ফেলা।",
   "order": 2,
-  "updated": "2026-12-10",
+  "updated": "2026-12-28",
   "minutes": 2,
   "headings": [
    {
@@ -614,6 +614,11 @@ export const DOC_PAGES: DocMeta[] = [
     "depth": 2,
     "id": "ডিসেম্বর-২০২৬",
     "text": "ডিসেম্বর ২০২৬"
+   },
+   {
+    "depth": 3,
+    "id": "নিবন্ধনে-এখন-৬-সংখ্যার-কোড",
+    "text": "নিবন্ধনে এখন ৬ সংখ্যার কোড"
    },
    {
     "depth": 3,
@@ -1789,7 +1794,7 @@ export const DOC_PAGES: DocMeta[] = [
   "title": "Account and security",
   "description": "Signing up, signing in, resetting your password, your profile, devices and deleting your account.",
   "order": 2,
-  "updated": "2026-12-10",
+  "updated": "2026-12-28",
   "minutes": 2,
   "headings": [
    {
@@ -2082,6 +2087,11 @@ export const DOC_PAGES: DocMeta[] = [
     "depth": 2,
     "id": "december-2026",
     "text": "December 2026"
+   },
+   {
+    "depth": 3,
+    "id": "sign-up-with-a-6-digit-code",
+    "text": "Sign up with a 6-digit code"
    },
    {
     "depth": 3,

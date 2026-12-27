@@ -5,7 +5,7 @@ import { useParams } from "next/navigation";
 
 import { Eye, EyeOff, KeyRound, Loader2, Mail } from "@/components/icons";
 import Link from "@/components/ui/link";
-import { useEffect, useId, useRef, useState, type InputHTMLAttributes } from "react";
+import { useCallback, useEffect, useId, useRef, useState, type InputHTMLAttributes } from "react";
 
 import { authClient } from "@/lib/auth/client";
 import { safeNextPath } from "@/lib/auth/cookies";
@@ -151,14 +151,21 @@ async function afterSignIn(locale: string, target: string) {
 
 const digits = (n: number, locale: string) => n.toLocaleString(locale === "bn" ? "bn-BD" : "en-US");
 
+/** Counts down the seconds the server gave; by the clock, so a phone that switched to the mail app comes back to the right number. */
 function useCountdown() {
   const [left, setLeft] = useState(0);
+  const until = useRef(0);
+  const start = useCallback((sec: number) => {
+    until.current = Date.now() + sec * 1000;
+    setLeft(sec);
+  }, []);
+  const on = left > 0;
   useEffect(() => {
-    if (left <= 0) return;
-    const t = window.setTimeout(() => setLeft((v) => v - 1), 1000);
-    return () => window.clearTimeout(t);
-  }, [left]);
-  return [left, setLeft] as const;
+    if (!on) return;
+    const t = window.setInterval(() => setLeft(Math.max(0, Math.ceil((until.current - Date.now()) / 1000))), 1000);
+    return () => window.clearInterval(t);
+  }, [on]);
+  return [left, start] as const;
 }
 
 export function CodeInput({ label, value, onChange }: { label: string; value: string; onChange: (v: string) => void }) {
@@ -182,7 +189,7 @@ export function CodeInput({ label, value, onChange }: { label: string; value: st
               .slice(0, 6),
           )
         }
-        className={`${fieldClass} text-center font-mono text-2xl tracking-[0.5em]`}
+        className={cn(fieldClass, "text-center font-mono text-2xl tracking-[0.35em]")}
       />
     </label>
   );
@@ -226,6 +233,12 @@ function CodeSignIn({ locale, t, onSignedIn }: { locale: string; t: T; onSignedI
     const { error } = await authClient.emailOtp.sendVerificationOtp({ email: email.trim(), type: "sign-in" }, { headers: captcha.current?.headers() });
     setBusy(false);
     captcha.current?.reset();
+    // A code went to this inbox less than a minute ago: it still works, so go on to typing it.
+    if (error?.code === "CODE_WAIT") {
+      setSent(true);
+      return setLeft(Number(error.message) || 60);
+    }
+    if (error?.code === "TOO_MANY_CODES") return setError(t.codeLimit);
     if (error) return setError(isCaptchaError(error) ? t.captchaWrong : error.code === "ACCOUNT_BLOCKED" || error.message === "ACCOUNT_BLOCKED" ? t.blocked : error.status === 429 ? t.tooMany : t.error);
     setSent(true);
     setLeft(60);
@@ -310,8 +323,7 @@ export function AuthForm({
 }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [done, setDone] = useState<string | null>(null);
-  const [unverified, setUnverified] = useState<string | null>(null);
+  const [waiting, setWaiting] = useState<{ email: string; password: string | null } | null>(null);
   const [method, setMethod] = useState<"password" | "code">("password");
   const captcha = useRef<CaptchaHandle>(null);
   const target = safeNext(next, `/${locale}/dashboard`);
@@ -333,7 +345,10 @@ export function AuthForm({
       setBusy(false);
       captcha.current?.reset();
       if (error) setError(isCaptchaError(error) ? t.captchaWrong : error.status === 429 ? t.tooMany : (error.message ?? t.error));
-      else setDone(t.checkEmail);
+      else {
+        setPending(email);
+        setWaiting({ email, password });
+      }
       return;
     }
 
@@ -345,19 +360,20 @@ export function AuthForm({
     captcha.current?.reset(); // each challenge works once
     if (error.code === "ACCOUNT_BLOCKED" || error.message === "ACCOUNT_BLOCKED") return setError(t.blocked);
     if (error.status === 403) {
-      setUnverified(email);
-      setDone(t.notVerified);
+      // The password was right but the address was never confirmed: a code is on its way.
+      setPending(email);
+      setWaiting({ email, password });
     } else setError(isCaptchaError(error) ? t.captchaWrong : error.status === 401 ? t.invalid : error.status === 429 ? t.tooMany : (error.message ?? t.error));
   }
 
-  if (done) {
-    return (
-      <div className="flex flex-col gap-3">
-        <p className="rounded-2xl border border-border bg-muted p-5 leading-relaxed">{done}</p>
-        {unverified && <ResendVerification email={unverified} locale={locale} target={target} t={t} />}
-      </div>
-    );
-  }
+  // Back from the mail app after the browser dropped the page: the code step again.
+  useEffect(() => {
+    if (mode !== "signup") return;
+    const email = pendingEmail();
+    if (email) queueMicrotask(() => setWaiting((w) => w ?? { email, password: null }));
+  }, [mode]);
+
+  if (waiting) return <EmailCodeStep email={waiting.email} password={waiting.password} locale={locale} t={t} onDone={signedIn} onBack={() => setWaiting(null)} />;
 
   const [termsA, termsB] = t.termsNote.split("{terms}");
   const [privA, privB] = (termsB ?? "").split("{privacy}");
@@ -452,29 +468,149 @@ export function AuthForm({
   );
 }
 
-function ResendVerification({ email, locale, target, t }: { email: string; locale: string; target: string; t: T }) {
-  const [state, setState] = useState<"idle" | "busy" | "sent" | "error">("idle");
+const PENDING = "nd.signup.code"; // the address waiting for its code (never the password), so a reload comes back to this step
+const PENDING_MS = 10 * 60_000;
+
+function pendingEmail(): string | null {
+  try {
+    const p = JSON.parse(sessionStorage.getItem(PENDING) ?? "null") as { email?: string; at?: number } | null;
+    return p?.email && Date.now() - (p.at ?? 0) < PENDING_MS ? p.email : null;
+  } catch {
+    return null;
+  }
+}
+
+function setPending(email: string | null) {
+  try {
+    if (email) sessionStorage.setItem(PENDING, JSON.stringify({ email, at: Date.now() }));
+    else sessionStorage.removeItem(PENDING);
+  } catch {
+    /* private mode: only the reload shortcut is lost */
+  }
+}
+
+type CodeReply = { wait?: number; error?: string; ok?: boolean; kept?: boolean };
+
+async function emailCode(body: Record<string, string>): Promise<CodeReply> {
+  try {
+    const r = await fetch("/api/email-code", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
+    return r.status === 429 ? { error: "busy" } : ((await r.json()) as CodeReply);
+  } catch {
+    return { error: "failed" };
+  }
+}
+
+/** The last step of a sign-up: the 6-digit code from the e-mail, with a new one after the server's wait. */
+function EmailCodeStep({ email, password, locale, t, onDone, onBack }: { email: string; /** null after a reload: asked again. */ password: string | null; locale: string; t: T; onDone: () => void; onBack: () => void }) {
+  const [code, setCode] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [note, setNote] = useState<string | null>(null);
+  const [had, setHad] = useState(false);
   const [left, setLeft] = useCountdown();
+
+  // The server knows whether the code went out and when the next one may.
+  useEffect(() => {
+    let on = true;
+    void emailCode({ do: "state", email }).then((r) => {
+      if (!on || r.wait === undefined) return;
+      if (r.wait > 0) setLeft(r.wait);
+      else if (password !== null) setError(t.codeNotSent);
+    });
+    return () => {
+      on = false;
+    };
+  }, [email, password, setLeft, t.codeNotSent]);
+
+  async function resend() {
+    setBusy(true);
+    setError(null);
+    setNote(null);
+    const r = await emailCode({ do: "send", email });
+    setBusy(false);
+    if (r.wait) setLeft(r.wait);
+    if (r.error) return setError(r.error === "limit" ? t.codeLimit : r.error === "busy" ? t.tooMany : t.codeNotSent);
+    setCode("");
+    setPending(email);
+    setNote(t.codeAgainSent);
+  }
+
+  async function confirm(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    const typed = password ?? String(new FormData(e.currentTarget).get("password") ?? "");
+    setBusy(true);
+    setError(null);
+    setNote(null);
+    const r = await emailCode({ do: "confirm", email, code, password: typed });
+    if (r.ok) {
+      setPending(null);
+      if (r.kept) return setHad(true);
+      return onDone();
+    }
+    setBusy(false);
+    const why: Record<string, string> = { wrong: t.codeWrong, expired: t.codeExpired, locked: t.codeLocked, blocked: t.blocked, busy: t.tooMany };
+    setError(why[r.error ?? ""] ?? t.error);
+  }
+
+  if (had)
+    return (
+      <div className="flex flex-col gap-4">
+        <p role="status" className="rounded-2xl bg-muted p-5 leading-relaxed">
+          {t.hadAccount}
+        </p>
+        <button type="button" onClick={onDone} className={submitClass}>
+          {t.goOn}
+        </button>
+      </div>
+    );
+  const [before, after] = t.codeStepText.split("{email}");
   return (
-    <div className="flex flex-col gap-2">
-      <button
-        type="button"
-        disabled={state === "busy" || left > 0}
-        onClick={async () => {
-          setState("busy");
-          const { error } = await authClient.sendVerificationEmail({
-            email,
-            callbackURL: target,
-          });
-          setState(error ? "error" : "sent");
-          if (!error) setLeft(60);
-        }}
-        className="h-11 rounded-full border border-border bg-card px-6 text-sm font-semibold hover:bg-muted disabled:opacity-60"
-      >
-        {left > 0 ? t.resendIn.replace("{s}", digits(left, locale)) : t.resendVerification}
-      </button>
-      {state === "sent" && <p className="text-sm text-success">{t.verificationSent}</p>}
-      {state === "error" && <p className="text-sm text-danger">{t.tooMany}</p>}
-    </div>
+    <form method="post" onSubmit={confirm} className="flex flex-col gap-4" data-code-step>
+      <div className="flex items-start gap-3 rounded-2xl bg-muted p-4 text-sm leading-relaxed">
+        <Mail className="mt-0.5 size-5 shrink-0" />
+        <div className="min-w-0">
+          <p className="font-semibold">{t.codeStep}</p>
+          <p className="mt-0.5 break-words text-muted-foreground">
+            {before}
+            <span className="break-all font-semibold text-foreground">{email}</span>
+            {after}
+          </p>
+        </div>
+      </div>
+      <CodeInput label={t.codeLabel} value={code} onChange={setCode} />
+      {password === null && <PasswordInput name="password" label={t.codePassword} autoComplete="new-password" />}
+      {error && (
+        <p role="alert" className={errorBox}>
+          {error}
+        </p>
+      )}
+      {note && (
+        <p role="status" className="text-sm text-success">
+          {note}
+        </p>
+      )}
+      <Submit busy={busy} label={t.verifyCode} disabled={code.length !== 6} />
+      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 text-sm">
+        <button
+          type="button"
+          onClick={() => {
+            setPending(null);
+            onBack();
+          }}
+          className="min-h-11 font-medium text-muted-foreground hover:text-foreground"
+        >
+          {t.otherEmail}
+        </button>
+        {left > 0 ? (
+          <span className="tabular-nums text-muted-foreground" data-resend-in>
+            {t.resendIn.replace("{s}", digits(left, locale))}
+          </span>
+        ) : (
+          <button type="button" disabled={busy} onClick={() => void resend()} className="min-h-11 font-semibold hover:underline disabled:opacity-60">
+            {t.resendCode}
+          </button>
+        )}
+      </div>
+    </form>
   );
 }

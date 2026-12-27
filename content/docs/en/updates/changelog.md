@@ -7,6 +7,9 @@ updated: 2026-12-28
 
 ## December 2026
 
+### Sign up with a 6-digit code
+Signing up with an e-mail address now sends a 6-digit code to type on the same page, instead of a link. If it doesn't arrive, you can ask for a new one after a minute. An address that already has an account gets a code as well, which signs you in to that account. [More](/docs/start/account)
+
 ### Formulas, code, gates and figures
 Powers, fractions, chemical symbols, Greek letters, sums and integrals now come out of a PDF in their right places. Program code keeps its indentation. When a page has logic gates, a circuit, a graph, a table or another figure, the PDF assistant looks at the page itself. When you take text from a photo or PDF, AI can put its figures into words. [More](/docs/learners/study-tools)
 

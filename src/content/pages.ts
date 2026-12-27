@@ -216,7 +216,7 @@ export const faq: Record<"bn" | "en", { title: string; intro: string; groups: { 
         title: "অ্যাকাউন্ট",
         items: [
           { q: "অ্যাকাউন্ট খুলতে কী লাগে?", a: "নাম, ইমেইল আর একটি পাসওয়ার্ড। ইমেইলে পাঠানো লিংকে ক্লিক করে অ্যাকাউন্ট চালু করুন। Google দিয়েও লগইন করা যায়।" },
-          { q: "নিশ্চিতকরণ ইমেইল পাইনি।", a: "স্প্যাম/প্রমোশন ফোল্ডার দেখুন। কয়েক মিনিট পরও না এলে যোগাযোগ পাতা থেকে জানান।" },
+          { q: "নিবন্ধনের কোড ইমেইলে আসেনি।", a: "স্প্যাম/প্রমোশন ফোল্ডার দেখুন। এক মিনিট পরে “আবার কোড পাঠান” চাপতে পারবেন। তারপরও না এলে যোগাযোগ পাতা থেকে জানান।" },
           { q: "পাসওয়ার্ড ভুলে গেছি।", a: "লগইন পাতার “পাসওয়ার্ড ভুলে গেছেন?” থেকে রিসেট লিংক নিন।" },
         ],
       },
@@ -255,7 +255,7 @@ export const faq: Record<"bn" | "en", { title: string; intro: string; groups: { 
         title: "Account",
         items: [
           { q: "What do I need to sign up?", a: "A name, email and password. Click the link we email you to activate the account. You can also sign in with Google." },
-          { q: "I didn't get the confirmation email.", a: "Check spam/promotions. If it still hasn't arrived after a few minutes, tell us via the contact page." },
+          { q: "I didn't get the sign-up code.", a: "Check spam/promotions. After a minute you can press “Send a new code”. If it still doesn't arrive, tell us via the contact page." },
           { q: "I forgot my password.", a: "Use “Forgot password?” on the login page to get a reset link." },
         ],
       },
