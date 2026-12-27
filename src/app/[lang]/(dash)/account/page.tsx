@@ -26,6 +26,7 @@ import { accounts, levels, profiles, users } from "@/lib/db/schema";
 import { isLocale, pick } from "@/lib/i18n/config";
 import { getDict } from "@/lib/i18n/dict";
 
+import { chosenSubjects, subjectChoices } from "@/lib/syllabus/choices";
 import { href } from "@/lib/utils";
 
 export const metadata: Metadata = { robots: { index: false } };
@@ -54,7 +55,10 @@ export default async function AccountPage({ params, searchParams }: PageProps<"/
   const [notifyPrefs, msgFrom, blocked, cz] = await Promise.all([getPrefs(user.id), getMessagesFrom(user.id), listBlocked(user.id), customizeData(user.id)]);
   const groups = t.onboarding.groups as Record<string, string>;
   const czLevel = lang === "bn" ? cz?.levelBn : (cz?.levelEn ?? cz?.levelBn);
-  const study = czLevel ? [czLevel, cz?.group ? groups[cz.group] : null].filter(Boolean).join(" · ") : null;
+  // The subjects they chose, by name, so the line shows everything the site goes by.
+  const own = { level: profile?.levelSlug ?? null, group: profile?.groupSlug ?? null, subjects: profile?.subjectSlugs };
+  const ownSubjects = chosenSubjects(own).flatMap((s) => subjectChoices(own.level, own.group)?.choose.find((x) => x.slug === s)?.[lang] ?? []);
+  const study = czLevel ? [czLevel, cz?.group ? groups[cz.group] : null, ownSubjects.join(", ")].filter(Boolean).join(" · ") : null;
   const kind = cz?.accountType === "teacher" || roleAtLeast(user.role, "teacher") ? "teacher" : cz?.accountType === "general" ? "general" : "student";
   const panel = {
     t: t.account.security,
@@ -140,7 +144,7 @@ export default async function AccountPage({ params, searchParams }: PageProps<"/
                   teacher={kind === "teacher"}
                   editHref={`/${lang}/welcome?edit&next=${encodeURIComponent(`/${lang}/account?tab=customize`)}`}
                   study={study}
-                  labels={{ messages: t.messages.title, home: t.me.nav.home, language: t.ui.language }}
+                  labels={{ messages: t.messages.title, home: t.me.nav.home, profile: t.account.jump.profile, language: t.ui.language }}
                 />
               ),
             },

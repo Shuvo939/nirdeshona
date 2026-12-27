@@ -1,8 +1,10 @@
 import { normalizeText } from "@/lib/grading/normalize";
-import { Award, BarChart3, CheckCircle2, CircleDashed, Clock, Crown, Gauge, Hourglass, Medal, MinusCircle, Target, TrendingUp, Trophy, XCircle } from "@/components/icons";
+import { Award, CheckCircle2, ChevronRight, CircleDashed, Clock, Crown, Gauge, Hourglass, Medal, MinusCircle, Repeat, Shuffle, Target, TrendingUp, Trophy, XCircle } from "@/components/icons";
 import type { ReactNode } from "react";
 
 import { Markdown } from "@/components/content/markdown";
+import { Segments } from "@/components/ict/segments";
+import Link from "@/components/ui/link";
 import { UserAvatar } from "@/components/ui/user-avatar";
 import { inlineText, usesBlanks } from "@/lib/exam/blanks";
 import { ResultPdf } from "@/components/pdf/result-pdf";
@@ -201,8 +203,306 @@ export function ExamResult({ locale, view, stems, parents, extras }: { locale: L
     </div>
   );
 
+  const num = (v: number) => formatNumber(Math.round(v * 100) / 100, locale);
+  const avgOf = (o: Outcome) => {
+    const list = timed.filter((q) => outcomes[qs.indexOf(q)] === o);
+    return list.length ? list.reduce((a, q) => a + q.timeSpentMs, 0) / list.reduce((a, q) => a + answersIn(q), 0) : 0;
+  };
+  // Where others did well and this student didn't, and the other way round.
+  const rated = qs.flatMap((q, i) => (extras.rates[q.id] === undefined ? [] : [{ i, rate: extras.rates[q.id], o: outcomes[i] }]));
+  const easyMissed = rated.filter((r) => r.rate >= 60 && (r.o === "wrong" || r.o === "skipped")).sort((a, b) => b.rate - a.rate).slice(0, 5).map((r) => r.i);
+  const hardRight = rated.filter((r) => r.rate <= 40 && r.o === "correct").sort((a, b) => a.rate - b.rate).slice(0, 5).map((r) => r.i);
+
+  const time = (
+        <section className="rounded-3xl border border-border bg-card p-5 shadow-soft sm:p-6">
+          <div className="grid grid-cols-3 gap-2 text-center text-sm">
+            <div className="rounded-2xl bg-muted p-3">
+              <p className="font-semibold">{humanDuration(avgTime, locale)}</p>
+              <p className="text-xs text-muted-foreground">{multi ? t.avgPerAnswer : t.avgPerQuestion}</p>
+            </div>
+            <div className="rounded-2xl bg-success-soft p-3">
+              <p className="font-semibold">{fastest ? humanDuration(fastest.timeSpentMs, locale) : "—"}</p>
+              <p className="text-xs text-muted-foreground">
+                {t.fastest}
+                {fastest && ` (#${no(qs.indexOf(fastest))})`}
+              </p>
+            </div>
+            <div className="rounded-2xl bg-warning-soft p-3">
+              <p className="font-semibold">{slowest ? humanDuration(slowest.timeSpentMs, locale) : "—"}</p>
+              <p className="text-xs text-muted-foreground">
+                {t.slowest}
+                {slowest && ` (#${no(qs.indexOf(slowest))})`}
+              </p>
+            </div>
+          </div>
+          {avgOf("correct") > 0 && avgOf("wrong") > 0 && (
+            <p className="mt-3 flex flex-wrap gap-x-5 gap-y-1 rounded-2xl bg-muted/60 px-4 py-2.5 text-sm">
+              <span>
+                {t.avgRight}: <b className="tabular-nums">{shortDuration(avgOf("correct"), locale)}</b>
+              </span>
+              <span>
+                {t.avgWrong}: <b className="tabular-nums">{shortDuration(avgOf("wrong"), locale)}</b>
+              </span>
+            </p>
+          )}
+          <h2 className="mt-5 text-sm font-semibold text-muted-foreground">{t.perQuestionTime}</h2>
+          {qs.length <= 20 ? (
+            // Short papers: one labelled row per question — its type, and for blanks the time per blank.
+            <ul className="mt-2 flex flex-col gap-2">
+              {qs.map((q, i) => {
+                const o = outcomes[i];
+                const n = answersIn(q);
+                return (
+                  <li key={q.id} className="grid grid-cols-[2.25rem_minmax(0,1fr)_auto] items-center gap-2 text-xs">
+                    <span className="font-semibold tabular-nums text-muted-foreground">#{no(i)}</span>
+                    <span className="min-w-0">
+                      <span className="mb-1 block truncate text-muted-foreground">
+                        {typeName(q.type)}
+                        {n > 1 && ` · ${t.answersN.replace("{n}", formatNumber(n, locale))}`}
+                      </span>
+                      <span className="block h-2.5 overflow-hidden rounded-full bg-muted">
+                        <span
+                          className={cn("block h-full rounded-full", o === "correct" ? "bg-success" : o === "wrong" ? "bg-danger" : o === "partial" ? "bg-warning" : o === "skipped" ? "bg-border" : "bg-accent")}
+                          style={{ width: `${Math.max(3, Math.round((q.timeSpentMs / maxTime) * 100))}%` }}
+                        />
+                      </span>
+                    </span>
+                    <span className="text-right tabular-nums">
+                      <span className="block font-semibold">{shortDuration(q.timeSpentMs, locale)}</span>
+                      {n > 1 && q.timeSpentMs > 0 && <span className="block text-muted-foreground">{t.perAnswer.replace("{t}", shortDuration(q.timeSpentMs / n, locale))}</span>}
+                    </span>
+                  </li>
+                );
+              })}
+            </ul>
+          ) : (
+          <div className="mt-2 flex h-36 items-end gap-[3px]" role="img" aria-label={t.perQuestionTime}>
+            {qs.map((q, i) => {
+              const h = Math.max(4, Math.round((q.timeSpentMs / maxTime) * 100));
+              const o = outcomes[i];
+              return (
+                <div key={q.id} className="group relative flex h-full flex-1 items-end" title={`#${no(i)} · ${typeName(q.type)} · ${humanDuration(q.timeSpentMs, locale)}`}>
+                  <div
+                    className={cn(
+                      "w-full rounded-t-md transition-opacity group-hover:opacity-80",
+                      o === "correct" ? "bg-success" : o === "wrong" ? "bg-danger" : o === "partial" ? "bg-warning" : o === "skipped" ? "bg-border" : "bg-accent",
+                    )}
+                    style={{ height: `${h}%` }}
+                  />
+                </div>
+              );
+            })}
+          </div>
+          )}
+          <div className="mt-2 flex flex-wrap gap-3 text-xs text-muted-foreground">
+            <span className="inline-flex items-center gap-1">
+              <span className="size-2.5 rounded bg-success" /> {t.correctCount}
+            </span>
+            <span className="inline-flex items-center gap-1">
+              <span className="size-2.5 rounded bg-danger" /> {t.wrongCount}
+            </span>
+            <span className="inline-flex items-center gap-1">
+              <span className="size-2.5 rounded bg-border" /> {t.skippedCount}
+            </span>
+          </div>
+        </section>
+  );
+
+  const performance = (
+        <div className="grid items-start gap-5 lg:grid-cols-2">
+          <section className="rounded-3xl bg-card p-5 shadow-soft sm:p-6">
+            <h2 className="flex items-center gap-2 text-lg font-bold">
+              <Target className="size-5 text-primary" /> {t.marksTitle}
+            </h2>
+            <dl className="mt-4 grid grid-cols-2 gap-2 text-sm">
+              {(
+                [
+                  [t.marksGot, `${num(attempt.totalScore)}/${num(attempt.maxScore)}`],
+                  [t.marksLost, num(attempt.maxScore - attempt.totalScore)],
+                  [t.answered, `${num(attempted + pending)}/${num(attempted + pending + skipped)}`],
+                  [t.accuracy, `${num(accuracy)}%`],
+                ] as const
+              ).map(([label, value]) => (
+                <div key={label} className="rounded-2xl bg-muted/70 px-3.5 py-2.5">
+                  <dt className="text-xs text-muted-foreground">{label}</dt>
+                  <dd className="mt-0.5 text-lg font-bold tabular-nums">{value}</dd>
+                </div>
+              ))}
+            </dl>
+          </section>
+
+          {(extras.rank || extras.avgPct !== null) && (
+            <section className="rounded-3xl bg-card p-5 shadow-soft sm:p-6">
+              <h2 className="flex items-center gap-2 text-lg font-bold">
+                <TrendingUp className="size-5 text-primary" /> {extras.rank ? t.percentile : t.compare}
+              </h2>
+              {extras.rank && (
+                <p className="mt-2 flex items-baseline gap-2.5">
+                  <span className="font-display text-4xl">{num(extras.rank.percentile)}</span>
+                  <span className="text-sm text-muted-foreground">
+                    {num(Math.max(0, extras.rank.of - extras.rank.rank))} {t.betterThan}
+                  </span>
+                </p>
+              )}
+              {extras.avgPct !== null && (
+                <ul className="mt-4 flex flex-col gap-3">
+                  {(
+                    [
+                      [t.you, pct, "bg-primary"],
+                      [t.avgScore, extras.avgPct, "bg-foreground/35"],
+                      ...(extras.bestPct !== null ? [[t.highestScore, extras.bestPct, "bg-success"] as const] : []),
+                    ] as const
+                  ).map(([label, v, c]) => (
+                    <li key={label} className="text-sm">
+                      <span className="mb-1 flex justify-between">
+                        {label} <b className="tabular-nums">{num(v)}%</b>
+                      </span>
+                      <span className="block h-2 overflow-hidden rounded-full bg-muted">
+                        <span className={cn("block h-full rounded-full", c)} style={{ width: `${Math.max(0, Math.min(100, v))}%` }} />
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </section>
+          )}
+
+          {topics.size > 1 && (
+            <section className="rounded-3xl bg-card p-5 shadow-soft sm:p-6">
+              <h2 className="text-lg font-bold">{t.byTopic}</h2>
+              <div className="mt-3 overflow-x-auto">
+                <table className="w-full min-w-[20rem] text-sm">
+                  <thead>
+                    <tr className="text-left text-xs text-muted-foreground">
+                      <th className="py-1.5 pr-2 font-medium">{t.topic}</th>
+                      <th className="px-2 py-1.5 text-right font-medium">{t.correctCount}</th>
+                      <th className="px-2 py-1.5 text-right font-medium">{t.marks}</th>
+                      <th className="py-1.5 pl-2 text-right font-medium">%</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {[...topics.entries()]
+                      .sort((a, b) => a[1].got / (a[1].max || 1) - b[1].got / (b[1].max || 1))
+                      .map(([name, v]) => {
+                        const p = v.max > 0 ? Math.round((v.got / v.max) * 100) : 0;
+                        return (
+                          <tr key={name} className="border-t border-border">
+                            <td className="py-2 pr-2">{name}</td>
+                            <td className="px-2 py-2 text-right tabular-nums">
+                              {formatNumber(v.right, locale)}/{formatNumber(v.n, locale)}
+                            </td>
+                            <td className="px-2 py-2 text-right tabular-nums">
+                              {formatNumber(Math.round(v.got * 100) / 100, locale)}/{formatNumber(v.max, locale)}
+                            </td>
+                            <td className={cn("py-2 pl-2 text-right font-semibold tabular-nums", p >= 80 ? "text-success" : p >= 50 ? "" : "text-danger")}>{formatNumber(p, locale)}%</td>
+                          </tr>
+                        );
+                      })}
+                  </tbody>
+                </table>
+              </div>
+              <p className="mt-2 text-xs text-muted-foreground">{t.byTopicHint}</p>
+            </section>
+          )}
+
+          {types.size > 1 && (
+            <section className="rounded-3xl bg-card p-5 shadow-soft sm:p-6">
+              <h2 className="text-lg font-bold">{t.byType}</h2>
+              <ul className="mt-3 flex flex-col gap-3">
+                {[...types.entries()].map(([type, v]) => {
+                  const p = v.max > 0 ? Math.round((v.got / v.max) * 100) : 0;
+                  return (
+                    <li key={type}>
+                      <div className="mb-1 flex justify-between text-sm">
+                        <span>
+                          {t.types[type as keyof typeof t.types] ?? type} <span className="text-muted-foreground">({formatNumber(v.n, locale)})</span>
+                        </span>
+                        <span className="font-semibold tabular-nums">{formatNumber(p, locale)}%</span>
+                      </div>
+                      <div className="h-2 overflow-hidden rounded-full bg-muted">
+                        <div className={cn("h-full rounded-full", p >= 80 ? "bg-success" : p >= 50 ? "bg-primary" : "bg-warning")} style={{ width: `${p}%` }} />
+                      </div>
+                    </li>
+                  );
+                })}
+              </ul>
+            </section>
+          )}
+
+          {extras.leaders.length > 0 && (
+            <section className="rounded-3xl bg-card p-5 shadow-soft sm:p-6">
+              <h2 className="mb-3 flex items-center gap-2 text-lg font-bold">
+                <Crown className="size-5 text-accent" /> {t.leaderboard}
+              </h2>
+              <ol className="flex flex-col gap-1.5">
+                {extras.leaders.map((l) => (
+                  <li key={l.userId} className={cn("flex items-center gap-2.5 rounded-xl px-2 py-1.5 text-sm", l.userId === extras.userId && "bg-secondary")}>
+                    <span className="w-6 text-center font-semibold">
+                      {l.rank <= 3 ? <Medal className={cn("mx-auto size-4", l.rank === 1 ? "text-accent" : l.rank === 2 ? "text-muted-foreground" : "text-warning")} /> : formatNumber(l.rank, locale)}
+                    </span>
+                    <UserAvatar name={l.name} image={l.image} className="size-7 text-xs" />
+                    <span className="min-w-0 flex-1 truncate">{l.userId === extras.userId ? t.you : l.name}</span>
+                    <span className="font-semibold tabular-nums">{formatNumber(l.score, locale)}</span>
+                  </li>
+                ))}
+              </ol>
+            </section>
+          )}
+
+          {(easyMissed.length > 0 || hardRight.length > 0) && (
+            <section className="flex flex-col gap-5 rounded-3xl bg-card p-5 shadow-soft sm:p-6">
+              {(
+                [
+                  [t.easyMissed, t.easyMissedText, easyMissed, "bg-danger-soft text-danger"],
+                  [t.hardRight, t.hardRightText, hardRight, "bg-success-soft text-success"],
+                ] as const
+              ).map(([title, text, list, tone]) =>
+                list.length ? (
+                  <div key={title}>
+                    <h2 className="text-lg font-bold">{title}</h2>
+                    <p className="mt-0.5 text-sm text-muted-foreground">{text}</p>
+                    <ul className="mt-2.5 flex flex-wrap gap-2">
+                      {list.map((i) => (
+                        <li key={i} className={cn("rounded-full px-3 py-1 text-sm font-semibold", tone)}>
+                          {t.question} {no(i)} · {t.othersRight.replace("{p}", num(extras.rates[qs[i].id]))}
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                ) : null,
+              )}
+            </section>
+          )}
+
+          {extras.userId && wrong + partial + skipped > 0 && (
+            <section className="rounded-3xl bg-card p-5 shadow-soft sm:p-6">
+              <h2 className="text-lg font-bold">{t.nextSteps}</h2>
+              <ul className="mt-2 flex flex-col">
+                {(
+                  [
+                    ["/dashboard/review", <Repeat key="r" className="size-5" />, t.reviseWrong, t.reviseWrongText],
+                    ["/exams/practice", <Shuffle key="p" className="size-5" />, t.practiceMore, t.practiceMoreText],
+                  ] as const
+                ).map(([to, icon, title, text]) => (
+                  <li key={to}>
+                    <Link href={href(locale, to)} className="-mx-2 flex items-center gap-3 rounded-2xl p-2 transition hover:bg-muted">
+                      <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-muted">{icon}</span>
+                      <span className="min-w-0 flex-1">
+                        <span className="block font-semibold">{title}</span>
+                        <span className="block text-sm text-muted-foreground">{text}</span>
+                      </span>
+                      <ChevronRight className="size-4 shrink-0 text-muted-foreground" />
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
+        </div>
+  );
+
   return (
-    <div className="mx-auto flex max-w-5xl flex-col gap-5 px-3 pb-4 pt-0 sm:gap-8 sm:px-4 sm:py-8">
+    <div className="mx-auto flex max-w-5xl flex-col gap-5 px-4 pb-4 pt-0 sm:gap-6 sm:py-8">
       {/* -------- score hero */}
       <section data-result-card className="hero-pattern overflow-hidden rounded-3xl p-4 text-white sm:p-8">
         {/* Phones: ring and title side by side; facts as a compact row of tiles; actions in one row. */}
@@ -330,212 +630,15 @@ export function ExamResult({ locale, view, stems, parents, extras }: { locale: L
           : stat(<Gauge className="size-5" />, shortDuration(avgTime, locale), multi ? t.avgPerAnswer : t.avgPerQuestion, "tint-blue")}
       </section>
 
-      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
-        {/* -------- time analysis */}
-        <section className="rounded-3xl border border-border bg-card p-5 shadow-soft sm:p-6">
-          <h2 className="flex items-center gap-2 text-xl text-brand-deep">
-            <BarChart3 className="size-5 text-primary" /> {t.timeAnalysis}
-          </h2>
-          <div className="mt-4 grid grid-cols-3 gap-2 text-center text-sm">
-            <div className="rounded-2xl bg-muted p-3">
-              <p className="font-semibold">{humanDuration(avgTime, locale)}</p>
-              <p className="text-xs text-muted-foreground">{multi ? t.avgPerAnswer : t.avgPerQuestion}</p>
-            </div>
-            <div className="rounded-2xl bg-success-soft p-3">
-              <p className="font-semibold">{fastest ? humanDuration(fastest.timeSpentMs, locale) : "—"}</p>
-              <p className="text-xs text-muted-foreground">
-                {t.fastest}
-                {fastest && ` (#${no(qs.indexOf(fastest))})`}
-              </p>
-            </div>
-            <div className="rounded-2xl bg-warning-soft p-3">
-              <p className="font-semibold">{slowest ? humanDuration(slowest.timeSpentMs, locale) : "—"}</p>
-              <p className="text-xs text-muted-foreground">
-                {t.slowest}
-                {slowest && ` (#${no(qs.indexOf(slowest))})`}
-              </p>
-            </div>
-          </div>
-          <p className="mt-5 text-xs font-semibold text-muted-foreground">{t.perQuestionTime}</p>
-          {qs.length <= 20 ? (
-            // Short papers: one labelled row per question — its type, and for blanks the time per blank.
-            <ul className="mt-2 flex flex-col gap-2">
-              {qs.map((q, i) => {
-                const o = outcomes[i];
-                const n = answersIn(q);
-                return (
-                  <li key={q.id} className="grid grid-cols-[2.25rem_minmax(0,1fr)_auto] items-center gap-2 text-xs">
-                    <span className="font-semibold tabular-nums text-muted-foreground">#{no(i)}</span>
-                    <span className="min-w-0">
-                      <span className="mb-1 block truncate text-muted-foreground">
-                        {typeName(q.type)}
-                        {n > 1 && ` · ${t.answersN.replace("{n}", formatNumber(n, locale))}`}
-                      </span>
-                      <span className="block h-2.5 overflow-hidden rounded-full bg-muted">
-                        <span
-                          className={cn("block h-full rounded-full", o === "correct" ? "bg-success" : o === "wrong" ? "bg-danger" : o === "partial" ? "bg-warning" : o === "skipped" ? "bg-border" : "bg-accent")}
-                          style={{ width: `${Math.max(3, Math.round((q.timeSpentMs / maxTime) * 100))}%` }}
-                        />
-                      </span>
-                    </span>
-                    <span className="text-right tabular-nums">
-                      <span className="block font-semibold">{shortDuration(q.timeSpentMs, locale)}</span>
-                      {n > 1 && q.timeSpentMs > 0 && <span className="block text-muted-foreground">{t.perAnswer.replace("{t}", shortDuration(q.timeSpentMs / n, locale))}</span>}
-                    </span>
-                  </li>
-                );
-              })}
-            </ul>
-          ) : (
-          <div className="mt-2 flex h-36 items-end gap-[3px]" role="img" aria-label={t.perQuestionTime}>
-            {qs.map((q, i) => {
-              const h = Math.max(4, Math.round((q.timeSpentMs / maxTime) * 100));
-              const o = outcomes[i];
-              return (
-                <div key={q.id} className="group relative flex h-full flex-1 items-end" title={`#${no(i)} · ${typeName(q.type)} · ${humanDuration(q.timeSpentMs, locale)}`}>
-                  <div
-                    className={cn(
-                      "w-full rounded-t-md transition-opacity group-hover:opacity-80",
-                      o === "correct" ? "bg-success" : o === "wrong" ? "bg-danger" : o === "partial" ? "bg-warning" : o === "skipped" ? "bg-border" : "bg-accent",
-                    )}
-                    style={{ height: `${h}%` }}
-                  />
-                </div>
-              );
-            })}
-          </div>
-          )}
-          <div className="mt-2 flex flex-wrap gap-3 text-xs text-muted-foreground">
-            <span className="inline-flex items-center gap-1">
-              <span className="size-2.5 rounded bg-success" /> {t.correctCount}
-            </span>
-            <span className="inline-flex items-center gap-1">
-              <span className="size-2.5 rounded bg-danger" /> {t.wrongCount}
-            </span>
-            <span className="inline-flex items-center gap-1">
-              <span className="size-2.5 rounded bg-border" /> {t.skippedCount}
-            </span>
-          </div>
-
-          {topics.size > 1 && (
-            <>
-              <h3 className="mt-6 text-lg text-brand-deep">{t.byTopic}</h3>
-              <div className="mt-3 overflow-x-auto">
-                <table className="w-full min-w-[20rem] text-sm">
-                  <thead>
-                    <tr className="text-left text-xs text-muted-foreground">
-                      <th className="py-1.5 pr-2 font-medium">{t.topic}</th>
-                      <th className="px-2 py-1.5 text-right font-medium">{t.correctCount}</th>
-                      <th className="px-2 py-1.5 text-right font-medium">{t.marks}</th>
-                      <th className="py-1.5 pl-2 text-right font-medium">%</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {[...topics.entries()]
-                      .sort((a, b) => a[1].got / (a[1].max || 1) - b[1].got / (b[1].max || 1))
-                      .map(([name, v]) => {
-                        const p = v.max > 0 ? Math.round((v.got / v.max) * 100) : 0;
-                        return (
-                          <tr key={name} className="border-t border-border">
-                            <td className="py-2 pr-2">{name}</td>
-                            <td className="px-2 py-2 text-right tabular-nums">
-                              {formatNumber(v.right, locale)}/{formatNumber(v.n, locale)}
-                            </td>
-                            <td className="px-2 py-2 text-right tabular-nums">
-                              {formatNumber(Math.round(v.got * 100) / 100, locale)}/{formatNumber(v.max, locale)}
-                            </td>
-                            <td className={cn("py-2 pl-2 text-right font-semibold tabular-nums", p >= 80 ? "text-success" : p >= 50 ? "" : "text-danger")}>{formatNumber(p, locale)}%</td>
-                          </tr>
-                        );
-                      })}
-                  </tbody>
-                </table>
-              </div>
-              <p className="mt-2 text-xs text-muted-foreground">{t.byTopicHint}</p>
-            </>
-          )}
-
-          {types.size > 1 && (
-            <>
-              <h3 className="mt-6 text-lg text-brand-deep">{t.byType}</h3>
-              <ul className="mt-3 flex flex-col gap-3">
-                {[...types.entries()].map(([type, v]) => {
-                  const p = v.max > 0 ? Math.round((v.got / v.max) * 100) : 0;
-                  return (
-                    <li key={type}>
-                      <div className="mb-1 flex justify-between text-sm">
-                        <span>
-                          {t.types[type as keyof typeof t.types] ?? type} <span className="text-muted-foreground">({formatNumber(v.n, locale)})</span>
-                        </span>
-                        <span className="font-semibold tabular-nums">{formatNumber(p, locale)}%</span>
-                      </div>
-                      <div className="h-2 overflow-hidden rounded-full bg-muted">
-                        <div className={cn("h-full rounded-full", p >= 80 ? "bg-success" : p >= 50 ? "bg-primary" : "bg-warning")} style={{ width: `${p}%` }} />
-                      </div>
-                    </li>
-                  );
-                })}
-              </ul>
-            </>
-          )}
-        </section>
-
-        {/* -------- rank + leaderboard */}
-        <aside className="flex flex-col gap-4">
-          {extras.rank && (
-            <div className="rounded-3xl border border-border bg-card p-5 shadow-soft">
-              <p className="flex items-center gap-2 text-sm font-semibold text-muted-foreground">
-                <TrendingUp className="size-4 text-primary" /> {t.percentile}
-              </p>
-              <p className="mt-2 font-display text-4xl text-brand-deep">{formatNumber(extras.rank.percentile, locale)}</p>
-              <p className="text-sm text-muted-foreground">
-                {formatNumber(Math.max(0, extras.rank.of - extras.rank.rank), locale)} {t.betterThan}
-              </p>
-              {extras.avgPct !== null && (
-                <div className="mt-4">
-                  <div className="relative h-2 rounded-full bg-muted">
-                    <div className="absolute inset-y-0 left-0 rounded-full bg-primary" style={{ width: `${pct}%` }} />
-                    <div className="absolute -top-1 h-4 w-0.5 bg-accent" style={{ left: `${extras.avgPct}%` }} title={t.avgScore} />
-                  </div>
-                  <p className="mt-2 flex flex-wrap gap-x-3 text-xs text-muted-foreground">
-                    <span>
-                      {t.avgScore}: {formatNumber(extras.avgPct, locale)}%
-                    </span>
-                    {extras.bestPct !== null && (
-                      <span>
-                        {t.highestScore}: {formatNumber(extras.bestPct, locale)}%
-                      </span>
-                    )}
-                  </p>
-                </div>
-              )}
-            </div>
-          )}
-          <div className="rounded-3xl border border-border bg-card p-5 shadow-soft">
-            <p className="mb-3 flex items-center gap-2 font-semibold">
-              <Crown className="size-4 text-accent" /> {t.leaderboard}
-            </p>
-            {extras.leaders.length === 0 ? (
-              <p className="text-sm text-muted-foreground">{t.leaderEmpty}</p>
-            ) : (
-              <ol className="flex flex-col gap-1.5">
-                {extras.leaders.map((l) => (
-                  <li key={l.userId} className={cn("flex items-center gap-2.5 rounded-xl px-2 py-1.5 text-sm", l.userId === extras.userId && "bg-secondary")}>
-                    <span className="w-6 text-center font-semibold">
-                      {l.rank <= 3 ? <Medal className={cn("mx-auto size-4", l.rank === 1 ? "text-accent" : l.rank === 2 ? "text-muted-foreground" : "text-warning")} /> : formatNumber(l.rank, locale)}
-                    </span>
-                    <UserAvatar name={l.name} image={l.image} className="size-7 text-xs" />
-                    <span className="min-w-0 flex-1 truncate">{l.userId === extras.userId ? t.you : l.name}</span>
-                    <span className="font-semibold tabular-nums">{formatNumber(l.score, locale)}</span>
-                  </li>
-                ))}
-              </ol>
-            )}
-          </div>
-        </aside>
-      </div>
-
-      <ResultReview items={items} locale={locale} t={t} loginHref={extras.loginHref} />
+      <Segments
+        barClass="lg:top-[4.5rem]"
+        label={t.resultParts}
+        items={[
+          { id: "review", label: t.review, panel: <ResultReview items={items} locale={locale} t={t} loginHref={extras.loginHref} /> },
+          { id: "time", label: t.tabTime, panel: time },
+          { id: "performance", label: t.performance, panel: performance },
+        ]}
+      />
     </div>
   );
 }

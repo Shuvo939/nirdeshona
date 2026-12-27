@@ -28,42 +28,38 @@ export function Stars({ value, className }: { value: number; className?: string 
   );
 }
 
-/** `heading`: h2 where the cards sit right under the page title (the courses page), else h3 under a section. */
-export function CourseCard({ c, locale, heading: H = "h3" }: { c: Card; locale: Locale; heading?: "h2" | "h3" }) {
+/**
+ * Phones: a row (cover at the left, words at the right), so several courses fit on a screen; from `sm` a card
+ * with the cover on top. `heading`: h2 where the cards sit right under the page title, else h3 under a section.
+ */
+export function CourseCard({ c, locale, heading: H = "h3", done }: { c: Card; locale: Locale; heading?: "h2" | "h3"; /** The member finished it. */ done?: boolean }) {
   const t = getDict(locale).courses;
+  const price =
+    c.access === "pro" ? (
+      <span className="rounded-full bg-foreground px-2.5 py-0.5 font-semibold text-background">
+        {t.pro}
+        {c.priceBdt ? ` · ৳${formatNumber(c.priceBdt, locale)}` : ""}
+      </span>
+    ) : c.access === "mixed" ? (
+      <span className="rounded-full bg-accent-soft px-2.5 py-0.5 font-semibold text-foreground">{t.mixed}</span>
+    ) : (
+      <span className="rounded-full bg-success-soft px-2.5 py-0.5 font-semibold text-success">{t.free}</span>
+    );
   return (
     <Link
       href={href(locale, c.path ?? `/courses/${c.slug}`)}
-      className="group flex flex-col overflow-hidden rounded-3xl border border-border bg-card shadow-soft transition duration-200 hover:-translate-y-0.5 hover:shadow-hover"
+      className="group flex gap-3.5 rounded-3xl bg-card p-3.5 shadow-soft transition duration-200 hover:shadow-hover sm:flex-col sm:gap-0 sm:overflow-hidden sm:p-0"
     >
-      <CourseCover title={c.title} coverKey={c.coverKey} seed={c.slug} className="aspect-[16/9]" />
-      <div className="flex flex-1 flex-col gap-2 p-5">
-        <div className="flex flex-wrap items-center gap-2 text-xs">
-          <span className="rounded-full bg-secondary px-2.5 py-0.5 font-semibold text-primary">{t.difficulty[c.difficulty]}</span>
-          {c.featured && <span className="rounded-full bg-accent-soft px-2.5 py-0.5 font-semibold text-warning">{t.featured}</span>}
-          {c.locale && c.locale !== locale && <span className="rounded-full border border-border px-2.5 py-0.5 font-semibold text-muted-foreground">{c.locale === "en" ? "English" : "বাংলা"}</span>}
-          {c.access === "pro" ? (
-            <span className="ml-auto rounded-full bg-foreground px-2.5 py-0.5 font-semibold text-background">
-              {t.pro}
-              {c.priceBdt ? ` · ৳${formatNumber(c.priceBdt, locale)}` : ""}
-            </span>
-          ) : c.access === "mixed" ? (
-            <span className="ml-auto rounded-full bg-accent-soft px-2.5 py-0.5 font-semibold text-foreground">{t.mixed}</span>
-          ) : (
-            <span className="ml-auto rounded-full bg-success-soft px-2.5 py-0.5 font-semibold text-success">{t.free}</span>
-          )}
+      <CourseCover coverKey={c.coverKey} seed={c.slug} category={c.category} className="aspect-square w-[5.5rem] shrink-0 self-start rounded-2xl sm:aspect-[16/8] sm:w-full sm:rounded-none" />
+      <div className="flex min-w-0 flex-1 flex-col gap-1.5 sm:gap-2 sm:p-5">
+        <div className="flex flex-wrap items-center gap-1.5 text-xs">
+          {done ? <span className="rounded-full bg-success-soft px-2.5 py-0.5 font-semibold text-success">{t.completed}</span> : price}
+          <span className="rounded-full bg-muted px-2.5 py-0.5 font-semibold">{t.difficulty[c.difficulty]}</span>
+          {c.locale && c.locale !== locale && <span className="rounded-full bg-muted px-2.5 py-0.5 font-semibold text-muted-foreground">{c.locale === "en" ? "English" : "বাংলা"}</span>}
         </div>
-        <H className="text-lg leading-snug text-brand-deep transition group-hover:text-primary">{c.title}</H>
-        {c.subtitle && <p className="line-clamp-2 text-sm text-muted-foreground">{c.subtitle}</p>}
-        {c.instructor && <p className="text-xs text-muted-foreground">{c.instructor}</p>}
-        {c.rating !== null && (
-          <p className="flex items-center gap-1.5 text-sm">
-            <b className="text-warning">{formatNumber(c.rating, locale)}</b>
-            <Stars value={c.rating} />
-            <span className="text-xs text-muted-foreground">({formatNumber(c.reviews, locale)})</span>
-          </p>
-        )}
-        <p className="mt-auto flex flex-wrap items-center gap-x-4 gap-y-1 border-t border-border pt-3 text-xs text-muted-foreground">
+        <H className="line-clamp-2 text-base font-bold leading-snug sm:text-lg">{c.title}</H>
+        {c.subtitle && <p className="line-clamp-2 text-sm leading-snug text-muted-foreground">{c.subtitle}</p>}
+        <p className="mt-auto flex flex-wrap items-center gap-x-3.5 gap-y-1 pt-1 text-xs text-muted-foreground">
           <span className="inline-flex items-center gap-1">
             <BookOpen className="size-3.5" /> {formatNumber(c.lessons, locale)} {t.lessons}
           </span>
@@ -73,6 +69,11 @@ export function CourseCard({ c, locale, heading: H = "h3" }: { c: Card; locale: 
           {c.students > 0 && (
             <span className="inline-flex items-center gap-1">
               <Users className="size-3.5" /> {formatNumber(c.students, locale)}
+            </span>
+          )}
+          {c.rating !== null && (
+            <span className="inline-flex items-center gap-1" title={`${formatNumber(c.reviews, locale)} ${t.reviews}`}>
+              <Star className="size-3.5 fill-accent text-accent" /> {formatNumber(c.rating, locale)}
             </span>
           )}
         </p>

@@ -117,7 +117,7 @@ export function StudyName({ locale, label }: { locale: string; label: string }) 
   return (
     <Link
       href={href(locale, TAB_DEST.study.to)}
-      className="hidden h-7 translate-y-[2px] items-center border-l border-border pl-2.5 text-[13px] font-bold tracking-wide text-foreground/80 hover:text-foreground min-[360px]:flex lg:hidden"
+      className="member-only hidden h-7 translate-y-[2px] items-center border-l border-border pl-2.5 text-[13px] font-bold tracking-wide text-foreground/80 hover:text-foreground min-[360px]:flex lg:hidden"
     >
       {label}
     </Link>

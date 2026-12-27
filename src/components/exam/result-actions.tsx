@@ -36,6 +36,9 @@ export function ResultActions({
     const card = dl.current?.closest<HTMLElement>("[data-result-card]");
     if (!card) return;
     setBusy(true);
+    // Out of the layout while the picture is made, or it leaves an empty band where the buttons were.
+    const row = card.querySelector<HTMLElement>("[data-no-capture]");
+    if (row) row.style.display = "none";
     try {
       await document.fonts?.ready;
       const { toPng } = await loadHtmlToImage();
@@ -47,6 +50,7 @@ export function ResultActions({
     } catch {
       /* the browser refused; nothing to do */
     } finally {
+      if (row) row.style.display = "";
       setBusy(false);
     }
   };

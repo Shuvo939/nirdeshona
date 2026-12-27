@@ -182,3 +182,18 @@ export function PickMenu({ label, items, dark = false, icon }: { label: string; 
     </>
   );
 }
+
+/** A sliding row of chips that opens with the chosen one in view. */
+export function ChipRow({ label, active, children }: { label: string; active?: string; children: React.ReactNode }) {
+  const row = useRef<HTMLElement>(null);
+  useEffect(() => {
+    const el = row.current;
+    const on = el?.querySelector<HTMLElement>("[aria-current]");
+    if (el && on) el.scrollLeft = on.offsetLeft - (el.clientWidth - on.offsetWidth) / 2;
+  }, [active]);
+  return (
+    <nav ref={row} aria-label={label} className="no-scrollbar relative -mx-4 flex items-center gap-2 overflow-x-auto px-4 py-0.5">
+      {children}
+    </nav>
+  );
+}

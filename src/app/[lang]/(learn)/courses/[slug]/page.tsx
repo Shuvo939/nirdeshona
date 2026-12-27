@@ -114,7 +114,7 @@ export default async function CoursePage({ params }: PageProps<"/[lang]/courses/
 
   const cta = (
     <div id="course-cta" className="flex flex-col gap-4 rounded-3xl border border-border bg-card p-5 shadow-soft">
-      <CourseCover title={course.title} coverKey={course.coverKey} seed={course.slug} className="hidden" />
+      <CourseCover coverKey={course.coverKey} seed={course.slug} category={course.category} className="hidden" />
       {enrollment ? (
         <div className="flex flex-col gap-4 max-lg:hidden">
           <div>
@@ -524,7 +524,7 @@ export default async function CoursePage({ params }: PageProps<"/[lang]/courses/
             ))}
           </dl>
           </div>
-          <CourseCover title={course.title} coverKey={course.coverKey} seed={course.slug} className="aspect-[16/10] rounded-3xl shadow-2xl ring-1 ring-background/10 max-[1535.98px]:hidden" />
+          <CourseCover coverKey={course.coverKey} seed={course.slug} category={course.category} className="aspect-[16/10] rounded-3xl shadow-2xl ring-1 ring-background/10 max-[1535.98px]:hidden" />
         </div>
       </section>
 

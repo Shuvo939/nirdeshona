@@ -3,13 +3,20 @@ import { ArrowRight, Bookmark, CalendarCheck, ChartNoAxesColumn, ClipboardCheck,
 import { notFound } from "next/navigation";
 
 import { IconArt } from "@/components/illustrations/art";
+import { AskClass, ForYouHead } from "@/components/account/for-you-head";
+import { CourseList } from "@/components/dashboard/parts";
 import { QodCard } from "@/components/study/qod-card";
 import Link from "@/components/ui/link";
 import { PageHero } from "@/components/ui/page-hero";
 import { getSessionUser } from "@/lib/auth/session";
+import { listOpenExams } from "@/lib/content/queries";
+import { myCourses } from "@/lib/courses";
 import { formatNumber, isLocale, pick } from "@/lib/i18n/config";
 import { getDict } from "@/lib/i18n/dict";
+import { myClassNamed } from "@/lib/prefs";
 import { questionOfTheDay, reviewStats, syncCards, type ReviewStats } from "@/lib/study";
+import { needsSubjects, takesSubject } from "@/lib/syllabus/choices";
+import { groupRank } from "@/lib/syllabus/groups";
 import { href } from "@/lib/utils";
 
 export async function generateMetadata({ params }: PageProps<"/[lang]/study">): Promise<Metadata> {
@@ -31,7 +38,18 @@ export default async function StudyHub({ params }: PageProps<"/[lang]/study">) {
     await syncCards(user.id).catch(() => {});
     stats = await reviewStats(user.id).catch(() => null);
   }
-  const qod = await questionOfTheDay().catch(() => null);
+  const [qod, mine, enrolled] = await Promise.all([
+    questionOfTheDay().catch(() => null),
+    user ? myClassNamed(user.id).catch(() => null) : null,
+    user ? myCourses(user.id).catch(() => []) : [],
+  ]);
+  const going = enrolled.filter((c) => !c.completedAt && c.total > 0).slice(0, 2);
+  const exams = mine
+    ? (await listOpenExams(lang, { levelId: mine.levelId }))
+        .filter((e) => takesSubject(e.subjectSlug, mine))
+        .sort((a, b) => Number(b.exam.mode === "live") - Number(a.exam.mode === "live") || groupRank(a.subjectSlug, mine.group) - groupRank(b.subjectSlug, mine.group))
+        .slice(0, 4)
+    : [];
 
   const H = s.hub;
   const X = t.navx;
@@ -71,6 +89,40 @@ export default async function StudyHub({ params }: PageProps<"/[lang]/study">) {
           </IconArt>
         }
       />
+      {going.length > 0 && (
+        <section className="mx-auto max-w-6xl px-4 pb-6">
+          <h2 className="mb-3 text-lg font-bold sm:text-xl">{t.forYou.continue}</h2>
+          <CourseList items={going} locale={lang} labels={t.courses} />
+        </section>
+      )}
+      {mine && exams.length > 0 && (
+        <section className="mx-auto max-w-6xl px-4 pb-6">
+          <ForYouHead locale={lang} mine={mine} back="/study" title={t.forYou.exams} className="mb-3" />
+          <ul className="nd-panel grid rounded-3xl bg-card p-2 shadow-soft sm:p-3 lg:grid-cols-2 lg:gap-x-3">
+            {exams.map(({ exam, questionCount, subjectBn, subjectEn }) => (
+              <li key={exam.id}>
+                <Link href={href(lang, `/exams/${exam.slug}`)} className="flex items-center gap-3 rounded-2xl p-3 hover:bg-muted">
+                  <span className="grid size-10 shrink-0 place-items-center rounded-2xl bg-muted">
+                    <ClipboardCheck className="size-4" />
+                  </span>
+                  <span className="min-w-0 flex-1">
+                    <span lang={exam.locale} className="block truncate text-sm font-semibold">{exam.title}</span>
+                    <span className="block truncate text-xs text-muted-foreground">
+                      {[exam.mode === "live" ? t.exams.live : null, lang === "bn" ? subjectBn : subjectEn, `${n(questionCount)} ${t.exams.questions}`, `${n(exam.durationMinutes)} ${t.exams.minutes}`].filter(Boolean).join(" · ")}
+                    </span>
+                  </span>
+                  <ArrowRight className="size-4 shrink-0 text-muted-foreground" />
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+      {user && (!mine || (mine.student && needsSubjects(mine))) && (
+        <div className="mx-auto max-w-6xl px-4 pb-6">
+          <AskClass locale={lang} back="/study" subjects={!!mine} />
+        </div>
+      )}
       <div className="mx-auto max-w-6xl px-4 pb-6">
         <section className="nd-panel rounded-3xl bg-card p-4 shadow-soft sm:p-6" aria-labelledby="study-start">
           <h2 id="study-start" className="px-1 text-base font-semibold">

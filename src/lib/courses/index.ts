@@ -54,6 +54,8 @@ export type CourseCard = {
   featured: boolean;
   locale?: string;
   category?: string;
+  levelSlug?: string | null;
+  subjectSlug?: string | null;
   /** Where the card opens when it is not `/courses/<slug>`. */
   path?: string;
   access?: "free" | "pro" | "mixed";
@@ -80,6 +82,8 @@ const cardSelect = {
   featured: courses.featured,
   locale: courses.locale,
   category: courses.category,
+  levelSlug: levels.slug,
+  subjectSlug: subjects.slug,
   access: courses.access,
   priceBdt: courses.priceBdt,
 };
@@ -511,6 +515,7 @@ export async function myCourses(userId: string) {
       slug: courses.slug,
       title: courses.title,
       coverKey: courses.coverKey,
+      category: courses.category,
       lastLessonId: enrollments.lastLessonId,
       completedAt: enrollments.completedAt,
       lastSeenAt: enrollments.lastSeenAt,

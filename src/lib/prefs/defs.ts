@@ -8,14 +8,16 @@
 
 /**
  * Bottom tab bar on phones: home is always first and messages always last; the middle three are theirs (then messages and the profile).
- * The default is the site's own shape: home · study · community · exams · messages.
+ * The default is the site's own shape: home · study · exams · community · messages.
  */
-export const TAB_KEYS = ["study", "feed", "exams", "review", "courses", "practice", "results", "saved", "notes", "leaderboard", "tools", "dashboard"] as const;
+export const TAB_KEYS = ["study", "exams", "feed", "review", "courses", "notes", "tools", "dashboard"] as const;
 export type TabKey = (typeof TAB_KEYS)[number];
 export const TAB_COUNT = 3;
-export const DEFAULT_TABS: TabKey[] = ["study", "feed", "exams"];
-/** The default before the study hub and the blog had tabs: kept by anyone who never chose, so it moves to the new default. */
-const OLD_DEFAULT_TABS = ["exams", "review", "feed"];
+export const DEFAULT_TABS: TabKey[] = ["study", "exams", "feed"];
+/** Earlier defaults: kept by anyone who never chose, so they move to the new one. */
+const OLD_DEFAULT_TABS = ["exams,review,feed", "study,feed,exams"];
+/** Saved with every choice, so a member who really wants an earlier default's order can have it. */
+const VERSION = 2;
 
 /** One-tap shortcuts (member home, dashboard header and footer). */
 export const SHORTCUT_KEYS = [
@@ -30,6 +32,8 @@ export const SHORTCUT_KEYS = [
   "saved",
   "notes",
   "leaderboard",
+  "planner",
+  "tools",
 ] as const;
 export type ShortcutKey = (typeof SHORTCUT_KEYS)[number];
 export const SHORTCUT_MAX = 6;
@@ -49,6 +53,8 @@ export const START_PAGES = ["home", "dashboard", "exams", "study", "feed", "cour
 export const SATHI_MODES = ["help", "everywhere", "off"] as const;
 
 export type Prefs = {
+  /** Missing: saved before December 2026 (see OLD_DEFAULT_TABS). */
+  v: number;
   tabs: TabKey[];
   shortcuts: ShortcutKey[];
   home: { order: HomeBlock[]; hidden: HomeBlock[] };
@@ -68,6 +74,7 @@ export function defaultHomeOrder(kind: "student" | "teacher" | "general"): HomeB
 }
 
 export const DEFAULT_PREFS: Prefs = {
+  v: VERSION,
   tabs: DEFAULT_TABS,
   shortcuts: DEFAULT_SHORTCUTS,
   home: { order: [], hidden: [] },
@@ -93,11 +100,12 @@ export function normalizePrefs(raw: unknown): Prefs {
   const r = (raw && typeof raw === "object" ? raw : {}) as Record<string, unknown>;
   const home = (r.home && typeof r.home === "object" ? r.home : {}) as Record<string, unknown>;
   const dash = (r.dash && typeof r.dash === "object" ? r.dash : {}) as Record<string, unknown>;
-  const stored = Array.isArray(r.tabs) && r.tabs.join() === OLD_DEFAULT_TABS.join() ? DEFAULT_TABS : r.tabs;
+  const stored = r.v !== VERSION && Array.isArray(r.tabs) && OLD_DEFAULT_TABS.includes(r.tabs.join()) ? DEFAULT_TABS : r.tabs;
   const tabs = only(stored, TAB_KEYS, TAB_COUNT);
   // Fewer than three chosen: fill from the defaults so the bar never has a hole.
   for (const d of [...DEFAULT_TABS, ...TAB_KEYS]) if (tabs.length < TAB_COUNT && !tabs.includes(d)) tabs.push(d);
   return {
+    v: VERSION,
     tabs,
     shortcuts: Array.isArray(r.shortcuts) ? only(r.shortcuts, SHORTCUT_KEYS, SHORTCUT_MAX) : DEFAULT_SHORTCUTS,
     home: { order: only(home.order, HOME_BLOCKS), hidden: only(home.hidden, HOME_BLOCKS) },

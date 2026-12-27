@@ -99,11 +99,11 @@ const Tiles = ({ n = 4, className = "grid-cols-2 lg:grid-cols-4" }: { n?: number
 
 /** Cards with a cover (courses, posts). */
 const CoverCards = ({ n = 6 }: { n?: number }) => (
-  <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+  <div className="grid gap-3 sm:grid-cols-2 sm:gap-5 lg:grid-cols-3">
     {times(n, (i) => (
-      <div key={i} className="overflow-hidden rounded-3xl bg-card shadow-soft">
-        <Skeleton className="aspect-[16/9] rounded-none" />
-        <div className="flex flex-col gap-3 p-4 sm:p-5">
+      <div key={i} className="flex gap-3.5 rounded-3xl bg-card p-3.5 shadow-soft sm:flex-col sm:gap-0 sm:overflow-hidden sm:p-0">
+        <Skeleton className="aspect-square w-[5.5rem] shrink-0 rounded-2xl sm:aspect-[16/8] sm:w-full sm:rounded-none" />
+        <div className="flex min-w-0 flex-1 flex-col gap-3 sm:p-5">
           <Skeleton className="h-5 w-4/5 rounded-lg" />
           <Lines n={2} />
         </div>
@@ -348,8 +348,23 @@ export function ExamsSkeleton() {
             </div>
           ))}
         </div>
-        <Skeleton className="h-6 w-40 rounded-lg" />
-        <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-4">
+        {/* A member opens in their own class: the filters, then the list. A guest chooses a class first. */}
+        <div className="member-only">
+          <div className="flex flex-col gap-2.5">
+            <div className="flex flex-wrap items-center gap-2 sm:flex-nowrap">
+              <Skeleton className="h-10 w-28 rounded-full" />
+              <Skeleton className="order-last h-9 w-full rounded-full sm:order-none sm:w-40" />
+              <Skeleton className="ml-auto h-10 w-24 rounded-full" />
+            </div>
+            <div className="flex gap-2 overflow-hidden">
+              {times(4, (i) => (
+                <Skeleton key={i} className="h-9 w-24 shrink-0 rounded-full" />
+              ))}
+            </div>
+          </div>
+        </div>
+        <Skeleton className="guest-only h-6 w-40 rounded-lg" />
+        <div className="guest-only grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-4">
           {times(8, (i) => (
             <div key={i} className="flex h-14 items-center justify-between gap-3 rounded-2xl bg-card px-4 shadow-soft">
               <Skeleton className="h-4 w-1/2 rounded-lg" />
@@ -357,7 +372,7 @@ export function ExamsSkeleton() {
             </div>
           ))}
         </div>
-        <Skeleton className="mt-4 h-6 w-40 rounded-lg" />
+        <Skeleton className="guest-only mt-4 h-6 w-40 rounded-lg" />
         <div className="grid gap-3 sm:grid-cols-2 sm:gap-5 lg:grid-cols-3">
           {times(3, (i) => (
             <div key={i} className={panel}>

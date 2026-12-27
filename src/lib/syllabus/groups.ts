@@ -25,6 +25,15 @@ const has = (slug: string, words: string[]) => {
   return words.some((w) => s === w || s.startsWith(`${w}-`) || s.endsWith(`-${w}`) || s.includes(`-${w}-`) || (w.includes("-") && s.includes(w)));
 };
 
+/** The same subject, however the row's slug is prefixed ("hsc-economics"). "history" is not "islamic-history". */
+export const sameSubject = (slug: string, name: string) => {
+  const s = slug.toLowerCase();
+  if (name === "history" && s.includes("islamic-history")) return false;
+  if (name === "science" && s.includes("home-science")) return false;
+  if (name === "math" && /higher-math|hmath/.test(s)) return false;
+  return has(s, [name]);
+};
+
 /** True when a subject slug is for this group (or for everyone). No group or no slug: true. */
 export function subjectForGroup(subjectSlug: string | null | undefined, group: string | null | undefined, levelSlug?: string | null): boolean {
   if (!subjectSlug || !group || !(GROUPS as readonly string[]).includes(group)) return true;

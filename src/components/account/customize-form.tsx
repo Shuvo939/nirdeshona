@@ -1,7 +1,7 @@
 "use client";
 
 import { ProfileIcon } from "@/components/icons/nd-icons";
-import { Check, House, Monitor, Moon, RotateCcw, Sun, UserRoundPen } from "@/components/icons";
+import { Check, House, MessageCircle, Monitor, Moon, RotateCcw, Sun, UserRoundPen } from "@/components/icons";
 import { useState, type ReactNode } from "react";
 
 import { resetPrefs } from "@/app/actions/prefs";
@@ -40,7 +40,7 @@ export function CustomizeForm({
   editHref: string;
   /** The member's class and group as words ("SSC · Science"), shown on the study-details link. */
   study?: string | null;
-  labels: { messages: string; home: string; language?: string };
+  labels: { messages: string; home: string; profile: string; language?: string };
 }) {
   const { save, ready } = usePrefs();
   const [p, setP] = useState<Prefs>(initial);
@@ -109,16 +109,18 @@ export function CustomizeForm({
                 aria-pressed={slot === i}
                 aria-label={t.tabSlot.replace("{n}", nf(i + 1))}
                 title={t.items[k]}
-                className={cn("grid place-items-center rounded-xl py-2.5 transition", slot === i ? "bg-foreground text-background" : "text-foreground/80")}
+                // Dashed: a slot that can be changed (home, messages and profile are plain: they stay).
+                className={cn("mx-0.5 grid place-items-center rounded-xl border py-2.5 transition", slot === i ? "border-foreground bg-foreground text-background" : "border-dashed border-foreground/35 text-foreground/80 hover:bg-muted")}
               >
                 <D.icon className="size-[22px]" />
               </button>
             );
           })}
-          <PreviewTab icon={<ProfileIcon className="size-5" />} label={labels.messages} fixed />
+          <PreviewTab icon={<MessageCircle className="size-5" />} label={labels.messages} fixed />
+          <PreviewTab icon={<ProfileIcon className="size-5" />} label={labels.profile} fixed />
         </div>
         <p className="mb-2 text-center text-xs font-semibold text-muted-foreground">{t.tabSlot.replace("{n}", nf(slot + 1))}</p>
-        <div className="grid grid-cols-4 gap-1.5 sm:grid-cols-7">
+        <div className="grid grid-cols-4 gap-1.5 sm:grid-cols-8">
           {TAB_KEYS.map((k) => {
             const D = TAB_DEST[k];
             const on = p.tabs.includes(k);
@@ -135,7 +137,7 @@ export function CustomizeForm({
 
       {/* Shortcuts */}
       <Card id="shortcuts" title={t.shortcutsTitle} text={t.shortcutsText.replace("{n}", nf(SHORTCUT_MAX))} aside={<span className="text-xs font-semibold tabular-nums text-muted-foreground">{t.shortcutsCount.replace("{n}", nf(p.shortcuts.length)).replace("{max}", nf(SHORTCUT_MAX))}</span>}>
-        <div className="grid grid-cols-4 gap-1.5 sm:grid-cols-7">
+        <div className="grid grid-cols-4 gap-1.5 sm:grid-cols-6">
           {SHORTCUT_KEYS.map((k) => {
             const D = SHORTCUT_DEST[k];
             const at = p.shortcuts.indexOf(k);

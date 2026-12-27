@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Trophy } from "@/components/icons";
 import { notFound } from "next/navigation";
 
+import { MyStanding } from "@/components/community/my-standing";
 import Link from "@/components/ui/link";
 import { PageHero } from "@/components/ui/page-hero";
 import { UserAvatar } from "@/components/ui/user-avatar";
@@ -63,6 +64,9 @@ export default async function LeaderboardPage({ params }: PageProps<"/[lang]/lea
   return (
     <>
       <PageHero title={T.leaderboard} text={T.leaderboardText} crumbs={[{ label: t.nav.home, href: href(lang, "/") }, { label: T.leaderboard }]} />
+      <div className="mx-auto max-w-5xl px-4 pb-5 empty:hidden">
+        <MyStanding locale={lang} labels={{ title: t.forYou.myPlace, none: t.forYou.noPoints, cta: t.forYou.toCommunity, rank: t.exams.rank, week: T.week, points: T.points }} />
+      </div>
       <div className="mx-auto grid max-w-5xl items-start gap-5 px-4 pb-6 lg:grid-cols-[1fr_1.3fr]">
         {board(T.week, week, false)}
         {board(T.allTime, all, true)}
