@@ -240,8 +240,8 @@ export async function listMyAttempts(userId: string) {
       passMarks: exams.passMarks,
       mode: exams.mode,
       examStatus: exams.status,
-      // An answer waits for a teacher's mark: the result is incomplete, not being graded.
-      incomplete: sql<boolean>`${examAttempts.status} = 'grading' and exists (select 1 from attempt_answers aa where aa.attempt_id = ${examAttempts.id} and aa.status = 'needs_review' and aa.score is null)`,
+      // An answer waits for a teacher's mark or for credits: the result is incomplete, not being graded.
+      incomplete: sql<boolean>`${examAttempts.status} = 'grading' and exists (select 1 from attempt_answers aa where aa.attempt_id = ${examAttempts.id} and aa.status in ('needs_review', 'waiting') and aa.score is null)`,
     })
     .from(examAttempts)
     .innerJoin(exams, eq(exams.id, examAttempts.examId))

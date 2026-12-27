@@ -10,12 +10,15 @@ import { inlineText, usesBlanks } from "@/lib/exam/blanks";
 import { ResultPdf } from "@/components/pdf/result-pdf";
 import { humanDuration, shortDuration } from "@/lib/exam/format";
 import type { LeaderRow } from "@/lib/exam/stats";
+import type { MarkCost } from "@/lib/exam/payer";
 import type { getAttemptView } from "@/lib/exam/view";
 import { boardLabel } from "@/lib/exam/boards";
 import { formatNumber, type Locale } from "@/lib/i18n/config";
+import { creditText } from "@/lib/i18n/credits";
 import { getDict } from "@/lib/i18n/dict";
 import { cn, href } from "@/lib/utils";
 
+import { MarkNow } from "./mark-now";
 import { RemoveResultButton } from "./remove-result";
 import { ResultActions } from "./result-actions";
 import { ResultReview, type Outcome, type ReviewItem } from "./result-review";
@@ -38,10 +41,12 @@ export type ResultExtras = {
   /** For the PDF: who took it (null = guest) and the page address. */
   candidate: { name: string; username: string | null } | null;
   url: string;
+  /** Written answers wait for credits: what marking them takes. */
+  mark?: MarkCost | null;
 };
 
 function outcomeOf(q: View["questions"][number]): Outcome {
-  if (q.status === "pending" || q.status === "needs_review") return "pending";
+  if (q.status === "pending" || q.status === "needs_review" || q.status === "waiting") return "pending";
   if (q.status === "unanswered") return "skipped";
   const s = q.score ?? 0;
   if (s >= q.marks && q.marks > 0) return "correct";
@@ -91,7 +96,9 @@ export function ExamResult({ locale, view, stems, parents, extras }: { locale: L
   const grading = attempt.status === "grading" || attempt.status === "submitted";
   // The AI has done what it can and a teacher must mark the rest: the total is only what is marked so far.
   const waiting = grading ? view.questions.filter((q) => q.status === "needs_review" && q.score == null).length : 0;
-  const incomplete = waiting > 0 && !view.questions.some((q) => q.status === "pending");
+  // Practice answers nobody has paid the marking of yet.
+  const unpaid = view.questions.filter((q) => q.status === "waiting").length;
+  const incomplete = waiting + unpaid > 0 && !view.questions.some((q) => q.status === "pending");
   const pct = attempt.maxScore > 0 ? Math.round((Math.max(0, attempt.totalScore) / attempt.maxScore) * 100) : 0;
   const qs = view.questions;
   const outcomes = qs.map(outcomeOf);
@@ -162,7 +169,7 @@ export function ExamResult({ locale, view, stems, parents, extras }: { locale: L
       id: q.id,
       no: no(i),
       outcome: outcomes[i],
-      score: q.status === "pending" || q.status === "needs_review" ? (q.score ?? null) : (q.score ?? 0),
+      score: q.status === "pending" || q.status === "needs_review" || q.status === "waiting" ? (q.score ?? null) : (q.score ?? 0),
       marks: q.marks,
       timeMs: q.timeSpentMs,
       flagged: q.flagged,
@@ -184,6 +191,7 @@ export function ExamResult({ locale, view, stems, parents, extras }: { locale: L
       pastPaper: q.pastPaper ? [q.pastPaper.exam, boardLabel(q.pastPaper.authority, locale), q.pastPaper.year ? formatNumber(q.pastPaper.year, locale) : null].filter(Boolean).join(" · ") || null : null,
       othersPct: extras.rates[q.id] ?? null,
       needsReview: q.status === "needs_review",
+      unpaid: q.status === "waiting",
       gap: blanks || inlineText(q) ? { q: { type: q.type, stem: q.stem, display: q.display }, response: q.response, right: blanks ? (q.gapKey ?? []) : [[]], notes: q.gapNotes ?? null } : null,
       order: order ? { options: q.options.map((o) => ({ id: o.id, text: o.text, matchKey: o.matchKey ?? null })), picked: q.response && "pairs" in q.response ? q.response.pairs : null } : null,
       matching:
@@ -613,12 +621,14 @@ export function ExamResult({ locale, view, stems, parents, extras }: { locale: L
             </div>
           </div>
         )}
-        {grading && (
+        {grading && !(unpaid && mine && extras.mark) && (
           <p className="mt-6 flex items-center gap-2 rounded-2xl bg-white/10 p-3 text-sm">
-            <Hourglass className="size-4 shrink-0" /> {incomplete ? t.incompleteNote.replace("{n}", formatNumber(waiting, locale)) : t.grading}
+            <Hourglass className="size-4 shrink-0" /> {unpaid ? creditText(locale).waitTitle.replace("{n}", formatNumber(unpaid, locale)) : incomplete ? t.incompleteNote.replace("{n}", formatNumber(waiting, locale)) : t.grading}
           </p>
         )}
       </section>
+
+      {unpaid > 0 && mine && extras.mark && <MarkNow attemptId={attempt.id} answers={unpaid} lang={locale} {...extras.mark} />}
 
       {/* -------- counts */}
       <section className="grid grid-cols-4 gap-2 sm:gap-3">

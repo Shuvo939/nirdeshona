@@ -11,7 +11,7 @@ export const DOC_PAGES: DocMeta[] = [
   "description": "প্র্যাকটিস, লাইভ, র‍্যান্ডম আর বিসিএস নিয়মের পরীক্ষা — শুরু থেকে জমা দেওয়া পর্যন্ত।",
   "order": 1,
   "updated": "2026-12-19",
-  "minutes": 2,
+  "minutes": 3,
   "headings": [
    {
     "depth": 2,

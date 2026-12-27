@@ -7,6 +7,7 @@ import { CompetitionEntry } from "@/components/exam/competition-entry";
 import { EmbedCode } from "@/components/exam/embed-code";
 import { LivePulse } from "@/components/exam/live-pulse";
 import { SlotPicker } from "@/components/exam/slot-picker";
+import { MarkCostNote } from "@/components/exam/mark-cost";
 import { StartExamButton } from "@/components/exam/start-button";
 import { Eyebrow, PageHero } from "@/components/ui/page-hero";
 import { UserAvatar } from "@/components/ui/user-avatar";
@@ -179,6 +180,7 @@ export default async function ExamPage({ params, searchParams }: PageProps<"/[la
                 />
               </div>
             )}
+            {open && !resume && <MarkCostNote examId={exam.id} userId={user?.id ?? null} locale={locale} className="text-muted-foreground" />}
             <div className="flex flex-wrap items-center gap-3">
               {!user && open && guestAllowed(exam) ? (
                 // Open to guests: start right away, or log in first so the result is kept.
@@ -286,7 +288,7 @@ export default async function ExamPage({ params, searchParams }: PageProps<"/[la
                           {a.submittedAt && <span className="text-xs text-muted-foreground">{humanDuration(a.submittedAt.getTime() - a.startedAt.getTime(), locale)}</span>}
                         </span>
                         <span className="font-semibold tabular-nums">
-                          {a.status === "in_progress" ? t.exams.continue : done ? `${formatNumber(a.total, locale)}/${formatNumber(a.max, locale)} · ${formatNumber(pct, locale)}%` : t.dashboard.grading}
+                          {a.status === "in_progress" ? t.exams.continue : done ? `${formatNumber(a.total, locale)}/${formatNumber(a.max, locale)} · ${formatNumber(pct, locale)}%` : a.incomplete && !resultsLater ? t.exams.incomplete : t.dashboard.grading}
                         </span>
                         <ChevronRight className="size-4 text-muted-foreground" />
                       </Link>

@@ -6,6 +6,7 @@ import { useState, useTransition, type ReactNode } from "react";
 import { toggleQuestionBookmark } from "@/app/actions/practice";
 import { humanDuration } from "@/lib/exam/format";
 import { formatNumber, type Locale } from "@/lib/i18n/config";
+import { creditText } from "@/lib/i18n/credits";
 import type { Dict } from "@/lib/i18n/dict";
 import { cn } from "@/lib/utils";
 import { openLogin } from "@/components/auth/login-dialog";
@@ -45,6 +46,8 @@ export type ReviewItem = {
   /** % of all students who got this question right (null = too few answers yet). */
   othersPct: number | null;
   needsReview: boolean;
+  /** Waits for credits before the AI marks it. */
+  unpaid?: boolean;
   matching: { left: string; picked: string | null; right: string | null }[] | null;
   /** Gap questions: drawn with the student's answers marked in place. */
   gap: { q: GapQuestion; response: AnswerResponse | null; right: string[][]; notes?: string[] | null } | null;
@@ -182,7 +185,7 @@ export function ResultReview({ items, locale, t, loginHref }: { items: ReviewIte
 
               {q.textAnswer !== null && (
                 <div className={cn("mt-4 grid gap-2", !q.model && "sm:grid-cols-2")}>
-                  <div className={cn("rounded-2xl p-4 text-sm", q.outcome === "correct" ? "bg-success-soft" : q.outcome === "skipped" ? "bg-muted" : "bg-danger-soft")}>
+                  <div className={cn("rounded-2xl p-4 text-sm", q.outcome === "correct" ? "bg-success-soft" : q.outcome === "skipped" || q.outcome === "pending" ? "bg-muted" : "bg-danger-soft")}>
                     <p className="mb-1 text-xs font-semibold text-muted-foreground">{t.yourAnswerWas}</p>
                     <p className="whitespace-pre-wrap">{q.textAnswer || t.unanswered}</p>
                   </div>
@@ -203,6 +206,7 @@ export function ResultReview({ items, locale, t, loginHref }: { items: ReviewIte
                   <div className="mt-2">{q.model}</div>
                 </details>
               )}
+              {q.unpaid && <p className="mt-3 text-sm text-warning">{creditText(locale).waitAnswer}</p>}
               {q.needsReview && <p className="mt-3 text-sm text-warning">{t.pendingReview}</p>}
               {q.feedback && (
                 <p className="mt-3 rounded-2xl border border-border p-4 text-sm">

@@ -361,6 +361,10 @@ up to the marks; every other answer is marked by `grade-v1` as before. `lib/exam
   parked and come back only if Free returns in the same month. A trial gives `trial_credits` once.
 - Prices: `credit_prices` over the defaults in code; plan amounts: `plans.credits`, `plans.trial_credits`.
 - What a credit costs us (`CREDIT_TAKA`, margins) is for super admins only: never in a member's page, API answer or HTML.
+- Written practice answers (`lib/exam/payer.ts`): paid once at submission for the whole attempt (key `attempt:<id>`, at least 1 credit marks them all; the
+  payer is on the attempt). Live, competition, institution and owned-course exams are free. With no credits the answers get the status `waiting`:
+  no score, not in the teachers' queue, and the attempt stays `grading`, so nothing counts its total as final; `markWaiting()` marks them later.
+  An answer the AI couldn't mark gives its share back.
 - Per-tool counters (`usage_counters`) remain only for things that aren't AI, like custom quizzes a day.
 
 ## Counters on Durable Objects (`src/lib/counters`)

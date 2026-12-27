@@ -39,6 +39,7 @@ Single and multiple-answer MCQ, true/false, fill in the blank, short answer, num
 - MCQ, true/false, fill-in and numeric answers are **marked by rules**, instantly.
 - In a question with several blanks each blank counts on its own: until all are filled the question list shows "Partly answered", and in the result each right blank earns its own marks and is counted separately as right or wrong.
 - Written answers are marked on meaning — sometimes by AI, sometimes by a teacher — so written parts can take a little longer.
+- In practice exams, AI marking of written answers uses your [AI credits](/account?tab=usage); the exam page shows the most it can take before you start. If you have at least 1 credit when you submit, every written answer is marked. With none, they wait (never a zero): you get the rest of the result at once, can compare with the model answers, and press **Mark them now** once you have credits. Live exams, competitions, your institution's exams and courses you own are always marked free.
 
 ## Build your own quiz
 

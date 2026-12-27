@@ -10,6 +10,8 @@ import { ExamRunner } from "@/components/exam/exam-runner";
 import { requireUser, roleAtLeast } from "@/lib/auth/session";
 import { completeLesson, getCourse, getCurriculum, getEnrollment } from "@/lib/courses";
 import { isExamOpen } from "@/lib/exam/service";
+import { waitingCost } from "@/lib/exam/payer";
+import { creditText } from "@/lib/i18n/credits";
 import { getAttemptView } from "@/lib/exam/view";
 import { formatDate, formatNumber, isLocale } from "@/lib/i18n/config";
 import { site } from "@/config/site";
@@ -106,6 +108,8 @@ export default async function CourseQuizPage({ params }: PageProps<"/[lang]/cour
   const graded = view.attempt.status === "graded";
   const enrolled = !!(await getEnrollment(user.id, course.id));
   const done = graded && enrolled && pct >= course.passPercent ? await completeLesson(user.id, lesson.id, { staff: roleAtLeast(user.role, "teacher") }) : null;
+  const unpaid = view.questions.filter((q) => q.status === "waiting").length;
+  const mark = await waitingCost(view.attempt, unpaid).catch(() => null);
   const next = lessons[idx + 1];
   const canRetake = isExamOpen(view.exam) && (!view.exam.maxAttempts || view.attempt.attemptNo < view.exam.maxAttempts);
 
@@ -114,7 +118,7 @@ export default async function CourseQuizPage({ params }: PageProps<"/[lang]/cour
       {strip}
       <div className="mx-auto max-w-5xl px-4 pt-6">
         {!graded ? (
-          <p className="rounded-3xl border border-border bg-card p-5 text-center shadow-soft">{t.courses.quizGrading}</p>
+          <p className="rounded-3xl border border-border bg-card p-5 text-center shadow-soft">{unpaid ? creditText(lang).waitLesson : t.courses.quizGrading}</p>
         ) : done?.ok ? (
           <div className="hero-pattern flex flex-col items-start gap-4 rounded-3xl p-6 text-white sm:flex-row sm:items-center">
             {done.courseDone ? <Award className="size-10 shrink-0 text-accent" /> : <CheckCircle2 className="size-10 shrink-0 text-accent" />}
@@ -140,7 +144,7 @@ export default async function CourseQuizPage({ params }: PageProps<"/[lang]/cour
         view={view}
         stems={stems}
         parents={parents}
-        extras={{ rank: null, leaders: [], avgPct: null, bestPct: null, rates: {}, retakeHref: canRetake ? lessonHref : null, loginHref: `/${lang}/login`, userId: user.id, candidate: { name: user.name, username: user.username }, url: `${site.url}/${lang}/courses/${slug}` }}
+        extras={{ mark, rank: null, leaders: [], avgPct: null, bestPct: null, rates: {}, retakeHref: canRetake ? lessonHref : null, loginHref: `/${lang}/login`, userId: user.id, candidate: { name: user.name, username: user.username }, url: `${site.url}/${lang}/courses/${slug}` }}
       />
     </>
   );

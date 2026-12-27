@@ -46,6 +46,15 @@ const bn = {
   tableTitle: "AI ক্রেডিটে কী করা যায়",
   each: "প্রতিটি",
   monthly: "মাসে মোট ক্রেডিট",
+  examCost: "লিখিত উত্তর মূল্যায়নে সর্বোচ্চ {n} ক্রেডিট লাগবে",
+  examShort: "কম থাকলেও সব উত্তর মূল্যায়ন হবে। একটিও না থাকলে লিখিত উত্তরগুলো অপেক্ষায় থাকবে, বাকি ফল সঙ্গে সঙ্গে পাবেন।",
+  waitTitle: "{n}টি লিখিত উত্তর মূল্যায়নের অপেক্ষায়",
+  waitText: "এগুলো শূন্য ধরা হয়নি। ততক্ষণে নিচে আদর্শ উত্তরের সঙ্গে নিজেরটা মিলিয়ে নিন।",
+  waitNoCredits: "মূল্যায়নের জন্য অন্তত ১ ক্রেডিট লাগবে।",
+  waitAnswer: "মূল্যায়নের অপেক্ষায়",
+  waitLesson: "লিখিত উত্তরের মূল্যায়ন হলে পাঠটি সম্পন্ন হবে।",
+  markNow: "এখন মূল্যায়ন করুন",
+  markFailed: "এখন করা গেল না। আবার চেষ্টা করুন।",
   trialNote: "১৪ দিনের ট্রায়ালে মোট {n} ক্রেডিট। প্রতিটি সংখ্যা শুধু ওই একটি কাজে সব ক্রেডিট খরচ করলে।",
 };
 
@@ -94,6 +103,15 @@ const en: typeof bn = {
   tableTitle: "What AI credits can do",
   each: "Each",
   monthly: "Credits a month",
+  examCost: "Marking the written answers uses at most {n} credits",
+  examShort: "With fewer left, every answer is still marked. With none, the written answers wait and you get the rest of the result at once.",
+  waitTitle: "{n} written answer(s) waiting to be marked",
+  waitText: "They don't count as zero. Meanwhile, compare yours with the model answers below.",
+  waitNoCredits: "Marking needs at least 1 credit.",
+  waitAnswer: "Waiting to be marked",
+  waitLesson: "The lesson completes once your written answers are marked.",
+  markNow: "Mark them now",
+  markFailed: "That didn't work. Please try again.",
   trialNote: "The 14-day trial has {n} credits in all. Each number is for spending every credit on that one thing.",
 };
 
