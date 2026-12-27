@@ -93,6 +93,10 @@ async function send(url: string, headers: Record<string, string>, req: AiRequest
   return text;
 }
 
+type GeminiUsage = { promptTokenCount?: number; candidatesTokenCount?: number; thoughtsTokenCount?: number };
+/** What is billed as output: the answer and the model's thinking. */
+const outputOf = (u?: GeminiUsage) => (u?.candidatesTokenCount === undefined && u?.thoughtsTokenCount === undefined ? undefined : (u.candidatesTokenCount ?? 0) + (u.thoughtsTokenCount ?? 0));
+
 const geminiUrl = (model: string) => `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`;
 
 const gemini: Provider = {
@@ -108,10 +112,10 @@ const gemini: Provider = {
     }));
     const data = JSON.parse(body) as {
       candidates?: { content?: { parts?: { text?: string }[] } }[];
-      usageMetadata?: { promptTokenCount?: number; candidatesTokenCount?: number };
+      usageMetadata?: GeminiUsage;
     };
     const text = data.candidates?.[0]?.content?.parts?.map((p) => p.text ?? "").join("") ?? "";
-    return { model, text, inputTokens: data.usageMetadata?.promptTokenCount, outputTokens: data.usageMetadata?.candidatesTokenCount };
+    return { model, text, inputTokens: data.usageMetadata?.promptTokenCount, outputTokens: outputOf(data.usageMetadata) };
   },
 };
 
@@ -251,11 +255,11 @@ export async function completeJsonWithFile(req: AiRequest, file: { data: ArrayBu
       contents: [{ role: "user", parts: [{ inlineData: { mimeType: file.mime, data: toBase64(file.data) } }, { text: r.user }] }],
       generationConfig: geminiConfig(r, 8192),
     }));
-    const data = JSON.parse(body) as { candidates?: { content?: { parts?: { text?: string }[] } }[]; usageMetadata?: { promptTokenCount?: number; candidatesTokenCount?: number } };
+    const data = JSON.parse(body) as { candidates?: { content?: { parts?: { text?: string }[] } }[]; usageMetadata?: GeminiUsage };
     const text = data.candidates?.[0]?.content?.parts?.map((p) => p.text ?? "").join("") ?? "";
     const latencyMs = Date.now() - started;
     const inputTokens = data.usageMetadata?.promptTokenCount;
-    const outputTokens = data.usageMetadata?.candidatesTokenCount;
+    const outputTokens = outputOf(data.usageMetadata);
     attempts.push({ provider: "gemini", model, ok: true, status: null, error: null, latencyMs, inputTokens, outputTokens, restUntil: null });
     return { provider: "gemini", model, text, inputTokens, outputTokens, latencyMs, attempts };
   } catch (err) {

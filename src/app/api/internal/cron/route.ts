@@ -1,4 +1,6 @@
+import { resumeRuns } from "@/lib/ai/eval";
 import { runMaintenance } from "@/lib/exam/service";
+import { draftWaiting } from "@/lib/grading/checks-admin";
 import { isInternal, json } from "@/lib/http";
 import { publishDue } from "@/lib/content/schedule";
 import { refreshPointsSnapshot } from "@/lib/points";
@@ -23,6 +25,8 @@ export async function POST(req: Request) {
   const trash = await purgeExpiredTrash().catch((e: unknown) => String(e).slice(0, 200));
   // Content filter log: 180 days (lib/moderation).
   const moderation = await purgeOldEvents().catch((e: unknown) => String(e).slice(0, 200));
+  // Model tests whose queue message was lost, and drafts of marking checks (lib/ai/eval, lib/grading/checks-admin).
+  const ai = await Promise.all([resumeRuns(), draftWaiting()]).then(() => "ok", (e: unknown) => String(e).slice(0, 200));
   // Old deploys' page cache in R2 (lib/storage/next-cache; no database).
-  return json({ ...(await runMaintenance()), publish, points, digests, reminders, circulars, trash, moderation });
+  return json({ ...(await runMaintenance()), publish, points, digests, reminders, circulars, trash, moderation, ai });
 }
