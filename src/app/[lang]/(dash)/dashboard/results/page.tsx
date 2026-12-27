@@ -78,6 +78,11 @@ export default async function MyResultsPage({ params }: PageProps<"/[lang]/dashb
           text={resultsText(lang)}
           labels={{
             ...t.dash.results,
+            // The same words as on the result itself.
+            excellent: t.exams.gradeLabels[0],
+            good: t.exams.gradeLabels[1],
+            fair: t.exams.gradeLabels[2],
+            practice: t.exams.gradeLabels[3],
             all: t.dashboard.pages.all,
             gradedTab: lang === "bn" ? "ফল প্রকাশিত" : "Results out",
             openTab: lang === "bn" ? "চলমান / মূল্যায়ন" : "In progress / grading",

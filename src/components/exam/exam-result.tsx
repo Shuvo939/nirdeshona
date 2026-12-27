@@ -189,6 +189,8 @@ export function ExamResult({ locale, view, stems, parents, extras }: { locale: L
     ]
       .filter(Boolean)
       .join("\n\n")
+      // A picture as its description: Disha gets words, and the box shows no address.
+      .replace(/!\[([^\]]*)\]\([^)]*\)/g, (_, alt: string) => `(${X.ask.figure}: ${alt || "—"})`)
       .slice(0, QUESTION_MAX);
   };
   function practiseHref(q: (typeof qs)[number]) {

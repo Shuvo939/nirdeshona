@@ -362,6 +362,10 @@ browser from the bank rows of `customQuizOptions()` and holds the one-tap preset
 "like an exam" makes a private exam (`createCustomQuiz`), with written questions only when asked for, their most credits shown first. `saved.ts`: bookmarks
 (`trashed_at` = in the Trash: every read must leave those out), `question_folders`, `practice_sets` (the one without a name is the last practice), revision.
 
+**Results.** `lib/exam/results-view.ts` (pure) filters and averages: only `counted()` results (marked, published, complete) reach a chart or an average.
+`resultParts()` gives right / wrong / left out / waiting and marks by subject, `resultBefore()` the same exam taken before; ask them only for published results.
+"Ask Disha" puts the question in the chat box as a draft; nothing is sent until the student presses send. Sharing sends the score and the exam's address, never the result page.
+
 **PDF assistant** (`components/study/pdf`): the file, its page texts and its conversation live in IndexedDB (`lib/browser/pdf-shelf.ts`), per account, erased at
 sign-out. `viewer.tsx` draws pages with pdf.js as they come into view; `lib/pdfchat/find.ts` finds words and the lines behind an answer, allowing for
 the conjuncts PDF text loses. Questions: `/api/study/pdf`; one-tap jobs and selected passages: `/api/study/pdf/job` (`lib/pdfchat/jobs.ts`,

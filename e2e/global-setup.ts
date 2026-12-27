@@ -142,6 +142,8 @@ export default async function globalSetup() {
     // One exam taken twice (2 of 5, then 3 with one left out) and one that still waits for a mark: the results page.
     await sql`delete from exams where slug in ('e2e-again', 'e2e-waiting')`;
     const five = asked.slice(0, 5).map((q) => q.id);
+    const optionRows = await sql<{ q: string; o: string[] }[]>`select question_id as q, array_agg(id order by sort) as o from question_options where question_id = any(${five}) group by 1`;
+    const fiveOptions = Object.fromEntries(optionRows.map((r) => [r.q, r.o]));
     for (const [slug, title, tries] of [
       ["e2e-again", "ই-টু-ই দুবার দেওয়া", [["graded", "9 days", ["r", "r", "w", "w", "w"]], ["graded", "2 days", ["r", "r", "r", "w", "s"]]]],
       ["e2e-waiting", "ই-টু-ই অসম্পূর্ণ", [["grading", "3 days", ["r", "r", "w", "w", "p"]]]],
@@ -154,7 +156,7 @@ export default async function globalSetup() {
         const [a] = await sql<{ id: string }[]>`
           insert into exam_attempts (exam_id, user_id, attempt_no, status, started_at, expires_at, submitted_at, graded_at, layout, total_score, max_score)
           values (${exam.id}, ${ACCOUNTS.student.id}, ${no + 1}, ${status}, now() - ${ago}::interval, now() - ${ago}::interval, now() - ${ago}::interval + interval '4 minutes', now(),
-            ${sql.json({ questions: five, options: {} })}, ${marks.filter((m) => m === "r").length}, 5) returning id`;
+            ${sql.json({ questions: five, options: fiveOptions })}, ${marks.filter((m) => m === "r").length}, 5) returning id`;
         for (const [i, m] of marks.entries())
           await sql`insert into attempt_answers (attempt_id, question_id, status, score, max_score, time_spent_ms, response)
             values (${a.id}, ${five[i]}, ${{ r: "graded", w: "graded", s: "unanswered", p: "needs_review" }[m]}, ${m === "p" ? null : m === "r" ? 1 : 0}, 1, ${(i + 2) * 7000},
