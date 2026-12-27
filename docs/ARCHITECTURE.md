@@ -269,6 +269,11 @@ Goal: readers should not wake the Neon database unless they need fresh, personal
   Bangladesh put many phones behind one IP and a school lab is one IP. Better Auth's own limiter reads the IP from
   `cf-connecting-ip` (without it every visitor shared one bucket). Counted per Cloudflare location and approximate; the
   database rate limits stay as the exact second line.
+- **Sign-up code** (`lib/auth/email-code.ts`, `POST /api/email-code`): a sign-up ends with a 6-digit e-mailed code, not a link.
+  It is Better Auth's e-mail sign-in code, so it confirms the address and signs in at once. An address that already has an
+  account (often one made with Google) gets a code too (`onExistingUserSignUp`; Better Auth alone answers "sent" and sends
+  nothing). The server keeps the clock: one code a minute and six an hour per address, sign-in codes included. The password
+  is saved from the form that proves the code, and an existing password is never replaced.
 - **E-mail budget** (`lib/email/budget.ts`): on Resend's free plan (100/day, 3,000/month) the last 20 a day and 300 a
   month are kept for sign-in mail (verification, codes, reset); other mail is logged as `skipped`. `RESEND_PLAN=pro`
   after upgrading removes the daily cap.

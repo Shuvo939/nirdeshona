@@ -49,12 +49,12 @@ export const HELP_SEED: HelpSeed[] = [
     keywords: ["নিবন্ধন", "সাইন আপ", "কোড আসে না", "ওটিপি", "গুগল"],
     body: `**অ্যাকাউন্ট খুলতে** "অ্যাকাউন্ট খুলুন" পেজে নাম, ইমেইল আর পাসওয়ার্ড দিন, অথবা "গুগল দিয়ে চালিয়ে যান" চাপুন।
 
-**ইমেইল কোড:** নিরাপত্তার জন্য কখনো কখনো ইমেইলে একটি কোড পাঠানো হয়। কোডটি লিখলেই লগইন সম্পূর্ণ হবে।
+**ইমেইল কোড:** ইমেইল দিয়ে নিবন্ধন করলে ৬ সংখ্যার একটি কোড যাবে। কোডটি ওই পেজেই লিখলে অ্যাকাউন্ট চালু হবে। কোড ১০ মিনিট কাজ করে।
 
 **কোড না এলে:**
 - স্প্যাম বা প্রমোশন ফোল্ডার দেখুন।
 - ইমেইল ঠিকানা ঠিক লিখেছেন কিনা দেখুন।
-- এক মিনিট অপেক্ষা করে "আবার পাঠান" চাপুন।
+- এক মিনিট অপেক্ষা করে "আবার কোড পাঠান" চাপুন।
 - তবুও না এলে [যোগাযোগ](/contact?topic=support) করুন।`,
   },
   {
@@ -67,12 +67,12 @@ export const HELP_SEED: HelpSeed[] = [
     keywords: ["sign up", "register", "code not received", "otp", "google"],
     body: `**To create an account**, enter your name, e-mail and a password on "Create account", or press "Continue with Google".
 
-**E-mail code:** for safety we sometimes e-mail you a code. Enter it to finish signing in.
+**E-mail code:** when you sign up with an e-mail address we send a 6-digit code. Type it on the same page to open your account. It works for 10 minutes.
 
 **No code?**
 - Check the spam or promotions folder.
 - Make sure the address is spelled right.
-- Wait a minute and press "Send again".
+- Wait a minute and press "Send a new code".
 - Still nothing? [Contact us](/contact?topic=support).`,
   },
   {
