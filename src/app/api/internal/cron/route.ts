@@ -2,6 +2,8 @@ import { runMaintenance } from "@/lib/exam/service";
 import { isInternal, json } from "@/lib/http";
 import { creditUpkeep } from "@/lib/credits";
 import { purgeClearedMemory } from "@/lib/feed/learn";
+import { liveConfig } from "@/lib/help/config";
+import { sendDishaWeek } from "@/lib/help/insights";
 import { purgeReplies } from "@/lib/help/replies";
 import { finishPurchases } from "@/lib/purchases";
 import { publishDue } from "@/lib/content/schedule";
@@ -25,8 +27,9 @@ export async function POST(req: Request) {
   const circulars = await runCircularReminders().catch((e: unknown) => String(e).slice(0, 200));
   // Recycle bin: erase what has been in the trash for 30 days (lib/trash).
   const trash = await purgeExpiredTrash().catch((e: unknown) => String(e).slice(0, 200));
-  // What was asked of Disha and settled reports: 180 days (lib/help/replies).
-  const disha = await purgeReplies(180).catch((e: unknown) => String(e).slice(0, 200));
+  // What was asked of Disha and settled reports: 180 days unless Admin → Disha settings says otherwise (lib/help/replies). Then the owner's weekly summary (Friday 09:00 Dhaka run).
+  const disha = await purgeReplies((await liveConfig()).settings.keepDays).catch((e: unknown) => String(e).slice(0, 200));
+  const dishaWeek = await sendDishaWeek().catch((e: unknown) => String(e).slice(0, 200));
   // What members cleared from their feed's memory: 30 days (lib/feed/learn).
   const feed = await purgeClearedMemory().catch((e: unknown) => String(e).slice(0, 200));
   // Content filter log: 180 days (lib/moderation).
@@ -35,5 +38,5 @@ export async function POST(req: Request) {
   await finishPurchases().catch((e: unknown) => console.error("[purchases] finish", e));
   const credits = await creditUpkeep().catch((e: unknown) => String(e).slice(0, 200));
   // Old deploys' page cache in R2 (lib/storage/next-cache; no database).
-  return json({ ...(await runMaintenance()), publish, points, digests, reminders, circulars, trash, moderation, credits, disha, feed });
+  return json({ ...(await runMaintenance()), publish, points, digests, reminders, circulars, trash, moderation, credits, disha, dishaWeek, feed });
 }

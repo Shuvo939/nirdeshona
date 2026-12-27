@@ -570,6 +570,11 @@ export const DOC_PAGES: DocMeta[] = [
    },
    {
     "depth": 3,
+    "id": "দিশা-আরও-গোছানো",
+    "text": "দিশা আরও গোছানো"
+   },
+   {
+    "depth": 3,
     "id": "কোর্স-একবারে-প্যাকেজ-নিজের-শ্রেণির",
     "text": "কোর্স একবারে, প্যাকেজ নিজের শ্রেণির"
    },
@@ -1326,7 +1331,7 @@ export const DOC_PAGES: DocMeta[] = [
   "description": "Help articles, what readers search for, and how the Disha support agent finds its answers.",
   "order": 4,
   "updated": "2026-12-10",
-  "minutes": 3,
+  "minutes": 4,
   "headings": [
    {
     "depth": 2,
@@ -1958,6 +1963,11 @@ export const DOC_PAGES: DocMeta[] = [
     "depth": 2,
     "id": "december-2026",
     "text": "December 2026"
+   },
+   {
+    "depth": 3,
+    "id": "a-steadier-disha",
+    "text": "A steadier Disha"
    },
    {
     "depth": 3,

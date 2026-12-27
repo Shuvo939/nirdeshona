@@ -14,6 +14,7 @@ import { publishedHelp } from "./index";
 import { getLearned, learnedFor, saveLearned, setLearnedStatus } from "./learned";
 import { cleanReport, isSevere, pageOf, REASONS, type ReportStatus } from "./report-rules";
 import { normalize, search } from "./search";
+import { saveTest } from "./tests";
 import type { Lang } from "./agent-core";
 
 /*
@@ -236,6 +237,8 @@ export async function fixReport(id: string, fix: Fix, by: string): Promise<{ ans
     by,
   );
   if (wrong && wrong.id !== answerId && wrong.status === "live") await setLearnedStatus(wrong.id, "hidden", by);
+  // The same mistake must not come back: from now on this question is checked before every change.
+  await saveTest({ locale: lang, question: fix.question, as: "guest", path: "/", expectSource: null, expectId: `learned:${answerId}`, includes: [], reportId: id }, by).catch((e: unknown) => console.warn("[disha] test", e instanceof Error ? e.message : e));
   const closed = await settle(r, { status: "fixed", reply: fix.reply, refund: fix.refund, question: fix.question }, by);
   await logActivity(by, "disha.fix", { type: "disha_report", id }, { answer: answerId, closed });
   return { answerId, closed };

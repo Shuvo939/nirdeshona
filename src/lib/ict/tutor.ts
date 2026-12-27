@@ -14,21 +14,22 @@ import { lessonText, parseAnswer, systemPrompt, userPrompt, type Turn, type Tuto
  */
 export type IctTutorResult = { ok: true; answer: string; remaining: number | null; model: string; version: string; receipt: string } | { ok: false; error: "exam" | "quota" | "busy" | "photo" | "unavailable" | "rejected" };
 
-export async function askIctTutor(input: { userId: string; mode: TutorMode; question: string; lesson?: string; code?: string; lang?: string; output?: string; history?: Turn[]; photo?: ArrayBuffer }): Promise<IctTutorResult> {
+export async function askIctTutor(input: { userId: string; mode: TutorMode; question: string; lesson?: string; code?: string; lang?: string; output?: string; history?: Turn[]; photo?: ArrayBuffer; manner?: string; trial?: boolean }): Promise<IctTutorResult> {
   const r = await runForUser({
     userId: input.userId,
     action: "tutor",
     contract: ICT_TUTOR_CONTRACT,
     context: () => ({ question: input.question, code: input.code?.trim() ? input.lang : undefined }),
     photo: input.photo,
+    trial: input.trial,
     request: () => {
       const found = input.lesson ? byKey(input.lesson) : null;
       const lesson = found ? { title: found.lesson.title, text: lessonText(found.lesson.blocks) } : null;
-      return { system: systemPrompt(input.mode, lesson, !!input.photo), user: userPrompt({ ...input, photo: !!input.photo }) };
+      return { system: systemPrompt(input.mode, lesson, !!input.photo, input.manner), user: userPrompt({ ...input, photo: !!input.photo }) };
     },
     parse: (text) => parseAnswer(text) || null,
   });
   if (!r.ok) return { ok: false, error: r.error === "invalid" ? "unavailable" : r.error };
-  await bumpActivity(input.userId, "tutor").catch(() => {});
+  if (!input.trial) await bumpActivity(input.userId, "tutor").catch(() => {});
   return { ok: true, answer: r.value, remaining: r.remaining, model: r.model, version: ICT_TUTOR_CONTRACT.id, receipt: r.receipt };
 }

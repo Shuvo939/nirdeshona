@@ -19,6 +19,8 @@ export const SOURCES = {
   none: { label: "No answer", from: ["fallback", "error"] },
 } as const;
 export type SourceKey = keyof typeof SOURCES;
+/** Which of them a raw source ("kb") belongs to. */
+export const groupOf = (raw: string | null): SourceKey | null => (Object.keys(SOURCES) as SourceKey[]).find((k) => (SOURCES[k].from as readonly (string | null)[]).includes(raw)) ?? null;
 /** The name of a raw source ("kb") in the admin's words. */
 export const sourceName = (raw: string | null) => Object.values(SOURCES).find((s) => (s.from as readonly (string | null)[]).includes(raw))?.label ?? raw ?? "unknown";
 export const isSource = (v: string | undefined): v is SourceKey => !!v && v in SOURCES;

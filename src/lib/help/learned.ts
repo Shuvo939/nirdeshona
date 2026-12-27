@@ -7,6 +7,7 @@ import { sathiAnswers } from "@/lib/db/schema";
 import { forget, memo } from "@/lib/memo";
 
 import { meaningfulTerms, stripPersonal, type Lang } from "./agent-core";
+import { liveConfig } from "./config";
 import { normalize, search, type HelpDoc } from "./search";
 
 /*
@@ -99,7 +100,7 @@ export async function rememberAnswer(input: { lang: Lang; question: string; answ
   if (!norm || !answers.length || (input.kind === "help" && changesOften(question))) return;
   await db
     .insert(sathiAnswers)
-    .values({ locale: input.lang, question, norm, answers, kind: input.kind, source: "ai", provider: input.provider ?? null, model: input.model ?? null })
+    .values({ locale: input.lang, question, norm, answers, kind: input.kind, source: "ai", /** The owner may want to read new answers first (Admin → Disha settings). */ status: (await liveConfig()).settings.learn === "approve" ? "pending" : "live", provider: input.provider ?? null, model: input.model ?? null })
     .onConflictDoNothing();
   forgetLearned();
 }

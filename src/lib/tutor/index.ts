@@ -51,7 +51,7 @@ export async function findPassages(question: string, locale: TutorLang): Promise
     .map(({ r }) => ({ title: r.title, path: `/${r.lang}/${r.section}/${r.category ?? "general"}/${r.slug}`, text: bestPassage(r.body, question, PASSAGE_CHARS) }));
 }
 
-export async function askTutor(input: { userId: string; question: string; history: TutorTurn[]; lang: TutorLang; photo?: ArrayBuffer; mode?: TutorMode; code?: string; output?: string; /** The lesson or post on screen. */ here?: Passage }): Promise<TutorResult> {
+export async function askTutor(input: { userId: string; question: string; history: TutorTurn[]; lang: TutorLang; photo?: ArrayBuffer; mode?: TutorMode; code?: string; output?: string; /** The lesson or post on screen. */ here?: Passage; /** The owner's wishes (lib/help/behaviour-rules mannerNote). */ manner?: string; trial?: boolean }): Promise<TutorResult> {
   let passages: Passage[] = [];
   const r = await runForUser({
     userId: input.userId,
@@ -59,6 +59,7 @@ export async function askTutor(input: { userId: string; question: string; histor
     contract: TUTOR_CONTRACT,
     context: () => ({ lang: input.lang, question: `${input.question}\n${input.code ?? ""}`, passages }),
     photo: input.photo,
+    trial: input.trial,
     request: async () => {
       const question = stripPersonal(input.question);
       const history = input.history.map((h) => ({ role: h.role, text: stripPersonal(h.text) }));
@@ -72,7 +73,7 @@ export async function askTutor(input: { userId: string; question: string; histor
       passages = here ? [here, ...found.filter((p) => p.path !== here.path).slice(0, 2)] : found;
       const code = input.code?.trim() ? `\n\nThe student's code:\n\`\`\`\n${input.code.slice(0, CODE_MAX)}\n\`\`\`${input.output?.trim() ? `\nIts output or error:\n${input.output.slice(0, 1500)}` : ""}` : "";
       return {
-        system: systemPrompt(input.lang, passages, !!input.photo, { mode: input.mode, here: !!here }),
+        system: systemPrompt(input.lang, passages, !!input.photo, { mode: input.mode, here: !!here, manner: input.manner }),
         user: userPrompt(question || (code ? "(no question: help with the code below)" : "(sent only the photo: explain or solve what it asks)"), history) + code,
       };
     },

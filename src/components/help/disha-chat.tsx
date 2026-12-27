@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowLeft, ArrowUp, Check, ChevronDown, ChevronRight, History, ImagePlus, LifeBuoy, Loader2, LogIn, Minus, Paperclip, RotateCcw, Send, Sparkles, SquarePen, Trash2, X } from "@/components/icons";
+import { ArrowLeft, ArrowUp, Check, ChevronDown, ChevronRight, History, ImagePlus, LifeBuoy, Loader2, LogIn, Megaphone, Minus, Paperclip, RotateCcw, Send, Sparkles, SquarePen, Trash2, X } from "@/components/icons";
 import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import ReactMarkdown from "react-markdown";
@@ -265,7 +265,7 @@ export function DishaChat({
   const last = msgs[msgs.length - 1];
   const lastQuestion = [...msgs].reverse().find((m) => m.from === "user")?.text ?? "";
   const fixed = place === "ictLesson" ? L.course.lessonStarters : place === "ict" ? L.course.starters : place === "read" ? L.readStarters : L.site.starters;
-  const starters = useStarters(status !== "loading" && msgs.length === 0, path, locale, userId, fixed);
+  const start = useStarters(status !== "loading" && msgs.length === 0, path, locale, userId, fixed);
   const iconBtn = "grid size-9 shrink-0 place-items-center rounded-full text-muted-foreground transition hover:bg-muted hover:text-foreground";
   const chip = "rounded-full border border-border bg-background px-3.5 py-1.5 text-left text-sm font-medium transition hover:bg-muted";
 
@@ -332,7 +332,28 @@ export function DishaChat({
         <>
           <div ref={log} role="log" aria-live="polite" aria-label={L.name} className="nd-scroll-thin min-h-0 flex-1 overflow-y-auto px-3 py-4 sm:px-4">
             <ul className={cn("flex flex-col gap-3", variant !== "popup" && "mx-auto max-w-3xl")}>
-              {msgs.length === 0 && <AgentBubble text={user ? W.introUser.replace("{name}", user.name.split(" ")[0]) : W.intro} />}
+              {msgs.length === 0 && start?.notice && (
+                <li className="flex items-start gap-2 rounded-2xl border border-border px-3.5 py-2.5 text-sm">
+                  <Megaphone className="mt-0.5 size-4 shrink-0" />
+                  {start.notice.href ? (
+                    <Link href={start.notice.href} className="font-semibold underline underline-offset-2">
+                      {start.notice.text}
+                    </Link>
+                  ) : (
+                    <span className="font-medium">{start.notice.text}</span>
+                  )}
+                </li>
+              )}
+              {msgs.length === 0 && (
+                <AgentBubble text={start?.closed?.text ?? start?.hello ?? (user ? W.introUser.replace("{name}", user.name.split(" ")[0]) : W.intro)}>
+                  {start?.closed?.why === "guest" && (
+                    <Link href={`/${locale}/login?next=${encodeURIComponent(path)}`} className="mt-2 inline-flex items-center gap-1.5 rounded-full bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground">
+                      <LogIn className="size-4" /> {L.login}
+                    </Link>
+                  )}
+                  {start?.closed?.why === "off" && <Handoff locale={locale} labels={L} question="" transcript={[]} signedIn={!!user} />}
+                </AgentBubble>
+              )}
               {msgs.map((m, at) =>
                 m.from === "user" ? (
                   <li key={m.id} className="flex justify-end">
@@ -423,8 +444,8 @@ export function DishaChat({
             {/* First questions, or the ones that follow on from the last answer. */}
             {!busy && msgs.length === 0 && (
               <div className="flex flex-wrap gap-2 pb-2.5">
-                {!starters && [36, 28, 44].map((w) => <span key={w} aria-hidden className="h-8.5 animate-pulse rounded-full bg-muted motion-reduce:animate-none" style={{ width: `${w / 4}rem` }} />)}
-                {starters?.map((s) => (
+                {!start && [36, 28, 44].map((w) => <span key={w} aria-hidden className="h-8.5 animate-pulse rounded-full bg-muted motion-reduce:animate-none" style={{ width: `${w / 4}rem` }} />)}
+                {start?.starters.map((s) => (
                   <button key={s} type="button" onClick={() => void send(s)} className={chip}>
                     {s}
                   </button>

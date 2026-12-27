@@ -10,7 +10,7 @@ continues from the first step that is not done.
 | 2 | No site-wide daily AI limits | done |
 | 3 | Leftover "article" wording and pages (W0) | done |
 | 4 | New plans and prices (4a, done), then AI credits (4b, done), waiting written answers (4c, done), packs and purchase requests (4d, done) | done |
-| 5 | Disha: feedback, reports, knowledge (5a, done); test, behaviour, settings, insights (5b) | half done |
+| 5 | Disha: feedback, reports, knowledge (5a); test, behaviour, settings, insights (5b) | done |
 | 4e | Selling by audience: Pro, courses bought once, packages, packs (new request, 27 Dec) | done |
 | 4f | Full 25 questions in every ICT board paper (new request, 27 Dec) | done |
 | 4g | A feed, home and lists that fit each reader; 7-day trial (new requests, 27 Dec) | done |
@@ -47,6 +47,9 @@ continues from the first step that is not done.
   Facebook and Medium); clearing goes to a 30-day bin (`feed_memory_trash`). Staff see topics only as counts of 3 or more members. The free trial is
   7 days (migration 0096); trials already running keep theirs.
 
+- **Step 5b.** Disha's button stays on a page where the owner closed it and the chat says so: pages are static, so hiding the button would need a
+  request on every page view. Daily limits, model and voice are not on Disha settings; they come with steps 7 and 11 in one place each. A test reader is
+  made up, so account questions answer as for a new member. Behaviour shapes new AI answers, not the ones Disha already keeps.
 - **Step 4e.** Pro never means "all courses" (`courses.pro` stays off). A course has its own price and length (days, until a date, or for good); a package
   has courses, days of Pro and credits for one audience. Everything is in Admin → Packages & courses. Nothing has a price yet, so nothing is shown
   to buyers. Buying again adds time; access for good, or a longer gift of Pro, is never cut short.

@@ -41,6 +41,13 @@ Everything about Disha is under **Admin → Disha** (editors and above):
 - **Reports** groups the reports on the same question. Open one to see the answer, what readers say it should be, and which article or learned answer it came from. Write the right answer (or press **Draft with AI** and check it), look at the preview, and **Publish and tell the readers**: the new answer comes before everything else Disha knows on that question, the wrong learned answer is hidden, everybody who reported it is notified, and credits it took go back. If the answer was right, close the report instead.
 - **Questions** lists what was asked. It never says who asked, and names, phone numbers and e-mail addresses are taken out first. The list is kept for 180 days.
 - **Knowledge** holds what Disha has learned. Write answers, add other wordings, set an end date, always pass a question to a person, merge two answers to one question (**Similar questions**), or import and export them as CSV. Deleted answers go to **Trash**.
+- **Test Disha** lets you ask as a guest or as a new member on Free or Pro, on any page, and shows where the answer came from, why, and how long it took. Nothing you ask there is counted, kept or charged. Save the questions Disha must always get right: they run with one press, each answer beside the one from the run before. A corrected report adds its question by itself.
+- **Disha insights** shows what is asked more than before, where people get stuck, and what is worth writing next. Super admins get it by e-mail every Friday morning.
+
+Two pages are for super admins only:
+
+- **Disha behaviour**: the greeting, way of speaking, length, first questions on each kind of page, topics Disha leaves alone and words that always go to a person. A change is a draft first; it can be published once the saved questions have run against it. Any earlier version can be opened as a draft again. The safety rules listed there can't be changed.
+- **Disha settings**: switch Disha off in an emergency with a message, for guests or on some pages; show an announcement; let new AI answers wait for approval; how long questions are kept.
 
 An AI answer that two different people mark "not helpful" is hidden at once and appears in Reports. Reports marked offensive or harmful notify the admins immediately.
 
