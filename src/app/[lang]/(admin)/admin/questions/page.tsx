@@ -50,6 +50,7 @@ export default async function QuestionsAdmin({ params, searchParams }: PageProps
             <option value="">Any</option>
             {QUESTION_STATUSES.map((x) => <option key={x} value={x}>{x.replace("_", " ")}</option>)}
             <option value="reported">reported by readers</option>
+            <option value="no_criteria">active, no marking criteria</option>
           </select>
           <button className={btnGhost}>Filter</button>
         </div>

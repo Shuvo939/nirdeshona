@@ -20,6 +20,7 @@ import {
 } from "@/lib/db/schema";
 import { bindings } from "@/lib/env";
 import { buildPrompt, parseOutcome, PROMPT_VERSION } from "@/lib/grading/ai-grader";
+import { isStimulus } from "@/lib/grading/criteria";
 import { runArchive } from "./archive";
 import { gradeAttempt } from "./grade-attempt";
 import { isFail, liveEnabled, liveStore, withLive } from "./live";
@@ -119,9 +120,10 @@ export async function startAttempt(examId: string, userId: Owner) {
   // Pattern-made random exams draw each section's share.
   const blocks = drawBySections(paper.top, exam.mode === "practice" ? exam.drawPlan : null, exam.drawCount, exam.shuffleQuestions, Math.random, (q) => paper.sketches.get(q.id)).map((q) => {
     const parts = paper.children.filter((c) => c.parentId === q.id);
-    return parts.length > 0 ? parts.map((p) => ({ id: p.id, marks: p.marks })) : [{ id: q.id, marks: q.override ?? q.marks }];
+    return parts.length > 0 ? parts.map((p) => ({ id: p.id, marks: p.marks })) : isStimulus(q.type) ? [] : [{ id: q.id, marks: q.override ?? q.marks }]; // a passage without parts asks nothing
   });
   const answerable = blocks.flat();
+  if (!answerable.length) throw new ExamError("invalid", "exam has no questions");
 
   const options: Record<string, string[]> = {};
   for (const a of answerable) {

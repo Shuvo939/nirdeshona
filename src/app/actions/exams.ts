@@ -25,6 +25,7 @@ import {
   rubrics,
 } from "@/lib/db/schema";
 import { fillMissingHashes, findDuplicates, refreshHash, saveRevision, type DuplicateHit } from "@/lib/exam/bank";
+import { lackingCriteria } from "@/lib/exam/criteria-guard";
 import { questionHash } from "@/lib/exam/dedupe";
 import { curriculum } from "@/lib/admin/queries";
 import { rowsToQuestions, type Lookup } from "@/lib/exam/csv";
@@ -672,10 +673,15 @@ export async function bulkQuestions(ids: string[], op: "active" | "draft" | "rev
   }
   if (op !== "active" && op !== "draft" && op !== "review" && op !== "rejected" && op !== "retired") return { error: "invalid" };
   if (op === "active" && !(await instructorsPublishQuestions(user))) op = "review";
+  // Nothing the AI marks goes live without criteria that add up to its marks; the rest of the selection does.
+  const lacking = op === "active" ? await lackingCriteria(valid) : new Set<string>();
+  valid = valid.filter((id) => !lacking.has(id));
+  const held = lacking.size ? `${lacking.size} left as they were: AI-marked questions need marking criteria that add up to their marks.` : undefined;
+  if (!valid.length) return { error: held };
   // Parts follow their parent's status.
   await db.update(questions).set({ status: op, updatedAt: new Date() }).where(inArray(questions.id, valid));
   await db.update(questions).set({ status: op, updatedAt: new Date() }).where(inArray(questions.parentId, valid));
   await logActivity(user.id, "question.bulk_status", { type: "question", id: valid[0] }, { count: valid.length, status: op });
   revalidatePath("/[lang]/admin/questions", "page");
-  return { ok: true };
+  return { ok: true, error: held };
 }

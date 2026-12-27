@@ -24,6 +24,14 @@ const written = (id: string, text: string, evaluation = "ai"): GradeItem => ({
 });
 
 describe("gradeAttempt", () => {
+  it("never queues a stimulus for AI grading", () => {
+    const it0 = written("s", "text");
+    for (const type of ["creative", "comprehension"]) {
+      const r = gradeAttempt([{ ...it0, question: { ...it0.question, type } }], true);
+      expect(r.pending).toEqual([]);
+      expect(r.rows[0]?.status).toBe("needs_review");
+    }
+  });
   it("marks objective answers by rules and totals them", () => {
     const r = gradeAttempt([mcq("q1", { optionIds: ["a"] }), mcq("q2", { optionIds: ["b"] }), mcq("q3", null)], false);
     expect(r.rows.map((x) => [x.status, x.score])).toEqual([

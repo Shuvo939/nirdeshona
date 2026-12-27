@@ -8,6 +8,7 @@ import { deleteQuestion, saveQuestion, type SaveQuestionResult } from "@/app/act
 import { CREATIVE_TEMPLATE, defaultEvaluation, type QuestionType } from "@/lib/exam/question-input";
 import { blankQuestion, emptyKey, emptyRubric, type Key, type Option, type QuestionInitial, type Rubric } from "@/lib/exam/question-defaults";
 import type { Dict } from "@/lib/i18n/dict";
+import { splitMarks } from "@/lib/grading/criteria";
 import { cn } from "@/lib/utils";
 
 import { optionLetter } from "@/lib/exam/labels";
@@ -16,7 +17,7 @@ import { LiveField } from "@/components/editor/live-field";
 
 import { field } from "./exam-editor";
 import { Answers, GapEditor, renumber, type ClozeMode, type Gap } from "./gap-editor";
-import { newPart, PairsEditor, PartsEditor } from "./type-editors";
+import { KeyPoints, newPart, PairsEditor, PartsEditor } from "./type-editors";
 
 export type StudioQ = Dict["studio"]["q"];
 type Level = { id: string; name: string; subjects: { id: string; name: string; chapters: { id: string; label: string }[] }[] };
@@ -25,7 +26,15 @@ type SType = keyof StudioQ["types"];
 const lines = (s: string) => s.split("\n").map((x) => x.trim()).filter(Boolean);
 const bnDigits = (s: string) => s.replace(/[০-৯]/g, (d) => String("০১২৩৪৫৬৭৮৯".indexOf(d)));
 const toKey = (k: Key) => ({ accepted: lines(k.accepted), patterns: lines(k.patterns), numericValue: k.numericValue === "" ? null : Number(bnDigits(k.numericValue)), tolerance: Number(bnDigits(k.tolerance)) || 0, caseSensitive: k.caseSensitive, partialCredit: k.partialCredit });
-const toRubric = (r: Rubric) => ({ modelAnswer: r.modelAnswer, keyPoints: lines(r.keyPoints), criteria: r.criteria.filter((c) => c.name.trim()), acceptedAlternatives: r.acceptedAlternatives || undefined, deductions: r.deductions || undefined });
+/**
+ * Studio shows key points, not criteria: the marks are shared over the points. Criteria already there (a template's,
+ * or set in the console) stay while the points and the marks they were made for haven't changed.
+ */
+const toRubric = (r: Rubric, marks: number, lang: string, before = "") => {
+  const criteria = r.criteria.filter((c) => c.name.trim());
+  const keep = criteria.length > 0 && r.keyPoints === before && Math.abs(criteria.reduce((s, c) => s + c.maxScore, 0) - marks) < 0.001;
+  return { modelAnswer: r.modelAnswer, keyPoints: lines(r.keyPoints), criteria: keep ? criteria : splitMarks(marks, lines(r.keyPoints), lang), acceptedAlternatives: r.acceptedAlternatives || undefined, deductions: r.deductions || undefined };
+};
 const OPTS = new Set<QuestionType>(["mcq_single", "mcq_multi", "true_false"]);
 
 /**
@@ -118,7 +127,7 @@ export function StudioQuestionForm({ L, levels, initial, base, canPublish }: { L
         : withOptions && q.type !== "mcq_multi"
           ? undefined
           : toKey(q.key),
-    rubric: q.type === "creative" || q.type === "comprehension" ? undefined : toRubric(q.rubric),
+    rubric: q.type === "creative" || q.type === "comprehension" ? undefined : toRubric(q.rubric, q.marks, q.language, initial?.rubric.keyPoints),
     parts:
       q.type === "creative" || q.type === "comprehension"
         ? q.parts.map((p) => ({
@@ -128,7 +137,7 @@ export function StudioQuestionForm({ L, levels, initial, base, canPublish }: { L
             stem: p.stem,
             marks: p.marks,
             evaluation: p.evaluation,
-            rubric: toRubric(p.rubric),
+            rubric: toRubric(p.rubric, p.marks, q.language, initial?.parts.find((x) => x.id && x.id === p.id)?.rubric.keyPoints),
             key: toKey(p.key),
             options: p.type === "mcq_single" || p.type === "true_false" ? p.options.map((o) => ({ id: o.id, text: o.text, isCorrect: o.isCorrect })) : [],
             display: null,
@@ -297,6 +306,7 @@ export function StudioQuestionForm({ L, levels, initial, base, canPublish }: { L
             <input type="checkbox" checked={q.key.caseSensitive} onChange={(e) => set("key", { ...q.key, caseSensitive: e.target.checked })} className="size-5 accent-current" />
             {L.caseSensitive}
           </label>
+          {q.marks > 2 && <KeyPoints L={L} value={q.rubric.keyPoints} onChange={(v) => set("rubric", { ...q.rubric, keyPoints: v })} error={err.rubric} />}
         </Box>
       )}
 
@@ -491,9 +501,7 @@ function RubricBox({ L, lang, r, onChange, error }: { L: StudioQ; lang: "bn" | "
   return (
     <Box error={error}>
       <LiveField label={<span className="text-sm font-medium">{L.modelAnswer}</span>} value={r.modelAnswer} onChange={(v) => onChange({ ...r, modelAnswer: v })} lang={lang} rows={4} />
-      <F label={L.keyPoints}>
-        <textarea value={r.keyPoints} onChange={(e) => onChange({ ...r, keyPoints: e.target.value })} rows={3} className={cn(field, "h-auto py-3")} />
-      </F>
+      <KeyPoints L={L} value={r.keyPoints} onChange={(v) => onChange({ ...r, keyPoints: v })} />
       <p className="text-xs text-muted-foreground">{L.aiNote}</p>
     </Box>
   );

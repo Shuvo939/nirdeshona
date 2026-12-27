@@ -1,5 +1,7 @@
 import { z } from "zod";
 
+import { CRITERIA_MESSAGES, criteriaProblem } from "@/lib/grading/criteria";
+
 import { gapCount } from "./blanks";
 
 /*
@@ -180,6 +182,15 @@ export const QuestionInput = z
         ctx.addIssue({ code: "custom", path: ["parts", i, "options"], message: `Part ${p.partLabel}: give at least two options and mark exactly one correct` });
       if (p.type === "matching" && p.options.filter((o) => o.matchKey).length < 2) ctx.addIssue({ code: "custom", path: ["parts", i, "options"], message: `Part ${p.partLabel}: give at least two pairs` });
     });
+    // Live questions the AI may mark need criteria that add up to their marks (drafts can wait).
+    if (q.status === "active") {
+      const own = criteriaProblem(q, q.rubric?.criteria);
+      if (own) ctx.addIssue({ code: "custom", path: ["rubric"], message: CRITERIA_MESSAGES[own] });
+      q.parts.forEach((p, i) => {
+        const bad = criteriaProblem(p, p.rubric?.criteria);
+        if (bad) ctx.addIssue({ code: "custom", path: ["parts", i, "rubric"], message: `Part ${p.partLabel}: ${CRITERIA_MESSAGES[bad]}` });
+      });
+    }
     if (STIMULUS_TYPES.includes(q.type) && q.parts.length === 0) {
       ctx.addIssue({ code: "custom", path: ["parts"], message: "Add at least one part" });
     }

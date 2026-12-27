@@ -9,6 +9,7 @@ import { actionUser } from "@/lib/auth/action";
 import { db } from "@/lib/db";
 import { questionOptions, questions } from "@/lib/db/schema";
 import { refreshHash, saveRevision } from "@/lib/exam/bank";
+import { lackingCriteria } from "@/lib/exam/criteria-guard";
 import { QUEUE_STATUSES } from "@/lib/exam/review-queue";
 
 const ONE_CORRECT = new Set(["mcq_single", "true_false"]);
@@ -37,6 +38,9 @@ export async function reviewQuestions(ids: string[], decision: "approve" | "reje
         return ONE_CORRECT.has(w.type) ? correct === 1 : correct >= 1;
       })
       .map((w) => w.id);
+    // Nothing the AI marks goes live without criteria that add up to its marks.
+    const lacking = await lackingCriteria(ready);
+    ready = ready.filter((id) => !lacking.has(id));
   }
   if (ready.length) {
     const status = decision === "approve" ? "active" : "rejected";

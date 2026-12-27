@@ -2471,6 +2471,7 @@ const bn = {
       tolerance: "সহনশীলতা (±)",
       modelAnswer: "নমুনা উত্তর",
       keyPoints: "মূল পয়েন্ট (প্রতি লাইনে একটি)",
+      keyPointsHint: "নম্বর এই পয়েন্টগুলোতে ভাগ হবে। ২ নম্বরের বেশি হলে পয়েন্ট ছাড়া প্রকাশ করা যাবে না।",
       aiNote: "লিখিত উত্তর AI নমুনা উত্তর আর পয়েন্ট দেখে মূল্যায়ন করে; দরকার হলে আপনি খাতা দেখে নম্বর বদলাতে পারবেন।",
       part: "অংশ",
       marks: "নম্বর",
@@ -2526,7 +2527,7 @@ const bn = {
       openConsole: "কনসোলে খুলুন",
       status: { draft: "খসড়া", review: "রিভিউতে", ai_checked: "রিভিউতে", active: "প্রকাশিত", retired: "অবসর", rejected: "বাতিল" },
       fix: "লাল ঘরগুলো ঠিক করুন।",
-      err: { options: "অন্তত দুটি অপশন দিন আর সঠিক উত্তর চিহ্নিত করুন।", key: "সঠিক উত্তর দিন।", rubric: "নমুনা উত্তর বা মূল পয়েন্ট দিন।", parts: "অন্তত একটি অংশ লিখুন।", stem: "প্রশ্ন লিখুন।" },
+      err: { options: "অন্তত দুটি অপশন দিন আর সঠিক উত্তর চিহ্নিত করুন।", key: "সঠিক উত্তর দিন।", rubric: "নমুনা উত্তর আর মূল পয়েন্ট দিন।", parts: "অন্তত একটি অংশ লিখুন; লিখিত অংশে ২ নম্বরের বেশি হলে মূল পয়েন্টও দিন।", stem: "প্রশ্ন লিখুন।" },
     },
     ed: {
       newExam: "নতুন পরীক্ষা",
@@ -5917,6 +5918,7 @@ const en: Dict = {
       tolerance: "Tolerance (±)",
       modelAnswer: "Model answer",
       keyPoints: "Key points (one per line)",
+      keyPointsHint: "The marks are shared over these points. Above 2 marks, a question can't be published without them.",
       aiNote: "Written answers are graded by AI against the model answer and points; you can change any score when grading.",
       part: "Part",
       marks: "Marks",
@@ -5972,7 +5974,7 @@ const en: Dict = {
       openConsole: "Open in console",
       status: { draft: "Draft", review: "In review", ai_checked: "In review", active: "Published", retired: "Retired", rejected: "Rejected" },
       fix: "Fix the fields in red.",
-      err: { options: "Give at least two options and mark the correct answer.", key: "Give the correct answer.", rubric: "Give a model answer or key points.", parts: "Write at least one part.", stem: "Write the question." },
+      err: { options: "Give at least two options and mark the correct answer.", key: "Give the correct answer.", rubric: "Give a model answer and key points.", parts: "Write at least one part; a written part worth more than 2 marks needs key points.", stem: "Write the question." },
     },
     ed: {
       newExam: "New exam",

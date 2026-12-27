@@ -26,6 +26,10 @@ describe("rowsToQuestions", () => {
     expect(error).toBeUndefined();
     expect(results.map((r) => (r.ok ? "ok" : r.error))).toEqual(["ok", "ok", "ok", "ok", "ok"]);
   });
+  it("keeps AI-marked rows as drafts: the file carries no marking criteria", () => {
+    const { results } = rowsToQuestions(CSV_TEMPLATE, lookup, { ...defaults, status: "active" });
+    expect(results.map((r) => r.ok && r.payload.status)).toEqual(["active", "active", "active", "active", "draft"]);
+  });
   it("maps Bangla letters, level and subject names", () => {
     const csv = "type,stem,option_a,option_b,correct,level,subject,marks\nএমসিকিউ,প্রশ্ন,এক,দুই,খ,এসএসসি,গণিত,২";
     const [r] = rowsToQuestions(csv, lookup, defaults).results;

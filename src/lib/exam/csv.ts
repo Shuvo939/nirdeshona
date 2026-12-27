@@ -16,6 +16,7 @@
  *   against the printed paper (the import form's tick, or later in the question editor).
  */
 
+import { criteriaProblem } from "@/lib/grading/criteria";
 import { boardSlug } from "./boards";
 import { QuestionInput, type QuestionPayload, type QuestionType } from "./question-input";
 
@@ -202,9 +203,13 @@ export function rowsToQuestions(text: string, lookup: Lookup, defaults: Defaults
       if (type === "written" && !r.model_answer && split(r.key_points).length === 0) return { line, ok: false, error: "written needs model_answer or key_points for AI grading" };
 
       const difficulty = (["easy", "medium", "hard"].includes(norm(r.difficulty ?? "")) ? norm(r.difficulty) : "medium") as "easy" | "medium" | "hard";
-      const status = (["draft", "review", "active"].includes(norm(r.status ?? "")) ? norm(r.status) : defaults.status) as Defaults["status"];
+      const wanted = (["draft", "review", "active"].includes(norm(r.status ?? "")) ? norm(r.status) : defaults.status) as Defaults["status"];
       const language = (norm(r.language ?? "") === "en" ? "en" : norm(r.language ?? "") === "bn" ? "bn" : defaults.language) as "bn" | "en";
       const evaluation = type === "written" ? "ai" : type === "short_answer" ? "hybrid" : "rule";
+
+      // The file has no marking criteria, and an AI-marked question can't be live without them: it waits as a draft.
+      const held = wanted === "active" && criteriaProblem({ type, evaluation, marks: 1 }, rubric?.criteria) !== null;
+      const status = held ? "draft" : wanted;
 
       const payload: QuestionPayload = {
         type,
@@ -233,7 +238,7 @@ export function rowsToQuestions(text: string, lookup: Lookup, defaults: Defaults
         const issue = check.error.issues[0];
         return { line, ok: false, error: `${issue.path.join(".") || "row"}: ${issue.message}` };
       }
-      return { line, ok: true, payload, summary: `${type} · ${payload.marks} marks${options.length ? ` · ${options.length} options` : ""}${board ? ` · ${board} ${year}` : ""}` };
+      return { line, ok: true, payload, summary: `${type} · ${payload.marks} marks${options.length ? ` · ${options.length} options` : ""}${board ? ` · ${board} ${year}` : ""}${held ? " · draft: add marking criteria" : ""}` };
     } catch (e) {
       return { line, ok: false, error: e instanceof Error ? e.message : "invalid row" };
     }
