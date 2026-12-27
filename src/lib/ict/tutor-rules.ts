@@ -4,7 +4,7 @@
  */
 import { stripPersonal } from "@/lib/help/agent-core";
 
-export const MODES = ["explain", "code", "mistake", "hint", "example", "test", "steps"] as const;
+export const MODES = ["explain", "solve", "hint", "test", "example", "mistake", "code", "steps", "fix"] as const;
 export type TutorMode = (typeof MODES)[number];
 
 export const CODE_MAX = 6000;
@@ -21,9 +21,11 @@ export const MODE_TASK: Record<TutorMode, string> = {
   explain: "Explain the concept the student asks about in simple Bangla with one everyday example. Start from the basic idea, then the detail.",
   code: "Explain what the student's code does, line by line where useful, and what it will print for the given input. Do not rewrite it.",
   mistake: "Find the mistake in the student's code or answer. Point to the line and explain WHY it is wrong and how to think about fixing it. Show at most the one corrected line, never the whole solution.",
-  hint: "Give ONE small hint that moves the student forward. Do not give the answer or full code.",
+  solve: "Solve the problem. Numbered steps, each with what you do and why in a few words, then the working in maths. The final answer on its own line in bold. End with one line on how to check it.",
+  hint: "Guide the student to solve it themselves, one step at a time. Give ONE small hint: only the next step. If they wrote a step of their own, say first whether it is right. Do not give the answer, the later steps or full code, unless their latest message plainly asks for the answer: then solve it fully. End by asking them to do that step and write what they get.",
   example: "Give one short, different worked example of the same idea (a new small problem with its solution), so the student can compare.",
   test: "Ask the student 3 short questions (one at a time is fine to list) that check understanding of this topic, without answers. Tell them to reply with their answers.",
+  fix: "The student sent a piece of their own writing. Correct spelling, grammar and punctuation and keep their words, meaning and language. First the corrected text, then a short list of what changed and why, at most six points. Add nothing of your own.",
   steps: "Solve or explain step by step with numbered steps, each one short. Show the reasoning, not only the result.",
 };
 

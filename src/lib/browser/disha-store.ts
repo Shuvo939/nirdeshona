@@ -1,8 +1,11 @@
 /*
- * Conversations with Disha, kept in this browser only: signed in, the last ones per account; a guest
- * has one, for this tab. Nothing is sent to the server except with a question.
+ * Conversations with Disha in this browser: signed in, the last ones per account; a guest has one, for
+ * this tab. A member's are also kept in the account (/api/help/chats) once something new is asked in them,
+ * so another device has them too; photos never leave this device's copy.
  */
 import type { TutorMode } from "@/lib/ict/tutor-rules";
+
+import type { ChatSubject } from "@/lib/help/chat-subject";
 
 import { loadChats, saveChats, type StoredChat } from "./chat-store";
 
@@ -10,8 +13,13 @@ export type DishaCard = { title: string; href: string; sub?: string | null };
 export type DishaSource = { title: string; path: string };
 export type DishaErrorKey = "quota" | "exam" | "busy" | "photo" | "unavailable" | "rejected" | "slow" | "connection" | "pro";
 export type DishaMsg =
-  | { id: number; from: "user"; text: string; mode?: TutorMode; code?: boolean; /** Thumbnail of a sent photo; the photo itself is kept nowhere. */ pic?: string }
-  | { id: number; from: "agent"; text: string; cards?: DishaCard[]; suggestions?: string[]; handoff?: boolean; login?: boolean; sources?: DishaSource[]; error?: DishaErrorKey; /** To rate and report it with (lib/help/replies). */ ref?: string; receipt?: string; said?: 1 | -1; reported?: boolean };
+  | { id: number; from: "user"; text: string; mode?: TutorMode; code?: boolean; /** Thumbnail of a sent photo, on this device only; the photo itself is kept nowhere. */ pic?: string; photo?: boolean }
+  | { id: number; from: "agent"; text: string; cards?: DishaCard[]; suggestions?: string[]; handoff?: boolean; login?: boolean; sources?: DishaSource[]; error?: DishaErrorKey; /** To rate and report it with (lib/help/replies). */ ref?: string; receipt?: string; /** What an answer like this takes. */ cost?: number; said?: 1 | -1; reported?: boolean };
+
+/** `at`: the version the account has; without it the conversation is on this device only. */
+export type DishaChatExtra = { at?: string; subject?: ChatSubject };
+export type DishaChat = StoredChat<DishaMsg, DishaChatExtra>;
+export type ChatRow = { id: string; title: string; subject: ChatSubject; at: string };
 
 const STORE = "nd.study.disha.v1";
 const GUEST = "nd.help.chat.v1";
@@ -24,8 +32,8 @@ const changed = () => window.dispatchEvent(new Event(DISHA_EVENT));
 /** Conversations from before the course teacher, the study tutor and the helper became one. */
 type OldMsg = { who?: string; role?: string; text?: string; err?: boolean; error?: boolean; pic?: string; mode?: TutorMode; code?: boolean; sources?: DishaSource[] };
 
-export function readChats(userId: string): StoredChat<DishaMsg>[] {
-  const now = loadChats<DishaMsg, undefined>(STORE, userId);
+export function readChats(userId: string): DishaChat[] {
+  const now = loadChats<DishaMsg, DishaChatExtra>(STORE, userId);
   if (now.length) return now;
   return ["nd.ict.tutor.v1", "nd.study.tutor.v2"]
     .flatMap((k) => loadChats<OldMsg, undefined>(k, userId))
@@ -39,7 +47,7 @@ export function readChats(userId: string): StoredChat<DishaMsg>[] {
     .slice(0, KEEP);
 }
 
-export function writeChats(userId: string, list: StoredChat<DishaMsg>[]) {
+export function writeChats(userId: string, list: DishaChat[]) {
   saveChats(STORE, userId, list, KEEP, BUDGET);
   // Once here, the old copies are gone too, so a deleted conversation never comes back from them.
   saveChats("nd.ict.tutor.v1", userId, [], 1, 10);
@@ -73,4 +81,80 @@ export function lastLine(userId: string): { text: string; mine: boolean; at: num
   const c = readChats(userId)[0];
   const m = c?.msgs[c.msgs.length - 1];
   return c && m?.text ? { text: m.text.replace(/[*_`#>|[\]$]|\(\/[^)]*\)/g, "").replace(/\s+/g, " ").trim().slice(0, 90), mine: m.from === "user", at: c.updatedAt } : null;
+}
+
+/* ------------------------------------------------------------------ the copy in the account */
+
+const API = "/api/help/chats";
+const isUuid = (id: string) => /^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i.test(id);
+/** An id the account can keep it under. */
+export const newDishaId = () => crypto.randomUUID();
+export const keepableId = (id: string) => (isUuid(id) ? id : newDishaId());
+
+let line: Promise<unknown> = Promise.resolve();
+/**
+ * Keeps this conversation in the account, one after the other. Written on another device meanwhile: this
+ * one goes on as a conversation of its own, and `onMoved` hears its new id. Offline: it stays here and goes
+ * along with the next answer.
+ */
+export function syncChat(userId: string, id: string, onMoved: (to: string) => void): Promise<void> {
+  const run = async () => {
+    const c = readChats(userId).find((x) => x.id === id);
+    if (!c || !isUuid(id)) return;
+    const msgs = c.msgs.map((m) => (m.from === "user" ? { ...m, pic: undefined, photo: m.pic || m.photo ? true : undefined } : m));
+    const put = (as: string, base?: string) =>
+      fetch(API, { method: "PUT", headers: { "content-type": "application/json" }, body: JSON.stringify({ id: as, title: c.title || "…", subject: c.extra?.subject ?? "other", msgs, base }) }).catch(() => null);
+    let as = id;
+    let r = await put(as, c.extra?.at);
+    if (r?.status === 409) {
+      as = newDishaId();
+      r = await put(as);
+    }
+    const at = r?.ok ? ((await r.json().catch(() => null)) as { at?: string } | null)?.at : undefined;
+    if (!at) return;
+    writeChats(userId, readChats(userId).map((x) => (x.id === id ? { ...x, id: as, extra: { ...x.extra, at } } : x)));
+    if (as !== id) onMoved(as);
+  };
+  const next = line.then(run, run);
+  line = next.catch(() => {});
+  return next;
+}
+
+/** The account's list; null when it can't be had now. */
+export async function accountChats(q = "", signal?: AbortSignal): Promise<ChatRow[] | null> {
+  const r = await fetch(`${API}${q ? `?q=${encodeURIComponent(q)}` : ""}`, { signal }).catch(() => null);
+  return r?.ok ? (((await r.json().catch(() => null)) as { chats?: ChatRow[] } | null)?.chats ?? null) : null;
+}
+
+/** One conversation from the account, kept here too. "gone": it was deleted on another device. */
+export async function accountChat(userId: string, id: string): Promise<DishaChat | "gone" | null> {
+  const r = await fetch(`${API}?id=${id}`).catch(() => null);
+  if (r?.status === 404) return "gone";
+  const c = r?.ok ? ((await r.json().catch(() => null)) as { chat?: ChatRow & { msgs: DishaMsg[] } } | null)?.chat : null;
+  if (!c) return null;
+  const old = readChats(userId);
+  const had = old.find((x) => x.id === id);
+  // Thumbnails are only on the device they were sent from.
+  const msgs = c.msgs.map((m) => (m.from === "user" && m.photo ? { ...m, pic: (had?.msgs.find((x) => x.id === m.id && x.from === "user" && x.text === m.text && "pic" in x) as { pic?: string } | undefined)?.pic } : m) as DishaMsg);
+  const chat: DishaChat = { id, title: c.title, updatedAt: Date.parse(c.at), msgs, extra: { at: c.at, subject: c.subject } };
+  writeChats(userId, [chat, ...old.filter((x) => x.id !== id)]);
+  return chat;
+}
+
+/** To the Trash; false when the account couldn't be told, so nothing is removed. */
+export const trashAccountChat = (id: string) => fetch(`${API}?id=${id}`, { method: "DELETE" }).then((r) => r.ok).catch(() => false);
+
+/** What is on this device and in the account as one list, newest first. A kept one the account no longer has was deleted elsewhere. */
+export function mergeChats(here: DishaChat[], account: ChatRow[]): { rows: (Omit<ChatRow, "at"> & { at: number; here: boolean; fresh: boolean })[]; gone: string[] } {
+  const known = new Map(account.map((r) => [r.id, r]));
+  const local = new Map(here.map((c) => [c.id, c]));
+  const gone = here.filter((c) => c.extra?.at && !known.has(c.id)).map((c) => c.id);
+  const rows = [
+    ...account.map((r) => {
+      const c = local.get(r.id);
+      return { id: r.id, title: r.title, subject: r.subject, at: Date.parse(r.at), here: false, fresh: !!c && c.extra?.at === r.at };
+    }),
+    ...here.filter((c) => !known.has(c.id) && !c.extra?.at).map((c) => ({ id: c.id, title: c.title, subject: c.extra?.subject ?? ("other" as const), at: c.updatedAt, here: true, fresh: true })),
+  ];
+  return { rows: rows.sort((a, b) => b.at - a.at), gone };
 }

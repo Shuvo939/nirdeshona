@@ -1,4 +1,5 @@
 import { getSessionUser } from "@/lib/auth/session";
+import { creditPriceList } from "@/lib/credits";
 import { ipOf, rateLimited } from "@/lib/edge";
 import { closedFor, greetingFor, noticeFor, withOwn } from "@/lib/help/behaviour-rules";
 import { liveConfig } from "@/lib/help/config";
@@ -17,8 +18,11 @@ export async function GET(req: Request) {
   const { behaviour, settings } = await liveConfig();
   const closed = closedFor(settings, page, !!user, lang);
   if (closed) return json({ starters: [], closed });
+  const [facts, prices] = await Promise.all([factsOf(user?.id ?? null, lang), user ? creditPriceList().catch(() => null) : null]);
   return json({
-    starters: withOwn(behaviour, page, lang, starters(await factsOf(user?.id ?? null, lang), path, lang)),
+    starters: withOwn(behaviour, page, lang, starters(facts, path, lang)),
+    weak: facts.weakest ?? [],
+    cost: prices?.tutor,
     // Inside the course Disha speaks as the course's teacher.
     hello: page === "lesson" || page === "course" ? null : greetingFor(behaviour, lang, user?.name.split(" ")[0] ?? null),
     notice: noticeFor(settings, lang),

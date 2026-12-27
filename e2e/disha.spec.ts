@@ -1,0 +1,117 @@
+import { expect, test, type Page } from "@playwright/test";
+import postgres from "postgres";
+
+import { ACCOUNTS, authFile } from "./global-setup";
+
+/*
+ * Disha's own window: what to do first, hints in maths, the steps while waiting, Stop, a photo cut before
+ * it is sent, and conversations that follow the account to another device. The AI's answers are made up here.
+ */
+
+test.use({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+test.describe.configure({ mode: "serial" });
+
+const ASK = "e2e: ৫০০ টাকার ১০% হারে ২ বছরের সরল সুদ কত?";
+
+test.beforeAll(async () => {
+  const sql = postgres(process.env.DATABASE_URL!, { max: 1, prepare: false, onnotice: () => {} });
+  await sql`delete from disha_chats where user_id = ${ACCOUNTS.student.id}`;
+  await sql.end();
+});
+
+type Sent = { message: string; mode: string; photo?: string };
+/** Answers instead of the AI; `wait` holds the answer back. */
+async function teacher(page: Page, wait = 0) {
+  const sent: Sent[] = [];
+  await page.route("**/api/help/agent", async (route) => {
+    sent.push(route.request().postDataJSON() as Sent);
+    if (wait) await new Promise((ok) => setTimeout(ok, wait));
+    const reply = { lang: "bn", text: "সুদের সূত্রটা মনে করো: $I = \\frac{Prn}{100}$", suggestions: [], source: "ai", cost: 4, remaining: 50, ref: "e2ec0000-0000-4000-8000-0000000000d1", receipt: "run:e2e" };
+    await route.fulfill({ contentType: "application/x-ndjson", body: `${JSON.stringify({ step: "write" })}\n${JSON.stringify({ reply })}\n` }).catch(() => {});
+  });
+  return sent;
+}
+async function open(page: Page) {
+  await page.goto("/bn/study/tutor");
+  const log = page.getByRole("log", { name: "দিশা" });
+  await expect(log).toBeVisible({ timeout: 30_000 });
+  return log;
+}
+const box = (page: Page) => page.locator("textarea").last();
+
+test.describe("signed in", () => {
+  test.use({ storageState: authFile("student") });
+
+  test("only a hint, then the conversation on another device, and into the Trash", async ({ page, browser }) => {
+    const sent = await teacher(page);
+    const log = await open(page);
+    const start = log.locator("[data-disha-start]");
+    await start.getByRole("button", { name: /অঙ্ক সমাধান/ }).tap();
+    await page.locator("[data-disha-solve]").getByRole("button", { name: "শুধু ইঙ্গিত" }).tap();
+    await box(page).fill(ASK);
+    const kept = page.waitForResponse((r) => r.url().endsWith("/api/help/chats") && r.request().method() === "PUT");
+    await page.locator("form button[type=submit]").last().tap();
+    await expect(log.locator(".katex").first()).toBeVisible();
+    expect((await kept).status()).toBe(200);
+    expect(sent[0]).toMatchObject({ message: ASK, mode: "hint" });
+    // The next hint stays a hint; the whole solution comes only when asked for.
+    const next = log.locator("[data-disha-next]");
+    await next.getByRole("button", { name: "পরের ধাপের ইঙ্গিত দাও" }).tap();
+    await expect.poll(() => sent.length).toBe(2);
+    await next.getByRole("button", { name: "এবার পুরো সমাধান দেখাও" }).tap();
+    await expect.poll(() => sent.map((s) => s.mode)).toEqual(["hint", "hint", "solve"]);
+    await expect(next).toBeVisible();
+
+    const other = await browser.newContext({ storageState: authFile("student"), viewport: { width: 1280, height: 860 } });
+    try {
+      const pc = await other.newPage();
+      await open(pc);
+      await pc.getByRole("button", { name: "আগের কথোপকথন" }).click();
+      const row = pc.locator("[data-disha-chat]").filter({ hasText: "সরল সুদ" });
+      await expect(row).toContainText("গণিত");
+      await row.getByRole("button").first().click();
+      await expect(pc.getByRole("log", { name: "দিশা" })).toContainText(ASK);
+      await pc.getByRole("button", { name: "আগের কথোপকথন" }).click();
+      await row.getByRole("button", { name: /মুছে ফেলুন/ }).click();
+      await pc.getByRole("button", { name: "মুছে ফেলুন", exact: true }).last().click();
+      await expect(row).toHaveCount(0);
+      await pc.goto("/bn/dashboard/trash");
+      await expect(pc.getByText(ASK.slice(0, 30)).first()).toBeVisible();
+    } finally {
+      await other.close();
+    }
+  });
+
+  test("Stop gives the question back, and a photo is cut before it is sent", async ({ page }) => {
+    await teacher(page, 4000);
+    const log = await open(page);
+    await box(page).fill("e2e থামানোর প্রশ্ন");
+    await page.locator("form button[type=submit]").last().tap();
+    await expect(log.locator("[data-disha-step]")).toBeVisible();
+    await log.getByRole("button", { name: "থামান" }).tap();
+    await expect(box(page)).toHaveValue("e2e থামানোর প্রশ্ন");
+
+    await page.unroute("**/api/help/agent");
+    const sent = await teacher(page);
+    const png = await page.screenshot({ clip: { x: 0, y: 0, width: 300, height: 400 } });
+    await page.locator('[data-disha-file="gallery"]').setInputFiles({ name: "q.png", mimeType: "image/png", buffer: png });
+    const dialog = page.getByRole("dialog", { name: "ছবি ঠিক করে নিন" });
+    await dialog.getByRole("button", { name: "ঘোরান" }).tap();
+    await dialog.getByRole("button", { name: "ছবিটি দিন" }).tap();
+    await page.locator("form button[type=submit]").last().tap();
+    await expect.poll(() => sent.length).toBe(1);
+    expect(sent[0].photo).toMatch(/^\/9j\//);
+  });
+});
+
+test("a guest sees what Disha can do, and nothing is kept in an account", async ({ page }) => {
+  const calls: string[] = [];
+  page.on("request", (r) => r.url().includes("/api/help/chats") && calls.push(r.url()));
+  await teacher(page);
+  const log = await open(page);
+  await expect(log.locator("[data-disha-start]")).toContainText("কী করতে চান?");
+  await box(page).fill(ASK);
+  await page.locator("form button[type=submit]").last().tap();
+  await expect(log.locator(".katex").first()).toBeVisible();
+  expect(calls).toEqual([]);
+});

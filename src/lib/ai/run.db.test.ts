@@ -39,6 +39,12 @@ describe.runIf(process.env.ITEST)("runForUser (local Postgres, AI mocked)", () =
       await expect(runForUser({ ...job, save: async () => { throw new Error("db down"); } })).rejects.toThrow("db down");
       expect(await used()).toBe(1);
 
+      // They pressed Stop while it was being written: nothing is taken.
+      const stop = new AbortController();
+      ai.mockImplementationOnce(async () => (stop.abort(), { provider: "mock", model: "m", text: "good", latencyMs: 1, attempts: [] }));
+      expect((await runForUser({ ...job, stopped: stop.signal })).ok).toBe(false);
+      expect(await used()).toBe(1);
+
       const many = await Promise.all(Array.from({ length: 10 }, () => runForUser(job)));
       expect(many.filter((r) => r.ok)).toHaveLength(9);
       expect(many.filter((r) => !r.ok && r.error === "quota")).toHaveLength(1);

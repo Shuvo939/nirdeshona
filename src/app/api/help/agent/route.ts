@@ -1,5 +1,7 @@
+import { getCloudflareContext } from "@opennextjs/cloudflare";
 import { z } from "zod";
 
+import type { RunStep } from "@/lib/ai/run";
 import { getSessionUser } from "@/lib/auth/session";
 import { ipOf, rateLimited } from "@/lib/edge";
 import { dishaReply } from "@/lib/help/disha";
@@ -26,8 +28,8 @@ const Body = z.object({
 
 /*
  * Disha, the site's assistant (lib/help/disha.ts). The session decides whose account data it may
- * read; the conversation itself is not stored (only the anonymised question, in help_searches, so
- * editors see what people ask).
+ * read. A member's conversation is kept by /api/help/chats, not here; here only the anonymised
+ * question, so editors see what people ask.
  */
 export async function POST(req: Request) {
   if (!sameOrigin(req)) return json({ error: "forbidden" }, 403);
@@ -36,9 +38,44 @@ export async function POST(req: Request) {
   const p = Body.safeParse(await req.json().catch(() => null));
   if (!p.success || (!p.data.message && !p.data.code && !p.data.photo)) return json({ error: "invalid" }, 400);
   const { locale, photo, ...rest } = p.data;
-  try {
-    return json(await dishaReply({ ...rest, uiLocale: locale, viewer: user ? { id: user.id, name: user.name } : null, photo: photo ? Uint8Array.from(atob(photo), (c) => c.charCodeAt(0)).buffer : undefined }));
-  } catch (err) {
-    return errorResponse(err);
-  }
+  const ask = (onStep?: (step: RunStep) => void, stopped?: AbortSignal) => dishaReply({ ...rest, onStep, stopped, uiLocale: locale, viewer: user ? { id: user.id, name: user.name } : null, photo: photo ? Uint8Array.from(atob(photo), (c) => c.charCodeAt(0)).buffer : undefined });
+  if (!req.headers.get("accept")?.includes("application/x-ndjson")) return ask().then(json, errorResponse);
+  /*
+   * One JSON line per step while the AI teacher works, then the reply. The answer itself is never sent in
+   * pieces: it is checked first, and one that fails the checks must not be seen.
+   */
+  const line = new TextEncoder();
+  const stop = new AbortController();
+  const stream = new ReadableStream<Uint8Array>({
+    start(out) {
+      const say = (v: object) => {
+        try {
+          out.enqueue(line.encode(`${JSON.stringify(v)}\n`));
+        } catch {
+          /* they stopped waiting */
+        }
+      };
+      const work = ask((step) => say({ step }), stop.signal)
+        .then((reply) => say({ reply }))
+        .catch((err) => {
+          console.error("[disha]", err instanceof Error ? err.message : err);
+          say({ error: "connection" });
+        })
+        .then(() => {
+          try {
+            out.close();
+          } catch {
+            /* closed by the browser */
+          }
+        });
+      // They may leave before the end: the credits held for it must still be given back.
+      try {
+        getCloudflareContext().ctx.waitUntil(work);
+      } catch {
+        /* not on Workers */
+      }
+    },
+    cancel: () => stop.abort(),
+  });
+  return new Response(stream, { headers: { "content-type": "application/x-ndjson; charset=utf-8", "cache-control": "no-store, no-transform", "x-accel-buffering": "no" } });
 }

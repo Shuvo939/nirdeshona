@@ -1,6 +1,6 @@
 import "server-only";
 
-import { runForUser } from "@/lib/ai/run";
+import { runForUser, type RunStep } from "@/lib/ai/run";
 import { ICT_TUTOR_CONTRACT } from "@/lib/tutor/contract";
 
 import { byKey } from "./content";
@@ -14,7 +14,7 @@ import { lessonText, parseAnswer, systemPrompt, userPrompt, type Turn, type Tuto
  */
 export type IctTutorResult = { ok: true; answer: string; remaining: number | null; model: string; version: string; receipt: string } | { ok: false; error: "exam" | "quota" | "busy" | "photo" | "unavailable" | "rejected" };
 
-export async function askIctTutor(input: { userId: string; mode: TutorMode; question: string; lesson?: string; code?: string; lang?: string; output?: string; history?: Turn[]; photo?: ArrayBuffer; manner?: string; trial?: boolean }): Promise<IctTutorResult> {
+export async function askIctTutor(input: { userId: string; onStep?: (s: RunStep) => void; stopped?: AbortSignal; mode: TutorMode; question: string; lesson?: string; code?: string; lang?: string; output?: string; history?: Turn[]; photo?: ArrayBuffer; manner?: string; trial?: boolean }): Promise<IctTutorResult> {
   const r = await runForUser({
     userId: input.userId,
     action: "tutor",
@@ -22,6 +22,8 @@ export async function askIctTutor(input: { userId: string; mode: TutorMode; ques
     context: () => ({ question: input.question, code: input.code?.trim() ? input.lang : undefined }),
     photo: input.photo,
     trial: input.trial,
+    onStep: input.onStep,
+    stopped: input.stopped,
     request: () => {
       const found = input.lesson ? byKey(input.lesson) : null;
       const lesson = found ? { title: found.lesson.title, text: lessonText(found.lesson.blocks) } : null;

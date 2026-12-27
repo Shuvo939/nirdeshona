@@ -180,6 +180,7 @@ export async function factsOf(userId: string | null, lang: Lang): Promise<Facts>
     course: mine.some((c) => !c.completedAt && c.total > 0),
     due: review?.due ?? 0,
     weak: stats?.weak[0] ? (stats.weak[0].chapter ?? stats.weak[0].subject) : null,
+    weakest: (stats?.weak ?? []).flatMap((w) => (w.chapter ? [w.chapter] : [])).slice(0, 3),
     planEnds: ends ? { trial: plan?.sub?.status === "trialing", days: Math.ceil((ends - Date.now()) / 86_400_000) } : null,
     level: cls?.slug ?? null,
     teacher: cls?.type === "teacher",

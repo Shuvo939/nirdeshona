@@ -613,12 +613,17 @@ export const DOC_PAGES: DocMeta[] = [
   "description": "নির্দেশনার সাম্প্রতিক ফিচার আর পরিবর্তন, নতুনগুলো আগে।",
   "order": 1,
   "updated": "2026-12-28",
-  "minutes": 12,
+  "minutes": 13,
   "headings": [
    {
     "depth": 2,
     "id": "ডিসেম্বর-২০২৬",
     "text": "ডিসেম্বর ২০২৬"
+   },
+   {
+    "depth": 3,
+    "id": "দিশা-আরও-কাজের",
+    "text": "দিশা আরও কাজের"
    },
    {
     "depth": 3,
@@ -1546,7 +1551,7 @@ export const DOC_PAGES: DocMeta[] = [
   "description": "Reading results, merit lists, revising mistakes, the question of the day and streaks.",
   "order": 2,
   "updated": "2026-12-28",
-  "minutes": 9,
+  "minutes": 10,
   "headings": [
    {
     "depth": 2,
@@ -2101,12 +2106,17 @@ export const DOC_PAGES: DocMeta[] = [
   "description": "Recent Nirdeshona features and changes, newest first.",
   "order": 1,
   "updated": "2026-12-28",
-  "minutes": 15,
+  "minutes": 16,
   "headings": [
    {
     "depth": 2,
     "id": "december-2026",
     "text": "December 2026"
+   },
+   {
+    "depth": 3,
+    "id": "a-more-useful-disha",
+    "text": "A more useful Disha"
    },
    {
     "depth": 3,
