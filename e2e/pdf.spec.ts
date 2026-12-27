@@ -11,7 +11,7 @@ import { ACCOUNTS, authFile } from "./global-setup";
  */
 const RUN = "e2e57d00-0000-4000-8000-000000000003";
 const sample = readFileSync("public/samples/photosynthesis-en.pdf");
-const ready = (page: Page) => page.waitForFunction(() => document.documentElement.dataset.heads !== undefined);
+const ready = (page: Page) => page.waitForFunction(() => document.documentElement.dataset.heads !== undefined && !document.querySelector('div[hidden][id^="S:"]'));
 
 async function seed(make = false) {
   const sql = postgres(process.env.DATABASE_URL!, { max: 1, prepare: false, onnotice: () => {} });
@@ -19,6 +19,8 @@ async function seed(make = false) {
   if (make) await sql`insert into tool_runs (id, user_id, tool, title, input, result) values (${RUN}, ${ACCOUNTS.student.id}, 'pdf', 'E2E জীববিজ্ঞান', ${sql.json({ file: "bio.pdf", job: "terms", pages: "২–৩" })}, ${sql.json({ answer: "কোষ নিয়ে", items: [{ front: "কোষ", back: "জীবনের একক", page: 2 }] })})`;
   await sql.end();
 }
+// One after another: they share the rows that are cleaned before and after.
+test.describe.configure({ mode: "default" });
 test.beforeAll(() => seed(true));
 test.afterAll(() => seed());
 test.use({ viewport: { width: 390, height: 844 } });

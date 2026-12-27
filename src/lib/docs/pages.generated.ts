@@ -262,8 +262,8 @@ export const DOC_PAGES: DocMeta[] = [
    },
    {
     "depth": 2,
-    "id": "ছবি-থেকে-লেখা",
-    "text": "ছবি থেকে লেখা"
+    "id": "ছবি-বা-pdf-থেকে-লেখা",
+    "text": "ছবি বা PDF থেকে লেখা"
    },
    {
     "depth": 2,
@@ -614,6 +614,11 @@ export const DOC_PAGES: DocMeta[] = [
     "depth": 2,
     "id": "ডিসেম্বর-২০২৬",
     "text": "ডিসেম্বর ২০২৬"
+   },
+   {
+    "depth": 3,
+    "id": "যেখানে-লেখা-দিতে-হয়-সেখানেই-ছবি-বা-pdf",
+    "text": "যেখানে লেখা দিতে হয়, সেখানেই ছবি বা PDF"
    },
    {
     "depth": 3,
@@ -1725,8 +1730,8 @@ export const DOC_PAGES: DocMeta[] = [
    },
    {
     "depth": 2,
-    "id": "text-from-a-photo",
-    "text": "Text from a photo"
+    "id": "text-from-a-photo-or-pdf",
+    "text": "Text from a photo or PDF"
    },
    {
     "depth": 2,
@@ -2066,12 +2071,17 @@ export const DOC_PAGES: DocMeta[] = [
   "description": "Recent Nirdeshona features and changes, newest first.",
   "order": 1,
   "updated": "2026-12-28",
-  "minutes": 13,
+  "minutes": 14,
   "headings": [
    {
     "depth": 2,
     "id": "december-2026",
     "text": "December 2026"
+   },
+   {
+    "depth": 3,
+    "id": "a-photo-or-a-pdf-wherever-you-type",
+    "text": "A photo or a PDF wherever you type"
    },
    {
     "depth": 3,

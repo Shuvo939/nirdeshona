@@ -19,6 +19,8 @@ async function clean() {
   await sql`delete from notifications where user_id = ${ACCOUNTS.student.id} and href like '%sathi=%'`;
   await sql.end();
 }
+// One after another: they share the rows that are cleaned before and after.
+test.describe.configure({ mode: "default" });
 test.beforeAll(clean);
 test.afterAll(clean);
 

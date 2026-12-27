@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { expect, test, type Page } from "@playwright/test";
 import postgres from "postgres";
 
@@ -27,12 +28,14 @@ async function seed(make = false) {
   }
   await sql.end();
 }
+// One after another: they share the rows that are cleaned before and after.
+test.describe.configure({ mode: "default" });
 test.beforeAll(() => seed(true));
 test.afterAll(() => seed());
 test.use({ viewport: { width: 390, height: 844 } });
 
-/** Buttons work once React has the page. */
-const ready = (page: Page) => page.waitForFunction(() => document.documentElement.dataset.heads !== undefined);
+/** Buttons work once React has the page and nothing is still streaming in. */
+const ready = (page: Page) => page.waitForFunction(() => document.documentElement.dataset.heads !== undefined && !document.querySelector('div[hidden][id^="S:"]'));
 
 test("a guest can play the example quiz and see an example check", async ({ page }) => {
   await page.goto("/bn/study/quiz-maker");
@@ -78,6 +81,40 @@ test("text from a photo is read on the device and lands in the box", async ({ pa
   await page.waitForTimeout(600);
   await page.reload();
   await expect(page.locator("#q-text")).toHaveValue(/Oxygen is given off/);
+});
+
+test("text from a PDF: its own text, and a scanned page read on the device", async ({ page, browser }) => {
+  test.setTimeout(180_000);
+  const paid: string[] = [];
+  page.on("request", (r) => r.method() === "POST" && r.url().includes("/api/study/") && paid.push(r.url()));
+  await page.goto("/bn/study/quiz-maker");
+  await ready(page);
+  const pdf = { name: "photosynthesis.pdf", mimeType: "application/pdf", buffer: readFileSync("public/samples/photosynthesis-en.pdf") };
+  await page.locator('[data-sources] input[type="file"]').setInputFiles(pdf);
+  await page.locator("[data-pdf-take]").click({ timeout: 60_000 });
+  await expect(page.locator("[data-photo-result]")).toHaveValue(/chlorophyll/i, { timeout: 60_000 });
+  await page.locator("[data-photo-use]").click();
+  await expect(page.locator("#q-text")).toHaveValue(/chlorophyll/i);
+
+  // A Bangla PDF whose own text has lost its conjuncts is read as a picture instead.
+  await page.locator('[data-sources] input[type="file"]').setInputFiles({ ...pdf, buffer: readFileSync("public/samples/photosynthesis-bn.pdf") });
+  await page.locator('[aria-label="শেষ পাতা"]').fill("1");
+  await page.locator("[data-pdf-take]").click();
+  await expect(page.locator("[data-photo-result]")).toHaveValue(/সালোকসংশ্লেষণ/, { timeout: 120_000 });
+
+  const paper = await browser.newPage({ viewport: { width: 900, height: 420 } });
+  await paper.setContent('<body style="margin:50px;font:34px/1.7 sans-serif;color:#222">Mitochondria release energy from food.<br>The nucleus holds the instructions of the cell.</body>');
+  const shot = (await paper.screenshot()).toString("base64");
+  await paper.setContent(`<img style="width:100%" src="data:image/png;base64,${shot}">`);
+  const scan = await paper.pdf({ width: "900px", height: "500px" });
+  await paper.close();
+  await page.goto("/bn/study/writing");
+  await ready(page);
+  await page.locator("[data-photo-text]").first().click();
+  await page.locator("[data-photo-pdf]").setInputFiles({ name: "scan.pdf", mimeType: "application/pdf", buffer: scan });
+  await page.locator("[data-pdf-take]").click({ timeout: 60_000 });
+  await expect(page.locator("[data-photo-result]")).toHaveValue(/nucleus holds/i, { timeout: 120_000 });
+  expect(paid).toEqual([]);
 });
 
 test("quiz: history, play, mistakes to revision, share and its end, delete and restore", async ({ browser, baseURL }) => {

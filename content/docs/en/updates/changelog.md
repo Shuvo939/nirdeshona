@@ -7,6 +7,9 @@ updated: 2026-12-28
 
 ## December 2026
 
+### A photo or a PDF wherever you type
+The boxes for notes, written answers, quizzes and posts now take a PDF as well as a photo of the page. Scanned PDFs, and Bangla ones that lose their conjuncts, are read properly on your own device, without credits. [More](/docs/learners/study-tools)
+
 ### The PDF assistant, made anew
 The PDF and your questions are now side by side. Press a page in an answer to open that very place, search inside the PDF, or select text to have it explained or translated. One tap gives a summary, definitions, likely questions or a quiz. Scanned PDFs can be read too, for free, and the file stays on your device. [More](/docs/learners/study-tools)
 
