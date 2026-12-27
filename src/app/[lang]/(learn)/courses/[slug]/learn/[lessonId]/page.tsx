@@ -2,7 +2,9 @@ import { AdSlot } from "@/components/ads/ad-slot";
 import type { Metadata } from "next";
 import { ArrowLeft, ChevronLeft, ChevronRight, ClipboardCheck, Clock, ExternalLink, FileDown, Lock, Megaphone, MessageCircleQuestion, NotebookPen, Paperclip } from "@/components/icons";
 import Link from "@/components/ui/link";
-import { ScrollToCurrent } from "@/components/ui/scroll-to-current";
+import { SideRight, SideShell } from "@/components/ui/side-shell";
+import { CurriculumList } from "@/components/course/curriculum-list";
+import { PageOutline } from "@/components/course/page-outline";
 import { notFound, redirect } from "next/navigation";
 import { after } from "next/server";
 
@@ -18,10 +20,10 @@ import { CurriculumSearch, LessonVideo } from "@/components/course/player-client
 import { StartExamButton } from "@/components/exam/start-button";
 import { getSessionUser, roleAtLeast } from "@/lib/auth/session";
 import { getExamById } from "@/lib/content/queries";
-import { quizState, completedLessonIds, getCourse, getCurriculum, getEnrollment, lessonNotesFor, touchLesson, type Curriculum } from "@/lib/courses";
+import { quizState, completedLessonIds, getCourse, getCurriculum, getEnrollment, lessonNotesFor, touchLesson } from "@/lib/courses";
 import { lockedLessons, nextToDo } from "@/lib/courses/gating";
 import { courseTier, lessonOpen } from "@/lib/courses/access";
-import { HereLesson, LessonPanelButtons, PanelButton } from "@/components/course/panels";
+import { HereLesson, LessonPanelButtons, PanelButton, PanelTiles } from "@/components/course/panels";
 import { PlayerPanels } from "@/components/course/player-panels";
 import { builtinLessonPath } from "@/lib/courses/builtin";
 import { newestNews } from "@/lib/courses/news";
@@ -33,57 +35,9 @@ import { videoEmbed } from "@/lib/courses/video";
 import { formatNumber, isLocale, type Locale } from "@/lib/i18n/config";
 import { getDict } from "@/lib/i18n/dict";
 import { publicUrl } from "@/lib/storage/url";
-import { cn, href } from "@/lib/utils";
+import { href } from "@/lib/utils";
 
 export const metadata: Metadata = { robots: { index: false } };
-
-function Sidebar({ curriculum, current, done, locked, learn, locale }: { curriculum: Curriculum; current: string; done: Set<string>; locked: Set<string>; learn: (id: string) => string; locale: Locale }) {
-  const t = getDict(locale).courses;
-  let n = 0;
-  return (
-    <nav className="flex flex-col">
-      <ScrollToCurrent />
-      {curriculum.map((m, mi) => (
-        <div key={m.id} data-module className="border-b border-border last:border-0">
-          <p className="bg-muted/50 px-4 py-2.5 text-xs font-semibold text-muted-foreground">
-            {formatNumber(mi + 1, locale)}. {m.title}
-          </p>
-          <ul>
-            {m.lessons.map((l) => {
-              n++;
-              const I = KIND_ICON[l.kind];
-              const isCur = l.id === current;
-              return (
-                <li key={l.id} data-lesson={l.title}>
-                  <Link
-                    href={learn(l.id)}
-                    aria-current={isCur ? "page" : undefined}
-                    className={cn("flex items-start gap-3 border-l-[3px] px-4 py-2.5 text-sm transition", isCur ? "border-primary bg-secondary" : "border-transparent hover:bg-muted/60")}
-                  >
-                    <span
-                      className={cn(
-                        "mt-0.5 grid size-5 shrink-0 place-items-center rounded-full border text-[0.6rem] font-bold",
-                        done.has(l.id) ? "border-success bg-success text-white" : "border-border text-muted-foreground",
-                      )}
-                    >
-                      {done.has(l.id) ? "✓" : locked.has(l.id) ? <Lock className="size-2.5" aria-label={t.locked} /> : formatNumber(n, locale)}
-                    </span>
-                    <span className="min-w-0 flex-1">
-                      <span className={cn("block leading-snug", isCur && "font-semibold text-primary", locked.has(l.id) && !isCur && "text-muted-foreground")}>{l.title}</span>
-                      <span className="mt-0.5 flex items-center gap-1 text-xs text-muted-foreground">
-                        <I className="size-3" /> {t.kinds[l.kind]} · {formatNumber(l.minutes, locale)} {t.minutes}
-                      </span>
-                    </span>
-                  </Link>
-                </li>
-              );
-            })}
-          </ul>
-        </div>
-      ))}
-    </nav>
-  );
-}
 
 export default async function LessonPage({ params }: PageProps<"/[lang]/courses/[slug]/learn/[lessonId]">) {
   const { lang, slug, lessonId } = await params;
@@ -136,19 +90,41 @@ export default async function LessonPage({ params }: PageProps<"/[lang]/courses/
   const I = KIND_ICON[lesson.kind];
   const sidebar = (
     <CurriculumSearch placeholder={t.courses.searchLessons} empty={t.courses.noLessonMatch}>
-      <Sidebar curriculum={curriculum} current={lesson.id} done={done} locked={locked} learn={learn} locale={locale} />
+      <CurriculumList curriculum={curriculum} current={lesson.id} done={done} locked={locked} learn={learn} locale={locale} />
     </CurriculumSearch>
   );
   const quizBase = `${self}/quiz`;
   const P = COURSE_PANELS[locale];
+
+  const right = (
+    <div className="course-ui flex flex-col gap-5">
+      {enrollment && (
+        <section className="rounded-3xl bg-card p-4 shadow-soft">
+          <div className="flex items-baseline justify-between gap-3">
+            <h2 className="font-bold">{t.courses.progress}</h2>
+            <span className="text-sm font-bold tabular-nums">{formatNumber(pct, locale)}%</span>
+          </div>
+          <div className="mt-2 h-2 overflow-hidden rounded-full bg-muted">
+            <div className="h-full rounded-full bg-success" style={{ width: `${pct}%` }} />
+          </div>
+          <Link href={href(locale, `/courses/${course.slug}/progress`)} className="mt-3 inline-flex min-h-10 w-full items-center justify-center rounded-2xl bg-muted text-sm font-semibold transition hover:bg-muted/70">
+            {t.courses.myProgress}
+          </Link>
+        </section>
+      )}
+      <PageOutline selector="#lesson-body" title={P.onPage} />
+      <PanelTiles locale={locale} title={P.tools} tutor={t.help.agent.name} courseId={course.id} newsAt={newsAt} news={!popup} />
+      <AdSlot slot="lesson-side" wideOnly off={tier === "pro"} />
+    </div>
+  );
 
   return (
     <div className="course-ui bg-surface">
       <HereLesson id={lesson.id} title={lesson.title} preview={lesson.preview} module={lesson.moduleTitle} />
       <PlayerPanels course={{ id: course.id, slug: course.slug, enrolled: !!enrollment, staff }} builtin={course.builtin} locale={locale} community={t.community} notes={t.notes} hashScope={popup} />
       {/* Course bar */}
-      <div className="sticky top-0 z-30 border-b border-border bg-background/95 backdrop-blur">
-        <div className="mx-auto flex max-w-7xl items-center gap-3 px-4 py-2.5">
+      <div className="sticky top-0 z-30 border-b border-border bg-background/95 backdrop-blur" data-site-header>
+        <div className="mx-auto flex max-w-7xl items-center gap-3 px-4 py-2.5 lg:h-[4.5rem]">
           <Link href={href(locale, `/courses/${course.slug}`)} className="grid size-9 shrink-0 place-items-center rounded-xl hover:bg-muted" aria-label={course.title}>
             <ArrowLeft className="size-4" />
           </Link>
@@ -171,6 +147,7 @@ export default async function LessonPage({ params }: PageProps<"/[lang]/courses/
           <CurriculumDrawer label={t.courses.contents} close={t.ui.close}>
             {sidebar}
           </CurriculumDrawer>
+          <span data-course-dup className="contents">
           {popup && (
             <>
               <PanelButton kind="qa" label={P.qa} className="grid size-9 shrink-0 place-items-center rounded-full bg-muted max-sm:hidden">
@@ -184,20 +161,14 @@ export default async function LessonPage({ params }: PageProps<"/[lang]/courses/
           <PanelButton kind="news" label={P.news} courseId={course.id} newsAt={newsAt} className="grid size-9 shrink-0 place-items-center rounded-full bg-muted">
             <Megaphone className="size-5" />
           </PanelButton>
+          </span>
           <HeaderAccount locale={locale} labels={accountLabels} />
         </div>
       </div>
 
-      <div className="mx-auto grid max-w-7xl gap-6 px-4 py-6 lg:grid-cols-[19rem_minmax(0,1fr)]">
-        <aside className="hidden lg:block">
-          <div className="sticky top-20 max-h-[calc(100dvh-6rem)] overflow-y-auto rounded-3xl border border-border bg-card shadow-soft">
-            <p className="border-b border-border px-4 py-3 font-semibold">{t.courses.contents}</p>
-            {sidebar}
-          </div>
-          <AdSlot slot="lesson-side" wideOnly off={tier === "pro"} className="mt-4" />
-        </aside>
-
-        <main className="flex min-w-0 flex-col gap-5">
+      <SideShell sidebar={<div className="-mx-3 -my-4">{sidebar}</div>} label={t.courses.contents}>
+        <SideRight right={right} label={P.tools}>
+        <main id="main" className="mx-auto flex w-full min-w-0 max-w-3xl flex-col gap-5 px-4 py-6 lg:px-6">
           <header>
             <p className="text-sm text-muted-foreground">
               {lesson.moduleTitle} · {t.courses.lessonOf} {formatNumber(idx + 1, locale)}/{formatNumber(lessons.length, locale)}
@@ -426,7 +397,8 @@ export default async function LessonPage({ params }: PageProps<"/[lang]/courses/
             </>
           )}
         </main>
-      </div>
+        </SideRight>
+      </SideShell>
     </div>
   );
 }

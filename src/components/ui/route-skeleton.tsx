@@ -2,7 +2,7 @@
 
 import { usePathname } from "next/navigation";
 
-import { ArticleSkeleton, ColumnSkeleton, DashboardSkeleton, DashPageSkeleton, ExamsSkeleton, FormSkeleton, QuestionSkeleton, ReadingSkeleton, SectionSkeleton, ToolSkeleton, ToolsSkeleton } from "./skeleton";
+import { ArticleSkeleton, ColumnSkeleton, DashboardSkeleton, DashPageSkeleton, ExamsSkeleton, FormSkeleton, QuestionSkeleton, LessonSkeleton, SectionSkeleton, ToolSkeleton, ToolsSkeleton } from "./skeleton";
 
 const usePath = () => (usePathname() ?? "").replace(/^\/(bn|en)(?=\/|$)/, "").replace(/\/$/, "");
 
@@ -40,5 +40,5 @@ export function SectionRouteSkeleton() {
 }
 
 export function LessonRouteSkeleton() {
-  return usePath().includes("/quiz/") ? <QuestionSkeleton /> : <ReadingSkeleton />;
+  return usePath().includes("/quiz/") ? <QuestionSkeleton /> : <LessonSkeleton />;
 }

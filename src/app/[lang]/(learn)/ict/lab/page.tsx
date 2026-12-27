@@ -1,3 +1,4 @@
+import { IctColumns } from "@/components/ict/course-right";
 import type { Metadata } from "next";
 import {
   Binary,
@@ -77,7 +78,7 @@ export default async function LabsPage({
   const L = t.ict;
   const base = href(lang, "/ict");
   return (
-    <>
+    <IctColumns locale={lang}>
       <PageHero
         compact
         className="max-sm:mt-0"
@@ -94,7 +95,7 @@ export default async function LabsPage({
           </IconArt>
         }
       />
-      <div className="mx-auto flex max-w-6xl flex-col gap-8 px-4 pb-12 pt-2">
+      <div className="mx-auto w-full flex max-w-6xl flex-col gap-8 px-4 pb-12 pt-2">
         {CHAPTERS.filter((c) => LAB_LIST.some((l) => l.chapter === c.n)).map(
           (c) => (
             <section key={c.n}>
@@ -111,6 +112,6 @@ export default async function LabsPage({
           ),
         )}
       </div>
-    </>
+    </IctColumns>
   );
 }

@@ -1133,7 +1133,7 @@ body { --page: var(--canvas); background: var(--page); }
   body:has([data-side-shell]) :is(footer.dark, [data-dash-footer], [data-docs-footer], [data-help-footer], [data-footer-ad]) { display: none; }
   /* A page with a right-hand column brings its own footer, under the middle only. */
   [data-side-shell]:has([data-side-right]) > div > [data-side-footer] { display: none; }
-  body:has([data-side-shell]) :is([data-site-header], [data-social-header]) > div { max-width: none; padding-inline: 1.5rem; }
+  body:has([data-side-shell]) :is([data-site-header], [data-social-header]) > div:not([aria-hidden]) { max-width: none; padding-inline: 1.5rem; }
 
   /* Dashboard: each page's hero is a rounded card, and everything below lines up with its edges.
      (React puts a <template> before a skeleton that arrives with the first HTML.) */
@@ -1263,6 +1263,10 @@ body:has([data-feed^="community-"]) [data-header-subnav] { display: none; }
   --course-card-border: rgb(255 255 255 / 0.09);
   --course-card-shadow: 0 0 0 1px rgb(255 255 255 / 0.03), 0 2px 4px rgb(0 0 0 / 0.4);
   --course-card-shadow-hover: 0 0 0 1px rgb(255 255 255 / 0.06), 0 8px 20px rgb(0 0 0 / 0.5);
+}
+/* Header buttons that the right column has as tiles step aside there. */
+@media (min-width: 80rem) {
+  body:has([data-side-right] > aside) [data-course-dup] { display: none; }
 }
 /* It answers like an app: no grey flash or double-tap zoom on a tap. */
 .course-ui, [data-bottom-bar] { -webkit-tap-highlight-color: transparent; }

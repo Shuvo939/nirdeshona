@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowUpRight, Loader2, Megaphone, MessageCircleQuestion, Minus, NotebookPen, X } from "@/components/icons";
+import { ArrowUpRight, Loader2, Megaphone, MessageCircleQuestion, Minus, NotebookPen, Sparkles, X } from "@/components/icons";
 import dynamic from "next/dynamic";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
@@ -10,6 +10,7 @@ import { useAccount } from "@/components/account/account-provider";
 import { openLogin } from "@/components/auth/login-dialog";
 import { toast } from "@/components/community/toast";
 import type { ThreadLabels } from "@/components/community/comment-thread";
+import { openSathi } from "@/components/help/open-sathi";
 import { useChat } from "@/components/messages/chat-dock";
 import Link from "@/components/ui/link";
 import { Overlay } from "@/components/ui/sheet";
@@ -272,5 +273,35 @@ export function LessonPanelButtons({ locale }: { locale: Locale }) {
         <NotebookPen className="size-5" /> {T.writeShort}
       </button>
     </div>
+  );
+}
+
+/** Right column of the course player: the same popups as tiles, with Disha. */
+export function PanelTiles({ locale, title, tutor, courseId, newsAt, news }: { locale: Locale; title: string; tutor: string; courseId: string; newsAt: string | null; /** Only the announcements and Disha (the popups are switched off). */ news?: boolean }) {
+  const T = COURSE_PANELS[locale];
+  const dot = useNewsDot(courseId, newsAt);
+  const cls = "flex w-full min-w-0 flex-col items-center gap-1.5 rounded-2xl px-0.5 py-2.5 text-xs font-semibold transition hover:bg-muted active:scale-95";
+  const tiles = [
+    ...(news ? [] : [{ label: T.qa, icon: <MessageCircleQuestion className="size-[22px]" />, run: () => openPanel("qa", "lesson") }, { label: T.notes, icon: <NotebookPen className="size-[22px]" />, run: () => openPanel("notes", "lesson") }]),
+    { label: T.news, icon: <Megaphone className="size-[22px]" />, run: () => openPanel("news"), dot },
+    { label: tutor, icon: <Sparkles className="size-[22px]" />, run: () => openSathi() },
+  ];
+  return (
+    <section>
+      <h2 className="mb-2 px-1 font-bold">{title}</h2>
+      <ul className="grid grid-cols-4 gap-1 rounded-3xl bg-card p-2 shadow-soft">
+        {tiles.map((x) => (
+          <li key={x.label}>
+            <button type="button" onClick={x.run} className={cls}>
+              <span className="relative">
+                {x.icon}
+                {x.dot && <NewsDot />}
+              </span>
+              {x.label}
+            </button>
+          </li>
+        ))}
+      </ul>
+    </section>
   );
 }

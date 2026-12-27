@@ -42,7 +42,7 @@ export default async function LabPage({ params }: PageProps<"/[lang]/ict/lab/[la
         crumbs={[{ label: L.title, href: base }, { label: L.labs, href: `${base}/lab` }, { label: L.labNames[lab] }]}
         actions={<TutorButton label={L.tutor} className="h-9 bg-muted px-3 text-foreground" />}
       />
-      <div className="mx-auto flex max-w-6xl flex-col gap-6 px-4 pb-12 pt-2">
+      <div className="mx-auto w-full flex max-w-6xl flex-col gap-6 px-4 pb-12 pt-2">
         <ToolGate tool="labs" locale={lang}>
           <Lab id={lab} locale={lang} L={L} />
         </ToolGate>

@@ -63,7 +63,7 @@ export default async function IctTestAttempt({ params, searchParams }: PageProps
   }
   return (
     <>
-      <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-2 px-4 pt-4">
+      <div className="mx-auto w-full flex max-w-6xl flex-wrap items-center gap-2 px-4 pt-4">
         <Link href={back} className="inline-flex min-h-10 items-center gap-1.5 rounded-full bg-muted px-4 text-sm font-semibold">
           <ArrowLeft className="size-4" /> {from ? t.ict.chapterCheck.title.replace("{n}", formatNumber(from.n, lang)) : T.back}
         </Link>

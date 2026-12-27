@@ -53,23 +53,6 @@ export function CourseProgress({ label, locale }: { label: string; locale: Local
   );
 }
 
-/** The course's sections as tabs (computers); phones get them inside the contents drawer. */
-export function CourseNav({ items }: { items: NavItem[] }) {
-  const path = usePathname();
-  return (
-    <nav className="ml-2 hidden shrink-0 items-center gap-0.5 lg:flex 2xl:ml-4" aria-label="HSC ICT">
-      {items.map((i) => {
-        const on = i.exact ? path === i.href : path.startsWith(i.href);
-        return (
-          <Link key={i.href} href={i.href} aria-current={on ? "page" : undefined} className={cn("whitespace-nowrap rounded-full px-3 py-2 text-sm font-semibold transition", on ? "bg-foreground text-background" : "text-foreground/70 hover:bg-muted hover:text-foreground")}>
-            {i.label}
-          </Link>
-        );
-      })}
-    </nav>
-  );
-}
-
 /** A chapter's own two rows in the contents, around its lessons: its page above, its check below. */
 function ChapterRow({ href, icon, label, on, onOpen }: { href: string; icon: ReactNode; label: string; on: boolean; onOpen: () => void }) {
   return (
@@ -83,15 +66,10 @@ function ChapterRow({ href, icon, label, on, onOpen }: { href: string; icon: Rea
   );
 }
 
-/** Every chapter and lesson with done ticks and Pro locks, searchable; the current lesson is marked. */
-export function CourseContents({ outline, locale, labels: S, left: LT, chapter: C, base, title }: { outline: Outline; locale: Locale; labels: IctLabels["shell"]; left: IctLabels["left"]; chapter: { page: string; check: string }; base: string; title: string; }) {
-  const [open, setOpen] = useState(false);
-  // Other parts of the player (the phone's bottom bar) open the contents with this event.
-  useEffect(() => {
-    const on = () => setOpen(true);
-    window.addEventListener(CONTENTS_EVENT, on);
-    return () => window.removeEventListener(CONTENTS_EVENT, on);
-  }, []);
+type ContentsProps = { outline: Outline; locale: Locale; labels: IctLabels["shell"]; left: IctLabels["left"]; chapter: { page: string; check: string }; base: string };
+
+/** Every chapter and lesson with done ticks and Pro locks, searchable; the current lesson is marked. In the drawer, and (`side`) in the sidebar of computers. */
+function ContentsList({ outline, locale, labels: S, left: LT, chapter: C, base, side, onPick = () => {} }: ContentsProps & { side?: boolean; onPick?: () => void }) {
   const [q, setQ] = useState("");
   const path = usePathname();
   const { me, lessonLocked } = useIctMe();
@@ -108,93 +86,138 @@ export function CourseContents({ outline, locale, labels: S, left: LT, chapter: 
   const chapters = outline
     .map((c) => ({ ...c, lessons: query ? c.lessons.filter((l) => l.title.toLowerCase().includes(query)) : c.lessons }))
     .filter((c) => !query || c.lessons.length > 0);
+  const searchBox = (
+      <label className="flex min-w-0 flex-1 items-center gap-2 rounded-full bg-muted px-3.5">
+        <Search className="size-4 shrink-0 text-muted-foreground" />
+        <input value={q} onChange={(e) => setQ(e.target.value)} placeholder={S.searchLessons} className="h-10 min-w-0 flex-1 bg-transparent text-sm outline-none" />
+      </label>
+  );
+  return (
+    <div className={side ? undefined : "flex min-h-0 flex-1 flex-col"}>
+      {side ? (
+        <div className="sticky -top-4 z-10 -mt-1 bg-card pb-2 pt-1">
+          {searchBox}
+        </div>
+      ) : (
+        <div className="flex items-center gap-2 border-b border-border px-4 py-3">
+          {/* The course home beside the search, only as wide as its name, so the search keeps the room. */}
+          <Link href={base} onClick={onPick} aria-current={path === base ? "page" : undefined} className={cn("inline-flex h-10 shrink-0 items-center gap-1.5 rounded-full px-3 text-[13px] font-semibold transition active:scale-[0.98]", path === base ? "bg-foreground text-background" : "bg-muted hover:bg-muted/70")}>
+            <HomeIcon className="size-4 shrink-0" /> {S.home}
+          </Link>
+          {searchBox}
+        </div>
+      )}
+      <div className={side ? "-mx-3" : "nd-scroll-thin min-h-0 flex-1 overflow-y-auto pb-6"}>
+        {/* Opens at the lesson the learner is on (e.g. chapter 3, lesson 8), not at the top. */}
+        <ScrollToCurrent watch={side ? path : undefined} />
+        {chapters.length === 0 && <p className="px-4 text-sm text-muted-foreground">{S.noMatch}</p>}
+        {chapters.map((c) => {
+          const isShut = !query && !(picked[c.n] ?? c.n === (here ?? 1));
+          const cDone = c.lessons.filter((l) => done.has(l.key)).length;
+          return (
+            <section key={c.n} className="border-b border-border last:border-0">
+              <button
+                type="button"
+                onClick={() => setPicked((s) => ({ ...s, [c.n]: isShut }))}
+                className="flex w-full items-center gap-3 px-4 py-3 text-left hover:bg-muted/50"
+                aria-expanded={!isShut}
+              >
+                <span className="grid size-8 shrink-0 place-items-center rounded-xl bg-foreground text-sm font-bold text-background">{formatNumber(c.n, locale)}</span>
+                <span className="min-w-0 flex-1">
+                  <span className="block text-sm font-semibold leading-snug">{c.title}</span>
+                  <span className="text-xs tabular-nums text-muted-foreground">
+                    {formatNumber(cDone, locale)}/{formatNumber(c.lessons.length, locale)}
+                  </span>
+                </span>
+                <ChevronDown className={cn("size-4 shrink-0 text-muted-foreground transition", !isShut && "rotate-180")} />
+              </button>
+              {!isShut && (
+                <ul className="pb-2">
+                  {!query && <ChapterRow href={`${base}/${c.slug}`} icon={<BookOpen className="size-5 shrink-0" />} label={C.page} on={path.endsWith(`/ict/${c.slug}`)} onOpen={onPick} />}
+                  {c.lessons.map((l, i) => {
+                    const on = current?.l.key === l.key;
+                    const isDone = done.has(l.key);
+                    const locked = lessonLocked(l.key);
+                    return (
+                      <li key={l.key}>
+                        <Link
+                          href={`${base}/${c.slug}/${l.slug}`}
+                          onClick={onPick}
+                          aria-current={on ? "page" : undefined}
+                          className={cn("flex items-start gap-3 border-l-[3px] py-2 pl-5 pr-4 text-sm transition", on ? "border-foreground bg-muted" : "border-transparent hover:bg-muted/50")}
+                        >
+                          <span className={cn("mt-0.5 grid size-5 shrink-0 place-items-center rounded-full border text-[10px] font-bold", isDone ? "border-success bg-success text-background" : "border-border text-muted-foreground")}>
+                            {isDone ? <Check className="size-3" /> : locked ? <Lock className="size-2.5" /> : formatNumber(i + 1, locale)}
+                          </span>
+                          <span className="min-w-0 flex-1">
+                            <span className={cn("block leading-snug", on && "font-semibold")}>{l.title}</span>
+                            <span className="text-xs text-muted-foreground">{S.minutesN.replace("{n}", formatNumber(l.minutes, locale))}
+                              {leftOf.has(l.key) && <span className="font-semibold text-warning">, {leftOf.get(l.key)!.jumped ? LT.jumped : LT.leftN.replace("{n}", formatNumber(leftOf.get(l.key)!.parts.length, locale))}</span>}
+                            </span>
+                          </span>
+                          {marks[l.key] && <BookmarkCheck className="mt-0.5 size-4 shrink-0" />}
+                        </Link>
+                      </li>
+                    );
+                  })}
+                  {!query && (
+                    <ChapterRow
+                      href={`${base}/${c.slug}/${CHECK_SLUG}`}
+                      icon={<CircleCheck className={cn("size-5 shrink-0", done.has(checkKey(c.n)) && "text-success")} />}
+                      label={C.check.replace("{n}", formatNumber(c.n, locale))}
+                      on={path.endsWith(`/ict/${c.slug}/${CHECK_SLUG}`)}
+                      onOpen={onPick}
+                    />
+                  )}
+                </ul>
+              )}
+            </section>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
+/** Phones and tablets: the contents in a drawer. */
+export function CourseContents({ title, ...list }: ContentsProps & { title: string }) {
+  const S = list.labels;
+  const [open, setOpen] = useState(false);
+  // Other parts of the player (the phone's bottom bar) open the contents with this event.
+  useEffect(() => {
+    const on = () => setOpen(true);
+    window.addEventListener(CONTENTS_EVENT, on);
+    return () => window.removeEventListener(CONTENTS_EVENT, on);
+  }, []);
   return (
     <>
-      <button type="button" onClick={() => setOpen(true)} className="grid size-10 shrink-0 place-items-center rounded-full text-muted-foreground transition hover:bg-muted hover:text-foreground" aria-haspopup="dialog" aria-label={S.contents} title={S.contents}>
+      <button type="button" onClick={() => setOpen(true)} className="grid size-10 shrink-0 place-items-center rounded-full text-muted-foreground transition hover:bg-muted hover:text-foreground lg:hidden" aria-haspopup="dialog" aria-label={S.contents} title={S.contents}>
         <ContentsIcon className="size-[26px]" />
       </button>
       <Overlay open={open} onClose={() => setOpen(false)} side="left" title={title} closeLabel={S.close} className="max-sm:w-full max-sm:max-w-none" bodyClassName="flex flex-col">
-        <div className="flex min-h-0 flex-1 flex-col">
-          {/* The course home beside the search, only as wide as its name, so the search keeps the room. */}
-          <div className="flex items-center gap-2 border-b border-border px-4 py-3">
-            <Link href={base} onClick={() => setOpen(false)} aria-current={path === base ? "page" : undefined} className={cn("inline-flex h-10 shrink-0 items-center gap-1.5 rounded-full px-3 text-[13px] font-semibold transition active:scale-[0.98]", path === base ? "bg-foreground text-background" : "bg-muted hover:bg-muted/70")}>
-              <HomeIcon className="size-4 shrink-0" /> {S.home}
-            </Link>
-            <label className="flex min-w-0 flex-1 items-center gap-2 rounded-full bg-muted px-3.5">
-              <Search className="size-4 shrink-0 text-muted-foreground" />
-              <input value={q} onChange={(e) => setQ(e.target.value)} placeholder={S.searchLessons} className="h-10 min-w-0 flex-1 bg-transparent text-sm outline-none" />
-            </label>
-          </div>
-          <div className="nd-scroll-thin min-h-0 flex-1 overflow-y-auto pb-6">
-            {/* Opens at the lesson the learner is on (e.g. chapter 3, lesson 8), not at the top. */}
-            <ScrollToCurrent />
-            {chapters.length === 0 && <p className="px-4 text-sm text-muted-foreground">{S.noMatch}</p>}
-            {chapters.map((c) => {
-              const isShut = !query && !(picked[c.n] ?? c.n === (here ?? 1));
-              const cDone = c.lessons.filter((l) => done.has(l.key)).length;
-              return (
-                <section key={c.n} className="border-b border-border last:border-0">
-                  <button
-                    type="button"
-                    onClick={() => setPicked((s) => ({ ...s, [c.n]: isShut }))}
-                    className="flex w-full items-center gap-3 px-4 py-3 text-left hover:bg-muted/50"
-                    aria-expanded={!isShut}
-                  >
-                    <span className="grid size-8 shrink-0 place-items-center rounded-xl bg-foreground text-sm font-bold text-background">{formatNumber(c.n, locale)}</span>
-                    <span className="min-w-0 flex-1">
-                      <span className="block text-sm font-semibold leading-snug">{c.title}</span>
-                      <span className="text-xs tabular-nums text-muted-foreground">
-                        {formatNumber(cDone, locale)}/{formatNumber(c.lessons.length, locale)}
-                      </span>
-                    </span>
-                    <ChevronDown className={cn("size-4 shrink-0 text-muted-foreground transition", !isShut && "rotate-180")} />
-                  </button>
-                  {!isShut && (
-                    <ul className="pb-2">
-                      {!query && <ChapterRow href={`${base}/${c.slug}`} icon={<BookOpen className="size-5 shrink-0" />} label={C.page} on={path.endsWith(`/ict/${c.slug}`)} onOpen={() => setOpen(false)} />}
-                      {c.lessons.map((l, i) => {
-                        const on = current?.l.key === l.key;
-                        const isDone = done.has(l.key);
-                        const locked = lessonLocked(l.key);
-                        return (
-                          <li key={l.key}>
-                            <Link
-                              href={`${base}/${c.slug}/${l.slug}`}
-                              onClick={() => setOpen(false)}
-                              aria-current={on ? "page" : undefined}
-                              className={cn("flex items-start gap-3 border-l-[3px] py-2 pl-5 pr-4 text-sm transition", on ? "border-foreground bg-muted" : "border-transparent hover:bg-muted/50")}
-                            >
-                              <span className={cn("mt-0.5 grid size-5 shrink-0 place-items-center rounded-full border text-[10px] font-bold", isDone ? "border-success bg-success text-background" : "border-border text-muted-foreground")}>
-                                {isDone ? <Check className="size-3" /> : locked ? <Lock className="size-2.5" /> : formatNumber(i + 1, locale)}
-                              </span>
-                              <span className="min-w-0 flex-1">
-                                <span className={cn("block leading-snug", on && "font-semibold")}>{l.title}</span>
-                                <span className="text-xs text-muted-foreground">{S.minutesN.replace("{n}", formatNumber(l.minutes, locale))}
-                                  {leftOf.has(l.key) && <span className="font-semibold text-warning">, {leftOf.get(l.key)!.jumped ? LT.jumped : LT.leftN.replace("{n}", formatNumber(leftOf.get(l.key)!.parts.length, locale))}</span>}
-                                </span>
-                              </span>
-                              {marks[l.key] && <BookmarkCheck className="mt-0.5 size-4 shrink-0" />}
-                            </Link>
-                          </li>
-                        );
-                      })}
-                      {!query && (
-                        <ChapterRow
-                          href={`${base}/${c.slug}/${CHECK_SLUG}`}
-                          icon={<CircleCheck className={cn("size-5 shrink-0", done.has(checkKey(c.n)) && "text-success")} />}
-                          label={C.check.replace("{n}", formatNumber(c.n, locale))}
-                          on={path.endsWith(`/ict/${c.slug}/${CHECK_SLUG}`)}
-                          onOpen={() => setOpen(false)}
-                        />
-                      )}
-                    </ul>
-                  )}
-                </section>
-              );
-            })}
-          </div>
-        </div>
+        <ContentsList {...list} onPick={() => setOpen(false)} />
       </Overlay>
+    </>
+  );
+}
+
+/** Computers: the left sidebar of every course page. The course's sections as tiles, then its chapters and lessons. */
+export function CourseSide({ items, icons, ...list }: ContentsProps & { items: NavItem[]; icons: ReactNode[] }) {
+  const path = usePathname();
+  return (
+    <>
+      <nav className="grid shrink-0 grid-cols-3 gap-1" aria-label="HSC ICT">
+        {items.map((i, k) => {
+          const on = i.exact ? path === i.href : path.startsWith(i.href);
+          return (
+            <Link key={i.href} href={i.href} aria-current={on ? "page" : undefined} className={cn("flex min-w-0 flex-col items-center gap-1 rounded-2xl px-1 py-2.5 text-xs font-semibold transition", on ? "bg-foreground text-background" : "text-foreground/75 hover:bg-muted hover:text-foreground")}>
+              {icons[k]}
+              <span className="max-w-full truncate">{i.label}</span>
+            </Link>
+          );
+        })}
+      </nav>
+      <ContentsList {...list} side />
     </>
   );
 }

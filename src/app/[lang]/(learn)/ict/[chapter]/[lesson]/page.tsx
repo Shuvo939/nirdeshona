@@ -1,3 +1,4 @@
+import { IctColumns } from "@/components/ict/course-right";
 import type { Metadata } from "next";
 import { BookMarked, Clock, Target } from "@/components/icons";
 import { notFound, permanentRedirect } from "next/navigation";
@@ -56,7 +57,8 @@ export default async function LessonPage({ params }: PageProps<"/[lang]/ict/[cha
   const lessonRowId = course?.lessons.get(key)?.id ?? null;
   const jsonLd = { "@context": "https://schema.org", "@type": "LearningResource", name: l.title, inLanguage: "bn", educationalLevel: "HSC", learningResourceType: "Lesson", timeRequired: `PT${l.minutes}M`, teaches: l.objectives, isPartOf: { "@type": "Course", name: L.name } };
   return (
-    <div className="mx-auto max-w-3xl px-4 pb-28 pt-4 sm:pb-16 sm:pt-6">
+    <IctColumns locale={lang} outline>
+    <div className="mx-auto w-full max-w-3xl px-4 pb-28 pt-4 sm:pb-16 sm:pt-6 lg:px-6">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
       <Crumbs items={[{ label: L.title, href: base }, { label: `${L.chapter} ${formatNumber(c.n, lang)}`, href: `${base}/${c.slug}` }, { label: l.title }]} className="max-sm:hidden" />
       <article className="ict-lesson mt-3 flex flex-col gap-6">
@@ -134,5 +136,6 @@ export default async function LessonPage({ params }: PageProps<"/[lang]/ict/[cha
         />
       </article>
     </div>
+    </IctColumns>
   );
 }

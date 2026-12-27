@@ -80,6 +80,25 @@ test("a chapter's check is saved without counting as a lesson, and its timed tes
   await expect(page).toHaveURL(/\/tests\/[0-9a-f-]{36}\?chapter=3$/);
   await page.request.post(`/api/attempts/${new URL(page.url()).pathname.split("/").pop()}/submit`, { headers: { origin: baseURL! } });
   await page.reload();
-  await expect(page.getByRole("link", { name: "অধ্যায় ৩ যাচাই" })).toHaveAttribute("href", "/bn/ict/number-system-digital-device/test");
-  await expect(page.getByRole("link", { name: "অধ্যায় ৪ শুরু করো" })).toBeVisible();
+  await expect(page.locator("main").getByRole("link", { name: "অধ্যায় ৩ যাচাই" })).toHaveAttribute("href", "/bn/ict/number-system-digital-device/test");
+  await expect(page.locator("main").getByRole("link", { name: "অধ্যায় ৪ শুরু করো" })).toBeVisible();
+});
+
+test("on a computer a lesson sits between the course's lessons and its own tools", async ({ page }) => {
+  await page.setViewportSize({ width: 1366, height: 800 });
+  await page.goto("/bn/ict/number-system-digital-device/binary-arithmetic");
+  const left = page.getByRole("complementary", { name: "কোর্সের পাঠ্যক্রম" });
+  await expect(left.locator('[aria-current="page"]')).toBeInViewport();
+  await expect(left.getByRole("link", { name: "ল্যাব", exact: true })).toHaveAttribute("href", "/bn/ict/lab");
+  const right = page.getByRole("complementary", { name: "টুল" });
+  await expect(right.getByRole("navigation", { name: "এই পাতায়" }).getByRole("link").first()).toBeVisible();
+  // The tools are in the column, so the header does not repeat them; without the column it has them.
+  const notes = page.locator("[data-site-header]").getByRole("button", { name: "নোট", exact: true });
+  await expect(notes).toBeHidden();
+  await fits(page);
+  await shot(page, "lesson-1366");
+  await page.setViewportSize({ width: 1100, height: 800 });
+  await expect(right).toBeHidden();
+  await expect(notes).toBeVisible();
+  await fits(page);
 });

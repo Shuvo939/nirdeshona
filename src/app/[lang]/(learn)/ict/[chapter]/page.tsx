@@ -1,3 +1,4 @@
+import { IctColumns } from "@/components/ict/course-right";
 import type { Metadata } from "next";
 import { CqDeck, ShortQa } from "@/components/ict/question-bank";
 import { ArrowLeft, ArrowRight, CircleCheck, FlaskConical, Target } from "@/components/icons";
@@ -41,8 +42,31 @@ export default async function ChapterPage({ params }: PageProps<"/[lang]/ict/[ch
   const minutes = L.minutesN.replace("{n}", formatNumber(c.lessons.reduce((s, l) => s + l.minutes, 0), lang));
   // The course is one line: the previous chapter's check, this page, its first lesson.
   const before = CHAPTERS.find((x) => x.n === c.n - 1);
-  return (
+  // Beside the lessons on wide screens (the right column), under them elsewhere.
+  const side = (
     <>
+      <section>
+        <GroupTitle>{L.labs}</GroupTitle>
+        <AppList>
+          {c.labs.map((id) => (
+            <AppRow key={id} href={`${base}/lab/${id}`} lead={<RowIcon><FlaskConical /></RowIcon>} title={L.labNames[id]} />
+          ))}
+        </AppList>
+      </section>
+      <section className="rounded-3xl bg-card p-4 shadow-soft">
+        <h2 className="flex items-center gap-2 font-bold">
+          <Target className="size-5" /> {L.objectives}
+        </h2>
+        <ul className="mt-2 flex list-disc flex-col gap-1.5 pl-5 text-[15px]">
+          {c.objectives.map((o) => (
+            <li key={o}>{o}</li>
+          ))}
+        </ul>
+      </section>
+    </>
+  );
+  return (
+    <IctColumns locale={lang} side={side}>
       <PageHero
         className="max-sm:mb-0 max-sm:mt-0 max-sm:border-b-0 sm:mb-0"
         compact
@@ -58,7 +82,7 @@ export default async function ChapterPage({ params }: PageProps<"/[lang]/ict/[ch
         <ChapterGo lessons={lessons} locale={lang} labels={{ start: L.start, continue: L.app.go, again: L.app.again, done: L.app.doneOf }} />
       </PageHero>
 
-      <div className="mx-auto max-w-6xl px-4 pb-12">
+      <div className="mx-auto w-full max-w-6xl px-4 pb-12">
         <Segments
           label={L.app.parts}
           items={[
@@ -66,7 +90,7 @@ export default async function ChapterPage({ params }: PageProps<"/[lang]/ict/[ch
               id: "lessons",
               label: L.lessons,
               panel: (
-                <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_20rem] lg:items-start">
+                <div className="grid gap-6">
                   <AppList ordered>
                     {c.lessons.map((l, i) => (
                       <AppRow
@@ -86,26 +110,7 @@ export default async function ChapterPage({ params }: PageProps<"/[lang]/ict/[ch
                       trail={<LessonTick lesson={checkKey(c.n)} />}
                     />
                   </AppList>
-                  <aside className="flex flex-col gap-6">
-                    <section>
-                      <GroupTitle>{L.labs}</GroupTitle>
-                      <AppList>
-                        {c.labs.map((id) => (
-                          <AppRow key={id} href={`${base}/lab/${id}`} lead={<RowIcon><FlaskConical /></RowIcon>} title={L.labNames[id]} />
-                        ))}
-                      </AppList>
-                    </section>
-                    <section className="rounded-3xl bg-card p-4 shadow-soft">
-                      <h2 className="flex items-center gap-2 font-bold">
-                        <Target className="size-5" /> {L.objectives}
-                      </h2>
-                      <ul className="mt-2 flex list-disc flex-col gap-1.5 pl-5 text-[15px]">
-                        {c.objectives.map((o) => (
-                          <li key={o}>{o}</li>
-                        ))}
-                      </ul>
-                    </section>
-                  </aside>
+                  <aside className="grid gap-6 sm:grid-cols-2 xl:hidden">{side}</aside>
                 </div>
               ),
             },
@@ -151,6 +156,6 @@ export default async function ChapterPage({ params }: PageProps<"/[lang]/ict/[ch
           labels={{ prev: before ? L.chapterCheck.title.replace("{n}", formatNumber(before.n, lang)) : L.shell.home, next: lessons[0].title, prevShort: before ? L.prevShort : L.shell.homeShort, nextShort: L.nextShort, tutor: L.tutor, contents: L.shell.contents, more: L.shell.more, qa: L.shell.qa, search: L.tools.search }}
         />
       </div>
-    </>
+    </IctColumns>
   );
 }

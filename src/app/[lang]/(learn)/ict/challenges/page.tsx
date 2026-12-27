@@ -1,3 +1,4 @@
+import { IctColumns } from "@/components/ict/course-right";
 import type { Metadata } from "next";
 import { Trophy } from "@/components/icons";
 import { notFound } from "next/navigation";
@@ -30,9 +31,9 @@ export default async function ChallengesPage({ params }: PageProps<"/[lang]/ict/
   const L = t.ict;
   const base = href(lang, "/ict");
   return (
-    <>
+    <IctColumns locale={lang}>
       <PageHero compact className="mb-0 max-sm:mt-0 sm:mb-0" title={L.challenges} text={L.challengesText} crumbs={[{ label: t.nav.home, href: href(lang, "/") }, { label: L.title, href: base }, { label: L.challenges }]} aside={<IconArt><Trophy className="size-[38%]" /></IconArt>} />
-      <div className="mx-auto max-w-6xl px-4 pb-12">
+      <div className="mx-auto w-full max-w-6xl px-4 pb-12">
         <Segments
           label={L.challenges}
           items={([1, 2, 3] as const).map((lv) => ({
@@ -56,6 +57,6 @@ export default async function ChallengesPage({ params }: PageProps<"/[lang]/ict/
           }))}
         />
       </div>
-    </>
+    </IctColumns>
   );
 }

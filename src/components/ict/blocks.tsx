@@ -145,7 +145,7 @@ export function Blocks({ blocks, locale, L, lesson }: { blocks: Block[]; locale:
           case "steps":
             return (
               <div key={i} className="not-prose rounded-3xl bg-card p-4 shadow-soft">
-                <p className="mb-2 font-bold"><M>{b.title}</M></p>
+                <p data-title className="mb-2 font-bold"><M>{b.title}</M></p>
                 <ol className="flex flex-col gap-1.5">
                   {b.items.map((s, k) => (
                     <li key={k}>
@@ -222,7 +222,7 @@ export function Blocks({ blocks, locale, L, lesson }: { blocks: Block[]; locale:
           case "flow":
             return (
               <figure key={i} className="not-prose rounded-3xl bg-card p-4 shadow-soft sm:p-5">
-                {b.title && <figcaption className="mb-3 font-bold">{b.title}</figcaption>}
+                {b.title && <figcaption data-title className="mb-3 font-bold">{b.title}</figcaption>}
                 {/* Phones: a compact vertical timeline; computers: connected cards in a row. */}
                 <ol className="relative ml-1 flex flex-col gap-3 border-l-2 border-dashed border-border pl-5 md:hidden">
                   {b.steps.map((st, k) => (
@@ -257,7 +257,7 @@ export function Blocks({ blocks, locale, L, lesson }: { blocks: Block[]; locale:
           case "cards":
             return (
               <div key={i} className="not-prose">
-                {b.title && <p className="mb-2 px-1 font-bold">{b.title}</p>}
+                {b.title && <p data-title className="mb-2 px-1 font-bold">{b.title}</p>}
                 <div className="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
                   {b.items.map((c, k) => (
                     <div key={k} className="flex flex-col rounded-2xl bg-card p-4 shadow-soft">
@@ -272,7 +272,7 @@ export function Blocks({ blocks, locale, L, lesson }: { blocks: Block[]; locale:
           case "example":
             return (
               <div key={i} className="not-prose overflow-hidden rounded-3xl bg-card shadow-soft">
-                <p className="border-b border-border bg-muted/40 px-4 py-3 font-bold sm:px-5"><M>{b.title}</M></p>
+                <p data-title className="border-b border-border bg-muted/40 px-4 py-3 font-bold sm:px-5"><M>{b.title}</M></p>
                 <div className="grid gap-4 p-4 sm:p-5">
                   <div>
                     <p className="text-[11px] font-bold uppercase tracking-wide text-muted-foreground">{Q.given}</p>
@@ -299,7 +299,7 @@ export function Blocks({ blocks, locale, L, lesson }: { blocks: Block[]; locale:
           case "timeline":
             return (
               <figure key={i} className="not-prose rounded-3xl bg-card p-4 shadow-soft sm:p-5">
-                {b.title && <figcaption className="mb-3 font-bold">{b.title}</figcaption>}
+                {b.title && <figcaption data-title className="mb-3 font-bold">{b.title}</figcaption>}
                 <ol className="relative ml-2 border-l-2 border-border">
                   {b.items.map((x, k) => (
                     <li key={k} className="relative pb-4 pl-5 last:pb-0">
@@ -324,7 +324,7 @@ export function Blocks({ blocks, locale, L, lesson }: { blocks: Block[]; locale:
           case "pics":
             return (
               <figure key={i} className="not-prose">
-                {b.title && <figcaption className="mb-2 text-sm font-bold">{b.title}</figcaption>}
+                {b.title && <figcaption data-title className="mb-2 text-sm font-bold">{b.title}</figcaption>}
                 <ul className={cn("grid gap-2.5", b.items.length === 1 ? "grid-cols-1" : b.items.length === 2 || b.items.length === 4 ? "grid-cols-2 lg:grid-cols-4" : "grid-cols-2 sm:grid-cols-3")}>
                   {b.items.map((it) => (
                     <li key={it.pic + it.label} className="flex flex-col items-center gap-1.5 rounded-3xl bg-card p-3 text-center shadow-soft">

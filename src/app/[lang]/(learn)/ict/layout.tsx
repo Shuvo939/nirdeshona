@@ -1,6 +1,8 @@
-import { IctCourseHeader, ictOutline } from "@/components/ict/course-shell";
+import { IctCourseHeader, IctSide, ictOutline } from "@/components/ict/course-shell";
 import { IctMeProvider } from "@/components/ict/me";
 import { IctPrefsProvider } from "@/components/ict/prefs";
+import { SideShell } from "@/components/ui/side-shell";
+import { getDict } from "@/lib/i18n/dict";
 import { isLocale } from "@/lib/i18n/config";
 
 /**
@@ -14,9 +16,11 @@ export default async function IctLayout({ children, params }: LayoutProps<"/[lan
     <IctMeProvider outline={ictOutline()}>
       <IctPrefsProvider>
       <IctCourseHeader locale={locale} />
-      <main id="main" className="course-ui nd-phone-edge flex-1 pb-20 sm:pb-0">
-        {children}
-      </main>
+      <SideShell sidebar={<IctSide locale={locale} />} label={getDict(locale).ict.shell.contentsTitle}>
+        <main id="main" className="course-ui nd-phone-edge flex flex-1 flex-col pb-20 sm:pb-0">
+          {children}
+        </main>
+      </SideShell>
       </IctPrefsProvider>
     </IctMeProvider>
   );

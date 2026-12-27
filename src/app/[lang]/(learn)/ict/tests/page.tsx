@@ -1,3 +1,4 @@
+import { IctColumns } from "@/components/ict/course-right";
 import type { ReactNode } from "react";
 import type { Metadata } from "next";
 import { BadgeCheck, CheckCircle2, Repeat2, Sparkles, Trophy } from "@/components/icons";
@@ -39,9 +40,9 @@ export default async function IctTests({ params }: PageProps<"/[lang]/ict/tests"
     <AppRow lead={<RowIcon>{icon}</RowIcon>} title={title} sub={text} wrap trail={<StartTest kind={kind} locale={lang} L={T} className="bg-success-soft text-success" />} />
   );
   return (
-    <>
+    <IctColumns locale={lang}>
       <PageHero compact className="mb-0 max-sm:mt-0 sm:mb-0" title={T.title} text={T.text} crumbs={[{ label: L.title, href: href(lang, "/ict") }, { label: T.title }]} />
-      <div className="mx-auto max-w-6xl px-4 pb-12">
+      <div className="mx-auto w-full max-w-6xl px-4 pb-12">
         <ToolGate tool="tests" locale={lang}>
           <Segments
             label={T.title}
@@ -124,7 +125,7 @@ export default async function IctTests({ params }: PageProps<"/[lang]/ict/tests"
                 id: "chapter",
                 label: L.chapter,
                 panel: (
-            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            <div className="grid gap-3 sm:grid-cols-2 2xl:grid-cols-3">
               {CHAPTERS.map((c) => {
                 const n = bank?.chapters[c.n]?.questions ?? 0;
                 return (
@@ -191,7 +192,7 @@ export default async function IctTests({ params }: PageProps<"/[lang]/ict/tests"
           />
         </ToolGate>
       </div>
-    </>
+    </IctColumns>
   );
 }
 

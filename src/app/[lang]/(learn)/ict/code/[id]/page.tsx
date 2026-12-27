@@ -22,7 +22,7 @@ export default async function ProjectPage({ params }: PageProps<"/[lang]/ict/cod
   if (!p) notFound();
   const L = getDict(lang).ict;
   return (
-    <div className="mx-auto max-w-6xl px-4 pb-12 pt-4">
+    <div className="mx-auto w-full max-w-6xl px-4 pb-12 pt-4">
       <Crumbs items={[{ label: L.title, href: href(lang, "/ict") }, { label: L.playground, href: href(lang, "/ict/code") }, { label: p.title }]} className="mb-3 max-sm:hidden" />
       <div className="rounded-3xl bg-card p-3 shadow-soft sm:p-4">
         <ToolGate tool="playground" locale={lang}>

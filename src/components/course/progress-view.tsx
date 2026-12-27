@@ -59,7 +59,7 @@ export async function ProgressView({ locale, userId, course, enrollment, crumbs 
           ]
         }
       />
-      <div className="mx-auto flex max-w-5xl flex-col gap-6 px-4">
+      <div className="mx-auto flex w-full max-w-5xl flex-col gap-6 px-4">
         <section className="flex flex-col gap-5 rounded-3xl border border-border bg-card p-5 shadow-soft sm:flex-row sm:items-center sm:p-6">
           <div className="relative size-28 shrink-0 self-center">
             <svg viewBox="0 0 120 120" className="size-full -rotate-90" aria-hidden>
