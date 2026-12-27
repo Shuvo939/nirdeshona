@@ -59,7 +59,7 @@ function Items({
   );
 }
 
-/** "On this page": a sticky outline with the current section marked (computers). */
+/** "On this page", for the right-hand column (SideRight): an outline with the current section marked (computers). */
 export function DocToc({
   headings,
   labels,
@@ -72,7 +72,6 @@ export function DocToc({
   return (
     <nav
       aria-label={labels.onThisPage}
-      className="nd-scroll-thin sticky top-24 max-h-[calc(100dvh-7rem)] overflow-y-auto"
     >
       <p className="mb-2 flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-muted-foreground">
         <ListTree className="size-3.5" /> {labels.onThisPage}

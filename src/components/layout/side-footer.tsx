@@ -141,7 +141,7 @@ export function SideFooterShell({ locale, t, children, className }: { locale: Lo
   return (
     <footer data-side-footer className={cn("mt-auto hidden pt-10 lg:block print:hidden", className)}>
       <div className="border-t border-border px-6 pb-6 pt-7">
-        <div className="mx-auto max-w-5xl">
+        <div className="@container mx-auto max-w-5xl">
           {children}
           <div className={cn("flex items-center justify-between gap-4 text-xs text-muted-foreground", children && "mt-7")}>
             <p className="flex items-center gap-2">
@@ -170,7 +170,7 @@ function Tiles({ title, children }: { title: string; children: ReactNode }) {
   return (
     <nav aria-label={title}>
       <p className="mb-3 font-semibold">{title}</p>
-      <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">{children}</div>
+      <div className="grid grid-cols-2 gap-3 @4xl:grid-cols-4">{children}</div>
     </nav>
   );
 }

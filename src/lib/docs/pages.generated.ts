@@ -560,6 +560,11 @@ export const DOC_PAGES: DocMeta[] = [
    },
    {
     "depth": 3,
+    "id": "নিচের-বার-দিশার-বাবল-আর-ফুটার",
+    "text": "নিচের বার, দিশার বাবল আর ফুটার"
+   },
+   {
+    "depth": 3,
     "id": "ল্যাপটপে-নতুন-সাজ",
     "text": "ল্যাপটপে নতুন সাজ"
    },
@@ -1897,12 +1902,17 @@ export const DOC_PAGES: DocMeta[] = [
   "description": "Recent Nirdeshona features and changes, newest first.",
   "order": 1,
   "updated": "2026-12-27",
-  "minutes": 8,
+  "minutes": 9,
   "headings": [
    {
     "depth": 2,
     "id": "december-2026",
     "text": "December 2026"
+   },
+   {
+    "depth": 3,
+    "id": "bottom-bars-dishas-bubble-and-footers",
+    "text": "Bottom bars, Disha's bubble and footers"
    },
    {
     "depth": 3,

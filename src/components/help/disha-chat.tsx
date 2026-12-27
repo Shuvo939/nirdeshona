@@ -254,37 +254,37 @@ export function DishaChat({
   const chip = "rounded-full border border-border bg-background px-3.5 py-1.5 text-left text-sm font-medium transition hover:bg-muted";
 
   return (
-    <div className={cn("flex min-h-0 flex-col bg-card", variant !== "page" && "w-full", variant === "popup" ? "h-full" : variant === "pane" ? "fixed inset-0 z-50 h-dvh md:static md:z-auto md:h-full md:overflow-hidden md:rounded-3xl md:shadow-soft" : "h-[calc(100dvh-11rem)] min-h-[28rem] overflow-hidden rounded-3xl shadow-soft", className)}>
+    <div className={cn("@container flex min-h-0 flex-col bg-card", variant !== "page" && "w-full", variant === "popup" ? "h-full" : variant === "pane" ? "fixed inset-0 z-50 h-dvh md:static md:z-auto md:h-full md:overflow-hidden md:rounded-3xl md:shadow-soft" : "h-[calc(100dvh-11rem)] min-h-[28rem] overflow-hidden rounded-3xl shadow-soft", className)}>
       {/* Who you're talking to */}
-      <div className="flex items-center gap-2.5 border-b border-border px-3 py-2.5 sm:px-4">
+      <div className={cn("flex items-center border-b border-border", variant === "popup" ? "gap-1.5 px-1.5 py-1.5 pl-3" : "gap-2.5 px-3 py-2.5 sm:px-4")}>
         {backHref && (
           <Link href={backHref} aria-label={L.back} className={cn(iconBtn, "-ml-1.5 text-foreground md:hidden")}>
             <ArrowLeft className="size-5" />
           </Link>
         )}
-        <DishaFace className="size-10" />
+        <DishaFace className={variant === "popup" ? "size-9 max-sm:size-10" : "size-10"} />
         <div className="min-w-0 flex-1">
           <p className="truncate font-bold leading-tight">{L.name}</p>
           <p className="truncate text-xs text-muted-foreground">{L.role}</p>
         </div>
         {user && (
           <button type="button" onClick={() => setList((l) => (l ? null : readChats(user.id)))} aria-pressed={!!list} title={L.history} aria-label={L.history} className={cn(iconBtn, list && "bg-muted text-foreground")}>
-            <History className="size-[18px]" />
+            <History className="size-4" />
           </button>
         )}
         {(msgs.length > 0 || list) && (
           <button type="button" onClick={fresh} title={L.newChat} aria-label={L.newChat} className={iconBtn}>
-            <SquarePen className="size-[18px]" />
+            <SquarePen className="size-4" />
           </button>
         )}
         {onMinimize && (
           <button type="button" onClick={onMinimize} title={L.minimize} aria-label={L.minimize} className={iconBtn}>
-            <Minus className="size-[18px]" />
+            <Minus className="size-4" />
           </button>
         )}
         {onClose && (
           <button type="button" onClick={onClose} title={L.close} aria-label={L.close} className={iconBtn}>
-            <X className="size-[18px]" />
+            <X className="size-4" />
           </button>
         )}
       </div>
@@ -532,7 +532,8 @@ export function DishaChat({
 function AgentBubble({ text, failed, onRetry, retry, children }: { text: string; failed?: boolean; onRetry?: () => void; retry?: string; children?: React.ReactNode }) {
   return (
     <li className="flex items-end gap-2">
-      <DishaFace className="size-8 max-sm:hidden" dot={false} />
+      {/* In a chat window or on a phone the width goes to the answer. */}
+      <DishaFace className="hidden size-8 @xl:grid" dot={false} />
       <div className="min-w-0 max-w-[92%]">
         <div className={cn("rounded-3xl rounded-bl-lg px-4 py-2.5 text-[15px] leading-relaxed", failed ? "bg-danger-soft text-danger" : "bg-muted")}>
           <div className="chat-md break-words [&_pre]:my-2 [&_pre]:overflow-x-auto [&_pre]:rounded-xl [&_pre]:bg-[#0f1115] [&_pre]:p-3 [&_pre]:text-[13px] [&_pre]:text-[#e6e6e6] [&_table]:my-2 [&_table]:block [&_table]:overflow-x-auto [&_td]:border [&_td]:border-border [&_td]:px-2 [&_td]:py-1 [&_th]:border [&_th]:border-border [&_th]:px-2 [&_th]:py-1">

@@ -211,14 +211,14 @@ export function CourseTabBar({ items, icons, search, more }: { items: NavItem[];
   const rest = path.replace(/^\/(bn|en)\/ict\/?/, "").split("/").filter(Boolean);
   if (hasLessonBar(rest)) return null;
   return (
-    <nav data-bottom-bar className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-background/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-md sm:hidden print:hidden" aria-label="HSC ICT">
+    <nav data-bottom-bar className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-background/95 backdrop-blur-md sm:hidden print:hidden" aria-label="HSC ICT">
       <ul className="grid grid-cols-6">
         {[items[0]].map((i, k) => {
           const on = i.exact ? path === i.href : path.startsWith(i.href);
           return (
             <li key={i.href}>
-              <Link href={i.href} aria-current={on ? "page" : undefined} className="flex h-14 items-center justify-center px-0.5">
-                <span className={cn("flex w-full max-w-[4.75rem] flex-col items-center gap-0.5 rounded-2xl py-1 text-[11px] transition", on ? "bg-muted font-bold text-foreground" : "font-semibold text-muted-foreground")}>
+              <Link href={i.href} aria-current={on ? "page" : undefined} className={cn("flex h-[calc(3.75rem+env(safe-area-inset-bottom))] pb-[env(safe-area-inset-bottom)] items-center justify-center transition active:bg-muted", on && "bg-muted")}>
+                <span className={cn("flex w-full min-w-0 flex-col items-center gap-0.5 text-[11px]", on ? "font-bold text-foreground" : "font-semibold text-muted-foreground")}>
                   {icons[k]}
                   <span className="max-w-full truncate px-1">{i.label}</span>
                 </span>
@@ -230,8 +230,8 @@ export function CourseTabBar({ items, icons, search, more }: { items: NavItem[];
           const on = path.startsWith(i.href);
           return (
             <li key={i.href}>
-              <Link href={i.href} aria-current={on ? "page" : undefined} className="flex h-14 items-center justify-center px-0.5">
-                <span className={cn("flex w-full max-w-[4.75rem] flex-col items-center gap-0.5 rounded-2xl py-1 text-[11px] transition", on ? "bg-muted font-bold text-foreground" : "font-semibold text-muted-foreground")}>
+              <Link href={i.href} aria-current={on ? "page" : undefined} className={cn("flex h-[calc(3.75rem+env(safe-area-inset-bottom))] pb-[env(safe-area-inset-bottom)] items-center justify-center transition active:bg-muted", on && "bg-muted")}>
+                <span className={cn("flex w-full min-w-0 flex-col items-center gap-0.5 text-[11px]", on ? "font-bold text-foreground" : "font-semibold text-muted-foreground")}>
                   {icons[k + 1]}
                   <span className="max-w-full truncate px-1">{i.label}</span>
                 </span>
@@ -240,16 +240,16 @@ export function CourseTabBar({ items, icons, search, more }: { items: NavItem[];
           );
         })}
         <li>
-          <button type="button" onClick={() => openTool("search")} aria-haspopup="dialog" className="flex h-14 w-full items-center justify-center px-0.5">
-            <span className="flex w-full max-w-[4.75rem] flex-col items-center gap-0.5 rounded-2xl py-1 text-[11px] font-semibold text-muted-foreground">
+          <button type="button" onClick={() => openTool("search")} aria-haspopup="dialog" className="flex h-[calc(3.75rem+env(safe-area-inset-bottom))] pb-[env(safe-area-inset-bottom)] w-full items-center justify-center transition active:bg-muted">
+            <span className="flex w-full min-w-0 flex-col items-center gap-0.5 text-[11px] font-semibold text-muted-foreground">
               {search.icon}
               <span className="max-w-full truncate px-1">{search.label}</span>
             </span>
           </button>
         </li>
         <li>
-          <button type="button" onClick={() => window.dispatchEvent(new Event(MORE_EVENT))} className="flex h-14 w-full items-center justify-center px-0.5">
-            <span className="flex w-full max-w-[4.75rem] flex-col items-center gap-0.5 rounded-2xl py-1 text-[11px] font-semibold text-muted-foreground">
+          <button type="button" onClick={() => window.dispatchEvent(new Event(MORE_EVENT))} className="flex h-[calc(3.75rem+env(safe-area-inset-bottom))] pb-[env(safe-area-inset-bottom)] w-full items-center justify-center transition active:bg-muted">
+            <span className="flex w-full min-w-0 flex-col items-center gap-0.5 text-[11px] font-semibold text-muted-foreground">
               <span className="relative">
                 {more.icon}
                 {newsDot && <NewsDot />}
@@ -354,7 +354,7 @@ export function QaHeaderButton({ label }: { label: string }) {
   const talk = useCourseTalk();
   if (talk.old && !(rest.length === 2 && !TOOL_ROOTS.includes(rest[0]))) return null;
   return (
-    <button type="button" onClick={() => talk.open("qa")} aria-label={label} title={label} className="inline-flex h-10 items-center gap-1.5 rounded-full bg-muted px-2.5 text-sm font-semibold text-muted-foreground transition hover:text-foreground max-sm:hidden lg:px-3">
+    <button type="button" onClick={() => talk.open("qa")} aria-label={label} title={label} className="inline-flex h-10 items-center gap-1.5 rounded-full bg-foreground/[0.07] px-2.5 text-sm font-semibold text-muted-foreground transition hover:text-foreground max-sm:hidden lg:px-3">
       <QaIcon className="size-5" /> <span className="max-lg:hidden">{label}</span>
     </button>
   );
@@ -370,7 +370,7 @@ export function TestsHeaderLink({ href, label, children }: { href: string; label
       aria-label={label}
       title={label}
       aria-current={on ? "page" : undefined}
-      className={cn("grid size-9 shrink-0 place-items-center rounded-full transition active:scale-95 lg:hidden", on ? "bg-foreground text-background" : "bg-muted text-muted-foreground hover:bg-muted/70 hover:text-foreground")}
+      className={cn("grid size-9 shrink-0 place-items-center rounded-full transition active:scale-95 lg:hidden", on ? "bg-foreground text-background" : "bg-foreground/[0.07] text-muted-foreground hover:bg-foreground/[0.12] hover:text-foreground")}
     >
       {children}
     </Link>
@@ -385,7 +385,7 @@ export function HeaderNext({ base, label }: { base: string; label: string }) {
   const nextHref = next ? `${base}/${next.chapter}/${next.lesson}` : null;
   if (!next || !nextHref || path === nextHref) return null;
   return (
-    <Link href={nextHref} className="hidden h-9 min-w-0 max-w-[10rem] items-center gap-1.5 rounded-full border border-border px-3 text-sm font-semibold transition hover:bg-muted xl:inline-flex 2xl:max-w-[18rem]" title={next.title}>
+    <Link href={nextHref} className="hidden h-9 min-w-0 max-w-[10rem] items-center gap-1.5 rounded-full border border-border px-3 text-sm font-semibold transition hover:bg-muted min-[1400px]:inline-flex 2xl:max-w-[18rem]" title={next.title}>
       <PlayCircle className="size-[18px] shrink-0 text-success" />
       <span className="shrink-0 text-muted-foreground max-2xl:hidden">{label}</span>
       <span className="truncate">{next.title}</span>
@@ -435,7 +435,7 @@ export function LessonScroll({ base }: { base: string }) {
 export function NotesHeaderButton({ label, children }: { label: string; children: ReactNode }) {
   const talk = useCourseTalk();
   return (
-    <button type="button" onClick={() => talk.open("notes")} aria-label={label} title={label} className="grid size-9 shrink-0 place-items-center rounded-full bg-muted text-muted-foreground transition lg:size-10 hover:bg-muted/70 hover:text-foreground active:scale-95">
+    <button type="button" onClick={() => talk.open("notes")} aria-label={label} title={label} className="grid size-9 shrink-0 place-items-center rounded-full bg-foreground/[0.07] text-muted-foreground transition lg:size-10 hover:bg-foreground/[0.12] hover:text-foreground active:scale-95">
       {children}
     </button>
   );
@@ -445,7 +445,7 @@ export function NotesHeaderButton({ label, children }: { label: string; children
 export function NewsHeaderButton({ label, children }: { label: string; children: ReactNode }) {
   const { course } = useIctMe();
   return (
-    <PanelButton kind="news" label={label} courseId={course?.id} newsAt={course?.newsAt} className="grid size-9 shrink-0 lg:size-10 place-items-center rounded-full bg-muted text-muted-foreground transition hover:bg-muted/70 hover:text-foreground active:scale-95 max-sm:hidden">
+    <PanelButton kind="news" label={label} courseId={course?.id} newsAt={course?.newsAt} className="grid size-9 shrink-0 lg:size-10 place-items-center rounded-full bg-foreground/[0.07] text-muted-foreground transition hover:bg-foreground/[0.12] hover:text-foreground active:scale-95 max-sm:hidden">
       {children}
     </PanelButton>
   );
