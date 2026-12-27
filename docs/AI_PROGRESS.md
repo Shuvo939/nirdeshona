@@ -6,8 +6,8 @@ continues from the first step that is not done.
 
 | Step | Work | State |
 |---|---|---|
-| 1 | Disha and chats always a popup on phones; the header's theme button | done (#PR) |
-| 2 | No site-wide daily AI limits | to do |
+| 1 | Disha and chats always a popup on phones; the header's theme button | done (#418) |
+| 2 | No site-wide daily AI limits | done |
 | 3 | Leftover "article" wording and pages (W0) | to do |
 | 4 | New plans and prices, then AI credits and packs | to do |
 | 5 | Disha: feedback, reports, the admin section | to do |
@@ -25,6 +25,8 @@ continues from the first step that is not done.
   popup open. A chat address opened directly on a phone goes to the page the person came from (or the home page)
   with `?chat=`, which the dock reads once and removes. Guests get Disha as a popup on computers too, because the
   messages page needs an account.
+- **Step 2.** The optional monthly limit is in US dollars, from our own estimate (list prices, thinking tokens included).
+  All marking is exempt, practice too, so no result waits because of it.
 
 ## Left for Shuvo
 

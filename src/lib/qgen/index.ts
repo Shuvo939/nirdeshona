@@ -23,7 +23,7 @@ import { estimateCost, generationPrompt, QGEN_PROMPT_VERSION, verificationPrompt
  */
 
 export const BATCH = 5;
-export const MAX_JOB = 100;
+export const MAX_JOB = 1000;
 /** A job stops asking once it has asked for this many times its count (too many drafts dropped). */
 const ASK_LIMIT = 2;
 
@@ -188,7 +188,7 @@ export async function processQgenJob(jobId: string, queueNext = true): Promise<"
     const p = generationPrompt({ ...ctx, language, types, difficulties: plan, instructions: job.instructions });
     gen = await completeJson({ system: p.system, user: p.user, maxOutputTokens: 6000, temperature: 0.7, feature: "qgen" });
   } catch (err) {
-    if (err instanceof AiBudgetError) return finish("stopped", "Today's AI budget for the question factory is used up (Settings → AI budget). Resume tomorrow or raise the cap.");
+    if (err instanceof AiBudgetError) return finish("stopped", "The AI limit you set is reached (Settings → AI budget). Raise it or set it to 0, then resume.");
     return finish("failed", `Generation failed: ${err instanceof Error ? err.message.slice(0, 300) : String(err)}`);
   }
   add(usage(gen));
@@ -311,7 +311,7 @@ export async function processQgenJob(jobId: string, queueNext = true): Promise<"
   if (!after_ || after_.status !== "running") return "stopped";
   if (after_.made >= after_.count) return finish("done");
   if (after_.asked >= after_.count * ASK_LIMIT) return finish("done", `Stopped after ${after_.asked} drafts: too many were dropped by the checks.`);
-  if (verifyFailed === "budget") return finish("stopped", "Today's AI budget for the question factory is used up (Settings → AI budget). Resume tomorrow or raise the cap.");
+  if (verifyFailed === "budget") return finish("stopped", "The AI limit you set is reached (Settings → AI budget). Raise it or set it to 0, then resume.");
   if (queueNext) await enqueue(jobId);
   return "more";
 }

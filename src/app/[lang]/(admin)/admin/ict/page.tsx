@@ -61,7 +61,7 @@ export default async function IctAdmin({ params }: PageProps<"/[lang]/admin/ict"
             </div>
           ))}
         </div>
-        <p className="mt-2 text-xs text-muted-foreground">AI tutor calls share the site&apos;s tutor quota and daily budget (Settings → AI budget → tutor) and appear in Usage under &ldquo;tutor&rdquo;.</p>
+        <p className="mt-2 text-xs text-muted-foreground">AI tutor calls count towards each member&apos;s own allowance and appear in Usage under &ldquo;tutor&rdquo;.</p>
       </Card>
       <h2 className="mb-2 font-bold">Lessons ({n(totals.lessons)})</h2>
       <Table head={["Lesson", "Readers", "Finished", "Check accuracy"]}>

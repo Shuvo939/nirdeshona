@@ -35,6 +35,7 @@ const LIMITS = {
   "starter.perChapter": { group: "Starter bank", label: "Target questions per chapter", help: "Active + waiting review + still being made count towards it.", min: 0, max: 1000, def: 40 },
   "starter.reviewCap": { group: "Starter bank", label: "Questions waiting review before new batches stop", help: "Growth follows review capacity: nothing more is queued while this many wait.", min: 0, max: 20_000, def: 300 },
   "starter.batch": { group: "Starter bank", label: "Questions per starter job", help: "", min: 5, max: 100, def: 20 },
+  "ai.monthUsd": { group: "AI budget", label: "AI spending limit per month, whole site", help: "0 = off. When on, AI tools pause for the rest of the month (Dhaka time) once the estimated cost reaches it. Exam marking and safety checks never pause.", min: 0, max: 100_000, def: 0, unit: "US$" },
   "ai.checks": { group: "AI answers", label: "Check AI answers before showing them", help: "1 = PDF assistant, tutors, summary, quiz, coach and written-answer replies are checked by code (pages, sources, language, made-up numbers); one that fails is asked for once more, and never shown if it fails again. Adds up to one AI call. 0 = off.", min: 0, max: 1, def: 0 },
   "grading.v2": { group: "AI answers", label: "Mark written answers by checks (grade-v2)", help: "1 = the AI only says which approved checks an answer meets, and code adds the marks. Needs a fixed model in GRADING_MODEL and approved checks on the question; every other answer is marked the old way. 0 = off.", min: 0, max: 1, def: 0 },
   "media.alertMb": { group: "Storage", label: "Warn when stored files pass", help: "Shown on the media page and the admin home. R2 includes 10 GB free; 0 = never warn.", min: 0, max: 1_000_000, def: 8000, unit: "MB" },
@@ -58,13 +59,17 @@ const ROLE_CAPS = {
   "roles.writer.postsPerDay": { group: "Roles", role: "writer", label: "Posts sent for review per writer per day", help: "0 = no limit.", min: 0, max: 100, def: 0 },
 } satisfies Record<string, Def>;
 
-/** AI features with a daily cap (they log every call to ai_calls, which is what is counted). */
+/**
+ * AI features that can be given a daily cap for the whole site. None has one: what a member may use is
+ * decided by their plan, and the whole site is never "busy" because others used it. A cap is an
+ * emergency brake (every call is logged to ai_calls, which is what is counted).
+ */
 export const AI_BUDGET_FEATURES = ["grading", "translation", "article-translation", "support", "qgen", "tutor", "summary", "writing", "coach", "quizmaker", "pdf"] as const;
 export type AiBudgetFeature = (typeof AI_BUDGET_FEATURES)[number];
 const AI_LABEL: Record<AiBudgetFeature, { label: string; help: string }> = {
   grading: { label: "Answer grading calls per day", help: "Over the cap, written answers go to a teacher instead." },
   translation: { label: "Comment translation calls per day", help: "Over the cap, the free Workers AI backup translates instead." },
-  "article-translation": { label: "Article translation calls per day", help: "Editors' one-click translations." },
+  "article-translation": { label: "Blog post translation calls per day", help: "Editors' one-click translations." },
   qgen: { label: "Question factory calls per day", help: "AI question writing and checking (about 2 calls per 5 questions). Over the cap, running jobs stop and can be resumed the next day." },
   tutor: { label: "AI tutor calls per day", help: "Study questions from signed-in members (each person also has a daily quota from their plan, feature ai.tutor). Over the cap the tutor says it is busy until tomorrow." },
   summary: { label: "Note summary calls per day", help: "Members' AI summaries of their own lesson notes (unchanged notes reuse the saved summary). Over the cap members are told to try tomorrow." },
@@ -75,7 +80,7 @@ const AI_LABEL: Record<AiBudgetFeature, { label: string; help: string }> = {
   support: { label: "Help-centre agent calls per day", help: "Disha answers from Nirdeshona's own help first; AI only for questions nothing else covers. Over the cap it offers the support form." },
 };
 const AI_DEFS = Object.fromEntries(
-  AI_BUDGET_FEATURES.map((f) => [`ai.${f}`, { group: "AI budget", label: AI_LABEL[f].label, help: `${AI_LABEL[f].help} 0 = no cap.`, min: 0, max: 100_000, def: f === "support" ? 150 : f === "qgen" ? 200 : f === "tutor" ? 300 : f === "summary" ? 200 : f === "writing" ? 200 : f === "coach" ? 200 : f === "quizmaker" ? 200 : f === "pdf" ? 300 : 0, unit: "calls" } satisfies Def]),
+  AI_BUDGET_FEATURES.map((f) => [`ai.${f}`, { group: "AI budget", label: AI_LABEL[f].label, help: `${AI_LABEL[f].help} 0 = no cap.`, min: 0, max: 100_000, def: 0, unit: "calls" } satisfies Def]),
 ) as Record<`ai.${AiBudgetFeature}`, Def>;
 export const isAiBudgetFeature = (f: string): f is AiBudgetFeature => (AI_BUDGET_FEATURES as readonly string[]).includes(f);
 

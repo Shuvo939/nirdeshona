@@ -6,6 +6,7 @@ import { capsFor, chatBody, geminiConfig } from "./body";
 import type { JsonSchema } from "./contract";
 import { rateLimitCooldown } from "./limits";
 import type { Payer } from "./payer";
+import { dhakaMonthStart, estimateCost, isAlwaysOn } from "./prices";
 
 /*
  * AI provider layer. Grading code calls completeJson() only; which provider answers is
@@ -45,19 +46,35 @@ export class AiError extends Error {
   }
 }
 
-/** The admin-set daily cap for this feature is used up (Admin → Settings → AI budget). */
+/** A limit the owner switched on is reached: this feature's daily cap, or the month's spending (Admin → Settings → AI budget; both are off by default). */
 export class AiBudgetError extends AiError {
   constructor(readonly feature: string) {
-    super(`Daily AI budget for ${feature} is used up`, false);
+    super(`The AI budget set for ${feature} is used up`, false);
   }
+}
+
+/** The month's spending limit, when one is set: the estimate is read at most once a minute per isolate. */
+let month: { at: number; usd: number } | null = null;
+async function overMonth(feature: string, limit: number): Promise<boolean> {
+  if (limit <= 0 || isAlwaysOn(feature)) return false;
+  if (!month || Date.now() - month.at > 60_000) {
+    const [{ db }, { aiCalls }, { and, eq, gte, sum }] = await Promise.all([import("@/lib/db"), import("@/lib/db/schema"), import("drizzle-orm")]);
+    const rows = await db
+      .select({ model: aiCalls.model, input: sum(aiCalls.inputTokens), output: sum(aiCalls.outputTokens) })
+      .from(aiCalls)
+      .where(and(eq(aiCalls.payer, "platform"), gte(aiCalls.createdAt, dhakaMonthStart())))
+      .groupBy(aiCalls.model);
+    month = { at: Date.now(), usd: rows.reduce((s, r) => s + estimateCost(r.model, Number(r.input ?? 0), Number(r.output ?? 0)), 0) };
+  }
+  return month.usd >= limit;
 }
 
 /** Over the feature's daily cap? Counts the ai_calls rows the platform paid for (every attempt is a paid call). Never throws. */
 async function overBudget(feature: string): Promise<boolean> {
   try {
-    const { isAiBudgetFeature } = await import("@/lib/settings/defs");
+    const [{ isAiBudgetFeature }, { setting }] = await Promise.all([import("@/lib/settings/defs"), import("@/lib/settings")]);
+    if (await overMonth(feature, await setting("ai.monthUsd"))) return true;
     if (!isAiBudgetFeature(feature)) return false;
-    const { setting } = await import("@/lib/settings");
     const cap = await setting(`ai.${feature}`);
     if (cap <= 0) return false;
     const [{ db }, { aiCalls }, { and, count, eq, gt }] = await Promise.all([import("@/lib/db"), import("@/lib/db/schema"), import("drizzle-orm")]);
@@ -93,6 +110,10 @@ async function send(url: string, headers: Record<string, string>, req: AiRequest
   return text;
 }
 
+type GeminiUsage = { promptTokenCount?: number; candidatesTokenCount?: number; thoughtsTokenCount?: number };
+/** Thinking is billed as output. */
+const geminiOutput = (u?: GeminiUsage) => (u?.candidatesTokenCount === undefined && u?.thoughtsTokenCount === undefined ? undefined : (u.candidatesTokenCount ?? 0) + (u.thoughtsTokenCount ?? 0));
+
 const geminiUrl = (model: string) => `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`;
 
 const gemini: Provider = {
@@ -108,10 +129,12 @@ const gemini: Provider = {
     }));
     const data = JSON.parse(body) as {
       candidates?: { content?: { parts?: { text?: string }[] } }[];
-      usageMetadata?: { promptTokenCount?: number; candidatesTokenCount?: number };
+      usageMetadata?: GeminiUsage;
+      modelVersion?: string;
     };
     const text = data.candidates?.[0]?.content?.parts?.map((p) => p.text ?? "").join("") ?? "";
-    return { model, text, inputTokens: data.usageMetadata?.promptTokenCount, outputTokens: data.usageMetadata?.candidatesTokenCount };
+    // The model that really answered: an alias ("…-latest") names it here.
+    return { model: data.modelVersion || model, text, inputTokens: data.usageMetadata?.promptTokenCount, outputTokens: geminiOutput(data.usageMetadata) };
   },
 };
 
@@ -251,11 +274,11 @@ export async function completeJsonWithFile(req: AiRequest, file: { data: ArrayBu
       contents: [{ role: "user", parts: [{ inlineData: { mimeType: file.mime, data: toBase64(file.data) } }, { text: r.user }] }],
       generationConfig: geminiConfig(r, 8192),
     }));
-    const data = JSON.parse(body) as { candidates?: { content?: { parts?: { text?: string }[] } }[]; usageMetadata?: { promptTokenCount?: number; candidatesTokenCount?: number } };
+    const data = JSON.parse(body) as { candidates?: { content?: { parts?: { text?: string }[] } }[]; usageMetadata?: GeminiUsage };
     const text = data.candidates?.[0]?.content?.parts?.map((p) => p.text ?? "").join("") ?? "";
     const latencyMs = Date.now() - started;
     const inputTokens = data.usageMetadata?.promptTokenCount;
-    const outputTokens = data.usageMetadata?.candidatesTokenCount;
+    const outputTokens = geminiOutput(data.usageMetadata);
     attempts.push({ provider: "gemini", model, ok: true, status: null, error: null, latencyMs, inputTokens, outputTokens, restUntil: null });
     return { provider: "gemini", model, text, inputTokens, outputTokens, latencyMs, attempts };
   } catch (err) {

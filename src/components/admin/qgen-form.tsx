@@ -15,7 +15,8 @@ const TYPES = [
 ];
 
 /** The factory's request form: syllabus node, count, types, difficulty mix and language. */
-export function QgenForm({ levels, max }: { levels: Level[]; max: number }) {
+export function QgenForm({ levels, max, perQuestion }: { levels: Level[]; max: number; /** What one saved question has cost so far (US$). */ perQuestion: number | null }) {
+  const [count, setCount] = useState(20);
   const [subjectId, setSubjectId] = useState("");
   const subject = levels.flatMap((l) => l.subjects).find((s) => s.id === subjectId);
   return (
@@ -51,8 +52,8 @@ export function QgenForm({ levels, max }: { levels: Level[]; max: number }) {
             </Label>
           </div>
           <div className="grid grid-cols-2 gap-3">
-            <Label text="How many" hint={`Up to ${max}.`} error={state?.fieldErrors?.count}>
-              <input name="count" type="number" min={1} max={max} defaultValue={20} className={input} />
+            <Label text="How many" hint={perQuestion === null ? `Up to ${max} in one job.` : `About $${(count * perQuestion).toFixed(2)} at the cost so far. Up to ${max} in one job.`} error={state?.fieldErrors?.count}>
+              <input name="count" type="number" min={1} max={max} value={count || ""} onChange={(e) => setCount(Number(e.target.value))} className={input} />
             </Label>
             <Label text="Language">
               <select name="language" defaultValue="bn" className={input}>

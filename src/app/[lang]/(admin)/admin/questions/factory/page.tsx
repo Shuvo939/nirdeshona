@@ -131,12 +131,12 @@ export default async function QuestionFactory({ params }: PageProps<"/[lang]/adm
           <Card className="flex flex-col gap-3">
             <h2 className="text-base font-semibold">New job</h2>
             {configured ? (
-              <QgenForm levels={levels.map((l) => ({ id: l.id, nameEn: l.nameEn, subjects: l.subjects.filter((s) => !s.hidden).map((s) => ({ id: s.id, nameEn: s.nameEn, chapters: s.chapters.map((c) => ({ id: c.id, label: c.label, hidden: c.hidden })) })) }))} max={MAX_JOB} />
+              <QgenForm levels={levels.map((l) => ({ id: l.id, nameEn: l.nameEn, subjects: l.subjects.filter((s) => !s.hidden).map((s) => ({ id: s.id, nameEn: s.nameEn, chapters: s.chapters.map((c) => ({ id: c.id, label: c.label, hidden: c.hidden })) })) }))} max={MAX_JOB} perQuestion={report.costPerSaved} />
             ) : (
               <p className="text-sm text-muted-foreground">No AI provider is configured (GEMINI_API_KEY, DEEPSEEK_API_KEY or GROQ_API_KEY).</p>
             )}
             <p className="text-xs text-muted-foreground">
-              Daily cap: {cap > 0 ? `${cap} AI calls` : "none"} (Settings → AI budget). A batch of 5 questions takes about 2 calls. Easy questions are checked by the second model at {Math.round(EASY_VERIFY_RATE * 100)}%.
+              {cap > 0 ? `Daily cap: ${cap} AI calls (Settings → AI budget). ` : ""}A batch of 5 questions takes about 2 calls. Easy questions are checked by the second model at {Math.round(EASY_VERIFY_RATE * 100)}%.
             </p>
           </Card>
         </aside>

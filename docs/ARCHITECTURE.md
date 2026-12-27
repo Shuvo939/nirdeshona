@@ -314,7 +314,10 @@ Hyperdrive's default pool (60) with the database half idle — start p95 10 s.
 
 Every AI call attempt is logged in `ai_calls` (provider, model, latency, tokens, errors; no prompt text) for
 /admin/usage → AI; callers that must not wake the database pass `log: false`. `ai_calls.payer` says whose key paid;
-only `platform` rows count towards the daily budgets.
+only `platform` rows count towards the limits. **The site has no daily AI limit**: cost is controlled per member (their plan),
+so a busy day never closes the AI for everyone. Two brakes exist, both off (0) by default, in Admin → Settings → AI budget:
+a daily cap per feature, and a monthly spending limit for the whole site (`ai.monthUsd`), which never pauses exam marking or
+moderation. List prices live in `lib/ai/prices.ts`, with the date they were checked.
 
 A learner's AI tool (PDF assistant, tutors, notes summary, writing, quiz maker, coach) runs through `runForUser()`
 in `lib/ai/run.ts`: closed while an exam is running, one use taken from the plan *before* the call (`reserveUse`, atomic)
