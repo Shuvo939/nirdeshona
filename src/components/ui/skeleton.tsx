@@ -317,16 +317,44 @@ export function StudySkeleton() {
     <Status>
       <HeroBlock aside />
       <div className="mx-auto max-w-6xl px-4 pb-6">
-        <div className={panel}>
-          <Skeleton className="h-6 w-40 rounded-lg" />
-          <div className="mt-3 grid gap-x-3 lg:grid-cols-2">{times(8, (i) => <Row key={i} className="py-3" />)}</div>
+        <Row end className="rounded-3xl bg-card p-6 shadow-soft sm:p-8" />
+      </div>
+      <div className="mx-auto max-w-6xl px-4 pb-10">
+        <Skeleton className="h-6 w-40 rounded-lg" />
+        <div className="mt-4 grid grid-cols-2 gap-2.5 sm:gap-3 lg:grid-cols-3">
+          {times(9, (i) => (
+            <div key={i} className="flex flex-col gap-3 rounded-3xl bg-card p-4 shadow-soft max-lg:last:col-span-2 lg:flex-row lg:items-center">
+              <Skeleton className="size-11 shrink-0" />
+              <div className="flex-1">
+                <Skeleton className="h-4 w-24 rounded-lg" />
+                <Skeleton className="mt-2 h-3 w-full max-w-40 rounded-lg" />
+              </div>
+            </div>
+          ))}
         </div>
       </div>
-      <div className="mx-auto grid max-w-6xl gap-6 px-4 pb-10 lg:grid-cols-3">
-        <div className="space-y-6 lg:col-span-2">
-          {times(2, (i) => <Row key={i} end className="rounded-3xl bg-card p-6 shadow-soft sm:p-8" />)}
+    </Status>
+  );
+}
+
+/** A study tool: its short header, then the work at the left and help at the right on computers. */
+export function StudyToolSkeleton() {
+  return (
+    <Status>
+      <div className="border-b border-border bg-card max-sm:mt-2">
+        <div className="mx-auto flex max-w-6xl items-center gap-3 px-4 py-3 sm:gap-4 sm:py-6">
+          <Skeleton className="size-11 shrink-0 sm:size-14" />
+          <Skeleton className="h-6 w-44 rounded-lg" />
+          <Skeleton className="ml-auto size-11 rounded-full" />
         </div>
-        <div className={cn(panel, "flex flex-col gap-4")}>{times(3, (i) => <Row key={i} />)}</div>
+      </div>
+      <div className="mx-auto grid max-w-6xl gap-4 px-4 pb-10 pt-4 sm:pt-6 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)] lg:gap-6">
+        <div className={cn(panel, "flex flex-col gap-4")}>
+          <Skeleton className="h-11 rounded-2xl" />
+          <Skeleton className="h-48 rounded-2xl" />
+          <Skeleton className="h-12 w-40 rounded-full" />
+        </div>
+        <div className={cn(panel, "hidden lg:block")}>{times(3, (i) => <Row key={i} className="py-2" />)}</div>
       </div>
     </Status>
   );

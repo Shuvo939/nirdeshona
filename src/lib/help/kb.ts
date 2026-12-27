@@ -187,6 +187,20 @@ export const KB: KbEntry[] = [
     },
   },
   {
+    id: "study-tools",
+    ask: /(ছবি|পাতা|বই|নোট).{0,20}(থেকে|তুলে).{0,20}(লেখা|কুইজ|প্রশ্ন)|(কুইজ|লিখিত).{0,20}(আগের|ইতিহাস|মুছ)/,
+    keys: ["নোট থেকে কুইজ", "লিখিত উত্তর যাচাই", "ছবি থেকে লেখা", "খাতার ছবি", "টুলের ইতিহাস", "আগের কুইজ", "নিজের কার্ড", "quiz from notes", "written answer check", "photo to text", "ocr", "tool history", "own cards"],
+    bn: {
+      q: "লিখিত উত্তর যাচাই আর নোট থেকে কুইজ কীভাবে কাজ করে?",
+      a: "দুটোই পাবেন [পড়াশোনা](/study) পাতায়।\n\n- **[লিখিত উত্তর যাচাই](/study/writing):** নিজের প্রশ্ন দিন বা প্রশ্নব্যাংক থেকে বাছুন, উত্তর লিখুন বা খাতার ছবি দিন। কোন শর্তে কত পেলেন, লেখার কোথায় তার প্রমাণ আর কী করলে নম্বর বাড়ত, সব দেখাবে। ঠিক করে আবার জমা দিলে আগের সঙ্গে তুলনাও দেখাবে।\n- **[নোট থেকে কুইজ](/study/quiz-maker):** নোট, PDF, পাতার ছবি, কোর্সের নোট বা নির্দেশনার লেখার লিংক দিন। ভুলগুলো এক চাপে [রিভিশনে](/dashboard/review) রাখা যায়।\n- **ছবি থেকে লেখা:** ছাপা লেখা আপনার ফোনেই ফ্রি পড়া হয়। হাতের লেখা AI দিয়ে পড়ালে ক্রেডিট লাগে।\n\nআগের সব ফল থাকে টুলের ওপরের **ইতিহাস** বোতামে। সেখান থেকেই নাম বদলানো, মোছা বা ইতিহাস বন্ধ করা যায়।",
+    },
+    en: {
+      q: "How do the written-answer check and the quiz maker work?",
+      a: "Both are on [Study](/study).\n\n- **[Written-answer check](/study/writing):** give your own question or choose one from the question bank, then type the answer or add a photo of it. You see the mark for each criterion, where in your answer it was earned, and what would raise it. Improve it and check again to compare.\n- **[Quiz from your notes](/study/quiz-maker):** give notes, a PDF, a photo, your course notes or the link of a Nirdeshona post. What you miss goes to [Revision](/dashboard/review) in one tap.\n- **Text from a photo:** printed text is read on your own phone for free. Handwriting is read by AI for credits.\n\nEarlier results are under **History** at the top of the tool, where you can rename or delete them, or turn the history off.",
+    },
+    next: ["revision", "saved-questions"],
+  },
+  {
     id: "revision",
     keys: ["রিভিশন", "ভুল প্রশ্ন", "আবার পড়া", "প্রতিদিনের প্রশ্ন", "আজকের প্রশ্ন", "স্টাডি", "revision", "review", "wrong answers", "question of the day", "study", "spaced repetition", "flashcard"],
     bn: {

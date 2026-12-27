@@ -16,6 +16,7 @@ import { exportNotes, fileName, groupNotes, MIME, type Format } from "@/lib/note
 import { addLessonNote, editLessonNote, removeLessonNote } from "@/app/actions/courses";
 import { formatDate, formatNumber, type Locale } from "@/lib/i18n/config";
 import type { Dict } from "@/lib/i18n/dict";
+import { PhotoText, addText } from "@/components/photo/photo-text";
 import { cn } from "@/lib/utils";
 import { VoiceButton } from "@/components/ui/voice-button";
 
@@ -89,6 +90,7 @@ export function LessonNotes({ lessonId, initial, labels, locale, allHref }: { le
         <div className="flex items-center justify-between gap-2 border-t border-border px-3 py-2">
           <ColorPicker value={color} onChange={setColor} labels={labels} />
           <span className="flex items-center gap-2">
+            <PhotoText compact hand lang={locale} onText={(x) => setDraft(addText(draft, x, 10_000))} />
             {draft && <span className="text-xs text-muted-foreground">{formatNumber(wordCount(draft), locale)} {labels.words}</span>}
             <button type="button" onClick={add} disabled={!draft.trim() || pending} className="inline-flex h-8 items-center gap-1 rounded-full bg-foreground px-3.5 text-sm font-semibold text-background disabled:opacity-40">
               <Plus className="size-4" /> {labels.add}

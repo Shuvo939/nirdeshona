@@ -588,7 +588,7 @@ const bn = {
   trash: {
     title: "ট্র্যাশ", text: "আপনার মুছে ফেলা সবকিছু ৩০ দিন এখানে থাকে, চাইলে ফিরিয়ে আনতে পারবেন।",
     all: "সব", posts: "লেখা", comments: "মন্তব্য", documents: "ডকুমেন্ট", quotes: "বাণী", search: "ট্র্যাশে খুঁজুন",
-    threads: "পোস্ট ও প্রশ্ন", post: "পোস্ট", question: "প্রশ্ন", answers: "উত্তর", notifications: "নোটিফিকেশন", notes: "নোট", reviews: "রিভিউ", results: "ফলাফল",
+    threads: "পোস্ট ও প্রশ্ন", post: "পোস্ট", question: "প্রশ্ন", answers: "উত্তর", notifications: "নোটিফিকেশন", notes: "নোট", reviews: "রিভিউ", results: "ফলাফল", toolRuns: "টুলের ফল", cards: "নিজের কার্ড",
     restore: "ফিরিয়ে আনুন", purge: "চিরতরে মুছুন",
     emptyTitle: "ট্র্যাশ খালি", emptyText: "পোস্ট, প্রশ্ন, উত্তর, মন্তব্য, নোট, রিভিউ, নোটিফিকেশন বা ফলাফল মুছলে তা ৩০ দিন এখানে থাকে, চাইলে ফিরিয়ে আনতে পারবেন।",
     purgeTitle: "চিরতরে মুছবেন?", purgeMany: "বাছাই করাগুলো চিরতরে মুছবেন?", purgeText: "এটি আর কখনো ফিরিয়ে আনা যাবে না।", cancel: "বাতিল",
@@ -2136,16 +2136,8 @@ const bn = {
     },
     quizMaker: {
       title: "নোট থেকে কুইজ",
-      text: "নিজের নোট, বইয়ের অংশ বা কোনো লেখা দিন — এআই তা থেকে MCQ বানিয়ে দেবে, সঙ্গে সঙ্গে উত্তর দিয়ে নিজেকে যাচাই করুন।",
-      hubText: "নিজের লেখা থেকে MCQ বানান",
-      login: "কুইজ বানাতে লগইন করুন",
-      loginText: "আপনার নোট বা পড়ার অংশ থেকে অনুশীলনের প্রশ্ন বানাবে।",
-      material: "পড়ার অংশ", materialHint: "এখানে নোট বা বইয়ের অংশ পেস্ট করুন (কমপক্ষে ৪০ শব্দ)…", words: "{n} শব্দ",
-      count: "প্রশ্ন", countN: "{n}টি", make: "কুইজ বানান", working: "প্রশ্ন বানাচ্ছি…", minWords: "কমপক্ষে {n} শব্দ লিখুন।",
-      check: "উত্তর মিলিয়ে দেখুন", score: "{s}/{t} সঠিক", answerAll: "সব প্রশ্নের উত্তর দিন", again: "আবার চেষ্টা", why: "ব্যাখ্যা",
-      
-      note: "প্রশ্ন শুধু আপনার দেওয়া লেখা থেকে বানানো হয়; এআই ভুলও করতে পারে। লেখা কোথাও সংরক্ষণ হয় না।",
-      errors: { too_short: "লেখাটা আরেকটু বড় দিন (কমপক্ষে ৪০ শব্দ)।", exam: "আপনার একটি পরীক্ষা চলছে — শেষ হলে কুইজ বানাতে পারবেন।", quota: "এই কাজের জন্য যথেষ্ট AI ক্রেডিট নেই।", busy: "এই মুহূর্তে খুব ব্যস্ত। পরে আবার চেষ্টা করুন।", empty: "এই লেখা থেকে ভালো প্রশ্ন বানানো গেল না — পড়ার বিষয় আছে এমন লেখা দিন। এটি গোনা হয়নি।", unavailable: "কুইজ বানানো গেল না। একটু পরে আবার চেষ্টা করুন।", rejected: "উত্তর ঠিকমতো আসেনি, তাই দেখানো হলো না। এটি গোনা হয়নি। আবার চেষ্টা করুন।", slow: "একটু ধীরে — এক মিনিট পরে চেষ্টা করুন।" },
+      text: "নোট, বইয়ের অংশ, PDF বা পাতার ছবি দিন। সেখান থেকে প্রশ্ন তৈরি হবে, খেলে নিজেকে যাচাই করুন, ভুলগুলো রিভিশনে রাখুন।",
+      hubText: "নিজের পড়া থেকে কুইজ বানান",
     },
     coach: {
       title: "পারফরম্যান্স কোচ",
@@ -2185,24 +2177,9 @@ const bn = {
     },
     writing: {
       title: "লিখিত উত্তর যাচাই",
-      text: "প্রশ্ন আর নিজের লেখা উত্তর দিন — এআই পরীক্ষকের চোখে আনুমানিক নম্বর, ভালো দিক, কী উন্নত করবেন আর পূর্ণ নম্বরের উত্তরে কী কী থাকা দরকার তা জানাবে।",
-      hubText: "নিজের লেখা উত্তরের ফিডব্যাক নিন",
-      login: "লিখিত উত্তর যাচাই করতে লগইন করুন",
-      loginText: "লগইন করা সবাই প্রতি মাসে কয়েকটি উত্তর ফ্রি যাচাই করাতে পারেন।",
-      question: "প্রশ্ন", questionHint: "যেমন: বাংলাদেশের অর্থনীতিতে প্রবাসী আয়ের ভূমিকা আলোচনা করুন।",
-      answer: "আপনার উত্তর", answerHint: "পরীক্ষার খাতায় যেভাবে লিখতেন, সেভাবে লিখুন বা পেস্ট করুন।",
-      marks: "পূর্ণমান", level: "পরীক্ষা", anyLevel: "যেকোনো",
+      text: "প্রশ্ন আর নিজের উত্তর দিন, লিখে বা খাতার ছবি তুলে। কোথায় কত নম্বর পেলেন, কেন কমল আর কী যোগ করলে বাড়ত, সব দেখাবে।",
+      hubText: "নিজের লেখা উত্তরের নম্বর ও পরামর্শ",
       levels: { ssc: "এসএসসি", hsc: "এইচএসসি", admission: "ভর্তি পরীক্ষা", bcs: "বিসিএস লিখিত", job: "চাকরির লিখিত", university: "বিশ্ববিদ্যালয়" },
-      words: "{n} শব্দ", minWords: "কমপক্ষে {n} শব্দ লিখুন",
-      check: "যাচাই করুন", checking: "আপনার উত্তর পড়ছি…", again: "নতুন উত্তর",
-      score: "আনুমানিক নম্বর", strengths: "ভালো দিক", improve: "যা উন্নত করবেন", points: "পূর্ণ নম্বরের উত্তরে যা থাকা দরকার",
-      
-      note: "এটি অনুশীলনের ফিডব্যাক, আসল পরীক্ষার নম্বর নয়; এআই ভুল করতে পারে। উত্তর কোথাও সংরক্ষণ হয় না।",
-      errors: {
-        too_short: "উত্তর খুব ছোট — আরও কিছু লিখে আবার চেষ্টা করুন।", quota: "এই কাজের জন্য যথেষ্ট AI ক্রেডিট নেই।",
-        exam: "আপনার একটি পরীক্ষা চলছে। শেষ হলে আবার চেষ্টা করুন।", busy: "এই মুহূর্তে খুব ব্যস্ত। পরে আবার চেষ্টা করুন।",
-        unavailable: "যাচাই করা গেল না। একটু পরে আবার চেষ্টা করুন।", rejected: "উত্তর ঠিকমতো আসেনি, তাই দেখানো হলো না। এটি গোনা হয়নি। আবার চেষ্টা করুন।", slow: "একটু ধীরে — এক মিনিট পরে চেষ্টা করুন।", invalid: "প্রশ্ন আর উত্তর দুটোই লিখুন।",
-      },
     },
     tutor: {
       title: "দিশা, আপনার AI শিক্ষক",
@@ -4084,7 +4061,7 @@ const en: Dict = {
   trash: {
     title: "Trash", text: "Everything you delete stays here for 30 days, so you can bring it back.",
     all: "All", posts: "Posts", comments: "Comments", documents: "Documents", quotes: "Quotes", search: "Search the trash",
-    threads: "Posts & questions", post: "Post", question: "Question", answers: "Answers", notifications: "Notifications", notes: "Notes", reviews: "Reviews", results: "Results",
+    threads: "Posts & questions", post: "Post", question: "Question", answers: "Answers", notifications: "Notifications", notes: "Notes", reviews: "Reviews", results: "Results", toolRuns: "Tool results", cards: "Own cards",
     restore: "Restore", purge: "Delete forever",
     emptyTitle: "Trash is empty", emptyText: "When you delete a post, question, answer, comment, note, review, notification or result it stays here for 30 days, so you can bring it back.",
     purgeTitle: "Delete forever?", purgeMany: "Delete the selected items forever?", purgeText: "This can't be undone.", cancel: "Cancel",
@@ -5632,16 +5609,8 @@ const en: Dict = {
     },
     quizMaker: {
       title: "Quiz from your notes",
-      text: "Paste your notes, a textbook passage or an article — AI turns it into MCQs you can answer straight away.",
-      hubText: "Make MCQs from your own text",
-      login: "Sign in to make a quiz",
-      loginText: "It makes practice questions from your notes or reading.",
-      material: "Study text", materialHint: "Paste notes or a textbook passage here (at least 40 words)…", words: "{n} words",
-      count: "Questions", countN: "{n}", make: "Make quiz", working: "Making questions…", minWords: "Write at least {n} words.",
-      check: "Check answers", score: "{s}/{t} correct", answerAll: "Answer every question", again: "Try again", why: "Explanation",
-      
-      note: "Questions come only from the text you give; AI can make mistakes. Your text isn't saved.",
-      errors: { too_short: "Please give a longer text (at least 40 words).", exam: "You have an exam running — you can make a quiz when it ends.", quota: "You don't have enough AI credits for this.", busy: "Very busy right now. Please try again later.", empty: "Couldn't make good questions from this text — give a text with study content. This wasn't counted.", unavailable: "Couldn't make the quiz. Please try again in a moment.", rejected: "The answer didn't come out right, so it isn't shown. It wasn't counted. Please try again.", slow: "Slow down a little — try again in a minute." },
+      text: "Give your notes, a passage, a PDF or a photo of the page. Play the questions made from it and put what you missed in revision.",
+      hubText: "Make a quiz from what you study",
     },
     coach: {
       title: "Performance coach",
@@ -5681,24 +5650,9 @@ const en: Dict = {
     },
     writing: {
       title: "Written-answer check",
-      text: "Give the question and your own answer — AI reads it like an examiner and gives an estimated mark, what's good, what to improve and what a full-mark answer covers.",
-      hubText: "Get feedback on your written answers",
-      login: "Sign in to check your written answers",
-      loginText: "Everyone signed in can have a few answers checked free every month.",
-      question: "Question", questionHint: "e.g. Discuss the role of remittances in Bangladesh's economy.",
-      answer: "Your answer", answerHint: "Write or paste it as you would in the exam script.",
-      marks: "Marks", level: "Exam", anyLevel: "Any",
+      text: "Give the question and your own answer, typed or as a photo. See where the marks went, why some were lost and what would earn more.",
+      hubText: "Marks and advice on your written answers",
       levels: { ssc: "SSC", hsc: "HSC", admission: "Admission test", bcs: "BCS written", job: "Job written exam", university: "University" },
-      words: "{n} words", minWords: "Write at least {n} words",
-      check: "Check my answer", checking: "Reading your answer…", again: "New answer",
-      score: "Estimated mark", strengths: "What's good", improve: "What to improve", points: "What a full-mark answer covers",
-      
-      note: "This is practice feedback, not an exam mark; AI can make mistakes. Answers are not saved anywhere.",
-      errors: {
-        too_short: "The answer is too short — write a bit more and try again.", quota: "You don't have enough AI credits for this.",
-        exam: "You have an exam running. Try again when it ends.", busy: "Very busy right now. Please try again later.",
-        unavailable: "Couldn't check it. Please try again in a moment.", rejected: "The answer didn't come out right, so it isn't shown. It wasn't counted. Please try again.", slow: "Slow down a little — try again in a minute.", invalid: "Write both the question and your answer.",
-      },
     },
     tutor: {
       title: "Disha, your AI teacher",

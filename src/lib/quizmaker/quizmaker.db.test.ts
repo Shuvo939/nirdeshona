@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from "vitest";
 vi.mock("server-only", () => ({}));
 vi.mock("@opennextjs/cloudflare", () => ({ getCloudflareContext: () => { throw new Error("no"); } }));
 
-const q = (stem: string) => ({ type: "mcq_single", stem, options: ["মাইটোকন্ড্রিয়া", "রাইবোজোম", "নিউক্লিয়াস", "গলজি বস্তু"], correct: 0, explanation: "মাইটোকন্ড্রিয়া শক্তি তৈরি করে।" });
+const q = (stem: string) => ({ kind: "mcq", stem, options: ["মাইটোকন্ড্রিয়া", "রাইবোজোম", "নিউক্লিয়াস", "গলজি বস্তু"], correct: 0, explanation: "মাইটোকন্ড্রিয়া শক্তি তৈরি করে।" });
 
 describe.runIf(process.env.ITEST)("quiz maker (local Postgres, AI mocked)", () => {
   it("makes a quiz, strips personal details, counts only usable replies and blocks during a live exam", { timeout: 60_000 }, async () => {

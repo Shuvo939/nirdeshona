@@ -25,3 +25,6 @@
 /vendor/ict/*
   ! Cache-Control
   Cache-Control: public, max-age=86400
+/vendor/ocr/*
+  ! Cache-Control
+  Cache-Control: public, max-age=2592000

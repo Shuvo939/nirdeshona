@@ -12,7 +12,7 @@ import { creditMismatches, creditPriceList } from "./index";
 import { ACTION_KEYS, CREDIT_TAKA, type Action } from "./rules";
 
 /** Which AI calls a job makes (the `feature` in `ai_calls`). A quiz of 5 and of 10 share one. */
-const CALLS: Partial<Record<Action, string>> = { tutor: "tutor", pdf: "pdf", grade: "grading", writing: "writing", coach: "coach", summary: "summary", quiz5: "quizmaker", quiz10: "quizmaker" };
+const CALLS: Partial<Record<Action, string>> = { tutor: "tutor", pdf: "pdf", grade: "grading", writing: "writing", coach: "coach", summary: "summary", quiz5: "quizmaker", quiz10: "quizmaker", scan: "scan" };
 
 /** Everything the owner's credits page shows. */
 export async function creditsAdmin() {

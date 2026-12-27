@@ -232,6 +232,48 @@ export const DOC_PAGES: DocMeta[] = [
  },
  {
   "locale": "bn",
+  "section": "learners",
+  "slug": "study-tools",
+  "title": "পড়ার টুল",
+  "description": "লিখিত উত্তর যাচাই, নোট থেকে কুইজ, ছবি থেকে লেখা, নিজের কার্ড আর ইতিহাস।",
+  "order": 45,
+  "updated": "2026-12-28",
+  "minutes": 2,
+  "headings": [
+   {
+    "depth": 2,
+    "id": "আগে-দেখে-নিন",
+    "text": "আগে দেখে নিন"
+   },
+   {
+    "depth": 2,
+    "id": "লিখিত-উত্তর-যাচাই",
+    "text": "লিখিত উত্তর যাচাই"
+   },
+   {
+    "depth": 2,
+    "id": "নোট-থেকে-কুইজ",
+    "text": "নোট থেকে কুইজ"
+   },
+   {
+    "depth": 2,
+    "id": "ছবি-থেকে-লেখা",
+    "text": "ছবি থেকে লেখা"
+   },
+   {
+    "depth": 2,
+    "id": "নিজের-কার্ড",
+    "text": "নিজের কার্ড"
+   },
+   {
+    "depth": 2,
+    "id": "ইতিহাস",
+    "text": "ইতিহাস"
+   }
+  ]
+ },
+ {
+  "locale": "bn",
   "section": "start",
   "slug": "introduction",
   "title": "নির্দেশনা কী",
@@ -560,13 +602,18 @@ export const DOC_PAGES: DocMeta[] = [
   "title": "নতুন কী এল",
   "description": "নির্দেশনার সাম্প্রতিক ফিচার আর পরিবর্তন, নতুনগুলো আগে।",
   "order": 1,
-  "updated": "2026-12-27",
-  "minutes": 10,
+  "updated": "2026-12-28",
+  "minutes": 11,
   "headings": [
    {
     "depth": 2,
     "id": "ডিসেম্বর-২০২৬",
     "text": "ডিসেম্বর ২০২৬"
+   },
+   {
+    "depth": 3,
+    "id": "পড়াশোনা-পাতা-আর-দুটি-টুল-নতুন-করে",
+    "text": "পড়াশোনা পাতা আর দুটি টুল নতুন করে"
    },
    {
     "depth": 3,
@@ -1638,6 +1685,48 @@ export const DOC_PAGES: DocMeta[] = [
  },
  {
   "locale": "en",
+  "section": "learners",
+  "slug": "study-tools",
+  "title": "Study tools",
+  "description": "Written-answer check, quizzes from your notes, text from photos, your own cards and history.",
+  "order": 45,
+  "updated": "2026-12-28",
+  "minutes": 2,
+  "headings": [
+   {
+    "depth": 2,
+    "id": "look-first",
+    "text": "Look first"
+   },
+   {
+    "depth": 2,
+    "id": "written-answer-check",
+    "text": "Written-answer check"
+   },
+   {
+    "depth": 2,
+    "id": "quiz-from-your-notes",
+    "text": "Quiz from your notes"
+   },
+   {
+    "depth": 2,
+    "id": "text-from-a-photo",
+    "text": "Text from a photo"
+   },
+   {
+    "depth": 2,
+    "id": "your-own-cards",
+    "text": "Your own cards"
+   },
+   {
+    "depth": 2,
+    "id": "history",
+    "text": "History"
+   }
+  ]
+ },
+ {
+  "locale": "en",
   "section": "start",
   "slug": "introduction",
   "title": "What is Nirdeshona",
@@ -1961,13 +2050,18 @@ export const DOC_PAGES: DocMeta[] = [
   "title": "What's new",
   "description": "Recent Nirdeshona features and changes, newest first.",
   "order": 1,
-  "updated": "2026-12-27",
+  "updated": "2026-12-28",
   "minutes": 13,
   "headings": [
    {
     "depth": 2,
     "id": "december-2026",
     "text": "December 2026"
+   },
+   {
+    "depth": 3,
+    "id": "the-study-page-and-two-tools-made-anew",
+    "text": "The study page and two tools, made anew"
    },
    {
     "depth": 3,

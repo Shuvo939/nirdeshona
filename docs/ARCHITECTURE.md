@@ -337,6 +337,14 @@ the reasons; failing again is `rejected`: not shown, not saved, not counted. A `
 retry but never loses a right answer. Failed checks are logged by name (`[ai check]`), never the answer. `lib/ai/body.ts` decides
 what a model may be sent (schema, temperature, length field); a 400 on a schema is retried once without it.
 
+**Study tools (`/study/*`)** share one frame, `components/study/kit`: `ToolShell` (small hero, own tint and icon from `lib/study/tools.ts`, history button),
+`TextBox` with a photo button, `Waiting` (the real step, a cancel button), `ResultActions` and `NextSteps`. Results are saved by the server in `tool_runs`
+(`lib/study/runs.ts`: list, search, rename, delete through the Trash, share by an unguessable key at `/shared/<key>`; not kept when the member turned
+`toolHistory` off). Drafts stay in the browser (`lib/browser/draft.ts`), which also hands a text from one tool to the next. A member's own cards are
+`own_cards`, repeated on the same intervals as revision. **Text from photos** (`components/photo`): printed text is read on the device by Tesseract
+(`lib/browser/ocr.ts`, files in `public/vendor/ocr` built by `scripts/ict/build.mjs`); only handwriting goes to `/api/study/photo` and costs credits.
+Any box that takes text should offer it.
+
 **Marking by checks (`grade-v2`)**, off by default. A rubric criterion may carry `checks`: small yes/no conditions with marks, adding up
 to the criterion (`lib/grading/checks.ts`). The AI says for each whether the answer meets it and quotes the words that show it; code
 verifies the quote (`evidence.ts`), and adds the marks. The AI never gives a number. Used only when the setting `grading.v2` is 1,

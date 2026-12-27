@@ -14,7 +14,8 @@ continues from the first step that is not done.
 | 4e | Selling by audience: Pro, courses bought once, packages, packs (new request, 27 Dec) | done |
 | 4f | Full 25 questions in every ICT board paper (new request, 27 Dec) | done |
 | 4g | A feed, home and lists that fit each reader; 7-day trial (new requests, 27 Dec) | done |
-| 6 | "More practice": the hub and nine tools, one PR each | to do |
+| 4h | The blog among all posts; the feed learns words, searches and the profile (new request, 27 Dec) | done |
+| 6 | "More practice": the hub, shared frame, history, text from photos, written-answer check, quiz maker (6a, done); PDF, coach, planner, practice, saved questions, results, Disha | in progress |
 | 7 | One table of which AI does what; Disha's help and comment translation on Workers AI (W1–W3) | to do |
 | 8 | Cost per call, tokens, alerts, the AI cost page | to do |
 | 9 | One's own AI | to do |
@@ -53,6 +54,10 @@ continues from the first step that is not done.
 - **Step 4e.** Pro never means "all courses" (`courses.pro` stays off). A course has its own price and length (days, until a date, or for good); a package
   has courses, days of Pro and credits for one audience. Everything is in Admin → Packages & courses. Nothing has a price yet, so nothing is shown
   to buyers. Buying again adds time; access for good, or a longer gift of Pro, is never cut short.
+- **Step 6a.** Results of the tools live in one table (`tool_runs`), a member's own cards in `own_cards` (migration 0099); both go through the Trash, both are
+  in the account export. The history can be switched off in the tool or in Customise. A shared result passes the content filter, shows no name and no
+  source text, and is never indexed. Printed text is read on the device with Tesseract (files built into `/vendor/ocr`); the AI reading (`scan`) is only
+  for handwriting and costs credits. The written check takes its marks from code: criteria add up, quotes must be in the answer.
 
 ## Left for Shuvo
 

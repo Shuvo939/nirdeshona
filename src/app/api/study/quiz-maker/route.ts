@@ -4,15 +4,21 @@ import { getSessionUser } from "@/lib/auth/session";
 import { rateLimited, tooMany } from "@/lib/edge";
 import { json, sameOrigin } from "@/lib/http";
 import { makeQuiz } from "@/lib/quizmaker";
-import { COUNTS, TEXT_MAX } from "@/lib/quizmaker/rules";
+import { AVOID_MAX, COUNTS, HARDNESS, QUIZ_TYPES, TEXT_MAX } from "@/lib/quizmaker/rules";
 
 const Body = z.object({
   text: z.string().trim().min(1).max(TEXT_MAX),
   count: z.number().refine((n) => (COUNTS as readonly number[]).includes(n)),
+  title: z.string().trim().max(200).optional(),
+  type: z.enum(QUIZ_TYPES).default("mcq"),
+  hardness: z.enum(HARDNESS).default("medium"),
+  /** Questions already asked from this text. */
+  avoid: z.array(z.string().max(1200)).max(AVOID_MAX).default([]),
+  parentId: z.uuid().nullable().default(null),
   lang: z.enum(["bn", "en"]),
 });
 
-/** A practice quiz from the person's own study text (lib/quizmaker). Signed-in only; nothing is stored. */
+/** A practice quiz from the person's own study text (lib/quizmaker). Signed-in only; kept in their own history. */
 export async function POST(req: Request) {
   if (!sameOrigin(req)) return json({ error: "forbidden" }, 403);
   const user = await getSessionUser();

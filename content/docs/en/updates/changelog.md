@@ -2,10 +2,13 @@
 title: What's new
 description: Recent Nirdeshona features and changes, newest first.
 order: 1
-updated: 2026-12-27
+updated: 2026-12-28
 ---
 
 ## December 2026
+
+### The study page and two tools, made anew
+All tools are now together on [Study](/study), each with your own progress. The **written-answer check** shows the mark for each criterion and where in your answer it was earned, and you can improve and check again. **Quiz from your notes** has five kinds of questions, puts mistakes in revision and lets you challenge a friend. Earlier results are kept in your history. A photo of a page becomes text in the box, free for printed text. [More](/docs/learners/study-tools)
 
 ### The Nirdeshona blog in your feed
 **All posts** now has posts from the Nirdeshona blog among people's posts, picked by your interests. The feed also learns from the main words of what you read, your searches and your profile, and moves with you over time.

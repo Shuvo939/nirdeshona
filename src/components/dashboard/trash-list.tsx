@@ -1,6 +1,6 @@
 "use client";
 
-import { Bell, ClipboardCheck, FileText, ListChecks, MessageCircleQuestion, MessageSquare, MessagesSquare, NotebookPen, Quote, RotateCcw, Search, Star, StickyNote, Trash2, Bot } from "@/components/icons";
+import { Bell, ClipboardCheck, FileText, ListChecks, MessageCircleQuestion, MessageSquare, MessagesSquare, NotebookPen, Quote, RotateCcw, Search, Star, StickyNote, Trash2, Bot, Repeat, Wand2 } from "@/components/icons";
 import { useRouter } from "next/navigation";
 import { useMemo, useState, useTransition } from "react";
 
@@ -13,7 +13,7 @@ import { DELETE_UI } from "@/lib/i18n/delete-strings";
 import { cn } from "@/lib/utils";
 import { VoiceButton } from "@/components/ui/voice-button";
 
-const KINDS = ["article", "thread", "answer", "comment", "note", "review", "notification", "result", "document", "quote", "disha", "dishaTest"] as const;
+const KINDS = ["article", "thread", "answer", "comment", "note", "review", "notification", "toolRun", "card", "result", "document", "quote", "disha", "dishaTest"] as const;
 type Kind = (typeof KINDS)[number];
 
 export type TrashItem = { kind: Kind; id: string; title: string; detail: string | null; trashedAt: string; by: string | null; sub?: string | null };
@@ -32,6 +32,8 @@ export type TrashLabels = {
   notes: string;
   reviews: string;
   results: string;
+  toolRuns: string;
+  cards: string;
   search: string;
   restore: string;
   purge: string;
@@ -62,6 +64,8 @@ const ICON: Record<Kind, typeof Bell> = {
   review: Star,
   notification: Bell,
   result: ClipboardCheck,
+  toolRun: Wand2,
+  card: Repeat,
   document: FileText,
   quote: Quote,
   disha: Bot,
@@ -97,6 +101,8 @@ export function TrashList({ items, locale, L, staff = false, canPurge = true }: 
     review: L.reviews,
     notification: L.notifications,
     result: L.results,
+    toolRun: L.toolRuns,
+    card: L.cards,
     document: L.documents,
     quote: L.quotes,
     disha: "Disha",

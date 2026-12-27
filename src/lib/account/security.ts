@@ -31,6 +31,8 @@ import {
   questionBookmarks,
   studyPlans,
   studySessions,
+  toolRuns,
+  ownCards,
   subscriptions,
   sessions,
   users,
@@ -147,6 +149,8 @@ export async function exportAccount(userId: string) {
       .from(jobApplications)
       .where(eq(jobApplications.userId, userId)),
   ]);
+  const tools = await db.select({ tool: toolRuns.tool, title: toolRuns.title, input: toolRuns.input, result: toolRuns.result, score: toolRuns.score, max: toolRuns.max, createdAt: toolRuns.createdAt }).from(toolRuns).where(eq(toolRuns.userId, userId));
+  const cards = await db.select({ front: ownCards.front, back: ownCards.back, createdAt: ownCards.createdAt }).from(ownCards).where(eq(ownCards.userId, userId));
   const reports = await db.select({ question: dishaReports.question, answer: dishaReports.answer, before: dishaReports.before, comment: dishaReports.comment, expected: dishaReports.expected, status: dishaReports.status, createdAt: dishaReports.createdAt }).from(dishaReports).where(eq(dishaReports.userId, userId));
   const { phone, guardianEmail, ...rest } = profile[0] ?? ({} as Record<string, unknown>);
   return {
@@ -166,7 +170,7 @@ export async function exportAccount(userId: string) {
     messagesSent: sent,
     savedQuestions,
     ict: { lessons: ictLessons, projects: ictCode, challenges: ictPassed, settings: ictSettings[0] ?? null },
-    study: { plan: plan[0] ?? null, routine },
+    study: { plan: plan[0] ?? null, routine, tools, cards },
     plans,
     applications,
     reportsOnDisha: reports,

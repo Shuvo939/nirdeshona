@@ -1,0 +1,33 @@
+---
+title: Study tools
+description: Written-answer check, quizzes from your notes, text from photos, your own cards and history.
+order: 45
+updated: 2026-12-28
+---
+
+All tools are under **More practice** on [Study](/study). When you are signed in, each one shows where you stand, such as your last quiz score or what is left today. Work you didn't finish waits at the top under **Where you stopped**.
+
+## Look first
+Every tool has a **See an example** button. It needs no credits and no account.
+
+## Written-answer check
+1. Give your own question, or choose one **From the question bank**. Bank questions come with set marking criteria.
+2. Type the answer, speak it, or add a photo of your script. A creative question has a box for each part.
+3. The result shows the mark for each criterion, the part of your answer it was given for, and what would have earned more.
+4. **Improve it and check again** compares the new answer with the old one.
+
+The mark is an estimate, for practice.
+
+## Quiz from your notes
+Bring the text in five ways: paste it, photograph the page, take it from a PDF, from your own course notes, or from the link of a Nirdeshona blog post or free ICT lesson. Choose MCQ, true/false, fill the gap, short answer or a mix, and how hard.
+
+At the end you can replay what you missed, put it in revision, get new questions from the same text, or challenge a friend with a link. Your friend doesn't see your notes or answers.
+
+## Text from a photo
+Where you see the camera sign, a photo of the page puts its text in the box. Printed Bangla and English is read on your own phone: free, and the photo goes nowhere. The first use downloads about 6 MB. Handwriting needs AI and costs credits; the price is shown first. Check the text before you use it.
+
+## Your own cards
+Quiz mistakes and cards you write yourself are on the [Revision](/dashboard/review) page and come back at the right time.
+
+## History
+**History** at the top of a tool has all your earlier results, on any device. Search, rename or delete them there; deleted ones stay in the [Trash](/dashboard/trash) for 30 days. You can also stop keeping history.
