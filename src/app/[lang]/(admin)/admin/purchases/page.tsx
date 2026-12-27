@@ -10,7 +10,9 @@ import { paymentHow, pendingPurchases, purchaseList } from "@/lib/purchases";
 
 export const metadata = { title: "Purchases" };
 
-/** Requests to buy plans and credit packs: approved here once the money has come. */
+const termText = (i: { days: number | null; until?: string | null }) => (i.until ? `until ${formatDate(new Date(i.until), "en")}` : i.days ? `${i.days} days` : "for good");
+
+/** Requests to buy plans, packages, courses and credit packs: approved here once the money has come. */
 export default async function PurchasesPage({ params, searchParams }: PageProps<"/[lang]/admin/purchases">) {
   const { lang } = await params;
   if (!isLocale(lang)) notFound();
@@ -26,7 +28,7 @@ export default async function PurchasesPage({ params, searchParams }: PageProps<
     <>
       <AdminHeader
         title="Purchases"
-        text="Approving starts the plan and adds the credits at once, and tells the buyer."
+        text="Approving starts the plan, opens the courses and adds the credits at once, and tells the buyer."
         tabs={<AdminTabs label="Purchases" items={[{ href: base, label: `Waiting (${waiting})`, active: view === "pending" }, { href: `${base}?view=decided`, label: "Decided", active: view === "decided" }]} />}
       />
       <div className="flex flex-col gap-4">
@@ -45,7 +47,7 @@ export default async function PurchasesPage({ params, searchParams }: PageProps<
                 <ul className="mt-2 text-sm">
                   {p.items.map((i) => (
                     <li key={`${i.kind}${i.id}`} className="tabular-nums">
-                      {i.kind === "pack" ? `${i.nameEn} × ${i.qty}` : `${i.nameEn} (${i.days} days)`}: {money(i.price * (i.kind === "pack" ? i.qty : 1))}
+                      {i.kind === "pack" ? `${i.nameEn} × ${i.qty}` : `${i.nameEn} (${termText(i)}${i.kind === "package" ? `; ${[...i.courses.map((c) => c.title), i.pro && `Pro ${i.pro.days} days`, i.credits && `${i.credits} credits`].filter(Boolean).join(", ")}` : ""})`}: {money(i.price * (i.kind === "pack" ? i.qty : 1))}
                     </li>
                   ))}
                 </ul>

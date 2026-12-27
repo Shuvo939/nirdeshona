@@ -12,6 +12,7 @@ export type FeatureDef = { period: Period; free: number | null; live: boolean; b
 export const FEATURES = {
   "exam.custom": { period: "day", free: 30, live: true, bn: "নিজের কুইজ বানানো", en: "Build-your-own quizzes" },
   // Any limit other than 0 opens every Pro course and every Pro lesson (one course can also be granted alone).
+  // Off on every plan: courses are sold on their own (lib/purchases) and /pricing says so.
   "courses.pro": { period: "total", free: 0, live: true, bn: "সব প্রো কোর্স", en: "All Pro courses" },
   // Any limit other than 0 ("off") makes the plan ad-free.
   "ads.free": { period: "total", free: 0, live: true, bn: "বিজ্ঞাপনমুক্ত", en: "Ad-free" },

@@ -22,7 +22,7 @@ import {
   Flag,
   FolderTree,
   Gauge,
-  Gem,
+  Gem, Gift,
   GraduationCap,
   House,
   Images,
@@ -164,6 +164,7 @@ export const ADMIN_GROUPS: AdminGroup[] = [
     title: "Business",
     links: [
       { href: "/plans", label: "Plans & limits", icon: Gem, need: "owner", keywords: "premium pricing quota" },
+      { href: "/packages", label: "Packages & courses", icon: Gift, need: "owner", keywords: "sell price course bundle hsc ssc admission job audience length" },
       { href: "/purchases", label: "Purchases", icon: Receipt, need: "owner", keywords: "buy request payment bkash approve pack order" },
       { href: "/credits", label: "AI credits", icon: Coins, need: "owner", keywords: "ai quota gift ledger price margin" },
       { href: "/ads", label: "Ads", icon: Megaphone, need: "owner", keywords: "advertising adsense google ad manager banner sponsor campaign ads.txt" },

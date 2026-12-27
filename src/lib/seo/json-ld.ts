@@ -88,6 +88,8 @@ export function courseLd(c: {
   reviews?: number;
   lessons: number;
   minutes: number;
+  /** Sold, not free: its price, or null when it comes only in a package. */
+  sold?: { priceBdt: number | null } | null;
 }): Ld {
   return clean({
     "@context": "https://schema.org",
@@ -98,8 +100,7 @@ export function courseLd(c: {
     image: c.image ? abs(c.image) : undefined,
     inLanguage: c.locale,
     provider: org(),
-    // Every course is free for now (payments arrive with Step 19).
-    offers: { "@type": "Offer", category: "Free", price: 0, priceCurrency: "BDT" },
+    offers: !c.sold ? { "@type": "Offer", category: "Free", price: 0, priceCurrency: "BDT" } : c.sold.priceBdt ? { "@type": "Offer", category: "Paid", price: c.sold.priceBdt, priceCurrency: "BDT", url: abs(c.url) } : undefined,
     hasCourseInstance: clean({
       "@type": "CourseInstance",
       courseMode: "Online",

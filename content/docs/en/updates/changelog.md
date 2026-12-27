@@ -7,6 +7,9 @@ updated: 2026-12-27
 
 ## December 2026
 
+### Courses bought once, packages for your class
+[Plans & pricing](/pricing) is arranged anew. Pro is a monthly service (AI credits, quizzes, revision); a sold course is paid for once and says how long it stays open; there is room for packages for SSC, HSC, admission and job readers. Your bought courses and their dates are in Account → Usage. [More](/docs/learners/courses)
+
 ### A feed, home and exam list that fit you
 The community feed is new: posts for your class first, no runs of the same kind, and in between questions picked for you (answer them right there), exams, courses and the place you stopped at. Home and the exam list also put untaken and weak subjects first. In **Your feed** you can turn interests up or down, pause learning or clear it, and take a clearing back for 30 days. [More](/docs/learners/community)
 

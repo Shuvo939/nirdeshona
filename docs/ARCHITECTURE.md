@@ -369,7 +369,9 @@ up to the marks; every other answer is marked by `grade-v1` as before. `lib/exam
 
 ## Purchases (`src/lib/purchases`)
 
-- One `purchases` row is one request: a plan, credit packs, or both, with prices copied in at that moment (`items`). At most 3 wait per person.
+- One `purchases` row is one request: a plan, credit packs, courses or a package, with prices copied in at that moment (`items`). At most 3 wait per person.
+- Four things are sold. **Pro** (time, the same for everyone, no courses inside), **courses** (`price_bdt` once, `access_days` / `access_until` / for good), **packages** (`packages`: courses, days of Pro and credits for one `audience`) and **credit packs**. No price: not on sale. Set in `/admin/packages`.
+- Approving opens courses with `course_grants` once (`courses_at`), adds to time that is left, and never shortens access for good or a longer gift of Pro. `audienceOf()` puts the reader's own class first on `/pricing`.
 - `approvePurchase()` flips pending → approved once, then `fulfil()` starts the plan and adds the packs; every part is idempotent, and the cron
   (`finishPurchases()`) completes one a crash left half done. Super admins only; the buyer is notified.
 - Remaining days of a running paid plan carry over by worth (`carriedDays()` on `subscriptions.paid_bdt`); a trial carries nothing.

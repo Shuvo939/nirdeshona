@@ -35,6 +35,9 @@ describe("what a message is after", () => {
   it("answers plain questions about the site with the right article", () => {
     expect(kb("পরীক্ষা কীভাবে দেব?")).toBe("take-exam");
     expect(kb("বিকাশে টাকা দেওয়া যায়?")).toBe("buy-pro");
+    expect(kb("কোর্স কিনব কীভাবে?")).toBe("buy-course");
+    expect(kb("প্রো নিলে কি সব কোর্স খুলবে?")).toBe("buy-course");
+    expect(kb("how do i buy a course")).toBe("buy-course");
     expect(kb("আমার খাতার নম্বর ভুল মনে হচ্ছে")).toBe("marking");
     expect(kb("ইমেইলে কোড আসছে না")).toBe("email-missing");
     expect(kb("আমার নাম পরিবর্তন করব কীভাবে?")).toBe("edit-profile");

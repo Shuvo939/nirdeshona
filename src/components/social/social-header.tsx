@@ -45,7 +45,10 @@ export async function SocialHeader({ locale }: { locale: Locale }) {
           </div>
 
           <div className="flex shrink-0 items-center justify-end gap-1.5">
-            <CreateMenu label={S.create} items={createItems(locale)} />
+            {/* A signed-out phone has "Log in" here: no room for both, and the box below the header writes a post too. */}
+            <div className="max-sm:[html:not([data-account=in])_&]:hidden">
+              <CreateMenu label={S.create} items={createItems(locale)} />
+            </div>
             <SearchButton label={t.ui.search} />
             <div className="hidden sm:block">
               <ThemeMenu labels={{ theme: t.ui.theme, light: t.ui.light, dark: t.ui.dark, system: t.ui.system }} />

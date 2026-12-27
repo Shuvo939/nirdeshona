@@ -17,6 +17,15 @@ Each [course](/courses) is split into modules, and each module into lessons. A l
 > [!NOTE]
 > A **quiz lesson** is a short exam. It counts as done only when you reach the course's pass mark — otherwise try again.
 
+## Buying a course
+
+Most courses are free. A course that is sold shows its price and how long it stays open on its page. You pay once, not every month, and you don't need a Pro plan.
+
+- **Buy this course** opens the list on [Plans & pricing](/pricing); you can add a plan or credits there.
+- A **package** has several courses, some Pro and credits at one price. Packages for your class come first.
+- Buying again before it ends adds the new time to what is left.
+- Which course is open until when: [Account → Usage](/account?tab=usage).
+
 ## Notes
 
 Write your own notes on any lesson. All of them in one place: [Dashboard → Notes](/dashboard/notes).

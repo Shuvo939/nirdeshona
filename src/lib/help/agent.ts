@@ -8,6 +8,8 @@ import { db } from "@/lib/db";
 import { exams, helpSearches } from "@/lib/db/schema";
 import { listMyAttempts } from "@/lib/exam/view";
 import { activePlan, listPlans, planLimits } from "@/lib/plans";
+import { termText } from "@/lib/i18n/shop";
+import { onSale, shelf, termOf } from "@/lib/purchases";
 import { FEATURES, type Feature } from "@/lib/plans/features";
 import { listOpenExams } from "@/lib/content/queries";
 import { search as siteSearch } from "@/lib/search";
@@ -248,13 +250,19 @@ function accountKind(message: string): "results" | "plan" | "courses" | "certs" 
 
 async function pricesAnswer(lang: Lang): Promise<AgentReply> {
   const T = L[lang];
-  const plans = (await listPlans(true)).filter((p) => p.priceBdt > 0);
+  const [all, shop] = await Promise.all([listPlans(true), shelf().catch(() => ({ courses: [], packages: [] }))]);
+  const plans = all.filter((p) => p.priceBdt > 0);
   const lines = plans.map((p) => {
     const name = lang === "bn" ? p.nameBn : p.nameEn;
     const span = p.intervalCount > 1 ? T.count(p.intervalCount, T.per[p.interval] ?? "") : T.per[p.interval] ?? "";
     return `- **${name}** — ${taka(p.priceBdt, lang)}${span ? ` / ${span}` : ""}${p.compareBdt && p.compareBdt > p.priceBdt ? ` ~~${taka(p.compareBdt, lang)}~~` : ""}`;
   });
-  const text = `${T.prices}\n\n${lines.join("\n")}\n\n${T.priceNote}\n\n[${lang === "bn" ? "সব প্ল্যান তুলনা করুন" : "Compare all plans"}](/${lang}/pricing)`;
+  // Packages and single courses, only when some are on sale.
+  const extra = [...shop.packages.map((p) => ({ name: lang === "bn" ? p.nameBn : p.nameEn, price: p.priceBdt!, term: p.courseIds.length ? termText(termOf(p), lang) : "" })), ...shop.courses.filter((c) => onSale(c)).map((c) => ({ name: c.title, price: c.priceBdt!, term: termText(termOf(c), lang) }))]
+    .slice(0, 8)
+    .map((x) => `- **${x.name}** — ${taka(x.price, lang)}${x.term ? ` (${x.term})` : ""}`);
+  const once = extra.length ? `\n\n${lang === "bn" ? "একবারে কেনা যায়, মাসে মাসে নয়:" : "Bought once, not every month:"}\n\n${extra.join("\n")}` : "";
+  const text = `${T.prices}\n\n${lines.join("\n")}${once}\n\n${T.priceNote}\n\n[${lang === "bn" ? "সব প্ল্যান তুলনা করুন" : "Compare all plans"}](/${lang}/pricing)`;
   return { lang, text, suggestions: [lang === "bn" ? "ফ্রি ট্রায়াল কীভাবে কাজ করে?" : "How does the free trial work?", lang === "bn" ? "আমার প্ল্যান কোনটা?" : "Which plan am I on?"], source: "data" };
 }
 
