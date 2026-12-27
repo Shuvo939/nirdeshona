@@ -15,7 +15,9 @@ export default async function SiteLayout({ children, params }: LayoutProps<"/[la
       <main id="main" className="nd-phone-edge flex-1">
         {children}
       </main>
-      <AdSlot slot="footer" className="px-4 pb-8 pt-2" />
+      <div data-footer-ad>
+        <AdSlot slot="footer" className="px-4 pb-8 pt-2" />
+      </div>
       <Footer locale={locale} />
       <SiteTabBar locale={locale} />
     </>

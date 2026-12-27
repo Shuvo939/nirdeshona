@@ -11,7 +11,7 @@ export const ictBn = {
   menuDesc: "ছয় অধ্যায়, ভার্চুয়াল ল্যাব আর ব্রাউজারেই কোড",
   name: "HSC তথ্য ও যোগাযোগ প্রযুক্তি",
   tagline: "পড়ো, নিজে করে দেখো, কোড লেখো, যাচাই করো — বাংলায়, ছয় অধ্যায়, ভার্চুয়াল ল্যাবসহ।",
-  text: "NCTB সিলেবাসের ছয় অধ্যায়ের ধাপে ধাপে পাঠ, ব্রাউজারেই C, Python, HTML আর SQL চালানো, লজিক গেট থেকে নেটওয়ার্ক পর্যন্ত ভার্চুয়াল ল্যাব, প্রতিটি পাঠে যাচাই, আর পাশে নির্দেশনার AI টিউটর দিশা।",
+  text: "NCTB সিলেবাসের ছয় অধ্যায়ের ধাপে ধাপে পাঠ, ব্রাউজারেই C, Python, HTML আর SQL চালানো, লজিক গেট থেকে নেটওয়ার্ক পর্যন্ত ভার্চুয়াল ল্যাব, প্রতিটি পাঠে যাচাই, আর পাশে নির্দেশনার AI শিক্ষক দিশা।",
   enNote: "The lessons are written in Bangla, with the English technical terms beside them.",
   start: "শুরু করো",
   app: {
@@ -394,7 +394,7 @@ export const ictBn = {
   badges: "অর্জন",
   week: "গত ৭ দিন",
   cq: "সৃজনশীল প্রশ্ন অনুশীলন",
-  cqText: "খাতায় উত্তর লেখো। চাইলে দিশাকে (নির্দেশনা AI টিউটর) তোমার উত্তর দেখিয়ে মতামত নিতে পারো — এটি অনুশীলন, বোর্ডের নম্বর নয়।",
+  cqText: "খাতায় উত্তর লেখো। চাইলে দিশাকে (নির্দেশনার AI শিক্ষক) তোমার উত্তর দেখিয়ে মতামত নিতে পারো — এটি অনুশীলন, বোর্ডের নম্বর নয়।",
   cqParts: ["ক. জ্ঞানমূলক (১)", "খ. অনুধাবনমূলক (২)", "গ. প্রয়োগমূলক (৩)", "ঘ. উচ্চতর দক্ষতা (৪)"],
   chapterCheck: {
     title: "অধ্যায় {n} যাচাই",
@@ -539,7 +539,7 @@ export const ictEn: typeof ictBn = {
   menuDesc: "Six chapters, virtual labs and code in your browser",
   name: "HSC Information & Communication Technology",
   tagline: "Read, try it yourself, code, check — six chapters with virtual labs.",
-  text: "Step-by-step lessons for the six NCTB chapters, C, Python, HTML and SQL that run in your browser, virtual labs from logic gates to networks, a check in every lesson, and Disha, Nirdeshona's AI tutor, beside you.",
+  text: "Step-by-step lessons for the six NCTB chapters, C, Python, HTML and SQL that run in your browser, virtual labs from logic gates to networks, a check in every lesson, and Disha, Nirdeshona's AI teacher, beside you.",
   start: "Start",
   app: {
     startWith: "First lesson",

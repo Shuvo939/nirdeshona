@@ -533,12 +533,12 @@ export default async function ArticlePage({ params }: PageProps<"/[lang]/[sectio
   );
 
   return isBlog ? (
-    <CommunityFrame locale={locale} left={left} right={right} className="feed-canvas--sm">
+    <CommunityFrame locale={locale} footer="article" left={left} right={right} className="feed-canvas--sm">
       {ld}
       {main}
     </CommunityFrame>
   ) : (
-    <SideFrame left={left} right={right}>
+    <SideFrame locale={locale} footer="article" left={left} right={right}>
       {ld}
       {main}
     </SideFrame>

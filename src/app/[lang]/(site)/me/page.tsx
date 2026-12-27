@@ -554,7 +554,7 @@ export default async function MemberHome(props: PageProps<"/[lang]/me">) {
   const blocks = arrange(defaultHomeOrder(kind), { order: [], hidden: [] }).map((k) => (parts[k] ? <Fragment key={k}>{parts[k]}</Fragment> : null));
 
   return (
-    <SideFrame left={left} right={right}>
+    <SideFrame locale={locale} footer="home" left={left} right={right}>
       <GuidedTour locale={locale} helpHref={href(locale, "/help")} labels={t.tour} />
       <div className="flex flex-col gap-2 sm:gap-5">
         {greeting}

@@ -1,6 +1,8 @@
 import { DocsSidebar } from "@/components/docs/docs-nav";
 import { DocsFooter, DocsHeader } from "@/components/docs/docs-shell";
 import { SiteTabBar } from "@/components/layout/header";
+import { SideFooter } from "@/components/layout/side-footer";
+import { SideShell } from "@/components/ui/side-shell";
 import { navFor } from "@/lib/docs";
 import { isLocale } from "@/lib/i18n/config";
 import { getDict } from "@/lib/i18n/dict";
@@ -16,7 +18,11 @@ export default async function DocsLayout({
   return (
     <>
       <DocsHeader locale={locale} />
-      <div className="mx-auto flex w-full max-w-[90rem] flex-1 gap-6 lg:px-4 xl:gap-10">
+      <main id="main" className="nd-phone-edge flex-1">
+        <SideShell
+          label={D.title}
+          footer={<SideFooter locale={locale} kind="docs" />}
+          sidebar={
         <DocsSidebar
           nav={navFor(locale)}
           labels={{
@@ -26,10 +32,11 @@ export default async function DocsLayout({
             title: D.title,
           }}
         />
-        <main id="main" className="nd-phone-edge min-w-0 flex-1">
+          }
+        >
           {children}
-        </main>
-      </div>
+        </SideShell>
+      </main>
       <DocsFooter locale={locale} />
       <SiteTabBar locale={locale} />
     </>

@@ -113,7 +113,7 @@ export function HelpSidebar({ topics, labels }: { topics: Topic[]; labels: Label
   const pathname = usePathname() ?? "";
   const [closed, setClosed] = useState<Record<string, boolean>>({});
   return (
-    <aside className="nd-scroll-thin sticky top-16 hidden h-[calc(100dvh-4rem)] w-64 shrink-0 overflow-y-auto py-6 pr-3 lg:block print:hidden">
+    <>
       <nav aria-label={labels.title} className="flex flex-col gap-1 text-[15px]">
         <button
           type="button"
@@ -177,6 +177,6 @@ export function HelpSidebar({ topics, labels }: { topics: Topic[]; labels: Label
           </Link>
         </div>
       </nav>
-    </aside>
+    </>
   );
 }

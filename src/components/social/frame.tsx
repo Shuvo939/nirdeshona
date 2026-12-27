@@ -1,11 +1,13 @@
 import { Bookmark, ClipboardCheck, GraduationCap, LayoutDashboard, School, Trophy } from "@/components/icons";
 import type { ReactNode } from "react";
 
+import { SideFooter, type SideFooterKind } from "@/components/layout/side-footer";
 import Link from "@/components/ui/link";
+import { SideColumns, SideShell } from "@/components/ui/side-shell";
 import { TINTS } from "@/lib/content/tint";
-import { formatNumber, type Locale } from "@/lib/i18n/config";
+import type { Locale } from "@/lib/i18n/config";
 import { getDict } from "@/lib/i18n/dict";
-import { cn, href } from "@/lib/utils";
+import { href } from "@/lib/utils";
 
 import { SocialSideLinks } from "./social-tabs";
 
@@ -13,23 +15,15 @@ const navItem = "flex items-center gap-3 rounded-xl px-2.5 py-2 text-[15px] font
 const quiet = "flex items-center gap-3 rounded-xl px-2.5 py-1.5 text-sm text-muted-foreground transition hover:bg-foreground/[0.05] hover:text-foreground";
 
 /**
- * Three columns for every community page: the community menu on the left (with `left` below it),
- * the page in the middle, `right` on wide screens. Phones see only the middle, every card edge to edge
- * (globals.css); the site's bottom tab bar keeps its own space.
+ * Every community page: the community menu (with `left` below it) in the full-height sidebar, the page
+ * beside it with its own footer, `right` on wide screens. Phones see only the page, every card edge to
+ * edge (globals.css); the site's bottom tab bar keeps its own space.
  */
-export function CommunityFrame({ locale, left, right, children, className }: { locale: Locale; left?: ReactNode; right?: ReactNode; children: ReactNode; className?: string }) {
+export function CommunityFrame({ locale, left, right, footer = "community", children, className }: { locale: Locale; footer?: SideFooterKind; left?: ReactNode; right?: ReactNode; children: ReactNode; className?: string }) {
   const t = getDict(locale);
   const S = t.social;
-  const year = formatNumber(new Date().getFullYear(), locale);
-  return (
-    <div
-      className={cn(
-        "feed-canvas mx-auto grid max-w-7xl items-start gap-6 px-4 pb-2 pt-2 sm:pt-6 md:pb-10 lg:grid-cols-[14.5rem_minmax(0,1fr)]",
-        right && "xl:grid-cols-[14.5rem_minmax(0,1fr)_19rem]",
-        className,
-      )}
-    >
-      <aside aria-label="Sidebar" className="nd-scroll-thin sticky top-[5.5rem] hidden max-h-[calc(100dvh-6.5rem)] flex-col gap-4 overflow-y-auto pb-2 lg:flex">
+  const menu = (
+      <>
         <nav className="flex flex-col gap-0.5" aria-label={S.name}>
           <SocialSideLinks locale={locale} labels={{ feed: S.feed, groups: S.groups, blog: S.blog }} chips={["tint-blue", "tint-green", "tint-rose"]} />
           <Link href={href(locale, "/dashboard/saved")} className={navItem}>
@@ -58,19 +52,11 @@ export function CommunityFrame({ locale, left, right, children, className }: { l
             <LayoutDashboard className="size-4" /> {S.dashboard}
           </Link>
         </div>
-        <p className="px-2.5 text-xs leading-relaxed text-muted-foreground">
-          <Link href={href(locale, "/about")} className="hover:underline">{t.footer.about}</Link> ·{" "}
-          <Link href={href(locale, "/pricing")} className="hover:underline">{t.footer.pricing}</Link> ·{" "}
-          <Link href={href(locale, "/privacy")} className="hover:underline">{t.footer.privacyShort}</Link> ·{" "}
-          <Link href={href(locale, "/terms")} className="hover:underline">{t.footer.termsShort}</Link> ·{" "}
-          <Link href={href(locale, "/contact")} className="hover:underline">{t.footer.contact}</Link>
-          <br />© {year} {t.brand}
-        </p>
-      </aside>
-
-      <div className="mx-auto w-full min-w-0 max-w-2xl">{children}</div>
-
-      {right && <aside aria-label="Related" className="nd-scroll-thin sticky top-[5.5rem] hidden max-h-[calc(100dvh-6.5rem)] flex-col gap-4 overflow-y-auto pb-2 xl:flex">{right}</aside>}
-    </div>
+      </>
+  );
+  return (
+    <SideShell sidebar={menu} label={S.name} footer={<SideFooter locale={locale} kind={footer} />}>
+      <SideColumns right={right} className={className}>{children}</SideColumns>
+    </SideShell>
   );
 }

@@ -78,7 +78,7 @@ export function DocsFooter({ locale }: { locale: Locale }) {
   const t = getDict(locale);
   const year = new Date().getFullYear();
   return (
-    <footer className="border-t border-border bg-background print:hidden">
+    <footer data-docs-footer className="border-t border-border bg-background print:hidden">
       <div className="mx-auto flex max-w-[90rem] flex-col gap-3 px-4 py-6 text-sm text-muted-foreground sm:flex-row sm:items-center sm:justify-between">
         <p className="max-w-md">{t.docs.footer}</p>
         <p className="flex flex-wrap gap-x-3 gap-y-1">

@@ -1127,25 +1127,33 @@ body { --page: var(--canvas); background: var(--page); }
 .nd-scroll-thin { scrollbar-width: none; }
 .nd-scroll-thin::-webkit-scrollbar { display: none; }
 
-/* Dashboard (app/[lang]/(site)/dashboard/layout.tsx): beside the sidebar on laptops, each page's hero is a
-   rounded card instead of a full-width band; the content below keeps its own width inside the column. */
+/* Pages with a sidebar on computers (ui/side-shell.tsx): the sidebar runs to the bottom of the screen at the
+   left edge, the header lines up with it, and the site-wide footers give way to the page column's own. */
 @media (min-width: 64rem) {
-  .dash-main > section:first-child {
+  body:has([data-side-shell]) :is(footer.dark, [data-dash-footer], [data-docs-footer], [data-help-footer], [data-footer-ad]) { display: none; }
+  body:has([data-side-shell]) :is([data-site-header], [data-social-header]) > div { max-width: none; padding-inline: 1.5rem; }
+
+  /* Dashboard: each page's hero is a rounded card, and everything below lines up with its edges. */
+  .dash-main > section:first-child:not([data-cover]) {
     --page: var(--card);
-    margin-bottom: 1.75rem;
+    margin-bottom: 1.5rem;
     border-radius: 1.5rem;
+    border-bottom: 0;
     background: var(--card);
     box-shadow: var(--elev-card);
   }
-  .dash-main > section:first-child > div:last-child {
-    padding-top: 1.75rem;
-    padding-bottom: 2rem;
-  }
-  /* Every page's content spans the column and lines up with the hero's text (pages set narrower
-     widths such as max-w-3xl for phones and tablets, where there is no sidebar). */
-  .dash-main > section:first-child ~ div {
-    max-width: 72rem;
-  }
+  .dash-main > section[data-cover] { max-width: none; margin-bottom: 1.5rem; padding: 0; }
+  .dash-main > section:first-child:not([data-cover]) > div:last-child { max-width: none; padding: 1.5rem 1.75rem; }
+  .dash-main > section:first-child ~ div:not(.fixed) { max-width: none; padding-inline: 0; }
+
+  /* The widest page column is as wide as the header, so both start on the same line. */
+  main { --container-6xl: 80rem; }
+
+  /* Everywhere else a page's title lines up with the column below it, however narrow that is. */
+  section[data-page-hero]:has(+ .max-w-5xl) > div { max-width: var(--container-5xl); }
+  section[data-page-hero]:has(+ .max-w-4xl) > div { max-width: var(--container-4xl); }
+  section[data-page-hero]:has(+ .max-w-3xl) > div { max-width: var(--container-3xl); }
+  section[data-page-hero]:has(+ .max-w-2xl) > div { max-width: var(--container-2xl); }
 }
 
 /* A running exam (or the first-run setup) has its own bottom bar: the site's tab bar steps aside (data-focus). */

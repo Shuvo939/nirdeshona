@@ -2,6 +2,8 @@ import type { ReactNode } from "react";
 
 import { cn } from "@/lib/utils";
 
+import { SideShell } from "./side-shell";
+
 /*
  * Loading placeholders, one per kind of page, so what appears while a page loads has the shape
  * of the page that is coming (a form for sign-in, paragraphs for a post, rows for a list …).
@@ -408,5 +410,25 @@ export function QuestionSkeleton() {
         <Skeleton className="h-11 w-28 rounded-full" />
       </div>
     </Status>
+  );
+}
+
+/** A page with the full-height sidebar on computers (ui/side-shell.tsx): the menu's shape beside the page's. */
+export function SideSkeleton({ children }: { children: ReactNode }) {
+  return (
+    <SideShell
+      sidebar={
+        <div className="flex flex-col gap-1.5" aria-hidden>
+          {["w-24", "w-20", "w-32", "w-24", "w-28", "w-20", "w-24"].map((w, i) => (
+            <div key={i} className="flex h-12 items-center gap-3 px-2.5">
+              <Skeleton className="size-8 shrink-0 rounded-lg" />
+              <Skeleton className={cn("h-4", w)} />
+            </div>
+          ))}
+        </div>
+      }
+    >
+      {children}
+    </SideShell>
   );
 }

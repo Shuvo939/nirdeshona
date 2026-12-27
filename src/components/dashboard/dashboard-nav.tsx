@@ -146,14 +146,13 @@ function GroupList({ groups, active, onNavigate }: { groups: Group[]; active?: I
 
 type User = { name: string; image: string | null; profileHref: string };
 
-/** Laptops and up: a sticky sidebar with who you are, the grouped pages and settings/help. */
+/** Laptops and up, inside the full-height sidebar (dash-frame.tsx): who you are, the grouped pages and settings/help. */
 export function DashboardSidebar({ base, lang, labels, groups: G, user }: { base: string; lang: string; labels: DashboardNavLabels; groups: DashboardGroupLabels; user: User }) {
   const me = useAccount().user;
   const groups = groupsFor(base, labels, G, !!me?.roles?.length, !!me && ["teacher", "editor", "admin", "super_admin"].includes(me.role));
   const active = useActive(base, groups);
   return (
-    <aside aria-label={labels.overview} className="hidden lg:block print:hidden">
-      <div className="nd-scroll-thin sticky top-[5.5rem] flex max-h-[calc(100dvh-6.5rem)] flex-col gap-4 overflow-y-auto rounded-3xl bg-card p-3 shadow-soft">
+    <>
         <Link href={user.profileHref} className="flex items-center gap-3 rounded-2xl bg-muted/70 p-2.5 transition hover:bg-muted">
           <UserAvatar name={user.name} image={user.image} className="size-10 rounded-xl" />
           <span className="min-w-0">
@@ -172,8 +171,7 @@ export function DashboardSidebar({ base, lang, labels, groups: G, user }: { base
             <LifeBuoy className="size-4" /> {G.help}
           </Link>
         </div>
-      </div>
-    </aside>
+    </>
   );
 }
 

@@ -529,10 +529,10 @@ export default async function Dashboard({ params }: PageProps<"/[lang]/dashboard
   return (
     <>
       {/* Facebook / LinkedIn style top: cover, photo, greeting, then quick chips. */}
-      <section className="mx-auto mb-2 max-w-6xl sm:mb-4 sm:px-4 sm:pt-4">
+      <section data-cover className="mx-auto mb-2 max-w-6xl sm:mb-4 sm:px-4 sm:pt-4">
         <div className="overflow-hidden bg-card shadow-soft sm:rounded-3xl">
           {/* The same cover shape as the profile (3:1), the photo over its edge. */}
-          <div className="nd-cover relative aspect-[3/1] max-h-64 w-full">
+          <div className="nd-cover relative aspect-[3/1] max-h-64 w-full lg:aspect-auto lg:h-36">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             {publicUrl(profile?.coverKey) && <img src={publicUrl(profile?.coverKey)!} alt="" className="size-full object-cover" />}
           </div>
@@ -550,7 +550,7 @@ export default async function Dashboard({ params }: PageProps<"/[lang]/dashboard
             </h1>
             <p className="text-sm text-muted-foreground">{t.dashboard.title}</p>
             {/* Actions in one row: my profile, customise, settings. */}
-            <div className="mt-3 grid grid-cols-[1fr_1fr_auto] gap-2">
+            <div className="mt-3 grid grid-cols-[1fr_1fr_auto] gap-2 lg:max-w-md">
               <Link href={href(locale, "/dashboard/profile")} className="inline-flex h-10 items-center justify-center gap-1.5 rounded-xl bg-primary px-3 text-sm font-semibold text-primary-foreground hover:opacity-90">
                 <UserRound className="size-4" /> <span className="truncate">{t.dashboard.nav.profile}</span>
               </Link>

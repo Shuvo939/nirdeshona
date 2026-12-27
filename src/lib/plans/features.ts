@@ -10,7 +10,7 @@ export type FeatureDef = { period: Period; free: number | null; live: boolean; b
 
 export const FEATURES = {
   "exam.custom": { period: "day", free: 30, live: true, bn: "নিজের কুইজ বানানো", en: "Build-your-own quizzes" },
-  "ai.tutor": { period: "day", free: 5, live: true, bn: "এআই টিউটর", en: "AI tutor" },
+  "ai.tutor": { period: "day", free: 5, live: true, bn: "দিশাকে পড়ার প্রশ্ন", en: "Study questions to Disha" },
   "ai.pdf": { period: "day", free: 5, live: true, bn: "PDF সহকারীর প্রশ্ন", en: "PDF assistant questions" },
   "ai.summary": { period: "month", free: 10, live: true, bn: "নোটের সারাংশ", en: "Note summaries" },
   "ai.questions": { period: "month", free: 0, live: false, bn: "প্রশ্ন তৈরি", en: "Question generator" },
