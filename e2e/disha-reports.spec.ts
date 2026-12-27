@@ -9,7 +9,7 @@ import { ACCOUNTS, authFile } from "./global-setup";
  */
 
 const Q = "Can I take an exam without logging in?";
-const RIGHT = "e2e: guests can try practice, but exams need an account.";
+const RIGHT = "Checked by the team: guests can try practice, but exams need an account.";
 
 async function clean() {
   const sql = postgres(process.env.DATABASE_URL!, { max: 1, prepare: false, onnotice: () => {} });
