@@ -5,7 +5,7 @@ import { useState, useTransition } from "react";
 
 import { markAttemptNow } from "@/app/actions/guest-exams";
 import { Coins, Hourglass, Loader2 } from "@/components/icons";
-import Link from "@/components/ui/link";
+import { GetCredits } from "@/components/credits/get-credits";
 import { formatDate, formatNumber, type Locale } from "@/lib/i18n/config";
 import { creditText } from "@/lib/i18n/credits";
 
@@ -47,9 +47,9 @@ export function MarkNow({ attemptId, answers, cost, left, renewsAt, lang }: { at
         <div className="mt-4">
           <p className="text-sm font-semibold">{T.waitNoCredits}</p>
           {renewsAt && <p className="mt-0.5 text-sm text-muted-foreground">{T.renews.replace("{d}", formatDate(renewsAt, lang))}</p>}
-          <Link href={`/${lang}/pricing`} className="mt-3 inline-flex h-11 items-center rounded-full bg-primary px-5 text-sm font-semibold text-primary-foreground">
+          <GetCredits lang={lang} className="mt-3 inline-flex h-11 items-center rounded-full bg-primary px-5 text-sm font-semibold text-primary-foreground">
             {T.get}
-          </Link>
+          </GetCredits>
         </div>
       )}
       {failed && <p className="mt-2 text-sm text-danger">{T.markFailed}</p>}

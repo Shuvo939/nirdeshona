@@ -349,7 +349,7 @@ export function DishaChat({
                     retry={L.retry}
                   >
                     {(m.error === "pro" || m.error === "quota") && (
-                      <Link href={m.error === "pro" ? `/${locale}/courses/hsc-ict` : `/${locale}/pricing`} className="mt-2 inline-flex items-center gap-1.5 rounded-full bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground">
+                      <Link href={m.error === "pro" ? `/${locale}/courses/hsc-ict` : `/${locale}/pricing?back=${encodeURIComponent(window.location.pathname)}#packs`} className="mt-2 inline-flex items-center gap-1.5 rounded-full bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground">
                         <Sparkles className="size-4" /> {L.plans}
                       </Link>
                     )}

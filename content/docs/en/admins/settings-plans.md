@@ -56,3 +56,12 @@ All AI study tools share one balance. Each plan has **credits per month** and **
 
 - Monthly credits are used first and don't carry over; gifted credits last until their end date.
 - A change of price applies to the next use; earlier charges stay as they were.
+
+### Purchases
+**Admin → Purchases** (super admin) lists requests to buy plans and credit packs; new ones also show on the admin dashboard and in the bell.
+
+- Write **How to pay** there first. Until it is written, buyers are sent to the contact page.
+- **Approve** only after the money has arrived: the plan starts and the credits are added at once, and the buyer is told. Approving twice gives nothing twice.
+- **Decline** needs a reason, which the buyer sees.
+- A running paid plan's remaining days are added by their worth. A trial's are not.
+- Packs (credits, price, days) are edited on **Admin → AI credits**. A request keeps the price it was sent with.

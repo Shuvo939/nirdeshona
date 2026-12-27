@@ -1,12 +1,14 @@
 import { notFound } from "next/navigation";
 
 import { CreditsForm, GiftForm } from "@/components/admin/forms/credits-form";
+import { PackForm } from "@/components/admin/forms/purchase-forms";
 import { AdminHeader, btnGhost, Card, Empty, input, Pager, Table } from "@/components/admin/ui";
 import Link from "@/components/ui/link";
 import { sp } from "@/lib/admin/params";
 import { requireRole } from "@/lib/auth/session";
 import { ACTIONS, creditBalance, creditHistory, isAction } from "@/lib/credits";
 import { creditsAdmin, findPeople } from "@/lib/credits/admin";
+import { allPacks, pendingPurchases } from "@/lib/purchases";
 import { formatDate, isLocale } from "@/lib/i18n/config";
 import { creditText } from "@/lib/i18n/credits";
 
@@ -20,13 +22,13 @@ export default async function CreditsAdmin({ params, searchParams }: PageProps<"
   const q = await searchParams;
   const who = sp(q, "user")?.trim() ?? "";
   const page = Math.max(1, Number(sp(q, "page")) || 1);
-  const [d, person] = await Promise.all([creditsAdmin(), who ? findPeople([who]).then((r) => r.found[0] ?? null) : null]);
+  const [d, packs, waiting, person] = await Promise.all([creditsAdmin(), allPacks(), pendingPurchases(), who ? findPeople([who]).then((r) => r.found[0] ?? null) : null]);
   const ledger = person ? await Promise.all([creditBalance(person.id), creditHistory(person.id, { page })]) : null;
   const kinds = creditText("en").kinds;
 
   return (
     <>
-      <AdminHeader title="AI credits" text="One credit covers at most ৳0.05 of AI cost. Members never see that figure, only their credits." />
+      <AdminHeader title="AI credits" text="One credit covers at most ৳0.05 of AI cost. Members never see that figure, only their credits." action={<Link href={`/${lang}/admin/purchases`} className={btnGhost}>Purchase requests ({waiting})</Link>} />
       {d.wrong.length > 0 && (
         <div role="alert" className="mb-5 rounded-2xl bg-danger-soft p-4 text-sm text-danger">
           The balance of {d.wrong.length} member(s) doesn&apos;t match the ledger:{" "}
@@ -41,6 +43,23 @@ export default async function CreditsAdmin({ params, searchParams }: PageProps<"
         <Card>
           <h2 className="mb-4 font-semibold">Credits and prices</h2>
           <CreditsForm free={d.free} pro={d.pro} trial={d.trial} plans={d.plans} prices={d.prices} />
+        </Card>
+        <Card>
+          <h2 className="font-semibold">Credit packs</h2>
+          <p className="mb-2 mt-1 text-sm text-muted-foreground">Sold beside the plans on the pricing page. What people already bought keeps its own numbers.</p>
+          <div className="divide-y divide-border">
+            {packs.map((p) => (
+              <div key={p.id} className="py-4">
+                <PackForm pack={p} />
+              </div>
+            ))}
+            <details className="py-4">
+              <summary className="cursor-pointer text-sm font-semibold">New pack</summary>
+              <div className="mt-3">
+                <PackForm />
+              </div>
+            </details>
+          </div>
         </Card>
         <Card>
           <h2 className="mb-4 font-semibold">Gift credits</h2>

@@ -367,6 +367,15 @@ up to the marks; every other answer is marked by `grade-v1` as before. `lib/exam
   An answer the AI couldn't mark gives its share back.
 - Per-tool counters (`usage_counters`) remain only for things that aren't AI, like custom quizzes a day.
 
+## Purchases (`src/lib/purchases`)
+
+- One `purchases` row is one request: a plan, credit packs, or both, with prices copied in at that moment (`items`). At most 3 wait per person.
+- `approvePurchase()` flips pending → approved once, then `fulfil()` starts the plan and adds the packs; every part is idempotent, and the cron
+  (`finishPurchases()`) completes one a crash left half done. Super admins only; the buyer is notified.
+- Remaining days of a running paid plan carry over by worth (`carriedDays()` on `subscriptions.paid_bdt`); a trial carries nothing.
+- A payment gateway goes here later: it creates the row with its `provider` / `provider_ref` and its verified webhook calls `approvePurchase()`.
+- Payment instructions are in `site_texts` (`payment.how`), written by the owner; empty means "contact us".
+
 ## Counters on Durable Objects (`src/lib/counters`)
 
 Postgres is the source of truth; three DO classes keep read-mostly copies so busy reads skip it:

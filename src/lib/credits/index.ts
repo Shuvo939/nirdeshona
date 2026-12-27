@@ -222,14 +222,15 @@ export async function returnPart(userId: string, key: string, credits: number): 
   });
 }
 
-/** Add bought or gifted credits. `days` null = they don't end. */
-export async function addCredits(userId: string, g: { amount: number; source: "pack" | "gift"; days: number | null; by?: string | null; note?: string | null }): Promise<void> {
+/** Add bought or gifted credits. `days` null = they don't end. `once`: a name for this gift, which then can't be given twice. */
+export async function addCredits(userId: string, g: { amount: number; source: "pack" | "gift"; days: number | null; by?: string | null; note?: string | null; once?: string }): Promise<void> {
   await change(userId, async (tx, { log }) => {
     const [row] = await tx
       .insert(creditGrants)
-      .values({ userId, feature: FEATURE, amount: g.amount, remaining: g.amount, source: g.source, expiresAt: g.days ? new Date(Date.now() + g.days * 86_400_000) : null, grantedBy: g.by ?? null, note: g.note ?? null })
+      .values({ userId, feature: FEATURE, amount: g.amount, remaining: g.amount, source: g.source, expiresAt: g.days ? new Date(Date.now() + g.days * 86_400_000) : null, grantedBy: g.by ?? null, note: g.note ?? null, periodKey: g.once ?? null })
+      .onConflictDoNothing()
       .returning({ id: creditGrants.id });
-    await log({ delta: g.amount, kind: g.source, grantId: row.id });
+    if (row) await log({ delta: g.amount, kind: g.source, grantId: row.id });
   });
 }
 

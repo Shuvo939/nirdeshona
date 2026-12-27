@@ -4,6 +4,8 @@ import { formatDate, formatNumber, type Locale } from "@/lib/i18n/config";
 import { creditText } from "@/lib/i18n/credits";
 import { cn } from "@/lib/utils";
 
+import { GetCredits } from "./get-credits";
+
 /** What a tool page needs to know: what is left, when more come, and the price of its job. */
 export type ToolCredits = { left: number; renewsAt: string | null; cost: number };
 
@@ -19,9 +21,14 @@ export function CreditLine({ cost, left, renewsAt, lang, className }: { cost: nu
       <div className={cn("rounded-2xl bg-muted px-4 py-3 text-sm", className)} data-credits="short">
         <p className="font-semibold">{T.short.replace("{n}", n(cost)).replace("{left}", n(left))}</p>
         {renewsAt && <p className="mt-0.5 text-muted-foreground">{T.renews.replace("{d}", formatDate(renewsAt, lang))}</p>}
-        <Link href={`/${lang}/pricing`} className="mt-2.5 inline-flex h-9 items-center rounded-full bg-foreground px-4 text-sm font-semibold text-background">
-          {T.seePro}
-        </Link>
+        <p className="mt-2.5 flex flex-wrap gap-2">
+          <GetCredits lang={lang} className="inline-flex h-9 items-center rounded-full bg-foreground px-4 text-sm font-semibold text-background">
+            {T.get}
+          </GetCredits>
+          <GetCredits lang={lang} to="plans" className="inline-flex h-9 items-center rounded-full bg-background px-4 text-sm font-semibold">
+            {T.seePro}
+          </GetCredits>
+        </p>
       </div>
     );
   return (

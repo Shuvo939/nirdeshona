@@ -1,11 +1,14 @@
 import { Coins } from "@/components/icons";
-import Link from "@/components/ui/link";
 import { ACTION_KEYS, ACTIONS, creditBalance, creditHistory, creditPriceList, creditUse, isAction, type Action } from "@/lib/credits";
 import { formatDate, formatNumber, type Locale } from "@/lib/i18n/config";
 import { creditText } from "@/lib/i18n/credits";
 import { entitlement, FEATURES } from "@/lib/plans";
 
+import { myPurchases } from "@/lib/purchases";
+
 import { CreditHistory } from "./credit-history";
+import { GetCredits } from "./get-credits";
+import { PurchaseList } from "./purchase-list";
 
 const DAY = 86_400_000;
 const CAN: Action[] = ["tutor", "pdf", "writing", "summary", "quiz5", "coach"];
@@ -14,7 +17,7 @@ const CAN: Action[] = ["tutor", "pdf", "writing", "summary", "quiz5", "coach"];
 export async function UsagePanel({ userId, lang }: { userId: string; lang: Locale }) {
   const T = creditText(lang);
   const n = (v: number) => formatNumber(v, lang);
-  const [b, prices, use, first, quiz] = await Promise.all([creditBalance(userId), creditPriceList(), creditUse(userId), creditHistory(userId), entitlement(userId, "exam.custom")]);
+  const [b, prices, use, first, quiz, bought] = await Promise.all([creditBalance(userId), creditPriceList(), creditUse(userId), creditHistory(userId), entitlement(userId, "exam.custom"), myPurchases(userId)]);
   // The last 30 Dhaka days, empty ones too.
   const now = new Date().getTime();
   const days = Array.from({ length: 30 }, (_, i) => new Date(now + 6 * 3_600_000 - (29 - i) * DAY).toISOString().slice(0, 10)).map((day) => ({ day, n: Math.max(0, use.days.find((d) => d.day === day)?.n ?? 0) }));
@@ -34,9 +37,9 @@ export async function UsagePanel({ userId, lang }: { userId: string; lang: Local
               {n(b.total)}
             </p>
           </div>
-          <Link href={`/${lang}/pricing`} className="inline-flex h-11 items-center rounded-full bg-foreground px-6 text-sm font-semibold text-background">
+          <GetCredits lang={lang} className="inline-flex h-11 items-center rounded-full bg-foreground px-6 text-sm font-semibold text-background">
             {T.get}
-          </Link>
+          </GetCredits>
         </div>
         <dl className="mt-5 grid gap-3 sm:grid-cols-2">
           <div className="rounded-2xl bg-muted/60 p-4">
@@ -114,6 +117,13 @@ export async function UsagePanel({ userId, lang }: { userId: string; lang: Local
           </p>
         </div>
       </section>
+
+      {bought.length > 0 && (
+        <PurchaseList
+          lang={lang}
+          rows={bought.map((p) => ({ id: p.id, status: p.status, total: p.totalBdt, at: p.createdAt.toISOString(), reason: p.status === "rejected" ? p.reason : null, items: p.items.map((i) => ({ name: lang === "bn" ? i.nameBn : i.nameEn, qty: i.kind === "pack" ? i.qty : 1 })) }))}
+        />
+      )}
 
       <CreditHistory first={first} lang={lang} />
     </div>
