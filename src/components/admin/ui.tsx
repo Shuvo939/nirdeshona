@@ -105,6 +105,10 @@ const tone: Record<string, string> = {
   verified: "bg-success-soft text-success",
   rejected: "bg-danger-soft text-danger",
   suspended: "bg-danger-soft text-danger",
+  // Reports on Disha
+  new: "bg-warning-soft text-warning",
+  looking: "bg-muted text-muted-foreground",
+  fixed: "bg-success-soft text-success",
   // AI factory jobs
   queued: "bg-muted text-muted-foreground",
   running: "bg-warning-soft text-warning",

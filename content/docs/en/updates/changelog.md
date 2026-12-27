@@ -7,6 +7,9 @@ updated: 2026-12-27
 
 ## December 2026
 
+### Tell us when Disha is wrong
+Every answer from Disha now has "Helpful", "Not helpful" and "Report" under it. We correct what you report: you get a notification when it is fixed, and your credits back if the answer took any. You see what is sent before you send it. [More](/docs/learners/results-revision)
+
 ### Credit packs, and easier buying
 When your AI credits run out you can now take a separate pack, on a Free account too. A plan and packs go in one request on [Plans & pricing](/pricing), and the Usage page in your account shows where it stands.
 

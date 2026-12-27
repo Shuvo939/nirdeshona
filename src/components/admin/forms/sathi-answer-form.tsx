@@ -9,13 +9,13 @@ import { ActionForm } from "@/components/admin/action-form";
 import { ConfirmButton } from "@/components/admin/confirm-button";
 import { input, Label } from "@/components/admin/ui";
 
-type A = { id: string; locale: string; question: string; answers: string[]; keywords: string[]; kind: string; status: string };
+type A = { id: string; locale: string; question: string; answers: string[]; keywords: string[]; kind: string; status: string; aliases?: string[]; first?: boolean; human?: boolean; expiresAt?: Date | string | null };
 
 /**
  * One learned answer: the question, its versions (Disha uses one at random each time, so a repeat
  * question doesn't get the same words), extra search words, kind and status.
  */
-export function SathiAnswerForm({ answer, base, preset }: { answer?: A; base: string; preset?: { question: string; locale: string } }) {
+export function SathiAnswerForm({ answer, base, preset }: { answer?: A; base: string; preset?: { question: string; locale: string; aliases?: string[] } }) {
   const router = useRouter();
   const [versions, setVersions] = useState<string[]>(answer?.answers.length ? answer.answers : ["", ""]);
   return (
@@ -27,6 +27,7 @@ export function SathiAnswerForm({ answer, base, preset }: { answer?: A; base: st
       extraButtons={
         answer ? (
           <ConfirmButton
+            confirmLabel="Yes, move to trash"
             onConfirm={async () => {
               await deleteSathiAnswer(answer.id);
               router.push(base);
@@ -73,6 +74,9 @@ export function SathiAnswerForm({ answer, base, preset }: { answer?: A; base: st
           <Label text="Extra search words" hint="Comma separated: other ways students say it." className="sm:col-span-2">
             <input name="keywords" defaultValue={answer?.keywords.join(", ")} className={input} />
           </Label>
+          <Label text="Same question in other words" hint="One per line. Asked this way, Disha gives this answer too." className="sm:col-span-2">
+            <textarea name="aliases" rows={3} defaultValue={(answer?.aliases ?? preset?.aliases)?.join("\n")} className={input} />
+          </Label>
           <Label text="Language">
             <select name="locale" defaultValue={answer?.locale ?? preset?.locale ?? "bn"} className={input}>
               <option value="bn">Bangla</option>
@@ -89,8 +93,24 @@ export function SathiAnswerForm({ answer, base, preset }: { answer?: A; base: st
             <select name="status" defaultValue={answer?.status ?? "live"} className={input}>
               <option value="live">Live (Disha uses it)</option>
               <option value="hidden">Hidden</option>
+              <option value="pending">Waiting for approval</option>
             </select>
           </Label>
+          <Label text="Use until" hint="For dates and offers. Empty: no end.">
+            <input type="date" name="expiresAt" defaultValue={answer?.expiresAt ? new Date(new Date(answer.expiresAt).getTime() + 6 * 3_600_000).toISOString().slice(0, 10) : ""} className={input} />
+          </Label>
+          <label className="flex items-start gap-2 text-sm">
+            <input type="checkbox" name="first" defaultChecked={answer?.first} className="mt-0.5 size-4" />
+            <span>
+              Use before everything else <span className="block text-xs text-muted-foreground">Even before Disha&apos;s own knowledge and the help articles. For corrections.</span>
+            </span>
+          </label>
+          <label className="flex items-start gap-2 text-sm">
+            <input type="checkbox" name="human" defaultChecked={answer?.human} className="mt-0.5 size-4" />
+            <span>
+              Always pass to a person <span className="block text-xs text-muted-foreground">Disha shows the contact form with this question.</span>
+            </span>
+          </label>
         </>
       )}
     </ActionForm>

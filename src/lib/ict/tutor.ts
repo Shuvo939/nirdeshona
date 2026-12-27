@@ -12,7 +12,7 @@ import { lessonText, parseAnswer, systemPrompt, userPrompt, type Turn, type Tuto
  * live exam. Nothing of the conversation or a photo is stored (the browser keeps the chats);
  * personal details are removed first.
  */
-export type IctTutorResult = { ok: true; answer: string; remaining: number | null } | { ok: false; error: "exam" | "quota" | "busy" | "photo" | "unavailable" | "rejected" };
+export type IctTutorResult = { ok: true; answer: string; remaining: number | null; model: string; version: string; receipt: string } | { ok: false; error: "exam" | "quota" | "busy" | "photo" | "unavailable" | "rejected" };
 
 export async function askIctTutor(input: { userId: string; mode: TutorMode; question: string; lesson?: string; code?: string; lang?: string; output?: string; history?: Turn[]; photo?: ArrayBuffer }): Promise<IctTutorResult> {
   const r = await runForUser({
@@ -30,5 +30,5 @@ export async function askIctTutor(input: { userId: string; mode: TutorMode; ques
   });
   if (!r.ok) return { ok: false, error: r.error === "invalid" ? "unavailable" : r.error };
   await bumpActivity(input.userId, "tutor").catch(() => {});
-  return { ok: true, answer: r.value, remaining: r.remaining };
+  return { ok: true, answer: r.value, remaining: r.remaining, model: r.model, version: ICT_TUTOR_CONTRACT.id, receipt: r.receipt };
 }

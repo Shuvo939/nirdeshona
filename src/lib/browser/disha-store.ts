@@ -11,7 +11,7 @@ export type DishaSource = { title: string; path: string };
 export type DishaErrorKey = "quota" | "exam" | "busy" | "photo" | "unavailable" | "rejected" | "slow" | "connection" | "pro";
 export type DishaMsg =
   | { id: number; from: "user"; text: string; mode?: TutorMode; code?: boolean; /** Thumbnail of a sent photo; the photo itself is kept nowhere. */ pic?: string }
-  | { id: number; from: "agent"; text: string; cards?: DishaCard[]; suggestions?: string[]; handoff?: boolean; login?: boolean; sources?: DishaSource[]; error?: DishaErrorKey };
+  | { id: number; from: "agent"; text: string; cards?: DishaCard[]; suggestions?: string[]; handoff?: boolean; login?: boolean; sources?: DishaSource[]; error?: DishaErrorKey; /** To rate and report it with (lib/help/replies). */ ref?: string; receipt?: string; said?: 1 | -1; reported?: boolean };
 
 const STORE = "nd.study.disha.v1";
 const GUEST = "nd.help.chat.v1";

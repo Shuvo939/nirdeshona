@@ -22,6 +22,12 @@ describe("proxy", () => {
     expect(go("/bn/help/ask")).toEqual({ status: 308, to: "/bn/help?sathi=1" });
     expect(go("/en/help/ask?q=hi")).toEqual({ status: 308, to: "/en/help?sathi=hi" });
   });
+  it("sends the old addresses of Disha's answers to her own part of the admin", () => {
+    const id = "3f1c2a9e-1111-2222-3333-444455556666";
+    const admin = (path: string) => proxy(new NextRequest(`https://admin.nirdeshona.com${path}`, { headers: { cookie: "nd.session_token=x" } })).headers.get("location") ?? "";
+    expect(admin("/en/admin/sathi")).toMatch(/\/en\/admin\/disha\/knowledge$/);
+    expect(admin(`/en/admin/sathi/${id}`)).toMatch(new RegExp(`/en/admin/disha/knowledge/${id}$`));
+  });
   it("adds the language", () => {
     expect(go("/exams").to).toBe("/bn/exams");
   });

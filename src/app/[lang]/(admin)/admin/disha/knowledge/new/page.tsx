@@ -8,7 +8,7 @@ import { isLocale } from "@/lib/i18n/config";
 
 export const metadata = { title: "New Disha answer" };
 
-export default async function NewSathiAnswer({ params, searchParams }: PageProps<"/[lang]/admin/sathi/new">) {
+export default async function NewSathiAnswer({ params, searchParams }: PageProps<"/[lang]/admin/disha/knowledge/new">) {
   const { lang } = await params;
   if (!isLocale(lang)) notFound();
   await requireRole(lang, "editor");
@@ -18,7 +18,7 @@ export default async function NewSathiAnswer({ params, searchParams }: PageProps
     <>
       <AdminHeader title="New Disha answer" text="Disha will answer this question (and close ones) with one of these versions, without AI." />
       <Card>
-        <SathiAnswerForm base={`/${lang}/admin/sathi`} preset={{ question: sp(s, "q") ?? "", locale }} />
+        <SathiAnswerForm base={`/${lang}/admin/disha/knowledge`} preset={{ question: sp(s, "q") ?? "", locale, aliases: (sp(s, "also") ?? "").split("|").filter(Boolean) }} />
       </Card>
     </>
   );

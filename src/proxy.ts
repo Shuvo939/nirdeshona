@@ -89,6 +89,13 @@ export function proxy(request: NextRequest) {
       if (status && status !== "review") to.searchParams.set("tab", status);
       return NextResponse.redirect(to, 308);
     }
+    // Disha has her own part of the admin; her answers were at /admin/sathi.
+    const sathi = /^\/(?:bn|en)\/admin\/sathi(\/(?:new|[0-9a-f-]{36}))?\/?$/.exec(pathname);
+    if (sathi) {
+      const to = request.nextUrl.clone();
+      to.pathname = `/${first}/admin/disha/knowledge${sathi[1] ?? ""}`;
+      return NextResponse.redirect(to, 308);
+    }
     // Saved questions live in the dashboard's Saved page now (one place, with tabs).
     if (/^\/(?:bn|en)\/exams\/saved\/?$/.test(pathname)) {
       const to = request.nextUrl.clone();

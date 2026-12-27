@@ -5,7 +5,8 @@ import { and, desc, eq, isNotNull, lt, sql, type SQL } from "drizzle-orm";
 import { forgetCourseQa, syncCommentCounts } from "@/lib/community/comments";
 import { afterVersionDeleted } from "@/lib/content/posts";
 import { db } from "@/lib/db";
-import { articles, categories, comments, courseLessons, documents, media, quotes, sections, users } from "@/lib/db/schema";
+import { articles, categories, comments, courseLessons, documents, media, quotes, sathiAnswers, sections, users } from "@/lib/db/schema";
+import { purgeLearned, restoreLearned } from "@/lib/help/learned";
 import { deleteObject } from "@/lib/storage/r2";
 
 import { memberTrash, MEMBER_KINDS, purgeExpiredMemberTrash } from "./member";
@@ -21,7 +22,7 @@ export { MEMBER_KINDS, purgeMember, restoreMember, type MemberKind } from "./mem
  */
 
 export const TRASH_DAYS = 30;
-export const TRASH_KINDS = ["article", "document", "quote", "comment", ...MEMBER_KINDS] as const;
+export const TRASH_KINDS = ["article", "document", "quote", "disha", "comment", ...MEMBER_KINDS] as const;
 export type TrashKind = (typeof TRASH_KINDS)[number];
 
 const tables = { article: articles, document: documents, quote: quotes } as const;
@@ -39,7 +40,8 @@ export async function trashItem(kind: Binned, id: string, by: string): Promise<b
 }
 
 /** Put back with the status it had. A scheduled post whose time passed comes back as a draft. */
-export async function restoreItem(kind: Binned, id: string): Promise<boolean> {
+export async function restoreItem(kind: Binned | "disha", id: string): Promise<boolean> {
+  if (kind === "disha") return restoreLearned(id);
   const t = tables[kind];
   const done = await db
     .update(t)
@@ -50,7 +52,8 @@ export async function restoreItem(kind: Binned, id: string): Promise<boolean> {
 }
 
 /** Erase for good (only something already in the bin). */
-export async function purgeItem(kind: Binned, id: string): Promise<boolean> {
+export async function purgeItem(kind: Binned | "disha", id: string): Promise<boolean> {
+  if (kind === "disha") return (await purgeLearned({ id })) > 0;
   if (kind === "article") {
     const [row] = await db.delete(articles).where(and(eq(articles.id, id), isNotNull(articles.trashedAt))).returning({ postId: articles.postId });
     if (row) await afterVersionDeleted(row.postId);
@@ -139,7 +142,7 @@ export async function myTrash(userId: string): Promise<TrashRow[]> {
 /** The staff bin: every binned article, blog post, document and quote. */
 export async function adminTrash(): Promise<TrashRow[]> {
   const who = (col: typeof articles.trashedBy) => sql<string | null>`(select u.name from ${users} u where u.id = ${col})`;
-  const [as, ds, qs] = await Promise.all([
+  const [as, ds, qs, da] = await Promise.all([
     db
       .select({ id: articles.id, title: articles.title, at: articles.trashedAt, by: who(articles.trashedBy), section: sections.nameEn })
       .from(articles)
@@ -157,8 +160,14 @@ export async function adminTrash(): Promise<TrashRow[]> {
       .from(quotes)
       .where(isNotNull(quotes.trashedAt))
       .limit(300),
+    db
+      .select({ id: sathiAnswers.id, title: sathiAnswers.question, at: sathiAnswers.trashedAt, by: sql<string | null>`(select u.name from ${users} u where u.id = ${sathiAnswers.trashedBy})`, answer: sql<string>`left(${sathiAnswers.answers}->>0, 120)` })
+      .from(sathiAnswers)
+      .where(isNotNull(sathiAnswers.trashedAt))
+      .limit(300),
   ]);
   return [
+    ...da.map((r) => ({ kind: "disha" as const, id: r.id, title: r.title, detail: r.answer, trashedAt: r.at!, by: r.by })),
     ...as.map((r) => ({ kind: "article" as const, id: r.id, title: r.title, detail: r.section, trashedAt: r.at!, by: r.by })),
     ...ds.map((r) => ({ kind: "document" as const, id: r.id, title: r.title, detail: r.file, trashedAt: r.at!, by: r.by })),
     ...qs.map((r) => ({ kind: "quote" as const, id: r.id, title: r.title.slice(0, 200), detail: r.author, trashedAt: r.at!, by: r.by })),
@@ -174,6 +183,7 @@ export async function purgeExpiredTrash(now = Date.now()) {
   for (const d of oldDocs) await purgeItem("document", d.id);
   const q = await db.delete(quotes).where(lt(quotes.trashedAt, before)).returning({ id: quotes.id });
   const c = await eraseComments(and(eq(comments.status, "deleted"), lt(comments.deletedAt, before))!);
+  const answers = await purgeLearned({ before });
   const member = await purgeExpiredMemberTrash(now);
-  return { articles: oldArticles.length, documents: oldDocs.length, quotes: q.length, comments: c, ...member };
+  return { dishaAnswers: answers, articles: oldArticles.length, documents: oldDocs.length, quotes: q.length, comments: c, ...member };
 }

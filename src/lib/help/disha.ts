@@ -12,6 +12,7 @@ import { followUps, freshOnly } from "./ask";
 import { rememberAnswer } from "./learned";
 import { aboutHere, reusable } from "./disha-rules";
 import { placeOf, type Place } from "./place";
+import { countReply } from "./replies";
 
 /*
  * Disha, Nirdeshona's one assistant: the same on every page, in the course player and in Messages.
@@ -23,18 +24,27 @@ import { placeOf, type Place } from "./place";
  * course, when that has run out, the short study companion still answers.
  */
 export type DishaError = "quota" | "exam" | "busy" | "photo" | "unavailable" | "rejected" | "slow" | "pro";
-export type DishaReply = Omit<AgentReply, "source"> & { source: AgentReply["source"]; sources?: TutorSource[]; remaining?: number | null; error?: DishaError };
-export type DishaInput = { message: string; history: AgentTurn[]; uiLocale: Lang; viewer: Viewer; path?: string; lesson?: string; mode?: TutorMode; code?: string; codeLang?: string; output?: string; photo?: ArrayBuffer };
+export type DishaReply = Omit<AgentReply, "source"> & { /** The answer in disha_replies, to rate it with. */ ref?: string; receipt?: string; source: AgentReply["source"]; sources?: TutorSource[]; remaining?: number | null; error?: DishaError };
+export type DishaInput = { message: string; history: AgentTurn[]; uiLocale: Lang; viewer: Viewer; path?: string; lesson?: string; mode?: TutorMode; code?: string; codeLang?: string; output?: string; photo?: ArrayBuffer; dry?: boolean };
 
 const LOGIN: Record<Lang, string> = { bn: "এটা বুঝিয়ে দিতে পারব। তার আগে একবার লগইন করে নিন, একদম ফ্রি।", en: "I can explain this. Please log in first; it's free." };
 
 export async function dishaReply(input: DishaInput): Promise<DishaReply> {
+  const t0 = Date.now();
+  const r = await answer(input);
+  if (input.dry) return r;
+  const ref = countReply(r, { question: input.message, path: input.path, member: !!input.viewer, ms: Date.now() - t0 });
+  // Where the answer came from is for the admin, not for the reader's browser.
+  return { ...r, sourceId: undefined, model: undefined, version: undefined, ref };
+}
+
+async function answer(input: DishaInput): Promise<DishaReply> {
   const { message, history, viewer } = input;
   const direct = !!input.photo || !!input.code?.trim() || (!!input.mode && input.mode !== "explain");
   const place: Place = input.lesson ? { kind: "ict", lesson: input.lesson } : await placeOf(input.path, viewer?.id ?? null).catch(() => ({ kind: "page" }) as const);
   const here = place.kind !== "page" && aboutHere(message);
   const teach = () => teacher(input, place, here || direct);
-  const reply = direct || here ? ((await teach()) ?? unavailable(input)) : await agentReply({ message, history, uiLocale: input.uiLocale, viewer, inCourse: place.kind === "ict", path: input.path, teach });
+  const reply = direct || here ? ((await teach()) ?? unavailable(input)) : await agentReply({ message, history, uiLocale: input.uiLocale, viewer, inCourse: place.kind === "ict", path: input.path, teach, dry: input.dry });
   return { ...reply, suggestions: freshOnly(reply.suggestions, [message, ...history.filter((h) => h.role === "user").map((h) => h.text)]) };
 }
 
@@ -71,6 +81,6 @@ async function teacher(input: DishaInput, place: Place, must: boolean): Promise<
   if (!r.ok) return fail(r.error);
   // A question that stands on its own is kept: next time it is answered without AI.
   const alone = !history.length || !isFollowUp(message);
-  if (!must && alone && reusable(message) && meaningfulTerms(message).length >= 2) await rememberAnswer({ lang, question: message, answers: [r.answer], kind: "study" }).catch(() => {});
-  return { lang, text: r.answer, sources: "sources" in r ? (r.sources as TutorSource[]) : undefined, remaining: r.remaining, suggestions: followUps(message, r.answer, lang, input.mode), source: "ai" };
+  if (!input.dry && !must && alone && reusable(message) && meaningfulTerms(message).length >= 2) await rememberAnswer({ lang, question: message, answers: [r.answer], kind: "study", model: r.model }).catch(() => {});
+  return { lang, text: r.answer, sources: "sources" in r ? (r.sources as TutorSource[]) : undefined, remaining: r.remaining, suggestions: followUps(message, r.answer, lang, input.mode), source: "ai", model: r.model, version: r.version, receipt: r.receipt };
 }

@@ -19,13 +19,14 @@ import { mathMd } from "@/lib/ict/tex";
 import { MODES, QUESTION_MAX, type TutorMode } from "@/lib/ict/tutor-rules";
 import { cn } from "@/lib/utils";
 
+import { AnswerSay, ChatSay, MyReports } from "./answer-say";
 import { DishaFace } from "./disha-face";
 import type { DishaAsk } from "./open-sathi";
 import { useChat } from "@/components/messages/chat-dock";
 import { useStarters } from "./use-starters";
 
 type A = Dict["help"]["agent"];
-type Reply = { lang: "bn" | "en"; text: string; cards?: DishaCard[]; suggestions: string[]; handoff?: boolean; login?: boolean; sources?: DishaSource[]; remaining?: number | null; error?: DishaErrorKey };
+type Reply = { lang: "bn" | "en"; text: string; cards?: DishaCard[]; suggestions: string[]; handoff?: boolean; login?: boolean; sources?: DishaSource[]; remaining?: number | null; error?: DishaErrorKey; source?: string; ref?: string; receipt?: string };
 type Msg = DishaMsg;
 type ErrorKey = DishaErrorKey;
 
@@ -223,7 +224,7 @@ export function DishaChat({
       if (r.error) throw new Error(r.error);
       await new Promise((ok) => setTimeout(ok, typingDelay(r.text, t0)));
       if (r.remaining !== undefined) setLeft(r.remaining);
-      reply = { id: seq + 1, from: "agent", text: r.text, cards: r.cards, suggestions: r.suggestions, handoff: r.handoff, login: r.login, sources: r.sources };
+      reply = { id: seq + 1, from: "agent", text: r.text, cards: r.cards, suggestions: r.suggestions, handoff: r.handoff, login: r.login, sources: r.sources, ...(r.ref && r.source !== "smalltalk" && r.source !== "chat" && { ref: r.ref, receipt: r.receipt }) };
     } catch (e) {
       const key = e instanceof Error && e.message in L.errors ? (e.message as ErrorKey) : "connection";
       reply = { id: seq + 1, from: "agent", text: "", error: key };
@@ -233,6 +234,12 @@ export function DishaChat({
     if (chatNow.current === id) setMsgs([...sent, reply]);
     if (window.matchMedia("(min-width: 768px)").matches) box.current?.focus();
   }
+
+  const said = (at: number, v: { said?: 1 | -1; reported?: boolean }) => {
+    const all = msgs.map((m) => (m.id === at && m.from === "agent" ? { ...m, ...v } : m));
+    setMsgs(all);
+    if (chatId) keep(chatId, all);
+  };
 
   const fresh = () => {
     show(newChatId(), []);
@@ -318,6 +325,7 @@ export function DishaChat({
               ))}
             </ul>
           )}
+          <MyReports locale={locale} onAsk={(q) => (closeList(), void send(q))} />
           <p className="mt-4 text-xs text-muted-foreground">{L.kept}</p>
         </div>
       ) : (
@@ -325,7 +333,7 @@ export function DishaChat({
           <div ref={log} role="log" aria-live="polite" aria-label={L.name} className="nd-scroll-thin min-h-0 flex-1 overflow-y-auto px-3 py-4 sm:px-4">
             <ul className={cn("flex flex-col gap-3", variant !== "popup" && "mx-auto max-w-3xl")}>
               {msgs.length === 0 && <AgentBubble text={user ? W.introUser.replace("{name}", user.name.split(" ")[0]) : W.intro} />}
-              {msgs.map((m) =>
+              {msgs.map((m, at) =>
                 m.from === "user" ? (
                   <li key={m.id} className="flex justify-end">
                     <div className="max-w-[85%] rounded-3xl rounded-br-lg bg-primary px-4 py-2.5 text-[15px] text-primary-foreground">
@@ -383,6 +391,16 @@ export function DishaChat({
                         <LogIn className="size-4" /> {L.login}
                       </Link>
                     )}
+                    {m.ref && !m.error && (
+                      <AnswerSay
+                        locale={locale}
+                        answer={{ ref: m.ref, receipt: m.receipt, text: m.text, said: m.said, reported: m.reported }}
+                        question={msgs[at - 1]?.text ?? ""}
+                        before={history(msgs.slice(0, Math.max(0, at - 1)), 4).map((h) => ({ ...h, text: h.text.slice(0, 1500) }))}
+                        signedIn={!!user}
+                        onSaid={(v) => said(m.id, v)}
+                      />
+                    )}
                     {m.handoff && m.id === last?.id && <Handoff locale={locale} labels={L} question={lastQuestion} transcript={history(msgs, 12).map((h) => ({ ...h, text: h.text.slice(0, 1500) }))} signedIn={!!user} />}
                   </AgentBubble>
                 ),
@@ -401,6 +419,7 @@ export function DishaChat({
           </div>
 
           <div className={cn("w-full shrink-0 px-3 pb-[max(0.5rem,env(safe-area-inset-bottom))]", variant !== "popup" && "mx-auto max-w-3xl")}>
+            {!busy && <ChatSay locale={locale} reply={last?.from === "agent" ? last.ref : undefined} questions={msgs.filter((m) => m.from === "user").length} />}
             {/* First questions, or the ones that follow on from the last answer. */}
             {!busy && msgs.length === 0 && (
               <div className="flex flex-wrap gap-2 pb-2.5">
