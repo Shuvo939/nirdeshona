@@ -42,7 +42,7 @@ export default async function StarterBank({ params }: PageProps<"/[lang]/admin/q
         ? o.room === 0
           ? "Review is full — publish or reject waiting questions first."
           : o.callsLeft < callsFor(5)
-            ? "Today's AI budget is used up."
+            ? "The daily cap you set for the question factory is reached (Settings → AI budget)."
             : "Every target is met."
         : undefined;
   const groups = STARTER_ORDER.map((slug, rank) => ({ slug, units: o.units.filter((u) => u.rank === rank) })).filter((g) => g.units.length);
@@ -72,8 +72,10 @@ export default async function StarterBank({ params }: PageProps<"/[lang]/admin/q
           <p className="text-xs text-muted-foreground sm:text-sm">waiting review or being made · room for {n(o.room)}</p>
         </Card>
         <Card className="p-4">
-          <p className="font-display text-2xl tabular-nums">{n(o.callsLeft)}</p>
-          <p className="text-xs text-muted-foreground sm:text-sm">AI calls left today (Settings → AI budget)</p>
+          <p className="font-display text-2xl tabular-nums">{usd(o.report.costPerSaved === null ? null : nextQuestions * o.report.costPerSaved)}</p>
+          <p className="text-xs text-muted-foreground sm:text-sm">
+            estimated cost of the next batch ({n(nextQuestions)} questions){Number.isFinite(o.callsLeft) ? ` · ${n(o.callsLeft)} AI calls left today by the cap you set` : ""}
+          </p>
         </Card>
         <Card className="p-4">
           <p className="font-display text-2xl tabular-nums">{o.keepRate === null ? "—" : `${Math.round(o.keepRate * 100)}%`}</p>

@@ -81,8 +81,8 @@ P1 Syllabus tree ─┬─> P2 Bank upgrades (statuses, sources, history, duplic
   are recomputed) → duplicate check → **risk-based** independent verification by a second model (always for
   hard/numeric/high-stakes; sampled for easy) → status `ai_checked` or `review` (disagreement/low confidence).
 - AI agreement never makes a question `active` by itself; publishing is a human action (bulk allowed).
-- Every question stores provider, model, prompt version, job id and cost. Configurable daily budget
-  (`settings`); jobs stop when it is reached.
+- Every question stores provider, model, prompt version, job id and cost. No limit on staff work; the factory form
+  shows the estimated cost first. An optional daily cap (`settings`, off) stops jobs when it is reached.
 - **Pilot: 100 questions** across 5 subjects → report cost per accepted question, rejection rate, edit rate.
   Only then a budget for 1k / 10k / 100k.
 

@@ -74,19 +74,4 @@ export function verificationPrompt(items: { n: number; d: Draft }[], subject: st
   return { system, user };
 }
 
-/**
- * Rough prices in US$ per million tokens (input, output) to estimate cost for the pilot report. They are list
- * prices, not the bill: a free tier costs nothing until it runs out. Unknown models use the fallback.
- */
-const PRICES: { match: RegExp; inPerM: number; outPerM: number }[] = [
-  { match: /gemini.*flash-lite/i, inPerM: 0.1, outPerM: 0.4 },
-  { match: /gemini.*flash/i, inPerM: 0.3, outPerM: 2.5 },
-  { match: /deepseek/i, inPerM: 0.28, outPerM: 0.42 },
-  { match: /gpt-oss-120b/i, inPerM: 0.15, outPerM: 0.6 },
-];
-const FALLBACK = { inPerM: 0.5, outPerM: 1.5 };
-
-export function estimateCost(model: string, inputTokens = 0, outputTokens = 0): number {
-  const p = PRICES.find((x) => x.match.test(model)) ?? FALLBACK;
-  return (inputTokens * p.inPerM + outputTokens * p.outPerM) / 1_000_000;
-}
+export { estimateCost } from "@/lib/ai/prices";

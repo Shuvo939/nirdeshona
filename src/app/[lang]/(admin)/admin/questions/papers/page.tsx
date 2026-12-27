@@ -90,7 +90,6 @@ export default async function PastPapers({ params }: PageProps<"/[lang]/admin/qu
             ) : (
               <p className="text-sm text-muted-foreground">Reading papers needs the Gemini key (GEMINI_API_KEY).</p>
             )}
-            <p className="text-xs text-muted-foreground">Counts toward the question factory&rsquo;s daily AI cap (Settings → AI budget).</p>
           </Card>
         </aside>
       </div>

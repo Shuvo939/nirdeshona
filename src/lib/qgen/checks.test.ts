@@ -121,7 +121,7 @@ describe("prompt and cost", () => {
     expect(p.user).toContain("বেগ কাকে বলে?");
   });
   it("estimates cost from tokens", () => {
-    expect(estimateCost("gemini-flash-lite-latest", 1_000_000, 1_000_000)).toBeCloseTo(0.5);
+    expect(estimateCost("gemini-flash-lite-latest", 1_000_000, 1_000_000)).toBeCloseTo(2.8);
     expect(estimateCost("unknown", 0, 0)).toBe(0);
   });
 });

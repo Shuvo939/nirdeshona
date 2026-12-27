@@ -121,7 +121,7 @@ export async function processPaperImport(id: string): Promise<"done" | "failed" 
     const p = readerPrompt({ exam: job.exam, authority: job.authority, year: job.year, paperRef: job.paperRef, subject: subjectName, language });
     read = await completeJsonWithFile({ system: p.system, user: p.user, maxOutputTokens: 32_000, temperature: 0, feature: "qgen" }, { data, mime: job.mime });
   } catch (err) {
-    if (err instanceof AiBudgetError) return finish("stopped", "Today's AI budget for the question factory is used up (Settings → AI budget). Retry tomorrow or raise the cap.");
+    if (err instanceof AiBudgetError) return finish("stopped", "The AI limit you set is reached (Settings → AI budget). Raise it or set it to 0, then retry.");
     return finish("failed", `Reading the paper failed: ${err instanceof Error ? err.message.slice(0, 300) : String(err)}`);
   }
   add(usage(read));

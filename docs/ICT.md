@@ -174,8 +174,7 @@ one moves the numbers: `plain.test.ts` fails when a count no longer fits.
   (Pyodide ≈ 12 MB once per browser, cached 30 days; SQLite ≈ 0.75 MB; C ≈ 0.4 MB).
 - **Neon:** a few small writes per lesson/check/save; reads are one summary query batch per visit.
 - **Workers:** pages are static; APIs are tiny.
-- **AI:** same per-call cost as the existing tutor; capped by the plan quota and the site-wide
-  daily tutor budget (Admin → Settings → AI budget).
+- **AI:** same per-call cost as the existing tutor; capped per member by the plan.
 - **Phase 3b (optional server judge):** a container sandbox (e.g. Cloudflare Containers or a
   Judge0 VM) would cost roughly US $5–25/month at low volume plus per-run compute; only needed
   for graded coding exams.
